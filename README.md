@@ -65,7 +65,8 @@ keeps working offline after the first load.
 ## Also in this repository: Hearthguard
 
 A second, separate game in [`village/`](village/index.html): a village
-strategy game for iPad. Build up a village of gold mines, farms, barracks,
+strategy game for iPad, drawn as a 3D isometric board (pinch to zoom,
+drag to pan). Build up a village of gold mines, farms, barracks,
 archer towers, cannons, mortars, walls, a forge, a spell tower, a hero camp
 and decorations, while miners, farmers and villagers go about their day.
 Train warriors, archers, sappers, brutes and mages and lead them with your
