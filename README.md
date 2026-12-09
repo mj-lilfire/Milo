@@ -60,6 +60,21 @@ keeps working offline after the first load.
 > Safari needs WebGL, which is on by default. If the game reports that it could
 > not set out, check **Settings → Apps → Safari → Advanced**.
 
+---
+
+## Also in this repository: Hearthguard
+
+A second, separate game in [`village/`](village/index.html): a village
+strategy game for iPad. Build up a village of gold mines, farms, barracks,
+archer towers, cannons, mortars and walls; train warriors, archers, sappers,
+brutes and mages; raid rival villages for loot; and defend your own when
+raiders attack every few minutes. Everything — art, sound, rival villages — is
+drawn and generated in one self-contained HTML file. Progress saves on the
+device.
+
+Serve the repository as above and open `/village/` in Safari, then
+**Share → Add to Home Screen**.
+
 ## The controls
 
 On a touchscreen:
