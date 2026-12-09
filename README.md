@@ -66,9 +66,12 @@ keeps working offline after the first load.
 
 A second, separate game in [`village/`](village/index.html): a village
 strategy game for iPad. Build up a village of gold mines, farms, barracks,
-archer towers, cannons, mortars and walls; train warriors, archers, sappers,
-brutes and mages; raid rival villages for loot; and defend your own when
-raiders attack every few minutes. Everything — art, sound, rival villages — is
+archer towers, cannons, mortars, walls, a forge, a spell tower, a hero camp
+and decorations, while miners, farmers and villagers go about their day.
+Train warriors, archers, sappers, brutes and mages and lead them with your
+Captain; cast Lightning, Healing and Rage; raid rival villages, fight through
+twelve bandit camps, work through a list of tasks for rewards, and defend
+your village when raiders attack every few minutes. Everything — art, sound, rival villages — is
 drawn and generated in one self-contained HTML file. Progress saves on the
 device.
 
