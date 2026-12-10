@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hearthguard</title>
-<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead a Captain hero, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Grow through five ages, from a Village Age of timber and thatch through Castle, Steam, Modern and Future ages and on to Neon, Solar, Crystal, Star and Galaxy ages, with every building going up to level 10 and a 20-camp campaign, with every building and the land around it changing. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre. Progress is saved to your Claude account so the same village follows you between iPad and phone, with a backup save code.">
+<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, a gold vault, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead a Captain hero, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Grow through five ages, from a Village Age of timber and thatch through Castle, Steam, Modern and Future ages and on to Neon, Solar, Crystal, Star and Galaxy ages, with every building going up to level 10 and a 20-camp campaign, with every building and the land around it changing. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre. Progress is saved to your Claude account so the same village follows you between iPad and phone, with a backup save code.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2c4a1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -124,6 +124,7 @@ const BD = {
   ballista:{n:'Ballista',    s:2, hp:[620,800,1000,1250,1550], cost:[{g:1500},{g:3200},{g:6500},{g:11000},{g:18000}], dmg:[44,58,74,92,115], rate:1.9, range:9, kind:'spear', d:'A giant crossbow. Slow, but its bolts hit very hard from far away.'},
   flame:   {n:'Flame Tower', s:2, hp:[560,720,900,1120,1400], cost:[{g:2500},{g:5000},{g:9000},{g:14000},{g:22000}], dmg:[10,13,17,21,26], rate:.45, range:4.2, splash:1.1, kind:'fire', d:'Throws blobs of fire that burn every raider nearby. Short range.'},
   store:   {n:'Storehouse',  s:2, hp:[600,760,940,1150,1400], cost:[{g:400},{g:1000},{g:2500},{g:5500},{g:11000}], store:[2500,5000,10000,20000,40000], d:'Barrels and sacks. Lets you keep more gold and food.'},
+  vault:   {n:'Gold Vault',  s:2, hp:[900,1150,1450,1800,2200], cost:[{f:600},{f:1500},{f:3500},{f:7500},{f:14000}], store:[5000,12000,25000,50000,100000], safe:[1000,3000,7000,15000,30000], d:'A strong vault just for gold. Holds lots of extra gold, and raiders can never steal the gold kept safe inside.'},
   wall:    {n:'Wall',        s:1, hp:[300,550,900,1400,2000], cost:[{g:25},{g:80},{g:200},{g:450},{g:900}], d:'Slows raiders down. They must break through or walk around.'},
   flowers: {n:'Flower Bed',  s:1, deco:1, cost:[{g:60}], d:'Pretty flowers. The villagers love them.'},
   lantern: {n:'Lantern',     s:1, deco:1, cost:[{g:100}], d:'Lights up the village path.'},
@@ -133,10 +134,10 @@ const BD = {
   banner:  {n:'Banner',      s:1, deco:1, cost:[{g:150}], d:'Your village colours, flying high.'},
 };
 const LIMIT = {hall:[1,1,1,1,1], mine:[2,3,4,5,6], farm:[2,3,4,5,6], barracks:[2,2,3,3,4], camp:[1,1,1,1,1], forge:[0,1,1,1,1], magic:[0,1,1,1,1],
-  tower:[1,2,3,4,5], cannon:[1,2,2,3,4], mortar:[0,1,1,2,2], ballista:[0,1,1,2,2], flame:[0,0,1,1,2], store:[1,1,2,2,3], well:[1,2,2,3,3], banner:[2,4,6,8,10], wall:[20,40,60,90,120], flowers:[4,6,8,10,12], lantern:[4,6,8,10,12], fountain:[1,1,2,2,3], statue:[0,1,1,2,2]};
+  tower:[1,2,3,4,5], cannon:[1,2,2,3,4], mortar:[0,1,1,2,2], ballista:[0,1,1,2,2], flame:[0,0,1,1,2], store:[1,1,2,2,3], vault:[1,1,1,2,2], well:[1,2,2,3,3], banner:[2,4,6,8,10], wall:[20,40,60,90,120], flowers:[4,6,8,10,12], lantern:[4,6,8,10,12], fountain:[1,1,2,2,3], statue:[0,1,1,2,2]};
 const CAP = [4000,10000,25000,60000,140000];
 const DEF = ['tower','cannon','mortar','ballista','flame'];
-const SHOP = [['Village',['mine','farm','store','barracks','camp','forge','magic']], ['Defences',['tower','cannon','mortar','ballista','flame','wall']], ['Decorations',['flowers','lantern','banner','well','fountain','statue']]];
+const SHOP = [['Village',['mine','farm','store','vault','barracks','camp','forge','magic']], ['Defences',['tower','cannon','mortar','ballista','flame','wall']], ['Decorations',['flowers','lantern','banner','well','fountain','statue']]];
 const TD = {
   warrior:{n:'Warrior', hp:130, dmg:18, rate:1,   range:.7, spd:1.7, house:1, cost:30,  hall:1, tgt:'any',  up:1,   d:'Tough and cheap. Hits whatever is closest.'},
   archer: {n:'Archer',  hp:55,  dmg:12, rate:1,   range:3.3,spd:1.9, house:1, cost:50,  hall:1, tgt:'any',  up:1.2, proj:'arrow', d:'Shoots over walls from a distance.'},
@@ -178,11 +179,11 @@ const MAXLV = 10;
 { const nice = v => { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(v))-1)); return Math.round(v/p)*p; };
   const grow = (a, hi) => { while (a.length < MAXLV){ const n = a.length, r = clamp(a[n-1]/a[n-2], 1.12, hi||1.4); a.push(nice(a[n-1]*r)); } };
   for (const t in BD){ const d = BD[t]; if (d.deco) continue;
-    for (const f of ['hp','prod','dmg','cap','store']) if (d[f]) grow(d[f]);
+    for (const f of ['hp','prod','dmg','cap','store','safe']) if (d[f]) grow(d[f]);
     while (d.cost.length < MAXLV){ const c = d.cost[d.cost.length-1], k = c.g ? 'g' : 'f'; d.cost.push({[k]: nice(c[k]*1.4)}); } }
   grow(CAP, 1.4); grow(UPC, 1.5);
   const more = {mine:[7,7,8,8,8], farm:[7,7,8,8,8], barracks:[4,5,5,5,6], tower:[6,6,7,7,8], cannon:[4,5,5,6,6], mortar:[3,3,3,4,4],
-    ballista:[2,3,3,3,4], flame:[2,3,3,3,4], store:[3,3,4,4,4], wall:[135,150,165,180,200], banner:[11,12,13,14,15], well:[3,4,4,4,4]};
+    ballista:[2,3,3,3,4], flame:[2,3,3,3,4], store:[3,3,4,4,4], vault:[2,3,3,3,4], wall:[135,150,165,180,200], banner:[11,12,13,14,15], well:[3,4,4,4,4]};
   for (const t in LIMIT) while (LIMIT[t].length < MAXLV) LIMIT[t].push(more[t] ? more[t][LIMIT[t].length-5] : LIMIT[t][4]);
 }
 
@@ -307,6 +308,9 @@ async function checkGift(){
 const hallLv = () => (S.b.find(b => b.t==='hall') || {lv:1}).lv;
 const bLv = t => (S.b.find(b => b.t===t) || {lv:0}).lv;
 const cap = () => CAP[hallLv()-1] + S.b.filter(b => b.t==='store').reduce((a,b) => a + BD.store.store[b.lv-1], 0);
+const vaults = () => S.b.filter(b => b.t==='vault');
+const capOf = k => cap() + (k==='g' ? vaults().reduce((a,b) => a + BD.vault.store[b.lv-1], 0) : 0);
+const safeGold = () => vaults().reduce((a,b) => a + BD.vault.safe[b.lv-1], 0);
 const armyCap = () => S.b.filter(b => b.t==='barracks').reduce((a,b) => a + BD.barracks.cap[b.lv-1], 0);
 const armyUsed = () => TORDER.reduce((a,t) => a + (S.army[t]||0)*TD[t].house, 0);
 const spellCap = () => bLv('magic') ? bLv('magic') + 1 : 0;
@@ -315,7 +319,7 @@ const tLv = t => S.tlv[t] || 1;
 const count = t => S.b.filter(b => b.t===t).length;
 const afford = c => c.g ? S.g >= c.g : S.f >= c.f;
 const pay = c => { if (c.g) S.g -= c.g; else S.f -= c.f; };
-const give = (k, n) => { const got = Math.max(0, Math.min(n, cap() - S[k])); S[k] += got; return got; };
+const give = (k, n) => { const got = Math.max(0, Math.min(n, capOf(k) - S[k])); S[k] += got; return got; };
 function holdCap(b){ return BD[b.t].prod[b.lv-1]*20; }
 // Offline earnings: producers keep filling while the iPad is away.
 function catchUp(){ const away = Math.max(0, (Date.now() - (S.saved||Date.now()))/1000);
@@ -456,7 +460,7 @@ function drawPotion(c, k, x, y, s){
 
 // ---- isometric projection. World is tile units (x right-down, y left-down, z up); V is a view.
 const R2 = Math.SQRT1_2;
-const HGT = {hall:2.7, mine:1.25, farm:.75, barracks:1.95, camp:1.4, forge:1.85, magic:3.2, tower:2.25, cannon:.8, mortar:.7, ballista:1.0, flame:2.0, store:1.5, well:1.3, banner:1.9, wall:.8, flowers:.35, lantern:1.3, fountain:1.05, statue:1.7, tree:2.2, rock:.7, bush:.7};
+const HGT = {hall:2.7, vault:1.3, mine:1.25, farm:.75, barracks:1.95, camp:1.4, forge:1.85, magic:3.2, tower:2.25, cannon:.8, mortar:.7, ballista:1.0, flame:2.0, store:1.5, well:1.3, banner:1.9, wall:.8, flowers:.35, lantern:1.3, fountain:1.05, statue:1.7, tree:2.2, rock:.7, bush:.7};
 const MV = {ox:0, oy:0, tw:40, th:20, zs:24};
 function P(V, x, y, z = 0){ return [V.ox + (x-y)*V.tw/2, V.oy + (x+y)*V.th/2 - z*V.zs]; }
 function poly(c, pts, fill){ c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); c.fillStyle = fill; c.fill(); }
@@ -741,6 +745,29 @@ BLD.store = (c, V, q) => { const {x, y, m, n, lv, age, A, G, tick, A0} = q;
     const [vx,vy] = P(V,m,y+1.7,.55); c.strokeStyle = G; c.lineWidth = Math.max(1.2,V.tw*.03); c.beginPath(); c.ellipse(vx, vy, V.tw*.16, V.tw*.2, 0, 0, 7); c.stroke(); for (let i=0;i<4;i++){ const a = tick + i*1.57; ln(c, vx, vy, vx+Math.cos(a)*V.tw*.14, vy+Math.sin(a)*V.tw*.18, 1, G); }
     const hz = 1.35 + Math.sin(tick*2)*.06; sphere(c,V,m,n,hz,.16,'#ffcf3f'); const [gx,gy] = P(V,m,n,hz); glowAt(c, gx, gy, V.tw*.35, '#ffcf3f', .5);
   }
+};
+BLD.vault = (c, V, q) => { const {x, y, m, n, lv, age, A, G, tick} = q;
+  box(c,V,x+.1,y+.1,x+1.9,y+1.9,0,.1,A.base);
+  const gold = (z) => { for (const [a,b,h] of [[.55,1.55,0],[.8,1.6,0],[.65,1.45,.12]]) box(c,V,x+a-.12,y+b-.07,x+a+.12,y+b+.07,z+h,z+h+.1,'#e8b830','#ffe066'); };
+  const door = (z0, z1, col, rim) => { const [dx,dy] = P(V,m,y+1.75,(z0+z1)/2), r = V.tw*.2; c.fillStyle = col; c.beginPath(); c.ellipse(dx, dy, r*.75, r, 0, 0, 7); c.fill(); c.strokeStyle = rim; c.lineWidth = Math.max(1.5,V.tw*.04); c.stroke();
+    const sp = tick*.6; for (let i=0;i<3;i++){ const a = sp + i*2.09; ln(c, dx, dy, dx+Math.cos(a)*r*.55, dy+Math.sin(a)*r*.7, Math.max(1,V.tw*.03), rim); } circ(c, dx, dy, r*.18, rim); };
+  if (age===1){ // iron-bound strongbox in a timber hut
+    box(c,V,x+.25,y+.3,x+1.75,y+1.75,.1,.9,'#7a4f28'); for (const k of [.3,.55,.8]) onFace(c,V,x+.25,x+1.75,y+1.75,k,k+.05,'#3b3f47');
+    onFaceX(c,V,x+1.75,y+.3,y+1.75,.3,.35,'#3b3f47'); pyr(c,V,x+.2,y+.25,x+1.8,y+1.8,.9,.45,ROOF[lv-1]); door(.25,.75,'#5a5a66','#ffcf3f');
+  } else if (age===2){ // stone strongroom with a gold door
+    box(c,V,x+.2,y+.25,x+1.8,y+1.75,.1,1.05,'#b5ad9c','#cfc7b6'); for (let i=0;i<4;i++) box(c,V,x+.2+i*.47,y+.25,x+.42+i*.47,y+.47,1.05,1.2,'#a39a8c');
+    door(.25,.85,'#c9a14a','#7a5a1a'); flag(c,V,x+1.6,y+.4,1.2,.7,q.FLAG);
+  } else if (age===3){ // riveted steel bank safe
+    box(c,V,x+.25,y+.3,x+1.75,y+1.75,.1,1.1,'#5a5e66','#6c7078'); for (let i=0;i<6;i++){ const [a,b] = P(V,x+.35+i*.25,y+1.75,1.0); circ(c,a,b,Math.max(1,V.tw*.02),'#c9a14a'); }
+    door(.25,.9,'#3b3f47','#c9a14a'); cyl(c,V,x+1.5,y+.5,.12,1.1,1.5,'#7e3a28'); smoke(c,V,x+1.5,y+.5,1.55,q.A0);
+  } else if (age===4){ // modern bank vault with a glass front
+    glassBox(c,V,x+.25,y+.25,x+1.75,y+1.75,.1,1.2,A.glass,A.metal,3,2); box(c,V,x+.25,y+.25,x+1.75,y+1.75,1.2,1.3,A.wall,A.wall2); door(.25,.85,'#aab3bd','#ffcf3f');
+  } else { // hovering energy safe with a glowing gold core
+    box(c,V,x+.3,y+.3,x+1.7,y+1.7,.1,.4,A.wall,A.wall2); ring(c,V,x+.3,y+.3,x+1.7,y+1.7,.4,G);
+    const hz = .95 + Math.sin(tick*2)*.06; box(c,V,x+.5,y+.5,x+1.5,y+1.5,hz-.3,hz+.3,A.wall2,A.wall); ring(c,V,x+.5,y+.5,x+1.5,y+1.5,hz,'#ffcf3f');
+    const [gx,gy] = P(V,m,n,hz+.55); glowAt(c,gx,gy,V.tw*.45,'#ffcf3f',.55); sphere(c,V,m,n,hz+.55,.18,'#ffcf3f');
+  }
+  gold(.1);
 };
 // ------------------------------------------------------------------ army buildings
 BLD.barracks = (c, V, q) => { const {x, y, m, n, lv, age, A, G, FLAG, tick, A0} = q;
@@ -1319,7 +1346,7 @@ function tickVillage(dt){
 function floater(tx, ty, txt, col, z = 1.5){ floaters.push({wx:tx, wy:ty, wz:z, txt, col, t:0}); }
 function collect(b){
   const d = BD[b.t], amt = Math.floor(b.acc); if (amt < 1) return false;
-  const k = d.res, room = cap() - S[k]; if (room <= 0){ toast('Storage full! Upgrade your Great Hall.'); return true; }
+  const k = d.res, room = capOf(k) - S[k]; if (room <= 0){ toast('Storage full! Upgrade your Great Hall.'); return true; }
   const got = Math.min(room, amt); S[k] += got; b.acc -= got; sfx('coin');
   if (k==='g') S.st.gold = (S.st.gold||0) + got;
   floater(b.x+d.s/2, b.y+d.s/2, '+'+got, k==='g' ? '#ffcf3f' : '#ff8a5b', hgt(b.t)+.5);
@@ -1675,7 +1702,7 @@ function endBattle(){
       ${Object.keys(back).length ? `<p class="label">Troops who made it home rejoin your army. The Captain always comes home.</p>` : ''}<button class="btn gold" id="okres">Back to the village</button></div>`;
     sfx(BT.stars ? 'win' : 'hit');
   } else {
-    const held = BT.pct < 50, lossF = BT.pct/100*.25, lg = Math.round(S.g*lossF), lf = Math.round(S.f*lossF);
+    const held = BT.pct < 50, lossF = BT.pct/100*.25, lg = Math.round(Math.max(0, S.g - safeGold())*lossF), lf = Math.round(S.f*lossF);
     S.g -= lg; S.f -= lf; const bonus = give('g', BT.kills*6);
     const dt = held ? 6 : -5; S.tro = Math.max(0, S.tro + dt); if (held) S.defs++;
     html = `<div class="result"><h2 style="justify-content:center">${held ? 'Village saved!' : 'The raiders got in'}</h2>${starHTML(BT.stars)}
@@ -1744,7 +1771,7 @@ function renderSides(force){
   const L = $('#side-l'), R = $('#side-r');
   if (mode==='village'){
     const due = Date.now() >= S.raidAt;
-    L.innerHTML = `<div class="plank"><div class="agetag">${AGES[hallLv()].n}</div>${resRow('g', S.g, cap(), 'var(--gold)')}${resRow('f', S.f, cap(), 'var(--food)')}
+    L.innerHTML = `<div class="plank"><div class="agetag">${AGES[hallLv()].n}</div>${resRow('g', S.g, capOf('g'), 'var(--gold)')}${resRow('f', S.f, cap(), 'var(--food)')}
       <div class="res"><span class="ico t"></span><span class="v">${S.tro}</span><span class="cap">trophies</span></div>
       <div class="res"><span class="ico a"></span><span class="v">${armyUsed()}</span><span class="cap">/ ${armyCap()} army</span></div></div>
       <div class="plank raidcard ${due?'hot':''}"><div class="label">${due ? 'Raiders are here!' : 'Raiders arrive in'}</div><div class="big">${due ? 'Defend!' : raidText()}</div></div>`;
@@ -1810,7 +1837,7 @@ function showInfo(){
     el.innerHTML = `<h3>${d.n}</h3><div class="stat">${d.d}</div><div class="row"><button class="btn blue small" id="i-mv">Move</button><button class="btn red small" id="i-rm">Remove</button><button class="btn small plain" id="i-x">Close</button></div>`;
   } else {
     const maxLv = b.t==='hall' ? MAXLV : hallLv(), next = b.lv < MAXLV ? d.cost[b.lv] : null;
-    const stats = [`Health ${d.hp[b.lv-1]}`]; if (d.dmg) stats.push(`Damage ${d.dmg[b.lv-1]}`, `Range ${d.range}`); if (d.prod) stats.push(`${d.prod[b.lv-1]} ${d.res==='g'?'gold':'food'} a minute`); if (d.cap) stats.push(`Houses ${d.cap[b.lv-1]} troops`); if (b.t==='hall') stats.push(`Stores ${fmt(cap())} of each`);
+    const stats = [`Health ${d.hp[b.lv-1]}`]; if (d.dmg) stats.push(`Damage ${d.dmg[b.lv-1]}`, `Range ${d.range}`); if (d.prod) stats.push(`${d.prod[b.lv-1]} ${d.res==='g'?'gold':'food'} a minute`); if (d.cap) stats.push(`Houses ${d.cap[b.lv-1]} troops`); if (b.t==='hall') stats.push(`Stores ${fmt(cap())} of each`); if (b.t==='vault') stats.push(`Holds ${fmt(d.store[b.lv-1])} gold`, `${fmt(d.safe[b.lv-1])} kept safe from raiders`); if (b.t==='store') stats.push(`Holds ${fmt(d.store[b.lv-1])} of each`);
     if (b.t==='camp') stats.push(`Captain: health ${Math.round(TD.hero.hp*(1+.3*(b.lv-1)))}, damage ${Math.round(TD.hero.dmg*(1+.25*(b.lv-1)))}`);
     if (b.t==='forge') stats.push(`Troops can reach level ${b.lv}`); if (b.t==='magic') stats.push(`Holds ${b.lv+1} spells`);
     let up;
@@ -1895,7 +1922,7 @@ function helpSheet(){
   openSheet(`<h2>How to play <button class="btn small" id="sx">Let's go!</button></h2>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
-   <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack</h3><p>Raid rival villages, or fight through 12 bandit camps. Send in your Captain, use War Cry, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>
