@@ -1402,7 +1402,7 @@ function castSpell(k, x, y){
   BT.sres[k]--; S.spells[k]--; sfx(k==='bolt' ? 'zap' : 'magic');
   const sp = SP[k], team = castTeam();
   if (k==='bolt'){
-    if (BT.mode==='raid'){ for (const b of BT.bs) if (!b.dead && rectDist(x,y,b) <= sp.r) hurtBuilding(b, 380); }
+    if (BT.mode==='raid'){ for (const b of BT.bs) if (!b.dead && rectDist(x,y,b) <= sp.r) hurtBuilding(b, 380); for (const u of BT.us) if (u.team==='d' && Math.hypot(u.x-x,u.y-y) <= sp.r) hurtUnit(u, 260); }
     else for (const u of BT.us) if (u.team==='a' && Math.hypot(u.x-x,u.y-y) <= sp.r) hurtUnit(u, 260);
     BT.fx.push({k:'bolt', x, y, r:sp.r, t:0, d:.5, seed:rint(1e5)}); BT.fx.push({k:'boom', x, y, r:sp.r, t:0, d:.5});
   } else BT.zones.push({k, x, y, r:sp.r, t:0, dur:sp.dur, team});
@@ -1462,7 +1462,7 @@ function hurtBuilding(b, dmg){
   }
 }
 function scoreStars(){ BT.stars = (BT.pct>=50?1:0) + (BT.hallDown?1:0) + (BT.pct>=100?1:0); }
-function hurtUnit(u, dmg){ if (u.hp<=0) return; u.hp -= dmg; u.flash = .1; if (u.hp <= 0){ BT.fx.push({k:'puff', x:u.x, y:u.y, r:.5, t:0, d:.5}); if (u.team==='a' && BT.mode==='defend') BT.kills++; } }
+function hurtUnit(u, dmg){ if (u.hp<=0) return; u.hp -= dmg; u.flash = .1; if (u.hp <= 0){ BT.fx.push({k:'puff', x:u.x, y:u.y, r:.5, t:0, d:.5}); if (u.team==='a' && BT.mode==='defend') BT.kills++; if (u.guard) BT.beat = (BT.beat||0) + 1; } }
 function attack(u, target, isUnit){
   const d = TD[u.t], rg = u.rage > 0; u.cd = d.rate * (rg ? .65 : 1); u.atkT = .3;
   const dmg = u.dmg * (rg ? 1.6 : 1);
@@ -1498,6 +1498,12 @@ function tickHealer(u, d, dt){
 function tickUnit(u, dt){
   const d = TD[u.t]; u.cd -= dt; u.flash -= dt; u.atkT -= dt; u.rage -= dt; u.moving = false;
   if (u.t==='healer') return tickHealer(u, d, dt);
+  if (u.guard){ // a village's own defenders: fight attackers who come close, otherwise go back to their post
+    const [foe, fd] = nearestFoe(u, Math.max(5.5, d.range+1.5));
+    if (foe){ if (fd <= d.range+.35){ if (u.cd<=0) attack(u, foe, true); } else moveToward(u, foe.x, foe.y, dt); return; }
+    if (Math.hypot(u.post[0]-u.x, u.post[1]-u.y) > .4) moveToward(u, u.post[0], u.post[1], dt);
+    return;
+  }
   const [foe, fd] = nearestFoe(u, u.team==='d' ? 99 : Math.max(d.range+.6, 1.8));
   if (foe && u.t!=='sapper'){ if (fd <= d.range+.35){ if (u.cd<=0) attack(u, foe, true); } else moveToward(u, foe.x, foe.y, dt); return; }
   if (u.team==='d') return;
@@ -1614,7 +1620,14 @@ function genVillage(L, seed){
     for (let i=0;i<n;i++) for (let k=0;k<200;k++) if (put(t, ri(BMIN,BMAX-1), ri(BMIN,BMAX-1), lvl())) break;
   const nm = NAMES1[Math.floor(r()*NAMES1.length)] + NAMES2[Math.floor(r()*NAMES2.length)];
   const loot = {g: Math.round((500 + L*L*450)*(.8+r()*.4)), f: Math.round((400 + L*L*380)*(.8+r()*.4))};
-  return {bs, name:nm, loot, L};
+  // Defending troops: they wait around the village and fight whoever comes near.
+  const guards = [], homes = bs.filter(b => b.t!=='wall'), kinds = TORDER.filter(t => TD[t].hall <= L && t!=='sapper');
+  let budget = 4 + L*5, tries = 0; const glv = clamp(L-1, 1, MAXLV);
+  const spot = () => { const b = homes[Math.floor(r()*homes.length)], s = BD[b.t].s, a = r()*Math.PI*2, d = s/2 + .5 + r()*.6;
+    return [clamp(b.x + s/2 + Math.cos(a)*d, BMIN, BMAX+.9), clamp(b.y + s/2 + Math.sin(a)*d, BMIN, BMAX+.9)]; };
+  while (budget > 0 && tries++ < 200){ const t = kinds[Math.floor(r()*kinds.length)], h = TD[t].house; if (h > budget) continue; budget -= h; const [x,y] = spot(); guards.push({t, x, y, lv:glv}); }
+  if (L >= 4){ const h = bs.find(b => b.t==='hall'); guards.push({t:'hero', x:h.x+1.5, y:h.y+3.4, lv:L-2}); }
+  return {bs, name:nm, loot, L, guards};
 }
 function targets(){
   const H_ = hallLv();
@@ -1628,6 +1641,7 @@ function startRaid(kind, i){
   if (kind==='camp'){ const c = CAMPS[i]; v = genVillage(c.L, c.seed); v.name = c.n; v.loot = {g: Math.round(v.loot.g*1.5), f: Math.round(v.loot.f*1.5)}; }
   else { const tg = targets()[i]; v = genVillage(tg.L, tg.seed); }
   closeSheet(); makeBattle('raid', v.bs, {name:v.name, loot:v.loot, L:v.L, slot:i, kind});
+  for (const g of v.guards || []){ const u = spawnUnit(g.t, g.x, g.y, 'd', g.lv); u.post = [g.x, g.y]; u.guard = true; }
   banner(kind==='camp' ? v.name : 'Drop your troops!'); sfx('horn');
 }
 function startDefence(){
@@ -1720,7 +1734,7 @@ $('#sheet').addEventListener('pointerdown', e => { if (e.target.id==='sheet' && 
 function resRow(k, v, max, col){ return `<div class="res"><span class="ico ${k}"></span><span class="v">${fmt(v)}</span>${max ? `<span class="cap">/ ${fmt(max)}</span>` : ''}</div>${max ? `<div class="meter"><i style="width:${Math.min(100,v/max*100)}%;background:${col}"></i></div>` : ''}`; }
 // The left panel holds only read-outs, so it may be rebuilt as often as it likes. The right panel holds
 // buttons: rebuilding it under a finger would swallow the tap, so it changes only when its layout must.
-function sigL(){ return mode + '|' + (BT ? BT.pct + '|' + BT.stars + '|' + Math.ceil(BT.limit-BT.t) + '|' + BT.us.filter(u=>u.team==='a').length + '|' + BT.queue.length : '') + '|' + Math.floor(S.g) + '|' + Math.floor(S.f) + '|' + S.tro + '|' + armyUsed() + '|' + armyCap() + '|' + hallLv() + '|' + raidText(); }
+function sigL(){ return mode + '|' + (BT ? BT.pct + '|' + BT.stars + '|' + Math.ceil(BT.limit-BT.t) + '|' + BT.us.filter(u=>u.team==='a').length + '|' + BT.us.filter(u=>u.guard && u.hp>0).length + '|' + BT.queue.length : '') + '|' + Math.floor(S.g) + '|' + Math.floor(S.f) + '|' + S.tro + '|' + armyUsed() + '|' + armyCap() + '|' + hallLv() + '|' + raidText(); }
 function sigR(){ return mode + '|' + (BT ? TORDER.map(t=>BT.reserve[t]).join() + SPORDER.map(k=>BT.sres[k]).join() + BT.sel + BT.over + BT.speed + BT.heroOut + BT.cryUsed + (BT.hero ? BT.hero.hp > 0 : '') : (Date.now() >= S.raidAt) + '|' + (placing ? placing.t + placing.move : '') + '|' + taskReady()); }
 let lastL = '', lastR = '';
 function raidText(){ const s = Math.ceil((S.raidAt - Date.now())/1000); return s <= 0 ? 'now' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
@@ -1751,7 +1765,7 @@ function renderSides(force){
     const lootNow = BT.mode==='raid' ? `<div class="res"><span class="ico g"></span><span class="v">${fmt(BT.loot.g*BT.pct/100)}</span></div><div class="res"><span class="ico f"></span><span class="v">${fmt(BT.loot.f*BT.pct/100)}</span></div>` : `<div class="res"><span class="ico a" style="background:var(--red)"></span><span class="v">${BT.us.filter(u=>u.team==='a').length + BT.queue.length}</span><span class="cap">raiders left</span></div>`;
     L.innerHTML = `<div class="plank"><h3>${BT.mode==='raid' ? 'Raid on ' + esc(BT.name) : 'Defend your village'}</h3>${BT.mode==='defend' ? '<div class="label">Raiders win a star at 50% and for your Great Hall</div>' : ''}${starHTML(BT.stars)}
       <div class="big" style="font-size:30px">${BT.pct}% <span class="label" style="font-family:Nunito">${BT.mode==='raid' ? 'destroyed' : 'damaged'}</span></div>${lootNow}
-      <div class="label">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left</div></div>
+      ${BT.mode==='raid' && BT.us.some(u => u.guard) ? `<div class="label">🛡️ ${BT.us.filter(u => u.guard && u.hp>0).length} defenders left</div>` : ''}<div class="label">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left</div></div>
       <div class="plank label">${BT.mode==='raid' ? 'Pick a troop, then tap or drag on open grass to send them in. Spells go anywhere.' : 'Your towers fire by themselves. Tap open grass to send your troops to help.'}</div>`;
     if (doR){
       const chips = TORDER.filter(t => BT.had[t]).map(t => `<button class="chip ${BT.sel===t?'on':''}" data-t="${t}" ${BT.reserve[t]?'':'disabled'}><canvas width="88" height="88" data-u="${t}"></canvas>${TD[t].n}<b>${BT.reserve[t]}</b></button>`);
@@ -1858,7 +1872,7 @@ function raidSheet(){
   if (raidTab==='rivals'){
     body = `<div class="foes">${ts.map((tg,i) => {
       const v = genVillage(tg.L, tg.seed), c = t => v.bs.filter(b => b.t===t).length, diff = tg.L < H_ ? 'Easy' : tg.L===H_ ? 'Fair fight' : 'Tough!';
-      return `<div class="card"><canvas width="520" height="300" data-v2="${i}" style="height:140px"></canvas><h3>${esc(v.name)}</h3><p>${diff} · ${AGES[v.L].n}</p><p class="label">${c('tower')} towers · ${c('cannon')} cannons · ${c('mortar')} mortars${c('ballista') ? ` · ${c('ballista')} ballistas` : ''}${c('flame') ? ` · ${c('flame')} flame towers` : ''} · ${c('wall')} walls</p>
+      return `<div class="card"><canvas width="520" height="300" data-v2="${i}" style="height:140px"></canvas><h3>${esc(v.name)}</h3><p>${diff} · ${AGES[v.L].n}</p><p class="label">${c('tower')} towers · ${c('cannon')} cannons · ${c('mortar')} mortars${c('ballista') ? ` · ${c('ballista')} ballistas` : ''}${c('flame') ? ` · ${c('flame')} flame towers` : ''} · ${c('wall')} walls</p><p class="label">🛡️ ${v.guards.length} defending troops${v.guards.some(g => g.t==='hero') ? ' and a Captain' : ''}</p>
         <p><span style="color:var(--gold)">${fmt(v.loot.g)} gold</span> · <span style="color:var(--food)">${fmt(v.loot.f)} food</span> to win</p><button class="btn red small" data-i="${i}">Attack</button></div>`;
     }).join('')}</div><button class="btn small blue" id="reroll" style="margin-top:12px">Find other villages · 50 gold</button>`;
   } else {
