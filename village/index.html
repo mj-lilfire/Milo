@@ -230,6 +230,37 @@ function adoptSave(data, msg){
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
   layout(); renderSides(true); if (msg) toast(msg);
 }
+// Before a restart (or a restore) the village being replaced is kept as a
+// backup, on this device and in the player's account, so it can come back.
+const BKEY = KEY + '-backup';
+function keepBackup(){
+  const json = JSON.stringify(S);
+  try { localStorage.setItem(BKEY, json); } catch(e) {}
+  if (CLOUD.backup) CLOUD.backup.set({json, saved:Date.now(), v:1}).catch(() => {});
+}
+async function getBackup(){
+  let json = null; try { json = localStorage.getItem(BKEY); } catch(e) {}
+  if (!json && CLOUD.backup){ try { const g = await CLOUD.backup.get(); if (g.exists) json = g.data().json; } catch(e) {} }
+  try { const d = JSON.parse(json); return d && Array.isArray(d.b) ? d : null; } catch(e) { return null; }
+}
+function restartVillage(){
+  keepBackup(); const n = fresh(); n.seen = true; n.gifts = S.gifts || [];
+  adoptSave(n, 'A brand new village! Your old one is saved as a backup.'); save(); cloudSave(true); banner('A new beginning!');
+}
+async function restoreBackup(){
+  const old = await getBackup(); if (!old){ toast('No backup found'); return; }
+  keepBackup(); old.saved = Date.now(); old.seen = true;
+  adoptSave(old, 'Your old village is back!'); save(); cloudSave(true);
+}
+// Two taps to confirm: the first tap arms the button for a few seconds.
+function twoTap(btn, ask, go){
+  let armed = 0; const txt = btn.textContent;
+  btn.onclick = () => {
+    if (Date.now() < armed){ armed = 0; btn.textContent = txt; go(); return; }
+    armed = Date.now() + 4000; btn.textContent = ask;
+    setTimeout(() => { if (armed && Date.now() >= armed){ armed = 0; btn.textContent = txt; } }, 4100);
+  };
+}
 async function cloudStart(){
   try {
     if (!window.claude || !claude.use) return;
@@ -249,7 +280,7 @@ async function cloudStart(){
         adoptSave(cs, 'Village loaded from your account');
       }
     }
-    CLOUD.doc = doc; CLOUD.gift = db.collection('data/users/' + id).doc('gift'); CLOUD.ready = true; CLOUD.state = 'synced';
+    CLOUD.doc = doc; CLOUD.gift = db.collection('data/users/' + id).doc('gift'); CLOUD.backup = db.collection('data/users/' + id).doc('backup'); CLOUD.ready = true; CLOUD.state = 'synced';
     await checkGift();
     cloudSave(true);
   } catch(e) { CLOUD.state = 'offline'; }
@@ -1858,6 +1889,8 @@ function helpSheet(){
    <p id="cloudst">${CLOUD.state==='synced' ? '☁️ Saved to your Claude account. Open Hearthguard in the Claude app on any device, signed in to the same account, and your village is there.' : '📱 Saved on this device only right now.'}</p>
    <p>Backup code: copy it somewhere safe, or paste one in to load that village.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="bkcopy">Copy save code</button><button class="btn small" id="bkload">Load a code</button></div>
+   <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
    <textarea id="bktext" style="display:none;width:100%;height:80px;margin-top:8px;font-size:12px;border-radius:8px" placeholder="Paste a save code here"></textarea>
   </div>`);
   paintMinis($('#sheetbody'));
@@ -1873,9 +1906,12 @@ function helpSheet(){
     if (t.style.display !== 'block' || !t.value.trim() || t.value === code()){ t.style.display = 'block'; t.value = ''; t.focus(); toast('Paste a code, then tap Load again'); return; }
     let d = null; try { d = JSON.parse(decodeURIComponent(escape(atob(t.value.trim())))); } catch(e) {}
     if (!d || !Array.isArray(d.b) || !d.b.some(b => b.t==='hall')){ toast('That code does not look right'); return; }
-    if (!confirm('Replace this village with the one in the code?')) return;
-    d.saved = Date.now(); d.seen = true; adoptSave(d, 'Village loaded from code'); save(); cloudSave(true);
+    if (!t.dataset.sure){ t.dataset.sure = 1; toast('Tap Load again to swap to that village'); setTimeout(() => delete t.dataset.sure, 4000); return; }
+    keepBackup(); d.saved = Date.now(); d.seen = true; adoptSave(d, 'Village loaded from code'); save(); cloudSave(true);
   };
+  twoTap($('#rsnew'), 'Tap again to restart', restartVillage);
+  twoTap($('#rsold'), 'Tap again to swap back', restoreBackup);
+  getBackup().then(d => { const b = $('#rsold'); if (d && b) b.style.display = ''; });
 }
 
 // =================================================================== input
