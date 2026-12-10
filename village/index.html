@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hearthguard</title>
-<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead a Captain hero, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Grow through five ages, from a Village Age of timber and thatch through Castle, Steam and Modern ages to a glowing Future Age, with every building and the land around it changing. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre.">
+<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead a Captain hero, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Grow through five ages, from a Village Age of timber and thatch through Castle, Steam and Modern ages to a glowing Future Age, with every building and the land around it changing. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre. Progress is saved to your Claude account so the same village follows you between iPad and phone, with a backup save code.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2c4a1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -181,12 +181,62 @@ function fresh(){
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
-if (!S || !S.b) S = fresh();
+const localWasFresh = !S || !S.b;   // nothing saved on this device yet
+if (localWasFresh) S = fresh();
 // fields added later: fill them in for older saves
-if (!S.big){ S.big = 1; for (const b of S.b){ b.x += SH; b.y += SH; } for (const o of (S.obs||[])){ o.x += SH; o.y += SH; } }
-S.tlv = S.tlv || {}; S.spells = S.spells || {}; S.st = S.st || {}; S.obs = S.obs || []; S.camp = S.camp || []; S.claimed = S.claimed || {};
-if (!S.obsAt){ S.obsAt = Date.now() + 120000; for (let i=0;i<9;i++) spawnObstacle(); }
-function save(){ S.saved = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+function fixup(){
+  if (!S.big){ S.big = 1; for (const b of S.b){ b.x += SH; b.y += SH; } for (const o of (S.obs||[])){ o.x += SH; o.y += SH; } }
+  S.tlv = S.tlv || {}; S.spells = S.spells || {}; S.st = S.st || {}; S.obs = S.obs || []; S.camp = S.camp || []; S.claimed = S.claimed || {};
+  if (!S.obsAt){ S.obsAt = Date.now() + 120000; for (let i=0;i<9;i++) spawnObstacle(); }
+}
+fixup();
+function save(){ S.saved = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} cloudSave(); }
+
+// Cloud save: the village is also kept in the player's Claude account, so
+// the iPad and the phone share one village. Nothing is written to the cloud
+// until the first read has answered, so a new device can never overwrite it.
+const CLOUD = {doc:null, ready:false, busy:false, again:false, last:0, lastJson:'', state:'local', timer:0};
+function cloudSave(now){
+  if (!CLOUD.ready || !CLOUD.doc) return;
+  if (CLOUD.busy){ CLOUD.again = true; return; }
+  const wait = 15000 - (Date.now() - CLOUD.last);
+  if (!now && wait > 0){ if (!CLOUD.timer) CLOUD.timer = setTimeout(() => { CLOUD.timer = 0; cloudSave(true); }, wait); return; }
+  const json = JSON.stringify(S);
+  if (json === CLOUD.lastJson) return;
+  CLOUD.busy = true; CLOUD.last = Date.now();
+  CLOUD.doc.set({json, saved:S.saved||Date.now(), v:1}).then(() => { CLOUD.lastJson = json; CLOUD.state = 'synced'; })
+    .catch(() => { CLOUD.state = 'offline'; })
+    .finally(() => { CLOUD.busy = false; if (CLOUD.again){ CLOUD.again = false; cloudSave(); } });
+}
+function adoptSave(data, msg){
+  S = data; fixup(); catchUp();
+  placing = null; ghost = null; sel = null; selObs = null; $('#info').classList.add('hidden'); closeSheet(); vill.length = 0; warnAt = 0;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+  layout(); renderSides(true); if (msg) toast(msg);
+}
+async function cloudStart(){
+  try {
+    if (!window.claude || !claude.use) return;
+    const db = await claude.use('db'), user = await claude.use('user');
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const doc = db.collection('data/users/' + id).doc('save');
+    const snap = await Promise.race([doc.get(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 10000))]);
+    if (snap.metadata && snap.metadata.fromCache) { CLOUD.state = 'offline'; return; }
+    if (snap.exists){
+      const d = snap.data(); let cs = null;
+      try { cs = JSON.parse(d.json); } catch(e) {}
+      if (cs && cs.b && (localWasFresh || (d.saved||0) > (S.saved||0))){
+        CLOUD.lastJson = d.json;
+        // wait until we're back in the village before swapping
+        while (mode !== 'village' || placing) await new Promise(r => setTimeout(r, 1000));
+        adoptSave(cs, 'Village loaded from your account');
+      }
+    }
+    CLOUD.doc = doc; CLOUD.ready = true; CLOUD.state = 'synced';
+    cloudSave(true);
+  } catch(e) { CLOUD.state = 'offline'; }
+}
 const hallLv = () => (S.b.find(b => b.t==='hall') || {lv:1}).lv;
 const bLv = t => (S.b.find(b => b.t===t) || {lv:0}).lv;
 const cap = () => CAP[hallLv()-1] + S.b.filter(b => b.t==='store').reduce((a,b) => a + BD.store.store[b.lv-1], 0);
@@ -201,9 +251,10 @@ const pay = c => { if (c.g) S.g -= c.g; else S.f -= c.f; };
 const give = (k, n) => { const got = Math.max(0, Math.min(n, cap() - S[k])); S[k] += got; return got; };
 function holdCap(b){ return BD[b.t].prod[b.lv-1]*20; }
 // Offline earnings: producers keep filling while the iPad is away.
-{ const away = Math.max(0, (Date.now() - (S.saved||Date.now()))/1000);
+function catchUp(){ const away = Math.max(0, (Date.now() - (S.saved||Date.now()))/1000);
   for (const b of S.b) if (BD[b.t].prod) b.acc = Math.min(holdCap(b), (b.acc||0) + BD[b.t].prod[b.lv-1]/60*away);
   if (S.raidAt < Date.now() + 30000) S.raidAt = Date.now() + 60000; }
+catchUp();
 function spawnObstacle(){
   const g = occupied(S.b, null, true);
   for (let k=0;k<60;k++){ const x = BMIN + rint(BMAX-BMIN+1), y = BMIN + rint(BMAX-BMIN+1); if (g[y*COLS+x]) continue;
@@ -1759,9 +1810,29 @@ function helpSheet(){
    <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts all the way to a glowing future city. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack</h3><p>Raid rival villages, or fight through 12 bandit camps. Send in your Captain, use War Cry, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>Your save</h3>
+   <p id="cloudst">${CLOUD.state==='synced' ? '☁️ Saved to your Claude account. Open Hearthguard in the Claude app on any device, signed in to the same account, and your village is there.' : '📱 Saved on this device only right now.'}</p>
+   <p>Backup code: copy it somewhere safe, or paste one in to load that village.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="bkcopy">Copy save code</button><button class="btn small" id="bkload">Load a code</button></div>
+   <textarea id="bktext" style="display:none;width:100%;height:80px;margin-top:8px;font-size:12px;border-radius:8px" placeholder="Paste a save code here"></textarea>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
+  const code = () => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  $('#bkcopy').onclick = () => {
+    const t = $('#bktext'); save(); t.style.display = 'block'; t.value = code(); t.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => toast('Save code copied'), () => toast('Select the code and copy it'));
+    else toast('Select the code and copy it');
+  };
+  $('#bkload').onclick = () => {
+    const t = $('#bktext');
+    if (t.style.display !== 'block' || !t.value.trim() || t.value === code()){ t.style.display = 'block'; t.value = ''; t.focus(); toast('Paste a code, then tap Load again'); return; }
+    let d = null; try { d = JSON.parse(decodeURIComponent(escape(atob(t.value.trim())))); } catch(e) {}
+    if (!d || !Array.isArray(d.b) || !d.b.some(b => b.t==='hall')){ toast('That code does not look right'); return; }
+    if (!confirm('Replace this village with the one in the code?')) return;
+    d.saved = Date.now(); d.seen = true; adoptSave(d, 'Village loaded from code'); save(); cloudSave(true);
+  };
 }
 
 // =================================================================== input
@@ -1851,11 +1922,12 @@ function frame(now){
 }
 addEventListener('resize', () => { layout(); renderSides(true); });
 cv.addEventListener('gesturestart', e => e.preventDefault());
-addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-addEventListener('pagehide', save);
+addEventListener('visibilitychange', () => { if (document.hidden){ save(); cloudSave(true); } });
+addEventListener('pagehide', () => { save(); cloudSave(true); });
 renderSides(true); layout(); renderSides(true);
 requestAnimationFrame(frame);
 if (!S.seen) helpSheet();
+cloudStart();
 document.fonts && document.fonts.ready.then(() => { layout(); renderSides(true); });
 window.__hg = { toScreen: (x,y,z=0) => P(MV,x,y,z), cam, get S(){ return S; }, get BT(){ return BT; }, get vill(){ return vill; }, startDefence, startRaid, genVillage, tickBattle, endBattle, save, layout, castSpell, warCry };
 }
