@@ -2397,23 +2397,23 @@ function helpSheet(){
    <p id="cloudst">${CLOUD.state==='synced' ? '☁️ Saved to your Claude account. Open Battle of Rage in the Claude app on any device, signed in to the same account, and your village is there.' : '📱 Saved on this device. To move your village to another device, copy the save code below and load it there.'}</p>
    <p>Backup code: copy it somewhere safe, or paste one in to load that village.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="bkcopy">Copy save code</button><button class="btn small" id="bkload">Load a code</button></div>
+   <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 12 · Dec 2026</p>
-   <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:12px;border-radius:8px" placeholder="Paste a save code here"></textarea>
+   <p class="label" style="opacity:.7">Game version 13 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
   let lastCode = '';
   $('#bkcopy').onclick = async () => {
-    const t = $('#bktext'); save(); t.style.display = 'block'; t.value = lastCode = await makeCode(S); t.select();
+    const t = $('#bktext'); save(); t.style.display = 'block'; t.value = lastCode = await makeCode(S); t.scrollIntoView({block:'center', behavior:'smooth'}); t.select();
     if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => toast('Save code copied'), () => toast('Select the code and copy it'));
     else toast('Select the code and copy it');
   };
   $('#bkload').onclick = async () => {
     const t = $('#bktext');
     if (/^RAG(E|ING)KINGS?$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))) t.value = SPECIAL_CODE; // the magic word for the special village
-    if (t.style.display !== 'block' || !t.value.trim() || t.value === lastCode){ t.style.display = 'block'; t.value = ''; t.focus(); toast('Paste a code, then tap Load again'); return; }
+    if (t.style.display !== 'block' || !t.value.trim() || t.value === lastCode){ t.style.display = 'block'; t.value = ''; t.scrollIntoView({block:'center', behavior:'smooth'}); t.focus(); toast('Paste a code in the box, then tap Load again'); return; }
     const d = await readCode(t.value);
     if (!d || !Array.isArray(d.b) || !d.b.some(b => b.t==='hall')){ toast('That code does not look right'); return; }
     if (!t.dataset.sure){ t.dataset.sure = 1; toast('Tap Load again to swap to that village'); setTimeout(() => delete t.dataset.sure, 4000); return; }
