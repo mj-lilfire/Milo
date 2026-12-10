@@ -183,6 +183,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
 const localWasFresh = !S || !S.b;   // nothing saved on this device yet
 if (localWasFresh) S = fresh();
+const localSavedAt = localWasFresh ? 0 : (S.saved || 0);
 // fields added later: fill them in for older saves
 function fixup(){
   if (!S.big){ S.big = 1; for (const b of S.b){ b.x += SH; b.y += SH; } for (const o of (S.obs||[])){ o.x += SH; o.y += SH; } }
@@ -226,7 +227,7 @@ async function cloudStart(){
     if (snap.exists){
       const d = snap.data(); let cs = null;
       try { cs = JSON.parse(d.json); } catch(e) {}
-      if (cs && cs.b && (localWasFresh || (d.saved||0) > (S.saved||0))){
+      if (cs && cs.b && (localWasFresh || (d.saved||0) > localSavedAt)){
         CLOUD.lastJson = d.json;
         // wait until we're back in the village before swapping
         while (mode !== 'village' || placing) await new Promise(r => setTimeout(r, 1000));
