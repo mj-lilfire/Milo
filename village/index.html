@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hearthguard</title>
-<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, archer towers, cannons, mortars, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, sappers, brutes and mages, lead a Captain hero, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre.">
+<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead a Captain hero, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2c4a1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -120,26 +120,33 @@ const BD = {
   tower:   {n:'Archer Tower',s:2, hp:[500,640,800,1000,1250], cost:[{g:400},{g:1000},{g:2500},{g:5500},{g:11000}], dmg:[14,18,23,29,36], rate:.8, range:7, kind:'arrow', d:'Fast arrows at anything in range.'},
   cannon:  {n:'Cannon',      s:2, hp:[560,720,900,1120,1400], cost:[{g:500},{g:1200},{g:3000},{g:6500},{g:12500}], dmg:[30,40,52,66,82], rate:1.3, range:5.5, kind:'ball', d:'Heavy hits at short range.'},
   mortar:  {n:'Mortar',      s:2, hp:[500,640,800,1000,1250], cost:[{g:2000},{g:4000},{g:7500},{g:12000},{g:20000}], dmg:[30,40,52,66,82], rate:4.5, range:10, min:3, splash:1.6, kind:'shell', d:'Lobs shells that hit whole groups. Cannot hit troops right next to it.'},
+  ballista:{n:'Ballista',    s:2, hp:[620,800,1000,1250,1550], cost:[{g:1500},{g:3200},{g:6500},{g:11000},{g:18000}], dmg:[44,58,74,92,115], rate:1.9, range:9, kind:'spear', d:'A giant crossbow. Slow, but its bolts hit very hard from far away.'},
+  flame:   {n:'Flame Tower', s:2, hp:[560,720,900,1120,1400], cost:[{g:2500},{g:5000},{g:9000},{g:14000},{g:22000}], dmg:[10,13,17,21,26], rate:.45, range:4.2, splash:1.1, kind:'fire', d:'Throws blobs of fire that burn every raider nearby. Short range.'},
+  store:   {n:'Storehouse',  s:2, hp:[600,760,940,1150,1400], cost:[{g:400},{g:1000},{g:2500},{g:5500},{g:11000}], store:[2500,5000,10000,20000,40000], d:'Barrels and sacks. Lets you keep more gold and food.'},
   wall:    {n:'Wall',        s:1, hp:[300,550,900,1400,2000], cost:[{g:25},{g:80},{g:200},{g:450},{g:900}], d:'Slows raiders down. They must break through or walk around.'},
   flowers: {n:'Flower Bed',  s:1, deco:1, cost:[{g:60}], d:'Pretty flowers. The villagers love them.'},
   lantern: {n:'Lantern',     s:1, deco:1, cost:[{g:100}], d:'Lights up the village path.'},
   fountain:{n:'Fountain',    s:2, deco:1, cost:[{g:800}], d:'A splashing fountain for the village square.'},
   statue:  {n:'Golden Statue',s:2,deco:1, cost:[{g:3000}], d:'A golden statue of your Captain. Very grand!'},
+  well:    {n:'Well',        s:1, deco:1, cost:[{g:250}], d:'A stone well with a little roof. Villagers stop for a drink.'},
+  banner:  {n:'Banner',      s:1, deco:1, cost:[{g:150}], d:'Your village colours, flying high.'},
 };
-const LIMIT = {hall:[1,1,1,1,1], mine:[2,3,4,5,6], farm:[2,3,4,5,6], barracks:[1,1,2,2,3], camp:[1,1,1,1,1], forge:[0,1,1,1,1], magic:[0,1,1,1,1],
-  tower:[1,2,3,4,5], cannon:[1,2,2,3,4], mortar:[0,1,1,2,2], wall:[20,40,60,90,120], flowers:[4,6,8,10,12], lantern:[4,6,8,10,12], fountain:[1,1,2,2,3], statue:[0,1,1,2,2]};
+const LIMIT = {hall:[1,1,1,1,1], mine:[2,3,4,5,6], farm:[2,3,4,5,6], barracks:[2,2,3,3,4], camp:[1,1,1,1,1], forge:[0,1,1,1,1], magic:[0,1,1,1,1],
+  tower:[1,2,3,4,5], cannon:[1,2,2,3,4], mortar:[0,1,1,2,2], ballista:[0,1,1,2,2], flame:[0,0,1,1,2], store:[1,1,2,2,3], well:[1,2,2,3,3], banner:[2,4,6,8,10], wall:[20,40,60,90,120], flowers:[4,6,8,10,12], lantern:[4,6,8,10,12], fountain:[1,1,2,2,3], statue:[0,1,1,2,2]};
 const CAP = [4000,10000,25000,60000,140000];
-const DEF = ['tower','cannon','mortar'];
-const SHOP = [['Village',['mine','farm','barracks','camp','forge','magic']], ['Defences',['tower','cannon','mortar','wall']], ['Decorations',['flowers','lantern','fountain','statue']]];
+const DEF = ['tower','cannon','mortar','ballista','flame'];
+const SHOP = [['Village',['mine','farm','store','barracks','camp','forge','magic']], ['Defences',['tower','cannon','mortar','ballista','flame','wall']], ['Decorations',['flowers','lantern','banner','well','fountain','statue']]];
 const TD = {
   warrior:{n:'Warrior', hp:130, dmg:18, rate:1,   range:.7, spd:1.7, house:1, cost:30,  hall:1, tgt:'any',  up:1,   d:'Tough and cheap. Hits whatever is closest.'},
   archer: {n:'Archer',  hp:55,  dmg:12, rate:1,   range:3.3,spd:1.9, house:1, cost:50,  hall:1, tgt:'any',  up:1.2, proj:'arrow', d:'Shoots over walls from a distance.'},
   sapper: {n:'Sapper',  hp:50,  dmg:500,rate:1,   range:.6, spd:2.6, house:2, cost:120, hall:2, tgt:'wall', up:1.4, boom:1.5, d:'Runs at walls and blows them open.'},
   brute:  {n:'Brute',   hp:800, dmg:30, rate:1.6, range:.9, spd:1.0, house:5, cost:300, hall:2, tgt:'def',  up:1.8, d:'Huge and slow. Only smashes defences.'},
+  knight: {n:'Knight',  hp:420, dmg:34, rate:1.1, range:.8, spd:2.4, house:3, cost:180, hall:2, tgt:'any',  up:1.5, d:'Fast, armoured and brave. Charges at whatever is closest.'},
+  healer: {n:'Healer',  hp:170, dmg:0,  rate:1,   range:2.6,spd:1.8, house:4, cost:350, hall:3, tgt:'heal', up:1.7, heal:26, d:'Follows your troops and heals the most hurt one nearby. Cannot fight.'},
   mage:   {n:'Mage',    hp:120, dmg:60, rate:1.6, range:3,  spd:1.5, house:4, cost:400, hall:3, tgt:'any',  up:2,   proj:'fire', splash:1.2, d:'Fireballs that hurt everything nearby.'},
   hero:   {n:'Captain', hp:900, dmg:55, rate:1,   range:.8, spd:1.9, house:0, tgt:'any'},
 };
-const TORDER = ['warrior','archer','sapper','brute','mage'];
+const TORDER = ['warrior','archer','knight','sapper','brute','healer','mage'];
 const UPC = [0,600,1800,4500,10000];
 const SP = {
   bolt:{n:'Lightning', cost:{g:300}, hall:2, r:1.8, col:'#ffd84a', d:'Strikes an area: smashes buildings and raiders.'},
@@ -180,7 +187,7 @@ if (!S.obsAt){ S.obsAt = Date.now() + 120000; for (let i=0;i<6;i++) spawnObstacl
 function save(){ S.saved = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 const hallLv = () => (S.b.find(b => b.t==='hall') || {lv:1}).lv;
 const bLv = t => (S.b.find(b => b.t===t) || {lv:0}).lv;
-const cap = () => CAP[hallLv()-1];
+const cap = () => CAP[hallLv()-1] + S.b.filter(b => b.t==='store').reduce((a,b) => a + BD.store.store[b.lv-1], 0);
 const armyCap = () => S.b.filter(b => b.t==='barracks').reduce((a,b) => a + BD.barracks.cap[b.lv-1], 0);
 const armyUsed = () => TORDER.reduce((a,t) => a + (S.army[t]||0)*TD[t].house, 0);
 const spellCap = () => bLv('magic') ? bLv('magic') + 1 : 0;
@@ -232,12 +239,12 @@ const TEAMC = {blue:['#3478d4','#1d4a8c'], red:['#c8402a','#7e2112']};
 function personLook(seed){ const r = rng(seed); return {skin:SKIN[r()*6|0], hair:HAIR[r()*8|0], beard:r()<.35, long:r()<.4, dress:r()<.45, shirt:SHIRT[r()*7|0], pants:['#5b4a3a','#3d4a5c','#6b5a3a','#4a3f52'][r()*4|0]}; }
 function drawPerson(c, k, x, y, h, o = {}){
   const L = o.look || personLook(3), dir = o.dir || 1, tc = o.team ? TEAMC[o.team] : null, fl = o.flash > 0;
-  const big = k==='brute' ? 1.45 : k==='hero' ? 1.18 : k==='kid' ? .72 : 1, u = h*big/10;
+  const big = k==='brute' ? 1.45 : k==='hero' ? 1.18 : k==='knight' ? 1.1 : k==='kid' ? .72 : 1, u = h*big/10;
   const mv = o.moving ? 1 : 0, ph = o.walk || 0, sw = Math.sin(ph)*mv, bob = Math.abs(Math.cos(ph))*mv*u*.4, atk = o.atk || 0;
   const skin = fl ? '#fff' : L.skin, shirt = fl ? '#fff' : tc ? tc[0] : L.shirt, shirtD = fl ? '#ddd' : tc ? tc[1] : shade(L.shirt,-.35);
-  const pants = k==='hero' ? '#34344a' : k==='brute' ? '#5b4030' : L.pants;
+  const pants = k==='hero' ? '#34344a' : k==='brute' ? '#5b4030' : k==='knight' ? '#8a909c' : L.pants;
   const shY = -7.1*u, hipY = -3.9*u, hy = -8.85*u, hr = 1.38*u;
-  const robe = k==='mage' || (k==='folk' && L.dress);
+  const robe = k==='mage' || k==='healer' || (k==='folk' && L.dress);
   c.save(); c.translate(x, y);
   c.fillStyle = '#00000040'; c.beginPath(); c.ellipse(0, 0, u*2.2, u*.75, 0, 0, 7); c.fill();
   c.scale(dir, 1); c.translate(0, -bob);
@@ -255,32 +262,38 @@ function drawPerson(c, k, x, y, h, o = {}){
   const g = c.createLinearGradient(-1.6*u, 0, 1.6*u, 0); g.addColorStop(0, shade(shirt,.18)); g.addColorStop(1, shirtD);
   if (robe){
     c.fillStyle = g; c.beginPath(); c.moveTo(-1.35*u, shY-.4*u); c.lineTo(1.35*u, shY-.4*u); c.lineTo(2.1*u, -.55*u); c.quadraticCurveTo(0, .1*u, -2.1*u, -.55*u); c.closePath(); c.fill();
-    c.fillStyle = k==='mage' ? '#e8c45a' : shade(shirt,-.2); c.fillRect(-1.45*u, hipY-.6*u, 2.9*u, .55*u);
+    c.fillStyle = k==='mage' ? '#e8c45a' : k==='healer' ? '#f4f0e6' : shade(shirt,-.2); c.fillRect(-1.45*u, hipY-.6*u, 2.9*u, .55*u);
+    if (k==='healer'){ c.fillStyle = '#f4f0e6'; c.fillRect(-.35*u, shY-.2*u, .7*u, 6*u); c.fillStyle = fl ? '#fff' : '#3fbf6a'; c.fillRect(-.75*u, shY+1*u, 1.5*u, .45*u); c.fillRect(-.22*u, shY+.48*u, .45*u, 1.5*u); }
   } else {
     const tw = k==='brute' ? 4*u : 3.1*u;
     c.fillStyle = k==='brute' ? skin : g; rrect(c, -tw/2, shY-.45*u, tw, 4.1*u, .95*u); c.fill();
     if (k==='brute'){ c.fillStyle = fl ? '#fff' : '#7a5232'; rrect(c, -tw/2, shY-.45*u, tw*.42, 4.1*u, .9*u); c.fill(); rrect(c, tw*.08, shY-.45*u, tw*.42, 4.1*u, .9*u); c.fill(); if (tc){ c.strokeStyle = tc[0]; c.lineWidth = .9*u; c.beginPath(); c.moveTo(-tw/2+.3*u, shY); c.lineTo(tw/2-.3*u, hipY-.5*u); c.stroke(); } }
     if (k==='hero'){ const gg = c.createLinearGradient(0, shY, 0, hipY); gg.addColorStop(0, '#ffe38a'); gg.addColorStop(1, '#b8860b'); c.fillStyle = fl ? '#fff' : gg; rrect(c, -1.4*u, shY-.3*u, 2.8*u, 3*u, .8*u); c.fill(); }
+    if (k==='knight'){ const kg = c.createLinearGradient(-tw/2, 0, tw/2, 0); kg.addColorStop(0, '#eef1f5'); kg.addColorStop(1, '#8a909c'); c.fillStyle = fl ? '#fff' : kg; rrect(c, -tw/2, shY-.45*u, tw, 3.6*u, .95*u); c.fill(); c.fillStyle = fl ? '#fff' : tc ? tc[0] : '#3478d4'; rrect(c, -tw/2, shY+2.2*u, tw, 1.4*u, .4*u); c.fill(); }
     if (k==='warrior'){ c.fillStyle = '#c9ced6'; rrect(c, -1.2*u, shY+.1*u, 2.4*u, 2.1*u, .6*u); c.fill(); c.fillStyle='#ffffff55'; rrect(c, -.9*u, shY+.3*u, .8*u, 1.2*u, .3*u); c.fill(); }
     if (k==='farmer'){ c.fillStyle = '#3f6e8c'; rrect(c, -1.2*u, shY+1*u, 2.4*u, 3.2*u, .5*u); c.fill(); }
     c.fillStyle = '#3a2410'; c.fillRect(-tw/2, hipY-.6*u, tw, .55*u); c.fillStyle = '#e8c45a'; c.fillRect(.3*u, hipY-.62*u, .55*u, .6*u);
   }
   // shield sits on the near side for warriors
+  if (k==='knight'){ c.save(); c.translate(-.5*u, shY+2*u); c.fillStyle = fl ? '#fff' : tc ? tc[0] : '#3478d4'; c.strokeStyle = '#d8d8de'; c.lineWidth = .35*u; c.beginPath(); c.moveTo(-1.5*u, -1.6*u); c.lineTo(1.5*u, -1.6*u); c.lineTo(1.4*u, .4*u); c.quadraticCurveTo(0, 2.6*u, -1.4*u, .4*u); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#f2c94c'; c.fillRect(-.2*u, -1.2*u, .4*u, 2.4*u); c.fillRect(-.9*u, -.5*u, 1.8*u, .4*u); c.restore(); }
   if (k==='warrior'){ circ(c, -.4*u, shY+2*u, 1.55*u, fl ? '#fff' : tc ? tc[0] : '#8a5a2b', '#5a5a62', .35*u); circ(c, -.4*u, shY+2*u, .4*u, '#d8d8de'); }
   // head
   circ(c, .1*u, shY-.2*u, .55*u, skin);
   if (k==='archer'){ circ(c, -.2*u, hy+.1*u, hr*1.28, fl ? '#fff' : tc ? tc[1] : '#3d6b2c'); }
-  if (L.long && !['warrior','hero','brute','miner','archer'].includes(k)){ c.fillStyle = L.hair; rrect(c, -1.5*u, hy-.4*u, 1.9*u, 2.6*u, .7*u); c.fill(); }
+  if (L.long && !['warrior','hero','brute','miner','archer','knight'].includes(k)){ c.fillStyle = L.hair; rrect(c, -1.5*u, hy-.4*u, 1.9*u, 2.6*u, .7*u); c.fill(); }
   circ(c, .15*u, hy, hr, skin);
   c.fillStyle = '#0000001c'; c.beginPath(); c.arc(.15*u, hy, hr, Math.PI*.55, Math.PI*1.45); c.fill();
   circ(c, -.55*u, hy+.15*u, .35*u, shade(L.skin,-.12));
   circ(c, .85*u, hy-.15*u, .17*u, '#2a1a10');
   ln(c, .7*u, hy+.62*u, 1.05*u, hy+.55*u, .14*u, '#7a3a2a');
-  if (k!=='brute' && k!=='hero' && k!=='warrior' && k!=='miner'){ c.fillStyle = k==='mage' ? '#e8e8e8' : L.hair; c.beginPath(); c.arc(.1*u, hy-.15*u, hr*1.05, Math.PI*.88, Math.PI*2.02); c.fill(); }
+  if (k!=='brute' && k!=='hero' && k!=='warrior' && k!=='miner' && k!=='knight'){ c.fillStyle = k==='mage' ? '#e8e8e8' : L.hair; c.beginPath(); c.arc(.1*u, hy-.15*u, hr*1.05, Math.PI*.88, Math.PI*2.02); c.fill(); }
   if ((L.beard && ['warrior','folk','farmer','miner','hero'].includes(k) && !L.dress) || k==='brute' || k==='mage'){
     c.fillStyle = k==='mage' ? '#eeeeee' : L.hair; c.beginPath(); c.arc(.35*u, hy+.35*u, hr*.95, .05, Math.PI*.95); c.lineTo(.35*u, hy+(k==='mage'?2.6:1.5)*u); c.fill();
   }
   // hats
+  if (k==='knight'){ circ(c, .15*u, hy, hr*1.18, fl ? '#fff' : '#c4cad4'); c.fillStyle = '#0000002a'; c.beginPath(); c.arc(.15*u, hy, hr*1.18, Math.PI*.55, Math.PI*1.45); c.fill(); c.fillStyle = '#2a2a30'; c.fillRect(.2*u, hy-.25*u, 1.5*u, .35*u); ln(c, .5*u, hy+.4*u, 1.5*u, hy+.4*u, .15*u, '#6a707c');
+    c.fillStyle = fl ? '#fff' : tc ? tc[0] : '#d23a2a'; c.beginPath(); c.moveTo(.1*u, hy-1.5*u); c.quadraticCurveTo(-1.4*u, hy-2.8*u, -2.4*u, hy-.6*u); c.quadraticCurveTo(-1.2*u, hy-1.6*u, -.2*u, hy-1.2*u); c.fill(); }
+  if (k==='healer'){ c.fillStyle = fl ? '#fff' : '#f4f0e6'; c.beginPath(); c.arc(.05*u, hy-.05*u, hr*1.28, Math.PI*.8, Math.PI*2.05); c.lineTo(-1.2*u, hy+1.6*u); c.closePath(); c.fill(); c.fillStyle = fl ? '#fff' : tc ? tc[0] : '#3fbf6a'; c.fillRect(-.6*u, hy-1.55*u, 1.1*u, .3*u); }
   if (k==='warrior'){ c.fillStyle = '#9aa3ae'; c.beginPath(); c.arc(.15*u, hy-.1*u, hr*1.12, Math.PI, 0); c.fill(); c.fillRect(-1.4*u, hy-.2*u, 3.1*u, .4*u); c.fillRect(.95*u, hy-.2*u, .3*u, 1*u); }
   if (k==='archer'){ c.fillStyle = fl ? '#fff' : tc ? tc[0] : '#4b8236'; c.beginPath(); c.arc(.05*u, hy-.1*u, hr*1.25, Math.PI*.95, Math.PI*1.95); c.fill(); }
   if (k==='hero'){ c.fillStyle = '#f2c94c'; c.beginPath(); c.arc(.15*u, hy-.1*u, hr*1.12, Math.PI, 0); c.fill(); c.fillStyle = '#d23a2a'; c.beginPath(); c.ellipse(-.4*u, hy-1.9*u, 1.2*u, .55*u, -.5, 0, 7); c.fill(); }
@@ -291,21 +304,22 @@ function drawPerson(c, k, x, y, h, o = {}){
   if (k==='kid' && L.long){ circ(c, -1.2*u, hy-.6*u, .5*u, '#e85a8a'); }
   // front arm and whatever it holds
   let a = 1.25 + sw*.55;
-  if (k==='warrior' || k==='brute' || k==='hero' || k==='miner') a = atk > 0 ? -2.3 + atk*2.8 : 1.15 + sw*.5;
+  if (k==='warrior' || k==='brute' || k==='hero' || k==='miner' || k==='knight') a = atk > 0 ? -2.3 + atk*2.8 : 1.15 + sw*.5;
   if (k==='archer') a = atk > 0 ? -.05 : .35;
-  if (k==='mage' || k==='farmer') a = atk > 0 ? .2 + atk*.6 : .95;
+  if (k==='mage' || k==='farmer' || k==='healer') a = atk > 0 ? .2 + atk*.6 : .95;
   if (k==='sapper') a = -1.9;
   const sx = .55*u, sy = shY+.4*u, hx = sx + Math.cos(a)*2.6*u, hy2 = sy + Math.sin(a)*2.6*u;
-  if (k==='warrior' || k==='hero'){ const ba = a-1.35, len = k==='hero' ? 4.4*u : 3.4*u; ln(c, hx, hy2, hx+Math.cos(ba)*len, hy2+Math.sin(ba)*len, (k==='hero'?.6:.5)*u, '#e9edf2'); ln(c, hx+Math.cos(ba+1.57)*.8*u, hy2+Math.sin(ba+1.57)*.8*u, hx-Math.cos(ba+1.57)*.8*u, hy2-Math.sin(ba+1.57)*.8*u, .35*u, k==='hero' ? '#f2c94c' : '#6b4423'); }
+  if (k==='warrior' || k==='hero' || k==='knight'){ const ba = a-1.35, len = k==='hero' ? 4.4*u : k==='knight' ? 4.2*u : 3.4*u; ln(c, hx, hy2, hx+Math.cos(ba)*len, hy2+Math.sin(ba)*len, (k==='warrior'?.5:.6)*u, '#e9edf2'); ln(c, hx+Math.cos(ba+1.57)*.8*u, hy2+Math.sin(ba+1.57)*.8*u, hx-Math.cos(ba+1.57)*.8*u, hy2-Math.sin(ba+1.57)*.8*u, .35*u, k==='hero' ? '#f2c94c' : '#6b4423'); }
   if (k==='brute'){ const ba = a-1.2; ln(c, hx, hy2, hx+Math.cos(ba)*4*u, hy2+Math.sin(ba)*4*u, .75*u, '#6b4423'); circ(c, hx+Math.cos(ba)*4.1*u, hy2+Math.sin(ba)*4.1*u, .95*u, '#7a5232'); }
   if (k==='miner'){ const ba = a-1.35; ln(c, hx, hy2, hx+Math.cos(ba)*3*u, hy2+Math.sin(ba)*3*u, .35*u, '#8a5a2b'); const px = hx+Math.cos(ba)*3*u, py = hy2+Math.sin(ba)*3*u; ln(c, px-Math.cos(ba+1.57)*1.2*u, py-Math.sin(ba+1.57)*1.2*u, px+Math.cos(ba+1.57)*1.2*u, py+Math.sin(ba+1.57)*1.2*u, .35*u, '#8a8f99'); }
   if (k==='archer'){ c.strokeStyle = '#7a4a1e'; c.lineWidth = .4*u; c.beginPath(); c.arc(hx-.6*u, hy2, 2.3*u, -1.15, 1.15); c.stroke(); ln(c, hx-.6*u+Math.cos(-1.15)*2.3*u, hy2+Math.sin(-1.15)*2.3*u, hx-(atk>0?1.6:.6)*u, hy2, .1*u, '#eee'); ln(c, hx-(atk>0?1.6:.6)*u, hy2, hx-.6*u+Math.cos(1.15)*2.3*u, hy2+Math.sin(1.15)*2.3*u, .1*u, '#eee'); if (atk>0) ln(c, hx-1.6*u, hy2, hx+1.8*u, hy2, .18*u, '#5b3a1e'); }
-  if (k==='mage' || k==='farmer'){ ln(c, hx, hy2+3.3*u, hx+.3*u, hy2-3.4*u, .35*u, '#8a5a2b');
+  if (k==='mage' || k==='farmer' || k==='healer'){ ln(c, hx, hy2+3.3*u, hx+.3*u, hy2-3.4*u, .35*u, k==='healer' ? '#d9c08a' : '#8a5a2b');
+    if (k==='healer'){ const glow = .6 + atk*.8 + Math.sin(performance.now()/260)*.08; circ(c, hx+.35*u, hy2-3.7*u, glow*1.4*u, '#5ee08a55'); circ(c, hx+.35*u, hy2-3.7*u, glow*.65*u, '#c8ffd8'); } else
     if (k==='mage'){ const glow = .6 + atk*.6 + Math.sin(performance.now()/200)*.08; circ(c, hx+.35*u, hy2-3.7*u, glow*1.4*u, '#ffb34766'); circ(c, hx+.35*u, hy2-3.7*u, glow*.7*u, '#ffe48a'); }
     else for (let i=-1;i<=1;i++) ln(c, hx+.3*u+i*.45*u, hy2-3.4*u, hx+.3*u+i*.45*u, hy2-4.6*u, .2*u, '#9aa0a8'); }
   if (k==='sapper'){ circ(c, .1*u, shY-3.1*u, 1.45*u, '#26262c', '#000', .2*u); circ(c, -.35*u, shY-3.55*u, .4*u, '#ffffff40'); ln(c, .8*u, shY-4.3*u, 1.3*u, shY-5*u, .22*u, '#c9a06a'); circ(c, 1.35*u, shY-5.1*u, .35*u, (performance.now()/90|0)%2 ? '#fff3a0' : '#ff7a00'); }
   if (k==='folk' && !L.dress){ ln(c, hx, hy2, hx, hy2+.8*u, .15*u, '#5b3a1e'); c.fillStyle = '#a8743f'; rrect(c, hx-.9*u, hy2+.6*u, 1.8*u, 1.2*u, .3*u); c.fill(); }
-  const armCol = k==='brute' ? skin : k==='hero' ? '#d9a836' : shirt;
+  const armCol = k==='brute' ? skin : k==='hero' ? '#d9a836' : k==='knight' ? (fl ? '#fff' : '#b8bec8') : shirt;
   ln(c, sx, sy, hx, hy2, 1.05*u, armCol); circ(c, hx, hy2, .5*u, skin);
   if (k==='sapper'){ ln(c, .5*u, shY+.3*u, 1*u, shY-2.4*u, 1.05*u, shirt); }
   c.restore();
@@ -322,7 +336,7 @@ function drawPotion(c, k, x, y, s){
 
 // ---- isometric projection. World is tile units (x right-down, y left-down, z up); V is a view.
 const R2 = Math.SQRT1_2;
-const HGT = {hall:2.7, mine:1.25, farm:.75, barracks:1.95, camp:1.4, forge:1.85, magic:3.2, tower:2.25, cannon:.8, mortar:.7, wall:.8, flowers:.35, lantern:1.3, fountain:1.05, statue:1.7, tree:2.2, rock:.7, bush:.7};
+const HGT = {hall:2.7, mine:1.25, farm:.75, barracks:1.95, camp:1.4, forge:1.85, magic:3.2, tower:2.25, cannon:.8, mortar:.7, ballista:1.0, flame:2.0, store:1.5, well:1.3, banner:1.9, wall:.8, flowers:.35, lantern:1.3, fountain:1.05, statue:1.7, tree:2.2, rock:.7, bush:.7};
 const MV = {ox:0, oy:0, tw:40, th:20, zs:24};
 function P(V, x, y, z = 0){ return [V.ox + (x-y)*V.tw/2, V.oy + (x+y)*V.th/2 - z*V.zs]; }
 function poly(c, pts, fill){ c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); c.fillStyle = fill; c.fill(); }
@@ -455,6 +469,46 @@ function drawBuilding(c, V, t, lv, x, y, o = {}){
     cyl(c,V,m,n,.38,0,.6,'#4a4a55','#2b2b30'); const [hx,hy] = P(V,m,n,.6); c.fillStyle = '#0d0d10'; c.beginPath(); c.ellipse(hx,hy,.24*V.tw*R2,.24*V.th*R2,0,0,7); c.fill();
     c.strokeStyle = ROOF[lv-1]; c.lineWidth = Math.max(1.5, V.tw*.05); const [rx,ry] = P(V,m,n,.42); c.beginPath(); c.ellipse(rx, ry, .39*V.tw*R2, .39*V.th*R2, 0, 0, Math.PI); c.stroke();
     bags.filter(b => b[0]+b[1] >= m+n).forEach(b => sphere(c,V,b[0],b[1],.16,.17,b[2]%2 ? '#c7b07a' : '#b39a62'));
+  } else if (t==='ballista'){
+    box(c,V,x+.2,y+.2,x+1.8,y+1.8,0,.32,'#9a9080','#b3aa9a');
+    cyl(c,V,m,n,.62,.32,.46,'#7a5232','#8a6038');
+    const a = o.aim ?? .8, ca = Math.cos(a), sa = Math.sin(a), z = .78, lw = Math.max(1.5, V.tw*.05);
+    box(c,V,m-.1,n-.1,m+.1,n+.1,.46,z,'#5b3a1e');
+    const tip = P(V,m+ca*.85,n+sa*.85,z+.05), bk = P(V,m-ca*.6,n-sa*.6,z-.08);
+    const arm = (sgn) => P(V,m+ca*.45-sa*.8*sgn,n+sa*.45+ca*.8*sgn,z+.05), L1 = arm(1), L2 = arm(-1), nock = P(V,m-ca*(o.shot>0?.05:.35),n-sa*(o.shot>0?.05:.35),z);
+    ln(c, ...bk, ...tip, Math.max(2.5,V.tw*.1), '#7a4a1e');
+    const bow = P(V,m+ca*.6,n+sa*.6,z+.05); c.strokeStyle = ROOF[lv-1]; c.lineWidth = lw*1.2; c.beginPath(); c.moveTo(...L1); c.quadraticCurveTo(bow[0], bow[1]-V.tw*.04, ...L2); c.stroke();
+    ln(c, ...L1, ...nock, Math.max(1,V.tw*.015), '#eee'); ln(c, ...nock, ...L2, Math.max(1,V.tw*.015), '#eee');
+    if (!(o.shot>0)) ln(c, ...nock, ...tip, lw*.9, '#c9ced6');
+  } else if (t==='flame'){
+    cyl(c,V,m,n,.72,0,.3,'#7d746a','#958b80');
+    cyl(c,V,m,n,.45,.3,1.55,'#5d5650');
+    for (let i=0;i<3;i++){ const [bx,by] = P(V,m+.32,n+.32,.5+i*.35); c.globalAlpha = A0*(.6+Math.sin(now/150+i)*.3); circ(c, bx, by, V.tw*.035, '#ff9a2a'); } c.globalAlpha = A0;
+    cyl(c,V,m,n,.62,1.55,1.75,'#3b3b42','#2b1d14');
+    c.fillStyle = ROOF[lv-1]; { const [bx,by] = P(V,m,n,1.62); c.beginPath(); c.ellipse(bx, by, .64*V.tw*R2, .64*V.th*R2, 0, 0, Math.PI); c.lineWidth = Math.max(1.5,V.tw*.04); c.strokeStyle = ROOF[lv-1]; c.stroke(); }
+    const f1 = .55 + Math.sin(now/80)*.1 + (o.shot>0 ? .35 : 0), f2 = .4 + Math.sin(now/110+1)*.08;
+    const [gx,gy] = P(V,m,n,2.0); circ(c, gx, gy, V.tw*(.4+(o.shot>0?.15:0)), '#ff7a1a33');
+    cone(c,V,m,n,.5,1.75,f1,'#ff5a1a'); cone(c,V,m+.12,n-.1,.3,1.75,f1*.85,'#ff9a2a'); cone(c,V,m-.08,n+.06,.22,1.75,f2,'#ffe48a');
+  } else if (t==='store'){
+    box(c,V,x+.1,y+.1,x+1.9,y+1.9,0,.1,'#8a7a5a');
+    box(c,V,x+.2,y+.2,x+1.35,y+1.5,.1,.95,'#a8743f');
+    for (let i=1;i<4;i++) ln(c, ...P(V,x+.2,y+1.5,.1+i*.21), ...P(V,x+1.35,y+1.5,.1+i*.21), 1, '#00000025');
+    onFace(c,V,x+.5,x+1.05,y+1.5,.1,.75,'#4a2c14'); ln(c, ...P(V,x+.5,y+1.5,.1), ...P(V,x+1.05,y+1.5,.75), Math.max(1,V.tw*.02), '#6b4423'); ln(c, ...P(V,x+1.05,y+1.5,.1), ...P(V,x+.5,y+1.5,.75), Math.max(1,V.tw*.02), '#6b4423');
+    gable(c,V,x+.15,y+.15,x+1.4,y+1.55,.95,.55,ROOF[lv-1],'#a8743f');
+    cyl(c,V,x+1.62,y+.45,.18,.1,.55,'#8a5a2b','#a8743f'); cyl(c,V,x+1.62,y+.9,.18,.1,.55,'#7a4a1e','#a8743f');
+    sphere(c,V,x+1.6,y+1.45,.24,.2,'#d9c08a'); sphere(c,V,x+1.35,y+1.72,.22,.18,'#cdb27a');
+    sphere(c,V,x+1.72,y+1.72,.2,.13,'#ffcf3f');
+  } else if (t==='well'){
+    cyl(c,V,m,n,.36,0,.42,'#9a9080','#2a5a7a');
+    const [wx,wy] = P(V,m,n,.4); c.fillStyle = '#4aa3d8'; c.beginPath(); c.ellipse(wx, wy, .26*V.tw*R2, .26*V.th*R2, 0, 0, 7); c.fill();
+    box(c,V,x+.12,n-.04,x+.2,n+.04,.3,1.05,'#6b4423'); box(c,V,x+.8,n-.04,x+.88,n+.04,.3,1.05,'#6b4423');
+    ln(c, ...P(V,x+.16,n,.9), ...P(V,x+.84,n,.9), Math.max(1.5,V.tw*.04), '#5b3a1e');
+    box(c,V,m-.07,n-.06,m+.07,n+.06,.6,.75,'#8a5a2b');
+    gable(c,V,x+.05,y+.15,x+.95,y+.85,1.0,.3,'#b8432f','#6b4423');
+  } else if (t==='banner'){
+    cyl(c,V,m,n,.18,0,.12,'#8f877a');
+    flag(c, V, m, n, .12, 1.8, o.enemy ? '#d9442b' : '#2f7fe0');
+    const [a,b] = P(V,m,n,1.92); circ(c, a, b, Math.max(1.5,V.tw*.04), '#f2c94c');
   } else if (t==='wall'){
     const [top, side] = WALLC[lv-1];
     if (o.lx) box(c,V,x+.7,y+.3,x+1.3,y+.7,0,.62,top);
@@ -654,7 +708,7 @@ function canDeploy(tx, ty){
 function spawnUnit(t, x, y, team, lv){
   const d = TD[t], mul = t==='hero' ? 1 : 1 + .2*((lv||1)-1);
   const hp = t==='hero' ? Math.round(d.hp*(1+.3*(lv-1))) : Math.round(d.hp*mul), dmg = t==='hero' ? Math.round(d.dmg*(1+.25*(lv-1))) : Math.round(d.dmg*mul);
-  const u = {t, x, y, hp, max:hp, dmg, team, cd:Math.random()*.5, tgt:null, path:null, pi:0, face:0, dir:1, flash:0, wallT:null, repath:0, walk:Math.random()*6, moving:false, atkT:0, rage:0, look:personLook(rint(1e6))};
+  const u = {t, x, y, hp, max:hp, dmg, team, cd:Math.random()*.5, tgt:null, path:null, pi:0, face:0, dir:1, flash:0, wallT:null, repath:0, walk:Math.random()*6, moving:false, atkT:0, rage:0, heal:(d.heal||0)*mul, look:personLook(rint(1e6))};
   BT.us.push(u); return u;
 }
 const castTeam = () => BT.mode==='raid' ? 'a' : 'd';
@@ -755,8 +809,21 @@ function moveToward(u, tx, ty, dt){
 function nearestFoe(u, maxD){
   let best = null, bd = maxD; for (const v of BT.us){ if (v.team===u.team || v.hp<=0) continue; const dd = Math.hypot(v.x-u.x, v.y-u.y); if (dd < bd){ bd = dd; best = v; } } return [best, bd];
 }
+function tickHealer(u, d, dt){
+  let best = null, bs = -1, near = null, nd = 1e9;
+  for (const v of BT.us){ if (v===u || v.team!==u.team || v.hp<=0 || v.t==='healer') continue; const dd = Math.hypot(v.x-u.x, v.y-u.y);
+    if (dd < nd){ nd = dd; near = v; } const hurt = 1 - v.hp/v.max; if (hurt > .02 && dd < 7 && hurt - dd*.02 > bs){ bs = hurt - dd*.02; best = v; } }
+  const go = best || near; if (!go) return;
+  const dd = Math.hypot(go.x-u.x, go.y-u.y);
+  if (best && dd <= d.range){ if (u.cd <= 0){ u.cd = d.rate; u.atkT = .3; const amt = u.heal;
+      for (const v of BT.us) if (v.team===u.team && v.hp>0 && Math.hypot(v.x-best.x, v.y-best.y) <= 1.2) v.hp = Math.min(v.max, v.hp + amt);
+      BT.fx.push({k:'heal', x:best.x, y:best.y, r:1.2, t:0, d:.5}); }
+    { const sd = (go.x-u.x)-(go.y-u.y); if (Math.abs(sd) > .1) u.dir = sd > 0 ? 1 : -1; } return; }
+  if (dd > 1.4) moveToward(u, go.x, go.y, dt);
+}
 function tickUnit(u, dt){
   const d = TD[u.t]; u.cd -= dt; u.flash -= dt; u.atkT -= dt; u.rage -= dt; u.moving = false;
+  if (u.t==='healer') return tickHealer(u, d, dt);
   const [foe, fd] = nearestFoe(u, u.team==='d' ? 99 : Math.max(d.range+.6, 1.8));
   if (foe && u.t!=='sapper'){ if (fd <= d.range+.35){ if (u.cd<=0) attack(u, foe, true); } else moveToward(u, foe.x, foe.y, dt); return; }
   if (u.team==='d') return;
@@ -787,7 +854,7 @@ function tickBattle(dt){
     for (const u of BT.us){ if (u.team!=='a' || u.hp<=0) continue; const dd = Math.hypot(u.x-m, u.y-n); if (dd < bd && dd >= (d.min||0)){ bd = dd; best = u; } }
     if (!best) continue; b.aim = Math.atan2(best.y-n, best.x-m);
     if (b.cd <= 0){ b.cd = d.rate; b.shot = .25; sfx('shoot');
-      BT.ps.push({k:d.kind, x:m, y:n, sx:m, sy:n, z0: d.kind==='arrow' ? 2.05 : .62, z1:.45, tu: d.kind==='shell' ? null : best, tb:null, tx:best.x, ty:best.y, dmg:d.dmg[b.lv-1], splash:d.splash||0, team:'b', t:0, dur: d.kind==='shell' ? 1.3 : bd/(d.kind==='arrow'?14:10)+.05}); }
+      BT.ps.push({k:d.kind, x:m, y:n, sx:m, sy:n, z0: {arrow:2.05, spear:.9, fire:1.95}[d.kind] || .62, z1:.45, tu: d.kind==='shell' ? null : best, tb:null, tx:best.x, ty:best.y, dmg:d.dmg[b.lv-1], splash:d.splash||0, team:'b', t:0, dur: d.kind==='shell' ? 1.3 : bd/(d.kind==='arrow'?14:d.kind==='spear'?17:10)+.05}); }
   }
   for (const p of BT.ps){
     p.t += dt; if (p.tu && p.tu.hp > 0){ p.tx = p.tu.x; p.ty = p.tu.y; } if (p.tb && !p.tb.dead){ [p.tx,p.ty] = center(p.tb); }
@@ -800,7 +867,7 @@ function tickBattle(dt){
   BT.ps = BT.ps.filter(p => !p.done); BT.us = BT.us.filter(u => u.hp > 0);
   for (const f of BT.fx) f.t += dt; BT.fx = BT.fx.filter(f => f.t < f.d);
   if (!BT.over){
-    const left = BT.limit - BT.t, att = BT.us.filter(u => u.team==='a').length;
+    const left = BT.limit - BT.t, att = BT.us.filter(u => u.team==='a' && u.t!=='healer').length;
     if (BT.mode==='raid'){
       const reserve = TORDER.reduce((a,t) => a + BT.reserve[t], 0) + (BT.heroLv && !BT.heroOut ? 1 : 0);
       if (BT.pct >= 100 || left <= 0 || ((BT.deployed > 0 || BT.heroOut) && att===0 && reserve===0 && !BT.zones.length)) endBattle();
@@ -833,6 +900,7 @@ function drawBattle(){
   for (const p of BT.ps){
     const f = Math.min(1, p.t/p.dur), z = p.z0 + (p.z1-p.z0)*f + (p.k==='shell' ? Math.sin(f*Math.PI)*3.5 : p.k==='arrow' ? Math.sin(f*Math.PI)*.5 : 0), [px,py] = P(MV,p.x,p.y,z);
     if (p.k==='arrow'){ const [qx,qy] = P(MV,p.sx,p.sy,p.z0), [tx,ty] = P(MV,p.tx,p.ty,p.z1), a = Math.atan2(ty-qy, tx-qx), L = MV.tw*.28; ln(cx, px-Math.cos(a)*L, py-Math.sin(a)*L, px, py, 2, '#3a2410'); circ(cx, px, py, 1.8, '#ddd'); }
+    else if (p.k==='spear'){ const [qx,qy] = P(MV,p.sx,p.sy,p.z0), [tx,ty] = P(MV,p.tx,p.ty,p.z1), a = Math.atan2(ty-qy, tx-qx), L = MV.tw*.5; ln(cx, px-Math.cos(a)*L, py-Math.sin(a)*L, px, py, Math.max(2.5, MV.tw*.06), '#6b4423'); ln(cx, px-Math.cos(a)*MV.tw*.12, py-Math.sin(a)*MV.tw*.12, px, py, Math.max(3, MV.tw*.08), '#c9ced6'); }
     else if (p.k==='ball'){ circ(cx, px, py, MV.tw*.09, '#222'); }
     else if (p.k==='shell'){ const [gx,gy] = P(MV,p.x,p.y); cx.fillStyle='#0004'; cx.beginPath(); cx.ellipse(gx,gy,MV.tw*.12,MV.th*.12,0,0,7); cx.fill(); circ(cx, px, py, MV.tw*.13, '#333', '#000', 1); }
     else if (p.k==='fire'){ circ(cx, px, py, MV.tw*.15, '#ff7a1a88'); circ(cx, px, py, MV.tw*.09, '#ffb347'); circ(cx, px, py, MV.tw*.045, '#fff3a0'); }
@@ -841,6 +909,8 @@ function drawBattle(){
     const k = f.t/f.d, [px,py] = P(MV,f.x,f.y,.35), U = MV.tw*.5;
     if (f.k==='puff'){ cx.globalAlpha = 1-k; circ(cx, px, py-k*U*.8, U*.3*(1+k), '#ddd'); circ(cx, px+U*.2, py-k*U, U*.2*(1+k), '#eee'); }
     else if (f.k==='bolt'){ const r = rng(f.seed), [gx,gy] = P(MV,f.x,f.y), top = gy - MV.zs*12; cx.globalAlpha = 1-k; cx.strokeStyle = '#fffbe0'; cx.lineWidth = 4; cx.beginPath(); let x = gx, y = top; cx.moveTo(x,y); while (y < gy){ y += U*1.2; x = gx + (r()-.5)*U*2*(1-(y-top)/(gy-top)); cx.lineTo(x, Math.min(y,gy)); } cx.stroke(); cx.strokeStyle = '#ffd84a'; cx.lineWidth = 10; cx.globalAlpha = (1-k)*.35; cx.stroke(); }
+    else if (f.k==='heal'){ const [gx,gy] = P(MV,f.x,f.y); cx.globalAlpha = 1-k; cx.strokeStyle = '#5ee08a'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(gx, gy, f.r*(.4+k*.6)*MV.tw*R2, f.r*(.4+k*.6)*MV.th*R2, 0, 0, 7); cx.stroke();
+      for (let i=0;i<3;i++){ const ax = gx + (i-1)*U*.5, ay = gy - U*(.6 + k*1.2 + (i%2)*.3), w = U*.14; cx.fillStyle = '#7dff9e'; cx.fillRect(ax-w, ay-w*.35, w*2, w*.7); cx.fillRect(ax-w*.35, ay-w, w*.7, w*2); } }
     else if (f.k==='cry'){ const [gx,gy] = P(MV,f.x,f.y); cx.globalAlpha = 1-k; cx.strokeStyle = '#ffd84a'; cx.lineWidth = 6; cx.beginPath(); cx.ellipse(gx, gy, f.r*k*MV.tw*R2, f.r*k*MV.th*R2, 0, 0, 7); cx.stroke(); }
     else { cx.globalAlpha = (1-k)*.9; circ(cx, px, py, f.r*U*(.5+k), f.k==='fire' ? '#ff9a2a' : '#ffb347'); circ(cx, px, py, f.r*U*(.25+k*.6), '#fff3c0'); }
     cx.globalAlpha = 1;
@@ -862,7 +932,7 @@ function genVillage(L, seed){
   const ring = (a,b,c,d,gap) => { for (let x=a;x<=c;x++) for (const y of [b,d]) if (walls>0 && r()>gap && put('wall',x,y,wlv)) walls--; for (let y=b+1;y<d;y++) for (const x of [a,c]) if (walls>0 && r()>gap && put('wall',x,y,wlv)) walls--; };
   ring(Math.max(BMIN,x0-1), Math.max(BMIN,y0-1), Math.min(BMAX,x1+1), Math.min(BMAX,y1+1), L===1 ? .25 : .04);
   if (L>=3) ring(hx-1, hy-1, hx+3, hy+3, 0);
-  for (const [t,n] of [['mine',LIMIT.mine[L-1]-ri(0,1)],['farm',LIMIT.farm[L-1]-ri(0,1)],['barracks',LIMIT.barracks[L-1]]])
+  for (const [t,n] of [['mine',LIMIT.mine[L-1]-ri(0,1)],['farm',LIMIT.farm[L-1]-ri(0,1)],['barracks',LIMIT.barracks[L-1]],['store',LIMIT.store[L-1]-ri(0,1)]])
     for (let i=0;i<n;i++) for (let k=0;k<200;k++) if (put(t, ri(BMIN,BMAX-1), ri(BMIN,BMAX-1), lvl())) break;
   const nm = NAMES1[Math.floor(r()*NAMES1.length)] + NAMES2[Math.floor(r()*NAMES2.length)];
   const loot = {g: Math.round((500 + L*L*450)*(.8+r()*.4)), f: Math.round((400 + L*L*380)*(.8+r()*.4))};
@@ -884,7 +954,7 @@ function startRaid(kind, i){
 }
 function startDefence(){
   const H_ = hallLv(); let budget = 6 + H_*7 + Math.min(40, Math.floor(S.tro/25));
-  const kinds = ['warrior','archer'].concat(H_>=2 ? ['sapper','brute'] : [], H_>=3 ? ['mage'] : []);
+  const kinds = ['warrior','archer'].concat(H_>=2 ? ['sapper','brute','knight'] : [], H_>=3 ? ['mage','healer'] : []);
   const r = Math.random, side = Math.floor(r()*4), queue = [], lv = Math.max(1, H_-1);
   let t = 2.5;
   while (budget > 0){
@@ -1134,7 +1204,7 @@ function helpSheet(){
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
-   <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack. Towers, Cannons and Mortars fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack</h3><p>Raid rival villages, or fight through 12 bandit camps. Send in your Captain, use War Cry, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>`);
   paintMinis($('#sheetbody'));
