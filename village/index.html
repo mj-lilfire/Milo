@@ -1727,7 +1727,7 @@ function drawFloaters(){ for (const f of floaters){ const [x,y] = P(MV,f.wx,f.wy
 let BT = null;
 function makeBattle(m, buildings, opts){
   const bs = buildings.filter(b => !BD[b.t].deco).map((b,i) => { const d = BD[b.t]; return {id:i+1, t:b.t, lv:b.lv, x:b.x, y:b.y, s:d.s, hp:d.hp[b.lv-1], max:d.hp[b.lv-1], cd:Math.random(), aim:-1, dead:false, shot:0}; });
-  BT = Object.assign({mode:m, bs, us:[], ps:[], fx:[], zones:[], t:0, limit: m==='raid' ? 180 : 150, sel:null, deployed:0, over:false, queue:[], stars:0, hallDown:false, pct:0, finger:null, lastDrop:0, kills:0, speed:1, hero:null, heroOut:false, cryUsed:false}, opts);
+  BT = Object.assign({mode:m, bs, us:[], ps:[], fx:[], zones:[], t:0, limit: m==='raid' ? 200 : 150, sel:null, deployed:0, over:false, queue:[], stars:0, hallDown:false, pct:0, finger:null, lastDrop:0, kills:0, speed:1, hero:null, heroOut:false, cryUsed:false}, opts);
   BT.total = bs.filter(b => b.t!=='wall').length; BT.age = m==='raid' ? clamp(BT.L || 1, 1, MAXLV) : hallLv();
   BT.reserve = {}; BT.had = {}; for (const t of TORDER){ BT.reserve[t] = S.army[t]||0; BT.had[t] = BT.reserve[t] > 0; }
   BT.sres = {}; BT.shad = {}; for (const k of SPORDER){ BT.sres[k] = S.spells[k]||0; BT.shad[k] = BT.sres[k] > 0; }
@@ -2018,11 +2018,11 @@ function genVillage(L, seed){
   const loot = {g: Math.round((500 + L*L*450)*(.8+r()*.4)), f: Math.round((400 + L*L*380)*(.8+r()*.4))};
   // Defending troops: they wait around the village and fight whoever comes near.
   const guards = [], homes = bs.filter(b => b.t!=='wall'), kinds = TORDER.filter(t => TD[t].hall <= L && t!=='sapper');
-  let budget = 4 + L*5, tries = 0; const glv = clamp(L-1, 1, MAXLV);
+  let budget = 3 + L*4, tries = 0; const glv = clamp(L-2, 1, MAXLV);
   const spot = () => { const b = homes[Math.floor(r()*homes.length)], s = BD[b.t].s, a = r()*Math.PI*2, d = s/2 + .5 + r()*.6;
     return [clamp(b.x + s/2 + Math.cos(a)*d, BMIN, BMAX+.9), clamp(b.y + s/2 + Math.sin(a)*d, BMIN, BMAX+.9)]; };
   while (budget > 0 && tries++ < 200){ const t = kinds[Math.floor(r()*kinds.length)], h = TD[t].house; if (h > budget) continue; budget -= h; const [x,y] = spot(); guards.push({t, x, y, lv:glv}); }
-  if (L >= 4){ const h = bs.find(b => b.t==='hall'); guards.push({t:'hero', x:h.x+1.5, y:h.y+3.4, lv:L-2}); }
+  if (L >= 5){ const h = bs.find(b => b.t==='hall'); guards.push({t:'hero', x:h.x+1.5, y:h.y+3.4, lv:L-3}); }
   return {bs, name:nm, loot, L, guards};
 }
 function targets(){
