@@ -2,17 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Hearthguard</title>
+<title>Battle of Rage</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
-<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, a gold vault, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead four heroes (the Captain, the Ranger, the Sage and Ironheart) with special powers, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Grow through five ages, from a Village Age of timber and thatch through Castle, Steam, Modern and Future ages and on to Neon, Solar, Crystal, Star and Galaxy ages, with every building going up to level 10 and a 20-camp campaign, with every building and the land around it changing. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre. Progress is saved to your Claude account so the same village follows you between iPad and phone, with a backup save code.">
+<meta name="claude:search" content="Battle of Rage is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, a gold vault, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead four heroes (the Captain, the Ranger, the Sage and Ironheart) with special powers, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Grow through five ages, from a Village Age of timber and thatch through Castle, Steam, Modern and Future ages and on to Neon, Solar, Crystal, Star and Galaxy ages, with every building going up to level 10 and a 20-camp campaign, with every building and the land around it changing. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre. Progress is saved to your Claude account so the same village follows you between iPad and phone, with a backup save code.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#2c4a1e">
+<meta name="theme-color" content="#1a0404">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Hearthguard">
+<meta name="apple-mobile-web-app-title" content="Battle of Rage">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -2330,7 +2332,7 @@ function helpSheet(){
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack</h3><p>Raid rival villages, or fight through 12 bandit camps. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>
   <div class="card" style="margin-top:12px"><h3>Your save</h3>
-   <p id="cloudst">${CLOUD.state==='synced' ? '☁️ Saved to your Claude account. Open Hearthguard in the Claude app on any device, signed in to the same account, and your village is there.' : '📱 Saved on this device only right now.'}</p>
+   <p id="cloudst">${CLOUD.state==='synced' ? '☁️ Saved to your Claude account. Open Battle of Rage in the Claude app on any device, signed in to the same account, and your village is there.' : '📱 Saved on this device. To move your village to another device, copy the save code below and load it there.'}</p>
    <p>Backup code: copy it somewhere safe, or paste one in to load that village.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="bkcopy">Copy save code</button><button class="btn small" id="bkload">Load a code</button></div>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>

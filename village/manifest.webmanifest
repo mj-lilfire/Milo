@@ -1,0 +1,14 @@
+{
+  "name": "Battle of Rage",
+  "short_name": "Battle of Rage",
+  "description": "Build a village, train an army, lead heroes and their fierce beasts, and battle raiders and rival villages.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#1a0404",
+  "theme_color": "#1a0404",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
