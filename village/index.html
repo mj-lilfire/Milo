@@ -118,7 +118,7 @@ const BD = {
   mine:    {n:'Gold Mine',   s:2, hp:[400,500,620,760,920], cost:[{f:150},{f:400},{f:1000},{f:2400},{f:5000}], prod:[20,32,48,68,92], res:'g', d:'Miners dig up gold. Tap the coin to collect it.'},
   farm:    {n:'Farm',        s:2, hp:[400,500,620,760,920], cost:[{g:150},{g:400},{g:1000},{g:2400},{g:5000}], prod:[20,32,48,68,92], res:'f', d:'Farmers grow food. Food trains your troops.'},
   barracks:{n:'Barracks',    s:3, hp:[600,760,940,1150,1400], cost:[{g:300},{g:900},{g:2200},{g:5000},{g:10000}], cap:[20,30,40,55,70], d:'Houses your army. More barracks, bigger army.'},
-  camp:    {n:'Hero Camp',   s:2, hp:[500,640,800,1000,1250], cost:[{g:600},{g:1500},{g:3500},{g:7000},{g:12000}], d:'Home of your heroes and their pets: the Captain and Biscuit the hound, the Ranger and Swoop the hawk, the Sage and Lumen the owl, and Ironheart and Tusk the boar. Upgrade it to make them all stronger.'},
+  camp:    {n:'Hero Camp',   s:2, hp:[500,640,800,1000,1250], cost:[{g:600},{g:1500},{g:3500},{g:7000},{g:12000}], d:'Home of your heroes and their pets: the Captain and Fang the raptor, the Ranger and Ember the dragon, the Sage and Viper the cobra, and Ironheart and Rex the T-rex. Upgrade it to make them all stronger.'},
   forge:   {n:'Forge',       s:2, hp:[500,640,800,1000,1250], cost:[{g:1500},{g:3000},{g:6000},{g:10000},{g:16000}], d:'The smith makes better weapons. Upgrade your troops here.'},
   magic:   {n:'Spell Tower', s:2, hp:[500,640,800,1000,1250], cost:[{g:1200},{g:2500},{g:5000},{g:9000},{g:15000}], d:'Brews Lightning, Healing and Rage spells for battle.'},
   tower:   {n:'Archer Tower',s:2, hp:[500,640,800,1000,1250], cost:[{g:400},{g:1000},{g:2500},{g:5500},{g:11000}], dmg:[14,18,23,29,36], rate:.8, range:7, kind:'arrow', d:'Fast arrows at anything in range.'},
@@ -152,19 +152,19 @@ const TD = {
   hero:   {n:'Captain', hp:900, dmg:55, rate:1,   range:.8, spd:1.9, house:0, tgt:'any'},
   ranger: {n:'Ranger',  hp:520, dmg:42, rate:.75, range:4.2,spd:2.2, house:0, tgt:'any', proj:'arrow', draw:'archer', scale:1.18, look:{skin:'#e8b48a', hair:'#c0392b', shirt:'#2e7d32', pants:'#4a3a20', long:true, dress:false}},
   sage:   {n:'Sage',    hp:650, dmg:34, rate:1.2, range:3.2,spd:1.7, house:0, tgt:'any', proj:'fire', splash:1, draw:'mage', scale:1.15, look:{skin:'#f0d0b0', hair:'#ffffff', shirt:'#2f55c8', pants:'#22307a', beard:true, dress:false}},
-  dog:    {n:'Biscuit', hp:380, dmg:24, rate:.7, range:.6, spd:2.7, house:0, tgt:'any', pet:true},
-  hawk:   {n:'Swoop',   hp:200, dmg:18, rate:.6, range:.8, spd:3.3, house:0, tgt:'any', pet:true, fly:true},
-  owl:    {n:'Lumen',   hp:260, dmg:0,  rate:1,  range:2.4,spd:2.4, house:0, tgt:'heal', heal:22, pet:true, fly:true},
-  boar:   {n:'Tusk',    hp:950, dmg:42, rate:1.1,range:.7, spd:2.1, house:0, tgt:'def', pet:true},
+  raptor: {n:'Fang',    hp:460, dmg:32, rate:.55,range:.6, spd:3.2, house:0, tgt:'any', pet:true, big:1.2},
+  dragon: {n:'Ember',   hp:380, dmg:30, rate:1.1,range:2.6,spd:2.8, house:0, tgt:'any', pet:true, fly:true, proj:'fire', splash:.9, big:1.25},
+  snake:  {n:'Viper',   hp:340, dmg:26, rate:.8, range:2.8,spd:2.5, house:0, tgt:'any', pet:true, proj:'venom', big:1.3},
+  rex:    {n:'Rex',     hp:1400,dmg:62, rate:1.2,range:.8, spd:1.9, house:0, tgt:'def', pet:true, big:1.4},
   iron:   {n:'Ironheart',hp:2400,dmg:95, rate:1.6, range:.9, spd:1.25,house:0, tgt:'def', draw:'brute', scale:1.12, look:{skin:'#c9a07a', hair:'#2a1a10', shirt:'#6c7682', pants:'#3b3f47', beard:true, dress:false}},
 };
 const TORDER = ['warrior','archer','knight','sapper','brute','healer','mage'];
 // Heroes live in the Hero Camp. Each joins once per battle and has one special power.
 const HEROES = {
-  hero:   {hall:1, pet:'dog',  pd:'Biscuit the hound bites anyone who comes near the Captain.', ab:'War Cry',      d:'A brave sword-fighter. War Cry heals troops nearby and makes them fight harder.'},
-  ranger: {hall:1, pet:'hawk', pd:'Swoop the hawk flies straight over walls to peck at enemies.', ab:'Arrow Storm',  d:'A sharp-eyed archer who shoots from far away. Arrow Storm rains arrows on everything around her.'},
-  sage:   {hall:1, pet:'owl',  pd:'Lumen the glowing owl heals the Sage and troops around him.', ab:'Star Shield',  d:'A wise old wizard who throws fireballs and slowly heals troops near him. Star Shield stops all damage to troops nearby for a few seconds.'},
-  iron:   {hall:1, pet:'boar', pd:'Tusk the armoured boar charges at defences.', ab:'Earthquake',   d:'A giant blacksmith with a huge hammer who smashes defences. Earthquake shakes the ground and wrecks buildings around him.'},
+  hero:   {hall:1, pet:'raptor', pd:'Fang the raptor is super fast and slashes anyone who comes near the Captain.', ab:'War Cry',      d:'A brave sword-fighter. War Cry heals troops nearby and makes them fight harder.'},
+  ranger: {hall:1, pet:'dragon', pd:'Ember the dragon flies straight over walls and breathes fireballs.', ab:'Arrow Storm',  d:'A sharp-eyed archer who shoots from far away. Arrow Storm rains arrows on everything around her.'},
+  sage:   {hall:1, pet:'snake', pd:'Viper the giant cobra spits venom at enemies from far away.', ab:'Star Shield',  d:'A wise old wizard who throws fireballs and slowly heals troops near him. Star Shield stops all damage to troops nearby for a few seconds.'},
+  iron:   {hall:1, pet:'rex', pd:'Rex the armoured T-rex stomps on defences and chomps them to bits.', ab:'Earthquake',   d:'A giant blacksmith with a huge hammer who smashes defences. Earthquake shakes the ground and wrecks buildings around him.'},
 };
 const HKEYS = Object.keys(HEROES), isHero = t => !!HEROES[t];
 // Every hero is ready from the very start. The Hero Camp makes them stronger.
@@ -381,60 +381,89 @@ const SKIN = ['#f6d3b0','#e8b98f','#cf9a6e','#a8714a','#7a4c2f','#5a3620'];
 const HAIR = ['#2b1d14','#4a2f1a','#8a5a2b','#c99a52','#e3c483','#151515','#9a9a9a','#a33a1c'];
 const SHIRT = ['#c9a14a','#7a9a4a','#a8584a','#5a7aa8','#9a6ab0','#d98a3a','#4a8a8a'];
 const TEAMC = {blue:['#3478d4','#1d4a8c'], red:['#c8402a','#7e2112']};
-// ---- pets: a hound, a hawk, an owl and an armoured boar
+// ---- pets: a raptor, a dragon, a cobra and an armoured T-rex
 function drawPet(c, k, x, y, h, o = {}){
-  const dir = o.dir || 1, t = performance.now()/1000, s = h/10, step = o.moving ? Math.sin((o.walk||0)*1.3) : 0, fl = o.flash > 0, atk = o.atk || 0;
-  c.save(); c.translate(x, y); c.scale(dir, 1);
-  const sh = (w, a = .25) => { c.fillStyle = `rgba(0,0,0,${a})`; c.beginPath(); c.ellipse(0, 0, w*s, w*s*.4, 0, 0, 7); c.fill(); };
-  const legs = (xs, top, len, col, w) => { c.strokeStyle = col; c.lineWidth = w*s; c.lineCap = 'round'; xs.forEach((lx,i) => { const sw = (i%2 ? 1 : -1)*step*1.2*s; c.beginPath(); c.moveTo(lx*s, top*s); c.lineTo(lx*s + sw, (top+len)*s); c.stroke(); }); };
+  const dir = o.dir || 1, t = performance.now()/1000, s = h/10*(TD[k] && TD[k].big || 1), step = o.moving ? Math.sin((o.walk||0)*1.3) : 0, fl = o.flash > 0, atk = o.atk || 0, team = o.team || '#3478d4';
+  c.save(); c.translate(x, y); c.scale(dir, 1); c.lineJoin = 'round'; c.lineCap = 'round';
   const W = col => fl ? '#ffffff' : col;
-  if (k==='dog'){
-    sh(3.2); legs([-2,-1.2,1.3,2.1], -3, 3, W('#a86a32'), .9);
-    const wag = Math.sin(t*14)*.5; c.strokeStyle = W('#c8894a'); c.lineWidth = .8*s; c.beginPath(); c.moveTo(-2.6*s, -4*s); c.quadraticCurveTo(-3.8*s, (-5.4+wag)*s, -3.6*s, (-6.2+wag)*s); c.stroke();
-    c.fillStyle = W('#c8894a'); c.beginPath(); c.ellipse(0, -4*s, 3*s, 1.5*s, 0, 0, 7); c.fill();
-    c.fillStyle = W('#e8c49a'); c.beginPath(); c.ellipse(.3*s, -3.4*s, 2*s, .7*s, 0, 0, 7); c.fill();
-    const hx = (2.8 + atk*.8)*s, hy = -5.6*s; c.fillStyle = W('#c8894a'); c.beginPath(); c.arc(hx, hy, 1.35*s, 0, 7); c.fill();
-    c.fillStyle = W('#e8c49a'); c.beginPath(); c.ellipse(hx+1.2*s, hy+.45*s, .9*s, .6*s, 0, 0, 7); c.fill(); c.fillStyle = '#2a1a10'; c.beginPath(); c.arc(hx+1.95*s, hy+.2*s, .3*s, 0, 7); c.fill();
-    c.fillStyle = W('#7a4a20'); c.beginPath(); c.ellipse(hx-.7*s, hy-.3*s, .5*s, 1.2*s, .5, 0, 7); c.fill();
-    c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(hx+.45*s, hy-.35*s, .22*s, 0, 7); c.fill();
-    c.strokeStyle = o.team || '#3478d4'; c.lineWidth = .55*s; c.beginPath(); c.arc(hx-.3*s, hy+.4*s, 1.1*s, 1.2, 2.6); c.stroke();
-  } else if (k==='boar'){
-    sh(3.8); legs([-2.3,-1.4,1.4,2.3], -3, 2.8, W('#3a2618'), 1.1);
-    c.fillStyle = W('#5a3a28'); c.beginPath(); c.ellipse(0, -4.4*s, 3.4*s, 2*s, 0, 0, 7); c.fill();
-    c.fillStyle = W('#8a909c'); c.beginPath(); c.ellipse(-.3*s, -5.4*s, 2.6*s, 1.1*s, 0, Math.PI, 0); c.fill(); c.strokeStyle = '#5a606c'; c.lineWidth = .3*s; for (const bx of [-1.6,-.3,1]) { c.beginPath(); c.moveTo(bx*s, -6.4*s); c.lineTo(bx*s, -5.4*s); c.stroke(); }
-    c.fillStyle = W('#3a2618'); for (let i=0;i<5;i++){ c.beginPath(); c.moveTo((-2.4+i*.9)*s, -6.2*s); c.lineTo((-2+i*.9)*s, -7.2*s); c.lineTo((-1.6+i*.9)*s, -6.2*s); c.fill(); }
-    const hx = (3.1 + atk*1.2)*s, hy = -4.6*s; c.fillStyle = W('#5a3a28'); c.beginPath(); c.arc(hx, hy, 1.5*s, 0, 7); c.fill();
-    c.fillStyle = W('#e8a0a0'); c.beginPath(); c.ellipse(hx+1.3*s, hy+.3*s, .6*s, .75*s, 0, 0, 7); c.fill();
-    c.strokeStyle = '#fff6e0'; c.lineWidth = .45*s; c.beginPath(); c.moveTo(hx+.6*s, hy+.9*s); c.quadraticCurveTo(hx+1.5*s, hy+1*s, hx+1.6*s, hy-.1*s); c.stroke();
-    c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(hx+.3*s, hy-.5*s, .25*s, 0, 7); c.fill(); c.fillStyle = W('#3a2618'); c.beginPath(); c.ellipse(hx-.5*s, hy-1.3*s, .4*s, .8*s, -.4, 0, 7); c.fill();
-    c.strokeStyle = o.team || '#3478d4'; c.lineWidth = .5*s; c.beginPath(); c.moveTo(-3*s, -3.4*s); c.lineTo(-2.6*s, -5.8*s); c.stroke();
-  } else if (k==='hawk'){
-    const z = 8 + Math.sin(t*3 + x*.01)*.8, flap = Math.sin(t*16);
-    sh(1.8, .18); c.translate(0, -z*s + (atk ? atk*3*s : 0));
-    c.fillStyle = W('#7a4a28'); c.beginPath(); c.moveTo(-.5*s, 0); c.lineTo(-3.8*s, (-1.8 - flap*2)*s); c.lineTo(-1.2*s, .5*s); c.fill(); c.beginPath(); c.moveTo(.4*s, 0); c.lineTo(3*s, (-2 - flap*2)*s); c.lineTo(1.1*s, .6*s); c.fill();
-    c.fillStyle = W('#8a5a30'); c.beginPath(); c.ellipse(0, 0, 1.6*s, .9*s, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(-1.4*s, 0); c.lineTo(-2.8*s, -.6*s); c.lineTo(-2.8*s, .6*s); c.fill();
-    c.fillStyle = W('#f4efe6'); c.beginPath(); c.arc(1.5*s, -.4*s, .8*s, 0, 7); c.fill(); c.fillStyle = '#ffb92e'; c.beginPath(); c.moveTo(2.2*s, -.5*s); c.lineTo(2.9*s, -.1*s); c.lineTo(2.2*s, .1*s); c.fill();
-    c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(1.75*s, -.6*s, .18*s, 0, 7); c.fill();
-    c.strokeStyle = o.team || '#3478d4'; c.lineWidth = .35*s; c.beginPath(); c.arc(.2*s, .2*s, .6*s, 0, Math.PI); c.stroke();
-  } else if (k==='owl'){
-    const z = 6.5 + Math.sin(t*2.4 + x*.01)*.6, flap = Math.sin(t*10);
-    sh(1.8, .18); c.translate(0, -z*s);
-    const g = c.createRadialGradient(0, 0, 0, 0, 0, 4*s); g.addColorStop(0, 'rgba(127,214,255,.55)'); g.addColorStop(1, 'rgba(127,214,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 4*s, 0, 7); c.fill();
-    c.fillStyle = W('#9a8a70'); c.beginPath(); c.ellipse(-1.7*s, .2*s, .8*s, (1.6 + flap*.5)*s, -.5 - flap*.4, 0, 7); c.fill(); c.beginPath(); c.ellipse(1.7*s, .2*s, .8*s, (1.6 + flap*.5)*s, .5 + flap*.4, 0, 7); c.fill();
-    c.fillStyle = W('#c8b896'); c.beginPath(); c.ellipse(0, 0, 1.7*s, 2.1*s, 0, 0, 7); c.fill(); c.fillStyle = W('#ece2cc'); c.beginPath(); c.ellipse(0, .6*s, 1.1*s, 1.3*s, 0, 0, 7); c.fill();
-    c.fillStyle = W('#9a8a70'); c.beginPath(); c.moveTo(-1.3*s, -1.6*s); c.lineTo(-1.1*s, -2.7*s); c.lineTo(-.5*s, -1.9*s); c.fill(); c.beginPath(); c.moveTo(1.3*s, -1.6*s); c.lineTo(1.1*s, -2.7*s); c.lineTo(.5*s, -1.9*s); c.fill();
-    for (const ex of [-.65,.65]){ c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ex*s, -.9*s, .55*s, 0, 7); c.fill(); c.fillStyle = '#35a0e0'; c.beginPath(); c.arc((ex+.1)*s, -.9*s, .3*s, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc((ex+.12)*s, -.9*s, .14*s, 0, 7); c.fill(); }
-    c.fillStyle = '#e0a020'; c.beginPath(); c.moveTo(-.2*s, -.4*s); c.lineTo(.2*s, -.4*s); c.lineTo(0, .1*s); c.fill();
-    if (atk) { c.globalAlpha = 1-atk; c.fillStyle = '#7fd6ff'; for (let i=0;i<5;i++){ c.beginPath(); c.arc(Math.cos(i*1.26)*2.6*s*atk, Math.sin(i*1.26)*2.6*s*atk, .3*s, 0, 7); c.fill(); } c.globalAlpha = 1; }
+  const sh = (w, a = .25) => { c.fillStyle = `rgba(0,0,0,${a})`; c.beginPath(); c.ellipse(0, 0, w*s, w*s*.4, 0, 0, 7); c.fill(); };
+  const poly = (col, pts) => { c.fillStyle = col; c.beginPath(); pts.forEach(([px,py],i) => i ? c.lineTo(px*s, py*s) : c.moveTo(px*s, py*s)); c.closePath(); c.fill(); };
+  const ell = (col, ex, ey, rx, ry, r = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(ex*s, ey*s, rx*s, ry*s, r, 0, 7); c.fill(); };
+  const line = (col, w, pts) => { c.strokeStyle = col; c.lineWidth = w*s; c.beginPath(); pts.forEach(([px,py],i) => i ? c.lineTo(px*s, py*s) : c.moveTo(px*s, py*s)); c.stroke(); };
+  const eye = (ex, ey, r, col = '#ffd23a') => { ell(col, ex, ey, r, r*.8); ell('#111', ex+r*.1, ey, r*.28, r*.7); };
+  const teeth = (x0, x1, yy, down) => { c.fillStyle = '#fffbea'; for (let tx = x0; tx < x1; tx += .42){ c.beginPath(); c.moveTo(tx*s, yy*s); c.lineTo((tx+.2)*s, (yy + (down ? .45 : -.45))*s); c.lineTo((tx+.38)*s, yy*s); c.fill(); } };
+  if (k==='raptor'){ // a fast, striped hunting dinosaur
+    const wag = Math.sin(t*5)*.5, bob = o.moving ? Math.abs(step)*.3 : 0, jaw = .25 + atk*.9;
+    sh(3.4); c.translate(0, -bob*s);
+    for (const [lx, sw] of [[-.5, step], [.5, -step]]){ line(W(sw > 0 ? '#5f7a2a' : '#6f8a32'), 1.1, [[lx, -4.6], [lx + .9 + sw*.8, -2.4], [lx + .3 + sw*1.2, 0]]); line(W('#3a3a2a'), .35, [[lx + .3 + sw*1.2, 0], [lx + 1.1 + sw*1.2, 0]]); }
+    poly(W('#6f8a32'), [[-1.6,-5.6],[-6.8,-7.2+wag],[-7.2,-7+wag],[-1.6,-4.2]]);
+    ell(W('#7f9a3a'), 0, -5, 2.4, 1.5, -.12); ell(W('#d8c88a'), .4, -4.3, 1.7, .6, -.1);
+    c.strokeStyle = W('#3f5a1a'); c.lineWidth = .35*s; for (const bx of [-3.6,-2.4,-1.2,0,1.1]) { c.beginPath(); c.moveTo(bx*s, -6.2*s); c.lineTo((bx+.4)*s, -5.1*s); c.stroke(); }
+    poly(W('#7f9a3a'), [[1.2,-6.1],[2.6,-8],[3.4,-7.6],[2.2,-4.6]]);
+    line(W('#6f8a32'), .45, [[1.9,-4.9],[2.7,-4.2],[3.1,-4.5]]);
+    c.save(); c.translate((3.6 + atk*.9)*s, -7.9*s); c.scale(1.3, 1.3);
+    poly(W('#6f8a32'), [[-.6,.1],[2.4,.1 + jaw*.3],[2.3,.5 + jaw],[-.4,.6]]); teeth(.2, 2.1, .1 + jaw*.15, false);
+    poly(W('#7f9a3a'), [[-1,-.9],[1.2,-.9],[2.7,-.2],[2.6,.1],[-.8,.3]]); teeth(.2, 2.4, -.05, true);
+    eye(.3, -.45, .32); line(W('#3f5a1a'), .25, [[-.1,-.85],[.8,-.7]]);
+    poly(team, [[-1,-.8],[-2.2,-1.8],[-1.6,-.7],[-2.4,-1],[-1.1,-.3]]);
+    c.restore();
+  } else if (k==='dragon'){ // a red dragon that flies over walls and breathes fire
+    const z = 8.2 + Math.sin(t*2.6 + x*.01)*.7, flap = Math.sin(t*9);
+    sh(2.6, .18); c.translate(0, -z*s);
+    const wing = (col, ox, f) => poly(col, [[ox+.6,-.6],[ox+1.1,-2.9-f*.6],[ox-.3,-4.8-f],[ox-3.8,-4.4-f],[ox-2.5,-2.8-f*.5],[ox-2.8,-1.7],[ox-1.5,-1.9],[ox-1,-.5]]);
+    wing(W('#7a1a14'), .5, flap*1.8);
+    const wag = Math.sin(t*4)*.5; line(W('#b02a1c'), .9, [[-1.6,.2],[-3.4,.6+wag],[-5,0-wag]]); poly(W('#3a0a08'), [[-5,0-wag],[-6,-.6-wag],[-5.6,.5-wag]]);
+    ell(W('#c0321e'), 0, 0, 2.2, 1.2, -.1); ell(W('#f0c04a'), .3, .6, 1.6, .55, -.1);
+    for (const bx of [-1.4,-.5,.4]) poly(W('#3a0a08'), [[bx,-1],[bx+.3,-1.7],[bx+.6,-1]]);
+    ell(team, -.5, -.9, .9, .35);
+    line(W('#c0321e'), 1, [[1.5,-.5],[2.4,-1.6],[2.9,-1.9]]);
+    c.save(); c.translate(3.2*s, -2*s);
+    ell(W('#c0321e'), 0, 0, 1.2, .75); poly(W('#c0321e'), [[.3,-.3],[2,.05],[1.9,.5],[.3,.6]]);
+    poly(W('#3a0a08'), [[-.6,-.5],[-1.6,-1.6],[-.2,-.7]]); poly(W('#3a0a08'), [[-.1,-.6],[-.7,-1.8],[.3,-.7]]);
+    eye(.3, -.25, .28, '#ffe14a'); teeth(.5, 1.8, .5, true);
+    if (atk){ const g = c.createRadialGradient(2.6*s, .3*s, 0, 2.6*s, .3*s, 2*s); g.addColorStop(0, 'rgba(255,240,150,.95)'); g.addColorStop(.5, 'rgba(255,120,30,.7)'); g.addColorStop(1, 'rgba(255,60,0,0)'); c.fillStyle = g; c.globalAlpha = 1 - atk*.6; c.beginPath(); c.arc(2.6*s, .3*s, 2*s, 0, 7); c.fill(); c.globalAlpha = 1; }
+    else { c.globalAlpha = .5 + Math.sin(t*7)*.3; ell('#ff9a3a', 2.1, .2, .25, .18); c.globalAlpha = 1; }
+    c.restore();
+    wing(W('#d8402a'), -.1, flap*2);
+  } else if (k==='snake'){ // a giant cobra that rears up and spits venom
+    const ph = (o.walk||0)*.9 + t*(o.moving ? 0 : 1.5), lift = atk ? -atk*.6 : 0;
+    sh(3.6, .22);
+    for (let i = 0; i <= 22; i++){ const f = i/22, bx = -4.6 + f*5.6, by = -.6 - Math.sin(f*7 - ph)*.45*(1-f*.5), r = .25 + f*.6; ell(W(i%4 < 2 ? '#2f7a34' : '#3d9440'), bx, by, r, r*.85); }
+    c.strokeStyle = W('#3d9440'); c.lineWidth = 1.2*s; c.beginPath(); c.moveTo(.9*s, -.9*s); c.quadraticCurveTo(2.4*s, -2.2*s, (1.7+lift*.5)*s, (-4.4+lift)*s); c.stroke();
+    c.strokeStyle = W('#d8e07a'); c.lineWidth = .45*s; c.beginPath(); c.moveTo(1.4*s, -1.1*s); c.quadraticCurveTo(2.7*s, -2.2*s, (2.1+lift*.5)*s, (-4.2+lift)*s); c.stroke();
+    c.save(); c.translate((1.8 + atk*.5)*s, (-4.8 + lift)*s);
+    ell(W('#2f7a34'), 0, 0, 1.5, 1.9); ell(W('#d8e07a'), .3, .3, .8, 1.3);
+    c.strokeStyle = W('#1a4a1e'); c.lineWidth = .3*s; c.beginPath(); c.ellipse(-.3*s, -.1*s, .6*s, .4*s, 0, 0, 7); c.stroke();
+    ell(team, .2, 1.6, 1.1, .3);
+    ell(W('#3d9440'), .9, -2.1, 1.15, .7, -.1); ell(W('#2f7a34'), .5, -2.5, .7, .3);
+    eye(1, -2.35, .26, '#ffd23a');
+    if (atk){ c.fillStyle = '#5a0a0a'; c.beginPath(); c.ellipse(1.8*s, -1.7*s, .5*s, .35*s*(.5+atk), 0, 0, 7); c.fill(); teeth(1.4, 2.1, -1.95, true); }
+    else { const fk = Math.sin(t*9) > .2; if (fk) line('#e03040', .12, [[1.9,-1.9],[2.7,-1.9],[3,-2.1]]), line('#e03040', .12, [[2.7,-1.9],[3,-1.7]]); }
+    c.restore();
+  } else if (k==='rex'){ // an armoured T-rex that stomps defences
+    const wag = Math.sin(t*3)*.6, jaw = .2 + atk*1.2, bob = o.moving ? Math.abs(step)*.35 : 0;
+    sh(4.6, .28); c.translate(0, -bob*s);
+    for (const [lx, sw, col] of [[-1.3, -step, '#4a5a2a'], [.1, step, '#5a6a32']]){ ell(W(col), lx+.3, -4.6, 1.5, 2.1, .3); line(W(col), 1.3, [[lx+.4,-3.4],[lx + .1 + sw*.9, -1.5],[lx + .6 + sw*1.2, 0]]); line(W('#2a2a1a'), .45, [[lx + .4 + sw*1.2, 0],[lx + 1.6 + sw*1.2, 0]]); }
+    poly(W('#5a6a32'), [[-2.2,-7],[-8.4,-5.4+wag],[-8.6,-5+wag],[-2.2,-4.6]]);
+    ell(W('#64763a'), 0, -6, 3.1, 2.2, -.35); ell(W('#c8b87a'), .8, -5.1, 2.1, .9, -.35);
+    for (let i=0;i<6;i++) poly(W('#3a4a1a'), [[-3.4+i*.95,-7.2+i*.35],[-3+i*.95,-8.2+i*.35],[-2.6+i*.95,-7+i*.35]]);
+    poly(W('#8a909c'), [[-1.4,-7.4],[1.4,-8.4],[2.2,-7.2],[-.8,-6.1]]); line(team, .4, [[-1.1,-6.9],[1.7,-7.9]]);
+    line(W('#5a6a32'), .5, [[2.2,-5.8],[2.9,-5.2],[3.3,-5.5]]);
+    c.save(); c.translate((3.1 + atk*1)*s, -8.9*s);
+    poly(W('#5a6a32'), [[-1,.3],[3,.4 + jaw*.4],[2.9,.9 + jaw],[-.6,1.1]]); teeth(.3, 2.8, .35 + jaw*.2, false);
+    poly(W('#64763a'), [[-1.4,-1.1],[1.8,-1.4],[3.4,-.4],[3.3,.4],[-1.2,.5]]);
+    poly(W('#8a909c'), [[-1.4,-1.1],[1.6,-1.45],[2.1,-.9],[-1,-.5]]); line(team, .3, [[-1.1,-.95],[1.6,-1.25]]);
+    teeth(.4, 3.2, .35, true); eye(.9, -.45, .3, '#ff8a1a'); line(W('#2a3a12'), .3, [[.4,-.9],[1.5,-.75]]);
+    c.restore();
   }
   c.restore();
 }
 // pets play around the Hero Camp at home
 function drawCampPets(c, V, x, y, A0){
   const t = performance.now()/1000, h = V.tw*.72;
-  [['dog',.35,1.9],['boar',1.55,1.95],['hawk',1.0,.6],['owl',1.7,.9]].forEach(([k,ox,oy],i) => {
-    const wob = k==='dog' || k==='boar' ? Math.sin(t*.7 + i)*.25 : Math.sin(t*.9 + i)*.35, mv = Math.cos(t*.7 + i);
-    const [px,py] = P(V, x+ox+wob, y+oy+(k==='hawk' ? Math.cos(t*.9)*.3 : 0)); c.globalAlpha = A0; drawPet(c, k, px, py, h*.85, {dir: mv > 0 ? 1 : -1, moving: k==='dog' || k==='boar', walk: t*6 + i});
+  [['raptor',.35,1.9],['rex',1.55,1.95],['dragon',1.0,.6],['snake',1.75,.95]].forEach(([k,ox,oy],i) => {
+    const fl = k==='dragon', wob = fl ? Math.sin(t*.9 + i)*.35 : Math.sin(t*.7 + i)*.25, mv = Math.cos(t*.7 + i);
+    const [px,py] = P(V, x+ox+wob, y+oy+(fl ? Math.cos(t*.9)*.3 : 0)); c.globalAlpha = A0; drawPet(c, k, px, py, h*.85, {dir: mv > 0 ? 1 : -1, moving: !fl, walk: t*6 + i});
   }); c.globalAlpha = A0;
 }
 function personLook(seed){ const r = rng(seed); return {skin:SKIN[r()*6|0], hair:HAIR[r()*8|0], beard:r()<.35, long:r()<.4, dress:r()<.45, shirt:SHIRT[r()*7|0], pants:['#5b4a3a','#3d4a5c','#6b5a3a','#4a3f52'][r()*4|0]}; }
@@ -1824,7 +1853,7 @@ function attack(u, target, isUnit){
     for (const b of BT.bs) if (!b.dead && rectDist(u.x,u.y,b) <= d.boom) hurtBuilding(b, b.t==='wall' ? dmg : dmg*.08);
     BT.fx.push({k:'boom', x:u.x, y:u.y, r:d.boom, t:0, d:.5}); sfx('boom'); u.hp = 0; return;
   }
-  if (d.proj){ BT.ps.push({k:d.proj, x:u.x, y:u.y, sx:u.x, sy:u.y, z0:.55, z1: isUnit ? .45 : .7, tu: isUnit?target:null, tb: isUnit?null:target, tx, ty, dmg, splash:d.splash||0, team:u.team, t:0, dur: Math.hypot(tx-u.x,ty-u.y)/9 + .05}); }
+  if (d.proj){ BT.ps.push({k:d.proj, x:u.x, y:u.y, sx:u.x, sy:u.y, z0: d.fly ? 1.7 : d.proj==='venom' ? 1 : .55, z1: isUnit ? .45 : .7, tu: isUnit?target:null, tb: isUnit?null:target, tx, ty, dmg, splash:d.splash||0, team:u.team, t:0, dur: Math.hypot(tx-u.x,ty-u.y)/9 + .05}); }
   else { isUnit ? hurtUnit(target, dmg) : hurtBuilding(target, dmg); sfx('hit'); }
 }
 function moveToward(u, tx, ty, dt){
@@ -1951,6 +1980,7 @@ function drawBattle(){
     else if (p.k==='spear'){ const [qx,qy] = P(MV,p.sx,p.sy,p.z0), [tx,ty] = P(MV,p.tx,p.ty,p.z1), a = Math.atan2(ty-qy, tx-qx), L = MV.tw*.5; ln(cx, px-Math.cos(a)*L, py-Math.sin(a)*L, px, py, Math.max(2.5, MV.tw*.06), '#6b4423'); ln(cx, px-Math.cos(a)*MV.tw*.12, py-Math.sin(a)*MV.tw*.12, px, py, Math.max(3, MV.tw*.08), '#c9ced6'); }
     else if (p.k==='ball'){ circ(cx, px, py, MV.tw*.09, '#222'); }
     else if (p.k==='shell'){ const [gx,gy] = P(MV,p.x,p.y); cx.fillStyle='#0004'; cx.beginPath(); cx.ellipse(gx,gy,MV.tw*.12,MV.th*.12,0,0,7); cx.fill(); circ(cx, px, py, MV.tw*.13, '#333', '#000', 1); }
+    else if (p.k==='venom'){ circ(cx, px, py, MV.tw*.11, '#7dff4a77'); circ(cx, px, py, MV.tw*.06, '#b6ff5a'); circ(cx, px-MV.tw*.08, py+MV.tw*.03, MV.tw*.03, '#7dff4a'); }
     else if (p.k==='fire'){ circ(cx, px, py, MV.tw*.15, '#ff7a1a88'); circ(cx, px, py, MV.tw*.09, '#ffb347'); circ(cx, px, py, MV.tw*.045, '#fff3a0'); }
   }
   for (const f of BT.fx){
