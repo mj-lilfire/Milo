@@ -60,6 +60,27 @@ keeps working offline after the first load.
 > Safari needs WebGL, which is on by default. If the game reports that it could
 > not set out, check **Settings → Apps → Safari → Advanced**.
 
+---
+
+## Also in this repository: Battle of Rage
+
+A second, separate game in [`village/`](village/index.html), live at
+**https://mj-lilfire.github.io/Milo/village/**. Open it in Safari on the iPad,
+then **Share → Add to Home Screen** to get a full-screen app button.
+
+A village battle game drawn as a 3D isometric board (pinch to zoom, drag to
+pan). Build gold mines, farms, barracks, a gold vault, towers, cannons, mortars,
+ballistas, flame towers and walls; train an army; and lead four heroes, each
+with a fierce pet: the Captain and Fang the raptor, the Ranger and Ember the
+dragon, the Sage and Viper the cobra, and Ironheart and Rex the T-rex. Raid
+rival villages, fight through 20 bandit camps, and hold off raiders led by
+enemy heroes and their beasts. Every Great Hall upgrade moves the village into a
+new age, ten in all, from Village Age to Galaxy Age, with buildings up to
+level 10. Everything is drawn and generated in one self-contained HTML file.
+
+On GitHub Pages the game saves on the device; the save code under
+**How to play → Your save** moves a village between devices.
+
 ## The controls
 
 On a touchscreen:
