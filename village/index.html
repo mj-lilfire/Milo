@@ -590,7 +590,8 @@ function drawBuilding(c, V, t, lv, x, y, o = {}){
   }
   if (!o.noShadow) castShadow(c, V, t, x, y);
   if (o.bad) foot(c, V, x, y, s, 'rgba(255,40,40,.45)');
-  const fn = BLD[t]; if (fn) fn(c, V, {x, y, s, m, n, lv, age, A, G, FLAG, now, tick, A0, o});
+  const q = {x, y, s, m, n, lv, age, A, G, FLAG, now, tick, A0, o, ra:realAge};
+  if (!(realAge >= 6 && drawNewAge(c, V, t, q))){ const fn = BLD[t]; if (fn) fn(c, V, q); }
   c.restore();
 }
 const BLD = {};
@@ -1028,6 +1029,232 @@ BLD.wall = (c, V, q) => { const {x, y, lv, age, A, G, tick, A0, o} = q;
     box(c,V,x+.36,y+.36,x+.64,y+.64,0,.95,A.wall,A.wall2); ring(c,V,x+.36,y+.36,x+.64,y+.64,.75,glow); const [px,py] = P(V,x+.5,y+.5,.98); circ(c, px, py, V.tw*.05, glow);
   }
 };
+// ------------------------------------------------------- Ages 6-10: new buildings
+// Each new Age has its own building kit, a set of shapes that every building
+// is put together from, so a Neon tower looks nothing like a Crystal tower.
+//   6 Neon    - dark blocks, neon bands, glowing signs and antenna masts
+//   7 Solar   - stepped sandstone, solar-panel roofs and golden sun discs
+//   8 Crystal - pale stone bases growing clusters of glowing crystal
+//   9 Star    - floating platforms on light beams, orbit rings, star tips
+//  10 Galaxy  - obsidian with gold edges, swirling portals and little planets
+const NK = {};
+const alpha = (c, a, f) => { const k = c.globalAlpha; c.globalAlpha = k*a; f(); c.globalAlpha = k; };
+function nStar(c, px, py, r, col){ c.fillStyle = col; c.beginPath(); for (let i=0;i<8;i++){ const a = i*Math.PI/4 - Math.PI/2, rr = i%2 ? r*.38 : r; c.lineTo(px+Math.cos(a)*rr, py+Math.sin(a)*rr); } c.closePath(); c.fill(); }
+// a prism: a narrow tall pyramid standing on a small square (crystal spike / obelisk cap)
+function spike(c, V, x, y, r, z, h, col){ pyr(c, V, x-r, y-r, x+r, y+r, z, h, col); }
+
+NK[6] = { // Neon
+  body(c,V,q,x0,y0,x1,y1,z0,z1){ const G = q.G;
+    box(c,V,x0,y0,x1,y1,z0,z1,'#2b2440','#3a3156');
+    const h = z1-z0, nz = Math.max(1, Math.round(h/.45)), nx = Math.max(1, Math.round((x1-x0)/.45)), ny = Math.max(1, Math.round((y1-y0)/.45));
+    if (h > .35){ winsY(c,V,x0+.06,x1-.06,y1,z0+.08,z1-.12,nx,nz,'#ff9be8'); winsX(c,V,x1,y0+.06,y1-.06,z0+.08,z1-.12,ny,nz,'#7fe8ff'); }
+    onFace(c,V,x0,x1,y1,z1-.08,z1-.03,G); onFaceX(c,V,x1,y0,y1,z1-.08,z1-.03,shade(G,-.15));
+    ring(c,V,x0,y0,x1,y1,z1,G);
+  },
+  spire(c,V,q,x,y,z0,z1){ const G = q.G;
+    box(c,V,x-.07,y-.07,x+.07,y+.07,z0,z1,'#2b2440','#3a3156');
+    for (let z=z0+.3; z<z1-.1; z+=.35) ring(c,V,x-.07,y-.07,x+.07,y+.07,z,G,Math.max(1,V.tw*.02));
+    const [px,py] = P(V,x,y,z1+.05), on = Math.sin(q.tick*5 + x*3) > 0; circ(c, px, py, V.tw*.05, on ? G : '#552244'); if (on) glowAt(c, px, py, V.tw*.25, G, .5);
+  },
+  sign(c,V,q,x0,x1,y,z){ // a holographic billboard standing on a roof
+    const G = q.G; alpha(c,.55 + .1*Math.sin(q.tick*3),() => poly(c,[P(V,x0,y,z),P(V,x1,y,z),P(V,x1,y,z+.5),P(V,x0,y,z+.5)], G));
+    for (let i=1;i<4;i++){ const zz = z + i*.12; ln(c, ...P(V,x0+.05,y,zz), ...P(V,x0+(x1-x0)*(.3+.2*((i*7)%3)),y,zz), Math.max(1,V.tw*.025), '#ffffff'); }
+  },
+  orb: '#ff4ad8', metal:'#3a3156', tray:'#2b2440', plant:'#7cff6a',
+  crop(c,V,q,x0,y0,x1,y1){ box(c,V,x0,y0,x1,y1,0,.14,'#2b2440','#3a3156'); const r = rng(Math.floor(x0*31+y0*17));
+    for (let i=0;i<6;i++) sphere(c,V,x0+.12+r()*(x1-x0-.24),y0+.12+r()*(y1-y0-.24),.22,.09,'#7cff6a');
+    box(c,V,x0+.05,y0+.05,x1-.05,y0+.12,.55,.6,'#3a3156'); alpha(c,.25,() => poly(c,quad(V,x0,y0,x1,y1,.16),'#c45cff')); },
+  wall(c,V,q){ const {x,y,o,G} = q; const pul = .5 + .2*Math.sin(q.tick*4 + x + y);
+    for (const k of [.2,.42,.64]){ if (o.lx) alpha(c,pul,() => ln(c,...P(V,x+.5,y+.5,k),...P(V,x+1.5,y+.5,k),Math.max(1.5,V.tw*.035),G)); if (o.ly) alpha(c,pul,() => ln(c,...P(V,x+.5,y+.5,k),...P(V,x+.5,y+1.5,k),Math.max(1.5,V.tw*.035),G)); }
+    box(c,V,x+.32,y+.32,x+.68,y+.68,0,.85,'#2b2440','#3a3156'); onFace(c,V,x+.32,x+.68,y+.68,.5,.56,G); onFaceX(c,V,x+.68,y+.32,y+.68,.5,.56,shade(G,-.2)); ring(c,V,x+.32,y+.32,x+.68,y+.68,.85,G); },
+};
+NK[7] = { // Solar
+  body(c,V,q,x0,y0,x1,y1,z0,z1){
+    const h = z1-z0, zm = z0 + h*.62, i = Math.min(.22, (x1-x0)*.15);
+    box(c,V,x0,y0,x1,y1,z0,zm,'#f4e6c4'); ring(c,V,x0,y0,x1,y1,zm,'#e0a82e');
+    box(c,V,x0+i,y0+i,x1-i,y1-i,zm,z1,'#efdcb0'); ring(c,V,x0+i,y0+i,x1-i,y1-i,z1,'#e0a82e');
+    if (h > .4) winsY(c,V,x0+.1,x1-.1,y1,z0+.08,zm-.08,Math.max(1,Math.round((x1-x0)/.6)),1,'#5fa8d8','#c9a14a');
+    // tilted solar panel roof
+    const a = P(V,x0+i+.05,y0+i+.05,z1+.22), b = P(V,x1-i-.05,y0+i+.05,z1+.22), d = P(V,x1-i-.05,y1-i-.05,z1+.02), e = P(V,x0+i+.05,y1-i-.05,z1+.02);
+    poly(c,[a,b,d,e],'#23427a'); const lw = Math.max(.6,V.tw*.012);
+    for (let k=1;k<4;k++){ const t = k/4; ln(c, a[0]+(e[0]-a[0])*t, a[1]+(e[1]-a[1])*t, b[0]+(d[0]-b[0])*t, b[1]+(d[1]-b[1])*t, lw, '#7fb0ff'); ln(c, a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, e[0]+(d[0]-e[0])*t, e[1]+(d[1]-e[1])*t, lw, '#7fb0ff'); }
+    alpha(c,.35,() => poly(c,[a,b,P(V,x1-i-.05,y0+i+.05,z1+.17),P(V,x0+i+.05,y0+i+.05,z1+.17)],'#ffffff'));
+  },
+  spire(c,V,q,x,y,z0,z1){
+    cyl(c,V,x,y,.11,z0,z1-.1,'#efdcb0'); cyl(c,V,x,y,.15,z1-.15,z1-.1,'#e0a82e');
+    const [px,py] = P(V,x,y,z1+.12), r = V.tw*.13, rot = q.tick*.6;
+    glowAt(c, px, py, r*3, '#ffb92e', .45);
+    c.strokeStyle = '#ffd25a'; c.lineWidth = Math.max(1,V.tw*.025); c.beginPath(); for (let i=0;i<10;i++){ const a = rot + i*Math.PI/5; c.moveTo(px+Math.cos(a)*r*1.15, py+Math.sin(a)*r*1.15); c.lineTo(px+Math.cos(a)*r*1.7, py+Math.sin(a)*r*1.7); } c.stroke();
+    circ(c, px, py, r, '#ffcf3a', '#e09a1a', Math.max(1,V.tw*.02));
+  },
+  sign(c,V,q,x0,x1,y,z){ const m = (x0+x1)/2; NK[7].spire(c,V,q,m,y,z,z+.35); },
+  orb: '#ffcf3a', metal:'#c9a14a', tray:'#d8c49a', plant:'#e8b830',
+  crop(c,V,q,x0,y0,x1,y1){ box(c,V,x0,y0,x1,y1,0,.1,'#b8a070','#d8c49a'); const r = rng(Math.floor(x0*31+y0*17));
+    for (let i=0;i<7;i++){ const px = x0+.1+r()*(x1-x0-.2), py = y0+.1+r()*(y1-y0-.2), sw = Math.sin(q.tick*2 + px*3)*.03, [a,b] = P(V,px,py,.1), [c2,d] = P(V,px+sw,py,.42); ln(c,a,b,c2,d,Math.max(1,V.tw*.03),'#c9962a'); circ(c,c2,d,V.tw*.045,'#f0c040'); }
+    const [mx,my] = P(V,x1-.12,y0+.12,.5); ln(c, ...P(V,x1-.12,y0+.12,.1), mx, my, Math.max(1,V.tw*.02), '#8a7a5a'); c.fillStyle = '#bfe0ff'; c.beginPath(); c.ellipse(mx,my,V.tw*.12,V.tw*.07,-.4,0,7); c.fill(); },
+  wall(c,V,q){ const {x,y,o} = q;
+    if (o.lx) box(c,V,x+.7,y+.3,x+1.3,y+.7,0,.55,'#f0dfb8'); if (o.ly) box(c,V,x+.3,y+.7,x+.7,y+1.3,0,.55,'#f0dfb8');
+    box(c,V,x+.2,y+.2,x+.8,y+.8,0,.7,'#f4e6c4'); box(c,V,x+.26,y+.26,x+.74,y+.74,.7,.8,'#e0a82e');
+    poly(c,[P(V,x+.3,y+.3,.92),P(V,x+.7,y+.3,.92),P(V,x+.7,y+.7,.82),P(V,x+.3,y+.7,.82)],'#23427a'); },
+};
+NK[8] = { // Crystal
+  body(c,V,q,x0,y0,x1,y1,z0,z1){ const G = q.G, h = z1-z0, zb = z0 + Math.min(.3, h*.3);
+    box(c,V,x0,y0,x1,y1,z0,zb,'#dff5ef','#eefcf8'); ring(c,V,x0,y0,x1,y1,zb,G,Math.max(1,V.tw*.02));
+    const r = rng(Math.floor(x0*13+y0*29+h*7)), w = x1-x0, d = y1-y0, n = Math.max(3, Math.round(w*d*2.2)), pts = [];
+    for (let i=0;i<n;i++) pts.push([x0+.18+r()*(w-.36), y0+.18+r()*(d-.36), .1+r()*.14, (h-(zb-z0))*(.45+r()*.55)]);
+    pts.sort((a,b) => (a[0]+a[1])-(b[0]+b[1]));
+    alpha(c,.88,() => { for (const [px,py,rr,hh] of pts) spike(c,V,px,py,rr,zb,hh,i8(px,py)); });
+    const [gx,gy] = P(V,(x0+x1)/2,(y0+y1)/2,zb+.2); glowAt(c,gx,gy,V.tw*.5*Math.max(w,d),G,.25+.1*Math.sin(q.tick*2+x0));
+  },
+  spire(c,V,q,x,y,z0,z1){ const G = q.G;
+    alpha(c,.9,() => { spike(c,V,x-.1,y+.05,.1,z0,(z1-z0)*.6,'#8fffe0'); spike(c,V,x,y,.16,z0,z1-z0,'#5af0c8'); spike(c,V,x+.12,y+.08,.08,z0,(z1-z0)*.45,'#b8fff0'); });
+    const bob = Math.sin(q.tick*2 + x)*.08, [px,py] = P(V,x,y,z1+.25+bob); glowAt(c,px,py,V.tw*.3,G,.5);
+    alpha(c,.9,() => { spike(c,V,x,y,.07,z1+.15+bob,.22,'#d8fff6'); });
+  },
+  sign(c,V,q,x0,x1,y,z){ NK[8].spire(c,V,q,(x0+x1)/2,y,z,z+.5); },
+  orb: '#3dffb0', metal:'#9fe8d8', tray:'#cfeee6', plant:'#5af0c8',
+  crop(c,V,q,x0,y0,x1,y1){ box(c,V,x0,y0,x1,y1,0,.1,'#cfeee6','#e6faf5'); const r = rng(Math.floor(x0*31+y0*17));
+    const pts = []; for (let i=0;i<6;i++) pts.push([x0+.12+r()*(x1-x0-.24), y0+.12+r()*(y1-y0-.24)]); pts.sort((a,b) => (a[0]+a[1])-(b[0]+b[1]));
+    alpha(c,.9,() => { for (const [px,py] of pts){ spike(c,V,px,py,.06,.1,.28+Math.sin(q.tick+px)*.03,i8(px,py)); } }); },
+  wall(c,V,q){ const {x,y,o,G} = q;
+    alpha(c,.8,() => { if (o.lx) spike(c,V,x+1,y+.5,.14,0,.55,'#8fffe0'); if (o.ly) spike(c,V,x+.5,y+1,.14,0,.55,'#5af0c8'); });
+    box(c,V,x+.25,y+.25,x+.75,y+.75,0,.2,'#dff5ef'); alpha(c,.92,() => { spike(c,V,x+.4,y+.45,.12,.2,.6,'#b8fff0'); spike(c,V,x+.55,y+.55,.17,.2,.85,i8(x,y)); }); },
+};
+const i8 = (x,y) => ['#5af0c8','#8fffe0','#3fd8b0','#b8fff0'][Math.abs(Math.floor(x*7+y*3))%4];
+NK[9] = { // Star: everything floats
+  body(c,V,q,x0,y0,x1,y1,z0,z1){ const G = q.G;
+    const a = z0, b = z1; if (z0===0){ const [ux,uy] = P(V,(x0+x1)/2,(y0+y1)/2,a); glowAt(c,ux,uy,V.tw*.45*(x1-x0),G,.4); }
+    box(c,V,x0,y0,x1,y1,a,b,'#ece8ff','#f6f3ff'); ring(c,V,x0,y0,x1,y1,a+.03,G); ring(c,V,x0,y0,x1,y1,b,shade(G,.2),Math.max(1,V.tw*.02));
+    if (b-a > .4) winsY(c,V,x0+.08,x1-.08,y1,a+.1,b-.1,Math.max(1,Math.round((x1-x0)/.5)),Math.max(1,Math.round((b-a)/.5)),'#c8b0ff');
+    q.top = b;
+  },
+  spire(c,V,q,x,y,z0,z1){ const G = q.G, n = Math.max(2, Math.round((z1-z0)/.38));
+    for (let i=0;i<n;i++){ const z = z0 + (i+.5)*(z1-z0)/n + Math.sin(q.tick*2+i)*.03, r = .2 - i*.1/n; cyl(c,V,x,y,r,z,z+.07,'#ece8ff','#d6cff4'); ellRing(c,V,x,y,z+.035,r+.02,G,Math.max(1,V.tw*.015)); }
+    const [px,py] = P(V,x,y,z1+.2); glowAt(c,px,py,V.tw*.28,G,.55); nStar(c,px,py,V.tw*.12,'#fff6c8');
+  },
+  sign(c,V,q,x0,x1,y,z){ NK[9].spire(c,V,q,(x0+x1)/2,y,z,z+.45); },
+  orb: '#a86bff', metal:'#cbc2f0', tray:'#ece8ff', plant:'#c8b0ff',
+  crop(c,V,q,x0,y0,x1,y1){ const lf = .18 + Math.sin(q.tick*1.5 + x0 + y0)*.05; const [ux,uy] = P(V,(x0+x1)/2,(y0+y1)/2,lf); glowAt(c,ux,uy,V.tw*.3,q.G,.35);
+    box(c,V,x0,y0,x1,y1,lf,lf+.08,'#ece8ff','#d6cff4'); const r = rng(Math.floor(x0*31+y0*17)); for (let i=0;i<5;i++) sphere(c,V,x0+.12+r()*(x1-x0-.24),y0+.12+r()*(y1-y0-.24),lf+.17,.08,'#c8b0ff'); },
+  wall(c,V,q){ const {x,y,o,G} = q, lf = .15 + Math.sin(q.tick*2 + x + y)*.05;
+    if (o.lx) alpha(c,.6,() => beam(c,...P(V,x+.5,y+.5,.45+lf),...P(V,x+1.5,y+.5,.45+lf),G,Math.max(1,V.tw*.03)));
+    if (o.ly) alpha(c,.6,() => beam(c,...P(V,x+.5,y+.5,.45+lf),...P(V,x+.5,y+1.5,.45+lf),G,Math.max(1,V.tw*.03)));
+    const [gx,gy] = P(V,x+.5,y+.5,lf); glowAt(c,gx,gy,V.tw*.18,G,.4);
+    box(c,V,x+.34,y+.34,x+.66,y+.66,lf,lf+.7,'#ece8ff','#f6f3ff'); spike(c,V,x+.5,y+.5,.16,lf+.7,.2,'#cbc2f0'); },
+};
+NK[10] = { // Galaxy
+  body(c,V,q,x0,y0,x1,y1,z0,z1){
+    box(c,V,x0,y0,x1,y1,z0,z1,'#2a2f4a','#3a4066'); ring(c,V,x0,y0,x1,y1,z1,'#ffe066'); ring(c,V,x0,y0,x1,y1,z0+.06,'#c9a14a',Math.max(1,V.tw*.02));
+    for (const [px,py] of [[x0,y1],[x1,y1],[x1,y0]]) ln(c,...P(V,px,py,z0),...P(V,px,py,z1),Math.max(1,V.tw*.025),'#e0b84a');
+    const r = rng(Math.floor(x0*11+y0*5)); for (let i=0;i<Math.round((x1-x0)*(z1-z0)*6);i++){ const px = x0+r()*(x1-x0), zz = z0+.05+r()*(z1-z0-.1), [sx,sy] = P(V,px,y1,zz); circ(c,sx,sy,Math.max(.6,V.tw*.012),'#ffffffaa'); }
+    if (x1-x0 >= .9){ NK[10].portal(c,V,q,(x0+x1)/2,(y0+y1)/2,z1+.01,Math.min(x1-x0,y1-y0)*.32); }
+  },
+  portal(c,V,q,x,y,z,r){ const [px,py] = P(V,x,y,z), rx = r*V.tw*R2, ry = r*V.th*R2, g = c.createRadialGradient(px,py,0,px,py,rx);
+    g.addColorStop(0,'#ffffff'); g.addColorStop(.25,'#c89aff'); g.addColorStop(.7,'#4a2a8a'); g.addColorStop(1,'#1a1030'); c.fillStyle = g; c.beginPath(); c.ellipse(px,py,rx,ry,0,0,7); c.fill();
+    c.strokeStyle = '#ffe066'; c.lineWidth = Math.max(1,V.tw*.02); for (let k=0;k<3;k++){ const a = q.tick*1.5 + k*2.1; c.beginPath(); c.ellipse(px,py,rx*.7,ry*.7,0,a,a+1.2); c.stroke(); } },
+  spire(c,V,q,x,y,z0,z1){ const h = z1-z0;
+    box(c,V,x-.11,y-.11,x+.11,y+.11,z0,z0+h*.82,'#2a2f4a','#3a4066'); ln(c,...P(V,x+.11,y+.11,z0),...P(V,x+.11,y+.11,z0+h*.82),Math.max(1,V.tw*.02),'#ffe066');
+    spike(c,V,x,y,.11,z0+h*.82,h*.18+.12,'#ffd84a');
+    const a = q.tick*1.2 + x, [px,py] = P(V,x+Math.cos(a)*.38,y+Math.sin(a)*.38,z0+h*.6); sphere(c,V,x+Math.cos(a)*.38,y+Math.sin(a)*.38,z0+h*.6,.07,'#6ab0ff');
+    glowAt(c,px,py,V.tw*.12,'#6ab0ff',.4);
+  },
+  sign(c,V,q,x0,x1,y,z){ NK[10].spire(c,V,q,(x0+x1)/2,y,z,z+.55); },
+  orb: '#ffe066', metal:'#5a628e', tray:'#2a2f4a', plant:'#ffe9a0',
+  crop(c,V,q,x0,y0,x1,y1){ box(c,V,x0,y0,x1,y1,0,.12,'#2a2f4a','#3a4066'); ring(c,V,x0,y0,x1,y1,.12,'#c9a14a',Math.max(.8,V.tw*.015)); const r = rng(Math.floor(x0*31+y0*17));
+    for (let i=0;i<5;i++){ const px = x0+.12+r()*(x1-x0-.24), py = y0+.12+r()*(y1-y0-.24), z = .3+Math.sin(q.tick*2+i)*.04, [sx,sy] = P(V,px,py,z); ln(c,...P(V,px,py,.12),sx,sy,Math.max(1,V.tw*.02),'#6a5a9a'); glowAt(c,sx,sy,V.tw*.1,'#ffe066',.6); circ(c,sx,sy,V.tw*.035,'#fff2b0'); } },
+  wall(c,V,q){ const {x,y,o} = q;
+    alpha(c,.7,() => { if (o.lx) poly(c,[P(V,x+.5,y+.5,.1),P(V,x+1.5,y+.5,.1),P(V,x+1.5,y+.5,.7),P(V,x+.5,y+.5,.7)],'#3a2a6a'); if (o.ly) poly(c,[P(V,x+.5,y+.5,.1),P(V,x+.5,y+1.5,.1),P(V,x+.5,y+1.5,.7),P(V,x+.5,y+.5,.7)],'#2a1e52'); });
+    if (o.lx || o.ly){ const r = rng(Math.floor(x*7+y*13)); for (let i=0;i<4;i++){ const t = r(), zz = .15+r()*.5, [sx,sy] = o.lx ? P(V,x+.5+t,y+.5,zz) : P(V,x+.5,y+.5+t,zz); circ(c,sx,sy,Math.max(.7,V.tw*.015),'#fff'); } }
+    box(c,V,x+.34,y+.34,x+.66,y+.66,0,.8,'#2a2f4a','#3a4066'); spike(c,V,x+.5,y+.5,.16,.8,.22,'#ffd84a'); ring(c,V,x+.34,y+.34,x+.66,y+.66,.4,'#ffe066',Math.max(1,V.tw*.02)); },
+};
+
+// A weapon head that turns to aim, drawn in the Age's colours.
+function nTurret(c, V, q, K, z, kind){
+  const {m, n, o, G} = q, a = o.aim ?? .8, len = {arrow:.55, ball:.75, shell:.4, spear:1.05, fire:.5}[kind] || .6, w = {arrow:.1, ball:.2, shell:.26, spear:.1, fire:.16}[kind] || .15;
+  const up = kind==='shell' ? .45 : 0, tip = P(V,m+Math.cos(a)*len,n+Math.sin(a)*len,z+.04+up), bk = P(V,m-Math.cos(a)*.25,n-Math.sin(a)*.25,z-.03);
+  cyl(c,V,m,n,.32,z-.14,z-.02,K.metal);
+  ln(c,...bk,...tip,V.tw*w,K.metal); ln(c,bk[0],bk[1]-V.tw*w*.25,tip[0],tip[1]-V.tw*w*.25,V.tw*w*.3,shade(K.metal,.35));
+  if (kind==='spear'){ const s = P(V,m-Math.sin(a)*.4,n+Math.cos(a)*.4,z), s2 = P(V,m+Math.sin(a)*.4,n-Math.cos(a)*.4,z); ln(c,...s,...s2,Math.max(1.5,V.tw*.04),K.metal); }
+  sphere(c,V,m,n,z+.02,.16,K.orb); circ(c, tip[0], tip[1], V.tw*w*.45, G);
+  if (o.shot > 0) glowAt(c, tip[0], tip[1], V.tw*.45, kind==='fire' ? '#ff7a2a' : G, 1);
+}
+
+// Every building, assembled from the Age's kit.
+const NEWB = {
+  hall(c,V,q,K){ const {x,y,m,n} = q;
+    K.body(c,V,q,x+.15,y+.15,x+2.85,y+2.85,0,1.0);
+    K.spire(c,V,q,x+.45,y+.45,1.0,1.9); K.spire(c,V,q,x+2.55,y+.45,1.0,1.7); K.spire(c,V,q,x+.45,y+2.55,1.0,1.7);
+    K.body(c,V,q,x+.8,y+.8,x+2.2,y+2.2,1.0,2.2);
+    K.spire(c,V,q,m,n,2.2,3.4);
+    K.spire(c,V,q,x+2.55,y+2.55,1.0,1.9);
+  },
+  mine(c,V,q,K){ const {x,y} = q;
+    K.body(c,V,q,x+.15,y+.15,x+1.3,y+1.3,0,.75);
+    K.spire(c,V,q,x+1.55,y+.5,0,1.3);
+    const r = rng(Math.floor(x*5+y*3)); for (let i=0;i<5;i++) sphere(c,V,x+1.2+r()*.6,y+1.25+r()*.55,.1,.12,'#ffd84a');
+  },
+  farm(c,V,q,K){ const {x,y} = q; for (const [a,b] of [[0,0],[1,0],[0,1],[1,1]]) K.crop(c,V,q,x+a+.1,y+b+.1,x+a+.92,y+b+.92); },
+  store(c,V,q,K){ const {x,y} = q;
+    K.body(c,V,q,x+.15,y+.15,x+1.85,y+1.85,0,.45);
+    for (const [a,b] of [[.6,.6],[1.4,.6],[.6,1.4],[1.4,1.4]].sort((p,s) => (p[0]+p[1])-(s[0]+s[1]))){ cyl(c,V,x+a,y+b,.3,.45,1.25,K.tray); dome(c,V,x+a,y+b,1.25,.3,K.orb); }
+  },
+  barracks(c,V,q,K){ const {x,y,FLAG} = q;
+    K.spire(c,V,q,x+.4,y+.4,0,1.9);
+    K.body(c,V,q,x+.3,y+.75,x+2.75,y+2.6,0,1.05);
+    K.body(c,V,q,x+.9,y+1.15,x+2.2,y+2.2,1.05,1.5);
+    K.sign(c,V,q,x+1.0,x+2.1,y+1.15,1.5);
+  },
+  camp(c,V,q,K){ const {x,y,m,n,G,A0,tick} = q;
+    K.body(c,V,q,x+.15,y+.15,x+1.85,y+1.85,0,.3);
+    K.spire(c,V,q,x+.35,y+.35,.3,1.2);
+    const [sx,sy] = P(V,m,n,(q.top||.3)); c.save(); c.globalAlpha = A0*(.6 + Math.sin(tick*8)*.05); drawPerson(c, 'hero', sx, sy, V.tw*.8, {look:{skin:G, hair:G, shirt:G, pants:G}, flash:0, dir:1}); c.restore(); glowAt(c, sx, sy-V.tw*.4, V.tw*.6, G, .3);
+  },
+  forge(c,V,q,K){ const {x,y,A0} = q;
+    K.spire(c,V,q,x+.45,y+.45,0,1.75); smoke(c,V,x+.45,y+.45,1.9,A0,K.orb,.8);
+    K.body(c,V,q,x+.15,y+.75,x+1.85,y+1.85,0,.9);
+    const f = .6 + .3*Math.sin(q.tick*7); alpha(c,f,() => onFace(c,V,x+.7,x+1.3,y+1.85,.1,.5,'#ff8a2a')); glowAt(c,...P(V,x+1,y+1.85,.3),V.tw*.35,'#ff8a2a',.4*f);
+  },
+  magic(c,V,q,K){ const {x,y,m,n,G,tick} = q;
+    K.body(c,V,q,x+.25,y+.25,x+1.75,y+1.75,0,.6);
+    K.spire(c,V,q,m,n,.6,2.3);
+    const z = 2.85 + Math.sin(tick*2)*.08, [px,py] = P(V,m,n,z); glowAt(c,px,py,V.tw*.7,G,.5); sphere(c,V,m,n,z,.3,K.orb);
+    for (let k=0;k<2;k++) ellRing(c,V,m,n,z-.05+k*.1,.45+k*.12,G,Math.max(1,V.tw*.02));
+  },
+  tower(c,V,q,K){ const {x,y,m,n} = q;
+    K.body(c,V,q,x+.3,y+.3,x+1.7,y+1.7,0,.8);
+    K.body(c,V,q,x+.6,y+.6,x+1.4,y+1.4,.8,1.85);
+    nTurret(c,V,q,K,2.0,'arrow');
+  },
+  cannon(c,V,q,K){ const {x,y} = q; K.body(c,V,q,x+.2,y+.2,x+1.8,y+1.8,0,.4); nTurret(c,V,q,K,.62,'ball'); },
+  mortar(c,V,q,K){ const {x,y,m,n,G} = q; K.body(c,V,q,x+.2,y+.2,x+1.8,y+1.8,0,.35); ellRing(c,V,m,n,.4,.55,G); nTurret(c,V,q,K,.6,'shell'); },
+  ballista(c,V,q,K){ const {x,y} = q; K.body(c,V,q,x+.25,y+.25,x+1.75,y+1.75,0,.55); nTurret(c,V,q,K,.8,'spear'); },
+  flame(c,V,q,K){ const {x,y,m,n} = q;
+    K.body(c,V,q,x+.3,y+.3,x+1.7,y+1.7,0,.7);
+    K.body(c,V,q,x+.65,y+.65,x+1.35,y+1.35,.7,1.65);
+    nTurret(c,V,q,K,1.85,'fire');
+  },
+};
+
+NEWB.vault = (c,V,q,K) => { const {x,y,m,n,tick} = q;
+  K.body(c,V,q,x+.2,y+.2,x+1.8,y+1.8,0,.95);
+  const [dx,dy] = P(V,m,y+1.8,.48), r = V.tw*.2; c.fillStyle = K.metal; c.beginPath(); c.ellipse(dx, dy, r*.75, r, 0, 0, 7); c.fill(); c.strokeStyle = '#ffcf3f'; c.lineWidth = Math.max(1.5,V.tw*.04); c.stroke();
+  for (let i=0;i<3;i++){ const a = tick*.6 + i*2.09; ln(c, dx, dy, dx+Math.cos(a)*r*.55, dy+Math.sin(a)*r*.7, Math.max(1,V.tw*.03), '#ffcf3f'); }
+  const hz = (q.top || .95) + .45 + Math.sin(tick*2)*.06, [gx,gy] = P(V,m,n,hz); glowAt(c,gx,gy,V.tw*.45,'#ffcf3f',.55); sphere(c,V,m,n,hz,.18,'#ffcf3f');
+  for (const [a,b,h] of [[.55,1.55,0],[.8,1.6,0],[.65,1.45,.12]]) box(c,V,x+a-.12,y+b-.07+.25,x+a+.12,y+b+.07+.25,h,h+.1,'#e8b830','#ffe066');
+};
+NEWB.wall = (c,V,q,K) => K.wall(c,V,q);
+// Draw a building in one of Ages 6-10. Returns false if that building has no new design.
+function drawNewAge(c, V, t, q){
+  const K = NK[q.ra], fn = NEWB[t]; if (!K || !fn) return false;
+  if (q.ra===9 && t!=='farm' && t!=='wall'){ // Star Age: the whole building hovers on beams of light
+    const s = q.s, lf = .3 + Math.sin(q.tick*1.6 + q.x*.7 + q.y*.4)*.06;
+    alpha(c,.3,() => { for (const [px,py] of [[q.x+.25,q.y+s-.25],[q.x+s-.25,q.y+s-.25],[q.x+s-.25,q.y+.25]]) beam(c, ...P(V,px,py,0), ...P(V,px,py,lf), q.G, Math.max(1,V.tw*.03)); });
+    const [ux,uy] = P(V,q.m,q.n,0); glowAt(c,ux,uy,V.tw*.5*s,q.G,.3);
+    V = Object.assign({}, V, {oy: V.oy - lf*V.zs});
+  }
+  fn(c, V, q, K); return true;
+}
+
 // ------------------------------------------------------------------ decorations
 BLD.flowers = (c, V, q) => { const {x, y, age, G} = q;
   box(c,V,x+.08,y+.08,x+.92,y+.92,0,.14,age>=4 ? '#c4c9cf' : '#6b4a2a',age>=4 ? '#5a3a1e' : '#5a3a1e'); if (age===5) ring(c,V,x+.08,y+.08,x+.92,y+.92,.14,G,1);
