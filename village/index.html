@@ -6,7 +6,7 @@
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
-<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, a gold vault, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead a Captain hero, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Grow through five ages, from a Village Age of timber and thatch through Castle, Steam, Modern and Future ages and on to Neon, Solar, Crystal, Star and Galaxy ages, with every building going up to level 10 and a 20-camp campaign, with every building and the land around it changing. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre. Progress is saved to your Claude account so the same village follows you between iPad and phone, with a backup save code.">
+<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, a gold vault, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead four heroes (the Captain, the Ranger, the Sage and Ironheart) with special powers, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Grow through five ages, from a Village Age of timber and thatch through Castle, Steam, Modern and Future ages and on to Neon, Solar, Crystal, Star and Galaxy ages, with every building going up to level 10 and a 20-camp campaign, with every building and the land around it changing. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre. Progress is saved to your Claude account so the same village follows you between iPad and phone, with a backup save code.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2c4a1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -118,7 +118,7 @@ const BD = {
   mine:    {n:'Gold Mine',   s:2, hp:[400,500,620,760,920], cost:[{f:150},{f:400},{f:1000},{f:2400},{f:5000}], prod:[20,32,48,68,92], res:'g', d:'Miners dig up gold. Tap the coin to collect it.'},
   farm:    {n:'Farm',        s:2, hp:[400,500,620,760,920], cost:[{g:150},{g:400},{g:1000},{g:2400},{g:5000}], prod:[20,32,48,68,92], res:'f', d:'Farmers grow food. Food trains your troops.'},
   barracks:{n:'Barracks',    s:3, hp:[600,760,940,1150,1400], cost:[{g:300},{g:900},{g:2200},{g:5000},{g:10000}], cap:[20,30,40,55,70], d:'Houses your army. More barracks, bigger army.'},
-  camp:    {n:'Hero Camp',   s:2, hp:[500,640,800,1000,1250], cost:[{g:600},{g:1500},{g:3500},{g:7000},{g:12000}], d:'Home of your Captain, a hero who fights in every battle. Upgrade it to make the Captain stronger.'},
+  camp:    {n:'Hero Camp',   s:2, hp:[500,640,800,1000,1250], cost:[{g:600},{g:1500},{g:3500},{g:7000},{g:12000}], d:'Home of your heroes: the Captain, and later the Ranger, the Sage and Ironheart. Heroes fight in every battle. Upgrade it to make them stronger.'},
   forge:   {n:'Forge',       s:2, hp:[500,640,800,1000,1250], cost:[{g:1500},{g:3000},{g:6000},{g:10000},{g:16000}], d:'The smith makes better weapons. Upgrade your troops here.'},
   magic:   {n:'Spell Tower', s:2, hp:[500,640,800,1000,1250], cost:[{g:1200},{g:2500},{g:5000},{g:9000},{g:15000}], d:'Brews Lightning, Healing and Rage spells for battle.'},
   tower:   {n:'Archer Tower',s:2, hp:[500,640,800,1000,1250], cost:[{g:400},{g:1000},{g:2500},{g:5500},{g:11000}], dmg:[14,18,23,29,36], rate:.8, range:7, kind:'arrow', d:'Fast arrows at anything in range.'},
@@ -150,8 +150,20 @@ const TD = {
   healer: {n:'Healer',  hp:170, dmg:0,  rate:1,   range:2.6,spd:1.8, house:4, cost:350, hall:3, tgt:'heal', up:1.7, heal:26, d:'Follows your troops and heals the most hurt one nearby. Cannot fight.'},
   mage:   {n:'Mage',    hp:120, dmg:60, rate:1.6, range:3,  spd:1.5, house:4, cost:400, hall:3, tgt:'any',  up:2,   proj:'fire', splash:1.2, d:'Fireballs that hurt everything nearby.'},
   hero:   {n:'Captain', hp:900, dmg:55, rate:1,   range:.8, spd:1.9, house:0, tgt:'any'},
+  ranger: {n:'Ranger',  hp:520, dmg:42, rate:.75, range:4.2,spd:2.2, house:0, tgt:'any', proj:'arrow', draw:'archer', scale:1.18, look:{skin:'#e8b48a', hair:'#c0392b', shirt:'#2e7d32', pants:'#4a3a20', long:true, dress:false}},
+  sage:   {n:'Sage',    hp:650, dmg:34, rate:1.2, range:3.2,spd:1.7, house:0, tgt:'any', proj:'fire', splash:1, draw:'mage', scale:1.15, look:{skin:'#f0d0b0', hair:'#ffffff', shirt:'#2f55c8', pants:'#22307a', beard:true, dress:false}},
+  iron:   {n:'Ironheart',hp:2400,dmg:95, rate:1.6, range:.9, spd:1.25,house:0, tgt:'def', draw:'brute', scale:1.12, look:{skin:'#c9a07a', hair:'#2a1a10', shirt:'#6c7682', pants:'#3b3f47', beard:true, dress:false}},
 };
 const TORDER = ['warrior','archer','knight','sapper','brute','healer','mage'];
+// Heroes live in the Hero Camp. Each joins once per battle and has one special power.
+const HEROES = {
+  hero:   {hall:1, ab:'War Cry',      d:'A brave sword-fighter. War Cry heals troops nearby and makes them fight harder.'},
+  ranger: {hall:3, ab:'Arrow Storm',  d:'A sharp-eyed archer who shoots from far away. Arrow Storm rains arrows on everything around her.'},
+  sage:   {hall:5, ab:'Star Shield',  d:'A wise old wizard who throws fireballs and slowly heals troops near him. Star Shield stops all damage to troops nearby for a few seconds.'},
+  iron:   {hall:7, ab:'Earthquake',   d:'A giant blacksmith with a huge hammer who smashes defences. Earthquake shakes the ground and wrecks buildings around him.'},
+};
+const HKEYS = Object.keys(HEROES), isHero = t => !!HEROES[t];
+const heroesFor = () => bLv('camp') ? HKEYS.filter(k => hallLv() >= HEROES[k].hall) : [];
 const UPC = [0,600,1800,4500,10000];
 const SP = {
   bolt:{n:'Lightning', cost:{g:300}, hall:2, r:1.8, col:'#ffd84a', d:'Strikes an area: smashes buildings and raiders.'},
@@ -1627,8 +1639,8 @@ function makeBattle(m, buildings, opts){
   BT.total = bs.filter(b => b.t!=='wall').length; BT.age = m==='raid' ? clamp(BT.L || 1, 1, MAXLV) : hallLv();
   BT.reserve = {}; BT.had = {}; for (const t of TORDER){ BT.reserve[t] = S.army[t]||0; BT.had[t] = BT.reserve[t] > 0; }
   BT.sres = {}; BT.shad = {}; for (const k of SPORDER){ BT.sres[k] = S.spells[k]||0; BT.shad[k] = BT.sres[k] > 0; }
-  BT.heroLv = bLv('camp');
-  BT.sel = TORDER.find(t => BT.reserve[t] > 0) || (BT.heroLv ? 'hero' : null);
+  BT.heroLv = bLv('camp'); BT.hs = {}; for (const k of heroesFor()) BT.hs[k] = {out:false, u:null, used:false};
+  BT.sel = TORDER.find(t => BT.reserve[t] > 0) || nextHero();
   rebuildGrid();
   mode = 'battle'; sel = null; selObs = null; placing = null; $('#info').classList.add('hidden');
   renderSides(true);
@@ -1644,22 +1656,24 @@ function canDeploy(tx, ty){
   return true;
 }
 function spawnUnit(t, x, y, team, lv){
-  const d = TD[t], mul = t==='hero' ? 1 : 1 + .2*((lv||1)-1);
-  const hp = t==='hero' ? Math.round(d.hp*(1+.3*(lv-1))) : Math.round(d.hp*mul), dmg = t==='hero' ? Math.round(d.dmg*(1+.25*(lv-1))) : Math.round(d.dmg*mul);
-  const u = {t, x, y, hp, max:hp, dmg, team, cd:Math.random()*.5, tgt:null, path:null, pi:0, face:0, dir:1, flash:0, wallT:null, repath:0, walk:Math.random()*6, moving:false, atkT:0, rage:0, heal:(d.heal||0)*mul, look:personLook(rint(1e6))};
+  const d = TD[t], hz = isHero(t), mul = hz ? 1 : 1 + .2*((lv||1)-1);
+  const hp = hz ? Math.round(d.hp*(1+.3*(lv-1))) : Math.round(d.hp*mul), dmg = hz ? Math.round(d.dmg*(1+.25*(lv-1))) : Math.round(d.dmg*mul);
+  const u = {t, x, y, hp, max:hp, dmg, team, cd:Math.random()*.5, tgt:null, path:null, pi:0, face:0, dir:1, flash:0, wallT:null, repath:0, walk:Math.random()*6, moving:false, atkT:0, rage:0, heal:(d.heal||0)*mul, look: d.look || personLook(rint(1e6))};
   BT.us.push(u); return u;
 }
 const castTeam = () => BT.mode==='raid' ? 'a' : 'd';
+const nextHero = () => Object.keys(BT.hs || {}).find(k => !BT.hs[k].out) || null;
+const heroesLeft = () => Object.values(BT.hs || {}).filter(h => !h.out).length;
 function deployAt(sx, sy){
   const t = BT.sel; if (!t || BT.over) return;
   const [fx,fy] = screenToTile(sx,sy), tx = Math.floor(fx), ty = Math.floor(fy);
   if (t.startsWith('spell:')){ const k = t.slice(6); if (BT.sres[k] <= 0 || tx<0 || ty<0 || tx>=COLS || ty>=COLS) return; castSpell(k, fx, fy); return; }
-  if (t==='hero' ? BT.heroOut : BT.reserve[t] <= 0) return;
+  if (isHero(t) ? (!BT.hs[t] || BT.hs[t].out) : BT.reserve[t] <= 0) return;
   if (!canDeploy(tx,ty)){ if (performance.now()-(BT.warned||0) > 1500){ toast(BT.mode==='raid' ? 'Drop troops in the open, away from buildings.' : 'Drop defenders on open grass.'); BT.warned = performance.now(); } return; }
   const x = clamp(fx,.2,COLS-.2), y = clamp(fy,.2,COLS-.2);
-  if (t==='hero'){ BT.heroOut = true; BT.hero = spawnUnit('hero', x, y, castTeam(), BT.heroLv); sfx('horn'); BT.sel = TORDER.find(k => BT.reserve[k] > 0) || null; }
+  if (isHero(t)){ const h = BT.hs[t]; h.out = true; h.u = spawnUnit(t, x, y, castTeam(), BT.heroLv); h.u.hero = true; BT.heroOut = true; sfx('horn'); BT.sel = TORDER.find(k => BT.reserve[k] > 0) || nextHero(); }
   else { BT.reserve[t]--; S.army[t]--; BT.deployed++; spawnUnit(t, x, y, castTeam(), tLv(t)); sfx('click');
-    if (BT.reserve[t] <= 0) BT.sel = TORDER.find(k => BT.reserve[k] > 0) || (BT.heroLv && !BT.heroOut ? 'hero' : null); }
+    if (BT.reserve[t] <= 0) BT.sel = TORDER.find(k => BT.reserve[k] > 0) || nextHero(); }
   renderSides();
 }
 function castSpell(k, x, y){
@@ -1673,8 +1687,19 @@ function castSpell(k, x, y){
   if (BT.sres[k] <= 0) BT.sel = TORDER.find(t => BT.reserve[t] > 0) || null;
   renderSides(true);
 }
-function warCry(){
-  const h = BT.hero; if (!h || h.hp <= 0 || BT.cryUsed) return;
+function heroPower(k){
+  const s = BT.hs[k], h = s && s.u; if (!h || h.hp <= 0 || s.used) return; s.used = true;
+  const foe = h.team==='a' ? 'd' : 'a', mul = 1 + .25*(BT.heroLv-1);
+  if (k==='hero') return warCry(h);
+  if (k==='ranger'){ BT.zones.push({k:'storm', x:h.x, y:h.y, r:2.8, t:0, dur:3.5, team:h.team, foe, dps:150*mul}); sfx('shoot'); banner('Arrow Storm!'); }
+  if (k==='sage'){ for (const u of BT.us) if (u.team===h.team && u.hp>0 && Math.hypot(u.x-h.x, u.y-h.y) <= 4.2) u.shield = 4.5; BT.fx.push({k:'cry', x:h.x, y:h.y, r:4.2, t:0, d:.8, col:'#7fd6ff'}); sfx('magic'); banner('Star Shield!'); }
+  if (k==='iron'){ if (BT.mode==='raid') for (const b of BT.bs) if (!b.dead && rectDist(h.x,h.y,b) <= 3.5) hurtBuilding(b, (b.t==='wall' ? 900 : 520)*mul);
+    for (const u of BT.us) if (u.team===foe && Math.hypot(u.x-h.x,u.y-h.y) <= 3.5) hurtUnit(u, 220*mul);
+    BT.fx.push({k:'boom', x:h.x, y:h.y, r:3.5, t:0, d:.7}); BT.shake = .6; sfx('boom'); banner('Earthquake!'); }
+  renderSides(true);
+}
+function warCry(h){
+  h = h || (BT.hs.hero && BT.hs.hero.u); if (!h || h.hp <= 0) return;
   BT.cryUsed = true; sfx('horn');
   for (const u of BT.us) if (u.team===h.team && Math.hypot(u.x-h.x, u.y-h.y) <= 4){ u.hp = Math.min(u.max, u.hp + u.max*.5); u.rage = 6; }
   BT.fx.push({k:'cry', x:h.x, y:h.y, r:4, t:0, d:.8}); banner('War Cry!'); renderSides(true);
@@ -1726,7 +1751,7 @@ function hurtBuilding(b, dmg){
   }
 }
 function scoreStars(){ BT.stars = (BT.pct>=50?1:0) + (BT.hallDown?1:0) + (BT.pct>=100?1:0); }
-function hurtUnit(u, dmg){ if (u.hp<=0) return; u.hp -= dmg; u.flash = .1; if (u.hp <= 0){ BT.fx.push({k:'puff', x:u.x, y:u.y, r:.5, t:0, d:.5}); if (u.team==='a' && BT.mode==='defend'){ BT.kills++; (BT.fallen = BT.fallen || []).push({t:u.t, x:u.x, y:u.y}); } if (u.guard) BT.beat = (BT.beat||0) + 1; } }
+function hurtUnit(u, dmg){ if (u.hp<=0 || u.shield > 0) return; u.hp -= dmg; u.flash = .1; if (u.hp <= 0){ BT.fx.push({k:'puff', x:u.x, y:u.y, r:.5, t:0, d:.5}); if (u.team==='a' && BT.mode==='defend'){ BT.kills++; (BT.fallen = BT.fallen || []).push({t:u.t, x:u.x, y:u.y}); } if (u.guard) BT.beat = (BT.beat||0) + 1; } }
 function attack(u, target, isUnit){
   const d = TD[u.t], rg = u.rage > 0; u.cd = d.rate * (rg ? .65 : 1); u.atkT = .3;
   const dmg = u.dmg * (rg ? 1.6 : 1);
@@ -1783,9 +1808,11 @@ function tickUnit(u, dt){
 function tickBattle(dt){
   if (!BT) return;
   BT.t += dt;
-  if (BT.finger && TD[BT.sel] && BT.sel!=='hero' && BT.t - BT.finger.t0 > .15 && BT.t - BT.lastDrop > .14){ BT.lastDrop = BT.t; BT.finger.n++; deployAt(BT.finger.x, BT.finger.y); }
+  if (BT.finger && TD[BT.sel] && !isHero(BT.sel) && BT.t - BT.finger.t0 > .15 && BT.t - BT.lastDrop > .14){ BT.lastDrop = BT.t; BT.finger.n++; deployAt(BT.finger.x, BT.finger.y); }
   while (BT.queue.length && BT.queue[0].at <= BT.t){ const q = BT.queue.shift(); spawnUnit(q.t, q.x, q.y, 'a', q.lv); }
-  for (const z of BT.zones){ z.t += dt; for (const u of BT.us) if (u.team===z.team && Math.hypot(u.x-z.x, u.y-z.y) <= z.r){ if (z.k==='heal') u.hp = Math.min(u.max, u.hp + u.max*.12*dt); else u.rage = Math.max(u.rage, .25); } }
+  for (const z of BT.zones) if (z.k==='storm'){ z.t += dt; if (BT.mode==='raid') for (const b of BT.bs) if (!b.dead && rectDist(z.x,z.y,b) <= z.r) hurtBuilding(b, z.dps*dt); for (const u of BT.us) if (u.team===z.foe && Math.hypot(u.x-z.x,u.y-z.y) <= z.r) hurtUnit(u, z.dps*.5*dt); }
+  for (const u of BT.us){ if (u.shield > 0) u.shield -= dt; if (u.t==='sage' && u.hp > 0){ for (const v of BT.us) if (v.team===u.team && v.hp>0 && v!==u && Math.hypot(v.x-u.x,v.y-u.y) <= 2.5) v.hp = Math.min(v.max, v.hp + v.max*.03*dt); } }
+  for (const z of BT.zones){ if (z.k==='storm') continue; z.t += dt; for (const u of BT.us) if (u.team===z.team && Math.hypot(u.x-z.x, u.y-z.y) <= z.r){ if (z.k==='heal') u.hp = Math.min(u.max, u.hp + u.max*.12*dt); else u.rage = Math.max(u.rage, .25); } }
   BT.zones = BT.zones.filter(z => z.t < z.dur);
   for (const u of BT.us) if (u.hp > 0) tickUnit(u, dt);
   for (let i=0;i<BT.us.length;i++) for (let j=i+1;j<BT.us.length;j++){ // gentle shove so crowds spread out
@@ -1813,7 +1840,7 @@ function tickBattle(dt){
   if (!BT.over){
     const left = BT.limit - BT.t, att = BT.us.filter(u => u.team==='a' && u.t!=='healer').length;
     if (BT.mode==='raid'){
-      const reserve = TORDER.reduce((a,t) => a + BT.reserve[t], 0) + (BT.heroLv && !BT.heroOut ? 1 : 0);
+      const reserve = TORDER.reduce((a,t) => a + BT.reserve[t], 0) + heroesLeft();
       if (BT.pct >= 100 || left <= 0 || ((BT.deployed > 0 || BT.heroOut) && att===0 && reserve===0 && !BT.zones.length)) endBattle();
     } else if (BT.pct >= 100 || left <= 0 || (!BT.queue.length && att===0)) endBattle();
   }
@@ -1822,7 +1849,12 @@ function tickBattle(dt){
 function drawBattle(){
   const blueA = BT.mode==='raid', now = performance.now();
   if (BT.finger && TD[BT.sel]){ for (let y=0;y<COLS;y++) for (let x=0;x<COLS;x++) if (!canDeploy(x,y)) poly(cx, quad(MV,x,y,x+1,y+1,0), 'rgba(255,40,40,.13)'); }
-  for (const z of BT.zones){ const [px,py] = P(MV,z.x,z.y), col = SP[z.k].col, fade = Math.min(1, (z.dur-z.t)*2), rx = z.r*MV.tw*R2, ry = z.r*MV.th*R2;
+  for (const z of BT.zones) if (z.k==='storm'){ const fade = Math.min(1, (z.dur-z.t)*2), [px,py] = P(MV,z.x,z.y);
+    cx.globalAlpha = .18*fade; cx.fillStyle = '#ffd84a'; cx.beginPath(); cx.ellipse(px,py,z.r*MV.tw*R2,z.r*MV.th*R2,0,0,7); cx.fill(); cx.globalAlpha = fade;
+    for (let i=0;i<14;i++){ const r = rng(i*97+Math.floor(now/160)), a = r()*6.28, d = Math.sqrt(r())*z.r, ph = (now/260 + i*.13) % 1, [ax,ay] = P(MV, z.x+Math.cos(a)*d, z.y+Math.sin(a)*d, 2.4*(1-ph));
+      ln(cx, ax, ay-MV.tw*.22, ax, ay, 2, '#6b4423'); circ(cx, ax, ay, 2, '#e9edf2'); }
+    cx.globalAlpha = 1; }
+  for (const z of BT.zones){ if (z.k==='storm') continue; const [px,py] = P(MV,z.x,z.y), col = SP[z.k].col, fade = Math.min(1, (z.dur-z.t)*2), rx = z.r*MV.tw*R2, ry = z.r*MV.th*R2;
     cx.globalAlpha = .25*fade; cx.fillStyle = col; cx.beginPath(); cx.ellipse(px,py,rx,ry,0,0,7); cx.fill();
     cx.globalAlpha = .85*fade; cx.strokeStyle = col; cx.lineWidth = 3; const k = .93+Math.sin(now/200)*.05; cx.beginPath(); cx.ellipse(px,py,rx*k,ry*k,0,0,7); cx.stroke();
     for (let i=0;i<8;i++){ const a = now/900 + i*.8, rr = .3 + ((now/1000 + i*.37)%1)*.6, [qx,qy] = P(MV, z.x+Math.cos(a)*z.r*rr, z.y+Math.sin(a)*z.r*rr, ((now/600+i)%1)*1.2); circ(cx, qx, qy, 3, col); }
@@ -1837,11 +1869,13 @@ function drawBattle(){
     if (it.b){ const b = it.b; drawBuilding(cx, MV, b.t, b.lv, b.x, b.y, Object.assign({noShadow:true, aim:b.aim, dead:b.dead, enemy:blueA, shot:b.shot}, b.t==='wall' ? links(b) : {})); if (b.hit > 0 && !b.dead){ cx.globalAlpha = .35; poly(cx, quad(MV,b.x,b.y,b.x+b.s,b.y+b.s,hgt(b.t)*.5), '#fff'); cx.globalAlpha = 1; } continue; }
     const u = it.u, [px,py] = P(MV,u.x,u.y), blue = (u.team==='a')===blueA;
     if (u.rage > 0){ cx.globalAlpha = .35; circ(cx, px, py-h*.45, h*.55, '#c45cff'); cx.globalAlpha = 1; }
-    if (u.t==='hero'){ cx.globalAlpha = .5; cx.strokeStyle = '#ffd84a'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(px, py, MV.tw*.4, MV.th*.4, 0, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
-    drawPerson(cx, u.t, px, py, h, {team: blue ? 'blue' : 'red', dir:u.dir, moving:u.moving, walk:u.walk, atk: u.atkT > 0 ? 1 - u.atkT/.3 : 0, flash:u.flash, look:u.look});
+    const td = TD[u.t];
+    if (isHero(u.t)){ cx.globalAlpha = .55; cx.strokeStyle = blue ? '#ffd84a' : '#ff4a4a'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(px, py, MV.tw*.4, MV.th*.4, 0, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+    drawPerson(cx, td.draw || u.t, px, py, h*(td.scale||1), {team: td.look ? null : (blue ? 'blue' : 'red'), dir:u.dir, moving:u.moving, walk:u.walk, atk: u.atkT > 0 ? 1 - u.atkT/.3 : 0, flash:u.flash, look:u.look});
+    if (u.shield > 0){ cx.globalAlpha = .3 + .1*Math.sin(now/120); circ(cx, px, py-h*.5, h*.62, '#7fd6ff'); cx.globalAlpha = .8; circ(cx, px, py-h*.5, h*.62, null, '#bfeaff', 2); cx.globalAlpha = 1; }
   }
   for (const b of BT.bs) if (!b.dead && b.hp < b.max){ const [bx,by] = P(MV,b.x+b.s/2,b.y+b.s/2,hgt(b.t)+.35), w = Math.max(26, b.s*MV.tw*.45); bar(cx, bx-w/2, by, w, b.hp/b.max, b.t==='wall' ? '#ccc' : '#6fdc4a'); }
-  for (const u of BT.us) if (u.hp < u.max){ const big = u.t==='brute' ? 1.45 : u.t==='hero' ? 1.18 : 1, [px,py] = P(MV,u.x,u.y), w = MV.tw*.5; bar(cx, px-w/2, py-h*big*1.08-6, w, u.hp/u.max, (u.team==='a')===blueA ? '#5aa2f2' : '#ff6b4a'); }
+  for (const u of BT.us) if (u.hp < u.max){ const big = (u.t==='brute' || u.t==='iron') ? 1.5 : isHero(u.t) ? 1.2 : 1, [px,py] = P(MV,u.x,u.y), w = MV.tw*.5; bar(cx, px-w/2, py-h*big*1.08-6, w, u.hp/u.max, (u.team==='a')===blueA ? '#5aa2f2' : '#ff6b4a'); }
   for (const p of BT.ps){
     const f = Math.min(1, p.t/p.dur), z = p.z0 + (p.z1-p.z0)*f + (p.k==='shell' ? Math.sin(f*Math.PI)*3.5 : p.k==='arrow' ? Math.sin(f*Math.PI)*.5 : 0), [px,py] = P(MV,p.x,p.y,z);
     if (p.team==='b' && DRAW_AGE>=4 && (p.k==='arrow' || p.k==='spear' || p.k==='ball')){ const [qx,qy] = P(MV,p.sx,p.sy,p.z0), [tx,ty] = P(MV,p.tx,p.ty,p.z1), a = Math.atan2(ty-qy, tx-qx), L = MV.tw*(p.k==='arrow' ? .5 : .8);
@@ -1923,7 +1957,7 @@ function startDefence(){
 }
 function endBattle(){
   BT.over = true; BT.finger = null;
-  const back = {}; for (const u of BT.us) if (u.team === castTeam() && u.t!=='hero') back[u.t] = (back[u.t]||0)+1;
+  const back = {}; for (const u of BT.us) if (u.team === castTeam() && !isHero(u.t)) back[u.t] = (back[u.t]||0)+1;
   for (const t in back) S.army[t] = (S.army[t]||0) + back[t];
   for (const t of TORDER) S.army[t] = S.army[t] || 0;
   let html;
@@ -1999,7 +2033,7 @@ function resRow(k, v, max, col){ return `<div class="res"><span class="ico ${k}"
 // The left panel holds only read-outs, so it may be rebuilt as often as it likes. The right panel holds
 // buttons: rebuilding it under a finger would swallow the tap, so it changes only when its layout must.
 function sigL(){ return mode + '|' + (BT ? BT.pct + '|' + BT.stars + '|' + Math.ceil(BT.limit-BT.t) + '|' + BT.us.filter(u=>u.team==='a').length + '|' + BT.us.filter(u=>u.guard && u.hp>0).length + '|' + BT.queue.length : '') + '|' + Math.floor(S.g) + '|' + Math.floor(S.f) + '|' + S.tro + '|' + armyUsed() + '|' + armyCap() + '|' + hallLv() + '|' + raidText(); }
-function sigR(){ return mode + '|' + (BT ? TORDER.map(t=>BT.reserve[t]).join() + SPORDER.map(k=>BT.sres[k]).join() + BT.sel + BT.over + BT.speed + BT.heroOut + BT.cryUsed + (BT.hero ? BT.hero.hp > 0 : '') : (Date.now() >= S.raidAt) + '|' + (placing ? placing.t + placing.move : '') + '|' + taskReady()); }
+function sigR(){ return mode + '|' + (BT ? TORDER.map(t=>BT.reserve[t]).join() + SPORDER.map(k=>BT.sres[k]).join() + BT.sel + BT.over + BT.speed + JSON.stringify(Object.values(BT.hs||{}).map(h => [h.out, h.used, h.u ? h.u.hp > 0 : 0])) : (Date.now() >= S.raidAt) + '|' + (placing ? placing.t + placing.move : '') + '|' + taskReady()); }
 let lastL = '', lastR = '';
 function raidText(){ const s = Math.ceil((S.raidAt - Date.now())/1000); return s <= 0 ? 'now' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
 function renderSides(force){
@@ -2033,15 +2067,14 @@ function renderSides(force){
       <div class="plank label">${BT.mode==='raid' ? 'Pick a troop, then tap or drag on open grass to send them in. Spells go anywhere.' : 'Your towers fire by themselves. Tap open grass to send your troops to help.'}</div>`;
     if (doR){
       const chips = TORDER.filter(t => BT.had[t]).map(t => `<button class="chip ${BT.sel===t?'on':''}" data-t="${t}" ${BT.reserve[t]?'':'disabled'}><canvas width="88" height="88" data-u="${t}"></canvas>${TD[t].n}<b>${BT.reserve[t]}</b></button>`);
-      if (BT.heroLv){
-        if (!BT.heroOut) chips.push(`<button class="chip ${BT.sel==='hero'?'on':''}" data-t="hero"><canvas width="88" height="88" data-u="hero"></canvas>Captain<b>1</b></button>`);
-        else if (BT.hero && BT.hero.hp > 0 && !BT.cryUsed) chips.push(`<button class="chip cry" data-t="cry"><canvas width="88" height="88" data-u="hero"></canvas>War Cry!</button>`);
-        else chips.push(`<button class="chip" disabled><canvas width="88" height="88" data-u="hero"></canvas>Captain<b>✓</b></button>`);
-      }
+      for (const k in BT.hs){ const h = BT.hs[k], pic = `<canvas width="88" height="88" data-u="${k}"></canvas>`;
+        if (!h.out) chips.push(`<button class="chip ${BT.sel===k?'on':''}" data-t="${k}">${pic}${TD[k].n}<b>1</b></button>`);
+        else if (h.u && h.u.hp > 0 && !h.used) chips.push(`<button class="chip cry" data-t="pow:${k}">${pic}${HEROES[k].ab}!</button>`);
+        else chips.push(`<button class="chip" disabled>${pic}${TD[k].n}<b>✓</b></button>`); }
       for (const k of SPORDER) if (BT.shad[k]) chips.push(`<button class="chip spell ${BT.sel==='spell:'+k?'on':''}" data-t="spell:${k}" ${BT.sres[k]?'':'disabled'}><canvas width="88" height="88" data-p="${k}"></canvas>${SP[k].n}<b>${BT.sres[k]}</b></button>`);
       R.innerHTML = `<div class="plank chips">${chips.join('') || '<div class="label">No troops left to send.</div>'}</div>
         <div class="row2"><button class="btn blue small" id="b-spd">${BT.speed===1 ? 'Speed ×2' : 'Speed ×1'}</button><button class="btn red small" id="b-end">${BT.mode==='raid' ? 'End' : 'Give up'}</button></div>`;
-      R.querySelectorAll('.chip').forEach(b => b.onclick = () => { if (b.dataset.t==='cry') return warCry(); BT.sel = b.dataset.t; sfx('click'); renderSides(true); });
+      R.querySelectorAll('.chip').forEach(b => b.onclick = () => { if (b.dataset.t.startsWith('pow:')) return heroPower(b.dataset.t.slice(4)); BT.sel = b.dataset.t; sfx('click'); renderSides(true); });
       $('#b-end').onclick = () => { if (!BT.over) endBattle(); };
       $('#b-spd').onclick = () => { BT.speed = BT.speed===1 ? 2 : 1; renderSides(true); };
       paintMinis(R);
@@ -2051,7 +2084,7 @@ function renderSides(force){
 }
 let lastBB = 0; function layoutIfMoved(){ const L = $('#side-l').getBoundingClientRect().bottom, R = $('#side-r').getBoundingClientRect().top; if (Math.abs(L*1000+R - lastBB) > .5){ lastBB = L*1000+R; layout(); } }
 function paintMinis(root){
-  root.querySelectorAll('canvas[data-u]').forEach(c => { const g = c.getContext('2d'), k = c.dataset.u; g.clearRect(0,0,c.width,c.height); drawPerson(g, k, c.width*.48, c.height*.93, c.height*(k==='brute' ? .58 : k==='hero' ? .7 : .8), {team:'blue', look:personLook(k.length*7), dir:1}); });
+  root.querySelectorAll('canvas[data-u]').forEach(c => { const g = c.getContext('2d'), k = c.dataset.u; g.clearRect(0,0,c.width,c.height); const td = TD[k] || {}; drawPerson(g, td.draw || k, c.width*.48, c.height*.93, c.height*((td.draw||k)==='brute' ? .58 : isHero(k) ? .7 : .8), {team: td.look ? null : 'blue', look: td.look || personLook(k.length*7), dir:1}); });
   root.querySelectorAll('canvas[data-v]').forEach(c => { const g = c.getContext('2d'), k = c.dataset.v; g.clearRect(0,0,c.width,c.height); drawPerson(g, k, c.width*.5, c.height*.93, c.height*.8, {look:personLook(k.length*11), dir:1}); });
   root.querySelectorAll('canvas[data-p]').forEach(c => { const g = c.getContext('2d'); g.clearRect(0,0,c.width,c.height); drawPotion(g, c.dataset.p, c.width/2, c.height/2, c.width*.9); });
   root.querySelectorAll('canvas[data-b]').forEach(c => { const g = c.getContext('2d'), t = c.dataset.b, s = BD[t].s, h = hgt(t), w = c.width, hh = c.height, tw = Math.min(w*.8/s, hh*.82/(s/2 + .6*h)), V = {tw, th:tw/2, zs:tw*.6, ox:w/2, oy:0}; V.oy = (hh - (s*tw/2 + .6*h*tw))/2 + .6*h*tw; g.clearRect(0,0,w,hh); drawBuilding(g, V, t, 1, 0, 0); });
@@ -2133,7 +2166,7 @@ function armySheet(){
     return `<div class="card"><canvas width="400" height="220" data-u="${t}"></canvas><h3>${d.n} <span class="label">× ${S.army[t]||0} · level ${lv}</span></h3><p>${d.d}</p><p class="label">Health ${Math.round(d.hp*m)} · Damage ${Math.round(d.dmg*m)} · Takes ${d.house} space</p>
       ${locked ? `<div class="lock">Needs Great Hall ${d.hall}</div>` : ''}<button class="btn small" data-t="${t}" ${locked || used + d.house > cp || S.f < d.cost ? 'disabled' : ''}>Train · ${d.cost} food</button>${upBtn}</div>`;
   }).join('')}
-    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Captain <span class="label">${hl ? 'level ' + hl : ''}</span></h3><p>Your hero. Joins every battle, never needs training, and has a War Cry that heals and enrages troops nearby.</p>${hl ? `<p class="label">Upgrade the Hero Camp to make the Captain stronger.</p>` : '<div class="lock">Build a Hero Camp to unlock</div>'}</div></div>
+    ${HKEYS.map(k => { const e = HEROES[k], ok = hl && H_ >= e.hall, lv = hl || 1; return `<div class="card"><canvas width="400" height="220" data-u="${k}"></canvas><h3>${TD[k].n} <span class="label">${ok ? 'level ' + hl : 'hero'}</span></h3><p>${e.d}</p><p class="label">Health ${Math.round(TD[k].hp*(1+.3*(lv-1)))} · Damage ${Math.round(TD[k].dmg*(1+.25*(lv-1)))} · Power: ${e.ab}</p>${!hl ? '<div class="lock">Build a Hero Camp to unlock</div>' : H_ < e.hall ? `<div class="lock">Needs Great Hall ${e.hall}</div>` : '<p class="label">Joins every battle. Upgrade the Hero Camp to make heroes stronger.</p>'}</div>`; }).join('')}</div>
     <h3 class="sec">Spells <span class="label" style="font-family:Nunito">${ml ? `${su} / ${sc} ready` : ''}</span></h3>
     ${ml ? '' : '<p class="label">Build a Spell Tower (Great Hall 2) to brew spells.</p>'}
     <div class="grid">${SPORDER.map(k => { const s = SP[k], locked = H_ < s.hall;
@@ -2179,7 +2212,7 @@ function helpSheet(){
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
-   <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack</h3><p>Raid rival villages, or fight through 12 bandit camps. Send in your Captain, use War Cry, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack</h3><p>Raid rival villages, or fight through 12 bandit camps. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>
   <div class="card" style="margin-top:12px"><h3>Your save</h3>
    <p id="cloudst">${CLOUD.state==='synced' ? '☁️ Saved to your Claude account. Open Hearthguard in the Claude app on any device, signed in to the same account, and your village is there.' : '📱 Saved on this device only right now.'}</p>
