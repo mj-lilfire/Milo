@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hearthguard</title>
-<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead a Captain hero, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Grow through five ages, from a Village Age of timber and thatch through Castle, Steam and Modern ages to a glowing Future Age, with every building and the land around it changing. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre. Progress is saved to your Claude account so the same village follows you between iPad and phone, with a backup save code.">
+<meta name="claude:search" content="Hearthguard is a touch-friendly village strategy game for iPad. Build a village with gold mines, farms, barracks, storehouses, archer towers, cannons, mortars, ballistas, flame towers, walls, a forge, a spell tower, a hero camp and decorations, while villagers go about their work. Train warriors, archers, knights, sappers, brutes, healers and mages, lead a Captain hero, cast lightning, healing and rage spells, raid rival villages, fight through a campaign of bandit camps, complete tasks for rewards and defend your village from raiders. Grow through five ages, from a Village Age of timber and thatch through Castle, Steam, Modern and Future ages and on to Neon, Solar, Crystal, Star and Galaxy ages, with every building going up to level 10 and a 20-camp campaign, with every building and the land around it changing. Drawn as a 3D isometric board you can pinch to zoom and drag to look around, in a warm storybook style, in the base-building and tower-defence genre. Progress is saved to your Claude account so the same village follows you between iPad and phone, with a backup save code.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2c4a1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -155,7 +155,7 @@ const SP = {
   rage:{n:'Rage',      cost:{g:400}, hall:3, r:2.5, dur:7, col:'#c45cff', d:'Your troops in the ring move and hit much harder.'},
 };
 const SPORDER = ['bolt','heal','rage'];
-const CAMPS = ['Muddy Den','Fox Hollow','Rotten Mill','Crooked Bridge','Bandit Ford','Grim Quarry','Old Watchtower','Black Marsh','Wolf Fort','Iron Gate','Storm Keep',"Bandit King's Castle"].map((n,i) => ({n, L:[1,1,1,2,2,2,3,3,4,4,5,5][i], seed:4242+i*977}));
+const CAMPS = ['Muddy Den','Fox Hollow','Rotten Mill','Crooked Bridge','Bandit Ford','Grim Quarry','Old Watchtower','Black Marsh','Wolf Fort','Iron Gate','Storm Keep',"Bandit King's Castle",'Neon Outpost','Glass Canyon','Sun Forge','Crystal Spire','Star Harbour','Void Citadel','Comet Throne',"Galaxy Warlord's Ark"].map((n,i) => ({n, L:[1,1,1,2,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,10][i], seed:4242+i*977}));
 const NAMES1 = ['Mud','Thorn','Ash','Brook','Fern','Crow','Elder','Stone','Bram','Wolf','Hollow','Mossy','Briar','Oak','Frost','Copper'];
 const NAMES2 = ['wick','ford','dale','haven','stead','by','moor','hollow','field','bury','hold','mere'];
 const SAYINGS = ['Lovely day!','The harvest looks good.','Watch out for raiders!','Have you seen the Captain?','My feet hurt.','Found a shiny one!','Long live the village!','I love the flowers.','Is it lunch yet?','More walls, please!','The smith is so loud.','Ooh, a coin!'];
@@ -170,6 +170,21 @@ const costTxt = c => c.g ? `${fmt(c.g)} gold` : `${fmt(c.f)} food`;
 const rectDist = (px,py,b) => { const dx = Math.max(b.x-px,0,px-(b.x+b.s)), dy = Math.max(b.y-py,0,py-(b.y+b.s)); return Math.hypot(dx,dy); };
 const center = b => [b.x+b.s/2, b.y+b.s/2];
 const rint = n => Math.floor(Math.random()*n);
+
+// ============================================================ levels 6-10
+// Everything goes up to level 10. Stats and costs for levels 6-10 carry on
+// the curve of levels 1-5, and a Great Hall past 5 opens a new Age.
+const MAXLV = 10;
+{ const nice = v => { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(v))-1)); return Math.round(v/p)*p; };
+  const grow = (a, hi) => { while (a.length < MAXLV){ const n = a.length, r = clamp(a[n-1]/a[n-2], 1.12, hi||1.4); a.push(nice(a[n-1]*r)); } };
+  for (const t in BD){ const d = BD[t]; if (d.deco) continue;
+    for (const f of ['hp','prod','dmg','cap','store']) if (d[f]) grow(d[f]);
+    while (d.cost.length < MAXLV){ const c = d.cost[d.cost.length-1], k = c.g ? 'g' : 'f'; d.cost.push({[k]: nice(c[k]*1.4)}); } }
+  grow(CAP, 1.4); grow(UPC, 1.5);
+  const more = {mine:[7,7,8,8,8], farm:[7,7,8,8,8], barracks:[4,5,5,5,6], tower:[6,6,7,7,8], cannon:[4,5,5,6,6], mortar:[3,3,3,4,4],
+    ballista:[2,3,3,3,4], flame:[2,3,3,3,4], store:[3,3,4,4,4], wall:[135,150,165,180,200], banner:[11,12,13,14,15], well:[3,4,4,4,4]};
+  for (const t in LIMIT) while (LIMIT[t].length < MAXLV) LIMIT[t].push(more[t] ? more[t][LIMIT[t].length-5] : LIMIT[t][4]);
+}
 
 // ===================================================================== save
 const KEY = 'hearthguard-v1';
@@ -298,8 +313,8 @@ addEventListener('pointerdown', () => { if (!AC) { try { AC = new (window.AudioC
 // ================================================================== drawing
 const cv = $('#cv'), cx = cv.getContext('2d');
 let W, H, T = 28, DPR = 1, ground = null;
-const ROOF = ['#c0392b','#d9771c','#2e7fc1','#8a3fb0','#d4a514'];
-const WALLC = [['#a3713f','#7a4f28'],['#b5b0a6','#857f74'],['#9fb0c4','#6c7d92'],['#d8b54a','#9c7d1f'],['#6b6e7d','#44464f']];
+const ROOF = ['#c0392b','#d9771c','#2e7fc1','#8a3fb0','#d4a514','#e0457b','#17a589','#f39c12','#6c5ce7','#00b8d4'];
+const WALLC = [['#a3713f','#7a4f28'],['#b5b0a6','#857f74'],['#9fb0c4','#6c7d92'],['#d8b54a','#9c7d1f'],['#6b6e7d','#44464f'],['#4a5a8a','#2e3a5e'],['#3f8a7a','#2a5e52'],['#a8783a','#6e4e22'],['#6a4a9a','#46306a'],['#2a2f4a','#181b2e']];
 function shade(hex, k){ if (hex[0] !== '#' || hex.length !== 7) return hex; const n = parseInt(hex.slice(1),16); let r=n>>16, g=n>>8&255, b=n&255; const f = v => clamp(Math.round(k<0 ? v*(1+k) : v+(255-v)*k),0,255); return '#'+[f(r),f(g),f(b)].map(v => v.toString(16).padStart(2,'0')).join(''); }
 function circ(c,x,y,r,fill,stroke,lw){ c.beginPath(); c.arc(x,y,Math.max(0,r),0,7); if (fill){ c.fillStyle=fill; c.fill(); } if (stroke){ c.lineWidth=lw||1; c.strokeStyle=stroke; c.stroke(); } }
 function rrect(c,x,y,w,h,r){ c.beginPath(); c.roundRect ? c.roundRect(x,y,w,h,r) : c.rect(x,y,w,h); }
@@ -463,9 +478,16 @@ const AGES = [null,
   {n:'Castle Age',  d:'Stone keeps, slate roofs and banners.',  wall:'#d8cdb7', wall2:'#a39a8c', roof:'#3f6fa8', stone:'#9a9285', trim:'#5b4a3a', base:'#8f877a'},
   {n:'Steam Age',   d:'Red brick, brass, clocks and chimneys.', wall:'#a8513a', wall2:'#7e3a28', roof:'#454b57', stone:'#7a756e', trim:'#c9a14a', base:'#6e6a64', metal:'#3b3f47'},
   {n:'Modern Age',  d:'Concrete, glass, steel and floodlights.',wall:'#dfe3e8', wall2:'#aab3bd', roof:'#59636e', stone:'#c4c9cf', trim:'#ff8a1a', base:'#8c939b', glass:'#5fa8d8', metal:'#6c7682'},
-  {n:'Future Age',  d:'White hulls, glowing light and hover tech.', wall:'#eef3f8', wall2:'#c9d4df', roof:'#dfe8f1', stone:'#d4dde6', trim:'#35e0ff', base:'#b9c4cf', glass:'#7fd6ff', metal:'#a9b6c4'},
+  {n:'Future Age',  d:'White hulls, glowing light and hover tech.', wall:'#eef3f8', wall2:'#c9d4df', roof:'#dfe8f1', stone:'#d4dde6', trim:'#35e0ff', base:'#b9c4cf', glass:'#7fd6ff', metal:'#a9b6c4', glow:'#35e0ff'},
+  {n:'Neon Age',    d:'Pink neon, mirror glass and holograms.', wall:'#f3eef8', wall2:'#d6c9e4', roof:'#e8dcf2', stone:'#ddd2ea', trim:'#ff4ad8', base:'#c4b6d4', glass:'#ff9be8', metal:'#b6a6c8', glow:'#ff4ad8'},
+  {n:'Solar Age',   d:'Golden sun panels and warm light.',      wall:'#fbf3e4', wall2:'#e6d6b8', roof:'#f2e4c6', stone:'#e8dcc4', trim:'#ffb92e', base:'#cfc0a0', glass:'#ffd97a', metal:'#c9b48a', glow:'#ffb92e'},
+  {n:'Crystal Age', d:'Living crystal that hums with green light.', wall:'#eafcf8', wall2:'#c4e8e0', roof:'#d8f4ee', stone:'#cfeee6', trim:'#3dffb0', base:'#a8d4c8', glass:'#a8fff0', metal:'#96c4b8', glow:'#3dffb0'},
+  {n:'Star Age',    d:'Violet starlight and floating towers.',  wall:'#ece8ff', wall2:'#cbc2f0', roof:'#ddd6fa', stone:'#d6cff4', trim:'#a86bff', base:'#b0a6d6', glass:'#c8b0ff', metal:'#a49ad0', glow:'#a86bff'},
+  {n:'Galaxy Age',  d:'Dark star-metal shining with gold.',    wall:'#3a4066', wall2:'#262a48', roof:'#4a5280', stone:'#454c74', trim:'#ffe066', base:'#2e3456', glass:'#ffe9a0', metal:'#5a628e', glow:'#ffe066'},
 ];
-const AGE_HALL_H = [0, 2.5, 2.9, 3.1, 3.3, 3.6];
+const GLOW = () => AGES[DRAW_AGE].glow || '#35e0ff';
+const ARTAGE = () => Math.min(5, DRAW_AGE);
+const AGE_HALL_H = [0, 2.5, 2.9, 3.1, 3.3, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6];
 const hgt = t => t==='hall' ? AGE_HALL_H[DRAW_AGE] : HGT[t];
 function hull(pts){
   pts = pts.slice().sort((a,b) => a[0]-b[0] || a[1]-b[1]);
@@ -522,8 +544,8 @@ function stripes(c, V, x0, x1, y, z0, z1, n, a, b){ const w = (x1-x0)/n; for (le
 function beam(c, x0, y0, x1, y1, col, w){ c.save(); c.globalCompositeOperation = 'lighter'; ln(c, x0, y0, x1, y1, w*3, col+'44'); ln(c, x0, y0, x1, y1, w, col); ln(c, x0, y0, x1, y1, w*.4, '#ffffff'); c.restore(); }
 
 function drawBuilding(c, V, t, lv, x, y, o = {}){
-  const s = BD[t].s, now = performance.now(), m = x + s/2, n = y + s/2, A0 = o.ghost ? .65 : 1, age = o.age || DRAW_AGE, A = AGES[age];
-  const G = o.enemy ? '#ff4a6a' : '#35e0ff', FLAG = o.enemy ? '#d9442b' : '#2f7fe0', tick = now/1000;
+  const s = BD[t].s, now = performance.now(), m = x + s/2, n = y + s/2, A0 = o.ghost ? .65 : 1, realAge = o.age || DRAW_AGE, age = Math.min(5, realAge), A = AGES[realAge];
+  const G = o.enemy ? '#ff4a6a' : (A.glow || '#35e0ff'), FLAG = o.enemy ? '#d9442b' : '#2f7fe0', tick = now/1000;
   c.save(); c.globalAlpha = A0;
   if (o.dead){
     foot(c, V, x+.1, y+.1, s-.2, '#00000038'); const r = rng(Math.floor(x*7+y*13)), deb = age>=4 ? ['#9aa2ab','#6c7682','#c4c9cf'] : ['#7d746a','#5a524a','#8a6a4a'];
@@ -768,7 +790,7 @@ BLD.forge = (c, V, q) => { const {x, y, m, n, age, A, G, now, tick, A0} = q;
 };
 BLD.magic = (c, V, q) => { const {x, y, m, n, lv, age, A, G, now, tick, A0} = q;
   if (age<=2){
-    const rc = ['#7a4fd0','#8a3fb0','#5a3fc0','#b03f9a','#3f2a8a'][lv-1];
+    const rc = ['#7a4fd0','#8a3fb0','#5a3fc0','#b03f9a','#3f2a8a','#c04fd0','#4f6fd0','#d04f8a','#6a2ad0','#2a1a6a'][lv-1];
     cyl(c,V,m,n,.82,0,.35,'#6a6280'); cyl(c,V,m,n,.52,.35,1.95,age===2 ? '#a8a0b8' : '#8a7fa8');
     const [wx,wy] = P(V,m+.25,n+.4,1.25); c.fillStyle = '#ffe4ff'; c.beginPath(); c.ellipse(wx,wy,V.tw*.06,V.tw*.1,0,0,7); c.fill(); glowAt(c, wx, wy, V.tw*.2, '#e0b0ff', .5);
     cone(c,V,m,n,.7,1.95,.95,rc);
@@ -940,7 +962,7 @@ BLD.wall = (c, V, q) => { const {x, y, lv, age, A, G, tick, A0, o} = q;
     if (o.ly){ box(c,V,x+.32,y+.7,x+.68,y+1.3,0,.6,'#c4c9cf'); onFaceX(c,V,x+.68,y+.7,y+1.3,.35,.45,top); }
     box(c,V,x+.22,y+.22,x+.78,y+.78,0,.78,'#d4d8dd'); onFace(c,V,x+.22,x+.78,y+.78,.45,.58,top); onFaceX(c,V,x+.78,y+.22,y+.78,.45,.58,shade(top,-.2));
   } else { // energy fence: posts joined by a glowing barrier
-    const glow = o.enemy ? '#ff4a6a' : top==='#6b6e7d' ? '#c45cff' : '#35e0ff', pul = .45 + .15*Math.sin(tick*3 + x + y);
+    const glow = o.enemy ? '#ff4a6a' : top==='#6b6e7d' ? '#c45cff' : GLOW(), pul = .45 + .15*Math.sin(tick*3 + x + y);
     c.save(); c.globalAlpha = A0*pul;
     if (o.lx) poly(c, [P(V,x+.5,y+.5,.1), P(V,x+1.5,y+.5,.1), P(V,x+1.5,y+.5,.8), P(V,x+.5,y+.5,.8)], glow);
     if (o.ly) poly(c, [P(V,x+.5,y+.5,.1), P(V,x+.5,y+1.5,.1), P(V,x+.5,y+1.5,.8), P(V,x+.5,y+.5,.8)], shade(glow,-.15));
@@ -1026,7 +1048,7 @@ const onRoad = (x,y,m=0) => x < 0 && Math.abs(y - ROADY) < .6 + m;
 let groundAge = 0;
 const WIND = () => [[COLS*.45, -4.2], [COLS*.62, -3.6], [COLS*.8, -4.4]]; // windmill / turbine spots behind the board
 function makeGround(){
-  groundAge = DRAW_AGE; const age = DRAW_AGE;
+  groundAge = DRAW_AGE; const age = ARTAGE();
   const N = COLS + 2*GM, cw = N*GV.tw, ch = N*GV.th + GV.tw*9;
   GV.ox = cw/2; GV.oy = GM*GV.th + GV.tw*7.5;
   ground = document.createElement('canvas'); ground.width = cw; ground.height = ch;
@@ -1049,7 +1071,7 @@ function makeGround(){
   if (age===1) for (let i=0;i<40;i++){ const x = -r()*GM, y = ROADY + (r()-.5)*1; circ(g, ...P(GV,x,y,OUT), 2, '#8f7048'); }
   if (age===2 || age===3) for (let i=0;i<160;i++){ const x = -r()*GM, y = ROADY + (r()-.5)*1.1, [px,py] = P(GV,x,y,OUT); g.fillStyle = r()<.5 ? '#b5aea2' : '#7f786e'; g.beginPath(); g.ellipse(px, py, 4, 2.2, 0, 0, 7); g.fill(); }
   if (age===4){ g.setLineDash([14,12]); ln(g, ...P(GV,0,ROADY,OUT), ...P(GV,-GM,ROADY,OUT), 2.5, '#ffd84a'); g.setLineDash([]); }
-  if (age===5){ for (const o of [-.62,.62]) ln(g, ...P(GV,0,ROADY+o*.9,OUT), ...P(GV,-GM,ROADY+o*1.2,OUT), 3, '#35e0ff'); }
+  if (age===5){ for (const o of [-.62,.62]) ln(g, ...P(GV,0,ROADY+o*.9,OUT), ...P(GV,-GM,ROADY+o*1.2,OUT), 3, GLOW()); }
   const bank = [], water = [], wl = [], wr = [];
   for (let y=-GM; y<=COLS+GM+.01; y+=.5){ const cxr = RIVX(y); bank.push([cxr-RIVW/2-.35, y]); wl.push(P(GV,cxr-RIVW/2,y,OUT)); wr.push(P(GV,cxr+RIVW/2,y,OUT)); }
   const bl = [], br = []; for (let y=-GM; y<=COLS+GM+.01; y+=.5){ const cxr = RIVX(y); bl.push(P(GV,cxr-RIVW/2-.35,y,OUT)); br.push(P(GV,cxr+RIVW/2+.35,y,OUT)); }
@@ -1072,7 +1094,7 @@ function makeGround(){
       for (const yy of [y0, y1]){ for (let k=0;k<=4;k++){ const xx = x0 + k*(x1-x0)/4; ln(g, ...P(GV,xx,yy,OUT+.25), ...P(GV,xx,yy,OUT+.85), 2.5, '#c0392b'); if (k<4){ ln(g, ...P(GV,xx,yy,OUT+.25), ...P(GV,xx+(x1-x0)/4,yy,OUT+.85), 2, '#c0392b'); } } ln(g, ...P(GV,x0,yy,OUT+.85), ...P(GV,x1,yy,OUT+.85), 3, '#c0392b'); }
     } else { // glass bridge with light rails
       g.globalAlpha = .55; box(g,GV,x0,y0,x1,y1,OUT+.2,OUT+.28,'#7fd6ff','#bfeeff'); g.globalAlpha = 1;
-      for (const yy of [y0, y1]) ln(g, ...P(GV,x0,yy,OUT+.5), ...P(GV,x1,yy,OUT+.5), 3, '#35e0ff');
+      for (const yy of [y0, y1]) ln(g, ...P(GV,x0,yy,OUT+.5), ...P(GV,x1,yy,OUT+.5), 3, GLOW());
       for (const xx of [x0, x1]) box(g,GV,xx-.1,ROADY-.1,xx+.1,ROADY+.1,OUT,OUT+.25,'#eef3f8');
     } }
   // a waterfall where the river leaves the mountains
@@ -1154,21 +1176,21 @@ function drawAmbient(){
   cx.restore();
 }
 function drawLandmarks(){
-  const t = performance.now()/1000, age = DRAW_AGE, U = MV.tw;
+  const t = performance.now()/1000, age = ARTAGE(), U = MV.tw;
   for (const [wx,wy] of WIND()){
     if (age<=3){ const [hx,hy] = P(MV,wx,wy+.45,OUT+1.75); for (let i=0;i<4;i++){ const a = t*.8 + i*Math.PI/2 + wx, ex = hx + Math.cos(a)*U*1.1, ey = hy + Math.sin(a)*U*1.1; ln(cx, hx, hy, ex, ey, Math.max(1.5,U*.04), '#5b3a1e'); const nx = -Math.sin(a), ny = Math.cos(a), w = U*.16; cx.fillStyle = '#f4ecd8'; cx.beginPath(); cx.moveTo(hx+Math.cos(a)*U*.25, hy+Math.sin(a)*U*.25); cx.lineTo(ex, ey); cx.lineTo(ex+nx*w, ey+ny*w); cx.lineTo(hx+Math.cos(a)*U*.25+nx*w, hy+Math.sin(a)*U*.25+ny*w); cx.closePath(); cx.fill(); } circ(cx, hx, hy, U*.07, '#3a2410'); }
     else if (age===4){ const [hx,hy] = P(MV,wx,wy,OUT+3.4); for (let i=0;i<3;i++){ const a = t*1.6 + i*2.094 + wx; cx.fillStyle = '#f4f6f8'; cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(hx+Math.cos(a-.06)*U*1.4, hy+Math.sin(a-.06)*U*1.4); cx.lineTo(hx+Math.cos(a+.04)*U*1.45, hy+Math.sin(a+.04)*U*1.45); cx.closePath(); cx.fill(); } circ(cx, hx, hy, U*.08, '#d4d8dd'); }
-    else { const z = OUT + 1.8 + Math.sin(t*1.3 + wx)*.15, [hx,hy] = P(MV,wx,wy,z), [bx,by] = P(MV,wx,wy,OUT+.15); beam(cx, bx, by, hx, hy, '#35e0ff', 1.5); glowAt(cx, hx, hy, U*1.0, '#35e0ff', .55);
+    else { const z = OUT + 1.8 + Math.sin(t*1.3 + wx)*.15, [hx,hy] = P(MV,wx,wy,z), [bx,by] = P(MV,wx,wy,OUT+.15); beam(cx, bx, by, hx, hy, GLOW(), 1.5); glowAt(cx, hx, hy, U*1.0, '#35e0ff', .55);
       const w = U*.3, h = U*.6; cx.fillStyle = '#bff6ff'; cx.beginPath(); cx.moveTo(hx, hy-h); cx.lineTo(hx+w, hy); cx.lineTo(hx, hy+h*.6); cx.lineTo(hx-w, hy); cx.closePath(); cx.fill(); cx.fillStyle = '#35c0e8'; cx.beginPath(); cx.moveTo(hx, hy-h); cx.lineTo(hx+w, hy); cx.lineTo(hx, hy+h*.6); cx.closePath(); cx.fill(); }
   }
   if (age===3) for (const [fx,fy] of [[-5.2, COLS*.25-.25], [-4.8, COLS*.7-.25]]) for (let i=0;i<4;i++){ const ph = ((t/2.4) + i/4 + fx) % 1, [sx,sy] = P(MV,fx,fy,OUT+3.0+ph*2); cx.globalAlpha = (1-ph)*.5; circ(cx, sx+ph*U*.8, sy, U*(.15+ph*.35), '#9a9a9a'); cx.globalAlpha = 1; }
 }
 function drawSky(dt){
-  const now = performance.now()/1000, age = DRAW_AGE, U = MV.tw;
+  const now = performance.now()/1000, age = ARTAGE(), U = MV.tw;
   if (age===3){ const x = ((now*12) % (W+400)) - 200, y = H*.12 + Math.sin(now*.5)*6; cx.fillStyle = '#a8513a'; cx.beginPath(); cx.ellipse(x, y, 46, 16, 0, 0, 7); cx.fill(); cx.fillStyle = '#c9a14a'; cx.fillRect(x-46, y-2, 92, 4); cx.fillStyle = '#5b3a1e'; cx.fillRect(x-12, y+18, 24, 8); ln(cx, x-10, y+14, x-12, y+18, 1, '#333'); ln(cx, x+10, y+14, x+12, y+18, 1, '#333'); cx.fillStyle = '#7e3a28'; cx.beginPath(); cx.moveTo(x-46, y); cx.lineTo(x-58, y-10); cx.lineTo(x-58, y+10); cx.fill(); }
   if (age===4){ const ph = (now/22) % 1, x = -100 + ph*(W+200), y = H*.07 + ph*30; cx.globalAlpha = .5; ln(cx, x - 260, y - 7, x - 10, y - 1, 3, '#ffffff'); cx.globalAlpha = 1; cx.fillStyle = '#eef1f5'; cx.beginPath(); cx.moveTo(x+14, y); cx.lineTo(x-14, y-3); cx.lineTo(x-14, y+3); cx.closePath(); cx.fill(); cx.fillRect(x-4, y-10, 4, 20); }
   if (age===5) for (let i=0;i<5;i++){ const dir = i%2 ? 1 : -1, ph = ((now*(.05+i*.012)) + i*.31) % 1, x = dir>0 ? -60 + ph*(W+120) : W + 60 - ph*(W+120), y = H*(.08 + i*.07) + Math.sin(now*2+i)*3;
-    cx.globalAlpha = .35; ln(cx, x - dir*70, y, x - dir*10, y, 3, i%2 ? '#35e0ff' : '#ff4af0'); cx.globalAlpha = 1; cx.fillStyle = '#eef3f8'; cx.beginPath(); cx.ellipse(x, y, 14, 5, 0, 0, 7); cx.fill(); cx.fillStyle = '#7fd6ff'; cx.beginPath(); cx.ellipse(x + dir*3, y-3, 6, 3.5, 0, Math.PI, 0); cx.fill(); glowAt(cx, x, y+5, 10, i%2 ? '#35e0ff' : '#ff4af0', .8); }
+    cx.globalAlpha = .35; ln(cx, x - dir*70, y, x - dir*10, y, 3, i%2 ? GLOW() : '#ff4af0'); cx.globalAlpha = 1; cx.fillStyle = '#eef3f8'; cx.beginPath(); cx.ellipse(x, y, 14, 5, 0, 0, 7); cx.fill(); cx.fillStyle = '#7fd6ff'; cx.beginPath(); cx.ellipse(x + dir*3, y-3, 6, 3.5, 0, Math.PI, 0); cx.fill(); glowAt(cx, x, y+5, 10, i%2 ? GLOW() : '#ff4af0', .8); }
   if (AMB.birds.length < 1 && Math.random() < dt*.08){ const n = 3 + rint(4), y = H*(.08 + Math.random()*.35), dir = Math.random()<.5 ? 1 : -1; for (let i=0;i<n;i++) AMB.birds.push({x: dir>0 ? -40 - i*28 : W + 40 + i*28, y: y + (i%2 ? 1 : -1)*i*9, v: dir*(55 + Math.random()*10), ph: Math.random()*6}); }
   for (const b of AMB.birds){ b.x += b.v*dt; const fl = Math.sin(now*9 + b.ph)*5, s = 7;
     cx.strokeStyle = '#1d2a1a'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(b.x - s, b.y - fl); cx.quadraticCurveTo(b.x - s*.4, b.y - 3, b.x, b.y); cx.quadraticCurveTo(b.x + s*.4, b.y - 3, b.x + s, b.y - fl); cx.stroke(); }
@@ -1210,7 +1232,7 @@ function drawGround(){
   const k = MV.tw/GV.tw; cx.fillStyle = '#284a1c'; cx.fillRect(0,0,W,H);
   // sky above the far edge of the woods, with clouds drifting by
   { const L = P(MV,-GM,COLS+GM,OUT), Tp = P(MV,-GM,-GM,OUT), R = P(MV,COLS+GM,-GM,OUT), hz = Tp[1] - MV.tw*2;
-    const sg = cx.createLinearGradient(0, hz - H*.8, 0, Tp[1]); const day = DRAW_AGE===5 ? ['#5a7fd0','#b9c8f0','#f0d8e8'] : ['#6fb6ea','#bfe2f5','#eaf6fa'];
+    const sg = cx.createLinearGradient(0, hz - H*.8, 0, Tp[1]); const day = DRAW_AGE===10 ? ['#1a1f4a','#4a3f8a','#c89ad8'] : DRAW_AGE>=5 ? ['#5a7fd0','#b9c8f0','#f0d8e8'] : ['#6fb6ea','#bfe2f5','#eaf6fa'];
     sg.addColorStop(0, day[0]); sg.addColorStop(.7, day[1]); sg.addColorStop(1, day[2]);
     cx.fillStyle = sg; cx.beginPath(); cx.moveTo(0, -10); cx.lineTo(W, -10); cx.lineTo(W, R[1]); cx.lineTo(R[0], R[1]); cx.lineTo(...Tp); cx.lineTo(L[0], L[1]); cx.lineTo(0, L[1]); cx.closePath(); cx.fill();
     const t = performance.now()/1000;
@@ -1307,7 +1329,7 @@ let BT = null;
 function makeBattle(m, buildings, opts){
   const bs = buildings.filter(b => !BD[b.t].deco).map((b,i) => { const d = BD[b.t]; return {id:i+1, t:b.t, lv:b.lv, x:b.x, y:b.y, s:d.s, hp:d.hp[b.lv-1], max:d.hp[b.lv-1], cd:Math.random(), aim:-1, dead:false, shot:0}; });
   BT = Object.assign({mode:m, bs, us:[], ps:[], fx:[], zones:[], t:0, limit: m==='raid' ? 180 : 150, sel:null, deployed:0, over:false, queue:[], stars:0, hallDown:false, pct:0, finger:null, lastDrop:0, kills:0, speed:1, hero:null, heroOut:false, cryUsed:false}, opts);
-  BT.total = bs.filter(b => b.t!=='wall').length; BT.age = m==='raid' ? clamp(BT.L || 1, 1, 5) : hallLv();
+  BT.total = bs.filter(b => b.t!=='wall').length; BT.age = m==='raid' ? clamp(BT.L || 1, 1, MAXLV) : hallLv();
   BT.reserve = {}; BT.had = {}; for (const t of TORDER){ BT.reserve[t] = S.army[t]||0; BT.had[t] = BT.reserve[t] > 0; }
   BT.sres = {}; BT.shad = {}; for (const k of SPORDER){ BT.sres[k] = S.spells[k]||0; BT.shad[k] = BT.sres[k] > 0; }
   BT.heroLv = bLv('camp');
@@ -1522,8 +1544,8 @@ function drawBattle(){
   for (const p of BT.ps){
     const f = Math.min(1, p.t/p.dur), z = p.z0 + (p.z1-p.z0)*f + (p.k==='shell' ? Math.sin(f*Math.PI)*3.5 : p.k==='arrow' ? Math.sin(f*Math.PI)*.5 : 0), [px,py] = P(MV,p.x,p.y,z);
     if (p.team==='b' && DRAW_AGE>=4 && (p.k==='arrow' || p.k==='spear' || p.k==='ball')){ const [qx,qy] = P(MV,p.sx,p.sy,p.z0), [tx,ty] = P(MV,p.tx,p.ty,p.z1), a = Math.atan2(ty-qy, tx-qx), L = MV.tw*(p.k==='arrow' ? .5 : .8);
-      if (DRAW_AGE===5) beam(cx, px-Math.cos(a)*L, py-Math.sin(a)*L, px, py, '#35e0ff', p.k==='arrow' ? 2 : 3.5); else { ln(cx, px-Math.cos(a)*L, py-Math.sin(a)*L, px, py, p.k==='arrow' ? 2 : 3.5, '#ffd84a'); circ(cx, px, py, p.k==='arrow' ? 2 : 3, '#fff6c0'); } }
-    else if (p.team==='b' && DRAW_AGE===5 && (p.k==='shell' || p.k==='fire')){ glowAt(cx, px, py, MV.tw*.35, p.k==='fire' ? '#ff6a2a' : '#35e0ff', .9); circ(cx, px, py, MV.tw*.07, '#fff'); }
+      if (DRAW_AGE>=5) beam(cx, px-Math.cos(a)*L, py-Math.sin(a)*L, px, py, GLOW(), p.k==='arrow' ? 2 : 3.5); else { ln(cx, px-Math.cos(a)*L, py-Math.sin(a)*L, px, py, p.k==='arrow' ? 2 : 3.5, '#ffd84a'); circ(cx, px, py, p.k==='arrow' ? 2 : 3, '#fff6c0'); } }
+    else if (p.team==='b' && DRAW_AGE>=5 && (p.k==='shell' || p.k==='fire')){ glowAt(cx, px, py, MV.tw*.35, p.k==='fire' ? '#ff6a2a' : GLOW(), .9); circ(cx, px, py, MV.tw*.07, '#fff'); }
     else if (p.k==='arrow'){ const [qx,qy] = P(MV,p.sx,p.sy,p.z0), [tx,ty] = P(MV,p.tx,p.ty,p.z1), a = Math.atan2(ty-qy, tx-qx), L = MV.tw*.28; ln(cx, px-Math.cos(a)*L, py-Math.sin(a)*L, px, py, 2, '#3a2410'); circ(cx, px, py, 1.8, '#ddd'); }
     else if (p.k==='spear'){ const [qx,qy] = P(MV,p.sx,p.sy,p.z0), [tx,ty] = P(MV,p.tx,p.ty,p.z1), a = Math.atan2(ty-qy, tx-qx), L = MV.tw*.5; ln(cx, px-Math.cos(a)*L, py-Math.sin(a)*L, px, py, Math.max(2.5, MV.tw*.06), '#6b4423'); ln(cx, px-Math.cos(a)*MV.tw*.12, py-Math.sin(a)*MV.tw*.12, px, py, Math.max(3, MV.tw*.08), '#c9ced6'); }
     else if (p.k==='ball'){ circ(cx, px, py, MV.tw*.09, '#222'); }
@@ -1553,7 +1575,7 @@ function genVillage(L, seed){
   for (const t of DEF){ let n = LIMIT[t][L-1] - (r()<.35?1:0); if (t==='tower') n = Math.max(1,n);
     for (let i=0;i<n;i++) for (let k=0;k<80;k++){ const a = r()*6.28, d = 2.6+r()*2.6, x = Math.round(hx+1.5+Math.cos(a)*d-1), y = Math.round(hy+1.5+Math.sin(a)*d-1); if (put(t,x,y,lvl())){ core.push(bs[bs.length-1]); break; } } }
   let x0 = hx, y0 = hy, x1 = hx+2, y1 = hy+2; for (const b of core){ x0 = Math.min(x0,b.x); y0 = Math.min(y0,b.y); x1 = Math.max(x1,b.x+1); y1 = Math.max(y1,b.y+1); }
-  let walls = LIMIT.wall[L-1] + 10; const wlv = clamp(L - (r()<.5?1:0), 1, 5);
+  let walls = LIMIT.wall[L-1] + 10; const wlv = clamp(L - (r()<.5?1:0), 1, MAXLV);
   const ring = (a,b,c,d,gap) => { for (let x=a;x<=c;x++) for (const y of [b,d]) if (walls>0 && r()>gap && put('wall',x,y,wlv)) walls--; for (let y=b+1;y<d;y++) for (const x of [a,c]) if (walls>0 && r()>gap && put('wall',x,y,wlv)) walls--; };
   ring(Math.max(BMIN,x0-1), Math.max(BMIN,y0-1), Math.min(BMAX,x1+1), Math.min(BMAX,y1+1), L===1 ? .25 : .04);
   if (L>=3) ring(hx-1, hy-1, hx+3, hy+3, 0);
@@ -1565,7 +1587,7 @@ function genVillage(L, seed){
 }
 function targets(){
   const H_ = hallLv();
-  if (!S.targets || S.targets.length !== 3) S.targets = [Math.max(1,H_-1), H_, Math.min(5,H_+1)].map(L => ({L, seed: Math.floor(Math.random()*1e9)}));
+  if (!S.targets || S.targets.length !== 3) S.targets = [Math.max(1,H_-1), H_, Math.min(MAXLV,H_+1)].map(L => ({L, seed: Math.floor(Math.random()*1e9)}));
   return S.targets;
 }
 const campOpen = i => i===0 || (S.camp[i-1] && S.camp[i-1].s > 0);
@@ -1742,7 +1764,7 @@ function showInfo(){
   if (d.deco){
     el.innerHTML = `<h3>${d.n}</h3><div class="stat">${d.d}</div><div class="row"><button class="btn blue small" id="i-mv">Move</button><button class="btn red small" id="i-rm">Remove</button><button class="btn small plain" id="i-x">Close</button></div>`;
   } else {
-    const maxLv = b.t==='hall' ? 5 : hallLv(), next = b.lv < 5 ? d.cost[b.lv] : null;
+    const maxLv = b.t==='hall' ? MAXLV : hallLv(), next = b.lv < MAXLV ? d.cost[b.lv] : null;
     const stats = [`Health ${d.hp[b.lv-1]}`]; if (d.dmg) stats.push(`Damage ${d.dmg[b.lv-1]}`, `Range ${d.range}`); if (d.prod) stats.push(`${d.prod[b.lv-1]} ${d.res==='g'?'gold':'food'} a minute`); if (d.cap) stats.push(`Houses ${d.cap[b.lv-1]} troops`); if (b.t==='hall') stats.push(`Stores ${fmt(cap())} of each`);
     if (b.t==='camp') stats.push(`Captain: health ${Math.round(TD.hero.hp*(1+.3*(b.lv-1)))}, damage ${Math.round(TD.hero.dmg*(1+.25*(b.lv-1)))}`);
     if (b.t==='forge') stats.push(`Troops can reach level ${b.lv}`); if (b.t==='magic') stats.push(`Holds ${b.lv+1} spells`);
@@ -1779,8 +1801,8 @@ function armySheet(){
   const H_ = hallLv(), used = armyUsed(), cp = armyCap(), fl = bLv('forge'), ml = bLv('magic'), sc = spellCap(), su = spellsUsed(), hl = bLv('camp');
   openSheet(`<h2>Army <span class="label" style="font-family:Nunito;font-size:18px">${used} / ${cp} space</span><button class="btn small" id="sx">Close</button></h2>
     <div class="meter" style="margin:0 0 14px"><i style="width:${Math.min(100,used/cp*100)}%;background:var(--blue)"></i></div><div class="grid">${TORDER.map(t => {
-    const d = TD[t], locked = H_ < d.hall, lv = tLv(t), m = 1 + .2*(lv-1), upc = lv < 5 ? Math.round(UPC[lv]*d.up) : 0;
-    const upBtn = !fl ? '<p class="label">Build a Forge to upgrade</p>' : lv >= 5 ? '<p class="label">Top level!</p>' : lv >= fl ? `<p class="label">Upgrade the Forge for level ${lv+1}</p>` : `<button class="btn purple small" data-u="${t}" ${S.g >= upc && !locked ? '' : 'disabled'}>Level ${lv+1} · ${fmt(upc)} gold</button>`;
+    const d = TD[t], locked = H_ < d.hall, lv = tLv(t), m = 1 + .2*(lv-1), upc = lv < MAXLV ? Math.round(UPC[lv]*d.up) : 0;
+    const upBtn = !fl ? '<p class="label">Build a Forge to upgrade</p>' : lv >= MAXLV ? '<p class="label">Top level!</p>' : lv >= fl ? `<p class="label">Upgrade the Forge for level ${lv+1}</p>` : `<button class="btn purple small" data-u="${t}" ${S.g >= upc && !locked ? '' : 'disabled'}>Level ${lv+1} · ${fmt(upc)} gold</button>`;
     return `<div class="card"><canvas width="400" height="220" data-u="${t}"></canvas><h3>${d.n} <span class="label">× ${S.army[t]||0} · level ${lv}</span></h3><p>${d.d}</p><p class="label">Health ${Math.round(d.hp*m)} · Damage ${Math.round(d.dmg*m)} · Takes ${d.house} space</p>
       ${locked ? `<div class="lock">Needs Great Hall ${d.hall}</div>` : ''}<button class="btn small" data-t="${t}" ${locked || used + d.house > cp || S.f < d.cost ? 'disabled' : ''}>Train · ${d.cost} food</button>${upBtn}</div>`;
   }).join('')}
@@ -1828,7 +1850,7 @@ function helpSheet(){
   openSheet(`<h2>How to play <button class="btn small" id="sx">Let's go!</button></h2>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
-   <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts all the way to a glowing future city. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack</h3><p>Raid rival villages, or fight through 12 bandit camps. Send in your Captain, use War Cry, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>
