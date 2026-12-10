@@ -1904,7 +1904,7 @@ function tickBattle(dt){
   BT.t += dt;
   if (BT.finger && TD[BT.sel] && !isHero(BT.sel) && BT.t - BT.finger.t0 > .15 && BT.t - BT.lastDrop > .14){ BT.lastDrop = BT.t; BT.finger.n++; deployAt(BT.finger.x, BT.finger.y); }
   while (BT.queue.length && BT.queue[0].at <= BT.t){ const q = BT.queue.shift(), u = spawnUnit(q.t, q.x, q.y, 'a', q.lv);
-    if (q.chief){ u.chief = true; u.look = {skin:'#c9a07a', hair:'#1a1a1a', shirt:'#3a1a1a', pants:'#1a1a1a', beard:true, dress:false}; banner(q.chief); sfx('horn'); }
+    if (q.chief){ foeHero(u); banner(q.chief); sfx('horn'); }
     if (q.pet){ const pu = spawnUnit(q.pet, q.x+.4, q.y+.3, 'a', q.lv); pu.owner = u; } }
   for (const z of BT.zones) if (z.k==='storm'){ z.t += dt; if (BT.mode==='raid') for (const b of BT.bs) if (!b.dead && rectDist(z.x,z.y,b) <= z.r) hurtBuilding(b, z.dps*dt); for (const u of BT.us) if (u.team===z.foe && Math.hypot(u.x-z.x,u.y-z.y) <= z.r) hurtUnit(u, z.dps*.5*dt); }
   for (const u of BT.us){ if (u.shield > 0) u.shield -= dt; if (u.t==='sage' && u.hp > 0){ for (const v of BT.us) if (v.team===u.team && v.hp>0 && v!==u && Math.hypot(v.x-u.x,v.y-u.y) <= 2.5) v.hp = Math.min(v.max, v.hp + v.max*.03*dt); } }
@@ -2022,7 +2022,8 @@ function genVillage(L, seed){
   const spot = () => { const b = homes[Math.floor(r()*homes.length)], s = BD[b.t].s, a = r()*Math.PI*2, d = s/2 + .5 + r()*.6;
     return [clamp(b.x + s/2 + Math.cos(a)*d, BMIN, BMAX+.9), clamp(b.y + s/2 + Math.sin(a)*d, BMIN, BMAX+.9)]; };
   while (budget > 0 && tries++ < 200){ const t = kinds[Math.floor(r()*kinds.length)], h = TD[t].house; if (h > budget) continue; budget -= h; const [x,y] = spot(); guards.push({t, x, y, lv:glv}); }
-  if (L >= 5){ const h = bs.find(b => b.t==='hall'); guards.push({t:'hero', x:h.x+1.5, y:h.y+3.4, lv:L-3}); }
+  { const h = bs.find(b => b.t==='hall'), hlv = Math.max(1, L-4), cl = v => clamp(v, BMIN, BMAX+.9);
+    [[3,'hero',1.5,3.4],[5,'ranger',3.4,1.5],[7,'sage',-.4,1.5],[9,'iron',1.5,-.4]].forEach(([at,k,ox,oy]) => { if (L >= at) guards.push({t:k, x:cl(h.x+ox), y:cl(h.y+oy), lv:hlv, pet:HEROES[k].pet}); }); }
   return {bs, name:nm, loot, L, guards};
 }
 function targets(){
@@ -2031,12 +2032,17 @@ function targets(){
   return S.targets;
 }
 const campOpen = i => i===0 || (S.camp[i-1] && S.camp[i-1].s > 0);
+// Enemy heroes wear dark, battle-worn colours so they never look like your own.
+const FOELOOK = {hero:{shirt:'#3a1a1a', pants:'#1a1a1a', hair:'#1a1a1a'}, ranger:{shirt:'#4a1414', pants:'#2a1a10', hair:'#1a1a1a'}, sage:{shirt:'#3a1450', pants:'#1a0a2a', hair:'#9a9a9a'}, iron:{shirt:'#2a2a30', pants:'#141418', hair:'#6a1a10'}};
+function foeHero(u){ u.chief = true; u.look = Object.assign({}, TD[u.t].look || {skin:'#c9a07a', beard:true, long:false, dress:false}, FOELOOK[u.t]); return u; }
 function startRaid(kind, i){
     let v;
   if (kind==='camp'){ const c = CAMPS[i]; v = genVillage(c.L, c.seed); v.name = c.n; v.loot = {g: Math.round(v.loot.g*1.5), f: Math.round(v.loot.f*1.5)}; }
   else { const tg = targets()[i]; v = genVillage(tg.L, tg.seed); }
   closeSheet(); makeBattle('raid', v.bs, {name:v.name, loot:v.loot, L:v.L, slot:i, kind});
-  for (const g of v.guards || []){ const u = spawnUnit(g.t, g.x, g.y, 'd', g.lv); u.post = [g.x, g.y]; u.guard = true; }
+  for (const g of v.guards || []){ const u = spawnUnit(g.t, g.x, g.y, 'd', g.lv); u.post = [g.x, g.y]; u.guard = true;
+    if (isHero(g.t)) foeHero(u);
+    if (g.pet){ const px = g.x+.5, py = g.y+.4, pu = spawnUnit(g.pet, px, py, 'd', g.lv); pu.owner = u; pu.guard = true; pu.post = [px, py]; } }
   banner(kind==='camp' ? v.name : 'Drop your troops!'); sfx('horn');
 }
 function startDefence(){
@@ -2055,9 +2061,9 @@ function startDefence(){
     }
     t += 9;
   }
-  // Raider Chiefs: from Hall 2 a chief with a raptor, from Hall 5 a warlord with a T-rex, from Hall 7 a dragon rider.
-  const chiefs = [[2,'raptor','The Raider Chief is here!'],[5,'rex','A Raider Warlord rides in on a T-rex!'],[7,'dragon','A Dragon Rider attacks!']].filter(c => H_ >= c[0]);
-  chiefs.forEach(([,pet,msg], i) => { const [x,y] = edge(side + i); queue.push({t:'hero', x, y, at: 8 + i*12, lv: Math.min(MAXLV, H_ + 1), pet, chief:msg}); });
+  // Raider heroes, each with its beast: a Chief from Hall 2, a Ranger from Hall 4, a Dark Sage from Hall 6, a Warlord from Hall 8.
+  const chiefs = [[2,'hero','The Raider Chief is here with a raptor!'],[4,'ranger','A Raider Ranger flies in with a dragon!'],[6,'sage','A Dark Sage arrives with a cobra!'],[8,'iron','A Raider Warlord stomps in with a T-rex!']].filter(c => H_ >= c[0]);
+  chiefs.forEach(([,k,msg], i) => { const [x,y] = edge(side + i); queue.push({t:k, x, y, at: 8 + i*10, lv: Math.min(MAXLV, H_ + 1), pet:HEROES[k].pet, chief:msg}); });
   queue.sort((a,b) => a.at - b.at);
   warnAt = 0; closeSheet(); makeBattle('defend', S.b, {name:'Your village', queue}); banner('Raiders attack!'); sfx('horn');
   // The heroes' pets live at the Hero Camp and rush out to defend the village by themselves.
@@ -2320,7 +2326,7 @@ function helpSheet(){
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
-   <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack, in waves from more than one side. From Hall 2 a Raider Chief leads them with a raptor, from Hall 5 a Warlord brings a T-rex, and from Hall 7 a Dragon Rider joins in. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack, in waves from more than one side. Raider heroes lead them, each with a fierce beast: a Chief with a raptor from Hall 2, a Ranger with a dragon from Hall 4, a Dark Sage with a cobra from Hall 6 and a Warlord with a T-rex from Hall 8. Villages you attack have their own heroes and beasts too, from level 3. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack</h3><p>Raid rival villages, or fight through 12 bandit camps. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>
   <div class="card" style="margin-top:12px"><h3>Your save</h3>
