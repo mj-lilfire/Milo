@@ -118,7 +118,7 @@ const BD = {
   mine:    {n:'Gold Mine',   s:2, hp:[400,500,620,760,920], cost:[{f:150},{f:400},{f:1000},{f:2400},{f:5000}], prod:[20,32,48,68,92], res:'g', d:'Miners dig up gold. Tap the coin to collect it.'},
   farm:    {n:'Farm',        s:2, hp:[400,500,620,760,920], cost:[{g:150},{g:400},{g:1000},{g:2400},{g:5000}], prod:[20,32,48,68,92], res:'f', d:'Farmers grow food. Food trains your troops.'},
   barracks:{n:'Barracks',    s:3, hp:[600,760,940,1150,1400], cost:[{g:300},{g:900},{g:2200},{g:5000},{g:10000}], cap:[20,30,40,55,70], d:'Houses your army. More barracks, bigger army.'},
-  camp:    {n:'Hero Camp',   s:2, hp:[500,640,800,1000,1250], cost:[{g:600},{g:1500},{g:3500},{g:7000},{g:12000}], d:'Home of your heroes: the Captain, and later the Ranger, the Sage and Ironheart. Heroes fight in every battle. Upgrade it to make them stronger.'},
+  camp:    {n:'Hero Camp',   s:2, hp:[500,640,800,1000,1250], cost:[{g:600},{g:1500},{g:3500},{g:7000},{g:12000}], d:'Home of your heroes: the Captain, the Ranger, the Sage and Ironheart. Heroes fight in every battle. Upgrade it to make them stronger.'},
   forge:   {n:'Forge',       s:2, hp:[500,640,800,1000,1250], cost:[{g:1500},{g:3000},{g:6000},{g:10000},{g:16000}], d:'The smith makes better weapons. Upgrade your troops here.'},
   magic:   {n:'Spell Tower', s:2, hp:[500,640,800,1000,1250], cost:[{g:1200},{g:2500},{g:5000},{g:9000},{g:15000}], d:'Brews Lightning, Healing and Rage spells for battle.'},
   tower:   {n:'Archer Tower',s:2, hp:[500,640,800,1000,1250], cost:[{g:400},{g:1000},{g:2500},{g:5500},{g:11000}], dmg:[14,18,23,29,36], rate:.8, range:7, kind:'arrow', d:'Fast arrows at anything in range.'},
@@ -158,12 +158,14 @@ const TORDER = ['warrior','archer','knight','sapper','brute','healer','mage'];
 // Heroes live in the Hero Camp. Each joins once per battle and has one special power.
 const HEROES = {
   hero:   {hall:1, ab:'War Cry',      d:'A brave sword-fighter. War Cry heals troops nearby and makes them fight harder.'},
-  ranger: {hall:3, ab:'Arrow Storm',  d:'A sharp-eyed archer who shoots from far away. Arrow Storm rains arrows on everything around her.'},
-  sage:   {hall:5, ab:'Star Shield',  d:'A wise old wizard who throws fireballs and slowly heals troops near him. Star Shield stops all damage to troops nearby for a few seconds.'},
-  iron:   {hall:7, ab:'Earthquake',   d:'A giant blacksmith with a huge hammer who smashes defences. Earthquake shakes the ground and wrecks buildings around him.'},
+  ranger: {hall:1, ab:'Arrow Storm',  d:'A sharp-eyed archer who shoots from far away. Arrow Storm rains arrows on everything around her.'},
+  sage:   {hall:1, ab:'Star Shield',  d:'A wise old wizard who throws fireballs and slowly heals troops near him. Star Shield stops all damage to troops nearby for a few seconds.'},
+  iron:   {hall:1, ab:'Earthquake',   d:'A giant blacksmith with a huge hammer who smashes defences. Earthquake shakes the ground and wrecks buildings around him.'},
 };
 const HKEYS = Object.keys(HEROES), isHero = t => !!HEROES[t];
-const heroesFor = () => bLv('camp') ? HKEYS.filter(k => hallLv() >= HEROES[k].hall) : [];
+// Every hero is ready from the very start. The Hero Camp makes them stronger.
+const heroesFor = () => HKEYS;
+const heroLv = () => Math.max(1, bLv('camp'));
 const UPC = [0,600,1800,4500,10000];
 const SP = {
   bolt:{n:'Lightning', cost:{g:300}, hall:2, r:1.8, col:'#ffd84a', d:'Strikes an area: smashes buildings and raiders.'},
@@ -1639,7 +1641,7 @@ function makeBattle(m, buildings, opts){
   BT.total = bs.filter(b => b.t!=='wall').length; BT.age = m==='raid' ? clamp(BT.L || 1, 1, MAXLV) : hallLv();
   BT.reserve = {}; BT.had = {}; for (const t of TORDER){ BT.reserve[t] = S.army[t]||0; BT.had[t] = BT.reserve[t] > 0; }
   BT.sres = {}; BT.shad = {}; for (const k of SPORDER){ BT.sres[k] = S.spells[k]||0; BT.shad[k] = BT.sres[k] > 0; }
-  BT.heroLv = bLv('camp'); BT.hs = {}; for (const k of heroesFor()) BT.hs[k] = {out:false, u:null, used:false};
+  BT.heroLv = heroLv(); BT.hs = {}; for (const k of heroesFor()) BT.hs[k] = {out:false, u:null, used:false};
   BT.sel = TORDER.find(t => BT.reserve[t] > 0) || nextHero();
   rebuildGrid();
   mode = 'battle'; sel = null; selObs = null; placing = null; $('#info').classList.add('hidden');
@@ -1934,8 +1936,7 @@ function targets(){
 }
 const campOpen = i => i===0 || (S.camp[i-1] && S.camp[i-1].s > 0);
 function startRaid(kind, i){
-  if (armyUsed() === 0 && !bLv('camp')){ toast('Train some troops first!'); return; }
-  let v;
+    let v;
   if (kind==='camp'){ const c = CAMPS[i]; v = genVillage(c.L, c.seed); v.name = c.n; v.loot = {g: Math.round(v.loot.g*1.5), f: Math.round(v.loot.f*1.5)}; }
   else { const tg = targets()[i]; v = genVillage(tg.L, tg.seed); }
   closeSheet(); makeBattle('raid', v.bs, {name:v.name, loot:v.loot, L:v.L, slot:i, kind});
@@ -2166,7 +2167,7 @@ function armySheet(){
     return `<div class="card"><canvas width="400" height="220" data-u="${t}"></canvas><h3>${d.n} <span class="label">× ${S.army[t]||0} · level ${lv}</span></h3><p>${d.d}</p><p class="label">Health ${Math.round(d.hp*m)} · Damage ${Math.round(d.dmg*m)} · Takes ${d.house} space</p>
       ${locked ? `<div class="lock">Needs Great Hall ${d.hall}</div>` : ''}<button class="btn small" data-t="${t}" ${locked || used + d.house > cp || S.f < d.cost ? 'disabled' : ''}>Train · ${d.cost} food</button>${upBtn}</div>`;
   }).join('')}
-    ${HKEYS.map(k => { const e = HEROES[k], ok = hl && H_ >= e.hall, lv = hl || 1; return `<div class="card"><canvas width="400" height="220" data-u="${k}"></canvas><h3>${TD[k].n} <span class="label">${ok ? 'level ' + hl : 'hero'}</span></h3><p>${e.d}</p><p class="label">Health ${Math.round(TD[k].hp*(1+.3*(lv-1)))} · Damage ${Math.round(TD[k].dmg*(1+.25*(lv-1)))} · Power: ${e.ab}</p>${!hl ? '<div class="lock">Build a Hero Camp to unlock</div>' : H_ < e.hall ? `<div class="lock">Needs Great Hall ${e.hall}</div>` : '<p class="label">Joins every battle. Upgrade the Hero Camp to make heroes stronger.</p>'}</div>`; }).join('')}</div>
+    ${HKEYS.map(k => { const e = HEROES[k], lv = hl || 1; return `<div class="card"><canvas width="400" height="220" data-u="${k}"></canvas><h3>${TD[k].n} <span class="label">level ${lv}</span></h3><p>${e.d}</p><p class="label">Health ${Math.round(TD[k].hp*(1+.3*(lv-1)))} · Damage ${Math.round(TD[k].dmg*(1+.25*(lv-1)))} · Power: ${e.ab}</p><p class="label">Ready for every battle. ${hl ? 'Upgrade the Hero Camp to make heroes stronger.' : 'Build a Hero Camp to make heroes stronger.'}</p></div>`; }).join('')}</div>
     <h3 class="sec">Spells <span class="label" style="font-family:Nunito">${ml ? `${su} / ${sc} ready` : ''}</span></h3>
     ${ml ? '' : '<p class="label">Build a Spell Tower (Great Hall 2) to brew spells.</p>'}
     <div class="grid">${SPORDER.map(k => { const s = SP[k], locked = H_ < s.hall;
