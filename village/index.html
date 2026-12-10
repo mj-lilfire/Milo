@@ -234,9 +234,29 @@ async function cloudStart(){
         adoptSave(cs, 'Village loaded from your account');
       }
     }
-    CLOUD.doc = doc; CLOUD.ready = true; CLOUD.state = 'synced';
+    CLOUD.doc = doc; CLOUD.gift = db.collection('data/users/' + id).doc('gift'); CLOUD.ready = true; CLOUD.state = 'synced';
+    await checkGift();
     cloudSave(true);
   } catch(e) { CLOUD.state = 'offline'; }
+}
+// A gift is a whole village sent to this player (for example a special save
+// made for them). Each gift is used once, on whichever device opens first.
+async function checkGift(){
+  if (!CLOUD.gift || CLOUD.giftBusy) return; CLOUD.giftBusy = true;
+  try {
+    const g = await CLOUD.gift.get();
+    if (g.exists && !(g.metadata && g.metadata.fromCache)){
+      const d = g.data(), used = S.gifts || [];
+      let gs = null; try { gs = JSON.parse(d.json); } catch(e) {}
+      if (d.gid && !used.includes(d.gid) && gs && Array.isArray(gs.b) && gs.b.some(b => b.t==='hall')){
+        while (mode !== 'village' || placing) await new Promise(r => setTimeout(r, 1000));
+        gs.gifts = used.concat(d.gid); gs.seen = true; gs.saved = Date.now();
+        adoptSave(gs, d.msg || 'A special village has arrived!'); save(); cloudSave(true);
+        banner(d.title || 'Special village!'); sfx('horn');
+      }
+    }
+  } catch(e) {}
+  CLOUD.giftBusy = false;
 }
 const hallLv = () => (S.b.find(b => b.t==='hall') || {lv:1}).lv;
 const bLv = t => (S.b.find(b => b.t===t) || {lv:0}).lv;
@@ -1923,7 +1943,7 @@ function frame(now){
 }
 addEventListener('resize', () => { layout(); renderSides(true); });
 cv.addEventListener('gesturestart', e => e.preventDefault());
-addEventListener('visibilitychange', () => { if (document.hidden){ save(); cloudSave(true); } });
+addEventListener('visibilitychange', () => { if (document.hidden){ save(); cloudSave(true); } else checkGift(); });
 addEventListener('pagehide', () => { save(); cloudSave(true); });
 renderSides(true); layout(); renderSides(true);
 requestAnimationFrame(frame);
