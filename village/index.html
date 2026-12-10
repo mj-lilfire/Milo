@@ -2019,6 +2019,9 @@ function startDefence(){
     queue.push({t:k, x, y, at:t, lv}); t += .35 + r()*.5;
   }
   warnAt = 0; closeSheet(); makeBattle('defend', S.b, {name:'Your village', queue}); banner('Raiders attack!'); sfx('horn');
+  // The heroes' pets live at the Hero Camp and rush out to defend the village by themselves.
+  const camp = S.b.find(b => b.t==='camp');
+  if (camp) HKEYS.forEach((k, i) => { const u = spawnUnit(HEROES[k].pet, camp.x + [.3,1.7,.3,1.7][i], camp.y + [2.3,2.3,-.3,-.3][i], 'd', heroLv()); u.homePet = true; });
 }
 function endBattle(){
   BT.over = true; BT.finger = null;
@@ -2129,7 +2132,7 @@ function renderSides(force){
     L.innerHTML = `<div class="plank"><h3>${BT.mode==='raid' ? 'Raid on ' + esc(BT.name) : 'Defend your village'}</h3>${BT.mode==='defend' ? '<div class="label">Raiders win a star at 50% and for your Great Hall</div>' : ''}${starHTML(BT.stars)}
       <div class="big" style="font-size:30px">${BT.pct}% <span class="label" style="font-family:Nunito">${BT.mode==='raid' ? 'destroyed' : 'damaged'}</span></div>${lootNow}
       ${BT.mode==='raid' && BT.us.some(u => u.guard) ? `<div class="label">🛡️ ${BT.us.filter(u => u.guard && u.hp>0).length} defenders left</div>` : ''}<div class="label">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left</div></div>
-      <div class="plank label">${BT.mode==='raid' ? 'Pick a troop, then tap or drag on open grass to send them in. Spells go anywhere.' : 'Your towers fire by themselves. Tap open grass to send your troops to help.'}</div>`;
+      <div class="plank label">${BT.mode==='raid' ? 'Pick a troop, then tap or drag on open grass to send them in. Spells go anywhere.' : (BT.us.some(u => u.homePet) ? 'Your towers fire by themselves and your pets rush out to help. ' : 'Your towers fire by themselves. ') + 'Tap open grass to send your troops to help.'}</div>`;
     if (doR){
       const chips = TORDER.filter(t => BT.had[t]).map(t => `<button class="chip ${BT.sel===t?'on':''}" data-t="${t}" ${BT.reserve[t]?'':'disabled'}><canvas width="88" height="88" data-u="${t}"></canvas>${TD[t].n}<b>${BT.reserve[t]}</b></button>`);
       for (const k in BT.hs){ const h = BT.hs[k], pic = `<canvas width="88" height="88" data-u="${k}"></canvas>`;
