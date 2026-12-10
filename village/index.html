@@ -460,7 +460,7 @@ function drawPotion(c, k, x, y, s){
 
 // ---- isometric projection. World is tile units (x right-down, y left-down, z up); V is a view.
 const R2 = Math.SQRT1_2;
-const HGT = {hall:2.7, vault:1.3, mine:1.25, farm:.75, barracks:1.95, camp:1.4, forge:1.85, magic:3.2, tower:2.25, cannon:.8, mortar:.7, ballista:1.0, flame:2.0, store:1.5, well:1.3, banner:1.9, wall:.8, flowers:.35, lantern:1.3, fountain:1.05, statue:1.7, tree:2.2, rock:.7, bush:.7};
+const HGT = {grave:.75, hall:2.7, vault:1.3, mine:1.25, farm:.75, barracks:1.95, camp:1.4, forge:1.85, magic:3.2, tower:2.25, cannon:.8, mortar:.7, ballista:1.0, flame:2.0, store:1.5, well:1.3, banner:1.9, wall:.8, flowers:.35, lantern:1.3, fountain:1.05, statue:1.7, tree:2.2, rock:.7, bush:.7};
 const MV = {ox:0, oy:0, tw:40, th:20, zs:24};
 function P(V, x, y, z = 0){ return [V.ox + (x-y)*V.tw/2, V.oy + (x+y)*V.th/2 - z*V.zs]; }
 function poly(c, pts, fill){ c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); c.fillStyle = fill; c.fill(); }
@@ -1084,6 +1084,13 @@ function drawObstacle(c, V, ob){
   const x = ob.x+.5, y = ob.y+.5, r = rng(ob.id*31);
   c.fillStyle = 'rgba(0,0,0,.2)'; const [sx,sy] = P(V,x+.15,y-.05,0); c.beginPath(); c.ellipse(sx, sy, V.tw*.4, V.th*.4, 0, 0, 7); c.fill();
   if (ob.t==='tree'){ cyl(c,V,x,y,.1,0,.45,'#6b4423'); cone(c,V,x,y,.55,.35,.95,'#2e6a20'); cone(c,V,x,y,.42,.85,.85,'#3a7f28'); cone(c,V,x,y,.28,1.35,.75,'#4f9a36'); }
+  else if (ob.t==='grave'){ // a little mound and a headstone
+    const st = ob.who==='brute' ? '#8a8680' : ob.who==='mage' ? '#9a92b0' : '#c9c5bd', w = ob.who==='brute' ? .28 : .22;
+    poly(c, quad(V,x-.32,y-.12,x+.32,y+.38,.02), '#6b4a2a'); sphere(c,V,x,y+.13,.02,.22,'#7a5532');
+    box(c,V,x-w,y-.22,x+w,y-.1,0,.62,st); { const [ax,ay] = P(V,x,y-.1,.62); c.fillStyle = shade(st,-.08); c.beginPath(); c.ellipse(ax-V.tw*w*.35, ay-V.th*w*.35, V.tw*w*.72, V.tw*w*.55, 0, Math.PI, 0); c.fill(); }
+    const [tx,ty] = P(V,x-.02,y-.1,.36); c.fillStyle = '#4a463f'; c.font = `bold ${Math.max(5, V.tw*.11)}px Nunito, sans-serif`; c.textAlign = 'center'; c.fillText('RIP', tx-V.tw*.05, ty);
+    if (r() < .5){ const [fx,fy] = P(V,x+.18,y+.25,.05); circ(c, fx, fy, V.tw*.035, ['#ff8ac8','#ffd84a','#ffffff'][Math.floor(r()*3)]); }
+  }
   else if (ob.t==='rock'){ sphere(c,V,x-.12,y+.05,.2,.3,'#8a8680'); sphere(c,V,x+.15,y-.1,.3,.34,'#9e9a93'); sphere(c,V,x+.05,y+.2,.15,.2,'#b8b4ad'); }
   else { sphere(c,V,x,y,.3,.38,'#3f7a2a'); sphere(c,V,x-.2,y+.15,.25,.26,'#4f9a36'); sphere(c,V,x+.15,y-.15,.38,.25,'#4f9a36'); for (let i=0;i<6;i++){ const [bx,by] = P(V,x-.3+r()*.6,y-.3+r()*.6,.3+r()*.35); circ(c, bx, by, V.tw*.035, '#d83a4a'); } }
 }
@@ -1341,7 +1348,7 @@ function tickVillage(dt){
   for (const b of S.b){ const d = BD[b.t]; if (d.prod) b.acc = Math.min(holdCap(b), (b.acc||0) + d.prod[b.lv-1]/60*dt); }
   for (const f of floaters) f.t += dt; floaters = floaters.filter(f => f.t < 1.2);
   tickVillagers(dt);
-  if (Date.now() > S.obsAt){ S.obsAt = Date.now() + 150000; if (S.obs.length < 12) spawnObstacle(); }
+  if (Date.now() > S.obsAt){ S.obsAt = Date.now() + 150000; if (S.obs.filter(o => o.t!=='grave').length < 12) spawnObstacle(); }
 }
 function floater(tx, ty, txt, col, z = 1.5){ floaters.push({wx:tx, wy:ty, wz:z, txt, col, t:0}); }
 function collect(b){
@@ -1489,7 +1496,7 @@ function hurtBuilding(b, dmg){
   }
 }
 function scoreStars(){ BT.stars = (BT.pct>=50?1:0) + (BT.hallDown?1:0) + (BT.pct>=100?1:0); }
-function hurtUnit(u, dmg){ if (u.hp<=0) return; u.hp -= dmg; u.flash = .1; if (u.hp <= 0){ BT.fx.push({k:'puff', x:u.x, y:u.y, r:.5, t:0, d:.5}); if (u.team==='a' && BT.mode==='defend') BT.kills++; if (u.guard) BT.beat = (BT.beat||0) + 1; } }
+function hurtUnit(u, dmg){ if (u.hp<=0) return; u.hp -= dmg; u.flash = .1; if (u.hp <= 0){ BT.fx.push({k:'puff', x:u.x, y:u.y, r:.5, t:0, d:.5}); if (u.team==='a' && BT.mode==='defend'){ BT.kills++; (BT.fallen = BT.fallen || []).push({t:u.t, x:u.x, y:u.y}); } if (u.guard) BT.beat = (BT.beat||0) + 1; } }
 function attack(u, target, isUnit){
   const d = TD[u.t], rg = u.rage > 0; u.cd = d.rate * (rg ? .65 : 1); u.atkT = .3;
   const dmg = u.dmg * (rg ? 1.6 : 1);
@@ -1703,10 +1710,10 @@ function endBattle(){
     sfx(BT.stars ? 'win' : 'hit');
   } else {
     const held = BT.pct < 50, lossF = BT.pct/100*.25, lg = Math.round(Math.max(0, S.g - safeGold())*lossF), lf = Math.round(S.f*lossF);
-    S.g -= lg; S.f -= lf; const bonus = give('g', BT.kills*6);
+    S.g -= lg; S.f -= lf; const bonus = give('g', BT.kills*6); const dug = digGraves(BT.fallen || []);
     const dt = held ? 6 : -5; S.tro = Math.max(0, S.tro + dt); if (held) S.defs++;
     html = `<div class="result"><h2 style="justify-content:center">${held ? 'Village saved!' : 'The raiders got in'}</h2>${starHTML(BT.stars)}
-      <p>The raiders wrecked <b>${BT.pct}%</b> of your village, and <b>${BT.kills}</b> of them were beaten.</p>
+      <p>The raiders wrecked <b>${BT.pct}%</b> of your village, and <b>${BT.kills}</b> of them were beaten.${dug ? ` ${dug} ${dug===1 ? 'grave has' : 'graves have'} appeared where they fell.` : ''}</p>
       <p>${lg||lf ? `Stolen: <span style="color:var(--gold)">${fmt(lg)} gold</span>, <span style="color:var(--food)">${fmt(lf)} food</span> · ` : ''}Reward: <span style="color:var(--gold)">+${fmt(bonus)} gold</span> · ${dt>=0?'+':''}${dt} trophies</p>
       <p class="label">Everything is rebuilt for free. Upgrade defences and add walls to do better next time.</p><button class="btn gold" id="okres">Back to the village</button></div>`;
     S.raidAt = Date.now() + (240 + Math.random()*120)*1000; sfx(held ? 'win' : 'hit');
@@ -1819,14 +1826,32 @@ function paintMinis(root){
   root.querySelectorAll('canvas[data-p]').forEach(c => { const g = c.getContext('2d'); g.clearRect(0,0,c.width,c.height); drawPotion(g, c.dataset.p, c.width/2, c.height/2, c.width*.9); });
   root.querySelectorAll('canvas[data-b]').forEach(c => { const g = c.getContext('2d'), t = c.dataset.b, s = BD[t].s, h = hgt(t), w = c.width, hh = c.height, tw = Math.min(w*.8/s, hh*.82/(s/2 + .6*h)), V = {tw, th:tw/2, zs:tw*.6, ox:w/2, oy:0}; V.oy = (hh - (s*tw/2 + .6*h*tw))/2 + .6*h*tw; g.clearRect(0,0,w,hh); drawBuilding(g, V, t, 1, 0, 0); });
 }
+// ---- graves: raiders who fall in your village are buried where they fell
+const GRAVE_NAMES = ['Grog','Snag','Mudfoot','Bert','Gnash','Wort','Lumpy','Scab','Ugg','Fenwick','Grim','Rusty','Skulk','Bogsworth','Old Pete','Crumb','Twitch','Hob'];
+const MAX_GRAVES = 40;
+function digGraves(fallen){
+  const g = occupied(S.b, null, true); let n = 0;
+  for (const f of fallen.slice(0, 15)){
+    let spot = null; const fx = Math.floor(f.x), fy = Math.floor(f.y);
+    for (let r=0; r<4 && !spot; r++) for (let dy=-r; dy<=r && !spot; dy++) for (let dx=-r; dx<=r && !spot; dx++){
+      const x = fx+dx, y = fy+dy; if (x<BMIN || y<BMIN || x>BMAX || y>BMAX || g[y*COLS+x]) continue; spot = [x,y]; }
+    if (!spot) continue;
+    const o = {id:S.nid++, t:'grave', x:spot[0], y:spot[1], who:f.t, nm:GRAVE_NAMES[rint(GRAVE_NAMES.length)], at:Date.now()};
+    S.obs.push(o); g[o.y*COLS+o.x] = o; n++;
+  }
+  const graves = S.obs.filter(o => o.t==='grave');
+  if (graves.length > MAX_GRAVES){ const old = new Set(graves.sort((a,b) => a.at-b.at).slice(0, graves.length-MAX_GRAVES)); S.obs = S.obs.filter(o => !old.has(o)); }
+  S.st.graves = (S.st.graves||0) + n;
+  return n;
+}
 function showInfo(){
   const el = $('#info');
   if (selObs && mode==='village'){
     const o = S.obs.find(o => o.id===selObs); if (!o){ selObs = null; el.classList.add('hidden'); return; }
-    const nm = {tree:'Tree', rock:'Rock', bush:'Berry Bush'}[o.t];
-    el.innerHTML = `<h3>${nm}</h3><div class="stat">Clear it to make room. Villagers often find treasure underneath!</div><div class="row"><button class="btn gold small" id="o-clr">Clear it</button><button class="btn small plain" id="i-x">Close</button></div>`;
+    const nm = o.t==='grave' ? `Grave of ${esc(o.nm)} the ${TD[o.who] ? TD[o.who].n : 'Raider'}` : {tree:'Tree', rock:'Rock', bush:'Berry Bush'}[o.t];
+    el.innerHTML = `<h3>${nm}</h3><div class="stat">${o.t==='grave' ? `Here lies ${esc(o.nm)}, who tried to raid your village and lost. Clear the grave to make room, and you might find the gold they were carrying.` : 'Clear it to make room. Villagers often find treasure underneath!'}</div><div class="row"><button class="btn gold small" id="o-clr">${o.t==='grave' ? 'Clear grave' : 'Clear it'}</button><button class="btn small plain" id="i-x">Close</button></div>`;
     el.classList.remove('hidden');
-    $('#o-clr').onclick = () => { const k = o.t==='bush' ? 'f' : Math.random()<.6 ? 'g' : 'f', amt = 60 + rint(o.t==='tree' ? 220 : 160), got = give(k, amt);
+    $('#o-clr').onclick = () => { const k = o.t==='bush' ? 'f' : o.t==='grave' ? 'g' : Math.random()<.6 ? 'g' : 'f', amt = o.t==='grave' ? 20 + rint(60) : 60 + rint(o.t==='tree' ? 220 : 160), got = give(k, amt);
       S.obs = S.obs.filter(x => x !== o); S.st.cleared = (S.st.cleared||0) + 1; sfx('chop'); setTimeout(() => sfx('coin'), 150); floater(o.x+.5, o.y+.5, '+'+got, k==='g' ? '#ffcf3f' : '#ff8a5b'); selObs = null; showInfo(); save(); renderSides(true); };
     $('#i-x').onclick = () => { selObs = null; showInfo(); };
     return;
