@@ -66,7 +66,9 @@ keeps working offline after the first load.
 
 A second, separate game in [`village/`](village/index.html): a village
 strategy game for iPad, drawn as a 3D isometric board (pinch to zoom,
-drag to pan). Build up a village of gold mines, farms, barracks,
+drag to pan). Each Great Hall upgrade moves the village into a new age —
+Village, Castle, Steam, Modern, then Future — and every building and the
+scenery around it is redrawn for that age. Build up a village of gold mines, farms, barracks,
 archer towers, cannons, mortars, walls, a forge, a spell tower, a hero camp
 and decorations, while miners, farmers and villagers go about their day.
 Train warriors, archers, sappers, brutes and mages and lead them with your
