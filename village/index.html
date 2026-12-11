@@ -2230,6 +2230,9 @@ function postGuards(enemy){
 function startRaid(kind, i){
     let v;
   if (kind==='camp'){ const c = CAMPS[i]; v = genVillage(c.L, c.seed); v.name = c.n; v.loot = {g: Math.round(v.loot.g*1.5), f: Math.round(v.loot.f*1.5)}; }
+  else if (kind==='site' && siteById(i) && siteById(i).lost && siteById(i).b){ worldEnsure(); const st = siteById(i), g = genVillage(st.L, st.seed), homes = st.b.filter(b => b.t!=='wall');
+    v = {bs: st.b.map(b => ({t:b.t, x:b.x, y:b.y, lv:b.lv})), name: st.name, L: st.L, loot: {g: Math.round(g.loot.g*1.2), f: Math.round(g.loot.f*1.2)},
+      guards: g.guards.map((q, k) => { const b = homes[k % homes.length], sz = BD[b.t].s, a = k*2.3; return Object.assign({}, q, {x: clamp(b.x + sz/2 + Math.cos(a)*(sz/2+.6), BMIN, BMAX+.9), y: clamp(b.y + sz/2 + Math.sin(a)*(sz/2+.6), BMIN, BMAX+.9)}); })}; }
   else if (kind==='site'){ worldEnsure(); const st = siteById(i); v = genVillage(st.L, st.seed); v.name = st.name; v.loot = {g: Math.round(v.loot.g*1.2), f: Math.round(v.loot.f*1.2)}; }
   else { const tg = targets()[i]; v = genVillage(tg.L, tg.seed); }
   closeSheet(); if (WORLD.open) closeWorld(); makeBattle('raid', v.bs, {name:v.name, loot:v.loot, L:v.L, slot:i, kind});
@@ -2259,7 +2262,8 @@ function startDefence(){
   const chiefs = [[2,'hero','The Raider Chief is here with a raptor!'],[4,'ranger','A Raider Ranger flies in with a dragon!'],[6,'sage','A Dark Sage arrives with a cobra!'],[8,'iron','A Raider Warlord stomps in with a T-rex!']].filter(c => H_ >= c[0]);
   chiefs.forEach(([,k,msg], i) => { const [x,y] = edge(side + i); queue.push({t:k, x, y, at: 8 + i*10, lv: Math.min(MAXLV, H_ + 1), pet:HEROES[k].pet, chief:msg}); });
   queue.sort((a,b) => a.at - b.at);
-  warnAt = 0; closeSheet(); makeBattle('defend', S.b, {name:'Your village', queue}); banner('Raiders attack!'); sfx('horn');
+  warnAt = 0; closeSheet(); const fromId = S.world ? (worldEnsure(), S.raidFrom) : null, from = fromId != null && siteById(fromId);
+  makeBattle('defend', S.b, {name:'Your village', queue}); BT.from = from ? from.id : null; banner(from ? 'Raiders from ' + from.name + '!' : 'Raiders attack!'); sfx('horn');
   // The heroes' pets live at the Hero Camp and rush out to defend the village by themselves.
   const camp = S.b.find(b => b.t==='camp');
   postGuards(false);
@@ -2272,9 +2276,9 @@ function endBattle(){
   for (const t of TORDER) S.army[t] = S.army[t] || 0;
   let html;
   if (BT.mode==='raid'){
-    let frac = BT.pct/100, note = '', won = null;
+    let frac = BT.pct/100, note = '', won = null, wonBack = false;
     const site = BT.kind==='site' && siteById(BT.slot);
-    if (site && !site.own){ frac = Math.max(0, BT.pct/100 - (site.taken||0)); site.taken = Math.max(site.taken||0, BT.pct/100); if (BT.stars >= 2){ conquer(site); won = site; } }
+    if (site && !site.own){ frac = Math.max(0, BT.pct/100 - (site.taken||0)); site.taken = Math.max(site.taken||0, BT.pct/100); if (BT.stars >= 2){ wonBack = conquer(site); won = site; } }
     if (BT.kind==='camp'){ const best = S.camp[BT.slot] || {s:0, p:0}; frac = Math.max(0, BT.pct - best.p)/100; if (BT.pct > best.p && best.p) note = 'New best!'; else if (best.p && BT.pct <= best.p) note = 'Beat your best score to win more loot here.'; S.camp[BT.slot] = {s:Math.max(best.s, BT.stars), p:Math.max(best.p, BT.pct)}; }
     const gg = give('g', Math.round(BT.loot.g*frac)), ff = give('f', Math.round(BT.loot.f*frac));
     let dt = 0; if (BT.kind!=='camp'){ dt = BT.stars ? BT.stars*8 + (BT.L - hallLv())*3 : -4; S.tro = Math.max(0, S.tro + dt); if (BT.kind==='rival') S.targets[BT.slot] = {L: BT.L, seed: Math.floor(Math.random()*1e9)}; }
@@ -2282,17 +2286,19 @@ function endBattle(){
     const unlocked = BT.kind==='camp' && BT.stars && BT.slot < CAMPS.length-1 && !(S.camp[BT.slot+1]) ? `<p><b>${esc(CAMPS[BT.slot+1].n)}</b> is now open!</p>` : '';
     html = `<div class="result"><h2 style="justify-content:center">${BT.stars ? 'Victory!' : 'Raid failed'}</h2>${starHTML(BT.stars)}
       <p>You wrecked <b>${BT.pct}%</b> of ${esc(BT.name)}. ${note}</p><p><span style="color:var(--gold)">+${fmt(gg)} gold</span> · <span style="color:var(--food)">+${fmt(ff)} food</span>${BT.kind!=='camp' ? ` · ${dt>=0?'+':''}${dt} trophies` : ''}</p>${unlocked}
-      ${won ? `<p style="font-size:22px;color:var(--gold)">🏳️ You conquered <b>${esc(won.name)}</b>! It is part of your empire now.</p><p class="label">Travel there any time from the World map to live in it and grow it.</p>` : site && BT.stars < 2 ? `<p class="label">Wreck the Great Hall and half the village (2 stars) to conquer it.</p>` : ''}
+      ${won ? `<p style="font-size:22px;color:var(--gold)">${wonBack ? `🏳️ You won back <b>${esc(won.name)}</b>, with all your buildings!` : `🏳️ You conquered <b>${esc(won.name)}</b>! It is part of your empire now.`}</p><p class="label">Travel there any time from the World map to live in it and grow it.</p>` : site && BT.stars < 2 ? `<p class="label">Wreck the Great Hall and half the village (2 stars) to conquer it.</p>` : ''}
       ${Object.keys(back).length ? `<p class="label">Troops who made it home rejoin your army. The Captain always comes home.</p>` : ''}<div class="row2" style="justify-content:center;flex-wrap:wrap">${won ? `<button class="btn blue" id="okmove" style="width:auto">🏠 Move into ${esc(won.name)}</button>` : ''}${site ? '<button class="btn" id="okmap" style="width:auto">🗺️ World map</button>' : ''}<button class="btn gold" id="okres" style="width:auto">Back to the village</button></div></div>`;
     sfx(BT.stars ? 'win' : 'hit');
   } else {
     const held = BT.pct < 50, lossF = BT.pct/100*.25, lg = Math.round(Math.max(0, S.g - safeGold())*lossF), lf = Math.round(S.f*lossF);
     S.g -= lg; S.f -= lf; const bonus = give('g', BT.kills*10 + (held ? 250*hallLv() : 0)); const dug = digGraves(BT.fallen || []);
     const dt = held ? 8 : -5; S.tro = Math.max(0, S.tro + dt); if (held) S.defs++;
+    const taken = !held && BT.stars >= 2 && S.world ? loseVillage(BT.from) : null; if (S.world) S.raidFrom = null;
     html = `<div class="result"><h2 style="justify-content:center">${held ? 'Village saved!' : 'The raiders got in'}</h2>${starHTML(BT.stars)}
       <p>The raiders wrecked <b>${BT.pct}%</b> of your village, and <b>${BT.kills}</b> of them were beaten.${dug ? ` ${dug} ${dug===1 ? 'grave has' : 'graves have'} appeared where they fell.` : ''}</p>
       <p>${lg||lf ? `Stolen: <span style="color:var(--gold)">${fmt(lg)} gold</span>, <span style="color:var(--food)">${fmt(lf)} food</span> · ` : ''}Reward: <span style="color:var(--gold)">+${fmt(bonus)} gold</span> · ${dt>=0?'+':''}${dt} trophies</p>
-      <p class="label">Everything is rebuilt for free. Upgrade defences and add walls to do better next time.</p><button class="btn gold" id="okres">Back to the village</button></div>`;
+      ${taken ? `<p style="font-size:21px;color:#ffb0a0">😱 The raiders from <b>${esc(taken.lost.by)}</b> have taken over <b>${esc(taken.lost.name)}</b>!</p><p>You have moved to <b>${esc(taken.dest.name)}</b>. Find ${esc(taken.lost.name)} on the World map and <b>win it back</b>!</p>` : `<p class="label">Everything is rebuilt for free. Upgrade defences and add walls to do better next time.${S.world && ownedCount() > 1 ? ' If raiders wreck your Great Hall and half the village, they take it over!' : ''}</p>`}
+      <div class="row2" style="justify-content:center;flex-wrap:wrap">${taken ? '<button class="btn" id="okmap" style="width:auto">🗺️ World map</button>' : ''}<button class="btn gold" id="okres" style="width:auto">Back to the village</button></div></div>`;
     S.raidAt = Date.now() + (240 + Math.random()*120)*1000; sfx(held ? 'win' : 'hit');
   }
   save();
@@ -2365,7 +2371,7 @@ function renderSides(force){
     L.innerHTML = `<div class="plank"><div class="agetag">${AGES[hallLv()].n}${ownedCount() > 1 && hereSite() ? ' · ' + esc(hereSite().name) : ''}</div>${resRow('g', S.g, capOf('g'), 'var(--gold)')}${resRow('f', S.f, cap(), 'var(--food)')}
       <div class="res"><span class="ico t"></span><span class="v">${S.tro}</span><span class="cap">trophies</span></div>
       <div class="res"><span class="ico a"></span><span class="v">${armyUsed()}</span><span class="cap">/ ${armyCap()} army</span></div></div>
-      <div class="plank raidcard ${due?'hot':''}"><div class="label">${due ? 'Raiders are here!' : 'Raiders arrive in'}</div><div class="big">${due ? 'Defend!' : raidText()}</div></div>`;
+      <div class="plank raidcard ${due?'hot':''}"><div class="label">${due ? 'Raiders are here!' : 'Raiders arrive in'}${S.world && siteById(S.raidFrom) && !siteById(S.raidFrom).own ? `<br>from ${esc(siteById(S.raidFrom).name)}` : ''}</div><div class="big">${due ? 'Defend!' : raidText()}</div></div>`;
     if (!doR) {} else if (placing){
       R.innerHTML = `<div class="plank" style="text-align:center"><h3>${placing.move ? 'Moving' : 'Placing'} ${BD[placing.t].n}</h3><p class="label">${placing.t==='wall' && !placing.move ? 'Drag across the grass to lay walls.' : 'Drag to where you want it, then let go.'}</p></div>
         <button class="btn small" id="b-done">${placing.t==='wall' && !placing.move ? 'Done' : 'Cancel'}</button>`;
@@ -2539,10 +2545,22 @@ function worldEnsure(){
   for (const s of rivals()){
     if (s.upAt && now >= s.upAt){ if (s.newb) s.newb = false; else { s.L = Math.min(MAXLV, s.L + 1); s.taken = 0; } s.upAt = 0; s.upFrom = 0; s.restAt = now + (8 + Math.random()*17)*60000; }
     const cap = Math.min(MAXLV, H_ + (Math.hypot(s.x-WW/2, s.y-WH/2) > 600 ? 2 : 1));
-    if (!s.upAt && s.L < cap && now >= (s.restAt || 0)){ s.upFrom = now; s.upAt = now + (5 + s.L*2)*60000*(.7 + Math.random()*.6); }
+    if (!s.lost && !s.upAt && s.L < cap && now >= (s.restAt || 0)){ s.upFrom = now; s.upAt = now + (5 + s.L*2)*60000*(.7 + Math.random()*.6); }
   }
+  if (!siteById(S.raidFrom) || siteById(S.raidFrom).own || siteById(S.raidFrom).newb) S.raidFrom = raiderHome();
   let n = 0; while (rivals().length < want && now >= S.world.nextAt && n++ < 20){ foundSite(Math.max(S.world.nextAt, now - 60000), false); S.world.nextAt += 120000; }
   if (rivals().length >= want) S.world.nextAt = Math.max(S.world.nextAt, now + 120000);
+}
+// Raiders always come from a real rival village, usually one near where you live.
+function raiderHome(){ const h = hereSite() || {x:WW/2, y:WH/2}, rs = S.world.sites.filter(s => !s.own && !s.newb && !s.lost); if (!rs.length) return null;
+  rs.sort((a, b) => Math.hypot(a.x-h.x, a.y-h.y) - Math.hypot(b.x-h.x, b.y-h.y)); return rs[rint(Math.min(3, rs.length))].id; }
+// Raiders who wreck the Great Hall and half of one of your villages take it over, as long as you have another village to go to.
+function loseVillage(byId){
+  const lost = hereSite(), by = siteById(byId); if (!lost || ownedCount() < 2) return null;
+  const dest = ownSites().filter(s => s.id !== lost.id).sort((a, b) => (b.home?1:0) - (a.home?1:0) || siteHall(b) - siteHall(a))[0];
+  if (!dest || !moveTo(dest.id)) return null;
+  lost.own = false; lost.lost = true; lost.by = by ? by.name : 'Raiders'; lost.L = lost.hl || 1; lost.seed = lost.seed || 1 + rint(1e9); lost.taken = 0;
+  delete lost.left; S.st.lostV = (S.st.lostV||0) + 1; return {lost, dest};
 }
 function uniqueName(){ const used = new Set(S.world.sites.map(s => s.name)); let n; for (let k = 0; k < 50; k++){ n = NAMES1[rint(NAMES1.length)] + NAMES2[rint(NAMES2.length)]; if (!used.has(n)) break; } return n; }
 function foundSite(at, ready){
@@ -2572,9 +2590,12 @@ function moveTo(id){
   save(); layout(); renderSides(true); return true;
 }
 function conquer(s){
-  const v = genVillage(s.L, s.seed);
-  s.own = true; s.b = v.bs.map((b, i) => ({id:i+1, t:b.t, lv:b.lv, x:b.x, y:b.y, acc:0})); s.nid = s.b.length + 1; s.obs = []; s.hl = s.L; s.left = Date.now();
-  for (const k of ['newb','upAt','upFrom','restAt','taken']) delete s[k];
+  const back = s.lost && s.b, v = back ? null : genVillage(s.L, s.seed);
+  s.own = true; s.b = back ? s.b : v.bs.map((b, i) => ({id:i+1, t:b.t, lv:b.lv, x:b.x, y:b.y, acc:0})); s.nid = s.b.length + 1; s.obs = []; s.hl = s.L; s.left = Date.now();
+  for (const k of ['newb','upAt','upFrom','restAt','taken','lost','by']) delete s[k];
+  if (back) S.st.wonBack = (S.st.wonBack||0) + 1;
+  if (S.raidFrom === s.id) S.raidFrom = null;
+  return !!back;
   S.st.conq = (S.st.conq||0) + 1;
 }
 
@@ -2716,7 +2737,8 @@ function drawWorld(dt){
   }
   // raiders heading for the village you live in
   const left = S.raidAt - now, here = hereSite();
-  if (here && left < 120000){ const a = (S.raidAt % 628)/100, d = clamp(left/120000, 0, 1)*320 + 46, bx = here.x + Math.cos(a)*d, by = here.y + Math.sin(a)*d*.7;
+  if (here && left < 120000){ const fr = siteById(S.raidFrom), q = clamp(left/120000, 0, 1), a = (S.raidAt % 628)/100;
+    const bx = fr ? here.x + (fr.x - here.x)*(.12 + q*.8) : here.x + Math.cos(a)*(q*320 + 46), by = fr ? here.y + (fr.y - here.y)*(.12 + q*.8) + 12 : here.y + Math.sin(a)*(q*320 + 46)*.7;
     for (let i = 0; i < 6; i++) tinyPerson(g, bx + (i%3)*9 - 9, by + Math.floor(i/3)*8, '#5a1010', t*10 + i, 1.15);
     g.fillStyle = '#d9442b'; g.fillRect(bx + 14, by - 26, 12, 8); g.fillStyle = '#3a2a1a'; g.fillRect(bx + 13, by - 26, 2, 26); }
   // your marching army
@@ -2731,8 +2753,8 @@ function drawWorld(dt){
   // name tags, in screen space so they stay readable
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.textAlign = 'center'; g.font = `15px "Lilita One", sans-serif`;
   for (const s of sites){ const [x, y] = toScr(s.x, s.y + 46); if (x < -80 || x > W + 80 || y < -40 || y > H + 40) continue;
-    const txt = s.newb ? 'New village' : `${s.name} · ${siteHall(s)}`, w = g.measureText(txt).width + 18;
-    g.fillStyle = s.own ? '#1d4f9aee' : s.newb ? '#5a4a2aee' : '#7c1e0eee'; g.beginPath(); g.roundRect(x - w/2, y - 11, w, 22, 11); g.fill();
+    const txt = s.newb ? 'New village' : s.lost ? `⚠️ ${s.name} · taken!` : `${s.name} · ${siteHall(s)}`, w = g.measureText(txt).width + 18;
+    g.fillStyle = s.own ? '#1d4f9aee' : s.newb ? '#5a4a2aee' : s.lost ? (Math.sin(t*4) > 0 ? '#c2410cee' : '#7c1e0eee') : '#7c1e0eee'; g.beginPath(); g.roundRect(x - w/2, y - 11, w, 22, 11); g.fill();
     g.fillStyle = '#fff'; g.fillText(txt, x, y + 5); }
 }
 function worldTop(){
@@ -2755,9 +2777,12 @@ function worldInfo(){
       <p class="label">${here ? 'You live here now. Raiders attack the village you live in.' : 'Part of your empire. Travel here to live in it and grow it. Gold, food and your army come with you.'}</p>
       <div class="row">${here ? '' : '<button class="btn blue" id="w-move">🏠 Travel &amp; live here</button>'}<button class="btn small plain" id="w-x">Close</button></div>`;
   } else {
-    const v = genVillage(s.L, s.seed), c = t => v.bs.filter(b => b.t === t).length, diff = s.L < H_ ? 'Easy' : s.L === H_ ? 'Fair fight' : 'Tough!';
+    const v = s.lost && s.b ? {bs: s.b, guards: genVillage(s.L, s.seed).guards, loot: genVillage(s.L, s.seed).loot} : genVillage(s.L, s.seed), c = t => v.bs.filter(b => b.t === t).length, diff = s.L < H_ ? 'Easy' : s.L === H_ ? 'Fair fight' : 'Tough!';
     const left = 1 - (s.taken || 0), defs = DEF.map(t => [t, c(t)]).filter(([, n]) => n).map(([t, n]) => `${n} ${BD[t].n.toLowerCase()}${n > 1 ? 's' : ''}`).join(' · ');
-    html = `<h3>⚔️ ${esc(s.name)}</h3><p class="label">${AGES[s.L].n} · Great Hall ${s.L} · <b>${diff}</b>${s.upAt ? ` · growing to level ${s.L+1} in ${cd(s.upAt)}` : ''}</p>
+    if (s.lost) html = `<h3>🏚️ ${esc(s.name)}</h3><p style="color:#ffb0a0;margin:4px 0">This was <b>your</b> village! Raiders from <b>${esc(s.by)}</b> took it over.</p><p class="label">${AGES[s.L].n} · Great Hall ${s.L} · ${defs} · 🛡️ ${v.guards.length} raiders guarding it</p>
+      <p class="label">⭐⭐ Wreck its Great Hall and half the village to <b>win it back</b>, with all your buildings!</p>
+      <div class="row"><button class="btn red" id="w-go">⚔️ Win it back!</button><button class="btn small plain" id="w-x">Close</button></div>`;
+    else html = `<h3>⚔️ ${esc(s.name)}</h3><p class="label">${AGES[s.L].n} · Great Hall ${s.L} · <b>${diff}</b>${s.upAt ? ` · growing to level ${s.L+1} in ${cd(s.upAt)}` : ''}</p>
       <p class="label">${defs} · ${c('wall')} walls · 🛡️ ${v.guards.length} defenders</p>
       <p><span style="color:var(--gold)">${fmt(v.loot.g*left)} gold</span> · <span style="color:var(--food)">${fmt(v.loot.f*left)} food</span> to win</p>
       <p class="label">⭐⭐ Wreck its Great Hall and half the village to <b>conquer it</b> and make it yours!</p>
@@ -2837,7 +2862,7 @@ function helpSheet(){
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack, in waves from more than one side. Storm Towers zap lightning through groups of raiders, Frost Towers slow them down, and Guard Posts send soldiers out to fight. Raider heroes lead them, each with a fierce beast: a Chief with a raptor from Hall 2, a Ranger with a dragon from Hall 4, a Dark Sage with a cobra from Hall 6 and a Warlord with a T-rex from Hall 8. Villages you attack have their own heroes and beasts too, from level 3. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
-   <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. Watch out: raiders come from real villages on the map, and if they wreck the Great Hall and half of a village you own, they take it over. Find it on the map and win it back! The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>
   <div class="card" style="margin-top:12px"><h3>Your save</h3>
    <p id="cloudst">${CLOUD.state==='synced' ? '☁️ Saved to your Claude account. Open Battle of Rage in the Claude app on any device, signed in to the same account, and your village is there.' : '📱 Saved on this device. To move your village to another device, copy the save code below and load it there.'}</p>
@@ -2846,7 +2871,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 15 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 16 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
