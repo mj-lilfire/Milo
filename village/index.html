@@ -2542,10 +2542,19 @@ function worldEnsure(){
   if (S.here == null || !hereSite()) S.here = 0;
   const H_ = empireHall(), want = clamp(8 + 2*H_, 10, 20);
   const rivals = () => S.world.sites.filter(s => !s.own);
+  // Villages build up one level at a time. A young village still growing towards its size
+  // builds quickly (a minute or two a level) so you can watch it go from huts to a big town.
   for (const s of rivals()){
-    if (s.upAt && now >= s.upAt){ if (s.newb) s.newb = false; else { s.L = Math.min(MAXLV, s.L + 1); s.taken = 0; } s.upAt = 0; s.upFrom = 0; s.restAt = now + (8 + Math.random()*17)*60000; }
     const cap = Math.min(MAXLV, H_ + (Math.hypot(s.x-WW/2, s.y-WH/2) > 600 ? 2 : 1));
-    if (!s.lost && !s.upAt && s.L < cap && now >= (s.restAt || 0)){ s.upFrom = now; s.upAt = now + (5 + s.L*2)*60000*(.7 + Math.random()*.6); }
+    for (let k = 0; k < 12; k++){
+      if (s.upAt && now >= s.upAt){ const end = s.upAt, young = s.aim && s.L < s.aim;
+        if (s.newb) s.newb = false; else { s.L = Math.min(MAXLV, s.L + 1); s.taken = 0; }
+        if (s.aim && s.L >= s.aim) delete s.aim;
+        s.upAt = 0; s.upFrom = 0; s.restAt = end + (young || s.aim ? 20000 + Math.random()*40000 : (8 + Math.random()*17)*60000); }
+      if (!s.lost && !s.upAt && s.L < cap && now >= (s.restAt || 0)){ const fast = s.aim && s.L < s.aim, from = Math.max(s.restAt || 0, now - 6*3600000);
+        s.upFrom = from; s.upAt = from + (fast ? (50 + s.L*25)*1000 : (5 + s.L*2)*60000)*(.7 + Math.random()*.6); }
+      if (!s.upAt || s.upAt > now) break;
+    }
   }
   if (!siteById(S.raidFrom) || siteById(S.raidFrom).own || siteById(S.raidFrom).newb) S.raidFrom = raiderHome();
   let n = 0; while (rivals().length < want && now >= S.world.nextAt && n++ < 20){ foundSite(Math.max(S.world.nextAt, now - 60000), false); S.world.nextAt += 120000; }
@@ -2574,7 +2583,9 @@ function foundSite(at, ready){
   const H_ = empireHall(), d = Math.hypot(x-WW/2, y-WH/2), r = Math.random;
   const L = clamp(H_ - 2 + Math.floor(d/330) + (r() < .5 ? 0 : 1), 1, Math.min(MAXLV, H_ + 2));
   const s = {id:S.world.nid++, x:Math.round(x), y:Math.round(y), L, seed:1 + rint(1e9), name: uniqueName(), taken:0, restAt: at + (5 + r()*20)*60000};
-  if (!ready){ s.newb = true; s.upFrom = at; s.upAt = at + 75000; }
+  // A brand-new village starts from nothing: a few tents, then a level 1 village that builds itself up.
+  if (!ready){ s.newb = true; s.upFrom = at; s.upAt = at + 75000; s.aim = s.L; s.L = 1; s.restAt = 0;
+    if (typeof mode !== 'undefined') setTimeout(() => toast(`🏕️ Settlers are building a new village: ${s.name}!`), 0); }
   sites.push(s); return s;
 }
 // Leave the village you live in and move into another of yours.
@@ -2782,7 +2793,7 @@ function worldInfo(){
     if (s.lost) html = `<h3>🏚️ ${esc(s.name)}</h3><p style="color:#ffb0a0;margin:4px 0">This was <b>your</b> village! Raiders from <b>${esc(s.by)}</b> took it over.</p><p class="label">${AGES[s.L].n} · Great Hall ${s.L} · ${defs} · 🛡️ ${v.guards.length} raiders guarding it</p>
       <p class="label">⭐⭐ Wreck its Great Hall and half the village to <b>win it back</b>, with all your buildings!</p>
       <div class="row"><button class="btn red" id="w-go">⚔️ Win it back!</button><button class="btn small plain" id="w-x">Close</button></div>`;
-    else html = `<h3>⚔️ ${esc(s.name)}</h3><p class="label">${AGES[s.L].n} · Great Hall ${s.L} · <b>${diff}</b>${s.upAt ? ` · growing to level ${s.L+1} in ${cd(s.upAt)}` : ''}</p>
+    else html = `<h3>⚔️ ${esc(s.name)}</h3><p class="label">${AGES[s.L].n} · Great Hall ${s.L} · <b>${diff}</b>${s.upAt ? ` · growing to level ${s.L+1} in ${cd(s.upAt)}` : ''}</p>${s.aim ? `<p class="label">🔨 A brand-new village, building itself up to level ${s.aim}. Attack it now while it's small!</p>` : ''}
       <p class="label">${defs} · ${c('wall')} walls · 🛡️ ${v.guards.length} defenders</p>
       <p><span style="color:var(--gold)">${fmt(v.loot.g*left)} gold</span> · <span style="color:var(--food)">${fmt(v.loot.f*left)} food</span> to win</p>
       <p class="label">⭐⭐ Wreck its Great Hall and half the village to <b>conquer it</b> and make it yours!</p>
@@ -2871,7 +2882,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 16 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 17 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
