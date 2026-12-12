@@ -164,6 +164,11 @@ const TD = {
   rider:  {n:'Raptor Rider', hp:320, dmg:34, rate:.8, range:.7, spd:3.4, house:4, cost:260, hall:3, tgt:'any', up:1.7, jump:true, ride:'raptor', d:'Rides a fast raptor that leaps right over walls.'},
   icemage:{n:'Ice Wizard', hp:130, dmg:45, rate:1.7, range:3.2,spd:1.5, house:4, cost:380, hall:4, tgt:'any', up:2, proj:'ice', splash:1, draw:'mage', look:{skin:'#f0d6c0', hair:'#e8f6ff', shirt:'#4aa8e0', pants:'#1e5a8a', beard:true, dress:false}, d:'Icy blasts that slow troops down and freeze defences for a moment.'},
   catapult:{n:'Catapult', hp:600, dmg:110,rate:3.6, range:6.5,spd:.9, house:6, cost:480, hall:5, tgt:'def', up:2.2, proj:'shell', splash:1, machine:true, d:'Hurls huge rocks at defences from far away. Slow and heavy.'},
+  ninja:  {n:'Ninja',   hp:95,  dmg:42, rate:.55, range:.6, spd:3.1, house:2, cost:110, hall:2, tgt:'any', up:1.4, jump:true, draw:'ninja', look:{skin:'#e8c0a0', hair:'#111118', shirt:'#1c1c26', pants:'#14141c', beard:false, long:false, dress:false}, d:'Super fast and sneaky. Flips right over walls and strikes quickly.'},
+  pirate: {n:'Pirate',  hp:190, dmg:24, rate:1,   range:2.5,spd:1.9, house:2, cost:120, hall:3, tgt:'any', up:1.5, proj:'ball', draw:'pirate', look:{skin:'#d8a070', hair:'#2a1a10', shirt:'#f2efe6', pants:'#6a3a1a', beard:true, long:true, dress:false}, d:'Fires a flintlock pistol from a little way off. Tough and salty!'},
+  balloon:{n:'Sky Balloon', hp:620, dmg:160, rate:2.8, range:.6, spd:1.1, house:5, cost:450, hall:4, tgt:'def', up:2.2, proj:'shell', splash:1.3, fly:true, special:true, d:'Floats over walls and drops big bombs on defences.'},
+  dragonrider:{n:'Dragon Rider', hp:720, dmg:56, rate:1.2, range:2.8, spd:2.4, house:6, cost:600, hall:5, tgt:'any', up:2.4, proj:'fire', splash:1, fly:true, ride:'dragon', d:'A knight on a flying dragon. Soars over everything breathing fire.'},
+  golem:  {n:'Stone Golem', hp:3300, dmg:90, rate:1.8, range:.9, spd:.8, house:10, cost:800, hall:5, tgt:'def', up:2.6, special:true, d:'A giant made of rock. Very slow but almost unstoppable. Smashes defences.'},
   hero:   {n:'Captain', hp:900, dmg:55, rate:1,   range:.8, spd:1.9, house:0, tgt:'any'},
   ranger: {n:'Ranger',  hp:520, dmg:42, rate:.75, range:4.2,spd:2.2, house:0, tgt:'any', proj:'arrow', draw:'archer', scale:1.18, look:{skin:'#e8b48a', hair:'#c0392b', shirt:'#2e7d32', pants:'#4a3a20', long:true, dress:false}},
   sage:   {n:'Sage',    hp:650, dmg:34, rate:1.2, range:3.2,spd:1.7, house:0, tgt:'any', proj:'fire', splash:1, draw:'mage', scale:1.15, look:{skin:'#f0d0b0', hair:'#ffffff', shirt:'#2f55c8', pants:'#22307a', beard:true, dress:false}},
@@ -173,7 +178,7 @@ const TD = {
   rex:    {n:'Rex',     hp:1400,dmg:62, rate:1.2,range:.8, spd:1.9, house:0, tgt:'def', pet:true, big:1.4},
   iron:   {n:'Ironheart',hp:2400,dmg:95, rate:1.6, range:.9, spd:1.25,house:0, tgt:'def', draw:'brute', scale:1.12, look:{skin:'#c9a07a', hair:'#2a1a10', shirt:'#6c7682', pants:'#3b3f47', beard:true, dress:false}},
 };
-const TORDER = ['warrior','archer','knight','sapper','brute','healer','mage','rider','icemage','catapult'];
+const TORDER = ['warrior','archer','knight','sapper','ninja','brute','pirate','healer','mage','rider','icemage','catapult','balloon','dragonrider','golem'];
 // Heroes live in the Hero Camp. Each joins once per battle and has one special power.
 const HEROES = {
   hero:   {hall:1, pet:'raptor', pd:'Fang the raptor is super fast and slashes anyone who comes near the Captain.', ab:'War Cry',      d:'A brave sword-fighter. War Cry heals troops nearby and makes them fight harder.'},
@@ -617,6 +622,43 @@ function drawTroop(c, k, x, y, h, o = {}){
     drawPerson(c, 'knight', x - dir*h*.04, y - h*.5 - bob, h*.62, {team:o.team || 'blue', dir, atk, flash:o.flash, look:o.look});
     return;
   }
+  if (k==='dragonrider'){ // knight sits on the dragon's back, high in the sky
+    const ph = h*.82, s = ph/10*1.25, z = 8.2 + Math.sin(performance.now()/1000*2.6 + x*.01)*.7;
+    drawPet(c, 'dragon', x, y, ph, {dir, atk, flash:o.flash, team});
+    drawPerson(c, 'knight', x - dir*.3*s, y - (z + .7)*s, h*.5, {team:o.team || 'blue', dir, atk, flash:o.flash, look:o.look});
+    return;
+  }
+  if (k==='balloon'){ // a patched hot-air balloon with a bomb basket
+    const s = h/10, fl = o.flash > 0, W = col => fl ? '#fff' : col, t = performance.now()/1000, z = 9 + Math.sin(t*1.8 + x*.02)*.6, sw = Math.sin(t*1.3 + x*.01)*.08;
+    c.save(); c.translate(x, y); c.lineCap = 'round';
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(0, 0, 2.8*s, 1*s, 0, 0, 7); c.fill();
+    c.translate(0, -z*s); c.rotate(sw);
+    c.strokeStyle = W('#5a3a1a'); c.lineWidth = .18*s; for (const rx of [-1.3, -.45, .45, 1.3]){ c.beginPath(); c.moveTo(rx*s, -.2*s); c.lineTo(rx*2.1*s, -3.2*s); c.stroke(); }
+    c.fillStyle = W('#8a5a2a'); rrect(c, -1.5*s, -.4*s, 3*s, 1.7*s, .3*s); c.fill(); c.fillStyle = W('#6a4018'); c.fillRect(-1.5*s, .3*s, 3*s, .25*s);
+    c.fillStyle = W('#2a2a2a'); c.beginPath(); c.arc(-.6*s, -.5*s, .55*s, 0, 7); c.fill(); c.beginPath(); c.arc(.6*s, -.55*s, .5*s, 0, 7); c.fill();
+    if (atk > 0 && atk < .7){ c.fillStyle = '#ffb347'; c.beginPath(); c.arc(0, (1.6 + atk*4)*s, .4*s, 0, 7); c.fill(); }
+    const g = c.createRadialGradient(-1.4*s, -7.4*s, .5*s, 0, -6*s, 4.6*s); g.addColorStop(0, W('#ffe9a0')); g.addColorStop(1, W('#e09a2a'));
+    c.fillStyle = g; c.beginPath(); c.moveTo(-1.2*s, -2.8*s); c.bezierCurveTo(-5.2*s, -5*s, -4.4*s, -10.6*s, 0, -10.6*s); c.bezierCurveTo(4.4*s, -10.6*s, 5.2*s, -5*s, 1.2*s, -2.8*s); c.closePath(); c.fill();
+    c.fillStyle = team; for (const [a, b] of [[-2.6, -1.3], [0, .7], [2.6, 1.3]]){ c.beginPath(); c.moveTo(-1.2*s*(a<0?1:a>0?-1:0) + a*.1*s, -2.8*s); c.quadraticCurveTo(a*1.15*s, -6.6*s, b*.6*s, -10.5*s); c.quadraticCurveTo(a*.85*s + .7*s, -6.6*s, a*.25*s + .5*s, -2.85*s); c.fill(); }
+    c.fillStyle = W('#a8661a'); c.fillRect(-1.25*s, -3.1*s, 2.5*s, .45*s);
+    c.restore(); return;
+  }
+  if (k==='golem'){ // a giant walking pile of mossy rocks with glowing eyes
+    const s = h/10*1.6, fl = o.flash > 0, W = col => fl ? '#fff' : col, ph = o.walk || 0, mv = o.moving ? 1 : 0, sw = Math.sin(ph*.6)*mv, bob = Math.abs(Math.cos(ph*.6))*mv*.25*s;
+    const rock = (col, rx, ry, w, hh, r = .35) => { c.fillStyle = W(col); rrect(c, (rx - w/2)*s, (ry - hh/2)*s, w*s, hh*s, r*s); c.fill(); };
+    c.save(); c.translate(x, y); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(0, 0, 3.4*s, 1.2*s, 0, 0, 7); c.fill();
+    c.scale(dir, 1); c.translate(0, -bob);
+    rock('#6a6660', -1.1 + sw*.5, -1.4, 1.5, 2.8); rock('#6a6660', 1.1 - sw*.5, -1.4, 1.5, 2.8);
+    rock('#7a766e', -2.6, -5.2 - sw*.4 - atk*.8, 1.3, 3.4); 
+    rock('#8a857c', 0, -5, 4.2, 4); rock('#959086', .2, -5.6, 2.8, 2.2, .5);
+    c.fillStyle = W('#5f8a3a'); c.beginPath(); c.ellipse(-1*s, -6.9*s, 1.1*s, .35*s, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(1.2*s, -3.4*s, .7*s, .25*s, 0, 0, 7); c.fill();
+    c.strokeStyle = W('#5a564f'); c.lineWidth = .15*s; c.beginPath(); c.moveTo(-.8*s, -4.2*s); c.lineTo(.2*s, -5*s); c.lineTo(.9*s, -4.4*s); c.stroke();
+    rock('#8a857c', .5, -8, 2.2, 1.8, .45);
+    c.fillStyle = fl ? '#fff' : (o.team==='red' ? '#ff5a3a' : '#5ad8ff'); c.shadowColor = c.fillStyle; c.shadowBlur = 6; c.fillRect(.6*s, -8.3*s, .45*s, .3*s); c.fillRect(1.25*s, -8.3*s, .4*s, .3*s); c.shadowBlur = 0;
+    rock('#7a766e', 2.6 + atk*.6, -5.2 + sw*.4 - atk*1.2, 1.4, 3.4);
+    c.fillStyle = team; c.fillRect(-.9*s, -4*s, 1.8*s, .45*s);
+    c.restore(); return;
+  }
   if (k==='catapult'){
     const s = h/10, fl = o.flash > 0, W = col => fl ? '#fff' : col, t = (o.walk||0);
     c.save(); c.translate(x, y); c.scale(dir, 1); c.lineCap = 'round';
@@ -694,7 +736,7 @@ function drawPerson(c, k, x, y, h, o = {}){
   circ(c, .85*u, hy-.15*u, .17*u, '#2a1a10');
   ln(c, .7*u, hy+.62*u, 1.05*u, hy+.55*u, .14*u, '#7a3a2a');
   if (k!=='brute' && k!=='hero' && k!=='warrior' && k!=='miner' && k!=='knight'){ c.fillStyle = k==='mage' ? '#e8e8e8' : L.hair; c.beginPath(); c.arc(.1*u, hy-.15*u, hr*1.05, Math.PI*.88, Math.PI*2.02); c.fill(); }
-  if ((L.beard && ['warrior','folk','farmer','miner','hero'].includes(k) && !L.dress) || k==='brute' || k==='mage'){
+  if ((L.beard && ['warrior','folk','farmer','miner','hero','pirate'].includes(k) && !L.dress) || k==='brute' || k==='mage'){
     c.fillStyle = k==='mage' ? '#eeeeee' : L.hair; c.beginPath(); c.arc(.35*u, hy+.35*u, hr*.95, .05, Math.PI*.95); c.lineTo(.35*u, hy+(k==='mage'?2.6:1.5)*u); c.fill();
   }
   // hats
@@ -704,6 +746,11 @@ function drawPerson(c, k, x, y, h, o = {}){
   if (k==='warrior'){ c.fillStyle = '#9aa3ae'; c.beginPath(); c.arc(.15*u, hy-.1*u, hr*1.12, Math.PI, 0); c.fill(); c.fillRect(-1.4*u, hy-.2*u, 3.1*u, .4*u); c.fillRect(.95*u, hy-.2*u, .3*u, 1*u); }
   if (k==='archer'){ c.fillStyle = fl ? '#fff' : tc ? tc[0] : '#4b8236'; c.beginPath(); c.arc(.05*u, hy-.1*u, hr*1.25, Math.PI*.95, Math.PI*1.95); c.fill(); }
   if (k==='hero'){ c.fillStyle = '#f2c94c'; c.beginPath(); c.arc(.15*u, hy-.1*u, hr*1.12, Math.PI, 0); c.fill(); c.fillStyle = '#d23a2a'; c.beginPath(); c.ellipse(-.4*u, hy-1.9*u, 1.2*u, .55*u, -.5, 0, 7); c.fill(); }
+  if (k==='ninja'){ circ(c, .15*u, hy, hr*1.08, fl ? '#fff' : '#1c1c26'); c.fillStyle = fl ? '#fff' : L.skin; rrect(c, .1*u, hy-.45*u, 1.45*u, .55*u, .25*u); c.fill(); circ(c, .95*u, hy-.18*u, .17*u, '#111');
+    c.fillStyle = fl ? '#fff' : '#d22a2a'; c.fillRect(-1.2*u, hy-.95*u, 2.7*u, .35*u); c.beginPath(); c.moveTo(-1.1*u, hy-.9*u); c.lineTo(-2.4*u, hy-.2*u + sw*.4*u); c.lineTo(-2.2*u, hy+.2*u + sw*.4*u); c.lineTo(-1*u, hy-.6*u); c.fill(); }
+  if (k==='pirate'){ c.fillStyle = fl ? '#fff' : '#d22a2a'; c.beginPath(); c.arc(.15*u, hy-.15*u, hr*1.08, Math.PI, 0); c.fill();
+    c.fillStyle = fl ? '#fff' : '#1a1a1a'; c.beginPath(); c.moveTo(-2.1*u, hy-.7*u); c.quadraticCurveTo(.15*u, hy-.2*u, 2.4*u, hy-.7*u); c.quadraticCurveTo(1.6*u, hy-2.9*u, .15*u, hy-2.6*u); c.quadraticCurveTo(-1.4*u, hy-2.9*u, -2.1*u, hy-.7*u); c.fill();
+    circ(c, .15*u, hy-1.6*u, .35*u, '#f4f0e6'); c.fillStyle = '#111'; rrect(c, .6*u, hy-.45*u, .6*u, .55*u, .2*u); c.fill(); ln(c, .9*u, hy-.2*u, -1*u, hy-.9*u, .12*u, '#111'); }
   if (k==='mage'){ c.fillStyle = fl ? '#fff' : tc ? tc[1] : '#5a3a9a'; c.beginPath(); c.ellipse(.15*u, hy-.75*u, 2.1*u, .5*u, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(-1.2*u, hy-.8*u); c.lineTo(1.5*u, hy-.8*u); c.lineTo(-.6*u, hy-4.2*u); c.fill(); circ(c, -.5*u, hy-4.1*u, .3*u, '#ffd84a'); }
   if (k==='sapper'){ c.fillStyle = '#6b4423'; c.beginPath(); c.arc(.15*u, hy-.1*u, hr*1.06, Math.PI, 0); c.fill(); circ(c, .75*u, hy-.55*u, .42*u, '#9fd3e8', '#3a2410', .2*u); }
   if (k==='farmer'){ c.fillStyle = '#e3c06a'; c.beginPath(); c.ellipse(.15*u, hy-.75*u, 2.4*u, .55*u, 0, 0, 7); c.fill(); rrect(c, -.9*u, hy-1.9*u, 2.1*u, 1.2*u, .5*u); c.fill(); c.fillStyle = '#a33a1c'; c.fillRect(-.9*u, hy-1.05*u, 2.1*u, .3*u); }
@@ -711,12 +758,14 @@ function drawPerson(c, k, x, y, h, o = {}){
   if (k==='kid' && L.long){ circ(c, -1.2*u, hy-.6*u, .5*u, '#e85a8a'); }
   // front arm and whatever it holds
   let a = 1.25 + sw*.55;
-  if (k==='warrior' || k==='brute' || k==='hero' || k==='miner' || k==='knight') a = atk > 0 ? -2.3 + atk*2.8 : 1.15 + sw*.5;
+  if (k==='warrior' || k==='brute' || k==='hero' || k==='miner' || k==='knight' || k==='ninja') a = atk > 0 ? -2.3 + atk*2.8 : 1.15 + sw*.5; if (k==='pirate') a = atk > 0 ? -.1 : 1.1 + sw*.4;
   if (k==='archer') a = atk > 0 ? -.05 : .35;
   if (k==='mage' || k==='farmer' || k==='healer') a = atk > 0 ? .2 + atk*.6 : .95;
   if (k==='sapper') a = -1.9;
   const sx = .55*u, sy = shY+.4*u, hx = sx + Math.cos(a)*2.6*u, hy2 = sy + Math.sin(a)*2.6*u;
   if (k==='warrior' || k==='hero' || k==='knight'){ const ba = a-1.35, len = k==='hero' ? 4.4*u : k==='knight' ? 4.2*u : 3.4*u; ln(c, hx, hy2, hx+Math.cos(ba)*len, hy2+Math.sin(ba)*len, (k==='warrior'?.5:.6)*u, '#e9edf2'); ln(c, hx+Math.cos(ba+1.57)*.8*u, hy2+Math.sin(ba+1.57)*.8*u, hx-Math.cos(ba+1.57)*.8*u, hy2-Math.sin(ba+1.57)*.8*u, .35*u, k==='hero' ? '#f2c94c' : '#6b4423'); }
+  if (k==='ninja'){ const ba = a-1.35; ln(c, hx, hy2, hx+Math.cos(ba)*2.7*u, hy2+Math.sin(ba)*2.7*u, .32*u, fl ? '#fff' : '#dfe6ee'); ln(c, hx - Math.cos(ba)*.5*u, hy2 - Math.sin(ba)*.5*u, hx + Math.cos(ba)*.3*u, hy2 + Math.sin(ba)*.3*u, .4*u, '#3a2a1a'); }
+  if (k==='pirate'){ const px = hx + Math.cos(a)*.3*u, py = hy2 + Math.sin(a)*.3*u; const pa = atk > 0 ? -.1 : .35; ln(c, px, py, px + Math.cos(pa)*1.7*u, py + Math.sin(pa)*1.7*u, .45*u, '#3a3a3a'); ln(c, hx, hy2, hx - .1*u, hy2 + .7*u, .45*u, '#6b4423'); if (atk > 0 && atk < .5) circ(c, px + Math.cos(pa)*2.1*u, py + Math.sin(pa)*2.1*u, .55*u, '#ffd84a'); }
   if (k==='brute'){ const ba = a-1.2; ln(c, hx, hy2, hx+Math.cos(ba)*4*u, hy2+Math.sin(ba)*4*u, .75*u, '#6b4423'); circ(c, hx+Math.cos(ba)*4.1*u, hy2+Math.sin(ba)*4.1*u, .95*u, '#7a5232'); }
   if (k==='miner'){ const ba = a-1.35; ln(c, hx, hy2, hx+Math.cos(ba)*3*u, hy2+Math.sin(ba)*3*u, .35*u, '#8a5a2b'); const px = hx+Math.cos(ba)*3*u, py = hy2+Math.sin(ba)*3*u; ln(c, px-Math.cos(ba+1.57)*1.2*u, py-Math.sin(ba+1.57)*1.2*u, px+Math.cos(ba+1.57)*1.2*u, py+Math.sin(ba+1.57)*1.2*u, .35*u, '#8a8f99'); }
   if (k==='archer'){ c.strokeStyle = '#7a4a1e'; c.lineWidth = .4*u; c.beginPath(); c.arc(hx-.6*u, hy2, 2.3*u, -1.15, 1.15); c.stroke(); ln(c, hx-.6*u+Math.cos(-1.15)*2.3*u, hy2+Math.sin(-1.15)*2.3*u, hx-(atk>0?1.6:.6)*u, hy2, .1*u, '#eee'); ln(c, hx-(atk>0?1.6:.6)*u, hy2, hx-.6*u+Math.cos(1.15)*2.3*u, hy2+Math.sin(1.15)*2.3*u, .1*u, '#eee'); if (atk>0) ln(c, hx-1.6*u, hy2, hx+1.8*u, hy2, .18*u, '#5b3a1e'); }
@@ -2260,13 +2309,13 @@ function drawBattle(){
     const td = TD[u.t];
     if (isHero(u.t)){ cx.globalAlpha = .55; cx.strokeStyle = blue ? '#ffd84a' : '#ff4a4a'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(px, py, MV.tw*.4, MV.th*.4, 0, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
     if (u.slow > 0){ cx.globalAlpha = .3; circ(cx, px, py-h*.4, h*.5, '#9ad8ff'); cx.globalAlpha = 1; }
-    if (td.ride || td.machine){ drawTroop(cx, u.t, px, py, h*(td.machine ? 1.1 : 1), {team: blue ? 'blue' : 'red', dir:u.dir, moving:u.moving, walk:u.walk, atk: u.atkT > 0 ? 1 - u.atkT/.3 : 0, flash:u.flash, look:u.look}); continue; }
+    if (td.ride || td.machine || td.special){ drawTroop(cx, u.t, px, py, h*(td.machine ? 1.1 : 1), {team: blue ? 'blue' : 'red', dir:u.dir, moving:u.moving, walk:u.walk, atk: u.atkT > 0 ? 1 - u.atkT/.3 : 0, flash:u.flash, look:u.look}); continue; }
     if (td.pet){ drawPet(cx, u.t, px, py, h, {dir:u.dir, moving:u.moving, walk:u.walk, atk: u.atkT > 0 ? 1 - u.atkT/.3 : 0, flash:u.flash, team: blue ? '#3478d4' : '#c8402a'}); continue; }
     drawPerson(cx, td.draw || u.t, px, py, h*(td.scale||1)*(u.chief ? 1.2 : 1), {team: td.look ? null : (blue ? 'blue' : 'red'), dir:u.dir, moving:u.moving, walk:u.walk, atk: u.atkT > 0 ? 1 - u.atkT/.3 : 0, flash:u.flash, look:u.look});
     if (u.shield > 0){ cx.globalAlpha = .3 + .1*Math.sin(now/120); circ(cx, px, py-h*.5, h*.62, '#7fd6ff'); cx.globalAlpha = .8; circ(cx, px, py-h*.5, h*.62, null, '#bfeaff', 2); cx.globalAlpha = 1; }
   }
   for (const b of BT.bs) if (!b.dead && b.hp < b.max){ const [bx,by] = P(MV,b.x+b.s/2,b.y+b.s/2,hgt(b.t)+.35), w = Math.max(26, b.s*MV.tw*.45); bar(cx, bx-w/2, by, w, b.hp/b.max, b.t==='wall' ? '#ccc' : '#6fdc4a'); }
-  for (const u of BT.us) if (u.hp < u.max){ const big = (u.t==='brute' || u.t==='iron') ? 1.5 : isHero(u.t) ? 1.2 : 1, [px,py] = P(MV,u.x,u.y), w = MV.tw*.5; bar(cx, px-w/2, py-h*big*1.08-6, w, u.hp/u.max, (u.team==='a')===blueA ? '#5aa2f2' : '#ff6b4a'); }
+  for (const u of BT.us) if (u.hp < u.max){ const big = (u.t==='brute' || u.t==='iron') ? 1.5 : u.t==='golem' ? 1.75 : (u.t==='balloon' || u.t==='dragonrider') ? 2.1 : isHero(u.t) ? 1.2 : 1, [px,py] = P(MV,u.x,u.y), w = MV.tw*.5; bar(cx, px-w/2, py-h*big*1.08-6, w, u.hp/u.max, (u.team==='a')===blueA ? '#5aa2f2' : '#ff6b4a'); }
   for (const p of BT.ps){
     const f = Math.min(1, p.t/p.dur), z = p.z0 + (p.z1-p.z0)*f + (p.k==='shell' ? Math.sin(f*Math.PI)*3.5 : p.k==='arrow' ? Math.sin(f*Math.PI)*.5 : 0), [px,py] = P(MV,p.x,p.y,z);
     if (p.team==='b' && DRAW_AGE>=4 && (p.k==='arrow' || p.k==='spear' || p.k==='ball')){ const [qx,qy] = P(MV,p.sx,p.sy,p.z0), [tx,ty] = P(MV,p.tx,p.ty,p.z1), a = Math.atan2(ty-qy, tx-qx), L = MV.tw*(p.k==='arrow' ? .5 : .8);
@@ -2361,7 +2410,7 @@ function startDefence(){
   // Raiders are tough: a big band at your Great Hall's level or above, coming in waves from more than one side,
   // led by Raider Chiefs who bring their own fierce beasts.
   const H_ = hallLv(); let budget = 10 + H_*11 + Math.min(60, Math.floor(S.tro/20));
-  const kinds = ['warrior','archer','knight'].concat(H_>=2 ? ['sapper','brute','mage'] : [], H_>=3 ? ['healer','rider'] : [], H_>=4 ? ['icemage'] : [], H_>=5 ? ['catapult'] : []);
+  const kinds = ['warrior','archer','knight'].concat(H_>=2 ? ['sapper','brute','mage'] : [], H_>=2 ? ['ninja'] : [], H_>=3 ? ['healer','rider','pirate'] : [], H_>=4 ? ['icemage','balloon'] : [], H_>=5 ? ['catapult','dragonrider','golem'] : []);
   const r = Math.random, side = Math.floor(r()*4), queue = [], lv = Math.min(MAXLV, H_ + (H_>=3 ? 1 : 0));
   const waves = H_ >= 4 ? 3 : 2, per = budget/waves, edge = sd => { const along = 2 + r()*(COLS-4), off = .4 + r()*1.2; return [[along,off],[COLS-off,along],[along,COLS-off],[off,along]][sd%4]; };
   let t = 2.5;
@@ -2526,7 +2575,7 @@ function renderSides(force){
 }
 let lastBB = 0; function layoutIfMoved(){ const L = $('#side-l').getBoundingClientRect().bottom, R = $('#side-r').getBoundingClientRect().top; if (Math.abs(L*1000+R - lastBB) > .5){ lastBB = L*1000+R; layout(); } }
 function paintMinis(root){
-  root.querySelectorAll('canvas[data-u]').forEach(c => { const g = c.getContext('2d'), k = c.dataset.u; g.clearRect(0,0,c.width,c.height); const td = TD[k] || {}; if (td.ride || td.machine){ drawTroop(g, k, c.width*.5, c.height*.93, c.height*(td.machine ? .62 : .66), {team:'blue', dir:1, look:personLook(k.length*7)}); return; } if (c.dataset.pet) drawPet(g, c.dataset.pet, c.width*.68, c.height*.93, c.height*.6, {dir:-1}); drawPerson(g, td.draw || k, c.dataset.pet ? c.width*.4 : c.width*.48, c.height*.93, c.height*((td.draw||k)==='brute' ? .58 : isHero(k) ? .7 : .8), {team: td.look ? null : 'blue', look: td.look || personLook(k.length*7), dir:1}); });
+  root.querySelectorAll('canvas[data-u]').forEach(c => { const g = c.getContext('2d'), k = c.dataset.u; g.clearRect(0,0,c.width,c.height); const td = TD[k] || {}; if (td.ride || td.machine || td.special){ const fly = k==='balloon' ? .66 : k==='dragonrider' ? .95 : k==='golem' ? .85 : 1; drawTroop(g, k, c.width*.5, c.height*.93, c.height*(td.machine ? .62 : .66)*fly, {team:'blue', dir:1, look:personLook(k.length*7)}); return; } if (c.dataset.pet) drawPet(g, c.dataset.pet, c.width*.68, c.height*.93, c.height*.6, {dir:-1}); drawPerson(g, td.draw || k, c.dataset.pet ? c.width*.4 : c.width*.48, c.height*.93, c.height*((td.draw||k)==='brute' ? .58 : isHero(k) ? .7 : .8), {team: td.look ? null : 'blue', look: td.look || personLook(k.length*7), dir:1}); });
   root.querySelectorAll('canvas[data-v]').forEach(c => { const g = c.getContext('2d'), k = c.dataset.v; g.clearRect(0,0,c.width,c.height); drawPerson(g, k, c.width*.5, c.height*.93, c.height*.8, {look:personLook(k.length*11), dir:1}); });
   root.querySelectorAll('canvas[data-p]').forEach(c => { const g = c.getContext('2d'); g.clearRect(0,0,c.width,c.height); drawPotion(g, c.dataset.p, c.width/2, c.height/2, c.width*.9); });
   root.querySelectorAll('canvas[data-b]').forEach(c => { const g = c.getContext('2d'), t = c.dataset.b, s = BD[t].s, h = hgt(t), w = c.width, hh = c.height, tw = Math.min(w*.8/s, hh*.82/(s/2 + .6*h)), V = {tw, th:tw/2, zs:tw*.6, ox:w/2, oy:0}; V.oy = (hh - (s*tw/2 + .6*h*tw))/2 + .6*h*tw; g.clearRect(0,0,w,hh); drawBuilding(g, V, t, 1, 0, 0); });
@@ -3083,6 +3132,7 @@ function helpSheet(){
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="dragonrider"></canvas><h3>New troops</h3><p>Open <b>Army</b> to train them. 🥷 <b>Ninjas</b> (Hall 2) flip over walls. 🏴‍☠️ <b>Pirates</b> (Hall 3) shoot pistols. 🎈 <b>Sky Balloons</b> (Hall 4) float over walls and bomb defences. 🐉 <b>Dragon Riders</b> and 🗿 <b>Stone Golems</b> (Hall 5) are the mightiest of all. Raiders bring them too!</p></div>
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack, in waves from more than one side. Storm Towers zap lightning through groups of raiders, Frost Towers slow them down, and Guard Posts send soldiers out to fight. Raider heroes lead them, each with a fierce beast: a Chief with a raptor from Hall 2, a Ranger with a dragon from Hall 4, a Dark Sage with a cobra from Hall 6 and a Warlord with a T-rex from Hall 8. Villages you attack have their own heroes and beasts too, from level 3. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. Watch out: raiders come from real villages on the map, and if they wreck the Great Hall and half of a village you own, they take it over. Find it on the map and win it back! Pirate ship bases sail around the sea too: they carry extra loot, and you can conquer one and live on board. The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>
@@ -3094,7 +3144,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 21 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 22 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
