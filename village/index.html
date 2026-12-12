@@ -2507,7 +2507,7 @@ function armySheet(){
 // over time; you march your army to them across the map, and a village whose
 // Great Hall falls along with half its buildings (2 stars) joins your empire.
 // You can travel to any of your villages, live there and grow it.
-const WW = 2000, WH = 1400;
+const WW = 2600, WH = 1800;   // older worlds (2000 × 1400) are moved to the middle of the bigger sea
 const WORLD = {open:false, sel:null, march:null, ter:null, icons:{}, roads:null, roadKey:'', t:0, ptr:new Map(), cam:{x:WW/2, y:WH/2, z:1}, tick:0, cv:null, g:null, pan:null};
 const siteById = id => S.world && S.world.sites.find(s => s.id === id);
 const hereSite = () => siteById(S.here);
@@ -2526,20 +2526,42 @@ function noise2(seed){
 }
 let NZ1 = null, NZ2 = null, NZseed = -1;
 function wNoise(){ if (NZseed !== S.world.seed){ NZseed = S.world.seed; NZ1 = noise2(S.world.seed % 100000); NZ2 = noise2((S.world.seed >> 7) % 100000 + 3); } }
+// The world is a group of islands: a big main island in the middle and smaller ones all around it.
+function makeIslands(){
+  const r = rng(S.world.seed % 7919 + 11), isl = [{x:WW/2, y:WH/2, rx:620 + r()*60, ry:430 + r()*40}], main = isl[0];
+  for (let k = 0; k < 400 && isl.length < 11; k++){
+    const rx = 120 + r()*170, ry = rx*(.65 + r()*.3), x = 60 + rx*.7 + r()*(WW - 120 - rx*1.4), y = 60 + ry*.7 + r()*(WH - 120 - ry*1.4);
+    if (Math.hypot((x-main.x)/(main.rx + rx + 70), (y-main.y)/(main.ry + ry + 70)) < 1) continue;
+    if (isl.slice(1).some(o => Math.hypot(o.x-x, o.y-y) < (o.rx + rx)*1.05 + 50)) continue;
+    isl.push({x:Math.round(x), y:Math.round(y), rx:Math.round(rx), ry:Math.round(ry)});
+  }
+  // a few tiny islets for fun
+  for (let k = 0; k < 200 && isl.length < 16; k++){ const x = 80 + r()*(WW-160), y = 80 + r()*(WH-160), rx = 45 + r()*35;
+    if (isl.every(o => Math.hypot((x-o.x)/(o.rx + rx + 60), (y-o.y)/(o.ry + rx + 60)) > 1)) isl.push({x:Math.round(x), y:Math.round(y), rx:Math.round(rx), ry:Math.round(rx*.75), tiny:1}); }
+  S.world.isl = isl;
+  // every village that is already on the map keeps dry land under it
+  for (const s of S.world.sites) if (wHeight(s.x, s.y) < .26 || wHeight(s.x+35, s.y) < .24 || wHeight(s.x-35, s.y) < .24) isl.push({x:s.x, y:s.y, rx:125, ry:95});
+}
 function wHeight(x, y){ wNoise();
-  const m = NZ1(x/330, y/330), e = clamp(Math.min(x, WW-x, y, WH-y)/260, 0, 1), dh = Math.hypot(x-WW/2, y-WH/2);
-  const h = .4 + (m-.5)*1.05 - (1-e)*(1-e)*.75, f = clamp(1.4 - dh/260, 0, 1); return h*(1-f) + .38*f; }
+  const m = NZ1(x/330, y/330), wx = x + (NZ2(x/160, y/160) - .5)*150, wy = y + (NZ2(x/160 + 40, y/160 + 40) - .5)*120;
+  let e = -1; for (const o of S.world.isl || []){ const d = Math.hypot((wx-o.x)/o.rx, (wy-o.y)/o.ry); const v = (1 - d)*(o.tiny ? 1.4 : o.rx < 300 ? 2.2 : 3); if (v > e) e = v; }
+  const c = clamp(e, -1, 1);
+  let h = c <= 0 ? .17 + .17*c : .17 + .23*c + (m-.5)*.95*c;
+  const dh = Math.hypot(x-WW/2, y-WH/2), f = clamp(1.4 - dh/260, 0, 1); return h*(1-f) + .38*f; }
+const wet = (x, y) => wHeight(x, y) < .2;
 const wForest = (x, y) => NZ2(x/170, y/170) > .57;
 const goodLand = (x, y) => { for (const [dx,dy] of [[0,0],[40,0],[-40,0],[0,30],[0,-30]]){ const h = wHeight(x+dx, y+dy); if (h < .25 || h > .56) return false; } return true; };
 
 function worldEnsure(){
   const now = Date.now();
   if (!S.world){
-    S.world = {seed: 1 + rint(1e9), sites:[], nid:1, nextAt:now + 90000};
-    S.world.sites.push({id:0, x:WW/2, y:WH/2, own:true, home:true, name:'Home Village'}); S.here = 0;
+    S.world = {seed: 1 + rint(1e9), sites:[], nid:1, nextAt:now + 90000, v:2};
+    S.world.sites.push({id:0, x:WW/2, y:WH/2, own:true, home:true, name:'Home Village'}); S.here = 0; makeIslands();
     for (let i = 0; i < 10; i++) foundSite(now, true);
   }
   if (S.here == null || !hereSite()) S.here = 0;
+  if (S.world.v !== 2){ S.world.v = 2; for (const s of S.world.sites){ if (s.x <= 2000 && s.y <= 1400){ s.x += (WW-2000)/2; s.y += (WH-1400)/2; } } delete S.world.isl; }
+  if (!S.world.isl) makeIslands();
   const H_ = empireHall(), want = clamp(8 + 2*H_, 10, 20);
   const rivals = () => S.world.sites.filter(s => !s.own);
   // Villages build up one level at a time. A young village still growing towards its size
@@ -2575,7 +2597,9 @@ function uniqueName(){ const used = new Set(S.world.sites.map(s => s.name)); let
 function foundSite(at, ready){
   const sites = S.world.sites; let x, y, ok = false;
   for (let k = 0; k < 400 && !ok; k++){
-    x = 130 + Math.random()*(WW-260); y = 120 + Math.random()*(WH-240);
+    const isl = (S.world.isl || []).filter((o, i) => i > 0 && !o.tiny && o.rx >= 120), o = isl.length && Math.random() < .5 ? isl[rint(isl.length)] : null;
+    if (o){ const a = Math.random()*6.28, d = Math.random()*.55; x = o.x + Math.cos(a)*o.rx*d; y = o.y + Math.sin(a)*o.ry*d; }
+    else { x = 130 + Math.random()*(WW-260); y = 120 + Math.random()*(WH-240); }
     const md = k < 200 ? 190 : k < 320 ? 150 : 120;
     ok = goodLand(x, y) && sites.every(s => Math.hypot(s.x-x, s.y-y) > md);
   }
@@ -2615,8 +2639,10 @@ function makeTerrain(){
   const sc = 2, w = WW/sc, h = WH/sc, small = document.createElement('canvas'); small.width = w; small.height = h;
   const sg = small.getContext('2d'), img = sg.createImageData(w, h), D = img.data;
   const mix = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+  const HS = new Float32Array(w*h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) HS[j*w + i] = wHeight(i*sc, j*sc);
+  const hAt = (i, j) => HS[clamp(j, 0, h-1)*w + clamp(i, 0, w-1)];
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){
-    const x = i*sc, y = j*sc, e = wHeight(x, y), sh = (wHeight(x-6, y-6) - wHeight(x+6, y+6))*5;
+    const x = i*sc, y = j*sc, e = HS[j*w + i], sh = (hAt(i-3, j-3) - hAt(i+3, j+3))*5;
     let c;
     if (e < .2) c = mix([24,78,120], [52,132,170], clamp((e-.02)/.18, 0, 1));
     else if (e < .235) c = [232,212,140];
@@ -2646,7 +2672,7 @@ function makeTerrain(){
       g.fillStyle = '#5e564c'; g.beginPath(); g.moveTo(x, y-s*1.15); g.lineTo(x+s, y); g.lineTo(x, y); g.fill();
       if (it.s > .85){ g.fillStyle = '#f4f6fa'; g.beginPath(); g.moveTo(x-s*.32, y-s*.78); g.lineTo(x, y-s*1.15); g.lineTo(x+s*.32, y-s*.78); g.lineTo(x+s*.12, y-s*.7); g.lineTo(x, y-s*.8); g.lineTo(x-s*.14, y-s*.7); g.fill(); } }
   }
-  WORLD.ter = ter; WORLD.terSeed = S.world.seed;
+  WORLD.ter = ter; WORLD.terSeed = S.world.seed + ':' + S.world.isl.length;
 }
 // A little picture of each village, drawn with the real buildings of its Age.
 function siteIcon(L, own){
@@ -2666,10 +2692,10 @@ function worldRoads(){
   const ss = S.world.sites.filter(s => !s.newb), key = ss.map(s => s.id).join(',');
   if (key === WORLD.roadKey) return WORLD.roads;
   const seen = new Set(), roads = [];
-  for (const a of ss){ ss.filter(b => b !== a).map(b => [b, Math.hypot(a.x-b.x, a.y-b.y)]).sort((p, q) => p[1]-q[1]).slice(0, 2).forEach(([b, d]) => {
-    const k = Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id); if (seen.has(k) || d > 650) return; seen.add(k);
+  for (const a of ss){ ss.filter(b => b !== a).map(b => [b, Math.hypot(a.x-b.x, a.y-b.y)]).sort((p, q) => p[1]-q[1]).slice(0, 2).forEach(([b, d], j) => {
+    const k = Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id); if (seen.has(k) || (j > 0 && d > 750)) return; seen.add(k);
     const mx = (a.x+b.x)/2, my = (a.y+b.y)/2, bend = (((a.id*7 + b.id*13) % 9) - 4)*.06;
-    roads.push({a, b, cx: mx - (b.y-a.y)*bend, cy: my + (b.x-a.x)*bend, len:d}); }); }
+    const rd = {a, b, cx: mx - (b.y-a.y)*bend, cy: my + (b.x-a.x)*bend, len:d}; rd.wet = []; for (let i = 0; i <= 30; i++){ const [px, py] = roadAt(rd, i/30); rd.wet.push(wet(px, py)); } roads.push(rd); }); }
   WORLD.roadKey = key; return WORLD.roads = roads;
 }
 const roadAt = (r, t) => { const u = 1-t; return [u*u*r.a.x + 2*u*t*r.cx + t*t*r.b.x, u*u*r.a.y + 2*u*t*r.cy + t*t*r.b.y]; };
@@ -2678,6 +2704,14 @@ function tinyPerson(g, x, y, col, ph, sz){ const s = sz || 1, bob = Math.abs(Mat
   g.fillStyle = '#3a2a1a'; g.fillRect(x-2*s + Math.sin(ph)*s, y-4*s, 1.5*s, 4*s); g.fillRect(x+.5*s - Math.sin(ph)*s, y-4*s, 1.5*s, 4*s);
   g.fillStyle = col; g.fillRect(x-2.5*s, y-9*s-bob, 5*s, 5.5*s);
   g.fillStyle = '#f0c8a0'; g.beginPath(); g.arc(x, y-11*s-bob, 2.2*s, 0, 6.3); g.fill(); }
+function drawBoat(g, x, y, dir, col, t, sz, crew){ const s = sz || 1, bob = Math.sin(t*3)*1.2*s;
+  g.fillStyle = '#ffffff55'; g.beginPath(); g.ellipse(x - dir*14*s, y + 2*s, 12*s, 2.5*s, 0, 0, 6.3); g.fill();
+  y += bob; g.fillStyle = '#6b4424'; g.beginPath(); g.moveTo(x - 13*s, y - 4*s); g.lineTo(x + 13*s, y - 4*s); g.lineTo(x + 9*s*dir*dir + (dir > 0 ? 0 : 0), y + 2*s); g.lineTo(x - 9*s, y + 2*s); g.closePath(); g.fill();
+  g.fillStyle = '#8a5a30'; g.fillRect(x - 13*s, y - 5*s, 26*s, 2*s);
+  g.strokeStyle = '#3a2410'; g.lineWidth = 1.5*s; g.beginPath(); g.moveTo(x, y - 5*s); g.lineTo(x, y - 26*s); g.stroke();
+  g.fillStyle = '#f4efe2'; g.beginPath(); g.moveTo(x + dir*1.5*s, y - 25*s); g.quadraticCurveTo(x + dir*13*s, y - 15*s, x + dir*1.5*s, y - 7*s); g.fill();
+  g.fillStyle = col; g.fillRect(x + (dir > 0 ? 1.5 : -7.5)*s, y - 17*s, 6*s, 3*s);
+  for (let i = 0; i < (crew || 0); i++){ g.fillStyle = '#f0c8a0'; g.beginPath(); g.arc(x - 9*s + i*4.5*s - (i >= 2 ? 0 : 0), y - 7*s, 1.6*s, 0, 6.3); g.fill(); g.fillStyle = col; g.fillRect(x - 10.5*s + i*4.5*s, y - 6*s, 3*s, 2*s); } }
 function drawFlag(g, x, y, col, t, crown){
   g.strokeStyle = '#3a2a1a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y-34); g.stroke();
   g.fillStyle = col; g.beginPath(); g.moveTo(x, y-34);
@@ -2714,7 +2748,7 @@ const toScr = (x, y) => [(x - WORLD.cam.x)*WORLD.cam.z + W/2, (y - WORLD.cam.y)*
 
 function drawWorld(dt){
   const g = WORLD.g, C = WORLD.cam, now = Date.now(); WORLD.t += dt; const t = WORLD.t;
-  if (!WORLD.ter || WORLD.terSeed !== S.world.seed) makeTerrain();
+  if (!WORLD.ter || WORLD.terSeed !== S.world.seed + ':' + S.world.isl.length) makeTerrain();
   if ((WORLD.tick -= dt) <= 0){ WORLD.tick = 1; worldEnsure(); worldTop(); if (WORLD.sel != null) worldInfo(); }
   const M = WORLD.march;
   if (M){ M.t += dt; const p = Math.min(1, M.t/M.dur), e = p*p*(3-2*p); M.x = M.x0 + (M.x1-M.x0)*e; M.y = M.y0 + (M.y1-M.y0)*e;
@@ -2724,14 +2758,16 @@ function drawWorld(dt){
   g.setTransform(DPR*C.z, 0, 0, DPR*C.z, DPR*(W/2 - C.x*C.z), DPR*(H/2 - C.y*C.z));
   g.drawImage(WORLD.ter, 0, 0);
   // sparkles on the sea
-  g.fillStyle = '#ffffff55'; for (let i = 0; i < 40; i++){ const x = (i*397) % WW, y = (i*631) % WH; if (wHeight(x, y) < .17){ const a = (Math.sin(t*1.5 + i) + 1)/2; g.globalAlpha = a*.6; g.fillRect(x, y, 10, 2); } } g.globalAlpha = 1;
+  g.fillStyle = '#ffffff55'; for (let i = 0; i < 90; i++){ const x = (i*397) % WW, y = (i*631) % WH; if (wHeight(x, y) < .17){ const a = (Math.sin(t*1.5 + i) + 1)/2; g.globalAlpha = a*.6; g.fillRect(x, y, 10, 2); } } g.globalAlpha = 1;
   // roads with travellers
   const roads = worldRoads();
   g.lineCap = 'round';
-  for (const r of roads){ g.strokeStyle = '#8a6a40'; g.lineWidth = 9; g.beginPath(); g.moveTo(r.a.x, r.a.y); g.quadraticCurveTo(r.cx, r.cy, r.b.x, r.b.y); g.stroke();
-    g.strokeStyle = '#d2b27a'; g.lineWidth = 5; g.stroke(); }
+  for (const r of roads) for (let i = 0; i < 30; i++){ const [x0, y0] = roadAt(r, i/30), [x1, y1] = roadAt(r, (i+1)/30);
+    if (r.wet[i] || r.wet[i+1]){ g.setLineDash([7, 9]); g.strokeStyle = '#ffffff99'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]); }
+    else { g.strokeStyle = '#8a6a40'; g.lineWidth = 9; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = '#d2b27a'; g.lineWidth = 5; g.stroke(); } }
   roads.forEach((r, i) => { const sp = 22/r.len, ph = (t*sp + i*.37) % 2, k = ph < 1 ? ph : 2-ph, [x, y] = roadAt(r, .08 + k*.84);
-    tinyPerson(g, x, y, ['#c0392b','#2f7fe0','#e6a91c','#6b3fb0'][i%4], t*8 + i, 1);
+    const col = ['#c0392b','#2f7fe0','#e6a91c','#6b3fb0'][i%4]; if (wet(x, y)){ drawBoat(g, x, y, ph < 1 ? 1 : -1, col, t + i, 1); return; }
+    tinyPerson(g, x, y, col, t*8 + i, 1);
     g.fillStyle = '#7a5232'; g.fillRect(x + (ph < 1 ? -14 : 6), y-7, 9, 6); g.fillStyle = '#3a2410'; g.beginPath(); g.arc(x + (ph < 1 ? -10 : 10), y, 2.3, 0, 6.3); g.fill(); });
   // villages, back to front
   const sites = [...S.world.sites].sort((a, b) => a.y - b.y), k = .82;
@@ -2753,7 +2789,8 @@ function drawWorld(dt){
     for (let i = 0; i < 6; i++) tinyPerson(g, bx + (i%3)*9 - 9, by + Math.floor(i/3)*8, '#5a1010', t*10 + i, 1.15);
     g.fillStyle = '#d9442b'; g.fillRect(bx + 14, by - 26, 12, 8); g.fillStyle = '#3a2a1a'; g.fillRect(bx + 13, by - 26, 2, 26); }
   // your marching army
-  if (M){ const ang = Math.atan2(M.y1 - M.y0, M.x1 - M.x0);
+  if (M && wet(M.x, M.y)){ drawBoat(g, M.x, M.y, M.x1 >= M.x0 ? 1 : -1, '#2f7fe0', t, 1.8, M.kind === 'army' ? 5 : 3); }
+  else if (M){ const ang = Math.atan2(M.y1 - M.y0, M.x1 - M.x0);
     for (let i = 0; i < 8; i++){ const bk = (i >> 1)*10 + 6, sd = (i & 1 ? 1 : -1)*5, x = M.x - Math.cos(ang)*bk - Math.sin(ang)*sd, y = M.y - Math.sin(ang)*bk + Math.cos(ang)*sd;
       tinyPerson(g, x, y, M.kind === 'army' ? '#2f7fe0' : '#c9a050', t*12 + i, 1.2); }
     drawFlag(g, M.x + 4, M.y, '#2f7fe0', t, false); }
@@ -2882,7 +2919,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 17 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 18 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
