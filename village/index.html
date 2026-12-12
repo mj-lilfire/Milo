@@ -267,7 +267,7 @@ function cloudSave(now){
     .catch(() => { CLOUD.state = 'offline'; })
     .finally(() => { CLOUD.busy = false; if (CLOUD.again){ CLOUD.again = false; cloudSave(); } });
 }
-// Cheat codes LEVEL6 to LEVEL10: every building in every village you own, and every troop, is set to that level.
+// Cheat codes LEVEL1 to LEVEL10: every building in every village you own, and every troop, is set to that level.
 function setEverything(L){
   L = clamp(L, 1, MAXLV); keepBackup();
   const up = list => { for (const b of list) if (!BD[b.t].deco){ b.lv = L; delete b.upAt; delete b.upFrom; } };
@@ -3248,7 +3248,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 29 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 30 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3261,8 +3261,8 @@ function helpSheet(){
   $('#bkload').onclick = async () => {
     const t = $('#bktext');
     if (/^RAG(E|ING)KINGS?$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))) t.value = SPECIAL_CODE; // the magic word for the special village
-    { const cw = t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^LEVEL(6|7|8|9|10|SIX|SEVEN|EIGHT|NINE|TEN)$/); // cheat codes LEVEL6 ... LEVEL10
-      if (cw){ t.value = ''; t.style.display = 'none'; setEverything({SIX:6, SEVEN:7, EIGHT:8, NINE:9, TEN:10}[cw[1]] || +cw[1]); return; } }
+    { const cw = t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^LEVEL(10|[1-9]|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN)$/); // cheat codes LEVEL1 ... LEVEL10
+      if (cw){ t.value = ''; t.style.display = 'none'; setEverything({ONE:1, TWO:2, THREE:3, FOUR:4, FIVE:5, SIX:6, SEVEN:7, EIGHT:8, NINE:9, TEN:10}[cw[1]] || +cw[1]); return; } }
     if (t.style.display !== 'block' || !t.value.trim() || t.value === lastCode){ t.style.display = 'block'; t.value = ''; t.scrollIntoView({block:'center', behavior:'smooth'}); t.focus(); toast('Paste a code in the box, then tap Load again'); return; }
     const d = await readCode(t.value);
     if (!d || !Array.isArray(d.b) || !d.b.some(b => b.t==='hall')){ toast('That code does not look right'); return; }
