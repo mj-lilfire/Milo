@@ -2609,7 +2609,29 @@ function wHeight(x, y){ wNoise();
 const wet = (x, y) => wHeight(x, y) < .2;
 const SHIPN = ['Black Gull','Sea Wolf','Storm Crow','Iron Shark','Red Kraken','Salty Dragon','Golden Hook','Thunder Wave','Grey Ghost','Sea Serpent','Jolly Barnacle','Mad Marlin'];
 const openSea = (x, y) => { if (!wet(x, y)) return false; for (let a = 0; a < 6.28; a += .4) if (!wet(x + Math.cos(a)*165, y + Math.sin(a)*125)) return false; return true; };
-function shipPos(s, now){ if (!s.ship) return; const a = s.ph + now/60000*s.spd; s.x = s.cx + Math.cos(a)*s.orb; s.y = s.cy + Math.sin(a)*s.orb*.7; s.dir = -Math.sin(a)*s.spd > 0 ? 1 : -1; }
+// Each pirate ship sails its own loop of open water between the islands, all the time.
+function clearSea(a, b){ const dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy), nx = -dy/L, ny = dx/L;
+  for (let d = 0; d <= L; d += 25){ const x = a[0] + dx*d/L, y = a[1] + dy*d/L; if (x < 90 || y < 90 || x > WW-90 || y > WH-90) return false; if (!wet(x, y) || !wet(x + nx*55, y + ny*55) || !wet(x - nx*55, y - ny*55)) return false; } return true; }
+function makeRoute(s){
+  const x0 = s.cx ?? s.x, y0 = s.cy ?? s.y;
+  for (let tries = 0; tries < 60; tries++){
+    const pts = [[x0, y0]];
+    for (let k = 0; k < 120 && pts.length < 6; k++){ const [px, py] = pts[pts.length-1], a = Math.random()*6.28, d = 280 + Math.random()*420, q = [px + Math.cos(a)*d, py + Math.sin(a)*d*.8];
+      if (clearSea([px, py], q) && pts.every(o => Math.hypot(o[0]-q[0], o[1]-q[1]) > 220)) pts.push(q); }
+    if (pts.length >= 4){ while (pts.length >= 3 && !clearSea(pts[pts.length-1], pts[0])) pts.pop(); }
+    if (pts.length >= 3){ s.route = pts.map(q => [Math.round(q[0]), Math.round(q[1])]); let per = 0; for (let i = 0; i < s.route.length; i++){ const a = s.route[i], b = s.route[(i+1) % s.route.length]; per += Math.hypot(b[0]-a[0], b[1]-a[1]); } s.per = Math.round(per); s.kn = 20 + Math.round(Math.random()*10); s.off = Math.random()*per; return true; }
+  }
+  // nowhere to go: just sail a wide circle
+  s.route = null; s.orb = 140; return false;
+}
+function shipPos(s, now){
+  if (!s.ship) return;
+  if (s.route === undefined) makeRoute(s);
+  if (!s.route){ const a = (s.ph || 0) + now/60000*(s.spd || .5)*2.5; s.x = s.cx + Math.cos(a)*s.orb; s.y = s.cy + Math.sin(a)*s.orb*.7; s.dir = -Math.sin(a) > 0 ? 1 : -1; return; }
+  let d = ((now/1000*s.kn + s.off) % s.per + s.per) % s.per;
+  for (let i = 0; i < s.route.length; i++){ const a = s.route[i], b = s.route[(i+1) % s.route.length], L = Math.hypot(b[0]-a[0], b[1]-a[1]);
+    if (d <= L){ const k = d/L; s.x = a[0] + (b[0]-a[0])*k; s.y = a[1] + (b[1]-a[1])*k; s.dir = b[0] >= a[0] ? 1 : -1; return; } d -= L; }
+}
 function foundShip(now){
   const sites = S.world.sites, used = new Set(sites.map(q => q.name));
   for (let k = 0; k < 500; k++){ const x = 160 + Math.random()*(WW-320), y = 150 + Math.random()*(WH-300);
@@ -2617,7 +2639,7 @@ function foundShip(now){
     const H_ = empireHall(), names = SHIPN.map(n => 'The ' + n).filter(n => !used.has(n)), r = Math.random;
     const s = {id:S.world.nid++, ship:true, cx:Math.round(x), cy:Math.round(y), orb:60 + Math.round(r()*40), ph:r()*6.28, spd:(r() < .5 ? -1 : 1)*(.35 + r()*.3),
       L: clamp(H_ - 1 + Math.floor(r()*3), 1, Math.min(MAXLV, H_ + 2)), seed:1 + rint(1e9), name: names.length ? names[rint(names.length)] : 'The Sea Base', taken:0, restAt: now + (10 + r()*20)*60000};
-    shipPos(s, now); sites.push(s); return s; }
+    makeRoute(s); shipPos(s, now); sites.push(s); return s; }
   return null;
 }
 const wForest = (x, y) => NZ2(x/170, y/170) > .57;
@@ -3013,7 +3035,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 19 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 20 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
