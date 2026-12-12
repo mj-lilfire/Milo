@@ -440,6 +440,7 @@ function catchUp(){ const away = Math.max(0, (Date.now() - (S.saved||Date.now())
   if (S.raidAt < Date.now() + 30000) S.raidAt = Date.now() + 60000; }
 catchUp();
 function spawnObstacle(){
+  if (livingOnShip()) return;   // no trees and rocks grow on a ship's deck
   const g = occupied(S.b, null, true);
   for (let k=0;k<60;k++){ const x = BMIN + rint(BMAX-BMIN+1), y = BMIN + rint(BMAX-BMIN+1); if (g[y*COLS+x]) continue;
     S.obs.push({id:S.nid++, t:['tree','tree','rock','bush'][rint(4)], x, y}); return; }
@@ -1614,7 +1615,63 @@ const OUT = -.55, RIVX = y => -3.6 + Math.sin(y*.32)*.9, RIVW = 1.5, ROADY = COL
 const inLake = (x,y,m=0) => ((x-LAKE.x)/(LAKE.rx+m))**2 + ((y-LAKE.y)/(LAKE.ry+m))**2 < 1;
 const inRiver = (x,y,m=0) => Math.abs(x - RIVX(y)) < RIVW/2 + m;
 const onRoad = (x,y,m=0) => x < 0 && Math.abs(y - ROADY) < .6 + m;
-let groundAge = 0;
+let groundAge = 0, groundKey = '';
+// Pirate ship bases: battles (and life) on a ship's deck, out on the open sea.
+function livingOnShip(){ try { const h = S.world && S.world.sites.find(q => q.id === S.here); return !!(h && h.ship); } catch(e) { return false; } }
+function isSea(){ try { if (mode === 'battle' && BT) return !!BT.sea; } catch(e) {} return livingOnShip(); }
+function makeSeaGround(){
+  const N = COLS + 2*GM, cw = N*GV.tw, ch = N*GV.th + GV.tw*9;
+  GV.ox = cw/2; GV.oy = GM*GV.th + GV.tw*7.5;
+  ground = document.createElement('canvas'); ground.width = cw; ground.height = ch;
+  const g = ground.getContext('2d'), r = rng(11), BOW = 6;
+  // the open sea
+  poly(g, quad(GV,-GM,-GM,COLS+GM,COLS+GM,OUT), '#2a78b0');
+  for (let i = 0; i < 70; i++){ const [px,py] = P(GV, -GM + r()*N, -GM + r()*N, OUT); g.fillStyle = r() < .5 ? '#3a8cc455' : '#1e649955'; g.beginPath(); g.ellipse(px, py, GV.tw*(1+r()*2.5), GV.th*(1+r()*2), 0, 0, 7); g.fill(); }
+  g.strokeStyle = '#ffffff70'; g.lineWidth = 2; for (let i = 0; i < 260; i++){ const [px,py] = P(GV, -GM + r()*N, -GM + r()*N, OUT), w = 6 + r()*10; g.beginPath(); g.arc(px, py, w, Math.PI*1.15, Math.PI*1.85); g.stroke(); }
+  // wake behind the stern
+  g.strokeStyle = '#ffffffaa'; g.lineWidth = 3; for (let k = 0; k < 2; k++){ g.beginPath(); for (let t = 0; t <= 1; t += .05){ const [px,py] = P(GV, -t*GM, (k ? COLS - 2 : 2) + (k ? 1 : -1)*t*4, OUT); t ? g.lineTo(px,py) : g.moveTo(px,py); } g.stroke(); }
+  const deck = [[0,0],[COLS,0],[COLS+BOW,COLS/2],[COLS,COLS],[0,COLS]];
+  const face = (a, b, z0, z1, col) => poly(g, [P(GV,a[0],a[1],z1), P(GV,b[0],b[1],z1), P(GV,b[0],b[1],z0), P(GV,a[0],a[1],z0)], col);
+  const LOW = OUT*2.4;
+  // hull sides, with a gold trim and cannon ports
+  face(deck[1], deck[2], LOW, 0, '#4a2a12'); face(deck[2], deck[3], LOW, 0, '#6b3e1c'); face(deck[4], deck[3], LOW, 0, '#5a3418');
+  for (const [a,b] of [[deck[4],deck[3]],[deck[2],deck[3]]]){ face(a, b, -.12, 0, '#d4a63a');
+    for (let z = LOW*.3; z > LOW; z += LOW*.22) { const p0 = P(GV,a[0],a[1],z), p1 = P(GV,b[0],b[1],z); ln(g, p0[0], p0[1], p1[0], p1[1], 1.2, '#2a1608'); } }
+  for (let k = 1; k < 8; k++){ const x = k*COLS/8; box(g,GV,x-.35,COLS-.02,x+.35,COLS,LOW*.62,LOW*.28,'#1a0e06','#1a0e06'); const [cxp,cyp] = P(GV,x,COLS+.15,LOW*.45); circ(g, cxp, cyp, GV.tw*.12, '#2b2b30'); }
+  // foam where the hull meets the water
+  g.strokeStyle = '#ffffffcc'; g.lineWidth = 5; g.beginPath(); [deck[4],deck[3],deck[2],deck[1]].forEach((q,i) => { const [px,py] = P(GV,q[0],q[1],LOW); i ? g.lineTo(px,py) : g.moveTo(px,py); }); g.stroke();
+  // the deck: wooden planks
+  poly(g, deck.map(q => P(GV,q[0],q[1],0)), '#a87a48');
+  for (let y=0;y<COLS;y++) for (let x=0;x<COLS;x++){
+    const inB = x>=BMIN && x<=BMAX && y>=BMIN && y<=BMAX, col = inB ? (x%2 ? '#c4935c' : '#bb8a54') : (x%2 ? '#a87a48' : '#9f7243');
+    const q = quad(GV,x,y,x+1,y+1,0); poly(g, q, col); g.strokeStyle = col; g.lineWidth = 1; g.stroke(); }
+  for (let x = 0; x <= COLS; x++){ const a = P(GV,x,0,0), b = P(GV,x,COLS,0); ln(g, a[0], a[1], b[0], b[1], 1, '#6b4a2a88'); }
+  for (let i = 0; i < 260; i++){ const [px,py] = P(GV, r()*COLS, r()*COLS, 0); circ(g, px, py, 1.2, '#5a3a1e88'); }
+  g.strokeStyle = '#ffffff30'; g.lineWidth = 3; g.setLineDash([10,10]); g.beginPath(); const e = quad(GV,BMIN,BMIN,BMAX+1,BMAX+1,0); g.moveTo(...e[0]); for (const p of e.slice(1)) g.lineTo(...p); g.closePath(); g.stroke(); g.setLineDash([]);
+  // railings round the deck
+  const rail = (a, b, n) => { for (let k = 0; k <= n; k++){ const x = a[0] + (b[0]-a[0])*k/n, y = a[1] + (b[1]-a[1])*k/n, [p0,p1] = [P(GV,x,y,0), P(GV,x,y,.45)]; ln(g, p0[0], p0[1], p1[0], p1[1], 2.5, '#5a3418'); }
+    const [q0,q1] = [P(GV,a[0],a[1],.45), P(GV,b[0],b[1],.45)]; ln(g, q0[0], q0[1], q1[0], q1[1], 4, '#7a4a22'); };
+  rail(deck[0], deck[1], 16); rail(deck[0], deck[4], 16);
+  // the bow, with the mainmast and a big sail
+  { const mx = COLS + 3.6, my = COLS/2, [b0x,b0y] = P(GV,mx,my,0), [b1x,b1y] = P(GV,mx,my,8.5);
+    ln(g, ...P(GV,COLS+BOW,COLS/2,.3), ...P(GV,COLS+BOW+3,COLS/2,1.6), 4, '#5a3418');
+    ln(g, b0x, b0y, b1x, b1y, GV.tw*.16, '#5a3418'); ln(g, b0x+2, b0y, b1x+2, b1y, GV.tw*.05, '#8a5a30');
+    for (const [z0, z1, w] of [[2.2, 5, 3.2], [5.4, 7.6, 2.4]]){ const L0 = P(GV,mx,my-w,z1), R0 = P(GV,mx,my+w,z1), R1 = P(GV,mx,my+w,z0), L1 = P(GV,mx,my-w,z0);
+      g.fillStyle = '#f4efe2'; g.beginPath(); g.moveTo(...L0); g.lineTo(...R0); g.quadraticCurveTo(R1[0] + GV.tw*.8, (R0[1]+R1[1])/2, ...R1); g.lineTo(...L1); g.quadraticCurveTo(L1[0] + GV.tw*.8, (L0[1]+L1[1])/2, ...L0); g.fill();
+      g.strokeStyle = '#c9bfa8'; g.lineWidth = 2; g.stroke(); ln(g, ...P(GV,mx,my-w-.2,z1), ...P(GV,mx,my+w+.2,z1), 4, '#5a3418'); }
+    const [sx, sy] = P(GV,mx,my,4.1); g.fillStyle = '#2a2a2a'; g.beginPath(); g.arc(sx + GV.tw*.25, sy, GV.tw*.45, 0, 7); g.fill();
+    g.fillStyle = '#f4efe2'; g.beginPath(); g.arc(sx + GV.tw*.25, sy - GV.tw*.05, GV.tw*.22, 0, 7); g.fill(); g.fillStyle = '#2a2a2a'; circ(g, sx + GV.tw*.17, sy - GV.tw*.08, GV.tw*.05, '#2a2a2a'); circ(g, sx + GV.tw*.33, sy - GV.tw*.08, GV.tw*.05, '#2a2a2a');
+    box(g,GV,mx-.6,my-.6,mx+.6,my+.6,6.8,7.0,'#6b3e1c','#8a5a30');
+    g.fillStyle = '#d9442b'; const [fx,fy] = P(GV,mx,my,8.5); g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + GV.tw*.9, fy + GV.tw*.18); g.lineTo(fx, fy + GV.tw*.36); g.fill(); }
+  rail(deck[4], deck[3], 16); rail(deck[3], deck[2], 6); rail(deck[2], deck[1], 6);
+}
+function drawSeaAmbient(){
+  const now = performance.now()/1000, U = MV.tw; cx.save();
+  for (let i = 0; i < 40; i++){ const ph = (now*.25 + i*.37) % 1, x = -GM + ((i*7.3) % (COLS + 2*GM)), y = -GM + ((i*11.9 + now*.6) % (COLS + 2*GM));
+    if (x > -.5 && x < COLS + 7 && y > -.5 && y < COLS + .5) continue; const [px,py] = P(MV,x,y,OUT); cx.globalAlpha = Math.sin(ph*Math.PI)*.7; ln(cx, px - U*.15, py, px + U*.15, py, 2, '#ffffff'); }
+  cx.globalAlpha = .9; for (let i = 0; i < 3; i++){ const a = now*.4 + i*2.1, [px,py] = P(MV, COLS/2 + Math.cos(a)*COLS*.7, COLS/2 + Math.sin(a)*COLS*.7, 6 + i); cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(px - U*.3, py); cx.quadraticCurveTo(px - U*.15, py - U*.15*(1+Math.sin(now*6+i)), px, py); cx.quadraticCurveTo(px + U*.15, py - U*.15*(1+Math.sin(now*6+i)), px + U*.3, py); cx.stroke(); }
+  cx.restore();
+}
 const WIND = () => [[COLS*.45, -4.2], [COLS*.62, -3.6], [COLS*.8, -4.4]]; // windmill / turbine spots behind the board
 function makeGround(){
   groundAge = DRAW_AGE; const age = ARTAGE();
@@ -1797,8 +1854,9 @@ function layout(){
 function unproject(sx, sy, z = 0){ const a = (sx - MV.ox)/(MV.tw/2), b = (sy + z*MV.zs - MV.oy)/(MV.th/2); return [(a+b)/2, (b-a)/2]; }
 const screenToTile = (sx, sy) => unproject(sx, sy);
 function drawGround(){
-  if (groundAge !== DRAW_AGE) makeGround();
-  const k = MV.tw/GV.tw; cx.fillStyle = '#284a1c'; cx.fillRect(0,0,W,H);
+  const sea = isSea(), gk = DRAW_AGE + (sea ? 's' : '');
+  if (groundKey !== gk){ groundKey = gk; if (sea){ makeSeaGround(); groundAge = DRAW_AGE; } else makeGround(); }
+  const k = MV.tw/GV.tw; cx.fillStyle = sea ? '#2a78b0' : '#284a1c'; cx.fillRect(0,0,W,H);
   // sky above the far edge of the woods, with clouds drifting by
   { const L = P(MV,-GM,COLS+GM,OUT), Tp = P(MV,-GM,-GM,OUT), R = P(MV,COLS+GM,-GM,OUT), hz = Tp[1] - MV.tw*2;
     const sg = cx.createLinearGradient(0, hz - H*.8, 0, Tp[1]); const day = DRAW_AGE===10 ? ['#1a1f4a','#4a3f8a','#c89ad8'] : DRAW_AGE>=5 ? ['#5a7fd0','#b9c8f0','#f0d8e8'] : ['#6fb6ea','#bfe2f5','#eaf6fa'];
@@ -2233,9 +2291,9 @@ function startRaid(kind, i){
   else if (kind==='site' && siteById(i) && siteById(i).lost && siteById(i).b){ worldEnsure(); const st = siteById(i), g = genVillage(st.L, st.seed), homes = st.b.filter(b => b.t!=='wall');
     v = {bs: st.b.map(b => ({t:b.t, x:b.x, y:b.y, lv:b.lv})), name: st.name, L: st.L, loot: {g: Math.round(g.loot.g*1.2), f: Math.round(g.loot.f*1.2)},
       guards: g.guards.map((q, k) => { const b = homes[k % homes.length], sz = BD[b.t].s, a = k*2.3; return Object.assign({}, q, {x: clamp(b.x + sz/2 + Math.cos(a)*(sz/2+.6), BMIN, BMAX+.9), y: clamp(b.y + sz/2 + Math.sin(a)*(sz/2+.6), BMIN, BMAX+.9)}); })}; }
-  else if (kind==='site'){ worldEnsure(); const st = siteById(i); v = genVillage(st.L, st.seed); v.name = st.name; v.loot = {g: Math.round(v.loot.g*1.2), f: Math.round(v.loot.f*1.2)}; }
+  else if (kind==='site'){ worldEnsure(); const st = siteById(i); v = genVillage(st.L, st.seed); v.name = st.name; const lb = st.ship ? 1.6 : 1.2; v.loot = {g: Math.round(v.loot.g*lb), f: Math.round(v.loot.f*lb)}; }
   else { const tg = targets()[i]; v = genVillage(tg.L, tg.seed); }
-  closeSheet(); if (WORLD.open) closeWorld(); makeBattle('raid', v.bs, {name:v.name, loot:v.loot, L:v.L, slot:i, kind});
+  closeSheet(); if (WORLD.open) closeWorld(); makeBattle('raid', v.bs, {name:v.name, loot:v.loot, L:v.L, slot:i, kind, sea: kind==='site' && !!(siteById(i) || {}).ship});
   for (const g of v.guards || []){ const u = spawnUnit(g.t, g.x, g.y, 'd', g.lv); u.post = [g.x, g.y]; u.guard = true;
     if (isHero(g.t)) foeHero(u);
     if (g.pet){ const px = g.x+.5, py = g.y+.4, pu = spawnUnit(g.pet, px, py, 'd', g.lv); pu.owner = u; pu.guard = true; pu.post = [px, py]; } }
@@ -2263,7 +2321,7 @@ function startDefence(){
   chiefs.forEach(([,k,msg], i) => { const [x,y] = edge(side + i); queue.push({t:k, x, y, at: 8 + i*10, lv: Math.min(MAXLV, H_ + 1), pet:HEROES[k].pet, chief:msg}); });
   queue.sort((a,b) => a.at - b.at);
   warnAt = 0; closeSheet(); const fromId = S.world ? (worldEnsure(), S.raidFrom) : null, from = fromId != null && siteById(fromId);
-  makeBattle('defend', S.b, {name:'Your village', queue}); BT.from = from ? from.id : null; banner(from ? 'Raiders from ' + from.name + '!' : 'Raiders attack!'); sfx('horn');
+  makeBattle('defend', S.b, {name:'Your village', queue, sea: livingOnShip()}); BT.from = from ? from.id : null; banner(from ? 'Raiders from ' + from.name + '!' : 'Raiders attack!'); sfx('horn');
   // The heroes' pets live at the Hero Camp and rush out to defend the village by themselves.
   const camp = S.b.find(b => b.t==='camp');
   postGuards(false);
@@ -2549,6 +2607,19 @@ function wHeight(x, y){ wNoise();
   let h = c <= 0 ? .17 + .17*c : .17 + .23*c + (m-.5)*.95*c;
   const dh = Math.hypot(x-WW/2, y-WH/2), f = clamp(1.4 - dh/260, 0, 1); return h*(1-f) + .38*f; }
 const wet = (x, y) => wHeight(x, y) < .2;
+const SHIPN = ['Black Gull','Sea Wolf','Storm Crow','Iron Shark','Red Kraken','Salty Dragon','Golden Hook','Thunder Wave','Grey Ghost','Sea Serpent','Jolly Barnacle','Mad Marlin'];
+const openSea = (x, y) => { if (!wet(x, y)) return false; for (let a = 0; a < 6.28; a += .4) if (!wet(x + Math.cos(a)*165, y + Math.sin(a)*125)) return false; return true; };
+function shipPos(s, now){ if (!s.ship) return; const a = s.ph + now/60000*s.spd; s.x = s.cx + Math.cos(a)*s.orb; s.y = s.cy + Math.sin(a)*s.orb*.7; s.dir = -Math.sin(a)*s.spd > 0 ? 1 : -1; }
+function foundShip(now){
+  const sites = S.world.sites, used = new Set(sites.map(q => q.name));
+  for (let k = 0; k < 500; k++){ const x = 160 + Math.random()*(WW-320), y = 150 + Math.random()*(WH-300);
+    if (!openSea(x, y) || sites.some(q => Math.hypot((q.cx ?? q.x) - x, (q.cy ?? q.y) - y) < 280)) continue;
+    const H_ = empireHall(), names = SHIPN.map(n => 'The ' + n).filter(n => !used.has(n)), r = Math.random;
+    const s = {id:S.world.nid++, ship:true, cx:Math.round(x), cy:Math.round(y), orb:60 + Math.round(r()*40), ph:r()*6.28, spd:(r() < .5 ? -1 : 1)*(.35 + r()*.3),
+      L: clamp(H_ - 1 + Math.floor(r()*3), 1, Math.min(MAXLV, H_ + 2)), seed:1 + rint(1e9), name: names.length ? names[rint(names.length)] : 'The Sea Base', taken:0, restAt: now + (10 + r()*20)*60000};
+    shipPos(s, now); sites.push(s); return s; }
+  return null;
+}
 const wForest = (x, y) => NZ2(x/170, y/170) > .57;
 const goodLand = (x, y) => { for (const [dx,dy] of [[0,0],[40,0],[-40,0],[0,30],[0,-30]]){ const h = wHeight(x+dx, y+dy); if (h < .25 || h > .56) return false; } return true; };
 
@@ -2563,7 +2634,9 @@ function worldEnsure(){
   if (S.world.v !== 2){ S.world.v = 2; for (const s of S.world.sites){ if (s.x <= 2000 && s.y <= 1400){ s.x += (WW-2000)/2; s.y += (WH-1400)/2; } } delete S.world.isl; }
   if (!S.world.isl) makeIslands();
   const H_ = empireHall(), want = clamp(8 + 2*H_, 10, 20);
-  const rivals = () => S.world.sites.filter(s => !s.own);
+  const rivals = () => S.world.sites.filter(s => !s.own), landRivals = () => rivals().filter(s => !s.ship);
+  for (const s of S.world.sites) shipPos(s, now);
+  { const wantShips = clamp(2 + Math.floor(H_/3), 2, 5); let k = 0; while (rivals().filter(s => s.ship).length < wantShips && k++ < 6) if (!foundShip(now)) break; }
   // Villages build up one level at a time. A young village still growing towards its size
   // builds quickly (a minute or two a level) so you can watch it go from huts to a big town.
   for (const s of rivals()){
@@ -2579,8 +2652,8 @@ function worldEnsure(){
     }
   }
   if (!siteById(S.raidFrom) || siteById(S.raidFrom).own || siteById(S.raidFrom).newb) S.raidFrom = raiderHome();
-  let n = 0; while (rivals().length < want && now >= S.world.nextAt && n++ < 20){ foundSite(Math.max(S.world.nextAt, now - 60000), false); S.world.nextAt += 120000; }
-  if (rivals().length >= want) S.world.nextAt = Math.max(S.world.nextAt, now + 120000);
+  let n = 0; while (landRivals().length < want && now >= S.world.nextAt && n++ < 20){ foundSite(Math.max(S.world.nextAt, now - 60000), false); S.world.nextAt += 120000; }
+  if (landRivals().length >= want) S.world.nextAt = Math.max(S.world.nextAt, now + 120000);
 }
 // Raiders always come from a real rival village, usually one near where you live.
 function raiderHome(){ const h = hereSite() || {x:WW/2, y:WH/2}, rs = S.world.sites.filter(s => !s.own && !s.newb && !s.lost); if (!rs.length) return null;
@@ -2689,7 +2762,7 @@ function siteIcon(L, own){
   return WORLD.icons[key] = c;
 }
 function worldRoads(){
-  const ss = S.world.sites.filter(s => !s.newb), key = ss.map(s => s.id).join(',');
+  const ss = S.world.sites.filter(s => !s.newb && !s.ship), key = ss.map(s => s.id).join(',');
   if (key === WORLD.roadKey) return WORLD.roads;
   const seen = new Set(), roads = [];
   for (const a of ss){ ss.filter(b => b !== a).map(b => [b, Math.hypot(a.x-b.x, a.y-b.y)]).sort((p, q) => p[1]-q[1]).slice(0, 2).forEach(([b, d], j) => {
@@ -2712,6 +2785,26 @@ function drawBoat(g, x, y, dir, col, t, sz, crew){ const s = sz || 1, bob = Math
   g.fillStyle = '#f4efe2'; g.beginPath(); g.moveTo(x + dir*1.5*s, y - 25*s); g.quadraticCurveTo(x + dir*13*s, y - 15*s, x + dir*1.5*s, y - 7*s); g.fill();
   g.fillStyle = col; g.fillRect(x + (dir > 0 ? 1.5 : -7.5)*s, y - 17*s, 6*s, 3*s);
   for (let i = 0; i < (crew || 0); i++){ g.fillStyle = '#f0c8a0'; g.beginPath(); g.arc(x - 9*s + i*4.5*s - (i >= 2 ? 0 : 0), y - 7*s, 1.6*s, 0, 6.3); g.fill(); g.fillStyle = col; g.fillRect(x - 10.5*s + i*4.5*s, y - 6*s, 3*s, 2*s); } }
+function shipIcon(L, own){ const key = 'ship' + L + (own ? 'o' : 'e'); if (WORLD.icons[key]) return WORLD.icons[key];
+  const c = document.createElement('canvas'); c.width = 120; c.height = 110; const g = c.getContext('2d'), V = {tw:15, th:7.5, zs:9, ox:60, oy:58}, keep = DRAW_AGE; DRAW_AGE = clamp(L, 1, MAXLV);
+  for (const b of [{t: L >= 7 ? 'storm' : 'tower', x:-.5, y:-.5}, {t:'hall', x:1.5, y:1.5}, {t: L >= 3 ? 'cannon' : 'farm', x:4.5, y:2}].sort((a, b) => (a.x+a.y) - (b.x+b.y))) try { drawBuilding(g, V, b.t, L, b.x, b.y, {enemy:!own, noPets:true}); } catch(e) {}
+  DRAW_AGE = keep; return WORLD.icons[key] = c; }
+function drawShipSite(g, s, t){
+  const x = s.x, y = s.y + Math.sin(t*1.6 + s.id)*2, d = s.dir || 1, own = s.own;
+  g.strokeStyle = '#ffffff99'; g.lineWidth = 3; for (const k of [-1, 1]){ g.beginPath(); g.moveTo(x - d*60, y + 8); g.quadraticCurveTo(x - d*95, y + 8 + k*10, x - d*130, y + 8 + k*22); g.stroke(); }
+  g.fillStyle = '#00000030'; g.beginPath(); g.ellipse(x, y + 12, 78, 16, 0, 0, 6.3); g.fill();
+  g.fillStyle = '#5a3418'; g.beginPath(); g.moveTo(x - d*70, y - 6); g.lineTo(x + d*62, y - 6); g.lineTo(x + d*86, y - 16); g.lineTo(x + d*58, y + 14); g.lineTo(x - d*62, y + 14); g.closePath(); g.fill();
+  g.fillStyle = '#d4a63a'; g.fillRect(x - 70, y - 7, 140, 3);
+  g.fillStyle = '#1a0e06'; for (let k = -3; k <= 3; k++) g.fillRect(x + k*16 - 3, y + 1, 6, 5);
+  g.fillStyle = '#b8874f'; g.beginPath(); g.ellipse(x, y - 7, 66, 10, 0, 0, 6.3); g.fill();
+  g.drawImage(shipIcon(siteHall(s), own), x - 52, y - 70, 104, 95);
+  const mx = x + d*42; g.strokeStyle = '#3a2410'; g.lineWidth = 3; g.beginPath(); g.moveTo(mx, y - 8); g.lineTo(mx, y - 92); g.stroke();
+  g.fillStyle = own ? '#f4efe2' : '#2a2a30'; g.beginPath(); g.moveTo(mx - 24, y - 84); g.lineTo(mx + 24, y - 84); g.quadraticCurveTo(mx + 24 + d*10, y - 62, mx + 22, y - 42); g.lineTo(mx - 22, y - 42); g.quadraticCurveTo(mx - 24 + d*10, y - 62, mx - 24, y - 84); g.fill();
+  if (own){ g.fillStyle = '#2f7fe0'; g.fillRect(mx - 24, y - 66, 48, 7); }
+  else { g.fillStyle = '#f4efe2'; g.beginPath(); g.arc(mx, y - 66, 7, 0, 6.3); g.fill(); g.fillStyle = '#2a2a30'; g.fillRect(mx - 4, y - 68, 3, 3); g.fillRect(mx + 1, y - 68, 3, 3);
+    g.strokeStyle = '#f4efe2'; g.lineWidth = 2; g.beginPath(); g.moveTo(mx - 9, y - 56); g.lineTo(mx + 9, y - 50); g.moveTo(mx + 9, y - 56); g.lineTo(mx - 9, y - 50); g.stroke(); }
+  drawFlag(g, mx, y - 90, own ? '#2f7fe0' : '#d9442b', t + s.id, s.id === S.here);
+}
 function drawFlag(g, x, y, col, t, crown){
   g.strokeStyle = '#3a2a1a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y-34); g.stroke();
   g.fillStyle = col; g.beginPath(); g.moveTo(x, y-34);
@@ -2774,6 +2867,7 @@ function drawWorld(dt){
   for (const s of sites){
     if (WORLD.sel === s.id){ g.strokeStyle = '#ffcf3f'; g.lineWidth = 4; g.globalAlpha = .6 + .4*Math.sin(t*5); g.beginPath(); g.ellipse(s.x, s.y + 4, 74, 40, 0, 0, 6.3); g.stroke(); g.globalAlpha = 1; }
     if (s.newb){ const p = clamp((now - s.upFrom)/(s.upAt - s.upFrom), 0, 1); drawTents(g, s.x, s.y, t, p); for (let i = 0; i < 3; i++) tinyPerson(g, s.x - 30 + i*22 + Math.sin(t + i)*6, s.y + 14 + Math.cos(t*.7 + i)*4, '#a0522d', t*8 + i, 1.1); bar(g, s.x, s.y - 44, 60, p, '#ffcf3f'); continue; }
+    if (s.ship){ shipPos(s, now); drawShipSite(g, s, t); if (!s.own && s.upAt) bar(g, s.x, s.y - 96, 60, clamp((now - s.upFrom)/(s.upAt - s.upFrom), 0, 1), '#7ad0ff'); continue; }
     const L = siteHall(s), ic = siteIcon(L, s.own);
     g.drawImage(ic, s.x - 85*k, s.y - 107*k, 170*k, 150*k);
     for (let i = 0; i < 3; i++){ const a = t*.25*(i%2 ? 1 : -1) + i*2.1; tinyPerson(g, s.x + Math.cos(a)*48, s.y + 14 + Math.sin(a)*20, s.own ? '#2f7fe0' : '#8a3a2a', t*8 + i*2, 1); }
@@ -2821,16 +2915,16 @@ function worldInfo(){
   if (s.newb) html = `<h3>A new village</h3><p class="label">Settlers are building a new village here. It will be ready to attack in ${cd(s.upAt)}.</p><div class="row"><button class="btn small plain" id="w-x">Close</button></div>`;
   else if (s.own){
     const L = siteHall(s), here = s.id === S.here, n = s.id === S.here ? S.b.length : (s.b || []).length;
-    html = `<h3>🏳️ ${esc(s.name)}</h3><p class="label">${AGES[L].n} · Great Hall ${L} · ${n} buildings${s.home ? ' · your first village' : ''}</p>
+    html = `<h3>${s.ship ? '⛵' : '🏳️'} ${esc(s.name)}</h3><p class="label">${s.ship ? 'Your ship base · ' : ''}${AGES[L].n} · Great Hall ${L} · ${n} buildings${s.home ? ' · your first village' : ''}</p>
       <p class="label">${here ? 'You live here now. Raiders attack the village you live in.' : 'Part of your empire. Travel here to live in it and grow it. Gold, food and your army come with you.'}</p>
-      <div class="row">${here ? '' : '<button class="btn blue" id="w-move">🏠 Travel &amp; live here</button>'}<button class="btn small plain" id="w-x">Close</button></div>`;
+      <div class="row">${here ? '' : `<button class="btn blue" id="w-move">${s.ship ? '⛵ Sail &amp; live aboard' : '🏠 Travel &amp; live here'}</button>`}<button class="btn small plain" id="w-x">Close</button></div>`;
   } else {
     const v = s.lost && s.b ? {bs: s.b, guards: genVillage(s.L, s.seed).guards, loot: genVillage(s.L, s.seed).loot} : genVillage(s.L, s.seed), c = t => v.bs.filter(b => b.t === t).length, diff = s.L < H_ ? 'Easy' : s.L === H_ ? 'Fair fight' : 'Tough!';
     const left = 1 - (s.taken || 0), defs = DEF.map(t => [t, c(t)]).filter(([, n]) => n).map(([t, n]) => `${n} ${BD[t].n.toLowerCase()}${n > 1 ? 's' : ''}`).join(' · ');
     if (s.lost) html = `<h3>🏚️ ${esc(s.name)}</h3><p style="color:#ffb0a0;margin:4px 0">This was <b>your</b> village! Raiders from <b>${esc(s.by)}</b> took it over.</p><p class="label">${AGES[s.L].n} · Great Hall ${s.L} · ${defs} · 🛡️ ${v.guards.length} raiders guarding it</p>
       <p class="label">⭐⭐ Wreck its Great Hall and half the village to <b>win it back</b>, with all your buildings!</p>
       <div class="row"><button class="btn red" id="w-go">⚔️ Win it back!</button><button class="btn small plain" id="w-x">Close</button></div>`;
-    else html = `<h3>⚔️ ${esc(s.name)}</h3><p class="label">${AGES[s.L].n} · Great Hall ${s.L} · <b>${diff}</b>${s.upAt ? ` · growing to level ${s.L+1} in ${cd(s.upAt)}` : ''}</p>${s.aim ? `<p class="label">🔨 A brand-new village, building itself up to level ${s.aim}. Attack it now while it's small!</p>` : ''}
+    else html = `<h3>${s.ship ? '🏴‍☠️' : '⚔️'} ${esc(s.name)}</h3>${s.ship ? '<p style="margin:4px 0">A pirate base built on a ship! It sails around the sea. Ships carry <b>extra loot</b>.</p>' : ''}<p class="label">${AGES[s.L].n} · Great Hall ${s.L} · <b>${diff}</b>${s.upAt ? ` · growing to level ${s.L+1} in ${cd(s.upAt)}` : ''}</p>${s.aim ? `<p class="label">🔨 A brand-new village, building itself up to level ${s.aim}. Attack it now while it's small!</p>` : ''}
       <p class="label">${defs} · ${c('wall')} walls · 🛡️ ${v.guards.length} defenders</p>
       <p><span style="color:var(--gold)">${fmt(v.loot.g*left)} gold</span> · <span style="color:var(--food)">${fmt(v.loot.f*left)} food</span> to win</p>
       <p class="label">⭐⭐ Wreck its Great Hall and half the village to <b>conquer it</b> and make it yours!</p>
@@ -2910,7 +3004,7 @@ function helpSheet(){
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack, in waves from more than one side. Storm Towers zap lightning through groups of raiders, Frost Towers slow them down, and Guard Posts send soldiers out to fight. Raider heroes lead them, each with a fierce beast: a Chief with a raptor from Hall 2, a Ranger with a dragon from Hall 4, a Dark Sage with a cobra from Hall 6 and a Warlord with a T-rex from Hall 8. Villages you attack have their own heroes and beasts too, from level 3. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
-   <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. Watch out: raiders come from real villages on the map, and if they wreck the Great Hall and half of a village you own, they take it over. Find it on the map and win it back! The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. Watch out: raiders come from real villages on the map, and if they wreck the Great Hall and half of a village you own, they take it over. Find it on the map and win it back! Pirate ship bases sail around the sea too: they carry extra loot, and you can conquer one and live on board. The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>
   <div class="card" style="margin-top:12px"><h3>Your save</h3>
    <p id="cloudst">${CLOUD.state==='synced' ? '☁️ Saved to your Claude account. Open Battle of Rage in the Claude app on any device, signed in to the same account, and your village is there.' : '📱 Saved on this device. To move your village to another device, copy the save code below and load it there.'}</p>
@@ -2919,7 +3013,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 18 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 19 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3024,7 +3118,7 @@ function frame(now){
     renderSides();
   } else if (BT){ for (let i=0;i<BT.speed;i++) tickBattle(dt); }
   DRAW_AGE = mode==='village' || !BT ? hallLv() : BT.age;
-  cx.setTransform(DPR,0,0,DPR,0,0); view(); drawGround(); drawAmbient(); drawLandmarks();
+  cx.setTransform(DPR,0,0,DPR,0,0); view(); drawGround(); if (isSea()) drawSeaAmbient(); else { drawAmbient(); drawLandmarks(); }
   if (mode==='village') drawVillage(); else if (BT) drawBattle();
   drawSky(dt); drawVignette();
   requestAnimationFrame(frame);
