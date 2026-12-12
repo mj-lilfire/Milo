@@ -2013,6 +2013,7 @@ function tickVillagers(dt){
   }
 }
 function tickVillage(dt){
+  tickUps();
   for (const b of S.b){ const d = BD[b.t]; if (d.prod) b.acc = Math.min(holdCap(b), (b.acc||0) + d.prod[b.lv-1]/60*dt); }
   for (const f of floaters) f.t += dt; floaters = floaters.filter(f => f.t < 1.2);
   tickVillagers(dt);
@@ -2046,14 +2047,31 @@ function drawVillage(){
     if (it.g){ const s = BD[placing.t].s, lv = placing.move ? S.b.find(b => b.id===placing.move).lv : 1; poly(cx, quad(MV,ghost.x,ghost.y,ghost.x+s,ghost.y+s,0), ghost.ok ? 'rgba(140,255,120,.35)' : 'rgba(255,60,60,.45)'); drawBuilding(cx, MV, placing.t, lv, ghost.x, ghost.y, {ghost:true, bad:!ghost.ok}); continue; }
     const b = it.b, s = BD[b.t].s;
     drawBuilding(cx, MV, b.t, b.lv, b.x, b.y, Object.assign({noShadow:true}, b.t==='wall' ? links(b) : {}));
+    if (b.upAt) drawScaffold(b, s, now);
     if (b.t!=='wall' && !BD[b.t].deco && T>=14){ const [bx,by] = P(MV,b.x+s-.15,b.y+s-.15,0); circ(cx, bx, by-T*.1, T*.32, '#2a1809e0', '#fff8', 1.5); cx.fillStyle='#fff'; cx.font=`800 ${Math.round(T*.4)}px Nunito,sans-serif`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(b.lv, bx, by-T*.09); }
   }
+  for (const b of shown) if (b.upAt) drawUpBar(b);
   for (const b of S.b){ const d = BD[b.t]; if (!d.prod || b.acc < Math.max(5, d.prod[b.lv-1]*.25)) continue;
     const [bx,by0] = P(MV, b.x+d.s/2, b.y+d.s/2, hgt(b.t)+.7), by = by0 + Math.sin(now/300 + b.id)*3, r = MV.tw*.32;
     cx.fillStyle='#fff'; cx.beginPath(); cx.moveTo(bx-r*.4,by+r*.7); cx.lineTo(bx,by+r*1.3); cx.lineTo(bx+r*.4,by+r*.7); cx.fill();
     circ(cx, bx, by, r, '#fff', '#2a1809', 2); circ(cx, bx, by, r*.62, d.res==='g' ? '#ffcf3f' : '#ff8a5b', '#0006', 2); }
   if (sel){ const b = S.b.find(b => b.id===sel), d = b && BD[b.t]; if (d && d.range){ const [ex,ey] = P(MV,b.x+d.s/2,b.y+d.s/2); cx.strokeStyle='#ffffffcc'; cx.lineWidth=2; cx.setLineDash([8,6]); cx.beginPath(); cx.ellipse(ex, ey, d.range*MV.tw*R2, d.range*MV.th*R2, 0, 0, 7); cx.stroke(); cx.setLineDash([]); } }
   drawFloaters();
+}
+// wooden scaffolding, a busy builder and a progress bar while a building is being upgraded
+function drawScaffold(b, s, now){
+  const H2 = hgt(b.t)*.85 + .25, pc = '#b07a3a', w = Math.max(2, MV.tw*.05);
+  const pts = [[b.x+s, b.y], [b.x+s, b.y+s], [b.x, b.y+s]], top = pts.map(([qx,qy]) => P(MV,qx,qy,H2)), mid = pts.map(([qx,qy]) => P(MV,qx,qy,H2*.5));
+  pts.forEach(([qx,qy], i) => { const [ax,ay] = P(MV,qx,qy,0); ln(cx, ax, ay, top[i][0], top[i][1], w, pc); });
+  for (const row of [top, mid]) for (let i = 0; i < 2; i++) ln(cx, row[i][0], row[i][1], row[i+1][0], row[i+1][1], w*.8, '#8a5a2a');
+  ln(cx, mid[0][0], mid[0][1], top[1][0], top[1][1], w*.6, '#8a5a2a'); ln(cx, mid[2][0], mid[2][1], top[1][0], top[1][1], w*.6, '#8a5a2a');
+  const [hx,hy] = P(MV, b.x+s+.35, b.y+s*.5, 0); drawPerson(cx, 'folk', hx, hy, MV.tw*.55, {look:{skin:'#e8b48a', hair:'#6b4423', shirt:'#e0a020', pants:'#3d4a5c', beard:true, long:false, dress:false}, dir:-1, atk:(Math.sin(now/140 + b.id)+1)/2});
+}
+function drawUpBar(b){
+  const s = BD[b.t].s, f = clamp((Date.now() - b.upFrom)/Math.max(1, b.upAt - b.upFrom), 0, 1), [tx,ty] = P(MV, b.x+s/2, b.y+s/2, hgt(b.t)+1.1), bw = Math.max(50, MV.tw*1.2);
+  bar(cx, tx, ty, bw, f, '#ffcf3f');
+  cx.font = `800 ${Math.max(11, Math.round(MV.tw*.28))}px Nunito,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'bottom'; cx.lineWidth = 3; cx.strokeStyle = '#000a';
+  const txt = '🔨 ' + mmss(b.upAt - Date.now()); cx.strokeText(txt, tx, ty - 3); cx.fillStyle = '#fff'; cx.fillText(txt, tx, ty - 3);
 }
 function drawFloaters(){ for (const f of floaters){ const [x,y] = P(MV,f.wx,f.wy,f.wz); cx.globalAlpha = 1-f.t/1.2; cx.font=`${Math.round(T*.9)}px "Lilita One",sans-serif`; cx.textAlign='center'; cx.lineWidth=4; cx.strokeStyle='#000'; cx.strokeText(f.txt, x, y-f.t*40); cx.fillStyle=f.col; cx.fillText(f.txt, x, y-f.t*40); cx.globalAlpha=1; } }
 
@@ -2620,16 +2638,21 @@ function showInfo(){
     const stats = [`Health ${d.hp[b.lv-1]}`]; if (d.dmg) stats.push(`Damage ${d.dmg[b.lv-1]}`, `Range ${d.range}`); if (d.prod) stats.push(`${d.prod[b.lv-1]} ${d.res==='g'?'gold':'food'} a minute`); if (d.cap) stats.push(`Houses ${d.cap[b.lv-1]} troops`); if (b.t==='hall') stats.push(`Stores ${fmt(cap())} of each`); if (b.t==='vault') stats.push(`Holds ${fmt(d.store[b.lv-1])} gold`, `${fmt(d.safe[b.lv-1])} kept safe from raiders`); if (b.t==='store') stats.push(`Holds ${fmt(d.store[b.lv-1])} of each`);
     if (b.t==='camp') stats.push(`Captain: health ${Math.round(TD.hero.hp*(1+.3*(b.lv-1)))}, damage ${Math.round(TD.hero.dmg*(1+.25*(b.lv-1)))}`);
     if (b.t==='forge') stats.push(`Troops can reach level ${b.lv}`); if (b.t==='magic') stats.push(`Holds ${b.lv+1} spells`);
-    let up;
-    if (!next) up = `<button class="btn small" disabled>Max level</button>`;
+    let up, upInfo = '';
+    if (b.upAt){ const hc = hurryCost(b.upAt, b.lv); upInfo = `<div class="stat" style="color:#ffe066">🔨 Upgrading to level ${b.lv+1} · ${cd(b.upAt)} left${d.dmg ? ' · still defends while the builders work' : ''}</div>`; up = `<button class="btn purple small" id="i-hurry" ${S.g >= hc ? '' : 'disabled'}>⚡ Finish now · ${fmt(hc)} gold</button>`; }
+    else if (!next) up = `<button class="btn small" disabled>Max level</button>`;
     else if (b.lv >= maxLv) up = `<button class="btn small" disabled>Needs Hall ${b.lv+1}</button>`;
-    else up = `<button class="btn gold small" id="i-up" ${afford(next)?'':'disabled'}>Upgrade · ${costTxt(next)}</button>`;
+    else if (b.t==='wall') up = `<button class="btn gold small" id="i-up" ${afford(next)?'':'disabled'}>Upgrade · ${costTxt(next)}</button>`;
+    else if (buildersBusy() >= BUILDERS) up = `<button class="btn small" disabled>All ${BUILDERS} builders are busy</button>`;
+    else up = `<button class="btn gold small" id="i-up" ${afford(next)?'':'disabled'}>Upgrade · ${costTxt(next)} · ⏱ ${fmtT(upSecs(b.t, b.lv))}</button>`;
+    if (b.t!=='wall' && next) upInfo += `<div class="label">🔨 Builders: ${buildersBusy()} / ${BUILDERS} busy</div>`;
     let extra = '';
     if (b.t==='wall' && next && b.lv < maxLv){ const same = S.b.filter(w => w.t==='wall' && w.lv===b.lv).length; if (same > 1) extra = `<div class="row"><button class="btn gold small" id="i-all" ${afford(next)?'':'disabled'}>Upgrade all ${same} · ${fmt(next.g*same)} gold</button></div>`; }
     if (b.t==='forge' || b.t==='magic') extra = `<div class="row"><button class="btn purple small" id="i-open">${b.t==='forge' ? 'Upgrade troops' : 'Brew spells'}</button></div>`;
-    el.innerHTML = `<h3>${d.n} <span class="label">level ${b.lv}</span></h3><div class="stat">${stats.join(' · ')}</div><div class="row">${up}</div>${extra}
+    el.innerHTML = `<h3>${d.n} <span class="label">level ${b.lv}</span></h3><div class="stat">${stats.join(' · ')}</div>${upInfo}<div class="row">${up}</div>${extra}
       <div class="row">${b.t==='hall' ? '' : `<button class="btn blue small" id="i-mv">Move</button>`}${b.t==='wall' ? `<button class="btn red small" id="i-rm">Remove</button>` : ''}<button class="btn small plain" id="i-x">Close</button></div>`;
-    const u = $('#i-up'); if (u) u.onclick = () => { pay(next); b.lv++; sfx('place'); if (b.t==='hall'){ banner(`The ${AGES[b.lv].n}!`); sfx('win'); toast(AGES[b.lv].d + ' Every building has a new look.'); for (const q of S.b) floater(q.x+BD[q.t].s/2, q.y+BD[q.t].s/2, '✦', '#ffe066', hgt(q.t)); } else toast(`${d.n} is now level ${b.lv}!`); save(); renderSides(true); showInfo(); };
+    const u = $('#i-up'); if (u) u.onclick = () => { if (b.t==='wall'){ if (!afford(next)) return; pay(next); b.lv++; sfx('place'); toast(`${d.n} is now level ${b.lv}!`); } else if (!startUp(b)) return; save(); renderSides(true); showInfo(); };
+    const hu = $('#i-hurry'); if (hu) hu.onclick = () => { if (!b.upAt) return; const hc = hurryCost(b.upAt, b.lv); if (S.g < hc) return; S.g -= hc; finishUp(b); save(); renderSides(true); showInfo(); };
     const al = $('#i-all'); if (al) al.onclick = () => { let n = 0; const lv0 = b.lv; for (const w of [b, ...S.b.filter(w => w.t==='wall' && w.lv===lv0 && w!==b)]){ if (!afford(next)) break; pay(next); w.lv++; n++; } sfx('place'); toast(`Upgraded ${n} wall${n>1?'s':''}!`); save(); renderSides(true); showInfo(); };
     const op = $('#i-open'); if (op) op.onclick = armySheet;
   }
@@ -2649,12 +2672,41 @@ function buildSheet(){
   paintMinis($('#sheetbody')); $('#sx').onclick = closeSheet;
   $('#sheetbody').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { placing = {t:b.dataset.t}; ghost = null; sel = null; selObs = null; closeSheet(); showInfo(); renderSides(true); toast(b.dataset.t==='wall' ? 'Drag across the grass to lay walls.' : 'Drag it into place and let go.'); });
 }
+// Upgrades take time. Up to 3 builders work at once; the Forge upgrades one kind of troop at a time.
+// Walls are still upgraded straight away. You can pay gold to finish an upgrade now.
+const BUILDERS = 3;
+function upSecs(t, lv){ const base = t==='hall' ? 60 : BD[t].dmg ? 30 : 20; return Math.round(base * (1 + Math.pow(Math.max(0, lv-1), 1.7))); }
+function tupSecs(lv){ return Math.round(30 * (1 + Math.pow(Math.max(0, lv-1), 1.6))); }
+function fmtT(sec){ sec = Math.round(sec); if (sec < 60) return sec + 's'; if (sec < 3600){ const m = Math.floor(sec/60), r = sec%60; return m + 'm' + (r ? ' ' + r + 's' : ''); } const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60); return h + 'h' + (m ? ' ' + m + 'm' : ''); }
+const buildersBusy = () => S.b.filter(b => b.upAt).length;
+const hurryCost = (at, lv) => Math.max(10, Math.ceil(Math.max(0, at - Date.now())/1000 * (2 + lv)));
+function startUp(b){
+  const d = BD[b.t], next = d.cost[b.lv]; if (!next || b.upAt || !afford(next)) return false;
+  if (buildersBusy() >= BUILDERS){ toast('All your builders are busy! Wait for one to finish.'); return false; }
+  pay(next); const now = Date.now(); b.upFrom = now; b.upAt = now + upSecs(b.t, b.lv)*1000; sfx('place'); toast(`🔨 Builders are upgrading the ${d.n}!`); return true;
+}
+function finishUp(b, quiet){
+  delete b.upAt; delete b.upFrom; b.lv++; if (quiet) return; const d = BD[b.t];
+  if (b.t==='hall'){ banner(`The ${AGES[b.lv].n}!`); sfx('win'); toast(AGES[b.lv].d + ' Every building has a new look.'); for (const q of S.b) floater(q.x+BD[q.t].s/2, q.y+BD[q.t].s/2, '✦', '#ffe066', hgt(q.t)); }
+  else { sfx('place'); toast(`🔨 ${d.n} is now level ${b.lv}!`); floater(b.x+d.s/2, b.y+d.s/2, '⬆', '#ffe066', hgt(b.t)+.5); }
+}
+function tickUps(){
+  const now = Date.now(); let ch = false;
+  for (const b of S.b) if (b.upAt && now >= b.upAt){ finishUp(b); ch = true; }
+  if (S.world) for (const st of S.world.sites) if (st.own && st.b && st.id !== S.here) for (const b of st.b) if (b.upAt && now >= b.upAt){ finishUp(b, true); if (b.t==='hall') st.hl = b.lv; ch = true; }
+  if (S.tup && now >= S.tup.at){ const t = S.tup.t; S.tlv[t] = tLv(t) + 1; S.tup = null; sfx('place'); toast(`⚒️ ${TD[t].n}s are now level ${tLv(t)}!`); ch = true; if ($('#army-mark') && !$('#sheet').classList.contains('hidden')) armySheet(); }
+  if (ch){ save(); renderSides(true); if (sel) showInfo(); }
+}
 function armySheet(){
   const H_ = hallLv(), used = armyUsed(), cp = armyCap(), fl = bLv('forge'), ml = bLv('magic'), sc = spellCap(), su = spellsUsed(), hl = bLv('camp');
-  openSheet(`<h2>Army <span class="label" style="font-family:Nunito;font-size:18px">${used} / ${cp} space</span><button class="btn small" id="sx">Close</button></h2>
+  openSheet(`<h2 id="army-mark">Army <span class="label" style="font-family:Nunito;font-size:18px">${used} / ${cp} space</span><button class="btn small" id="sx">Close</button></h2>
     <div class="meter" style="margin:0 0 14px"><i style="width:${Math.min(100,used/cp*100)}%;background:var(--blue)"></i></div><div class="grid">${TORDER.map(t => {
     const d = TD[t], locked = H_ < d.hall, lv = tLv(t), m = 1 + .2*(lv-1), upc = lv < MAXLV ? Math.round(UPC[lv]*d.up) : 0;
-    const upBtn = !fl ? '<p class="label">Build a Forge to upgrade</p>' : lv >= MAXLV ? '<p class="label">Top level!</p>' : lv >= fl ? `<p class="label">Upgrade the Forge for level ${lv+1}</p>` : `<button class="btn purple small" data-u="${t}" ${S.g >= upc && !locked ? '' : 'disabled'}>Level ${lv+1} · ${fmt(upc)} gold</button>`;
+    const mine = S.tup && S.tup.t === t, fbusy = S.tup && !mine;
+    const upBtn = mine ? `<p class="label">⚒️ The Forge is upgrading them to level ${lv+1} · ${cd(S.tup.at)} left</p><button class="btn purple small" data-h="${t}" ${S.g >= hurryCost(S.tup.at, lv) ? '' : 'disabled'}>⚡ Finish now · ${fmt(hurryCost(S.tup.at, lv))} gold</button>`
+      : !fl ? '<p class="label">Build a Forge to upgrade</p>' : lv >= MAXLV ? '<p class="label">Top level!</p>' : lv >= fl ? `<p class="label">Upgrade the Forge for level ${lv+1}</p>`
+      : fbusy ? `<button class="btn small" disabled>Forge is busy · level ${lv+1} takes ⏱ ${fmtT(tupSecs(lv))}</button>`
+      : `<button class="btn purple small" data-u="${t}" ${S.g >= upc && !locked ? '' : 'disabled'}>Level ${lv+1} · ${fmt(upc)} gold · ⏱ ${fmtT(tupSecs(lv))}</button>`;
     return `<div class="card"><canvas width="400" height="220" data-u="${t}"></canvas><h3>${d.n} <span class="label">× ${S.army[t]||0} · level ${lv}</span></h3><p>${d.d}</p><p class="label">Health ${Math.round(d.hp*m)} · Damage ${Math.round(d.dmg*m)} · Takes ${d.house} space</p>
       ${locked ? `<div class="lock">Needs Great Hall ${d.hall}</div>` : ''}<button class="btn small" data-t="${t}" ${locked || used + d.house > cp || S.f < d.cost ? 'disabled' : ''}>Train · ${d.cost} food</button>${upBtn}</div>`;
   }).join('')}
@@ -2665,7 +2717,8 @@ function armySheet(){
       return `<div class="card"><canvas width="400" height="220" data-p="${k}"></canvas><h3>${s.n} <span class="label">× ${S.spells[k]||0}</span></h3><p>${s.d}</p>${locked ? `<div class="lock">Needs Great Hall ${s.hall}</div>` : ''}<button class="btn purple small" data-s="${k}" ${!ml || locked || su >= sc || !afford(s.cost) ? 'disabled' : ''}>Brew · ${costTxt(s.cost)}</button></div>`; }).join('')}</div>`);
   paintMinis($('#sheetbody')); $('#sx').onclick = closeSheet;
   $('#sheetbody').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { const t = b.dataset.t; if (S.f < TD[t].cost || armyUsed() + TD[t].house > armyCap()) return; S.f -= TD[t].cost; S.army[t] = (S.army[t]||0) + 1; S.st.trained = (S.st.trained||0) + 1; sfx('click'); save(); renderSides(true); armySheet(); });
-  $('#sheetbody').querySelectorAll('button[data-u]').forEach(b => b.onclick = () => { const t = b.dataset.u, lv = tLv(t), c = Math.round(UPC[lv]*TD[t].up); if (S.g < c) return; S.g -= c; S.tlv[t] = lv + 1; sfx('place'); toast(`${TD[t].n}s are now level ${lv+1}!`); save(); renderSides(true); armySheet(); });
+  $('#sheetbody').querySelectorAll('button[data-u]').forEach(b => b.onclick = () => { const t = b.dataset.u, lv = tLv(t), c = Math.round(UPC[lv]*TD[t].up); if (S.g < c || S.tup) return; S.g -= c; S.tup = {t, at: Date.now() + tupSecs(lv)*1000}; sfx('place'); toast(`⚒️ The Forge is upgrading your ${TD[t].n}s!`); save(); renderSides(true); armySheet(); });
+  $('#sheetbody').querySelectorAll('button[data-h]').forEach(b => b.onclick = () => { if (!S.tup) return; const hc = hurryCost(S.tup.at, tLv(S.tup.t)); if (S.g < hc) return; S.g -= hc; S.tup.at = Date.now(); tickUps(); });
   $('#sheetbody').querySelectorAll('button[data-s]').forEach(b => b.onclick = () => { const k = b.dataset.s; if (!afford(SP[k].cost) || spellsUsed() >= spellCap()) return; pay(SP[k].cost); S.spells[k] = (S.spells[k]||0) + 1; S.st.brewed = (S.st.brewed||0) + 1; sfx('magic'); save(); renderSides(true); armySheet(); });
 }
 // ================================================================ world map
@@ -3139,7 +3192,7 @@ function helpSheet(){
   openSheet(`<h2>How to play <button class="btn small" id="sx">Let's go!</button></h2>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
-   <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Upgrades take time: up to 3 builders work at once (watch the scaffolding and timer), and the Forge upgrades one troop at a time. In a hurry? Pay gold to finish now. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="dragonrider"></canvas><h3>New troops</h3><p>Open <b>Army</b> to train them. 🥷 <b>Ninjas</b> (Hall 2) flip over walls. 🏴‍☠️ <b>Pirates</b> (Hall 3) shoot pistols. 🎈 <b>Sky Balloons</b> (Hall 4) float over walls and bomb defences. 🐉 <b>Dragon Riders</b> and 🗿 <b>Stone Golems</b> (Hall 5) are the mightiest of all. Raiders bring them too! Every rival village and pirate ship is always within one level of your best Great Hall, so fights are fair.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack, in waves from more than one side. Storm Towers zap lightning through groups of raiders, Frost Towers slow them down, and Guard Posts send soldiers out to fight. Raider heroes lead them, each with a fierce beast: a Chief with a raptor from Hall 2, a Ranger with a dragon from Hall 4, a Dark Sage with a cobra from Hall 6 and a Warlord with a T-rex from Hall 8. Villages you attack have their own heroes and beasts too, from level 3. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. Watch out: raiders come from real villages on the map, and if they wreck the Great Hall and half of a village you own, they take it over. Find it on the map and win it back! Pirate ship bases sail around the sea too: they carry extra loot, and you can conquer one and live on board. The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
@@ -3152,7 +3205,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 23 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 24 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3245,9 +3298,11 @@ function placeDrop(){
 
 // ==================================================================== loop
 let last = performance.now(), saveT = 0;
+let cdT = 0;
 function frame(now){
   const dt = Math.min(.05, (now-last)/1000); last = now;
   if (WORLD.open){ tickVillage(dt); saveT += dt; if (saveT > 5){ saveT = 0; save(); } drawWorld(dt); requestAnimationFrame(frame); return; }
+  cdT += dt; if (cdT > .5){ cdT = 0; document.querySelectorAll('.cd').forEach(x => x.textContent = mmss(+x.dataset.at - Date.now())); }
   if (mode==='village'){
     tickVillage(dt); saveT += dt; if (saveT > 5){ saveT = 0; save(); }
     if (Date.now() >= S.raidAt && $('#sheet').classList.contains('hidden') && !placing){
@@ -3271,7 +3326,7 @@ requestAnimationFrame(frame);
 if (!S.seen) helpSheet();
 cloudStart();
 document.fonts && document.fonts.ready.then(() => { layout(); renderSides(true); });
-window.__hg = { hurtBuilding, openWorld, closeWorld, worldEnsure, moveTo, conquer, siteById, packSave, unpackSave, get WORLD(){ return WORLD; }, toScreen: (x,y,z=0) => P(MV,x,y,z), cam, get S(){ return S; }, get BT(){ return BT; }, get vill(){ return vill; }, startDefence, startRaid, genVillage, tickBattle, endBattle, save, layout, castSpell, warCry };
+window.__hg = { pick: id => { sel = id; selObs = null; showInfo(); }, hurtBuilding, openWorld, closeWorld, worldEnsure, moveTo, conquer, siteById, packSave, unpackSave, get WORLD(){ return WORLD; }, toScreen: (x,y,z=0) => P(MV,x,y,z), cam, get S(){ return S; }, get BT(){ return BT; }, get vill(){ return vill; }, startDefence, startRaid, genVillage, tickBattle, endBattle, save, layout, castSpell, warCry };
 }
 </script>
 </body>
