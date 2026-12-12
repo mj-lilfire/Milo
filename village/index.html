@@ -267,14 +267,14 @@ function cloudSave(now){
     .catch(() => { CLOUD.state = 'offline'; })
     .finally(() => { CLOUD.busy = false; if (CLOUD.again){ CLOUD.again = false; cloudSave(); } });
 }
-// Cheat code LEVEL10: every building in every village you own, and every troop, jumps to level 10.
-function maxEverything(){
-  keepBackup();
-  const up = list => { for (const b of list) if (!BD[b.t].deco){ b.lv = MAXLV; delete b.upAt; delete b.upFrom; } };
-  up(S.b); if (S.world) for (const st of S.world.sites) if (st.own){ if (st.b) up(st.b); st.hl = MAXLV; }
-  for (const t of TORDER) S.tlv[t] = MAXLV; S.tup = null;
+// Cheat codes LEVEL6 to LEVEL10: every building in every village you own, and every troop, is set to that level.
+function setEverything(L){
+  L = clamp(L, 1, MAXLV); keepBackup();
+  const up = list => { for (const b of list) if (!BD[b.t].deco){ b.lv = L; delete b.upAt; delete b.upFrom; } };
+  up(S.b); if (S.world) for (const st of S.world.sites) if (st.own){ if (st.b) up(st.b); st.hl = L; }
+  for (const t of TORDER) S.tlv[t] = L; S.tup = null; S.targets = null;
   closeSheet(); save(); cloudSave(true); layout(); renderSides(true);
-  banner(`Level ${MAXLV}! ${AGES[MAXLV].n}!`); sfx('win'); toast('✨ Cheat code! Every building and troop is now level ' + MAXLV + '.');
+  banner(`Level ${L}! ${AGES[L].n}!`); sfx('win'); toast('✨ Cheat code! Every building and troop is now level ' + L + '.');
   for (const q of S.b) floater(q.x+BD[q.t].s/2, q.y+BD[q.t].s/2, '✦', '#ffe066', hgt(q.t));
 }
 function adoptSave(data, msg){
@@ -3248,7 +3248,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 28 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 29 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3261,7 +3261,8 @@ function helpSheet(){
   $('#bkload').onclick = async () => {
     const t = $('#bktext');
     if (/^RAG(E|ING)KINGS?$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))) t.value = SPECIAL_CODE; // the magic word for the special village
-    if (/^LEVEL(10|TEN)$/.test(t.value.toUpperCase().replace(/[^A-Z0-9]/g,''))){ t.value = ''; t.style.display = 'none'; maxEverything(); return; } // cheat code: everything to level 10
+    { const cw = t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^LEVEL(6|7|8|9|10|SIX|SEVEN|EIGHT|NINE|TEN)$/); // cheat codes LEVEL6 ... LEVEL10
+      if (cw){ t.value = ''; t.style.display = 'none'; setEverything({SIX:6, SEVEN:7, EIGHT:8, NINE:9, TEN:10}[cw[1]] || +cw[1]); return; } }
     if (t.style.display !== 'block' || !t.value.trim() || t.value === lastCode){ t.style.display = 'block'; t.value = ''; t.scrollIntoView({block:'center', behavior:'smooth'}); t.focus(); toast('Paste a code in the box, then tap Load again'); return; }
     const d = await readCode(t.value);
     if (!d || !Array.isArray(d.b) || !d.b.some(b => b.t==='hall')){ toast('That code does not look right'); return; }
