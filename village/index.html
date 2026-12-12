@@ -3248,7 +3248,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 32 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 33 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3262,6 +3262,12 @@ function helpSheet(){
     const t = $('#bktext');
     if (/^RAG(E|ING)KINGS?$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))) t.value = SPECIAL_CODE; // the magic word for the special village
     { const cw = t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^LEVEL(10|[1-9]|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN)$/); // cheat codes LEVEL1 ... LEVEL10
+      if (/^(MORE|FULL)?(TROOPS?|ARMY|ARMIES|SOLDIERS?)$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))){ // cheat code: fill your army with a mix of every troop you have unlocked
+        t.value = ''; t.style.display = 'none'; closeSheet(); const kinds = TORDER.filter(k => TD[k].hall <= hallLv()), got = {}; let room = armyCap() - armyUsed(), go = true;
+        while (go){ go = false; for (const k of kinds) if (TD[k].house <= room){ S.army[k] = (S.army[k]||0) + 1; got[k] = (got[k]||0) + 1; room -= TD[k].house; go = true; } }
+        save(); cloudSave(true); renderSides(true);
+        if (!Object.keys(got).length){ toast('Your army is already full! Build or upgrade Barracks to fit more troops.'); return; }
+        sfx('horn'); banner('Troops!'); toast('✨ Cheat code! Your army is full: ' + Object.keys(got).map(k => got[k] + ' ' + TD[k].n.toLowerCase() + (got[k] > 1 ? 's' : '')).join(', ') + '.'); return; }
       { const w = t.value.toUpperCase().replace(/[^A-Z]/g,''), g = /^(MORE)?GOLD$/.test(w), f = /^(MORE)?(FOOD|FARMS?|FARMING)$/.test(w), both = /^(RICH|MORE)?(LOOT|RICH|TREASURE)$/.test(w); // cheat codes: fill your storage
         if (g || f || both){ t.value = ''; t.style.display = 'none'; closeSheet(); const gg = Math.max(0, capOf('g') - S.g), ff = Math.max(0, cap() - S.f);
           if (g || both) S.g += gg; if (f || both) S.f += ff; save(); cloudSave(true); renderSides(true); sfx('coin');
