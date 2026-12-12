@@ -3248,7 +3248,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 31 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 32 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3262,6 +3262,10 @@ function helpSheet(){
     const t = $('#bktext');
     if (/^RAG(E|ING)KINGS?$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))) t.value = SPECIAL_CODE; // the magic word for the special village
     { const cw = t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^LEVEL(10|[1-9]|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN)$/); // cheat codes LEVEL1 ... LEVEL10
+      { const w = t.value.toUpperCase().replace(/[^A-Z]/g,''), g = /^(MORE)?GOLD$/.test(w), f = /^(MORE)?(FOOD|FARMS?|FARMING)$/.test(w), both = /^(RICH|MORE)?(LOOT|RICH|TREASURE)$/.test(w); // cheat codes: fill your storage
+        if (g || f || both){ t.value = ''; t.style.display = 'none'; closeSheet(); const gg = Math.max(0, capOf('g') - S.g), ff = Math.max(0, cap() - S.f);
+          if (g || both) S.g += gg; if (f || both) S.f += ff; save(); cloudSave(true); renderSides(true); sfx('coin');
+          const what = both ? `+${fmt(gg)} gold and +${fmt(ff)} food` : g ? `+${fmt(gg)} gold` : `+${fmt(ff)} food`; if (!(g || both ? gg : 0) && !(f || both ? ff : 0)){ toast('Your storage is already full! Upgrade your Great Hall, Storehouses and Gold Vaults to hold more.'); return; } banner(both ? 'Treasure!' : g ? 'Gold!' : 'Food!'); toast(`✨ Cheat code! Your storage is full: ${what}.`); return; } }
       if (/^(MORE)?(CRYSTALS?|GEMS?)$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))){ t.value = ''; t.style.display = 'none'; closeSheet(); giveC(1000); save(); cloudSave(true); renderSides(true); sfx('magic'); banner('+1000 💎'); toast('✨ Cheat code! You got 1000 crystals.'); return; } // cheat code: crystals
       if (cw){ t.value = ''; t.style.display = 'none'; setEverything({ONE:1, TWO:2, THREE:3, FOUR:4, FIVE:5, SIX:6, SEVEN:7, EIGHT:8, NINE:9, TEN:10}[cw[1]] || +cw[1]); return; } }
     if (t.style.display !== 'block' || !t.value.trim() || t.value === lastCode){ t.style.display = 'block'; t.value = ''; t.scrollIntoView({block:'center', behavior:'smooth'}); t.focus(); toast('Paste a code in the box, then tap Load again'); return; }
