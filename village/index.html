@@ -457,7 +457,64 @@ function sfx(kind){
   g.gain.setValueAtTime(P[4], t); g.gain.exponentialRampToValueAtTime(.001, t+P[3]);
   o.connect(g).connect(AC.destination); o.start(t); o.stop(t+P[3]+.02);
 }
-addEventListener('pointerdown', () => { if (!AC) { try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {} } else if (AC.state==='suspended') AC.resume(); }, {capture:true});
+addEventListener('pointerdown', () => { if (!AC) { try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {} } else if (AC.state==='suspended') AC.resume(); musicTick(); }, {capture:true});
+
+// ==================================================================== music
+// Original background music, played live with the browser's synthesiser (no sound files).
+// A gentle tune in the village, an adventure tune on the World map and a fast battle tune in fights.
+// Tunes are built from the chords' own notes, so they always sound right together.
+const MUSIC = {
+  village:{bpm:96,  key:60, prog:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]], lead:'triangle', lv:.11, drums:'soft',
+    mel:[[0,-1,2,-1,1,-1,2,3, 2,-1,1,-1,0,-1,-1,-1],[2,-1,3,2,1,-1,0,-1, 1,-1,2,-1,1,-1,-1,-1],[0,1,2,-1,3,-1,2,-1, 1,-1,0,-1,1,-1,-1,-1],[2,-1,1,-1,0,-1,1,-1, 2,-1,-1,-1,0,-1,-1,-1]]},
+  map:    {bpm:108, key:65, prog:[[0,4,7],[4,7,11],[5,9,12],[7,11,14]], lead:'sine', lv:.13, drums:'march',
+    mel:[[0,1,2,3, 2,-1,1,-1, 0,1,2,3, 3,-1,-1,-1],[3,-1,2,-1,1,-1,2,-1, 3,2,1,-1,0,-1,-1,-1],[0,-1,0,1,2,-1,2,3, 2,-1,1,-1,2,-1,-1,-1],[3,2,1,0,1,-1,2,-1, 0,-1,-1,-1,-1,-1,-1,-1]]},
+  battle: {bpm:138, key:62, prog:[[0,3,7],[-2,2,5],[-7,-3,0],[-5,-2,2]], lead:'square', lv:.06, drums:'battle',
+    mel:[[0,-1,0,1,2,-1,1,0, 2,-1,3,-1,2,1,0,-1],[2,-1,2,3,2,-1,1,-1, 0,-1,1,2,1,-1,-1,-1],[0,0,1,-1,2,2,3,-1, 2,-1,1,-1,0,1,2,-1],[3,-1,2,-1,1,-1,0,-1, 1,2,3,-1,2,-1,-1,-1]]},
+};
+const MUS = {track:null, step:0, next:0, bus:null, noise:null, timer:0};
+const musicOn = () => !S || S.music !== false;
+const mfreq = n => 440*Math.pow(2, (n-69)/12);
+function mNote(n, t, dur, type, vol){ const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = mfreq(n);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(g).connect(MUS.bus); o.start(t); o.stop(t + dur + .05); }
+function mDrum(kind, t, vol){
+  if (kind === 'kick'){ const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(40, t + .14); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(MUS.bus); o.start(t); o.stop(t + .2); return; }
+  if (!MUS.noise){ const b = AC.createBuffer(1, AC.sampleRate*.3, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; MUS.noise = b; }
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), len = kind === 'snare' ? .14 : .04;
+  src.buffer = MUS.noise; f.type = 'highpass'; f.frequency.value = kind === 'snare' ? 1200 : 6000;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); src.connect(f).connect(g).connect(MUS.bus); src.start(t); src.stop(t + len + .02);
+}
+function musicWant(){ try { if (typeof WORLD !== 'undefined' && WORLD.open) return 'map'; if (mode === 'battle') return 'battle'; } catch(e) {} return 'village'; }
+function musicTick(){
+  if (!AC) return;
+  if (!MUS.bus){ MUS.bus = AC.createGain(); MUS.bus.gain.value = 0; MUS.bus.connect(AC.destination); }
+  if (!MUS.timer) MUS.timer = setInterval(musicTick, 90);
+  const on = musicOn() && !document.hidden, now = AC.currentTime;
+  MUS.bus.gain.setTargetAtTime(on ? .9 : 0, now, .25);
+  if (!on){ MUS.next = 0; return; }
+  const want = musicWant();
+  if (want !== MUS.track){ MUS.track = want; MUS.step = 0; MUS.next = now + .12; }
+  const T = MUSIC[MUS.track], sd = 60/T.bpm/4;
+  if (MUS.next < now) MUS.next = now + .05;
+  while (MUS.next < now + .35){
+    const t = MUS.next, st = MUS.step % 16, bar = Math.floor(MUS.step/16) % 8, ch = T.prog[bar % 4], k = T.key, B = bar >= 4;
+    // bass
+    if (T.drums === 'battle' ? st % 2 === 0 : st % 4 === 0) mNote(k - 24 + ch[st % 8 === 4 && !B ? 2 : 0], t, sd*(T.drums === 'battle' ? 1.8 : 3.5), 'triangle', .16);
+    // soft chord pad at the start of each bar
+    if (st === 0) for (const n of ch) mNote(k - 12 + n, t, sd*15, 'sine', .035);
+    if (st === 8 && T.drums !== 'battle') for (const n of ch) mNote(k - 12 + n, t, sd*7, 'sine', .025);
+    // melody: indexes into the chord's notes (0-2) and its octave (3)
+    const m = T.mel[(bar + (B ? 2 : 0)) % 4][st]; if (m >= 0){ const n = m === 3 ? ch[0] + 12 : ch[m]; mNote(k + n + (B && T.drums !== 'battle' ? 12 : 0), t, sd*(T.drums === 'battle' ? 1.6 : 2.6), T.lead, T.lv); }
+    // drums
+    if (T.drums === 'battle'){ if (st % 4 === 0) mDrum('kick', t, .5); if (st % 8 === 4) mDrum('snare', t, .22); if (st % 2 === 1) mDrum('hat', t, .05); }
+    else if (T.drums === 'march'){ if (st % 8 === 0) mDrum('kick', t, .3); if (st === 12) mDrum('snare', t, .1); if (st % 4 === 2) mDrum('hat', t, .04); }
+    else { if (st % 8 === 0) mDrum('kick', t, .14); if (st % 4 === 2) mDrum('hat', t, .025); }
+    MUS.next += sd; MUS.step++;
+  }
+}
+function toggleMusic(){ S.music = musicOn() ? false : true; save(); musicTick(); sfx('click'); renderSides(true); if (typeof worldTop === 'function'){ WORLD.topSig = ''; if (WORLD.open) worldTop(); } const hb = document.querySelector('#h-mus'); if (hb) hb.textContent = musicBtnText(); toast(musicOn() ? '🎵 Music on' : '🔇 Music off'); }
+const musicBtnText = () => musicOn() ? '🎵 Music: on' : '🔇 Music: off';
+addEventListener('visibilitychange', () => musicTick());
+document.addEventListener('click', e => { if (e.target && e.target.id === 'h-mus') toggleMusic(); });
 
 // ================================================================== drawing
 const cv = $('#cv'), cx = cv.getContext('2d');
@@ -2429,7 +2486,7 @@ function renderSides(force){
     L.innerHTML = `<div class="plank"><div class="agetag">${AGES[hallLv()].n}${ownedCount() > 1 && hereSite() ? ' · ' + esc(hereSite().name) : ''}</div>${resRow('g', S.g, capOf('g'), 'var(--gold)')}${resRow('f', S.f, cap(), 'var(--food)')}
       <div class="res"><span class="ico t"></span><span class="v">${S.tro}</span><span class="cap">trophies</span></div>
       <div class="res"><span class="ico a"></span><span class="v">${armyUsed()}</span><span class="cap">/ ${armyCap()} army</span></div></div>
-      <div class="plank raidcard ${due?'hot':''}"><div class="label">${due ? 'Raiders are here!' : 'Raiders arrive in'}${S.world && siteById(S.raidFrom) && !siteById(S.raidFrom).own ? `<br>from ${esc(siteById(S.raidFrom).name)}` : ''}</div><div class="big">${due ? 'Defend!' : raidText()}</div></div>`;
+      <div class="plank raidcard ${due?'hot':''}"><div class="label">${due ? 'Raiders are here!' : 'Raiders arrive in'}${S.world && siteById(S.raidFrom) && !siteById(S.raidFrom).own ? `<br>from ${esc(siteById(S.raidFrom).name)}` : ''}</div><div class="big">${due ? 'Defend!' : raidText()}</div></div><button class="btn small blue" id="b-mus">${musicBtnText()}</button>`;
     if (!doR) {} else if (placing){
       R.innerHTML = `<div class="plank" style="text-align:center"><h3>${placing.move ? 'Moving' : 'Placing'} ${BD[placing.t].n}</h3><p class="label">${placing.t==='wall' && !placing.move ? 'Drag across the grass to lay walls.' : 'Drag to where you want it, then let go.'}</p></div>
         <button class="btn small" id="b-done">${placing.t==='wall' && !placing.move ? 'Done' : 'Cancel'}</button>`;
@@ -2448,7 +2505,7 @@ function renderSides(force){
     L.innerHTML = `<div class="plank"><h3>${BT.mode==='raid' ? 'Raid on ' + esc(BT.name) : 'Defend your village'}</h3>${BT.mode==='defend' ? '<div class="label">Raiders win a star at 50% and for your Great Hall</div>' : ''}${starHTML(BT.stars)}
       <div class="big" style="font-size:30px">${BT.pct}% <span class="label" style="font-family:Nunito">${BT.mode==='raid' ? 'destroyed' : 'damaged'}</span></div>${lootNow}
       ${BT.mode==='raid' && BT.us.some(u => u.guard) ? `<div class="label">🛡️ ${BT.us.filter(u => u.guard && u.hp>0).length} defenders left</div>` : ''}<div class="label">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left</div></div>
-      <div class="plank label">${BT.mode==='raid' ? 'Pick a troop, then tap or drag on open grass to send them in. Spells go anywhere.' : (BT.us.some(u => u.homePet) ? 'Your towers fire by themselves and your pets rush out to help. ' : 'Your towers fire by themselves. ') + 'Tap open grass to send your troops to help.'}</div>`;
+      <div class="plank label">${BT.mode==='raid' ? 'Pick a troop, then tap or drag on open grass to send them in. Spells go anywhere.' : (BT.us.some(u => u.homePet) ? 'Your towers fire by themselves and your pets rush out to help. ' : 'Your towers fire by themselves. ') + 'Tap open grass to send your troops to help.'}</div><button class="btn small blue" id="b-mus">${musicBtnText()}</button>`;
     if (doR){
       const chips = TORDER.filter(t => BT.had[t]).map(t => `<button class="chip ${BT.sel===t?'on':''}" data-t="${t}" ${BT.reserve[t]?'':'disabled'}><canvas width="88" height="88" data-u="${t}"></canvas>${TD[t].n}<b>${BT.reserve[t]}</b></button>`);
       for (const k in BT.hs){ const h = BT.hs[k], pic = `<canvas width="88" height="88" data-u="${k}"></canvas>`;
@@ -2464,6 +2521,7 @@ function renderSides(force){
       paintMinis(R);
     }
   }
+  { const mb = $('#b-mus'); if (mb) mb.onclick = toggleMusic; }
   if (!(W >= H)) requestAnimationFrame(layoutIfMoved);
 }
 let lastBB = 0; function layoutIfMoved(){ const L = $('#side-l').getBoundingClientRect().bottom, R = $('#side-r').getBoundingClientRect().top; if (Math.abs(L*1000+R - lastBB) > .5){ lastBB = L*1000+R; layout(); } }
@@ -2924,10 +2982,10 @@ function drawWorld(dt){
 function worldTop(){
   const el = $('#wtop'); if (!el) return;
   const own = ownedCount(), riv = S.world.sites.filter(s => !s.own && !s.newb).length, due = Date.now() >= S.raidAt, building = S.world.sites.filter(s => !s.own && s.upAt).length;
-  const sig = [own, riv, due, building, Math.max(0, Math.ceil((S.world.nextAt - Date.now())/1000))].join('|'); if (sig === WORLD.topSig) return; WORLD.topSig = sig;
+  const sig = [musicOn(), own, riv, due, building, Math.max(0, Math.ceil((S.world.nextAt - Date.now())/1000))].join('|'); if (sig === WORLD.topSig) return; WORLD.topSig = sig;
   el.innerHTML = `<div class="wt"><h3>🗺️ The World</h3><div class="label">Your empire: <b>${own}</b> ${own === 1 ? 'village' : 'villages'} · ${riv} rivals${building ? ` · ${building} building` : ''}</div></div>
-    ${due ? '<button class="btn red small pulse" id="w-def">Raiders! Defend</button>' : ''}<button class="btn gold small" id="w-camps">Camps &amp; quick raids</button><button class="btn small" id="w-close">Back home</button>`;
-  $('#w-close').onclick = closeWorld; $('#w-camps').onclick = () => raidSheet();
+    ${due ? '<button class="btn red small pulse" id="w-def">Raiders! Defend</button>' : ''}<button class="btn small plain" id="w-mus">${musicOn() ? '🎵' : '🔇'}</button><button class="btn gold small" id="w-camps">Camps &amp; quick raids</button><button class="btn small" id="w-close">Back home</button>`;
+  $('#w-close').onclick = closeWorld; $('#w-camps').onclick = () => raidSheet(); $('#w-mus').onclick = toggleMusic;
   const d = $('#w-def'); if (d) d.onclick = () => { closeWorld(); startDefence(); };
 }
 function worldInfo(){
@@ -3028,6 +3086,7 @@ function helpSheet(){
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack, in waves from more than one side. Storm Towers zap lightning through groups of raiders, Frost Towers slow them down, and Guard Posts send soldiers out to fight. Raider heroes lead them, each with a fierce beast: a Chief with a raptor from Hall 2, a Ranger with a dragon from Hall 4, a Dark Sage with a cobra from Hall 6 and a Warlord with a T-rex from Hall 8. Villages you attack have their own heroes and beasts too, from level 3. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. Watch out: raiders come from real villages on the map, and if they wreck the Great Hall and half of a village you own, they take it over. Find it on the map and win it back! Pirate ship bases sail around the sea too: they carry extra loot, and you can conquer one and live on board. The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>
+  <div class="card" style="margin-top:12px"><h3>Music</h3><p>Background music plays in your village, on the World map and in battles. Turn it off or on here, or with the 🎵 button.</p><button class="btn small blue" id="h-mus" style="width:auto">${musicBtnText()}</button></div>
   <div class="card" style="margin-top:12px"><h3>Your save</h3>
    <p id="cloudst">${CLOUD.state==='synced' ? '☁️ Saved to your Claude account. Open Battle of Rage in the Claude app on any device, signed in to the same account, and your village is there.' : '📱 Saved on this device. To move your village to another device, copy the save code below and load it there.'}</p>
    <p>Backup code: copy it somewhere safe, or paste one in to load that village.</p>
@@ -3035,7 +3094,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 20 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 21 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
