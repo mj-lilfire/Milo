@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .lbl{font-size:12px}
 /* ---------- message toast ---------- */
 #toast{position:fixed;left:50%;top:calc(var(--sat) + 56px);transform:translateX(-50%);z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px}
-#toast div{background:var(--ui);border:1px solid var(--line);padding:6px 12px;border-radius:10px;font-size:14px;font-weight:600;animation:toastIn .25s ease-out;white-space:nowrap}
+#toast div{background:var(--ui);border:1px solid var(--line);padding:6px 12px;border-radius:10px;font-size:14px;font-weight:600;animation:toastIn .25s ease-out;max-width:min(92vw,460px);text-align:center}
 @keyframes toastIn{from{opacity:0;transform:translateY(-6px)}}
 /* ---------- selection panel ---------- */
 #selPanel{position:fixed;left:calc(var(--sal) + 8px);bottom:calc(var(--sab) + 8px);z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:60vw}
@@ -62,6 +62,67 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
  .title{font-size:40px}
  .lbl{display:none}
 }
+
+/* ---------- side panel (build menu) ---------- */
+#side{position:fixed;z-index:4;background:var(--ui);border:1px solid var(--line);display:flex;box-shadow:0 0 18px #0008}
+#tabs{display:flex;gap:4px}
+#tabs button{flex:1;border:1px solid var(--line);background:var(--ui2);border-radius:10px;font-size:20px;padding:4px 0;position:relative;cursor:pointer;min-height:40px}
+#tabs button.on{background:#1f5f8f;border-color:var(--acc)}
+#tabs button .tb{position:absolute;right:2px;top:0;font-size:11px;font-weight:800;color:var(--gold)}
+#tabs button small{display:block;font-size:10px;font-weight:700;color:var(--dim)}
+#items{display:grid;gap:5px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;align-content:start}
+.item{position:relative;border:1px solid var(--line);background:linear-gradient(180deg,#1d2e4b,#142139);border-radius:10px;padding:2px 2px 3px;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.item canvas{width:100%;height:auto;aspect-ratio:120/96;display:block;pointer-events:none}
+.item .nm{font-size:11px;font-weight:700;line-height:1.1;text-align:center;pointer-events:none;min-height:24px;display:flex;align-items:center}
+.item .cost{font-size:11px;color:var(--gold);font-weight:700;pointer-events:none}
+.item .prog{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(97,242,156,.28);pointer-events:none}
+.item .badge{position:absolute;right:4px;top:2px;font-weight:900;font-size:16px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.item .lock{position:absolute;left:4px;top:2px;display:none;pointer-events:none}
+.item .x{position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:12px;background:#a33;color:#fff;font-size:12px;display:none;align-items:center;justify-content:center;font-weight:900}
+.item.hasq .x{display:flex}
+.item.locked{filter:grayscale(1) brightness(.55)}
+.item.locked .lock{display:block}
+.item.poor .cost{color:var(--bad)}
+.item.poor canvas{opacity:.6}
+.item.on{border-color:var(--good);box-shadow:inset 0 0 0 2px var(--good)}
+.item:active{transform:scale(.96)}
+#tip{font-size:12px;color:var(--dim);line-height:1.25;padding:2px 4px;overflow:hidden}
+#placeBar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 12px);display:flex;gap:8px}
+#placeBar .btn{height:48px;font-size:17px;padding:0 18px;white-space:nowrap}
+.btn.go{background:#1d7a45;border-color:#5ee59a}
+.btn.bad{background:#5a2323;border-color:var(--bad);opacity:.8}
+/* landscape: menu on the right */
+@media (min-aspect-ratio:1/1){
+ #side{right:0;top:calc(var(--sat) + 54px);bottom:0;width:calc(212px + var(--sar));padding:6px calc(6px + var(--sar)) calc(6px + var(--sab)) 6px;flex-direction:column;gap:6px;border-radius:14px 0 0 0;border-right:0;border-bottom:0}
+ #items{grid-template-columns:1fr 1fr;flex:1}
+ body.sideOpen #placeBar{left:calc(50% - 106px)}
+ body.sideOpen #toast{left:calc(50% - 106px)}
+}
+/* portrait: menu along the bottom */
+@media (max-aspect-ratio:1/1){
+ #side{left:0;right:0;bottom:0;height:calc(178px + var(--sab));padding:6px calc(6px + var(--sar)) calc(6px + var(--sab)) calc(6px + var(--sal));flex-direction:column;gap:5px;border-radius:14px 14px 0 0;border-bottom:0}
+ #items{grid-auto-flow:column;grid-auto-columns:92px;grid-template-rows:1fr;flex:1;overflow-y:hidden}
+ #tip{display:none}
+ #tabs button{font-size:17px;min-height:34px}
+ body.sideOpen #selPanel{bottom:calc(var(--sab) + 186px)}
+ body.sideOpen #placeBar{bottom:calc(var(--sab) + 190px)}
+}
+@media (min-aspect-ratio:1/1) and (max-height:500px){
+ #side{top:calc(var(--sat) + 44px);width:calc(168px + var(--sar));padding:4px calc(4px + var(--sar)) 4px 4px;gap:4px}
+ #tabs button{font-size:16px;min-height:32px}
+ #items{gap:4px}
+ .item .nm{font-size:10px;min-height:22px}
+ #tip{display:none}
+ body.sideOpen #placeBar{left:calc(50% - 84px)}
+ body.sideOpen #toast{left:calc(50% - 84px)}
+}
+@media (max-aspect-ratio:1/1) and (max-width:500px){
+ #side{height:calc(142px + var(--sab))}
+ #items{grid-auto-columns:74px}
+ .item .nm{font-size:10px;min-height:22px}
+ body.sideOpen #selPanel{bottom:calc(var(--sab) + 150px)}
+ body.sideOpen #placeBar{bottom:calc(var(--sab) + 154px)}
+}
 </style>
 </head>
 <body>
@@ -74,11 +135,23 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
   <div class="spacer"></div>
   <button class="btn" id="bMode" title="Finger drag: pan the map or draw a selection box">✋<span class="lbl">Pan</span></button>
   <button class="btn" id="bArmy" title="Select whole army">⚔<span class="lbl">Army</span></button>
+  <button class="btn on" id="bBuild" title="Show or hide the build menu">🔨<span class="lbl">Build</span></button>
+</div>
+<div id="side" class="hidden">
+  <div id="tabs"></div>
+  <div id="items"></div>
+  <div id="tip">Tap something to build it!</div>
+</div>
+<div id="placeBar" class="hidden">
+  <button class="btn go" id="bPlaceOk">✓ Build here</button>
+  <button class="btn" id="bPlaceCancel">✕</button>
 </div>
 <div id="toast"></div>
 <div id="selPanel" class="hidden">
   <div class="chip" id="selInfo"></div>
   <button class="btn" id="bStop">■ <span class="lbl">Stop</span></button>
+  <button class="btn hidden" id="bRepair">🔧 <span class="lbl">Repair</span></button>
+  <button class="btn hidden" id="bSell">💰 <span class="lbl">Sell</span></button>
   <button class="btn" id="bDesel">✕</button>
 </div>
 
@@ -86,7 +159,12 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
   <div class="card">
     <h1 class="title">STEEL STORM</h1>
     <div class="sub">Build your base. Gather crystal ore. Command your army!</div>
-    <button class="big go" id="bPlay">▶ Play Test Battle</button>
+    <h3>Choose your army</h3>
+    <div class="row">
+      <button class="opt on" data-fac="azure"><span style="color:#5fa8ff">◆ Azure Coalition</span><small>Fast high-tech army: hover tanks, drones and lasers</small></button>
+      <button class="opt" data-fac="crimson"><span style="color:#ff6b5a">⚙ Crimson Forge</span><small>Tough heavy army: big tanks, mortars and gunships</small></button>
+    </div>
+    <button class="big go" id="bPlay">▶ Play Skirmish</button>
     <div class="credit">Game idea &amp; design: <b>Milo James</b></div>
   </div>
 </div>
@@ -388,7 +466,7 @@ function newGame(opts) {
   G = {
     W: map.W, H: map.H, ter: map.ter, ore: map.ore, oreMax: map.oreMax, starts: map.starts, seed: map.seed,
     block: new Uint8Array(map.W * map.H), occ: new Int32Array(map.W * map.H),
-    units: [], buildings: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
+    units: [], buildings: [], rubble: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
     teams: [], time: 0, sel: new Set(), over: false, paused: false,
   };
   for (let i = 0; i < G.W * G.H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
@@ -396,8 +474,9 @@ function newGame(opts) {
     { id: 0, faction: opts.faction || 'azure', ai: false, credits: opts.credits ?? 5000, powerMade: 0, powerUsed: 0 },
     { id: 1, faction: opts.enemyFaction || (opts.faction === 'crimson' ? 'azure' : 'crimson'), ai: true, credits: opts.credits ?? 5000, powerMade: 0, powerUsed: 0 },
   ];
-  for (const t of G.teams) { const f = FACTIONS[t.faction]; t.color = f.color; t.dark = f.dark; t.light = f.light; t.glow = f.glow; }
+  for (const t of G.teams) { t.queues = { inf: [], veh: [], air: [] }; t.prog = { inf: 0, veh: 0, air: 0 }; t.earned = 0; const f = FACTIONS[t.faction]; t.color = f.color; t.dark = f.dark; t.light = f.light; t.glow = f.glow; }
   terrainCanvas = renderTerrain();
+  bldCache.clear();
   cam.z = Math.min(VW, VH) < 500 ? 1.05 : 1.3;
   const [sx, sy] = G.starts[0];
   centerOn(sx * T + T / 2, sy * T + T / 2);
@@ -544,7 +623,7 @@ function clampCam() {
   if (!G) return;
   const minZ = Math.max(VW / (G.W * T + 200), VH / (G.H * T + 200), .3);
   cam.z = clamp(cam.z, minZ, 2.4);
-  const vw = VW / cam.z, vh = VH / cam.z, m = 100;
+  const vw = VW / cam.z, vh = VH / cam.z, m = 40;
   cam.x = clamp(cam.x, -m, Math.max(-m, G.W * T + m - vw));
   cam.y = clamp(cam.y, -m - 50 / cam.z, Math.max(-m, G.H * T + m - vh));
 }
@@ -577,6 +656,7 @@ function issueMove(units, wx, wy, attackMove) {
   });
 }
 function issueAttack(units, target) {
+  units = engineerAttackHook(units, target);
   for (const u of units) {
     if (!u.def.weapon || !canHit(u, target)) { issueMove([u], target.x, target.y); continue; }
     u.order = { type: 'attack', target: target.id }; u.target = target.id; u.path = null; u.repathT = 0;
@@ -598,7 +678,7 @@ function pathTo(u, wx, wy) {
 
 // ---------------------------------------------------------------- combat helpers
 function isAirEnt(e) { return e.kind === 'unit' && e.def.air; }
-function canHit(u, e) { const w = u.def.weapon; if (!w) return false; return isAirEnt(e) ? !!w.air : DMG[w.kind].bld > 0 || e.kind === 'unit'; }
+function canHit(u, e) { const w = u.def.weapon; if (!w) return false; if (w.airOnly && !isAirEnt(e)) return false; return isAirEnt(e) ? !!w.air : DMG[w.kind].bld > 0 || e.kind === 'unit'; }
 function entRadius(e) { return e.kind === 'unit' ? e.def.r : Math.max(e.w, e.h) * T / 2; }
 // distance from unit to the edge of the target
 function rangeTo(u, e) {
@@ -621,6 +701,7 @@ function damage(e, amount, kind, attackerTeam, attacker) {
 function kill(e) {
   if (e.dead) return;
   e.dead = true; e.hp = 0; G.sel.delete(e.id);
+  if (e.kind === 'bld') { killBuilding(e); return; }
   if (e.kind === 'unit') {
     const big = e.def.inf ? 0 : e.def.r;
     if (e.def.inf) { addFx('blood', e.x, e.y, {}); addFx('body', e.x, e.y, { team: e.team, ang: e.ang }); sfx('scream', e.x, e.y); }
@@ -656,6 +737,12 @@ function fire(u, tgt) {
       addFx('spark', tx + miss, ty + miss, {});
       damage(tgt, w.dmg, w.kind, team, u);
       sfx(u.def.inf ? 'rifle' : 'mg', u.x, u.y);
+      break;
+    }
+    case 'flak': {
+      for (let k = 0; k < 2; k++) { const ox = (Math.random() - .5) * 14, oy = (Math.random() - .5) * 14; addFx('tracer', mx, my, { x2: tx + ox, y2: ty + oy, col: '#ffcf80' }); addFx('boom', tx + ox, ty + oy, { size: 4 }); addFx('smoke', tx + ox, ty + oy, { size: 4 }); }
+      damage(tgt, w.dmg, w.kind, team, u);
+      sfx('flak', u.x, u.y);
       break;
     }
     case 'beam': {
@@ -768,6 +855,7 @@ function isVisibleTo(e, team) { return true; } // replaced by fog of war later
 function updateUnit(u, dt) {
   u.cool -= dt; u.flash -= dt; u.recoil = Math.max(0, u.recoil - dt * 4);
   if (u.def.air) return updateAir(u, dt);
+  if (u.def.engineer && updateEngineer(u, dt)) return;
   const o = u.order, w = u.def.weapon;
   let tgt = u.target ? getEnt(u.target) : null;
   if (tgt && (tgt.team === u.team || !isVisibleTo(tgt, u.team))) tgt = null;
@@ -945,7 +1033,6 @@ function updateAir(u, dt) {
   } else u.tAng = turnTo(u.tAng, u.ang, 4 * dt);
 }
 
-function updateHarvester(u, dt) { /* added in stage 2 */ const o = u.order; if (o.type === 'move') { if (followPath(u, dt)) u.order = { type: 'idle' }; } }
 
 // ---------------------------------------------------------------- effects
 function addFx(type, x, y, o) {
@@ -1280,8 +1367,9 @@ function drawBars(g, list) {
     if (u.def.harvester && sel) { g.fillStyle = '#ffd34d'; g.fillRect(x, y + 3, w * u.carry / HARV_CAP, 1.5); }
   }
 }
-function drawWorldUnder(g) { /* buildings: stage 2 */ }
-function drawWorldOver(g) { /* order markers etc */
+function drawWorldUnder(g) { drawBuildingsLayer(g); }
+function drawWorldOver(g) {
+  drawPlacement(g);
   for (const m of markers) {
     const k = (G.time - m.t) / .6; if (k > 1) continue;
     g.strokeStyle = m.col; g.globalAlpha = 1 - k; g.lineWidth = 2;
@@ -1437,7 +1525,8 @@ function updateSelUI() {
   G.sel = new Set(list.map(e => e.id));
   $('#selPanel').classList.toggle('hidden', !list.length);
   if (!list.length) return;
-  if (list.length === 1) { const e = list[0]; $('#selInfo').textContent = `${e.def.name}  ${Math.ceil(e.hp)}/${e.maxHp}`; }
+  updateSelButtons(list);
+  if (list.length === 1) { const e = list[0]; $('#selInfo').textContent = `${e.def.name}  ${Math.ceil(e.hp)}/${e.maxHp}` + (e.kind === 'bld' && e.built < 1 ? `  (building ${Math.floor(e.built * 100)}%)` : ''); }
   else {
     const counts = {}; for (const e of list) counts[e.def.name] = (counts[e.def.name] || 0) + 1;
     const parts = Object.entries(counts).map(([n, c]) => `${c}× ${n}`);
@@ -1466,6 +1555,8 @@ function togglePause(force) {
 
 // ---------------------------------------------------------------- audio (filled in later)
 function sfx() { }
+function say() { }
+let aiOnUnit = null;
 
 // ---------------------------------------------------------------- main loop
 let last = 0;
@@ -1492,36 +1583,935 @@ function step(dt) {
   PF.n = 0;
   for (const u of G.units) if (!u.dead) updateUnit(u, dt);
   separate(dt);
+  for (const b of G.buildings) if (!b.dead) updateBuilding(b, dt);
+  for (const t of G.teams) updateProduction(t.id, dt);
+  regrowOre(dt);
+  G.powT = (G.powT || 0) - dt; if (G.powT <= 0) { G.powT = .5; updatePower(); }
   updateProjectiles(dt);
   updateFx(dt);
   stepHook(dt);
   // tidy dead things
+  if (G.buildings.some(b => b.dead)) { for (const b of G.buildings) if (b.dead) G.byId.delete(b.id); G.buildings = G.buildings.filter(b => !b.dead); }
   if (G.units.some(u => u.dead)) { for (const u of G.units) if (u.dead) G.byId.delete(u.id); G.units = G.units.filter(u => !u.dead); }
-  hudT -= dt; if (hudT <= 0) { hudT = .25; updateHUD(); if (G.sel.size) updateSelUI(); }
+  hudT -= dt; if (hudT <= 0) { hudT = .25; updateHUD(); if (G.sel.size) updateSelUI(); refreshSide(); }
 }
 let stepHook = () => { };
 
-// ---------------------------------------------------------------- start
-function startTestBattle() {
-  newGame({ seed: (Math.random() * 1e6) | 0, faction: 'azure', w: 64, h: 64 });
-  const [ax, ay] = G.starts[0];
-  const mid = [(G.W / 2) | 0, (G.H / 2) | 0];
-  const place = (type, team, cx, cy, n) => {
-    for (let i = 0; i < n; i++) {
-      const f = nearestFree(cx + ((i % 3) - 1) * 2, cy + ((i / 3) | 0) * 2, UNITS[type].air ? 7 : MOVE_MASK.ground, 8);
-      if (f) spawnUnit(type, team, f[0] * T + T / 2, f[1] * T + T / 2);
+// ================================================================ STAGE 2: BASE BUILDING & ECONOMY
+const BLD = {
+  hq:          { name: 'Command Centre', w: 3, h: 3, ht: 18, cost: 3000, hp: 1800, power: 20, time: 30, sight: 9, noBuild: true, info: 'The heart of your base. Keep it safe!' },
+  power:       { name: 'Power Plant', w: 2, h: 2, ht: 10, cost: 300, hp: 550, power: 100, time: 6, sight: 5, req: [], info: 'Makes power. Build more when the ⚡ bar turns red.' },
+  refinery:    { name: 'Refinery', w: 3, h: 3, ht: 13, cost: 1400, hp: 1000, power: -30, time: 10, sight: 6, req: ['power'], info: 'Turns crystal ore into credits. Comes with a free Harvester.' },
+  barracks:    { name: 'Barracks', w: 2, h: 2, ht: 9, cost: 400, hp: 650, power: -20, time: 6, sight: 6, req: ['power'], makes: 'inf', info: 'Trains soldiers.' },
+  factory:     { name: 'War Factory', w: 3, h: 3, ht: 16, cost: 1600, hp: 1100, power: -30, time: 12, sight: 6, req: ['refinery'], makes: 'veh', info: 'Builds tanks and other vehicles.' },
+  radar:       { name: 'Radar', w: 2, h: 2, ht: 10, cost: 800, hp: 650, power: -40, time: 8, sight: 10, req: ['factory'], info: 'Shows the mini-map and unlocks artillery and the Airfield.' },
+  airfield:    { name: 'Airfield', w: 3, h: 3, ht: 3, cost: 1000, hp: 800, power: -30, time: 10, sight: 6, req: ['radar'], makes: 'air', info: 'Builds aircraft.' },
+  laserturret: { fac: 'azure', name: 'Laser Turret', w: 1, h: 1, ht: 6, cost: 500, hp: 520, power: -15, time: 5, sight: 7, req: ['barracks'], r: 12, turret: true,
+                 weapon: { kind: 'beam', dmg: 30, range: 6, rof: 1.1 }, info: 'Guards your base against tanks and soldiers.' },
+  cannonturret:{ fac: 'crimson', name: 'Cannon Turret', w: 1, h: 1, ht: 6, cost: 500, hp: 600, power: -15, time: 5, sight: 7, req: ['barracks'], r: 12, turret: true,
+                 weapon: { kind: 'shell', dmg: 36, range: 6, rof: 1.4 }, info: 'Guards your base against tanks and soldiers.' },
+  flak:        { name: 'Flak Cannon', w: 1, h: 1, ht: 6, cost: 600, hp: 450, power: -15, time: 6, sight: 8, req: ['radar'], r: 12, turret: true,
+                 weapon: { kind: 'flak', dmg: 24, range: 7.5, rof: .6, air: true, airOnly: true }, info: 'Shoots down aircraft.' },
+  wall:        { name: 'Wall', w: 1, h: 1, ht: 8, cost: 50, hp: 400, power: 0, time: 1.2, sight: 1, req: [], wall: true, info: 'Blocks the way for enemy soldiers and tanks.' },
+};
+for (const k in BLD) { BLD[k].key = k; BLD[k].armor = 'bld'; BLD[k].r = BLD[k].r || Math.max(BLD[k].w, BLD[k].h) * T / 2; }
+// extra unit requirements
+UNITS.skylance.req = ['radar']; UNITS.mortar.req = ['radar'];
+const BUILD_RADIUS = 5;
+const FAC_ART = {
+  azure:   { roof: '#d3dce8', roof2: '#b4c2d4', wall: '#7f8ea4', metal: '#66758b', pad: '#9ba4ae', glow: '#5fe8ff' },
+  crimson: { roof: '#958a80', roof2: '#7b716a', wall: '#4d4641', metal: '#5e5650', pad: '#8b8680', glow: '#ffae3a' },
+};
+
+function fitsFaction(def, team) { return !def.fac || def.fac === G.teams[team].faction; }
+function teamBlds(team, type) { return G.buildings.filter(b => !b.dead && b.team === team && (!type || b.type === type)); }
+function hasBld(team, type) { return G.buildings.some(b => !b.dead && b.team === team && b.type === type && b.built >= 1); }
+function reqsMet(team, def) { return (def.req || []).every(r => hasBld(team, r)); }
+function missingReq(team, def) { const m = (def.req || []).find(r => !hasBld(team, r)); return m ? BLD[m].name : null; }
+
+function addBuilding(type, team, tx, ty, built = 1) {
+  const def = BLD[type];
+  const b = { id: G.nextId++, kind: 'bld', type, def, team, tx, ty, w: def.w, h: def.h, x: (tx + def.w / 2) * T, y: (ty + def.h / 2) * T,
+    hp: built >= 1 ? def.hp : def.hp * .1, maxHp: def.hp, built, tAng: team ? Math.PI * .75 : -Math.PI * .25, cool: 0, alt: 0, recoil: 0, flash: 0, scanT: 0, target: 0, smokeT: 0 };
+  G.buildings.push(b); G.byId.set(b.id, b);
+  for (let y = ty; y < ty + def.h; y++) for (let x = tx; x < tx + def.w; x++) { const i = y * G.W + x; G.block[i] |= 4; G.occ[i] = b.id; G.ore[i] = 0; G.oreMax[i] = 0; }
+  // push our own units out of the way
+  for (const u of G.units) {
+    if (u.dead || u.def.air) continue;
+    const ux = Math.floor(u.x / T), uy = Math.floor(u.y / T);
+    if (ux >= tx && ux < tx + def.w && uy >= ty && uy < ty + def.h) {
+      const f = nearestFree(ux, uy, u.mask, 6); if (f) { u.x = f[0] * T + T / 2; u.y = f[1] * T + T / 2; u.path = null; }
     }
-  };
-  place('trooper', 0, ax, ay, 6); place('rocketeer', 0, ax + 2, ay, 3); place('pulsetank', 0, ax, ay + 3, 3);
-  place('hoverscout', 0, ax + 3, ay + 3, 2); place('skylance', 0, ax - 2, ay + 2, 1); place('wasp', 0, ax, ay - 2, 2); place('harvester', 0, ax - 3, ay, 1);
-  const ex = Math.round(lerp(ax, mid[0], 1.2)), ey = Math.round(lerp(ay, mid[1], 1.2));
-  place('trooper', 1, ex, ey, 6); place('anvil', 1, ex + 2, ey, 2); place('raider', 1, ex - 2, ey + 2, 2); place('mortar', 1, ex, ey + 3, 1); place('hornet', 1, ex + 1, ey - 2, 1); place('rocketeer', 1, ex - 2, ey - 2, 3);
-  showGameUI();
-  toast('Tap your units, then tap where to go!', 3500);
+  }
+  if (built >= 1) onBuilt(b, true);
+  updatePower();
+  return b;
 }
+function removeBuildingTiles(b) {
+  for (let y = b.ty; y < b.ty + b.h; y++) for (let x = b.tx; x < b.tx + b.w; x++) { const i = y * G.W + x; G.block[i] &= ~4; G.occ[i] = 0; }
+}
+function onBuilt(b, silent) {
+  b.built = 1;
+  const def = b.def;
+  if (def.makes) b.rally = null;
+  if (b.type === 'refinery' && !silent) {
+    const d = dockOf(b); const h = spawnUnit('harvester', b.team, d[0], d[1], Math.PI / 2); h.hs = 'seek';
+  }
+  if (b.team === 0 && !silent) { toast(`✅ ${def.name} ready!`); sfx('built'); say('Construction complete'); }
+  updatePower();
+}
+function dockOf(b) { // where harvesters unload: just below the refinery
+  const tx = b.tx + 1, ty = b.ty + b.h;
+  if (!tileBlocked(tx, ty, MOVE_MASK.ground)) return [tx * T + T / 2, ty * T + T / 2];
+  const f = nearestFree(tx, ty, MOVE_MASK.ground, 4) || [tx, ty];
+  return [f[0] * T + T / 2, f[1] * T + T / 2];
+}
+function exitOf(b) {
+  if (b.type === 'airfield') return [b.x, b.y];
+  const tx = b.tx + Math.floor(b.w / 2), ty = b.ty + b.h;
+  const f = nearestFree(tx, ty, MOVE_MASK.ground, 6) || [tx, ty];
+  return [f[0] * T + T / 2, f[1] * T + T / 2];
+}
+
+function canPlace(team, type, tx, ty) {
+  const def = BLD[type];
+  if (tx < 0 || ty < 0 || tx + def.w > G.W || ty + def.h > G.H) return { ok: false, why: 'Off the map' };
+  for (let y = ty; y < ty + def.h; y++) for (let x = tx; x < tx + def.w; x++) {
+    const i = y * G.W + x;
+    if (G.block[i]) return { ok: false, why: G.block[i] & 4 ? 'Something is in the way' : 'Can\'t build on water, rocks or trees' };
+    if (G.ore[i] > 0) return { ok: false, why: 'Can\'t build on crystal ore' };
+    for (const u of G.units) if (!u.dead && !u.def.air && u.team !== team && Math.floor(u.x / T) === x && Math.floor(u.y / T) === y) return { ok: false, why: 'Enemy in the way' };
+  }
+  // must be near one of our buildings
+  let near = false;
+  for (const b of G.buildings) {
+    if (b.dead || b.team !== team || b.def.wall) continue;
+    const gx = Math.max(b.tx - (tx + def.w), tx - (b.tx + b.w), 0), gy = Math.max(b.ty - (ty + def.h), ty - (b.ty + b.h), 0);
+    if (Math.max(gx, gy) <= BUILD_RADIUS) { near = true; break; }
+  }
+  if (!near) return { ok: false, why: 'Too far from your base' };
+  return { ok: true };
+}
+function placeBuilding(team, type, tx, ty) {
+  const def = BLD[type], t = G.teams[team];
+  if (t.credits < def.cost) return null;
+  if (!canPlace(team, type, tx, ty).ok) return null;
+  t.credits -= def.cost;
+  const b = addBuilding(type, team, tx, ty, 0);
+  b.hp = def.hp * .1;
+  return b;
+}
+
+// ---------------------------------------------------------------- power
+function updatePower() {
+  for (const t of G.teams) { t.powerMade = 0; t.powerUsed = 0; }
+  for (const b of G.buildings) {
+    if (b.dead || b.built < 1) continue;
+    const t = G.teams[b.team], p = b.def.power;
+    if (p > 0) t.powerMade += Math.round(p * (.5 + .5 * b.hp / b.maxHp)); else t.powerUsed -= p;
+  }
+}
+function powerFactor(team) { const t = G.teams[team]; if (t.powerUsed <= t.powerMade) return 1; return clamp(t.powerMade / t.powerUsed, .25, 1) * .7; }
+function lowPower(team) { const t = G.teams[team]; return t.powerUsed > t.powerMade; }
+
+// ---------------------------------------------------------------- production
+function producerOf(team, cat) {
+  const type = cat === 'inf' ? 'barracks' : cat === 'veh' ? 'factory' : 'airfield';
+  const list = G.buildings.filter(b => !b.dead && b.team === team && b.type === type && b.built >= 1);
+  return list;
+}
+function unitCat(def) { return def.from === 'barracks' ? 'inf' : def.from === 'factory' ? 'veh' : 'air'; }
+function unitLock(team, type) {
+  const def = UNITS[type];
+  if (!producerOf(team, unitCat(def)).length) return 'Needs ' + BLD[def.from].name;
+  const m = missingReq(team, def); if (m) return 'Needs ' + m;
+  return null;
+}
+function queueUnit(team, type) {
+  const t = G.teams[team], def = UNITS[type], cat = unitCat(def);
+  if (unitLock(team, type)) return false;
+  if (t.credits < def.cost) return false;
+  const q = t.queues[cat]; if (q.length >= 9) return false;
+  t.credits -= def.cost; q.push(type);
+  return true;
+}
+function cancelUnit(team, type) {
+  const t = G.teams[team], cat = unitCat(UNITS[type]), q = t.queues[cat];
+  const i = q.lastIndexOf(type); if (i < 0) return false;
+  q.splice(i, 1); if (i === 0) t.prog[cat] = 0;
+  t.credits += UNITS[type].cost; return true;
+}
+function updateProduction(team, dt) {
+  const t = G.teams[team];
+  for (const cat of ['inf', 'veh', 'air']) {
+    const q = t.queues[cat]; if (!q.length) { t.prog[cat] = 0; continue; }
+    const prods = producerOf(team, cat);
+    if (!prods.length) continue;
+    const def = UNITS[q[0]];
+    t.prog[cat] += dt / def.time * powerFactor(team) * (1 + .5 * (prods.length - 1)) * (t.ai ? G.aiSpeed || 1 : 1);
+    if (t.prog[cat] >= 1) {
+      // pick the producer closest to its rally point (or the first)
+      const b = prods[0];
+      const [ex, ey] = exitOf(b);
+      const u = spawnUnit(q[0], team, ex, ey, Math.PI / 2);
+      if (cat === 'air') u.y -= 4;
+      q.shift(); t.prog[cat] = 0;
+      b.doorT = G.time;
+      if (u.def.harvester) u.hs = 'seek';
+      else {
+        const rally = b.rally || defaultRally(b);
+        issueMove([u], rally[0], rally[1], false);
+      }
+      if (team === 0) { sfx('ready'); say(u.def.inf ? 'Unit ready' : u.def.air ? 'Aircraft ready' : 'Vehicle ready'); }
+      if (t.ai && aiOnUnit) aiOnUnit(t, u);
+    }
+  }
+}
+function defaultRally(b) {
+  const [ex, ey] = exitOf(b);
+  if (b.type === 'airfield') return [ex + T * 2, ey + T * 2];
+  return [ex + (Math.random() - .5) * T * 3, ey + T * 2 + Math.random() * T];
+}
+
+// ---------------------------------------------------------------- harvesters
+function oreAt(tx, ty) { if (tx < 0 || ty < 0 || tx >= G.W || ty >= G.H) return 0; return G.ore[ty * G.W + tx]; }
+function findOre(u, fromX, fromY, maxR = 40) {
+  // breadth-first search over walkable tiles for the nearest ore that few harvesters are using
+  const W = G.W, H = G.H, sx = clamp(Math.floor(fromX / T), 0, W - 1), sy = clamp(Math.floor(fromY / T), 0, H - 1);
+  const seen = new Uint8Array(W * H), q = [sy * W + sx]; seen[q[0]] = 1;
+  const busy = new Set(G.units.filter(h => h !== u && h.def.harvester && !h.dead && h.oreT != null).map(h => h.oreT));
+  let head = 0, fallback = null;
+  while (head < q.length) {
+    const i = q[head++], x = i % W, y = (i / W) | 0;
+    if (Math.abs(x - sx) > maxR || Math.abs(y - sy) > maxR) continue;
+    if (G.ore[i] > 20) { if (!busy.has(i)) return [x, y]; if (!fallback) fallback = [x, y]; }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const j = ny * W + nx; if (seen[j] || (G.block[j] & 7)) continue; seen[j] = 1; q.push(j);
+    }
+  }
+  return fallback;
+}
+function nearestRefinery(u) {
+  let best = null, bd = 1e9;
+  for (const b of G.buildings) if (!b.dead && b.team === u.team && b.type === 'refinery' && b.built >= 1) { const d = dist(u.x, u.y, b.x, b.y) + (b.dockBusy && b.dockBusy !== u.id ? 200 : 0); if (d < bd) { bd = d; best = b; } }
+  return best;
+}
+function updateHarvester(u, dt) {
+  const o = u.order;
+  u.harvesting = false;
+  if (o.type === 'move') { if (followPath(u, dt)) { u.order = { type: 'idle' }; u.hs = oreAt(Math.floor(u.x / T), Math.floor(u.y / T)) ? 'mine' : 'idle'; u.oreT = null; } return; }
+  if (o.type === 'harvest') { u.order = { type: 'idle' }; u.hs = 'toOre'; u.oreT = o.ty * G.W + o.tx; pathTo(u, o.tx * T + T / 2, o.ty * T + T / 2); }
+  if (o.type === 'dock') { u.order = { type: 'idle' }; u.hs = 'return'; u.ref = o.target; u.path = null; }
+  switch (u.hs) {
+    case 'seek': {
+      u.waitT = (u.waitT || 0) - dt; if (u.waitT > 0) return;
+      if (u.carry >= HARV_CAP) { u.hs = 'return'; return; }
+      const f = findOre(u, u.lastOreX ?? u.x, u.lastOreY ?? u.y);
+      if (!f) { if (u.carry > 0) u.hs = 'return'; else u.waitT = 3; return; }
+      u.oreT = f[1] * G.W + f[0];
+      pathTo(u, f[0] * T + T / 2, f[1] * T + T / 2); u.hs = 'toOre';
+      break;
+    }
+    case 'toOre': {
+      if (u.oreT == null || G.ore[u.oreT] <= 0) { u.hs = 'seek'; u.oreT = null; return; }
+      const done = followPath(u, dt);
+      const tx = Math.floor(u.x / T), ty = Math.floor(u.y / T);
+      if (ty * G.W + tx === u.oreT && dist(u.x, u.y, tx * T + T / 2, ty * T + T / 2) < 10) { u.hs = 'mine'; u.mineT = 0; u.path = null; }
+      else if (done) { if (oreAt(tx, ty) > 0) { u.oreT = ty * G.W + tx; u.hs = 'mine'; } else { u.hs = 'seek'; } }
+      break;
+    }
+    case 'mine': {
+      u.moving = false;
+      const tx = Math.floor(u.x / T), ty = Math.floor(u.y / T), i = ty * G.W + tx;
+      u.harvesting = true;
+      u.ang += dt * .6 * Math.sin(G.time * .7 + u.id);
+      u.mineT = (u.mineT || 0) + dt;
+      if (u.mineT >= .35) {
+        u.mineT = 0;
+        const take = Math.min(20, G.ore[i], HARV_CAP - u.carry);
+        G.ore[i] -= take; u.carry += take; u.lastOreX = u.x; u.lastOreY = u.y;
+        if (take > 0 && Math.random() < .5) addFx('spark', u.x + Math.cos(u.ang) * 16, u.y + Math.sin(u.ang) * 16, { col: '#ffd34d' });
+        if (G.ore[i] <= 0) G.ore[i] = 0;
+      }
+      if (u.carry >= HARV_CAP) { u.hs = 'return'; u.oreT = null; break; }
+      if (G.ore[i] <= 0) {
+        // try a neighbouring ore tile
+        let nb = null;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (oreAt(tx + dx, ty + dy) > 20 && !tileBlocked(tx + dx, ty + dy, u.mask)) { nb = [tx + dx, ty + dy]; break; }
+        if (nb) { u.oreT = nb[1] * G.W + nb[0]; pathTo(u, nb[0] * T + T / 2, nb[1] * T + T / 2); u.hs = 'toOre'; }
+        else u.hs = u.carry > HARV_CAP * .5 ? 'return' : 'seek';
+      }
+      break;
+    }
+    case 'return': {
+      const ref = (u.ref && getEnt(u.ref)) || nearestRefinery(u);
+      u.ref = ref ? ref.id : 0;
+      if (!ref) { u.moving = false; u.waitT = 2; return; }
+      const [dx, dy] = dockOf(ref);
+      if (ref.dockBusy && ref.dockBusy !== u.id && getEnt(ref.dockBusy)) {
+        // wait our turn near the refinery
+        if (dist(u.x, u.y, dx, dy) > T * 3) { if (!u.path) pathTo(u, dx + T * 2, dy + T); followPath(u, dt); } else u.moving = false;
+        return;
+      }
+      if (dist(u.x, u.y, dx, dy) < 6) { u.hs = 'unload'; ref.dockBusy = u.id; u.path = null; return; }
+      if (!u.path) pathTo(u, dx, dy);
+      if (followPath(u, dt) && dist(u.x, u.y, dx, dy) >= 6) {
+        if (dist(u.x, u.y, dx, dy) < T) { u.x = dx; u.y = dy; } else pathTo(u, dx, dy);
+      }
+      break;
+    }
+    case 'unload': {
+      u.moving = false;
+      const ref = getEnt(u.ref);
+      if (!ref) { u.hs = 'return'; return; }
+      ref.dockBusy = u.id;
+      u.ang = turnTo(u.ang, -Math.PI / 2, 3 * dt);
+      u.unT = (u.unT || 0) + dt;
+      if (u.unT > .25) {
+        u.unT = 0;
+        const amt = Math.min(50, u.carry); u.carry -= amt;
+        const t = G.teams[u.team]; t.credits += amt; t.earned = (t.earned || 0) + amt;
+        if (u.team === 0 && amt > 0 && Math.random() < .5) { addFx('text', ref.x, ref.ty * T, { text: '+' + amt, col: '#ffd34d' }); sfx('coin'); }
+      }
+      if (u.carry <= 0) { u.carry = 0; ref.dockBusy = 0; u.hs = 'seek'; u.ref = 0; }
+      break;
+    }
+    default: u.moving = false; // idle
+  }
+}
+function regrowOre(dt) {
+  G.oreT = (G.oreT || 0) + dt; if (G.oreT < 4) return; G.oreT = 0;
+  for (let i = 0; i < G.ore.length; i++) if (G.oreMax[i] > 0 && G.ore[i] < G.oreMax[i]) G.ore[i] = Math.min(G.oreMax[i], G.ore[i] + 6);
+}
+
+// ---------------------------------------------------------------- engineers
+function updateEngineer(u, dt) {
+  const o = u.order;
+  if (o.type !== 'enter') return false;
+  const b = getEnt(o.target);
+  if (!b || b.kind !== 'bld') { u.order = { type: 'idle' }; return true; }
+  const r = rangeTo(u, b);
+  if (r < 10) {
+    if (b.team === u.team) { b.hp = b.maxHp; addFx('ring', u.x, u.y, { col: '#7dffa8' }); if (u.team === 0) toast('🔧 Repaired ' + b.def.name); }
+    else {
+      const was = b.team; b.team = u.team; b.target = 0; b.dockBusy = 0;
+      addFx('ring', b.x, b.y, { col: '#ffd34d' });
+      if (u.team === 0) { toast('🎉 You captured the ' + b.def.name + '!'); sfx('built'); }
+      else if (was === 0) toast('⚠ The enemy captured your ' + b.def.name + '!');
+      updatePower();
+    }
+    u.dead = true; G.sel.delete(u.id); G.byId.delete(u.id);
+    return true;
+  }
+  u.repathT = (u.repathT || 0) - dt;
+  if (!u.path || u.repathT <= 0) { u.repathT = 1.5; const p = edgePoint(b, u); pathTo(u, p[0], p[1]); }
+  followPath(u, dt);
+  return true;
+}
+function edgePoint(b, u) { // closest walkable point just outside a building
+  const x = clamp(u.x, b.tx * T - T / 2, (b.tx + b.w) * T + T / 2), y = clamp(u.y, b.ty * T - T / 2, (b.ty + b.h) * T + T / 2);
+  return [x, y];
+}
+
+// ---------------------------------------------------------------- building update
+function updateBuilding(b, dt) {
+  const def = b.def;
+  if (b.built < 1) {
+    const rate = dt / def.time * powerFactor(b.team) * (G.teams[b.team].ai ? G.aiSpeed || 1 : 1) * (lowPower(b.team) ? 1 : 1);
+    b.built = Math.min(1, b.built + rate);
+    b.hp = Math.min(b.maxHp, b.hp + def.hp * .9 * rate);
+    if (b.built >= 1) onBuilt(b);
+    return;
+  }
+  if (b.repairing) {
+    const t = G.teams[b.team];
+    b.repT = (b.repT || 0) + dt;
+    if (b.repT > .5) {
+      b.repT = 0;
+      const cost = Math.max(1, Math.round(def.cost * .01));
+      if (b.hp >= b.maxHp || t.credits < cost) { b.repairing = false; }
+      else { t.credits -= cost; b.hp = Math.min(b.maxHp, b.hp + b.maxHp * .03); addFx('spark', b.x + (Math.random() - .5) * b.w * T, b.y + (Math.random() - .5) * b.h * T, { col: '#7dffa8' }); }
+    }
+  }
+  if (b.hp < b.maxHp * .5) {
+    b.smokeT -= dt;
+    if (b.smokeT <= 0) { b.smokeT = b.hp < b.maxHp * .25 ? .15 : .4; addFx('smoke', b.x + (Math.random() - .5) * b.w * T * .6, b.y - def.ht + (Math.random() - .5) * b.h * T * .5, { size: 6 }); }
+  }
+  if (b.type === 'power' && Math.random() < dt * 2) addFx('smoke', b.tx * T + 18 + (Math.random() < .5 ? 0 : 28), b.ty * T + 12 - def.ht, { size: 4, steam: true });
+  const w = def.weapon;
+  if (w) {
+    b.cool -= dt * (lowPower(b.team) ? .4 : 1); b.recoil = Math.max(0, b.recoil - dt * 4); b.flash -= dt;
+    let tgt = b.target ? getEnt(b.target) : null;
+    if (tgt && (tgt.team === b.team || rangeTo(b, tgt) > w.range * T || !isVisibleTo(tgt, b.team))) tgt = null;
+    b.scanT -= dt;
+    if (!tgt && b.scanT <= 0) { b.scanT = .3; tgt = findTargetFor(b, w.range); }
+    b.target = tgt ? tgt.id : 0;
+    if (tgt) {
+      const a = Math.atan2(tgt.y - (tgt.alt || 0) - b.y, tgt.x - b.x);
+      b.tAng = turnTo(b.tAng, a, 4 * dt);
+      if (b.cool <= 0 && Math.abs(angDiff(b.tAng, a)) < .15) fire(b, tgt);
+    }
+  }
+}
+function killBuilding(b) {
+  removeBuildingTiles(b);
+  const s = Math.max(b.w, b.h) * T;
+  boom(b.x, b.y, s * .5);
+  for (let i = 0; i < 3 + b.w * b.h; i++) setTimeout(() => G && boom(b.x + (Math.random() - .5) * b.w * T, b.y + (Math.random() - .5) * b.h * T, 10 + Math.random() * 14), i * 90);
+  for (let i = 0; i < 8; i++) addFx('debris', b.x, b.y, {});
+  scorch(b.x, b.y, s * .7);
+  G.rubble.push({ tx: b.tx, ty: b.ty, w: b.w, h: b.h, seed: b.id });
+  if (b.team === 0) toast('💥 Your ' + b.def.name + ' was destroyed!');
+  updatePower();
+}
+function sellBuilding(b) {
+  if (b.dead || b.team !== 0) return;
+  const refund = Math.round(b.def.cost * .5 * (b.built >= 1 ? b.hp / b.maxHp : b.built));
+  G.teams[0].credits += refund;
+  addFx('text', b.x, b.y - 10, { text: '+' + refund, col: '#ffd34d' });
+  b.dead = true; G.sel.delete(b.id); removeBuildingTiles(b); G.byId.delete(b.id);
+  if (b.w > 1) { const s = spawnUnit('trooper', 0, b.x, (b.ty + b.h) * T + T / 2); }
+  sfx('sell'); updatePower(); updateSelUI();
+}
+
+// ---------------------------------------------------------------- building art
+const bldCache = new Map();
+function bldImage(type, team) {
+  const fac = G.teams[team].faction, key = type + '_' + fac + '_' + team;
+  if (bldCache.has(key)) return bldCache.get(key);
+  const def = BLD[type], S = 2, pad = 10;
+  const c = document.createElement('canvas');
+  c.width = (def.w * T + pad * 2) * S; c.height = (def.h * T + def.ht + pad * 2) * S;
+  const g = c.getContext('2d'); g.scale(S, S); g.translate(pad, pad + def.ht);
+  drawBuildingArt(g, type, G.teams[team], FAC_ART[fac], fac);
+  const img = { c, ox: -pad, oy: -pad - def.ht, w: c.width / S, h: c.height / S };
+  bldCache.set(key, img);
+  return img;
+}
+function box(g, x, y, w, d, ht, roof, wall, shadow = true) {
+  if (shadow) { g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.moveTo(x + w, y - ht); g.lineTo(x + w + ht * .7, y - ht * .3); g.lineTo(x + w + ht * .7, y + d + ht * .35); g.lineTo(x + ht * .5, y + d + ht * .35); g.lineTo(x, y + d); g.lineTo(x + w, y + d); g.closePath(); g.fill(); }
+  g.fillStyle = wall; g.fillRect(x, y + d - ht, w, ht);
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, y + d - 2, w, 2);
+  g.fillStyle = roof; g.fillRect(x, y - ht, w, d);
+  g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x, y - ht, w, 1.5); g.fillRect(x, y - ht, 1.5, d);
+  g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(x + w - 1.5, y - ht, 1.5, d);
+}
+function cyl(g, cx, cy, r, ht, top, side) {
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(cx + ht * .5, cy + ht * .3, r, r * .8, 0, 0, TAU); g.fill();
+  g.fillStyle = side; g.beginPath(); g.ellipse(cx, cy, r, r * .8, 0, 0, Math.PI); g.lineTo(cx - r, cy - ht); g.ellipse(cx, cy - ht, r, r * .8, 0, Math.PI, 0, true); g.closePath(); g.fill();
+  g.fillStyle = top; g.beginPath(); g.ellipse(cx, cy - ht, r, r * .8, 0, 0, TAU); g.fill();
+}
+function emblem(g, x, y, s, fac, col) {
+  g.save(); g.translate(x, y);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(0, 0, s, 0, TAU); g.fill();
+  g.fillStyle = col; g.strokeStyle = col; g.lineWidth = s * .22;
+  if (fac === 'azure') { // wings + chevron
+    g.beginPath(); g.moveTo(-s * .7, s * .25); g.lineTo(0, -s * .55); g.lineTo(s * .7, s * .25); g.lineTo(s * .4, s * .25); g.lineTo(0, -s * .15); g.lineTo(-s * .4, s * .25); g.closePath(); g.fill();
+    g.beginPath(); g.arc(0, s * .35, s * .16, 0, TAU); g.fill();
+  } else { // gear
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.fillRect(Math.cos(a) * s * .55 - s * .12, Math.sin(a) * s * .55 - s * .12, s * .24, s * .24); }
+    g.beginPath(); g.arc(0, 0, s * .5, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(0, 0, s * .2, 0, TAU); g.fill();
+  }
+  g.restore();
+}
+function hazard(g, x, y, w, h) {
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.fillStyle = '#f2c230'; g.fillRect(x, y, w, h);
+  g.fillStyle = '#222'; for (let k = -h; k < w; k += 6) { g.beginPath(); g.moveTo(x + k, y + h); g.lineTo(x + k + 3, y + h); g.lineTo(x + k + 3 + h, y); g.lineTo(x + k + h, y); g.fill(); }
+  g.restore();
+}
+function drawPad(g, w, h, A) {
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(1, 2, w, h);
+  g.fillStyle = A.pad; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1;
+  for (let x = 16; x < w; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  for (let y = 16; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
+}
+function drawBuildingArt(g, type, team, A, fac) {
+  const col = team.color, dark = team.dark, glow = A.glow;
+  const W = BLD[type].w * T, H = BLD[type].h * T;
+  switch (type) {
+    case 'hq': {
+      drawPad(g, W, H, A);
+      box(g, 6, 18, 70, 62, 18, A.roof, A.wall);
+      g.fillStyle = col; g.fillRect(6, 18 - 18, 70, 6);
+      g.fillStyle = A.roof2; g.fillRect(14, 10, 54, 36);
+      emblem(g, 41, 28, 13, fac, col);
+      // front windows
+      g.fillStyle = glow; for (let x = 12; x < 70; x += 10) g.fillRect(x, 70, 6, 3);
+      g.fillStyle = '#222'; g.fillRect(34, 68, 14, 12);
+      box(g, 72, 6, 20, 20, 34, A.roof2, A.wall);
+      g.fillStyle = col; g.fillRect(72, -28, 20, 4);
+      g.strokeStyle = '#ccc'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(82, -24); g.lineTo(82, -44); g.stroke();
+      g.fillStyle = '#ff4040'; g.beginPath(); g.arc(82, -45, 2, 0, TAU); g.fill();
+      // helipad
+      g.fillStyle = '#555'; g.beginPath(); g.arc(84, 80, 11, 0, TAU); g.fill();
+      g.strokeStyle = '#eee'; g.lineWidth = 1.5; g.beginPath(); g.arc(84, 80, 9, 0, TAU); g.stroke();
+      g.fillStyle = '#eee'; g.font = 'bold 11px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', 84, 81);
+      break;
+    }
+    case 'power': {
+      drawPad(g, W, H, A);
+      box(g, 22, 30, 22, 26, 8, A.roof2, A.wall);
+      g.fillStyle = glow; g.fillRect(27, 40, 12, 4);
+      cyl(g, 17, 46, 12, 22, A.metal, A.wall);
+      cyl(g, 46, 46, 12, 22, A.metal, A.wall);
+      for (const cx of [17, 46]) {
+        g.fillStyle = '#1a1a1a'; g.beginPath(); g.ellipse(cx, 24, 8, 6.4, 0, 0, TAU); g.fill();
+        g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, 38, 12, 9.6, 0, 0, Math.PI); g.stroke();
+      }
+      g.fillStyle = '#ffd34d'; g.font = 'bold 12px system-ui'; g.textAlign = 'center'; g.fillText('⚡', 32, 62);
+      break;
+    }
+    case 'refinery': {
+      drawPad(g, W, H, A);
+      box(g, 4, 26, 52, 52, 13, A.roof, A.wall);
+      g.fillStyle = col; g.fillRect(4, 13, 52, 5);
+      g.fillStyle = A.roof2; g.fillRect(12, 24, 36, 30);
+      g.fillStyle = '#333'; g.fillRect(18, 30, 24, 18);
+      g.fillStyle = '#ffd34d'; for (let i = 0; i < 6; i++) g.fillRect(20 + (i * 7) % 20, 32 + (i * 5) % 14, 3, 3);
+      cyl(g, 74, 32, 13, 24, '#ffcf3d', A.metal);
+      g.fillStyle = '#e0a800'; g.beginPath(); g.ellipse(74, 8, 9, 7, 0, 0, TAU); g.fill();
+      cyl(g, 74, 72, 11, 18, '#ffcf3d', A.metal);
+      g.strokeStyle = '#555'; g.lineWidth = 4; g.beginPath(); g.moveTo(56, 46); g.lineTo(62, 46); g.stroke();
+      hazard(g, 34, 84, 28, 8);
+      break;
+    }
+    case 'barracks': {
+      drawPad(g, W, H, A);
+      box(g, 6, 18, 52, 34, 9, A.roof, A.wall);
+      g.fillStyle = shade(col, -.15); g.fillRect(6, 9, 52, 17); g.fillStyle = col; g.fillRect(6, 9, 52, 4);
+      g.fillStyle = 'rgba(255,255,255,.2)'; for (let x = 10; x < 56; x += 8) g.fillRect(x, 9, 2, 17);
+      g.fillStyle = '#222'; g.fillRect(25, 41, 14, 11);
+      // sandbags
+      g.fillStyle = '#b39b6b'; for (let x = 4; x < 60; x += 7) { g.beginPath(); g.ellipse(x, 59, 4, 2.6, 0, 0, TAU); g.fill(); }
+      g.strokeStyle = '#ddd'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(54, 6); g.lineTo(54, -16); g.stroke();
+      g.fillStyle = col; g.beginPath(); g.moveTo(54, -16); g.lineTo(66, -12); g.lineTo(54, -8); g.fill();
+      break;
+    }
+    case 'factory': {
+      drawPad(g, W, H, A);
+      box(g, 4, 10, 88, 66, 16, A.roof, A.wall);
+      g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 2;
+      for (let x = 12; x < 92; x += 10) { g.beginPath(); g.moveTo(x, -4); g.lineTo(x, 58); g.stroke(); }
+      g.fillStyle = col; g.fillRect(4, -6, 88, 6);
+      emblem(g, 76, 20, 9, fac, col);
+      g.fillStyle = '#2a2a2a'; g.fillRect(30, 62, 36, 14);
+      hazard(g, 28, 76, 40, 5);
+      g.fillStyle = A.metal; g.fillRect(10, 18, 12, 12); g.fillRect(10, 36, 12, 12);
+      g.fillStyle = '#222'; g.beginPath(); g.arc(16, 24, 4, 0, TAU); g.arc(16, 42, 4, 0, TAU); g.fill();
+      break;
+    }
+    case 'radar': {
+      drawPad(g, W, H, A);
+      box(g, 10, 24, 44, 32, 10, A.roof, A.wall);
+      g.fillStyle = col; g.fillRect(10, 14, 44, 4);
+      g.fillStyle = glow; g.fillRect(16, 50, 8, 3); g.fillRect(28, 50, 8, 3); g.fillRect(40, 50, 8, 3);
+      g.fillStyle = A.metal; g.beginPath(); g.arc(32, 24, 6, 0, TAU); g.fill();
+      break;
+    }
+    case 'airfield': {
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(1, 2, W, H);
+      g.fillStyle = '#3e4247'; g.fillRect(0, 0, W, H);
+      g.strokeStyle = '#f2c230'; g.lineWidth = 2; g.strokeRect(4, 4, W - 8, H - 8);
+      g.strokeStyle = '#eee'; g.lineWidth = 3; g.beginPath(); g.arc(44, 52, 24, 0, TAU); g.stroke();
+      g.fillStyle = '#eee'; g.font = 'bold 26px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', 44, 53);
+      box(g, 74, 8, 18, 18, 22, A.roof2, A.wall);
+      g.fillStyle = glow; g.fillRect(74, -12, 18, 5);
+      g.fillStyle = col; g.fillRect(74, -14, 18, 2);
+      break;
+    }
+    case 'laserturret': case 'cannonturret': case 'flak': {
+      g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.arc(18, 19, 14, 0, TAU); g.fill();
+      g.fillStyle = A.wall; g.beginPath(); g.arc(16, 17, 14, 0, TAU); g.fill();
+      g.fillStyle = A.roof2; g.beginPath(); g.arc(16, 14, 13, 0, TAU); g.fill();
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(16, 14, 11, 0, TAU); g.stroke();
+      break;
+    }
+    case 'wall': break;
+  }
+}
+// moving parts drawn every frame
+function drawBuildingLive(g, b) {
+  const A = FAC_ART[G.teams[b.team].faction], col = G.teams[b.team].color;
+  const x = b.tx * T, y = b.ty * T;
+  if (b.type === 'radar' && b.built >= 1) {
+    const on = !lowPower(b.team);
+    const a = on ? G.time * 1.5 : 0;
+    g.save(); g.translate(x + 32, y + 24 - 16); g.scale(1, .8);
+    g.rotate(a);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(4, 6, 15, 7, 0, 0, TAU); g.fill();
+    g.fillStyle = '#e8eef5'; g.beginPath(); g.ellipse(0, 0, 15, 7, 0, 0, TAU); g.fill();
+    g.fillStyle = '#b9c4d0'; g.beginPath(); g.ellipse(0, 1, 11, 4, 0, 0, TAU); g.fill();
+    g.strokeStyle = '#555'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -10); g.stroke();
+    g.restore();
+  }
+  if (b.type === 'airfield' && b.built >= 1 && Math.floor(G.time * 2) % 2) {
+    g.fillStyle = A.glow; for (const [px, py] of [[6, 6], [W2(b) - 6, 6], [6, H2(b) - 6], [W2(b) - 6, H2(b) - 6]]) { g.beginPath(); g.arc(x + px, y + py, 2, 0, TAU); g.fill(); }
+  }
+  if (b.type === 'factory' && b.built >= 1 && G.time - (b.doorT || -9) < 1.2) {
+    g.fillStyle = '#ffd34d'; g.globalAlpha = .5; g.fillRect(x + 30, y + 62, 36, 14); g.globalAlpha = 1;
+  }
+  if (b.type === 'power' && b.built >= 1 && !lowPower(b.team)) {
+    const p = .5 + Math.sin(G.time * 4) * .5;
+    g.fillStyle = A.glow; g.globalAlpha = .3 + p * .5; g.fillRect(x + 27, y + 40, 12, 4); g.globalAlpha = 1;
+  }
+  if (b.def.turret && b.built >= 1) {
+    g.save(); g.translate(x + 16, y + 12); g.rotate(b.tAng);
+    const rc = b.recoil * 3;
+    if (b.type === 'laserturret') {
+      g.fillStyle = '#2b3442'; g.fillRect(2 - rc, -2.5, 16, 5); g.fillStyle = A.glow; g.fillRect(16 - rc, -1.5, 3, 3);
+      g.fillStyle = shade(col, .1); g.beginPath(); g.moveTo(8, 0); g.lineTo(2, -8); g.lineTo(-7, -6); g.lineTo(-7, 6); g.lineTo(2, 8); g.closePath(); g.fill();
+      g.fillStyle = '#bff4ff'; g.beginPath(); g.arc(-1, 0, 2.5, 0, TAU); g.fill();
+    } else if (b.type === 'cannonturret') {
+      g.fillStyle = '#2e2e2e'; g.fillRect(2 - rc, -2.5, 17, 5);
+      g.fillStyle = shade(col, -.1); rr(g, -8, -8, 15, 16, 4); g.fill(); g.fillStyle = shade(col, .15); rr(g, -6, -6, 9, 12, 3); g.fill();
+    } else {
+      g.fillStyle = '#333'; g.fillRect(0 - rc, -5, 15, 3); g.fillRect(0 - rc, 2, 15, 3);
+      g.fillStyle = A.metal; g.beginPath(); g.arc(0, 0, 7, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+}
+const W2 = b => b.w * T, H2 = b => b.h * T;
+function drawWall(g, b) {
+  const A = FAC_ART[G.teams[b.team].faction];
+  const x = b.tx * T, y = b.ty * T, ht = 8;
+  const isW = (tx, ty) => { const id = G.occ[ty * G.W + tx]; const o = id && G.byId.get(id); return o && o.type === 'wall' && !o.dead; };
+  const l = isW(b.tx - 1, b.ty), r = isW(b.tx + 1, b.ty), u = isW(b.tx, b.ty - 1), d = isW(b.tx, b.ty + 1);
+  const x0 = l ? x : x + 5, x1 = r ? x + T : x + T - 5, y0 = u ? y : y + 5, y1 = d ? y + T : y + T - 5;
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x0 + 4, y0 + 2, x1 - x0, y1 - y0);
+  g.fillStyle = A.wall; g.fillRect(x0, y1 - ht, x1 - x0, ht);
+  g.fillStyle = A.roof2; g.fillRect(x0, y0 - ht, x1 - x0, y1 - y0);
+  g.fillStyle = G.teams[b.team].color; g.fillRect(x0 + 3, y0 - ht + 3, x1 - x0 - 6, 2);
+}
+function drawBuilding(g, b) {
+  const x = b.tx * T, y = b.ty * T;
+  if (b.type === 'wall') { if (b.built < 1) g.globalAlpha = .4 + b.built * .6; drawWall(g, b); g.globalAlpha = 1; return; }
+  const img = bldImage(b.type, b.team);
+  if (b.built < 1) {
+    // construction: scaffolding + reveal from the bottom up
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y, b.w * T, b.h * T);
+    const k = b.built;
+    const hTot = img.h, rev = hTot * k;
+    g.save(); g.beginPath(); g.rect(x + img.ox, y + img.oy + hTot - rev, img.w, rev); g.clip();
+    g.globalAlpha = .55 + k * .45;
+    g.drawImage(img.c, x + img.ox, y + img.oy, img.w, img.h); g.restore(); g.globalAlpha = 1;
+    g.strokeStyle = '#ffd34d'; g.lineWidth = 1.5; g.setLineDash([4, 3]);
+    g.strokeRect(x + 1, y + 1, b.w * T - 2, b.h * T - 2); g.setLineDash([]);
+    g.strokeStyle = 'rgba(180,150,90,.9)'; g.lineWidth = 1.5;
+    for (let i = 0; i <= b.w; i++) { g.beginPath(); g.moveTo(x + i * T, y + b.h * T); g.lineTo(x + i * T, y - b.def.ht); g.stroke(); }
+    if (Math.random() < .3) addFx('spark', x + Math.random() * b.w * T, y + Math.random() * b.h * T - b.def.ht * k, { col: '#ffe9a0' });
+    return;
+  }
+  g.drawImage(img.c, x + img.ox, y + img.oy, img.w, img.h);
+  drawBuildingLive(g, b);
+}
+function drawRubble(g) {
+  for (const r of G.rubble) {
+    if (!onScreen(r.tx * T, r.ty * T, 100)) continue;
+    for (let k = 0; k < r.w * r.h * 3; k++) {
+      const px = r.tx * T + hash2(r.seed, k, 1) * r.w * T, py = r.ty * T + hash2(r.seed, k, 2) * r.h * T;
+      g.fillStyle = k % 2 ? '#4a4540' : '#615a52'; g.fillRect(px - 3, py - 2, 5 + hash2(r.seed, k, 3) * 5, 4);
+    }
+  }
+}
+
+function drawBuildingsLayer(g) {
+  drawRubble(g);
+  // refinery dock pads
+  for (const b of G.buildings) {
+    if (b.dead || b.type !== 'refinery' || !onScreen(b.x, b.y, 120)) continue;
+    const [dx, dy] = dockOf(b);
+    g.fillStyle = 'rgba(40,40,40,.55)'; g.fillRect(dx - 14, dy - 14, 28, 28);
+    g.strokeStyle = '#f2c230'; g.lineWidth = 1.5; g.strokeRect(dx - 13, dy - 13, 26, 26);
+  }
+  const list = G.buildings.filter(b => !b.dead && onScreen(b.x, b.y, 140) && isBuildingSeen(b)).sort((a, b) => (a.ty + a.h) - (b.ty + b.h));
+  for (const b of list) drawBuilding(g, b);
+  for (const b of list) {
+    if (G.sel.has(b.id)) {
+      const x = b.tx * T, y = b.ty * T - b.def.ht, w = b.w * T, h = b.h * T + b.def.ht, c = 8;
+      g.strokeStyle = '#7dffa8'; g.lineWidth = 2; g.beginPath();
+      g.moveTo(x, y + c); g.lineTo(x, y); g.lineTo(x + c, y); g.moveTo(x + w - c, y); g.lineTo(x + w, y); g.lineTo(x + w, y + c);
+      g.moveTo(x + w, y + h - c); g.lineTo(x + w, y + h); g.lineTo(x + w - c, y + h); g.moveTo(x + c, y + h); g.lineTo(x, y + h); g.lineTo(x, y + h - c); g.stroke();
+      if (b.def.makes && b.rally) {
+        g.strokeStyle = 'rgba(125,255,168,.6)'; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.rally[0], b.rally[1]); g.stroke(); g.setLineDash([]);
+        g.fillStyle = '#7dffa8'; g.fillRect(b.rally[0], b.rally[1] - 14, 1.5, 14); g.beginPath(); g.moveTo(b.rally[0] + 1.5, b.rally[1] - 14); g.lineTo(b.rally[0] + 10, b.rally[1] - 10); g.lineTo(b.rally[0] + 1.5, b.rally[1] - 6); g.fill();
+      }
+      if (b.def.weapon) { g.strokeStyle = 'rgba(255,255,255,.15)'; g.lineWidth = 1; g.beginPath(); g.arc(b.x, b.y, b.def.weapon.range * T, 0, TAU); g.stroke(); }
+    }
+    const show = G.sel.has(b.id) || b.hp < b.maxHp * .999 || b.built < 1;
+    if (show && b.type !== 'wall' || (b.type === 'wall' && b.hp < b.maxHp)) {
+      const w = Math.min(b.w * T - 8, 70), x = b.x - w / 2, y = b.ty * T - b.def.ht - 8;
+      g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x - 1, y - 1, w + 2, 5);
+      const f = b.hp / b.maxHp;
+      g.fillStyle = f > .6 ? '#5cff7a' : f > .3 ? '#ffd23f' : '#ff4b3a'; g.fillRect(x, y, w * f, 3);
+      if (b.built < 1) { g.fillStyle = '#ffd34d'; g.fillRect(x, y + 4, w * b.built, 2); }
+    }
+    if (b.repairing) { g.font = '14px system-ui'; g.textAlign = 'center'; g.fillText('🔧', b.x, b.ty * T - b.def.ht - 14 + Math.sin(G.time * 6) * 2); }
+  }
+}
+function isBuildingSeen() { return true; } // fog of war later
+
+// ---------------------------------------------------------------- placement
+const place = { type: null, tx: 0, ty: 0, has: false };
+placing = () => !!place.type;
+cancelPlacing = () => { place.type = null; $('#placeBar').classList.add('hidden'); refreshSide(true); };
+function startPlacing(type) {
+  place.type = type; place.has = false;
+  // start the ghost in the middle of the screen, near the base
+  const [wx, wy] = s2w(VW / 2, VH / 2);
+  const def = BLD[type], cx = Math.floor(wx / T), cy = Math.floor(wy / T);
+  let spot = null;
+  for (let r = 0; r < 14 && !spot; r++) for (let dy = -r; dy <= r && !spot; dy++) for (let dx = -r; dx <= r && !spot; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+    const tx = cx + dx - (def.w >> 1), ty = cy + dy - (def.h >> 1);
+    if (canPlace(0, type, tx, ty).ok) spot = [tx, ty];
+  }
+  if (spot) { setGhost((spot[0] + def.w / 2) * T, (spot[1] + def.h / 2) * T); if (!onScreen((spot[0] + def.w / 2) * T, (spot[1] + def.h / 2) * T, -40)) centerOn((spot[0] + def.w / 2) * T, (spot[1] + def.h / 2) * T); }
+  else setGhost(wx, wy);
+  $('#placeBar').classList.remove('hidden');
+  toast(isTouch ? 'Tap the map to choose a spot, then press ✓' : 'Click to place the ' + BLD[type].name, 2500);
+  refreshSide(true);
+}
+function setGhost(wx, wy) {
+  const def = BLD[place.type];
+  place.tx = Math.floor(wx / T - def.w / 2 + .5); place.ty = Math.floor(wy / T - def.h / 2 + .5); place.has = true;
+  const ok = canPlace(0, place.type, place.tx, place.ty).ok;
+  $('#bPlaceOk').classList.toggle('bad', !ok);
+}
+function confirmPlace() {
+  if (!place.type) return;
+  const def = BLD[place.type];
+  const c = canPlace(0, place.type, place.tx, place.ty);
+  if (!c.ok) { toast('✋ ' + c.why); sfx('error'); return; }
+  if (G.teams[0].credits < def.cost) { toast('Not enough credits 💰'); sfx('error'); return; }
+  placeBuilding(0, place.type, place.tx, place.ty);
+  sfx('place');
+  const t = place.type;
+  // walls: keep placing so you can draw a line of them
+  if (t === 'wall' && G.teams[0].credits >= def.cost) { place.has = true; refreshSide(true); return; }
+  cancelPlacing();
+}
+onHover = (sx, sy) => { if (place.type && !isTouch) { const [wx, wy] = s2w(sx, sy); setGhost(wx, wy); } };
+function drawPlacement(g) {
+  if (!place.type || !place.has) return;
+  const def = BLD[place.type];
+  // show where you are allowed to build
+  g.fillStyle = 'rgba(125,255,168,.07)';
+  for (const b of G.buildings) {
+    if (b.dead || b.team !== 0 || b.def.wall) continue;
+    g.fillRect((b.tx - BUILD_RADIUS) * T, (b.ty - BUILD_RADIUS) * T, (b.w + BUILD_RADIUS * 2) * T, (b.h + BUILD_RADIUS * 2) * T);
+  }
+  for (let y = 0; y < def.h; y++) for (let x = 0; x < def.w; x++) {
+    const tx = place.tx + x, ty = place.ty + y, i = ty * G.W + tx;
+    const bad = tx < 0 || ty < 0 || tx >= G.W || ty >= G.H || G.block[i] || G.ore[i] > 0;
+    g.fillStyle = bad ? 'rgba(255,60,60,.45)' : 'rgba(80,255,140,.35)';
+    g.fillRect(tx * T + 1, ty * T + 1, T - 2, T - 2);
+  }
+  const ok = canPlace(0, place.type, place.tx, place.ty).ok;
+  g.globalAlpha = .65;
+  if (place.type === 'wall') { g.fillStyle = G.teams[0].color; g.fillRect(place.tx * T + 4, place.ty * T - 4, T - 8, T - 4); }
+  else { const img = bldImage(place.type, 0); g.drawImage(img.c, place.tx * T + img.ox, place.ty * T + img.oy, img.w, img.h); }
+  g.globalAlpha = 1;
+  g.strokeStyle = ok ? '#7dffa8' : '#ff5a5a'; g.lineWidth = 2; g.strokeRect(place.tx * T, place.ty * T, def.w * T, def.h * T);
+}
+
+// ---------------------------------------------------------------- commands involving buildings & ore
+pickBuilding = (wx, wy) => {
+  const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
+  if (tx < 0 || ty < 0 || tx >= G.W || ty >= G.H) return null;
+  let id = G.occ[ty * G.W + tx];
+  if (!id) { // allow tapping on the tall front of a building
+    const ty2 = Math.floor((wy + 12) / T); if (ty2 < G.H) id = G.occ[ty2 * G.W + tx];
+  }
+  const b = id && getEnt(id);
+  return b && isBuildingSeen(b) ? b : null;
+};
+commandOnOwnBuilding = (units, b) => {
+  const harv = units.filter(u => u.def.harvester), eng = units.filter(u => u.def.engineer);
+  if (b.type === 'refinery' && b.built >= 1 && harv.length) { for (const h of harv) { h.order = { type: 'dock', target: b.id }; } marker(b.x, b.y, '#ffd34d'); sfx('move'); return true; }
+  if (eng.length && b.hp < b.maxHp) { for (const e of eng) e.order = { type: 'enter', target: b.id }; marker(b.x, b.y, '#7dffa8'); sfx('move'); return true; }
+  return false;
+};
+groundCommand = (units, wx, wy) => {
+  const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
+  const harv = units.filter(u => u.def.harvester);
+  if (harv.length && oreAt(tx, ty) > 0) {
+    for (const h of harv) h.order = { type: 'harvest', tx, ty };
+    const rest = units.filter(u => !u.def.harvester);
+    if (rest.length) issueMove(rest, wx, wy);
+    marker(wx, wy, '#ffd34d'); sfx('move');
+    return true;
+  }
+  return false;
+};
+// selection of buildings: rally points
+tapHook = (wx, wy, sx, sy) => {
+  if (place.type) {
+    if (isTouch) {
+      const def = BLD[place.type];
+      const ntx = Math.floor(wx / T - def.w / 2 + .5), nty = Math.floor(wy / T - def.h / 2 + .5);
+      if (place.has && ntx === place.tx && nty === place.ty) confirmPlace(); // tap the same spot again to build
+      else setGhost(wx, wy);
+    } else { setGhost(wx, wy); confirmPlace(); }
+    return true;
+  }
+  const sel = [...G.sel].map(getEnt).filter(Boolean);
+  if (sel.length === 1 && sel[0].kind === 'bld' && sel[0].def.makes && sel[0].team === 0) {
+    const hit = pickAt(wx, wy, 6 / cam.z);
+    if (!hit) { sel[0].rally = [wx, wy]; marker(wx, wy, '#7dffa8'); sfx('move'); toast('🚩 Rally point set'); return true; }
+  }
+  return false;
+};
+function engineerAttackHook(units, target) {
+  if (target.kind !== 'bld') return units;
+  const eng = units.filter(u => u.def.engineer);
+  for (const e of eng) e.order = { type: 'enter', target: target.id };
+  return units.filter(u => !u.def.engineer);
+}
+
+// ---------------------------------------------------------------- side panel (build menu)
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const TABS = [{ id: 'bld', icon: '🏗', name: 'Base' }, { id: 'inf', icon: '🪖', name: 'Troops' }, { id: 'veh', icon: '🚙', name: 'Vehicles' }, { id: 'air', icon: '✈', name: 'Air' }];
+let sideTab = 'bld', sideBuiltFor = '';
+const BLD_ORDER = ['power', 'refinery', 'barracks', 'factory', 'radar', 'airfield', 'laserturret', 'cannonturret', 'flak', 'wall', 'superweapon'];
+function sideItems(tab) {
+  if (tab === 'bld') return BLD_ORDER.filter(k => BLD[k] && !BLD[k].noBuild && fitsFaction(BLD[k], 0)).map(k => ({ kind: 'bld', key: k, def: BLD[k] }));
+  const from = tab === 'inf' ? 'barracks' : tab === 'veh' ? 'factory' : 'airfield';
+  return Object.values(UNITS).filter(d => d.from === from && fitsFaction(d, 0) && !d.hidden).map(d => ({ kind: 'unit', key: d.key, def: d }));
+}
+function iconFor(item) {
+  const c = document.createElement('canvas'); c.width = 120; c.height = 96;
+  const g = c.getContext('2d');
+  if (item.kind === 'bld') {
+    if (item.key === 'wall') { g.scale(2, 2); g.translate(14, 18); const fake = { tx: 0, ty: 0, team: 0, type: 'wall' }; const A = FAC_ART[G.teams[0].faction]; for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(i * 10 + 4, 4, 10, 14); g.fillStyle = A.wall; g.fillRect(i * 10, 10, 10, 8); g.fillStyle = A.roof2; g.fillRect(i * 10, 0, 10, 10); } g.fillStyle = G.teams[0].color; g.fillRect(2, 3, 26, 2); return c; }
+    const img = bldImage(item.key, 0);
+    const s = Math.min(110 / img.w, 88 / img.h);
+    g.drawImage(img.c, 60 - img.w * s / 2, 48 - img.h * s / 2, img.w * s, img.h * s);
+    if (item.def.turret) { g.save(); g.translate(60 - img.w * s / 2 - img.ox * s, 48 - img.h * s / 2 - img.oy * s); g.scale(s, s); drawBuildingLive(g, { type: item.key, team: 0, tx: 0, ty: 0, w: 1, h: 1, built: 1, tAng: -.6, recoil: 0, def: item.def }); g.restore(); }
+    if (item.key === 'radar') { g.save(); g.translate(60 - img.w * s / 2 - img.ox * s, 48 - img.h * s / 2 - img.oy * s); g.scale(s, s); drawBuildingLive(g, { type: 'radar', team: 0, tx: 0, ty: 0, w: 2, h: 2, built: 1, def: BLD.radar }); g.restore(); }
+  } else {
+    const d = item.def;
+    const fake = { type: d.key, def: d, team: 0, x: 0, y: 0, ang: -Math.PI / 4, tAng: -Math.PI / 4, alt: d.air ? 12 : 0, recoil: 0, trk: 0, walk: 0, carry: HARV_CAP * .6, bob: 0, moving: false, flash: 0 };
+    const s = d.inf ? 4.2 : d.air ? 2.2 : 2.4;
+    g.translate(60, 52); g.scale(s, s);
+    drawUnit(g, fake);
+  }
+  return c;
+}
+function buildSide() {
+  const box = $('#items'); box.innerHTML = '';
+  const items = sideItems(sideTab);
+  for (const it of items) {
+    const b = document.createElement('button'); b.className = 'item'; b.dataset.key = it.key;
+    b.appendChild(iconFor(it));
+    b.insertAdjacentHTML('beforeend', `<div class="nm">${it.def.name}</div><div class="cost">💰${it.def.cost}</div><div class="prog"></div><div class="badge"></div><div class="lock">🔒</div><div class="x" title="Cancel">✕</div>`);
+    b.onclick = e => {
+      if (e.target.classList.contains('x')) { if (cancelUnit(0, it.key)) sfx('sell'); refreshSide(true); return; }
+      sideClick(it);
+    };
+    b.oncontextmenu = e => { e.preventDefault(); if (it.kind === 'unit' && cancelUnit(0, it.key)) { sfx('sell'); refreshSide(true); } };
+    b.onpointerenter = () => { $('#tip').textContent = `${it.def.name} — ${it.def.info || ''}`; };
+    box.appendChild(b);
+  }
+  for (const tb of document.querySelectorAll('#tabs button')) tb.classList.toggle('on', tb.dataset.tab === sideTab);
+  refreshSide(true);
+}
+function sideClick(it) {
+  const t = G.teams[0];
+  $('#tip').textContent = `${it.def.name} — ${it.def.info || ''}`;
+  if (it.kind === 'bld') {
+    if (!hasBld(0, 'hq') && !teamBlds(0).some(b => !b.def.wall)) { toast('You need a base to build'); sfx('error'); return; }
+    const m = missingReq(0, it.def); if (m) { toast('🔒 Needs ' + m + ' first'); sfx('error'); return; }
+    if (t.credits < it.def.cost) { toast('Not enough credits 💰'); sfx('error'); return; }
+    if (place.type === it.key) { cancelPlacing(); return; }
+    startPlacing(it.key); sfx('click');
+  } else {
+    const lock = unitLock(0, it.key); if (lock) { toast('🔒 ' + lock); sfx('error'); return; }
+    if (t.credits < it.def.cost) { toast('Not enough credits 💰'); sfx('error'); return; }
+    if (queueUnit(0, it.key)) { sfx('click'); refreshSide(true); }
+  }
+}
+function refreshSide(force) {
+  if (!G) return;
+  const t = G.teams[0];
+  const tabsCounts = { inf: t.queues.inf.length, veh: t.queues.veh.length, air: t.queues.air.length };
+  for (const tb of document.querySelectorAll('#tabs button')) {
+    const n = tabsCounts[tb.dataset.tab]; const bdg = tb.querySelector('.tb');
+    if (bdg) bdg.textContent = n ? n : '';
+  }
+  for (const b of document.querySelectorAll('#items .item')) {
+    const key = b.dataset.key;
+    if (sideTab === 'bld') {
+      const def = BLD[key];
+      const locked = !!missingReq(0, def);
+      b.classList.toggle('locked', locked);
+      b.classList.toggle('poor', !locked && t.credits < def.cost);
+      b.classList.toggle('on', place.type === key);
+      b.querySelector('.badge').textContent = '';
+      b.querySelector('.prog').style.height = '0';
+      b.classList.remove('hasq');
+    } else {
+      const def = UNITS[key], cat = unitCat(def), q = t.queues[cat];
+      const locked = !!unitLock(0, key);
+      b.classList.toggle('locked', locked);
+      b.classList.toggle('poor', !locked && t.credits < def.cost);
+      const n = q.filter(k => k === key).length;
+      b.querySelector('.badge').textContent = n ? n : '';
+      b.classList.toggle('hasq', n > 0);
+      b.querySelector('.prog').style.height = (q[0] === key ? t.prog[cat] * 100 : 0) + '%';
+    }
+  }
+}
+function setSideOpen(open) {
+  document.body.classList.toggle('sideOpen', open);
+  $('#side').classList.toggle('hidden', !open);
+  $('#bBuild').classList.toggle('on', open);
+}
+
+// ---------------------------------------------------------------- selection panel extras
+function updateSelButtons(list) {
+  const one = list.length === 1 ? list[0] : null;
+  const myBld = one && one.kind === 'bld' && one.team === 0;
+  $('#bSell').classList.toggle('hidden', !myBld || one.type === 'hq');
+  $('#bRepair').classList.toggle('hidden', !myBld || one.hp >= one.maxHp || one.built < 1);
+  if (myBld) $('#bRepair').classList.toggle('on', !!one.repairing);
+}
+
+// ---------------------------------------------------------------- start
+function setupBase(team, sx, sy, startUnits = true) {
+  const hq = addBuilding('hq', team, sx - 1, sy - 1, 1);
+  if (!startUnits) return hq;
+  const fac = G.teams[team].faction;
+  const list = ['trooper', 'trooper', 'trooper', 'rocketeer', fac === 'azure' ? 'hoverscout' : 'raider'];
+  list.forEach((type, i) => {
+    const f = nearestFree(sx + (i % 3) - 1, sy + 3 + ((i / 3) | 0), MOVE_MASK.ground, 6);
+    if (f) spawnUnit(type, team, f[0] * T + T / 2, f[1] * T + T / 2, Math.PI / 2);
+  });
+  return hq;
+}
+function startSkirmish(opts) {
+  newGame({ seed: opts.seed || ((Math.random() * 1e6) | 0), faction: opts.faction, w: opts.size || 64, h: opts.size || 64, credits: 5000 });
+  G.mode = 'skirmish';
+  setupBase(0, G.starts[0][0], G.starts[0][1]);
+  setupBase(1, G.starts[1][0], G.starts[1][1]);
+  if (startHook) startHook(opts);
+  showGameUI();
+  toast('Build a Power Plant, then a Refinery! 🔨', 4000);
+}
+let startHook = null;
 function showGameUI() {
-  for (const id of ['#scrTitle', '#scrPause']) $(id).classList.add('hidden');
+  for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   $('#top').classList.remove('hidden');
+  place.type = null; $('#placeBar').classList.add('hidden');
+  $('#tabs').innerHTML = TABS.map(t => `<button data-tab="${t.id}">${t.icon}<span class="tb"></span><small>${t.name}</small></button>`).join('');
+  for (const tb of document.querySelectorAll('#tabs button')) tb.onclick = () => { sideTab = tb.dataset.tab; buildSide(); sfx('click'); };
+  sideTab = 'bld'; buildSide();
+  setSideOpen(true);
   updateHUD(); updateSelUI();
 }
 
@@ -1529,7 +2519,13 @@ function boot() {
   cv = $('#game'); ctx = cv.getContext('2d');
   window.addEventListener('resize', resize);
   resize(); setupInput();
-  $('#bPlay').onclick = () => { startTestBattle(); };
+  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction }); };
+  for (const o of document.querySelectorAll('[data-fac]')) o.onclick = () => { menuFaction = o.dataset.fac; for (const p of document.querySelectorAll('[data-fac]')) p.classList.toggle('on', p === o); sfx('click'); };
+  $('#bBuild').onclick = () => setSideOpen($('#side').classList.contains('hidden'));
+  $('#bPlaceOk').onclick = () => { if (place.has) confirmPlace(); };
+  $('#bPlaceCancel').onclick = () => cancelPlacing();
+  $('#bSell').onclick = () => { const b = [...G.sel].map(getEnt).find(e => e && e.kind === 'bld'); if (b) sellBuilding(b); };
+  $('#bRepair').onclick = () => { const b = [...G.sel].map(getEnt).find(e => e && e.kind === 'bld'); if (b) { b.repairing = !b.repairing; updateSelUI(); sfx('click'); } };
   $('#bMenu').onclick = () => togglePause(true);
   $('#bResume').onclick = () => togglePause(false);
   $('#bQuit').onclick = () => { G = null; $('#scrPause').classList.add('hidden'); $('#top').classList.add('hidden'); $('#selPanel').classList.add('hidden'); $('#scrTitle').classList.remove('hidden'); };
@@ -1540,6 +2536,7 @@ function boot() {
   requestAnimationFrame(frame);
 }
 const HARV_CAP = 500;
+let menuFaction = 'azure';
 boot();
 </script>
 </body>
