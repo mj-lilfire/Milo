@@ -32,7 +32,7 @@ h1,h2,h3,.big{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:4
 #side-l{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:var(--sw);max-height:calc(100% - 20px)}
 #side-r{right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));bottom:max(10px,env(safe-area-inset-bottom));width:var(--sw);justify-content:flex-end}
 .plank{background:linear-gradient(180deg,var(--oak2),var(--oak));border:3px solid #3a2410;border-radius:16px;box-shadow:inset 0 2px 0 var(--oakhi),0 5px 0 #2a1809,0 8px 18px #0006;padding:10px 12px}
-.res{display:flex;align-items:center;gap:9px;margin:3px 0}
+.res{display:flex;align-items:center;gap:9px;margin:3px 0;flex-wrap:wrap;row-gap:0}
 .res .ico{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid #0005;box-shadow:inset -3px -3px 0 #0003,inset 2px 2px 0 #fff6}
 .ico.g{background:var(--gold)}.ico.f{background:var(--food)}.ico.t{background:#c9d4e6;border-radius:6px 6px 50% 50%}.ico.a{background:var(--blue);border-radius:7px}.ico.c{background:linear-gradient(135deg,#f0c6ff,#a14dff 55%,#5a1fb0);clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);border-radius:0}
 .res .v{font-family:"Lilita One",sans-serif;font-size:20px;line-height:1}
@@ -258,6 +258,9 @@ const TD = {
   dragon: {n:'Ember',   hp:380, dmg:30, rate:1.1,range:2.6,spd:2.8, house:0, tgt:'any', pet:true, fly:true, proj:'fire', splash:.9, big:1.25},
   snake:  {n:'Viper',   hp:340, dmg:26, rate:.8, range:2.8,spd:2.5, house:0, tgt:'any', pet:true, proj:'venom', big:1.3},
   rex:    {n:'Rex',     hp:1400,dmg:62, rate:1.2,range:.8, spd:1.9, house:0, tgt:'def', pet:true, big:1.4},
+  wolf:   {n:'Wolf',    hp:320, dmg:30, rate:.6, range:.6, spd:3.3, house:0, tgt:'any', pet:true, big:.95},
+  eagle:  {n:'Eagle',   hp:280, dmg:36, rate:.8, range:.7, spd:3.4, house:0, tgt:'any', pet:true, fly:true, big:1},
+  bear:   {n:'Bear',    hp:1200,dmg:58, rate:1.1,range:.8, spd:1.8, house:0, tgt:'def', pet:true, big:1.15},
   iron:   {n:'Ironheart',hp:2400,dmg:95, rate:1.6, range:.9, spd:1.25,house:0, tgt:'def', draw:'brute', scale:1.12, look:{skin:'#c9a07a', hair:'#2a1a10', shirt:'#6c7682', pants:'#3b3f47', beard:true, dress:false}},
 };
 const TORDER = ['warrior','archer','knight','sapper','ninja','brute','pirate','healer','mage','rider','icemage','catapult','balloon','dragonrider','golem'];
@@ -722,6 +725,35 @@ function drawPet(c, k, x, y, h, o = {}){
     poly(W('#8a909c'), [[-1.4,-1.1],[1.6,-1.45],[2.1,-.9],[-1,-.5]]); line(team, .3, [[-1.1,-.95],[1.6,-1.25]]);
     teeth(.4, 3.2, .35, true); eye(.9, -.45, .3, '#ff8a1a'); line(W('#2a3a12'), .3, [[.4,-.9],[1.5,-.75]]);
     c.restore();
+  } else if (k==='wolf'){ // a grey wolf pup with a coloured collar
+    const wag = Math.sin(t*8)*.4, bob = o.moving ? Math.abs(step)*.3 : 0, jaw = .1 + atk*.6;
+    sh(2.8); c.translate(0, -bob*s);
+    for (const [lx, sw] of [[-1.7, step], [-1.1, -step], [1.1, -step], [1.7, step]]) line(W(lx < 0 ? '#6a707a' : '#7a808a'), .6, [[lx, -2.5], [lx + sw*.6, 0]]);
+    poly(W('#6a707a'), [[-2.2,-3.3],[-4.3,-4.6+wag],[-4.5,-4+wag],[-2.2,-2.5]]);
+    ell(W('#8a909a'), 0, -3, 2.6, 1.25); ell(W('#d2d6dc'), .5, -2.4, 1.6, .5);
+    line(team, .5, [[1.7,-4],[2.2,-3]]);
+    c.save(); c.translate((2.5 + atk*.6)*s, -4.2*s);
+    ell(W('#8a909a'), 0, 0, 1.25, 1.05); poly(W('#8a909a'), [[.6,-.3],[2.2,.1],[2.2,.55 + jaw],[.6,.65]]); ell(W('#1a1a1a'), 2.2, .15, .26, .2); teeth(.8, 2.1, .55 + jaw*.5, false);
+    poly(W('#6a707a'), [[-.8,-.6],[-.5,-2],[.1,-.7]]); poly(W('#6a707a'), [[.1,-.75],[.5,-1.9],[.75,-.5]]);
+    eye(.55, -.2, .23); c.restore();
+  } else if (k==='bear'){ // a big brown bear that swipes at defences
+    const bob = o.moving ? Math.abs(step)*.3 : 0;
+    sh(3.8); c.translate(0, -bob*s);
+    for (const [lx, sw] of [[-1.9, step], [-1.1, -step], [1.1, -step], [1.9, step]]) line(W(lx < 0 ? '#5a3a1e' : '#6a4626'), 1.15, [[lx, -3], [lx + sw*.5, 0]]);
+    ell(W('#7a5230'), 0, -3.9, 3.3, 2.2); ell(W('#8a6038'), .9, -4.5, 1.9, 1.3);
+    line(W('#6a4626'), 1.15, [[2.1,-4.2],[3.1 + atk*1.3, -3.6 - atk*1.8]]); ell(W('#5a3a1e'), 3.2 + atk*1.3, -3.5 - atk*1.8, .5, .45);
+    c.save(); c.translate(3.1*s, -5.9*s);
+    ell(W('#7a5230'), 0, 0, 1.55, 1.35); ell(W('#d0a878'), .95, .35, .85, .6); ell(W('#1a1a1a'), 1.6, .15, .27, .22);
+    ell(W('#6a4626'), -.7, -1.15, .48, .48); ell(W('#6a4626'), .45, -1.25, .48, .48); ell(W('#c8906a'), -.7, -1.15, .22, .22);
+    eye(.35, -.3, .2, '#2a1a0a'); line(team, .4, [[-1.1,.95],[.6,1.15]]); c.restore();
+  } else if (k==='eagle'){ // a golden eagle that soars over walls
+    const z = 7 + Math.sin(t*2.3 + x*.02)*.6, flap = Math.sin(t*11);
+    sh(2, .15); c.translate(0, -z*s);
+    poly(W('#5a3a1a'), [[.4,-.3],[-1.2,-2.4-flap*1.6],[-3.6,-2.7-flap*2],[-2.2,-1.2-flap*.6],[-1.2,-.2]]);
+    ell(W('#7a5228'), 0, 0, 2.1, .85, -.08); poly(W('#5a3a1a'), [[-1.8,-.1],[-3.3,-.6],[-3.3,.6]]);
+    c.save(); c.translate(1.95*s, -.55*s); ell(W('#f4f1e6'), 0, 0, .85, .72); poly(W('#ffc83a'), [[.6,-.12],[1.55,.25],[.6,.38]]); eye(.22, -.15, .17, '#ffcf3f'); c.restore();
+    poly(W('#8a6030'), [[.5,-.3],[-.6,-2.9+flap*1.8],[-3.1,-3.5+flap*2.2],[-1.6,-1.3+flap*.6],[-.6,-.2]]);
+    line(team, .32, [[-.2,.65],[.7,.72]]); line(W('#ffc83a'), .25, [[.3,.8],[.4,1.4]]); line(W('#ffc83a'), .25, [[-.4,.8],[-.3,1.4]]);
   }
   c.restore();
 }
@@ -2420,7 +2452,7 @@ function deployAt(sx, sy){
   if (!canDeploy(tx,ty)){ if (performance.now()-(BT.warned||0) > 1500){ toast(BT.mode==='raid' ? 'Drop troops in the open, away from buildings.' : 'Drop defenders on open grass.'); BT.warned = performance.now(); } return; }
   const x = clamp(fx,.2,COLS-.2), y = clamp(fy,.2,COLS-.2);
   if (isHero(t)){ const h = BT.hs[t]; h.out = true; h.u = spawnUnit(t, x, y, castTeam(), BT.heroLv); h.u.hero = true; { const pk = HEROES[t].pet, pu = spawnUnit(pk, x+.4, y+.3, castTeam(), BT.heroLv); pu.owner = h.u; pu.lvMul = 1; } BT.heroOut = true; sfx('horn'); BT.sel = TORDER.find(k => BT.reserve[k] > 0) || nextHero(); }
-  else { BT.reserve[t]--; S.army[t]--; BT.deployed++; spawnUnit(t, x, y, castTeam(), tLv(t)); sfx('click');
+  else { BT.reserve[t]--; S.army[t]--; BT.deployed++; const nu = spawnUnit(t, x, y, castTeam(), tLv(t)); sfx('click'); if (!BT.petsOut){ BT.petsOut = true; petsJoin(nu, x, y); }
     if (BT.reserve[t] <= 0) BT.sel = TORDER.find(k => BT.reserve[k] > 0) || nextHero(); }
   renderSides();
 }
@@ -2567,7 +2599,8 @@ function tickBattle(dt){
   for (const z of BT.zones){ if (z.k==='storm') continue; z.t += dt; for (const u of BT.us) if (u.team===z.team && Math.hypot(u.x-z.x, u.y-z.y) <= z.r){ if (z.k==='heal') u.hp = Math.min(u.max, u.hp + u.max*.12*dt); else u.rage = Math.max(u.rage, .25); } }
   BT.zones = BT.zones.filter(z => z.t < z.dur);
   for (const u of BT.us) if (u.hp > 0) tickUnit(u, dt);
-  if (BT.boss && BT.boss.hp <= 0 && !BT.bossDown){ BT.bossDown = true; banner(BT.boss.boss + ' is beaten!'); sfx('win'); }
+  if (BT.boss && BT.boss.hp <= 0 && !BT.bossDown){ BT.bossDown = true; banner(BT.boss.boss + ' is beaten!'); sfx('win');
+    if (BT.rushNext){ const nx = BT.rushNext; BT.rushNext = null; setTimeout(() => { if (BT && !BT.over){ BT.bossDown = false; spawnBoss(nx); banner('Round 2: ' + BOSSN[nx.boss] + '!'); } }, 1600); } }
   for (let i=0;i<BT.us.length;i++) for (let j=i+1;j<BT.us.length;j++){ // gentle shove so crowds spread out
     const a = BT.us[i], b = BT.us[j]; const dx = b.x-a.x, dy = b.y-a.y, dd = dx*dx+dy*dy; if (dd > .12 || dd < 1e-6) continue;
     const L = Math.sqrt(dd), k = (.35 - L) * .5; a.x -= dx/L*k*.5; a.y -= dy/L*k*.5; b.x += dx/L*k*.5; b.y += dy/L*k*.5;
@@ -2719,7 +2752,8 @@ function postGuards(enemy){
 }
 function startRaid(kind, i){
     let v;
-  if (kind==='story'){ const ch = STORY[i]; v = genVillage(storyL(ch), ch.seed); v.name = ch.n; v.loot = {g: Math.round(v.loot.g*2), f: Math.round(v.loot.f*2)}; }
+  if (kind==='rush'){ v = genVillage(storyL(STORY[STORY.length-1]), 9777); v.name = 'Boss Rush'; v.loot = {g: Math.round(v.loot.g*3), f: Math.round(v.loot.f*3)}; }
+  else if (kind==='story'){ const ch = STORY[i]; v = genVillage(storyL(ch), ch.seed); v.name = ch.n; v.loot = {g: Math.round(v.loot.g*2), f: Math.round(v.loot.f*2)}; }
   else if (kind==='camp'){ const c = CAMPS[i]; v = genVillage(c.L, c.seed); v.name = c.n; v.loot = {g: Math.round(v.loot.g*1.5), f: Math.round(v.loot.f*1.5)}; }
   else if (kind==='site' && siteById(i) && siteById(i).lost && siteById(i).b){ worldEnsure(); const st = siteById(i), g = genVillage(st.L, st.seed), homes = st.b.filter(b => b.t!=='wall');
     v = {bs: st.b.map(b => ({t:b.t, x:b.x, y:b.y, lv:b.lv})), name: st.name, L: st.L, loot: {g: Math.round(g.loot.g*1.2), f: Math.round(g.loot.f*1.2)},
@@ -2732,7 +2766,8 @@ function startRaid(kind, i){
     if (g.pet){ const px = g.x+.5, py = g.y+.4, pu = spawnUnit(g.pet, px, py, 'd', g.lv); pu.owner = u; pu.guard = true; pu.post = [px, py]; } }
   postGuards(true);
   if (kind==='story' && STORY[i].boss) spawnBoss(STORY[i]);
-  banner(kind==='camp' || kind==='story' ? v.name : 'Drop your troops!'); sfx('horn');
+  if (kind==='rush'){ spawnBoss(STORY[STORY.length-2]); BT.rushNext = STORY[STORY.length-1]; }
+  banner(kind==='camp' || kind==='story' || kind==='rush' ? v.name : 'Drop your troops!'); sfx('horn');
   if (BT.night) setTimeout(() => { if (BT && !BT.over) toast('🌙 A night attack! Enemy towers can\'t see as far in the dark.'); }, 1500);
 }
 function startDefence(){
@@ -2759,7 +2794,7 @@ function startDefence(){
   makeBattle('defend', S.b, {name:'Your village', queue, sea: livingOnShip()}); BT.from = from ? from.id : null; banner(evOn('pirates') ? 'Pirates attack!' : from ? 'Raiders from ' + from.name + '!' : 'Raiders attack!'); sfx('horn');
   BT.lamps = S.b.filter(b => b.t==='lantern').map(b => [b.x+.5, b.y+.5]);
   if (BT.night) setTimeout(() => { if (BT && !BT.over) toast('🌙 A night raid! Towers near a Lantern can still see far.'); }, 1500);
-  allyHelp();
+  allyHelp(); petsDefend();
   // The heroes' pets live at the Hero Camp and rush out to defend the village by themselves.
   const camp = S.b.find(b => b.t==='camp');
   postGuards(false);
@@ -2782,13 +2817,17 @@ function endBattle(){
       if (first && last) giveC(50);
       storyNote = ok ? `<p style="font-size:19px">📖 ${esc(ch.outro)}</p>${first && last ? '<p style="color:#d79bff;font-size:21px">🏆 You finished the Story! +50 💎</p>' : first ? `<p><b>Chapter ${BT.slot+2}: ${esc(STORY[BT.slot+1].n)}</b> is now open!</p>` : ''}`
         : `<p>📖 ${BT.boss && BT.boss.hp > 0 ? `${esc(BT.boss.boss)} is still standing! Beat the boss and win a star to finish this chapter.` : 'Win at least one star to finish this chapter.'}</p>`; }
+    if (BT.kind==='rush'){ const ok = BT.stars > 0 && !BT.rushNext && !(BT.boss && BT.boss.hp > 0), first = ok && !S.rush;
+      frac = ok ? (first ? 1 : .3*BT.pct/100) : .1*BT.pct/100; if (ok){ S.rush = (S.rush||0) + 1; if (first) giveC(100); }
+      storyNote = ok ? `<p style="font-size:20px">🏆 You beat BOTH bosses, one after the other! You are the Boss Rush Champion!</p>${first ? '<p style="color:#d79bff;font-size:20px">+100 💎</p>' : ''}` : `<p>🏆 Beat both bosses (Crusher, then the Dragon King) and win a star to complete the Boss Rush.</p>`; }
+    if (BT.stars) storyNote += maybeMap();
     if (BT.kind==='camp'){ const best = S.camp[BT.slot] || {s:0, p:0}; frac = Math.max(0, BT.pct - best.p)/100; if (BT.pct > best.p && best.p) note = 'New best!'; else if (best.p && BT.pct <= best.p) note = 'Beat your best score to win more loot here.'; S.camp[BT.slot] = {s:Math.max(best.s, BT.stars), p:Math.max(best.p, BT.pct)}; }
     const gg = give('g', Math.round(BT.loot.g*frac)), ff = give('f', Math.round(BT.loot.f*frac)), cc = 0; // attacking never gives crystals
-    let dt = 0; if (BT.kind!=='camp' && BT.kind!=='story'){ dt = BT.stars ? BT.stars*8 + (BT.L - hallLv())*3 : -4; S.tro = Math.max(0, S.tro + dt); if (BT.kind==='rival') S.targets[BT.slot] = {L: BT.L, seed: Math.floor(Math.random()*1e9)}; }
+    let dt = 0; if (BT.kind!=='camp' && BT.kind!=='story' && BT.kind!=='rush'){ dt = BT.stars ? BT.stars*8 + (BT.L - hallLv())*3 : -4; S.tro = Math.max(0, S.tro + dt); if (BT.kind==='rival') S.targets[BT.slot] = {L: BT.L, seed: Math.floor(Math.random()*1e9)}; }
     if (BT.stars){ S.wins++; evWin(); } if (BT.stars===3) S.st.threeStar = (S.st.threeStar||0) + 1;
     const unlocked = BT.kind==='camp' && BT.stars && BT.slot < CAMPS.length-1 && !(S.camp[BT.slot+1]) ? `<p><b>${esc(CAMPS[BT.slot+1].n)}</b> is now open!</p>` : '';
-    html = `<div class="result"><h2 style="justify-content:center">${BT.kind==='story' && BT.boss && BT.boss.hp > 0 ? 'The boss is still standing!' : BT.stars ? 'Victory!' : 'Raid failed'}</h2>${starHTML(BT.stars)}
-      <p>You wrecked <b>${BT.pct}%</b> of ${esc(BT.name)}. ${note}</p><p><span style="color:var(--gold)">+${fmt(gg)} gold</span> · <span style="color:var(--food)">+${fmt(ff)} food</span>${cc ? ` · <span style="color:#d79bff">+${cc} 💎</span>` : ''}${BT.kind!=='camp' && BT.kind!=='story' ? ` · ${dt>=0?'+':''}${dt} trophies` : ''}</p>${unlocked}${storyNote}
+    html = `<div class="result"><h2 style="justify-content:center">${(BT.kind==='story' || BT.kind==='rush') && BT.boss && (BT.boss.hp > 0 || BT.rushNext) ? 'The boss is still standing!' : BT.stars ? 'Victory!' : 'Raid failed'}</h2>${starHTML(BT.stars)}
+      <p>You wrecked <b>${BT.pct}%</b> of ${esc(BT.name)}. ${note}</p><p><span style="color:var(--gold)">+${fmt(gg)} gold</span> · <span style="color:var(--food)">+${fmt(ff)} food</span>${cc ? ` · <span style="color:#d79bff">+${cc} 💎</span>` : ''}${BT.kind!=='camp' && BT.kind!=='story' && BT.kind!=='rush' ? ` · ${dt>=0?'+':''}${dt} trophies` : ''}</p>${unlocked}${storyNote}
       ${won ? `<p style="font-size:22px;color:var(--gold)">${wonBack ? `🏳️ You won back <b>${esc(won.name)}</b>, with all your buildings!` : `🏳️ You conquered <b>${esc(won.name)}</b>! It is part of your empire now.`}</p><p class="label">Travel there any time from the World map to live in it and grow it.</p>` : site && BT.stars < 2 ? `<p class="label">Wreck the Great Hall and half the village (2 stars) to conquer it.</p>` : ''}
       ${Object.keys(back).length ? `<p class="label">Troops who made it home rejoin your army. The Captain always comes home.</p>` : ''}<div class="row2" style="justify-content:center;flex-wrap:wrap">${won ? `<button class="btn blue" id="okmove" style="width:auto">🏠 Move into ${esc(won.name)}</button>` : ''}${site ? '<button class="btn" id="okmap" style="width:auto">🗺️ World map</button>' : ''}<button class="btn gold" id="okres" style="width:auto">Back to the village</button></div></div>`;
     sfx(BT.stars ? 'win' : 'hit');
@@ -2828,8 +2867,8 @@ function drawNight(){
     for (let i = 0; i < 70; i++){ const x = r()*W, y = r()*H*.3, tw = .5 + .5*Math.sin(now*2 + i*1.7); cx.globalAlpha = n*(.25 + .65*tw)*(1 - y/(H*.32)); cx.fillRect(x, y, 2, 2); }
     cx.globalAlpha = n; const mx = W*.8, my = Math.max(40, H*.09); glowAt(cx, mx, my, 70, '#cfe0ff', .35); circ(cx, mx, my, 17, '#f4f1dc'); circ(cx, mx-5, my-4, 3.5, '#dcd8bc'); circ(cx, mx+6, my+5, 2.5, '#dcd8bc');
     const list = mode==='village' ? S.b : BT ? BT.bs.filter(b => !b.dead) : [];
-    for (const b of list){ if (b.t==='wall') continue; const s = BD[b.t].s, lamp = b.t==='lantern', [px,py] = P(MV, b.x+s/2, b.y+s/2, lamp ? 1 : hgt(b.t)*.5); if (lamp) glowAt(cx, px, py, MV.tw*2.8, '#ffd27a', .6*n); else { const [wx,wy] = P(MV, b.x+s, b.y+s*.5, hgt(b.t)*.45); circ(cx, wx, wy, Math.max(1.5, MV.tw*.06), `rgba(255,214,120,${.9*n})`); } }
-    if (BT && mode!=='village') for (const [lx,ly] of BT.lamps || []){ const [px,py] = P(MV, lx, ly, 1); glowAt(cx, px, py, MV.tw*2.8, '#ffd27a', .6*n); }
+    for (const b of list){ if (b.t==='wall') continue; const s = BD[b.t].s, lamp = b.t==='lantern', [px,py] = P(MV, b.x+s/2, b.y+s/2, lamp ? 1 : hgt(b.t)*.5); if (lamp) glowAt(cx, px, py, MV.tw*1.3, '#ffd27a', .45*n); else { const [wx,wy] = P(MV, b.x+s, b.y+s*.5, hgt(b.t)*.45); circ(cx, wx, wy, Math.max(1.5, MV.tw*.06), `rgba(255,214,120,${.9*n})`); } }
+    if (BT && mode!=='village') for (const [lx,ly] of BT.lamps || []){ const [px,py] = P(MV, lx, ly, 1); glowAt(cx, px, py, MV.tw*1.3, '#ffd27a', .45*n); }
     cx.globalAlpha = 1;
   }
   if (winter){ cx.fillStyle = '#fff'; for (let i = 0; i < 90; i++){ const r = rng(i*31+5), sp = 20 + r()*30, x = (r()*W + Math.sin(now*.8 + i)*20 + W) % W, y = (r()*H + now*sp) % H; cx.globalAlpha = .55 + .4*r(); cx.beginPath(); cx.arc(x, y, 1.2 + r()*2, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
@@ -2890,6 +2929,10 @@ const BADGES = [
   ['streak','📅', 'Loyal Ruler',     'Collect daily gifts 7 days in a row',     () => (S.st.streak||0) >= 7],
   ['event', '🎉', 'Party Time',      'Finish an event challenge',               () => (S.st.events||0) >= 1],
   ['gems',  '💎', 'Gem Hoarder',     'Collect 500 crystals',                    () => (S.st.crystals||0) >= 500],
+  ['pets',  '🐾', 'Pet Lover',       'Adopt a pet',                             () => myPets().length >= 1],
+  ['pets3', '🐻', 'Animal Army',     'Adopt all 3 pets',                        () => myPets().length >= 3],
+  ['dig',   '🏝️', 'Treasure Hunter', 'Dig up treasure on a secret island',      () => (S.st.treasure||0) >= 1],
+  ['rush',  '🏆', 'Boss Rush Champion', 'Beat both bosses in the Boss Rush',    () => (S.rush||0) >= 1],
 ];
 let extrasT = 0;
 // Fireworks for a new badge: rockets climb from the bottom of the screen and burst into sparks.
@@ -2940,6 +2983,57 @@ function allyHelp(){
     for (let k = 0; k < n; k++){ const a = (i*n + k)*2.4, gx = clamp(h.x + 1.5 + Math.cos(a)*3.2, BMIN, BMAX+.9), gy = clamp(h.y + 1.5 + Math.sin(a)*3.2, BMIN, BMAX+.9), u = spawnUnit(kinds[k % kinds.length], gx, gy, 'd', s.L);
       u.guard = true; u.post = [gx, gy]; u.postGuard = true; u.ally = true; } });
   setTimeout(() => { if (BT && !BT.over) toast(`🤝 Your allies from ${fr.map(s => s.name).join(', ')} came to help!`); }, 2600);
+}
+
+// ==================================================================== pets
+// Adopt pets in the Army menu. They follow your first troop into every battle, and guard the village when raiders come.
+const PETS = {
+  wolf:  {ico:'🐺', hall:1, cost:{g:3000},  d:'A speedy wolf pup. It runs beside your troops and bites anything that gets close.'},
+  eagle: {ico:'🦅', hall:3, cost:{g:15000}, d:'A golden eagle that soars right over walls and swoops down on enemies.'},
+  bear:  {ico:'🐻', hall:5, cost:{g:50000}, d:'A huge bear that smashes defences with its giant paws.'},
+};
+const myPets = () => Object.keys(PETS).filter(k => S.pets && S.pets[k]);
+function petsJoin(owner, x, y){ myPets().forEach((k, i) => { const u = spawnUnit(k, clamp(x + .5 + i*.3, 0, COLS-.1), clamp(y + .4 - i*.3, 0, COLS-.1), castTeam(), hallLv()); u.owner = owner; u.myPet = true; }); }
+function petsDefend(){ BT.petsOut = true; const h = S.b.find(b => b.t==='hall'); if (!h) return; myPets().forEach((k, i) => { const u = spawnUnit(k, clamp(h.x - .6 + i*1.2, BMIN, BMAX+.9), clamp(h.y + 3.4, BMIN, BMAX+.9), 'd', hallLv()); u.homePet = true; u.myPet = true; }); }
+
+// ============================================================ treasure map
+// Win battles to find treasure maps. A map shows a secret island on the World map: sail there and dig up the treasure!
+function newTreasure(){
+  worldEnsure(); const r = Math.random; let best = null;
+  for (let i = 0; i < 60; i++){ const x = 180 + r()*(WW - 360), y = 160 + r()*(WH - 320), d = Math.min(...S.world.sites.map(s => Math.hypot(s.x - x, s.y - y)));
+    if (!best || d > best.d) best = {x, y, d}; if (d > 220) break; }
+  return {x: Math.round(best.x), y: Math.round(best.y)};
+}
+function maybeMap(){
+  if (S.treasure || ((S.st.maps||0) > 0 && Math.random() > .3)) return '';
+  S.treasure = newTreasure(); S.st.maps = (S.st.maps||0) + 1;
+  return '<p style="font-size:19px;color:#ffe08a">🗺️ You found a treasure map! A secret island has appeared on the World map. Sail there and dig!</p>';
+}
+function drawTreasure(g, t){
+  const T = S.treasure; if (!T) return; const {x, y} = T, bob = Math.sin(t*2)*2;
+  g.fillStyle = '#2a78b0'; g.beginPath(); g.ellipse(x, y + 6, 78, 42, 0, 0, 6.3); g.fill();
+  g.strokeStyle = '#ffffff55'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 6, 70 + Math.sin(t*1.5)*4, 37 + Math.sin(t*1.5)*2, 0, 0, 6.3); g.stroke();
+  g.fillStyle = '#e8cf8a'; g.beginPath(); g.ellipse(x, y + 4, 52, 26, 0, 0, 6.3); g.fill(); g.fillStyle = '#d4b56a'; g.beginPath(); g.ellipse(x + 6, y + 10, 40, 16, 0, 0, 6.3); g.fill();
+  g.strokeStyle = '#7a5232'; g.lineWidth = 5; g.beginPath(); g.moveTo(x - 22, y + 6); g.quadraticCurveTo(x - 26, y - 22, x - 16, y - 44); g.stroke();
+  g.fillStyle = '#3f9a3a'; for (const a of [-2.6, -1.9, -1.2, -.5, .2]){ g.beginPath(); g.ellipse(x - 16 + Math.cos(a)*20, y - 44 + Math.sin(a)*8 + 4, 22, 6, a + 1.57*0 + (a < -1.5 ? .5 : -.5), 0, 6.3); g.fill(); }
+  g.strokeStyle = '#d41a2a'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 6, y - 6); g.lineTo(x + 26, y + 10); g.moveTo(x + 26, y - 6); g.lineTo(x + 6, y + 10); g.stroke(); g.lineCap = 'butt';
+  g.globalAlpha = .6 + .4*Math.sin(t*4); g.fillStyle = '#fff6c0'; g.beginPath(); g.arc(x + 16, y + 2 - 30 + bob, 5, 0, 6.3); g.fill(); g.globalAlpha = 1;
+  g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText('🗺️', x + 16, y - 26 + bob);
+  if (WORLD.sel === 'tr'){ g.strokeStyle = '#ffcf3f'; g.lineWidth = 4; g.globalAlpha = .6 + .4*Math.sin(t*5); g.beginPath(); g.ellipse(x, y + 6, 86, 48, 0, 0, 6.3); g.stroke(); g.globalAlpha = 1; }
+}
+function treasureInfo(){
+  const el = $('#winfo'), T = S.treasure; if (!T || WORLD.march){ el.classList.add('hidden'); WORLD.infoSig = ''; return; }
+  const html = `<h3>🏝️ A secret island!</h3><p style="margin:4px 0">Your treasure map shows a big red X on this little island. Something shiny is buried there…</p><p class="label">Sail there and dig it up for gold, food and crystals!</p><div class="row"><button class="btn gold" id="w-dig">⛏️ Sail &amp; dig for treasure!</button><button class="btn small plain" id="w-x">Close</button></div>`;
+  if (html !== WORLD.infoSig){ WORLD.infoSig = html; el.innerHTML = html;
+    $('#w-x').onclick = () => { WORLD.sel = null; worldInfo(); };
+    $('#w-dig').onclick = () => worldMarch({x: T.x, y: T.y}, 'caravan', () => digTreasure()); }
+  el.classList.remove('hidden');
+}
+function digTreasure(){
+  if (!S.treasure) return; const H_ = Math.max(1, empireHall()), g = give('g', 2500*H_), f = give('f', 2500*H_), c = giveC(20 + rint(21));
+  S.treasure = null; S.st.treasure = (S.st.treasure||0) + 1; WORLD.sel = null; WORLD.infoSig = ''; worldInfo();
+  banner('Treasure!'); sfx('win'); toast(`💰 You dug up a treasure chest: +${fmt(g)} gold, +${fmt(f)} food, +${c} 💎!`); save(); renderSides(true);
+  if (WORLD.open){ setTimeout(() => { closeWorld(); fireworks(6); }, 1200); } else fireworks(6);
 }
 
 // =================================================================== story
@@ -3227,8 +3321,13 @@ function armySheet(){
     <h3 class="sec">Spells <span class="label" style="font-family:Nunito">${ml ? `${su} / ${sc} ready` : ''}</span></h3>
     ${ml ? '' : '<p class="label">Build a Spell Tower (Great Hall 2) to brew spells.</p>'}
     <div class="grid">${SPORDER.map(k => { const s = SP[k], locked = H_ < s.hall;
-      return `<div class="card"><canvas width="400" height="220" data-p="${k}"></canvas><h3>${s.n} <span class="label">× ${S.spells[k]||0}</span></h3><p>${s.d}</p>${locked ? `<div class="lock">Needs Great Hall ${s.hall}</div>` : ''}<button class="btn purple small" data-s="${k}" ${!ml || locked || su >= sc || !afford(s.cost) ? 'disabled' : ''}>Brew · ${costTxt(s.cost)}</button></div>`; }).join('')}</div>`);
+      return `<div class="card"><canvas width="400" height="220" data-p="${k}"></canvas><h3>${s.n} <span class="label">× ${S.spells[k]||0}</span></h3><p>${s.d}</p>${locked ? `<div class="lock">Needs Great Hall ${s.hall}</div>` : ''}<button class="btn purple small" data-s="${k}" ${!ml || locked || su >= sc || !afford(s.cost) ? 'disabled' : ''}>Brew · ${costTxt(s.cost)}</button></div>`; }).join('')}</div>
+    <h3 class="sec">🐾 Pets <span class="label" style="font-family:Nunito">they follow your first troop into every battle, and help defend at home</span></h3>
+    <div class="grid">${Object.keys(PETS).map(k => { const e = PETS[k], have = S.pets && S.pets[k], locked = H_ < e.hall;
+      return `<div class="card"><canvas width="400" height="220" data-pk="${k}"></canvas><h3>${e.ico} ${TD[k].n} ${have ? '<span class="label">· yours! ✅</span>' : ''}</h3><p>${e.d}</p><p class="label">Health ${Math.round(TD[k].hp*(1+.3*(H_-1)))} · Damage ${Math.round(TD[k].dmg*(1+.25*(H_-1)))}</p>${locked ? `<div class="lock">Needs Great Hall ${e.hall}</div>` : ''}${have ? '<button class="btn small" disabled>Adopted</button>' : `<button class="btn gold small" data-pa="${k}" ${locked || !afford(e.cost) ? 'disabled' : ''}>Adopt · ${costTxt(e.cost)}</button>`}</div>`; }).join('')}</div>`);
   paintMinis($('#sheetbody')); $('#sx').onclick = closeSheet;
+  $('#sheetbody').querySelectorAll('canvas[data-pk]').forEach(c => { const g = c.getContext('2d'); g.clearRect(0,0,c.width,c.height); const k = c.dataset.pk; drawPet(g, k, c.width*(k==='bear' ? .4 : .45), c.height*(k==='eagle' ? 1.18 : .93), c.height*(k==='bear' ? .62 : k==='eagle' ? .9 : .95), {dir:1}); });
+  $('#sheetbody').querySelectorAll('button[data-pa]').forEach(b => b.onclick = () => { const k = b.dataset.pa, e = PETS[k]; if (!afford(e.cost) || hallLv() < e.hall) return; pay(e.cost); S.pets = S.pets || {}; S.pets[k] = 1; sfx('win'); banner('New pet!'); toast(`${e.ico} You adopted ${k==='eagle' ? 'an' : 'a'} ${TD[k].n.toLowerCase()}! It will follow your troops into battle.`); save(); renderSides(true); armySheet(); });
   $('#sheetbody').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { const t = b.dataset.t; if (S.f < trainCost(t) || armyUsed() + TD[t].house > armyCap()) return; S.f -= trainCost(t); S.army[t] = (S.army[t]||0) + 1; S.st.trained = (S.st.trained||0) + 1; sfx('click'); save(); renderSides(true); armySheet(); });
   $('#sheetbody').querySelectorAll('button[data-u]').forEach(b => b.onclick = () => { const t = b.dataset.u, lv = tLv(t), c = Math.round(UPC[lv]*TD[t].up); if (S.g < c || S.tup) return; S.g -= c; S.tup = {t, at: Date.now() + tupSecs(lv)*1000}; sfx('place'); toast(`⚒️ The Forge is upgrading your ${TD[t].n}s!`); save(); renderSides(true); armySheet(); });
   $('#sheetbody').querySelectorAll('button[data-h]').forEach(b => b.onclick = () => { if (!S.tup) return; const hc = hurryCost(S.tup.at); if ((S.c||0) < hc) return; S.c -= hc; sfx('magic'); S.tup.at = Date.now(); tickUps(); });
@@ -3595,6 +3694,7 @@ function drawWorld(dt){
   for (let i = 0; i < 6; i++){ const x = ((i*420 + t*12) % (WW + 400)) - 200, y = 120 + (i*263) % (WH - 200);
     g.fillStyle = '#ffffff30'; g.beginPath(); g.ellipse(x, y, 90, 34, 0, 0, 6.3); g.ellipse(x + 60, y + 10, 60, 26, 0, 0, 6.3); g.fill();
     g.fillStyle = '#00000014'; g.beginPath(); g.ellipse(x + 30, y + 120, 100, 30, 0, 0, 6.3); g.fill(); }
+  drawTreasure(g, t);
   // name tags, in screen space so they stay readable
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.textAlign = 'center'; g.font = `15px "Lilita One", sans-serif`;
   for (const s of sites){ const [x, y] = toScr(s.x, s.y + 46); if (x < -80 || x > W + 80 || y < -40 || y > H + 40) continue;
@@ -3612,6 +3712,7 @@ function worldTop(){
   const d = $('#w-def'); if (d) d.onclick = () => { closeWorld(); startDefence(); };
 }
 function worldInfo(){
+  if (WORLD.sel === 'tr') return treasureInfo();
   const el = $('#winfo'), s = WORLD.sel != null && siteById(WORLD.sel);
   if (!s || WORLD.march){ el.classList.add('hidden'); WORLD.infoSig = ''; return; }
   const now = Date.now(), H_ = empireHall(); let html;
@@ -3671,6 +3772,7 @@ function worldInput(){
   const up = e => { const p = P_.get(e.pointerId); P_.delete(e.pointerId); if (!p || p.moved || P_.size) return;
     if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 10 || performance.now() - p.t > 600 || WORLD.march) return;
     const [wx, wy] = toWorld(e.clientX, e.clientY); let best = null, bd = 70;
+    if (S.treasure && Math.hypot(S.treasure.x - wx, S.treasure.y - wy) < 70){ WORLD.sel = 'tr'; WORLD.infoSig = ''; worldInfo(); sfx('click'); return; }
     for (const s of S.world.sites){ const d = Math.hypot(s.x - wx, (s.y - 20) - wy); if (d < bd){ bd = d; best = s; } }
     WORLD.sel = best ? best.id : null; WORLD.infoSig = ''; worldInfo(); if (best) sfx('click'); };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', e => P_.delete(e.pointerId));
@@ -3694,7 +3796,8 @@ function raidSheet(){
   } else if (raidTab==='story'){
     const done = S.story || 0;
     body = `<p class="label" style="margin:0 0 10px">📖 Elder Bramble's tale: a wicked Dragon King wants to rule the whole valley. Play each chapter in order to stop him!</p><div class="foes">${STORY.map((ch, i) => { const open = done >= i, beat = done > i;
-      return `<div class="card story ${open ? '' : 'locked'}"><h3>${beat ? '✅' : open ? '📖' : '🔒'} Chapter ${i+1}: ${esc(ch.n)}</h3><p>${open ? esc(ch.intro) : 'Finish the chapter before to find out what happens next.'}</p><p class="label">${ch.boss ? '⚠️ Boss: ' + BOSSN[ch.boss] + ' · ' : ''}Hall level ${storyL(ch)}${beat ? ' · done!' : ''}</p>${open ? `<button class="btn red small" data-st="${i}">${beat ? 'Play again' : ch.boss ? '⚔️ Fight the boss!' : '⚔️ Play'}</button>` : ''}</div>`; }).join('')}</div>`;
+      return `<div class="card story ${open ? '' : 'locked'}"><h3>${beat ? '✅' : open ? '📖' : '🔒'} Chapter ${i+1}: ${esc(ch.n)}</h3><p>${open ? esc(ch.intro) : 'Finish the chapter before to find out what happens next.'}</p><p class="label">${ch.boss ? '⚠️ Boss: ' + BOSSN[ch.boss] + ' · ' : ''}Hall level ${storyL(ch)}${beat ? ' · done!' : ''}</p>${open ? `<button class="btn red small" data-st="${i}">${beat ? 'Play again' : ch.boss ? '⚔️ Fight the boss!' : '⚔️ Play'}</button>` : ''}</div>`; }).join('')}
+      <div class="card story ${done >= STORY.length ? '' : 'locked'}"><h3>${done >= STORY.length ? '🏆' : '🔒'} Boss Rush</h3><p>${done >= STORY.length ? 'Fight Crusher the T-rex, and as soon as he falls, the Dragon King swoops in! Beat them both, back to back.' : 'Finish the Story to unlock the Boss Rush.'}</p><p class="label">⚠️ 2 bosses · Hall level ${storyL(STORY[STORY.length-1])}${S.rush ? ` · won ${S.rush} time${S.rush > 1 ? 's' : ''}` : ' · first win: +100 💎'}</p>${done >= STORY.length ? '<button class="btn red small" id="rush-go">⚔️ Start the Boss Rush!</button>' : ''}</div></div>`;
   } else {
     body = `<p class="label" style="margin:0 0 10px">Bandits have built camps all over the valley. Beat each one to open the next. Camps keep their loot until you take it all.</p><div class="camps">${CAMPS.map((c,i) => {
       const st = S.camp[i] || {s:0,p:0}, open = campOpen(i);
@@ -3708,6 +3811,7 @@ function raidSheet(){
   $('#sx').onclick = closeSheet;
   $('#tab-r').onclick = () => { raidTab = 'rivals'; raidSheet(); }; $('#tab-c').onclick = () => { raidTab = 'camps'; raidSheet(); }; $('#tab-s').onclick = () => { raidTab = 'story'; raidSheet(); };
   $('#sheetbody').querySelectorAll('button[data-st]').forEach(b => b.onclick = () => startRaid('story', +b.dataset.st));
+  { const rg = $('#rush-go'); if (rg) rg.onclick = () => startRaid('rush', 0); }
   $('#sheetbody').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => startRaid('rival', +b.dataset.i));
   $('#sheetbody').querySelectorAll('button[data-k]').forEach(b => b.onclick = () => startRaid('camp', +b.dataset.k));
   const rr = $('#reroll'); if (rr) rr.onclick = () => { if (S.g < 50){ toast('Not enough gold.'); return; } S.g -= 50; S.targets = null; save(); renderSides(true); raidSheet(); };
@@ -3727,7 +3831,7 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 45 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 46 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -3739,7 +3843,7 @@ function helpSheet(){
    <div class="card"><canvas width="400" height="220" data-u="dragonrider"></canvas><h3>New troops</h3><p>Open <b>Army</b> to train them. 🥷 <b>Ninjas</b> (Hall 2) flip over walls. 🏴‍☠️ <b>Pirates</b> (Hall 3) shoot pistols. 🎈 <b>Sky Balloons</b> (Hall 4) float over walls and bomb defences. 🐉 <b>Dragon Riders</b> and 🗿 <b>Stone Golems</b> (Hall 5) are the mightiest of all. Raiders bring them too! Every rival village and pirate ship is always within one level of your best Great Hall, so fights are fair.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack, in waves from more than one side. Storm Towers zap lightning through groups of raiders, Frost Towers slow them down, and Guard Posts send soldiers out to fight. Raider heroes lead them, each with a fierce beast: a Chief with a raptor from Hall 2, a Ranger with a dragon from Hall 4, a Dark Sage with a cobra from Hall 6 and a Warlord with a T-rex from Hall 8. Villages you attack have their own heroes and beasts too, from level 3. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. Watch out: raiders come from real villages on the map, and if they wreck the Great Hall and half of a village you own, they take it over. Find it on the map and win it back! Pirate ship bases sail around the sea too: they carry extra loot, and you can conquer one and live on board. The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
-   <div class="card"><canvas width="400" height="220" data-u="dragonrider"></canvas><h3>Story, allies &amp; more</h3><p>📖 <b>Story:</b> tap Attack!, then Camps &amp; quick raids, then Story. Follow Elder Bramble's tale and beat the bosses: Crusher the T-rex and the Dragon King! 🤝 <b>Allies:</b> on the World map, tap a village and press Ally. Allies share their lands with you, help when raiders attack and share their harvest. 🌙 <b>Night:</b> every 12 minutes night falls. Towers can't see as far in the dark unless a Lantern is near, but holding off a night raid pays a bonus. 🎁 <b>Daily gifts, badges and events</b> are in Tasks.</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="dragonrider"></canvas><h3>Story, allies &amp; more</h3><p>📖 <b>Story:</b> tap Attack!, then Camps &amp; quick raids, then Story. Follow Elder Bramble's tale and beat the bosses: Crusher the T-rex and the Dragon King! 🤝 <b>Allies:</b> on the World map, tap a village and press Ally. Allies share their lands with you, help when raiders attack and share their harvest. 🌙 <b>Night:</b> every 12 minutes night falls. Towers can't see as far in the dark unless a Lantern is near, but holding off a night raid pays a bonus. 🎁 <b>Daily gifts, badges and events</b> are in Tasks. 🐾 <b>Pets:</b> adopt a wolf, an eagle or a bear in the Army menu. 🗺️ <b>Treasure maps:</b> win battles to find them, then dig up the secret island on the World map. 🏆 <b>Boss Rush:</b> finish the Story to fight both bosses back to back!</p></div>
   </div>
   <div class="card" style="margin-top:12px"><h3>Music</h3><p>Background music plays in your village, on the World map and in battles. Turn it off or on here, or with the 🎵 button.</p><button class="btn small blue" id="h-mus" style="width:auto">${musicBtnText()}</button></div>
   <div class="card" style="margin-top:12px"><h3>Tutorial</h3><p>Elder Bramble can walk you through the game again, step by step. It also starts by itself when you start a new village.</p><button class="btn small gold" id="h-tut" style="width:auto">🧙 Play the tutorial</button></div>
@@ -3750,7 +3854,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 45 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 46 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
