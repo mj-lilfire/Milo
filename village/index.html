@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .chip{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:14px;background:#0003;border:3px solid transparent;min-height:52px;text-align:left;font-size:15px;flex:none}
 .chip.on{border-color:var(--gold);background:#ffcf3f33}.chip canvas{width:44px;height:44px;flex:none}
 .chip.cry{background:linear-gradient(180deg,#ffd75e,#e6a91c);color:#4a2c00}
-.chip b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px;margin-left:auto;flex:none}.chip .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip[disabled]{opacity:.4}
+.chip b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px;margin-left:auto;flex:none}.chip .cn{white-space:nowrap;min-width:auto}.chip[disabled]{opacity:.4}
 .chip.spell{background:#6b3fb044}
 .row2{display:flex;gap:8px}
 .stars{font-size:34px;letter-spacing:2px;color:#0006;line-height:1}.stars .on{color:var(--gold);text-shadow:0 2px 0 #7a5200}.stars.foe .on{color:#ff6b4a;text-shadow:0 2px 0 #6e1a0d}
@@ -296,9 +296,9 @@ const center = b => [b.x+b.s/2, b.y+b.s/2];
 const rint = n => Math.floor(Math.random()*n);
 
 // ============================================================ levels 6-10
-// Everything goes up to level 13. Stats and costs for levels 6-13 carry on
+// Everything goes up to level 14. Stats and costs for levels 6-14 carry on
 // the curve of levels 1-5, and a Great Hall past 5 opens a new Age.
-const MAXLV = 13;
+const MAXLV = 14;
 { const nice = v => { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(v))-1)); return Math.round(v/p)*p; };
   const grow = (a, hi) => { while (a.length < MAXLV){ const n = a.length, r = clamp(a[n-1]/a[n-2], 1.12, hi||1.4); a.push(nice(a[n-1]*r)); } };
   for (const t in BD){ const d = BD[t]; if (d.deco) continue;
@@ -966,10 +966,11 @@ const AGES = [null,
   {n:'Dragonfire Age', d:'Black obsidian, rivers of lava and roaring flames.', wall:'#3a2422', wall2:'#2a1a1a', roof:'#4a2e2a', stone:'#4a3432', trim:'#ff6a1a', base:'#2e1e1c', glass:'#ffb36a', metal:'#5a3a34', glow:'#ff6a1a'},
   {n:'Ice Age', d:'Gleaming ice palaces, snowy roofs, icicles and giant snowflakes.', wall:'#bfe0f5', wall2:'#9cc8e8', roof:'#ffffff', stone:'#a8cce6', trim:'#6ab8f0', base:'#8ab0d0', glass:'#e8f8ff', metal:'#7a9ab8', glow:'#8fe0ff'},
   {n:'Jungle Age', d:'Mossy stone temples wrapped in vines, with golden treasures and jungle flowers.', wall:'#a89a74', wall2:'#8a7e5e', roof:'#4a8a3a', stone:'#c2b48a', trim:'#ffc83a', base:'#5a6a4a', glass:'#ffe680', metal:'#6a5a3a', glow:'#ffc83a'},
+  {n:'Golden Age', d:'Shining palaces of solid gold, red rubies, white marble and twinkling sparkles.', wall:'#e6b830', wall2:'#c8961a', roof:'#fff6e0', stone:'#ffd75e', trim:'#c8102e', base:'#b8860b', glass:'#ff4a5a', metal:'#a87a10', glow:'#ffe680'},
 ];
 const GLOW = () => AGES[DRAW_AGE].glow || '#35e0ff';
 const ARTAGE = () => Math.min(5, DRAW_AGE);
-const AGE_HALL_H = [0, 2.5, 2.9, 3.1, 3.3, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.7, 3.8, 3.9];
+const AGE_HALL_H = [0, 2.5, 2.9, 3.1, 3.3, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.7, 3.8, 3.9, 4.0];
 const hgt = t => t==='hall' ? AGE_HALL_H[DRAW_AGE] : HGT[t];
 function hull(pts){
   pts = pts.slice().sort((a,b) => a[0]-b[0] || a[1]-b[1]);
@@ -1812,6 +1813,39 @@ NK[13] = { // Jungle: mossy stepped temples, hanging vines, golden treasure
     const [px,py] = P(V,x+.5,y+.5,.9); for (let k=0;k<3;k++) leaf(c, px, py, V.tw*.09, -Math.PI/2 + (k-1)*.8, '#6ab83a'); },
 };
 
+// a twinkling four-pointed sparkle at (px,py), bigger and smaller over time
+function sparkle(c, px, py, r, t, seed){ const k = Math.max(0, Math.sin(t*3 + seed)); if (k < .15) return; const R = r*k;
+  c.fillStyle = '#fffbe0'; c.beginPath(); c.moveTo(px, py - R); c.lineTo(px + R*.22, py - R*.22); c.lineTo(px + R, py); c.lineTo(px + R*.22, py + R*.22); c.lineTo(px, py + R); c.lineTo(px - R*.22, py + R*.22); c.lineTo(px - R, py); c.lineTo(px - R*.22, py - R*.22); c.fill(); }
+NK[14] = { // Golden: solid gold palaces, ruby bands, white marble tops and sparkles
+  body(c,V,q,x0,y0,x1,y1,z0,z1){ const h = z1-z0, lw = Math.max(1, V.tw*.015);
+    box(c,V,x0,y0,x1,y1,z0,z1,'#e6b830','#ffd75e');
+    alpha(c,.4,() => { for (let z = z0 + .3; z < z1 - .05; z += .3){ ln(c,...P(V,x0,y1,z),...P(V,x1,y1,z),lw,'#a87a10'); ln(c,...P(V,x1,y0,z),...P(V,x1,y1,z),lw,'#a87a10'); } });
+    ring(c,V,x0,y0,x1,y1,z0+.08,'#c8102e',Math.max(1.5,V.tw*.035));
+    const r = rng(Math.floor(x0*13+y0*7+h*3)); for (let i = 0; i < Math.max(2, Math.round((x1-x0)*2)); i++){ const px = x0 + .1 + r()*(x1-x0-.2), [sx,sy] = P(V,px,y1,z0+.08); circ(c,sx,sy,Math.max(1.5,V.tw*.03),'#ff4a5a'); }
+    box(c,V,x0-.04,y0-.04,x1+.04,y1+.04,z1,z1+.07,'#fffaf0','#f2ead6');   // white marble top
+    for (let i = 0; i < 3; i++){ const [sx,sy] = P(V, x0 + r()*(x1-x0), y1, z0 + .1 + r()*h); sparkle(c, sx, sy, V.tw*.09, q.tick, i*2.1 + x0); }
+    if (x1-x0 >= .9 && y1-y0 >= .9){ const cx0 = (x0+x1)/2, cy0 = (y0+y1)/2, k = Math.min(x1-x0,y1-y0)*.16;
+      for (let a = 0; a < 6; a++){ const an = a/6*6.283; spike(c,V,cx0+Math.cos(an)*k*1.4,cy0+Math.sin(an)*k*1.4,.05,z1+.07,.22,'#ffd75e'); }   // a golden crown
+      const bob = Math.sin(q.tick*2)*.03, [px,py] = P(V,cx0,cy0,z1+.38+bob); glowAt(c,px,py,V.tw*.4,'#ff4a5a',.4); sphere(c,V,cx0,cy0,z1+.34+bob,.13,'#e0203a'); sparkle(c, px + V.tw*.08, py - V.tw*.08, V.tw*.1, q.tick, 1); }
+    q.top = z1 + .07;
+  },
+  spire(c,V,q,x,y,z0,z1){ const h = z1-z0;
+    box(c,V,x-.11,y-.11,x+.11,y+.11,z0,z0+h*.78,'#e6b830','#ffd75e'); box(c,V,x-.13,y-.13,x+.13,y+.13,z0+h*.78,z0+h*.78+.05,'#fffaf0','#f2ead6');
+    spike(c,V,x,y,.1,z0+h*.78+.05,h*.15+.08,'#ffd75e'); sphere(c,V,x,y,z1+.1,.08,'#e0203a');
+    const [px,py] = P(V,x,y,z1+.1); glowAt(c,px,py,V.tw*.2,'#ff4a5a',.4); sparkle(c, px, py - V.tw*.12, V.tw*.09, q.tick, x*3+y);
+  },
+  sign(c,V,q,x0,x1,y,z){ NK[14].spire(c,V,q,(x0+x1)/2,y,z,z+.45); },
+  orb: '#e0203a', metal:'#c8961a', tray:'#fffaf0', plant:'#ffd75e',
+  crop(c,V,q,x0,y0,x1,y1){ box(c,V,x0,y0,x1,y1,0,.1,'#fffaf0','#f2ead6'); ring(c,V,x0,y0,x1,y1,.1,'#e6b830',Math.max(.8,V.tw*.02)); const r = rng(Math.floor(x0*31+y0*17));
+    for (let i = 0; i < 6; i++){ const px = x0+.15+r()*(x1-x0-.3), py = y0+.15+r()*(y1-y0-.3); sphere(c,V,px,py,.18,.07,i%3 ? '#ffd75e' : '#e6b830'); const [sx,sy] = P(V,px,py,.3); if (i%2) sparkle(c, sx, sy, V.tw*.06, q.tick, i + px); } },
+  wall(c,V,q){ const {x,y,o} = q;
+    if (o.lx){ box(c,V,x+.6,y+.34,x+1.4,y+.66,0,.5,'#e6b830','#ffd75e'); box(c,V,x+.6,y+.32,x+1.4,y+.68,.5,.56,'#fffaf0','#f2ead6'); }
+    if (o.ly){ box(c,V,x+.34,y+.6,x+.66,y+1.4,0,.5,'#e6b830','#ffd75e'); box(c,V,x+.32,y+.6,x+.68,y+1.4,.5,.56,'#fffaf0','#f2ead6'); }
+    box(c,V,x+.3,y+.3,x+.7,y+.7,0,.8,'#e6b830','#ffd75e'); box(c,V,x+.27,y+.27,x+.73,y+.73,.8,.88,'#fffaf0','#f2ead6');
+    const [rx,ry] = P(V,x+.5,y+.7,.45); circ(c,rx,ry,Math.max(1.5,V.tw*.045),'#e0203a');
+    spike(c,V,x+.5,y+.5,.07,.88,.18,'#ffd75e'); const [px,py] = P(V,x+.5,y+.5,1.1); sparkle(c, px, py, V.tw*.07, q.tick, x*5+y); },
+};
+
 // A weapon head that turns to aim, drawn in the Age's colours.
 function nTurret(c, V, q, K, z, kind){
   const {m, n, o, G} = q, a = o.aim ?? .8, len = {arrow:.55, ball:.75, shell:.4, spear:1.05, fire:.5}[kind] || .6, w = {arrow:.1, ball:.2, shell:.26, spear:.1, fire:.16}[kind] || .15;
@@ -2231,7 +2265,7 @@ function drawGround(){
   const k = MV.tw/GV.tw; cx.fillStyle = sea ? '#2a78b0' : '#284a1c'; cx.fillRect(0,0,W,H);
   // sky above the far edge of the woods, with clouds drifting by
   { const L = P(MV,-GM,COLS+GM,OUT), Tp = P(MV,-GM,-GM,OUT), R = P(MV,COLS+GM,-GM,OUT), hz = Tp[1] - MV.tw*2;
-    const sg = cx.createLinearGradient(0, hz - H*.8, 0, Tp[1]); const day = DRAW_AGE===13 ? ['#3a8a7a','#9ad0a0','#f2ecb8'] : DRAW_AGE===12 ? ['#4a78b8','#a8d0f0','#eaf8ff'] : DRAW_AGE===11 ? ['#2a0e0e','#7a2a1a','#ffa060'] : DRAW_AGE===10 ? ['#1a1f4a','#4a3f8a','#c89ad8'] : DRAW_AGE>=5 ? ['#5a7fd0','#b9c8f0','#f0d8e8'] : ['#6fb6ea','#bfe2f5','#eaf6fa'];
+    const sg = cx.createLinearGradient(0, hz - H*.8, 0, Tp[1]); const day = DRAW_AGE===14 ? ['#3a6ac8','#9ac0f0','#fff0c0'] : DRAW_AGE===13 ? ['#3a8a7a','#9ad0a0','#f2ecb8'] : DRAW_AGE===12 ? ['#4a78b8','#a8d0f0','#eaf8ff'] : DRAW_AGE===11 ? ['#2a0e0e','#7a2a1a','#ffa060'] : DRAW_AGE===10 ? ['#1a1f4a','#4a3f8a','#c89ad8'] : DRAW_AGE>=5 ? ['#5a7fd0','#b9c8f0','#f0d8e8'] : ['#6fb6ea','#bfe2f5','#eaf6fa'];
     sg.addColorStop(0, day[0]); sg.addColorStop(.7, day[1]); sg.addColorStop(1, day[2]);
     cx.fillStyle = sg; cx.beginPath(); cx.moveTo(0, -10); cx.lineTo(W, -10); cx.lineTo(W, R[1]); cx.lineTo(R[0], R[1]); cx.lineTo(...Tp); cx.lineTo(L[0], L[1]); cx.lineTo(0, L[1]); cx.closePath(); cx.fill();
     const t = performance.now()/1000;
@@ -2846,6 +2880,7 @@ const BADGES = [
   ['hall5', '🏙️', 'City Builder',   'Reach Great Hall 5',                      () => empireHall() >= 5],
   ['hall10','🌌', 'Galaxy Ruler',    'Reach Great Hall 10',                     () => empireHall() >= 10],
   ['hall13','🌿', 'Jungle King',     'Reach Great Hall 13',                     () => empireHall() >= 13],
+  ['hall14','👑', 'Golden Emperor',  'Reach Great Hall 14',                     () => empireHall() >= 14],
   ['camps', '🏕️', 'Bandit Buster',  'Beat 12 bandit camps',                    () => campsBeaten() >= 12],
   ['conq',  '🏳️', 'Conqueror',      'Conquer a village on the World map',      () => (S.st.conq||0) >= 1],
   ['emp',   '👑', 'Emperor',         'Rule 5 villages',                         () => ownedCount() >= 5],
@@ -3688,11 +3723,11 @@ function creditsSheet(){
     ${sec('Music &amp; sounds', 'Made live in your browser', '~every tune, cannon boom and coin clink')}
     ${sec('Starring', 'Elder Bramble', 'The Captain · The Ranger', 'The Sage · Ironheart', '~and their brave pets')}
     ${sec('The army', 'Warriors · Archers · Knights', 'Sappers · Ninjas · Brutes · Pirates', 'Healers · Mages · Sky Balloons', 'Dragon Riders · Stone Golems')}
-    ${sec('The ages', 'Village · Castle · Steam · Modern', 'Future · Neon · Solar · Crystal', 'Star · Galaxy · Dragonfire', 'Ice · Jungle')}
+    ${sec('The ages', 'Village · Castle · Steam · Modern', 'Future · Neon · Solar · Crystal', 'Star · Galaxy · Dragonfire', 'Ice · Jungle · Golden')}
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 42 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 43 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -3700,7 +3735,7 @@ function helpSheet(){
   openSheet(`<h2 class="wrap">How to play <span style="display:flex;gap:8px"><button class="btn small purple" id="h-cred">⭐ Credits</button><button class="btn small" id="sx">Let's go!</button></span></h2>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
-   <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Upgrades take time: up to 3 builders work at once (watch the scaffolding and timer), and the Forge upgrades one troop at a time. In a hurry? Spend 💎 crystals to finish now (1 crystal for each minute left). You earn crystals by defending your village, finishing tasks and clearing rocks and trees, and your Crystal Mine (Great Hall 2, one per village) digs them up all the time. Tap the crystal over it to collect. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10, and then the fiery Dragonfire Age at level 11, then the frosty Ice Age at level 12, and the wild Jungle Age at level 13. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Upgrades take time: up to 3 builders work at once (watch the scaffolding and timer), and the Forge upgrades one troop at a time. In a hurry? Spend 💎 crystals to finish now (1 crystal for each minute left). You earn crystals by defending your village, finishing tasks and clearing rocks and trees, and your Crystal Mine (Great Hall 2, one per village) digs them up all the time. Tap the crystal over it to collect. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10, and then the fiery Dragonfire Age at level 11, then the frosty Ice Age at level 12, the wild Jungle Age at level 13, and the shining Golden Age at level 14. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="dragonrider"></canvas><h3>New troops</h3><p>Open <b>Army</b> to train them. 🥷 <b>Ninjas</b> (Hall 2) flip over walls. 🏴‍☠️ <b>Pirates</b> (Hall 3) shoot pistols. 🎈 <b>Sky Balloons</b> (Hall 4) float over walls and bomb defences. 🐉 <b>Dragon Riders</b> and 🗿 <b>Stone Golems</b> (Hall 5) are the mightiest of all. Raiders bring them too! Every rival village and pirate ship is always within one level of your best Great Hall, so fights are fair.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="archer"></canvas><h3>Defend</h3><p>Every few minutes raiders attack, in waves from more than one side. Storm Towers zap lightning through groups of raiders, Frost Towers slow them down, and Guard Posts send soldiers out to fight. Raider heroes lead them, each with a fierce beast: a Chief with a raptor from Hall 2, a Ranger with a dragon from Hall 4, a Dark Sage with a cobra from Hall 6 and a Warlord with a T-rex from Hall 8. Villages you attack have their own heroes and beasts too, from level 3. Towers, Cannons, Mortars, Ballistas and Flame Towers fire by themselves and walls slow raiders down. Drop your own troops to help.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. Watch out: raiders come from real villages on the map, and if they wreck the Great Hall and half of a village you own, they take it over. Find it on the map and win it back! Pirate ship bases sail around the sea too: they carry extra loot, and you can conquer one and live on board. The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
@@ -3715,7 +3750,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 42 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 43 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3728,7 +3763,7 @@ function helpSheet(){
   $('#bkload').onclick = async () => {
     const t = $('#bktext');
     if (/^RAG(E|ING)KINGS?$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))) t.value = SPECIAL_CODE; // the magic word for the special village
-    { const cw = t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^LEVEL(13|12|11|10|[1-9]|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|THIRTEEN)$/); // cheat codes LEVEL1 ... LEVEL13
+    { const cw = t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^LEVEL(14|13|12|11|10|[1-9]|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|THIRTEEN|FOURTEEN)$/); // cheat codes LEVEL1 ... LEVEL14
       if (/^(MORE|FULL)?(TROOPS?|ARMY|ARMIES|SOLDIERS?)$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))){ // cheat code: fill your army with a mix of every troop you have unlocked
         t.value = ''; t.style.display = 'none'; closeSheet(); const kinds = TORDER.filter(k => TD[k].hall <= hallLv()), got = {}; let room = armyCap() - armyUsed(), go = true;
         while (go){ go = false; for (const k of kinds) if (TD[k].house <= room){ S.army[k] = (S.army[k]||0) + 1; got[k] = (got[k]||0) + 1; room -= TD[k].house; go = true; } }
@@ -3740,7 +3775,7 @@ function helpSheet(){
           if (g || both) S.g += gg; if (f || both) S.f += ff; save(); cloudSave(true); renderSides(true); sfx('coin');
           const what = both ? `+${fmt(gg)} gold and +${fmt(ff)} food` : g ? `+${fmt(gg)} gold` : `+${fmt(ff)} food`; if (!(g || both ? gg : 0) && !(f || both ? ff : 0)){ toast('Your storage is already full! Upgrade your Great Hall, Storehouses and Gold Vaults to hold more.'); return; } banner(both ? 'Treasure!' : g ? 'Gold!' : 'Food!'); toast(`✨ Cheat code! Your storage is full: ${what}.`); return; } }
       if (/^(MORE)?(CRYSTALS?|GEMS?)$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))){ t.value = ''; t.style.display = 'none'; closeSheet(); giveC(1000); save(); cloudSave(true); renderSides(true); sfx('magic'); banner('+1000 💎'); toast('✨ Cheat code! You got 1000 crystals.'); return; } // cheat code: crystals
-      if (cw){ t.value = ''; t.style.display = 'none'; setEverything({ONE:1, TWO:2, THREE:3, FOUR:4, FIVE:5, SIX:6, SEVEN:7, EIGHT:8, NINE:9, TEN:10, ELEVEN:11, TWELVE:12, THIRTEEN:13}[cw[1]] || +cw[1]); return; } }
+      if (cw){ t.value = ''; t.style.display = 'none'; setEverything({ONE:1, TWO:2, THREE:3, FOUR:4, FIVE:5, SIX:6, SEVEN:7, EIGHT:8, NINE:9, TEN:10, ELEVEN:11, TWELVE:12, THIRTEEN:13, FOURTEEN:14}[cw[1]] || +cw[1]); return; } }
     if (t.style.display !== 'block' || !t.value.trim() || t.value === lastCode){ t.style.display = 'block'; t.value = ''; t.scrollIntoView({block:'center', behavior:'smooth'}); t.focus(); toast('Paste a code in the box, then tap Load again'); return; }
     const d = await readCode(t.value);
     if (!d || !Array.isArray(d.b) || !d.b.some(b => b.t==='hall')){ toast('That code does not look right'); return; }
