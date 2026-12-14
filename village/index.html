@@ -129,6 +129,56 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 @keyframes tring{50%{transform:scale(1.07);opacity:.7}}
 @keyframes tbob{to{translate:0 -10px}}
 @media (orientation:portrait){#tut{width:calc(100% - 20px);bottom:var(--bb);padding:6px 10px;gap:8px}#tut canvas{flex-basis:44px;width:44px;height:44px}#tut .say{font-size:14px;line-height:1.25}#tut .tn{font-size:11px}#tut .row .btn{min-height:36px;font-size:15px}}
+/* ---- iPhone: a slim bar of read-outs on top, a row of small icon buttons below, so the village gets the screen.
+   html.phone is set by layout() when the short side of the screen is under 560px; iPads never get it. */
+.phone .side{padding:6px;gap:6px}
+.phone .pbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:6px 10px;padding:6px 10px;border-radius:12px}
+.phone .pi{position:relative;display:flex;align-items:center;gap:4px;font-family:"Lilita One",sans-serif;font-size:16px;line-height:1;white-space:nowrap}
+.phone .pi .ico{width:18px;height:18px;border-width:1.5px;box-shadow:inset -2px -2px 0 #0003,inset 1px 1px 0 #fff6}.phone .pi .ico.g,.phone .pi .ico.f{border-radius:50%}
+.phone .pi small{font-family:Nunito,sans-serif;font-size:11px;opacity:.75}
+.phone .pi .pm{position:absolute;left:22px;right:0;bottom:-5px;height:3px;border-radius:2px;background:#0005;overflow:hidden}.phone .pi .pm i{display:block;height:100%}
+.phone .pi.raid{color:var(--gold)}.phone .pi.raid.hot{color:#ffb09a;animation:pulse 1s infinite}
+.phone .pi.age{font-size:13px;color:#ffe9a8;flex-basis:100%;justify-content:center}
+.phone .pbtn{min-height:30px;min-width:34px;border-radius:9px;background:#0004;justify-content:center;padding:0 6px;font-size:16px}
+.phone .pbar .stars{font-size:20px;letter-spacing:0}
+.phone .btn.pb{flex-direction:column;gap:1px;min-height:54px;padding:4px 2px;font-size:12px;border-radius:14px;box-shadow:inset 0 2px 0 #ffffff55,0 3px 0 #0006}
+.phone .btn.pb i{font-style:normal;font-size:21px;line-height:1.05;text-shadow:none}
+.phone .btn.pb span{line-height:1}
+.phone .btn.pb .badge{top:-6px;right:-3px;min-width:20px;height:20px;font-size:12px;line-height:16px}
+.phone #side-r .plank:not(.chips){padding:6px 10px}.phone #side-r .plank h3{font-size:16px}.phone #side-r .plank .label{font-size:12px;margin:2px 0 0}
+.phone .chips{padding:5px;gap:5px}
+.phone .chip{position:relative;flex-direction:column;justify-content:center;gap:0;width:58px;min-height:58px;padding:2px;align-items:center}
+.phone .chip canvas{width:42px;height:42px}
+.phone .chip .cn{display:none}.phone .chip.cry .cn{display:block;font-size:10px;line-height:1;text-align:center}
+.phone .chip b{position:absolute;right:3px;bottom:1px;margin:0;font-size:16px;text-shadow:0 1px 0 #000,0 0 3px #000}
+.phone #side-r .row2 .btn{min-height:36px;font-size:13px;padding:4px}
+.phone #sheet{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
+.phone #sheet .plank{padding:12px}.phone #sheet h2{font-size:24px;margin-bottom:8px}.phone #sheet h2 .btn{min-width:80px}
+.phone .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.phone .card{padding:8px}.phone .card canvas{height:76px}.phone .card h3{font-size:17px}.phone .card p{font-size:12.5px}
+.phone #info{padding:8px 10px}.phone #info h3{font-size:18px}.phone #info .stat{font-size:12.5px}.phone #info .row .btn{min-height:40px;font-size:14px}
+.phone #tut{padding:6px 10px;gap:8px}.phone #tut canvas{flex-basis:44px;width:44px;height:44px}.phone #tut .say{font-size:14px;line-height:1.25}.phone #tut .tn{font-size:11px}.phone #tut .row .btn{min-height:36px;font-size:15px}
+.phone #wtop{padding:6px 8px;gap:6px}.phone #wtop h3{font-size:18px}.phone #wtop .btn{min-height:38px;font-size:14px}
+.phone #banner{font-size:clamp(30px,9vw,52px)}
+@media (orientation:portrait){
+  .phone #side-l>*{flex:1 1 100%}
+  .phone #side-r{flex-wrap:nowrap;gap:5px}
+  .phone #side-r>*{flex:1 1 0}
+  .phone #side-r>.plank:not(.chips){flex:3 1 0}
+  .phone #side-r .chips{flex:1 1 auto;flex-direction:row;overflow-x:auto}
+  .phone #side-r .row2{flex:0 0 66px;flex-direction:column;gap:5px}
+}
+@media (orientation:landscape){
+  .phone #side-l .pbar{flex-direction:column;align-items:flex-start;gap:9px;padding:8px 10px}
+  .phone #side-l .pi.age{justify-content:flex-start;white-space:normal;line-height:1.1}
+  .phone #side-r{gap:6px}
+  .phone #side-r .btn.pb{min-height:0;flex:1 1 0;max-height:58px}
+  .phone #side-r .chips{flex:1 1 auto;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start}
+  .phone #side-r .row2{flex-direction:column;gap:5px}
+  .phone #side-r .chips{gap:4px;padding:4px}.phone #side-r .chip{width:42px;min-height:48px}.phone #side-r .chip canvas{width:36px;height:36px}.phone #side-r .chip b{font-size:14px}
+  .phone #info .row{margin-top:5px}.phone #info .row .btn{min-height:34px}
+  .phone #info{left:calc(var(--sw) + 24px);width:min(380px,calc(100% - 2*var(--sw) - 48px));bottom:max(8px,env(safe-area-inset-bottom))}
+  .phone #tut{width:min(520px,calc(100% - 2*var(--sw) - 48px))}
+}
 </style>
 </head>
 <body>
@@ -2131,14 +2181,15 @@ function clampCam(){ view(); const mx = COLS*MV.tw*.42, my = COLS*MV.th*.45; cam
 function layout(){
   DPR = Math.min(2, devicePixelRatio||1); W = innerWidth; H = innerHeight;
   cv.width = W*DPR; cv.height = H*DPR;
-  const land = W >= H, sw = land ? clamp(Math.round(W*.15), 160, 220) : 0;
+  const phone = Math.min(W, H) < 560; document.documentElement.classList.toggle('phone', phone);
+  const land = W >= H, sw = land ? (phone ? 120 : clamp(Math.round(W*.15), 160, 220)) : 0;
   document.documentElement.style.setProperty('--sw', sw+'px');
   const L = $('#side-l').getBoundingClientRect(), R = $('#side-r').getBoundingClientRect();
   let x0, x1, y0, y1;
-  if (land){ x0 = sw+30; x1 = W-sw-30; y0 = 10; y1 = H-10; }
+  if (land){ x0 = sw+(phone ? 16 : 30); x1 = W-sw-(phone ? 16 : 30); y0 = 10; y1 = H-10; }
   else { x0 = 8; x1 = W-8; y0 = L.bottom+8; y1 = R.top-8; }
   document.documentElement.style.setProperty('--bb', (H - R.top + 8)+'px');
-  baseTW = Math.max(12, Math.min((x1-x0)/(COLS*.92), (y1-y0)/(COLS*.56)));
+  baseTW = Math.max(12, Math.min((x1-x0)/(COLS*.92), (y1-y0)/(COLS*.56))) * (phone ? 1.18 : 1);   // phones start a little closer in
   CX0 = (x0+x1)/2; CY0 = (y0+y1)/2 + baseTW*.5;
   if (!ground) makeGround();
   clampCam();
@@ -2733,6 +2784,7 @@ function resRow(k, v, max, col){ return `<div class="res"><span class="ico ${k}"
 function sigL(){ return mode + '|' + (BT ? BT.pct + '|' + BT.stars + '|' + Math.ceil(BT.limit-BT.t) + '|' + BT.us.filter(u=>u.team==='a').length + '|' + BT.us.filter(u=>u.guard && u.hp>0).length + '|' + BT.queue.length : '') + '|' + Math.floor(S.g) + '|' + Math.floor(S.f) + '|' + S.tro + '|' + S.c + '|' + armyUsed() + '|' + armyCap() + '|' + hallLv() + '|' + raidText(); }
 function sigR(){ return mode + '|' + (BT ? TORDER.map(t=>BT.reserve[t]).join() + SPORDER.map(k=>BT.sres[k]).join() + BT.sel + BT.over + BT.speed + JSON.stringify(Object.values(BT.hs||{}).map(h => [h.out, h.used, h.u ? h.u.hp > 0 : 0])) : (Date.now() >= S.raidAt) + '|' + (placing ? placing.t + placing.move : '') + '|' + taskReady()); }
 let lastL = '', lastR = '';
+const isPhone = () => document.documentElement.classList.contains('phone');
 function raidText(){ const s = Math.ceil((S.raidAt - Date.now())/1000); return s <= 0 ? 'now' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
 function renderSides(force){
   const sl = sigL(), sr = sigR(); if (sl === lastL && sr === lastR && !force) return;
@@ -2740,6 +2792,14 @@ function renderSides(force){
   const L = $('#side-l'), R = $('#side-r');
   if (mode==='village'){
     const due = Date.now() >= S.raidAt;
+    if (isPhone()){
+      const pm = (v, m, col) => `<span class="pm"><i style="width:${Math.min(100, v/m*100)}%;background:${col}"></i></span>`;
+      L.innerHTML = `<div class="plank pbar"><span class="pi age">${AGES[hallLv()].n}${ownedCount() > 1 && hereSite() ? ' · ' + esc(hereSite().name) : ''}</span>
+        <span class="pi"><span class="ico g"></span>${fmt(S.g)}${pm(S.g, capOf('g'), 'var(--gold)')}</span><span class="pi"><span class="ico f"></span>${fmt(S.f)}${pm(S.f, cap(), 'var(--food)')}</span>
+        <span class="pi"><span class="ico c"></span>${S.c||0}</span><span class="pi"><span class="ico t"></span>${S.tro}</span>
+        <span class="pi"><span class="ico a"></span>${armyUsed()}<small>/${armyCap()}</small></span>
+        <span class="pi raid ${due?'hot':''}">⏰ ${due ? 'Raid!' : raidText()}</span><button class="pi pbtn" id="b-mus">${musicOn() ? '🎵' : '🔇'}</button></div>`;
+    } else
     L.innerHTML = `<div class="plank"><div class="agetag">${AGES[hallLv()].n}${ownedCount() > 1 && hereSite() ? ' · ' + esc(hereSite().name) : ''}</div>${resRow('g', S.g, capOf('g'), 'var(--gold)')}${resRow('f', S.f, cap(), 'var(--food)')}
       <div class="res"><span class="ico c"></span><span class="v">${S.c||0}</span><span class="cap">crystals</span></div>
       <div class="res"><span class="ico t"></span><span class="v">${S.tro}</span><span class="cap">trophies</span></div>
@@ -2751,6 +2811,10 @@ function renderSides(force){
       $('#b-done').onclick = () => { placing = null; ghost = null; renderSides(true); };
     } else {
       const tr = taskReady();
+      if (isPhone()){ const pb = (id, cls, ico, txt, extra) => `<button class="btn ${cls} pb" id="${id}"><i>${ico}</i><span>${txt}</span>${extra||''}</button>`;
+        R.innerHTML = pb('b-raid', 'gold', '⚔️', 'Attack!') + pb('b-def', 'red' + (due ? ' pulse' : ''), '🛡️', due ? 'Defend!' : 'Defend') + pb('b-army', 'blue', '👥', 'Army')
+          + pb('b-build', '', '🔨', 'Build') + pb('b-tasks', 'purple', '📋', 'Tasks', tr ? `<span class="badge">${tr}</span>` : '') + pb('b-help', 'plain', '❓', 'Help');
+      } else
       R.innerHTML = `<button class="btn red ${due?'pulse':''}" id="b-def">${due ? 'Defend now!' : 'Defend early'}</button>
         <button class="btn gold" id="b-raid">Attack!</button><button class="btn blue" id="b-army">Army</button><button class="btn" id="b-build">Build</button>
         <button class="btn purple" id="b-tasks">Tasks${tr ? `<span class="badge">${tr}</span>` : ''}</button>
@@ -2760,19 +2824,24 @@ function renderSides(force){
   } else {
     const left = Math.max(0, Math.ceil(BT.limit - BT.t));
     const lootNow = BT.mode==='raid' ? `<div class="res"><span class="ico g"></span><span class="v">${fmt(BT.loot.g*BT.pct/100)}</span></div><div class="res"><span class="ico f"></span><span class="v">${fmt(BT.loot.f*BT.pct/100)}</span></div>` : `<div class="res"><span class="ico a" style="background:var(--red)"></span><span class="v">${BT.us.filter(u=>u.team==='a').length + BT.queue.length}</span><span class="cap">raiders left</span></div>`;
+    if (isPhone()){ const lt = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+      L.innerHTML = `<div class="plank pbar"><span class="pi age">${BT.mode==='raid' ? 'Raid on ' + esc(BT.name) : 'Defend your village'}</span>${starHTML(BT.stars)}<span class="pi">${BT.pct}%</span>
+        ${BT.mode==='raid' ? `<span class="pi"><span class="ico g"></span>${fmt(BT.loot.g*BT.pct/100)}</span><span class="pi"><span class="ico f"></span>${fmt(BT.loot.f*BT.pct/100)}</span>` : `<span class="pi"><span class="ico a" style="background:var(--red)"></span>${BT.us.filter(u=>u.team==='a').length + BT.queue.length}</span>`}
+        ${BT.mode==='raid' && BT.us.some(u => u.guard) ? `<span class="pi">🛡️ ${BT.us.filter(u => u.guard && u.hp>0).length}</span>` : ''}<span class="pi">⏱ ${lt}</span><button class="pi pbtn" id="b-mus">${musicOn() ? '🎵' : '🔇'}</button></div>`;
+    } else
     L.innerHTML = `<div class="plank"><h3>${BT.mode==='raid' ? 'Raid on ' + esc(BT.name) : 'Defend your village'}</h3>${BT.mode==='defend' ? '<div class="label">Raiders win a star at 50% and for your Great Hall</div>' : ''}${starHTML(BT.stars)}
       <div class="big" style="font-size:30px">${BT.pct}% <span class="label" style="font-family:Nunito">${BT.mode==='raid' ? 'destroyed' : 'damaged'}</span></div>${lootNow}
       ${BT.mode==='raid' && BT.us.some(u => u.guard) ? `<div class="label">🛡️ ${BT.us.filter(u => u.guard && u.hp>0).length} defenders left</div>` : ''}<div class="label">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left</div></div>
       <div class="plank label">${BT.mode==='raid' ? 'Pick a troop, then tap or drag on open grass to send them in. Spells go anywhere.' : (BT.us.some(u => u.homePet) ? 'Your towers fire by themselves and your pets rush out to help. ' : 'Your towers fire by themselves. ') + 'Tap open grass to send your troops to help.'}</div><button class="btn small blue" id="b-mus">${musicBtnText()}</button>`;
     if (doR){
-      const chips = TORDER.filter(t => BT.had[t]).map(t => `<button class="chip ${BT.sel===t?'on':''}" data-t="${t}" ${BT.reserve[t]?'':'disabled'}><canvas width="88" height="88" data-u="${t}"></canvas>${TD[t].n}<b>${BT.reserve[t]}</b></button>`);
+      const chips = TORDER.filter(t => BT.had[t]).map(t => `<button class="chip ${BT.sel===t?'on':''}" data-t="${t}" ${BT.reserve[t]?'':'disabled'}><canvas width="88" height="88" data-u="${t}"></canvas><span class="cn">${TD[t].n}</span><b>${BT.reserve[t]}</b></button>`);
       for (const k in BT.hs){ const h = BT.hs[k], pic = `<canvas width="88" height="88" data-u="${k}"></canvas>`;
-        if (!h.out) chips.push(`<button class="chip ${BT.sel===k?'on':''}" data-t="${k}">${pic}${TD[k].n}<b>1</b></button>`);
-        else if (h.u && h.u.hp > 0 && !h.used) chips.push(`<button class="chip cry" data-t="pow:${k}">${pic}${HEROES[k].ab}!</button>`);
-        else chips.push(`<button class="chip" disabled>${pic}${TD[k].n}<b>✓</b></button>`); }
-      for (const k of SPORDER) if (BT.shad[k]) chips.push(`<button class="chip spell ${BT.sel==='spell:'+k?'on':''}" data-t="spell:${k}" ${BT.sres[k]?'':'disabled'}><canvas width="88" height="88" data-p="${k}"></canvas>${SP[k].n}<b>${BT.sres[k]}</b></button>`);
+        if (!h.out) chips.push(`<button class="chip ${BT.sel===k?'on':''}" data-t="${k}">${pic}<span class="cn">${TD[k].n}</span><b>1</b></button>`);
+        else if (h.u && h.u.hp > 0 && !h.used) chips.push(`<button class="chip cry" data-t="pow:${k}">${pic}<span class="cn">${HEROES[k].ab}!</span></button>`);
+        else chips.push(`<button class="chip" disabled>${pic}<span class="cn">${TD[k].n}</span><b>✓</b></button>`); }
+      for (const k of SPORDER) if (BT.shad[k]) chips.push(`<button class="chip spell ${BT.sel==='spell:'+k?'on':''}" data-t="spell:${k}" ${BT.sres[k]?'':'disabled'}><canvas width="88" height="88" data-p="${k}"></canvas><span class="cn">${SP[k].n}</span><b>${BT.sres[k]}</b></button>`);
       R.innerHTML = `<div class="plank chips">${chips.join('') || '<div class="label">No troops left to send.</div>'}</div>
-        <div class="row2"><button class="btn blue small" id="b-spd">${BT.speed===1 ? 'Speed ×2' : 'Speed ×1'}</button><button class="btn red small" id="b-end">${BT.mode==='raid' ? 'End' : 'Give up'}</button></div>`;
+        <div class="row2"><button class="btn blue small" id="b-spd">${isPhone() ? (BT.speed===1 ? '⏩ ×2' : '▶ ×1') : BT.speed===1 ? 'Speed ×2' : 'Speed ×1'}</button><button class="btn red small" id="b-end">${BT.mode==='raid' ? (isPhone() ? '✖ End' : 'End') : 'Give up'}</button></div>`;
       R.querySelectorAll('.chip').forEach(b => b.onclick = () => { if (b.dataset.t.startsWith('pow:')) return heroPower(b.dataset.t.slice(4)); BT.sel = b.dataset.t; sfx('click'); renderSides(true); });
       $('#b-end').onclick = () => { if (!BT.over) endBattle(); };
       $('#b-spd').onclick = () => { BT.speed = BT.speed===1 ? 2 : 1; renderSides(true); };
@@ -3395,7 +3464,7 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 39 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 40 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -3417,7 +3486,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 39 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 40 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3596,7 +3665,7 @@ const TUT = [
    back:() => !sheetIs('Attack') && mode==='village' ? (WORLD.open ? 12 : 11) : null},
   {say:'Pick a troop, then tap the grass near the camp to send them in. Keep tapping to send lots!',
    at:() => BT && BT.deployed ? null : tq('#side-r .chip.on') || tq('#side-r .chip:not([disabled])'),
-   done:() => mode!=='battle' || !BT || BT.over || BT.deployed >= 5 || !TORDER.some(t => BT.reserve[t])},
+   done:() => mode!=='battle' || !BT || BT.over || BT.deployed >= 3 || !TORDER.some(t => BT.reserve[t])},
   {say:'Your troops fight by themselves! Tap Speed ×2 to go faster, or send in more troops.', at:() => null,
    done:() => mode!=='battle' || !BT || BT.over},
   {say:() => WORLD.open && !sheetOpen() ? 'Well fought! Tap Back home.' : 'Well fought! Tap Back to the village.',
