@@ -554,6 +554,26 @@ function sfx(kind){
   g.gain.setValueAtTime(P[4], t); g.gain.exponentialRampToValueAtTime(.001, t+P[3]);
   o.connect(g).connect(AC.destination); o.start(t); o.stop(t+P[3]+.02);
 }
+// Real-sounding fireworks, made from noise: a whistling rocket going up, then a deep BANG and crackling sparks.
+let FWNOISE = null;
+function fwSound(kind){
+  if (!AC) return; const t = AC.currentTime;
+  if (!FWNOISE){ FWNOISE = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate); const d = FWNOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; }
+  const noise = (start, dur, type, f0, f1, vol, q) => { const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+    n.buffer = FWNOISE; f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, start); f.frequency.exponentialRampToValueAtTime(f1, start + dur);
+    g.gain.setValueAtTime(.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + Math.min(.02, dur*.2)); g.gain.exponentialRampToValueAtTime(.0001, start + dur);
+    n.connect(f).connect(g).connect(AC.destination); n.start(start, Math.random()*.8); n.stop(start + dur + .05); };
+  if (kind === 'launch'){ // a rising whistle with a whoosh of air
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(2300 + Math.random()*500, t + .75);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.035, t + .1); g.gain.exponentialRampToValueAtTime(.0001, t + .8); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .85);
+    noise(t, .75, 'bandpass', 900, 3500, .06, 1.5);
+  } else { // the BANG: a deep thump, a rumbling boom, then crackling sparks
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(32, t + .45);
+    g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .55);
+    noise(t, 1.3, 'lowpass', 1800, 120, .5);
+    for (let i = 0; i < 22; i++) noise(t + .2 + Math.random()*1.1, .025 + Math.random()*.03, 'highpass', 2500 + Math.random()*3000, 2000, .09 + Math.random()*.08);
+  }
+}
 addEventListener('pointerdown', () => { if (!AC) { try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {} } else if (AC.state==='suspended') AC.resume(); musicTick(); }, {capture:true});
 
 // ==================================================================== music
@@ -2837,10 +2857,27 @@ const BADGES = [
   ['gems',  '💎', 'Gem Hoarder',     'Collect 500 crystals',                    () => (S.st.crystals||0) >= 500],
 ];
 let extrasT = 0;
+// Fireworks for a new badge: rockets climb from the bottom of the screen and burst into sparks.
+let FW = [];
+function fireworks(n){ const cols = ['#ff5a6a','#ffd84a','#5ee08a','#5aa2f2','#c45cff','#ff9a3a','#ffffff'];
+  for (let i = 0; i < n; i++) FW.push({x: W*(.15 + Math.random()*.7), ty: H*(.12 + Math.random()*.33), t: -i*.32, col: cols[rint(cols.length)], col2: cols[rint(cols.length)], boom: null}); }
+function drawFireworks(dt){
+  if (!FW.length) return;
+  for (const f of FW){ f.t += dt; if (f.t < 0) continue;
+    if (!f.heard){ f.heard = true; fwSound('launch'); }
+    if (!f.boom){ const k = Math.min(1, f.t/.75), y = H - (H - f.ty)*(1 - (1-k)*(1-k)), wob = Math.sin(f.t*20)*2;
+      cx.globalAlpha = .5; ln(cx, f.x + wob, y, f.x, y + 26, 3, '#ffd27a'); cx.globalAlpha = 1; circ(cx, f.x + wob, y, 3.5, '#fff8d0');
+      if (k >= 1){ f.boom = []; f.bt = 0; const n = 44; for (let j = 0; j < n; j++){ const a = j/n*6.283 + Math.random()*.1, sp = 110 + Math.random()*110; f.boom.push({vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, c: j%3 ? f.col : f.col2}); } if (FW.filter(q => q.boom && q.bt < .1).length < 2) fwSound('bang'); } }
+    else { f.bt += dt; const fade = Math.max(0, 1 - f.bt/1.5);
+      glowAt(cx, f.x, f.ty, 90*(1 - fade*.3), f.col, .35*fade);
+      for (const q of f.boom){ const x = f.x + q.vx*f.bt*(1 - f.bt*.25), y = f.ty + q.vy*f.bt*(1 - f.bt*.25) + 55*f.bt*f.bt; cx.globalAlpha = fade; circ(cx, x, y, 2.8, q.c); cx.globalAlpha = fade*.4; circ(cx, x - q.vx*.03, y - q.vy*.03, 1.8, '#fff'); }
+      cx.globalAlpha = 1; } }
+  FW = FW.filter(f => !f.boom || f.bt < 1.5);
+}
 function checkBadges(){
   if (!S.badges) S.badges = {};
   const got = BADGES.filter(([id,,,,ok]) => { try { return !S.badges[id] && ok(); } catch(e) { return false; } }); if (!got.length) return;
-  for (const b of got) S.badges[b[0]] = Date.now(); giveC(10*got.length); sfx('win');
+  for (const b of got) S.badges[b[0]] = Date.now(); giveC(10*got.length); sfx('win'); fireworks(Math.min(10, 5 + got.length)); banner(got.length === 1 ? 'New badge!' : got.length + ' new badges!');
   toast(got.length === 1 ? `🏅 New badge: ${got[0][1]} ${got[0][2]}! +10 💎` : `🏅 ${got.length} new badges! +${10*got.length} 💎 · see them in Tasks`); save(); renderSides(true);
 }
 
@@ -3655,7 +3692,7 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 41 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 42 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -3678,7 +3715,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 41 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 42 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3929,7 +3966,7 @@ function frame(now){
   DRAW_AGE = mode==='village' || !BT ? hallLv() : BT.age;
   cx.setTransform(DPR,0,0,DPR,0,0); view(); drawGround(); if (isSea()) drawSeaAmbient(); else { drawAmbient(); drawLandmarks(); }
   if (mode==='village') drawVillage(); else if (BT) drawBattle();
-  drawSky(dt); drawNight(); drawVignette(); if (BT && mode!=='village') drawBossBar();
+  drawSky(dt); drawNight(); drawVignette(); if (BT && mode!=='village') drawBossBar(); drawFireworks(dt);
   requestAnimationFrame(frame);
 }
 addEventListener('resize', () => { layout(); renderSides(true); if (WORLD.open) worldSize(); });
