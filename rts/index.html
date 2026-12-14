@@ -269,9 +269,9 @@ body.sideOpen #tut{margin-left:-106px}
     </div>
     <h3>Map size</h3>
     <div class="row">
-      <button class="opt" data-size="48">Small</button>
-      <button class="opt on" data-size="64">Medium</button>
-      <button class="opt" data-size="80">Large</button>
+      <button class="opt" data-size="56">Small</button>
+      <button class="opt on" data-size="72">Medium</button>
+      <button class="opt" data-size="88">Large</button>
     </div>
     <h3>Map</h3>
     <div class="row maps" id="mapRow"></div>
@@ -340,7 +340,8 @@ body.sideOpen #tut{margin-left:-106px}
       <div><b>🌊 Missile subs</b>The Trident and Kraken Missile Submarines carry a nuke! When the yellow hatches light up, pick the sub, press ☢ at the top and tap a target.</div>
       <div><b>🛡 Sky Shield</b>Build a Sky Shield to shoot down enemy nukes that land near it. It needs time to reload, so build more than one!</div>
       <div><b>☢ Nuclear War mode</b>Both sides start with big bases and nukes that charge fast. Hide your units from the red circles and stay out of the green radiation!</div>
-      <div><b>⚓ Navy</b>Build a Naval Yard on the water to make patrol boats, destroyers, big cruisers and submarines. Pick “Lots of sea” in Skirmish for sea battles!</div>
+      <div><b>🛢 Oil Derricks</b>Grey Oil Derricks give 30 credits every 3 seconds. Send an Engineer into one to make it yours!</div>
+      <div><b>⚓ Navy</b>Every base has its own harbour. Build a Naval Yard on the water to make patrol boats, destroyers, big cruisers and submarines. Pick “Lots of sea” in Skirmish for sea battles!</div>
       <div><b>✈ Jets &amp; bombers</b>Fighter jets zoom around and shoot down aircraft. Bombers fly over their target and drop bombs. Anti-air vehicles and Flak Cannons stop them.</div>
       <div><b>🎥 3D camera</b>Drag to move, pinch or mouse-wheel to zoom in close and see your tanks, ships and planes up close.</div>
       <div><b>🔧 Repair &amp; sell</b>Tap one of your buildings to repair or sell it. Tap a factory, then the ground, to set where new units go.</div>
@@ -408,7 +409,7 @@ body.sideOpen #tut{margin-left:-106px}
       <button class="opt" id="set_sfx">🔊 Sounds</button>
       <button class="opt" id="set_voice">🗣 Voice</button>
     </div>
-    <div class="row" style="margin-top:8px"><button class="opt on" id="set_gfx">✨ Graphics: High</button></div>
+    <div class="row" style="margin-top:8px"><button class="opt on" id="set_gfx">✨ Graphics: High</button><button class="opt" id="set_voiceName">🎙 Voice</button></div>
     <div class="cheat"><input id="cheatIn" placeholder="🔑 Cheat code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="bCheat">OK</button></div>
     <div class="sub" id="cheatMsg" style="margin:4px 0 0;min-height:18px"></div>
     <button class="big" id="bHow2">❓ How to Play</button>
@@ -490,6 +491,7 @@ const TER_BLOCK = [8, 8, 8, 1, 10, 10, 8, 0]; // 8 = land (ships can't go there)
 const MOVE_MASK = { ground: 7, hover: 7, air: 0 };
 
 const FACTIONS = {
+  neutral: { name: 'Neutral', short: 'Neutral', color: '#a9adb3', dark: '#6b7078', light: '#dfe2e6', glow: '#ffd34d', desc: '' },
   azure: { name: 'Azure Coalition', short: 'Azure', color: '#3d8bff', dark: '#1b4aa0', light: '#a9d0ff', glow: '#5fe8ff',
     desc: 'Fast high-tech army: hover tanks, drones and laser beams.' },
   crimson: { name: 'Crimson Forge', short: 'Crimson', color: '#e5463b', dark: '#8a1d17', light: '#ffb0a6', glow: '#ffb03a',
@@ -554,6 +556,7 @@ const MAP_TYPES = {
   pass:        { name: 'Mountain Pass', icon: '⛰', desc: 'Rocky mountains with three narrow passes. Great for defending.' },
   lagoon:      { name: 'Crystal Lagoon', icon: '🌀', desc: 'A big lagoon in the middle for sea battles, with land on both sides.' },
   archipelago: { name: 'Archipelago', icon: '🌊', desc: 'Lots of islands linked by bridges. Ships and planes rule here!' },
+  islands:     { name: 'Island Chain', icon: '⚓', desc: 'Big islands joined by long bridges, with open sea for huge navy battles.' },
 };
 const BIOMES = {
   temperate: { name: 'Green', icon: '🌿' },
@@ -564,7 +567,7 @@ const BIOMES = {
 function genMap(opts) {
   const W = opts.w || 64, H = opts.h || 64, seed = opts.seed || 1;
   const r = rng(seed * 31 + 7);
-  const type = MAP_TYPES[opts.type] ? opts.type : Object.keys(MAP_TYPES)[(r() * 6) | 0];
+  const type = MAP_TYPES[opts.type] ? opts.type : Object.keys(MAP_TYPES)[(r() * Object.keys(MAP_TYPES).length) | 0];
   const biome = BIOMES[opts.biome] ? opts.biome : ['temperate', 'temperate', 'desert', 'arctic'][(r() * 4) | 0];
   const nA = makeNoise(seed * 7 + 1), nM = makeNoise(seed * 13 + 5), nC = makeNoise(seed * 17 + 9);
   const ter = new Uint8Array(W * H), ore = new Float32Array(W * H);
@@ -582,6 +585,10 @@ function genMap(opts) {
   // u = along the line between the bases (0 in the middle), v = across it
   const UV = (x, y) => { const dx = x - cx, dy = y - cy; return [dx * ax + dy * ay, -dx * ay + dy * ax]; };
   const border = 3.5;
+  // islands for the Island Chain map, in (u, v, radius); every island has a mirror twin
+  const hl = halfLen;
+  const ISL = [[-hl, 0, 10.5], [hl, 0, 10.5], [0, 0, 6.5], [0, W * .3, 6.5], [0, -W * .3, 6.5], [-hl * .45, W * .2, 5.5], [hl * .45, -W * .2, 5.5], [-hl * .5, -W * .24, 5], [hl * .5, W * .24, 5]];
+  const islPt = i => { const [u, v] = ISL[i]; return [Math.round(cx + u * ax - v * ay), Math.round(cy + u * ay + v * ax)]; };
   const land = new Float32Array(W * H);   // > 0 means land
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let sx = x, sy = y;
@@ -596,6 +603,12 @@ function genMap(opts) {
       case 'river': { const meander = Math.sin(v * .22) * 2.2 + (n2 - .5) * 2; if (Math.abs(u - meander) < 2.6) L = Math.min(L, -1); break; }
       case 'twins': { const ch = Math.abs(u + Math.sin(v * .18) * 1.5) < 5 + (n2 - .5) * 2; const islet = Math.hypot(u, v) < 4.2 + (n1 - .5) * 2; if (ch && !islet) L = Math.min(L, -1); break; }
       case 'pass': break;
+      case 'islands': {
+        let best = 9;
+        for (const [iu, iv, ir] of ISL) best = Math.min(best, Math.hypot(u - iu, v - iv) / (ir * (.85 + n2 * .35)));
+        L = Math.min(L, (1 - best) * 6);
+        break;
+      }
       case 'lagoon': {
         const rad = W * .17 + (n1 - .5) * 5;
         const chan = Math.abs(u + Math.sin(v * .3)) < 2.2 && Math.abs(v) > rad * .6;
@@ -635,6 +648,57 @@ function genMap(opts) {
     else if (dirt < (biome === 'desert' ? .45 : .33)) t = TER.DIRT;
     ter[i] = t;
   }
+  // a harbour for each base: a bay of sea next to the base that opens to the ocean
+  const mirrorI = i => (H - 1 - ((i / W) | 0)) * W + (W - 1 - (i % W));
+  const setW = (x, y) => { if (!inside(x, y)) return; const i = idx(x, y); ter[i] = TER.WATER; ter[mirrorI(i)] = TER.WATER; };
+  {
+    const horiz = r() < .5;
+    const dir = horiz ? [A[0] < cx ? -1 : 1, 0] : [0, A[1] < cy ? -1 : 1], perp = [dir[1], dir[0]];
+    for (let t = 7; t < W; t++) for (let w = -2; w <= 2; w++) {
+      const x = A[0] + dir[0] * t + perp[0] * w, y = A[1] + dir[1] * t + perp[1] * w;
+      if (!inside(x, y)) continue;
+      setW(x, y);
+    }
+  }
+  // join every lake to the ocean (or fill tiny ponds), so ships can sail everywhere
+  {
+    const comp = new Int32Array(W * H).fill(-1), sizes = [];
+    let nc = 0;
+    for (let i = 0; i < W * H; i++) {
+      if (ter[i] !== TER.WATER || comp[i] >= 0) continue;
+      const q = [i]; comp[i] = nc; let n = 0;
+      while (q.length) { const c = q.pop(); n++; const x = c % W, y = (c / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inside(nx, ny)) continue; const j = idx(nx, ny); if (comp[j] < 0 && ter[j] === TER.WATER) { comp[j] = nc; q.push(j); } } }
+      sizes.push(n); nc++;
+    }
+    let ocean = comp[0]; if (ocean < 0) { let bs = -1; for (let i = 0; i < W * H; i++) { const x = i % W, y = (i / W) | 0; if (comp[i] >= 0 && (x === 0 || y === 0 || x === W - 1 || y === H - 1) && sizes[comp[i]] > bs) { bs = sizes[comp[i]]; ocean = comp[i]; } } }
+    // distance from the ocean over any tile
+    const dd = new Int32Array(W * H).fill(-1), q = [];
+    for (let i = 0; i < W * H; i++) if (comp[i] === ocean) { dd[i] = 0; q.push(i); }
+    for (let h = 0; h < q.length; h++) { const c = q[h], x = c % W, y = (c / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inside(nx, ny)) continue; const j = idx(nx, ny); if (dd[j] < 0) { dd[j] = dd[c] + 1; q.push(j); } } }
+    const done = new Set([ocean]);
+    for (let i = 0; i < W * H; i++) {
+      const c = comp[i]; if (c < 0 || done.has(c)) continue;
+      const mc = comp[mirrorI(i)]; done.add(c); if (mc >= 0) done.add(mc);
+      const cells = []; for (let k = 0; k < W * H; k++) if (comp[k] === c) cells.push(k);
+      let fill = sizes[c] < 40, path = [];
+      if (!fill) {
+        let s0 = cells[0]; for (const k of cells) if (dd[k] < dd[s0]) s0 = k;
+        let cur = s0;
+        while (dd[cur] > 0) {
+          path.push(cur); const x = cur % W, y = (cur / W) | 0; let nx = cur;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const tx = x + dx, ty = y + dy; if (inside(tx, ty) && dd[idx(tx, ty)] === dd[cur] - 1) { nx = idx(tx, ty); break; } }
+          if (nx === cur) break; cur = nx;
+        }
+        // don't cut a base in half
+        if (path.some(k => Math.min(Math.hypot(k % W - A[0], ((k / W) | 0) - A[1]), Math.hypot(k % W - B[0], ((k / W) | 0) - B[1])) < 10)) fill = true;
+      }
+      if (fill) { for (const k of cells) { ter[k] = TER.GRASS; ter[mirrorI(k)] = TER.GRASS; } }
+      else for (const k of path) {
+        // any pond the channel runs through is now part of the sea too
+        for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { const x = k % W + ox, y = ((k / W) | 0) + oy; if (!inside(x, y)) continue; const j = idx(x, y); if (comp[j] >= 0) { done.add(comp[j]); done.add(comp[mirrorI(j)]); } setW(x, y); }
+      }
+    }
+  }
   // beaches along the shore
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = idx(x, y); if (ter[i] === TER.WATER || ter[i] === TER.CLIFF) continue;
@@ -652,17 +716,26 @@ function genMap(opts) {
     }
   }
   // roads (and bridges) between the bases: through the middle and round both flanks
-  const roadCost = t => t === TER.WATER ? 9 : t === TER.CLIFF ? 8 : t === TER.TREE ? 3 : 1;
+  const roadCost = t => t === TER.WATER ? (type === 'islands' || type === 'archipelago' ? 3 : 9) : t === TER.CLIFF ? 8 : t === TER.TREE ? 3 : 1;
   const P = (u, v) => [Math.round(cx + u * ax - v * ay), Math.round(cy + u * ay + v * ax)].map((c, k) => clamp(c, border + 2, (k ? H : W) - border - 3));
-  const routes = [[A, B]];
+  const routes = type === 'islands' ? [] : [[A, B]];
+  if (type === 'islands') routes.push([A, islPt(5)], [A, islPt(7)], [islPt(5), islPt(3)], [islPt(7), islPt(4)], [islPt(3), islPt(2)], [islPt(4), islPt(2)]);
   const flank = type === 'pass' ? .275 : type === 'lagoon' ? .3 : .25;
-  if (type !== 'valley') for (const s of [-1, 1]) routes.push([A, P(0, s * W * flank)]);
+  if (type !== 'valley' && type !== 'islands') for (const s of [-1, 1]) routes.push([A, P(0, s * W * flank)]);
   const roadTiles = [];
+  // straight bridges with one turn between islands (fewer water tiles wins)
+  const lPath = (a, b, hFirst) => { const out = []; let [x, y] = a; const dx = Math.sign(b[0] - x), dy = Math.sign(b[1] - y);
+    if (hFirst) { while (x !== b[0]) { out.push([x, y]); x += dx; } while (y !== b[1]) { out.push([x, y]); y += dy; } }
+    else { while (y !== b[1]) { out.push([x, y]); y += dy; } while (x !== b[0]) { out.push([x, y]); x += dx; } }
+    out.push([x, y]); return out; };
+  const wet = path => path.filter(([x, y]) => ter[idx(x, y)] === TER.WATER).length;
   for (const [a, b] of routes) {
-    const path = weightedPath(W, H, a, b, (x, y) => roadCost(ter[idx(x, y)]) + fbm(nM, x / 4, y / 4, 2) * 2);
+    let path;
+    if (type === 'islands' || type === 'archipelago') { const p1 = lPath(a, b, true), p2 = lPath(a, b, false); path = wet(p1) <= wet(p2) ? p1 : p2; }
+    else path = weightedPath(W, H, a, b, (x, y) => roadCost(ter[idx(x, y)]) + fbm(nM, x / 4, y / 4, 2) * 2);
     for (const p of path) { roadTiles.push(p); roadTiles.push(mirror(p[0], p[1])); }
   }
-  for (const [x, y] of roadTiles) { const t = ter[idx(x, y)]; ter[idx(x, y)] = t === TER.WATER ? TER.BRIDGE : TER.ROAD; }
+  for (const [x, y] of roadTiles) { const t = ter[idx(x, y)]; ter[idx(x, y)] = t === TER.WATER || t === TER.BRIDGE ? TER.BRIDGE : TER.ROAD; }
   // crystal ore: a safe field by each base, rich fields to fight over in the middle and on the flanks
   const placeOre = (cx_, cy_, rad, rich) => {
     for (let y = -rad - 1; y <= rad + 1; y++) for (let x = -rad - 1; x <= rad + 1; x++) {
@@ -681,7 +754,8 @@ function genMap(opts) {
     fields.push([Math.round(A[0] + Math.cos(ang) * 8), Math.round(A[1] + Math.sin(ang) * 8), k > 0 ? 3 : 2, false]);
   }
   fields.push([...P(0, 0), 3, true]);
-  fields.push([...P(-halfLen * .15, W * .3), 2, true]);
+  if (type === 'islands') { fields.push([...islPt(3), 2, true], [...islPt(5), 2, false]); }
+  else fields.push([...P(-halfLen * .15, W * .3), 2, true]);
   for (const [x, y, rad, rich] of fields) {
     const px = clamp(x, 3, W - 4), py = clamp(y, 3, H - 4);
     placeOre(px, py, rad, rich);
@@ -698,7 +772,45 @@ function genMap(opts) {
     }
   }
   for (let i = 0; i < W * H; i++) if (ore[i] && !seen[i]) ore[i] = 0;
-  return { W, H, ter, ore, oreMax: Float32Array.from(ore), starts, seed, type, biome };
+  // oil derricks to capture and scenery: villages, lighthouses and wrecks (all mirrored for fairness)
+  const used = new Uint8Array(W * H);
+  const freeTile = (x, y) => inside(x, y) && !used[idx(x, y)] && !ore[idx(x, y)] && [TER.GRASS, TER.DIRT, TER.SAND, TER.TREE].includes(ter[idx(x, y)]) && Math.min(Math.hypot(x - A[0], y - A[1]), Math.hypot(x - B[0], y - B[1])) > 9.5;
+  const spotNear = (x0, y0, w, h, rad) => {
+    for (let rr = 0; rr <= rad; rr++) for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== rr) continue;
+      const x = x0 + dx, y = y0 + dy; let ok = true;
+      for (let j = -1; j <= h && ok; j++) for (let i = -1; i <= w; i++) { const a = freeTile(x + i, y + j), inF = i >= 0 && j >= 0 && i < w && j < h; if (inF && !a) { ok = false; break; } if (!inF && inside(x + i, y + j) && (ter[idx(x + i, y + j)] === TER.ROAD || used[idx(x + i, y + j)])) { ok = false; break; } }
+      // the mirrored spot must be free too
+      const mx = W - x - w, my = H - y - h;
+      for (let j = 0; j < h && ok; j++) for (let i = 0; i < w; i++) if (!freeTile(mx + i, my + j) || (Math.abs(mx - x) < w + 1 && Math.abs(my - y) < h + 1)) { ok = false; break; }
+      if (ok) return [x, y];
+    }
+    return null;
+  };
+  const claim = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = idx(x + i, y + j); used[k] = 1; used[mirrorI(k)] = 1; if (ter[k] === TER.TREE) ter[k] = TER.GRASS; if (ter[mirrorI(k)] === TER.TREE) ter[mirrorI(k)] = TER.GRASS; } };
+  const derricks = [], decor = [];
+  const dSpots = type === 'islands' ? [islPt(3), islPt(7)] : [P(-halfLen * .25, W * .27), P(halfLen * .1, W * .12)];
+  for (const [x, y] of dSpots.slice(0, W >= 64 ? 2 : 1)) { const sp = spotNear(clamp(x, 2, W - 4), clamp(y, 2, H - 4), 2, 2, 7); if (sp) { claim(sp[0], sp[1], 2, 2); derricks.push(sp, [W - sp[0] - 2, H - sp[1] - 2]); } }
+  const addDecor = (type_, x, y, w, h, rot) => { claim(x, y, w, h); decor.push([type_, x, y, w, h, rot]); decor.push([type_, W - x - w, H - y - h, w, h, rot + Math.PI]); };
+  // villages
+  for (let v = 0; v < (W >= 64 ? 2 : 1); v++) {
+    const c = P((r() - .5) * halfLen * .9, (r() < .5 ? -1 : 1) * W * (.15 + r() * .2));
+    for (let k = 0; k < 5; k++) { const sp = spotNear(c[0] + ((r() * 7) | 0) - 3, c[1] + ((r() * 7) | 0) - 3, 1, 1, 4); if (sp) addDecor(r() < .8 ? 'house' : 'barn', sp[0], sp[1], 1, 1, ((r() * 4) | 0) * Math.PI / 2); }
+  }
+  // lighthouses on the coast
+  for (let k = 0, tries = 0; k < 2 && tries < 300; tries++) {
+    const x = (r() * W) | 0, y = (r() * H) | 0;
+    if (!freeTile(x, y) || ter[idx(x, y)] !== TER.SAND) continue;
+    const sp = spotNear(x, y, 1, 1, 0); if (!sp) continue;
+    addDecor('lighthouse', x, y, 1, 1, 0); k++;
+  }
+  // wrecks and ruins from old battles
+  for (let k = 0, tries = 0; k < 4 && tries < 300; tries++) {
+    const x = 4 + ((r() * (W - 8)) | 0), y = 4 + ((r() * (H - 8)) | 0);
+    const sp = spotNear(x, y, 1, 1, 0); if (!sp) continue;
+    addDecor(['wreck', 'ruin', 'tanks', 'wreck'][k], x, y, 1, 1, r() * TAU); k++;
+  }
+  return { W, H, ter, ore, oreMax: Float32Array.from(ore), starts, seed, type, biome, derricks, decor };
 }
 
 // Dijkstra/A* with per-tile costs (used for building roads)
@@ -760,7 +872,7 @@ function nearestFree(tx, ty, mask, maxR = 12, taken) {
   }
   return null;
 }
-function findPath(sx, sy, tx, ty, mask, maxNodes = 5000) {
+function findPath(sx, sy, tx, ty, mask, maxNodes = 12000) {
   const W = G.W, H = G.H, N = W * H;
   if (!PF.g || PF.g.length !== N) { PF.g = new Float32Array(N); PF.came = new Int32Array(N); PF.stamp = new Uint32Array(N); PF.closed = new Uint32Array(N); PF.run = 0; PF.heap = new Heap(); }
   const run = ++PF.run; PF.n++;
@@ -819,8 +931,11 @@ function newGame(opts) {
   G.teams = [
     { id: 0, faction: opts.faction || 'azure', ai: false, credits: opts.credits ?? 5000, powerMade: 0, powerUsed: 0 },
     { id: 1, faction: opts.enemyFaction || (opts.faction === 'crimson' ? 'azure' : 'crimson'), ai: true, credits: opts.credits ?? 5000, powerMade: 0, powerUsed: 0 },
+    { id: 2, faction: 'neutral', ai: false, credits: 0, powerMade: 0, powerUsed: 0 },
   ];
   for (const t of G.teams) { t.queues = { inf: [], veh: [], air: [], sea: [] }; t.stats = { made: 0, kills: 0, bkills: 0, lost: 0 }; t.prog = { inf: 0, veh: 0, air: 0, sea: 0 }; t.earned = 0; const f = FACTIONS[t.faction]; t.color = f.color; t.dark = f.dark; t.light = f.light; t.glow = f.glow; }
+  G.decor = map.decor || []; applyDecorBlock();
+  for (const [x, y] of map.derricks || []) addBuilding('derrick', 2, x, y, 1);
   terrainCanvas = renderTerrain();
   $('#toast').innerHTML = ''; markers = [];
   initFog(); buildMiniBase(); superAim = null;
@@ -1205,7 +1320,7 @@ function findTargetFor(u, radiusTiles) {
     if (score < bd) { bd = score; best = e; }
   }
   for (const b of G.buildings) {
-    if (b.dead || b.team === u.team || !canHit(u, b) || b.def.wall) continue;
+    if (b.dead || b.team === u.team || b.team === 2 || !canHit(u, b) || b.def.wall) continue;
     const d = rangeTo(u, b); if (d > R) continue;
     const score = d + 60 - (b.def.weapon ? 50 : 0);
     if (score < bd) { bd = score; best = b; }
@@ -1685,6 +1800,7 @@ for (const k in BLD) { BLD[k].key = k; BLD[k].armor = 'bld'; BLD[k].r = BLD[k].r
 UNITS.skylance.req = ['radar']; UNITS.mortar.req = ['radar'];
 const BUILD_RADIUS = 5;
 const FAC_ART = {
+  neutral: { roof: '#b8b2a6', roof2: '#a39d91', wall: '#7d776d', metal: '#6a655d', pad: '#8f8a82', glow: '#ffd34d' },
   azure:   { roof: '#d3dce8', roof2: '#b4c2d4', wall: '#7f8ea4', metal: '#66758b', pad: '#9ba4ae', glow: '#5fe8ff' },
   crimson: { roof: '#958a80', roof2: '#7b716a', wall: '#4d4641', metal: '#5e5650', pad: '#8b8680', glow: '#ffae3a' },
 };
@@ -1992,6 +2108,10 @@ function updateBuilding(b, dt) {
     b.hp = Math.min(b.maxHp, b.hp + def.hp * .9 * rate);
     if (b.built >= 1) onBuilt(b);
     return;
+  }
+  if (def.income && b.team < 2) {
+    b.incT = (b.incT || 0) + dt;
+    if (b.incT >= 3) { b.incT = 0; const t = G.teams[b.team]; t.credits += 30; t.earned = (t.earned || 0) + 30; if (b.team === 0 && isBuildingSeen(b) && onScreen(b.x, b.y)) addFx('text', b.x, b.y, { text: '+30', col: '#ffd34d' }); }
   }
   if (b.repairing) {
     const t = G.teams[b.team];
@@ -2343,6 +2463,12 @@ function aiThink(ai, dt) {
   const refs = teamBlds(team, 'refinery').filter(b => b.built >= 1).length;
   const reserve = want ? (BLD[aiType(team, want)]?.cost || 0) * .6 : 0;
   aiUseSuper(ai);
+  const freeOil = G.buildings.filter(b => !b.dead && b.type === 'derrick' && b.team !== team);
+  if (freeOil.length && G.time > 60) {
+    const engs = G.units.filter(u => !u.dead && u.team === team && u.def.engineer);
+    if (!engs.length && hasBld(team, 'barracks') && t.credits > 700 && !t.queues.inf.includes('engineer')) queueUnit(team, 'engineer');
+    for (const e of engs) if (e.order.type !== 'enter') { let best = null, bd = 1e9; for (const b of freeOil) { const d = dist(e.x, e.y, b.x, b.y); if (d < bd) { bd = d; best = b; } } if (best) e.order = { type: 'enter', target: best.id }; }
+  }
   if (refs && harv < Math.min(4, refs + 1) && !t.queues.veh.includes('harvester') && t.credits >= UNITS.harvester.cost) queueUnit(team, 'harvester');
   // ---- army
   const army = aiArmy(ai);
@@ -2401,7 +2527,7 @@ function aiTarget(ai, from) {
   const fx = from ? from.x : G.W * T / 2, fy = from ? from.y : G.H * T / 2;
   let best = null, bd = 1e9;
   for (const b of G.buildings) {
-    if (b.dead || b.team === ai.team || b.def.wall) continue;
+    if (b.dead || b.team === ai.team || b.team === 2 || b.def.wall) continue;
     const d = dist(fx, fy, b.x, b.y) - (b.def.weapon ? 120 : 0) - (b.type === 'refinery' || b.type === 'factory' ? 80 : 0);
     if (d < bd) { bd = d; best = b; }
   }
@@ -2547,6 +2673,9 @@ Object.assign(BLD, {
   nukesilo:  { name: 'Nuclear Silo', w: 2, h: 2, ht: 10, cost: 3000, hp: 1300, power: -150, time: 25, sight: 6, req: ['radar'],
                superw: { charge: 300, name: 'Nuclear Missile', icon: '☢', nuke: true }, info: 'SUPER WEAPON: launches a nuclear missile that makes a giant mushroom cloud!' },
 });
+BLD.derrick = { name: 'Oil Derrick', w: 2, h: 2, ht: 14, cost: 0, hp: 900, power: 0, time: 1, sight: 4, noBuild: true, income: true,
+  info: 'Pumps oil for 30 credits every 3 seconds. Send an Engineer to capture it!' };
+BLD.derrick.key = 'derrick'; BLD.derrick.armor = 'bld'; BLD.derrick.r = T;
 BLD.skyshield = { name: 'Sky Shield', w: 2, h: 2, ht: 12, cost: 2000, hp: 900, power: -60, time: 16, sight: 9, req: ['radar'], shield: true, shieldRange: 10, shieldCool: 100,
   info: 'Shoots down enemy nuclear missiles that land near it. Needs 100 seconds to reload after each one.' };
 for (const k of ['navalyard', 'nukesilo', 'skyshield']) { BLD[k].key = k; BLD[k].armor = 'bld'; BLD[k].r = BLD[k].w * T / 2; }
@@ -2865,7 +2994,7 @@ function noise(dur, vol, ftype, f0, f1, dest, t = AU.ctx.currentTime, q = 1, a =
   s.buffer = AU.noise; s.loop = true; f.type = ftype; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   env(g, t, a, vol, dur); s.connect(f); f.connect(g); g.connect(dest || AU.sfxG); s.start(t, Math.random()); s.stop(t + a + dur + .05);
 }
-const SFX_GAP = { bombdrop: .15, torpedo: .2, rifle: .05, mg: .05, laser: .06, rocket: .08, pop: .06, cannon: .07, arty: .1, boom: .07, bigboom: .15, flak: .08, coin: .12, flame: .12, thunder: .08, down: .15 };
+const SFX_GAP = { radio: .2, radioOut: .2, bombdrop: .15, torpedo: .2, rifle: .05, mg: .05, laser: .06, rocket: .08, pop: .06, cannon: .07, arty: .1, boom: .07, bigboom: .15, flak: .08, coin: .12, flame: .12, thunder: .08, down: .15 };
 sfx = function (name, x, y) {
   if (!AU.ctx || !AU.settings.sfx) return;
   const now = AU.ctx.currentTime;
@@ -2896,6 +3025,8 @@ sfx = function (name, x, y) {
     case 'storm': noise(3, .25, 'lowpass', 300, 120, 0, t, 1, .8); break;
     case 'launch': noise(2.5, .4, 'bandpass', 200, 1400, 0, t, 2, .3); tone('sawtooth', 60, 200, 2, .1); break;
     case 'down': tone('sine', 500, 250, .12, .06 * vol); break;
+    case 'radio': noise(.09, .12, 'bandpass', 2400, 1800, 0, t, 3); tone('square', 1450, 1450, .05, .035, 0, t + .02); break;
+    case 'radioOut': noise(.12, .1, 'bandpass', 2000, 1200, 0, t, 3); tone('square', 950, 950, .06, .03, 0, t + .03); break;
     case 'nuke': tone('sine', 50, 18, 4, 1); noise(5, .9, 'lowpass', 700, 30, 0, t, 1, .01); noise(3, .4, 'lowpass', 3000, 100, 0, t, 1, .002); break;
     case 'siren': for (let i = 0; i < 3; i++) { tone('sawtooth', 400, 900, .6, .06, 0, t + i * 1.2); tone('sawtooth', 900, 400, .6, .06, 0, t + i * 1.2 + .6); } break;
     case 'bombdrop': tone('sine', 1400, 300, .5, .05 * vol); break;
@@ -2916,13 +3047,32 @@ sfx = function (name, x, y) {
   }
 };
 let sayLast = 0;
+// pick the most military-sounding English voice the device has (Milo can change it in the menu)
+const VOICE_PREF = ['Daniel', 'Arthur', 'Oliver', 'Google UK English Male', 'Microsoft Ryan', 'Microsoft George', 'Microsoft Guy', 'Aaron', 'Alex', 'Fred', 'Gordon', 'Rishi', 'Reed', 'Eddy', 'Rocko', 'Thomas', 'Malcolm', 'Lee'];
+let VOICE = null;
+function englishVoices() { try { return speechSynthesis.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang)); } catch (e) { return []; } }
+function pickVoice() {
+  const vs = englishVoices(); if (!vs.length) return;
+  const want = AU.settings.voiceName;
+  VOICE = (want && vs.find(v => v.name === want)) || VOICE_PREF.map(n => vs.find(v => v.name.includes(n))).find(Boolean) || vs.find(v => /GB/i.test(v.lang)) || vs[0];
+  const b = $('#set_voiceName'); if (b) b.textContent = '🎙 ' + VOICE.name.replace(/ \(.*\)/, '').replace(/^(Microsoft|Google) /, '');
+}
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function nextVoice() {
+  const vs = englishVoices(); if (!vs.length) { toast('This device has no other voices'); return; }
+  const i = vs.indexOf(VOICE); VOICE = vs[(i + 1) % vs.length]; AU.settings.voiceName = VOICE.name; saveAudio(); pickVoice();
+  say('Commander, radio check. Over.', { force: true });
+}
 say = function (text, o) {
   o = o || {};
   if (!AU.settings.voice || !window.speechSynthesis || !text) return;
   const now = performance.now(); if (now - sayLast < (o.force ? 400 : 1500)) return; sayLast = now;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.rate = o.rate || 1.08; u.pitch = o.pitch || .8; u.volume = .85;
+    sfx('radio');
+    const u = new SpeechSynthesisUtterance(text); u.rate = (o.rate || 1.08) * 1.04; u.pitch = (o.pitch || .8) * .85; u.volume = .9;
+    if (VOICE) u.voice = VOICE;
+    u.onend = () => sfx('radioOut');
     speechSynthesis.speak(u);
   } catch (e) { }
 };
@@ -3417,7 +3567,7 @@ function buildScene() {
   R3.fogTex = new THREE.DataTexture(R3.fogData, G.W, G.H, THREE.RGBAFormat);
   R3.fogTex.magFilter = THREE.LinearFilter; R3.fogTex.minFilter = THREE.LinearFilter; R3.fogTex.needsUpdate = true;
   R3.uFog.value = R3.fogTex;
-  buildTerrainMesh(); buildWater(); buildTrees(); buildGrass(); buildOre(); buildBridges();
+  buildTerrainMesh(); buildWater(); buildTrees(); buildGrass(); buildOre(); buildBridges(); buildDecor();
   R3.weatherFx = null; applyWeather();
   R3.objs = new Map(); R3.blds = new Map(); R3.rubbleN = 0;
   R3.dyn = new THREE.Group(); scene.add(R3.dyn);
@@ -3583,6 +3733,42 @@ function buildTrees() {
   rocks.forEach((t, i) => { o.position.set(t[0], groundYt(t[0], t[1]) - .1, t[1]); o.scale.set(t[2], t[2] * .7, t[2]); o.rotation.set(t[2] * 3, t[2] * 9, 0); o.updateMatrix(); rkm.setMatrixAt(i, o.matrix); });
   if (!rocks.length) rkm.count = 0;
   rkm.castShadow = true; rkm.receiveShadow = true; R3.scene.add(rkm);
+}
+// scenery: villages, lighthouses, wrecks, ruins and fuel tanks
+function applyDecorBlock() { for (const [, x, y, w, h] of G.decor || []) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (y + j) * G.W + x + i; if (k >= 0 && k < G.block.length) G.block[k] |= 2; } }
+function buildDecor() {
+  if (!G.decor || !G.decor.length) return;
+  const k = new Kit(), snow = G.biome === 'arctic', sand = G.biome === 'desert';
+  const WALLS = sand ? ['#e2cfa4', '#d8bf8c', '#efe0bd'] : ['#e8e2d6', '#d9cdb8', '#c9d6dc', '#efe6c8'];
+  for (const [type, x, y, , , rot] of G.decor) {
+    const cx = x + .5, cz = y + .5, gy = Math.max(0, groundYt(cx, cz)), h2 = hash2(x, y, 3);
+    const o = { ry: rot };
+    switch (type) {
+      case 'house': {
+        const wc = WALLS[(h2 * WALLS.length) | 0], roof = snow ? '#f2f6f9' : sand ? '#b98a5a' : ['#a5452f', '#5d6d7e', '#7a4a32'][(h2 * 3) | 0];
+        k.box(.72, .5, .62, cx, gy + .25, cz, wc, o);
+        k.add(new THREE.CylinderGeometry(.02, .52, .36, 4, 1), roof, cx, gy + .68, cz, { ry: rot + Math.PI / 4, sx: 1.05, sz: .9 });
+        k.box(.14, .24, .02, cx, gy + .12, cz + .32, '#5a3d28', o); k.box(.12, .1, .02, cx + .2, gy + .3, cz + .32, '#9fd0ef', o);
+        k.box(.08, .2, .08, cx + .2, gy + .82, cz - .1, '#7a6a5e', o); break;
+      }
+      case 'barn': k.box(.8, .55, .6, cx, gy + .27, cz, '#9c3b2c', o); k.add(new THREE.CylinderGeometry(.02, .58, .32, 4, 1), snow ? '#f2f6f9' : '#5c4a3e', cx, gy + .7, cz, { ry: rot + Math.PI / 4 }); k.box(.3, .3, .02, cx, gy + .15, cz + .31, '#f3e8d0', o); break;
+      case 'lighthouse':
+        k.cyl(.36, .42, .2, cx, gy + .1, cz, '#8a8a8a', null, 10);
+        for (let i = 0; i < 5; i++) k.cyl(.24 - i * .02, .26 - i * .02, .32, cx, gy + .36 + i * .32, cz, i % 2 ? '#d33b2c' : '#f4f4f4', null, 10);
+        k.cyl(.2, .2, .2, cx, gy + 2.0, cz, '#333', null, 8); k.sph(.14, cx, gy + 2.02, cz, '#fff2a0', { glow: true }, 10); k.cone(.24, .22, cx, gy + 2.22, cz, '#d33b2c', null, 10); break;
+      case 'wreck':
+        k.box(.7, .18, .42, cx, gy + .1, cz, '#3b3632', { ry: rot, rz: .12 }); k.box(.68, .1, .12, cx, gy + .05, cz + .2, '#262321', { ry: rot });
+        k.box(.26, .12, .24, cx + .35, gy + .06, cz + .25, '#4a433d', { ry: rot + .8, rx: .4 }); k.barrel(.4, .025, cx + .3, gy + .12, cz + .3, '#2a2624', { ry: rot + 1.2 }); break;
+      case 'ruin':
+        k.box(.9, .45, .14, cx, gy + .22, cz - .3, '#8f877b', o); k.box(.4, .28, .14, cx - .25, gy + .14, cz + .2, '#8f877b', { ry: rot + 1.57 });
+        k.box(.3, .12, .3, cx + .2, gy + .06, cz + .1, '#7a7268', { ry: rot + .5 }); break;
+      case 'tanks':
+        k.cyl(.28, .28, .55, cx - .18, gy + .28, cz, '#c9ccd0', null, 12); k.cyl(.22, .22, .45, cx + .25, gy + .23, cz + .15, '#c9ccd0', null, 12);
+        k.cyl(.29, .29, .04, cx - .18, gy + .5, cz, '#c0392b', null, 12); break;
+    }
+    hideGrass(x, y, 1, 1);
+  }
+  const g = kitGroup(k.build()); R3.scene.add(g);
 }
 function buildBridges() {
   const { W, H, ter } = G;
@@ -3890,6 +4076,11 @@ function bldModel(k, key, P) {
       k.cyl(.18, .38, 2.2, 1, 1.5, 1, P.R, null, 8); for (const y of [.9, 1.5, 2.1]) k.cyl(.3 - y * .06, .3 - y * .06, .06, 1, y, 1, P.G, { glow: true }, 8);
       for (const [x, z] of [[.3, .3], [1.7, .3], [.3, 1.7], [1.7, 1.7]]) k.cyl(.06, .08, .5, x, .35, z, P.M, null, 6);
       k.pivot('orb', 1, 2.85, 1); k.sph(.22, 0, 0, 0, '#e8fdff', { part: 'orb', glow: true }, 12); break;
+    case 'derrick':
+      slab(k, w, h, P, '#6f6a62'); k.cyl(.32, .32, .7, .45, .4, 1.5, P.M, null, 12); k.cyl(.33, .33, .06, .45, .75, 1.5, P.T, null, 12);
+      k.box(.1, .9, .1, 1.2, .55, .7, '#4a4a4a', { rz: .15 }); k.box(.1, .9, .1, 1.45, .55, .7, '#4a4a4a', { rz: -.15 }); k.box(.5, .1, .5, 1.3, .1, .7, '#333');
+      k.pivot('pump', 1.32, 1.0, .7); k.box(1.2, .1, .12, 0, 0, 0, '#2d2d2d', { part: 'pump' }); k.box(.16, .32, .16, .62, -.08, 0, P.T, { part: 'pump' }); k.box(.22, .2, .2, -.62, 0, 0, '#555', { part: 'pump' });
+      k.box(.06, .7, .06, 1.95, .35, .7, '#333'); k.box(.3, .2, .3, 1.5, .2, 1.55, P.W); k.sph(.06, 1.5, .36, 1.55, P.G, { glow: true }); break;
     case 'skyshield':
       slab(k, w, h, P); k.cyl(.75, .85, .35, 1, .3, 1, P.W, null, 12); k.cyl(.55, .7, .5, 1, .7, 1, P.R, null, 12);
       k.sph(.5, 1, .95, 1, P.R2, { sy: .7 }, 12); k.cyl(.12, .16, .7, 1, 1.4, 1, P.M, null, 8);
@@ -3989,6 +4180,7 @@ function syncBuildings3D() {
     if (p.turret) p.turret.rotation.y = -b.tAng;
     if (p.dish && b.built >= 1 && !lowPower(b.team)) p.dish.rotation.y += .02;
     if (p.fan && !lowPower(b.team)) p.fan.rotation.y += .25;
+    if (p.pump) p.pump.rotation.z = Math.sin(G.time * 2.2 + b.id) * .32;
     if (p.orb && b.def.shield) { const r = b.shieldT > 0 ? .4 : 1 + Math.sin(G.time * 4) * .15; p.orb.scale.setScalar(r); }
     else if (p.orb) { const k = b.charge || 0; p.orb.scale.setScalar(.6 + k * .8 + (k >= 1 ? Math.sin(G.time * 8) * .15 : 0)); }
     if (p.doorL) { const open = (b.charge || 0) >= 1 ? 1 : 0; p.doorL.position.x = lerp(p.doorL.position.x, 1 - open * .62, .05); p.doorR.position.x = lerp(p.doorR.position.x, 1 + open * .62, .05); if (p.missile) p.missile.visible = open > 0; }
@@ -4326,11 +4518,11 @@ function iconFor(item) {
 // ================================================================ BATCH 1: voices, veterans, medals, training, weather, names, backups
 // ---------------------------------------------------------------- unit voices
 const VOICES = {
-  inf:  { pitch: 1.35, rate: 1.18, select: ['Ready!', 'Yes, sir!', 'Reporting!', 'Standing by!'], move: ['On my way!', 'Moving out!', 'Got it!', 'Right away!'], attack: ['Attack!', 'Charge!', 'Open fire!', 'Get them!'] },
-  veh:  { pitch: .7, rate: 1.05, select: ['Tank ready!', 'Engines running!', 'Armour ready!'], move: ['Rolling out!', 'Moving!', 'Full throttle!'], attack: ['Target locked!', 'Fire!', 'Main gun ready!'] },
-  air:  { pitch: 1.05, rate: 1.2, select: ['Ready for take off!', 'In the air!', 'Pilot ready!'], move: ['Flying there!', 'Roger that!', 'On approach!'], attack: ['Going in!', 'Attack run!', 'Weapons hot!'] },
-  sea:  { pitch: .62, rate: .98, select: ['Aye aye, captain!', 'Ship ready!', 'All hands on deck!'], move: ['Full speed ahead!', 'Setting sail!', 'Anchors up!'], attack: ['Fire the guns!', 'Torpedoes away!', 'Battle stations!'] },
-  harv: { pitch: .9, rate: 1.1, select: ['Harvester here!', 'Ready to dig!'], move: ['Off I go!', 'Heading out!'], attack: ['I only dig crystals!'] },
+  inf:  { pitch: 1.0, rate: 1.12, select: ['Sir!', 'Ready, sir!', 'Standing by.', 'Awaiting orders.', 'Squad ready.'], move: ['Copy that!', 'Moving out!', 'Roger, on the move.', 'Affirmative.', 'Wilco.'], attack: ['Engaging!', 'Weapons free!', 'Opening fire!', 'Contact! Engaging!'] },
+  veh:  { pitch: .85, rate: 1.06, select: ['Armour ready.', 'Tank crew reporting.', 'Locked and loaded.', 'Engines hot.'], move: ['Rolling out.', 'Roger, advancing.', 'Copy, moving.', 'On our way.'], attack: ['Target acquired!', 'Firing main gun!', 'Engaging target!', 'Fire for effect!'] },
+  air:  { pitch: .95, rate: 1.14, select: ['Pilot standing by.', 'Ready for sortie.', 'Wings level, sir.'], move: ['Copy, en route.', 'Roger, inbound.', 'Vectoring now.'], attack: ['Going hot!', 'Attack run inbound!', 'Weapons hot!', 'Bombs away!'] },
+  sea:  { pitch: .8, rate: 1.0, select: ['Captain on the bridge.', 'Ship ready, sir.', 'All hands on deck.'], move: ['Aye, full speed ahead.', 'Helm, steady as she goes.', 'Setting course.'], attack: ['Fire all guns!', 'Torpedoes away!', 'Battle stations!'] },
+  harv: { pitch: .9, rate: 1.05, select: ['Harvester ready.', 'Collector online.'], move: ['Heading to the crystal field.', 'On my way.'], attack: ['Negative, I only collect crystals.'] },
 };
 let unitSayT = 0;
 function unitSay(u, what) {
@@ -4600,7 +4792,7 @@ function saveGame() {
   try {
     const d = {
       v: 1, W: G.W, H: G.H, ter: b64(G.ter), ore: b64(G.ore), oreMax: b64(G.oreMax), explored: G.explored ? b64(G.explored) : null,
-      starts: G.starts, seed: G.seed, mapType: G.mapType, biome: G.biome,
+      starts: G.starts, seed: G.seed, mapType: G.mapType, biome: G.biome, decor: G.decor,
       units: G.units.filter(u => !u.dead).map(u => { const o = strip(u); o.path = null; return o; }),
       buildings: G.buildings.filter(b => !b.dead).map(strip),
       rubble: G.rubble, rad: G.rad, storms: G.storms, superMarks: G.superMarks, proj: G.proj.filter(p => p.kind === 'nuke'),
@@ -4627,6 +4819,7 @@ function resumeGame() {
     objTarget: d.objTarget, superSpeed: d.superSpeed, aiSpeed: d.aiSpeed, aiSuperMul: d.aiSuperMul, cheatFast: d.cheatFast, noFog: d.noFog, weather: d.weather || 'clear',
   };
   for (let i = 0; i < W * H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
+  G.decor = d.decor || []; applyDecorBlock();
   for (const u of d.units) { if (!UNITS[u.type]) continue; u.def = UNITS[u.type]; G.units.push(u); G.byId.set(u.id, u); }
   for (const b of d.buildings) {
     if (!BLD[b.type]) continue; b.def = BLD[b.type]; G.buildings.push(b); G.byId.set(b.id, b);
@@ -4760,6 +4953,8 @@ function boot() {
   $('#cheatIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') doCheat(); });
   $('#cheatIn').addEventListener('keyup', e => e.stopPropagation());
   $('#set_gfx').onclick = () => { setGfx(!GFX.high); sfx('click'); };
+  $('#set_voiceName').onclick = () => { audioInit(); nextVoice(); };
+  pickVoice();
   setGfx(GFX.high);
   $('#bContinue').onclick = () => { sfx('click'); if (!resumeGame()) { toast('Sorry, the saved battle could not be loaded'); refreshContinue(); } };
   refreshContinue();
@@ -4813,7 +5008,7 @@ async function start3D() {
   } catch (e) { console.error(e); $('#scrTitle .sub').textContent = 'Sorry — this device could not start the 3D engine.'; }
   boot();
 }
-let menuFaction = 'azure', menuDiff = 'normal', menuSize = 64, menuMap = 'random', menuBiome = 'random', menuWeather = 'random', menuMode = 'normal';
+let menuFaction = 'azure', menuDiff = 'normal', menuSize = 72, menuMap = 'random', menuBiome = 'random', menuWeather = 'random', menuMode = 'normal';
 function goMenu() {
   saveGame();
   $('#tut').classList.add('hidden'); $('#tutPtr').classList.add('hidden');
