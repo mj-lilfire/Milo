@@ -171,6 +171,23 @@ body.sideOpen #obj{margin-left:-106px}
 .row.maps .opt{min-width:140px}
 #bContinue{height:auto;min-height:54px;padding:6px 0;background:linear-gradient(180deg,#2e9b5d,#1b6b3d)}
 #bContinue small{display:block;font-size:13px;font-weight:600;opacity:.85}
+#medalList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0;text-align:center}
+.medal{background:var(--ui2);border-radius:12px;padding:10px 6px;opacity:.55}
+.medal.got{opacity:1;border:1px solid #7a5a00;background:linear-gradient(180deg,#3a2f10,#1d2338)}
+.medal .mi{font-size:30px;display:block}
+.medal b{display:block;font-size:14px}.medal small{color:var(--dim);font-size:12px}
+.namecard label{display:block;text-align:left;font-weight:700;margin:8px 0;font-size:14px}
+.namecard input{display:block;width:100%;height:44px;margin-top:4px;border-radius:12px;border:1px solid var(--line);background:var(--ui2);color:var(--txt);font:inherit;font-size:17px;padding:0 12px}
+#tut{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(var(--sat) + 96px);width:min(92vw,470px);display:flex;gap:10px;align-items:center;background:rgba(14,26,46,.94);border:2px solid var(--acc);border-radius:16px;padding:10px 12px;box-shadow:0 6px 24px #000a;pointer-events:auto}
+#tut .tutav{font-size:38px;line-height:1}
+#tut .tutbody{flex:1;font-size:15px;line-height:1.35}
+#tut .tutbody b{display:block;color:var(--acc);font-size:13px}
+#tut .tutbody b span{color:var(--dim);font-weight:600;margin-left:6px}
+#bTutSkip{background:none;border:0;color:var(--dim);font-size:18px;cursor:pointer;align-self:flex-start}
+#tutPtr{position:fixed;z-index:8;font-size:44px;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 3px 4px #000c)}
+body.sideOpen #tut{margin-left:-106px}
+@media (max-aspect-ratio:1/1){ body.sideOpen #tut{margin-left:0} }
+@media (max-width:500px),(max-height:500px){ #tut{top:calc(var(--sat) + 78px)} #tut .tutbody{font-size:13px} #tut .tutav{font-size:28px} }
 </style>
 </head>
 <body>
@@ -210,15 +227,21 @@ body.sideOpen #obj{margin-left:-106px}
 
 <div id="scrTitle" class="screen">
   <div class="card">
-    <h1 class="title">STEEL STORM</h1>
+    <h1 class="title gameName">STEEL STORM</h1>
     <div class="sub">Build your base. Gather crystal ore. Command your army!</div>
     <button class="big go hidden" id="bContinue">▶ Continue Battle</button>
+    <button class="big" id="bTraining">🎓 Training</button>
     <button class="big go" id="bCampaign">🎖 Campaign</button>
     <button class="big" id="bSkirmish">⚔ Skirmish</button>
     <button class="big nukebtn" id="bNukeWar">☢ Nuclear War</button>
     <div class="row">
       <button class="big" style="flex:1" id="bHow">❓ How to Play</button>
       <button class="big" style="flex:1" id="bCredits">⭐ Credits</button>
+    </div>
+    <div class="row">
+      <button class="big" style="flex:1" id="bMedals">🏅 Medals</button>
+      <button class="big" style="flex:1" id="bNames">✏ Names</button>
+      <button class="big" style="flex:1" id="bBackup">💾 Backup</button>
     </div>
     <div class="credit">Game idea &amp; design: <b>Milo James</b></div>
   </div>
@@ -235,8 +258,8 @@ body.sideOpen #obj{margin-left:-106px}
     </div>
     <h3>Choose your army</h3>
     <div class="row">
-      <button class="opt on" data-fac="azure"><span style="color:#5fa8ff">◆ Azure Coalition</span><small>Fast high-tech army: hover tanks, drones and lasers</small></button>
-      <button class="opt" data-fac="crimson"><span style="color:#ff6b5a">⚙ Crimson Forge</span><small>Tough heavy army: big tanks, mortars and gunships</small></button>
+      <button class="opt on" data-fac="azure"><span style="color:#5fa8ff">◆ <span class="facName-azure">Azure Coalition</span></span><small>Fast high-tech army: hover tanks, drones and lasers</small></button>
+      <button class="opt" data-fac="crimson"><span style="color:#ff6b5a">⚙ <span class="facName-crimson">Crimson Forge</span></span><small>Tough heavy army: big tanks, mortars and gunships</small></button>
     </div>
     <h3>How hard?</h3>
     <div class="row">
@@ -254,6 +277,8 @@ body.sideOpen #obj{margin-left:-106px}
     <div class="row maps" id="mapRow"></div>
     <h3>Landscape</h3>
     <div class="row" id="biomeRow"></div>
+    <h3>Weather</h3>
+    <div class="row" id="weatherRow"></div>
     <button class="big go" id="bPlay">▶ Start Battle</button>
     <button class="big" id="bSkBack">◀ Back</button>
   </div>
@@ -308,6 +333,10 @@ body.sideOpen #obj{margin-left:-106px}
       <div><b>🌫 Fog</b>You can only see near your own units and buildings. Send a fast scout to find the enemy base.</div>
       <div><b>📡 Radar</b>Build a Radar to get the mini-map. Tap the mini-map to jump there.</div>
       <div><b>☢ Super weapons</b>Build a Nuclear Silo (or the Azure Storm Spire). When it is charged, press its button at the top and tap where to strike. Watch out for the mushroom cloud!</div>
+      <div><b>🎓 New here?</b>Play the Training mission from the main menu. General Nova shows you everything step by step.</div>
+      <div><b>⭐ Veterans</b>Units that beat 3, 6 and 10 enemies get stars. Every star makes them tougher and hit harder!</div>
+      <div><b>🏅 Medals</b>Earn medals for big moments like your first victory, launching a nuke or sinking 10 ships.</div>
+      <div><b>🌧 Weather</b>Battles can happen in the sun, rain, snow or at night. Pick the weather in Skirmish.</div>
       <div><b>🌊 Missile subs</b>The Trident and Kraken Missile Submarines carry a nuke! When the yellow hatches light up, pick the sub, press ☢ at the top and tap a target.</div>
       <div><b>🛡 Sky Shield</b>Build a Sky Shield to shoot down enemy nukes that land near it. It needs time to reload, so build more than one!</div>
       <div><b>☢ Nuclear War mode</b>Both sides start with big bases and nukes that charge fast. Hide your units from the red circles and stay out of the green radiation!</div>
@@ -322,7 +351,7 @@ body.sideOpen #obj{margin-left:-106px}
 
 <div id="scrCredits" class="screen hidden">
   <div class="card">
-    <h1 class="title" style="font-size:40px">STEEL STORM</h1>
+    <h1 class="title gameName" style="font-size:40px">STEEL STORM</h1>
     <h3>Game idea &amp; design</h3>
     <div style="font-size:26px;font-weight:900;color:var(--gold)">Milo James</div>
     <h3>Programming, art &amp; music</h3>
@@ -332,6 +361,43 @@ body.sideOpen #obj{margin-left:-106px}
     <button class="big go" id="bCredBack">◀ Back</button>
   </div>
 </div>
+
+<div id="scrMedals" class="screen hidden">
+  <div class="card">
+    <h2>🏅 Medals</h2>
+    <div class="sub">You have <b id="medalCount"></b> medals.</div>
+    <div id="medalList"></div>
+    <button class="big go" id="bMedalsBack">◀ Back</button>
+  </div>
+</div>
+
+<div id="scrNames" class="screen hidden">
+  <div class="card namecard">
+    <h2>✏ Name your game</h2>
+    <div class="sub">Milo, you are the game designer — choose the names!</div>
+    <label>Game name<input id="nm_game" maxlength="28"></label>
+    <label>Blue army<input id="nm_azure" maxlength="28"></label>
+    <label>Red army<input id="nm_crimson" maxlength="28"></label>
+    <label>Commander name (you!)<input id="nm_commander" maxlength="28" placeholder="e.g. Milo"></label>
+    <button class="big go" id="bNamesSave">✓ Save names</button>
+    <button class="big" id="bNamesReset">↺ Back to the old names</button>
+    <button class="big" id="bNamesBack">◀ Back</button>
+  </div>
+</div>
+
+<div id="scrBackup" class="screen hidden">
+  <div class="card">
+    <h2>💾 Backup</h2>
+    <div class="sub">Save your battle, campaign progress, medals and names to a file — and load them back on any device.</div>
+    <button class="big go" id="bExport">📤 Save a backup file</button>
+    <button class="big" id="bImport">📥 Load a backup file</button>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    <button class="big" id="bBackupBack">◀ Back</button>
+  </div>
+</div>
+
+<div id="tut" class="hidden"><div class="tutav">👩‍✈️</div><div class="tutbody"><b>General Nova <span id="tutStep"></span></b><div id="tutText"></div></div><button id="bTutSkip" title="Skip training">✕</button></div>
+<div id="tutPtr" class="hidden">👇</div>
 
 <div id="scrPause" class="screen dim hidden">
   <div class="card">
@@ -744,7 +810,7 @@ function lineFree(ax, ay, bx, by, mask, rad) {
 function newGame(opts) {
   const map = genMap(opts);
   G = {
-    W: map.W, H: map.H, ter: map.ter, ore: map.ore, oreMax: map.oreMax, starts: map.starts, seed: map.seed, mapType: map.type, biome: map.biome,
+    W: map.W, H: map.H, ter: map.ter, ore: map.ore, oreMax: map.oreMax, starts: map.starts, seed: map.seed, mapType: map.type, biome: map.biome, weather: pickWeather(opts.weather, map.biome),
     block: new Uint8Array(map.W * map.H), occ: new Int32Array(map.W * map.H),
     units: [], buildings: [], rubble: [], rad: [], storms: [], superMarks: [], pings: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
     teams: [], ais: [], time: 0, sel: new Set(), over: false, paused: false,
@@ -958,16 +1024,22 @@ function rangeTo(u, e) {
 function damage(e, amount, kind, attackerTeam, attacker) {
   if (!e || e.dead) return;
   const armor = e.kind === 'bld' ? 'bld' : e.def.armor;
-  const d = amount * (DMG[kind][armor] ?? 1);
+  const d = amount * (DMG[kind][armor] ?? 1) * (1 + .15 * ((attacker && attacker.rank) || 0));
   if (d <= 0) return;
   e.hp -= d; e.hitT = G.time; G.lastCombat = G.time;
   if (e.team === 0 && attackerTeam !== 0 && e.kind === 'bld') { if (G.time - warnT >= 12) G.pings.push({ x: e.x, y: e.y, t: G.time }); warnPlayer('⚠ Our base is under attack!'); }
   if (attacker && e.kind === 'unit') e.lastAttacker = attacker.id;
-  if (e.hp <= 0) kill(e, attackerTeam);
+  if (e.hp <= 0) kill(e, attackerTeam, attacker);
 }
-function kill(e, by) {
+function kill(e, by, killer) {
   if (e.dead) return;
   e.dead = true; e.hp = 0; G.sel.delete(e.id);
+  if (by != null && by !== e.team) addKill(killer);
+  if (by === 0 && e.team !== 0 && e.kind === 'unit' && G.mode !== 'training') {
+    if (e.def.naval && lifeStat('ships') >= 10) medal('admiral');
+    if (e.def.armor === 'heavy' && !e.def.harvester && lifeStat('tanks') >= 25) medal('tankbuster');
+    if (e.def.air && lifeStat('aircraft') >= 10) medal('ace');
+  }
   if (e.kind === 'unit') G.teams[e.team].stats.lost++;
   if (by != null && by !== e.team && G.teams[by]) { if (e.kind === 'unit') G.teams[by].stats.kills++; else if (!e.def.wall) G.teams[by].stats.bkills++; }
   if (e.kind === 'bld') { killBuilding(e); return; }
@@ -1470,12 +1542,12 @@ function tap(sx, sy, right, ptype) {
     }
     // with units selected, tapping own building may be a command (stage 2 handles e.g. harvesters to refinery)
     if (mine.length && hit.kind === 'bld' && commandOnOwnBuilding && commandOnOwnBuilding(mine, hit)) return;
-    if (!right) { G.sel.clear(); G.sel.add(hit.id); sfx('select'); updateSelUI(); return; }
+    if (!right) { G.sel.clear(); G.sel.add(hit.id); sfx('select'); updateSelUI(); if (hit.kind === 'unit') unitSay(hit, 'select'); return; }
   }
   if (!mine.length) { if (hit) { G.sel.clear(); if (hit.team === 0) G.sel.add(hit.id); else showEnemyInfo(hit); updateSelUI(); } return; }
-  if (hit && hit.team !== 0) { issueAttack(mine, hit); marker(hit.x || (hit.tx + hit.w / 2) * T, hit.y || (hit.ty + hit.h / 2) * T, '#ff5a5a'); sfx('attack'); return; }
+  if (hit && hit.team !== 0) { unitSay(mine[0], 'attack'); issueAttack(mine, hit); marker(hit.x || (hit.tx + hit.w / 2) * T, hit.y || (hit.ty + hit.h / 2) * T, '#ff5a5a'); sfx('attack'); return; }
   if (groundCommand && groundCommand(mine, wx, wy)) return;
-  issueMove(mine, wx, wy, false); marker(wx, wy, '#7dffa8'); sfx('move');
+  issueMove(mine, wx, wy, false); marker(wx, wy, '#7dffa8'); sfx('move'); unitSay(mine[0], 'move');
 }
 let tapHook = null, commandOnOwnBuilding = null, groundCommand = null;
 function showEnemyInfo(e) { toast(`Enemy ${e.def.name}`); }
@@ -1486,7 +1558,7 @@ function boxSelect(b) {
   const fighters = found.filter(u => !u.def.harvester);
   G.sel.clear();
   for (const u of (fighters.length ? fighters : found)) G.sel.add(u.id);
-  if (found.length) sfx('select');
+  if (found.length) { sfx('select'); unitSay(found[0], 'select'); }
   updateSelUI();
 }
 function selectArmy() {
@@ -1552,6 +1624,7 @@ function frame(ts) {
   if (G) keyPan(dt);
   shakeAmt *= .85;
   if (G && R3.ready && R3.scene) render3D(dt);
+  updateTutPtr();
   renderOverlay();
 }
 function keyPan(dt) {
@@ -1566,6 +1639,8 @@ let hudT = 0;
 function step(dt) {
   G.time += dt;
   PF.n = 0;
+  updateTutorial(dt);
+  if (G.teams[0].earned >= 10000 && !G.richDone) { G.richDone = true; medal('rich'); }
   for (const u of G.units) if (!u.dead) updateUnit(u, dt);
   separate(dt);
   for (const b of G.buildings) if (!b.dead) updateBuilding(b, dt);
@@ -1648,7 +1723,7 @@ function onBuilt(b, silent) {
   if (b.type === 'refinery' && !silent) {
     const d = dockOf(b); const h = spawnUnit('harvester', b.team, d[0], d[1], Math.PI / 2); h.hs = 'seek';
   }
-  if (b.team === 0 && !silent) { toast(`✅ ${def.name} ready!`); sfx('built'); say('Construction complete'); }
+  if (b.team === 0 && !silent) { toast(`✅ ${def.name} ready!`); sfx('built'); say('Construction complete'); if (teamBlds(0).length >= 20) medal('builder'); }
   updatePower();
 }
 function dockOf(b) { // where harvesters unload: just below the refinery
@@ -2159,15 +2234,15 @@ function updateSelButtons(list) {
 
 // ================================================================ STAGE 3: ENEMY COMPUTER, WIN & LOSE
 const DIFF = {
-  easy:   { name: 'Easy', speed: .7, firstWave: 300, waveGap: 210, waveSize: 3, grow: 1, income: .8, maxArmy: 14, turrets: 2 },
-  normal: { name: 'Normal', speed: 1, firstWave: 210, waveGap: 150, waveSize: 5, grow: 2, income: 1, maxArmy: 24, turrets: 4, super: true },
+  easy:   { name: 'Easy', speed: .55, firstWave: 420, waveGap: 260, waveSize: 2, grow: 1, income: .7, maxArmy: 10, turrets: 1, superMul: .4 },
+  normal: { name: 'Normal', speed: 1, firstWave: 240, waveGap: 160, waveSize: 5, grow: 2, income: 1, maxArmy: 24, turrets: 4, super: true, superMul: .65 },
   hard:   { name: 'Hard', speed: 1.25, firstWave: 150, waveGap: 110, waveSize: 7, grow: 2, income: 1.35, maxArmy: 36, turrets: 6, super: true },
 };
 function makeAI(team, diffKey) {
   const d = DIFF[diffKey] || DIFF.normal;
   const t = G.teams[team];
   t.incomeMul = d.income;
-  G.aiSpeed = d.speed;
+  G.aiSpeed = d.speed; G.aiSuperMul = d.superMul ?? 1;
   const order = ['power', 'refinery', 'barracks', 'power', 'factory', 'turret', 'refinery', 'power', 'radar', 'turret', 'flak', 'power', 'airfield', 'turret', 'power', 'turret', 'flak', 'power', 'turret', 'turret'];
   if (d.super) order.splice(14, 0, 'power', 'power', 'super', 'skyshield');
   const st = G.starts[team]; let wet = 0;
@@ -2352,6 +2427,12 @@ let endHook = null;
 function endGame(win, msg) {
   if (G.over) return;
   clearSave();
+  if (win && G.mode !== 'training') {
+    medal('first_win');
+    if (G.mode === 'nuke') medal('nukewar');
+    if (G.mode === 'skirmish' && G.opts && G.opts.diff === 'hard') medal('hard');
+    if (G.mission && G.mission.idx === CAMPAIGN.length - 1) medal('campaign');
+  }
   G.over = true; G.win = win;
   setTimeout(() => {
     if (!G) return;
@@ -2514,7 +2595,7 @@ function updateSupers(dt) {
   for (const b of G.buildings.concat(G.units)) {
     if (b.dead || !b.def.superw || b.built < 1) continue;
     const was = b.charge || 0;
-    if (b.kind === 'unit' || !lowPower(b.team)) b.charge = Math.min(1, was + dt / b.def.superw.charge * (G.teams[b.team].ai ? G.aiSpeed || 1 : 1) * (G.superSpeed || 1));
+    if (b.kind === 'unit' || !lowPower(b.team)) b.charge = Math.min(1, was + dt / b.def.superw.charge * (G.teams[b.team].ai ? (G.aiSpeed || 1) * (G.aiSuperMul ?? 1) : 1) * (G.superSpeed || 1));
     if (b.def.shield) continue;
     if (was < 1 && b.charge >= 1) {
       if (b.team === 0) { toast(`${b.def.superw.icon} ${b.def.superw.name} is ready!`, 3000); say(b.def.superw.name + ' ready'); sfx('built'); }
@@ -2559,7 +2640,7 @@ function launchSuper(b, x, y) {
   const nuke = b.type !== 'stormspire';
   G.superMarks.push({ x, y, t: G.time, team: b.team, dur: nuke ? 7.1 : 7, r: nuke ? 4.6 : 3.4 });
   if (b.team !== 0) { warnT = -99; warnPlayer(nuke ? '☢ Nuclear missile launched!' : '⚠ Enemy super weapon launched!'); toast('🎯 Get your units away from the red circle!', 4000); }
-  else if (nuke) say('Nuclear missile launched');
+  else if (nuke) { say('Nuclear missile launched'); medal('bigboom'); }
 }
 // nuclear missile: flies up out of the silo, arcs across the map, then the big one
 const _updateProjectiles = updateProjectiles;
@@ -2582,7 +2663,7 @@ updateProjectiles = function (dt) {
         sfx('laser'); sfx('bigboom', p.x, p.y);
         G.superMarks = G.superMarks.filter(m => !(m.x === p.tx && m.y === p.ty));
         toast(sh.team === 0 ? '🛡 Our Sky Shield shot down the enemy nuke!' : '🛡 The enemy Sky Shield shot down our nuke!', 3500);
-        if (sh.team === 0) say('Nuke intercepted');
+        if (sh.team === 0) { say('Nuke intercepted'); medal('guardian'); }
         continue;
       }
     }
@@ -2835,12 +2916,13 @@ sfx = function (name, x, y) {
   }
 };
 let sayLast = 0;
-say = function (text) {
+say = function (text, o) {
+  o = o || {};
   if (!AU.settings.voice || !window.speechSynthesis || !text) return;
-  const now = performance.now(); if (now - sayLast < 1500) return; sayLast = now;
+  const now = performance.now(); if (now - sayLast < (o.force ? 400 : 1500)) return; sayLast = now;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.rate = 1.08; u.pitch = .8; u.volume = .8;
+    const u = new SpeechSynthesisUtterance(text); u.rate = o.rate || 1.08; u.pitch = o.pitch || .8; u.volume = .85;
     speechSynthesis.speak(u);
   } catch (e) { }
 };
@@ -2922,7 +3004,7 @@ const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStar
 
 const CAMPAIGN = [
   {
-    title: 'Outpost Strike', map: 'valley', biome: 'temperate', seed: 1101, size: 40, credits: 0,
+    title: 'Outpost Strike', weather: 'clear', map: 'valley', biome: 'temperate', seed: 1101, size: 40, credits: 0,
     story: 'Commander! Warlord Brakk of the Crimson Forge has built a small outpost on our island. He wants our sky crystals! Take your squad and knock that outpost down.',
     goal: 'Destroy all the buildings of the Crimson outpost.',
     tip: 'Tip: press ⚔ Army to pick everyone, then tap an enemy building to attack it.',
@@ -2944,7 +3026,7 @@ const CAMPAIGN = [
     win: 'The outpost is gone! Brakk will not be happy…',
   },
   {
-    title: 'Crystal Rush', map: 'valley', biome: 'desert', seed: 2202, size: 52, credits: 3500,
+    title: 'Crystal Rush', weather: 'clear', map: 'valley', biome: 'desert', seed: 2202, size: 52, credits: 3500,
     story: 'Great work! Now we need credits to build a real army. Set up a base, build a Refinery, and let your Harvesters gather crystal ore. Watch out — Brakk is building a base too.',
     goal: 'Mine 4000 credits of crystal ore.',
     tip: 'Tip: build a Power Plant first, then a Refinery. A Harvester comes free with it!',
@@ -2955,7 +3037,7 @@ const CAMPAIGN = [
     win: 'Our Refineries are humming. Now we can build an army!',
   },
   {
-    title: 'Hold the Line', map: 'pass', biome: 'temperate', seed: 3303, size: 60, credits: 4000,
+    title: 'Hold the Line', map: 'pass', biome: 'temperate', weather: 'rain', seed: 3303, size: 60, credits: 4000,
     story: 'Brakk is angry! His army is coming in waves to take our crystal fields. Build turrets and an army, and hold on until our reinforcements arrive in 8 minutes.',
     goal: 'Survive for 8 minutes.',
     tip: 'Tip: Laser Turrets near your base help a lot. Keep some Rocket Troopers for enemy tanks.',
@@ -2973,7 +3055,7 @@ const CAMPAIGN = [
     win: 'You held the line! Reinforcements have arrived.',
   },
   {
-    title: 'Eyes in the Sky', map: 'twins', biome: 'temperate', seed: 4404, size: 64, credits: 6000, water: .37,
+    title: 'Eyes in the Sky', map: 'twins', biome: 'temperate', weather: 'night', seed: 4404, size: 64, credits: 6000, water: .37,
     story: 'Brakk uses a big Radar to spy on our islands. Our scouts found it across the water. Build an Airfield, or use your hover tanks, and destroy that Radar!',
     goal: 'Destroy the enemy Radar (marked with a red target).',
     tip: 'Tip: cross the bridges, build a Naval Yard for warships, or send jets and drones!',
@@ -2993,7 +3075,7 @@ const CAMPAIGN = [
     win: 'Brakk\'s spy Radar is gone. Now he can\'t see us coming!',
   },
   {
-    title: 'Storm Front', map: 'lagoon', biome: 'arctic', seed: 5505, size: 72, credits: 7000,
+    title: 'Storm Front', map: 'lagoon', biome: 'arctic', weather: 'snow', seed: 5505, size: 72, credits: 7000,
     story: 'This is it, Commander! Brakk has built a Nuclear Silo! Destroy the whole Crimson Forge base before his missile is ready. Build your own Nuclear Silo or Storm Spire to fight back!',
     goal: 'Destroy the entire Crimson Forge base.',
     tip: 'Tip: when the red circle appears, move your units out of it — fast!',
@@ -3001,12 +3083,13 @@ const CAMPAIGN = [
       const [a, b] = G.starts;
       setupBase(0, ...a);
       for (const t of ['power', 'power', 'refinery', 'barracks', 'factory', 'radar']) forceBuild(0, t, a[0] + Math.round((Math.random() - .5) * 8), a[1] + Math.round((Math.random() - .5) * 8));
-      spawnGroup(0, ['pulsetank', 'pulsetank', 'rocketeer', 'rocketeer'], a[0], a[1] + 4, 0);
+      spawnGroup(0, ['pulsetank', 'pulsetank', 'sentinel', 'rocketeer', 'rocketeer'], a[0], a[1] + 4, 0);
+      forceBuild(0, 'skyshield', a[0] + 3, a[1] + 3);
       setupBase(1, ...b);
       for (const t of ['power', 'power', 'power', 'refinery', 'refinery', 'barracks', 'factory', 'radar', 'airfield', 'nukesilo', 'cannonturret', 'cannonturret', 'flak']) forceBuild(1, t, b[0] + Math.round((Math.random() - .5) * 10), b[1] + Math.round((Math.random() - .5) * 10));
-      const silo = G.buildings.find(x => x.type === 'nukesilo'); if (silo) silo.charge = .1;
+      const silo = G.buildings.find(x => x.type === 'nukesilo'); if (silo) silo.charge = 0;
       G.teams[1].credits = 8000;
-      G.ais = [makeAI(1, 'normal')]; G.ais[0].oi = 99; G.ais[0].nextWave = 200;
+      G.ais = [makeAI(1, 'normal')]; G.ais[0].oi = 99; G.ais[0].nextWave = 260; G.aiSuperMul = .45;
     },
     status: () => `🏚 Enemy buildings left: ${nonWallBlds(1).length}`,
     check: () => !teamAlive(1) ? 'win' : !teamAlive(0) ? 'lose' : null,
@@ -3027,9 +3110,9 @@ function startMission(idx) {
   const m = CAMPAIGN[idx];
   $('#briefNo').textContent = `Mission ${idx + 1} of ${CAMPAIGN.length}`;
   $('#briefTitle').textContent = m.title;
-  $('#briefStory').textContent = m.story;
-  $('#briefGoal').textContent = m.goal;
-  $('#briefTip').textContent = m.tip;
+  $('#briefStory').textContent = nameText(m.story);
+  $('#briefGoal').textContent = nameText(m.goal);
+  $('#briefTip').textContent = nameText(m.tip);
   $('#bBriefGo').onclick = () => launchMission(idx);
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   $('#scrBrief').classList.remove('hidden');
@@ -3037,7 +3120,7 @@ function startMission(idx) {
 };
 function launchMission(idx) {
   const m = CAMPAIGN[idx];
-  newGame({ seed: m.seed, faction: 'azure', enemyFaction: 'crimson', w: m.size, h: m.size, credits: m.credits, type: m.map, biome: m.biome });
+  newGame({ seed: m.seed, faction: 'azure', enemyFaction: 'crimson', w: m.size, h: m.size, credits: m.credits, type: m.map, biome: m.biome, weather: m.weather });
   G.mode = 'campaign'; G.mission = { idx, def: m, hint: 0 };
   G.opts = { faction: 'azure' };
   showGameUI();
@@ -3055,6 +3138,7 @@ nextMission = function (go) {
   return true;
 };
 endHook = function () {
+  if (G.tut) return true;
   if (!G.mission) return false;
   const m = G.mission.def;
   const r = m.check();
@@ -3334,6 +3418,7 @@ function buildScene() {
   R3.fogTex.magFilter = THREE.LinearFilter; R3.fogTex.minFilter = THREE.LinearFilter; R3.fogTex.needsUpdate = true;
   R3.uFog.value = R3.fogTex;
   buildTerrainMesh(); buildWater(); buildTrees(); buildGrass(); buildOre(); buildBridges();
+  R3.weatherFx = null; applyWeather();
   R3.objs = new Map(); R3.blds = new Map(); R3.rubbleN = 0;
   R3.dyn = new THREE.Group(); scene.add(R3.dyn);
   R3.fxGroup = new THREE.Group(); scene.add(R3.fxGroup);
@@ -4029,7 +4114,7 @@ function syncFx() {
   R3.bigBooms.sort((a, b) => b[3] - a[3]);
   R3.flashLights.forEach((l, i) => { const bb = R3.bigBooms[i]; if (bb) { l.position.set(bb[0], bb[1], bb[2]); l.intensity = Math.min(40, bb[3] * 1.2); } else l.intensity = 0; });
   for (const f of [...R3.nukes]) if (!f.mesh.userData.used) { R3.scene.remove(f.mesh); f.mesh.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); R3.nukes.delete(f); }
-  R3.hemi.intensity = 1.25 + R3.flashK * 4; R3.sun.intensity = 2.6 + R3.flashK * 6;
+  const lt = R3.lightning || 0; R3.hemi.intensity = (R3.hemiBase ?? .55) + R3.flashK * 4 + lt * 3; R3.sun.intensity = (R3.sunBase ?? 3.1) + R3.flashK * 6 + lt * 2;
 }
 // the big mushroom cloud: real 3D shapes that grow, glow, cool down and fade away
 function lumpy(r, seed) {
@@ -4093,7 +4178,8 @@ function render3D(dt) {
   R3.sun.position.set(tx + SUN_DIR[0] * 30, SUN_DIR[1] * 30, tz + SUN_DIR[2] * 30); R3.sun.target.position.set(tx, 0, tz); R3.sun.target.updateMatrixWorld();
   const sc = R3.sun.shadow.camera, ext = Math.max(14, d * .9);
   if (sc.right !== ext) { sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 80; sc.updateProjectionMatrix(); }
-  R3.scene.fog.near = d * 1.6; R3.scene.fog.far = d * 4.5;
+  R3.scene.fog.near = d * 1.6 * (R3.fogMul || 1); R3.scene.fog.far = d * 4.5 * (R3.fogMul || 1);
+  updateWeather(dt);
   R3.uTime.value = G.time;
   R3.texWaterN.offset.x = G.time * .012; R3.texWaterN.offset.y = G.time * .007;
   R3.skyMesh.position.copy(R3.camera.position);
@@ -4169,6 +4255,14 @@ function renderOverlay() {
       g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
     }
   }
+  if (G.tut) drawTutFlag(g);
+  // veteran stars
+  g.font = 'bold 13px system-ui'; g.textAlign = 'center';
+  for (const u of G.units) {
+    if (u.dead || !u.rank || (u.team !== 0 && !isVisibleTo(u, 0))) continue;
+    const p = projPx(u.x, u.y, unitTop(u)); if (p[2] > 1) continue;
+    g.fillStyle = '#000a'; g.fillText('★'.repeat(u.rank), p[0] + 1, p[1] - 5); g.fillStyle = '#ffd34d'; g.fillText('★'.repeat(u.rank), p[0], p[1] - 6);
+  }
   // health bars
   for (const u of G.units) {
     if (u.dead) continue;
@@ -4228,6 +4322,273 @@ function iconFor(item) {
 }
 
 
+
+// ================================================================ BATCH 1: voices, veterans, medals, training, weather, names, backups
+// ---------------------------------------------------------------- unit voices
+const VOICES = {
+  inf:  { pitch: 1.35, rate: 1.18, select: ['Ready!', 'Yes, sir!', 'Reporting!', 'Standing by!'], move: ['On my way!', 'Moving out!', 'Got it!', 'Right away!'], attack: ['Attack!', 'Charge!', 'Open fire!', 'Get them!'] },
+  veh:  { pitch: .7, rate: 1.05, select: ['Tank ready!', 'Engines running!', 'Armour ready!'], move: ['Rolling out!', 'Moving!', 'Full throttle!'], attack: ['Target locked!', 'Fire!', 'Main gun ready!'] },
+  air:  { pitch: 1.05, rate: 1.2, select: ['Ready for take off!', 'In the air!', 'Pilot ready!'], move: ['Flying there!', 'Roger that!', 'On approach!'], attack: ['Going in!', 'Attack run!', 'Weapons hot!'] },
+  sea:  { pitch: .62, rate: .98, select: ['Aye aye, captain!', 'Ship ready!', 'All hands on deck!'], move: ['Full speed ahead!', 'Setting sail!', 'Anchors up!'], attack: ['Fire the guns!', 'Torpedoes away!', 'Battle stations!'] },
+  harv: { pitch: .9, rate: 1.1, select: ['Harvester here!', 'Ready to dig!'], move: ['Off I go!', 'Heading out!'], attack: ['I only dig crystals!'] },
+};
+let unitSayT = 0;
+function unitSay(u, what) {
+  if (!u || u.team !== 0 || !AU.settings.voice) return;
+  const now = performance.now(); if (now - unitSayT < 900) return; unitSayT = now;
+  const v = VOICES[u.def.harvester ? 'harv' : u.def.inf ? 'inf' : u.def.air ? 'air' : u.def.naval ? 'sea' : 'veh'];
+  const list = v[what]; if (!list) return;
+  say(list[(Math.random() * list.length) | 0], { pitch: v.pitch - (G.teams[0].faction === 'crimson' ? .15 : 0), rate: v.rate, force: true });
+}
+
+// ---------------------------------------------------------------- veterans: units earn stars
+const RANKS = [0, 3, 6, 10];
+function addKill(killer) {
+  if (!killer || killer.kind !== 'unit' || killer.dead) return;
+  killer.kills = (killer.kills || 0) + 1;
+  const r = RANKS.filter(k => killer.kills >= k).length - 1;
+  if (r > (killer.rank || 0)) {
+    killer.rank = r; killer.maxHp = Math.round(killer.maxHp * 1.15); killer.hp = killer.maxHp;
+    addFx('ring', killer.x, killer.y, { col: '#ffd34d' });
+    if (killer.team === 0) { toast(`${'⭐'.repeat(r)} Your ${killer.def.name} got promoted!`, 2500); sfx('built'); if (r === 3) medal('hero'); }
+  }
+}
+
+// ---------------------------------------------------------------- medals
+const MEDALS = [
+  ['recruit', '🎓', 'Recruit', 'Finish the Training mission.'],
+  ['first_win', '🏆', 'First Victory', 'Win any battle.'],
+  ['hard', '😈', 'Hard as Steel', 'Win a Skirmish on Hard.'],
+  ['campaign', '🎖', 'Saviour of the Isles', 'Finish the whole Campaign.'],
+  ['nukewar', '☢', 'Last One Standing', 'Win a Nuclear War.'],
+  ['bigboom', '💥', 'Big Boom', 'Launch a nuclear missile.'],
+  ['guardian', '🛡', 'Sky Guardian', 'Shoot down a nuke with a Sky Shield.'],
+  ['admiral', '⚓', 'Admiral', 'Sink 10 enemy ships.'],
+  ['tankbuster', '🔥', 'Tank Buster', 'Destroy 25 enemy tanks.'],
+  ['ace', '✈', 'Ace Pilot', 'Shoot down 10 enemy aircraft.'],
+  ['hero', '⭐', 'Hero', 'Get a unit to 3 stars.'],
+  ['builder', '🏗', 'Master Builder', 'Have 20 buildings at the same time.'],
+  ['rich', '💎', 'Crystal King', 'Mine 10,000 credits in one battle.'],
+  ['agent', '🕵', 'Secret Agent', 'Use a cheat code.'],
+];
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('steelstorm.' + k)) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('steelstorm.' + k, JSON.stringify(v)); } catch (e) { } },
+};
+function medal(id) {
+  const got = store.get('medals', {});
+  if (got[id]) return;
+  got[id] = Date.now(); store.set('medals', got);
+  const m = MEDALS.find(x => x[0] === id); if (!m) return;
+  toast(`🏅 New medal: ${m[1]} ${m[2]}!`, 4000); sfx('win'); say('New medal! ' + m[2], { force: true });
+}
+function lifeStat(k, n = 1) { const s = store.get('stats', {}); s[k] = (s[k] || 0) + n; store.set('stats', s); return s[k]; }
+function showMedals() {
+  const got = store.get('medals', {});
+  $('#medalList').innerHTML = MEDALS.map(([id, ic, name, desc]) => `<div class="medal ${got[id] ? 'got' : ''}"><span class="mi">${got[id] ? ic : '🔒'}</span><b>${name}</b><small>${desc}</small></div>`).join('');
+  $('#medalCount').textContent = `${Object.keys(got).filter(k => MEDALS.some(m => m[0] === k)).length} of ${MEDALS.length}`;
+  $('#scrMedals').classList.remove('hidden');
+}
+
+// ---------------------------------------------------------------- weather & night
+const WEATHER = { clear: { name: 'Sunny', icon: '☀' }, rain: { name: 'Rain', icon: '🌧' }, snow: { name: 'Snowfall', icon: '🌨' }, night: { name: 'Night', icon: '🌙' } };
+function pickWeather(w, biome) {
+  if (WEATHER[w]) return w;
+  const r = Math.random();
+  if (biome === 'arctic') return r < .45 ? 'snow' : r < .65 ? 'night' : 'clear';
+  if (biome === 'desert') return r < .2 ? 'night' : r < .3 ? 'rain' : 'clear';
+  return r < .25 ? 'rain' : r < .45 ? 'night' : 'clear';
+}
+const SKY = {
+  clear: ['#2f73c9', '#d4e8f4', '#2b5d7e'], rain: ['#55606e', '#9aa6b2', '#3a4652'],
+  snow: ['#8aa0b6', '#dde6ee', '#56687a'], night: ['#02040c', '#16223c', '#050a16'],
+};
+function applyWeather() {
+  const w = G.weather || 'clear', S = SKY[w], u = R3.skyMesh.material.uniforms;
+  u.top.value.set(S[0]); u.hor.value.set(S[1]); u.bot.value.set(S[2]);
+  if (w === 'night') u.sunDir.value.set(.4, -.3, .5).normalize(); else u.sunDir.value.set(...SUN_DIR).normalize();
+  const hz = { rain: '#8e9aa6', snow: '#dbe4ec', night: '#121c30' }[w];
+  if (hz) { R3.scene.fog.color.set(hz); R3.scene.background = R3.scene.fog.color; }
+  const L = { clear: [3.1, .55, 0xfff0d8, 1], rain: [1.1, .55, 0xd6dee8, .55], snow: [1.7, .7, 0xeef4ff, .8], night: [.85, .24, 0x9fb4ff, .3] }[w];
+  R3.sun.intensity = L[0]; R3.sunBase = L[0]; R3.hemi.intensity = L[1]; R3.hemiBase = L[1]; R3.sun.color.setHex(L[2]);
+  R3.scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) if ('envMapIntensity' in m) { m.userData.env0 ??= m.envMapIntensity; m.envMapIntensity = m.userData.env0 * L[3]; } });
+  for (const m of [R3.mBody]) { m.userData.env0 ??= m.envMapIntensity; m.envMapIntensity = m.userData.env0 * L[3]; }
+  R3.fogMul = { rain: .75, snow: .85, night: .9 }[w] || 1;
+  if (R3.weatherFx) { R3.scene.remove(R3.weatherFx); R3.weatherFx = null; }
+  if (w === 'rain' || w === 'snow') R3.weatherFx = makePrecip(w === 'rain');
+  G.lightT = 8 + Math.random() * 10;
+}
+function makePrecip(rain) {
+  const N = rain ? 2200 : 1800, seeds = new Float32Array(N * (rain ? 2 : 1) * 3), ends = new Float32Array(N * (rain ? 2 : 1));
+  for (let i = 0; i < N; i++) {
+    const a = Math.random(), b = Math.random(), c = Math.random();
+    if (rain) { seeds.set([a, b, c, a, b, c], i * 6); ends[i * 2 + 1] = 1; } else { seeds.set([a, b, c], i * 3); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(seeds, 3)); g.setAttribute('aEnd', new THREE.BufferAttribute(ends, 1));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    uniforms: { uTime: R3.uTime, uC: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(34, 14, 34) } },
+    vertexShader: `uniform float uTime; uniform vec3 uC, uBox; attribute float aEnd; varying float vA;
+      void main(){ vec3 b = uBox; vec3 o = uC - b * .5;
+        vec3 p; p.x = o.x + mod(position.x * b.x - o.x + ${rain ? '0.0' : 'sin(uTime * .7 + position.z * 30.0) * 1.2'}, b.x);
+        p.z = o.z + mod(position.z * b.z - o.z, b.z);
+        p.y = mod(position.y * b.y - uTime * ${rain ? '16.0' : '1.3'}, b.y);
+        ${rain ? 'p.y += aEnd * .55; p.x += aEnd * .12;' : ''}
+        vA = smoothstep(0.0, 1.5, p.y);
+        vec4 mv = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
+        ${rain ? '' : 'gl_PointSize = clamp(90.0 / -mv.z, 1.5, 7.0);'} }`,
+    fragmentShader: rain ? `varying float vA; void main(){ gl_FragColor = vec4(.8, .86, .95, .38 * vA); }`
+      : `varying float vA; void main(){ vec2 d = gl_PointCoord - .5; float a = smoothstep(.5, .2, length(d)); gl_FragColor = vec4(1.0, 1.0, 1.0, a * .9 * vA); }`,
+  });
+  const obj = rain ? new THREE.LineSegments(g, mat) : new THREE.Points(g, mat);
+  obj.frustumCulled = false; R3.scene.add(obj); obj.userData.mat = mat;
+  return obj;
+}
+function updateWeather(dt) {
+  if (R3.weatherFx) R3.weatherFx.userData.mat.uniforms.uC.value.set(cam.x / T, 0, cam.y / T);
+  if (G.weather === 'rain') {
+    G.lightT -= dt;
+    if (G.lightT <= 0) { G.lightT = 12 + Math.random() * 18; R3.lightning = 1; setTimeout(() => sfx('thunder'), 300 + Math.random() * 900); }
+  }
+  R3.lightning = Math.max(0, (R3.lightning || 0) - dt * 3);
+}
+
+// ---------------------------------------------------------------- names (Milo can rename everything)
+const NAMES_DEFAULT = { game: 'STEEL STORM', azure: 'Azure Coalition', crimson: 'Crimson Forge', commander: '' };
+function getNames() { return Object.assign({}, NAMES_DEFAULT, store.get('names', {})); }
+function applyNames() {
+  const n = getNames();
+  document.title = n.game.charAt(0) + n.game.slice(1).toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  for (const el of document.querySelectorAll('.gameName')) el.textContent = n.game.toUpperCase();
+  FACTIONS.azure.name = n.azure; FACTIONS.crimson.name = n.crimson;
+  for (const el of document.querySelectorAll('.facName-azure')) el.textContent = n.azure;
+  for (const el of document.querySelectorAll('.facName-crimson')) el.textContent = n.crimson;
+}
+function nameText(s) {
+  const n = getNames();
+  s = s.replace(/Azure Coalition/g, n.azure).replace(/Crimson Forge/g, n.crimson);
+  if (n.commander) s = s.replace(/Commander(?! [A-Z])/g, 'Commander ' + n.commander);
+  return s;
+}
+function showNames() {
+  const n = getNames();
+  for (const k of Object.keys(NAMES_DEFAULT)) $('#nm_' + k).value = n[k];
+  $('#scrNames').classList.remove('hidden');
+}
+function saveNames() {
+  const n = {};
+  for (const k of Object.keys(NAMES_DEFAULT)) { const v = $('#nm_' + k).value.trim().slice(0, 28); n[k] = v || NAMES_DEFAULT[k]; }
+  if (!$('#nm_commander').value.trim()) n.commander = '';
+  store.set('names', n); applyNames(); sfx('built'); toast('✏ Names saved!');
+  $('#scrNames').classList.add('hidden');
+}
+
+// ---------------------------------------------------------------- backups: save everything to a file and load it back
+function exportBackup() {
+  saveGame();
+  const keys = ['save', 'campaign', 'medals', 'stats', 'names', 'audio', 'gfx'], data = { app: 'steelstorm', v: 1, when: new Date().toISOString() };
+  for (const k of keys) { try { const v = localStorage.getItem('steelstorm.' + k); if (v != null) data[k] = v; } catch (e) { } }
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'steel-storm-backup.json';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('📤 Backup file made — keep it somewhere safe!', 3500);
+}
+function importBackup(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (d.app !== 'steelstorm') throw new Error('not ours');
+      for (const k of ['save', 'campaign', 'medals', 'stats', 'names', 'audio', 'gfx']) if (typeof d[k] === 'string') localStorage.setItem('steelstorm.' + k, d[k]);
+      applyNames(); refreshContinue(); toast('📥 Backup loaded!', 3000); sfx('built');
+      $('#scrBackup').classList.add('hidden');
+    } catch (e) { toast('❌ That file is not a Steel Storm backup', 3000); sfx('error'); }
+  };
+  rd.readAsText(file);
+}
+
+// ---------------------------------------------------------------- training mission with General Nova
+const TUT = [
+  { say: "Hi Commander! I'm General Nova. Tap your tank to pick it.", ptr: () => getEnt(G.tut.tank), done: () => G.sel.has(G.tut.tank) },
+  { say: 'Great! Now tap the green flag to drive your tank there.', ptr: () => ({ x: G.tut.flag[0], y: G.tut.flag[1] }), done: () => { const t = getEnt(G.tut.tank); return t && dist(t.x, t.y, G.tut.flag[0], G.tut.flag[1]) < T * 1.6; } },
+  { say: 'Drag the map with one finger to look around.', done: () => dist(cam.x, cam.y, G.tut.cam0[0], G.tut.cam0[1]) > T * 4 },
+  { say: 'Pinch with two fingers to zoom in and out. With a mouse, use the wheel.', done: () => Math.abs(cam.z - G.tut.z0) / G.tut.z0 > .15 },
+  { say: 'Tap the Army button to pick your whole army.', ptr: () => '#bArmy', done: () => selUnits().length >= 4 },
+  { say: "There's an enemy turret! Tap it to attack it.", ptr: () => getEnt(G.tut.turret), done: () => !getEnt(G.tut.turret) },
+  { say: "Brilliant! Now let's build. Open the build menu and tap Power Plant.", ptr: () => tutItem('bld', 'power'), done: () => place.type === 'power' || teamBlds(0, 'power').length > 0 },
+  { say: 'Tap a green spot near your base, then press the tick to build it.', ptr: () => place.has ? '#bPlaceOk' : null, done: () => teamBlds(0, 'power').length > 0 },
+  { say: 'Wait for it to finish, then build a Refinery. It comes with a free Harvester!', ptr: () => hasBld(0, 'power') && !place.type ? tutItem('bld', 'refinery') : place.has ? '#bPlaceOk' : null, done: () => hasBld(0, 'refinery') },
+  { say: 'The Harvester collects crystals to earn money. Now build Barracks.', ptr: () => !place.type ? tutItem('bld', 'barracks') : place.has ? '#bPlaceOk' : null, done: () => hasBld(0, 'barracks') },
+  { say: 'Open the Troops tab and train a Trooper.', ptr: () => tutItem('inf', 'trooper'), done: () => G.teams[0].stats.made >= 1 },
+  { say: "You did it! You're ready for real battles, Commander!", done: () => G.tut.stepT > 4 },
+];
+function tutItem(tab, key) {
+  if ($('#side').classList.contains('hidden')) return '#bBuild';
+  if (sideTab !== tab) return `#tabs button[data-tab="${tab}"]`;
+  return `#items .item[data-key="${key}"]`;
+}
+function startTraining() {
+  newGame({ seed: 777, faction: 'azure', enemyFaction: 'crimson', w: 40, h: 40, credits: 4000, type: 'valley', biome: 'temperate', weather: 'clear' });
+  G.mode = 'training'; G.opts = { faction: 'azure' };
+  showGameUI();
+  const [a, b] = G.starts;
+  setupBase(0, a[0], a[1], false);
+  const tank = spawnGroup(0, ['pulsetank'], a[0] + 2, a[1] + 3, 0)[0];
+  spawnGroup(0, ['trooper', 'trooper', 'rocketeer', 'rocketeer'], a[0] - 2, a[1] + 3, 0);
+  const tp = toward(a, b, 16), turret = forceBuild(1, 'cannonturret', tp[0], tp[1]);
+  turret.hp = turret.maxHp = 260;
+  forceBuild(1, 'hq', b[0] - 1, b[1] - 1);
+  for (let y = turret.ty - 3; y <= turret.ty + 3; y++) for (let x = turret.tx - 3; x <= turret.tx + 3; x++) if (x >= 0 && y >= 0 && x < G.W && y < G.H) G.explored[y * G.W + x] = 1;
+  const f = nearestFree(Math.round(a[0] + (tp[0] - a[0]) * .28), Math.round(a[1] + (tp[1] - a[1]) * .28) + 1, MOVE_MASK.ground, 6);
+  G.tut = { step: -1, tank: tank.id, turret: turret.id, flag: [f[0] * T + T / 2, f[1] * T + T / 2], cam0: [cam.x, cam.y], z0: cam.z, stepT: 0 };
+  G.ais = []; setSideOpen(false);
+  updatePower(); updateVision();
+  $('#tut').classList.remove('hidden');
+  nextTutStep();
+}
+function nextTutStep() {
+  const t = G.tut; t.step++; t.stepT = 0;
+  if (t.step >= TUT.length) { $('#tut').classList.add('hidden'); $('#tutPtr').classList.add('hidden'); medal('recruit'); endGame(true, 'Training complete! Try the Campaign or a Skirmish next.'); return; }
+  if (TUT[t.step].say.includes('look around')) { t.cam0 = [cam.x, cam.y]; }
+  if (TUT[t.step].say.includes('zoom')) t.z0 = cam.z;
+  $('#tutText').textContent = nameText(TUT[t.step].say);
+  $('#tutStep').textContent = `${t.step + 1} / ${TUT.length}`;
+  say(TUT[t.step].say, { force: true, pitch: 1.05 });
+  sfx('ready');
+}
+function updateTutorial(dt) {
+  const t = G && G.tut; if (!t || G.over) return;
+  t.stepT += dt;
+  const st = TUT[t.step]; if (!st) return;
+  if (st.done()) { nextTutStep(); return; }
+}
+function updateTutPtr() {
+  const el = $('#tutPtr'), t = G && G.tut;
+  if (!t || G.over || !TUT[t.step] || !TUT[t.step].ptr) { el.classList.add('hidden'); return; }
+  const target = TUT[t.step].ptr();
+  let x, y;
+  if (!target) { el.classList.add('hidden'); return; }
+  if (typeof target === 'string') {
+    const e = document.querySelector(target); if (!e || !e.offsetParent) { el.classList.add('hidden'); return; }
+    const r = e.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top;
+  } else {
+    const p = projPx(target.x, target.y, target.kind ? (target.kind === 'unit' ? unitTop(target) : bldHeight(target.type) + .3) : .6);
+    if (p[2] > 1) { el.classList.add('hidden'); return; }
+    x = p[0]; y = p[1];
+  }
+  el.classList.remove('hidden');
+  el.style.left = x + 'px'; el.style.top = (y - 6 + Math.sin(performance.now() / 180) * 6) + 'px';
+}
+function drawTutFlag(g) {
+  const t = G.tut; if (!t || t.step !== 1) return;
+  const p = projPx(t.flag[0], t.flag[1], 0), q = projPx(t.flag[0], t.flag[1], 1.4);
+  g.strokeStyle = '#7dffa8'; g.lineWidth = 2; groundCircle(g, t.flag[0], t.flag[1], .7, .05, 24); g.stroke();
+  g.strokeStyle = '#eee'; g.lineWidth = 3; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke();
+  g.fillStyle = '#3dff7a'; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] + 26, q[1] + 9); g.lineTo(q[0], q[1] + 18); g.fill();
+}
+
 // ---------------------------------------------------------------- saving & continuing
 // The battle is saved on this device every few seconds, and whenever the game is hidden or closed.
 const SAVE_KEY = 'steelstorm.save';
@@ -4235,7 +4596,7 @@ function b64(arr) { const u8 = new Uint8Array(arr.buffer, arr.byteOffset, arr.by
 function unb64(str, Type) { const s = atob(str), u8 = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i); return new Type(u8.buffer); }
 function strip(e) { const o = {}; for (const k in e) if (k !== 'def') o[k] = e[k]; return o; }
 function saveGame() {
-  if (!G || G.over) return false;
+  if (!G || G.over || G.tut) return false;
   try {
     const d = {
       v: 1, W: G.W, H: G.H, ter: b64(G.ter), ore: b64(G.ore), oreMax: b64(G.oreMax), explored: G.explored ? b64(G.explored) : null,
@@ -4246,7 +4607,7 @@ function saveGame() {
       nextId: G.nextId, teams: G.teams, time: G.time, mode: G.mode, opts: G.opts,
       ais: G.ais.map(a => Object.assign({}, a, { wave: [...a.wave], defenders: [...(a.defenders || [])] })),
       mission: G.mission ? { idx: G.mission.idx, hint: G.mission.hint } : null,
-      objTarget: G.objTarget, superSpeed: G.superSpeed, aiSpeed: G.aiSpeed, cheatFast: G.cheatFast, noFog: G.noFog,
+      objTarget: G.objTarget, superSpeed: G.superSpeed, aiSpeed: G.aiSpeed, aiSuperMul: G.aiSuperMul, cheatFast: G.cheatFast, noFog: G.noFog, weather: G.weather,
       cam: { x: cam.x, y: cam.y, z: cam.z }, savedAt: Date.now(),
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(d));
@@ -4263,7 +4624,7 @@ function resumeGame() {
     block: new Uint8Array(W * H), occ: new Int32Array(W * H),
     units: [], buildings: [], rubble: d.rubble || [], rad: d.rad || [], storms: d.storms || [], superMarks: d.superMarks || [], pings: [], proj: d.proj || [], fx: [], decals: [], byId: new Map(),
     nextId: d.nextId, teams: d.teams, ais: [], time: d.time, sel: new Set(), over: false, paused: false, mode: d.mode, opts: d.opts,
-    objTarget: d.objTarget, superSpeed: d.superSpeed, aiSpeed: d.aiSpeed, cheatFast: d.cheatFast, noFog: d.noFog,
+    objTarget: d.objTarget, superSpeed: d.superSpeed, aiSpeed: d.aiSpeed, aiSuperMul: d.aiSuperMul, cheatFast: d.cheatFast, noFog: d.noFog, weather: d.weather || 'clear',
   };
   for (let i = 0; i < W * H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
   for (const u of d.units) { if (!UNITS[u.type]) continue; u.def = UNITS[u.type]; G.units.push(u); G.byId.set(u.id, u); }
@@ -4308,7 +4669,7 @@ function setupBase(team, sx, sy, startUnits = true) {
   return hq;
 }
 function startSkirmish(opts) {
-  newGame({ seed: opts.seed || ((Math.random() * 1e6) | 0), faction: opts.faction, w: opts.size || 64, h: opts.size || 64, credits: 5000, type: opts.type, biome: opts.biome });
+  newGame({ seed: opts.seed || ((Math.random() * 1e6) | 0), faction: opts.faction, w: opts.size || 64, h: opts.size || 64, credits: 5000, type: opts.type, biome: opts.biome, weather: opts.weather });
   G.mode = 'skirmish';
   setupBase(0, G.starts[0][0], G.starts[0][1]);
   setupBase(1, G.starts[1][0], G.starts[1][1]);
@@ -4317,7 +4678,7 @@ function startSkirmish(opts) {
   if (opts.mode === 'nuke') setupNuclearWar();
   if (startHook) startHook(opts);
   showGameUI();
-  toast(`${MAP_TYPES[G.mapType].icon} ${MAP_TYPES[G.mapType].name} · ${BIOMES[G.biome].icon} ${BIOMES[G.biome].name}`, 3500);
+  toast(`${MAP_TYPES[G.mapType].icon} ${MAP_TYPES[G.mapType].name} · ${BIOMES[G.biome].icon} ${BIOMES[G.biome].name} · ${WEATHER[G.weather].icon} ${WEATHER[G.weather].name}`, 3500);
   if (opts.mode === 'nuke') { toast('☢ NUCLEAR WAR! Both sides have nukes. Build Sky Shields to stop them!', 5000); say('Nuclear war'); }
   else toast('Build a Power Plant, then a Refinery! 🔨', 4000);
 }
@@ -4337,7 +4698,7 @@ function tryCheat(code) {
   if (!G || !code) return '';
   const f = CHEATS[code];
   if (!f) { sfx('error'); return '❌ Unknown code. Try MONEY, RICH, FAST, NUKE, REVEAL, POWER or HEAL'; }
-  const msg = f(); sfx('coin'); sfx('built'); updateHUD(); refreshSide(true); toast(msg, 3000);
+  const msg = f(); medal('agent'); sfx('coin'); sfx('built'); updateHUD(); refreshSide(true); toast(msg, 3000);
   return msg;
 }
 // both sides start with a big base, a Nuclear Silo and a Sky Shield; nukes charge twice as fast
@@ -4348,7 +4709,7 @@ function setupNuclearWar() {
     G.teams[team].credits = 10000;
     for (const t of ['power', 'power', 'power', 'power', 'power', 'refinery', 'barracks', 'factory', 'radar', 'nukesilo', 'skyshield', team ? 'cannonturret' : null].filter(Boolean)) {
       const b = forceBuild(team, t === 'cannonturret' ? aiTurretType(team) : t, sx + Math.round((Math.random() - .5) * 9), sy + Math.round((Math.random() - .5) * 9));
-      if (b && b.type === 'nukesilo') b.charge = .2;
+      if (b && b.type === 'nukesilo') b.charge = team ? 0 : .25;
     }
   }
   const ai = G.ais[0];
@@ -4373,8 +4734,10 @@ function boot() {
   cv = $('#game'); ctx = cv.getContext('2d');
   window.addEventListener('resize', resize);
   resize(); setupInput();
-  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction, diff: menuDiff, size: menuSize, type: menuMap, biome: menuBiome, mode: menuMode }); };
+  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction, diff: menuDiff, size: menuSize, type: menuMap, biome: menuBiome, weather: menuWeather, mode: menuMode }); };
   $('#mapRow').innerHTML = `<button class="opt on" data-map="random">🎲 Random<small>A surprise every time</small></button>` + Object.entries(MAP_TYPES).map(([k, m]) => `<button class="opt" data-map="${k}">${m.icon} ${m.name}<small>${m.desc}</small></button>`).join('');
+  $('#weatherRow').innerHTML = `<button class="opt on" data-weather="random">🎲 Random</button>` + Object.entries(WEATHER).map(([k, w]) => `<button class="opt" data-weather="${k}">${w.icon} ${w.name}</button>`).join('');
+  for (const o of document.querySelectorAll('[data-weather]')) o.onclick = () => { menuWeather = o.dataset.weather; for (const q of document.querySelectorAll('[data-weather]')) q.classList.toggle('on', q === o); sfx('click'); };
   $('#biomeRow').innerHTML = `<button class="opt on" data-biome="random">🎲 Random</button>` + Object.entries(BIOMES).map(([k, b]) => `<button class="opt" data-biome="${k}">${b.icon} ${b.name}</button>`).join('');
   for (const o of document.querySelectorAll('[data-map]')) o.onclick = () => { menuMap = o.dataset.map; for (const q of document.querySelectorAll('[data-map]')) q.classList.toggle('on', q === o); sfx('click'); };
   for (const o of document.querySelectorAll('[data-biome]')) o.onclick = () => { menuBiome = o.dataset.biome; for (const q of document.querySelectorAll('[data-biome]')) q.classList.toggle('on', q === o); sfx('click'); };
@@ -4383,7 +4746,7 @@ function boot() {
   $('#bNukeWar').onclick = () => { sfx('click'); setMode_('nuke'); $('#scrSkirmish').classList.remove('hidden'); };
   for (const o of document.querySelectorAll('[data-diff]')) o.onclick = () => { menuDiff = o.dataset.diff; for (const p of document.querySelectorAll('[data-diff]')) p.classList.toggle('on', p === o); sfx('click'); };
   for (const o of document.querySelectorAll('[data-size]')) o.onclick = () => { menuSize = +o.dataset.size; for (const p of document.querySelectorAll('[data-size]')) p.classList.toggle('on', p === o); sfx('click'); };
-  $('#bAgain').onclick = () => { $('#scrEnd').classList.add('hidden'); if (G && G.mission) startMission(G.mission.idx); else startSkirmish(G ? G.opts : { faction: menuFaction, diff: menuDiff, size: menuSize }); };
+  $('#bAgain').onclick = () => { $('#scrEnd').classList.add('hidden'); if (G && G.mode === 'training') startTraining(); else if (G && G.mission) startMission(G.mission.idx); else startSkirmish(G ? G.opts : { faction: menuFaction, diff: menuDiff, size: menuSize }); };
   $('#bEndMenu').onclick = () => goMenu();
   $('#bNext').onclick = () => { $('#scrEnd').classList.add('hidden'); nextMission(true); };
   for (const o of document.querySelectorAll('[data-fac]')) o.onclick = () => { menuFaction = o.dataset.fac; for (const p of document.querySelectorAll('[data-fac]')) p.classList.toggle('on', p === o); sfx('click'); };
@@ -4400,6 +4763,21 @@ function boot() {
   setGfx(GFX.high);
   $('#bContinue').onclick = () => { sfx('click'); if (!resumeGame()) { toast('Sorry, the saved battle could not be loaded'); refreshContinue(); } };
   refreshContinue();
+  $('#bTraining').onclick = () => { sfx('click'); startTraining(); };
+  $('#bTutSkip').onclick = () => { $('#tut').classList.add('hidden'); $('#tutPtr').classList.add('hidden'); if (G) G.tut = null; goMenu(); };
+  $('#bMedals').onclick = () => { sfx('click'); showMedals(); };
+  $('#bMedalsBack').onclick = () => $('#scrMedals').classList.add('hidden');
+  $('#bNames').onclick = () => { sfx('click'); showNames(); };
+  $('#bNamesSave').onclick = saveNames;
+  $('#bNamesReset').onclick = () => { for (const k of Object.keys(NAMES_DEFAULT)) $('#nm_' + k).value = NAMES_DEFAULT[k]; };
+  $('#bNamesBack').onclick = () => $('#scrNames').classList.add('hidden');
+  for (const k of Object.keys(NAMES_DEFAULT)) { const el = $('#nm_' + k); el.addEventListener('keydown', e => e.stopPropagation()); el.addEventListener('keyup', e => e.stopPropagation()); }
+  $('#bBackup').onclick = () => { sfx('click'); $('#scrBackup').classList.remove('hidden'); };
+  $('#bBackupBack').onclick = () => $('#scrBackup').classList.add('hidden');
+  $('#bExport').onclick = exportBackup;
+  $('#bImport').onclick = () => $('#importFile').click();
+  $('#importFile').onchange = e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; };
+  applyNames();
   $('#bCampaign').onclick = () => { sfx('click'); showCampaign(); };
   $('#bSkirmish').onclick = () => { sfx('click'); for (const p of document.querySelectorAll('[data-mode]')) p.classList.toggle('on', p.dataset.mode === 'normal'); menuMode = 'normal'; $('#scrSkirmish').classList.remove('hidden'); };
   $('#bSkBack').onclick = () => { $('#scrSkirmish').classList.add('hidden'); };
@@ -4435,9 +4813,10 @@ async function start3D() {
   } catch (e) { console.error(e); $('#scrTitle .sub').textContent = 'Sorry — this device could not start the 3D engine.'; }
   boot();
 }
-let menuFaction = 'azure', menuDiff = 'normal', menuSize = 64, menuMap = 'random', menuBiome = 'random', menuMode = 'normal';
+let menuFaction = 'azure', menuDiff = 'normal', menuSize = 64, menuMap = 'random', menuBiome = 'random', menuWeather = 'random', menuMode = 'normal';
 function goMenu() {
   saveGame();
+  $('#tut').classList.add('hidden'); $('#tutPtr').classList.add('hidden');
   G = null; if (music) music.stop(); superAim = null;
   $('#mini').classList.add('hidden'); $('#bSuper').classList.add('hidden'); $('#obj').classList.add('hidden');
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
