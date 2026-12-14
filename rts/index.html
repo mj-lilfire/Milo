@@ -165,6 +165,9 @@ body.sideOpen #obj{margin-left:-106px}
 @media (max-aspect-ratio:1/1){ body.sideOpen #obj{margin-left:0} }
 @media (min-aspect-ratio:1/1) and (max-height:500px){ body.sideOpen #obj{margin-left:-84px} }
 .big.nukebtn{background:linear-gradient(180deg,#8a6a00,#5a3d00);border-color:var(--gold)}
+.cheat{display:flex;gap:8px;margin-top:10px}
+.cheat input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--ui2);color:var(--txt);font:inherit;font-size:17px;padding:0 12px;text-transform:uppercase;touch-action:manipulation}
+.cheat .btn{height:44px}
 </style>
 </head>
 <body>
@@ -337,6 +340,8 @@ body.sideOpen #obj{margin-left:-106px}
       <button class="opt" id="set_voice">🗣 Voice</button>
     </div>
     <div class="row" style="margin-top:8px"><button class="opt on" id="set_gfx">✨ Graphics: High</button></div>
+    <div class="cheat"><input id="cheatIn" placeholder="🔑 Cheat code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="bCheat">OK</button></div>
+    <div class="sub" id="cheatMsg" style="margin:4px 0 0;min-height:18px"></div>
     <button class="big" id="bHow2">❓ How to Play</button>
     <button class="big" id="bQuit">⟲ Main Menu</button>
   </div>
@@ -1449,6 +1454,7 @@ function setMode(m) {
 }
 function togglePause(force) {
   if (!G || G.over) return;
+  const cm = $('#cheatMsg'); if (cm) cm.textContent = '';
   G.paused = force ?? !G.paused;
   $('#scrPause').classList.toggle('hidden', !G.paused);
 }
@@ -1612,7 +1618,7 @@ function placeBuilding(team, type, tx, ty) {
 
 // ---------------------------------------------------------------- power
 function updatePower() {
-  for (const t of G.teams) { t.powerMade = 0; t.powerUsed = 0; }
+  for (const t of G.teams) { t.powerMade = t.cheatPower ? 9999 : 0; t.powerUsed = 0; }
   for (const b of G.buildings) {
     if (b.dead || b.built < 1) continue;
     const t = G.teams[b.team], p = b.def.power;
@@ -1657,7 +1663,7 @@ function updateProduction(team, dt) {
     const prods = producerOf(team, cat);
     if (!prods.length) continue;
     const def = UNITS[q[0]];
-    t.prog[cat] += dt / def.time * powerFactor(team) * (1 + .5 * (prods.length - 1)) * (t.ai ? G.aiSpeed || 1 : 1);
+    t.prog[cat] += dt / def.time * powerFactor(team) * (1 + .5 * (prods.length - 1)) * (t.ai ? G.aiSpeed || 1 : 1) * (team === 0 && G.cheatFast ? 10 : 1);
     if (t.prog[cat] >= 1) {
       // pick the producer closest to its rally point (or the first)
       const b = prods[0];
@@ -1827,7 +1833,7 @@ function edgePoint(b, u) { // closest walkable point just outside a building
 function updateBuilding(b, dt) {
   const def = b.def;
   if (b.built < 1) {
-    const rate = dt / def.time * powerFactor(b.team) * (G.teams[b.team].ai ? G.aiSpeed || 1 : 1) * (lowPower(b.team) ? 1 : 1);
+    const rate = dt / def.time * powerFactor(b.team) * (G.teams[b.team].ai ? G.aiSpeed || 1 : 1) * (b.team === 0 && G.cheatFast ? 10 : 1);
     b.built = Math.min(1, b.built + rate);
     b.hp = Math.min(b.maxHp, b.hp + def.hp * .9 * rate);
     if (b.built >= 1) onBuilt(b);
@@ -4153,6 +4159,24 @@ function startSkirmish(opts) {
   else toast('Build a Power Plant, then a Refinery! 🔨', 4000);
 }
 let startHook = null;
+// cheat codes for testing (type them in the pause menu)
+const CHEATS = {
+  MONEY:  () => { G.teams[0].credits += 10000; return '💰 +10,000 credits!'; },
+  RICH:   () => { G.teams[0].credits += 100000; return '💰 +100,000 credits! You are rich!'; },
+  NUKE:   () => { let n = 0; for (const b of superBlds(0)) { b.charge = 1; n++; } return n ? '☢ Super weapons fully charged!' : 'Build a Nuclear Silo, Storm Spire or missile sub first.'; },
+  FAST:   () => { G.cheatFast = !G.cheatFast; return G.cheatFast ? '⚡ Super-fast building is ON' : '⚡ Super-fast building is OFF'; },
+  REVEAL: () => { G.noFog = !G.noFog; updateVision(); return G.noFog ? '🗺 Whole map revealed' : '🌫 Fog of war is back'; },
+  POWER:  () => { for (const t of [0]) G.teams[t].cheatPower = true; return '⚡ Free power for your base'; },
+  HEAL:   () => { for (const e of G.units.concat(G.buildings)) if (e.team === 0 && !e.dead) e.hp = e.maxHp; return '🔧 Everything repaired!'; },
+};
+function tryCheat(code) {
+  code = (code || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!G || !code) return '';
+  const f = CHEATS[code];
+  if (!f) { sfx('error'); return '❌ Unknown code. Try MONEY, RICH, FAST, NUKE, REVEAL, POWER or HEAL'; }
+  const msg = f(); sfx('coin'); sfx('built'); updateHUD(); refreshSide(true); toast(msg, 3000);
+  return msg;
+}
 // both sides start with a big base, a Nuclear Silo and a Sky Shield; nukes charge twice as fast
 function setupNuclearWar() {
   G.mode = 'nuke'; G.superSpeed = 2;
@@ -4202,6 +4226,10 @@ function boot() {
   for (const k of ['sfx', 'music', 'voice']) $('#set_' + k).onclick = () => { AU.settings[k] = !AU.settings[k]; applyAudioSettings(); if (k === 'music' && music) { if (AU.settings.music) music.start(); } sfx('click'); };
   applyAudioSettings();
   $('#bSuper').onclick = superClick;
+  const doCheat = () => { $('#cheatMsg').textContent = tryCheat($('#cheatIn').value); $('#cheatIn').value = ''; };
+  $('#bCheat').onclick = doCheat;
+  $('#cheatIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') doCheat(); });
+  $('#cheatIn').addEventListener('keyup', e => e.stopPropagation());
   $('#set_gfx').onclick = () => { setGfx(!GFX.high); sfx('click'); };
   setGfx(GFX.high);
   $('#bCampaign').onclick = () => { sfx('click'); showCampaign(); };
