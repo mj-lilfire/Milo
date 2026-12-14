@@ -49,7 +49,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .big:active{transform:scale(.97)}
 .big.go{background:linear-gradient(180deg,#2e9b5d,#1b6b3d);border-color:#5ee59a}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.opt{flex:1;min-width:120px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--ui2);cursor:pointer;font-weight:700}
+.opt{flex:1;min-width:90px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--ui2);cursor:pointer;font-weight:700}
 .opt.on{border-color:var(--acc);background:#1d3d66}
 .opt small{display:block;color:var(--dim);font-weight:500;font-size:12px;margin-top:4px}
 h2{margin:6px 0 12px}
@@ -94,7 +94,7 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
 /* landscape: menu on the right */
 @media (min-aspect-ratio:1/1){
  #side{right:0;top:calc(var(--sat) + 54px);bottom:0;width:calc(212px + var(--sar));padding:6px calc(6px + var(--sar)) calc(6px + var(--sab)) 6px;flex-direction:column;gap:6px;border-radius:14px 0 0 0;border-right:0;border-bottom:0}
- #items{grid-template-columns:1fr 1fr;flex:1}
+ #items{grid-template-columns:1fr 1fr;grid-auto-rows:max-content;flex:1}
  body.sideOpen #placeBar{left:calc(50% - 106px)}
  body.sideOpen #toast{left:calc(50% - 106px)}
 }
@@ -129,6 +129,19 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
 #endStats span{font-size:12px;color:var(--dim)}
 .title.win{background:linear-gradient(180deg,#fff,#ffd34d 60%,#ff9d2e);-webkit-background-clip:text;background-clip:text}
 .title.lose{background:linear-gradient(180deg,#fff,#ff8a7a 60%,#b02a20);-webkit-background-clip:text;background-clip:text}
+#scrHow,#scrCredits{z-index:25}
+#mini{position:fixed;z-index:4;left:calc(var(--sal) + 8px);top:calc(var(--sat) + 54px);width:150px;height:150px;border-radius:12px;overflow:hidden;border:2px solid var(--line);box-shadow:0 2px 10px #000a;background:#05080f}
+#miniC{width:100%;height:100%;display:block;touch-action:none}
+#bSuper span{font-size:13px}
+#bSuper.ready{background:#7a5a00;border-color:var(--gold);animation:pulse 1s infinite}
+#bSuper.on{background:#7a1d1d;border-color:var(--bad)}
+@keyframes pulse{50%{box-shadow:0 0 16px var(--gold)}}
+.how{max-width:860px;text-align:left}
+.how h2{text-align:center}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.hgrid div{background:var(--ui2);border-radius:12px;padding:10px;font-size:14px;line-height:1.35}
+.hgrid b{display:block;font-size:16px;margin-bottom:3px}
+ @media (max-width:500px),(max-height:500px){ #toast div{font-size:12px;padding:4px 8px} #mini{width:104px;height:104px;top:calc(var(--sat) + 46px)} }
 </style>
 </head>
 <body>
@@ -138,6 +151,7 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
   <button class="btn" id="bMenu" title="Menu">☰</button>
   <div class="chip" id="credits">💰<span class="v" id="cr">0</span></div>
   <div class="chip" id="powerChip" title="Power">⚡<div id="powerBar"><div id="powerFill"></div></div></div>
+  <button class="btn hidden" id="bSuper" title="Super weapon"></button>
   <div class="spacer"></div>
   <button class="btn" id="bMode" title="Finger drag: pan the map or draw a selection box">✋<span class="lbl">Pan</span></button>
   <button class="btn" id="bArmy" title="Select whole army">⚔<span class="lbl">Army</span></button>
@@ -153,6 +167,7 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
   <button class="btn" id="bPlaceCancel">✕</button>
 </div>
 <div id="toast"></div>
+<div id="mini" class="hidden"><canvas id="miniC" width="320" height="320"></canvas></div>
 <div id="selPanel" class="hidden">
   <div class="chip" id="selInfo"></div>
   <button class="btn" id="bStop">■ <span class="lbl">Stop</span></button>
@@ -183,6 +198,10 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
       <button class="opt" data-size="80">Large</button>
     </div>
     <button class="big go" id="bPlay">▶ Play Skirmish</button>
+    <div class="row">
+      <button class="big" style="flex:1" id="bHow">❓ How to Play</button>
+      <button class="big" style="flex:1" id="bCredits">⭐ Credits</button>
+    </div>
     <div class="credit">Game idea &amp; design: <b>Milo James</b></div>
   </div>
 </div>
@@ -198,10 +217,52 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
   </div>
 </div>
 
+<div id="scrHow" class="screen hidden">
+  <div class="card how">
+    <h2>❓ How to Play</h2>
+    <div class="hgrid">
+      <div><b>🎯 The goal</b>Build a strong base, make an army and destroy every enemy building!</div>
+      <div><b>👆 Pick units</b>Tap one of your units to pick it. Tap it twice quickly to pick all units of that kind. Press <i>⚔ Army</i> to pick your whole army.</div>
+      <div><b>⬚ Pick many</b>Press <i>✋ Pan</i> to switch to <i>⬚ Select</i> mode, then drag a box around units. With a mouse, just drag.</div>
+      <div><b>🚩 Move &amp; attack</b>With units picked, tap the ground to move there. Tap an enemy to attack it!</div>
+      <div><b>🗺 Look around</b>Drag the map with one finger. Pinch with two fingers (or use the mouse wheel) to zoom.</div>
+      <div><b>🔨 Build</b>Open the build menu, tap a building, then tap the map near your base and press ✓. Green means OK, red means no.</div>
+      <div><b>💰 Credits</b>Harvesters collect shiny crystal ore and drive it to your Refinery. That gives you credits to spend.</div>
+      <div><b>⚡ Power</b>Power Plants make power. If the ⚡ bar turns red, everything gets slow — build another Power Plant!</div>
+      <div><b>🏭 Make an army</b>Barracks train soldiers, the War Factory builds tanks, the Airfield builds aircraft. Tap a unit to add it to the queue, tap ✕ to cancel.</div>
+      <div><b>✊ Beat the enemy</b>Soldiers beat soldiers. Rockets and tanks beat tanks. Rockets and Flak shoot down aircraft. Mix your army!</div>
+      <div><b>🌫 Fog</b>You can only see near your own units and buildings. Send a fast scout to find the enemy base.</div>
+      <div><b>📡 Radar</b>Build a Radar to get the mini-map. Tap the mini-map to jump there.</div>
+      <div><b>⛈ Super weapon</b>Build a Storm Spire or Meteor Silo. When it is charged, press its button and tap where to strike!</div>
+      <div><b>🔧 Repair &amp; sell</b>Tap one of your buildings to repair or sell it. Tap a factory, then the ground, to set where new units go.</div>
+    </div>
+    <button class="big go" id="bHowBack">👍 Got it!</button>
+  </div>
+</div>
+
+<div id="scrCredits" class="screen hidden">
+  <div class="card">
+    <h1 class="title" style="font-size:40px">STEEL STORM</h1>
+    <h3>Game idea &amp; design</h3>
+    <div style="font-size:26px;font-weight:900;color:var(--gold)">Milo James</div>
+    <h3>Programming, art &amp; music</h3>
+    <div>Made together with Claude, an AI helper</div>
+    <h3>Made with</h3>
+    <div class="sub">Every picture, sound and song is created live in your web browser — no downloads!</div>
+    <button class="big go" id="bCredBack">◀ Back</button>
+  </div>
+</div>
+
 <div id="scrPause" class="screen dim hidden">
   <div class="card">
     <h2>Paused</h2>
     <button class="big go" id="bResume">▶ Keep Playing</button>
+    <div class="row">
+      <button class="opt" id="set_music">🎵 Music</button>
+      <button class="opt" id="set_sfx">🔊 Sounds</button>
+      <button class="opt" id="set_voice">🗣 Voice</button>
+    </div>
+    <button class="big" id="bHow2">❓ How to Play</button>
     <button class="big" id="bQuit">⟲ Main Menu</button>
   </div>
 </div>
@@ -495,7 +556,7 @@ function newGame(opts) {
   G = {
     W: map.W, H: map.H, ter: map.ter, ore: map.ore, oreMax: map.oreMax, starts: map.starts, seed: map.seed,
     block: new Uint8Array(map.W * map.H), occ: new Int32Array(map.W * map.H),
-    units: [], buildings: [], rubble: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
+    units: [], buildings: [], rubble: [], storms: [], superMarks: [], pings: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
     teams: [], ais: [], time: 0, sel: new Set(), over: false, paused: false,
   };
   for (let i = 0; i < G.W * G.H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
@@ -506,6 +567,7 @@ function newGame(opts) {
   for (const t of G.teams) { t.queues = { inf: [], veh: [], air: [] }; t.stats = { made: 0, kills: 0, bkills: 0, lost: 0 }; t.prog = { inf: 0, veh: 0, air: 0 }; t.earned = 0; const f = FACTIONS[t.faction]; t.color = f.color; t.dark = f.dark; t.light = f.light; t.glow = f.glow; }
   terrainCanvas = renderTerrain();
   bldCache.clear();
+  initFog(); buildMiniBase(); superAim = null;
   cam.z = Math.min(VW, VH) < 500 ? 1.05 : 1.3;
   const [sx, sy] = G.starts[0];
   centerOn(sx * T + T / 2, sy * T + T / 2);
@@ -723,8 +785,8 @@ function damage(e, amount, kind, attackerTeam, attacker) {
   const armor = e.kind === 'bld' ? 'bld' : e.def.armor;
   const d = amount * (DMG[kind][armor] ?? 1);
   if (d <= 0) return;
-  e.hp -= d; e.hitT = G.time;
-  if (e.team === 0 && attackerTeam !== 0 && e.kind === 'bld') warnPlayer('⚠ Our base is under attack!');
+  e.hp -= d; e.hitT = G.time; G.lastCombat = G.time;
+  if (e.team === 0 && attackerTeam !== 0 && e.kind === 'bld') { if (G.time - warnT >= 12) G.pings.push({ x: e.x, y: e.y, t: G.time }); warnPlayer('⚠ Our base is under attack!'); }
   if (attacker && e.kind === 'unit') e.lastAttacker = attacker.id;
   if (e.hp <= 0) kill(e, attackerTeam);
 }
@@ -736,7 +798,7 @@ function kill(e, by) {
   if (e.kind === 'bld') { killBuilding(e); return; }
   if (e.kind === 'unit') {
     const big = e.def.inf ? 0 : e.def.r;
-    if (e.def.inf) { addFx('blood', e.x, e.y, {}); addFx('body', e.x, e.y, { team: e.team, ang: e.ang }); sfx('scream', e.x, e.y); }
+    if (e.def.inf) { addFx('blood', e.x, e.y, {}); addFx('body', e.x, e.y, { team: e.team, ang: e.ang }); sfx('down', e.x, e.y); }
     else { boom(e.x, e.y - e.alt, big * 1.4); if (!e.def.air) scorch(e.x, e.y, big * 1.6); for (let i = 0; i < 4; i++) addFx('debris', e.x, e.y - e.alt, {}); }
     if (e.def.air) addFx('fall', e.x, e.y, { alt: e.alt, team: e.team, type: e.type, ang: e.ang });
   }
@@ -1361,6 +1423,8 @@ function render() {
   drawFx(g, 1);
   for (const u of air) drawUnit(g, u);
   drawSelection(g, air, true);
+  drawFog(g);
+  drawSuperFx(g);
   drawWorldOver(g);
   drawBars(g, vis);
   // screen space
@@ -1549,7 +1613,7 @@ function clearSel() { G.sel.clear(); updateSelUI(); }
 // ---------------------------------------------------------------- UI
 function toast(msg, ms = 2200) {
   const d = document.createElement('div'); d.textContent = msg; $('#toast').appendChild(d);
-  while ($('#toast').children.length > 3) $('#toast').firstChild.remove();
+  while ($('#toast').children.length > (Math.min(VW, VH) < 500 ? 2 : 3)) $('#toast').firstChild.remove();
   setTimeout(() => d.remove(), ms);
 }
 function updateSelUI() {
@@ -1618,6 +1682,9 @@ function step(dt) {
   for (const b of G.buildings) if (!b.dead) updateBuilding(b, dt);
   for (const t of G.teams) updateProduction(t.id, dt);
   regrowOre(dt);
+  updateSupers(dt);
+  G.visT = (G.visT || 0) - dt; if (G.visT <= 0) { G.visT = .2; updateVision(); }
+  if (music) music.setMood(G.time - (G.lastCombat || -99) < 8 ? 'battle' : 'calm');
   for (const ai of G.ais) { ai.thinkT -= dt; if (ai.thinkT <= 0) { ai.thinkT = 1; aiThink(ai, dt); } }
   G.endT = (G.endT || 0) - dt; if (G.endT <= 0) { G.endT = 1; checkEnd(); }
   G.powT = (G.powT || 0) - dt; if (G.powT <= 0) { G.powT = .5; updatePower(); }
@@ -1627,7 +1694,7 @@ function step(dt) {
   // tidy dead things
   if (G.buildings.some(b => b.dead)) { for (const b of G.buildings) if (b.dead) G.byId.delete(b.id); G.buildings = G.buildings.filter(b => !b.dead); }
   if (G.units.some(u => u.dead)) { for (const u of G.units) if (u.dead) G.byId.delete(u.id); G.units = G.units.filter(u => !u.dead); }
-  hudT -= dt; if (hudT <= 0) { hudT = .25; updateHUD(); if (G.sel.size) updateSelUI(); refreshSide(); }
+  hudT -= dt; if (hudT <= 0) { hudT = .25; updateHUD(); if (G.sel.size) updateSelUI(); refreshSide(); updateSuperButton(); updateMini(); }
 }
 let stepHook = () => { };
 
@@ -2385,6 +2452,7 @@ groundCommand = (units, wx, wy) => {
 };
 // selection of buildings: rally points
 tapHook = (wx, wy, sx, sy) => {
+  if (superAim) { const b = getEnt(superAim); superAim = null; if (b) launchSuper(b, wx, wy); updateSuperButton(); return true; }
   if (place.type) {
     if (isTouch) {
       const def = BLD[place.type];
@@ -2519,21 +2587,25 @@ function updateSelButtons(list) {
 // ================================================================ STAGE 3: ENEMY COMPUTER, WIN & LOSE
 const DIFF = {
   easy:   { name: 'Easy', speed: .7, firstWave: 300, waveGap: 210, waveSize: 3, grow: 1, income: .8, maxArmy: 14, turrets: 2 },
-  normal: { name: 'Normal', speed: 1, firstWave: 210, waveGap: 150, waveSize: 5, grow: 2, income: 1, maxArmy: 24, turrets: 4 },
-  hard:   { name: 'Hard', speed: 1.25, firstWave: 150, waveGap: 110, waveSize: 7, grow: 2, income: 1.35, maxArmy: 36, turrets: 6 },
+  normal: { name: 'Normal', speed: 1, firstWave: 210, waveGap: 150, waveSize: 5, grow: 2, income: 1, maxArmy: 24, turrets: 4, super: true },
+  hard:   { name: 'Hard', speed: 1.25, firstWave: 150, waveGap: 110, waveSize: 7, grow: 2, income: 1.35, maxArmy: 36, turrets: 6, super: true },
 };
 function makeAI(team, diffKey) {
   const d = DIFF[diffKey] || DIFF.normal;
   const t = G.teams[team];
   t.incomeMul = d.income;
   G.aiSpeed = d.speed;
+  const order = ['power', 'refinery', 'barracks', 'power', 'factory', 'turret', 'refinery', 'power', 'radar', 'turret', 'flak', 'power', 'airfield', 'turret', 'power', 'turret', 'flak', 'power', 'turret', 'turret'];
+  if (d.super) order.splice(14, 0, 'power', 'super');
   return {
     team, d, thinkT: 2, buildT: 0, nextWave: d.firstWave, waveNo: 0, wave: new Set(), defenders: new Set(),
-    order: ['power', 'refinery', 'barracks', 'power', 'factory', 'turret', 'refinery', 'power', 'radar', 'turret', 'flak', 'power', 'airfield', 'turret', 'power', 'turret', 'flak', 'power', 'turret', 'turret'],
+    order,
     oi: 0, alertT: 0,
   };
 }
 function aiTurretType(team) { return G.teams[team].faction === 'azure' ? 'laserturret' : 'cannonturret'; }
+function aiSuperType(team) { return G.teams[team].faction === 'azure' ? 'stormspire' : 'missilesilo'; }
+const aiType = (team, w) => w === 'turret' ? aiTurretType(team) : w === 'super' ? aiSuperType(team) : w;
 function aiFindSpot(ai, type) {
   const team = ai.team, def = BLD[type];
   const hq = teamBlds(team).find(b => b.type === 'hq') || teamBlds(team).find(b => !b.def.wall);
@@ -2572,7 +2644,7 @@ function aiFindSpot(ai, type) {
   return cands[(Math.random() * cands.length) | 0];
 }
 function aiBuild(ai, type) {
-  if (type === 'turret') type = aiTurretType(ai.team);
+  type = aiType(ai.team, type);
   const t = G.teams[ai.team], def = BLD[type];
   if (t.credits < def.cost || !reqsMet(ai.team, def)) return false;
   const spot = aiFindSpot(ai, type); if (!spot) return false;
@@ -2609,7 +2681,7 @@ function aiThink(ai, dt) {
   // ---- buildings
   const want = aiNextBuilding(ai);
   if (want) {
-    const type = want === 'turret' ? aiTurretType(team) : want;
+    const type = aiType(team, want);
     if (BLD[type] && reqsMet(team, BLD[type])) { if (aiBuild(ai, want) && want === ai.order[ai.oi]) ai.oi++; }
     else if (want === ai.order[ai.oi] && !BLD[type]) ai.oi++;
   }
@@ -2618,7 +2690,8 @@ function aiThink(ai, dt) {
   // ---- harvesters
   const harv = G.units.filter(u => !u.dead && u.team === team && u.def.harvester).length;
   const refs = teamBlds(team, 'refinery').filter(b => b.built >= 1).length;
-  const reserve = want ? (BLD[want === 'turret' ? aiTurretType(team) : want]?.cost || 0) * .6 : 0;
+  const reserve = want ? (BLD[aiType(team, want)]?.cost || 0) * .6 : 0;
+  aiUseSuper(ai);
   if (refs && harv < Math.min(4, refs + 1) && !t.queues.veh.includes('harvester') && t.credits >= UNITS.harvester.cost) queueUnit(team, 'harvester');
   // ---- army
   const army = aiArmy(ai);
@@ -2724,6 +2797,502 @@ function endGame(win, msg) {
   }, 1800);
 }
 
+// ================================================================ STAGE 4: MORE UNITS, SUPER WEAPONS, FOG, MINI-MAP, SOUND & MUSIC
+Object.assign(UNITS, {
+  arctrooper: { fac: 'azure', name: 'Arc Trooper', cost: 300, time: 6, hp: 60, speed: 36, armor: 'inf', r: 5, sight: 6, from: 'barracks', inf: true,
+                weapon: { kind: 'beam', dmg: 20, range: 4.5, rof: 1.1 }, info: 'Zaps tanks and soldiers with lightning.' },
+  flamer:     { fac: 'crimson', name: 'Flame Trooper', cost: 300, time: 6, hp: 75, speed: 34, armor: 'inf', r: 5, sight: 5, from: 'barracks', inf: true,
+                weapon: { kind: 'fire', dmg: 13, range: 3, rof: .45, splash: .7 }, info: 'Short range flame thrower. Great against soldiers and buildings.' },
+});
+UNITS.arctrooper.key = 'arctrooper'; UNITS.flamer.key = 'flamer';
+DMG.fire = { inf: 1.3, light: .7, heavy: .3, bld: .8, air: 0 };
+DMG.storm = { inf: 1, light: 1, heavy: .8, bld: 1, air: .6 };
+DMG.mega = { inf: 1, light: 1, heavy: 1, bld: 1, air: .5 };
+Object.assign(BLD, {
+  stormspire:  { fac: 'azure', name: 'Storm Spire', w: 2, h: 2, ht: 26, cost: 2500, hp: 1100, power: -100, time: 20, sight: 6, req: ['radar'],
+                 superw: { charge: 240, name: 'Lightning Storm', icon: '⛈' }, info: 'SUPER WEAPON: calls down a lightning storm anywhere on the map!' },
+  missilesilo: { fac: 'crimson', name: 'Meteor Silo', w: 2, h: 2, ht: 8, cost: 2500, hp: 1200, power: -100, time: 20, sight: 6, req: ['radar'],
+                 superw: { charge: 240, name: 'Meteor Missile', icon: '☄' }, info: 'SUPER WEAPON: launches a giant missile anywhere on the map!' },
+});
+for (const k of ['stormspire', 'missilesilo']) { BLD[k].key = k; BLD[k].armor = 'bld'; BLD[k].r = T; }
+BLD_ORDER.splice(BLD_ORDER.indexOf('superweapon'), 1, 'stormspire', 'missilesilo');
+
+// extra art for new buildings & units
+const _drawBuildingArt = drawBuildingArt;
+drawBuildingArt = function (g, type, team, A, fac) {
+  const col = team.color;
+  if (type === 'stormspire') {
+    drawPad(g, 64, 64, A);
+    for (const [x, y] of [[10, 52], [54, 52], [10, 14], [54, 14]]) { g.fillStyle = A.metal; g.fillRect(x - 3, y - 3, 6, 6); }
+    cyl(g, 32, 40, 14, 10, A.roof2, A.wall);
+    cyl(g, 32, 30, 8, 30, A.roof, A.wall);
+    g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.ellipse(32, 18, 8, 6.4, 0, 0, Math.PI); g.stroke();
+    g.beginPath(); g.ellipse(32, 8, 8, 6.4, 0, 0, Math.PI); g.stroke();
+    return;
+  }
+  if (type === 'missilesilo') {
+    drawPad(g, 64, 64, A);
+    box(g, 6, 12, 52, 46, 8, A.roof2, A.wall);
+    g.fillStyle = '#2b2b2b'; g.beginPath(); g.arc(32, 26, 18, 0, TAU); g.fill();
+    hazard(g, 8, 48, 48, 5);
+    g.fillStyle = col; g.fillRect(6, 4, 52, 3);
+    return;
+  }
+  _drawBuildingArt(g, type, team, A, fac);
+};
+const _drawBuildingLive = drawBuildingLive;
+drawBuildingLive = function (g, b) {
+  _drawBuildingLive(g, b);
+  if (!b.def || !b.def.superw || b.built < 1) return;
+  const x = b.tx * T, y = b.ty * T, k = b.charge || 0, A = FAC_ART[G.teams[b.team].faction];
+  if (b.type === 'stormspire') {
+    const p = .5 + Math.sin(G.time * (k >= 1 ? 8 : 2)) * .5;
+    g.fillStyle = `rgba(95,232,255,${.25 + p * .3})`; g.beginPath(); g.arc(x + 32, y - 6, 8 + k * 5, 0, TAU); g.fill();
+    g.fillStyle = '#e8fdff'; g.beginPath(); g.arc(x + 32, y - 6, 4 + k * 2, 0, TAU); g.fill();
+    if (k >= 1 && Math.random() < .3) { g.strokeStyle = '#bff4ff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 32, y - 6); for (let i = 1; i < 4; i++) g.lineTo(x + 32 + (Math.random() - .5) * 30, y - 6 + i * 8); g.stroke(); }
+  } else {
+    const open = k >= 1 ? 1 : 0;
+    g.fillStyle = A.metal;
+    g.save(); g.beginPath(); g.arc(x + 32, y + 18, 18, 0, TAU); g.clip();
+    if (open) { g.fillStyle = '#ddd'; g.beginPath(); g.arc(x + 32, y + 18, 6, 0, TAU); g.fill(); g.fillStyle = G.teams[b.team].color; g.beginPath(); g.arc(x + 32, y + 18, 3, 0, TAU); g.fill(); }
+    g.fillStyle = A.metal; g.fillRect(x + 14 - open * 14, y, 18, 36); g.fillRect(x + 32 + open * 14, y, 18, 36);
+    g.strokeStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.moveTo(x + 32 - open * 14, y); g.lineTo(x + 32 - open * 14, y + 36); g.moveTo(x + 32 + open * 14, y); g.lineTo(x + 32 + open * 14, y + 36); g.stroke();
+    g.restore();
+  }
+  // charge bar for our own super weapon
+  if (b.team === 0) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x + 4, y + 58, 56, 4); g.fillStyle = k >= 1 ? '#ffd34d' : '#5fe8ff'; g.fillRect(x + 4, y + 58, 56 * k, 4); }
+};
+const _drawInfantry = drawInfantry;
+drawInfantry = function (g, u, col, dark) {
+  if (u.type === 'arctrooper' || u.type === 'flamer') {
+    g.scale(1.25, 1.25);
+    const step = u.moving ? Math.sin(u.walk * .45) : 0;
+    g.rotate(u.ang);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(2, 2, 5, 3.5, 0, 0, TAU); g.fill();
+    g.fillStyle = '#2b2b2b'; g.fillRect(-3 + step * 2.5, -3.5, 4, 2); g.fillRect(-3 - step * 2.5, 1.5, 4, 2);
+    if (u.type === 'flamer') { g.fillStyle = '#c94a1c'; g.fillRect(-6, -3, 3, 6); }
+    g.fillStyle = dark; g.beginPath(); g.ellipse(0, 0, 3.8, 4.8, 0, 0, TAU); g.fill();
+    g.fillStyle = col; g.beginPath(); g.ellipse(.5, 0, 2.8, 4, 0, 0, TAU); g.fill();
+    if (u.type === 'arctrooper') { g.fillStyle = '#444'; g.fillRect(1, .5, 7 - u.recoil * 2, 2.4); g.fillStyle = '#5fe8ff'; g.beginPath(); g.arc(8 - u.recoil * 2, 1.7, 1.4 + Math.sin(G.time * 12) * .4, 0, TAU); g.fill(); }
+    else { g.fillStyle = '#333'; g.fillRect(1, 1, 7, 2); g.fillStyle = '#ff9d2e'; g.fillRect(7, 1.3, 1.5, 1.4); }
+    g.fillStyle = u.type === 'arctrooper' ? '#bff4ff' : '#3a3a3a'; g.beginPath(); g.arc(.5, 0, 2.4, 0, TAU); g.fill();
+    return;
+  }
+  _drawInfantry(g, u, col, dark);
+};
+const _drawUnit = drawUnit;
+drawUnit = function (g, u) { if (u.type === 'arctrooper' || u.type === 'flamer') { const tc = teamCol(u.team); g.save(); g.translate(u.x, u.y); drawInfantry(g, u, tc.color, tc.dark); g.restore(); return; } _drawUnit(g, u); };
+// fire weapon
+const _fire = fire;
+fire = function (u, tgt) {
+  const w = u.def.weapon;
+  if (w.kind !== 'fire') return _fire(u, tgt);
+  u.cool = w.rof;
+  const tx = tgt.kind === 'bld' ? clamp(u.x, tgt.tx * T, (tgt.tx + tgt.w) * T) : tgt.x, ty = tgt.kind === 'bld' ? clamp(u.y, tgt.ty * T, (tgt.ty + tgt.h) * T) : tgt.y;
+  for (let k = 0; k < 4; k++) addFx('flame', u.x + Math.cos(u.ang) * 8, u.y + Math.sin(u.ang) * 8, { tx: tx + (Math.random() - .5) * 12, ty: ty + (Math.random() - .5) * 12, d: k * .03 });
+  splashDamage(tx, ty, w.splash * T, w.dmg, 'fire', u.team, u);
+  sfx('flame', u.x, u.y);
+};
+const _addFx = addFx;
+addFx = function (type, x, y, o) { if (type === 'flame') { if (G.fx.length > 700) return; G.fx.push(Object.assign({ type, x, y, t: 0, life: .35 }, o)); return; } _addFx(type, x, y, o); };
+const _drawFx = drawFx;
+drawFx = function (g, layer) {
+  _drawFx(g, layer);
+  if (layer !== 1) return;
+  for (const f of G.fx) {
+    if (f.type !== 'flame' || f.t < (f.d || 0)) continue;
+    const k = clamp((f.t - (f.d || 0)) / (f.life - (f.d || 0)), 0, 1);
+    const x = lerp(f.x, f.tx, k), y = lerp(f.y, f.ty, k);
+    g.fillStyle = `rgba(255,${(220 - k * 160) | 0},40,${.85 - k * .7})`; g.beginPath(); g.arc(x, y, 2 + k * 6, 0, TAU); g.fill();
+  }
+};
+
+// ---------------------------------------------------------------- super weapons
+function superBlds(team) { return G.buildings.filter(b => !b.dead && b.team === team && b.def.superw && b.built >= 1); }
+function updateSupers(dt) {
+  for (const b of G.buildings) {
+    if (b.dead || !b.def.superw || b.built < 1) continue;
+    const was = b.charge || 0;
+    if (!lowPower(b.team)) b.charge = Math.min(1, was + dt / b.def.superw.charge * (G.teams[b.team].ai ? G.aiSpeed || 1 : 1));
+    if (was < 1 && b.charge >= 1) {
+      if (b.team === 0) { toast(`${b.def.superw.icon} ${b.def.superw.name} is ready!`, 3000); say(b.def.superw.name + ' ready'); sfx('built'); }
+      else warnPlayer('⚠ The enemy super weapon is ready!');
+    }
+  }
+  // storms in progress
+  for (const s of G.storms) {
+    s.t += dt; s.next -= dt;
+    if (s.next <= 0 && s.t < s.dur) {
+      s.next = .12 + Math.random() * .12;
+      const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * s.r;
+      const x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r;
+      _addFx('bolt', x, y, {}); G.fx[G.fx.length - 1].life = .3;
+      boom(x, y, 12); scorch(x, y, 12);
+      splashDamage(x, y, T * 1.3, 140, 'storm', s.team, null);
+      for (const u of G.units) if (!u.dead && u.def.air && u.team !== s.team && dist(u.x, u.y, x, y) < T * 1.3) damage(u, 120, 'storm', s.team);
+      sfx('thunder', x, y);
+    }
+  }
+  G.storms = G.storms.filter(s => s.t < s.dur + 1.5);
+}
+function launchSuper(b, x, y) {
+  if (!b || b.charge < 1) return;
+  b.charge = 0;
+  if (b.type === 'stormspire') {
+    G.storms.push({ x, y, r: T * 3.2, t: 0, dur: 6, next: 1.2, team: b.team });
+    sfx('storm', x, y);
+  } else {
+    G.proj.push({ kind: 'meteor', x: b.x, y: b.y - 10, sx: b.x, sy: b.y - 10, tx: x, ty: y, t: 0, dur: 4.5, h: 500, team: b.team, z: 0 });
+    sfx('launch', b.x, b.y);
+  }
+  G.superMarks.push({ x, y, t: G.time, team: b.team, dur: b.type === 'stormspire' ? 7 : 4.6 });
+  if (b.team !== 0) { warnPlayer('⚠ Enemy super weapon launched!'); toast('🎯 Get your units away from the red circle!', 3500); }
+}
+// meteor projectile handling
+const _updateProjectiles = updateProjectiles;
+updateProjectiles = function (dt) {
+  for (const p of G.proj) {
+    if (p.kind !== 'meteor' || p.dead) continue;
+    p.t += dt / p.dur;
+    const k = Math.min(1, p.t);
+    p.x = lerp(p.sx, p.tx, k); p.y = lerp(p.sy, p.ty, k); p.z = Math.sin(k * Math.PI) * p.h * (1 - k * .3);
+    if (Math.random() < .6) _addFx('smoke', p.x, p.y - p.z, { size: 7 });
+    if (p.t >= 1) {
+      p.dead = true;
+      boom(p.tx, p.ty, 70); shakeAmt = 14;
+      for (let i = 0; i < 10; i++) setTimeout(() => G && boom(p.tx + (Math.random() - .5) * 160, p.ty + (Math.random() - .5) * 160, 18 + Math.random() * 16), i * 70);
+      scorch(p.tx, p.ty, 110);
+      splashDamage(p.tx, p.ty, T * 3.6, 900, 'mega', p.team, null);
+      sfx('mega', p.tx, p.ty);
+    }
+  }
+  _updateProjectiles(dt);
+};
+const _drawProjectiles = drawProjectiles;
+drawProjectiles = function (g) {
+  _drawProjectiles(g);
+  for (const p of G.proj) {
+    if (p.kind !== 'meteor') continue;
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, p.y, 10, 6, 0, 0, TAU); g.fill();
+    const k = p.t, y = p.y - p.z;
+    const a = Math.atan2((p.ty - p.sy) / p.dur - Math.cos(k * Math.PI) * p.h * Math.PI / p.dur, (p.tx - p.sx) / p.dur);
+    g.save(); g.translate(p.x, y); g.rotate(a);
+    g.fillStyle = 'rgba(255,170,50,.5)'; g.beginPath(); g.ellipse(-14, 0, 12, 5, 0, 0, TAU); g.fill();
+    g.fillStyle = '#ddd'; g.fillRect(-10, -3.5, 22, 7); g.fillStyle = G.teams[p.team].color; g.beginPath(); g.moveTo(12, -3.5); g.lineTo(18, 0); g.lineTo(12, 3.5); g.fill();
+    g.fillRect(-10, -6, 5, 12);
+    g.restore();
+  }
+};
+function drawSuperFx(g) {
+  for (const m of G.superMarks) {
+    const k = (G.time - m.t) / m.dur; if (k > 1) continue;
+    const pulse = .5 + Math.sin(G.time * 10) * .5;
+    g.strokeStyle = `rgba(255,60,60,${.5 + pulse * .4})`; g.lineWidth = 3; g.setLineDash([10, 8]);
+    g.beginPath(); g.arc(m.x, m.y, T * 3.4, 0, TAU); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.moveTo(m.x - 14, m.y); g.lineTo(m.x + 14, m.y); g.moveTo(m.x, m.y - 14); g.lineTo(m.x, m.y + 14); g.stroke();
+  }
+  G.superMarks = G.superMarks.filter(m => G.time - m.t < m.dur);
+  for (const s of G.storms) {
+    const a = Math.min(1, s.t / 1, (s.dur + 1.5 - s.t) / 1.5);
+    for (let i = 0; i < 14; i++) {
+      const ang = i / 14 * TAU + s.t * .2, r = s.r * (.3 + (i % 3) * .3);
+      const x = s.x + Math.cos(ang) * r, y = s.y + Math.sin(ang) * r - 40;
+      g.fillStyle = `rgba(40,45,60,${.45 * a})`; g.beginPath(); g.arc(x, y, 34 + (i % 4) * 8, 0, TAU); g.fill();
+    }
+  }
+  for (const f of G.fx) {
+    if (f.type !== 'bolt') continue;
+    const k = f.t / f.life;
+    g.strokeStyle = `rgba(220,250,255,${1 - k})`; g.lineWidth = 3; g.beginPath();
+    let x = f.x + (hash2(f.x | 0, f.y | 0, 1) - .5) * 40, y = f.y - 220;
+    g.moveTo(x, y);
+    for (let i = 1; i <= 8; i++) { x = lerp(x, f.x, i / 8) + (hash2(f.x | 0, i, 2) - .5) * 22 * (1 - i / 8); y = lerp(f.y - 220, f.y, i / 8); g.lineTo(x, y); }
+    g.stroke();
+    g.strokeStyle = `rgba(95,232,255,${.5 * (1 - k)})`; g.lineWidth = 8; g.stroke();
+    g.fillStyle = `rgba(200,245,255,${.5 * (1 - k)})`; g.beginPath(); g.arc(f.x, f.y, 26, 0, TAU); g.fill();
+  }
+}
+// super weapon button and aiming
+let superAim = null;
+function updateSuperButton() {
+  const list = superBlds(0);
+  const btn = $('#bSuper');
+  if (!list.length) { btn.classList.add('hidden'); return; }
+  btn.classList.remove('hidden');
+  const best = list.reduce((a, b) => (b.charge || 0) > (a.charge || 0) ? b : a);
+  const k = best.charge || 0;
+  btn.innerHTML = `${best.def.superw.icon}<span>${k >= 1 ? 'FIRE!' : Math.floor(k * 100) + '%'}</span>`;
+  btn.classList.toggle('ready', k >= 1);
+  btn.classList.toggle('on', !!superAim);
+}
+function superClick() {
+  const ready = superBlds(0).find(b => b.charge >= 1);
+  if (!ready) { toast('Still charging… ⏳'); sfx('error'); return; }
+  if (superAim) { superAim = null; updateSuperButton(); return; }
+  if (placing()) cancelPlacing();
+  superAim = ready.id; toast(`🎯 Tap where to send the ${ready.def.superw.name}!`, 3000); sfx('click'); updateSuperButton();
+}
+function aiUseSuper(ai) {
+  const b = superBlds(ai.team).find(b => b.charge >= 1); if (!b) return;
+  // aim at the biggest group of enemy buildings
+  let best = null, bs = -1;
+  for (const t of G.buildings) {
+    if (t.dead || t.team === ai.team || t.def.wall) continue;
+    let s = 0; for (const o of G.buildings) if (!o.dead && o.team === t.team && dist(o.x, o.y, t.x, t.y) < T * 3.5) s += o.def.cost / 500;
+    if (s > bs) { bs = s; best = t; }
+  }
+  if (best) launchSuper(b, best.x, best.y);
+}
+
+// ---------------------------------------------------------------- fog of war
+const circles = {};
+function circleOffsets(r) {
+  if (circles[r]) return circles[r];
+  const out = []; const R = Math.ceil(r);
+  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) if (x * x + y * y <= r * r + r) out.push([x, y]);
+  return circles[r] = out;
+}
+let fogCanvas = null, fogCtx = null, fogImg = null;
+function initFog() {
+  const N = G.W * G.H;
+  G.vis = [new Uint8Array(N), new Uint8Array(N)];
+  G.explored = new Uint8Array(N);
+  fogCanvas = document.createElement('canvas'); fogCanvas.width = G.W; fogCanvas.height = G.H;
+  fogCtx = fogCanvas.getContext('2d'); fogImg = fogCtx.createImageData(G.W, G.H);
+}
+function reveal(v, tx, ty, r) {
+  const W = G.W, H = G.H;
+  for (const [dx, dy] of circleOffsets(r)) { const x = tx + dx, y = ty + dy; if (x >= 0 && y >= 0 && x < W && y < H) v[y * W + x] = 1; }
+}
+function updateVision() {
+  if (!G.vis) initFog();
+  const W = G.W;
+  for (let t = 0; t < 2; t++) G.vis[t].fill(0);
+  for (const u of G.units) { if (u.dead || u.team > 1) continue; reveal(G.vis[u.team], Math.floor(u.x / T), Math.floor(u.y / T), u.def.sight); }
+  for (const b of G.buildings) { if (b.dead || b.team > 1) continue; reveal(G.vis[b.team], b.tx + (b.w >> 1), b.ty + (b.h >> 1), (b.def.sight || 4) + Math.max(b.w, b.h) / 2); }
+  for (const s of G.storms) reveal(G.vis[s.team], Math.floor(s.x / T), Math.floor(s.y / T), 5);
+  if (G.noFog) { G.vis[0].fill(1); }
+  const v = G.vis[0], e = G.explored, d = fogImg.data;
+  for (let i = 0; i < v.length; i++) {
+    if (v[i]) e[i] = 1;
+    const a = v[i] ? 0 : e[i] ? 125 : 255;
+    d[i * 4] = 6; d[i * 4 + 1] = 10; d[i * 4 + 2] = 20; d[i * 4 + 3] = a;
+  }
+  fogCtx.putImageData(fogImg, 0, 0);
+}
+isVisibleTo = function (e, team) {
+  if (!G.vis || e.team === team) return true;
+  const v = G.vis[team]; if (!v) return true;
+  if (e.kind === 'bld') { for (let y = e.ty; y < e.ty + e.h; y++) for (let x = e.tx; x < e.tx + e.w; x++) if (v[y * G.W + x]) return true; return false; }
+  const tx = clamp(Math.floor(e.x / T), 0, G.W - 1), ty = clamp(Math.floor(e.y / T), 0, G.H - 1);
+  return !!v[ty * G.W + tx];
+};
+isBuildingSeen = function (b) {
+  if (!G.explored || b.team === 0) return true;
+  for (let y = b.ty; y < b.ty + b.h; y++) for (let x = b.tx; x < b.tx + b.w; x++) if (G.explored[y * G.W + x]) return true;
+  return false;
+};
+isPointVisible = function (x, y) {
+  if (!G.vis) return true;
+  const tx = Math.floor(x / T), ty = Math.floor(y / T);
+  if (tx < 0 || ty < 0 || tx >= G.W || ty >= G.H) return false;
+  return !!G.vis[0][ty * G.W + tx];
+};
+function drawFog(g) {
+  if (!fogCanvas || G.noFog) return;
+  g.imageSmoothingEnabled = true;
+  g.drawImage(fogCanvas, 0, 0, G.W, G.H, 0, 0, G.W * T, G.H * T);
+}
+
+// ---------------------------------------------------------------- mini-map
+let miniBase = null, miniT = 0;
+const MINI_COL = ['#4f7d38', '#7c6444', '#6d6a61', '#2a78a8', '#7d7266', '#2c5a25', '#cdb47c', '#8b6a43'];
+function buildMiniBase() {
+  miniBase = document.createElement('canvas'); miniBase.width = G.W; miniBase.height = G.H;
+  const g = miniBase.getContext('2d');
+  for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) { g.fillStyle = MINI_COL[G.ter[y * G.W + x]]; g.fillRect(x, y, 1, 1); }
+}
+function hasRadar(team) { return G.forceMini || (hasBld(team, 'radar') && !lowPower(team)); }
+function updateMini() {
+  const box = $('#mini');
+  const on = hasRadar(0);
+  if (on !== !box.classList.contains('hidden')) {
+    box.classList.toggle('hidden', !on);
+    if (on && G.time > 1) { toast('📡 Mini-map online!'); }
+  }
+  if (!on) return;
+  const c = $('#miniC'), g = c.getContext('2d');
+  const S = c.width / Math.max(G.W, G.H);
+  const ox = (c.width - G.W * S) / 2, oy = (c.height - G.H * S) / 2;
+  g.fillStyle = '#05080f'; g.fillRect(0, 0, c.width, c.height);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(miniBase, ox, oy, G.W * S, G.H * S);
+  g.fillStyle = '#ffd34d';
+  for (let i = 0; i < G.ore.length; i++) if (G.ore[i] > 0) g.fillRect(ox + (i % G.W) * S, oy + ((i / G.W) | 0) * S, S, S);
+  for (const b of G.buildings) {
+    if (b.dead || !isBuildingSeen(b)) continue;
+    g.fillStyle = b.team === 0 ? G.teams[0].light : G.teams[b.team].color;
+    g.fillRect(ox + b.tx * S, oy + b.ty * S, b.w * S, b.h * S);
+  }
+  for (const u of G.units) {
+    if (u.dead || !isVisibleTo(u, 0)) continue;
+    g.fillStyle = u.team === 0 ? '#bfe0ff' : G.teams[u.team].color;
+    if (u.team === 0) g.fillStyle = G.teams[0].light;
+    const s = Math.max(2, S * .9);
+    g.fillRect(ox + u.x / T * S - s / 2, oy + u.y / T * S - s / 2, s, s);
+  }
+  if (fogCanvas && !G.noFog) { g.imageSmoothingEnabled = true; g.drawImage(fogCanvas, ox, oy, G.W * S, G.H * S); }
+  for (const m of G.superMarks) { g.strokeStyle = '#ff4040'; g.lineWidth = 2; g.beginPath(); g.arc(ox + m.x / T * S, oy + m.y / T * S, 3.4 * S, 0, TAU); g.stroke(); }
+  for (const p of G.pings) { const k = (G.time - p.t) / 2; if (k > 1) continue; g.strokeStyle = `rgba(255,80,80,${1 - k})`; g.lineWidth = 2; g.beginPath(); g.arc(ox + p.x / T * S, oy + p.y / T * S, 3 + k * 12, 0, TAU); g.stroke(); }
+  G.pings = G.pings.filter(p => G.time - p.t < 2);
+  g.strokeStyle = '#fff'; g.lineWidth = 1.5;
+  g.strokeRect(ox + cam.x / T * S, oy + cam.y / T * S, VW / cam.z / T * S, VH / cam.z / T * S);
+}
+function miniToWorld(e) {
+  const c = $('#miniC'), r = c.getBoundingClientRect();
+  const S = c.width / Math.max(G.W, G.H);
+  const ox = (c.width - G.W * S) / 2, oy = (c.height - G.H * S) / 2;
+  const px = (e.clientX - r.left) / r.width * c.width, py = (e.clientY - r.top) / r.height * c.height;
+  return [(px - ox) / S * T, (py - oy) / S * T];
+}
+function setupMini() {
+  const c = $('#miniC');
+  let down = false;
+  c.addEventListener('pointerdown', e => { if (!G) return; down = true; c.setPointerCapture(e.pointerId); const [x, y] = miniToWorld(e); centerOn(x, y); e.stopPropagation(); });
+  c.addEventListener('pointermove', e => { if (!down || !G) return; const [x, y] = miniToWorld(e); centerOn(x, y); });
+  c.addEventListener('pointerup', () => { down = false; });
+  c.addEventListener('pointercancel', () => { down = false; });
+}
+
+// ---------------------------------------------------------------- audio: sound effects, music and voice
+const AU = { ctx: null, master: null, sfxG: null, musG: null, noise: null, last: {}, settings: { sfx: true, music: true, voice: true } };
+try { Object.assign(AU.settings, JSON.parse(localStorage.getItem('steelstorm.audio') || '{}')); } catch (e) { }
+function saveAudio() { try { localStorage.setItem('steelstorm.audio', JSON.stringify(AU.settings)); } catch (e) { } }
+function audioInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const c = AU.ctx = new AC();
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(c.destination);
+  AU.master = c.createGain(); AU.master.gain.value = .9; AU.master.connect(comp);
+  AU.sfxG = c.createGain(); AU.sfxG.gain.value = AU.settings.sfx ? .55 : 0; AU.sfxG.connect(AU.master);
+  AU.musG = c.createGain(); AU.musG.gain.value = AU.settings.music ? .32 : 0; AU.musG.connect(AU.master);
+  const len = c.sampleRate * 1.5, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  AU.noise = buf;
+  if (!music) music = makeMusic();
+}
+function env(gain, t, a, peak, dec, end = .0001) { gain.gain.setValueAtTime(.0001, t); gain.gain.exponentialRampToValueAtTime(peak, t + a); gain.gain.exponentialRampToValueAtTime(end, t + a + dec); }
+function tone(type, f0, f1, dur, vol, dest, t = AU.ctx.currentTime, a = .005) {
+  const c = AU.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+  env(g, t, a, vol, dur); o.connect(g); g.connect(dest || AU.sfxG); o.start(t); o.stop(t + a + dur + .05);
+}
+function noise(dur, vol, ftype, f0, f1, dest, t = AU.ctx.currentTime, q = 1, a = .003) {
+  const c = AU.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = AU.noise; s.loop = true; f.type = ftype; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  env(g, t, a, vol, dur); s.connect(f); f.connect(g); g.connect(dest || AU.sfxG); s.start(t, Math.random()); s.stop(t + a + dur + .05);
+}
+const SFX_GAP = { rifle: .05, mg: .05, laser: .06, rocket: .08, pop: .06, cannon: .07, arty: .1, boom: .07, bigboom: .15, flak: .08, coin: .12, flame: .12, thunder: .08, down: .15 };
+sfx = function (name, x, y) {
+  if (!AU.ctx || !AU.settings.sfx) return;
+  const now = AU.ctx.currentTime;
+  if (now - (AU.last[name] || 0) < (SFX_GAP[name] || .03)) return;
+  let vol = 1;
+  if (x != null && G) {
+    const cx = cam.x + VW / cam.z / 2, cy = cam.y + VH / cam.z / 2;
+    const d = dist(x, y, cx, cy) - Math.max(VW, VH) / cam.z / 2;
+    if (d > 0) vol = Math.max(0, 1 - d / 900);
+    if (G.vis && !isPointVisible(x, y) && !onScreen(x, y)) vol *= .3;
+    if (vol < .05) return;
+  }
+  AU.last[name] = now;
+  const t = now;
+  switch (name) {
+    case 'rifle': noise(.06, .25 * vol, 'highpass', 1800, 900, 0, t); tone('square', 300, 120, .04, .05 * vol); break;
+    case 'mg': noise(.05, .22 * vol, 'bandpass', 1400, 600, 0, t, 2); break;
+    case 'laser': tone('sawtooth', 1900, 260, .16, .12 * vol); tone('sine', 2400, 900, .1, .08 * vol); break;
+    case 'rocket': noise(.35, .2 * vol, 'bandpass', 500, 2200, 0, t, 3, .02); break;
+    case 'pop': noise(.18, .3 * vol, 'lowpass', 1400, 200, 0, t); break;
+    case 'cannon': tone('sine', 140, 40, .25, .5 * vol); noise(.2, .35 * vol, 'lowpass', 2200, 300, 0, t); break;
+    case 'arty': tone('sine', 90, 30, .3, .45 * vol); noise(.25, .25 * vol, 'lowpass', 900, 150, 0, t); break;
+    case 'flak': noise(.08, .25 * vol, 'bandpass', 900, 500, 0, t, 2); noise(.08, .2 * vol, 'bandpass', 700, 400, 0, t + .07, 2); break;
+    case 'flame': noise(.3, .18 * vol, 'bandpass', 700, 400, 0, t, .7, .03); break;
+    case 'boom': tone('sine', 110, 35, .4, .5 * vol); noise(.5, .45 * vol, 'lowpass', 1600, 120, 0, t); break;
+    case 'bigboom': tone('sine', 80, 25, .9, .7 * vol); noise(1.1, .6 * vol, 'lowpass', 1200, 80, 0, t); break;
+    case 'mega': tone('sine', 60, 20, 2, .9); noise(2.5, .8, 'lowpass', 900, 40, 0, t, 1, .02); break;
+    case 'thunder': noise(.9, .45 * vol, 'lowpass', 2500, 100, 0, t, 1, .002); tone('sine', 70, 30, .6, .3 * vol); break;
+    case 'storm': noise(3, .25, 'lowpass', 300, 120, 0, t, 1, .8); break;
+    case 'launch': noise(2.5, .4, 'bandpass', 200, 1400, 0, t, 2, .3); tone('sawtooth', 60, 200, 2, .1); break;
+    case 'down': tone('sine', 500, 250, .12, .06 * vol); break;
+    case 'select': tone('sine', 880, 1100, .06, .12); break;
+    case 'move': tone('sine', 660, 660, .05, .1); tone('sine', 990, 990, .06, .1, 0, t + .06); break;
+    case 'attack': tone('square', 440, 300, .09, .07); tone('square', 330, 220, .1, .07, 0, t + .08); break;
+    case 'click': tone('triangle', 1200, 900, .03, .12); break;
+    case 'error': tone('square', 160, 140, .16, .08); break;
+    case 'place': tone('sine', 200, 90, .15, .3); noise(.1, .15, 'lowpass', 800, 200, 0, t); break;
+    case 'built': [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .14, .14, 0, t + i * .08)); break;
+    case 'ready': tone('triangle', 784, 784, .1, .13); tone('triangle', 1175, 1175, .16, .13, 0, t + .1); break;
+    case 'sell': [880, 660, 440].forEach((f, i) => tone('triangle', f, f, .08, .1, 0, t + i * .06)); break;
+    case 'coin': tone('sine', 1568, 1568, .08, .06); tone('sine', 2093, 2093, .1, .05, 0, t + .05); break;
+    case 'alarm': for (let i = 0; i < 2; i++) { tone('sawtooth', 500, 800, .25, .07, 0, t + i * .5); tone('sawtooth', 800, 500, .25, .07, 0, t + i * .5 + .25); } break;
+    case 'win': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, f, .22, .16, 0, t + i * .14)); break;
+    case 'lose': [440, 392, 349, 262].forEach((f, i) => tone('triangle', f, f * .98, .35, .15, 0, t + i * .3)); break;
+  }
+};
+let sayLast = 0;
+say = function (text) {
+  if (!AU.settings.voice || !window.speechSynthesis || !text) return;
+  const now = performance.now(); if (now - sayLast < 1500) return; sayLast = now;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.rate = 1.08; u.pitch = .8; u.volume = .8;
+    speechSynthesis.speak(u);
+  } catch (e) { }
+};
+// procedural battle music: a looping beat with bass, chords and a little melody
+function makeMusic() {
+  const c = AU.ctx; if (!c) return null;
+  const bpm = 116, sp16 = 60 / bpm / 4;
+  const prog = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]; // Am F C G
+  const scale = [57, 59, 60, 62, 64, 67, 69, 72];
+  let step = 0, next = 0, timer = null, playing = false, bar = 0, mood = 'calm';
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const melody = []; const R = rng(42);
+  for (let i = 0; i < 64; i++) melody.push(R() < .35 ? scale[(R() * scale.length) | 0] : 0);
+  function kick(t) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .12); env(g, t, .002, .8, .2); o.connect(g); g.connect(AU.musG); o.start(t); o.stop(t + .25); }
+  function snare(t) { noise(.12, .35, 'highpass', 1500, 1200, AU.musG, t); tone('triangle', 220, 160, .06, .15, AU.musG, t); }
+  function hat(t, v) { noise(.03, v, 'highpass', 7000, 7000, AU.musG, t); }
+  function bass(t, m, d) { const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = mtof(m - 24); f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(200, t + d); env(g, t, .005, .35, d); o.connect(f); f.connect(g); g.connect(AU.musG); o.start(t); o.stop(t + d + .05); }
+  function pad(t, notes, d) { for (const m of notes) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = mtof(m); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.045, t + .3); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(AU.musG); o.start(t); o.stop(t + d + .05); } }
+  function lead(t, m) { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = mtof(m + 12); env(g, t, .01, .035, sp16 * 1.8); o.connect(g); g.connect(AU.musG); o.start(t); o.stop(t + sp16 * 2); }
+  function tick() {
+    while (next < c.currentTime + .15) {
+      const s = step % 16, chord = prog[Math.floor(step / 16) % 4];
+      const intense = mood === 'battle';
+      if (s % 4 === 0) kick(next);
+      if (intense && s === 10) kick(next);
+      if (s === 4 || s === 12) snare(next);
+      if (s % 2 === 0) hat(next, intense ? .08 : .05);
+      if (intense && s % 2 === 1) hat(next, .03);
+      if (s % 2 === 0) bass(next, chord[0] + (s === 6 || s === 14 ? 12 : 0), sp16 * 1.6);
+      if (s === 0) pad(next, chord, sp16 * 15);
+      const mi = step % 64; if (melody[mi] && (intense || bar % 2)) lead(next, melody[mi]);
+      next += sp16; step++; if (step % 16 === 0) bar++;
+    }
+  }
+  return {
+    start() { if (playing || !AU.ctx) return; playing = true; next = c.currentTime + .1; timer = setInterval(tick, 50); },
+    stop() { playing = false; clearInterval(timer); },
+    setMood(m) { mood = m; },
+    get playing() { return playing; },
+  };
+}
+function applyAudioSettings() {
+  if (AU.ctx) { AU.sfxG.gain.value = AU.settings.sfx ? .55 : 0; AU.musG.gain.value = AU.settings.music ? .32 : 0; }
+  for (const k of ['sfx', 'music', 'voice']) { const b = $('#set_' + k); if (b) b.classList.toggle('on', AU.settings[k]); }
+  saveAudio();
+}
+
 // ---------------------------------------------------------------- start
 function setupBase(team, sx, sy, startUnits = true) {
   const hq = addBuilding('hq', team, sx - 1, sy - 1, 1);
@@ -2749,6 +3318,8 @@ function startSkirmish(opts) {
 }
 let startHook = null;
 function showGameUI() {
+  audioInit(); if (music && AU.settings.music) music.start();
+  $('#mini').classList.add('hidden');
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   $('#top').classList.remove('hidden');
   place.type = null; $('#placeBar').classList.add('hidden');
@@ -2770,6 +3341,16 @@ function boot() {
   $('#bEndMenu').onclick = () => goMenu();
   $('#bNext').onclick = () => { $('#scrEnd').classList.add('hidden'); nextMission(true); };
   for (const o of document.querySelectorAll('[data-fac]')) o.onclick = () => { menuFaction = o.dataset.fac; for (const p of document.querySelectorAll('[data-fac]')) p.classList.toggle('on', p === o); sfx('click'); };
+  setupMini();
+  document.addEventListener('pointerdown', () => { audioInit(); if (G && music && AU.settings.music && !G.over) music.start(); }, true);
+  for (const k of ['sfx', 'music', 'voice']) $('#set_' + k).onclick = () => { AU.settings[k] = !AU.settings[k]; applyAudioSettings(); if (k === 'music' && music) { if (AU.settings.music) music.start(); } sfx('click'); };
+  applyAudioSettings();
+  $('#bSuper').onclick = superClick;
+  $('#bHow').onclick = () => { $('#scrHow').classList.remove('hidden'); };
+  $('#bHow2').onclick = () => { $('#scrHow').classList.remove('hidden'); };
+  $('#bHowBack').onclick = () => { $('#scrHow').classList.add('hidden'); };
+  $('#bCredits').onclick = () => { $('#scrCredits').classList.remove('hidden'); };
+  $('#bCredBack').onclick = () => { $('#scrCredits').classList.add('hidden'); };
   $('#bBuild').onclick = () => setSideOpen($('#side').classList.contains('hidden'));
   $('#bPlaceOk').onclick = () => { if (place.has) confirmPlace(); };
   $('#bPlaceCancel').onclick = () => cancelPlacing();
@@ -2787,7 +3368,8 @@ function boot() {
 const HARV_CAP = 500;
 let menuFaction = 'azure', menuDiff = 'normal', menuSize = 64;
 function goMenu() {
-  G = null; if (music) music.stop();
+  G = null; if (music) music.stop(); superAim = null;
+  $('#mini').classList.add('hidden'); $('#bSuper').classList.add('hidden');
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   for (const id of ['#top', '#selPanel', '#side', '#placeBar']) $(id).classList.add('hidden');
   document.body.classList.remove('sideOpen');
