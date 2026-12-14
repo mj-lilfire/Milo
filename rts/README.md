@@ -11,8 +11,9 @@ Open `index.html` in a browser to play. It is one single file: the 3D engine (th
 - **Armies & allies:** 1 vs 1, you + a green computer ally vs 1, 1 vs 2, 2 vs 2, or a 4-army free-for-all on maps with four bases. Allies share their vision.
 - **Two modern armies:** soldiers, battle tanks, heavy tanks, rocket artillery, anti-air vehicles, attack helicopters, fighter jets, bombers, patrol boats, destroyers, cruisers/battleships and submarines.
 - **Super weapons:** the Nuclear Silo (with a mushroom cloud), MIRV missile submarines whose missile splits into five warheads, paratrooper drops from the Airfield, Bomber Strikes from Air Command, the Sky Shield that shoots nukes down, plus the Azure Storm Spire.
-- **More units:** aircraft carriers that launch their own jets, snipers and long-range cruise missile trucks.
-- **Bigger maps:** Small to Huge (up to 128×128) with towns, ten map types including Great Lakes, Long Coast and Canyon Lands, and bases that sit on concrete compounds with lamps, fences, flags and vehicles.
+- **More units:** aircraft carriers that launch their own jets, snipers, long-range cruise missile trucks, hover transports, a landing hovercraft and a heavy-lift helicopter that carry troops and tanks over water, and Outpost Trucks that deploy into a new forward base.
+- **Nuke control:** pick which silo or missile sub fires, or launch every ready nuke at once. Every factory, barracks, airfield and naval yard builds at the same time.
+- **Bigger maps:** Small to Mega (up to 192×192), a Nations map of countries split by border rivers, with towns, ten map types including Great Lakes, Long Coast and Canyon Lands, and bases that sit on concrete compounds with lamps, fences, flags and vehicles.
 - **☢ Nuclear War mode:** both sides start with big bases and fast-charging nukes.
 
 Press **❓ How to Play** in the game for the controls.
