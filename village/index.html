@@ -1039,7 +1039,7 @@ function drawBuilding(c, V, t, lv, x, y, o = {}){
   if (!o.noShadow) castShadow(c, V, t, x, y);
   if (o.bad) foot(c, V, x, y, s, 'rgba(255,40,40,.45)');
   const q = {x, y, s, m, n, lv, age, A, G, FLAG, now, tick, A0, o, ra:realAge};
-  if (!(realAge >= 6 && drawNewAge(c, V, t, q))){ const fn = BLD[t]; if (fn) fn(c, V, q); }
+  if (!(realAge >= 6 && drawNewAge(c, V, t, q))){ const fn = BLD[t]; if (fn) fn(c, V, lv > 10 ? Object.assign({}, q, {lv:10}) : q); }   // the older art has colours for levels 1-10 only
   if (t==='camp' && !o.ghost && !o.enemy && !o.noPets && typeof mode !== 'undefined' && mode==='village') drawCampPets(c, V, x, y, A0);
   c.restore();
 }
@@ -3727,7 +3727,7 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 44 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 45 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -3750,7 +3750,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 44 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 45 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
