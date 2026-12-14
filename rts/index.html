@@ -169,6 +169,8 @@ body.sideOpen #obj{margin-left:-106px}
 .cheat input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--ui2);color:var(--txt);font:inherit;font-size:17px;padding:0 12px;text-transform:uppercase;touch-action:manipulation}
 .cheat .btn{height:44px}
 .row.maps .opt{min-width:140px}
+#bContinue{height:auto;min-height:54px;padding:6px 0;background:linear-gradient(180deg,#2e9b5d,#1b6b3d)}
+#bContinue small{display:block;font-size:13px;font-weight:600;opacity:.85}
 </style>
 </head>
 <body>
@@ -210,6 +212,7 @@ body.sideOpen #obj{margin-left:-106px}
   <div class="card">
     <h1 class="title">STEEL STORM</h1>
     <div class="sub">Build your base. Gather crystal ore. Command your army!</div>
+    <button class="big go hidden" id="bContinue">▶ Continue Battle</button>
     <button class="big go" id="bCampaign">🎖 Campaign</button>
     <button class="big" id="bSkirmish">⚔ Skirmish</button>
     <button class="big nukebtn" id="bNukeWar">☢ Nuclear War</button>
@@ -1528,6 +1531,7 @@ function setMode(m) {
 }
 function togglePause(force) {
   if (!G || G.over) return;
+  saveGame();
   const cm = $('#cheatMsg'); if (cm) cm.textContent = '';
   G.paused = force ?? !G.paused;
   $('#scrPause').classList.toggle('hidden', !G.paused);
@@ -1572,6 +1576,7 @@ function step(dt) {
   if (music) music.setMood(G.time - (G.lastCombat || -99) < 8 ? 'battle' : 'calm');
   for (const ai of G.ais) { ai.thinkT -= dt; if (ai.thinkT <= 0) { ai.thinkT = 1; aiThink(ai, dt); } }
   G.endT = (G.endT || 0) - dt; if (G.endT <= 0) { G.endT = 1; checkEnd(); }
+  G.saveT = (G.saveT || 0) + dt; if (G.saveT > 15) { G.saveT = 0; saveGame(); }
   G.powT = (G.powT || 0) - dt; if (G.powT <= 0) { G.powT = .5; updatePower(); }
   updateProjectiles(dt);
   updateFx(dt);
@@ -2346,6 +2351,7 @@ function checkEnd() {
 let endHook = null;
 function endGame(win, msg) {
   if (G.over) return;
+  clearSave();
   G.over = true; G.win = win;
   setTimeout(() => {
     if (!G) return;
@@ -4221,6 +4227,74 @@ function iconFor(item) {
   return c;
 }
 
+
+// ---------------------------------------------------------------- saving & continuing
+// The battle is saved on this device every few seconds, and whenever the game is hidden or closed.
+const SAVE_KEY = 'steelstorm.save';
+function b64(arr) { const u8 = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(str, Type) { const s = atob(str), u8 = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i); return new Type(u8.buffer); }
+function strip(e) { const o = {}; for (const k in e) if (k !== 'def') o[k] = e[k]; return o; }
+function saveGame() {
+  if (!G || G.over) return false;
+  try {
+    const d = {
+      v: 1, W: G.W, H: G.H, ter: b64(G.ter), ore: b64(G.ore), oreMax: b64(G.oreMax), explored: G.explored ? b64(G.explored) : null,
+      starts: G.starts, seed: G.seed, mapType: G.mapType, biome: G.biome,
+      units: G.units.filter(u => !u.dead).map(u => { const o = strip(u); o.path = null; return o; }),
+      buildings: G.buildings.filter(b => !b.dead).map(strip),
+      rubble: G.rubble, rad: G.rad, storms: G.storms, superMarks: G.superMarks, proj: G.proj.filter(p => p.kind === 'nuke'),
+      nextId: G.nextId, teams: G.teams, time: G.time, mode: G.mode, opts: G.opts,
+      ais: G.ais.map(a => Object.assign({}, a, { wave: [...a.wave], defenders: [...(a.defenders || [])] })),
+      mission: G.mission ? { idx: G.mission.idx, hint: G.mission.hint } : null,
+      objTarget: G.objTarget, superSpeed: G.superSpeed, aiSpeed: G.aiSpeed, cheatFast: G.cheatFast, noFog: G.noFog,
+      cam: { x: cam.x, y: cam.y, z: cam.z }, savedAt: Date.now(),
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+    return true;
+  } catch (e) { console.warn('Could not save', e); return false; }
+}
+function loadSave() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return d && d.v === 1 ? d : null; } catch (e) { return null; } }
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
+function resumeGame() {
+  const d = loadSave(); if (!d) return false;
+  const W = d.W, H = d.H;
+  G = {
+    W, H, ter: unb64(d.ter, Uint8Array), ore: unb64(d.ore, Float32Array), oreMax: unb64(d.oreMax, Float32Array), starts: d.starts, seed: d.seed, mapType: d.mapType, biome: d.biome,
+    block: new Uint8Array(W * H), occ: new Int32Array(W * H),
+    units: [], buildings: [], rubble: d.rubble || [], rad: d.rad || [], storms: d.storms || [], superMarks: d.superMarks || [], pings: [], proj: d.proj || [], fx: [], decals: [], byId: new Map(),
+    nextId: d.nextId, teams: d.teams, ais: [], time: d.time, sel: new Set(), over: false, paused: false, mode: d.mode, opts: d.opts,
+    objTarget: d.objTarget, superSpeed: d.superSpeed, aiSpeed: d.aiSpeed, cheatFast: d.cheatFast, noFog: d.noFog,
+  };
+  for (let i = 0; i < W * H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
+  for (const u of d.units) { if (!UNITS[u.type]) continue; u.def = UNITS[u.type]; G.units.push(u); G.byId.set(u.id, u); }
+  for (const b of d.buildings) {
+    if (!BLD[b.type]) continue; b.def = BLD[b.type]; G.buildings.push(b); G.byId.set(b.id, b);
+    for (let y = b.ty; y < b.ty + b.h; y++) for (let x = b.tx; x < b.tx + b.w; x++) { G.block[y * W + x] |= 4; G.occ[y * W + x] = b.id; }
+  }
+  G.ais = (d.ais || []).map(a => Object.assign(a, { wave: new Set(a.wave), defenders: new Set(a.defenders || []) }));
+  if (d.mission) G.mission = { idx: d.mission.idx, def: CAMPAIGN[d.mission.idx], hint: d.mission.hint };
+  terrainCanvas = renderTerrain();
+  $('#toast').innerHTML = ''; markers = [];
+  initFog(); if (d.explored) G.explored = unb64(d.explored, Uint8Array);
+  buildMiniBase(); superAim = null;
+  buildHeights(); if (R3.ready) buildScene();
+  showGameUI();
+  cam.x = d.cam.x; cam.y = d.cam.y; cam.z = d.cam.z; clampCam();
+  updatePower(); updateVision();
+  if (G.mission) { $('#obj').classList.remove('hidden'); updateObjective(); }
+  toast('💾 Welcome back! Your battle carries on.', 3000);
+  return true;
+}
+function refreshContinue() {
+  const d = loadSave(), b = $('#bContinue');
+  b.classList.toggle('hidden', !d);
+  if (!d) return;
+  const what = d.mission ? `Mission ${d.mission.idx + 1}: ${CAMPAIGN[d.mission.idx].title}` : d.mode === 'nuke' ? '☢ Nuclear War' : `${(MAP_TYPES[d.mapType] || {}).name || 'Skirmish'}`;
+  b.innerHTML = `▶ Continue Battle<small>${what} · ${fmtTime(d.time)}</small>`;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+window.addEventListener('pagehide', () => saveGame());
+
 // ---------------------------------------------------------------- start
 function setupBase(team, sx, sy, startUnits = true) {
   const hq = addBuilding('hq', team, sx - 1, sy - 1, 1);
@@ -4324,6 +4398,8 @@ function boot() {
   $('#cheatIn').addEventListener('keyup', e => e.stopPropagation());
   $('#set_gfx').onclick = () => { setGfx(!GFX.high); sfx('click'); };
   setGfx(GFX.high);
+  $('#bContinue').onclick = () => { sfx('click'); if (!resumeGame()) { toast('Sorry, the saved battle could not be loaded'); refreshContinue(); } };
+  refreshContinue();
   $('#bCampaign').onclick = () => { sfx('click'); showCampaign(); };
   $('#bSkirmish').onclick = () => { sfx('click'); for (const p of document.querySelectorAll('[data-mode]')) p.classList.toggle('on', p.dataset.mode === 'normal'); menuMode = 'normal'; $('#scrSkirmish').classList.remove('hidden'); };
   $('#bSkBack').onclick = () => { $('#scrSkirmish').classList.add('hidden'); };
@@ -4361,12 +4437,14 @@ async function start3D() {
 }
 let menuFaction = 'azure', menuDiff = 'normal', menuSize = 64, menuMap = 'random', menuBiome = 'random', menuMode = 'normal';
 function goMenu() {
+  saveGame();
   G = null; if (music) music.stop(); superAim = null;
   $('#mini').classList.add('hidden'); $('#bSuper').classList.add('hidden'); $('#obj').classList.add('hidden');
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   for (const id of ['#top', '#selPanel', '#side', '#placeBar']) $(id).classList.add('hidden');
   document.body.classList.remove('sideOpen');
   $('#scrTitle').classList.remove('hidden');
+  refreshContinue();
 }
 start3D();
 </script>
