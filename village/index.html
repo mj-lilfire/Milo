@@ -107,6 +107,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   #info{left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 20px));bottom:var(--bb)}
 }
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+#sheet h2.wrap{flex-wrap:wrap}
+#credits{position:relative;height:min(62vh,520px);overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#1a0f08,#2a1809 20%,#2a1809 80%,#1a0f08);text-align:center}
+#credits .roll{position:absolute;left:0;right:0;top:0;padding:0 16px;animation:roll 34s linear infinite}
+#credits:active .roll{animation-play-state:paused}
+#credits h3{font-size:16px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin:26px 0 4px}
+#credits p{font-size:20px;font-weight:800;margin:2px 0}#credits p.s{font-size:15px;font-weight:600;opacity:.8}
+#credits .big{font-family:"Lilita One",sans-serif;font-size:44px;color:#ffd75e;text-shadow:0 3px 0 #000a;margin-top:10px}
+@keyframes roll{from{transform:translateY(min(62vh,520px))}to{transform:translateY(-100%)}}
+@media (prefers-reduced-motion:reduce){#credits{overflow:auto}#credits .roll{position:static;animation:none}}
 #tut{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(540px,calc(100% - 2*var(--sw,0px) - 60px));min-width:min(300px,calc(100% - 20px));display:flex;gap:12px;align-items:center;padding:10px 12px}
 #tut.top{bottom:auto;top:max(60px,calc(env(safe-area-inset-top) + 50px))}
 #tut canvas{flex:0 0 70px;width:70px;height:70px}
@@ -3280,8 +3289,27 @@ function raidSheet(){
   $('#sheetbody').querySelectorAll('button[data-k]').forEach(b => b.onclick = () => startRaid('camp', +b.dataset.k));
   const rr = $('#reroll'); if (rr) rr.onclick = () => { if (S.g < 50){ toast('Not enough gold.'); return; } S.g -= 50; S.targets = null; save(); renderSides(true); raidSheet(); };
 }
+function creditsSheet(){
+  const sec = (h, ...lines) => `<h3>${h}</h3>` + lines.map(l => `<p${l[0]==='~' ? ' class="s"' : ''}>${l.replace(/^~/,'')}</p>`).join('');
+  openSheet(`<h2>Credits <button class="btn small" id="sx">Back</button></h2>
+  <div id="credits"><div class="roll">
+    <div class="big">Battle of Rage</div><p class="s">Build · Defend · Conquer</p>
+    ${sec('Game idea &amp; design', 'The Chief Game Designer', '~who dreamed up every troop, age and cheat code')}
+    ${sec('Programming &amp; art', 'Claude, by Anthropic', '~working from the Chief Game Designer\'s ideas')}
+    ${sec('Pictures', 'Every building, troop and dragon', '~is drawn by code while you play: no picture files at all')}
+    ${sec('Music &amp; sounds', 'Made live in your browser', '~every tune, cannon boom and coin clink')}
+    ${sec('Starring', 'Elder Bramble', 'The Captain · The Ranger', 'The Sage · Ironheart', '~and their brave pets')}
+    ${sec('The army', 'Warriors · Archers · Knights', 'Sappers · Ninjas · Brutes · Pirates', 'Healers · Mages · Sky Balloons', 'Dragon Riders · Stone Golems')}
+    ${sec('The ages', 'Village · Castle · Steam · Modern', 'Future · Neon · Solar · Crystal', 'Star · Galaxy · Dragonfire')}
+    ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
+    ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
+    ${sec('Special thanks', 'YOU, for playing!')}
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 36 · Dec 2026</p>
+  </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
+  $('#sx').onclick = () => { sfx('click'); helpSheet(); };
+}
 function helpSheet(){
-  openSheet(`<h2>How to play <button class="btn small" id="sx">Let's go!</button></h2>
+  openSheet(`<h2 class="wrap">How to play <span style="display:flex;gap:8px"><button class="btn small purple" id="h-cred">⭐ Credits</button><button class="btn small" id="sx">Let's go!</button></span></h2>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Upgrades take time: up to 3 builders work at once (watch the scaffolding and timer), and the Forge upgrades one troop at a time. In a hurry? Spend 💎 crystals to finish now (1 crystal for each minute left). You earn crystals by defending your village, finishing tasks and clearing rocks and trees, and your Crystal Mine (Great Hall 2, one per village) digs them up all the time. Tap the crystal over it to collect. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10, and then the fiery Dragonfire Age at level 11. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
@@ -3298,7 +3326,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 35 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 36 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3332,6 +3360,7 @@ function helpSheet(){
   };
   twoTap($('#rsnew'), 'Tap again to restart', restartVillage);
   $('#h-tut').onclick = () => { closeSheet(); startTut(); };
+  $('#h-cred').onclick = () => { sfx('click'); creditsSheet(); };
   twoTap($('#rsold'), 'Tap again to swap back', restoreBackup);
   getBackup().then(d => { const b = $('#rsold'); if (d && b) b.style.display = ''; });
 }
