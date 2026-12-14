@@ -168,6 +168,9 @@ body.sideOpen #obj{margin-left:-106px}
 .cheat{display:flex;gap:8px;margin-top:10px}
 .cheat input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--ui2);color:var(--txt);font:inherit;font-size:17px;padding:0 12px;text-transform:uppercase;touch-action:manipulation}
 .cheat .btn{height:44px}
+.row.maps .opt{min-width:140px}
+#bContinue{height:auto;min-height:54px;padding:6px 0;background:linear-gradient(180deg,#2e9b5d,#1b6b3d)}
+#bContinue small{display:block;font-size:13px;font-weight:600;opacity:.85}
 </style>
 </head>
 <body>
@@ -209,6 +212,7 @@ body.sideOpen #obj{margin-left:-106px}
   <div class="card">
     <h1 class="title">STEEL STORM</h1>
     <div class="sub">Build your base. Gather crystal ore. Command your army!</div>
+    <button class="big go hidden" id="bContinue">▶ Continue Battle</button>
     <button class="big go" id="bCampaign">🎖 Campaign</button>
     <button class="big" id="bSkirmish">⚔ Skirmish</button>
     <button class="big nukebtn" id="bNukeWar">☢ Nuclear War</button>
@@ -246,11 +250,10 @@ body.sideOpen #obj{margin-left:-106px}
       <button class="opt on" data-size="64">Medium</button>
       <button class="opt" data-size="80">Large</button>
     </div>
-    <h3>Water</h3>
-    <div class="row">
-      <button class="opt on" data-water="0">🌳 Some lakes</button>
-      <button class="opt" data-water="1">🌊 Lots of sea (navy battles)</button>
-    </div>
+    <h3>Map</h3>
+    <div class="row maps" id="mapRow"></div>
+    <h3>Landscape</h3>
+    <div class="row" id="biomeRow"></div>
     <button class="big go" id="bPlay">▶ Start Battle</button>
     <button class="big" id="bSkBack">◀ Back</button>
   </div>
@@ -418,7 +421,7 @@ function shade(hex, k) { // k<0 darker, k>0 lighter
 const TER = { GRASS: 0, DIRT: 1, ROAD: 2, WATER: 3, CLIFF: 4, TREE: 5, SAND: 6, BRIDGE: 7 };
 // movement blocking bits per terrain: 1 = water, 2 = solid (cliff/tree), 4 = building
 const TER_BLOCK = [8, 8, 8, 1, 10, 10, 8, 0]; // 8 = land (ships can't go there)
-const MOVE_MASK = { ground: 7, hover: 6, air: 0 };
+const MOVE_MASK = { ground: 7, hover: 7, air: 0 };
 
 const FACTIONS = {
   azure: { name: 'Azure Coalition', short: 'Azure', color: '#3d8bff', dark: '#1b4aa0', light: '#a9d0ff', glow: '#5fe8ff',
@@ -447,9 +450,9 @@ const UNITS = {
                info: 'Walk into an enemy building to capture it, or into your own to repair it.' },
   // ---- Azure Coalition
   hoverscout:{ fac: 'azure', name: 'Hover Scout', cost: 400, time: 6, hp: 170, speed: 110, armor: 'light', r: 9, sight: 9, from: 'factory', hover: true,
-               weapon: { kind: 'bullet', dmg: 9, range: 5, rof: .35, air: true }, info: 'Super fast and can float over water.' },
+               weapon: { kind: 'bullet', dmg: 9, range: 5, rof: .35, air: true }, info: 'Super fast hover car with a machine gun.' },
   pulsetank: { fac: 'azure', name: 'Pulse Tank', cost: 800, time: 10, hp: 400, speed: 64, armor: 'heavy', r: 12, sight: 7, from: 'factory', turret: true, hover: true,
-               weapon: { kind: 'beam', dmg: 42, range: 5.5, rof: 1.5 }, info: 'Hover tank with a laser cannon. Can cross water.' },
+               weapon: { kind: 'beam', dmg: 42, range: 5.5, rof: 1.5 }, info: 'Hover tank with a laser cannon.' },
   skylance:  { fac: 'azure', name: 'Skylance Artillery', cost: 900, time: 12, hp: 180, speed: 46, armor: 'light', r: 11, sight: 7, from: 'factory',
                weapon: { kind: 'arty', dmg: 70, range: 10, minRange: 2.5, rof: 4, splash: 1.3 }, info: 'Long range energy artillery. Weak up close.' },
   wasp:      { fac: 'azure', name: 'Wasp Drone', cost: 1000, time: 12, hp: 150, speed: 135, armor: 'air', r: 10, sight: 9, from: 'airfield', air: true,
@@ -476,84 +479,160 @@ let cv, ctx, dpr = 1, VW = 0, VH = 0;
 let terrainCanvas = null;
 
 // ---------------------------------------------------------------- map generation
+// ---------------------------------------------------------------- map types (all original layouts)
+// Every map is an island surrounded by ocean, and both armies get a mirror-image start so it is fair.
+const MAP_TYPES = {
+  valley:      { name: 'Green Valley', icon: '🌳', desc: 'Big open land, little lakes and a rich crystal field in the middle.' },
+  river:       { name: 'River Divide', icon: '🌉', desc: 'A wide river splits the map. Fight over three bridges — or bring boats!' },
+  twins:       { name: 'Twin Isles', icon: '🏝', desc: 'Two islands joined by long bridges, with a treasure island in the middle.' },
+  pass:        { name: 'Mountain Pass', icon: '⛰', desc: 'Rocky mountains with three narrow passes. Great for defending.' },
+  lagoon:      { name: 'Crystal Lagoon', icon: '🌀', desc: 'A big lagoon in the middle for sea battles, with land on both sides.' },
+  archipelago: { name: 'Archipelago', icon: '🌊', desc: 'Lots of islands linked by bridges. Ships and planes rule here!' },
+};
+const BIOMES = {
+  temperate: { name: 'Green', icon: '🌿' },
+  desert:    { name: 'Desert', icon: '🏜' },
+  arctic:    { name: 'Snow', icon: '❄' },
+};
+
 function genMap(opts) {
   const W = opts.w || 64, H = opts.h || 64, seed = opts.seed || 1;
   const r = rng(seed * 31 + 7);
-  const nH = makeNoise(seed * 7 + 1), nM = makeNoise(seed * 13 + 5);
+  const type = MAP_TYPES[opts.type] ? opts.type : Object.keys(MAP_TYPES)[(r() * 6) | 0];
+  const biome = BIOMES[opts.biome] ? opts.biome : ['temperate', 'temperate', 'desert', 'arctic'][(r() * 4) | 0];
+  const nA = makeNoise(seed * 7 + 1), nM = makeNoise(seed * 13 + 5), nC = makeNoise(seed * 17 + 9);
   const ter = new Uint8Array(W * H), ore = new Float32Array(W * H);
   const idx = (x, y) => y * W + x;
-  const water = opts.water ?? .325, cliffs = opts.cliffs ?? .69;
+  const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+  // bases in opposite corners, close enough to the sea to build a navy
+  const m = Math.max(10, Math.round(W * .18));
+  const flip = r() < .5;
+  const A = opts.starts ? opts.starts[0] : flip ? [m, m] : [W - 1 - m, m];
+  const B = opts.starts ? opts.starts[1] : [W - 1 - A[0], H - 1 - A[1]];
+  const starts = [A, B];
+  const cx = (W - 1) / 2, cy = (H - 1) / 2;
+  let ax = B[0] - A[0], ay = B[1] - A[1]; const al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
+  const halfLen = al / 2;
+  // u = along the line between the bases (0 in the middle), v = across it
+  const UV = (x, y) => { const dx = x - cx, dy = y - cy; return [dx * ax + dy * ay, -dx * ay + dy * ax]; };
+  const border = 3.5;
+  const land = new Float32Array(W * H);   // > 0 means land
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    // point symmetric map so both sides are fair
+    let sx = x, sy = y;
+    if (y * W + x > (H - 1 - y) * W + (W - 1 - x)) { sx = W - 1 - x; sy = H - 1 - y; }   // point symmetry
+    const e = Math.min(sx, sy, W - 1 - sx, H - 1 - sy);
+    const n1 = fbm(nA, sx / 9, sy / 9, 4), n2 = fbm(nC, sx / 5, sy / 5, 3);
+    let L = (e - border - n1 * 4) / 3;     // ocean all round the edge, with a wiggly coastline
+    const [u, v] = UV(sx, sy);
+    const near = Math.min(Math.hypot(sx - A[0], sy - A[1]), Math.hypot(sx - B[0], sy - B[1]));
+    switch (type) {
+      case 'valley': if (fbm(nM, sx / 7 + 30, sy / 7, 3) > .68 && near > 12) L = Math.min(L, -1); break;
+      case 'river': { const meander = Math.sin(v * .22) * 2.2 + (n2 - .5) * 2; if (Math.abs(u - meander) < 2.6) L = Math.min(L, -1); break; }
+      case 'twins': { const ch = Math.abs(u + Math.sin(v * .18) * 1.5) < 5 + (n2 - .5) * 2; const islet = Math.hypot(u, v) < 4.2 + (n1 - .5) * 2; if (ch && !islet) L = Math.min(L, -1); break; }
+      case 'pass': break;
+      case 'lagoon': {
+        const rad = W * .17 + (n1 - .5) * 5;
+        const chan = Math.abs(u + Math.sin(v * .3)) < 2.2 && Math.abs(v) > rad * .6;
+        if (Math.hypot(u, v * 1.15) < rad || chan) L = Math.min(L, -1); break;
+      }
+      case 'archipelago': {
+        const isl = fbm(nM, sx / 6 + 11, sy / 6 + 3, 3);
+        if (isl < .5 && near > 11) L = Math.min(L, (isl - .5) * 8);
+        break;
+      }
+    }
+    if (near < 6.5) L = Math.max(L, 1);   // bases always sit on solid ground
+    land[idx(x, y)] = L;
+  }
+  // turn the land map into terrain
+  const treeT = biome === 'desert' ? .72 : biome === 'arctic' ? .62 : .6;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let sx = x, sy = y;
     if (y * W + x > (H - 1 - y) * W + (W - 1 - x)) { sx = W - 1 - x; sy = H - 1 - y; }
-    const h = fbm(nH, sx / 11, sy / 11, 4), m = fbm(nM, sx / 6 + 50, sy / 6, 3);
+    const i = idx(x, y);
+    if (land[idx(sx, sy)] <= 0) { ter[i] = TER.WATER; continue; }
+    const [u, v] = UV(sx, sy);
+    const near = Math.min(Math.hypot(sx - A[0], sy - A[1]), Math.hypot(sx - B[0], sy - B[1]));
+    const hills = fbm(nA, sx / 8 + 60, sy / 8 + 20, 4), moist = fbm(nM, sx / 6 + 50, sy / 6, 3), dirt = fbm(nC, sx / 7 + 9, sy / 7 + 4, 3);
     let t = TER.GRASS;
-    if (h < water) t = TER.WATER; else if (h < water + .035) t = TER.SAND;
-    else if (h > cliffs) t = TER.CLIFF; else if (m > .63) t = TER.TREE; else if (m < .33) t = TER.DIRT;
-    ter[idx(x, y)] = t;
+    let rocky = hills > .7;
+    if (type === 'pass') {
+      // two mountain ridges across the map with three gaps in each
+      for (const off of [-halfLen * .32, halfLen * .32]) {
+        const d = Math.abs(u - off + Math.sin(v * .25) * 1.5);
+        const gap = [0, .55, -.55].some(g => Math.abs(v / (W * .5) - g) < .08);
+        if (d < 2.4 + hills * 1.5 && !gap) rocky = true;
+      }
+    }
+    if (rocky && near > 9) t = TER.CLIFF;
+    else if (moist > treeT && near > 8) t = TER.TREE;
+    else if (dirt < (biome === 'desert' ? .45 : .33)) t = TER.DIRT;
+    ter[i] = t;
   }
-  // start positions in opposite corners
-  const flip = r() < .5;
-  const m = 8;
-  let A = flip ? [m, m] : [W - 1 - m, m];
-  const B = [W - 1 - A[0], H - 1 - A[1]];
-  const starts = opts.starts || [A, B];
+  // beaches along the shore
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = idx(x, y); if (ter[i] === TER.WATER || ter[i] === TER.CLIFF) continue;
+    let shore = false;
+    for (let dy = -1; dy <= 1 && !shore; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (inside(nx, ny) && ter[idx(nx, ny)] === TER.WATER) { shore = true; break; } }
+    if (shore && ter[i] !== TER.TREE) ter[i] = TER.SAND;
+  }
   const mirror = (x, y) => [W - 1 - x, H - 1 - y];
-  const setT = (x, y, t) => { if (x >= 0 && y >= 0 && x < W && y < H) ter[idx(x, y)] = t; };
+  const setT = (x, y, t) => { if (inside(x, y)) ter[idx(x, y)] = t; };
   // clear the base areas
   for (const [sx, sy] of starts) {
-    for (let y = -10; y <= 10; y++) for (let x = -10; x <= 10; x++) {
-      const d = Math.hypot(x, y) + fbm(nM, (sx + x) / 3, (sy + y) / 3, 2) * 3;
-      if (d < 10) { const t = ter[idx(clamp(sx + x, 0, W - 1), clamp(sy + y, 0, H - 1))]; setT(sx + x, sy + y, t === TER.DIRT ? TER.DIRT : TER.GRASS); }
+    for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) {
+      const d = Math.hypot(x, y) + fbm(nM, (sx + x) / 3, (sy + y) / 3, 2) * 2.5;
+      if (d < 9) { const t = ter[idx(clamp(sx + x, 0, W - 1), clamp(sy + y, 0, H - 1))]; if (t !== TER.WATER) setT(sx + x, sy + y, t === TER.DIRT ? TER.DIRT : TER.GRASS); }
     }
   }
-  // roads: cheapest route between the bases, then mirrored so it is symmetric
-  const roadCost = t => t === TER.WATER ? 7 : t === TER.CLIFF ? 6 : t === TER.TREE ? 3 : 1;
-  const road = weightedPath(W, H, starts[0], starts[1], (x, y) => roadCost(ter[idx(x, y)]) + fbm(nM, x / 4, y / 4, 2) * 2);
-  const mid = [Math.floor(W / 2 + (r() - .5) * W * .3), Math.floor(H / 2 + (r() - .5) * H * .3)];
-  const road2 = weightedPath(W, H, starts[0], mid, (x, y) => roadCost(ter[idx(x, y)]) + fbm(nH, x / 3, y / 3, 2) * 3);
+  // roads (and bridges) between the bases: through the middle and round both flanks
+  const roadCost = t => t === TER.WATER ? 9 : t === TER.CLIFF ? 8 : t === TER.TREE ? 3 : 1;
+  const P = (u, v) => [Math.round(cx + u * ax - v * ay), Math.round(cy + u * ay + v * ax)].map((c, k) => clamp(c, border + 2, (k ? H : W) - border - 3));
+  const routes = [[A, B]];
+  const flank = type === 'pass' ? .275 : type === 'lagoon' ? .3 : .25;
+  if (type !== 'valley') for (const s of [-1, 1]) routes.push([A, P(0, s * W * flank)]);
   const roadTiles = [];
-  for (const p of road.concat(road2)) { roadTiles.push(p); roadTiles.push(mirror(p[0], p[1])); }
+  for (const [a, b] of routes) {
+    const path = weightedPath(W, H, a, b, (x, y) => roadCost(ter[idx(x, y)]) + fbm(nM, x / 4, y / 4, 2) * 2);
+    for (const p of path) { roadTiles.push(p); roadTiles.push(mirror(p[0], p[1])); }
+  }
   for (const [x, y] of roadTiles) { const t = ter[idx(x, y)]; ter[idx(x, y)] = t === TER.WATER ? TER.BRIDGE : TER.ROAD; }
-  // make sure land next to bridges is reachable (no bridge onto cliffs)
-  // ore fields
-  const placeOre = (cx, cy, rad, rich) => {
+  // crystal ore: a safe field by each base, rich fields to fight over in the middle and on the flanks
+  const placeOre = (cx_, cy_, rad, rich) => {
     for (let y = -rad - 1; y <= rad + 1; y++) for (let x = -rad - 1; x <= rad + 1; x++) {
-      const tx = cx + x, ty = cy + y; if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1) continue;
+      const tx = cx_ + x, ty = cy_ + y; if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1) continue;
       const d = Math.hypot(x, y) + (hash2(tx, ty, seed) - .5) * 1.6;
       if (d > rad) continue;
       const i = idx(tx, ty), t = ter[i];
       if (t === TER.WATER || t === TER.BRIDGE || t === TER.ROAD) continue;
       if (t === TER.CLIFF || t === TER.TREE) ter[i] = TER.GRASS;
-      ore[i] = Math.round((rich ? 520 : 380) * (1 - d / (rad + 1) * .5) + hash2(tx, ty, 3) * 120);
+      ore[i] = Math.round((rich ? 560 : 400) * (1 - d / (rad + 1) * .5) + hash2(tx, ty, 3) * 120);
     }
   };
   const fields = [];
-  for (let k = 0; k < 2; k++) {
-    const [sx, sy] = starts[0];
-    const ang = Math.atan2(H / 2 - sy, W / 2 - sx) + (k ? .9 : -.9) + (r() - .5) * .3;
-    const d = k ? 12 : 10;
-    fields.push([Math.round(sx + Math.cos(ang) * d), Math.round(sy + Math.sin(ang) * d), k ? 2 : 3, false]);
+  for (const k of [-1, 1]) {   // natural fields beside the base
+    const ang = Math.atan2(cy - A[1], cx - A[0]) + k * 1.1;
+    fields.push([Math.round(A[0] + Math.cos(ang) * 8), Math.round(A[1] + Math.sin(ang) * 8), k > 0 ? 3 : 2, false]);
   }
-  fields.push([Math.round(W / 2 + (r() - .5) * 10), Math.round(H / 2 + (r() - .5) * 10), 3, true]);
-  if (W > 60) fields.push([Math.round(W * (r() < .5 ? .25 : .75)), Math.round(H * (flip ? .75 : .25)), 2, true]);
+  fields.push([...P(0, 0), 3, true]);
+  fields.push([...P(-halfLen * .15, W * .3), 2, true]);
   for (const [x, y, rad, rich] of fields) {
-    placeOre(clamp(x, 3, W - 4), clamp(y, 3, H - 4), rad, rich);
-    const [mx, my] = mirror(clamp(x, 3, W - 4), clamp(y, 3, H - 4));
-    if (Math.abs(mx - x) > 2 || Math.abs(my - y) > 2) placeOre(mx, my, rad, rich);
+    const px = clamp(x, 3, W - 4), py = clamp(y, 3, H - 4);
+    placeOre(px, py, rad, rich);
+    const [mx, my] = mirror(px, py);
+    if (Math.abs(mx - px) > 2 || Math.abs(my - py) > 2) placeOre(mx, my, rad, rich);
   }
-  // remove ore that ground units cannot reach
-  const seen = new Uint8Array(W * H), q = [idx(starts[0][0], starts[0][1])]; seen[q[0]] = 1;
+  // remove ore that harvesters can't drive to
+  const seen = new Uint8Array(W * H), q = [idx(A[0], A[1])]; seen[q[0]] = 1;
   while (q.length) {
     const i = q.pop(), x = i % W, y = (i / W) | 0;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const nx = x + dx, ny = y + dy; if (!inside(nx, ny)) continue;
       const j = idx(nx, ny); if (seen[j] || (TER_BLOCK[ter[j]] & 7)) continue; seen[j] = 1; q.push(j);
     }
   }
   for (let i = 0; i < W * H; i++) if (ore[i] && !seen[i]) ore[i] = 0;
-  return { W, H, ter, ore, oreMax: Float32Array.from(ore), starts, seed };
+  return { W, H, ter, ore, oreMax: Float32Array.from(ore), starts, seed, type, biome };
 }
 
 // Dijkstra/A* with per-tile costs (used for building roads)
@@ -665,7 +744,7 @@ function lineFree(ax, ay, bx, by, mask, rad) {
 function newGame(opts) {
   const map = genMap(opts);
   G = {
-    W: map.W, H: map.H, ter: map.ter, ore: map.ore, oreMax: map.oreMax, starts: map.starts, seed: map.seed,
+    W: map.W, H: map.H, ter: map.ter, ore: map.ore, oreMax: map.oreMax, starts: map.starts, seed: map.seed, mapType: map.type, biome: map.biome,
     block: new Uint8Array(map.W * map.H), occ: new Int32Array(map.W * map.H),
     units: [], buildings: [], rubble: [], rad: [], storms: [], superMarks: [], pings: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
     teams: [], ais: [], time: 0, sel: new Set(), over: false, paused: false,
@@ -718,14 +797,12 @@ function renderTerrain() {
     }
     CLS[y * W + x] = k;
   }
-  const PAL = [
-    [[70, 112, 44], [104, 146, 58]],   // grass
-    [[112, 86, 58], [140, 110, 76]],   // dirt
-    [[206, 186, 134], [226, 208, 160]], // sand
-    [[108, 101, 92], [150, 141, 128]], // rock
-    [[40, 66, 30], [62, 90, 40]],      // forest floor
-    [[120, 128, 98], [64, 92, 92]],    // lake bed
-  ];
+  const PALS = {
+    temperate: [[[70, 112, 44], [104, 146, 58]], [[112, 86, 58], [140, 110, 76]], [[206, 186, 134], [226, 208, 160]], [[108, 101, 92], [150, 141, 128]], [[40, 66, 30], [62, 90, 40]], [[120, 128, 98], [64, 92, 92]]],
+    desert:    [[[200, 160, 104], [222, 186, 128]], [[160, 108, 66], [184, 130, 84]], [[230, 208, 154], [242, 224, 176]], [[150, 94, 66], [184, 124, 90]], [[132, 124, 66], [154, 144, 82]], [[150, 140, 100], [80, 100, 96]]],
+    arctic:    [[[214, 224, 232], [244, 248, 252]], [[140, 146, 150], [168, 174, 178]], [[196, 192, 180], [216, 212, 200]], [[104, 112, 124], [142, 150, 162]], [[190, 204, 212], [212, 224, 230]], [[110, 132, 144], [64, 86, 106]]],
+  };
+  const PAL = PALS[G.biome] || PALS.temperate;
   // low-resolution noise fields (one value per 4x4 pixels), interpolated per pixel
   const BS = 4, BW = (PW / BS | 0) + 2, BH = (PH / BS | 0) + 2;
   const nA = makeNoise(G.seed * 5 + 3), nB = makeNoise(G.seed * 9 + 1), nC = makeNoise(G.seed * 3 + 7);
@@ -771,7 +848,7 @@ function renderTerrain() {
       if (!isRoad(x, y)) continue;
       const cx = x * T + T / 2, cy = y * T + T / 2;
       g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + .01, cy); g.stroke();
-      for (const [dx, dy] of [[1, 0], [0, 1]]) { if (!isRoad(x + dx, y + dy)) continue; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + dx * T, cy + dy * T); g.stroke(); }
+      for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) { if (!isRoad(x + dx, y + dy)) continue; if (dx && dy && !(isRoad(x + dx, y) || isRoad(x, y + dy))) continue; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + dx * T, cy + dy * T); g.stroke(); }
     }
   };
   const fill2 = col => { g.fillStyle = col; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isRoad(x, y) && isRoad(x + 1, y) && isRoad(x, y + 1) && isRoad(x + 1, y + 1)) g.fillRect(x * T + T / 2, y * T + T / 2, T, T); };
@@ -1454,6 +1531,7 @@ function setMode(m) {
 }
 function togglePause(force) {
   if (!G || G.over) return;
+  saveGame();
   const cm = $('#cheatMsg'); if (cm) cm.textContent = '';
   G.paused = force ?? !G.paused;
   $('#scrPause').classList.toggle('hidden', !G.paused);
@@ -1498,6 +1576,7 @@ function step(dt) {
   if (music) music.setMood(G.time - (G.lastCombat || -99) < 8 ? 'battle' : 'calm');
   for (const ai of G.ais) { ai.thinkT -= dt; if (ai.thinkT <= 0) { ai.thinkT = 1; aiThink(ai, dt); } }
   G.endT = (G.endT || 0) - dt; if (G.endT <= 0) { G.endT = 1; checkEnd(); }
+  G.saveT = (G.saveT || 0) + dt; if (G.saveT > 15) { G.saveT = 0; saveGame(); }
   G.powT = (G.powT || 0) - dt; if (G.powT <= 0) { G.powT = .5; updatePower(); }
   updateProjectiles(dt);
   updateFx(dt);
@@ -2272,6 +2351,7 @@ function checkEnd() {
 let endHook = null;
 function endGame(win, msg) {
   if (G.over) return;
+  clearSave();
   G.over = true; G.win = win;
   setTimeout(() => {
     if (!G) return;
@@ -2842,7 +2922,7 @@ const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStar
 
 const CAMPAIGN = [
   {
-    title: 'Outpost Strike', seed: 1101, size: 40, credits: 0,
+    title: 'Outpost Strike', map: 'valley', biome: 'temperate', seed: 1101, size: 40, credits: 0,
     story: 'Commander! Warlord Brakk of the Crimson Forge has built a small outpost on our island. He wants our sky crystals! Take your squad and knock that outpost down.',
     goal: 'Destroy all the buildings of the Crimson outpost.',
     tip: 'Tip: press ⚔ Army to pick everyone, then tap an enemy building to attack it.',
@@ -2864,7 +2944,7 @@ const CAMPAIGN = [
     win: 'The outpost is gone! Brakk will not be happy…',
   },
   {
-    title: 'Crystal Rush', seed: 2202, size: 52, credits: 3500,
+    title: 'Crystal Rush', map: 'valley', biome: 'desert', seed: 2202, size: 52, credits: 3500,
     story: 'Great work! Now we need credits to build a real army. Set up a base, build a Refinery, and let your Harvesters gather crystal ore. Watch out — Brakk is building a base too.',
     goal: 'Mine 4000 credits of crystal ore.',
     tip: 'Tip: build a Power Plant first, then a Refinery. A Harvester comes free with it!',
@@ -2875,7 +2955,7 @@ const CAMPAIGN = [
     win: 'Our Refineries are humming. Now we can build an army!',
   },
   {
-    title: 'Hold the Line', seed: 3303, size: 60, credits: 4000,
+    title: 'Hold the Line', map: 'pass', biome: 'temperate', seed: 3303, size: 60, credits: 4000,
     story: 'Brakk is angry! His army is coming in waves to take our crystal fields. Build turrets and an army, and hold on until our reinforcements arrive in 8 minutes.',
     goal: 'Survive for 8 minutes.',
     tip: 'Tip: Laser Turrets near your base help a lot. Keep some Rocket Troopers for enemy tanks.',
@@ -2893,10 +2973,10 @@ const CAMPAIGN = [
     win: 'You held the line! Reinforcements have arrived.',
   },
   {
-    title: 'Eyes in the Sky', seed: 4404, size: 64, credits: 6000, water: .37,
+    title: 'Eyes in the Sky', map: 'twins', biome: 'temperate', seed: 4404, size: 64, credits: 6000, water: .37,
     story: 'Brakk uses a big Radar to spy on our islands. Our scouts found it across the water. Build an Airfield, or use your hover tanks, and destroy that Radar!',
     goal: 'Destroy the enemy Radar (marked with a red target).',
-    tip: 'Tip: build a Naval Yard on the water for warships, or use jets, drones and hover tanks!',
+    tip: 'Tip: cross the bridges, build a Naval Yard for warships, or send jets and drones!',
     setup() {
       const [a, b] = G.starts;
       setupBase(0, ...a); forceBuild(0, 'power', a[0] + 3, a[1] - 3); forceBuild(0, 'refinery', a[0] - 4, a[1] + 2); forceBuild(0, 'factory', a[0] + 3, a[1] + 2);
@@ -2913,7 +2993,7 @@ const CAMPAIGN = [
     win: 'Brakk\'s spy Radar is gone. Now he can\'t see us coming!',
   },
   {
-    title: 'Storm Front', seed: 5505, size: 72, credits: 7000,
+    title: 'Storm Front', map: 'lagoon', biome: 'arctic', seed: 5505, size: 72, credits: 7000,
     story: 'This is it, Commander! Brakk has built a Nuclear Silo! Destroy the whole Crimson Forge base before his missile is ready. Build your own Nuclear Silo or Storm Spire to fight back!',
     goal: 'Destroy the entire Crimson Forge base.',
     tip: 'Tip: when the red circle appears, move your units out of it — fast!',
@@ -2957,7 +3037,7 @@ function startMission(idx) {
 };
 function launchMission(idx) {
   const m = CAMPAIGN[idx];
-  newGame({ seed: m.seed, faction: 'azure', enemyFaction: 'crimson', w: m.size, h: m.size, credits: m.credits, water: m.water });
+  newGame({ seed: m.seed, faction: 'azure', enemyFaction: 'crimson', w: m.size, h: m.size, credits: m.credits, type: m.map, biome: m.biome });
   G.mode = 'campaign'; G.mission = { idx, def: m, hint: 0 };
   G.opts = { faction: 'azure' };
   showGameUI();
@@ -3233,7 +3313,7 @@ function resize3D() {
 function buildScene() {
   if (R3.scene) disposeScene();
   const scene = R3.scene = new THREE.Scene();
-  const hz = new THREE.Color('#c4dcec');
+  const hz = new THREE.Color({ desert: '#e6d8bc', arctic: '#d6e4ee' }[G.biome] || '#c4dcec');
   scene.background = hz; scene.fog = new THREE.Fog(hz, 40, 120);
   scene.environment = R3.envTex;
   scene.add(R3.skyMesh);
@@ -3293,7 +3373,7 @@ function buildTerrainMesh() {
       diffuseColor.rgb *= 1.0 - smoothstep(.5, .62, cl) * .22;` });
   const m = R3.terrain = new THREE.Mesh(geo, mat); m.receiveShadow = true; R3.scene.add(m);
   // the sides of the island
-  const skm = fogify(new THREE.MeshStandardMaterial({ color: 0x9c8058, roughness: 1 }), { key: 'skirt' });
+  const skm = fogify(new THREE.MeshStandardMaterial({ color: { desert: 0xb08a58, arctic: 0x8f9aa4 }[G.biome] || 0x9c8058, roughness: 1 }), { key: 'skirt' });
   for (const [w, d, x, z] of [[W, .12, W / 2, -.06], [W, .12, W / 2, H + .06], [.12, H + .24, -.06, H / 2], [.12, H + .24, W + .06, H / 2]]) {
     const sk = new THREE.Mesh(new THREE.BoxGeometry(w, 1.2, d), skm); sk.position.set(x, -.6, z); R3.scene.add(sk);
   }
@@ -3332,9 +3412,10 @@ function buildGrass() {
   const { W, H, ter } = G, tufts = [], flowers = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x; if (ter[i] !== TER.GRASS || G.oreMax[i] > 0) continue;
-    const n = 3 + ((hash2(x, y, 90) * 4) | 0);
+    if (G.biome === 'arctic') continue;
+    const n = G.biome === 'desert' ? ((hash2(x, y, 90) * 2.2) | 0) : 3 + ((hash2(x, y, 90) * 4) | 0);
     for (let k = 0; k < n; k++) tufts.push([x + hash2(x, y, k + 91), y + hash2(x, y, k + 101), .5 + hash2(x, y, k + 111) * .5, hash2(x, y, k + 121), i]);
-    if (hash2(x, y, 131) < .35) flowers.push([x + hash2(x, y, 132), y + hash2(x, y, 133), hash2(x, y, 134), i]);
+    if (hash2(x, y, 131) < (G.biome === 'desert' ? .06 : .35)) flowers.push([x + hash2(x, y, 132), y + hash2(x, y, 133), hash2(x, y, 134), i]);
   }
   const k = new Kit();
   for (let b = 0; b < 3; b++) {
@@ -3351,7 +3432,7 @@ function buildGrass() {
   const o = new THREE.Object3D(), col = new THREE.Color();
   tufts.forEach((t, n) => {
     o.position.set(t[0], groundYt(t[0], t[1]), t[1]); o.rotation.set(0, t[3] * 6, 0); o.scale.setScalar(t[2]); o.updateMatrix(); tm.setMatrixAt(n, o.matrix);
-    tm.setColorAt(n, col.setHSL(.22 + t[3] * .07, .5, .42 + t[3] * .16));
+    tm.setColorAt(n, G.biome === 'desert' ? col.setHSL(.12 + t[3] * .04, .45, .5 + t[3] * .12) : col.setHSL(.22 + t[3] * .07, .5, .42 + t[3] * .16));
     (R3.grassTiles.get(t[4]) || R3.grassTiles.set(t[4], []).get(t[4])).push([tm, n]);
   });
   if (!tufts.length) tm.count = 0;
@@ -3383,21 +3464,34 @@ function buildTrees() {
   const rocks = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ter[y * W + x] === TER.CLIFF && hash2(x, y, 31) > .35) rocks.push([x + .2 + hash2(x, y, 32) * .6, y + .2 + hash2(x, y, 33) * .6, .25 + hash2(x, y, 34) * .35]);
   const trunkG = new THREE.CylinderGeometry(.05, .08, .5, 6); trunkG.translate(0, .25, 0);
-  const pineG = new THREE.ConeGeometry(.36, 1.0, 7); pineG.translate(0, .95, 0);
+  const bio = G.biome;
+  let pineG = new THREE.ConeGeometry(.36, 1.0, 7); pineG.translate(0, .95, 0);
+  if (bio === 'desert') { // cactus: a trunk and two arms
+    const k = new Kit(); k.cyl(.09, .1, .9, 0, .45, 0, '#fff', null, 8); k.sph(.09, 0, .9, 0, '#fff', null, 8);
+    k.cyl(.06, .06, .3, .17, .5, 0, '#fff', null, 6); k.cyl(.06, .06, .3, -.15, .65, 0, '#fff', null, 6); k.box(.17, .06, .06, .08, .38, 0, '#fff'); k.box(.15, .06, .06, -.07, .52, 0, '#fff');
+    pineG = k.build().body.body;
+  }
   const roundG = new THREE.IcosahedronGeometry(.42, 0); roundG.translate(0, .8, 0);
   const mTree = fogify(new THREE.MeshStandardMaterial({ roughness: .8, flatShading: true, envMapIntensity: .7 }), windEx('tree', .45, .045));
   const mTrunk = fogify(new THREE.MeshStandardMaterial({ color: 0x5b4027, roughness: 1 }), { key: 'trunk' });
   const trunks = new THREE.InstancedMesh(trunkG, mTrunk, Math.max(1, list.length));
-  const pines = list.filter(t => t[3] < .55), rounds = list.filter(t => t[3] >= .55);
+  const pines = list.filter(t => bio === 'arctic' || t[3] < .55), rounds = bio === 'arctic' ? [] : list.filter(t => t[3] >= .55);
   const pm = new THREE.InstancedMesh(pineG, mTree, Math.max(1, pines.length));
   const rm = new THREE.InstancedMesh(roundG, mTree, Math.max(1, rounds.length));
   const o = new THREE.Object3D(), col = new THREE.Color();
   list.forEach((t, i) => { o.position.set(t[0], groundYt(t[0], t[1]), t[1]); o.scale.setScalar(t[2]); o.rotation.set(0, t[3] * 6, 0); o.updateMatrix(); trunks.setMatrixAt(i, o.matrix); });
-  pines.forEach((t, i) => { o.position.set(t[0], groundYt(t[0], t[1]), t[1]); o.scale.set(t[2], t[2] * (1 + t[3] * .4), t[2]); o.rotation.set(0, t[3] * 6, 0); o.updateMatrix(); pm.setMatrixAt(i, o.matrix); pm.setColorAt(i, col.setHSL(.3 + t[3] * .05, .45, .2 + t[3] * .1)); });
-  rounds.forEach((t, i) => { o.position.set(t[0], groundYt(t[0], t[1]), t[1]); o.scale.setScalar(t[2]); o.rotation.set(t[3], t[3] * 6, 0); o.updateMatrix(); rm.setMatrixAt(i, o.matrix); rm.setColorAt(i, col.setHSL(.25 + t[3] * .06, .5, .25 + (t[3] - .55) * .25)); });
+  pines.forEach((t, i) => { o.position.set(t[0], groundYt(t[0], t[1]), t[1]); o.scale.set(t[2], t[2] * (1 + t[3] * .4), t[2]); o.rotation.set(0, t[3] * 6, 0); o.updateMatrix(); pm.setMatrixAt(i, o.matrix); pm.setColorAt(i, bio === 'desert' ? col.setHSL(.3, .4, .32 + t[3] * .1) : bio === 'arctic' ? col.setHSL(.42, .25, .22 + t[3] * .08) : col.setHSL(.3 + t[3] * .05, .45, .2 + t[3] * .1)); });
+  rounds.forEach((t, i) => { o.position.set(t[0], groundYt(t[0], t[1]), t[1]); o.scale.setScalar(t[2]); o.rotation.set(t[3], t[3] * 6, 0); o.updateMatrix(); rm.setMatrixAt(i, o.matrix); rm.setColorAt(i, bio === 'desert' ? col.setHSL(.17, .35, .3 + (t[3] - .55) * .2) : col.setHSL(.25 + t[3] * .06, .5, .25 + (t[3] - .55) * .25)); });
   for (const m of [trunks, pm, rm]) { m.castShadow = true; m.receiveShadow = true; R3.scene.add(m); }
   if (!list.length) { trunks.count = 0; pm.count = 0; rm.count = 0; }
   if (!pines.length) pm.count = 0; if (!rounds.length) rm.count = 0;
+  if (bio === 'desert') trunks.visible = false;
+  if (bio === 'arctic' && pines.length) { // snow on the pine trees
+    const capG = new THREE.ConeGeometry(.22, .45, 7); capG.translate(0, 1.25, 0);
+    const caps = new THREE.InstancedMesh(capG, fogify(new THREE.MeshStandardMaterial({ color: 0xf4f8fb, roughness: .7, flatShading: true }), windEx('snowcap', .45, .045)), pines.length);
+    pines.forEach((t, i) => { o.position.set(t[0], groundYt(t[0], t[1]), t[1]); o.scale.set(t[2], t[2] * (1 + t[3] * .4), t[2]); o.rotation.set(0, t[3] * 6, 0); o.updateMatrix(); caps.setMatrixAt(i, o.matrix); });
+    caps.castShadow = true; R3.scene.add(caps);
+  }
   // boulders on the rocky hills
   const rockG = new THREE.DodecahedronGeometry(.5, 0);
   const rkm = new THREE.InstancedMesh(rockG, fogify(new THREE.MeshStandardMaterial({ color: 0x8a8174, roughness: .95, flatShading: true }), { key: 'rock' }), Math.max(1, rocks.length));
@@ -4133,6 +4227,74 @@ function iconFor(item) {
   return c;
 }
 
+
+// ---------------------------------------------------------------- saving & continuing
+// The battle is saved on this device every few seconds, and whenever the game is hidden or closed.
+const SAVE_KEY = 'steelstorm.save';
+function b64(arr) { const u8 = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(str, Type) { const s = atob(str), u8 = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i); return new Type(u8.buffer); }
+function strip(e) { const o = {}; for (const k in e) if (k !== 'def') o[k] = e[k]; return o; }
+function saveGame() {
+  if (!G || G.over) return false;
+  try {
+    const d = {
+      v: 1, W: G.W, H: G.H, ter: b64(G.ter), ore: b64(G.ore), oreMax: b64(G.oreMax), explored: G.explored ? b64(G.explored) : null,
+      starts: G.starts, seed: G.seed, mapType: G.mapType, biome: G.biome,
+      units: G.units.filter(u => !u.dead).map(u => { const o = strip(u); o.path = null; return o; }),
+      buildings: G.buildings.filter(b => !b.dead).map(strip),
+      rubble: G.rubble, rad: G.rad, storms: G.storms, superMarks: G.superMarks, proj: G.proj.filter(p => p.kind === 'nuke'),
+      nextId: G.nextId, teams: G.teams, time: G.time, mode: G.mode, opts: G.opts,
+      ais: G.ais.map(a => Object.assign({}, a, { wave: [...a.wave], defenders: [...(a.defenders || [])] })),
+      mission: G.mission ? { idx: G.mission.idx, hint: G.mission.hint } : null,
+      objTarget: G.objTarget, superSpeed: G.superSpeed, aiSpeed: G.aiSpeed, cheatFast: G.cheatFast, noFog: G.noFog,
+      cam: { x: cam.x, y: cam.y, z: cam.z }, savedAt: Date.now(),
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+    return true;
+  } catch (e) { console.warn('Could not save', e); return false; }
+}
+function loadSave() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return d && d.v === 1 ? d : null; } catch (e) { return null; } }
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
+function resumeGame() {
+  const d = loadSave(); if (!d) return false;
+  const W = d.W, H = d.H;
+  G = {
+    W, H, ter: unb64(d.ter, Uint8Array), ore: unb64(d.ore, Float32Array), oreMax: unb64(d.oreMax, Float32Array), starts: d.starts, seed: d.seed, mapType: d.mapType, biome: d.biome,
+    block: new Uint8Array(W * H), occ: new Int32Array(W * H),
+    units: [], buildings: [], rubble: d.rubble || [], rad: d.rad || [], storms: d.storms || [], superMarks: d.superMarks || [], pings: [], proj: d.proj || [], fx: [], decals: [], byId: new Map(),
+    nextId: d.nextId, teams: d.teams, ais: [], time: d.time, sel: new Set(), over: false, paused: false, mode: d.mode, opts: d.opts,
+    objTarget: d.objTarget, superSpeed: d.superSpeed, aiSpeed: d.aiSpeed, cheatFast: d.cheatFast, noFog: d.noFog,
+  };
+  for (let i = 0; i < W * H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
+  for (const u of d.units) { if (!UNITS[u.type]) continue; u.def = UNITS[u.type]; G.units.push(u); G.byId.set(u.id, u); }
+  for (const b of d.buildings) {
+    if (!BLD[b.type]) continue; b.def = BLD[b.type]; G.buildings.push(b); G.byId.set(b.id, b);
+    for (let y = b.ty; y < b.ty + b.h; y++) for (let x = b.tx; x < b.tx + b.w; x++) { G.block[y * W + x] |= 4; G.occ[y * W + x] = b.id; }
+  }
+  G.ais = (d.ais || []).map(a => Object.assign(a, { wave: new Set(a.wave), defenders: new Set(a.defenders || []) }));
+  if (d.mission) G.mission = { idx: d.mission.idx, def: CAMPAIGN[d.mission.idx], hint: d.mission.hint };
+  terrainCanvas = renderTerrain();
+  $('#toast').innerHTML = ''; markers = [];
+  initFog(); if (d.explored) G.explored = unb64(d.explored, Uint8Array);
+  buildMiniBase(); superAim = null;
+  buildHeights(); if (R3.ready) buildScene();
+  showGameUI();
+  cam.x = d.cam.x; cam.y = d.cam.y; cam.z = d.cam.z; clampCam();
+  updatePower(); updateVision();
+  if (G.mission) { $('#obj').classList.remove('hidden'); updateObjective(); }
+  toast('💾 Welcome back! Your battle carries on.', 3000);
+  return true;
+}
+function refreshContinue() {
+  const d = loadSave(), b = $('#bContinue');
+  b.classList.toggle('hidden', !d);
+  if (!d) return;
+  const what = d.mission ? `Mission ${d.mission.idx + 1}: ${CAMPAIGN[d.mission.idx].title}` : d.mode === 'nuke' ? '☢ Nuclear War' : `${(MAP_TYPES[d.mapType] || {}).name || 'Skirmish'}`;
+  b.innerHTML = `▶ Continue Battle<small>${what} · ${fmtTime(d.time)}</small>`;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+window.addEventListener('pagehide', () => saveGame());
+
 // ---------------------------------------------------------------- start
 function setupBase(team, sx, sy, startUnits = true) {
   const hq = addBuilding('hq', team, sx - 1, sy - 1, 1);
@@ -4146,7 +4308,7 @@ function setupBase(team, sx, sy, startUnits = true) {
   return hq;
 }
 function startSkirmish(opts) {
-  newGame({ seed: opts.seed || ((Math.random() * 1e6) | 0), faction: opts.faction, w: opts.size || 64, h: opts.size || 64, credits: 5000, water: opts.water ? .42 : undefined });
+  newGame({ seed: opts.seed || ((Math.random() * 1e6) | 0), faction: opts.faction, w: opts.size || 64, h: opts.size || 64, credits: 5000, type: opts.type, biome: opts.biome });
   G.mode = 'skirmish';
   setupBase(0, G.starts[0][0], G.starts[0][1]);
   setupBase(1, G.starts[1][0], G.starts[1][1]);
@@ -4155,6 +4317,7 @@ function startSkirmish(opts) {
   if (opts.mode === 'nuke') setupNuclearWar();
   if (startHook) startHook(opts);
   showGameUI();
+  toast(`${MAP_TYPES[G.mapType].icon} ${MAP_TYPES[G.mapType].name} · ${BIOMES[G.biome].icon} ${BIOMES[G.biome].name}`, 3500);
   if (opts.mode === 'nuke') { toast('☢ NUCLEAR WAR! Both sides have nukes. Build Sky Shields to stop them!', 5000); say('Nuclear war'); }
   else toast('Build a Power Plant, then a Refinery! 🔨', 4000);
 }
@@ -4210,11 +4373,14 @@ function boot() {
   cv = $('#game'); ctx = cv.getContext('2d');
   window.addEventListener('resize', resize);
   resize(); setupInput();
-  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction, diff: menuDiff, size: menuSize, water: menuWater, mode: menuMode }); };
+  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction, diff: menuDiff, size: menuSize, type: menuMap, biome: menuBiome, mode: menuMode }); };
+  $('#mapRow').innerHTML = `<button class="opt on" data-map="random">🎲 Random<small>A surprise every time</small></button>` + Object.entries(MAP_TYPES).map(([k, m]) => `<button class="opt" data-map="${k}">${m.icon} ${m.name}<small>${m.desc}</small></button>`).join('');
+  $('#biomeRow').innerHTML = `<button class="opt on" data-biome="random">🎲 Random</button>` + Object.entries(BIOMES).map(([k, b]) => `<button class="opt" data-biome="${k}">${b.icon} ${b.name}</button>`).join('');
+  for (const o of document.querySelectorAll('[data-map]')) o.onclick = () => { menuMap = o.dataset.map; for (const q of document.querySelectorAll('[data-map]')) q.classList.toggle('on', q === o); sfx('click'); };
+  for (const o of document.querySelectorAll('[data-biome]')) o.onclick = () => { menuBiome = o.dataset.biome; for (const q of document.querySelectorAll('[data-biome]')) q.classList.toggle('on', q === o); sfx('click'); };
   const setMode_ = m => { menuMode = m; for (const p of document.querySelectorAll('[data-mode]')) p.classList.toggle('on', p.dataset.mode === m); };
   for (const o of document.querySelectorAll('[data-mode]')) o.onclick = () => { setMode_(o.dataset.mode); sfx('click'); };
-  $('#bNukeWar').onclick = () => { sfx('click'); setMode_('nuke'); menuWater = 1; for (const p of document.querySelectorAll('[data-water]')) p.classList.toggle('on', p.dataset.water === '1'); $('#scrSkirmish').classList.remove('hidden'); };
-  for (const o of document.querySelectorAll('[data-water]')) o.onclick = () => { menuWater = +o.dataset.water; for (const p of document.querySelectorAll('[data-water]')) p.classList.toggle('on', p === o); sfx('click'); };
+  $('#bNukeWar').onclick = () => { sfx('click'); setMode_('nuke'); $('#scrSkirmish').classList.remove('hidden'); };
   for (const o of document.querySelectorAll('[data-diff]')) o.onclick = () => { menuDiff = o.dataset.diff; for (const p of document.querySelectorAll('[data-diff]')) p.classList.toggle('on', p === o); sfx('click'); };
   for (const o of document.querySelectorAll('[data-size]')) o.onclick = () => { menuSize = +o.dataset.size; for (const p of document.querySelectorAll('[data-size]')) p.classList.toggle('on', p === o); sfx('click'); };
   $('#bAgain').onclick = () => { $('#scrEnd').classList.add('hidden'); if (G && G.mission) startMission(G.mission.idx); else startSkirmish(G ? G.opts : { faction: menuFaction, diff: menuDiff, size: menuSize }); };
@@ -4232,6 +4398,8 @@ function boot() {
   $('#cheatIn').addEventListener('keyup', e => e.stopPropagation());
   $('#set_gfx').onclick = () => { setGfx(!GFX.high); sfx('click'); };
   setGfx(GFX.high);
+  $('#bContinue').onclick = () => { sfx('click'); if (!resumeGame()) { toast('Sorry, the saved battle could not be loaded'); refreshContinue(); } };
+  refreshContinue();
   $('#bCampaign').onclick = () => { sfx('click'); showCampaign(); };
   $('#bSkirmish').onclick = () => { sfx('click'); for (const p of document.querySelectorAll('[data-mode]')) p.classList.toggle('on', p.dataset.mode === 'normal'); menuMode = 'normal'; $('#scrSkirmish').classList.remove('hidden'); };
   $('#bSkBack').onclick = () => { $('#scrSkirmish').classList.add('hidden'); };
@@ -4267,14 +4435,16 @@ async function start3D() {
   } catch (e) { console.error(e); $('#scrTitle .sub').textContent = 'Sorry — this device could not start the 3D engine.'; }
   boot();
 }
-let menuFaction = 'azure', menuDiff = 'normal', menuSize = 64, menuWater = 0, menuMode = 'normal';
+let menuFaction = 'azure', menuDiff = 'normal', menuSize = 64, menuMap = 'random', menuBiome = 'random', menuMode = 'normal';
 function goMenu() {
+  saveGame();
   G = null; if (music) music.stop(); superAim = null;
   $('#mini').classList.add('hidden'); $('#bSuper').classList.add('hidden'); $('#obj').classList.add('hidden');
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   for (const id of ['#top', '#selPanel', '#side', '#placeBar']) $(id).classList.add('hidden');
   document.body.classList.remove('sideOpen');
   $('#scrTitle').classList.remove('hidden');
+  refreshContinue();
 }
 start3D();
 </script>
