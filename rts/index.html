@@ -254,8 +254,10 @@ body.sideOpen #tut{margin-left:-106px}
     <h3>Game mode</h3>
     <div class="row">
       <button class="opt on" data-mode="normal">⚔ Normal battle<small>Start small and build up your base</small></button>
-      <button class="opt" data-mode="nuke">☢ Nuclear War<small>Big bases, nukes on both sides, Sky Shields!</small></button>
+      <button class="opt" data-mode="nuke">☢ Nuclear War<small>Big bases, nukes for every army, Sky Shields!</small></button>
     </div>
+    <h3>Armies &amp; allies</h3>
+    <div class="row maps" id="playersRow"></div>
     <h3>Choose your army</h3>
     <div class="row">
       <button class="opt on" data-fac="azure"><span style="color:#5fa8ff">◆ <span class="facName-azure">Azure Coalition</span></span><small>Fast high-tech army: hover tanks, drones and lasers</small></button>
@@ -341,6 +343,7 @@ body.sideOpen #tut{margin-left:-106px}
       <div><b>🛡 Sky Shield</b>Build a Sky Shield to shoot down enemy nukes that land near it. It needs time to reload, so build more than one!</div>
       <div><b>☢ Nuclear War mode</b>Both sides start with big bases and nukes that charge fast. Hide your units from the red circles and stay out of the green radiation!</div>
       <div><b>💣 Bridges</b>Pick an Engineer and tap a bridge to blow it up — great for stopping enemy tanks! Tap a broken bridge with an Engineer to fix it again.</div>
+      <div><b>🤝 Allies</b>In Skirmish pick <i>Armies &amp; allies</i>: team up with a GREEN computer friend, or fight 2 or 3 enemy armies at once. Your ally shares what it sees, and you win when every enemy army is gone.</div>
       <div><b>🛢 Oil Derricks</b>Grey Oil Derricks give 30 credits every 3 seconds. Send an Engineer into one to make it yours!</div>
       <div><b>⚓ Navy</b>Every base has its own harbour. Build a Naval Yard on the water to make patrol boats, destroyers, big cruisers and submarines. Pick “Lots of sea” in Skirmish for sea battles!</div>
       <div><b>✈ Jets &amp; bombers</b>Fighter jets zoom around and shoot down aircraft. Bombers fly over their target and drop bombs. Anti-air vehicles and Flak Cannons stop them.</div>
@@ -552,10 +555,10 @@ let terrainCanvas = null;
 // Every map is an island surrounded by ocean, and both armies get a mirror-image start so it is fair.
 const MAP_TYPES = {
   valley:      { name: 'Green Valley', icon: '🌳', desc: 'Big open land, little lakes and a rich crystal field in the middle.' },
-  river:       { name: 'River Divide', icon: '🌉', desc: 'A wide river splits the map. Fight over three bridges — or bring boats!' },
-  twins:       { name: 'Twin Isles', icon: '🏝', desc: 'Two islands joined by long bridges, with a treasure island in the middle.' },
+  river:       { two: true, name: 'River Divide', icon: '🌉', desc: 'A wide river splits the map. Fight over three bridges — or bring boats!' },
+  twins:       { two: true, name: 'Twin Isles', icon: '🏝', desc: 'Two islands joined by long bridges, with a treasure island in the middle.' },
   pass:        { name: 'Mountain Pass', icon: '⛰', desc: 'Rocky mountains with three narrow passes. Great for defending.' },
-  lagoon:      { name: 'Crystal Lagoon', icon: '🌀', desc: 'A big lagoon in the middle for sea battles, with land on both sides.' },
+  lagoon:      { two: true, name: 'Crystal Lagoon', icon: '🌀', desc: 'A big lagoon in the middle for sea battles, with land on both sides.' },
   archipelago: { name: 'Archipelago', icon: '🌊', desc: 'Lots of islands linked by bridges. Ships and planes rule here!' },
   islands:     { name: 'Island Chain', icon: '⚓', desc: 'Big islands joined by long bridges, with open sea for huge navy battles.' },
 };
@@ -568,7 +571,8 @@ const BIOMES = {
 function genMap(opts) {
   const W = opts.w || 64, H = opts.h || 64, seed = opts.seed || 1;
   const r = rng(seed * 31 + 7);
-  const type = MAP_TYPES[opts.type] ? opts.type : Object.keys(MAP_TYPES)[(r() * Object.keys(MAP_TYPES).length) | 0];
+  let type = MAP_TYPES[opts.type] ? opts.type : Object.keys(MAP_TYPES)[(r() * Object.keys(MAP_TYPES).length) | 0];
+  if ((opts.players || 2) > 2 && MAP_TYPES[type].two) type = ['valley', 'pass', 'archipelago', 'islands'][(r() * 4) | 0];
   const biome = BIOMES[opts.biome] ? opts.biome : ['temperate', 'temperate', 'desert', 'arctic'][(r() * 4) | 0];
   const nA = makeNoise(seed * 7 + 1), nM = makeNoise(seed * 13 + 5), nC = makeNoise(seed * 17 + 9);
   const ter = new Uint8Array(W * H), ore = new Float32Array(W * H);
@@ -579,7 +583,10 @@ function genMap(opts) {
   const flip = r() < .5;
   const A = opts.starts ? opts.starts[0] : flip ? [m, m] : [W - 1 - m, m];
   const B = opts.starts ? opts.starts[1] : [W - 1 - A[0], H - 1 - A[1]];
-  const starts = [A, B];
+  const C = [W - 1 - A[0], A[1]], D = [W - 1 - C[0], H - 1 - C[1]];
+  const four = (opts.players || 2) > 2;
+  const starts = four ? [A, B, C, D] : [A, B];
+  const nearAll = (x, y) => { let d = 1e9; for (const s_ of starts) d = Math.min(d, Math.hypot(x - s_[0], y - s_[1])); return d; };
   const cx = (W - 1) / 2, cy = (H - 1) / 2;
   let ax = B[0] - A[0], ay = B[1] - A[1]; const al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
   const halfLen = al / 2;
@@ -589,6 +596,7 @@ function genMap(opts) {
   // islands for the Island Chain map, in (u, v, radius); every island has a mirror twin
   const hl = halfLen;
   const ISL = [[-hl, 0, 10.5], [hl, 0, 10.5], [0, 0, 6.5], [0, W * .3, 6.5], [0, -W * .3, 6.5], [-hl * .45, W * .2, 5.5], [hl * .45, -W * .2, 5.5], [-hl * .5, -W * .24, 5], [hl * .5, W * .24, 5]];
+  if (four) { const uvC = UV(C[0], C[1]); ISL[3] = [uvC[0], uvC[1], 10.5]; ISL[4] = [-uvC[0], -uvC[1], 10.5]; }
   const islPt = i => { const [u, v] = ISL[i]; return [Math.round(cx + u * ax - v * ay), Math.round(cy + u * ay + v * ax)]; };
   const land = new Float32Array(W * H);   // > 0 means land
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -598,7 +606,7 @@ function genMap(opts) {
     const n1 = fbm(nA, sx / 9, sy / 9, 4), n2 = fbm(nC, sx / 5, sy / 5, 3);
     let L = (e - border - n1 * 4) / 3;     // ocean all round the edge, with a wiggly coastline
     const [u, v] = UV(sx, sy);
-    const near = Math.min(Math.hypot(sx - A[0], sy - A[1]), Math.hypot(sx - B[0], sy - B[1]));
+    const near = nearAll(sx, sy);
     switch (type) {
       case 'valley': if (fbm(nM, sx / 7 + 30, sy / 7, 3) > .68 && near > 12) L = Math.min(L, -1); break;
       case 'river': { const meander = Math.sin(v * .22) * 2.2 + (n2 - .5) * 2; if (Math.abs(u - meander) < 2.6) L = Math.min(L, -1); break; }
@@ -632,7 +640,7 @@ function genMap(opts) {
     const i = idx(x, y);
     if (land[idx(sx, sy)] <= 0) { ter[i] = TER.WATER; continue; }
     const [u, v] = UV(sx, sy);
-    const near = Math.min(Math.hypot(sx - A[0], sy - A[1]), Math.hypot(sx - B[0], sy - B[1]));
+    const near = nearAll(sx, sy);
     const hills = fbm(nA, sx / 8 + 60, sy / 8 + 20, 4), moist = fbm(nM, sx / 6 + 50, sy / 6, 3), dirt = fbm(nC, sx / 7 + 9, sy / 7 + 4, 3);
     let t = TER.GRASS;
     let rocky = hills > .7;
@@ -655,10 +663,13 @@ function genMap(opts) {
   {
     const horiz = r() < .5;
     const dir = horiz ? [A[0] < cx ? -1 : 1, 0] : [0, A[1] < cy ? -1 : 1], perp = [dir[1], dir[0]];
-    for (let t = 7; t < W; t++) for (let w = -2; w <= 2; w++) {
-      const x = A[0] + dir[0] * t + perp[0] * w, y = A[1] + dir[1] * t + perp[1] * w;
-      if (!inside(x, y)) continue;
-      setW(x, y);
+    for (const S of four ? [A, C] : [A]) {
+      const dd_ = horiz ? [S[0] < cx ? -1 : 1, 0] : [0, S[1] < cy ? -1 : 1];
+      for (let t = 7; t < W; t++) for (let w = -2; w <= 2; w++) {
+        const x = S[0] + dd_[0] * t + perp[0] * w, y = S[1] + dd_[1] * t + perp[1] * w;
+        if (!inside(x, y)) continue;
+        setW(x, y);
+      }
     }
   }
   // join every lake to the ocean (or fill tiny ponds), so ships can sail everywhere
@@ -691,7 +702,7 @@ function genMap(opts) {
           if (nx === cur) break; cur = nx;
         }
         // don't cut a base in half
-        if (path.some(k => Math.min(Math.hypot(k % W - A[0], ((k / W) | 0) - A[1]), Math.hypot(k % W - B[0], ((k / W) | 0) - B[1])) < 10)) fill = true;
+        if (path.some(k => nearAll(k % W, (k / W) | 0) < 10)) fill = true;
       }
       if (fill) { for (const k of cells) { ter[k] = TER.GRASS; ter[mirrorI(k)] = TER.GRASS; } }
       else for (const k of path) {
@@ -720,6 +731,7 @@ function genMap(opts) {
   const roadCost = t => t === TER.WATER ? (type === 'islands' || type === 'archipelago' ? 3 : 9) : t === TER.CLIFF ? 8 : t === TER.TREE ? 3 : 1;
   const P = (u, v) => [Math.round(cx + u * ax - v * ay), Math.round(cy + u * ay + v * ax)].map((c, k) => clamp(c, border + 2, (k ? H : W) - border - 3));
   const routes = type === 'islands' ? [] : [[A, B]];
+  if (four && type !== 'islands') routes.push([A, C], [C, P(0, 0)]);
   if (type === 'islands') routes.push([A, islPt(5)], [A, islPt(7)], [islPt(5), islPt(3)], [islPt(7), islPt(4)], [islPt(3), islPt(2)], [islPt(4), islPt(2)]);
   const flank = type === 'pass' ? .275 : type === 'lagoon' ? .3 : .25;
   if (type !== 'valley' && type !== 'islands') for (const s of [-1, 1]) routes.push([A, P(0, s * W * flank)]);
@@ -750,12 +762,12 @@ function genMap(opts) {
     }
   };
   const fields = [];
-  for (const k of [-1, 1]) {   // natural fields beside the base
-    const ang = Math.atan2(cy - A[1], cx - A[0]) + k * 1.1;
-    fields.push([Math.round(A[0] + Math.cos(ang) * 8), Math.round(A[1] + Math.sin(ang) * 8), k > 0 ? 3 : 2, false]);
+  for (const S of four ? [A, C] : [A]) for (const k of [-1, 1]) {   // natural fields beside each base
+    const ang = Math.atan2(cy - S[1], cx - S[0]) + k * 1.1;
+    fields.push([Math.round(S[0] + Math.cos(ang) * 8), Math.round(S[1] + Math.sin(ang) * 8), k > 0 ? 3 : 2, false]);
   }
   fields.push([...P(0, 0), 3, true]);
-  if (type === 'islands') { fields.push([...islPt(3), 2, true], [...islPt(5), 2, false]); }
+  if (type === 'islands') { fields.push([...islPt(four ? 6 : 3), 2, true], [...islPt(5), 2, false]); }
   else fields.push([...P(-halfLen * .15, W * .3), 2, true]);
   for (const [x, y, rad, rich] of fields) {
     const px = clamp(x, 3, W - 4), py = clamp(y, 3, H - 4);
@@ -775,7 +787,7 @@ function genMap(opts) {
   for (let i = 0; i < W * H; i++) if (ore[i] && !seen[i]) ore[i] = 0;
   // oil derricks to capture and scenery: villages, lighthouses and wrecks (all mirrored for fairness)
   const used = new Uint8Array(W * H);
-  const freeTile = (x, y) => inside(x, y) && !used[idx(x, y)] && !ore[idx(x, y)] && [TER.GRASS, TER.DIRT, TER.SAND, TER.TREE].includes(ter[idx(x, y)]) && Math.min(Math.hypot(x - A[0], y - A[1]), Math.hypot(x - B[0], y - B[1])) > 9.5;
+  const freeTile = (x, y) => inside(x, y) && !used[idx(x, y)] && !ore[idx(x, y)] && [TER.GRASS, TER.DIRT, TER.SAND, TER.TREE].includes(ter[idx(x, y)]) && nearAll(x, y) > 9.5;
   const spotNear = (x0, y0, w, h, rad) => {
     for (let rr = 0; rr <= rad; rr++) for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== rr) continue;
@@ -790,7 +802,7 @@ function genMap(opts) {
   };
   const claim = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = idx(x + i, y + j); used[k] = 1; used[mirrorI(k)] = 1; if (ter[k] === TER.TREE) ter[k] = TER.GRASS; if (ter[mirrorI(k)] === TER.TREE) ter[mirrorI(k)] = TER.GRASS; } };
   const derricks = [], decor = [];
-  const dSpots = type === 'islands' ? [islPt(3), islPt(7)] : [P(-halfLen * .25, W * .27), P(halfLen * .1, W * .12)];
+  const dSpots = type === 'islands' ? [islPt(four ? 5 : 3), islPt(7)] : [P(-halfLen * .25, W * .27), P(halfLen * .1, W * .12)];
   for (const [x, y] of dSpots.slice(0, W >= 64 ? 2 : 1)) { const sp = spotNear(clamp(x, 2, W - 4), clamp(y, 2, H - 4), 2, 2, 7); if (sp) { claim(sp[0], sp[1], 2, 2); derricks.push(sp, [W - sp[0] - 2, H - sp[1] - 2]); } }
   const addDecor = (type_, x, y, w, h, rot) => { claim(x, y, w, h); decor.push([type_, x, y, w, h, rot]); decor.push([type_, W - x - w, H - y - h, w, h, rot + Math.PI]); };
   // villages
@@ -929,14 +941,13 @@ function newGame(opts) {
     teams: [], ais: [], time: 0, sel: new Set(), over: false, paused: false,
   };
   for (let i = 0; i < G.W * G.H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
-  G.teams = [
-    { id: 0, faction: opts.faction || 'azure', ai: false, credits: opts.credits ?? 5000, powerMade: 0, powerUsed: 0 },
-    { id: 1, faction: opts.enemyFaction || (opts.faction === 'crimson' ? 'azure' : 'crimson'), ai: true, credits: opts.credits ?? 5000, powerMade: 0, powerUsed: 0 },
-    { id: 2, faction: 'neutral', ai: false, credits: 0, powerMade: 0, powerUsed: 0 },
-  ];
-  for (const t of G.teams) { t.queues = { inf: [], veh: [], air: [], sea: [] }; t.stats = { made: 0, kills: 0, bkills: 0, lost: 0 }; t.prog = { inf: 0, veh: 0, air: 0, sea: 0 }; t.earned = 0; const f = FACTIONS[t.faction]; t.color = f.color; t.dark = f.dark; t.light = f.light; t.glow = f.glow; }
+  const lineup = opts.lineup || [{ faction: opts.faction || 'azure', ally: 0 }, { faction: opts.enemyFaction || (opts.faction === 'crimson' ? 'azure' : 'crimson'), ai: true, ally: 1 }];
+  G.teams = lineup.map((l, i) => ({ id: i, faction: l.faction, ai: !!l.ai, ally: l.ally ?? i, label: l.label, tint: l.tint, credits: opts.credits ?? 5000, powerMade: 0, powerUsed: 0 }));
+  G.teams.push({ id: lineup.length, faction: 'neutral', ai: false, credits: 0, powerMade: 0, powerUsed: 0 });
+  G.neutral = lineup.length;
+  for (const t of G.teams) { t.queues = { inf: [], veh: [], air: [], sea: [] }; t.stats = { made: 0, kills: 0, bkills: 0, lost: 0 }; t.prog = { inf: 0, veh: 0, air: 0, sea: 0 }; t.earned = 0; const f = FACTIONS[t.faction]; t.color = f.color; t.dark = f.dark; t.light = f.light; t.glow = f.glow; if (t.tint) { t.color = t.tint; t.dark = shade(t.tint, -.45); t.light = shade(t.tint, .5); } if (!t.label) t.label = f.short; }
   G.decor = map.decor || []; applyDecorBlock();
-  for (const [x, y] of map.derricks || []) addBuilding('derrick', 2, x, y, 1);
+  for (const [x, y] of map.derricks || []) addBuilding('derrick', G.neutral, x, y, 1);
   terrainCanvas = renderTerrain();
   $('#toast').innerHTML = ''; markers = [];
   initFog(); buildMiniBase(); superAim = null;
@@ -960,6 +971,14 @@ function spawnUnit(type, team, x, y, ang) {
   G.units.push(u); G.byId.set(u.id, u);
   return u;
 }
+// who is fighting whom: teams with the same 'ally' number are friends; the neutral team fights no one
+function isEnemy(a, b) {
+  if (a === b) return false;
+  const n = G.neutral ?? 2; if (a === n || b === n) return false;
+  const A = G.teams[a], B = G.teams[b];
+  return !(A && B && A.ally != null && A.ally === B.ally);
+}
+const isAlly = (a, b) => a !== b && !isEnemy(a, b) && a !== (G.neutral ?? 2) && b !== (G.neutral ?? 2);
 const getEnt = id => { const e = G.byId.get(id); return e && !e.dead ? e : null; };
 
 // ---------------------------------------------------------------- terrain rendering (drawn once)
@@ -1143,6 +1162,7 @@ function damage(e, amount, kind, attackerTeam, attacker) {
   const d = amount * (DMG[kind][armor] ?? 1) * (1 + .15 * ((attacker && attacker.rank) || 0));
   if (d <= 0) return;
   e.hp -= d; e.hitT = G.time; G.lastCombat = G.time;
+  if (isAlly(0, e.team) && e.kind === 'bld' && isEnemy(0, attackerTeam) && G.time - (G.allyWarnT || -99) > 25) { G.allyWarnT = G.time; toast('🤝 Our ally is under attack!', 2500); G.pings.push({ x: e.x, y: e.y, t: G.time }); }
   if (e.team === 0 && attackerTeam !== 0 && e.kind === 'bld') { if (G.time - warnT >= 12) G.pings.push({ x: e.x, y: e.y, t: G.time }); warnPlayer('⚠ Our base is under attack!'); }
   if (attacker && e.kind === 'unit') e.lastAttacker = attacker.id;
   if (e.hp <= 0) kill(e, attackerTeam, attacker);
@@ -1256,12 +1276,12 @@ function splashDamage(x, y, rad, dmg, kind, team, src) {
     if (u.dead || u.def.air) continue;
     const d = dist(x, y, u.x, u.y); if (d > rad + u.def.r * .5) continue;
     const f = d < rad * .3 ? 1 : 1 - (d - rad * .3) / (rad * .7 + u.def.r * .5) * .6;
-    damage(u, dmg * f * (u.team === team ? .4 : 1), kind, team, src);
+    damage(u, dmg * f * (!isEnemy(u.team, team) ? .4 : 1), kind, team, src);
   }
   for (const b of G.buildings) {
     if (b.dead) continue;
     const cx = clamp(x, b.tx * T, (b.tx + b.w) * T), cy = clamp(y, b.ty * T, (b.ty + b.h) * T);
-    if (dist(x, y, cx, cy) < rad) damage(b, dmg * (b.team === team ? .3 : 1), kind, team, src);
+    if (dist(x, y, cx, cy) < rad) damage(b, dmg * (!isEnemy(b.team, team) ? .3 : 1), kind, team, src);
   }
 }
 
@@ -1314,14 +1334,14 @@ function findTargetFor(u, radiusTiles) {
   const R = radiusTiles * T;
   let best = null, bd = 1e9;
   for (const e of G.units) {
-    if (e.dead || e.team === u.team || !canHit(u, e) || !isVisibleTo(e, u.team)) continue;
+    if (e.dead || !isEnemy(u.team, e.team) || !canHit(u, e) || !isVisibleTo(e, u.team)) continue;
     const d = dist(u.x, u.y, e.x, e.y); if (d > R) continue;
     // prefer things that can shoot back
     const score = d - (e.def.weapon ? 40 : 0);
     if (score < bd) { bd = score; best = e; }
   }
   for (const b of G.buildings) {
-    if (b.dead || b.team === u.team || b.team === 2 || !canHit(u, b) || b.def.wall) continue;
+    if (b.dead || !isEnemy(u.team, b.team) || !canHit(u, b) || b.def.wall) continue;
     const d = rangeTo(u, b); if (d > R) continue;
     const score = d + 60 - (b.def.weapon ? 50 : 0);
     if (score < bd) { bd = score; best = b; }
@@ -1337,7 +1357,7 @@ function updateUnit(u, dt) {
   if (u.def.engineer && updateEngineer(u, dt)) return;
   const o = u.order, w = u.def.weapon;
   let tgt = u.target ? getEnt(u.target) : null;
-  if (tgt && (tgt.team === u.team || !isVisibleTo(tgt, u.team))) tgt = null;
+  if (tgt && (!isEnemy(u.team, tgt.team) && !(u.order.type === 'attack' && u.order.target === tgt.id) || !isVisibleTo(tgt, u.team))) tgt = null;
   if (!tgt) u.target = 0;
 
   // automatic target search
@@ -1661,12 +1681,13 @@ function tap(sx, sy, right, ptype) {
     if (!right) { G.sel.clear(); G.sel.add(hit.id); sfx('select'); updateSelUI(); if (hit.kind === 'unit') unitSay(hit, 'select'); return; }
   }
   if (!mine.length) { if (hit) { G.sel.clear(); if (hit.team === 0) G.sel.add(hit.id); else showEnemyInfo(hit); updateSelUI(); } return; }
+  if (hit && hit.team !== 0 && !isEnemy(0, hit.team) && !(hit.team === G.neutral && hit.kind === 'bld' && mine.some(u => u.def.engineer))) { showEnemyInfo(hit); issueMove(mine, wx, wy, false); marker(wx, wy, '#7dffa8'); sfx('move'); return; }
   if (hit && hit.team !== 0) { unitSay(mine[0], 'attack'); issueAttack(mine, hit); marker(hit.x || (hit.tx + hit.w / 2) * T, hit.y || (hit.ty + hit.h / 2) * T, '#ff5a5a'); sfx('attack'); return; }
   if (groundCommand && groundCommand(mine, wx, wy)) return;
   issueMove(mine, wx, wy, false); marker(wx, wy, '#7dffa8'); sfx('move'); unitSay(mine[0], 'move');
 }
 let tapHook = null, commandOnOwnBuilding = null, groundCommand = null;
-function showEnemyInfo(e) { toast(`Enemy ${e.def.name}`); }
+function showEnemyInfo(e) { const t = G.teams[e.team]; toast(`${e.team === G.neutral ? '⚪ Neutral' : isAlly(0, e.team) ? '🤝 Ally' : '⚔ Enemy'} ${e.def.name}${t && t.label ? ' (' + t.label + ')' : ''}`); }
 function boxSelect(b) {
   const x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1);
   const found = G.units.filter(u => { if (u.dead || u.team !== 0) return false; const p = projPx(u.x, u.y, unitY(u) + .2); return p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1; });
@@ -1866,7 +1887,7 @@ function canPlace(team, type, tx, ty) {
     if (def.naval) { if (!tileOkFor(type, x, y)) return { ok: false, why: 'A Naval Yard must be built on water' }; continue; }
     if (G.block[i] & 7) return { ok: false, why: G.block[i] & 4 ? 'Something is in the way' : 'Can\'t build on water, rocks or trees' };
     if (G.ore[i] > 0) return { ok: false, why: 'Can\'t build on crystal ore' };
-    for (const u of G.units) if (!u.dead && !u.def.air && u.team !== team && Math.floor(u.x / T) === x && Math.floor(u.y / T) === y) return { ok: false, why: 'Enemy in the way' };
+    for (const u of G.units) if (!u.dead && !u.def.air && isEnemy(u.team, team) && Math.floor(u.x / T) === x && Math.floor(u.y / T) === y) return { ok: false, why: 'Enemy in the way' };
   }
   // must be near one of our buildings
   let near = false;
@@ -1935,7 +1956,7 @@ function updateProduction(team, dt) {
     const prods = producerOf(team, cat);
     if (!prods.length) continue;
     const def = UNITS[q[0]];
-    t.prog[cat] += dt / def.time * powerFactor(team) * (1 + .5 * (prods.length - 1)) * (t.ai ? G.aiSpeed || 1 : 1) * (team === 0 && G.cheatFast ? 10 : 1);
+    t.prog[cat] += dt / def.time * powerFactor(team) * (1 + .5 * (prods.length - 1)) * (t.ai ? t.aiSpeed || G.aiSpeed || 1 : 1) * (team === 0 && G.cheatFast ? 10 : 1);
     if (t.prog[cat] >= 1) {
       // pick the producer closest to its rally point (or the first)
       const b = prods[0];
@@ -2081,6 +2102,7 @@ function updateEngineer(u, dt) {
   if (!b || b.kind !== 'bld') { u.order = { type: 'idle' }; return true; }
   const r = rangeTo(u, b);
   if (r < 10) {
+    if (isAlly(b.team, u.team)) { u.order = { type: 'idle' }; if (u.team === 0) toast('🤝 That building belongs to your ally'); return true; }
     if (b.team === u.team) { b.hp = b.maxHp; addFx('ring', u.x, u.y, { col: '#7dffa8' }); if (u.team === 0) toast('🔧 Repaired ' + b.def.name); }
     else {
       const was = b.team; b.team = u.team; b.target = 0; b.dockBusy = 0;
@@ -2190,13 +2212,13 @@ function engineerBridge(u, dt) {
 function updateBuilding(b, dt) {
   const def = b.def;
   if (b.built < 1) {
-    const rate = dt / def.time * powerFactor(b.team) * (G.teams[b.team].ai ? G.aiSpeed || 1 : 1) * (b.team === 0 && G.cheatFast ? 10 : 1);
+    const rate = dt / def.time * powerFactor(b.team) * (G.teams[b.team].ai ? G.teams[b.team].aiSpeed || G.aiSpeed || 1 : 1) * (b.team === 0 && G.cheatFast ? 10 : 1);
     b.built = Math.min(1, b.built + rate);
     b.hp = Math.min(b.maxHp, b.hp + def.hp * .9 * rate);
     if (b.built >= 1) onBuilt(b);
     return;
   }
-  if (def.income && b.team < 2) {
+  if (def.income && b.team !== G.neutral) {
     b.incT = (b.incT || 0) + dt;
     if (b.incT >= 3) { b.incT = 0; const t = G.teams[b.team]; t.credits += 30; t.earned = (t.earned || 0) + 30; if (b.team === 0 && isBuildingSeen(b) && onScreen(b.x, b.y)) addFx('text', b.x, b.y, { text: '+30', col: '#ffd34d' }); }
   }
@@ -2219,7 +2241,7 @@ function updateBuilding(b, dt) {
   if (w) {
     b.cool -= dt * (lowPower(b.team) ? .4 : 1); b.recoil = Math.max(0, b.recoil - dt * 4); b.flash -= dt;
     let tgt = b.target ? getEnt(b.target) : null;
-    if (tgt && (tgt.team === b.team || rangeTo(b, tgt) > w.range * T || !isVisibleTo(tgt, b.team))) tgt = null;
+    if (tgt && (!isEnemy(b.team, tgt.team) || rangeTo(b, tgt) > w.range * T || !isVisibleTo(tgt, b.team))) tgt = null;
     b.scanT -= dt;
     if (!tgt && b.scanT <= 0) { b.scanT = .3; tgt = findTargetFor(b, w.range); }
     b.target = tgt ? tgt.id : 0;
@@ -2461,7 +2483,7 @@ function makeAI(team, diffKey) {
   const d = DIFF[diffKey] || DIFF.normal;
   const t = G.teams[team];
   t.incomeMul = d.income;
-  G.aiSpeed = d.speed; G.aiSuperMul = d.superMul ?? 1;
+  G.aiSpeed = d.speed; G.aiSuperMul = d.superMul ?? 1; t.aiSpeed = d.speed; t.superMul = d.superMul ?? 1;
   const order = ['power', 'refinery', 'barracks', 'power', 'factory', 'turret', 'refinery', 'power', 'radar', 'turret', 'flak', 'power', 'airfield', 'turret', 'power', 'turret', 'flak', 'power', 'turret', 'turret'];
   if (d.super) order.splice(14, 0, 'power', 'power', 'super', 'skyshield');
   const st = G.starts[team]; let wet = 0;
@@ -2480,7 +2502,7 @@ function aiFindSpot(ai, type) {
   const team = ai.team, def = BLD[type];
   const hq = teamBlds(team).find(b => b.type === 'hq') || teamBlds(team).find(b => !b.def.wall);
   if (!hq) return null;
-  const enemyHQ = teamBlds(0).find(b => b.type === 'hq') || teamBlds(0)[0];
+  const enemyHQ = nearestEnemyBase(team, hq.x, hq.y);
   let cx = hq.tx + 1, cy = hq.ty + 1;
   const defence = def.turret;
   if (defence && enemyHQ) { // put turrets toward the enemy
@@ -2562,7 +2584,7 @@ function aiThink(ai, dt) {
   const refs = teamBlds(team, 'refinery').filter(b => b.built >= 1).length;
   const reserve = want ? (BLD[aiType(team, want)]?.cost || 0) * .6 : 0;
   aiUseSuper(ai);
-  const freeOil = G.buildings.filter(b => !b.dead && b.type === 'derrick' && b.team !== team);
+  const freeOil = G.buildings.filter(b => !b.dead && b.type === 'derrick' && (b.team === G.neutral || isEnemy(team, b.team)));
   if (freeOil.length && G.time > 60) {
     const engs = G.units.filter(u => !u.dead && u.team === team && u.def.engineer);
     if (!engs.length && hasBld(team, 'barracks') && t.credits > 700 && !t.queues.inf.includes('engineer')) queueUnit(team, 'engineer');
@@ -2585,7 +2607,7 @@ function aiThink(ai, dt) {
   const mine = teamBlds(team);
   let threat = null;
   for (const u of G.units) {
-    if (u.dead || u.team === team || u.def.harvester) continue;
+    if (u.dead || !isEnemy(team, u.team) || u.def.harvester) continue;
     for (const b of mine) if (Math.abs(u.x - b.x) < 11 * T && Math.abs(u.y - b.y) < 11 * T) { threat = u; break; }
     if (threat) break;
   }
@@ -2615,22 +2637,27 @@ function aiThink(ai, dt) {
   }
   // gather idle units at a rally point in front of the base
   const hq = mine.find(b => b.type === 'hq') || mine[0];
-  const ehq = teamBlds(0).find(b => b.type === 'hq') || teamBlds(0)[0];
+  const ehq = hq && nearestEnemyBase(team, hq.x, hq.y);
   if (hq && ehq) {
     const a = Math.atan2(ehq.y - hq.y, ehq.x - hq.x);
     ai.rally = [hq.x + Math.cos(a) * 6 * T, hq.y + Math.sin(a) * 6 * T];
     for (const b of mine) if (b.def.makes) b.rally = [ai.rally[0] + (Math.random() - .5) * 80, ai.rally[1] + (Math.random() - .5) * 80];
   }
 }
+function nearestEnemyBase(team, x, y) {
+  let best = null, bd = 1e9;
+  for (const b of G.buildings) { if (b.dead || !isEnemy(team, b.team) || b.def.wall) continue; const d = dist(x, y, b.x, b.y) - (b.type === 'hq' ? 300 : 0); if (d < bd) { bd = d; best = b; } }
+  return best;
+}
 function aiTarget(ai, from) {
   const fx = from ? from.x : G.W * T / 2, fy = from ? from.y : G.H * T / 2;
   let best = null, bd = 1e9;
   for (const b of G.buildings) {
-    if (b.dead || b.team === ai.team || b.team === 2 || b.def.wall) continue;
+    if (b.dead || !isEnemy(ai.team, b.team) || b.def.wall) continue;
     const d = dist(fx, fy, b.x, b.y) - (b.def.weapon ? 120 : 0) - (b.type === 'refinery' || b.type === 'factory' ? 80 : 0);
     if (d < bd) { bd = d; best = b; }
   }
-  if (!best) for (const u of G.units) { if (u.dead || u.team === ai.team) continue; const d = dist(fx, fy, u.x, u.y); if (d < bd) { bd = d; best = u; } }
+  if (!best) for (const u of G.units) { if (u.dead || !isEnemy(ai.team, u.team)) continue; const d = dist(fx, fy, u.x, u.y); if (d < bd) { bd = d; best = u; } }
   return best;
 }
 let onWaveLaunch = (ai, units) => { warnPlayer('⚠ Enemy attack incoming!'); };
@@ -2645,8 +2672,13 @@ function teamAlive(team) {
 function checkEnd() {
   if (G.over) return;
   if (endHook && endHook()) return;
-  if (!teamAlive(1)) return endGame(true);
+  for (const t of G.teams) {
+    if (t.id === G.neutral || t.out || teamAlive(t.id)) continue;
+    t.out = true;
+    if (t.id !== 0) { toast(`${isAlly(0, t.id) ? '😢 Our ally' : '🎉 The'} ${t.label || 'enemy'} ${isAlly(0, t.id) ? 'was defeated!' : 'has been defeated!'}`, 3500); G.ais = G.ais.filter(a => a.team !== t.id); }
+  }
   if (!teamAlive(0)) return endGame(false);
+  if (G.teams.every(t => t.id === G.neutral || !isEnemy(0, t.id) || t.out)) return endGame(true);
 }
 let endHook = null;
 function endGame(win, msg) {
@@ -2655,6 +2687,8 @@ function endGame(win, msg) {
   if (win && G.mode !== 'training') {
     medal('first_win');
     if (G.mode === 'nuke') medal('nukewar');
+    if (G.teams.some(t => isAlly(0, t.id))) medal('teamwork');
+    if (G.teams.filter(t => t.id !== G.neutral && isEnemy(0, t.id)).length >= 3) medal('ffa');
     if (G.mode === 'skirmish' && G.opts && G.opts.diff === 'hard') medal('hard');
     if (G.mission && G.mission.idx === CAMPAIGN.length - 1) medal('campaign');
   }
@@ -2823,7 +2857,7 @@ function updateSupers(dt) {
   for (const b of G.buildings.concat(G.units)) {
     if (b.dead || !b.def.superw || b.built < 1) continue;
     const was = b.charge || 0;
-    if (b.kind === 'unit' || !lowPower(b.team)) b.charge = Math.min(1, was + dt / b.def.superw.charge * (G.teams[b.team].ai ? (G.aiSpeed || 1) * (G.aiSuperMul ?? 1) : 1) * (G.superSpeed || 1));
+    if (b.kind === 'unit' || !lowPower(b.team)) b.charge = Math.min(1, was + dt / b.def.superw.charge * (G.teams[b.team].ai ? (G.teams[b.team].aiSpeed || G.aiSpeed || 1) * (G.teams[b.team].superMul ?? G.aiSuperMul ?? 1) : 1) * (G.superSpeed || 1));
     if (b.def.shield) continue;
     if (was < 1 && b.charge >= 1) {
       if (b.team === 0) { toast(`${b.def.superw.icon} ${b.def.superw.name} is ready!`, 3000); say(b.def.superw.name + ' ready'); sfx('built'); }
@@ -2840,7 +2874,7 @@ function updateSupers(dt) {
       _addFx('bolt', x, y, {}); G.fx[G.fx.length - 1].life = .3;
       boom(x, y, 12); scorch(x, y, 12);
       splashDamage(x, y, T * 1.3, 140, 'storm', s.team, null);
-      for (const u of G.units) if (!u.dead && u.def.air && u.team !== s.team && dist(u.x, u.y, x, y) < T * 1.3) damage(u, 120, 'storm', s.team);
+      for (const u of G.units) if (!u.dead && u.def.air && isEnemy(u.team, s.team) && dist(u.x, u.y, x, y) < T * 1.3) damage(u, 120, 'storm', s.team);
       sfx('thunder', x, y);
     }
   }
@@ -2867,7 +2901,8 @@ function launchSuper(b, x, y) {
   }
   const nuke = b.type !== 'stormspire';
   G.superMarks.push({ x, y, t: G.time, team: b.team, dur: nuke ? 7.1 : 7, r: nuke ? 4.6 : 3.4 });
-  if (b.team !== 0) { warnT = -99; warnPlayer(nuke ? '☢ Nuclear missile launched!' : '⚠ Enemy super weapon launched!'); toast('🎯 Get your units away from the red circle!', 4000); }
+  if (b.team !== 0 && isAlly(0, b.team)) toast('🤝 Our ally launched a ' + (nuke ? 'nuclear missile!' : 'super weapon!'), 3000);
+  else if (b.team !== 0) { warnT = -99; warnPlayer(nuke ? '☢ Nuclear missile launched!' : '⚠ Enemy super weapon launched!'); toast('🎯 Get your units away from the red circle!', 4000); }
   else if (nuke) { say('Nuclear missile launched'); medal('bigboom'); }
 }
 // nuclear missile: flies up out of the silo, arcs across the map, then the big one
@@ -2882,7 +2917,7 @@ updateProjectiles = function (dt) {
     if (Math.random() < .8) _addFx('trail', p.x, p.y, { z: p.z / T });
     if (k > .82 && !p.checked) {
       p.checked = true;
-      const sh = G.buildings.find(b => !b.dead && b.def.shield && b.team !== p.team && b.built >= 1 && !lowPower(b.team) && !(b.shieldT > 0) && dist(b.x, b.y, p.tx, p.ty) < b.def.shieldRange * T);
+      const sh = G.buildings.find(b => !b.dead && b.def.shield && isEnemy(b.team, p.team) && b.built >= 1 && !lowPower(b.team) && !(b.shieldT > 0) && dist(b.x, b.y, p.tx, p.ty) < b.def.shieldRange * T);
       if (sh) {
         sh.shieldT = sh.def.shieldCool; p.dead = true;
         addFx('beam', sh.x, sh.y, { x2: p.x, y2: p.y, z: bldHeight('skyshield'), z2: p.z / T, col: G.teams[sh.team].glow });
@@ -2890,7 +2925,7 @@ updateProjectiles = function (dt) {
         boom(p.x, p.y, 60, p.z / T); for (let i = 0; i < 6; i++) addFx('smoke', p.x + (Math.random() - .5) * 60, p.y + (Math.random() - .5) * 60, { size: 20, z: p.z / T });
         sfx('laser'); sfx('bigboom', p.x, p.y);
         G.superMarks = G.superMarks.filter(m => !(m.x === p.tx && m.y === p.ty));
-        toast(sh.team === 0 ? '🛡 Our Sky Shield shot down the enemy nuke!' : '🛡 The enemy Sky Shield shot down our nuke!', 3500);
+        if (sh.team === 0 || isAlly(0, sh.team)) toast(sh.team === 0 ? '🛡 Our Sky Shield shot down the enemy nuke!' : '🛡 Our ally\'s Sky Shield shot down a nuke!', 3500); else if (p.team === 0) toast('🛡 The enemy Sky Shield shot down our nuke!', 3500);
         if (sh.team === 0) { say('Nuke intercepted'); medal('guardian'); }
         continue;
       }
@@ -2942,11 +2977,13 @@ function aiUseSuper(ai) {
   // aim at the biggest group of enemy buildings
   let best = null, bs = -1;
   for (const t of G.buildings) {
-    if (t.dead || t.team === ai.team || t.def.wall) continue;
+    if (t.dead || !isEnemy(ai.team, t.team) || t.def.wall) continue;
     let s = 0; for (const o of G.buildings) if (!o.dead && o.team === t.team && dist(o.x, o.y, t.x, t.y) < T * 3.5) s += o.def.cost / 500;
+    // spread the pain: don't pile onto the army someone else just nuked
+    if (G.lastNuked && G.lastNuked.team === t.team && G.lastNuked.by !== ai.team && G.time - G.lastNuked.t < 150) s *= .35;
     if (s > bs) { bs = s; best = t; }
   }
-  if (best) launchSuper(b, best.x, best.y);
+  if (best) { launchSuper(b, best.x, best.y); G.lastNuked = { team: best.team, by: ai.team, t: G.time }; }
 }
 
 // ---------------------------------------------------------------- fog of war
@@ -2958,9 +2995,10 @@ function circleOffsets(r) {
   return circles[r] = out;
 }
 let fogCanvas = null, fogCtx = null, fogImg = null;
+function initFogArrays() { const N = G.W * G.H; G.vis = G.teams.map(() => new Uint8Array(N)); G.visRaw = G.teams.map(() => new Uint8Array(N)); }
 function initFog() {
   const N = G.W * G.H;
-  G.vis = [new Uint8Array(N), new Uint8Array(N)];
+  G.vis = G.teams.map(() => new Uint8Array(N)); G.visRaw = G.teams.map(() => new Uint8Array(N));
   G.explored = new Uint8Array(N);
   fogCanvas = document.createElement('canvas'); fogCanvas.width = G.W; fogCanvas.height = G.H;
   fogCtx = fogCanvas.getContext('2d'); fogImg = fogCtx.createImageData(G.W, G.H);
@@ -2972,10 +3010,17 @@ function reveal(v, tx, ty, r) {
 function updateVision() {
   if (!G.vis) initFog();
   const W = G.W;
-  for (let t = 0; t < 2; t++) G.vis[t].fill(0);
-  for (const u of G.units) { if (u.dead || u.team > 1) continue; reveal(G.vis[u.team], Math.floor(u.x / T), Math.floor(u.y / T), u.def.sight); }
-  for (const b of G.buildings) { if (b.dead || b.team > 1) continue; reveal(G.vis[b.team], b.tx + (b.w >> 1), b.ty + (b.h >> 1), (b.def.sight || 4) + Math.max(b.w, b.h) / 2); }
-  for (const s of G.storms) reveal(G.vis[s.team], Math.floor(s.x / T), Math.floor(s.y / T), 5);
+  if (!G.visRaw || G.visRaw.length !== G.teams.length) initFogArrays();
+  for (const v of G.visRaw) v.fill(0);
+  const nt = G.neutral ?? 2;
+  for (const u of G.units) { if (u.dead || u.team === nt) continue; reveal(G.visRaw[u.team], Math.floor(u.x / T), Math.floor(u.y / T), u.def.sight); }
+  for (const b of G.buildings) { if (b.dead || b.team === nt) continue; reveal(G.visRaw[b.team], b.tx + (b.w >> 1), b.ty + (b.h >> 1), (b.def.sight || 4) + Math.max(b.w, b.h) / 2); }
+  for (const s of G.storms) reveal(G.visRaw[s.team], Math.floor(s.x / T), Math.floor(s.y / T), 5);
+  // friends share what they can see
+  for (let t = 0; t < G.teams.length; t++) {
+    const out = G.vis[t]; out.set(G.visRaw[t]);
+    for (let o = 0; o < G.teams.length; o++) if (isAlly(t, o)) { const src = G.visRaw[o]; for (let i = 0; i < out.length; i++) out[i] |= src[i]; }
+  }
   if (G.noFog) { G.vis[0].fill(1); }
   const v = G.vis[0], e = G.explored, d = fogImg.data;
   for (let i = 0; i < v.length; i++) {
@@ -3340,7 +3385,7 @@ const CAMPAIGN = [
       for (const t of ['power', 'power', 'power', 'refinery', 'refinery', 'barracks', 'factory', 'radar', 'airfield', 'nukesilo', 'cannonturret', 'cannonturret', 'flak']) forceBuild(1, t, b[0] + Math.round((Math.random() - .5) * 10), b[1] + Math.round((Math.random() - .5) * 10));
       const silo = G.buildings.find(x => x.type === 'nukesilo'); if (silo) silo.charge = 0;
       G.teams[1].credits = 8000;
-      G.ais = [makeAI(1, 'normal')]; G.ais[0].oi = 99; G.ais[0].nextWave = 260; G.aiSuperMul = .45;
+      G.ais = [makeAI(1, 'normal')]; G.ais[0].oi = 99; G.ais[0].nextWave = 260; G.teams[1].superMul = .45;
     },
     status: () => `🏚 Enemy buildings left: ${nonWallBlds(1).length}`,
     check: () => !teamAlive(1) ? 'win' : !teamAlive(0) ? 'lose' : null,
@@ -3984,7 +4029,7 @@ function teamPal(team) {
   return { T: t.color, D: t.dark, L: t.light, G: t.glow, M: A.metal, R: A.roof, R2: A.roof2, W: A.wall, P: A.pad, fac: t.faction, K: '#2a2d33', K2: '#3a3f47', Y: '#f2c230' };
 }
 function modelFor(key, team) {
-  const ck = key + '|' + team + '|' + G.teams[team].faction;
+  const ck = key + '|' + team + '|' + G.teams[team].faction + '|' + G.teams[team].color;
   let built = R3.geoCache.get(ck);
   if (!built) {
     const k = new Kit(), P = teamPal(team);
@@ -4671,6 +4716,8 @@ const MEDALS = [
   ['builder', '🏗', 'Master Builder', 'Have 20 buildings at the same time.'],
   ['rich', '💎', 'Crystal King', 'Mine 10,000 credits in one battle.'],
   ['agent', '🕵', 'Secret Agent', 'Use a cheat code.'],
+  ['teamwork', '🤝', 'Teamwork', 'Win a battle with an ally.'],
+  ['ffa', '👑', 'King of the Hill', 'Beat 3 enemies in one battle.'],
   ['demolition', '💣', 'Demolition Expert', 'Blow up a bridge with an Engineer.'],
   ['bridgebuilder', '🌉', 'Bridge Builder', 'Fix a broken bridge with an Engineer.'],
 ];
@@ -4929,6 +4976,7 @@ function resumeGame() {
     nextId: d.nextId, teams: d.teams, ais: [], time: d.time, sel: new Set(), over: false, paused: false, mode: d.mode, opts: d.opts,
     objTarget: d.objTarget, superSpeed: d.superSpeed, aiSpeed: d.aiSpeed, aiSuperMul: d.aiSuperMul, cheatFast: d.cheatFast, noFog: d.noFog, weather: d.weather || 'clear', broken: d.broken || [], charges: d.charges || [],
   };
+  G.neutral = d.teams.findIndex(t => t.faction === 'neutral'); if (G.neutral < 0) G.neutral = d.teams.length;
   for (let i = 0; i < W * H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
   G.decor = d.decor || []; applyDecorBlock();
   for (const u of d.units) { if (!UNITS[u.type]) continue; u.def = UNITS[u.type]; G.units.push(u); G.byId.set(u.id, u); }
@@ -4973,18 +5021,49 @@ function setupBase(team, sx, sy, startUnits = true) {
   return hq;
 }
 function startSkirmish(opts) {
-  newGame({ seed: opts.seed || ((Math.random() * 1e6) | 0), faction: opts.faction, w: opts.size || 64, h: opts.size || 64, credits: 5000, type: opts.type, biome: opts.biome, weather: opts.weather });
+  const lineup = makeLineup(opts.faction || 'azure', opts.players || '1v1');
+  const size = lineup.length > 2 ? Math.max(opts.size || 64, 72) : opts.size || 64;
+  newGame({ seed: opts.seed || ((Math.random() * 1e6) | 0), faction: opts.faction, w: size, h: size, credits: 5000, type: opts.type, biome: opts.biome, weather: opts.weather, lineup, players: lineup.length });
   G.mode = 'skirmish';
-  setupBase(0, G.starts[0][0], G.starts[0][1]);
-  setupBase(1, G.starts[1][0], G.starts[1][1]);
-  G.ais = [makeAI(1, opts.diff || 'normal')];
+  for (const t of G.teams) if (t.id !== G.neutral) setupBase(t.id, G.starts[t.id][0], G.starts[t.id][1]);
+  G.ais = G.teams.filter(t => t.ai).map(t => makeAI(t.id, isAlly(0, t.id) ? 'normal' : opts.diff || 'normal'));
+  // more enemies = they wait a little longer before their first attack
+  const nEnemy = G.teams.filter(t => t.ai && isEnemy(0, t.id)).length;
+  for (const ai of G.ais) if (nEnemy > 1) ai.nextWave += 60 * (nEnemy - 1);
   G.opts = opts;
   if (opts.mode === 'nuke') setupNuclearWar();
   if (startHook) startHook(opts);
   showGameUI();
   toast(`${MAP_TYPES[G.mapType].icon} ${MAP_TYPES[G.mapType].name} · ${BIOMES[G.biome].icon} ${BIOMES[G.biome].name} · ${WEATHER[G.weather].icon} ${WEATHER[G.weather].name}`, 3500);
-  if (opts.mode === 'nuke') { toast('☢ NUCLEAR WAR! Both sides have nukes. Build Sky Shields to stop them!', 5000); say('Nuclear war'); }
+  if (opts.mode === 'nuke') { toast('☢ NUCLEAR WAR! Everyone has nukes. Build Sky Shields to stop them!', 5000); say('Nuclear war'); }
+  if (G.teams.some(t => isAlly(0, t.id))) toast('🤝 Your ally is the GREEN army. Help each other win!', 5000);
+  if (nEnemy > 1) toast(`⚔ ${nEnemy} enemy armies! Beat them all to win.`, 4500);
   else toast('Build a Power Plant, then a Refinery! 🔨', 4000);
+}
+// who plays in a skirmish. Bases: 0 = you, 1 = across the map, 2 = beside you, 3 = the far corner
+const PLAYER_SETUPS = {
+  '1v1': { name: '1 vs 1', icon: '⚔', desc: 'You against one army', teams: [0, 1] },
+  '2v1': { name: 'You + Ally vs 1', icon: '🤝', desc: 'A friend helps you', teams: [0, 1, 0], allyIdx: [2] },
+  '1v2': { name: '1 vs 2', icon: '😬', desc: 'Two enemies team up', teams: [0, 1, 1, null] },
+  '2v2': { name: '2 vs 2', icon: '🤝', desc: 'You + ally vs two', teams: [0, 1, 0, 1] },
+  'ffa': { name: 'Free for all', icon: '👑', desc: '4 armies, everyone fights', teams: [0, 1, 2, 3] },
+};
+function makeLineup(fac, key) {
+  const S = PLAYER_SETUPS[key] || PLAYER_SETUPS['1v1'];
+  const other = fac === 'crimson' ? 'azure' : 'crimson';
+  const enemyTints = [null, '#f2b632', '#b05ae0'];
+  let ei = 0;
+  const out = [];
+  S.teams.forEach((ally, i) => {
+    if (ally === null) return out.push({ faction: 'neutral', ally: 99, empty: true });
+    if (i === 0) return out.push({ faction: fac, ally: 0, label: 'You' });
+    if (ally === 0) return out.push({ faction: fac, ai: true, ally: 0, tint: '#36c26c', label: 'Green Ally' });
+    const tint = enemyTints[ei % 3]; ei++;
+    out.push({ faction: ei % 2 ? other : fac, ai: true, ally, tint: tint || undefined, label: tint === '#f2b632' ? 'Gold Army' : tint === '#b05ae0' ? 'Purple Army' : FACTIONS[other].short + ' Army' });
+  });
+  // drop unused bases at the end (1v2 uses three of the four corners)
+  while (out.length && out[out.length - 1].empty) out.pop();
+  return out;
 }
 let startHook = null;
 // cheat codes for testing (type them in the pause menu)
@@ -5008,7 +5087,7 @@ function tryCheat(code) {
 // both sides start with a big base, a Nuclear Silo and a Sky Shield; nukes charge twice as fast
 function setupNuclearWar() {
   G.mode = 'nuke'; G.superSpeed = 2;
-  for (const team of [0, 1]) {
+  for (const team of G.teams.map(t => t.id).filter(id => id !== G.neutral)) {
     const [sx, sy] = G.starts[team];
     G.teams[team].credits = 10000;
     for (const t of ['power', 'power', 'power', 'power', 'power', 'refinery', 'barracks', 'factory', 'radar', 'nukesilo', 'skyshield', team ? 'cannonturret' : null].filter(Boolean)) {
@@ -5016,9 +5095,10 @@ function setupNuclearWar() {
       if (b && b.type === 'nukesilo') b.charge = team ? 0 : .25;
     }
   }
-  const ai = G.ais[0];
-  ai.order = ['power', 'turret', 'flak', 'airfield', 'navalyard', 'power', 'skyshield', 'turret', 'power', 'flak', 'turret', 'power'];
-  ai.oi = 0; ai.nextWave = 150; ai.d = Object.assign({}, ai.d, { super: true });
+  for (const ai of G.ais) {
+    ai.order = ['power', 'turret', 'flak', 'airfield', 'navalyard', 'power', 'skyshield', 'turret', 'power', 'flak', 'turret', 'power'];
+    ai.oi = 0; ai.nextWave = Math.max(ai.nextWave - 90, 150); ai.d = Object.assign({}, ai.d, { super: true });
+  }
   updatePower();
 }
 function showGameUI() {
@@ -5038,7 +5118,9 @@ function boot() {
   cv = $('#game'); ctx = cv.getContext('2d');
   window.addEventListener('resize', resize);
   resize(); setupInput();
-  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction, diff: menuDiff, size: menuSize, type: menuMap, biome: menuBiome, weather: menuWeather, mode: menuMode }); };
+  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction, diff: menuDiff, size: menuSize, type: menuMap, biome: menuBiome, weather: menuWeather, mode: menuMode, players: menuPlayers }); };
+  $('#playersRow').innerHTML = Object.entries(PLAYER_SETUPS).map(([k, p]) => `<button class="opt${k === menuPlayers ? ' on' : ''}" data-players="${k}">${p.icon} ${p.name}<small>${p.desc}</small></button>`).join('');
+  for (const o of document.querySelectorAll('[data-players]')) o.onclick = () => { menuPlayers = o.dataset.players; for (const q of document.querySelectorAll('[data-players]')) q.classList.toggle('on', q === o); sfx('click'); };
   $('#mapRow').innerHTML = `<button class="opt on" data-map="random">🎲 Random<small>A surprise every time</small></button>` + Object.entries(MAP_TYPES).map(([k, m]) => `<button class="opt" data-map="${k}">${m.icon} ${m.name}<small>${m.desc}</small></button>`).join('');
   $('#weatherRow').innerHTML = `<button class="opt on" data-weather="random">🎲 Random</button>` + Object.entries(WEATHER).map(([k, w]) => `<button class="opt" data-weather="${k}">${w.icon} ${w.name}</button>`).join('');
   for (const o of document.querySelectorAll('[data-weather]')) o.onclick = () => { menuWeather = o.dataset.weather; for (const q of document.querySelectorAll('[data-weather]')) q.classList.toggle('on', q === o); sfx('click'); };
@@ -5119,7 +5201,7 @@ async function start3D() {
   } catch (e) { console.error(e); $('#scrTitle .sub').textContent = 'Sorry — this device could not start the 3D engine.'; }
   boot();
 }
-let menuFaction = 'azure', menuDiff = 'normal', menuSize = 72, menuMap = 'random', menuBiome = 'random', menuWeather = 'random', menuMode = 'normal';
+let menuPlayers = '1v1', menuFaction = 'azure', menuDiff = 'normal', menuSize = 72, menuMap = 'random', menuBiome = 'random', menuWeather = 'random', menuMode = 'normal';
 function goMenu() {
   saveGame();
   $('#tut').classList.add('hidden'); $('#tutPtr').classList.add('hidden');
