@@ -107,6 +107,19 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   #info{left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 20px));bottom:var(--bb)}
 }
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+#tut{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(540px,calc(100% - 2*var(--sw,0px) - 60px));min-width:min(300px,calc(100% - 20px));display:flex;gap:12px;align-items:center;padding:10px 12px}
+#tut.top{bottom:auto;top:max(60px,calc(env(safe-area-inset-top) + 50px))}
+#tut canvas{flex:0 0 70px;width:70px;height:70px}
+#tut .tx{flex:1;min-width:0}
+#tut .tn{font-size:13px;opacity:.75;font-weight:800;display:flex;justify-content:space-between;gap:8px}
+#tut .say{font-weight:800;font-size:17px;line-height:1.3;margin:2px 0}
+#tut .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}#tut .row .btn{width:auto;min-height:40px;font-size:16px}
+#tut .skip{background:none;border:0;color:#fff9;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+#tutring{position:fixed;z-index:12;pointer-events:none;border:4px solid #ffe066;border-radius:18px;box-shadow:0 0 0 3px #0007,0 0 24px #ffe066;animation:tring 1s ease-in-out infinite}
+#tutarrow{position:fixed;z-index:12;pointer-events:none;font-size:42px;line-height:1;filter:drop-shadow(0 3px 2px #000a);animation:tbob .6s ease-in-out infinite alternate}
+@keyframes tring{50%{transform:scale(1.07);opacity:.7}}
+@keyframes tbob{to{translate:0 -10px}}
+@media (orientation:portrait){#tut{width:calc(100% - 20px);bottom:var(--bb);padding:6px 10px;gap:8px}#tut canvas{flex-basis:44px;width:44px;height:44px}#tut .say{font-size:14px;line-height:1.25}#tut .tn{font-size:11px}#tut .row .btn{min-height:36px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -232,7 +245,7 @@ const MAXLV = 11;
 // ===================================================================== save
 const KEY = 'hearthguard-v1';
 function fresh(){
-  const S = {g:1500, f:1000, tro:0, army:{warrior:8, archer:4}, b:[], nid:1, raidAt:Date.now()+180000, saved:Date.now(), wins:0, defs:0, targets:null, seen:false, big:1};
+  const S = {g:1500, f:1000, tro:0, army:{warrior:8, archer:4}, b:[], nid:1, raidAt:Date.now()+180000, saved:Date.now(), wins:0, defs:0, targets:null, seen:false, big:1, tut:0};
   const add = (t,x,y) => S.b.push({id:S.nid++, t, lv:1, x, y, acc:0});
   add('hall',14,14); add('mine',9,9); add('farm',21,9); add('barracks',9,20); add('tower',18,12); add('cannon',12,17);
   return S;
@@ -422,7 +435,7 @@ async function checkGift(){
       let gs = null; try { gs = JSON.parse(d.json); } catch(e) {}
       if (d.gid && !used.includes(d.gid) && gs && Array.isArray(gs.b) && gs.b.some(b => b.t==='hall')){
         while (mode !== 'village' || placing) await new Promise(r => setTimeout(r, 1000));
-        gs.gifts = used.concat(d.gid); gs.seen = true; gs.saved = Date.now();
+        gs.gifts = used.concat(d.gid); gs.seen = true; delete gs.tut; gs.saved = Date.now();
         adoptSave(gs, d.msg || 'A special village has arrived!'); save(); cloudSave(true);
         banner(d.title || 'Special village!'); sfx('horn');
       }
@@ -2095,6 +2108,7 @@ function tickVillage(dt){
 function floater(tx, ty, txt, col, z = 1.5){ floaters.push({wx:tx, wy:ty, wz:z, txt, col, t:0}); }
 function collect(b){
   const d = BD[b.t], amt = Math.floor(b.acc); if (amt < 1) return false;
+  tutNote.col = (tutNote.col||0) + 1;
   const k = d.res;
   if (k==='c'){ const got = giveC(amt, b.x+d.s/2, b.y+d.s/2); b.acc -= got; sfx('magic'); renderSides(); if (sel) showInfo(); save(); return true; }
   const room = capOf(k) - S[k]; if (room <= 0){ toast('Storage full! Upgrade your Great Hall.'); return true; }
@@ -3276,14 +3290,15 @@ function helpSheet(){
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. Watch out: raiders come from real villages on the map, and if they wreck the Great Hall and half of a village you own, they take it over. Find it on the map and win it back! Pirate ship bases sail around the sea too: they carry extra loot, and you can conquer one and live on board. The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
   </div>
   <div class="card" style="margin-top:12px"><h3>Music</h3><p>Background music plays in your village, on the World map and in battles. Turn it off or on here, or with the 🎵 button.</p><button class="btn small blue" id="h-mus" style="width:auto">${musicBtnText()}</button></div>
+  <div class="card" style="margin-top:12px"><h3>Tutorial</h3><p>Elder Bramble can walk you through the game again, step by step. It also starts by itself when you start a new village.</p><button class="btn small gold" id="h-tut" style="width:auto">🧙 Play the tutorial</button></div>
   <div class="card" style="margin-top:12px"><h3>Your save</h3>
    <p id="cloudst">${CLOUD.state==='synced' ? '☁️ Saved to your Claude account. Open Battle of Rage in the Claude app on any device, signed in to the same account, and your village is there.' : '📱 Saved on this device. To move your village to another device, copy the save code below and load it there.'}</p>
    <p>Backup code: copy it somewhere safe, or paste one in to load that village.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="bkcopy">Copy save code</button><button class="btn small" id="bkload">Load a code</button></div>
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
-   <p style="margin-top:10px">Start again from scratch. Your village now is kept as a backup, so you can bring it back any time.</p>
+   <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 34 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 35 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3316,6 +3331,7 @@ function helpSheet(){
     keepBackup(); d.saved = Date.now(); d.seen = true; adoptSave(d, 'Village loaded from code'); save(); cloudSave(true);
   };
   twoTap($('#rsnew'), 'Tap again to restart', restartVillage);
+  $('#h-tut').onclick = () => { closeSheet(); startTut(); };
   twoTap($('#rsold'), 'Tap again to swap back', restoreBackup);
   getBackup().then(d => { const b = $('#rsold'); if (d && b) b.style.display = ''; });
 }
@@ -3387,11 +3403,138 @@ function placeDrop(){
   sfx('place'); placing = null; ghost = null; save(); renderSides(true);
 }
 
+// =================================================================== tutorial
+// Elder Bramble walks new players (and anyone who restarts) through the game,
+// one step at a time, with a glowing ring around the thing to tap next.
+// S.tut is the step number; it is only there while the tutorial is running.
+const tutEl = document.createElement('div'); tutEl.id = 'tut'; tutEl.className = 'plank hidden';
+tutEl.innerHTML = '<canvas width="140" height="140"></canvas><div class="tx"><div class="tn"><span></span><button class="skip">Skip tutorial</button></div><div class="say"></div><div class="row"></div></div>';
+const tutRing = document.createElement('div'); tutRing.id = 'tutring'; tutRing.className = 'hidden';
+const tutArrow = document.createElement('div'); tutArrow.id = 'tutarrow'; tutArrow.className = 'hidden';
+document.body.append(tutEl, tutRing, tutArrow);
+(function drawElder(){
+  const c = tutEl.querySelector('canvas').getContext('2d'); c.scale(2,2);
+  circ(c, 35, 36, 33, '#f3d9a4'); circ(c, 35, 36, 30, '#7fc3e8');
+  poly(c, [[14,66],[18,46],[35,40],[52,46],[56,66]], '#6b4fb0');           // robe
+  circ(c, 35, 33, 13, '#f1c49a');                                          // face
+  poly(c, [[22,34],[48,34],[46,52],[35,60],[24,52]], '#f4f4f4');          // beard
+  poly(c, [[26,37],[44,37],[42,40],[28,40]], '#e6e6e6');                  // moustache
+  circ(c, 30, 31, 1.8, '#2a1a10'); circ(c, 40, 31, 1.8, '#2a1a10');        // eyes
+  circ(c, 35, 35, 2.4, '#e9a57e');                                         // nose
+  poly(c, [[19,24],[51,24],[47,20],[35,3],[23,20]], '#4a3590');            // hat
+  poly(c, [[17,26],[53,26],[51,22],[19,22]], '#ffd75e');                   // hat band
+  circ(c, 35, 4, 3, '#ffd75e');
+})();
+let tutNote = {}, tutSig = '', tutBotTop = 0, tutStep = -1, tutFor = null;
+const tq = sel => { const e = document.querySelector(sel); return e && e.getClientRects().length ? e : null; };
+const sheetOpen = () => !$('#sheet').classList.contains('hidden');
+const sheetIs = w => { if (!sheetOpen()) return false; const h = $('#sheetbody h2'); return !!h && h.textContent.trim().startsWith(w); };
+const hasBubble = b => { const d = BD[b.t]; return d.prod && d.res !== 'c' && b.acc >= Math.max(5, d.prod[b.lv-1]*.25); };
+const tutHall = () => S.b.find(b => b.t==='hall');
+const trainBtn = () => tq('#sheetbody button[data-t]:not([disabled])');
+// a box around a building, or around its coin bubble, in screen pixels
+function tileBox(b, bubbleToo){
+  const d = BD[b.t], [x,y] = P(MV, b.x+d.s/2, b.y+d.s/2, bubbleToo ? hgt(b.t)+.7 : hgt(b.t)*.45);
+  const w = bubbleToo ? MV.tw*1.1 : MV.tw*d.s*1.05, h = bubbleToo ? w : w*.9;
+  return {left:x-w/2, top:y-h/2, width:w, height:h};
+}
+const TUT = [
+  {say:"Hello! I'm Elder Bramble, the oldest villager here. I'll show you how to look after your village. Ready?", btn:"Let's go!"},
+  {enter(){ for (const b of S.b) if (b.t==='mine' || b.t==='farm') b.acc = Math.max(b.acc||0, Math.min(holdCap(b), BD[b.t].prod[b.lv-1]*3)); tutNote.col = 0; },
+   say:'Your miners and farmers have been busy! Tap the bubbles over the gold mine and the farm to collect gold and food.',
+   at(){ const b = S.b.find(hasBubble); return b && mode==='village' && !sheetOpen() ? tileBox(b, true) : null; },
+   done(){ return tutNote.col >= 2 || (tutNote.col >= 1 && !S.b.some(hasBubble)); }},
+  {say:"Let's build something new. Tap the Build button.", at:() => tq('#b-build'), done:() => sheetIs('Build') || (placing && !placing.move)},
+  {say:'This is the builders\' shop. Tap the price under a building to buy it. Another Gold Mine is a great choice!',
+   at:() => tq('#sheetbody button[data-t="mine"]:not([disabled])') || tq('#sheetbody button[data-t]:not([disabled])'),
+   done:() => placing && !placing.move, back:() => !sheetIs('Build') && !placing ? 2 : null},
+  {enter(){ tutNote.n = S.b.length; },
+   say:() => placing && placing.t==='wall' && S.b.length > tutNote.n ? 'Nice walls! Tap Done when you have finished.' : 'Drag it onto an empty patch of grass, then let go.',
+   at:() => placing && placing.t==='wall' && S.b.length > tutNote.n ? tq('#b-done') : null,
+   done:() => S.b.length > tutNote.n && !placing, back:() => !placing && S.b.length <= tutNote.n ? 2 : null},
+  {say:'The Great Hall is the heart of your village. Tap it to see what it can do.',
+   at(){ const h = tutHall(); return h && mode==='village' && !sheetOpen() ? tileBox(h) : null; },
+   done(){ const h = tutHall(); return !h || sel===h.id || h.upAt || h.lv > 1; }},
+  {enter(){ const h = tutHall(); if (!h || h.upAt || h.lv >= MAXLV) return; const c = BD.hall.cost[h.lv];
+      if (c.g && S.g < c.g){ S.g = Math.min(capOf('g'), c.g); toast('🎁 Elder Bramble gave you some gold to help!'); renderSides(true); if (sel) showInfo(); } },
+   say:'Tap Upgrade. A bigger hall unlocks new buildings, troops and levels. Builders need time to finish, though!',
+   at(){ const h = tutHall(); return tq('#i-up') || (h && !sheetOpen() ? tileBox(h) : null); },
+   done(){ const h = tutHall(); return !h || h.upAt || h.lv > 1; }},
+  {say:'Waiting is boring! Tap Finish now to use crystals 💎 and finish straight away. You get crystals from tasks, from defending and from a Crystal Mine.',
+   at(){ const h = tutHall(); return tq('#i-hurry') || (h && h.upAt && !sheetOpen() ? tileBox(h) : null); },
+   done(){ const h = tutHall(); return !h || !h.upAt; }},
+  {say:"Now let's get your army ready. Tap Army.", at:() => tq('#b-army'), done:() => sheetIs('Army')},
+  {enter(){ tutNote.tr = S.st.trained || 0; },
+   say:'Tap Train to train a troop. Training costs food. Bigger troops take more space in your army.',
+   at:trainBtn, done:() => (S.st.trained||0) > tutNote.tr || (sheetIs('Army') && !trainBtn()), back:() => !sheetIs('Army') ? 8 : null},
+  {say:'Great! Now close the Army.', at:() => tq('#sx'), done:() => !sheetOpen()},
+  {say:'Time for battle! Tap Attack! to open the world map.', at:() => tq('#b-raid'), done:() => WORLD.open || mode==='battle'},
+  {say:'This is the wide world. Tap Camps & quick raids.', at:() => tq('#w-camps'), done:() => sheetIs('Attack') || mode==='battle',
+   back:() => !WORLD.open && !sheetOpen() && mode==='village' ? 11 : null},
+  {say:() => tq('#tab-c:not(.on)') ? 'Tap Bandit camps. Bandits make a good first fight!' : 'Tap Attack on the first bandit camp.',
+   at:() => tq('#tab-c:not(.on)') || tq('#sheetbody button[data-k="0"]'), done:() => mode==='battle',
+   back:() => !sheetIs('Attack') && mode==='village' ? (WORLD.open ? 12 : 11) : null},
+  {say:'Pick a troop, then tap the grass near the camp to send them in. Keep tapping to send lots!',
+   at:() => BT && BT.deployed ? null : tq('#side-r .chip.on') || tq('#side-r .chip:not([disabled])'),
+   done:() => mode!=='battle' || !BT || BT.over || BT.deployed >= 5 || !TORDER.some(t => BT.reserve[t])},
+  {say:'Your troops fight by themselves! Tap Speed ×2 to go faster, or send in more troops.', at:() => null,
+   done:() => mode!=='battle' || !BT || BT.over},
+  {say:() => WORLD.open && !sheetOpen() ? 'Well fought! Tap Back home.' : 'Well fought! Tap Back to the village.',
+   at:() => tq('#okres') || tq('#w-close'), done:() => mode==='village' && !WORLD.open && !sheetOpen()},
+  {say:'Tasks are little jobs to do. Finish one and tap Claim for gold, food and 5 crystals! Tap Tasks.', at:() => tq('#b-tasks'), done:() => sheetIs('Tasks')},
+  {say:'You are ready! Raiders attack every few minutes, so keep your towers and walls strong. Tap How to play any time for more tips. Here is a gift to start you off!', btn:'Finish · 🎁', last:true},
+];
+function startTut(){ S.tut = 0; tutNote = {}; tutStep = -1; save(); }
+function endTut(gift){
+  delete S.tut; S.seen = true; tutStep = -1; tutSig = '';
+  if (mode==='village') S.raidAt = Date.now() + 180000;
+  if (gift){ S.g = Math.min(capOf('g'), S.g + 500); S.f = Math.min(cap(), S.f + 500); S.c = (S.c||0) + 10; banner('Tutorial complete!'); sfx('win'); toast('🎁 500 gold, 500 food and 10 crystals!'); }
+  save(); renderSides(true);
+}
+function tutTick(){
+  if (S.tut == null || TUT[S.tut] == null){ if (!tutEl.classList.contains('hidden')){ tutEl.classList.add('hidden'); tutRing.classList.add('hidden'); tutArrow.classList.add('hidden'); } return; }
+  if (mode==='village') S.raidAt = Math.max(S.raidAt, Date.now() + 120000);   // no raiders in the middle of a lesson
+  if (tutFor !== S){ tutFor = S; tutStep = -1; tutSig = ''; }
+  if (tutStep !== S.tut){ tutStep = S.tut; const st = TUT[S.tut]; if (st.enter) st.enter(); }
+  let st = TUT[S.tut];
+  if (st.done && st.done()){ S.tut++; sfx('click'); save(); return; }
+  if (st.back){ const b = st.back(); if (b != null){ S.tut = b; return; } }
+  const say = typeof st.say==='function' ? st.say() : st.say, sig = S.tut + '|' + say;
+  if (sig !== tutSig){
+    tutSig = sig; tutEl.classList.remove('hidden');
+    tutEl.querySelector('.tn span').textContent = `Elder Bramble · step ${S.tut+1} of ${TUT.length}`;
+    tutEl.querySelector('.say').textContent = say;
+    tutEl.querySelector('.skip').style.visibility = st.last ? 'hidden' : '';
+    const row = tutEl.querySelector('.row'); row.innerHTML = st.btn ? `<button class="btn gold small">${st.btn}</button>` : ''; row.style.display = st.btn ? '' : 'none';
+    if (st.btn) row.firstChild.onclick = () => { if (st.last) endTut(true); else { S.tut++; sfx('click'); save(); } };
+  }
+  const t = st.at ? st.at() : null, r = t && (t.getBoundingClientRect ? t.getBoundingClientRect() : t);
+  if (t && t.getBoundingClientRect && !t.dataset.tutSeen){ t.dataset.tutSeen = 1; t.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+  if (r && r.width){
+    const pad = 6; Object.assign(tutRing.style, {left:(r.left-pad)+'px', top:(r.top-pad)+'px', width:(r.width+pad*2)+'px', height:(r.height+pad*2)+'px'});
+    const up = r.top < 70; tutArrow.textContent = up ? '👆' : '👇';
+    Object.assign(tutArrow.style, {left:(r.left + r.width/2 - 21)+'px', top:(up ? r.top + r.height + 8 : r.top - 52)+'px'});
+    tutRing.classList.remove('hidden'); tutArrow.classList.remove('hidden');
+  } else { tutRing.classList.add('hidden'); tutArrow.classList.add('hidden'); }
+  // keep the guide out of the way of the thing it points at
+  const top = tutEl.classList.contains('top'), g = tutEl.getBoundingClientRect();
+  if (!top) tutBotTop = g.top;
+  const hits = y0 => r && r.width && r.left < g.right && r.left + r.width > g.left && r.top < y0 + g.height + 50 && r.top + r.height > y0 - 50;
+  const wantTop = hits(tutBotTop) && !hits(top ? g.top : 60);
+  if (wantTop !== top) tutEl.classList.toggle('top', wantTop);
+}
+tutEl.querySelector('.skip').onclick = function(){
+  if (this.dataset.armed && Date.now() < +this.dataset.armed){ endTut(false); toast('Tutorial skipped. Tap How to play to play it again.'); this.textContent = 'Skip tutorial'; delete this.dataset.armed; return; }
+  this.dataset.armed = Date.now() + 4000; this.textContent = 'Tap again to skip';
+  setTimeout(() => { this.textContent = 'Skip tutorial'; delete this.dataset.armed; }, 4100);
+};
+
 // ==================================================================== loop
 let last = performance.now(), saveT = 0;
 let cdT = 0;
 function frame(now){
   const dt = Math.min(.05, (now-last)/1000); last = now;
+  tutTick();
   if (WORLD.open){ tickVillage(dt); saveT += dt; if (saveT > 5){ saveT = 0; save(); } drawWorld(dt); requestAnimationFrame(frame); return; }
   cdT += dt; if (cdT > .5){ cdT = 0; document.querySelectorAll('.cd').forEach(x => x.textContent = mmss(+x.dataset.at - Date.now())); }
   if (mode==='village'){
@@ -3414,7 +3557,7 @@ addEventListener('visibilitychange', () => { if (document.hidden){ save(); cloud
 addEventListener('pagehide', () => { save(); cloudSave(true); });
 renderSides(true); layout(); renderSides(true);
 requestAnimationFrame(frame);
-if (!S.seen) helpSheet();
+if (!S.seen && S.tut == null) helpSheet();
 cloudStart();
 document.fonts && document.fonts.ready.then(() => { layout(); renderSides(true); });
 window.__hg = { pick: id => { sel = id; selObs = null; showInfo(); }, hurtBuilding, openWorld, closeWorld, worldEnsure, moveTo, conquer, siteById, packSave, unpackSave, get WORLD(){ return WORLD; }, toScreen: (x,y,z=0) => P(MV,x,y,z), cam, get S(){ return S; }, get BT(){ return BT; }, get vill(){ return vill; }, startDefence, startRaid, genVillage, tickBattle, endBattle, save, layout, castSpell, warCry };
