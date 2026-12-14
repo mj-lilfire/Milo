@@ -3727,7 +3727,7 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 43 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 44 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -3750,7 +3750,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 43 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 44 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -3763,6 +3763,8 @@ function helpSheet(){
   $('#bkload').onclick = async () => {
     const t = $('#bktext');
     if (/^RAG(E|ING)KINGS?$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))) t.value = SPECIAL_CODE; // the magic word for the special village
+    { const an = t.value.toUpperCase().replace(/[^A-Z]/g,''), al = an.length > 2 && AGES.findIndex((g, i) => i >= 1 && i <= MAXLV && g && [g.n.toUpperCase().replace(/[^A-Z]/g,''), g.n.toUpperCase().replace(/[^A-Z]/g,'').replace(/AGE$/,'')].includes(an)); // age names: GOLDENAGE, GOLDEN, ICEAGE, JUNGLE...
+      if (al > 0){ t.value = ''; t.style.display = 'none'; setEverything(al); return; } }
     { const cw = t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^LEVEL(14|13|12|11|10|[1-9]|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|THIRTEEN|FOURTEEN)$/); // cheat codes LEVEL1 ... LEVEL14
       if (/^(MORE|FULL)?(TROOPS?|ARMY|ARMIES|SOLDIERS?)$/.test(t.value.toUpperCase().replace(/[^A-Z]/g,''))){ // cheat code: fill your army with a mix of every troop you have unlocked
         t.value = ''; t.style.display = 'none'; closeSheet(); const kinds = TORDER.filter(k => TD[k].hall <= hallLv()), got = {}; let room = armyCap() - armyUsed(), go = true;
