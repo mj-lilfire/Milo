@@ -9,6 +9,7 @@ Open `index.html` in a browser to play. It is one single file: the 3D engine (th
 - **Campaign:** five story missions — the Azure Coalition against Warlord Brakk and the Crimson Forge.
 - **Skirmish:** you against the computer on a new random map (Easy, Normal or Hard, with or without lots of sea).
 - **Two modern armies:** soldiers, battle tanks, heavy tanks, rocket artillery, anti-air vehicles, attack helicopters, fighter jets, bombers, patrol boats, destroyers, cruisers/battleships and submarines.
-- **Super weapons:** the Nuclear Silo (with a mushroom cloud) for both armies, plus the Azure Storm Spire.
+- **Super weapons:** the Nuclear Silo (with a mushroom cloud) and nuclear missile submarines for both armies, the Sky Shield that shoots nukes down, plus the Azure Storm Spire.
+- **☢ Nuclear War mode:** both sides start with big bases and fast-charging nukes.
 
 Press **❓ How to Play** in the game for the controls.

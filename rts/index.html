@@ -164,6 +164,10 @@ body.sideOpen #obj{margin-left:-106px}
 @media (max-width:500px),(max-height:500px){ #obj{top:calc(var(--sat) + 44px);font-size:11px} body.sideOpen #obj{margin-left:0} }
 @media (max-aspect-ratio:1/1){ body.sideOpen #obj{margin-left:0} }
 @media (min-aspect-ratio:1/1) and (max-height:500px){ body.sideOpen #obj{margin-left:-84px} }
+.big.nukebtn{background:linear-gradient(180deg,#8a6a00,#5a3d00);border-color:var(--gold)}
+.cheat{display:flex;gap:8px;margin-top:10px}
+.cheat input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--ui2);color:var(--txt);font:inherit;font-size:17px;padding:0 12px;text-transform:uppercase;touch-action:manipulation}
+.cheat .btn{height:44px}
 </style>
 </head>
 <body>
@@ -207,6 +211,7 @@ body.sideOpen #obj{margin-left:-106px}
     <div class="sub">Build your base. Gather crystal ore. Command your army!</div>
     <button class="big go" id="bCampaign">🎖 Campaign</button>
     <button class="big" id="bSkirmish">⚔ Skirmish</button>
+    <button class="big nukebtn" id="bNukeWar">☢ Nuclear War</button>
     <div class="row">
       <button class="big" style="flex:1" id="bHow">❓ How to Play</button>
       <button class="big" style="flex:1" id="bCredits">⭐ Credits</button>
@@ -219,6 +224,11 @@ body.sideOpen #obj{margin-left:-106px}
   <div class="card">
     <h2>⚔ Skirmish</h2>
     <div class="sub">You against the computer on a brand-new random map.</div>
+    <h3>Game mode</h3>
+    <div class="row">
+      <button class="opt on" data-mode="normal">⚔ Normal battle<small>Start small and build up your base</small></button>
+      <button class="opt" data-mode="nuke">☢ Nuclear War<small>Big bases, nukes on both sides, Sky Shields!</small></button>
+    </div>
     <h3>Choose your army</h3>
     <div class="row">
       <button class="opt on" data-fac="azure"><span style="color:#5fa8ff">◆ Azure Coalition</span><small>Fast high-tech army: hover tanks, drones and lasers</small></button>
@@ -295,6 +305,9 @@ body.sideOpen #obj{margin-left:-106px}
       <div><b>🌫 Fog</b>You can only see near your own units and buildings. Send a fast scout to find the enemy base.</div>
       <div><b>📡 Radar</b>Build a Radar to get the mini-map. Tap the mini-map to jump there.</div>
       <div><b>☢ Super weapons</b>Build a Nuclear Silo (or the Azure Storm Spire). When it is charged, press its button at the top and tap where to strike. Watch out for the mushroom cloud!</div>
+      <div><b>🌊 Missile subs</b>The Trident and Kraken Missile Submarines carry a nuke! When the yellow hatches light up, pick the sub, press ☢ at the top and tap a target.</div>
+      <div><b>🛡 Sky Shield</b>Build a Sky Shield to shoot down enemy nukes that land near it. It needs time to reload, so build more than one!</div>
+      <div><b>☢ Nuclear War mode</b>Both sides start with big bases and nukes that charge fast. Hide your units from the red circles and stay out of the green radiation!</div>
       <div><b>⚓ Navy</b>Build a Naval Yard on the water to make patrol boats, destroyers, big cruisers and submarines. Pick “Lots of sea” in Skirmish for sea battles!</div>
       <div><b>✈ Jets &amp; bombers</b>Fighter jets zoom around and shoot down aircraft. Bombers fly over their target and drop bombs. Anti-air vehicles and Flak Cannons stop them.</div>
       <div><b>🎥 3D camera</b>Drag to move, pinch or mouse-wheel to zoom in close and see your tanks, ships and planes up close.</div>
@@ -326,6 +339,9 @@ body.sideOpen #obj{margin-left:-106px}
       <button class="opt" id="set_sfx">🔊 Sounds</button>
       <button class="opt" id="set_voice">🗣 Voice</button>
     </div>
+    <div class="row" style="margin-top:8px"><button class="opt on" id="set_gfx">✨ Graphics: High</button></div>
+    <div class="cheat"><input id="cheatIn" placeholder="🔑 Cheat code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="bCheat">OK</button></div>
+    <div class="sub" id="cheatMsg" style="margin:4px 0 0;min-height:18px"></div>
     <button class="big" id="bHow2">❓ How to Play</button>
     <button class="big" id="bQuit">⟲ Main Menu</button>
   </div>
@@ -651,7 +667,7 @@ function newGame(opts) {
   G = {
     W: map.W, H: map.H, ter: map.ter, ore: map.ore, oreMax: map.oreMax, starts: map.starts, seed: map.seed,
     block: new Uint8Array(map.W * map.H), occ: new Int32Array(map.W * map.H),
-    units: [], buildings: [], rubble: [], storms: [], superMarks: [], pings: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
+    units: [], buildings: [], rubble: [], rad: [], storms: [], superMarks: [], pings: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
     teams: [], ais: [], time: 0, sel: new Set(), over: false, paused: false,
   };
   for (let i = 0; i < G.W * G.H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
@@ -690,84 +706,85 @@ function renderTerrain() {
   const { W, H, ter } = G;
   const c = document.createElement('canvas'); c.width = W * T; c.height = H * T;
   const g = c.getContext('2d');
-  const R = rng(G.seed * 3 + 11);
-  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : ter[y * W + x];
-  // grass base with soft patches
-  g.fillStyle = '#4e7d38'; g.fillRect(0, 0, c.width, c.height);
+  const PW = c.width, PH = c.height;
+  // ground type for every tile: 0 grass, 1 dirt, 2 sand/beach, 3 rock, 4 forest floor, 5 lake bed
+  const CLS = new Uint8Array(W * H);
+  const at = (x, y) => ter[clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const v = hash2(x, y, 9);
-    g.fillStyle = `hsl(${92 + v * 10},${36 + v * 8}%,${29 + v * 6}%)`; g.fillRect(x * T, y * T, T, T);
+    const t = ter[y * W + x];
+    let k = t === TER.DIRT ? 1 : t === TER.SAND ? 2 : t === TER.CLIFF ? 3 : t === TER.TREE ? 4 : (t === TER.WATER || t === TER.BRIDGE) ? 5 : 0;
+    if (k === 0 || k === 1) { // beaches next to water
+      for (let dy = -1; dy <= 1 && k !== 2; dy++) for (let dx = -1; dx <= 1; dx++) { const n = at(x + dx, y + dy); if (n === TER.WATER) { k = 2; break; } }
+    }
+    CLS[y * W + x] = k;
   }
-  for (let i = 0; i < W * H * .5; i++) {
-    const x = R() * c.width, y = R() * c.height, rr = 18 + R() * 50;
-    const gr = g.createRadialGradient(x, y, 0, x, y, rr);
-    const col = R() < .5 ? '80,130,50' : '40,80,30';
-    gr.addColorStop(0, `rgba(${col},.22)`); gr.addColorStop(1, `rgba(${col},0)`);
-    g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+  const PAL = [
+    [[70, 112, 44], [104, 146, 58]],   // grass
+    [[112, 86, 58], [140, 110, 76]],   // dirt
+    [[206, 186, 134], [226, 208, 160]], // sand
+    [[108, 101, 92], [150, 141, 128]], // rock
+    [[40, 66, 30], [62, 90, 40]],      // forest floor
+    [[120, 128, 98], [64, 92, 92]],    // lake bed
+  ];
+  // low-resolution noise fields (one value per 4x4 pixels), interpolated per pixel
+  const BS = 4, BW = (PW / BS | 0) + 2, BH = (PH / BS | 0) + 2;
+  const nA = makeNoise(G.seed * 5 + 3), nB = makeNoise(G.seed * 9 + 1), nC = makeNoise(G.seed * 3 + 7);
+  const wx = new Float32Array(BW * BH), wy = new Float32Array(BW * BH), cv_ = new Float32Array(BW * BH);
+  for (let by = 0; by < BH; by++) for (let bx = 0; bx < BW; bx++) {
+    const X = bx * BS / T, Y = by * BS / T, i = by * BW + bx;
+    wx[i] = fbm(nA, X * 1.3, Y * 1.3, 3) - .5; wy[i] = fbm(nB, X * 1.3 + 17, Y * 1.3, 3) - .5;
+    cv_[i] = fbm(nC, X * .35, Y * .35, 4);
   }
-  g.lineWidth = 1;
-  for (let i = 0; i < W * H * 10; i++) {
-    const x = R() * c.width, y = R() * c.height;
-    g.strokeStyle = R() < .5 ? 'rgba(120,170,80,.35)' : 'rgba(30,60,20,.35)';
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - .5) * 3, y - 2 - R() * 3); g.stroke();
+  const grain = new Float32Array(64 * 64); const R = rng(G.seed + 5); for (let i = 0; i < grain.length; i++) grain[i] = R();
+  const L2 = (a, i0, fx, fy) => (a[i0] * (1 - fx) + a[i0 + 1] * fx) * (1 - fy) + (a[i0 + BW] * (1 - fx) + a[i0 + BW + 1] * fx) * fy;
+  const img = g.createImageData(PW, PH), d = img.data, w = new Float32Array(6);
+  for (let py = 0; py < PH; py++) {
+    const byf = py / BS, by0 = byf | 0, fy = byf - by0;
+    for (let px = 0; px < PW; px++) {
+      const bxf = px / BS, bx0 = bxf | 0, fx = bxf - bx0, i0 = by0 * BW + bx0;
+      // warped position inside the tile grid, so borders between ground types are wiggly and natural
+      const sx = px / T - .5 + L2(wx, i0, fx, fy) * .9, sy = py / T - .5 + L2(wy, i0, fx, fy) * .9;
+      const x0 = Math.floor(sx), y0 = Math.floor(sy), ax = sx - x0, ay = sy - y0;
+      w.fill(0);
+      w[CLS[clamp(y0, 0, H - 1) * W + clamp(x0, 0, W - 1)]] += (1 - ax) * (1 - ay);
+      w[CLS[clamp(y0, 0, H - 1) * W + clamp(x0 + 1, 0, W - 1)]] += ax * (1 - ay);
+      w[CLS[clamp(y0 + 1, 0, H - 1) * W + clamp(x0, 0, W - 1)]] += (1 - ax) * ay;
+      w[CLS[clamp(y0 + 1, 0, H - 1) * W + clamp(x0 + 1, 0, W - 1)]] += ax * ay;
+      let s = 0; for (let k = 0; k < 6; k++) { w[k] = w[k] * w[k] * w[k]; s += w[k]; }
+      const v = L2(cv_, i0, fx, fy), gr = grain[(py & 63) * 64 + (px & 63)];
+      let r = 0, gg = 0, b = 0;
+      for (let k = 0; k < 6; k++) {
+        if (!w[k]) continue;
+        const f = w[k] / s, P = PAL[k], t = clamp((v - .3) * 2.2 + (k === 3 ? gr * .5 - .25 : 0), 0, 1);
+        r += (P[0][0] + (P[1][0] - P[0][0]) * t) * f; gg += (P[0][1] + (P[1][1] - P[0][1]) * t) * f; b += (P[0][2] + (P[1][2] - P[0][2]) * t) * f;
+      }
+      const m = .93 + gr * .14, o = (py * PW + px) * 4;
+      d[o] = r * m; d[o + 1] = gg * m; d[o + 2] = b * m; d[o + 3] = 255;
+    }
   }
-  const blob = (x, y, rad, col) => { g.fillStyle = col; g.beginPath(); g.arc(x * T + T / 2 + (hash2(x, y, 1) - .5) * 6, y * T + T / 2 + (hash2(x, y, 2) - .5) * 6, rad, 0, TAU); g.fill(); };
-  // dirt
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ter[y * W + x] === TER.DIRT) blob(x, y, T * .74, '#7c6444');
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ter[y * W + x] === TER.DIRT) blob(x, y, T * .55, '#8a7050');
-  // sand + shore
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = ter[y * W + x]; if (t === TER.SAND || t === TER.WATER || t === TER.BRIDGE) blob(x, y, T * .82, '#cdb47c'); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = ter[y * W + x]; if (t === TER.SAND) blob(x, y, T * .6, '#dcc58f'); }
-  // water
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = ter[y * W + x]; if (t === TER.WATER || t === TER.BRIDGE) blob(x, y, T * .74, '#2a78a8'); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const t = ter[y * W + x]; if (t !== TER.WATER && t !== TER.BRIDGE) continue;
-    let deep = true; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const n = at(x + dx, y + dy); if (n !== TER.WATER && n !== TER.BRIDGE && n !== -1) deep = false; }
-    if (deep) blob(x, y, T * .8, '#1e5f8c');
-  }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const t = ter[y * W + x]; if (t !== TER.WATER) continue;
-    let deep2 = true; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const n = at(x + dx, y + dy); if (n !== TER.WATER && n !== TER.BRIDGE && n !== -1) deep2 = false; }
-    if (deep2) blob(x, y, T * .8, '#184f78');
-  }
-  // roads
-  const isRoad = (x, y) => { const t = at(x, y); return t === TER.ROAD || t === TER.BRIDGE; };
-  const roadPass = (w, col) => {
-    g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round';
+  g.putImageData(img, 0, 0);
+  // roads: asphalt with soft shoulders and a dashed centre line
+  const isRoad = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return false; const t = ter[y * W + x]; return t === TER.ROAD || t === TER.BRIDGE; };
+  const roadPass = (wd, col) => {
+    g.strokeStyle = col; g.lineWidth = wd; g.lineCap = 'round'; g.lineJoin = 'round';
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       if (!isRoad(x, y)) continue;
       const cx = x * T + T / 2, cy = y * T + T / 2;
       g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + .01, cy); g.stroke();
-      for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) {
-        if (!isRoad(x + dx, y + dy)) continue;
-        if (dx && dy && (isRoad(x + dx, y) || isRoad(x, y + dy))) continue;
-        g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + dx * T, cy + dy * T); g.stroke();
-      }
+      for (const [dx, dy] of [[1, 0], [0, 1]]) { if (!isRoad(x + dx, y + dy)) continue; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + dx * T, cy + dy * T); g.stroke(); }
     }
   };
-  roadPass(T * .95, '#4a473f'); roadPass(T * .78, '#6d6a61'); roadPass(T * .66, '#757268');
-  // bridges
+  const fill2 = col => { g.fillStyle = col; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isRoad(x, y) && isRoad(x + 1, y) && isRoad(x, y + 1) && isRoad(x + 1, y + 1)) g.fillRect(x * T + T / 2, y * T + T / 2, T, T); };
+  roadPass(T * 1.02, 'rgba(70,62,50,.55)'); roadPass(T * .84, '#4b4a47'); fill2('#4b4a47'); roadPass(T * .74, '#575653'); fill2('#575653');
+  g.strokeStyle = 'rgba(240,210,90,.75)'; g.lineWidth = 1.6; g.setLineDash([7, 7]);
+  const thin = (x, y, dx, dy) => !isRoad(x + dy, y + dx) && !isRoad(x - dy, y - dx);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (ter[y * W + x] !== TER.BRIDGE) continue;
-    const horiz = isRoad(x - 1, y) || isRoad(x + 1, y);
-    const vert = isRoad(x, y - 1) || isRoad(x, y + 1);
-    g.save(); g.translate(x * T + T / 2, y * T + T / 2); if (vert && !horiz) g.rotate(Math.PI / 2);
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-T / 2, -T / 2 + 4, T, T - 2);
-    g.fillStyle = '#8b6a43'; g.fillRect(-T / 2 - 1, -T / 2 + 2, T + 2, T - 4);
-    g.strokeStyle = '#5e4429'; g.lineWidth = 1.5;
-    for (let k = -T / 2; k <= T / 2; k += 5) { g.beginPath(); g.moveTo(k, -T / 2 + 2); g.lineTo(k, T / 2 - 2); g.stroke(); }
-    g.fillStyle = '#4b3520'; g.fillRect(-T / 2 - 1, -T / 2 + 1, T + 2, 3); g.fillRect(-T / 2 - 1, T / 2 - 4, T + 2, 3);
-    g.restore();
+    if (!isRoad(x, y)) continue;
+    const cx = x * T + T / 2, cy = y * T + T / 2;
+    for (const [dx, dy] of [[1, 0], [0, 1]]) { if (!isRoad(x + dx, y + dy) || !thin(x, y, dx, dy) || !thin(x + dx, y + dy, dx, dy)) continue; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + dx * T, cy + dy * T); g.stroke(); }
   }
-  // rocky hills (the 3D shape comes from the height map)
-  const cliffT = (x, y) => at(x, y) === TER.CLIFF;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (cliffT(x, y)) blob(x, y, T * .85, '#7a6f62');
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (cliffT(x, y)) {
-    for (let k = 0; k < 5; k++) { g.fillStyle = hash2(x, y, k) < .5 ? '#8f8476' : '#665c51'; g.beginPath(); g.arc(x * T + 4 + hash2(x, y, k + 9) * 24, y * T + 4 + hash2(x, y, k + 19) * 24, 3 + hash2(x, y, k + 29) * 6, 0, TAU); g.fill(); }
-  }
-  // forest floor (the trees themselves are 3D)
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ter[y * W + x] === TER.TREE) blob(x, y, T * .8, '#2f5527');
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ter[y * W + x] === TER.TREE) for (let k = 0; k < 6; k++) { g.fillStyle = hash2(x, y, k) < .5 ? '#3c6a2e' : '#24431e'; g.fillRect(x * T + hash2(x, y, k + 5) * 28, y * T + hash2(x, y, k + 15) * 28, 3, 3); }
+  g.setLineDash([]);
+  for (let i = 0; i < W * H * 2; i++) { const x = R() * PW, y = R() * PH; if (!isRoad((x / T) | 0, (y / T) | 0)) continue; g.fillStyle = R() < .5 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.06)'; g.fillRect(x, y, 2, 2); }
   return c;
 }
 // scorch marks get painted straight onto the terrain
@@ -887,6 +904,7 @@ function kill(e, by) {
 }
 function boom(x, y, size, z) {
   addFx('boom', x, y, { size, z });
+  if (size >= 10) for (let i = 0; i < Math.min(14, size / 2); i++) addFx('ember', x, y, { z, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, vh: 2 + Math.random() * 3, h: .2 });
   for (let i = 0; i < Math.min(8, 2 + size / 4); i++) addFx('smoke', x + (Math.random() - .5) * size, y + (Math.random() - .5) * size, { size: size * .6, z });
   sfx(size > 20 ? 'bigboom' : 'boom', x, y);
   shake(size > 20 ? 4 : 1.5, x, y);
@@ -1249,6 +1267,7 @@ function addFx(type, x, y, o) {
     case 'fall': f.life = .9; break;
     case 'text': f.life = 1.2; break;
     case 'ring': f.life = .5; break;
+    case 'ember': f.life = .6 + Math.random() * .6; break;
     default: f.life = .5;
   }
   G.fx.push(f);
@@ -1257,6 +1276,7 @@ function updateFx(dt) {
   for (const f of G.fx) {
     f.t += dt;
     if (f.type === 'smoke') { f.x += f.vx * dt * .4; }
+    if (f.type === 'ember') { f.x += f.vx * dt; f.y += f.vy * dt; f.vh -= 7 * dt; f.h = Math.max(0, f.h + f.vh * dt); }
     if (f.type === 'debris') { f.x += f.vx * dt; f.y += f.vy * dt; f.vz -= 300 * dt; f.zz = Math.max(0, f.zz + f.vz * dt); }
     if (f.type === 'fall' && f.t >= f.life && !f.done) { f.done = true; boom(f.x, f.y, 14); scorch(f.x, f.y, 14); }
   }
@@ -1434,6 +1454,7 @@ function setMode(m) {
 }
 function togglePause(force) {
   if (!G || G.over) return;
+  const cm = $('#cheatMsg'); if (cm) cm.textContent = '';
   G.paused = force ?? !G.paused;
   $('#scrPause').classList.toggle('hidden', !G.paused);
 }
@@ -1452,7 +1473,7 @@ function frame(ts) {
   else if (G && G.over) { G.time += dt; updateFx(dt); }
   if (G) keyPan(dt);
   shakeAmt *= .85;
-  if (G && R3.ready && R3.scene) { render3D(dt); if (shakeAmt > .2) { R3.camera.position.x += (Math.random() - .5) * shakeAmt * .03; R3.camera.position.y += (Math.random() - .5) * shakeAmt * .03; R3.renderer.render(R3.scene, R3.camera); } }
+  if (G && R3.ready && R3.scene) render3D(dt);
   renderOverlay();
 }
 function keyPan(dt) {
@@ -1597,7 +1618,7 @@ function placeBuilding(team, type, tx, ty) {
 
 // ---------------------------------------------------------------- power
 function updatePower() {
-  for (const t of G.teams) { t.powerMade = 0; t.powerUsed = 0; }
+  for (const t of G.teams) { t.powerMade = t.cheatPower ? 9999 : 0; t.powerUsed = 0; }
   for (const b of G.buildings) {
     if (b.dead || b.built < 1) continue;
     const t = G.teams[b.team], p = b.def.power;
@@ -1618,6 +1639,7 @@ function unitLock(team, type) {
   const def = UNITS[type];
   if (!producerOf(team, unitCat(def)).length) return 'Needs ' + BLD[def.from].name;
   const m = missingReq(team, def); if (m) return 'Needs ' + m;
+  if (def.max) { const n = G.units.filter(u => !u.dead && u.team === team && u.type === type).length + G.teams[team].queues[unitCat(def)].filter(k => k === type).length; if (n >= def.max) return 'You can only have ' + def.max; }
   return null;
 }
 function queueUnit(team, type) {
@@ -1641,7 +1663,7 @@ function updateProduction(team, dt) {
     const prods = producerOf(team, cat);
     if (!prods.length) continue;
     const def = UNITS[q[0]];
-    t.prog[cat] += dt / def.time * powerFactor(team) * (1 + .5 * (prods.length - 1)) * (t.ai ? G.aiSpeed || 1 : 1);
+    t.prog[cat] += dt / def.time * powerFactor(team) * (1 + .5 * (prods.length - 1)) * (t.ai ? G.aiSpeed || 1 : 1) * (team === 0 && G.cheatFast ? 10 : 1);
     if (t.prog[cat] >= 1) {
       // pick the producer closest to its rally point (or the first)
       const b = prods[0];
@@ -1811,7 +1833,7 @@ function edgePoint(b, u) { // closest walkable point just outside a building
 function updateBuilding(b, dt) {
   const def = b.def;
   if (b.built < 1) {
-    const rate = dt / def.time * powerFactor(b.team) * (G.teams[b.team].ai ? G.aiSpeed || 1 : 1) * (lowPower(b.team) ? 1 : 1);
+    const rate = dt / def.time * powerFactor(b.team) * (G.teams[b.team].ai ? G.aiSpeed || 1 : 1) * (b.team === 0 && G.cheatFast ? 10 : 1);
     b.built = Math.min(1, b.built + rate);
     b.hp = Math.min(b.maxHp, b.hp + def.hp * .9 * rate);
     if (b.built >= 1) onBuilt(b);
@@ -2068,7 +2090,7 @@ function makeAI(team, diffKey) {
   t.incomeMul = d.income;
   G.aiSpeed = d.speed;
   const order = ['power', 'refinery', 'barracks', 'power', 'factory', 'turret', 'refinery', 'power', 'radar', 'turret', 'flak', 'power', 'airfield', 'turret', 'power', 'turret', 'flak', 'power', 'turret', 'turret'];
-  if (d.super) order.splice(14, 0, 'power', 'power', 'super');
+  if (d.super) order.splice(14, 0, 'power', 'power', 'super', 'skyshield');
   const st = G.starts[team]; let wet = 0;
   if (st) for (let y = -12; y <= 12; y++) for (let x = -12; x <= 12; x++) { const tx = st[0] + x, ty = st[1] + y; if (tx >= 0 && ty >= 0 && tx < G.W && ty < G.H && G.ter[ty * G.W + tx] === TER.WATER) wet++; }
   if (wet > 40) order.splice(10, 0, 'navalyard');
@@ -2144,7 +2166,7 @@ function aiPickUnit(ai, cat) {
   const opts = Object.values(UNITS).filter(d => fitsFaction(d, team) && unitCat(d) === cat && !d.harvester && !d.engineer && !d.hidden && !unitLock(team, d.key));
   if (!opts.length) return null;
   // weights: a nice mix
-  const wts = opts.map(d => d.weapon && d.weapon.kind === 'arty' ? 1 : d.armor === 'heavy' ? 3 : d.inf ? (d.weapon.kind === 'rocket' ? 2 : 3) : 2);
+  const wts = opts.map(d => d.superw ? (G.mode === 'nuke' ? 2 : .4) : d.weapon && d.weapon.kind === 'arty' ? 1 : d.armor === 'heavy' ? 3 : d.inf ? (d.weapon.kind === 'rocket' ? 2 : 3) : 2);
   let r = Math.random() * wts.reduce((a, b) => a + b, 0);
   for (let i = 0; i < opts.length; i++) { r -= wts[i]; if (r <= 0) return opts[i].key; }
   return opts[0].key;
@@ -2157,7 +2179,7 @@ function aiThink(ai, dt) {
   const want = aiNextBuilding(ai);
   if (want) {
     const type = aiType(team, want);
-    if (BLD[type] && reqsMet(team, BLD[type])) { if (aiBuild(ai, want) && want === ai.order[ai.oi]) ai.oi++; }
+    if (BLD[type] && reqsMet(team, BLD[type])) { if (aiBuild(ai, want)) { if (want === ai.order[ai.oi]) ai.oi++; ai.fail = 0; } else if (want === ai.order[ai.oi] && G.teams[team].credits >= BLD[type].cost && ++ai.fail > 8) { ai.oi++; ai.fail = 0; } }
     else if (want === ai.order[ai.oi] && !BLD[type]) ai.oi++;
   }
   // ---- repairs
@@ -2307,6 +2329,7 @@ addFx = function (type, x, y, o) { if (type === 'flame') { if (G.fx.length > 700
 for (const k in DMG) DMG[k].ship = { bullet: .35, rocket: .9, shell: 1, arty: .9, beam: .9, flak: .15, fire: .3, storm: .8, mega: 1 }[k] ?? .8;
 DMG.torpedo = { inf: 0, light: 0, heavy: 0, bld: 0, air: 0, ship: 1.6 };
 DMG.bomb = { inf: 1, light: 1, heavy: .9, bld: 1.25, air: 0, ship: 1 };
+DMG.rad = { inf: 1, light: .45, heavy: .2, bld: 0, air: 0, ship: .2 };
 MOVE_MASK.naval = 14;
 UNITS.wasp.flyH = 1.5; UNITS.hornet.flyH = 1.8; UNITS.hornet.turret = true; UNITS.hornet.name = 'Hornet Gunship';
 Object.assign(UNITS, {
@@ -2325,10 +2348,13 @@ Object.assign(UNITS, {
                 weapon: { kind: 'bomb', dmg: 130, range: 1.4, rof: .3, splash: 1.3 }, info: 'Stealth bomber. Drops big bombs on buildings and tanks.' },
   seadart:    { fac: 'azure', name: 'Sea Dart Patrol Boat', cost: 500, time: 6, hp: 260, speed: 105, armor: 'ship', r: 12, sight: 9, from: 'navalyard', naval: true, turret: true,
                 weapon: { kind: 'bullet', dmg: 11, range: 5.5, rof: .33, air: true }, info: 'Fast boat with a machine gun.' },
-  trident:    { fac: 'azure', name: 'Trident Destroyer', cost: 1100, time: 12, hp: 700, speed: 72, armor: 'ship', r: 18, sight: 9, from: 'navalyard', naval: true, turret: true,
+  trident:    { fac: 'azure', name: 'Sabre Destroyer', cost: 1100, time: 12, hp: 700, speed: 72, armor: 'ship', r: 18, sight: 9, from: 'navalyard', naval: true, turret: true,
                 weapon: { kind: 'rocket', dmg: 38, range: 7, rof: 1.1, air: true }, info: 'Warship with missiles for ships, land and aircraft.' },
   sealance:   { fac: 'azure', name: 'Sea Lance Cruiser', cost: 2000, time: 18, hp: 1150, speed: 50, armor: 'ship', r: 24, sight: 10, from: 'navalyard', naval: true, turret: true, req: ['radar'],
                 weapon: { kind: 'arty', dmg: 95, range: 13, minRange: 3, rof: 4, splash: 1.4 }, info: 'Big warship. Its guns can hit bases far inland!' },
+  tridentsub: { fac: 'azure', name: 'Trident Missile Submarine', cost: 3500, time: 25, hp: 800, speed: 48, armor: 'ship', r: 20, sight: 7, from: 'navalyard', naval: true, sub: true, req: ['radar'], max: 2,
+                superw: { charge: 260, name: 'Submarine Nuke', icon: '☢', nuke: true },
+                weapon: { kind: 'torpedo', dmg: 100, range: 6, rof: 3.5, navalOnly: true }, info: 'Huge submarine that carries a NUCLEAR MISSILE! It can launch it from the sea. Max 2.' },
   ghostsub:   { fac: 'azure', name: 'Ghost Submarine', cost: 1000, time: 11, hp: 460, speed: 66, armor: 'ship', r: 16, sight: 7, from: 'navalyard', naval: true, sub: true,
                 weapon: { kind: 'torpedo', dmg: 120, range: 6, rof: 3, navalOnly: true }, info: 'Sneaks under the water and fires torpedoes at ships.' },
   // ---- Crimson Forge
@@ -2348,6 +2374,9 @@ Object.assign(UNITS, {
                 weapon: { kind: 'rocket', dmg: 38, range: 7, rof: 1.1, air: true }, info: 'Warship with missiles for ships, land and aircraft.' },
   thunderclap:{ fac: 'crimson', name: 'Thunderclap Battleship', cost: 2200, time: 20, hp: 1400, speed: 42, armor: 'ship', r: 24, sight: 10, from: 'navalyard', naval: true, turret: true, req: ['radar'],
                 weapon: { kind: 'arty', dmg: 100, range: 13, minRange: 3, rof: 4.2, splash: 1.5, salvo: 2 }, info: 'Huge battleship. Its guns can hit bases far inland!' },
+  krakensub:  { fac: 'crimson', name: 'Kraken Missile Submarine', cost: 3500, time: 25, hp: 860, speed: 44, armor: 'ship', r: 20, sight: 7, from: 'navalyard', naval: true, sub: true, req: ['radar'], max: 2,
+                superw: { charge: 260, name: 'Submarine Nuke', icon: '☢', nuke: true },
+                weapon: { kind: 'torpedo', dmg: 100, range: 6, rof: 3.5, navalOnly: true }, info: 'Huge submarine that carries a NUCLEAR MISSILE! It can launch it from the sea. Max 2.' },
   sharksub:   { fac: 'crimson', name: 'Shark Submarine', cost: 1000, time: 11, hp: 480, speed: 62, armor: 'ship', r: 16, sight: 7, from: 'navalyard', naval: true, sub: true,
                 weapon: { kind: 'torpedo', dmg: 120, range: 6, rof: 3, navalOnly: true }, info: 'Sneaks under the water and fires torpedoes at ships.' },
 });
@@ -2357,9 +2386,11 @@ Object.assign(BLD, {
   nukesilo:  { name: 'Nuclear Silo', w: 2, h: 2, ht: 10, cost: 3000, hp: 1300, power: -150, time: 25, sight: 6, req: ['radar'],
                superw: { charge: 300, name: 'Nuclear Missile', icon: '☢', nuke: true }, info: 'SUPER WEAPON: launches a nuclear missile that makes a giant mushroom cloud!' },
 });
-for (const k of ['navalyard', 'nukesilo']) { BLD[k].key = k; BLD[k].armor = 'bld'; BLD[k].r = BLD[k].w * T / 2; }
+BLD.skyshield = { name: 'Sky Shield', w: 2, h: 2, ht: 12, cost: 2000, hp: 900, power: -60, time: 16, sight: 9, req: ['radar'], shield: true, shieldRange: 10, shieldCool: 100,
+  info: 'Shoots down enemy nuclear missiles that land near it. Needs 100 seconds to reload after each one.' };
+for (const k of ['navalyard', 'nukesilo', 'skyshield']) { BLD[k].key = k; BLD[k].armor = 'bld'; BLD[k].r = BLD[k].w * T / 2; }
 BLD_ORDER.length = 0;
-BLD_ORDER.push('power', 'refinery', 'barracks', 'factory', 'radar', 'airfield', 'navalyard', 'laserturret', 'cannonturret', 'flak', 'wall', 'stormspire', 'nukesilo');
+BLD_ORDER.push('power', 'refinery', 'barracks', 'factory', 'radar', 'airfield', 'navalyard', 'laserturret', 'cannonturret', 'flak', 'wall', 'stormspire', 'nukesilo', 'skyshield');
 TABS.push({ id: 'sea', icon: '⚓', name: 'Navy' });
 // is one tile OK for this building?
 function tileOkFor(type, tx, ty) {
@@ -2398,12 +2429,13 @@ function updateJet(u, dt) {
 }
 
 // ---------------------------------------------------------------- super weapons
-function superBlds(team) { return G.buildings.filter(b => !b.dead && b.team === team && b.def.superw && b.built >= 1); }
+function superBlds(team) { return G.buildings.filter(b => !b.dead && b.team === team && b.def.superw && b.built >= 1).concat(G.units.filter(u => !u.dead && u.team === team && u.def.superw)); }
 function updateSupers(dt) {
-  for (const b of G.buildings) {
+  for (const b of G.buildings.concat(G.units)) {
     if (b.dead || !b.def.superw || b.built < 1) continue;
     const was = b.charge || 0;
-    if (!lowPower(b.team)) b.charge = Math.min(1, was + dt / b.def.superw.charge * (G.teams[b.team].ai ? G.aiSpeed || 1 : 1));
+    if (b.kind === 'unit' || !lowPower(b.team)) b.charge = Math.min(1, was + dt / b.def.superw.charge * (G.teams[b.team].ai ? G.aiSpeed || 1 : 1) * (G.superSpeed || 1));
+    if (b.def.shield) continue;
     if (was < 1 && b.charge >= 1) {
       if (b.team === 0) { toast(`${b.def.superw.icon} ${b.def.superw.name} is ready!`, 3000); say(b.def.superw.name + ' ready'); sfx('built'); }
       else warnPlayer('⚠ The enemy super weapon is ready!');
@@ -2424,6 +2456,14 @@ function updateSupers(dt) {
     }
   }
   G.storms = G.storms.filter(s => s.t < s.dur + 1.5);
+  // Sky Shields reload
+  for (const b of G.buildings) if (!b.dead && b.def.shield && b.built >= 1 && !lowPower(b.team)) b.shieldT = Math.max(0, (b.shieldT || 0) - dt);
+  // radiation left behind by nukes hurts anyone who stays in it
+  for (const z of G.rad) {
+    z.t += dt; z.tick = (z.tick || 0) - dt;
+    if (z.tick <= 0) { z.tick = .5; for (const u of G.units) if (!u.dead && !u.def.air && dist(u.x, u.y, z.x, z.y) < z.r) damage(u, 5, 'rad', z.team); }
+  }
+  G.rad = G.rad.filter(z => z.t < z.dur);
 }
 function launchSuper(b, x, y) {
   if (!b || b.charge < 1) return;
@@ -2433,6 +2473,7 @@ function launchSuper(b, x, y) {
     sfx('storm', x, y);
   } else {
     G.proj.push({ kind: 'nuke', x: b.x, y: b.y, sx: b.x, sy: b.y, tx: x, ty: y, t: 0, dur: 7, h: 13 * T, team: b.team, z: 0 });
+    if (b.kind === 'unit') { for (let i = 0; i < 8; i++) addFx('smoke', b.x + (Math.random() - .5) * 40, b.y + (Math.random() - .5) * 40, { size: 12, steam: true, z: WATER_Y }); toast(b.team === 0 ? '🌊 Missile launched from the submarine!' : '🌊 An enemy submarine launched a nuke!', 3000); }
     sfx('launch', b.x, b.y); sfx('siren');
   }
   const nuke = b.type !== 'stormspire';
@@ -2450,6 +2491,21 @@ updateProjectiles = function (dt) {
     p.x = lerp(p.sx, p.tx, e * e * (3 - 2 * e)); p.y = lerp(p.sy, p.ty, e * e * (3 - 2 * e));
     p.z = (k < .25 ? k / .25 : Math.sin((.5 + e * .5) * Math.PI)) * p.h;
     if (Math.random() < .8) _addFx('trail', p.x, p.y, { z: p.z / T });
+    if (k > .82 && !p.checked) {
+      p.checked = true;
+      const sh = G.buildings.find(b => !b.dead && b.def.shield && b.team !== p.team && b.built >= 1 && !lowPower(b.team) && !(b.shieldT > 0) && dist(b.x, b.y, p.tx, p.ty) < b.def.shieldRange * T);
+      if (sh) {
+        sh.shieldT = sh.def.shieldCool; p.dead = true;
+        addFx('beam', sh.x, sh.y, { x2: p.x, y2: p.y, z: bldHeight('skyshield'), z2: p.z / T, col: G.teams[sh.team].glow });
+        addFx('beam', sh.x, sh.y, { x2: p.x, y2: p.y, z: bldHeight('skyshield'), z2: p.z / T, col: '#ffffff' });
+        boom(p.x, p.y, 60, p.z / T); for (let i = 0; i < 6; i++) addFx('smoke', p.x + (Math.random() - .5) * 60, p.y + (Math.random() - .5) * 60, { size: 20, z: p.z / T });
+        sfx('laser'); sfx('bigboom', p.x, p.y);
+        G.superMarks = G.superMarks.filter(m => !(m.x === p.tx && m.y === p.ty));
+        toast(sh.team === 0 ? '🛡 Our Sky Shield shot down the enemy nuke!' : '🛡 The enemy Sky Shield shot down our nuke!', 3500);
+        if (sh.team === 0) say('Nuke intercepted');
+        continue;
+      }
+    }
     if (p.t >= 1) {
       p.dead = true;
       nukeBlast(p.tx, p.ty, p.team);
@@ -2465,6 +2521,8 @@ function nukeBlast(x, y, team) {
   // the closer you are, the more it hurts
   splashDamage(x, y, T * 4.6, 2600, 'mega', team, null);
   for (const u of G.units) if (!u.dead && u.def.air && dist(u.x, u.y, x, y) < T * 4.6) damage(u, 600, 'mega', team);
+  G.rad.push({ x, y, r: T * 4, t: 0, dur: 30, team });
+  hideGrass(Math.floor(x / T) - 4, Math.floor(y / T) - 4, 9, 9);
   sfx('nuke', x, y);
   const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
 }
@@ -2482,7 +2540,8 @@ function updateSuperButton() {
   btn.classList.toggle('on', !!superAim);
 }
 function superClick() {
-  const ready = superBlds(0).find(b => b.charge >= 1);
+  const list = superBlds(0).filter(b => b.charge >= 1);
+  const ready = list.find(b => G.sel.has(b.id)) || list.find(b => b.kind === 'bld') || list[0];
   if (!ready) { toast('Still charging… ⏳'); sfx('error'); return; }
   if (superAim) { superAim = null; updateSuperButton(); return; }
   if (placing()) cancelPlacing();
@@ -2976,77 +3035,217 @@ function canvasTex(w, h, fn, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+function tileableNoise(size, blobs, seed, minR, maxR) { // soft blobs drawn with wrap-around, so the texture tiles seamlessly
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, size, size);
+  const R = rng(seed);
+  for (let i = 0; i < blobs; i++) {
+    const x = R() * size, y = R() * size, r = minR + R() * (maxR - minR), v = R() < .5 ? 0 : 255, a = .08 + R() * .14;
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+      const cx = x + ox, cy = y + oy; if (cx + r < 0 || cy + r < 0 || cx - r > size || cy - r > size) continue;
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(${v},${v},${v},${a})`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`);
+      g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+  }
+  return c;
+}
+function normalFromHeight(src, strength) {
+  const w = src.width, h = src.height, sd = src.getContext('2d').getImageData(0, 0, w, h).data;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data;
+  const H = (x, y) => sd[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (H(x + 1, y) - H(x - 1, y)) * strength, dy = (H(x, y + 1) - H(x, y - 1)) * strength;
+    const l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+    d[i] = (-dx / l * .5 + .5) * 255; d[i + 1] = (-dy / l * .5 + .5) * 255; d[i + 2] = (1 / l * .5 + .5) * 255; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); return c;
+}
 function makeTextures() {
   R3.texGlow = canvasTex(64, 64, (g, w) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.85)'); gr.addColorStop(.6, 'rgba(255,255,255,.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
   R3.texSmoke = canvasTex(64, 64, (g, w) => {
-    for (let i = 0; i < 14; i++) { const x = 20 + Math.random() * 24, y = 20 + Math.random() * 24, r = 10 + Math.random() * 14; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); }
+    for (let i = 0; i < 18; i++) { const x = 18 + Math.random() * 28, y = 18 + Math.random() * 28, r = 8 + Math.random() * 16; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); }
   });
-  // water ripples as a normal map
-  R3.texWaterN = canvasTex(256, 256, (g, w, h) => {
-    const n = makeNoise(7), img = g.createImageData(w, h), d = img.data;
-    const hf = (x, y) => fbm(n, x / 18, y / 18, 3) * 1.0 + fbm(n, x / 6 + 40, y / 6, 2) * .35;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const dx = hf((x + 1) % w, y) - hf((x - 1 + w) % w, y), dy = hf(x, (y + 1) % h) - hf(x, (y - 1 + h) % h);
-      const i = (y * w + x) * 4; d[i] = 128 + dx * 500; d[i + 1] = 128 + dy * 500; d[i + 2] = 255; d[i + 3] = 255;
-    }
-    g.putImageData(img, 0, 0);
-  }, false);
-  R3.texWaterN.wrapS = R3.texWaterN.wrapT = THREE.RepeatWrapping; R3.texWaterN.repeat.set(10, 10);
+  // fire: a noisy, flickery fireball
+  R3.texFire = canvasTex(128, 128, (g, w) => {
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 60); gr.addColorStop(0, 'rgba(255,255,235,1)'); gr.addColorStop(.25, 'rgba(255,225,140,.95)'); gr.addColorStop(.55, 'rgba(255,140,40,.6)'); gr.addColorStop(1, 'rgba(160,40,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, w);
+    g.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, r = 20 + Math.random() * 40, x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r, s = 6 + Math.random() * 14; const g2 = g.createRadialGradient(x, y, 0, x, y, s); g2.addColorStop(0, 'rgba(0,0,0,.55)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = g2; g.fillRect(x - s, y - s, s * 2, s * 2); }
+  });
+  // soft contact shadow used under buildings and vehicles
+  R3.texAO = canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.55, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+  // tiling detail & bump for the ground, ripples for the water
+  const det = tileableNoise(256, 900, 11, 3, 18);
+  R3.texDetail = new THREE.CanvasTexture(det); R3.texDetail.wrapS = R3.texDetail.wrapT = THREE.RepeatWrapping;
+  R3.texGroundN = new THREE.CanvasTexture(normalFromHeight(det, 6)); R3.texGroundN.wrapS = R3.texGroundN.wrapT = THREE.RepeatWrapping; R3.texGroundN.channel = 1;
+  const wav = tileableNoise(256, 500, 5, 8, 30);
+  R3.texWaterN = new THREE.CanvasTexture(normalFromHeight(wav, 9)); R3.texWaterN.wrapS = R3.texWaterN.wrapT = THREE.RepeatWrapping; R3.texWaterN.repeat.set(1, 1);
+  R3.uTime = { value: 0 };
 }
+
 
 // ---------------------------------------------------------------- fog of war shader patch
-function fogify(mat) {
+// Every 3D material goes through this. It adds the fog of war, and optional extra shader code:
+// ex = { key, uniforms, vBegin (after begin_vertex), fMap (after map_fragment), fColor (after color_fragment), fEnd (end) }
+function fogify(mat, ex) {
+  ex = ex || {};
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uFog = R3.uFog; sh.uniforms.uMapSize = R3.uMapSize;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFogW;')
+    sh.uniforms.uFog = R3.uFog; sh.uniforms.uMapSize = R3.uMapSize; sh.uniforms.uTime = R3.uTime; sh.uniforms.uDetail = { value: R3.texDetail };
+    Object.assign(sh.uniforms, ex.uniforms || {});
+    const decl = 'uniform float uTime;\nuniform sampler2D uDetail;\n' + Object.keys(ex.uniforms || {}).map(k => `uniform ${ex.uniforms[k].type || 'sampler2D'} ${k};`).join('\n');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFogW;\n' + decl)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (ex.vBegin || ''))
       .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 fogW4 = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nfogW4 = instanceMatrix * fogW4;\n#endif\nvFogW = (modelMatrix * fogW4).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uFog;\nuniform vec2 uMapSize;\nvarying vec3 vFogW;')
-      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nvec2 fuv = vFogW.xz / uMapSize;\nfloat fv = (fuv.x < 0.0 || fuv.y < 0.0 || fuv.x > 1.0 || fuv.y > 1.0) ? 0.45 : texture2D(uFog, fuv).g;\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.015, 0.025, 0.05), fv);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uFog;\nuniform vec2 uMapSize;\nvarying vec3 vFogW;\n' + decl)
+      .replace('#include <map_fragment>', '#include <map_fragment>\n' + (ex.fMap || ''))
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (ex.fColor || ''))
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + (ex.fEnd || '') + '\nvec2 fuv = vFogW.xz / uMapSize;\nfloat fv = (fuv.x < 0.0 || fuv.y < 0.0 || fuv.x > 1.0 || fuv.y > 1.0) ? 0.45 : texture2D(uFog, fuv).g;\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.015, 0.025, 0.05), fv);');
   };
-  mat.customProgramCacheKey = () => 'fogged';
+  mat.customProgramCacheKey = () => 'fog|' + (ex.key || '');
   return mat;
 }
+// trees and grass sway in the wind
+const WIND = `
+#ifdef USE_INSTANCING
+vec3 wIp = vec3(instanceMatrix[3]);
+float wH = max(0.0, position.y - WIND_BASE);
+transformed.x += sin(uTime * 1.7 + wIp.x * .8 + wIp.z * .6) * wH * WIND_AMT;
+transformed.z += cos(uTime * 1.3 + wIp.x * .5) * wH * WIND_AMT * .7;
+#endif`;
+const windEx = (key, base, amt) => ({ key, vBegin: WIND.replace(/WIND_BASE/g, base.toFixed(2)).replace(/WIND_AMT/g, amt.toFixed(3)) });
+
 
 // ---------------------------------------------------------------- setup
+const GFX = { high: true };
+try { GFX.high = localStorage.getItem('steelstorm.gfx') !== 'low'; } catch (e) { }
 function init3D() {
   const canvas = $('#gl');
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
   R3.renderer = r;
-  R3.camera = new THREE.PerspectiveCamera(FOV, 1, .5, 400);
+  R3.camera = new THREE.PerspectiveCamera(FOV, 1, .5, 900);
   R3.ray = new THREE.Raycaster(); R3.ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   R3.uFog = { value: null }; R3.uMapSize = { value: new THREE.Vector2(64, 64) };
   makeTextures();
-  R3.mBody = fogify(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .25, flatShading: true }));
-  R3.mGlow = fogify(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  R3.mBody = fogify(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .35, flatShading: true, envMapIntensity: 1 }), { key: 'body' });
+  R3.mGlow = fogify(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), { key: 'glow', fEnd: 'gl_FragColor.rgb *= 2.2;' });
   R3.mGhostOk = new THREE.MeshBasicMaterial({ color: 0x6dff9e, transparent: true, opacity: .45, depthWrite: false });
   R3.mGhostBad = new THREE.MeshBasicMaterial({ color: 0xff4a4a, transparent: true, opacity: .45, depthWrite: false });
   R3.mScaffold = new THREE.LineBasicMaterial({ color: 0xffd34d, transparent: true, opacity: .8 });
+  R3.mAO = new THREE.MeshBasicMaterial({ map: R3.texAO, color: 0x000000, transparent: true, opacity: .5, depthWrite: false });
   R3.geoCache = new Map();
+  makeSky();
+  setupPost();
   R3.ready = true;
   resize3D();
 }
+// a gradient sky with a sun; it also lights and reflects in everything (image based lighting)
+const SUN_DIR = [-.55, .62, .55];
+function makeSky() {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color('#2f73c9') }, hor: { value: new THREE.Color('#d4e8f4') }, bot: { value: new THREE.Color('#2b5d7e') }, sunDir: { value: new THREE.Vector3(...SUN_DIR).normalize() } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform vec3 top, hor, bot, sunDir; varying vec3 vD;
+      void main(){ float h = vD.y; vec3 c = h > 0.0 ? mix(hor, top, pow(h, .55)) : mix(hor, bot, pow(-h, .35));
+      float s = max(dot(normalize(vD), sunDir), 0.0); c += vec3(1.0, .92, .75) * (pow(s, 900.0) * 30.0 + pow(s, 12.0) * .35);
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }` });
+  R3.skyMesh = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), mat);
+  const skyScene = new THREE.Scene(); const s2 = R3.skyMesh.clone(); s2.scale.setScalar(.2); skyScene.add(s2);
+  // a little ground bounce so the bottoms of things aren't black
+  const gnd = new THREE.Mesh(new THREE.CircleGeometry(60, 16), new THREE.MeshBasicMaterial({ color: 0x4d6a3a })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -6; skyScene.add(gnd);
+  const pm = new THREE.PMREMGenerator(R3.renderer);
+  R3.envTex = pm.fromScene(skyScene, .03).texture; pm.dispose();
+}
+// post effects: glow (bloom) + gentle vignette, rendered at high quality only
+function setupPost() {
+  const q = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+  R3.rtMain = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  R3.rtA = q(); R3.rtB = q(); R3.rtC = q(); R3.rtD = q();
+  R3.postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  R3.postScene = new THREE.Scene();
+  R3.postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); R3.postScene.add(R3.postQuad);
+  const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  R3.pBright = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, px: { value: new THREE.Vector2() } }, vertexShader: vs, depthTest: false,
+    fragmentShader: `uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
+      void main(){ vec3 c = (texture2D(t, vUv + px * vec2(-1.,-1.)).rgb + texture2D(t, vUv + px * vec2(1.,-1.)).rgb + texture2D(t, vUv + px * vec2(-1.,1.)).rgb + texture2D(t, vUv + px).rgb) * .25;
+      float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(1.05, 2.2, l), 1.0); }` });
+  R3.pBlur = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: vs, depthTest: false,
+    fragmentShader: `uniform sampler2D t; uniform vec2 dir; varying vec2 vUv;
+      void main(){ vec3 c = texture2D(t, vUv).rgb * .227; c += (texture2D(t, vUv + dir * 1.385).rgb + texture2D(t, vUv - dir * 1.385).rgb) * .316; c += (texture2D(t, vUv + dir * 3.23).rgb + texture2D(t, vUv - dir * 3.23).rgb) * .07; gl_FragColor = vec4(c, 1.0); }` });
+  R3.pComp = new THREE.ShaderMaterial({ uniforms: { tMain: { value: null }, tB1: { value: null }, tB2: { value: null }, flash: { value: 0 } }, vertexShader: vs, depthTest: false,
+    fragmentShader: `uniform sampler2D tMain, tB1, tB2; uniform float flash; varying vec2 vUv;
+      void main(){ vec3 c = texture2D(tMain, vUv).rgb + texture2D(tB1, vUv).rgb * .55 + texture2D(tB2, vUv).rgb * .45;
+      c = mix(c, vec3(dot(c, vec3(.299,.587,.114))), -.12);
+      vec2 d = vUv - .5; c *= 1.0 - dot(d, d) * .5; c += flash;
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }` });
+}
+function resizePost() {
+  const s = R3.renderer.getDrawingBufferSize(new THREE.Vector2());
+  R3.rtMain.setSize(s.x, s.y);
+  const a = [Math.max(1, s.x >> 2), Math.max(1, s.y >> 2)], b = [Math.max(1, s.x >> 3), Math.max(1, s.y >> 3)];
+  R3.rtA.setSize(...a); R3.rtB.setSize(...a); R3.rtC.setSize(...b); R3.rtD.setSize(...b);
+  R3.bloomSizes = [a, b];
+}
+function postPass(mat, target) { R3.postQuad.material = mat; R3.renderer.setRenderTarget(target); R3.renderer.render(R3.postScene, R3.postCam); }
+function renderWithPost() {
+  const r = R3.renderer, [a, b] = R3.bloomSizes;
+  r.setRenderTarget(R3.rtMain); r.render(R3.scene, R3.camera);
+  R3.pBright.uniforms.t.value = R3.rtMain.texture; R3.pBright.uniforms.px.value.set(1 / (a[0] * 4), 1 / (a[1] * 4)); postPass(R3.pBright, R3.rtA);
+  const blur = (src, dst, x, y) => { R3.pBlur.uniforms.t.value = src.texture; R3.pBlur.uniforms.dir.value.set(x, y); postPass(R3.pBlur, dst); };
+  blur(R3.rtA, R3.rtB, 1 / a[0], 0); blur(R3.rtB, R3.rtA, 0, 1 / a[1]);
+  blur(R3.rtA, R3.rtC, 2 / b[0], 0); blur(R3.rtC, R3.rtD, 0, 2 / b[1]);
+  R3.pComp.uniforms.tMain.value = R3.rtMain.texture; R3.pComp.uniforms.tB1.value = R3.rtA.texture; R3.pComp.uniforms.tB2.value = R3.rtD.texture;
+  R3.pComp.uniforms.flash.value = (R3.flashK || 0) * .35;
+  postPass(R3.pComp, null);
+}
+function setGfx(high) {
+  GFX.high = high;
+  try { localStorage.setItem('steelstorm.gfx', high ? 'high' : 'low'); } catch (e) { }
+  if (R3.ready) {
+    R3.renderer.shadowMap.enabled = high;
+    R3.renderer.setPixelRatio(high ? Math.min(window.devicePixelRatio || 1, 2) : 1);
+    resize3D();
+    if (R3.scene) R3.scene.traverse(o => { if (o.material) { const m = Array.isArray(o.material) ? o.material : [o.material]; m.forEach(x => x.needsUpdate = true); } });
+    if (R3.grass) R3.grass.forEach(g => g.visible = high);
+  }
+  const b = $('#set_gfx'); if (b) { b.classList.toggle('on', high); b.innerHTML = high ? '✨ Graphics: High' : '⚡ Graphics: Fast'; }
+}
+
 function resize3D() {
   if (!R3.ready) return;
   R3.renderer.setSize(VW, VH, false);
   R3.camera.aspect = VW / Math.max(1, VH); R3.camera.updateProjectionMatrix();
+  resizePost();
 }
+
 
 // build (or rebuild) the scene for a new game
 function buildScene() {
   if (R3.scene) disposeScene();
   const scene = R3.scene = new THREE.Scene();
-  const sky = new THREE.Color('#9cc3e4');
-  scene.background = sky; scene.fog = new THREE.Fog(sky, 40, 120);
-  R3.hemi = new THREE.HemisphereLight(0xd8ecff, 0x3d4a2c, 1.25); scene.add(R3.hemi);
-  const sun = R3.sun = new THREE.DirectionalLight(0xfff0d6, 2.6);
+  const hz = new THREE.Color('#c4dcec');
+  scene.background = hz; scene.fog = new THREE.Fog(hz, 40, 120);
+  scene.environment = R3.envTex;
+  scene.add(R3.skyMesh);
+  R3.hemi = new THREE.HemisphereLight(0xdfefff, 0x4a5a35, .55); scene.add(R3.hemi);
+  const sun = R3.sun = new THREE.DirectionalLight(0xfff0d8, 3.1);
   sun.castShadow = true;
   const small = Math.min(VW, VH) < 500;
   sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
-  sun.shadow.bias = -0.0008; sun.shadow.normalBias = .03;
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3;
   scene.add(sun); scene.add(sun.target);
+  // two lights that flash with big explosions
+  R3.flashLights = [0, 1].map(() => { const l = new THREE.PointLight(0xffa050, 0, 7, 1.6); scene.add(l); return l; });
   buildHeights();
   R3.uMapSize.value.set(G.W, G.H);
   // fog of war texture
@@ -3054,14 +3253,15 @@ function buildScene() {
   R3.fogTex = new THREE.DataTexture(R3.fogData, G.W, G.H, THREE.RGBAFormat);
   R3.fogTex.magFilter = THREE.LinearFilter; R3.fogTex.minFilter = THREE.LinearFilter; R3.fogTex.needsUpdate = true;
   R3.uFog.value = R3.fogTex;
-  buildTerrainMesh(); buildWater(); buildTrees(); buildOre(); buildBridges();
+  buildTerrainMesh(); buildWater(); buildTrees(); buildGrass(); buildOre(); buildBridges();
   R3.objs = new Map(); R3.blds = new Map(); R3.rubbleN = 0;
   R3.dyn = new THREE.Group(); scene.add(R3.dyn);
   R3.fxGroup = new THREE.Group(); scene.add(R3.fxGroup);
-  R3.addPool = []; R3.smokePool = []; R3.beamPool = []; R3.meshPool = []; R3.nukes = new Set();
+  R3.addPool = []; R3.smokePool = []; R3.beamPool = []; R3.meshPool = []; R3.firePool = []; R3.nukes = new Set();
   R3.ghost = null; R3.ghostType = null;
   R3.terrainDirty = false; R3.terrainT = 0; R3.oreT = 0;
 }
+
 function disposeScene() {
   R3.scene.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); if (o.material && o.material.map && o.material.map === R3.terrainTex) { } });
   if (R3.terrainTex) R3.terrainTex.dispose();
@@ -3070,34 +3270,109 @@ function disposeScene() {
 }
 function buildTerrainMesh() {
   const { W, H } = G, SUB = 2, nx = W * SUB + 1, nz = H * SUB + 1;
-  const pos = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), idx = [];
+  const pos = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), uv1 = new Float32Array(nx * nz * 2), idx = [];
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = i / SUB, z = j / SUB, k = j * nx + i;
     let h = groundYt(x, z);
     if (h > .25) h += (hash2(i, j, 9) - .5) * .35 * Math.min(1, h);   // rocky hills
     pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
-    uv[k * 2] = x / W; uv[k * 2 + 1] = z / H;
+    uv[k * 2] = x / W; uv[k * 2 + 1] = z / H; uv1[k * 2] = x * .5; uv1[k * 2 + 1] = z * .5;
   }
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2));
   geo.setIndex(idx); geo.computeVertexNormals();
   const tex = R3.terrainTex = new THREE.CanvasTexture(terrainCanvas);
   tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.anisotropy = Math.min(8, R3.renderer.capabilities.getMaxAnisotropy());
-  const mat = fogify(new THREE.MeshStandardMaterial({ map: tex, roughness: .95, metalness: 0 }));
+  const mat = fogify(new THREE.MeshStandardMaterial({ map: tex, roughness: .92, metalness: 0, normalMap: R3.texGroundN, normalScale: new THREE.Vector2(.7, .7), envMapIntensity: .6 }), {
+    key: 'terrain',
+    // fine detail up close, plus big cloud shadows drifting across the land
+    fMap: `float dt1 = texture2D(uDetail, vFogW.xz * .45).r, dt2 = texture2D(uDetail, vFogW.xz * 1.9).r;
+      diffuseColor.rgb *= .8 + .28 * dt1 + .16 * dt2;
+      float cl = texture2D(uDetail, vFogW.xz * .018 + vec2(uTime * .004, uTime * .0025)).r;
+      diffuseColor.rgb *= 1.0 - smoothstep(.5, .62, cl) * .22;` });
   const m = R3.terrain = new THREE.Mesh(geo, mat); m.receiveShadow = true; R3.scene.add(m);
-  // sandy skirt around the edge of the map
-  const skm = fogify(new THREE.MeshStandardMaterial({ color: 0xb79c68, roughness: 1 }));
+  // the sides of the island
+  const skm = fogify(new THREE.MeshStandardMaterial({ color: 0x9c8058, roughness: 1 }), { key: 'skirt' });
   for (const [w, d, x, z] of [[W, .12, W / 2, -.06], [W, .12, W / 2, H + .06], [.12, H + .24, -.06, H / 2], [.12, H + .24, W + .06, H / 2]]) {
     const sk = new THREE.Mesh(new THREE.BoxGeometry(w, 1.2, d), skm); sk.position.set(x, -.6, z); R3.scene.add(sk);
   }
 }
+
 function buildWater() {
   const { W, H } = G;
-  const mat = R3.mWater = fogify(new THREE.MeshStandardMaterial({ color: 0x1f78b0, transparent: true, opacity: .8, roughness: .12, metalness: .1, normalMap: R3.texWaterN, normalScale: new THREE.Vector2(.45, .45) }));
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(W + 300, H + 300), mat);
+  // how deep the water is under each tile (for colour and shore foam)
+  const dd = new Uint8Array(W * H * 4);
+  for (let i = 0; i < W * H; i++) { const t = G.ter[i]; dd[i * 4] = (t === TER.WATER || t === TER.BRIDGE) ? 255 : 0; dd[i * 4 + 3] = 255; }
+  // blur once so the depth fades nicely towards the middle of lakes
+  const blur = new Uint8Array(dd.length);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let s = 0, n = 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx, yy = y + dy; s += (xx < 0 || yy < 0 || xx >= W || yy >= H) ? 255 : dd[(yy * W + xx) * 4]; n++; }
+    const i = (y * W + x) * 4; blur[i] = dd[i] ? s / n : 0; blur[i + 3] = 255;
+  }
+  R3.depthTex = new THREE.DataTexture(blur, W, H, THREE.RGBAFormat); R3.depthTex.magFilter = R3.depthTex.minFilter = THREE.LinearFilter; R3.depthTex.needsUpdate = true;
+  const mat = R3.mWater = fogify(new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, roughness: .05, metalness: .05, normalMap: R3.texWaterN, normalScale: new THREE.Vector2(.32, .32), envMapIntensity: 1.25 }), {
+    key: 'water', uniforms: { uDepth: { value: R3.depthTex } },
+    fColor: `vec2 duv = vFogW.xz / uMapSize; float dep = (duv.x < 0.0 || duv.y < 0.0 || duv.x > 1.0 || duv.y > 1.0) ? 1.0 : texture2D(uDepth, duv).r;
+      diffuseColor.rgb = mix(vec3(.03, .36, .42), vec3(.01, .09, .22), smoothstep(.25, .9, dep));
+      diffuseColor.a = mix(.5, .9, smoothstep(.2, .8, dep));`,
+    fEnd: `float fn = texture2D(uDetail, vFogW.xz * .4 + vec2(uTime * .02, uTime * .013)).r;
+      float foam = (1.0 - smoothstep(.12, .3, dep)) * smoothstep(.5, .66, fn + .16 * sin(uTime * 1.4 + dep * 22.0));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.92), foam * .6); gl_FragColor.a = max(gl_FragColor.a, foam * .7);` });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(W + 600, H + 600), mat);
+  m.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * (W + 600) / 7; });
   m.rotation.x = -Math.PI / 2; m.position.set(W / 2, WATER_Y, H / 2); m.receiveShadow = true;
   R3.scene.add(m); R3.water = m;
+}
+
+// thousands of little grass tufts and flowers that sway in the wind
+function buildGrass() {
+  R3.grass = []; R3.grassTiles = new Map();
+  const { W, H, ter } = G, tufts = [], flowers = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (ter[i] !== TER.GRASS || G.oreMax[i] > 0) continue;
+    const n = 3 + ((hash2(x, y, 90) * 4) | 0);
+    for (let k = 0; k < n; k++) tufts.push([x + hash2(x, y, k + 91), y + hash2(x, y, k + 101), .5 + hash2(x, y, k + 111) * .5, hash2(x, y, k + 121), i]);
+    if (hash2(x, y, 131) < .35) flowers.push([x + hash2(x, y, 132), y + hash2(x, y, 133), hash2(x, y, 134), i]);
+  }
+  const k = new Kit();
+  for (let b = 0; b < 3; b++) {
+    const g = new THREE.BufferGeometry(), a = b * TAU / 3, w = .035;
+    const p = [-w * Math.cos(a), 0, -w * Math.sin(a), w * Math.cos(a), 0, w * Math.sin(a), Math.cos(a + 1.3) * .04, .22, Math.sin(a + 1.3) * .04];
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.computeVertexNormals();
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+    k.add(g, '#ffffff', 0, 0, 0);
+    const c = g.attributes.color.array; c[0] = c[1] = c[2] = c[3] = c[4] = c[5] = .62; // darker at the root
+  }
+  const tg = k.build().body.body;
+  const mat = fogify(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .85, envMapIntensity: .5 }), Object.assign(windEx('grass', 0, .35)));
+  const tm = new THREE.InstancedMesh(tg, mat, Math.max(1, tufts.length));
+  const o = new THREE.Object3D(), col = new THREE.Color();
+  tufts.forEach((t, n) => {
+    o.position.set(t[0], groundYt(t[0], t[1]), t[1]); o.rotation.set(0, t[3] * 6, 0); o.scale.setScalar(t[2]); o.updateMatrix(); tm.setMatrixAt(n, o.matrix);
+    tm.setColorAt(n, col.setHSL(.22 + t[3] * .07, .5, .42 + t[3] * .16));
+    (R3.grassTiles.get(t[4]) || R3.grassTiles.set(t[4], []).get(t[4])).push([tm, n]);
+  });
+  if (!tufts.length) tm.count = 0;
+  tm.receiveShadow = true;
+  const fg = new THREE.IcosahedronGeometry(.035, 0); fg.translate(0, .16, 0);
+  const fm = new THREE.InstancedMesh(fg, fogify(new THREE.MeshStandardMaterial({ roughness: .6 }), windEx('flower', 0, .3)), Math.max(1, flowers.length));
+  const FC = ['#ffffff', '#ffe14a', '#ff7ab8', '#b98cff', '#ff6a4a'];
+  flowers.forEach((f, n) => { o.position.set(f[0], groundYt(f[0], f[1]), f[1]); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrix(); fm.setMatrixAt(n, o.matrix); fm.setColorAt(n, col.set(FC[(f[2] * FC.length) | 0])); (R3.grassTiles.get(f[3]) || R3.grassTiles.set(f[3], []).get(f[3])).push([fm, n]); });
+  if (!flowers.length) fm.count = 0;
+  for (const m of [tm, fm]) { m.visible = GFX.high; R3.scene.add(m); R3.grass.push(m); }
+}
+const _zero = { m: null };
+function hideGrass(tx, ty, w, h) {
+  if (!R3.grassTiles) return;
+  const z = _zero.m || (_zero.m = new THREE.Matrix4().makeScale(0, 0, 0));
+  const touched = new Set();
+  for (let y = ty; y < ty + h; y++) for (let x = tx; x < tx + w; x++) {
+    const list = R3.grassTiles.get(y * G.W + x); if (!list) continue;
+    for (const [m, n] of list) { m.setMatrixAt(n, z); touched.add(m); }
+  }
+  for (const m of touched) m.instanceMatrix.needsUpdate = true;
 }
 function buildTrees() {
   const { W, H, ter } = G, list = [];
@@ -3110,8 +3385,8 @@ function buildTrees() {
   const trunkG = new THREE.CylinderGeometry(.05, .08, .5, 6); trunkG.translate(0, .25, 0);
   const pineG = new THREE.ConeGeometry(.36, 1.0, 7); pineG.translate(0, .95, 0);
   const roundG = new THREE.IcosahedronGeometry(.42, 0); roundG.translate(0, .8, 0);
-  const mTree = fogify(new THREE.MeshStandardMaterial({ roughness: .9, flatShading: true }));
-  const mTrunk = fogify(new THREE.MeshStandardMaterial({ color: 0x5b4027, roughness: 1 }));
+  const mTree = fogify(new THREE.MeshStandardMaterial({ roughness: .8, flatShading: true, envMapIntensity: .7 }), windEx('tree', .45, .045));
+  const mTrunk = fogify(new THREE.MeshStandardMaterial({ color: 0x5b4027, roughness: 1 }), { key: 'trunk' });
   const trunks = new THREE.InstancedMesh(trunkG, mTrunk, Math.max(1, list.length));
   const pines = list.filter(t => t[3] < .55), rounds = list.filter(t => t[3] >= .55);
   const pm = new THREE.InstancedMesh(pineG, mTree, Math.max(1, pines.length));
@@ -3125,7 +3400,7 @@ function buildTrees() {
   if (!pines.length) pm.count = 0; if (!rounds.length) rm.count = 0;
   // boulders on the rocky hills
   const rockG = new THREE.DodecahedronGeometry(.5, 0);
-  const rkm = new THREE.InstancedMesh(rockG, fogify(new THREE.MeshStandardMaterial({ color: 0x8a8174, roughness: .95, flatShading: true })), Math.max(1, rocks.length));
+  const rkm = new THREE.InstancedMesh(rockG, fogify(new THREE.MeshStandardMaterial({ color: 0x8a8174, roughness: .95, flatShading: true }), { key: 'rock' }), Math.max(1, rocks.length));
   rocks.forEach((t, i) => { o.position.set(t[0], groundYt(t[0], t[1]) - .1, t[1]); o.scale.set(t[2], t[2] * .7, t[2]); o.rotation.set(t[2] * 3, t[2] * 9, 0); o.updateMatrix(); rkm.setMatrixAt(i, o.matrix); });
   if (!rocks.length) rkm.count = 0;
   rkm.castShadow = true; rkm.receiveShadow = true; R3.scene.add(rkm);
@@ -3154,13 +3429,13 @@ function buildOre() {
   const { W, H } = G, inst = [];
   for (let i = 0; i < W * H; i++) if (G.oreMax[i] > 0) {
     const x = i % W, y = (i / W) | 0;
-    for (let k = 0; k < 3; k++) inst.push({ i, x: x + .18 + hash2(x, y, k + 40) * .64, z: y + .18 + hash2(x, y, k + 50) * .64, s: .18 + hash2(x, y, k + 60) * .14, blue: hash2(x, y, k + 70) > .84, r: hash2(x, y, k + 80) * 6 });
+    for (let k = 0; k < 3; k++) inst.push({ i, x: x + .18 + hash2(x, y, k + 40) * .64, z: y + .18 + hash2(x, y, k + 50) * .64, s: .12 + hash2(x, y, k + 60) * .12, blue: hash2(x, y, k + 70) > .84, r: hash2(x, y, k + 80) * 6 });
   }
   const geo = new THREE.OctahedronGeometry(1, 0); geo.scale(.55, 1.5, .55); geo.translate(0, .9, 0);
-  const mat = fogify(new THREE.MeshStandardMaterial({ roughness: .2, metalness: .3, emissive: 0x3a2a00, flatShading: true }));
+  const mat = fogify(new THREE.MeshStandardMaterial({ roughness: .3, metalness: .2, emissive: 0x1e1400, flatShading: true, envMapIntensity: .8 }), { key: 'ore', fEnd: 'gl_FragColor.rgb += vec3(.25, .18, .02) * pow(max(sin(uTime * 2.0 + vFogW.x * 3.0 + vFogW.z * 2.0), 0.0), 12.0);' });
   const m = new THREE.InstancedMesh(geo, mat, Math.max(1, inst.length));
   const col = new THREE.Color();
-  inst.forEach((p, n) => m.setColorAt(n, col.set(p.blue ? '#46c8ff' : '#ffc21a')));
+  inst.forEach((p, n) => m.setColorAt(n, col.set(p.blue ? '#3aa8e0' : '#e0a414')));
   m.castShadow = true;
   R3.scene.add(m); R3.ore = m; R3.oreInst = inst;
   if (!inst.length) m.count = 0;
@@ -3344,7 +3619,7 @@ function unitModel(k, key, P) {
     case 'skyblade': jetModel(k, P, 1.0, .9, { delta: true }); break;
     case 'talon': jetModel(k, P, 1.0, .95, { twin: true }); break;
     case 'stormwing':
-      k.add(new THREE.CylinderGeometry(.01, .85, 1.0, 3), P.T, 0, 0, 0, { rz: Math.PI / 2, sx: .1 }); k.sph(.12, .15, .04, 0, P.D, { sx: 2.4, sy: .6 }); k.sph(.05, .38, .07, 0, '#9fe3ff');
+      k.add(new THREE.CylinderGeometry(.01, .62, .8, 3), P.D, 0, 0, 0, { rz: Math.PI / 2, sx: .08 }); k.sph(.12, .1, .03, 0, '#3a4048', { sx: 2.6, sy: .55 }); k.sph(.05, .34, .06, 0, '#9fe3ff'); k.box(.5, .015, .03, -.05, .03, 0, P.T);
       for (const s of [-1, 1]) k.sph(.05, -.45, 0, s * .22, '#ffb347', { glow: true }); break;
     case 'thunderhawk':
       k.barrel(1.3, .1, -.65, 0, 0, P.W); k.cone(.1, .3, .8, 0, 0, P.K2, { rz: -Math.PI / 2 }); k.sph(.07, .5, .08, 0, '#9fe3ff', { sx: 2 });
@@ -3362,6 +3637,12 @@ function unitModel(k, key, P) {
       k.cyl(.1, .11, .3, -.65, .35, 0, P.D); k.cyl(.1, .11, .3, .15, .3, 0, P.D);
       k.pivot('turret', .55, .22, 0); k.box(.26, .14, .26, 0, .04, 0, P.T, { part: 'turret' }); for (const s of [-1, 1]) k.barrel(.42, .03, .08, .06, s * .06, '#2a2a2a', { part: 'turret' });
       k.box(.26, .14, .26, -.9, .26, 0, P.T); for (const s of [-1, 1]) k.barrel(.36, .03, -.9, .28, s * .06, '#2a2a2a', { ry: Math.PI }); break;
+    case 'tridentsub': case 'krakensub':
+      k.barrel(2.0, .2, -1.0, .02, 0, P.K2); k.sph(.2, 1.0, .02, 0, P.K2, { sx: 1.4 }); k.sph(.2, -1.0, .02, 0, P.K2, { sx: 1.8 });
+      k.box(.9, .12, .3, -.2, .22, 0, P.K2); k.box(.3, .3, .12, .5, .3, 0, P.T); k.box(.5, .03, .2, .5, .32, 0, P.D);
+      for (let i = 0; i < 6; i++) k.cyl(.06, .06, .03, -.55 + i * .14, .29, 0, '#555', null, 8);
+      k.pivot('hatch', 0, .31, 0); for (let i = 0; i < 6; i++) k.cyl(.045, .045, .02, -.55 + i * .14, 0, 0, '#ffd34d', { part: 'hatch', glow: true }, 8);
+      k.box(.06, .2, .5, -1.05, .06, 0, P.D); k.box(.02, .02, .02, .5, .5, 0, '#ddd'); break;
     case 'ghostsub': case 'sharksub':
       k.barrel(1.3, .13, -.65, .02, 0, P.K2); k.sph(.13, .65, .02, 0, P.K2); k.sph(.13, -.65, .02, 0, P.K2, { sx: 1.6 });
       k.box(.26, .2, .1, .1, .2, 0, P.T); k.box(.04, .12, .3, -.7, .05, 0, P.D); k.box(.04, .02, .02, .14, .34, 0, '#ddd'); break;
@@ -3430,6 +3711,11 @@ function bldModel(k, key, P) {
       k.cyl(.18, .38, 2.2, 1, 1.5, 1, P.R, null, 8); for (const y of [.9, 1.5, 2.1]) k.cyl(.3 - y * .06, .3 - y * .06, .06, 1, y, 1, P.G, { glow: true }, 8);
       for (const [x, z] of [[.3, .3], [1.7, .3], [.3, 1.7], [1.7, 1.7]]) k.cyl(.06, .08, .5, x, .35, z, P.M, null, 6);
       k.pivot('orb', 1, 2.85, 1); k.sph(.22, 0, 0, 0, '#e8fdff', { part: 'orb', glow: true }, 12); break;
+    case 'skyshield':
+      slab(k, w, h, P); k.cyl(.75, .85, .35, 1, .3, 1, P.W, null, 12); k.cyl(.55, .7, .5, 1, .7, 1, P.R, null, 12);
+      k.sph(.5, 1, .95, 1, P.R2, { sy: .7 }, 12); k.cyl(.12, .16, .7, 1, 1.4, 1, P.M, null, 8);
+      k.pivot('orb', 1, 1.85, 1); k.sph(.18, 0, 0, 0, P.G, { part: 'orb', glow: true }, 12);
+      for (let i = 0; i < 4; i++) k.box(.08, .6, .08, 1 + Math.cos(i * Math.PI / 2) * .8, .45, 1 + Math.sin(i * Math.PI / 2) * .8, P.T); break;
     case 'nukesilo':
       slab(k, w, h, P, '#7d7c78'); k.box(1.8, .3, 1.8, 1, .24, 1, P.W); k.cyl(.62, .62, .06, 1, .4, 1, '#222', null, 20);
       for (let i = 0; i < 8; i++) k.box(.14, .02, .06, 1 + Math.cos(i / 8 * TAU) * .8, .41, 1 + Math.sin(i / 8 * TAU) * .8, P.Y, { ry: -i / 8 * TAU });
@@ -3476,6 +3762,8 @@ function syncUnits3D() {
     if (!o) {
       o = modelFor(u.type, u.team); o.userData.id = u.id;
       const sc = u.def.inf ? 1.5 : u.def.naval ? 1 : 1.12; o.scale.setScalar(sc);
+      o.rotation.order = 'YXZ';
+      if (!u.def.air && !u.def.naval) { const ao = new THREE.Mesh(R3.aoGeo || (R3.aoGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), R3.mAO); ao.userData.shared = true; const r = u.def.r / T * (u.def.inf ? 1.1 : 1.9); ao.scale.set(r, 1, r); ao.position.y = .02; o.add(ao); }
       R3.dyn.add(o); R3.objs.set(u.id, o);
     }
     const vis = u.team === 0 || isVisibleTo(u, 0);
@@ -3484,11 +3772,12 @@ function syncUnits3D() {
     o.position.set(u.x / T, y, u.y / T);
     o.rotation.set(0, -u.ang, 0);
     if (u.def.inf && u.moving) o.position.y += Math.abs(Math.sin(u.walk * .3)) * .04;
-    if (u.def.air && (u.def.jet)) { o.rotation.z = clamp((u.bank || 0), -.8, .8); }
+    if (u.def.air && (u.def.jet)) { o.rotation.x = clamp((u.bank || 0), -.8, .8); }
     if (u.def.naval) { o.rotation.x = Math.sin(G.time * 1.3 + u.id) * .04; }
     const p = o.userData.parts;
     if (p.turret) { p.turret.rotation.y = -(u.tAng - u.ang); p.turret.position.x = (o.userData.tx0 ??= p.turret.position.x) - u.recoil * .06; }
     if (p.rotor) p.rotor.rotation.y += .9;
+    if (p.hatch) p.hatch.visible = (u.charge || 0) >= 1;
     if (p.load) { const f = u.carry / HARV_CAP; p.load.visible = f > 0.02; p.load.scale.set(1, Math.max(.05, f), 1); }
   }
   for (const [id, o] of R3.objs) if (!seen.has(id)) { R3.dyn.remove(o); R3.objs.delete(id); }
@@ -3503,6 +3792,7 @@ function syncBuildings3D() {
       if (o) R3.dyn.remove(o);
       o = modelFor(b.type, b.team); o.userData.id = b.id; o.userData.team = b.team; o.userData.bld = true;
       o.position.set(b.tx, b.def.naval ? -.02 : Math.max(0, groundYt(b.tx + b.w / 2, b.ty + b.h / 2) * .5), b.ty);
+      if (!b.def.naval) { const ao = new THREE.Mesh(R3.aoGeo || (R3.aoGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), R3.mAO); ao.userData.shared = true; ao.scale.set(b.w + .9, 1, b.h + .9); ao.position.set(b.w / 2, .03, b.h / 2); o.add(ao); hideGrass(b.tx, b.ty, b.w, b.h); }
       R3.dyn.add(o); R3.blds.set(b.id, o);
     }
     o.visible = isBuildingSeen(b);
@@ -3520,7 +3810,8 @@ function syncBuildings3D() {
     if (p.turret) p.turret.rotation.y = -b.tAng;
     if (p.dish && b.built >= 1 && !lowPower(b.team)) p.dish.rotation.y += .02;
     if (p.fan && !lowPower(b.team)) p.fan.rotation.y += .25;
-    if (p.orb) { const k = b.charge || 0; p.orb.scale.setScalar(.6 + k * .8 + (k >= 1 ? Math.sin(G.time * 8) * .15 : 0)); }
+    if (p.orb && b.def.shield) { const r = b.shieldT > 0 ? .4 : 1 + Math.sin(G.time * 4) * .15; p.orb.scale.setScalar(r); }
+    else if (p.orb) { const k = b.charge || 0; p.orb.scale.setScalar(.6 + k * .8 + (k >= 1 ? Math.sin(G.time * 8) * .15 : 0)); }
     if (p.doorL) { const open = (b.charge || 0) >= 1 ? 1 : 0; p.doorL.position.x = lerp(p.doorL.position.x, 1 - open * .62, .05); p.doorR.position.x = lerp(p.doorR.position.x, 1 + open * .62, .05); if (p.missile) p.missile.visible = open > 0; }
   }
   for (const [id, o] of R3.blds) if (!seen.has(id)) { R3.dyn.remove(o); if (o.userData.scaf) R3.dyn.remove(o.userData.scaf); R3.blds.delete(id); }
@@ -3585,6 +3876,7 @@ function rocketMesh(x, y, z, dx, dy, dz, s = 1, col = '#e8e8e8') {
   m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), v);
 }
 function syncFx() {
+  R3.bigBooms = []; R3.firePool.n = 0;
   R3.flashK = 0; for (const f of R3.nukes) f.mesh.userData.used = false;
   R3.addPool.n = 0; R3.smokePool.n = 0; R3.beamPool.n = 0; R3.meshPool.n = 0;
   for (const f of G.fx) {
@@ -3592,11 +3884,14 @@ function syncFx() {
     const k = f.t / f.life, x = f.x / T, z = f.y / T, gy = f.z ?? (groundY(f.x, f.y) + .15);
     switch (f.type) {
       case 'boom': {
-        const s = (f.size / T) * (1.2 + k * 2.4);
-        glow(x, gy + .2 + k * .4, z, s, k < .3 ? '#fff2c0' : '#ff8a2a', (1 - k));
-        glow(x, gy + .25, z, s * .6, '#ffe7a0', Math.max(0, 1 - k * 2.5));
+        const s = (f.size / T) * (1.1 + k * 2.2);
+        const fs = poolSprite(R3.firePool, true, R3.texFire); fs.position.set(x, gy + .2 + k * .5, z); fs.scale.set(s * 1.3, s * 1.3, 1);
+        fs.material.rotation = (f.rot ??= Math.random() * TAU) + k; fs.material.color.setRGB(2.2 - k, 1.6 - k * 1.2, .9 - k * .8); fs.material.opacity = 1 - k * k;
+        glow(x, gy + .25, z, s * .55, '#fff4d0', Math.max(0, 1 - k * 2.5));
+        if (f.size >= 10 && k < .5) R3.bigBooms.push([x, gy + .6, z, f.size * (1 - k * 2)]);
         break;
       }
+      case 'ember': glow(x, gy + (f.h || 0), z, .09, '#ffb040', 1 - k); break;
       case 'smoke': { const s = (f.size / T) * (1 + k * 2.2); smoke(x, gy + .3 + k * 1.6, z, s, f.steam ? '#e8eef2' : '#4a4a4a', .55 * (1 - k)); break; }
       case 'trail': smoke(x, f.z ?? gy, z, .18 + k * .4, '#d8d8d8', .5 * (1 - k)); break;
       case 'tracer': beam(x, f.z ?? gy, z, f.x2 / T, f.z2 ?? gy, f.y2 / T, .012, f.col, 1 - k); break;
@@ -3615,6 +3910,7 @@ function syncFx() {
       case 'nuke': drawNuke(f, x, z, gy); break;
     }
   }
+  for (const zn of G.rad) { if (!isPointVisible(zn.x, zn.y)) continue; const a = Math.min(1, (zn.dur - zn.t) / 5); for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + G.time * .2, r = (zn.r / T) * (.3 + (i % 3) * .3); glow(zn.x / T + Math.cos(an) * r, .3 + Math.sin(G.time * 2 + i) * .1, zn.y / T + Math.sin(an) * r, 1.4, '#6dff4a', .25 * a); } }
   for (const p of G.proj) {
     if (!isPointVisible(p.x, p.y) && p.kind !== 'nuke') continue;
     const x = p.x / T, z = p.y / T;
@@ -3635,7 +3931,9 @@ function syncFx() {
       glow(x, h, z, 1.2, '#ffb347', .9);
     }
   }
-  for (const pool of [R3.addPool, R3.smokePool, R3.beamPool, R3.meshPool]) for (let i = pool.n; i < pool.length; i++) pool[i].visible = false;
+  for (const pool of [R3.addPool, R3.smokePool, R3.beamPool, R3.meshPool, R3.firePool]) for (let i = pool.n; i < pool.length; i++) pool[i].visible = false;
+  R3.bigBooms.sort((a, b) => b[3] - a[3]);
+  R3.flashLights.forEach((l, i) => { const bb = R3.bigBooms[i]; if (bb) { l.position.set(bb[0], bb[1], bb[2]); l.intensity = Math.min(40, bb[3] * 1.2); } else l.intensity = 0; });
   for (const f of [...R3.nukes]) if (!f.mesh.userData.used) { R3.scene.remove(f.mesh); f.mesh.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); R3.nukes.delete(f); }
   R3.hemi.intensity = 1.25 + R3.flashK * 4; R3.sun.intensity = 2.6 + R3.flashK * 6;
 }
@@ -3698,16 +3996,19 @@ function render3D(dt) {
   updateCamera();
   // light & shadow follow the camera target
   const tx = cam.x / T, tz = cam.y / T, d = camDist();
-  R3.sun.position.set(tx - 14, 26, tz + 10); R3.sun.target.position.set(tx, 0, tz); R3.sun.target.updateMatrixWorld();
+  R3.sun.position.set(tx + SUN_DIR[0] * 30, SUN_DIR[1] * 30, tz + SUN_DIR[2] * 30); R3.sun.target.position.set(tx, 0, tz); R3.sun.target.updateMatrixWorld();
   const sc = R3.sun.shadow.camera, ext = Math.max(14, d * .9);
   if (sc.right !== ext) { sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 80; sc.updateProjectionMatrix(); }
-  R3.scene.fog.near = d * 1.25; R3.scene.fog.far = d * 3.2;
-  R3.texWaterN.offset.x = G.time * .01; R3.texWaterN.offset.y = G.time * .006;
+  R3.scene.fog.near = d * 1.6; R3.scene.fog.far = d * 4.5;
+  R3.uTime.value = G.time;
+  R3.texWaterN.offset.x = G.time * .012; R3.texWaterN.offset.y = G.time * .007;
+  R3.skyMesh.position.copy(R3.camera.position);
   R3.terrainT -= dt;
   if (R3.terrainDirty && R3.terrainT <= 0) { R3.terrainTex.needsUpdate = true; R3.terrainDirty = false; R3.terrainT = .6; }
   R3.oreT -= dt; if (R3.oreT <= 0) { R3.oreT = .5; updateOre3D(); }
   syncBuildings3D(); syncUnits3D(); syncGhost(); syncFx();
-  R3.renderer.render(R3.scene, R3.camera);
+  if (shakeAmt > .2) { R3.camera.position.x += (Math.random() - .5) * shakeAmt * .03; R3.camera.position.y += (Math.random() - .5) * shakeAmt * .03; }
+  if (GFX.high) renderWithPost(); else { R3.renderer.setRenderTarget(null); R3.renderer.render(R3.scene, R3.camera); }
 }
 function updateFogTexture() {
   if (!R3.fogData) return;
@@ -3754,6 +4055,8 @@ function renderOverlay() {
     g.strokeStyle = `rgba(255,60,60,${.5 + p * .4})`; g.lineWidth = 3; g.setLineDash([10, 8]);
     groundCircle(g, m.x, m.y, m.r || 3.4, .1, 48); g.stroke(); g.setLineDash([]);
   }
+  for (const z of G.rad) { const a = Math.min(1, (z.dur - z.t) / 5) * (.5 + Math.sin(G.time * 3) * .2); g.strokeStyle = `rgba(120,255,90,${a})`; g.lineWidth = 2; g.setLineDash([6, 6]); groundCircle(g, z.x, z.y, z.r / T, .15, 48); g.stroke(); g.setLineDash([]); const q = projPx(z.x, z.y, .5); if (q[2] < 1) { g.globalAlpha = a; g.font = 'bold 20px system-ui'; g.textAlign = 'center'; g.fillText('☢', q[0], q[1]); g.globalAlpha = 1; } }
+  for (const b of G.buildings) if (!b.dead && b.def.shield && b.team === 0 && b.built >= 1 && b.shieldT > 0) { const q = projPx(b.x, b.y, bldHeight(b.type) + .4); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(q[0] - 30, q[1] + 6, 60, 5); g.fillStyle = '#5fe8ff'; g.fillRect(q[0] - 30, q[1] + 6, 60 * (1 - b.shieldT / b.def.shieldCool), 5); }
   if (G.objTarget) { const b = getEnt(G.objTarget); if (b) { const p = .5 + Math.sin(G.time * 5) * .5; g.strokeStyle = `rgba(255,70,70,${.6 + p * .4})`; g.lineWidth = 3; groundCircle(g, b.x, b.y, 1.6 + p * .2, .1, 32); g.stroke(); const q = projPx(b.x, b.y, 2.4 + p * .2); g.fillStyle = '#ff4646'; g.beginPath(); g.moveTo(q[0], q[1] + 12); g.lineTo(q[0] - 9, q[1]); g.lineTo(q[0] + 9, q[1]); g.fill(); } }
   // fx rings and texts
   for (const f of G.fx) {
@@ -3779,7 +4082,7 @@ function renderOverlay() {
     if (!sel && u.hp >= u.maxHp && G.time - (u.hitT || -9) > 2) continue;
     if (u.team !== 0 && !isVisibleTo(u, 0)) continue;
     const p = projPx(u.x, u.y, unitTop(u)); if (p[2] > 1) continue;
-    hpBar(g, p[0], p[1], Math.max(18, u.def.r * 2), u.hp / u.maxHp, u.def.harvester && sel ? u.carry / HARV_CAP : -1);
+    hpBar(g, p[0], p[1], Math.max(18, u.def.r * 2), u.hp / u.maxHp, u.def.harvester && sel ? u.carry / HARV_CAP : u.def.superw && u.team === 0 ? (u.charge || 0) : -1);
   }
   for (const b of G.buildings) {
     if (b.dead || !isBuildingSeen(b)) continue;
@@ -3849,11 +4152,47 @@ function startSkirmish(opts) {
   setupBase(1, G.starts[1][0], G.starts[1][1]);
   G.ais = [makeAI(1, opts.diff || 'normal')];
   G.opts = opts;
+  if (opts.mode === 'nuke') setupNuclearWar();
   if (startHook) startHook(opts);
   showGameUI();
-  toast('Build a Power Plant, then a Refinery! 🔨', 4000);
+  if (opts.mode === 'nuke') { toast('☢ NUCLEAR WAR! Both sides have nukes. Build Sky Shields to stop them!', 5000); say('Nuclear war'); }
+  else toast('Build a Power Plant, then a Refinery! 🔨', 4000);
 }
 let startHook = null;
+// cheat codes for testing (type them in the pause menu)
+const CHEATS = {
+  MONEY:  () => { G.teams[0].credits += 10000; return '💰 +10,000 credits!'; },
+  RICH:   () => { G.teams[0].credits += 100000; return '💰 +100,000 credits! You are rich!'; },
+  NUKE:   () => { let n = 0; for (const b of superBlds(0)) { b.charge = 1; n++; } return n ? '☢ Super weapons fully charged!' : 'Build a Nuclear Silo, Storm Spire or missile sub first.'; },
+  FAST:   () => { G.cheatFast = !G.cheatFast; return G.cheatFast ? '⚡ Super-fast building is ON' : '⚡ Super-fast building is OFF'; },
+  REVEAL: () => { G.noFog = !G.noFog; updateVision(); return G.noFog ? '🗺 Whole map revealed' : '🌫 Fog of war is back'; },
+  POWER:  () => { for (const t of [0]) G.teams[t].cheatPower = true; return '⚡ Free power for your base'; },
+  HEAL:   () => { for (const e of G.units.concat(G.buildings)) if (e.team === 0 && !e.dead) e.hp = e.maxHp; return '🔧 Everything repaired!'; },
+};
+function tryCheat(code) {
+  code = (code || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!G || !code) return '';
+  const f = CHEATS[code];
+  if (!f) { sfx('error'); return '❌ Unknown code. Try MONEY, RICH, FAST, NUKE, REVEAL, POWER or HEAL'; }
+  const msg = f(); sfx('coin'); sfx('built'); updateHUD(); refreshSide(true); toast(msg, 3000);
+  return msg;
+}
+// both sides start with a big base, a Nuclear Silo and a Sky Shield; nukes charge twice as fast
+function setupNuclearWar() {
+  G.mode = 'nuke'; G.superSpeed = 2;
+  for (const team of [0, 1]) {
+    const [sx, sy] = G.starts[team];
+    G.teams[team].credits = 10000;
+    for (const t of ['power', 'power', 'power', 'power', 'power', 'refinery', 'barracks', 'factory', 'radar', 'nukesilo', 'skyshield', team ? 'cannonturret' : null].filter(Boolean)) {
+      const b = forceBuild(team, t === 'cannonturret' ? aiTurretType(team) : t, sx + Math.round((Math.random() - .5) * 9), sy + Math.round((Math.random() - .5) * 9));
+      if (b && b.type === 'nukesilo') b.charge = .2;
+    }
+  }
+  const ai = G.ais[0];
+  ai.order = ['power', 'turret', 'flak', 'airfield', 'navalyard', 'power', 'skyshield', 'turret', 'power', 'flak', 'turret', 'power'];
+  ai.oi = 0; ai.nextWave = 150; ai.d = Object.assign({}, ai.d, { super: true });
+  updatePower();
+}
 function showGameUI() {
   audioInit(); if (music && AU.settings.music) music.start();
   $('#mini').classList.add('hidden'); $('#obj').classList.add('hidden');
@@ -3871,7 +4210,10 @@ function boot() {
   cv = $('#game'); ctx = cv.getContext('2d');
   window.addEventListener('resize', resize);
   resize(); setupInput();
-  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction, diff: menuDiff, size: menuSize, water: menuWater }); };
+  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction, diff: menuDiff, size: menuSize, water: menuWater, mode: menuMode }); };
+  const setMode_ = m => { menuMode = m; for (const p of document.querySelectorAll('[data-mode]')) p.classList.toggle('on', p.dataset.mode === m); };
+  for (const o of document.querySelectorAll('[data-mode]')) o.onclick = () => { setMode_(o.dataset.mode); sfx('click'); };
+  $('#bNukeWar').onclick = () => { sfx('click'); setMode_('nuke'); menuWater = 1; for (const p of document.querySelectorAll('[data-water]')) p.classList.toggle('on', p.dataset.water === '1'); $('#scrSkirmish').classList.remove('hidden'); };
   for (const o of document.querySelectorAll('[data-water]')) o.onclick = () => { menuWater = +o.dataset.water; for (const p of document.querySelectorAll('[data-water]')) p.classList.toggle('on', p === o); sfx('click'); };
   for (const o of document.querySelectorAll('[data-diff]')) o.onclick = () => { menuDiff = o.dataset.diff; for (const p of document.querySelectorAll('[data-diff]')) p.classList.toggle('on', p === o); sfx('click'); };
   for (const o of document.querySelectorAll('[data-size]')) o.onclick = () => { menuSize = +o.dataset.size; for (const p of document.querySelectorAll('[data-size]')) p.classList.toggle('on', p === o); sfx('click'); };
@@ -3884,8 +4226,14 @@ function boot() {
   for (const k of ['sfx', 'music', 'voice']) $('#set_' + k).onclick = () => { AU.settings[k] = !AU.settings[k]; applyAudioSettings(); if (k === 'music' && music) { if (AU.settings.music) music.start(); } sfx('click'); };
   applyAudioSettings();
   $('#bSuper').onclick = superClick;
+  const doCheat = () => { $('#cheatMsg').textContent = tryCheat($('#cheatIn').value); $('#cheatIn').value = ''; };
+  $('#bCheat').onclick = doCheat;
+  $('#cheatIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') doCheat(); });
+  $('#cheatIn').addEventListener('keyup', e => e.stopPropagation());
+  $('#set_gfx').onclick = () => { setGfx(!GFX.high); sfx('click'); };
+  setGfx(GFX.high);
   $('#bCampaign').onclick = () => { sfx('click'); showCampaign(); };
-  $('#bSkirmish').onclick = () => { sfx('click'); $('#scrSkirmish').classList.remove('hidden'); };
+  $('#bSkirmish').onclick = () => { sfx('click'); for (const p of document.querySelectorAll('[data-mode]')) p.classList.toggle('on', p.dataset.mode === 'normal'); menuMode = 'normal'; $('#scrSkirmish').classList.remove('hidden'); };
   $('#bSkBack').onclick = () => { $('#scrSkirmish').classList.add('hidden'); };
   $('#bCampBack').onclick = () => { $('#scrCampaign').classList.add('hidden'); };
   $('#bBriefBack').onclick = () => { $('#scrBrief').classList.add('hidden'); if (G) goMenu(); showCampaign(); };
@@ -3919,7 +4267,7 @@ async function start3D() {
   } catch (e) { console.error(e); $('#scrTitle .sub').textContent = 'Sorry — this device could not start the 3D engine.'; }
   boot();
 }
-let menuFaction = 'azure', menuDiff = 'normal', menuSize = 64, menuWater = 0;
+let menuFaction = 'azure', menuDiff = 'normal', menuSize = 64, menuWater = 0, menuMode = 'normal';
 function goMenu() {
   G = null; if (music) music.stop(); superAim = null;
   $('#mini').classList.add('hidden'); $('#bSuper').classList.add('hidden'); $('#obj').classList.add('hidden');
