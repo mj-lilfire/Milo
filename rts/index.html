@@ -40,9 +40,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 #selPanel{position:fixed;left:calc(var(--sal) + 8px);bottom:calc(var(--sab) + 8px);z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:60vw}
 #selInfo{font-size:13px;font-weight:700}
 /* ---------- screens ---------- */
-.screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#1a2d52 0%,#070b14 70%);overflow:auto;touch-action:pan-y;padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px)}
+.screen{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#1a2d52 0%,#070b14 70%);overflow:auto;touch-action:pan-y;padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px)}
 .screen.dim{background:rgba(3,6,12,.78)}
-.card{background:var(--ui);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:560px;width:100%;box-shadow:0 10px 40px #000a;text-align:center}
+.card{margin:auto;background:var(--ui);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:560px;width:100%;box-shadow:0 10px 40px #000a;text-align:center}
 .title{font-size:54px;font-weight:900;letter-spacing:3px;margin:0;line-height:1;background:linear-gradient(180deg,#fff 0%,#9fd4ff 45%,#3d8bff 55%,#ff6b5a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0008)}
 .sub{color:var(--dim);margin:8px 0 18px;font-size:15px}
 .big{display:block;width:100%;height:54px;margin:10px 0;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#25416b,#172a48);font-size:19px;font-weight:800;cursor:pointer}
@@ -123,6 +123,12 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
  body.sideOpen #selPanel{bottom:calc(var(--sab) + 150px)}
  body.sideOpen #placeBar{bottom:calc(var(--sab) + 154px)}
 }
+#endStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#endStats div{background:var(--ui2);border-radius:10px;padding:8px 4px}
+#endStats b{display:block;font-size:22px;color:var(--gold)}
+#endStats span{font-size:12px;color:var(--dim)}
+.title.win{background:linear-gradient(180deg,#fff,#ffd34d 60%,#ff9d2e);-webkit-background-clip:text;background-clip:text}
+.title.lose{background:linear-gradient(180deg,#fff,#ff8a7a 60%,#b02a20);-webkit-background-clip:text;background-clip:text}
 </style>
 </head>
 <body>
@@ -164,8 +170,31 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
       <button class="opt on" data-fac="azure"><span style="color:#5fa8ff">◆ Azure Coalition</span><small>Fast high-tech army: hover tanks, drones and lasers</small></button>
       <button class="opt" data-fac="crimson"><span style="color:#ff6b5a">⚙ Crimson Forge</span><small>Tough heavy army: big tanks, mortars and gunships</small></button>
     </div>
+    <h3>How hard?</h3>
+    <div class="row">
+      <button class="opt" data-diff="easy">😊 Easy</button>
+      <button class="opt on" data-diff="normal">😎 Normal</button>
+      <button class="opt" data-diff="hard">😈 Hard</button>
+    </div>
+    <h3>Map size</h3>
+    <div class="row">
+      <button class="opt" data-size="48">Small</button>
+      <button class="opt on" data-size="64">Medium</button>
+      <button class="opt" data-size="80">Large</button>
+    </div>
     <button class="big go" id="bPlay">▶ Play Skirmish</button>
     <div class="credit">Game idea &amp; design: <b>Milo James</b></div>
+  </div>
+</div>
+
+<div id="scrEnd" class="screen dim hidden">
+  <div class="card">
+    <h1 class="title" id="endTitle">VICTORY!</h1>
+    <div class="sub" id="endMsg"></div>
+    <div id="endStats"></div>
+    <button class="big go hidden" id="bNext">▶ Next Mission</button>
+    <button class="big go" id="bAgain">⟲ Play Again</button>
+    <button class="big" id="bEndMenu">☰ Main Menu</button>
   </div>
 </div>
 
@@ -467,14 +496,14 @@ function newGame(opts) {
     W: map.W, H: map.H, ter: map.ter, ore: map.ore, oreMax: map.oreMax, starts: map.starts, seed: map.seed,
     block: new Uint8Array(map.W * map.H), occ: new Int32Array(map.W * map.H),
     units: [], buildings: [], rubble: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
-    teams: [], time: 0, sel: new Set(), over: false, paused: false,
+    teams: [], ais: [], time: 0, sel: new Set(), over: false, paused: false,
   };
   for (let i = 0; i < G.W * G.H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
   G.teams = [
     { id: 0, faction: opts.faction || 'azure', ai: false, credits: opts.credits ?? 5000, powerMade: 0, powerUsed: 0 },
     { id: 1, faction: opts.enemyFaction || (opts.faction === 'crimson' ? 'azure' : 'crimson'), ai: true, credits: opts.credits ?? 5000, powerMade: 0, powerUsed: 0 },
   ];
-  for (const t of G.teams) { t.queues = { inf: [], veh: [], air: [] }; t.prog = { inf: 0, veh: 0, air: 0 }; t.earned = 0; const f = FACTIONS[t.faction]; t.color = f.color; t.dark = f.dark; t.light = f.light; t.glow = f.glow; }
+  for (const t of G.teams) { t.queues = { inf: [], veh: [], air: [] }; t.stats = { made: 0, kills: 0, bkills: 0, lost: 0 }; t.prog = { inf: 0, veh: 0, air: 0 }; t.earned = 0; const f = FACTIONS[t.faction]; t.color = f.color; t.dark = f.dark; t.light = f.light; t.glow = f.glow; }
   terrainCanvas = renderTerrain();
   bldCache.clear();
   cam.z = Math.min(VW, VH) < 500 ? 1.05 : 1.3;
@@ -695,12 +724,15 @@ function damage(e, amount, kind, attackerTeam, attacker) {
   const d = amount * (DMG[kind][armor] ?? 1);
   if (d <= 0) return;
   e.hp -= d; e.hitT = G.time;
+  if (e.team === 0 && attackerTeam !== 0 && e.kind === 'bld') warnPlayer('⚠ Our base is under attack!');
   if (attacker && e.kind === 'unit') e.lastAttacker = attacker.id;
   if (e.hp <= 0) kill(e, attackerTeam);
 }
-function kill(e) {
+function kill(e, by) {
   if (e.dead) return;
   e.dead = true; e.hp = 0; G.sel.delete(e.id);
+  if (e.kind === 'unit') G.teams[e.team].stats.lost++;
+  if (by != null && by !== e.team && G.teams[by]) { if (e.kind === 'unit') G.teams[by].stats.kills++; else if (!e.def.wall) G.teams[by].stats.bkills++; }
   if (e.kind === 'bld') { killBuilding(e); return; }
   if (e.kind === 'unit') {
     const big = e.def.inf ? 0 : e.def.r;
@@ -1556,7 +1588,7 @@ function togglePause(force) {
 // ---------------------------------------------------------------- audio (filled in later)
 function sfx() { }
 function say() { }
-let aiOnUnit = null;
+let aiOnUnit = null, music = null, nextMission = null;
 
 // ---------------------------------------------------------------- main loop
 let last = 0;
@@ -1586,6 +1618,8 @@ function step(dt) {
   for (const b of G.buildings) if (!b.dead) updateBuilding(b, dt);
   for (const t of G.teams) updateProduction(t.id, dt);
   regrowOre(dt);
+  for (const ai of G.ais) { ai.thinkT -= dt; if (ai.thinkT <= 0) { ai.thinkT = 1; aiThink(ai, dt); } }
+  G.endT = (G.endT || 0) - dt; if (G.endT <= 0) { G.endT = 1; checkEnd(); }
   G.powT = (G.powT || 0) - dt; if (G.powT <= 0) { G.powT = .5; updatePower(); }
   updateProjectiles(dt);
   updateFx(dt);
@@ -1755,7 +1789,7 @@ function updateProduction(team, dt) {
       const [ex, ey] = exitOf(b);
       const u = spawnUnit(q[0], team, ex, ey, Math.PI / 2);
       if (cat === 'air') u.y -= 4;
-      q.shift(); t.prog[cat] = 0;
+      q.shift(); t.prog[cat] = 0; t.stats.made++;
       b.doorT = G.time;
       if (u.def.harvester) u.hs = 'seek';
       else {
@@ -1827,9 +1861,9 @@ function updateHarvester(u, dt) {
       u.harvesting = true;
       u.ang += dt * .6 * Math.sin(G.time * .7 + u.id);
       u.mineT = (u.mineT || 0) + dt;
-      if (u.mineT >= .35) {
+      if (u.mineT >= .3) {
         u.mineT = 0;
-        const take = Math.min(20, G.ore[i], HARV_CAP - u.carry);
+        const take = Math.min(25, G.ore[i], HARV_CAP - u.carry);
         G.ore[i] -= take; u.carry += take; u.lastOreX = u.x; u.lastOreY = u.y;
         if (take > 0 && Math.random() < .5) addFx('spark', u.x + Math.cos(u.ang) * 16, u.y + Math.sin(u.ang) * 16, { col: '#ffd34d' });
         if (G.ore[i] <= 0) G.ore[i] = 0;
@@ -1871,7 +1905,7 @@ function updateHarvester(u, dt) {
       if (u.unT > .25) {
         u.unT = 0;
         const amt = Math.min(50, u.carry); u.carry -= amt;
-        const t = G.teams[u.team]; t.credits += amt; t.earned = (t.earned || 0) + amt;
+        const t = G.teams[u.team]; t.credits += amt * (t.incomeMul || 1); t.earned = (t.earned || 0) + amt;
         if (u.team === 0 && amt > 0 && Math.random() < .5) { addFx('text', ref.x, ref.ty * T, { text: '+' + amt, col: '#ffd34d' }); sfx('coin'); }
       }
       if (u.carry <= 0) { u.carry = 0; ref.dockBusy = 0; u.hs = 'seek'; u.ref = 0; }
@@ -2482,6 +2516,214 @@ function updateSelButtons(list) {
   if (myBld) $('#bRepair').classList.toggle('on', !!one.repairing);
 }
 
+// ================================================================ STAGE 3: ENEMY COMPUTER, WIN & LOSE
+const DIFF = {
+  easy:   { name: 'Easy', speed: .7, firstWave: 300, waveGap: 210, waveSize: 3, grow: 1, income: .8, maxArmy: 14, turrets: 2 },
+  normal: { name: 'Normal', speed: 1, firstWave: 210, waveGap: 150, waveSize: 5, grow: 2, income: 1, maxArmy: 24, turrets: 4 },
+  hard:   { name: 'Hard', speed: 1.25, firstWave: 150, waveGap: 110, waveSize: 7, grow: 2, income: 1.35, maxArmy: 36, turrets: 6 },
+};
+function makeAI(team, diffKey) {
+  const d = DIFF[diffKey] || DIFF.normal;
+  const t = G.teams[team];
+  t.incomeMul = d.income;
+  G.aiSpeed = d.speed;
+  return {
+    team, d, thinkT: 2, buildT: 0, nextWave: d.firstWave, waveNo: 0, wave: new Set(), defenders: new Set(),
+    order: ['power', 'refinery', 'barracks', 'power', 'factory', 'turret', 'refinery', 'power', 'radar', 'turret', 'flak', 'power', 'airfield', 'turret', 'power', 'turret', 'flak', 'power', 'turret', 'turret'],
+    oi: 0, alertT: 0,
+  };
+}
+function aiTurretType(team) { return G.teams[team].faction === 'azure' ? 'laserturret' : 'cannonturret'; }
+function aiFindSpot(ai, type) {
+  const team = ai.team, def = BLD[type];
+  const hq = teamBlds(team).find(b => b.type === 'hq') || teamBlds(team).find(b => !b.def.wall);
+  if (!hq) return null;
+  const enemyHQ = teamBlds(0).find(b => b.type === 'hq') || teamBlds(0)[0];
+  let cx = hq.tx + 1, cy = hq.ty + 1;
+  const defence = def.turret;
+  if (defence && enemyHQ) { // put turrets toward the enemy
+    const a = Math.atan2(enemyHQ.y - hq.y, enemyHQ.x - hq.x) + (Math.random() - .5) * 1.6;
+    const d = 5 + Math.random() * 3;
+    cx = Math.round(hq.tx + 1 + Math.cos(a) * d); cy = Math.round(hq.ty + 1 + Math.sin(a) * d);
+  }
+  const cands = [];
+  for (let r = 0; r < 14; r++) {
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const tx = cx + dx - (def.w >> 1), ty = cy + dy - (def.h >> 1);
+      if (!canPlace(team, type, tx, ty).ok) continue;
+      // keep a one-tile gap around buildings so units can still drive through the base
+      if (!defence) {
+        let clear = true;
+        for (let y = ty - 1; y <= ty + def.h && clear; y++) for (let x = tx - 1; x <= tx + def.w; x++) {
+          if (x < 0 || y < 0 || x >= G.W || y >= G.H) continue;
+          if (G.block[y * G.W + x] & 4) { clear = false; break; }
+        }
+        if (!clear) continue;
+        // don't build on the refinery docks
+        if (G.buildings.some(b => b.type === 'refinery' && !b.dead && (() => { const [dx2, dy2] = dockOf(b); const ddx = Math.floor(dx2 / T), ddy = Math.floor(dy2 / T); return ddx >= tx - 1 && ddx <= tx + def.w && ddy >= ty - 1 && ddy <= ty + def.h; })())) continue;
+      }
+      cands.push([tx, ty]);
+      if (cands.length > 6) break;
+    }
+    if (cands.length) break;
+  }
+  if (!cands.length) return null;
+  return cands[(Math.random() * cands.length) | 0];
+}
+function aiBuild(ai, type) {
+  if (type === 'turret') type = aiTurretType(ai.team);
+  const t = G.teams[ai.team], def = BLD[type];
+  if (t.credits < def.cost || !reqsMet(ai.team, def)) return false;
+  const spot = aiFindSpot(ai, type); if (!spot) return false;
+  return !!placeBuilding(ai.team, type, spot[0], spot[1]);
+}
+function aiNextBuilding(ai) {
+  const team = ai.team, t = G.teams[team];
+  const under = G.buildings.some(b => !b.dead && b.team === team && b.built < 1);
+  if (under) return null;
+  // always fix power first
+  if (t.powerUsed > t.powerMade - 10 && hasBld(team, 'hq')) return 'power';
+  while (ai.oi < ai.order.length && ai.order[ai.oi] === 'power' && t.powerMade - t.powerUsed > 70) ai.oi++;
+  if (ai.oi < ai.order.length) return ai.order[ai.oi];
+  // after the plan: more defences and refineries now and then
+  const turrets = teamBlds(team).filter(b => b.def.turret).length;
+  if (turrets < ai.d.turrets + 2 && Math.random() < .5) return Math.random() < .7 ? 'turret' : 'flak';
+  if (teamBlds(team, 'refinery').length < 3 && t.credits > 2500) return 'refinery';
+  return null;
+}
+function aiPickUnit(ai, cat) {
+  const team = ai.team, fac = G.teams[team].faction;
+  const opts = Object.values(UNITS).filter(d => fitsFaction(d, team) && unitCat(d) === cat && !d.harvester && !d.engineer && !d.hidden && !unitLock(team, d.key));
+  if (!opts.length) return null;
+  // weights: a nice mix
+  const wts = opts.map(d => d.weapon && d.weapon.kind === 'arty' ? 1 : d.armor === 'heavy' ? 3 : d.inf ? (d.weapon.kind === 'rocket' ? 2 : 3) : 2);
+  let r = Math.random() * wts.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < opts.length; i++) { r -= wts[i]; if (r <= 0) return opts[i].key; }
+  return opts[0].key;
+}
+function aiArmy(ai) { return G.units.filter(u => !u.dead && u.team === ai.team && !u.def.harvester && !u.def.engineer); }
+function aiThink(ai, dt) {
+  const team = ai.team, t = G.teams[team];
+  if (!G.buildings.some(b => !b.dead && b.team === team)) return;
+  // ---- buildings
+  const want = aiNextBuilding(ai);
+  if (want) {
+    const type = want === 'turret' ? aiTurretType(team) : want;
+    if (BLD[type] && reqsMet(team, BLD[type])) { if (aiBuild(ai, want) && want === ai.order[ai.oi]) ai.oi++; }
+    else if (want === ai.order[ai.oi] && !BLD[type]) ai.oi++;
+  }
+  // ---- repairs
+  for (const b of teamBlds(team)) if (b.built >= 1 && b.hp < b.maxHp * .7 && t.credits > 600) b.repairing = true;
+  // ---- harvesters
+  const harv = G.units.filter(u => !u.dead && u.team === team && u.def.harvester).length;
+  const refs = teamBlds(team, 'refinery').filter(b => b.built >= 1).length;
+  const reserve = want ? (BLD[want === 'turret' ? aiTurretType(team) : want]?.cost || 0) * .6 : 0;
+  if (refs && harv < Math.min(4, refs + 1) && !t.queues.veh.includes('harvester') && t.credits >= UNITS.harvester.cost) queueUnit(team, 'harvester');
+  // ---- army
+  const army = aiArmy(ai);
+  if (army.length < ai.d.maxArmy) {
+    const infN = army.filter(u => u.def.inf).length;
+    for (const cat of ['inf', 'veh', 'air']) {
+      if (t.queues[cat].length >= 2) continue;
+      if (cat === 'inf' && hasBld(team, 'factory') && infN > army.length * .45 && infN > 4) continue;
+      if (cat === 'inf' && hasBld(team, 'factory') && t.credits < 900 && t.queues.veh.length === 0) continue; // save up for a tank
+      const key = aiPickUnit(ai, cat); if (!key) continue;
+      if (t.credits - UNITS[key].cost >= reserve) queueUnit(team, key);
+    }
+  }
+  // ---- defence: chase enemies that come near the base
+  const mine = teamBlds(team);
+  let threat = null;
+  for (const u of G.units) {
+    if (u.dead || u.team === team || u.def.harvester) continue;
+    for (const b of mine) if (Math.abs(u.x - b.x) < 11 * T && Math.abs(u.y - b.y) < 11 * T) { threat = u; break; }
+    if (threat) break;
+  }
+  if (threat) {
+    const home = army.filter(u => !ai.wave.has(u.id) && u.order.type !== 'attack');
+    for (const u of home) if (u.order.type === 'idle' || u.order.type === 'move') { issueMove([u], threat.x + (Math.random() - .5) * 60, threat.y + (Math.random() - .5) * 60, true); }
+  }
+  // ---- attack waves
+  for (const id of [...ai.wave]) if (!getEnt(id)) ai.wave.delete(id);
+  const size = ai.d.waveSize + ai.waveNo * ai.d.grow;
+  if (G.time >= ai.nextWave) {
+    const ready = army.filter(u => !ai.wave.has(u.id));
+    if (ready.length >= size || (G.time > ai.nextWave + 60 && ready.length >= Math.ceil(size / 2))) {
+      ai.waveNo++; ai.nextWave = G.time + ai.d.waveGap;
+      const tgt = aiTarget(ai, ready[0]);
+      if (tgt) {
+        for (const u of ready) ai.wave.add(u.id);
+        issueMove(ready, tgt.x, tgt.y, true);
+        if (onWaveLaunch) onWaveLaunch(ai, ready);
+      }
+    }
+  }
+  // wave units that finished their job look for the next target
+  for (const id of ai.wave) {
+    const u = getEnt(id); if (!u || u.order.type !== 'idle' || u.target) continue;
+    const tgt = aiTarget(ai, u); if (tgt) issueMove([u], tgt.x + (Math.random() - .5) * 40, tgt.y + (Math.random() - .5) * 40, true);
+  }
+  // gather idle units at a rally point in front of the base
+  const hq = mine.find(b => b.type === 'hq') || mine[0];
+  const ehq = teamBlds(0).find(b => b.type === 'hq') || teamBlds(0)[0];
+  if (hq && ehq) {
+    const a = Math.atan2(ehq.y - hq.y, ehq.x - hq.x);
+    ai.rally = [hq.x + Math.cos(a) * 6 * T, hq.y + Math.sin(a) * 6 * T];
+    for (const b of mine) if (b.def.makes) b.rally = [ai.rally[0] + (Math.random() - .5) * 80, ai.rally[1] + (Math.random() - .5) * 80];
+  }
+}
+function aiTarget(ai, from) {
+  const fx = from ? from.x : G.W * T / 2, fy = from ? from.y : G.H * T / 2;
+  let best = null, bd = 1e9;
+  for (const b of G.buildings) {
+    if (b.dead || b.team === ai.team || b.def.wall) continue;
+    const d = dist(fx, fy, b.x, b.y) - (b.def.weapon ? 120 : 0) - (b.type === 'refinery' || b.type === 'factory' ? 80 : 0);
+    if (d < bd) { bd = d; best = b; }
+  }
+  if (!best) for (const u of G.units) { if (u.dead || u.team === ai.team) continue; const d = dist(fx, fy, u.x, u.y); if (d < bd) { bd = d; best = u; } }
+  return best;
+}
+let onWaveLaunch = (ai, units) => { warnPlayer('⚠ Enemy attack incoming!'); };
+let warnT = 0;
+function warnPlayer(msg) { if (G.time - warnT < 12) return; warnT = G.time; toast(msg, 3000); sfx('alarm'); say(msg.replace(/[^\w !]/g, '')); }
+
+// ---------------------------------------------------------------- win / lose
+function teamAlive(team) {
+  if (G.buildings.some(b => !b.dead && b.team === team && !b.def.wall)) return true;
+  return G.units.some(u => !u.dead && u.team === team && !u.def.harvester);
+}
+function checkEnd() {
+  if (G.over) return;
+  if (endHook && endHook()) return;
+  if (!teamAlive(1)) return endGame(true);
+  if (!teamAlive(0)) return endGame(false);
+}
+let endHook = null;
+function endGame(win, msg) {
+  if (G.over) return;
+  G.over = true; G.win = win;
+  setTimeout(() => {
+    if (!G) return;
+    const s0 = G.teams[0].stats, s1 = G.teams[1].stats;
+    const m = Math.floor(G.time / 60), sec = Math.floor(G.time % 60);
+    $('#endTitle').textContent = win ? '🏆 VICTORY!' : '💥 DEFEAT';
+    $('#endTitle').className = win ? 'title win' : 'title lose';
+    $('#endMsg').textContent = msg || (win ? 'You smashed the enemy base. Brilliant commanding!' : 'Your base was destroyed. Try again — you can do it!');
+    $('#endStats').innerHTML = `
+      <div><b>${m}:${String(sec).padStart(2, '0')}</b><span>Time</span></div>
+      <div><b>${s0.made}</b><span>Units made</span></div>
+      <div><b>${s0.kills}</b><span>Enemies beaten</span></div>
+      <div><b>${s0.bkills}</b><span>Buildings destroyed</span></div>
+      <div><b>${s0.lost}</b><span>Units lost</span></div>
+      <div><b>${Math.floor(G.teams[0].earned)}</b><span>Credits mined</span></div>`;
+    $('#bNext').classList.toggle('hidden', !(win && G.mission && nextMission && nextMission()));
+    $('#scrEnd').classList.remove('hidden');
+    sfx(win ? 'win' : 'lose'); if (music) music.stop();
+    say(win ? 'Mission accomplished' : 'Mission failed');
+  }, 1800);
+}
+
 // ---------------------------------------------------------------- start
 function setupBase(team, sx, sy, startUnits = true) {
   const hq = addBuilding('hq', team, sx - 1, sy - 1, 1);
@@ -2499,6 +2741,8 @@ function startSkirmish(opts) {
   G.mode = 'skirmish';
   setupBase(0, G.starts[0][0], G.starts[0][1]);
   setupBase(1, G.starts[1][0], G.starts[1][1]);
+  G.ais = [makeAI(1, opts.diff || 'normal')];
+  G.opts = opts;
   if (startHook) startHook(opts);
   showGameUI();
   toast('Build a Power Plant, then a Refinery! 🔨', 4000);
@@ -2519,7 +2763,12 @@ function boot() {
   cv = $('#game'); ctx = cv.getContext('2d');
   window.addEventListener('resize', resize);
   resize(); setupInput();
-  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction }); };
+  $('#bPlay').onclick = () => { startSkirmish({ faction: menuFaction, diff: menuDiff, size: menuSize }); };
+  for (const o of document.querySelectorAll('[data-diff]')) o.onclick = () => { menuDiff = o.dataset.diff; for (const p of document.querySelectorAll('[data-diff]')) p.classList.toggle('on', p === o); sfx('click'); };
+  for (const o of document.querySelectorAll('[data-size]')) o.onclick = () => { menuSize = +o.dataset.size; for (const p of document.querySelectorAll('[data-size]')) p.classList.toggle('on', p === o); sfx('click'); };
+  $('#bAgain').onclick = () => { $('#scrEnd').classList.add('hidden'); if (G && G.mission) startMission(G.mission.idx); else startSkirmish(G ? G.opts : { faction: menuFaction, diff: menuDiff, size: menuSize }); };
+  $('#bEndMenu').onclick = () => goMenu();
+  $('#bNext').onclick = () => { $('#scrEnd').classList.add('hidden'); nextMission(true); };
   for (const o of document.querySelectorAll('[data-fac]')) o.onclick = () => { menuFaction = o.dataset.fac; for (const p of document.querySelectorAll('[data-fac]')) p.classList.toggle('on', p === o); sfx('click'); };
   $('#bBuild').onclick = () => setSideOpen($('#side').classList.contains('hidden'));
   $('#bPlaceOk').onclick = () => { if (place.has) confirmPlace(); };
@@ -2528,7 +2777,7 @@ function boot() {
   $('#bRepair').onclick = () => { const b = [...G.sel].map(getEnt).find(e => e && e.kind === 'bld'); if (b) { b.repairing = !b.repairing; updateSelUI(); sfx('click'); } };
   $('#bMenu').onclick = () => togglePause(true);
   $('#bResume').onclick = () => togglePause(false);
-  $('#bQuit').onclick = () => { G = null; $('#scrPause').classList.add('hidden'); $('#top').classList.add('hidden'); $('#selPanel').classList.add('hidden'); $('#scrTitle').classList.remove('hidden'); };
+  $('#bQuit').onclick = () => goMenu();
   $('#bMode').onclick = () => setMode(input.mode === 'pan' ? 'box' : 'pan');
   $('#bArmy').onclick = selectArmy;
   $('#bStop').onclick = () => issueStop(selUnits());
@@ -2536,7 +2785,15 @@ function boot() {
   requestAnimationFrame(frame);
 }
 const HARV_CAP = 500;
-let menuFaction = 'azure';
+let menuFaction = 'azure', menuDiff = 'normal', menuSize = 64;
+function goMenu() {
+  G = null; if (music) music.stop();
+  for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
+  for (const id of ['#top', '#selPanel', '#side', '#placeBar']) $(id).classList.add('hidden');
+  document.body.classList.remove('sideOpen');
+  $('#scrTitle').classList.remove('hidden');
+}
+let startMission = () => { };
 boot();
 </script>
 </body>
