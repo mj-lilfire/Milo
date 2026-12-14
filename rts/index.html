@@ -340,6 +340,7 @@ body.sideOpen #tut{margin-left:-106px}
       <div><b>🌊 Missile subs</b>The Trident and Kraken Missile Submarines carry a nuke! When the yellow hatches light up, pick the sub, press ☢ at the top and tap a target.</div>
       <div><b>🛡 Sky Shield</b>Build a Sky Shield to shoot down enemy nukes that land near it. It needs time to reload, so build more than one!</div>
       <div><b>☢ Nuclear War mode</b>Both sides start with big bases and nukes that charge fast. Hide your units from the red circles and stay out of the green radiation!</div>
+      <div><b>💣 Bridges</b>Pick an Engineer and tap a bridge to blow it up — great for stopping enemy tanks! Tap a broken bridge with an Engineer to fix it again.</div>
       <div><b>🛢 Oil Derricks</b>Grey Oil Derricks give 30 credits every 3 seconds. Send an Engineer into one to make it yours!</div>
       <div><b>⚓ Navy</b>Every base has its own harbour. Build a Naval Yard on the water to make patrol boats, destroyers, big cruisers and submarines. Pick “Lots of sea” in Skirmish for sea battles!</div>
       <div><b>✈ Jets &amp; bombers</b>Fighter jets zoom around and shoot down aircraft. Bombers fly over their target and drop bombs. Anti-air vehicles and Flak Cannons stop them.</div>
@@ -515,7 +516,7 @@ const UNITS = {
   rocketeer: { name: 'Rocket Trooper', cost: 250, time: 6, hp: 50, speed: 32, armor: 'inf', r: 5, sight: 7, from: 'barracks', inf: true,
                weapon: { kind: 'rocket', dmg: 34, range: 6, rof: 2.4, air: true }, info: 'Fires rockets at tanks and aircraft.' },
   engineer:  { name: 'Engineer', cost: 400, time: 7, hp: 40, speed: 34, armor: 'inf', r: 5, sight: 5, from: 'barracks', inf: true, engineer: true,
-               info: 'Walk into an enemy building to capture it, or into your own to repair it.' },
+               info: 'Captures enemy buildings and repairs yours. Tap a bridge to blow it up — or a broken bridge to fix it!' },
   // ---- Azure Coalition
   hoverscout:{ fac: 'azure', name: 'Hover Scout', cost: 400, time: 6, hp: 170, speed: 110, armor: 'light', r: 9, sight: 9, from: 'factory', hover: true,
                weapon: { kind: 'bullet', dmg: 9, range: 5, rof: .35, air: true }, info: 'Super fast hover car with a machine gun.' },
@@ -924,7 +925,7 @@ function newGame(opts) {
   G = {
     W: map.W, H: map.H, ter: map.ter, ore: map.ore, oreMax: map.oreMax, starts: map.starts, seed: map.seed, mapType: map.type, biome: map.biome, weather: pickWeather(opts.weather, map.biome),
     block: new Uint8Array(map.W * map.H), occ: new Int32Array(map.W * map.H),
-    units: [], buildings: [], rubble: [], rad: [], storms: [], superMarks: [], pings: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
+    units: [], buildings: [], rubble: [], broken: [], charges: [], rad: [], storms: [], superMarks: [], pings: [], proj: [], fx: [], decals: [], byId: new Map(), nextId: 1,
     teams: [], ais: [], time: 0, sel: new Set(), over: false, paused: false,
   };
   for (let i = 0; i < G.W * G.H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
@@ -1761,6 +1762,7 @@ function step(dt) {
   for (const b of G.buildings) if (!b.dead) updateBuilding(b, dt);
   for (const t of G.teams) updateProduction(t.id, dt);
   regrowOre(dt);
+  updateCharges(dt);
   updateSupers(dt);
   G.visT = (G.visT || 0) - dt; if (G.visT <= 0) { G.visT = .2; updateVision(); }
   if (music) music.setMood(G.time - (G.lastCombat || -99) < 8 ? 'battle' : 'calm');
@@ -2073,6 +2075,7 @@ function regrowOre(dt) {
 // ---------------------------------------------------------------- engineers
 function updateEngineer(u, dt) {
   const o = u.order;
+  if (o.type === 'bridge') { engineerBridge(u, dt); return true; }
   if (o.type !== 'enter') return false;
   const b = getEnt(o.target);
   if (!b || b.kind !== 'bld') { u.order = { type: 'idle' }; return true; }
@@ -2097,6 +2100,90 @@ function updateEngineer(u, dt) {
 function edgePoint(b, u) { // closest walkable point just outside a building
   const x = clamp(u.x, b.tx * T - T / 2, (b.tx + b.w) * T + T / 2), y = clamp(u.y, b.ty * T - T / 2, (b.ty + b.h) * T + T / 2);
   return [x, y];
+}
+
+
+// ---------------------------------------------------------------- bridges: engineers can blow them up or fix them
+function bridgeSegment(i, broken) {
+  const W = G.W, H = G.H, set = broken ? new Set(G.broken) : null;
+  const ok = j => broken ? set.has(j) : G.ter[j] === TER.BRIDGE;
+  if (!ok(i)) return [];
+  const seen = new Set([i]), q = [i];
+  while (q.length) {
+    const c = q.pop(), x = c % W, y = (c / W) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (!seen.has(j) && ok(j)) { seen.add(j); q.push(j); } }
+  }
+  return [...seen];
+}
+function bridgeEnds(seg) { // land you can stand on, right next to the bridge
+  const W = G.W, H = G.H, inSeg = new Set(seg), out = [];
+  for (const c of seg) {
+    const x = c % W, y = (c / W) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (!inSeg.has(j) && !(G.block[j] & 7) && G.ter[j] !== TER.BRIDGE) out.push([j, c]); }
+  }
+  return out;
+}
+function segCentre(seg) { let x = 0, y = 0; for (const c of seg) { x += c % G.W; y += (c / G.W) | 0; } return [(x / seg.length + .5) * T, (y / seg.length + .5) * T]; }
+function blowBridge(tiles, team) {
+  if (!tiles.length) return;
+  const set = new Set(tiles);
+  for (const k of tiles) { if (G.ter[k] !== TER.BRIDGE) continue; G.ter[k] = TER.WATER; G.block[k] = TER_BLOCK[TER.WATER]; if (!G.broken.includes(k)) G.broken.push(k); }
+  // anyone standing on the bridge falls in
+  for (const u of G.units) if (!u.dead && !u.def.air && !u.def.naval && set.has(Math.floor(u.y / T) * G.W + Math.floor(u.x / T))) kill(u, team);
+  tiles.forEach((k, n) => { if (n % 2 === 0 || tiles.length < 4) setTimeout(() => G && boom((k % G.W + .5) * T, (((k / G.W) | 0) + .5) * T, 18 + Math.random() * 10, .2), n * 60); });
+  for (const k of tiles) for (let i = 0; i < 2; i++) addFx('debris', (k % G.W + .5) * T, (((k / G.W) | 0) + .5) * T, {});
+  shakeAmt = Math.max(shakeAmt, 8);
+  for (const u of G.units) if (!u.dead && u.path) u.repathT = 0, u.path = null;
+  rebuildBridges(); buildMiniBase();
+  const [cx, cy] = segCentre(tiles);
+  if (isPointVisible(cx, cy) || team === 0) { toast('💥 A bridge was blown up!', 2500); }
+  if (team === 0) medal('demolition');
+}
+function fixBridge(tiles, team) {
+  for (const k of tiles) { G.ter[k] = TER.BRIDGE; G.block[k] = TER_BLOCK[TER.BRIDGE]; }
+  const set = new Set(tiles); G.broken = G.broken.filter(k => !set.has(k));
+  rebuildBridges(); buildMiniBase();
+  const [cx, cy] = segCentre(tiles);
+  for (let i = 0; i < 6; i++) addFx('spark', cx + (Math.random() - .5) * 40, cy + (Math.random() - .5) * 40, { col: '#ffd34d', z: .3 });
+  if (team === 0) { toast('🔧 Bridge repaired!', 2500); sfx('built'); medal('bridgebuilder'); }
+}
+function updateCharges(dt) {
+  for (const c of G.charges) {
+    const before = Math.ceil(c.t); c.t -= dt;
+    if (Math.ceil(c.t) !== before && c.t > 0) { sfx('beep', c.x, c.y); }
+    if (c.t <= 0 && !c.done) { c.done = true; blowBridge(c.tiles.filter(k => G.ter[k] === TER.BRIDGE), c.team); }
+  }
+  G.charges = G.charges.filter(c => !c.done);
+}
+function engineerBridge(u, dt) {
+  const o = u.order, fix = o.mode === 'fix';
+  const seg = bridgeSegment(o.tile, fix);
+  if (!seg.length) { u.order = { type: 'idle' }; u.homeX = u.x; u.homeY = u.y; return; }
+  const ends = bridgeEnds(seg);
+  if (!ends.length) { u.order = { type: 'idle' }; if (u.team === 0) toast('There is no land next to that bridge to stand on'); return; }
+  if (!o.end) { let best = ends[0], bd = 1e9; for (const e of ends) { const d = dist(u.x, u.y, (e[0] % G.W + .5) * T, (((e[0] / G.W) | 0) + .5) * T); if (d < bd) { bd = d; best = e; } } o.end = best; }
+  const ex = (o.end[0] % G.W + .5) * T, ey = (((o.end[0] / G.W) | 0) + .5) * T;
+  if (dist(u.x, u.y, ex, ey) < T * .9) {
+    u.moving = false; u.path = null;
+    const bx = (o.end[1] % G.W + .5) * T, by = (((o.end[1] / G.W) | 0) + .5) * T;
+    u.ang = turnTo(u.ang, Math.atan2(by - u.y, bx - u.x), 8 * dt);
+    o.workT = (o.workT || 0) + dt;
+    if (Math.random() < dt * 8) addFx('spark', bx + (Math.random() - .5) * 16, by + (Math.random() - .5) * 16, { col: fix ? '#ffd34d' : '#ff5a3a', z: .2 });
+    if (o.workT >= (fix ? 5 : 2)) {
+      if (fix) { fixBridge(seg, u.team); u.order = { type: 'idle' }; u.homeX = u.x; u.homeY = u.y; }
+      else {
+        const [cx, cy] = segCentre(seg);
+        G.charges.push({ tiles: seg, x: bx, y: by, t: 4, team: u.team });
+        if (u.team === 0) { toast('💣 Explosives planted! Get clear!', 2500); say('Charges set! Get clear!', { force: true, pitch: 1 }); }
+        const a = Math.atan2(u.y - cy, u.x - cx);   // run away from the bridge
+        issueMove([u], u.x + Math.cos(a) * T * 3, u.y + Math.sin(a) * T * 3);
+      }
+    }
+    return;
+  }
+  u.repathT = (u.repathT || 0) - dt;
+  if (!u.path || u.repathT <= 0) { u.repathT = 1.5; pathTo(u, ex, ey); }
+  followPath(u, dt);
 }
 
 // ---------------------------------------------------------------- building update
@@ -2227,6 +2314,18 @@ commandOnOwnBuilding = (units, b) => {
 };
 groundCommand = (units, wx, wy) => {
   const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
+  const eng = units.filter(u => u.def.engineer);
+  if (eng.length && tx >= 0 && ty >= 0 && tx < G.W && ty < G.H) {
+    const i = ty * G.W + tx, isB = G.ter[i] === TER.BRIDGE, isBroken = !isB && G.broken.includes(i);
+    if (isB || isBroken) {
+      for (const e of eng) e.order = { type: 'bridge', mode: isB ? 'blow' : 'fix', tile: i, workT: 0 };
+      const rest = units.filter(u => !u.def.engineer);
+      if (rest.length) issueMove(rest, wx, wy);
+      marker(wx, wy, isB ? '#ff5a5a' : '#ffd34d'); sfx('move');
+      say(isB ? 'Copy. Moving to plant explosives.' : 'Copy. Repairing the bridge.', { force: true, pitch: 1.05 });
+      return true;
+    }
+  }
   const harv = units.filter(u => u.def.harvester);
   if (harv.length && oreAt(tx, ty) > 0) {
     for (const h of harv) h.order = { type: 'harvest', tx, ty };
@@ -2812,6 +2911,7 @@ function nukeBlast(x, y, team) {
   splashDamage(x, y, T * 4.6, 2600, 'mega', team, null);
   for (const u of G.units) if (!u.dead && u.def.air && dist(u.x, u.y, x, y) < T * 4.6) damage(u, 600, 'mega', team);
   G.rad.push({ x, y, r: T * 4, t: 0, dur: 30, team });
+  { const near = []; for (let i = 0; i < G.ter.length; i++) if (G.ter[i] === TER.BRIDGE && dist(((i % G.W) + .5) * T, (((i / G.W) | 0) + .5) * T, x, y) < T * 4.6) near.push(i); if (near.length) blowBridge(near, team); }
   hideGrass(Math.floor(x / T) - 4, Math.floor(y / T) - 4, 9, 9);
   sfx('nuke', x, y);
   const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
@@ -3025,6 +3125,7 @@ sfx = function (name, x, y) {
     case 'storm': noise(3, .25, 'lowpass', 300, 120, 0, t, 1, .8); break;
     case 'launch': noise(2.5, .4, 'bandpass', 200, 1400, 0, t, 2, .3); tone('sawtooth', 60, 200, 2, .1); break;
     case 'down': tone('sine', 500, 250, .12, .06 * vol); break;
+    case 'beep': tone('square', 1800, 1800, .09, .1); break;
     case 'radio': noise(.09, .12, 'bandpass', 2400, 1800, 0, t, 3); tone('square', 1450, 1450, .05, .035, 0, t + .02); break;
     case 'radioOut': noise(.12, .1, 'bandpass', 2000, 1200, 0, t, 3); tone('square', 950, 950, .06, .03, 0, t + .03); break;
     case 'nuke': tone('sine', 50, 18, 4, 1); noise(5, .9, 'lowpass', 700, 30, 0, t, 1, .01); noise(3, .4, 'lowpass', 3000, 100, 0, t, 1, .002); break;
@@ -3770,6 +3871,7 @@ function buildDecor() {
   }
   const g = kitGroup(k.build()); R3.scene.add(g);
 }
+function rebuildBridges() { if (!R3.scene) return; if (R3.bridgeGroup) { R3.scene.remove(R3.bridgeGroup); R3.bridgeGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); }); R3.bridgeGroup = null; } buildBridges(); }
 function buildBridges() {
   const { W, H, ter } = G;
   const isR = (x, y) => x >= 0 && y >= 0 && x < W && y < H && (ter[y * W + x] === TER.ROAD || ter[y * W + x] === TER.BRIDGE);
@@ -3784,9 +3886,14 @@ function buildBridges() {
     else { k.box(1.02, .12, .08, x + .5, .16, y + .08, '#4b3520'); k.box(1.02, .12, .08, x + .5, .16, y + .92, '#4b3520'); }
     k.box(.12, .9, .12, x + .5, -.35, y + .5, '#5e5a55');
   }
+  for (const i of G.broken || []) { // what's left of a blown-up bridge
+    const x = i % W, y = (i / W) | 0; any = true;
+    k.box(.14, .55 + hash2(x, y, 2) * .2, .14, x + .5, -.45, y + .5, '#2f2b28');
+    if (hash2(x, y, 3) < .5) k.box(.5, .05, .18, x + .3 + hash2(x, y, 4) * .4, WATER_Y + .02, y + .5, '#4a3826', { ry: hash2(x, y, 5) * 3, rz: .15 });
+  }
   if (!any) return;
   const g = kitGroup(k.build());
-  R3.scene.add(g);
+  R3.scene.add(g); R3.bridgeGroup = g;
 }
 
 // ---------------------------------------------------------------- crystal ore
@@ -4281,6 +4388,7 @@ function syncFx() {
       case 'nuke': drawNuke(f, x, z, gy); break;
     }
   }
+  for (const c of G.charges) if (Math.floor(c.t * 4) % 2 === 0) glow(c.x / T, .35, c.y / T, .5, '#ff3020', 1);
   for (const zn of G.rad) { if (!isPointVisible(zn.x, zn.y)) continue; const a = Math.min(1, (zn.dur - zn.t) / 5); for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + G.time * .2, r = (zn.r / T) * (.3 + (i % 3) * .3); glow(zn.x / T + Math.cos(an) * r, .3 + Math.sin(G.time * 2 + i) * .1, zn.y / T + Math.sin(an) * r, 1.4, '#6dff4a', .25 * a); } }
   for (const p of G.proj) {
     if (!isPointVisible(p.x, p.y) && p.kind !== 'nuke') continue;
@@ -4448,6 +4556,7 @@ function renderOverlay() {
     }
   }
   if (G.tut) drawTutFlag(g);
+  for (const c of G.charges) { const q = projPx(c.x, c.y, 1.2); if (q[2] > 1 || (!isPointVisible(c.x, c.y) && c.team !== 0)) continue; g.font = 'bold 30px system-ui'; g.textAlign = 'center'; g.fillStyle = '#000a'; g.fillText(Math.ceil(c.t), q[0] + 2, q[1] + 2); g.fillStyle = '#ff4a3a'; g.fillText(Math.ceil(c.t), q[0], q[1]); }
   // veteran stars
   g.font = 'bold 13px system-ui'; g.textAlign = 'center';
   for (const u of G.units) {
@@ -4562,6 +4671,8 @@ const MEDALS = [
   ['builder', '🏗', 'Master Builder', 'Have 20 buildings at the same time.'],
   ['rich', '💎', 'Crystal King', 'Mine 10,000 credits in one battle.'],
   ['agent', '🕵', 'Secret Agent', 'Use a cheat code.'],
+  ['demolition', '💣', 'Demolition Expert', 'Blow up a bridge with an Engineer.'],
+  ['bridgebuilder', '🌉', 'Bridge Builder', 'Fix a broken bridge with an Engineer.'],
 ];
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('steelstorm.' + k)) ?? d; } catch (e) { return d; } },
@@ -4799,7 +4910,7 @@ function saveGame() {
       nextId: G.nextId, teams: G.teams, time: G.time, mode: G.mode, opts: G.opts,
       ais: G.ais.map(a => Object.assign({}, a, { wave: [...a.wave], defenders: [...(a.defenders || [])] })),
       mission: G.mission ? { idx: G.mission.idx, hint: G.mission.hint } : null,
-      objTarget: G.objTarget, superSpeed: G.superSpeed, aiSpeed: G.aiSpeed, aiSuperMul: G.aiSuperMul, cheatFast: G.cheatFast, noFog: G.noFog, weather: G.weather,
+      objTarget: G.objTarget, superSpeed: G.superSpeed, aiSpeed: G.aiSpeed, aiSuperMul: G.aiSuperMul, cheatFast: G.cheatFast, noFog: G.noFog, weather: G.weather, broken: G.broken, charges: G.charges,
       cam: { x: cam.x, y: cam.y, z: cam.z }, savedAt: Date.now(),
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(d));
@@ -4816,7 +4927,7 @@ function resumeGame() {
     block: new Uint8Array(W * H), occ: new Int32Array(W * H),
     units: [], buildings: [], rubble: d.rubble || [], rad: d.rad || [], storms: d.storms || [], superMarks: d.superMarks || [], pings: [], proj: d.proj || [], fx: [], decals: [], byId: new Map(),
     nextId: d.nextId, teams: d.teams, ais: [], time: d.time, sel: new Set(), over: false, paused: false, mode: d.mode, opts: d.opts,
-    objTarget: d.objTarget, superSpeed: d.superSpeed, aiSpeed: d.aiSpeed, aiSuperMul: d.aiSuperMul, cheatFast: d.cheatFast, noFog: d.noFog, weather: d.weather || 'clear',
+    objTarget: d.objTarget, superSpeed: d.superSpeed, aiSpeed: d.aiSpeed, aiSuperMul: d.aiSuperMul, cheatFast: d.cheatFast, noFog: d.noFog, weather: d.weather || 'clear', broken: d.broken || [], charges: d.charges || [],
   };
   for (let i = 0; i < W * H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
   G.decor = d.decor || []; applyDecorBlock();
