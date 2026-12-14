@@ -138,6 +138,11 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
 #mini{position:fixed;z-index:4;left:calc(var(--sal) + 8px);top:calc(var(--sat) + 54px);width:150px;height:150px;border-radius:12px;overflow:hidden;border:2px solid var(--line);box-shadow:0 2px 10px #000a;background:#05080f}
 #miniC{width:100%;height:100%;display:block;touch-action:none}
 #bSuper span{font-size:13px}
+#superBar{display:flex;gap:5px}
+#superBar .btn{padding:0 7px;gap:3px}#superBar .btn span{font-size:12px}
+#superBar .btn.ready{background:#7a5a00;border-color:var(--gold);animation:pulse 1s infinite}
+#superBar .btn.on{background:#7a1d1d;border-color:var(--bad)}
+@media (max-width:700px){#superBar{position:fixed;top:calc(var(--sat) + 50px);right:calc(var(--sar) + 8px);flex-direction:column;pointer-events:auto;z-index:6}#superBar .btn{height:38px;min-width:58px}}
 #bSuper.ready{background:#7a5a00;border-color:var(--gold);animation:pulse 1s infinite}
 #bSuper.on{background:#7a1d1d;border-color:var(--bad)}
 @keyframes pulse{50%{box-shadow:0 0 16px var(--gold)}}
@@ -200,6 +205,7 @@ body.sideOpen #tut{margin-left:-106px}
   <div class="chip" id="credits">💰<span class="v" id="cr">0</span></div>
   <div class="chip" id="powerChip" title="Power">⚡<div id="powerBar"><div id="powerFill"></div></div></div>
   <button class="btn hidden" id="bSuper" title="Super weapon"></button>
+  <div id="superBar"></div>
   <div class="spacer"></div>
   <button class="btn" id="bMode" title="Finger drag: pan the map or draw a selection box">✋<span class="lbl">Pan</span></button>
   <button class="btn" id="bArmy" title="Select whole army">⚔<span class="lbl">Army</span></button>
@@ -271,9 +277,10 @@ body.sideOpen #tut{margin-left:-106px}
     </div>
     <h3>Map size</h3>
     <div class="row">
-      <button class="opt" data-size="56">Small</button>
-      <button class="opt on" data-size="72">Medium</button>
-      <button class="opt" data-size="88">Large</button>
+      <button class="opt" data-size="64">Small</button>
+      <button class="opt" data-size="80">Medium</button>
+      <button class="opt on" data-size="104">Large</button>
+      <button class="opt" data-size="128">Huge</button>
     </div>
     <h3>Map</h3>
     <div class="row maps" id="mapRow"></div>
@@ -343,6 +350,11 @@ body.sideOpen #tut{margin-left:-106px}
       <div><b>🛡 Sky Shield</b>Build a Sky Shield to shoot down enemy nukes that land near it. It needs time to reload, so build more than one!</div>
       <div><b>☢ Nuclear War mode</b>Both sides start with big bases and nukes that charge fast. Hide your units from the red circles and stay out of the green radiation!</div>
       <div><b>💣 Bridges</b>Pick an Engineer and tap a bridge to blow it up — great for stopping enemy tanks! Tap a broken bridge with an Engineer to fix it again.</div>
+      <div><b>☢ MIRV subs</b>The Trident and Kraken subs now fire a MIRV: high in the sky it splits into FIVE nuclear warheads! One Sky Shield can only stop one of them.</div>
+      <div><b>🪂 Paratroopers</b>Every Airfield can call a cargo plane that drops 8 soldiers anywhere. Press 🪂 at the top, then tap where they should land.</div>
+      <div><b>✈ Bomber Strike</b>Build Air Command to call three huge bombers. Press ✈ at the top and tap a target: they carpet-bomb a long line!</div>
+      <div><b>🛳 Aircraft carriers</b>Carriers launch up to four fighter jets that attack anything near the ship, then fly back to land on the deck.</div>
+      <div><b>🎯 Snipers &amp; missile trucks</b>Snipers hit soldiers from very far away. Missile Trucks fire giant cruise missiles across the map — use scouts so they can see targets.</div>
       <div><b>🤝 Allies</b>In Skirmish pick <i>Armies &amp; allies</i>: team up with a GREEN computer friend, or fight 2 or 3 enemy armies at once. Your ally shares what it sees, and you win when every enemy army is gone.</div>
       <div><b>🛢 Oil Derricks</b>Grey Oil Derricks give 30 credits every 3 seconds. Send an Engineer into one to make it yours!</div>
       <div><b>⚓ Navy</b>Every base has its own harbour. Build a Naval Yard on the water to make patrol boats, destroyers, big cruisers and submarines. Pick “Lots of sea” in Skirmish for sea battles!</div>
@@ -561,6 +573,9 @@ const MAP_TYPES = {
   lagoon:      { two: true, name: 'Crystal Lagoon', icon: '🌀', desc: 'A big lagoon in the middle for sea battles, with land on both sides.' },
   archipelago: { name: 'Archipelago', icon: '🌊', desc: 'Lots of islands linked by bridges. Ships and planes rule here!' },
   islands:     { name: 'Island Chain', icon: '⚓', desc: 'Big islands joined by long bridges, with open sea for huge navy battles.' },
+  lakes:       { name: 'Great Lakes', icon: '🏞', desc: 'Huge lakes and rivers everywhere, with lots of bridges and harbours.' },
+  coast:       { two: true, name: 'Long Coast', icon: '🏖', desc: 'A long strip of land with sea on both sides. Ships can attack from everywhere!' },
+  canyon:      { name: 'Canyon Lands', icon: '🪨', desc: 'A maze of rocky canyons and winding roads. Perfect for ambushes!' },
 };
 const BIOMES = {
   temperate: { name: 'Green', icon: '🌿' },
@@ -572,7 +587,7 @@ function genMap(opts) {
   const W = opts.w || 64, H = opts.h || 64, seed = opts.seed || 1;
   const r = rng(seed * 31 + 7);
   let type = MAP_TYPES[opts.type] ? opts.type : Object.keys(MAP_TYPES)[(r() * Object.keys(MAP_TYPES).length) | 0];
-  if ((opts.players || 2) > 2 && MAP_TYPES[type].two) type = ['valley', 'pass', 'archipelago', 'islands'][(r() * 4) | 0];
+  if ((opts.players || 2) > 2 && MAP_TYPES[type].two) type = ['valley', 'pass', 'archipelago', 'islands', 'lakes', 'canyon'][(r() * 6) | 0];
   const biome = BIOMES[opts.biome] ? opts.biome : ['temperate', 'temperate', 'desert', 'arctic'][(r() * 4) | 0];
   const nA = makeNoise(seed * 7 + 1), nM = makeNoise(seed * 13 + 5), nC = makeNoise(seed * 17 + 9);
   const ter = new Uint8Array(W * H), ore = new Float32Array(W * H);
@@ -595,8 +610,9 @@ function genMap(opts) {
   const border = 3.5;
   // islands for the Island Chain map, in (u, v, radius); every island has a mirror twin
   const hl = halfLen;
-  const ISL = [[-hl, 0, 10.5], [hl, 0, 10.5], [0, 0, 6.5], [0, W * .3, 6.5], [0, -W * .3, 6.5], [-hl * .45, W * .2, 5.5], [hl * .45, -W * .2, 5.5], [-hl * .5, -W * .24, 5], [hl * .5, W * .24, 5]];
-  if (four) { const uvC = UV(C[0], C[1]); ISL[3] = [uvC[0], uvC[1], 10.5]; ISL[4] = [-uvC[0], -uvC[1], 10.5]; }
+  const isc = Math.max(1, W / 80);   // bigger maps get bigger islands
+  const ISL = [[-hl, 0, 10.5 * isc], [hl, 0, 10.5 * isc], [0, 0, 6.5 * isc], [0, W * .3, 6.5 * isc], [0, -W * .3, 6.5 * isc], [-hl * .45, W * .2, 5.5 * isc], [hl * .45, -W * .2, 5.5 * isc], [-hl * .5, -W * .24, 5 * isc], [hl * .5, W * .24, 5 * isc]];
+  if (four) { const uvC = UV(C[0], C[1]); ISL[3] = [uvC[0], uvC[1], 10.5 * isc]; ISL[4] = [-uvC[0], -uvC[1], 10.5 * isc]; }
   const islPt = i => { const [u, v] = ISL[i]; return [Math.round(cx + u * ax - v * ay), Math.round(cy + u * ay + v * ax)]; };
   const land = new Float32Array(W * H);   // > 0 means land
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -623,6 +639,14 @@ function genMap(opts) {
         const chan = Math.abs(u + Math.sin(v * .3)) < 2.2 && Math.abs(v) > rad * .6;
         if (Math.hypot(u, v * 1.15) < rad || chan) L = Math.min(L, -1); break;
       }
+      case 'lakes': {
+        const lk = fbm(nM, sx / 10 + 40, sy / 10 + 12, 3);
+        if (lk > .58 && near > 12) L = Math.min(L, (.58 - lk) * 12);
+        const rv = Math.abs(fbm(nC, sx / 16 + 5, sy / 16 + 77, 3) - .5);
+        if (rv < .022 && near > 10) L = Math.min(L, -1);
+        break;
+      }
+      case 'coast': { const wide = W * .19 + (n1 - .5) * 7; if (Math.abs(v) > wide) L = Math.min(L, (wide - Math.abs(v)) / 2); break; }
       case 'archipelago': {
         const isl = fbm(nM, sx / 6 + 11, sy / 6 + 3, 3);
         if (isl < .5 && near > 11) L = Math.min(L, (isl - .5) * 8);
@@ -652,6 +676,7 @@ function genMap(opts) {
         if (d < 2.4 + hills * 1.5 && !gap) rocky = true;
       }
     }
+    if (type === 'canyon' && Math.abs(fbm(nM, sx / 9 + 3, sy / 9 + 8, 3) - .5) > .1) rocky = true;
     if (rocky && near > 9) t = TER.CLIFF;
     else if (moist > treeT && near > 8) t = TER.TREE;
     else if (dirt < (biome === 'desert' ? .45 : .33)) t = TER.DIRT;
@@ -769,6 +794,7 @@ function genMap(opts) {
   fields.push([...P(0, 0), 3, true]);
   if (type === 'islands') { fields.push([...islPt(four ? 6 : 3), 2, true], [...islPt(5), 2, false]); }
   else fields.push([...P(-halfLen * .15, W * .3), 2, true]);
+  if (W >= 96 && type !== 'islands') fields.push([...P(halfLen * .32, -W * .3), 3, true], [...P(-halfLen * .4, W * .36), 2, false]);
   for (const [x, y, rad, rich] of fields) {
     const px = clamp(x, 3, W - 4), py = clamp(y, 3, H - 4);
     placeOre(px, py, rad, rich);
@@ -803,25 +829,31 @@ function genMap(opts) {
   const claim = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = idx(x + i, y + j); used[k] = 1; used[mirrorI(k)] = 1; if (ter[k] === TER.TREE) ter[k] = TER.GRASS; if (ter[mirrorI(k)] === TER.TREE) ter[mirrorI(k)] = TER.GRASS; } };
   const derricks = [], decor = [];
   const dSpots = type === 'islands' ? [islPt(four ? 5 : 3), islPt(7)] : [P(-halfLen * .25, W * .27), P(halfLen * .1, W * .12)];
-  for (const [x, y] of dSpots.slice(0, W >= 64 ? 2 : 1)) { const sp = spotNear(clamp(x, 2, W - 4), clamp(y, 2, H - 4), 2, 2, 7); if (sp) { claim(sp[0], sp[1], 2, 2); derricks.push(sp, [W - sp[0] - 2, H - sp[1] - 2]); } }
+  if (W >= 96 && type !== 'islands') dSpots.push(P(-halfLen * .45, -W * .32), P(halfLen * .2, W * .36));
+  for (const [x, y] of dSpots.slice(0, W >= 96 ? 4 : W >= 64 ? 2 : 1)) { const sp = spotNear(clamp(x, 2, W - 4), clamp(y, 2, H - 4), 2, 2, 7); if (sp) { claim(sp[0], sp[1], 2, 2); derricks.push(sp, [W - sp[0] - 2, H - sp[1] - 2]); } }
   const addDecor = (type_, x, y, w, h, rot) => { claim(x, y, w, h); decor.push([type_, x, y, w, h, rot]); decor.push([type_, W - x - w, H - y - h, w, h, rot + Math.PI]); };
   // villages
-  for (let v = 0; v < (W >= 64 ? 2 : 1); v++) {
+  for (let v = 0; v < (W >= 100 ? 4 : W >= 64 ? 2 : 1); v++) {
     const c = P((r() - .5) * halfLen * .9, (r() < .5 ? -1 : 1) * W * (.15 + r() * .2));
     for (let k = 0; k < 5; k++) { const sp = spotNear(c[0] + ((r() * 7) | 0) - 3, c[1] + ((r() * 7) | 0) - 3, 1, 1, 4); if (sp) addDecor(r() < .8 ? 'house' : 'barn', sp[0], sp[1], 1, 1, ((r() * 4) | 0) * Math.PI / 2); }
   }
   // lighthouses on the coast
-  for (let k = 0, tries = 0; k < 2 && tries < 300; tries++) {
+  // a town with flats and tall towers on big maps
+  if (W >= 88) for (const side of [-1, 1]) {
+    const c = P((r() - .5) * halfLen * .5, side * W * .33);
+    for (let k = 0; k < 7; k++) { const big = k < 4, sp = spotNear(c[0] + ((r() * 9) | 0) - 4, c[1] + ((r() * 9) | 0) - 4, big ? 2 : 1, big ? 2 : 1, 5); if (sp) addDecor(big ? 'block' : k === 4 ? 'tower' : 'shop', sp[0], sp[1], big ? 2 : 1, big ? 2 : 1, ((r() * 4) | 0) * Math.PI / 2); }
+  }
+  for (let k = 0, tries = 0; k < (W >= 100 ? 4 : 2) && tries < 400; tries++) {
     const x = (r() * W) | 0, y = (r() * H) | 0;
     if (!freeTile(x, y) || ter[idx(x, y)] !== TER.SAND) continue;
     const sp = spotNear(x, y, 1, 1, 0); if (!sp) continue;
     addDecor('lighthouse', x, y, 1, 1, 0); k++;
   }
   // wrecks and ruins from old battles
-  for (let k = 0, tries = 0; k < 4 && tries < 300; tries++) {
+  for (let k = 0, tries = 0; k < (W >= 100 ? 8 : 4) && tries < 500; tries++) {
     const x = 4 + ((r() * (W - 8)) | 0), y = 4 + ((r() * (H - 8)) | 0);
     const sp = spotNear(x, y, 1, 1, 0); if (!sp) continue;
-    addDecor(['wreck', 'ruin', 'tanks', 'wreck'][k], x, y, 1, 1, r() * TAU); k++;
+    addDecor(['wreck', 'ruin', 'tanks', 'wreck'][k % 4], x, y, 1, 1, r() * TAU); k++;
   }
   return { W, H, ter, ore, oreMax: Float32Array.from(ore), starts, seed, type, biome, derricks, decor };
 }
@@ -885,7 +917,7 @@ function nearestFree(tx, ty, mask, maxR = 12, taken) {
   }
   return null;
 }
-function findPath(sx, sy, tx, ty, mask, maxNodes = 12000) {
+function findPath(sx, sy, tx, ty, mask, maxNodes = Math.max(12000, G.W * G.H)) {
   const W = G.W, H = G.H, N = W * H;
   if (!PF.g || PF.g.length !== N) { PF.g = new Float32Array(N); PF.came = new Int32Array(N); PF.stamp = new Uint32Array(N); PF.closed = new Uint32Array(N); PF.run = 0; PF.heap = new Heap(); }
   const run = ++PF.run; PF.n++;
@@ -984,7 +1016,8 @@ const getEnt = id => { const e = G.byId.get(id); return e && !e.dead ? e : null;
 // ---------------------------------------------------------------- terrain rendering (drawn once)
 function renderTerrain() {
   const { W, H, ter } = G;
-  const c = document.createElement('canvas'); c.width = W * T; c.height = H * T;
+  const TS = Math.min(1, 3072 / (Math.max(W, H) * T)), TT = T * TS;
+  const c = document.createElement('canvas'); c.width = Math.round(W * TT); c.height = Math.round(H * TT); c.ts = TS;
   const g = c.getContext('2d');
   const PW = c.width, PH = c.height;
   // ground type for every tile: 0 grass, 1 dirt, 2 sand/beach, 3 rock, 4 forest floor, 5 lake bed
@@ -1009,7 +1042,7 @@ function renderTerrain() {
   const nA = makeNoise(G.seed * 5 + 3), nB = makeNoise(G.seed * 9 + 1), nC = makeNoise(G.seed * 3 + 7);
   const wx = new Float32Array(BW * BH), wy = new Float32Array(BW * BH), cv_ = new Float32Array(BW * BH);
   for (let by = 0; by < BH; by++) for (let bx = 0; bx < BW; bx++) {
-    const X = bx * BS / T, Y = by * BS / T, i = by * BW + bx;
+    const X = bx * BS / TT, Y = by * BS / TT, i = by * BW + bx;
     wx[i] = fbm(nA, X * 1.3, Y * 1.3, 3) - .5; wy[i] = fbm(nB, X * 1.3 + 17, Y * 1.3, 3) - .5;
     cv_[i] = fbm(nC, X * .35, Y * .35, 4);
   }
@@ -1021,7 +1054,7 @@ function renderTerrain() {
     for (let px = 0; px < PW; px++) {
       const bxf = px / BS, bx0 = bxf | 0, fx = bxf - bx0, i0 = by0 * BW + bx0;
       // warped position inside the tile grid, so borders between ground types are wiggly and natural
-      const sx = px / T - .5 + L2(wx, i0, fx, fy) * .9, sy = py / T - .5 + L2(wy, i0, fx, fy) * .9;
+      const sx = px / TT - .5 + L2(wx, i0, fx, fy) * .9, sy = py / TT - .5 + L2(wy, i0, fx, fy) * .9;
       const x0 = Math.floor(sx), y0 = Math.floor(sy), ax = sx - x0, ay = sy - y0;
       w.fill(0);
       w[CLS[clamp(y0, 0, H - 1) * W + clamp(x0, 0, W - 1)]] += (1 - ax) * (1 - ay);
@@ -1041,6 +1074,7 @@ function renderTerrain() {
     }
   }
   g.putImageData(img, 0, 0);
+  g.setTransform(TS, 0, 0, TS, 0, 0);
   // roads: asphalt with soft shoulders and a dashed centre line
   const isRoad = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return false; const t = ter[y * W + x]; return t === TER.ROAD || t === TER.BRIDGE; };
   const roadPass = (wd, col) => {
@@ -1062,13 +1096,13 @@ function renderTerrain() {
     for (const [dx, dy] of [[1, 0], [0, 1]]) { if (!isRoad(x + dx, y + dy) || !thin(x, y, dx, dy) || !thin(x + dx, y + dy, dx, dy)) continue; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + dx * T, cy + dy * T); g.stroke(); }
   }
   g.setLineDash([]);
-  for (let i = 0; i < W * H * 2; i++) { const x = R() * PW, y = R() * PH; if (!isRoad((x / T) | 0, (y / T) | 0)) continue; g.fillStyle = R() < .5 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.06)'; g.fillRect(x, y, 2, 2); }
+  for (let i = 0; i < W * H * 2; i++) { const x = R() * W * T, y = R() * H * T; if (!isRoad((x / T) | 0, (y / T) | 0)) continue; g.fillStyle = R() < .5 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.06)'; g.fillRect(x, y, 2, 2); }
   return c;
 }
 // scorch marks get painted straight onto the terrain
 function scorch(x, y, rad) {
   if (!terrainCanvas) return;
-  const g = terrainCanvas.getContext('2d');
+  const g = terrainCanvas.getContext('2d'); const ts = terrainCanvas.ts || 1; g.setTransform(ts, 0, 0, ts, 0, 0);
   const gr = g.createRadialGradient(x, y, 0, x, y, rad);
   gr.addColorStop(0, 'rgba(20,15,10,.55)'); gr.addColorStop(.6, 'rgba(30,25,15,.3)'); gr.addColorStop(1, 'rgba(30,25,15,0)');
   g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
@@ -2860,8 +2894,8 @@ function updateSupers(dt) {
     if (b.kind === 'unit' || !lowPower(b.team)) b.charge = Math.min(1, was + dt / b.def.superw.charge * (G.teams[b.team].ai ? (G.teams[b.team].aiSpeed || G.aiSpeed || 1) * (G.teams[b.team].superMul ?? G.aiSuperMul ?? 1) : 1) * (G.superSpeed || 1));
     if (b.def.shield) continue;
     if (was < 1 && b.charge >= 1) {
-      if (b.team === 0) { toast(`${b.def.superw.icon} ${b.def.superw.name} is ready!`, 3000); say(b.def.superw.name + ' ready'); sfx('built'); }
-      else warnPlayer('⚠ The enemy super weapon is ready!');
+      if (b.team === 0) { toast(`${b.def.superw.icon} ${b.def.superw.name} ${b.def.superw.para ? 'are' : 'is'} ready!`, 3000); say(b.def.superw.name + ' ready'); sfx('built'); }
+      else if (!b.def.superw.minor && isEnemy(0, b.team)) warnPlayer('⚠ The enemy super weapon is ready!');
     }
   }
   // storms in progress
@@ -2937,16 +2971,16 @@ updateProjectiles = function (dt) {
   }
   _updateProjectiles(dt);
 };
-function nukeBlast(x, y, team) {
-  _addFx('nuke', x, y, {}); G.fx[G.fx.length - 1].life = 13;
-  boom(x, y, 90); shakeAmt = 20;
-  for (let i = 0; i < 14; i++) setTimeout(() => G && boom(x + (Math.random() - .5) * 260, y + (Math.random() - .5) * 260, 20 + Math.random() * 20), 200 + i * 80);
-  scorch(x, y, 170);
+function nukeBlast(x, y, team, sc = 1) {
+  _addFx('nuke', x, y, { s: sc }); G.fx[G.fx.length - 1].life = 13 * (.5 + sc * .5);
+  boom(x, y, 90 * sc); shakeAmt = 20 * sc;
+  for (let i = 0; i < 14 * sc; i++) setTimeout(() => G && boom(x + (Math.random() - .5) * 260, y + (Math.random() - .5) * 260, 20 + Math.random() * 20), 200 + i * 80);
+  scorch(x, y, 170 * sc);
   // the closer you are, the more it hurts
-  splashDamage(x, y, T * 4.6, 2600, 'mega', team, null);
-  for (const u of G.units) if (!u.dead && u.def.air && dist(u.x, u.y, x, y) < T * 4.6) damage(u, 600, 'mega', team);
-  G.rad.push({ x, y, r: T * 4, t: 0, dur: 30, team });
-  { const near = []; for (let i = 0; i < G.ter.length; i++) if (G.ter[i] === TER.BRIDGE && dist(((i % G.W) + .5) * T, (((i / G.W) | 0) + .5) * T, x, y) < T * 4.6) near.push(i); if (near.length) blowBridge(near, team); }
+  splashDamage(x, y, T * 4.6 * sc, 2600 * (.6 + sc * .4), 'mega', team, null);
+  for (const u of G.units) if (!u.dead && u.def.air && dist(u.x, u.y, x, y) < T * 4.6 * sc) damage(u, 600, 'mega', team);
+  G.rad.push({ x, y, r: T * 4 * sc, t: 0, dur: 30 * (.5 + sc * .5), team });
+  { const near = []; for (let i = 0; i < G.ter.length; i++) if (G.ter[i] === TER.BRIDGE && dist(((i % G.W) + .5) * T, (((i / G.W) | 0) + .5) * T, x, y) < T * 4.6 * sc) near.push(i); if (near.length) blowBridge(near, team); }
   hideGrass(Math.floor(x / T) - 4, Math.floor(y / T) - 4, 9, 9);
   sfx('nuke', x, y);
   const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
@@ -3794,7 +3828,7 @@ function buildGrass() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x; if (ter[i] !== TER.GRASS || G.oreMax[i] > 0) continue;
     if (G.biome === 'arctic') continue;
-    const n = G.biome === 'desert' ? ((hash2(x, y, 90) * 2.2) | 0) : 3 + ((hash2(x, y, 90) * 4) | 0);
+    const dens = Math.min(1, 8000 / (W * H)), n = Math.floor((G.biome === 'desert' ? hash2(x, y, 90) * 2.2 : 3 + hash2(x, y, 90) * 4) * dens + hash2(x, y, 92) * (1 - dens));
     for (let k = 0; k < n; k++) tufts.push([x + hash2(x, y, k + 91), y + hash2(x, y, k + 101), .5 + hash2(x, y, k + 111) * .5, hash2(x, y, k + 121), i]);
     if (hash2(x, y, 131) < (G.biome === 'desert' ? .06 : .35)) flowers.push([x + hash2(x, y, 132), y + hash2(x, y, 133), hash2(x, y, 134), i]);
   }
@@ -3908,6 +3942,25 @@ function buildDecor() {
       case 'ruin':
         k.box(.9, .45, .14, cx, gy + .22, cz - .3, '#8f877b', o); k.box(.4, .28, .14, cx - .25, gy + .14, cz + .2, '#8f877b', { ry: rot + 1.57 });
         k.box(.3, .12, .3, cx + .2, gy + .06, cz + .1, '#7a7268', { ry: rot + .5 }); break;
+      case 'block': { // block of flats (2x2)
+        const bx = x + 1, bz = y + 1, gy2 = Math.max(0, groundYt(bx, bz)), wc = WALLS[(h2 * WALLS.length) | 0], fl = 3 + ((h2 * 3) | 0);
+        k.box(1.7, .06, 1.7, bx, gy2 + .03, bz, '#8d8b86');
+        k.box(1.3, fl * .32, 1.0, bx, gy2 + fl * .16, bz, wc, o);
+        for (let f = 0; f < fl; f++) for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) k.box(.16, .12, .02, bx + (i - 1.5) * .3, gy2 + .18 + f * .32, bz + sd * .51, (hash2(x + i, y + f, sd + 9) < .35 ? '#ffe9a8' : '#5f7d92'), { ry: 0, glow: hash2(x + i, y + f, sd + 9) < .35 });
+        k.box(1.34, .05, 1.04, bx, gy2 + fl * .32 + .02, bz, '#555');
+        k.box(.2, .14, .2, bx + .35, gy2 + fl * .32 + .1, bz - .2, '#9aa0a6'); k.box(.3, .5, .02, bx, gy2 + .25, bz + .52, '#3a4048');
+        for (const [ox, oz] of [[-.7, .7], [.7, .7]]) { k.cyl(.02, .02, .7, bx + ox, gy2 + .35, bz + oz, '#444'); k.sph(.05, bx + ox, gy2 + .72, bz + oz, '#fff2c0', { glow: true }); }
+        hideGrass(x, y, 2, 2); break;
+      }
+      case 'tower': { // tall office tower
+        const ht = 2.2 + h2 * 1.2;
+        k.box(.8, ht, .8, cx, gy + ht / 2, cz, '#6f8597'); k.box(.84, .08, .84, cx, gy + ht, cz, '#3a4652');
+        for (let f = .3; f < ht - .1; f += .26) k.box(.82, .05, .82, cx, gy + f, cz, '#9fd3ef', { glow: hash2(x, (f * 10) | 0, 4) < .3 });
+        k.cyl(.015, .015, .5, cx, gy + ht + .25, cz, '#ccc'); k.sph(.04, cx, gy + ht + .52, cz, '#ff4040', { glow: true }); break;
+      }
+      case 'shop':
+        k.box(.8, .38, .7, cx, gy + .19, cz, WALLS[(h2 * WALLS.length) | 0], o); k.box(.86, .04, .76, cx, gy + .4, cz, '#5d6d7e', o);
+        k.box(.6, .12, .02, cx, gy + .3, cz + .36, ['#d33b2c', '#2c7bd3', '#2cb35a'][(h2 * 3) | 0], Object.assign({ glow: true }, o)); k.box(.5, .2, .02, cx, gy + .12, cz + .36, '#9fd0ef', o); break;
       case 'tanks':
         k.cyl(.28, .28, .55, cx - .18, gy + .28, cz, '#c9ccd0', null, 12); k.cyl(.22, .22, .45, cx + .25, gy + .23, cz + .15, '#c9ccd0', null, 12);
         k.cyl(.29, .29, .04, cx - .18, gy + .5, cz, '#c0392b', null, 12); break;
@@ -4018,7 +4071,7 @@ function kitGroup(built, shadows = true) {
   const root = new THREE.Group(); root.userData.parts = {};
   for (const [p, d] of Object.entries(built)) {
     const grp = p === 'body' ? root : new THREE.Group();
-    if (p !== 'body') { grp.position.set(...d.piv); root.add(grp); root.userData.parts[p] = grp; }
+    if (p !== 'body') { grp.position.set(...d.piv); root.add(grp); root.userData.parts[p] = grp; if (p === 'chute') grp.visible = false; }
     if (d.body) { const m = new THREE.Mesh(d.body, R3.mBody); m.castShadow = shadows; m.receiveShadow = true; m.userData.shared = true; grp.add(m); }
     if (d.glow) { const m = new THREE.Mesh(d.glow, R3.mGlow); m.userData.shared = true; grp.add(m); }
   }
@@ -4300,6 +4353,8 @@ function syncUnits3D() {
     if (p.turret) { p.turret.rotation.y = -(u.tAng - u.ang); p.turret.position.x = (o.userData.tx0 ??= p.turret.position.x) - u.recoil * .06; }
     if (p.rotor) p.rotor.rotation.y += .9;
     if (p.hatch) p.hatch.visible = (u.charge || 0) >= 1;
+    if (p.chute) p.chute.visible = (u.para || 0) > 0;
+    if (p.deckjets) p.deckjets.visible = (u.wingOut || 0) < 2;
     if (p.load) { const f = u.carry / HARV_CAP; p.load.visible = f > 0.02; p.load.scale.set(1, Math.max(.05, f), 1); }
   }
   for (const [id, o] of R3.objs) if (!seen.has(id)) { R3.dyn.remove(o); R3.objs.delete(id); }
@@ -4486,7 +4541,8 @@ function drawNuke(f, x, z, gy) {
   let m = f.mesh;
   if (!m) { m = f.mesh = makeMushroom(); m.position.set(x, 0, z); R3.scene.add(m); R3.nukes.add(f); }
   m.userData.used = true;
-  const t = f.t, u = m.userData, life = f.life;
+  const S = f.s || 1; m.scale.setScalar(S);
+  const t = f.t / (.5 + S * .5), u = m.userData, life = f.life / (.5 + S * .5);
   const rise = Math.min(1, t / 4.5), capY = .8 + (1 - Math.pow(1 - rise, 2)) * 5.2 + Math.max(0, t - 4.5) * .12;
   const fade = t > life - 3.5 ? Math.max(0, (life - t) / 3.5) : 1;
   // fireball
@@ -4506,11 +4562,11 @@ function drawNuke(f, x, z, gy) {
   const wk = Math.min(1, t / 2.6);
   u.wave.visible = t < 2.6; u.wave.position.y = .2; u.wave.scale.setScalar(.5 + wk * 11); u.wave.material.opacity = .9 * (1 - wk);
   // bright flash, glow and dust
-  if (t < .8) glow(x, 2, z, 40 * Math.min(1, t / .2), '#ffffff', 1 - t / .8);
-  glow(x, capY, z, 6 + rise * 4, '#ff8a3a', .5 * glowK * fade);
-  const rr = Math.min(1, t / 2.6) * 10;
-  for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; smoke(x + Math.cos(a) * rr, .5, z + Math.sin(a) * rr, 2.4, '#a8977f', .6 * Math.max(0, 1 - t / 8)); }
-  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + t * .3; smoke(x + Math.cos(a) * w * .9, capY * (i / 8), z + Math.sin(a) * w * .9, 1.6, '#7a6a5e', .35 * fade); }
+  if (t < .8) glow(x, 2 * S, z, 40 * S * Math.min(1, t / .2), '#ffffff', 1 - t / .8);
+  glow(x, capY * S, z, (6 + rise * 4) * S, '#ff8a3a', .5 * glowK * fade);
+  const rr = Math.min(1, t / 2.6) * 10 * S, nr = Math.round(28 * S);
+  for (let i = 0; i < nr; i++) { const a = i / nr * TAU; smoke(x + Math.cos(a) * rr, .5, z + Math.sin(a) * rr, 2.4 * S, '#a8977f', .6 * Math.max(0, 1 - t / 8)); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + t * .3; smoke(x + Math.cos(a) * w * .9 * S, capY * S * (i / 8), z + Math.sin(a) * w * .9 * S, 1.6 * S, '#7a6a5e', .35 * fade); }
   R3.flashK = Math.max(R3.flashK || 0, Math.max(0, 1 - t / 1.5));
 }
 
@@ -4953,7 +5009,7 @@ function saveGame() {
       starts: G.starts, seed: G.seed, mapType: G.mapType, biome: G.biome, decor: G.decor,
       units: G.units.filter(u => !u.dead).map(u => { const o = strip(u); o.path = null; return o; }),
       buildings: G.buildings.filter(b => !b.dead).map(strip),
-      rubble: G.rubble, rad: G.rad, storms: G.storms, superMarks: G.superMarks, proj: G.proj.filter(p => p.kind === 'nuke'),
+      rubble: G.rubble, rad: G.rad, storms: G.storms, superMarks: G.superMarks, proj: G.proj.filter(p => p.kind === 'nuke' || p.kind === 'warhead'),
       nextId: G.nextId, teams: G.teams, time: G.time, mode: G.mode, opts: G.opts,
       ais: G.ais.map(a => Object.assign({}, a, { wave: [...a.wave], defenders: [...(a.defenders || [])] })),
       mission: G.mission ? { idx: G.mission.idx, hint: G.mission.hint } : null,
@@ -5008,6 +5064,391 @@ function refreshContinue() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
 window.addEventListener('pagehide', () => saveGame());
 
+// ================================================================ BATCH 3: MIRV nukes, carriers, paratroopers, bomber strikes, more units, realistic bases
+DMG.launch = { inf: 1, light: 1, heavy: 1, bld: 1, air: 1, ship: 1 };
+Object.assign(UNITS, {
+  // ---- both armies
+  sniper:      { name: 'Sniper', cost: 500, time: 8, hp: 55, speed: 34, armor: 'inf', r: 5, sight: 9, from: 'barracks', inf: true, req: ['radar'],
+                 weapon: { kind: 'bullet', dmg: 85, range: 8.5, rof: 2.4 }, info: 'Hides far back and picks off enemy soldiers from very far away.' },
+  // ---- Azure Coalition
+  longbow:     { fac: 'azure', name: 'Longbow Missile Truck', cost: 1500, time: 14, hp: 220, speed: 50, armor: 'light', r: 13, sight: 7, from: 'factory', turret: true, req: ['radar'],
+                 weapon: { kind: 'arty', dmg: 95, range: 16, minRange: 4, rof: 8, splash: 1.3, salvo: 2, rk: true }, info: 'Fires two huge cruise missiles at targets really far away. Needs spotters to see them!' },
+  horizon:     { fac: 'azure', name: 'Horizon Aircraft Carrier', cost: 3200, time: 30, hp: 1700, speed: 38, armor: 'ship', r: 28, sight: 10, from: 'navalyard', naval: true, req: ['radar', 'airfield'], max: 2,
+                 weapon: { kind: 'launch', dmg: 0, range: 14, rof: 3, air: true }, info: 'Giant ship that launches its own fighter jets to attack anything near it. Max 2.' },
+  // ---- Crimson Forge
+  scorpion:    { fac: 'crimson', name: 'Scorpion Missile Truck', cost: 1500, time: 14, hp: 240, speed: 46, armor: 'light', r: 13, sight: 7, from: 'factory', turret: true, req: ['radar'],
+                 weapon: { kind: 'arty', dmg: 95, range: 16, minRange: 4, rof: 8, splash: 1.3, salvo: 2, rk: true }, info: 'Fires two huge cruise missiles at targets really far away. Needs spotters to see them!' },
+  leviathan:   { fac: 'crimson', name: 'Leviathan Aircraft Carrier', cost: 3200, time: 30, hp: 1850, speed: 35, armor: 'ship', r: 28, sight: 10, from: 'navalyard', naval: true, req: ['radar', 'airfield'], max: 2,
+                 weapon: { kind: 'launch', dmg: 0, range: 14, rof: 3, air: true }, info: 'Giant ship that launches its own fighter jets to attack anything near it. Max 2.' },
+  // ---- made by super powers and carriers (not in the build menu)
+  wingjet:     { name: 'Carrier Jet', hidden: true, cost: 0, time: 1, hp: 170, speed: 235, armor: 'air', r: 11, sight: 9, air: true, jet: true, flyH: 2.5,
+                 weapon: { kind: 'rocket', dmg: 32, range: 5.5, rof: 1, air: true }, info: 'Fighter jet from an aircraft carrier.' },
+  cargoplane:  { name: 'Cargo Plane', hidden: true, cost: 0, time: 1, hp: 700, speed: 150, armor: 'air', r: 22, sight: 7, air: true, jet: true, flyby: true, flyH: 3.6, info: 'Drops paratroopers.' },
+  strikebomber:{ name: 'Strategic Bomber', hidden: true, cost: 0, time: 1, hp: 650, speed: 140, armor: 'air', r: 24, sight: 7, air: true, jet: true, flyby: true, flyH: 3.9, info: 'Carpet-bombs a line of ground.' },
+});
+for (const k in UNITS) UNITS[k].key = k;
+for (const k of ['tridentsub', 'krakensub']) {
+  UNITS[k].superw = { charge: 260, name: 'MIRV Nuke', icon: '☢', nuke: true, mirv: 5 };
+  UNITS[k].info = 'Huge submarine with a MIRV missile: it splits in the sky into FIVE nuclear warheads! Max 2.';
+}
+BLD.airfield.superw = { charge: 150, name: 'Paratroopers', icon: '🪂', para: true, minor: true };
+BLD.airfield.info = (BLD.airfield.info || 'Builds aircraft.') + ' Also calls in paratroopers!';
+BLD.aircommand = { name: 'Air Command', w: 2, h: 2, ht: 16, cost: 2500, hp: 1000, power: -100, time: 20, sight: 8, req: ['radar', 'airfield'],
+  superw: { charge: 200, name: 'Bomber Strike', icon: '✈', bombers: true }, info: 'SUPPORT POWER: calls three big bombers to carpet-bomb a line of the map!' };
+BLD.aircommand.key = 'aircommand'; BLD.aircommand.armor = 'bld'; BLD.aircommand.r = T;
+BLD_ORDER.splice(BLD_ORDER.indexOf('nukesilo'), 0, 'aircommand');
+
+// ---------------------------------------------------------------- MIRV: one missile, five warheads
+function mirvTargets(x, y, n) {
+  const out = [[x, y]], a0 = Math.random() * TAU;
+  for (let i = 0; i < n - 1; i++) { const a = a0 + i / (n - 1) * TAU; out.push([clamp(x + Math.cos(a) * T * 3.6, T, G.W * T - T), clamp(y + Math.sin(a) * T * 3.6, T, G.H * T - T)]); }
+  return out;
+}
+function superWarn(b, txt, enemyTxt, voice) {
+  if (b.team === 0) { if (voice) say(voice); }
+  else if (isAlly(0, b.team)) toast('🤝 Our ally: ' + txt, 3000);
+  else { warnT = -99; warnPlayer(enemyTxt); }
+}
+const _launchSuper3 = launchSuper;
+launchSuper = function (b, x, y) {
+  if (!b || b.charge < 1) return;
+  const sw = b.def.superw;
+  if (sw.mirv) {
+    b.charge = 0;
+    const heads = mirvTargets(x, y, sw.mirv);
+    G.proj.push({ kind: 'nuke', mirv: heads, x: b.x, y: b.y, sx: b.x, sy: b.y, tx: x, ty: y, t: 0, dur: 7, h: 13 * T, team: b.team, z: 0 });
+    for (const [hx, hy] of heads) G.superMarks.push({ x: hx, y: hy, t: G.time, team: b.team, dur: 7.6, r: 2.9 });
+    for (let i = 0; i < 8; i++) addFx('smoke', b.x + (Math.random() - .5) * 40, b.y + (Math.random() - .5) * 40, { size: 12, steam: true, z: WATER_Y });
+    sfx('launch', b.x, b.y); sfx('siren');
+    if (b.team === 0) { toast('🌊 MIRV missile launched! It will split into 5 warheads!', 3500); say('MIRV launched'); medal('bigboom'); }
+    else superWarn(b, 'MIRV nuke launched!', '☢ Enemy MIRV nuke! FIVE warheads incoming!');
+    if (b.team !== 0 && isEnemy(0, b.team)) toast('🎯 Get your units away from the red circles!', 4000);
+    return;
+  }
+  if (sw.para) {
+    b.charge = 0;
+    const [sx, sy, ang] = flybyStart(b.team, x, y);
+    const u = spawnUnit('cargoplane', b.team, sx, sy, ang); u.fly = { tx: x, ty: y, drop: 'para' };
+    G.superMarks.push({ x, y, t: G.time, team: b.team, dur: 3, r: 2 });
+    sfx('launch', sx, sy);
+    if (b.team === 0) { toast('🪂 Paratroopers are on the way!', 3000); say('Paratroopers inbound'); }
+    else superWarn(b, 'paratroopers on the way!', '🪂 Enemy paratroopers incoming!');
+    return;
+  }
+  if (sw.bombers) {
+    b.charge = 0;
+    const [sx, sy, ang] = flybyStart(b.team, x, y);
+    const px = -Math.sin(ang), py = Math.cos(ang), bx = Math.cos(ang), by = Math.sin(ang);
+    for (const [side, back] of [[0, 0], [-1.6, -1.6], [1.6, -1.6]]) {
+      const u = spawnUnit('strikebomber', b.team, sx + px * side * T + bx * back * T, sy + py * side * T + by * back * T, ang);
+      u.fly = { tx: x + px * side * T, ty: y + py * side * T, drop: 'bombs' };
+    }
+    G.superMarks.push({ x, y, t: G.time, team: b.team, dur: 8, r: 3.2 });
+    if (b.team === 0) { toast('✈ Bomber strike on the way!', 3000); say('Bombers inbound'); }
+    else superWarn(b, 'bomber strike on the way!', '✈ Enemy bombers incoming!');
+    return;
+  }
+  return _launchSuper3(b, x, y);
+};
+// planes come in from the edge of the map, behind their own base
+function flybyStart(team, x, y) {
+  const hq = teamBlds(team).find(b => b.type === 'hq') || teamBlds(team)[0] || { x: x - 300, y: y - 300 };
+  let dx = x - hq.x, dy = y - hq.y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+  let sx = x, sy = y;
+  for (let i = 0; i < 30; i++) { sx -= dx * T; sy -= dy * T; if (sx < -T * 2 || sy < -T * 2 || sx > G.W * T + T * 2 || sy > G.H * T + T * 2) break; }   // at most 30 tiles away, so they arrive quickly
+  return [sx, sy, Math.atan2(dy, dx)];
+}
+function shieldStop(p) {
+  const sh = G.buildings.find(b => !b.dead && b.def.shield && isEnemy(b.team, p.team) && b.built >= 1 && !lowPower(b.team) && !(b.shieldT > 0) && dist(b.x, b.y, p.tx, p.ty) < b.def.shieldRange * T);
+  if (!sh) return false;
+  sh.shieldT = sh.def.shieldCool; p.dead = true;
+  addFx('beam', sh.x, sh.y, { x2: p.x, y2: p.y, z: bldHeight('skyshield'), z2: p.z / T, col: G.teams[sh.team].glow });
+  addFx('beam', sh.x, sh.y, { x2: p.x, y2: p.y, z: bldHeight('skyshield'), z2: p.z / T, col: '#ffffff' });
+  boom(p.x, p.y, 40, p.z / T); sfx('laser'); sfx('bigboom', p.x, p.y);
+  G.superMarks = G.superMarks.filter(m => !(m.x === p.tx && m.y === p.ty));
+  if (sh.team === 0 || isAlly(0, sh.team)) toast('🛡 Sky Shield shot down a warhead!', 2500);
+  if (sh.team === 0) { say('Warhead intercepted'); medal('guardian'); }
+  return true;
+}
+const _updateProjectiles3 = updateProjectiles;
+updateProjectiles = function (dt) {
+  const add = [];
+  for (const p of G.proj) {
+    if (p.dead) continue;
+    // the MIRV bus splits high in the sky
+    if (p.kind === 'nuke' && p.mirv && p.t + dt / p.dur >= .6) {
+      p.dead = true;
+      boom(p.x, p.y, 30, p.z / T); sfx('launch', p.x, p.y);
+      p.mirv.forEach(([tx, ty], i) => add.push({ kind: 'warhead', x: p.x, y: p.y, sx: p.x, sy: p.y, z0: p.z, z: p.z, tx, ty, t: 0, dur: 2.4 + i * .2, team: p.team }));
+      continue;
+    }
+    if (p.kind !== 'warhead') continue;
+    p.t += dt / p.dur;
+    const e = Math.min(1, p.t);
+    p.x = lerp(p.sx, p.tx, e); p.y = lerp(p.sy, p.ty, e); p.z = p.z0 * Math.pow(1 - e, 1.4);
+    if (Math.random() < .7) _addFx('trail', p.x, p.y, { z: p.z / T });
+    if (e > .55 && !p.checked) { p.checked = true; if (shieldStop(p)) continue; }
+    if (p.t >= 1) { p.dead = true; nukeBlast(p.tx, p.ty, p.team, .62); }
+  }
+  for (const a of add) G.proj.push(a);
+  _updateProjectiles3(dt);
+  if (G.proj.some(p => p.dead && p.kind === 'warhead')) G.proj = G.proj.filter(p => !(p.dead && p.kind === 'warhead'));
+};
+const _syncFx3 = syncFx;
+syncFx = function () {
+  _syncFx3();
+  for (const p of G.proj) {
+    if (p.kind !== 'warhead' || p.dead) continue;
+    const x = p.x / T, z = p.y / T, h = p.z / T;
+    rocketMesh(x, h + .1, z, (p.tx - p.sx) * .002, -h * .4, (p.ty - p.sy) * .002, 2.2);
+    glow(x, h, z, .8, '#ffb347', .9);
+  }
+};
+
+// ---------------------------------------------------------------- planes that fly across the map (paratroopers & bombers)
+function updateFlyby(u, dt) {
+  u.cool -= dt; G.sel.delete(u.id);
+  const ca = Math.cos(u.ang), sa = Math.sin(u.ang);
+  u.x += ca * u.def.speed * dt; u.y += sa * u.def.speed * dt;
+  u.moving = true; u.tAng = u.ang; u.bob = (u.bob || 0) + dt; u.bank = 0;
+  const f = u.fly; if (!f) { u.dead = true; return; }
+  const ahead = (f.tx - u.x) * ca + (f.ty - u.y) * sa;
+  if (f.drop === 'para' && !f.done && ahead < T * .4) { f.done = true; dropParas(u); }
+  if (f.drop === 'bombs' && u.cool <= 0) {
+    const land = ahead - T * 3.3;   // bombs fall forward as they drop
+    if (Math.abs(land) < T * 2.8) {
+      u.cool = .12;
+      G.proj.push({ kind: 'bomb', x: u.x, y: u.y, sx: u.x, sy: u.y, tx: u.x + ca * T * 3.3 + (Math.random() - .5) * 16, ty: u.y + sa * T * 3.3 + (Math.random() - .5) * 16, t: 0, dur: .75, h: 0, z0: unitY(u) - .2, dmg: 120, wk: 'bomb', team: u.team, splash: T * 1.25, src: u.id });
+      if (Math.random() < .35) sfx('bombdrop', u.x, u.y);
+    }
+  }
+  if (ahead < -T * 4 && (u.x < -T * 3 || u.y < -T * 3 || u.x > G.W * T + T * 3 || u.y > G.H * T + T * 3)) u.dead = true;   // flew home
+}
+function dropParas(u) {
+  const fac = G.teams[u.team].faction;
+  const list = ['trooper', 'trooper', 'trooper', 'rocketeer', 'rocketeer', fac === 'azure' ? 'arctrooper' : 'flamer', 'trooper', 'sniper'];
+  list.forEach((type, i) => {
+    const a = i / list.length * TAU, r = 1 + (i % 2) * 1.2;
+    const f = nearestFree(Math.floor(u.fly.tx / T + Math.cos(a) * r), Math.floor(u.fly.ty / T + Math.sin(a) * r), MOVE_MASK.ground, 6);
+    if (!f) return;
+    const p = spawnUnit(type, u.team, f[0] * T + T / 2, f[1] * T + T / 2, u.ang);
+    p.para = 2.4 + i * .22; p.homeX = p.x; p.homeY = p.y;
+    G.teams[u.team].stats.made++;
+  });
+}
+const _unitY3 = unitY;
+unitY = function (u) { const y = _unitY3(u); return u.para > 0 ? y + u.para * 1.4 : y; };
+
+// ---------------------------------------------------------------- aircraft carriers
+function carrierLaunch(u, tgt) {
+  const w = u.def.weapon; u.cool = w.rof;
+  const out = G.units.filter(j => !j.dead && j.parent === u.id).length;
+  u.wingOut = out;
+  if (out >= 4) return;
+  const j = spawnUnit('wingjet', u.team, u.x + Math.cos(u.ang) * T, u.y + Math.sin(u.ang) * T, u.ang);
+  j.parent = u.id; j.ammo = 5; j.born = G.time; j.order = { type: 'attack', target: tgt.id }; j.homeX = u.x; j.homeY = u.y;
+  u.wingOut = out + 1;
+  sfx('rocket', u.x, u.y);
+}
+const _fire3 = fire;
+fire = function (u, tgt) {
+  const w = u.def.weapon;
+  if (w && w.kind === 'launch') return carrierLaunch(u, tgt);
+  if (u.parent) u.ammo = (u.ammo || 0) - 1;
+  return _fire3(u, tgt);
+};
+const _updateUnit3 = updateUnit;
+updateUnit = function (u, dt) {
+  if (u.def.flyby) return updateFlyby(u, dt);
+  if (u.para > 0) {   // floating down under a parachute
+    u.para -= dt; u.cool = .5;
+    if (u.para <= 0) { u.para = 0; addFx('smoke', u.x, u.y, { size: 6 }); }
+    return;
+  }
+  if (u.parent) {
+    const par = getEnt(u.parent);
+    if (!par || par.dead) u.parent = 0;   // no carrier to go home to
+    else {
+      u.homeX = par.x; u.homeY = par.y;
+      const busy = u.order.type === 'attack' && getEnt(u.order.target);
+      if (u.ammo <= 0 || G.time - u.born > 45 || (!busy && !u.target && G.time - u.born > 6)) {
+        u.target = 0; u.order = { type: 'move', tx: par.x, ty: par.y };
+        if (dist(u.x, u.y, par.x, par.y) < T * 2.4) { u.dead = true; G.sel.delete(u.id); par.wingOut = Math.max(0, (par.wingOut || 1) - 1); return; }   // landed back on deck
+      }
+    }
+  }
+  if (u.def.weapon && u.def.weapon.kind === 'launch') u.wingOut = G.units.filter(j => !j.dead && j.parent === u.id).length;
+  return _updateUnit3(u, dt);
+};
+
+// ---------------------------------------------------------------- super weapon bar: one button for each kind of power
+updateSuperButton = function () {
+  const bar = $('#superBar'); $('#bSuper').classList.add('hidden');
+  if (!G) { bar.innerHTML = ''; return; }
+  const groups = new Map();
+  for (const b of superBlds(0)) { const k = b.def.superw.name; const g = groups.get(k); if (!g || (b.charge || 0) > (g.charge || 0)) groups.set(k, b); }
+  const aimB = superAim ? getEnt(superAim) : null;
+  const html = [...groups.values()].map(b => { const k = b.charge || 0, sw = b.def.superw; return `<button class="btn${k >= 1 ? ' ready' : ''}${aimB && aimB.def.superw.name === sw.name ? ' on' : ''}" data-sw="${sw.name}" title="${sw.name}">${sw.icon}<span>${k >= 1 ? 'GO!' : Math.floor(k * 100) + '%'}</span></button>`; }).join('');
+  if (bar._h !== html) { bar._h = html; bar.innerHTML = html; for (const el of bar.querySelectorAll('button')) el.onclick = e => { e.stopPropagation(); superClick(el.dataset.sw); }; }
+};
+superClick = function (name) {
+  const list = superBlds(0).filter(b => b.charge >= 1 && (!name || b.def.superw.name === name));
+  const ready = list.find(b => G.sel.has(b.id)) || list.find(b => b.kind === 'bld') || list[0];
+  if (superAim) { const was = getEnt(superAim); superAim = null; updateSuperButton(); if (!name || (was && was.def.superw.name === name)) return; }
+  if (!ready) { toast('Still charging… ⏳'); sfx('error'); return; }
+  if (placing()) cancelPlacing();
+  superAim = ready.id; toast(`🎯 Tap where to send the ${ready.def.superw.name}!`, 3000); sfx('click'); updateSuperButton();
+};
+
+// ---------------------------------------------------------------- the computer uses the new toys too
+const _makeAI3 = makeAI;
+makeAI = function (team, diffKey) {
+  const ai = _makeAI3(team, diffKey);
+  if (ai.d.super) ai.order.push('aircommand');
+  return ai;
+};
+
+// ---------------------------------------------------------------- 3D models for the new units
+const _infantryModel3 = infantryModel;
+infantryModel = function (k, P, kind) {
+  _infantryModel3(k, P, kind === 'sniper' ? 'trooper' : kind);
+  if (kind === 'sniper') { k.barrel(.42, .02, -.06, .25, .08, '#1b1b1b'); k.cyl(.025, .025, .1, .12, .3, .08, '#333', { rz: -Math.PI / 2 }); k.box(.16, .06, .18, -.02, .3, 0, '#4f6b3a'); }
+  // parachute (only shown while dropping)
+  k.pivot('chute', 0, .95, 0);
+  k.sph(.42, 0, 0, 0, P.T, { part: 'chute', sy: .42 }, 10); k.sph(.3, 0, .02, 0, '#f2f2f2', { part: 'chute', sy: .45 }, 8);
+  for (const [x, z] of [[.3, .3], [-.3, .3], [.3, -.3], [-.3, -.3]]) k.box(.01, .6, .01, x * .6, -.32, z * .6, '#ddd', { part: 'chute', rz: -x * .5, rx: z * .5 });
+};
+const _unitModel3 = unitModel;
+unitModel = function (k, key, P) {
+  switch (key) {
+    case 'sniper': return infantryModel(k, P, 'sniper');
+    case 'trooper': case 'rocketeer': case 'engineer': case 'arctrooper': case 'flamer': return infantryModel(k, P, key);
+    case 'longbow': case 'scorpion':
+      for (const [x, z] of [[-.3, -.19], [-.1, -.19], [.25, -.19], [-.3, .19], [-.1, .19], [.25, .19]]) k.cyl(.085, .085, .08, x, .085, z, '#1c1c1c', { rx: Math.PI / 2 }, 10);
+      k.box(.86, .12, .34, 0, .2, 0, P.D); k.box(.22, .2, .34, .32, .36, 0, P.T); k.box(.04, .08, .3, .44, .4, 0, '#9fe3ff');
+      k.pivot('turret', -.14, .3, 0);
+      for (const s of [-1, 1]) { k.cyl(.07, .07, .62, 0, .1, s * .08, key === 'longbow' ? '#e6e9ee' : '#c9c0b0', { part: 'turret', rz: -Math.PI / 2 + .35 }, 10); k.cone(.07, .14, .36, .22, s * .08, P.T, { part: 'turret', rz: -Math.PI / 2 + .35 }); }
+      k.box(.5, .05, .3, -.02, 0, 0, '#333', { part: 'turret' }); break;
+    case 'horizon': case 'leviathan': {
+      shipHull(k, 3.2, .78, P, '#5a6068');
+      k.box(3.1, .06, 1.05, -.2, .2, 0, '#474c53'); k.box(1.2, .06, .5, .7, .2, -.32, '#474c53', { ry: .12 });
+      for (let x = -1.6; x < 1.3; x += .3) k.box(.16, .01, .03, x, .235, 0, '#e8e8e8');
+      k.box(2.8, .01, .02, -.2, .235, .42, P.Y); k.box(2.8, .01, .02, -.2, .235, -.42, P.Y);
+      k.box(.5, .4, .2, -.3, .44, .42, P.R); k.box(.32, .3, .18, -.34, .78, .42, P.T); k.box(.3, .06, .2, -.34, .62, .42, '#9fe3ff');
+      k.cyl(.012, .012, .4, -.36, 1.12, .42, '#ccc'); k.box(.24, .04, .04, -.36, 1.2, .42, '#ccc'); k.sph(.035, -.36, 1.34, .42, '#ff4040', { glow: true });
+      k.pivot('dish', -.2, .96, .42); k.box(.24, .08, .02, 0, 0, 0, '#ddd', { part: 'dish' });
+      k.pivot('deckjets', 0, .24, 0);
+      for (const [x, z] of [[-1.3, -.25], [-1.0, -.25], [-.7, -.25], [-1.3, .12]]) { k.box(.34, .05, .06, x, .03, z, P.W, { part: 'deckjets' }); k.box(.1, .02, .3, x - .02, .03, z, P.T, { part: 'deckjets' }); }
+      break;
+    }
+    case 'wingjet': jetModel(k, P, .78, .7, P.fac === 'azure' ? { delta: true } : { twin: true }); break;
+    case 'cargoplane':
+      k.barrel(2.0, .2, -1.0, 0, 0, P.W); k.sph(.2, 1.0, 0, 0, P.W, { sx: 1.6 }); k.cone(.2, .5, -1.2, .08, 0, P.W, { rz: Math.PI / 2 });
+      k.box(.1, .04, .1, .95, .1, 0, '#9fe3ff', { sz: 2 });
+      k.box(.38, .04, 2.6, .1, .2, 0, P.T); for (const z of [-.95, -.5, .5, .95]) k.cyl(.07, .07, .3, .2, .1, z, P.D, { rz: -Math.PI / 2 }, 8);
+      k.box(.26, .45, .04, -1.3, .35, 0, P.D); k.box(.28, .04, .9, -1.35, .58, 0, P.T); break;
+    case 'strikebomber':
+      if (P.fac === 'azure') {
+        k.add(new THREE.CylinderGeometry(.01, 1.1, 1.3, 3), P.D, 0, 0, 0, { rz: Math.PI / 2, sx: .09 }); k.sph(.2, .2, .04, 0, '#3a4048', { sx: 2.8, sy: .55 });
+        k.box(.8, .02, .05, -.08, .05, 0, P.T); for (const s of [-1, 1]) for (const z of [.25, .45]) k.sph(.06, -.62, 0, s * z, '#ffb347', { glow: true });
+      } else {
+        k.barrel(2.0, .13, -1.0, 0, 0, P.W); k.cone(.13, .35, 1.17, 0, 0, P.K2, { rz: -Math.PI / 2 }); k.sph(.08, .85, .1, 0, '#9fe3ff', { sx: 2 });
+        for (const s of [-1, 1]) { k.box(.36, .04, 1.3, -.05, .05, s * .66, P.T, { ry: s * .45 }); for (const z of [.4, .8]) k.cyl(.06, .06, .3, .02 - z * .35, -.04, s * z, P.D, { rz: -Math.PI / 2 }, 8); }
+        k.box(.28, .4, .04, -.88, .22, 0, P.D); for (const s of [-1, 1]) k.box(.18, .03, .42, -.9, .02, s * .2, P.T);
+      }
+      break;
+    default: return _unitModel3(k, key, P);
+  }
+};
+
+// ---------------------------------------------------------------- realistic bases: lamps, fences, crates, pipes, vehicles, flags
+const _bldModel3 = bldModel;
+bldModel = function (k, key, P) {
+  if (key === 'aircommand') {
+    slab(k, 2, 2, P); k.box(1.4, .55, .9, .85, .4, 1.25, P.W); k.box(1.42, .06, .92, .85, .7, 1.25, P.T);
+    for (let x = .25; x < 1.5; x += .2) k.box(.12, .14, .02, x, .45, 1.71, '#9fe3ff', { glow: true });
+    k.box(.36, 1.1, .36, 1.6, .65, .5, P.R2); k.box(.48, .22, .48, 1.6, 1.3, .5, '#9fe3ff'); k.box(.52, .05, .52, 1.6, 1.43, .5, P.T);
+    k.pivot('dish', 1.6, 1.58, .5); k.box(.5, .1, .04, 0, 0, 0, '#ddd', { part: 'dish' }); k.box(.04, .06, .04, 0, -.05, 0, '#555', { part: 'dish' });
+    k.box(.9, .02, .06, .6, .13, .35, P.Y); for (let i = 0; i < 3; i++) k.box(.18, .03, .12, .35 + i * .28, .14, .5, '#3a3f47', { ry: .3 });
+    k.box(.12, .02, .5, .3, .13, .6, '#eee');
+  } else _bldModel3(k, key, P);
+  dressBld(k, key, P);
+};
+function lamp(k, x, z, h = .75) { k.cyl(.015, .022, h, x, h / 2 + .05, z, '#4a4d52', null, 6); k.box(.14, .02, .03, x + .06, h + .04, z, '#4a4d52'); k.box(.07, .025, .05, x + .12, h + .02, z, '#fff3c4', { glow: true }); }
+function crates(k, x, z, n = 3) { for (let i = 0; i < n; i++) k.box(.13, .13, .13, x + (i % 2) * .15, .1 + ((i / 2) | 0) * .13, z + (i % 3 === 2 ? .14 : 0), ['#8a6a3e', '#7a5c34', '#5f6b3a'][i % 3]); }
+function barrels(k, x, z, n = 3) { for (let i = 0; i < n; i++) k.cyl(.05, .05, .14, x + (i % 2) * .11, .11, z + ((i / 2) | 0) * .11, ['#3d5a3a', '#a33', '#2f4f7f'][i % 3], null, 8); }
+function fence(k, x0, z0, x1, z1) {
+  const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / .3)), ry = -Math.atan2(z1 - z0, x1 - x0);
+  for (let i = 0; i <= n; i++) k.box(.025, .3, .025, lerp(x0, x1, i / n), .2, lerp(z0, z1, i / n), '#6d7177');
+  for (const y of [.18, .32]) k.box(l, .015, .015, (x0 + x1) / 2, y, (z0 + z1) / 2, '#8a8f96', { ry });
+}
+function ac(k, x, y, z) { k.box(.18, .09, .14, x, y + .045, z, '#c9cdd2'); k.cyl(.045, .045, .01, x, y + .095, z, '#33373c', null, 8); }
+function sandbags(k, x, z, n, ry = 0) { for (let i = 0; i < n; i++) k.sph(.07, x + Math.cos(-ry) * i * .12, .1, z + Math.sin(-ry) * i * .12, '#b39b6b', { sy: .6 }); }
+function jeep(k, x, z, P, ry = 0) { const o = { ry }; k.box(.32, .1, .18, x, .14, z, P.D, o); k.box(.14, .08, .16, x - .04, .22, z, P.T, o); for (const [a, b] of [[-.1, -.1], [.1, -.1], [-.1, .1], [.1, .1]]) k.cyl(.04, .04, .04, x + a * Math.cos(ry) - b * Math.sin(ry), .06, z - a * Math.sin(ry) - b * Math.cos(ry), '#1c1c1c', { rx: Math.PI / 2, ry }, 8); }
+function flag(k, x, z, P, h = 1.3) { k.cyl(.015, .015, h, x, h / 2 + .05, z, '#ddd', null, 6); k.box(.3, .18, .01, x + .16, h - .08, z, P.T); k.box(.3, .04, .012, x + .16, h - .04, z, P.G, { glow: true }); }
+function dressBld(k, key, P) {
+  const d = BLD[key]; if (!d) return;
+  const w = d.w, h = d.h;
+  switch (key) {
+    case 'hq':
+      lamp(k, .15, .15); lamp(k, w - .2, h - .15); flag(k, .3, h - .35, P, 1.5); flag(k, .6, h - .35, P, 1.3);
+      ac(k, .75, 1.34, .9); ac(k, 1.55, 1.34, .9); k.sph(.12, 1.65, 1.45, 1.6, '#e8eef5', { sy: .35, rx: .7 });
+      jeep(k, .5, .4, P, .2); jeep(k, .95, .3, P, .1); sandbags(k, 2.1, 2.8, 5); sandbags(k, .2, 2.8, 4); break;
+    case 'power':
+      fence(k, .08, .08, w - .08, .08); k.barrel(.9, .05, .55, .3, .7, '#8a8f96');
+      for (const x of [.25, 1.75]) { k.box(.22, .22, .18, x, .2, 1.75, '#5e6a74'); for (const dz of [-.05, .05]) k.cyl(.02, .02, .12, x, .37, 1.75 + dz, '#d8d2c0', null, 6); }
+      lamp(k, 1.9, .3); break;
+    case 'refinery':
+      lamp(k, .15, .15); barrels(k, .2, 2.5, 4); crates(k, 1.6, 2.55);
+      k.barrel(.55, .04, 1.9, .5, 1.45, '#8a8f96', { ry: Math.PI / 2 }); for (let y = .25; y < 1.3; y += .12) k.box(.12, .015, .03, 2.86, y, .8, '#333');
+      k.box(.04, 1.1, .04, 2.92, .65, .76, '#555'); k.box(.04, 1.1, .04, 2.92, .65, .84, '#555'); break;
+    case 'barracks':
+      flag(k, .25, .25, P, 1.2); sandbags(k, .15, 1.75, 6); sandbags(k, 1.2, 1.85, 6); crates(k, 1.65, .2);
+      for (const x of [.3, .55, .8]) k.box(.03, .2, .5, x, .15, .2, '#7a5c34'); lamp(k, 1.85, 1.0); break;
+    case 'factory':
+      lamp(k, .12, 2.6); lamp(k, 2.85, 2.6); crates(k, .2, .15, 4); barrels(k, 2.5, 2.1, 3);
+      for (let x = .6; x < 2.6; x += .7) k.box(.4, .04, .3, x, 1.24, 1.25, '#9fe3ff', { glow: true });
+      ac(k, 1.0, 1.24, .4); ac(k, 2.0, 1.24, .4);
+      for (const x of [.85, 2.15]) k.cyl(.035, .035, .16, x, .12, 2.5, P.Y, null, 6); break;
+    case 'radar':
+      fence(k, .06, .06, w - .06, .06); fence(k, .06, .06, .06, h - .06); fence(k, w - .06, .06, w - .06, h - .06);
+      k.sph(.1, 1.6, .85, 1.3, '#e8eef5', { sy: .35, rx: .7 }); k.sph(.1, .4, .85, 1.3, '#e8eef5', { sy: .35, rx: .7 }); lamp(k, .2, 1.85); break;
+    case 'airfield':
+      k.box(.3, .14, .16, 2.4, .14, 2.6, '#c9a227'); k.cyl(.06, .06, .22, 2.25, .14, 2.6, '#ddd', { rz: Math.PI / 2 }, 8);
+      k.cyl(.012, .012, .5, .2, .3, 2.75, '#ccc', null, 6); k.cone(.05, .2, .3, .52, 2.75, '#ff7a1a', { rz: -Math.PI / 2 }, 8);
+      crates(k, 2.75, 1.4); jeep(k, 2.3, 1.2, P, 1.2); break;
+    case 'navalyard':
+      for (const [x, z, c] of [[.4, 1.0, '#c0392b'], [.4, 1.35, '#2c7bd3'], [.4, 1.7, '#e6a52b'], [2.6, 1.2, '#2cb35a'], [2.6, 1.55, '#c0392b']]) { k.box(.5, .22, .2, x, .28, z, c); k.box(.5, .02, .2, x, .4, z, shade(c, -.2)); }
+      for (let x = .3; x < 2.8; x += .5) k.cyl(.03, .04, .08, x, .21, .78, '#333', null, 6); lamp(k, .2, .2); lamp(k, 2.75, .2); break;
+    case 'nukesilo': case 'stormspire': case 'skyshield':
+      fence(k, .06, .06, w - .06, .06); fence(k, .06, h - .06, w - .06, h - .06); lamp(k, .15, .2); lamp(k, w - .2, h - .2);
+      k.box(.2, .22, .2, w - .2, .17, .25, P.W); k.box(.22, .03, .22, w - .2, .3, .25, P.T); break;
+    case 'aircommand':
+      fence(k, .06, .06, w - .06, .06); lamp(k, .15, 1.9); jeep(k, .4, .25, P, 0); flag(k, 1.9, 1.9, P, 1.2); break;
+    case 'derrick': barrels(k, .2, .2, 4); break;
+    case 'laserturret': case 'cannonturret': case 'flak': sandbags(k, .1, .9, 7); break;
+  }
+}
+// concrete yards painted on the ground under every building, so a base looks like a real compound
+function paintPad(b, cnv) {
+  const c = cnv || terrainCanvas; if (!c || b.def.naval || b.def.wall) return;
+  const g = c.getContext('2d'), ts = c.ts || 1; g.setTransform(ts, 0, 0, ts, 0, 0);
+  const m = T * .32, x = b.tx * T - m, y = b.ty * T - m, w = b.w * T + m * 2, h = b.h * T + m * 2;
+  const col = b.type === 'derrick' ? 'rgba(96,86,74,.8)' : G.biome === 'desert' ? 'rgba(178,164,138,.92)' : G.biome === 'arctic' ? 'rgba(150,156,162,.92)' : 'rgba(132,131,126,.92)';
+  g.fillStyle = 'rgba(40,36,30,.25)'; g.beginPath(); g.roundRect(x - 3, y - 3, w + 6, h + 6, 9); g.fill();
+  g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, 7); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1;
+  for (let gx = x + T; gx < x + w - 4; gx += T) { g.beginPath(); g.moveTo(gx, y + 2); g.lineTo(gx, y + h - 2); g.stroke(); }
+  for (let gy = y + T; gy < y + h - 4; gy += T) { g.beginPath(); g.moveTo(x + 2, gy); g.lineTo(x + w - 2, gy); g.stroke(); }
+  g.strokeStyle = 'rgba(240,200,60,.7)'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.roundRect(x + 4, y + 4, w - 8, h - 8, 5); g.stroke(); g.setLineDash([]);
+  for (let i = 0; i < w * h / 60; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.06)'; g.fillRect(x + Math.random() * w, y + Math.random() * h, 2, 2); }
+  R3.terrainDirty = true;
+}
+const _addBuilding3 = addBuilding;
+addBuilding = function (type, team, tx, ty, built) { const b = _addBuilding3(type, team, tx, ty, built); if (b) paintPad(b); return b; };
+const _renderTerrain3 = renderTerrain;
+renderTerrain = function () { const c = _renderTerrain3(); for (const b of G.buildings) if (!b.dead) paintPad(b, c); return c; };
+
 // ---------------------------------------------------------------- start
 function setupBase(team, sx, sy, startUnits = true) {
   const hq = addBuilding('hq', team, sx - 1, sy - 1, 1);
@@ -5022,7 +5463,7 @@ function setupBase(team, sx, sy, startUnits = true) {
 }
 function startSkirmish(opts) {
   const lineup = makeLineup(opts.faction || 'azure', opts.players || '1v1');
-  const size = lineup.length > 2 ? Math.max(opts.size || 64, 72) : opts.size || 64;
+  const size = lineup.length > 2 ? Math.max(opts.size || 64, 80) : opts.size || 64;
   newGame({ seed: opts.seed || ((Math.random() * 1e6) | 0), faction: opts.faction, w: size, h: size, credits: 5000, type: opts.type, biome: opts.biome, weather: opts.weather, lineup, players: lineup.length });
   G.mode = 'skirmish';
   for (const t of G.teams) if (t.id !== G.neutral) setupBase(t.id, G.starts[t.id][0], G.starts[t.id][1]);
@@ -5201,7 +5642,7 @@ async function start3D() {
   } catch (e) { console.error(e); $('#scrTitle .sub').textContent = 'Sorry — this device could not start the 3D engine.'; }
   boot();
 }
-let menuPlayers = '1v1', menuFaction = 'azure', menuDiff = 'normal', menuSize = 72, menuMap = 'random', menuBiome = 'random', menuWeather = 'random', menuMode = 'normal';
+let menuPlayers = '1v1', menuFaction = 'azure', menuDiff = 'normal', menuSize = 104, menuMap = 'random', menuBiome = 'random', menuWeather = 'random', menuMode = 'normal';
 function goMenu() {
   saveGame();
   $('#tut').classList.add('hidden'); $('#tutPtr').classList.add('hidden');
