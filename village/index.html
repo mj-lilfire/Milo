@@ -563,25 +563,26 @@ function sfx(kind){
   const P = {coin:['square',880,1320,.12,.08], place:['triangle',160,90,.15,.25], shoot:['sawtooth',600,200,.06,.05], boom:['sawtooth',90,30,.4,.22], hit:['square',220,120,.05,.05], horn:['sawtooth',220,330,.9,.12], win:['triangle',523,1046,.6,.15], click:['triangle',500,500,.04,.08], zap:['sawtooth',1800,60,.35,.18], magic:['sine',400,1600,.5,.15], chop:['square',300,120,.12,.12]}[kind];
   if (!P) return;
   o.type = P[0]; o.frequency.setValueAtTime(P[1], t); o.frequency.exponentialRampToValueAtTime(P[2], t+P[3]);
-  g.gain.setValueAtTime(P[4], t); g.gain.exponentialRampToValueAtTime(.001, t+P[3]);
+  if (SV() <= 0) return; g.gain.setValueAtTime(P[4]*SV(), t); g.gain.exponentialRampToValueAtTime(.001, t+P[3]);
   o.connect(g).connect(AC.destination); o.start(t); o.stop(t+P[3]+.02);
 }
 // Real-sounding fireworks, made from noise: a whistling rocket going up, then a deep BANG and crackling sparks.
 let FWNOISE = null;
+const SV = () => S && S.svol != null ? S.svol : 1;   // sound-effects volume, 0 to 1
 function fwSound(kind){
-  if (!AC) return; const t = AC.currentTime;
+  if (!AC || SV() <= 0) return; const t = AC.currentTime, OUTG = AC.createGain(); OUTG.gain.value = SV(); OUTG.connect(AC.destination);
   if (!FWNOISE){ FWNOISE = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate); const d = FWNOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; }
   const noise = (start, dur, type, f0, f1, vol, q) => { const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
     n.buffer = FWNOISE; f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, start); f.frequency.exponentialRampToValueAtTime(f1, start + dur);
     g.gain.setValueAtTime(.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + Math.min(.02, dur*.2)); g.gain.exponentialRampToValueAtTime(.0001, start + dur);
-    n.connect(f).connect(g).connect(AC.destination); n.start(start, Math.random()*.8); n.stop(start + dur + .05); };
+    n.connect(f).connect(g).connect(OUTG); n.start(start, Math.random()*.8); n.stop(start + dur + .05); };
   if (kind === 'launch'){ // a rising whistle with a whoosh of air
     const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(2300 + Math.random()*500, t + .75);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.035, t + .1); g.gain.exponentialRampToValueAtTime(.0001, t + .8); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .85);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.035, t + .1); g.gain.exponentialRampToValueAtTime(.0001, t + .8); o.connect(g).connect(OUTG); o.start(t); o.stop(t + .85);
     noise(t, .75, 'bandpass', 900, 3500, .06, 1.5);
   } else { // the BANG: a deep thump, a rumbling boom, then crackling sparks
     const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(32, t + .45);
-    g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .55);
+    g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(g).connect(OUTG); o.start(t); o.stop(t + .55);
     noise(t, 1.3, 'lowpass', 1800, 120, .5);
     for (let i = 0; i < 22; i++) noise(t + .2 + Math.random()*1.1, .025 + Math.random()*.03, 'highpass', 2500 + Math.random()*3000, 2000, .09 + Math.random()*.08);
   }
@@ -618,7 +619,7 @@ function musicTick(){
   if (!MUS.bus){ MUS.bus = AC.createGain(); MUS.bus.gain.value = 0; MUS.bus.connect(AC.destination); }
   if (!MUS.timer) MUS.timer = setInterval(musicTick, 90);
   const on = musicOn() && !document.hidden, now = AC.currentTime;
-  MUS.bus.gain.setTargetAtTime(on ? .9 : 0, now, .25);
+  MUS.bus.gain.setTargetAtTime(on ? .9*(S && S.mvol != null ? S.mvol : 1) : 0, now, .25);
   if (!on){ MUS.next = 0; return; }
   const want = musicWant();
   if (want !== MUS.track){ MUS.track = want; MUS.step = 0; MUS.next = now + .12; }
@@ -2308,7 +2309,7 @@ const cam = {z:1.35, px:0, py:0};
 function view(){ MV.tw = baseTW*cam.z; MV.th = MV.tw/2; MV.zs = MV.tw*.6; MV.ox = CX0 + cam.px; MV.oy = CY0 + cam.py - COLS/2*MV.th; T = MV.tw*.6; }
 function clampCam(){ view(); const mx = COLS*MV.tw*.42, my = COLS*MV.th*.45; cam.px = clamp(cam.px, -mx, mx); cam.py = clamp(cam.py, -my, my); view(); }
 function layout(){
-  DPR = Math.min(2, devicePixelRatio||1); W = innerWidth; H = innerHeight;
+  DPR = S && S.lowq ? 1 : Math.min(2, devicePixelRatio||1); W = innerWidth; H = innerHeight;
   cv.width = W*DPR; cv.height = H*DPR;
   const phone = Math.min(W, H) < 560; document.documentElement.classList.toggle('phone', phone);
   const land = W >= H, sw = land ? (phone ? 120 : clamp(Math.round(W*.15), 160, 220)) : 0;
@@ -2381,7 +2382,7 @@ function tickVillagers(dt){
 function tickVillage(dt){
   tickUps();
   for (const b of S.b){ const d = BD[b.t]; if (d.prod) b.acc = Math.min(holdCap(b), (b.acc||0) + d.prod[b.lv-1]/60*dt*((b.t==='mine' && evOn('gold')) || (b.t==='farm' && evOn('winter')) ? 2 : 1)); }
-  extrasT += dt; if (extrasT > 3){ extrasT = 0; checkBadges(); allyTick(); }
+  extrasT += dt; if (extrasT > 3){ extrasT = 0; checkBadges(); allyTick(); checkLeague(); autoBackup(); }
   for (const f of floaters) f.t += dt; floaters = floaters.filter(f => f.t < 1.2);
   tickVillagers(dt);
   if (Date.now() > S.obsAt){ S.obsAt = Date.now() + 150000; if (S.obs.filter(o => o.t!=='grave').length < 12) spawnObstacle(); }
@@ -2394,7 +2395,7 @@ function collect(b){
   if (k==='c'){ const got = giveC(amt, b.x+d.s/2, b.y+d.s/2); b.acc -= got; sfx('magic'); renderSides(); if (sel) showInfo(); save(); return true; }
   const room = capOf(k) - S[k]; if (room <= 0){ toast('Storage full! Upgrade your Great Hall.'); return true; }
   const got = Math.min(room, amt); S[k] += got; b.acc -= got; sfx('coin');
-  if (k==='g') S.st.gold = (S.st.gold||0) + got;
+  if (k==='g'){ S.st.gold = (S.st.gold||0) + got; wkAdd('gold', got); }
   floater(b.x+d.s/2, b.y+d.s/2, '+'+got, k==='g' ? '#ffcf3f' : '#ff8a5b', hgt(b.t)+.5);
   renderSides(); if (sel) showInfo(); save(); return true;
 }
@@ -2814,7 +2815,8 @@ function startRaid(kind, i){
 function startDefence(){
   // Raiders are tough: a big band at your Great Hall's level or above, coming in waves from more than one side,
   // led by Raider Chiefs who bring their own fierce beasts.
-  const H_ = hallLv(); let budget = 10 + H_*11 + Math.min(60, Math.floor(S.tro/20));
+  const H_ = hallLv(); let budget = (H_ <= 4 ? [0,5,14,26,42][H_] : 10 + H_*11) + Math.min(60, Math.floor(S.tro/20));
+  S.st.raids = (S.st.raids||0) + 1; if (S.st.raids <= 3) budget = Math.min(budget, 2 + S.st.raids*2);   // the very first raids are small, so new players can learn
   const kinds = ['warrior','archer','knight'].concat(H_>=2 ? ['sapper','brute','mage'] : [], H_>=2 ? ['ninja'] : [], H_>=3 ? ['healer','rider','pirate'] : [], H_>=4 ? ['icemage','balloon'] : [], H_>=5 ? ['catapult','dragonrider','golem'] : [], evOn('pirates') ? ['pirate','pirate','pirate','pirate'] : []);
   const r = Math.random, side = Math.floor(r()*4), queue = [], lv = Math.min(MAXLV, H_ + (H_>=3 ? 1 : 0));
   const waves = H_ >= 4 ? 3 : 2, per = budget/waves, E0 = Math.max(.4, BMIN - 2.6), E1 = Math.min(COLS - .4, BMAX + 3.6), edge = sd => { const along = E0 + r()*(E1 - E0), off = r()*1.2; return [[along,E0+off],[E1-off,along],[along,E1-off],[E0+off,along]][sd%4]; };
@@ -2836,6 +2838,7 @@ function startDefence(){
   BT.lamps = S.b.filter(b => b.t==='lantern').map(b => [b.x+.5, b.y+.5]);
   if (BT.night) setTimeout(() => { if (BT && !BT.over) toast('🌙 A night raid! Towers near a Lantern can still see far.'); }, 1500);
   allyHelp(); petsDefend();
+  if ((S.st.raids||0) <= 5) setTimeout(() => { if (BT && !BT.over && BT.mode === 'defend') toast('🧙 Tip: tap the grass near your village to send your troops out to help!'); }, 3200);
   // The heroes' pets live at the Hero Camp and rush out to defend the village by themselves.
   const camp = S.b.find(b => b.t==='camp');
   postGuards(false);
@@ -2865,7 +2868,7 @@ function endBattle(){
     if (BT.kind==='camp'){ const best = S.camp[BT.slot] || {s:0, p:0}; frac = Math.max(0, BT.pct - best.p)/100; if (BT.pct > best.p && best.p) note = 'New best!'; else if (best.p && BT.pct <= best.p) note = 'Beat your best score to win more loot here.'; S.camp[BT.slot] = {s:Math.max(best.s, BT.stars), p:Math.max(best.p, BT.pct)}; }
     const gg = give('g', Math.round(BT.loot.g*frac)), ff = give('f', Math.round(BT.loot.f*frac)), cc = 0; // attacking never gives crystals
     let dt = 0; if (BT.kind!=='camp' && BT.kind!=='story' && BT.kind!=='rush'){ dt = BT.stars ? BT.stars*8 + (BT.L - hallLv())*3 : -4; S.tro = Math.max(0, S.tro + dt); if (BT.kind==='rival') S.targets[BT.slot] = {L: BT.L, seed: Math.floor(Math.random()*1e9)}; }
-    if (BT.stars){ S.wins++; evWin(); } if (BT.stars===3) S.st.threeStar = (S.st.threeStar||0) + 1;
+    if (BT.stars){ S.wins++; evWin(); wkAdd('wins'); if (['camp','story','rush'].includes(BT.kind)) wkAdd('camps'); } if (BT.stars===3){ S.st.threeStar = (S.st.threeStar||0) + 1; wkAdd('stars3'); }
     const unlocked = BT.kind==='camp' && BT.stars && BT.slot < CAMPS.length-1 && !(S.camp[BT.slot+1]) ? `<p><b>${esc(CAMPS[BT.slot+1].n)}</b> is now open!</p>` : '';
     html = `<div class="result"><h2 style="justify-content:center">${(BT.kind==='story' || BT.kind==='rush') && BT.boss && (BT.boss.hp > 0 || BT.rushNext) ? 'The boss is still standing!' : BT.stars ? 'Victory!' : 'Raid failed'}</h2>${starHTML(BT.stars)}
       <p>You wrecked <b>${BT.pct}%</b> of ${esc(BT.name)}. ${note}</p><p><span style="color:var(--gold)">+${fmt(gg)} gold</span> · <span style="color:var(--food)">+${fmt(ff)} food</span>${cc ? ` · <span style="color:#d79bff">+${cc} 💎</span>` : ''}${BT.kind!=='camp' && BT.kind!=='story' && BT.kind!=='rush' ? ` · ${dt>=0?'+':''}${dt} trophies` : ''}</p>${unlocked}${storyNote}
@@ -2874,7 +2877,7 @@ function endBattle(){
     sfx(BT.stars ? 'win' : 'hit');
   } else {
     const held = BT.pct < 50, lossF = BT.pct/100*.25, lg = Math.round(Math.max(0, S.g - safeGold())*lossF), lf = Math.round(S.f*lossF);
-    S.g -= lg; S.f -= lf; const nb = held && BT.night, pb = held && evOn('pirates'); const bonus = give('g', Math.round((BT.kills*10 + (held ? 250*hallLv() : 0))*(nb ? 1.5 : 1)*(pb ? 2 : 1))), cc = giveC((held ? 4 : 1) + (nb ? 2 : 0) + (pb ? 5 : 0)); if (nb) S.st.nightDefs = (S.st.nightDefs||0) + 1; if (held) evWin(); const dug = digGraves(BT.fallen || []);
+    S.g -= lg; S.f -= lf; const nb = held && BT.night, pb = held && evOn('pirates'); const bonus = give('g', Math.round((BT.kills*10 + (held ? 250*hallLv() : 0))*(nb ? 1.5 : 1)*(pb ? 2 : 1))), cc = giveC((held ? 4 : 1) + (nb ? 2 : 0) + (pb ? 5 : 0)); if (nb) S.st.nightDefs = (S.st.nightDefs||0) + 1; if (held){ evWin(); wkAdd('defs'); } const dug = digGraves(BT.fallen || []);
     const dt = held ? 8 : -5; S.tro = Math.max(0, S.tro + dt); if (held) S.defs++;
     const taken = !held && BT.stars >= 2 && S.world ? loseVillage(BT.from) : null; if (S.world) S.raidFrom = null;
     html = `<div class="result"><h2 style="justify-content:center">${held ? 'Village saved!' : 'The raiders got in'}</h2>${starHTML(BT.stars)}
@@ -2946,7 +2949,7 @@ function claimDaily(){
   sfx('win'); banner(n === 7 ? 'Day 7 mega gift!' : 'Daily gift!'); toast('🎁 ' + ([g ? '+' + fmt(g) + ' gold' : '', f ? '+' + fmt(f) + ' food' : '', r.c ? '+' + r.c + ' 💎' : ''].filter(Boolean).join(', ') || 'Your storage is full, so the gift could not fit!'));
   save(); renderSides(true); tasksSheet();
 }
-const tasksBadge = () => taskReady() + (dailyDue() ? 1 : 0) + (evClaimable() ? 1 : 0);
+const tasksBadge = () => taskReady() + (dailyDue() ? 1 : 0) + (evClaimable() ? 1 : 0) + wkReady();
 
 // ================================================================== badges
 const BADGES = [
@@ -2970,6 +2973,9 @@ const BADGES = [
   ['streak','📅', 'Loyal Ruler',     'Collect daily gifts 7 days in a row',     () => (S.st.streak||0) >= 7],
   ['event', '🎉', 'Party Time',      'Finish an event challenge',               () => (S.st.events||0) >= 1],
   ['gems',  '💎', 'Gem Hoarder',     'Collect 500 crystals',                    () => (S.st.crystals||0) >= 500],
+  ['silver','🥈', 'Silver League',   'Reach the Silver League (150 trophies)',  () => (S.lgBest||0) >= 1],
+  ['legend','👑', 'Legend',          'Reach the Legend League (2500 trophies)', () => (S.lgBest||0) >= 5],
+  ['weekly','📅', 'Challenger',      'Finish a weekly challenge',               () => (S.st.weekly||0) >= 1],
   ['pets',  '🐾', 'Pet Lover',       'Adopt a pet',                             () => myPets().length >= 1],
   ['pets3', '🐻', 'Animal Army',     'Adopt all 3 pets',                        () => myPets().length >= 3],
   ['dig',   '🏝️', 'Treasure Hunter', 'Dig up treasure on a secret island',      () => (S.st.treasure||0) >= 1],
@@ -3151,6 +3157,7 @@ function tickTraps(dt){
     tp.shown = true; const dm = d.dmg[tp.lv-1];
     if (d.splash){ tp.used = true; for (const u of BT.us) if (u.team==='a' && u.hp > 0 && !TD[u.t].fly && Math.hypot(u.x - tp.x, u.y - tp.y) <= d.splash) hurtUnit(u, dm); BT.fx.push({k:'boom', x:tp.x, y:tp.y, r:d.splash, t:0, d:.5}); sfx('boom'); }
     else { hurtUnit(hit, dm); tp.cd = 2.5; tp.pop = .4; sfx('hit'); }
+    if (BT.mode === 'defend') wkAdd('traps');
   }
 }
 
@@ -3180,6 +3187,66 @@ function adviceSheet(){
     if (g.b){ closeSheet(); const t = S.b.find(x => x.id === g.b); if (!t) return; sel = t.id; selObs = null; const s2 = BD[t.t].s, [px,py] = P(MV, t.x + s2/2, t.y + s2/2); cam.px += W/2 - px; cam.py += H/2 - py - 40; clampCam(); showInfo(); sfx('click'); }
     else if (g.shop) buildSheet(g.shop); else if (g.tool) buildSheet(g.tool); else if (g.army) armySheet(); });
 }
+
+// ============================================================ village name
+const vName = () => (S.world && typeof hereSite === 'function' && hereSite() ? hereSite().name : S.vname) || 'My Village';
+function setVName(n){ n = String(n || '').replace(/[<>]/g, '').trim().slice(0, 24); if (!n) return false; S.vname = n; if (S.world && hereSite()) hereSite().name = n; save(); cloudSave(true); renderSides(true); return true; }
+
+// ================================================================ settings
+function settingsSheet(focusName){
+  let auto = null; try { auto = JSON.parse(localStorage.getItem(KEY + '-auto') || 'null'); } catch(e) {}
+  const mv = Math.round((S.mvol != null ? S.mvol : 1)*100), sv = Math.round(SV()*100);
+  openSheet(`<h2>⚙️ Settings <button class="btn small" id="sx">Back</button></h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+   <div class="card"><h3>🏰 Your village's name</h3><p>It shows at the top of the screen and on the World map.</p><div class="row2"><input id="st-name" maxlength="24" value="${esc(vName())}" autocomplete="off" spellcheck="false" style="flex:1;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid #0004"><button class="btn gold small" id="st-nsave" style="width:auto">Save</button></div></div>
+   <div class="card"><h3>🔊 Sound</h3><label class="label">🎵 Music · <b id="st-mvv">${mv}%</b></label><input type="range" id="st-mv" min="0" max="100" value="${mv}" style="width:100%"><label class="label">💥 Sound effects · <b id="st-svv">${sv}%</b></label><input type="range" id="st-sv" min="0" max="100" value="${sv}" style="width:100%"></div>
+   <div class="card"><h3>📱 Speed</h3><p>Low quality mode draws the game more simply, so it runs faster on older phones and iPads.</p><button class="btn small ${S.lowq ? 'gold' : ''}" id="st-lq">Low quality: ${S.lowq ? 'ON' : 'off'}</button></div>
+   <div class="card"><h3>💾 Backups</h3><p>Your village saves by itself all the time. An extra backup copy is also kept every 10 minutes.</p><button class="btn small" id="st-bk">Make a backup now</button>${auto && auto.saved ? `<button class="btn small blue" id="st-ab">Go back to the auto-backup from ${new Date(auto.saved).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</button>` : ''}</div>
+   <div class="card"><h3>🔒 Privacy</h3><p>Battle of Rage keeps your village on this device, and in your Claude account so it follows you between devices. It does not ask for personal information, show adverts or sell anything.</p></div>
+  </div>`);
+  $('#sx').onclick = () => { sfx('click'); helpSheet(); };
+  const nm = $('#st-name'); if (focusName) setTimeout(() => { nm.focus(); nm.select(); }, 50);
+  $('#st-nsave').onclick = () => { if (setVName(nm.value)){ sfx('win'); toast(`🏰 Your village is now called ${vName()}!`); } else toast('Type a name first.'); };
+  nm.onkeydown = e => { if (e.key === 'Enter') $('#st-nsave').click(); };
+  $('#st-mv').oninput = e => { S.mvol = +e.target.value/100; $('#st-mvv').textContent = e.target.value + '%'; musicTick(); save(); };
+  $('#st-sv').oninput = e => { S.svol = +e.target.value/100; $('#st-svv').textContent = e.target.value + '%'; save(); };
+  $('#st-sv').onchange = () => sfx('coin');
+  $('#st-lq').onclick = () => { S.lowq = !S.lowq; save(); layout(); renderSides(true); settingsSheet(); };
+  $('#st-bk').onclick = () => { keepBackup(); autoBackup(true); toast('💾 Backup made!'); settingsSheet(); };
+  const ab = $('#st-ab'); if (ab) ab.onclick = () => { let d = null; try { d = JSON.parse(localStorage.getItem(KEY + '-auto')); } catch(e) {} if (!d || !Array.isArray(d.b)) return; keepBackup(); d.seen = true; delete d.tut; adoptSave(d, 'Auto-backup loaded'); save(); cloudSave(true); };
+}
+function autoBackup(now){ if (!now && Date.now() - (S.st.autoBk || 0) < 600000) return; S.st.autoBk = Date.now(); try { localStorage.setItem(KEY + '-auto', JSON.stringify(Object.assign({}, S, {saved: Date.now()}))); } catch(e) {} }
+
+// ================================================================= leagues
+const LEAGUES = [{n:'Bronze', ico:'🥉', at:0}, {n:'Silver', ico:'🥈', at:150}, {n:'Gold', ico:'🥇', at:400}, {n:'Crystal', ico:'💠', at:800}, {n:'Champion', ico:'🏆', at:1500}, {n:'Legend', ico:'👑', at:2500}];
+const leagueOf = tro => LEAGUES.reduce((a, l, i) => tro >= l.at ? i : a, 0);
+function checkLeague(){ const i = leagueOf(S.tro); if (i <= (S.lgBest || 0)) return; S.lgBest = i; const L = LEAGUES[i], g = give('g', 2000*i*i), c = giveC(25*i);
+  banner(`${L.ico} ${L.n} League!`); fireworks(7); sfx('win'); toast(`${L.ico} You reached the ${L.n} League! +${fmt(g)} gold, +${c} 💎`); save(); renderSides(true); }
+
+// ====================================================== weekly challenges
+// Three new challenges every Monday, the same for everyone. They get bigger as your Great Hall grows.
+const WEEK = 7*86400000, weekKey = () => Math.floor((Date.now() + 3*86400000)/WEEK), weekLeft = () => WEEK - (Date.now() + 3*86400000) % WEEK;
+const WCH = [
+  {id:'wins',    n:'Win {g} raids',                     g:[5,8,12]},
+  {id:'stars3',  n:'Win {g} raids with 3 stars',        g:[2,3,5]},
+  {id:'defs',    n:'Hold off {g} raider attacks',       g:[3,5,8]},
+  {id:'trained', n:'Train {g} troops',                  g:[60,150,300]},
+  {id:'gold',    n:'Collect {g} gold from your mines',  g:[20000,80000,200000]},
+  {id:'upg',     n:'Upgrade buildings {g} times',       g:[4,8,14]},
+  {id:'camps',   n:'Win {g} camp, Story or Boss Rush battles', g:[3,5,8]},
+  {id:'traps',   n:'Catch {g} raiders in your traps',   g:[5,15,30]},
+];
+function wkState(){ const k = weekKey(); if (!S.wk || S.wk.k !== k){ const r = rng(k*7919 + 13), pool = WCH.map(w => w.id), ids = []; while (ids.length < 3) ids.push(pool.splice(Math.floor(r()*pool.length), 1)[0]); S.wk = {k, ids, c:{}, done:{}}; } return S.wk; }
+function wkAdd(id, n = 1){ const w = wkState(); if (w.ids.includes(id) && !w.done[id]) w.c[id] = (w.c[id] || 0) + n; }
+const wkTier = () => { const H_ = hallLv(); return H_ <= 4 ? 0 : H_ <= 9 ? 1 : 2; };
+const wkGoal = id => WCH.find(w => w.id === id).g[wkTier()];
+const wkPrize = () => ({g: 1500*Math.max(1, hallLv()), c: 30});
+const wkReady = () => { const w = wkState(); return w.ids.filter(id => !w.done[id] && (w.c[id] || 0) >= wkGoal(id)).length; };
+function weeklyCard(){ const w = wkState(), pz = wkPrize();
+  return `<div class="card event"><h3>📅 Weekly challenges <span class="label">· new ones in ${fmtLeft(weekLeft())}</span></h3><p class="label">Each one gives ${fmt(pz.g)} gold + ${pz.c} 💎.</p>${w.ids.map(id => { const def = WCH.find(x => x.id === id), g = wkGoal(id), c = Math.min(g, w.c[id] || 0), done = w.done[id], ready = !done && c >= g;
+    return `<div class="task ${done ? 'done' : ''}" style="margin:6px 0 0"><div class="t"><b>${def.n.replace('{g}', fmt(g))}</b><div class="meter"><i style="width:${c/g*100}%;background:${ready || done ? '#6fdc4a' : 'var(--gold)'}"></i></div></div>${done ? '<span class="label">Done ✓</span>' : ready ? `<button class="btn gold small pulse" data-wk="${id}">Claim</button>` : `<span class="label">${fmt(c)} / ${fmt(g)}</span>`}</div>`; }).join('')}</div>`; }
+function claimWeekly(id){ const w = wkState(); if (w.done[id] || (w.c[id] || 0) < wkGoal(id)) return; w.done[id] = 1; const pz = wkPrize(), g = give('g', pz.g); giveC(pz.c); S.st.weekly = (S.st.weekly || 0) + 1;
+  sfx('win'); fireworks(4); toast(`📅 Weekly challenge done! +${fmt(g)} gold, +${pz.c} 💎`); save(); renderSides(true); tasksSheet(); }
 
 // ==================================================================== tasks
 const campsBeaten = () => S.camp.filter(c => c && c.s > 0).length;
@@ -3224,6 +3291,7 @@ function tasksSheet(){
     const rows = TASKS.map(([id, txt, p, rew]) => { const [c, g] = p(), done = S.claimed[id], ready = !done && c >= g; return {id, txt, c, g, rew, done, ready, o: ready ? 0 : done ? 2 : 1}; }).sort((a,b) => a.o-b.o);
     body = `<div class="card daily"><h3>🎁 Daily gift${due ? '' : ' · come back tomorrow!'}</h3><div class="days">${DAILY.map((r, i) => `<div class="day ${i+1 < st || (!due && i+1 === st) ? 'got' : ''} ${due && i+1 === st ? 'now' : ''}"><b>Day ${i+1}</b><span>${dailyTxt(i+1)}</span></div>`).join('')}</div>
       ${due ? `<button class="btn gold small pulse" id="dl-c" style="width:auto">🎁 Collect day ${st}!</button>` : `<p class="label">You have collected ${st} day${st > 1 ? 's' : ''} in a row. Come back every day for bigger gifts! Miss a day and you start again from day 1.</p>`}${evOn('winter') ? '<p class="label">❄️ Winter Festival: daily gifts are doubled!</p>' : ''}</div>
+      ${weeklyCard()}
       <div class="card event"><h3>${ev.ico} Event: ${ev.n} <span class="label">· ${fmtLeft(eventLeft())} left</span></h3><p>${ev.d}</p><p><b>Event challenge:</b> win 3 battles (raids or defences) before the event ends. Prize: ${fmt(evPrize())} gold + 15 💎.</p>
       <div class="meter"><i style="width:${Math.min(100, es.w/3*100)}%;background:${evReady || es.done ? '#6fdc4a' : 'var(--gold)'}"></i></div>${es.done ? '<p class="label">Done ✓ A new event starts soon!</p>' : evReady ? '<button class="btn gold small pulse" id="ev-c" style="width:auto">Claim prize!</button>' : `<p class="label">${es.w} / 3 wins</p>`}</div>
       ${rows.map(r => `<div class="task ${r.done?'done':''}"><div class="t"><b>${r.txt}</b><div class="label">Reward: ${costTxt(r.rew)} + 5 💎</div><div class="meter"><i style="width:${Math.min(100, r.c/r.g*100)}%;background:${r.ready||r.done ? '#6fdc4a' : 'var(--gold)'}"></i></div></div>
@@ -3233,6 +3301,7 @@ function tasksSheet(){
   $('#sx').onclick = closeSheet;
   $('#tt-t').onclick = () => { taskTab = 'tasks'; tasksSheet(); }; $('#tt-b').onclick = () => { taskTab = 'badges'; tasksSheet(); };
   const dl = $('#dl-c'); if (dl) dl.onclick = claimDaily;
+  $('#sheetbody').querySelectorAll('button[data-wk]').forEach(b => b.onclick = () => claimWeekly(b.dataset.wk));
   const ec = $('#ev-c'); if (ec) ec.onclick = () => { const e = evState(); if (e.done || e.w < 3) return; e.done = 1; S.st.events = (S.st.events||0) + 1; const got = give('g', evPrize()); giveC(15); sfx('win'); toast(`🎉 Event prize: +${fmt(got)} gold and +15 💎!`); save(); renderSides(true); tasksSheet(); };
   $('#sheetbody').querySelectorAll('button[data-c]').forEach(b => b.onclick = () => { const t = TASKS.find(x => x[0]===b.dataset.c), k = t[3].g ? 'g' : 'f'; const got = give(k, t[3][k]); giveC(5); S.claimed[t[0]] = 1; sfx('win'); toast(`+${fmt(got)} ${k==='g'?'gold':'food'} and +5 💎!`); save(); renderSides(true); tasksSheet(); });
 }
@@ -3259,15 +3328,15 @@ function renderSides(force){
     const due = Date.now() >= S.raidAt;
     if (isPhone()){
       const pm = (v, m, col) => `<span class="pm"><i style="width:${Math.min(100, v/m*100)}%;background:${col}"></i></span>`;
-      L.innerHTML = `<div class="plank pbar"><span class="pi age">${AGES[hallLv()].n}${ownedCount() > 1 && hereSite() ? ' · ' + esc(hereSite().name) : ''} · ${isNight() ? '🌙' : '☀️'} · ${eventNow().ico} ${eventNow().n}</span>
+      L.innerHTML = `<div class="plank pbar"><span class="pi age">🏰 ${esc(vName())} · ${AGES[hallLv()].n} · ${isNight() ? '🌙' : '☀️'} · ${eventNow().ico} ${eventNow().n}</span>
         <span class="pi"><span class="ico g"></span>${fmt(S.g)}${pm(S.g, capOf('g'), 'var(--gold)')}</span><span class="pi"><span class="ico f"></span>${fmt(S.f)}${pm(S.f, cap(), 'var(--food)')}</span>
-        <span class="pi"><span class="ico c"></span>${S.c||0}</span><span class="pi"><span class="ico t"></span>${S.tro}</span>
+        <span class="pi"><span class="ico c"></span>${S.c||0}</span><span class="pi"><span class="ico t"></span>${S.tro}<small>${LEAGUES[leagueOf(S.tro)].ico}</small></span>
         <span class="pi"><span class="ico a"></span>${armyUsed()}<small>/${armyCap()}</small></span>
         <span class="pi raid ${due?'hot':''}">⏰ ${due ? 'Raid!' : raidText()}</span><button class="pi pbtn" id="b-mus">${musicOn() ? '🎵' : '🔇'}</button></div>`;
     } else
-    L.innerHTML = `<div class="plank"><div class="agetag">${AGES[hallLv()].n}${ownedCount() > 1 && hereSite() ? ' · ' + esc(hereSite().name) : ''} ${isNight() ? '🌙' : '☀️'}</div>${resRow('g', S.g, capOf('g'), 'var(--gold)')}${resRow('f', S.f, cap(), 'var(--food)')}
+    L.innerHTML = `<div class="plank"><div class="agetag">🏰 ${esc(vName())}<br>${AGES[hallLv()].n} ${isNight() ? '🌙' : '☀️'}</div>${resRow('g', S.g, capOf('g'), 'var(--gold)')}${resRow('f', S.f, cap(), 'var(--food)')}
       <div class="res"><span class="ico c"></span><span class="v">${S.c||0}</span><span class="cap">crystals</span></div>
-      <div class="res"><span class="ico t"></span><span class="v">${S.tro}</span><span class="cap">trophies</span></div>
+      <div class="res"><span class="ico t"></span><span class="v">${S.tro}</span><span class="cap">${LEAGUES[leagueOf(S.tro)].ico} ${LEAGUES[leagueOf(S.tro)].n}</span></div>
       <div class="res"><span class="ico a"></span><span class="v">${armyUsed()}</span><span class="cap">/ ${armyCap()} army</span></div></div>
       <div class="plank raidcard ${due?'hot':''}"><div class="label">${due ? 'Raiders are here!' : 'Raiders arrive in'}${S.world && siteById(S.raidFrom) && !siteById(S.raidFrom).own ? `<br>from ${esc(siteById(S.raidFrom).name)}` : ''}</div><div class="big">${due ? 'Defend!' : raidText()}</div></div><div class="plank evcard">${eventNow().ico} <b>${eventNow().n}</b> · ${fmtLeft(eventLeft())} left<div class="label">${eventNow().d}</div></div><button class="btn small blue" id="b-mus">${musicBtnText()}</button>`;
     if (!doR) {} else if (placing){
@@ -3290,11 +3359,11 @@ function renderSides(force){
     const left = Math.max(0, Math.ceil(BT.limit - BT.t));
     const lootNow = BT.mode==='raid' ? `<div class="res"><span class="ico g"></span><span class="v">${fmt(BT.loot.g*BT.pct/100)}</span></div><div class="res"><span class="ico f"></span><span class="v">${fmt(BT.loot.f*BT.pct/100)}</span></div>` : `<div class="res"><span class="ico a" style="background:var(--red)"></span><span class="v">${BT.us.filter(u=>u.team==='a').length + BT.queue.length}</span><span class="cap">raiders left</span></div>`;
     if (isPhone()){ const lt = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
-      L.innerHTML = `<div class="plank pbar"><span class="pi age">${BT.mode==='raid' ? 'Raid on ' + esc(BT.name) : 'Defend your village'}</span>${starHTML(BT.stars)}<span class="pi">${BT.pct}%</span>
+      L.innerHTML = `<div class="plank pbar"><span class="pi age">${BT.mode==='raid' ? 'Raid on ' + esc(BT.name) : 'Defend ' + esc(vName())}</span>${starHTML(BT.stars)}<span class="pi">${BT.pct}%</span>
         ${BT.mode==='raid' ? `<span class="pi"><span class="ico g"></span>${fmt(BT.loot.g*BT.pct/100)}</span><span class="pi"><span class="ico f"></span>${fmt(BT.loot.f*BT.pct/100)}</span>` : `<span class="pi"><span class="ico a" style="background:var(--red)"></span>${BT.us.filter(u=>u.team==='a').length + BT.queue.length}</span>`}
         ${BT.mode==='raid' && BT.us.some(u => u.guard) ? `<span class="pi">🛡️ ${BT.us.filter(u => u.guard && u.hp>0).length}</span>` : ''}<span class="pi">⏱ ${lt}</span><button class="pi pbtn" id="b-mus">${musicOn() ? '🎵' : '🔇'}</button></div>`;
     } else
-    L.innerHTML = `<div class="plank"><h3>${BT.mode==='raid' ? 'Raid on ' + esc(BT.name) : 'Defend your village'}</h3>${BT.mode==='defend' ? '<div class="label">Raiders win a star at 50% and for your Great Hall</div>' : ''}${starHTML(BT.stars)}
+    L.innerHTML = `<div class="plank"><h3>${BT.mode==='raid' ? 'Raid on ' + esc(BT.name) : 'Defend ' + esc(vName())}</h3>${BT.mode==='defend' ? '<div class="label">Raiders win a star at 50% and for your Great Hall</div>' : ''}${starHTML(BT.stars)}
       <div class="big" style="font-size:30px">${BT.pct}% <span class="label" style="font-family:Nunito">${BT.mode==='raid' ? 'destroyed' : 'damaged'}</span></div>${lootNow}
       ${BT.mode==='raid' && BT.us.some(u => u.guard) ? `<div class="label">🛡️ ${BT.us.filter(u => u.guard && u.hp>0).length} defenders left</div>` : ''}<div class="label">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left</div></div>
       <div class="plank label">${BT.mode==='raid' ? 'Pick a troop, then tap or drag on open grass to send them in. Spells go anywhere.' : (BT.us.some(u => u.homePet) ? 'Your towers fire by themselves and your pets rush out to help. ' : 'Your towers fire by themselves. ') + 'Tap open grass to send your troops to help.'}</div><button class="btn small blue" id="b-mus">${musicBtnText()}</button>`;
@@ -3375,13 +3444,14 @@ function showInfo(){
     if (b.t==='wall' && next && b.lv < maxLv){ const same = S.b.filter(w => w.t==='wall' && w.lv===b.lv).length; if (same > 1) extra = `<div class="row"><button class="btn gold small" id="i-all" ${afford(next)?'':'disabled'}>Upgrade all ${same} · ${fmt(next.g*same)} gold</button></div>`; }
     if (b.t==='forge' || b.t==='magic') extra = `<div class="row"><button class="btn purple small" id="i-open">${b.t==='forge' ? 'Upgrade troops' : 'Brew spells'}</button></div>`;
     if (b.t==='wall') extra += `<div class="row">${Object.keys(WT).map(k => b.wt===k ? `<button class="btn small" disabled>${WT[k].ico} ${WT[k].n} ✓</button>` : `<button class="btn small" data-wt="${k}" ${afford(wtCost(b)) ? '' : 'disabled'}>${WT[k].ico} ${WT[k].n} · ${fmt(wtCost(b).g)}</button>`).join('')}</div>`;
-    else if (!d.trap) extra += `<div class="row"><button class="btn small" id="i-ring">🧱 Wall it in</button></div>`;
+    else if (!d.trap) extra += `<div class="row"><button class="btn small" id="i-ring">🧱 Wall it in</button>${b.t==='hall' ? '<button class="btn small purple" id="i-name">✏️ Name village</button>' : ''}</div>`;
     el.innerHTML = `<h3>${d.n} <span class="label">level ${b.lv}</span></h3><div class="stat">${stats.join(' · ')}</div>${upInfo}<div class="row">${up}</div>${extra}
       <div class="row">${b.t==='hall' ? '' : `<button class="btn blue small" id="i-mv">Move</button>`}${b.t==='wall' ? `<button class="btn red small" id="i-rm">Remove</button>` : ''}<button class="btn small plain" id="i-x">Close</button></div>`;
     const u = $('#i-up'); if (u) u.onclick = () => { if (b.t==='wall'){ if (!afford(next)) return; pay(next); b.lv++; sfx('place'); toast(`${d.n} is now level ${b.lv}!`); } else if (!startUp(b)) return; save(); renderSides(true); showInfo(); };
     const hu = $('#i-hurry'); if (hu) hu.onclick = () => { if (!b.upAt) return; const hc = hurryCost(b.upAt); if ((S.c||0) < hc){ toast('Not enough crystals! Collect them from your Crystal Mine, defend your village and finish tasks.'); return; } S.c -= hc; sfx('magic'); finishUp(b); save(); renderSides(true); showInfo(); };
     const al = $('#i-all'); if (al) al.onclick = () => { let n = 0; const lv0 = b.lv; for (const w of [b, ...S.b.filter(w => w.t==='wall' && w.lv===lv0 && w!==b)]){ if (!afford(next)) break; pay(next); w.lv++; n++; } sfx('place'); toast(`Upgraded ${n} wall${n>1?'s':''}!`); save(); renderSides(true); showInfo(); };
     const op = $('#i-open'); if (op) op.onclick = armySheet;
+    const nm = $('#i-name'); if (nm) nm.onclick = () => settingsSheet(true);
     el.querySelectorAll('button[data-wt]').forEach(x => x.onclick = () => { const c = wtCost(b); if (!afford(c)) return; pay(c); b.wt = x.dataset.wt; sfx('place'); toast(`${WT[b.wt].ico} Now a ${WT[b.wt].n.toLowerCase()} wall!`); save(); renderSides(true); showInfo(); });
     const ri = $('#i-ring'); if (ri) ri.onclick = () => { const s2 = d.s; const n = wallRing(b.x - 1, b.y - 1, b.x + s2, b.y + s2); toast(n ? `🧱 Built ${n} wall${n > 1 ? 's' : ''} around the ${d.n}!` : wallRingWhy()); save(); renderSides(true); showInfo(); };
   }
@@ -3426,7 +3496,7 @@ function giveC(n, x, y){ n = Math.max(0, Math.round(n)); if (!n) return 0; S.c =
 function startUp(b){
   const d = BD[b.t], next = d.cost[b.lv]; if (!next || b.upAt || !afford(next)) return false;
   if (buildersBusy() >= BUILDERS){ toast('All your builders are busy! Wait for one to finish.'); return false; }
-  pay(next); const now = Date.now(); b.upFrom = now; b.upAt = now + upSecs(b.t, b.lv)*1000; sfx('place'); toast(`🔨 Builders are upgrading the ${d.n}!`); return true;
+  pay(next); const now = Date.now(); b.upFrom = now; b.upAt = now + upSecs(b.t, b.lv)*1000; wkAdd('upg'); sfx('place'); toast(`🔨 Builders are upgrading the ${d.n}!`); return true;
 }
 function finishUp(b, quiet){
   delete b.upAt; delete b.upFrom; b.lv++; if (quiet) return; const d = BD[b.t];
@@ -3464,7 +3534,7 @@ function armySheet(){
   paintMinis($('#sheetbody')); $('#sx').onclick = closeSheet;
   $('#sheetbody').querySelectorAll('canvas[data-pk]').forEach(c => { const g = c.getContext('2d'); g.clearRect(0,0,c.width,c.height); const k = c.dataset.pk; drawPet(g, k, c.width*(k==='bear' ? .4 : .45), c.height*(k==='eagle' ? 1.18 : .93), c.height*(k==='bear' ? .62 : k==='eagle' ? .9 : .95), {dir:1}); });
   $('#sheetbody').querySelectorAll('button[data-pa]').forEach(b => b.onclick = () => { const k = b.dataset.pa, e = PETS[k]; if (!afford(e.cost) || hallLv() < e.hall) return; pay(e.cost); S.pets = S.pets || {}; S.pets[k] = 1; sfx('win'); banner('New pet!'); toast(`${e.ico} You adopted ${k==='eagle' ? 'an' : 'a'} ${TD[k].n.toLowerCase()}! It will follow your troops into battle.`); save(); renderSides(true); armySheet(); });
-  $('#sheetbody').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { const t = b.dataset.t; if (S.f < trainCost(t) || armyUsed() + TD[t].house > armyCap()) return; S.f -= trainCost(t); S.army[t] = (S.army[t]||0) + 1; S.st.trained = (S.st.trained||0) + 1; sfx('click'); save(); renderSides(true); armySheet(); });
+  $('#sheetbody').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { const t = b.dataset.t; if (S.f < trainCost(t) || armyUsed() + TD[t].house > armyCap()) return; S.f -= trainCost(t); S.army[t] = (S.army[t]||0) + 1; wkAdd('trained'); S.st.trained = (S.st.trained||0) + 1; sfx('click'); save(); renderSides(true); armySheet(); });
   $('#sheetbody').querySelectorAll('button[data-u]').forEach(b => b.onclick = () => { const t = b.dataset.u, lv = tLv(t), c = Math.round(UPC[lv]*TD[t].up); if (S.g < c || S.tup) return; S.g -= c; S.tup = {t, at: Date.now() + tupSecs(lv)*1000}; sfx('place'); toast(`⚒️ The Forge is upgrading your ${TD[t].n}s!`); save(); renderSides(true); armySheet(); });
   $('#sheetbody').querySelectorAll('button[data-h]').forEach(b => b.onclick = () => { if (!S.tup) return; const hc = hurryCost(S.tup.at); if ((S.c||0) < hc) return; S.c -= hc; sfx('magic'); S.tup.at = Date.now(); tickUps(); });
   $('#sheetbody').querySelectorAll('button[data-s]').forEach(b => b.onclick = () => { const k = b.dataset.s; if (!afford(SP[k].cost) || spellsUsed() >= spellCap()) return; pay(SP[k].cost); S.spells[k] = (S.spells[k]||0) + 1; S.st.brewed = (S.st.brewed||0) + 1; sfx('magic'); save(); renderSides(true); armySheet(); });
@@ -3967,12 +4037,12 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 47 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 48 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
 function helpSheet(){
-  openSheet(`<h2 class="wrap">How to play <span style="display:flex;gap:8px"><button class="btn small purple" id="h-cred">⭐ Credits</button><button class="btn small" id="sx">Let's go!</button></span></h2>
+  openSheet(`<h2 class="wrap">How to play <span style="display:flex;gap:8px"><button class="btn small blue" id="h-set">⚙️ Settings</button><button class="btn small purple" id="h-cred">⭐ Credits</button><button class="btn small" id="sx">Let's go!</button></span></h2>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="card"><canvas width="400" height="220" data-v="miner"></canvas><h3>Grow</h3><p>Miners dig gold and farmers grow food. When a coin bubble pops up, tap it to collect. Tap trees and rocks to clear them and find treasure. Tap villagers to hear what they say.</p></div>
    <div class="card"><canvas width="400" height="220" data-u="warrior"></canvas><h3>Build &amp; train</h3><p>Tap <b>Build</b> and drag a building into place. Tap any building to upgrade or move it. Upgrades take time: up to 3 builders work at once (watch the scaffolding and timer), and the Forge upgrades one troop at a time. In a hurry? Spend 💎 crystals to finish now (1 crystal for each minute left). You earn crystals by defending your village, finishing tasks and clearing rocks and trees, and your Crystal Mine (Great Hall 2, one per village) digs them up all the time. Tap the crystal over it to collect. Each Great Hall upgrade moves your village into a new age, from wooden huts to a glowing future city and on through five star-tech Ages to the Galaxy Age at level 10, and then the fiery Dragonfire Age at level 11, then the frosty Ice Age at level 12, the wild Jungle Age at level 13, and the shining Golden Age at level 14. Build a Gold Vault to hold more gold and keep some safe from raiders. Train troops in <b>Army</b>; a Forge makes them stronger and a Spell Tower brews spells.</p></div>
@@ -3991,7 +4061,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 47 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 48 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -4028,6 +4098,7 @@ function helpSheet(){
   twoTap($('#rsnew'), 'Tap again to restart', restartVillage);
   $('#h-tut').onclick = () => { closeSheet(); startTut(); };
   $('#h-cred').onclick = () => { sfx('click'); creditsSheet(); };
+  $('#h-set').onclick = () => { sfx('click'); settingsSheet(); };
   twoTap($('#rsold'), 'Tap again to swap back', restoreBackup);
   getBackup().then(d => { const b = $('#rsold'); if (d && b) b.style.display = ''; });
 }
@@ -4258,7 +4329,7 @@ if (!S.seen && S.tut == null) helpSheet();
 cloudStart();
 setTimeout(() => { if (dailyDue() && S.tut == null && mode==='village') toast('🎁 Your daily gift is ready! Open Tasks to collect it.'); }, 3500);
 document.fonts && document.fonts.ready.then(() => { layout(); renderSides(true); });
-window.__hg = { pick: id => { sel = id; selObs = null; showInfo(); }, hurtBuilding, openWorld, closeWorld, worldEnsure, moveTo, conquer, siteById, packSave, unpackSave, get WORLD(){ return WORLD; }, toScreen: (x,y,z=0) => P(MV,x,y,z), cam, get S(){ return S; }, get BT(){ return BT; }, get vill(){ return vill; }, startDefence, startRaid, genVillage, tickBattle, endBattle, save, layout, castSpell, warCry };
+window.__hg = { spawnUnit: (...a) => spawnUnit(...a), pick: id => { sel = id; selObs = null; showInfo(); }, hurtBuilding, openWorld, closeWorld, worldEnsure, moveTo, conquer, siteById, packSave, unpackSave, get WORLD(){ return WORLD; }, toScreen: (x,y,z=0) => P(MV,x,y,z), cam, get S(){ return S; }, get BT(){ return BT; }, get vill(){ return vill; }, startDefence, startRaid, genVillage, tickBattle, endBattle, save, layout, castSpell, warCry };
 }
 </script>
 </body>
