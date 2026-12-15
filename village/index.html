@@ -844,14 +844,14 @@ function drawPerson(c, k, x, y, h, o = {}){
   const L = o.look || personLook(3), dir = o.dir || 1, tc = o.team ? TEAMC[o.team] : null, fl = o.flash > 0;
   const big = k==='brute' ? 1.45 : k==='hero' ? 1.18 : k==='knight' ? 1.1 : k==='kid' ? .72 : 1, u = h*big/10;
   const mv = o.moving ? 1 : 0, ph = o.walk || 0, sw = Math.sin(ph)*mv, bob = Math.abs(Math.cos(ph))*mv*u*.4, atk = o.atk || 0;
-  const skin = fl ? '#fff' : L.skin, shirt = fl ? '#fff' : tc ? tc[0] : L.shirt, shirtD = fl ? '#ddd' : tc ? tc[1] : shade(L.shirt,-.35);
-  const pants = k==='hero' ? '#34344a' : k==='brute' ? '#5b4030' : k==='knight' ? '#8a909c' : L.pants;
+  const OF = o.outfit, skin = fl ? '#fff' : L.skin, shirt = fl ? '#fff' : OF ? OF.shirt : tc ? tc[0] : L.shirt, shirtD = fl ? '#ddd' : OF ? shade(OF.shirt,-.35) : tc ? tc[1] : shade(L.shirt,-.35);
+  const pants = OF ? OF.pants : k==='hero' ? '#34344a' : k==='brute' ? '#5b4030' : k==='knight' ? '#8a909c' : L.pants;
   const shY = -7.1*u, hipY = -3.9*u, hy = -8.85*u, hr = 1.38*u;
   const robe = k==='mage' || k==='healer' || (k==='folk' && L.dress);
   c.save(); c.translate(x, y);
   c.fillStyle = '#00000040'; c.beginPath(); c.ellipse(0, 0, u*2.2, u*.75, 0, 0, 7); c.fill();
   c.scale(dir, 1); c.translate(0, -bob);
-  if (k==='hero'){ c.fillStyle = fl ? '#fff' : '#b3241a'; c.beginPath(); c.moveTo(-1.2*u, shY-.2*u); c.quadraticCurveTo(-3.4*u - sw*u, -3.2*u, -2.6*u - sw*.8*u, -.5*u); c.lineTo(-.3*u, -1.4*u); c.lineTo(.6*u, shY); c.fill(); }
+  if (k==='hero'){ c.fillStyle = fl ? '#fff' : OF ? OF.cape : '#b3241a'; c.beginPath(); c.moveTo(-1.2*u, shY-.2*u); c.quadraticCurveTo(-3.4*u - sw*u, -3.2*u, -2.6*u - sw*.8*u, -.5*u); c.lineTo(-.3*u, -1.4*u); c.lineTo(.6*u, shY); c.fill(); }
   if (k==='archer'){ c.save(); c.translate(-1.3*u, -6*u); c.rotate(-.35); c.fillStyle='#6b4423'; rrect(c,-.5*u,-1.8*u,u,3.4*u,.3*u); c.fill(); for (let i=0;i<3;i++){ ln(c,-.3*u+i*.3*u,-1.8*u,-.3*u+i*.3*u,-2.7*u,.2*u,'#efe6cf'); } c.restore(); }
   // back arm
   const back = k==='sapper' ? [-1.2*u, shY-2.4*u] : [-.6*u - sw*1.1*u, shY+2.7*u];
@@ -2247,15 +2247,15 @@ function makeGround(){
   { const lip = []; for (let t=0;t<=COLS;t+=.25) lip.push(P(GV,t,COLS,0)); for (let t=COLS;t>=0;t-=.25) lip.push(P(GV,COLS,t,0)); g.strokeStyle = '#5d9a3b'; g.lineWidth = 7; g.lineJoin = 'round'; g.beginPath(); g.moveTo(...lip[0]); for (const q of lip) g.lineTo(...q); g.stroke();
     for (let t=0;t<COLS;t+=.18){ for (const [px,py] of [P(GV,t,COLS,0), P(GV,COLS,t,0)]){ ln(g, px, py, px + (r()-.5)*4, py + 3 + r()*6, 2, r()<.5 ? '#5d9a3b' : '#4f8a33'); } } }
   for (let y=0;y<COLS;y++) for (let x=0;x<COLS;x++){
-    const inB = x>=BMIN && x<=BMAX && y>=BMIN && y<=BMAX, col = inB ? ((x+y)%2 ? '#7dbb52' : '#74b24b') : ((x+y)%2 ? '#64a240' : '#5d9a3b');
+    const inB = x>=BMIN && x<=BMAX && y>=BMIN && y<=BMAX, SKG = SK(), col = inB ? SKG.grass[(x+y)%2] : SKG.wild[(x+y)%2];
     const q = quad(GV,x,y,x+1,y+1,0); poly(g, q, col); g.strokeStyle = col; g.lineWidth = 1; g.stroke();
   }
   // soft patches of richer and paler grass so the board is not one flat colour
-  g.globalAlpha = .18; for (let i=0;i<22;i++) blob(BMIN+r()*(BMAX-BMIN), BMIN+r()*(BMAX-BMIN), .8+r()*1.8, .8+r()*1.8, 0, r()<.5 ? '#a9d86a' : '#4f8a33'); g.globalAlpha = 1;
+  g.globalAlpha = SKN() === 'classic' ? .18 : 0; for (let i=0;i<22;i++) blob(BMIN+r()*(BMAX-BMIN), BMIN+r()*(BMAX-BMIN), .8+r()*1.8, .8+r()*1.8, 0, r()<.5 ? '#a9d86a' : '#4f8a33'); g.globalAlpha = 1;
   // a little gravel path where the road arrives at the board
   poly(g, [P(GV,0,ROADY-.5,0), P(GV,BMIN,ROADY-.45,0), P(GV,BMIN,ROADY+.45,0), P(GV,0,ROADY+.5,0)], '#b89a68');
   g.strokeStyle = '#ffffff30'; g.lineWidth = 3; g.setLineDash([10,10]); g.beginPath(); const e = quad(GV,BMIN,BMIN,BMAX+1,BMAX+1,0); g.moveTo(...e[0]); for (const p of e.slice(1)) g.lineTo(...p); g.closePath(); g.stroke(); g.setLineDash([]);
-  for (let i=0;i<1500;i++){ const [x,y] = P(GV, r()*COLS, r()*COLS, 0); g.strokeStyle = r()<.5 ? '#94cf68' : '#4f8a33'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x,y); g.lineTo(x+r()*4-2,y-4-r()*4); g.stroke(); }
+  for (let i=0;i<(SKN() === 'classic' ? 1500 : 0);i++){ const [x,y] = P(GV, r()*COLS, r()*COLS, 0); g.strokeStyle = r()<.5 ? '#94cf68' : '#4f8a33'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x,y); g.lineTo(x+r()*4-2,y-4-r()*4); g.stroke(); }
   for (let i=0;i<70;i++){ const [x,y] = P(GV, r()*COLS, r()*COLS, 0), col = ['#fff','#ffe066','#ff9ec4','#b9a0ff'][i%4]; for (let k=0;k<4;k++) circ(g, x+Math.cos(k*1.57)*3, y+Math.sin(k*1.57)*3, 2.2, col); circ(g,x,y,1.7,'#f5a623'); }
   for (let i=0;i<40;i++){ const [x,y] = P(GV, r()*COLS, r()*COLS, 0); circ(g, x, y, 1.5+r()*1.5, '#9a958c'); }
   things.filter(t => t[0]+t[1] >= COLS).forEach(drawThing);
@@ -2327,7 +2327,7 @@ function layout(){
 function unproject(sx, sy, z = 0){ const a = (sx - MV.ox)/(MV.tw/2), b = (sy + z*MV.zs - MV.oy)/(MV.th/2); return [(a+b)/2, (b-a)/2]; }
 const screenToTile = (sx, sy) => unproject(sx, sy);
 function drawGround(){
-  const sea = isSea(), gk = DRAW_AGE + (sea ? 's' : '') + BMIN;
+  const sea = isSea(), gk = DRAW_AGE + (sea ? 's' : '') + BMIN + SKN();
   if (groundKey !== gk){ groundKey = gk; if (sea){ makeSeaGround(); groundAge = DRAW_AGE; } else makeGround(); }
   const k = MV.tw/GV.tw; cx.fillStyle = sea ? '#2a78b0' : '#284a1c'; cx.fillRect(0,0,W,H);
   // sky above the far edge of the woods, with clouds drifting by
@@ -2487,7 +2487,7 @@ function deployAt(sx, sy){
   if (isHero(t) ? (!BT.hs[t] || BT.hs[t].out) : BT.reserve[t] <= 0) return;
   if (!canDeploy(tx,ty)){ if (performance.now()-(BT.warned||0) > 1500){ toast(BT.mode==='raid' ? 'Drop troops in the open, away from buildings.' : 'Drop defenders on open grass.'); BT.warned = performance.now(); } return; }
   const x = clamp(fx,.2,COLS-.2), y = clamp(fy,.2,COLS-.2);
-  if (isHero(t)){ const h = BT.hs[t]; h.out = true; h.u = spawnUnit(t, x, y, castTeam(), BT.heroLv); h.u.hero = true; { const pk = HEROES[t].pet, pu = spawnUnit(pk, x+.4, y+.3, castTeam(), BT.heroLv); pu.owner = h.u; pu.lvMul = 1; } BT.heroOut = true; sfx('horn'); BT.sel = TORDER.find(k => BT.reserve[k] > 0) || nextHero(); }
+  if (isHero(t)){ const h = BT.hs[t]; h.out = true; h.u = spawnUnit(t, x, y, castTeam(), BT.heroLv); h.u.hero = true; h.u.outfit = S.wear && OUTFITS[S.wear[t]]; { const pk = HEROES[t].pet, pu = spawnUnit(pk, x+.4, y+.3, castTeam(), BT.heroLv); pu.owner = h.u; pu.lvMul = 1; } BT.heroOut = true; sfx('horn'); BT.sel = TORDER.find(k => BT.reserve[k] > 0) || nextHero(); }
   else { BT.reserve[t]--; S.army[t]--; BT.deployed++; const nu = spawnUnit(t, x, y, castTeam(), tLv(t)); sfx('click'); if (!BT.petsOut){ BT.petsOut = true; petsJoin(nu, x, y); }
     if (BT.reserve[t] <= 0) BT.sel = TORDER.find(k => BT.reserve[k] > 0) || nextHero(); }
   renderSides();
@@ -2637,6 +2637,7 @@ function tickBattle(dt){
   BT.zones = BT.zones.filter(z => z.t < z.dur);
   for (const u of BT.us) if (u.hp > 0) tickUnit(u, dt);
   tickTraps(dt);
+  if (BT.mode === 'defend'){ BT.recT = (BT.recT || 0) + dt; if (BT.recT >= .2){ BT.recT = 0; recFrame(); } }
   if (BT.boss && BT.boss.hp <= 0 && !BT.bossDown){ BT.bossDown = true; banner(BT.boss.boss + ' is beaten!'); sfx('win');
     if (BT.rushNext){ const nx = BT.rushNext; BT.rushNext = null; setTimeout(() => { if (BT && !BT.over){ BT.bossDown = false; spawnBoss(nx); banner('Round 2: ' + BOSSN[nx.boss] + '!'); } }, 1600); } }
   for (let i=0;i<BT.us.length;i++) for (let j=i+1;j<BT.us.length;j++){ // gentle shove so crowds spread out
@@ -2708,7 +2709,7 @@ function drawBattle(){
     if (td.ride || td.machine || td.special){ drawTroop(cx, u.t, px, py, h*(td.machine ? 1.1 : 1), {team: blue ? 'blue' : 'red', dir:u.dir, moving:u.moving, walk:u.walk, atk: u.atkT > 0 ? 1 - u.atkT/.3 : 0, flash:u.flash, look:u.look}); continue; }
     if (u.ally){ cx.globalAlpha = .7; cx.strokeStyle = '#5ee08a'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(px, py, MV.tw*.3, MV.th*.3, 0, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
     if (td.pet){ drawPet(cx, u.t, px, py, h*(u.scale||1), {dir:u.dir, moving:u.moving, walk:u.walk, atk: u.atkT > 0 ? 1 - u.atkT/.3 : 0, flash:u.flash, team: u.boss ? '#4a1a6a' : blue ? '#3478d4' : '#c8402a'}); continue; }
-    drawPerson(cx, td.draw || u.t, px, py, h*(td.scale||1)*(u.chief ? 1.2 : 1), {team: td.look ? null : (blue ? 'blue' : 'red'), dir:u.dir, moving:u.moving, walk:u.walk, atk: u.atkT > 0 ? 1 - u.atkT/.3 : 0, flash:u.flash, look:u.look});
+    drawPerson(cx, td.draw || u.t, px, py, h*(td.scale||1)*(u.chief ? 1.2 : 1), {team: td.look ? null : (blue ? 'blue' : 'red'), dir:u.dir, moving:u.moving, walk:u.walk, atk: u.atkT > 0 ? 1 - u.atkT/.3 : 0, flash:u.flash, look:u.look, outfit:u.outfit});
     if (u.shield > 0){ cx.globalAlpha = .3 + .1*Math.sin(now/120); circ(cx, px, py-h*.5, h*.62, '#7fd6ff'); cx.globalAlpha = .8; circ(cx, px, py-h*.5, h*.62, null, '#bfeaff', 2); cx.globalAlpha = 1; }
   }
   for (const b of BT.bs) if (!b.dead && b.hp < b.max){ const [bx,by] = P(MV,b.x+b.s/2,b.y+b.s/2,hgt(b.t)+.35), w = Math.max(26, b.s*MV.tw*.45); bar(cx, bx-w/2, by, w, b.hp/b.max, b.t==='wall' ? '#ccc' : '#6fdc4a'); }
@@ -2794,7 +2795,8 @@ function postGuards(enemy){
 }
 function startRaid(kind, i){
     let v;
-  if (kind==='rush'){ v = genVillage(storyL(STORY[STORY.length-1]), 9777); v.name = 'Boss Rush'; v.loot = {g: Math.round(v.loot.g*3), f: Math.round(v.loot.f*3)}; }
+  if (kind==='friend'){ v = FRIENDV; }
+  else if (kind==='rush'){ v = genVillage(storyL(STORY[STORY.length-1]), 9777); v.name = 'Boss Rush'; v.loot = {g: Math.round(v.loot.g*3), f: Math.round(v.loot.f*3)}; }
   else if (kind==='story'){ const ch = STORY[i]; v = genVillage(storyL(ch), ch.seed); v.name = ch.n; v.loot = {g: Math.round(v.loot.g*2), f: Math.round(v.loot.f*2)}; }
   else if (kind==='camp'){ const c = CAMPS[i]; v = genVillage(c.L, c.seed); v.name = c.n; v.loot = {g: Math.round(v.loot.g*1.5), f: Math.round(v.loot.f*1.5)}; }
   else if (kind==='site' && siteById(i) && siteById(i).lost && siteById(i).b){ worldEnsure(); const st = siteById(i), g = genVillage(st.L, st.seed), homes = st.b.filter(b => b.t!=='wall');
@@ -2809,7 +2811,7 @@ function startRaid(kind, i){
   postGuards(true);
   if (kind==='story' && STORY[i].boss) spawnBoss(STORY[i]);
   if (kind==='rush'){ spawnBoss(STORY[STORY.length-2]); BT.rushNext = STORY[STORY.length-1]; }
-  banner(kind==='camp' || kind==='story' || kind==='rush' ? v.name : 'Drop your troops!'); sfx('horn');
+  banner(kind==='camp' || kind==='story' || kind==='rush' || kind==='friend' ? v.name : 'Drop your troops!'); sfx('horn');
   if (BT.night) setTimeout(() => { if (BT && !BT.over) toast('🌙 A night attack! Enemy towers can\'t see as far in the dark.'); }, 1500);
 }
 function startDefence(){
@@ -2865,13 +2867,14 @@ function endBattle(){
       frac = ok ? (first ? 1 : .3*BT.pct/100) : .1*BT.pct/100; if (ok){ S.rush = (S.rush||0) + 1; if (first) giveC(100); }
       storyNote = ok ? `<p style="font-size:20px">🏆 You beat BOTH bosses, one after the other! You are the Boss Rush Champion!</p>${first ? '<p style="color:#d79bff;font-size:20px">+100 💎</p>' : ''}` : `<p>🏆 Beat both bosses (Crusher, then the Dragon King) and win a star to complete the Boss Rush.</p>`; }
     if (BT.stars) storyNote += maybeMap();
+    if (BT.kind === 'friend'){ if (BT.stars) S.st.friendWins = (S.st.friendWins || 0) + 1; storyNote += `<p>👫 ${BT.stars ? 'You beat your friend\'s village! Tell them to build better walls 😄' : 'Your friend\'s village held strong this time!'}</p>`; }
     if (BT.kind==='camp'){ const best = S.camp[BT.slot] || {s:0, p:0}; frac = Math.max(0, BT.pct - best.p)/100; if (BT.pct > best.p && best.p) note = 'New best!'; else if (best.p && BT.pct <= best.p) note = 'Beat your best score to win more loot here.'; S.camp[BT.slot] = {s:Math.max(best.s, BT.stars), p:Math.max(best.p, BT.pct)}; }
     const gg = give('g', Math.round(BT.loot.g*frac)), ff = give('f', Math.round(BT.loot.f*frac)), cc = 0; // attacking never gives crystals
-    let dt = 0; if (BT.kind!=='camp' && BT.kind!=='story' && BT.kind!=='rush'){ dt = BT.stars ? BT.stars*8 + (BT.L - hallLv())*3 : -4; S.tro = Math.max(0, S.tro + dt); if (BT.kind==='rival') S.targets[BT.slot] = {L: BT.L, seed: Math.floor(Math.random()*1e9)}; }
+    let dt = 0; if (!['camp','story','rush','friend'].includes(BT.kind)){ dt = BT.stars ? BT.stars*8 + (BT.L - hallLv())*3 : -4; S.tro = Math.max(0, S.tro + dt); if (BT.kind==='rival') S.targets[BT.slot] = {L: BT.L, seed: Math.floor(Math.random()*1e9)}; }
     if (BT.stars){ S.wins++; evWin(); wkAdd('wins'); if (['camp','story','rush'].includes(BT.kind)) wkAdd('camps'); } if (BT.stars===3){ S.st.threeStar = (S.st.threeStar||0) + 1; wkAdd('stars3'); }
     const unlocked = BT.kind==='camp' && BT.stars && BT.slot < CAMPS.length-1 && !(S.camp[BT.slot+1]) ? `<p><b>${esc(CAMPS[BT.slot+1].n)}</b> is now open!</p>` : '';
     html = `<div class="result"><h2 style="justify-content:center">${(BT.kind==='story' || BT.kind==='rush') && BT.boss && (BT.boss.hp > 0 || BT.rushNext) ? 'The boss is still standing!' : BT.stars ? 'Victory!' : 'Raid failed'}</h2>${starHTML(BT.stars)}
-      <p>You wrecked <b>${BT.pct}%</b> of ${esc(BT.name)}. ${note}</p><p><span style="color:var(--gold)">+${fmt(gg)} gold</span> · <span style="color:var(--food)">+${fmt(ff)} food</span>${cc ? ` · <span style="color:#d79bff">+${cc} 💎</span>` : ''}${BT.kind!=='camp' && BT.kind!=='story' && BT.kind!=='rush' ? ` · ${dt>=0?'+':''}${dt} trophies` : ''}</p>${unlocked}${storyNote}
+      <p>You wrecked <b>${BT.pct}%</b> of ${esc(BT.name)}. ${note}</p><p><span style="color:var(--gold)">+${fmt(gg)} gold</span> · <span style="color:var(--food)">+${fmt(ff)} food</span>${cc ? ` · <span style="color:#d79bff">+${cc} 💎</span>` : ''}${!['camp','story','rush','friend'].includes(BT.kind) ? ` · ${dt>=0?'+':''}${dt} trophies` : ''}</p>${unlocked}${storyNote}
       ${won ? `<p style="font-size:22px;color:var(--gold)">${wonBack ? `🏳️ You won back <b>${esc(won.name)}</b>, with all your buildings!` : `🏳️ You conquered <b>${esc(won.name)}</b>! It is part of your empire now.`}</p><p class="label">Travel there any time from the World map to live in it and grow it.</p>` : site && BT.stars < 2 ? `<p class="label">Wreck the Great Hall and half the village (2 stars) to conquer it.</p>` : ''}
       ${Object.keys(back).length ? `<p class="label">Troops who made it home rejoin your army. The Captain always comes home.</p>` : ''}<div class="row2" style="justify-content:center;flex-wrap:wrap">${won ? `<button class="btn blue" id="okmove" style="width:auto">🏠 Move into ${esc(won.name)}</button>` : ''}${site ? '<button class="btn" id="okmap" style="width:auto">🗺️ World map</button>' : ''}<button class="btn gold" id="okres" style="width:auto">Back to the village</button></div></div>`;
     sfx(BT.stars ? 'win' : 'hit');
@@ -2884,13 +2887,15 @@ function endBattle(){
       <p>The raiders wrecked <b>${BT.pct}%</b> of your village, and <b>${BT.kills}</b> of them were beaten.${dug ? ` ${dug} ${dug===1 ? 'grave has' : 'graves have'} appeared where they fell.` : ''}</p>
       <p>${lg||lf ? `Stolen: <span style="color:var(--gold)">${fmt(lg)} gold</span>, <span style="color:var(--food)">${fmt(lf)} food</span> · ` : ''}Reward: <span style="color:var(--gold)">+${fmt(bonus)} gold</span> · <span style="color:#d79bff">+${cc} 💎</span> · ${dt>=0?'+':''}${dt} trophies${nb ? ' · 🌙 night bonus!' : ''}${pb ? ' · 🏴‍☠️ pirate bonus!' : ''}</p>${(BT.allies||[]).length ? `<p class="label">🤝 Your friends from ${BT.allies.map(esc).join(', ')} helped defend.</p>` : ''}
       ${taken ? `<p style="font-size:21px;color:#ffb0a0">😱 The raiders from <b>${esc(taken.lost.by)}</b> have taken over <b>${esc(taken.lost.name)}</b>!</p><p>You have moved to <b>${esc(taken.dest.name)}</b>. Find ${esc(taken.lost.name)} on the World map and <b>win it back</b>!</p>` : `<p class="label">Everything is rebuilt for free. Upgrade defences and add walls to do better next time.${S.world && ownedCount() > 1 ? ' If raiders wreck your Great Hall and half the village, they take it over!' : ''}</p>`}
-      <div class="row2" style="justify-content:center;flex-wrap:wrap">${taken ? '<button class="btn" id="okmap" style="width:auto">🗺️ World map</button>' : ''}<button class="btn gold" id="okres" style="width:auto">Back to the village</button></div></div>`;
+      <div class="row2" style="justify-content:center;flex-wrap:wrap">${taken ? '<button class="btn" id="okmap" style="width:auto">🗺️ World map</button>' : ''}<button class="btn blue" id="okrep" style="width:auto">🎬 Watch the replay</button><button class="btn gold" id="okres" style="width:auto">Back to the village</button></div></div>`;
+    LASTREP = BT.rec ? Object.assign(BT.rec, {name: vName(), held, pct: BT.pct}) : LASTREP;
     S.raidAt = Date.now() + (240 + Math.random()*120)*1000; sfx(held ? 'win' : 'hit');
   }
   save();
   const wonId = BT.mode==='raid' && BT.kind==='site' ? BT.slot : null;
   setTimeout(() => { openSheet(html); const home = () => { closeSheet(); mode = 'village'; BT = null; renderSides(true); };
     $('#okres').onclick = home;
+    const rp = $('#okrep'); if (rp) rp.onclick = () => { home(); startReplay(); };
     const om = $('#okmap'); if (om) om.onclick = () => { home(); openWorld(); };
     const mv = $('#okmove'); if (mv) mv.onclick = () => { home(); if (moveTo(wonId)) banner('Welcome to ' + siteById(wonId).name + '!'); }; }, 900);
 }
@@ -2904,7 +2909,8 @@ const DAYLEN = 12*60000, dayPhase = () => (Date.now() % DAYLEN) / DAYLEN;
 const nightAmt = () => { const p = dayPhase(); return p < .62 ? 0 : p < .68 ? (p-.62)/.06 : p < .94 ? 1 : (1-p)/.06; };
 const isNight = () => nightAmt() > .5;
 function drawNight(){
-  const n = nightAmt(), winter = mode==='village' && evOn('winter'), now = performance.now()/1000;
+  const n = nightAmt(), winter = (mode==='village' && evOn('winter')) || SKN() === 'snow', now = performance.now()/1000;
+  skinFx(now);
   if (n > 0){
     cx.fillStyle = `rgba(10,16,52,${.5*n})`; cx.fillRect(0, 0, W, H);
     const r = rng(77); cx.fillStyle = '#fff';
@@ -2976,6 +2982,8 @@ const BADGES = [
   ['silver','🥈', 'Silver League',   'Reach the Silver League (150 trophies)',  () => (S.lgBest||0) >= 1],
   ['legend','👑', 'Legend',          'Reach the Legend League (2500 trophies)', () => (S.lgBest||0) >= 5],
   ['weekly','📅', 'Challenger',      'Finish a weekly challenge',               () => (S.st.weekly||0) >= 1],
+  ['friend','👫', 'Best Frenemies',  'Win a raid on a friend\'s village',        () => (S.st.friendWins||0) >= 1],
+  ['style', '🎨', 'Stylish',         'Get a village look or a hero outfit',     () => Object.keys(S.skins||{}).length + Object.keys(S.outfits||{}).length >= 1],
   ['pets',  '🐾', 'Pet Lover',       'Adopt a pet',                             () => myPets().length >= 1],
   ['pets3', '🐻', 'Animal Army',     'Adopt all 3 pets',                        () => myPets().length >= 3],
   ['dig',   '🏝️', 'Treasure Hunter', 'Dig up treasure on a secret island',      () => (S.st.treasure||0) >= 1],
@@ -3202,6 +3210,8 @@ function settingsSheet(focusName){
    <div class="card"><h3>🔊 Sound</h3><label class="label">🎵 Music · <b id="st-mvv">${mv}%</b></label><input type="range" id="st-mv" min="0" max="100" value="${mv}" style="width:100%"><label class="label">💥 Sound effects · <b id="st-svv">${sv}%</b></label><input type="range" id="st-sv" min="0" max="100" value="${sv}" style="width:100%"></div>
    <div class="card"><h3>📱 Speed</h3><p>Low quality mode draws the game more simply, so it runs faster on older phones and iPads.</p><button class="btn small ${S.lowq ? 'gold' : ''}" id="st-lq">Low quality: ${S.lowq ? 'ON' : 'off'}</button></div>
    <div class="card"><h3>💾 Backups</h3><p>Your village saves by itself all the time. An extra backup copy is also kept every 10 minutes.</p><button class="btn small" id="st-bk">Make a backup now</button>${auto && auto.saved ? `<button class="btn small blue" id="st-ab">Go back to the auto-backup from ${new Date(auto.saved).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</button>` : ''}</div>
+   ${skinCard()}
+   <div class="card"><h3>🎬 Replay</h3><p>Watch the last raid on your village again, to see where the raiders got in.</p><button class="btn small blue" id="st-rep" ${LASTREP ? '' : 'disabled'}>Watch the last raid</button></div>
    <div class="card"><h3>🔒 Privacy</h3><p>Battle of Rage keeps your village on this device, and in your Claude account so it follows you between devices. It does not ask for personal information, show adverts or sell anything.</p></div>
   </div>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
@@ -3211,6 +3221,8 @@ function settingsSheet(focusName){
   $('#st-mv').oninput = e => { S.mvol = +e.target.value/100; $('#st-mvv').textContent = e.target.value + '%'; musicTick(); save(); };
   $('#st-sv').oninput = e => { S.svol = +e.target.value/100; $('#st-svv').textContent = e.target.value + '%'; save(); };
   $('#st-sv').onchange = () => sfx('coin');
+  $('#sheetbody').querySelectorAll('button[data-sk]').forEach(b => b.onclick = () => { useSkin(b.dataset.sk); settingsSheet(); });
+  { const rp = $('#st-rep'); if (rp) rp.onclick = startReplay; }
   $('#st-lq').onclick = () => { S.lowq = !S.lowq; save(); layout(); renderSides(true); settingsSheet(); };
   $('#st-bk').onclick = () => { keepBackup(); autoBackup(true); toast('💾 Backup made!'); settingsSheet(); };
   const ab = $('#st-ab'); if (ab) ab.onclick = () => { let d = null; try { d = JSON.parse(localStorage.getItem(KEY + '-auto')); } catch(e) {} if (!d || !Array.isArray(d.b)) return; keepBackup(); d.seen = true; delete d.tut; adoptSave(d, 'Auto-backup loaded'); save(); cloudSave(true); };
@@ -3247,6 +3259,100 @@ function weeklyCard(){ const w = wkState(), pz = wkPrize();
     return `<div class="task ${done ? 'done' : ''}" style="margin:6px 0 0"><div class="t"><b>${def.n.replace('{g}', fmt(g))}</b><div class="meter"><i style="width:${c/g*100}%;background:${ready || done ? '#6fdc4a' : 'var(--gold)'}"></i></div></div>${done ? '<span class="label">Done ✓</span>' : ready ? `<button class="btn gold small pulse" data-wk="${id}">Claim</button>` : `<span class="label">${fmt(c)} / ${fmt(g)}</span>`}</div>`; }).join('')}</div>`; }
 function claimWeekly(id){ const w = wkState(); if (w.done[id] || (w.c[id] || 0) < wkGoal(id)) return; w.done[id] = 1; const pz = wkPrize(), g = give('g', pz.g); giveC(pz.c); S.st.weekly = (S.st.weekly || 0) + 1;
   sfx('win'); fireworks(4); toast(`📅 Weekly challenge done! +${fmt(g)} gold, +${pz.c} 💎`); save(); renderSides(true); tasksSheet(); }
+
+// ================================================================= outfits
+// Hero outfits, bought once with crystals and worn by any hero. They only change how heroes look.
+const OUTFITS = {
+  royal:  {n:'Royal',  ico:'👑', shirt:'#6b2fb0', pants:'#3a1a6a', cape:'#ffd23a', cost:100},
+  shadow: {n:'Shadow', ico:'🥷', shirt:'#24242e', pants:'#101016', cape:'#7a0a1c', cost:100},
+  frost:  {n:'Frost',  ico:'❄️', shirt:'#cfeaff', pants:'#4a7aa8', cape:'#8fd8ff', cost:120},
+  golden: {n:'Golden', ico:'✨', shirt:'#ffcf3f', pants:'#a87a10', cape:'#ffffff', cost:150},
+};
+function outfitBtns(k){ const w = (S.wear || {})[k], own = S.outfits || {};
+  return [`<button class="btn small ${!w ? 'gold' : ''}" data-hk="${k}" data-of="" style="width:auto">${!w ? '✓ ' : ''}Classic</button>`].concat(Object.keys(OUTFITS).map(id => { const o = OUTFITS[id];
+    return `<button class="btn small ${w === id ? 'gold' : own[id] ? '' : 'purple'}" data-hk="${k}" data-of="${id}" style="width:auto" ${!own[id] && (S.c || 0) < o.cost ? 'disabled' : ''}>${w === id ? '✓ ' : ''}${o.ico} ${o.n}${own[id] ? '' : ' · ' + o.cost + ' 💎'}</button>`; })).join(''); }
+function wearOutfit(k, id){
+  S.outfits = S.outfits || {}; S.wear = S.wear || {};
+  if (id && !S.outfits[id]){ const o = OUTFITS[id]; if ((S.c || 0) < o.cost){ toast('Not enough crystals.'); return; } S.c -= o.cost; S.outfits[id] = 1; sfx('win'); toast(`${o.ico} You got the ${o.n} outfit! Every hero can wear it.`); }
+  if (id) S.wear[k] = id; else delete S.wear[k]; sfx('click'); save(); renderSides(true); armySheet();
+}
+
+// =================================================================== skins
+// Village skins change how your own village's ground looks. Buy each one once with crystals.
+const SKINS = {
+  classic: {n:'Classic meadow', ico:'🌿', cost:0,   grass:['#7dbb52','#74b24b'], wild:['#64a240','#5d9a3b']},
+  snow:    {n:'Snowy',          ico:'❄️', cost:150, grass:['#eef4f8','#e2ecf2'], wild:['#d0dde6','#c6d4de']},
+  spooky:  {n:'Spooky',         ico:'🎃', cost:150, grass:['#56663a','#4e5e36'], wild:['#3a4628','#343f24']},
+  desert:  {n:'Desert',         ico:'🏜️', cost:150, grass:['#e8cf8a','#e0c47c'], wild:['#c8a868','#bf9e5e']},
+  candy:   {n:'Candy',          ico:'🍭', cost:200, grass:['#ffd0e6','#ffc2dc'], wild:['#f0a0c8','#e894be']},
+};
+const SKN = () => (mode === 'village' || mode === 'replay' || (BT && BT.mode === 'defend')) && S.skin && SKINS[S.skin] ? S.skin : 'classic';
+const SK = () => SKINS[SKN()];
+function skinFx(now){
+  const k = SKN();
+  if (k === 'spooky'){ cx.fillStyle = 'rgba(60,20,80,.18)'; cx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++){ const ph = ((now*.06) + i*.17) % 1, x = -40 + ph*(W + 80), y = H*(.08 + (i%3)*.07) + Math.sin(now*3 + i)*12, f = Math.sin(now*14 + i)*6;
+      cx.fillStyle = '#1a1020'; cx.beginPath(); cx.moveTo(x, y); cx.quadraticCurveTo(x - 8, y - 6 - f, x - 16, y - 2); cx.quadraticCurveTo(x - 9, y + 1, x, y + 3); cx.quadraticCurveTo(x + 9, y + 1, x + 16, y - 2); cx.quadraticCurveTo(x + 8, y - 6 - f, x, y); cx.fill(); } }
+  if (k === 'candy'){ for (let i = 0; i < 24; i++){ const r = rng(i*41 + 3), x = r()*W, y = (r()*H + now*12) % H, tw = Math.max(0, Math.sin(now*3 + i)); if (tw < .2) continue; cx.globalAlpha = tw*.8; cx.fillStyle = ['#ff7ad0','#fff','#ffd23a'][i%3]; cx.fillRect(x - 1, y - 4, 2, 8); cx.fillRect(x - 4, y - 1, 8, 2); } cx.globalAlpha = 1; }
+  if (k === 'desert'){ cx.fillStyle = 'rgba(255,190,90,.08)'; cx.fillRect(0, 0, W, H); }
+}
+function skinCard(){ const own = S.skins || {};
+  return `<div class="card"><h3>🎨 Village look</h3><p>Change how your village's ground looks. It doesn't make anything stronger, it just looks cool!</p><div class="row2" style="flex-wrap:wrap">${Object.keys(SKINS).map(id => { const k = SKINS[id], has = id === 'classic' || own[id], on = (S.skin || 'classic') === id;
+    return `<button class="btn small ${on ? 'gold' : has ? '' : 'purple'}" data-sk="${id}" style="width:auto" ${!has && (S.c || 0) < k.cost ? 'disabled' : ''}>${on ? '✓ ' : ''}${k.ico} ${k.n}${has ? '' : ' · ' + k.cost + ' 💎'}</button>`; }).join('')}</div></div>`; }
+function useSkin(id){ S.skins = S.skins || {}; const k = SKINS[id]; if (!k) return;
+  if (id !== 'classic' && !S.skins[id]){ if ((S.c || 0) < k.cost){ toast('Not enough crystals.'); return; } S.c -= k.cost; S.skins[id] = 1; sfx('win'); toast(`${k.ico} You got the ${k.n} look!`); }
+  S.skin = id === 'classic' ? null : id; save(); renderSides(true); }
+
+// ================================================================== replay
+// Defences are recorded (5 snapshots a second) so you can watch how the raiders got in.
+let LASTREP = null, REP = null;
+function recFrame(){
+  if (!BT.rec) BT.rec = {meta:{}, frames:[], n:0, bs: BT.bs.map(b => ({t:b.t, lv:b.lv, x:b.x, y:b.y, s:b.s, wt:b.wt, max:b.max}))};
+  const R = BT.rec, us = [];
+  for (const u of BT.us){ if (u.hp <= 0) continue; if (!u.rid){ u.rid = ++R.n; R.meta[u.rid] = {t:u.t, team:u.team, look:u.look, chief:u.chief, outfit:u.outfit, boss:u.boss, scale:u.scale, ally:u.ally}; }
+    us.push([u.rid, Math.round(u.x*50)/50, Math.round(u.y*50)/50, u.dir, u.moving ? 1 : 0, Math.round(u.hp/u.max*100)/100, u.atkT > 0 ? 1 : 0]); }
+  R.frames.push({u:us, b:BT.bs.map(b => b.dead ? -1 : Math.round(b.hp)), p:BT.pct, s:BT.stars});
+}
+function startReplay(){
+  if (!LASTREP || !LASTREP.frames.length){ toast('No replay yet. Hold off a raid first!'); return; }
+  closeSheet(); REP = {r:LASTREP, t:0, speed:1, walk:{}}; mode = 'replay'; sel = null; $('#info').classList.add('hidden'); tickReplay(0); renderSides(true); banner('🎬 Replay');
+}
+function tickReplay(dt){
+  const R = REP.r, F = R.frames, ft = REP.t/.2, i = Math.min(F.length - 1, Math.floor(ft)), j = Math.min(F.length - 1, i + 1), k = ft - Math.floor(ft);
+  REP.t = Math.min(REP.t + dt*REP.speed, (F.length - 1)*.2); const a = F[i], b = F[j], nb = new Map(b.u.map(e => [e[0], e]));
+  const us = a.u.map(e => { const m = R.meta[e[0]], e2 = nb.get(e[0]) || e, x = e[1] + (e2[1] - e[1])*k, y = e[2] + (e2[2] - e[2])*k;
+    REP.walk[e[0]] = (REP.walk[e[0]] || 0) + (e[4] ? dt*REP.speed*9 : 0); const td = TD[m.t] || {}, mx = 100;
+    return {t:m.t, x, y, team:m.team, dir:e[3] || 1, moving:!!e[4], walk:REP.walk[e[0]], hp:e[5]*mx, max:mx, look:m.look, chief:m.chief, outfit:m.outfit, boss:m.boss, scale:m.scale, ally:m.ally, atkT:e[6] ? .15 : 0, flash:0, rage:0, slow:0, shield:0}; });
+  const bs = R.bs.map((q, n) => ({t:q.t, lv:q.lv, x:q.x, y:q.y, s:q.s, wt:q.wt, max:q.max, hp: a.b[n] < 0 ? 0 : a.b[n], dead: a.b[n] < 0, aim:-1, shot:0, hit:0, frozen:0}));
+  BT = {mode:'defend', replay:true, bs, us, ps:[], fx:[], zones:[], traps:[], lamps:[], finger:null, sel:null, night:false, boss:null, over:false, speed:1, age:hallLv(), pct:a.p, stars:a.s};
+  if (REP.lastSig !== i){ REP.lastSig = i; renderSides(); }
+}
+function replaySides(force){
+  const L = $('#side-l'), R = $('#side-r'), F = REP.r.frames, end = REP.t >= (F.length - 1)*.2 - .01, sec = Math.floor(REP.t), tot = Math.floor((F.length - 1)*.2);
+  L.innerHTML = `<div class="plank ${isPhone() ? 'pbar' : ''}"><${isPhone() ? 'span class="pi age"' : 'h3'}>🎬 Replay: raid on ${esc(REP.r.name || vName())}</${isPhone() ? 'span' : 'h3'}>${starHTML(BT.stars)}<div class="${isPhone() ? 'pi' : 'big'}" ${isPhone() ? '' : 'style="font-size:28px"'}>${BT.pct}%</div><div class="label">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} / ${Math.floor(tot/60)}:${String(tot%60).padStart(2,'0')}${end ? ' · the end' : ''}</div></div>`;
+  if (!force && R.dataset.rep === String(REP.speed) + end) return; R.dataset.rep = String(REP.speed) + end;
+  R.innerHTML = `<div class="plank label" style="text-align:center">Watch where the raiders came in, then add walls and towers there!</div><div class="row2"><button class="btn blue small" id="rp-spd">${REP.speed === 1 ? '⏩ ×2' : REP.speed === 2 ? '⏩ ×4' : '▶ ×1'}</button><button class="btn small" id="rp-again">⏮ Again</button></div><button class="btn gold small" id="rp-x">Back to the village</button>`;
+  $('#rp-spd').onclick = () => { REP.speed = REP.speed === 1 ? 2 : REP.speed === 2 ? 4 : 1; replaySides(true); };
+  $('#rp-again').onclick = () => { REP.t = 0; REP.walk = {}; replaySides(true); };
+  $('#rp-x').onclick = () => { mode = 'village'; BT = null; REP = null; R.dataset.rep = ''; renderSides(true); };
+}
+
+// ============================================================ friend raids
+let FRIENDV = null;
+async function friendRaid(text){
+  const t = String(text || '').trim(); if (!t){ toast('Paste your friend\'s code first.'); return; }
+  let d = null; try { d = await readCode(t); } catch(e) {} if (!d || !Array.isArray(d.b) || !d.b.some(b => b.t === 'hall')){ toast('That code did not work. Ask your friend to copy it again.'); return; }
+  const sh = !d.big ? SH + SH2 : d.big === 1 ? SH2 : 0, L = clamp((d.b.find(b => b.t === 'hall') || {lv:1}).lv, 1, MAXLV);
+  const bs = d.b.filter(b => BD[b.t]).map(b => ({t:b.t, lv:clamp(b.lv, 1, MAXLV), x:b.x + sh, y:b.y + sh, wt:b.wt}));
+  const g = genVillage(L, 777 + L), homes = bs.filter(b => b.t !== 'wall' && !BD[b.t].deco && !BD[b.t].trap);
+  const guards = homes.length ? g.guards.map((q, k) => { const b = homes[k % homes.length], sz = BD[b.t].s, a = k*2.3; return Object.assign({}, q, {x: clamp(b.x + sz/2 + Math.cos(a)*(sz/2 + .6), 1, COLS - 1), y: clamp(b.y + sz/2 + Math.sin(a)*(sz/2 + .6), 1, COLS - 1)}); }) : [];
+  FRIENDV = {bs, name: (d.vname || 'Your friend') + "'s village", L, loot: {g: 400*L*L, f: 400*L*L}, guards};
+  startRaid('friend', 0);
+}
+async function copyMyCode(btn){
+  let code = ''; try { code = await makeCode(S); } catch(e) {} if (!code) return;
+  try { await navigator.clipboard.writeText(code); btn.textContent = '✅ Copied! Send it to a friend'; } catch(e) { const ta = $('#fr-code'); if (ta){ ta.value = code; ta.select(); } btn.textContent = 'Copy the code from the box above'; }
+}
 
 // ==================================================================== tasks
 const campsBeaten = () => S.camp.filter(c => c && c.s > 0).length;
@@ -3321,6 +3427,7 @@ let lastL = '', lastR = '';
 const isPhone = () => document.documentElement.classList.contains('phone');
 function raidText(){ const s = Math.ceil((S.raidAt - Date.now())/1000); return s <= 0 ? 'now' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
 function renderSides(force){
+  if (mode === 'replay') return replaySides(force);
   const sl = sigL(), sr = sigR(); if (sl === lastL && sr === lastR && !force) return;
   const doR = force || sr !== lastR; lastL = sl; lastR = sr;
   const L = $('#side-l'), R = $('#side-r');
@@ -3387,7 +3494,7 @@ function renderSides(force){
 }
 let lastBB = 0; function layoutIfMoved(){ const L = $('#side-l').getBoundingClientRect().bottom, R = $('#side-r').getBoundingClientRect().top; if (Math.abs(L*1000+R - lastBB) > .5){ lastBB = L*1000+R; layout(); } }
 function paintMinis(root){
-  root.querySelectorAll('canvas[data-u]').forEach(c => { const g = c.getContext('2d'), k = c.dataset.u; g.clearRect(0,0,c.width,c.height); const td = TD[k] || {}; if (td.ride || td.machine || td.special){ const fly = k==='balloon' ? .66 : k==='dragonrider' ? .95 : k==='golem' ? .85 : 1; drawTroop(g, k, c.width*.5, c.height*.93, c.height*(td.machine ? .62 : .66)*fly, {team:'blue', dir:1, look:personLook(k.length*7)}); return; } if (c.dataset.pet) drawPet(g, c.dataset.pet, c.width*.68, c.height*.93, c.height*.6, {dir:-1}); drawPerson(g, td.draw || k, c.dataset.pet ? c.width*.4 : c.width*.48, c.height*.93, c.height*((td.draw||k)==='brute' ? .58 : isHero(k) ? .7 : .8), {team: td.look ? null : 'blue', look: td.look || personLook(k.length*7), dir:1}); });
+  root.querySelectorAll('canvas[data-u]').forEach(c => { const g = c.getContext('2d'), k = c.dataset.u; g.clearRect(0,0,c.width,c.height); const td = TD[k] || {}; if (td.ride || td.machine || td.special){ const fly = k==='balloon' ? .66 : k==='dragonrider' ? .95 : k==='golem' ? .85 : 1; drawTroop(g, k, c.width*.5, c.height*.93, c.height*(td.machine ? .62 : .66)*fly, {team:'blue', dir:1, look:personLook(k.length*7)}); return; } if (c.dataset.pet) drawPet(g, c.dataset.pet, c.width*.68, c.height*.93, c.height*.6, {dir:-1}); drawPerson(g, td.draw || k, c.dataset.pet ? c.width*.4 : c.width*.48, c.height*.93, c.height*((td.draw||k)==='brute' ? .58 : isHero(k) ? .7 : .8), {team: td.look ? null : 'blue', look: td.look || personLook(k.length*7), dir:1, outfit: isHero(k) && S.wear && OUTFITS[S.wear[k]]}); });
   root.querySelectorAll('canvas[data-v]').forEach(c => { const g = c.getContext('2d'), k = c.dataset.v; g.clearRect(0,0,c.width,c.height); drawPerson(g, k, c.width*.5, c.height*.93, c.height*.8, {look:personLook(k.length*11), dir:1}); });
   root.querySelectorAll('canvas[data-p]').forEach(c => { const g = c.getContext('2d'); g.clearRect(0,0,c.width,c.height); drawPotion(g, c.dataset.p, c.width/2, c.height/2, c.width*.9); });
   root.querySelectorAll('canvas[data-b]').forEach(c => { const g = c.getContext('2d'), t = c.dataset.b, s = BD[t].s, h = hgt(t), w = c.width, hh = c.height, tw = Math.min(w*.8/s, hh*.82/(s/2 + .6*h)), V = {tw, th:tw/2, zs:tw*.6, ox:w/2, oy:0}; V.oy = (hh - (s*tw/2 + .6*h*tw))/2 + .6*h*tw; g.clearRect(0,0,w,hh); drawBuilding(g, V, t, 1, 0, 0); });
@@ -3523,7 +3630,7 @@ function armySheet(){
     return `<div class="card"><canvas width="400" height="220" data-u="${t}"></canvas><h3>${d.n} <span class="label">× ${S.army[t]||0} · level ${lv}</span></h3><p>${d.d}</p><p class="label">Health ${Math.round(d.hp*m)} · Damage ${Math.round(d.dmg*m)} · Takes ${d.house} space</p>
       ${locked ? `<div class="lock">Needs Great Hall ${d.hall}</div>` : ''}<button class="btn small" data-t="${t}" ${locked || used + d.house > cp || S.f < trainCost(t) ? 'disabled' : ''}>Train · ${trainCost(t)} food${evOn('sale') ? ' 🏷️' : ''}</button>${upBtn}</div>`;
   }).join('')}
-    ${HKEYS.map(k => { const e = HEROES[k], lv = hl || 1; return `<div class="card"><canvas width="400" height="220" data-u="${k}" data-pet="${e.pet}"></canvas><h3>${TD[k].n} <span class="label">level ${lv}</span></h3><p>${e.d}</p><p class="label">Health ${Math.round(TD[k].hp*(1+.3*(lv-1)))} · Damage ${Math.round(TD[k].dmg*(1+.25*(lv-1)))} · Power: ${e.ab}</p><p class="label">🐾 Pet: ${e.pd}</p><p class="label">Ready for every battle. ${hl ? 'Upgrade the Hero Camp to make heroes stronger.' : 'Build a Hero Camp to make heroes stronger.'}</p></div>`; }).join('')}</div>
+    ${HKEYS.map(k => { const e = HEROES[k], lv = hl || 1; return `<div class="card"><canvas width="400" height="220" data-u="${k}" data-pet="${e.pet}"></canvas><h3>${TD[k].n} <span class="label">level ${lv}</span></h3><p>${e.d}</p><p class="label">Health ${Math.round(TD[k].hp*(1+.3*(lv-1)))} · Damage ${Math.round(TD[k].dmg*(1+.25*(lv-1)))} · Power: ${e.ab}</p><p class="label">🐾 Pet: ${e.pd}</p><p class="label">Ready for every battle. ${hl ? 'Upgrade the Hero Camp to make heroes stronger.' : 'Build a Hero Camp to make heroes stronger.'}</p><p class="label">👕 Outfit:</p><div class="row2" style="flex-wrap:wrap">${outfitBtns(k)}</div></div>`; }).join('')}</div>
     <h3 class="sec">Spells <span class="label" style="font-family:Nunito">${ml ? `${su} / ${sc} ready` : ''}</span></h3>
     ${ml ? '' : '<p class="label">Build a Spell Tower (Great Hall 2) to brew spells.</p>'}
     <div class="grid">${SPORDER.map(k => { const s = SP[k], locked = H_ < s.hall;
@@ -3532,6 +3639,7 @@ function armySheet(){
     <div class="grid">${Object.keys(PETS).map(k => { const e = PETS[k], have = S.pets && S.pets[k], locked = H_ < e.hall;
       return `<div class="card"><canvas width="400" height="220" data-pk="${k}"></canvas><h3>${e.ico} ${TD[k].n} ${have ? '<span class="label">· yours! ✅</span>' : ''}</h3><p>${e.d}</p><p class="label">Health ${Math.round(TD[k].hp*(1+.3*(H_-1)))} · Damage ${Math.round(TD[k].dmg*(1+.25*(H_-1)))}</p>${locked ? `<div class="lock">Needs Great Hall ${e.hall}</div>` : ''}${have ? '<button class="btn small" disabled>Adopted</button>' : `<button class="btn gold small" data-pa="${k}" ${locked || !afford(e.cost) ? 'disabled' : ''}>Adopt · ${costTxt(e.cost)}</button>`}</div>`; }).join('')}</div>`);
   paintMinis($('#sheetbody')); $('#sx').onclick = closeSheet;
+  $('#sheetbody').querySelectorAll('button[data-of]').forEach(b => b.onclick = () => wearOutfit(b.dataset.hk, b.dataset.of));
   $('#sheetbody').querySelectorAll('canvas[data-pk]').forEach(c => { const g = c.getContext('2d'); g.clearRect(0,0,c.width,c.height); const k = c.dataset.pk; drawPet(g, k, c.width*(k==='bear' ? .4 : .45), c.height*(k==='eagle' ? 1.18 : .93), c.height*(k==='bear' ? .62 : k==='eagle' ? .9 : .95), {dir:1}); });
   $('#sheetbody').querySelectorAll('button[data-pa]').forEach(b => b.onclick = () => { const k = b.dataset.pa, e = PETS[k]; if (!afford(e.cost) || hallLv() < e.hall) return; pay(e.cost); S.pets = S.pets || {}; S.pets[k] = 1; sfx('win'); banner('New pet!'); toast(`${e.ico} You adopted ${k==='eagle' ? 'an' : 'a'} ${TD[k].n.toLowerCase()}! It will follow your troops into battle.`); save(); renderSides(true); armySheet(); });
   $('#sheetbody').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { const t = b.dataset.t; if (S.f < trainCost(t) || armyUsed() + TD[t].house > armyCap()) return; S.f -= trainCost(t); S.army[t] = (S.army[t]||0) + 1; wkAdd('trained'); S.st.trained = (S.st.trained||0) + 1; sfx('click'); save(); renderSides(true); armySheet(); });
@@ -3999,6 +4107,11 @@ function raidSheet(){
       return `<div class="card"><canvas width="520" height="300" data-v2="${i}" style="height:140px"></canvas><h3>${esc(v.name)}</h3><p>${diff} · ${AGES[v.L].n}</p><p class="label">${c('tower')} towers · ${c('cannon')} cannons · ${c('mortar')} mortars${c('ballista') ? ` · ${c('ballista')} ballistas` : ''}${c('flame') ? ` · ${c('flame')} flame towers` : ''} · ${c('wall')} walls</p><p class="label">🛡️ ${v.guards.length} defending troops${v.guards.some(g => g.t==='hero') ? ' and a Captain' : ''}</p>
         <p><span style="color:var(--gold)">${fmt(v.loot.g)} gold</span> · <span style="color:var(--food)">${fmt(v.loot.f)} food</span> to win</p><button class="btn red small" data-i="${i}">Attack</button></div>`;
     }).join('')}</div><button class="btn small blue" id="reroll" style="margin-top:12px">Find other villages · 50 gold</button>`;
+  } else if (raidTab==='friend'){
+    body = `<div class="card"><h3>👫 Attack a friend's village</h3><p>Ask a friend to open <b>How to play</b> and tap <b>Copy save code</b>, then send it to you. Paste it here to attack a copy of their village. Their real village is not hurt, and nothing is taken from them!</p>
+      <textarea id="fr-code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="width:100%;height:80px;margin:6px 0;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste your friend's save code here"></textarea>
+      <div class="row2"><button class="btn red small" id="fr-go" style="width:auto">⚔️ Attack their village!</button></div></div>
+      <div class="card" style="margin-top:10px"><h3>📤 Share your village</h3><p>Copy your own code and send it to a friend so they can try to beat your village.</p><div class="row2"><button class="btn gold small" id="fr-copy" style="width:auto">Copy my village code</button></div></div>`;
   } else if (raidTab==='story'){
     const done = S.story || 0;
     body = `<p class="label" style="margin:0 0 10px">📖 Elder Bramble's tale: a wicked Dragon King wants to rule the whole valley. Play each chapter in order to stop him!</p><div class="foes">${STORY.map((ch, i) => { const open = done >= i, beat = done > i;
@@ -4010,12 +4123,13 @@ function raidSheet(){
       return `<div class="card"><canvas width="400" height="230" data-c="${i}" style="height:100px;${open?'':'filter:grayscale(1) brightness(.5)'}"></canvas><h3>${i+1}. ${esc(c.n)}</h3>${starHTML(st.s)}<p class="label">Hall level ${c.L}${st.p ? ` · best ${st.p}%` : ''}</p>${open ? `<button class="btn red small" data-k="${i}">${st.s===3 ? 'Replay' : 'Attack'}</button>` : '<div class="lock">Beat the camp before</div>'}</div>`;
     }).join('')}</div>`;
   }
-  openSheet(`<h2>Attack! <button class="btn small" id="sx">Close</button></h2><div class="tabs"><button class="btn small ${raidTab==='rivals'?'on':''}" id="tab-r">Rival villages</button><button class="btn small gold ${raidTab==='camps'?'on':''}" id="tab-c">Bandit camps · ${campsBeaten()}/12</button><button class="btn small purple ${raidTab==='story'?'on':''}" id="tab-s">📖 Story · ${Math.min(S.story||0, STORY.length)}/${STORY.length}</button></div>
+  openSheet(`<h2>Attack! <button class="btn small" id="sx">Close</button></h2><div class="tabs"><button class="btn small ${raidTab==='rivals'?'on':''}" id="tab-r">Rival villages</button><button class="btn small gold ${raidTab==='camps'?'on':''}" id="tab-c">Bandit camps · ${campsBeaten()}/12</button><button class="btn small purple ${raidTab==='story'?'on':''}" id="tab-s">📖 Story · ${Math.min(S.story||0, STORY.length)}/${STORY.length}</button><button class="btn small blue ${raidTab==='friend'?'on':''}" id="tab-f">👫 Friends</button></div>
     ${body}<p class="label" style="margin-top:12px">Your army: ${army}</p>`);
   $('#sheetbody').querySelectorAll('canvas[data-v2]').forEach(c => mini(c, genVillage(ts[+c.dataset.v2].L, ts[+c.dataset.v2].seed)));
   $('#sheetbody').querySelectorAll('canvas[data-c]').forEach(c => { const k = CAMPS[+c.dataset.c]; mini(c, genVillage(k.L, k.seed)); });
   $('#sx').onclick = closeSheet;
-  $('#tab-r').onclick = () => { raidTab = 'rivals'; raidSheet(); }; $('#tab-c').onclick = () => { raidTab = 'camps'; raidSheet(); }; $('#tab-s').onclick = () => { raidTab = 'story'; raidSheet(); };
+  $('#tab-r').onclick = () => { raidTab = 'rivals'; raidSheet(); }; $('#tab-c').onclick = () => { raidTab = 'camps'; raidSheet(); }; $('#tab-s').onclick = () => { raidTab = 'story'; raidSheet(); }; $('#tab-f').onclick = () => { raidTab = 'friend'; raidSheet(); };
+  { const fg = $('#fr-go'); if (fg) fg.onclick = () => friendRaid($('#fr-code').value); const fc = $('#fr-copy'); if (fc) fc.onclick = () => copyMyCode(fc); }
   $('#sheetbody').querySelectorAll('button[data-st]').forEach(b => b.onclick = () => startRaid('story', +b.dataset.st));
   { const rg = $('#rush-go'); if (rg) rg.onclick = () => startRaid('rush', 0); }
   $('#sheetbody').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => startRaid('rival', +b.dataset.i));
@@ -4037,7 +4151,7 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 48 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 49 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -4051,6 +4165,7 @@ function helpSheet(){
    <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Attack &amp; conquer</h3><p>Tap <b>Attack!</b> to open the World map. Villages all over the world are built and grow by themselves. Tap one and march your army there. Wreck its Great Hall and half the village to <b>conquer it</b>; then travel there to live in it and grow your empire. Watch out: raiders come from real villages on the map, and if they wreck the Great Hall and half of a village you own, they take it over. Find it on the map and win it back! Pirate ship bases sail around the sea too: they carry extra loot, and you can conquer one and live on board. The map also has bandit camps and quick raids. Send in your heroes, use their special powers, and cast spells. Wreck 50% for a star, the Great Hall for another, everything for three. Check <b>Tasks</b> for rewards!</p></div>
    <div class="card"><canvas width="400" height="220" data-u="dragonrider"></canvas><h3>Story, allies &amp; more</h3><p>📖 <b>Story:</b> tap Attack!, then Camps &amp; quick raids, then Story. Follow Elder Bramble's tale and beat the bosses: Crusher the T-rex and the Dragon King! 🤝 <b>Allies:</b> on the World map, tap a village and press Ally. Allies share their lands with you, help when raiders attack and share their harvest. 🌙 <b>Night:</b> every 12 minutes night falls. Towers can't see as far in the dark unless a Lantern is near, but holding off a night raid pays a bonus. 🎁 <b>Daily gifts, badges and events</b> are in Tasks. 🐾 <b>Pets:</b> adopt a wolf, an eagle or a bear in the Army menu. 🗺️ <b>Treasure maps:</b> win battles to find them, then dig up the secret island on the World map. 🏆 <b>Boss Rush:</b> finish the Story to fight both bosses back to back!</p></div>
    <div class="card"><canvas width="400" height="220" data-u="knight"></canvas><h3>Land, walls &amp; traps</h3><p>🏞️ Your land grows every 2 Great Hall levels, up to 40 × 40, and you can buy more in Build. 🧱 In Build, the Wall ring tool walls in your whole village in one tap, and Upgrade all walls does them all at once. Tap a wall to make it Spiked, Thick or a Gate, or tap any building and press Wall it in. 🕳️ Spike Traps and Bomb Traps hide in the grass and hurt raiders who step on them. 📦 Put decorations in the box when you need space. 🧙 Stuck? Press What should I build? and Elder Bramble will help.</p></div>
+   <div class="card"><canvas width="400" height="220" data-u="hero"></canvas><h3>Leagues, challenges &amp; more</h3><p>🏆 Win trophies to climb the leagues, from Bronze to Legend, with a prize each time you go up. 📅 Three new weekly challenges every Monday are in Tasks. 🎨 Village looks, 🎬 replays and your village's name are in Settings. 👕 Hero outfits are in Army. 👫 Attack a copy of a friend's village with their save code: tap Attack!, then Camps &amp; quick raids, then Friends.</p></div>
   </div>
   <div class="card" style="margin-top:12px"><h3>Music</h3><p>Background music plays in your village, on the World map and in battles. Turn it off or on here, or with the 🎵 button.</p><button class="btn small blue" id="h-mus" style="width:auto">${musicBtnText()}</button></div>
   <div class="card" style="margin-top:12px"><h3>Tutorial</h3><p>Elder Bramble can walk you through the game again, step by step. It also starts by itself when you start a new village.</p><button class="btn small gold" id="h-tut" style="width:auto">🧙 Play the tutorial</button></div>
@@ -4061,7 +4176,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 48 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 49 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -4136,6 +4251,7 @@ const up = e => {
   if (pinch){ if (ptrs.size < 2) pinch = null; drag = null; if (BT) BT.finger = null; return; }
   const d = drag; drag = null; if (!d) return;
   if (mode==='battle'){ if (BT){ const f = BT.finger; BT.finger = null; if (f && !f.n && !BT.over) deployAt(e.clientX, e.clientY); } return; }
+  if (mode==='replay') return;
   if (placing){ if (placing.t!=='wall' || placing.move) placeDrop(); return; }
   if (d.moved) return;
   const sx = e.clientX, sy = e.clientY;
@@ -4312,7 +4428,8 @@ function frame(now){
       else if (Date.now() >= warnAt){ warnAt = 0; startDefence(); }
     }
     renderSides();
-  } else if (BT){ for (let i=0;i<BT.speed;i++) tickBattle(dt); }
+  } else if (mode === 'replay') tickReplay(dt);
+  else if (BT){ for (let i=0;i<BT.speed;i++) tickBattle(dt); }
   DRAW_AGE = mode==='village' || !BT ? hallLv() : BT.age;
   cx.setTransform(DPR,0,0,DPR,0,0); view(); drawGround(); if (isSea()) drawSeaAmbient(); else { drawAmbient(); drawLandmarks(); }
   if (mode==='village') drawVillage(); else if (BT) drawBattle();
