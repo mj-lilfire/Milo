@@ -16,4 +16,6 @@ Open `index.html` in a browser to play. It is one single file: the 3D engine (th
 - **Bigger maps:** Small to Mega (up to 192×192), a Nations map of countries split by border rivers, with towns, ten map types including Great Lakes, Long Coast and Canyon Lands, and bases that sit on concrete compounds with lamps, fences, flags and vehicles.
 - **☢ Nuclear War mode:** both sides start with big bases and fast-charging nukes.
 
+- **Also:** 2 players on one iPad (taking turns), a Map Maker, cities to capture, ally orders, spies, stealth tanks, mines, pontoon bridges, a Tech Centre with upgrades and EMP, recon planes, supply drops, a smarter computer that makes beach landings and outposts, a battle story at the end, and a 3-mission World War campaign chapter.
+
 Press **❓ How to Play** in the game for the controls.
