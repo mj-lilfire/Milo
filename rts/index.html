@@ -142,6 +142,23 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--dim);text-transform:uppercase;le
 #superBar .btn{padding:0 7px;gap:3px}#superBar .btn span{font-size:12px}
 #superBar .btn.ready{background:#7a5a00;border-color:var(--gold);animation:pulse 1s infinite}
 #superBar .btn.on{background:#7a1d1d;border-color:var(--bad)}
+#bTurn span{font-variant-numeric:tabular-nums}
+#endStory{text-align:left;max-height:30vh;overflow:auto;margin:0 0 10px}
+#endStory .mvp{background:var(--ui2);border-radius:10px;padding:8px;margin-bottom:6px;text-align:center}
+#endStory .sth{font-weight:800;margin:6px 0 2px}
+#endStory .st{font-size:14px;padding:2px 0}#endStory .st b{display:inline-block;width:46px;color:var(--dim);font-weight:600}
+#scrEditor{position:fixed;inset:0;z-index:20;background:#0b1220;display:flex;flex-direction:column;gap:6px;padding:calc(var(--sat) + 6px) calc(var(--sar) + 6px) 8px calc(var(--sal) + 6px)}
+.ed-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ed-bar input,.ed-bar select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--ui2);color:var(--txt);font:inherit;padding:0 10px;min-width:0}
+.ed-bar input{flex:1 1 140px}
+.ed-tools{display:flex;gap:4px;flex-wrap:wrap}
+.ed-tools .btn.on,.ed-bar .btn.on{background:#1f5f8f;border-color:var(--acc)}
+.ed-sep{width:10px}
+.ed-main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#edC{max-width:100%;max-height:100%;aspect-ratio:1/1;touch-action:none;border-radius:8px;image-rendering:pixelated;background:#000;box-shadow:0 4px 20px #000a}
+.edm{display:inline-flex;gap:2px}
+#edMaps{max-height:96px;overflow:auto}
+@media (max-width:700px){.ed-tools .btn .lbl{display:none}}
 #superPick{position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(var(--sat) + 56px);width:min(92vw,380px);max-height:60vh;overflow:auto;background:rgba(14,22,38,.96);border:2px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 24px #000c}
 .sp-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;padding:2px 4px}
 .sp-h button{background:none;border:0;font-size:18px;cursor:pointer}
@@ -215,6 +232,8 @@ body.sideOpen #tut{margin-left:-106px}
   <div class="chip" id="powerChip" title="Power">⚡<div id="powerBar"><div id="powerFill"></div></div></div>
   <button class="btn hidden" id="bSuper" title="Super weapon"></button>
   <div id="superBar"></div>
+  <button class="btn hidden" id="bAlly" title="Orders for your ally">🤝</button>
+  <button class="btn hidden" id="bTurn" title="End your turn"></button>
   <div class="spacer"></div>
   <button class="btn" id="bMode" title="Finger drag: pan the map or draw a selection box">✋<span class="lbl">Pan</span></button>
   <button class="btn" id="bArmy" title="Select whole army">⚔<span class="lbl">Army</span></button>
@@ -238,12 +257,37 @@ body.sideOpen #tut{margin-left:-106px}
   <button class="btn" id="bStop">■ <span class="lbl">Stop</span></button>
   <button class="btn hidden" id="bRepair">🔧 <span class="lbl">Repair</span></button>
   <button class="btn hidden" id="bSell">💰 <span class="lbl">Sell</span></button>
+  <button class="btn hidden" id="bResearch">🔬 <span class="lbl">Research</span></button>
+  <button class="btn hidden" id="bMines">💣 <span class="lbl">Mines</span></button>
   <button class="btn hidden" id="bUnload">⬇ <span class="lbl">Unload</span></button>
   <button class="btn hidden" id="bDeploy">🏗 <span class="lbl">Deploy</span></button>
   <button class="btn hidden" id="bMain">⭐ <span class="lbl">Main</span></button>
   <button class="btn" id="bDesel">✕</button>
 </div>
 
+<div id="scrPass" class="screen hidden" style="background:#05080f">
+  <div class="card">
+    <h1 class="title" id="passTitle" style="font-size:40px">Player 1's turn!</h1>
+    <div class="sub" id="passMsg"></div>
+    <button class="big go" id="bPassGo">✋ I'm ready!</button>
+  </div>
+</div>
+<div id="scrEditor" class="hidden">
+  <div class="ed-bar">
+    <button class="btn" id="edBack">◀</button>
+    <input id="edName" maxlength="24" placeholder="Name your map">
+    <select id="edSize"><option value="64">Small</option><option value="80">Medium</option><option value="104" selected>Large</option><option value="128">Huge</option><option value="160">Giant</option><option value="192">Mega</option></select>
+    <button class="btn" id="edRandom" title="Start from a random map">🎲</button>
+    <button class="btn" id="edClear" title="Clear">🧹</button>
+    <button class="btn" id="edUndo" title="Undo">↶</button>
+    <button class="btn" id="edSave">💾<span class="lbl">Save</span></button>
+    <button class="btn go" id="edPlay">▶<span class="lbl">Play</span></button>
+    <small id="edInfo"></small>
+  </div>
+  <div class="ed-tools" id="edTools"></div>
+  <div class="ed-main"><canvas id="edC" width="10" height="10"></canvas></div>
+  <div class="ed-bar" id="edMaps"></div>
+</div>
 <div id="scrTitle" class="screen">
   <div class="card">
     <h1 class="title gameName">STEEL STORM</h1>
@@ -253,6 +297,7 @@ body.sideOpen #tut{margin-left:-106px}
     <button class="big go" id="bCampaign">🎖 Campaign</button>
     <button class="big" id="bSkirmish">⚔ Skirmish</button>
     <button class="big nukebtn" id="bNukeWar">☢ Nuclear War</button>
+    <button class="big" id="bEditor">🎨 Map Maker</button>
     <div class="row">
       <button class="big" style="flex:1" id="bHow">❓ How to Play</button>
       <button class="big" style="flex:1" id="bCredits">⭐ Credits</button>
@@ -334,6 +379,7 @@ body.sideOpen #tut{margin-left:-106px}
     <h1 class="title" id="endTitle">VICTORY!</h1>
     <div class="sub" id="endMsg"></div>
     <div id="endStats"></div>
+    <div id="endStory"></div>
     <button class="big go hidden" id="bNext">▶ Next Mission</button>
     <button class="big go" id="bAgain">⟲ Play Again</button>
     <button class="big" id="bEndMenu">☰ Main Menu</button>
@@ -374,6 +420,15 @@ body.sideOpen #tut{margin-left:-106px}
       <div><b>🚐 Transports</b>Pick soldiers or tanks, then tap your Hover Transport, Landing Hovercraft or Sky Hauler: they climb aboard. Drive it over the water, then press ⬇ Unload next to land.</div>
       <div><b>🏗 Outposts</b>Build an Outpost Truck at the War Factory, drive it anywhere and press 🏗 Deploy. Now you can build a whole new base there!</div>
       <div><b>🏭 More factories = faster</b>Every Barracks, War Factory, Airfield and Naval Yard builds at the same time. Have two airfields? Two jets get built together! Press ⭐ Main to pick where units come out first.</div>
+      <div><b>👫 2 Players</b>In Skirmish pick <i>2 Players</i>. You take turns of 45 seconds on the same iPad. When the screen says so, pass the iPad — no peeking! Tap the ⏱ timer to end your turn early.</div>
+      <div><b>🎨 Map Maker</b>Paint your own maps with land, sea, trees, roads, crystals, cities and bases. Mirror keeps it fair for both sides. Press ▶ Play to fight on it!</div>
+      <div><b>🏙 Cities</b>Stand next to a city with soldiers or tanks to capture it. Cities pay you money and let you see around them. On the Nations map, capture capitals to win whole countries!</div>
+      <div><b>🤝 Ally orders</b>Tap 🤝 at the top to tell your ally to attack with you, defend your base, capture cities or send you money.</div>
+      <div><b>🕶 Spies &amp; stealth</b>Spies and stealth tanks are invisible to the enemy. Send a Spy into a Refinery to steal money, a Power Plant to switch off their power, or a factory to steal plans.</div>
+      <div><b>💣 Mines &amp; pontoons</b>Pick an Engineer and press 💣 to hide mines. Tap the water with an Engineer to build a pontoon bridge across a river (500).</div>
+      <div><b>🔬 Tech Centre</b>Tap your Tech Centre and press 🔬 Research for upgrades: armour, sharper guns, faster building, turbo engines and better drills. It also fires an ⚡ EMP!</div>
+      <div><b>🛩 Support powers</b>Your Radar calls a 🛩 Recon Plane to see an area, and your HQ calls a 📦 Supply Drop with 1500 credits.</div>
+      <div><b>📜 Battle story</b>At the end of each battle you see your best unit and the story of the big moments.</div>
       <div><b>🤝 Allies</b>In Skirmish pick <i>Armies &amp; allies</i>: team up with a GREEN computer friend, or fight 2 or 3 enemy armies at once. Your ally shares what it sees, and you win when every enemy army is gone.</div>
       <div><b>🛢 Oil Derricks</b>Grey Oil Derricks give 30 credits every 3 seconds. Send an Engineer into one to make it yours!</div>
       <div><b>⚓ Navy</b>Every base has its own harbour. Build a Naval Yard on the water to make patrol boats, destroyers, big cruisers and submarines. Pick “Lots of sea” in Skirmish for sea battles!</div>
@@ -863,15 +918,18 @@ function genMap(opts) {
   if (W >= 96 && type !== 'islands') dSpots.push(P(-halfLen * .45, -W * .32), P(halfLen * .2, W * .36));
   for (const [x, y] of dSpots.slice(0, W >= 96 ? 4 : W >= 64 ? 2 : 1)) { const sp = spotNear(clamp(x, 2, W - 4), clamp(y, 2, H - 4), 2, 2, 7); if (sp) { claim(sp[0], sp[1], 2, 2); derricks.push(sp, [W - sp[0] - 2, H - sp[1] - 2]); } }
   const addDecor = (type_, x, y, w, h, rot) => { claim(x, y, w, h); decor.push([type_, x, y, w, h, rot]); decor.push([type_, W - x - w, H - y - h, w, h, rot + Math.PI]); };
-  // villages
+  // villages (each village and town is a city you can capture)
+  const cityPts = [];
   for (let v = 0; v < (W >= 100 ? 4 : W >= 64 ? 2 : 1); v++) {
     const c = P((r() - .5) * halfLen * .9, (r() < .5 ? -1 : 1) * W * (.15 + r() * .2));
+    cityPts.push([c[0], c[1], 0]);
     for (let k = 0; k < 5; k++) { const sp = spotNear(c[0] + ((r() * 7) | 0) - 3, c[1] + ((r() * 7) | 0) - 3, 1, 1, 4); if (sp) addDecor(r() < .8 ? 'house' : 'barn', sp[0], sp[1], 1, 1, ((r() * 4) | 0) * Math.PI / 2); }
   }
   // lighthouses on the coast
   // a town with flats and tall towers on big maps (and a capital city in every country on the Nations map)
   const towns = type === 'countries' ? NATUV.map(q => P(q[0], q[1])) : W >= 88 ? [-1, 1].map(side => P((r() - .5) * halfLen * .5, side * W * .33)) : [];
   for (const c of towns) {
+    cityPts.push([c[0], c[1], 1]);
     for (let k = 0; k < (type === 'countries' ? 11 : 7); k++) { const big = k < 4, sp = spotNear(c[0] + ((r() * 9) | 0) - 4, c[1] + ((r() * 9) | 0) - 4, big ? 2 : 1, big ? 2 : 1, 5); if (sp) addDecor(big ? 'block' : k === 4 ? 'tower' : 'shop', sp[0], sp[1], big ? 2 : 1, big ? 2 : 1, ((r() * 4) | 0) * Math.PI / 2); }
   }
   for (let k = 0, tries = 0; k < (W >= 100 ? 4 : 2) && tries < 400; tries++) {
@@ -886,7 +944,14 @@ function genMap(opts) {
     const sp = spotNear(x, y, 1, 1, 0); if (!sp) continue;
     addDecor(['wreck', 'ruin', 'tanks', 'wreck'][k % 4], x, y, 1, 1, r() * TAU); k++;
   }
-  return { W, H, ter, ore, oreMax: Float32Array.from(ore), starts, seed, type, biome, derricks, decor };
+  // only keep cities that ended up with houses next to them, with a mirrored twin for fairness
+  const cities = [];
+  for (const [x, y, big] of cityPts) for (const [px, py] of [[x, y], [W - 1 - x, H - 1 - y]]) {
+    if (cities.some(c => Math.hypot(c[0] - px, c[1] - py) < 6)) continue;
+    if (!decor.some(d => Math.hypot(d[1] - px, d[2] - py) < 6)) continue;
+    cities.push([px, py, big]);
+  }
+  return { W, H, ter, ore, oreMax: Float32Array.from(ore), starts, seed, type, biome, derricks, decor, cities, nations: type === 'countries' ? NAT : null };
 }
 
 // Dijkstra/A* with per-tile costs (used for building roads)
@@ -2624,7 +2689,7 @@ function aiNextBuilding(ai) {
 }
 function aiPickUnit(ai, cat) {
   const team = ai.team, fac = G.teams[team].faction;
-  const opts = Object.values(UNITS).filter(d => !d.transport && !d.deploy && fitsFaction(d, team) && unitCat(d) === cat && !d.harvester && !d.engineer && !d.hidden && !unitLock(team, d.key));
+  const opts = Object.values(UNITS).filter(d => !d.transport && !d.deploy && !d.spy && fitsFaction(d, team) && unitCat(d) === cat && !d.harvester && !d.engineer && !d.hidden && !unitLock(team, d.key));
   if (!opts.length) return null;
   // weights: a nice mix
   const wts = opts.map(d => d.superw ? (G.mode === 'nuke' ? 2 : .4) : d.weapon && d.weapon.kind === 'arty' ? 1 : d.armor === 'heavy' ? 3 : d.inf ? (d.weapon.kind === 'rocket' ? 2 : 3) : 2);
@@ -3482,7 +3547,7 @@ function startMission(idx) {
 };
 function launchMission(idx) {
   const m = CAMPAIGN[idx];
-  newGame({ seed: m.seed, faction: 'azure', enemyFaction: 'crimson', w: m.size, h: m.size, credits: m.credits, type: m.map, biome: m.biome, weather: m.weather });
+  newGame({ seed: m.seed, faction: 'azure', enemyFaction: 'crimson', w: m.size, h: m.size, credits: m.credits, type: m.map, biome: m.biome, weather: m.weather, lineup: m.lineup, players: m.lineup ? m.lineup.length : 2 });
   G.mode = 'campaign'; G.mission = { idx, def: m, hint: 0 };
   G.opts = { faction: 'azure' };
   showGameUI();
@@ -5046,7 +5111,7 @@ function saveGame() {
       nextId: G.nextId, teams: G.teams, time: G.time, mode: G.mode, opts: G.opts,
       ais: G.ais.map(a => Object.assign({}, a, { wave: [...a.wave], defenders: [...(a.defenders || [])] })),
       mission: G.mission ? { idx: G.mission.idx, hint: G.mission.hint } : null,
-      objTarget: G.objTarget, superSpeed: G.superSpeed, aiSpeed: G.aiSpeed, aiSuperMul: G.aiSuperMul, cheatFast: G.cheatFast, noFog: G.noFog, weather: G.weather, broken: G.broken, charges: G.charges,
+      objTarget: G.objTarget, superSpeed: G.superSpeed, aiSpeed: G.aiSpeed, aiSuperMul: G.aiSuperMul, cheatFast: G.cheatFast, noFog: G.noFog, weather: G.weather, broken: G.broken, charges: G.charges, cities: G.cities, nations: G.nations, mines: G.mines, story: G.story, hot: G.hot, reveals: G.reveals, best: G.best, mapName: G.mapName, allyCmd: G.allyCmd,
       cam: { x: cam.x, y: cam.y, z: cam.z }, savedAt: Date.now(),
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(d));
@@ -5063,7 +5128,7 @@ function resumeGame() {
     block: new Uint8Array(W * H), occ: new Int32Array(W * H),
     units: [], buildings: [], rubble: d.rubble || [], rad: d.rad || [], storms: d.storms || [], superMarks: d.superMarks || [], pings: [], proj: d.proj || [], fx: [], decals: [], byId: new Map(),
     nextId: d.nextId, teams: d.teams, ais: [], time: d.time, sel: new Set(), over: false, paused: false, mode: d.mode, opts: d.opts,
-    objTarget: d.objTarget, superSpeed: d.superSpeed, aiSpeed: d.aiSpeed, aiSuperMul: d.aiSuperMul, cheatFast: d.cheatFast, noFog: d.noFog, weather: d.weather || 'clear', broken: d.broken || [], charges: d.charges || [],
+    objTarget: d.objTarget, superSpeed: d.superSpeed, aiSpeed: d.aiSpeed, aiSuperMul: d.aiSuperMul, cheatFast: d.cheatFast, noFog: d.noFog, weather: d.weather || 'clear', broken: d.broken || [], charges: d.charges || [], cities: d.cities || [], nations: d.nations || null, mines: d.mines || [], story: d.story || [], hot: d.hot || null, reveals: d.reveals || [], best: d.best || null, mapName: d.mapName || null, allyCmd: d.allyCmd || null,
   };
   G.neutral = d.teams.findIndex(t => t.faction === 'neutral'); if (G.neutral < 0) G.neutral = d.teams.length;
   for (let i = 0; i < W * H; i++) G.block[i] = TER_BLOCK[G.ter[i]];
@@ -5085,13 +5150,14 @@ function resumeGame() {
   updatePower(); updateVision();
   if (G.mission) { $('#obj').classList.remove('hidden'); updateObjective(); }
   toast('💾 Welcome back! Your battle carries on.', 3000);
+  if (G.hot) showPass(G.hot.cur);
   return true;
 }
 function refreshContinue() {
   const d = loadSave(), b = $('#bContinue');
   b.classList.toggle('hidden', !d);
   if (!d) return;
-  const what = d.mission ? `Mission ${d.mission.idx + 1}: ${CAMPAIGN[d.mission.idx].title}` : d.mode === 'nuke' ? '☢ Nuclear War' : `${(MAP_TYPES[d.mapType] || {}).name || 'Skirmish'}`;
+  const what = d.mission ? `Mission ${d.mission.idx + 1}: ${CAMPAIGN[d.mission.idx].title}` : d.mode === 'nuke' ? '☢ Nuclear War' : `${(MAP_TYPES[d.mapType] || {}).name || (d.mapType === 'custom' ? '🎨 My Map' : 'Skirmish')}`;
   b.innerHTML = `▶ Continue Battle<small>${what} · ${fmtTime(d.time)}</small>`;
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
@@ -5511,9 +5577,11 @@ function boardOrder(units, tr) {
   if (!riders.length) return false;
   let free = tr.def.transport - cargoSeats(tr), n = 0;
   for (const u of riders) { if (seatsOf(u) > free) continue; free -= seatsOf(u); u.order = { type: 'board', target: tr.id }; u.path = null; u.target = 0; u.boardT = 0; n++; }
-  if (n) { marker(tr.x, tr.y, '#7dffa8'); sfx('move'); toast(`🚐 ${n} unit${n > 1 ? 's' : ''} getting on board`, 1800); }
-  else { toast('🚐 It is full!'); sfx('error'); }
-  if (n < riders.length && n) toast('Some units did not fit 😅', 2000);
+  if (riders[0].team === 0) {
+    if (n) { marker(tr.x, tr.y, '#7dffa8'); sfx('move'); toast(`🚐 ${n} unit${n > 1 ? 's' : ''} getting on board`, 1800); }
+    else { toast('🚐 It is full!'); sfx('error'); }
+    if (n < riders.length && n) toast('Some units did not fit 😅', 2000);
+  }
   return true;
 }
 function boardNow(u, tr) {
@@ -5743,6 +5811,722 @@ bldModel = function (k, key, P) {
   dressBld(k, 'barracks', P);
 };
 
+// ================================================================ BATCH 5: cities & countries, ally orders, smarter computer, spies, stealth,
+// mines, pontoon bridges, support powers, Tech Centre, battle story, auto graphics, more medals
+MEDALS.push(
+  ['transporter', '🚐', 'Taxi Driver', 'Carry 50 units in transports.'],
+  ['outposts', '🏗', 'Explorer', 'Deploy 3 Outposts.'],
+  ['allnukes', '🔥', 'Doomsday', 'Launch 2 or more nukes at once.'],
+  ['mega', '🌍', 'World Conqueror', 'Win on a Giant or Mega map.'],
+  ['spy', '🕶', 'Master Spy', 'Sneak a Spy into an enemy building.'],
+  ['mayor', '🏙', 'City Mayor', 'Capture 5 cities.'],
+  ['scientist', '🔬', 'Scientist', 'Research all 5 upgrades in one battle.'],
+  ['pontoon', '🌉', 'Pontoon Pro', 'Build a pontoon bridge with an Engineer.'],
+  ['minefield', '💣', 'Minefield', 'Destroy 5 enemies with mines.'],
+  ['friends', '👫', 'Best Friends', 'Finish a 2 player game.'],
+);
+// ---------------------------------------------------------------- battle story
+function storyAdd(icon, text) { if (!G) return; G.story = G.story || []; G.story.push({ t: G.time, icon, text }); if (G.story.length > 60) G.story.shift(); }
+const who = team => team === 0 ? 'You' : isAlly(0, team) ? 'Your ally' : (G.teams[team] && G.teams[team].label) || 'The enemy';
+const _medal5 = medal;
+medal = function (id) { const had = store.get('medals', {})[id]; _medal5(id); if (!had && G) { const m = MEDALS.find(x => x[0] === id); if (m) storyAdd('🏅', `Medal: ${m[2]}`); } };
+const _addKill5 = addKill;
+addKill = function (killer) {
+  _addKill5(killer);
+  if (killer && killer.kind === 'unit' && killer.team === 0 && !killer.dead && (!G.best || killer.kills > G.best.kills)) G.best = { name: killer.def.name, kills: killer.kills, rank: killer.rank || 0 };
+  if (killer && killer.kind === 'unit' && killer.rank === 3 && !killer.storied) { killer.storied = true; storyAdd('⭐', `${killer.team === 0 ? 'Your' : who(killer.team) + "'s"} ${killer.def.name} became a 3-star hero`); }
+};
+const _killBuilding5 = killBuilding;
+killBuilding = function (b) { if (b.type === 'hq') storyAdd('🏚', `${who(b.team) === 'You' ? 'Your' : who(b.team) + "'s"} HQ was destroyed`); return _killBuilding5(b); };
+const _endGame5 = endGame;
+endGame = function (win, msg) {
+  if (G && !G.over) {
+    if (win && G.W >= 160 && G.mode !== 'training') medal('mega');
+    if (G.hot) medal('friends');
+    storyAdd(win ? '🏆' : '💥', win ? 'Victory!' : 'Defeat');
+  }
+  const hot = G && G.hot ? { cur: G.hot.cur } : null;
+  _endGame5(win, msg);
+  setTimeout(() => {
+    if (!G) return;
+    if (hot) {
+      const winner = win ? hot.cur : 3 - hot.cur;
+      $('#endTitle').textContent = `🏆 PLAYER ${winner} WINS!`; $('#endTitle').className = 'title win';
+      $('#endMsg').textContent = `Great battle! Player ${winner} beat Player ${3 - winner}. Rematch?`;
+    }
+    const st = (G.story || []).slice(-10);
+    $('#endStory').innerHTML = (G.best ? `<div class="mvp">⭐ Best unit: <b>${G.best.name}</b> with ${G.best.kills} kills</div>` : '') +
+      (st.length ? '<div class="sth">📜 Battle story</div>' + st.map(e => `<div class="st"><b>${fmtTime(e.t)}</b>${e.icon} ${e.text}</div>`).join('') : '');
+  }, 1850);
+};
+
+// ---------------------------------------------------------------- cities and countries
+const CITY_NAMES = ['Ironvale', 'Sunport', 'Frostholm', 'Redrock', 'Bluewater', 'Stonebridge', 'Pinehurst', 'Goldcrest', 'Stormhaven', 'Oakridge', 'Silverlake', 'Eagle Point', 'Westmarch', 'Copperton', 'Highmoor', 'Kingsbay', 'Ashford', 'Brightwater', 'Cloudpeak', 'Dragonford', 'Elmstead', 'Foxhollow', 'Glimmerton', 'Harbourne'];
+let lastMap = null;
+const _genMap5 = genMap;
+genMap = function (opts) {
+  const m = typeof opts.type === 'string' && opts.type.startsWith('custom:') ? customMap(opts) : _genMap5(opts);
+  lastMap = m; return m;
+};
+const _newGame5 = newGame;
+newGame = function (opts) {
+  const g = _newGame5(opts);
+  const m = lastMap || {};
+  const R = rng((G.seed || 1) * 13 + 5), names = CITY_NAMES.slice().sort(() => R() - .5);
+  G.cities = (m.cities || []).map(([x, y, big], i) => ({ x: x + .5, y: y + .5, big: !!big, name: names[i % names.length], owner: -1, cap: -1, prog: 0 }));
+  G.nations = m.nations || null; G.natMap = null;
+  G.mapName = m.name || null;
+  G.story = []; G.best = null; G.mines = []; G.reveals = []; G.hot = null;
+  storyAdd('🚩', 'The battle began');
+  return g;
+};
+function cityOwnerColor(c) { return c.owner >= 0 && G.teams[c.owner] ? (c.owner === 0 ? G.teams[0].light : G.teams[c.owner].color) : '#d8d8d8'; }
+function updateCities(dt) {
+  if (!G.cities || !G.cities.length) return;
+  G.cityT = (G.cityT || 0) - dt; if (G.cityT > 0) return; G.cityT = .5;
+  for (const c of G.cities) {
+    const cx = c.x * T, cy = c.y * T, here = new Map();
+    for (const u of G.units) { if (u.dead || u.def.air || u.def.naval || u.def.harvester || u.def.flyby || u.team === G.neutral || u.para > 0) continue; if (Math.abs(u.x - cx) < T * 3.5 && Math.abs(u.y - cy) < T * 3.5) here.set(u.team, (here.get(u.team) || 0) + 1); }
+    const sides = new Set([...here.keys()].map(t => G.teams[t].ally));
+    if (sides.size === 1) {
+      let best = -1, bn = 0; for (const [t, n] of here) if (n > bn) { bn = n; best = t; }
+      if (c.owner >= 0 && !isEnemy(best, c.owner)) { c.prog = 0; c.cap = -1; continue; }   // already ours or a friend's
+      if (c.cap !== best) { c.cap = best; c.prog = 0; }
+      c.prog += .5 / (c.big ? 10 : 7) * Math.min(2, .7 + bn * .3);
+      if (c.prog >= 1) {
+        c.owner = best; c.prog = 0; c.cap = -1;
+        storyAdd('🏙', `${who(best)} captured ${c.name}`);
+        if (best === 0) { toast(`🏙 You captured ${c.name}!`, 3000); say('City captured'); sfx('built'); if (lifeStat('cities') >= 5) medal('mayor'); }
+        else if (isEnemy(0, best) && c.wasOurs) toast(`⚠ The enemy took ${c.name}!`, 3000);
+        c.wasOurs = best === 0;
+      }
+    } else if (!sides.size) c.prog = Math.max(0, c.prog - .02);
+  }
+  // owned cities pay taxes
+  G.cityPay = (G.cityPay || 0) + .5;
+  if (G.cityPay >= 3) { G.cityPay = 0; for (const c of G.cities) if (c.owner >= 0 && G.teams[c.owner]) { const t = G.teams[c.owner], amt = c.big ? 25 : 15; t.credits += amt; t.earned = (t.earned || 0) + amt; } }
+}
+function natOwner(k) {
+  const [sx, sy] = G.nations[k];
+  if (k < G.starts.length && G.teams[k] && k !== G.neutral && !G.teams[k].out) return k;
+  let best = null, bd = 1e9; for (const c of G.cities) { const d = Math.hypot(c.x - sx, c.y - sy); if (d < bd) { bd = d; best = c; } }
+  return best && bd < 8 ? best.owner : -1;
+}
+let natCanvas = null, natSig = '';
+function natOverlay() {
+  if (!G.nations) return null;
+  if (!G.natMap) {
+    G.natMap = new Uint8Array(G.W * G.H);
+    for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) { let bk = 0, bd = 1e9; G.nations.forEach(([qx, qy], k) => { const d = (x - qx) ** 2 + (y - qy) ** 2; if (d < bd) { bd = d; bk = k; } }); G.natMap[y * G.W + x] = bk; }
+    natSig = '';
+  }
+  const owners = G.nations.map((_, k) => natOwner(k)), sig = owners.join(',') + G.teams.map(t => t.color).join('');
+  if (sig !== natSig || !natCanvas) {
+    natSig = sig; natCanvas = natCanvas || document.createElement('canvas'); natCanvas.width = G.W; natCanvas.height = G.H;
+    const g = natCanvas.getContext('2d'), img = g.createImageData(G.W, G.H);
+    const cols = owners.map(o => { if (o < 0) return [0, 0, 0, 0]; const h = (o === 0 ? G.teams[0].light : G.teams[o].color).replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 90]; });
+    for (let i = 0; i < G.W * G.H; i++) { if (G.ter[i] === TER.WATER) continue; const c = cols[G.natMap[i]]; img.data.set(c, i * 4); }
+    g.putImageData(img, 0, 0);
+  }
+  return natCanvas;
+}
+const _updateMini5 = updateMini;
+updateMini = function () {
+  _updateMini5();
+  if (!G || $('#mini').classList.contains('hidden')) return;
+  const c = $('#miniC'), g = c.getContext('2d'), S = c.width / Math.max(G.W, G.H), ox = (c.width - G.W * S) / 2, oy = (c.height - G.H * S) / 2;
+  const nc = natOverlay(); if (nc) { g.imageSmoothingEnabled = false; g.drawImage(nc, ox, oy, G.W * S, G.H * S); }
+  for (const ct of G.cities || []) { g.fillStyle = cityOwnerColor(ct); g.strokeStyle = '#000'; g.lineWidth = 1; g.beginPath(); g.arc(ox + ct.x * S, oy + ct.y * S, ct.big ? 4 : 3, 0, TAU); g.fill(); g.stroke(); }
+};
+
+// ---------------------------------------------------------------- more things drawn over the 3D view
+const _renderOverlay5 = renderOverlay;
+renderOverlay = function () {
+  _renderOverlay5();
+  if (!G || !R3.ready || !R3.scene) return;
+  const g = ctx; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const c of G.cities || []) {
+    const px = c.x * T, py = c.y * T; if (!isBuildingSeen({ team: -5, tx: Math.floor(c.x), ty: Math.floor(c.y), w: 1, h: 1 })) continue;
+    g.strokeStyle = cityOwnerColor(c); g.lineWidth = 3; g.setLineDash([8, 6]); groundCircle(g, px, py, 3.5, .05, 40); g.stroke(); g.setLineDash([]);
+    const p = projPx(px, py, 1.6); if (p[2] > 1) continue;
+    g.font = 'bold 13px system-ui'; g.textAlign = 'center';
+    const label = `${c.owner < 0 ? '🏳' : c.owner === 0 ? '🚩' : isAlly(0, c.owner) ? '🤝' : '⚑'} ${c.name}`;
+    g.fillStyle = '#000b'; g.fillText(label, p[0] + 1, p[1] + 1); g.fillStyle = cityOwnerColor(c); g.fillText(label, p[0], p[1]);
+    if (c.cap >= 0 && c.prog > 0) { g.fillStyle = '#000a'; g.fillRect(p[0] - 30, p[1] + 5, 60, 6); g.fillStyle = c.cap === 0 ? '#7dffa8' : G.teams[c.cap].color; g.fillRect(p[0] - 30, p[1] + 5, 60 * c.prog, 6); }
+  }
+  // our own mines
+  for (const m of G.mines || []) { if (m.team !== 0 && !isAlly(0, m.team)) continue; const p = projPx(m.x, m.y, .05); if (p[2] > 1) continue; g.fillStyle = '#222'; g.beginPath(); g.arc(p[0], p[1], 4, 0, TAU); g.fill(); g.fillStyle = '#ff4040'; g.fillRect(p[0] - 1, p[1] - 1, 2, 2); }
+  g.font = '14px system-ui'; g.textAlign = 'center';
+  for (const u of G.units) {
+    if (u.dead) continue;
+    const ic = u.stunT > 0 ? '⚡' : u.team === 0 && u.def.stealth ? '👻' : null;
+    if (!ic || (u.team !== 0 && !isVisibleTo(u, 0))) continue;
+    const p = projPx(u.x, u.y, unitTop(u) + .3); if (p[2] < 1) g.fillText(ic, p[0], p[1]);
+  }
+  for (const b of G.buildings) if (!b.dead && b.empT > 0 && isBuildingSeen(b)) { const p = projPx(b.x, b.y, bldHeight(b.type) + .5); if (p[2] < 1) { g.font = '18px system-ui'; g.fillText('⚡', p[0], p[1]); } }
+};
+
+// ---------------------------------------------------------------- vision from cities, recon planes and the hot-seat
+updateVision = (function (orig) {
+  return function () {
+    if (G && G.visRaw && G.visRaw.length === G.teams.length) {
+      // let the original run, then add extra reveals and re-share between friends
+      orig();
+      let extra = false;
+      for (const rv of G.reveals || []) { if (G.visRaw[rv.team]) { reveal(G.visRaw[rv.team], Math.floor(rv.x / T), Math.floor(rv.y / T), rv.r); extra = true; } }
+      for (const c of G.cities || []) if (c.owner >= 0 && G.visRaw[c.owner]) { reveal(G.visRaw[c.owner], Math.floor(c.x), Math.floor(c.y), 5); extra = true; }
+      if (extra) {
+        for (let t = 0; t < G.teams.length; t++) { const out = G.vis[t]; out.set(G.visRaw[t]); for (let o = 0; o < G.teams.length; o++) if (isAlly(t, o)) { const src = G.visRaw[o]; for (let i = 0; i < out.length; i++) out[i] |= src[i]; } }
+        if (G.noFog) G.vis[0].fill(1);
+        const v = G.vis[0], e = G.explored, d = fogImg.data;
+        for (let i = 0; i < v.length; i++) { if (v[i]) e[i] = 1; d[i * 4 + 3] = v[i] ? 0 : e[i] ? 125 : 255; }
+        fogCtx.putImageData(fogImg, 0, 0); updateFogTexture();
+      }
+    } else orig();
+  };
+})(updateVision);
+
+// ---------------------------------------------------------------- spies & stealth tanks
+Object.assign(UNITS, {
+  spy:     { name: 'Spy', cost: 600, time: 8, hp: 50, speed: 42, armor: 'inf', r: 5, sight: 7, from: 'barracks', inf: true, req: ['radar'], stealth: true, spy: true,
+             info: 'Invisible to the enemy! Sneak into an enemy building: steal money from a Refinery, switch off power at a Power Plant, or spy on their base.' },
+  phantom: { fac: 'azure', name: 'Phantom Stealth Tank', cost: 1400, time: 13, hp: 360, speed: 66, armor: 'heavy', r: 12, sight: 7, from: 'factory', turret: true, req: ['radar'], stealth: true,
+             weapon: { kind: 'rocket', dmg: 42, range: 6, rof: 1.5, air: true }, info: 'Invisible tank! Enemies only see it when it shoots or when they are right next to it.' },
+  shade:   { fac: 'crimson', name: 'Shade Stealth Tank', cost: 1400, time: 13, hp: 400, speed: 60, armor: 'heavy', r: 12, sight: 7, from: 'factory', turret: true, req: ['radar'], stealth: true,
+             weapon: { kind: 'shell', dmg: 48, range: 5.5, rof: 1.5 }, info: 'Invisible tank! Enemies only see it when it shoots or when they are right next to it.' },
+  reconplane: { name: 'Recon Plane', hidden: true, cost: 0, time: 1, hp: 300, speed: 210, armor: 'air', r: 14, sight: 9, air: true, jet: true, flyby: true, flyH: 3.4, info: 'Spy plane.' },
+});
+for (const k in UNITS) UNITS[k].key = k;
+function detectedBy(e, team) {
+  if (G.time - (e.lastFire || -99) < 2.5) return true;
+  if (e.detT > G.time && e.detFor) return e.detFor.has(G.teams[team].ally);
+  e.detT = G.time + .3; e.detFor = new Set();
+  const R2 = (T * 2.6) ** 2;
+  for (const o of G.units) if (!o.dead && o.team !== e.team && o.team !== G.neutral && (o.x - e.x) ** 2 + (o.y - e.y) ** 2 < R2) e.detFor.add(G.teams[o.team].ally);
+  for (const b of G.buildings) if (!b.dead && b.team !== e.team && b.team !== G.neutral && (b.x - e.x) ** 2 + (b.y - e.y) ** 2 < R2 * 1.6) e.detFor.add(G.teams[b.team].ally);
+  return e.detFor.has(G.teams[team].ally);
+}
+const _isVisibleTo5 = isVisibleTo;
+isVisibleTo = function (e, team) {
+  if (e.kind === 'unit' && e.def.stealth && e.team !== team && G.teams[team] && isEnemy(team, e.team) && !G.noFog) { if (!detectedBy(e, team)) return false; }
+  return _isVisibleTo5(e, team);
+};
+const _fire5 = fire;
+fire = function (u, tgt) { u.lastFire = G.time; return _fire5(u, tgt); };
+const _engineerAttackHook5 = engineerAttackHook;
+engineerAttackHook = function (units, target) {
+  const spies = units.filter(u => u.def.spy);
+  if (spies.length && target.kind === 'bld' && isEnemy(units[0].team, target.team)) { for (const s of spies) { s.order = { type: 'spy', target: target.id }; s.path = null; } if (spies[0].team === 0) toast('🕶 Spy sneaking in…', 1800); }
+  return _engineerAttackHook5(units.filter(u => !u.def.spy), target);
+};
+function infiltrate(s, b) {
+  const t = G.teams[b.team], me = G.teams[s.team];
+  let msg = '';
+  if (b.type === 'refinery' || b.type === 'derrick') { const amt = Math.min(3000, Math.floor(t.credits * .5)); t.credits -= amt; me.credits += amt; msg = `💰 Stole ${amt} credits!`; }
+  else if (b.type === 'power') { t.blackT = 45; msg = '🔌 Their power is OFF for 45 seconds!'; }
+  else if (b.type === 'radar' || b.type === 'hq' || b.type === 'aircommand') { if (s.team === 0) for (const o of G.buildings) if (!o.dead && o.team === b.team) for (let y = o.ty; y < o.ty + o.h; y++) for (let x = o.tx; x < o.tx + o.w; x++) G.explored[y * G.W + x] = 1; G.reveals.push({ x: b.x, y: b.y, r: 12, team: s.team, until: G.time + 60 }); msg = '🗺 We can see their whole base!'; }
+  else if (b.def.makes) { me.vet = me.vet || {}; me.vet[b.def.makes] = true; msg = `⭐ Secret plans stolen! Our new ${b.def.makes === 'inf' ? 'soldiers' : b.def.makes === 'veh' ? 'vehicles' : b.def.makes === 'air' ? 'aircraft' : 'ships'} start as veterans!`; }
+  else { G.reveals.push({ x: b.x, y: b.y, r: 10, team: s.team, until: G.time + 60 }); msg = '👀 We can see that part of their base!'; }
+  s.dead = true; G.sel.delete(s.id);
+  if (s.team === 0) { toast(msg, 3500); say('Infiltration successful'); medal('spy'); storyAdd('🕶', 'Your spy sneaked into the enemy ' + b.def.name); }
+  else if (b.team === 0) { toast('🕶 An enemy spy got into our ' + b.def.name + '!', 3500); }
+}
+const _spawnUnit5 = spawnUnit;
+spawnUnit = function (type, team, x, y, ang) {
+  const u = _spawnUnit5(type, team, x, y, ang);
+  const t = G.teams[team], cat = u.def.from === 'barracks' ? 'inf' : u.def.from === 'factory' ? 'veh' : u.def.from === 'airfield' ? 'air' : u.def.from === 'navalyard' ? 'sea' : null;
+  if (t && t.vet && cat && t.vet[cat] && !u.def.harvester) { u.rank = 1; u.kills = 3; u.maxHp = Math.round(u.maxHp * 1.15); u.hp = u.maxHp; }
+  return u;
+};
+
+// ---------------------------------------------------------------- engineers: mines and pontoon bridges
+function layMines(e) {
+  const t = G.teams[e.team];
+  if (G.time < (e.mineT || 0)) { if (e.team === 0) toast('⏳ This Engineer needs a moment before laying more mines'); return false; }
+  if (t.credits < 200) { if (e.team === 0) { toast('💰 Mines cost 200'); sfx('error'); } return false; }
+  t.credits -= 200; e.mineT = G.time + 15;
+  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) G.mines.push({ x: e.x + dx * T * .9, y: e.y + dy * T * .9, team: e.team });
+  if (e.team === 0) { toast('💣 5 mines hidden in the ground. Enemies can\'t see them!', 2500); sfx('click'); }
+  return true;
+}
+function updateMines() {
+  if (!G.mines || !G.mines.length) return;
+  for (const m of G.mines) {
+    if (m.dead) continue;
+    for (const u of G.units) {
+      if (u.dead || u.def.air || u.def.naval || u.def.hover || !isEnemy(m.team, u.team) || u.para > 0) continue;
+      if (Math.abs(u.x - m.x) < 13 && Math.abs(u.y - m.y) < 13) {
+        m.dead = true; boom(m.x, m.y, 16); scorch(m.x, m.y, 18);
+        const was = G.units.filter(o => !o.dead && isEnemy(m.team, o.team)).length;
+        splashDamage(m.x, m.y, T * 1.1, 230, 'bomb', m.team, null);
+        const killed = was - G.units.filter(o => !o.dead && isEnemy(m.team, o.team)).length;
+        if (m.team === 0 && killed > 0 && lifeStat('minekills', killed) >= 5) medal('minefield');
+        break;
+      }
+    }
+  }
+  G.mines = G.mines.filter(m => !m.dead);
+}
+function planPontoon(e, tx, ty) {
+  const ex = Math.floor(e.x / T), ey = Math.floor(e.y / T), W = G.W;
+  const horiz = Math.abs(tx - ex) >= Math.abs(ty - ey), dx = horiz ? Math.sign(tx - ex) || 1 : 0, dy = horiz ? 0 : Math.sign(ty - ey) || 1;
+  const wet = (x, y) => x >= 0 && y >= 0 && x < G.W && y < G.H && G.ter[y * W + x] === TER.WATER;
+  // walk back from the tap towards the engineer to find our shore
+  let x = tx, y = ty, n = 0;
+  if (!wet(x, y)) return null;
+  while (wet(x - dx, y - dy) && n++ < 20) { x -= dx; y -= dy; }
+  const sx = x - dx, sy = y - dy;
+  if (sx < 0 || sy < 0 || sx >= G.W || sy >= G.H || (G.block[sy * W + sx] & 3)) return null;
+  const tiles = [];
+  while (wet(x, y) && tiles.length < 14) { tiles.push(y * W + x); x += dx; y += dy; }
+  if (wet(x, y) || x < 0 || y < 0 || x >= G.W || y >= G.H || (G.block[y * W + x] & 3)) return null;
+  return { tiles, sx, sy };
+}
+function buildPontoon(e, plan) {
+  for (const i of plan.tiles) { G.ter[i] = TER.BRIDGE; G.block[i] = TER_BLOCK[TER.BRIDGE]; G.broken = G.broken.filter(k => k !== i); }
+  rebuildBridges(); buildMiniBase();
+  if (e.team === 0) { toast('🌉 Pontoon bridge built!', 2500); say('Bridge is up'); sfx('built'); medal('pontoon'); storyAdd('🌉', 'You built a pontoon bridge'); }
+}
+const _groundCommand5 = groundCommand;
+groundCommand = (units, wx, wy) => {
+  const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
+  const eng = units.filter(u => u.def.engineer);
+  if (eng.length && tx >= 0 && ty >= 0 && tx < G.W && ty < G.H && G.ter[ty * G.W + tx] === TER.WATER && !G.broken.includes(ty * G.W + tx)) {
+    const plan = planPontoon(eng[0], tx, ty);
+    if (!plan) { toast('🌊 Too far to the other side for a pontoon bridge (14 tiles max). Try a narrower spot!', 3000); sfx('error'); return true; }
+    if (G.teams[eng[0].team].credits < 500) { toast('💰 A pontoon bridge costs 500'); sfx('error'); return true; }
+    G.teams[eng[0].team].credits -= 500;
+    eng[0].order = { type: 'pontoon', plan, workT: 0 }; eng[0].path = null;
+    marker(wx, wy, '#ffd34d'); sfx('move'); say('Copy. Building a pontoon bridge.', { force: true, pitch: 1.05 });
+    toast(`🌉 Building a ${plan.tiles.length}-tile pontoon bridge (500)`, 2500);
+    return true;
+  }
+  return _groundCommand5(units, wx, wy);
+};
+
+// ---------------------------------------------------------------- Tech Centre, upgrades and new support powers
+BLD.techcenter = { name: 'Tech Centre', w: 2, h: 2, ht: 16, cost: 2000, hp: 1000, power: -80, time: 18, sight: 6, req: ['radar', 'factory'],
+  superw: { charge: 180, name: 'EMP Blast', icon: '⚡', emp: true }, info: 'Research upgrades (tap it, then 🔬 Research). Also fires an EMP that switches off enemy tanks and buildings!' };
+BLD.techcenter.key = 'techcenter'; BLD.techcenter.armor = 'bld'; BLD.techcenter.r = T;
+BLD_ORDER.splice(BLD_ORDER.indexOf('aircommand'), 0, 'techcenter');
+BLD.radar.superw = { charge: 100, name: 'Recon Plane', icon: '🛩', recon: true, minor: true };
+BLD.hq.superw = { charge: 240, name: 'Supply Drop', icon: '📦', supply: true, minor: true };
+const UPG = {
+  armor:   { name: 'Tough Armour', icon: '🛡', cost: 1500, time: 40, desc: 'Everything takes 20% less damage' },
+  guns:    { name: 'Sharper Guns', icon: '🎯', cost: 1500, time: 40, desc: 'All weapons do 20% more damage' },
+  build:   { name: 'Fast Builders', icon: '🏗', cost: 1500, time: 40, desc: 'Build buildings and units 30% faster' },
+  engines: { name: 'Turbo Engines', icon: '🏎', cost: 1200, time: 35, desc: 'Ground units move 20% faster' },
+  ore:     { name: 'Crystal Drills', icon: '💎', cost: 1200, time: 35, desc: 'Harvesters bring 25% more credits' },
+};
+function startResearch(team, key) {
+  const t = G.teams[team], u = UPG[key];
+  t.upg = t.upg || {};
+  if (t.upg[key] || t.research) return false;
+  if (t.credits < u.cost) { if (team === 0) { toast(`💰 You need ${u.cost} credits`); sfx('error'); } return false; }
+  t.credits -= u.cost; t.research = { key, p: 0 };
+  if (team === 0) { toast(`🔬 Researching ${u.name}…`, 2000); sfx('click'); }
+  return true;
+}
+function updateResearch(dt) {
+  for (const t of G.teams) {
+    if (!t.research) continue;
+    const lab = G.buildings.find(b => !b.dead && b.team === t.id && b.type === 'techcenter' && b.built >= 1 && !(b.empT > 0));
+    if (!lab) continue;
+    t.research.p += dt / UPG[t.research.key].time * powerFactor(t.id) * (t.ai ? t.aiSpeed || 1 : 1) * (t.id === 0 && G.cheatFast ? 10 : 1);
+    if (t.research.p >= 1) {
+      const key = t.research.key; t.upg[key] = true; t.research = null;
+      if (key === 'ore') t.incomeMul = (t.incomeMul || 1) * 1.25;
+      if (t.id === 0) { toast(`${UPG[key].icon} ${UPG[key].name} researched!`, 3000); say('Research complete'); sfx('built'); storyAdd('🔬', `You researched ${UPG[key].name}`); if (Object.keys(UPG).every(k => t.upg[k])) medal('scientist'); }
+    }
+  }
+}
+const _damage5 = damage;
+damage = function (e, amount, kind, attackerTeam, attacker) {
+  const at = G.teams[attackerTeam], dt_ = e && G.teams[e.team];
+  if (at && at.upg && at.upg.guns) amount *= 1.2;
+  if (dt_ && dt_.upg && dt_.upg.armor) amount *= .8;
+  return _damage5(e, amount, kind, attackerTeam, attacker);
+};
+const _terrainSpeed5 = terrainSpeed;
+terrainSpeed = function (u) { const t = G.teams[u.team]; return _terrainSpeed5(u) * (t && t.upg && t.upg.engines && !u.def.air ? 1.2 : 1); };
+const _powerFactor5 = powerFactor, _lowPower5 = lowPower;
+powerFactor = function (team) { const t = G.teams[team]; return (t && t.blackT > 0 ? .35 : _powerFactor5(team)) * (t && t.upg && t.upg.build ? 1.3 : 1); };
+lowPower = function (team) { const t = G.teams[team]; return (t && t.blackT > 0) || _lowPower5(team); };
+const _producerOf5 = producerOf;
+producerOf = function (team, cat) { return _producerOf5(team, cat).filter(b => !(b.empT > 0)); };
+const _updateBuilding5 = updateBuilding;
+updateBuilding = function (b, dt) { if (b.empT > 0) { b.empT -= dt; return; } return _updateBuilding5(b, dt); };
+function empBlast(x, y, team) {
+  const R = T * 4.2;
+  for (let i = 0; i < 4; i++) addFx('ring', x, y, { col: '#7fd8ff', d: i * .15 });
+  boom(x, y, 22); sfx('laser'); sfx('thunder', x, y);
+  let n = 0;
+  for (const b of G.buildings) if (!b.dead && isEnemy(team, b.team) && dist(b.x, b.y, x, y) < R) { b.empT = 25; n++; }
+  for (const u of G.units) {
+    if (u.dead || !isEnemy(team, u.team) || dist(u.x, u.y, x, y) > R) continue;
+    if (u.def.air) damage(u, u.maxHp * .4, 'mega', team); else if (!u.def.inf) { u.stunT = 15; n++; }
+  }
+  if (team === 0) toast(`⚡ EMP! ${n} enemy machines switched off!`, 3000);
+  else if (isEnemy(0, team) && n) toast('⚡ The enemy EMP switched off our machines!', 3000);
+}
+const _launchSuper5 = launchSuper;
+launchSuper = function (b, x, y) {
+  if (!b || b.charge < 1) return;
+  const sw = b.def.superw;
+  if (sw.recon || sw.supply) {
+    b.charge = 0;
+    const [sx, sy, ang] = flybyStart(b.team, x, y);
+    const u = spawnUnit(sw.recon ? 'reconplane' : 'cargoplane', b.team, sx, sy, ang); u.fly = { tx: x, ty: y, drop: sw.recon ? 'recon' : 'supply' };
+    if (b.team === 0) { toast(sw.recon ? '🛩 Recon plane on the way!' : '📦 Supply plane on the way!', 2500); sfx('launch', sx, sy); }
+    return;
+  }
+  if (sw.emp) {
+    b.charge = 0; empBlast(x, y, b.team);
+    storyAdd('⚡', `${who(b.team)} fired an EMP Blast`);
+    return;
+  }
+  if (sw.nuke) storyAdd('☢', `${who(b.team)} launched a ${sw.name}`);
+  else if (sw.para) storyAdd('🪂', `${who(b.team)} dropped paratroopers`);
+  else if (sw.bombers) storyAdd('✈', `${who(b.team)} called a Bomber Strike`);
+  else storyAdd('⛈', `${who(b.team)} used a ${sw.name}`);
+  return _launchSuper5(b, x, y);
+};
+const _updateFlyby5 = updateFlyby;
+updateFlyby = function (u, dt) {
+  _updateFlyby5(u, dt);
+  const f = u.fly; if (!f || f.done || (f.drop !== 'recon' && f.drop !== 'supply')) return;
+  const ahead = (f.tx - u.x) * Math.cos(u.ang) + (f.ty - u.y) * Math.sin(u.ang);
+  if (ahead > T * .4) return;
+  f.done = true;
+  if (f.drop === 'recon') { G.reveals.push({ x: f.tx, y: f.ty, r: 9, team: u.team, until: G.time + 25 }); if (u.team === 0) toast('🛩 Area revealed for 25 seconds!', 2200); }
+  else { const t = G.teams[u.team]; t.credits += 1500; addFx('text', f.tx, f.ty, { text: '+1500', col: '#ffd34d' }); for (let i = 0; i < 4; i++) addFx('smoke', f.tx + (Math.random() - .5) * 30, f.ty + (Math.random() - .5) * 30, { size: 8 }); if (u.team === 0) { toast('📦 Supply drop! +1500 credits', 2500); sfx('coin'); } }
+};
+
+// ---------------------------------------------------------------- per-frame extras
+const _updateUnit5 = updateUnit;
+updateUnit = function (u, dt) {
+  if (u.stunT > 0) { u.stunT -= dt; u.moving = false; return; }
+  const o = u.order;
+  if (o.type === 'spy') {
+    const b = getEnt(o.target);
+    if (!b || b.dead || !isEnemy(u.team, b.team)) { u.order = { type: 'idle' }; return; }
+    const gx = Math.max(b.tx * T - u.x, u.x - (b.tx + b.w) * T, 0), gy = Math.max(b.ty * T - u.y, u.y - (b.ty + b.h) * T, 0);
+    if (Math.max(gx, gy) < T * .9) { infiltrate(u, b); return; }
+    u.repathS = (u.repathS || 0) - dt;
+    if (!u.path || u.repathS <= 0) { u.repathS = 2; const f = nearestFree(Math.floor(b.x / T), Math.floor(b.y / T), u.mask, 6); if (f) { pathTo(u, f[0] * T + 16, f[1] * T + 16); u.pi = 0; } }
+    followPath(u, dt); return;
+  }
+  if (o.type === 'pontoon') {
+    const { sx, sy } = o.plan, px = sx * T + 16, py = sy * T + 16;
+    if (dist(u.x, u.y, px, py) > T * 1.3) { if (!u.path) { pathTo(u, px, py); u.pi = 0; if (!u.path) { u.order = { type: 'idle' }; G.teams[u.team].credits += 500; return; } } followPath(u, dt); return; }
+    u.moving = false; o.workT += dt;
+    if (Math.random() < .2) addFx('spark', px, py, {});
+    if (o.workT >= 3) { buildPontoon(u, o.plan); u.order = { type: 'idle' }; }
+    return;
+  }
+  return _updateUnit5(u, dt);
+};
+const _step5 = step;
+step = function (dt) {
+  _step5(dt);
+  if (!G || G.over) return;
+  updateCities(dt);
+  G.mineT = (G.mineT || 0) - dt; if (G.mineT <= 0) { G.mineT = .15; updateMines(); }
+  updateResearch(dt);
+  for (const t of G.teams) if (t.blackT > 0) t.blackT -= dt;
+  if (G.reveals && G.reveals.length) G.reveals = G.reveals.filter(r => r.until > G.time);
+  for (const t of G.teams) if (t.out && !t.storyOut && t.id !== 0) { t.storyOut = true; storyAdd(isAlly(0, t.id) ? '😢' : '🎉', `${t.label || 'An army'} was defeated`); }
+  if (G.lastCombat && !G.firstShot) { G.firstShot = true; storyAdd('💥', 'First shots fired!'); }
+  updateAllyOrders(dt);
+  if (G.hot) updateHot(dt);
+};
+
+// ---------------------------------------------------------------- ally orders
+function allies0() { return G.ais.filter(a => isAlly(0, a.team)); }
+function allyTarget(type) {
+  const mine = G.units.filter(u => !u.dead && u.team === 0 && u.def.weapon);
+  const sel = [...G.sel].map(getEnt).filter(e => e && e.kind === 'unit' && e.team === 0);
+  const grp = sel.length ? sel : mine;
+  const hq = teamBlds(0).find(b => b.type === 'hq') || teamBlds(0)[0];
+  if (type === 'defend') return hq ? [hq.x, hq.y] : null;
+  if (type === 'attack') {
+    let cx = 0, cy = 0; if (grp.length) { for (const u of grp) { cx += u.x; cy += u.y; } cx /= grp.length; cy /= grp.length; } else if (hq) { cx = hq.x; cy = hq.y; }
+    const e = nearestEnemyBase(0, cx, cy); return e ? [e.x, e.y] : null;
+  }
+  return null;
+}
+function allyOrder(type) {
+  closeSuperPick();
+  const al = allies0(); if (!al.length) return;
+  if (type === 'money') {
+    let given = 0;
+    for (const a of al) { const t = G.teams[a.team]; const amt = Math.min(1500, Math.floor(t.credits * .5)); if (amt >= 200) { t.credits -= amt; G.teams[0].credits += amt; given += amt; } }
+    toast(given ? `💰 Your ally sent you ${given} credits!` : '😅 Your ally has no money to spare right now', 2800); sfx(given ? 'coin' : 'error'); updateHUD(); return;
+  }
+  G.allyCmd = { type, until: G.time + 90, next: 0 };
+  toast({ attack: '🤝 Ally: "Roger! Attacking with you!"', defend: '🤝 Ally: "On our way to defend your base!"', cities: '🤝 Ally: "Going to capture cities!"' }[type], 3000);
+  say({ attack: 'Ally attacking', defend: 'Ally defending', cities: 'Ally capturing cities' }[type]);
+}
+function updateAllyOrders(dt) {
+  const c = G.allyCmd; if (!c) return;
+  if (G.time > c.until) { G.allyCmd = null; return; }
+  c.next -= dt; if (c.next > 0) return; c.next = 4;
+  for (const a of allies0()) {
+    const army = aiArmy(a).filter(u => u.def.weapon);
+    if (!army.length) continue;
+    let p = null;
+    if (c.type === 'cities') {
+      const hq = teamBlds(a.team)[0]; const cs = (G.cities || []).filter(ct => ct.owner < 0 || isEnemy(a.team, ct.owner));
+      let best = null, bd = 1e9; for (const ct of cs) { const d = dist(hq ? hq.x : 0, hq ? hq.y : 0, ct.x * T, ct.y * T); if (d < bd) { bd = d; best = ct; } }
+      if (best) p = [best.x * T, best.y * T];
+    } else p = allyTarget(c.type);
+    if (!p) continue;
+    for (const u of army) if (u.order.type !== 'attack' && dist(u.x, u.y, p[0], p[1]) > T * 4) a.wave.add(u.id);
+    issueMove(army.filter(u => u.order.type !== 'attack' && dist(u.x, u.y, p[0], p[1]) > T * 4), p[0], p[1], true);
+  }
+}
+
+// ---------------------------------------------------------------- pop-up lists: research and ally orders share the super weapon pop-up
+let pickMode = null;
+const _renderSuperPick5 = renderSuperPick;
+renderSuperPick = function () {
+  if (pickMode === 'research') return renderResearch();
+  if (pickMode === 'ally') return renderAllyPick();
+  return _renderSuperPick5();
+};
+const _closeSuperPick5 = closeSuperPick;
+closeSuperPick = function () { pickMode = null; $('#superPick')._h = ''; _closeSuperPick5(); };
+const _superClick5 = superClick;
+superClick = function (g) { pickMode = null; return _superClick5(g); };
+function openPick(mode) { pickMode = mode; $('#superPick')._h = ''; renderSuperPick(); $('#superPick').classList.remove('hidden'); sfx('click'); }
+function setPick(html, bind) {
+  const el = $('#superPick'); if (el._h === html) return; el._h = html; el.innerHTML = html;
+  $('#spX').onclick = e => { e.stopPropagation(); closeSuperPick(); };
+  for (const bt of el.querySelectorAll('.sp-i')) bt.onclick = e => { e.stopPropagation(); bind(bt.dataset.id); };
+}
+function renderResearch() {
+  const t = G.teams[0]; t.upg = t.upg || {};
+  let html = `<div class="sp-h">🔬 Research upgrades<button id="spX">✕</button></div>`;
+  for (const [k, u] of Object.entries(UPG)) {
+    const done = t.upg[k], now = t.research && t.research.key === k;
+    html += `<button class="sp-i${done ? ' ready' : ''}" data-id="${k}">${u.icon} ${u.name}<small>${u.desc}</small><b>${done ? '✅' : now ? Math.floor(t.research.p * 100) + '%' : '💰' + u.cost}</b></button>`;
+  }
+  if (t.research) html += `<div class="sp-h" style="font-weight:500;font-size:13px">One at a time — wait for ${UPG[t.research.key].name}</div>`;
+  setPick(html, k => { if (startResearch(0, k)) { $('#superPick')._h = ''; renderResearch(); updateHUD(); } });
+}
+function renderAllyPick() {
+  const html = `<div class="sp-h">🤝 Orders for your ally<button id="spX">✕</button></div>
+    <button class="sp-i" data-id="attack">⚔ Attack with me<small>They attack the enemy base nearest your army</small></button>
+    <button class="sp-i" data-id="defend">🛡 Defend my base<small>They come and protect your HQ</small></button>
+    ${(G.cities || []).length ? '<button class="sp-i" data-id="cities">🏙 Capture cities<small>They go and take cities for the team</small></button>' : ''}
+    <button class="sp-i" data-id="money">💰 Send me money<small>They share some of their credits</small></button>`;
+  setPick(html, allyOrder);
+}
+$('#bAlly').onclick = e => { e.stopPropagation(); if (!$('#superPick').classList.contains('hidden') && pickMode === 'ally') return closeSuperPick(); openPick('ally'); };
+$('#bResearch').onclick = () => openPick('research');
+$('#bMines').onclick = () => { for (const e of [...G.sel].map(getEnt)) if (e && e.def.engineer) layMines(e); updateHUD(); };
+const _updateSelButtons5 = updateSelButtons;
+updateSelButtons = function (list) {
+  _updateSelButtons5(list);
+  const one = list.length === 1 ? list[0] : null;
+  $('#bResearch').classList.toggle('hidden', !(one && one.kind === 'bld' && one.team === 0 && one.type === 'techcenter' && one.built >= 1));
+  $('#bMines').classList.toggle('hidden', !list.some(e => e.kind === 'unit' && e.team === 0 && e.def.engineer));
+};
+const _updateHUD5 = updateHUD;
+updateHUD = function () {
+  _updateHUD5();
+  $('#bAlly').classList.toggle('hidden', !G || !allies0().length);
+  if (G && G.hot) { const h = G.hot; $('#bTurn').classList.remove('hidden'); $('#bTurn').innerHTML = `👤 P${h.cur} <span>⏱${Math.ceil(Math.max(0, h.t))}</span>`; } else $('#bTurn').classList.add('hidden');
+};
+
+// ---------------------------------------------------------------- the computer gets smarter: landings, outposts, cities, research
+const _aiArmy5 = aiArmy;
+aiArmy = function (ai) { return _aiArmy5(ai).filter(u => !u.def.transport && !u.def.deploy && !u.def.flyby && !u.parent && !u.def.spy); };
+const _makeAI5 = makeAI;
+makeAI = function (team, diffKey) { const ai = _makeAI5(team, diffKey); if (ai.d.super) { const i = ai.order.indexOf('airfield'); ai.order.splice(i >= 0 ? i + 1 : ai.order.length, 0, 'power', 'techcenter'); } return ai; };
+const _aiThink5 = aiThink;
+aiThink = function (ai, dt) {
+  _aiThink5(ai, dt);
+  if (!G || G.over || !G.buildings.some(b => !b.dead && b.team === ai.team)) return;
+  const smart = ai.d.super;   // normal and hard
+  aiCities(ai);
+  if (!smart) return;
+  aiResearch(ai);
+  aiOutposts(ai);
+  aiLanding(ai);
+};
+function aiCities(ai) {
+  if (!G.cities || !G.cities.length) return;
+  ai.cityT = (ai.cityT ?? 30) - 1; if (ai.cityT > 0) return; ai.cityT = 25;
+  const hq = teamBlds(ai.team).find(b => b.type === 'hq') || teamBlds(ai.team)[0]; if (!hq) return;
+  const free = aiArmy(ai).filter(u => u.def.weapon && !u.def.air && !u.def.naval && u.order.type === 'idle' && !ai.wave.has(u.id));
+  if (free.length < 3) return;
+  let best = null, bd = 1e9;
+  for (const c of G.cities) { if (c.owner >= 0 && !isEnemy(ai.team, c.owner)) continue; const d = dist(hq.x, hq.y, c.x * T, c.y * T); if (d < bd && d < T * 60) { bd = d; best = c; } }
+  if (!best) return;
+  const go = free.slice(0, 3 + (ai.d.waveSize > 5 ? 1 : 0));
+  for (const u of go) ai.wave.add(u.id);
+  issueMove(go, best.x * T, best.y * T, true);
+}
+function aiResearch(ai) {
+  const t = G.teams[ai.team];
+  if (t.research || !hasBld(ai.team, 'techcenter') || t.credits < 1800) return;
+  const left = Object.keys(UPG).filter(k => !(t.upg && t.upg[k]));
+  if (left.length) startResearch(ai.team, left[(Math.random() * left.length) | 0]);
+}
+function aiOutposts(ai) {
+  const team = ai.team, t = G.teams[team];
+  const have = teamBlds(team, 'outpost').length, trucks = G.units.filter(u => !u.dead && u.team === team && u.def.deploy);
+  if (G.time > 300 && have + trucks.length < (ai.d.speed > 1.1 ? 2 : 1) && G.time > (ai.opT || 0) && t.credits > 2300 && hasBld(team, 'refinery') && hasBld(team, 'factory') && !t.queues.veh.includes('outposttruck')) { queueUnit(team, 'outposttruck'); ai.opT = G.time + 200; }
+  for (const u of trucks) {
+    if (!u.dest) {
+      const mine = teamBlds(team); let best = null, bd = 1e9;
+      for (let i = 0; i < G.W * G.H; i += 3) {
+        if (!(G.ore[i] > 100)) continue;
+        const x = (i % G.W) * T, y = ((i / G.W) | 0) * T;
+        let dm = 1e9; for (const b of mine) dm = Math.min(dm, dist(x, y, b.x, b.y));
+        if (dm < T * 14 || dm > T * 50) continue;
+        const e = nearestEnemyBase(team, x, y); if (e && dist(x, y, e.x, e.y) < T * 16) continue;
+        if (dm < bd) { bd = dm; best = [i % G.W, (i / G.W) | 0]; }
+      }
+      if (!best) { u.dest = 'none'; continue; }
+      const f = nearestFree(best[0] + 3, best[1] + 3, u.mask, 6); if (!f) { u.dest = 'none'; continue; }
+      u.dest = [f[0] * T + 16, f[1] * T + 16]; issueMove([u], u.dest[0], u.dest[1]);
+    } else if (u.dest !== 'none' && (dist(u.x, u.y, u.dest[0], u.dest[1]) < T * 2.5 || u.order.type === 'idle')) { if (!deployOutpost(u)) { u.dest = null; } }
+  }
+  // give each outpost a refinery and a turret
+  for (const op of teamBlds(team, 'outpost')) {
+    const near = type => G.buildings.some(b => !b.dead && b.team === team && b.type === type && dist(b.x, b.y, op.x, op.y) < T * 9);
+    const want = !near('refinery') ? 'refinery' : !near(aiTurretType(team)) ? aiTurretType(team) : null;
+    if (!want || t.credits < BLD[want].cost + 200) continue;
+    for (let r = 2; r < 6; r++) { let done = false; for (let k = 0; k < 12 && !done; k++) { const a = k / 12 * TAU, x = Math.round(op.tx + Math.cos(a) * r), y = Math.round(op.ty + Math.sin(a) * r); if (canPlace(team, want, x, y).ok && placeBuilding(team, want, x, y)) done = true; } if (done) break; }
+  }
+}
+function aiLanding(ai) {
+  const team = ai.team, t = G.teams[team];
+  if (G.waterFrac == null) { let w = 0; for (let i = 0; i < G.ter.length; i++) if (G.ter[i] === TER.WATER) w++; G.waterFrac = w / G.ter.length; }
+  if (G.waterFrac < .12 || G.W < 72) return;
+  const trType = t.faction === 'azure' ? 'skimmer' : 'walrus';
+  const inv = ai.inv;
+  if (!inv) {
+    if (G.time > 420 && G.time > (ai.invT || 0) && hasBld(team, 'factory') && t.credits > 1500) { if (!G.units.some(u => !u.dead && u.team === team && u.def.transport && !u.claimed)) queueUnit(team, trType); ai.inv = { stage: 'wait', t: G.time }; }
+    return;
+  }
+  const tr = inv.tr && getEnt(inv.tr);
+  if (inv.stage === 'wait') {
+    const free = G.units.find(u => !u.dead && u.team === team && u.def.transport && !(u.cargo && u.cargo.length) && !u.claimed);
+    if (free) {
+      free.claimed = true; inv.tr = free.id; inv.stage = 'load'; inv.t = G.time;
+      const riders = aiArmy(ai).filter(u => canRide(u) && !ai.wave.has(u.id)).sort((a, b) => dist(a.x, a.y, free.x, free.y) - dist(b.x, b.y, free.x, free.y));
+      boardOrder(riders.slice(0, 6), free);
+    } else if (G.time - inv.t > 120) { ai.inv = null; ai.invT = G.time + 120; }
+    return;
+  }
+  if (!tr || tr.dead) { ai.inv = null; ai.invT = G.time + 180; return; }
+  if (inv.stage === 'load') {
+    const boarding = G.units.some(u => !u.dead && u.order.type === 'board' && u.order.target === tr.id);
+    if ((!boarding && (tr.cargo || []).length) || G.time - inv.t > 35) {
+      if (!(tr.cargo || []).length) { ai.inv = null; ai.invT = G.time + 120; return; }
+      const tgt = aiTarget(ai, tr); if (!tgt) return;
+      const a = Math.atan2(tgt.y - tr.y, tgt.x - tr.x);
+      // come in from the side, not straight through the front door
+      const side = (tr.id % 2 ? 1 : -1) * 1.1;
+      inv.dest = [tgt.x - Math.cos(a + side) * T * 6, tgt.y - Math.sin(a + side) * T * 6]; inv.tgt = tgt.id;
+      issueMove([tr], inv.dest[0], inv.dest[1]); inv.stage = 'sail'; inv.t = G.time;
+    }
+    return;
+  }
+  if (inv.stage === 'sail') {
+    if (dist(tr.x, tr.y, inv.dest[0], inv.dest[1]) < T * 3 || (tr.order.type === 'idle' && G.time - inv.t > 5) || G.time - inv.t > 80) {
+      const before = new Set(G.units.map(u => u.id));
+      unloadAll(tr);
+      const out = G.units.filter(u => u.team === team && !u.dead && !before.has(u.id));
+      const tgt = getEnt(inv.tgt) || aiTarget(ai, tr);
+      if (tgt && out.length) { for (const u of out) ai.wave.add(u.id); issueMove(out, tgt.x, tgt.y, true); }
+      if (out.length) { storyAdd('🚐', `${who(team)} made a surprise landing`); if (isEnemy(0, team)) { warnT = -99; warnPlayer('⚠ Enemy landing party!'); G.pings.push({ x: tr.x, y: tr.y, t: G.time }); } }
+      if (ai.rally) issueMove([tr], ai.rally[0], ai.rally[1]);
+      tr.claimed = false; ai.inv = null; ai.invT = G.time + (ai.d.speed > 1.1 ? 150 : 220);
+    }
+  }
+}
+// ---------------------------------------------------------------- fairer Nuclear War, and calmer computer support powers
+const _updateSupers5 = updateSupers;
+updateSupers = function (dt) {
+  const slow = [];
+  for (const b of G.buildings) if (!b.dead && b.def.superw && !b.def.superw.nuke && G.teams[b.team] && G.teams[b.team].ai && (G.teams[b.team].aiSpeed || 1) < 1.2) slow.push([b, b.charge || 0]);
+  _updateSupers5(dt);
+  for (const [b, c] of slow) if ((b.charge || 0) < 1) b.charge = c + ((b.charge || 0) - c) * .55;
+};
+const _setupNuclearWar5 = setupNuclearWar;
+setupNuclearWar = function () {
+  _setupNuclearWar5();
+  // on Easy and Normal the computer waits a bit longer before its first attack
+  for (const ai of G.ais) if ((G.teams[ai.team].aiSpeed || 1) < 1.2 && isEnemy(0, ai.team)) ai.nextWave = Math.max(ai.nextWave, 260);
+  // every human player gets extra anti-air to stop bombers and paratroopers
+  for (const t of G.teams) {
+    if (t.ai || t.id === G.neutral) continue;
+    const [sx, sy] = G.starts[t.id];
+    for (const k of [0, 1]) forceBuild(t.id, 'flak', sx + (k ? 5 : -5), sy + (k ? -4 : 4));
+    spawnGroup(t.id, [t.faction === 'azure' ? 'skyguard' : 'flaktrack', t.faction === 'azure' ? 'skyguard' : 'flaktrack'], sx, sy + 5, 0);
+  }
+  updatePower();
+};
+
+// ---------------------------------------------------------------- medals for transports, outposts and nukes
+const _boardNow5 = boardNow;
+boardNow = function (u, tr) { _boardNow5(u, tr); if (u.team === 0 && lifeStat('carried') >= 50) medal('transporter'); };
+const _deployOutpost5 = deployOutpost;
+deployOutpost = function (u) { const ok = _deployOutpost5(u); if (ok) { storyAdd('🏗', `${who(u.team)} set up an Outpost`); if (u.team === 0 && lifeStat('outposts') >= 3) medal('outposts'); } return ok; };
+const _launchAllNukes5 = launchAllNukes;
+launchAllNukes = function (x, y) { const n = superBlds(0).filter(b => b.def.superw.nuke && (b.charge || 0) >= 1).length; _launchAllNukes5(x, y); if (n >= 2) medal('allnukes'); };
+
+// ---------------------------------------------------------------- if the game runs slowly, switch to fast graphics by itself
+const perf = { n: 0, t: 0, done: false };
+const _render3D5 = render3D;
+render3D = function (dt) {
+  _render3D5(dt);
+  if (perf.done || !G || G.paused || G.over || !GFX.high) return;
+  perf.n++; perf.t += dt;
+  if (perf.t >= 5) {
+    const fps = perf.n / perf.t; perf.n = 0; perf.t = 0;
+    if (fps < 22 && G.time > 6) { perf.done = true; setGfx(false); toast('🐢 Switched to Fast graphics so the game runs smoothly (☰ menu to change)', 4000); }
+  }
+};
+
+// ---------------------------------------------------------------- 3D models
+const _unitModel5 = unitModel;
+unitModel = function (k, key, P) {
+  switch (key) {
+    case 'spy':
+      infantryModel(k, P, 'trooper');
+      k.box(.13, .18, .17, 0, .22, 0, '#1c1f24'); k.cyl(.09, .09, .02, 0, .41, 0, '#1c1f24', null, 10); k.cyl(.055, .06, .06, 0, .44, 0, '#1c1f24', null, 10); k.box(.06, .02, .12, .05, .37, 0, '#111'); break;
+    case 'phantom': case 'shade': {
+      tracks(k, .74, .5, P);
+      k.add(new THREE.CylinderGeometry(.18, .26, .74, 4), '#2e3238', 0, .27, 0, { rz: Math.PI / 2, ry: 0, sz: 1.2 });
+      k.box(.5, .02, .3, 0, .37, 0, P.T);
+      k.pivot('turret', -.05, .4, 0); k.add(new THREE.CylinderGeometry(.1, .17, .1, 5), '#353a41', 0, .02, 0, { part: 'turret' });
+      if (key === 'phantom') { for (const s of [-1, 1]) k.box(.3, .05, .05, .12, .06, s * .06, '#2b3442', { part: 'turret' }); k.box(.04, .03, .14, .26, .07, 0, P.G, { part: 'turret', glow: true }); }
+      else k.barrel(.42, .03, .08, .04, 0, '#222', { part: 'turret' });
+      break;
+    }
+    case 'reconplane':
+      k.barrel(.9, .06, -.45, 0, 0, '#d9dee6'); k.cone(.06, .2, .55, 0, 0, '#555', { rz: -Math.PI / 2 });
+      k.box(.12, .015, 1.4, .02, .02, 0, P.T); k.box(.18, .16, .015, -.42, .08, 0, P.D); k.sph(.05, .2, .05, 0, '#9fe3ff', { sx: 1.8 }); k.sph(.09, .05, -.06, 0, '#333', { sy: .5 }); break;
+    default: return _unitModel5(k, key, P);
+  }
+};
+const _bldModel5 = bldModel;
+bldModel = function (k, key, P) {
+  if (key !== 'techcenter') return _bldModel5(k, key, P);
+  slab(k, 2, 2, P);
+  k.box(1.5, .5, 1.1, 1, .38, 1.15, P.W); k.box(1.52, .05, 1.12, 1, .64, 1.15, P.T);
+  for (let x = .35; x < 1.7; x += .22) k.box(.14, .2, .02, x, .42, 1.71, '#9fe3ff', { glow: true });
+  k.sph(.42, 1, .75, 1.0, '#e8eef5', { sy: .75 }, 14); k.cyl(.43, .43, .04, 1, .7, 1.0, P.T, null, 16);
+  k.box(.06, .5, .02, 1, .95, .62, '#333');
+  k.pivot('orb', 1.65, .95, .4); k.cyl(.05, .08, .5, 0, -.2, 0, P.M, { part: 'orb' }, 8); k.sph(.11, 0, .1, 0, P.G, { part: 'orb', glow: true }, 10);
+  dressBld(k, 'radar', P);
+};
+
 // ---------------------------------------------------------------- start
 function setupBase(team, sx, sy, startUnits = true) {
   const hq = addBuilding('hq', team, sx - 1, sy - 1, 1);
@@ -5769,7 +6553,7 @@ function startSkirmish(opts) {
   if (opts.mode === 'nuke') setupNuclearWar();
   if (startHook) startHook(opts);
   showGameUI();
-  toast(`${MAP_TYPES[G.mapType].icon} ${MAP_TYPES[G.mapType].name} · ${BIOMES[G.biome].icon} ${BIOMES[G.biome].name} · ${WEATHER[G.weather].icon} ${WEATHER[G.weather].name}`, 3500);
+  toast(`${(MAP_TYPES[G.mapType] || { icon: '🎨' }).icon} ${(MAP_TYPES[G.mapType] || { name: G.mapName || 'My Map' }).name} · ${BIOMES[G.biome].icon} ${BIOMES[G.biome].name} · ${WEATHER[G.weather].icon} ${WEATHER[G.weather].name}`, 3500);
   if (opts.mode === 'nuke') { toast('☢ NUCLEAR WAR! Everyone has nukes. Build Sky Shields to stop them!', 5000); say('Nuclear war'); }
   if (G.teams.some(t => isAlly(0, t.id))) toast('🤝 Your ally is the GREEN army. Help each other win!', 5000);
   if (nEnemy > 1) toast(`⚔ ${nEnemy} enemy armies! Beat them all to win.`, 4500);
@@ -5848,6 +6632,290 @@ function showGameUI() {
   setSideOpen(true);
   updateHUD(); updateSelUI();
 }
+
+// ================================================================ BATCH 6: two players on one iPad, Map Maker, World War missions
+// ---------------------------------------------------------------- 2 players: take turns, pass the iPad
+PLAYER_SETUPS.hot = { name: '2 Players', icon: '👫', desc: 'Take turns on one iPad', teams: [0, 1] };
+const HOT_TURN = 45;
+const _makeLineup6 = makeLineup;
+makeLineup = function (fac, key) {
+  if (key !== 'hot') return _makeLineup6(fac, key);
+  const other = fac === 'crimson' ? 'azure' : 'crimson';
+  return [{ faction: fac, ally: 0, label: 'Player 1' }, { faction: other, ally: 1, label: 'Player 2' }];
+};
+function swapSides() {
+  const h = G.hot, sw = t => t === 0 ? 1 : t === 1 ? 0 : t;
+  h.cams[h.cur] = { x: cam.x, y: cam.y, z: cam.z };
+  h.exp[h.cur] = b64(G.explored);
+  const a = G.teams[0], b = G.teams[1]; G.teams[0] = b; G.teams[1] = a; b.id = 0; a.id = 1;
+  for (const u of G.units) { u.team = sw(u.team); for (const c of u.cargo || []) c.team = sw(c.team); }
+  for (const x of G.buildings) x.team = sw(x.team);
+  for (const arr of [G.proj, G.rad, G.storms, G.superMarks, G.charges, G.mines || [], G.reveals || []]) for (const p of arr) if (p.team != null) p.team = sw(p.team);
+  for (const c of G.cities || []) { c.owner = sw(c.owner); c.cap = sw(c.cap); }
+  if (G.vis) { [G.vis[0], G.vis[1]] = [G.vis[1], G.vis[0]]; [G.visRaw[0], G.visRaw[1]] = [G.visRaw[1], G.visRaw[0]]; }
+  h.cur = 3 - h.cur;
+  G.explored = h.exp[h.cur] ? unb64(h.exp[h.cur], Uint8Array) : new Uint8Array(G.W * G.H);
+  G.sel.clear(); superAim = null; closeSuperPick(); place.type = null; $('#placeBar').classList.add('hidden'); $('#toast').innerHTML = ''; markers = [];
+  for (const [, o] of R3.objs) R3.dyn.remove(o); R3.objs.clear();
+  natSig = '';
+  const c = h.cams[h.cur];
+  if (c) { cam.x = c.x; cam.y = c.y; cam.z = c.z; clampCam(); } else { const hq = teamBlds(0).find(x => x.type === 'hq') || teamBlds(0)[0]; if (hq) centerOn(hq.x, hq.y); }
+  updatePower(); updateVision(); buildSide(); updateHUD(); updateSelUI(); updateSuperButton();
+}
+function showPass(n) {
+  G.paused = true;
+  $('#passTitle').textContent = `👤 Player ${n}'s turn!`;
+  $('#passMsg').textContent = `${G.time < 1 ? '' : `Pass the iPad to Player ${n}. No peeking, Player ${3 - n}! 🙈 `}Player ${n}, you command the ${FACTIONS[G.teams[0].faction].name}. You get ${G.hot.len} seconds, then it's the other player's turn.`;
+  $('#scrPass').classList.remove('hidden');
+  say(`Player ${n}, your turn`, { force: true });
+}
+$('#bPassGo').onclick = () => { $('#scrPass').classList.add('hidden'); if (G) { G.paused = false; G.hot.t = G.hot.len; } sfx('click'); };
+function endTurn() { if (!G || !G.hot || G.over) return; swapSides(); G.hot.t = G.hot.len; showPass(G.hot.cur); }
+function updateHot(dt) { const h = G.hot; h.t -= dt; if (h.t <= 10 && h.t + dt > 10) { toast('⏱ 10 seconds left in your turn!', 2000); sfx('alarm'); } if (h.t <= 0) endTurn(); }
+$('#bTurn').onclick = () => { if (G && G.hot) { toast('🔄 Turn ended'); endTurn(); } };
+const _startSkirmish6 = startSkirmish;
+startSkirmish = function (opts) {
+  let warn = '';
+  if (typeof opts.type === 'string' && opts.type.startsWith('custom:')) {
+    const d = store.get('maps', []).find(m => 'custom:' + m.id === opts.type);
+    if (!d) opts = Object.assign({}, opts, { type: 'random' });
+    else {
+      if (d.starts.length < 2) { toast('🚩 This map needs at least 2 bases. Add them in the Map Maker!', 3500); sfx('error'); return; }
+      const need = makeLineup(opts.faction || 'azure', opts.players || '1v1').length;
+      if (d.starts.length < need) { opts = Object.assign({}, opts, { players: '1v1' }); warn = `🚩 "${d.name}" only has ${d.starts.length} bases, so this is a 1 vs 1 battle.`; }
+    }
+  }
+  _startSkirmish6(opts);
+  if (warn) toast(warn, 4000);
+  if (opts.players === 'hot') {
+    G.ais = [];
+    G.hot = { cur: 1, t: HOT_TURN, len: HOT_TURN, exp: [null, null, null], cams: [null, null, null] };
+    updateHUD(); showPass(1);
+  }
+};
+
+// ---------------------------------------------------------------- custom maps from the Map Maker
+function customMap(opts) {
+  const d = store.get('maps', []).find(m => 'custom:' + m.id === opts.type);
+  if (!d) return _genMap5(Object.assign({}, opts, { type: undefined }));
+  const W = d.W, H = d.W, ter = unb64(d.ter, Uint8Array), o8 = unb64(d.ore, Uint8Array);
+  const ore = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) if (o8[i] && ter[i] !== TER.WATER && ter[i] !== TER.BRIDGE) ore[i] = 420 + hash2(i % W, (i / W) | 0, 5) * 140;
+  const used = new Uint8Array(W * H), decor = [];
+  const freeAt = (x, y) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && !used[y * W + x] && !ore[y * W + x] && [TER.GRASS, TER.DIRT, TER.SAND].includes(ter[y * W + x]) && d.starts.every(s => Math.hypot(x - s[0], y - s[1]) > 7) && d.derricks.every(q => Math.abs(x - q[0] - .5) > 2 || Math.abs(y - q[1] - .5) > 2);
+  for (const [cx, cy] of d.cities) {
+    let n = 0;
+    for (let r = 1; r < 5 && n < 8; r++) for (let k = 0; k < 8 && n < 8; k++) {
+      const a = k / 8 * TAU + r, x = Math.round(cx + Math.cos(a) * r * 1.4), y = Math.round(cy + Math.sin(a) * r * 1.4), big = n < 3;
+      if (big ? !(freeAt(x, y) && freeAt(x + 1, y) && freeAt(x, y + 1) && freeAt(x + 1, y + 1)) : !freeAt(x, y)) continue;
+      const w = big ? 2 : 1; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) used[(y + j) * W + x + i] = 1;
+      decor.push([big ? 'block' : n === 3 ? 'tower' : n % 2 ? 'shop' : 'house', x, y, w, w, ((k % 4) * Math.PI) / 2]); n++;
+    }
+  }
+  return { W, H, ter, ore, oreMax: Float32Array.from(ore), starts: d.starts.map(s => s.slice()), seed: (parseInt(d.id, 36) % 99991) || 7, type: 'custom', name: d.name,
+    biome: BIOMES[opts.biome] ? opts.biome : d.biome || 'temperate', derricks: d.derricks.map(q => q.slice()), decor, cities: d.cities.map(([x, y]) => [x, y, 1]), nations: null };
+}
+function refreshMapRow() {
+  const maps = store.get('maps', []);
+  const row = $('#mapRow');
+  row.innerHTML = `<button class="opt" data-map="random">🎲 Random<small>A surprise every time</small></button>` +
+    Object.entries(MAP_TYPES).map(([k, m]) => `<button class="opt" data-map="${k}">${m.icon} ${m.name}<small>${m.desc}</small></button>`).join('') +
+    maps.map(m => `<button class="opt" data-map="custom:${m.id}">🎨 ${escapeHtml(m.name)}<small>Your own map · ${m.W}×${m.W} · ${m.starts.length} bases</small></button>`).join('');
+  if (![...row.querySelectorAll('[data-map]')].some(b => b.dataset.map === menuMap)) menuMap = 'random';
+  for (const o of row.querySelectorAll('[data-map]')) { o.classList.toggle('on', o.dataset.map === menuMap); o.onclick = () => { menuMap = o.dataset.map; for (const q of row.querySelectorAll('[data-map]')) q.classList.toggle('on', q === o); sfx('click'); }; }
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+$('#bSkirmish').addEventListener('click', () => refreshMapRow());
+$('#bNukeWar').addEventListener('click', () => refreshMapRow());
+
+// ---------------------------------------------------------------- Map Maker
+const ED = { W: 104, ter: null, ore: null, starts: [], derricks: [], cities: [], tool: 'grass', brush: 3, mirror: true, undo: [], id: null };
+const ED_TOOLS = [['grass', '🌿', 'Grass'], ['water', '🌊', 'Water'], ['trees', '🌲', 'Trees'], ['rocks', '🪨', 'Rocks'], ['sand', '🏖', 'Sand'], ['dirt', '🟫', 'Dirt'], ['road', '🛣', 'Road'], ['ore', '💎', 'Crystals'], ['base', '🚩', 'Base'], ['derrick', '🛢', 'Oil'], ['city', '🏙', 'City'], ['erase', '❌', 'Remove']];
+const ED_TER = { grass: TER.GRASS, water: TER.WATER, trees: TER.TREE, rocks: TER.CLIFF, sand: TER.SAND, dirt: TER.DIRT };
+function edNew(W) {
+  ED.W = W; ED.ter = new Uint8Array(W * W); ED.ore = new Uint8Array(W * W); ED.starts = []; ED.derricks = []; ED.cities = []; ED.undo = []; ED.id = null;
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) ED.ter[y * W + x] = Math.min(x, y, W - 1 - x, W - 1 - y) < 3 ? TER.WATER : TER.GRASS;
+  $('#edName').value = '';
+}
+function edRandom() {
+  const keys = Object.keys(MAP_TYPES), type = keys[(Math.random() * keys.length) | 0];
+  const m = _genMap5({ w: ED.W, h: ED.W, type, seed: (Math.random() * 1e6) | 0, players: 4, biome: 'temperate' });
+  ED.ter = m.ter.slice(); ED.ore = new Uint8Array(ED.W * ED.W); for (let i = 0; i < m.ore.length; i++) if (m.ore[i] > 0) ED.ore[i] = 1;
+  ED.starts = m.starts.map(s => s.slice()); ED.derricks = m.derricks.map(d => d.slice()); ED.cities = (m.cities || []).map(c => [c[0], c[1]]);
+  toast(`🎲 Started from a ${MAP_TYPES[type].name} map — now make it yours!`, 2500);
+}
+function edPush() { ED.undo.push(JSON.stringify({ t: b64(ED.ter), o: b64(ED.ore), s: ED.starts, d: ED.derricks, c: ED.cities })); if (ED.undo.length > 25) ED.undo.shift(); }
+function edUndo() { const s = ED.undo.pop(); if (!s) { sfx('error'); return; } const o = JSON.parse(s); ED.ter = unb64(o.t, Uint8Array); ED.ore = unb64(o.o, Uint8Array); ED.starts = o.s; ED.derricks = o.d; ED.cities = o.c; edDraw(); }
+const edMir = (x, y) => [ED.W - 1 - x, ED.W - 1 - y];
+function edPaintTile(x, y) {
+  const W = ED.W; if (x < 0 || y < 0 || x >= W || y >= W) return;
+  const i = y * W + x, t = ED.tool;
+  if (t === 'ore') { if (ED.ter[i] === TER.WATER || ED.ter[i] === TER.BRIDGE || ED.ter[i] === TER.CLIFF || ED.ter[i] === TER.TREE) ED.ter[i] = TER.GRASS; ED.ore[i] = 1; return; }
+  if (t === 'road') { ED.ter[i] = ED.ter[i] === TER.WATER || ED.ter[i] === TER.BRIDGE ? TER.BRIDGE : TER.ROAD; ED.ore[i] = 0; return; }
+  if (ED_TER[t] != null) { ED.ter[i] = ED_TER[t]; ED.ore[i] = 0; }
+}
+function edBrush(x, y) {
+  const r = ED.brush / 2;
+  for (let dy = -Math.floor(r); dy <= Math.floor(r); dy++) for (let dx = -Math.floor(r); dx <= Math.floor(r); dx++) {
+    if (dx * dx + dy * dy > r * r + .5) continue;
+    edPaintTile(x + dx, y + dy); if (ED.mirror) { const [mx, my] = edMir(x + dx, y + dy); edPaintTile(mx, my); }
+  }
+}
+function edClearArea(x, y, r) { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const tx = x + dx, ty = y + dy; if (tx < 0 || ty < 0 || tx >= ED.W || ty >= ED.W) continue; const i = ty * ED.W + tx; ED.ter[i] = TER.GRASS; ED.ore[i] = 0; } }
+function edPlace(x, y) {
+  const t = ED.tool, W = ED.W;
+  const both = (fn) => { fn(x, y); if (ED.mirror) { const [mx, my] = edMir(x, y); if (Math.abs(mx - x) > 2 || Math.abs(my - y) > 2) fn(mx, my); } };
+  if (t === 'base') {
+    const need = ED.mirror ? 2 : 1;
+    if (ED.starts.length + need > 4) { toast('🚩 4 bases is the most. Use ❌ Remove to move one.', 2500); sfx('error'); return; }
+    both((a, b) => { a = clamp(a, 4, W - 5); b = clamp(b, 4, W - 5); ED.starts.push([a, b]); edClearArea(a, b, 3); });
+  } else if (t === 'derrick') both((a, b) => { a = clamp(a, 1, W - 3); b = clamp(b, 1, W - 3); ED.derricks.push([a, b]); for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const i = (b + dy) * W + a + dx; ED.ter[i] = TER.DIRT; ED.ore[i] = 0; } });
+  else if (t === 'city') both((a, b) => ED.cities.push([a, b]));
+  else if (t === 'erase') {
+    const near = (p, d = 2.5) => Math.hypot(p[0] - x, p[1] - y) <= d;
+    const before = ED.starts.length + ED.derricks.length + ED.cities.length;
+    ED.starts = ED.starts.filter(p => !near(p, 3)); ED.derricks = ED.derricks.filter(p => !near([p[0] + .5, p[1] + .5])); ED.cities = ED.cities.filter(p => !near(p, 3));
+    if (before === ED.starts.length + ED.derricks.length + ED.cities.length) { toast('Tap on a base, oil derrick or city to remove it'); return; }
+  }
+  sfx('click');
+}
+let edImg = null, edOff = null;
+function edDraw() {
+  const W = ED.W, c = $('#edC'), g = c.getContext('2d');
+  const px = Math.max(3, Math.floor(1100 / W)); if (c.width !== W * px) { c.width = W * px; c.height = W * px; }
+  if (!edOff || edOff.width !== W) { edOff = document.createElement('canvas'); edOff.width = W; edOff.height = W; edImg = edOff.getContext('2d').createImageData(W, W); }
+  const d = edImg.data, col = MINI_COL.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+  for (let i = 0; i < W * W; i++) { const k = ED.ore[i] ? [255, 211, 77] : col[ED.ter[i]] || [0, 0, 0]; d[i * 4] = k[0]; d[i * 4 + 1] = k[1]; d[i * 4 + 2] = k[2]; d[i * 4 + 3] = 255; }
+  edOff.getContext('2d').putImageData(edImg, 0, 0);
+  g.imageSmoothingEnabled = false; g.drawImage(edOff, 0, 0, c.width, c.height);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const fs = Math.max(14, px * 3); g.font = `${fs}px system-ui`;
+  for (const [x, y] of ED.derricks) g.fillText('🛢', (x + 1) * px, (y + 1) * px);
+  for (const [x, y] of ED.cities) g.fillText('🏙', (x + .5) * px, (y + .5) * px);
+  const tc = ['#3d8bff', '#e5463b', '#36c26c', '#f2b632'];
+  ED.starts.forEach(([x, y], i) => { g.fillStyle = tc[i]; g.beginPath(); g.arc((x + .5) * px, (y + .5) * px, fs * .7, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; g.font = `bold ${fs * .8}px system-ui`; g.fillText(i + 1, (x + .5) * px, (y + .5) * px + 1); g.font = `${fs}px system-ui`; });
+  $('#edInfo').textContent = `${W}×${W} · 🚩 ${ED.starts.length} bases · 🏙 ${ED.cities.length} cities · 🛢 ${ED.derricks.length}`;
+}
+function edTileAt(e) { const c = $('#edC'), r = c.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * ED.W), Math.floor((e.clientY - r.top) / r.height * ED.W)]; }
+(function setupEditor() {
+  const c = $('#edC'); let down = false, last = null;
+  c.addEventListener('pointerdown', e => {
+    e.preventDefault(); c.setPointerCapture(e.pointerId); edPush();
+    const [x, y] = edTileAt(e);
+    if (['base', 'derrick', 'city', 'erase'].includes(ED.tool)) { edPlace(x, y); edDraw(); return; }
+    down = true; last = [x, y]; edBrush(x, y); edDraw();
+  });
+  c.addEventListener('pointermove', e => {
+    if (!down) return;
+    const [x, y] = edTileAt(e), [lx, ly] = last, n = Math.max(Math.abs(x - lx), Math.abs(y - ly), 1);
+    for (let k = 1; k <= n; k++) edBrush(Math.round(lx + (x - lx) * k / n), Math.round(ly + (y - ly) * k / n));
+    last = [x, y]; edDraw();
+  });
+  const up = () => { down = false; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  $('#edTools').innerHTML = ED_TOOLS.map(([k, ic, n]) => `<button class="btn${k === ED.tool ? ' on' : ''}" data-tool="${k}">${ic}<span class="lbl">${n}</span></button>`).join('') +
+    `<span class="ed-sep"></span>` + [1, 3, 6].map(b => `<button class="btn${b === ED.brush ? ' on' : ''}" data-brush="${b}">${b === 1 ? '•' : b === 3 ? '●' : '⬤'}</button>`).join('') +
+    `<button class="btn on" id="edMirror">🪞<span class="lbl">Mirror</span></button>`;
+  for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => { ED.tool = b.dataset.tool; for (const o of document.querySelectorAll('[data-tool]')) o.classList.toggle('on', o === b); sfx('click'); };
+  for (const b of document.querySelectorAll('[data-brush]')) b.onclick = () => { ED.brush = +b.dataset.brush; for (const o of document.querySelectorAll('[data-brush]')) o.classList.toggle('on', o === b); sfx('click'); };
+  $('#edMirror').onclick = () => { ED.mirror = !ED.mirror; $('#edMirror').classList.toggle('on', ED.mirror); toast(ED.mirror ? '🪞 Mirror ON: both sides stay fair' : '🪞 Mirror OFF: paint anything you like', 2200); };
+  $('#edSize').onchange = () => { if (confirm('Start a new empty map of this size?')) { edNew(+$('#edSize').value); edDraw(); } else $('#edSize').value = ED.W; };
+  $('#edRandom').onclick = () => { edPush(); edRandom(); edDraw(); };
+  $('#edClear').onclick = () => { edPush(); const n = $('#edName').value; edNew(ED.W); $('#edName').value = n; edDraw(); };
+  $('#edUndo').onclick = edUndo;
+  $('#edSave').onclick = () => { if (edSave()) toast('💾 Map saved!', 2000); };
+  $('#edPlay').onclick = () => {
+    if (ED.starts.length < 2) { toast('🚩 Put at least 2 bases on the map first (Base tool)', 3000); sfx('error'); return; }
+    const id = edSave(); if (!id) return;
+    $('#scrEditor').classList.add('hidden'); menuMap = 'custom:' + id; refreshMapRow(); $('#scrSkirmish').classList.remove('hidden');
+    toast('🎨 Your map is picked! Choose your army and press Start Battle.', 3500);
+  };
+  $('#edBack').onclick = () => { $('#scrEditor').classList.add('hidden'); $('#scrTitle').classList.remove('hidden'); sfx('click'); };
+  $('#bEditor').onclick = () => { sfx('click'); openEditor(); };
+})();
+function edSave() {
+  const maps = store.get('maps', []);
+  let name = $('#edName').value.trim() || `My Map ${maps.length + 1}`; $('#edName').value = name;
+  const id = ED.id || Date.now().toString(36);
+  const rec = { id, name, W: ED.W, ter: b64(ED.ter), ore: b64(ED.ore), starts: ED.starts, derricks: ED.derricks, cities: ED.cities, biome: 'temperate' };
+  const i = maps.findIndex(m => m.id === id); if (i >= 0) maps[i] = rec; else maps.push(rec);
+  try { localStorage.setItem('steelstorm.maps', JSON.stringify(maps)); } catch (e) { toast('😬 Not enough space to save. Delete an old map first.', 3500); return null; }
+  ED.id = id; edList(); sfx('built'); return id;
+}
+function edLoad(m) { ED.W = m.W; ED.ter = unb64(m.ter, Uint8Array); ED.ore = unb64(m.ore, Uint8Array); ED.starts = m.starts; ED.derricks = m.derricks; ED.cities = m.cities; ED.id = m.id; ED.undo = []; $('#edName').value = m.name; $('#edSize').value = m.W; edDraw(); }
+function edList() {
+  const maps = store.get('maps', []);
+  $('#edMaps').innerHTML = maps.length ? '<b>My maps:</b> ' + maps.map(m => `<span class="edm"><button class="btn${m.id === ED.id ? ' on' : ''}" data-load="${m.id}">${escapeHtml(m.name)}</button><button class="btn" data-del="${m.id}">🗑</button></span>`).join('') : '<small>Your saved maps will appear here.</small>';
+  for (const b of document.querySelectorAll('[data-load]')) b.onclick = () => { const m = store.get('maps', []).find(x => x.id === b.dataset.load); if (m) { edLoad(m); edList(); sfx('click'); } };
+  for (const b of document.querySelectorAll('[data-del]')) b.onclick = () => { if (!confirm('Delete this map?')) return; const maps = store.get('maps', []).filter(x => x.id !== b.dataset.del); store.set('maps', maps); if (ED.id === b.dataset.del) ED.id = null; edList(); };
+}
+function openEditor() {
+  for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
+  if (!ED.ter) { edNew(+$('#edSize').value); }
+  $('#scrEditor').classList.remove('hidden'); edDraw(); edList();
+}
+
+// ---------------------------------------------------------------- World War: three new campaign missions on the big maps
+CAMPAIGN[4].win = 'You smashed Brakk\'s island base! But the Warlord escaped to the mainland… The World War begins!';
+const ourCities = () => (G.cities || []).filter(c => c.owner === 0).length;
+CAMPAIGN.push(
+  {
+    title: 'Across the Border', map: 'countries', biome: 'temperate', weather: 'clear', seed: 6606, size: 104, credits: 6000,
+    story: 'Brakk has escaped to the mainland and is taking over the free countries! Cross the border rivers and free their cities. Stand next to a city with your soldiers or tanks to capture it.',
+    goal: 'Capture 4 cities.',
+    tip: 'Tip: cities give you money every few seconds, and you can see all around them. Engineers can build pontoon bridges over rivers!',
+    setup() {
+      const [a, b] = G.starts;
+      setupBase(0, ...a); for (const t of ['power', 'power', 'refinery', 'barracks', 'factory']) forceBuild(0, t, a[0] + Math.round((Math.random() - .5) * 9), a[1] + Math.round((Math.random() - .5) * 9));
+      spawnGroup(0, ['sentinel', 'sentinel', 'hoverscout', 'trooper', 'trooper', 'rocketeer', 'engineer'], a[0], a[1] + 4, 0);
+      setupBase(1, ...b); for (const t of ['power', 'power', 'refinery', 'barracks', 'factory']) forceBuild(1, t, b[0] + Math.round((Math.random() - .5) * 9), b[1] + Math.round((Math.random() - .5) * 9));
+      G.ais = [makeAI(1, 'normal')]; G.ais[0].nextWave = 330;
+    },
+    status: () => `🏙 Cities captured: ${ourCities()} / 4`,
+    check: () => ourCities() >= 4 || !teamAlive(1) ? 'win' : !teamAlive(0) ? 'lose' : null,
+    hints: [[3, 'See the 🏳 cities on the map? Send units to stand next to one.'], [60, 'Build a Radar to see all the cities on the mini-map.']],
+    win: 'Four cities are free! The people cheer for the Azure Coalition!',
+  },
+  {
+    title: 'Beach Landing', map: 'islands', biome: 'temperate', weather: 'clear', seed: 7707, size: 104, credits: 7000,
+    story: 'Brakk is hiding on his island fortress and he blew up EVERY bridge! Load your tanks into the Landing Hovercraft, cross the sea and storm his beach.',
+    goal: 'Destroy every building on Brakk\'s island.',
+    tip: 'Tip: pick your tanks, then tap the Landing Hovercraft to climb aboard. Drive it next to the enemy island and press ⬇ Unload!',
+    setup() {
+      const [a, b] = G.starts;
+      setupBase(0, ...a); for (const t of ['power', 'power', 'refinery', 'barracks', 'factory', 'radar']) forceBuild(0, t, a[0] + Math.round((Math.random() - .5) * 9), a[1] + Math.round((Math.random() - .5) * 9));
+      let ny = null; for (let r = 3; r < 18 && !ny; r++) for (let k = 0; k < 24 && !ny; k++) { const x = Math.round(a[0] + Math.cos(k / 24 * TAU) * r), y = Math.round(a[1] + Math.sin(k / 24 * TAU) * r); if (canPlace(0, 'navalyard', x, y).ok) ny = forceBuild(0, 'navalyard', x, y); }
+      const f = nearestFree(a[0] + 4, a[1] + 4, MOVE_MASK.ground, 10); if (f) spawnUnit('landingcraft', 0, f[0] * T + 16, f[1] * T + 16);
+      spawnGroup(0, ['sentinel', 'sentinel', 'sentinel', 'pulsetank', 'skyguard', 'trooper', 'trooper', 'rocketeer', 'rocketeer', 'engineer'], a[0], a[1] + 5, 0);
+      setupBase(1, ...b); for (const t of ['power', 'power', 'power', 'refinery', 'barracks', 'factory', 'radar', 'cannonturret', 'cannonturret', 'cannonturret', 'flak']) forceBuild(1, t, b[0] + Math.round((Math.random() - .5) * 10), b[1] + Math.round((Math.random() - .5) * 10));
+      for (let i = 0; i < G.ter.length; i++) if (G.ter[i] === TER.BRIDGE) { G.ter[i] = TER.WATER; G.block[i] = TER_BLOCK[TER.WATER]; G.broken.push(i); }
+      rebuildBridges(); buildMiniBase();
+      G.teams[1].credits = 6000;
+      G.ais = [makeAI(1, 'normal')]; G.ais[0].nextWave = 400;
+    },
+    status: () => `🏚 Enemy buildings left: ${nonWallBlds(1).length}`,
+    check: () => !nonWallBlds(1).length ? 'win' : !teamAlive(0) ? 'lose' : null,
+    hints: [[3, 'Your Landing Hovercraft carries up to 8 tanks!'], [90, 'An Engineer can also fix a broken bridge, or build a pontoon bridge.']],
+    win: 'The island fortress has fallen! Brakk flees to his last stronghold…',
+  },
+  {
+    title: 'World War', map: 'countries', biome: 'temperate', weather: 'clear', seed: 8808, size: 144, credits: 8000,
+    lineup: [{ faction: 'azure', ally: 0, label: 'You' }, { faction: 'crimson', ai: true, ally: 1, label: 'Brakk' }, { faction: 'azure', ai: true, ally: 0, tint: '#36c26c', label: 'Green Army' }, { faction: 'crimson', ai: true, ally: 1, tint: '#b05ae0', label: 'Purple Army' }],
+    story: 'This is the big one! Brakk has teamed up with the Purple Army. The Green Army fights with us. Win the World War and free every country!',
+    goal: 'Defeat Brakk AND the Purple Army.',
+    tip: 'Tip: press 🤝 at the top to give orders to the Green Army. Outposts help you build near the front line!',
+    setup() {
+      for (let t = 0; t < 4; t++) setupBase(t, ...G.starts[t]);
+      for (const t of [1, 2, 3]) for (const ty of ['power', 'power', 'refinery', 'barracks', 'factory']) forceBuild(t, ty, G.starts[t][0] + Math.round((Math.random() - .5) * 9), G.starts[t][1] + Math.round((Math.random() - .5) * 9));
+      for (const ty of ['power', 'refinery', 'barracks']) forceBuild(0, ty, G.starts[0][0] + Math.round((Math.random() - .5) * 9), G.starts[0][1] + Math.round((Math.random() - .5) * 9));
+      G.ais = [makeAI(1, 'normal'), makeAI(2, 'normal'), makeAI(3, 'easy')];
+      for (const ai of G.ais) ai.nextWave += 120;
+    },
+    status: () => `⚔ Enemy armies left: ${[1, 3].filter(t => teamAlive(t)).length}`,
+    check: () => !teamAlive(1) && !teamAlive(3) ? 'win' : !teamAlive(0) ? 'lose' : null,
+    hints: [[3, 'Press 🤝 at the top to tell the Green Army what to do.'], [120, 'Build an Outpost Truck to start a second base nearer the enemy.']],
+    win: 'You won the World War! Every country is free and Brakk is finished. You are the greatest Commander ever!',
+  },
+);
 
 function boot() {
   cv = $('#game'); ctx = cv.getContext('2d');
