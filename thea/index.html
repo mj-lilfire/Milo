@@ -31,6 +31,11 @@ button:active{transform:scale(.94)}
 #stage.studio{background:radial-gradient(circle at 50% 45%,#fff,#ffd6ea 60%,#e9c8ff)}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#coach{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--pink);border-radius:24px;padding:6px 8px 6px 6px;box-shadow:0 4px 0 #e2559f55;z-index:6;max-width:calc(100% - 20px);width:440px}
+#coach.hide{display:none}#coach img{width:58px;height:58px;border-radius:50%;background:radial-gradient(#fff4fb,#ffc8e6);flex:none}
+#coachTxt{flex:1;display:flex;flex-direction:column;font-size:18px;line-height:1.2;min-width:0}#coachName{color:var(--pinkd);font-size:15px}#coachStars{font-size:18px;letter-spacing:2px}
+#coachX{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--soft);background:#fff;font-size:18px;color:var(--ink);cursor:pointer}
+@media (max-height:520px){#coach img{width:42px;height:42px}#coachTxt{font-size:15px}#coach{bottom:4px;padding:3px 6px 3px 3px}}
 #toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-20px);background:#fff;border:3px solid var(--pink);border-radius:20px;padding:10px 18px;font-size:19px;font-weight:bold;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:90%;box-shadow:0 4px 0 #e2559f55;z-index:4}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .sbtn{border:3px solid var(--pinkd);background:#fff;border-radius:999px;font:inherit;font-weight:bold;font-size:19px;color:var(--ink);min-height:50px;padding:6px 16px;box-shadow:0 4px 0 #e2559f66;cursor:pointer}
@@ -115,7 +120,7 @@ button:active{transform:scale(.94)}
     <button class="rbtn" id="menuBtn" aria-label="Menu">⭐</button>
   </div>
   <div id="stage">
-    <canvas id="c"></canvas><div id="fx"></div><div id="toast"></div>
+    <canvas id="c"></canvas><div id="fx"></div><div id="toast"></div><div id="coach" class="hide"><img id="coachImg" alt=""><div id="coachTxt"><b id="coachName"></b><span id="coachMsg"></span><span id="coachStars"></span></div><button id="coachX" aria-label="Stop lesson">✖</button></div>
     <button class="sbtn hide" id="backBtn">🚪 Go outside</button>
     <div id="camBtns"><button id="rotL" aria-label="Turn left">↺</button><button id="rotR" aria-label="Turn right">↻</button><button id="zIn" aria-label="Zoom in">＋</button><button id="zOut" aria-label="Zoom out">－</button></div>
     <div id="chip" class="hide"></div>
@@ -1206,7 +1211,7 @@ function buildBeach() {
 }
 function fakeEater(id, t0) { return { eat: { id, t0 } }; }
 // ---- free walking at the pool, beach and stables (drag yourself!) ----
-const VW = { pool: { x: [-4.6, 4.6], z: [-3.0, 3.2], s: [-.6, 1.7] }, beach: { x: [-7.5, 7.5], z: [-7, 3.8], s: [0, .9] }, stables: { x: [-7, 7], z: [-4.3, 4.2], s: [1.4, 2.4] } };
+const VW = { pool: { x: [-4.6, 4.6], z: [-3.0, 3.2], s: [.9, 1.7] }, beach: { x: [-7.5, 7.5], z: [-7, 3.8], s: [0, .9] }, stables: { x: [-7, 7], z: [-4.3, 4.2], s: [1.4, 2.4] } };
 let vp = null, meAt = null, meF = null;
 function vpGet() { if (!vp || vp.mode !== mode) { const q = VW[mode].s; vp = { mode, x: q[0], z: q[1], ry: PI, tx: null, tz: null, ph: 0, mv: 0, lt: 0, pp: [] }; } return vp; }
 const venueAct = () => mode === 'pool' ? poolAct : mode === 'beach' ? beachAct : stableAct;
@@ -1242,6 +1247,52 @@ function vpHit(sx, sy) {
   return Math.hypot(sx - p[0], sy - p[1]) < Math.max(36, rp);
 }
 function groundAt(sx, sy) { const R = rayAt(sx, sy); if (R.d[1] >= -.01) return null; const t = -R.o[1] / R.d[1]; return [R.o[0] + R.d[0] * t, R.o[2] + R.d[2] * t]; }
+// ---- swimming & riding lessons with a coach ----
+const COACHES = {
+  swim: { name: 'Coach Coral', f: { name: 'Coral', skin: '#c68b5e', hair: 'ponytail', hc: '#2a1a14', eyes: '#5a3a2a', outfit: 'tank', oc: '#3fb6e6', bc: '#1f6f9f', shoe: '#ffffff', shoeT: 'flats', glasses: 'none', hat: 'cap', pat: 'plain', pc: '#ffffff' }, at: [-1.3, 1.55, .6], levels: ['🐠 Little Fish', '🐬 Dolphin', '🐢 Sea Turtle', '🧜‍♀️ Mermaid', '🏆 Swim Star'] },
+  ride: { name: 'Coach Hazel', f: { name: 'Hazel', skin: '#f3c9a8', hair: 'braids', hc: '#c8742e', eyes: '#3a7a4a', outfit: 'jacket', oc: '#3d8a5a', bc: '#f1ead8', shoe: '#4a2e1e', shoeT: 'boots', glasses: 'none', hat: 'none', pat: 'plain', pc: '#ffffff' }, at: [-.9, 2.7, .3], levels: ['🐴 Pony Pal', '🏇 Trotter', '🚧 Show Jumper', '🎀 Rosette Rider', '🏆 Riding Star'] }
+};
+let les = null, coachCheer = 0;
+const lesKind = () => mode === 'pool' ? 'swim' : mode === 'stables' ? 'ride' : null;
+const lvlName = x => x.split(' ').slice(1).join(' ');
+function coachSay(msg) { const L = les; $('coachMsg').textContent = msg; $('coachStars').textContent = L ? '⭐'.repeat(L.i) + '☆'.repeat(Math.max(0, L.g.length - L.i)) : ''; }
+function startCoach() {
+  const k = lesKind(); if (!k) return; S.lessons = S.lessons || {}; const L = Math.min(4, S.lessons[k] || 0), n = 3 + Math.min(L, 3), g = [];
+  const v0 = vpGet(); let tries = 0;
+  while (g.length < n && tries++ < 500) {
+    let q; if (k === 'swim') q = { x: (W / H < .8 ? -1.4 : -1.7) + Math.random() * (W / H < .8 ? 2.8 : 3.4), z: -1.2 + Math.random() * 1.6, msg: 'Swim to the star! ⭐' };
+    else { const a = Math.random() * PI * 2, r = 1 + Math.random() * (W / H < .8 ? .9 : 1.5); q = { x: Math.sin(a) * r, z: Math.cos(a) * r, msg: 'Ride to the star! ⭐' }; if (Math.hypot(q.x - 1.8, q.z) < .9) continue; }
+    const prev = g.length ? g[g.length - 1] : { x: v0.x, z: v0.z }; if (Math.hypot(q.x - prev.x, q.z - prev.z) < 1.2 && tries < 400) continue; g.push(q);
+  }
+  if (k === 'swim') g[0].msg = 'Hop in the pool and swim to the star! ⭐';
+  if (k === 'ride') { g[0].msg = 'Walk your horse to the star! ⭐'; if (L >= 1) g.splice(Math.min(2, g.length), 0, { x: 1.8, z: 0, jump: 1, msg: 'Now jump over the fence! 🚧' }); if (L >= 3) g.push({ x: 1.8, z: 0, jump: 1, msg: 'One more big jump! 🚧' }); }
+  const last = g[g.length - 1]; last.msg = last.jump ? 'Last one, a big jump! 🚧' : 'Last star! You can do it! ⭐';
+  const C = COACHES[k]; les = { k, L, g, i: 0, mode };
+  if (k === 'swim') setVenueAct('walk'); else if (stableAct !== 'ride') { if (meAt && stableAct !== 'walk') { const q = vpClamp(meAt[0], meAt[1]); v0.x = q[0]; v0.z = q[1]; } v0.tx = null; setVenueAct('ride'); }
+  $('coachImg').src = portrait(C.f); $('coachName').textContent = C.name + ' · ' + lvlName(C.levels[L]) + ' lesson'; $('coach').classList.remove('hide');
+  coachSay((L ? 'Welcome back! ' : 'Hi! Ready for your lesson? ') + g[0].msg); coachCheer = performance.now() / 1000 + 1.5; sfx.chime(); refreshItems();
+  setTimeout(() => toast(k === 'swim' ? '👆 Drag yourself to the star!' : '👆 Drag your horse to the star!'), 1200);
+}
+function endCoach() { les = null; $('coach').classList.add('hide'); }
+function coachTick(t) {
+  const L = les; if (!L) return; if (L.mode !== mode || venueAct() !== (L.k === 'swim' ? 'walk' : 'ride')) { endCoach(); refreshItems(); return; }
+  const v = vp, q = L.g[L.i]; if (!v || !q) return;
+  const y = L.k === 'swim' ? .25 : (q.jump ? 1.45 : 1.25); dm(starMesh, mtx(q.x, y + Math.sin(t * 3) * .08, q.z, t * 2, q.jump ? 1.1 : .9));
+  if (Math.hypot(v.x - q.x, v.z - q.z) < (q.jump ? .5 : .45)) {
+    L.i++; sfx.chime(); burst(q.x, y, q.z, ['⭐', '✨', '💖'], 8); coachCheer = t + 1.5;
+    if (L.i >= L.g.length) {
+      const C = COACHES[L.k], nl = Math.min(C.levels.length - 1, L.L + 1), prize = 5 + L.L * 2; S.lessons[L.k] = Math.max(S.lessons[L.k] || 0, nl); S.coins += prize; save(); updateUI(); sfx.fanfare();
+      burst(v.x, 1.2, v.z, ['🏅', '🎉', '⭐', '✨'], 18); floatText('+' + prize + ' 🪙', v.x, 1.6, v.z);
+      $('coachStars').textContent = '⭐'.repeat(L.g.length); $('coachMsg').textContent = L.L >= C.levels.length - 1 ? '🏆 Amazing! You are a ' + lvlName(C.levels[L.L]) + '!' : '🏅 You passed! Now you\'re a ' + C.levels[nl] + '!';
+      les = null; setTimeout(() => { if (!les) $('coach').classList.add('hide'); }, 4500); refreshItems(); return;
+    }
+    coachSay(['Great job! ', 'Well done! ', 'Super! ', 'Brilliant! '][L.i % 4] + L.g[L.i].msg);
+  }
+}
+function drawCoach(t) {
+  const k = lesKind(); if (!k) return; const C = COACHES[k], cheer = t < coachCheer, w = Math.sin(t * 9), mf = meF;
+  meF = null; drawPerson(C.f, mtx(C.at[0], cheer ? Math.abs(w) * .06 : 0, C.at[1], C.at[2], 1), 0, 0, cheer ? -2.8 + w * .3 : 0, cheer ? -2.8 - w * .3 : -.15 + Math.sin(t * 1.5) * .05); meF = mf;
+}
 function renderBeach(t, trans) {
   if (!beachMesh) buildBeach(); dm(beachMesh.o); trans.push([beachMesh.t]);
   const h = ctrlHome(), me = S.grid[h] && S.grid[h].f, tt = t - beachT0, sw = Math.sin(tt * 4); meF = me;
@@ -1279,13 +1330,15 @@ function buildStables() {
   b = new Bld(); b.hq = true; b.cyl(0, -.08, 0, .025, .16, '#ff8a3c', { rb: 0 }); for (let k = 0; k < 3; k++) b.sph((k - 1) * .015, .09, 0, .01, .04, .006, '#5fbf6f', { rz: (k - 1) * .4 }); carrotMesh = mkB(b).o;
 }
 function renderStables(t) {
-  if (!stableMesh) buildStables(); dm(stableMesh.o);
+  if (!stableMesh) buildStables(); dm(stableMesh.o); drawCoach(t);
   const hi = S.horse || 0, h = ctrlHome(), me = S.grid[h] && S.grid[h].f, tt = t - stableT0; meF = me;
   HORSES.forEach((x, i) => { if (i === hi || i > 3) return; const k = [-2.6, -1, 1, 2.6].filter((_, j) => j !== (hi < 4 ? hi : -1))[i < hi ? i : i - 1]; if (k !== undefined) drawHorse(i, mtx(k, 0, -4.3, 0, .9), t * .5 + i, 0); });
   const riding = stableAct === 'gallop' || stableAct === 'jump';
   if (stableAct === 'ride') {
-    const v = vpStep(t), base = mul(mtx(v.x, Math.abs(Math.sin(v.ph)) * .03 * v.mv, v.z, v.ry, 1), pivX(.8, 0)); drawHorse(hi, base, v.ph, .35 * v.mv);
+    const v = vpStep(t), dj = Math.hypot(v.x - 1.8, v.z), hop = dj < .6 && v.mv > .3 ? Math.cos(dj / .6 * PI / 2) * .5 : 0, base = mul(mtx(v.x, Math.abs(Math.sin(v.ph)) * .03 * v.mv + hop, v.z, v.ry, 1), pivX(.8, hop ? -.15 : 0)); drawHorse(hi, base, v.ph, .35 * v.mv);
+    if (hop > .45 && !v.jumped) { v.jumped = 1; sfx.sweep(); burst(v.x, 1.3, v.z, ['✨', '🌟'], 5); } if (dj > .7) v.jumped = 0;
     if (me) drawPerson(me, mul(base, mtx(0, 1.03 - HIP * .9, -.02, 0, .9)), -1.1, -1.1, -.9, -.9);
+    coachTick(t);
   } else if (riding) {
     const w = stableAct === 'ride' ? .35 : .8, th = w * tt, R = 2.2, x = R * Math.sin(th), z = R * Math.cos(th), ry = Math.atan2(Math.cos(th), -Math.sin(th));
     let y = Math.abs(Math.sin(th * (stableAct === 'ride' ? 10 : 9))) * (stableAct === 'ride' ? .02 : .05), pitch = 0;
@@ -1312,7 +1365,7 @@ function renderPool(t) {
   let spaUsed = 0, sunUsed = 0;
   if (me) {
     const sw = Math.sin(tt * 4), swimAt = q => { const w = .45, x = 1.35 * Math.sin(w * q), z = -.4 + .65 * Math.cos(w * q), ry = Math.atan2(Math.cos(w * q) * 1.35, -Math.sin(w * q) * .65); drawPerson(me, mul(mtx(x, -.1, z, ry, 1), pivX(.4, .95)), sw * .25, -sw * .25, sw * 1.6 - 1.2, -sw * 1.6 - 1.2); };
-    if (poolAct === 'walk') { vpStep(t); drawVP(me, t); }
+    if (poolAct === 'walk') { vpStep(t); drawVP(me, t); coachTick(t); }
     else if (poolAct === 'swim') swimAt(tt);
     else if (poolAct === 'float') { const x = Math.sin(tt * .2) * .8, z = -.4 + Math.cos(tt * .27) * .4; dm(ringMesh.o, mtx(x, -.1, z + .05, 0, 1)); drawPerson(me, mul(mtx(x, -.06, z - .3, tt * .1, 1), pivX(.4, -PI / 2 + .15)), 0, 0, .3, .3); }
     else if (poolAct === 'spa') { seat(me, 3.15, -2.0, .5); spaUsed = 1; }
@@ -1323,6 +1376,7 @@ function renderPool(t) {
       else { if (!poolSplashed) { poolSplashed = true; sfx.sweep(); burst(-.55, 0, -.4, ['💦', '💧', '✨'], 12); } swimAt(tt - 2.0); }
     }
   }
+  drawCoach(t);
   const spare = others.slice(); if (!spaUsed && spare.length) seat(spare.shift(), 3.6, -2.35, -.3); if (spare.length) lie(spare.shift(), sunUsed ? .1 : -1.3); if (spare.length) lie(spare.shift(), 1.5);
   for (let k = 0; k < 14; k++) { const p = (t * .7 + k / 14) % 1, a = k * 2.4, r = .2 + (k % 4) * .14; dm(dropMesh, mtx(3.4 + Math.sin(a) * r, .45 + p * .12, -2.2 + Math.cos(a) * r, 0, .8)); }
   return [poolMesh.t];
@@ -1760,6 +1814,7 @@ function saveNeck() { if (!S.beads.length) { toast('Add some beads first! 📿')
 
 // ===================== mode switching =====================
 function setMode(m) {
+  if (les || !$('coach').classList.contains('hide')) endCoach();
   mode = m; cam = CAMS[m];
   stage.classList.toggle('indoor', m === 'room'); stage.classList.toggle('studio', !!STUDIO[m] && !OUTDOOR[m]); stage.classList.toggle('outdoor', !!OUTDOOR[m]);
   $('backBtn').classList.toggle('hide', m === 'town');
@@ -1950,7 +2005,7 @@ function refreshItems() {
   }
   if (mode === 'beach') { [['walk', '🚶 Walk around'], ['swim', '🏊 Swim in the sea'], ['splash', '🌊 Splash'], ['castle', '🏰 Sandcastle'], ['sun', '😎 Sunbathe'], ['shells', '🐚 Find shells'], ['icecream', '🍦 Ice cream']].forEach(o => add(optBtn(o[1], beachAct === o[0], () => { beachAct = o[0]; beachT0 = performance.now() / 1000; refreshItems(); if (o[0] === 'icecream') sfx.pop(); }))); return; }
   if (mode === 'stables') {
-    if (tab === 'acts') [['walk', '🚶 Walk around'], ['ride', '🐎 Ride'], ['gallop', '🏇 Gallop'], ['jump', '🚧 Jump'], ['feed', '🥕 Feed'], ['brush', '🪮 Brush'], ['pat', '💖 Pat']].forEach(o => add(optBtn(o[1], stableAct === o[0], () => { if (o[0] === 'ride' && stableAct !== 'ride') { const v = vpGet(); if (stableAct === 'walk') { v.tx = null; } else { v.x = 1.4; v.z = 2.2; v.ry = PI; } toast('👆 Drag your horse to ride anywhere!'); } stableAct = o[0]; stableT0 = performance.now() / 1000; refreshItems(); sfx.click(); if (o[0] === 'pat') burst(0, 1.5, 1.2, ['💖', '💕'], 8); if (o[0] === 'feed') sfx.pop(); })));
+    if (tab === 'acts') [['lesson', '🎓 Riding lesson'], ['walk', '🚶 Walk around'], ['ride', '🐎 Ride'], ['gallop', '🏇 Gallop'], ['jump', '🚧 Jump'], ['feed', '🥕 Feed'], ['brush', '🪮 Brush'], ['pat', '💖 Pat']].forEach(o => add(optBtn(o[1], o[0] === 'lesson' ? !!les : stableAct === o[0] && !les, () => { if (o[0] === 'lesson') { startCoach(); return; } if (o[0] === 'ride' && stableAct !== 'ride') { const v = vpGet(); if (stableAct === 'walk') { v.tx = null; } else { v.x = 1.4; v.z = 2.2; v.ry = PI; } toast('👆 Drag your horse to ride anywhere!'); } stableAct = o[0]; stableT0 = performance.now() / 1000; refreshItems(); sfx.click(); if (o[0] === 'pat') burst(0, 1.5, 1.2, ['💖', '💕'], 8); if (o[0] === 'feed') sfx.pop(); })));
     if (tab === 'horse') HORSES.forEach((h, i) => add(itemBtn(thumb('h' + i, b => { b.at(0, 0, 0, 0, .75); horseGeo(b, h, 1); }, 1.2), h[0], null, (S.horse || 0) === i, false, () => { S.horse = i; save(); changed(); })));
     return;
   }
@@ -1966,7 +2021,7 @@ function refreshItems() {
     if (tab === 'pname') { const i = document.createElement('input'); i.id = 'nameIn'; i.maxLength = 14; i.value = pt.name; i.setAttribute('aria-label', 'Pet name'); i.oninput = () => { if (i.value.trim()) { pt.name = i.value.trim(); save(); updateUI(); } }; i.addEventListener('pointerdown', e => e.stopPropagation()); add(i); }
     return;
   }
-  if (mode === 'pool') { [['walk', '🚶 Walk around'], ['swim', '🏊 Swim'], ['dive', '🤿 Dive in'], ['float', '🛟 Float'], ['spa', '♨️ Hot tub'], ['sun', '😎 Sunbathe']].forEach(o => add(optBtn(o[1], poolAct === o[0], () => { poolAct = o[0]; poolT0 = performance.now() / 1000; poolSplashed = false; refreshItems(); }))); return; }
+  if (mode === 'pool') { [['lesson', '🎓 Swim lesson'], ['walk', '🚶 Walk around'], ['swim', '🏊 Swim'], ['dive', '🤿 Dive in'], ['float', '🛟 Float'], ['spa', '♨️ Hot tub'], ['sun', '😎 Sunbathe']].forEach(o => add(optBtn(o[1], o[0] === 'lesson' ? !!les : poolAct === o[0] && !les, () => { if (o[0] === 'lesson') { startCoach(); return; } poolAct = o[0]; poolT0 = performance.now() / 1000; poolSplashed = false; refreshItems(); }))); return; }
   if (mode === 'craft') {
     const cols = ['#ff8fc7', '#ff5c9a', '#7cc4ff', '#ffd23f', '#5fd3ae', '#b98bff', '#ffffff', '#ff7a7a', '#ffad5c'];
     cols.forEach(c => { const b = swatch(c, false, () => { if (S.beads.length >= 13) { toast('Your necklace is full! Save it 💾'); sfx.bonk(); return; } S.beads.push([tab, c]); save(); const p = project(0, 1.5, .4); burstXY(p[0], p[1], ['✨'], 3); }); if (tab !== 'round') { b.textContent = tab === 'heart' ? '♥' : '★'; b.style.color = '#fff'; b.style.fontSize = '34px'; } add(b); });
@@ -2107,7 +2162,8 @@ function loop(now) {
 // ===================== start =====================
 S = load();
 if (gl) { initGL(); resize(); buildStatic(); setView2('walk'); setMode('town'); syncActors(); resetCam(); requestAnimationFrame(loop); try { updateCover(); } catch (e) { } }
-window.__kw = { get vp() { return vp; }, vpGo, startWalk, setVenueAct, vpHit, updateCover, portrait, myFriend, beachDo: a => { beachAct = a; beachT0 = performance.now() / 1000; }, stableDo: a => { stableAct = a; stableT0 = performance.now() / 1000; }, dragTo: (x, z) => { const a = playerActor(); if (a) a.dragTo = [x, z]; }, startLesson, answerFirst: () => { const b = document.querySelector('#lsA button'); if (b) b.click(); }, openMenu, eatFood, openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
+$('coachX').onclick = () => { endCoach(); sfx.click(); refreshItems(); };
+window.__kw = { startCoach, get les() { return les; }, get vp() { return vp; }, vpGo, startWalk, setVenueAct, vpHit, updateCover, portrait, myFriend, beachDo: a => { beachAct = a; beachT0 = performance.now() / 1000; }, stableDo: a => { stableAct = a; stableT0 = performance.now() / 1000; }, dragTo: (x, z) => { const a = playerActor(); if (a) a.dragTo = [x, z]; }, startLesson, answerFirst: () => { const b = document.querySelector('#lsA button'); if (b) b.click(); }, openMenu, eatFood, openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
 }
 </script>
 </body>
