@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffd6ea">
+<meta name="apple-mobile-web-app-title" content="Dream World">
+<link rel="apple-touch-icon" id="appIcon" href="">
+<link rel="icon" id="favIcon" href="">
 <title>Dream World</title>
 <meta name="claude:search" content="Dream World is a cute 3D town and life game for kids. Build pastel houses and shops, go inside to decorate with furniture, do makeup at a mirror, bake treats in a kitchen, design clothes in a fashion studio, make bead necklaces, and dress up little animal friends. A cosy kawaii life game for iPad and phone.">
 <style>
@@ -84,6 +87,11 @@ button:active{transform:scale(.94)}
 .big2.alt{background:#fff;color:var(--ink);border:3px solid var(--soft);box-shadow:0 4px 0 var(--soft);font-size:20px;min-height:54px}
 .credit{margin-top:14px;font-size:17px;color:var(--pinkd);font-weight:bold}
 .mascots{font-size:40px;letter-spacing:6px}
+#coverPic{width:190px;height:190px;margin:6px auto 12px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 4px var(--pink),0 8px 18px #b98bff66;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff4fb,#ffc8e6 55%,#c9b4ff);position:relative}
+#coverPic img{width:100%;height:100%;display:block}
+#coverPic:empty::after{content:"🌙";font-size:90px;line-height:180px}
+#titleScreen .logo{font-size:64px;margin-bottom:4px}
+@media (max-height:620px){#coverPic{width:120px;height:120px}#coverPic:empty::after{font-size:60px;line-height:110px}#titleScreen .logo{font-size:46px}}
 @media (max-height:520px){
   #top{padding:4px 8px}.pill{min-height:40px;font-size:18px}.rbtn{width:42px;height:42px;font-size:20px}.title{font-size:20px}
   #bottom{padding:4px 6px 6px}#tabs{padding-bottom:4px}.tab{min-height:40px;font-size:16px;padding:4px 12px}
@@ -118,9 +126,9 @@ button:active{transform:scale(.94)}
 
 <div class="overlay" id="titleScreen">
   <div class="card">
-    <div class="mascots">🐰🏡🧁🐱</div>
     <div class="logo">Dream World</div>
-    <p class="sub">Build the cutest town ever!</p>
+    <div id="coverPic"></div>
+    <p class="sub">✨ Make your dreams come true! ✨</p>
     <button class="big2" id="playBtn">Play ✨</button>
     <div class="credit">Game idea &amp; design: Thea</div>
   </div>
@@ -990,7 +998,8 @@ function load() {
   } catch (e) { }
   return freshState();
 }
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
+let coverT = 0;
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } clearTimeout(coverT); coverT = setTimeout(() => { try { updateCover(); } catch (e) { } }, 800); }
 const cellAt = (c, r) => (c < 0 || r < 0 || c >= COLS || r >= ROWS) ? undefined : S.grid[r * COLS + c];
 const homeIdxs = () => { const o = []; S.grid.forEach((v, i) => { if (v && ITEM[v.id].home) o.push(i); }); return o; };
 
@@ -1746,16 +1755,16 @@ function setTab(id) {
   buildTabs(); refreshItems();
 }
 const thumbs = {};
-function thumb(key, modelFn, h) {
+function thumb(key, modelFn, h, opt) {
   if (thumbs[key]) return thumbs[key];
   try {
-    const N = 128, fb = gl.createFramebuffer(), tx = gl.createTexture(), rb = gl.createRenderbuffer();
+    const N = (opt && opt.N) || 128, fb = gl.createFramebuffer(), tx = gl.createTexture(), rb = gl.createRenderbuffer();
     gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, N, N);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
     gl.viewport(0, 0, N, N); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const b = new Bld(); modelFn(b); const m = mkB(b), ty = Math.max(.25, h * .45), d = 1.55 + h * .55;
-    setView([d * Math.sin(.45) * Math.cos(.4), ty + d * Math.sin(.4), d * Math.cos(.45) * Math.cos(.4)], [0, ty, 0], 1, 1);
+    if (opt && opt.eye) setView(opt.eye, opt.tg, 1, 1); else setView([d * Math.sin(.45) * Math.cos(.4), ty + d * Math.sin(.4), d * Math.cos(.45) * Math.cos(.4)], [0, ty, 0], 1, 1);
     gl.uniform2f(U.fog, 100, 200); gl.uniform3fv(U.fogC, [1, 1, 1]); gl.uniform1f(U.useSh, 0);
     gl.disable(gl.BLEND); dm(m.o); gl.enable(gl.BLEND); gl.depthMask(false); gl.uniform1f(U.unlit, 1); dm(m.t); gl.uniform1f(U.unlit, 0); gl.depthMask(true); gl.disable(gl.BLEND);
     const px = new Uint8Array(N * N * 4); gl.readPixels(0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -1766,6 +1775,30 @@ function thumb(key, modelFn, h) {
   } catch (e) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cvs.width, cvs.height); return ''; }
 }
 const friendThumb = f => thumb('f' + fKey(f), b => friendGeo(b, f), 1.0);
+// ---- cover: Dream World + my character's head and neck (start screen + home screen icon) ----
+const myFriend = () => { const i = mineIdx(), c = S.grid[S.ctrl]; return (c && c.f) || (i >= 0 && S.grid[i].f) || null; };
+const portrait = f => thumb('pt:' + fKey(f), b => friendGeo(b, f, true), 1, { N: 320, eye: [.1, .82, .78], tg: [0, .79, 0] });
+let coverKey = '';
+function updateCover() {
+  const f = myFriend(); if (!f) return; const k = fKey(f); if (k === coverKey) return;
+  const src = portrait(f); if (!src) return; coverKey = k;
+  const pic = $('coverPic'); pic.innerHTML = ''; const im = new Image(); im.alt = 'My character'; im.src = src; pic.appendChild(im);
+  im.onload = () => {
+    try {
+      const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d');
+      const g = c.createLinearGradient(0, 0, 0, N); g.addColorStop(0, '#7a5cd6'); g.addColorStop(.45, '#d98be6'); g.addColorStop(1, '#ffc1de'); c.fillStyle = g; c.fillRect(0, 0, N, N);
+      let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+      for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(255,255,255,' + (.4 + rnd() * .6) + ')'; c.beginPath(); c.arc(rnd() * N, rnd() * N * .6, 1.5 + rnd() * 3.5, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(N / 2, N * 1.02, N * .42, N * .3, 0, 0, 7); c.fill();
+      c.drawImage(im, N * .14, N * .27, N * .72, N * .72);
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      c.font = 'bold 112px ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif';
+      const tg = c.createLinearGradient(N * .08, 0, N * .92, 0); ['#ff6fb5', '#ffa24c', '#ffd23f', '#5fd3ae', '#6cb8ff', '#b98bff'].forEach((col, i) => tg.addColorStop(i / 5, col));
+      [['Dream', 78], ['World', 180]].forEach(([w, y]) => { c.lineWidth = 22; c.strokeStyle = '#fff'; c.strokeText(w, N / 2, y); c.fillStyle = tg; c.fillText(w, N / 2, y); });
+      const url = cv.toDataURL('image/png'); $('appIcon').href = url; $('favIcon').href = url;
+    } catch (e) { }
+  };
+}
 function itemBtn(img, name, cost, on, poor, onclick, big) {
   const b = document.createElement('button'); b.className = 'item' + (on ? ' on' : '') + (poor ? ' poor' : '');
   if (img) { const im = document.createElement('img'); im.src = img; im.alt = ''; b.appendChild(im); }
@@ -2026,8 +2059,8 @@ function loop(now) {
 
 // ===================== start =====================
 S = load();
-if (gl) { initGL(); resize(); buildStatic(); setView2('walk'); setMode('town'); syncActors(); resetCam(); requestAnimationFrame(loop); }
-window.__kw = { beachDo: a => { beachAct = a; beachT0 = performance.now() / 1000; }, stableDo: a => { stableAct = a; stableT0 = performance.now() / 1000; }, dragTo: (x, z) => { const a = playerActor(); if (a) a.dragTo = [x, z]; }, startLesson, answerFirst: () => { const b = document.querySelector('#lsA button'); if (b) b.click(); }, openMenu, eatFood, openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
+if (gl) { initGL(); resize(); buildStatic(); setView2('walk'); setMode('town'); syncActors(); resetCam(); requestAnimationFrame(loop); try { updateCover(); } catch (e) { } }
+window.__kw = { updateCover, portrait, myFriend, beachDo: a => { beachAct = a; beachT0 = performance.now() / 1000; }, stableDo: a => { stableAct = a; stableT0 = performance.now() / 1000; }, dragTo: (x, z) => { const a = playerActor(); if (a) a.dragTo = [x, z]; }, startLesson, answerFirst: () => { const b = document.querySelector('#lsA button'); if (b) b.click(); }, openMenu, eatFood, openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
 }
 </script>
 </body>
