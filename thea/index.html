@@ -124,6 +124,7 @@ button:active{transform:scale(.94)}
   </div>
 </div>
 
+<div class="overlay hide" id="lesson"><div class="card" style="max-width:520px"><div id="lsTitle" class="logo" style="font-size:34px">Lesson</div><div id="lsStars" style="font-size:28px;min-height:36px"></div><div id="lsQ" style="font-size:30px;font-weight:bold;margin:10px 0 16px;min-height:44px"></div><div id="lsA" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px"></div><button class="big2 alt" id="lsClose" style="margin-top:16px">Back to class</button></div></div>
 <div class="overlay hide" id="menu">
   <div class="card">
     <div class="logo" style="font-size:40px">Kawaii World</div>
@@ -459,6 +460,18 @@ function rainbow(b) {
   ['#ff7a9c', '#ffad5c', '#ffe066', '#7fe0a0', '#7cc4ff', '#b98bff'].forEach((c, i) => b.tor(0, .05, 0, .44 - i * .055, .03, c, { rx: PI / 2, a0: PI, a1: PI * 2 }));
   for (const s of [-1, 1]) { b.sph(s * .36, .1, 0, .12, .1, .11, '#ffffff'); b.sph(s * .26, .08, .02, .09, .08, .09, '#ffffff'); b.sph(s * .46, .07, 0, .08, .07, .08, '#ffffff'); }
 }
+function schoolModel(b) {
+  b.shadow(0, 0, .6, .52); b.rbox(0, 0, 0, .9, .1, .78, '#d6ccc4');
+  b.rbox(0, .07, 0, .86, .86, .72, '#f2c7a8');
+  for (let r = 0; r < 7; r++) for (let i = 0; i < 7; i++) b.rbox(-.36 + i * .12 + (r % 2) * .06, .1 + r * .12, .362, .1, .04, .012, '#e8b391');
+  b.rbox(0, .9, 0, .94, .07, .8, '#ffffff'); b.rbox(0, .95, 0, .9, .04, .76, '#ff8fc7');
+  b.rbox(0, .07, .36, .3, .42, .04, '#ffffff'); for (const s2 of [-1, 1]) { b.rbox(s2 * .065, .08, .37, .12, .38, .03, '#7cc4ff'); b.sph(s2 * .015, .26, .39, .012, .012, .012, '#ffd23f'); }
+  b.rbox(0, 0, .44, .44, .07, .14, '#d6ccc4');
+  for (const x of [-.3, .3]) for (const y of [.2, .58]) { b.rbox(x, y, .36, .2, .2, .03, '#ffffff'); b.box(x, y + .02, .375, .16, .16, .01, '#c8ecff', { glow: 1 }); b.box(x, y + .02, .385, .01, .16, .005, '#ffffff'); }
+  b.rbox(0, .6, .36, .22, .2, .03, '#ffffff'); b.cyl(0, .7, .37, .085, .03, '#ffffff', { rx: PI / 2 }); b.tor(0, .7, .39, .085, .01, '#5a3550', { rx: PI / 2 }); b.box(0, .7, .4, .008, .06, .005, '#5a3550'); b.box(.02, .7, .4, .045, .008, .005, '#5a3550');
+  b.rbox(0, .97, -.1, .26, .22, .24, '#f2c7a8'); b.prism(0, 1.18, -.1, .34, .2, .3, '#ff8fc7'); b.cyl(0, 1.06, -.1, .05, .07, '#ffd23f', { rb: 1, rt: .4 }); b.sph(0, 1.06, -.1, .015, .015, .015, '#ffd23f');
+  b.cyl(.4, .9, .3, .012, .55, '#e0e0e8'); b.box(.45, 1.3, .3, .1, .07, .005, '#5fd3ae'); b.heart(.45, 1.335, .304, .02, .005, '#ffffff');
+}
 const ITEMS = [
   { id: 'house_pink', floors: 2, cat: 'homes', name: 'Pink House', cost: 20, home: 1, h: 1.65, model: (b, v) => house(b, '#ffe0ef', '#ff8fc7', '#ffcf8a', v && v.mine) },
   { id: 'house_mint', floors: 2, cat: 'homes', name: 'Mint House', cost: 25, home: 1, h: 1.65, model: (b, v) => house(b, '#e0fff3', '#5fd3ae', '#ffb3d9', v && v.mine) },
@@ -467,6 +480,7 @@ const ITEMS = [
   { id: 'mushroom', cat: 'homes', name: 'Mushroom', cost: 35, home: 1, h: .95, model: mushroom },
   { id: 'kitchen', cat: 'places', name: 'Kitchen', cost: 15, place: 'cook', h: 1.1, model: b => shop(b, '#fff8ec', '#ff7a7a', '#ffffff', signs.chef) },
   { id: 'studio', cat: 'places', name: 'Fashion', cost: 15, place: 'fashion', h: 1.1, model: b => shop(b, '#fff0f8', '#ff5c9a', '#ffd6ea', signs.dress) },
+  { id: 'school', cat: 'places', name: 'School', cost: 20, room: 1, h: 1.45, model: schoolModel },
   { id: 'petshop', cat: 'places', name: 'Pet Shop', cost: 15, place: 'petshop', h: 1.1, model: b => shop(b, '#fff6ea', '#ffad5c', '#ffffff', signs.paw) },
   { id: 'pool', cat: 'places', name: 'Pool & Spa', cost: 20, place: 'pool', h: 1.1, model: b => shop(b, '#eafaff', '#3aa8e0', '#ffffff', signs.ring) },
   { id: 'crafts', cat: 'places', name: 'Crafts', cost: 15, place: 'craft', h: 1.1, model: b => shop(b, '#f0fbff', '#5fd3ae', '#ffe066', signs.beads) },
@@ -532,6 +546,15 @@ FURN.push(
   { id: 'fridge', name: 'Fridge', cost: 8, h: 1.3, model(b) { b.shadow(0, -.1, .4, .25); b.rbox(0, 0, -.2, .7, 1.25, .5, '#cfeeff'); b.box(0, .78, .052, .66, .012, .01, '#a8d8f0'); for (const y of [.2, .9]) b.rbox(.27, y, .06, .04, .25, .04, '#ffffff'); b.heart(-.15, 1.05, .055, .05, .015, '#ff8fc7'); b.star(.0, .55, .055, .045, .015, '#ffd23f'); b.sph(-.2, .4, .058, .03, .03, .012, '#7cc4ff'); b.rbox(-.1, .3, .056, .14, .1, .006, '#ffffff'); } },
   { id: 'cafetable', name: 'Café Table', cost: 6, h: .5, model(b) { b.shadow(0, 0, .45, .45); b.cyl(0, 0, 0, .12, .02, '#ffffff'); b.cyl(0, 0, 0, .03, .4, '#ffffff'); b.cyl(0, .4, 0, .26, .03, '#ffd1e8'); b.cyl(.06, .43, .03, .035, .05, '#ffffff'); b.sph(-.07, .45, -.02, .04, .02, .04, '#ffb3d9'); for (const s2 of [-1, 1]) { b.cyl(s2 * .38, 0, 0, .02, .24, '#ffffff'); b.cyl(s2 * .38, .24, 0, .12, .03, '#ff8fc7'); b.rbox(s2 * .48, .25, 0, .03, .25, .22, '#ffffff'); } } }
 );
+FURN.push(
+  { id: 'whiteboard', name: 'Whiteboard', cost: 10, h: 1.5, model(b) { b.shadow(0, -.3, .5, .15); b.rbox(0, .5, -.4, 1.0, .7, .06, '#c9c9d2'); b.box(0, .53, -.365, .92, .62, .01, '#ffffff'); const c = ['#ff5c5c', '#7cc4ff', '#5fd3ae']; for (let i = 0; i < 4; i++) b.box(-.2 + (i % 2) * .05, .95 - i * .1, -.355, .35 - i * .05, .018, .004, c[i % 3]); b.star(.3, .9, -.355, .06, .005, '#ffd23f'); b.box(.3, .64, -.355, .14, .018, .004, '#ff8fc7'); b.box(0, .48, -.33, .9, .03, .08, '#c9c9d2'); for (let i = 0; i < 3; i++) b.cyl(-.2 + i * .08, .515, -.32, .01, .07, c[i], { rz: PI / 2 }); for (const s2 of [-1, 1]) b.cyl(s2 * .45, 0, -.4, .02, .55, '#c9c9d2'); } },
+  { id: 'desk', name: 'School Desk', cost: 6, h: .6, model(b) { b.shadow(0, .1, .34, .38); for (const p of [[-.2, -.13], [.2, -.13], [-.2, .1], [.2, .1]]) b.cyl(p[0], 0, p[1] - .05, .018, .38, '#a0a8b8'); b.rbox(0, .38, -.06, .5, .035, .34, '#f3c9a0'); b.box(.05, .41, -.08, .16, .015, .12, '#ffffff'); b.box(.05, .425, -.08, .14, .008, .1, '#7cc4ff'); b.cyl(-.15, .41, -.05, .008, .12, '#ffd23f', { rz: PI / 2, ry: .4 }); for (const p of [[-.14, .17], [.14, .17], [-.14, .4], [.14, .4]]) b.cyl(p[0], 0, p[1], .015, .24, '#a0a8b8'); b.rbox(0, .24, .29, .34, .03, .28, '#ff8fc7'); b.rbox(0, .26, .44, .34, .26, .03, '#ff8fc7'); } },
+  { id: 'tdesk', name: "Teacher's Desk", cost: 10, h: .55, model(b) { b.shadow(0, 0, .48, .3); b.rbox(0, 0, 0, .9, .46, .48, '#d9a56f'); b.rbox(0, .46, 0, .96, .04, .54, '#c98f5a'); b.sph(-.28, .54, .05, .045, .045, .045, '#ff4d4d'); b.cyl(-.28, .58, .05, .004, .02, '#6a4a2a'); for (let i = 0; i < 3; i++) b.rbox(.25, .5 + i * .035, -.05, .22, .03, .16, ['#7cc4ff', '#ffd23f', '#5fd3ae'][i]); b.cyl(0, .5, -.1, .04, .08, '#ffffff'); for (let i = 0; i < 3; i++) b.cyl(-.01 + i * .01, .56, -.1, .005, .07, ['#ff5c5c', '#7cc4ff', '#ffd23f'][i], { rz: (i - 1) * .2 }); } },
+  { id: 'globe', name: 'Globe', cost: 6, h: .9, model(b) { b.shadow(0, 0, .2, .2); b.cyl(0, 0, 0, .14, .04, '#c98f5a'); b.cyl(0, .03, 0, .02, .45, '#c98f5a'); b.tor(0, .66, 0, .21, .012, '#ffd23f', { rx: PI / 2, rz: .4 }); b.sph(0, .66, 0, .19, .19, .19, '#6cb8ff'); for (const q of [[.1, .72, .14, .08], [-.12, .6, .12, .07], [.05, .52, -.15, .06], [-.08, .78, -.1, .06]]) b.sph(q[0], q[1], q[2], q[3], q[3] * .8, q[3] * .5, '#5fbf6f'); } },
+  { id: 'cubbies', name: 'Cubbies', cost: 6, h: .9, model(b) { b.shadow(0, -.1, .46, .2); b.rbox(0, 0, -.25, .9, .85, .38, '#ffffff'); const c = ['#ff8fc7', '#7cc4ff', '#ffd23f', '#5fd3ae', '#b98bff', '#ff7a7a']; for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) b.rbox(-.28 + i * .28, .08 + r * .38, -.08, .24, .3, .06, c[(r * 3 + i) % 6]); } }
+);
+const SCHOOL_ROOM = { w: 2, f: 0, items: [['whiteboard', 3, 0], ['tdesk', 1, 1], ['globe', 5, 1], ['books', 0, 0], ['desk', 1, 3], ['desk', 3, 3], ['desk', 5, 3], ['desk', 1, 5], ['desk', 3, 5], ['desk', 5, 5], ['cubbies', 0, 4], ['plant', 5, 0]] };
+const TEACHER = { name: 'Mrs Maple', skin: '#eab48f', hair: 'bun', hc: '#5a3a2a', eyes: '#3a6ea5', outfit: 'jacket', oc: '#7cc4ff', bc: '#3d5a9a', shoe: '#5a3550', shoeT: 'flats', glasses: 'round', hat: 'none', pat: 'plain', pc: '#ffffff' };
 const FURNI = {}; FURN.forEach(f => FURNI[f.id] = f);
 const SHOP_ROOMS = {
   bakery: { w: 3, f: 0, items: [['counter', 2, 1], ['cakecase', 3, 1], ['cafetable', 1, 3], ['cafetable', 4, 4], ['plant', 0, 0], ['cakestand', 5, 0]] },
@@ -609,7 +632,7 @@ const MENUS = { bakery: ['cupcake', 'cookie', 'cake', 'hotchoc'], icecream: ['ic
 const ORDER_FURN = { counter: 1, cakecase: 1, icecase: 1, bobabar: 1, fridge: 1 };
 const foodCache = {};
 function foodMesh(id) { if (!foodCache[id]) { const b = new Bld(); b.hq = true; FOODS[id].m(b); foodCache[id] = mkB(b); } return foodCache[id]; }
-const SIT = { cafetable: { y: .28, z: .0, side: 1 }, sofa: { y: .34, z: -.02 }, armchair: { y: .34, z: -.02 }, chair: { y: .35, z: .02 }, bed: { y: .34, lie: 1 }, bath: { y: .14, z: 0 } };
+const SIT = { desk: { y: .27, z: .29, face: PI }, cafetable: { y: .28, z: .0, side: 1 }, sofa: { y: .34, z: -.02 }, armchair: { y: .34, z: -.02 }, chair: { y: .35, z: .02 }, bed: { y: .34, lie: 1 }, bath: { y: .14, z: 0 } };
 const WALLS = [['#ffd6ea', '#ffc2df'], ['#cff5e7', '#b6ecd8'], ['#d6ecff', '#c0e0ff'], ['#fff4c2', '#ffeaa0'], ['#e6dcff', '#d6c8ff'], ['#ffe0cc', '#ffd0b5']];
 const FLOORS = [['#e8c49a', '#dcb487'], ['#ffc9e0', '#ffb8d6'], ['#bfeedd', '#ade6d1'], ['#dcd0ff', '#cfc0ff'], ['#cfe6ff', '#bcdcff'], ['#ffffff', '#ffd6ea']];
 
@@ -1088,7 +1111,7 @@ function buildTown() {
 }
 let floorIdx = 0; const LIFT = [5, 0];
 function room() {
-  const v = S.grid[roomIdx]; if (!v.rooms) { const sr = SHOP_ROOMS[v.id]; v.rooms = [v.room || (sr ? { w: sr.w, f: sr.f, items: sr.items.map(q => ({ id: q[0], c: q[1], r: q[2], rot: 0 })) } : { w: 0, f: 0, items: [] })]; delete v.room; }
+  const v = S.grid[roomIdx]; if (!v.rooms) { const sr = v.id === 'school' ? SCHOOL_ROOM : SHOP_ROOMS[v.id]; v.rooms = [v.room || (sr ? { w: sr.w, f: sr.f, items: sr.items.map(q => ({ id: q[0], c: q[1], r: q[2], rot: 0 })) } : { w: 0, f: 0, items: [] })]; delete v.room; }
   const n = ITEM[v.id].floors || 1; while (v.rooms.length < n) v.rooms.push({ w: (v.rooms[0].w + 2) % WALLS.length, f: (v.rooms[0].f + 1) % FLOORS.length, items: [] });
   return v.rooms[Math.min(floorIdx, v.rooms.length - 1)];
 }
@@ -1145,7 +1168,12 @@ function syncActors() {
     for (const h of hs) if (!actors.find(a => a.home === h)) { const p = spotNear(h % COLS, (h / COLS) | 0, townWalk, COLS); actors.push(makeActor(h, p[0], p[1])); }
   } else if (mode === 'room') {
     clearActors(); if (S.grid[roomIdx].f) { const p = spotNear(3, 3, roomWalk, RN), a = makeActor(roomIdx, p[0], p[1]); a.say = 'Welcome! 💖'; a.sayT = 2.5; actors.push(a); }
-    const v = S.grid[S.ctrl]; if (v && ITEM[v.id].home && S.ctrl !== roomIdx) { const q = spotNear(3, 4, roomWalk, RN); actors.push(makeActor(S.ctrl, q[0], q[1])); }
+    const v = S.grid[S.ctrl]; if (v && ITEM[v.id].home && S.ctrl !== roomIdx) { const q = spotNear(2, 4, roomWalk, RN); actors.push(makeActor(S.ctrl, q[0], q[1])); }
+    if (S.grid[roomIdx].id === 'school' && floorIdx === 0) {
+      const tq = spotNear(2, 1, roomWalk, RN), te = makeActor(-1, tq[0], tq[1]); te.f = TEACHER; te.teacher = 1; te.stay = 1; te.ry = 0; te.say = 'Good morning, class! 📚'; te.sayT = 3; actors.push(te);
+      const desks = room().items.filter(i => i.id === 'desk'); let k = 0;
+      for (const h of homeIdxs()) { if (h === S.ctrl || k >= Math.min(4, desks.length - 1)) continue; const a = makeActor(h, desks[k].c, desks[k].r); doSit(a, desks[k]); a.sayT = 0; a.stay = 1; actors.push(a); k++; }
+    }
   }
   else clearActors();
   unstick(); updateUI();
@@ -1158,6 +1186,7 @@ function updateActors(dt) {
   for (const a of actors) {
     if (a.jumpV || a.jumpH > 0) { a.jumpH += a.jumpV * dt; a.jumpV -= 9 * dt; if (a.jumpH <= 0) { a.jumpH = 0; a.jumpV = 0; } }
     if (a.sayT > 0) a.sayT -= dt; else { a.nextSay -= dt; if (a.nextSay <= 0) { a.nextSay = 8 + Math.random() * 14; if (Math.random() < .5) { a.say = rnd(LINES); a.sayT = 2.5; } } }
+    if (a.stay && !a.eat) { if (a.sayT > 0) a.sayT -= 0; continue; }
     if (a.eat) { const tt = performance.now() / 1000 - a.eat.t0, F = FOODS[a.eat.id], bites = Math.floor(tt / .8); a.moving = false; if (bites > (a.eat.b || 0) && bites <= 3) { a.eat.b = bites; if (F.drink) blip(700, 300, .25, 'sine', .2); else blip(320, 180, .09, 'square', .15); } if (tt > 3.1) { a.eat = null; a.say = F.drink ? 'Mmm, refreshing! 🥤' : 'Yum yum! 😋'; a.sayT = 2.2; sfx.chime(); } continue; }
     if (a === P) { movePlayer(a, dt, fn); continue; }
     const gx = a.tx + .5, gz = a.tz + .5, dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz);
@@ -1171,7 +1200,7 @@ function updateActors(dt) {
     }
   }
 }
-const friendOf = a => (S.grid[a.home] && S.grid[a.home].f) || null;
+const friendOf = a => a.f || (a.home >= 0 && S.grid[a.home] && S.grid[a.home].f) || null;
 const fScale = () => mode === 'room' ? .62 : .4;
 
 // ===================== screen & input =====================
@@ -1229,7 +1258,7 @@ const KEYMAP = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 
 window.addEventListener('keydown', e => { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = 1; e.preventDefault(); } });
 window.addEventListener('keyup', e => { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = 0; });
 const mineIdx = () => S.grid.findIndex(c => c && c.mine);
-function ctrlHome() { const v = S.grid[S.ctrl]; if (!(v && ITEM[v.id].home)) S.ctrl = mineIdx(); if (mode === 'room') return actors.find(a => a.home === S.ctrl) ? S.ctrl : (actors[0] ? actors[0].home : roomIdx); return S.ctrl; }
+function ctrlHome() { const v = S.grid[S.ctrl]; if (!(v && ITEM[v.id].home)) S.ctrl = mineIdx(); if (mode === 'room') { if (actors.find(a => a.home === S.ctrl)) return S.ctrl; const a0 = actors.find(a => a.home >= 0); return a0 ? a0.home : roomIdx; } return S.ctrl; }
 const playerActor = () => actors.find(a => a.home === ctrlHome());
 function okAt(x, z, fn) { for (const o of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) if (!fn(Math.floor(x + o[0]), Math.floor(z + o[1]))) return false; return true; }
 function findPath(sc, sr, tc, tr, fn, n) {
@@ -1266,8 +1295,8 @@ function goSit(it) {
 }
 function doSit(a, it) {
   const S2 = SIT[it.id], ry = (it.rot || 0) * PI / 2, cx = it.c + .5, cz = it.r + .5;
-  if (S2.side) a.sit = { x: cx + Math.cos(ry) * .38, z: cz - Math.sin(ry) * .38, ry: ry - PI / 2, y: S2.y }; else if (S2.lie) a.sit = { lie: 1, x: cx + Math.sin(ry) * .38, z: cz + Math.cos(ry) * .38, ry }; else a.sit = { x: cx + Math.sin(ry) * (S2.z || 0), z: cz + Math.cos(ry) * (S2.z || 0), ry, y: S2.y };
-  a.x = a.sit.x; a.z = a.sit.z; a.ry = ry; a.moving = false; a.say = S2.lie ? 'So cosy! 😴' : 'Ahh, comfy! 😊'; a.sayT = 2;
+  if (S2.side) a.sit = { x: cx + Math.cos(ry) * .38, z: cz - Math.sin(ry) * .38, ry: ry - PI / 2, y: S2.y }; else if (S2.lie) a.sit = { lie: 1, x: cx + Math.sin(ry) * .38, z: cz + Math.cos(ry) * .38, ry }; else a.sit = { x: cx + Math.sin(ry) * (S2.z || 0), z: cz + Math.cos(ry) * (S2.z || 0), ry: ry + (S2.face || 0), y: S2.y };
+  a.x = a.sit.x; a.z = a.sit.z; a.ry = a.sit.ry; a.moving = false; a.say = it.id === 'desk' ? 'Ready to learn! ✏️' : S2.lie ? 'So cosy! 😴' : 'Ahh, comfy! 😊'; a.sayT = 2;
 }
 function walkTo(c, r) {
   const a = playerActor(); if (!a) return false; const fn = walkFn(), n = mode === 'room' ? RN : COLS;
@@ -1309,6 +1338,7 @@ const shopReady = v => v && ITEM[v.id].shop && Date.now() - v.t >= SHOP_TIME;
 function collect(i) { const v = S.grid[i], it = ITEM[v.id]; S.coins += it.shop; v.t = Date.now(); const x = i % COLS + .5, z = ((i / COLS) | 0) + .5; floatText('+' + it.shop, x, 1.4, z); burst(x, 1.3, z, '🪙', 4); sfx.coin(); updateUI(); save(); }
 function pickActor(sx, sy) { const s = fScale(); for (let k = actors.length - 1; k >= 0; k--) { const a = actors[k], p = project(a.x, .45 * s + a.jumpH, a.z), rp = .55 * s * H / (2 * TANH * p[2]); if (Math.hypot(sx - p[0], sy - p[1]) < Math.max(26, rp)) return a; } return null; }
 function poke(a) {
+  if (a.teacher) { a.say = 'Ready for a lesson? 📚'; a.sayT = 2.5; sfx.chime(); openLessons(); return; }
   if ((mode === 'town' || mode === 'room') && S.ctrl !== a.home) { S.ctrl = a.home; save(); const f = friendOf(a); setTimeout(() => toast('👆 Now tap where ' + (f ? f.name : 'they') + ' should go!'), 50); }
   a.path = null; a.say = rnd(LINES); a.sayT = 2.5; sfx.click(); if (Math.random() < .3) { S.coins += 1; floatText('+1', a.x, 1, a.z); updateUI(); save(); } friendChip(a); }
 function rayTile(sx, sy, n, heightOf) {
@@ -1344,6 +1374,7 @@ function tapTown(sx, sy) {
     const it = ITEM[v.id];
     if (it.shop) { if (shopReady(v)) collect(i); else enterRoom(i); return; }
     if (it.home) { enterRoom(i); return; }
+    if (it.room) { enterRoom(i); return; }
     if (it.place) { enterPlace(it.place); return; }
     burst(cx, it.h, cz, ['✨', '🌟'], 5); sfx.chime(); return;
   }
@@ -1375,6 +1406,7 @@ function tapRoom(sx, sy) {
   if (cur && tool === 'turn') { cur.rot = ((cur.rot || 0) + 1) % 4; roomDirty = true; sfx.pop(); burst(cx, FURNI[cur.id].h, cz, '✨', 3); save(); return; }
   if (cur && SIT[cur.id]) { goSit(cur); return; }
   if (cur && ORDER_FURN[cur.id] && tool === 'play') { openMenu(cur.id); return; }
+  if (cur && cur.id === 'whiteboard' && tool === 'play') { openLessons(); return; }
   if (cur) {
     if (cur.id === 'vanity') { openFriend(S.grid[roomIdx].f ? roomIdx : ctrlHome(), 'makeup'); return; }
     cur.rot = ((cur.rot || 0) + 1) % 4; roomDirty = true; sfx.pop(); burst(cx, FURNI[cur.id].h, cz, '✨', 3); save(); return;
@@ -1437,6 +1469,49 @@ function eatFood(id, cost) {
   S.coins -= cost; updateUI(); save(); a.path = null; a.sitTarget = null; a.eat = { id, t0: performance.now() / 1000 }; a.say = FOODS[id].n.split(' ')[0] + (FOODS[id].drink ? ' slurp!' : ' nom nom!'); a.sayT = 3; setChip(null);
 }
 let cookReady = false, cookEatT = 0;
+const SPELL = [['🐱', 'CAT'], ['🐶', 'DOG'], ['🦋', 'BUTTERFLY'], ['🌈', 'RAINBOW'], ['🍎', 'APPLE'], ['🐘', 'ELEPHANT'], ['🌻', 'SUNFLOWER'], ['🏠', 'HOUSE'], ['🦒', 'GIRAFFE'], ['🍓', 'STRAWBERRY'], ['🐧', 'PENGUIN'], ['🎂', 'BIRTHDAY'], ['🌙', 'MOON'], ['🚲', 'BICYCLE'], ['🐢', 'TURTLE'], ['🍌', 'BANANA'], ['🦄', 'UNICORN'], ['🐬', 'DOLPHIN'], ['🏫', 'SCHOOL'], ['🎈', 'BALLOON']];
+const QUIZ = [['How many legs does a spider have?', '8', '6', '10'], ['Blue and yellow paint mixed make…', 'Green', 'Purple', 'Orange'], ['Which planet is called the Red Planet?', 'Mars', 'Venus', 'Jupiter'], ['How many days are in a week?', '7', '5', '10'], ['What do bees make?', 'Honey', 'Milk', 'Jam'], ['Which is the biggest ocean?', 'Pacific', 'Atlantic', 'Indian'], ['How many continents are there?', '7', '5', '9'], ['What is frozen water called?', 'Ice', 'Steam', 'Sand'], ['Which animal is the tallest?', 'Giraffe', 'Elephant', 'Horse'], ['How many sides does a hexagon have?', '6', '5', '8'], ['What is the capital of the UK?', 'London', 'Paris', 'Madrid'], ['Which of these is a mammal?', 'Dolphin', 'Shark', 'Goldfish'], ['How many hours are in a day?', '24', '12', '30'], ['What shape has 3 sides?', 'Triangle', 'Square', 'Circle'], ['What do caterpillars turn into?', 'Butterflies', 'Spiders', 'Bees'], ['Which is the closest star to Earth?', 'The Sun', 'The Moon', 'Mars']];
+const NOTES = [['🔴', 523], ['🟡', 587], ['🟢', 659], ['🔵', 784], ['🟣', 880]];
+let lesson = null;
+function openLessons() { setChip([['🔢 Maths', () => startLesson('maths')], ['🔤 Spelling', () => startLesson('spell')], ['🎵 Music', () => startLesson('music')], ['🌍 Quiz', () => startLesson('quiz')]], true); toast('📚 Pick a lesson!'); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function makeQ(kind, n) {
+  if (kind === 'maths') {
+    const t = rnd(['+', '-', '×', '÷']); let a, b, ans;
+    if (t === '+') { a = 5 + (Math.random() * 60 | 0); b = 3 + (Math.random() * 40 | 0); ans = a + b; } else if (t === '-') { a = 20 + (Math.random() * 80 | 0); b = 2 + (Math.random() * (a - 2) | 0); ans = a - b; } else if (t === '×') { a = 2 + (Math.random() * 11 | 0); b = 2 + (Math.random() * 11 | 0); ans = a * b; } else { b = 2 + (Math.random() * 10 | 0); ans = 2 + (Math.random() * 11 | 0); a = b * ans; }
+    const opts = new Set([ans]); while (opts.size < 3) { const d = ans + (Math.random() < .5 ? -1 : 1) * (1 + (Math.random() * (t === '×' ? 12 : 6) | 0)); if (d >= 0) opts.add(d); }
+    return { q: a + ' ' + t + ' ' + b + ' = ?', ans: String(ans), opts: shuffle([...opts].map(String)) };
+  }
+  if (kind === 'spell') { const w = rnd(SPELL), word = w[1], i = (Math.random() * word.length) | 0, L = word[i], opts = new Set([L]); while (opts.size < 3) opts.add(String.fromCharCode(65 + (Math.random() * 26 | 0))); return { q: w[0] + '  ' + word.slice(0, i) + '_' + word.slice(i + 1), ans: L, opts: shuffle([...opts]) }; }
+  if (kind === 'quiz') { const q = lesson.pool.pop(); return { q: q[0], ans: q[1], opts: shuffle([q[1], q[2], q[3]]) }; }
+  const len = 3 + Math.min(2, n), seq = []; for (let i = 0; i < len; i++) seq.push((Math.random() * NOTES.length) | 0); return { q: 'Play: ' + seq.map(i => NOTES[i][0]).join(' '), seq, pos: 0 };
+}
+function startLesson(kind) {
+  setChip(null); lesson = { kind, n: 0, stars: 0, pool: shuffle(QUIZ.slice()) };
+  $('lsTitle').textContent = { maths: '🔢 Maths', spell: '🔤 Spelling', music: '🎵 Music', quiz: '🌍 Quiz' }[kind];
+  $('lesson').classList.remove('hide'); nextQ();
+}
+function nextQ() {
+  if (lesson.n >= 5) { const st = lesson.stars, pay = st * 2; S.coins += pay; save(); updateUI(); $('lsQ').textContent = (st >= 4 ? '🌟 Amazing! ' : st >= 2 ? '😊 Well done! ' : '💪 Good try! ') + st + ' out of 5 stars! +' + pay + ' coins'; $('lsA').innerHTML = ''; sfx.fanfare(); const te = actors.find(a => a.teacher); if (te) { te.say = st >= 4 ? 'Gold star for you! ⭐' : 'Great work today! 📚'; te.sayT = 3; } return; }
+  const q = makeQ(lesson.kind, lesson.n); lesson.cur = q; lesson.n++;
+  $('lsStars').textContent = '⭐'.repeat(lesson.stars) + '☆'.repeat(5 - lesson.stars); $('lsQ').textContent = q.q;
+  const A = $('lsA'); A.innerHTML = '';
+  const btns = q.seq ? NOTES.map((nt, i) => [nt[0], i]) : q.opts.map(o => [o, o]);
+  btns.forEach(bv => { const b = document.createElement('button'); b.className = 'big2 alt'; b.style.fontSize = '28px'; b.style.margin = '0'; b.textContent = bv[0]; b.onclick = () => answer(bv[1], b); A.appendChild(b); });
+}
+function answer(v, btn) {
+  const q = lesson.cur; if (!q || q.done) return;
+  if (q.seq) {
+    blip(NOTES[v][1], 0, .35, 'triangle', .5);
+    if (v === q.seq[q.pos]) { q.pos++; btn.style.background = '#d4f7e4'; setTimeout(() => btn.style.background = '', 200); if (q.pos === q.seq.length) { q.done = 1; lesson.stars++; setTimeout(() => { sfx.chime(); nextQ(); }, 400); } }
+    else { q.done = 1; sfx.bonk(); btn.style.background = '#ffd6d6'; setTimeout(nextQ, 700); }
+    return;
+  }
+  q.done = 1; const right = v === q.ans;
+  if (right) { lesson.stars++; sfx.chime(); btn.style.background = '#d4f7e4'; } else { sfx.bonk(); btn.style.background = '#ffd6d6'; [...$('lsA').children].forEach(b => { if (b.textContent === q.ans) b.style.background = '#d4f7e4'; }); }
+  setTimeout(nextQ, right ? 600 : 1300);
+}
+$('lsClose').onclick = () => { audio(); sfx.click(); $('lesson').classList.add('hide'); lesson = null; };
 function bake() {
   if (bakeT > 0) return; bakeT = 2; sfx.click(); toast('🔥 Baking… wait for the ding!');
   setTimeout(() => {
@@ -1459,7 +1534,7 @@ function setMode(m) {
   tab = { town: 'play', room: 'play', dress: 'hair', makeup: 'lips', cook: 'base', fashion: 'type', craft: 'round', pool: 'acts', pet: 'care', petshop: 'kind' }[m]; $('needs').classList.toggle('hide', m !== 'pet'); if (m === 'pool') { poolAct = 'swim'; poolT0 = performance.now() / 1000; } tool = 'play'; spin = 0;
   resetCam(); studioChip(); buildTabs(); refreshItems(); updateUI();
 }
-function enterRoom(i) { const v = S.grid[i]; if (!v || !(ITEM[v.id].home || ITEM[v.id].shop)) return; sfx.door(); roomIdx = i; floorIdx = 0; roomDirty = true; setMode('room'); syncActors(); toast(v.f ? (v.mine ? '🏠 Welcome home! Tap the mirror table for makeup 💄' : '🏠 Welcome to ' + v.f.name + "'s house!") : '🛍️ Welcome to ' + ITEM[v.id].name + '!'); }
+function enterRoom(i) { const v = S.grid[i]; if (!v || !(ITEM[v.id].home || ITEM[v.id].shop || ITEM[v.id].room)) return; sfx.door(); roomIdx = i; floorIdx = 0; roomDirty = true; setMode('room'); syncActors(); toast(v.f ? (v.mine ? '🏠 Welcome home! Tap the mirror table for makeup 💄' : '🏠 Welcome to ' + v.f.name + "'s house!") : v.id === 'school' ? '🏫 Welcome to school! Sit at a desk, then tap the whiteboard for a lesson ✏️' : '🛍️ Welcome to ' + ITEM[v.id].name + '!'); }
 function enterPlace(p) { sfx.door(); clearActors(); setMode(p); toast({ cook: '🍳 Make a yummy treat, then tap Bake!', fashion: '👗 Design clothes, then save them!', craft: '📿 Tap beads to make a necklace!', pool: '🏊 Pick something fun to do!', petshop: '🐾 Pick a pet to adopt!' }[p]); }
 function openFriend(i, m) { fIdx = i; backTo = mode; clearActors(); setMode(m); sfx.chime(); }
 function goBack() {
@@ -1634,7 +1709,7 @@ function updateUI() {
   $('coins').textContent = S.coins; $('friends').textContent = homeIdxs().length;
   $('soundBtn').textContent = S.muted ? '🔇' : '🔊'; $('menuSound').textContent = S.muted ? '🔇 Sound: Off' : '🔊 Sound: On';
   let where = '🌸 Kawaii World 🌸';
-  if (mode === 'room') { const v = S.grid[roomIdx]; where = (!v.f ? '🛍️ ' + ITEM[v.id].name : v.mine ? '🏠 My House' : '🏠 ' + v.f.name + "'s House") + (hasLift() ? ' · Floor ' + (floorIdx + 1) : ''); }
+  if (mode === 'room') { const v = S.grid[roomIdx]; where = (v.id === 'school' ? '🏫 School' : !v.f ? '🛍️ ' + ITEM[v.id].name : v.mine ? '🏠 My House' : '🏠 ' + v.f.name + "'s House") + (hasLift() ? ' · Floor ' + (floorIdx + 1) : ''); }
   if (mode === 'dress') where = '👗 ' + S.grid[fIdx].f.name; if (mode === 'makeup') where = '💄 ' + S.grid[fIdx].f.name;
   if (mode === 'pool') where = '🏊 Pool & Spa'; if (mode === 'petshop') where = '🐾 Pet Shop'; if (mode === 'pet' && S.pets[petIdx]) where = '🐾 ' + S.pets[petIdx].name; if (mode === 'cook') where = '🍳 Kitchen'; if (mode === 'fashion') where = '👗 Fashion Studio'; if (mode === 'craft') where = '📿 Craft Corner';
   $('where').textContent = where;
@@ -1759,7 +1834,7 @@ function loop(now) {
 // ===================== start =====================
 S = load();
 if (gl) { initGL(); resize(); buildStatic(); setView2('walk'); setMode('town'); syncActors(); resetCam(); requestAnimationFrame(loop); }
-window.__kw = { openMenu, eatFood, openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
+window.__kw = { startLesson, answerFirst: () => { const b = document.querySelector('#lsA button'); if (b) b.click(); }, openMenu, eatFood, openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
 }
 </script>
 </body>
