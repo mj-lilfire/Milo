@@ -33,6 +33,10 @@ button:active{transform:scale(.94)}
 #backBtn{position:absolute;left:10px;top:10px;z-index:3}
 #camBtns{position:absolute;right:10px;bottom:10px;display:grid;grid-template-columns:50px 50px;gap:8px;z-index:3}
 #camBtns button{width:50px;height:50px;border-radius:50%;border:3px solid var(--soft);background:rgba(255,255,255,.92);font-size:24px;font-weight:bold;color:var(--ink);padding:0;cursor:pointer}
+#needs{position:absolute;left:50%;top:66px;transform:translateX(-50%);display:flex;gap:10px;z-index:3;background:rgba(255,255,255,.92);border:3px solid var(--soft);border-radius:999px;padding:6px 14px;font-weight:bold;font-size:18px;align-items:center}
+#needs .bar{width:70px;height:14px;border-radius:7px;background:#f3e3ec;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:4px}
+#needs .bar i{display:block;height:100%;border-radius:7px}
+@media (max-width:520px){#needs{top:118px;gap:6px;font-size:15px;padding:4px 10px}#needs .bar{width:46px}}
 #chip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;z-index:3;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 130px)}
 .hide{display:none!important}
 #joy{position:absolute;left:14px;bottom:14px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.55);border:4px solid rgba(255,143,199,.85);z-index:3;touch-action:none}
@@ -105,6 +109,7 @@ button:active{transform:scale(.94)}
     <button class="sbtn hide" id="backBtn">🚪 Go outside</button>
     <div id="camBtns"><button id="rotL" aria-label="Turn left">↺</button><button id="rotR" aria-label="Turn right">↻</button><button id="zIn" aria-label="Zoom in">＋</button><button id="zOut" aria-label="Zoom out">－</button></div>
     <div id="chip" class="hide"></div>
+    <div id="needs" class="hide"></div>
   </div>
   <div id="bottom"><div id="tabs"></div><div id="items"></div></div>
 </div>
@@ -392,6 +397,7 @@ const signs = {
   teddy(b, x, y, z) { teddyModel(b, x, y - .02, z, .75); },
   chef(b, x, y, z) { b.cyl(x, y, z, .14, .14, '#ffffff'); b.tor(x, y + .02, z, .14, .02, '#ff8fc7'); for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; b.sph(x + .1 * Math.sin(a), y + .22, z + .1 * Math.cos(a), .1, .09, .1, '#ffffff'); } b.sph(x, y + .27, z, .11, .09, .11, '#ffffff'); },
   dress(b, x, y, z) { b.cyl(x, y + .03, z, .025, .12, '#c9a0b8'); b.box(x, y + .15, z, .22, .02, .02, '#c9a0b8'); b.cyl(x, y + .05, z, .17, .2, '#ff8fc7', { rt: .5 }); b.cyl(x, y + .25, z, .085, .12, '#ff8fc7', { rb: 1, rt: .9 }); b.sph(x, y + .27, z + .085, .03, .025, .02, '#ffffff'); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; b.sph(x + .15 * Math.sin(a), y + .12, z + .15 * Math.cos(a), .02, .02, .02, '#ffffff'); } },
+  paw(b, x, y, z) { b.sph(x, y + .14, z, .09, .075, .04, '#c98f63'); for (let i = 0; i < 4; i++) { const a = -.9 + i * .6; b.sph(x + Math.sin(a) * .12, y + .14 + Math.cos(a) * .12, z, .035, .04, .03, '#c98f63'); } b.heart(x, y + .13, z + .035, .035, .01, '#ff8fb8'); },
   ring(b, x, y, z) { b.tor(x, y + .2, z, .14, .05, '#ff5c5c', { rx: PI / 2 }); for (let k = 0; k < 4; k++) b.tor(x, y + .2, z, .14, .053, '#ffffff', { rx: PI / 2, a0: k * PI / 2 + .3, a1: k * PI / 2 + .75 }); },
   beads(b, x, y, z) { const cols = ['#ff8fc7', '#7cc4ff', '#ffd23f', '#5fd3ae', '#b98bff']; for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; b.sph(x + Math.sin(a) * .16, y + .2 + Math.cos(a) * .16, z, .045, .045, .045, cols[i % 5]); } b.heart(x, y + .04, z, .07, .04, '#ff5c9a'); },
 };
@@ -461,6 +467,7 @@ const ITEMS = [
   { id: 'mushroom', cat: 'homes', name: 'Mushroom', cost: 35, home: 1, h: .95, model: mushroom },
   { id: 'kitchen', cat: 'places', name: 'Kitchen', cost: 15, place: 'cook', h: 1.1, model: b => shop(b, '#fff8ec', '#ff7a7a', '#ffffff', signs.chef) },
   { id: 'studio', cat: 'places', name: 'Fashion', cost: 15, place: 'fashion', h: 1.1, model: b => shop(b, '#fff0f8', '#ff5c9a', '#ffd6ea', signs.dress) },
+  { id: 'petshop', cat: 'places', name: 'Pet Shop', cost: 15, place: 'petshop', h: 1.1, model: b => shop(b, '#fff6ea', '#ffad5c', '#ffffff', signs.paw) },
   { id: 'pool', cat: 'places', name: 'Pool & Spa', cost: 20, place: 'pool', h: 1.1, model: b => shop(b, '#eafaff', '#3aa8e0', '#ffffff', signs.ring) },
   { id: 'crafts', cat: 'places', name: 'Crafts', cost: 15, place: 'craft', h: 1.1, model: b => shop(b, '#f0fbff', '#5fd3ae', '#ffe066', signs.beads) },
   { id: 'bakery', cat: 'shops', name: 'Cupcakes', cost: 30, shop: 5, h: 1.1, model: b => shop(b, '#fff0e0', '#ff8fc7', '#ffffff', signs.cupcake) },
@@ -532,6 +539,53 @@ const SHOP_ROOMS = {
   flowershop: { w: 3, f: 2, items: [['counter', 2, 1], ['flowerstand', 0, 2], ['flowerstand', 5, 2], ['plant', 0, 0], ['plant', 5, 0], ['flowerstand', 4, 1]] },
   toyshop: { w: 2, f: 4, items: [['counter', 2, 1], ['toyshelf', 0, 1], ['toyshelf', 5, 1], ['teddy', 3, 4], ['rug', 2, 3]] },
 };
+const PET_KINDS = [['cat', '🐱 Cat'], ['dog', '🐶 Dog'], ['bunny', '🐰 Bunny'], ['hamster', '🐹 Hamster']];
+const PET_COLS = ['#f5efe6', '#f2c27b', '#d9a066', '#8a5a3a', '#3d3434', '#b8b8c4', '#ffd6e4', '#e8d0b0'];
+const PET_ACC = [['none', '🙂 None'], ['bow', '🎀 Bow'], ['collar', '⭕ Collar'], ['bandana', '🧣 Bandana'], ['hat', '🥳 Party hat']];
+const PET_NAMES = ['Biscuit', 'Whiskers', 'Pepper', 'Coco', 'Buttons', 'Snowy', 'Ginger', 'Nibbles', 'Patch', 'Socks', 'Muffin', 'Peanut', 'Daisy', 'Oreo', 'Toffee', 'Bean', 'Fluffy', 'Smudge'];
+const PET_COST = 15;
+function petGeo(b, p) {
+  b.hq = true; const c = p.color || '#f2c27b', lt = shade(c, 1.12), dk = shade(c, .82), k = p.kind || 'cat', eye = '#2a1a24';
+  const eyes = (x, y, z, r) => { for (const s2 of [-1, 1]) { b.sph(s2 * x, y, z, r, r * 1.15, r * .7, eye); b.sph(s2 * x + r * .3, y + r * .4, z + r * .5, r * .35, r * .35, r * .2, '#ffffff'); } };
+  let neck = [0, .18, .1, .045];
+  if (k === 'cat') {
+    b.sph(0, .13, 0, .065, .06, .12, c); b.sph(0, .15, .07, .058, .062, .055, c);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { b.cyl(sx * .034, .01, sz * .07, .017, .12, c); b.sph(sx * .034, .012, sz * .07 + .012, .021, .014, .026, lt); }
+    b.sph(0, .225, .12, .07, .064, .064, c); b.sph(0, .205, .17, .035, .025, .025, lt);
+    for (const s2 of [-1, 1]) { b.cyl(s2 * .042, .265, .11, .026, .055, c, { rt: 0, rz: -s2 * .35 }); b.cyl(s2 * .042, .267, .118, .014, .038, '#ffb6c8', { rt: 0, rz: -s2 * .35 }); for (let w = 0; w < 2; w++) b.box(s2 * .05, .2 + w * .012, .172, .05, .002, .002, '#ffffff', { rz: s2 * (.15 - w * .3) }); }
+    eyes(.026, .235, .172, .011); b.sph(0, .215, .19, .009, .006, .006, '#ff8fa8');
+    b.cyl(0, .13, -.11, .013, .15, c, { rx: -.55 }); b.sph(0, .26, -.18, .016, .016, .016, dk); neck = [0, .18, .1, .045];
+  } else if (k === 'dog') {
+    b.sph(0, .16, 0, .075, .07, .13, c); b.sph(0, .18, .08, .065, .07, .06, lt);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { b.cyl(sx * .04, .01, sz * .08, .02, .14, c); b.sph(sx * .04, .014, sz * .08 + .012, .024, .016, .028, lt); }
+    b.sph(0, .27, .13, .072, .068, .07, c); b.sph(0, .245, .2, .042, .036, .045, lt); b.sph(0, .26, .243, .014, .011, .01, eye);
+    for (const s2 of [-1, 1]) b.sph(s2 * .07, .26, .12, .024, .062, .036, dk, { rz: s2 * .3 });
+    eyes(.03, .29, .193, .011); b.tor(0, .23, .225, .015, .003, '#5a3a3a', { rx: PI / 2, a0: .3, a1: PI - .3 });
+    b.cyl(0, .18, -.12, .016, .12, c, { rx: -.9, rt: .6 }); neck = [0, .21, .1, .052];
+  } else if (k === 'bunny') {
+    b.sph(0, .11, -.01, .075, .075, .09, c); b.sph(0, .1, .03, .05, .06, .05, lt);
+    for (const sx of [-1, 1]) { b.sph(sx * .045, .025, .05, .022, .02, .04, c); b.sph(sx * .06, .03, -.04, .03, .03, .05, c); }
+    b.sph(0, .2, .07, .06, .058, .058, c);
+    for (const s2 of [-1, 1]) { b.sph(s2 * .026, .3, .05, .018, .072, .013, c, { rz: -s2 * .12 }); b.sph(s2 * .026, .3, .058, .009, .055, .005, '#ffb6c8', { rz: -s2 * .12 }); }
+    eyes(.026, .21, .118, .01); b.sph(0, .19, .128, .008, .006, .006, '#ff8fa8'); b.sph(0, .12, -.1, .028, .028, .028, '#ffffff'); neck = [0, .15, .065, .045];
+  } else {
+    b.sph(0, .07, 0, .072, .065, .085, c); b.sph(0, .055, .04, .055, .045, .05, '#fff6ea');
+    for (const s2 of [-1, 1]) { b.sph(s2 * .04, .125, .045, .018, .018, .01, c); b.sph(s2 * .04, .125, .049, .01, .01, .005, '#ffb6c8'); b.sph(s2 * .03, .015, .06, .014, .01, .016, '#ffc8d0'); b.sph(s2 * .045, .07, .07, .022, .02, .015, lt); }
+    eyes(.025, .1, .075, .009); b.sph(0, .085, .088, .007, .005, .005, '#ff8fa8'); neck = [0, .09, .06, .055];
+  }
+  const a = p.acc, n = neck;
+  if (a === 'collar') { b.tor(n[0], n[1], n[2], n[3], .008, '#ff5c5c', { rx: PI / 2 - .5 }); b.sph(0, n[1] - .02, n[2] + n[3] * .9, .012, .012, .006, '#ffd23f'); }
+  if (a === 'bandana') { b.tor(n[0], n[1], n[2], n[3], .006, '#7cc4ff', { rx: PI / 2 - .5 }); b.cyl(0, n[1] - .055, n[2] + n[3] * .7, .035, .05, '#7cc4ff', { rb: 0, rx: -.3 }); for (let d = 0; d < 3; d++) b.sph((d - 1) * .014, n[1] - .02, n[2] + n[3] * .9 + .01, .004, .004, .003, '#ffffff'); }
+  const hy = k === 'hamster' ? .135 : k === 'bunny' ? .25 : k === 'dog' ? .335 : .285, hz = k === 'hamster' ? .02 : k === 'bunny' ? .06 : .12;
+  if (a === 'bow') { b.sph(.02, hy, hz, .022, .014, .01, '#ff5c9a', { rz: .4 }); b.sph(.055, hy - .01, hz, .022, .014, .01, '#ff5c9a', { rz: .4 }); b.sph(.037, hy - .004, hz + .006, .009, .009, .009, '#ff86b8'); }
+  if (a === 'hat') { b.cyl(0, hy - .01, hz - .01, .028, .07, '#b98bff', { rt: 0 }); b.sph(0, hy + .062, hz - .01, .011, .011, .011, '#ffd23f'); }
+  b.shadow(0, 0, .09, .14);
+  return b;
+}
+const petCache = {};
+const petKey = p => [p.kind, p.color, p.acc].join('|');
+function petMesh(p) { const k = petKey(p); if (!petCache[k]) petCache[k] = mkB(petGeo(new Bld(), p)); return petCache[k]; }
+function newPet(kind, color, owner) { const used = new Set((S && S.pets || []).map(x => x.name)), free = PET_NAMES.filter(n => !used.has(n)); return { kind, color, acc: 'none', name: free.length ? rnd(free) : rnd(PET_NAMES), owner, hunger: 80, happy: 80, clean: 80 }; }
 const SIT = { cafetable: { y: .28, z: .0, side: 1 }, sofa: { y: .34, z: -.02 }, armchair: { y: .34, z: -.02 }, chair: { y: .35, z: .02 }, bed: { y: .34, lie: 1 }, bath: { y: .14, z: 0 } };
 const WALLS = [['#ffd6ea', '#ffc2df'], ['#cff5e7', '#b6ecd8'], ['#d6ecff', '#c0e0ff'], ['#fff4c2', '#ffeaa0'], ['#e6dcff', '#d6c8ff'], ['#ffe0cc', '#ffd0b5']];
 const FLOORS = [['#e8c49a', '#dcb487'], ['#ffc9e0', '#ffb8d6'], ['#bfeedd', '#ade6d1'], ['#dcd0ff', '#cfc0ff'], ['#cfe6ff', '#bcdcff'], ['#ffffff', '#ffd6ea']];
@@ -797,14 +851,15 @@ function freshState() {
   put(7, 6, 'house_mint', { f: newFriend(new Set(['Thea'])) });
   put(6, 8, 'kitchen'); put(8, 6, 'studio');
   put(3, 4, 'tree'); put(8, 4, 'sakura'); put(4, 8, 'flowers'); put(7, 8, 'bench'); put(6, 5, 'lamp'); put(2, 6, 'bush');
-  return { v: 2, v3: 1, view: 'walk', ctrl: 6 * COLS + 4, coins: 50, grid: g, muted: false, played: false, designs: [], necks: [], cook: { base: 'cupcake', frost: '#ff9ccf', tops: ['sprinkles', 'cherry'] }, design: { outfit: 'dress', oc: '#ff8fc7', pat: 'dots', pc: '#ffffff' }, beads: [['round', '#ff8fc7'], ['heart', '#ff5c9a'], ['round', '#ff8fc7']], baked: 0 };
+  return { v: 2, v3: 1, pets: [{ kind: 'cat', color: '#f2c27b', acc: 'collar', name: 'Biscuit', owner: 6 * COLS + 4, hunger: 70, happy: 80, clean: 90 }], view: 'walk', ctrl: 6 * COLS + 4, coins: 50, grid: g, muted: false, played: false, designs: [], necks: [], cook: { base: 'cupcake', frost: '#ff9ccf', tops: ['sprinkles', 'cherry'] }, design: { outfit: 'dress', oc: '#ff8fc7', pat: 'dots', pc: '#ffffff' }, beads: [['round', '#ff8fc7'], ['heart', '#ff5c9a'], ['round', '#ff8fc7']], baked: 0 };
 }
 function fixState(d) {
   const f = freshState(); for (const k of ['designs', 'necks', 'cook', 'design', 'beads', 'baked']) if (d[k] === undefined) d[k] = f[k];
   d.grid.forEach(c => { if (c && c.f && !c.f.skin) { if (c.mine) Object.assign(c.f, { skin: '#f9d0b4', hair: 'long', hc: '#8a5a3a', shoe: '#ff8fc7' }); else Object.assign(c.f, { skin: rnd(SKINS), hair: rnd(HAIRS)[0], hc: rnd(HAIR_COLS.slice(0, 8)), shoe: rnd(SHOES) }); } if (c && c.f && (!c.f.outfit || c.f.outfit === 'none')) c.f.outfit = 'tshirt'; });
   if (d.design && d.design.outfit === 'none') d.design.outfit = 'dress';
   if (!d.v3) { d.v3 = 1; d.grid.forEach(c => { if (c && c.f) { const f = c.f; f.outfit = outfitOf(f); if (!f.eyes) f.eyes = rnd(EYES); if (!f.bc) f.bc = '#5b7fc7'; if (!c.mine) { f.hat = 'none'; delete f.lips; delete f.lashes; delete f.shadow; delete f.sticker; } } }); if (d.design) d.design.outfit = outfitOf(d.design); (d.designs || []).forEach(x => x.outfit = outfitOf(x)); }
-  d.view = 'walk'; if (d.ctrl === undefined) d.ctrl = d.grid.findIndex(c => c && c.mine);
+  d.view = 'walk';
+  if (!d.pets) { const m = d.grid.findIndex(c => c && c.mine); d.pets = [{ kind: 'cat', color: '#f2c27b', acc: 'collar', name: 'Biscuit', owner: m, hunger: 70, happy: 80, clean: 90 }]; } if (d.ctrl === undefined) d.ctrl = d.grid.findIndex(c => c && c.mine);
   d.grid.forEach(c => { if (c && c.id === 'cake') c.id = 'house_pink'; });
   d.grid = d.grid.map(c => c && ITEM[c.id] ? c : null); return d;
 }
@@ -870,9 +925,12 @@ setInterval(() => {
 // ===================== scenes =====================
 // modes: town, room, dress, makeup, cook, fashion, craft
 let mode = 'town', roomIdx = -1, fIdx = -1, backTo = 'town', tab = 'play', tool = 'play', spin = 0, bakeT = 0;
-const STUDIO = { dress: 1, makeup: 1, cook: 1, fashion: 1, craft: 1, pool: 1 };
+const STUDIO = { dress: 1, makeup: 1, cook: 1, fashion: 1, craft: 1, pool: 1, pet: 1, petshop: 1 };
+let petIdx = 0, petAct = null, shopPet = { kind: 'cat', color: '#f5efe6' }, petBgMesh = null, petshopBgMesh = null, bowlMesh = null, ballMesh = null, brushMesh = null;
 let poolAct = 'swim', poolT0 = 0, poolMesh = null, ringMesh = null, poolSplashed = false;
 const CAMS = {
+  pet: { x: 0, z: 0, y: .32, yaw: 0, yawT: 0, pitch: .3, dist: 1.9, distT: 1.9, min: 1, max: 4 },
+  petshop: { x: 0, z: 0, y: .42, yaw: 0, yawT: 0, pitch: .25, dist: 2.2, distT: 2.2, min: 1.2, max: 4 },
   pool: { x: 0, z: -.8, y: 0, yaw: .3, yawT: .3, pitch: .6, dist: 7.5, distT: 7.5, min: 3, max: 12 },
   town: { x: 6, z: 6.6, y: 0, yaw: 0, yawT: 0, pitch: .82, dist: 14, distT: 14, min: 5, max: 26 },
   room: { x: 3, z: 3.2, y: .4, yaw: .55, yawT: .55, pitch: .68, dist: 9, distT: 9, min: 4, max: 14 },
@@ -944,6 +1002,17 @@ function buildStatic() {
   b.sph(.9, .67, -1.05, .12, .12, .12, '#ff8fc7'); b.tor(.9, .67, -1.05, .12, .012, '#ffb3d9', { rx: .5 }); b.sph(1.2, .64, -.95, .09, .09, .09, '#b98bff');
   b.cyl(0, 0, 0, .25, .06, '#d9a56f'); b.cyl(0, .05, 0, .035, .5, '#d9a56f');
   craftBg = mkB(b);
+  b = new Bld(); b.box(0, -.02, 0, 8, .02, 6, '#f6e2bd'); b.box(0, 0, -1.6, 8, 3, .1, '#ffe9f2'); for (let y = 0; y < 4; y++) for (let x = 0; x < 12; x++) if ((x + y) % 2) b.heart(-3.3 + x * .6, .3 + y * .5, -1.54, .05, .01, '#ffd1e3');
+  b.cyl(0, 0, 0, .7, .015, '#ffb3d9'); b.cyl(0, .015, 0, .5, .008, '#ffffff'); b.tor(-.85, .06, -.6, .28, .07, '#b98bff'); b.cyl(-.85, 0, -.6, .27, .06, '#d7c2ff');
+  b.sph(.9, .05, -.5, .05, .05, .05, '#ff5c5c'); b.cyl(1.0, 0, -.9, .12, .5, '#e8a07a', { rb: .8 }); for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; b.sph(1.0 + Math.sin(a) * .1, .6, -.9 + Math.cos(a) * .1, .1, .04, .05, '#5fbf6f', { ry: a }); }
+  petBgMesh = mkB(b);
+  b = new Bld(); b.box(0, -.02, 0, 8, .02, 6, '#e8f6ff'); b.box(0, 0, -1.6, 8, 3, .1, '#fff6ea'); b.cyl(0, 0, 0, .5, .12, '#ffad5c'); b.tor(0, .12, 0, .5, .03, '#ffffff');
+  for (const x of [-1.4, 1.4]) { b.rbox(x, 0, -1.2, 1, 1.5, .4, '#f3c9a0'); for (let r = 0; r < 3; r++) { b.box(x, .35 + r * .4, -1.05, .9, .02, .12, '#e0b080'); for (let i = 0; i < 4; i++) b.rbox(x - .32 + i * .21, .37 + r * .4, -1.05, .16, .22, .1, ['#ff8fc7', '#7cc4ff', '#ffd23f', '#5fd3ae'][(i + r) % 4]); } }
+  b.sph(-.7, .06, .3, .06, .06, .06, '#ff5c5c'); b.tor(.7, .03, .3, .1, .03, '#b98bff');
+  petshopBgMesh = mkB(b);
+  b = new Bld(); b.cyl(0, 0, 0, .09, .05, '#ff8fc7', { rb: .8 }); b.cyl(0, .04, 0, .075, .01, '#c98a5a'); for (let i = 0; i < 6; i++) b.sph(Math.sin(i) * .04, .055, Math.cos(i * 1.7) * .04, .018, .012, .018, '#a8703a'); bowlMesh = mkB(b).o;
+  b = new Bld(); b.sph(0, 0, 0, .05, .05, .05, '#ff5c5c'); b.tor(0, 0, 0, .05, .006, '#ffffff', { rx: .6 }); ballMesh = mkB(b).o;
+  b = new Bld(); b.rbox(0, 0, 0, .14, .03, .05, '#b98bff'); b.box(.1, .01, 0, .1, .012, .02, '#b98bff'); for (let i = 0; i < 6; i++) b.box(-.05 + i * .02, -.02, 0, .006, .02, .04, '#ffffff'); brushMesh = mkB(b).o;
 }
 function buildPool() {
   let b = new Bld();
@@ -1086,7 +1155,7 @@ function fitDist(span) { return span / (2 * TANH * Math.min(W / H, 1.25)) * 1.15
 function resetCam() {
   if (mode === 'town') { if (S.view === 'walk') { const p = playerActor(); if (p) { cam.x = p.x; cam.z = p.z; } } else { const d = Math.max(8, Math.min(17, fitDist(9.5))); CAMS.town.dist = CAMS.town.distT = d; } }
   if (mode === 'room') { const d = S.view === 'walk' ? 5 : Math.max(6, Math.min(12, fitDist(6.5))); Object.assign(CAMS.room, { dist: d, distT: d, yaw: .55, yawT: .55, x: 3, z: 3.2, pitch: S.view === 'walk' ? .6 : .68 }); }
-  if (STUDIO[mode]) { const base = { dress: 2.2, makeup: .85, cook: 2.7, fashion: 2.2, craft: .9, pool: 7.5 }[mode], a = W / H, d = base * (a < .8 ? 1.35 : 1); cam.dist = cam.distT = d; cam.yaw = cam.yawT = 0; }
+  if (STUDIO[mode]) { const base = { dress: 2.2, makeup: .85, cook: 2.7, fashion: 2.2, craft: .9, pool: 7.5, pet: 1.9, petshop: 2.2 }[mode], a = W / H, d = base * (a < .8 ? 1.35 : 1); cam.dist = cam.distT = d; cam.yaw = cam.yawT = 0; }
 }
 window.addEventListener('resize', resize);
 const ptrs = new Map(); let drag = null, pinch = null;
@@ -1203,6 +1272,7 @@ function setChip(btns, autoHide) {
 }
 function friendChip(a) { const f = friendOf(a); if (!f) return; const L = [['👗 Dress up ' + f.name, () => { sfx.click(); openFriend(a.home, 'dress'); }]]; if (mode === 'town') { L.push(['🏠 Visit', () => enterRoom(a.home)]); } setChip(L, true); }
 function studioChip() {
+  if (mode === 'petshop') { setChip([['💖 Adopt for ' + PET_COST + ' coins', adoptPet, 1]]); return; }
   if (mode === 'cook') setChip([['🔥 Bake it!', bake, 1]]);
   else if (mode === 'fashion') setChip([['💾 Save design', saveDesign, 1]]);
   else if (mode === 'craft') setChip([['↩️ Undo', () => { if (S.beads.length) { S.beads.pop(); sfx.sweep(); save(); } }], ['🗑️ Clear', () => { S.beads = []; sfx.sweep(); save(); }], ['💾 Save necklace', saveNeck, 1]]);
@@ -1228,6 +1298,7 @@ function tap(sx, sy) {
   if (mode === 'town') tapTown(sx, sy); else if (mode === 'room') tapRoom(sx, sy);
 }
 function tapTown(sx, sy) {
+  if (tool === 'play') { const pi = pickPet(sx, sy); if (pi >= 0) { openPet(pi); return; } }
   if (tool !== 'erase') {
     for (let i = 0; i < S.grid.length; i++) { if (!shopReady(S.grid[i])) continue; const p = project(i % COLS + .5, 1.35, ((i / COLS) | 0) + .5); if (Math.hypot(sx - p[0], sy - p[1]) < Math.max(34, .3 * H / (2 * TANH * p[2]))) { collect(i); return; } }
     const a = pickActor(sx, sy); if (a) { poke(a); return; }
@@ -1262,6 +1333,7 @@ function tapTown(sx, sy) {
   unstick(); updateUI(); save(); refreshItems();
 }
 function tapRoom(sx, sy) {
+  if (tool === 'play') { const pi = pickPet(sx, sy); if (pi >= 0) { openPet(pi); return; } }
   if (tool !== 'erase') { const a = pickActor(sx, sy); if (a) { poke(a); return; } }
   const R = room(), at = (c, r) => R.items.find(it => it.c === c && it.r === r), lift = hasLift();
   const hit = rayTile(sx, sy, RN, (c, r) => { if (lift && c === LIFT[0] && r === LIFT[1]) return 2; const it = at(c, r); return it ? Math.max(FURNI[it.id].h, .05) : 0; });
@@ -1285,6 +1357,49 @@ function tapRoom(sx, sy) {
 }
 
 // ===================== places: cooking, fashion, crafts =====================
+function petMood(p) { const m = Math.min(p.hunger, p.happy, p.clean); return m > 60 ? '😊' : m > 30 ? '🙂' : p.hunger <= m ? '🍖?' : p.clean <= m ? '🛁?' : '😢'; }
+function adoptPet() {
+  if (S.coins < PET_COST) { toast('You need ' + PET_COST + ' coins to adopt a pet ✨'); sfx.bonk(); return; }
+  if (S.pets.length >= 8) { toast('You have lots of pets already! 🐾'); sfx.bonk(); return; }
+  S.coins -= PET_COST; const pt = newPet(shopPet.kind, shopPet.color, ctrlHome()); S.pets.push(pt); save(); updateUI(); sfx.fanfare();
+  burst(0, .4, 0, ['💖', '🐾', '✨'], 14); toast('🎉 You adopted ' + pt.name + '! They will follow you around.');
+}
+function openPet(i) { petIdx = i; backTo = mode; petAct = null; clearActors(); setMode('pet'); sfx.chime(); updateNeeds(); }
+function careAct(k) {
+  const pt = S.pets[petIdx]; if (!pt) return; petAct = { k, t0: performance.now() / 1000 };
+  const up = (f, v) => { pt[f] = Math.max(0, Math.min(100, pt[f] + v)); };
+  if (k === 'feed') { up('hunger', 35); sfx.pop(); floatText('😋', 0, .6, 0); }
+  if (k === 'play') { up('happy', 25); up('hunger', -5); sfx.boing(); floatText('😄', 0, .6, 0); }
+  if (k === 'wash') { up('clean', 45); sfx.sweep(); floatText('🫧', 0, .6, 0); }
+  if (k === 'brush') { up('clean', 15); up('happy', 5); sfx.chime(); floatText('✨', 0, .6, 0); }
+  if (k === 'cuddle') { up('happy', 15); sfx.chime(); burst(0, .45, 0, ['💖', '💕'], 8); }
+  if (Math.random() < .35) { S.coins += 1; updateUI(); }
+  save(); updateNeeds();
+}
+function updateNeeds() {
+  const pt = S.pets[petIdx], el = $('needs'); if (!pt || mode !== 'pet') return;
+  const bar = (e, v, c) => e + '<span class="bar"><i style="width:' + Math.round(v) + '%;background:' + c + '"></i></span>';
+  el.innerHTML = bar('🍖', pt.hunger, '#ffad5c') + bar('😊', pt.happy, '#ff8fc7') + bar('🛁', pt.clean, '#7cc4ff');
+}
+let needT = 0;
+function tickPets(dt) {
+  needT += dt; if (needT < 1) return; const k = needT; needT = 0;
+  for (const p of S.pets) { p.hunger = Math.max(0, p.hunger - k / 20); p.happy = Math.max(0, p.happy - k / 26); p.clean = Math.max(0, p.clean - k / 34); }
+  if (mode === 'pet') updateNeeds();
+}
+function petOwnerActor(p) { return actors.find(a => a.home === p.owner) || null; }
+function drawPets(s, t, dt, trans) {
+  S.pets.forEach(p => {
+    const o = petOwnerActor(p); if (!o) { p._here = false; return; }
+    const behind = .32 + (S.pets.filter(q => q.owner === p.owner).indexOf(p)) * .22, tx = o.x - Math.sin(o.ry) * behind + Math.cos(o.ry) * .12, tz = o.z - Math.cos(o.ry) * behind - Math.sin(o.ry) * .12;
+    if (!p._here) { p._x = tx; p._z = tz; p._ry = o.ry; p._here = true; }
+    const dx = tx - p._x, dz = tz - p._z, d = Math.hypot(dx, dz), mv = d > .06;
+    if (mv) { const sp = Math.min(d, (d > .8 ? 3 : 1.6) * dt); p._x += dx / d * sp; p._z += dz / d * sp; let dy = Math.atan2(dx, dz) - p._ry; while (dy > PI) dy -= PI * 2; while (dy < -PI) dy += PI * 2; p._ry += dy * Math.min(1, dt * 8); }
+    const hop = mv ? Math.abs(Math.sin(t * 12)) * .02 * s : 0, m = petMesh(p);
+    dm(m.o, mtx(p._x, hop, p._z, p._ry, s * 1.1)); if (m.t) trans.push([m.t, mtx(p._x, 0, p._z, p._ry, s * 1.1)]);
+  });
+}
+function pickPet(sx, sy) { const s = fScale(); for (let i = 0; i < S.pets.length; i++) { const p = S.pets[i]; if (!p._here) continue; const q = project(p._x, .15 * s, p._z), rp = .2 * s * H / (2 * TANH * q[2]); if (Math.hypot(sx - q[0], sy - q[1]) < Math.max(24, rp)) return i; } return -1; }
 function bake() {
   if (bakeT > 0) return; bakeT = 2; sfx.click(); toast('🔥 Baking… wait for the ding!');
   setTimeout(() => {
@@ -1302,16 +1417,17 @@ function setMode(m) {
   mode = m; cam = CAMS[m];
   stage.classList.toggle('indoor', m === 'room'); stage.classList.toggle('studio', !!STUDIO[m]);
   $('backBtn').classList.toggle('hide', m === 'town');
-  $('backBtn').textContent = (m === 'dress' || m === 'makeup') ? '✅ Done' : '🚪 Go outside';
+  $('backBtn').textContent = (m === 'dress' || m === 'makeup' || m === 'pet') ? '✅ Done' : '🚪 Go outside';
   $('camBtns').classList.toggle('hide', !!STUDIO[m]);
-  tab = { town: 'play', room: 'play', dress: 'hair', makeup: 'lips', cook: 'base', fashion: 'type', craft: 'round', pool: 'acts' }[m]; if (m === 'pool') { poolAct = 'swim'; poolT0 = performance.now() / 1000; } tool = 'play'; spin = 0;
+  tab = { town: 'play', room: 'play', dress: 'hair', makeup: 'lips', cook: 'base', fashion: 'type', craft: 'round', pool: 'acts', pet: 'care', petshop: 'kind' }[m]; $('needs').classList.toggle('hide', m !== 'pet'); if (m === 'pool') { poolAct = 'swim'; poolT0 = performance.now() / 1000; } tool = 'play'; spin = 0;
   resetCam(); studioChip(); buildTabs(); refreshItems(); updateUI();
 }
 function enterRoom(i) { const v = S.grid[i]; if (!v || !(ITEM[v.id].home || ITEM[v.id].shop)) return; sfx.door(); roomIdx = i; floorIdx = 0; roomDirty = true; setMode('room'); syncActors(); toast(v.f ? (v.mine ? '🏠 Welcome home! Tap the mirror table for makeup 💄' : '🏠 Welcome to ' + v.f.name + "'s house!") : '🛍️ Welcome to ' + ITEM[v.id].name + '!'); }
-function enterPlace(p) { sfx.door(); clearActors(); setMode(p); toast({ cook: '🍳 Make a yummy treat, then tap Bake!', fashion: '👗 Design clothes, then save them!', craft: '📿 Tap beads to make a necklace!', pool: '🏊 Pick something fun to do!' }[p]); }
+function enterPlace(p) { sfx.door(); clearActors(); setMode(p); toast({ cook: '🍳 Make a yummy treat, then tap Bake!', fashion: '👗 Design clothes, then save them!', craft: '📿 Tap beads to make a necklace!', pool: '🏊 Pick something fun to do!', petshop: '🐾 Pick a pet to adopt!' }[p]); }
 function openFriend(i, m) { fIdx = i; backTo = mode; clearActors(); setMode(m); sfx.chime(); }
 function goBack() {
   save();
+  if (mode === 'pet') { const b = backTo; setMode(b); syncActors(); sfx.click(); return; }
   if (mode === 'dress' || mode === 'makeup') { const b = backTo; setMode(b); syncActors(); sfx.fanfare(); return; }
   sfx.door(); setMode('town'); syncActors();
 }
@@ -1319,7 +1435,7 @@ $('backBtn').onclick = () => { audio(); goBack(); };
 
 // ===================== bottom panel =====================
 const TABS = {
-  town: [['play', '✋ Play'], ['homes', '🏠 Homes'], ['places', '🎪 Places'], ['shops', '🧁 Shops'], ['nature', '🌳 Nature'], ['fun', '🎈 Fun'], ['friends', '💖 Friends'], ['erase', '🧹 Remove']],
+  town: [['play', '✋ Play'], ['homes', '🏠 Homes'], ['places', '🎪 Places'], ['shops', '🧁 Shops'], ['nature', '🌳 Nature'], ['fun', '🎈 Fun'], ['friends', '💖 Friends'], ['pets', '🐾 Pets'], ['erase', '🧹 Remove']],
   room: [['play', '✋ Play'], ['furn', '🛋️ Furniture'], ['turn', '🔄 Turn'], ['walls', '🎨 Walls'], ['floor', '🟫 Floor'], ['erase', '🧹 Remove']],
   dress: [['skin', '🎨 Skin'], ['hair', '💇 Hair'], ['hc', '🌈 Hair colour'], ['eyes', '👀 Eyes'], ['outfit', '👕 Clothes'], ['oc', '🌈 Top colour'], ['bc', '👖 Bottoms colour'], ['pat', '🌟 Prints'], ['pc', '🎨 Print colour'], ['shoes', '👟 Shoes'], ['hat', '🧢 Hats'], ['neck', '📿 Necklace'], ['glasses', '👓 Glasses'], ['name', '✏️ Name']],
   makeup: [['lips', '💋 Lipstick'], ['blush', '🌸 Blush'], ['shadow', '✨ Eyeshadow'], ['lashes', '👁️ Lashes'], ['sticker', '💎 Face gems']],
@@ -1327,6 +1443,8 @@ const TABS = {
   fashion: [['type', '👕 Clothes'], ['oc', '🎨 Top colour'], ['bc', '👖 Bottoms'], ['pat', '🌟 Pattern'], ['pc', '🌈 Pattern colour'], ['mine', '💾 My designs']],
   craft: [['round', '⚪ Beads'], ['heart', '💗 Hearts'], ['star', '⭐ Stars']],
   pool: [['acts', '🏊 What to do']],
+  pet: [['care', '💖 Look after'], ['acc', '🎀 Accessories'], ['pname', '✏️ Name']],
+  petshop: [['kind', '🐾 Pick a pet'], ['pcol', '🎨 Colour']],
 };
 function buildTabs() { const el = $('tabs'); el.innerHTML = ''; for (const t of TABS[mode]) { const b = document.createElement('button'); b.className = 'tab' + (tab === t[0] ? ' on' : ''); b.textContent = t[1]; b.onclick = () => { audio(); sfx.click(); setTab(t[0]); }; el.appendChild(b); } }
 function setTab(id) {
@@ -1372,6 +1490,17 @@ function refreshItems() {
   if (mode === 'town') {
     if (tab === 'play') return hint('👆 Tap a person to pick them (⭐), then tap where they should walk!<br>🏠 Tap any building to go inside. 🪙 Tap gold coins on shops.');
     if (tab === 'erase') return hint('🧹 Tap something to tidy it away.<br>You get half its coins back!');
+    if (tab === 'pets') {
+      if (!S.pets.length) return hint('🐾 Build a Pet Shop (in 🎪 Places) to adopt a pet!');
+      S.pets.forEach((pt, i) => {
+        const card = document.createElement('div'); card.className = 'fcard';
+        const im = document.createElement('img'); im.src = thumb('pt' + petKey(pt), b => { b.at(0, 0, 0, 0, 2.6); petGeo(b, pt); }, .9); im.alt = ''; card.appendChild(im);
+        const col = document.createElement('div'), nm = document.createElement('div'); nm.className = 'fn'; nm.textContent = pt.name + ' ' + petMood(pt); col.appendChild(nm);
+        const b1 = document.createElement('button'); b1.className = 'mini'; b1.textContent = '💖 Look after'; b1.onclick = () => { audio(); sfx.click(); openPet(i); }; col.appendChild(b1);
+        card.appendChild(col); add(card);
+      });
+      return;
+    }
     if (tab === 'friends') {
       homeIdxs().forEach(i => {
         const v = S.grid[i], f = v.f; if (!f) return;
@@ -1446,6 +1575,18 @@ function refreshItems() {
     if (tab === 'mine') { if (!S.designs.length) return hint('💾 Tap “Save design” to keep your clothes here!'); S.designs.slice().reverse().forEach(x => add(itemBtn(thumb('d' + fKey(mannequin(x)), b => friendGeo(b, mannequin(x)), 1), 'Design', null, false, false, () => { S.design = Object.assign({}, x); changed(); }))); }
     return;
   }
+  if (mode === 'petshop') {
+    if (tab === 'kind') PET_KINDS.forEach(o => add(itemBtn(thumb('p' + o[0] + shopPet.color, b => { b.at(0, 0, 0, 0, 2.6); petGeo(b, { kind: o[0], color: shopPet.color }); }, .9), o[1].split(' ')[1], null, shopPet.kind === o[0], false, () => { shopPet.kind = o[0]; changed(); })));
+    if (tab === 'pcol') PET_COLS.forEach(c => add(swatch(c, shopPet.color === c, () => { shopPet.color = c; changed(); })));
+    return;
+  }
+  if (mode === 'pet') {
+    const pt = S.pets[petIdx]; if (!pt) return;
+    if (tab === 'care') [['feed', '🍖 Feed'], ['play', '🎾 Play'], ['wash', '🛁 Wash'], ['brush', '🪮 Brush'], ['cuddle', '🤗 Cuddle']].forEach(o => add(optBtn(o[1], false, () => careAct(o[0]))));
+    if (tab === 'acc') PET_ACC.forEach(o => add(optBtn(o[1], (pt.acc || 'none') === o[0], () => { pt.acc = o[0]; changed(); })));
+    if (tab === 'pname') { const i = document.createElement('input'); i.id = 'nameIn'; i.maxLength = 14; i.value = pt.name; i.setAttribute('aria-label', 'Pet name'); i.oninput = () => { if (i.value.trim()) { pt.name = i.value.trim(); save(); updateUI(); } }; i.addEventListener('pointerdown', e => e.stopPropagation()); add(i); }
+    return;
+  }
   if (mode === 'pool') { [['swim', '🏊 Swim'], ['dive', '🤿 Dive in'], ['float', '🛟 Float'], ['spa', '♨️ Hot tub'], ['sun', '😎 Sunbathe']].forEach(o => add(optBtn(o[1], poolAct === o[0], () => { poolAct = o[0]; poolT0 = performance.now() / 1000; poolSplashed = false; refreshItems(); }))); return; }
   if (mode === 'craft') {
     const cols = ['#ff8fc7', '#ff5c9a', '#7cc4ff', '#ffd23f', '#5fd3ae', '#b98bff', '#ffffff', '#ff7a7a', '#ffad5c'];
@@ -1458,7 +1599,7 @@ function updateUI() {
   let where = '🌸 Kawaii World 🌸';
   if (mode === 'room') { const v = S.grid[roomIdx]; where = (!v.f ? '🛍️ ' + ITEM[v.id].name : v.mine ? '🏠 My House' : '🏠 ' + v.f.name + "'s House") + (hasLift() ? ' · Floor ' + (floorIdx + 1) : ''); }
   if (mode === 'dress') where = '👗 ' + S.grid[fIdx].f.name; if (mode === 'makeup') where = '💄 ' + S.grid[fIdx].f.name;
-  if (mode === 'pool') where = '🏊 Pool & Spa'; if (mode === 'cook') where = '🍳 Kitchen'; if (mode === 'fashion') where = '👗 Fashion Studio'; if (mode === 'craft') where = '📿 Craft Corner';
+  if (mode === 'pool') where = '🏊 Pool & Spa'; if (mode === 'petshop') where = '🐾 Pet Shop'; if (mode === 'pet' && S.pets[petIdx]) where = '🐾 ' + S.pets[petIdx].name; if (mode === 'cook') where = '🍳 Kitchen'; if (mode === 'fashion') where = '👗 Fashion Studio'; if (mode === 'craft') where = '📿 Craft Corner';
   $('where').textContent = where;
   document.querySelectorAll('#items .item .cost').forEach(c => c.parentNode.classList.toggle('poor', S.coins < parseInt(c.textContent, 10)));
 }
@@ -1508,6 +1649,7 @@ function render(t, dt) {
       if (v.id === 'star') dm(starMesh, mtx(x, .7 + Math.sin(t * 2) * .04, z, t, 1));
     });
     const s = fScale(), P = playerActor(); for (const a of actors) { const f = friendOf(a); if (f) { drawFriendAt(a, f, s, t); trans.push([discMesh, mtx(a.x, 0, a.z, 0, .1, 1, .085)]); } }
+    drawPets(s, t, dt, trans);
     if (P) dm(starMesh, mtx(P.x, s * 1.1 + .08 + Math.sin(t * 3) * .02, P.z, t * 2, .14));
     trans.push([townMesh.t]); if (ITEM[tool] || tool === 'erase') { trans.push([townGrid.t]); unl.add(townGrid.t); }
   } else if (mode === 'room') {
@@ -1517,6 +1659,7 @@ function render(t, dt) {
     const e = EYE, N = [[0, 0, -1], [-1, 0, 0], [0, 0, 1], [1, 0, 0]], C = [[3, 0], [0, 3], [3, 6], [6, 3]];
     N.forEach((n, k) => { if ((e[0] - C[k][0]) * n[0] + (e[2] - C[k][1]) * n[2] < 0) dm(wallMesh[k].o); });
     const s = fScale(); for (const a of actors) { const f = friendOf(a); if (!f) continue; if (a.sit) { if (a.sit.lie) drawPerson(f, mul(mtx(a.sit.x, .34, a.sit.z, a.sit.ry, s), pivX(0, -PI / 2)), 0, 0, .15, .15); else drawPerson(f, mtx(a.sit.x, a.sit.y - HIP * s, a.sit.z, a.sit.ry, s), -PI / 2, -PI / 2, -.4, -.4); } else { drawFriendAt(a, f, s, t); trans.push([discMesh, mtx(a.x, 0, a.z, 0, .15, 1, .13)]); } }
+    drawPets(s, t, dt, trans);
     { const P = playerActor(); if (P && actors.length > 1) dm(starMesh, mtx(P.x, s * 1.1 + .1 + Math.sin(t * 3) * .02, P.z, t * 2, .16)); if (P && S.view === 'walk') { const k = Math.min(1, dt * 4); cam.x += (P.x - cam.x) * k; cam.z += (P.z - cam.z) * k; } }
     trans.push([roomMesh.t]); if (FURNI[tool] || tool === 'erase') { trans.push([roomGrid.t]); unl.add(roomGrid.t); }
   } else {
@@ -1533,6 +1676,22 @@ function render(t, dt) {
       dm(treatMesh.o, M); trans.push([treatMesh.t, M]);
     } else if (mode === 'fashion') {
       dm(fashionBg.o); trans.push([fashionBg.t]); const m = friendMesh(mannequin(S.design)), M = mtx(0, .5, 0, spin, 1.1); dm(m.o, M); trans.push([m.t, M]);
+    } else if (mode === 'petshop') {
+      dm(petshopBgMesh.o); const m = petMesh(shopPet), M = mtx(0, .12, 0, spin + Math.sin(t * .8) * .3, 1.8); dm(m.o, M);
+    } else if (mode === 'pet') {
+      dm(petBgMesh.o); const pt = S.pets[petIdx];
+      if (pt) {
+        const m = petMesh(pt); let y = 0, ry = spin + Math.sin(t * .7) * .15, tilt = 0; const a = petAct, tt = a ? t - a.t0 : 9;
+        if (a && tt > 2.2) petAct = null;
+        if (a && tt < 2.2) {
+          if (a.k === 'feed') { dm(bowlMesh, mtx(0, 0, .5, 0, 2.4)); tilt = .25 + Math.sin(tt * 10) * .06; ry = 0; }
+          if (a.k === 'play') { y = Math.abs(Math.sin(tt * 6)) * .18; dm(ballMesh, mtx(Math.sin(tt * 3) * .3, .12 + Math.abs(Math.cos(tt * 6)) * .4, .45, 0, 2.4)); }
+          if (a.k === 'wash') for (let k = 0; k < 18; k++) { const q = (tt * .6 + k / 18) % 1, an = k * 2.4; dm(dropMesh, mtx(Math.sin(an) * .32, .1 + q * .6, Math.cos(an) * .32, 0, 1.6 + (k % 3))); }
+          if (a.k === 'brush') dm(brushMesh, mtx(Math.sin(tt * 6) * .15, (pt.kind === 'hamster' ? .3 : .42), -.02, PI / 2, 2.2));
+          if (a.k === 'cuddle') { ry = Math.sin(tt * 12) * .2; y = Math.abs(Math.sin(tt * 5)) * .05; }
+        }
+        const M = mul(mtx(0, y, 0, ry, 2.4), pivX(0, tilt)); dm(m.o, M);
+      }
     } else if (mode === 'pool') {
       trans.push(renderPool(t));
     } else if (mode === 'craft') {
@@ -1551,6 +1710,7 @@ let last = performance.now(), saveTimer = 0;
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (mode === 'town' || mode === 'room') updateActors(dt);
+  if (S && S.pets) tickPets(dt);
   try { render(now / 1000, dt); } catch (e) { console.error(e); }
   saveTimer += dt; if (saveTimer > 5) { saveTimer = 0; save(); }
   requestAnimationFrame(loop);
@@ -1559,7 +1719,7 @@ function loop(now) {
 // ===================== start =====================
 S = load();
 if (gl) { initGL(); resize(); buildStatic(); setView2('walk'); setMode('town'); syncActors(); resetCam(); requestAnimationFrame(loop); }
-window.__kw = { goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
+window.__kw = { openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
 }
 </script>
 </body>
