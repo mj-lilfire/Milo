@@ -516,8 +516,9 @@ const HAIR_COLS = ['#5a3a2a', '#2e1f1a', '#8a5a3a', '#f3d27a', '#d9773a', '#ff8f
 const SHOES = ['#ff8fc7', '#7cc4ff', '#ffffff', '#ffd23f', '#b98bff', '#5a3550'];
 const CLOTH_COLORS = ['#ff8fc7', '#ff5c9a', '#7cc4ff', '#ffd23f', '#5fd3ae', '#b98bff', '#ff7a7a', '#ffffff', '#6a4a8a', '#ffad5c'];
 const HAIRS = [['long', '💁‍♀️ Long'], ['bob', '👧 Bob'], ['pigtails', '🎀 Pigtails'], ['bun', '🍡 Bun'], ['ponytail', '🎠 Ponytail'], ['curly', '🌀 Curly'], ['short', '👦 Short']];
-const HATS = [['none', '🙂 None'], ['bow', '🎀 Bow'], ['bunny', '🐰 Bunny ears'], ['cat', '🐱 Cat ears'], ['crown', '👑 Crown'], ['flower', '🌸 Flower'], ['beanie', '🧶 Beanie'], ['party', '🥳 Party'], ['witch', '🔮 Magic'], ['chef', '🍳 Chef']];
-const OUTFITS = [['tshirt', '👕 T-shirt'], ['dress', '👗 Dress'], ['overalls', '👖 Overalls'], ['tutu', '🩰 Tutu'], ['cape', '🦸 Cape'], ['scarf', '🧣 Scarf']];
+const HATS = [['none', '🙂 None'], ['bow', '🎀 Hair bow'], ['cap', '🧢 Cap'], ['headphones', '🎧 Headphones'], ['bunny', '🐰 Bunny ears'], ['cat', '🐱 Cat ears'], ['crown', '👑 Crown'], ['flower', '🌸 Flower'], ['beanie', '🧶 Beanie'], ['party', '🥳 Party'], ['witch', '🔮 Magic'], ['chef', '🍳 Chef']];
+const OUTFITS = [['tshirt', '👕 T-shirt & jeans'], ['hoodie', '🧥 Hoodie'], ['jumper', '🧶 Jumper'], ['shorts', '🩳 Shorts'], ['skirt', '🩷 Skirt'], ['dress', '👗 Dress'], ['dungarees', '👖 Dungarees']];
+const BOTTOMS = ['#5b7fc7', '#3d5a9a', '#2e2a3a', '#c9b89a', '#ff8fc7', '#b98bff', '#ffffff', '#7a5a4a'];
 const PATTERNS = [['plain', '⬜ Plain'], ['dots', '⚪ Dots'], ['stripes', '〰️ Stripes'], ['hearts', '💗 Hearts'], ['stars', '⭐ Stars']];
 const GLASSES = [['none', '🙂 None'], ['round', '👓 Round'], ['heart', '💗 Hearts'], ['star', '⭐ Stars'], ['sun', '🕶️ Cool']];
 const LIPS = ['#ff5c8a', '#ff3b6b', '#ff9ccf', '#d16bff', '#ff8a5c', '#c2185b'];
@@ -547,73 +548,120 @@ function hairGeo(b, st, hc) {
   if (!st || st === 'none') return;
   b.band(0, .66, 0, .285, .285, .285, .42, PI / 2, hc);
   b.sph(0, st === 'short' ? .68 : .645, -.07, .285, .28, .24, hc);
-  for (const x of [-.15, -.075, 0, .075, .15]) b.sph(x, .81 - Math.abs(x) * .25, .2 - Math.abs(x) * .3, .055, .04, .035, hc, { rz: x * 3 });
-  if (st === 'long') { for (const s of [-1, 1]) b.sph(s * .245, .5, .02, .07, .22, .09, hc); b.rbox(0, .28, -.15, .46, .42, .12, hc); }
+  b.sph(0, .8, .16, .21, .055, .07, hc);
+  if (st === 'long') { for (const s of [-1, 1]) b.sph(s * .245, .45, .0, .07, .28, .09, hc); b.rbox(0, .05, -.15, .48, .65, .12, hc); }
   if (st === 'bob') for (const s of [-1, 1]) b.sph(s * .245, .57, .04, .07, .14, .1, hc);
-  if (st === 'pigtails') for (const s of [-1, 1]) { b.sph(s * .34, .56, -.04, .09, .15, .09, hc, { rz: s * .3 }); b.sph(s * .29, .69, -.03, .035, .035, .035, '#ff5c9a'); }
+  if (st === 'pigtails') for (const s of [-1, 1]) { b.sph(s * .3, .45, -.06, .08, .25, .08, hc, { rz: s * .15 }); b.sph(s * .29, .66, -.05, .035, .035, .035, '#ff5c9a'); }
   if (st === 'bun') { b.sph(0, .96, -.05, .11, .1, .11, hc); b.tor(0, .9, -.04, .08, .02, '#ff5c9a'); }
-  if (st === 'ponytail') { b.sph(0, .76, -.29, .045, .045, .045, '#ff5c9a'); b.sph(0, .56, -.33, .09, .21, .09, hc, { rx: -.3 }); }
-  if (st === 'curly') for (let i = 0; i < 13; i++) { const a = -2.2 + i / 12 * 4.4; b.sph(.29 * Math.sin(a), .66 + .29 * Math.cos(a), -.04, .075, .075, .075, hc); }
+  if (st === 'ponytail') { b.sph(0, .72, -.29, .045, .045, .045, '#ff5c9a'); b.sph(0, .45, -.33, .09, .28, .09, hc, { rx: -.2 }); }
+  if (st === 'curly') for (let i = 0; i < 15; i++) { const a = -2.4 + i / 14 * 4.8; b.sph(.29 * Math.sin(a), .62 + .3 * Math.cos(a), -.05, .075, .075, .075, hc); }
 }
-function friendGeo(b, f) {
-  const skin = f.skin || '#f9d0b4', hc = f.hc || '#5a3a2a', oc = f.oc || '#ff8fc7', pc = f.pc || '#ffffff', pat = f.pat || 'plain', o = (f.outfit && f.outfit !== 'none') ? f.outfit : 'tshirt';
-  const HY = .66, HR = .26, FY = .63, TY = .34, TR = [.17, .15, .13];
-  const headZ = (dx, dy) => Math.sqrt(Math.max(0, HR * HR - dx * dx - (dy + FY - HY) * (dy + FY - HY)));
-  // legs & shoes
+// ---- a person (about 6 heads tall), feet at y=0, looking towards +z ----
+const HYc = .88, HRx = .085, HRy = .1, HRz = .088, HIP = .47, SHO = .75;
+const headZ = (x, y) => HRz * Math.sqrt(Math.max(0, 1 - (x / HRx) ** 2 - ((y - HYc) / HRy) ** 2));
+function outfitOf(f) { const m = { tutu: 'skirt', cape: 'hoodie', scarf: 'jumper', overalls: 'dungarees', none: 'tshirt' }; return m[f.outfit] || f.outfit || 'tshirt'; }
+function legGeo(b, f, s) {
+  const o = outfitOf(f), bc = f.bc || '#5b7fc7', skin = f.skin || '#f9d0b4', x = s * .052;
+  const full = o === 'tshirt' || o === 'hoodie' || o === 'jumper' || o === 'dungarees';
+  b.cyl(x, .05, 0, .034, .43, full ? bc : skin, { rt: 1.25 });
+  if (o === 'shorts') b.cyl(x, .3, 0, .045, .18, bc);
+  if (full) b.tor(x, .07, 0, .036, .006, shade(bc, .85));
+  b.sph(x, .035, .018, .04, .032, .07, f.shoe || '#ffffff'); b.box(x, 0, .018, .075, .012, .13, '#f2ece6');
+}
+function armGeo(b, f, s) {
+  const o = outfitOf(f), oc = f.oc || '#ff8fc7', skin = f.skin || '#f9d0b4', x = s * .128, rz = s * .07, top = o === 'dungarees' ? '#ffffff' : oc;
+  b.cyl(x, SHO, 0, .027, .38, skin, { rx: PI, rz, rt: .85 });
+  const long = o === 'hoodie' || o === 'jumper';
+  b.cyl(x, SHO + .005, 0, .036, long ? .36 : .12, top, { rx: PI, rz, rt: long ? .85 : 1 });
+  if (long) b.cyl(x + s * .024, .41, 0, .03, .03, shade(top, .9), { rx: PI, rz });
+  b.sph(x + s * .027, .35, .005, .026, .034, .022, skin);
+}
+function faceH(b, f) {
+  const P = (x, y) => [x, y, headZ(x, y)], ec = f.eyes || '#5a3a2a', skin = f.skin || '#f9d0b4';
   for (const s of [-1, 1]) {
-    b.cyl(s * .075, .04, 0, .048, .22, o === 'overalls' ? oc : skin);
-    if (o === 'tshirt' || o === 'cape' || o === 'scarf') b.cyl(s * .075, .15, 0, .058, .1, '#7c9ce8');
-    b.sph(s * .075, .035, .025, .06, .04, .085, f.shoe || '#ff8fc7');
+    let p = P(s * .03, .888);
+    if (f.shadow) b.sph(p[0], p[1] + .009, p[2] - .002, .019, .009, .004, f.shadow);
+    b.sph(p[0], p[1], p[2] - .001, .015, .0095, .005, '#ffffff');
+    b.sph(p[0], p[1], p[2] + .002, .008, .009, .004, ec); b.sph(p[0], p[1], p[2] + .004, .0038, .0045, .003, '#1a1014'); b.sph(p[0] + .003, p[1] + .003, p[2] + .006, .0018, .0018, .001, '#ffffff');
+    b.box(p[0], p[1] + .007, p[2] + .002, .031, .003, .004, '#3d2a2a', { rz: -s * .1 });
+    if (f.lashes) for (let j = 0; j < 3; j++) b.box(p[0] + s * (.008 + j * .006), p[1] + .009, p[2] + .003, .0022, .009, .002, '#1a1014', { rz: -s * (.4 + j * .3) });
+    p = P(s * .032, .912); b.box(p[0], p[1], p[2] + .002, .03, .0055, .005, f.hair === 'none' ? skin : shade(f.hc || '#5a3a2a', .8), { rz: -s * .13 });
+    if (f.blush) { p = P(s * .05, .862); b.sph(p[0], p[1], p[2] - .001, .015, .008, .003, f.blush); }
   }
-  // body & clothes
-  b.sph(0, TY, 0, TR[0], TR[1], TR[2], o === 'overalls' ? '#ffffff' : oc);
-  if (o === 'overalls') { b.band(0, TY, 0, TR[0] * 1.05, TR[1] * 1.03, TR[2] * 1.06, -PI / 2, -.15, oc); b.rbox(0, .3, .1, .14, .13, .04, oc); for (const s of [-1, 1]) { b.box(s * .07, .42, .02, .03, .015, .22, oc, { rx: -1.1 }); b.sph(s * .05, .41, .125, .014, .014, .008, '#ffd23f'); } patternOn(b, pat, pc, -1.2, -.4, [TR[0] * 1.06, TR[1] * 1.04, TR[2] * 1.07], TY, .55); }
-  else patternOn(b, pat, pc, -.6, .75, TR, TY, .55);
-  if (o === 'dress') { b.cyl(0, .1, 0, .26, .22, oc, { rt: .62 }); b.tor(0, .1, 0, .26, .018, '#ffffff'); patternSkirt(b, pat, pc, .1, .32, .26, .16, .6); }
-  if (o === 'tutu') for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2; b.sph(.2 * Math.sin(a), .23, .18 * Math.cos(a), .07, .035, .07, i % 2 ? oc : '#ffffff'); }
-  if (o === 'cape') { b.rbox(0, .12, -.15, .36, .36, .03, oc, { rx: .15 }); b.tor(0, .47, 0, .11, .03, oc); b.star(0, .3, -.18, .06, .015, pat === 'plain' ? '#ffd23f' : pc, { rx: .15 }); }
-  if (o === 'scarf') { b.tor(0, .47, 0, .11, .04, oc); b.rbox(.07, .27, .12, .06, .18, .03, oc, { rz: .15 }); for (let i = 0; i < 3; i++) b.box(.05 + i * .02, .26, .14, .012, .03, .01, pc, { rz: .15 }); }
-  b.cyl(0, .45, 0, .055, .08, skin);
-  // arms
-  for (const s of [-1, 1]) { b.cyl(s * .19, .46, 0, .04, .2, skin, { rx: PI, rz: s * .25 }); b.cyl(s * .19, .465, 0, .055, .08, o === 'overalls' ? '#ffffff' : oc, { rx: PI, rz: s * .25 }); b.sph(s * .24, .26, 0, .048, .048, .048, skin); }
-  // necklace
+  let p = P(0, .868); b.sph(p[0], p[1], p[2] + .001, .0055, .011, .006, shade(skin, .96)); b.sph(p[0], p[1] - .008, p[2] + .002, .0075, .004, .004, shade(skin, .9));
+  p = P(0, .846);
+  if (f.lips) { b.sph(p[0], p[1] + .003, p[2] + .001, .015, .005, .004, f.lips); b.sph(p[0], p[1] - .004, p[2] + .001, .013, .006, .004, f.lips); }
+  else b.tor(p[0], p[1] + .006, p[2] + .002, .012, .0022, '#a0504a', { rx: PI / 2, a0: .35, a1: PI - .35 });
+  const st = f.sticker;
+  if (st === 'heart') { p = P(.055, .875); b.heart(p[0], p[1], p[2] + .002, .011, .004, '#ff5c9a', { ry: .55 }); }
+  if (st === 'star') { p = P(.055, .875); b.star(p[0], p[1], p[2] + .002, .012, .004, '#ffd23f', { ry: .55 }); }
+  if (st === 'gems') for (let j = 0; j < 3; j++) { p = P(.045 + j * .008, .9 - j * .008); b.sph(p[0], p[1], p[2] + .002, .004, .004, .003, ['#7cc4ff', '#ff8fc7', '#b98bff'][j], { glow: 1 }); }
+  if (st === 'freckles') for (const s of [-1, 1]) for (let j = 0; j < 4; j++) { p = P(s * (.035 + j * .008), .868 - (j % 2) * .006); b.sph(p[0], p[1], p[2] + .001, .0022, .0022, .0015, '#a8704a'); }
+  if (st === 'rainbow') { p = P(-.055, .875); ['#ff7a9c', '#ffd23f', '#7cc4ff'].forEach((c, j) => b.tor(p[0], p[1], p[2] + .002, .012 - j * .003, .0018, c, { rx: PI / 2, a0: PI, a1: PI * 2, ry: -.55 })); }
+}
+function friendGeo(b, f, noLimbs) {
+  const skin = f.skin || '#f9d0b4', hc = f.hc || '#5a3a2a', oc = f.oc || '#ff8fc7', pc = f.pc || '#ffffff', bc = f.bc || '#5b7fc7', pat = f.pat || 'plain', o = outfitOf(f);
+  if (!noLimbs) for (const s of [-1, 1]) { legGeo(b, f, s); armGeo(b, f, s); }
+  const top = o === 'dungarees' ? '#ffffff' : oc, bottom = o === 'dress' ? oc : o === 'dungarees' ? bc : bc;
+  // hips & body
+  b.sph(0, HIP, 0, .095, .065, .068, (o === 'skirt' || o === 'dress') ? skin : bottom);
+  b.sph(0, .63, 0, .1, .15, .062, top); b.sph(0, .53, 0, .088, .07, .06, top);
+  for (const s of [-1, 1]) b.sph(s * .098, .728, 0, .036, .03, .036, top);
+  if (o === 'hoodie' || o === 'jumper') { b.tor(0, .48, 0, .098, .012, shade(oc, .9)); }
+  if (o === 'hoodie') { b.tor(0, .765, -.008, .045, .016, oc); b.rbox(0, .7, -.075, .12, .1, .04, oc, { rx: -.3 }); b.rbox(0, .5, .058, .1, .06, .012, shade(oc, .92)); for (const s of [-1, 1]) b.cyl(s * .02, .66, .07, .003, .07, '#ffffff', { rx: PI }); }
+  if (o === 'tshirt' || o === 'shorts' || o === 'skirt' || o === 'dress') b.tor(0, .762, 0, .04, .006, shade(top, .9));
+  if (o === 'dungarees') { b.rbox(0, .5, .06, .11, .14, .016, bc); for (const s of [-1, 1]) { b.box(s * .045, .6, .02, .018, .008, .11, bc, { rx: -1.25 }); b.sph(s * .04, .63, .07, .006, .006, .004, '#ffd23f'); } b.band(0, HIP, 0, .1, .07, .072, -PI / 2, .3, bc); }
+  else if (o !== 'skirt' && o !== 'dress') b.band(0, HIP, 0, .1, .07, .072, -.2, .25, bc);
+  if (o === 'skirt') { b.cyl(0, .3, 0, .15, .2, bc, { rt: .67 }); patternSkirt(b, pat, pc, .3, .5, .15, .1, .3); }
+  if (o === 'dress') { b.cyl(0, .3, 0, .16, .26, oc, { rt: .62 }); patternSkirt(b, pat, pc, .3, .56, .16, .1, .3); }
+  patternOn(b, pat, pc, -.75, .55, [.103, .155, .07], .62, .3);
+  if (o === 'tshirt' || o === 'shorts' || o === 'jumper' || o === 'hoodie') b.band(0, HIP, 0, .1, .07, .072, -.2, .25, bc);
+  // neck & head
+  b.cyl(0, .74, 0, .03, .08, skin);
   if (f.neck && f.neck.length) {
-    const n = f.neck.length; b.tor(0, .44, 0, .145, .004, '#fff6fb');
-    f.neck.forEach((bd, i) => { const a = (i - (n - 1) / 2) * .3, x = .15 * Math.sin(a), z = .13 * Math.cos(a) + .01, y = .43 - Math.abs(a) * .02, o2 = { ry: a };
-      if (bd[0] === 'heart') b.heart(x, y, z, .028, .02, bd[1], o2); else if (bd[0] === 'star') b.star(x, y, z, .032, .02, bd[1], o2); else b.sph(x, y, z, .022, .022, .022, bd[1]); });
+    const n = f.neck.length; b.tor(0, .755, 0, .045, .0015, '#fff6fb');
+    f.neck.forEach((bd, i) => { const a = (i - (n - 1) / 2) * .32, x = .052 * Math.sin(a), z = .05 * Math.cos(a), y = .748 - Math.abs(a) * .006, o2 = { ry: a };
+      if (bd[0] === 'heart') b.heart(x, y, z, .01, .006, bd[1], o2); else if (bd[0] === 'star') b.star(x, y, z, .011, .006, bd[1], o2); else b.sph(x, y, z, .0075, .0075, .0075, bd[1]); });
   }
-  // head
-  b.sph(0, HY, 0, HR, HR, HR, skin);
-  for (const s of [-1, 1]) b.sph(s * .255, .63, 0, .04, .05, .03, skin);
-  hairGeo(b, f.hair, hc);
-  if (!f.noFace) b.face(0, FY, 0, .3, headZ, f);
-  const gz = dx => headZ(dx, 0) + .02;
-  if (f.glasses === 'round') { for (const s of [-1, 1]) b.tor(s * .09, FY, gz(s * .09), .055, .01, '#5a3550', { rx: PI / 2 }); b.box(0, FY + .01, gz(0), .07, .012, .008, '#5a3550'); }
-  if (f.glasses === 'heart') { for (const s of [-1, 1]) b.heart(s * .09, FY, gz(s * .09), .07, .015, '#ff5c9a', { ry: -s * .3 }); b.box(0, FY + .015, gz(0), .06, .012, .008, '#ff5c9a'); }
-  if (f.glasses === 'star') { for (const s of [-1, 1]) b.star(s * .09, FY, gz(s * .09), .075, .015, '#ffd23f', { ry: -s * .3 }); b.box(0, FY + .015, gz(0), .06, .012, .008, '#ffb000'); }
-  if (f.glasses === 'sun') { for (const s of [-1, 1]) b.rbox(s * .09, FY - .035, gz(s * .09) - .01, .11, .07, .02, '#3d2236', { ry: -s * .3 }); b.box(0, FY + .015, gz(0), .07, .015, .008, '#3d2236'); }
-  // hats (designed for a bigger head, so shrink them onto this one)
-  const T0 = b.tf; b.tf = [T0[0], T0[1] + .36 * T0[4], T0[2], T0[3], T0[4] * .7];
+  b.sph(0, HYc, 0, HRx, HRy, HRz, skin);
+  for (const s of [-1, 1]) b.sph(s * .084, .875, 0, .012, .02, .012, skin);
+  const T0 = b.tf, comp = (oy, k) => [T0[0], T0[1] + oy * T0[4], T0[2], T0[3], T0[4] * k];
+  b.tf = comp(.6424, .36); hairGeo(b, f.hair, hc); b.tf = T0;
+  if (!f.noFace) faceH(b, f);
+  const gy = .888, gz = x => headZ(x, gy) + .008;
+  if (f.glasses === 'round') { for (const s of [-1, 1]) b.tor(s * .03, gy, gz(s * .03), .019, .0035, '#5a3550', { rx: PI / 2 }); b.box(0, gy + .004, gz(0), .022, .004, .003, '#5a3550'); }
+  if (f.glasses === 'heart') { for (const s of [-1, 1]) b.heart(s * .03, gy, gz(s * .03), .022, .005, '#ff5c9a', { ry: -s * .3 }); b.box(0, gy + .004, gz(0), .02, .004, .003, '#ff5c9a'); }
+  if (f.glasses === 'star') { for (const s of [-1, 1]) b.star(s * .03, gy, gz(s * .03), .024, .005, '#ffd23f', { ry: -s * .3 }); b.box(0, gy + .004, gz(0), .02, .004, .003, '#ffb000'); }
+  if (f.glasses === 'sun') { for (const s of [-1, 1]) b.rbox(s * .03, gy - .012, gz(s * .03) - .003, .036, .024, .007, '#3d2236', { ry: -s * .3 }); b.box(0, gy + .004, gz(0), .022, .005, .003, '#3d2236'); }
+  b.tf = comp(.77, .26);
   const h = f.hat;
   if (h === 'bow') { b.sph(.12, .86, .05, .09, .06, .04, '#ff5c9a', { rz: .4 }); b.sph(.3, .78, .05, .09, .06, .04, '#ff5c9a', { rz: .4 }); b.sph(.21, .82, .07, .04, .04, .04, '#ff86b8'); }
-  if (h === 'crown') { b.cyl(0, .78, 0, .17, .12, '#ffd23f'); for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; b.cyl(.17 * Math.sin(a), .89, .17 * Math.cos(a), .04, .09, '#ffd23f', { rt: 0 }); } b.sph(0, .84, .17, .03, .03, .02, '#ff5c9a'); }
+  if (h === 'crown') { b.cyl(0, .78, 0, .17, .12, '#ffd23f'); for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; b.cyl(.17 * Math.sin(a), .89, .17 * Math.cos(a), .04, .09, '#ffd23f', { rt: 0 }); } }
   if (h === 'flower') { for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; b.sph(.3 + Math.cos(a) * .07, .78 + Math.sin(a) * .07, .14, .055, .055, .025, '#ff8fc7', { ry: .5 }); } b.sph(.3, .78, .16, .04, .04, .03, '#ffd23f'); }
   if (h === 'beanie') { b.band(0, .66, 0, .4, .32, .38, 0, PI / 2, oc === '#ffffff' ? '#7cc4ff' : oc); b.tor(0, .67, 0, .39, .05, '#ffffff'); b.sph(0, 1.0, 0, .08, .08, .08, '#ffffff'); }
+  if (h === 'cap') { b.band(0, .66, 0, .4, .3, .38, .1, PI / 2, oc); b.rbox(0, .7, .42, .5, .03, .3, oc); }
   if (h === 'party') { b.cyl(.05, .8, 0, .13, .32, '#7cc4ff', { rt: 0, rz: -.15 }); b.sph(.1, 1.12, 0, .05, .05, .05, '#ffd23f'); }
-  if (h === 'witch') { b.cyl(0, .8, 0, .36, .025, '#6a4a8a'); b.cyl(0, .82, 0, .18, .42, '#6a4a8a', { rt: 0, rz: -.12 }); b.cyl(0, .82, 0, .185, .05, '#ff8fc7'); b.star(0, .9, .16, .05, .02, '#ffd23f'); }
+  if (h === 'witch') { b.cyl(0, .8, 0, .36, .025, '#6a4a8a'); b.cyl(0, .82, 0, .18, .42, '#6a4a8a', { rt: 0, rz: -.12 }); b.cyl(0, .82, 0, .185, .05, '#ff8fc7'); }
   if (h === 'chef') { b.cyl(0, .78, 0, .17, .16, '#ffffff'); for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; b.sph(.1 * Math.sin(a), 1.0, .1 * Math.cos(a), .12, .1, .12, '#ffffff'); } b.sph(0, 1.04, 0, .12, .1, .12, '#ffffff'); }
+  if (h === 'headphones') { b.tor(0, .7, 0, .42, .04, '#5a3550', { rx: PI / 2, a0: PI, a1: PI * 2, ry: PI / 2 }); for (const s of [-1, 1]) b.cyl(s * .4, .62, 0, .12, .1, '#ff8fc7', { rz: PI / 2 }); }
   if (h === 'cat' || h === 'bunny') for (const s of [-1, 1]) { if (h === 'cat') b.cyl(s * .2, .78, 0, .1, .2, hc, { rt: 0, rz: -s * .35 }); else { b.sph(s * .12, 1.0, 0, .07, .22, .05, '#ffffff', { rz: -s * .15 }); b.sph(s * .12, 1.0, .03, .035, .15, .02, '#ffc2e0', { rz: -s * .15 }); } }
   b.tf = T0;
   return b;
 }
-const fKey = f => JSON.stringify([f.skin, f.hair, f.hc, f.hat, f.outfit, f.oc, f.pat, f.pc, f.glasses, f.neck, f.lips, f.blush, f.shadow, f.lashes, f.sticker, f.noFace, f.shoe]);
-const friendCache = {};
+const fKey = f => JSON.stringify([f.skin, f.hair, f.hc, f.hat, f.outfit, f.oc, f.bc, f.pat, f.pc, f.glasses, f.neck, f.lips, f.blush, f.shadow, f.lashes, f.sticker, f.noFace, f.shoe, f.eyes]);
+const friendCache = {}, partCache = {};
 function friendMesh(f) { const k = fKey(f); if (!friendCache[k]) friendCache[k] = mkB(friendGeo(new Bld(), f)); return friendCache[k]; }
+function friendParts(f) {
+  const k = fKey(f); if (partCache[k]) return partCache[k];
+  const lim = (fn, s) => { const b = new Bld(); fn(b, f, s); return mkB(b); };
+  return partCache[k] = { body: mkB(friendGeo(new Bld(), f, true)), legs: [lim(legGeo, -1), lim(legGeo, 1)], arms: [lim(armGeo, -1), lim(armGeo, 1)] };
+}
+const EYES = ['#5a3a2a', '#3a6ea5', '#4f8a4f', '#2e1f1a', '#8a6a3a'];
 function newFriend(used) {
   const free = NAMES.filter(n => !used.has(n));
-  return { name: free.length ? rnd(free) : rnd(NAMES) + ' ' + ((Math.random() * 90 + 10) | 0), skin: rnd(SKINS), hair: rnd(HAIRS)[0], hc: rnd(HAIR_COLS.slice(0, 8)), hat: Math.random() < .35 ? rnd(HATS)[0] : 'none', outfit: rnd(OUTFITS)[0], oc: rnd(CLOTH_COLORS), pat: 'plain', pc: '#ffffff', glasses: 'none', shoe: rnd(SHOES) };
+  return { name: free.length ? rnd(free) : rnd(NAMES) + ' ' + ((Math.random() * 90 + 10) | 0), skin: rnd(SKINS), hair: rnd(HAIRS)[0], hc: rnd(HAIR_COLS.slice(0, 5)), eyes: rnd(EYES), hat: 'none', outfit: rnd(['tshirt', 'hoodie', 'jumper', 'shorts', 'skirt', 'dress', 'dungarees']), oc: rnd(CLOTH_COLORS), bc: rnd(BOTTOMS), pat: 'plain', pc: '#ffffff', glasses: Math.random() < .15 ? 'round' : 'none', shoe: rnd(SHOES) };
 }
-const mannequin = d => ({ skin: '#f6eef8', hair: 'none', hat: 'none', glasses: 'none', noFace: 1, outfit: d.outfit, oc: d.oc || '#f6eef8', pat: d.pat, pc: d.pc, neck: d.neck, shoe: '#f6eef8' });
+const mannequin = d => ({ skin: '#f3ece6', hair: 'none', hat: 'none', glasses: 'none', noFace: 1, outfit: d.outfit, oc: d.oc || '#f3ece6', bc: d.bc || '#5b7fc7', pat: d.pat, pc: d.pc, neck: d.neck, shoe: '#f3ece6' });
 
 // ===================== cooking =====================
 const BASES = [['cupcake', '🧁 Cupcake'], ['cake', '🎂 Cake'], ['donut', '🍩 Donut'], ['pancakes', '🥞 Pancakes'], ['cookie', '🍪 Cookie'], ['icecream', '🍦 Ice cream']];
@@ -642,7 +690,7 @@ function treatGeo(b, ck) {
 
 // ===================== state =====================
 let S = null;
-const me = () => ({ name: 'Thea', skin: '#f9d0b4', hair: 'long', hc: '#8a5a3a', shoe: '#ff8fc7', hat: 'bow', outfit: 'dress', oc: '#b98bff', pat: 'hearts', pc: '#ffffff', glasses: 'none', lips: '#ff5c8a' });
+const me = () => ({ name: 'Thea', skin: '#f9d0b4', hair: 'long', hc: '#8a5a3a', eyes: '#5a3a2a', shoe: '#ffffff', hat: 'none', outfit: 'hoodie', oc: '#b98bff', bc: '#5b7fc7', pat: 'plain', pc: '#ffffff', glasses: 'none' });
 function freshState() {
   const g = new Array(COLS * ROWS).fill(null), now = Date.now();
   const put = (c, r, id, extra) => g[r * COLS + c] = Object.assign({ id, t: now }, extra || {});
@@ -653,12 +701,13 @@ function freshState() {
   put(7, 6, 'house_mint', { f: newFriend(new Set(['Thea'])) });
   put(6, 8, 'kitchen'); put(8, 6, 'studio');
   put(3, 4, 'tree'); put(8, 4, 'sakura'); put(4, 8, 'flowers'); put(7, 8, 'bench'); put(6, 5, 'lamp'); put(2, 6, 'bush');
-  return { v: 2, view: 'walk', ctrl: 6 * COLS + 4, coins: 50, grid: g, muted: false, played: false, designs: [], necks: [], cook: { base: 'cupcake', frost: '#ff9ccf', tops: ['sprinkles', 'cherry'] }, design: { outfit: 'dress', oc: '#ff8fc7', pat: 'dots', pc: '#ffffff' }, beads: [['round', '#ff8fc7'], ['heart', '#ff5c9a'], ['round', '#ff8fc7']], baked: 0 };
+  return { v: 2, v3: 1, view: 'walk', ctrl: 6 * COLS + 4, coins: 50, grid: g, muted: false, played: false, designs: [], necks: [], cook: { base: 'cupcake', frost: '#ff9ccf', tops: ['sprinkles', 'cherry'] }, design: { outfit: 'dress', oc: '#ff8fc7', pat: 'dots', pc: '#ffffff' }, beads: [['round', '#ff8fc7'], ['heart', '#ff5c9a'], ['round', '#ff8fc7']], baked: 0 };
 }
 function fixState(d) {
   const f = freshState(); for (const k of ['designs', 'necks', 'cook', 'design', 'beads', 'baked']) if (d[k] === undefined) d[k] = f[k];
   d.grid.forEach(c => { if (c && c.f && !c.f.skin) { if (c.mine) Object.assign(c.f, { skin: '#f9d0b4', hair: 'long', hc: '#8a5a3a', shoe: '#ff8fc7' }); else Object.assign(c.f, { skin: rnd(SKINS), hair: rnd(HAIRS)[0], hc: rnd(HAIR_COLS.slice(0, 8)), shoe: rnd(SHOES) }); } if (c && c.f && (!c.f.outfit || c.f.outfit === 'none')) c.f.outfit = 'tshirt'; });
   if (d.design && d.design.outfit === 'none') d.design.outfit = 'dress';
+  if (!d.v3) { d.v3 = 1; d.grid.forEach(c => { if (c && c.f) { const f = c.f; f.outfit = outfitOf(f); if (!f.eyes) f.eyes = rnd(EYES); if (!f.bc) f.bc = '#5b7fc7'; if (!c.mine) { f.hat = 'none'; delete f.lips; delete f.lashes; delete f.shadow; delete f.sticker; } } }); if (d.design) d.design.outfit = outfitOf(d.design); (d.designs || []).forEach(x => x.outfit = outfitOf(x)); }
   if (d.view === undefined) d.view = 'walk'; if (d.ctrl === undefined) d.ctrl = d.grid.findIndex(c => c && c.mine);
   d.grid = d.grid.map(c => c && ITEM[c.id] ? c : null); return d;
 }
@@ -728,11 +777,11 @@ const STUDIO = { dress: 1, makeup: 1, cook: 1, fashion: 1, craft: 1 };
 const CAMS = {
   town: { x: 6, z: 6.6, y: 0, yaw: 0, yawT: 0, pitch: .82, dist: 14, distT: 14, min: 5, max: 26 },
   room: { x: 3, z: 3.2, y: .4, yaw: .55, yawT: .55, pitch: .68, dist: 9, distT: 9, min: 4, max: 14 },
-  dress: { x: 0, z: 0, y: .62, yaw: 0, yawT: 0, pitch: .18, dist: 3.0, distT: 3.4, min: 2.4, max: 5 },
-  makeup: { x: 0, z: 0, y: .78, yaw: 0, yawT: 0, pitch: .08, dist: 1.25, distT: 1.25, min: .8, max: 3 },
+  dress: { x: 0, z: 0, y: .66, yaw: 0, yawT: 0, pitch: .12, dist: 2.6, distT: 3.4, min: 2.4, max: 5 },
+  makeup: { x: 0, z: 0, y: 1.06, yaw: 0, yawT: 0, pitch: .05, dist: .62, distT: .62, min: .35, max: 2.5 },
   cook: { x: 0, z: 0, y: .3, yaw: 0, yawT: 0, pitch: .5, dist: 2.7, distT: 2.7, min: 1.8, max: 4 },
-  fashion: { x: 0, z: 0, y: .98, yaw: 0, yawT: 0, pitch: .15, dist: 3.0, distT: 3.4, min: 2.4, max: 5 },
-  craft: { x: 0, z: .1, y: .9, yaw: 0, yawT: 0, pitch: .12, dist: 2.1, distT: 2.2, min: 1.6, max: 4 },
+  fashion: { x: 0, z: 0, y: 1.05, yaw: 0, yawT: 0, pitch: .12, dist: 2.6, distT: 3.4, min: 2.4, max: 5 },
+  craft: { x: 0, z: .1, y: 1.3, yaw: 0, yawT: 0, pitch: .1, dist: 1.0, distT: 2.2, min: 1.6, max: 4 },
 };
 let cam = CAMS.town;
 let groundMesh, townMesh = null, townGrid, roomMesh = null, roomGrid, wallMesh = [], podium, kitchenBg, fashionBg, craftBg, ovenGlow;
@@ -862,7 +911,7 @@ function updateActors(dt) {
   }
 }
 const friendOf = a => (S.grid[a.home] && S.grid[a.home].f) || null;
-const fScale = () => mode === 'room' ? .85 : .62;
+const fScale = () => mode === 'room' ? .95 : .66;
 
 // ===================== screen & input =====================
 function resize() { const r = stage.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(1, r.width); H = Math.max(1, r.height); cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR); if (gl) gl.viewport(0, 0, cvs.width, cvs.height); }
@@ -870,7 +919,7 @@ function fitDist(span) { return span / (2 * TANH * Math.min(W / H, 1.25)) * 1.15
 function resetCam() {
   if (mode === 'town') { if (S.view === 'walk') { const p = playerActor(); if (p) { cam.x = p.x; cam.z = p.z; } } else { const d = Math.max(8, Math.min(17, fitDist(9.5))); CAMS.town.dist = CAMS.town.distT = d; } }
   if (mode === 'room') { const d = Math.max(6, Math.min(12, fitDist(6.5))); Object.assign(CAMS.room, { dist: d, distT: d, yaw: .55, yawT: .55, x: 3, z: 3.2 }); }
-  if (STUDIO[mode]) { const base = { dress: 3.0, makeup: 1.25, cook: 2.7, fashion: 3.0, craft: 2.1 }[mode], a = W / H, d = base * (a < .8 ? 1.35 : 1); cam.dist = cam.distT = d; cam.yaw = cam.yawT = 0; }
+  if (STUDIO[mode]) { const base = { dress: 2.6, makeup: .62, cook: 2.7, fashion: 2.6, craft: 1.0 }[mode], a = W / H, d = base * (a < .8 ? 1.35 : 1); cam.dist = cam.distT = d; cam.yaw = cam.yawT = 0; }
 }
 window.addEventListener('resize', resize);
 const ptrs = new Map(); let drag = null, pinch = null;
@@ -983,7 +1032,7 @@ function collect(i) { const v = S.grid[i], it = ITEM[v.id]; S.coins += it.shop; 
 function pickActor(sx, sy) { const s = fScale(); for (let k = actors.length - 1; k >= 0; k--) { const a = actors[k], p = project(a.x, .45 * s + a.jumpH, a.z), rp = .55 * s * H / (2 * TANH * p[2]); if (Math.hypot(sx - p[0], sy - p[1]) < Math.max(26, rp)) return a; } return null; }
 function poke(a) {
   if (mode === 'town' && S.ctrl !== a.home) { S.ctrl = a.home; save(); const f = friendOf(a); setTimeout(() => toast('👆 Now tap where ' + (f ? f.name : 'they') + ' should go!'), 50); }
-  a.path = null; a.jumpV = 2.6; a.say = rnd(LINES); a.sayT = 2.5; burst(a.x, .6 * fScale() + .2, a.z, ['💖', '💕', '✨'], 5); sfx.boing(); if (Math.random() < .3) { S.coins += 1; floatText('+1', a.x, 1, a.z); updateUI(); save(); } friendChip(a); }
+  a.path = null; a.say = rnd(LINES); a.sayT = 2.5; sfx.click(); if (Math.random() < .3) { S.coins += 1; floatText('+1', a.x, 1, a.z); updateUI(); save(); } friendChip(a); }
 function rayTile(sx, sy, n, heightOf) {
   const R = rayAt(sx, sy); let best = -1, bc = -1, br = -1;
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const h = heightOf(c, r); if (!h) continue; const t = hitBox(R.o, R.d, [c + .06, 0, r + .06], [c + .94, h, r + .94]); if (t >= 0 && (best < 0 || t < best)) { best = t; bc = c; br = r; } }
@@ -992,7 +1041,7 @@ function rayTile(sx, sy, n, heightOf) {
   return (c < 0 || r < 0 || c >= n || r >= n) ? null : [c, r];
 }
 function tap(sx, sy) {
-  if (STUDIO[mode]) { spin += .7; if (mode === 'dress' || mode === 'makeup') { sfx.boing(); burstXY(sx, sy, ['💖', '✨'], 4); } else sfx.click(); return; }
+  if (STUDIO[mode]) { spin += .7; sfx.click(); return; }
   if (mode === 'town') tapTown(sx, sy); else if (mode === 'room') tapRoom(sx, sy);
 }
 function tapTown(sx, sy) {
@@ -1086,10 +1135,10 @@ $('backBtn').onclick = () => { audio(); goBack(); };
 const TABS = {
   town: [['play', '✋ Play'], ['homes', '🏠 Homes'], ['places', '🎪 Places'], ['shops', '🧁 Shops'], ['nature', '🌳 Nature'], ['fun', '🎈 Fun'], ['friends', '💖 Friends'], ['erase', '🧹 Remove']],
   room: [['play', '✋ Play'], ['furn', '🛋️ Furniture'], ['walls', '🎨 Walls'], ['floor', '🟫 Floor'], ['erase', '🧹 Remove']],
-  dress: [['skin', '🎨 Skin'], ['hair', '💇 Hair'], ['hc', '🌈 Hair colour'], ['hat', '👒 Hats'], ['outfit', '👗 Clothes'], ['oc', '🌈 Clothes colour'], ['neck', '📿 Necklace'], ['glasses', '👓 Glasses'], ['name', '✏️ Name']],
+  dress: [['skin', '🎨 Skin'], ['hair', '💇 Hair'], ['hc', '🌈 Hair colour'], ['eyes', '👀 Eyes'], ['outfit', '👕 Clothes'], ['oc', '🌈 Top colour'], ['bc', '👖 Bottoms colour'], ['hat', '🧢 Hats'], ['neck', '📿 Necklace'], ['glasses', '👓 Glasses'], ['name', '✏️ Name']],
   makeup: [['lips', '💋 Lipstick'], ['blush', '🌸 Blush'], ['shadow', '✨ Eyeshadow'], ['lashes', '👁️ Lashes'], ['sticker', '💎 Face gems']],
   cook: [['base', '🧁 Treat'], ['frost', '🍓 Icing'], ['top', '🍒 Toppings']],
-  fashion: [['type', '👗 Clothes'], ['oc', '🎨 Colour'], ['pat', '🌟 Pattern'], ['pc', '🌈 Pattern colour'], ['mine', '💾 My designs']],
+  fashion: [['type', '👕 Clothes'], ['oc', '🎨 Top colour'], ['bc', '👖 Bottoms'], ['pat', '🌟 Pattern'], ['pc', '🌈 Pattern colour'], ['mine', '💾 My designs']],
   craft: [['round', '⚪ Beads'], ['heart', '💗 Hearts'], ['star', '⭐ Stars']],
 };
 function buildTabs() { const el = $('tabs'); el.innerHTML = ''; for (const t of TABS[mode]) { const b = document.createElement('button'); b.className = 'tab' + (tab === t[0] ? ' on' : ''); b.textContent = t[1]; b.onclick = () => { audio(); sfx.click(); setTab(t[0]); }; el.appendChild(b); } }
@@ -1166,11 +1215,13 @@ function refreshItems() {
     if (tab === 'skin') sws('skin', SKINS);
     if (tab === 'hair') opts('hair', HAIRS);
     if (tab === 'hc') sws('hc', HAIR_COLS);
+    if (tab === 'eyes') sws('eyes', EYES);
+    if (tab === 'bc') sws('bc', BOTTOMS);
     if (tab === 'hat') opts('hat', HATS);
     if (tab === 'outfit') {
       OUTFITS.forEach(o => add(optBtn(o[1], f.outfit === o[0] && (f.pat || 'plain') === 'plain', () => { f.outfit = o[0]; f.pat = 'plain'; changed(); })));
       add(optBtn('👟 Shoes', false, () => { f.shoe = SHOES[(SHOES.indexOf(f.shoe) + 1) % SHOES.length]; changed(); }));
-      S.designs.slice().reverse().forEach(d => add(itemBtn(thumb('d' + fKey(mannequin(d)), b => friendGeo(b, mannequin(d)), 1), 'My design', null, f.outfit === d.outfit && f.oc === d.oc && f.pat === d.pat && f.pc === d.pc, false, () => { Object.assign(f, { outfit: d.outfit, oc: d.oc, pat: d.pat, pc: d.pc }); changed(); })));
+      S.designs.slice().reverse().forEach(d => add(itemBtn(thumb('d' + fKey(mannequin(d)), b => friendGeo(b, mannequin(d)), 1), 'My design', null, f.outfit === d.outfit && f.oc === d.oc && f.pat === d.pat && f.pc === d.pc, false, () => { Object.assign(f, { outfit: d.outfit, oc: d.oc, bc: d.bc || f.bc, pat: d.pat, pc: d.pc }); changed(); })));
     }
     if (tab === 'oc') sws('oc', CLOTH_COLORS);
     if (tab === 'neck') {
@@ -1181,7 +1232,7 @@ function refreshItems() {
     if (tab === 'glasses') opts('glasses', GLASSES);
     if (tab === 'name') { const i = document.createElement('input'); i.id = 'nameIn'; i.maxLength = 14; i.value = f.name; i.setAttribute('aria-label', 'Name'); i.oninput = () => { if (i.value.trim()) { f.name = i.value.trim(); save(); updateUI(); } }; i.addEventListener('pointerdown', e => e.stopPropagation()); add(i); }
     if (tab === 'lips') sws('lips', LIPS, true);
-    if (tab === 'blush') sws('blush', BLUSH);
+    if (tab === 'blush') sws('blush', BLUSH, true);
     if (tab === 'shadow') sws('shadow', SHADOW, true);
     if (tab === 'lashes') { add(optBtn('🙂 None', !f.lashes, () => set('lashes', false))); add(optBtn('👁️ Lashes', !!f.lashes, () => set('lashes', true))); }
     if (tab === 'sticker') opts('sticker', STICKERS.map(s => s)), (!f.sticker && el.firstChild && el.firstChild.classList.add('on'));
@@ -1198,6 +1249,7 @@ function refreshItems() {
     const d = S.design;
     if (tab === 'type') OUTFITS.forEach(o => add(optBtn(o[1], d.outfit === o[0], () => { d.outfit = o[0]; changed(); })));
     if (tab === 'oc') CLOTH_COLORS.forEach(c => add(swatch(c, d.oc === c, () => { d.oc = c; changed(); })));
+    if (tab === 'bc') BOTTOMS.forEach(c => add(swatch(c, (d.bc || '#5b7fc7') === c, () => { d.bc = c; changed(); })));
     if (tab === 'pat') PATTERNS.forEach(o => add(optBtn(o[1], d.pat === o[0], () => { d.pat = o[0]; changed(); })));
     if (tab === 'pc') CLOTH_COLORS.forEach(c => add(swatch(c, d.pc === c, () => { d.pc = c; changed(); })));
     if (tab === 'mine') { if (!S.designs.length) return hint('💾 Tap “Save design” to keep your clothes here!'); S.designs.slice().reverse().forEach(x => add(itemBtn(thumb('d' + fKey(mannequin(x)), b => friendGeo(b, mannequin(x)), 1), 'Design', null, false, false, () => { S.design = Object.assign({}, x); changed(); }))); }
@@ -1237,7 +1289,14 @@ window.addEventListener('pagehide', save);
 
 // ===================== render =====================
 function camEye() { const cp = Math.cos(cam.pitch); return [cam.x + Math.sin(cam.yaw) * cp * cam.dist, cam.y + Math.sin(cam.pitch) * cam.dist, cam.z + Math.cos(cam.yaw) * cp * cam.dist]; }
-function drawFriendAt(a, f, s, t) { const m = friendMesh(f), hop = a.moving ? Math.abs(Math.sin(t * 9 + a.seed)) * .05 : 0, sq = a.moving ? 1 + Math.sin(t * 18 + a.seed) * .03 : 1 + Math.sin(t * 2 + a.seed) * .015; dm(m.o, mtx(a.x, hop + a.jumpH, a.z, a.ry, s * sq, s / sq, s * sq)); dm(m.t, mtx(a.x, hop + a.jumpH, a.z, a.ry, s * sq, s / sq, s * sq)); }
+function pivX(h, a) { const c = Math.cos(a), sn = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, sn, 0, 0, -sn, c, 0, 0, h - h * c, -h * sn, 1]); }
+function drawFriendAt(a, f, s, t) {
+  const m = friendParts(f); a.ph = (a.ph || 0) + (a.moving ? 1 : 0) * .016 * 9; a.sw = (a.sw || 0) + ((a.moving ? Math.sin(a.ph) * .45 : 0) - (a.sw || 0)) * .25;
+  const base = mtx(a.x, a.moving ? Math.abs(Math.cos(a.ph)) * .008 : 0, a.z, a.ry, s);
+  dm(m.body.o, base);
+  dm(m.legs[0].o, mul(base, pivX(HIP, a.sw))); dm(m.legs[1].o, mul(base, pivX(HIP, -a.sw)));
+  dm(m.arms[0].o, mul(base, pivX(SHO, -a.sw * .7))); dm(m.arms[1].o, mul(base, pivX(SHO, a.sw * .7)));
+}
 function render(t, dt) {
   if (!gl) return;
   cam.yaw += (cam.yawT - cam.yaw) * .15; cam.dist += (cam.distT - cam.dist) * .2;
@@ -1271,7 +1330,7 @@ function render(t, dt) {
     gl.uniform3fv(U.fogC, [1, 1, 1]); gl.uniform2f(U.fog, 60, 120);
     const ry = Math.sin(t * .9) * .4 + spin;
     if (mode === 'dress' || mode === 'makeup') {
-      dm(podium.o); const m = friendMesh(S.grid[fIdx].f), M = mtx(0, Math.abs(Math.sin(t * 2.2)) * .03, 0, mode === 'makeup' ? Math.sin(t * .7) * .2 + spin : ry, 1.2, 1.2 * (1 + Math.sin(t * 4.4) * .015), 1.2);
+      dm(podium.o); const m = friendMesh(S.grid[fIdx].f), M = mtx(0, 0, 0, spin, 1.2);
       dm(m.o, M); trans.push([m.t, M]); trans.push([discMesh, mtx(0, 0, 0, 0, .55, 1, .5)]);
     } else if (mode === 'cook') {
       dm(kitchenBg.o); trans.push([kitchenBg.t]);
@@ -1280,9 +1339,9 @@ function render(t, dt) {
       const sc = bakeT > 0 ? 1 + Math.sin(t * 20) * .04 : 1, M = mtx(0, 0, 0, ry * .6 + (bakeT > 0 ? t * 6 : 0), sc);
       dm(treatMesh.o, M); trans.push([treatMesh.t, M]);
     } else if (mode === 'fashion') {
-      dm(fashionBg.o); trans.push([fashionBg.t]); const m = friendMesh(mannequin(S.design)), M = mtx(0, .5, 0, ry, 1.1); dm(m.o, M); trans.push([m.t, M]);
+      dm(fashionBg.o); trans.push([fashionBg.t]); const m = friendMesh(mannequin(S.design)), M = mtx(0, .5, 0, spin, 1.1); dm(m.o, M); trans.push([m.t, M]);
     } else if (mode === 'craft') {
-      dm(craftBg.o); trans.push([craftBg.t]); const m = friendMesh(mannequin({ outfit: 'none', neck: S.beads })), M = mtx(0, .5, 0, Math.sin(t * .9) * .3 + spin, 1.1); dm(m.o, M); trans.push([m.t, M]);
+      dm(craftBg.o); trans.push([craftBg.t]); const m = friendMesh(mannequin({ outfit: 'none', neck: S.beads })), M = mtx(0, .5, 0, spin, 1.1); dm(m.o, M); trans.push([m.t, M]);
     }
   }
   gl.enable(gl.BLEND); gl.depthMask(false);
