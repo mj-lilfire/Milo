@@ -146,10 +146,10 @@ const gl = cvs.getContext('webgl', { antialias: true, alpha: true, premultiplied
 if (!gl) $('noGL').classList.remove('hide');
 const GEO = {};
 function nrm(x, y, z) { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; }
-function g_sphere(seg, ring, l0, l1) {
-  if (l0 === undefined) { l0 = -PI / 2; l1 = PI / 2; }
-  const k = 's' + seg + ',' + ring + ',' + l0 + ',' + l1; if (GEO[k]) return GEO[k];
-  const P = [], pt = (i, j) => { const la = l0 + (l1 - l0) * i / ring, lo = PI * 2 * j / seg, x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo); return [x, y, z, x, y, z]; };
+function g_sphere(seg, ring, l0, l1, o0, o1) {
+  if (l0 === undefined) { l0 = -PI / 2; l1 = PI / 2; } if (o0 === undefined) { o0 = 0; o1 = PI * 2; }
+  const k = 's' + seg + ',' + ring + ',' + l0 + ',' + l1 + ',' + o0 + ',' + o1; if (GEO[k]) return GEO[k];
+  const P = [], pt = (i, j) => { const la = l0 + (l1 - l0) * i / ring, lo = o0 + (o1 - o0) * j / seg, x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo); return [x, y, z, x, y, z]; };
   for (let i = 0; i < ring; i++) for (let j = 0; j < seg; j++) { const a = pt(i, j), b = pt(i, j + 1), c = pt(i + 1, j + 1), d = pt(i + 1, j); P.push(...a, ...b, ...c, ...a, ...c, ...d); }
   return GEO[k] = P;
 }
@@ -225,6 +225,7 @@ class Bld {
     return this;
   }
   sph(x, y, z, rx, ry, rz, col, o) { const m = Math.max(rx, ry, rz); return this.emit(m < .05 ? g_sphere(8, 6) : m < .16 ? g_sphere(12, 9) : g_sphere(20, 14), x, y, z, rx, ry, rz, o, col); }
+  shell(x, y, z, rx, ry, rz, l0, l1, o0, o1, col, o) { return this.emit(g_sphere(24, 12, l0, l1, o0, o1), x, y, z, rx, ry, rz, o, col); }
   band(x, y, z, rx, ry, rz, l0, l1, col, o) { return this.emit(g_sphere(20, 8, l0, l1), x, y, z, rx, ry, rz, o, col); }
   rbox(x, y, z, w, h, d, col, o) { return this.emit(g_rbox(), x, y + h / 2, z, w / 2, h / 2, d / 2, o, col); }
   box(x, y, z, w, h, d, col, o) { return this.emit(g_box(), x, y + h / 2, z, w / 2, h / 2, d / 2, o, col); }
@@ -515,7 +516,7 @@ const SKINS = ['#ffe6d6', '#f9d0b4', '#eab48f', '#d09a6e', '#a8704a', '#7a4f33']
 const HAIR_COLS = ['#5a3a2a', '#2e1f1a', '#8a5a3a', '#f3d27a', '#d9773a', '#ff8fc7', '#b98bff', '#7cc4ff', '#5fd3ae', '#ffffff'];
 const SHOES = ['#ff8fc7', '#7cc4ff', '#ffffff', '#ffd23f', '#b98bff', '#5a3550'];
 const CLOTH_COLORS = ['#ff8fc7', '#ff5c9a', '#7cc4ff', '#ffd23f', '#5fd3ae', '#b98bff', '#ff7a7a', '#ffffff', '#6a4a8a', '#ffad5c'];
-const HAIRS = [['long', '💁‍♀️ Long'], ['bob', '👧 Bob'], ['pigtails', '🎀 Pigtails'], ['bun', '🍡 Bun'], ['ponytail', '🎠 Ponytail'], ['curly', '🌀 Curly'], ['short', '👦 Short']];
+const HAIRS = [['long', '💁‍♀️ Long'], ['bangs', '👧 Long + fringe'], ['wavy', '🌊 Wavy'], ['bob', '✂️ Bob'], ['pixie', '🧚 Pixie'], ['short', '👦 Short'], ['buzz', '🧑 Buzz cut'], ['ponytail', '🎀 Ponytail'], ['highpony', '⬆️ High pony'], ['sidepony', '↪️ Side pony'], ['pigtails', '👯 Pigtails'], ['braids', '🪢 Braids'], ['bun', '🍡 Bun'], ['spacebuns', '🐼 Space buns'], ['curly', '🌀 Curly'], ['afro', '☁️ Afro']];
 const HATS = [['none', '🙂 None'], ['bow', '🎀 Hair bow'], ['cap', '🧢 Cap'], ['headphones', '🎧 Headphones'], ['bunny', '🐰 Bunny ears'], ['cat', '🐱 Cat ears'], ['crown', '👑 Crown'], ['flower', '🌸 Flower'], ['beanie', '🧶 Beanie'], ['party', '🥳 Party'], ['witch', '🔮 Magic'], ['chef', '🍳 Chef']];
 const OUTFITS = [['tshirt', '👕 T-shirt & jeans'], ['hoodie', '🧥 Hoodie'], ['jumper', '🧶 Jumper'], ['shorts', '🩳 Shorts'], ['skirt', '🩷 Skirt'], ['dress', '👗 Dress'], ['dungarees', '👖 Dungarees']];
 const BOTTOMS = ['#5b7fc7', '#3d5a9a', '#2e2a3a', '#c9b89a', '#ff8fc7', '#b98bff', '#ffffff', '#7a5a4a'];
@@ -555,6 +556,41 @@ function hairGeo(b, st, hc) {
   if (st === 'bun') { b.sph(0, .96, -.05, .11, .1, .11, hc); b.tor(0, .9, -.04, .08, .02, '#ff5c9a'); }
   if (st === 'ponytail') { b.sph(0, .72, -.29, .045, .045, .045, '#ff5c9a'); b.sph(0, .45, -.33, .09, .28, .09, hc, { rx: -.2 }); }
   if (st === 'curly') for (let i = 0; i < 15; i++) { const a = -2.4 + i / 14 * 4.8; b.sph(.29 * Math.sin(a), .62 + .3 * Math.cos(a), -.05, .075, .075, .075, hc); }
+}
+function hairGeo2(b, st, hc) {
+  if (!st || st === 'none') return;
+  const C = .88, R = [.094, .11, .097], hi = shade(hc, 1.18), lo = shade(hc, .8), OPEN = .95, TAU = PI * 2;
+  const lock = (la, o, len, c, R2, cy) => { R2 = R2 || R; cy = cy === undefined ? C : cy; b.sph(R2[0] * Math.cos(la) * Math.sin(o) * 1.01, cy + R2[1] * Math.sin(la), R2[2] * Math.cos(la) * Math.cos(o) * 1.01, .011, len, .006, c || hi, { rx: -la, ry: o }); };
+  const cap = l0 => b.shell(0, C, 0, R[0], R[1], R[2], l0 === undefined ? .55 : l0, PI / 2, 0, TAU, hc);
+  const sides = l0 => b.shell(0, C, 0, R[0], R[1], R[2], l0, .62, OPEN, TAU - OPEN, hc);
+  const texture = (n, l0, l1) => { for (let i = 0; i < n; i++) lock(l0 + (l1 - l0) * ((i * 7) % 5) / 5, OPEN + .2 + (TAU - 2 * OPEN - .4) * i / (n - 1), .028, i % 3 ? hi : lo); for (let i = 0; i < 10; i++) lock(1.05, i / 10 * TAU, .026, i % 2 ? hi : lo); };
+  const fringe = k => {
+    if (k === 'straight') { b.shell(0, C, 0, R[0] + .006, R[1] + .004, R[2] + .01, .36, .8, -1.05, 1.05, hc); for (let i = 0; i < 7; i++) lock(.5, -.8 + i * .27, .018, i % 2 ? hi : lo, [R[0] + .007, R[1] + .005, R[2] + .012]); }
+    if (k === 'side') b.sph(.02, .948, .072, .078, .022, .03, hc, { rz: -.35 });
+    if (k === 'part') { b.sph(-.034, .952, .07, .058, .02, .03, hc, { rz: .45 }); b.sph(.034, .952, .07, .058, .02, .03, hc, { rz: -.45 }); }
+  };
+  const tail = (pts, r, c) => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], q = pts[i + 1], dx = q[0] - a[0], dy = q[1] - a[1], dz = q[2] - a[2], len = Math.hypot(dx, dy, dz), rr = r * (1 - i / pts.length * .45); b.sph((a[0] + q[0]) / 2, (a[1] + q[1]) / 2, (a[2] + q[2]) / 2, rr, len * .62, rr, c || (i % 2 ? hc : shade(hc, 1.06)), { rz: -Math.atan2(dx, dy), rx: Math.atan2(dz, Math.hypot(dx, dy)) }); } };
+  const tie = (x, y, z) => b.sph(x, y, z, .016, .016, .016, '#ff5c9a');
+  if (st === 'long' || st === 'bangs' || st === 'wavy') {
+    cap(); sides(-.55);
+    if (st === 'wavy') { for (let c = 0; c < 9; c++) { const o = 1.25 + c / 8 * (TAU - 2.5); for (let k = 0; k < 6; k++) { const y = .84 - k * .05, rr = .1 + Math.sin(k * 1.6 + c) * .006; b.sph(rr * Math.sin(o), y, rr * .92 * Math.cos(o) - .01, .026, .034, .022, k % 2 ? hc : hi); } } }
+    else { b.shell(0, .79, -.006, .101, .25, .09, -PI / 2, .42, 1.2, TAU - 1.2, hc); for (let i = 0; i < 9; i++) lock(-.4 - (i % 3) * .3, 1.4 + i * (TAU - 2.8) / 8, .045, i % 2 ? hi : lo, [.099, .25, .088], .79); }
+    for (const s of [-1, 1]) tail([[s * .08, .87, .03], [s * .092, .78, .035], [s * .1, .64, .03]], .024);
+    fringe(st === 'bangs' ? 'straight' : 'part'); texture(10, .1, .5);
+  }
+  if (st === 'bob') { cap(); b.shell(0, C, 0, R[0] + .004, R[1], R[2] + .004, -.85, .62, OPEN, TAU - OPEN, hc); for (const s of [-1, 1]) b.sph(s * .088, .8, .02, .02, .03, .03, hc); fringe('straight'); texture(12, -.5, .4); }
+  if (st === 'pixie') { cap(.45); sides(-.1); fringe('side'); texture(10, 0, .5); }
+  if (st === 'short') { cap(.55); sides(.05); for (let i = 0; i < 8; i++) { const o = -.6 + i * .18; b.cyl(.09 * Math.sin(o), .95, .08 * Math.cos(o) - .005, .014, .03, hc, { rt: 0, rx: .5 }); } texture(10, .2, .5); }
+  if (st === 'buzz') { const B = [.088, .104, .092]; b.shell(0, C, 0, B[0], B[1], B[2], .62, PI / 2, 0, TAU, shade(hc, .9)); b.shell(0, C, 0, B[0], B[1], B[2], -.1, .66, 1.25, TAU - 1.25, shade(hc, .9)); }
+  if (st === 'ponytail') { cap(); sides(-.25); tie(0, .9, -.1); tail([[0, .9, -.11], [0, .84, -.145], [0, .74, -.145], [0, .63, -.125]], .03); fringe('part'); texture(10, -.1, .5); }
+  if (st === 'highpony') { cap(); sides(-.25); tie(0, .985, -.06); tail([[0, .99, -.07], [0, .99, -.13], [0, .9, -.165], [0, .77, -.15]], .028); texture(10, -.1, .5); }
+  if (st === 'sidepony') { cap(); sides(-.25); tie(.08, .87, -.05); tail([[.085, .87, -.05], [.105, .79, -.02], [.105, .69, 0], [.095, .61, .01]], .028); fringe('side'); texture(10, -.1, .5); }
+  if (st === 'pigtails') { cap(); sides(-.25); fringe('part'); for (const s of [-1, 1]) { tie(s * .088, .87, -.04); tail([[s * .093, .87, -.04], [s * .125, .79, -.045], [s * .125, .68, -.035]], .026); } texture(10, -.1, .5); }
+  if (st === 'braids') { cap(); sides(-.3); fringe('part'); for (const s of [-1, 1]) { for (let i = 0; i < 9; i++) b.sph(s * (.085 + (i % 2 ? .007 : -.007) + i * .002), .855 - i * .03, -.02 + i * .004, .019, .021, .018, i % 2 ? hc : hi); tie(s * .102, .58, .015); b.sph(s * .102, .56, .015, .014, .02, .014, hc); } texture(8, -.1, .5); }
+  if (st === 'bun') { cap(); sides(-.15); b.sph(0, .995, -.045, .046, .04, .046, hc); for (let i = 0; i < 6; i++) b.tor(0, .995, -.045, .03 + i * .0, .004, i % 2 ? hi : lo, { rx: PI / 2 + i * .5, ry: i }); texture(10, 0, .5); }
+  if (st === 'spacebuns') { cap(); sides(-.15); fringe('part'); for (const s of [-1, 1]) { b.sph(s * .058, .985, -.01, .034, .032, .034, hc); b.tor(s * .058, .96, -.01, .028, .006, '#ff5c9a'); } texture(8, 0, .5); }
+  if (st === 'curly') { cap(); sides(-.6); for (let i = 0; i < 46; i++) { const la = -.75 + (i % 8) * .3, o = OPEN + .1 + ((i * 37) % 46) / 46 * (TAU - 2 * OPEN - .2), r = 1.08; b.sph(R[0] * r * Math.cos(la) * Math.sin(o), C + R[1] * r * Math.sin(la), R[2] * r * Math.cos(la) * Math.cos(o), .024, .024, .024, i % 3 ? hc : hi); } for (let i = 0; i < 9; i++) { const o = -.7 + i * .175; b.sph(.1 * Math.sin(o), .955, .09 * Math.cos(o), .02, .02, .02, i % 2 ? hc : hi); } }
+  if (st === 'afro') { const A = [.15, .145, .145]; b.shell(0, .905, -.01, A[0], A[1], A[2], -.55, PI / 2, 1.0, TAU - 1.0, hc); b.shell(0, .905, -.01, A[0], A[1], A[2], .45, PI / 2, 0, TAU, hc); for (let i = 0; i < 40; i++) { const la = -.4 + (i % 7) * .3, o = ((i * 29) % 40) / 40 * TAU; if (la < .45 && (o < 1.0 || o > TAU - 1.0)) continue; b.sph(A[0] * Math.cos(la) * Math.sin(o), .905 + A[1] * Math.sin(la), A[2] * Math.cos(la) * Math.cos(o) - .01, .03, .03, .03, i % 3 ? hc : hi); } }
 }
 // ---- a person (about 6 heads tall), feet at y=0, looking towards +z ----
 const HYc = .88, HRx = .085, HRy = .1, HRz = .088, HIP = .47, SHO = .75;
@@ -626,7 +662,7 @@ function friendGeo(b, f, noLimbs) {
   b.sph(0, HYc, 0, HRx, HRy, HRz, skin);
   for (const s of [-1, 1]) b.sph(s * .084, .875, 0, .012, .02, .012, skin);
   const T0 = b.tf, comp = (oy, k) => [T0[0], T0[1] + oy * T0[4], T0[2], T0[3], T0[4] * k];
-  b.tf = comp(.6424, .36); hairGeo(b, f.hair, hc); b.tf = T0;
+  hairGeo2(b, f.hair, hc);
   if (!f.noFace) faceH(b, f);
   const gy = .888, gz = x => headZ(x, gy) + .008;
   if (f.glasses === 'round') { for (const s of [-1, 1]) b.tor(s * .03, gy, gz(s * .03), .019, .0035, '#5a3550', { rx: PI / 2 }); b.box(0, gy + .004, gz(0), .022, .004, .003, '#5a3550'); }
