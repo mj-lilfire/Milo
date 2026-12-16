@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffd6ea">
-<title>Kawaii World</title>
-<meta name="claude:search" content="Kawaii World is a cute 3D town-building game for kids. Build pastel houses and shops, go inside to decorate with furniture, do makeup at a mirror, bake treats in a kitchen, design clothes in a fashion studio, make bead necklaces, and dress up little animal friends. A cosy kawaii life game for iPad and phone.">
+<title>Dream World</title>
+<meta name="claude:search" content="Dream World is a cute 3D town and life game for kids. Build pastel houses and shops, go inside to decorate with furniture, do makeup at a mirror, bake treats in a kitchen, design clothes in a fashion studio, make bead necklaces, and dress up little animal friends. A cosy kawaii life game for iPad and phone.">
 <style>
 :root{--pink:#ff8fc7;--pinkd:#e2559f;--ink:#5a3550;--soft:#ffc2e0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -100,7 +100,7 @@ button:active{transform:scale(.94)}
 <div id="app">
   <div id="top">
     <div class="pill"><span class="coin"></span><span id="coins">0</span></div>
-    <div class="title" id="where">🌸 Kawaii World 🌸</div>
+    <div class="title" id="where">🌙 Dream World ✨</div>
     <div class="pill">💖<span id="friends">0</span></div>
     <button class="rbtn" id="soundBtn" aria-label="Sound">🔊</button>
     <button class="rbtn" id="menuBtn" aria-label="Menu">⭐</button>
@@ -119,7 +119,7 @@ button:active{transform:scale(.94)}
 <div class="overlay" id="titleScreen">
   <div class="card">
     <div class="mascots">🐰🏡🧁🐱</div>
-    <div class="logo">Kawaii World</div>
+    <div class="logo">Dream World</div>
     <p class="sub">Build the cutest town ever!</p>
     <button class="big2" id="playBtn">Play ✨</button>
     <div class="credit">Game idea &amp; design: Thea</div>
@@ -129,7 +129,7 @@ button:active{transform:scale(.94)}
 <div class="overlay hide" id="lesson"><div class="card" style="max-width:520px"><div id="lsTitle" class="logo" style="font-size:34px">Lesson</div><div id="lsStars" style="font-size:28px;min-height:36px"></div><div id="lsQ" style="font-size:30px;font-weight:bold;margin:10px 0 16px;min-height:44px"></div><div id="lsA" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px"></div><button class="big2 alt" id="lsClose" style="margin-top:16px">Back to class</button></div></div>
 <div class="overlay hide" id="menu">
   <div class="card">
-    <div class="logo" style="font-size:40px">Kawaii World</div>
+    <div class="logo" style="font-size:40px">Dream World</div>
     <p class="sub">Tap houses to go inside. Use the mirror table for makeup!<br>Build places to cook, design clothes and make necklaces.</p>
     <button class="big2 alt" id="menuSound">🔊 Sound: On</button>
     <button class="big2 alt" id="newTown">🌱 Start a new town</button>
@@ -1895,7 +1895,7 @@ function refreshItems() {
 function updateUI() {
   $('coins').textContent = S.coins; $('friends').textContent = homeIdxs().length;
   $('soundBtn').textContent = S.muted ? '🔇' : '🔊'; $('menuSound').textContent = S.muted ? '🔇 Sound: Off' : '🔊 Sound: On';
-  let where = '🌸 Kawaii World 🌸';
+  let where = '🌙 Dream World ✨';
   if (mode === 'room') { const v = S.grid[roomIdx]; where = (v.id === 'school' ? '🏫 School' : !v.f ? '🛍️ ' + ITEM[v.id].name : v.mine ? '🏠 My House' : '🏠 ' + v.f.name + "'s House") + (hasLift() ? ' · Floor ' + (floorIdx + 1) : ''); }
   if (mode === 'dress') where = '👗 ' + S.grid[fIdx].f.name; if (mode === 'makeup') where = '💄 ' + S.grid[fIdx].f.name;
   if (mode === 'pool') where = '🏊 Pool & Spa'; if (mode === 'beach') where = '🏖️ The Beach'; if (mode === 'stables') where = '🐴 Stables'; if (mode === 'petshop') where = '🐾 Pet Shop'; if (mode === 'pet' && S.pets[petIdx]) where = '🐾 ' + S.pets[petIdx].name; if (mode === 'cook') where = '🍳 Kitchen'; if (mode === 'fashion') where = '👗 Fashion Studio'; if (mode === 'craft') where = '📿 Craft Corner';
