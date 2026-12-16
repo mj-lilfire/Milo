@@ -529,6 +529,7 @@ FURN.push(
   { id: 'bobabar', name: 'Boba Bar', cost: 10, h: .75, model(b) { b.shadow(0, 0, .48, .3); b.rbox(0, 0, 0, .9, .5, .5, '#f3eaff'); b.rbox(0, .48, 0, .96, .05, .55, '#ffffff'); const c = ['#e8c09a', '#ffb3d9', '#9be8d0', '#c9a6ff']; for (let i = 0; i < 4; i++) { const x = -.3 + i * .2; b.cyl(x, .53, .05, .05, .16, c[i], { rb: .8 }); b.sph(x, .69, .05, .05, .015, .05, '#ffffff'); b.cyl(x + .015, .69, .05, .008, .1, '#ff8fc7', { rz: -.2 }); for (let k = 0; k < 3; k++) b.sph(x - .02 + k * .02, .55, .095, .01, .01, .008, '#3d2236'); } b.cyl(-.3, .53, -.15, .08, .25, '#ffffff', { a: .5 }); b.cyl(-.3, .53, -.15, .07, .12, '#3d2236'); } },
   { id: 'flowerstand', name: 'Flower Stand', cost: 6, h: .8, model(b) { b.shadow(0, -.05, .46, .3); for (let t = 0; t < 3; t++) b.rbox(0, t * .2, -.15 + t * .0 - t * .1, .9, .2, .3, '#f3c9a0'); const c = ['#ff8fc7', '#ffd23f', '#b98bff', '#ff7a7a', '#7cc4ff']; for (let t = 0; t < 3; t++) for (let i = 0; i < 4; i++) { const x = -.3 + i * .2, y = .2 + t * .2, z = -.15 - t * .1; b.cyl(x, y, z, .05, .08, '#e8a07a', { rb: .8 }); for (let k = 0; k < 3; k++) b.sph(x + (k - 1) * .025, y + .1 + (k % 2) * .02, z, .03, .03, .03, c[(i + t + k) % 5]); b.sph(x, y + .08, z, .04, .02, .04, '#5fbf6f'); } } },
   { id: 'toyshelf', name: 'Toy Shelf', cost: 8, h: 1.2, model(b) { b.shadow(0, -.1, .44, .22); b.rbox(0, 0, -.25, .86, 1.15, .36, '#ffe066'); for (let r = 0; r < 3; r++) b.box(0, .2 + r * .32, -.1, .76, .025, .1, '#f0c840'); b.sph(-.25, .3, -.12, .07, .07, .07, '#ff5c5c'); b.sph(-.25, .3, -.12, .072, .02, .072, '#ffffff'); b.rbox(0, .22, -.12, .1, .1, .1, '#7cc4ff'); b.rbox(.12, .22, -.12, .1, .1, .1, '#5fd3ae'); b.rbox(.06, .32, -.12, .1, .1, .1, '#ff8fc7'); teddyModel(b, .25, .22, -.15, .5); b.rbox(-.2, .54, -.12, .22, .08, .12, '#ff5c9a'); for (const s2 of [-1, 1]) b.cyl(-.2 + s2 * .07, .53, -.06, .03, .02, '#3d2236', { rx: PI / 2 }); b.sph(.1, .58, -.12, .06, .06, .06, '#b98bff'); b.cyl(.27, .53, -.12, .05, .14, '#7cc4ff'); b.star(.0, .95, -.1, .08, .03, '#ff8fc7'); b.heart(.22, .95, -.1, .07, .03, '#ff5c5c'); b.sph(-.22, .94, -.12, .06, .06, .06, '#ffd23f'); } },
+  { id: 'fridge', name: 'Fridge', cost: 8, h: 1.3, model(b) { b.shadow(0, -.1, .4, .25); b.rbox(0, 0, -.2, .7, 1.25, .5, '#cfeeff'); b.box(0, .78, .052, .66, .012, .01, '#a8d8f0'); for (const y of [.2, .9]) b.rbox(.27, y, .06, .04, .25, .04, '#ffffff'); b.heart(-.15, 1.05, .055, .05, .015, '#ff8fc7'); b.star(.0, .55, .055, .045, .015, '#ffd23f'); b.sph(-.2, .4, .058, .03, .03, .012, '#7cc4ff'); b.rbox(-.1, .3, .056, .14, .1, .006, '#ffffff'); } },
   { id: 'cafetable', name: 'Café Table', cost: 6, h: .5, model(b) { b.shadow(0, 0, .45, .45); b.cyl(0, 0, 0, .12, .02, '#ffffff'); b.cyl(0, 0, 0, .03, .4, '#ffffff'); b.cyl(0, .4, 0, .26, .03, '#ffd1e8'); b.cyl(.06, .43, .03, .035, .05, '#ffffff'); b.sph(-.07, .45, -.02, .04, .02, .04, '#ffb3d9'); for (const s2 of [-1, 1]) { b.cyl(s2 * .38, 0, 0, .02, .24, '#ffffff'); b.cyl(s2 * .38, .24, 0, .12, .03, '#ff8fc7'); b.rbox(s2 * .48, .25, 0, .03, .25, .22, '#ffffff'); } } }
 );
 const FURNI = {}; FURN.forEach(f => FURNI[f.id] = f);
@@ -586,6 +587,28 @@ const petCache = {};
 const petKey = p => [p.kind, p.color, p.acc].join('|');
 function petMesh(p) { const k = petKey(p); if (!petCache[k]) petCache[k] = mkB(petGeo(new Bld(), p)); return petCache[k]; }
 function newPet(kind, color, owner) { const used = new Set((S && S.pets || []).map(x => x.name)), free = PET_NAMES.filter(n => !used.has(n)); return { kind, color, acc: 'none', name: free.length ? rnd(free) : rnd(PET_NAMES), owner, hunger: 80, happy: 80, clean: 80 }; }
+const FOODS = {
+  cupcake: { n: '🧁 Cupcake', m(b) { b.cyl(0, -.025, 0, .022, .028, '#ffb36b', { rb: .75 }); b.sph(0, .012, 0, .03, .02, .03, '#ff9ccf'); b.sph(0, .03, 0, .008, .008, .008, '#ff3b6b'); } },
+  cookie: { n: '🍪 Cookie', m(b) { b.cyl(0, -.004, 0, .03, .008, '#d9a066', { rx: PI / 2 }); for (let i = 0; i < 4; i++) b.sph(Math.sin(i * 2) * .015, Math.cos(i * 2) * .015, .006, .004, .004, .003, '#5a3a2a'); } },
+  cake: { n: '🍰 Cake', m(b) { b.box(0, -.02, 0, .05, .035, .035, '#ffe0b8', { ry: .3 }); b.box(0, .015, 0, .052, .008, .037, '#ff9ccf', { ry: .3 }); b.sph(0, .028, 0, .007, .007, .007, '#ff3b6b'); } },
+  hotchoc: { n: '☕ Hot chocolate', drink: 1, m(b) { b.cyl(0, -.025, 0, .02, .045, '#ffffff'); b.tor(.022, -.003, 0, .01, .003, '#ffffff', { rx: PI / 2, ry: PI / 2 }); b.cyl(0, .018, 0, .018, .003, '#7a4a2a'); b.sph(0, .022, 0, .012, .007, .012, '#ffffff'); } },
+  icecone: { n: '🍦 Ice cream', m(b) { b.cyl(0, -.05, 0, .02, .05, '#f2c27b', { rb: 0 }); b.sph(0, .008, 0, .022, .02, .022, '#ffb3d9'); b.sph(0, .03, 0, .017, .015, .017, '#9be8d0'); } },
+  sundae: { n: '🍨 Sundae', m(b) { b.cyl(0, -.03, 0, .018, .02, '#e8f6ff', { rb: .4 }); b.sph(0, -.002, 0, .02, .016, .02, '#fff4dc'); b.sph(0, .014, 0, .015, .012, .015, '#ffb3d9'); b.sph(0, .028, 0, .006, .006, .006, '#ff3b6b'); } },
+  milkshake: { n: '🥤 Milkshake', drink: 1, m(b) { b.cyl(0, -.04, 0, .018, .065, '#ffc2e0', { rb: .8 }); b.sph(0, .026, 0, .016, .01, .016, '#ffffff'); b.cyl(.006, .02, 0, .003, .04, '#ff5c9a', { rz: -.2 }); } },
+  boba: { n: '🧋 Boba tea', drink: 1, m(b) { b.cyl(0, -.04, 0, .02, .06, '#e8c09a', { rb: .8 }); b.sph(0, .02, 0, .02, .006, .02, '#ffffff'); b.cyl(.004, .02, 0, .0035, .04, '#ff8fc7', { rz: -.2 }); for (let i = 0; i < 4; i++) b.sph(Math.sin(i * 1.6) * .012, -.032, .015, .004, .004, .003, '#3d2236'); } },
+  juice: { n: '🧃 Juice', drink: 1, m(b) { b.cyl(0, -.035, 0, .017, .055, '#ffad3c', { rb: .85 }); b.cyl(.005, .018, 0, .003, .035, '#5fd3ae', { rz: -.2 }); b.cyl(-.012, .016, .0, .008, .003, '#ffd23f', { rz: PI / 2 }); } },
+  lolly: { n: '🍭 Lollipop', m(b) { b.cyl(0, -.05, 0, .003, .05, '#ffffff'); b.cyl(0, .012, 0, .025, .008, '#ff5c9a', { rx: PI / 2 }); b.tor(0, .012, .005, .013, .004, '#ffffff', { rx: PI / 2 }); } },
+  apple: { n: '🍎 Apple', m(b) { b.sph(0, 0, 0, .024, .022, .024, '#ff4d4d'); b.cyl(0, .02, 0, .002, .01, '#6a4a2a'); b.sph(.006, .026, 0, .006, .002, .004, '#5fbf6f'); } },
+  sandwich: { n: '🥪 Sandwich', m(b) { b.box(0, -.012, 0, .05, .008, .04, '#f3d4a0', { ry: .4 }); b.box(0, -.004, 0, .052, .004, .042, '#7fd06a', { ry: .4 }); b.box(0, .0, 0, .05, .004, .04, '#ff8a8a', { ry: .4 }); b.box(0, .004, 0, .05, .008, .04, '#f3d4a0', { ry: .4 }); } },
+  pizza: { n: '🍕 Pizza', m(b) { b.emit(g_ext('prism', [[-.5, 0], [.5, 0], [0, 1]]), 0, -.025, 0, .04, .05, .006, {}, '#ffd27a'); b.box(0, -.028, 0, .042, .006, .008, '#d9a066'); for (let i = 0; i < 3; i++) b.sph((i - 1) * .008, -.01 + (i % 2) * .01, .004, .005, .005, .002, '#d94a3a'); } },
+  banana: { n: '🍌 Banana', m(b) { for (let i = 0; i < 5; i++) { const a = (i - 2) * .3; b.sph(Math.sin(a) * .03, Math.cos(a) * .03 - .03, 0, .01, .01, .01, '#ffe066'); } b.sph(-.035, .0, 0, .004, .004, .004, '#6a4a2a'); } },
+  milk: { n: '🥛 Milk', drink: 1, m(b) { b.cyl(0, -.035, 0, .016, .055, '#ffffff'); b.cyl(0, .02, 0, .016, .003, '#f6f6f6'); } },
+  water: { n: '💧 Water', drink: 1, m(b) { b.cyl(0, -.035, 0, .016, .055, '#bfe9ff'); b.cyl(0, .02, 0, .017, .004, '#e8f8ff'); } },
+};
+const MENUS = { bakery: ['cupcake', 'cookie', 'cake', 'hotchoc'], icecream: ['icecone', 'sundae', 'milkshake'], boba: ['boba', 'juice', 'milkshake'], toyshop: ['lolly', 'juice'], flowershop: ['juice', 'water'], home: ['apple', 'sandwich', 'pizza', 'banana', 'juice', 'milk', 'water'] };
+const ORDER_FURN = { counter: 1, cakecase: 1, icecase: 1, bobabar: 1, fridge: 1 };
+const foodCache = {};
+function foodMesh(id) { if (!foodCache[id]) { const b = new Bld(); b.hq = true; FOODS[id].m(b); foodCache[id] = mkB(b); } return foodCache[id]; }
 const SIT = { cafetable: { y: .28, z: .0, side: 1 }, sofa: { y: .34, z: -.02 }, armchair: { y: .34, z: -.02 }, chair: { y: .35, z: .02 }, bed: { y: .34, lie: 1 }, bath: { y: .14, z: 0 } };
 const WALLS = [['#ffd6ea', '#ffc2df'], ['#cff5e7', '#b6ecd8'], ['#d6ecff', '#c0e0ff'], ['#fff4c2', '#ffeaa0'], ['#e6dcff', '#d6c8ff'], ['#ffe0cc', '#ffd0b5']];
 const FLOORS = [['#e8c49a', '#dcb487'], ['#ffc9e0', '#ffb8d6'], ['#bfeedd', '#ade6d1'], ['#dcd0ff', '#cfc0ff'], ['#cfe6ff', '#bcdcff'], ['#ffffff', '#ffd6ea']];
@@ -846,7 +869,7 @@ function freshState() {
   const put = (c, r, id, extra) => g[r * COLS + c] = Object.assign({ id, t: now }, extra || {});
   for (let c = 1; c <= 10; c++) put(c, 7, 'path');
   for (let r = 3; r <= 10; r++) put(5, r, 'path');
-  put(4, 6, 'house_pink', { mine: 1, f: me(), room: { w: 0, f: 1, items: [{ id: 'vanity', c: 1, r: 0, rot: 0 }, { id: 'bed', c: 4, r: 0, rot: 0 }, { id: 'rug', c: 3, r: 3, rot: 0 }, { id: 'plant', c: 0, r: 0, rot: 0 }, { id: 'teddy', c: 5, r: 2, rot: 3 }] } });
+  put(4, 6, 'house_pink', { mine: 1, f: me(), room: { w: 0, f: 1, items: [{ id: 'vanity', c: 1, r: 0, rot: 0 }, { id: 'bed', c: 4, r: 0, rot: 0 }, { id: 'rug', c: 3, r: 3, rot: 0 }, { id: 'plant', c: 0, r: 0, rot: 0 }, { id: 'teddy', c: 5, r: 2, rot: 3 }, { id: 'fridge', c: 0, r: 2, rot: 1 }] } });
   put(6, 6, 'bakery', { t: now - SHOP_TIME + 2500 });
   put(7, 6, 'house_mint', { f: newFriend(new Set(['Thea'])) });
   put(6, 8, 'kitchen'); put(8, 6, 'studio');
@@ -859,6 +882,7 @@ function fixState(d) {
   if (d.design && d.design.outfit === 'none') d.design.outfit = 'dress';
   if (!d.v3) { d.v3 = 1; d.grid.forEach(c => { if (c && c.f) { const f = c.f; f.outfit = outfitOf(f); if (!f.eyes) f.eyes = rnd(EYES); if (!f.bc) f.bc = '#5b7fc7'; if (!c.mine) { f.hat = 'none'; delete f.lips; delete f.lashes; delete f.shadow; delete f.sticker; } } }); if (d.design) d.design.outfit = outfitOf(d.design); (d.designs || []).forEach(x => x.outfit = outfitOf(x)); }
   d.view = 'walk';
+  d.grid.forEach(c => { if (c && c.mine) { const R0 = c.rooms ? c.rooms[0] : c.room; if (R0 && !R0.items.find(i => i.id === 'fridge')) for (const q of [[0, 2], [0, 3], [0, 4], [1, 5], [2, 5]]) if (!R0.items.find(i => i.c === q[0] && i.r === q[1])) { R0.items.push({ id: 'fridge', c: q[0], r: q[1], rot: 1 }); break; } } });
   if (!d.pets) { const m = d.grid.findIndex(c => c && c.mine); d.pets = [{ kind: 'cat', color: '#f2c27b', acc: 'collar', name: 'Biscuit', owner: m, hunger: 70, happy: 80, clean: 90 }]; } if (d.ctrl === undefined) d.ctrl = d.grid.findIndex(c => c && c.mine);
   d.grid.forEach(c => { if (c && c.id === 'cake') c.id = 'house_pink'; });
   d.grid = d.grid.map(c => c && ITEM[c.id] ? c : null); return d;
@@ -1134,6 +1158,7 @@ function updateActors(dt) {
   for (const a of actors) {
     if (a.jumpV || a.jumpH > 0) { a.jumpH += a.jumpV * dt; a.jumpV -= 9 * dt; if (a.jumpH <= 0) { a.jumpH = 0; a.jumpV = 0; } }
     if (a.sayT > 0) a.sayT -= dt; else { a.nextSay -= dt; if (a.nextSay <= 0) { a.nextSay = 8 + Math.random() * 14; if (Math.random() < .5) { a.say = rnd(LINES); a.sayT = 2.5; } } }
+    if (a.eat) { const tt = performance.now() / 1000 - a.eat.t0, F = FOODS[a.eat.id], bites = Math.floor(tt / .8); a.moving = false; if (bites > (a.eat.b || 0) && bites <= 3) { a.eat.b = bites; if (F.drink) blip(700, 300, .25, 'sine', .2); else blip(320, 180, .09, 'square', .15); } if (tt > 3.1) { a.eat = null; a.say = F.drink ? 'Mmm, refreshing! 🥤' : 'Yum yum! 😋'; a.sayT = 2.2; sfx.chime(); } continue; }
     if (a === P) { movePlayer(a, dt, fn); continue; }
     const gx = a.tx + .5, gz = a.tz + .5, dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz);
     const turn = (to, k) => { let dy = to - a.ry; while (dy > PI) dy -= PI * 2; while (dy < -PI) dy += PI * 2; a.ry += dy * Math.min(1, dt * k); };
@@ -1273,7 +1298,7 @@ function setChip(btns, autoHide) {
 function friendChip(a) { const f = friendOf(a); if (!f) return; const L = [['👗 Dress up ' + f.name, () => { sfx.click(); openFriend(a.home, 'dress'); }]]; if (mode === 'town') { L.push(['🏠 Visit', () => enterRoom(a.home)]); } setChip(L, true); }
 function studioChip() {
   if (mode === 'petshop') { setChip([['💖 Adopt for ' + PET_COST + ' coins', adoptPet, 1]]); return; }
-  if (mode === 'cook') setChip([['🔥 Bake it!', bake, 1]]);
+  if (mode === 'cook') setChip([['🔥 Bake it!', bake, 1], ['😋 Eat it!', () => { if (!cookReady) { toast('Bake it first! 🔥'); sfx.bonk(); return; } if (cookEatT > 0) return; cookEatT = 2.4; cookReady = false; }]]);
   else if (mode === 'fashion') setChip([['💾 Save design', saveDesign, 1]]);
   else if (mode === 'craft') setChip([['↩️ Undo', () => { if (S.beads.length) { S.beads.pop(); sfx.sweep(); save(); } }], ['🗑️ Clear', () => { S.beads = []; sfx.sweep(); save(); }], ['💾 Save necklace', saveNeck, 1]]);
   else setChip(null);
@@ -1349,6 +1374,7 @@ function tapRoom(sx, sy) {
   }
   if (cur && tool === 'turn') { cur.rot = ((cur.rot || 0) + 1) % 4; roomDirty = true; sfx.pop(); burst(cx, FURNI[cur.id].h, cz, '✨', 3); save(); return; }
   if (cur && SIT[cur.id]) { goSit(cur); return; }
+  if (cur && ORDER_FURN[cur.id] && tool === 'play') { openMenu(cur.id); return; }
   if (cur) {
     if (cur.id === 'vanity') { openFriend(S.grid[roomIdx].f ? roomIdx : ctrlHome(), 'makeup'); return; }
     cur.rot = ((cur.rot || 0) + 1) % 4; roomDirty = true; sfx.pop(); burst(cx, FURNI[cur.id].h, cz, '✨', 3); save(); return;
@@ -1400,13 +1426,24 @@ function drawPets(s, t, dt, trans) {
   });
 }
 function pickPet(sx, sy) { const s = fScale(); for (let i = 0; i < S.pets.length; i++) { const p = S.pets[i]; if (!p._here) continue; const q = project(p._x, .15 * s, p._z), rp = .2 * s * H / (2 * TANH * q[2]); if (Math.hypot(sx - q[0], sy - q[1]) < Math.max(24, rp)) return i; } return -1; }
+function openMenu(fid) {
+  const v = S.grid[roomIdx], home = fid === 'fridge', list = home ? MENUS.home : (MENUS[v.id] || ['juice', 'cookie']), cost = home ? 0 : 2;
+  setChip(list.map(id => [FOODS[id].n + (cost ? ' · ' + cost + '🪙' : ''), () => eatFood(id, cost)]), true); sfx.click();
+  toast(home ? '🧊 Pick a snack or a drink!' : '😋 What would you like? (' + cost + ' coins)');
+}
+function eatFood(id, cost) {
+  const a = playerActor(); if (!a) return;
+  if (S.coins < cost) { toast('You need ' + cost + ' coins ✨'); sfx.bonk(); return; }
+  S.coins -= cost; updateUI(); save(); a.path = null; a.sitTarget = null; a.eat = { id, t0: performance.now() / 1000 }; a.say = FOODS[id].n.split(' ')[0] + (FOODS[id].drink ? ' slurp!' : ' nom nom!'); a.sayT = 3; setChip(null);
+}
+let cookReady = false, cookEatT = 0;
 function bake() {
   if (bakeT > 0) return; bakeT = 2; sfx.click(); toast('🔥 Baking… wait for the ding!');
   setTimeout(() => {
     const n = (S.cook.tops || []).length, pay = 4 + n * 2; S.coins += pay; S.baked = (S.baked || 0) + 1;
     sfx.ding(); setTimeout(() => sfx.fanfare(), 250); floatText('+' + pay, 0, .9, 0); burst(0, .5, 0, ['✨', '💖', '⭐', '😋'], 14);
     const nm = (BASES.find(b => b[0] === S.cook.base) || ['', 'treat'])[1].split(' ').slice(1).join(' ').toLowerCase();
-    toast('😋 Yummy ' + nm + '! Your friends loved it! +' + pay); updateUI(); save();
+    toast('😋 Yummy ' + nm + '! +' + pay + ' — tap Eat it! to taste it'); cookReady = true; updateUI(); save();
   }, 2000);
 }
 function saveDesign() { if (S.designs.length >= 24) S.designs.shift(); S.designs.push(Object.assign({}, S.design)); save(); sfx.fanfare(); burst(0, 1.2, 0, ['✨', '👗', '💖'], 12); toast('💾 Saved! Find it in 👗 Dress up → Clothes'); }
@@ -1517,7 +1554,7 @@ function refreshItems() {
   }
   if (mode === 'room') {
     const R = room();
-    if (tab === 'play') return hint('🛋️ Tap a sofa, chair or bed to sit or lie down! 👆 Tap the floor to walk.<br>💄 Tap the mirror table for makeup. 🛗 Tap the lift to change floor.');
+    if (tab === 'play') return hint('🛋️ Tap a sofa, chair or bed to sit. 🧊 Tap the fridge or a shop counter to eat & drink!<br>👆 Tap the floor to walk. 💄 Mirror table = makeup. 🛗 Lift = change floor.');
     if (tab === 'turn') return hint('🔄 Tap furniture to turn it around.');
     if (tab === 'erase') return hint('🧹 Tap furniture to put it away.<br>You get half its coins back!');
     if (tab === 'furn') { for (const F of FURN) add(itemBtn(thumb('u:' + F.id, b => F.model(b), F.h), F.name, F.cost, tool === F.id, S.coins < F.cost, () => { tool = F.id; refreshItems(); toast(S.coins < F.cost ? 'You need ' + F.cost + ' coins for that ✨' : 'Tap the floor to put it there!'); })); return; }
@@ -1623,7 +1660,9 @@ window.addEventListener('pagehide', save);
 // ===================== render =====================
 function camEye() { const cp = Math.cos(cam.pitch); return [cam.x + Math.sin(cam.yaw) * cp * cam.dist, cam.y + Math.sin(cam.pitch) * cam.dist, cam.z + Math.cos(cam.yaw) * cp * cam.dist]; }
 function pivX(h, a) { const c = Math.cos(a), sn = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, sn, 0, 0, -sn, c, 0, 0, h - h * c, -h * sn, 1]); }
+function foodAt(a, base) { if (!a.eat) return; const tt = performance.now() / 1000 - a.eat.t0, F = FOODS[a.eat.id], k = F.drink ? Math.max(.2, 1 - tt / 3.2) : Math.max(0, 1 - Math.floor(tt / .8) * .3), bob = Math.abs(Math.sin(tt * PI / .8)) * .03; const m = foodMesh(a.eat.id); dm(m.o, mul(base, mul(mtx(.03, .64 + bob * .5, .14 + (F.drink ? .0 : bob), 0, (F.drink ? 1 : k) * 1.8), pivX(0, F.drink ? -.5 : 0)))); }
 function drawFriendAt(a, f, s, t) {
+  if (a.eat) { const base = mtx(a.x, 0, a.z, a.ry, s), tt = performance.now() / 1000 - a.eat.t0, lift = -1.9 - Math.abs(Math.sin(tt * PI / .8)) * .3; drawPerson(f, base, 0, 0, 0, lift); foodAt(a, base); return; }
   const m = friendParts(f); a.ph = (a.ph || 0) + (a.moving ? 1 : 0) * .016 * 9; a.sw = (a.sw || 0) + ((a.moving ? Math.sin(a.ph) * .45 : 0) - (a.sw || 0)) * .25;
   const base = mtx(a.x, a.moving ? Math.abs(Math.cos(a.ph)) * .008 : 0, a.z, a.ry, s);
   dm(m.body.o, base);
@@ -1658,7 +1697,7 @@ function render(t, dt) {
     dm(roomMesh.o);
     const e = EYE, N = [[0, 0, -1], [-1, 0, 0], [0, 0, 1], [1, 0, 0]], C = [[3, 0], [0, 3], [3, 6], [6, 3]];
     N.forEach((n, k) => { if ((e[0] - C[k][0]) * n[0] + (e[2] - C[k][1]) * n[2] < 0) dm(wallMesh[k].o); });
-    const s = fScale(); for (const a of actors) { const f = friendOf(a); if (!f) continue; if (a.sit) { if (a.sit.lie) drawPerson(f, mul(mtx(a.sit.x, .34, a.sit.z, a.sit.ry, s), pivX(0, -PI / 2)), 0, 0, .15, .15); else drawPerson(f, mtx(a.sit.x, a.sit.y - HIP * s, a.sit.z, a.sit.ry, s), -PI / 2, -PI / 2, -.4, -.4); } else { drawFriendAt(a, f, s, t); trans.push([discMesh, mtx(a.x, 0, a.z, 0, .15, 1, .13)]); } }
+    const s = fScale(); for (const a of actors) { const f = friendOf(a); if (!f) continue; if (a.sit) { if (a.sit.lie) drawPerson(f, mul(mtx(a.sit.x, .34, a.sit.z, a.sit.ry, s), pivX(0, -PI / 2)), 0, 0, .15, .15); else { const base = mtx(a.sit.x, a.sit.y - HIP * s, a.sit.z, a.sit.ry, s); drawPerson(f, base, -PI / 2, -PI / 2, -.4, a.eat ? -1.9 - Math.abs(Math.sin((performance.now() / 1000 - a.eat.t0) * PI / .8)) * .3 : -.4); foodAt(a, base); } } else { drawFriendAt(a, f, s, t); trans.push([discMesh, mtx(a.x, 0, a.z, 0, .15, 1, .13)]); } }
     drawPets(s, t, dt, trans);
     { const P = playerActor(); if (P && actors.length > 1) dm(starMesh, mtx(P.x, s * 1.1 + .1 + Math.sin(t * 3) * .02, P.z, t * 2, .16)); if (P && S.view === 'walk') { const k = Math.min(1, dt * 4); cam.x += (P.x - cam.x) * k; cam.z += (P.z - cam.z) * k; } }
     trans.push([roomMesh.t]); if (FURNI[tool] || tool === 'erase') { trans.push([roomGrid.t]); unl.add(roomGrid.t); }
@@ -1672,7 +1711,8 @@ function render(t, dt) {
       dm(kitchenBg.o); trans.push([kitchenBg.t]);
       const k = JSON.stringify(S.cook); if (k !== treatKey) { free(treatMesh); treatMesh = mkB(treatGeo(new Bld(), S.cook)); treatKey = k; }
       if (bakeT > 0) { bakeT -= dt; dm(ovenGlow); }
-      const sc = bakeT > 0 ? 1 + Math.sin(t * 20) * .04 : 1, M = mtx(0, 0, 0, ry * .6 + (bakeT > 0 ? t * 6 : 0), sc);
+      if (cookEatT > 0) { const before = Math.ceil(cookEatT / .6); cookEatT -= dt; const after = Math.ceil(Math.max(0, cookEatT) / .6); if (after < before && after > 0) { blip(320, 180, .09, 'square', .15); burst(0, .5, 0, ['😋', '✨'], 3); } if (cookEatT <= 0) { cookEatT = 0; sfx.fanfare(); toast('😋 Yummy! All gone! Bake another one!'); } }
+      const sc = (bakeT > 0 ? 1 + Math.sin(t * 20) * .04 : 1) * (cookEatT > 0 ? Math.max(.05, Math.ceil(cookEatT / .6) / 4) : 1), M = mtx(0, 0, 0, ry * .6 + (bakeT > 0 ? t * 6 : 0), sc);
       dm(treatMesh.o, M); trans.push([treatMesh.t, M]);
     } else if (mode === 'fashion') {
       dm(fashionBg.o); trans.push([fashionBg.t]); const m = friendMesh(mannequin(S.design)), M = mtx(0, .5, 0, spin, 1.1); dm(m.o, M); trans.push([m.t, M]);
@@ -1719,7 +1759,7 @@ function loop(now) {
 // ===================== start =====================
 S = load();
 if (gl) { initGL(); resize(); buildStatic(); setView2('walk'); setMode('town'); syncActors(); resetCam(); requestAnimationFrame(loop); }
-window.__kw = { openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
+window.__kw = { openMenu, eatFood, openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
 }
 </script>
 </body>
