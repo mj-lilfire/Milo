@@ -23,6 +23,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#ffe3f1;color:var(--in
 button:active{transform:scale(.94)}
 #stage{flex:1;position:relative;min-height:0;overflow:hidden;background:linear-gradient(#9fd8ff,#cdeaff 55%,#ffe4f1)}
 #stage.indoor{background:radial-gradient(circle at 50% 40%,#fff1f8,#f3d2ec)}
+#stage.outdoor{background:linear-gradient(#7cc8ff,#bfe6ff 50%,#fff3e0)}
 #stage.studio{background:radial-gradient(circle at 50% 45%,#fff,#ffd6ea 60%,#e9c8ff)}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -109,6 +110,7 @@ button:active{transform:scale(.94)}
     <button class="sbtn hide" id="backBtn">🚪 Go outside</button>
     <div id="camBtns"><button id="rotL" aria-label="Turn left">↺</button><button id="rotR" aria-label="Turn right">↻</button><button id="zIn" aria-label="Zoom in">＋</button><button id="zOut" aria-label="Zoom out">－</button></div>
     <div id="chip" class="hide"></div>
+    <div id="travel" class="hide" style="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(#9fd8ff,#ffe4f1);font-size:34px;font-weight:bold;color:#5a3550;text-align:center;padding:20px"></div>
     <div id="needs" class="hide"></div>
   </div>
   <div id="bottom"><div id="tabs"></div><div id="items"></div></div>
@@ -510,6 +512,19 @@ function rainbow(b) {
   ['#ff7a9c', '#ffad5c', '#ffe066', '#7fe0a0', '#7cc4ff', '#b98bff'].forEach((c, i) => b.tor(0, .05, 0, .44 - i * .055, .03, c, { rx: PI / 2, a0: PI, a1: PI * 2 }));
   for (const s of [-1, 1]) { b.sph(s * .36, .1, 0, .12, .1, .11, '#ffffff'); b.sph(s * .26, .08, .02, .09, .08, .09, '#ffffff'); b.sph(s * .46, .07, 0, .08, .07, .08, '#ffffff'); }
 }
+function busStop(b) {
+  b.shadow(0, 0, .5, .4); b.rbox(0, 0, 0, .95, .05, .7, '#d6ccc4');
+  for (const x of [-.38, .38]) b.cyl(x, .05, -.2, .025, .65, '#7cc4ff'); b.rbox(0, .7, -.1, .9, .05, .45, '#3aa8e0'); b.box(0, .1, -.28, .76, .55, .02, '#dff4ff', { a: .4 });
+  b.rbox(0, .2, -.15, .6, .05, .18, '#ffb3d9'); for (const x of [-.25, .25]) b.box(x, .05, -.15, .04, .15, .12, '#c9c9d2');
+  b.cyl(.42, .05, .22, .02, .8, '#c9c9d2'); b.cyl(.42, .85, .22, .13, .03, '#ffffff', { rx: PI / 2 }); b.cyl(.42, .85, .24, .11, .01, '#3aa8e0', { rx: PI / 2 }); for (let k = 0; k < 2; k++) b.tor(.42, .83 + k * .05, .255, .05, .008, '#ffffff', { rx: PI / 2, a0: PI, a1: PI * 2 });
+  b.rbox(-.2, .05, .2, .5, .3, .2, '#ffd23f'); b.box(-.2, .2, .305, .4, .1, .01, '#bfe6ff', { glow: 1 }); for (const x of [-.38, -.02]) b.cyl(x, .05, .2, .05, .04, '#3d3434', { rz: PI / 2 });
+}
+function barnModel(b) {
+  b.shadow(0, 0, .6, .5); b.rbox(0, 0, 0, .86, .78, .7, '#e86a7a'); b.prism(0, .76, 0, .96, .45, .8, '#8a4a5a'); roofTiles(b, .96, .45, .8, .76, '#8a4a5a');
+  b.rbox(0, .06, .355, .4, .5, .03, '#ffffff'); b.box(0, .09, .37, .34, .44, .01, '#c85a6a'); b.box(0, .3, .38, .48, .02, .01, '#ffffff', { rz: .9 }); b.box(0, .3, .38, .48, .02, .01, '#ffffff', { rz: -.9 });
+  b.rbox(0, .82, .4, .2, .16, .02, '#ffffff'); b.box(0, .84, .41, .15, .12, .01, '#ffe08a'); for (const x of [-.32, .32]) { b.rbox(x, .4, .355, .14, .14, .02, '#ffffff'); b.box(x, .42, .37, .1, .1, .01, '#c8ecff', { glow: 1 }); }
+  for (const x of [-.46, .46]) for (let k = 0; k < 2; k++) b.box(x * .98, .12 + k * .15, .42, .02, .02, .2, '#f3d4a0'); b.rbox(.3, 0, .48, .22, .14, .14, '#ffe08a');
+}
 function schoolModel(b) {
   b.shadow(0, 0, .6, .52); b.rbox(0, 0, 0, .9, .1, .78, '#d6ccc4');
   b.rbox(0, .07, 0, .86, .86, .72, '#f2c7a8');
@@ -531,6 +546,8 @@ const ITEMS = [
   { id: 'kitchen', cat: 'places', name: 'Kitchen', cost: 15, place: 'cook', h: 1.1, model: b => shop(b, '#fff8ec', '#ff7a7a', '#ffffff', signs.chef) },
   { id: 'studio', cat: 'places', name: 'Fashion', cost: 15, place: 'fashion', h: 1.1, model: b => shop(b, '#fff0f8', '#ff5c9a', '#ffd6ea', signs.dress) },
   { id: 'school', cat: 'places', name: 'School', cost: 20, room: 1, h: 1.45, model: schoolModel },
+  { id: 'beach', cat: 'places', name: 'Beach Trip', cost: 20, place: 'beach', h: 1.0, model: busStop },
+  { id: 'stables', cat: 'places', name: 'Stables', cost: 25, place: 'stables', h: 1.3, model: barnModel },
   { id: 'petshop', cat: 'places', name: 'Pet Shop', cost: 15, place: 'petshop', h: 1.1, model: b => shop(b, '#fff6ea', '#ffad5c', '#ffffff', signs.paw) },
   { id: 'pool', cat: 'places', name: 'Pool & Spa', cost: 20, place: 'pool', h: 1.1, model: b => shop(b, '#eafaff', '#3aa8e0', '#ffffff', signs.ring) },
   { id: 'crafts', cat: 'places', name: 'Crafts', cost: 15, place: 'craft', h: 1.1, model: b => shop(b, '#f0fbff', '#5fd3ae', '#ffe066', signs.beads) },
@@ -1022,10 +1039,15 @@ setInterval(() => {
 // ===================== scenes =====================
 // modes: town, room, dress, makeup, cook, fashion, craft
 let mode = 'town', roomIdx = -1, fIdx = -1, backTo = 'town', tab = 'play', tool = 'play', spin = 0, bakeT = 0;
-const STUDIO = { dress: 1, makeup: 1, cook: 1, fashion: 1, craft: 1, pool: 1, pet: 1, petshop: 1 };
+const OUTDOOR = { beach: 1, stables: 1 };
+const STUDIO = { beach: 1, stables: 1, dress: 1, makeup: 1, cook: 1, fashion: 1, craft: 1, pool: 1, pet: 1, petshop: 1 };
+let beachAct = 'swim', beachT0 = 0, beachMesh = null, castleMeshes = [], foamMesh = null, boatMesh = null, crabMesh = null, beachBall = null, castleStage = 0, castleDone = false, shellCoins = 0;
+let stableAct = 'ride', stableT0 = 0, stableMesh = null, carrotMesh = null;
 let petIdx = 0, petAct = null, shopPet = { kind: 'cat', color: '#f5efe6' }, petBgMesh = null, petshopBgMesh = null, bowlMesh = null, ballMesh = null, brushMesh = null;
 let poolAct = 'swim', poolT0 = 0, poolMesh = null, ringMesh = null, poolSplashed = false;
 const CAMS = {
+  beach: { x: 0, z: -.5, y: .3, yaw: 0, yawT: 0, pitch: .32, dist: 7.5, distT: 7.5, min: 3, max: 14 },
+  stables: { x: 0, z: 0, y: .5, yaw: 0, yawT: 0, pitch: .45, dist: 8, distT: 8, min: 3, max: 14 },
   pet: { x: 0, z: 0, y: .32, yaw: 0, yawT: 0, pitch: .3, dist: 1.9, distT: 1.9, min: 1, max: 4 },
   petshop: { x: 0, z: 0, y: .42, yaw: 0, yawT: 0, pitch: .25, dist: 2.2, distT: 2.2, min: 1.2, max: 4 },
   pool: { x: 0, z: -.8, y: 0, yaw: .3, yawT: .3, pitch: .6, dist: 7.5, distT: 7.5, min: 3, max: 12 },
@@ -1129,6 +1151,104 @@ function buildPool() {
   b.box(0, -1, -.4, 4.38, .87, 2.38, '#4fc3ee', { a: .5 });
   poolMesh = mkB(b);
   b = new Bld(); b.tor(0, 0, 0, .32, .1, '#ff5c5c'); for (let k = 0; k < 4; k++) b.tor(0, 0, 0, .32, .104, '#ffffff', { a0: k * PI / 2 + .3, a1: k * PI / 2 + .75 }); ringMesh = mkB(b);
+}
+const HORSES = [['Chestnut', '#a8643a', '#5a3020'], ['Snowy', '#f4f1ea', '#d9cfc4'], ['Midnight', '#3a3434', '#1e1a1a'], ['Goldie', '#e8c078', '#fff4dc'], ['Dapple', '#a4a4ae', '#ecebf2'], ['Candy', '#ffc2dc', '#ff7ab8'], ['Unicorn', '#ffffff', 'rainbow']];
+function horseGeo(b, h, withLegs) {
+  b.hq = true; const c = h[1], m = h[2], dk = shade(c, .78), mc = i => m === 'rainbow' ? ['#ff7a9c', '#ffad5c', '#ffe066', '#7fe0a0', '#7cc4ff', '#b98bff'][i % 6] : m;
+  b.sph(0, .82, 0, .19, .21, .46, c); b.sph(0, .86, .3, .17, .2, .2, c); b.sph(0, .84, -.3, .17, .19, .2, c);
+  b.cyl(0, .9, .36, .095, .42, c, { rx: .55, rt: .75 }); b.sph(0, 1.27, .58, .095, .1, .11, c);
+  b.sph(0, 1.2, .72, .075, .08, .17, c, { rx: .35 }); b.sph(0, 1.13, .85, .065, .06, .075, shade(c, .9));
+  for (const s2 of [-1, 1]) { b.sph(s2 * .05, 1.14, .91, .012, .01, .006, '#2a1a1a'); b.sph(s2 * .075, 1.27, .67, .016, .02, .012, '#1a1014'); b.sph(s2 * .07, 1.28, .675, .006, .006, .004, '#ffffff'); b.cyl(s2 * .045, 1.32, .55, .025, .09, c, { rt: 0, rz: -s2 * .2, rx: -.2 }); }
+  for (let i = 0; i < 8; i++) { const t2 = i / 7; b.sph(0, 1.34 - t2 * .45 + (i === 0 ? .02 : 0), .58 - t2 * .32, .04, .07, .05, mc(i), { rx: .5 }); }
+  b.sph(0, 1.33, .66, .035, .03, .05, mc(0));
+  if (m === 'rainbow') { b.cyl(0, 1.36, .66, .022, .17, '#ffd23f', { rt: 0, rx: .4 }); b.tor(0, 1.4, .675, .018, .005, '#ffffff', { rx: .4 }); }
+  for (let i = 0; i < 5; i++) b.sph(0, .88 - i * .09, -.5 - i * .035, .05 - i * .004, .07, .045, mc(i + 2), { rx: -.4 });
+  b.rbox(0, 1.0, .0, .36, .06, .34, '#b05a8a'); b.rbox(0, 1.04, .0, .3, .04, .26, '#ff8fc7'); b.rbox(0, 1.06, -.12, .12, .06, .06, '#b05a8a');
+  for (const s2 of [-1, 1]) { b.cyl(s2 * .19, .72, .05, .006, .26, '#5a3550'); b.tor(s2 * .19, .7, .05, .025, .006, '#c9c9d2', { rz: PI / 2 }); }
+  b.tor(0, 1.15, .82, .08, .008, '#5a3550', { rx: .9 }); b.cyl(0, 1.12, .73, .006, .32, '#5a3550', { rx: -1.4 });
+  if (withLegs) for (const L of HLEGS) legOfHorse(b, h, L);
+  b.hq = false; return b;
+}
+const HLEGS = [[-.1, .3], [.1, .3], [-.1, -.32], [.1, -.32]];
+function legOfHorse(b, h, L) { const c = h[1], x = L[0], z = L[1]; b.hq = true; b.cyl(x, .1, z, .045, .65, c, { rt: 1.35 }); b.cyl(x, .02, z, .048, .1, shade(c, .85)); b.cyl(x, 0, z, .052, .035, '#3d3030'); if (h[2] !== 'rainbow' && h[1] !== '#f4f1ea') b.cyl(x, .1, z, .047, .07, '#ffffff'); }
+const horseCache = {};
+function horseParts(i) { if (horseCache[i]) return horseCache[i]; const h = HORSES[i]; return horseCache[i] = { body: mkB(horseGeo(new Bld(), h, 0)), legs: HLEGS.map(L => { const b = new Bld(); legOfHorse(b, h, L); return mkB(b); }) }; }
+function drawHorse(i, base, ph, amp) { const P = horseParts(i); dm(P.body.o, base); P.legs.forEach((L, k) => dm(L.o, mul(base, pivX(.74, Math.sin(ph + (k === 0 || k === 3 ? 0 : PI)) * amp)))); }
+function buildBeach() {
+  let b = new Bld();
+  b.quad(-30, -2, 30, 12, 0, '#f3dfb0'); b.quad(-30, -3.2, 30, -2, -.02, '#e2c88f');
+  b.quad(-60, -6, 60, -3.2, -.5, '#c9d8b0'); b.quad(-80, -80, 80, -6, -.9, '#2f8fbf'); b.quad(-80, -80, 80, -2.6, -.06, '#3fb6e6', { a: .72 }); b.quad(-30, -3.4, 30, -2.6, -.05, '#bfeaf6', { a: .55 });
+  for (const q of [[-4, 1], [4.6, 2.6], [-6.5, 3.6], [7, .8]]) { const x = q[0], z = q[1]; b.cyl(x, 0, z, .12, 2.6, '#b07a52', { rt: .6, rz: .15 }); for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2; b.sph(x + .38 + Math.sin(a) * .55, 2.62, z + Math.cos(a) * .55, .6, .08, .16, '#4fb85f', { ry: a, rz: Math.sin(a) * .3 }); } for (let k = 0; k < 3; k++) b.sph(x + .32 + k * .05, 2.45, z + (k - 1) * .08, .07, .07, .07, '#8a5a2a'); }
+  b.cyl(1.9, 0, 1.2, .03, 1.9, '#ffffff'); for (let k = 0; k < 8; k++) b.cyl(1.9, 1.6, 1.2, 1.1, .4, k % 2 ? '#ffffff' : '#ff6b8a', { rt: 0, ry: k * PI / 4, a: 1 });
+  b.rbox(1.2, 0, 2.2, .8, .02, 1.5, '#ff8fc7'); for (let k = 0; k < 4; k++) b.box(1.2, .02, 1.6 + k * .4, .8, .004, .08, '#ffffff'); b.rbox(2.3, 0, 2.3, .8, .02, 1.5, '#7cc4ff'); for (let k = 0; k < 4; k++) b.box(2.3, .02, 1.7 + k * .4, .8, .004, .08, '#ffe066');
+  b.cyl(-1.2, 0, 1.6, .12, .2, '#ff5c5c', { rb: .8 }); b.tor(-1.2, .2, 1.6, .12, .012, '#ffd23f'); b.box(-1.0, 0, 1.7, .04, .35, .02, '#ffd23f', { rz: -.3 });
+  for (let i = 0; i < 14; i++) { const x = -6 + (i * 37 % 120) / 10, z = -1.6 + (i * 13 % 30) / 10; b.sph(x, .01, z, .05, .02, .04, ['#ffd1e8', '#ffffff', '#ffe0b8', '#d7c2ff'][i % 4], { ry: i }); }
+  for (const q of [[-7, -2.8, .6], [-5.6, -2.6, .35], [6, -2.4, .5]]) b.sph(q[0], 0, q[1], q[2], q[2] * .6, q[2] * .8, '#a8a0a0');
+  for (let z = -1; z > -7.5; z -= .5) b.box(5, .2, z, 1.2, .06, .46, z % 1 ? '#c99a72' : '#b98a62'); for (let z = -1; z > -8; z -= 1.5) for (const x of [4.45, 5.55]) b.cyl(x, -.8, z, .07, 1.05, '#8a6a4a');
+  beachMesh = mkB(b);
+  b = new Bld(); b.box(0, 0, 0, 60, .015, .12, '#ffffff', { a: .7 }); foamMesh = mkB(b);
+  b = new Bld(); b.rbox(0, 0, 0, .7, .25, 1.6, '#ffffff'); b.rbox(0, .2, 0, .72, .06, 1.62, '#3aa8e0'); b.cyl(0, .25, -.1, .025, 1.6, '#c99a72'); b.prism(.02, .45, -.1, .02, 1.3, .9, '#ff8fc7', { ry: PI / 2 }); boatMesh = mkB(b).o;
+  b = new Bld(); b.hq = true; b.sph(0, .08, 0, .14, .07, .11, '#ff5c5c'); for (const s2 of [-1, 1]) { b.sph(s2 * .17, .11, .08, .05, .035, .035, '#ff5c5c'); b.cyl(s2 * .06, .12, .06, .01, .06, '#ff5c5c'); b.sph(s2 * .06, .18, .06, .02, .02, .02, '#ffffff'); b.sph(s2 * .06, .185, .075, .01, .01, .006, '#1a1014'); for (let k = 0; k < 3; k++) b.cyl(s2 * (.1 + k * .03), .02, -.03 + k * .04, .01, .09, '#ff5c5c', { rz: s2 * 1.1 }); } b.tor(0, .1, .1, .03, .006, '#5a1a1a', { rx: PI / 2, a0: .3, a1: PI - .3 }); crabMesh = mkB(b).o;
+  b = new Bld(); b.sph(0, .18, 0, .18, .18, .18, '#ffffff'); for (let k = 0; k < 3; k++) b.band(0, .18, 0, .182, .182, .182, -PI / 2, PI / 2, ['#ff5c5c', '#ffd23f', '#7cc4ff'][k], { ry: k * 2.1, a: 1 }); beachBall = mkB(b).o;
+  castleMeshes = [];
+  const st = [b2 => { b2.rbox(0, 0, 0, .8, .28, .8, '#e8cc90'); }, b2 => { for (const q of [[-.32, -.32], [.32, -.32], [-.32, .32], [.32, .32]]) b2.cyl(q[0], .26, q[1], .12, .3, '#e8cc90'); }, b2 => { b2.rbox(0, .26, 0, .4, .35, .4, '#e2c486'); for (const q of [[-.32, -.32], [.32, -.32], [-.32, .32], [.32, .32]]) b2.cyl(q[0], .56, q[1], .13, .14, '#e2c486', { rt: 0 }); b2.box(0, .02, .41, .16, .18, .01, '#c9a870'); }, b2 => { b2.cyl(0, .6, 0, .12, .25, '#e8cc90', { rt: .3 }); b2.cyl(0, .85, 0, .01, .25, '#ffffff'); b2.box(.06, 1.0, 0, .12, .08, .01, '#ff5c9a'); for (let k = 0; k < 5; k++) b2.sph(Math.sin(k * 1.3) * .45, .02, .5 + Math.cos(k) * .1, .03, .02, .025, ['#ffd1e8', '#ffffff'][k % 2]); }];
+  for (const f of st) { const b2 = new Bld(); f(b2); castleMeshes.push(mkB(b2).o); }
+}
+function fakeEater(id, t0) { return { eat: { id, t0 } }; }
+function renderBeach(t, trans) {
+  if (!beachMesh) buildBeach(); dm(beachMesh.o); trans.push([beachMesh.t]);
+  const h = ctrlHome(), me = S.grid[h] && S.grid[h].f, tt = t - beachT0, sw = Math.sin(tt * 4);
+  for (let k = 0; k < 4; k++) { const q = (t * .25 + k / 4) % 1; trans.push([foamMesh.t, mtx(0, -.03, -2.2 - q * 3.5, 0, 1, 1, 1 + q)]); }
+  dm(boatMesh, mul(mtx(-6, -.65 + Math.sin(t * 1.3) * .05, -8, .6, 1), pivX(0, Math.sin(t * 1.1) * .06)));
+  dm(crabMesh, mtx(3 + Math.sin(t * .8) * 1.2, 0, .3, PI / 2 * 0 + Math.cos(t * .8) * .2, 1));
+  dm(beachBall, mtx(-3, Math.abs(Math.sin(t * 2.5)) * .25, 2.4, t, 1));
+  const stage = beachAct === 'castle' ? Math.min(4, 1 + Math.floor(tt / 1.6)) : castleStage; if (beachAct === 'castle') castleStage = Math.max(castleStage, stage);
+  for (let k = 0; k < castleStage; k++) dm(castleMeshes[k], mtx(-1.9, 0, .9, 0, 1));
+  if (castleStage >= 4 && !castleDone) { castleDone = true; S.coins += 3; updateUI(); save(); sfx.fanfare(); floatText('+3 🏰', -1.9, 1.4, .9); toast('🏰 What an amazing sandcastle!'); }
+  if (me) {
+    if (beachAct === 'swim') { const w = .35, x = 3 * Math.sin(w * tt), z = -4.6 + .9 * Math.cos(w * tt), ry = Math.atan2(Math.cos(w * tt) * 3, -Math.sin(w * tt) * .9); drawPerson(me, mul(mtx(x, -.38, z, ry, 1), pivX(.4, 1.05)), sw * .25, -sw * .25, sw * 1.6 - 1.2, -sw * 1.6 - 1.2); }
+    else if (beachAct === 'splash') { drawPerson(me, mtx(0, -.15 + Math.abs(Math.sin(tt * 3)) * .08, -2.6, PI, 1), 0, 0, -2.6 + sw * .4, -2.6 - sw * .4); if (Math.floor(tt * 1.2) !== Math.floor((tt - .02) * 1.2)) burst(0, 0, -2.6, ['💦', '💧'], 5); }
+    else if (beachAct === 'castle') drawPerson(me, mtx(-1.9, -HIP + .06, 1.75, PI, 1), -PI / 2, -PI / 2, -1.1 + sw * .4, -1.1 - sw * .4);
+    else if (beachAct === 'sun') { drawPerson(me, mul(mtx(1.2, .05, 2.85, 0, 1), pivX(0, -PI / 2)), 0, 0, .2, .2); }
+    else if (beachAct === 'shells') { const x = 4 * Math.sin(tt * .25), dir = Math.cos(tt * .25) > 0 ? PI / 2 : -PI / 2, sw2 = Math.sin(tt * 8) * .45; drawPerson(me, mtx(x, 0, -1.5, dir, 1), sw2, -sw2, -sw2 * .7, sw2 * .7); if (Math.floor(tt / 2.5) !== Math.floor((tt - .02) / 2.5) && tt > 1) { if (shellCoins < 5) { shellCoins++; S.coins++; updateUI(); save(); floatText('+1 🐚', x, 1, -1.5); } else floatText('🐚', x, 1, -1.5); sfx.chime(); } }
+    else if (beachAct === 'icecream') { const base = mtx(2.6, 0, .4, 0, 1), k = (tt % 3.2); drawPerson(me, base, 0, 0, 0, -1.9 - Math.abs(Math.sin(k * PI / .8)) * .3); foodAt(fakeEater('icecone', beachT0 + Math.floor(tt / 3.2) * 3.2), base); }
+  }
+  const mine = S.pets.filter(p => p.owner === h);
+  mine.forEach((p, i) => dm(petMesh(p).o, mtx(.4 + i * .35, Math.abs(Math.sin(t * 3 + i)) * .03, 2.0 + i * .2, -.5, 1)));
+}
+function buildStables() {
+  let b = new Bld();
+  b.quad(-30, -30, 30, 30, 0, '#9ed48f'); b.cyl(0, 0, 0, 3.0, .012, '#e2c896');
+  for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2; if (Math.abs(Math.sin(a)) < .2 && Math.cos(a) > 0) continue; b.cyl(Math.sin(a) * 3.3, 0, Math.cos(a) * 3.3, .05, .8, '#ffffff'); }
+  for (const y of [.4, .7]) b.tor(0, y, 0, 3.3, .025, '#ffffff', { a0: .5, a1: PI * 2 - .5 });
+  b.box(1.8, .45, 0, .9, .06, .06, '#ff5c5c', { ry: PI / 2 }); for (let k = 0; k < 3; k++) b.box(1.8, .455, -.3 + k * .3, .065, .065, .12, '#ffffff', { ry: PI / 2 }); for (const x of [1.35, 2.25]) b.cyl(x, 0, 0, .04, .8, '#ffffff');
+  b.rbox(0, 0, -6, 7, 3.2, 2.4, '#e86a7a'); b.prism(0, 3.2, -6, 7.6, 1.8, 2.6, '#8a4a5a'); for (let i = 0; i < 4; i++) { const x = -2.4 + i * 1.6; b.rbox(x, 0, -4.78, 1.2, 1.5, .05, '#ffffff'); b.box(x, .05, -4.75, 1.05, 1.35, .02, '#c85a6a'); b.box(x, .7, -4.73, 1.5, .05, .02, '#ffffff', { rz: .9 }); }
+  b.rbox(0, 2.3, -4.78, 1.2, .8, .05, '#ffffff'); b.box(0, 2.35, -4.75, 1, .65, .02, '#ffe08a');
+  for (const q of [[-4.2, -3.6], [-3.4, -3.8], [-3.8, -3.2], [4, -3.5]]) { b.rbox(q[0], 0, q[1], .9, .5, .6, '#f3d27a'); for (let k = 0; k < 3; k++) b.box(q[0], .1 + k * .15, q[1] + .305, .88, .012, .01, '#d9b85e'); }
+  b.rbox(4, 0, -2.4, 1.2, .4, .4, '#c9c9d2'); b.box(4, .38, -2.4, 1.1, .02, .3, '#7cc4ff', { glow: 1 });
+  for (const q of [[-6, 3], [6.5, 2], [-7, -2], [7, -4]]) { b.cyl(q[0], 0, q[1], .15, 1.4, '#a87a52'); b.sph(q[0], 2.0, q[1], .9, .8, .9, '#6fc06f'); b.sph(q[0] + .4, 1.7, q[1] + .3, .6, .55, .6, '#78c878'); }
+  stableMesh = mkB(b);
+  b = new Bld(); b.hq = true; b.cyl(0, -.08, 0, .025, .16, '#ff8a3c', { rb: 0 }); for (let k = 0; k < 3; k++) b.sph((k - 1) * .015, .09, 0, .01, .04, .006, '#5fbf6f', { rz: (k - 1) * .4 }); carrotMesh = mkB(b).o;
+}
+function renderStables(t) {
+  if (!stableMesh) buildStables(); dm(stableMesh.o);
+  const hi = S.horse || 0, h = ctrlHome(), me = S.grid[h] && S.grid[h].f, tt = t - stableT0;
+  HORSES.forEach((x, i) => { if (i === hi || i > 3) return; const k = [-2.6, -1, 1, 2.6].filter((_, j) => j !== (hi < 4 ? hi : -1))[i < hi ? i : i - 1]; if (k !== undefined) drawHorse(i, mtx(k, 0, -4.3, 0, .9), t * .5 + i, 0); });
+  const riding = stableAct === 'ride' || stableAct === 'gallop' || stableAct === 'jump';
+  if (riding) {
+    const w = stableAct === 'ride' ? .35 : .8, th = w * tt, R = 2.2, x = R * Math.sin(th), z = R * Math.cos(th), ry = Math.atan2(Math.cos(th), -Math.sin(th));
+    let y = Math.abs(Math.sin(th * (stableAct === 'ride' ? 10 : 9))) * (stableAct === 'ride' ? .02 : .05), pitch = 0;
+    if (stableAct === 'jump') { const a = ((th % (PI * 2)) + PI * 2) % (PI * 2), d = a - PI / 2; if (Math.abs(d) < .35) { const k = (d + .35) / .7; y += Math.sin(k * PI) * .55; pitch = -Math.cos(k * PI) * .25; } }
+    const base = mul(mtx(x, y, z, ry, 1), pivX(.8, pitch)); drawHorse(hi, base, tt * (stableAct === 'ride' ? 6 : 11), stableAct === 'ride' ? .35 : .6);
+    if (me) drawPerson(me, mul(base, mtx(0, 1.03 - HIP * .9, -.02, 0, .9)), -1.1, -1.1, -.9, -.9);
+  } else {
+    const base = mtx(0, 0, .6, 0, 1); drawHorse(hi, base, 0, 0);
+    if (me) {
+      if (stableAct === 'feed') { const k = Math.min(1, tt / 2.5); drawPerson(me, mtx(.55, 0, 1.55, -.6, 1), 0, 0, 0, -1.5); if (k < 1) dm(carrotMesh, mtx(.32, 1.0, 1.42 - k * .1, 0, (1 - k * .8) * 1.4)); if (tt > 2.5 && tt < 2.55) { sfx.chime(); burst(0, 1.4, 1.4, ['😋', '💖'], 6); } }
+      else if (stableAct === 'brush') { drawPerson(me, mtx(.75, 0, .6, -PI / 2, 1), 0, 0, 0, -1.3 + Math.sin(tt * 6) * .3); dm(brushMesh, mtx(.25, 1.0, .6 + Math.sin(tt * 6) * .25, 0, 2)); if (Math.floor(tt * 2) !== Math.floor((tt - .02) * 2)) burst(.2, 1, .6, ['✨'], 2); }
+      else drawPerson(me, mtx(.55, 0, 1.45, -.5, 1), 0, 0, 0, -1.6 + Math.sin(tt * 5) * .25);
+    }
+  }
 }
 function drawPerson(f, base, la, lb, aa, ab) { const m = friendParts(f); dm(m.body.o, base); dm(m.legs[0].o, mul(base, pivX(HIP, la))); dm(m.legs[1].o, mul(base, pivX(HIP, lb))); dm(m.arms[0].o, mul(base, pivX(SHO, aa))); dm(m.arms[1].o, mul(base, pivX(SHO, ab))); }
 function renderPool(t) {
@@ -1259,7 +1379,7 @@ function fitDist(span) { return span / (2 * TANH * Math.min(W / H, 1.25)) * 1.15
 function resetCam() {
   if (mode === 'town') { if (S.view === 'walk') { const p = playerActor(); if (p) { cam.x = p.x; cam.z = p.z; } } else { const d = Math.max(8, Math.min(17, fitDist(9.5))); CAMS.town.dist = CAMS.town.distT = d; } }
   if (mode === 'room') { const d = S.view === 'walk' ? 5 : Math.max(6, Math.min(12, fitDist(6.5))); Object.assign(CAMS.room, { dist: d, distT: d, yaw: .55, yawT: .55, x: 3, z: 3.2, pitch: S.view === 'walk' ? .6 : .68 }); }
-  if (STUDIO[mode]) { const base = { dress: 2.2, makeup: .85, cook: 2.7, fashion: 2.2, craft: .9, pool: 7.5, pet: 1.9, petshop: 2.2 }[mode], a = W / H, d = base * (a < .8 ? 1.35 : 1); cam.dist = cam.distT = d; cam.yaw = cam.yawT = 0; }
+  if (STUDIO[mode]) { const base = { beach: 7.5, stables: 8, dress: 2.2, makeup: .85, cook: 2.7, fashion: 2.2, craft: .9, pool: 7.5, pet: 1.9, petshop: 2.2 }[mode], a = W / H, d = base * (a < .8 ? 1.35 : 1); cam.dist = cam.distT = d; cam.yaw = cam.yawT = 0; }
 }
 window.addEventListener('resize', resize);
 const ptrs = new Map(); let drag = null, pinch = null;
@@ -1286,7 +1406,7 @@ cvs.addEventListener('pointermove', e => {
   if (drag.moved) {
     drag.lx = e.clientX; drag.ly = e.clientY;
     if (drag.ch) { const a = drag.ch; if (S.ctrl !== a.home) { S.ctrl = a.home; save(); } if (a.sit) { const fn = walkFn(), q = spotNear(Math.floor(a.x), Math.floor(a.z), fn, mode === 'room' ? RN : COLS); a.x = q[0] + .5; a.z = q[1] + .5; a.sit = null; } a.path = null; a.sitTarget = null; a.eat = null; const r = cvs.getBoundingClientRect(), R = rayAt(e.clientX - r.left, e.clientY - r.top); if (R.d[1] < -.01) { const t = -R.o[1] / R.d[1]; a.dragTo = [R.o[0] + R.d[0] * t, R.o[2] + R.d[2] * t]; } return; }
-    if (mode === 'pool') { cam.yaw -= dx * .008; cam.yawT = cam.yaw; return; }
+    if (mode === 'pool' || mode === 'beach' || mode === 'stables') { cam.yaw -= dx * .008; cam.yawT = cam.yaw; return; }
     if (STUDIO[mode]) { spin += dx * .012; return; }
     if (mode === 'town' && S.view === 'walk') { cam.yaw -= dx * .008; cam.yawT = cam.yaw; cam.pitch = Math.max(.12, Math.min(1.1, cam.pitch + dy * .004)); return; }
     const k = 2 * cam.dist * TANH / H, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), sp = Math.sin(cam.pitch);
@@ -1585,15 +1705,16 @@ function saveNeck() { if (!S.beads.length) { toast('Add some beads first! 📿')
 // ===================== mode switching =====================
 function setMode(m) {
   mode = m; cam = CAMS[m];
-  stage.classList.toggle('indoor', m === 'room'); stage.classList.toggle('studio', !!STUDIO[m]);
+  stage.classList.toggle('indoor', m === 'room'); stage.classList.toggle('studio', !!STUDIO[m] && !OUTDOOR[m]); stage.classList.toggle('outdoor', !!OUTDOOR[m]);
   $('backBtn').classList.toggle('hide', m === 'town');
   $('backBtn').textContent = (m === 'dress' || m === 'makeup' || m === 'pet') ? '✅ Done' : '🚪 Go outside';
   $('camBtns').classList.toggle('hide', !!STUDIO[m]);
-  tab = { town: 'play', room: 'play', dress: 'hair', makeup: 'lips', cook: 'base', fashion: 'type', craft: 'round', pool: 'acts', pet: 'care', petshop: 'kind' }[m]; $('needs').classList.toggle('hide', m !== 'pet'); if (m === 'pool') { poolAct = 'swim'; poolT0 = performance.now() / 1000; } tool = 'play'; spin = 0;
+  tab = { town: 'play', room: 'play', dress: 'hair', makeup: 'lips', cook: 'base', fashion: 'type', craft: 'round', pool: 'acts', pet: 'care', petshop: 'kind', beach: 'acts', stables: 'acts' }[m]; if (m === 'beach') { beachAct = 'swim'; beachT0 = performance.now() / 1000; castleStage = 0; castleDone = false; shellCoins = 0; } if (m === 'stables') { stableAct = 'ride'; stableT0 = performance.now() / 1000; } $('needs').classList.toggle('hide', m !== 'pet'); if (m === 'pool') { poolAct = 'swim'; poolT0 = performance.now() / 1000; } tool = 'play'; spin = 0;
   resetCam(); studioChip(); buildTabs(); refreshItems(); updateUI();
 }
 function enterRoom(i) { const v = S.grid[i]; if (!v || !(ITEM[v.id].home || ITEM[v.id].shop || ITEM[v.id].room)) return; sfx.door(); roomIdx = i; floorIdx = 0; roomDirty = true; setMode('room'); syncActors(); toast(v.f ? (v.mine ? '🏠 Welcome home! Tap the mirror table for makeup 💄' : '🏠 Welcome to ' + v.f.name + "'s house!") : v.id === 'school' ? '🏫 Welcome to school! Sit at a desk, then tap the whiteboard for a lesson ✏️' : '🛍️ Welcome to ' + ITEM[v.id].name + '!'); }
-function enterPlace(p) { sfx.door(); clearActors(); setMode(p); toast({ cook: '🍳 Make a yummy treat, then tap Bake!', fashion: '👗 Design clothes, then save them!', craft: '📿 Tap beads to make a necklace!', pool: '🏊 Pick something fun to do!', petshop: '🐾 Pick a pet to adopt!' }[p]); }
+function enterPlace(p) {
+  if (p === 'beach') { const tv = $('travel'); tv.textContent = '🚌💨  Off to the beach…'; tv.classList.remove('hide'); sfx.door(); clearActors(); setTimeout(() => { tv.classList.add('hide'); setMode('beach'); toast('🏖️ Welcome to the beach! Pick something fun to do'); sfx.fanfare(); }, 1300); return; } sfx.door(); clearActors(); setMode(p); toast({ cook: '🍳 Make a yummy treat, then tap Bake!', fashion: '👗 Design clothes, then save them!', craft: '📿 Tap beads to make a necklace!', pool: '🏊 Pick something fun to do!', petshop: '🐾 Pick a pet to adopt!', stables: '🐴 Welcome to the stables!' }[p]); }
 function openFriend(i, m) { fIdx = i; backTo = mode; clearActors(); setMode(m); sfx.chime(); }
 function goBack() {
   save();
@@ -1613,6 +1734,8 @@ const TABS = {
   fashion: [['type', '👕 Clothes'], ['oc', '🎨 Top colour'], ['bc', '👖 Bottoms'], ['pat', '🌟 Pattern'], ['pc', '🌈 Pattern colour'], ['mine', '💾 My designs']],
   craft: [['round', '⚪ Beads'], ['heart', '💗 Hearts'], ['star', '⭐ Stars']],
   pool: [['acts', '🏊 What to do']],
+  beach: [['acts', '🏖️ What to do']],
+  stables: [['acts', '🐴 What to do'], ['horse', '🐎 Pick a horse']],
   pet: [['care', '💖 Look after'], ['acc', '🎀 Accessories'], ['pname', '✏️ Name']],
   petshop: [['kind', '🐾 Pick a pet'], ['pcol', '🎨 Colour']],
 };
@@ -1745,6 +1868,12 @@ function refreshItems() {
     if (tab === 'mine') { if (!S.designs.length) return hint('💾 Tap “Save design” to keep your clothes here!'); S.designs.slice().reverse().forEach(x => add(itemBtn(thumb('d' + fKey(mannequin(x)), b => friendGeo(b, mannequin(x)), 1), 'Design', null, false, false, () => { S.design = Object.assign({}, x); changed(); }))); }
     return;
   }
+  if (mode === 'beach') { [['swim', '🏊 Swim in the sea'], ['splash', '🌊 Splash'], ['castle', '🏰 Sandcastle'], ['sun', '😎 Sunbathe'], ['shells', '🐚 Find shells'], ['icecream', '🍦 Ice cream']].forEach(o => add(optBtn(o[1], beachAct === o[0], () => { beachAct = o[0]; beachT0 = performance.now() / 1000; refreshItems(); if (o[0] === 'icecream') sfx.pop(); }))); return; }
+  if (mode === 'stables') {
+    if (tab === 'acts') [['ride', '🐎 Ride'], ['gallop', '🏇 Gallop'], ['jump', '🚧 Jump'], ['feed', '🥕 Feed'], ['brush', '🪮 Brush'], ['pat', '💖 Pat']].forEach(o => add(optBtn(o[1], stableAct === o[0], () => { stableAct = o[0]; stableT0 = performance.now() / 1000; refreshItems(); sfx.click(); if (o[0] === 'pat') burst(0, 1.5, 1.2, ['💖', '💕'], 8); if (o[0] === 'feed') sfx.pop(); })));
+    if (tab === 'horse') HORSES.forEach((h, i) => add(itemBtn(thumb('h' + i, b => { b.at(0, 0, 0, 0, .75); horseGeo(b, h, 1); }, 1.2), h[0], null, (S.horse || 0) === i, false, () => { S.horse = i; save(); changed(); })));
+    return;
+  }
   if (mode === 'petshop') {
     if (tab === 'kind') PET_KINDS.forEach(o => add(itemBtn(thumb('p' + o[0] + shopPet.color, b => { b.at(0, 0, 0, 0, 2.6); petGeo(b, { kind: o[0], color: shopPet.color }); }, .9), o[1].split(' ')[1], null, shopPet.kind === o[0], false, () => { shopPet.kind = o[0]; changed(); })));
     if (tab === 'pcol') PET_COLS.forEach(c => add(swatch(c, shopPet.color === c, () => { shopPet.color = c; changed(); })));
@@ -1769,7 +1898,7 @@ function updateUI() {
   let where = '🌸 Kawaii World 🌸';
   if (mode === 'room') { const v = S.grid[roomIdx]; where = (v.id === 'school' ? '🏫 School' : !v.f ? '🛍️ ' + ITEM[v.id].name : v.mine ? '🏠 My House' : '🏠 ' + v.f.name + "'s House") + (hasLift() ? ' · Floor ' + (floorIdx + 1) : ''); }
   if (mode === 'dress') where = '👗 ' + S.grid[fIdx].f.name; if (mode === 'makeup') where = '💄 ' + S.grid[fIdx].f.name;
-  if (mode === 'pool') where = '🏊 Pool & Spa'; if (mode === 'petshop') where = '🐾 Pet Shop'; if (mode === 'pet' && S.pets[petIdx]) where = '🐾 ' + S.pets[petIdx].name; if (mode === 'cook') where = '🍳 Kitchen'; if (mode === 'fashion') where = '👗 Fashion Studio'; if (mode === 'craft') where = '📿 Craft Corner';
+  if (mode === 'pool') where = '🏊 Pool & Spa'; if (mode === 'beach') where = '🏖️ The Beach'; if (mode === 'stables') where = '🐴 Stables'; if (mode === 'petshop') where = '🐾 Pet Shop'; if (mode === 'pet' && S.pets[petIdx]) where = '🐾 ' + S.pets[petIdx].name; if (mode === 'cook') where = '🍳 Kitchen'; if (mode === 'fashion') where = '👗 Fashion Studio'; if (mode === 'craft') where = '📿 Craft Corner';
   $('where').textContent = where;
   document.querySelectorAll('#items .item .cost').forEach(c => c.parentNode.classList.toggle('poor', S.coins < parseInt(c.textContent, 10)));
 }
@@ -1865,13 +1994,17 @@ function render(t, dt) {
         }
         const M = mul(mtx(0, y, 0, ry, 2.4), pivX(0, tilt)); dm(m.o, M);
       }
+    } else if (mode === 'beach') {
+      gl.uniform3fv(U.fogC, [.86, .93, 1]); gl.uniform2f(U.fog, 14, 60); renderBeach(t, trans);
+    } else if (mode === 'stables') {
+      gl.uniform3fv(U.fogC, [.86, .93, 1]); gl.uniform2f(U.fog, 14, 50); renderStables(t);
     } else if (mode === 'pool') {
       trans.push(renderPool(t));
     } else if (mode === 'craft') {
       dm(craftBg.o); trans.push([craftBg.t]); const m = friendMesh(mannequin({ outfit: 'none', neck: S.beads })), M = mtx(0, .5, 0, spin, 1.1); dm(m.o, M); trans.push([m.t, M]);
     }
   }
-  { const list = REC; REC = null; const tg = mode === 'room' ? [3, 0, 3] : STUDIO[mode] ? [0, 0, 0] : [cam.x, 0, cam.z], ext = mode === 'room' ? 5 : mode === 'pool' ? 6.5 : STUDIO[mode] ? 3.5 : 7.5;
+  { const list = REC; REC = null; const tg = mode === 'room' ? [3, 0, 3] : mode === 'beach' ? [0, 0, -.5] : STUDIO[mode] ? [0, 0, 0] : [cam.x, 0, cam.z], ext = mode === 'room' ? 5 : (mode === 'pool' || mode === 'beach' || mode === 'stables') ? 7 : STUDIO[mode] ? 3.5 : 7.5;
     shadowPass(list, tg, ext); gl.clearColor(0, 0, 0, 0); gl.disable(gl.BLEND); for (const it of list) dm(it[0], it[1]); }
   gl.enable(gl.BLEND); gl.depthMask(false);
   for (const tr of trans) { if (!tr[0]) continue; const u = unl.has(tr[0]); if (u) gl.uniform1f(U.unlit, 1); dm(tr[0], tr[1]); if (u) gl.uniform1f(U.unlit, 0); }
@@ -1894,7 +2027,7 @@ function loop(now) {
 // ===================== start =====================
 S = load();
 if (gl) { initGL(); resize(); buildStatic(); setView2('walk'); setMode('town'); syncActors(); resetCam(); requestAnimationFrame(loop); }
-window.__kw = { dragTo: (x, z) => { const a = playerActor(); if (a) a.dragTo = [x, z]; }, startLesson, answerFirst: () => { const b = document.querySelector('#lsA button'); if (b) b.click(); }, openMenu, eatFood, openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
+window.__kw = { beachDo: a => { beachAct = a; beachT0 = performance.now() / 1000; }, stableDo: a => { stableAct = a; stableT0 = performance.now() / 1000; }, dragTo: (x, z) => { const a = playerActor(); if (a) a.dragTo = [x, z]; }, startLesson, answerFirst: () => { const b = document.querySelector('#lsA button'); if (b) b.click(); }, openMenu, eatFood, openPet, careAct, adoptPet, goSit, rideLift, room: () => room(), playerActor, joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
 }
 </script>
 </body>
