@@ -35,6 +35,10 @@ button:active{transform:scale(.94)}
 #camBtns button{width:50px;height:50px;border-radius:50%;border:3px solid var(--soft);background:rgba(255,255,255,.92);font-size:24px;font-weight:bold;color:var(--ink);padding:0;cursor:pointer}
 #chip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;z-index:3;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 130px)}
 .hide{display:none!important}
+#joy{position:absolute;left:14px;bottom:14px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.55);border:4px solid rgba(255,143,199,.85);z-index:3;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ffb3d9);border:3px solid #e2559f;box-shadow:0 3px 0 #e2559f66;pointer-events:none}
+@media (max-width:700px){#chip{bottom:160px;max-width:calc(100% - 20px)}}
+@media (max-height:520px){#joy{width:100px;height:100px}#knob{width:46px;height:46px;margin:-23px 0 0 -23px}#chip{bottom:8px;left:auto;right:120px;transform:none;max-width:40%}}
 #bottom{background:linear-gradient(#ffeef7,#fff);box-shadow:0 -2px 10px #e2559f30;z-index:2;padding:8px 8px 10px}
 #tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
 #tabs::-webkit-scrollbar,#items::-webkit-scrollbar{display:none}
@@ -99,7 +103,8 @@ button:active{transform:scale(.94)}
   <div id="stage">
     <canvas id="c"></canvas><div id="fx"></div><div id="toast"></div>
     <button class="sbtn hide" id="backBtn">🚪 Go outside</button>
-    <div id="camBtns"><button id="rotL" aria-label="Turn left">↺</button><button id="rotR" aria-label="Turn right">↻</button><button id="zIn" aria-label="Zoom in">＋</button><button id="zOut" aria-label="Zoom out">－</button></div>
+    <div id="camBtns"><button id="rotL" aria-label="Turn left">↺</button><button id="rotR" aria-label="Turn right">↻</button><button id="zIn" aria-label="Zoom in">＋</button><button id="zOut" aria-label="Zoom out">－</button><button id="viewBtn" aria-label="Change view" style="grid-column:span 2;width:auto;border-radius:999px;font-size:18px">🗺️ Map</button></div>
+    <div id="joy"><div id="knob"></div></div>
     <div id="chip" class="hide"></div>
   </div>
   <div id="bottom"><div id="tabs"></div><div id="items"></div></div>
@@ -582,10 +587,11 @@ function freshState() {
   put(7, 6, 'house_mint', { f: newFriend(new Set(['Thea'])) });
   put(6, 8, 'kitchen'); put(8, 6, 'studio');
   put(3, 4, 'tree'); put(8, 4, 'sakura'); put(4, 8, 'flowers'); put(7, 8, 'bench'); put(6, 5, 'lamp'); put(2, 6, 'bush');
-  return { v: 2, coins: 50, grid: g, muted: false, played: false, designs: [], necks: [], cook: { base: 'cupcake', frost: '#ff9ccf', tops: ['sprinkles', 'cherry'] }, design: { outfit: 'dress', oc: '#ff8fc7', pat: 'dots', pc: '#ffffff' }, beads: [['round', '#ff8fc7'], ['heart', '#ff5c9a'], ['round', '#ff8fc7']], baked: 0 };
+  return { v: 2, view: 'walk', ctrl: 6 * COLS + 4, coins: 50, grid: g, muted: false, played: false, designs: [], necks: [], cook: { base: 'cupcake', frost: '#ff9ccf', tops: ['sprinkles', 'cherry'] }, design: { outfit: 'dress', oc: '#ff8fc7', pat: 'dots', pc: '#ffffff' }, beads: [['round', '#ff8fc7'], ['heart', '#ff5c9a'], ['round', '#ff8fc7']], baked: 0 };
 }
 function fixState(d) {
   const f = freshState(); for (const k of ['designs', 'necks', 'cook', 'design', 'beads', 'baked']) if (d[k] === undefined) d[k] = f[k];
+  if (d.view === undefined) d.view = 'walk'; if (d.ctrl === undefined) d.ctrl = d.grid.findIndex(c => c && c.mine);
   d.grid = d.grid.map(c => c && ITEM[c.id] ? c : null); return d;
 }
 function load() {
@@ -760,10 +766,11 @@ function syncActors() {
 }
 function unstick() { const fn = walkFn(), n = mode === 'room' ? RN : COLS; for (const a of actors) { const c = Math.floor(a.x), r = Math.floor(a.z); if (!fn(c, r)) { const p = spotNear(c, r, fn, n); a.x = p[0] + .5; a.z = p[1] + .5; a.tx = p[0]; a.tz = p[1]; } else if (!fn(a.tx, a.tz)) { a.tx = c; a.tz = r; } } }
 function updateActors(dt) {
-  const fn = walkFn();
+  const fn = walkFn(), P = playerActor();
   for (const a of actors) {
     if (a.jumpV || a.jumpH > 0) { a.jumpH += a.jumpV * dt; a.jumpV -= 9 * dt; if (a.jumpH <= 0) { a.jumpH = 0; a.jumpV = 0; } }
     if (a.sayT > 0) a.sayT -= dt; else { a.nextSay -= dt; if (a.nextSay <= 0) { a.nextSay = 8 + Math.random() * 14; if (Math.random() < .5) { a.say = rnd(LINES); a.sayT = 2.5; } } }
+    if (a === P) { movePlayer(a, dt, fn); continue; }
     const gx = a.tx + .5, gz = a.tz + .5, dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz);
     const turn = (to, k) => { let dy = to - a.ry; while (dy > PI) dy -= PI * 2; while (dy < -PI) dy += PI * 2; a.ry += dy * Math.min(1, dt * k); };
     if (d > .01) { const sp = .9 * dt; a.moving = true; turn(Math.atan2(dx, dz), 10); if (d <= sp) { a.x = gx; a.z = gz; } else { a.x += dx / d * sp; a.z += dz / d * sp; } }
@@ -782,7 +789,7 @@ const fScale = () => mode === 'room' ? .72 : .5;
 function resize() { const r = stage.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(1, r.width); H = Math.max(1, r.height); cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR); if (gl) gl.viewport(0, 0, cvs.width, cvs.height); }
 function fitDist(span) { return span / (2 * TANH * Math.min(W / H, 1.25)) * 1.15; }
 function resetCam() {
-  if (mode === 'town') { const d = Math.max(8, Math.min(17, fitDist(9.5))); CAMS.town.dist = CAMS.town.distT = d; }
+  if (mode === 'town') { if (S.view === 'walk') { const p = playerActor(); if (p) { cam.x = p.x; cam.z = p.z; } } else { const d = Math.max(8, Math.min(17, fitDist(9.5))); CAMS.town.dist = CAMS.town.distT = d; } }
   if (mode === 'room') { const d = Math.max(6, Math.min(12, fitDist(6.5))); Object.assign(CAMS.room, { dist: d, distT: d, yaw: .55, yawT: .55, x: 3, z: 3.2 }); }
   if (STUDIO[mode]) { const base = { dress: 3.4, makeup: 1.75, cook: 2.7, fashion: 3.4, craft: 2.2 }[mode], a = W / H, d = base * (a < .8 ? 1.35 : 1); cam.dist = cam.distT = d; cam.yaw = cam.yawT = 0; }
 }
@@ -808,6 +815,7 @@ cvs.addEventListener('pointermove', e => {
   if (drag.moved) {
     drag.lx = e.clientX; drag.ly = e.clientY;
     if (STUDIO[mode]) { spin += dx * .012; return; }
+    if (mode === 'town' && S.view === 'walk') { cam.yaw -= dx * .008; cam.yawT = cam.yaw; cam.pitch = Math.max(.12, Math.min(1.1, cam.pitch + dy * .004)); return; }
     const k = 2 * cam.dist * TANH / H, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), sp = Math.sin(cam.pitch);
     cam.x -= cy * dx * k + sy * dy * k / sp; cam.z -= -sy * dx * k + cy * dy * k / sp; clampCam();
   }
@@ -825,6 +833,56 @@ $('rotR').onclick = () => { audio(); sfx.click(); cam.yawT += PI / 4; };
 $('zIn').onclick = () => { audio(); sfx.click(); cam.distT = Math.max(cam.min, cam.distT * .8); };
 $('zOut').onclick = () => { audio(); sfx.click(); cam.distT = Math.min(cam.max, cam.distT * 1.25); };
 
+// ===================== you (the character you move) =====================
+const joy = { x: 0, y: 0, on: false, id: null }, keys = {};
+const J = $('joy'), K = $('knob');
+function joyMove(e) { const r = J.getBoundingClientRect(), R = r.width / 2 - 14; let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; } joy.x = dx / R; joy.y = dy / R; K.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+J.addEventListener('pointerdown', e => { e.stopPropagation(); audio(); joy.on = true; joy.id = e.pointerId; try { J.setPointerCapture(e.pointerId); } catch (_) { } joyMove(e); });
+J.addEventListener('pointermove', e => { if (joy.on && e.pointerId === joy.id) joyMove(e); });
+const joyEnd = e => { if (e.pointerId !== joy.id) return; joy.on = false; joy.x = joy.y = 0; K.style.transform = ''; };
+J.addEventListener('pointerup', joyEnd); J.addEventListener('pointercancel', joyEnd);
+const KEYMAP = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
+window.addEventListener('keydown', e => { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = 1; e.preventDefault(); } });
+window.addEventListener('keyup', e => { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = 0; });
+const mineIdx = () => S.grid.findIndex(c => c && c.mine);
+function ctrlHome() { if (mode === 'room') return roomIdx; const v = S.grid[S.ctrl]; if (!(v && ITEM[v.id].home)) S.ctrl = mineIdx(); return S.ctrl; }
+const playerActor = () => actors.find(a => a.home === ctrlHome());
+function okAt(x, z, fn) { for (const o of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) if (!fn(Math.floor(x + o[0]), Math.floor(z + o[1]))) return false; return true; }
+function findPath(sc, sr, tc, tr, fn, n) {
+  if (!fn(tc, tr)) return null; const key = (c, r) => r * n + c, start = key(sc, sr), prev = new Map([[start, -1]]), q = [[sc, sr]];
+  while (q.length) {
+    const cur = q.shift(), c = cur[0], r = cur[1];
+    if (c === tc && r === tr) { const p = []; let k = key(c, r); while (k !== start && k !== -1) { p.unshift([k % n, (k / n) | 0]); k = prev.get(k); } return p; }
+    for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c + d[0], y = r + d[1]; if (fn(x, y) && !prev.has(key(x, y))) { prev.set(key(x, y), key(c, r)); q.push([x, y]); } }
+  }
+  return null;
+}
+function movePlayer(a, dt, fn) {
+  const jx = joy.x + (keys.r || 0) - (keys.l || 0), jy = joy.y + (keys.d || 0) - (keys.u || 0);
+  let mx = 0, mz = 0;
+  if (Math.hypot(jx, jy) > .15) {
+    a.path = null; const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    mx = cy * jx + sy * jy; mz = -sy * jx + cy * jy; const l = Math.hypot(mx, mz) || 1, m = Math.min(1, Math.hypot(jx, jy)); mx = mx / l * m; mz = mz / l * m;
+  } else if (a.path && a.path.length) { const n = a.path[0], dx = n[0] + .5 - a.x, dz = n[1] + .5 - a.z, d = Math.hypot(dx, dz); if (d < .06) a.path.shift(); else { mx = dx / d; mz = dz / d; } }
+  const sp = 2.3 * dt;
+  if (mx || mz) {
+    const nx = a.x + mx * sp, nz = a.z + mz * sp; if (okAt(nx, a.z, fn)) a.x = nx; if (okAt(a.x, nz, fn)) a.z = nz;
+    a.moving = true; let dy = Math.atan2(mx, mz) - a.ry; while (dy > PI) dy -= PI * 2; while (dy < -PI) dy += PI * 2; a.ry += dy * Math.min(1, dt * 12);
+  } else a.moving = false;
+  a.tx = Math.floor(a.x); a.tz = Math.floor(a.z); a.wait = 1;
+}
+function walkTo(c, r) {
+  const a = playerActor(); if (!a) return false; const fn = walkFn(), n = mode === 'room' ? RN : COLS;
+  const p = findPath(Math.floor(a.x), Math.floor(a.z), c, r, fn, n); if (!p) return false; a.path = p; return true;
+}
+function setView2(v) {
+  S.view = v; const c = CAMS.town;
+  if (v === 'walk') Object.assign(c, { pitch: .4, dist: 4.8, distT: 4.6, min: 2.4, max: 10, y: .35 });
+  else { Object.assign(c, { pitch: .82, min: 5, max: 26, y: 0 }); const d = Math.max(8, Math.min(17, fitDist(9.5))); c.dist = c.distT = d; }
+  $('viewBtn').textContent = v === 'walk' ? '🗺️ Map' : '🚶 Walk'; save();
+}
+$('viewBtn').onclick = () => { audio(); sfx.click(); setView2(S.view === 'walk' ? 'map' : 'walk'); };
+
 // ===================== effects =====================
 function floatText(text, x, y, z, col) { const p = project(x, y, z), d = document.createElement('div'); d.className = 'fl'; d.textContent = text; d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px'; if (col) d.style.color = col; fxLayer.appendChild(d); setTimeout(() => d.remove(), 1300); }
 function burstXY(px, py, emo, n) { for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'sp'; d.textContent = Array.isArray(emo) ? rnd(emo) : emo; d.style.left = px + 'px'; d.style.top = py + 'px'; const a = Math.random() * PI * 2, r = 40 + Math.random() * 60; d.style.setProperty('--dx', Math.cos(a) * r + 'px'); d.style.setProperty('--dy', (Math.sin(a) * r - 40) + 'px'); fxLayer.appendChild(d); setTimeout(() => d.remove(), 950); } }
@@ -838,7 +896,7 @@ function setChip(btns, autoHide) {
   for (const b of btns) { const x = document.createElement('button'); x.className = 'sbtn' + (b[2] ? ' go' : ''); x.textContent = b[0]; x.onclick = () => { audio(); b[1](); }; el.appendChild(x); }
   el.classList.remove('hide'); if (autoHide) chipT = setTimeout(() => el.classList.add('hide'), 5000);
 }
-function friendChip(a) { const f = friendOf(a); if (!f) return; const L = [['👗 Dress up ' + f.name, () => { sfx.click(); openFriend(a.home, 'dress'); }]]; if (mode === 'town') L.push(['🏠 Visit', () => enterRoom(a.home)]); setChip(L, true); }
+function friendChip(a) { const f = friendOf(a); if (!f) return; const L = [['👗 Dress up ' + f.name, () => { sfx.click(); openFriend(a.home, 'dress'); }]]; if (mode === 'town') { L.push(['🏠 Visit', () => enterRoom(a.home)]); if (a.home !== S.ctrl) L.push(['🎮 Be ' + f.name, () => { S.ctrl = a.home; a.path = null; save(); sfx.fanfare(); toast('🎮 Now you are ' + f.name + '! Use the joystick'); setChip(null); }]); } setChip(L, true); }
 function studioChip() {
   if (mode === 'cook') setChip([['🔥 Bake it!', bake, 1]]);
   else if (mode === 'fashion') setChip([['💾 Save design', saveDesign, 1]]);
@@ -879,7 +937,7 @@ function tapTown(sx, sy) {
     townDirty = true; syncActors(); save(); refreshItems(); return;
   }
   if (!building) {
-    if (!v) { burst(cx, .1, cz, '✨', 3); sfx.click(); return; }
+    if (!v || ITEM[v.id].walk) { if (walkTo(c, r)) { burst(cx, .1, cz, '✨', 3); sfx.click(); return; } if (!v) { sfx.click(); return; } }
     const it = ITEM[v.id];
     if (it.shop) { if (shopReady(v)) collect(i); else { floatText('⏳ ' + Math.ceil((SHOP_TIME - (Date.now() - v.t)) / 1000) + 's', cx, 1.3, cz, '#7a4a68'); sfx.click(); } return; }
     if (it.home) { enterRoom(i); return; }
@@ -913,7 +971,7 @@ function tapRoom(sx, sy) {
     if (cur.id === 'vanity') { openFriend(roomIdx, 'makeup'); return; }
     cur.rot = ((cur.rot || 0) + 1) % 4; roomDirty = true; sfx.pop(); burst(cx, FURNI[cur.id].h, cz, '✨', 3); save(); return;
   }
-  sfx.click(); burst(cx, .05, cz, '✨', 3);
+  if (walkTo(c, r)) { sfx.click(); burst(cx, .05, cz, '✨', 3); } else sfx.click();
 }
 
 // ===================== places: cooking, fashion, crafts =====================
@@ -935,7 +993,7 @@ function setMode(m) {
   stage.classList.toggle('indoor', m === 'room'); stage.classList.toggle('studio', !!STUDIO[m]);
   $('backBtn').classList.toggle('hide', m === 'town');
   $('backBtn').textContent = (m === 'dress' || m === 'makeup') ? '✅ Done' : '🚪 Go outside';
-  $('camBtns').classList.toggle('hide', !!STUDIO[m]);
+  $('camBtns').classList.toggle('hide', !!STUDIO[m]); $('joy').classList.toggle('hide', !!STUDIO[m]); $('viewBtn').classList.toggle('hide', m !== 'town');
   tab = { town: 'play', room: 'play', dress: 'color', makeup: 'lips', cook: 'base', fashion: 'type', craft: 'round' }[m]; tool = 'play'; spin = 0;
   resetCam(); studioChip(); buildTabs(); refreshItems(); updateUI();
 }
@@ -1001,7 +1059,7 @@ function changed() { save(); refreshItems(); const p = project(0, .8, 0); burstX
 function refreshItems() {
   const el = $('items'); el.innerHTML = ''; const add = x => el.appendChild(x);
   if (mode === 'town') {
-    if (tab === 'play') return hint('🏠 Tap a house to go inside! 🪙 Tap gold coins on shops.<br>💖 Tap friends to say hi. Drag to move, pinch to zoom.');
+    if (tab === 'play') return hint('🕹️ Use the joystick (or tap the ground) to walk! 🏠 Tap a house to go in.<br>🪙 Tap gold coins on shops. 💖 Tap friends to say hi or play as them.');
     if (tab === 'erase') return hint('🧹 Tap something to tidy it away.<br>You get half its coins back!');
     if (tab === 'friends') {
       homeIdxs().forEach(i => {
@@ -1090,7 +1148,7 @@ $('menuBtn').onclick = () => { audio(); sfx.click(); $('menu').classList.remove(
 $('closeMenu').onclick = () => { sfx.click(); $('menu').classList.add('hide'); };
 $('newTown').onclick = () => {
   if (!newArmed) { newArmed = true; $('newTown').textContent = '⚠️ Tap again to start over'; sfx.bonk(); return; }
-  const muted = S.muted; S = freshState(); S.muted = muted; S.played = true; clearActors(); townDirty = true; setMode('town'); syncActors(); save();
+  const muted = S.muted; S = freshState(); S.muted = muted; S.played = true; clearActors(); townDirty = true; setView2('walk'); setMode('town'); syncActors(); resetCam(); save();
   $('menu').classList.add('hide'); toast('🌱 A brand new town!'); sfx.fanfare();
 };
 $('playBtn').onclick = () => {
@@ -1111,7 +1169,8 @@ function render(t, dt) {
   const trans = [], unl = new Set([discMesh]);
   if (mode === 'town') {
     if (townDirty) buildTown();
-    gl.uniform3fv(U.fogC, [.88, .94, 1]); gl.uniform2f(U.fog, cam.dist * 1.3, cam.dist * 3.2);
+    if (S.view === 'walk') { const p = playerActor(); if (p) { const k = Math.min(1, dt * 5); cam.x += (p.x - cam.x) * k; cam.z += (p.z - cam.z) * k; } gl.uniform3fv(U.fogC, [.82, .92, 1]); gl.uniform2f(U.fog, 9, 30); }
+    else { gl.uniform3fv(U.fogC, [.88, .94, 1]); gl.uniform2f(U.fog, cam.dist * 1.3, cam.dist * 3.2); }
     dm(groundMesh.o); dm(townMesh.o);
     S.grid.forEach((v, i) => {
       if (!v) return; const x = i % COLS + .5, z = ((i / COLS) | 0) + .5;
@@ -1120,7 +1179,8 @@ function render(t, dt) {
       if (v.id === 'fountain') for (let k = 0; k < 10; k++) { const p = (t * .8 + k / 10) % 1, a = k * 2.4; dm(dropMesh, mtx(x + Math.sin(a) * p * .3, .56 + Math.sin(p * PI) * .25 - p * .3, z + Math.cos(a) * p * .3, 0, 1)); }
       if (v.id === 'star') dm(starMesh, mtx(x, .7 + Math.sin(t * 2) * .04, z, t, 1));
     });
-    const s = fScale(); for (const a of actors) { const f = friendOf(a); if (f) { drawFriendAt(a, f, s, t); trans.push([discMesh, mtx(a.x, 0, a.z, 0, .17, 1, .15)]); } }
+    const s = fScale(), P = playerActor(); for (const a of actors) { const f = friendOf(a); if (f) { drawFriendAt(a, f, s, t); trans.push([discMesh, mtx(a.x, 0, a.z, 0, .17, 1, .15)]); } }
+    if (P) dm(starMesh, mtx(P.x, .72 + s * .2 + P.jumpH + Math.sin(t * 3) * .04, P.z, t * 2, .22));
     trans.push([townMesh.t]); if (ITEM[tool] || tool === 'erase') { trans.push([townGrid.t]); unl.add(townGrid.t); }
   } else if (mode === 'room') {
     if (roomDirty) buildRoom();
@@ -1167,8 +1227,8 @@ function loop(now) {
 
 // ===================== start =====================
 S = load();
-if (gl) { initGL(); resize(); buildStatic(); setMode('town'); syncActors(); requestAnimationFrame(loop); }
-window.__kw = { get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
+if (gl) { initGL(); resize(); buildStatic(); setView2(S.view || 'walk'); setMode('town'); syncActors(); resetCam(); requestAnimationFrame(loop); }
+window.__kw = { joy, walkTo, setView2, get S() { return S; }, get mode() { return mode; }, enterRoom, enterPlace, openFriend, goBack, setTab, tap, project: (x, y, z) => project(x, y, z), bake };
 }
 </script>
 </body>
