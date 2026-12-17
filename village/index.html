@@ -2559,7 +2559,7 @@ function pickTarget(u){
 function hurtBuilding(b, dmg){
   if (b.dead) return; b.hp -= dmg; b.hit = .12;
   if (b.hp <= 0){
-    b.dead = true; b.hp = 0; const [m,n] = center(b);
+    b.dead = true; b.hp = 0; const [m,n] = center(b); debris(m, n, b.s, b.t==='wall' ? 6 : 16);
     BT.fx.push({k:'boom', x:m, y:n, r:b.s*.8, t:0, d:.6}); sfx('boom');
     if (b.t!=='wall'){ const done = BT.bs.filter(x => x.dead && x.t!=='wall').length; BT.pct = Math.round(done/BT.total*100); }
     if (b.t==='hall') BT.hallDown = true;
@@ -3352,6 +3352,55 @@ async function friendRaid(text){
 async function copyMyCode(btn){
   let code = ''; try { code = await makeCode(S); } catch(e) {} if (!code) return;
   try { await navigator.clipboard.writeText(code); btn.textContent = '✅ Copied! Send it to a friend'; } catch(e) { const ta = $('#fr-code'); if (ta){ ta.value = code; ta.select(); } btn.textContent = 'Copy the code from the box above'; }
+}
+
+// ==================================================================== life
+// Little touches that keep the scenery alive: wind rippling through the grass, leaves and petals
+// blowing past, sun rays by day and a golden glow at sunset, fireflies at night, dust where feet
+// walk and rubble flying when a building is smashed.
+const LIFE = {p:[], leaves:[], fireflies:[], dustT:0};
+function debris(x, y, s, n){ if (S && S.lowq) n = Math.ceil(n/3);
+  const cols = ['#8a7a68','#6e6258','#a8977e','#5a4e44', AGES[DRAW_AGE] ? AGES[DRAW_AGE].wall : '#888'];
+  for (let i = 0; i < n; i++){ const a = Math.random()*6.283, sp = 1.5 + Math.random()*2.5; LIFE.p.push({k:'chunk', x: x + (Math.random()-.5)*s*.6, y: y + (Math.random()-.5)*s*.6, z: .4 + Math.random()*.8, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, vz: 3 + Math.random()*4, t:0, d: 1.2 + Math.random()*.6, col: cols[i % cols.length], r: .06 + Math.random()*.08}); }
+  for (let i = 0; i < 6; i++) LIFE.p.push({k:'dust', x: x + (Math.random()-.5)*s, y: y + (Math.random()-.5)*s, z:.2, vx:(Math.random()-.5)*.6, vy:(Math.random()-.5)*.6, vz:.5, t:0, d:1.4, r: .5 + Math.random()*.4});
+}
+function drawLife(dt){
+  const now = performance.now()/1000, U = MV.tw, lowq = S && S.lowq, sea = isSea(), village = mode === 'village' || mode === 'replay';
+  cx.save();
+  // wind ripples: soft bright bands sweeping slowly across the grass
+  if (!sea && !lowq){ for (let k = 0; k < 2; k++){ const w = ((now*1.6 + k*29) % (COLS*2 + 20)) - 10;
+    for (let j = 0; j < 4; j++){ const a = w + j*.9; cx.globalAlpha = .045*(1 - Math.abs(j - 1.5)/2);
+      cx.fillStyle = '#fffbe0'; cx.beginPath(); cx.moveTo(...P(MV, a, 0)); cx.lineTo(...P(MV, 0, a)); cx.lineTo(...P(MV, 0, a + .9)); cx.lineTo(...P(MV, a + .9, 0)); cx.fill(); } } }
+  // dust puffs at the feet of anyone walking
+  LIFE.dustT += dt; if (LIFE.dustT > .22 && !lowq){ LIFE.dustT = 0;
+    const walkers = village && mode === 'village' ? vill.filter(v => v.moving) : BT ? BT.us.filter(u => u.moving && u.hp > 0 && !(TD[u.t] || {}).fly) : [];
+    for (const w of walkers.slice(0, 40)) if (Math.random() < .5 && LIFE.p.length < 220) LIFE.p.push({k:'dust', x: w.x + (Math.random()-.5)*.2, y: w.y + (Math.random()-.5)*.2, z:.05, vx:(Math.random()-.5)*.3, vy:(Math.random()-.5)*.3, vz:.25, t:0, d:.7, r:.13 + Math.random()*.08}); }
+  // particles: rubble and dust
+  for (const q of LIFE.p){ q.t += dt; q.x += q.vx*dt; q.y += q.vy*dt; if (q.k === 'chunk'){ q.vz -= 14*dt; q.z = Math.max(0, q.z + q.vz*dt); if (q.z === 0){ q.vx *= .8; q.vy *= .8; q.vz = Math.abs(q.vz) > 2 ? -q.vz*.3 : 0; } } else q.z += q.vz*dt;
+    const f = q.t/q.d, [px,py] = P(MV, q.x, q.y, q.z);
+    if (q.k === 'chunk'){ cx.globalAlpha = Math.min(1, (1 - f)*2); cx.fillStyle = q.col; cx.fillRect(px - q.r*U/2, py - q.r*U/2, q.r*U, q.r*U); }
+    else { cx.globalAlpha = .35*(1 - f); cx.fillStyle = '#d8cbb0'; cx.beginPath(); cx.ellipse(px, py, q.r*U*(.6 + f), q.r*U*(.35 + f*.5), 0, 0, 7); cx.fill(); } }
+  LIFE.p = LIFE.p.filter(q => q.t < q.d);
+  const n = nightAmt(), p = dayPhase();
+  // fireflies wandering over the land at night
+  if (n > .2 && !sea){ if (!LIFE.fireflies.length) for (let i = 0; i < 26; i++) LIFE.fireflies.push({x: BMIN + Math.random()*(BMAX - BMIN), y: BMIN + Math.random()*(BMAX - BMIN), a: Math.random()*6.28, s: Math.random()*6});
+    for (const f of LIFE.fireflies){ f.a += (Math.random() - .5)*dt*3; f.x = clamp(f.x + Math.cos(f.a)*dt*.6, BMIN - 2, BMAX + 2); f.y = clamp(f.y + Math.sin(f.a)*dt*.6, BMIN - 2, BMAX + 2);
+      const [px,py] = P(MV, f.x, f.y, .6 + Math.sin(now*1.5 + f.s)*.3), tw = Math.max(0, Math.sin(now*2.5 + f.s*3)); if (tw < .1) continue;
+      cx.globalAlpha = n*tw; glowAt(cx, px, py, U*.35, '#d8ff7a', .5*n*tw); cx.fillStyle = '#f4ffb0'; cx.beginPath(); cx.arc(px, py, Math.max(1.2, U*.04), 0, 7); cx.fill(); } }
+  cx.restore();
+  // screen-space touches on top: sun rays, sunset glow, blowing leaves
+  cx.save();
+  const day = 1 - n;
+  if (day > .3 && !lowq){ for (let i = 0; i < 4; i++){ const x0 = W*(.05 + i*.22) + Math.sin(now*.07 + i)*W*.04, w = W*(.05 + (i%2)*.03), a = (.035 + .02*Math.sin(now*.4 + i*1.7))*day;
+    const g = cx.createLinearGradient(0, 0, 0, H*.9); g.addColorStop(0, `rgba(255,248,220,${a})`); g.addColorStop(1, 'rgba(255,248,220,0)'); cx.fillStyle = g;
+    cx.beginPath(); cx.moveTo(x0, 0); cx.lineTo(x0 + w, 0); cx.lineTo(x0 + w + H*.45, H*.9); cx.lineTo(x0 + H*.45 - w*.5, H*.9); cx.fill(); } }
+  if (p > .5 && p < .66){ const k = Math.sin((p - .5)/.16*Math.PI); cx.fillStyle = `rgba(255,140,60,${.1*k})`; cx.fillRect(0, 0, W, H); }
+  if (village && !lowq && !sea){ const sk = SKN(), cols = sk === 'candy' ? ['#ff8ac8','#ffd0ea','#ffffff'] : sk === 'spooky' ? ['#a0522d','#6b3a1a','#d2691e'] : sk === 'snow' ? null : ['#ffb7d5','#ffffff','#9ccf5a','#e8c84a'];
+    if (cols){ if (LIFE.leaves.length < 12 && Math.random() < dt*1.2) LIFE.leaves.push({x: -20, y: Math.random()*H*.8, vx: 40 + Math.random()*40, vy: 10 + Math.random()*20, r: 3 + Math.random()*3, a: Math.random()*6, s: 2 + Math.random()*3, col: cols[Math.floor(Math.random()*cols.length)]});
+      for (const l of LIFE.leaves){ l.x += (l.vx + Math.sin(now*.6)*20)*dt; l.y += (l.vy + Math.sin(now*l.s + l.a)*25)*dt; l.a += dt*l.s;
+        cx.globalAlpha = .85; cx.fillStyle = l.col; cx.save(); cx.translate(l.x, l.y); cx.rotate(l.a); cx.beginPath(); cx.ellipse(0, 0, l.r, l.r*.5*Math.abs(Math.cos(l.a*1.3)) + .5, 0, 0, 7); cx.fill(); cx.restore(); }
+      LIFE.leaves = LIFE.leaves.filter(l => l.x < W + 30 && l.y < H + 30); } }
+  cx.restore();
 }
 
 // ==================================================================== tasks
@@ -4151,7 +4200,7 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 49 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 50 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -4176,7 +4225,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 49 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 50 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -4433,6 +4482,7 @@ function frame(now){
   DRAW_AGE = mode==='village' || !BT ? hallLv() : BT.age;
   cx.setTransform(DPR,0,0,DPR,0,0); view(); drawGround(); if (isSea()) drawSeaAmbient(); else { drawAmbient(); drawLandmarks(); }
   if (mode==='village') drawVillage(); else if (BT) drawBattle();
+  drawLife(dt);
   drawSky(dt); drawNight(); drawVignette(); if (BT && mode!=='village') drawBossBar(); drawFireworks(dt);
   requestAnimationFrame(frame);
 }
