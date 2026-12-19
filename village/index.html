@@ -2221,13 +2221,18 @@ function makeGround(){
     if (inRiver(x,y,.9) || inLake(x,y,.9) || onRoad(x,y,.9) || x+y < -2*GM+2.5) continue;
     things.push([x, y, .7+r()*.65, r(), r()]); }
   things.sort((a,b) => (a[0]+a[1])-(b[0]+b[1]));
+  // little leaf dabs, lighter on the sunny top-left side and darker in the shade
+  const foliage = (x, y, z, rad, col, n, conifer) => { const rr = rng(Math.floor(x*97 + y*13 + z*7)), [cx0, cy0] = P(GV, x, y, z), R = rad*GV.tw*.62;
+    for (let i = 0; i < n; i++){ const a = rr()*6.283, d = Math.sqrt(rr())*R, px = cx0 + Math.cos(a)*d, py = cy0 + Math.sin(a)*d*(conifer ? .55 : .85), lit = -(Math.cos(a) + Math.sin(a))*d/R;
+      g.fillStyle = shade(col, lit*.22 + (rr() - .5)*.12); g.beginPath(); if (conifer) g.ellipse(px, py, 2.4 + rr()*1.6, 1 + rr()*.6, 0, 0, 7); else g.arc(px, py, 1.4 + rr()*2.2, 0, 7); g.fill(); } };
   const drawThing = ([x,y,k,v,w]) => {
     { const [sx,sy] = P(GV,x+.35*k,y-.1*k,OUT); g.fillStyle = 'rgba(10,25,5,.25)'; g.beginPath(); g.ellipse(sx, sy, GV.tw*.42*k, GV.th*.36*k, 0, 0, 7); g.fill(); }
     if (w < .07){ sphere(g,GV,x,y,OUT+.15*k,.3*k,'#8a8680'); sphere(g,GV,x+.25*k,y+.1,OUT+.1*k,.2*k,'#a19d96'); return; }
     if (w < .11){ cyl(g,GV,x,y,.16*k,OUT,OUT+.2*k,'#7a5232','#c9a06a'); return; }
-    if (w < .45){ const col = v < .5 ? '#2a5a1e' : '#31672a'; cyl(g,GV,x,y,.09*k,OUT,OUT+.35*k,'#5b3a1e'); cone(g,GV,x,y,.6*k,OUT+.25*k,1.0*k,col); cone(g,GV,x,y,.45*k,OUT+.8*k,.9*k,shade(col,.12)); cone(g,GV,x,y,.3*k,OUT+1.35*k,.7*k,shade(col,.25)); return; }
+    if (w < .45){ const col = v < .5 ? '#2a5a1e' : '#31672a'; cyl(g,GV,x,y,.09*k,OUT,OUT+.35*k,'#5b3a1e'); cone(g,GV,x,y,.6*k,OUT+.25*k,1.0*k,col); cone(g,GV,x,y,.45*k,OUT+.8*k,.9*k,shade(col,.12)); cone(g,GV,x,y,.3*k,OUT+1.35*k,.7*k,shade(col,.25)); foliage(x, y, OUT+.6*k, .5*k, col, 16, true); foliage(x, y, OUT+1.1*k, .38*k, shade(col,.12), 12, true); foliage(x, y, OUT+1.55*k, .25*k, shade(col,.2), 8, true); return; }
     if (w < .8){ const col = ['#3f7f2a','#4a8a2e','#5a962f','#6f9a2a'][v*4|0]; cyl(g,GV,x,y,.1*k,OUT,OUT+.6*k,'#6b4423');
       sphere(g,GV,x-.15*k,y+.1*k,OUT+.85*k,.42*k,shade(col,-.1)); sphere(g,GV,x+.1*k,y-.1*k,OUT+1.05*k,.45*k,col); sphere(g,GV,x+.05*k,y+.05*k,OUT+1.3*k,.33*k,shade(col,.15));
+      foliage(x-.15*k, y+.1*k, OUT+.85*k, .42*k, shade(col,-.1), 16); foliage(x+.1*k, y-.1*k, OUT+1.05*k, .45*k, col, 22); foliage(x+.05*k, y+.05*k, OUT+1.3*k, .33*k, shade(col,.15), 14);
       if (v > .7) for (let a=0;a<4;a++){ const [ax,ay] = P(GV,x+Math.cos(a*1.7)*.3*k,y+Math.sin(a*1.7)*.3*k,OUT+(.9+a%2*.25)*k); circ(g, ax, ay, 3, '#d83a3a'); } return; }
     cyl(g,GV,x,y,.07*k,OUT,OUT+1.1*k,'#eeeae2'); for (let a=0;a<4;a++){ const [ax,ay] = P(GV,x,y,OUT+(.2+a*.22)*k); g.fillStyle = '#333'; g.fillRect(ax-2, ay, 4, 2); }
     sphere(g,GV,x,y,OUT+1.25*k,.32*k,v<.5 ? '#a9c94a' : '#c9d85a'); sphere(g,GV,x+.12*k,y+.08*k,OUT+1.0*k,.26*k,'#93b83f'); };
@@ -2273,6 +2278,7 @@ function drawAmbient(){
   const now = performance.now()/1000, U = MV.tw;
   cx.save();
   for (let i=0;i<12;i++){ const y = -GM + (i*3.1 + now*.8) % (COLS+2*GM), [gx,gy] = P(MV,RIVX(y)+(i%3-1)*.35,y,OUT); cx.globalAlpha = .55*Math.sin(Math.PI*((i*3.1 + now*.8) % 3)/3); ln(cx, gx-U*.1, gy, gx+U*.1, gy, 2, '#e8f6ff'); }
+  if (!(S && S.lowq)) for (let i=0;i<26;i++){ const y = -GM + ((i*2.3 + now*.45) % (COLS+2*GM)), ph = ((i*2.3 + now*.45) % 4)/4, [gx,gy] = P(MV,RIVX(y)+((i*.37)%1 - .5)*1.1,y,OUT); cx.globalAlpha = .28*Math.sin(Math.PI*ph); cx.strokeStyle = i%2 ? '#cfeaff' : '#1d5a88'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(gx-U*.22, gy); cx.quadraticCurveTo(gx, gy-U*.05, gx+U*.22, gy); cx.stroke(); }
   for (let i=0;i<7;i++){ const a = i*.9 + now*.15, [px,py] = P(MV,LAKE.x+Math.cos(a)*LAKE.rx*.55,LAKE.y+Math.sin(a*1.3)*LAKE.ry*.55,OUT); cx.globalAlpha = .4 + .4*Math.sin(now*2+i); ln(cx, px-U*.1, py, px+U*.1, py, 2, '#ffffff'); }
   cx.globalAlpha = .1; cx.fillStyle = '#0b2a10';
   for (let i=0;i<4;i++){ const span = COLS + 2*GM + 12, x = -GM - 6 + ((now*.35 + i*11.5) % span), y = -GM + (i*9.7) % (COLS+2*GM), [px,py] = P(MV,x,y,0);
@@ -2312,6 +2318,7 @@ function drawVignette(){
     const hz = cx.createLinearGradient(0, 0, 0, H*.42); hz.addColorStop(0, `rgba(225,238,255,${.26*day})`); hz.addColorStop(1, 'rgba(225,238,255,0)'); cx.fillStyle = hz; cx.fillRect(0, 0, W, H*.42);
     // warm sunlight from the top left, cooler shade towards the bottom right
     const sl = cx.createLinearGradient(0, 0, W, H); sl.addColorStop(0, `rgba(255,236,200,${.1*day})`); sl.addColorStop(.55, 'rgba(255,236,200,0)'); sl.addColorStop(1, `rgba(10,30,60,${.12*day})`); cx.fillStyle = sl; cx.fillRect(0, 0, W, H); }
+  if (!(S && S.lowq)){ cx.save(); cx.globalCompositeOperation = 'saturation'; cx.globalAlpha = .13; cx.fillStyle = '#808080'; cx.fillRect(0, 0, W, H); cx.restore(); }   // slightly softer, more natural colours
   if (!(S && S.lowq)){ // a very fine grain, so the picture looks less flat
     if (!GRAIN){ const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'), im = g.createImageData(160, 160); for (let i = 0; i < im.data.length; i += 4){ const v = 128 + (Math.random() - .5)*90; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 255; } g.putImageData(im, 0, 0); GRAIN = cx.createPattern(c, 'repeat'); }
     cx.save(); cx.globalCompositeOperation = 'overlay'; cx.globalAlpha = .07; cx.fillStyle = GRAIN; cx.fillRect(0, 0, W, H); cx.restore(); }
@@ -4215,7 +4222,7 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 51 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 52 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -4240,7 +4247,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 51 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 52 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
