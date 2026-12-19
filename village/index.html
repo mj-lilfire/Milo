@@ -958,6 +958,7 @@ function box(c, V, x0, y0, x1, y1, z0, z1, col, top){
     const gb = c.createLinearGradient(0, b[3][1], 0, b[0][1]); gb.addColorStop(0, shade(col,-.26)); gb.addColorStop(1, shade(col,-.42)); poly(c, b, gb);
   } else { poly(c, a, col[0]==='#' ? shade(col,-.08) : col); poly(c, b, col[0]==='#' ? shade(col,-.3) : col); }
   const tq = quad(V,x0,y0,x1,y1,z1); poly(c, tq, top || (col[0]==='#' ? shade(col,.14) : col));
+  if (V === MV && TEXON && V.tw > 13 && (z1 - z0) > .12) texFaces(c, V, a, b, tq, z1 - z0);
   if (V.tw > 16){ c.strokeStyle = 'rgba(255,255,255,.26)'; c.lineWidth = Math.max(.6, V.tw*.012); c.beginPath(); c.moveTo(...tq[3]); c.lineTo(...tq[2]); c.lineTo(...tq[1]); c.stroke(); }
 }
 function pyr(c, V, x0, y0, x1, y1, z, h, col){
@@ -1028,7 +1029,8 @@ function castShadow(c, V, t, x, y){
   poly(c, quad(V,x-.07,y-.07,x+s+.07,y+s+.07,0), 'rgba(20,35,10,.07)');
   if (t==='flowers' || t==='wall') { poly(c, quad(V,x+.15,y+.1,x+s+.15,y+s,0), 'rgba(20,35,10,.16)'); return; }
   // three layers make the shadow's edge soft, like real sunlight
-  for (const [k, a] of [[1.18, .06], [1, .08], [.8, .1]]){ const pts = f.map(([a2,b]) => P(V,a2,b,0)).concat(f.map(([a2,b]) => P(V,a2+d*k,b-d*.35*k,0))); poly(c, hull(pts), `rgba(20,35,10,${a})`); }
+  const sv = V === MV ? SUN : SUN0;
+  for (const [k, a] of [[1.18, .06], [1, .08], [.8, .1]]){ const pts = f.map(([a2,b]) => P(V,a2,b,0)).concat(f.map(([a2,b]) => P(V,a2+d*k*sv[0],b+d*k*sv[1],0))); poly(c, hull(pts), `rgba(20,35,10,${a*sv[2]})`); }
 }
 // smooth value noise, for natural-looking grass
 const GNZ = (() => { const h = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0)/4294967295; }, sm = t => t*t*(3 - 2*t);
@@ -2279,6 +2281,9 @@ function drawAmbient(){
   cx.save();
   for (let i=0;i<12;i++){ const y = -GM + (i*3.1 + now*.8) % (COLS+2*GM), [gx,gy] = P(MV,RIVX(y)+(i%3-1)*.35,y,OUT); cx.globalAlpha = .55*Math.sin(Math.PI*((i*3.1 + now*.8) % 3)/3); ln(cx, gx-U*.1, gy, gx+U*.1, gy, 2, '#e8f6ff'); }
   if (!(S && S.lowq)) for (let i=0;i<26;i++){ const y = -GM + ((i*2.3 + now*.45) % (COLS+2*GM)), ph = ((i*2.3 + now*.45) % 4)/4, [gx,gy] = P(MV,RIVX(y)+((i*.37)%1 - .5)*1.1,y,OUT); cx.globalAlpha = .28*Math.sin(Math.PI*ph); cx.strokeStyle = i%2 ? '#cfeaff' : '#1d5a88'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(gx-U*.22, gy); cx.quadraticCurveTo(gx, gy-U*.05, gx+U*.22, gy); cx.stroke(); }
+  { const [lx,ly] = P(MV,LAKE.x,LAKE.y,OUT), day = 1 - nightAmt(), rx = LAKE.rx*U*.62, ry = LAKE.ry*U*.36, g2 = cx.createRadialGradient(lx - rx*.3, ly - ry*.4, 0, lx, ly, rx);
+    g2.addColorStop(0, `rgba(235,248,255,${.35*day})`); g2.addColorStop(.6, `rgba(200,230,255,${.12*day})`); g2.addColorStop(1, 'rgba(200,230,255,0)'); cx.globalAlpha = 1; cx.fillStyle = g2; cx.beginPath(); cx.ellipse(lx, ly, rx, ry, 0, 0, 7); cx.fill();
+    const gx = lx - rx*.35 + Math.sin(now*.3)*rx*.1, gy = ly - ry*.3; cx.globalAlpha = .55*day*(.75 + .25*Math.sin(now*3)); glowAt(cx, gx, gy, U*.7, '#fffbe8', .8); cx.fillStyle = '#ffffff'; cx.beginPath(); cx.ellipse(gx, gy, U*.22, U*.07, 0, 0, 7); cx.fill(); }
   for (let i=0;i<7;i++){ const a = i*.9 + now*.15, [px,py] = P(MV,LAKE.x+Math.cos(a)*LAKE.rx*.55,LAKE.y+Math.sin(a*1.3)*LAKE.ry*.55,OUT); cx.globalAlpha = .4 + .4*Math.sin(now*2+i); ln(cx, px-U*.1, py, px+U*.1, py, 2, '#ffffff'); }
   cx.globalAlpha = .1; cx.fillStyle = '#0b2a10';
   for (let i=0;i<4;i++){ const span = COLS + 2*GM + 12, x = -GM - 6 + ((now*.35 + i*11.5) % span), y = -GM + (i*9.7) % (COLS+2*GM), [px,py] = P(MV,x,y,0);
@@ -3425,6 +3430,42 @@ function drawLife(dt){
   cx.restore();
 }
 
+// ============================================================= textures
+// Real-looking surfaces: stone blocks and bricks with cracks and dirt streaks on walls, and tiles
+// on roofs. They are drawn once into small pictures, then laid over every face, lined up with it,
+// so they stay put on the building while the camera moves.
+let TEXON = true, TEXW = null, TEXR = null;
+function makeTex(){
+  const mk = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); fn(g, w, h, rng(w*7 + h)); return cx.createPattern(c, 'repeat'); };
+  TEXW = mk(96, 96, (g, w, h, r) => {
+    for (let i = 0; i < 900; i++){ const v = 128 + (r() - .5)*60; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(r()*w, r()*h, 1 + r()*2, 1 + r()*2); }   // grain
+    g.strokeStyle = 'rgba(40,40,40,.55)'; g.lineWidth = 1.2;                                                                    // block courses
+    for (let y = 0; y < h; y += 16){ g.beginPath(); g.moveTo(0, y + .5); g.lineTo(w, y + .5); g.stroke(); const off = (y/16)%2 ? 12 : 0; for (let x = off; x < w; x += 24){ g.beginPath(); g.moveTo(x + .5, y); g.lineTo(x + .5, y + 16); g.stroke(); } }
+    g.strokeStyle = 'rgba(255,255,255,.25)'; for (let y = 1; y < h; y += 16){ g.beginPath(); g.moveTo(0, y + .5); g.lineTo(w, y + .5); g.stroke(); }
+    for (let i = 0; i < 10; i++){ const x = r()*w, gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(30,30,30,0)'); gr.addColorStop(1, 'rgba(30,30,30,.35)'); g.fillStyle = gr; g.fillRect(x, r()*h*.5, 2 + r()*4, h); }   // dirt streaks
+    g.strokeStyle = 'rgba(30,30,30,.5)'; g.lineWidth = .8; for (let i = 0; i < 5; i++){ let x = r()*w, y = r()*h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++){ x += (r() - .5)*8; y += 3 + r()*5; g.lineTo(x, y); } g.stroke(); }   // cracks
+  });
+  TEXR = mk(64, 64, (g, w, h, r) => {
+    for (let i = 0; i < 500; i++){ const v = 128 + (r() - .5)*50; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(r()*w, r()*h, 1 + r()*2, 1 + r()*2); }
+    g.strokeStyle = 'rgba(40,40,40,.4)'; g.lineWidth = 1; for (let y = 0; y < h; y += 8){ g.beginPath(); g.moveTo(0, y + .5); g.lineTo(w, y + .5); g.stroke(); const off = (y/8)%2 ? 6 : 0; for (let x = off; x < w; x += 12){ g.beginPath(); g.moveTo(x + .5, y); g.lineTo(x + .5, y + 8); g.stroke(); } }
+    for (let i = 0; i < 8; i++){ g.fillStyle = `rgba(${60 + r()*40},${70 + r()*40},40,.18)`; g.beginPath(); g.arc(r()*w, r()*h, 3 + r()*6, 0, 7); g.fill(); }   // moss and stains
+  });
+}
+const TM = new DOMMatrix();
+function texFaces(c, V, a, b, tq, h){
+  if (S && S.lowq) return; if (!TEXW) makeTex();
+  const k = V.tw/64;   // the texture grows and shrinks with the zoom
+  c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = .55;
+  TM.a = k; TM.b = k*.5; TM.c = 0; TM.d = k; TM.e = a[3][0]; TM.f = a[3][1]; TEXW.setTransform(TM); poly(c, a, TEXW);
+  TM.b = -k*.5; TM.e = b[3][0]; TM.f = b[3][1]; TEXW.setTransform(TM); poly(c, b, TEXW);
+  c.globalAlpha = .35; TM.a = k; TM.b = k*.5; TM.c = -k; TM.d = k*.5; TM.e = tq[0][0]; TM.f = tq[0][1]; TEXR.setTransform(TM); poly(c, tq, TEXR);
+  c.restore();
+}
+// The sun moves across the sky during the day, so shadows swing round: long in the morning, short at noon, long again in the evening.
+const SUN0 = [1, -.35, 1]; let SUN = SUN0.slice();
+function sunTick(){ const p = dayPhase(), t = clamp(p/.62, 0, 1), ang = -1.25 + t*2.2, len = .75 + Math.abs(t - .5)*1.6, n = nightAmt();
+  SUN = [Math.cos(ang)*len, Math.sin(ang)*len*.7, clamp(1 - n*1.4, .15, 1)]; }
+
 // ==================================================================== tasks
 const campsBeaten = () => S.camp.filter(c => c && c.s > 0).length;
 const decoCount = () => S.b.filter(b => BD[b.t].deco).length;
@@ -4222,7 +4263,7 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 52 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 53 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -4247,7 +4288,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 52 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 53 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
@@ -4489,7 +4530,7 @@ let last = performance.now(), saveT = 0;
 let cdT = 0;
 function frame(now){
   const dt = Math.min(.05, (now-last)/1000); last = now;
-  tutTick(); refreshLand();
+  tutTick(); refreshLand(); sunTick();
   if (WORLD.open){ tickVillage(dt); saveT += dt; if (saveT > 5){ saveT = 0; save(); } drawWorld(dt); requestAnimationFrame(frame); return; }
   cdT += dt; if (cdT > .5){ cdT = 0; document.querySelectorAll('.cd').forEach(x => x.textContent = mmss(+x.dataset.at - Date.now())); }
   if (mode==='village'){
