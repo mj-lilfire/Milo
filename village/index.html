@@ -1024,10 +1024,15 @@ function hull(pts){
 // The sun sits up and to the left, so shadows fall down and to the right, longer for taller things.
 function castShadow(c, V, t, x, y){
   const s = BD[t].s, h = hgt(t), d = h*.5, f = [[x+.12,y+.08],[x+s-.05,y+.08],[x+s-.05,y+s-.05],[x+.12,y+s-.05]];
+  // a soft dark rim where the building meets the ground
+  poly(c, quad(V,x-.07,y-.07,x+s+.07,y+s+.07,0), 'rgba(20,35,10,.07)');
   if (t==='flowers' || t==='wall') { poly(c, quad(V,x+.15,y+.1,x+s+.15,y+s,0), 'rgba(20,35,10,.16)'); return; }
-  const pts = f.map(([a,b]) => P(V,a,b,0)).concat(f.map(([a,b]) => P(V,a+d,b-d*.35,0)));
-  poly(c, hull(pts), 'rgba(20,35,10,.2)');
+  // three layers make the shadow's edge soft, like real sunlight
+  for (const [k, a] of [[1.18, .06], [1, .08], [.8, .1]]){ const pts = f.map(([a2,b]) => P(V,a2,b,0)).concat(f.map(([a2,b]) => P(V,a2+d*k,b-d*.35*k,0))); poly(c, hull(pts), `rgba(20,35,10,${a})`); }
 }
+// smooth value noise, for natural-looking grass
+const GNZ = (() => { const h = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0)/4294967295; }, sm = t => t*t*(3 - 2*t);
+  return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = sm(x - xi), fy = sm(y - yi), a = h(xi, yi), b = h(xi+1, yi), c = h(xi, yi+1), d = h(xi+1, yi+1); return a + (b - a)*fx + (c - a)*fy + (a - b - c + d)*fx*fy; }; })();
 function glowAt(c, px, py, r, col, a = .6){
   const g = c.createRadialGradient(px,py,0,px,py,r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
   const ga = c.globalAlpha; c.globalAlpha = ga*a; c.fillStyle = g; c.beginPath(); c.arc(px,py,r,0,7); c.fill(); c.globalAlpha = ga;
@@ -2246,16 +2251,17 @@ function makeGround(){
   for (let i=0;i<30;i++){ const t = r()*COLS, [px,py] = r()<.5 ? P(GV,t,COLS,-.08) : P(GV,COLS,t,-.08); ln(g, px, py, px + (r()-.5)*6, py + 6 + r()*10, 1.5, '#4a3020'); }
   { const lip = []; for (let t=0;t<=COLS;t+=.25) lip.push(P(GV,t,COLS,0)); for (let t=COLS;t>=0;t-=.25) lip.push(P(GV,COLS,t,0)); g.strokeStyle = '#5d9a3b'; g.lineWidth = 7; g.lineJoin = 'round'; g.beginPath(); g.moveTo(...lip[0]); for (const q of lip) g.lineTo(...q); g.stroke();
     for (let t=0;t<COLS;t+=.18){ for (const [px,py] of [P(GV,t,COLS,0), P(GV,COLS,t,0)]){ ln(g, px, py, px + (r()-.5)*4, py + 3 + r()*6, 2, r()<.5 ? '#5d9a3b' : '#4f8a33'); } } }
-  for (let y=0;y<COLS;y++) for (let x=0;x<COLS;x++){
-    const inB = x>=BMIN && x<=BMAX && y>=BMIN && y<=BMAX, SKG = SK(), col = inB ? SKG.grass[(x+y)%2] : SKG.wild[(x+y)%2];
-    const q = quad(GV,x,y,x+1,y+1,0); poly(g, q, col); g.strokeStyle = col; g.lineWidth = 1; g.stroke();
-  }
+  { const SKG = SK(), st = .25; // small pieces with smoothly changing colour, so no squares show
+    for (let y = 0; y < COLS; y += st) for (let x = 0; x < COLS; x += st){
+      const xx = x + st/2, yy = y + st/2, inB = xx >= BMIN && xx <= BMAX + 1 && yy >= BMIN && yy <= BMAX + 1, v = GNZ(xx*.16, yy*.16)*.65 + GNZ(xx*.45 + 31, yy*.45 + 17)*.35, col = shade((inB ? SKG.grass : SKG.wild)[0], (v - .5)*.34);
+      const q = quad(GV,x,y,x+st,y+st,0); poly(g, q, col); g.strokeStyle = col; g.lineWidth = 1; g.stroke(); } }
   // soft patches of richer and paler grass so the board is not one flat colour
   g.globalAlpha = SKN() === 'classic' ? .18 : 0; for (let i=0;i<22;i++) blob(BMIN+r()*(BMAX-BMIN), BMIN+r()*(BMAX-BMIN), .8+r()*1.8, .8+r()*1.8, 0, r()<.5 ? '#a9d86a' : '#4f8a33'); g.globalAlpha = 1;
   // a little gravel path where the road arrives at the board
   poly(g, [P(GV,0,ROADY-.5,0), P(GV,BMIN,ROADY-.45,0), P(GV,BMIN,ROADY+.45,0), P(GV,0,ROADY+.5,0)], '#b89a68');
   g.strokeStyle = '#ffffff30'; g.lineWidth = 3; g.setLineDash([10,10]); g.beginPath(); const e = quad(GV,BMIN,BMIN,BMAX+1,BMAX+1,0); g.moveTo(...e[0]); for (const p of e.slice(1)) g.lineTo(...p); g.closePath(); g.stroke(); g.setLineDash([]);
-  for (let i=0;i<(SKN() === 'classic' ? 1500 : 0);i++){ const [x,y] = P(GV, r()*COLS, r()*COLS, 0); g.strokeStyle = r()<.5 ? '#94cf68' : '#4f8a33'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x,y); g.lineTo(x+r()*4-2,y-4-r()*4); g.stroke(); }
+  if (SKN() === 'classic'){ g.globalAlpha = .14; for (let i=0;i<40;i++) blob(r()*COLS, r()*COLS, .6+r()*1.6, .4+r()*1.1, 0, ['#b8a058','#8a7a48','#3f7a2a','#c8d870'][i%4]); g.globalAlpha = 1; }
+  for (let i=0;i<(SKN() === 'classic' ? 2600 : 0);i++){ const [x,y] = P(GV, r()*COLS, r()*COLS, 0); g.strokeStyle = ['#94cf68','#4f8a33','#6fae49','#a8d878','#3f7428'][i%5]; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x,y); g.lineTo(x+r()*4-2,y-4-r()*4); g.stroke(); }
   for (let i=0;i<70;i++){ const [x,y] = P(GV, r()*COLS, r()*COLS, 0), col = ['#fff','#ffe066','#ff9ec4','#b9a0ff'][i%4]; for (let k=0;k<4;k++) circ(g, x+Math.cos(k*1.57)*3, y+Math.sin(k*1.57)*3, 2.2, col); circ(g,x,y,1.7,'#f5a623'); }
   for (let i=0;i<40;i++){ const [x,y] = P(GV, r()*COLS, r()*COLS, 0); circ(g, x, y, 1.5+r()*1.5, '#9a958c'); }
   things.filter(t => t[0]+t[1] >= COLS).forEach(drawThing);
@@ -2299,7 +2305,16 @@ function drawSky(dt){
   for (let i=0;i<6;i++){ const b = spots[i % spots.length], a = now*(.6+i*.13) + i*2, x = b.x + .5 + Math.cos(a)*1.2, y = b.y + .5 + Math.sin(a*1.4)*1.2, [px,py] = P(MV,x,y,.6+Math.sin(a*3)*.25), w = Math.abs(Math.sin(now*14+i))*MV.tw*.07+1, col = ['#ffe066','#fff','#ff9ec4','#9ad0ff'][i%4];
     cx.fillStyle = col; cx.beginPath(); cx.ellipse(px - w*.6, py, w, MV.tw*.05, -.3, 0, 7); cx.ellipse(px + w*.6, py, w, MV.tw*.05, .3, 0, 7); cx.fill(); }
 }
+let GRAIN = null;
 function drawVignette(){
+  { const day = 1 - nightAmt();
+    // distant haze: the far hills fade softly into the sky
+    const hz = cx.createLinearGradient(0, 0, 0, H*.42); hz.addColorStop(0, `rgba(225,238,255,${.26*day})`); hz.addColorStop(1, 'rgba(225,238,255,0)'); cx.fillStyle = hz; cx.fillRect(0, 0, W, H*.42);
+    // warm sunlight from the top left, cooler shade towards the bottom right
+    const sl = cx.createLinearGradient(0, 0, W, H); sl.addColorStop(0, `rgba(255,236,200,${.1*day})`); sl.addColorStop(.55, 'rgba(255,236,200,0)'); sl.addColorStop(1, `rgba(10,30,60,${.12*day})`); cx.fillStyle = sl; cx.fillRect(0, 0, W, H); }
+  if (!(S && S.lowq)){ // a very fine grain, so the picture looks less flat
+    if (!GRAIN){ const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'), im = g.createImageData(160, 160); for (let i = 0; i < im.data.length; i += 4){ const v = 128 + (Math.random() - .5)*90; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 255; } g.putImageData(im, 0, 0); GRAIN = cx.createPattern(c, 'repeat'); }
+    cx.save(); cx.globalCompositeOperation = 'overlay'; cx.globalAlpha = .07; cx.fillStyle = GRAIN; cx.fillRect(0, 0, W, H); cx.restore(); }
   const g = cx.createRadialGradient(W*.5, H*.48, Math.min(W,H)*.45, W*.5, H*.5, Math.max(W,H)*.78); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(8,20,6,.38)');
   cx.fillStyle = g; cx.fillRect(0, 0, W, H);
   const s = cx.createLinearGradient(0, 0, W*.6, H*.6); s.addColorStop(0, 'rgba(255,236,190,.10)'); s.addColorStop(1, 'rgba(255,236,190,0)'); cx.fillStyle = s; cx.fillRect(0, 0, W, H);
@@ -4200,7 +4215,7 @@ function creditsSheet(){
     ${sec('Villains', 'Raiders from every corner of the map', '~and the bandits of twelve muddy camps')}
     ${sec('Testers', 'A team of tireless robot testers', '~who played thousands of battles so you don\'t hit bugs')}
     ${sec('Special thanks', 'YOU, for playing!')}
-    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 50 · Dec 2026</p>
+    <div class="big" style="margin:40px 0 20px">The End</div><p class="s">…or is it? Raiders are coming!</p><p class="s" style="margin-bottom:30px">Game version 51 · Dec 2026</p>
   </div></div><p class="label" style="text-align:center;margin-top:8px">Hold the credits to pause them.</p>`);
   $('#sx').onclick = () => { sfx('click'); helpSheet(); };
 }
@@ -4225,7 +4240,7 @@ function helpSheet(){
    <textarea id="bktext" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="display:none;width:100%;height:80px;margin-top:8px;font-size:16px;box-sizing:border-box;padding:8px;border-radius:8px" placeholder="Paste a save code here"></textarea>
    <p style="margin-top:10px">Start again from scratch, with a tutorial from Elder Bramble to help. Your village now is kept as a backup, so you can bring it back any time.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red small" id="rsnew">Start a new village</button><button class="btn blue small" id="rsold" style="display:none">Bring back my old village</button></div>
-   <p class="label" style="opacity:.7">Game version 50 · Dec 2026</p>
+   <p class="label" style="opacity:.7">Game version 51 · Dec 2026</p>
   </div>`);
   paintMinis($('#sheetbody'));
   $('#sx').onclick = () => { closeSheet(); S.seen = true; save(); };
