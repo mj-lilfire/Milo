@@ -2,7 +2,7 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Kickabout</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="Five-a-side football. Play the computer, or a friend online with a match code.">
+<meta name="description" content="Five-a-side football against the computer.">
 <meta name="theme-color" content="#0d2b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,9 +23,6 @@ button.opt{background:#0d2b1d;text-align:left;display:flex;justify-content:space
 button.opt b{color:#ffe45c}
 button:active{transform:translateY(1px);filter:brightness(1.15)}
 .sw{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:2px solid #fff}
-#code{font-size:54px;letter-spacing:10px;color:#ffe45c;margin:6px 0 2px;-webkit-user-select:text;user-select:text}
-input{width:100%;font:inherit;font-size:40px;letter-spacing:10px;text-align:center;text-transform:uppercase;border:3px solid #2f7a52;border-radius:14px;background:#0d2b1d;color:#ffe45c;padding:8px;-webkit-user-select:text;user-select:text}
-.status{min-height:24px;margin-top:10px;font-weight:600;opacity:.9}
 .help{font-weight:600;font-size:14px;opacity:.8;margin-top:12px;text-align:left}
 #quit{position:fixed;left:10px;top:10px;width:44px;min-height:44px;margin:0;border-radius:50%;background:rgba(0,0,0,.45);font-size:18px;padding:0}
 #touch .tb{position:fixed;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.55);font-size:15px}
@@ -52,24 +49,7 @@ input{width:100%;font:inherit;font-size:40px;letter-spacing:10px;text-align:cent
     <button class="opt" id="oLen"><span>Match length</span><b></b></button>
     <button class="opt" id="oDiff"><span>Computer</span><b></b></button>
     <button class="go" id="bSolo">Play the computer</button>
-    <button id="bHost">Online: start a match</button>
-    <button id="bJoin">Online: join a match</button>
     <div class="help">Touch: drag on the left to run. Buttons pass, shoot (hold for power) and sprint. Without the ball they switch player and slide tackle.<br>Keyboard: arrows or WASD, X pass, Space shoot, Shift sprint.</div>
-  </div>
-  <div id="scrHost" class="hidden">
-    <h2>Your match code</h2>
-    <div id="code">····</div>
-    <div class="sub">Your friend opens this page, taps <em>Online: join a match</em> and types the code.</div>
-    <div class="status" id="hostStatus"></div>
-    <button id="bHostBack">Cancel</button>
-  </div>
-  <div id="scrJoin" class="hidden">
-    <h2>Join a match</h2>
-    <div class="sub">Type the 4-letter code your friend can see.</div>
-    <input id="joinCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
-    <div class="status" id="joinStatus"></div>
-    <button class="go" id="bJoinGo">Join</button>
-    <button id="bJoinBack">Back</button>
   </div>
   <div id="scrEnd" class="hidden">
     <h2 id="endTitle">Full time</h2>
@@ -79,7 +59,6 @@ input{width:100%;font:inherit;font-size:40px;letter-spacing:10px;text-align:cent
   </div>
 </div></div>
 
-<script src="../vendor/peerjs-1.5.4.min.js"></script>
 <script>
 "use strict";
 (function(){
@@ -118,8 +97,8 @@ function hyp(x,y){return Math.sqrt(x*x+y*y)}
 function $(id){return document.getElementById(id)}
 
 // ------------------------------------------------------------ match state
-var S=null,P=null,mode="menu";   // mode: menu | solo | host | guest
-var myTeam=0,match={ground:0,len:240,teams:[0,1],diff:1};
+var S=null,P=null,mode="menu";   // mode: menu | solo
+var match={ground:0,len:240,teams:[0,1],diff:1};
 
 function homeOf(p,arr){var a=arr[p.role],x=p.gk?45:a[0]*W,y=a[1]*H;if(p.team){x=W-x;y=H-y}return[x,y]}
 
@@ -129,7 +108,7 @@ function newMatch(){
     P.push({i:P.length,team:t,gk:i===0,role:i,x:0,y:0,vx:0,vy:0,dx:0,dy:0,dir:0,nopick:0,protect:0,stun:0,slide:0,slideCd:0,sx:0,sy:0,aiT:0,aia:0,hold:0});
   S={phase:"kickoff",t:0,msg:"",clock:0,half:1,len:match.len,golden:false,score:[0,0],
      ball:{x:W/2,y:H/2,z:0,vx:0,vy:0,vz:0,owner:-1,last:0,passTo:-1},
-     P:P,ctrl:[4,9],human:[true,mode==="host"],chg:[0,0],prev:[{a:0,b:0},{a:0,b:0}],ev:[],chaser:[-1,-1]};
+     P:P,ctrl:[4,9],human:[true,false],chg:[0,0],prev:[{a:0,b:0},{a:0,b:0}],ev:[],chaser:[-1,-1]};
   setKickoff(0,"Kick-off");
 }
 function setKickoff(team,msg){
@@ -470,103 +449,6 @@ function sfx(e){
   else if(e==="full"){tone(2300,.2,"square",.06);setTimeout(function(){tone(2300,.2,"square",.06)},300);setTimeout(function(){tone(2300,.7,"square",.06)},600)}
 }
 
-// ------------------------------------------------------------ online
-var peer=null,conn=null,netIn={mx:0,my:0,sp:0,a:0,b:0,aL:0,bL:0},snapA=null,snapB=null,lastSend=0,sendTimer=null;
-var ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ",PREFIX="milo-kickabout-";
-function peerOpts(){
-  var m=/[?&]peer=([^&:]+):(\d+)/.exec(location.search);   // own broker, e.g. ?peer=localhost:9000
-  var o={debug:0};if(m){o.host=m[1];o.port=+m[2];o.path="/";o.secure=false}return o;
-}
-function closeNet(){
-  if(sendTimer){clearInterval(sendTimer);sendTimer=null}
-  if(conn){try{conn.close()}catch(e){}conn=null}
-  if(peer){try{peer.destroy()}catch(e){}peer=null}
-}
-function kits(){var a=TEAMS[match.teams[0]],b=TEAMS[match.teams[1]];
-  if(match.teams[0]===match.teams[1])b={name:b.name,c:b.c2,c2:b.c};return[a,b]}
-function hostGame(tries){
-  if(!window.Peer){$("hostStatus").textContent="Online play could not load. Check the internet and try again.";return}
-  var code="";for(var i=0;i<4;i++)code+=ALPHA[Math.floor(Math.random()*ALPHA.length)];
-  $("code").textContent="····";$("hostStatus").textContent="Setting up…";
-  closeNet();peer=new Peer(PREFIX+code,peerOpts());var mine=peer;
-  peer.on("open",function(){$("code").textContent=code;$("hostStatus").textContent="Waiting for your friend…"});
-  peer.on("error",function(err){
-    if(peer!==mine)return;
-    if(err.type==="unavailable-id"&&(tries||0)<5){hostGame((tries||0)+1);return}
-    if(mode==="menu")$("hostStatus").textContent="Could not get online. Check the internet and try again.";
-  });
-  peer.on("connection",function(c){
-    if(conn&&conn.open){c.on("open",function(){c.send({t:"full"});setTimeout(function(){c.close()},300)});return}
-    conn=c;
-    c.on("data",function(d){
-      if(c!==conn||!d)return;
-      if(d.t==="hello"){match.ground=cfg.ground;match.len=LENS[cfg.len]*60;match.teams=[cfg.team,clamp(d.team|0,0,TEAMS.length-1)];startOnline()}
-      else if(d.t==="i"){netIn.mx=clamp(+d.mx||0,-1,1);netIn.my=clamp(+d.my||0,-1,1);netIn.sp=d.sp?1:0;netIn.a=d.a?1:0;netIn.b=d.b?1:0;if(d.a)netIn.aL=1;if(d.b)netIn.bL=1}
-      else if(d.t==="re"&&S&&S.phase==="full")startOnline();
-    });
-    c.on("close",function(){if(c===conn)lostFriend()});
-  });
-}
-function startOnline(){
-  mode="host";myTeam=0;netIn={mx:0,my:0,sp:0,a:0,b:0,aL:0,bL:0};
-  conn.send({t:"start",ground:match.ground,len:match.len,teams:match.teams});
-  beginMatch();
-}
-function joinGame(){
-  var code=$("joinCode").value.toUpperCase().replace(/[^A-Z]/g,"");
-  if(code.length!==4){$("joinStatus").textContent="The code is 4 letters.";return}
-  if(!window.Peer){$("joinStatus").textContent="Online play could not load. Check the internet and try again.";return}
-  $("joinStatus").textContent="Looking for the match…";
-  closeNet();peer=new Peer(peerOpts());var mine=peer,done=false;
-  var timer=setTimeout(function(){if(!done&&peer===mine){$("joinStatus").textContent="Could not reach that match. Check the code and try again.";closeNet()}},15000);
-  peer.on("error",function(err){
-    if(peer!==mine||mode!=="menu")return;clearTimeout(timer);
-    $("joinStatus").textContent=err.type==="peer-unavailable"?"No match with that code. Check it and try again.":"Could not get online. Check the internet and try again.";
-  });
-  peer.on("open",function(){
-    var c=peer.connect(PREFIX+code,{serialization:"json"});conn=c;
-    c.on("open",function(){c.send({t:"hello",team:cfg.team});$("joinStatus").textContent="Found it! Starting…"});
-    c.on("data",function(d){
-      if(c!==conn||!d)return;
-      if(d.t==="start"){done=true;clearTimeout(timer);
-        match.ground=clamp(d.ground|0,0,GROUNDS.length-1);match.len=clamp(+d.len||240,60,900);
-        match.teams=[clamp(d.teams[0]|0,0,TEAMS.length-1),clamp(d.teams[1]|0,0,TEAMS.length-1)];
-        mode="guest";myTeam=1;snapA=snapB=null;beginMatch();
-        if(!sendTimer)sendTimer=setInterval(sendInput,33);
-      }else if(d.t==="s"){d.rt=performance.now();snapA=snapB||d;snapB=d;if(d.ev)d.ev.forEach(sfx)}
-      else if(d.t==="full"){$("joinStatus").textContent="That match already has two players.";closeNet()}
-    });
-    c.on("close",function(){if(c===conn)lostFriend()});
-  });
-}
-function sendInput(){
-  if(!conn||!conn.open)return;var I=localInput();
-  conn.send({t:"i",mx:-I.mx,my:I.my,sp:I.sp,a:I.a||tapA,b:I.b||tapB});tapA=tapB=0;
-}
-function sendSnap(){
-  var b=S.ball,pa=[];
-  for(var i=0;i<10;i++){var p=P[i];pa.push(Math.round(p.x),Math.round(p.y),Math.round(p.dir*100),(p.slide>0?1:0)|(p.stun>0?2:0))}
-  conn.send({t:"s",ph:S.phase,m:S.msg,ck:Math.round(S.clock*10)/10,g:S.golden?1:0,sc:S.score,sr:S.scorer|0,
-    b:[Math.round(b.x),Math.round(b.y),Math.round(b.z),b.owner],c:S.ctrl,ch:[Math.round(S.chg[0]*100),Math.round(S.chg[1]*100)],p:pa,ev:S.ev});
-}
-function lostFriend(){
-  if(mode==="host"||mode==="guest"){closeNet();toMenu("scrEnd");$("endTitle").textContent="Your friend left";$("endScore").textContent="The match has ended.";$("bAgain").classList.add("hidden")}
-  else if(!$("scrHost").classList.contains("hidden"))$("hostStatus").textContent="Waiting for your friend…";
-}
-
-// ------------------------------------------------------------ view (what gets drawn)
-function lerpA(a,b,t){var d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*t}
-function view(){
-  if(mode!=="guest")return S;
-  if(!snapB)return null;
-  var A=snapA,B=snapB,span=Math.max(16,B.rt-A.rt),k=clamp((performance.now()-B.rt)/span,0,1),ps=[];
-  function L(a,b){return a+(b-a)*k}
-  for(var i=0;i<10;i++){var o=i*4;
-    ps.push({i:i,team:i<5?0:1,gk:i%5===0,x:L(A.p[o],B.p[o]),y:L(A.p[o+1],B.p[o+1]),dir:lerpA(A.p[o+2]/100,B.p[o+2]/100,k),slide:B.p[o+3]&1,stun:B.p[o+3]&2})}
-  return{phase:B.ph,msg:B.m,clock:B.ck,len:match.len,golden:!!B.g,score:B.sc,scorer:B.sr,
-    ball:{x:L(A.b[0],B.b[0]),y:L(A.b[1],B.b[1]),z:L(A.b[2],B.b[2]),owner:B.b[3]},P:ps,ctrl:B.c,chg:[B.ch[0]/100,B.ch[1]/100]};
-}
-
 // ------------------------------------------------------------ drawing (a tilted camera: x across, y into the screen, z up)
 var cw=0,ch=0,dpr=1,bg=null,bgKey="",F=1,hor=0,CAM=1500,CD=1100,anim=[];
 function resize(){
@@ -725,8 +607,8 @@ function draw(V,time){
   ctx.setTransform(1,0,0,1,0,0);
   if(!V){ctx.fillStyle="#0d2b1d";ctx.fillRect(0,0,cv.width,cv.height);return}
   drawBg();ctx.drawImage(bg,0,0);
-  var flip=myTeam===1,K=kits(),i,p;
-  function fx(x){return flip?W-x:x}
+  var K=[TEAMS[match.teams[0]],TEAMS[match.teams[1]]],myTeam=0,i,p;
+  function fx(x){return x}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   var b=V.ball,order=V.P.slice();order.push({ball:1,y:b.y+.5});order.sort(function(a,c){return a.y-c.y});
   for(i=0;i<order.length;i++){p=order[i];
@@ -738,7 +620,7 @@ function draw(V,time){
       ctx.fillStyle="#222";for(var s=0;s<3;s++){var an=b.x/11+s*2.1;ctx.beginPath();ctx.arc(bx+Math.cos(an)*br*.5,byy+Math.sin(an+b.y/13)*br*.5,br*.24,0,7);ctx.fill()}
       continue;
     }
-    drawPlayer(p,fx(p.x),flip?-Math.cos(p.dir):Math.cos(p.dir),Math.sin(p.dir),K[p.team],p.team===myTeam&&V.ctrl[p.team]===p.i&&mode!=="menu",time);
+    drawPlayer(p,fx(p.x),Math.cos(p.dir),Math.sin(p.dir),K[p.team],p.team===myTeam&&V.ctrl[p.team]===p.i&&mode!=="menu",time);
   }
   // shot power
   var cp=V.P[V.ctrl[myTeam]],pw=V.chg[myTeam];
@@ -751,7 +633,7 @@ function draw(V,time){
   ctx.font="bold 15px system-ui,sans-serif";ctx.textBaseline="middle";
   ctx.fillStyle=mine.c;ctx.beginPath();ctx.arc(cx-134,23,8,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle=theirs.c;ctx.beginPath();ctx.arc(cx+134,23,8,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText("YOU",cx-120,24);ctx.textAlign="right";ctx.fillText(mode==="solo"?"CPU":"FRIEND",cx+120,24);
+  ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText("YOU",cx-120,24);ctx.textAlign="right";ctx.fillText("CPU",cx+120,24);
   ctx.textAlign="center";ctx.font="bold 22px system-ui,sans-serif";ctx.fillText(s0+" - "+s1,cx,24);
   var rem=Math.max(0,Math.ceil(V.len-V.clock)),tm=V.golden?"GOLDEN GOAL":Math.floor(rem/60)+":"+("0"+rem%60).slice(-2);
   ctx.font="bold 13px system-ui,sans-serif";ctx.fillStyle="#ffe45c";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.6)";ctx.strokeText(tm,cx,50);ctx.fillText(tm,cx,50);
@@ -765,12 +647,12 @@ function draw(V,time){
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 
 // ------------------------------------------------------------ screens
-function show(id){["scrMain","scrHost","scrJoin","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+function show(id){["scrMain","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
 function toMenu(screen){mode="menu";$("menu").classList.remove("hidden");$("quit").classList.add("hidden");$("touch").classList.add("hidden");show(screen||"scrMain")}
 function beginMatch(){
-  ended=false;acc=0;$("menu").classList.add("hidden");$("quit").classList.remove("hidden");$("bAgain").classList.remove("hidden");
+  ended=false;acc=0;$("menu").classList.add("hidden");$("quit").classList.remove("hidden");
   if(hasTouch)$("touch").classList.remove("hidden");
-  if(mode!=="guest")newMatch();
+  newMatch();
   audioOn();
 }
 function opt(id,text,sw){var b=$(id).querySelector("b");b.textContent="";if(sw){var s=document.createElement("span");s.className="sw";s.style.background=sw;b.appendChild(s)}b.appendChild(document.createTextNode(text))}
@@ -780,39 +662,27 @@ $("oGround").onclick=function(){cfg.ground=(cfg.ground+1)%GROUNDS.length;match.g
 $("oLen").onclick=function(){cfg.len=(cfg.len+1)%LENS.length;refreshOpts()};
 $("oDiff").onclick=function(){cfg.diff=(cfg.diff+1)%DIFFS.length;refreshOpts()};
 $("bSolo").onclick=function(){
-  audioOn();mode="solo";myTeam=0;var other=(cfg.team+1+Math.floor(Math.random()*(TEAMS.length-1)))%TEAMS.length;
+  audioOn();mode="solo";var other=(cfg.team+1+Math.floor(Math.random()*(TEAMS.length-1)))%TEAMS.length;
   match={ground:cfg.ground,len:LENS[cfg.len]*60,teams:[cfg.team,other],diff:cfg.diff};beginMatch()};
-$("bHost").onclick=function(){audioOn();show("scrHost");hostGame(0)};
-$("bHostBack").onclick=function(){closeNet();show("scrMain")};
-$("bJoin").onclick=function(){audioOn();$("joinStatus").textContent="";show("scrJoin");$("joinCode").focus()};
-$("bJoinGo").onclick=joinGame;
-$("joinCode").addEventListener("keydown",function(e){if(e.key==="Enter")joinGame()});
-$("bJoinBack").onclick=function(){closeNet();show("scrMain")};
-$("bMenu").onclick=function(){closeNet();toMenu("scrMain")};
-$("bAgain").onclick=function(){
-  if(mode==="solo")beginMatch();
-  else if(mode==="host"&&conn&&conn.open)startOnline();
-  else if(mode==="guest"&&conn&&conn.open){conn.send({t:"re"});$("endScore").textContent="Asking your friend…"}
-};
-$("quit").onclick=function(){closeNet();toMenu("scrMain")};
+$("bMenu").onclick=function(){toMenu("scrMain")};
+$("bAgain").onclick=function(){mode="solo";beginMatch()};
+$("quit").onclick=function(){toMenu("scrMain")};
 
 // ------------------------------------------------------------ main loop
-var last=0,acc=0,ended=false;
+var last=0,acc=0,ended=false,myTeam=0,IDLE={mx:0,my:0,sp:0,a:0,b:0};
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(.1,(now-last)/1000);last=now;
-  if(mode==="solo"||mode==="host"){
+  if(mode==="solo"){
     acc+=dt;var n=0;
     while(acc>=1/60&&n<6){
       var I=localInput();I.a=I.a||tapA;I.b=I.b||tapB;tapA=tapB=0;
-      var N={mx:netIn.mx,my:netIn.my,sp:netIn.sp,a:netIn.a||netIn.aL,b:netIn.b||netIn.bL};netIn.aL=netIn.bL=0;
-      step(1/60,[I,N]);acc-=1/60;n++;
+      step(1/60,[I,IDLE]);acc-=1/60;n++;
     }
     if(n===6)acc=0;
-    if(mode==="host"&&conn&&conn.open&&now-lastSend>30){lastSend=now;S.ev.forEach(sfx);sendSnap();S.ev.length=0}
-    else if(mode==="solo"){S.ev.forEach(sfx);S.ev.length=0}
+    S.ev.forEach(sfx);S.ev.length=0;
   }
-  var V=mode==="menu"?lastV:view();
+  var V=mode==="menu"?lastV:S;
   if(V&&mode!=="menu"){
     lastV=V;
     var has=V.ball.owner===V.ctrl[myTeam];$("bA").textContent=has?"Pass":"Switch";$("bB").textContent=has?"Shoot":"Tackle";
@@ -833,7 +703,7 @@ var lastV=null;
 resize();refreshOpts();match.ground=cfg.ground;
 (function(){mode="solo";newMatch();lastV=S;mode="menu"})();
 requestAnimationFrame(frame);
-window.__kick={state:function(){return S},mode:function(){return mode},view:view,step:step,match:function(){return match}};
+window.__kick={state:function(){return S},mode:function(){return mode},step:step,match:function(){return match}};
 })();
 </script>
 </body></html>
