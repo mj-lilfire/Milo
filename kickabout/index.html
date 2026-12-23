@@ -126,6 +126,8 @@ var TEAMS=[
  {name:"South Korea",s:"KOR",g:"nation",c:"#d0102a",c2:"#111111",a:"#f1f1f1"},
  {name:"Australia",s:"AUS",g:"nation",c:"#f6c400",c2:"#0b5c3b",a:"#0b5c3b"}
 ];
+// keeper, two defenders, midfielder, striker. Names only, from memory of the 2025/26 squads.
+var SQUADS={"ARS":["Raya","Saliba","Gabriel","Rice","Saka"],"AVL":["Martínez","Konsa","Cash","Tielemans","Watkins"],"BOU":["Petrović","Senesi","Truffert","Adams","Evanilson"],"BRE":["Kelleher","Collins","Van den Berg","Damsgaard","Thiago"],"BHA":["Verbruggen","Dunk","Van Hecke","Baleba","Welbeck"],"BUR":["Dúbravka","Estève","Walker","Cullen","Flemming"],"CHE":["Sánchez","Chalobah","Cucurella","Caicedo","Palmer"],"CRY":["Henderson","Lacroix","Muñoz","Wharton","Mateta"],"EVE":["Pickford","Tarkowski","Branthwaite","Dewsbury-Hall","Ndiaye"],"FUL":["Leno","Andersen","Robinson","Iwobi","Jiménez"],"LEE":["Perri","Rodon","Struijk","Ampadu","Calvert-Lewin"],"LIV":["Alisson","Van Dijk","Konaté","Szoboszlai","Isak"],"MCI":["Donnarumma","Dias","Gvardiol","Foden","Haaland"],"MUN":["Lammens","De Ligt","Yoro","Fernandes","Mbeumo"],"NEW":["Pope","Botman","Burn","Guimarães","Woltemade"],"NFO":["Sels","Milenković","Murillo","Gibbs-White","Wood"],"SUN":["Roefs","Ballard","Mukiele","Xhaka","Isidor"],"TOT":["Vicario","Romero","Van de Ven","Kudus","Solanke"],"WHU":["Areola","Kilman","Wan-Bissaka","Souček","Bowen"],"WOL":["Sá","Agbadou","Toti","João Gomes","Hwang"],"ENG":["Pickford","Stones","Guéhi","Bellingham","Kane"],"SCO":["Gunn","Robertson","Tierney","McTominay","Adams"],"WAL":["Ward","Davies","Rodon","Wilson","Johnson"],"IRL":["Kelleher","Collins","O'Shea","Cullen","Parrott"],"FRA":["Maignan","Saliba","Koundé","Tchouaméni","Mbappé"],"ESP":["Simón","Cubarsí","Cucurella","Pedri","Yamal"],"GER":["Baumann","Rüdiger","Kimmich","Wirtz","Havertz"],"ITA":["Donnarumma","Bastoni","Dimarco","Barella","Retegui"],"POR":["Costa","Dias","Mendes","Fernandes","Ronaldo"],"NED":["Verbruggen","Van Dijk","Dumfries","De Jong","Gakpo"],"BEL":["Courtois","Theate","Castagne","De Bruyne","Lukaku"],"CRO":["Livaković","Gvardiol","Stanišić","Modrić","Kramarić"],"NOR":["Nyland","Ajer","Ryerson","Ødegaard","Haaland"],"BRA":["Alisson","Marquinhos","Gabriel","Guimarães","Vinícius Jr"],"ARG":["Martínez","Romero","Otamendi","Mac Allister","Messi"],"USA":["Turner","Richards","Robinson","McKennie","Pulisic"],"MEX":["Malagón","Montes","Vásquez","Álvarez","Jiménez"],"JPN":["Suzuki","Itakura","Tomiyasu","Endo","Mitoma"],"MAR":["Bounou","Hakimi","Aguerd","Amrabat","Díaz"],"NGA":["Nwabali","Bassey","Aina","Ndidi","Osimhen"],"KOR":["Jo","Kim Min-jae","Seol","Lee Kang-in","Son"],"AUS":["Ryan","Souttar","Behich","Irvine","Duke"]};
 var LENS=[2,4,6];
 var DIFFS=[
  {name:"Easy",spd:.84,range:200,err:.24,pass:.3,gk:170,rt:.3,slide:0},
@@ -147,6 +149,7 @@ function $(id){return document.getElementById(id)}
 var S=null,P=null,mode="menu";   // mode: menu | solo
 var match={ground:0,len:240,teams:[0,1],diff:1};
 
+function pname(p){return SQUADS[TEAMS[match.teams[p.team]].s][p.role]}
 function homeOf(p,arr){var a=arr[p.role],x=p.gk?45:a[0]*W,y=a[1]*H;if(p.team){x=W-x;y=H-y}return[x,y]}
 
 function newMatch(){
@@ -165,7 +168,7 @@ function setKickoff(team,msg){
     p.nopick=p.stun=p.slide=p.slideCd=p.hold=0;p.protect=0;
   });
   var k=P[team*5+4];k.x=W/2+(team?16:-16);k.y=H/2;k.protect=.9;
-  b.x=W/2;b.y=H/2;b.z=b.vx=b.vy=b.vz=0;b.owner=k.i;b.last=team;b.passTo=-1;
+  b.x=W/2;b.y=H/2;b.z=b.vx=b.vy=b.vz=0;b.owner=k.i;b.last=team;b.lastP=k.i;b.passTo=-1;
   S.ctrl=[4,9];S.chg=[0,0];
   S.phase="kickoff";S.t=1.7;S.msg=msg||"";
 }
@@ -176,7 +179,7 @@ function setRestart(team,x,y,gkTake,msg){
   var ax=W/2-x,ay=H/2-y,al=hyp(ax,ay)||1;ax/=al;ay/=al;
   if(gkTake){ax=team?-1:1;ay=0}
   taker.x=x-ax*(R+3);taker.y=y-ay*(R+3);taker.dir=Math.atan2(ay,ax);taker.vx=taker.vy=0;taker.stun=taker.slide=taker.nopick=0;taker.protect=1.0;taker.hold=0;
-  b.x=x;b.y=y;b.z=b.vx=b.vy=b.vz=0;b.owner=taker.i;b.last=team;b.passTo=-1;
+  b.x=x;b.y=y;b.z=b.vx=b.vy=b.vz=0;b.owner=taker.i;b.last=team;b.lastP=taker.i;b.passTo=-1;
   P.forEach(function(p){
     p.vx=p.vy=0;p.slide=0;
     if(p.team!==team){var d=hyp(p.x-x,p.y-y);if(d<110){var ux=(p.x-x)/(d||1),uy=(p.y-y)/(d||1);if(d<1){ux=ax;uy=ay}
@@ -194,7 +197,7 @@ function advance(){
 // ------------------------------------------------------------ actions
 function kick(p,ang,sp,vz){
   var b=S.ball;p.dir=ang;b.owner=-1;b.x=p.x+Math.cos(ang)*(R+BR+1);b.y=p.y+Math.sin(ang)*(R+BR+1);
-  b.vx=Math.cos(ang)*sp;b.vy=Math.sin(ang)*sp;b.vz=vz;b.z=0;b.last=p.team;p.nopick=.3;S.ev.push("kick");
+  b.vx=Math.cos(ang)*sp;b.vy=Math.sin(ang)*sp;b.vz=vz;b.z=0;b.last=p.team;b.lastP=p.i;p.nopick=.3;S.ev.push("kick");
 }
 function nearestOpp(x,y,team){var bd=1e9,bo=null;P.forEach(function(o){if(o.team!==team){var d=hyp(o.x-x,o.y-y);if(d<bd){bd=d;bo=o}}});return{d:bd,p:bo}}
 function laneBlocked(p,m){
@@ -236,7 +239,7 @@ function switchCtrl(T){
   if(best>=0){S.ctrl[T]=best;S.chg[T]=0}
 }
 function take(p){
-  var b=S.ball;b.owner=p.i;b.passTo=-1;b.z=0;b.vz=0;b.last=p.team;p.protect=.4;p.hold=0;if(p.gk)p.dir=p.team?Math.PI:0;p.aiT=.15+Math.random()*.2;
+  var b=S.ball;b.owner=p.i;b.passTo=-1;b.z=0;b.vz=0;b.last=p.team;b.lastP=p.i;p.protect=.4;p.hold=0;if(p.gk)p.dir=p.team?Math.PI:0;p.aiT=.15+Math.random()*.2;
   if(S.human[p.team]&&S.ctrl[p.team]!==p.i){S.ctrl[p.team]=p.i;S.chg[p.team]=0}
 }
 function moveTo(p,tx,ty,sp){
@@ -421,7 +424,7 @@ function step(dt,inp){
   if(b.x<0||b.x>W){
     var left=b.x<0;
     if(inMouth&&b.z<BAR){
-      var sc=left?1:0;S.score[sc]++;S.kickNext=1-sc;S.phase="goal";S.t=2.8;S.msg="GOAL!";S.scorer=sc;S.ev.push("goal");
+      var sc=left?1:0;S.score[sc]++;S.kickNext=1-sc;S.phase="goal";S.t=2.8;S.msg="GOAL!";S.scorer=sc;var lp=P[b.lastP];S.scorerName=lp&&lp.team===sc?pname(lp):"Own goal";S.ev.push("goal");
       b.owner=-1;b.vx*=.4;b.vy*=.4;S.chg=[0,0];return;
     }
     if(gr.wall){b.x=left?0:W;b.vx=-b.vx*.7;if(b.owner>=0){b.owner=-1;b.vx=(left?1:-1)*120}}
@@ -676,6 +679,15 @@ function draw(V,time){
     }
     drawPlayer(p,fx(p.x),Math.cos(p.dir),Math.sin(p.dir),K[p.team],p.team===myTeam&&V.ctrl[p.team]===p.i&&mode!=="menu",time);
   }
+  // names: your player, and whoever has the ball
+  if(mode!=="menu"){
+    var tags=[V.P[V.ctrl[myTeam]]];if(b.owner>=0&&b.owner!==V.ctrl[myTeam])tags.push(V.P[b.owner]);
+    ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.lineJoin="round";
+    tags.forEach(function(t){var kk2=pk(t.y)*1.5,mineT=t.team===myTeam&&t.i===V.ctrl[myTeam];
+      ctx.font="800 "+Math.max(11,Math.round(11*kk2*1.5))+"px system-ui,sans-serif";
+      var ty=py(t.y,0)-(mineT?66:54)*kk2,nm=pname(t);
+      ctx.lineWidth=3.5;ctx.strokeStyle="rgba(0,0,0,.7)";ctx.strokeText(nm,px(fx(t.x),t.y),ty);ctx.fillStyle=t.team===myTeam?"#fff":"#ffd9d0";ctx.fillText(nm,px(fx(t.x),t.y),ty)});
+  }
   // shot power
   var cp=V.P[V.ctrl[myTeam]],pw=V.chg[myTeam];
   if(pw>0&&cp){var kk=pk(cp.y),pX=px(fx(cp.x),cp.y)-24*kk,pY=py(cp.y,0)+12*kk;ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(pX-2,pY-2,48*kk+4,7*kk+4);
@@ -695,7 +707,8 @@ function draw(V,time){
     var big=V.phase==="goal";ctx.font="900 "+(big?64:38)+"px system-ui,sans-serif";
     var my=py(H*.22,0),txt=V.msg;
     if(big)txt=V.scorer===myTeam?"GOAL!":"They scored";
-    ctx.lineWidth=7;ctx.strokeStyle="rgba(0,0,0,.6)";ctx.strokeText(txt,cx,my);ctx.fillStyle=big&&V.scorer===myTeam?"#ffe45c":"#fff";ctx.fillText(txt,cx,my)}
+    ctx.lineWidth=7;ctx.strokeStyle="rgba(0,0,0,.6)";ctx.strokeText(txt,cx,my);ctx.fillStyle=big&&V.scorer===myTeam?"#ffe45c":"#fff";ctx.fillText(txt,cx,my);
+    if(big&&V.scorerName){ctx.font="800 26px system-ui,sans-serif";ctx.lineWidth=5;ctx.strokeText(V.scorerName,cx,my+44);ctx.fillStyle="#fff";ctx.fillText(V.scorerName,cx,my+44)}}
   ctx.textBaseline="alphabetic";
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
