@@ -26,6 +26,12 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 #grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;margin-top:10px;padding-right:2px}
 #grid button{margin:0;min-height:44px;font-size:15px;text-align:left;background:#0d2b1d;padding:6px 10px}
 #grid button.sel{outline:3px solid #ffe45c;outline-offset:-3px}
+#lgTable{max-height:44vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;margin:6px 0 4px;background:#0d2b1d;border-radius:12px;padding:4px 6px}
+#lgTable table{width:100%;border-collapse:collapse;font-size:14px;font-weight:600}
+#lgTable th{font-size:12px;opacity:.7;padding:4px 3px}
+#lgTable td{padding:5px 3px;text-align:center;border-top:1px solid rgba(255,255,255,.08)}
+#lgTable td.n{text-align:left;white-space:nowrap}
+#lgTable tr.me td{background:#ffe45c;color:#14301f;font-weight:800}
 .sw{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:2px solid #fff}
 .help{font-weight:600;font-size:14px;opacity:.8;margin-top:12px;text-align:left}
 #quit{position:fixed;left:10px;top:8px;width:auto;min-height:40px;margin:0;border-radius:12px;background:rgba(0,0,0,.55);font-size:16px;padding:4px 16px}
@@ -54,7 +60,8 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
     <button class="opt" id="oLen"><span>Match length</span><b></b></button>
     <button class="opt" id="oDiff"><span>Difficulty</span><b></b></button>
     <button class="opt" id="oGfx"><span>Graphics</span><b></b></button>
-    <button class="go" id="bSolo">Play the computer</button>
+    <button class="go" id="bSolo">Quick match</button>
+    <button id="bLeague">League season</button>
     <div class="help">Touch: drag on the left to run. <b>Pass</b> finds a team-mate. <b>Shoot</b> aims at the goal for you: tap it, or hold for more power. Without the ball the buttons switch player and slide tackle, but a slide from behind is a foul.<br>Keyboard: arrows or WASD, X pass, Space shoot.</div>
   </div>
   <div id="scrPick" class="hidden">
@@ -73,9 +80,18 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
     <button class="opt" id="pGfx"><span>Graphics</span><b></b></button>
     <button id="bEndGame">End game</button>
   </div>
+  <div id="scrLeague" class="hidden">
+    <h2 id="lgTitle">League season</h2>
+    <div class="sub" id="lgSub"></div>
+    <div id="lgTable"></div>
+    <button class="go" id="bLgPlay">Play next match</button>
+    <button id="bLgNew">Start a new season</button>
+    <button id="bLgBack">Back</button>
+  </div>
   <div id="scrEnd" class="hidden">
     <h2 id="endTitle">Full time</h2>
     <div class="sub" id="endScore"></div>
+    <button class="go hidden" id="bTable">League table</button>
     <button class="go" id="bAgain">Play again</button>
     <button id="bMenu">Menu</button>
   </div>
@@ -426,7 +442,7 @@ function step(dt,inp){
     if(S.half===1&&S.clock>=S.len/2){S.half=2;S.phase="half";S.t=2.6;S.msg="Half-time";S.ev.push("whistle");return}
     if(S.clock>=S.len){
       S.ev.push("whistle");
-      if(S.score[0]===S.score[1]){S.golden=true;S.phase="half";S.t=2.6;S.msg="Golden goal!"}
+      if(S.score[0]===S.score[1]&&!match.league){S.golden=true;S.phase="half";S.t=2.6;S.msg="Golden goal!"}
       else{S.phase="full";S.msg="Full time";S.ev.push("full")}
       return;
     }
@@ -1042,7 +1058,7 @@ function use3D(){return!!G3&&cfg.gfx===0}
   try{load("../vendor/three-0.160.1.module.min.js").then(function(T){try{G3=init3D(T)}catch(e){G3=null;if(window.console)console.warn("3D unavailable",e)}refreshOpts()},function(){refreshOpts()})}catch(e){}
 })();
 // ------------------------------------------------------------ screens
-function show(id){["scrMain","scrPick","scrPause","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+function show(id){["scrMain","scrPick","scrPause","scrLeague","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
 function toMenu(screen){paused=false;mode="menu";$("menu").classList.remove("hidden");$("quit").classList.add("hidden");$("touch").classList.add("hidden");show(screen||"scrMain")}
 function beginMatch(){
   paused=false;
@@ -1080,6 +1096,59 @@ $("bSolo").onclick=function(){
   audioOn();mode="solo";var other=cfg.opp;
   if(other<0||other===cfg.team){var pool=[];TEAMS.forEach(function(t,i){if(t.g===TEAMS[cfg.team].g&&i!==cfg.team)pool.push(i)});other=pool[Math.floor(Math.random()*pool.length)]}
   match={ground:cfg.ground,len:LENS[cfg.len]*60,teams:[cfg.team,other],diff:cfg.diff};beginMatch()};
+
+// ------------------------------------------------------------ league season: 20 clubs, everyone plays everyone once
+var LG=null,RATING={ARS:5,MCI:5,LIV:5,CHE:4,NEW:4,AVL:4,TOT:4,MUN:4,CRY:3,BHA:3,NFO:3,BOU:3,BRE:3,FUL:3,EVE:3,WHU:3,WOL:2,LEE:2,SUN:2,BUR:2},ROUNDS=19;
+try{LG=JSON.parse(localStorage.getItem("kickaboutLeague")||"null")}catch(e){}
+if(LG&&!(LG.ids&&LG.ids.length===20&&LG.tab&&TEAMS[LG.team]&&TEAMS[LG.team].g==="club"))LG=null;
+function lgSave(){try{localStorage.setItem("kickaboutLeague",JSON.stringify(LG))}catch(e){}}
+function lgNew(){
+  var ids=[];TEAMS.forEach(function(t,i){if(t.g==="club")ids.push(i)});
+  for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=ids[i];ids[i]=ids[j];ids[j]=x}
+  LG={team:cfg.team,ids:ids,round:0,tab:{},last:null};ids.forEach(function(i){LG.tab[i]={p:0,w:0,d:0,l:0,gf:0,ga:0}});lgSave();
+}
+function lgRound(r){var rot=[LG.ids[0]],m=[],i;for(i=0;i<19;i++)rot.push(LG.ids[1+(i+r)%19]);for(i=0;i<10;i++)m.push([rot[i],rot[19-i]]);return m}
+function lgOpp(){var m=lgRound(LG.round);for(var i=0;i<10;i++){if(m[i][0]===LG.team)return m[i][1];if(m[i][1]===LG.team)return m[i][0]}return-1}
+function lgRec(a,b,ga,gb){var A=LG.tab[a],B=LG.tab[b];A.p++;B.p++;A.gf+=ga;A.ga+=gb;B.gf+=gb;B.ga+=ga;if(ga>gb){A.w++;B.l++}else if(ga<gb){B.w++;A.l++}else{A.d++;B.d++}}
+function pois(l){var L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
+function lgFinish(mine,theirs){                       // record your result and make up the other nine
+  if(!LG||LG.round>=ROUNDS)return;var opp=match.teams[1];
+  lgRound(LG.round).forEach(function(m){
+    if(m[0]===LG.team||m[1]===LG.team)return;
+    var d=RATING[TEAMS[m[0]].s]-RATING[TEAMS[m[1]].s];lgRec(m[0],m[1],pois(clamp(1.35+.3*d,.3,3.4)),pois(clamp(1.35-.3*d,.3,3.4)))});
+  lgRec(LG.team,opp,mine,theirs);LG.last={opp:opp,a:mine,b:theirs};LG.round++;lgSave();
+}
+function lgSorted(){return LG.ids.slice().sort(function(a,b){var A=LG.tab[a],B=LG.tab[b];
+  return(B.w*3+B.d)-(A.w*3+A.d)||(B.gf-B.ga)-(A.gf-A.ga)||B.gf-A.gf||(TEAMS[a].name<TEAMS[b].name?-1:1)})}
+function lgShow(){
+  var order=lgSorted(),pos=order.indexOf(LG.team)+1,done=LG.round>=ROUNDS,t=document.createElement("table"),h=t.insertRow(),ord=["th","st","nd","rd"];
+  function nth(n){return n+(n%100>10&&n%100<14?"th":ord[n%10]||"th")}
+  ["","Team","P","W","D","L","GD","Pts"].forEach(function(x){var c=document.createElement("th");c.textContent=x;h.appendChild(c)});
+  order.forEach(function(id,i){var s=LG.tab[id],r=t.insertRow(),gd=s.gf-s.ga;if(id===LG.team)r.className="me";
+    [i+1,TEAMS[id].name,s.p,s.w,s.d,s.l,(gd>0?"+":"")+gd,s.w*3+s.d].forEach(function(x,k){var c=r.insertCell();if(k===1){c.className="n";c.appendChild(swatch(TEAMS[id].c))}c.appendChild(document.createTextNode(x))})});
+  $("lgTable").textContent="";$("lgTable").appendChild(t);
+  var last=LG.last?"Last match: "+TEAMS[LG.team].name+" "+LG.last.a+" - "+LG.last.b+" "+TEAMS[LG.last.opp].name+". ":"";
+  if(done){$("lgTitle").textContent=pos===1?"Champions!":"Season over";$("lgSub").textContent=last+(pos===1?TEAMS[LG.team].name+" won the league!":TEAMS[LG.team].name+" finished "+nth(pos)+".")}
+  else{$("lgTitle").textContent="League season";$("lgSub").textContent=last+"Match "+(LG.round+1)+" of "+ROUNDS+"."+(LG.round?" You are "+nth(pos)+".":"")}
+  $("bLgPlay").classList.toggle("hidden",done);if(!done)$("bLgPlay").textContent="Play "+TEAMS[LG.team].name+" v "+TEAMS[lgOpp()].name;
+  $("bLgNew").textContent="Start a new season";lgSure=false;
+  mode="menu";paused=false;$("menu").classList.remove("hidden");$("quit").classList.add("hidden");$("touch").classList.add("hidden");show("scrLeague");
+  var me=t.querySelector("tr.me");if(me&&me.scrollIntoView)me.scrollIntoView({block:"center"});
+}
+var lgSure=false;
+$("bLeague").onclick=function(){
+  audioOn();
+  if(!LG){if(TEAMS[cfg.team].g!=="club"){openPick("team");pickTab="club";fillGrid();$("pickTitle").textContent="Pick a club for the league";return}lgNew()}
+  lgShow();
+};
+$("bLgPlay").onclick=function(){mode="solo";match={ground:cfg.ground,len:LENS[cfg.len]*60,teams:[LG.team,lgOpp()],diff:cfg.diff,league:true};beginMatch()};
+$("bLgNew").onclick=function(){
+  if(!lgSure&&LG.round>0&&LG.round<ROUNDS){lgSure=true;$("bLgNew").textContent="Tap again to wipe this season";return}
+  if(TEAMS[cfg.team].g!=="club"){LG=null;lgSave();openPick("team");pickTab="club";fillGrid();$("pickTitle").textContent="Pick a club for the league";return}
+  lgNew();lgShow();
+};
+$("bLgBack").onclick=function(){toMenu("scrMain")};
+$("bTable").onclick=lgShow;
 $("bMenu").onclick=function(){toMenu("scrMain")};
 $("bAgain").onclick=function(){mode="solo";beginMatch()};
 var paused=false;
@@ -1093,7 +1162,7 @@ function resume(){if(!paused)return;paused=false;last=performance.now();acc=0;$(
 $("quit").onclick=pause;
 $("bResume").onclick=resume;
 $("bRestart").onclick=function(){match.len=LENS[cfg.len]*60;match.diff=cfg.diff;beginMatch()};
-$("bEndGame").onclick=function(){toMenu("scrMain")};
+$("bEndGame").onclick=function(){if(match.league)lgShow();else toMenu("scrMain")};
 $("pDiff").onclick=function(){cfg.diff=(cfg.diff+1)%DIFFS.length;match.diff=cfg.diff;refreshOpts()};
 $("pGfx").onclick=function(){cfg.gfx=cfg.gfx?0:1;refreshOpts()};
 $("pLen").onclick=function(){cfg.len=(cfg.len+1)%LENS.length;refreshOpts();     // a longer or shorter match from here on, never ending it on the spot
@@ -1120,11 +1189,13 @@ function frame(now){
     lastV=V;
     var has=V.ball.owner===V.ctrl[myTeam];$("bA").textContent=has?"Pass":"Switch";$("bB").textContent=has?"Shoot":"Tackle";
     if(V.phase==="full"&&!ended){
-      ended=true;var a=V.score[myTeam],c=V.score[1-myTeam];
+      ended=true;var a=V.score[myTeam],c=V.score[1-myTeam],lg=!!match.league,K0=TEAMS[match.teams[0]],K1=TEAMS[match.teams[1]];
+      if(lg)lgFinish(a,c);
       setTimeout(function(){
         if(mode==="menu"||!ended)return;
         $("menu").classList.remove("hidden");show("scrEnd");$("touch").classList.add("hidden");
-        $("endTitle").textContent=a>c?"You win!":"You lose";$("endScore").textContent=a+" - "+c;
+        $("endTitle").textContent=a>c?"You win!":a===c?"It's a draw":"You lose";$("endScore").textContent=K0.name+" "+a+" - "+c+" "+K1.name;
+        $("bTable").classList.toggle("hidden",!lg);$("bAgain").classList.toggle("hidden",lg);
       },1400);
     }
     if(V.phase!=="full")ended=false;

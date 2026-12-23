@@ -102,6 +102,9 @@ players that run and slide, and a camera that follows the ball. **Graphics →
 Simple** on the menu switches to a lighter drawn look for older iPads, and the
 game falls back to it by itself if 3D cannot start.
 
+**League season** plays your club against the other 19 once each, makes up the
+other results, and keeps a league table that is saved on the device.
+
 Pick a team (the 20 clubs of the 2025/26 Premier League or 22 countries, by
 name and kit colour, each with five real player names), who you play against, one of four grounds (the Rooftop Cage has walls the ball bounces
 off; Sandy Cove slows the ball down) and a match length. A draw goes to a
