@@ -95,7 +95,13 @@ on iPads that haven't been updated. Changes and best score save on the device.
 
 A five-a-side football game in [`kickabout/`](kickabout/index.html), live at
 **https://mj-lilfire.github.io/Milo/kickabout/**. You play the computer on Easy,
-Medium or Hard. It is one self-contained HTML file and does not go online.
+one of four
+levels from Beginner to World Class. It does not go online.
+
+It is drawn in full 3D with the vendored three.js: lit grounds with shadows, 3D
+players that run and slide, and a camera that follows the ball. **Graphics →
+Simple** on the menu switches to a lighter drawn look for older iPads, and the
+game falls back to it by itself if 3D cannot start.
 
 Pick a team (the 20 clubs of the 2025/26 Premier League or 22 countries, by
 name and kit colour, each with five real player names), who you play against, one of four grounds (the Rooftop Cage has walls the ball bounces
