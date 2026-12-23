@@ -91,6 +91,25 @@ hill: pick a shape, a colour and what it does.
 One self-contained HTML file, written without newer browser features so it runs
 on iPads that haven't been updated. Changes and best score save on the device.
 
+## Also in this repository: Kickabout
+
+A five-a-side football game in [`kickabout/`](kickabout/index.html), live at
+**https://mj-lilfire.github.io/Milo/kickabout/**. Play the computer, or a friend
+online: one player taps **Online: start a match** and reads out the 4-letter
+code, the other taps **Online: join a match** and types it in.
+
+Pick a team, one of four grounds (the Rooftop Cage has walls the ball bounces
+off; Sandy Cove slows the ball down) and a match length. A draw goes to a
+golden goal. Touch: drag on the left to run; the buttons pass, shoot (hold for
+power) and sprint, and without the ball they switch player and slide tackle.
+Keyboard: arrows or WASD, X, Space and Shift.
+
+Online play connects the two browsers directly (WebRTC, through the vendored
+[PeerJS](https://peerjs.com) library). The two only find each other through
+PeerJS's free public broker, so online matches need the internet and depend on
+that service being up; there is no chat and nothing is stored. To use your own
+broker instead, add `?peer=host:port` to the address.
+
 ## The controls
 
 On a touchscreen:
