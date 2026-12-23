@@ -28,7 +28,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 #grid button.sel{outline:3px solid #ffe45c;outline-offset:-3px}
 .sw{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:2px solid #fff}
 .help{font-weight:600;font-size:14px;opacity:.8;margin-top:12px;text-align:left}
-#quit{position:fixed;left:10px;top:10px;width:44px;min-height:44px;margin:0;border-radius:50%;background:rgba(0,0,0,.45);font-size:18px;padding:0}
+#quit{position:fixed;left:10px;top:8px;width:auto;min-height:40px;margin:0;border-radius:12px;background:rgba(0,0,0,.55);font-size:16px;padding:4px 16px}
 #touch .tb{position:fixed;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.55);font-size:15px}
 #touch .tb.on{background:rgba(255,228,92,.55)}
 #bB{right:22px;bottom:104px;width:112px;height:112px;font-size:18px!important}
@@ -38,7 +38,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 </style></head><body>
 <canvas id="gl" class="hidden"></canvas>
 <canvas id="c"></canvas>
-<button id="quit" class="hidden" aria-label="Leave match">&#10005;</button>
+<button id="quit" class="hidden">Menu</button>
 <div id="touch" class="hidden">
   <div id="stick" class="hidden"><div id="knob"></div></div>
   <div id="bA" class="tb">Pass</div><div id="bB" class="tb">Shoot</div>
@@ -62,6 +62,16 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
     <div class="tabs"><button id="tClub">Clubs</button><button id="tNation">Countries</button></div>
     <div id="grid"></div>
     <button id="bPickBack">Back</button>
+  </div>
+  <div id="scrPause" class="hidden">
+    <h2>Paused</h2>
+    <div class="sub" id="pauseScore"></div>
+    <button class="go" id="bResume">Carry on</button>
+    <button id="bRestart">Restart match</button>
+    <button class="opt" id="pDiff"><span>Difficulty</span><b></b></button>
+    <button class="opt" id="pLen"><span>Match length</span><b></b></button>
+    <button class="opt" id="pGfx"><span>Graphics</span><b></b></button>
+    <button id="bEndGame">End game</button>
   </div>
   <div id="scrEnd" class="hidden">
     <h2 id="endTitle">Full time</h2>
@@ -1032,16 +1042,18 @@ function use3D(){return!!G3&&cfg.gfx===0}
   try{load("../vendor/three-0.160.1.module.min.js").then(function(T){try{G3=init3D(T)}catch(e){G3=null;if(window.console)console.warn("3D unavailable",e)}refreshOpts()},function(){refreshOpts()})}catch(e){}
 })();
 // ------------------------------------------------------------ screens
-function show(id){["scrMain","scrPick","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
-function toMenu(screen){mode="menu";$("menu").classList.remove("hidden");$("quit").classList.add("hidden");$("touch").classList.add("hidden");show(screen||"scrMain")}
+function show(id){["scrMain","scrPick","scrPause","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+function toMenu(screen){paused=false;mode="menu";$("menu").classList.remove("hidden");$("quit").classList.add("hidden");$("touch").classList.add("hidden");show(screen||"scrMain")}
 function beginMatch(){
+  paused=false;
   ended=false;acc=0;$("menu").classList.add("hidden");$("quit").classList.remove("hidden");
   if(hasTouch)$("touch").classList.remove("hidden");
   newMatch();
   audioOn();
 }
 function opt(id,text,sw){var b=$(id).querySelector("b");b.textContent="";if(sw){var s=document.createElement("span");s.className="sw";s.style.background=sw;b.appendChild(s)}b.appendChild(document.createTextNode(text))}
-function refreshOpts(){opt("oTeam",TEAMS[cfg.team].name,TEAMS[cfg.team].c);if(cfg.opp>=0)opt("oOpp",TEAMS[cfg.opp].name,TEAMS[cfg.opp].c);else opt("oOpp","Surprise me");opt("oGround",GROUNDS[cfg.ground].name);opt("oLen",LENS[cfg.len]+" minutes");opt("oDiff",DIFFS[cfg.diff].name);opt("oGfx",cfg.gfx===0?(G3?"Full 3D":"Full 3D (loading)"):"Simple");save()}
+function refreshOpts(){opt("oTeam",TEAMS[cfg.team].name,TEAMS[cfg.team].c);if(cfg.opp>=0)opt("oOpp",TEAMS[cfg.opp].name,TEAMS[cfg.opp].c);else opt("oOpp","Surprise me");opt("oGround",GROUNDS[cfg.ground].name);opt("oLen",LENS[cfg.len]+" minutes");opt("oDiff",DIFFS[cfg.diff].name);opt("oGfx",cfg.gfx===0?(G3?"Full 3D":"Full 3D (loading)"):"Simple");
+  opt("pDiff",DIFFS[cfg.diff].name);opt("pGfx",cfg.gfx===0?(G3?"Full 3D":"Simple (3D did not load)"):"Simple");opt("pLen",LENS[cfg.len]+" minutes");save()}
 var pickFor="team",pickTab="club";
 function swatch(c){var s=document.createElement("span");s.className="sw";s.style.background=c;return s}
 function fillGrid(){
@@ -1070,14 +1082,31 @@ $("bSolo").onclick=function(){
   match={ground:cfg.ground,len:LENS[cfg.len]*60,teams:[cfg.team,other],diff:cfg.diff};beginMatch()};
 $("bMenu").onclick=function(){toMenu("scrMain")};
 $("bAgain").onclick=function(){mode="solo";beginMatch()};
-$("quit").onclick=function(){toMenu("scrMain")};
+var paused=false;
+function pause(){
+  if(mode!=="solo"||paused||!S||S.phase==="full")return;
+  paused=true;keys={};touch.a=touch.b=0;touch.mx=touch.my=0;touch.id=null;stickEl.classList.add("hidden");
+  var K=kits();$("pauseScore").textContent=K[0].name+" "+S.score[0]+" - "+S.score[1]+" "+K[1].name;
+  refreshOpts();$("menu").classList.remove("hidden");show("scrPause");$("touch").classList.add("hidden");$("quit").classList.add("hidden");
+}
+function resume(){if(!paused)return;paused=false;last=performance.now();acc=0;$("menu").classList.add("hidden");$("quit").classList.remove("hidden");if(hasTouch)$("touch").classList.remove("hidden")}
+$("quit").onclick=pause;
+$("bResume").onclick=resume;
+$("bRestart").onclick=function(){match.len=LENS[cfg.len]*60;match.diff=cfg.diff;beginMatch()};
+$("bEndGame").onclick=function(){toMenu("scrMain")};
+$("pDiff").onclick=function(){cfg.diff=(cfg.diff+1)%DIFFS.length;match.diff=cfg.diff;refreshOpts()};
+$("pGfx").onclick=function(){cfg.gfx=cfg.gfx?0:1;refreshOpts()};
+$("pLen").onclick=function(){cfg.len=(cfg.len+1)%LENS.length;refreshOpts();     // a longer or shorter match from here on, never ending it on the spot
+  var nl=LENS[cfg.len]*60;if(S&&!S.golden){var frac=S.clock/S.len;S.len=match.len=nl;S.clock=frac*nl}};
+window.addEventListener("keydown",function(e){if(e.code==="Escape"||e.code==="KeyP"){if(paused)resume();else pause()}});
+document.addEventListener("visibilitychange",function(){if(document.hidden)pause()});
 
 // ------------------------------------------------------------ main loop
 var last=0,acc=0,ended=false,myTeam=0,IDLE={mx:0,my:0,sp:0,a:0,b:0};
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(.1,(now-last)/1000);last=now;
-  if(mode==="solo"){
+  if(mode==="solo"&&!paused){
     acc+=dt;var n=0;
     while(acc>=1/60&&n<6){
       var I=localInput();I.a=I.a||tapA;I.b=I.b||tapB;tapA=tapB=0;
