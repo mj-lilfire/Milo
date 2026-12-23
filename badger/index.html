@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Badger downhill</title>
+<meta name="claude:search" content="An endless sledging arcade game. Steer a badger down a sunset snow slope by dragging or with arrow keys, dodging trees and rocks and collecting mince pies. A workshop below the game lets the player invent new objects, choosing a shape, colour and effect, and change speed and lives. Also known as a dodging game, endless runner or game maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e3b43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Badger">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--pine:#0e3b43;--deep:#092a31;--snow:#ffe3da;--rose:#f3aaa3;--red:#e0283c;--gold:#ffd25e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pine);color:var(--snow);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+h1,h2{font-family:Chango,Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:36px}h2{font-size:26px}h3{font-size:18px;margin:0 0 10px}p{margin:6px 0 0}
+main{max-width:1120px;margin:auto;padding:18px 16px 56px;display:grid;grid-gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,460px) minmax(0,1fr);grid-gap:48px}.play{position:-webkit-sticky;position:sticky;top:18px;align-self:start}}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:#1c5661;font-weight:800;cursor:pointer}
+button.go{background:var(--red);color:#fff}
+button:focus{outline:0}:focus-visible{outline:3px solid var(--gold)!important;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+
+<style>
+.stage{position:relative;margin-top:14px;border-radius:26px;overflow:hidden;border:8px solid #6d3327;background:#f7bdb2;height:68vh;max-height:640px;min-height:380px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{display:block;width:100%;height:100%}
+.live canvas{touch-action:none}
+.hud{position:absolute;top:0;left:0;right:0;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;color:#4a1f3d;font:400 24px Chango,sans-serif;pointer-events:none}
+.hud svg{width:24px;height:24px;vertical-align:middle}
+#fx{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#4a1f3d;font-weight:800;font-size:18px;pointer-events:none}
+#over{position:absolute;left:14px;right:14px;bottom:14px;background:var(--deep);border-radius:18px;padding:18px;text-align:center}
+#over button{font-size:20px;padding:10px 34px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;margin:12px 0 -10px}.row>*{margin:0 10px 10px 0}
+</style>
+<section class="play">
+<h1>Badger downhill</h1>
+<div class="stage" id="stage"><canvas id="cv" aria-label="Sledging game"></canvas>
+<div class="hud"><span id="score">0</span><span id="lives"></span></div><div id="fx" role="status"></div>
+<div id="over"><h2 id="ot">Mind the trees</h2><p id="op">Drag anywhere on the snow to steer, or use the arrow keys.</p><button class="go" id="start">Start sledging</button></div></div>
+<div class="row"><button id="pause">Pause</button><button id="snd">Sound: on</button><span>Best: <b id="best">0</b></span></div>
+</section>
+
+<style>
+.shop{display:grid;grid-gap:26px;align-content:start}
+form,.tune{background:var(--deep);border-radius:20px;padding:18px;display:grid;grid-gap:16px}
+label,legend{display:block;font-weight:800;padding:0;margin-bottom:6px}
+input[type=text],select{width:100%;min-height:44px;background:var(--pine);border:2px solid #2d6b77;border-radius:10px;padding:8px 10px;font-size:16px}
+fieldset{border:0;margin:0;padding:0}
+.shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:8px}
+.shapes button{padding:4px;background:#f7bdb2;border-radius:12px}
+.shapes button[aria-pressed=true]{outline:4px solid var(--gold);outline-offset:0}
+.shapes svg{width:100%;height:46px;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-gap:12px}
+input[type=color]{width:100%;height:44px;padding:3px;border:2px solid #2d6b77;border-radius:10px;background:var(--pine)}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:0}
+ul{list-style:none;margin:12px 0 0;padding:0}
+li{display:grid;grid-template-columns:46px minmax(0,1fr) 116px 44px;grid-gap:10px;align-items:center;padding:8px 0;border-top:2px solid #1c5661}
+li svg{width:46px;height:46px;background:#f7bdb2;border-radius:10px}
+li b{display:block;line-height:1.2;overflow-wrap:anywhere}li small{font-size:14px;color:var(--rose)}
+li button{padding:0;font-size:22px}
+#msg{min-height:24px;margin:0;color:var(--gold)}
+</style>
+<section class="shop">
+<div><h2>Add to the hill</h2><p>Invent something, choose what it does, and it turns up on your next run.</p></div>
+<form id="f">
+<div><label for="nm">Name</label><input type="text" id="nm" maxlength="24" placeholder="Angry snowman" autocomplete="off"></div>
+<fieldset><legend>Shape</legend><div class="shapes" id="shapes"></div></fieldset>
+<div class="two"><div><label for="kd">When the badger hits it</label><select id="kd"></select></div><div><label for="cl">Colour</label><input type="color" id="cl" value="#7b4bc4"></div></div>
+<div class="row" style="margin-top:0"><button class="go">Add it</button><button type="button" id="rnd">Surprise me</button></div>
+<p id="msg" role="status"></p>
+</form>
+<div><h2>On the hill now</h2><ul id="list"></ul></div>
+<div class="tune"><div><label for="sp">Speed: <span id="spv"></span></label><input type="range" id="sp" min="60" max="180" step="10"></div>
+<div><label for="lv">Lives: <span id="lvv"></span></label><input type="range" id="lv" min="1" max="6"></div>
+<div class="row" style="margin-top:0"><button id="undo" type="button">Undo last change</button><button id="reset" type="button">Back to the original</button><button id="copy" type="button">Copy my version</button></div></div>
+</section></main>
+
+<script>
+{
+const $=i=>document.getElementById(i),S='rgba(60,15,70,.28)',W='#fff6f2',D='#3a1a3c';
+const circ=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+// ---- ART: each shape is a list of [colour, path]. 'C' means the colour the player picked. Base sits at 0,0.
+const SHAPES={
+tree:[['#5b2f2a','M-4 0V-10H4V0Z'],['C','M0-50L14-30H8L20-16H12L24-4Q0 2-24-4L-12-16H-20L-8-30H-14Z'],[S,'M0-50L14-30H8L20-16H12L24-4Q12-1 4-1Q10-20 0-50Z'],[W,'M0-50L8-39Q3-35 0-39Q-4-35-8-39Z']],
+rock:[['C','M-24 0Q-26-16-12-24Q0-32 12-24Q26-14 24 0Q0 5-24 0Z'],[S,'M8-26Q26-14 24 0Q12 3 2 3Q16-8 8-26Z'],[W,'M-14-23Q0-33 12-24Q6-18 0-21Q-6-15-14-23Z']],
+snowman:[[W,circ(0,-13,15)],[S,'M6-27A15 15 0 0 1 4 1Q14-12 6-27Z'],[W,circ(0,-35,11)],['C','M-12-28Q0-22 12-28V-22Q0-16-12-22ZM5-23H11V-9H5Z'],[D,circ(-4,-37,1.8)+circ(4,-37,1.8)+'M-8-44H8V-52H-8ZM-12-45H12V-42H-12Z'],['#f58a2c','M0-35L11-32L0-31Z']],
+gift:[['C','M-18-26H18V0H-18Z'],[S,'M7-26H18V0H7Z'],['C','M-21-34H21V-25H-21Z'],['#ffd766','M-4-34H4V0H-4ZM0-34Q-16-50-14-38Q-10-33 0-34Q16-50 14-38Q10-33 0-34Z']],
+star:[['C','M0-46L5.9-32.1L20.9-30.8L9.5-20.9L12.9-6.2L0-14L-12.9-6.2L-9.5-20.9L-20.9-30.8L-5.9-32.1Z'],[S,'M0-46L5.9-32.1L20.9-30.8L9.5-20.9L12.9-6.2L0-14Z']],
+pie:[['#a9a1ba','M-20-14H20L14 0H-14Z'],['C','M-23-12Q-22-29 0-30Q22-29 23-12Q0-6-23-12Z'],[S,'M8-29Q22-27 23-12L15 0H6Q14-14 8-29Z'],['#fff0c9','M0-27L3-21L9-20L4-16L6-11L0-14L-6-11L-4-16L-9-20L-3-21Z']],
+lantern:[[D,'M-7-40Q0-56 7-40L4-40Q0-49-4-40Z'],['C','M-13-31H13L16-3H-16Z'],['#fff2a8','M-8-27H8L10-7H-10Z'],[S,'M3-27H8L10-7H3Z'],[D,'M-16-30L0-42L16-30ZM-17-4H17V0H-17Z']],
+mushroom:[['#ffeeda','M-7-20H7Q6-8 10 0H-10Q-6-8-7-20Z'],['C','M-24-18Q-22-44 0-44Q22-44 24-18Q0-12-24-18Z'],[S,'M8-43Q22-40 24-18Q16-16 8-15Q16-28 8-43Z'],[W,circ(-10,-27,4)+circ(3,-35,5)+circ(13,-24,3)]],
+bell:[[D,circ(0,-3,5)],['C','M0-44Q15-40 15-22Q16-11 23-6H-23Q-16-11-15-22Q-15-40 0-44Z'],[S,'M4-43Q15-38 15-22Q16-11 23-6H6Q12-24 4-43Z'],[W,'M-10-20Q-10-32-4-37Q-6-28-6-18Z']],
+ghost:[['C','M-17 0V-26Q-17-46 0-46Q17-46 17-26V0L11-6L6 0L0-6L-6 0L-11-6Z'],[S,'M5-45Q17-42 17-26V0L11-6L6 0Q12-20 5-45Z'],[D,circ(-6,-29,3)+circ(6,-29,3)+circ(0,-19,3.5)]]};
+const BADGER=[['#8f1626','M-25-2Q-28-13-16-12H16Q28-13 25-2Q0 5-25-2Z'],['#e0283c','M-22-7Q-22-14-14-13H14Q22-14 22-7Q0-1-22-7Z'],['#665d78','M-16-9Q-20-35 0-37Q20-35 16-9Q0-4-16-9Z'],[S,'M6-36Q19-32 16-9Q11-7 5-6Q13-20 6-36Z'],['#2a2030',circ(-12,-52,5)+circ(12,-52,5)+circ(-13,-14,5)+circ(13,-14,5)],[W,'M-16-40Q-16-57 0-57Q16-57 16-40Q12-25 0-23Q-12-25-16-40Z'],['#2a2030','M-13-51Q-8-57-4-55Q-4-40-6-29Q-13-33-13-51ZM13-51Q8-57 4-55Q4-40 6-29Q13-33 13-51Z'+circ(0,-27,3.4)],[W,circ(-8,-41,2)+circ(8,-41,2)],['#ffd25e','M-13-26Q0-17 13-26V-19Q0-11-13-19ZM8-19L20-30L23-24L11-14Z']];
+const HEART=[['#e0283c','M0-6Q-24-22-18-36Q-10-46 0-34Q10-46 18-36Q24-22 0-6Z']];
+// ---- RULES: what a thing does when hit. Add a line here, then handle it in hit().
+const KINDS={crash:'Costs a life',points:'Scores 25 points',big:'Scores 100 points',heart:'Gives a life back',slow:'Slows the sledge',magnet:'Pulls treats closer',ghost:'Glides through hazards'};
+const FREQ={0:'Off',1:'Rare',3:'Sometimes',7:'Often'};
+const BASE=[['Pine tree','tree','#17636a','crash',7],['Boulder','rock','#8d6f9c','crash',3],['Mince pie','pie','#d98a3d','points',7],['Lantern','lantern','#e0283c','slow',1],['Lost bell','bell','#f0b429','magnet',1],['Friendly ghost','ghost','#c9b8f0','ghost',1]]
+ .map((a,i)=>({id:'b'+i,name:a[0],shape:a[1],color:a[2],kind:a[3],rate:a[4]}));
+const KEY='badger-v1',fresh=()=>({things:JSON.parse(JSON.stringify(BASE)),speed:100,lives:3,best:0,sound:true});
+let G=fresh(),hist=[],shape='snowman',queue=[];
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.things)Object.assign(G,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const mark=()=>{hist.push(JSON.stringify({things:G.things,speed:G.speed,lives:G.lives}));if(hist.length>30)hist.shift()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pic=(a,c)=>`<svg viewBox="-30 -58 60 64" aria-hidden="true">${a.map(p=>`<path d="${p[1]}" fill="${p[0]==='C'?esc(c):p[0]}"/>`).join('')}</svg>`;
+const say=t=>$('msg').textContent=t;
+
+function shop(){
+ $('shapes').innerHTML=Object.keys(SHAPES).map(k=>`<button type="button" data-s="${k}" aria-label="${k}" aria-pressed="${k===shape}">${pic(SHAPES[k],$('cl').value)}</button>`).join('');
+ $('list').innerHTML=G.things.map(t=>`<li>${pic(SHAPES[t.shape]||SHAPES.rock,t.color)}<span><b>${esc(t.name)}</b><small>${KINDS[t.kind]}</small></span><select data-r="${esc(t.id)}" id="r-${esc(t.id)}" aria-label="How often: ${esc(t.name)}">${Object.entries(FREQ).map(([v,n])=>`<option value="${v}"${v==t.rate?' selected':''}>${n}</option>`).join('')}</select><button data-x="${esc(t.id)}" aria-label="Remove ${esc(t.name)}">×</button></li>`).join('');
+ $('sp').value=G.speed;$('spv').textContent=G.speed+'%';$('lv').value=G.lives;$('lvv').textContent=G.lives;$('best').textContent=G.best;$('snd').textContent='Sound: '+(G.sound?'on':'off');
+}
+$('kd').innerHTML=Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('shapes').onclick=e=>{const b=e.target.closest('[data-s]');if(b){shape=b.dataset.s;shop()}};
+$('cl').oninput=shop;
+$('f').onsubmit=e=>{e.preventDefault();mark();
+ const t={id:'u'+Date.now(),name:$('nm').value.trim()||'Mystery '+shape,shape,color:$('cl').value,kind:$('kd').value,rate:3};
+ G.things.unshift(t);queue.push(t.id);save();$('nm').value='';shop();say(t.name+' is on the hill. It appears first on your next run.')};
+const pick=a=>a[Math.random()*a.length|0];
+$('rnd').onclick=()=>{shape=pick(Object.keys(SHAPES));$('kd').value=pick(Object.keys(KINDS));$('cl').value=pick(['#7b4bc4','#e0283c','#1d8f86','#f0b429','#e8649a','#2f6fd0','#f07a2b']);
+ $('nm').value=pick(['Grumpy','Singing','Frozen','Runaway','Royal','Wobbly','Haunted'])+' '+shape;shop();say('Like it? Press Add it.')};
+$('list').onchange=e=>{const t=G.things.find(t=>t.id===e.target.dataset.r);if(t){mark();t.rate=+e.target.value;save()}};
+$('list').onclick=e=>{const b=e.target.closest('[data-x]');if(b){mark();const t=G.things.find(t=>t.id===b.dataset.x);G.things=G.things.filter(x=>x!==t);save();shop();say(t.name+' removed. Undo brings it back.')}};
+for(const [i,k] of [['sp','speed'],['lv','lives']]){let moving=false;$(i).onchange=()=>{moving=false};$(i).oninput=()=>{if(!moving){mark();moving=true}G[k]=+$(i).value;$(i+'v').textContent=G[k]+(k==='speed'?'%':'');save()}}
+$('undo').onclick=()=>{const h=hist.pop();if(h){Object.assign(G,JSON.parse(h));save();shop();say('Undone.')}else say('Nothing to undo.')};
+$('reset').onclick=()=>{mark();const f=fresh();G.things=f.things;G.speed=f.speed;G.lives=f.lives;save();shop();say('Back to the original. Undo restores yours.')};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText('My Badger downhill version: '+JSON.stringify({things:G.things,speed:G.speed,lives:G.lives}));b.textContent='Copied'}catch(e){b.textContent='Copy was blocked'}setTimeout(()=>b.textContent='Copy my version',1800)};
+$('snd').onclick=()=>{G.sound=!G.sound;save();shop()};
+
+// ---- GAME
+const cv=$('cv'),x=cv.getContext('2d'),paths={};let VW=400,VH=600,k=1;
+const P=d=>paths[d]||(paths[d]=new Path2D(d));
+const art=(a,c)=>{for(const p of a){x.fillStyle=p[0]==='C'?c:p[0];x.fill(P(p[1]))}};
+let run=null,mode='idle',last=0,ac;
+const beep=(f,g=f,d=.12,type='triangle')=>{if(!G.sound||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(g,t+d);v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(ac.destination);o.start();o.stop(t+d)};
+const make=()=>({t:0,d:0,pts:0,lives:G.lives,px:VW/2,vx:0,items:[],next:0,trail:[],bits:[],pops:[],fx:{},safe:0});
+const size=()=>{const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2);if(!r.width)return;cv.width=r.width*q;cv.height=r.height*q;k=r.width/400;VH=r.height/k;k*=q;if(mode!=='play')draw()};
+const PY=()=>VH*.3;
+function choose(){const q=queue.shift(),forced=q&&G.things.find(t=>t.id===q);if(forced)return forced;
+ const a=G.things.filter(t=>t.rate>0);let r=Math.random()*a.reduce((s,t)=>s+t.rate,0);return a.find(t=>(r-=t.rate)<0)}
+function spawn(){const n=Math.random()<Math.min(.3+run.t/90,.75)?2:1;let px=-999;
+ for(let i=0;i<n;i++){const t=choose();if(!t)return;let X;do X=28+Math.random()*(VW-56);while(Math.abs(X-px)<120);px=X;run.items.push({t,x:X,y:VH+60+Math.random()*24})}}
+const pop=(s,X,Y)=>run.pops.push({s,x:X,y:Y,a:1});
+function hit(o){const t=o.t,f=run.fx;
+ if(t.kind==='crash'){if(f.ghost>0||run.safe>0)return false;run.lives--;run.safe=1.6;pop('Ouch!',o.x,o.y-50);beep(180,60,.3,'square');
+  for(let i=0;i<22;i++)run.bits.push({x:o.x,y:o.y-10,vx:(Math.random()-.5)*260,vy:-Math.random()*220,a:1});if(run.lives<=0)end();return true}
+ if(t.kind==='points'||t.kind==='big'){const n=t.kind==='big'?100:25;run.pts+=n;pop('+'+n,o.x,o.y-40);beep(520,880)}
+ else if(t.kind==='heart'){run.lives=Math.min(run.lives+1,9);pop('+1 life',o.x,o.y-40);beep(440,990,.25)}
+ else{f[t.kind]={slow:4,magnet:7,ghost:5}[t.kind];pop(t.name,o.x,o.y-40);beep(300,760,.25)}
+ return true}
+const keys={};
+function step(dt){const r=run,f=r.fx;r.t+=dt;for(const n in f)f[n]=Math.max(0,f[n]-dt);r.safe=Math.max(0,r.safe-dt);
+ const v=Math.min(200+r.t*4,430)*G.speed/100*(f.slow>0?.55:1),dir=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
+ if(dir)steer(dir*330*dt);r.vx*=Math.exp(-dt*9);r.d+=v*dt;
+ const y=PY();r.trail.push([r.px,y+r.d]);while(r.trail.length&&r.trail[0][1]-r.d<-20)r.trail.shift();
+ if(r.d>r.next){spawn();r.next=r.d+Math.max(105-r.t*.35,78)}
+ for(const o of r.items){o.y-=v*dt;if(f.magnet>0&&o.t.kind!=='crash'){const dx=r.px-o.x,dy=y-o.y,q=Math.hypot(dx,dy);if(q<190&&q>1){o.x+=dx/q*300*dt;o.y+=dy/q*160*dt}}
+  if(!o.done&&Math.abs(o.x-r.px)<(o.t.kind==='crash'?29:36)&&Math.abs(o.y-y)<(o.t.kind==='crash'?15:26))o.done=hit(o)}
+ r.items=r.items.filter(o=>o.y>-20&&!(o.done&&o.t.kind!=='crash'));
+ if(Math.random()<.5)r.bits.push({x:r.px+(Math.random()-.5)*40,y:y,vx:(Math.random()-.5)*50-r.vx*.1,vy:-v*.5,a:.8});
+ for(const b of r.bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.a-=dt*1.8}r.bits=r.bits.filter(b=>b.a>0);
+ for(const p of r.pops){p.y-=50*dt;p.a-=dt*1.1}r.pops=r.pops.filter(p=>p.a>0)}
+const steer=d=>{run.px=Math.max(24,Math.min(VW-24,run.px+d));run.vx=Math.max(-260,Math.min(260,run.vx+d*9))};
+const score=()=>run?Math.floor(run.d/20)+run.pts:0;
+let hearts='';
+function hud(){$('score').textContent=score();const h=run?run.lives:G.lives,s='x'+h;if(s!==hearts){hearts=s;$('lives').innerHTML=pic(HEART).repeat(Math.max(h,0))}
+ const a=run?['slow','magnet','ghost'].filter(n=>run.fx[n]>0).map(n=>({slow:'Slow snow',magnet:'Treat magnet',ghost:'Ghost glide'})[n]).join(', '):'';if($('fx').textContent!==a)$('fx').textContent=a}
+function draw(){const r=run,d=r?r.d:0,y0=PY();x.setTransform(k,0,0,k,0,0);
+ const g=x.createLinearGradient(0,0,0,VH);g.addColorStop(0,'#f3a79f');g.addColorStop(.45,'#fbcdbf');g.addColorStop(1,'#ffece2');x.fillStyle=g;x.fillRect(0,0,VW,VH);
+ for(let i=0;i<9;i++){const span=VH+200,yy=((i*137-d)%span+span)%span-80,xx=(i*173)%440-20,w=70+i*37%80;x.fillStyle='rgba(190,90,130,.16)';x.beginPath();x.ellipse(xx+10,yy+8,w,17,-.08,0,7);x.fill();x.fillStyle='rgba(255,246,240,.75)';x.beginPath();x.ellipse(xx,yy,w,15,-.08,0,7);x.fill()}
+ if(r){x.lineWidth=4;x.lineCap='round';x.strokeStyle='rgba(160,80,130,.32)';for(const s of[-14,14]){x.beginPath();r.trail.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]+s,p[1]-d));x.stroke()}}
+ const all=(r?r.items:[[70,.52,0],[330,.46,0],[205,.56,2],[350,.16,1],[52,.2,0]].map(a=>({t:BASE[a[2]],x:a[0],y:VH*a[1]}))).concat({me:1,x:r?r.px:VW/2,y:y0}).sort((a,b)=>a.y-b.y);
+ for(const o of all){x.save();x.translate(o.x,o.y);x.fillStyle='rgba(110,40,110,.24)';x.beginPath();x.ellipse(-16,2,34,8,.12,0,7);x.fill();
+  if(o.me){if(r){x.rotate(-r.vx/620);x.globalAlpha=r.fx.ghost>0?.55:r.safe>0&&Math.floor(r.safe*10)%2?.35:1}x.scale(1.1,1.1);art(BADGER)}
+  else{const z=o.t.shape==='tree'?1.5:1.05;x.scale(z,z);if(o.done)x.globalAlpha=.5;art(SHAPES[o.t.shape]||SHAPES.rock,o.t.color)}x.restore()}
+ if(r){x.fillStyle='#fff';for(const b of r.bits){x.globalAlpha=b.a;x.beginPath();x.arc(b.x,b.y,3.5,0,7);x.fill()}
+  x.font='20px Chango,sans-serif';x.textAlign='center';x.fillStyle='#4a1f3d';for(const p of r.pops){x.globalAlpha=Math.min(1,p.a*1.5);x.fillText(p.s,Math.max(60,Math.min(VW-60,p.x)),p.y)}x.globalAlpha=1}
+ hud()}
+function loop(t){if(mode!=='play')return;const dt=Math.min((t-last)/1000,.04);last=t;step(dt);draw();if(mode==='play')requestAnimationFrame(loop)}
+function show(h,p,b){$('ot').textContent=h;$('op').textContent=p;$('start').textContent=b;$('over').hidden=false;$('stage').classList.remove('live')}
+function play(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}if(mode!=='pause')run=make();mode='play';$('over').hidden=true;$('stage').classList.add('live');$('pause').textContent='Pause';last=performance.now();requestAnimationFrame(loop)}
+function pause(){if(mode==='play'){mode='pause';show('Paused','The badger is waiting.','Carry on');$('pause').textContent='Carry on'}}
+function end(){mode='over';const s=score(),b=s>G.best;if(b){G.best=s;save();$('best').textContent=s}show(b?'New best: '+s:'You scored '+s,b?'That badger can sledge.':'Your best is '+G.best+'.','Go again')}
+$('start').onclick=play;$('pause').onclick=()=>mode==='play'?pause():play();
+if(location.protocol==='https:'&&/github\.io$/.test(location.hostname)&&'serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+let drag=null;
+// Touch and mouse events, not pointer events, so older iPads can steer too.
+const grab=X=>{if(mode==='play')drag=X},pull=X=>{if(drag!==null&&mode==='play'){steer((X-drag)*400/cv.clientWidth*1.25);drag=X}},drop=()=>{drag=null};
+cv.addEventListener('touchstart',e=>{if(mode==='play'){e.preventDefault();grab(e.touches[0].clientX)}},{passive:false});
+cv.addEventListener('touchmove',e=>{if(mode==='play'){e.preventDefault();pull(e.touches[0].clientX)}},{passive:false});
+cv.addEventListener('touchend',e=>{e.touches.length?grab(e.touches[0].clientX):drop()});cv.addEventListener('touchcancel',drop);
+cv.addEventListener('mousedown',e=>grab(e.clientX));addEventListener('mousemove',e=>pull(e.clientX));addEventListener('mouseup',drop);
+addEventListener('keydown',e=>{if(/^(INPUT|SELECT)$/.test(e.target.tagName))return;keys[e.key]=1;if(mode==='play'&&/^Arrow/.test(e.key))e.preventDefault();if(e.key==='p')mode==='play'?pause():mode==='pause'&&play()});
+addEventListener('keyup',e=>delete keys[e.key]);
+addEventListener('blur',()=>{for(const n in keys)delete keys[n]});
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+const hot=window.claude&&window.claude.hot,boot=s=>{if(s&&s.shape){shape=s.shape;$('nm').value=s.nm;$('cl').value=s.cl;$('kd').value=s.kd;queue=s.queue||[];if(s.run){run=s.run;mode='pause';show('Paused','The game was updated.','Carry on')}}shop();if(window.ResizeObserver){const ro=new ResizeObserver(size);ro.observe(cv)}else{addEventListener('resize',size);size()}if(document.fonts)document.fonts.ready.then(()=>mode!=='play'&&draw())};
+if(hot&&hot.snapshot)hot.snapshot(()=>({shape,nm:$('nm').value,cl:$('cl').value,kd:$('kd').value,queue,run:mode==='play'||mode==='pause'?run:null}));
+hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
+}
+</script></body></html>

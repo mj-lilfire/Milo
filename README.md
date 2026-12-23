@@ -81,6 +81,16 @@ level 10. Everything is drawn and generated in one self-contained HTML file.
 On GitHub Pages the game saves on the device; the save code under
 **How to play → Your save** moves a village between devices.
 
+## Also in this repository: Badger Downhill
+
+A small sledging game in [`badger/`](badger/index.html), live at
+**https://mj-lilfire.github.io/Milo/badger/**. Drag to steer, dodge the trees and
+collect mince pies. The workshop under the game adds your own objects to the
+hill: pick a shape, a colour and what it does.
+
+One self-contained HTML file, written without newer browser features so it runs
+on iPads that haven't been updated. Changes and best score save on the device.
+
 ## The controls
 
 On a touchscreen:
