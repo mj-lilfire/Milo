@@ -22,6 +22,10 @@ button.go{background:#ffe45c;color:#14301f}
 button.opt{background:#0d2b1d;text-align:left;display:flex;justify-content:space-between;align-items:center}
 button.opt b{color:#ffe45c}
 button:active{transform:translateY(1px);filter:brightness(1.15)}
+.tabs{display:flex;gap:8px}.tabs button.sel{background:#ffe45c;color:#14301f}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;margin-top:10px;padding-right:2px}
+#grid button{margin:0;min-height:44px;font-size:15px;text-align:left;background:#0d2b1d;padding:6px 10px}
+#grid button.sel{outline:3px solid #ffe45c;outline-offset:-3px}
 .sw{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:2px solid #fff}
 .help{font-weight:600;font-size:14px;opacity:.8;margin-top:12px;text-align:left}
 #quit{position:fixed;left:10px;top:10px;width:44px;min-height:44px;margin:0;border-radius:50%;background:rgba(0,0,0,.45);font-size:18px;padding:0}
@@ -45,11 +49,18 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
     <h1>KICKABOUT</h1>
     <div class="sub">Five-a-side football</div>
     <button class="opt" id="oTeam"><span>Your team</span><b></b></button>
+    <button class="opt" id="oOpp"><span>Playing against</span><b></b></button>
     <button class="opt" id="oGround"><span>Ground</span><b></b></button>
     <button class="opt" id="oLen"><span>Match length</span><b></b></button>
     <button class="opt" id="oDiff"><span>Computer</span><b></b></button>
     <button class="go" id="bSolo">Play the computer</button>
     <div class="help">Touch: drag on the left to run. Buttons pass, shoot (hold for power) and sprint. Without the ball they switch player and slide tackle.<br>Keyboard: arrows or WASD, X pass, Space shoot, Shift sprint.</div>
+  </div>
+  <div id="scrPick" class="hidden">
+    <h2 id="pickTitle">Pick your team</h2>
+    <div class="tabs"><button id="tClub">Clubs</button><button id="tNation">Countries</button></div>
+    <div id="grid"></div>
+    <button id="bPickBack">Back</button>
   </div>
   <div id="scrEnd" class="hidden">
     <h2 id="endTitle">Full time</h2>
@@ -72,12 +83,48 @@ var GROUNDS=[
  {id:"beach",name:"Sandy Cove",fr:1.9,wall:false}
 ];
 var TEAMS=[
- {name:"Red Rockets",c:"#e23b3b",c2:"#ffffff"},
- {name:"Blue Comets",c:"#2f6fe4",c2:"#ffe45c"},
- {name:"Golden Bees",c:"#f5c518",c2:"#222222"},
- {name:"Purple Owls",c:"#8a4fd8",c2:"#ffffff"},
- {name:"Orange Foxes",c:"#f07a1c",c2:"#1b2a4a"},
- {name:"White Wolves",c:"#f1f1f1",c2:"#2a2a2a"}
+ {name:"Arsenal",s:"ARS",g:"club",c:"#e0101f",c2:"#ffffff",a:"#1d2a44"},
+ {name:"Aston Villa",s:"AVL",g:"club",c:"#7b1a3a",c2:"#95bfe5",a:"#f4f4f4"},
+ {name:"Bournemouth",s:"BOU",g:"club",c:"#d71920",c2:"#111111",a:"#6ec6e6"},
+ {name:"Brentford",s:"BRE",g:"club",c:"#e30613",c2:"#ffffff",a:"#f5d000"},
+ {name:"Brighton",s:"BHA",g:"club",c:"#0057b8",c2:"#ffffff",a:"#ffd400"},
+ {name:"Burnley",s:"BUR",g:"club",c:"#6c1d45",c2:"#99d6ea",a:"#f4f4f4"},
+ {name:"Chelsea",s:"CHE",g:"club",c:"#034694",c2:"#ffffff",a:"#f1f1f1"},
+ {name:"Crystal Palace",s:"CRY",g:"club",c:"#1b458f",c2:"#c4122e",a:"#f4d000"},
+ {name:"Everton",s:"EVE",g:"club",c:"#003399",c2:"#ffffff",a:"#f3a6c0"},
+ {name:"Fulham",s:"FUL",g:"club",c:"#f4f4f4",c2:"#111111",a:"#c4122e"},
+ {name:"Leeds United",s:"LEE",g:"club",c:"#f6f6f6",c2:"#1d428a",a:"#ffcd00"},
+ {name:"Liverpool",s:"LIV",g:"club",c:"#c8102e",c2:"#ffffff",a:"#1a3a34"},
+ {name:"Man City",s:"MCI",g:"club",c:"#6cabdd",c2:"#ffffff",a:"#1c2c5b"},
+ {name:"Man United",s:"MUN",g:"club",c:"#da291c",c2:"#ffffff",a:"#1a1a1a"},
+ {name:"Newcastle",s:"NEW",g:"club",c:"#f1f1f1",c2:"#111111",a:"#3a7bd5"},
+ {name:"Nottingham Forest",s:"NFO",g:"club",c:"#dd0000",c2:"#ffffff",a:"#f5e642"},
+ {name:"Sunderland",s:"SUN",g:"club",c:"#eb172b",c2:"#111111",a:"#1c3f94"},
+ {name:"Tottenham",s:"TOT",g:"club",c:"#f8f8f8",c2:"#132257",a:"#132257"},
+ {name:"West Ham",s:"WHU",g:"club",c:"#7a263a",c2:"#1bb1e7",a:"#f1f1f1"},
+ {name:"Wolves",s:"WOL",g:"club",c:"#fdb913",c2:"#231f20",a:"#231f20"},
+ {name:"England",s:"ENG",g:"nation",c:"#f5f5f5",c2:"#1a2a6c",a:"#d0102a"},
+ {name:"Scotland",s:"SCO",g:"nation",c:"#0a2a5c",c2:"#ffffff",a:"#f4f4f4"},
+ {name:"Wales",s:"WAL",g:"nation",c:"#c8102e",c2:"#ffffff",a:"#f6d800"},
+ {name:"Ireland",s:"IRL",g:"nation",c:"#169b62",c2:"#ffffff",a:"#f1f1f1"},
+ {name:"France",s:"FRA",g:"nation",c:"#1f3c88",c2:"#ffffff",a:"#f1f1f1"},
+ {name:"Spain",s:"ESP",g:"nation",c:"#c60b1e",c2:"#ffc400",a:"#1b2a4a"},
+ {name:"Germany",s:"GER",g:"nation",c:"#f5f5f5",c2:"#111111",a:"#222222"},
+ {name:"Italy",s:"ITA",g:"nation",c:"#1565c0",c2:"#ffffff",a:"#f1f1f1"},
+ {name:"Portugal",s:"POR",g:"nation",c:"#a50f2d",c2:"#0b6b3a",a:"#f1f1f1"},
+ {name:"Netherlands",s:"NED",g:"nation",c:"#f36c21",c2:"#111111",a:"#1c3f94"},
+ {name:"Belgium",s:"BEL",g:"nation",c:"#c8102e",c2:"#111111",a:"#f6d800"},
+ {name:"Croatia",s:"CRO",g:"nation",c:"#f1f1f1",c2:"#e0101f",a:"#1b3a8a"},
+ {name:"Norway",s:"NOR",g:"nation",c:"#c8102e",c2:"#1b2a5c",a:"#f1f1f1"},
+ {name:"Brazil",s:"BRA",g:"nation",c:"#f7d117",c2:"#1f5fb4",a:"#1f5fb4"},
+ {name:"Argentina",s:"ARG",g:"nation",c:"#75aadb",c2:"#ffffff",a:"#1b2a4a"},
+ {name:"USA",s:"USA",g:"nation",c:"#f5f5f5",c2:"#1b2a6c",a:"#b22234"},
+ {name:"Mexico",s:"MEX",g:"nation",c:"#0b6b3a",c2:"#ffffff",a:"#111111"},
+ {name:"Japan",s:"JPN",g:"nation",c:"#1b3a8a",c2:"#ffffff",a:"#f1f1f1"},
+ {name:"Morocco",s:"MAR",g:"nation",c:"#c1272d",c2:"#0b6b3a",a:"#f1f1f1"},
+ {name:"Nigeria",s:"NGA",g:"nation",c:"#1a8f4c",c2:"#ffffff",a:"#f1f1f1"},
+ {name:"South Korea",s:"KOR",g:"nation",c:"#d0102a",c2:"#111111",a:"#f1f1f1"},
+ {name:"Australia",s:"AUS",g:"nation",c:"#f6c400",c2:"#0b5c3b",a:"#0b5c3b"}
 ];
 var LENS=[2,4,6];
 var DIFFS=[
@@ -88,9 +135,9 @@ var DIFFS=[
 var HOME=[[0,.5],[.27,.28],[.27,.72],[.48,.5],[.68,.5]];
 var KICK=[[0,.5],[.25,.28],[.25,.72],[.36,.5],[.42,.42]];
 
-var store={};try{store=JSON.parse(localStorage.getItem("kickabout")||"{}")}catch(e){}
-var cfg={team:store.team||0,ground:store.ground||0,len:store.len==null?1:store.len,diff:store.diff==null?1:store.diff};
-function save(){try{localStorage.setItem("kickabout",JSON.stringify(cfg))}catch(e){}}
+var store={};try{store=JSON.parse(localStorage.getItem("kickabout2")||"{}")}catch(e){}
+var cfg={team:store.team>=0&&store.team<TEAMS.length?store.team:12,opp:store.opp>=0&&store.opp<TEAMS.length?store.opp:-1,ground:store.ground||0,len:store.len==null?1:store.len,diff:store.diff==null?1:store.diff};
+function save(){try{localStorage.setItem("kickabout2",JSON.stringify(cfg))}catch(e){}}
 
 function clamp(v,a,b){return v<a?a:v>b?b:v}
 function hyp(x,y){return Math.sqrt(x*x+y*y)}
@@ -601,13 +648,20 @@ function drawPlayer(p,x,dirX,dirY,kit,isCtrl,time){
   if(dirY>=-.35){ctx.fillStyle="#222";ctx.beginPath();ctx.arc(hx+dirX*3.2*k-1.6*k*(1-Math.abs(dirX)),hy+.8*k,.9*k,0,7);ctx.arc(hx+dirX*3.2*k+1.6*k*(1-Math.abs(dirX))+dirX*1.2*k,hy+.8*k,.9*k,0,7);ctx.fill()}
   if(p.stun){ctx.fillStyle="#ffe45c";ctx.font="bold "+Math.round(18*k)+"px system-ui";ctx.textAlign="center";ctx.fillText("✶ ✶",X,Y-56*k)}
 }
+function rgb(hex){var n=parseInt(hex.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
+function near(a,b){var x=rgb(a),y=rgb(b);return Math.abs(x[0]-y[0])+Math.abs(x[1]-y[1])+Math.abs(x[2]-y[2])<150}
+function kits(){                                   // the computer changes into its away shirt if the colours clash
+  var A=TEAMS[match.teams[0]],B=TEAMS[match.teams[1]],c=B.c,c2=B.c2;
+  if(near(A.c,c)){c=B.a;if(near(A.c,c))c=near(A.c,"#222222")?"#f1f1f1":"#222222";if(near(c,c2))c2=near(c,"#222222")?"#f1f1f1":"#222222"}
+  return[A,{name:B.name,s:B.s,c:c,c2:c2}];
+}
 function shade(hex,amt){var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
   function f(v){return Math.round(clamp(v+(amt<0?v*amt:(255-v)*amt),0,255))}return"rgb("+f(r)+","+f(g)+","+f(b)+")"}
 function draw(V,time){
   ctx.setTransform(1,0,0,1,0,0);
   if(!V){ctx.fillStyle="#0d2b1d";ctx.fillRect(0,0,cv.width,cv.height);return}
   drawBg();ctx.drawImage(bg,0,0);
-  var K=[TEAMS[match.teams[0]],TEAMS[match.teams[1]]],myTeam=0,i,p;
+  var K=kits(),myTeam=0,i,p;
   function fx(x){return x}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   var b=V.ball,order=V.P.slice();order.push({ball:1,y:b.y+.5});order.sort(function(a,c){return a.y-c.y});
@@ -633,7 +687,7 @@ function draw(V,time){
   ctx.font="bold 15px system-ui,sans-serif";ctx.textBaseline="middle";
   ctx.fillStyle=mine.c;ctx.beginPath();ctx.arc(cx-134,23,8,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle=theirs.c;ctx.beginPath();ctx.arc(cx+134,23,8,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText("YOU",cx-120,24);ctx.textAlign="right";ctx.fillText("CPU",cx+120,24);
+  ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText(mine.s,cx-120,24);ctx.textAlign="right";ctx.fillText(theirs.s,cx+120,24);
   ctx.textAlign="center";ctx.font="bold 22px system-ui,sans-serif";ctx.fillText(s0+" - "+s1,cx,24);
   var rem=Math.max(0,Math.ceil(V.len-V.clock)),tm=V.golden?"GOLDEN GOAL":Math.floor(rem/60)+":"+("0"+rem%60).slice(-2);
   ctx.font="bold 13px system-ui,sans-serif";ctx.fillStyle="#ffe45c";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.6)";ctx.strokeText(tm,cx,50);ctx.fillText(tm,cx,50);
@@ -647,7 +701,7 @@ function draw(V,time){
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 
 // ------------------------------------------------------------ screens
-function show(id){["scrMain","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+function show(id){["scrMain","scrPick","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
 function toMenu(screen){mode="menu";$("menu").classList.remove("hidden");$("quit").classList.add("hidden");$("touch").classList.add("hidden");show(screen||"scrMain")}
 function beginMatch(){
   ended=false;acc=0;$("menu").classList.add("hidden");$("quit").classList.remove("hidden");
@@ -656,13 +710,31 @@ function beginMatch(){
   audioOn();
 }
 function opt(id,text,sw){var b=$(id).querySelector("b");b.textContent="";if(sw){var s=document.createElement("span");s.className="sw";s.style.background=sw;b.appendChild(s)}b.appendChild(document.createTextNode(text))}
-function refreshOpts(){opt("oTeam",TEAMS[cfg.team].name,TEAMS[cfg.team].c);opt("oGround",GROUNDS[cfg.ground].name);opt("oLen",LENS[cfg.len]+" minutes");opt("oDiff",DIFFS[cfg.diff].name);save()}
-$("oTeam").onclick=function(){cfg.team=(cfg.team+1)%TEAMS.length;refreshOpts()};
+function refreshOpts(){opt("oTeam",TEAMS[cfg.team].name,TEAMS[cfg.team].c);if(cfg.opp>=0)opt("oOpp",TEAMS[cfg.opp].name,TEAMS[cfg.opp].c);else opt("oOpp","Surprise me");opt("oGround",GROUNDS[cfg.ground].name);opt("oLen",LENS[cfg.len]+" minutes");opt("oDiff",DIFFS[cfg.diff].name);save()}
+var pickFor="team",pickTab="club";
+function swatch(c){var s=document.createElement("span");s.className="sw";s.style.background=c;return s}
+function fillGrid(){
+  var g=$("grid"),cur=cfg[pickFor];g.textContent="";
+  $("tClub").classList.toggle("sel",pickTab==="club");$("tNation").classList.toggle("sel",pickTab==="nation");
+  function add(idx,label,col){var b=document.createElement("button");if(col)b.appendChild(swatch(col));b.appendChild(document.createTextNode(label));
+    if(idx===cur)b.classList.add("sel");b.onclick=function(){cfg[pickFor]=idx;refreshOpts();show("scrMain")};g.appendChild(b)}
+  if(pickFor==="opp")add(-1,"Surprise me");
+  TEAMS.forEach(function(t,i){if(t.g===pickTab&&!(pickFor==="opp"&&i===cfg.team))add(i,t.name,t.c)});
+  g.scrollTop=0;
+}
+function openPick(what){pickFor=what;var cur=cfg[what]>=0?cfg[what]:cfg.team;pickTab=TEAMS[cur].g;
+  $("pickTitle").textContent=what==="team"?"Pick your team":"Who do you play?";fillGrid();show("scrPick")}
+$("oTeam").onclick=function(){openPick("team")};
+$("oOpp").onclick=function(){openPick("opp")};
+$("tClub").onclick=function(){pickTab="club";fillGrid()};
+$("tNation").onclick=function(){pickTab="nation";fillGrid()};
+$("bPickBack").onclick=function(){show("scrMain")};
 $("oGround").onclick=function(){cfg.ground=(cfg.ground+1)%GROUNDS.length;match.ground=cfg.ground;refreshOpts()};
 $("oLen").onclick=function(){cfg.len=(cfg.len+1)%LENS.length;refreshOpts()};
 $("oDiff").onclick=function(){cfg.diff=(cfg.diff+1)%DIFFS.length;refreshOpts()};
 $("bSolo").onclick=function(){
-  audioOn();mode="solo";var other=(cfg.team+1+Math.floor(Math.random()*(TEAMS.length-1)))%TEAMS.length;
+  audioOn();mode="solo";var other=cfg.opp;
+  if(other<0||other===cfg.team){var pool=[];TEAMS.forEach(function(t,i){if(t.g===TEAMS[cfg.team].g&&i!==cfg.team)pool.push(i)});other=pool[Math.floor(Math.random()*pool.length)]}
   match={ground:cfg.ground,len:LENS[cfg.len]*60,teams:[cfg.team,other],diff:cfg.diff};beginMatch()};
 $("bMenu").onclick=function(){toMenu("scrMain")};
 $("bAgain").onclick=function(){mode="solo";beginMatch()};

@@ -97,7 +97,8 @@ A five-a-side football game in [`kickabout/`](kickabout/index.html), live at
 **https://mj-lilfire.github.io/Milo/kickabout/**. You play the computer on Easy,
 Medium or Hard. It is one self-contained HTML file and does not go online.
 
-Pick a team, one of four grounds (the Rooftop Cage has walls the ball bounces
+Pick a team (the 20 clubs of the 2025/26 Premier League or 22 countries, by
+name and kit colour only), who you play against, one of four grounds (the Rooftop Cage has walls the ball bounces
 off; Sandy Cove slows the ball down) and a match length. A draw goes to a
 golden goal. Touch: drag on the left to run; the buttons pass, shoot (hold for
 power) and sprint, and without the ball they switch player and slide tackle.
