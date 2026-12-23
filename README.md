@@ -94,9 +94,8 @@ on iPads that haven't been updated. Changes and best score save on the device.
 ## Also in this repository: Kickabout
 
 A five-a-side football game in [`kickabout/`](kickabout/index.html), live at
-**https://mj-lilfire.github.io/Milo/kickabout/**. You play the computer on Easy,
-one of four
-levels from Beginner to World Class. It does not go online.
+**https://mj-lilfire.github.io/Milo/kickabout/**. You play the computer on one of
+four levels, from Beginner to World Class. It does not go online.
 
 It is drawn in full 3D with the vendored three.js: lit grounds with shadows, 3D
 players that run and slide, and a camera that follows the ball. **Graphics →
