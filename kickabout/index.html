@@ -234,7 +234,7 @@ function shoot(p,power,ax,ay,err){
   ang+=(Math.random()-.5)*2*(err+.02+.05*power);
   kick(p,ang,430+470*power,30+170*power);
 }
-function slide(p){p.slide=.28;p.slideCd=1.2;p.sx=Math.cos(p.dir)*340;p.sy=Math.sin(p.dir)*340;S.ev.push("slide")}
+function slide(p){p.slide=.24;p.slideCd=1.2;p.sx=Math.cos(p.dir)*340;p.sy=Math.sin(p.dir)*340;S.ev.push("slide")}
 function switchCtrl(T){
   var b=S.ball,cur=S.ctrl[T],best=-1,bd=1e9;
   P.forEach(function(p){if(p.team===T&&!p.gk&&p.i!==cur){var d=hyp(p.x-b.x,p.y-b.y);if(d<bd){bd=d;best=p.i}}});
@@ -348,6 +348,7 @@ function keepers(){P[0].x=clamp(P[0].x,20,210);P[5].x=clamp(P[5].x,W-210,W-20);P
 function step(dt,inp){
   var b=S.ball,gr=GROUNDS[match.ground],i,p;
   if(S.phase!=="play"){
+    for(i=0;i<10;i++){p=P[i];p.slide=0;if(p.stun>0)p.stun-=dt}      // nobody stays on the floor while play is stopped
     if(S.phase==="full")return;
     S.t-=dt;if(b.owner>=0){var o0=P[b.owner];b.x=o0.x+Math.cos(o0.dir)*(R+3);b.y=o0.y+Math.sin(o0.dir)*(R+3)}
     else if(S.phase==="goal"){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.9;b.vy*=.9}
@@ -374,7 +375,7 @@ function step(dt,inp){
   }
   for(i=0;i<10;i++){p=P[i];p.nopick-=dt;p.protect-=dt;p.slideCd-=dt;
     if(p.stun>0){p.stun-=dt;p.dx=p.dy=0}
-    if(p.slide>0){p.slide-=dt;p.dx=p.sx;p.dy=p.sy;if(p.slide<=0)p.stun=.35}}
+    if(p.slide>0){p.slide-=dt;p.dx=p.sx;p.dy=p.sy;if(p.slide<=0)p.stun=.18}}
   for(t=0;t<2;t++)if(S.human[t])human(t,inp[t],dt);
   for(i=0;i<10;i++){p=P[i];if(S.human[p.team]&&S.ctrl[p.team]===p.i&&!p.gk)continue;ai(p,dt)}
   // move
@@ -393,7 +394,7 @@ function step(dt,inp){
     if(!o.gk&&o.protect<=0)for(i=0;i<10;i++){
       var c=P[i];if(c.team===o.team||c.stun>0||c.nopick>0)continue;
       if(hyp(c.x-b.x,c.y-b.y)<R+BR-1+(c.slide>0?8:0)){
-        if(c.slide>0){o.stun=.55;o.nopick=.7;b.owner=-1;b.vx=Math.cos(c.dir)*230;b.vy=Math.sin(c.dir)*230;b.last=c.team;S.ev.push("kick")}
+        if(c.slide>0){o.stun=.35;o.nopick=.5;b.owner=-1;b.vx=Math.cos(c.dir)*230;b.vy=Math.sin(c.dir)*230;b.last=c.team;S.ev.push("kick")}
         else{o.nopick=.5;take(c)}
         break;
       }
