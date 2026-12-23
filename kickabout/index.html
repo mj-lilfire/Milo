@@ -52,7 +52,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
     <button class="opt" id="oOpp"><span>Playing against</span><b></b></button>
     <button class="opt" id="oGround"><span>Ground</span><b></b></button>
     <button class="opt" id="oLen"><span>Match length</span><b></b></button>
-    <button class="opt" id="oDiff"><span>Computer</span><b></b></button>
+    <button class="opt" id="oDiff"><span>Difficulty</span><b></b></button>
     <button class="go" id="bSolo">Play the computer</button>
     <div class="help">Touch: drag on the left to run. Buttons pass, shoot (hold for power) and sprint. Without the ball they switch player and slide tackle.<br>Keyboard: arrows or WASD, X pass, Space shoot, Shift sprint.</div>
   </div>
@@ -130,10 +130,12 @@ var TEAMS=[
 var SQUADS={"ARS":["Raya","Saliba","Gabriel","Rice","Saka"],"AVL":["Martínez","Konsa","Cash","Tielemans","Watkins"],"BOU":["Petrović","Senesi","Truffert","Adams","Evanilson"],"BRE":["Kelleher","Collins","Van den Berg","Damsgaard","Thiago"],"BHA":["Verbruggen","Dunk","Van Hecke","Baleba","Welbeck"],"BUR":["Dúbravka","Estève","Walker","Cullen","Flemming"],"CHE":["Sánchez","Chalobah","Cucurella","Caicedo","Palmer"],"CRY":["Henderson","Lacroix","Muñoz","Wharton","Mateta"],"EVE":["Pickford","Tarkowski","Branthwaite","Dewsbury-Hall","Ndiaye"],"FUL":["Leno","Andersen","Robinson","Iwobi","Jiménez"],"LEE":["Perri","Rodon","Struijk","Ampadu","Calvert-Lewin"],"LIV":["Alisson","Van Dijk","Konaté","Szoboszlai","Isak"],"MCI":["Donnarumma","Dias","Gvardiol","Foden","Haaland"],"MUN":["Lammens","De Ligt","Yoro","Fernandes","Mbeumo"],"NEW":["Pope","Botman","Burn","Guimarães","Woltemade"],"NFO":["Sels","Milenković","Murillo","Gibbs-White","Wood"],"SUN":["Roefs","Ballard","Mukiele","Xhaka","Isidor"],"TOT":["Vicario","Romero","Van de Ven","Kudus","Solanke"],"WHU":["Areola","Kilman","Wan-Bissaka","Souček","Bowen"],"WOL":["Sá","Agbadou","Toti","João Gomes","Hwang"],"ENG":["Pickford","Stones","Guéhi","Bellingham","Kane"],"SCO":["Gunn","Robertson","Tierney","McTominay","Adams"],"WAL":["Ward","Davies","Rodon","Wilson","Johnson"],"IRL":["Kelleher","Collins","O'Shea","Cullen","Parrott"],"FRA":["Maignan","Saliba","Koundé","Tchouaméni","Mbappé"],"ESP":["Simón","Cubarsí","Cucurella","Pedri","Yamal"],"GER":["Baumann","Rüdiger","Kimmich","Wirtz","Havertz"],"ITA":["Donnarumma","Bastoni","Dimarco","Barella","Retegui"],"POR":["Costa","Dias","Mendes","Fernandes","Ronaldo"],"NED":["Verbruggen","Van Dijk","Dumfries","De Jong","Gakpo"],"BEL":["Courtois","Theate","Castagne","De Bruyne","Lukaku"],"CRO":["Livaković","Gvardiol","Stanišić","Modrić","Kramarić"],"NOR":["Nyland","Ajer","Ryerson","Ødegaard","Haaland"],"BRA":["Alisson","Marquinhos","Gabriel","Guimarães","Vinícius Jr"],"ARG":["Martínez","Romero","Otamendi","Mac Allister","Messi"],"USA":["Turner","Richards","Robinson","McKennie","Pulisic"],"MEX":["Malagón","Montes","Vásquez","Álvarez","Jiménez"],"JPN":["Suzuki","Itakura","Tomiyasu","Endo","Mitoma"],"MAR":["Bounou","Hakimi","Aguerd","Amrabat","Díaz"],"NGA":["Nwabali","Bassey","Aina","Ndidi","Osimhen"],"KOR":["Jo","Kim Min-jae","Seol","Lee Kang-in","Son"],"AUS":["Ryan","Souttar","Behich","Irvine","Duke"]};
 var LENS=[2,4,6];
 var DIFFS=[
- {name:"Easy",spd:.84,range:200,err:.24,pass:.3,gk:170,rt:.3,slide:0},
- {name:"Medium",spd:.94,range:255,err:.13,pass:.5,gk:215,rt:.2,slide:.012},
- {name:"Hard",spd:1.02,range:300,err:.07,pass:.7,gk:255,rt:.13,slide:.03}
+ {name:"Beginner",spd:.74,range:170,err:.32,pass:.2,gk:140,rt:.42,slide:0},
+ {name:"Semi-Pro",spd:.84,range:205,err:.22,pass:.35,gk:175,rt:.3,slide:0},
+ {name:"Professional",spd:.92,range:250,err:.14,pass:.5,gk:210,rt:.21,slide:.01},
+ {name:"World Class",spd:1,range:295,err:.08,pass:.7,gk:250,rt:.14,slide:.028}
 ];
+var MATES={spd:.94,range:255,err:.13,pass:.5,gk:230,rt:.18,slide:0};   // your own keeper and team-mates
 var HOME=[[0,.5],[.27,.28],[.27,.72],[.48,.5],[.68,.5]];
 var KICK=[[0,.5],[.25,.28],[.25,.72],[.36,.5],[.42,.42]];
 
@@ -323,7 +325,7 @@ function ownerAI(p,D,dt){
   p.dx=Math.cos(p.aia)*sp;p.dy=Math.sin(p.aia)*sp;p.dir=p.aia;
 }
 function ai(p,dt){
-  var b=S.ball,T=p.team,cpu=!S.human[T],D=cpu?DIFFS[match.diff]:DIFFS[1];
+  var b=S.ball,T=p.team,cpu=!S.human[T],D=cpu?DIFFS[match.diff]:MATES;
   if(p.gk)return gkAI(p,D,dt);
   if(p.stun>0||p.slide>0)return;
   if(b.owner===p.i)return ownerAI(p,D,dt);
