@@ -105,9 +105,14 @@ game falls back to it by itself if 3D cannot start.
 Pick a team (the 20 clubs of the 2025/26 Premier League or 22 countries, by
 name and kit colour, each with five real player names), who you play against, one of four grounds (the Rooftop Cage has walls the ball bounces
 off; Sandy Cove slows the ball down) and a match length. A draw goes to a
-golden goal. Touch: drag on the left to run; the buttons pass, shoot (hold for
-power) and sprint, and without the ball they switch player and slide tackle.
-Keyboard: arrows or WASD, X, Space and Shift.
+golden goal. A slide tackle that hits the player before the ball is a foul:
+free kick, or a penalty in the box, with yellow cards and a red for the second.
+At kick-offs, goal kicks, kick-ins, corners and free kicks the other team has to
+stand off until the ball is played.
+
+Touch: drag on the left to run; the two buttons pass and shoot (tap, or hold for
+power; shots aim at the goal for you), and without the ball they switch player
+and slide tackle. Keyboard: arrows or WASD, X and Space.
 
 ## The controls
 
