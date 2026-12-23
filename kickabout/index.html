@@ -130,12 +130,12 @@ var TEAMS=[
 var SQUADS={"ARS":["Raya","Saliba","Gabriel","Rice","Saka"],"AVL":["Martínez","Konsa","Cash","Tielemans","Watkins"],"BOU":["Petrović","Senesi","Truffert","Adams","Evanilson"],"BRE":["Kelleher","Collins","Van den Berg","Damsgaard","Thiago"],"BHA":["Verbruggen","Dunk","Van Hecke","Baleba","Welbeck"],"BUR":["Dúbravka","Estève","Walker","Cullen","Flemming"],"CHE":["Sánchez","Chalobah","Cucurella","Caicedo","Palmer"],"CRY":["Henderson","Lacroix","Muñoz","Wharton","Mateta"],"EVE":["Pickford","Tarkowski","Branthwaite","Dewsbury-Hall","Ndiaye"],"FUL":["Leno","Andersen","Robinson","Iwobi","Jiménez"],"LEE":["Perri","Rodon","Struijk","Ampadu","Calvert-Lewin"],"LIV":["Alisson","Van Dijk","Konaté","Szoboszlai","Isak"],"MCI":["Donnarumma","Dias","Gvardiol","Foden","Haaland"],"MUN":["Lammens","De Ligt","Yoro","Fernandes","Mbeumo"],"NEW":["Pope","Botman","Burn","Guimarães","Woltemade"],"NFO":["Sels","Milenković","Murillo","Gibbs-White","Wood"],"SUN":["Roefs","Ballard","Mukiele","Xhaka","Isidor"],"TOT":["Vicario","Romero","Van de Ven","Kudus","Solanke"],"WHU":["Areola","Kilman","Wan-Bissaka","Souček","Bowen"],"WOL":["Sá","Agbadou","Toti","João Gomes","Hwang"],"ENG":["Pickford","Stones","Guéhi","Bellingham","Kane"],"SCO":["Gunn","Robertson","Tierney","McTominay","Adams"],"WAL":["Ward","Davies","Rodon","Wilson","Johnson"],"IRL":["Kelleher","Collins","O'Shea","Cullen","Parrott"],"FRA":["Maignan","Saliba","Koundé","Tchouaméni","Mbappé"],"ESP":["Simón","Cubarsí","Cucurella","Pedri","Yamal"],"GER":["Baumann","Rüdiger","Kimmich","Wirtz","Havertz"],"ITA":["Donnarumma","Bastoni","Dimarco","Barella","Retegui"],"POR":["Costa","Dias","Mendes","Fernandes","Ronaldo"],"NED":["Verbruggen","Van Dijk","Dumfries","De Jong","Gakpo"],"BEL":["Courtois","Theate","Castagne","De Bruyne","Lukaku"],"CRO":["Livaković","Gvardiol","Stanišić","Modrić","Kramarić"],"NOR":["Nyland","Ajer","Ryerson","Ødegaard","Haaland"],"BRA":["Alisson","Marquinhos","Gabriel","Guimarães","Vinícius Jr"],"ARG":["Martínez","Romero","Otamendi","Mac Allister","Messi"],"USA":["Turner","Richards","Robinson","McKennie","Pulisic"],"MEX":["Malagón","Montes","Vásquez","Álvarez","Jiménez"],"JPN":["Suzuki","Itakura","Tomiyasu","Endo","Mitoma"],"MAR":["Bounou","Hakimi","Aguerd","Amrabat","Díaz"],"NGA":["Nwabali","Bassey","Aina","Ndidi","Osimhen"],"KOR":["Jo","Kim Min-jae","Seol","Lee Kang-in","Son"],"AUS":["Ryan","Souttar","Behich","Irvine","Duke"]};
 var LENS=[2,4,6];
 var DIFFS=[
- {name:"Beginner",spd:.74,range:170,err:.32,pass:.2,gk:140,rt:.42,slide:0},
- {name:"Semi-Pro",spd:.84,range:205,err:.22,pass:.35,gk:175,rt:.3,slide:0},
- {name:"Professional",spd:.92,range:250,err:.14,pass:.5,gk:210,rt:.21,slide:.01},
- {name:"World Class",spd:1,range:295,err:.08,pass:.7,gk:250,rt:.14,slide:.028}
+ {name:"Beginner",spd:.72,range:150,err:.36,pass:.2,gk:140,rt:.42,slide:0,think:.7,mp:.93,mgk:300,mrt:.09},
+ {name:"Semi-Pro",spd:.82,range:185,err:.25,pass:.35,gk:175,rt:.3,slide:0,think:.45,mp:.88,mgk:275,mrt:.12},
+ {name:"Professional",spd:.9,range:230,err:.15,pass:.5,gk:210,rt:.21,slide:.01,think:.28,mp:.8,mgk:245,mrt:.17},
+ {name:"World Class",spd:.98,range:285,err:.08,pass:.7,gk:250,rt:.14,slide:.028,think:.2,mp:.74,mgk:225,mrt:.2}
 ];
-var MATES={spd:.94,range:255,err:.13,pass:.5,gk:230,rt:.18,slide:0};   // your own keeper and team-mates
+var MATES={spd:.94,range:255,err:.13,pass:.5,gk:300,rt:.09,slide:0};   // your own keeper and team-mates
 var HOME=[[0,.5],[.27,.28],[.27,.72],[.48,.5],[.68,.5]];
 var KICK=[[0,.5],[.25,.28],[.25,.72],[.36,.5],[.42,.42]];
 
@@ -160,7 +160,7 @@ function newMatch(){
     P.push({i:P.length,team:t,gk:i===0,role:i,x:0,y:0,vx:0,vy:0,dx:0,dy:0,dir:0,nopick:0,protect:0,stun:0,slide:0,slideCd:0,sx:0,sy:0,aiT:0,aia:0,hold:0});
   S={phase:"kickoff",t:0,msg:"",clock:0,half:1,len:match.len,golden:false,score:[0,0],
      ball:{x:W/2,y:H/2,z:0,vx:0,vy:0,vz:0,owner:-1,last:0,passTo:-1},
-     P:P,ctrl:[4,9],human:[true,false],chg:[0,0],prev:[{a:0,b:0},{a:0,b:0}],ev:[],chaser:[-1,-1]};
+     P:P,ctrl:[4,9],human:[true,false],chg:[0,0],prev:[{a:0,b:0},{a:0,b:0}],ev:[],chaser:[-1,-1],cover:[-1,-1]};
   setKickoff(0,"Kick-off");
 }
 function setKickoff(team,msg){
@@ -303,7 +303,7 @@ function ownerAI(p,D,dt){
   var T=p.team,gx=T?0:W,gy=H/2,sgn=T?-1:1,dg=hyp(gx-p.x,gy-p.y),sp=SPR*D.spd*.9;
   p.aiT-=dt;
   if(p.aiT<=0){
-    p.aiT=.22+Math.random()*.2;
+    p.aiT=D.think+Math.random()*.2;
     if(dg<D.range&&Math.abs(p.y-gy)<dg*.85+30){
       var ty=gy+(Math.random()-.5)*GH*1.5;
       shoot(p,.5+Math.random()*.45,gx-p.x,ty-p.y,D.err);return;
@@ -325,20 +325,23 @@ function ownerAI(p,D,dt){
   p.dx=Math.cos(p.aia)*sp;p.dy=Math.sin(p.aia)*sp;p.dir=p.aia;
 }
 function ai(p,dt){
-  var b=S.ball,T=p.team,cpu=!S.human[T],D=cpu?DIFFS[match.diff]:MATES;
+  var b=S.ball,T=p.team,cpu=!S.human[T],L=DIFFS[match.diff],D=cpu?L:MATES;if(!cpu){MATES.gk=L.mgk;MATES.rt=L.mrt}
   if(p.gk)return gkAI(p,D,dt);
   if(p.stun>0||p.slide>0)return;
   if(b.owner===p.i)return ownerAI(p,D,dt);
   var own=b.owner>=0?P[b.owner]:null,teamHas=!!own&&own.team===T,s=shape(p,teamHas),sp=RUN*D.spd;
   if(b.owner<0&&b.passTo===p.i){moveTo(p,b.x+b.vx*.2,b.y+b.vy*.2,sp);return}
   if(S.chaser[T]===p.i&&!teamHas){
-    var inOwnHalf=T?b.x>W/2:b.x<W/2;
-    if(cpu||(own&&inOwnHalf)){
+    if(cpu||own){                                    // your team-mates close the ball carrier down too
       var k=own?.12:.28;
-      moveTo(p,b.x+b.vx*k,b.y+b.vy*k,cpu?SPR*D.spd*.97:sp*.82);
+      moveTo(p,b.x+b.vx*k,b.y+b.vy*k,cpu?SPR*D.spd*.97:SPR*L.mp);
       if(cpu&&own&&p.slideCd<=0&&hyp(p.x-b.x,p.y-b.y)<38&&Math.random()<D.slide)slide(p);
       return;
     }
+  }
+  if(!cpu&&own&&!teamHas&&S.cover[T]===p.i){         // a second team-mate drops between the ball and your goal
+    var gx=T?W:0,cx=gx+(b.x-gx)*.5,cy=H/2+(b.y-H/2)*.6;
+    moveTo(p,cx,cy,SPR*L.mp);return;
   }
   moveTo(p,s[0],s[1],sp*.9);
 }
@@ -372,6 +375,10 @@ function step(dt,inp){
     for(i=0;i<10;i++){p=P[i];if(p.team!==t||p.gk||p.stun>0)continue;if(S.human[t]&&S.ctrl[t]===p.i)continue;
       var d=hyp(p.x-px,p.y-py);if(d<bd){bd=d;bi=p.i}}
     S.chaser[t]=bi;
+    var cd=1e9,ci=-1,ogx=t?W:0;
+    for(i=0;i<10;i++){p=P[i];if(p.team!==t||p.gk||p.i===bi)continue;if(S.human[t]&&S.ctrl[t]===p.i)continue;
+      var d2=hyp(p.x-ogx,p.y-H/2);if(d2<cd){cd=d2;ci=p.i}}
+    S.cover[t]=ci;
   }
   for(i=0;i<10;i++){p=P[i];p.nopick-=dt;p.protect-=dt;p.slideCd-=dt;
     if(p.stun>0){p.stun-=dt;p.dx=p.dy=0}
