@@ -105,8 +105,12 @@ game falls back to it by itself if 3D cannot start.
 **League season** plays your club against the other 19 once each, makes up the
 other results, and keeps a league table that is saved on the device.
 
+**Nations Cup** is a 16-country tournament: four groups, then quarter-finals,
+semi-finals and a final. Pitches are chosen on a world map by flying a private
+jet to one of ten cities.
+
 Pick a team (the 20 clubs of the 2025/26 Premier League or 22 countries, by
-name and kit colour, each with five real player names), who you play against, one of four grounds (the Rooftop Cage has walls the ball bounces
+name and kit colour, each with five real player names), who you play against, a pitch (the Rooftop Cage has walls the ball bounces
 off; Sandy Cove slows the ball down) and a match length. A draw goes to a
 golden goal. A slide tackle that hits the player before the ball is a foul:
 free kick, or a penalty in the box, with yellow cards and a red for the second.
