@@ -120,7 +120,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 "use strict";
 (function(){
 // ------------------------------------------------------------ constants
-var W=1100,H=680,GH=78,R=13,BR=6,BAR=46,M=70,G=520;
+var W=1100,H=680,GH=78,R=13,BR=6,BAR=58,M=70,G=520;
 var RUN=168,SPR=218,PACE=1;
 function setPitch(big){                              // the big pitch is twice as long and twice as wide; everyone runs a bit faster on it
   W=big?2200:1100;H=big?1360:680;PACE=big?1.35:1;RUN=168*PACE;SPR=218*PACE;bgKey="";resize();
@@ -308,11 +308,15 @@ function pickMate(p,ax,ay,minD){
 }
 function passTo(p,m){
   var fr=GROUNDS[match.ground].fr,ld=hyp(m.x-p.x,m.y-p.y)>160?.3:0,tx=m.x+m.vx*ld,ty=m.y+m.vy*ld,d=hyp(tx-p.x,ty-p.y);
-  kick(p,Math.atan2(ty-p.y,tx-p.x),Math.min(W>1500?1200:780,d*fr+210),d>800?170:d>420?90:0);
+  kick(p,Math.atan2(ty-p.y,tx-p.x),Math.min(W>1500?1450:960,d*fr+320),d>800?190:d>380?110:d>200?45:0);
   S.ball.passTo=m.i;
   if(S.human[p.team]){S.ctrl[p.team]=m.i;S.chg[p.team]=0}
 }
 function pass(p,ax,ay){var m=pickMate(p,ax,ay);if(m)passTo(p,m);else kick(p,Math.atan2(ay,ax),420,0)}
+function loftFor(p,ang,sp,zT){                        // how hard to lift a shot so it flies through the air and drops to height zT at the goal
+  var dx=(p.team?0:W)-p.x,c=Math.cos(ang);if(c*dx<=0)return 90+zT*3;
+  var t=clamp(Math.abs(dx/c)/(sp*.93),.08,2.2);return clamp((zT+.5*G*t*t)/t,60,520);
+}
 function shoot(p,power,ax,ay,err){
   var gx=p.team?0:W,sgn=p.team?-1:1,ang=Math.atan2(ay,ax);
   if(ax*sgn>.2&&Math.abs(gx-p.x)<560){           // gentle aim help: keep on-target shots inside the posts
@@ -320,14 +324,14 @@ function shoot(p,power,ax,ay,err){
     if(Math.abs(yy-H/2)<GH+70)ang=Math.atan2(clamp(yy,H/2-GH+10,H/2+GH-10)-p.y,gx-p.x);
   }
   ang+=(Math.random()-.5)*2*(err+.02+.05*power);
-  kick(p,ang,430+470*power,30+170*power);
+  var sp=490+510*power;kick(p,ang,sp,loftFor(p,ang,sp,8+Math.random()*42));
 }
 function shootHuman(p,chg,mx,my){                     // aims at the goal for you; up or down on the stick picks the corner
   var gx=p.team?0:W,sgn=p.team?-1:1,L=DIFFS[match.diff],power=.4+.6*chg,ax=mx||Math.cos(p.dir),ay=mx||my?my:Math.sin(p.dir);
   if(ax*sgn<-.3||Math.abs(gx-p.x)>640){shoot(p,power,ax,ay,0);return}
   var k=P[(1-p.team)*5],side=Math.abs(my)>.35?(my>0?1:-1)*Math.min(1,Math.abs(my)*1.4):(k.y>H/2?-1:1)*L.assist;
   var ty=H/2+side*(GH-16),ang=Math.atan2(ty-p.y,gx-p.x)+(Math.random()-.5)*.05;
-  kick(p,ang,430+470*power,30+150*power);
+  var sp=540+560*power;kick(p,ang,sp,loftFor(p,ang,sp,20+32*chg));
 }
 function slide(p){p.slide=.24;p.slideCd=1.2;p.sx=Math.cos(p.dir)*340;p.sy=Math.sin(p.dir)*340;S.ev.push("slide")}
 function switchCtrl(T){
@@ -555,14 +559,14 @@ function step(dt,inp){
     var best=null,bdd=1e9;
     for(i=0;i<10;i++){p=P[i];if(p.nopick>0||p.stun>0||p.off)continue;
       var gxo=p.team?W:0,inBox=p.gk&&Math.abs(p.x-gxo)<175&&Math.abs(p.y-H/2)<190;
-      if(b.z>(inBox?54:26))continue;
+      if(b.z>(inBox?BAR+8:26))continue;
       var dd=hyp(p.x-b.x,p.y-b.y);
       if(dd<R+BR+(inBox?12:3)+(p.slide>0?6:0)&&dd<bdd){bdd=dd;best=p}}
     if(best){
       bs=hyp(b.vx,b.vy);
-      if(!best.gk&&bs>600&&b.passTo!==best.i&&b.last!==best.team){
+      if(!best.gk&&bs>780&&b.passTo!==best.i&&b.last!==best.team){
         b.vx*=-.15;b.vy=b.vy*.15+(Math.random()-.5)*160;best.nopick=.25;b.last=best.team;b.passTo=-1;S.ev.push("kick")}
-      else if(best.gk&&bs>640&&Math.random()<.35){
+      else if(best.gk&&bs>800&&Math.random()<.35){
         b.vx*=-.35;b.vy+=(Math.random()-.5)*280;b.vz=130;best.nopick=.4;b.last=best.team;b.passTo=-1;S.ev.push("save")}
       else{if(best.gk&&bs>300)S.ev.push("save");take(best)}
     }
