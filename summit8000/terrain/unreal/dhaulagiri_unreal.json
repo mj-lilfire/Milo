@@ -1,0 +1,39 @@
+{
+  "id": "dhaulagiri",
+  "heightmap": "dhaulagiri_1009.r16",
+  "heightmapBytes": 2036162,
+  "validOnlyFor": "dhaulagiri_1009.r16 (1009x1009). landscapeScale, landscapeLocationZCm and zMinM/zMaxM change with --unreal-size; a heightmap built at another size must use the JSON written by that same run, never this one.",
+  "format": "raw uint16 little-endian, row-major, row 0 = north, col 0 = west",
+  "size": [
+    1009,
+    1009
+  ],
+  "extentKm": 32.0,
+  "lat0": 28.6983,
+  "lon0": 83.4875,
+  "zMinM": 1489,
+  "zMaxM": 8138,
+  "landscapeScale": {
+    "x": 3174.6032,
+    "y": 3174.6032,
+    "z": 1298.632812
+  },
+  "landscapeLocationZCm": 481350.0,
+  "metresPerSample": 31.746,
+  "arithmetic": {
+    "xy": "2*16 km * 100000 cm/km / (1009 - 1) = 3174.6032",
+    "z": "(8138 - 1489) m * 100 / 512 = 1298.632812",
+    "decode": "elev_m = zMinM + h / 65536 * (zMaxM - zMinM)"
+  },
+  "axes": "With row 0 = north the import puts east on +X and south on +Y (from memory, unverified); the centre sample is the origin (lat0, lon0), which is the peaks.json summit position, not the DEM maximum.",
+  "conventionVerified": false,
+  "conventionNote": "The '16-bit range = 512 m at Z scale 100' rule, the h=32768 mid-level origin and the list of valid Landscape sizes are from memory / unverified search extracts, not checked against Epic's documentation. Check a known elevation after import.",
+  "resolutionNote": "Source data is ~30 m; finer sample spacing is interpolation, not added detail.",
+  "source": "Copernicus DEM GLO-30 (DSM, ~30 m, EGM2008 heights), AWS Open Data COG tiles, resampled with cubic-spline interpolation",
+  "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+  "flags": [
+    "attribution: only the opening words 'produced using Copernicus WorldDEM-30 (c) DLR e.V.' are in the research notes (terrain_data_ue5.md); the remainder is from memory and unverified against the licence PDF",
+    "licence also requires a liability disclaimer when distributing adapted data; its wording was not retrieved (terrain_data_ue5.md)",
+    "GLO-30 is a surface model with slope-dependent error on steep terrain (terrain_data_ue5.md); elevations are estimates, see demError"
+  ]
+}
