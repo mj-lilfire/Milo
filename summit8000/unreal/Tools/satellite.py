@@ -23,7 +23,9 @@ from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = os.path.join(HERE, "..", "Generated")
-S2 = os.path.join(GEN, "s2")
+S2 = os.path.join(GEN, os.environ.get("S8K_S2", "s2"))     # scene folder; set S8K_S2 to switch scenes
+SCENE = os.environ.get("S8K_S2_LABEL", "Sentinel-2A L2A, 2024-12-17, tiles 45RVL and 45RVM")
+YEAR = os.environ.get("S8K_S2_YEAR", "2024")
 META = os.path.join(HERE, "..", "..", "terrain", "unreal", "everest_unreal.json")
 TILES = ["45RVM", "45RVL"]          # north tile first
 OUT_N = 4096
@@ -100,8 +102,18 @@ def main():
         b, g, r, sw = (a[idx[0], idx[1]] for a in (b, g, r, sw))
 
     ndsi = (g - sw) / np.maximum(g + sw, 1e-3)
-    snow = smoothstep(0.25, 0.55, ndsi) * smoothstep(0.03, 0.10, g)   # second term drops dark water and deep shadow noise
-    snow = ndi.gaussian_filter(snow, 0.7)
+    # Two-step snow map. The SWIR band behind NDSI is only 20 m, so NDSI gives a soft "snow is
+    # around here" prior, and the 10 m visible bands place the edge inside it:
+    #   sunlit snow is far brighter than sunlit rock;
+    #   shadowed snow is lit by the sky, so it is dim but distinctly blue, unlike shadowed rock.
+    prior = ndi.gaussian_filter(smoothstep(0.15, 0.65, ndsi) * smoothstep(0.004, 0.015, g), 2.0)
+    vis = 0.3 * r + 0.5 * g + 0.2 * b
+    blue = b / np.maximum(r, 1e-3)
+    lit = smoothstep(0.28, 0.48, vis)
+    shaded = smoothstep(1.12, 1.40, blue) * smoothstep(0.02, 0.06, vis)
+    snow = np.maximum(lit, shaded) * smoothstep(0.08, 0.35, prior)
+    snow = np.maximum(snow, smoothstep(0.90, 0.99, prior))      # deep inside snowfields, trust the prior
+    snow = ndi.gaussian_filter(snow, 0.6)
 
     lum = 0.3 * r + 0.5 * g + 0.2 * b
     rgb = np.dstack([r, g, b])
@@ -123,11 +135,14 @@ def main():
         os.path.join(GEN, "everest_sat_preview.jpg"), quality=88)
     Image.fromarray((snow * 255).astype(np.uint8)).resize((1600, 1600), Image.LANCZOS).save(
         os.path.join(GEN, "everest_sat_snow_preview.jpg"), quality=88)
-    json.dump({"scene": "Sentinel-2A L2A, 2024-12-17, tiles 45RVL and 45RVM",
+    c0, q = OUT_N // 2, OUT_N // 8                     # 9 km around the summit
+    crop = np.hstack([prev[c0 - q:c0 + q, c0 - q:c0 + q], np.repeat(snow[c0 - q:c0 + q, c0 - q:c0 + q, None], 3, axis=2)])
+    Image.fromarray((crop * 255).astype(np.uint8)).save(os.path.join(GEN, "everest_sat_check.jpg"), quality=90)
+    json.dump({"scene": SCENE,
                "source": "https://earth-search.aws.element84.com/v1 collection sentinel-2-l2a",
-               "credit": "Contains modified Copernicus Sentinel data 2024",
+               "credit": "Contains modified Copernicus Sentinel data " + YEAR,
                "snowCoverPercent": round(float(snow.mean()) * 100, 1),
-               "note": "Dry winter scene: seasonal snow near its minimum. Shadows are long (sun about 36 degrees up)."},
+               "note": os.environ.get("S8K_S2_NOTE", "Dry winter scene: seasonal snow near its minimum. Shadows are long (sun about 36 degrees up).")},
               open(os.path.join(GEN, "everest_sat.json"), "w"), indent=1)
     print("snow cover %.1f%%, tint range %.2f to %.2f" % (snow.mean() * 100, tint.min(), tint.max()))
 

@@ -12,6 +12,24 @@ Terrain source is now real 8 m data for Everest:
   A vertical offset of 25.33 m between the two sources was measured from the data and applied.
   Highest point 8,842.2 m, 28 m from the grid centre (true summit 8,849 m; GLO-30 gave 8,739 m).
   The largest gaps are on the steep walls just south and south-east of the summit.
+- **Vertical reference of the result:** the HMA tile is in WGS84 ellipsoidal heights and GLO-30 in
+  EGM2008 orthometric heights. The 25.33 m offset moves the 8 m data onto GLO-30's reference as
+  measured on gentle ground in this square, so the result is approximately EGM2008 orthometric.
+  It is a single constant, not a geoid model, and 8,842.2 m is a DEM value, not a surveyed height.
+- Hero-shot findings (passes 23 to 26): the procedural icefall mesh is now left out
+  (`S8K_NO_ICEFALL=1`; rename `Generated/everest_4033_sunk.f32` away so the Landscape is not sunk),
+  because the real 8 m glacier surface looks better than the invented one. Snow cover: an early
+  brightness gate misread shadowed snow as rock (fixed in `Tools/satellite.py`); the SWIR band is
+  20 m, so the satellite snow is now a soft prior and the 8 m slope sets the exact snow line.
+- Sky and snow findings (passes 27 to 32): ExponentialHeightFog is removed. It is a flat slab and
+  drew a hard band above the curved horizon from 9 km up; haze now comes from the atmosphere's Mie
+  scattering (`haze` in the presets is the Mie scale). The snow map uses the Sentinel-2 scene of
+  2025-03-02 (`Generated/s2_20250302/`, sun about 50 degrees up; run `Tools/satellite.py` with
+  `S8K_S2=s2_20250302 S8K_S2_YEAR=2025`): NDSI at 20 m is a soft prior and the 10 m visible bands
+  place the edge (bright = sunlit snow, dim and blue = shadowed snow). Credit for that scene:
+  "Contains modified Copernicus Sentinel data 2025". `Scripts/cloud_sweep.py` renders one view under
+  a list of cloud settings. Observed ceiling: convincing from about 10 km and beyond; closer than
+  that the 10 m snow map and 8 m terrain show as blob-shaped rock patches and smooth slopes.
 - `Tools/detail_terrain.py` uses that file when present and then adds NO synthetic detail; it only
   bakes the masks. Without it, it falls back to the synthetic-detail path described below.
 - Tiles for all 14 peaks are downloaded to `Generated/hma/` (git-ignored): 677 Everest, Lhotse,
@@ -34,7 +52,8 @@ Other additions since the section below was written:
   warm-up frames). This is the render path to use; `render_stills.py` is the old preview.
 - `Scripts/build_scene.py` takes a lighting preset from the `S8K_LIGHT` environment variable
   (clear_morning, clear_afternoon, late_afternoon, golden_hour). Note: the engine cloud material's
-  `Cloud_GlobalCoverage` runs backwards (lower = more cloud).
+  `Cloud_GlobalCoverage` is higher = more cloud (measured with `Scripts/cloud_sweep.py`; an earlier
+  note here said the reverse and was wrong).
 - `Tools/outer_terrain.py` and `Scripts/build_outer.py`: a ring of real terrain out to 150 km
   from Copernicus DEM GLO-90 at 250 m, lowered by Earth curvature. **Scenery only: not for route,
   hazard or line-of-sight use.** Same Copernicus DEM attribution as GLO-30. Open problem: its

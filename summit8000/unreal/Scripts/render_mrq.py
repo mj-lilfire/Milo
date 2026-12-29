@@ -17,12 +17,19 @@ RES = (3840, 2160)
 TEMPORAL_SAMPLES = 32
 SEQ_DIR = "/Game/Sequences"
 # id, camera (x km east, y km north, altitude m), target (same), focal length mm
-SHOTS = [
+ALL_SHOTS = [
+    # Wide: the massif from the south-west at 9,800 m, with the ranges and cloud sea behind
+    ("EV005_massif_southwest", (-14.0, -8.0, 9800.0), (12.0, 3.0, 5200.0), 30.0),
+    # Hero: from the ground at Kala Patthar (camera 8 m above the 8 m terrain), full-frame 35 mm
+    ("EV011_kala_patthar_hero", (-9.5, 0.8, 5622.0), (-2.0, -1.2, 6900.0), 35.0),
     ("EV010_kala_patthar", (-9.5, 0.8, 5650.0), (-0.3, -0.2, 8100.0), 50.0),
     ("EV015_above_kala_patthar", (-9.5, 0.75, 6750.0), (0.0, 0.0, 8000.0), 43.0),
     ("EV020_cwm_west", (-7.5, -0.5, 9600.0), (0.0, -0.6, 7900.0), 35.0),
     ("EV030_icefall", (-7.6, 2.3, 6300.0), (-5.2, 0.3, 5700.0), 50.0),
 ]
+_want = [x for x in os.environ.get("S8K_SHOTS", "").split(",") if x]
+SHOTS = [x for x in ALL_SHOTS if not _want or any(x[0].startswith(w) for w in _want)]
+TEMPORAL_SAMPLES = int(os.environ.get("S8K_SAMPLES", TEMPORAL_SAMPLES))
 state = {"handle": None, "executor": None, "out": None, "log": [], "started": False, "ticks": 0}
 
 

@@ -26,8 +26,8 @@ float slope = saturate(N.z);                  // 1 flat, 0 vertical
 float glacier = Mask.g, cav = Mask.b;
 // Snow cover comes from Sentinel-2 (a dry winter scene); the terrain-derived mask only adds
 // a little snow in gullies the 10 m imagery cannot resolve.
-float snowM = saturate(Sat.a + 0.25 * Mask.r * smoothstep(5600.0, 6200.0, WorldPos.z / 100.0));
-float3 satTint = lerp(float3(1.0,1.0,1.0), saturate(Sat.rgb * 2.0), 0.75);
+float snowM = saturate(Sat.a + 0.12 * (Mask.r - 0.5));   // 10 m satellite snow map, nudged by 8 m slope and gullies
+float3 satTint = lerp(float3(1.0,1.0,1.0), saturate(Sat.rgb * 2.0), 0.45);
 float nLarge = S8K::fbm(pm/1100.0, 4);
 float nMid   = S8K::fbm(pm/90.0, 4);
 float nFine  = S8K::fbm(pm/7.0, 4);
@@ -68,13 +68,17 @@ rock *= satTint;
 // Snow: baked mask with a broken, noisy edge; thin dusting on rock near the edge
 // Jet-stream westerlies strip west and north-west facing ground above about 7,500 m
 float strip = smoothstep(7300.0,8000.0,alt) * saturate(0.25 - 1.4*N.x - 0.5*N.y) * smoothstep(0.90,0.60,slope);
-float edge = snowM - 0.45*strip + 0.55*(nMid-0.5) + 0.35*(nFine-0.5);
-float snow = smoothstep(0.42, 0.58, edge);
+// Break the smooth 10 m satellite edge up with slope (snow sheds from steep rock) and fine noise.
+float nTiny = S8K::fbm(pm/2.2, 3);
+float edge = 0.5 + 1.0*(snowM-0.5) - 0.30*strip + 0.06*(nMid-0.5) + 0.14*(nFine-0.5) + 0.14*(nTiny-0.5) + 0.35*(slope-0.66);
+float snow = smoothstep(0.46, 0.54, edge);
 float dust = smoothstep(0.22, 0.45, edge) * 0.14 * (1.0 - snow);
 float ice = snow * smoothstep(0.80, 0.62, slope) * smoothstep(0.50, 0.72, nMid) * 0.45;
 // West-facing ice walls between 6,700 and 7,800 m (the Lhotse Face) show hard blue ice
 ice = max(ice, snow * smoothstep(6600.0,6900.0,alt) * smoothstep(7900.0,7600.0,alt) * saturate(-1.6*N.x) * smoothstep(0.86,0.72,slope) * smoothstep(0.30,0.60,nMid) * 0.8);
-float3 snowCol = lerp(float3(0.82,0.85,0.90), float3(0.92,0.93,0.95), nFine) * lerp(0.88, 1.0, cav);
+float3 snowCol = lerp(float3(0.80,0.83,0.88), float3(0.90,0.91,0.93), nFine) * lerp(0.78, 1.0, cav);
+snowCol *= lerp(0.93, 1.0, S8K::fbm(pm/35.0, 3));           // wind crust and drift patches
+snowCol = lerp(snowCol, snowCol * float3(0.80,0.78,0.74), smoothstep(0.62,0.80,nMid) * smoothstep(6500.0,5400.0,alt) * 0.5);  // dirty bands low down
 snowCol = lerp(snowCol, float3(0.50,0.68,0.80), ice);
 float3 col = lerp(lerp(rock, snowCol, dust), snowCol, snow);
 float rough = lerp(lerp(0.90, 0.75, nFine), lerp(0.62, 0.28, ice), snow);
@@ -264,18 +268,20 @@ def build_material(log):
 
 
 # Lighting and sky presets. Sun azimuth is a compass bearing, elevation in degrees.
-# Cloud coverage is the engine material's Cloud_GlobalCoverage: LOWER means MORE cloud
-# (observed: -0.2 gives scattered cloud, +0.5 gives none).
+# Cloud coverage is the engine material's Cloud_GlobalCoverage: HIGHER means MORE cloud.
+# Measured with Scripts/cloud_sweep.py (Renders/cloud_sweep_001): -1.0 and -0.6 give none,
+# -0.2 a few puffs, +0.2 broken cloud, +0.6 a cloud sea. An earlier note here said the reverse;
+# that was wrong, confused by fog and a wrong parent material in the same passes.
 PRESETS = {
-    "clear_morning":   {"elevation": 28.0, "azimuth": 115.0, "ev100": 14.2, "aerial": 1.0, "haze": 0.00035,
-                        "cloud_base_km": 3.6, "cloud_depth_km": 1.6, "coverage": -0.30, "density": 0.012},
-    "clear_afternoon": {"elevation": 40.0, "azimuth": 195.0, "ev100": 14.2, "aerial": 1.0, "haze": 0.00035,
-                        "cloud_base_km": 3.6, "cloud_depth_km": 1.6, "coverage": -0.30, "density": 0.012},
+    "clear_morning":   {"elevation": 28.0, "azimuth": 115.0, "ev100": 14.2, "aerial": 1.3, "haze": 0.0040,
+                        "cloud_base_km": 3.6, "cloud_depth_km": 1.6, "coverage": 0.55, "density": 0.010},
+    "clear_afternoon": {"elevation": 40.0, "azimuth": 195.0, "ev100": 14.2, "aerial": 1.3, "haze": 0.0040,
+                        "cloud_base_km": 3.6, "cloud_depth_km": 1.6, "coverage": 0.60, "density": 0.010},
     # Low winter sun from the south-west: side light across west and south-west faces, warm in tone.
-    "late_afternoon":  {"elevation": 13.0, "azimuth": 224.0, "ev100": 14.3, "aerial": 2.2, "haze": 0.0040,
-                        "cloud_base_km": 3.6, "cloud_depth_km": 1.7, "coverage": -0.32, "density": 0.012},
-    "golden_hour":     {"elevation": 5.0, "azimuth": 240.0, "ev100": 13.6, "aerial": 1.5, "haze": 0.00060,
-                        "cloud_base_km": 3.6, "cloud_depth_km": 1.7, "coverage": -0.32, "density": 0.012},
+    "late_afternoon":  {"elevation": 13.0, "azimuth": 224.0, "ev100": 14.3, "aerial": 2.2, "haze": 0.0060,
+                        "cloud_base_km": 3.6, "cloud_depth_km": 1.7, "coverage": 0.65, "density": 0.010},
+    "golden_hour":     {"elevation": 5.0, "azimuth": 243.0, "ev100": 13.55, "aerial": 1.6, "haze": 0.0080,
+                        "cloud_base_km": 3.6, "cloud_depth_km": 1.7, "coverage": 0.70, "density": 0.010},
 }
 
 
@@ -292,7 +298,7 @@ def cloud_material(log, preset):
     mel.set_material_instance_parent(mi, parent)
     mel.set_material_instance_scalar_parameter_value(mi, "Cloud_GlobalCoverage", preset["coverage"])
     mel.set_material_instance_scalar_parameter_value(mi, "Cloud_GlobalDensity", preset["density"])
-    mel.set_material_instance_scalar_parameter_value(mi, "Layout_CloudGlobalScale", 160.0)
+    mel.set_material_instance_scalar_parameter_value(mi, "Layout_CloudGlobalScale", 256.0)
     mel.update_material_instance(mi)
     unreal.EditorAssetLibrary.save_asset(path)
     log("cloud material: coverage %.2f density %.3f" % (preset["coverage"], preset["density"]))
@@ -360,7 +366,7 @@ def main(log):
 
     atm = spawn(unreal.SkyAtmosphere, "S8K_Atmosphere")
     ac = atm.get_component_by_class(unreal.SkyAtmosphereComponent)
-    for prop, val in (("mie_scattering_scale", 0.0020), ("aerial_pespective_view_distance_scale", preset["aerial"]),
+    for prop, val in (("mie_scattering_scale", preset["haze"]), ("aerial_pespective_view_distance_scale", preset["aerial"]),
                       ("multi_scattering_factor", 1.0), ("height_fog_contribution", 1.0),
                       ("ground_albedo", unreal.Color(110, 105, 100, 255))):
         try:
@@ -387,15 +393,11 @@ def main(log):
         except Exception as e:
             log("cloud property %s not set: %s" % (prop, e))
 
-    # Thin valley haze below about 5,500 m; the high air stays clear.
-    fog = spawn(unreal.ExponentialHeightFog, "S8K_Haze", loc=unreal.Vector(0.0, 0.0, 400000.0))
-    fc = fog.get_component_by_class(unreal.ExponentialHeightFogComponent)
-    for prop, val in (("fog_density", preset["haze"]), ("fog_height_falloff", 0.10), ("start_distance", 500000.0),
-                      ("fog_max_opacity", 0.70), ("enable_volumetric_fog", False)):
-        try:
-            fc.set_editor_property(prop, val)
-        except Exception as e:
-            log("fog property %s not set: %s" % (prop, e))
+    # No ExponentialHeightFog: it is a flat slab, and from 9 km up over 150 km of terrain it drew a
+    # hard band above the curved horizon. Haze comes from the atmosphere's Mie scattering instead.
+    for a_ in eas.get_all_level_actors():
+        if a_.get_actor_label() == "S8K_Haze":
+            eas.destroy_actor(a_)
 
     # Ground beyond the terrain square is real: the outer ring built by Scripts/build_outer.py.
 
@@ -410,8 +412,8 @@ def main(log):
     s.set_editor_property("override_auto_exposure_bias", True)
     s.set_editor_property("auto_exposure_bias", -preset["ev100"])
     # A restrained grade: a little more contrast and saturation, a soft vignette, no added grain.
-    for prop, val in (("color_contrast", unreal.Vector4(1.07, 1.07, 1.07, 1.0)),
-                      ("color_saturation", unreal.Vector4(1.06, 1.06, 1.06, 1.0)),
+    for prop, val in (("color_contrast", unreal.Vector4(1.12, 1.12, 1.12, 1.0)),
+                      ("color_saturation", unreal.Vector4(1.12, 1.12, 1.12, 1.0)),
                       ("vignette_intensity", 0.25), ("bloom_intensity", 0.35)):
         try:
             s.set_editor_property("override_" + prop, True)
@@ -420,6 +422,12 @@ def main(log):
             log("grade property %s not set: %s" % (prop, e))
     ppv.set_editor_property("settings", s)
 
+    if os.environ.get("S8K_NO_ICEFALL"):
+        # The real 8 m terrain carries the true glacier surface; the procedural icefall mesh is left out.
+        for a in eas.get_all_level_actors():
+            if a.get_actor_label() == "S8K_Icefall":
+                eas.destroy_actor(a)
+                log("procedural icefall removed")
     assert les.save_current_level(), "save failed"
     log("scene built")
 
