@@ -30,21 +30,25 @@ export const FLAGS = Object.freeze({
   ACCLIM_DESIGN_ASSUMPTION:
     'Acclimatisation time constants, the 6000 m ceiling and de-acclimatisation rates are design assumptions (notes give "a few days" / "days-weeks" only); unvalidated above about 5500 m.',
   HB_MASS:
-    'Haemoglobin-mass gain uses the note author\'s 0.3-0.5 %/day inference from AltitudeOmics (5260 m); that range slightly under-brackets the day-7 anchor (+3.7 %). Loss on descent is not modelled.',
+    'Haemoglobin-mass gain: lower bound is the note author\'s 0.3 %/day at or above 5000 m; the upper rate is widened to 0.55 %/day so the range brackets both AltitudeOmics anchors (+3.7 % day 7, +7.6 % day 16 at 5260 m). The upper bound also counts days at 4000-5000 m (Rasmussen 2013: red-cell volume rises after more than about 2 weeks above 4000 m); applying the 5260 m rate there is a design assumption. Nothing is sourced below 4000 m, so no gain is modelled there. No loss rate after descent is sourced: the lower bound tapers to zero and the estimate becomes null after a design-assumption 14 continuous days below 4000 m.',
   DETERIORATION:
-    'Thresholds 5500 m / 8000 m are textbook conventions (recall, unverified); no source quantifies deterioration rate vs altitude. Mass-loss range scales one chamber study (Operation Everest II, 6 men, 40 days, no cold or heavy work).',
+    'Thresholds 5500 m / 8000 m are textbook conventions (recall, unverified); no source quantifies deterioration rate vs altitude. Mass-loss range scales one chamber study (Operation Everest II, 6 men, 7.4 +/- 2.2 kg over a 40-day ascent from low altitude, no cold or heavy work). Because that loss accrued over the whole ascent, the upper bound counts all days at or above 4000 m (design assumption) and the lower bound only days above 5500 m. Loss below 4000 m and recovery are not modelled.',
   WMS_RULE:
     'Rule is the WMS guideline as summarised by CDC; the 2024 guideline full text was not opened. It addresses unacclimatised ascent; camps on 8000 m routes are often more than 500 m apart, so breaches are prompts for review, not verdicts.',
+  FIRST_NIGHT_UNCHECKED:
+    'The first night was not checked against the ascent rules because no origin altitude (startAltM) was given. A fly-in or drive-in arrival above 2750 m may breach the guideline; an empty breach list here is not a clean result.',
   LOW_ALTITUDE_THRESHOLD:
     'The notes do not define "low altitude" for the 2750 m first-night rule; the default threshold is a design assumption and is configurable.',
   AMS_DATA_SCOPE:
-    'AMS prevalence anchors are Alpine hut climbers at 2850-4559 m (Maggiorini 1990). No incidence data for 8000 m expeditions was found; trekking/Alpine cohorts are a poor proxy. Values outside 2850-4559 m are not sourced.',
+    'AMS prevalence anchors are Alpine hut climbers at 2850-4559 m (Maggiorini 1990). No incidence data for 8000 m expeditions was found; trekking/Alpine cohorts are a poor proxy. Outside 2850-4559 m no prevalence is returned; nearestAnchor is a reference to the closest sourced point, not an estimate or a bound for the queried altitude.',
   HAPE_HACE_DATA_SCOPE:
-    'HAPE/HACE figures apply to 4500-5500 m with unknown HAPE history. The condition attached to the higher (6 %/15 %) figures was truncated in the extract (believed: altitude reached in 1-2 days; recall, unverified). Nothing is sourced above 5500 m.',
+    'HAPE/HACE figures apply to 4500-5500 m with unknown HAPE history. The condition attached to the higher (6 %/15 %) figures was truncated in the extract (believed: altitude reached in 1-2 days; recall, unverified). Nothing is sourced below 4500 m or above 5500 m, so no incidence is returned there; nearestAnchor is a reference only. The combined HACE/HAPE 0.1-4 % review figure has no altitude range stated in the source.',
   NO_HEADACHE_GATE:
     'High on Everest the dangerous prodrome recorded in non-survivors was profound fatigue, cognitive change and ataxia, not headache (Firth 2008); do not gate cerebral risk on headache.',
   OXYGEN_LARGEST_UNRESOLVED:
     'LARGEST UNRESOLVED PARAMETER: how regulator litres translate to lung conditions. The note author\'s formula expands flow to BTPS (larger benefit); a published model (J Travel Med 2020) appears to treat flow volumetrically at ambient conditions (smaller benefit). The range spans both; neither is validated against field SpO2.',
+  OXYGEN_MASK_EFFICIENCY:
+    'Mask delivery efficiency is not measured: the note author gives about 0.5 for a simple mask without reservoir and 0.9+ for a good reservoir mask. Unless a value is passed, the range runs from a perfect mask (1.0, low end) to a simple mask (0.5, high end).',
   OXYGEN_VENTILATION:
     'Minute ventilation defaults (40/100/150 L/min) are the J Travel Med model\'s assumptions near Everest\'s summit; they are not measured values and will differ lower down and between climbers.',
   BOTTLE_IDEAL:
@@ -52,7 +56,7 @@ export const FLAGS = Object.freeze({
   WIND_CHILL_VALIDITY:
     'Wind-chill index is defined for a walking adult\'s bare face in shade at sea level, wind at 10 m. At 8000 m thinner air reduces convective loss, so the sea-level formula overstates heat loss; treat as indicative. The altitude-adjusted Moore & Semple equations were not extracted. The low-wind cut-off (4.8 km/h) and 10 C upper limit are the index\'s usual published limits, not taken from the notes.',
   FROSTBITE_BANDS:
-    'Frostbite-time bands are anchored on four quoted points only (-28 C: under 30 min; Everest season mean -45 C: about 7 min; mid-winter -65 C: under 1 min) mixing sea-level guidance with altitude-adjusted Everest values. Exposed facial skin only; hypoxia-cold interaction is not quantified in any source.',
+    'Frostbite-time bands are anchored on four quoted points only (-28 C: under 30 min; Everest season mean -45 C: about 7 min; mid-winter -65 C: under 1 min) mixing sea-level guidance with altitude-adjusted Everest values. Exposed facial skin only; hypoxia-cold interaction is not quantified in any source. Above a wind chill of 0 C no time is returned (skin does not freeze above freezing; that cut-off is physical reasoning, not from the notes). Between 0 and -28 C the only statement is "not under 30 minutes".',
 });
 
 // tier 1 = validated relationship, tier 2 = calibratable to published group
@@ -66,12 +70,12 @@ export const TIERS = Object.freeze({
   vo2maxFraction: { tier: 1, basis: '8-11 %/1000 m decline above about 1500 m (review PMC3654241); tier 3 above about 6000 m', verified: false, flags: ['VO2_LINEAR_EXTRAPOLATED'] },
   step: { tier: 3, basis: 'two-state structure from notes §2 inference; time constants are design assumptions', verified: false, flags: ['ACCLIM_DESIGN_ASSUMPTION', 'HB_MASS', 'DETERIORATION'] },
   acclimatisationSummary: { tier: 3, basis: 'derived from step(); Hb mass and mass loss calibratable (tier 2) to AltitudeOmics / Operation Everest II', verified: false, flags: ['ACCLIM_DESIGN_ASSUMPTION', 'HB_MASS', 'DETERIORATION'] },
-  checkAscentProfile: { tier: 1, basis: 'WMS ascent rule as summarised by CDC; rest-day rule Bartsch & Swenson 2013; 400 m/day marker Richalet 2012', verified: false, flags: ['WMS_RULE', 'LOW_ALTITUDE_THRESHOLD'] },
+  checkAscentProfile: { tier: 1, basis: 'WMS ascent rule as summarised by CDC; rest-day rule Bartsch & Swenson 2013; 400 m/day marker Richalet 2012', verified: false, flags: ['WMS_RULE', 'LOW_ALTITUDE_THRESHOLD', 'FIRST_NIGHT_UNCHECKED'] },
   amsRiskBand: { tier: 2, basis: 'Maggiorini 1990 prevalence ladder 9/13/34/53 %', verified: false, flags: ['AMS_DATA_SCOPE', 'POPULATION_LEVEL'] },
   hapeIndicator: { tier: 2, basis: 'Bartsch & Swenson 2013 incidence figures', verified: false, flags: ['HAPE_HACE_DATA_SCOPE', 'POPULATION_LEVEL'] },
   haceIndicator: { tier: 2, basis: 'combined HACE/HAPE 0.1-4 % from review literature; HACE-specific figure is recall only', verified: false, flags: ['HAPE_HACE_DATA_SCOPE', 'NO_HEADACHE_GATE', 'POPULATION_LEVEL'] },
   bottleDurationHours: { tier: 1, basis: 'arithmetic on manufacturer capacity (Summit Oxygen 4 L / 300 bar / 1200 L)', verified: false, flags: ['BOTTLE_IDEAL'] },
-  effectiveAltitudeOnOxygen: { tier: 3, basis: 'note author\'s mixing formula vs J Travel Med 2020 model; no field measurements', verified: false, flags: ['OXYGEN_LARGEST_UNRESOLVED', 'OXYGEN_VENTILATION'] },
+  effectiveAltitudeOnOxygen: { tier: 3, basis: 'note author\'s mixing formula vs J Travel Med 2020 model; no field measurements', verified: false, flags: ['OXYGEN_LARGEST_UNRESOLVED', 'OXYGEN_MASK_EFFICIENCY', 'OXYGEN_VENTILATION'] },
   windChillC: { tier: 1, basis: '2001 JAG/TI (NWS / Environment Canada) index; tier 2 at altitude', verified: false, flags: ['WIND_CHILL_VALIDITY'] },
   frostbiteTimeBand: { tier: 2, basis: 'Canadian guidance and Moore & Semple Everest values as quoted in reviews', verified: false, flags: ['FROSTBITE_BANDS'] },
 });
@@ -98,10 +102,16 @@ export const CONSTANTS = Object.freeze({
   VENT_DECAY_TAU_DAYS: Object.freeze({ fast: 7, mid: 14, slow: 21 }),
   // notes §2 gaps (recall): full acclimatisation is never completed above ~6000 m
   VENT_CEILING_M: 6000,
-  // notes §2 inference from AltitudeOmics: 0.3-0.5 %/day over first 2-3 weeks at >= 5000 m
+  // notes §2 inference from AltitudeOmics: 0.3-0.5 %/day over first 2-3 weeks at >= 5000 m.
+  // high is widened from 0.5 to 0.55 so day 7 brackets the measured +3.7 % (3.7 / 7 = 0.53).
   HB_ONSET_M: 5000,
-  HB_GAIN_PCT_PER_DAY: Object.freeze({ low: 0.3, high: 0.5 }),
+  HB_GAIN_PCT_PER_DAY: Object.freeze({ low: 0.3, high: 0.55 }),
   HB_GAIN_DAYS_CAP: Object.freeze({ low: 14, high: 21 }),
+  // notes §2 (Rasmussen 2013): red-cell volume expands with more than ~2 weeks above 4000 m.
+  // Used as the lowest altitude at which the upper bounds of Hb gain and mass loss accrue.
+  EXPOSURE_ONSET_M: 4000,
+  // NOT in notes - design assumption: continuous days below EXPOSURE_ONSET_M after which Hb gain is no longer estimated
+  HB_UNMODELLED_AFTER_LOW_DAYS: 14,
   // notes §3 (recall, unverified conventions)
   DETERIORATION_M: 5500,
   DEATH_ZONE_M: 8000,
@@ -116,9 +126,12 @@ export const CONSTANTS = Object.freeze({
   LOW_ALTITUDE_DEFAULT_M: 1500, // NOT in notes - design assumption
   // notes §5 (J Travel Med 2020 model assumptions near the summit)
   VE_LPM: Object.freeze({ rest: 40, sleep: 40, climbing: 100, max: 150 }),
+  // notes §5 inference: eta about 0.5 simple mask, approaching 0.9+ with a reservoir; 1 is the ideal limit
+  MASK_EFFICIENCY: Object.freeze({ low: 0.5, high: 1 }),
   BOTTLE_RESERVE_FRACTION: Object.freeze({ low: 0.05, high: 0.10 }), // notes §5 inference
   WIND_CHILL_MIN_WIND_KMH: 4.8, // not in notes - index's usual lower limit
   WIND_CHILL_MAX_TEMP_C: 10, // not in notes - index's usual upper limit
+  FROSTBITE_MAX_WIND_CHILL_C: 0, // not in notes - skin does not freeze above freezing
 });
 
 // notes §4: Maggiorini et al. 1990, Swiss Alpine huts
@@ -248,6 +261,8 @@ export function createAcclimatisationState({ residenceAltM = 0 } = {}) {
     // (slow / central / fast responder assumptions), metres.
     ventAcclimAltM: { low: a, mid: a, high: a },
     totalHours: 0,
+    hoursAtOrAbove4000: 0,
+    continuousHoursBelow4000: 0,
     hoursAtOrAbove5000: 0,
     hoursAbove5500: 0,
     hoursAbove8000: 0,
@@ -282,6 +297,11 @@ export function step(state, { altM, hours, sleeping = false }) {
       high: approach(v.high, target, hours, C.VENT_RISE_TAU_DAYS.fast, C.VENT_DECAY_TAU_DAYS.slow),
     },
     totalHours: state.totalHours + hours,
+    hoursAtOrAbove4000: (state.hoursAtOrAbove4000 ?? 0) + (altM >= C.EXPOSURE_ONSET_M ? hours : 0),
+    // A zero-hour step must not reset the run.
+    continuousHoursBelow4000: altM >= C.EXPOSURE_ONSET_M
+      ? (hours > 0 ? 0 : state.continuousHoursBelow4000 ?? 0)
+      : (state.continuousHoursBelow4000 ?? 0) + hours,
     hoursAtOrAbove5000: state.hoursAtOrAbove5000 + (altM >= C.HB_ONSET_M ? hours : 0),
     hoursAbove5500: state.hoursAbove5500 + (above55 ? hours : 0),
     hoursAbove8000: state.hoursAbove8000 + (above80 ? hours : 0),
@@ -299,7 +319,26 @@ export function acclimatisationSummary(state) {
   const C = CONSTANTS;
   const hbDays = state.hoursAtOrAbove5000 / DAY_H;
   const detDays = state.hoursAbove5500 / DAY_H;
+  const exposureDays = Math.max(state.hoursAtOrAbove4000 ?? 0, state.hoursAtOrAbove5000) / DAY_H;
+  const lowDays = (state.continuousHoursBelow4000 ?? 0) / DAY_H;
   const v = state.ventAcclimAltM;
+  // Hb mass (notes §2). low: sourced rate, days at >= 5000 m, tapered to zero while low (no loss rate
+  // is sourced, so retained gain cannot be asserted). high: widened rate, days at >= 4000 m, held while
+  // low. After a long spell low the estimate is withdrawn rather than left standing.
+  let hbMassGainPct;
+  let hbMassGainStatus;
+  if (exposureDays > 0 && lowDays > C.HB_UNMODELLED_AFTER_LOW_DAYS) {
+    hbMassGainPct = null;
+    hbMassGainStatus = 'not-estimated-after-prolonged-time-low';
+  } else {
+    const retained = exposureDays > 0 ? Math.max(0, 1 - lowDays / C.HB_UNMODELLED_AFTER_LOW_DAYS) : 1;
+    hbMassGainPct = {
+      low: C.HB_GAIN_PCT_PER_DAY.low * Math.min(hbDays, C.HB_GAIN_DAYS_CAP.low) * retained,
+      high: C.HB_GAIN_PCT_PER_DAY.high * Math.min(exposureDays, C.HB_GAIN_DAYS_CAP.high),
+    };
+    hbMassGainStatus = exposureDays === 0 ? 'no-exposure-at-or-above-4000m'
+      : lowDays > 0 ? 'decaying-loss-rate-not-sourced' : 'accruing';
+  }
   return {
     acclimatisedAltM: { low: v.low, mid: v.mid, high: v.high },
     // How far the climber currently sits above their acclimatised altitude.
@@ -307,18 +346,18 @@ export function acclimatisationSummary(state) {
       low: Math.max(0, state.currentAltM - v.high),
       high: Math.max(0, state.currentAltM - v.low),
     },
-    hbMassGainPct: {
-      low: C.HB_GAIN_PCT_PER_DAY.low * Math.min(hbDays, C.HB_GAIN_DAYS_CAP.low),
-      high: C.HB_GAIN_PCT_PER_DAY.high * Math.min(hbDays, C.HB_GAIN_DAYS_CAP.high),
-    },
+    hbMassGainPct,
+    hbMassGainStatus,
     deterioration: {
       daysAbove5500: detDays,
       hoursAbove8000: state.hoursAbove8000,
       continuousHoursAbove8000: state.continuousHoursAbove8000,
+      daysAtOrAbove4000: exposureDays,
       band: state.hoursAbove8000 > 0 ? 'above-8000m-exposure' : detDays > 0 ? 'accruing-above-5500m' : 'none',
+      // OEII loss accrued over the whole chamber ascent, so the upper bound runs from 4000 m (see FLAGS.DETERIORATION).
       bodyMassLossKg: {
         low: C.OEII_MASS_LOSS_KG_PER_DAY.low * detDays,
-        high: C.OEII_MASS_LOSS_KG_PER_DAY.high * detDays,
+        high: C.OEII_MASS_LOSS_KG_PER_DAY.high * exposureDays,
       },
       recoveryModelled: false,
     },
@@ -332,20 +371,34 @@ export function acclimatisationSummary(state) {
 // ---------------------------------------------------------------------------
 
 // nights: sleeping altitudes in order, as numbers or { altM }.
+// startAltM: where the climber slept the night before nights[0] (home / residence altitude). It is
+// treated as that previous night, so a fly-in first night is checked. Without it the first night
+// cannot be checked and is listed in `unchecked` when it is high enough for a rule to apply.
 // Returns per-night breaches for review; it does not judge the itinerary.
-export function checkAscentProfile(nights, { lowAltitudeM = CONSTANTS.LOW_ALTITUDE_DEFAULT_M } = {}) {
+export function checkAscentProfile(nights, { lowAltitudeM = CONSTANTS.LOW_ALTITUDE_DEFAULT_M, startAltM = null } = {}) {
   if (!Array.isArray(nights)) throw new TypeError('nights must be an array');
   const C = CONSTANTS;
   const alts = nights.map((n, i) => num(typeof n === 'number' ? n : n?.altM, `nights[${i}].altM`));
+  const hasStart = startAltM !== null && startAltM !== undefined;
+  if (hasStart) num(startAltM, 'startAltM');
   const perNight = [];
   const breaches = [];
-  let maxPrior = -Infinity;
+  const unchecked = [];
+  if (!hasStart && alts.length && alts[0] > C.WMS_FIRST_NIGHT_MAX_M) {
+    unchecked.push({
+      index: 0, altM: alts[0],
+      rules: alts[0] > C.WMS_RULE_ABOVE_M
+        ? ['low-to-above-2750-in-one-day', 'gain-over-500-above-3000'] : ['low-to-above-2750-in-one-day'],
+      reason: 'first night not checked: origin altitude unknown (pass startAltM)',
+    });
+  }
+  let maxPrior = hasStart ? startAltM : -Infinity;
   let consecutiveGainNights = 0;
   let gainAbove3000 = 0;
   let nightsAbove3000 = 0;
 
   alts.forEach((altM, index) => {
-    const prev = index > 0 ? alts[index - 1] : null;
+    const prev = index > 0 ? alts[index - 1] : hasStart ? startAltM : null;
     const gainM = prev === null ? null : altM - prev;
     const rules = [];
     const reascent = altM <= maxPrior; // has already slept this high earlier in the profile
@@ -353,7 +406,7 @@ export function checkAscentProfile(nights, { lowAltitudeM = CONSTANTS.LOW_ALTITU
 
     if (prev !== null && prev < lowAltitudeM && altM > C.WMS_FIRST_NIGHT_MAX_M) {
       add('low-to-above-2750-in-one-day',
-        `Sleeping at ${altM} m the night after ${prev} m: guideline advises against going from low altitude to above ${C.WMS_FIRST_NIGHT_MAX_M} m in one day.`);
+        `Sleeping at ${altM} m the night after ${prev} m${index === 0 ? ' (origin altitude)' : ''}: guideline advises against going from low altitude to above ${C.WMS_FIRST_NIGHT_MAX_M} m in one day.`);
     }
     if (altM > C.WMS_RULE_ABOVE_M) {
       nightsAbove3000 += 1;
@@ -382,12 +435,16 @@ export function checkAscentProfile(nights, { lowAltitudeM = CONSTANTS.LOW_ALTITU
   return {
     nights: perNight,
     breaches,
+    // Nights a rule could not be evaluated for. Non-empty means "no breaches" is not a clean result.
+    unchecked,
+    firstNightChecked: alts.length === 0 ? null : unchecked.length === 0,
+    startAltM: hasStart ? startAltM : null,
     wmsBreachCount: breaches.filter((b) => wmsRules.has(b.rule)).length,
     // Mean positive gain per night spent above 3000 m (the rule is sometimes applied as a trip average).
     averageGainPerNightAbove3000M: nightsAbove3000 ? gainAbove3000 / nightsAbove3000 : null,
     lowAltitudeM,
     tier: 1, verified: false,
-    flags: flagText('WMS_RULE', 'LOW_ALTITUDE_THRESHOLD', 'NOT_A_VERDICT'),
+    flags: flagText('WMS_RULE', 'LOW_ALTITUDE_THRESHOLD', ...(unchecked.length ? ['FIRST_NIGHT_UNCHECKED'] : []), 'NOT_A_VERDICT'),
   };
 }
 
@@ -395,29 +452,35 @@ export function checkAscentProfile(nights, { lowAltitudeM = CONSTANTS.LOW_ALTITU
 // Altitude illness: coarse population bands only
 // ---------------------------------------------------------------------------
 
-const AMS_BANDS = ['low', 'moderate', 'high', 'very-high'];
+const AMS_BANDS = ['low', 'moderate', 'high'];
+const NEAREST_ANCHOR_NOTE = 'nearest sourced point, for reference only; not an estimate or a bound for the queried altitude';
 
 // Prevalence bracket for a sleeping altitude from the Maggiorini ladder.
 // No interpolation: the bracket is the pair of sourced anchors either side.
+// Outside 2850-4559 m (every camp on an 8000 m route above base camp) nothing is sourced
+// (notes §4 gaps), so no band and no number are returned, only nearestAnchor as a reference.
 // Modifiers are reported by direction only; the notes give no usable multipliers.
 export function amsRiskBand(sleepAltM, { priorHistory = false, gainLast24hM = null, acclimatisedAltM = null } = {}) {
   num(sleepAltM, 'sleepAltM');
   const A = AMS_PREVALENCE_ANCHORS;
-  let prevalencePct;
+  const top = A[A.length - 1];
+  let prevalencePct = { low: null, high: null };
   let band;
-  let withinData = true;
+  let withinData = false;
+  let nearestAnchor = null;
+  const anchorRef = (a) => ({ altM: a.altM, prevalencePct: a.prevalencePct, verified: false, note: NEAREST_ANCHOR_NOTE });
   if (sleepAltM < A[0].altM) {
-    prevalencePct = { low: null, high: A[0].prevalencePct };
-    band = AMS_BANDS[0];
-    withinData = false;
-  } else if (sleepAltM >= A[A.length - 1].altM) {
-    prevalencePct = { low: A[A.length - 1].prevalencePct, high: null };
-    band = AMS_BANDS[3];
-    withinData = sleepAltM === A[A.length - 1].altM;
+    band = 'below-data-range';
+    nearestAnchor = anchorRef(A[0]);
+  } else if (sleepAltM > top.altM) {
+    band = 'above-data-range';
+    nearestAnchor = anchorRef(top);
   } else {
-    const i = A.findIndex((a, k) => sleepAltM >= a.altM && sleepAltM < A[k + 1].altM);
+    // 2850-3050 low, 3050-3650 moderate, 3650-4559 high (top anchor included)
+    const i = sleepAltM === top.altM ? A.length - 2 : A.findIndex((a, k) => sleepAltM >= a.altM && sleepAltM < A[k + 1].altM);
     prevalencePct = { low: A[i].prevalencePct, high: A[i + 1].prevalencePct };
-    band = AMS_BANDS[i]; // 2850-3050 low, 3050-3650 moderate, 3650-4559 high
+    band = AMS_BANDS[i];
+    withinData = true;
   }
   const modifiers = [];
   if (priorHistory) modifiers.push({ factor: 'prior altitude illness', direction: 'raises', quantified: false });
@@ -428,7 +491,7 @@ export function amsRiskBand(sleepAltM, { priorHistory = false, gainLast24hM = nu
     modifiers.push({ factor: 'pre-exposure / acclimatised to this altitude', direction: 'lowers', quantified: false });
   }
   return {
-    band, prevalencePct, withinData, modifiers,
+    band, prevalencePct, withinData, nearestAnchor, modifiers,
     populationLevel: true, population: 'Alpine hut climbers, mixed acclimatisation (Maggiorini 1990)',
     tier: 2, verified: false,
     flags: flagText('POPULATION_LEVEL', 'AMS_DATA_SCOPE', 'NOT_A_VERDICT'),
@@ -442,18 +505,21 @@ export function hapeIndicator(altM, { rapidAscent = false } = {}) {
   num(altM, 'altM');
   const lo = rapidAscent ? 6 : 0.2;
   const hi = rapidAscent ? 15 : 2;
-  let incidencePct;
+  let incidencePct = { low: null, high: null };
   let band;
-  let withinData = true;
+  let withinData = false;
+  let nearestAnchor = null;
   if (altM < 4500) {
-    incidencePct = { low: null, high: lo }; band = 'below-data-range'; withinData = false;
+    band = 'below-data-range';
+    nearestAnchor = { altM: 4500, incidencePct: lo, verified: false, note: NEAREST_ANCHOR_NOTE };
   } else if (altM <= 5500) {
-    incidencePct = { low: lo, high: hi }; band = rapidAscent ? 'elevated' : 'rare';
+    incidencePct = { low: lo, high: hi }; band = rapidAscent ? 'elevated' : 'rare'; withinData = true;
   } else {
-    incidencePct = { low: hi, high: null }; band = 'above-data-range'; withinData = false;
+    band = 'above-data-range';
+    nearestAnchor = { altM: 5500, incidencePct: hi, verified: false, note: NEAREST_ANCHOR_NOTE };
   }
   return {
-    band, incidencePct, withinData, rapidAscent,
+    band, incidencePct, withinData, nearestAnchor, rapidAscent,
     rapidAscentConditionVerified: false,
     populationLevel: true, population: 'unknown HAPE history; trekking/Alpine ascent profiles',
     tier: 2, verified: false,
@@ -463,14 +529,19 @@ export function hapeIndicator(altM, { rapidAscent = false } = {}) {
 
 // HACE: the notes hold no sourced HACE-only incidence. Returns the combined
 // HACE/HAPE review range and the recall-only HACE figure, clearly separated.
+// The review range carries no altitude in the source, so it is only attached
+// inside the module's 4000-5500 m HAPE/HACE scope and is null elsewhere.
 export function haceIndicator(altM) {
   num(altM, 'altM');
   const inRecallRange = altM >= 4000 && altM <= 5000;
+  const withinData = altM >= 4000 && altM <= 5500;
   return {
     band: altM < 4000 ? 'below-data-range' : altM <= 5500 ? 'rare' : 'above-data-range',
-    combinedHaceHapeIncidencePct: { low: 0.1, high: 4, verified: false },
+    combinedHaceHapeIncidencePct: withinData
+      ? { low: 0.1, high: 4, verified: false, altitudeRangeStatedInSource: false, status: 'review-literature range; altitude range not stated in source' }
+      : null,
     haceIncidencePct: inRecallRange ? { low: 0.5, high: 1, verified: false, status: 'recall, unverified' } : null,
-    withinData: altM >= 4000 && altM <= 5500,
+    withinData,
     prodromeNote: FLAGS.NO_HEADACHE_GATE,
     populationLevel: true,
     tier: 2, verified: false,
@@ -502,28 +573,32 @@ function pio2ToAltitudeM(pio2) {
 
 // Altitude whose ambient air gives the same inspired PO2 as breathing
 // constant-flow oxygen at altM. Returned as a range:
-//   low  = note author's formula (regulator litres expanded to BTPS) - larger benefit
+//   low  = note author's formula (regulator litres expanded to BTPS), best mask - larger benefit
 //   high = flow taken volumetrically at ambient conditions (matches the
-//          J Travel Med 2020 model's "close to 50 mmHg") - smaller benefit
+//          J Travel Med 2020 model's "close to 50 mmHg"), poorest mask - smaller benefit
 // Options: activity "rest"|"sleep"|"climbing"|"max" (sets minute ventilation),
 // veLpm to override it, efficiency (mask delivery fraction, 0..1; about 0.5
 // for a simple mask, 0.9+ with a reservoir per the notes), pressureTorr to
 // use live pressure instead of the West model.
-export function effectiveAltitudeOnOxygen(altM, flowLpm, { activity = 'climbing', veLpm, efficiency = 1, pressureTorr } = {}) {
+// efficiency omitted: the range spans CONSTANTS.MASK_EFFICIENCY (1 at the low end,
+// 0.5 at the high end). A number fixes it at both ends.
+export function effectiveAltitudeOnOxygen(altM, flowLpm, { activity = 'climbing', veLpm, efficiency, pressureTorr } = {}) {
   num(altM, 'altM');
   nonNeg(flowLpm, 'flowLpm');
   const C = CONSTANTS;
   const ve = veLpm ?? C.VE_LPM[activity];
   if (!(ve > 0)) throw new RangeError(`unknown activity "${activity}" or invalid veLpm`);
-  if (num(efficiency, 'efficiency') < 0 || efficiency > 1) throw new RangeError('efficiency must be within 0..1');
+  const effGiven = efficiency !== undefined && efficiency !== null;
+  if (effGiven && (num(efficiency, 'efficiency') < 0 || efficiency > 1)) throw new RangeError('efficiency must be within 0..1');
+  const eff = effGiven ? { low: efficiency, high: efficiency } : { ...C.MASK_EFFICIENCY };
   const pb = pressureTorr ?? barometricPressureTorr(altM);
   const dry = pb - C.WATER_VAPOUR_TORR;
   if (dry <= 0) throw new RangeError('pressure too low');
 
-  const fio2For = (flowAtLung) => Math.min(1, C.FIO2_AIR + (1 - C.FIO2_AIR) * efficiency * flowAtLung / ve);
+  const fio2For = (flowAtLung, eta) => Math.min(1, C.FIO2_AIR + (1 - C.FIO2_AIR) * eta * flowAtLung / ve);
   const flowBtps = flowLpm * (760 / dry) * (310 / 273); // notes §5: STPD -> BTPS
-  const fio2Author = fio2For(flowBtps);
-  const fio2Ambient = fio2For(flowLpm);
+  const fio2Author = fio2For(flowBtps, eff.high);
+  const fio2Ambient = fio2For(flowLpm, eff.low);
   const pio2Author = fio2Author * dry;
   const pio2Ambient = fio2Ambient * dry;
   const noO2 = equivalentAltitudeM(pb);
@@ -534,10 +609,10 @@ export function effectiveAltitudeOnOxygen(altM, flowLpm, { activity = 'climbing'
     withoutOxygenM: noO2,
     pio2Torr: { low: pio2Ambient, high: pio2Author },
     fio2: { low: fio2Ambient, high: fio2Author },
-    veLpm: ve, efficiency, pressureTorr: pb,
+    veLpm: ve, efficiency: eff, efficiencyAssumed: !effGiven, pressureTorr: pb,
     largestUnresolvedParameter: 'regulator-litre calibration (BTPS-expanded vs ambient volumetric)',
     tier: 3, verified: false,
-    flags: flagText('OXYGEN_LARGEST_UNRESOLVED', 'OXYGEN_VENTILATION', 'POPULATION_LEVEL'),
+    flags: flagText('OXYGEN_LARGEST_UNRESOLVED', 'OXYGEN_MASK_EFFICIENCY', 'OXYGEN_VENTILATION', 'POPULATION_LEVEL'),
   };
 }
 
@@ -572,16 +647,18 @@ export function windChillDetail(tempC, windKmh, { altM = null } = {}) {
 
 // Coarse facial-frostbite time band from a wind-chill temperature, anchored
 // only on the points quoted in notes §7. minutes.min/max null = no sourced bound.
+// Above 0 C there is no frostbite time at all: minutes is null.
 export function frostbiteTimeBand(windChillTempC) {
   num(windChillTempC, 'windChillTempC');
   let band;
   let minutes;
-  if (windChillTempC > -28) { band = 'over-30-min'; minutes = { min: 30, max: null }; }
+  if (windChillTempC > CONSTANTS.FROSTBITE_MAX_WIND_CHILL_C) { band = 'above-freezing-no-frostbite-time'; minutes = null; }
+  else if (windChillTempC > -28) { band = 'over-30-min'; minutes = { min: 30, max: null }; }
   else if (windChillTempC > -45) { band = '7-to-30-min'; minutes = { min: 7, max: 30 }; }
   else if (windChillTempC > -65) { band = '1-to-7-min'; minutes = { min: 1, max: 7 }; }
   else { band = 'under-1-min'; minutes = { min: null, max: 1 }; }
   return {
-    band, minutes, exposedSkinOnly: true,
+    band, minutes, applicable: minutes !== null, exposedSkinOnly: true,
     tier: 2, verified: false,
     flags: flagText('FROSTBITE_BANDS', 'WIND_CHILL_VALIDITY', 'POPULATION_LEVEL', 'NOT_A_VERDICT'),
   };

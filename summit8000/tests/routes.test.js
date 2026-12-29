@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   validateRoute, validatePeaks, validateDataset, toLocalKm, routePolylineKm, routeLengthKm,
@@ -33,9 +34,57 @@ test('peaks.json validates and holds the fourteen peaks', () => {
   }
 });
 
-test('only summit coordinates sourced in the notes are marked verified', () => {
-  const verified = peaks.filter((p) => p.coordsVerified).map((p) => p.id).sort();
-  assert.deepEqual(verified, ['broad-peak', 'gasherbrum-i', 'gasherbrum-ii', 'k2', 'nanga-parbat']);
+test('no coordinate is marked verified: none was checked at source', () => {
+  assert.deepEqual(peaks.filter((p) => p.coordsVerified).map((p) => p.id), []);
+  for (const r of routes) {
+    assert.deepEqual(r.waypoints.filter((w) => w.positionVerified).map((w) => w.id), [], r.id);
+    assert.equal(routeLengthKm(r, peakById.get(r.peakId)).positionsVerified, false, r.id);
+  }
+  // the "sourced from an extract" distinction lives in flags, not in the boolean
+  for (const id of ['k2-abruzzi', 'nanga-parbat-kinshofer', 'gasherbrum-i-japanese-couloir', 'gasherbrum-ii-sw-ridge', 'broad-peak-west-face']) {
+    assert.ok(routes.find((r) => r.id === id).flags.some((f) => /^summit-coords-sourced-extract.*not checked at source/.test(f)), id);
+  }
+  assert.ok(FLAGS.some((f) => /coordsVerified and positionVerified are false for every peak/.test(f)));
+});
+
+test('recalled summit coordinates say how they relate to the figure in the notes', () => {
+  for (const r of routes) {
+    const f = r.flags.find((x) => x.startsWith('summit-coords-recall'));
+    if (!f) continue;
+    const peak = peakById.get(r.peakId);
+    assert.ok(f.includes(`${peak.lat} N, ${peak.lon} E`), `${r.id}: flag does not quote the stored value`);
+    assert.match(f, /not the three-decimal recalled value/, r.id);
+  }
+  const nepalTibet = routes.filter((r) => !['k2', 'nanga-parbat', 'gasherbrum-i', 'gasherbrum-ii', 'broad-peak'].includes(r.peakId));
+  for (const r of nepalTibet) assert.ok(r.flags.some((f) => /^summit-coords(-recall)?:/.test(f)), `${r.id}: no summit-coords flag`);
+});
+
+test('no waypoint carries an altitude the notes do not have (Shishapangma starts at Camp 1)', () => {
+  const r = routes.find((x) => x.id === 'shishapangma-north');
+  assert.deepEqual(r.waypoints.map((w) => w.id), ['c1', 'c2', 'c3', 'summit']);
+  assert.deepEqual(r.waypoints.map((w) => w.altM.typical), [6350, 6800, 7300, 8027]);
+  assert.equal(r.waypoints[0].kind, 'camp');
+  assert.ok(r.flags.some((f) => f.startsWith('start-above-basecamp:c1')));
+  assert.ok(r.flags.some((f) => f.startsWith('omitted-feature') && /Central Summit/.test(f)));
+  assert.ok(!JSON.stringify(r.waypoints).includes('5600') && !JSON.stringify(r.waypoints).includes('8008'));
+  // the escape hatch is explicit: without the flag the same file is rejected
+  const bare = clone(r);
+  bare.flags = bare.flags.filter((f) => !f.startsWith('start-above-basecamp'));
+  assert.ok(validateRoute(bare).some((e) => /basecamp/.test(e)));
+  bare.flags.push('start-above-basecamp:c2 wrong waypoint');
+  assert.ok(validateRoute(bare).some((e) => /basecamp/.test(e)));
+});
+
+test('hazards and fixed ropes the notes do not support are not asserted', () => {
+  const k2 = routes.find((r) => r.id === 'k2-abruzzi');
+  const sec = (id) => k2.sections.find((s) => s.id === id);
+  assert.ok(!sec('bc-to-c1').hazards.some((h) => h.type === 'crevasse'));
+  assert.ok(!sec('c4-to-bottleneck').hazards.some((h) => h.type === 'cold'));
+  assert.equal(sec('bc-to-c1').fixedRope, null);
+  assert.equal(sec('bottleneck-to-summit').fixedRope, null);
+  assert.ok(k2.flags.some((f) => f.startsWith('fixed-rope:') && /null on bc-to-c1/.test(f)));
+  const dh = routes.find((r) => r.id === 'dhaulagiri-ne-ridge');
+  assert.ok(dh.flags.some((f) => f.startsWith('hazard-localisation') && /1998/.test(f)));
 });
 
 test('all fifteen standard routes are present, one file per id', () => {
@@ -59,7 +108,8 @@ test('every route peakId exists and the peak lists the route', () => {
 
 test('waypoints run base camp to summit with non-decreasing typical altitude unless a descent is flagged', () => {
   for (const r of routes) {
-    assert.equal(r.waypoints[0].kind, 'basecamp', r.id);
+    const startsHigh = r.flags.some((f) => f.startsWith(`start-above-basecamp:${r.waypoints[0].id}`));
+    assert.equal(r.waypoints[0].kind, startsHigh ? 'camp' : 'basecamp', r.id);
     assert.equal(r.waypoints.at(-1).kind, 'summit', r.id);
     for (const id of descentsOnAscent(r)) {
       assert.ok(r.flags.some((f) => f.startsWith(`descent:${id}`)), `${r.id}: unflagged descent at ${id}`);
@@ -101,8 +151,8 @@ test('unsourced positions are marked unverified and every route says so', () => 
   for (const r of routes) {
     const peak = peakById.get(r.peakId);
     for (const w of r.waypoints) {
-      if (w.kind === 'summit') assert.equal(w.positionVerified, peak.coordsVerified, `${r.id}/${w.id}`);
-      else assert.equal(w.positionVerified, false, `${r.id}/${w.id}`);
+      assert.equal(w.positionVerified, false, `${r.id}/${w.id}`);
+      if (w.kind === 'summit') assert.equal(peak.coordsVerified, false, `${r.id}/${w.id}`);
     }
     assert.ok(r.flags.some((f) => f.startsWith('positions-approximate')), `${r.id}: missing positions flag`);
     assert.ok(r.flags.some((f) => f.startsWith('unverified-at-source')), `${r.id}: missing source-status flag`);
@@ -262,4 +312,42 @@ test('core/routes.js has no node: imports and data names no hazard type outside 
   const src = await readFile(fileURLToPath(new URL('../core/routes.js', import.meta.url)), 'utf8');
   assert.ok(!/from\s+['"]node:/.test(src) && !/require\(/.test(src));
   for (const r of routes) for (const s of r.sections) for (const hz of s.hazards) assert.ok(HAZARD_TYPES.includes(hz.type));
+});
+
+const TERRAIN = fileURLToPath(new URL('../terrain/', import.meta.url));
+const hasEverestTerrain = existsSync(TERRAIN + 'everest.json') && existsSync(TERRAIN + 'everest.bin');
+test('everest-north-col ridge waypoints agree with the Everest terrain model', { skip: !hasEverestTerrain && 'terrain file not present' }, async () => {
+  // Minimal bilinear sampler written against the shared terrain contract.
+  const t = JSON.parse(await readFile(TERRAIN + 'everest.json', 'utf8'));
+  const buf = await readFile(TERRAIN + 'everest.bin');
+  const cell = (r, c) => buf.readUInt16LE(2 * (r * t.cols + c)) / t.elevScale;
+  const demAt = (lat, lon) => {
+    const { x, y } = toLocalKm(lat, lon, t.lat0, t.lon0);
+    const c = ((x - t.x0Km) / (t.x1Km - t.x0Km)) * (t.cols - 1);
+    const r = ((t.y1Km - y) / (t.y1Km - t.y0Km)) * (t.rows - 1);
+    if (c < 0 || r < 0 || c > t.cols - 1 || r > t.rows - 1) return null;
+    const c0 = Math.min(Math.floor(c), t.cols - 2);
+    const r0 = Math.min(Math.floor(r), t.rows - 2);
+    const fc = c - c0;
+    const fr = r - r0;
+    return (cell(r0, c0) * (1 - fc) + cell(r0, c0 + 1) * fc) * (1 - fr) + (cell(r0 + 1, c0) * (1 - fc) + cell(r0 + 1, c0 + 1) * fc) * fr;
+  };
+  const r = routes.find((x) => x.id === 'everest-north-col');
+  const TOL_M = 75; // 30 m model on steep ground
+  for (const id of ['c1', 'c2', 'c3', 'first-step', 'second-step', 'third-step']) {
+    const w = r.waypoints.find((x) => x.id === id);
+    const e = demAt(w.lat, w.lon);
+    assert.ok(e !== null && e >= w.altM.min - TOL_M && e <= w.altM.max + TOL_M, `${id}: terrain ${e?.toFixed(0)} m vs altM ${w.altM.min}-${w.altM.max}`);
+    assert.equal(w.positionVerified, false);
+  }
+  assert.ok(r.flags.some((f) => f.startsWith('terrain-fit')));
+  // every waypoint the terrain cannot support says so in a flag
+  for (const w of r.waypoints) {
+    const e = demAt(w.lat, w.lon);
+    const mismatch = e === null || e < w.altM.min - 200 || e > w.altM.max + 200;
+    const flagged = r.flags.some((f) => f.startsWith('terrain-mismatch') && f.toLowerCase().includes(w.name.split(' (')[0].toLowerCase()));
+    if (mismatch) assert.ok(flagged || /base camp/i.test(w.name) && r.flags.some((f) => /terrain-mismatch.*base camp/i.test(f)), `${w.id}: terrain ${e === null ? 'outside tile' : e.toFixed(0) + ' m'} not flagged`);
+  }
+  const c2Flag = r.flags.find((f) => f.startsWith('c2-altitude-disagreement'));
+  assert.doesNotMatch(c2Flag, /midpoint placeholder/);
 });

@@ -1,29 +1,31 @@
 {
   "id": "everest",
   "heightmap": "everest_1009.r16",
+  "heightmapBytes": 2036162,
+  "validOnlyFor": "everest_1009.r16 (1009x1009). landscapeScale, landscapeLocationZCm and zMinM/zMaxM change with --unreal-size; a heightmap built at another size must use the JSON written by that same run, never this one.",
   "format": "raw uint16 little-endian, row-major, row 0 = north, col 0 = west",
   "size": [
     1009,
     1009
   ],
   "extentKm": 32.0,
-  "lat0": 27.9891667,
-  "lon0": 86.9255556,
-  "zMinM": 3682,
+  "lat0": 27.9881,
+  "lon0": 86.925,
+  "zMinM": 3666,
   "zMaxM": 8739,
   "landscapeScale": {
     "x": 3174.6032,
     "y": 3174.6032,
-    "z": 987.695312
+    "z": 990.820312
   },
-  "landscapeLocationZCm": 621050.0,
+  "landscapeLocationZCm": 620250.0,
   "metresPerSample": 31.746,
   "arithmetic": {
     "xy": "2*16 km * 100000 cm/km / (1009 - 1) = 3174.6032",
-    "z": "(8739 - 3682) m * 100 / 512 = 987.695312",
+    "z": "(8739 - 3666) m * 100 / 512 = 990.820312",
     "decode": "elev_m = zMinM + h / 65536 * (zMaxM - zMinM)"
   },
-  "axes": "With row 0 = north the import puts east on +X and south on +Y (from memory, unverified); summit is the centre sample.",
+  "axes": "With row 0 = north the import puts east on +X and south on +Y (from memory, unverified); the centre sample is the origin (lat0, lon0), which is the peaks.json summit position, not the DEM maximum.",
   "conventionVerified": false,
   "conventionNote": "The '16-bit range = 512 m at Z scale 100' rule, the h=32768 mid-level origin and the list of valid Landscape sizes are from memory / unverified search extracts, not checked against Epic's documentation. Check a known elevation after import.",
   "resolutionNote": "Source data is ~30 m; finer sample spacing is interpolation, not added detail.",

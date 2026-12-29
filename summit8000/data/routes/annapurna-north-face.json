@@ -167,7 +167,7 @@
     "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
     "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-recall: summit lat/lon is a commonly published value recalled without a source in this research session (routes_nepal_tibet.md s1 Gaps); check against an authoritative list",
+    "summit-coords-recall: the stored summit lat/lon (28.5961 N, 83.8203 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (28.596 N, 83.820 E); the two are about 30 m apart and neither was checked at source",
     "camp-3-not-a-waypoint: no altitude is sourced for Camp 3, so the mid-face camp is omitted; the high camp carries the 7,100-7,400 m figures. In spring 2025 ropes were fixed only to Camp 3, the traditional Camp 4 was skipped and summit pushes started from Camp 3",
     "c2-altitude-spread: Camp 2 is 5,650 m in older Dutch Rib expeditions and 6,200 m in an operator itinerary; typical is the older expedition-record figure",
     "turnaround-low-reliability: the 10-11 am turnaround comes from a site the notes rate as low reliability",

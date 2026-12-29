@@ -84,7 +84,7 @@
         "max": 8126,
         "typical": 8126
       },
-      "positionVerified": true
+      "positionVerified": false
     }
   ],
   "sections": [
@@ -223,7 +223,7 @@
     "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
     "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source",
+    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source, so positionVerified and the peak's coordsVerified stay false",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
     "summit-coords-variant: one list gives latitude 35 14 14 N, others 35 14 15 N",
     "wall-altitude: one winter report puts the base of the Kinshofer Wall at 6,050 m, which conflicts with Camp 2 (just above the wall) at 5,800-6,100 m; the wall is therefore not a waypoint",

@@ -8,7 +8,9 @@ export const NEPAL_UTC_OFFSET_MIN = 345; // UTC+5:45
 export const FLAGS = Object.freeze([
   'Oxygen figures are ideal arithmetic (litres / flow). Unusable residual pressure, cold, leaks and regulator error are not modelled and no sourced correction was found, so real endurance is lower by an unquantified amount (physiology_models.md section 5, "[my calculation] Cylinder endurance").',
   'REFERENCE_CYLINDER_LITRES (1200 L for a 4 L / 300 bar cylinder) is a manufacturer figure taken from a search-result extract, unverified at source (physiology_models.md section 5).',
-  'The arrival band is expected +/- bandK x pace standard deviation. bandK = 2 and the fallback relative sd of 0.25 (used when fewer than two pace samples exist) are conventions chosen for this tool, not sourced values.',
+  'The arrival band is expected +/- bandK x pace standard deviation. bandK = 2, the fallback relative sd of 0.25 (used when fewer than two pace samples exist) and its use as a floor on the observed sd while fewer than 5 samples exist are conventions chosen for this tool, not sourced values.',
+  'An ascent projection is only given for a member moving up-route. For a descending member (memberProgress.state "descending", direction "down", reachedTarget, or from above to) the arrival fields are null and the remaining planned descent hours are reported instead.',
+  'Before plan.startTime a member still at the first leg start is projected from startTime, not from now (notStarted:true).',
   'Position inside a leg is converted to time assuming planned hours are spread evenly across the waypoint intervals of that leg.',
   'Turnaround times are operator convention, not regulation; no sourced default exists for most peaks, so turnaroundTime is always user-supplied (routes_nepal_tibet.md section 2, routes_pakistan.md Q2).',
 ]);
@@ -19,21 +21,40 @@ export const REFERENCE_CYLINDER_LITRES = Object.freeze({ value: 1200, verified: 
 const DEFAULT_BAND_K = 2; // unsourced convention, see FLAGS
 const DEFAULT_FALLBACK_REL_SD = 0.25; // unsourced convention, see FLAGS
 const MIN_PACE_RATIO = 0.1; // keeps the "earliest" bound from collapsing to zero
+const MIN_SAMPLES_FOR_OBSERVED_SD = 5; // unsourced convention, see FLAGS
+// Bare numbers must be epoch milliseconds in 2000-01-01 .. 2200-01-01, which rejects epoch seconds.
+const EPOCH_MS_MIN = Date.UTC(2000, 0, 1);
+const EPOCH_MS_MAX = Date.UTC(2200, 0, 1);
 
-const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):(\d{2}))$/;
 const HOUR_MS = 3600000;
 const MIN_MS = 60000;
 
 // ---------- time ----------
 
-/** Epoch ms from an ISO string with explicit zone, a Date, or epoch ms. Throws otherwise. */
+// Date.parse rolls 02-30 forward to March; a mistyped date must be an error instead.
+function parseIsoStrict(t) {
+  const m = ISO_RE.exec(t);
+  if (!m) return NaN;
+  const [y, mo, d, h, mi, sec, oh, om] = m.slice(1).map((v) => (v === undefined ? 0 : Number(v)));
+  if (mo < 1 || mo > 12 || d < 1 || h > 23 || mi > 59 || sec > 59 || oh > 14 || om > 59) return NaN;
+  const cal = new Date(Date.UTC(y, mo - 1, d));
+  if (cal.getUTCFullYear() !== y || cal.getUTCMonth() !== mo - 1 || cal.getUTCDate() !== d) return NaN;
+  return Date.parse(t);
+}
+
+/**
+ * Epoch ms from an ISO string with explicit zone, a Date, or epoch ms.
+ * Throws on anything else, on impossible calendar dates and on numbers outside
+ * 2000..2200 (epoch seconds passed as milliseconds land in 1970).
+ */
 export function toMs(t) {
   let ms = NaN;
-  if (typeof t === 'number') ms = t;
+  if (typeof t === 'number') ms = t >= EPOCH_MS_MIN && t <= EPOCH_MS_MAX ? t : NaN;
   else if (t instanceof Date) ms = t.getTime();
-  else if (typeof t === 'string' && ISO_RE.test(t)) ms = Date.parse(t);
+  else if (typeof t === 'string') ms = parseIsoStrict(t);
   if (!Number.isFinite(ms)) {
-    throw new TypeError(`invalid time ${JSON.stringify(t)}: need an ISO 8601 string with Z or an explicit offset`);
+    throw new TypeError(`invalid time ${JSON.stringify(t)}: need a real calendar date as an ISO 8601 string with Z or an explicit offset, or epoch milliseconds`);
   }
   return ms;
 }
@@ -223,14 +244,44 @@ function routePos(plan, progress) {
   return a + f * (b - a);
 }
 
+// Why a member is not treated as moving up-route, or null when they are.
+// state is the field tracking.progressFor returns, so its output can be passed straight in.
+function descendingReason(plan, progress) {
+  if (progress.reachedTarget === true) return 'memberProgress.reachedTarget is true';
+  if (progress.state === 'descending') return 'memberProgress.state is "descending"';
+  if (progress.direction === 'down' || progress.direction === 'descending') return `memberProgress.direction is "${progress.direction}"`;
+  if (progress.atWaypointId === undefined || progress.atWaypointId === null) {
+    const idx = new Map(plan.waypoints.map((w, i) => [w.id, i]));
+    if (idx.get(progress.from) > idx.get(progress.to)) return 'memberProgress.from is above memberProgress.to';
+  }
+  return null;
+}
+
+// Hours to descend from fractional waypoint index pos to lo, from pieces
+// [{a, b, min, max}] that tile lo..hi; time is spread evenly inside a piece.
+function descentBelow(pieces, pos) {
+  let min = 0;
+  let max = 0;
+  for (const s of pieces) {
+    const part = pos >= s.b ? 1 : pos <= s.a ? 0 : (pos - s.a) / (s.b - s.a);
+    min += s.min * part;
+    max += s.max * part;
+  }
+  return { min, max };
+}
+
 /**
  * Planned hours still ahead of a position: up to the plan target, and back down
  * from the target to the first leg's start. Descent uses legs[].plannedHoursDown
  * when every leg has one, otherwise the route sections' hoursDown ranges when they
  * tile the planned stretch exactly, otherwise null (no sourced or planned value).
+ * descentHours is the whole descent from the target; descentHoursFromPosition is
+ * the part below the member's present position. For a descending member
+ * (see descendingReason) climbHours is null: no ascent remains to be planned.
  */
 export function plannedRemainingHours(plan, memberProgress) {
   const pos = routePos(plan, memberProgress);
+  const notAscending = descendingReason(plan, memberProgress);
   let climbHours = 0;
   for (const leg of plan.legs) {
     if (pos >= leg.toIndex) continue;
@@ -240,10 +291,12 @@ export function plannedRemainingHours(plan, memberProgress) {
 
   let descentHours = null;
   let descentSource = null;
+  let pieces = null;
   if (plan.legs.every((l) => l.plannedHoursDown !== null)) {
     const total = plan.legs.reduce((s, l) => s + l.plannedHoursDown, 0);
     descentHours = { min: total, max: total };
     descentSource = 'plan.legs.plannedHoursDown';
+    pieces = plan.legs.map((l) => ({ a: l.fromIndex, b: l.toIndex, min: l.plannedHoursDown, max: l.plannedHoursDown }));
   } else {
     const idx = new Map(plan.waypoints.map((w, i) => [w.id, i]));
     const lo = plan.legs[0].fromIndex;
@@ -263,9 +316,18 @@ export function plannedRemainingHours(plan, memberProgress) {
     if (ok && cursor === hi) {
       descentHours = { min, max };
       descentSource = 'route.sections.hoursDown';
+      pieces = inside.map((s) => ({ a: s.a, b: s.b, min: s.h.min, max: s.h.max }));
     }
   }
-  return { climbHours, descentHours, descentSource, targetWaypointId: plan.targetWaypointId };
+  return {
+    direction: notAscending ? 'descending' : 'ascending',
+    directionReason: notAscending,
+    climbHours: notAscending ? null : climbHours,
+    descentHours,
+    descentHoursFromPosition: pieces ? descentBelow(pieces, pos) : null,
+    descentSource,
+    targetWaypointId: plan.targetWaypointId,
+  };
 }
 
 function paceStats(observedPace, fallbackRelSd) {
@@ -274,9 +336,12 @@ function paceStats(observedPace, fallbackRelSd) {
   let sd = null;
   let n = 0;
   const p = observedPace ?? {};
+  let floorSd = false;
   if (Array.isArray(p.samples) && p.samples.length) {
     const s = p.samples.filter((x) => x && x.plannedHours > 0 && x.actualHours > 0);
     n = s.length;
+    floorSd = n < MIN_SAMPLES_FOR_OBSERVED_SD;
+    if (n === 0) assumptions.push('no usable pace samples (each needs plannedHours > 0 and actualHours > 0); planned pace (ratio 1) used');
     if (n) {
       ratio = s.reduce((a, x) => a + x.actualHours, 0) / s.reduce((a, x) => a + x.plannedHours, 0);
       if (n >= 2) {
@@ -287,8 +352,10 @@ function paceStats(observedPace, fallbackRelSd) {
     }
   } else if (typeof p.ratio === 'number' && p.ratio > 0) {
     ratio = p.ratio;
-    n = p.sampleCount ?? 0;
+    n = p.sampleCount ?? null;
     if (typeof p.ratioSd === 'number' && p.ratioSd >= 0) sd = p.ratioSd;
+    // A caller's sd is taken as given unless it claims no uncertainty or rests on few samples.
+    floorSd = sd === 0 || (n !== null && n < MIN_SAMPLES_FOR_OBSERVED_SD);
   } else {
     assumptions.push('no observed pace supplied; planned pace (ratio 1) used');
   }
@@ -297,6 +364,11 @@ function paceStats(observedPace, fallbackRelSd) {
     sd = ratio * fallbackRelSd;
     sdSource = 'fallback';
     assumptions.push(`pace variance not observable from fewer than two samples; unsourced fallback relative sd ${fallbackRelSd} used`);
+  } else if (floorSd && sd < ratio * fallbackRelSd) {
+    // Two samples that happen to agree would otherwise give a zero-width band.
+    sd = ratio * fallbackRelSd;
+    sdSource = 'observed-floored';
+    assumptions.push(`observed pace sd is below the unsourced fallback (relative sd ${fallbackRelSd}) and rests on fewer than ${MIN_SAMPLES_FOR_OBSERVED_SD} samples or is zero; the fallback is used as a floor`);
   }
   return { ratio, sd, sdSource, sampleCount: n, assumptions };
 }
@@ -306,31 +378,75 @@ function paceStats(observedPace, fallbackRelSd) {
  * memberProgress: { atWaypointId } or { from, to, fraction }, plus
  *   observedPace: { samples:[{plannedHours, actualHours}] } or { ratio, ratioSd }
  *   where ratio = actual time / planned time (1.2 = 20 % slower than plan).
+ *   and optionally state ('descending', as returned by tracking.progressFor),
+ *   direction ('down') or reachedTarget (true).
  * Returns times and a factual comparison with turnaroundTime. marginMinutes is
  * turnaround minus expected arrival: positive = expected before turnaround,
  * negative = expected after it.
+ * Descending member: ascentProjection is false, every arrival and margin field is
+ * null, and descent carries the planned hours still to go down.
+ * Before startTime with the member at or below the first leg start, the
+ * projection runs from startTime (notStarted:true, projectedFrom = startTime).
  */
 export function projectArrival(plan, memberProgress, now, opts = {}) {
   const bandK = opts.bandK ?? DEFAULT_BAND_K;
   const fallbackRelSd = opts.fallbackRelSd ?? DEFAULT_FALLBACK_REL_SD;
   const nowMs = toMs(now);
-  const { climbHours } = plannedRemainingHours(plan, memberProgress);
+  const remaining = plannedRemainingHours(plan, memberProgress);
+  const off = opts.utcOffsetMinutes;
+  const turnMs = toMs(plan.turnaroundTime);
+  if (remaining.direction === 'descending') {
+    const result = {
+      targetWaypointId: plan.targetWaypointId,
+      targetIsSummit: plan.targetIsSummit,
+      asOf: new Date(nowMs).toISOString(),
+      ascentProjection: false,
+      noProjectionReason: `no ascent projection: ${remaining.directionReason}`,
+      notStarted: false,
+      projectedFrom: null,
+      plannedHoursRemaining: null,
+      earliest: null, expected: null, latest: null,
+      turnaroundTime: plan.turnaroundTime,
+      projectedAfterTurnaround: null,
+      marginMinutes: null,
+      marginMinutesRange: null,
+      earliestAfterTurnaround: null,
+      latestAfterTurnaround: null,
+      descent: {
+        plannedHoursRemaining: remaining.descentHoursFromPosition,
+        source: remaining.descentSource,
+        note: remaining.descentHoursFromPosition === null
+          ? 'no planned or sourced descent hours cover the planned stretch'
+          : 'planned hours from the present position down to the first leg start, not adjusted for observed pace',
+      },
+      uncertainty: { method: 'none: member is not moving up-route', verified: false },
+    };
+    if (Number.isFinite(off)) result.local = { utcOffsetMinutes: off, earliest: null, expected: null, latest: null, turnaroundTime: formatLocal(turnMs, off) };
+    return result;
+  }
+  const { climbHours } = remaining;
   const pace = paceStats(memberProgress.observedPace, fallbackRelSd);
+  // In a pre-departure briefing the clock that matters starts at startTime.
+  const startMs = toMs(plan.startTime);
+  const notStarted = nowMs < startMs && routePos(plan, memberProgress) <= plan.legs[0].fromIndex;
+  const baseMs = notStarted ? startMs : nowMs;
 
   const lowRatio = Math.max(MIN_PACE_RATIO, pace.ratio - bandK * pace.sd);
   const highRatio = pace.ratio + bandK * pace.sd;
-  const at = (ratio) => nowMs + climbHours * ratio * HOUR_MS;
+  const at = (ratio) => baseMs + climbHours * ratio * HOUR_MS;
   const earliestMs = at(lowRatio);
   const expectedMs = at(pace.ratio);
   const latestMs = at(highRatio);
-  const turnMs = toMs(plan.turnaroundTime);
   const margin = (ms) => (turnMs - ms) / MIN_MS;
-  const off = opts.utcOffsetMinutes;
 
   const result = {
     targetWaypointId: plan.targetWaypointId,
     targetIsSummit: plan.targetIsSummit,
     asOf: new Date(nowMs).toISOString(),
+    ascentProjection: true,
+    noProjectionReason: null,
+    notStarted,
+    projectedFrom: new Date(baseMs).toISOString(),
     plannedHoursRemaining: climbHours,
     earliest: new Date(earliestMs).toISOString(),
     expected: new Date(expectedMs).toISOString(),
@@ -379,7 +495,8 @@ function asRange(v, label) {
  *   flow from then on; 0 = off) and/or { time, litresDelta } (bottle added,
  *   cached, lost or vented). Events after `now` are ignored and counted.
  * planned (optional): { climbHours, descentHours, sleepHours }, each a number or
- *   {min,max}; null/omitted descentHours means "not known", not zero. An optional
+ *   {min,max}; null/omitted climbHours or descentHours means "not known", not zero,
+ *   and is left out of litresRequired (climbIncluded / descentIncluded:false). An optional
  *   flowLpmDescent overrides the climb flow for the descent hours.
  * All litres are gas volume as stated on the plan; see FLAGS for what is ignored.
  */
@@ -390,7 +507,7 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
     return {
       memberId: member?.id ?? null, asOf: new Date(nowMs).toISOString(), usesOxygen: false,
       litresStart: 0, litresUsed: 0, litresRemaining: 0, hoursRemaining: { atClimbFlow: null, atSleepFlow: null },
-      currentFlowLpm: 0, depletedAt: null, ignoredFutureEvents: 0, planned: null,
+      currentFlowLpm: 0, depletedAt: null, litresRemovedBeyondSupply: 0, ignoredFutureEvents: 0, planned: null,
       uncertainty: { note: 'no oxygen configured for this member', verified: false },
     };
   }
@@ -413,6 +530,7 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
   let lastMs = null;
   let depletedAtMs = null;
   let ignored = 0;
+  let clamped = 0; // litres a removal asked for beyond what was left
 
   const burn = (toMsValue) => {
     if (lastMs === null || flow <= 0 || litres <= 0) return;
@@ -432,8 +550,15 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
     burn(e.ms);
     lastMs = e.ms;
     if (e.litresDelta) {
-      litres = Math.max(0, litres + e.litresDelta);
-      if (litres > 0) depletedAtMs = null;
+      const next = litres + e.litresDelta;
+      if (next <= 0) {
+        clamped += -next;
+        if (litres > 0) depletedAtMs = e.ms; // lost or vented: empty from this event
+        litres = 0;
+      } else {
+        litres = next;
+        depletedAtMs = null;
+      }
     }
     if (e.flowLpm !== null) flow = e.flowLpm;
   }
@@ -450,6 +575,7 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
     hoursRemaining: { atClimbFlow: hoursAt(ox.flowLpmClimb), atSleepFlow: hoursAt(ox.flowLpmSleep) },
     currentFlowLpm: flow,
     depletedAt: depletedAtMs === null ? null : new Date(depletedAtMs).toISOString(),
+    litresRemovedBeyondSupply: clamped,
     ignoredFutureEvents: ignored,
     planned: null,
     uncertainty: {
@@ -460,15 +586,16 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
   };
 
   if (planned) {
-    const climb = asRange(planned.climbHours, 'planned.climbHours') ?? { min: 0, max: 0 };
+    const climb = asRange(planned.climbHours, 'planned.climbHours');
     const descent = asRange(planned.descentHours, 'planned.descentHours');
     const sleep = asRange(planned.sleepHours, 'planned.sleepHours') ?? { min: 0, max: 0 };
     const flowDown = planned.flowLpmDescent ?? ox.flowLpmClimb;
     if (!isNonNegNumber(flowDown)) throw new TypeError('planned.flowLpmDescent must be >= 0');
-    const need = (k) => 60 * (climb[k] * ox.flowLpmClimb + (descent ? descent[k] * flowDown : 0) + sleep[k] * ox.flowLpmSleep);
+    const need = (k) => 60 * ((climb ? climb[k] * ox.flowLpmClimb : 0) + (descent ? descent[k] * flowDown : 0) + sleep[k] * ox.flowLpmSleep);
     const req = { min: need('min'), max: need('max') };
     result.planned = {
       hours: { climb, descent, sleep },
+      climbIncluded: climb !== null,
       descentIncluded: descent !== null,
       litresRequired: req,
       // margin = remaining minus required; negative means planned use exceeds supply

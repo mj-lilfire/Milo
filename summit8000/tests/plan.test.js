@@ -119,7 +119,8 @@ test('projectArrival: pace from samples, fallback band flagged, order holds', ()
     observedPace: { samples: [{ plannedHours: 4, actualHours: 5 }, { plannedHours: 4, actualHours: 4.6 }] },
   }, '2027-05-20T09:36:00Z');
   assert.ok(Math.abs(two.uncertainty.paceRatio - 1.2) < 1e-12);
-  assert.equal(two.uncertainty.paceSdSource, 'observed');
+  assert.equal(two.uncertainty.paceSdSource, 'observed-floored'); // n = 2: the fallback sd is a floor
+  assert.ok(Math.abs(two.uncertainty.paceRatioSd - 0.3) < 1e-12);
   assert.ok(two.earliest < two.expected && two.expected < two.latest);
 
   const none = projectArrival(plan, { atWaypointId: 'bc' }, '2027-05-20T00:00:00Z', { utcOffsetMinutes: 345 });
@@ -189,7 +190,14 @@ test('oxygenRemaining: planned legs versus supply as numbers', () => {
 
   const unknownDescent = oxygenRemaining(member, log, '2027-05-20T04:00:00Z', { climbHours: 8, descentHours: null });
   assert.equal(unknownDescent.planned.descentIncluded, false);
+  assert.equal(unknownDescent.planned.climbIncluded, true);
   assert.equal(unknownDescent.planned.hours.descent, null);
+
+  // a null climb is "not known" too, never silently zero hours
+  const unknownClimb = oxygenRemaining(member, log, '2027-05-20T04:00:00Z', { climbHours: null, descentHours: 3 });
+  assert.equal(unknownClimb.planned.climbIncluded, false);
+  assert.equal(unknownClimb.planned.hours.climb, null);
+  assert.deepEqual(unknownClimb.planned.litresRequired, { min: 360, max: 360 });
 });
 
 test('oxygenRemaining: depletion, bottle added, future events, no-oxygen member', () => {
@@ -252,4 +260,119 @@ test('plan over the real everest-south-col route file', { skip: !existsSync(real
   const p = projectArrival(plan, { atWaypointId: w[0].id }, '2027-05-20T00:00:00Z');
   assert.equal(p.plannedHoursRemaining, 3 * legs.length);
   assert.equal(p.projectedAfterTurnaround, false);
+});
+
+test('toMs rejects impossible calendar dates and non-millisecond numbers', () => {
+  for (const bad of ['2027-02-30T00:00:00Z', '2027-02-31T10:00Z', '2027-04-31T00:00:00+05:45', '2027-13-01T00:00:00Z', '2027-05-20T24:00:00Z', '2027-05-20T10:60:00Z']) {
+    assert.throws(() => toIso(bad), /invalid time/, bad);
+    assert.throws(() => createPlan({ ...base(), turnaroundTime: bad }), /turnaroundTime/, bad);
+  }
+  assert.throws(() => toIso(1810000000), /invalid time/); // epoch seconds would read as 1970
+  assert.throws(() => toIso(1.81e15), /invalid time/); // epoch microseconds
+  assert.equal(toIso(1810000000000), '2027-05-11T01:46:40.000Z');
+  assert.equal(toIso('2028-02-29T00:00:00Z'), '2028-02-29T00:00:00.000Z'); // real leap day
+  assert.equal(toIso(new Date('2027-05-20T00:00:00Z')), '2027-05-20T00:00:00.000Z');
+});
+
+test('projectArrival: before startTime the projection runs from startTime and matches the schedule', () => {
+  const plan = createPlan(base());
+  const sched = scheduleFor(plan);
+  const early = projectArrival(plan, { atWaypointId: 'bc', observedPace: { ratio: 1, ratioSd: 0.1 } }, '2027-05-19T21:00:00Z');
+  assert.equal(early.notStarted, true);
+  assert.equal(early.projectedFrom, plan.startTime);
+  assert.equal(early.expected, sched.at(-1).arrival);
+  assert.equal(early.marginMinutes, 120); // not 300
+  assert.equal(early.asOf, '2027-05-19T21:00:00.000Z');
+  // once under way, or already above the start, now is the base
+  const onTime = projectArrival(plan, { atWaypointId: 'bc' }, '2027-05-20T01:00:00Z');
+  assert.equal(onTime.notStarted, false);
+  assert.equal(onTime.expected, '2027-05-20T17:00:00.000Z');
+  const ahead = projectArrival(plan, { atWaypointId: 'c1' }, '2027-05-19T23:00:00Z');
+  assert.equal(ahead.notStarted, false);
+  assert.equal(ahead.projectedFrom, '2027-05-19T23:00:00.000Z');
+});
+
+test('projectArrival: a descending member gets no ascent projection, only remaining descent hours', () => {
+  const plan = createPlan(base());
+  const now = '2027-05-20T17:00:00Z';
+  const cases = [
+    { from: 'top', to: 'c2', fraction: 0.5 }, // from above to
+    { from: 'c2', to: 'top', fraction: 0.5, state: 'descending' }, // tracking.progressFor shape
+    { from: 'c2', to: 'top', fraction: 0.5, direction: 'down' },
+    { from: 'c2', to: 'top', fraction: 0.5, reachedTarget: true },
+  ];
+  for (const mp of cases) {
+    const p = projectArrival(plan, mp, now, { utcOffsetMinutes: 345 });
+    assert.equal(p.ascentProjection, false, JSON.stringify(mp));
+    assert.match(p.noProjectionReason, /no ascent projection/);
+    for (const k of ['expected', 'earliest', 'latest', 'marginMinutes', 'marginMinutesRange', 'projectedAfterTurnaround', 'plannedHoursRemaining']) {
+      assert.equal(p[k], null, k);
+    }
+    // half of s3 (2-4 h) plus s2 and s1 (1-2 h each)
+    assert.deepEqual(p.descent.plannedHoursRemaining, { min: 3, max: 6 });
+    assert.equal(p.descent.source, 'route.sections.hoursDown');
+    assert.equal(p.local.expected, null);
+    assert.doesNotMatch(JSON.stringify(p), /should|recommend|advis|no-go|turn back|abort/i);
+  }
+  const r = plannedRemainingHours(plan, cases[0]);
+  assert.equal(r.direction, 'descending');
+  assert.equal(r.climbHours, null);
+  assert.deepEqual(r.descentHours, { min: 4, max: 8 });
+  const up = plannedRemainingHours(plan, { from: 'c2', to: 'top', fraction: 0.5, state: 'ascending' });
+  assert.equal(up.direction, 'ascending');
+  assert.equal(up.climbHours, 4);
+  assert.equal(projectArrival(plan, { atWaypointId: 'c2', state: 'stationary' }, now).ascentProjection, true);
+
+  const gap = { ...route, sections: route.sections.map((s) => (s.id === 's2' ? { ...s, hoursDown: null } : s)) };
+  const noDescent = projectArrival(createPlan({ ...base(), route: gap }), cases[0], now);
+  assert.equal(noDescent.descent.plannedHoursRemaining, null);
+});
+
+test('projectArrival: the band never collapses on few or zero-variance samples', () => {
+  const plan = createPlan(base());
+  const now = '2027-05-20T08:00:00Z';
+  const same = projectArrival(plan, { atWaypointId: 'c2', observedPace: { samples: [{ plannedHours: 4, actualHours: 6 }, { plannedHours: 4, actualHours: 6 }] } }, now);
+  assert.equal(same.uncertainty.paceRatio, 1.5);
+  assert.equal(same.uncertainty.paceSdSource, 'observed-floored');
+  assert.ok(same.uncertainty.paceRatioSd > 0);
+  assert.ok(same.earliest < same.expected && same.expected < same.latest);
+  assert.ok(same.marginMinutesRange.min < same.marginMinutesRange.max);
+  assert.ok(same.uncertainty.assumptions.some((a) => /floor/.test(a)));
+
+  const zero = projectArrival(plan, { atWaypointId: 'c2', observedPace: { ratio: 1.5, ratioSd: 0 } }, now);
+  assert.equal(zero.uncertainty.paceSdSource, 'observed-floored');
+  assert.ok(zero.earliest < zero.latest);
+  const few = projectArrival(plan, { atWaypointId: 'c2', observedPace: { ratio: 1, ratioSd: 0.01, sampleCount: 2 } }, now);
+  assert.equal(few.uncertainty.paceRatioSd, 0.25);
+  const many = projectArrival(plan, { atWaypointId: 'c2', observedPace: { ratio: 1, ratioSd: 0.01, sampleCount: 12 } }, now);
+  assert.equal(many.uncertainty.paceRatioSd, 0.01);
+  assert.equal(many.uncertainty.paceSdSource, 'observed');
+
+  // six samples: the observed sd stands even though it is small
+  const six = projectArrival(plan, { atWaypointId: 'c2', observedPace: { samples: [1, 1.02, 0.98, 1, 1.01, 0.99].map((r) => ({ plannedHours: 2, actualHours: 2 * r })) } }, now);
+  assert.equal(six.uncertainty.paceSdSource, 'observed');
+
+  const unusable = projectArrival(plan, { atWaypointId: 'c2', observedPace: { samples: [{ plannedHours: 0, actualHours: 3 }] } }, now);
+  assert.equal(unusable.uncertainty.paceRatio, 1);
+  assert.equal(unusable.uncertainty.paceSampleCount, 0);
+  assert.ok(unusable.uncertainty.assumptions.some((a) => /no usable pace samples/.test(a)));
+  assert.equal(unusable.uncertainty.paceSdSource, 'fallback');
+});
+
+test('oxygenRemaining: a removal that empties the supply sets depletedAt and reports the excess', () => {
+  const log = [{ time: '2027-05-19T17:15:00Z', flowLpm: 2 }, { time: '2027-05-19T18:15:00Z', litresDelta: -5000 }];
+  const o = oxygenRemaining(member, log, '2027-05-20T03:15:00Z');
+  assert.equal(o.litresRemaining, 0);
+  assert.equal(o.litresUsed, 120);
+  assert.equal(o.depletedAt, '2027-05-19T18:15:00.000Z');
+  assert.equal(o.litresRemovedBeyondSupply, 2720); // 5000 asked, 2280 were left
+  const exact = oxygenRemaining(member, [{ time: '2027-05-19T18:15:00Z', litresDelta: -2400 }], '2027-05-20T03:15:00Z');
+  assert.equal(exact.depletedAt, '2027-05-19T18:15:00.000Z');
+  assert.equal(exact.litresRemovedBeyondSupply, 0);
+  // a later bottle clears depletedAt; burning it down sets a new one
+  const refilled = oxygenRemaining(member, [...log, { time: '2027-05-19T19:15:00Z', litresDelta: 240 }], '2027-05-19T20:15:00Z');
+  assert.equal(refilled.litresRemaining, 120);
+  assert.equal(refilled.depletedAt, null);
+  assert.equal(oxygenRemaining(member, [...log, { time: '2027-05-19T19:15:00Z', litresDelta: 240 }], '2027-05-20T03:15:00Z').depletedAt, '2027-05-19T21:15:00.000Z');
+  assert.equal(oxygenRemaining(member, [log[0]], '2027-05-19T18:15:00Z').litresRemovedBeyondSupply, 0);
 });

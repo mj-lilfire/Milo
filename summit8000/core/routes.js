@@ -15,7 +15,8 @@ export const SUMMIT_TOLERANCE_KM = 1.5;
 export const FLAGS = Object.freeze([
   'All route figures come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md and routes_pakistan.md); none was checked at source.',
   'Waypoint positions are approximate (positionVerified:false) unless stated; a polyline built from them is a schematic line, not a surveyed track, and must be checked against the terrain model.',
-  'Summit coordinates are sourced from search extracts only for K2, Nanga Parbat, Gasherbrum I, Gasherbrum II and Broad Peak (coordsVerified:true means "sourced in the notes", not "checked at source"); the other nine are recalled values.',
+  'No summit coordinate was checked at source, so coordsVerified and positionVerified are false for every peak and waypoint. K2, Nanga Parbat, Gasherbrum I, Gasherbrum II and Broad Peak positions come from search extracts (route flag "summit-coords-sourced-extract"); the other nine are recalled values.',
+  'The first waypoint is the base camp unless the route carries a flag starting "start-above-basecamp:<waypointId>", used where no base-camp altitude is sourced: no waypoint may carry an invented altitude.',
   'Hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a probability or a measured value.',
   'null means no sourced value. An empty hazards list means not sourced, not hazard-free.',
   'Route length from waypoint chords is a lower bound on the distance actually travelled.',
@@ -102,7 +103,9 @@ export function validateRoute(route) {
     });
     const first = route.waypoints[0];
     const last = route.waypoints[route.waypoints.length - 1];
-    if (isObj(first) && first.kind !== 'basecamp') errors.push('waypoints[0].kind: first waypoint must be "basecamp"');
+    // A route may start higher only when it says so (no sourced base-camp altitude, see FLAGS).
+    const startsHigh = isObj(first) && Array.isArray(route.flags) && route.flags.some((f) => typeof f === 'string' && f.startsWith(`start-above-basecamp:${first.id}`));
+    if (isObj(first) && first.kind !== 'basecamp' && !startsHigh) errors.push('waypoints[0].kind: first waypoint must be "basecamp" (or carry a "start-above-basecamp:<waypointId>" flag)');
     if (isObj(last) && last.kind !== 'summit') errors.push('waypoints: last waypoint must have kind "summit"');
     const summits = route.waypoints.filter((w) => isObj(w) && w.kind === 'summit').length;
     if (summits > 1) errors.push('waypoints: more than one waypoint of kind "summit"');

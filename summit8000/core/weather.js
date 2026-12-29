@@ -43,14 +43,16 @@ export const FLAGS = Object.freeze([
   'Values at altitude are free-air estimates interpolated between pressure levels. Ridge-crest speed-up and lee effects mean real gusts can exceed them (WS s6).',
   'Global models at about 0.25 degree cannot represent an 8000 m summit; local wind, convection and snowfall amounts are not reliably captured (WS s6).',
   'No authoritative go/no-go wind threshold exists (WS s4 gaps). The window threshold is a user input and windows are candidates only.',
-  'Window confidence descriptors come from CONFIDENCE_HEURISTIC, a design assumption with no source.',
+  'Each window carries modelAgreement: how closely the models agree with each other, from AGREEMENT_HEURISTIC (a design assumption with no source). It is not confidence that the window will occur: models that agree can all be wrong at an 8000 m summit, and a season is recorded where forecasts suggested a long window and the winds won (WS s5, s6).',
+  'Lead time is measured from referenceTimeMs when given, otherwise from the first timestamp of the series; the model run time is not read from the response.',
+  'Units: wind and temperature are converted from the units the response declares; a missing unit is assumed to be the one buildForecastUrl requests and is flagged; an unrecognised wind or temperature unit is stored as null and flagged.',
   'West pressure equation constants are as quoted in PM s1 (unverified at source); its inverse is marked [my calculation] there. West was fitted to low-latitude atmospheres and is not validated for the Karakoram.',
   'ERA5 CSV parsing is a stub: the notes do not describe the Copernicus point time-series CSV columns.',
   'No station ground truth exists above base camp on thirteen of the fourteen peaks (WS s3); model output there is unvalidated.',
 ]);
 
 // Design assumption, not sourced. Exposed so a reviewer can see and change it.
-export const CONFIDENCE_HEURISTIC = Object.freeze({
+export const AGREEMENT_HEURISTIC = Object.freeze({
   verified: false,
   source: 'design assumption (WS s6 inferences suggest spread, model agreement and lead time as the inputs; no numbers are given)',
   minModelsForHigher: 3,
@@ -58,7 +60,12 @@ export const CONFIDENCE_HEURISTIC = Object.freeze({
   lowSpreadFraction: 0.5,
   higherMaxLeadHours: 72,
   lowLeadHours: 120,
+  // 'higher' also needs the highest forecast wind to sit this fraction of the threshold below it,
+  // and by at least the model spread: free-air values understate ridge gusts (WS s6).
+  higherMinHeadroomFraction: 0.2,
 });
+
+export const AGREEMENT_CAVEAT = 'Agreement between models is not confidence that the window will occur. Global models share the same blind spots at an 8000 m summit, and real ridge gusts can exceed the free-air value (WS s6).';
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const numOrNull = (v) => (isNum(v) ? v : null);
@@ -111,12 +118,35 @@ function toMs(t, utcOffsetSeconds = 0) {
   return hasZone ? ms : ms - utcOffsetSeconds * 1000;
 }
 
-function windFactor(unit) {
-  const u = String(unit || 'km/h').toLowerCase();
-  if (u === 'm/s' || u === 'ms') return 3.6;
-  if (u === 'mp/h' || u === 'mph') return 1.609344;
-  if (u === 'kn' || u === 'kt' || u === 'knots') return 1.852;
-  return 1;
+// Unit handling. Each returns { f, add } to convert to the internal unit, or null when the unit is not
+// recognised. A missing unit is not the same as an unrecognised one: the caller assumes and flags it.
+function windConv(unit) {
+  const u = String(unit).trim().toLowerCase();
+  if (u === 'km/h' || u === 'kmh' || u === 'kph') return { f: 1, add: 0 };
+  if (u === 'm/s' || u === 'ms') return { f: 3.6, add: 0 };
+  if (u === 'mp/h' || u === 'mph') return { f: 1.609344, add: 0 };
+  if (u === 'kn' || u === 'kt' || u === 'knots') return { f: 1.852, add: 0 };
+  return null;
+}
+function tempConv(unit) {
+  const u = String(unit).trim().toLowerCase().replace(/^°/, '');
+  if (u === 'c' || u === 'celsius') return { f: 1, add: 0 };
+  if (u === 'f' || u === 'fahrenheit') return { f: 5 / 9, add: -160 / 9 };
+  if (u === 'k' || u === 'kelvin') return { f: 1, add: -273.15 };
+  return null;
+}
+function heightConv(unit) {
+  const u = String(unit).trim().toLowerCase();
+  if (u === 'm' || u === 'gpm') return { f: 1, add: 0 };
+  if (u === 'ft') return { f: 0.3048, add: 0 };
+  return null;
+}
+// Which converter applies to a variable name, and the unit assumed when the response declares none.
+function unitRule(variable) {
+  if (/^(wind_speed|windspeed|wind_gusts)/.test(variable)) return { conv: windConv, assumed: 'km/h' };
+  if (/^temperature/.test(variable)) return { conv: tempConv, assumed: '°C' };
+  if (/^(geopotential_height|freezing_level_height)/.test(variable)) return { conv: heightConv, assumed: 'm' };
+  return null;
 }
 
 const LEVEL_KEY_RE = /^(wind_speed|windspeed|wind_direction|winddirection|temperature|geopotential_height)_(\d+)hPa(?:_(.+))?$/;
@@ -137,25 +167,41 @@ export function parseOpenMeteo(json, { defaultModel = 'unspecified', kind = 'for
   const flags = [];
   const model = (name) => (models[name] ||= { levels: {}, surface: {} });
   const column = (arr, f = 1, add = 0) => Array.from({ length: n }, (_, i) => (isNum(arr[i]) ? arr[i] * f + add : null));
+  const assumedUnits = [];
+  // Converts one variable's array using the unit the response declares for it. Level and surface
+  // variables go through the same path, so they cannot be treated differently.
+  const converted = (key, variable, arr) => {
+    const rule = unitRule(variable);
+    if (!rule) return column(arr);
+    const unit = units[key];
+    if (unit === undefined || unit === null || unit === '') {
+      assumedUnits.push(key);
+      return column(arr);
+    }
+    const c = rule.conv(unit);
+    if (!c) {
+      flags.push(`${key}: unrecognised unit "${unit}"; values dropped (stored as null) rather than guessed`);
+      return new Array(n).fill(null);
+    }
+    return column(arr, c.f, c.add);
+  };
 
   for (const [key, arr] of Object.entries(hourly)) {
     if (key === 'time' || !Array.isArray(arr)) continue;
-    const unit = units[key];
     const lm = key.match(LEVEL_KEY_RE);
     if (lm) {
-      const field = LEVEL_FIELD[lm[1]];
       const lvl = (model(lm[3] || defaultModel).levels[Number(lm[2])] ||= {});
-      if (field === 'windKmh') lvl[field] = column(arr, windFactor(unit));
-      else if (field === 'tempC' && /F/.test(unit || '')) lvl[field] = column(arr, 5 / 9, -160 / 9);
-      else lvl[field] = column(arr);
+      lvl[LEVEL_FIELD[lm[1]]] = converted(key, lm[1], arr);
       continue;
     }
     const sv = SURFACE_VARIABLES.find((v) => key === v || key.startsWith(`${v}_`));
     if (sv) {
       const name = key === sv ? defaultModel : key.slice(sv.length + 1);
-      const f = sv.startsWith('wind_speed') || sv.startsWith('wind_gusts') ? windFactor(unit) : 1;
-      model(name).surface[sv] = column(arr, f);
+      model(name).surface[sv] = converted(key, sv, arr);
     }
+  }
+  if (assumedUnits.length) {
+    flags.push(`no unit declared for ${assumedUnits.length} variable(s) (${assumedUnits.slice(0, 4).join(', ')}${assumedUnits.length > 4 ? ', ...' : ''}); assumed km/h, °C and m as buildForecastUrl requests`);
   }
   const empty = () => new Array(n).fill(null);
   for (const [name, m] of Object.entries(models)) {
@@ -204,7 +250,7 @@ export function atAltitude(series, altM, { maxExtrapolationM = 300 } = {}) {
   const out = {
     altM, times: series.times, timesMs: series.timesMs || series.times.map((t) => toMs(t)), models: {},
     method: 'linear in geopotential height between bracketing pressure levels; pressure log-linear in height',
-    gap: null, flags: [...(series.flags || [])],
+    gap: null, meta: series.meta ?? null, flags: [...(series.flags || [])],
   };
   for (const [name, m] of Object.entries(series.models || {})) {
     const r = { windKmh: [], windDirDeg: [], tempC: [], pressureHpa: [], bracketHpa: [], extrapolated: [], nearestLevelGapM: [] };
@@ -295,22 +341,50 @@ export function modelAgreement(perModelValues, threshold) {
 // Candidate windows
 // ---------------------------------------------------------------------------------------------
 
-function describeConfidence({ minModels, maxSpread, minAgreement, leadHours, threshold, extrapolated }) {
-  const H = CONFIDENCE_HEURISTIC;
+// Describes how well the models agree with each other over a window. This is deliberately not called
+// confidence: it says nothing about whether the models are right. 'higher' needs headroom under the
+// threshold as well as agreement, so models clustered just below the line never read as 'higher'.
+function describeAgreement({ minModels, maxSpread, minAgreement, leadHours, leadMeasuredFrom, threshold, headroom, extrapolated, kind }) {
+  const H = AGREEMENT_HEURISTIC;
+  const sf = threshold > 0 && isNum(maxSpread) ? maxSpread / threshold : null;
+  const hf = threshold > 0 && isNum(headroom) ? headroom / threshold : null;
+  const components = {
+    minModels, maxSpreadKmh: isNum(maxSpread) ? maxSpread : null, spreadFraction: sf, minAgreement,
+    headroomKmh: isNum(headroom) ? headroom : null, headroomFraction: hf,
+    leadHours: kind === 'reanalysis' ? null : leadHours, leadMeasuredFrom: kind === 'reanalysis' ? null : leadMeasuredFrom,
+    extrapolated,
+  };
+  const base = { components, notConfidenceInOutcome: true, verified: false };
+  if (kind === 'reanalysis') {
+    // A replay has no lead time and one reconstruction cannot agree with itself: no forecast level applies.
+    return {
+      ...base, level: null, kind: 'reanalysis',
+      reasons: ['reanalysis replay: a reconstruction of past conditions, not a forecast, so no forecast agreement level applies'],
+      caveat: 'Replayed values are reanalysis reconstructions, not observations; local wind in complex terrain is not captured (WS s2, s6).',
+      basis: 'not applicable to reanalysis',
+    };
+  }
   const reasons = [];
   let low = false, higher = true;
   if (minModels < 2) { low = true; reasons.push('only one model has data for part of this period; agreement cannot be assessed'); }
   else if (minModels < H.minModelsForHigher) { higher = false; reasons.push(`only ${minModels} models available`); }
   if (isNum(minAgreement) && minAgreement < 1) { low = true; reasons.push('models disagree about whether wind is under the threshold'); }
-  const sf = threshold > 0 && isNum(maxSpread) ? maxSpread / threshold : null;
   if (sf !== null && sf > H.lowSpreadFraction) { low = true; reasons.push('model spread is large relative to the threshold'); }
   else if (sf !== null && sf > H.higherMaxSpreadFraction) { higher = false; reasons.push('moderate model spread'); }
-  if (isNum(leadHours) && leadHours > H.lowLeadHours) { low = true; reasons.push(`starts more than ${H.lowLeadHours} h into the series`); }
-  else if (isNum(leadHours) && leadHours > H.higherMaxLeadHours) { higher = false; reasons.push(`starts more than ${H.higherMaxLeadHours} h into the series`); }
+  if (isNum(leadHours) && leadHours > H.lowLeadHours) { low = true; reasons.push(`starts more than ${H.lowLeadHours} h after ${leadMeasuredFrom}`); }
+  else if (isNum(leadHours) && leadHours > H.higherMaxLeadHours) { higher = false; reasons.push(`starts more than ${H.higherMaxLeadHours} h after ${leadMeasuredFrom}`); }
   if (extrapolated) { higher = false; reasons.push('some values extrapolated beyond the available pressure levels'); }
+  const needHeadroom = Math.max(H.higherMinHeadroomFraction * threshold, isNum(maxSpread) ? maxSpread : 0);
+  if (!(isNum(headroom) && headroom > 0 && headroom >= needHeadroom)) {
+    higher = false;
+    reasons.push(`highest forecast wind is within ${Math.round(H.higherMinHeadroomFraction * 100)} % of the threshold (or within the model spread of it); little headroom for gusts above the free-air value`);
+  }
   const level = low ? 'low' : higher ? 'higher' : 'moderate';
-  if (!reasons.length) reasons.push('small spread across at least three models at short lead time');
-  return { level, reasons, basis: 'heuristic from model spread, agreement and lead time; unverified design assumption', verified: false };
+  if (!reasons.length) reasons.push('small spread across at least three models at short lead time, with headroom under the threshold');
+  return {
+    ...base, level, kind: 'forecast', reasons, caveat: AGREEMENT_CAVEAT,
+    basis: 'heuristic from model spread, agreement, headroom and lead time; unverified design assumption',
+  };
 }
 
 // Finds periods where forecast wind stays at or below the user's threshold.
@@ -318,10 +392,14 @@ function describeConfidence({ minModels, maxSpread, minAgreement, leadHours, thr
 // criterion 'all' (default): every model with data must be at or below the threshold. 'median': the median must be.
 // A step with no data from any model ends a period, as does an irregular time gap.
 // hours = time from first to last qualifying sample, so one isolated sample counts as 0 h.
-export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion = 'all' } = {}) {
+// referenceTimeMs: the time lead is measured from (model run or "now"); defaults to the first timestamp.
+// Each window's modelAgreement describes agreement between models, not confidence in the outcome; for a
+// reanalysis replay (meta.kind 'reanalysis') it carries no level and no lead time.
+export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion = 'all', referenceTimeMs } = {}) {
   if (!isNum(maxWindKmh) || maxWindKmh < 0) throw new TypeError('findWindows: maxWindKmh is a required user input (no authoritative threshold exists)');
   if (!isNum(minHours) || minHours < 0) throw new TypeError('findWindows: minHours must be >= 0');
   if (criterion !== 'all' && criterion !== 'median') throw new TypeError("findWindows: criterion must be 'all' or 'median'");
+  if (referenceTimeMs !== undefined && !isNum(referenceTimeMs)) throw new TypeError('findWindows: referenceTimeMs must be a finite number');
   let s = series;
   if (Object.values(series.models || {}).some((m) => m && m.levels)) {
     if (!isNum(altM)) throw new TypeError('findWindows: pass altM with a pressure-level series, or pass an atAltitude() result');
@@ -331,6 +409,9 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
   const wind = Object.fromEntries(names.map((k) => [k, s.models[k].windKmh || []]));
   const n = s.times.length;
   const timesMs = s.timesMs || s.times.map((t) => toMs(t));
+  const kind = s.meta?.kind === 'reanalysis' ? 'reanalysis' : 'forecast';
+  const leadFrom = isNum(referenceTimeMs) ? referenceTimeMs : timesMs[0];
+  const leadMeasuredFrom = isNum(referenceTimeMs) ? 'referenceTimeMs' : 'the first timestamp of the series';
   const stats = ensembleStats(wind);
   const agree = modelAgreement(wind, maxWindKmh);
   const steps = [];
@@ -350,16 +431,18 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
     const maxSpread = Math.max(...pick(stats.spread));
     const ag = pick(agree.agreement);
     const minModels = Math.min(...idx.map((i) => stats.count[i]));
-    const leadHours = isNum(timesMs[0]) ? (timesMs[start] - timesMs[0]) / 3.6e6 : null;
+    const leadHours = kind === 'forecast' && isNum(leadFrom) ? (timesMs[start] - leadFrom) / 3.6e6 : null;
+    const minAgreement = ag.length ? Math.min(...ag) : null;
+    const headroom = maxWindKmh - maxWind;
     const extrapolated = names.some((k) => idx.some((i) => s.models[k].extrapolated?.[i]));
     windows.push({
       label: CANDIDATE_LABEL, startIndex: start, endIndex: end, start: s.times[start], end: s.times[end], hours,
       // A period touching either edge may continue beyond the data, so its true length is unknown.
       touchesSeriesStart: start === 0, touchesSeriesEnd: end === n - 1,
       windKmh: { min: Math.min(...pick(stats.min)), max: maxWind, medianMax: Math.max(...pick(stats.median)) },
-      headroomKmh: maxWindKmh - maxWind,
-      maxSpreadKmh: maxSpread, minModels, minAgreement: ag.length ? Math.min(...ag) : null, leadHours,
-      confidence: describeConfidence({ minModels, maxSpread, minAgreement: ag.length ? Math.min(...ag) : null, leadHours, threshold: maxWindKmh, extrapolated }),
+      headroomKmh: headroom,
+      maxSpreadKmh: maxSpread, minModels, minAgreement, leadHours,
+      modelAgreement: describeAgreement({ minModels, maxSpread, minAgreement, leadHours, leadMeasuredFrom, threshold: maxWindKmh, headroom, extrapolated, kind }),
     });
   };
   for (let i = 0; i < n; i++) {
@@ -372,8 +455,11 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
   return {
     label: 'candidate windows', thresholdKmh: maxWindKmh, thresholdSource: 'user input', minHours, criterion,
     altM: s.altM ?? null, stepHours: stepMs === null ? null : stepMs / 3.6e6, modelsConsidered: names,
+    kind,
     windows,
     caveats: [
+      ...(kind === 'reanalysis' ? ['Reanalysis replay: periods are reconstructions of past conditions, not forecasts and not observations (WS s6).'] : []),
+      AGREEMENT_CAVEAT,
       'Candidate windows are periods where forecast free-air wind is at or below the threshold you entered. They are not a verdict on whether to climb.',
       'No authoritative wind threshold exists; season reporting uses roughly 30 km/h as a good day and about 50 km/h as an upper limit (WS s4, unverified).',
       'Real ridge-crest gusts can exceed the free-air estimate; temperature, precipitation, snow conditions and route state are not considered here.',
@@ -382,7 +468,8 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
 }
 
 // ---------------------------------------------------------------------------------------------
-// Pressure helpers (plain numbers, for the physiology module to consume)
+// Pressure helpers (plain numbers). These take hPa and say so in their names: core/physiology.js has
+// equivalentAltitudeM / inspiredPO2Torr that take Torr, and a shared name hid a silent unit mix-up.
 // ---------------------------------------------------------------------------------------------
 
 export const HPA_PER_TORR = 1.3332237;
@@ -399,7 +486,7 @@ export function westPressureHpa(altM) {
 
 // Inverse of West's equation (PM s1, marked [my calculation] there): the altitude at which the model
 // atmosphere has this pressure. A way to express pressure change as metres, not a physiological prediction.
-export function equivalentAltitudeM(pressureHpa) {
+export function equivalentAltitudeFromHpaM(pressureHpa) {
   if (!isNum(pressureHpa) || pressureHpa <= 0) return null;
   const disc = WEST.b * WEST.b + 4 * WEST.c * (WEST.a - Math.log(hPaToTorr(pressureHpa)));
   if (disc < 0) return null;
@@ -407,7 +494,7 @@ export function equivalentAltitudeM(pressureHpa) {
 }
 
 // PM s1 [my calculation]: PIO2 = 0.2093 x (PB - 47) Torr, 47 Torr = saturated water vapour at 37 C.
-export function inspiredPO2Torr(pressureHpa) {
+export function inspiredPO2TorrFromHpa(pressureHpa) {
   const pb = hPaToTorr(pressureHpa);
   return pb === null ? null : 0.2093 * (pb - 47);
 }
@@ -438,8 +525,8 @@ export function summitPressure(series, altM) {
     altM: at.altM ?? altM, times: at.times, timesMs: at.timesMs, modelCount: st.count,
     pressureHpa: range(id),
     pressureTorr: range(hPaToTorr),
-    inspiredPO2Torr: range(inspiredPO2Torr),
-    equivalentAltitudeM: range(equivalentAltitudeM, true), // lower pressure = higher equivalent altitude
+    inspiredPO2Torr: range(inspiredPO2TorrFromHpa),
+    equivalentAltitudeM: range(equivalentAltitudeFromHpaM, true), // lower pressure = higher equivalent altitude
     westClimatologyHpa: westPressureHpa(at.altM ?? altM),
     trend24hHpa: pressureTrend(st.median, at.timesMs, 24),
     verified: false,

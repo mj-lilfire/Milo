@@ -154,6 +154,39 @@ test('acclimatisation state: exposure counters and summary', () => {
   assert.equal(P.acclimatisationSummary(P.createAcclimatisationState()).deterioration.band, 'none');
 });
 
+test('acclimatisation summary: Hb mass and mass loss are honest ranges', () => {
+  const at = (altM, days, s = P.createAcclimatisationState()) => P.step(s, { altM, hours: 24 * days, sleeping: true });
+  // AltitudeOmics day-7 anchor (+3.7 %) is inside the range too.
+  const d7 = P.acclimatisationSummary(at(5260, 7)).hbMassGainPct;
+  assert.ok(d7.low <= 3.7 && d7.high >= 3.7, `day 7 range ${d7.low}-${d7.high}`);
+  // A month at a 4800 m base camp (below both hard thresholds) is not an exact zero.
+  const bc = P.acclimatisationSummary(at(4800, 30));
+  assert.equal(bc.hbMassGainPct.low, 0);
+  assert.ok(bc.hbMassGainPct.high > 0);
+  assert.equal(bc.deterioration.bodyMassLossKg.low, 0);
+  assert.ok(bc.deterioration.bodyMassLossKg.high > 0);
+  assert.equal(bc.deterioration.daysAtOrAbove4000, 30);
+  // No exposure: zero is correct and labelled.
+  const none = P.acclimatisationSummary(at(1300, 30));
+  assert.deepEqual(none.hbMassGainPct, { low: 0, high: 0 });
+  assert.equal(none.hbMassGainStatus, 'no-exposure-at-or-above-4000m');
+  // After descent the retained lower bound shrinks, and the estimate is withdrawn after weeks low.
+  const up = at(5300, 21);
+  const full = P.acclimatisationSummary(up).hbMassGainPct;
+  const week = P.acclimatisationSummary(at(1300, 7, up));
+  assert.ok(week.hbMassGainPct.low < full.low && week.hbMassGainPct.low > 0);
+  assert.equal(week.hbMassGainPct.high, full.high);
+  assert.equal(week.hbMassGainStatus, 'decaying-loss-rate-not-sourced');
+  const year = P.acclimatisationSummary(at(0, 365, up));
+  assert.equal(year.hbMassGainPct, null);
+  assert.equal(year.hbMassGainStatus, 'not-estimated-after-prolonged-time-low');
+  // Going back up restarts the run of time low; a zero-hour step does not.
+  const back = at(5300, 1, at(1300, 7, up));
+  assert.equal(back.continuousHoursBelow4000, 0);
+  assert.equal(P.step(at(1300, 7, up), { altM: 5300, hours: 0 }).continuousHoursBelow4000, 168);
+  assert.ok(bc.flags.includes(P.FLAGS.HB_MASS) && bc.flags.includes(P.FLAGS.DETERIORATION));
+});
+
 test('checkAscentProfile: compliant profile has no WMS breaches', () => {
   const r = P.checkAscentProfile([1400, 2600, 2900, 3300, 3700, 3700, 4100, 4500, 4900, 4900, 5300]);
   assert.equal(r.wmsBreachCount, 0);
@@ -170,11 +203,46 @@ test('checkAscentProfile: flags the nights that break the rule', () => {
   assert.equal(r.wmsBreachCount, 3);
   assert.deepEqual(r.nights[5].rules, []);
   assert.equal(r.nights[0].gainM, null);
+  // First night at 1300 m: no rule can apply, so nothing is left unchecked.
+  assert.deepEqual(r.unchecked, []);
+  assert.equal(r.firstNightChecked, true);
+});
+
+test('checkAscentProfile: first night is checked against the origin altitude, or reported as unchecked', () => {
+  // Fly-in to about 3650 m (Lhasa-type arrival) from low altitude.
+  const fly = P.checkAscentProfile([3650, 3650, 4300], { startAltM: 500 });
+  assert.deepEqual(fly.breaches.filter((b) => b.index === 0).map((b) => b.rule),
+    ['low-to-above-2750-in-one-day', 'gain-over-500-above-3000']);
+  assert.equal(fly.nights[0].gainM, 3150);
+  assert.equal(fly.wmsBreachCount, 3);
+  assert.deepEqual(fly.unchecked, []);
+  assert.equal(fly.startAltM, 500);
+  assert.equal(P.checkAscentProfile([3650], { startAltM: 0 }).wmsBreachCount, 2);
+  // Origin unknown: never a silently clean result.
+  const unknown = P.checkAscentProfile([3650]);
+  assert.equal(unknown.wmsBreachCount, 0);
+  assert.equal(unknown.firstNightChecked, false);
+  assert.equal(unknown.unchecked.length, 1);
+  assert.equal(unknown.unchecked[0].index, 0);
+  assert.match(unknown.unchecked[0].reason, /first night not checked: origin altitude unknown/);
+  assert.ok(unknown.unchecked[0].rules.includes('low-to-above-2750-in-one-day'));
+  assert.ok(unknown.flags.includes(P.FLAGS.FIRST_NIGHT_UNCHECKED));
+  assert.deepEqual(P.checkAscentProfile([2800]).unchecked[0].rules, ['low-to-above-2750-in-one-day']);
+  // Already living high: the origin night satisfies the rules.
+  const resident = P.checkAscentProfile([3650, 4100], { startAltM: 3600 });
+  assert.equal(resident.wmsBreachCount, 0);
+  assert.equal(resident.firstNightChecked, true);
+  assert.ok(!resident.flags.includes(P.FLAGS.FIRST_NIGHT_UNCHECKED));
+  // The origin counts as an altitude already slept at.
+  assert.equal(P.checkAscentProfile([5300], { startAltM: 5300 }).nights[0].reascent, true);
+  assert.equal(P.checkAscentProfile([]).firstNightChecked, null);
+  assert.throws(() => P.checkAscentProfile([3000], { startAltM: 'x' }), RangeError);
 });
 
 test('checkAscentProfile: boundaries, rest days, re-ascent', () => {
   // Exactly 500 m is within the rule; gain to exactly 3000 m is not "above 3000 m".
   assert.equal(P.checkAscentProfile([3500, 4000]).wmsBreachCount, 0);
+  assert.equal(P.checkAscentProfile([3500, 4000]).unchecked.length, 1);
   assert.equal(P.checkAscentProfile([3500, 4001]).wmsBreachCount, 1);
   assert.equal(P.checkAscentProfile([2000, 3000]).wmsBreachCount, 0);
   // Five consecutive gain nights above 3000 m without a rest night.
@@ -198,21 +266,37 @@ test('amsRiskBand: Maggiorini anchors, monotone, flagged population-level', () =
   assert.deepEqual(P.amsRiskBand(2850).prevalencePct, { low: 9, high: 13 });
   assert.deepEqual(P.amsRiskBand(3050).prevalencePct, { low: 13, high: 34 });
   assert.deepEqual(P.amsRiskBand(3650).prevalencePct, { low: 34, high: 53 });
-  assert.deepEqual(P.amsRiskBand(4559).prevalencePct, { low: 53, high: null });
-  assert.deepEqual(P.amsRiskBand(2000).prevalencePct, { low: null, high: 9 });
-  assert.equal(P.amsRiskBand(2000).withinData, false);
-  assert.equal(P.amsRiskBand(6400).withinData, false);
+  assert.deepEqual(P.amsRiskBand(4559).prevalencePct, { low: 34, high: 53 });
+  assert.equal(P.amsRiskBand(4559).band, 'high');
+  assert.equal(P.amsRiskBand(4559).withinData, true);
   assert.equal(P.amsRiskBand(3300).withinData, true);
-  const order = ['low', 'moderate', 'high', 'very-high'];
+  assert.equal(P.amsRiskBand(3300).nearestAnchor, null);
+  const order = ['low', 'moderate', 'high'];
   let prev = 0;
   for (let a = 1000; a <= 8848; a += 100) {
     const r = P.amsRiskBand(a);
-    const i = order.indexOf(r.band);
-    assert.ok(i >= prev, `band not monotone at ${a}`);
-    prev = i;
+    if (a >= 2850 && a <= 4559) {
+      const i = order.indexOf(r.band);
+      assert.ok(i >= prev, `band not monotone at ${a}`);
+      prev = i;
+      assert.equal(r.withinData, true);
+    } else {
+      // Outside the sourced range: no number and no risk word, at any altitude.
+      assert.equal(r.withinData, false, `withinData at ${a}`);
+      assert.deepEqual(r.prevalencePct, { low: null, high: null }, `prevalence at ${a}`);
+      assert.equal(r.band, a < 2850 ? 'below-data-range' : 'above-data-range');
+      assert.match(r.nearestAnchor.note, /reference only/);
+      assert.equal(r.nearestAnchor.verified, false);
+    }
     assert.equal(r.populationLevel, true);
     assert.ok(r.flags.some((f) => f.includes('population-level, not individual')));
   }
+  // A high camp gets no unsupported figure, acclimatised or not.
+  const camp2 = P.amsRiskBand(6400, { acclimatisedAltM: 6000 });
+  assert.equal(camp2.band, 'above-data-range');
+  assert.deepEqual(camp2.prevalencePct, { low: null, high: null });
+  assert.deepEqual([camp2.nearestAnchor.altM, camp2.nearestAnchor.prevalencePct], [4559, 53]);
+  assert.equal(P.amsRiskBand(2000).nearestAnchor.altM, 2850);
   const m = P.amsRiskBand(4000, { priorHistory: true, gainLast24hM: 600, acclimatisedAltM: 4200 }).modifiers;
   assert.deepEqual(m.map((x) => x.direction), ['raises', 'raises', 'lowers']);
   assert.ok(m.every((x) => x.quantified === false));
@@ -226,10 +310,19 @@ test('HAPE / HACE indicators stay within sourced data', () => {
   assert.equal(P.hapeIndicator(5000, { rapidAscent: true }).rapidAscentConditionVerified, false);
   const high = P.hapeIndicator(7000);
   assert.equal(high.withinData, false);
-  assert.equal(high.incidencePct.high, null);
-  assert.equal(P.hapeIndicator(3000).incidencePct.low, null);
+  assert.equal(high.band, 'above-data-range');
+  for (const r of [high, P.hapeIndicator(7000, { rapidAscent: true }), P.hapeIndicator(3000), P.hapeIndicator(8848)]) {
+    assert.deepEqual(r.incidencePct, { low: null, high: null });
+    assert.equal(r.withinData, false);
+    assert.match(r.nearestAnchor.note, /reference only/);
+  }
+  assert.deepEqual([P.hapeIndicator(7000, { rapidAscent: true }).nearestAnchor.altM, P.hapeIndicator(7000, { rapidAscent: true }).nearestAnchor.incidencePct], [5500, 15]);
+  assert.equal(P.hapeIndicator(5000).nearestAnchor, null);
   const hace = P.haceIndicator(4500);
   assert.deepEqual([hace.combinedHaceHapeIncidencePct.low, hace.combinedHaceHapeIncidencePct.high], [0.1, 4]);
+  assert.equal(hace.combinedHaceHapeIncidencePct.altitudeRangeStatedInSource, false);
+  // No incidence at altitudes the figure cannot apply to or is not sourced for.
+  for (const a of [0, 3999, 5501, 8848]) assert.equal(P.haceIndicator(a).combinedHaceHapeIncidencePct, null, `HACE at ${a}`);
   assert.equal(hace.haceIncidencePct.status, 'recall, unverified');
   assert.equal(P.haceIndicator(8000).haceIncidencePct, null);
   assert.equal(P.haceIndicator(8000).withinData, false);
@@ -254,7 +347,7 @@ test('bottle duration matches the notes table', () => {
 });
 
 test('effective altitude on oxygen reproduces both worked examples', () => {
-  const opt = { pressureTorr: 253 };
+  const opt = { pressureTorr: 253, efficiency: 1 }; // the worked examples assume a perfect mask
   const climb2 = P.effectiveAltitudeOnOxygen(8848, 2, { ...opt, activity: 'climbing' });
   near(climb2.pio2Torr.high, 57, 0.6); near(climb2.low, 7150, 120);
   const climb4 = P.effectiveAltitudeOnOxygen(8848, 4, { ...opt, activity: 'climbing' });
@@ -266,6 +359,24 @@ test('effective altitude on oxygen reproduces both worked examples', () => {
   assert.ok(rest2.high - rest2.low > 1500, 'range must span both interpretations');
   assert.ok(rest2.flags.some((f) => f.includes('LARGEST UNRESOLVED PARAMETER')));
   assert.equal(rest2.tier, 3);
+});
+
+test('effective altitude on oxygen: default range spans mask efficiency', () => {
+  const def = P.effectiveAltitudeOnOxygen(8848, 2);
+  assert.deepEqual(def.efficiency, { low: 0.5, high: 1 });
+  assert.equal(def.efficiencyAssumed, true);
+  assert.ok(def.flags.includes(P.FLAGS.OXYGEN_MASK_EFFICIENCY));
+  // Every mask from simple (0.5) to perfect (1) must fall inside the default range.
+  for (const efficiency of [0.5, 0.7, 0.9, 1]) {
+    for (const activity of ['rest', 'climbing', 'max']) {
+      const d = P.effectiveAltitudeOnOxygen(8848, 2, { activity });
+      const r = P.effectiveAltitudeOnOxygen(8848, 2, { activity, efficiency });
+      assert.ok(r.low >= d.low - 1e-9 && r.high <= d.high + 1e-9, `eta ${efficiency} ${activity}: ${r.low}-${r.high} outside ${d.low}-${d.high}`);
+      assert.deepEqual(r.efficiency, { low: efficiency, high: efficiency });
+      assert.equal(r.efficiencyAssumed, false);
+    }
+  }
+  assert.throws(() => P.effectiveAltitudeOnOxygen(8848, 2, { efficiency: 1.5 }), RangeError);
 });
 
 test('effective altitude on oxygen: ordering and monotonicity', () => {
@@ -315,6 +426,15 @@ test('wind chill: NWS example, limits, monotonicity', () => {
 
 test('frostbite time bands follow the quoted anchors', () => {
   assert.equal(P.frostbiteTimeBand(-10).band, 'over-30-min');
+  // Above freezing skin cannot freeze: no time band at all.
+  for (const t of [0.1, 5, P.windChillC(15, 3), 30]) {
+    const warm = P.frostbiteTimeBand(t);
+    assert.equal(warm.minutes, null, `minutes at ${t}`);
+    assert.equal(warm.applicable, false);
+    assert.equal(warm.band, 'above-freezing-no-frostbite-time');
+  }
+  assert.equal(P.frostbiteTimeBand(0).band, 'over-30-min');
+  assert.equal(P.frostbiteTimeBand(-10).applicable, true);
   assert.deepEqual(P.frostbiteTimeBand(-28).minutes, { min: 7, max: 30 });
   assert.deepEqual(P.frostbiteTimeBand(-45).minutes, { min: 1, max: 7 }); // Everest season mean: about 7 min
   assert.deepEqual(P.frostbiteTimeBand(-65).minutes, { min: null, max: 1 });

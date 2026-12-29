@@ -110,7 +110,7 @@
         "max": 8051,
         "typical": 8051
       },
-      "positionVerified": true
+      "positionVerified": false
     }
   ],
   "sections": [
@@ -285,7 +285,8 @@
     "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
     "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source",
+    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source, so positionVerified and the peak's coordsVerified stay false",
+    "summit-coords-variant: one list gives latitude 35 48 38 N, the Gasherbrum massif table 35 48 35 N",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
     "optional-camp: Camp 4 is optional; the summit push is quoted as 10-14 h from Camp 3 or from Camp 4, commonly descending to Camp 2 or 3 afterwards",
     "elevation-variant: main summit 8,051 m in most lists and 8,047 m in others; Rocky Summit 8,028 m, about 8,030 m or 8,016 m depending on source",

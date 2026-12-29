@@ -105,7 +105,7 @@
         {
           "type": "avalanche",
           "severity": 2,
-          "note": "A tent on the Northeast Ridge was hit by a fatal avalanche in 1998"
+          "note": "A tent on the Northeast Ridge was hit by a fatal avalanche in 1998; the notes give no camp or altitude for it"
         }
       ],
       "hoursUp": null,
@@ -181,10 +181,11 @@
     "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
     "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-recall: summit lat/lon is a commonly published value recalled without a source in this research session (routes_nepal_tibet.md s1 Gaps); check against an authoritative list",
+    "summit-coords-recall: the stored summit lat/lon (28.6983 N, 83.4875 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (28.698 N, 83.487 E); the two are about 60 m apart and neither was checked at source",
     "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
     "ambiguous-timing: summit day 'from high camp' is 7-10 h in favourable conditions per one operator and 8-14 h per another; the extracts do not say whether these are ascent-only or round trip, and the two are merged into one range here",
     "true-summit: research published via 8000ers.com found the true summit of Dhaulagiri I was often missed; older tracks may end short",
-    "gap: oxygen practice, camp-to-camp times, fixed-rope extent and lower-route feature altitudes not sourced"
+    "gap: oxygen practice, camp-to-camp times, fixed-rope extent and lower-route feature altitudes not sourced",
+    "hazard-localisation: the 1998 avalanche is reported only as on the Northeast Ridge, with no camp or altitude; placing it on c1-to-c2 is an editorial placement"
   ]
 }

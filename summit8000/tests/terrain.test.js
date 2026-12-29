@@ -236,3 +236,75 @@ test('Everest terrain file obeys the contract', { skip: haveEverest ? false : 't
   const s = t.slopeDegAt(0.3, 0.3);
   assert.ok(s >= 0 && s < 90);
 });
+
+const peaksJson = fileURLToPath(new URL('../data/peaks.json', import.meta.url));
+const havePeaks = existsSync(peaksJson);
+
+test('Everest terrain origin is the peaks.json summit position, not the DEM maximum',
+  { skip: haveEverest && havePeaks ? false : 'terrain/everest.* or data/peaks.json not present' }, () => {
+    const meta = JSON.parse(readFileSync(everestJson, 'utf8'));
+    const peak = JSON.parse(readFileSync(peaksJson, 'utf8')).find((p) => p.id === 'everest');
+    assert.equal(meta.lat0, peak.lat);
+    assert.equal(meta.lon0, peak.lon);
+    const t = createTerrain(meta, readFileSync(everestBin));
+    const o = t.latLonToKm(peak.lat, peak.lon);
+    assert.equal(o.x, 0);
+    assert.equal(o.y, 0);
+    // The DEM maximum is recorded as a diagnostic and really is where the file says.
+    const m = meta.summit;
+    assert.equal(m.originIsRequestedPosition, true);
+    near(Math.hypot(m.demMaxXKm, m.demMaxYKm) * 1000, m.demMaxOffsetM, 1, 'demMaxOffsetM');
+    let hi = -Infinity, at = 0;
+    for (let i = 0; i < t.data.length; i++) if (t.data[i] > hi) { hi = t.data[i]; at = i; }
+    const p = t.gridToKm(at % t.cols, Math.floor(at / t.cols));
+    assert.ok(Math.hypot(p.x - m.demMaxXKm, p.y - m.demMaxYKm) < 2 * t.cellXKm, `grid maximum at ${p.x}, ${p.y}`);
+  });
+
+test('Everest elevations carry an uncertainty that covers the surveyed summit height',
+  { skip: haveEverest ? false : 'terrain/everest.json/.bin not present' }, () => {
+    const meta = JSON.parse(readFileSync(everestJson, 'utf8'));
+    const t = createTerrain(meta, readFileSync(everestBin));
+    const u = t.elevUncertainty;
+    assert.equal(u.verified, false);
+    assert.ok(u.plusMinusM >= Math.abs(meta.demError.demMinusTrueM));
+    assert.equal(u.demMinusTrueAtSummitM, meta.demError.demMinusTrueM);
+    const r = t.elevRangeAt(0, 0);
+    assert.ok(r.min < t.elevationAt(0, 0) && r.max >= meta.demError.trueElevM - 1, `range ${r.min}-${r.max}`);
+    const prof = profileAlong(t, [[-1, -1], [0, 0]], 0.1);
+    assert.equal(prof.elevUncertainty, u);
+    for (const smp of prof.samples) assert.ok(smp.elevRangeM.max - smp.elevRangeM.min === 2 * u.plusMinusM || Math.abs(smp.elevRangeM.max - smp.elevRangeM.min - 2 * u.plusMinusM) < 1e-6);
+  });
+
+test('elevation uncertainty: default allowance when the terrain file has no demError', () => {
+  const t = synth((x) => 5000 + x * 100);
+  assert.equal(t.elevUncertainty.verified, false);
+  assert.ok(t.elevUncertainty.plusMinusM > 0);
+  assert.match(t.elevUncertainty.basis, /unsourced default/);
+  assert.equal(t.elevRangeAt(99, 99), null);
+  const prof = profileAlong(t, [[t.x0Km, 0], [t.x1Km + 1, 0]]);
+  assert.equal(prof.samples.at(-1).elevRangeM, null);
+  assert.ok(prof.samples[0].elevRangeM.min < prof.samples[0].elevM);
+  assert.ok(FLAGS.some((f) => /DEM estimates/.test(f) && /100 m or more/.test(f)));
+});
+
+const unrealJson = fileURLToPath(new URL('../terrain/unreal/everest_unreal.json', import.meta.url));
+
+test('Unreal JSON matches the heightmap it names and says it is valid for no other',
+  { skip: existsSync(unrealJson) ? false : 'terrain/unreal/everest_unreal.json not present' }, () => {
+    const u = JSON.parse(readFileSync(unrealJson, 'utf8'));
+    const r16 = fileURLToPath(new URL(`../terrain/unreal/${u.heightmap}`, import.meta.url));
+    assert.ok(existsSync(r16), `${u.heightmap} is present next to the JSON`);
+    const [n, m] = u.size;
+    assert.equal(readFileSync(r16).byteLength, n * m * 2);
+    assert.equal(u.heightmapBytes, n * m * 2);
+    assert.ok(u.heightmap.includes(String(n)));
+    assert.ok(u.validOnlyFor.includes(u.heightmap));
+    near(u.landscapeScale.x, u.extentKm * 1e5 / (n - 1), 1e-3, 'X scale follows the sample count');
+    near(u.landscapeScale.z, (u.zMaxM - u.zMinM) * 100 / 512, 1e-5, 'Z scale follows the height range');
+    assert.equal(u.conventionVerified, false);
+    if (haveEverest) {
+      const meta = JSON.parse(readFileSync(everestJson, 'utf8'));
+      assert.equal(u.lat0, meta.lat0);
+      assert.equal(u.lon0, meta.lon0);
+    }
+  });

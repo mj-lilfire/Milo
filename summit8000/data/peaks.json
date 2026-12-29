@@ -27,7 +27,7 @@
       "Pakistan",
       "China"
     ],
-    "coordsVerified": true,
+    "coordsVerified": false,
     "routes": [
       "k2-abruzzi"
     ]
@@ -136,7 +136,7 @@
     "countries": [
       "Pakistan"
     ],
-    "coordsVerified": true,
+    "coordsVerified": false,
     "routes": [
       "nanga-parbat-kinshofer"
     ]
@@ -167,7 +167,7 @@
       "Pakistan",
       "China"
     ],
-    "coordsVerified": true,
+    "coordsVerified": false,
     "routes": [
       "gasherbrum-i-japanese-couloir"
     ]
@@ -183,7 +183,7 @@
       "Pakistan",
       "China"
     ],
-    "coordsVerified": true,
+    "coordsVerified": false,
     "routes": [
       "broad-peak-west-face"
     ]
@@ -199,7 +199,7 @@
       "Pakistan",
       "China"
     ],
-    "coordsVerified": true,
+    "coordsVerified": false,
     "routes": [
       "gasherbrum-ii-sw-ridge"
     ]

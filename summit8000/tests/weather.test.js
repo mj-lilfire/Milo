@@ -186,8 +186,12 @@ test('findWindows: basic detection and wording', () => {
   assert.equal(w.maxSpreadKmh, 2);
   assert.equal(w.touchesSeriesStart, false);
   assert.equal(w.touchesSeriesEnd, false);
-  assert.equal(w.confidence.level, 'higher');
-  assert.equal(w.confidence.verified, false);
+  // 5 km/h under a 30 km/h threshold is not enough headroom for 'higher'
+  assert.equal(w.modelAgreement.level, 'moderate');
+  assert.equal(w.modelAgreement.verified, false);
+  assert.equal(w.modelAgreement.notConfidenceInOutcome, true);
+  assert.equal(w.confidence, undefined);
+  assert.ok(r.caveats.includes(W.AGREEMENT_CAVEAT));
   assert.equal(W.findWindows(s, { maxWindKmh: 30, minHours: 0 }).windows.length, 2);
   // never a verdict: no safe/recommended/go wording anywhere in the output
   assert.doesNotMatch(JSON.stringify(r).replace(/not a verdict[^"]*/g, ''), /\bsafe\b|recommend|\bgo\b|no-go/i);
@@ -212,7 +216,7 @@ test('findWindows: null gaps', () => {
   const part = W.findWindows(windSeries({ a: [10, 10, 10, null, 10, 10, 10], b: [12, 12, 12, 12, 12, 12, 12] }), { maxWindKmh: 30, minHours: 2 });
   assert.equal(part.windows.length, 1);
   assert.equal(part.windows[0].minModels, 1);
-  assert.equal(part.windows[0].confidence.level, 'low');
+  assert.equal(part.windows[0].modelAgreement.level, 'low');
   // a jump in the time axis also splits
   const jump = W.findWindows(windSeries({ a: [10, 10, 10, 10, 10, 10], b: [10, 10, 10, 10, 10, 10] }, { skipAfter: 2 }), { maxWindKmh: 30 });
   assert.deepEqual(jump.windows.map((w) => [w.startIndex, w.endIndex]), [[0, 2], [3, 5]]);
@@ -229,8 +233,36 @@ test('findWindows: periods touching the series edges are marked open-ended', () 
   assert.deepEqual([whole.windows[0].touchesSeriesStart, whole.windows[0].touchesSeriesEnd], [true, true]);
 });
 
-test('findWindows: confidence follows spread, agreement and lead time', () => {
-  const level = (perModel, opts = {}) => W.findWindows(windSeries(perModel), { maxWindKmh: 30, ...opts }).windows[0].confidence.level;
+test('findWindows: model agreement never reads higher without headroom', () => {
+  const three = (v, n = 4) => windSeries({ a: new Array(n).fill(v), b: new Array(n).fill(v), c: new Array(n).fill(v) });
+  // three models in perfect agreement 1 km/h under the line
+  const tight = W.findWindows(three(49), { maxWindKmh: 50 }).windows[0];
+  assert.equal(tight.headroomKmh, 1);
+  assert.equal(tight.modelAgreement.level, 'moderate');
+  assert.ok(tight.modelAgreement.reasons.some((r) => /headroom/.test(r)));
+  assert.equal(tight.modelAgreement.components.headroomKmh, 1);
+  assert.equal(tight.modelAgreement.components.maxSpreadKmh, 0);
+  assert.match(tight.modelAgreement.caveat, /not confidence/);
+  // zero threshold, zero wind: no headroom at all
+  assert.notEqual(W.findWindows(three(0), { maxWindKmh: 0 }).windows[0].modelAgreement.level, 'higher');
+  // exactly at the margin (20 % of 50) is enough; just inside it is not
+  assert.equal(W.findWindows(three(40), { maxWindKmh: 50 }).windows[0].modelAgreement.level, 'higher');
+  assert.equal(W.findWindows(three(41), { maxWindKmh: 50 }).windows[0].modelAgreement.level, 'moderate');
+  // headroom must also cover the model spread
+  const spread = W.findWindows(windSeries({ a: [30, 30], b: [35, 35], c: [38, 38] }), { maxWindKmh: 50, minHours: 0 }).windows[0];
+  assert.equal(spread.modelAgreement.level, 'higher'); // spread 8, headroom 12
+  // lead time is measured from referenceTimeMs when given
+  const s = three(10);
+  const late = W.findWindows(s, { maxWindKmh: 30, referenceTimeMs: s.timesMs[0] - 100 * 3.6e6 }).windows[0];
+  assert.equal(late.leadHours, 100);
+  assert.equal(late.modelAgreement.level, 'moderate');
+  assert.equal(late.modelAgreement.components.leadMeasuredFrom, 'referenceTimeMs');
+  assert.match(W.findWindows(s, { maxWindKmh: 30 }).windows[0].modelAgreement.components.leadMeasuredFrom, /first timestamp/);
+  assert.throws(() => W.findWindows(s, { maxWindKmh: 30, referenceTimeMs: 'now' }), TypeError);
+});
+
+test('findWindows: model agreement follows spread, agreement and lead time', () => {
+  const level = (perModel, opts = {}) => W.findWindows(windSeries(perModel), { maxWindKmh: 30, ...opts }).windows[0].modelAgreement.level;
   assert.equal(level({ a: [10, 10, 10], b: [11, 11, 11], c: [12, 12, 12] }), 'higher');
   assert.equal(level({ a: [10, 10, 10], b: [11, 11, 11] }), 'moderate');             // two models
   assert.equal(level({ a: [10, 10, 10], b: [11, 11, 11], c: [20, 20, 20] }), 'moderate'); // spread 10 of 30
@@ -241,10 +273,10 @@ test('findWindows: confidence follows spread, agreement and lead time', () => {
   assert.equal(W.findWindows(windSeries(s), { maxWindKmh: 30 }).windows[0].startIndex, 1);
   const med = W.findWindows(windSeries(s), { maxWindKmh: 30, criterion: 'median' }).windows[0];
   assert.equal(med.startIndex, 0);
-  assert.equal(med.confidence.level, 'low');
+  assert.equal(med.modelAgreement.level, 'low');
   // lead time
   const long = Object.fromEntries(['a', 'b', 'c'].map((k) => [k, Array.from({ length: 130 }, (_, i) => (i < 80 || (i > 100 && i < 125) ? 60 : 10))]));
-  const lv = W.findWindows(windSeries(long), { maxWindKmh: 30 }).windows.map((w) => w.confidence.level);
+  const lv = W.findWindows(windSeries(long), { maxWindKmh: 30 }).windows.map((w) => w.modelAgreement.level);
   assert.deepEqual(lv, ['moderate', 'low']);
 });
 
@@ -256,7 +288,7 @@ test('findWindows on the multi-model fixture via altM', () => {
   const w = r.windows[0];
   assert.deepEqual([w.startIndex, w.endIndex, w.hours], [6, 15, 9]);
   assert.equal(w.minModels, 2); // GFS wind is null at hour 10
-  assert.equal(w.confidence.level, 'moderate');
+  assert.equal(w.modelAgreement.level, 'moderate');
   assert.equal(W.findWindows(s, { maxWindKmh: 30, minHours: 12, altM: 8849 }).windows.length, 0);
   assert.equal(W.findWindows(s, { maxWindKmh: 15, altM: 8849 }).windows.length, 0);
 });
@@ -265,11 +297,11 @@ test('pressure helpers', () => {
   // PM s1: West equation gives about 253 Torr on the Everest summit and 760 at sea level
   near(W.hPaToTorr(W.westPressureHpa(8848)), 253, 0.5);
   near(W.hPaToTorr(W.westPressureHpa(0)), 760, 0.5);
-  near(W.equivalentAltitudeM(W.westPressureHpa(7000)), 7000, 1e-6);
-  near(W.inspiredPO2Torr(W.torrToHPa(253)), 43.1, 0.05); // PM s1
-  assert.ok(W.equivalentAltitudeM(302) > W.equivalentAltitudeM(340));
-  assert.equal(W.equivalentAltitudeM(null), null);
-  assert.equal(W.inspiredPO2Torr(undefined), null);
+  near(W.equivalentAltitudeFromHpaM(W.westPressureHpa(7000)), 7000, 1e-6);
+  near(W.inspiredPO2TorrFromHpa(W.torrToHPa(253)), 43.1, 0.05); // PM s1
+  assert.ok(W.equivalentAltitudeFromHpaM(302) > W.equivalentAltitudeFromHpaM(340));
+  assert.equal(W.equivalentAltitudeFromHpaM(null), null);
+  assert.equal(W.inspiredPO2TorrFromHpa(undefined), null);
   const t = [0, 1, 2, 3].map((h) => h * 12 * 3.6e6);
   assert.deepEqual(W.pressureTrend([335, 334, 329, null], t, 24), [null, null, -6, null]);
 });
@@ -300,7 +332,12 @@ test('ERA5 replay: normalised shape runs through the same functions; CSV adapter
   assert.equal(a.models.era5.windKmh[2], null);
   const r = W.findWindows(s, { maxWindKmh: 70, altM: 8500 });
   assert.deepEqual([r.windows[0].startIndex, r.windows[0].endIndex], [0, 1]);
-  assert.equal(r.windows[0].confidence.level, 'low'); // one reanalysis is one model
+  // a replay gets a reanalysis caveat, not a forecast agreement level
+  assert.equal(r.kind, 'reanalysis');
+  assert.equal(r.windows[0].modelAgreement.level, null);
+  assert.equal(r.windows[0].modelAgreement.kind, 'reanalysis');
+  assert.match(r.windows[0].modelAgreement.caveat, /reconstructions/);
+  assert.ok(r.caveats.some((c) => /Reanalysis replay/.test(c)));
   assert.ok(W.summitPressure(s, 8500).pressureHpa[0].median > 300);
   assert.throws(() => W.makeReplaySeries({ times, levels: { 300: { windKmh: [1] } } }), RangeError);
   assert.throws(() => W.parseCdsTimeseriesCsv('a,b\n1,2'), /not implemented/);
@@ -311,4 +348,87 @@ test('core/weather.js imports nothing (browser-loadable)', () => {
   const src = readFileSync(new URL('../core/weather.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /^\s*import\s/m);
   assert.doesNotMatch(src, /node:/);
+});
+
+test('pressure helpers that take hPa say so in their names', async () => {
+  // physiology.js exports equivalentAltitudeM / inspiredPO2Torr taking Torr; weather must not reuse those names.
+  assert.equal(W.equivalentAltitudeM, undefined);
+  assert.equal(W.inspiredPO2Torr, undefined);
+  const P = await import('../core/physiology.js');
+  const hpa = 337; // Everest summit pressure
+  near(W.equivalentAltitudeFromHpaM(hpa), P.equivalentAltitudeM(P.pressureFromHpa(hpa)), 1e-3);
+  near(W.inspiredPO2TorrFromHpa(hpa), P.inspiredPO2Torr(P.pressureFromHpa(hpa)), 1e-3);
+  near(W.equivalentAltitudeFromHpaM(hpa), 8845, 5);
+  const shared = Object.keys(W).filter((k) => typeof W[k] === 'function' && typeof P[k] === 'function');
+  assert.deepEqual(shared, [], 'no function name is exported by both science modules');
+});
+
+test('parseOpenMeteo: units are converted consistently or flagged, never guessed', () => {
+  const resp = (hourly_units) => ({
+    ...(hourly_units ? { hourly_units } : {}),
+    hourly: {
+      time: ['2026-01-01T00:00'], temperature_2m: [-13], temperature_300hPa: [-13], wind_speed_300hPa: [100],
+      wind_speed_10m: [10], wind_gusts_10m: [20], geopotential_height_300hPa: [9000],
+    },
+  });
+  const ok = { temperature_2m: '°C', temperature_300hPa: '°C', wind_speed_300hPa: 'km/h', wind_speed_10m: 'km/h', wind_gusts_10m: 'km/h', geopotential_height_300hPa: 'm' };
+  assert.deepEqual(W.parseOpenMeteo(resp(ok)).flags, []);
+
+  // Fahrenheit: surface and level temperature get the same conversion
+  const f = W.parseOpenMeteo(resp({ ...ok, temperature_2m: '°F', temperature_300hPa: '°F' })).models.unspecified;
+  near(f.levels[300].tempC[0], -25, 1e-9);
+  near(f.surface.temperature_2m[0], -25, 1e-9);
+
+  // unrecognised wind unit: dropped and flagged, not read as km/h
+  const bad = W.parseOpenMeteo(resp({ ...ok, wind_speed_300hPa: 'ft/s', wind_gusts_10m: 'furlong/fortnight' }));
+  assert.deepEqual(bad.models.unspecified.levels[300].windKmh, [null]);
+  assert.deepEqual(bad.models.unspecified.surface.wind_gusts_10m, [null]);
+  assert.deepEqual(bad.models.unspecified.surface.wind_speed_10m, [10]);
+  assert.equal(bad.flags.filter((x) => /unrecognised unit/.test(x)).length, 2);
+  assert.ok(bad.flags.some((x) => /wind_speed_300hPa/.test(x) && /ft\/s/.test(x)));
+  // the flag reaches consumers of the interpolated series
+  assert.ok(W.atAltitude(bad, 9000).flags.some((x) => /unrecognised unit/.test(x)));
+
+  // recognised alternatives convert
+  const alt = W.parseOpenMeteo(resp({ ...ok, wind_speed_300hPa: 'kn', wind_speed_10m: 'mp/h', temperature_300hPa: 'K', geopotential_height_300hPa: 'ft' })).models.unspecified;
+  near(alt.levels[300].windKmh[0], 185.2, 1e-9);
+  near(alt.surface.wind_speed_10m[0], 16.09344, 1e-9);
+  near(alt.levels[300].tempC[0], -286.15, 1e-9);
+  near(alt.levels[300].geopotentialM[0], 2743.2, 1e-9);
+
+  // no hourly_units at all: values kept under the assumed units, with a flag saying so
+  const none = W.parseOpenMeteo(resp(null));
+  assert.deepEqual(none.models.unspecified.levels[300].windKmh, [100]);
+  assert.equal(none.flags.filter((x) => /no unit declared for 6 variable/.test(x)).length, 1);
+  // partially missing
+  const { wind_speed_300hPa: _omit, ...partial } = ok;
+  assert.ok(W.parseOpenMeteo(resp(partial)).flags.some((x) => /no unit declared for 1 variable\(s\) \(wind_speed_300hPa\)/.test(x)));
+});
+
+test('fixtures parse without unit flags', () => {
+  for (const f of ['openmeteo-multi-model.json', 'openmeteo-single-model.json']) {
+    assert.deepEqual(W.parseOpenMeteo(fixture(f)).flags.filter((x) => /unit/.test(x)), [], f);
+  }
+});
+
+test('findWindows: reanalysis replay is not scored by forecast lead time', () => {
+  const n = 200;
+  const wind = Array.from({ length: n }, (_, i) => (i >= 150 ? 10 : 90));
+  const lvl = (z) => ({ windKmh: wind, geopotentialM: new Array(n).fill(z) });
+  const times = Array.from({ length: n }, (_, i) => new Date(Date.UTC(1996, 4, 1) + i * 3.6e6).toISOString());
+  const s = W.makeReplaySeries({ times, levels: { 400: lvl(7500), 300: lvl(9500) } });
+  assert.equal(W.atAltitude(s, 8500).meta.kind, 'reanalysis'); // meta survives interpolation
+  for (const series of [s, W.atAltitude(s, 8500)]) {
+    const r = W.findWindows(series, { maxWindKmh: 30, altM: 8500 });
+    const w = r.windows[0];
+    assert.equal(w.startIndex, 150);
+    assert.equal(w.leadHours, null);
+    assert.equal(w.modelAgreement.level, null);
+    assert.equal(w.modelAgreement.components.leadHours, null);
+    assert.doesNotMatch(JSON.stringify(w.modelAgreement.reasons), /h after|into the series/);
+  }
+  // the same data labelled as a forecast is still marked down for lead time
+  const fc = W.findWindows({ ...s, meta: { ...s.meta, kind: 'forecast' } }, { maxWindKmh: 30, altM: 8500 }).windows[0];
+  assert.equal(fc.leadHours, 150);
+  assert.equal(fc.modelAgreement.level, 'low');
 });

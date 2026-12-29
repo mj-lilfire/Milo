@@ -201,10 +201,13 @@ def find_dem_max(mosaic, lat, lon):
     return slat, slon, float(mosaic.data[r, c]), x_km, y_km
 
 
-def dem_at(mosaic, lat, lon):
-    """Bilinear DEM value at one position."""
-    r, c = mosaic.rowcol(lat, lon)
-    return float(map_coordinates(mosaic.data, [[r], [c]], order=1, mode="nearest")[0])
+def grid_at(q, x_km, y_km, x0, x1, y0, y1):
+    """Elevation the reader (core/terrain.js, bilinear) returns from the written grid."""
+    rows, cols = q.shape
+    gc = (x_km - x0) / (x1 - x0) * (cols - 1)
+    gr = (y1 - y_km) / (y1 - y0) * (rows - 1)
+    return float(map_coordinates(q.astype(np.float64), [[gr], [gc]], order=1,
+                                 mode="nearest")[0]) / ELEV_SCALE
 
 
 def resample(mosaic, lat0, lon0, x0, x1, y0, y1, cols, rows):
@@ -258,10 +261,9 @@ def main(argv=None):
     lat0, lon0 = args.lat, args.lon
     max_lat, max_lon, max_m, max_x, max_y = find_dem_max(mosaic, lat0, lon0)
     offset_m = 1000.0 * math.hypot(max_x, max_y)
-    origin_m = dem_at(mosaic, lat0, lon0)
-    print("origin %.6f, %.6f: DEM %.2f m; DEM maximum %.2f m at %.6f, %.6f "
+    print("origin %.6f, %.6f; DEM maximum %.2f m at %.6f, %.6f "
           "(%.0f m from the origin)"
-          % (lat0, lon0, origin_m, max_m, max_lat, max_lon, offset_m))
+          % (lat0, lon0, max_m, max_lat, max_lon, offset_m))
 
     # --- shared-contract pair -------------------------------------------------
     grid = resample(mosaic, lat0, lon0, -hw, hw, -hw, hw, args.cols, args.rows)
@@ -271,6 +273,9 @@ def main(argv=None):
     q = q.astype("<u2")
     bin_path = os.path.join(args.out_dir, args.id + ".bin")
     q.tofile(bin_path)
+    # Value at the origin as consumers will read it, so demError matches the file.
+    origin_m = grid_at(q, 0.0, 0.0, -hw, hw, -hw, hw)
+    print("grid elevation at the origin: %.2f m" % origin_m)
 
     flags = list(ATTRIBUTION_FLAGS)
     on_boundary = offset_m > 0.95 * SEARCH_RADIUS_KM * 1000.0
@@ -312,7 +317,7 @@ def main(argv=None):
         },
         "demError": {
             "trueElevM": args.true_elev_m,
-            # DEM at the origin (the requested summit position) minus trueElevM.
+            # Grid value at the origin (the requested summit position) minus trueElevM.
             "demMinusTrueM": (None if args.true_elev_m is None
                               else round(origin_m - args.true_elev_m, 1)),
             "demMaxMinusTrueM": (None if args.true_elev_m is None

@@ -213,7 +213,7 @@
     "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
     "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-recall: summit lat/lon is a commonly published value recalled without a source in this research session (routes_nepal_tibet.md s1 Gaps); check against an authoritative list",
+    "summit-coords-recall: the stored summit lat/lon (27.9617 N, 86.9333 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (27.962 N, 86.933 E); the two are about 40 m apart and neither was checked at source",
     "altitude-recall: Everest south base camp altitude (~5,364 m) is a commonly quoted value not returned with a source (routes_nepal_tibet.md s1 Gaps)",
     "season-2026 [unverified, search extracts only]: a blocking serac reportedly delayed the Khumbu Icefall route by about 19 days, opening around 28-29 April 2026, with continuing risk reported in the serac section; icefall geometry changes every season",
     "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",

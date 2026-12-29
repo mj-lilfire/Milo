@@ -27,7 +27,7 @@ const route = {
   ],
   flags: ['synthetic test fixture'],
 };
-const SEG = Math.hypot(2, 1); // 3D length of one waypoint interval, km
+const SEG = 2; // horizontal length of one waypoint interval, km
 const t = (min) => new Date(Date.UTC(2027, 4, 20, 0, min)).toISOString();
 const fix = (min, yKm, elevM, xKm = 0) => ({ time: t(min), lat: latAt(yKm), lon: lonAt(xKm), elevM });
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
@@ -148,7 +148,9 @@ test('snapToRoute: point on the line mid-segment', () => {
   near(s.distanceAlongKm, 1.5 * SEG);
   near(s.routeLengthKm, 3 * SEG);
   near(s.point.altM, 6500);
-  assert.equal(s.used3D, true);
+  assert.equal(s.distanceKind, 'horizontal');
+  near(s.altitudeDeltaM, 0);
+  assert.equal(s.altitudeOutsideRangeM, 0);
   assert.equal(s.offRoute, false);
   assert.equal(s.atWaypointId, null);
 });
@@ -166,14 +168,28 @@ test('snapToRoute: off-route fix, threshold is caller-supplied', () => {
   near(snapToRoute({ lat: latAt(-3), lon: lonAt(0.5), elevM: 6500 }, poly, { offRouteThresholdKm: 0.2 }).crossTrackKm, 0.5);
 });
 
-test('snapToRoute: altitude counts in 3D, ignored when the fix has none', () => {
+test('snapToRoute: altitude never moves the snap; it is reported as a separate difference', () => {
   const poly = routePolylineKm(route);
-  const high = snapToRoute({ x: 0, y: -3, altM: 7000 }, poly);
-  assert.ok(high.crossTrackKm > 0.4 && high.crossTrackKm < 0.5); // 0.5 km above the chord, projected
-  const flat = snapToRoute({ x: 0, y: -3 }, poly);
-  assert.equal(flat.used3D, false);
+  const flat = snapToRoute({ x: 0, y: -3 }, poly, { offRouteThresholdKm: 0.1 });
   near(flat.crossTrackKm, 0);
-  near(flat.distanceAlongKm, 3); // 2D length when altitude is unused
+  near(flat.distanceAlongKm, 3);
+  assert.equal(flat.altitudeDeltaM, null);
+  assert.equal(flat.altitudeOutsideRangeM, null);
+  for (const altM of [6000, 6500, 7000]) {
+    const s = snapToRoute({ x: 0, y: -3, altM }, poly, { offRouteThresholdKm: 0.1 });
+    for (const k of ['segmentIndex', 't', 'crossTrackKm', 'distanceAlongKm', 'offRoute', 'atWaypointId']) assert.deepEqual(s[k], flat[k], `${k} at ${altM}`);
+    near(s.altitudeDeltaM, altM - 6500);
+  }
+  // band at the midpoint of c1 (5950-6050) and c2 (6950-7050) is 6450-6550
+  near(snapToRoute({ x: 0, y: -3, altM: 7000 }, poly).altitudeOutsideRangeM, 450);
+  near(snapToRoute({ x: 0, y: -3, altM: 6300 }, poly).altitudeOutsideRangeM, -150);
+  assert.equal(snapToRoute({ x: 0, y: -3, altM: 6540 }, poly).altitudeOutsideRangeM, 0);
+  // a fix on a waypoint stays on it whatever altitude the device reports
+  const onC1 = snapToRoute({ x: 0, y: -4, altM: 6400 }, poly, { offRouteThresholdKm: 0.1 });
+  assert.equal(onC1.atWaypointId, 'c1');
+  assert.equal(onC1.segmentIndex, 0);
+  assert.equal(onC1.offRoute, false);
+  near(onC1.altitudeOutsideRangeM, 350);
 });
 
 test('snapToRoute: fix exactly on a waypoint', () => {
@@ -226,8 +242,9 @@ test('progressFor: stationary', () => {
   const p = progressFor(fixes, route, { now: t(31) });
   assert.equal(p.state, 'stationary');
   near(p.verticalRateMph, 2);
-  assert.equal(p.atWaypointId, 'c2'); // 1 m altitude noise is inside the default 1 m on-waypoint tolerance
-  assert.equal(progressFor(fixes, route, { now: t(31), onWaypointToleranceKm: 0.0001 }).atWaypointId, null);
+  assert.equal(p.atWaypointId, 'c2'); // altitude wobble does not move the member off the waypoint
+  assert.equal(p.stateBasis, 'within-noise-allowance');
+  near(p.altitudeDeltaM, 1);
   assert.equal(p.window.fixCount, 4);
 });
 
@@ -288,7 +305,8 @@ test('estimateBetweenFixes: dead reckoning is marked estimated', () => {
   assert.equal(e.method, 'dead-reckoned');
   assert.equal(e.time, t(15));
   near(e.lat, latAt(-3.7), 1e-9);
-  near(e.elevM, 6150);
+  assert.equal(e.elevM, 6100); // elevation is held at the last fix, never extrapolated
+  assert.equal(e.elevationHeldAtLastFix, true);
   near(e.uncertaintyKm, 0.1);
   assert.equal(e.capped, false);
   assert.deepEqual(e.basedOn, [t(0), t(10)]);
@@ -306,7 +324,7 @@ test('estimateBetweenFixes: interpolation, cap, single fix, empty', () => {
   assert.equal(capped.capped, true);
   assert.equal(capped.extrapolationMinutes, 90);
   near(capped.lat, latAt(-3.4), 1e-9); // held at 20 min of extrapolation
-  near(capped.elevM, 6300);
+  assert.equal(capped.elevM, 6100);
 
   const one = estimateBetweenFixes([fix(0, -4, 6000)], t(30));
   assert.equal(one.method, 'held-at-last-fix');
@@ -335,4 +353,172 @@ test('tracking over the real everest-south-col route file', { skip: !existsSync(
   assert.equal(p.hasFix, true);
   assert.equal(p.stale, false);
   if (real.sections?.length) assert.ok(p.section !== null);
+});
+
+const realRoute = existsSync(realPath) ? JSON.parse(readFileSync(realPath, 'utf8')) : null;
+const skipReal = !realRoute && 'route file not present';
+
+test('real route: a fix on a camp is on it at any altitude inside or outside the sourced range', { skip: skipReal }, () => {
+  const poly = routePolylineKm(realRoute);
+  const c3 = realRoute.waypoints.find((w) => w.id === 'c3');
+  const ref = snapToRoute({ lat: c3.lat, lon: c3.lon }, poly, { offRouteThresholdKm: 0.1 });
+  for (const elevM of [c3.altM.min, c3.altM.typical, c3.altM.max, c3.altM.max + 300]) {
+    const s = snapToRoute({ lat: c3.lat, lon: c3.lon, elevM }, poly, { offRouteThresholdKm: 0.1 });
+    assert.equal(s.atWaypointId, 'c3', `elevM ${elevM}`);
+    assert.equal(s.segmentIndex, ref.segmentIndex);
+    assert.equal(s.offRoute, false);
+    near(s.crossTrackKm, 0, 1e-9);
+    assert.equal(s.altitudeOutsideRangeM, Math.max(0, elevM - c3.altM.max));
+  }
+  // mid-chord, 150 m below the interpolated line: still on route
+  const [a, b] = [realRoute.waypoints[1], realRoute.waypoints[2]];
+  const mid = { lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2, elevM: (a.altM.typical + b.altM.typical) / 2 - 150 };
+  const m = snapToRoute(mid, poly, { offRouteThresholdKm: 0.1 });
+  assert.ok(m.crossTrackKm < 0.01);
+  assert.equal(m.offRoute, false);
+  near(m.altitudeDeltaM, -150, 1e-6);
+});
+
+test('progressFor: fixes the feed marks invalid are ignored and counted', () => {
+  const good = [fix(0, -1.6, 7200), fix(10, -1.4, 7300)];
+  const bad = { time: t(20), lat: 0, lon: 0, elevM: 0, validGpsFix: false };
+  const ref = progressFor(good, route, { now: t(25), offRouteThresholdKm: 0.2 });
+  const p = progressFor([...good, bad], route, { now: t(25), offRouteThresholdKm: 0.2 });
+  assert.equal(p.invalidFixesIgnored, 1);
+  assert.equal(p.lastInvalidFixTime, t(20));
+  assert.equal(p.lastFixTime, t(10));
+  assert.equal(p.timeSinceLastFixMinutes, 15); // from the last valid fix
+  for (const k of ['state', 'verticalRateMph', 'crossTrackKm', 'offRoute', 'altitudeM', 'fixCount']) assert.deepEqual(p[k], ref[k], k);
+  assert.equal(p.state, 'ascending');
+  assert.equal(p.section.id, 's3');
+  assert.equal(progressFor([...good, bad], route, { now: t(60) }).stale, true);
+  assert.equal(ref.invalidFixesIgnored, 0);
+
+  const onlyBad = progressFor([bad], route, { now: t(25) });
+  assert.equal(onlyBad.hasFix, false);
+  assert.equal(onlyBad.invalidFixesIgnored, 1);
+  // validGpsFix true or null (not stated) is used
+  assert.equal(progressFor([{ ...good[0], validGpsFix: null }, { ...good[1], validGpsFix: true }], route).fixCount, 2);
+  // dead reckoning applies the same rule
+  near(estimateBetweenFixes([...good, bad], t(20)).lat, latAt(-1.2), 1e-9);
+});
+
+test('progressFor: altitude wobble on a parked member does not read as climbing', () => {
+  const parked = progressFor([fix(0, -2, 7920), fix(10, -2, 7930)], route, { now: t(11) });
+  assert.equal(parked.state, 'stationary');
+  assert.equal(parked.stateBasis, 'within-noise-allowance');
+  near(parked.verticalRateMph, 60);
+  near(parked.verticalRateUncertaintyMph, 180); // 2 x 15 m over 10 min
+  assert.ok(parked.verticalRateRangeMph.min < 0 && parked.verticalRateRangeMph.max > 0);
+  near(parked.minDetectableVerticalRateMph, 180);
+  assert.equal(parked.noiseAllowance.verified, false);
+  for (const amp of [5, 10]) {
+    const wobble = progressFor([fix(0, -2, 7920), fix(10, -2, 7920 + amp), fix(20, -2, 7920 - amp), fix(30, -2, 7920 + amp)], route, { now: t(31) });
+    assert.equal(wobble.state, 'stationary', `+-${amp} m`);
+  }
+  // horizontal jitter of a few metres along the route is not movement either
+  assert.equal(progressFor([fix(0, -2, 7920), fix(10, -1.99, 7920)], route, { now: t(11) }).state, 'stationary');
+  // a change beyond the allowance still decides, and the allowance is the caller's to set
+  const moving = progressFor([fix(0, -2, 7000), fix(10, -1.9, 7050)], route, { now: t(11) });
+  assert.equal(moving.state, 'ascending');
+  assert.equal(moving.stateBasis, 'vertical-rate');
+  assert.equal(progressFor([fix(0, -2, 7920), fix(10, -2, 7930)], route, { now: t(11), verticalNoiseM: 2 }).state, 'ascending');
+  // two fixes seconds apart are too short a span to decide anything
+  const burst = [{ ...fix(0, -2, 7000), time: '2027-05-20T00:00:00Z' }, { ...fix(0, -1.9, 7100), time: '2027-05-20T00:00:05Z' }];
+  const b = progressFor(burst, route, { now: t(1) });
+  assert.equal(b.state, 'unknown');
+  assert.equal(b.stateBasis, 'insufficient-data');
+});
+
+test('progressFor: clock skew and unparseable fix times are flagged, not thrown', () => {
+  const fixes = [fix(0, -4, 6000), fix(10, -3.8, 6100)];
+  const skew = progressFor(fixes, route, { now: t(-60) });
+  assert.equal(skew.timeSinceLastFixMinutes, -70);
+  assert.equal(skew.clockSkew, true);
+  assert.equal(skew.stale, null);
+  assert.equal(progressFor(fixes, route, { now: t(12) }).clockSkew, false);
+  assert.equal(progressFor(fixes, route).clockSkew, null);
+
+  const p = progressFor([...fixes, { ...fix(20, -3.6, 6200), time: '2027-05-20 00:20:00' }, { ...fix(0, 0, 0), time: 1810783000 }], route, { now: t(12) });
+  assert.equal(p.unparseableTimeFixesIgnored, 2);
+  assert.equal(p.lastFixTime, t(10));
+  assert.equal(p.fixCount, 2);
+  assert.equal(estimateBetweenFixes([...fixes, { ...fix(20, 0, 0), time: 'later' }], t(10)).method, 'interpolated');
+});
+
+test('estimateBetweenFixes: no dead reckoning from a short baseline or from jitter', () => {
+  const sec = (s) => new Date(Date.UTC(2027, 4, 20, 0, 0, s)).toISOString();
+  const burst = [{ time: sec(0), lat: latAt(-2), lon: LON0, elevM: 7925 }, { time: sec(5), lat: latAt(-1.994), lon: LON0, elevM: 7930 }];
+  const e = estimateBetweenFixes(burst, t(20));
+  assert.equal(e.method, 'held-at-last-fix');
+  assert.equal(e.heldReason, 'baseline-too-short');
+  near(e.lat, latAt(-1.994), 1e-12);
+  assert.equal(e.elevM, 7930);
+  assert.equal(e.uncertaintyKm, null);
+  // with an earlier fix far enough back, that one is the baseline
+  const withEarlier = estimateBetweenFixes([fix(-10, -2.2, 7800), ...burst], t(10));
+  assert.equal(withEarlier.method, 'dead-reckoned');
+  assert.deepEqual(withEarlier.basedOn, [t(-10), sec(5)]);
+  // ten minutes apart but only metres of movement: held, not extrapolated
+  const parked = estimateBetweenFixes([fix(0, -2, 7925), fix(10, -1.99, 7925)], t(40));
+  assert.equal(parked.heldReason, 'movement-within-noise-allowance');
+  near(parked.lat, latAt(-1.99), 1e-12);
+  assert.equal(estimateBetweenFixes([fix(0, -2, 7925)], t(40)).heldReason, 'single-fix');
+  // elevation never runs past the last fix, so never above the summit
+  const top = estimateBetweenFixes([fix(0, -0.2, 7900), fix(10, 0, 8000)], t(40));
+  assert.equal(top.method, 'dead-reckoned');
+  assert.equal(top.elevM, 8000);
+});
+
+const kmlFix = (fields, extra = '') => `<kml><Placemark>${extra}<ExtendedData>${
+  Object.entries({ Latitude: '27.9612', Longitude: '86.9305', ...fields }).map(([k, v]) => `<Data name="${k}"><value>${v}</value></Data>`).join('')
+}</ExtendedData></Placemark></kml>`;
+const WHEN = '<TimeStamp><when>2027-05-20T03:15:00Z</when></TimeStamp>';
+
+test('parseInReachKml: unit and number formats are converted or dropped with a warning, never misread', () => {
+  const thousands = parseInReachKml(kmlFix({ Elevation: '8,848.86 m from MSL', Velocity: '1.2 km/h' }, WHEN));
+  assert.equal(thousands.fixes[0].elevM, 8848.86);
+  assert.deepEqual(thousands.warnings, []);
+
+  const imperial = parseInReachKml(kmlFix({ Elevation: '29031.69 ft', Velocity: '0.7 mph' }, WHEN));
+  near(imperial.fixes[0].elevM, 29031.69 * 0.3048, 1e-9);
+  near(imperial.fixes[0].velocityKmh, 0.7 * 1.609344, 1e-12);
+  assert.equal(imperial.warnings.length, 2);
+  assert.ok(imperial.warnings.every((w) => /converted/.test(w)));
+
+  const odd = parseInReachKml(kmlFix({ Elevation: '4838 fathoms', Velocity: '3 furlongs' }, WHEN));
+  assert.equal(odd.fixes[0].elevM, null);
+  assert.equal(odd.fixes[0].velocityKmh, null);
+  assert.equal(odd.warnings.filter((w) => /unrecognised unit/.test(w)).length, 2);
+
+  const bare = parseInReachKml(kmlFix({ Elevation: '6450.5' }, WHEN));
+  assert.equal(bare.fixes[0].elevM, 6450.5);
+  assert.match(bare.warnings[0], /no unit, assumed m/);
+
+  const implausible = parseInReachKml(kmlFix({ Elevation: '29031.69 m' }, WHEN));
+  assert.equal(implausible.fixes[0].elevM, null);
+  assert.match(implausible.warnings[0], /outside/);
+
+  const comma = parseInReachKml(kmlFix({ Elevation: '8848,86 m' }, WHEN));
+  assert.equal(comma.fixes[0].elevM, null);
+  assert.match(comma.warnings[0], /decimal comma/);
+});
+
+test('parseInReachKml: an impossible "Time UTC" is rejected instead of rolling into another date', () => {
+  const dayFirst = parseInReachKml(kmlFix({ 'Time UTC': '20/5/2027 03:15:00' }));
+  assert.deepEqual(dayFirst.fixes, []);
+  assert.match(dayFirst.warnings[0], /no parseable time/);
+  for (const bad of ['2/30/2027 3:15:00 AM', '5/20/2027 13:15:00 PM', '5/20/2027 3:61:00 AM', '0/20/2027 3:15:00 AM']) {
+    assert.deepEqual(parseInReachKml(kmlFix({ 'Time UTC': bad })).fixes, [], bad);
+  }
+  assert.equal(parseInReachKml(kmlFix({ 'Time UTC': '5/20/2027 03:15:00' })).fixes[0].time, '2027-05-20T03:15:00.000Z');
+  assert.equal(parseInReachKml(kmlFix({ 'Time UTC': '2/29/2028 12:05:00 AM' })).fixes[0].time, '2028-02-29T00:05:00.000Z');
+});
+
+test('parseGeoJsonTrack: an epoch-seconds time is reported, not read as 1970', () => {
+  const r = parseGeoJsonTrack({ type: 'Feature', properties: { time: 1810783000 }, geometry: { type: 'Point', coordinates: [87, 27.99, 7900] } });
+  assert.equal(r.fixes[0].time, null);
+  assert.match(r.warnings[0], /unparseable time 1810783000/);
+  const ms = parseGeoJsonTrack({ type: 'Feature', properties: { time: 1810783000000 }, geometry: { type: 'Point', coordinates: [87, 27.99, 7900] } });
+  assert.equal(ms.fixes[0].time, '2027-05-20T03:16:40.000Z');
 });

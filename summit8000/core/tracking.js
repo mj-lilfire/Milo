@@ -8,8 +8,12 @@ export const FLAGS = Object.freeze([
   'inReach/MapShare KML element and field names (TimeStamp/when, ExtendedData "Latitude", "Longitude", "Elevation", "Velocity", "Course", "Time UTC", "Event", "Text", "Valid GPS Fix", "In Emergency") are written from memory and are unverified against a live Garmin feed.',
   'The route polyline is straight chords between route waypoints; the real line on the ground is not in the data, so cross-track distance is distance to the chord, and many waypoint positions are positionVerified:false.',
   'Default tracking interval of 10 min is from a search-result extract (statistics_and_safety_practice.md section 5); the default stale threshold of 30 min (three missed intervals) is a convention chosen for this tool, not a sourced value.',
-  'Default rolling window (30 min) and stationary thresholds (30 m/h vertical, 0.1 km/h along-route) are unsourced tool defaults; GPS altitude noise is not modelled.',
-  'Dead-reckoned positions assume the velocity between the last two fixes continues unchanged; uncertaintyKm is the extrapolated distance (the member may equally have stopped at the last fix).',
+  'Default rolling window (30 min) and stationary thresholds (30 m/h vertical, 0.1 km/h along-route) are unsourced tool defaults.',
+  'GPS noise is not measured: the allowances verticalNoiseM (15 m) and horizontalNoiseKm (0.015 km) per fix are unsourced tool defaults. A change smaller than twice the allowance cannot decide ascending/descending, so slow real movement inside a short window is reported as stationary with stateBasis "within-noise-allowance"; minDetectableVerticalRateMph gives the floor for the window used.',
+  'Snapping is horizontal only. Route altitudes differ by hundreds of metres between sources (routes_nepal_tibet.md section 1 Takeaway), so fix altitude never decides the segment, the waypoint or offRoute; it is reported separately as altitudeDeltaM / altitudeOutsideRangeM. Between waypoints the route altitude is a straight-line interpolation, not terrain.',
+  'Fixes the feed marks validGpsFix:false and fixes with an unparseable time are ignored and counted, never used for position, rate or staleness.',
+  'Dead-reckoned positions assume the horizontal velocity between two fixes at least minBaselineMinutes apart continues unchanged; uncertaintyKm is the extrapolated distance (the member may equally have stopped at the last fix). Elevation is never extrapolated: it is held at the last fix.',
+  'inReach unit handling (ft, mph, kn, m/s converted; unknown units dropped) and the plausible elevation range (-500 to 9000 m) are tool conventions; the feed format itself is unverified.',
 ]);
 
 const KM_PER_DEG_LON = 111.32; // project coordinate convention
@@ -24,7 +28,14 @@ export const DEFAULTS = Object.freeze({
   stationaryAlongKmh: 0.1,
   maxExtrapolationMinutes: 30,
   onWaypointToleranceKm: 0.001,
+  verticalNoiseM: 15, // unsourced allowance per fix, see FLAGS
+  horizontalNoiseKm: 0.015, // unsourced allowance per fix, see FLAGS
+  minRateSpanMinutes: 5, // shortest span over which a rate may decide the state
+  minBaselineMinutes: 5, // shortest fix spacing used for dead reckoning
 });
+
+const TIE_EPS_KM = 1e-9; // float noise must not move a fix on a waypoint to the later segment
+const ELEV_PLAUSIBLE_M = Object.freeze({ min: -500, max: 9000 }); // tool convention, see FLAGS
 
 // ---------- coordinates ----------
 
@@ -51,7 +62,10 @@ export function routePolylineKm(route, origin = null) {
   })();
   const points = wps.map((w) => {
     const { x, y } = toLocalKm(w.lat, w.lon, o);
-    return { id: w.id, x, y, altM: w.altM?.typical ?? null, positionVerified: w.positionVerified === true };
+    return {
+      id: w.id, x, y, altM: w.altM?.typical ?? null, altMinM: w.altM?.min ?? null, altMaxM: w.altM?.max ?? null,
+      positionVerified: w.positionVerified === true,
+    };
   });
   return { origin: { lat0: o.lat0, lon0: o.lon0 }, points, positionsVerified: points.every((p) => p.positionVerified) };
 }
@@ -75,24 +89,62 @@ function tagText(xml, tag) {
   return m ? decodeXml(m[1]) : null;
 }
 
-function leadingNumber(s) {
+// First number in a field plus the unit word after it. Thousands separators are
+// removed; a decimal comma ("8848,86") is ambiguous and reported, not guessed.
+function numberWithUnit(s) {
   if (s === null || s === undefined || s === '') return null;
-  const m = /-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/.exec(s);
-  return m ? Number(m[0]) : null;
+  const m = /(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)(,\d)?\s*([A-Za-z°/]*)/.exec(s);
+  if (!m) return null;
+  return { value: Number(m[1].replace(/,/g, '')), unit: m[3].toLowerCase(), ambiguous: m[2] !== undefined };
+}
+
+function leadingNumber(s) {
+  const n = numberWithUnit(s);
+  return n && !n.ambiguous ? n.value : null;
+}
+
+const ELEV_UNITS = { m: 1, meters: 1, metres: 1, ft: 0.3048, feet: 0.3048 };
+const SPEED_UNITS = { 'km/h': 1, kph: 1, kmh: 1, mph: 1.609344, kn: 1.852, kt: 1.852, knots: 1.852, 'm/s': 3.6 };
+
+// Value converted to the base unit (first key of the table), or null with a warning.
+function measured(raw, table, label, where, warnings) {
+  const n = numberWithUnit(raw);
+  if (n === null) return null;
+  const base = Object.keys(table)[0];
+  if (n.ambiguous) {
+    warnings.push(`${where}: ${label} ${JSON.stringify(raw)} has an ambiguous decimal comma, dropped`);
+    return null;
+  }
+  if (n.unit === '') {
+    warnings.push(`${where}: ${label} ${JSON.stringify(raw)} has no unit, assumed ${base}`);
+    return n.value;
+  }
+  const k = table[n.unit];
+  if (k === undefined) {
+    warnings.push(`${where}: ${label} ${JSON.stringify(raw)} has an unrecognised unit, dropped`);
+    return null;
+  }
+  if (k !== 1) warnings.push(`${where}: ${label} ${JSON.stringify(raw)} converted to ${base}`);
+  return n.value * k;
 }
 
 // "5/20/2027 3:15:00 AM", read as UTC (the "Time UTC" field, from memory).
 function parseUsUtc(s) {
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)?$/i.exec(s ?? '');
   if (!m) return null;
+  const [mon, day, year, min, sec] = [m[1], m[2], m[3], m[5], m[6]].map(Number);
   let h = Number(m[4]);
+  // A day-first date ("20/5/2027") must fail here, not roll over into another year.
+  if (mon < 1 || mon > 12 || day < 1 || day > 31 || min > 59 || sec > 59) return null;
+  if (m[7] ? h < 1 || h > 12 : h > 23) return null;
   if (m[7]) {
     const pm = m[7].toUpperCase() === 'PM';
     if (h === 12) h = pm ? 12 : 0;
     else if (pm) h += 12;
   }
-  const ms = Date.UTC(Number(m[3]), Number(m[1]) - 1, Number(m[2]), h, Number(m[5]), Number(m[6]));
-  return Number.isFinite(ms) ? ms : null;
+  const ms = Date.UTC(year, mon - 1, day, h, min, sec);
+  if (!Number.isFinite(ms) || new Date(ms).getUTCDate() !== day) return null; // e.g. 2/30
+  return ms;
 }
 
 function isoOrNull(s) {
@@ -151,13 +203,18 @@ export function parseInReachKml(text) {
       return;
     }
 
-    let elevM = leadingNumber(data.get('elevation'));
-    if (elevM === null && hasCoords && coords.length >= 3) elevM = coords[2];
+    const where = `placemark ${i}`;
+    let elevM = measured(data.get('elevation'), ELEV_UNITS, 'Elevation', where, warnings);
+    if (elevM === null && hasCoords && coords.length >= 3) elevM = coords[2]; // KML Point altitude is metres
+    if (elevM !== null && (elevM < ELEV_PLAUSIBLE_M.min || elevM > ELEV_PLAUSIBLE_M.max)) {
+      warnings.push(`${where}: elevation ${elevM} m is outside ${ELEV_PLAUSIBLE_M.min}..${ELEV_PLAUSIBLE_M.max} m, dropped`);
+      elevM = null;
+    }
     const bool = (v) => (v === null || v === undefined || v === '' ? null : /^true$/i.test(v));
 
     fixes.push({
       time, lat, lon, elevM,
-      velocityKmh: leadingNumber(data.get('velocity')),
+      velocityKmh: measured(data.get('velocity'), SPEED_UNITS, 'Velocity', where, warnings),
       courseDeg: leadingNumber(data.get('course')),
       event: data.get('event') || null,
       text: data.get('text') || null,
@@ -172,7 +229,7 @@ export function parseInReachKml(text) {
     fixes,
     warnings,
     fieldNamesVerified: false,
-    note: 'KML field names and units (Elevation in metres, Velocity in km/h, "Time UTC" as M/D/YYYY h:mm:ss AM/PM) are from memory and unverified against a live Garmin MapShare feed; check one real export before relying on this parser.',
+    note: 'KML field names and units (Elevation in metres, Velocity in km/h, "Time UTC" as M/D/YYYY h:mm:ss AM/PM) are from memory and unverified against a live Garmin MapShare feed; check one real export before relying on this parser. A day-first date with day <= 12 cannot be told apart from month-first and is read month-first.',
   };
 }
 
@@ -233,11 +290,15 @@ function fixToLocal(fix, origin) {
   throw new TypeError('fix needs x,y (km) or lat,lon');
 }
 
+
 /**
- * Nearest point on the route polyline to a fix.
+ * Nearest point on the route polyline to a fix, measured horizontally.
  * fix: { x, y, altM } in local km / metres, or { lat, lon, elevM }.
  * routePolyline: result of routePolylineKm, or a bare array of { x, y, altM }.
- * Altitude is used (3D) only when the fix and every vertex have one.
+ * Altitude never enters the distance (see FLAGS). It is reported separately:
+ *   altitudeDeltaM = fix altitude minus the route altitude interpolated at the
+ *   snapped point (typical values); altitudeOutsideRangeM = how far the fix lies
+ *   outside the interpolated min-max band (0 inside it); null when not computable.
  * offRoute is crossTrackKm > opts.offRouteThresholdKm, or null when the caller
  * gives no threshold. On a tie between two segments the earlier one wins, so a
  * fix exactly on a waypoint reports the segment ending there with t = 1.
@@ -247,9 +308,6 @@ export function snapToRoute(fix, routePolyline, opts = {}) {
   const origin = Array.isArray(routePolyline) ? opts.origin ?? null : routePolyline?.origin ?? null;
   if (!Array.isArray(pts) || pts.length < 2) throw new TypeError('route polyline needs at least two points');
   const p = fixToLocal(fix, origin);
-  const used3D = p.altM !== null && pts.every((q) => Number.isFinite(q.altM));
-  const z = (q) => (used3D ? q.altM / 1000 : 0);
-  const pz = z(p);
 
   let best = null;
   let along = 0;
@@ -258,24 +316,20 @@ export function snapToRoute(fix, routePolyline, opts = {}) {
     const b = pts[i + 1];
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    const dz = z(b) - z(a);
-    const len2 = dx * dx + dy * dy + dz * dz;
+    const len2 = dx * dx + dy * dy;
     const len = Math.sqrt(len2);
-    let t = len2 === 0 ? 0 : ((p.x - a.x) * dx + (p.y - a.y) * dy + (pz - z(a)) * dz) / len2;
+    let t = len2 === 0 ? 0 : ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2;
     t = Math.min(1, Math.max(0, t));
     const sx = a.x + t * dx;
     const sy = a.y + t * dy;
-    const sz = z(a) + t * dz;
-    const d = Math.hypot(p.x - sx, p.y - sy, pz - sz);
-    if (best === null || d < best.crossTrackKm) {
+    const d = Math.hypot(p.x - sx, p.y - sy);
+    if (best === null || d < best.crossTrackKm - TIE_EPS_KM) {
+      const lerp = (k) => (Number.isFinite(a[k]) && Number.isFinite(b[k]) ? a[k] + t * (b[k] - a[k]) : null);
       best = {
         segmentIndex: i, t, crossTrackKm: d,
-        horizontalCrossTrackKm: Math.hypot(p.x - sx, p.y - sy),
+        horizontalCrossTrackKm: d, // same value; kept for callers written against the earlier 3D version
         distanceAlongKm: along + t * len,
-        point: {
-          x: sx, y: sy,
-          altM: Number.isFinite(a.altM) && Number.isFinite(b.altM) ? a.altM + t * (b.altM - a.altM) : null,
-        },
+        point: { x: sx, y: sy, altM: lerp('altM'), altMinM: lerp('altMinM'), altMaxM: lerp('altMaxM') },
       };
     }
     along += len;
@@ -287,19 +341,28 @@ export function snapToRoute(fix, routePolyline, opts = {}) {
   if (best.crossTrackKm <= tol) {
     for (const k of [best.segmentIndex, best.segmentIndex + 1]) {
       const q = pts[k];
-      if (Math.hypot(best.point.x - q.x, best.point.y - q.y, (best.point.altM ?? 0) / 1000 - (q.altM ?? 0) / 1000) <= tol) {
+      if (Math.hypot(best.point.x - q.x, best.point.y - q.y) <= tol) {
         atWaypointId = q.id ?? null;
         atWaypointIndex = k;
         break;
       }
     }
   }
+
+  const { altM: routeAlt, altMinM: lo, altMaxM: hi } = best.point;
+  let altitudeOutsideRangeM = null;
+  if (p.altM !== null && lo !== null && hi !== null) {
+    altitudeOutsideRangeM = p.altM < lo ? p.altM - lo : p.altM > hi ? p.altM - hi : 0;
+  }
   const thr = opts.offRouteThresholdKm;
   return {
     ...best,
     routeLengthKm: along,
     fractionOfRoute: along > 0 ? best.distanceAlongKm / along : 0,
-    used3D,
+    distanceKind: 'horizontal',
+    fixAltM: p.altM,
+    altitudeDeltaM: p.altM !== null && routeAlt !== null ? p.altM - routeAlt : null,
+    altitudeOutsideRangeM,
     atWaypointId,
     atWaypointIndex,
     offRouteThresholdKm: Number.isFinite(thr) ? thr : null,
@@ -309,32 +372,57 @@ export function snapToRoute(fix, routePolyline, opts = {}) {
 
 // ---------- progress ----------
 
-function sortedTimed(fixes) {
-  return (fixes ?? [])
-    .filter((f) => f && f.time !== null && f.time !== undefined)
-    .map((f) => ({ ...f, ms: toMs(f.time) }))
-    .sort((a, b) => a.ms - b.ms);
+// Fixes usable for position: timed, parseable and not marked invalid by the feed.
+function usableFixes(fixes) {
+  const usable = [];
+  const ignored = { untimed: 0, unparseableTime: 0, invalid: 0, lastInvalidMs: null };
+  for (const f of fixes ?? []) {
+    if (f && f.validGpsFix === false) {
+      ignored.invalid++;
+      try { ignored.lastInvalidMs = Math.max(ignored.lastInvalidMs ?? -Infinity, toMs(f.time)); } catch { /* no usable time */ }
+      continue;
+    }
+    if (!f || f.time === null || f.time === undefined) { ignored.untimed++; continue; }
+    let ms;
+    try { ms = toMs(f.time); } catch { ignored.unparseableTime++; continue; }
+    usable.push({ ...f, ms });
+  }
+  usable.sort((a, b) => a.ms - b.ms);
+  return { usable, ignored };
+}
+
+function ignoredCounts(ignored) {
+  return {
+    untimedFixesIgnored: ignored.untimed,
+    unparseableTimeFixesIgnored: ignored.unparseableTime,
+    invalidFixesIgnored: ignored.invalid,
+    lastInvalidFixTime: ignored.lastInvalidMs === null ? null : new Date(ignored.lastInvalidMs).toISOString(),
+  };
 }
 
 /**
  * Current progress of one member from their fixes.
  * opts: now (required for timeSinceLastFix/stale), windowMinutes, staleAfterMinutes,
- *   stationaryVerticalMph, stationaryAlongKmh, offRouteThresholdKm, origin,
- *   utcOffsetMinutes (display only).
- * state: vertical rate decides ascending/descending; on near-level ground the
- *   along-route speed decides (toward the summit = ascending); below both
- *   thresholds = stationary; fewer than two fixes in the window = unknown.
+ *   stationaryVerticalMph, stationaryAlongKmh, verticalNoiseM, horizontalNoiseKm,
+ *   minRateSpanMinutes, offRouteThresholdKm, origin, utcOffsetMinutes (display only).
+ * Fixes with validGpsFix:false, no time or an unparseable time are ignored and counted.
+ * state: a rate decides only when its span is at least minRateSpanMinutes and the
+ *   change is larger than twice the noise allowance. Vertical rate is tried first,
+ *   then along-route speed (toward the summit = ascending). Otherwise 'stationary'
+ *   (stateBasis says whether that means "inside the noise allowance") or, with
+ *   fewer than two fixes or too short a span, 'unknown'.
+ * stale and timeSinceLastFix use the last valid fix; now earlier than that fix
+ *   sets clockSkew:true and stale:null.
  */
 export function progressFor(fixes, route, opts = {}) {
   const o = { ...DEFAULTS, ...opts };
-  const timed = sortedTimed(fixes);
-  const untimed = (fixes ?? []).length - timed.length;
+  const { usable: timed, ignored } = usableFixes(fixes);
   const nowMs = opts.now === undefined || opts.now === null ? null : toMs(opts.now);
   if (timed.length === 0) {
     return {
       hasFix: false, lastFixTime: null, section: null, altitudeM: null, verticalRateMph: null,
-      state: 'unknown', timeSinceLastFixMinutes: null, stale: null, offRoute: null,
-      fixCount: 0, untimedFixesIgnored: untimed,
+      state: 'unknown', stateBasis: 'insufficient-data', timeSinceLastFixMinutes: null, stale: null, clockSkew: null,
+      offRoute: null, fixCount: 0, ...ignoredCounts(ignored),
     };
   }
   const poly = routePolylineKm(route, opts.origin ?? null);
@@ -352,10 +440,7 @@ export function progressFor(fixes, route, opts = {}) {
     let lenBefore = 0;
     let lenSection = 0;
     for (let i = a; i < b; i++) {
-      const l = Math.hypot(
-        poly.points[i + 1].x - poly.points[i].x, poly.points[i + 1].y - poly.points[i].y,
-        snap.used3D ? (poly.points[i + 1].altM - poly.points[i].altM) / 1000 : 0,
-      );
+      const l = Math.hypot(poly.points[i + 1].x - poly.points[i].x, poly.points[i + 1].y - poly.points[i].y);
       if (i < snap.segmentIndex) lenBefore += l;
       else if (i === snap.segmentIndex) lenBefore += l * snap.t;
       lenSection += l;
@@ -371,31 +456,50 @@ export function progressFor(fixes, route, opts = {}) {
   const win = timed.filter((f) => f.ms >= windowStart);
   const first = win[0];
   const spanH = (last.ms - first.ms) / HOUR_MS;
+  const minSpanH = o.minRateSpanMinutes / 60;
 
   let verticalRateMph = null;
+  let verticalRateUncertaintyMph = null;
+  let verticalDecides = false;
+  let verticalMoved = false;
   const withElev = win.filter((f) => Number.isFinite(f.elevM));
   if (withElev.length >= 2) {
     const a = withElev[0];
     const b = withElev[withElev.length - 1];
-    if (b.ms > a.ms) verticalRateMph = (b.elevM - a.elevM) / ((b.ms - a.ms) / HOUR_MS);
+    const h = (b.ms - a.ms) / HOUR_MS;
+    if (h > 0) {
+      verticalRateMph = (b.elevM - a.elevM) / h;
+      // Each end may be wrong by the allowance, so the difference by twice that.
+      verticalRateUncertaintyMph = (2 * o.verticalNoiseM) / h;
+      verticalMoved = Math.abs(b.elevM - a.elevM) > 2 * o.verticalNoiseM;
+      verticalDecides = h >= minSpanH && verticalMoved && Math.abs(verticalRateMph) > o.stationaryVerticalMph;
+    }
   }
   let alongRouteKmh = null;
+  let alongDecides = false;
+  let alongMoved = false;
   if (win.length >= 2 && spanH > 0) {
-    alongRouteKmh = (snap.distanceAlongKm - snapToRoute(first, poly, snapOpts).distanceAlongKm) / spanH;
+    const deltaKm = snap.distanceAlongKm - snapToRoute(first, poly, snapOpts).distanceAlongKm;
+    alongRouteKmh = deltaKm / spanH;
+    alongMoved = Math.abs(deltaKm) > 2 * o.horizontalNoiseKm;
+    alongDecides = spanH >= minSpanH && alongMoved && Math.abs(alongRouteKmh) > o.stationaryAlongKmh;
   }
 
   let state = 'unknown';
-  if (verticalRateMph !== null || alongRouteKmh !== null) {
-    const v = verticalRateMph ?? 0;
-    const a = alongRouteKmh ?? 0;
-    if (v > o.stationaryVerticalMph) state = 'ascending';
-    else if (v < -o.stationaryVerticalMph) state = 'descending';
-    else if (a > o.stationaryAlongKmh) state = 'ascending';
-    else if (a < -o.stationaryAlongKmh) state = 'descending';
-    else state = 'stationary';
+  let stateBasis = 'insufficient-data';
+  if (verticalDecides) {
+    state = verticalRateMph > 0 ? 'ascending' : 'descending';
+    stateBasis = 'vertical-rate';
+  } else if (alongDecides) {
+    state = alongRouteKmh > 0 ? 'ascending' : 'descending';
+    stateBasis = 'along-route';
+  } else if (win.length >= 2 && spanH >= minSpanH) {
+    state = 'stationary';
+    stateBasis = verticalMoved || alongMoved ? 'below-rate-threshold' : 'within-noise-allowance';
   }
 
   const sinceMin = nowMs === null ? null : (nowMs - last.ms) / MIN_MS;
+  const clockSkew = sinceMin === null ? null : sinceMin < 0;
   const result = {
     hasFix: true,
     lastFixTime: new Date(last.ms).toISOString(),
@@ -404,9 +508,17 @@ export function progressFor(fixes, route, opts = {}) {
     atWaypointId: snap.atWaypointId,
     altitudeM: Number.isFinite(last.elevM) ? last.elevM : snap.point.altM,
     altitudeSource: Number.isFinite(last.elevM) ? 'fix' : 'route-interpolated',
+    altitudeDeltaM: snap.altitudeDeltaM,
+    altitudeOutsideRangeM: snap.altitudeOutsideRangeM,
     verticalRateMph,
+    verticalRateUncertaintyMph,
+    verticalRateRangeMph: verticalRateMph === null ? null
+      : { min: verticalRateMph - verticalRateUncertaintyMph, max: verticalRateMph + verticalRateUncertaintyMph },
+    minDetectableVerticalRateMph: spanH > 0 ? Math.max(o.stationaryVerticalMph, (2 * o.verticalNoiseM) / spanH) : null,
     alongRouteKmh,
     state,
+    stateBasis,
+    noiseAllowance: { verticalM: o.verticalNoiseM, horizontalKm: o.horizontalNoiseKm, verified: false },
     window: { minutes: o.windowMinutes, fixCount: win.length, spanMinutes: spanH * 60 },
     distanceAlongKm: snap.distanceAlongKm,
     routeLengthKm: snap.routeLengthKm,
@@ -414,9 +526,10 @@ export function progressFor(fixes, route, opts = {}) {
     offRoute: snap.offRoute,
     timeSinceLastFixMinutes: sinceMin,
     staleAfterMinutes: o.staleAfterMinutes,
-    stale: sinceMin === null ? null : sinceMin > o.staleAfterMinutes,
+    stale: sinceMin === null || clockSkew ? null : sinceMin > o.staleAfterMinutes,
+    clockSkew,
     fixCount: timed.length,
-    untimedFixesIgnored: untimed,
+    ...ignoredCounts(ignored),
     routePositionsVerified: poly.positionsVerified,
   };
   if (Number.isFinite(opts.utcOffsetMinutes)) result.lastFixTimeLocal = formatLocal(last.ms, opts.utcOffsetMinutes);
@@ -443,15 +556,21 @@ function horizKm(a, b) {
 
 /**
  * Position estimate at `now` from recent lat/lon fixes. Always estimated:true.
- * Between two fixes: linear interpolation. After the last fix: the velocity of
- * the last two fixes is carried forward for at most maxExtrapolationMinutes
- * (then held, capped:true). With one fix the position is that fix.
+ * Between two fixes: linear interpolation. After the last fix: the horizontal
+ * velocity between the last fix and the latest earlier fix at least
+ * minBaselineMinutes before it is carried forward for at most
+ * maxExtrapolationMinutes (then held, capped:true). If no such fix exists, or the
+ * two are closer than twice horizontalNoiseKm, the position is held at the last
+ * fix and heldReason says why. Elevation is never extrapolated.
+ * Invalid, untimed and unparseable-time fixes are ignored (same rule as progressFor).
  * uncertaintyKm is the horizontal distance extrapolated, null when not computable.
  */
 export function estimateBetweenFixes(lastFixes, now, opts = {}) {
   const nowMs = toMs(now);
   const maxMin = opts.maxExtrapolationMinutes ?? DEFAULTS.maxExtrapolationMinutes;
-  const timed = sortedTimed(lastFixes).filter((f) => Number.isFinite(f.lat) && Number.isFinite(f.lon));
+  const minBaseMs = (opts.minBaselineMinutes ?? DEFAULTS.minBaselineMinutes) * MIN_MS;
+  const noiseKm = opts.horizontalNoiseKm ?? DEFAULTS.horizontalNoiseKm;
+  const timed = usableFixes(lastFixes).usable.filter((f) => Number.isFinite(f.lat) && Number.isFinite(f.lon));
   if (timed.length === 0) return null;
   const iso = (ms) => new Date(ms).toISOString();
   const last = timed[timed.length - 1];
@@ -476,21 +595,26 @@ export function estimateBetweenFixes(lastFixes, now, opts = {}) {
   }
 
   const elapsedMin = (nowMs - last.ms) / MIN_MS;
+  const held = (heldReason) => ({
+    ...base, lat: last.lat, lon: last.lon, elevM: last.elevM ?? null, method: 'held-at-last-fix', heldReason,
+    basedOn: [iso(last.ms)], extrapolationMinutes: elapsedMin, capped: false, uncertaintyKm: null,
+  });
+  if (timed.length === 1) return held('single-fix');
+  // Two fixes seconds apart turn metres of jitter into a large velocity, so they are not a baseline.
   let prev = null;
   for (let i = timed.length - 2; i >= 0; i--) {
-    if (timed[i].ms < last.ms) { prev = timed[i]; break; }
+    if (last.ms - timed[i].ms >= minBaseMs) { prev = timed[i]; break; }
   }
-  if (prev === null) {
-    return {
-      ...base, lat: last.lat, lon: last.lon, elevM: last.elevM ?? null, method: 'held-at-last-fix',
-      basedOn: [iso(last.ms)], extrapolationMinutes: elapsedMin, capped: false, uncertaintyKm: null,
-    };
-  }
+  if (prev === null) return held('baseline-too-short');
+  if (horizKm(prev, last) < 2 * noiseKm) return held('movement-within-noise-allowance');
+
   const usedMin = Math.min(elapsedMin, maxMin);
   const f = 1 + (usedMin * MIN_MS) / (last.ms - prev.ms);
   const pos = lerpFix(prev, last, f);
   return {
-    ...base, ...pos, method: 'dead-reckoned', basedOn: [iso(prev.ms), iso(last.ms)],
+    ...base, lat: pos.lat, lon: pos.lon,
+    elevM: last.elevM ?? null, elevationHeldAtLastFix: true,
+    method: 'dead-reckoned', basedOn: [iso(prev.ms), iso(last.ms)],
     extrapolationMinutes: elapsedMin, capped: elapsedMin > maxMin,
     uncertaintyKm: horizKm(last, pos),
   };

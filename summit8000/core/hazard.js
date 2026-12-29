@@ -19,6 +19,8 @@ export const LIMITS = {
     'Slopes are averaged over roughly 30-60 m, so short steep steps (rock bands, bergschrunds, ice bulges) are smoothed out and steepness is understated.',
     'The DEM is a past snapshot; glaciers and icefalls have moved since acquisition.',
     'Route lines are straight legs between waypoints whose positions may be unverified; the sampled ground may not be the ground that is climbed.',
+    'Fall consequence looks only about 60 m around the point (fallSearchKm). A flat bench or broad crest further than that from an edge is classed "not-indicated" however large the drop beyond it, and on ridge crests and summits the point slope reads near zero even when both flanks are steep. "not-indicated" means this layer found no steep ground nearby; it is not a statement that a fall there is harmless.',
+    'Elevations are DEM values and can be 100 m or more low on steep ground; see elevRangeM and elevUncertainty on each output.',
     'Runout is a single steepest-descent trace per release cell with a fixed alpha-angle cut-off. It has no flow dynamics, no spreading, no powder cloud and no size estimate.',
     'Wind loading uses one wind direction and the local aspect. It ignores terrain channelling, cross-loading in gullies and snow availability.',
   ],
@@ -45,6 +47,9 @@ export const PARAMS = {
   fallDropEasedDeg: 30,
   fallDropClassM: { moderate: 50, high: 300 },
   fallTraceMaxKm: 3,
+  // Radius searched for steep ground next to the point (about two 30 m cells), so crests,
+  // summits and cliff-top benches are not classed from their own near-zero gradient.
+  fallSearchKm: 0.06,
   leeHalfWidthDeg: 45,
   windMinSlopeDeg: 10,
 };
@@ -52,7 +57,8 @@ export const PARAMS = {
 export const FLAGS = [
   'The 30-45 degree release band is general avalanche-science knowledge, not taken from the research notes, and unverified at source.',
   'The alpha-angle runout cut-off (default 20 degrees) is general knowledge and an indicative choice, not a sourced or calibrated value for Himalayan terrain.',
-  'Fall-consequence thresholds (slope and drop classes) and the lee-slope sector width are unsourced heuristics chosen for display only.',
+  'Fall-consequence thresholds (slope and drop classes), the 60 m search radius for adjacent steep ground and the lee-slope sector width are unsourced heuristics chosen for display only.',
+  'The lowest fall-consequence class is "not-indicated": no steep ground was found within the search radius on smoothed 30 m terrain. It does not assert that the ground is safe.',
   'Outputs are indicative geometric classes. They carry no probability and must not be read as a forecast or a verdict.',
   `Unconfirmed in the research notes: "${LIMITS.bulletin.quote}" (strongly implied, no explicit source).`,
 ];
@@ -155,8 +161,9 @@ function slopeRange(terrain, xKm, yKm, centre) {
 
 // Follow the fall line downhill and record how far the ground drops before it eases below
 // two thresholds. min = drop while it stays >= fallDropSteepDeg, max = while >= fallDropEasedDeg.
-function dropBelow(terrain, xKm, yKm, p) {
-  const z0 = terrain.elevationAt(xKm, yKm);
+// z0 is the elevation the drop is measured from; it differs from the trace start when the
+// trace begins on adjacent steep ground below a crest or bench.
+function dropBelow(terrain, xKm, yKm, p, z0 = terrain.elevationAt(xKm, yKm)) {
   const stepKm = Math.min(terrain.cellXKm, terrain.cellYKm) / 2;
   let x = xKm, y = yKm, min = null, max = null, last = 0, truncated = false;
   for (let d = 0; ; d += stepKm) {
@@ -176,18 +183,38 @@ function dropBelow(terrain, xKm, yKm, p) {
   return { min, max, truncated };
 }
 
+// Steepest one-sided descent from the point to ground within fallSearchKm, in the 8 compass
+// directions. A central difference cancels on a symmetric crest; this does not.
+function steepestDescent(terrain, xKm, yKm, p) {
+  const z0 = terrain.elevationAt(xKm, yKm);
+  const best = { deg: 0, x: xKm, y: yKm };
+  const ringKm = Math.min(terrain.cellXKm, terrain.cellYKm);
+  const rings = Math.max(1, Math.round(p.fallSearchKm / ringKm));
+  for (let k = 1; k <= rings; k++) {
+    for (const [dx, dy] of NB) {
+      const x = xKm + dx * k * ringKm, y = yKm + dy * k * ringKm;
+      const z = terrain.elevationAt(x, y);
+      if (!Number.isFinite(z)) continue;
+      const deg = Math.atan2(z0 - z, Math.hypot(dx, dy) * k * ringKm * 1000) * DEG;
+      if (deg > best.deg) { best.deg = deg; best.x = x; best.y = y; }
+    }
+  }
+  return best;
+}
+
 function angleDiff(a, b) {
   return Math.abs(((a - b + 540) % 360) - 180);
 }
 
-const FALL_ORDER = ['low', 'moderate', 'high', 'very-high'];
+// 'not-indicated' = no steep ground found nearby by this layer; it is not a "safe" class.
+const FALL_ORDER = ['not-indicated', 'moderate', 'high', 'very-high'];
 
 export function terrainHazardAt(terrain, xKm, yKm, opts = {}) {
   const p = resolveParams(opts);
   const base = { basis: BASIS, x: xKm, y: yKm };
   if (!terrain.inBounds(xKm, yKm)) {
     return {
-      ...base, inBounds: false, elevM: null, slopeDeg: null, slopeDegRange: null, aspectDeg: null,
+      ...base, inBounds: false, elevM: null, elevRangeM: null, elevUncertainty: terrain.elevUncertainty ?? null, slopeDeg: null, slopeDegRange: null, aspectDeg: null,
       avalancheSlope: null, runout: null, fallConsequence: null, windLoading: null,
       note: 'Point is outside the terrain; no indicators computed.',
     };
@@ -218,16 +245,32 @@ export function terrainHazardAt(terrain, xKm, yKm, opts = {}) {
     uncertainty: 'Single-path trace with a fixed alpha-angle cut-off. "no-trace-reaches" does not mean out of reach: real flows spread, and serac-triggered or very large avalanches run further.',
   };
 
-  const drop = slopeDeg >= p.fallDropEasedDeg ? dropBelow(terrain, xKm, yKm, p) : { min: 0, max: 0, truncated: false };
-  let fallClass = 'low';
-  if (slopeDeg >= p.fallSlopeMinDeg) {
+  // Gate on the steeper of the point slope and the steepest descent to nearby ground, and
+  // trace the drop from whichever start gives the larger result.
+  const near = steepestDescent(terrain, xKm, yKm, p);
+  const fallSlopeDeg = Math.max(slopeDeg, near.deg);
+  const z0 = terrain.elevationAt(xKm, yKm);
+  let drop = { min: 0, max: 0, truncated: false };
+  let traceFrom = null;
+  if (slopeDeg >= p.fallDropEasedDeg) { drop = dropBelow(terrain, xKm, yKm, p); traceFrom = 'point'; }
+  if (near.deg >= p.fallSlopeMinDeg && near.deg > slopeDeg) {
+    const d = dropBelow(terrain, near.x, near.y, p, z0);
+    if (traceFrom === null || d.max > drop.max) { drop = d; traceFrom = 'adjacent-ground'; }
+  }
+  let fallClass = FALL_ORDER[0];
+  if (fallSlopeDeg >= p.fallSlopeMinDeg) {
     fallClass = drop.max >= p.fallDropClassM.high ? 'very-high' : (drop.max >= p.fallDropClassM.moderate ? 'high' : 'moderate');
   }
   const fallConsequence = {
     class: fallClass,
+    // Slope the class is gated on: max of the point slope and steepestDescentDeg.
+    fallSlopeDeg,
+    steepestDescentDeg: near.deg,
+    searchRadiusKm: p.fallSearchKm,
+    traceFrom,
     dropBelowM: { min: drop.min, max: drop.max },
     dropTruncated: drop.truncated,
-    uncertainty: `Drop is how far the fall line descends before the ground eases below ${p.fallDropSteepDeg} degrees (min) and ${p.fallDropEasedDeg} degrees (max) on 30 m terrain. Short cliffs are smoothed out, surface (ice, snow, rock) and fixed ropes are not considered, and class thresholds are unsourced.`,
+    uncertainty: `Drop is how far the fall line descends before the ground eases below ${p.fallDropSteepDeg} degrees (min) and ${p.fallDropEasedDeg} degrees (max) on 30 m terrain, traced from the point or from the steepest ground within ${Math.round(p.fallSearchKm * 1000)} m of it. Blind spots: a ridge crest, summit or cliff-top bench whose steep ground starts further away than that is classed "not-indicated", which means nothing steep was found nearby, not that a fall is harmless. Short cliffs are smoothed out, surface (ice, snow, rock) and fixed ropes are not considered, and class thresholds are unsourced.`,
   };
 
   let windLoading;
@@ -248,7 +291,10 @@ export function terrainHazardAt(terrain, xKm, yKm, opts = {}) {
 
   return {
     ...base, inBounds: true,
-    elevM: terrain.elevationAt(xKm, yKm),
+    elevM: z0,
+    // DEM estimate with the terrain-wide allowance; the DEM mostly reads low on steep ground.
+    elevRangeM: terrain.elevRangeAt ? terrain.elevRangeAt(xKm, yKm) : null,
+    elevUncertainty: terrain.elevUncertainty ?? null,
     slopeDeg, slopeDegRange: range, aspectDeg,
     avalancheSlope, runout, fallConsequence, windLoading,
   };
@@ -286,7 +332,7 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
     }
     const prof = profileAlong(terrain, points.slice(sec.fromIndex, sec.toIndex + 1), stepKm);
     let n = 0, band = 0, runout = 0, lee = 0, windward = 0, cross = 0, sum = 0;
-    let sMin = Infinity, sMax = -Infinity, fallIdx = -1, dropMin = 0, dropMax = 0, truncated = false;
+    let sMin = Infinity, sMax = -Infinity, fallIdx = -1, dropMin = 0, dropMax = 0, truncated = false, descentMax = 0;
     const fallCounts = Object.fromEntries(FALL_ORDER.map((k) => [k, 0]));
     for (const s of prof.samples) {
       if (s.elevM === null) continue;
@@ -301,6 +347,7 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
       else if (h.windLoading.class === 'cross') cross++;
       fallCounts[h.fallConsequence.class]++;
       fallIdx = Math.max(fallIdx, FALL_ORDER.indexOf(h.fallConsequence.class));
+      descentMax = Math.max(descentMax, h.fallConsequence.steepestDescentDeg);
       dropMin = Math.max(dropMin, h.fallConsequence.dropBelowM.min);
       dropMax = Math.max(dropMax, h.fallConsequence.dropBelowM.max);
       truncated = truncated || h.fallConsequence.dropTruncated;
@@ -313,12 +360,16 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
       samples: n,
       outOfBounds: prof.outOfBounds,
       ascentM: prof.ascentM, descentM: prof.descentM,
+      elevUncertainty: terrain.elevUncertainty ?? null,
       slopeDeg: n ? { min: sMin, max: sMax, mean: sum / n } : null,
       avalancheSlope: { fractionInReleaseBand: frac(band) },
       runout: { fractionExposed: frac(runout) },
       fallConsequence: n ? {
         worstClass: FALL_ORDER[fallIdx],
         classCounts: fallCounts,
+        // Largest one-sided descent to ground beside the line; slopeDeg above is the point
+        // (central-difference) slope and reads near zero along a crest.
+        steepestDescentDeg: descentMax,
         largestDropBelowM: { min: dropMin, max: dropMax },
         dropTruncated: truncated,
       } : null,

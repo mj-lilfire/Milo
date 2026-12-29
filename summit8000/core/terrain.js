@@ -1,5 +1,6 @@
 // Terrain reader for the shared terrain contract (<peakId>.json + <peakId>.bin).
-// Local frame: kilometres, x = east, y = north, origin at the summit; elevation in metres.
+// Local frame: kilometres, x = east, y = north, origin at the summit position listed in
+// data/peaks.json (meta.lat0/lon0; not the highest DEM cell); elevation in metres.
 // Grid samples are treated as nodes: col 0 sits exactly on x0Km, the last col on x1Km,
 // row 0 on y1Km (north edge), the last row on y0Km. The contract does not say node versus
 // cell-centre; terrain/everest.json declares node registration. See FLAGS.
@@ -8,12 +9,36 @@ export const FLAGS = [
   'Grid registration assumed node-based (col 0 = x0Km, last col = x1Km), as terrain/everest.json declares. A terrain file built with cell centres would be read half a cell (about 15 m) off.',
   'Source DEM is about 30 m (terrain_data_ue5.md, global DEM section; figures unverified at source). Slopes are averages over 30-60 m and understate short steep steps.',
   'profileAlong ascent/descent sums are estimates from sampled 30 m terrain along straight polyline legs, not the climbed line.',
+  'Elevations are DEM estimates. On steep ground and sharp summits the DEM reads low, by 100 m or more in places (terrain_data_ue5.md: GLO-30 is a surface model with slope-dependent error). terrain.elevUncertainty and elevRangeAt carry the allowance; it comes from one unverified summit comparison per terrain file, not from a validated error model.',
   'lineOfSight is geometric only (terrain surface plus Earth curvature, no refraction, no diffraction); it is not a radio coverage prediction.',
 ];
 
 const KM_PER_DEG_LON = 111.32; // project coordinate convention
 const KM_PER_DEG_LAT = 110.95;
 const EARTH_RADIUS_KM = 6371; // general geodesy value, not from the research notes
+
+// Allowance used when a terrain file carries no demError figure. Unsourced placeholder of
+// the same order as the Everest summit comparison in terrain/everest.json.
+const DEFAULT_ELEV_UNCERTAINTY_M = 150;
+
+// Elevation uncertainty for a terrain file, from meta.demError (written by
+// tools/build_terrain.py: DEM value at the summit position minus the surveyed height).
+function elevUncertaintyFrom(meta) {
+  const d = meta.demError?.demMinusTrueM;
+  const d2 = meta.demError?.demMaxMinusTrueM;
+  const seen = [d, d2].filter(Number.isFinite).map(Math.abs);
+  const fromFile = seen.length > 0;
+  const plusMinusM = fromFile ? Math.ceil(Math.max(...seen)) : DEFAULT_ELEV_UNCERTAINTY_M;
+  return {
+    plusMinusM,
+    demMinusTrueAtSummitM: Number.isFinite(d) ? d : null,
+    basis: fromFile
+      ? 'largest DEM-minus-surveyed difference recorded in the terrain file (summit check, one point)'
+      : 'no DEM error figure in the terrain file; unsourced default allowance',
+    verified: false,
+    note: 'Indicative allowance, not a confidence interval. The DEM mostly reads low on steep ground and sharp summits (true height above elevM); on gentle valley ground the error is usually a few tens of metres. Individual points can be worse than the allowance.',
+  };
+}
 
 const PLATFORM_LE = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
 
@@ -54,6 +79,7 @@ export function createTerrain(meta, arrayBuffer) {
   const data = readUint16LE(arrayBuffer, cols * rows);
   const cellXKm = (x1Km - x0Km) / (cols - 1);
   const cellYKm = (y1Km - y0Km) / (rows - 1);
+  const elevUncertainty = elevUncertaintyFrom(meta);
 
   const inBounds = (xKm, yKm) => xKm >= x0Km && xKm <= x1Km && yKm >= y0Km && yKm <= y1Km;
   const kmToGrid = (xKm, yKm) => ({ col: (xKm - x0Km) / cellXKm, row: (y1Km - yKm) / cellYKm });
@@ -72,6 +98,13 @@ export function createTerrain(meta, arrayBuffer) {
     const top = data[i] * (1 - fc) + data[i + 1] * fc;
     const bottom = data[i + cols] * (1 - fc) + data[i + cols + 1] * fc;
     return (top * (1 - fr) + bottom * fr) / elevScale;
+  }
+
+  // elevM with the terrain-wide allowance applied; null outside the terrain.
+  function elevRangeAt(xKm, yKm) {
+    const e = elevationAt(xKm, yKm);
+    if (!Number.isFinite(e)) return null;
+    return { min: e - elevUncertainty.plusMinusM, max: e + elevUncertainty.plusMinusM };
   }
 
   // Central difference over one cell each side, one-sided at the edges. Returns dz/dx and
@@ -117,7 +150,8 @@ export function createTerrain(meta, arrayBuffer) {
 
   return {
     meta, cols, rows, x0Km, x1Km, y0Km, y1Km, cellXKm, cellYKm, elevScale, data,
-    inBounds, kmToGrid, gridToKm, elevationAtGrid, elevationAt, gradientAt,
+    elevUncertainty,
+    inBounds, kmToGrid, gridToKm, elevationAtGrid, elevationAt, elevRangeAt, gradientAt,
     slopeDegAt, aspectDegAt, normalAt, latLonToKm,
   };
 }
@@ -130,12 +164,14 @@ export function profileAlong(terrain, polylineKm, stepKm = Math.min(terrain.cell
   const pts = polylineKm.map(toPoint);
   const samples = [];
   let dist = 0;
+  const elevPm = terrain.elevUncertainty?.plusMinusM ?? DEFAULT_ELEV_UNCERTAINTY_M;
   const push = (x, y, vertexIndex) => {
     const e = terrain.elevationAt(x, y);
     const ok = Number.isFinite(e);
     samples.push({
       distKm: dist, x, y,
       elevM: ok ? e : null,
+      elevRangeM: ok ? { min: e - elevPm, max: e + elevPm } : null,
       terrainSlopeDeg: ok ? terrain.slopeDegAt(x, y) : null,
       gradeDeg: null,
       vertexIndex,
@@ -171,7 +207,8 @@ export function profileAlong(terrain, polylineKm, stepKm = Math.min(terrain.cell
     ascentM, descentM,
     outOfBounds,
     stepKm,
-    uncertainty: 'Estimate from about 30 m terrain along straight polyline legs. Ascent and descent sums change with stepKm and with DEM noise, and gaps where samples fall outside the terrain are skipped. Treat totals as indicative.',
+    elevUncertainty: terrain.elevUncertainty ?? null,
+    uncertainty: 'Estimate from about 30 m terrain along straight polyline legs. Ascent and descent sums change with stepKm and with DEM noise, and gaps where samples fall outside the terrain are skipped. Treat totals as indicative. Sample elevations are DEM values that can be 100 m or more low on steep ground; see elevRangeM and elevUncertainty.',
   };
 }
 

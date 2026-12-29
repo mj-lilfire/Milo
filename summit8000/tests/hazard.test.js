@@ -128,13 +128,78 @@ test('fall consequence grows with steepness and the drop below', () => {
   const low = terrainHazardAt(t, FOOT_X - 0.06, 0).fallConsequence; // just above the foot
   assert.ok(low.dropBelowM.max < 60);
   assert.ok(['moderate', 'high'].includes(low.class));
-  assert.equal(terrainHazardAt(t, 0.8, 0).fallConsequence.class, 'low');
-  assert.equal(terrainHazardAt(t, -0.5, 0).fallConsequence.class, 'low');
+  assert.equal(terrainHazardAt(t, 0.8, 0).fallConsequence.class, 'not-indicated');
+  assert.equal(terrainHazardAt(t, -0.5, 0).fallConsequence.class, 'not-indicated');
   // A 60 degree wall: min and max both see the whole drop.
   const wall = synth((x) => 5000 + Math.max(0, Math.min(500, -x * 1000 * tan(60))));
   const w = terrainHazardAt(wall, -0.1, 0).fallConsequence;
   assert.ok(w.dropBelowM.min > 100 && w.dropBelowM.min <= w.dropBelowM.max);
   assert.equal(w.class, 'high');
+});
+
+// A square synthetic terrain with 20 m cells, for crest and cliff-top cases.
+const square = (fn) => synth(fn, { y0: -1, y1: 1, rows: 101 });
+
+test('knife-edge ridge crest is not classed from its zero central-difference slope', () => {
+  // North-south crest at 8000 m with 50 degree flanks on both sides.
+  const t = square((x) => 8000 - Math.abs(x) * 1000 * tan(50));
+  const h = terrainHazardAt(t, 0, 0);
+  assert.ok(h.slopeDeg < 1, 'the central difference cancels on a symmetric crest');
+  const f = h.fallConsequence;
+  assert.equal(f.class, 'very-high');
+  assert.ok(Math.abs(f.steepestDescentDeg - 50) < 1, `steepest descent ${f.steepestDescentDeg}`);
+  assert.ok(f.fallSlopeDeg >= f.steepestDescentDeg);
+  assert.equal(f.traceFrom, 'adjacent-ground');
+  assert.ok(f.dropBelowM.max > 900, `drop ${f.dropBelowM.max}`);
+
+  const sec = hazardAlongRoute(t, [[0, -0.8], [0, 0.8]]).sections[0];
+  assert.equal(sec.fallConsequence.worstClass, 'very-high');
+  assert.equal(sec.fallConsequence.classCounts['not-indicated'], 0);
+  assert.ok(sec.fallConsequence.steepestDescentDeg > 49);
+  assert.ok(sec.fallConsequence.largestDropBelowM.max > 900);
+});
+
+test('conical summit is not classed as benign', () => {
+  const t = square((x, y) => 8000 - Math.hypot(x, y) * 1000 * tan(45));
+  const f = terrainHazardAt(t, 0, 0).fallConsequence;
+  assert.notEqual(f.class, 'not-indicated');
+  assert.ok(f.steepestDescentDeg > 40);
+  assert.ok(f.dropBelowM.max > 300);
+});
+
+test('flat bench near the lip of a cliff picks up the drop; the blind spot is stated', () => {
+  // Flat at 7000 m for x < 0, then a 60 degree, roughly 800 m cliff.
+  const t = square((x) => (x < 0 ? 7000 : 7000 - Math.min(x, 0.46) * 1000 * tan(60)));
+  for (const x of [-0.02, -0.04]) {
+    const h = terrainHazardAt(t, x, 0);
+    assert.ok(h.slopeDeg < 1);
+    assert.equal(h.fallConsequence.class, 'very-high', `bench at ${x}`);
+    assert.ok(h.fallConsequence.dropBelowM.max > 700);
+  }
+  // Beyond the search radius nothing is found; the output must say what that means.
+  const far = terrainHazardAt(t, -0.3, 0).fallConsequence;
+  assert.equal(far.class, 'not-indicated');
+  assert.match(far.uncertainty, /ridge crest, summit or cliff-top bench/);
+  assert.match(far.uncertainty, /not that a fall is harmless/);
+  assert.ok(LIMITS.other.some((l) => /bench or broad crest/.test(l) && /not-indicated/.test(l)));
+  assert.ok(FLAGS.some((f) => /not-indicated/.test(f) && /does not assert/.test(f)));
+});
+
+test('no fall-consequence class is called low or safe', () => {
+  const t = ridge();
+  const res = hazardAlongRoute(t, line, { sections: route.sections });
+  for (const s of res.sections.filter((x) => x.resolved)) {
+    for (const k of Object.keys(s.fallConsequence.classCounts)) assert.ok(!/low|safe|none/.test(k), k);
+  }
+});
+
+test('elevation carries a range and an uncertainty record', () => {
+  const h = terrainHazardAt(ridge(), 0.2, 0);
+  assert.ok(h.elevRangeM.min < h.elevM && h.elevRangeM.max > h.elevM);
+  assert.equal(h.elevUncertainty.verified, false);
+  assert.ok(h.elevUncertainty.plusMinusM > 0);
+  const out = terrainHazardAt(ridge(), 5, 5);
+  assert.equal(out.elevRangeM, null);
 });
 
 test('out-of-bounds point returns nulls and still carries the basis', () => {
@@ -168,7 +233,11 @@ test('hazardAlongRoute aggregates per route section', () => {
 
   assert.equal(back.avalancheSlope.fractionInReleaseBand, 0);
   assert.equal(back.runout.fractionExposed, 0);
-  assert.equal(back.fallConsequence.worstClass, 'low');
+  // The gentle back slope itself is 'not-indicated', but the section ends on the crest
+  // above the 400 m east face, and the crest must not be reported as benign.
+  assert.ok(back.fallConsequence.classCounts['not-indicated'] > 30);
+  assert.equal(back.fallConsequence.worstClass, 'very-high');
+  assert.ok(back.fallConsequence.steepestDescentDeg > 30);
   assert.ok(back.windLoading.fractionWindward > 0.8);
   assert.ok(Math.abs(back.ascentM - 800 * tan(15)) < 2);
 
@@ -240,4 +309,13 @@ test('Everest terrain: hazard layer runs end to end', { skip: haveEverest ? fals
   const res = hazardAlongRoute(t, [[t.x0Km * 0.5, t.y0Km * 0.5], [0, 0]], { windFromDeg: 270, stepKm: 0.1 });
   assert.equal(res.sections.length, 1);
   assert.ok(res.sections[0].samples > 0);
+
+  // The summit and the highest DEM cell sit on the most exposed ground of the massif.
+  const top = t.meta.summit;
+  for (const [x, y] of [[0, 0], [top.demMaxXKm, top.demMaxYKm]]) {
+    const s = terrainHazardAt(t, x, y);
+    assert.notEqual(s.fallConsequence.class, 'not-indicated', `summit area at ${x}, ${y}`);
+    assert.ok(s.elevRangeM.max >= 8849 - 1, 'range reaches the surveyed height');
+    assert.ok(s.elevRangeM.max - s.elevRangeM.min >= 200);
+  }
 });

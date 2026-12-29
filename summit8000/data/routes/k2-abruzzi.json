@@ -97,7 +97,7 @@
         "max": 8611,
         "typical": 8611
       },
-      "positionVerified": true
+      "positionVerified": false
     }
   ],
   "sections": [
@@ -111,11 +111,6 @@
           "type": "rockfall",
           "severity": 3,
           "note": "Rockfall between Advanced Base Camp and Camp 1; both 2025 deaths on the route occurred here. Worse in warm, dry spells"
-        },
-        {
-          "type": "crevasse",
-          "severity": 1,
-          "note": "Base Camp to Advanced Base Camp is a separate 2-3 h glacier leg"
         }
       ],
       "hoursUp": {
@@ -123,7 +118,7 @@
         "max": 9
       },
       "hoursDown": null,
-      "fixedRope": true
+      "fixedRope": null
     },
     {
       "id": "c1-to-c2",
@@ -214,11 +209,6 @@
           "type": "altitude",
           "severity": 3,
           "note": "Above 7,800 m"
-        },
-        {
-          "type": "cold",
-          "severity": 2,
-          "note": "Passed before dawn on a midnight start"
         }
       ],
       "hoursUp": null,
@@ -254,7 +244,7 @@
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": true
+      "fixedRope": null
     }
   ],
   "summitDay": {
@@ -283,14 +273,15 @@
     "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
     "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source",
+    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source, so positionVerified and the peak's coordsVerified stay false",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
-    "gap: Advanced Base Camp has no sourced altitude and is therefore not a waypoint; fixed ropes start there, so the Base Camp to ABC glacier leg is not roped",
+    "gap: Advanced Base Camp has no sourced altitude and is therefore not a waypoint. The notes give Base Camp to ABC as a separate 2-3 h glacier leg with fixed ropes starting at ABC, and state no hazard for that leg; none is recorded here, which means not sourced, not hazard-free",
     "calculation: bc-to-c1 hoursUp merges two sources (5-6 h direct; 2-3 h to ABC plus 4-6 h ABC to C1)",
     "bottleneck-altitude: about 8,200 m (26,900 ft) in one source; the 8,300 m upper bound is an inference in the research notes from camp positions",
-    "fixed-rope: stated as from ABC in sections almost to the summit; true on every section is a simplification",
+    "fixed-rope: stated as from ABC \"in sections, almost to the summit\" by one source and through all high camps to the summit by one operator. fixedRope is null on bc-to-c1 (unroped below ABC, roped above) and on bottleneck-to-summit (sources differ); true on the sections between is a simplification of \"in sections\"",
     "operator-figures: camp altitudes and timings come from commercial operator pages that are mutually inconsistent; attribution of individual numbers is approximate",
     "summit-day-range: 10-16 h, 16-20 h and 16-22 h round trip are quoted by different operators and merged here",
-    "season-2026 [unverified, search extracts only]: no K2 summits reported; heavy July snow then melt-exposed loose rock and high winds"
+    "season-2026 [unverified, search extracts only]: no K2 summits reported; heavy July snow then melt-exposed loose rock and high winds",
+    "gap: the notes give a midnight summit-day start but state no cold hazard for K2; none is recorded, which means not sourced"
   ]
 }
