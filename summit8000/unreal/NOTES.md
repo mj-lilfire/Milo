@@ -30,6 +30,20 @@ Terrain source is now real 8 m data for Everest:
   "Contains modified Copernicus Sentinel data 2025". `Scripts/cloud_sweep.py` renders one view under
   a list of cloud settings. Observed ceiling: convincing from about 10 km and beyond; closer than
   that the 10 m snow map and 8 m terrain show as blob-shaped rock patches and smooth slopes.
+- Engine setup findings (passes 33 to 38): the project had been running at the SM5 feature level.
+  `Config/DefaultEngine.ini` now targets `PCD3D_SM6` with `r.RayTracing=True` and
+  `r.PathTracing=True`; ray tracing reported "not supported by current RHI" until SM6 was set.
+  Nanite also needs SM6, which is the likely reason it drew a reduced fallback mesh earlier
+  (not re-tested since). Path-traced stills: `S8K_PATHTRACE=1 S8K_SAMPLES=128` with
+  `Scripts/render_mrq.py`; it needs `r.RayTracing.Culling=0` (or the 150 km ring is culled to
+  black) and `r.PathTracing.EnableReferenceAtmosphere=1`. Pass 38 is the best frame so far.
+- C++ (compiles; `Source/Summit8000/`): `AS8KSkyController` drives sun position (latitude, day of
+  year, local solar time), exposure, cloud amount, cloud base and depth, and haze, live;
+  `Scripts/apply_sky.py` sets it from `S8K_DAY`, `S8K_TIME`, `S8K_CLOUD`, `S8K_HAZE`.
+  `AS8KFlyPawn` and `AS8KGameMode` give a free-fly camera; `Scripts/setup_game.py` sets the game
+  mode and a PlayerStart at Kala Patthar; `Fly.bat` launches it. A headless run confirmed the
+  pawn spawns; the controls have not been flown by a person. In Git Bash pass the map as
+  `Everest` with `MSYS_NO_PATHCONV=1`, because `/Game/...` is rewritten to a Windows path.
 - `Tools/detail_terrain.py` uses that file when present and then adds NO synthetic detail; it only
   bakes the masks. Without it, it falls back to the synthetic-detail path described below.
 - Tiles for all 14 peaks are downloaded to `Generated/hma/` (git-ignored): 677 Everest, Lhotse,

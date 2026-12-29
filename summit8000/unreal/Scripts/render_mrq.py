@@ -110,7 +110,9 @@ def add_job(queue, shot, seq_path, out_dir):
     job.map = unreal.SoftObjectPath(c.MAP_PATH + "." + c.MAP_PATH.split("/")[-1])
     job.sequence = unreal.SoftObjectPath(seq_path + "." + seq_path.split("/")[-1])
     cfg = job.get_configuration()
-    cfg.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPassBase)
+    path_trace = bool(os.environ.get("S8K_PATHTRACE"))
+    cfg.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPass_PathTracer if path_trace
+                                     else unreal.MoviePipelineDeferredPassBase)
     cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_PNG)
     out = cfg.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
     out.output_directory = unreal.DirectoryPath(out_dir)
@@ -118,8 +120,9 @@ def add_job(queue, shot, seq_path, out_dir):
     out.file_name_format = shot[0]
     out.override_existing_output = False
     aa = cfg.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
-    aa.spatial_sample_count = 1
-    aa.temporal_sample_count = TEMPORAL_SAMPLES
+    # Path tracing accumulates spatial samples on a still; the deferred renderer accumulates temporal ones.
+    aa.spatial_sample_count = TEMPORAL_SAMPLES if path_trace else 1
+    aa.temporal_sample_count = 1 if path_trace else TEMPORAL_SAMPLES
     aa.override_anti_aliasing = True
     aa.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_NONE
     aa.render_warm_up_frames = True
@@ -131,6 +134,11 @@ def add_job(queue, shot, seq_path, out_dir):
         for k, v in (("r.ScreenPercentage", 100.0), ("r.ForceLOD", 0.0), ("r.MotionBlurQuality", 0.0),
                      ("r.VolumetricCloud.ViewRaySampleMaxCount", 768.0), ("r.Shadow.Virtual.SMRT.RayCountDirectional", 16.0)):
             cv.add_or_update_console_variable(k, v)
+        if path_trace:
+            # Keep geometry 150 km away in the ray-traced scene, and use the path tracer's own atmosphere.
+            for k, v in (("r.RayTracing.Culling", 0.0), ("r.PathTracing.EnableReferenceAtmosphere", 1.0),
+                         ("r.PathTracing.MaxBounces", 8.0)):
+                cv.add_or_update_console_variable(k, v)
     except Exception as e:
         log("console variable setting skipped: %s" % e)
 
@@ -173,7 +181,7 @@ def main():
             add_job(queue, shot, make_sequence(shot, cam), state["out"])
         with open(os.path.join(state["out"], "manifest.json"), "w") as f:
             json.dump({"date": datetime.datetime.now().isoformat(timespec="seconds"),
-                       "method": "Movie Render Queue, deferred, %d temporal samples, AA off" % TEMPORAL_SAMPLES,
+                       "method": ("Movie Render Queue, path tracer, %d samples" if os.environ.get("S8K_PATHTRACE") else "Movie Render Queue, deferred, %d temporal samples, AA off") % TEMPORAL_SAMPLES,
                        "lighting": os.environ.get("S8K_LIGHT", "clear_afternoon"),
                        "resolution": RES,
                        "shots": [{"id": s[0], "cameraKmAltM": s[1], "targetKmAltM": s[2], "focalMm": s[3]} for s in SHOTS],
