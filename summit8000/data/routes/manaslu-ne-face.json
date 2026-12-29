@@ -1,0 +1,251 @@
+{
+  "id": "manaslu-ne-face",
+  "peakId": "manaslu",
+  "name": "Northeast Face (Nepal)",
+  "season": {
+    "main": "autumn (post-monsoon)",
+    "summitWindow": null,
+    "notes": "Typical programme 4-6 weeks. Autumn window dates are not sourced (commonly late September to early October, unverified)."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Base Camp",
+      "kind": "basecamp",
+      "lat": 28.5836,
+      "lon": 84.6011,
+      "altM": {
+        "min": 4800,
+        "max": 4800,
+        "typical": 4800
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1",
+      "kind": "camp",
+      "lat": 28.578,
+      "lon": 84.585,
+      "altM": {
+        "min": 5500,
+        "max": 5900,
+        "typical": 5700
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2",
+      "kind": "camp",
+      "lat": 28.572,
+      "lon": 84.575,
+      "altM": {
+        "min": 6250,
+        "max": 6400,
+        "typical": 6300
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3",
+      "kind": "camp",
+      "lat": 28.566,
+      "lon": 84.568,
+      "altM": {
+        "min": 6800,
+        "max": 6800,
+        "typical": 6800
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c4",
+      "name": "Camp 4 (shoulder below the summit ridge)",
+      "kind": "camp",
+      "lat": 28.557,
+      "lon": 84.562,
+      "altM": {
+        "min": 7400,
+        "max": 7500,
+        "typical": 7450
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit (true summit)",
+      "kind": "summit",
+      "lat": 28.5497,
+      "lon": 84.5597,
+      "altM": {
+        "min": 8156,
+        "max": 8163,
+        "typical": 8163
+      },
+      "positionVerified": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-c1",
+      "name": "Base Camp to Camp 1",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [
+        {
+          "type": "crevasse",
+          "severity": 1,
+          "note": "Moraine, then glacier with early crevasses"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c1-to-c2",
+      "name": "Camp 1 to Camp 2 (serac zone)",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "serac",
+          "severity": 3,
+          "note": "Technical crux: steep climbing through serac zones on fixed ropes"
+        },
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Avalanche-exposed after heavy snow; the whole C1-C3 section is avalanche-prone"
+        },
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Crevassed sections on fixed lines"
+        }
+      ],
+      "hoursUp": {
+        "min": 4,
+        "max": 6
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c2-to-c3",
+      "name": "Camp 2 to Camp 3",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "The whole C1-C3 section is avalanche-prone; a camp near 6,500 m was hit in 1972"
+        }
+      ],
+      "hoursUp": {
+        "min": 3,
+        "max": 4
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c3-to-c4",
+      "name": "Camp 3 to Camp 4",
+      "from": "c3",
+      "to": "c4",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "A 2012 serac release above Camp 3 triggered an avalanche with debris down to about 6,300 m; a 2022 avalanche struck below Camp 4"
+        },
+        {
+          "type": "serac",
+          "severity": 3,
+          "note": "The route crosses the face past seracs to the shoulder"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Steep, long slopes"
+        }
+      ],
+      "hoursUp": {
+        "min": 4,
+        "max": 7
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c4-to-summit",
+      "name": "Camp 4 to true summit",
+      "from": "c4",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 7,400 m"
+        },
+        {
+          "type": "exposure",
+          "severity": 2,
+          "note": "Exposed final ridge to the true summit; a 2021 variation avoids it"
+        },
+        {
+          "type": "crowding",
+          "severity": 2,
+          "note": "Crowding concerns raised in recent seasons"
+        }
+      ],
+      "hoursUp": {
+        "min": 4,
+        "max": 8
+      },
+      "hoursDown": {
+        "min": 2,
+        "max": 4
+      },
+      "fixedRope": null
+    }
+  ],
+  "summitDay": {
+    "typicalStart": null,
+    "hoursRoundTrip": {
+      "min": 6,
+      "max": 12
+    },
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": "Generally from the highest camp and on summit day; operators budget 2-3 four-litre cylinders per member; one recommends oxygen for sleeping at Camp 3 and the climb to Camp 4."
+  },
+  "sources": [
+    "https://highlandexpeditions.com/package/manaslu-expedition/",
+    "https://explorersweb.com/manaslu-a-climbers-guide/",
+    "https://adventureconsultants.com/files/Trip-Notes-Himalaya/Manaslu-Expedition-Trip-Notes.pdf",
+    "https://www.mountain-forecast.com/peaks/Manaslu/climbing-notes",
+    "https://project-himalaya.com/2010-2000/8000m-manaslu.html",
+    "https://www.alanarnette.com/climbs/manaslufaq.php",
+    "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+    "https://www.guinnessworldrecords.com/news/2023/9/reclassifying-the-8000ers-758542"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
+    "summit-coords: the only sourced value in the notes is 28.55 N, 84.57 E (two decimals, roughly 1 km resolution); the higher-precision summit position used here is from general knowledge and is marked unverified",
+    "elevation-disagreement: 8,163 m is the commonly quoted height (not confirmed against an authoritative source); one operator document gives 8,156 m",
+    "true-summit: the true summit was often missed before 2021; older tracks may end at a foresummit",
+    "calculation: summitDay.hoursRoundTrip is the sum of the sourced C4-summit ascent (4-8 h) and descent to C4 (2-4 h); it is not a quoted figure",
+    "fixed-rope: fixed lines are stated from Camp 1 upward on steeper and crevassed sections; extent above Camp 4 and below Camp 1 not sourced",
+    "season-2026 [unverified, search extracts only]: a serac-triggered slab avalanche reportedly hit a camp in autumn 2026 and the season was cut short; reports of the toll conflict",
+    "c1/c2 typical altitudes are placeholders within the sourced ranges"
+  ]
+}

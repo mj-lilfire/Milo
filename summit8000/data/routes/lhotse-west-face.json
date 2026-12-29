@@ -1,0 +1,227 @@
+{
+  "id": "lhotse-west-face",
+  "peakId": "lhotse",
+  "name": "West Face / Lhotse (Reiss) Couloir (Nepal)",
+  "season": {
+    "main": "spring (pre-monsoon)",
+    "summitWindow": null,
+    "notes": "Shares the Everest South Col route and season as far as the Lhotse Face; no Lhotse-specific window dates sourced."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Everest Base Camp (south)",
+      "kind": "basecamp",
+      "lat": 28.0026,
+      "lon": 86.8528,
+      "altM": {
+        "min": 5364,
+        "max": 5364,
+        "typical": 5364
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1 (top of Khumbu Icefall)",
+      "kind": "camp",
+      "lat": 27.9865,
+      "lon": 86.8767,
+      "altM": {
+        "min": 6065,
+        "max": 6065,
+        "typical": 6065
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2 (Western Cwm, Advanced Base Camp)",
+      "kind": "camp",
+      "lat": 27.9803,
+      "lon": 86.903,
+      "altM": {
+        "min": 6400,
+        "max": 6400,
+        "typical": 6400
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3 (Lhotse Face)",
+      "kind": "camp",
+      "lat": 27.9693,
+      "lon": 86.9188,
+      "altM": {
+        "min": 7162,
+        "max": 7400,
+        "typical": 7200
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c4",
+      "name": "Camp 4 (below the couloir)",
+      "kind": "camp",
+      "lat": 27.9665,
+      "lon": 86.9285,
+      "altM": {
+        "min": 7800,
+        "max": 8000,
+        "typical": 7900
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 27.9617,
+      "lon": 86.9333,
+      "altM": {
+        "min": 8516,
+        "max": 8516,
+        "typical": 8516
+      },
+      "positionVerified": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "khumbu-icefall",
+      "name": "Khumbu Icefall",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [
+        {
+          "type": "icefall",
+          "severity": 3,
+          "note": "Widely considered the most hazardous stretch of the route; the glacier moves roughly 1 m per day"
+        },
+        {
+          "type": "serac",
+          "severity": 3,
+          "note": "Serac collapse in the icefall; teams leave base camp around 4-5 am to be through before the ice warms"
+        },
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Crevassed, moving icefall terrain"
+        }
+      ],
+      "hoursUp": {
+        "min": 4,
+        "max": 8
+      },
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "western-cwm",
+      "name": "Western Cwm",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "lhotse-face-lower",
+      "name": "Lower Lhotse Face",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Lhotse Face: steep, hard ice"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c3-to-c4",
+      "name": "Lhotse Face to Camp 4",
+      "from": "c3",
+      "to": "c4",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Steep, hard ice on the Lhotse Face"
+        },
+        {
+          "type": "altitude",
+          "severity": 2,
+          "note": "Last camp at roughly 7,800-8,000 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "lhotse-couloir",
+      "name": "Lhotse (Reiss) Couloir",
+      "from": "c4",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "rockfall",
+          "severity": 3,
+          "note": "Characteristic hazard of the couloir; reported as intense in a dry season, reduced by fresh snow"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Couloir about 600 m long; one uncorroborated report describes ~50 degree ice with mixed ground; a short rock section appears in dry years"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,000 m"
+        }
+      ],
+      "hoursUp": {
+        "min": 6,
+        "max": 8
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    }
+  ],
+  "summitDay": {
+    "typicalStart": null,
+    "hoursRoundTrip": null,
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": null
+  },
+  "sources": [
+    "https://issuu.com/adventureconsultants/docs/lhotse_expedition/10",
+    "https://mountainfyi.com/report/lhotse-normal-route-may-2022",
+    "https://explorersweb.com/one-more-summit-day-on-everest-no-luck-on-lhotse/",
+    "https://www.inalto.org/en/points-of-interest/lhotse",
+    "https://explorersweb.com/everest-from-base-camp-to-summit/"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "summit-coords-recall: summit lat/lon is a commonly published value recalled without a source in this research session (routes_nepal_tibet.md s1 Gaps); check against an authoritative list",
+    "altitude-recall: Everest south base camp altitude (~5,364 m) is a commonly quoted value not returned with a source (routes_nepal_tibet.md s1 Gaps)",
+    "season-2026 [unverified, search extracts only]: a blocking serac reportedly delayed the Khumbu Icefall route by about 19 days, opening around 28-29 April 2026, with continuing risk reported in the serac section; icefall geometry changes every season",
+    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
+    "elevation-unconfirmed: Lhotse summit elevation 8,516 m is the commonly quoted value, not confirmed against an authoritative source (routes_nepal_tibet.md s1 Gaps)",
+    "divergence-disagreement: sources disagree on where the route leaves the Everest line (at Camp 3, at the Yellow Band above it, or just below the South Col)",
+    "ambiguous-timing: 'summit push from C4 roughly 6-8 h' is stored as hoursUp; the extract does not say whether it is one-way or round trip",
+    "c4-typical-placeholder: Camp 4 typical altitude is the midpoint of the sourced 7,800-8,000 m range",
+    "gap: oxygen practice, summit-day start and camp-to-camp times not sourced for Lhotse",
+    "gap: no sourced hazard detail for section(s): western-cwm; an empty hazard list means not sourced, not hazard-free"
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "id": "dhaulagiri-ne-ridge",
+  "peakId": "dhaulagiri",
+  "name": "Northeast Ridge (Nepal)",
+  "season": {
+    "main": "spring (pre-monsoon)",
+    "summitWindow": "May (from the notes' cross-peak calendar inference; no dated window sourced)",
+    "notes": "3-4 high camps are used; this dataset carries the three with sourced altitudes."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Base Camp",
+      "kind": "basecamp",
+      "lat": 28.742,
+      "lon": 83.505,
+      "altM": {
+        "min": 4700,
+        "max": 4750,
+        "typical": 4700
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1 (near the Northeast Col)",
+      "kind": "camp",
+      "lat": 28.724,
+      "lon": 83.527,
+      "altM": {
+        "min": 5900,
+        "max": 5900,
+        "typical": 5900
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2",
+      "kind": "camp",
+      "lat": 28.715,
+      "lon": 83.515,
+      "altM": {
+        "min": 6500,
+        "max": 6500,
+        "typical": 6500
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3 (junction of NE and East ridges)",
+      "kind": "camp",
+      "lat": 28.706,
+      "lon": 83.502,
+      "altM": {
+        "min": 7250,
+        "max": 7400,
+        "typical": 7250
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 28.6983,
+      "lon": 83.4875,
+      "altM": {
+        "min": 8167,
+        "max": 8167,
+        "typical": 8167
+      },
+      "positionVerified": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-c1",
+      "name": "Base Camp to Camp 1",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Open crevasses"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Technical passages with rock sections"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c1-to-c2",
+      "name": "Camp 1 to Camp 2",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "A tent on the Northeast Ridge was hit by a fatal avalanche in 1998"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c2-to-c3",
+      "name": "Camp 2 to Camp 3",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Avalanche hazard is highest above Camp 2"
+        },
+        {
+          "type": "altitude",
+          "severity": 2,
+          "note": "Above 6,500 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c3-to-summit",
+      "name": "Camp 3 to summit (traverse and couloir)",
+      "from": "c3",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Long traverse on a steep face below the summit area (icefield about 500-600 m long); avalanche hazard is highest here and above Camp 2"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "About 45 degree couloir up to the summit ridge"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 7,400 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    }
+  ],
+  "summitDay": {
+    "typicalStart": "midnight",
+    "hoursRoundTrip": {
+      "min": 7,
+      "max": 14
+    },
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": null
+  },
+  "sources": [
+    "https://explorersweb.com/dhaulagiri-climbing-guide/",
+    "https://8kexpeditions.com/package/dhaulagiri-expedition-8167-m-7th-highest-mountain",
+    "https://adventureconsultants.com/files/Trip-Notes-Himalaya/Dhaulagiri-Trip-Notes.pdf",
+    "https://himalayan-database.climbing-history.org/expedition/DHA199306/1999"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "summit-coords-recall: summit lat/lon is a commonly published value recalled without a source in this research session (routes_nepal_tibet.md s1 Gaps); check against an authoritative list",
+    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
+    "ambiguous-timing: summit day 'from high camp' is 7-10 h in favourable conditions per one operator and 8-14 h per another; the extracts do not say whether these are ascent-only or round trip, and the two are merged into one range here",
+    "true-summit: research published via 8000ers.com found the true summit of Dhaulagiri I was often missed; older tracks may end short",
+    "gap: oxygen practice, camp-to-camp times, fixed-rope extent and lower-route feature altitudes not sourced"
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "id": "k2-abruzzi",
+  "peakId": "k2",
+  "name": "Abruzzi Spur (Southeast Ridge)",
+  "season": {
+    "main": "summer",
+    "summitWindow": "about 20 July to 10-15 August; short and poorly forecast",
+    "notes": "Expedition length 60-75 days; two or three acclimatisation rotations; summit push about 4-6 days base camp to base camp. Seasons with no summits occur."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Base Camp (Godwin-Austen Glacier)",
+      "kind": "basecamp",
+      "lat": 35.8347,
+      "lon": 76.5086,
+      "altM": {
+        "min": 5150,
+        "max": 5150,
+        "typical": 5150
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1",
+      "kind": "camp",
+      "lat": 35.862,
+      "lon": 76.531,
+      "altM": {
+        "min": 6050,
+        "max": 6100,
+        "typical": 6050
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2 (above House's Chimney)",
+      "kind": "camp",
+      "lat": 35.868,
+      "lon": 76.527,
+      "altM": {
+        "min": 6570,
+        "max": 6700,
+        "typical": 6700
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3 (top of the Black Pyramid)",
+      "kind": "camp",
+      "lat": 35.873,
+      "lon": 76.523,
+      "altM": {
+        "min": 7200,
+        "max": 7350,
+        "typical": 7300
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c4",
+      "name": "Camp 4 (the Shoulder)",
+      "kind": "camp",
+      "lat": 35.877,
+      "lon": 76.519,
+      "altM": {
+        "min": 7600,
+        "max": 7800,
+        "typical": 7800
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "bottleneck",
+      "name": "The Bottleneck",
+      "kind": "feature",
+      "lat": 35.8802,
+      "lon": 76.5155,
+      "altM": {
+        "min": 8200,
+        "max": 8300,
+        "typical": 8200
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 35.8825,
+      "lon": 76.5133,
+      "altM": {
+        "min": 8611,
+        "max": 8611,
+        "typical": 8611
+      },
+      "positionVerified": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-c1",
+      "name": "Base Camp to Camp 1 (via Advanced Base Camp)",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [
+        {
+          "type": "rockfall",
+          "severity": 3,
+          "note": "Rockfall between Advanced Base Camp and Camp 1; both 2025 deaths on the route occurred here. Worse in warm, dry spells"
+        },
+        {
+          "type": "crevasse",
+          "severity": 1,
+          "note": "Base Camp to Advanced Base Camp is a separate 2-3 h glacier leg"
+        }
+      ],
+      "hoursUp": {
+        "min": 5,
+        "max": 9
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c1-to-c2",
+      "name": "Camp 1 to Camp 2 (House's Chimney)",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "rockfall",
+          "severity": 2,
+          "note": "Rockfall is notable at House's Chimney"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "House's Chimney: about 30 m near-vertical crack just below Camp 2, rated about 5.6"
+        }
+      ],
+      "hoursUp": {
+        "min": 4,
+        "max": 5
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "black-pyramid",
+      "name": "Camp 2 to Camp 3 (Black Pyramid)",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [
+        {
+          "type": "rockfall",
+          "severity": 2,
+          "note": "Rockfall is notable on the Black Pyramid"
+        },
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "Steep rock-and-ice buttress, the main sustained technical section"
+        }
+      ],
+      "hoursUp": {
+        "min": 5,
+        "max": 6
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c3-to-c4",
+      "name": "Camp 3 to the Shoulder",
+      "from": "c3",
+      "to": "c4",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Avalanche risk is highest on the slopes below the Shoulder"
+        },
+        {
+          "type": "altitude",
+          "severity": 2,
+          "note": "Above 7,300 m; most climbers now use oxygen above Camp 3"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c4-to-bottleneck",
+      "name": "Shoulder to the Bottleneck",
+      "from": "c4",
+      "to": "bottleneck",
+      "hazards": [
+        {
+          "type": "serac",
+          "severity": 3,
+          "note": "Couloir overhung by unstable seracs; a 2008 serac avalanche here destroyed the fixed lines and stranded climbers above"
+        },
+        {
+          "type": "crowding",
+          "severity": 3,
+          "note": "Queueing in the Bottleneck lengthens serac exposure (2022)"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 7,800 m"
+        },
+        {
+          "type": "cold",
+          "severity": 2,
+          "note": "Passed before dawn on a midnight start"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "bottleneck-to-summit",
+      "name": "Bottleneck, serac traverse and summit slopes",
+      "from": "bottleneck",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "serac",
+          "severity": 3,
+          "note": "Traverse beneath the serac immediately above the Bottleneck"
+        },
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "Falls and stranded descents concentrate at and near the Bottleneck"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,200 m; deaths on descent after late or exhausted summits recur"
+        },
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Long day above the top camp"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    }
+  ],
+  "summitDay": {
+    "typicalStart": "midnight to 01:00 from Camp 4, timed to pass the Bottleneck before dawn",
+    "hoursRoundTrip": {
+      "min": 10,
+      "max": 22
+    },
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": "Not mandatory; most climbers now use supplemental oxygen above Camp 3; one operator recommends about eight 4-litre bottles per climber for the expedition."
+  },
+  "sources": [
+    "https://chogoriadventure.com/blog/climbing-k2/",
+    "https://summitpost.org/the-abruzzi-spur-south-east-ridge/159540",
+    "https://www.alanarnette.com/2020/12/23/k2-winter-on-the-abruzzi/",
+    "https://en.wikipedia.org/wiki/Bottleneck_(K2)",
+    "https://en.wikipedia.org/wiki/House%27s_Chimney",
+    "https://www.expedreview.com/region/karakoram/k2/guide",
+    "https://everest.pe/k2-expedition-8611m/",
+    "https://marveltreks.com/how-many-days-does-it-take-to-climb-k2/",
+    "https://www.wikiwand.com/en/K2"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source",
+    "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
+    "gap: Advanced Base Camp has no sourced altitude and is therefore not a waypoint; fixed ropes start there, so the Base Camp to ABC glacier leg is not roped",
+    "calculation: bc-to-c1 hoursUp merges two sources (5-6 h direct; 2-3 h to ABC plus 4-6 h ABC to C1)",
+    "bottleneck-altitude: about 8,200 m (26,900 ft) in one source; the 8,300 m upper bound is an inference in the research notes from camp positions",
+    "fixed-rope: stated as from ABC in sections almost to the summit; true on every section is a simplification",
+    "operator-figures: camp altitudes and timings come from commercial operator pages that are mutually inconsistent; attribution of individual numbers is approximate",
+    "summit-day-range: 10-16 h, 16-20 h and 16-22 h round trip are quoted by different operators and merged here",
+    "season-2026 [unverified, search extracts only]: no K2 summits reported; heavy July snow then melt-exposed loose rock and high winds"
+  ]
+}

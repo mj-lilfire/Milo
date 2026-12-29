@@ -1,0 +1,251 @@
+{
+  "id": "makalu-nw-ridge",
+  "peakId": "makalu",
+  "name": "Makalu La / Northwest Ridge (French Route) (Nepal)",
+  "season": {
+    "main": "spring (pre-monsoon)",
+    "summitWindow": "May (from the notes' cross-peak calendar inference; no dated window sourced)",
+    "notes": "One operator runs a 35-day itinerary. In 2025 almost no team slept at Camp 3."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Base Camp",
+      "kind": "basecamp",
+      "lat": 27.835,
+      "lon": 87.085,
+      "altM": {
+        "min": 4850,
+        "max": 4850,
+        "typical": 4850
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "abc",
+      "name": "Advanced Base Camp",
+      "kind": "camp",
+      "lat": 27.877,
+      "lon": 87.052,
+      "altM": {
+        "min": 5650,
+        "max": 5650,
+        "typical": 5650
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1",
+      "kind": "camp",
+      "lat": 27.888,
+      "lon": 87.062,
+      "altM": {
+        "min": 6150,
+        "max": 6150,
+        "typical": 6150
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2",
+      "kind": "camp",
+      "lat": 27.897,
+      "lon": 87.068,
+      "altM": {
+        "min": 6550,
+        "max": 6550,
+        "typical": 6550
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3 (Makalu La)",
+      "kind": "camp",
+      "lat": 27.903,
+      "lon": 87.073,
+      "altM": {
+        "min": 7400,
+        "max": 7450,
+        "typical": 7400
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c4",
+      "name": "Camp 4",
+      "kind": "camp",
+      "lat": 27.9,
+      "lon": 87.079,
+      "altM": {
+        "min": 7600,
+        "max": 7700,
+        "typical": 7600
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "french-couloir",
+      "name": "Foot of the French Couloir",
+      "kind": "feature",
+      "lat": 27.895,
+      "lon": 87.084,
+      "altM": {
+        "min": 7900,
+        "max": 8200,
+        "typical": 7900
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 27.8897,
+      "lon": 87.0886,
+      "altM": {
+        "min": 8485,
+        "max": 8485,
+        "typical": 8485
+      },
+      "positionVerified": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-abc",
+      "name": "Base Camp to Advanced Base Camp",
+      "from": "bc",
+      "to": "abc",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "abc-to-c1",
+      "name": "Advanced Base Camp to Camp 1",
+      "from": "abc",
+      "to": "c1",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c1-to-c2",
+      "name": "Camp 1 to Camp 2",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c2-to-c3",
+      "name": "Camp 2 to Makalu La",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 2,
+          "note": "Climb to the 7,400 m col; one operator uses oxygen above 7,000 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c3-to-c4",
+      "name": "Makalu La to Camp 4",
+      "from": "c3",
+      "to": "c4",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 2,
+          "note": "Above 7,400 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c4-to-couloir",
+      "name": "Camp 4 to the French Couloir",
+      "from": "c4",
+      "to": "french-couloir",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Approaching 8,000 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "french-couloir-to-summit",
+      "name": "French Couloir and summit ridge",
+      "from": "french-couloir",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "Mixed rock and ice with some difficult sections up to the summit ridge; fixed rope is reported to end partway up the couloir in some seasons"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Technical ground above 8,000 m"
+        },
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Summit ridge"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    }
+  ],
+  "summitDay": {
+    "typicalStart": "before midnight from Camp 3 (single example)",
+    "hoursRoundTrip": null,
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": "One operator (2026): oxygen above 7,000 m, started from Camp 2 on the summit push, high-flow oxygen sleeping at Camp 3."
+  },
+  "sources": [
+    "https://explorersweb.com/makalu-a-climbers-guide/",
+    "https://himalayan-database.climbing-history.org/expedition/MAKA16101/2016",
+    "https://himalayan-database.climbing-history.org/expedition/MAKA22102/2022",
+    "https://explorersweb.com/makalu-summits-2/",
+    "https://alpenglowexpeditions.com/wp-content/uploads/2026/03/Makalu-Trip-Packet-2026.pdf.pdf",
+    "https://jmilne.org/mntn/Nepal01/Nepal01c.html"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "summit-coords-recall: summit lat/lon is a commonly published value recalled without a source in this research session (routes_nepal_tibet.md s1 Gaps); check against an authoritative list",
+    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
+    "couloir-altitude-disagreement: the foot of the French Couloir is put at 7,900 m by one account and about 8,200 m by another",
+    "fixed-rope: one operator states fixed ropes 'throughout' (encoded as true from ABC upward); a 2022 expedition record says the rope ended before the top of the French Couloir, so that section is null",
+    "single-example: one team left Camp 3 (7,450 m) before midnight and summited at 9:10 am, about 9-10 h up; not encoded as hours because it spans several sections and is one data point",
+    "route-naming: most sources say northwest ridge; one describes the 1955 line as north face and northeast ridge via the Makalu La",
+    "gap: camp-to-camp times and sourced accident locations not found for Makalu; lower sections have no sourced hazard detail",
+    "gap: no sourced hazard detail for section(s): bc-to-abc, abc-to-c1, c1-to-c2; an empty hazard list means not sourced, not hazard-free"
+  ]
+}

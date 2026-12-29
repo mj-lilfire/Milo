@@ -1,0 +1,371 @@
+{
+  "id": "everest-north-col",
+  "peakId": "everest",
+  "name": "North Col / Northeast Ridge (Tibet)",
+  "season": {
+    "main": "spring (pre-monsoon)",
+    "summitWindow": null,
+    "notes": "No north-side-specific window dates sourced; the south-side window is mid to late May."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Base Camp (Rongbuk)",
+      "kind": "basecamp",
+      "lat": 28.1415,
+      "lon": 86.8515,
+      "altM": {
+        "min": 5180,
+        "max": 5180,
+        "typical": 5180
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "interim",
+      "name": "Interim Camp",
+      "kind": "camp",
+      "lat": 28.075,
+      "lon": 86.925,
+      "altM": {
+        "min": 6190,
+        "max": 6190,
+        "typical": 6190
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "abc",
+      "name": "Advanced Base Camp",
+      "kind": "camp",
+      "lat": 28.025,
+      "lon": 86.945,
+      "altM": {
+        "min": 6490,
+        "max": 6490,
+        "typical": 6490
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1 (North Col)",
+      "kind": "camp",
+      "lat": 28.016,
+      "lon": 86.9306,
+      "altM": {
+        "min": 7010,
+        "max": 7010,
+        "typical": 7010
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2 (north ridge)",
+      "kind": "camp",
+      "lat": 28.008,
+      "lon": 86.935,
+      "altM": {
+        "min": 7545,
+        "max": 7800,
+        "typical": 7700
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3 (final camp)",
+      "kind": "camp",
+      "lat": 27.9965,
+      "lon": 86.9365,
+      "altM": {
+        "min": 8200,
+        "max": 8300,
+        "typical": 8300
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "first-step",
+      "name": "First Step",
+      "kind": "feature",
+      "lat": 27.992,
+      "lon": 86.936,
+      "altM": {
+        "min": 8500,
+        "max": 8500,
+        "typical": 8500
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "second-step",
+      "name": "Second Step",
+      "kind": "feature",
+      "lat": 27.9905,
+      "lon": 86.9325,
+      "altM": {
+        "min": 8577,
+        "max": 8577,
+        "typical": 8577
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "third-step",
+      "name": "Third Step",
+      "kind": "feature",
+      "lat": 27.9893,
+      "lon": 86.929,
+      "altM": {
+        "min": 8690,
+        "max": 8690,
+        "typical": 8690
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 27.9881,
+      "lon": 86.925,
+      "altM": {
+        "min": 8848.86,
+        "max": 8848.86,
+        "typical": 8848.86
+      },
+      "positionVerified": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-interim",
+      "name": "Base Camp to Interim Camp",
+      "from": "bc",
+      "to": "interim",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "interim-to-abc",
+      "name": "Interim Camp to Advanced Base Camp",
+      "from": "interim",
+      "to": "abc",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "abc-to-north-col",
+      "name": "Advanced Base Camp to North Col",
+      "from": "abc",
+      "to": "c1",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "north-col-to-c2",
+      "name": "North Col to Camp 2",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "wind",
+          "severity": 3,
+          "note": "Wind is a signature hazard of the north side"
+        },
+        {
+          "type": "cold",
+          "severity": 3,
+          "note": "Cold is a signature hazard of the north side"
+        }
+      ],
+      "hoursUp": {
+        "min": 5,
+        "max": 5
+      },
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c2-to-c3",
+      "name": "Camp 2 to Camp 3",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [
+        {
+          "type": "wind",
+          "severity": 3,
+          "note": "Exposed rocky ridge"
+        },
+        {
+          "type": "cold",
+          "severity": 3,
+          "note": "Cold"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Final camp at 8,200-8,300 m, higher than the south side top camp"
+        }
+      ],
+      "hoursUp": {
+        "min": 4,
+        "max": 8
+      },
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c3-to-first-step",
+      "name": "Camp 3 to First Step",
+      "from": "c3",
+      "to": "first-step",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,300 m"
+        },
+        {
+          "type": "wind",
+          "severity": 3,
+          "note": "Northeast Ridge"
+        },
+        {
+          "type": "cold",
+          "severity": 3,
+          "note": "Cold"
+        }
+      ],
+      "hoursUp": {
+        "min": 1,
+        "max": 2
+      },
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "first-to-second-step",
+      "name": "First Step to Second Step",
+      "from": "first-step",
+      "to": "second-step",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "Rock steps are the main difficulty; the Second Step is the hardest of the three"
+        },
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Ridge above 8,500 m"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,500 m"
+        }
+      ],
+      "hoursUp": {
+        "min": 1,
+        "max": 2
+      },
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "second-to-third-step",
+      "name": "Second Step to Third Step",
+      "from": "second-step",
+      "to": "third-step",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Rock step"
+        },
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Ridge above 8,500 m"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,500 m"
+        }
+      ],
+      "hoursUp": {
+        "min": 1,
+        "max": 2
+      },
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "third-step-to-summit",
+      "name": "Third Step, summit pyramid and final section",
+      "from": "third-step",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,690 m"
+        },
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Summit pyramid"
+        }
+      ],
+      "hoursUp": {
+        "min": 3,
+        "max": 3
+      },
+      "hoursDown": null,
+      "fixedRope": null
+    }
+  ],
+  "summitDay": {
+    "typicalStart": null,
+    "hoursRoundTrip": {
+      "min": 13,
+      "max": 17
+    },
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": null
+  },
+  "sources": [
+    "https://www.alanarnette.com/everest/everestnorthroutes.php",
+    "https://alpenglowexpeditions.com/expeditions/mount-everest-north-side-rapid-ascent/",
+    "https://alpenglowexpeditions.com/wp-content/uploads/2025/01/Everest-Trip-Packet-2026.pdf",
+    "https://explorersweb.com/everest-north-side-climbers-guide/",
+    "https://explorersweb.com/no-everest-north-side-cho-oyu-or-shisha-pangma-this-spring/"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "point-estimates: where a source gave a single figure, hours are stored with min equal to max; this does not mean the value is precise",
+    "summit-coords-recall: summit lat/lon is a commonly published value recalled without a source in this research session (routes_nepal_tibet.md s1 Gaps); check against an authoritative list",
+    "access-2026 [unverified, search extracts only]: Tibet side reported closed to foreign teams for spring and autumn 2026 with no official statement found; status has changed season by season and needs a dated check",
+    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
+    "c2-altitude-disagreement: Camp 2 is 7,545 m in one source and 7,800 m in another; the typical value is a midpoint placeholder, not a sourced figure",
+    "calculation: summitDay.hoursRoundTrip is summed here from Arnette segment times (three step segments of 1-2 h, pyramid 2 h, final 1 h, return to C3 7-8 h); it is not a quoted figure",
+    "c2-to-c3 hours: about 8 h without oxygen, about 4 h with (ExplorersWeb)",
+    "gap: oxygen practice not sourced as typical use; a regulator document banning climbing without oxygen above 7,000 m is reported second-hand only [unverified]",
+    "gap: no sourced accident-location data, hazards below the North Col, summit-day start time or fixed-rope extent for this route",
+    "gap: no sourced hazard detail for section(s): bc-to-interim, interim-to-abc, abc-to-north-col; an empty hazard list means not sourced, not hazard-free"
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "id": "gasherbrum-i-japanese-couloir",
+  "peakId": "gasherbrum-i",
+  "name": "Japanese Couloir (Northwest Face)",
+  "season": {
+    "main": "summer",
+    "summitWindow": "late July to mid August (Baltoro window; no Gasherbrum I-specific dates sourced)",
+    "notes": "Three altitude camps normally needed."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Gasherbrum Base Camp (shared)",
+      "kind": "basecamp",
+      "lat": 35.696,
+      "lon": 76.648,
+      "altM": {
+        "min": 5100,
+        "max": 5300,
+        "typical": 5100
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1 (shared, upper South Gasherbrum Glacier)",
+      "kind": "camp",
+      "lat": 35.738,
+      "lon": 76.662,
+      "altM": {
+        "min": 5900,
+        "max": 5950,
+        "typical": 5900
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2 (below the Gasherbrum La)",
+      "kind": "camp",
+      "lat": 35.74,
+      "lon": 76.684,
+      "altM": {
+        "min": 6400,
+        "max": 6600,
+        "typical": 6450
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3 (top of the Japanese Couloir)",
+      "kind": "camp",
+      "lat": 35.732,
+      "lon": 76.692,
+      "altM": {
+        "min": 7000,
+        "max": 7500,
+        "typical": 7100
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 35.7242,
+      "lon": 76.6967,
+      "altM": {
+        "min": 8068,
+        "max": 8080,
+        "typical": 8080
+      },
+      "positionVerified": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "gasherbrum-icefall",
+      "name": "Base Camp to Camp 1 (icefall and South Gasherbrum Glacier)",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [
+        {
+          "type": "icefall",
+          "severity": 2,
+          "note": "Icefall outside base camp, route maintained jointly by the expeditions (described as a 'small icefall')"
+        },
+        {
+          "type": "crevasse",
+          "severity": 3,
+          "note": "Crevasses in the icefall and on the glacier above it; a roped crevasse fall just above the icefall was reported in winter 2020"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c1-to-c2",
+      "name": "Camp 1 to Camp 2 (towards the Gasherbrum La)",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Crevassed glacial slopes lead to the Gasherbrum La"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "japanese-couloir",
+      "name": "Camp 2 to Camp 3 (Japanese Couloir)",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "50-55 degree snow and ice with mixed sections, sustained climbing on fixed ropes; a fatal fall in the couloir after a summit attempt is recorded"
+        },
+        {
+          "type": "altitude",
+          "severity": 2,
+          "note": "Above 6,500 m"
+        }
+      ],
+      "hoursUp": {
+        "min": 5,
+        "max": 6
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c3-to-summit",
+      "name": "Camp 3 to summit",
+      "from": "c3",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Summit day described as long and exposed"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 7,000 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    }
+  ],
+  "summitDay": {
+    "typicalStart": "usually before midnight",
+    "hoursRoundTrip": null,
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": null
+  },
+  "sources": [
+    "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+    "https://www.expeditions-unlimited.com/en/expeditions/climb-gasherbrum-i-8080-meters-pakistan",
+    "https://www.gowithguide.pk/mountaineering/8000m/gasherbrum-i/",
+    "https://www.expedreview.com/region/karakoram/gasherbrum-i/guide",
+    "https://sevensummittreks.com/page/mt-gasherbrum-i-expedition-8080m.html",
+    "https://wikiwand.com/en/articles/List_of_highest_mountains_on_Earth"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source",
+    "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
+    "shared-nodes: Base Camp, the icefall and Camp 1 are shared between the Gasherbrum I and II routes (same waypoint ids and positions in both files)",
+    "max-only-timing: the first icefall crossing is about 7 h and faster once acclimatised; no lower figure is sourced, so hoursUp is null",
+    "c3-altitude-spread: Camp 3 is quoted at 7,000, 7,100, 7,200 and 7,500 m; the quoted ~700 m couloir height is consistent only with the higher figures",
+    "c2-altitude: operators give 6,400-6,500 m; the Gasherbrum La reference point is about 6,600 m, about 1 h beyond the camp",
+    "elevation-variant: 8,080 m in most lists; one news source gives 8,068 m",
+    "base-camp-altitude: about 5,100 m, or 5,300 m per one source",
+    "gap: oxygen practice, summit-day duration and death statistics not found for Gasherbrum I",
+    "season-2026 [unverified, search extracts only]: no Gasherbrum I summits reported all season"
+  ]
+}

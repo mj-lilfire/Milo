@@ -1,0 +1,177 @@
+{
+  "id": "cho-oyu-nw-ridge",
+  "peakId": "cho-oyu",
+  "name": "Northwest Ridge / West Face (Tibet)",
+  "season": {
+    "main": "autumn (post-monsoon), per the notes' calendar inference",
+    "summitWindow": null,
+    "notes": "Commercial itineraries run about 30 days. Autumn window dates are not sourced (commonly late September to early October, unverified)."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Base Camp (approach base / ABC)",
+      "kind": "basecamp",
+      "lat": 28.125,
+      "lon": 86.605,
+      "altM": {
+        "min": 5650,
+        "max": 5700,
+        "typical": 5700
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1",
+      "kind": "camp",
+      "lat": 28.113,
+      "lon": 86.628,
+      "altM": {
+        "min": 6400,
+        "max": 6400,
+        "typical": 6400
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2",
+      "kind": "camp",
+      "lat": 28.104,
+      "lon": 86.64,
+      "altM": {
+        "min": 7100,
+        "max": 7100,
+        "typical": 7100
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3",
+      "kind": "camp",
+      "lat": 28.099,
+      "lon": 86.648,
+      "altM": {
+        "min": 7400,
+        "max": 7500,
+        "typical": 7400
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 28.0942,
+      "lon": 86.6608,
+      "altM": {
+        "min": 8188,
+        "max": 8188,
+        "typical": 8188
+      },
+      "positionVerified": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-c1",
+      "name": "Base Camp to Camp 1",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c1-to-c2",
+      "name": "Camp 1 to Camp 2 (ice cliff)",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Ice cliff above Camp 1: described as a 150 m ice wall or as a steep 20-30 m climb of firm ice on fixed lines, depending on how it is measured"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c2-to-c3",
+      "name": "Camp 2 to Camp 3",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 2,
+          "note": "Above 7,100 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c3-to-summit",
+      "name": "Camp 3 to summit (Yellow Band and summit plateau)",
+      "from": "c3",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Yellow Band above Camp 3 at about 7,500 m, climbed on fixed ropes"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 7,500 m"
+        }
+      ],
+      "hoursUp": {
+        "min": 6,
+        "max": 6
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    }
+  ],
+  "summitDay": {
+    "typicalStart": null,
+    "hoursRoundTrip": null,
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": null
+  },
+  "sources": [
+    "https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/",
+    "https://alpenglowexpeditions.com/blog/cho-oyu-route-map-itinerary",
+    "https://mountainfyi.com/expedition/cho-oyu-30-day-northwest",
+    "https://www.cs.utah.edu/~thompson/cho_oyo/fixed-rope.html",
+    "https://ai.stanford.edu/~latombe/mountain/photo/cho-oyu/cho-oyu-2001-02.htm",
+    "https://explorersweb.com/cho-oyu-and-shisha-pangma-closed-again/"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "point-estimates: where a source gave a single figure, hours are stored with min equal to max; this does not mean the value is precise",
+    "summit-coords-recall: summit lat/lon is a commonly published value recalled without a source in this research session (routes_nepal_tibet.md s1 Gaps); check against an authoritative list",
+    "access-2026 [unverified, search extracts only]: Tibet side reported closed to foreign teams for spring and autumn 2026 with no official statement found; status has changed season by season and needs a dated check",
+    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
+    "base-camp-altitude: an approach base at 5,700 m is sourced; advanced base camp altitude (commonly 5,650-5,700 m) is not sourced, and the two are merged into one waypoint here",
+    "single-report: Camp 3 to summit in about 6 h is one climber's report from 2001-02",
+    "fixed-rope: true on the summit section refers to the Yellow Band only; extent above it is not sourced",
+    "described in the notes as the most straightforward and least hazardous standard route; that is a comparative description, not a statement that it is safe",
+    "gap: oxygen practice, camp-to-camp times, summit-plateau length and accident locations not sourced",
+    "not-included: the Nepal-side SSW ridge (first summited June 2024, far more technical) has no sourced camp list and is not in this dataset",
+    "gap: no sourced hazard detail for section(s): bc-to-c1; an empty hazard list means not sourced, not hazard-free"
+  ]
+}

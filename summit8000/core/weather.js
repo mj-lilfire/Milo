@@ -1,0 +1,497 @@
+// Forecast layer for Summit 8000. Works offline on parsed JSON; fetching is optional and injected.
+// Source for every constant: research_notes/.../weather_sources.md ("WS") and physiology_models.md ("PM").
+// All figures in those notes are unverified at source; that status is carried in FLAGS and `verified` fields.
+// This module describes conditions. It never issues a go/no-go verdict.
+
+export const DEFAULT_BASE_URL = 'https://api.open-meteo.com/v1/forecast';
+// WS s1 inference: summit-level values should come from pressure levels bracketing 7000-8850 m.
+export const DEFAULT_PRESSURE_LEVELS_HPA = [300, 350, 400, 500];
+// Model identifiers are from memory of the Open-Meteo docs, not confirmed (see FLAGS).
+// WS s1: Open-Meteo's ECMWF IFS 9 km product has no pressure levels, so the 0.25 degree model is used.
+export const DEFAULT_MODELS = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'];
+export const SURFACE_VARIABLES = [
+  'temperature_2m', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m',
+  'surface_pressure', 'pressure_msl', 'precipitation', 'snowfall', 'cloud_cover', 'freezing_level_height',
+];
+const LEVEL_VARIABLES = ['wind_speed', 'wind_direction', 'temperature', 'geopotential_height'];
+const LEVEL_FIELD = {
+  wind_speed: 'windKmh', windspeed: 'windKmh',
+  wind_direction: 'windDirDeg', winddirection: 'windDirDeg',
+  temperature: 'tempC', geopotential_height: 'geopotentialM',
+};
+const LEVEL_FIELDS = ['windKmh', 'windDirDeg', 'tempC', 'geopotentialM'];
+
+export const CANDIDATE_LABEL = 'candidate window';
+
+// WS s1 (Open-Meteo, ECMWF, GFS) and s2 (ERA5). Wording is from search-result extracts, not the licence pages.
+export const LICENCE_NOTES = Object.freeze({
+  verified: false,
+  openMeteoHostedApi: 'Free hosted API: non-commercial use only, no service guarantee. Stated caps: under 10,000 calls/day, 5,000/hour, 600/minute, applied per IP address and application.',
+  openMeteoData: 'Data licensed CC BY 4.0 (attribution required).',
+  openMeteoSelfHosted: 'Server source is AGPLv3 and can be self-hosted; pass baseUrl to buildForecastUrl to use a self-hosted instance.',
+  ecmwfOpenData: 'ECMWF open data (IFS and AIFS, 0.25 degree): CC-BY-4.0 plus the ECMWF Terms of Use; redistribution and commercial use allowed with attribution.',
+  gfs: 'NOAA GFS: freely distributed via NOMADS and the AWS open-data registry. US-government public-domain status was not confirmed by any retrieved source.',
+  era5: 'ERA5: described in an ECMWF/C3S metadata record as "CC BY (only attribution requested)"; exact wording on the CDS dataset page was not read. CDS needs a free account and API key.',
+  note: 'Re-check every term on the primary licence page before sharing or selling anything built on these feeds.',
+});
+
+export const FLAGS = Object.freeze([
+  'Open-Meteo request parameters and response shape are written from memory and were not checked against the live API (host unreachable when this was built).',
+  'Open-Meteo model identifiers (ecmwf_ifs025, gfs_seamless, icon_seamless) are from memory and unverified.',
+  'The per-model key suffix convention (<variable>_<model>) in multi-model responses is from memory and unverified.',
+  'ECMWF open data lists 500/400/300/250 hPa but not 350 hPa (WS s1), so 350 hPa is expected to be null for ECMWF models; which levels each model serves through Open-Meteo was not confirmed.',
+  'Values at altitude are free-air estimates interpolated between pressure levels. Ridge-crest speed-up and lee effects mean real gusts can exceed them (WS s6).',
+  'Global models at about 0.25 degree cannot represent an 8000 m summit; local wind, convection and snowfall amounts are not reliably captured (WS s6).',
+  'No authoritative go/no-go wind threshold exists (WS s4 gaps). The window threshold is a user input and windows are candidates only.',
+  'Window confidence descriptors come from CONFIDENCE_HEURISTIC, a design assumption with no source.',
+  'West pressure equation constants are as quoted in PM s1 (unverified at source); its inverse is marked [my calculation] there. West was fitted to low-latitude atmospheres and is not validated for the Karakoram.',
+  'ERA5 CSV parsing is a stub: the notes do not describe the Copernicus point time-series CSV columns.',
+  'No station ground truth exists above base camp on thirteen of the fourteen peaks (WS s3); model output there is unvalidated.',
+]);
+
+// Design assumption, not sourced. Exposed so a reviewer can see and change it.
+export const CONFIDENCE_HEURISTIC = Object.freeze({
+  verified: false,
+  source: 'design assumption (WS s6 inferences suggest spread, model agreement and lead time as the inputs; no numbers are given)',
+  minModelsForHigher: 3,
+  higherMaxSpreadFraction: 0.2, // max model spread as a fraction of the user threshold
+  lowSpreadFraction: 0.5,
+  higherMaxLeadHours: 72,
+  lowLeadHours: 120,
+});
+
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const numOrNull = (v) => (isNum(v) ? v : null);
+
+// ---------------------------------------------------------------------------------------------
+// Request
+// ---------------------------------------------------------------------------------------------
+
+export function buildForecastUrl({
+  lat, lon, elevationM, models = DEFAULT_MODELS, pressureLevelsHpa = DEFAULT_PRESSURE_LEVELS_HPA,
+  days = 7, baseUrl = DEFAULT_BASE_URL, surfaceVariables = SURFACE_VARIABLES,
+} = {}) {
+  if (!isNum(lat) || !isNum(lon)) throw new TypeError('buildForecastUrl: lat and lon must be finite numbers');
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) throw new RangeError('buildForecastUrl: lat/lon out of range');
+  const hourly = [...surfaceVariables];
+  for (const hpa of pressureLevelsHpa) for (const v of LEVEL_VARIABLES) hourly.push(`${v}_${hpa}hPa`);
+  const p = [`latitude=${lat}`, `longitude=${lon}`];
+  // WS s1: `elevation` drives Open-Meteo's surface downscaling; 'nan' returns the grid-cell average height.
+  if (elevationM === 'nan' || (typeof elevationM === 'number' && Number.isNaN(elevationM))) p.push('elevation=nan');
+  else if (isNum(elevationM)) p.push(`elevation=${elevationM}`);
+  p.push(`hourly=${hourly.join(',')}`);
+  if (models && models.length) p.push(`models=${models.join(',')}`);
+  // 16-day upper bound is from memory, unverified.
+  p.push(`forecast_days=${Math.min(16, Math.max(1, Math.round(days)))}`);
+  p.push('wind_speed_unit=kmh', 'temperature_unit=celsius', 'timezone=GMT');
+  return `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}${p.join('&')}`;
+}
+
+// Thin optional fetch. `fetch` must be injected so core code never touches the network on its own.
+export async function fetchForecast(params, { fetch } = {}) {
+  if (typeof fetch !== 'function') throw new TypeError('fetchForecast: pass { fetch } explicitly');
+  const url = buildForecastUrl(params);
+  const res = await fetch(url);
+  if (!res || !res.ok) throw new Error(`fetchForecast: HTTP ${res ? res.status : 'no response'}`);
+  const series = parseOpenMeteo(await res.json());
+  series.meta.url = url;
+  return series;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Parsing
+// ---------------------------------------------------------------------------------------------
+
+function toMs(t, utcOffsetSeconds = 0) {
+  if (isNum(t)) return t < 1e11 ? t * 1000 : t; // unix seconds or ms
+  if (typeof t !== 'string') return null;
+  const hasZone = /(Z|[+-]\d\d:?\d\d)$/.test(t);
+  const ms = Date.parse(hasZone ? t : `${t}Z`);
+  if (Number.isNaN(ms)) return null;
+  return hasZone ? ms : ms - utcOffsetSeconds * 1000;
+}
+
+function windFactor(unit) {
+  const u = String(unit || 'km/h').toLowerCase();
+  if (u === 'm/s' || u === 'ms') return 3.6;
+  if (u === 'mp/h' || u === 'mph') return 1.609344;
+  if (u === 'kn' || u === 'kt' || u === 'knots') return 1.852;
+  return 1;
+}
+
+const LEVEL_KEY_RE = /^(wind_speed|windspeed|wind_direction|winddirection|temperature|geopotential_height)_(\d+)hPa(?:_(.+))?$/;
+
+// Normalises an Open-Meteo style response. Missing models, missing variables and null values are tolerated:
+// absent arrays become all-null arrays of the right length.
+export function parseOpenMeteo(json, { defaultModel = 'unspecified', kind = 'forecast' } = {}) {
+  if (!json || typeof json !== 'object') throw new TypeError('parseOpenMeteo: expected an object');
+  if (json.error) throw new Error(`parseOpenMeteo: API error: ${json.reason || 'unknown'}`);
+  const hourly = json.hourly;
+  if (!hourly || !Array.isArray(hourly.time)) throw new TypeError('parseOpenMeteo: missing hourly.time');
+  const units = json.hourly_units || {};
+  const n = hourly.time.length;
+  const offset = isNum(json.utc_offset_seconds) ? json.utc_offset_seconds : 0;
+  const timesMs = hourly.time.map((t) => toMs(t, offset));
+  const times = timesMs.map((ms, i) => (ms === null ? String(hourly.time[i]) : new Date(ms).toISOString()));
+  const models = {};
+  const flags = [];
+  const model = (name) => (models[name] ||= { levels: {}, surface: {} });
+  const column = (arr, f = 1, add = 0) => Array.from({ length: n }, (_, i) => (isNum(arr[i]) ? arr[i] * f + add : null));
+
+  for (const [key, arr] of Object.entries(hourly)) {
+    if (key === 'time' || !Array.isArray(arr)) continue;
+    const unit = units[key];
+    const lm = key.match(LEVEL_KEY_RE);
+    if (lm) {
+      const field = LEVEL_FIELD[lm[1]];
+      const lvl = (model(lm[3] || defaultModel).levels[Number(lm[2])] ||= {});
+      if (field === 'windKmh') lvl[field] = column(arr, windFactor(unit));
+      else if (field === 'tempC' && /F/.test(unit || '')) lvl[field] = column(arr, 5 / 9, -160 / 9);
+      else lvl[field] = column(arr);
+      continue;
+    }
+    const sv = SURFACE_VARIABLES.find((v) => key === v || key.startsWith(`${v}_`));
+    if (sv) {
+      const name = key === sv ? defaultModel : key.slice(sv.length + 1);
+      const f = sv.startsWith('wind_speed') || sv.startsWith('wind_gusts') ? windFactor(unit) : 1;
+      model(name).surface[sv] = column(arr, f);
+    }
+  }
+  const empty = () => new Array(n).fill(null);
+  for (const [name, m] of Object.entries(models)) {
+    for (const lvl of Object.values(m.levels)) for (const f of LEVEL_FIELDS) lvl[f] ||= empty();
+    const hasLevelData = Object.values(m.levels).some((l) => l.geopotentialM.some(isNum));
+    if (!hasLevelData) flags.push(`model ${name}: no usable pressure-level geopotential height; it cannot be interpolated to altitude`);
+  }
+  if (!Object.keys(models).length) flags.push('no recognised variables in response');
+  if (timesMs.some((t) => t === null)) flags.push('some timestamps could not be parsed');
+
+  return {
+    times, timesMs, models,
+    meta: {
+      kind, source: 'open-meteo', verifiedShape: false,
+      lat: numOrNull(json.latitude), lon: numOrNull(json.longitude),
+      // With an explicit or default `elevation` this is the downscaling height, not model terrain (WS s1).
+      responseElevationM: numOrNull(json.elevation),
+    },
+    flags,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Interpolation to altitude
+// ---------------------------------------------------------------------------------------------
+
+function lerpDir(a, b, f) {
+  if (!isNum(a) || !isNum(b)) return null;
+  const d = ((b - a + 540) % 360) - 180; // shortest arc
+  return (((a + d * f) % 360) + 360) % 360;
+}
+const lerp = (a, b, f) => (isNum(a) && isNum(b) ? a + (b - a) * f : null);
+
+function median(sorted) {
+  const k = sorted.length;
+  if (!k) return null;
+  return k % 2 ? sorted[(k - 1) / 2] : (sorted[k / 2 - 1] + sorted[k / 2]) / 2;
+}
+
+// Interpolates each model to altM between the two pressure levels whose geopotential heights bracket it.
+// Wind and temperature are linear in geopotential height (which is close to linear in ln p); pressure is
+// log-linear in height. Outside the level range it extrapolates at most maxExtrapolationM and marks the step.
+export function atAltitude(series, altM, { maxExtrapolationM = 300 } = {}) {
+  if (!isNum(altM)) throw new TypeError('atAltitude: altM must be a finite number');
+  const n = series.times.length;
+  const out = {
+    altM, times: series.times, timesMs: series.timesMs || series.times.map((t) => toMs(t)), models: {},
+    method: 'linear in geopotential height between bracketing pressure levels; pressure log-linear in height',
+    gap: null, flags: [...(series.flags || [])],
+  };
+  for (const [name, m] of Object.entries(series.models || {})) {
+    const r = { windKmh: [], windDirDeg: [], tempC: [], pressureHpa: [], bracketHpa: [], extrapolated: [], nearestLevelGapM: [] };
+    const lv = Object.entries(m.levels || {}).map(([hpa, d]) => ({ hpa: Number(hpa), d }));
+    for (let i = 0; i < n; i++) {
+      const pts = lv.filter((l) => isNum(l.d.geopotentialM?.[i])).map((l) => ({ hpa: l.hpa, z: l.d.geopotentialM[i], d: l.d }))
+        .sort((a, b) => a.z - b.z);
+      let lo = null, hi = null, extra = false;
+      for (let k = 0; k + 1 < pts.length; k++) if (pts[k].z <= altM && altM <= pts[k + 1].z) { lo = pts[k]; hi = pts[k + 1]; break; }
+      if (!lo && pts.length >= 2) {
+        const below = altM < pts[0].z;
+        const dist = below ? pts[0].z - altM : altM - pts[pts.length - 1].z;
+        if (dist <= maxExtrapolationM) { [lo, hi] = below ? [pts[0], pts[1]] : [pts[pts.length - 2], pts[pts.length - 1]]; extra = true; }
+      }
+      r.nearestLevelGapM.push(pts.length ? Math.min(...pts.map((p) => Math.abs(p.z - altM))) : null);
+      if (!lo || hi.z === lo.z) {
+        r.windKmh.push(null); r.windDirDeg.push(null); r.tempC.push(null); r.pressureHpa.push(null);
+        r.bracketHpa.push(null); r.extrapolated.push(false);
+        continue;
+      }
+      const f = (altM - lo.z) / (hi.z - lo.z);
+      const w = lerp(lo.d.windKmh?.[i], hi.d.windKmh?.[i], f);
+      r.windKmh.push(w === null ? null : Math.max(0, w));
+      r.windDirDeg.push(lerpDir(lo.d.windDirDeg?.[i], hi.d.windDirDeg?.[i], f));
+      r.tempC.push(lerp(lo.d.tempC?.[i], hi.d.tempC?.[i], f));
+      r.pressureHpa.push(Math.exp(Math.log(lo.hpa) + f * (Math.log(hi.hpa) - Math.log(lo.hpa))));
+      r.bracketHpa.push({ lower: lo.hpa, upper: hi.hpa }); // lower/upper in altitude
+      r.extrapolated.push(extra);
+    }
+    r.medianNearestLevelGapM = median(r.nearestLevelGapM.filter(isNum).sort((a, b) => a - b));
+    r.anyExtrapolated = r.extrapolated.some(Boolean);
+    out.models[name] = r;
+    if (r.anyExtrapolated) out.flags.push(`model ${name}: some steps extrapolated beyond the available pressure levels`);
+  }
+  const elev = series.meta?.responseElevationM ?? null;
+  out.gap = {
+    responseElevationM: elev,
+    altMinusResponseElevationM: isNum(elev) ? altM - elev : null,
+    perModelMedianNearestLevelGapM: Object.fromEntries(Object.entries(out.models).map(([k, v]) => [k, v.medianNearestLevelGapM])),
+    note: 'Values are free-air estimates between pressure levels, not surface values. responseElevationM is the height the API reported for its surface fields (model grid-cell height only when downscaling is disabled); model terrain sits far below real 8000 m summits (WS s6).',
+  };
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ensemble statistics
+// ---------------------------------------------------------------------------------------------
+
+function columns(perModelValues) {
+  const arrays = Array.isArray(perModelValues) ? perModelValues : Object.values(perModelValues || {});
+  const list = arrays.filter(Array.isArray);
+  return { list, n: list.reduce((a, b) => Math.max(a, b.length), 0) };
+}
+
+// perModelValues: { model: number[] } or number[][]. Nulls are skipped per time step.
+// spread = max - min across models; null where no model has a value.
+export function ensembleStats(perModelValues) {
+  const { list, n } = columns(perModelValues);
+  const out = { count: [], median: [], min: [], max: [], spread: [] };
+  for (let i = 0; i < n; i++) {
+    const v = list.map((a) => a[i]).filter(isNum).sort((a, b) => a - b);
+    out.count.push(v.length);
+    out.median.push(median(v));
+    out.min.push(v.length ? v[0] : null);
+    out.max.push(v.length ? v[v.length - 1] : null);
+    out.spread.push(v.length ? v[v.length - 1] - v[0] : null);
+  }
+  return out;
+}
+
+// Per time step: share of models at or below the threshold, and agreement = size of the majority side (0.5..1).
+// agreement is null with fewer than two models, because one model cannot agree with itself.
+export function modelAgreement(perModelValues, threshold) {
+  if (!isNum(threshold)) throw new TypeError('modelAgreement: threshold must be a finite number');
+  const { list, n } = columns(perModelValues);
+  const out = { count: [], fractionAtOrBelow: [], agreement: [] };
+  for (let i = 0; i < n; i++) {
+    const v = list.map((a) => a[i]).filter(isNum);
+    const frac = v.length ? v.filter((x) => x <= threshold).length / v.length : null;
+    out.count.push(v.length);
+    out.fractionAtOrBelow.push(frac);
+    out.agreement.push(v.length >= 2 ? Math.max(frac, 1 - frac) : null);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Candidate windows
+// ---------------------------------------------------------------------------------------------
+
+function describeConfidence({ minModels, maxSpread, minAgreement, leadHours, threshold, extrapolated }) {
+  const H = CONFIDENCE_HEURISTIC;
+  const reasons = [];
+  let low = false, higher = true;
+  if (minModels < 2) { low = true; reasons.push('only one model has data for part of this period; agreement cannot be assessed'); }
+  else if (minModels < H.minModelsForHigher) { higher = false; reasons.push(`only ${minModels} models available`); }
+  if (isNum(minAgreement) && minAgreement < 1) { low = true; reasons.push('models disagree about whether wind is under the threshold'); }
+  const sf = threshold > 0 && isNum(maxSpread) ? maxSpread / threshold : null;
+  if (sf !== null && sf > H.lowSpreadFraction) { low = true; reasons.push('model spread is large relative to the threshold'); }
+  else if (sf !== null && sf > H.higherMaxSpreadFraction) { higher = false; reasons.push('moderate model spread'); }
+  if (isNum(leadHours) && leadHours > H.lowLeadHours) { low = true; reasons.push(`starts more than ${H.lowLeadHours} h into the series`); }
+  else if (isNum(leadHours) && leadHours > H.higherMaxLeadHours) { higher = false; reasons.push(`starts more than ${H.higherMaxLeadHours} h into the series`); }
+  if (extrapolated) { higher = false; reasons.push('some values extrapolated beyond the available pressure levels'); }
+  const level = low ? 'low' : higher ? 'higher' : 'moderate';
+  if (!reasons.length) reasons.push('small spread across at least three models at short lead time');
+  return { level, reasons, basis: 'heuristic from model spread, agreement and lead time; unverified design assumption', verified: false };
+}
+
+// Finds periods where forecast wind stays at or below the user's threshold.
+// series: an atAltitude() result, or a parsed series together with opts.altM.
+// criterion 'all' (default): every model with data must be at or below the threshold. 'median': the median must be.
+// A step with no data from any model ends a period, as does an irregular time gap.
+// hours = time from first to last qualifying sample, so one isolated sample counts as 0 h.
+export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion = 'all' } = {}) {
+  if (!isNum(maxWindKmh) || maxWindKmh < 0) throw new TypeError('findWindows: maxWindKmh is a required user input (no authoritative threshold exists)');
+  if (!isNum(minHours) || minHours < 0) throw new TypeError('findWindows: minHours must be >= 0');
+  if (criterion !== 'all' && criterion !== 'median') throw new TypeError("findWindows: criterion must be 'all' or 'median'");
+  let s = series;
+  if (Object.values(series.models || {}).some((m) => m && m.levels)) {
+    if (!isNum(altM)) throw new TypeError('findWindows: pass altM with a pressure-level series, or pass an atAltitude() result');
+    s = atAltitude(series, altM);
+  }
+  const names = Object.keys(s.models || {});
+  const wind = Object.fromEntries(names.map((k) => [k, s.models[k].windKmh || []]));
+  const n = s.times.length;
+  const timesMs = s.timesMs || s.times.map((t) => toMs(t));
+  const stats = ensembleStats(wind);
+  const agree = modelAgreement(wind, maxWindKmh);
+  const steps = [];
+  for (let i = 1; i < n; i++) if (isNum(timesMs[i]) && isNum(timesMs[i - 1])) steps.push(timesMs[i] - timesMs[i - 1]);
+  const stepMs = median(steps.sort((a, b) => a - b));
+  const ok = (i) => stats.count[i] > 0 && (criterion === 'all' ? stats.max[i] : stats.median[i]) <= maxWindKmh;
+  const contiguous = (i) => stepMs === null || (isNum(timesMs[i]) && isNum(timesMs[i - 1]) && timesMs[i] - timesMs[i - 1] <= stepMs * 1.5);
+
+  const windows = [];
+  let start = -1;
+  const close = (end) => {
+    const idx = []; for (let i = start; i <= end; i++) idx.push(i);
+    const hours = isNum(timesMs[end]) && isNum(timesMs[start]) ? (timesMs[end] - timesMs[start]) / 3.6e6 : null;
+    if (hours === null || hours < minHours) return;
+    const pick = (a) => idx.map((i) => a[i]).filter(isNum);
+    const maxWind = Math.max(...pick(stats.max));
+    const maxSpread = Math.max(...pick(stats.spread));
+    const ag = pick(agree.agreement);
+    const minModels = Math.min(...idx.map((i) => stats.count[i]));
+    const leadHours = isNum(timesMs[0]) ? (timesMs[start] - timesMs[0]) / 3.6e6 : null;
+    const extrapolated = names.some((k) => idx.some((i) => s.models[k].extrapolated?.[i]));
+    windows.push({
+      label: CANDIDATE_LABEL, startIndex: start, endIndex: end, start: s.times[start], end: s.times[end], hours,
+      // A period touching either edge may continue beyond the data, so its true length is unknown.
+      touchesSeriesStart: start === 0, touchesSeriesEnd: end === n - 1,
+      windKmh: { min: Math.min(...pick(stats.min)), max: maxWind, medianMax: Math.max(...pick(stats.median)) },
+      headroomKmh: maxWindKmh - maxWind,
+      maxSpreadKmh: maxSpread, minModels, minAgreement: ag.length ? Math.min(...ag) : null, leadHours,
+      confidence: describeConfidence({ minModels, maxSpread, minAgreement: ag.length ? Math.min(...ag) : null, leadHours, threshold: maxWindKmh, extrapolated }),
+    });
+  };
+  for (let i = 0; i < n; i++) {
+    const good = ok(i);
+    if (start >= 0 && (!good || !contiguous(i))) { close(i - 1); start = -1; }
+    if (good && start < 0) start = i;
+  }
+  if (start >= 0) close(n - 1);
+
+  return {
+    label: 'candidate windows', thresholdKmh: maxWindKmh, thresholdSource: 'user input', minHours, criterion,
+    altM: s.altM ?? null, stepHours: stepMs === null ? null : stepMs / 3.6e6, modelsConsidered: names,
+    windows,
+    caveats: [
+      'Candidate windows are periods where forecast free-air wind is at or below the threshold you entered. They are not a verdict on whether to climb.',
+      'No authoritative wind threshold exists; season reporting uses roughly 30 km/h as a good day and about 50 km/h as an upper limit (WS s4, unverified).',
+      'Real ridge-crest gusts can exceed the free-air estimate; temperature, precipitation, snow conditions and route state are not considered here.',
+    ],
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pressure helpers (plain numbers, for the physiology module to consume)
+// ---------------------------------------------------------------------------------------------
+
+export const HPA_PER_TORR = 1.3332237;
+export const hPaToTorr = (hpa) => (isNum(hpa) ? hpa / HPA_PER_TORR : null);
+export const torrToHPa = (torr) => (isNum(torr) ? torr * HPA_PER_TORR : null);
+
+// West model atmosphere, PM s1: PB(Torr) = exp(6.63268 - 0.1112 h - 0.00149 h^2), h in km. Fallback climatology only.
+const WEST = { a: 6.63268, b: 0.1112, c: 0.00149 };
+export function westPressureHpa(altM) {
+  if (!isNum(altM)) return null;
+  const h = altM / 1000;
+  return torrToHPa(Math.exp(WEST.a - WEST.b * h - WEST.c * h * h));
+}
+
+// Inverse of West's equation (PM s1, marked [my calculation] there): the altitude at which the model
+// atmosphere has this pressure. A way to express pressure change as metres, not a physiological prediction.
+export function equivalentAltitudeM(pressureHpa) {
+  if (!isNum(pressureHpa) || pressureHpa <= 0) return null;
+  const disc = WEST.b * WEST.b + 4 * WEST.c * (WEST.a - Math.log(hPaToTorr(pressureHpa)));
+  if (disc < 0) return null;
+  return ((-WEST.b + Math.sqrt(disc)) / (2 * WEST.c)) * 1000;
+}
+
+// PM s1 [my calculation]: PIO2 = 0.2093 x (PB - 47) Torr, 47 Torr = saturated water vapour at 37 C.
+export function inspiredPO2Torr(pressureHpa) {
+  const pb = hPaToTorr(pressureHpa);
+  return pb === null ? null : 0.2093 * (pb - 47);
+}
+
+// Pressure change over a trailing interval, per time step (negative = falling). WS s4 infers that a fall of
+// several hPa at summit height is a storm precursor worth flagging; no threshold is sourced, so none is applied.
+export function pressureTrend(pressureHpa, timesMs, hours = 24) {
+  return pressureHpa.map((p, i) => {
+    if (!isNum(p) || !isNum(timesMs[i])) return null;
+    const target = timesMs[i] - hours * 3.6e6;
+    for (let j = i - 1; j >= 0; j--) {
+      if (!isNum(timesMs[j]) || timesMs[j] > target) continue;
+      return timesMs[j] === target && isNum(pressureHpa[j]) ? p - pressureHpa[j] : null;
+    }
+    return null;
+  });
+}
+
+// Ensemble pressure at altM with the derived quantities physiology needs, all as min/median/max ranges.
+export function summitPressure(series, altM) {
+  const at = series.models && Object.values(series.models).some((m) => m && m.levels) ? atAltitude(series, altM) : series;
+  const st = ensembleStats(Object.fromEntries(Object.entries(at.models).map(([k, v]) => [k, v.pressureHpa || []])));
+  const range = (fn, flip = false) => st.median.map((_, i) => (st.count[i] ? {
+    min: fn(flip ? st.max[i] : st.min[i]), median: fn(st.median[i]), max: fn(flip ? st.min[i] : st.max[i]),
+  } : null));
+  const id = (x) => x;
+  return {
+    altM: at.altM ?? altM, times: at.times, timesMs: at.timesMs, modelCount: st.count,
+    pressureHpa: range(id),
+    pressureTorr: range(hPaToTorr),
+    inspiredPO2Torr: range(inspiredPO2Torr),
+    equivalentAltitudeM: range(equivalentAltitudeM, true), // lower pressure = higher equivalent altitude
+    westClimatologyHpa: westPressureHpa(at.altM ?? altM),
+    trend24hHpa: pressureTrend(st.median, at.timesMs, 24),
+    verified: false,
+    notes: [
+      'Range is across models only; it understates true uncertainty.',
+      'Equivalent altitude uses the inverse West equation (PM s1, unverified; not validated for the Karakoram).',
+    ],
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// ERA5 / historical replay
+// ---------------------------------------------------------------------------------------------
+
+// A historical loader must produce exactly the normalised series shape, with a single model key (e.g. "era5")
+// and meta.kind "reanalysis". The same atAltitude / ensembleStats / findWindows / summitPressure then apply.
+export const REPLAY_SERIES_SHAPE = Object.freeze({
+  times: 'string[] ISO-8601 UTC, ascending',
+  timesMs: 'number[] epoch milliseconds, same length',
+  models: '{ <model>: { levels: { <hPa>: { windKmh: (number|null)[], windDirDeg: (number|null)[], tempC: (number|null)[], geopotentialM: (number|null)[] } }, surface: {} } }',
+  meta: '{ kind: "reanalysis", source: string, lat, lon, responseElevationM: number|null }',
+  flags: 'string[]',
+  units: 'wind km/h, direction degrees the wind blows from, temperature C, geopotential HEIGHT in metres (ERA5 geopotential in m2/s2 must be divided by 9.80665 first)',
+  caveat: 'Replayed values are reanalysis reconstructions, not observations (WS s6). Pressure is the most trustworthy replayed variable; ridge gusts and local snowfall the least (WS s2).',
+});
+
+// Builds a replay series from already-decoded arrays, validating lengths. levels: { <hPa>: { windKmh, windDirDeg, tempC, geopotentialM } }.
+export function makeReplaySeries({ times, levels, model = 'era5', source = 'era5', lat = null, lon = null, responseElevationM = null }) {
+  if (!Array.isArray(times) || !levels || typeof levels !== 'object') throw new TypeError('makeReplaySeries: times[] and levels{} are required');
+  const n = times.length;
+  const timesMs = times.map((t) => toMs(t));
+  if (timesMs.some((t) => t === null)) throw new TypeError('makeReplaySeries: unparseable timestamp');
+  const out = {};
+  for (const [hpa, d] of Object.entries(levels)) {
+    if (!isNum(Number(hpa))) throw new TypeError(`makeReplaySeries: bad pressure level "${hpa}"`);
+    out[Number(hpa)] = {};
+    for (const f of LEVEL_FIELDS) {
+      const a = d[f];
+      if (a !== undefined && (!Array.isArray(a) || a.length !== n)) throw new RangeError(`makeReplaySeries: ${hpa} hPa ${f} length does not match times`);
+      out[Number(hpa)][f] = a ? a.map(numOrNull) : new Array(n).fill(null);
+    }
+  }
+  return {
+    times: timesMs.map((ms) => new Date(ms).toISOString()), timesMs,
+    models: { [model]: { levels: out, surface: {} } },
+    meta: { kind: 'reanalysis', source, lat, lon, responseElevationM },
+    flags: ['reanalysis reconstruction, not observation; local wind in complex terrain is not captured (WS s2, s6)'],
+  };
+}
+
+// Adapter stub. WS s2 says the CDS ERA5 pressure-level point time-series product exists but does not describe
+// its CSV columns, so no parser is written from guesswork. Decode the file elsewhere and call makeReplaySeries.
+export function parseCdsTimeseriesCsv() {
+  throw new Error('not implemented: Copernicus CDS point time-series CSV columns are not documented in the research notes');
+}

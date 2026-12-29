@@ -1,0 +1,178 @@
+{
+  "id": "annapurna-north-face",
+  "peakId": "annapurna-i",
+  "name": "North Face (Nepal)",
+  "season": {
+    "main": "spring (pre-monsoon)",
+    "summitWindow": "early to mid April; first 8000 m peak of the spring season (2025 summits on 6-7 April)",
+    "notes": "Line options on the face (French route, Dutch Rib and its variant, German route) are chosen each season by conditions; modern teams usually take the German route or the Dutch Rib. This record does not distinguish them."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Base Camp (north)",
+      "kind": "basecamp",
+      "lat": 28.64,
+      "lon": 83.823,
+      "altM": {
+        "min": 4600,
+        "max": 4600,
+        "typical": 4600
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1",
+      "kind": "camp",
+      "lat": 28.628,
+      "lon": 83.822,
+      "altM": {
+        "min": 5030,
+        "max": 5200,
+        "typical": 5100
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2",
+      "kind": "camp",
+      "lat": 28.617,
+      "lon": 83.821,
+      "altM": {
+        "min": 5650,
+        "max": 6200,
+        "typical": 5650
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "high-camp",
+      "name": "High camp (Camp 3 or Camp 4 depending on season)",
+      "kind": "camp",
+      "lat": 28.602,
+      "lon": 83.82,
+      "altM": {
+        "min": 7100,
+        "max": 7400,
+        "typical": 7200
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 28.5961,
+      "lon": 83.8203,
+      "altM": {
+        "min": 8091,
+        "max": 8091,
+        "typical": 8091
+      },
+      "positionVerified": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-c1",
+      "name": "Base Camp to Camp 1",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c1-to-c2",
+      "name": "Camp 1 to Camp 2",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "The approach by the Dutch Rib crosses several avalanche paths"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c2-to-high-camp",
+      "name": "Camp 2 to high camp (avalanche funnel beneath the Sickle)",
+      "from": "c2",
+      "to": "high-camp",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Most dangerous zone: the route crosses the bottom of a couloir that funnels avalanches from seracs above; a fatal avalanche struck above Camp 2 in April 2025"
+        },
+        {
+          "type": "serac",
+          "severity": 3,
+          "note": "Plateau beneath the overhanging seracs of the Sickle"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "high-camp-to-summit",
+      "name": "High camp to summit",
+      "from": "high-camp",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 7,100 m; recent pushes described as heavy on oxygen and light on acclimatisation"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "A 1979 leader judged there is probably no truly safe route on the mountain"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    }
+  ],
+  "summitDay": {
+    "typicalStart": "midnight; one operator quotes summit between 7 and 10 am",
+    "hoursRoundTrip": {
+      "min": 9,
+      "max": 13
+    },
+    "turnaround": "some operators pre-define 10-11 am (low-reliability source); operator practice, not a rule"
+  },
+  "oxygen": {
+    "typicalUse": "Recent pattern described as 'lots of oxygen, little acclimatization' summit pushes; no start altitude or flow rates sourced."
+  },
+  "sources": [
+    "https://explorersweb.com/annapurna-a-climbers-guide/",
+    "https://peregrinetreks.com/mt-annapurna-1-expedition",
+    "https://himalayan-database.climbing-history.org/expedition/ANN180301/1980",
+    "https://publications.americanalpineclub.org/articles/12197904500/American-Womens-Himalayan-Expedition-Annapurna-1",
+    "https://www.alanarnette.com/2025/04/07/annapurna-2025-summit-and-missing-sherpas/",
+    "https://explorersweb.com/the-8000m-season-is-only-10-days-away-first-up-annapurna/"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "summit-coords-recall: summit lat/lon is a commonly published value recalled without a source in this research session (routes_nepal_tibet.md s1 Gaps); check against an authoritative list",
+    "camp-3-not-a-waypoint: no altitude is sourced for Camp 3, so the mid-face camp is omitted; the high camp carries the 7,100-7,400 m figures. In spring 2025 ropes were fixed only to Camp 3, the traditional Camp 4 was skipped and summit pushes started from Camp 3",
+    "c2-altitude-spread: Camp 2 is 5,650 m in older Dutch Rib expeditions and 6,200 m in an operator itinerary; typical is the older expedition-record figure",
+    "turnaround-low-reliability: the 10-11 am turnaround comes from a site the notes rate as low reliability",
+    "true-summit: research published via 8000ers.com found the true summit of Annapurna I was often missed",
+    "gap: camp-to-camp times and fixed-rope extent (beyond the 2025 report) not sourced",
+    "gap: no sourced hazard detail for section(s): bc-to-c1; an empty hazard list means not sourced, not hazard-free"
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "id": "shishapangma-north",
+  "peakId": "shishapangma",
+  "name": "North side: Northwest Face / North Ridge (Tibet)",
+  "season": {
+    "main": "autumn (post-monsoon), per the notes' calendar inference",
+    "summitWindow": null,
+    "notes": "Three camps normally. Autumn window dates are not sourced. The notes report the upper slope as particularly slab-prone after the monsoon."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Advanced Base Camp",
+      "kind": "basecamp",
+      "lat": 28.42,
+      "lon": 85.74,
+      "altM": {
+        "min": 5600,
+        "max": 5600,
+        "typical": 5600
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1",
+      "kind": "camp",
+      "lat": 28.385,
+      "lon": 85.762,
+      "altM": {
+        "min": 6350,
+        "max": 6350,
+        "typical": 6350
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2",
+      "kind": "camp",
+      "lat": 28.372,
+      "lon": 85.77,
+      "altM": {
+        "min": 6800,
+        "max": 6800,
+        "typical": 6800
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3 (decision point for the finish)",
+      "kind": "camp",
+      "lat": 28.362,
+      "lon": 85.775,
+      "altM": {
+        "min": 7100,
+        "max": 7300,
+        "typical": 7300
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "central-summit",
+      "name": "Central Summit",
+      "kind": "feature",
+      "lat": 28.3555,
+      "lon": 85.7775,
+      "altM": {
+        "min": 8008,
+        "max": 8008,
+        "typical": 8008
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Main Summit",
+      "kind": "summit",
+      "lat": 28.3525,
+      "lon": 85.7797,
+      "altM": {
+        "min": 8027,
+        "max": 8027,
+        "typical": 8027
+      },
+      "positionVerified": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-c1",
+      "name": "Advanced Base Camp to Camp 1",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c1-to-c2",
+      "name": "Camp 1 to Camp 2",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c2-to-c3",
+      "name": "Camp 2 to Camp 3",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c3-to-central-summit",
+      "name": "Camp 3 to Central Summit (north ridge)",
+      "from": "c3",
+      "to": "central-summit",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Final slopes are avalanche-prone from wind slab built by persistent southerly winds; the north slope above 7,300 m can be climber-triggered and is particularly slab-prone post-monsoon. Two avalanches struck the main route on one day in October 2023"
+        },
+        {
+          "type": "wind",
+          "severity": 2,
+          "note": "Wind-loaded upper mountain"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 7,300 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "central-to-main-summit",
+      "name": "Central Summit to Main Summit (crest)",
+      "from": "central-summit",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Knife-edged snow crest; the main summit is the point farthest from the normal route"
+        },
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "Knife-edged crest"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,000 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    }
+  ],
+  "summitDay": {
+    "typicalStart": null,
+    "hoursRoundTrip": null,
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": null
+  },
+  "sources": [
+    "https://explorersweb.com/shishapangma-a-climbers-guide/",
+    "https://explorersweb.com/a-hard-lesson-from-shishapangma-leadership-needed/",
+    "https://explorersweb.com/summit-push-shishapangma/",
+    "https://explorersweb.com/cho-oyu-and-shisha-pangma-closed-again/"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "summit-coords-recall: summit lat/lon is a commonly published value recalled without a source in this research session (routes_nepal_tibet.md s1 Gaps); check against an authoritative list",
+    "access-2026 [unverified, search extracts only]: Tibet side reported closed to foreign teams for spring and autumn 2026 with no official statement found; status has changed season by season and needs a dated check",
+    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
+    "altitude-not-in-notes: base camp / advanced base camp altitudes are a listed gap in the research notes; the 5,600 m advanced base camp value is from general knowledge only so that the route has a start point, and must be replaced with a sourced figure",
+    "altitude-recall: Central Summit height (~8,008 m) is a commonly quoted value not returned with a source",
+    "finish-variant: from Camp 3 the alternative to the ridge over the Central Summit is a traverse across the upper north-facing slope, which one experienced climber advises avoiding altogether; only the ridge line is in the waypoint list",
+    "event-altitude-conflict: the research notes disagree on the altitude of the October 2023 avalanches",
+    "c3-altitude: Camp 3 is around 7,300 m; one team summited from tents at 7,100 m",
+    "gap: all timings, oxygen practice, fixed-rope extent and hazards below Camp 3 are unsourced for this route",
+    "gap: no sourced hazard detail for section(s): bc-to-c1, c1-to-c2, c2-to-c3; an empty hazard list means not sourced, not hazard-free"
+  ]
+}

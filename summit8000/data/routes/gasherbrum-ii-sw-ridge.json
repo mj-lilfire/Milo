@@ -1,0 +1,249 @@
+{
+  "id": "gasherbrum-ii-sw-ridge",
+  "peakId": "gasherbrum-ii",
+  "name": "Southwest Ridge (normal route)",
+  "season": {
+    "main": "summer",
+    "summitWindow": "late July to mid August (Baltoro window); one 46-day programme places the summit window on trip days 30-35",
+    "notes": "Camp 4 is optional and used to shorten summit day."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Gasherbrum Base Camp (shared)",
+      "kind": "basecamp",
+      "lat": 35.696,
+      "lon": 76.648,
+      "altM": {
+        "min": 5100,
+        "max": 5300,
+        "typical": 5100
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1 (shared, upper South Gasherbrum Glacier)",
+      "kind": "camp",
+      "lat": 35.738,
+      "lon": 76.662,
+      "altM": {
+        "min": 5900,
+        "max": 5950,
+        "typical": 5900
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2 (top of the Banana Ridge)",
+      "kind": "camp",
+      "lat": 35.747,
+      "lon": 76.657,
+      "altM": {
+        "min": 6400,
+        "max": 6550,
+        "typical": 6450
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3",
+      "kind": "camp",
+      "lat": 35.752,
+      "lon": 76.656,
+      "altM": {
+        "min": 6900,
+        "max": 7100,
+        "typical": 7000
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c4",
+      "name": "Camp 4 (optional)",
+      "kind": "camp",
+      "lat": 35.7555,
+      "lon": 76.657,
+      "altM": {
+        "min": 7300,
+        "max": 7500,
+        "typical": 7400
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "east-ridge-junction",
+      "name": "East Ridge junction",
+      "kind": "feature",
+      "lat": 35.7578,
+      "lon": 76.6575,
+      "altM": {
+        "min": 7750,
+        "max": 7750,
+        "typical": 7750
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 35.7583,
+      "lon": 76.6533,
+      "altM": {
+        "min": 8032,
+        "max": 8035,
+        "typical": 8035
+      },
+      "positionVerified": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "gasherbrum-icefall",
+      "name": "Base Camp to Camp 1 (icefall and South Gasherbrum Glacier)",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [
+        {
+          "type": "icefall",
+          "severity": 2,
+          "note": "Icefall outside base camp, route maintained jointly by the expeditions (described as a 'small icefall')"
+        },
+        {
+          "type": "crevasse",
+          "severity": 3,
+          "note": "Crevasses in the icefall and on the glacier above it; a roped crevasse fall just above the icefall was reported in winter 2020"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "banana-ridge",
+      "name": "Camp 1 to Camp 2 (Banana Ridge)",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Curved snow and ice ridge, fairly steep, with icy sections needing ice screws; the line changes yearly and is reported to have crumbled in recent years"
+        },
+        {
+          "type": "exposure",
+          "severity": 2,
+          "note": "Exposed ridge"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c2-to-c3",
+      "name": "Camp 2 to Camp 3",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c3-to-c4",
+      "name": "Camp 3 to Camp 4",
+      "from": "c3",
+      "to": "c4",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 2,
+          "note": "Above 7,000 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "summit-traverse",
+      "name": "Camp 4 to the East Ridge (traverse under the summit pyramid)",
+      "from": "c4",
+      "to": "east-ridge-junction",
+      "hazards": [
+        {
+          "type": "exposure",
+          "severity": 2,
+          "note": "Long diagonal snow traverse beneath the summit pyramid"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 7,400 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "east-ridge-to-summit",
+      "name": "East Ridge to summit",
+      "from": "east-ridge-junction",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "exposure",
+          "severity": 2,
+          "note": "Summit ridge"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 7,750 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    }
+  ],
+  "summitDay": {
+    "typicalStart": null,
+    "hoursRoundTrip": {
+      "min": 12,
+      "max": 14
+    },
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": null
+  },
+  "sources": [
+    "https://explorersweb.com/gasherbrum-ii-a-climbers-guide/",
+    "https://alpenglowexpeditions.com/blog/gasherbrum-ii-route",
+    "https://www.summitpost.org/gasherbrum-ii/153264",
+    "https://adventureconsultants.com/files/Trip-Notes-Himalaya/Gasherbrum-2-Trip-Notes-2027.pdf",
+    "https://gbtrekandtours.com/tours/gasherbrum-ii-expedition-2025-26-46-days/",
+    "https://en.wikipedia.org/wiki/Gasherbrum_II"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source",
+    "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
+    "shared-nodes: Base Camp, the icefall and Camp 1 are shared between the Gasherbrum I and II routes (same waypoint ids and positions in both files)",
+    "max-only-timing: the first icefall crossing is about 7 h and faster once acclimatised; no lower figure is sourced, so hoursUp is null",
+    "optional-camp: Camp 4 is optional; teams without it go from Camp 3 to the East Ridge in one push",
+    "elevation-variant: about 8,035 m; other sources give 8,032 m and 8,034 m",
+    "summit-day: 10 h or more up from Camp 3 or Camp 4, about 12-14 h round trip; descent from the summit to Camp 2 or lower about 6-7 h (attribution approximate)",
+    "gap: oxygen practice, upper camp-to-camp times, fixed-rope extent and death statistics not found for Gasherbrum II",
+    "season-2026 [unverified, search extracts only]: Broad Peak and Gasherbrum II reportedly had only four successes combined; extracts disagree on whether that counts summits or expeditions",
+    "gap: no sourced hazard detail for section(s): c2-to-c3; an empty hazard list means not sourced, not hazard-free"
+  ]
+}

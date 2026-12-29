@@ -1,0 +1,222 @@
+[
+  {
+    "id": "everest",
+    "name": "Everest",
+    "elevationM": 8848.86,
+    "lat": 27.9881,
+    "lon": 86.925,
+    "range": "Mahalangur Himal",
+    "countries": [
+      "Nepal",
+      "China"
+    ],
+    "coordsVerified": false,
+    "routes": [
+      "everest-south-col",
+      "everest-north-col"
+    ]
+  },
+  {
+    "id": "k2",
+    "name": "K2",
+    "elevationM": 8611,
+    "lat": 35.8825,
+    "lon": 76.5133,
+    "range": "Karakoram (Baltoro Muztagh)",
+    "countries": [
+      "Pakistan",
+      "China"
+    ],
+    "coordsVerified": true,
+    "routes": [
+      "k2-abruzzi"
+    ]
+  },
+  {
+    "id": "kangchenjunga",
+    "name": "Kangchenjunga",
+    "elevationM": 8586,
+    "lat": 27.7025,
+    "lon": 88.1475,
+    "range": "Kangchenjunga Himal",
+    "countries": [
+      "Nepal",
+      "India"
+    ],
+    "coordsVerified": false,
+    "routes": [
+      "kangchenjunga-sw-face"
+    ]
+  },
+  {
+    "id": "lhotse",
+    "name": "Lhotse",
+    "elevationM": 8516,
+    "lat": 27.9617,
+    "lon": 86.9333,
+    "range": "Mahalangur Himal",
+    "countries": [
+      "Nepal",
+      "China"
+    ],
+    "coordsVerified": false,
+    "routes": [
+      "lhotse-west-face"
+    ]
+  },
+  {
+    "id": "makalu",
+    "name": "Makalu",
+    "elevationM": 8485,
+    "lat": 27.8897,
+    "lon": 87.0886,
+    "range": "Mahalangur Himal",
+    "countries": [
+      "Nepal",
+      "China"
+    ],
+    "coordsVerified": false,
+    "routes": [
+      "makalu-nw-ridge"
+    ]
+  },
+  {
+    "id": "cho-oyu",
+    "name": "Cho Oyu",
+    "elevationM": 8188,
+    "lat": 28.0942,
+    "lon": 86.6608,
+    "range": "Mahalangur Himal",
+    "countries": [
+      "Nepal",
+      "China"
+    ],
+    "coordsVerified": false,
+    "routes": [
+      "cho-oyu-nw-ridge"
+    ]
+  },
+  {
+    "id": "dhaulagiri",
+    "name": "Dhaulagiri I",
+    "elevationM": 8167,
+    "lat": 28.6983,
+    "lon": 83.4875,
+    "range": "Dhaulagiri Himal",
+    "countries": [
+      "Nepal"
+    ],
+    "coordsVerified": false,
+    "routes": [
+      "dhaulagiri-ne-ridge"
+    ]
+  },
+  {
+    "id": "manaslu",
+    "name": "Manaslu",
+    "elevationM": 8163,
+    "lat": 28.5497,
+    "lon": 84.5597,
+    "range": "Mansiri Himal",
+    "countries": [
+      "Nepal"
+    ],
+    "coordsVerified": false,
+    "routes": [
+      "manaslu-ne-face"
+    ]
+  },
+  {
+    "id": "nanga-parbat",
+    "name": "Nanga Parbat",
+    "elevationM": 8126,
+    "lat": 35.2372,
+    "lon": 74.5892,
+    "range": "Nanga Parbat Himalaya",
+    "countries": [
+      "Pakistan"
+    ],
+    "coordsVerified": true,
+    "routes": [
+      "nanga-parbat-kinshofer"
+    ]
+  },
+  {
+    "id": "annapurna-i",
+    "name": "Annapurna I",
+    "elevationM": 8091,
+    "lat": 28.5961,
+    "lon": 83.8203,
+    "range": "Annapurna Himal",
+    "countries": [
+      "Nepal"
+    ],
+    "coordsVerified": false,
+    "routes": [
+      "annapurna-north-face"
+    ]
+  },
+  {
+    "id": "gasherbrum-i",
+    "name": "Gasherbrum I",
+    "elevationM": 8080,
+    "lat": 35.7242,
+    "lon": 76.6967,
+    "range": "Karakoram (Baltoro Muztagh)",
+    "countries": [
+      "Pakistan",
+      "China"
+    ],
+    "coordsVerified": true,
+    "routes": [
+      "gasherbrum-i-japanese-couloir"
+    ]
+  },
+  {
+    "id": "broad-peak",
+    "name": "Broad Peak",
+    "elevationM": 8051,
+    "lat": 35.8106,
+    "lon": 76.5683,
+    "range": "Karakoram (Baltoro Muztagh)",
+    "countries": [
+      "Pakistan",
+      "China"
+    ],
+    "coordsVerified": true,
+    "routes": [
+      "broad-peak-west-face"
+    ]
+  },
+  {
+    "id": "gasherbrum-ii",
+    "name": "Gasherbrum II",
+    "elevationM": 8035,
+    "lat": 35.7583,
+    "lon": 76.6533,
+    "range": "Karakoram (Baltoro Muztagh)",
+    "countries": [
+      "Pakistan",
+      "China"
+    ],
+    "coordsVerified": true,
+    "routes": [
+      "gasherbrum-ii-sw-ridge"
+    ]
+  },
+  {
+    "id": "shishapangma",
+    "name": "Shishapangma",
+    "elevationM": 8027,
+    "lat": 28.3525,
+    "lon": 85.7797,
+    "range": "Jugal Himal",
+    "countries": [
+      "China"
+    ],
+    "coordsVerified": false,
+    "routes": [
+      "shishapangma-north"
+    ]
+  }
+]
