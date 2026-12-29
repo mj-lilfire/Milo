@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mock host (developer aid) · Summit 8000</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: grid; grid-template-rows: auto 1fr; grid-template-columns: 1fr 380px; background: #0A0D10; color: #E8EDF2;
+    font: 14px/1.4 "Inter", "Segoe UI", system-ui, sans-serif; }
+  .banner { grid-column: 1 / -1; padding: 8px 16px; background: #3A2A10; border-bottom: 1px solid #6B4A1C; color: #FFD9A8; }
+  .banner strong { color: #FFA23A; }
+  #stage { position: relative; min-height: 0; overflow: hidden; background: #05070A; }
+  .widget { position: absolute; border: 0; background: transparent; }
+  #stage[data-layout="overlay"] .widget { inset: 0; width: 100%; height: 100%; }
+  #stage[data-layout="panels"] .widget--top { left: 0; top: 0; width: 100%; height: 64px; }
+  #stage[data-layout="panels"] .widget--left { left: 0; top: 64px; width: 320px; height: calc(100% - 64px - 200px); }
+  #stage[data-layout="panels"] .widget--right { right: 0; top: 64px; width: 320px; height: calc(100% - 64px - 200px); }
+  #stage[data-layout="panels"] .widget--bottom { left: 0; bottom: 0; width: 100%; height: 200px; }
+  #placeholder { position: absolute; z-index: 2; display: none; align-items: center; justify-content: center; cursor: crosshair;
+    background: repeating-linear-gradient(45deg, #14202B, #14202B 12px, #182733 12px, #182733 24px); outline: 2px dashed #7FD6FF; outline-offset: -2px; }
+  #stage[data-layout="panels"] #placeholder { display: flex; left: 320px; right: 320px; top: 64px; bottom: 200px; }
+  #placeholder-text { margin: 0; padding: 12px; max-width: 100%; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere;
+    font: 12px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; color: #C9E9F8; }
+  aside { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid #26303A; background: #11161B; }
+  aside h2 { margin: 0; padding: 12px 12px 4px; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #9FACB9; }
+  #status { margin: 0; padding: 4px 12px 8px; color: #9FACB9; overflow-wrap: anywhere; }
+  fieldset { margin: 0 12px 8px; padding: 8px; border: 1px solid #26303A; border-radius: 4px; }
+  legend { padding: 0 4px; color: #9FACB9; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
+  label { display: flex; flex-direction: column; font-size: 11px; color: #9FACB9; }
+  input { width: 76px; padding: 4px 6px; background: #0A0D10; color: #E8EDF2; border: 1px solid #26303A; border-radius: 4px; font: inherit; }
+  button { padding: 6px 10px; background: #1B232B; color: #E8EDF2; border: 1px solid #26303A; border-radius: 4px; font: inherit; cursor: pointer; }
+  button:hover { border-color: #FFA23A; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #FFA23A; outline-offset: 1px; }
+  #log { flex: 1; min-height: 0; overflow: auto; margin: 0 12px 12px; padding: 6px; background: #0A0D10; border: 1px solid #26303A; border-radius: 4px;
+    font: 11px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .log__row { white-space: pre-wrap; overflow-wrap: anywhere; padding: 2px 0; border-bottom: 1px solid #161C22; }
+  .log__row--in { color: #C9E9F8; }
+  .log__row--out { color: #FFD9A8; }
+  .log__row--note { color: #9FACB9; }
+</style>
+<script type="module" src="./mock-host.js"></script>
+</head>
+<body>
+<div class="banner" role="note">
+  <strong>Developer and test aid only.</strong>
+  This page stands in for the Unreal viewer so the bridge can be tried in a browser. It is not part of Summit 8000 and shows no real terrain.
+</div>
+<div id="stage">
+  <div id="placeholder" title="Click to send a pick"><pre id="placeholder-text"></pre></div>
+</div>
+<aside>
+  <h2>Mock host</h2>
+  <p id="status" role="status">Starting…</p>
+  <fieldset>
+    <legend>pick (host to page)</legend>
+    <div class="row">
+      <label>x km east <input id="pick-x" type="number" step="0.1" value="-1.2"></label>
+      <label>y km north <input id="pick-y" type="number" step="0.1" value="0.8"></label>
+      <label>altitude m <input id="pick-alt" type="number" step="10" value="6400"></label>
+      <button id="send-pick" type="button">Send pick</button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>cameraChanged (host to page)</legend>
+    <div class="row">
+      <label>camera x km <input id="cam-x" type="number" step="0.1" value="-6"></label>
+      <label>camera y km <input id="cam-y" type="number" step="0.1" value="-2"></label>
+      <label>camera alt m <input id="cam-alt" type="number" step="10" value="9600"></label>
+      <label>target x km <input id="tgt-x" type="number" step="0.1" value="0"></label>
+      <label>target y km <input id="tgt-y" type="number" step="0.1" value="0"></label>
+      <label>target alt m <input id="tgt-alt" type="number" step="10" value="8000"></label>
+      <button id="send-camera" type="button">Send cameraChanged</button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Robustness checks</legend>
+    <div class="row">
+      <button id="send-unknown" type="button">Send unknown type</button>
+      <button id="send-malformed" type="button">Send malformed text</button>
+      <button id="clear-log" type="button">Clear log</button>
+    </div>
+  </fieldset>
+  <h2>Messages</h2>
+  <div id="log" role="log" aria-label="Bridge messages"></div>
+</aside>
+</body>
+</html>

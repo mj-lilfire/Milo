@@ -1,0 +1,254 @@
+// Mock host: a browser stand-in for the Unreal side of the bridge. Developer and test aid only.
+//
+// createMockHost is a deliberately small, hand-written implementation of the host half of the
+// protocol in unreal/BRIDGE.md. It does not use the web bridge code, so that it shows (and tests)
+// what a host written in another language has to do. The DOM part at the bottom runs only in a
+// browser.
+
+import { UE_BINDING_NAME, UE_SEND_FUNCTION, UE_RECEIVE_GLOBAL, BROADCAST_CHANNEL_NAME, PANELS } from '../bridge.js';
+
+const MAX_CHARS = 1024 * 1024;
+const MAX_SEQ = 2 ** 50;      // highest seq a message may carry
+const MAX_SEQ_JUMP = 2 ** 32; // furthest a received seq may be above our own
+const SOURCE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+const STATE_KEYS = ['peakId', 'routeId', 'now', 'selectedMemberId', 'layers', 'camera', 'sun', 'weatherScenario'];
+
+/**
+ * The host half of the protocol.
+ *   send(text)                deliver JSON text to every page
+ *   relay(text, fromWidget)   hub duty: pass a page's message on, unchanged, to the other pages
+ *   onEvent({ dir: 'in'|'out'|'note', text, message })  for the log
+ *   onChange(model)           something the placeholder draws has changed
+ */
+export function createMockHost({ send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
+  let seq = 0;
+  // Names that arrive in messages (sources, state keys) are data. They are only ever used as Map
+  // keys or checked against a fixed list, never as property names on an ordinary object: a source
+  // called "__proto__" must not be able to reach Object.prototype.
+  const stamps = new Map(); // state key -> [seq, source]: last writer wins
+  const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, peers: new Map() };
+
+  function post(type, payload = {}) {
+    seq += 1; // every message we send gets the next number, above everything seen so far
+    const message = { v: 1, type, seq, source: sourceId, time: now(), payload };
+    const text = JSON.stringify(message);
+    onEvent({ dir: 'out', text, message });
+    send(text);
+  }
+
+  function newer(key, stamp) {
+    const held = stamps.get(key);
+    return !held || stamp[0] > held[0] || (stamp[0] === held[0] && stamp[1] > held[1]);
+  }
+
+  function writeState(key, value, stamp) {
+    if (!newer(key, stamp)) return false;
+    stamps.set(key, stamp);
+    model.state[key] = value;
+    return true;
+  }
+
+  /** Call with every JSON string a page sends. `widget` names the page it came from (or null). */
+  function receive(text, widget = null) {
+    if (typeof text !== 'string' || text.length > MAX_CHARS) { onEvent({ dir: 'note', text: 'dropped: not a string or too large' }); return; }
+    let m;
+    try { m = JSON.parse(text); } catch { onEvent({ dir: 'note', text: 'dropped: not JSON' }); return; }
+    if (!m || typeof m !== 'object' || m.v !== 1 || typeof m.type !== 'string' || typeof m.source !== 'string' ||
+        !SOURCE_RE.test(m.source) || !Number.isSafeInteger(m.seq) || m.seq < 0 || m.seq > MAX_SEQ || m.source === sourceId) {
+      onEvent({ dir: 'note', text: 'dropped: not a version 1 message from a peer' });
+      return;
+    }
+    // A seq far above our own is not believed: the message is dropped and the number not adopted.
+    if (m.seq - seq > MAX_SEQ_JUMP) { onEvent({ dir: 'note', text: 'dropped: seq is too far above ours' }); return; }
+    onEvent({ dir: 'in', text, message: m });
+    relay(text, widget);
+    if (m.seq > seq) seq = m.seq;
+    const payload = m.payload && typeof m.payload === 'object' ? m.payload : {};
+    if (!model.peers.has(m.source)) model.peers.set(m.source, { role: null, ready: false });
+    const peer = model.peers.get(m.source);
+    switch (m.type) {
+      case 'hello':
+        peer.role = typeof payload.role === 'string' ? payload.role : null;
+        if (payload.reply !== true) {
+          peer.ready = false;
+          post('hello', { role: 'viewer', capabilities: ['pick', 'cameraChanged', 'viewportRect'], protocol: 1, reply: true, app: 'mock-host' });
+          post('ready', {});
+        }
+        break;
+      case 'ready':
+        peer.ready = true;
+        break;
+      case 'ping':
+        post('pong', payload);
+        break;
+      case 'state': {
+        const patch = payload.patch && typeof payload.patch === 'object' ? payload.patch : {};
+        for (const key of STATE_KEYS) { // keys outside the protocol are ignored
+          if (!Object.prototype.hasOwnProperty.call(patch, key)) continue;
+          const given = payload.stamps && typeof payload.stamps === 'object' ? payload.stamps[key] : null;
+          const valid = Array.isArray(given) && given.length === 2 && Number.isSafeInteger(given[0]) && given[0] >= 0 &&
+            given[0] <= m.seq && typeof given[1] === 'string' && SOURCE_RE.test(given[1]);
+          writeState(key, patch[key], valid ? [given[0], given[1]] : [m.seq, m.source]);
+        }
+        break;
+      }
+      case 'route': case 'markers': case 'hazardCells': case 'viewportRect':
+        model[m.type] = payload;
+        break;
+      default:
+        break; // unknown types are ignored
+    }
+    onChange(model);
+  }
+
+  return {
+    sourceId,
+    model,
+    receive,
+    post,
+    /** Announce the host. Pages answer with hello and ready. */
+    start() { post('hello', { role: 'viewer', capabilities: ['pick', 'cameraChanged', 'viewportRect'], protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); },
+    sendPick(xKm, yKm, altM) { post('pick', { positionKm: [xKm, yKm], altM, button: 0 }); },
+    sendCameraChanged(camera, moving = false) {
+      post('cameraChanged', { ...camera, moving });
+      writeState('camera', camera, [seq, sourceId]);
+      onChange(model);
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Browser part
+
+function boot(doc, win) {
+  const $ = (id) => doc.getElementById(id);
+  const params = new URLSearchParams(win.location.search);
+  const layout = params.get('layout') === 'panels' ? 'panels' : 'overlay';
+  const transport = params.get('transport') === 'broadcast' ? 'broadcast' : 'ue';
+  const stage = $('stage'), placeholder = $('placeholder'), logEl = $('log'), statusEl = $('status');
+
+  // The app must come from this origin: the fake binding is only ever given to our own pages.
+  let appUrl;
+  try {
+    appUrl = new URL(params.get('app') || '../../index.html', win.location.href);
+    if (appUrl.origin !== win.location.origin) throw new Error('the app parameter must point at this origin');
+  } catch (err) {
+    statusEl.textContent = `Cannot load the app: ${err.message}`;
+    return;
+  }
+
+  const widgets = new Map(); // name -> iframe
+  let channel = null;
+  let lines = 0;
+
+  function log(dir, text) {
+    const row = doc.createElement('div');
+    row.className = `log__row log__row--${dir}`;
+    const arrow = dir === 'in' ? 'page -> host' : dir === 'out' ? 'host -> page' : 'note';
+    row.textContent = `${new Date().toISOString().slice(11, 23)}  ${arrow}  ${text.length > 600 ? `${text.slice(0, 600)} ... (${text.length} characters)` : text}`;
+    logEl.append(row);
+    lines += 1;
+    if (lines > 500) { logEl.firstChild.remove(); lines -= 1; }
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  // In broadcast mode the channel already reaches every page, so there is nothing to relay.
+  function deliver(text, exceptWidget = null) {
+    if (transport === 'broadcast') { channel.postMessage(text); return; }
+    for (const [name, frame] of widgets) {
+      if (name === exceptWidget) continue;
+      // Unreal does this with ExecuteJavascript("window.summit8000Receive(<json>)").
+      try {
+        const receive = frame.contentWindow?.[UE_RECEIVE_GLOBAL];
+        if (typeof receive === 'function') receive(text);
+      } catch (err) { log('note', `could not deliver to ${name}: ${err.message}`); }
+    }
+  }
+
+  const host = createMockHost({
+    send: (text) => deliver(text),
+    relay: (text, from) => { if (transport === 'ue') deliver(text, from); },
+    onEvent: (e) => log(e.dir, e.text),
+    onChange: draw,
+  });
+
+  function draw(model) {
+    const peers = [...model.peers].map(([id, p]) => `${id} (${p.role ?? '?'}${p.ready ? ', ready' : ''})`);
+    statusEl.textContent = `Layout: ${layout}. Transport: ${transport}. Peers: ${peers.length ? peers.join(', ') : 'none yet'}.`;
+    const r = model.viewportRect;
+    if (layout === 'overlay') {
+      if (r && r.visible !== false) {
+        Object.assign(placeholder.style, { display: 'flex', left: `${r.x}px`, top: `${r.y}px`, width: `${r.width}px`, height: `${r.height}px` });
+      } else placeholder.style.display = 'none';
+    }
+    const s = model.state;
+    const info = [
+      'UNREAL VIEWPORT (placeholder)',
+      r ? `rect ${r.x}, ${r.y}  ${r.width} x ${r.height} CSS px  dpr ${r.dpr}` : (layout === 'overlay' ? 'no viewportRect received' : 'docked panels: no viewportRect needed'),
+      `peak ${s.peakId ?? '-'}  route ${s.routeId ?? '-'}  now ${s.now ?? '-'}`,
+      `selected ${s.selectedMemberId ?? '-'}  weather ${s.weatherScenario ?? '-'}`,
+      `layers ${s.layers ? Object.keys(s.layers).filter((k) => s.layers[k]).join(' ') || 'none' : '-'}`,
+      `camera ${s.camera ? JSON.stringify(s.camera) : '-'}`,
+      `sun ${s.sun ? `${s.sun.azimuthDeg} / ${s.sun.elevationDeg}` : '-'}`,
+      `route points ${model.route?.polyline?.length ?? '-'}  markers ${model.markers?.markers?.length ?? '-'}  hazard cells ${model.hazardCells?.cells?.length ?? '-'}`,
+      'Click here to send a pick (the box is treated as a 32 km map, north up).',
+    ];
+    $('placeholder-text').textContent = info.join('\n');
+  }
+
+  function addWidget(name, url) {
+    const frame = doc.createElement('iframe');
+    frame.title = `App page: ${name}`;
+    frame.className = `widget widget--${name}`;
+    if (transport === 'ue') {
+      frame.addEventListener('load', () => {
+        // Stand-in for SWebBrowser::BindUObject("summit8000", Object): window.ue.summit8000,
+        // names in lower case. Installed after load, so the page has to cope with a late binding.
+        try {
+          frame.contentWindow.ue = { [UE_BINDING_NAME]: { [UE_SEND_FUNCTION]: (text) => host.receive(text, name) } };
+          log('note', `fake window.ue.${UE_BINDING_NAME}.${UE_SEND_FUNCTION} given to ${name}`);
+        } catch (err) { log('note', `could not bind ${name}: ${err.message}`); }
+      });
+    }
+    frame.src = url.href;
+    widgets.set(name, frame);
+    stage.append(frame);
+  }
+
+  function urlFor(extra) {
+    const url = new URL(appUrl.href);
+    for (const [k, v] of Object.entries(extra)) url.searchParams.set(k, v);
+    url.searchParams.set('bridge', transport);
+    return url;
+  }
+
+  stage.dataset.layout = layout;
+  if (layout === 'overlay') addWidget('overlay', urlFor({ embed: 'overlay' }));
+  else for (const panel of PANELS) addWidget(panel, urlFor({ embed: 'panel', panel }));
+
+  if (transport === 'broadcast') {
+    channel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+    channel.onmessage = (event) => host.receive(event.data, null);
+    host.start(); // the pages may already be running
+  }
+
+  const num = (id) => Number($(id).value);
+  $('send-pick').addEventListener('click', () => host.sendPick(num('pick-x'), num('pick-y'), num('pick-alt')));
+  $('send-camera').addEventListener('click', () => host.sendCameraChanged({
+    positionKm: [num('cam-x'), num('cam-y')], altM: num('cam-alt'),
+    targetKm: [num('tgt-x'), num('tgt-y')], targetAltM: num('tgt-alt'),
+  }));
+  $('send-unknown').addEventListener('click', () => host.post('somethingNew', { note: 'a type this version does not know' }));
+  $('send-malformed').addEventListener('click', () => { log('out', '{not json'); deliver('{not json'); });
+  $('clear-log').addEventListener('click', () => { logEl.replaceChildren(); lines = 0; });
+  placeholder.addEventListener('click', (event) => {
+    const box = placeholder.getBoundingClientRect();
+    const xKm = ((event.clientX - box.left) / box.width - 0.5) * 32;
+    const yKm = (0.5 - (event.clientY - box.top) / box.height) * 32;
+    host.sendPick(Math.round(xKm * 1000) / 1000, Math.round(yKm * 1000) / 1000, num('pick-alt'));
+  });
+  draw(host.model);
+  win.__mockHost = host;
+}
+
+if (typeof document !== 'undefined' && typeof window !== 'undefined') boot(document, window);
