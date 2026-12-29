@@ -1,0 +1,1096 @@
+// 3D terrain view: heightfield mesh at true vertical scale, rock and snow shaded from slope
+// and altitude, sun with cast shadows, the route line draped on the ground, and HTML labels
+// that follow the camera. Camera controls are written here (three.js is vendored without addons).
+//
+// Frames: the public API takes the local frame of core/terrain.js (xKm east, yKm north, metres
+// up). Inside, three's y-up frame is used in kilometres: X = east, Y = up, Z = -north.
+
+import * as THREE from '../../vendor/three-0.160.1.module.min.js';
+import { toMeshData, lineOfSight, FLAGS as TERRAIN_FLAGS } from '../core/terrain.js';
+import { routePolylineKm } from '../core/routes.js';
+
+const DEG = Math.PI / 180;
+const LOOK_LINE_FADE_KM = 0.15; // route line is faded out within this distance of the eye in stand-here
+const ROUTE_LIFT_KM = 0.006; // keeps the line and markers clear of the simplified mesh
+const EYE_HEIGHT_KM = 0.0017;
+const MIN_CLEARANCE_KM = 0.02;
+const SHADOW_SIZE = 512;
+const HAZARD_SIZE = 512;
+
+const COLOURS = {
+  bg: '#0A0D10', accent: '#FFA23A', weather: '#7FD6FF', alert: '#FF7A5C', positive: '#6BE3B5',
+};
+
+// Hand-set overview poses where the generic one (stand back along the approach) would sit
+// inside a ridge. Everest: above the top of the icefall, looking up the Western Cwm.
+const OVERVIEW_PRESETS = {
+  'everest-south-col': { position: { xKm: -6.3, yKm: -0.55, altM: 7550 }, target: { xKm: -0.2, yKm: -1.65, altM: 7350 } },
+};
+
+export const CONTROLS_HELP = 'Drag to orbit, Shift-drag or right-drag to pan, scroll to zoom. '
+  + 'Keys: arrows orbit, Shift+arrows pan, plus and minus zoom, Home resets the view.';
+
+const TERRAIN_VERT = /* glsl */`
+varying vec3 vPos;
+varying vec2 vUv;
+void main() {
+  vPos = position;
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const TERRAIN_FRAG = /* glsl */`
+precision highp float;
+uniform sampler2D uNormalMap;
+uniform sampler2D uShadow;
+uniform sampler2D uHazard;
+uniform float uHazardOn;
+uniform vec2 uNormalTexel; // (size - 1) / size and 0.5 / size: grid nodes sit on texel centres
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSkyCol;
+uniform vec3 uFogCol;
+uniform float uFogDensity;
+uniform vec3 uCam;
+uniform float uSnowLineKm;
+varying vec3 vPos;
+varying vec2 vUv;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+  return 0.5 * noise(p) + 0.25 * noise(p * 2.03 + 7.1) + 0.125 * noise(p * 4.01 + 3.7) + 0.0625 * noise(p * 8.1 + 1.3);
+}
+
+void main() {
+  vec3 n = normalize(texture2D(uNormalMap, vUv * uNormalTexel.x + uNormalTexel.y).xyz * 2.0 - 1.0);
+  float slope = degrees(acos(clamp(n.y, 0.0, 1.0)));
+  float alt = vPos.y;
+  float nz = fbm(vPos.xz * 5.0);
+  float fine = fbm(vPos.xz * 23.0 + 11.0);
+
+  // Snow lies where the ground is gentle enough to hold it; the limit rises with altitude
+  // and is broken up by noise. This is a generated impression, not observed snow cover.
+  float hold = mix(31.0, 50.0, smoothstep(uSnowLineKm, uSnowLineKm + 2.6, alt)) + (nz - 0.47) * 13.0 + (fine - 0.47) * 20.0;
+  float above = smoothstep(uSnowLineKm - 0.4, uSnowLineKm + 0.3, alt + (nz - 0.5) * 0.7);
+  float snow = (1.0 - smoothstep(hold - 2.5, hold + 2.5, slope)) * above;
+
+  vec3 rock = mix(vec3(0.125, 0.098, 0.075), vec3(0.235, 0.19, 0.15), fine);
+  rock *= mix(0.8, 1.12, noise(vec2(alt * 38.0 + nz * 2.0, dot(vPos.xz, vec2(0.6, 0.8)) * 2.0)));
+  vec3 scree = mix(vec3(0.16, 0.15, 0.14), vec3(0.26, 0.24, 0.22), fine);
+  rock = mix(scree, rock, smoothstep(22.0, 38.0, slope));
+  vec3 albedo = mix(rock, vec3(0.86, 0.89, 0.93), snow);
+
+  float lit = texture2D(uShadow, vUv).r;
+  float ndl = max(dot(n, uSunDir), 0.0) * lit;
+  vec3 light = uSunCol * ndl + uSkyCol * (0.5 + 0.5 * n.y);
+  // light bounced off sunlit snow keeps shaded faces from going flat
+  light += uSunCol * 0.06 * snow * (1.0 - ndl);
+  vec3 col = 1.0 - exp(-albedo * light * 1.35);
+
+  if (uHazardOn > 0.5) {
+    vec4 hz = texture2D(uHazard, vUv);
+    // diagonal hatch so the overlay does not rely on colour alone
+    float stripe = step(0.5, fract((vPos.x + vPos.z) * 22.0));
+    col = mix(col, hz.rgb * hz.rgb, hz.a * mix(0.45, 0.82, stripe));
+  }
+
+  float d = distance(vPos, uCam);
+  col = mix(col, uFogCol, 1.0 - exp(-d * uFogDensity));
+  gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
+}`;
+
+const SKY_VERT = /* glsl */`
+varying vec3 vDir;
+void main() {
+  vDir = position;
+  vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = p.xyww;
+}`;
+
+const SKY_FRAG = /* glsl */`
+precision highp float;
+uniform vec3 uZenith;
+uniform vec3 uHorizon;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+varying vec3 vDir;
+void main() {
+  vec3 d = normalize(vDir);
+  float t = pow(clamp(d.y * 1.15 + 0.05, 0.0, 1.0), 0.55);
+  vec3 col = mix(uHorizon, uZenith, t);
+  float s = max(dot(d, uSunDir), 0.0);
+  col += uSunCol * (0.02 * pow(s, 8.0) + 0.25 * pow(s, 600.0));
+  gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
+}`;
+
+// Screen-space wide line: each point is doubled and pushed sideways in clip space.
+const LINE_VERT = /* glsl */`
+attribute vec3 prevP;
+attribute vec3 nextP;
+attribute float side;
+uniform vec2 uRes;
+uniform float uWidth;
+uniform float uBias;
+varying float vDist;
+// Screen direction of the segment a->b. An end behind the camera is first moved along the
+// segment to just in front of it; dividing by a negative w would mirror the direction.
+vec2 segDir(vec4 a, vec4 b) {
+  const float e = 1e-4;
+  if (a.w < e && b.w < e) return vec2(0.0);
+  if (a.w < e) a = mix(b, a, (b.w - e) / (b.w - a.w));
+  if (b.w < e) b = mix(a, b, (a.w - e) / (a.w - b.w));
+  vec2 d = (b.xy / b.w - a.xy / a.w) * uRes;
+  return dot(d, d) > 1e-10 ? normalize(d) : vec2(0.0);
+}
+void main() {
+  mat4 m = projectionMatrix * modelViewMatrix;
+  vec4 c = m * vec4(position, 1.0);
+  vec4 p = m * vec4(prevP, 1.0);
+  vec4 q = m * vec4(nextP, 1.0);
+  vec2 dir = segDir(p, c) + segDir(c, q);
+  dir = dot(dir, dir) > 1e-8 ? normalize(dir) : vec2(1.0, 0.0);
+  c.xy += vec2(-dir.y, dir.x) * side * uWidth / uRes * c.w;
+  // Pull the depth toward the camera by a fraction of the distance, so the line is not
+  // swallowed by the surface it lies on.
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vDist = length(mv.xyz);
+  mv.xyz *= 1.0 - uBias;
+  vec4 cb = projectionMatrix * mv;
+  c.z = cb.z / cb.w * c.w;
+  gl_Position = c;
+}`;
+
+const LINE_FRAG = /* glsl */`
+precision highp float;
+uniform vec3 uColor;
+uniform float uOpacity;
+uniform float uNearFade;
+varying float vDist;
+void main() {
+  // At eye level the lifted line passes over the camera; fade the stretch nearest the eye.
+  float a = uNearFade > 0.0 ? smoothstep(uNearFade * 0.3, uNearFade, vDist) : 1.0;
+  gl_FragColor = vec4(uColor, uOpacity * a);
+}`;
+
+function prefersReducedMotion() {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function webglAvailable() {
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) return null;
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return { software: /swiftshader|llvmpipe|software/i.test(name) };
+  } catch {
+    return null;
+  }
+}
+
+const shortName = (name) => String(name ?? '').replace(/\s*\(.*\)\s*$/, '');
+const fmtM = (v) => Math.round(v).toLocaleString('en-GB');
+function altText(w) {
+  const lo = w.altMinM ?? w.altM, hi = w.altMaxM ?? w.altM;
+  return Math.round(lo) === Math.round(hi) ? `${fmtM(w.altM)} m` : `${fmtM(lo)}\u2013${fmtM(hi)} m`;
+}
+
+function h(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Normals of the full-resolution grid packed into a texture, so shading keeps 30 m detail
+// while the mesh itself is decimated.
+function buildNormalTexture(terrain) {
+  const { cols, rows, data, elevScale } = terrain;
+  const px = new Uint8Array(cols * rows * 4);
+  const sx = 1 / (2 * terrain.cellXKm * 1000 * elevScale), sy = 1 / (2 * terrain.cellYKm * 1000 * elevScale);
+  for (let j = 0; j < rows; j++) {
+    const r = rows - 1 - j; // texture row 0 is the south edge (v = 0)
+    const rn = Math.max(0, r - 1), rs = Math.min(rows - 1, r + 1);
+    const fy = (rs - rn) === 2 ? 1 : 2;
+    for (let c = 0; c < cols; c++) {
+      const cw = Math.max(0, c - 1), ce = Math.min(cols - 1, c + 1);
+      const fx = (ce - cw) === 2 ? 1 : 2;
+      const dzdx = (data[r * cols + ce] - data[r * cols + cw]) * sx * fx;
+      const dzdy = (data[rn * cols + c] - data[rs * cols + c]) * sy * fy;
+      const len = Math.hypot(dzdx, 1, dzdy);
+      const k = (j * cols + c) * 4;
+      px[k] = (-dzdx / len * 0.5 + 0.5) * 255;
+      px[k + 1] = (1 / len * 0.5 + 0.5) * 255;
+      px[k + 2] = (dzdy / len * 0.5 + 0.5) * 255;
+      px[k + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(px, cols, rows, THREE.RGBAFormat);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// Cast shadows: from each cell march toward the sun and see whether the ground rises above
+// the ray. Soft edge from how far the ground pokes through, relative to distance.
+function fillShadow(terrain, px, size, azimuthDeg, elevationDeg) {
+  if (!(elevationDeg > 0.5)) { px.fill(0); for (let i = 3; i < px.length; i += 4) px[i] = 255; return; }
+  const { cols, rows, data, elevScale, x0Km, y1Km, cellXKm, cellYKm } = terrain;
+  const dx = Math.sin(azimuthDeg * DEG), dy = Math.cos(azimuthDeg * DEG);
+  const risePerKm = Math.tan(elevationDeg * DEG) * 1000;
+  const maxElev = terrain.meta.maxElevM ?? 9000;
+  const wKm = terrain.x1Km - x0Km, hKm = y1Km - terrain.y0Km;
+  for (let j = 0; j < size; j++) {
+    const y = terrain.y0Km + (j / (size - 1)) * hKm;
+    for (let i = 0; i < size; i++) {
+      const x = x0Km + (i / (size - 1)) * wKm;
+      const c0 = Math.round((x - x0Km) / cellXKm), r0 = Math.round((y1Km - y) / cellYKm);
+      const h0 = data[r0 * cols + c0] / elevScale;
+      let occl = 0;
+      for (let d = 0.05; d < 24; d = d * 1.1 + 0.01) {
+        const ray = h0 + d * risePerKm + 6;
+        if (ray > maxElev) break;
+        const c = Math.round((x + dx * d - x0Km) / cellXKm), r = Math.round((y1Km - (y + dy * d)) / cellYKm);
+        if (c < 0 || r < 0 || c >= cols || r >= rows) break;
+        const over = (data[r * cols + c] / elevScale - ray) / (d * 28);
+        if (over > occl) { occl = over; if (occl >= 1) break; }
+      }
+      const k = (j * size + i) * 4;
+      px[k] = px[k + 1] = px[k + 2] = (1 - Math.min(1, occl)) * 255;
+      px[k + 3] = 255;
+    }
+  }
+}
+
+function parseColour(c) {
+  const col = new THREE.Color(c);
+  return [Math.round(col.r * 255), Math.round(col.g * 255), Math.round(col.b * 255)];
+}
+
+// Overlay colour for a hazard cell: an explicit colour wins, otherwise the kind/class name.
+function hazardColour(cell) {
+  if (cell.color) return parseColour(cell.color);
+  const kind = String(cell.kind ?? cell.class ?? cell.type ?? '').toLowerCase();
+  if (kind.includes('runout')) return parseColour(COLOURS.accent);
+  if (kind.includes('wind') || kind.includes('lee')) return parseColour(COLOURS.weather);
+  return parseColour(COLOURS.alert);
+}
+
+function hazardAlpha(cell) {
+  if (Number.isFinite(cell.opacity)) return Math.min(1, Math.max(0, cell.opacity));
+  const v = cell.value ?? cell.severity ?? cell.level;
+  if (!Number.isFinite(v)) return 0.8;
+  return Math.min(1, Math.max(0.25, v > 1 ? v / 3 : v)); // 1..3 ordinal or 0..1 share
+}
+
+function makeLine(points, { color, width, opacity, depthTest, order, bias = 0.004 }) {
+  const n = points.length;
+  const pos = new Float32Array(n * 6), prev = new Float32Array(n * 6), next = new Float32Array(n * 6), side = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) {
+    const p = points[i], a = points[Math.max(0, i - 1)], b = points[Math.min(n - 1, i + 1)];
+    for (let s = 0; s < 2; s++) {
+      const k = (i * 2 + s) * 3;
+      pos.set([p.x, p.y, p.z], k);
+      prev.set([a.x, a.y, a.z], k);
+      next.set([b.x, b.y, b.z], k);
+      side[i * 2 + s] = s ? 1 : -1;
+    }
+  }
+  const idx = new Uint32Array(Math.max(0, n - 1) * 6);
+  for (let i = 0; i < n - 1; i++) idx.set([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3], i * 6);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('prevP', new THREE.BufferAttribute(prev, 3));
+  geo.setAttribute('nextP', new THREE.BufferAttribute(next, 3));
+  geo.setAttribute('side', new THREE.BufferAttribute(side, 1));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, transparent: true, depthTest, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: {
+      uRes: { value: new THREE.Vector2(1, 1) }, uWidth: { value: width }, uBias: { value: bias },
+      uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity }, uNearFade: { value: 0 },
+    },
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = order;
+  mesh.userData.widthPx = width;
+  return mesh;
+}
+
+function sunColours(elevationDeg) {
+  const day = Math.min(1, Math.max(0, elevationDeg / 25));
+  const up = Math.min(1, Math.max(0, (elevationDeg + 4) / 8)); // 0 at night, 1 once the sun is clear of the horizon
+  const lerp3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const sun = lerp3([2.6, 1.55, 0.85], [2.5, 2.4, 2.25], day).map((v) => v * Math.min(1, Math.max(0, elevationDeg / 3)));
+  const sky = lerp3([0.035, 0.05, 0.085], lerp3([0.2, 0.25, 0.36], [0.26, 0.33, 0.46], day), up);
+  const zenith = lerp3([0.004, 0.006, 0.012], lerp3([0.03, 0.06, 0.15], [0.035, 0.1, 0.27], day), up);
+  const horizon = lerp3([0.012, 0.018, 0.03], lerp3([0.42, 0.33, 0.3], [0.33, 0.5, 0.72], day), up);
+  return { sun, sky, zenith, horizon };
+}
+
+/**
+ * createTerrainView(containerEl, { terrain, route, peak })
+ *   terrain: createTerrain() object, or null for the schematic no-terrain state.
+ * Options: step (mesh decimation, default 2, 3 under software WebGL), webgl:false forces
+ * the text fallback (used in tests).
+ */
+export function createTerrainView(container, { terrain = null, route = null, peak = null, step = null, webgl = true } = {}) {
+  if (!container) throw new TypeError('createTerrainView: container element is required');
+  const root = h('div', 'tv');
+  container.append(root);
+
+  const poly = route && peak ? routePolylineKm(route, peak) : [];
+  const pickListeners = new Set();
+  const support = webgl === false ? null : webglAvailable();
+
+  // ---------- text fallback ----------
+  if (!support) {
+    root.classList.add('tv--fallback');
+    const box = h('div', 'tv__fallback');
+    box.setAttribute('role', 'status');
+    box.append(h('h3', null, '3D view unavailable'),
+      h('p', null, 'WebGL could not start in this browser, so the terrain cannot be drawn. Route data is listed below.'));
+    if (poly.length) {
+      const list = h('ul', 'tv__fallback-list');
+      for (const w of poly) list.append(h('li', null, `${shortName(w.name)} \u00b7 ${altText(w)}`));
+      box.append(list, h('p', 'tv__fallback-note', 'Listed altitudes are the route data\'s figures; waypoint positions are unverified.'));
+    }
+    const members = h('ul', 'tv__fallback-list');
+    box.append(members);
+    root.append(box);
+    const noop = () => {};
+    return {
+      webgl: false,
+      setLayers: noop, setHazardCells: noop, setCamera: noop, setSun: noop, setWind: noop, flyTo: noop, resize: noop,
+      setMarkers(markers) {
+        members.replaceChildren(...(markers || []).map((m) => h('li', null,
+          `${m.title ?? m.label ?? m.id}${Number.isFinite(m.altM) ? ` \u00b7 ${fmtM(m.altM)} m` : ''}${m.estimated ? ' (estimated position)' : ''}`)));
+      },
+      onPick(fn) { pickListeners.add(fn); return () => pickListeners.delete(fn); },
+      pickAt: () => null,
+      dispose() { pickListeners.clear(); root.remove(); },
+    };
+  }
+
+  // ---------- scene ----------
+  const canvas = h('canvas', 'tv__canvas');
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', `3D ${terrain ? 'terrain' : 'schematic'} view${peak ? ` of ${peak.name}` : ''}${route ? `, ${route.name}` : ''}. ${CONTROLS_HELP}`);
+  const overlay = h('div', 'tv__labels');
+  root.append(canvas, overlay);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const pixelRatio = support.software ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(pixelRatio);
+  renderer.setClearColor(COLOURS.bg, 1);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 200);
+  const disposables = [];
+
+  const baseAltKm = poly.length ? Math.min(...poly.map((p) => p.altM)) / 1000 - 0.15 : 0;
+  const groundKm = (x, z) => {
+    if (!terrain) return baseAltKm;
+    const e = terrain.elevationAt(x, -z);
+    return Number.isFinite(e) ? e / 1000 : NaN;
+  };
+  // World position for a local-frame point, draped on the terrain where it exists.
+  const worldAt = (xKm, yKm, altM, lift = ROUTE_LIFT_KM) => {
+    const g = terrain ? terrain.elevationAt(xKm, yKm) : NaN;
+    const y = Number.isFinite(g) ? g / 1000 : (Number.isFinite(altM) ? altM / 1000 : baseAltKm);
+    return new THREE.Vector3(xKm, y + lift, -yKm);
+  };
+
+  const sunDir = new THREE.Vector3();
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(100, 24, 12), new THREE.ShaderMaterial({
+    vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false, depthTest: false,
+    uniforms: { uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uSunDir: { value: sunDir }, uSunCol: { value: new THREE.Color() } },
+  }));
+  sky.renderOrder = -10;
+  sky.visible = Boolean(terrain); // the schematic state keeps the plain app background
+  sky.frustumCulled = false;
+  scene.add(sky);
+  disposables.push(sky.geometry, sky.material);
+
+  let terrainMat = null, shadowTex = null, shadowPx = null, hazardTex = null, hazardPx = null;
+  if (terrain) {
+    const meshStep = step ?? (support.software ? 3 : 2);
+    const md = toMeshData(terrain, { step: meshStep, verticalExaggeration: 1 });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(md.positions, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(md.normals, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(md.uvs, 2));
+    geo.setIndex(new THREE.BufferAttribute(md.indices, 1));
+    const normalTex = buildNormalTexture(terrain);
+    shadowPx = new Uint8Array(SHADOW_SIZE * SHADOW_SIZE * 4);
+    shadowTex = new THREE.DataTexture(shadowPx, SHADOW_SIZE, SHADOW_SIZE, THREE.RGBAFormat);
+    shadowTex.magFilter = shadowTex.minFilter = THREE.LinearFilter;
+    hazardPx = new Uint8Array(HAZARD_SIZE * HAZARD_SIZE * 4);
+    hazardTex = new THREE.DataTexture(hazardPx, HAZARD_SIZE, HAZARD_SIZE, THREE.RGBAFormat);
+    hazardTex.magFilter = hazardTex.minFilter = THREE.NearestFilter;
+    hazardTex.needsUpdate = true;
+    // Rough snowline for the generated snow cover: 2.9 km below the top of the terrain,
+    // which puts it near 5,800 m on the Everest tile. An impression, not an observation.
+    const snowLineKm = ((terrain.meta.maxElevM ?? 8500) - 2900) / 1000;
+    terrainMat = new THREE.ShaderMaterial({
+      vertexShader: TERRAIN_VERT, fragmentShader: TERRAIN_FRAG,
+      uniforms: {
+        uNormalMap: { value: normalTex }, uShadow: { value: shadowTex }, uHazard: { value: hazardTex }, uHazardOn: { value: 0 },
+        uNormalTexel: { value: new THREE.Vector2((terrain.cols - 1) / terrain.cols, 0.5 / terrain.cols) },
+        uSunDir: { value: sunDir }, uSunCol: { value: new THREE.Color() }, uSkyCol: { value: new THREE.Color() },
+        uFogCol: { value: new THREE.Color() }, uFogDensity: { value: 0.016 }, uCam: { value: camera.position },
+        uSnowLineKm: { value: snowLineKm },
+      },
+    });
+    const mesh = new THREE.Mesh(geo, terrainMat);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    disposables.push(geo, terrainMat, normalTex, shadowTex, hazardTex);
+  } else if (poly.length) {
+    // Schematic state: a reference grid at the lowest waypoint and a stem under each waypoint.
+    const xs = poly.map((p) => p.x), ys = poly.map((p) => p.y);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const half = Math.max(2, Math.ceil(Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 + 1));
+    const pts = [];
+    for (let k = -half; k <= half; k++) {
+      pts.push(cx + k, baseAltKm, -(cy - half), cx + k, baseAltKm, -(cy + half), cx - half, baseAltKm, -(cy + k), cx + half, baseAltKm, -(cy + k));
+    }
+    for (const p of poly) pts.push(p.x, baseAltKm, -p.y, p.x, p.altM / 1000, -p.y);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
+    const mat = new THREE.LineBasicMaterial({ color: 0x4a5a68 });
+    scene.add(new THREE.LineSegments(geo, mat));
+    disposables.push(geo, mat);
+  }
+
+  // ---------- route line ----------
+  const routeGroup = new THREE.Group();
+  scene.add(routeGroup);
+  const lineMeshes = [];
+  if (poly.length > 1) {
+    const dense = [];
+    for (let i = 0; i < poly.length - 1; i++) {
+      const a = poly[i], b = poly[i + 1];
+      const n = terrain ? Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.06)) : 1;
+      for (let k = i === 0 ? 0 : 1; k <= n; k++) {
+        const t = k / n;
+        dense.push(worldAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.altM + (b.altM - a.altM) * t));
+      }
+    }
+    lineMeshes.push(
+      // faint pass without depth test: shows where the line runs behind terrain
+      makeLine(dense, { color: COLOURS.accent, width: 2, opacity: terrain ? 0.3 : 0, depthTest: false, order: 5 }),
+      makeLine(dense, { color: COLOURS.bg, width: 7, opacity: 0.75, depthTest: true, order: 6 }),
+      makeLine(dense, { color: COLOURS.accent, width: 3, opacity: 1, depthTest: true, order: 7, bias: 0.005 }),
+    );
+    for (const m of lineMeshes) { routeGroup.add(m); disposables.push(m.geometry, m.material); }
+  }
+
+  // ---------- HTML overlay items ----------
+  const items = new Map(); // key -> { el, pos, priority, kind, id, textW }
+  let layers = { route: true, tracks: true, hazards: false, wind: false, camps: true };
+
+  const emitPick = (detail) => { for (const fn of [...pickListeners]) fn(detail); };
+
+  const PRIORITY = { summit: 0, basecamp: 1, camp: 1, feature: 3 };
+  const MARKER_PRIORITY = 2, MARKER_CLASH_PX = 26, MARKER_FAN_PX = 30, MARKER_LIFT_PX = 38, MARKER_INSET_PX = 16;
+  for (const w of poly) {
+    const btn = h('button', `tv-wp tv-wp--${w.kind}${w.positionVerified ? '' : ' tv-wp--unverified'}`);
+    btn.type = 'button';
+    if (!w.positionVerified) btn.title = `${shortName(w.name)}: position unverified in the route data`;
+    btn.setAttribute('aria-label', `${w.name}, ${altText(w)}${w.positionVerified ? '' : ', position unverified'}`);
+    const text = h('span', 'tv-wp__text');
+    text.append(h('span', 'tv-wp__name', shortName(w.name)), h('span', 'tv-wp__alt', altText(w)));
+    btn.append(h('span', 'tv-wp__dot'), text);
+    btn.addEventListener('click', () => emitPick({ type: 'waypoint', id: w.id, xKm: w.x, yKm: w.y, altM: w.altM }));
+    overlay.append(btn);
+    items.set(`wp:${w.id}`, { el: btn, pos: worldAt(w.x, w.y, w.altM), priority: PRIORITY[w.kind] ?? 3, kind: 'waypoint', id: w.id, occluded: false });
+  }
+
+  function setMarkers(markers) {
+    for (const [key, it] of items) if (it.kind === 'marker') { it.el.remove(); items.delete(key); }
+    for (const m of markers || []) {
+      if (!Number.isFinite(m.xKm) || !Number.isFinite(m.yKm)) continue;
+      const btn = h('button', `tv-mk tv-mk--${String(m.kind ?? 'member').replace(/[^a-z0-9-]/gi, '')}${m.estimated ? ' tv-mk--estimated' : ''}`);
+      btn.type = 'button';
+      const name = m.title ?? m.label ?? m.id;
+      btn.setAttribute('aria-label', `${name}${Number.isFinite(m.altM) ? `, ${fmtM(m.altM)} m` : ''}${m.estimated ? ', estimated position' : ''}`);
+      btn.title = `${name}${m.estimated ? ' (estimated position)' : ''}`;
+      btn.append(h('span', 'tv-mk__stem'), h('span', 'tv-mk__dot', String(m.label ?? '')));
+      if (m.estimated) btn.append(h('span', 'tv-mk__est', 'est.'));
+      btn.addEventListener('click', () => emitPick({ type: 'marker', id: m.id, xKm: m.xKm, yKm: m.yKm, altM: m.altM ?? null }));
+      overlay.append(btn);
+      items.set(`mk:${m.id}`, { el: btn, pos: worldAt(m.xKm, m.yKm, m.altM), priority: 2, kind: 'marker', id: m.id, occluded: false });
+    }
+    scheduleOcclusion();
+    requestRender();
+  }
+
+  // HUD: zoom buttons, compass, wind readout, caption with the data limits.
+  const hud = h('div', 'tv__hud');
+  const mkBtn = (label, text, fn) => {
+    const b = h('button', 'tv__btn', text);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const compass = h('div', 'tv__compass');
+  compass.setAttribute('aria-hidden', 'true');
+  const needle = h('span', 'tv__needle', 'N');
+  compass.append(needle);
+  hud.append(compass, mkBtn('Zoom in', '+', () => zoomBy(0.8)), mkBtn('Zoom out', '\u2212', () => zoomBy(1.25)), mkBtn('Reset view', '\u2302', () => setCamera({ preset: 'overview' })));
+  const windBox = h('div', 'tv__wind');
+  windBox.hidden = true;
+  const windArrow = h('span', 'tv__wind-arrow', '\u2191');
+  windArrow.setAttribute('aria-hidden', 'true');
+  const windText = h('span', 'tv__wind-text');
+  windBox.append(windArrow, windText);
+
+  const caption = h('details', 'tv__caption');
+  const elevPm = terrain?.elevUncertainty?.plusMinusM;
+  const unverifiedCount = poly.filter((w) => !w.positionVerified).length;
+  const summary = h('summary');
+  const summaryText = h('span', 'tv__caption-text', terrain
+    ? `True vertical scale \u00b7 30 m elevation model \u00b7 heights are estimates (\u00b1${elevPm} m allowance)`
+    : `No terrain model for ${peak?.name ?? 'this peak'} yet \u00b7 schematic route line at listed altitudes, true vertical scale`);
+  if (unverifiedCount) {
+    // Always visible, not only in the opened list: the line and everything placed on it are schematic.
+    const key = h('span', 'tv__caption-key');
+    const ring = h('span', 'tv__caption-ring');
+    ring.setAttribute('aria-hidden', 'true');
+    key.append(ring, `Route line schematic \u00b7 ${unverifiedCount === poly.length ? 'waypoint positions' : `${unverifiedCount} of ${poly.length} waypoint positions`} unverified (dashed ring)`);
+    summaryText.append(key);
+  }
+  summary.append(summaryText);
+  caption.append(summary);
+  caption.addEventListener('toggle', () => requestRender());
+  const capList = h('ul');
+  const capItems = terrain
+    ? [
+      'Rock and snow are generated from slope and altitude; they are not photographs or observed snow cover.',
+      'The route line joins waypoints with straight legs laid on the terrain. Waypoint positions are unverified, so the line is schematic and labels show the route data\'s altitudes, which can differ from the terrain height under them.',
+      ...TERRAIN_FLAGS.slice(1, 4),
+      `Source: ${terrain.meta.source ?? 'not stated'}.`,
+      terrain.meta.attribution ? `Attribution: ${terrain.meta.attribution}.` : null,
+      ...(terrain.meta.flags ?? []),
+    ]
+    : [
+      'Only the route\'s waypoints are drawn, joined by straight legs, with a stem under each down to a reference grid (1 km squares) at the lowest waypoint.',
+      'Waypoint positions are unverified. No slope, aspect, line-of-sight or terrain-derived hazard figures are available without a terrain model.',
+    ];
+  for (const t of capItems.filter(Boolean)) capList.append(h('li', null, t));
+  caption.append(capList);
+  root.append(hud, windBox, caption);
+
+  // ---------- camera ----------
+  const state = { mode: 'orbit', target: new THREE.Vector3(), az: 0, polar: 60 * DEG, dist: 8, eye: new THREE.Vector3(), yaw: 0, pitch: 0, fov: 38 };
+  let dirty = true, raf = 0, anim = null, disposed = false, width = 1, height = 1;
+  let occlusionTimer = 0;
+
+  function requestRender() {
+    dirty = true;
+    if (!raf && !disposed) raf = requestAnimationFrame(frame);
+  }
+
+  function applyCamera() {
+    for (const m of lineMeshes) m.material.uniforms.uNearFade.value = state.mode === 'look' ? LOOK_LINE_FADE_KM : 0;
+    if (state.mode === 'look') {
+      camera.fov = state.fov;
+      camera.position.copy(state.eye);
+      const cp = Math.cos(state.pitch);
+      camera.lookAt(state.eye.x + Math.sin(state.yaw) * cp, state.eye.y + Math.sin(state.pitch), state.eye.z - Math.cos(state.yaw) * cp);
+      camera.near = 0.0005;
+    } else {
+      camera.fov = 38;
+      const sp = Math.sin(state.polar);
+      camera.position.set(
+        state.target.x + state.dist * sp * Math.sin(state.az),
+        state.target.y + state.dist * Math.cos(state.polar),
+        state.target.z + state.dist * sp * Math.cos(state.az));
+      const g = groundKm(camera.position.x, camera.position.z);
+      if (Number.isFinite(g) && camera.position.y < g + MIN_CLEARANCE_KM) camera.position.y = g + MIN_CLEARANCE_KM;
+      camera.lookAt(state.target);
+      const above = Number.isFinite(g) ? camera.position.y - g : state.dist;
+      camera.near = Math.min(0.05, Math.max(0.002, Math.min(above, state.dist) * 0.2));
+    }
+    camera.far = 220;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    sky.position.copy(camera.position);
+  }
+
+  function setOrbitFrom(position, target) {
+    const d = new THREE.Vector3().subVectors(position, target);
+    state.mode = 'orbit';
+    state.target.copy(target);
+    state.dist = Math.max(0.05, d.length());
+    state.polar = Math.acos(Math.min(1, Math.max(-1, d.y / state.dist)));
+    state.az = Math.atan2(d.x, d.z);
+  }
+
+  const toVec = (p) => (Array.isArray(p)
+    ? new THREE.Vector3(p[0], p[1], p[2])
+    : new THREE.Vector3(p.xKm ?? p.x, (p.altM ?? 0) / 1000, -(p.yKm ?? p.y)));
+
+  function overviewPose() {
+    const fixed = terrain ? OVERVIEW_PRESETS[route?.id] : null;
+    if (fixed) return { position: toVec(fixed.position), target: toVec(fixed.target) };
+    if (!poly.length) {
+      const t = new THREE.Vector3(0, groundKm(0, 0) || 0, 0);
+      return { position: new THREE.Vector3(-9, t.y + 4, 3), target: t };
+    }
+    // Stand back along the approach (first waypoint -> summit) and look up the upper route.
+    // Without terrain the whole line is the picture, so frame all of it.
+    const upper = terrain ? poly.slice(Math.floor(poly.length / 3)) : poly;
+    const mean = (k) => upper.reduce((s, p) => s + p[k], 0) / upper.length;
+    const first = poly[0], top = poly[poly.length - 1];
+    let vx = top.x - first.x, vy = top.y - first.y;
+    const len = Math.hypot(vx, vy) || 1;
+    vx /= len; vy /= len;
+    const extent = Math.max(...upper.map((p) => Math.hypot(p.x - mean('x'), p.y - mean('y'))));
+    const dist = Math.max(4.5, extent * (terrain ? 2.1 : 2.6) + 3.2);
+    const target = new THREE.Vector3(mean('x'), mean('altM') / 1000 - 0.1, -mean('y'));
+    const position = new THREE.Vector3(target.x - vx * dist, target.y + dist * (terrain ? 0.2 : 0.32), target.z + vy * dist);
+    return { position, target };
+  }
+
+  function findAnchor(id) {
+    return items.get(`wp:${id}`) ?? items.get(`mk:${id}`) ?? null;
+  }
+
+  function setCamera(opts = {}) {
+    anim = null;
+    if (opts.preset === 'standHere') {
+      const it = findAnchor(opts.waypointId ?? poly[0]?.id);
+      const base = it ? it.pos : new THREE.Vector3(0, groundKm(0, 0) || 0, 0);
+      state.mode = 'look';
+      state.eye.set(base.x, base.y - ROUTE_LIFT_KM + EYE_HEIGHT_KM, base.z);
+      // Face the summit; from the summit itself, back down the route.
+      const top = poly.length ? items.get(`wp:${poly[poly.length - 1].id}`).pos : new THREE.Vector3(0, base.y, -1);
+      let look = top;
+      if (top.distanceTo(base) < 0.05 && poly.length > 1) look = items.get(`wp:${poly[poly.length - 2].id}`).pos;
+      const dx = look.x - base.x, dz = look.z - base.z, dy = look.y - base.y;
+      state.yaw = Number.isFinite(opts.bearingDeg) ? opts.bearingDeg * DEG : Math.atan2(dx, -dz);
+      state.pitch = Math.max(-0.5, Math.min(0.6, Math.atan2(dy, Math.hypot(dx, dz)) * 0.6));
+      state.fov = 55;
+    } else if (opts.position && opts.target) {
+      setOrbitFrom(toVec(opts.position), toVec(opts.target));
+    } else {
+      const pose = overviewPose();
+      setOrbitFrom(pose.position, pose.target);
+    }
+    cameraChanged();
+  }
+
+  function cameraChanged() {
+    applyCamera();
+    scheduleOcclusion();
+    requestRender();
+  }
+
+  function zoomBy(f) {
+    if (state.mode === 'look') state.fov = Math.min(75, Math.max(15, state.fov * f));
+    else state.dist = Math.min(70, Math.max(0.12, state.dist * f));
+    cameraChanged();
+  }
+
+  function orbitBy(dAz, dPolar) {
+    if (state.mode === 'look') {
+      state.yaw += dAz;
+      state.pitch = Math.min(1.45, Math.max(-1.45, state.pitch + dPolar));
+    } else {
+      state.az += dAz;
+      state.polar = Math.min(Math.PI / 2 + 0.35, Math.max(0.05, state.polar + dPolar));
+    }
+    cameraChanged();
+  }
+
+  // Pan in the ground plane; the orbit pivot stays on the terrain surface.
+  function panBy(right, forward) {
+    if (state.mode === 'look') return;
+    const s = Math.sin(state.az), c = Math.cos(state.az);
+    state.target.x += c * right - s * forward;
+    state.target.z += -s * right - c * forward;
+    const g = groundKm(state.target.x, state.target.z);
+    if (Number.isFinite(g) && terrain) state.target.y = g;
+    cameraChanged();
+  }
+
+  function flyTo(id) {
+    const it = findAnchor(id);
+    if (!it) return false;
+    if (state.mode === 'look') {
+      const pose = overviewPose();
+      setOrbitFrom(pose.position, pose.target);
+    }
+    const to = { target: it.pos.clone(), dist: Math.min(state.dist, 2.4), polar: Math.min(state.polar, 66 * DEG) };
+    if (prefersReducedMotion()) {
+      state.target.copy(to.target); state.dist = to.dist; state.polar = to.polar;
+      anim = null;
+      cameraChanged();
+      return true;
+    }
+    anim = { t0: performance.now(), ms: 700, from: { target: state.target.clone(), dist: state.dist, polar: state.polar }, to };
+    requestRender();
+    return true;
+  }
+
+  // ---------- sun ----------
+  let sun = { azimuthDeg: 205, elevationDeg: 42 };
+  let shadowPending = false;
+  function setSun({ azimuthDeg = sun.azimuthDeg, elevationDeg = sun.elevationDeg } = {}) {
+    sun = { azimuthDeg, elevationDeg };
+    // Below the horizon the light direction is held just above it so faces keep some shape.
+    const el = Math.max(elevationDeg, 2) * DEG, az = azimuthDeg * DEG;
+    sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+    const c = sunColours(elevationDeg);
+    sky.material.uniforms.uZenith.value.setRGB(...c.zenith);
+    sky.material.uniforms.uHorizon.value.setRGB(...c.horizon);
+    sky.material.uniforms.uSunCol.value.setRGB(...c.sun);
+    if (terrainMat) {
+      terrainMat.uniforms.uSunCol.value.setRGB(...c.sun);
+      terrainMat.uniforms.uSkyCol.value.setRGB(...c.sky);
+      terrainMat.uniforms.uFogCol.value.setRGB(...c.horizon);
+      shadowPending = true; // recomputed once per frame at most, however often the sun moves
+    }
+    requestRender();
+  }
+
+  // ---------- hazard overlay ----------
+  function setHazardCells(cells) {
+    if (!terrain || !hazardPx) return;
+    hazardPx.fill(0);
+    const list = Array.isArray(cells) ? cells : (cells?.cells ?? []);
+    const wKm = terrain.x1Km - terrain.x0Km, hKm = terrain.y1Km - terrain.y0Km;
+    for (const cell of list) {
+      let x = cell.xKm ?? cell.x, y = cell.yKm ?? cell.y;
+      if (!Number.isFinite(x) && Number.isInteger(cell.col) && Number.isInteger(cell.row)) ({ x, y } = terrain.gridToKm(cell.col, cell.row));
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const half = (cell.sizeKm ?? cell.cellKm ?? terrain.cellXKm) / 2;
+      const i0 = Math.max(0, Math.floor((x - half - terrain.x0Km) / wKm * HAZARD_SIZE));
+      const i1 = Math.min(HAZARD_SIZE - 1, Math.ceil((x + half - terrain.x0Km) / wKm * HAZARD_SIZE) - 1);
+      const j0 = Math.max(0, Math.floor((y - half - terrain.y0Km) / hKm * HAZARD_SIZE));
+      const j1 = Math.min(HAZARD_SIZE - 1, Math.ceil((y + half - terrain.y0Km) / hKm * HAZARD_SIZE) - 1);
+      const [r, g, b] = hazardColour(cell);
+      const a = Math.round(hazardAlpha(cell) * 255);
+      for (let j = j0; j <= Math.max(j0, j1); j++) {
+        for (let i = i0; i <= Math.max(i0, i1); i++) {
+          const k = (j * HAZARD_SIZE + i) * 4;
+          if (hazardPx[k + 3] > a) continue;
+          hazardPx[k] = r; hazardPx[k + 1] = g; hazardPx[k + 2] = b; hazardPx[k + 3] = a;
+        }
+      }
+    }
+    hazardTex.needsUpdate = true;
+    requestRender();
+  }
+
+  // ---------- wind readout ----------
+  let wind = null;
+  function setWind(w) {
+    wind = w && Number.isFinite(w.fromDeg) ? w : null;
+    updateWind();
+    requestRender();
+  }
+  function updateWind() {
+    windBox.hidden = !(wind && layers.wind);
+    if (windBox.hidden) return;
+    const range = Array.isArray(wind.rangeKmh) ? ` (range ${Math.round(wind.rangeKmh[0])}\u2013${Math.round(wind.rangeKmh[1])})` : '';
+    windText.textContent = `${wind.label ?? 'Wind'} from ${Math.round(wind.fromDeg)}\u00b0${Number.isFinite(wind.kmh) ? ` \u00b7 ${Math.round(wind.kmh)} km/h${range}` : ''}`;
+  }
+
+  function setLayers(next = {}) {
+    layers = { ...layers, ...next };
+    routeGroup.visible = layers.route !== false;
+    if (terrainMat) terrainMat.uniforms.uHazardOn.value = layers.hazards ? 1 : 0;
+    updateWind();
+    requestRender();
+  }
+
+  // ---------- label layout ----------
+  const proj = new THREE.Vector3();
+  function layoutLabels() {
+    const heading = state.mode === 'look' ? state.yaw : -state.az; // bearing the camera faces
+    needle.style.transform = `rotate(${(-heading / DEG).toFixed(1)}deg)`;
+    if (wind && layers.wind) windArrow.style.transform = `rotate(${(wind.fromDeg + 180 - heading / DEG).toFixed(1)}deg)`;
+    const placed = [];
+    const markers = [];
+    // The caption and the wind readout lie over the terrain; a label under either would be unreadable.
+    if (caption.offsetWidth) placed.push([caption.offsetLeft, caption.offsetTop, caption.offsetLeft + caption.offsetWidth, caption.offsetTop + caption.offsetHeight]);
+    if (!windBox.hidden && windBox.offsetWidth) placed.push([windBox.offsetLeft, windBox.offsetTop, windBox.offsetLeft + windBox.offsetWidth, windBox.offsetTop + windBox.offsetHeight]);
+    const sorted = [...items.values()].sort((a, b) => a.priority - b.priority);
+    let markersPlaced = false;
+    for (const it of sorted) {
+      const on = it.kind === 'waypoint' ? layers.camps !== false : layers.tracks !== false;
+      proj.copy(it.pos).project(camera);
+      const visible = on && proj.z > -1 && proj.z < 1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05;
+      it.el.hidden = !visible;
+      if (!visible) continue;
+      const x = (proj.x * 0.5 + 0.5) * width, y = (-proj.y * 0.5 + 0.5) * height;
+      it.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      it.el.classList.toggle('is-occluded', it.occluded);
+      if (it.kind !== 'waypoint') { markers.push({ it, x, y }); continue; }
+      // Markers come after summit and camp labels and before feature labels (priority order).
+      if (!markersPlaced && it.priority > MARKER_PRIORITY) { fanOutMarkers(markers, placed); markersPlaced = true; }
+      // Drop the text of a label that would sit on top of a more important one or under the caption.
+      it.textW ??= it.el.querySelector('.tv-wp__text').offsetWidth + 14;
+      const box = [x - 8, y - 16, x + 12 + it.textW, y + 16];
+      const clash = placed.some((p) => overlaps(box, p));
+      it.el.classList.toggle('is-compact', clash);
+      placed.push(clash ? [x - 8, y - 8, x + 8, y + 8] : box);
+    }
+    if (!markersPlaced) fanOutMarkers(markers, placed);
+  }
+
+  const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
+  // Markers closer than their own width would hide each other. Each such group is moved into a
+  // row beside the spot, with a stem from every marker back to its own position. The row goes
+  // above, below, left or right: the first side that stays in the view, clear of the labels already placed.
+  function fanOutMarkers(markers, placed) {
+    const groups = [];
+    for (const mk of markers) {
+      const g = groups.find((grp) => grp.some((o) => Math.hypot(o.x - mk.x, o.y - mk.y) < MARKER_CLASH_PX));
+      if (g) g.push(mk); else groups.push([mk]);
+    }
+    for (const g of groups) {
+      if (g.length === 1) {
+        const [mk] = g;
+        mk.it.el.classList.remove('is-fanned');
+        const stem = mk.it.el.querySelector('.tv-mk__stem');
+        if (stem) stem.style.width = '0';
+        placed.push([mk.x - 13, mk.y - 13, mk.x + 13, mk.y + 13]);
+        continue;
+      }
+      const cx = g.reduce((a, o) => a + o.x, 0) / g.length;
+      const cy = g.reduce((a, o) => a + o.y, 0) / g.length;
+      const half = MARKER_FAN_PX * (g.length - 1) / 2;
+      const rowBox = (rx, ry) => [rx - half - 13, ry - 13, rx + half + 13, ry + 13];
+      const inView = (bx) => bx[0] >= 4 && bx[2] <= width - 4 && bx[1] >= MARKER_INSET_PX && bx[3] <= height - 4;
+      const reach = MARKER_LIFT_PX + half;
+      const sides = [[cx, cy - MARKER_LIFT_PX], [cx, cy + MARKER_LIFT_PX], [cx - reach, cy], [cx + reach, cy],
+        [cx - reach, cy - MARKER_LIFT_PX], [cx - reach, cy + MARKER_LIFT_PX], [cx + reach, cy + MARKER_LIFT_PX]];
+      const spot = sides.find(([rx, ry]) => inView(rowBox(rx, ry)) && !placed.some((p) => overlaps(rowBox(rx, ry), p)))
+        ?? sides.find(([rx, ry]) => inView(rowBox(rx, ry))) ?? sides[1];
+      placed.push(rowBox(spot[0], spot[1]));
+      g.sort((a, b) => a.x - b.x || String(a.it.id).localeCompare(String(b.it.id)));
+      g.forEach((mk, i) => {
+        const fx = spot[0] + (i - (g.length - 1) / 2) * MARKER_FAN_PX, fy = spot[1];
+        mk.it.el.classList.add('is-fanned');
+        mk.it.el.style.transform = `translate(${fx.toFixed(1)}px, ${fy.toFixed(1)}px)`;
+        const stem = mk.it.el.querySelector('.tv-mk__stem');
+        if (stem) {
+          const dx = mk.x - fx, dy = mk.y - fy;
+          stem.style.width = `${Math.hypot(dx, dy).toFixed(1)}px`;
+          stem.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`;
+        }
+      });
+    }
+  }
+
+  // Which anchors are hidden behind terrain, by the geometric line of sight in core/terrain.js.
+  function scheduleOcclusion() {
+    if (!terrain) return;
+    clearTimeout(occlusionTimer);
+    occlusionTimer = setTimeout(() => {
+      if (disposed) return;
+      const cam = camera.position;
+      const camGround = terrain.elevationAt(cam.x, -cam.z);
+      for (const it of items.values()) {
+        let hidden = false;
+        if (Number.isFinite(camGround)) {
+          const los = lineOfSight(terrain, { x: cam.x, y: -cam.z }, { x: it.pos.x, y: -it.pos.z },
+            { heightAM: cam.y * 1000 - camGround, heightBM: 25, stepKm: 0.06 });
+          hidden = los.visible === false;
+        }
+        it.occluded = hidden;
+      }
+      requestRender();
+    }, 140);
+  }
+
+  // ---------- render loop (on demand) ----------
+  function frame(now) {
+    raf = 0;
+    if (disposed) return;
+    if (anim) {
+      const k = Math.min(1, (now - anim.t0) / anim.ms);
+      const e = k * k * (3 - 2 * k);
+      state.target.lerpVectors(anim.from.target, anim.to.target, e);
+      state.dist = anim.from.dist + (anim.to.dist - anim.from.dist) * e;
+      state.polar = anim.from.polar + (anim.to.polar - anim.from.polar) * e;
+      applyCamera();
+      if (k >= 1) { anim = null; scheduleOcclusion(); }
+      dirty = true;
+    }
+    if (shadowPending && terrain) {
+      shadowPending = false;
+      fillShadow(terrain, shadowPx, SHADOW_SIZE, sun.azimuthDeg, sun.elevationDeg);
+      shadowTex.needsUpdate = true;
+    }
+    if (dirty) {
+      dirty = false;
+      renderer.render(scene, camera);
+      layoutLabels();
+    }
+    if (anim) raf = requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    const w = Math.max(1, Math.round(root.clientWidth)), hh = Math.max(1, Math.round(root.clientHeight));
+    if (w === width && hh === height) return;
+    width = w; height = hh;
+    renderer.setSize(w, hh, false);
+    camera.aspect = w / hh;
+    for (const m of lineMeshes) {
+      m.material.uniforms.uRes.value.set(w * pixelRatio, hh * pixelRatio);
+      m.material.uniforms.uWidth.value = m.userData.widthPx * pixelRatio;
+    }
+    applyCamera();
+    requestRender();
+  }
+
+  // ---------- picking ----------
+  function pickTerrain(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector3(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1, 0.5);
+    const dir = ndc.unproject(camera).sub(camera.position).normalize();
+    const o = camera.position;
+    let prev = 0;
+    for (let t = 0.01; t < 90; t += Math.max(0.02, t * 0.012)) {
+      const x = o.x + dir.x * t, y = o.y + dir.y * t, z = o.z + dir.z * t;
+      const g = groundKm(x, z);
+      if (Number.isFinite(g) && y <= g) {
+        let lo = prev, hi = t;
+        for (let i = 0; i < 12; i++) {
+          const mid = (lo + hi) / 2;
+          const gm = groundKm(o.x + dir.x * mid, o.z + dir.z * mid);
+          if (Number.isFinite(gm) && o.y + dir.y * mid <= gm) hi = mid; else lo = mid;
+        }
+        const xKm = o.x + dir.x * hi, yKm = -(o.z + dir.z * hi);
+        return { type: 'terrain', id: null, xKm, yKm, elevM: terrain.elevationAt(xKm, yKm), elevRangeM: terrain.elevRangeAt(xKm, yKm) };
+      }
+      prev = t;
+    }
+    return null;
+  }
+
+  // ---------- input ----------
+  const pointers = new Map();
+  let gesture = null;
+  const onDown = (e) => {
+    canvas.setPointerCapture?.(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    anim = null;
+    gesture = { x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false, pan: e.button === 2 || e.button === 1 || e.shiftKey || e.ctrlKey, pinch: null };
+  };
+  const onMove = (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p || !gesture) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (Math.hypot(e.clientX - gesture.x0, e.clientY - gesture.y0) > 4) gesture.moved = true;
+    const perPx = state.mode === 'look' ? 0 : (2 * state.dist * Math.tan(camera.fov * DEG / 2)) / height;
+    if (pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (gesture.pinch) zoomBy(gesture.pinch / Math.max(1, d));
+      gesture.pinch = d;
+      panBy(-dx * perPx * 0.5, dy * perPx * 0.5);
+    } else if (gesture.pan) {
+      panBy(-dx * perPx, dy * perPx / Math.max(0.25, Math.cos(state.polar)));
+    } else {
+      orbitBy(-dx * 0.005, -dy * 0.004 * (state.mode === 'look' ? -1 : 1));
+    }
+  };
+  const onUp = (e) => {
+    pointers.delete(e.pointerId);
+    if (gesture && !gesture.moved && performance.now() - gesture.t0 < 500 && terrain && pickListeners.size) {
+      const hit = pickTerrain(e.clientX, e.clientY);
+      if (hit) emitPick(hit);
+    }
+    if (pointers.size === 0) gesture = null; else if (gesture) gesture.pinch = null;
+  };
+  const onWheel = (e) => {
+    e.preventDefault();
+    zoomBy(Math.exp(Math.min(1, Math.max(-1, e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)))));
+  };
+  const onKey = (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const stepPan = state.dist * 0.06;
+    const k = e.key;
+    if (k === 'ArrowLeft') e.shiftKey ? panBy(-stepPan, 0) : orbitBy(-6 * DEG, 0);
+    else if (k === 'ArrowRight') e.shiftKey ? panBy(stepPan, 0) : orbitBy(6 * DEG, 0);
+    else if (k === 'ArrowUp') e.shiftKey ? panBy(0, stepPan) : orbitBy(0, state.mode === 'look' ? 4 * DEG : -4 * DEG);
+    else if (k === 'ArrowDown') e.shiftKey ? panBy(0, -stepPan) : orbitBy(0, state.mode === 'look' ? -4 * DEG : 4 * DEG);
+    else if (k === '+' || k === '=') zoomBy(0.85);
+    else if (k === '-' || k === '_') zoomBy(1 / 0.85);
+    else if (k === 'Home' || k === '0') setCamera({ preset: 'overview' });
+    else return;
+    e.preventDefault();
+  };
+  const onContext = (e) => e.preventDefault();
+  const onLost = (e) => { e.preventDefault(); };
+  const onRestored = () => requestRender();
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+  canvas.addEventListener('keydown', onKey);
+  canvas.addEventListener('contextmenu', onContext);
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize()) : null;
+  ro?.observe(root);
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    cancelAnimationFrame(raf);
+    clearTimeout(occlusionTimer);
+    ro?.disconnect();
+    pickListeners.clear();
+    for (const d of disposables) d.dispose();
+    renderer.dispose();
+    // Browsers cap live WebGL contexts; views are remounted often, so release this one now.
+    renderer.forceContextLoss();
+    root.remove();
+  }
+
+  setSun(sun);
+  setLayers(layers);
+  resize();
+  setCamera({ preset: 'overview' });
+
+  return {
+    webgl: true,
+    hasTerrain: Boolean(terrain),
+    setLayers, setMarkers, setHazardCells, setCamera, setSun, setWind, flyTo, resize, dispose,
+    onPick(fn) {
+      if (typeof fn !== 'function') throw new TypeError('onPick needs a function');
+      pickListeners.add(fn);
+      return () => pickListeners.delete(fn);
+    },
+    /** Terrain point under a screen position, or null. A reading only: no pick event, no gesture. */
+    pickAt(clientX, clientY) { return terrain ? pickTerrain(clientX, clientY) ?? null : null; },
+    /** Camera pose in the local frame, for views that show bearing or altitude. */
+    getCamera() {
+      const p = camera.position;
+      const heading = state.mode === 'look' ? state.yaw : -state.az;
+      return { mode: state.mode, xKm: p.x, yKm: -p.z, altM: p.y * 1000, bearingDeg: ((heading / DEG) % 360 + 360) % 360, sun: { ...sun } };
+    },
+  };
+}

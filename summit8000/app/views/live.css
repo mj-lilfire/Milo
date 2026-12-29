@@ -1,0 +1,159 @@
+/* Live operations view. Tokens and shared components come from ../style.css. */
+
+.live {
+  display: grid;
+  grid-template-columns: 304px minmax(0, 1fr) 348px;
+  grid-template-rows: minmax(380px, 1fr) auto; /* the map keeps its height when notes lengthen the band */
+  grid-template-areas: "rail map side" "rail band side";
+  height: 100%;
+  min-height: 620px;
+}
+.live__rail { grid-area: rail; border-right: 1px solid var(--line); }
+.live__side { grid-area: side; border-left: 1px solid var(--line); }
+.live__rail, .live__side { background: var(--panel); overflow: auto; min-height: 0; }
+.live__map { grid-area: map; position: relative; min-height: 380px; min-width: 0; }
+/* The layer buttons sit on their own strip above the terrain, so they never cover a label. */
+.live__mapview { position: absolute; inset: 68px 0 0 0; }
+.live__map { background: var(--panel); }
+.live__mapview .tv { min-height: 0; }
+.live__band { grid-area: band; min-width: 0; padding: 12px 20px 8px; border-top: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 6px; }
+
+.live__layers { position: absolute; left: 12px; top: 12px; right: 12px; z-index: 4; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.live__layers .btn { pointer-events: auto; }
+
+.live__block { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.live__block--head { flex-direction: row; align-items: center; justify-content: space-between; padding-top: 14px; padding-bottom: 12px; }
+.live__dyn { display: flex; flex-direction: column; gap: 10px; }
+.live__h { margin: 0; font-weight: 400; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.live__h .chip { letter-spacing: 0.06em; }
+.live__h-note { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.live__small { font-size: 13px; color: var(--muted); }
+.live__empty { padding: 20px; color: var(--text); }
+.live__caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding-bottom: 8px; }
+.live .chip { height: 22px; padding: 0 7px; font-size: 11px; }
+.live .limits summary { font-size: 13px; }
+.live .field textarea { resize: vertical; width: 100%; font-size: 14px; }
+.live .field input, .live .field select { width: 100%; font-size: 14px; }
+
+/* ----- team ----- */
+.live-team { list-style: none; margin: 0; padding: 0; }
+.live-member { border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
+.live-member.is-selected { background: var(--panel-raised); border-left-color: var(--accent); }
+.live-member__head {
+  width: 100%; min-height: var(--hit); padding: 8px 18px 2px 14px; background: none; border: 0; text-align: left;
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; align-items: center;
+}
+.live-member__head:hover .live-member__name { text-decoration: underline; }
+.live-member__head:focus-visible { outline-offset: -2px; }
+.live-member__num {
+  grid-row: 1 / span 2; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--weather); color: var(--bg); font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+}
+.live-member__num--holding { background: var(--positive); border-radius: 6px; }
+.live-member__num--stale { background: var(--alert); border-radius: 2px; }
+.live-member__name { font-weight: 600; font-size: 15px; }
+.live-member__head { grid-template-columns: 28px minmax(0, 1fr) auto; }
+.live-member__src { grid-column: 3; grid-row: 1 / span 2; align-self: start; padding-top: 2px; }
+.live-member__pace { grid-column: 2; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.live-member__pace--ahead { color: var(--positive); }
+.live-member__pace--behind { color: var(--accent); }
+.live-member__body { padding: 0 18px 10px 52px; display: flex; flex-direction: column; gap: 3px; }
+.live-member__where { font-size: 13.5px; }
+.live-member__fix { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.live-member__eta { font-size: 13px; }
+.live-member__k { color: var(--muted); }
+.live-member__range { display: block; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.live-member__margin { display: block; }
+.live-member .bar-row { margin-top: 2px; }
+.live-member .bar-row__value { min-width: 48px; }
+
+/* ----- turnaround, forecast ----- */
+.live-turn__count { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.live-turn__big { font-family: var(--font-mono); font-size: 52px; line-height: 1; font-weight: 600; color: var(--accent); letter-spacing: -0.02em; }
+.live-turn__unit { font-size: 14px; color: var(--muted); }
+.live .t { font-size: 13px; }
+.live .t th, .live .t td { padding: 7px 0 7px 8px; vertical-align: top; }
+.live .t th:first-child, .live .t td:first-child { padding-left: 0; }
+.live .t thead th { padding-top: 0; letter-spacing: 0.04em; vertical-align: bottom; }
+.live .t tr.is-selected th, .live .t tr.is-selected td { background: var(--panel-raised); }
+.live .t tr.is-selected th::before { content: "\25B8\00a0"; color: var(--accent); }
+.live-cell__range { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.live-turn__na { font-family: var(--font-text); color: var(--muted); text-align: left; }
+
+/* ----- decision log ----- */
+.live-log { list-style: none; margin: 0; padding: 0; max-height: 180px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.live-log li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; font-size: 14px; }
+.live-log time { color: var(--muted); font-size: 13px; padding-top: 1px; }
+.live-log__text { overflow-wrap: anywhere; }
+.live-log__author { display: block; font-size: 12px; color: var(--muted); }
+.live-log__form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.live-log__form .field:first-child, .live-log__form .btn--primary { grid-column: 1 / -1; }
+.live-log__form .field:nth-child(2) { grid-column: 1 / -1; }
+.live-log__form .btn { width: 100%; }
+.live-log__form .btn:not(.btn--primary) { grid-column: 1 / -1; background: var(--bg); }
+
+/* ----- import ----- */
+.live-import__form { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 10px; }
+.live-import__form .btn { background: var(--bg); }
+.live-import__form .btn--primary { background: var(--accent); }
+.live-import input[type="file"] { padding: 8px; font-size: 13px; }
+.live-import__status { display: flex; flex-direction: column; gap: 8px; color: var(--text); overflow-wrap: anywhere; }
+.live-import__status:empty { display: none; }
+.live-import__err { border-left: 3px solid var(--alert); padding-left: 10px; }
+
+/* ----- band and clock ----- */
+.live__band-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.live__chips { display: inline-flex; }
+.live__threshold { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.live__threshold input { width: 84px; min-height: var(--hit); padding: 0 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); font-family: var(--font-mono); }
+.live__chart { min-height: 40px; }
+.live-clock { display: flex; flex-direction: column; gap: 2px; }
+.live-clock__range { width: 100%; height: var(--hit); margin-top: -6px !important; margin: 0; accent-color: var(--accent); background: transparent; cursor: pointer; }
+.live-clock__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.live-clock__row .btn { background: var(--panel); font-family: var(--font-mono); font-size: 12px; }
+.live-clock__out { font-family: var(--font-mono); font-size: 14px; padding: 0 8px; min-width: 150px; text-align: center; }
+.live-clock__row .label { margin-right: 4px; }
+.live-clock__row .btn { padding: 0 10px; }
+
+/* selected member on the shared terrain view */
+.live .tv-mk.is-selected { z-index: 2; }
+.live .tv-mk.is-selected .tv-mk__dot { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--bg); }
+
+@media (max-width: 1180px) {
+  .live {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "map map" "band band" "rail side";
+    height: auto;
+  }
+  .live__map { height: 460px; }
+  .live__rail, .live__side { overflow: visible; border: 0; border-top: 1px solid var(--line); }
+  .live__side { border-left: 1px solid var(--line); }
+}
+
+@media (max-width: 760px) {
+  .live { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "band" "rail" "side"; }
+  .live__map { height: 380px; }
+  .live__side { border-left: 0; }
+  .live__band { padding: 12px 16px 8px; }
+  .live__block { padding: 16px; }
+  .live__threshold { margin-left: 0; flex-basis: 100%; }
+  .live-clock__out { flex-basis: 60%; order: -1; text-align: left; padding: 0; }
+  .live-clock__row .label { order: -2; }
+  .live .tv__caption summary { font-size: 12px; }
+  .live-turn__big { font-size: 44px; }
+}
+
+/* The shared wind readout would sit on the caption at this map width; keep it narrow, beside the zoom buttons. */
+.live .tv__wind { top: 12px; right: 72px; left: auto; bottom: auto; max-width: 210px; padding: 6px 10px; align-items: flex-start; }
+.live .tv__wind-text { white-space: normal; }
+@media (max-width: 760px) {
+  .live__mapview { inset: 120px 0 0 0; }
+}
+
+/* ----- review fixes: plan range, alerts, hazards layer note ----- */
+.live-member__pace-range { display: block; color: var(--muted); }
+.live-member__alert { font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.live-member__msg { font-size: 13px; overflow-wrap: anywhere; }
+.live__hazard-note { padding: 2px 0 6px 10px; border-left: 3px solid var(--alert); font-size: 12.5px; color: var(--text); }
+

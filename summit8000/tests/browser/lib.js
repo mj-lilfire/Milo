@@ -1,0 +1,140 @@
+// Shared helpers for the browser scripts. Each script is a plain node program: it takes BASE
+// (the served repo root) and SHOTS from the environment and exits non-zero on any failed check.
+// The package is an ES module package; playwright is resolved the way require() finds it.
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const BASE = (process.env.BASE || 'http://127.0.0.1:8747/').replace(/\/?$/, '/');
+const APP = `${BASE}summit8000/index.html`;
+const SHOTS = process.env.SHOTS || path.join(os.tmpdir(), 'summit8000-shots');
+fs.mkdirSync(SHOTS, { recursive: true });
+
+const VIEWS = ['live', 'hazards', 'weather', 'view3d'];
+
+let failed = 0;
+function check(name, cond, detail = '') {
+  console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${detail ? ' \u2014 ' + detail : ''}`);
+  if (!cond) { failed++; process.exitCode = 1; }
+  return Boolean(cond);
+}
+
+/**
+ * Opens a page that records every console error and uncaught page error.
+ * allow: regexes for errors a script provokes on purpose (for example an aborted request).
+ */
+async function open(browser, { width = 1280, height = 860, allow = [], init = null, reducedMotion = null } = {}) {
+  const context = await browser.newContext({
+    viewport: { width, height }, deviceScaleFactor: 1, acceptDownloads: true,
+    ...(reducedMotion ? { reducedMotion } : {}),
+  });
+  const page = await context.newPage();
+  const errors = [];
+  const allowed = (t) => allow.some((re) => re.test(t));
+  page.on('console', (m) => { if (m.type() === 'error' && !allowed(m.text())) errors.push(m.text()); });
+  page.on('pageerror', (e) => { if (!allowed(e.message)) errors.push(`pageerror: ${e.message}`); });
+  if (init) await page.addInitScript(init);
+  return { page, context, errors };
+}
+
+/** Loads the app on a view and waits until that view is mounted. */
+async function boot(page, view = 'live') {
+  await page.goto(`${APP}#/${view}`);
+  await page.evaluate(() => window.__summit.ready);
+  await mounted(page, view);
+}
+
+async function mounted(page, view) {
+  await page.waitForFunction((id) => {
+    const v = document.getElementById('view');
+    return v.dataset.view === id && v.firstElementChild && !v.querySelector('#loading');
+  }, view);
+}
+
+async function goView(page, view) {
+  await page.evaluate((id) => { location.hash = `#/${id}`; }, view);
+  await mounted(page, view);
+}
+
+/** Picks a route through the top-bar selectors, as a user would. */
+async function selectRoute(page, peakId, routeId) {
+  const view = await page.evaluate(() => document.getElementById('view').dataset.view);
+  if (await page.locator('#peak-select').inputValue() !== peakId) await page.selectOption('#peak-select', peakId);
+  await page.waitForFunction((id) => window.__summit.store.get().peak?.id === id, peakId);
+  if (await page.evaluate(() => window.__summit.store.get().route.id) !== routeId) await page.selectOption('#route-select', routeId);
+  await page.waitForFunction((id) => window.__summit.store.get().route?.id === id, routeId);
+  await mounted(page, view);
+}
+
+/** Lets the terrain view finish its on-demand renders. */
+const settle = (page, ms = 700) => page.waitForTimeout(ms);
+
+/**
+ * Pixels of the terrain canvas alone. Everything else on the page is hidden for the capture,
+ * so labels and panels drawn over the canvas do not count. Returns the per-channel variance,
+ * mean brightness and a coarse grid of colours for comparing two captures.
+ */
+async function canvasPixels(page, selector = 'canvas.tv__canvas') {
+  const box = await page.locator(selector).first().boundingBox();
+  if (!box || box.width < 2 || box.height < 2) return null;
+  const style = await page.addStyleTag({ content: `body *{visibility:hidden !important} ${selector}{visibility:visible !important}` });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const vp = page.viewportSize();
+  const clip = {
+    x: Math.max(0, box.x), y: Math.max(0, box.y),
+    width: Math.min(box.width, vp.width - Math.max(0, box.x)), height: Math.min(box.height, vp.height - Math.max(0, box.y)),
+  };
+  const png = await page.screenshot({ clip });
+  await style.evaluate((n) => n.remove());
+  return page.evaluate(async (b64) => {
+    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+    const c = document.createElement('canvas');
+    c.width = bmp.width; c.height = bmp.height;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(bmp, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let n = 0, sum = 0, sumSq = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const l = (d[i] + d[i + 1] + d[i + 2]) / 3;
+      sum += l; sumSq += l * l; n++;
+    }
+    const GW = 48, GH = 32, grid = [];
+    for (let gy = 0; gy < GH; gy++) {
+      for (let gx = 0; gx < GW; gx++) {
+        const x = Math.floor((gx + 0.5) * c.width / GW), y = Math.floor((gy + 0.5) * c.height / GH), k = (y * c.width + x) * 4;
+        grid.push(d[k], d[k + 1], d[k + 2]);
+      }
+    }
+    const mean = sum / n;
+    return { width: c.width, height: c.height, mean, variance: sumSq / n - mean * mean, grid };
+  }, png.toString('base64'));
+}
+
+/** Share of grid cells whose colour differs by more than tol between two captures. */
+function gridDiff(a, b, tol = 12) {
+  if (!a || !b || a.grid.length !== b.grid.length) return 1;
+  let diff = 0;
+  for (let i = 0; i < a.grid.length; i += 3) {
+    if (Math.abs(a.grid[i] - b.grid[i]) + Math.abs(a.grid[i + 1] - b.grid[i + 1]) + Math.abs(a.grid[i + 2] - b.grid[i + 2]) > tol) diff++;
+  }
+  return diff / (a.grid.length / 3);
+}
+
+const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name) });
+
+async function run(name, fn) {
+  const browser = await chromium.launch();
+  try {
+    await fn(browser);
+  } catch (err) {
+    check(`${name} ran to the end`, false, String(err && err.stack ? err.stack.split('\n').slice(0, 4).join(' | ') : err));
+  } finally {
+    await browser.close();
+  }
+  console.log(failed ? `\n${name}: ${failed} check(s) failed` : `\n${name}: all checks passed`);
+}
+
+export { BASE, APP, SHOTS, VIEWS, check, open, boot, mounted, goView, selectRoute, settle, canvasPixels, gridDiff, shot, run };

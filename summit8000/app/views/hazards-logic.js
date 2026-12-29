@@ -1,0 +1,290 @@
+// Pure helpers for the Hazard review view: text for documented values, the overlay sampling
+// grid around the route, camera poses per section and the profile chart geometry.
+// No DOM and no hazard maths of its own: classes come from core/hazard.js results.
+
+export const NO_SOURCED_VALUE = 'no sourced value';
+
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const DASH = '\u2013';
+
+// Overlay classes in drawing priority: where two apply to one cell the map shows the first
+// that is switched on (the overlay holds one colour per cell).
+export const OVERLAY_CLASSES = Object.freeze([
+  { id: 'avalanche', label: 'Avalanche slope band', short: 'Slope band', color: '#FF7A5C', mark: 'A' },
+  { id: 'runout', label: 'Runout exposure', short: 'Runout', color: '#FFD166', mark: 'R' },
+  { id: 'fall', label: 'Fall consequence', short: 'Fall', color: '#FF9CF0', mark: 'F' },
+  { id: 'lee', label: 'Lee loading', short: 'Lee', color: '#7FD6FF', mark: 'L' },
+]);
+
+export const FALL_LEVEL = Object.freeze({ 'not-indicated': 0, moderate: 1, high: 2, 'very-high': 3 });
+
+const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+
+export function normaliseDeg(deg) {
+  return ((Number(deg) % 360) + 360) % 360;
+}
+
+/** 270 -> "W". */
+export function compassPoint(deg) {
+  if (!isNum(deg)) return '';
+  return COMPASS[Math.round(normaliseDeg(deg) / 22.5) % 16];
+}
+
+/** {min,max} hours -> "4–8 h"; null -> "no sourced value". */
+export function hoursText(range) {
+  if (!range || !isNum(range.min) || !isNum(range.max)) return NO_SOURCED_VALUE;
+  return range.min === range.max ? `${range.min} h` : `${range.min}${DASH}${range.max} h`;
+}
+
+export function fixedRopeText(v) {
+  if (v === true) return 'yes';
+  if (v === false) return 'no';
+  return NO_SOURCED_VALUE;
+}
+
+export function severityText(n) {
+  return [1, 2, 3].includes(n) ? `severity ${n} of 3` : 'severity not given';
+}
+
+/** Listed altitude span of a section from its two waypoints (route data, not terrain). */
+export function sectionAltRange(route, section) {
+  const byId = new Map((route?.waypoints ?? []).map((w) => [w.id, w]));
+  const ends = [byId.get(section.from), byId.get(section.to)].filter((w) => w && w.altM);
+  if (ends.length < 2) return null;
+  return {
+    min: Math.min(...ends.map((w) => w.altM.min)),
+    max: Math.max(...ends.map((w) => w.altM.max)),
+    fromM: ends[0].altM.typical,
+    toM: ends[1].altM.typical,
+  };
+}
+
+/** Share 0..1 -> "28%"; null -> em dash. */
+export function shareText(f) {
+  return isNum(f) ? `${Math.round(f * 100)}%` : '\u2014';
+}
+
+/** Polyline index span of a section, low index first, or null when a waypoint is missing. */
+export function sectionSpan(polyline, section) {
+  const a = polyline.findIndex((p) => p.id === section.from);
+  const b = polyline.findIndex((p) => p.id === section.to);
+  if (a < 0 || b < 0 || a === b) return null;
+  return { fromIndex: Math.min(a, b), toIndex: Math.max(a, b) };
+}
+
+/** Midpoint (by chord distance) of a section's part of the polyline. */
+export function sectionMidpoint(polyline, section) {
+  const span = sectionSpan(polyline, section);
+  if (!span) return null;
+  const pts = polyline.slice(span.fromIndex, span.toIndex + 1);
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+  let left = total / 2;
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    if (left <= d || i === pts.length - 1) {
+      const t = d > 0 ? Math.min(1, left / d) : 0;
+      return {
+        x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * t,
+        y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * t,
+        altM: pts[i - 1].altM + (pts[i].altM - pts[i - 1].altM) * t,
+        lengthKm: total,
+      };
+    }
+    left -= d;
+  }
+  return null;
+}
+
+/**
+ * Camera pose that frames one section: stood back down the line of travel and raised, so
+ * the section runs away from the viewer and higher ground is behind it, not in front.
+ */
+export function sectionPose(polyline, section) {
+  const span = sectionSpan(polyline, section);
+  const mid = sectionMidpoint(polyline, section);
+  if (!span || !mid) return null;
+  const a = polyline[span.fromIndex], b = polyline[span.toIndex];
+  let vx = b.x - a.x, vy = b.y - a.y;
+  const len = Math.hypot(vx, vy);
+  if (len > 1e-6) { vx /= len; vy /= len; } else { vx = 0; vy = 1; }
+  const dist = Math.min(9, Math.max(1.6, mid.lengthKm * 1.5 + 0.9));
+  return {
+    target: { xKm: mid.x, yKm: mid.y, altM: mid.altM },
+    position: { xKm: mid.x - vx * dist * 0.85, yKm: mid.y - vy * dist * 0.85, altM: mid.altM + dist * 520 },
+  };
+}
+
+/**
+ * Sample points around the route on a square grid of cellKm, aligned to the origin given
+ * (the terrain's south-west corner) so each point is the centre of one overlay cell.
+ * Returns unique {x, y} within halfWidthKm of any leg and inside bounds.
+ */
+export function corridorPoints(polyline, { halfWidthKm = 0.4, cellKm = 0.0625, bounds = null, originX = 0, originY = 0 } = {}) {
+  if (!(cellKm > 0)) throw new RangeError('cellKm must be > 0');
+  const seen = new Set();
+  const out = [];
+  const idx = (v, o) => Math.floor((v - o) / cellKm);
+  for (let i = 1; i < polyline.length; i++) {
+    const a = polyline[i - 1], b = polyline[i];
+    const i0 = idx(Math.min(a.x, b.x) - halfWidthKm, originX), i1 = idx(Math.max(a.x, b.x) + halfWidthKm, originX);
+    const j0 = idx(Math.min(a.y, b.y) - halfWidthKm, originY), j1 = idx(Math.max(a.y, b.y) + halfWidthKm, originY);
+    const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
+    for (let j = j0; j <= j1; j++) {
+      for (let k = i0; k <= i1; k++) {
+        const x = originX + (k + 0.5) * cellKm, y = originY + (j + 0.5) * cellKm;
+        const t = len2 > 0 ? Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / len2)) : 0;
+        if (Math.hypot(x - (a.x + dx * t), y - (a.y + dy * t)) > halfWidthKm) continue;
+        if (bounds && (x < bounds.x0 || x > bounds.x1 || y < bounds.y0 || y > bounds.y1)) continue;
+        const key = `${k},${j}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ x, y });
+      }
+    }
+  }
+  return out;
+}
+
+/** Which overlay classes a core terrainHazardAt result falls in. fall carries its level 1..3. */
+export function classesOf(h) {
+  if (!h || h.inBounds === false) return { avalanche: false, runout: false, fall: 0, lee: false };
+  return {
+    avalanche: Boolean(h.avalancheSlope?.inReleaseBand),
+    runout: Boolean(h.runout?.exposed),
+    fall: FALL_LEVEL[h.fallConsequence?.class] ?? 0,
+    lee: h.windLoading?.class === 'lee',
+  };
+}
+
+/**
+ * Cells for terrainView.setHazardCells from sampled points [{x, y, classes}].
+ * One cell per point: the first enabled class in OVERLAY_CLASSES order that applies.
+ * Classes stay separate; nothing is added up.
+ */
+export function overlayCells(samples, enabled, cellKm) {
+  const cells = [];
+  const counts = Object.fromEntries(OVERLAY_CLASSES.map((c) => [c.id, 0]));
+  for (const s of samples) {
+    let drawn = false;
+    for (const c of OVERLAY_CLASSES) {
+      const v = s.classes[c.id];
+      if (!enabled[c.id] || !v) continue;
+      counts[c.id]++;
+      if (drawn) continue;
+      drawn = true;
+      cells.push({
+        x: s.x, y: s.y, sizeKm: cellKm, kind: c.id, color: c.color,
+        // Fall consequence has three levels, shown as three strengths of the same colour.
+        opacity: c.id === 'fall' ? 0.3 + 0.2 * v : 0.75,
+      });
+    }
+  }
+  return { cells, counts, sampled: samples.length };
+}
+
+/**
+ * Distance span of each section along a core profileAlong result, matched through the
+ * samples' vertexIndex (set where a sample sits on a polyline vertex).
+ */
+export function sectionMarks(samples, polyline, sections) {
+  const distAtVertex = new Map();
+  for (const s of samples) if (Number.isInteger(s.vertexIndex)) distAtVertex.set(s.vertexIndex, s.distKm);
+  return sections.map((sec, i) => {
+    const span = sectionSpan(polyline, sec);
+    const startKm = span ? distAtVertex.get(span.fromIndex) : undefined;
+    const endKm = span ? distAtVertex.get(span.toIndex) : undefined;
+    const ok = isNum(startKm) && isNum(endKm);
+    return { id: sec.id, name: sec.name ?? sec.id, number: i + 1, startKm: ok ? startKm : null, endKm: ok ? endKm : null };
+  });
+}
+
+/** Listed waypoint altitudes against cumulative chord distance; used when there is no terrain. */
+export function listedProfile(polyline) {
+  let dist = 0;
+  return polyline.map((p, i) => {
+    if (i > 0) dist += Math.hypot(p.x - polyline[i - 1].x, p.y - polyline[i - 1].y);
+    return { id: p.id, name: p.name, distKm: dist, altM: p.altM, altMinM: p.altMinM ?? p.altM, altMaxM: p.altMaxM ?? p.altM };
+  });
+}
+
+function niceStep(span, target) {
+  const raw = span / Math.max(1, target);
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const f = raw / pow;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * pow;
+}
+
+export function ticks(min, max, target = 4) {
+  if (!isNum(min) || !isNum(max) || !(max > min)) return [];
+  const step = niceStep(max - min, target);
+  const out = [];
+  for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + step * 1e-9; v += step) out.push(Number(v.toFixed(6)));
+  return out;
+}
+
+// Path through the points, broken where a value is missing (samples outside the terrain).
+function linePath(xs, ys) {
+  let d = '', pen = false;
+  for (let i = 0; i < xs.length; i++) {
+    if (!isNum(ys[i])) { pen = false; continue; }
+    d += `${pen ? 'L' : 'M'}${xs[i].toFixed(1)},${ys[i].toFixed(1)} `;
+    pen = true;
+  }
+  return d.trim();
+}
+
+function bandPath(xs, upper, lower) {
+  let d = '', run = [];
+  const flush = () => {
+    if (run.length > 1) {
+      d += 'M' + run.map((i) => `${xs[i].toFixed(1)},${upper[i].toFixed(1)}`).join(' L')
+        + ' L' + run.slice().reverse().map((i) => `${xs[i].toFixed(1)},${lower[i].toFixed(1)}`).join(' L') + ' Z ';
+    }
+    run = [];
+  };
+  for (let i = 0; i < xs.length; i++) {
+    if (isNum(upper[i]) && isNum(lower[i])) run.push(i); else flush();
+  }
+  flush();
+  return d.trim();
+}
+
+/**
+ * Geometry of the two stacked charts: elevation (line plus its range band) above terrain
+ * slope, sharing the distance axis. Plain numbers in, SVG path strings and scales out.
+ *   samples: core profileAlong samples; listed: listedProfile() points (route altitudes)
+ */
+export function profileGeometry({
+  samples = [], listed = [], width = 1000, elevH = 180, slopeH = 80, gap = 26,
+  padL = 54, padR = 12, padT = 18, slopeMaxDeg = 70,
+} = {}) {
+  const dists = [...samples.map((s) => s.distKm), ...listed.map((p) => p.distKm)].filter(isNum);
+  const totalKm = dists.length ? Math.max(...dists) : 0;
+  const elevs = [
+    ...samples.flatMap((s) => (s.elevRangeM ? [s.elevRangeM.min, s.elevRangeM.max] : [])),
+    ...listed.flatMap((p) => [p.altMinM, p.altMaxM]),
+  ].filter(isNum);
+  const lo = elevs.length ? Math.min(...elevs) : 0, hi = elevs.length ? Math.max(...elevs) : 1;
+  const pad = Math.max(50, (hi - lo) * 0.05);
+  const elevMin = Math.floor((lo - pad) / 100) * 100, elevMax = Math.ceil((hi + pad) / 100) * 100;
+  const plotW = Math.max(10, width - padL - padR);
+  const x = (km) => padL + (totalKm > 0 ? (km / totalKm) * plotW : 0);
+  const yElev = (m) => padT + (1 - (m - elevMin) / (elevMax - elevMin)) * elevH;
+  const slopeTop = padT + elevH + gap;
+  const ySlope = (deg) => slopeTop + (1 - Math.min(slopeMaxDeg, Math.max(0, deg)) / slopeMaxDeg) * slopeH;
+  const xs = samples.map((s) => x(s.distKm));
+  const hasSlope = samples.some((s) => isNum(s.terrainSlopeDeg));
+  return {
+    x, yElev, ySlope, totalKm, elevMin, elevMax, slopeMaxDeg, padL, padR, padT, plotW, elevH, slopeH, slopeTop, hasSlope,
+    height: hasSlope ? slopeTop + slopeH + 22 : padT + elevH + 22,
+    elevPath: linePath(xs, samples.map((s) => (isNum(s.elevM) ? yElev(s.elevM) : null))),
+    elevBandPath: bandPath(xs,
+      samples.map((s) => (s.elevRangeM ? yElev(s.elevRangeM.max) : null)),
+      samples.map((s) => (s.elevRangeM ? yElev(s.elevRangeM.min) : null))),
+    slopePath: linePath(xs, samples.map((s) => (isNum(s.terrainSlopeDeg) ? ySlope(s.terrainSlopeDeg) : null))),
+    listedPath: linePath(listed.map((p) => x(p.distKm)), listed.map((p) => yElev(p.altM))),
+    elevTicks: ticks(elevMin, elevMax, 4),
+    distTicks: ticks(0, totalKm, width < 520 ? 4 : 8),
+  };
+}
