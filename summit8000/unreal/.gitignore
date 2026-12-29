@@ -1,0 +1,33 @@
+# Unreal build and cache output
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# Plugin build output
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+
+# Large generated assets (rebuilt from scripts and summit8000/terrain)
+Content/Generated/
+Renders/
+
+# Generated terrain detail and masks (rebuilt by Tools/detail_terrain.py)
+Generated/
+
+# The level holds the 4033 Landscape (over 100 MB); rebuild it with Scripts/import_terrain.py and build_scene.py
+Content/Maps/Everest.umap
+
+__pycache__/
+*.pyc
+Reference/
+
+# Megascans downloads (Fab Standard License; fetched per machine, not redistributed in git)
+Megascans/

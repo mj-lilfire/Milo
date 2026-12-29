@@ -1,0 +1,182 @@
+"""Final-quality stills through Movie Render Queue.
+
+One single-frame Level Sequence per shot, a CineCameraActor per shot, temporal sample
+accumulation with anti-aliasing off, warm-up frames so Lumen, the sky light and the
+cloud converge. Output goes to a new Renders/vNNN folder; nothing is overwritten.
+
+Run with:  UnrealEditor.exe <uproject> -ExecCmds="py <this file>" -RenderOffscreen
+(not -unattended, not -ExecutePythonScript: the render needs the editor to keep ticking).
+"""
+import datetime, json, math, os, sys, traceback
+import unreal
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import s8k_common as c
+
+RENDERS = os.path.join(c.UNREAL_DIR, "Renders")
+RES = (3840, 2160)
+TEMPORAL_SAMPLES = 32
+SEQ_DIR = "/Game/Sequences"
+# id, camera (x km east, y km north, altitude m), target (same), focal length mm
+SHOTS = [
+    ("EV010_kala_patthar", (-9.5, 0.8, 5650.0), (-0.3, -0.2, 8100.0), 50.0),
+    ("EV015_above_kala_patthar", (-9.5, 0.75, 6750.0), (0.0, 0.0, 8000.0), 43.0),
+    ("EV020_cwm_west", (-7.5, -0.5, 9600.0), (0.0, -0.6, 7900.0), 35.0),
+    ("EV030_icefall", (-7.6, 2.3, 6300.0), (-5.2, 0.3, 5700.0), 50.0),
+]
+state = {"handle": None, "executor": None, "out": None, "log": [], "started": False, "ticks": 0}
+
+
+def log(msg):
+    state["log"].append(str(msg))
+    unreal.log("S8K_MRQ " + str(msg))
+
+
+def finish(result):
+    state["log"].append("RESULT: " + result)
+    os.makedirs(c.OUT_DIR, exist_ok=True)
+    with open(os.path.join(c.OUT_DIR, "render_mrq.txt"), "w") as f:
+        f.write("\n".join(state["log"]))
+    if state["handle"]:
+        unreal.unregister_slate_post_tick_callback(state["handle"])
+    unreal.SystemLibrary.quit_editor()
+
+
+def next_version_dir():
+    os.makedirs(RENDERS, exist_ok=True)
+    used = [int(d[1:]) for d in os.listdir(RENDERS) if d[:1] == "v" and d[1:].isdigit()]
+    path = os.path.join(RENDERS, "v%03d" % (max(used, default=0) + 1))
+    os.makedirs(path)
+    return path
+
+
+def look_at(frm, to):
+    d = to - frm
+    return unreal.Rotator(roll=0.0, pitch=math.degrees(math.atan2(d.z, math.hypot(d.x, d.y))),
+                          yaw=math.degrees(math.atan2(d.y, d.x)))
+
+
+def make_camera(shot):
+    name, cp, tp, focal = shot
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    label = "S8K_Cam_" + name
+    for a in eas.get_all_level_actors():
+        if a.get_actor_label() == label:
+            eas.destroy_actor(a)
+    loc = c.km_to_world(*cp)
+    cam = eas.spawn_actor_from_class(unreal.CineCameraActor, loc, look_at(loc, c.km_to_world(*tp)))
+    cam.set_actor_label(label)
+    comp = cam.get_cine_camera_component()
+    fb = comp.get_editor_property("filmback")
+    fb.set_editor_property("sensor_width", 36.0)
+    fb.set_editor_property("sensor_height", 20.25)      # 16:9 crop of full frame
+    comp.set_editor_property("filmback", fb)
+    comp.set_editor_property("current_focal_length", focal)
+    comp.set_editor_property("current_aperture", 8.0)
+    fs = comp.get_editor_property("focus_settings")
+    fs.set_editor_property("focus_method", unreal.CameraFocusMethod.DISABLE)
+    comp.set_editor_property("focus_settings", fs)
+    return cam
+
+
+def make_sequence(shot, cam):
+    name = shot[0]
+    path = SEQ_DIR + "/S8K_SEQ_" + name
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    seq = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+        "S8K_SEQ_" + name, SEQ_DIR, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+    seq.set_display_rate(unreal.FrameRate(24, 1))
+    seq.set_playback_start(0)
+    seq.set_playback_end(1)
+    binding = seq.add_possessable(cam)
+    cut = seq.add_track(unreal.MovieSceneCameraCutTrack)
+    sec = cut.add_section()
+    sec.set_range(0, 1)
+    sec.set_camera_binding_id(seq.get_binding_id(binding))
+    unreal.EditorAssetLibrary.save_asset(path)
+    return path
+
+
+def add_job(queue, shot, seq_path, out_dir):
+    job = queue.allocate_new_job(unreal.MoviePipelineExecutorJob)
+    job.job_name = shot[0]
+    job.map = unreal.SoftObjectPath(c.MAP_PATH + "." + c.MAP_PATH.split("/")[-1])
+    job.sequence = unreal.SoftObjectPath(seq_path + "." + seq_path.split("/")[-1])
+    cfg = job.get_configuration()
+    cfg.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPassBase)
+    cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_PNG)
+    out = cfg.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
+    out.output_directory = unreal.DirectoryPath(out_dir)
+    out.output_resolution = unreal.IntPoint(RES[0], RES[1])
+    out.file_name_format = shot[0]
+    out.override_existing_output = False
+    aa = cfg.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
+    aa.spatial_sample_count = 1
+    aa.temporal_sample_count = TEMPORAL_SAMPLES
+    aa.override_anti_aliasing = True
+    aa.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_NONE
+    aa.render_warm_up_frames = True
+    aa.engine_warm_up_count = 96
+    aa.render_warm_up_count = 48
+    cfg.find_or_add_setting_by_class(unreal.MoviePipelineGameOverrideSetting)
+    try:
+        cv = cfg.find_or_add_setting_by_class(unreal.MoviePipelineConsoleVariableSetting)
+        for k, v in (("r.ScreenPercentage", 100.0), ("r.ForceLOD", 0.0), ("r.MotionBlurQuality", 0.0),
+                     ("r.VolumetricCloud.ViewRaySampleMaxCount", 768.0), ("r.Shadow.Virtual.SMRT.RayCountDirectional", 16.0)):
+            cv.add_or_update_console_variable(k, v)
+    except Exception as e:
+        log("console variable setting skipped: %s" % e)
+
+
+def tick(dt):
+    try:
+        state["ticks"] += 1
+        if not state["started"]:
+            if state["ticks"] < 30:
+                return
+            sub = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
+            state["executor"] = sub.render_queue_with_executor(unreal.MoviePipelinePIEExecutor)
+            state["started"] = True
+            log("render started")
+            return
+        sub = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
+        if not sub.is_rendering():
+            files = sorted(os.listdir(state["out"]))
+            log("files: %s" % files)
+            finish("OK" if any(f.endswith(".png") for f in files) else "FAILED (no images written)")
+    except Exception:
+        log(traceback.format_exc())
+        finish("FAILED")
+
+
+def main():
+    try:
+        les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+        assert les.load_level(c.MAP_PATH), "could not load level"
+        state["out"] = next_version_dir()
+        sub = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
+        queue = sub.get_queue()
+        queue.delete_all_jobs()
+        cams = []
+        for shot in SHOTS:
+            cam = make_camera(shot)
+            cams.append((shot, cam))
+        assert les.save_current_level(), "save failed"
+        for shot, cam in cams:
+            add_job(queue, shot, make_sequence(shot, cam), state["out"])
+        with open(os.path.join(state["out"], "manifest.json"), "w") as f:
+            json.dump({"date": datetime.datetime.now().isoformat(timespec="seconds"),
+                       "method": "Movie Render Queue, deferred, %d temporal samples, AA off" % TEMPORAL_SAMPLES,
+                       "lighting": os.environ.get("S8K_LIGHT", "clear_afternoon"),
+                       "resolution": RES,
+                       "shots": [{"id": s[0], "cameraKmAltM": s[1], "targetKmAltM": s[2], "focalMm": s[3]} for s in SHOTS],
+                       "credit": "Terrain: Copernicus DEM GLO-30 with synthetic detail below 30 m. Ice features are procedural."},
+                      f, indent=1)
+        log("queued %d jobs to %s" % (len(SHOTS), state["out"]))
+        state["handle"] = unreal.register_slate_post_tick_callback(tick)
+    except Exception:
+        log(traceback.format_exc())
+        finish("FAILED")
+
+
+main()
