@@ -167,6 +167,7 @@ def main():
         with open(os.path.join(state["out"], "manifest.json"), "w") as f:
             json.dump({"date": datetime.datetime.now().isoformat(timespec="seconds"),
                        "method": "Movie Render Queue, deferred, %d temporal samples, AA off" % TEMPORAL_SAMPLES,
+                       "lighting": os.environ.get("S8K_LIGHT", "clear_afternoon"),
                        "resolution": RES,
                        "shots": [{"id": s[0], "cameraKmAltM": s[1], "targetKmAltM": s[2], "focalMm": s[3]} for s in SHOTS],
                        "credit": "Terrain: Copernicus DEM GLO-30 with synthetic detail below 30 m. Ice features are procedural."},

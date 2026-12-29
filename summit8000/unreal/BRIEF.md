@@ -22,6 +22,28 @@ never be presented as the real mountain. Every still and film carries the data c
   grades the owner wants matched. Each render is then judged side by side with its reference
   for framing, contrast and palette.
 
+### Baseline taken from the Mt Taranaki reference film (viewed 2026-12-29)
+
+The minimum the viewer has to reach, from watching "UNREAL ENGINE 5: Mt Taranaki 1:1 Replica"
+(youtube.com/watch?v=BA0OEo4im8I). Observations from six frames, not measurements:
+
+1. **Light does most of the work.** Nearly every shot is at a low sun angle: warm gold on lit
+   faces, cool blue in shadow, long shadows that reveal every ridge.
+2. **Depth through atmosphere.** Receding ridges fade in clear steps into warm haze; mist sits
+   in gullies and drifts across slopes; the far distance dissolves instead of ending.
+3. **Real cloud.** Layered, wispy, lit from below and tinted by the sun, at several heights,
+   with thin wisps crossing in front of the mountain.
+4. **Fine erosion detail.** Slopes are covered in sharp, branching gullies and ribs down to
+   the metre scale. Snow is a thin, broken dusting that follows that detail exactly.
+5. **Surface cover.** Vegetation, scree and bare rock change with altitude; nothing is one flat colour.
+6. **Foreground and framing.** Establishing shots have a foreground (grass, water with a
+   reflection) and a composed frame; aerial shots fly close to the slope with motion blur.
+7. **A colour grade.** Rich contrast and a deliberate warm/cool palette.
+
+Where pass 13/14 stands against it: light is flat midday or washed out; haze is a uniform
+slab with a hard horizon; cloud is missing; terrain is soft with blobby detail; snow edges
+are 10 m satellite pixels; no foreground; no grade. None of the seven is met yet.
+
 ## 2. Camera, lens and shot list
 
 - **Proposed camera:** CineCameraActor, full-frame 36 x 24 mm filmback, 16:9 delivery

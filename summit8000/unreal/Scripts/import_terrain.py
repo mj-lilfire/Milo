@@ -24,7 +24,7 @@ def load_heights(log):
         a = array.array("f")
         with open(f32, "rb") as f:
             a.frombytes(f.read())
-        log("source: detailed terrain, synthetic detail below 30 m")
+        log("source: %s" % d.get("note", "detailed terrain"))
         return d["size"], meta["extentKm"], min(a), max(a), [v * 100.0 for v in a]
     raw = array.array("H")
     with open(os.path.join(c.TERRAIN_DIR, meta["heightmap"]), "rb") as f:

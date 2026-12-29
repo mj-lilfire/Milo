@@ -28,3 +28,6 @@ Content/Maps/Everest.umap
 __pycache__/
 *.pyc
 Reference/
+
+# Megascans downloads (Fab Standard License; fetched per machine, not redistributed in git)
+Megascans/

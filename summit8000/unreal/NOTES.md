@@ -1,5 +1,55 @@
 # Unreal notes (local PC session)
 
+## Update, 2026-12-29 (night) — read this first; parts of the section below are superseded
+
+Terrain source is now real 8 m data for Everest:
+
+- `Tools/hma_terrain.py <tile.tif> everest` resamples the NASA High Mountain Asia 8 m DEM
+  (HMA_DEM8m_MOS v1, tile 677; needs a free NASA Earthdata login to download) onto the 4033 grid
+  over the cloud session's 36 km square. The tile is in a custom Albers Equal Area projection
+  (standard parallels 25 N and 47 N, origin 36 N 85 E, WGS84); the forward projection is coded by hand.
+  Result: 98.5 % of the square is real 8 m data; gaps and rejected blunders are filled from GLO-30.
+  A vertical offset of 25.33 m between the two sources was measured from the data and applied.
+  Highest point 8,842.2 m, 28 m from the grid centre (true summit 8,849 m; GLO-30 gave 8,739 m).
+  The largest gaps are on the steep walls just south and south-east of the summit.
+- `Tools/detail_terrain.py` uses that file when present and then adds NO synthetic detail; it only
+  bakes the masks. Without it, it falls back to the synthetic-detail path described below.
+- Tiles for all 14 peaks are downloaded to `Generated/hma/` (git-ignored): 677 Everest, Lhotse,
+  Makalu, Cho Oyu; 371 K2, Broad Peak, Gasherbrum I and II; 678 Kangchenjunga; 641 Dhaulagiri,
+  Annapurna I; 642 Manaslu; 369 Nanga Parbat; 676 Shishapangma. Only Everest is processed.
+- Citation: Shean, D. (2017). High Mountain Asia 8-meter DEM Mosaics Derived from Optical Imagery,
+  Version 1. NASA NSIDC DAAC. doi:10.5067/KXOVQ9L172S2
+
+Other additions since the section below was written:
+
+- `Tools/satellite.py`: Sentinel-2 L2A (2024-12-17, tiles 45RVL and 45RVM, Earth Search STAC,
+  no account) reprojected with the terrain tool's lat/lon formula and a hand-coded UTM 45N
+  projection. Gives snow cover (NDSI) and a rock tint; a dry winter scene, so snow is near its
+  yearly minimum. Credit required wherever shown: "Contains modified Copernicus Sentinel data 2024".
+- Megascans (Fab Standard License, free): 14 surfaces are in the owner's Fab library; five 4K
+  texture sets are unpacked in `Megascans/` (git-ignored, re-download from Fab; never commit:
+  the repository is public). `build_scene.py` samples Layered Rock Cliff colour and normal and
+  Fresh Windswept Snow normal, triplanar, at 170 m and 1,150 m tile sizes.
+- `Scripts/render_mrq.py`: 4K stills through Movie Render Queue (32 temporal samples, AA off,
+  warm-up frames). This is the render path to use; `render_stills.py` is the old preview.
+- `Scripts/build_scene.py` takes a lighting preset from the `S8K_LIGHT` environment variable
+  (clear_morning, clear_afternoon, late_afternoon, golden_hour). Note: the engine cloud material's
+  `Cloud_GlobalCoverage` runs backwards (lower = more cloud).
+- `Tools/outer_terrain.py` and `Scripts/build_outer.py`: a ring of real terrain out to 150 km
+  from Copernicus DEM GLO-90 at 250 m, lowered by Earth curvature. **Scenery only: not for route,
+  hazard or line-of-sight use.** Same Copernicus DEM attribution as GLO-30. Open problem: its
+  non-snow ground renders dark navy and faceted; brightening the material, writing smooth
+  normals and weakening cloud shadows did not change it. Cause not found.
+- `Tools/ice_features.py` / `Scripts/build_ice.py`: procedural Khumbu Icefall mesh; Nanite must
+  stay off for it (Nanite drew a 10,000-vertex fallback). Plausible, not surveyed.
+- `research/`: imagery and appearance research for the other 13 peaks. Rock colours in both
+  reports were not checked against photographs.
+- `BRIEF.md` holds the production brief and the baseline taken from the Mt Taranaki reference film.
+
+Known open problems: outer ring look; cloud is sparse puffs, no cloud sea; little depth haze;
+low sun is not warm; snow edges are 10 m satellite pixels; no foreground; free-fly navigation,
+route overlay, fly-throughs, music and the embedded web panel are not started.
+
 ## Status, 2026-12-29 (late evening)
 
 Built and run on this PC:
