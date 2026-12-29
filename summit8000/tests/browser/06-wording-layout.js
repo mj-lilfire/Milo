@@ -1,7 +1,7 @@
 // Wording (no verdicts), layout at desktop and phone width, control size, focus, contrast,
 // and the final desktop screenshot of each view.
 import path from 'node:path';
-import { VIEWS, SHOTS, check, open, boot, goView, selectRoute, settle, strayValues, run } from './lib.js';
+import { VIEWS, PAGE_VIEWS, SHOTS, check, open, boot, goView, selectRoute, settle, strayValues, run } from './lib.js';
 
 const FINAL = process.env.FINAL_SHOTS || SHOTS;
 
@@ -121,6 +121,33 @@ run('wording and layout', async (browser) => {
       }
     }
   }
+  // ---- the two whole-page views get the same sweeps (case text is the sources' wording, so it is left out) ----
+  await selectRoute(page, 'everest', 'everest-south-col');
+  for (const view of PAGE_VIEWS) {
+    await goView(page, view);
+    await page.waitForSelector(view === 'plan' ? '#view .plan' : '#view .rp-entry');
+    if (view === 'plan') { await page.click('#view .plan__bar .btn--primary'); await page.waitForSelector('#view .pl-reshead'); }
+    await settle(page, 800);
+    const o = await overflow(page);
+    check(`${view} at 1280 px: no horizontal scroll`, o.scrollWidth <= o.clientWidth + 1 && o.wide.length === 0, `${o.scrollWidth}/${o.clientWidth} ${o.wide.join(', ')}`);
+    const stray = await strayValues(page);
+    check(`${view}: no value written out as "null", "undefined" or "NaN"`, stray.length === 0, stray.slice(0, 4).join('; '));
+    const text = await page.evaluate(() => {
+      for (const d of document.querySelectorAll('details')) d.open = true;
+      const root = document.body.cloneNode(true);
+      for (const n of root.querySelectorAll('[data-from-case], script, style')) n.remove();
+      const holder = document.createElement('div');
+      holder.style.cssText = 'position:absolute;left:-9999px;top:0;width:900px';
+      holder.append(root);
+      document.body.append(holder);
+      const t = holder.innerText;
+      holder.remove();
+      return t;
+    });
+    const hits = verdictHits(text);
+    check(`${view}: no verdict wording in the tool's own text`, hits.length === 0, hits.slice(0, 3).join(' || '));
+  }
+
   check('the wording check itself catches a verdict and passes a denial',
     verdictHits('Conditions are safe to climb.').length === 1 && verdictHits('Recommended window: Thursday').length === 1
     && verdictHits('No authoritative go/no-go wind threshold exists.').length === 0);
@@ -179,7 +206,16 @@ run('wording and layout', async (browser) => {
     await goView(p, 'weather');
     const wxCols = await p.evaluate(() => [...document.querySelectorAll('#view .wx-col')].map((c) => Math.round(c.getBoundingClientRect().left)));
     check('weather view is a single column at phone width', new Set(wxCols).size === 1, wxCols.join(','));
-    check('peak and route selectors remain usable at phone width', await p.locator('#peak-select').isVisible() && await p.locator('#route-select').isVisible() && await p.locator('#tabs a').count() === 4);
+    const tabBoxes = await p.evaluate(() => [...document.querySelectorAll('#tabs a')].map((a) => { const r = a.getBoundingClientRect(); return { view: a.dataset.view, left: Math.round(r.left), right: Math.round(r.right) }; }));
+    check('peak and route selectors remain usable at phone width', await p.locator('#peak-select').isVisible() && await p.locator('#route-select').isVisible() && tabBoxes.length === 6);
+    check('all six tabs are whole inside the phone screen, none cut off', tabBoxes.every((b) => b.left >= 0 && b.right <= 390), JSON.stringify(tabBoxes.filter((b) => b.left < 0 || b.right > 390)));
+    for (const view of PAGE_VIEWS) {
+      await goView(p, view);
+      await p.waitForSelector(view === 'plan' ? '#view .plan' : '#view .rp-entry');
+      await settle(p, 700);
+      const o = await overflow(p);
+      check(`${view} at 390 px: no horizontal scroll`, o.scrollWidth <= o.clientWidth + 1 && o.wide.length === 0, `${o.scrollWidth}/${o.clientWidth} ${o.wide.join(', ')}`);
+    }
     check('no console errors or page errors at phone width', e.length === 0, e.slice(0, 4).join(' | '));
     await p.context().close();
   }

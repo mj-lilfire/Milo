@@ -411,3 +411,20 @@ layout and the standalone page have none of these limits.
 - Each terrain tile is centred on its peak. Everest's is 36 km across (1152 samples a side in the
   web tile), the others 32 km; the mock host's click-to-pick box assumes 32 km.
 
+
+
+## 9. Coordinate mapping observed in Unreal 5.9 (reported by the PC session)
+
+Status: observed on one machine by writing heights with `LandscapeEditorSubsystem.set_heightmap_data`. The native `.r16` importer is still untested, so `axesVerified` stays `false` in `terrain/unreal/*_unreal.json`.
+
+- Heightmap rows written in file order (row 0 = north) give **+X east, +Y south**.
+- Local km to Unreal cm: `X = x * 100000`, `Y = -y * 100000`, `Z = altitude_m * 100`.
+- Check used: Lhotse appears at about 8,417 m roughly 3 km south of the Everest grid centre.
+
+### Draping rule while the two terrains differ
+
+The Unreal viewer may use a finer elevation source than the web tool (for Everest, NASA High Mountain Asia 8 m, whose high point is about 100 m above the web tool's GLO-30 grid). When drawing `route`, `markers` and `hazardCells`:
+
+- take `x`/`y` from the message and place the item on the viewer's own terrain surface;
+- show the message's altitude as a label only, never as the placement height;
+- hazard cells are computed on the web tool's 30 m grid and are not re-derived from the finer terrain.

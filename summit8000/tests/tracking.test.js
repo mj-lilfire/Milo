@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   parseInReachKml, parseGeoJsonTrack, routePolylineKm, snapToRoute, progressFor,
-  estimateBetweenFixes, toLocalKm, toLatLon, FLAGS,
+  estimateBetweenFixes, toLocalKm, toLatLon, FLAGS, INREACH_KML_CHECK, EMERGENCY_NOTE,
 } from '../core/tracking.js';
 
 // Synthetic route for tests only: a straight line running north to the summit,
@@ -67,8 +67,11 @@ const KML = `<?xml version="1.0" encoding="utf-8"?>
 
 test('parseInReachKml reads time, position, elevation, velocity and flags itself unverified', () => {
   const r = parseInReachKml(KML);
-  assert.equal(r.fieldNamesVerified, false);
-  assert.match(r.note, /from memory/);
+  assert.equal(r.fieldNamesVerified, false); // not checked against a current device
+  assert.equal(r.fieldNamesChecked, INREACH_KML_CHECK);
+  assert.match(r.note, /checked against real Garmin MapShare KML exports from 2018 with one point per file/);
+  assert.match(r.note, /Not checked, so still unverified: a current device, multi-point tracks, live fetch by region/);
+  assert.doesNotMatch(r.note, /from memory/);
   assert.equal(r.fixes.length, 3);
   assert.deepEqual(r.fixes.map((f) => f.time), ['2027-05-20T00:50:00.000Z', '2027-05-20T01:10:00.000Z', '2027-05-20T12:50:00.000Z']);
   const [coordsOnly, full, usTime] = r.fixes;
@@ -336,8 +339,35 @@ test('estimateBetweenFixes: interpolation, cap, single fix, empty', () => {
   assert.throws(() => estimateBetweenFixes(fixes, 'soon'), /invalid time/);
 });
 
-test('FLAGS state what is unverified', () => {
-  assert.ok(FLAGS.some((f) => /from memory/.test(f)));
+test('FLAGS state what was checked for the inReach KML format and what was not', () => {
+  const f = FLAGS.find((x) => /^inReach\/MapShare KML/.test(x));
+  assert.match(f, /element and field names/);
+  assert.match(f, /value formats/);
+  assert.match(f, /checked against real Garmin MapShare KML exports from 2018, each holding one point/);
+  assert.match(f, /Not checked: a current device or firmware, a file holding a multi-point track, and live fetching, including any difference between regional Garmin servers/);
+  assert.ok(!FLAGS.some((x) => /from memory/.test(x)));
+  assert.deepEqual(INREACH_KML_CHECK.checked, ['field names', 'value formats', 'one point per file']);
+  assert.deepEqual(INREACH_KML_CHECK.notChecked, ['a current device', 'multi-point tracks', 'live fetch by region']);
+  assert.match(INREACH_KML_CHECK.against, /2018/);
+});
+
+test('the absence of an emergency flag is never presented as no emergency', () => {
+  const f = FLAGS.find((x) => /^Emergency flag/.test(x));
+  assert.match(f, /messages sent while a device is in SOS mode are left out of these feeds except for emergency response agencies/);
+  assert.match(f, /must never be read as "no emergency"/);
+  assert.match(f, /user-maintained documentation page, unverified against Garmin's own documentation/);
+
+  const fix = (emergency) => `<kml><Placemark><TimeStamp><when>2027-05-20T01:00:00Z</when></TimeStamp><ExtendedData>${emergency === null ? '' : `<Data name="In Emergency"><value>${emergency}</value></Data>`}</ExtendedData><Point><coordinates>86.93,27.96,6400</coordinates></Point></Placemark></kml>`;
+  for (const [value, parsed] of [['False', false], [null, null], ['True', true]]) {
+    const r = parseInReachKml(fix(value));
+    assert.equal(r.fixes[0].inEmergency, parsed);
+    assert.equal(r.sosMessagesMayBeOmitted, true);
+    assert.equal(r.emergencyNote, EMERGENCY_NOTE);
+  }
+  assert.equal(parseInReachKml('<kml></kml>').emergencyNote, EMERGENCY_NOTE); // also on an empty feed
+  assert.match(EMERGENCY_NOTE, /must never be read as "no emergency"/);
+  assert.match(EMERGENCY_NOTE, /user-maintained documentation page/);
+  assert.match(EMERGENCY_NOTE, /unverified against Garmin's own documentation/);
 });
 
 const realPath = fileURLToPath(new URL('../data/routes/everest-south-col.json', import.meta.url));

@@ -137,6 +137,12 @@ run('live view', async (browser) => {
   check('the top-bar Sample data chip stays while other parts are sample',
     await page.locator('#sample-chip').isVisible() && /Still sample data/.test(status) && await page.evaluate(() => window.__summit.store.get().sampleData) === true);
   check('Climber A\u2019s oxygen log is still marked as sample', /Oxygen flow log is still sample data/.test(t3['climber-a'].text));
+  // A feed with no emergency flag says nothing about an emergency: said at the import and beside the member.
+  check('the import status carries the warning that SOS-mode messages may be missing from a feed',
+    /Emergency flag: .*SOS mode are left out of these feeds.*must never be read as "no emergency"/.test(status.replace(/\n/g, ' ')) && await page.locator('.live-import__status [data-emergency-note]').isVisible());
+  const noFlag = page.locator('[data-no-flag-note]');
+  check('the imported member\u2019s card says a missing flag is not "no emergency"; sample members carry no such line',
+    await noFlag.count() === 1 && await noFlag.first().isVisible() && /never be read as .no emergency.*SOS-mode messages are left out/.test(await noFlag.first().innerText()));
   await shot(page, '03-live-import.png');
 
   // ---- wind limit ----

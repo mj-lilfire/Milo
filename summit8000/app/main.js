@@ -20,14 +20,19 @@ import * as weather from '../core/weather.js';
 import * as physiology from '../core/physiology.js';
 import * as plan from '../core/plan.js';
 import * as tracking from '../core/tracking.js';
+import * as simulate from '../core/simulate.js';
+import * as cases from '../core/cases.js';
 
-const core = { routes, terrain, hazard, weather, physiology, plan, tracking };
+const core = { routes, terrain, hazard, weather, physiology, plan, tracking, simulate, cases };
 
 const VIEWS = [
   { id: 'live', title: 'Live', file: './views/live.js' },
   { id: 'hazards', title: 'Hazards', file: './views/hazards.js' },
   { id: 'weather', title: 'Weather', file: './views/weather.js' },
   { id: 'view3d', title: '3D view', file: './views/view3d.js' },
+  // Whole-page views: no tab in a docked panel, which shows one cut of the Live screen.
+  { id: 'plan', title: 'Plan', file: './views/plan.js', page: true },
+  { id: 'replay', title: 'Replay', file: './views/replay.js', page: true },
 ];
 
 // How the page is embedded (query string): standalone, one docked panel, or the overlay.
@@ -153,6 +158,7 @@ async function showView(def, { focus = false } = {}) {
   const token = ++navToken;
   unmountActive();
   viewEl.dataset.view = def.id;
+  updateStatus();
   for (const a of $('tabs').querySelectorAll('a')) {
     if (a.dataset.view === def.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
@@ -210,8 +216,17 @@ function fillSelectors() {
 
 function updateStatus() {
   const st = store.get();
-  $('sample-chip').hidden = !st.sampleData;
   const clock = $('clock');
+  // The Replay view shows a published case, not the scenario: the sample chip and the scenario
+  // clock would read as statements about the case, so they give way to a plain label there.
+  const onCase = viewEl.dataset.view === 'replay';
+  $('sample-chip').hidden = !st.sampleData || onCase;
+  clock.classList.toggle('topbar__clock--note', onCase);
+  if (onCase) {
+    clock.textContent = 'Published case \u00b7 not live data';
+    clock.title = 'The Replay view shows a reconstruction from published accounts. The scenario clock and the sample data of the other views do not apply to it.';
+    return;
+  }
   if (!st.now || !st.route) { clock.textContent = ''; return; }
   // The zone is the route's own utcOffsetMinutes (core routeUtcOffsetMinutes) when it has one.
   const tz = st.scenario?.localTime ?? localTimeFor(st.route, st.peak);
@@ -259,9 +274,10 @@ async function selectRoute(routeId, opts = {}) {
   if (!route) throw new RangeError(`unknown route "${routeId}"`);
   const peak = dataset.peaks.find((p) => p.id === route.peakId);
   const token = ++selectToken;
-  const def = viewFromHash();
-  const terrainObj = viewNeedsTerrain(def) ? await loadTerrain(peak.id) : null;
+  const terrainObj = viewNeedsTerrain(viewFromHash()) ? await loadTerrain(peak.id) : null;
   if (token !== selectToken) return;
+  // Read after the wait: the user may have chosen another tab while the terrain was loading.
+  const def = viewFromHash();
   unmountActive();
   // Log entries, imported fixes, the clock and a loaded forecast stay with their route; the
   // wind threshold stays with the user. Nothing typed is discarded by looking elsewhere.
@@ -381,7 +397,7 @@ function startBridge() {
 // ---------- start ----------
 
 async function init() {
-  $('tabs').append(...VIEWS.map((v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: 'topbar__tab' }, v.title)));
+  $('tabs').append(...VIEWS.filter((v) => !(v.page && embed.mode === 'panel')).map((v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: 'topbar__tab' }, v.title)));
   window.addEventListener('hashchange', onHashChange);
   store.subscribe((st, prev) => {
     if (st.now !== prev.now || st.sampleData !== prev.sampleData || st.scenario !== prev.scenario) updateStatus();

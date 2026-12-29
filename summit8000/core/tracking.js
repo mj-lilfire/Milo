@@ -5,7 +5,8 @@
 import { toMs, formatLocal } from './plan.js';
 
 export const FLAGS = Object.freeze([
-  'inReach/MapShare KML element and field names (TimeStamp/when, ExtendedData "Latitude", "Longitude", "Elevation", "Velocity", "Course", "Time UTC", "Event", "Text", "Valid GPS Fix", "In Emergency") are written from memory and are unverified against a live Garmin feed.',
+  'inReach/MapShare KML: the element and field names (TimeStamp/when, ExtendedData "Latitude", "Longitude", "Elevation", "Velocity", "Course", "Time UTC", "Event", "Text", "Valid GPS Fix", "In Emergency") and the value formats ("7906.00 m from MSL", "0.0 km/h", "0.00 ° True", "True"/"False", "11/16/2018 10:45:00 AM") have been checked against real Garmin MapShare KML exports from 2018, each holding one point (tests/tracking-realfeed.test.js). Not checked: a current device or firmware, a file holding a multi-point track, and live fetching, including any difference between regional Garmin servers. The format may have changed since 2018.',
+  'Emergency flag: a published source (a user-maintained documentation page, unverified against Garmin\'s own documentation) says messages sent while a device is in SOS mode are left out of these feeds except for emergency response agencies. So a feed with no fix marked "In Emergency" must never be read as "no emergency": the feed cannot show that. parseInReachKml repeats this on every result (sosMessagesMayBeOmitted, emergencyNote).',
   'The route polyline is straight chords between route waypoints; the real line on the ground is not in the data, so cross-track distance is distance to the chord, and many waypoint positions are positionVerified:false.',
   'Default tracking interval of 10 min is from a search-result extract (statistics_and_safety_practice.md section 5); the default stale threshold of 30 min (three missed intervals) is a convention chosen for this tool, not a sourced value.',
   'Default rolling window (30 min) and stationary thresholds (30 m/h vertical, 0.1 km/h along-route) are unsourced tool defaults.',
@@ -15,7 +16,7 @@ export const FLAGS = Object.freeze([
   'Snapping is horizontal only. Route altitudes differ by hundreds of metres between sources (routes_nepal_tibet.md section 1 Takeaway), so fix altitude never decides the segment, the waypoint or offRoute; it is reported separately as altitudeDeltaM / altitudeOutsideRangeM. Between waypoints the route altitude is a straight-line interpolation, not terrain.',
   'Fixes the feed marks validGpsFix:false and fixes with an unparseable time are ignored and counted, never used for position, rate or staleness.',
   'Dead-reckoned positions assume the horizontal velocity between two fixes at least minBaselineMinutes apart continues unchanged; uncertaintyKm is the extrapolated distance (the member may equally have stopped at the last fix). Elevation is never extrapolated: it is held at the last fix.',
-  'inReach unit handling (ft, mph, kn, m/s converted; unknown units dropped) and the plausible elevation range (-500 to 9000 m) are tool conventions; the feed format itself is unverified.',
+  'inReach unit handling (ft, mph, kn, m/s converted; unknown units dropped) and the plausible elevation range (-500 to 9000 m) are tool conventions. The 2018 exports checked give metres and km/h; whether an account set to other units exports other units was not checked.',
 ]);
 
 const KM_PER_DEG_LON = 111.32; // project coordinate convention
@@ -132,7 +133,7 @@ function measured(raw, table, label, where, warnings) {
   return n.value * k;
 }
 
-// "5/20/2027 3:15:00 AM", read as UTC (the "Time UTC" field, from memory).
+// "5/20/2027 3:15:00 AM", read as UTC (the "Time UTC" field; format as in the 2018 exports checked).
 function parseUsUtc(s) {
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)?$/i.exec(s ?? '');
   if (!m) return null;
@@ -165,11 +166,22 @@ function byTime(a, b) {
   return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
 }
 
+/** What the inReach KML reading has and has not been checked against. */
+export const INREACH_KML_CHECK = Object.freeze({
+  against: 'real Garmin MapShare KML exports from 2018 (structure kept in tests/fixtures/inreach-feed-structure.kml, personal details replaced)',
+  checked: Object.freeze(['field names', 'value formats', 'one point per file']),
+  notChecked: Object.freeze(['a current device', 'multi-point tracks', 'live fetch by region']),
+});
+
+/** For views: to be shown where a feed is imported and beside a tracked member whose feed shows no flag. */
+export const EMERGENCY_NOTE = 'A published source says messages sent while a device is in SOS mode are left out of these feeds except for emergency response agencies. No emergency flag in a feed must never be read as "no emergency". The source is a user-maintained documentation page; this is unverified against Garmin\'s own documentation.';
+
 /**
  * Parses Garmin MapShare / inReach KML feed text into fixes sorted by time.
  * Hand-written scanner (no DOMParser) so it runs unchanged in Node and browsers.
  * Fix: { time (UTC ISO), lat, lon, elevM, velocityKmh, courseDeg, event, text,
  *        validGpsFix, inEmergency, source }. Absent values are null.
+ * inEmergency false or null is not evidence of no emergency: see emergencyNote.
  */
 export function parseInReachKml(text) {
   if (typeof text !== 'string') throw new TypeError('KML text must be a string');
@@ -232,8 +244,12 @@ export function parseInReachKml(text) {
   return {
     fixes,
     warnings,
+    // false until checked against a current device; fieldNamesChecked says what has been checked.
     fieldNamesVerified: false,
-    note: 'KML field names and units (Elevation in metres, Velocity in km/h, "Time UTC" as M/D/YYYY h:mm:ss AM/PM) are from memory and unverified against a live Garmin MapShare feed; check one real export before relying on this parser. A day-first date with day <= 12 cannot be told apart from month-first and is read month-first.',
+    fieldNamesChecked: INREACH_KML_CHECK,
+    note: 'KML field names and value formats (Elevation as "7906.00 m from MSL", Velocity in km/h, Course as "0.00 ° True", "Time UTC" as M/D/YYYY h:mm:ss AM/PM, True/False flags) were checked against real Garmin MapShare KML exports from 2018 with one point per file. Not checked, so still unverified: a current device, multi-point tracks, live fetch by region. A day-first date with day <= 12 cannot be told apart from month-first and is read month-first.',
+    sosMessagesMayBeOmitted: true,
+    emergencyNote: EMERGENCY_NOTE,
   };
 }
 

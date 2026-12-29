@@ -13,7 +13,10 @@ const APP = `${BASE}summit8000/index.html`;
 const SHOTS = process.env.SHOTS || path.join(os.tmpdir(), 'summit8000-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
+// The four views on the sample scenario, and the two whole-page views that came later.
 const VIEWS = ['live', 'hazards', 'weather', 'view3d'];
+const PAGE_VIEWS = ['plan', 'replay'];
+const ALL_VIEWS = [...VIEWS, ...PAGE_VIEWS];
 
 let failed = 0;
 function check(name, cond, detail = '') {
@@ -156,4 +159,4 @@ async function run(name, fn) {
   console.log(failed ? `\n${name}: ${failed} check(s) failed` : `\n${name}: all checks passed`);
 }
 
-export { BASE, APP, SHOTS, VIEWS, check, open, boot, mounted, goView, selectRoute, settle, canvasPixels, gridDiff, strayValues, shot, run };
+export { BASE, APP, SHOTS, VIEWS, PAGE_VIEWS, ALL_VIEWS, check, open, boot, mounted, goView, selectRoute, settle, canvasPixels, gridDiff, strayValues, shot, run };

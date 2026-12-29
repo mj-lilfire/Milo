@@ -134,3 +134,10 @@ position listed in `data/peaks.json`. Only Broad Peak, Nanga Parbat and Annapurn
   the terrain JSON is partly from memory and flagged.
 - Do not put names of people reported killed in recent accidents into any file.
 - Say plainly what was built, what was only written, and what was not tested.
+
+
+## Update from the PC session (observed, Unreal 5.9.0)
+
+- C++ compiles with Visual Studio Build Tools 2026 plus the VC 14.50 toolset (UnrealBuildTool rejects 14.51) and the .NET Framework 4.8 SDK. Visual Studio 2022 is not needed.
+- Axis mapping and the draping rule are in BRIDGE.md section 9.
+- Current state and re-fetch steps for licensed assets are in NOTES.md.

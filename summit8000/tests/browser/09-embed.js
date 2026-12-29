@@ -236,7 +236,7 @@ run('embedded layouts', async (browser) => {
       importBox: document.querySelectorAll('.live-import').length, bodyBg: getComputedStyle(document.body).backgroundColor,
     }));
     check('standalone: no bridge is created and nothing about a host is shown', info.mode === 'standalone' && info.embed === 'standalone' && info.bridge === null && info.hostChip && info.hostReadout, JSON.stringify(info));
-    check('standalone: the three.js terrain view, the terrain and the tracker import are there as before', info.canvases === 1 && info.hole === 0 && info.terrain && info.tabs === 4 && info.importBox === 1 && requests.some((u) => /three/.test(u)) && requests.some((u) => /everest\.bin$/.test(u)));
+    check('standalone: the three.js terrain view, the terrain and the tracker import are there as before', info.canvases === 1 && info.hole === 0 && info.terrain && info.tabs === 6 && info.importBox === 1 && requests.some((u) => /three/.test(u)) && requests.some((u) => /everest\.bin$/.test(u)));
     check('standalone: the page keeps its opaque background', info.bodyBg === 'rgb(10, 13, 16)', info.bodyBg);
     const px = await canvasPixels(page);
     check('standalone: the terrain canvas is drawn', px && px.variance > 200, px ? `variance ${px.variance.toFixed(0)}` : 'no canvas');

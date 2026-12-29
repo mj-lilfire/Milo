@@ -147,6 +147,10 @@ export function atHeldWaypoint(progress, wp, origin) {
  * Emergency flag and message carried by the tracker feed, from fixes at or before the clock
  * (invalid-position fixes included: a message still counts). Field names are unverified.
  */
+/** Beside a tracked member whose feed shows no emergency flag: the absence says nothing. */
+export const NO_FLAG_NOTE = 'No emergency flag on these fixes. That must never be read as \u201cno emergency\u201d: a published source says SOS-mode messages are left out of these feeds (unverified against Garmin\u2019s own documentation).';
+export const FLAG_FIELD_NOTE = 'The feed\u2019s "In Emergency" field is true on the latest fix. The field name was checked against Garmin MapShare KML exports from 2018; a current device has not been checked.';
+
 export function trackerReport(fixes) {
   const timed = [];
   for (const f of fixes ?? []) {
@@ -168,6 +172,8 @@ export function trackerReport(fixes) {
     emergencyLastFlagged: lastFlagged === null ? null : iso(lastFlagged),
     message,
     fieldNamesVerified: false,
+    // Set for fixes read from an inReach feed: there a missing flag could be taken for "all well".
+    noFlagNote: since === null && timed.some(({ f }) => f.source === 'inreach-kml') ? NO_FLAG_NOTE : null,
   };
 }
 
@@ -574,6 +580,7 @@ export function parseTrackerText(text) {
     firstMs: Math.min(...times), lastMs: Math.max(...times),
     warnings: parsed.warnings,
     note: parsed.note ?? null,
+    emergencyNote: parsed.emergencyNote ?? null,
     fieldNamesVerified: parsed.fieldNamesVerified ?? null,
   };
 }
