@@ -529,7 +529,7 @@ function step(dt,inp){
   keepers();
   if(S.dead){
     S.deadT+=dt;var tk=b.owner>=0?P[b.owner]:null;
-    if(!tk||S.deadT>6)S.dead=S.pen=false;
+    if(!tk)S.dead=S.pen=false;                      // no time limit: they stay back until the ball is played
     else for(i=0;i<10;i++){p=P[i];if(p.off||p.gk||p.team===tk.team)continue;
       var dd0=hyp(p.x-b.x,p.y-b.y);if(dd0<125){var u0=(p.x-b.x)/(dd0||1),u1=(p.y-b.y)/(dd0||1);p.x=clamp(b.x+u0*125,R,W-R);p.y=clamp(b.y+u1*125,R,H-R);p.vx=p.vy=0}}
   }
