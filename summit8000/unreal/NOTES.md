@@ -1,0 +1,138 @@
+# Unreal notes (local PC session)
+
+## Status, 2026-12-29 (late evening)
+
+Built and run on this PC:
+
+- Unreal Engine 5.9.0 at `C:\Users\matth\Epic Games\UE_5.9`.
+- **C++ compiles.** `Build.bat Summit8000Editor Win64 Development -project=...` succeeds and the
+  editor loads `UnrealEditor-Summit8000.dll`. It needed two additions to Visual Studio Build
+  Tools 2026 (18.7), which is enough on its own; the full IDE is not required:
+  `Microsoft.VisualStudio.Component.VC.14.50.18.0.x86.x64` (Unreal bans MSVC 14.51) and
+  `Microsoft.Net.Component.4.8.SDK` with its targeting pack (otherwise "Could not find NetFxSDK install dir").
+  The module is an empty stub so far.
+- `Tools/detail_terrain.py` (system Python, numpy/scipy/Pillow): upsamples the 30 m heightmap
+  to 4033 x 4033 (7.94 m) and adds rock ribs, cliff bands and flow-carved gullies, then bakes
+  snow, glacier and cavity masks. **The added detail is synthetic.** Largest height change 46.5 m;
+  the summit keeps its source height. Output goes to `Generated/` (not in git).
+- `Scripts/import_terrain.py`: builds the Landscape in `/Game/Maps/Everest` from that terrain
+  (32 x 32 components, 2 sections, 63 quads, 793.65 cm per quad, Z scale 1027.267), or from the
+  30 m `.r16` if `Generated/` is empty. Heights are written as world centimetres with
+  `LandscapeEditorSubsystem.set_heightmap_data`, so Z in the level is altitude above sea level.
+  Checked after import: centre sample 8,737.8 m, maximum 8,738.2 m, minimum 3,678.6 m.
+- `Scripts/build_scene.py`: sun (110,000 lux, from the south-south-west), sky atmosphere, sky
+  light, volumetric cloud, manual exposure, and `M_S8K_Terrain`: rock units on a bedding plane
+  dipping north, Yellow Band, leucogranite sheets, wind-stripped rock, blue ice, snow from the baked mask.
+- `Scripts/render_stills.py`: renders the two board viewpoints to `Renders/` (not in git)
+  through a SceneCapture2D. This is a preview path, not final quality. Four passes so far;
+  the stills are recognisably Everest-like terrain but soft and short of the quality bar.
+- `RESEARCH.md`: digest of the technique and appearance research.
+
+Not built or not tested:
+
+- Movie Render Queue output, the Path Tracer, Nanite, satellite colour, real 8 m elevation data,
+  Megascans surfaces. All recommended by the research; none started.
+- The route, camps, fly-throughs, music, and the embedded web panel (`BRIDGE.md`) are not started.
+- The level file is 116 MB, over GitHub's 100 MB limit, so `Content/Maps/Everest.umap` is in
+  `.gitignore`. Rebuild it with `detail_terrain.py`, `import_terrain.py`, then `build_scene.py`.
+
+Ice geometry (started 2026-12-29, not yet acceptable):
+
+- `Tools/ice_features.py` generates the Khumbu Icefall and lower Western Cwm as a separate
+  1.5 m mesh (about 3.8 million triangles) with procedural transverse crevasses and Voronoi
+  serac blocks, and writes `Generated/everest_4033_sunk.f32`, the terrain lowered under the ice
+  so the two surfaces do not fight. All of it is plausible, not surveyed. The footprint comes
+  from approximate base camp and Camp I coordinates.
+- `Scripts/build_ice.py` imports the OBJ as `/Game/Generated/S8K_SM_Everest_Icefall`, enables
+  Nanite, applies `S8K_M_Ice` and places it. Observed: the OBJ importer negates Y, so the actor
+  is scaled (1, -1, 1). Placement checked from the actor bounds.
+- **Problem:** in the SceneCapture stills (`Renders/v005` to `v007`) the icefall renders as long
+  flat shards. The imported mesh reported only 10,473 vertices at LOD0, so what is drawn is
+  Nanite's reduced fallback mesh, not the full geometry. Setting the Nanite fallback to 100 %
+  with `StaticMeshEditorSubsystem.set_nanite_settings` did not change the render. Not yet known
+  whether SceneCapture2D draws the fallback instead of Nanite, or whether the fallback was not
+  rebuilt. Next checks: read the vertex count after the settings change, render through Movie
+  Render Queue, and try the mesh with Nanite off.
+- Still a heightfield: no overhangs yet. Overhanging seracs, cornices and pinnacles need real
+  3D meshes (Geometry Script from Python, or Blender).
+
+How the scripts are run:
+
+- Scripts that finish in one go: `UnrealEditor.exe <uproject> -ExecutePythonScript=<script> -unattended -RenderOffscreen`.
+- Scripts that need frames to pass (rendering): `-ExecCmds="py <script>"` without `-unattended`;
+  the script quits the editor itself. `-ExecutePythonScript` exits as soon as the script returns.
+  `take_high_res_screenshot` wrote nothing offscreen.
+- The editor will not start if `Source/` exists and cannot be built, and it caches that in
+  `Intermediate/Build` and `Intermediate/TargetInfo.json`.
+
+Owner requirements added 2026-12-29:
+
+- Quality bar: at or beyond the Mt Taranaki 1:1 replica, the NASA-data Unreal scene and
+  the OXYGEN II film that were linked as references. "As perfect as possible."
+- Atmospheric cinematic fly-throughs, with royalty-free atmospheric music.
+
+## Answers for the cloud session
+
+Observed on this machine, not from documentation:
+
+- **Axes.** +X is east and +Y is south when the heightmap rows are written in file order
+  (row 0 = north). Checked in the source data: Lhotse appears as an 8,417 m peak at row 600,
+  column 525, about 3 km south and slightly east of the centre, which matches the real layout.
+  So local kilometres (x east, y north) map to Unreal as X = x * 100000, Y = -y * 100000.
+- **Z convention**, from the 5.9 Python docstrings of `LandscapeEditorSubsystem`: scale X and Y
+  are the size of one quad in cm; the representable range is Location.Z +/- 256 * Scale.Z;
+  stored values are 32768 + (Height - Location.Z) * 128 / Scale.Z. This matches the arithmetic
+  in the `*_unreal.json` files. The native `.r16` file importer was not used, so its byte order
+  and row order are still untested; its docstring says `flip_y` is for files whose first row is
+  the landscape's maximum-Y edge, which implies row 0 goes to minimum Y (north here) by default.
+- **1009 samples** is valid as 16 x 16 components with 1 section of 63 quads. 4033 works as
+  32 x 32 components with 2 sections. More source resolution only helps if the data is real;
+  see `RESEARCH.md` on the HMA 8 m DEM.
+- **Not yet tested:** browser widget transparency, JSON string round trip through a bound
+  UFUNCTION, loading the web tool from local files or 127.0.0.1. C++ only started compiling
+  at the end of this session.
+- **Handoff corrections:** Visual Studio 2022 is not required; Build Tools 2026 with the two
+  components above is enough for 5.9. The engine is 5.9, installed under the user profile, not
+  `Program Files`.
+
+### Toolchain requirements (Epic's Visual Studio setup page, labelled UE 5.9)
+
+- UE 5.8 and 5.9: Visual Studio 2022 17.14 or later, or Visual Studio 2026 18.0 or later.
+  UE 5.7: VS 2022 17.8 or later, VS 2026 experimental. UE 5.6 and older: VS 2022 only.
+- MSVC 14.44.35211 minimum, 14.50.35723 recommended. The page says "14.51 is not
+  supported", and 14.51 is the only toolset on this machine. For VS 2026 18.10+ it says
+  to add the v14.50 LTSC toolset
+  (`Microsoft.VisualStudio.Component.VC.14.50.18.0.x86.x64`).
+- Windows SDK 10.0.22621 minimum, 10.0.26100 recommended (installed).
+- Workloads listed: .NET desktop development, Desktop development with C++,
+  Game development with C++.
+- The page does not mention the standalone Build Tools product. Whether Unreal's build
+  tool accepts Build Tools without the IDE is untested here.
+
+## Landscape convention check for `terrain/unreal/everest_unreal.json`
+
+Checked against Epic's Landscape Technical Guide and the heightmap import page
+(both labelled UE 5.9). The JSON belongs to the cloud session, so it is not edited here.
+
+Confirmed by the documentation:
+
+- Height range: 16-bit values span -256 to 255.992 units, multiplied by Z scale, so
+  Z scale 100 gives 512 m in total. Z scale = range in metres x 100 / 512. The JSON's
+  `z` = (8739 - 3682) x 100 / 512 = 987.695312 follows that rule.
+- 1009 x 1009 is a recommended size: 63 quads per section, 2x2 sections per component,
+  8x8 components (or 1 section per component, 16x16 components).
+- `.r16` 16-bit greyscale is a supported import format. Black is the lowest point.
+
+Not stated in the documentation, so still to confirm after import:
+
+- That value 32768 is zero height. The guide implies a mid-range zero but never gives
+  the number. `landscapeLocationZCm` = 621050 (the midpoint of 3682 m and 8739 m)
+  depends on it.
+- That X/Y scale is centimetres per quad. The pages only say scale is "the distance
+  between each vertex".
+- Byte order of `.r16`.
+- How image rows map to world axes (the JSON's "east on +X, south on +Y").
+
+Test after import: the centre sample should sit at about 8,738 m, and a known feature
+(Lhotse to the south, the Western Cwm to the west-south-west) should be on the side
+the JSON predicts.
