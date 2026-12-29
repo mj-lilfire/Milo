@@ -589,3 +589,21 @@ test('a team that left before the plan start is not given a fast pace: the pace 
   assert.equal(two.projection.uncertainty.paceSource, 'none');
   assert.equal(two.projection.uncertainty.paceRatio, 1);
 });
+
+test('an inReach feed with no emergency flag carries the SOS-omission note; a flagged feed and sample fixes do not', async () => {
+  const { readFileSync } = await import('node:fs');
+  const kml = readFileSync(new URL('./fixtures/inreach-feed-structure.kml', import.meta.url), 'utf8');
+  const parsed = L.parseTrackerText(kml);
+  assert.match(parsed.emergencyNote, /SOS mode are left out of these feeds/);
+  assert.match(parsed.emergencyNote, /must never be read as "no emergency"/);
+  assert.ok(parsed.fixes.every((f) => f.source === 'inreach-kml'));
+  const quiet = parsed.fixes.map((f) => ({ ...f, inEmergency: false }));
+  const r = L.trackerReport(quiet);
+  assert.equal(r.inEmergency, false);
+  assert.equal(r.noFlagNote, L.NO_FLAG_NOTE);
+  assert.match(L.NO_FLAG_NOTE, /never be read as .no emergency.*SOS-mode messages are left out/);
+  assert.equal(L.trackerReport(quiet.map((f) => ({ ...f, inEmergency: true }))).noFlagNote, null);
+  assert.equal(L.trackerReport(scenario.fixes.lead).noFlagNote, null); // sample fixes are not a feed
+  assert.match(L.FLAG_FIELD_NOTE, /checked against Garmin MapShare KML exports from 2018; a current device has not been checked/);
+  assert.doesNotMatch(L.FLAG_FIELD_NOTE, /unverified against a live feed/);
+});

@@ -1,5 +1,5 @@
-// Boot, the four tabs, the terrain canvas, the failed-view panel and the no-WebGL fallback.
-import { APP, VIEWS, check, open, boot, goView, mounted, settle, canvasPixels, shot, run } from './lib.js';
+// Boot, the six tabs, the terrain canvas, the failed-view panel and the no-WebGL fallback.
+import { APP, VIEWS, PAGE_VIEWS, check, open, boot, goView, mounted, settle, canvasPixels, shot, run } from './lib.js';
 
 const KEY = {
   live: ['.live-team .live-member__head', '.live-turn__table', '.live-fc', '.live-log', '#live-clock', '#live-threshold', '.live__chart svg'],
@@ -35,7 +35,7 @@ run('boot and views', async (browser) => {
   const clock = await page.locator('#clock').innerText();
   check('scenario clock shows a local time with its zone', /^\d\d:\d\d [A-Z]{2,5}/.test(clock), clock);
   const tabs = await page.locator('#tabs a').evaluateAll((as) => as.map((a) => `${a.getAttribute('href')}|${a.textContent}`));
-  check('four tabs in the contract order', tabs.map((t) => t.split('|')[0]).join(' ') === '#/live #/hazards #/weather #/view3d', tabs.join(', '));
+  check('six tabs in the contract order', tabs.map((t) => t.split('|')[0]).join(' ') === '#/live #/hazards #/weather #/view3d #/plan #/replay', tabs.join(', '));
 
   for (const view of VIEWS) {
     await page.click(`#tabs a[data-view="${view}"]`);
@@ -56,7 +56,22 @@ run('boot and views', async (browser) => {
     }
     await shot(page, `01-${view}.png`);
   }
-  check('no console errors or page errors through boot and all four tabs', errors.length === 0, errors.slice(0, 4).join(' | '));
+  for (const view of PAGE_VIEWS) {
+    await page.click(`#tabs a[data-view="${view}"]`);
+    await mounted(page, view);
+    await page.waitForSelector(view === 'plan' ? '#view .plan' : '#view .rp-entry');
+    await settle(page, 600);
+    check(`${view}: no error panel`, await page.locator('.error-panel').count() === 0);
+    check(`${view}: tab is marked current`, await page.locator(`#tabs a[data-view="${view}"]`).getAttribute('aria-current') === 'page');
+    await shot(page, `01-${view}.png`);
+  }
+  // A published case is not sample data and has no scenario clock: the top bar says so there, and only there.
+  const onCase = await page.evaluate(() => ({ chip: document.getElementById('sample-chip').hidden, clock: document.getElementById('clock').textContent }));
+  check('replay: the top bar shows "Published case, not live data" in place of the sample chip and scenario clock', onCase.chip === true && /^Published case \u00b7 not live data$/.test(onCase.clock), JSON.stringify(onCase));
+  await page.click('#tabs a[data-view="live"]');
+  await mounted(page, 'live');
+  check('live again: the sample chip and the scenario clock are back', await page.locator('#sample-chip').isVisible() && /^\d\d:\d\d [A-Z]{2,5}/.test(await page.locator('#clock').innerText()));
+  check('no console errors or page errors through boot and all six tabs', errors.length === 0, errors.slice(0, 4).join(' | '));
   await page.context().close();
 
   // A view whose module fails to load shows a panel naming it; the other tabs keep working.

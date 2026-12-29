@@ -1,0 +1,76 @@
+{
+  "cases": [
+    {
+      "id": "everest-1978-no-oxygen",
+      "title": "Everest 1978: first ascent without supplemental oxygen (Austrian Alpine Club expedition, South Col route)",
+      "peakId": "everest",
+      "routeId": "everest-south-col",
+      "outcome": "success",
+      "dateRange": {
+        "from": "1978-03-24",
+        "to": "1978-05-20"
+      },
+      "file": "everest-1978-no-oxygen.json"
+    },
+    {
+      "id": "everest-1996-may",
+      "title": "Everest South Col, 10-11 May 1996: late summits and the storm",
+      "peakId": "everest",
+      "routeId": "everest-south-col",
+      "outcome": "accident",
+      "dateRange": {
+        "from": "1996-04-08",
+        "to": "1996-05-23"
+      },
+      "file": "everest-1996-may.json"
+    },
+    {
+      "id": "k2-2008-august",
+      "title": "K2, 1-2 August 2008: late summits and serac falls above the Bottleneck",
+      "peakId": "k2",
+      "routeId": "k2-abruzzi",
+      "outcome": "accident",
+      "dateRange": {
+        "from": "2008-07-31",
+        "to": "2008-08-04"
+      },
+      "file": "k2-2008-august.json"
+    },
+    {
+      "id": "manaslu-2012-september",
+      "title": "Manaslu, 23 September 2012: serac-triggered avalanche at Camp 3",
+      "peakId": "manaslu",
+      "routeId": "manaslu-ne-face",
+      "outcome": "accident",
+      "dateRange": {
+        "from": "2012-09-12",
+        "to": "2012-10-01"
+      },
+      "file": "manaslu-2012-september.json"
+    },
+    {
+      "id": "k2-2021-winter",
+      "title": "K2 winter 2020-21: the first winter ascent (16 January 2021) and the deaths of the same season",
+      "peakId": "k2",
+      "routeId": "k2-abruzzi",
+      "outcome": "mixed",
+      "dateRange": {
+        "from": "2020-12-29",
+        "to": "2021-07-26"
+      },
+      "file": "k2-2021-winter.json"
+    },
+    {
+      "id": "k2-2022-july-22",
+      "title": "K2, 22 July 2022: record summit day on the Abruzzi Spur",
+      "peakId": "k2",
+      "routeId": "k2-abruzzi",
+      "outcome": "mixed",
+      "dateRange": {
+        "from": "2022-07-06",
+        "to": "2022-07-28"
+      },
+      "file": "k2-2022-july-22.json"
+    }
+  ]
+}

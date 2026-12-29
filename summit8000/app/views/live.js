@@ -309,11 +309,12 @@ function memberRow(st, v, off) {
   const tr = v.tracker;
   if (tr.inEmergency) {
     lines.push(el('p', { class: 'live-member__alert' },
-      chip('Tracker reports emergency', { tone: 'alert', title: 'The feed\u2019s "In Emergency" field is true on the latest fix. The field name is unverified against a live feed.' }),
+      chip('Tracker reports emergency', { tone: 'alert', title: L.FLAG_FIELD_NOTE }),
       el('span', {}, ` flag set since ${m.clockAt(tr.emergencySince)} in the feed. This tool does not alert anyone.`)));
   } else if (tr.emergencyLastFlagged) {
     lines.push(el('p', { class: 'live-member__fix' }, `Tracker emergency flag was set until ${m.clockAt(tr.emergencyLastFlagged)}; it is not set on the latest fix.`));
   }
+  if (tr.noFlagNote) lines.push(el('p', { class: 'live-member__fix', 'data-no-flag-note': '' }, tr.noFlagNote));
   if (tr.message) {
     lines.push(el('p', { class: 'live-member__msg' },
       el('span', { class: 'live-member__k' }, `Tracker message ${m.clockAt(tr.message.time)}: `),
@@ -726,6 +727,7 @@ function buildImport() {
         el('summary', {}, `${parsed.warnings.length} parser warning${parsed.warnings.length === 1 ? '' : 's'}`),
         el('ul', {}, parsed.warnings.slice(0, 20).map((w) => el('li', {}, w)),
           parsed.warnings.length > 20 ? el('li', {}, `and ${parsed.warnings.length - 20} more`) : null)) : null,
+      parsed.emergencyNote ? el('p', { 'data-emergency-note': '' }, el('strong', {}, 'Emergency flag: '), parsed.emergencyNote) : null,
       parsed.note ? el('p', {}, parsed.note) : null);
     text.value = '';
     file.value = '';
