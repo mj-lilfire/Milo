@@ -71,16 +71,38 @@ export function hasUsableWind(series, altM) {
   return Object.values(at.models).some((m) => m.windKmh.some(isNum));
 }
 
+const OPEN_METEO = Object.freeze({ text: 'Weather data by Open-Meteo.com', href: 'https://open-meteo.com/' });
+
+/**
+ * The attribution link Open-Meteo's CC BY 4.0 terms ask for beside every place its data is
+ * shown (core/weather.js LICENCE_NOTES.openMeteoData). Null for sample and replay series.
+ */
+export function dataAttribution(series) {
+  if (!series || series.sample === true || series.meta?.sample === true) return null;
+  return series.meta?.source === 'open-meteo' ? OPEN_METEO : null;
+}
+
+/**
+ * What lead time is counted from, as findWindows options. A series that records when it was
+ * fetched uses that time; for any other series core counts from the first step and says so.
+ */
+export function leadReference(series) {
+  const at = series?.meta?.fetchedAt;
+  const ms = typeof at === 'string' ? Date.parse(at) : (isNum(at) ? at : NaN);
+  return isNum(ms) ? { referenceTimeMs: ms, referenceLabel: 'the time the forecast was fetched' } : {};
+}
+
 /**
  * Summit-level wind: per-model values at altM, ensemble median/min/max, and candidate windows
  * when a threshold is given. windows is null without a threshold (the tool supplies none).
  */
 export function summitWind(series, altM, thresholdKmh) {
+  // Same lead-time reference on every tab: see leadReference.
   const at = atAltitude(series, altM);
   const wind = Object.fromEntries(Object.entries(at.models).map(([k, m]) => [k, m.windKmh]));
   const stats = ensembleStats(wind);
   const modelNames = Object.keys(at.models).filter((k) => at.models[k].windKmh.some(isNum));
-  const windows = isNum(thresholdKmh) && thresholdKmh >= 0 ? findWindows(at, { maxWindKmh: thresholdKmh }) : null;
+  const windows = isNum(thresholdKmh) && thresholdKmh >= 0 ? findWindows(at, { maxWindKmh: thresholdKmh, ...leadReference(series) }) : null;
   return { at, wind, stats, modelNames, windows, timesMs: at.timesMs };
 }
 

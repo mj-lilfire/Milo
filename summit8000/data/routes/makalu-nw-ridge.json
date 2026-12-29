@@ -2,10 +2,11 @@
   "id": "makalu-nw-ridge",
   "peakId": "makalu",
   "name": "Makalu La / Northwest Ridge (French Route) (Nepal)",
+  "utcOffsetMinutes": 345,
   "season": {
     "main": "spring (pre-monsoon)",
-    "summitWindow": "May (from the notes' cross-peak calendar inference; no dated window sourced)",
-    "notes": "One operator runs a 35-day itinerary. In 2025 almost no team slept at Camp 3."
+    "summitWindow": "May. Himalayan Database ascents 2016 to spring 2026: 500 of 550 spring ascents fall in May (1-10 May 145, 11-20 May 245, 21-31 May 110), 39 in April (from 10 April, rope-fixing teams first) and 11 in June (to 5 June). Counts computed from the Peak Ascents Report.",
+    "notes": "Camp 3 on the Makalu La is used by all teams in the accounts read; the variable is Camp 4: most pitch it, some climbers go for the summit directly from Camp 3. One operator is reported to run a 35-day itinerary (operator page not reachable, unverified)."
   },
   "waypoints": [
     {
@@ -15,8 +16,8 @@
       "lat": 27.835,
       "lon": 87.085,
       "altM": {
-        "min": 4850,
-        "max": 4850,
+        "min": 4800,
+        "max": 5100,
         "typical": 4850
       },
       "positionVerified": false
@@ -29,8 +30,8 @@
       "lon": 87.052,
       "altM": {
         "min": 5650,
-        "max": 5650,
-        "typical": 5650
+        "max": 5700,
+        "typical": 5700
       },
       "positionVerified": false
     },
@@ -41,8 +42,8 @@
       "lat": 27.888,
       "lon": 87.062,
       "altM": {
-        "min": 6150,
-        "max": 6150,
+        "min": 6100,
+        "max": 6300,
         "typical": 6150
       },
       "positionVerified": false
@@ -54,9 +55,9 @@
       "lat": 27.897,
       "lon": 87.068,
       "altM": {
-        "min": 6550,
-        "max": 6550,
-        "typical": 6550
+        "min": 6500,
+        "max": 6800,
+        "typical": 6600
       },
       "positionVerified": false
     },
@@ -68,7 +69,7 @@
       "lon": 87.073,
       "altM": {
         "min": 7400,
-        "max": 7450,
+        "max": 7500,
         "typical": 7400
       },
       "positionVerified": false
@@ -81,8 +82,8 @@
       "lon": 87.079,
       "altM": {
         "min": 7600,
-        "max": 7700,
-        "typical": 7600
+        "max": 7800,
+        "typical": 7650
       },
       "positionVerified": false
     },
@@ -95,7 +96,7 @@
       "altM": {
         "min": 7900,
         "max": 8200,
-        "typical": 7900
+        "typical": 8200
       },
       "positionVerified": false
     },
@@ -103,8 +104,8 @@
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 27.8897,
-      "lon": 87.0886,
+      "lat": 27.88972,
+      "lon": 87.08889,
       "altM": {
         "min": 8485,
         "max": 8485,
@@ -129,7 +130,18 @@
       "name": "Advanced Base Camp to Camp 1",
       "from": "abc",
       "to": "c1",
-      "hazards": [],
+      "hazards": [
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Flattish ice notched with a few crevasses from Crampon Point to about 5,900 m"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Ice steepens above about 5,900 m; 200 m headwall below Camp 1, on fixed lines"
+        }
+      ],
       "hoursUp": null,
       "hoursDown": null,
       "fixedRope": true
@@ -139,8 +151,22 @@
       "name": "Camp 1 to Camp 2",
       "from": "c1",
       "to": "c2",
-      "hazards": [],
-      "hoursUp": null,
+      "hazards": [
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Soft snow and crevasses"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "All steep climbing"
+        }
+      ],
+      "hoursUp": {
+        "min": 2,
+        "max": 3
+      },
       "hoursDown": null,
       "fixedRope": true
     },
@@ -153,10 +179,33 @@
         {
           "type": "altitude",
           "severity": 2,
-          "note": "Climb to the 7,400 m col; one operator uses oxygen above 7,000 m"
+          "note": "Climb to the 7,400-7,500 m col"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Steepens and gets progressively more technical; two rock bands and mixed sections"
+        },
+        {
+          "type": "serac",
+          "severity": 2,
+          "note": "Passages among seracs between Camp 2 and Camp 3"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "One avalanche death recorded at 7,100 m on 9 May 2026; small avalanches onto the rocks reported in 2016"
+        },
+        {
+          "type": "wind",
+          "severity": 2,
+          "note": "Strong wind from 7,000 m upward and on the Makalu La (about 100 km/h reported in 2016; tents wrecked at Camp 3 in 2024)"
         }
       ],
-      "hoursUp": null,
+      "hoursUp": {
+        "min": 6,
+        "max": 8
+      },
       "hoursDown": null,
       "fixedRope": true
     },
@@ -170,11 +219,24 @@
           "type": "altitude",
           "severity": 2,
           "note": "Above 7,400 m"
+        },
+        {
+          "type": "wind",
+          "severity": 3,
+          "note": "Flat, wide plateau very exposed to the wind"
+        },
+        {
+          "type": "exposure",
+          "severity": 2,
+          "note": "Parts have no fixed rope, only bamboo wands; risk of getting lost in poor visibility. Two winter deaths recorded at 7,400-7,500 m on 15 January 2026 (one disappearance, one fall)"
         }
       ],
-      "hoursUp": null,
+      "hoursUp": {
+        "min": 1.5,
+        "max": 1.5
+      },
       "hoursDown": null,
-      "fixedRope": true
+      "fixedRope": null
     },
     {
       "id": "c4-to-couloir",
@@ -188,7 +250,10 @@
           "note": "Approaching 8,000 m"
         }
       ],
-      "hoursUp": null,
+      "hoursUp": {
+        "min": 3.5,
+        "max": 4
+      },
       "hoursDown": null,
       "fixedRope": true
     },
@@ -220,32 +285,69 @@
     }
   ],
   "summitDay": {
-    "typicalStart": "before midnight from Camp 3 (single example)",
-    "hoursRoundTrip": null,
+    "typicalStart": "evening, about 18:00-21:00, from Camp 3 or Camp 4 in most reported cases (2016, 2022); fast parties have left Camp 3 at 02:00-02:30",
+    "hoursRoundTrip": {
+      "min": 14,
+      "max": 23
+    },
     "turnaround": null
   },
   "oxygen": {
-    "typicalUse": "One operator (2026): oxygen above 7,000 m, started from Camp 2 on the summit push, high-flow oxygen sleeping at Camp 3."
+    "typicalUse": "Himalayan Database, 2016 to spring 2026: 509 of 554 ascents used oxygen and 45 did not (count of the Oxy column). Recorded examples: from 7,500 m to summit (2022 team leader); from Camp 2 to top and back (one 2016 client); from Camp 4 to top and back (2016 Sherpas). One operator's 2026 plan (oxygen above 7,000 m, from Camp 2 on the summit push, sleeping at Camp 3) could not be read at source."
   },
   "sources": [
     "https://explorersweb.com/makalu-a-climbers-guide/",
-    "https://himalayan-database.climbing-history.org/expedition/MAKA16101/2016",
-    "https://himalayan-database.climbing-history.org/expedition/MAKA22102/2022",
+    "https://www.himalayandatabase.com/online.html",
+    "https://www.himalayandatabase.com/scripts/getexprecrd.php",
+    "https://www.himalayandatabase.com/scripts/peakxstat.php",
+    "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+    "https://www.himalayandatabase.com/downloads/HD%20Peak%20List.pdf",
+    "https://explorersweb.com/summit-night-in-nepal-makalu-kangchenjunga-everest/",
+    "https://explorersweb.com/adrian-ballinger-skies-makalu/",
     "https://explorersweb.com/makalu-summits-2/",
+    "https://explorersweb.com/dramatic-no-oxygen-ascent-of-makalu/",
+    "https://explorersweb.com/winter-makalu-team-ready-for-summit-push/",
+    "https://explorersweb.com/nightmare-experience-climber-abandoned-by-local-guide-on-makalu-losing-fingers-to-frostbite/",
+    "https://en.wikipedia.org/wiki/Makalu",
     "https://alpenglowexpeditions.com/wp-content/uploads/2026/03/Makalu-Trip-Packet-2026.pdf.pdf",
     "https://jmilne.org/mntn/Nepal01/Nepal01c.html"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
-    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
-    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-recall: the stored summit lat/lon (27.8897 N, 87.0886 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (27.889 N, 87.089 E); the two are about 90 m apart and neither was checked at source",
+    "positions-approximate: waypoint lat/lon come from general knowledge unless a flag says otherwise, not from a surveyed source; they must be checked against the terrain model before use",
+    "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked. Two listed sources were not read because their hosts were not reachable: the alpenglowexpeditions.com 2026 trip packet and jmilne.org; the Himalayan Database records used are MAKA-161-01 and MAKA-221-02",
+    "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added on 2026-12-29",
+    "summit-coords: the stored summit lat/lon (27.88972 N, 87.08889 E) is the Wikipedia infobox value read 2026-12-29, which is uncited there; no survey source was reached and it has not been checked against the terrain model, so positionVerified stays false",
     "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
-    "couloir-altitude-disagreement: the foot of the French Couloir is put at 7,900 m by one account and about 8,200 m by another",
-    "fixed-rope: one operator states fixed ropes 'throughout' (encoded as true from ABC upward); a 2022 expedition record says the rope ended before the top of the French Couloir, so that section is null",
-    "single-example: one team left Camp 3 (7,450 m) before midnight and summited at 9:10 am, about 9-10 h up; not encoded as hours because it spans several sections and is one data point",
+    "couloir-altitude-disagreement: the foot of the French Couloir is put at 7,900 m by one Himalayan Database team note and at about 8,200 m by the ExplorersWeb guide (a recorded 8,250 m high point is described as at the couloir). Typical is 8,200 m as the better-supported figure, not a settled one",
+    "fixed-rope: the guide confirms fixed lines from ABC to Camp 1. One operator states fixed ropes 'throughout' (page not read), which is why c1-to-c2, c2-to-c3 and c4-to-couloir are still true. c3-to-c4 is null because parts have only bamboo wands and a 2026 account has the lines ending at 7,600 m. A 2022 expedition record says the rope ended before the top of the French Couloir, so that section is null",
+    "single-example-withdrawn: the 'left Camp 3 before midnight, summit 9:10 am' example is not on its cited page (explorersweb.com/makalu-summits-2/). Nearest sourced record: 2022 team with Camp 3 at 7,450 m left Camp 3 at 2 am and summited about 08:30-09:00 on oxygen",
     "route-naming: most sources say northwest ridge; one describes the 1955 line as north face and northeast ridge via the Makalu La",
-    "gap: camp-to-camp times and sourced accident locations not found for Makalu; lower sections have no sourced hazard detail",
-    "gap: no sourced hazard detail for section(s): bc-to-abc, abc-to-c1, c1-to-c2; an empty hazard list means not sourced, not hazard-free"
-  ]
+    "gap: hoursUp for bc-to-abc and abc-to-c1 and every hoursDown are not sourced; deaths by cause are for all routes and all eras, not this route alone",
+    "gap: no sourced hazard detail for section(s): bc-to-abc; an empty hazard list means not sourced, not hazard-free",
+    "single-climber-timings: hoursUp for c3-to-c4 (1.5 h) and c4-to-couloir (3.5-4 h) rest on one fast climber without oxygen in 2016; hoursRoundTrip 14-23 h rests on four individual accounts (2016 and 2025). Treat them as examples, not typical ranges",
+    "foresummit: the summit ridge reaches a secondary (false) summit first; the true summit is about 120 m further along and some climbers have mistaken the foresummit for the top",
+    "camp-naming: sources disagree on what is called Base Camp. Himalayan Database records give BC 4,800-5,100 m and ABC 5,650-5,700 m ('Hillary BC (ABC)'); one guide calls a 5,250 m site 'Base Camp ... usually called Hillary Base Camp'; other reports give BC 5,200 m with ABC 6,100 m, or 'Base Camp (5,700m)'. Helicopters serve the roughly 5,700 m camp and most teams live there",
+    "totals: Himalayan Database Online (Spring-Summer 2026 update, read 2026-12-29): 398 expeditions, 187 successful; 976 ascents (574 member, 402 hired); 54 deaths (34 member, 20 hired), all routes. Supersedes 886 summits / 51 deaths in the research notes. Deaths by recorded cause (count of 54 rows): fall 13, AMS 12, illness 7, other 6, exposure/frostbite 3, avalanche 3, disappearance 3, exhaustion 3, falling rock/ice 2, crevasse 1, unknown 1; 14 of 54 at or above 8,000 m",
+    "summit-times: Himalayan Database spring ascents 2016-2026 with a recorded time (440 of 550): median 08:35, middle half 06:30-10:20, one in ten at or after 13:00, 36 at or after 14:00, latest 17:40 (computed; includes rope-fixing teams). No source states a turnaround time",
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/makalu.md",
+    "stillUnverified": [
+      "Summit lat/lon: only the uncited Wikipedia infobox value was readable",
+      "Lat/lon of every camp and of the French Couloir foot",
+      "Foot of the French Couloir altitude: 7,900 m versus about 8,200 m",
+      "Turnaround time: none stated on any page read",
+      "Operator claims from the 2026 trip packet (35-day itinerary, oxygen plan, ropes throughout): host not reachable",
+      "hoursUp for bc-to-abc and abc-to-c1, and every hoursDown",
+      "hoursUp for c3-to-c4 and c4-to-couloir rest on one fast climber; hoursRoundTrip rests on four accounts",
+      "Deaths by cause and altitude are for all routes and eras; autumn 2026 and winter 2026-27 not yet in the database update read",
+      "Number of individual summiters (891 people quoted without a stated source; 976 counts ascents)",
+      "Hazard severity values 1-3 are editorial",
+      "fixedRope for bc-to-abc: one report mentions fixed ropes but its camp naming is ambiguous, so it stays null",
+      "No American Alpine Journal page was read"
+    ]
+  }
 }

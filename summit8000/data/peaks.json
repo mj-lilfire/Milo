@@ -3,14 +3,45 @@
     "id": "everest",
     "name": "Everest",
     "elevationM": 8848.86,
-    "lat": 27.9881,
-    "lon": 86.925,
+    "lat": 27.98833,
+    "lon": 86.92528,
     "range": "Mahalangur Himal",
     "countries": [
       "Nepal",
       "China"
     ],
     "coordsVerified": false,
+    "coordsBasis": "value read at source 2026-12-29 (Wikipedia summit coordinates, an arc-second figure, not a survey); not marked verified because the checked research holds no verification of the position; lies 97 m from a GLO-30 local maximum",
+    "previousCoords": {
+      "lat": 27.9881,
+      "lon": 86.925
+    },
+    "demSummit": {
+      "elevM": 8738,
+      "offsetM": 97
+    },
+    "totals": {
+      "asOf": "2026-12 (Himalayan Database via Arnette, published 2026-12-12)",
+      "summits": 14751,
+      "summiteers": 8053,
+      "deaths": 344,
+      "deathsMembers": 210,
+      "deathsHired": 134,
+      "deathRateAboveBcPct": 1.03,
+      "nepalSide": {
+        "summits": 10863,
+        "deaths": 234
+      },
+      "tibetSide": {
+        "summits": 3888,
+        "deaths": 110
+      },
+      "spring2026": {
+        "summits": 995,
+        "nepal": 971,
+        "tibet": 24
+      }
+    },
     "routes": [
       "everest-south-col",
       "everest-north-col"
@@ -28,6 +59,11 @@
       "China"
     ],
     "coordsVerified": false,
+    "coordsBasis": "value read at source 2026-12-29 (Wikipedia infobox); not marked verified because 8000ers.com gives the same longitude but a latitude 6 arc-seconds (about 185 m) further south, so the sources differ; lies 198 m from a GLO-30 local maximum",
+    "demSummit": {
+      "elevM": 8571,
+      "offsetM": 198
+    },
     "routes": [
       "k2-abruzzi"
     ]
@@ -37,13 +73,22 @@
     "name": "Kangchenjunga",
     "elevationM": 8586,
     "lat": 27.7025,
-    "lon": 88.1475,
+    "lon": 88.14667,
     "range": "Kangchenjunga Himal",
     "countries": [
       "Nepal",
       "India"
     ],
     "coordsVerified": false,
+    "coordsBasis": "value read at source 2026-12-29 (Wikipedia infobox); not marked verified because the peak table on the same page differs by about 160 m and the position has not been checked against the terrain model; lies 87 m from a GLO-30 local maximum",
+    "previousCoords": {
+      "lat": 27.7025,
+      "lon": 88.1475
+    },
+    "demSummit": {
+      "elevM": 8564,
+      "offsetM": 87
+    },
     "routes": [
       "kangchenjunga-sw-face"
     ]
@@ -60,6 +105,19 @@
       "China"
     ],
     "coordsVerified": false,
+    "coordsBasis": "value read at source 2026-12-29 (Wikipedia infobox, which cites 8000ers.com, a tertiary source that was not itself read); not marked verified because the checked research holds no verification of the position; lies 79 m from a GLO-30 local maximum",
+    "demSummit": {
+      "elevM": 8416,
+      "offsetM": 79
+    },
+    "totals": {
+      "ascents": 1660,
+      "deaths": 25,
+      "through": "Spring-Summer 2026",
+      "source": "The Himalayan Database online, Peak Member Statistical Summary, Peak ID LHOT",
+      "fetched": "2026-12-29",
+      "note": "all routes; 939 member + 721 hired ascents; 20 member + 5 hired deaths; database is not open-licensed"
+    },
     "routes": [
       "lhotse-west-face"
     ]
@@ -68,14 +126,23 @@
     "id": "makalu",
     "name": "Makalu",
     "elevationM": 8485,
-    "lat": 27.8897,
-    "lon": 87.0886,
+    "lat": 27.88972,
+    "lon": 87.08889,
     "range": "Mahalangur Himal",
     "countries": [
       "Nepal",
       "China"
     ],
     "coordsVerified": false,
+    "coordsBasis": "value read at source 2026-12-29 (Wikipedia coordinates, uncited there); not marked verified because the checked research holds no verification of the position; lies 187 m from a GLO-30 local maximum, and the terrain model reads 8,046 m at this position against 8,485 m listed",
+    "previousCoords": {
+      "lat": 27.8897,
+      "lon": 87.0886
+    },
+    "demSummit": {
+      "elevM": 8243,
+      "offsetM": 187
+    },
     "routes": [
       "makalu-nw-ridge"
     ]
@@ -92,6 +159,13 @@
       "China"
     ],
     "coordsVerified": false,
+    "coordsBasis": "not checked at source: a four-decimal figure from general knowledge. The single clear GLO-30 high point within 1.5 km lies 309 m away and is recorded in demSummit; it is not used as the position",
+    "demSummit": {
+      "elevM": 8153,
+      "offsetM": 309,
+      "lat": 28.09694,
+      "lon": 86.66028
+    },
     "routes": [
       "cho-oyu-nw-ridge"
     ]
@@ -107,6 +181,12 @@
       "Nepal"
     ],
     "coordsVerified": false,
+    "coordsBasis": "not checked at source; left as stored because the terrain is ambiguous",
+    "demSummit": {
+      "elevM": 8136,
+      "offsetM": 192
+    },
+    "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (8136 m at 192 m, 8128 m at 44 m); the terrain cannot say which is the summit, so the stored position was not moved",
     "routes": [
       "dhaulagiri-ne-ridge"
     ]
@@ -122,6 +202,13 @@
       "Nepal"
     ],
     "coordsVerified": false,
+    "coordsBasis": "not checked at source: a four-decimal figure from general knowledge. The single clear GLO-30 high point within 1.5 km lies 136 m away and is recorded in demSummit; it is not used as the position",
+    "demSummit": {
+      "elevM": 8044,
+      "offsetM": 136,
+      "lat": 28.55083,
+      "lon": 84.55917
+    },
     "routes": [
       "manaslu-ne-face"
     ]
@@ -136,7 +223,12 @@
     "countries": [
       "Pakistan"
     ],
-    "coordsVerified": false,
+    "coordsVerified": true,
+    "coordsBasis": "read at source and re-checked 2026-12-29 (Wikipedia list of highest mountains; the Nanga Parbat article differs by one arc-second); lies 158 m from a GLO-30 local maximum",
+    "demSummit": {
+      "elevM": 8104,
+      "offsetM": 158
+    },
     "routes": [
       "nanga-parbat-kinshofer"
     ]
@@ -151,7 +243,17 @@
     "countries": [
       "Nepal"
     ],
-    "coordsVerified": false,
+    "coordsVerified": true,
+    "coordsBasis": "read at source and re-checked 2026-12-29 (Wikipedia; 8000ers.com is about 60 m away); lies 84 m from a GLO-30 local maximum",
+    "demSummit": {
+      "elevM": 7919,
+      "offsetM": 84
+    },
+    "demHighestWithin1500M": {
+      "elevM": 7961,
+      "offsetM": 649
+    },
+    "coordsFlag": "the highest GLO-30 cell within 1.5 km (7961 m) is 649 m from this position, further than the local maximum beside it (7919 m at 84 m); GLO-30 reads sharp summits 100 to 250 m low, so this may be a subsidiary summit or a DEM artefact and is not resolved",
     "routes": [
       "annapurna-north-face"
     ]
@@ -168,6 +270,12 @@
       "China"
     ],
     "coordsVerified": false,
+    "coordsBasis": "not checked at source; left as stored because the terrain is ambiguous",
+    "demSummit": {
+      "elevM": 7994,
+      "offsetM": 172
+    },
+    "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (7994 m at 172 m, 7970 m at 78 m); the terrain cannot say which is the summit, so the stored position was not moved",
     "routes": [
       "gasherbrum-i-japanese-couloir"
     ]
@@ -176,14 +284,28 @@
     "id": "broad-peak",
     "name": "Broad Peak",
     "elevationM": 8051,
-    "lat": 35.8106,
+    "lat": 35.8108,
     "lon": 76.5683,
     "range": "Karakoram (Baltoro Muztagh)",
     "countries": [
       "Pakistan",
       "China"
     ],
-    "coordsVerified": false,
+    "coordsVerified": true,
+    "coordsBasis": "read at source and re-checked 2026-12-29 (8000ers.com General Info table; Wikipedia agrees within one arc-second); lies 161 m from a GLO-30 local maximum",
+    "previousCoords": {
+      "lat": 35.8106,
+      "lon": 76.5683
+    },
+    "demSummit": {
+      "elevM": 7979,
+      "offsetM": 161
+    },
+    "demHighestWithin1500M": {
+      "elevM": 8051,
+      "offsetM": 1137
+    },
+    "coordsFlag": "the highest GLO-30 cell within 1.5 km (8051 m) is 1137 m from this position, further than the local maximum beside it (7979 m at 161 m); GLO-30 reads sharp summits 100 to 250 m low, so this may be a subsidiary summit or a DEM artefact and is not resolved",
     "routes": [
       "broad-peak-west-face"
     ]
@@ -200,6 +322,12 @@
       "China"
     ],
     "coordsVerified": false,
+    "coordsBasis": "not checked at source; left as stored because the terrain is ambiguous",
+    "demSummit": {
+      "elevM": 7961,
+      "offsetM": 114
+    },
+    "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (7961 m at 114 m, 7910 m at 994 m); the terrain cannot say which is the summit, so the stored position was not moved",
     "routes": [
       "gasherbrum-ii-sw-ridge"
     ]
@@ -215,6 +343,16 @@
       "China"
     ],
     "coordsVerified": false,
+    "coordsBasis": "not checked at source; left as stored because the terrain is ambiguous",
+    "demSummit": {
+      "elevM": 7890,
+      "offsetM": 168
+    },
+    "demHighestWithin1500M": {
+      "elevM": 7920,
+      "offsetM": 388
+    },
+    "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (7920 m at 388 m, 7890 m at 168 m); the terrain cannot say which is the summit, so the stored position was not moved",
     "routes": [
       "shishapangma-north"
     ]

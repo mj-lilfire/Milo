@@ -1,0 +1,254 @@
+// The bridge wired into the app shell: app/embed/mock-host.html (a browser stand-in for the
+// Unreal viewer) drives the real app in the docked-panel and overlay layouts, and the
+// standalone page is checked to be unchanged.
+import { BASE, APP, check, open, settle, canvasPixels, strayValues, run } from './lib.js';
+import path from 'node:path';
+
+const HOST = `${BASE}summit8000/app/embed/mock-host.html`;
+const FINAL = process.env.FINAL_SHOTS || process.env.SHOTS || '/tmp/summit8000-shots';
+
+const frameOf = (page, part) => page.frames().find((f) => f !== page.mainFrame() && f.url().includes(part));
+const model = (page) => page.evaluate(() => {
+  const m = window.__mockHost.model;
+  return {
+    state: { ...m.state }, route: m.route, markers: m.markers, hazardCells: m.hazardCells ? { n: m.hazardCells.cells.length, basis: m.hazardCells.basis, cellSizeKm: m.hazardCells.cellSizeKm } : null,
+    viewportRect: m.viewportRect, peers: [...m.peers].map(([id, p]) => ({ id, ...p })),
+  };
+});
+const st = (frame, fn) => frame.evaluate(fn);
+const until = async (fn, ms = 8000) => {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await fn();
+    if (v) return v;
+    if (Date.now() > end) return v;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+};
+
+// Every message the pages send, by reading the mock host's log rows as they are written.
+async function watchMessages(page) {
+  await page.evaluate(() => {
+    window.__seen = [];
+    new MutationObserver((list) => {
+      for (const m of list) for (const n of m.addedNodes) {
+        const t = n.textContent ?? '';
+        const k = t.match(/page -> host\s+\{"v":1,"type":"(\w+)","seq":\d+,"source":"([\w.:-]+)"/);
+        if (k) window.__seen.push({ type: k[1], source: k[2] });
+      }
+    }).observe(document.getElementById('log'), { childList: true });
+  });
+}
+
+run('embedded layouts', async (browser) => {
+  // ======================= docked panels =======================
+  {
+    const { page, errors } = await open(browser, { width: 1700, height: 1000 });
+    const requests = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.goto(`${HOST}?layout=panels`);
+    await watchMessages(page);
+    await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].filter((p) => p.ready).length === 4);
+    const panels = Object.fromEntries(['top', 'left', 'right', 'bottom'].map((p) => [p, frameOf(page, `panel=${p}`)]));
+    for (const f of Object.values(panels)) await f.evaluate(() => window.__summit.ready);
+
+    // ---- handshake ----
+    const connected = await until(async () => (await Promise.all(Object.values(panels).map((f) => st(f, () => window.__summit.bridge?.status() === 'connected' && window.__summit.store.get().viewerPresent === true)))).every(Boolean));
+    check('panels: the handshake completes on all four pages and each sees the 3D host', connected);
+    const m0 = await until(async () => { const m = await model(page); return m.route && m.markers ? m : null; });
+    check('panels: the host knows four panel pages, all ready', m0 && m0.peers.length === 4 && m0.peers.every((p) => p.role === 'panel' && p.ready), JSON.stringify(m0?.peers));
+    check('panels: each page id names its panel', m0 && ['top', 'left', 'right', 'bottom'].every((p) => m0.peers.some((x) => x.id.startsWith(`panel-${p}-`))));
+
+    // ---- scene data from one page only ----
+    check('panels: the route reaches the host with its polyline and waypoints',
+      m0 && m0.route.routeId === 'everest-south-col' && m0.route.peakId === 'everest' && m0.route.polyline.length === 9 && m0.route.waypoints.at(-1).kind === 'summit', `${m0?.route?.polyline?.length} points`);
+    check('panels: the five team markers reach the host with a clock time', m0 && m0.markers.markers.length === 5 && /^2027-05-/.test(m0.markers.time) && m0.markers.markers.every((k) => typeof k.estimated === 'boolean'), JSON.stringify(m0?.markers?.markers?.[0]));
+    check('panels: shared state reaches the host (peak, route, clock, layers, camera, sun)',
+      m0 && m0.state.peakId === 'everest' && m0.state.routeId === 'everest-south-col' && /Z$/.test(m0.state.now ?? '') && m0.state.layers?.route === true && m0.state.camera && m0.state.sun, JSON.stringify(Object.keys(m0?.state ?? {})));
+    const drivers = await Promise.all(Object.entries(panels).map(async ([name, f]) => [name, await st(f, () => window.__summit.sceneDriver)]));
+    check('panels: exactly one page has the scene job, and it is the left (team) panel', drivers.filter(([, d]) => d).map(([n]) => n).join() === 'left', JSON.stringify(drivers));
+    const sceneSenders = await page.evaluate(() => [...new Set(window.__seen.filter((s) => ['route', 'markers', 'hazardCells'].includes(s.type)).map((s) => s.source.replace(/-\w+$/, '')))]);
+    check('panels: route, markers and hazardCells are sent by that page alone', sceneSenders.join() === 'panel-left', sceneSenders.join());
+
+    // ---- no 3D view of their own ----
+    const canvases = await Promise.all(Object.values(panels).map((f) => st(f, () => document.querySelectorAll('canvas').length)));
+    check('panels: no page creates a canvas', canvases.every((n) => n === 0), canvases.join(','));
+    check('panels: no page loads three.js or a terrain .bin', !requests.some((u) => /three|\/terrain\/[\w-]+\.bin/.test(u)), requests.filter((u) => /three|\.bin/.test(u)).join(','));
+    const parts = await Promise.all(Object.entries(panels).map(async ([name, f]) => [name, await st(f, () => ({
+      topbar: document.querySelector('.topbar').offsetHeight > 0, rail: (document.querySelector('.live__rail')?.offsetHeight ?? 0) > 0,
+      side: (document.querySelector('.live__side')?.offsetHeight ?? 0) > 0, band: (document.querySelector('.live__band')?.offsetHeight ?? 0) > 0,
+    }))]));
+    const shows = Object.fromEntries(parts.map(([n, p]) => [n, Object.keys(p).filter((k) => p[k]).join()]));
+    check('panels: top shows the top bar, left the team rail, right the side column, bottom the wind band', shows.top === 'topbar' && shows.left === 'rail' && shows.right === 'side' && shows.bottom === 'band', JSON.stringify(shows));
+    check('panels: the left panel lists the five members and offers no tracker import', await panels.left.locator('.live-member__head').count() === 5 && await panels.left.locator('.live-import').count() === 0);
+
+    // ---- pick and cameraChanged from the host ----
+    await page.locator('#send-pick').click();
+    const picked = await until(async () => (await Promise.all(Object.values(panels).map((f) => st(f, () => window.__summit.store.get().hostPick)))).every((p) => p && p.xKm === -1.2 && p.yKm === 0.8 && p.altM === 6400));
+    check('panels: a host pick reaches the store of every page', picked);
+    const readout1 = await panels.top.locator('#host-readout').innerText();
+    check('panels: the top bar shows the picked point', /Host pick 6,400 m, 1\.2 km W, 0\.8 km N of the summit/.test(readout1), readout1);
+    await page.locator('#send-camera').click();
+    const cam = await until(async () => (await Promise.all(Object.values(panels).map((f) => st(f, () => window.__summit.store.get().camera)))).every((c) => c && c.altM === 9600 && c.positionKm[0] === -6 && c.targetAltM === 8000));
+    check('panels: cameraChanged from the host reaches the store of every page', cam);
+    const readout2 = await panels.top.locator('#host-readout').innerText();
+    check('panels: the top bar shows the host camera', /Camera 9,600 m, looking E/.test(readout2), readout2);
+    check('panels: the top bar says a 3D host is connected', /3D host connected/i.test(await panels.top.locator('#host-chip').innerText()));
+
+    // A pick on a member's marker selects that member everywhere.
+    const lead = m0.markers.markers.find((k) => k.id === 'lead');
+    await page.evaluate(([x, y, alt]) => window.__mockHost.sendPick(x, y, alt), [lead.positionKm[0], lead.positionKm[1], lead.altM]);
+    const selected = await until(async () => (await Promise.all(Object.values(panels).map((f) => st(f, () => window.__summit.store.get().selectedMemberId)))).every((id) => id === 'lead'));
+    check('panels: a host pick on a marker selects that member on every page', selected && await until(async () => await panels.left.locator('.live-member.is-selected').count() === 1));
+    check('panels: the host is told which marker is selected', await until(async () => (await model(page)).markers.markers.find((k) => k.id === 'lead')?.selected === true));
+
+    // ---- the scenario clock changed in one panel shows in the others ----
+    const clock0 = await panels.top.locator('#clock').innerText();
+    const now0 = await st(panels.bottom, () => window.__summit.store.get().now);
+    const sun0 = (await model(page)).state.sun;
+    await panels.bottom.getByRole('button', { name: 'Clock forward one hour' }).click();
+    const now1 = new Date(Date.parse(now0) + 3600000).toISOString();
+    const synced = await until(async () => (await Promise.all(Object.values(panels).map((f) => st(f, () => window.__summit.store.get().now)))).every((n) => Date.parse(n) === Date.parse(now1)), 5000);
+    check('panels: the clock moved in the bottom panel is the clock of every page', synced);
+    const clock1 = await panels.top.locator('#clock').innerText();
+    check('panels: the top bar clock follows (one hour on)', clock1 !== clock0 && /^\d\d:\d\d NPT/.test(clock1), `${clock0} -> ${clock1}`);
+    const m1 = await until(async () => { const m = await model(page); return Date.parse(m.state.now) === Date.parse(now1) && Date.parse(m.markers.time) === Date.parse(now1) ? m : null; });
+    check('panels: the host gets the new clock and markers for it', Boolean(m1));
+    check('panels: the sun follows the clock, set by the scene page', m1 && (m1.state.sun.elevationDeg !== sun0.elevationDeg), `${sun0.elevationDeg} -> ${m1?.state?.sun?.elevationDeg}`);
+    check('panels: the left panel\u2019s team rail is drawn for the new clock', (await panels.left.locator('.live-team').innerText()).includes('before the clock'));
+
+    // ---- route chosen in the top panel ----
+    await panels.top.selectOption('#peak-select', 'k2');
+    const onK2 = await until(async () => (await Promise.all(Object.values(panels).map((f) => st(f, () => { const s = window.__summit.store.get(); return `${s.route?.id}|${s.now}`; })))), 100)
+      && await until(async () => { const all = await Promise.all(Object.values(panels).map((f) => st(f, () => { const s = window.__summit.store.get(); return `${s.route?.id}|${Date.parse(s.now)}`; }))); return all.every((v) => v === all[0] && v.startsWith('k2-abruzzi|')); });
+    check('panels: a route chosen in the top panel opens on every page with one clock', onK2);
+    const m2 = await until(async () => { const m = await model(page); return m.route.routeId === 'k2-abruzzi' && m.state.routeId === 'k2-abruzzi' && m.markers.markers.length === 5 ? m : null; });
+    check('panels: the host gets the K2 route, its markers and an opening camera for it', m2 && m2.state.peakId === 'k2' && m2.state.camera.altM !== 9600, JSON.stringify(m2?.state?.camera));
+    check('panels: the top bar clock is in Pakistan time for K2 (route data offset)', /PKT/.test(await panels.top.locator('#clock').innerText()));
+
+    // ---- Hazards layer: cells computed by the scene page ----
+    await panels.bottom.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+    const m3 = await until(async () => { const m = await model(page); return m.hazardCells && m.hazardCells.n > 0 ? m : null; }, 15000);
+    check('panels: switching the Hazards layer on sends geometry-derived cells to the host', m3 && m3.hazardCells.n > 50 && /geometry-only/.test(m3.hazardCells.basis) && m3.state.layers.hazards === true, JSON.stringify(m3?.hazardCells));
+    const bins = requests.filter((u) => /\/terrain\/[\w-]+\.bin/.test(u));
+    check('panels: only the scene page loads terrain for it, and only K2\u2019s', bins.length === 1 && /k2\.bin$/.test(bins[0]), bins.map((u) => u.split('/').pop()).join(','));
+    check('panels: the band says what the layer is and what it cannot see', /terrain geometry only|geometry-derived/.test(await panels.bottom.locator('.live__hazard-note').innerText()) && /cannot see/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
+    await panels.bottom.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+    check('panels: switching it off clears the cells at the host', await until(async () => (await model(page)).hazardCells.n === 0));
+    check('panels: still no canvas on any page', (await Promise.all(Object.values(panels).map((f) => st(f, () => document.querySelectorAll('canvas').length)))).every((n) => n === 0));
+
+    await settle(page, 400);
+    await page.screenshot({ path: path.join(FINAL, 'mock-host-panels.png') });
+    const strayPanels = (await Promise.all(Object.entries(panels).map(async ([name, f]) => (await strayValues(f)).map((t) => `${name}: ${t}`)))).flat();
+    check('panels: no page writes out "null", "undefined" or "NaN"', strayPanels.length === 0, strayPanels.slice(0, 4).join('; '));
+    check('panels: no console errors or page errors', errors.length === 0, errors.slice(0, 4).join(' | '));
+    await page.context().close();
+  }
+
+  // ======================= overlay =======================
+  {
+    const { page, errors } = await open(browser, { width: 1700, height: 1000 });
+    const requests = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.goto(`${HOST}?layout=overlay`);
+    await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
+    const app = frameOf(page, 'embed=overlay');
+    await app.evaluate(() => window.__summit.ready);
+    const m0 = await until(async () => { const m = await model(page); return m.route && m.markers && m.viewportRect?.visible ? m : null; });
+    check('overlay: the handshake completes and the page sees the 3D host', await st(app, () => window.__summit.bridge.status() === 'connected') && await until(() => st(app, () => window.__summit.store.get().viewerPresent === true)));
+    check('overlay: route and markers reach the host', m0 && m0.route.routeId === 'everest-south-col' && m0.markers.markers.length === 5 && m0.peers.length === 1 && m0.peers[0].role === 'ui');
+
+    // ---- the viewport hole ----
+    const hole = await st(app, () => { const r = document.querySelector('[data-viewport-hole]').getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height, bg: getComputedStyle(document.body).backgroundColor, holeBg: getComputedStyle(document.querySelector('[data-viewport-hole]')).backgroundColor }; });
+    const vr = (await until(async () => { const m = await model(page); return Math.abs(m.viewportRect.height - hole.height) < 1 ? m : null; }))?.viewportRect;
+    check('overlay: viewportRect is the rectangle of the hole in the Live map', vr && vr.visible === true && Math.abs(vr.x - hole.x) < 1 && Math.abs(vr.y - hole.y) < 1 && Math.abs(vr.width - hole.width) < 1 && vr.width > 300 && vr.height > 200, JSON.stringify(vr));
+    check('overlay: the page and the hole are transparent', /rgba\(0, 0, 0, 0\)|transparent/.test(hole.bg) && /rgba\(0, 0, 0, 0\)|transparent/.test(hole.holeBg), `${hole.bg} / ${hole.holeBg}`);
+    check('overlay: the mock host draws its placeholder in the hole', await page.locator('#placeholder').isVisible());
+    check('overlay: no canvas, no three.js and no terrain .bin', await st(app, () => document.querySelectorAll('canvas').length) === 0 && !requests.some((u) => /three|\/terrain\/[\w-]+\.bin/.test(u)));
+    check('overlay: the whole Live screen is shown around the hole', await app.locator('.live__rail').isVisible() && await app.locator('.live__side').isVisible() && await app.locator('.live__band').isVisible() && await app.locator('.topbar__tabs').isVisible());
+    await settle(page, 300);
+    await page.screenshot({ path: path.join(FINAL, 'mock-host-overlay.png') });
+
+    // ---- the 3D view: sun and camera out, camera and pick back ----
+    await app.evaluate(() => { location.hash = '#/view3d'; });
+    await app.waitForFunction(() => document.getElementById('view').dataset.view === 'view3d' && document.querySelector('#view .v3d'));
+    await settle(page, 500);
+    check('overlay / 3D view: mounts without a canvas and says the host draws the terrain', await st(app, () => document.querySelectorAll('canvas').length) === 0 && /The 3D host draws the terrain/.test(await app.locator('#view .v3d__note').innerText()));
+    const vr2 = (await until(async () => { const m = await model(page); return m.viewportRect.height > hole.height + 50 ? m : null; }))?.viewportRect;
+    check('overlay / 3D view: the hole is now the whole view and viewportRect follows', vr2 && vr2.visible && vr2.height > 600, JSON.stringify(vr2));
+    await app.locator('#view .v3d-btn', { hasText: 'Midday' }).click();
+    const noon = await until(async () => { const s = (await model(page)).state.sun; return s && s.elevationDeg > 60 ? s : null; });
+    check('overlay / 3D view: the time-of-day control sets the sun at the host', Boolean(noon), JSON.stringify(noon));
+    const clockNow = await st(app, () => window.__summit.store.get().now);
+    check('overlay / 3D view: moving the sun does not move the scenario clock', (await model(page)).state.now === new Date(Date.parse(clockNow)).toISOString() && Date.parse(clockNow) === Date.parse(m0.state.now));
+    await app.selectOption('#v3d-stand', 'c4');
+    const stood = await until(async () => { const c = (await model(page)).state.camera; return c && c.altM > 7800 && c.altM < 8100 ? c : null; });
+    check('overlay / 3D view: Stand here sends a camera at Camp 4 to the host', Boolean(stood), JSON.stringify(stood));
+    check('overlay / 3D view: the heading reads stand here, in the 3D host', /stand here/i.test(await app.locator('#view .v3d__mode').innerText()) && /in the 3D host/i.test(await app.locator('#view .v3d__mode').innerText()));
+    await page.locator('#send-camera').click();
+    const ro = () => app.evaluate(() => Object.fromEntries([...document.querySelectorAll('#view .v3d-ro')].map((r) => [r.dataset.readout, r.innerText.replace(/\s+/g, ' ')])));
+    const afterCam = await until(async () => { const r = await ro(); return /9,600 m/.test(r.altitude) ? r : null; });
+    check('overlay / 3D view: cameraChanged from the host updates the altitude and bearing readouts', afterCam && /9,600 m/.test(afterCam.altitude) && /72\u00b0|71\u00b0/.test(afterCam.bearing) && /free orbit/i.test(await app.locator('#view .v3d__mode').innerText()), JSON.stringify(afterCam));
+    await page.locator('#send-pick').click();
+    const afterPick = await until(async () => { const r = await ro(); return /6,400 m/.test(r.cursor) ? r : null; });
+    check('overlay / 3D view: a host pick is shown as the picked point, without an invented range', afterPick && /picked in the 3D host/.test(afterPick.cursor) && /no range/.test(afterPick.cursor), afterPick?.cursor);
+    await page.evaluate(() => window.__mockHost.post('state', { patch: { sun: { azimuthDeg: 250, elevationDeg: 5 } } }));
+    const sunBack = await until(async () => { const r = await ro(); return /set outside this page/.test(r.sun) ? r : null; });
+    check('overlay / 3D view: a sun set by the host is shown as set outside the page', sunBack && /5\u00b0 above/.test(sunBack.sun) && /250\u00b0/.test(sunBack.sun), sunBack?.sun);
+    await app.locator('#view [data-weather="jet-wind"]').click();
+    check('overlay / 3D view: a weather scenario chosen here is sent to the host', await until(async () => (await model(page)).state.weatherScenario === 'jet-wind'));
+
+    // ---- a view without a hole ----
+    await app.evaluate(() => { location.hash = '#/weather'; });
+    await app.waitForFunction(() => document.getElementById('view').dataset.view === 'weather' && document.querySelector('#view .wx-chart svg'));
+    check('overlay / Weather: with no hole on screen viewportRect says so', await until(async () => (await model(page)).viewportRect.visible === false));
+    check('overlay / Weather: the view has an opaque background', !/rgba\(0, 0, 0, 0\)|transparent/.test(await st(app, () => getComputedStyle(document.getElementById('view')).backgroundColor)));
+
+    // ---- Hazards: the one view that loads the elevation model ----
+    await app.evaluate(() => { location.hash = '#/hazards'; });
+    await app.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz-classes')?.innerText ?? ''), null, { timeout: 30000 });
+    const hz = await until(async () => { const m = await model(page); return m.hazardCells && m.hazardCells.n > 0 && m.viewportRect.visible ? m : null; }, 10000);
+    check('overlay / Hazards: the classes switched on in the tab are sent to the host as cells', hz && hz.hazardCells.n > 100, JSON.stringify(hz?.hazardCells));
+    check('overlay / Hazards: the elevation model is loaded for the figures, still without a canvas', requests.some((u) => /terrain\/everest\.bin$/.test(u)) && await st(app, () => document.querySelectorAll('canvas').length) === 0);
+
+    await app.evaluate(() => { location.hash = '#/live'; });
+    await settle(page, 600);
+    const strayOverlay = await strayValues(app);
+    check('overlay: the Live screen writes out no "null", "undefined" or "NaN"', strayOverlay.length === 0, strayOverlay.slice(0, 4).join('; '));
+    check('overlay: no console errors or page errors', errors.length === 0, errors.slice(0, 4).join(' | '));
+    await page.context().close();
+  }
+
+  // ======================= standalone is unchanged =======================
+  {
+    const { page, errors } = await open(browser);
+    const requests = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.goto(`${APP}#/live`);
+    await page.evaluate(() => window.__summit.ready);
+    await page.waitForFunction(() => document.querySelector('#view canvas.tv__canvas'));
+    await settle(page, 900);
+    const info = await page.evaluate(() => ({
+      embed: document.documentElement.dataset.embed, mode: window.__summit.embed.mode, bridge: window.__summit.bridge,
+      canvases: document.querySelectorAll('canvas.tv__canvas').length, hole: document.querySelectorAll('[data-viewport-hole]').length,
+      hostChip: document.getElementById('host-chip').hidden, hostReadout: document.getElementById('host-readout').hidden,
+      terrain: Boolean(window.__summit.store.get().terrain), tabs: document.querySelectorAll('.topbar__tab').length,
+      importBox: document.querySelectorAll('.live-import').length, bodyBg: getComputedStyle(document.body).backgroundColor,
+    }));
+    check('standalone: no bridge is created and nothing about a host is shown', info.mode === 'standalone' && info.embed === 'standalone' && info.bridge === null && info.hostChip && info.hostReadout, JSON.stringify(info));
+    check('standalone: the three.js terrain view, the terrain and the tracker import are there as before', info.canvases === 1 && info.hole === 0 && info.terrain && info.tabs === 4 && info.importBox === 1 && requests.some((u) => /three/.test(u)) && requests.some((u) => /everest\.bin$/.test(u)));
+    check('standalone: the page keeps its opaque background', info.bodyBg === 'rgb(10, 13, 16)', info.bodyBg);
+    const px = await canvasPixels(page);
+    check('standalone: the terrain canvas is drawn', px && px.variance > 200, px ? `variance ${px.variance.toFixed(0)}` : 'no canvas');
+    check('standalone: no console errors or page errors', errors.length === 0, errors.slice(0, 4).join(' | '));
+
+    // An embed value the page does not know falls back to the standalone page and says so.
+    const warnings = [];
+    page.on('console', (m) => { if (m.type() === 'warning') warnings.push(m.text()); });
+    await page.goto(`${APP}?embed=sidebar#/live`);
+    await page.evaluate(() => window.__summit.ready);
+    await page.waitForFunction(() => document.querySelector('#view canvas.tv__canvas'));
+    check('an unknown embed value runs the standalone page and warns in the console', await page.evaluate(() => window.__summit.embed.mode === 'standalone' && window.__summit.bridge === null) && warnings.some((w) => /unknown embed value/.test(w)), warnings.join(' | ').slice(0, 160));
+    await page.context().close();
+  }
+});

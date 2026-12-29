@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build Summit 8000 terrain for one peak from Copernicus DEM GLO-30.
+"""Build Summit 8000 terrain from Copernicus DEM GLO-30, for one peak or all of them.
 
 Outputs (see tools/README-terrain.md):
   <out-dir>/<id>.json + <id>.bin          shared terrain contract
   <out-dir>/unreal/<id>_<N>.r16 + <id>_unreal.json   Unreal Landscape heightmap
+  <out-dir>/index.json                    which peaks have terrain, and at what size
 
 Requires numpy, scipy, tifffile, imagecodecs.
 """
@@ -49,10 +50,26 @@ ATTRIBUTION_FLAGS = [
     "its wording was not retrieved (terrain_data_ue5.md)",
 ]
 
-# Valid Unreal Landscape sizes (terrain_data_ue5.md: 8129 is the recommended
-# single-Landscape maximum, itself marked as unverified background knowledge).
-# The smaller sizes are the usual recommended list, from memory.
+# Epic's recommended Landscape sizes (Landscape Technical Guide, UE 5.9 docs,
+# read 2026-12-29). Epic recommends at most 1024 Landscape Components, which is
+# reached at 4033 and 8129.
 UNREAL_SIZES = (127, 253, 505, 1009, 2017, 4033, 8129)
+
+UNREAL_CONVENTION_NOTE = (
+    "Z-scale rule (16-bit range = 512 m at Z scale 100), mid-level origin "
+    "(h=32768 at the actor origin) and the recommended Landscape sizes were "
+    "checked against Epic's Landscape Technical Guide (UE 5.9 docs) on "
+    "2026-12-29. Axis orientation is NOT documented by Epic and is still "
+    "unverified. Nothing has been imported: check a known elevation and north "
+    "after import.")
+
+# Per-peak tile size used by --peaks (single builds take the command-line values).
+# Everest: the north-side base camp is about 17 km north of the summit, outside a
+# 32 km tile, so the tile is 36 km at 1152 samples (same 31.3 m spacing as 32 km
+# at 1024). Lhotse keeps its own 32 km tile.
+TILE_OVERRIDES = {
+    "everest": {"half_width_km": 18.0, "cols": 1152, "rows": 1152},
+}
 
 
 def tile_stem(lat_sw, lon_sw):
@@ -228,11 +245,28 @@ def write_json(path, obj):
         fh.write("\n")
 
 
+def update_index(out_dir, entries):
+    """Merge {peakId: entry} into <out-dir>/index.json (the app reads it to learn
+    which peaks have terrain)."""
+    path = os.path.join(out_dir, "index.json")
+    index = {"peaks": {}}
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as fh:
+            index = json.load(fh)
+    index.setdefault("peaks", {}).update(entries)
+    index["peaks"] = dict(sorted(index["peaks"].items()))
+    write_json(path, index)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--id", required=True, help="peak id (kebab-case)")
-    ap.add_argument("--lat", type=float, required=True, help="summit latitude from data/peaks.json; becomes lat0")
-    ap.add_argument("--lon", type=float, required=True, help="summit longitude from data/peaks.json; becomes lon0")
+    ap.add_argument("--peaks", help="path to data/peaks.json: build every peak in it "
+                                    "(position and height from the file, tile size "
+                                    "from TILE_OVERRIDES or the defaults)")
+    ap.add_argument("--id", help="peak id (kebab-case); required without --peaks, "
+                                 "with --peaks builds only that peak")
+    ap.add_argument("--lat", type=float, help="summit latitude from data/peaks.json; becomes lat0")
+    ap.add_argument("--lon", type=float, help="summit longitude from data/peaks.json; becomes lon0")
     ap.add_argument("--half-width-km", type=float, default=16.0)
     ap.add_argument("--cols", type=int, default=1024)
     ap.add_argument("--rows", type=int, default=1024)
@@ -245,6 +279,28 @@ def main(argv=None):
                     help="surveyed summit height, recorded to quantify DEM error")
     args = ap.parse_args(argv)
 
+    if args.peaks:
+        with open(args.peaks, encoding="utf-8") as fh:
+            peaks = json.load(fh)
+        if args.id:
+            peaks = [p for p in peaks if p["id"] == args.id]
+            if not peaks:
+                raise SystemExit("--id %s is not in %s" % (args.id, args.peaks))
+        for p in peaks:
+            one = argparse.Namespace(**vars(args))
+            one.id, one.lat, one.lon = p["id"], p["lat"], p["lon"]
+            one.true_elev_m = p["elevationM"]
+            for key, value in TILE_OVERRIDES.get(p["id"], {}).items():
+                setattr(one, key, value)
+            build(one)
+        return 0
+    if args.id is None or args.lat is None or args.lon is None:
+        ap.error("--id, --lat and --lon are required unless --peaks is given")
+    build(args)
+    return 0
+
+
+def build(args):
     os.makedirs(args.cache, exist_ok=True)
     unreal_dir = os.path.join(args.out_dir, "unreal")
     os.makedirs(unreal_dir, exist_ok=True)
@@ -336,9 +392,11 @@ def main(argv=None):
     # --- Unreal Landscape heightmap ---------------------------------------------
     n = args.unreal_size
     ugrid = resample(mosaic, lat0, lon0, -hw, hw, -hw, hw, n, n)
-    # Landscape convention (terrain_data_ue5.md cites Epic's import guidance as
-    # "Z scale = height in metres x 100 x 0.001953125", i.e. range_cm / 512;
-    # the per-unit detail below is from memory and unverified):
+    # Landscape convention, checked against Epic's Landscape Technical Guide
+    # (UE 5.9 docs, read 2026-12-29): heights are stored as -256 to 255.992 units
+    # with 16-bit precision, then multiplied by the Z scale; the ratio is 1/512 =
+    # 0.001953125. Epic does not print the formula below; it is the linear mapping
+    # that reproduces that documented range:
     #   world Z (cm) = (h - 32768) / 128 * ZScale
     #   so at ZScale 100 the 65536 levels span 65536/128 = 512 m = 51200 cm.
     # We map [zMin, zMax] onto h = 0..65536 (clipped to 65535):
@@ -377,15 +435,15 @@ def main(argv=None):
             "decode": "elev_m = zMinM + h / 65536 * (zMaxM - zMinM)",
         },
         "axes": "With row 0 = north the import puts east on +X and south on +Y "
-                "(from memory, unverified); the centre sample is the origin "
+                "(from memory, unverified: Epic's import page documents only a "
+                "'Flip Y Axis' option and does not state which image edge maps to "
+                "+X/+Y); the centre sample is the origin "
                 "(lat0, lon0), which is the peaks.json summit position, not "
                 "the DEM maximum.",
-        "conventionVerified": False,
-        "conventionNote": "The '16-bit range = 512 m at Z scale 100' rule, the "
-                          "h=32768 mid-level origin and the list of valid "
-                          "Landscape sizes are from memory / unverified "
-                          "search extracts, not checked against Epic's "
-                          "documentation. Check a known elevation after import.",
+        # Two flags so the checked Z-scale rule cannot be read as covering the axes.
+        "zScaleConventionVerified": True,
+        "axesVerified": False,
+        "conventionNote": UNREAL_CONVENTION_NOTE,
         "resolutionNote": "Source data is ~30 m; finer sample spacing is "
                           "interpolation, not added detail.",
         "source": SOURCE,
@@ -400,7 +458,9 @@ def main(argv=None):
           % (bin_path, args.cols, args.rows, back.min(), back.max(), r, c,
              (args.rows - 1) / 2, (args.cols - 1) / 2))
     print("unreal: %s scale X=Y=%.4f Z=%.6f" % (r16_name, xy_scale, z_scale))
-    return 0
+    update_index(args.out_dir, {args.id: {
+        "file": args.id + ".json", "cols": args.cols, "rows": args.rows,
+        "halfWidthKm": hw}})
 
 
 if __name__ == "__main__":

@@ -4,9 +4,10 @@
   "name": "West Face / West Ridge (normal route)",
   "season": {
     "main": "summer",
-    "summitWindow": "late July to mid August (Baltoro window)",
+    "summitWindow": "mid July to early August: summit dates read at source are 14 July 2019, 19 July 2026, 31 July 2012, 1 August 1988 and 4 August 1992",
     "notes": "Three altitude camps are required per one guide; some teams add a fourth. Base camp is reached around day 13-14 of an operator itinerary."
   },
+  "utcOffsetMinutes": 300,
   "waypoints": [
     {
       "id": "bc",
@@ -17,7 +18,7 @@
       "altM": {
         "min": 4850,
         "max": 4900,
-        "typical": 4900
+        "typical": 4850
       },
       "positionVerified": false
     },
@@ -28,9 +29,9 @@
       "lat": 35.812,
       "lon": 76.54,
       "altM": {
-        "min": 5400,
+        "min": 5500,
         "max": 5800,
-        "typical": 5600
+        "typical": 5500
       },
       "positionVerified": false
     },
@@ -41,9 +42,9 @@
       "lat": 35.812,
       "lon": 76.548,
       "altM": {
-        "min": 6180,
+        "min": 6100,
         "max": 6600,
-        "typical": 6200
+        "typical": 6100
       },
       "positionVerified": false
     },
@@ -54,9 +55,9 @@
       "lat": 35.813,
       "lon": 76.556,
       "altM": {
-        "min": 6950,
-        "max": 7100,
-        "typical": 7050
+        "min": 6900,
+        "max": 7200,
+        "typical": 7100
       },
       "positionVerified": false
     },
@@ -80,8 +81,8 @@
       "lat": 35.8165,
       "lon": 76.5655,
       "altM": {
-        "min": 7800,
-        "max": 7800,
+        "min": 7600,
+        "max": 7900,
         "typical": 7800
       },
       "positionVerified": false
@@ -93,7 +94,7 @@
       "lat": 35.8125,
       "lon": 76.5672,
       "altM": {
-        "min": 8016,
+        "min": 8028,
         "max": 8030,
         "typical": 8028
       },
@@ -103,14 +104,14 @@
       "id": "summit",
       "name": "Main Summit (true summit)",
       "kind": "summit",
-      "lat": 35.8106,
+      "lat": 35.8108,
       "lon": 76.5683,
       "altM": {
         "min": 8047,
         "max": 8051,
         "typical": 8051
       },
-      "positionVerified": false
+      "positionVerified": true
     }
   ],
   "sections": [
@@ -123,12 +124,12 @@
         {
           "type": "rockfall",
           "severity": 2,
-          "note": "Hot, dry seasons expose rock and increase rockfall on the lower route (article title only; not read)"
+          "note": "Constant rockfall from a rock face above the snow ramps below Camp 1, described first-hand as the most dangerous part of the climb; worse in hot, dry seasons. Parties go early and move fast."
         }
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c1-to-c2",
@@ -139,12 +140,12 @@
         {
           "type": "rockfall",
           "severity": 1,
-          "note": "Lower-route rockfall in hot, dry seasons"
+          "note": "Dry sections prone to rockfall between Camp 1 and Camp 2 in hot, dry seasons; steep fixed gullies, and ice under thin sugar snow"
         }
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c2-to-c3",
@@ -155,12 +156,12 @@
         {
           "type": "avalanche",
           "severity": 3,
-          "note": "Slab avalanche on the mid slopes is the dominant hazard; this slope is an avalanche path and was the reported site of a mass-casualty avalanche in July 2026 [unverified]"
+          "note": "Avalanche (slab and serac/cornice release after storms) is the dominant hazard between Camp 2 and Camp 3. On 30 July 2026 at about 9:30 am an avalanche struck ten climbers at about 6,600 m on this section and killed all ten; the trigger is not established (a cornice or serac fall from a rib above Camp 3 has been suggested). In 1997 an avalanche at about 7,000 m on the same section killed two."
         }
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c3-to-c4",
@@ -176,7 +177,7 @@
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c4-to-col",
@@ -197,7 +198,7 @@
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "col-to-rocky-summit",
@@ -253,15 +254,15 @@
         }
       ],
       "hoursUp": {
-        "min": 0.5,
-        "max": 0.75
+        "min": 1,
+        "max": 2
       },
       "hoursDown": null,
       "fixedRope": null
     }
   ],
   "summitDay": {
-    "typicalStart": null,
+    "typicalStart": "varies by party and camp height: 6 pm the evening before from a low Camp 3 at 6,900 m (2019 account); 2 am from Camp 3 (2026 rope-fixing team); no single standard time sourced",
     "hoursRoundTrip": {
       "min": 10,
       "max": 14
@@ -269,7 +270,7 @@
     "turnaround": null
   },
   "oxygen": {
-    "typicalUse": null
+    "typicalUse": "Usually climbed without bottled oxygen; acclimatisation rotations are normally done without it. Some commercial clients and guides use it on summit day; in the Karakoram climbers carry their own bottles (two 4.5 kg bottles reported, limiting flow to about 1-2 L/min). No share of ascents with oxygen sourced."
   },
   "sources": [
     "https://www.summitclimb.com/climb/broad-peak",
@@ -279,21 +280,56 @@
     "https://en.wikipedia.org/wiki/Broad_Peak",
     "https://www.summitpost.org/broad-peak/151330",
     "https://en.wikipedia.org/wiki/2026_Broad_Peak_avalanche",
-    "https://wikiwand.com/en/articles/List_of_highest_mountains_on_Earth"
+    "https://wikiwand.com/en/articles/List_of_highest_mountains_on_Earth",
+    "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+    "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth",
+    "https://www.8000ers.com/cms/en/broad-peak-general-info-187.html",
+    "https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/",
+    "https://www.alanarnette.com/alans-climbs/k2-broad-peak-2006-faq/",
+    "https://explorersweb.com/broad-peak-summits-klein-turns-around/",
+    "https://explorersweb.com/the-hazards-of-a-hot-dry-season-on-broad-peak/",
+    "https://explorersweb.com/what-happened-on-broad-peak-the-latest-details-about-the-tragedy/",
+    "https://en.wikipedia.org/wiki/Eight-thousander"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
-    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "positions-approximate: waypoint lat/lon other than the summit come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: the items listed in verification.stillUnverified (operator camp-altitude bounds, the 10-14 h summit day, the day-13-14 base camp arrival, all camp-to-camp times) still come from web-search extracts of operator pages (research notes routes_pakistan.md), not from full-page reads; the other altitudes, the fore-summit time, oxygen practice, fixed rope to the col and the hazard notes were read at source on 2026-12-29",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source, so positionVerified and the peak's coordsVerified stay false",
-    "summit-coords-variant: one list gives latitude 35 48 38 N, the Gasherbrum massif table 35 48 35 N",
+    "summit-coords-verified: summit lat/lon read at source on 8000ers.com (35 48 39 N, 76 34 06 E = 35.8108, 76.5683), so the summit waypoint has positionVerified true; every other waypoint stays false",
+    "summit-coords-variant: Wikipedia's list page gives latitude 35 48 38 N and its Gasherbrum massif table 35 48 35 N, both within about 120 m of the stored value; the Wikipedia Broad Peak infobox gives 35 48 49 N, 76 33 55 E, uncited and about 400 m away (as recorded in the research notes)",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
     "optional-camp: Camp 4 is optional; the summit push is quoted as 10-14 h from Camp 3 or from Camp 4, commonly descending to Camp 2 or 3 afterwards",
-    "elevation-variant: main summit 8,051 m in most lists and 8,047 m in others; Rocky Summit 8,028 m, about 8,030 m or 8,016 m depending on source",
-    "fore-summit-timing: the 30-45 min from Rocky Summit to the main summit is a low-altitude-style estimate; the source says it takes longer at altitude",
-    "low-reliability: the col altitude (~7,800 m) and the fore-summit timing come from a site the Nepal-side notes rate as low reliability",
-    "operator-figures: camp altitudes come from operator pages; attribution of individual numbers is approximate",
-    "gap: oxygen practice, camp-to-camp times and fixed-rope extent not found for Broad Peak",
-    "season-2026 [unverified, search extracts only]: an avalanche on 30 July 2026 at about 6,600 m between Camp 2 and Camp 3 reportedly struck a ten-person summit-bound party with no survivors; early reports conflicted, the trigger is unconfirmed, and this must be re-verified against primary reporting before use"
-  ]
+    "elevation-variant: main summit 8,051 m in most lists and 8,047 m in others",
+    "operator-figures: the camp-altitude bounds not read at source (Base Camp 4,900 m, Camp 2 6,600 m, Camp 4 7,500 m) come from operator pages; attribution of individual numbers is approximate",
+    "gap: camp-to-camp times not found for Broad Peak; fixed rope beyond the col rests on one 2019 account, so col-to-rocky-summit and rocky-summit-to-summit stay null",
+    "season-2026 [read at source; trigger unverified]: on 30 July 2026 at about 9:30 am Pakistan time an avalanche struck ten climbers from four teams at about 6,600 m between Camp 2 and Camp 3 on the normal route; there were no survivors. The trigger is not established",
+    "c2-altitude: Camp 2 at 6,100 m (min and typical) was read at source; the 6,600 m upper bound is an operator figure not found at source. Other normal-route figures read: 6,300 m (winter 2013) and 21,000 ft / about 6,400 m",
+    "summit-window: restated from summit dates read at source; the earlier wording \"late July to mid August (Baltoro window)\" was not found on any page read",
+    "summit-day-length: the 10-14 h round trip is an operator figure not found at source. First-hand accounts read: about 10-15 h ascent from Camp 3 and over 30 h for the whole push from a low Camp 3 at 6,900 m (2019); 20 h ascent from Camp 3 on a variation line (19 July 2026); about 12 h ascent from Camp 4 at 7,400 m in winter 2013. Treat 10-14 h as optimistic.",
+    "col-altitude-conflict: the col/saddle is given as about 7,600 m (ExplorersWeb guide 2021 and season report 2025), about 25,500 ft / 7,770 m (Arnette) and 7,900 m (ExplorersWeb 2013 winter-ascent retrospective); stored as a 7,600-7,900 range",
+    "hazards-missing: sources read describe hazards not yet encoded: a broken, changing glacier crossing of 1-2 h between Base Camp and the foot of the route (crevasses, route-finding); avalanches on the lower face when loaded; an avalanche-prone slope below the col where a party turned back in 2015; three major crevasses above 7,700 m and an icy gully in the last 50-60 m to the col",
+    "totals: the only dated total read at source is 404 ascents and 21 deaths (5.2%) from 1950 to March 2012 (Jurgalski/8000ers.com via Wikipedia's Eight-thousander table). Other figures read: about 375 summits and 25 deaths (Arnette, undated); 49 deaths as of July 2026 (Wikipedia list, weakly cited). No current ascent total found.",
+    "rocky-summit-8016-dropped: 8,016 m was not found for the Rocky Summit on any page read; on Wikipedia it is the elevation given for Broad Peak Central (8,011 m on 8000ers.com). Rocky Summit is 8,028 m on three pages and 8,030 m on one.",
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/broad-peak.md",
+    "stillUnverified": [
+      "Lat/lon of Base Camp, Camps 1-4, the col and the Rocky Summit: no fetched page states them",
+      "Base Camp 4,900 m, Camp 2 6,600 m, Camp 4 7,500 m: operator figures not found on any fetched page",
+      "summitDay.hoursRoundTrip 10-14 h: operator figure not found at source; first-hand accounts indicate longer days",
+      "summitDay.turnaround: no turnaround rule or common practice on any fetched page",
+      "hoursUp/hoursDown for every section except Rocky Summit to main summit",
+      "fixedRope for col-to-rocky-summit and rocky-summit-to-summit: one 2019 account only",
+      "Share of ascents made with supplementary oxygen",
+      "Ascent and death totals after March 2012 and any total including 2026",
+      "Base camp reached on day 13-14 of an operator itinerary: only a 2006 first-hand \"almost 2 weeks\" supports it",
+      "2013 winter-ascent camp and col altitudes are quoted via a retrospective, not the original report",
+      "30 July 2026 avalanche: trigger, release point, exact coordinates and final recovery status are not established on primary pages",
+      "Summit window: no page read states a window; it is restated from individual summit dates",
+      "Hazard severities 1-3 remain editorial; the bc-to-c1 rockfall wording would justify raising it from 2 to 3"
+    ]
+  }
 }

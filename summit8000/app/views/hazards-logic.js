@@ -288,3 +288,24 @@ export function profileGeometry({
     distTicks: ticks(0, totalKm, width < 520 ? 4 : 8),
   };
 }
+
+// The Live view's Hazards layer and the cells sent to a 3D host: the same geometry-derived
+// classes as this tab's defaults, within a corridor along the schematic route line.
+export const ROUTE_HAZARD_LAYER = Object.freeze({
+  halfWidthKm: 0.45, grid: 512, windFromDeg: 270,
+  enabled: Object.freeze({ avalanche: true, runout: true, fall: false, lee: false }),
+});
+
+/**
+ * Overlay cells along a route for ROUTE_HAZARD_LAYER: { cells, counts, sampled, cellKm }.
+ * hazard is core/hazard.js; poly is the route polyline in local kilometres.
+ */
+export function routeHazardCells(hazard, terrain, poly, layer = ROUTE_HAZARD_LAYER) {
+  const cellKm = (terrain.x1Km - terrain.x0Km) / layer.grid;
+  const pts = corridorPoints(poly, {
+    halfWidthKm: layer.halfWidthKm, cellKm, originX: terrain.x0Km, originY: terrain.y0Km,
+    bounds: { x0: terrain.x0Km, x1: terrain.x1Km, y0: terrain.y0Km, y1: terrain.y1Km },
+  });
+  const samples = pts.map((p) => ({ x: p.x, y: p.y, classes: classesOf(hazard.terrainHazardAt(terrain, p.x, p.y, { windFromDeg: layer.windFromDeg })) }));
+  return { ...overlayCells(samples, layer.enabled, cellKm), cellKm };
+}

@@ -2,10 +2,11 @@
   "id": "kangchenjunga-sw-face",
   "peakId": "kangchenjunga",
   "name": "Southwest (Yalung) Face (Nepal)",
+  "utcOffsetMinutes": 345,
   "season": {
-    "main": "spring (March-May)",
-    "summitWindow": null,
-    "notes": "Spring is given as the primary commercial window by a low-reliability source. Expeditions use 3-4 high camps."
+    "main": "spring (base camp from April; summits in May, exceptionally early June)",
+    "summitWindow": "early to late May: all recorded summit days 2022-2026 fall between 5 May and 27 May except 1 June 2023 and 8 June 2024 (2022: 5-14 May; 2023: 18 May-1 June; 2024: 27 May and 8 June; 2025: 10-24 May; 2026: 20-26 May)",
+    "notes": "Spring holds 169 of 204 recorded expeditions and 711 of 741 ascents of the main peak (Himalayan Database, data through Spring-Summer 2026; per-season sums are our arithmetic). Last autumn attempts were in 2021 (2 expeditions, no summits). Four high camps are standard; C1 is often skipped or sits at the same altitude as C2, and fast pushes use 1-3 camps. Weather windows are described as rare."
   },
   "waypoints": [
     {
@@ -15,9 +16,9 @@
       "lat": 27.655,
       "lon": 88.105,
       "altM": {
-        "min": 5100,
-        "max": 5100,
-        "typical": 5100
+        "min": 5200,
+        "max": 5500,
+        "typical": 5500
       },
       "positionVerified": false
     },
@@ -29,8 +30,8 @@
       "lon": 88.118,
       "altM": {
         "min": 6000,
-        "max": 6200,
-        "typical": 6100
+        "max": 6240,
+        "typical": 6200
       },
       "positionVerified": false
     },
@@ -41,9 +42,9 @@
       "lat": 27.681,
       "lon": 88.127,
       "altM": {
-        "min": 6400,
+        "min": 6000,
         "max": 6400,
-        "typical": 6400
+        "typical": 6220
       },
       "positionVerified": false
     },
@@ -56,7 +57,7 @@
       "altM": {
         "min": 6800,
         "max": 7200,
-        "typical": 7150
+        "typical": 6850
       },
       "positionVerified": false
     },
@@ -67,9 +68,9 @@
       "lat": 27.697,
       "lon": 88.141,
       "altM": {
-        "min": 7500,
+        "min": 7200,
         "max": 7600,
-        "typical": 7550
+        "typical": 7350
       },
       "positionVerified": false
     },
@@ -78,7 +79,7 @@
       "name": "Summit",
       "kind": "summit",
       "lat": 27.7025,
-      "lon": 88.1475,
+      "lon": 88.14667,
       "altM": {
         "min": 8586,
         "max": 8586,
@@ -95,19 +96,19 @@
       "to": "c1",
       "hazards": [
         {
-          "type": "avalanche",
+          "type": "fall",
           "severity": 2,
-          "note": "Avalanche exposure is a route-wide hazard; the notes do not localise it"
+          "note": "About 700 vertical metres of steep snow ramps (up to 50 degrees) on the western slopes, taken to avoid the icefall; then about 200 m down from the saddle to the glacier"
         },
         {
-          "type": "serac",
+          "type": "avalanche",
           "severity": 2,
-          "note": "Serac exposure is a route-wide hazard; the notes do not localise it"
+          "note": "Steep snow slopes; the 1955 party reported severe avalanches here after a storm. Placement is still editorial"
         }
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c1-to-c2",
@@ -116,14 +117,9 @@
       "to": "c2",
       "hazards": [
         {
-          "type": "avalanche",
+          "type": "crevasse",
           "severity": 2,
-          "note": "Route-wide avalanche exposure"
-        },
-        {
-          "type": "serac",
-          "severity": 2,
-          "note": "Route-wide serac exposure"
+          "note": "Immense, flatter but crevassed glacier plateau about 1.5 km long"
         }
       ],
       "hoursUp": null,
@@ -144,12 +140,12 @@
         {
           "type": "serac",
           "severity": 2,
-          "note": "Route-wide serac exposure"
+          "note": "Serac barrier between about 6,200 and 7,200 m; seracs that cannot be avoided are climbed in steps of 30-50 m, in conditions from deep fresh snow to very hard ice. A large crevasse opened near lower C3 in spring 2024."
         }
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c3-to-c4",
@@ -181,12 +177,12 @@
         {
           "type": "altitude",
           "severity": 3,
-          "note": "Over 1,000 m of gain above about 7,600 m; exhaustion and altitude illness on late descents dominate accidents here"
+          "note": "About 1,000-1,400 m of gain depending on where Camp 4 sits (7,200-7,600 m). All 11 deaths on the peak from 2013 to 2026 occurred at or above 7,600 m; cerebral oedema cases at about 8,000 m were recorded in 2022."
         },
         {
           "type": "exposure",
           "severity": 3,
-          "note": "Very long summit day; benightment after late summits is documented, and wrong-couloir route-finding errors occurred in 2022"
+          "note": "Very long summit day; returns to Camp 4 after dark and forced bivouacs are documented. Route-finding among many couloirs is a recurring problem: a wrong couloir led three climbers to the lower central point in 2012, a team lost the way twice and turned at 8,400 m in April 2022, and the rope-fixing team took a wrong turn in the Gangway in May 2023."
         },
         {
           "type": "cold",
@@ -196,24 +192,31 @@
         {
           "type": "fall",
           "severity": 2,
-          "note": "Falls reported near the top and near Camp 4; the descent is serious"
+          "note": "After a 700 m couloir of 45-50 degree hard snow the upper face is mainly rock with ice and mixed ground and several Grade III passages; the descent is technical and exposed. Fall is the leading recorded cause of death on the peak (24 of 54)."
+        },
+        {
+          "type": "rockfall",
+          "severity": 2,
+          "note": "Falling ice and rock on the upper face: a climber was struck by ice on the ascent and by a rock at about 8,400 m on the descent on 9 May 2022 (non-fatal)"
+        },
+        {
+          "type": "wind",
+          "severity": 2,
+          "note": "Strong winds above 7,000 m stopped the 14-18 May 2026 summit push; rope fixers turned back at 8,200 m"
         }
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     }
   ],
   "summitDay": {
-    "typicalStart": null,
-    "hoursRoundTrip": {
-      "min": 15,
-      "max": 20
-    },
+    "typicalStart": "6-9 pm from Camp 4 on the evening before summit day (commercial teams on oxygen, 2022-2026); midnight reported for a 2014 no-oxygen ascent",
+    "hoursRoundTrip": null,
     "turnaround": null
   },
   "oxygen": {
-    "typicalUse": null
+    "typicalUse": "Supplemental oxygen is used for climbing by nearly all teams (23 of 24 successful expedition records 2022-2026); start point varies by team between C2, C3 and C4. Flow rates not sourced."
   },
   "sources": [
     "https://explorersweb.com/kangchenjunga-a-climbers-guide/",
@@ -221,18 +224,52 @@
     "https://www.inalto.org/en/points-of-interest/kangchenjunga",
     "https://rolwalingexcursion.com/?p=2353",
     "https://adventure14summit.com/?p=816",
-    "https://publications.americanalpineclub.org/articles/12195605400"
+    "https://publications.americanalpineclub.org/articles/12195605400",
+    "https://www.himalayandatabase.com/online.html",
+    "https://www.himalayandatabase.com/scripts/getexprecrd.php",
+    "https://www.himalayandatabase.com/scripts/peakxstat.php",
+    "https://www.himalayandatabase.com/scripts/peakdead.php",
+    "https://en.wikipedia.org/wiki/Kangchenjunga",
+    "https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition",
+    "https://explorersweb.com/indian-politician-wants-to-ban-climbing-on-sacred-kangchenjunga/",
+    "https://explorersweb.com/kangchenjunga-summit-push-aborted/",
+    "https://explorersweb.com/surprise-midnight-summits-on-kangchenjunga/"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
-    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
-    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-recall: the stored summit lat/lon (27.7025 N, 88.1475 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (27.703 N, 88.147 E); the two are about 70 m apart and neither was checked at source",
-    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
-    "summit-day-disagreement: 15-20 h is the operator figure used here; a low-reliability source gives 10-14 h round trip",
+    "positions-approximate: waypoint lat/lon come from general knowledge unless a flag says otherwise, not from a surveyed source; they must be checked against the terrain model before use",
+    "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified, all waypoint positions and all descent times remain unchecked; the earlier operator pages (expeditions-unlimited.com, inalto.org, rolwalingexcursion.com, adventure14summit.com) and the AAJ article could not be fetched",
+    "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added on 2026-12-29",
+    "summit-coords: conflict. Wikipedia gives two positions for the main summit, 27.70250 N 88.14667 E (infobox, citing Peaklist.org) and 27.703000 N 88.1482000 E (peak table), about 150 m apart. The previously stored longitude 88.1475 matched neither; the waypoint now carries the infobox value. Keep coordsVerified and positionVerified false until checked against the terrain model.",
+    "turnaround-observations: no operator turnaround rule found. Observed only: a team turned back at about 3 pm at 8,400 m on 26 April 2022; the 1955 first-ascent pair set 15:00 as the latest summit time. summitDay.turnaround stays null; turnaround must be set and logged by the team.",
+    "summit-day-length: the earlier 15-20 h round-trip range was withdrawn (hoursRoundTrip is null). It rested on an operator page that could not be read; the only guide data point is 18 h Camp 4 to Camp 4 for a no-oxygen pair from a higher Camp 4, and Himalayan Database records on the pages read run longer (about 22.5 h and about 24 h Camp 4 to Camp 4; one team took 20 h to the summit alone). No sourced range exists yet.",
     "hazard-localisation: avalanche and serac exposure are stated for the route as a whole; assigning them to the lower sections is an editorial placement",
-    "gap: altitudes of the Great Shelf and the Gangway not sourced, so they are named in sections but are not waypoints",
-    "gap: oxygen practice, camp-to-camp times, summit-day start and fixed-rope extent not sourced",
-    "c1/c3/c4 typical altitudes: C3 7,150 m and C4 7,550 m are single-operator figures; C1 is the midpoint of the sourced range"
-  ]
+    "feature-altitudes (tertiary source, Wikipedia 1955 expedition article): Great Shelf runs from about 7,200 m in the southeast to about 7,800 m in the northwest; the foot of the Gangway and Sickle is at about 7,700 m and the midpoint of the Gangway at about 8,200 m (1955 Camps 5 and 6). They are named in sections but are not waypoints.",
+    "gap: camp-to-camp times, all descent times, oxygen flow rates and fixed rope on c1-to-c2 and c3-to-c4 are not sourced. One 2023 record gives 30-40 minutes from C1 to C2 for a team with both camps at 6,200 m; it is not encoded because it only fits that layout",
+    "camp-altitudes: base camp and Camp 1-4 ranges were re-read on Himalayan Database expedition records (2022-2026) and the ExplorersWeb guide. Sources disagree (base camp 5,200-5,600 m; Camp 4 7,200-7,600 m, mostly 7,325-7,350 m); Camp 2 has no fixed site. The earlier figures BC 5,100 m, C3 7,150 m and C4 7,550 m appear on no page read.",
+    "summit-tradition: the 1955 first-ascent party stopped about five feet below the top by agreement with Sikkim. The practice was later abandoned by most parties, who now aim for the true summit (a 10 m tower with a flat granite platform); some climbers still stop a couple of steps short. Do not assume either behaviour.",
+    "access: the Sikkim (India) side has been closed to climbing since 2000; in June 2025 a Sikkim politician called for the ban to cover the Nepal routes as well (reported as unlikely to succeed).",
+    "fixed-rope-reliability: rope to the summit is often late or incomplete. In 2022 new rope reached only 8,400 m with old rope above; in 2024 it stopped at 7,500-7,700 m until a June push; in May 2026 fixing halted at 8,200 m in wind.",
+    "totals (Himalayan Database Online, data through the Spring-Summer 2026 update, main peak, all routes): 204 expeditions, 136 successful; 741 ascents (449 member, 292 hired); 54 deaths (37 member, 17 hired). The earlier research-notes figure of 682 summits came from a third-party mirror and does not match.",
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/kangchenjunga.md",
+    "stillUnverified": [
+      "Summit lat/lon: Wikipedia gives two positions about 150 m apart; no primary geodetic source reached",
+      "Lat/lon of base camp and Camps 1-4: no page gives coordinates",
+      "Camp-to-camp times (BC to C1, C2 to C3, C3 to C4) and every hoursDown",
+      "summitDay.turnaround: no operator or guide statement; two observations only",
+      "summitDay.hoursRoundTrip: 15-20 h operator figure not readable and exceeded by recorded cases",
+      "Oxygen flow rates and cylinder counts",
+      "Fixed rope on c1-to-c2 and c3-to-c4, and metres of rope per section",
+      "BC 5,100 m, C3 7,150 m and C4 7,550 m: source hosts refused; figures appear on no page read",
+      "AAJ 1956 article not readable; Gangway, Sickle and Great Shelf description rests on Wikipedia",
+      "Hazard severity values 1-3 are editorial, including the new entries",
+      "Overall technical grade for the route",
+      "Cause-of-death split for the SW Face alone (deaths report covers all routes)",
+      "Kangchenjunga-specific weather thresholds for the summit window"
+    ]
+  }
 }

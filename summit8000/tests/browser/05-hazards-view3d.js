@@ -64,7 +64,7 @@ run('hazards and 3D view', async (browser) => {
 
   // Point readout by clicking the terrain.
   const box = await page.locator('#view canvas.tv__canvas').boundingBox();
-  await page.mouse.click(box.x + box.width * 0.55, box.y + box.height * 0.6);
+  await page.mouse.click(box.x + box.width * 0.84, box.y + box.height * 0.6); // open ground, clear of labels and markers
   await settle(page, 400);
   const inspect = await page.locator('#view .hz-inspect').innerText();
   check('clicking the terrain gives a point readout with slope and a height range', /\u00b0/.test(inspect) && /\d,\d{3}/.test(inspect) && /range|\u2013|\u00b1/.test(inspect), inspect.replace(/\n/g, ' ').slice(0, 160));
@@ -151,13 +151,14 @@ run('hazards and 3D view', async (browser) => {
     await page.locator('#view .v3d-btn', { hasText: 'Midday' }).getAttribute('aria-pressed') === 'true'
     && await page.locator('#view .v3d-btn', { hasText: 'Night' }).getAttribute('aria-pressed') === 'false');
 
+  const clockBefore = await page.locator('#clock').innerText();
   await page.locator('#v3d-time').focus();
   const tBefore = await page.locator('#view .v3d__timeout').innerText();
   for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight'); // one hour in 5 minute steps
   await settle(page, 600);
   const rSlide = await readouts(page);
   check('the local-time slider moves the sun', await page.locator('#view .v3d__timeout').innerText() !== tBefore && rSlide.sun !== rNoon.sun, `${tBefore} -> ${await page.locator('#view .v3d__timeout').innerText()}: ${rSlide.sun}`);
-  check('time of day here does not move the scenario clock', /^06:50/.test(await page.locator('#clock').innerText()));
+  check('time of day here does not move the scenario clock', /^\d\d:\d\d NPT/.test(clockBefore) && await page.locator('#clock').innerText() === clockBefore);
   check('sun times are given with their limit (flat horizon)', /flat horizon/.test(await page.locator('#view .v3d__controls').innerText()));
 
   await page.locator('#view .v3d-btn', { hasText: 'Scenario clock' }).click();
@@ -171,8 +172,17 @@ run('hazards and 3D view', async (browser) => {
 
   // ---- height under the cursor ----
   const box3 = await page.locator('#view canvas.tv__canvas').boundingBox();
-  await page.mouse.move(box3.x + box3.width * 0.5, box3.y + box3.height * 0.42);
-  await page.mouse.move(box3.x + box3.width * 0.5 + 3, box3.y + box3.height * 0.42 + 2);
+  // A spot in the middle band where the canvas itself is on top (no label or panel over it).
+  const spot = await page.evaluate((b) => {
+    for (const fy of [0.42, 0.38, 0.46, 0.34, 0.5]) for (const fx of [0.5, 0.6, 0.7, 0.8, 0.4, 0.9]) {
+      const x = b.x + b.width * fx, y = b.y + b.height * fy;
+      if (document.elementFromPoint(x, y)?.matches('canvas.tv__canvas')) return { x, y };
+    }
+    return null;
+  }, box3);
+  check('a spot of bare terrain canvas exists to point at', Boolean(spot));
+  await page.mouse.move(spot.x, spot.y);
+  await page.mouse.move(spot.x + 3, spot.y + 2);
   await settle(page, 500);
   const rCur = await readouts(page);
   check('pointing at the terrain gives the height under the cursor with a range', /\d,\d{3}\s*m/.test(rCur['under cursor']) && /range|\u2013|\u00b1/.test(rCur['under cursor']), rCur['under cursor']);

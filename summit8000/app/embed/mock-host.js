@@ -191,7 +191,9 @@ function boot(doc, win) {
       `camera ${s.camera ? JSON.stringify(s.camera) : '-'}`,
       `sun ${s.sun ? `${s.sun.azimuthDeg} / ${s.sun.elevationDeg}` : '-'}`,
       `route points ${model.route?.polyline?.length ?? '-'}  markers ${model.markers?.markers?.length ?? '-'}  hazard cells ${model.hazardCells?.cells?.length ?? '-'}`,
-      'Click here to send a pick (the box is treated as a 32 km map, north up).',
+      layout === 'overlay'
+        ? 'The page lies over this box; use "Send pick" to send a pick.'
+        : 'Click here to send a pick (the box is treated as a 32 km map, north up).',
     ];
     $('placeholder-text').textContent = info.join('\n');
   }

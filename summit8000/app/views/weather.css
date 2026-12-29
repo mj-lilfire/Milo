@@ -137,3 +137,5 @@
 
 .wx-slot { display: flex; flex-direction: column; gap: 8px; }
 .wx-slot__text { color: var(--text); margin: 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+
+.wx-attribution { font-size: 13px; white-space: nowrap; }

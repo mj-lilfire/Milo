@@ -4,9 +4,10 @@
   "name": "Kinshofer Route (Diamir Face)",
   "season": {
     "main": "summer (June-July)",
-    "summitWindow": "late June to early July; earlier than the Baltoro peaks",
-    "notes": "Expedition length about 40-50 days. Four high camps typical. Road access plus a short trek to Diamir base camp."
+    "summitWindow": "late June to early July (documented summit dates 2023-2026 run from 26 June to 10 July); usually the first Pakistan 8000er summited each year",
+    "notes": "Expedition length about 40-50 days. Up to four high camps; in 2023, 2025 and 2026 guided teams on oxygen summited from Camp 3 without a Camp 4, while climbers without oxygen are advised to use Camp 4. In 2025 teams reached Base Camp by 6 June. Road access plus a short trek to Diamir base camp."
   },
+  "utcOffsetMinutes": 300,
   "waypoints": [
     {
       "id": "bc",
@@ -43,7 +44,7 @@
       "altM": {
         "min": 5800,
         "max": 6100,
-        "typical": 6000
+        "typical": 6100
       },
       "positionVerified": false
     },
@@ -54,7 +55,7 @@
       "lat": 35.248,
       "lon": 74.572,
       "altM": {
-        "min": 6750,
+        "min": 6700,
         "max": 7000,
         "typical": 6800
       },
@@ -62,7 +63,7 @@
     },
     {
       "id": "c4",
-      "name": "Camp 4",
+      "name": "Camp 4 (edge of the Bazhin Basin; often skipped by teams on oxygen)",
       "kind": "camp",
       "lat": 35.244,
       "lon": 74.58,
@@ -84,7 +85,7 @@
         "max": 8126,
         "typical": 8126
       },
-      "positionVerified": false
+      "positionVerified": true
     }
   ],
   "sections": [
@@ -97,12 +98,12 @@
         {
           "type": "rockfall",
           "severity": 2,
-          "note": "Frequent rockfall from Base Camp to Camp 3; Camp 1 is exposed to rockfall"
+          "note": "Frequent rockfall from Base Camp to Camp 3 (read at source for 2025); that Camp 1 itself is exposed to rockfall is an operator-extract claim not found at source"
         },
         {
           "type": "avalanche",
           "severity": 2,
-          "note": "Camp 1 is exposed to avalanche"
+          "note": "Avalanches run in the couloir above Camp 1 (a large one in June 2025); the camp sits behind a protecting rock at about 5,000 m"
         }
       ],
       "hoursUp": null,
@@ -128,7 +129,7 @@
         {
           "type": "fall",
           "severity": 3,
-          "note": "Kinshofer Wall: about 200 m of steep, loose, strenuous ground, the technical crux; a fatal fall on a night descent near here was reported in 2025; old black ice"
+          "note": "Kinshofer Wall: 150-200 m of steep rock directly below Camp 2, the technical crux, descended by rappel on fixed rope (a climber was stranded mid-wall in 2025 after losing a rappel device); hard blue or black ice in the gully below; an 80 m fall on a torn old fixed rope at 5,800 m was survived in January 2016"
         }
       ],
       "hoursUp": null,
@@ -149,12 +150,20 @@
         {
           "type": "fall",
           "severity": 2,
-          "note": "Steep rock and ice, exposed snow slopes"
+          "note": "About 300 m of mixed ground and 200 m of ice between Camp 2 and Camp 3, with thin ice below Camp 3; the July 2025 fatal fall happened here on a night descent from Camp 3, slightly above the Kinshofer Wall (an earlier report placed it between Camps 1 and 2)"
+        },
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Several crevasses in the area slightly above the Kinshofer Wall between Camps 2 and 3"
         }
       ],
-      "hoursUp": null,
+      "hoursUp": {
+        "min": 5,
+        "max": 5
+      },
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c3-to-c4",
@@ -171,15 +180,20 @@
           "type": "exposure",
           "severity": 2,
           "note": "Exposed snow slopes and sudden weather changes"
+        },
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Crevasse just below Camp 4; a slip crossing it in February 2016 led to a slide of about 200 m, survived"
         }
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c4-to-summit",
-      "name": "Camp 4 to summit (traverse and final pyramid)",
+      "name": "Camp 4 to summit (Bazhin Basin traverse, exit gully, summit trapezoid, summit ridge and final rock steps)",
       "from": "c4",
       "to": "summit",
       "hazards": [
@@ -191,7 +205,7 @@
         {
           "type": "exposure",
           "severity": 3,
-          "note": "Long summit day; a historical late summit was followed by a fatal fall on descent"
+          "note": "Long summit day, much longer if Camp 4 is skipped (27.5 h Camp 3 round trip without oxygen in 2023). Route-finding from the Bazhin Basin to the exit gully fails in fog (2016) and a wrong turn dead-ended near 7,800 m (2015). In 1962 the first party on this route bivouacked above 8,000 m on descent and one climber then fell to his death; on 3 July 2023 a climber died of altitude illness at 7,400 m on descent, about 200 m from the Camp 4 tents, after a no-oxygen summit at about 15:00; many 2023 summiters had frostbite"
         }
       ],
       "hoursUp": null,
@@ -200,7 +214,7 @@
     }
   ],
   "summitDay": {
-    "typicalStart": null,
+    "typicalStart": "from Camp 4: about 01:00-03:00 in single reports (01:00 planned in 2023, 03:00 in winter 2015, 06:00 chosen in winter 2016 to limit cold); from Camp 3 without a Camp 4: evening to midnight",
     "hoursRoundTrip": {
       "min": 10,
       "max": 18
@@ -208,7 +222,7 @@
     "turnaround": null
   },
   "oxygen": {
-    "typicalUse": null
+    "typicalUse": "Most guided clients use bottled oxygen and in recent seasons (2023, 2025, 2026) started the summit push from Camp 3 (about 6,800-6,850 m) with no Camp 4. A minority each season climb without oxygen; for them skipping Camp 4 was called a serious mistake in 2023. In the 2023 emergency no oxygen was held at Camp 4; the only bottles were with guide teams at Camp 3. Acclimatisation guidance from one base-camp report: oxygen users to at least Camp 2, non-users to Camp 3. No flow rates or bottle counts sourced."
   },
   "sources": [
     "https://www.alpinejournal.org.uk/Contents/Contents_1999_files/AJ%201999%2034-38%20Hinkes%20Nanga%20Parbat.pdf",
@@ -217,19 +231,63 @@
     "https://sevensummittreks.com/page/mt-nanga-parbat-expedition-8125m.html",
     "https://www.himkaadventures.com/expeditions/nanga-parbat",
     "https://pakadventure.com/nanga-parbat-expedition/",
-    "https://wikiwand.com/en/articles/List_of_highest_mountains_on_Earth"
+    "https://wikiwand.com/en/articles/List_of_highest_mountains_on_Earth",
+    "https://explorersweb.com/nanga-parbat-kinshofer-route-wrap-up/",
+    "https://explorersweb.com/nanga-parbat-summit-chaos-inside-story/",
+    "https://explorersweb.com/nanga-parbat-italians-story/",
+    "https://explorersweb.com/nanga-parbat-climbers-positions-on-the-diamir-and-rupal-faces/",
+    "https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/",
+    "https://explorersweb.com/nanga-parbat-unification-progress-and-bad-conditions-2016-01-13-34993/",
+    "https://explorersweb.com/nanga-parbat-weather-stalls-attempts/",
+    "https://www.alanarnette.com/blog/2016/02/26/nanga-parbat-1st-winter-summit/",
+    "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=182",
+    "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=214",
+    "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth",
+    "https://www.alanarnette.com/2026/08/22/karakorum-2026-season-wrap-up/",
+    "https://explorersweb.com/winter-nanga-parbat-the-tale-behind-tamaras-retreat-climbers-on-the-way-back-2016-03-02-35845/",
+    "https://explorersweb.com/bad-weather-thwarts-k2-summit-attempt-bulgarians-on-nanga-parbat-summit-push-2016-07-13-64641/",
+    "https://en.wikipedia.org/wiki/Eight-thousander",
+    "https://explorersweb.com/andrzej-bargiel-skis-nanga-parbat/"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
-    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
+    "positions-approximate: waypoint lat/lon other than the summit come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: the items listed in verification.stillUnverified (Base Camp 4,100 m, Camp 1 below 5,000 m, Camp 2 5,800 m, the 10-18 h summit day, expedition length and access, the couloir length) still come from web-search extracts of operator pages and an unreachable journal PDF (research notes routes_pakistan.md), not from full-page reads; the other altitudes, the season, oxygen practice, fixed rope and the hazard notes were read at source on 2026-12-29",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source, so positionVerified and the peak's coordsVerified stay false",
+    "summit-coords-verified: summit lat/lon read at source on Wikipedia's list page (35 14 14 N, 74 35 21 E = 35.2372, 74.5892), so the summit waypoint has positionVerified true; every other waypoint stays false. Neither Wikipedia page cites a survey",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
-    "summit-coords-variant: one list gives latitude 35 14 14 N, others 35 14 15 N",
-    "wall-altitude: one winter report puts the base of the Kinshofer Wall at 6,050 m, which conflicts with Camp 2 (just above the wall) at 5,800-6,100 m; the wall is therefore not a waypoint",
-    "fixed-rope: sourced only for the Kinshofer Wall",
+    "summit-coords-variant: Wikipedia's list page gives latitude 35 14 14 N and its Nanga Parbat infobox 35 14 15 N, about 31 m apart",
+    "wall-altitude-sourced: read at source, the winter-2016 report gives the base of the Kinshofer Wall at 6,050 m while quoting a climber at 5,800 m as 200 m below the wall base and 400 m below Camp 2; a 2025 report gives a 150 m wall below a 6,000 m Camp 2. Wall height 150-200 m is consistent, absolute altitude is not; the wall stays out of the waypoints",
+    "fixed-rope-extent: commercial rope teams fixed to Camp 4 before the 2024 push, only to above Camp 3 before the 2025 push (then fixed on summit day), and to the summit on 30 June 2026; a 2016 summiter says the summit day is usually not technical and can be done without fixed line. c4-to-summit fixedRope is therefore left null",
     "summit-day-range: 12-18 h per one operator and 10-12 h per another, merged here",
-    "gap: oxygen practice not sourced beyond a 2025 group reported to have summited on oxygen; camp-to-camp times and upper-route feature altitudes not found",
-    "season-2026 [unverified, search extracts only]: several teams reported summiting around 30 June to 3 July 2026, the exception in a poor Karakoram season"
-  ]
+    "summit-day-range-basis: hoursRoundTrip 10-18 h assumes a Camp 4 start and is still from operator extracts; read at source are a 9 h 37 min ascent from a 7,100-7,200 m Camp 4 (06:00 to 15:37, winter 2016, no oxygen), a 27.5 h Camp 3 round trip without oxygen (2023), and an 11:30 summit by rope fixers from Camp 3 (30 June 2026)",
+    "gap: oxygen flow rates and bottle counts, camp-to-camp times other than one Camp 2 to Camp 3 report, and upper-route feature altitudes not found",
+    "season-2026: summits on 30 June 2026 (rope fixers at about 11:30, clients about an hour later, from Camp 3 with no Camp 4) and on 3 July 2026; read at source",
+    "camp-altitudes: Camp 2 typical 6,100 m and Camp 3 6,700-7,000 m were read at source; Camp 2's 5,800 m lower bound has no source read (figures read are 6,000 and 6,100 m)",
+    "hours-c2-to-c3: the 5 h is a single winter-2016 report by a strong team, not a range",
+    "accident-pattern: the 8000ers.com fatalities list (file dated 19 Jun 2023, last entry Feb 2019) has 15 deaths on the Kinshofer route excluding the 2013 base-camp attack: 7 falls, 5 disappearances, 2 in an avalanche at Camp III (1996), 1 altitude illness; 7 of the 15 are marked 'on descent'. Counts are tallied from the rows, the list prints no subtotal. Later deaths on this route: one on 3 July 2023 (altitude illness on descent) and one on 3 July 2025 (fall on a night descent)",
+    "totals: 335 ascents and 68 deaths from 1950 to March 2012 (20.3%), read on Wikipedia citing 8000ers.com; 8000ers.com lists 85 deaths from 1895 to 24 Feb 2019, including 31 before the 1953 first ascent and 11 in the 2013 base-camp attack; an undated 8000ers.com routes table (file dated 25 Jun 2023) totals 420 ascents, 352 of them on the main Kinshofer line. Cutoffs differ, so no single current rate is supported; the Himalayan Database does not cover Pakistan",
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/nanga-parbat.md",
+    "stillUnverified": [
+      "Lat/lon of Base Camp and Camps 1-4: no fetched page states coordinates",
+      "Summit coordinates are confirmed only against Wikipedia pages, neither citing a survey",
+      "Base Camp floor 4,100 m; Camp 1 4,600/4,800/4,900 m; Camp 2 floor 5,800 m; Camp 3 6,750 m: from pages not reachable",
+      "About 1,000 m of unbroken couloir and the loose, overhanging wall description: journal host not reachable",
+      "Camp 1 exposure to rockfall: not found on any page read",
+      "Absolute altitude of the Kinshofer Wall base",
+      "Altitudes of the Bazhin Basin floor, exit gully and base of the summit trapezoid",
+      "summitDay.turnaround: no fetched page states one for this route",
+      "summitDay.hoursRoundTrip 10-18 h from a Camp 4 start: only one ascent leg and one Camp 3 round trip were read",
+      "hoursUp/hoursDown for BC-C1, C1-C2, C3-C4, C4-summit and all descent legs; C2-C3 5 h is a single winter-2016 report",
+      "Oxygen flow rates, bottle counts and the altitude where clients start using oxygen",
+      "Expedition length 40-50 days and the road/trek access description",
+      "Ascent and death totals current to 2026",
+      "Extent of fixed rope between Base Camp and Camp 1",
+      "Hazard severities 1-3 remain editorial"
+    ]
+  }
 }

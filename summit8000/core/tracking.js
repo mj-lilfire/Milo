@@ -9,7 +9,9 @@ export const FLAGS = Object.freeze([
   'The route polyline is straight chords between route waypoints; the real line on the ground is not in the data, so cross-track distance is distance to the chord, and many waypoint positions are positionVerified:false.',
   'Default tracking interval of 10 min is from a search-result extract (statistics_and_safety_practice.md section 5); the default stale threshold of 30 min (three missed intervals) is a convention chosen for this tool, not a sourced value.',
   'Default rolling window (30 min) and stationary thresholds (30 m/h vertical, 0.1 km/h along-route) are unsourced tool defaults.',
-  'GPS noise is not measured: the allowances verticalNoiseM (15 m) and horizontalNoiseKm (0.015 km) per fix are unsourced tool defaults. A change smaller than twice the allowance cannot decide ascending/descending, so slow real movement inside a short window is reported as stationary with stateBasis "within-noise-allowance"; minDetectableVerticalRateMph gives the floor for the window used.',
+  'GPS noise is not measured: the allowances verticalNoiseM (15 m) and horizontalNoiseKm (0.015 km) per fix are unsourced tool defaults. A change smaller than twice the allowance cannot decide ascending/descending, so slow real movement is reported as stationary with stateBasis "within-noise-allowance" until a longer span shows it (next flag); minDetectableVerticalRateMph gives the floor for the rolling window alone.',
+  'Slow vertical movement: when the change inside the rolling window is within the noise allowance, progressFor looks back up to longWindowMinutes (default 120) for the most recent earlier fix that differs from the last by more than twice the allowance. That longer span decides the state only if its rate is over the stationary threshold and at least longSpanRecentShare (default 0.25) of the change lies in its later half, so a member who moved earlier and has since stopped stays stationary. Both defaults are unsourced tool conventions.',
+  'A position is not dead-reckoned once the last fix is older than staleAfterMinutes: estimateBetweenFixes then holds it at the last fix (heldReason "last-fix-stale", stale:true). With the defaults (stale after 30 min, extrapolation capped at 30 min) the cap only shows when a caller raises staleAfterMinutes.',
   'Snapping is horizontal only. Route altitudes differ by hundreds of metres between sources (routes_nepal_tibet.md section 1 Takeaway), so fix altitude never decides the segment, the waypoint or offRoute; it is reported separately as altitudeDeltaM / altitudeOutsideRangeM. Between waypoints the route altitude is a straight-line interpolation, not terrain.',
   'Fixes the feed marks validGpsFix:false and fixes with an unparseable time are ignored and counted, never used for position, rate or staleness.',
   'Dead-reckoned positions assume the horizontal velocity between two fixes at least minBaselineMinutes apart continues unchanged; uncertaintyKm is the extrapolated distance (the member may equally have stopped at the last fix). Elevation is never extrapolated: it is held at the last fix.',
@@ -32,6 +34,8 @@ export const DEFAULTS = Object.freeze({
   horizontalNoiseKm: 0.015, // unsourced allowance per fix, see FLAGS
   minRateSpanMinutes: 5, // shortest span over which a rate may decide the state
   minBaselineMinutes: 5, // shortest fix spacing used for dead reckoning
+  longWindowMinutes: 120, // how far back the slow-movement comparison may reach, see FLAGS
+  longSpanRecentShare: 0.25, // share of a long-span change that must lie in its later half, see FLAGS
 });
 
 const TIE_EPS_KM = 1e-9; // float noise must not move a fix on a waypoint to the later segment
@@ -411,6 +415,9 @@ function ignoredCounts(ignored) {
  *   then along-route speed (toward the summit = ascending). Otherwise 'stationary'
  *   (stateBasis says whether that means "inside the noise allowance") or, with
  *   fewer than two fixes or too short a span, 'unknown'.
+ *   When the window's vertical change is inside the noise allowance, a longer span
+ *   (up to longWindowMinutes) may decide instead: stateBasis 'vertical-rate-long-span',
+ *   details in longSpan. See FLAGS for the rule and why wobble or an earlier move does not count.
  * stale and timeSinceLastFix use the last valid fix; now earlier than that fix
  *   sets clockSkew:true and stale:null.
  */
@@ -485,6 +492,38 @@ export function progressFor(fixes, route, opts = {}) {
     alongDecides = spanH >= minSpanH && alongMoved && Math.abs(alongRouteKmh) > o.stationaryAlongKmh;
   }
 
+  // Slow movement: 60 m/h changes 30 m in the 30-minute window, which is no more than the
+  // allowance, so the window alone would call it stationary for as long as it lasts.
+  let longSpan = null;
+  if (!verticalDecides && !verticalMoved && Number.isFinite(last.elevM)) {
+    const longStart = last.ms - o.longWindowMinutes * MIN_MS;
+    const older = timed.filter((f) => f.ms >= longStart && f.ms < windowStart && Number.isFinite(f.elevM));
+    for (let i = older.length - 1; i >= 0 && longSpan === null; i--) {
+      const a = older[i];
+      const changeM = last.elevM - a.elevM;
+      if (Math.abs(changeM) <= 2 * o.verticalNoiseM) continue;
+      const h = (last.ms - a.ms) / HOUR_MS;
+      const rateMph = changeM / h;
+      // A fix near the middle of the span shows whether the change is still going on.
+      const midMs = (a.ms + last.ms) / 2;
+      const quarter = (last.ms - a.ms) / 4;
+      let mid = null;
+      for (const f of timed) {
+        if (!Number.isFinite(f.elevM) || Math.abs(f.ms - midMs) > quarter) continue;
+        if (mid === null || Math.abs(f.ms - midMs) < Math.abs(mid.ms - midMs)) mid = f;
+      }
+      const recentM = mid === null ? null : last.elevM - mid.elevM;
+      const ongoing = recentM !== null && Math.sign(recentM) === Math.sign(changeM)
+        && Math.abs(recentM) >= o.longSpanRecentShare * Math.abs(changeM);
+      longSpan = {
+        spanMinutes: h * 60, changeM, verticalRateMph: rateMph, recentChangeM: recentM,
+        decides: h >= minSpanH && Math.abs(rateMph) > o.stationaryVerticalMph && ongoing,
+        notDecidingReason: Math.abs(rateMph) <= o.stationaryVerticalMph ? 'below-rate-threshold'
+          : mid === null ? 'no-fix-near-mid-span' : ongoing ? null : 'change-not-in-recent-half',
+      };
+    }
+  }
+
   let state = 'unknown';
   let stateBasis = 'insufficient-data';
   if (verticalDecides) {
@@ -493,6 +532,9 @@ export function progressFor(fixes, route, opts = {}) {
   } else if (alongDecides) {
     state = alongRouteKmh > 0 ? 'ascending' : 'descending';
     stateBasis = 'along-route';
+  } else if (longSpan?.decides) {
+    state = longSpan.verticalRateMph > 0 ? 'ascending' : 'descending';
+    stateBasis = 'vertical-rate-long-span';
   } else if (win.length >= 2 && spanH >= minSpanH) {
     state = 'stationary';
     stateBasis = verticalMoved || alongMoved ? 'below-rate-threshold' : 'within-noise-allowance';
@@ -518,8 +560,9 @@ export function progressFor(fixes, route, opts = {}) {
     alongRouteKmh,
     state,
     stateBasis,
+    longSpan,
     noiseAllowance: { verticalM: o.verticalNoiseM, horizontalKm: o.horizontalNoiseKm, verified: false },
-    window: { minutes: o.windowMinutes, fixCount: win.length, spanMinutes: spanH * 60 },
+    window: { minutes: o.windowMinutes, fixCount: win.length, spanMinutes: spanH * 60, longMinutes: o.longWindowMinutes },
     distanceAlongKm: snap.distanceAlongKm,
     routeLengthKm: snap.routeLengthKm,
     crossTrackKm: snap.crossTrackKm,
@@ -562,6 +605,9 @@ function horizKm(a, b) {
  * maxExtrapolationMinutes (then held, capped:true). If no such fix exists, or the
  * two are closer than twice horizontalNoiseKm, the position is held at the last
  * fix and heldReason says why. Elevation is never extrapolated.
+ * Once the last fix is older than staleAfterMinutes nothing is carried forward:
+ * the position is held at the last fix with stale:true, heldReason 'last-fix-stale'
+ * and a plain-language note. Every result after the last fix carries stale.
  * Invalid, untimed and unparseable-time fixes are ignored (same rule as progressFor).
  * uncertaintyKm is the horizontal distance extrapolated, null when not computable.
  */
@@ -570,6 +616,7 @@ export function estimateBetweenFixes(lastFixes, now, opts = {}) {
   const maxMin = opts.maxExtrapolationMinutes ?? DEFAULTS.maxExtrapolationMinutes;
   const minBaseMs = (opts.minBaselineMinutes ?? DEFAULTS.minBaselineMinutes) * MIN_MS;
   const noiseKm = opts.horizontalNoiseKm ?? DEFAULTS.horizontalNoiseKm;
+  const staleMin = opts.staleAfterMinutes ?? DEFAULTS.staleAfterMinutes;
   const timed = usableFixes(lastFixes).usable.filter((f) => Number.isFinite(f.lat) && Number.isFinite(f.lon));
   if (timed.length === 0) return null;
   const iso = (ms) => new Date(ms).toISOString();
@@ -595,9 +642,12 @@ export function estimateBetweenFixes(lastFixes, now, opts = {}) {
   }
 
   const elapsedMin = (nowMs - last.ms) / MIN_MS;
+  const stale = elapsedMin > staleMin;
   const held = (heldReason) => ({
     ...base, lat: last.lat, lon: last.lon, elevM: last.elevM ?? null, method: 'held-at-last-fix', heldReason,
     basedOn: [iso(last.ms)], extrapolationMinutes: elapsedMin, capped: false, uncertaintyKm: null,
+    stale, staleAfterMinutes: staleMin,
+    ...(stale ? { note: `last fix is ${Math.round(elapsedMin)} min old, over the ${staleMin} min stale limit: shown at the last fix, not moved forward; the present position is unknown` } : {}),
   });
   if (timed.length === 1) return held('single-fix');
   // Two fixes seconds apart turn metres of jitter into a large velocity, so they are not a baseline.
@@ -607,6 +657,8 @@ export function estimateBetweenFixes(lastFixes, now, opts = {}) {
   }
   if (prev === null) return held('baseline-too-short');
   if (horizKm(prev, last) < 2 * noiseKm) return held('movement-within-noise-allowance');
+  // A stale fix says where the member was, not where they are heading now.
+  if (stale) return held('last-fix-stale');
 
   const usedMin = Math.min(elapsedMin, maxMin);
   const f = 1 + (usedMin * MIN_MS) / (last.ms - prev.ms);
@@ -617,5 +669,6 @@ export function estimateBetweenFixes(lastFixes, now, opts = {}) {
     method: 'dead-reckoned', basedOn: [iso(prev.ms), iso(last.ms)],
     extrapolationMinutes: elapsedMin, capped: elapsedMin > maxMin,
     uncertaintyKm: horizKm(last, pos),
+    stale: false, staleAfterMinutes: staleMin,
   };
 }

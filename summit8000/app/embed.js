@@ -1,0 +1,383 @@
+// How the app shell uses the bridge when the page runs inside a 3D host (unreal/BRIDGE.md,
+// section 8). Pure mapping functions first, so they run in Node; the stand-in for the terrain
+// view at the end needs a document.
+//
+// In an embedded page the host draws the mountain. The page never creates the three.js view;
+// where a view would have put it there is a transparent "viewport hole" element instead, and
+// what the view would have drawn (route, markers, hazard cells) is sent to the host.
+
+import { routePolylineKm } from '../core/routes.js';
+import { BASIS as HAZARD_BASIS } from '../core/hazard.js';
+import { solarPosition } from './solar.js';
+import { openingCamera, standingCamera } from './camera.js';
+import { LIMITS, PANELS } from './bridge.js';
+
+const DEG = Math.PI / 180;
+const isNum = Number.isFinite;
+const round = (v, digits) => { const f = 10 ** digits; return Math.round(v * f) / f; };
+
+// Which part of the app each docked panel shows. All four are the Live operations screen cut
+// along its own columns; the other views need the whole window and are reached in the overlay
+// layout or the standalone page.
+export const PANEL_PARTS = Object.freeze({
+  top: { part: 'topbar', shows: 'top bar: peak and route, sample-data chip, scenario clock, 3D host status and readout' },
+  left: { part: 'rail', shows: 'Live view team rail: members, positions, projections, oxygen, tracking source' },
+  right: { part: 'side', shows: 'Live view side column: turnaround, forecast now, professional forecast, decision log' },
+  bottom: { part: 'band', shows: 'Live view bottom band: map layer buttons, summit wind chart, wind limit, scenario clock' },
+});
+
+// Order in which panel pages take the job of sending scene data and deriving the sun from the
+// clock. The left panel holds the team, whose positions are the markers, so it goes first.
+export const DRIVER_ORDER = Object.freeze(['left', 'bottom', 'right', 'top']);
+
+const PANEL_ID_RE = /^panel-(left|right|bottom|top)-/;
+
+/** Source id prefix for a page: the panel name is part of it so sibling pages can tell who is who. */
+export function sourceIdFor(embed, random = Math.random) {
+  const tail = Math.floor(random() * 36 ** 8).toString(36).padStart(8, '0');
+  return embed.mode === 'panel' ? `panel-${embed.panel}-${tail}` : `ui-${tail}`;
+}
+
+/**
+ * True when this page is the one that sends scene data and derives the sun from the clock.
+ * A page on its own (overlay, standalone) always is. Among docked panels it is the first in
+ * DRIVER_ORDER that is alive, ties broken by source id; peers are bridge.peers().
+ */
+export function isSceneDriver(embed, selfId, peers = []) {
+  if (embed.mode !== 'panel') return true;
+  const rank = (id) => {
+    const m = PANEL_ID_RE.exec(id);
+    return m ? DRIVER_ORDER.indexOf(m[1]) : DRIVER_ORDER.length;
+  };
+  const mine = [rank(selfId), selfId];
+  for (const p of peers) {
+    if (p.role !== 'panel' || p.source === selfId) continue;
+    const theirs = [rank(p.source), p.source];
+    if (theirs[0] < mine[0] || (theirs[0] === mine[0] && theirs[1] < mine[1])) return false;
+  }
+  return true;
+}
+
+/** Store state to the protocol's shared keys. Ids stand for the peak and route objects. */
+export function toShared(state) {
+  const now = typeof state.now === 'string' && isNum(Date.parse(state.now)) ? new Date(Date.parse(state.now)).toISOString() : null;
+  return {
+    peakId: state.peak?.id ?? null,
+    routeId: state.route?.id ?? null,
+    now,
+    selectedMemberId: state.selectedMemberId ?? null,
+    layers: state.layers ?? {},
+    camera: state.camera ?? null,
+    sun: state.sun ?? null,
+    weatherScenario: state.weatherScenario ?? null,
+  };
+}
+
+/**
+ * Applies a patch a peer sent. A route change goes through selectRoute (which loads data and
+ * remounts the view) with the peer's clock, so this page does not answer with a clock of its
+ * own; everything else is a plain store write. dataset is { peaks, routes }.
+ */
+export function createApplyShared({ dataset, selectRoute }) {
+  return function applyShared(patch, store) {
+    const st = store.get();
+    const plain = {};
+    for (const key of ['selectedMemberId', 'camera', 'sun', 'weatherScenario']) if (key in patch) plain[key] = patch[key];
+    if (patch.layers) plain.layers = { ...(st.layers ?? {}), ...patch.layers };
+    let routeId = 'routeId' in patch ? patch.routeId : undefined;
+    if (routeId === undefined && 'peakId' in patch && patch.peakId !== st.peak?.id) {
+      routeId = dataset.peaks.find((p) => p.id === patch.peakId)?.routes[0] ?? null;
+    }
+    if (typeof routeId === 'string' && routeId !== st.route?.id) {
+      if (!dataset.routes[routeId]) throw new RangeError(`a peer selected route "${routeId}", which this page's data does not have`);
+      // Same store write as the route itself, so no state in between is seen or sent.
+      selectRoute(routeId, { now: patch.now ?? st.now, extra: plain });
+      return;
+    }
+    if (typeof patch.now === 'string') plain.now = patch.now;
+    if (Object.keys(plain).length) store.set(plain);
+  };
+}
+
+/** `route` message for the selected route: the polyline and waypoints in local kilometres. */
+export function routeScene(route, peak) {
+  if (!route || !peak) return { routeId: null, polyline: [], waypoints: [] };
+  const poly = routePolylineKm(route, peak);
+  return {
+    routeId: route.id, peakId: peak.id, name: route.name,
+    polyline: poly.map((p) => [round(p.x, 4), round(p.y, 4), Math.round(p.altM)]),
+    waypoints: poly.map((p) => ({ id: p.id, name: p.name, kind: p.kind, positionKm: [round(p.x, 4), round(p.y, 4)], altM: Math.round(p.altM) })),
+  };
+}
+
+/**
+ * `markers` message from the Live view's member rows (live-logic teamView). A marker is sent
+ * as measured only when it is drawn at a reported fix; dead-reckoned ones are estimated.
+ */
+export function markersScene(team, { now, selectedMemberId = null } = {}) {
+  const markers = [];
+  for (const m of team ?? []) {
+    if (!m.position || !isNum(m.position.xKm) || !isNum(m.position.yKm) || !isNum(m.position.altM)) continue;
+    markers.push({
+      id: m.id, label: String(m.name ?? m.id).slice(0, 64),
+      positionKm: [round(m.position.xKm, 4), round(m.position.yKm, 4)], altM: Math.round(m.position.altM),
+      estimated: m.position.estimated === true,
+      ...(m.progress?.lastFixTime ? { fixTime: m.progress.lastFixTime } : {}),
+      selected: m.id === selectedMemberId,
+    });
+    if (markers.length >= LIMITS.markers) break;
+  }
+  return { time: typeof now === 'string' ? now : new Date(now).toISOString(), markers };
+}
+
+// Level sent for each overlay class: the host draws one scale, so the classes are ranked.
+const HAZARD_LEVEL = { avalanche: 1, runout: 0.6, lee: 0.4 };
+
+/**
+ * `hazardCells` message from overlay cells (hazards-logic overlayCells). More cells than one
+ * message may carry are thinned evenly and the basis text says so.
+ */
+export function hazardScene(cells, { cellKm, terrain = null } = {}) {
+  const list = Array.isArray(cells) ? cells : [];
+  const stride = Math.max(1, Math.ceil(list.length / LIMITS.hazardCells));
+  const out = [];
+  for (let i = 0; i < list.length; i += stride) {
+    const c = list[i];
+    const elev = terrain ? terrain.elevationAt(c.x, c.y) : NaN;
+    if (!isNum(c.x) || !isNum(c.y) || !isNum(elev)) continue;
+    const level = c.kind === 'fall' ? Math.min(1, Math.max(0, (c.opacity - 0.3) / 0.6)) : (HAZARD_LEVEL[c.kind] ?? 0.5);
+    out.push([c.x, c.y, elev, level]);
+  }
+  return {
+    kind: 'terrain-geometry', cellSizeKm: isNum(cellKm) && cellKm > 0 ? cellKm : 0.0625,
+    basis: `${HAZARD_BASIS}${stride > 1 ? `; every ${stride}th cell sent` : ''}`.slice(0, 300),
+    cells: out,
+  };
+}
+
+/** Sun for the scenario clock at the peak, as the protocol's `sun` value. */
+export function sunForClock(now, peak) {
+  const ms = Date.parse(now);
+  if (!isNum(ms) || !peak) return null;
+  const s = solarPosition(ms, peak.lat, peak.lon);
+  return { azimuthDeg: round(s.azimuthDeg, 2), elevationDeg: round(s.elevationDeg, 2) };
+}
+
+const toCamera = (pose) => ({
+  positionKm: [round(pose.position.xKm, 4), round(pose.position.yKm, 4)], altM: Math.round(pose.position.altM),
+  targetKm: [round(pose.target.xKm, 4), round(pose.target.yKm, 4)], targetAltM: Math.round(pose.target.altM),
+});
+
+/** The protocol's `camera` value for the opening pose of a route (app/camera.js). */
+export function openingCameraShared(route, peak, terrain = null, aspect = 1.6) {
+  return toCamera(openingCamera(routePolylineKm(route, peak), terrain, { aspect }));
+}
+
+/** Camera readout from the protocol's `camera` value: where it is and which way it looks. */
+export function cameraReadout(camera) {
+  if (!camera || !Array.isArray(camera.positionKm) || !Array.isArray(camera.targetKm)) return null;
+  const dx = camera.targetKm[0] - camera.positionKm[0], dy = camera.targetKm[1] - camera.positionKm[1];
+  const flat = Math.hypot(dx, dy);
+  const bearingDeg = flat < 1e-6 ? 0 : ((Math.atan2(dx, dy) / DEG) % 360 + 360) % 360;
+  return { xKm: camera.positionKm[0], yKm: camera.positionKm[1], altM: camera.altM, bearingDeg };
+}
+
+/**
+ * Sends the scene a 3D host draws: the route when it changes, the team markers when the clock,
+ * the fixes or the selection change, and the hazard cells when the Hazards layer or the route
+ * changes. Nothing is sent unless isDriver() says this page has that job.
+ *   send(type, payload): bridge.send.  teamView / hazardCellsFor: the Live view's own logic.
+ *   loadTerrain(peakId) -> Promise<terrain|null>: only asked for while the Hazards layer is on.
+ *   defer(fn): schedules a run (setTimeout in the browser; tests call it straight away).
+ */
+export function createScenePublisher({ store, send, isDriver, teamView, hazardCellsFor, loadTerrain, defer = (fn) => setTimeout(fn, 40) }) {
+  const last = { route: null, markers: null, hazards: null };
+  let markers = [];
+  let pending = false, stopped = false, hazardToken = 0;
+  let viewCells = null; // cells an open view drew itself; they stand in for the layer's while it is open
+
+  function publishRoute(st) {
+    const payload = routeScene(st.route, st.peak);
+    const key = JSON.stringify(payload);
+    if (key !== last.route && send('route', payload)) last.route = key;
+  }
+
+  function publishMarkers(st) {
+    let team = [];
+    try { team = teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now }); } catch (err) { console.warn('Scene: team positions could not be computed.', err); }
+    const payload = markersScene(team, { now: st.now, selectedMemberId: st.selectedMemberId });
+    markers = payload.markers;
+    const key = JSON.stringify(payload);
+    if (key !== last.markers && send('markers', payload)) last.markers = key;
+  }
+
+  async function publishHazards(st) {
+    const on = Boolean(st.layers?.hazards);
+    const key = `${st.route.id}:${on}`;
+    if (key === last.hazards || viewCells) return;
+    const token = ++hazardToken;
+    let payload = hazardScene([], {}), info = null;
+    if (on) {
+      const terrain = await loadTerrain(st.peak.id);
+      if (stopped || token !== hazardToken) return;
+      if (!terrain) info = { error: `no terrain model could be loaded for ${st.peak.name}, so no geometry-derived cells are sent.` };
+      else {
+        try {
+          const out = hazardCellsFor(terrain, st.route, st.peak);
+          payload = hazardScene(out.cells, { cellKm: out.cellKm, terrain });
+          info = { counts: out.counts, sent: payload.cells.length, cellKm: out.cellKm, basis: payload.basis };
+        } catch (err) {
+          info = { error: `the cells could not be computed (${err?.message ?? err}).` };
+        }
+      }
+    }
+    if (!isDriver() || viewCells) return;
+    if (send('hazardCells', payload)) last.hazards = key;
+    store.set({ hazardScene: info });
+  }
+
+  function run(force) {
+    pending = false;
+    if (stopped || !isDriver()) return;
+    const st = store.get();
+    if (!st.route || !st.peak || !st.scenario || !st.now) return;
+    if (force) { last.route = last.markers = last.hazards = null; }
+    publishRoute(st);
+    publishMarkers(st);
+    publishHazards(st).catch((err) => console.warn('Scene: hazard cells were not sent.', err));
+  }
+
+  const off = store.subscribe((st, prev) => {
+    if (st.route === prev.route && st.now === prev.now && st.scenario === prev.scenario
+      && st.selectedMemberId === prev.selectedMemberId && st.layers === prev.layers) return;
+    if (!pending) { pending = true; defer(() => run(false)); }
+  });
+
+  return {
+    /** Send everything again (this page has just become the one that sends scene data). */
+    refresh() { run(true); },
+    /**
+     * Cells a view drew itself (overlayCells shape), sent in place of the Hazards layer's until
+     * the view closes (null). terrain gives each cell its altitude.
+     */
+    setViewCells(cells, terrain = null) {
+      viewCells = cells;
+      last.hazards = null;
+      if (cells === null) { run(false); return; }
+      if (!isDriver()) return;
+      send('hazardCells', hazardScene(cells, { cellKm: cells[0]?.sizeKm, terrain }));
+    },
+    /** The markers last computed, for matching a host pick to a member. */
+    markers: () => markers,
+    stop() { stopped = true; off(); },
+  };
+}
+
+/** The marker nearest a picked point, when one lies within maxKm of it. */
+export function markerNear(markers, xKm, yKm, maxKm = 0.2) {
+  let best = null, bestD = maxKm;
+  for (const m of markers ?? []) {
+    const d = Math.hypot(m.positionKm[0] - xKm, m.positionKm[1] - yKm);
+    if (d <= bestD) { best = m; bestD = d; }
+  }
+  return best;
+}
+
+const sameCamera = (a, b) => Boolean(a && b) && JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Stand-in for createTerrainView in an embedded page. Same interface, no canvas: the element it
+ * adds is the transparent viewport hole the host's 3D view shows through. Camera and sun set by
+ * a view go to the store (and from there to the host); the camera read back is the store's,
+ * which the host's cameraChanged also writes; a host pick reaches onPick listeners.
+ *   store: the app store.  onHole(element|null): the hole appeared or went away.
+ *   onHazardCells(cells|null): the view drew its own hazard cells, or (null) has closed.
+ *   onPickSource(fn) -> unsubscribe: registers fn for host picks { xKm, yKm, altM }.
+ */
+export function createEmbeddedView(container, { terrain = null, route = null, peak = null } = {}, { store, embed, onHole = () => {}, onPickSource = () => () => {}, onHazardCells = () => {} }) {
+  if (!container) throw new TypeError('createEmbeddedView: container element is required');
+  const doc = container.ownerDocument;
+  const root = doc.createElement('div');
+  root.className = 'tv tv--hole';
+  root.dataset.viewportHole = embed.mode;
+  root.setAttribute('role', 'img');
+  root.setAttribute('aria-label', `The 3D host shows ${peak?.name ?? 'the mountain'} here. This page sends it the route, team markers and hazard cells.`);
+  const note = doc.createElement('p');
+  note.className = 'tv__hole-note';
+  note.textContent = 'Terrain is drawn by the 3D host in this area.';
+  root.append(note);
+  container.append(root);
+  onHole(root);
+
+  const poly = route && peak ? routePolylineKm(route, peak) : [];
+  const pickListeners = new Set();
+  let standing = null; // the camera value last set by "stand here", while the store still holds it
+  const aspect = () => {
+    const r = root.getBoundingClientRect?.();
+    return r && r.width > 0 && r.height > 0 ? r.width / r.height : 1.6;
+  };
+  const offPick = onPickSource((p) => {
+    for (const fn of [...pickListeners]) {
+      try { fn({ type: 'terrain', xKm: p.xKm, yKm: p.yKm, elevM: p.altM, elevRangeM: null, fromHost: true }); } catch (err) { console.warn('pick listener failed', err); }
+    }
+  });
+  const noop = () => {};
+  return {
+    webgl: true, embedded: true, hasTerrain: false,
+    setLayers: noop, setMarkers: noop, setWind: noop, resize: noop,
+    // Cells a view draws itself (the Hazards tab's own selection) go to the host in its place.
+    setHazardCells(cells) { onHazardCells(Array.isArray(cells) ? cells : (cells?.cells ?? [])); },
+    setCamera(opts = {}) {
+      let pose;
+      if (opts.preset === 'standHere') pose = standingCamera(poly, opts.waypointId ?? poly[0]?.id, terrain, { bearingDeg: opts.bearingDeg ?? null });
+      else if (opts.position && opts.target) pose = { position: opts.position, target: opts.target };
+      else pose = openingCamera(poly, terrain, { aspect: aspect() });
+      if (!pose) return;
+      const camera = toCamera(pose);
+      standing = opts.preset === 'standHere' ? camera : null;
+      store.set({ camera });
+    },
+    setSun({ azimuthDeg, elevationDeg } = {}) {
+      if (!isNum(azimuthDeg) || !isNum(elevationDeg)) return;
+      const cur = store.get().sun;
+      const sun = { azimuthDeg: round(azimuthDeg, 2), elevationDeg: round(elevationDeg, 2) };
+      if (!cur || cur.azimuthDeg !== sun.azimuthDeg || cur.elevationDeg !== sun.elevationDeg) store.set({ sun });
+    },
+    flyTo(id) {
+      const w = poly.find((p) => p.id === id);
+      if (!w) return false;
+      // Look at the point from 2.4 km back along the present viewing direction.
+      const cur = cameraReadout(store.get().camera);
+      const b = (cur?.bearingDeg ?? 0) * DEG;
+      store.set({ camera: toCamera({
+        position: { xKm: w.x - Math.sin(b) * 2.2, yKm: w.y - Math.cos(b) * 2.2, altM: w.altM + 1000 },
+        target: { xKm: w.x, yKm: w.y, altM: w.altM },
+      }) });
+      standing = null;
+      return true;
+    },
+    onPick(fn) {
+      if (typeof fn !== 'function') throw new TypeError('onPick needs a function');
+      pickListeners.add(fn);
+      return () => pickListeners.delete(fn);
+    },
+    pickAt: () => null,
+    getCamera() {
+      const st = store.get();
+      const cam = cameraReadout(st.camera);
+      if (!cam) return null;
+      return { mode: sameCamera(st.camera, standing) ? 'look' : 'orbit', ...cam, sun: st.sun ? { ...st.sun } : null, fromHost: true };
+    },
+    routeInView: () => null,
+    setFurniture() {}, // the host draws the picture and knows its own layout
+    dispose() {
+      onHazardCells(null);
+      offPick();
+      pickListeners.clear();
+      onHole(null);
+      root.remove();
+    },
+  };
+}
+
+export { PANELS };

@@ -116,6 +116,8 @@ run('review fixes', async (browser) => {
     await page.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
 
     // ---- off-route fixes ----
+    // The imported fixes below end at 01:00 UTC; the clock is put five minutes after them.
+    await page.evaluate(() => window.__summit.store.set({ now: '2027-05-20T01:05:00.000Z' }));
     await importFor(page, 'climber-a', kml(fix('2027-05-20T00:50:00Z', 27.90, 86.80, 5200), fix('2027-05-20T01:00:00Z', 27.90, 86.80, 5210)));
     const off = await row(page, 'climber-a');
     check('a fix 12 km from the route is called off the route line in text', /Off the route line/i.test(off) && /by 1\d\.\d km/.test(off), off.slice(0, 160));

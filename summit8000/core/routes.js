@@ -13,9 +13,10 @@ export const SUMMIT_TOLERANCE_KM = 1.5;
 
 // Dataset-wide caveats. UI and report code should surface these wherever route data is shown.
 export const FLAGS = Object.freeze([
-  'All route figures come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md and routes_pakistan.md); none was checked at source.',
+  'Route figures come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md and routes_pakistan.md) and were not checked at source, except on a route that carries a "verification" object: that object gives the date and method of the re-check and lists what is still unverified.',
   'Waypoint positions are approximate (positionVerified:false) unless stated; a polyline built from them is a schematic line, not a surveyed track, and must be checked against the terrain model.',
-  'No summit coordinate was checked at source, so coordsVerified and positionVerified are false for every peak and waypoint. K2, Nanga Parbat, Gasherbrum I, Gasherbrum II and Broad Peak positions come from search extracts (route flag "summit-coords-sourced-extract"); the other nine are recalled values.',
+  'A summit position counts as checked only where the peak has coordsVerified:true; its coordsBasis then says which page it was read on, previousCoords (where present) keeps the value a supported correction replaced and demSummit records how far the terrain model\'s nearest high point lies from it. Where coordsVerified is false the position is a recalled value, a search extract, or a value read on one page that the checked research did not set verified, as coordsBasis states; a terrain high point is recorded in demSummit and never used as the position. Waypoint positions are unverified unless positionVerified is true.',
+  'utcOffsetMinutes on a route is the civil time offset used to display local times for that route. It is a fixed offset, not a time-zone rule; a route without it has no stated offset and callers must say which offset they assumed.',
   'The first waypoint is the base camp unless the route carries a flag starting "start-above-basecamp:<waypointId>", used where no base-camp altitude is sourced: no waypoint may carry an invented altitude.',
   'Hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a probability or a measured value.',
   'null means no sourced value. An empty hazards list means not sourced, not hazard-free.',
@@ -23,6 +24,8 @@ export const FLAGS = Object.freeze([
   '2026-season items are recorded only as flags marked unverified.',
   'This dataset supports planning, briefing and review. It carries no go/no-go judgement.',
 ]);
+
+export const UTC_OFFSET_MINUTES_RANGE = Object.freeze({ min: -720, max: 840 });
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -66,6 +69,20 @@ export function validatePeaks(peaks) {
     if (!Array.isArray(p.countries) || p.countries.length === 0 || !p.countries.every(isStr)) errors.push(`${path}.countries: expected non-empty array of strings`);
     if (typeof p.coordsVerified !== 'boolean') errors.push(`${path}.coordsVerified: expected boolean`);
     if (!Array.isArray(p.routes) || !p.routes.every(isKebab)) errors.push(`${path}.routes: expected array of kebab-case route ids`);
+    // Optional provenance of the summit position.
+    if (p.coordsBasis !== undefined && !isStr(p.coordsBasis)) errors.push(`${path}.coordsBasis: expected non-empty string when present`);
+    if (p.previousCoords !== undefined) {
+      if (!isObj(p.previousCoords)) errors.push(`${path}.previousCoords: expected {lat,lon} when present`);
+      else checkLatLon(p.previousCoords, `${path}.previousCoords`, errors);
+    }
+    if (p.demSummit !== undefined) {
+      const d = p.demSummit;
+      if (!isObj(d)) errors.push(`${path}.demSummit: expected an object when present`);
+      else {
+        if (!isNum(d.elevM) || d.elevM < 0 || d.elevM > 9000) errors.push(`${path}.demSummit.elevM: expected number in [0,9000]`);
+        if (!isNum(d.offsetM) || d.offsetM < 0) errors.push(`${path}.demSummit.offsetM: expected number >= 0`);
+      }
+    }
   });
   return errors;
 }
@@ -150,7 +167,33 @@ export function validateRoute(route) {
   if (!isObj(route.oxygen) || !isStrOrNull(route.oxygen.typicalUse)) errors.push('oxygen.typicalUse: expected string or null');
   if (!Array.isArray(route.sources) || !route.sources.every((u) => typeof u === 'string' && /^https?:\/\//.test(u))) errors.push('sources: expected an array of http(s) URLs');
   if (!Array.isArray(route.flags) || !route.flags.every(isStr)) errors.push('flags: expected an array of non-empty strings');
+
+  // Optional. UTC-12:00 to UTC+14:00 covers every civil offset in use.
+  const off = route.utcOffsetMinutes;
+  if (off !== undefined && !(Number.isInteger(off) && off >= UTC_OFFSET_MINUTES_RANGE.min && off <= UTC_OFFSET_MINUTES_RANGE.max)) {
+    errors.push(`utcOffsetMinutes: expected an integer in [${UTC_OFFSET_MINUTES_RANGE.min},${UTC_OFFSET_MINUTES_RANGE.max}] when present`);
+  }
+  // Optional record of a source re-check. Extra keys are allowed; the known ones are typed.
+  const v = route.verification;
+  if (v !== undefined) {
+    if (!isObj(v)) errors.push('verification: expected an object when present');
+    else {
+      if (v.date !== undefined && !(typeof v.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.date))) errors.push('verification.date: expected YYYY-MM-DD');
+      for (const k of ['method', 'notes']) {
+        if (v[k] !== undefined && !isStr(v[k])) errors.push(`verification.${k}: expected non-empty string`);
+      }
+      if (v.stillUnverified !== undefined && !(Array.isArray(v.stillUnverified) && v.stillUnverified.every(isStr))) {
+        errors.push('verification.stillUnverified: expected an array of non-empty strings');
+      }
+    }
+  }
   return errors;
+}
+
+/** The route's stated UTC offset in minutes, or null when the route does not state one. */
+export function routeUtcOffsetMinutes(route) {
+  const off = route?.utcOffsetMinutes;
+  return Number.isInteger(off) && off >= UTC_OFFSET_MINUTES_RANGE.min && off <= UTC_OFFSET_MINUTES_RANGE.max ? off : null;
 }
 
 /** Local km offset of (lat, lon) from origin (lat0, lon0): x east, y north. */

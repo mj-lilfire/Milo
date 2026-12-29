@@ -157,3 +157,5 @@
 .live-member__msg { font-size: 13px; overflow-wrap: anywhere; }
 .live__hazard-note { padding: 2px 0 6px 10px; border-left: 3px solid var(--alert); font-size: 12.5px; color: var(--text); }
 
+
+.live__attribution { font-size: 12px; white-space: nowrap; }

@@ -4,11 +4,18 @@
 // This module describes conditions. It never issues a go/no-go verdict.
 
 export const DEFAULT_BASE_URL = 'https://api.open-meteo.com/v1/forecast';
-// WS s1 inference: summit-level values should come from pressure levels bracketing 7000-8850 m.
-export const DEFAULT_PRESSURE_LEVELS_HPA = [300, 350, 400, 500];
-// Model identifiers are from memory of the Open-Meteo docs, not confirmed (see FLAGS).
+// 250-500 hPa bracket 7000-8850 m (WS s1 inference); 600 and 700 hPa are added so base camps below about
+// 5,300 m are interpolated rather than left null. All six are documented forecast-API levels; 350 hPa is not.
+export const DEFAULT_PRESSURE_LEVELS_HPA = [250, 300, 400, 500, 600, 700];
+// Identifiers as read from the Open-Meteo docs model selector on 2026-12-29 (see FLAGS); not tested live.
 // WS s1: Open-Meteo's ECMWF IFS 9 km product has no pressure levels, so the 0.25 degree model is used.
-export const DEFAULT_MODELS = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'];
+export const DEFAULT_MODELS = ['ecmwf_ifs025', 'ncep_gfs_seamless', 'dwd_icon_seamless'];
+// Not requested by default: AIFS is 6-hourly at source and only interpolated to hourly.
+export const OPTIONAL_MODELS = ['ecmwf_aifs025_single'];
+// Identifiers this module sent before 2026-12-29, as they appear in stored series. parseOpenMeteo keeps
+// whatever key the data carries; use canonicalModelId to compare or label old and new data together.
+export const LEGACY_MODEL_IDS = Object.freeze({ gfs_seamless: 'ncep_gfs_seamless', icon_seamless: 'dwd_icon_seamless' });
+export const canonicalModelId = (id) => (Object.hasOwn(LEGACY_MODEL_IDS, id) ? LEGACY_MODEL_IDS[id] : id);
 export const SURFACE_VARIABLES = [
   'temperature_2m', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m',
   'surface_pressure', 'pressure_msl', 'precipitation', 'snowfall', 'cloud_cover', 'freezing_level_height',
@@ -23,28 +30,30 @@ const LEVEL_FIELDS = ['windKmh', 'windDirDeg', 'tempC', 'geopotentialM'];
 
 export const CANDIDATE_LABEL = 'candidate window';
 
-// WS s1 (Open-Meteo, ECMWF, GFS) and s2 (ERA5). Wording is from search-result extracts, not the licence pages.
+// Open-Meteo and ECMWF entries were read on their terms/licence pages on 2026-12-29. The GFS and ERA5 entries
+// are still from search-result extracts, so `verified` stays false for the set.
 export const LICENCE_NOTES = Object.freeze({
   verified: false,
   openMeteoHostedApi: 'Free hosted API: non-commercial use only, no service guarantee. Stated caps: under 10,000 calls/day, 5,000/hour, 600/minute, applied per IP address and application.',
-  openMeteoData: 'Data licensed CC BY 4.0 (attribution required).',
+  openMeteoData: "Data licensed CC BY 4.0. A link must be shown next to any place the data is displayed, for example 'Weather data by Open-Meteo.com' linking to https://open-meteo.com/.",
   openMeteoSelfHosted: 'Server source is AGPLv3 and can be self-hosted; pass baseUrl to buildForecastUrl to use a self-hosted instance.',
-  ecmwfOpenData: 'ECMWF open data (IFS and AIFS, 0.25 degree): CC-BY-4.0 plus the ECMWF Terms of Use; redistribution and commercial use allowed with attribution.',
+  ecmwfOpenData: 'ECMWF open data (IFS at 0.25 and, since 20 October 2026, 0.1 degree; AIFS at 0.25 degree): CC-BY-4.0 plus the ECMWF Terms of Use; redistribution and commercial use allowed with attribution. Portal keeps only the most recent 12 runs (about 2-3 days).',
   gfs: 'NOAA GFS: freely distributed via NOMADS and the AWS open-data registry. US-government public-domain status was not confirmed by any retrieved source.',
   era5: 'ERA5: described in an ECMWF/C3S metadata record as "CC BY (only attribution requested)"; exact wording on the CDS dataset page was not read. CDS needs a free account and API key.',
   note: 'Re-check every term on the primary licence page before sharing or selling anything built on these feeds.',
 });
 
 export const FLAGS = Object.freeze([
-  'Open-Meteo request parameters and response shape are written from memory and were not checked against the live API (host unreachable when this was built).',
-  'Open-Meteo model identifiers (ecmwf_ifs025, gfs_seamless, icon_seamless) are from memory and unverified.',
+  'Open-Meteo request parameters (latitude, longitude, elevation, hourly, models, forecast_days 0-16, wind_speed_unit, temperature_unit, timezone) and the pressure-level variable names were checked against the documentation pages on 2026-12-29. The response shape was still not checked against a live request.',
+  'Open-Meteo model identifiers read from the docs model selector on 2026-12-29: ecmwf_ifs025, ecmwf_aifs025_single, ncep_gfs_seamless, dwd_icon_seamless. The older gfs_seamless and icon_seamless no longer appear in the docs; whether the API still accepts them was not tested.',
   'The per-model key suffix convention (<variable>_<model>) in multi-model responses is from memory and unverified.',
-  'ECMWF open data lists 500/400/300/250 hPa but not 350 hPa (WS s1), so 350 hPa is expected to be null for ECMWF models; which levels each model serves through Open-Meteo was not confirmed.',
+  '350 hPa is not a documented level of the Open-Meteo forecast API (levels: 1000...500, 400, 300, 250...30) or of ECMWF open data; it is listed only on the GFS API page. Whether requesting an unlisted level returns nulls or an error was not tested.',
+  "ECMWF models reach Open-Meteo as 3-hourly data (6-hourly after 144 h; AIFS 6-hourly throughout) and are interpolated to hourly, so short wind peaks can be smoothed. ECMWF's 06 and 18 UTC open-data runs stop at 144 h.",
   'Values at altitude are free-air estimates interpolated between pressure levels. Ridge-crest speed-up and lee effects mean real gusts can exceed them (WS s6).',
   'Global models at about 0.25 degree cannot represent an 8000 m summit; local wind, convection and snowfall amounts are not reliably captured (WS s6).',
   'No authoritative go/no-go wind threshold exists (WS s4 gaps). The window threshold is a user input and windows are candidates only.',
   'Each window carries modelAgreement: how closely the models agree with each other, from AGREEMENT_HEURISTIC (a design assumption with no source). It is not confidence that the window will occur: models that agree can all be wrong at an 8000 m summit, and a season is recorded where forecasts suggested a long window and the winds won (WS s5, s6).',
-  'Lead time is measured from referenceTimeMs when given, otherwise from the first timestamp of the series; the model run time is not read from the response.',
+  'Lead time is measured from the reference time the caller supplies (the model run time or the current time), otherwise from the first timestamp of the series; the model run time is not read from the response.',
   'Units: wind and temperature are converted from the units the response declares; a missing unit is assumed to be the one buildForecastUrl requests and is flagged; an unrecognised wind or temperature unit is stored as null and flagged.',
   'West pressure equation constants are as quoted in PM s1 (unverified at source); its inverse is marked [my calculation] there. West was fitted to low-latitude atmospheres and is not validated for the Karakoram.',
   'ERA5 CSV parsing is a stub: the notes do not describe the Copernicus point time-series CSV columns.',
@@ -88,7 +97,7 @@ export function buildForecastUrl({
   else if (isNum(elevationM)) p.push(`elevation=${elevationM}`);
   p.push(`hourly=${hourly.join(',')}`);
   if (models && models.length) p.push(`models=${models.join(',')}`);
-  // 16-day upper bound is from memory, unverified.
+  // forecast_days is documented as Integer (0-16), default 7.
   p.push(`forecast_days=${Math.min(16, Math.max(1, Math.round(days)))}`);
   p.push('wind_speed_unit=kmh', 'temperature_unit=celsius', 'timezone=GMT');
   return `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}${p.join('&')}`;
@@ -344,7 +353,7 @@ export function modelAgreement(perModelValues, threshold) {
 // Describes how well the models agree with each other over a window. This is deliberately not called
 // confidence: it says nothing about whether the models are right. 'higher' needs headroom under the
 // threshold as well as agreement, so models clustered just below the line never read as 'higher'.
-function describeAgreement({ minModels, maxSpread, minAgreement, leadHours, leadMeasuredFrom, threshold, headroom, extrapolated, kind }) {
+function describeAgreement({ minModels, maxSpread, minAgreement, leadHours, leadMeasuredFrom, leadReference, threshold, headroom, extrapolated, kind }) {
   const H = AGREEMENT_HEURISTIC;
   const sf = threshold > 0 && isNum(maxSpread) ? maxSpread / threshold : null;
   const hf = threshold > 0 && isNum(headroom) ? headroom / threshold : null;
@@ -352,6 +361,7 @@ function describeAgreement({ minModels, maxSpread, minAgreement, leadHours, lead
     minModels, maxSpreadKmh: isNum(maxSpread) ? maxSpread : null, spreadFraction: sf, minAgreement,
     headroomKmh: isNum(headroom) ? headroom : null, headroomFraction: hf,
     leadHours: kind === 'reanalysis' ? null : leadHours, leadMeasuredFrom: kind === 'reanalysis' ? null : leadMeasuredFrom,
+    leadReference: kind === 'reanalysis' ? null : leadReference,
     extrapolated,
   };
   const base = { components, notConfidenceInOutcome: true, verified: false };
@@ -393,9 +403,10 @@ function describeAgreement({ minModels, maxSpread, minAgreement, leadHours, lead
 // A step with no data from any model ends a period, as does an irregular time gap.
 // hours = time from first to last qualifying sample, so one isolated sample counts as 0 h.
 // referenceTimeMs: the time lead is measured from (model run or "now"); defaults to the first timestamp.
+// referenceLabel: optional plain-language name for that time (e.g. 'now', 'the model run time') used in reasons.
 // Each window's modelAgreement describes agreement between models, not confidence in the outcome; for a
 // reanalysis replay (meta.kind 'reanalysis') it carries no level and no lead time.
-export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion = 'all', referenceTimeMs } = {}) {
+export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion = 'all', referenceTimeMs, referenceLabel } = {}) {
   if (!isNum(maxWindKmh) || maxWindKmh < 0) throw new TypeError('findWindows: maxWindKmh is a required user input (no authoritative threshold exists)');
   if (!isNum(minHours) || minHours < 0) throw new TypeError('findWindows: minHours must be >= 0');
   if (criterion !== 'all' && criterion !== 'median') throw new TypeError("findWindows: criterion must be 'all' or 'median'");
@@ -411,7 +422,10 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
   const timesMs = s.timesMs || s.times.map((t) => toMs(t));
   const kind = s.meta?.kind === 'reanalysis' ? 'reanalysis' : 'forecast';
   const leadFrom = isNum(referenceTimeMs) ? referenceTimeMs : timesMs[0];
-  const leadMeasuredFrom = isNum(referenceTimeMs) ? 'referenceTimeMs' : 'the first timestamp of the series';
+  // Plain language: this string is shown to users inside reasons. leadReference is the machine-readable form.
+  const leadReference = isNum(referenceTimeMs) ? 'supplied' : 'series-start';
+  const leadMeasuredFrom = leadReference === 'series-start' ? 'the first timestamp of the series'
+    : (typeof referenceLabel === 'string' && referenceLabel.trim() ? referenceLabel.trim() : 'the reference time supplied');
   const stats = ensembleStats(wind);
   const agree = modelAgreement(wind, maxWindKmh);
   const steps = [];
@@ -442,7 +456,7 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
       windKmh: { min: Math.min(...pick(stats.min)), max: maxWind, medianMax: Math.max(...pick(stats.median)) },
       headroomKmh: headroom,
       maxSpreadKmh: maxSpread, minModels, minAgreement, leadHours,
-      modelAgreement: describeAgreement({ minModels, maxSpread, minAgreement, leadHours, leadMeasuredFrom, threshold: maxWindKmh, headroom, extrapolated, kind }),
+      modelAgreement: describeAgreement({ minModels, maxSpread, minAgreement, leadHours, leadMeasuredFrom, leadReference, threshold: maxWindKmh, headroom, extrapolated, kind }),
     });
   };
   for (let i = 0; i < n; i++) {
@@ -577,8 +591,8 @@ export function makeReplaySeries({ times, levels, model = 'era5', source = 'era5
   };
 }
 
-// Adapter stub. WS s2 says the CDS ERA5 pressure-level point time-series product exists but does not describe
-// its CSV columns, so no parser is written from guesswork. Decode the file elsewhere and call makeReplaySeries.
+// Adapter stub. WS s2 says the CDS ERA5 pressure-level point time-series product exists but neither it nor the
+// verified technical notes (checked 2026-12-29) describe its CSV columns, so no parser is written from guesswork. Decode the file elsewhere and call makeReplaySeries.
 export function parseCdsTimeseriesCsv() {
   throw new Error('not implemented: Copernicus CDS point time-series CSV columns are not documented in the research notes');
 }

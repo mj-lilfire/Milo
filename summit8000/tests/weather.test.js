@@ -25,17 +25,18 @@ test('fixtures declare themselves synthetic', () => {
 test('buildForecastUrl: variables, models, elevation, self-hosted base', () => {
   const url = W.buildForecastUrl({ lat: 27.9881, lon: 86.925, elevationM: 8849, days: 5 });
   assert.ok(url.startsWith('https://api.open-meteo.com/v1/forecast?'));
-  for (const hpa of [300, 350, 400, 500]) {
+  for (const hpa of [250, 300, 400, 500, 600, 700]) {
     for (const v of ['wind_speed', 'wind_direction', 'temperature', 'geopotential_height']) {
       assert.ok(url.includes(`${v}_${hpa}hPa`), `${v}_${hpa}hPa`);
     }
   }
   assert.ok(url.includes('temperature_2m') && url.includes('surface_pressure'));
   assert.ok(url.includes('latitude=27.9881&longitude=86.925&elevation=8849'));
-  assert.ok(url.includes('models=ecmwf_ifs025,gfs_seamless,icon_seamless'));
+  assert.ok(url.includes('models=ecmwf_ifs025,ncep_gfs_seamless,dwd_icon_seamless'));
+  assert.ok(!url.includes('350hPa'), '350 hPa is not a documented forecast-API level');
   assert.ok(url.includes('forecast_days=5') && url.includes('wind_speed_unit=kmh') && url.includes('timezone=GMT'));
 
-  const self = W.buildForecastUrl({ lat: 1, lon: 2, baseUrl: 'http://localhost:8080/v1/forecast', models: ['gfs_seamless'], pressureLevelsHpa: [300] });
+  const self = W.buildForecastUrl({ lat: 1, lon: 2, baseUrl: 'http://localhost:8080/v1/forecast', models: ['ncep_gfs_seamless'], pressureLevelsHpa: [300] });
   assert.ok(self.startsWith('http://localhost:8080/v1/forecast?latitude=1&longitude=2&hourly='));
   assert.ok(!self.includes('elevation=') && !self.includes('400hPa'));
   assert.ok(W.buildForecastUrl({ lat: 1, lon: 2, elevationM: NaN }).includes('elevation=nan'));
@@ -63,18 +64,18 @@ test('fetchForecast needs an injected fetch and parses its result', async () => 
 
 test('parseOpenMeteo: multi-model response', () => {
   const s = W.parseOpenMeteo(fixture('openmeteo-multi-model.json'));
-  assert.deepEqual(Object.keys(s.models).sort(), ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless']);
+  assert.deepEqual(Object.keys(s.models).sort(), ['dwd_icon_seamless', 'ecmwf_ifs025', 'ncep_gfs_seamless']);
   assert.equal(s.times.length, 24);
   assert.equal(s.times[0], '2026-05-18T00:00:00.000Z');
   assert.equal(s.timesMs[1] - s.timesMs[0], 3.6e6);
-  const g = s.models.gfs_seamless.levels[300];
+  const g = s.models.ncep_gfs_seamless.levels[300];
   assert.equal(g.windKmh[0], 74);
   assert.equal(g.windKmh[10], null);
   assert.equal(g.geopotentialM[0], 9608);
   assert.equal(g.windDirDeg[0], 274);
   // level present in the response but entirely null
   assert.ok(s.models.ecmwf_ifs025.levels[350].windKmh.every((v) => v === null));
-  assert.equal(s.models.icon_seamless.surface.surface_pressure.length, 24);
+  assert.equal(s.models.dwd_icon_seamless.surface.surface_pressure.length, 24);
   assert.equal(s.meta.responseElevationM, 8849);
   assert.equal(s.meta.verifiedShape, false);
 });
@@ -127,9 +128,9 @@ test('atAltitude: skips null levels and limits extrapolation', () => {
   // ECMWF has no 350 hPa data, so it must bracket with 400 and 300
   assert.deepEqual(a.models.ecmwf_ifs025.bracketHpa[0], { lower: 400, upper: 300 });
   near(a.models.ecmwf_ifs025.windKmh[0], 49 + 21 * ((8849 - 7550) / 2050), 1e-9);
-  assert.deepEqual(a.models.gfs_seamless.bracketHpa[0], { lower: 350, upper: 300 });
-  assert.equal(a.models.gfs_seamless.windKmh[10], null);
-  assert.ok(a.models.gfs_seamless.pressureHpa[0] > 300 && a.models.gfs_seamless.pressureHpa[0] < 350);
+  assert.deepEqual(a.models.ncep_gfs_seamless.bracketHpa[0], { lower: 350, upper: 300 });
+  assert.equal(a.models.ncep_gfs_seamless.windKmh[10], null);
+  assert.ok(a.models.ncep_gfs_seamless.pressureHpa[0] > 300 && a.models.ncep_gfs_seamless.pressureHpa[0] < 350);
 
   const single = W.parseOpenMeteo(fixture('openmeteo-single-model.json'));
   const up = W.atAltitude(single, 9800); // 200 m above the top level
@@ -256,7 +257,14 @@ test('findWindows: model agreement never reads higher without headroom', () => {
   const late = W.findWindows(s, { maxWindKmh: 30, referenceTimeMs: s.timesMs[0] - 100 * 3.6e6 }).windows[0];
   assert.equal(late.leadHours, 100);
   assert.equal(late.modelAgreement.level, 'moderate');
-  assert.equal(late.modelAgreement.components.leadMeasuredFrom, 'referenceTimeMs');
+  assert.equal(late.modelAgreement.components.leadReference, 'supplied');
+  assert.equal(late.modelAgreement.components.leadMeasuredFrom, 'the reference time supplied');
+  // no code identifier leaks into user-facing text
+  assert.ok(late.modelAgreement.reasons.some((x) => /after the reference time supplied/.test(x)));
+  assert.ok(!JSON.stringify(late.modelAgreement).includes('referenceTimeMs'));
+  assert.ok(!W.FLAGS.some((f) => /referenceTimeMs/.test(f)));
+  const named = W.findWindows(s, { maxWindKmh: 30, referenceTimeMs: s.timesMs[0] - 100 * 3.6e6, referenceLabel: 'now' }).windows[0];
+  assert.ok(named.modelAgreement.reasons.some((x) => /after now$/.test(x)));
   assert.match(W.findWindows(s, { maxWindKmh: 30 }).windows[0].modelAgreement.components.leadMeasuredFrom, /first timestamp/);
   assert.throws(() => W.findWindows(s, { maxWindKmh: 30, referenceTimeMs: 'now' }), TypeError);
 });
@@ -431,4 +439,56 @@ test('findWindows: reanalysis replay is not scored by forecast lead time', () =>
   const fc = W.findWindows({ ...s, meta: { ...s.meta, kind: 'forecast' } }, { maxWindKmh: 30, altM: 8500 }).windows[0];
   assert.equal(fc.leadHours, 150);
   assert.equal(fc.modelAgreement.level, 'low');
+});
+
+test('default request: documented levels and current model identifiers', () => {
+  assert.deepEqual(W.DEFAULT_PRESSURE_LEVELS_HPA, [250, 300, 400, 500, 600, 700]);
+  assert.deepEqual(W.DEFAULT_MODELS, ['ecmwf_ifs025', 'ncep_gfs_seamless', 'dwd_icon_seamless']);
+  assert.deepEqual(W.OPTIONAL_MODELS, ['ecmwf_aifs025_single']);
+  const url = W.buildForecastUrl({ lat: 28, lon: 87, models: [...W.DEFAULT_MODELS, ...W.OPTIONAL_MODELS] });
+  assert.ok(url.includes('dwd_icon_seamless,ecmwf_aifs025_single'));
+  assert.ok(W.FLAGS.some((f) => /ncep_gfs_seamless/.test(f) && /not tested/.test(f)));
+  assert.ok(W.FLAGS.some((f) => /350 hPa is not a documented level/.test(f)));
+  assert.ok(W.FLAGS.some((f) => /interpolated to hourly/.test(f)));
+  assert.match(W.LICENCE_NOTES.openMeteoData, /link must be shown/);
+  assert.match(W.LICENCE_NOTES.ecmwfOpenData, /12 runs/);
+  for (const f of ['openmeteo-multi-model.json', 'openmeteo-single-model.json']) {
+    assert.match(fixture(f)._note, /documentation pages/);
+    assert.match(fixture(f)._note, /NOT checked against a live response/);
+  }
+});
+
+test('600 and 700 hPa give interpolated values at base-camp heights', () => {
+  const s = W.parseOpenMeteo(fixture('openmeteo-multi-model.json'));
+  for (const altM of [5300, 4500, 3600]) {
+    const a = W.atAltitude(s, altM);
+    for (const name of W.DEFAULT_MODELS) {
+      const m = a.models[name];
+      assert.ok(Number.isFinite(m.tempC[0]) && Number.isFinite(m.pressureHpa[0]), `${name} at ${altM} m`);
+      assert.equal(m.extrapolated[0], false);
+    }
+  }
+  assert.deepEqual(W.atAltitude(s, 5300).models.ecmwf_ifs025.bracketHpa[0], { lower: 600, upper: 500 });
+  // without the two lower levels the same height is out of reach
+  const upper = { ...s, models: Object.fromEntries(Object.entries(s.models).map(([k, m]) => [k, {
+    ...m, levels: Object.fromEntries(Object.entries(m.levels).filter(([hpa]) => Number(hpa) <= 500)),
+  }])) };
+  assert.equal(W.atAltitude(upper, 5300).models.ecmwf_ifs025.tempC[0], null);
+});
+
+test('parseOpenMeteo still reads stored data keyed by the old model identifiers', () => {
+  const stored = { hourly: {
+    time: ['2026-05-18T00:00', '2026-05-18T01:00'],
+    wind_speed_300hPa_gfs_seamless: [70, 72], geopotential_height_300hPa_gfs_seamless: [9600, 9600],
+    wind_speed_400hPa_gfs_seamless: [50, 52], geopotential_height_400hPa_gfs_seamless: [7600, 7600],
+    wind_speed_350hPa_icon_seamless: [60, 61], geopotential_height_350hPa_icon_seamless: [8500, 8500],
+    wind_speed_300hPa_icon_seamless: [68, 69], geopotential_height_300hPa_icon_seamless: [9590, 9590],
+  } };
+  const s = W.parseOpenMeteo(stored);
+  assert.deepEqual(Object.keys(s.models).sort(), ['gfs_seamless', 'icon_seamless']);
+  assert.equal(s.models.icon_seamless.levels[350].windKmh[1], 61);
+  near(W.atAltitude(s, 8600).models.gfs_seamless.windKmh[0], 60);
+  assert.equal(W.canonicalModelId('gfs_seamless'), 'ncep_gfs_seamless');
+  assert.equal(W.canonicalModelId('icon_seamless'), 'dwd_icon_seamless');
+  assert.equal(W.canonicalModelId('ecmwf_ifs025'), 'ecmwf_ifs025');
 });

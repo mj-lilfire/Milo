@@ -4,18 +4,16 @@
 // states a verdict.
 
 import {
-  el, clear, chip, sampleChip, barRow, bandChart, limitsDetails,
+  el, clear, fill, chip, sampleChip, barRow, bandChart, limitsDetails,
   fmtNum, fmtRange, fmtClock, fmtDate, fmtDayNear, fmtDuration, NO_VALUE, MINUS,
 } from '../ui.js';
 import * as L from './live-logic.js';
-import { corridorPoints, classesOf, overlayCells } from './hazards-logic.js';
+import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER } from './hazards-logic.js';
 
 const MIN_MS = 60000;
 const HOUR_MS = 3600000;
 const CSS_ID = 'live-view-css';
 const LAYER_BUTTONS = [['route', 'Route'], ['tracks', 'Tracks'], ['hazards', 'Hazards'], ['wind', 'Wind'], ['camps', 'Camps']];
-// The Hazards layer shows the same geometry-derived classes as the Hazards tab's defaults.
-const HAZARD_LAYER = { halfWidthKm: 0.45, grid: 512, windFromDeg: 270, enabled: { avalanche: true, runout: true, fall: false, lee: false } };
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 
 let m = null; // everything belonging to the mounted instance
@@ -56,7 +54,11 @@ function mount(container, ctx) {
   // ----- left rail -----
   const teamHead = el('span', { class: 'live__h-note' });
   const teamList = el('ul', { class: 'live-team' });
-  const importBox = buildImport();
+  // Docked panels are separate pages that share only the protocol's keys, so fixes imported in
+  // one would not reach the others: the import is offered where one page holds the whole screen.
+  const importBox = ctx.embed?.mode === 'panel'
+    ? el('p', { class: 'live__small' }, 'Tracker import is not offered in docked panels: each panel is its own page and imported fixes would not reach the others. Use the overlay layout or the standalone page.')
+    : buildImport();
   const sourceText = el('p', { class: 'live__small' });
   const rail = el('aside', { class: 'live__rail', 'aria-label': 'Team' },
     el('div', { class: 'live__block live__block--head' }, heading(`Team \u00b7 ${scenario.team.length} tracked`), teamHead),
@@ -80,7 +82,8 @@ function mount(container, ctx) {
       },
     }, text)));
   const hazardNote = el('p', { class: 'live__hazard-note', role: 'status', hidden: true });
-  const map = el('div', { class: 'live__map' }, mapHost, layerBar);
+  const inPanel = ctx.embed?.mode === 'panel';
+  const map = el('div', { class: 'live__map' }, mapHost, inPanel ? null : layerBar);
 
   // ----- right panel -----
   const turnBox = el('div', { class: 'live__dyn' });
@@ -117,6 +120,7 @@ function mount(container, ctx) {
     type: 'button', class: 'btn', 'aria-label': name, onClick: () => setClock(Date.parse(store.get().now) + minutes * MIN_MS),
   }, text);
   const band = el('section', { class: 'live__band', 'aria-label': 'Summit wind and scenario clock' },
+    inPanel ? layerBar : null, // a docked band has no map above it to carry the layer buttons
     hazardNote, // directly under the map, so it never covers a label on it
     el('div', { class: 'live__band-head' },
       bandHead, bandChips,
@@ -148,7 +152,7 @@ function mount(container, ctx) {
   m.unsub.push(store.subscribe((st, prev) => {
     if (!m || !m.alive) return;
     if (st.route !== prev.route) return; // the shell remounts the view on a route change
-    if (st.layers !== prev.layers) renderLayers(st);
+    if (st.layers !== prev.layers || st.hazardScene !== prev.hazardScene) renderLayers(st);
     if (st.now !== prev.now || st.scenario !== prev.scenario || st.selectedMemberId !== prev.selectedMemberId
       || st.weatherSeries !== prev.weatherSeries || st.thresholdKmh !== prev.thresholdKmh || st.layers !== prev.layers) schedule();
   }));
@@ -207,21 +211,22 @@ function renderHazardLayer(st) {
   const btn = m.layerBar.querySelector('[data-layer="hazards"]');
   m.hazardNote.hidden = !on;
   if (!on) return;
+  if (m.ctx.embed?.embedded) {
+    // The 3D host draws the cells; the shell computes and sends them and reports here.
+    const info = st.hazardScene;
+    const tail = 'It cannot see seracs, crevasses, snowpack or current conditions. Classes and limits are on the Hazards tab of the full page.';
+    m.hazardNote.textContent = info?.error ? `Hazards layer: ${info.error}`
+      : info?.counts ? `Hazards layer, from terrain geometry only: ${fmtNum(info.sent)} cells sent to the 3D host (avalanche slope band ${fmtNum(info.counts.avalanche)}, runout exposure ${fmtNum(info.counts.runout)}) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of the schematic route line. ${tail}`
+        : `Hazards layer: geometry-derived cells are computed and sent to the 3D host by the page that sends scene data. ${tail}`;
+    return;
+  }
   if (!st.terrain || !m.view) {
     m.hazardNote.textContent = `Hazards layer: no terrain model for ${st.peak.name}, so no geometry-derived overlay can be drawn. Documented section hazards are on the Hazards tab.`;
     return;
   }
   if (!m.hazardCells) {
     try {
-      const H = m.core.hazard, t = st.terrain;
-      const cellKm = (t.x1Km - t.x0Km) / HAZARD_LAYER.grid;
-      const poly = m.core.routes.routePolylineKm(st.route, st.peak);
-      const pts = corridorPoints(poly, {
-        halfWidthKm: HAZARD_LAYER.halfWidthKm, cellKm, originX: t.x0Km, originY: t.y0Km,
-        bounds: { x0: t.x0Km, x1: t.x1Km, y0: t.y0Km, y1: t.y1Km },
-      });
-      const samples = pts.map((p) => ({ x: p.x, y: p.y, classes: classesOf(H.terrainHazardAt(t, p.x, p.y, { windFromDeg: HAZARD_LAYER.windFromDeg })) }));
-      m.hazardCells = overlayCells(samples, HAZARD_LAYER.enabled, cellKm);
+      m.hazardCells = routeHazardCells(m.core.hazard, st.terrain, m.core.routes.routePolylineKm(st.route, st.peak));
       m.view.setHazardCells(m.hazardCells.cells);
     } catch (err) {
       console.warn('Live view: hazard overlay not computed.', err);
@@ -257,7 +262,7 @@ function render() {
     team = L.teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now });
   } catch (err) {
     console.warn('Live view: team state could not be computed.', err);
-    clear(m.teamList).append(el('li', { class: 'live__empty', role: 'alert' }, `Team state could not be computed: ${err?.message ?? err}`));
+    fill(m.teamList, el('li', { class: 'live__empty', role: 'alert' }, `Team state could not be computed: ${err?.message ?? err}`));
   }
   const bands = bandsFor(st);
   const rows = bands ? bands.rows.map((r) => ({ ...r, now: r.band ? L.forecastRow(r.band, nowMs) : null })) : [];
@@ -331,6 +336,10 @@ function memberRow(st, v, off) {
   if (v.progress.hasFix) {
     fixBits.push(el('span', {}, `Last fix ${m.clockAt(v.progress.lastFixTime)}, ${L.fmtAge(v.fixAgeMinutes)} before the clock`));
     if (v.stale) fixBits.push(chip(`Stale \u00b7 over ${v.progress.staleAfterMinutes} min`, { tone: 'alert', title: 'The last valid fix is older than the stale threshold, a tool convention.' }));
+    if (v.position?.note) {
+      // core/tracking no longer dead-reckons from a stale fix: the marker stays where the fix was.
+      fixBits.push(el('span', { class: 'live-member__held' }, `Marker stays at the last fix; ${v.position.note.replace(/^.*?: /, '')}.`));
+    }
     if (v.position?.estimated) {
       fixBits.push(chip(`Est. position \u00b1${fmtNum(v.position.uncertaintyKm, 2)} km${v.position.capped ? ' \u00b7 capped' : ''}`, {
         tone: 'weather', title: 'Dead-reckoned from the last two fixes by core/tracking; the member may equally have stopped at the last fix.',
@@ -356,6 +365,12 @@ function memberRow(st, v, off) {
       el('span', { class: 'live-member__k' }, `${target} arrival, projected `),
       el('span', { class: 'num' }, m.clockAt(pr.expected)),
       el('span', { class: 'live-member__range' }, ` earliest ${m.clockAt(pr.earliest)} \u00b7 latest ${m.clockAt(pr.latest)}`)));
+    const u = pr.uncertainty;
+    lines.push(el('p', { class: 'live-member__fix', 'data-pace-source': u.paceSource },
+      u.paceSource === 'derived-from-progress'
+        ? `Pace from progress since ${u.paceDerivation.measuredFromSource === 'plan.startTime' ? 'the plan start' : `the fix at ${m.clockAt(u.paceDerivation.measuredFrom)}`}: ${fmtNum(u.paceRatio, 2)} \u00d7 planned time (${fmtNum(u.paceDerivation.plannedHoursCovered, 1)} planned h covered in ${fmtNum(u.paceDerivation.elapsedHours, 1)} h; stops count as pace).`
+        : u.paceSource === 'supplied' ? `Pace supplied: ${fmtNum(u.paceRatio, 2)} \u00d7 planned time.`
+          : `Planned pace used (${u.assumptions[0] ?? 'no observed pace'}).`));
   } else if (pr) {
     const d = pr.descent?.plannedHoursRemaining;
     const lead = v.reached ? 'No ascent projection.' : 'Lower on the route than an earlier fix: no ascent projection.';
@@ -365,19 +380,23 @@ function memberRow(st, v, off) {
   }
 
   if (v.oxygen?.usesOxygen) {
+    // Ranges from core/plan: low and high take 10 % and 5 % of the supply off the ideal arithmetic.
     const ox = v.oxygen;
-    const hrs = ox.hoursRemaining.atClimbFlow;
-    const mg = ox.planned?.litresMargin;
-    const noteBits = [`At most ${fmtNum(ox.litresRemaining)} of ${fmtNum(ox.litresStart)} L`];
-    if (Number.isFinite(hrs)) noteBits.push(`at most ${fmtNum(hrs, 1)} h at ${ox.flowLpmClimb} L/min`);
+    const lr = ox.litresRemainingRange;
+    const hrs = ox.hoursRemainingRange.atClimbFlow;
+    const mg = ox.planned?.litresMarginRange;
+    const noteBits = [`${litresRange(lr.low, lr.high)} of ${fmtNum(ox.litresStart)} L (ideal arithmetic ${fmtNum(lr.ideal)} L)`];
+    if (hrs) noteBits.push(`${fmtRange(hrs.low, hrs.high, 'h', 1)} at ${ox.flowLpmClimb} L/min`);
     if (ox.depletedAt) noteBits.push(`arithmetic reaches zero at ${fmtClock(ox.depletedAt, off)}`);
-    const note = el('span', { class: 'bar-row__note' }, noteBits.join(' \u00b7 '),
+    const note = el('span', { class: 'bar-row__note', title: ox.uncertainty.rangeBasis }, noteBits.join(' \u00b7 '),
       mg && el('span', { class: 'live-member__margin' },
-        `Left after projected climb${ox.planned.descentIncluded ? ' and planned descent' : ''}: ${litresRange(mg.min, mg.max)}`),
+        `Left after projected climb${ox.planned.descentIncluded ? ' and planned descent' : ''}: ${litresRange(mg.low, mg.high)}`),
+      el('span', { class: 'live-member__margin' }, 'The low end is not a guaranteed floor.'),
       ox.sample && !v.sample && el('span', { class: 'live-member__margin' }, 'Oxygen flow log is still sample data'));
+    const fr = ox.fractionRange;
     const row = barRow({
-      label: 'O\u2082', fraction: ox.fraction, valueText: `\u2264${fmtNum(ox.fraction * 100)} %`,
-      tone: ox.planned?.exceedsSupply.atMax ? 'accent' : null,
+      label: 'O\u2082', fraction: fr.high, valueText: `${fmtNum(fr.low * 100)}\u2013${fmtNum(fr.high * 100)} %`,
+      tone: ox.planned?.exceedsSupplyRange.atLow ? 'accent' : null,
     });
     row.append(note);
     lines.push(row);
@@ -391,7 +410,7 @@ function memberRow(st, v, off) {
 function renderTeam(st, team) {
   const off = m.tz.utcOffsetMinutes;
   const focused = m.teamList.contains(document.activeElement) ? document.activeElement.dataset.memberId : null;
-  clear(m.teamList).append(...team.map((v) => memberRow(st, v, off)));
+  fill(m.teamList, ...team.map((v) => memberRow(st, v, off)));
   if (focused) m.teamList.querySelector(`[data-member-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 
   const ages = team.map((v) => v.fixAgeMinutes).filter((a) => Number.isFinite(a) && a >= 0);
@@ -402,7 +421,7 @@ function renderTeam(st, team) {
     sampleN === team.length ? `Sample tracker fixes${interval ? ` every ${interval} minutes` : ''}.`
       : `${team.length - sampleN} member(s) on fixes you imported; ${sampleN} still on sample fixes.`,
     'Only fixes at or before the scenario clock are used.',
-    `A marker later than its last fix is dead-reckoned and tagged est.; a fix older than ${m.core.tracking.DEFAULTS.staleAfterMinutes} min is marked stale (tool convention).`,
+    `A marker later than its last fix is dead-reckoned and tagged est.; a fix older than ${m.core.tracking.DEFAULTS.staleAfterMinutes} min is marked stale and its marker stays at the last fix (tool convention).`,
   ].join(' ');
 }
 
@@ -449,7 +468,7 @@ function renderTurnaround(st, team, nowMs) {
   });
   // Days, not a five-digit hour count, when the clock is far from the plan date.
   const farDays = Math.abs(cd.minutes) > 48 * 60 ? Math.abs(cd.minutes) / 1440 : null;
-  clear(m.turnBox).append(
+  fill(m.turnBox,
     heading('Turnaround \u00b7 set by expedition leader', plan.sample && sampleChip()),
     el('p', { class: 'live-turn__count' },
       el('span', { class: 'live-turn__big num' }, farDays ? fmtNum(farDays, farDays < 10 ? 1 : 0) : fmtDuration(Math.abs(cd.minutes))),
@@ -464,7 +483,7 @@ function renderTurnaround(st, team, nowMs) {
         el('tbody', {}, tbody))
       : el('p', { class: 'live__small' }, 'No climbing member has a position fix at or before the clock.'),
     el('p', { class: 'live__small' },
-      `Margin is turnaround minus projected arrival: + is before turnaround, \u2212 is after. Projection is remaining planned hours at each member\u2019s observed pace, from the last fix position; the range is a tool convention, not a measured spread, and its early end allows for movement since the last fix. No projection is given once a fix is stale (over ${m.core.tracking.DEFAULTS.staleAfterMinutes} min), off the route line, or lower than an earlier one.`));
+      `Margin is turnaround minus projected arrival: + is before turnaround, \u2212 is after. Projection is remaining planned hours, counted from the last fix position, at the pace core/plan derives from each member\u2019s progress (planned hours covered over the time taken, measured from the last fix at the start of the plan\u2019s first leg, or the first fix on the route, to the last fix; stops count as pace). A pace measured over less than half an hour, or outside 0.5 to 3 \u00d7 planned time, is not used: planned pace stands in and the member\u2019s line says why. The range is a tool convention, not a measured spread; it always includes arrival at planned pace, and its early end allows for movement since the last fix. No projection is given once a fix is stale (over ${m.core.tracking.DEFAULTS.staleAfterMinutes} min), off the route line, or lower than an earlier one.`));
 }
 
 // ---------- forecast now ----------
@@ -481,12 +500,18 @@ function provenanceChip(series) {
   return p.sample ? sampleChip() : chip(p.label, { tone: 'weather', title: p.title });
 }
 
+// Open-Meteo asks for this link beside every place its data is shown.
+function attributionLink(series) {
+  const a = L.dataAttribution(series);
+  return a ? el('a', { class: 'live__attribution', href: a.href, target: '_blank', rel: 'noopener noreferrer' }, a.text) : null;
+}
+
 function renderForecast(st, rows, nowMs) {
   const off = m.tz.utcOffsetMinutes;
   const series = st.weatherSeries;
   const head = heading('Forecast now \u00b7 median and range', provenanceChip(series));
   if (!series) {
-    clear(m.fcBox).append(head, el('p', { class: 'live__small' }, 'No forecast series is loaded.'));
+    fill(m.fcBox, head, el('p', { class: 'live__small' }, 'No forecast series is loaded.'));
     return;
   }
   const first = rows[0]?.now;
@@ -499,7 +524,7 @@ function renderForecast(st, rows, nowMs) {
         now.chill ? cell(now.chill.median, now.chill.min, now.chill.max, degC) : el('td', {}, NO_VALUE)]
       : [el('td', { colspan: '3', class: 'live-turn__na' }, error ? 'not computable' : inRange ? 'outside the series\u2019 pressure levels' : 'no data at this time')])));
   const models = first?.models ?? 0;
-  clear(m.fcBox).append(
+  fill(m.fcBox,
     head,
     el('table', { class: 't live-fc' },
       el('caption', { class: 'live__caption' }, inRange
@@ -508,6 +533,7 @@ function renderForecast(st, rows, nowMs) {
       el('thead', {}, el('tr', {},
         el('th', { scope: 'col' }, 'Place'), el('th', { scope: 'col' }, 'Wind km/h'), el('th', { scope: 'col' }, 'Temp \u00b0C'), el('th', { scope: 'col' }, 'Chill \u00b0C'))),
       el('tbody', {}, body)),
+    attributionLink(series) && el('p', { class: 'live__small' }, attributionLink(series)),
     el('p', { class: 'live__small' },
       'Free-air values interpolated between pressure levels; ridge gusts can exceed them. Range is lowest to highest model. Wind chill uses the sea-level index, which overstates heat loss at altitude.'));
 }
@@ -586,7 +612,7 @@ function renderLog(st) {
   const off = m.tz.utcOffsetMinutes;
   m.lastLog = st.scenario.log;
   const entries = [...st.scenario.log].sort((a, b) => Date.parse(a.time) - Date.parse(b.time) || a.seq - b.seq);
-  clear(m.logList).append(...(entries.length ? entries.map((e) => el('li', {},
+  fill(m.logList, ...(entries.length ? entries.map((e) => el('li', {},
     el('time', { class: 'num', datetime: e.time, title: m.when(e.time) }, fmtClock(e.time, off)),
     el('span', { class: 'live-log__text' }, e.text, el('span', { class: 'live-log__author' }, e.author, e.enteredBy === 'user' ? ' \u00b7 typed here' : ''))))
     : [el('li', { class: 'live__small' }, 'No entries yet.')]));
@@ -601,6 +627,8 @@ function renderBand(st, summit, nowMs) {
   const chipNode = provenanceChip(series);
   clear(m.bandChips);
   if (chipNode) m.bandChips.append(chipNode);
+  const credit = attributionLink(series);
+  if (credit) m.bandChips.append(credit);
   m.bandHead.textContent = series
     ? `Summit wind \u00b7 ${L.seriesSpanText(series.timesMs)} \u00b7 band shows model spread`
     : 'Summit wind \u00b7 no forecast loaded';
@@ -619,15 +647,15 @@ function renderBand(st, summit, nowMs) {
   m.slider.classList.toggle('is-aligned', range.alignedWithSeries);
 
   if (!summit?.band) {
-    clear(m.chartBox).append(el('p', { class: 'live__small' }, series ? 'Summit wind could not be computed from this series.' : 'No forecast series is loaded.'));
+    fill(m.chartBox, el('p', { class: 'live__small' }, series ? 'Summit wind could not be computed from this series.' : 'No forecast series is loaded.'));
     m.bandNote.textContent = '';
     return;
   }
   const b = summit.band;
   const thr = st.thresholdKmh;
-  let win = { periods: [], result: null };
+  let win = { periods: [], result: null, leadMeasuredFrom: null };
   try { win = L.windowPeriods(series, summit.place.altM, thr); } catch (err) { console.warn('Live view: candidate windows not computed.', err); }
-  clear(m.chartBox).append(bandChart({
+  fill(m.chartBox, bandChart({
     timesMs: b.timesMs, median: b.wind.median, min: b.wind.min, max: b.wind.max,
     threshold: Number.isFinite(thr) ? { value: thr, label: `your limit ${fmtNum(thr)} km/h` } : null,
     nowMs, periods: win.periods, dayTicks: { utcOffsetMinutes: off }, unit: 'km/h', height: 84, width: Math.max(320, Math.round(m.chartBox.clientWidth) || 1140),
@@ -643,7 +671,7 @@ function renderBand(st, summit, nowMs) {
     parts.push(n === 0
       ? `No candidate window: no period where every model is at or below your ${fmtNum(thr)} km/h limit.`
       : `${n} candidate window${n === 1 ? '' : 's'} (every model at or below your ${fmtNum(thr)} km/h limit): ${win.periods.slice(0, 3).map((p) => `${p.singleStep ? `${m.when(p.startMs)} (one forecast step)` : `${m.when(p.startMs)} to ${m.when(p.endMs)}`}, model agreement ${p.agreement ?? 'not rated'}`).join('; ')}${n > 3 ? '; more on the Weather tab' : ''}.`);
-    parts.push('Model agreement is not confidence that a window will occur; lead time is counted from the first forecast step, as on the Weather tab.');
+    parts.push(`Model agreement is not confidence that a window will occur${win.leadMeasuredFrom ? `; lead time is counted from ${win.leadMeasuredFrom}, as on the Weather tab` : ''}.`);
   } else {
     parts.push('Enter your own wind limit to mark candidate windows; no authoritative threshold exists.');
   }
@@ -660,7 +688,7 @@ function buildImport() {
   const file = el('input', { id: 'live-imp-file', type: 'file', accept: '.kml,.xml,.geojson,.json,application/vnd.google-earth.kml+xml,application/geo+json,application/json' });
   const url = el('input', { id: 'live-imp-url', type: 'url', inputmode: 'url', placeholder: 'https://\u2026', autocomplete: 'off' });
   const status = el('div', { class: 'live-import__status', role: 'status' });
-  const say = (...nodes) => { clear(status).append(...nodes.filter(Boolean)); };
+  const say = (...nodes) => { fill(status, ...nodes.filter(Boolean)); };
   const fail = (err) => say(el('p', { class: 'live-import__err' }, el('strong', {}, 'Not imported. '), err?.message ?? String(err)));
 
   file.addEventListener('change', async () => {

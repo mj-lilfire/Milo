@@ -82,7 +82,7 @@ test('fixes are every 10 minutes; the newest at the clock is 2 minutes old and t
       assert.equal(toMs(s.now) - toMs(seen(m.id, s).at(-1).time), 2 * 60000);
       for (let i = 1; i < fx.length; i++) assert.equal(toMs(fx[i].time) - toMs(fx[i - 1].time), 10 * 60000);
       assert.ok(toMs(fx[0].time) >= toMs(s.plan.startTime));
-      // Forward rehearsal: fixes go on after the default clock (15 % of the planned ascent hours).
+      // Forward rehearsal: fixes go on after the default clock (17 % of the planned ascent hours).
       assert.ok(toMs(fx.at(-1).time) - toMs(s.now) >= 30 * 60000, `${r.id} ${m.id}`);
     }
   }
@@ -108,12 +108,9 @@ test('core tracking reads the fixes: climbers ascending on route, holders statio
 test('core plan projects an arrival range for a sample climber', () => {
   const origin = { lat0: peakOf(everest).lat, lon0: peakOf(everest).lon };
   const p = progressFor(seen('climber-b'), everest, { now: scenario.now, origin });
-  // progressFor nests from/to/fraction under .section; projectArrival reads them at the top level.
-  const progress = { ...p, ...p.section };
-  const total = scenario.plan.legs.reduce((sum, l) => sum + l.plannedHours, 0);
-  const plannedDone = total - projectArrival(scenario.plan, progress, scenario.now).plannedHoursRemaining;
-  const actualHours = (toMs(p.lastFixTime) - toMs(scenario.plan.startTime)) / 3600000;
-  const arrival = projectArrival(scenario.plan, { ...progress, observedPace: { samples: [{ plannedHours: plannedDone, actualHours }] } }, scenario.now);
+  // The progressFor result goes straight in; core derives the pace from it.
+  const arrival = projectArrival(scenario.plan, p, scenario.now);
+  assert.equal(arrival.uncertainty.paceSource, 'derived-from-progress');
   assert.equal(arrival.ascentProjection, true);
   assert.ok(toMs(arrival.earliest) < toMs(arrival.expected) && toMs(arrival.expected) < toMs(arrival.latest));
   // The slow sample climber is expected after the sample turnaround, as on the concept board.
@@ -170,13 +167,28 @@ test('decision log is in time order and exports', () => {
   assert.equal(JSON.parse(exportLog(scenario.log, { utcOffsetMinutes: 345 })).entryCount, scenario.log.length);
 });
 
-test('local time follows the approach side', () => {
+test('local time is the route data\'s utcOffsetMinutes; the approach-side convention is only a fallback', () => {
   const by = (id) => { const r = routes.find((x) => x.id === id); return localTimeFor(r, peakOf(r)); };
   assert.equal(by('everest-south-col').utcOffsetMinutes, 345);
   assert.equal(by('everest-north-col').utcOffsetMinutes, 480);
   assert.equal(by('shishapangma-north').label, 'CST');
   assert.equal(by('k2-abruzzi').label, 'PKT');
   assert.equal(by('kangchenjunga-sw-face').label, 'NPT');
+  for (const r of routes) {
+    const tz = localTimeFor(r, peakOf(r));
+    if (Number.isInteger(r.utcOffsetMinutes)) {
+      assert.equal(tz.utcOffsetMinutes, r.utcOffsetMinutes, r.id);
+      assert.equal(tz.source, 'route-data', r.id);
+    } else assert.equal(tz.source, 'convention', r.id);
+    // The fallback agrees with the stated offset wherever a route states one.
+    const { utcOffsetMinutes: _, ...bare } = r;
+    assert.equal(localTimeFor(bare, peakOf(r)).utcOffsetMinutes, tz.utcOffsetMinutes, r.id);
+    assert.equal(localTimeFor(bare, peakOf(r)).source, 'convention');
+  }
+  // A stated offset wins even where the convention would say otherwise, and an unusual one gets a UTC label.
+  const odd = localTimeFor({ ...everest, utcOffsetMinutes: -210 }, peakOf(everest));
+  assert.equal(odd.utcOffsetMinutes, -210);
+  assert.equal(odd.label, 'UTC\u22123:30');
 });
 
 test('no sample text states a verdict', () => {

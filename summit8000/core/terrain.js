@@ -9,6 +9,7 @@ export const FLAGS = [
   'Grid registration assumed node-based (col 0 = x0Km, last col = x1Km), as terrain/everest.json declares. A terrain file built with cell centres would be read half a cell (about 15 m) off.',
   'Source DEM is about 30 m (terrain_data_ue5.md, global DEM section; figures unverified at source). Slopes are averages over 30-60 m and understate short steep steps.',
   'profileAlong ascent/descent sums are estimates from sampled 30 m terrain along straight polyline legs, not the climbed line.',
+  'profileAlong ascentRangeM/descentRangeM widen the sums by the elevation allowance. min is the least climb (or drop) of any line that stays within the allowance of every sample. max adds twice the allowance for each sustained climb (or drop) that survives the allowance, at least once: it assumes the DEM error changes slowly along the line, which is a modelling choice, not a measured property. Neither end is a confidence bound.',
   'Elevations are DEM estimates. On steep ground and sharp summits the DEM reads low, by 100 m or more in places (terrain_data_ue5.md: GLO-30 is a surface model with slope-dependent error). terrain.elevUncertainty and elevRangeAt carry the allowance; it comes from one unverified summit comparison per terrain file, not from a validated error model.',
   'lineOfSight is geometric only (terrain surface plus Earth curvature, no refraction, no diffraction); it is not a radio coverage prediction.',
 ];
@@ -156,9 +157,29 @@ export function createTerrain(meta, arrayBuffer) {
   };
 }
 
+// Least ascent and descent of any elevation line that stays within +/- pm of every value in
+// elevs, and how many separate climbs and drops such a line still has. The level is moved
+// only when the band forces it; starting at the top of the band costs the least ascent and
+// starting at the bottom the least descent.
+function withinAllowance(elevs, pm) {
+  const pass = (startHigh) => {
+    let c = elevs[0] + (startHigh ? pm : -pm);
+    let up = 0, down = 0, runsUp = 0, runsDown = 0, dir = 0;
+    for (const e of elevs) {
+      if (c < e - pm) { up += e - pm - c; c = e - pm; if (dir !== 1) { runsUp++; dir = 1; } }
+      else if (c > e + pm) { down += c - (e + pm); c = e + pm; if (dir !== -1) { runsDown++; dir = -1; } }
+    }
+    return { up, down, runsUp, runsDown };
+  };
+  const hi = pass(true), lo = pass(false);
+  return { minAscentM: hi.up, climbs: hi.runsUp, minDescentM: lo.down, drops: lo.runsDown };
+}
+
 // Samples the polyline every stepKm (leg ends are always sampled). gradeDeg is the signed
 // along-track angle to the next sample (positive = uphill in travel direction);
 // terrainSlopeDeg is the steepness of the ground itself regardless of travel direction.
+// ascentM/descentM are the plain DEM sums; ascentRangeM/descentRangeM ({min, max}, null when
+// no two neighbouring samples have data) show what the elevation allowance does to them.
 export function profileAlong(terrain, polylineKm, stepKm = Math.min(terrain.cellXKm, terrain.cellYKm)) {
   if (!(stepKm > 0)) throw new RangeError('stepKm must be > 0');
   const pts = polylineKm.map(toPoint);
@@ -200,11 +221,28 @@ export function profileAlong(terrain, polylineKm, stepKm = Math.min(terrain.cell
     if (dz > 0) ascentM += dz; else descentM -= dz;
     surfaceKm += Math.hypot(run, dz) / 1000;
   }
+  // Each unbroken stretch of in-bounds samples is treated on its own, as the sums above do.
+  let band = null;
+  for (let i = 0; i < samples.length;) {
+    if (samples[i].elevM === null) { i++; continue; }
+    let j = i;
+    while (j + 1 < samples.length && samples[j + 1].elevM !== null) j++;
+    if (j > i) {
+      const w = withinAllowance(samples.slice(i, j + 1).map((q) => q.elevM), elevPm);
+      band ??= { minAscentM: 0, minDescentM: 0, climbs: 0, drops: 0 };
+      for (const k of Object.keys(band)) band[k] += w[k];
+    }
+    i = j + 1;
+  }
   return {
     samples,
     totalDistKm: dist,
     surfaceDistKm: surfaceKm,
     ascentM, descentM,
+    ascentRangeM: band && { min: Math.min(band.minAscentM, ascentM), max: ascentM + 2 * elevPm * Math.max(1, band.climbs) },
+    descentRangeM: band && { min: Math.min(band.minDescentM, descentM), max: descentM + 2 * elevPm * Math.max(1, band.drops) },
+    elevAllowanceM: elevPm,
+    rangeBasis: band && `+/- ${elevPm} m elevation allowance at every sample: min is the least a line inside that band can climb or drop; max adds twice the allowance per sustained climb (${band.climbs}) or drop (${band.drops}), at least once. Indicative, not a confidence bound.`,
     outOfBounds,
     stepKm,
     elevUncertainty: terrain.elevUncertainty ?? null,

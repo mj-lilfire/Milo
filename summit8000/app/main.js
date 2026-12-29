@@ -1,11 +1,18 @@
-// App shell: loads the dataset, owns the store, the top bar and the hash router.
+// App shell: loads the dataset, owns the store, the top bar and the hash router, and, when the
+// page runs inside a 3D host, the bridge to it (unreal/BRIDGE.md, section 8).
 // Views are imported lazily and isolated: one that fails shows an error panel in its own
 // tab and leaves the others working.
 
 import { store, DEFAULT_LAYERS, routePatch } from './store.js';
 import { buildSampleScenario, localTimeFor } from './scenario.js';
-import { createTerrainView } from './terrainView.js';
-import { el, clear, errorPanel, fmtClock, fmtDate, FAR_DATE_DAYS } from './ui.js';
+import { el, clear, fill, errorPanel, fmtClock, fmtDate, fmtNum, FAR_DATE_DAYS } from './ui.js';
+import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect } from './bridge.js';
+import {
+  PANEL_PARTS, sourceIdFor, isSceneDriver, toShared, createApplyShared, createScenePublisher,
+  createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear,
+} from './embed.js';
+import { teamView } from './views/live-logic.js';
+import { routeHazardCells } from './views/hazards-logic.js';
 import * as routes from '../core/routes.js';
 import * as terrain from '../core/terrain.js';
 import * as hazard from '../core/hazard.js';
@@ -15,7 +22,6 @@ import * as plan from '../core/plan.js';
 import * as tracking from '../core/tracking.js';
 
 const core = { routes, terrain, hazard, weather, physiology, plan, tracking };
-const ctx = { store, createTerrainView, core };
 
 const VIEWS = [
   { id: 'live', title: 'Live', file: './views/live.js' },
@@ -24,9 +30,13 @@ const VIEWS = [
   { id: 'view3d', title: '3D view', file: './views/view3d.js' },
 ];
 
-// Peaks with a terrain file in ../terrain/. Listed here so a peak without one is not
-// requested at all (a 404 would be logged as an error).
-const TERRAIN_PEAKS = new Set(['everest']);
+// How the page is embedded (query string): standalone, one docked panel, or the overlay.
+const embed = readEmbedMode(window.location.search);
+for (const w of embed.warnings) console.warn(`Embedding: ${w}.`);
+document.documentElement.dataset.embed = embed.mode;
+if (embed.panel) document.documentElement.dataset.panel = embed.panel;
+// A docked panel is one cut of the Live screen; the top panel is the top bar alone.
+const panelPart = embed.mode === 'panel' ? PANEL_PARTS[embed.panel].part : null;
 
 const $ = (id) => document.getElementById(id);
 const viewEl = $('view');
@@ -34,18 +44,53 @@ const dataUrl = new URL('../data/', import.meta.url).href;
 const terrainUrl = new URL('../terrain/', import.meta.url).href;
 
 let dataset = null; // { peaks, routes: {id: route}, errors }
+let terrainIndex = null; // terrain/index.json: { peaks: { id: { file, cols, rows, halfWidthKm } } }
 const terrainCache = new Map();
 let active = null; // { def, module }
 let navToken = 0;
 let selectToken = 0;
 
+let bridge = null;
+let publisher = null;
+let driver = false; // this page sends scene data and derives camera and sun
+let holeEl = null; // the viewport hole of the mounted view, in an embedded page
+let stopHole = null;
+const pickListeners = new Set();
+let pickCount = 0;
+
+// ---------- terrain ----------
+
+// The list of peaks that have a terrain file. A peak that is not listed is not requested at
+// all (a 404 would be logged as an error); without the list no peak has terrain.
+async function loadTerrainIndex() {
+  try {
+    const res = await fetch(`${terrainUrl}index.json`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    if (!json || typeof json.peaks !== 'object' || json.peaks === null) throw new Error('index.json has no "peaks" object');
+    return json;
+  } catch (err) {
+    console.warn('The terrain index could not be loaded; continuing without terrain.', err);
+    return { peaks: {} };
+  }
+}
+
 async function loadTerrain(peakId) {
-  if (!TERRAIN_PEAKS.has(peakId)) return null;
+  const entry = terrainIndex && Object.hasOwn(terrainIndex.peaks, peakId) ? terrainIndex.peaks[peakId] : null;
+  if (!entry || typeof entry.file !== 'string' || !/^[\w.-]+\.json$/.test(entry.file)) return null;
   if (!terrainCache.has(peakId)) {
     terrainCache.set(peakId, (async () => {
-      const [metaRes, binRes] = await Promise.all([fetch(`${terrainUrl}${peakId}.json`), fetch(`${terrainUrl}${peakId}.bin`)]);
+      const bin = entry.file.replace(/\.json$/, '.bin');
+      const [metaRes, binRes] = await Promise.all([fetch(`${terrainUrl}${entry.file}`), fetch(`${terrainUrl}${bin}`)]);
       if (!metaRes.ok || !binRes.ok) throw new Error(`terrain for ${peakId}: HTTP ${metaRes.status}/${binRes.status}`);
-      return terrain.createTerrain(await metaRes.json(), await binRes.arrayBuffer());
+      const meta = await metaRes.json();
+      const buffer = await binRes.arrayBuffer();
+      // Tiles differ in size (Everest is 1152 samples a side, the others 1024): the size is
+      // whatever the tile's own JSON says, and the data has to match it.
+      if (buffer.byteLength !== meta.cols * meta.rows * 2) {
+        throw new Error(`terrain for ${peakId}: ${bin} holds ${buffer.byteLength} bytes, ${entry.file} describes ${meta.cols} x ${meta.rows} samples`);
+      }
+      return terrain.createTerrain(meta, buffer);
     })());
   }
   try {
@@ -58,7 +103,15 @@ async function loadTerrain(peakId) {
   }
 }
 
+// An embedded page draws no terrain, so it loads none, with one exception: the Hazards view's
+// figures are computed from the elevation model. (The scene publisher asks separately, and
+// only while the Hazards layer is on.)
+const viewNeedsTerrain = (def) => !embed.embedded || def?.id === 'hazards';
+
+// ---------- views ----------
+
 function viewFromHash() {
+  if (panelPart) return panelPart === 'topbar' ? null : VIEWS[0];
   const id = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
   return VIEWS.find((v) => v.id === id) ?? null;
 }
@@ -74,10 +127,27 @@ function unmountActive() {
 
 function showViewError(def, err) {
   console.warn(`The ${def.title} view failed.`, err);
-  clear(viewEl).append(errorPanel(
+  fill(viewEl, errorPanel(
     `The ${def.title} view could not be shown`,
     `${err?.message ?? err}. The other views are not affected.`));
 }
+
+// The terrain view a view is given: the three.js one, loaded on first use, or in an embedded
+// page the stand-in that leaves a hole for the host's picture. No three.js is loaded there.
+let terrainViewFactory = null;
+async function ensureTerrainViewFactory() {
+  if (terrainViewFactory) return;
+  if (embed.embedded) {
+    terrainViewFactory = (container, opts) => createEmbeddedView(container, opts, {
+      store, embed, onHole: setHole,
+      onHazardCells: (cells) => publisher?.setViewCells(cells, store.get().terrain),
+      onPickSource: (fn) => { pickListeners.add(fn); return () => pickListeners.delete(fn); },
+    });
+  } else {
+    terrainViewFactory = (await import('./terrainView.js')).createTerrainView;
+  }
+}
+const ctx = { store, core, embed, createTerrainView: (container, opts) => terrainViewFactory(container, opts) };
 
 async function showView(def, { focus = false } = {}) {
   const token = ++navToken;
@@ -89,6 +159,13 @@ async function showView(def, { focus = false } = {}) {
   document.title = `${def.title} \u00b7 Summit 8000`;
   let module = null;
   try {
+    await ensureTerrainViewFactory();
+    const st = store.get();
+    if (embed.embedded && viewNeedsTerrain(def) && !st.terrain && st.peak) {
+      const loaded = await loadTerrain(st.peak.id);
+      if (token !== navToken) return;
+      if (loaded && store.get().peak === st.peak) store.set({ terrain: loaded });
+    }
     module = (await import(def.file)).default;
     if (!module || typeof module.mount !== 'function') throw new Error('the view module has no default export with mount()');
   } catch (err) {
@@ -108,11 +185,14 @@ async function showView(def, { focus = false } = {}) {
 }
 
 function onHashChange() {
+  if (panelPart) return; // a docked panel shows its own part whatever the hash says
   const def = viewFromHash();
   if (!def) { location.replace(`#/${VIEWS[0].id}`); return; }
   if (!store.get().route) return; // data still loading; ready() shows the view
   showView(def, { focus: true });
 }
+
+// ---------- top bar ----------
 
 function fillSelectors() {
   const st = store.get();
@@ -124,7 +204,7 @@ function fillSelectors() {
   }
   if (!st.peak) return;
   peakSel.value = st.peak.id;
-  clear(routeSel).append(...st.peak.routes.map((id) => el('option', { value: id }, dataset.routes[id]?.name ?? id)));
+  fill(routeSel, ...st.peak.routes.map((id) => el('option', { value: id }, dataset.routes[id]?.name ?? id)));
   routeSel.value = st.route.id;
 }
 
@@ -133,6 +213,7 @@ function updateStatus() {
   $('sample-chip').hidden = !st.sampleData;
   const clock = $('clock');
   if (!st.now || !st.route) { clock.textContent = ''; return; }
+  // The zone is the route's own utcOffsetMinutes (core routeUtcOffsetMinutes) when it has one.
   const tz = st.scenario?.localTime ?? localTimeFor(st.route, st.peak);
   // The date is added once the clock has been moved well away from the scenario's own date.
   const far = st.scenario?.now && Math.abs(Date.parse(st.now) - Date.parse(st.scenario.now)) > FAR_DATE_DAYS * 86400000;
@@ -140,22 +221,164 @@ function updateStatus() {
   clock.title = `Scenario clock, ${fmtDate(st.now, tz.utcOffsetMinutes)}, ${tz.name}. Time zone: ${tz.basis}.`;
 }
 
-/** Switches peak and route, restores that route's session or builds its sample, and remounts the open view. */
-async function selectRoute(routeId) {
+const compass = (deg) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+const offsetText = (xKm, yKm) => `${fmtNum(Math.abs(xKm), 1)} km ${xKm < 0 ? 'W' : 'E'}, ${fmtNum(Math.abs(yKm), 1)} km ${yKm < 0 ? 'S' : 'N'} of the summit`;
+
+// Whether a 3D host is there, and what it last told this page (its camera, a click on its terrain).
+function updateHostStatus() {
+  const chip = $('host-chip'), out = $('host-readout');
+  if (!bridge) { chip.hidden = true; out.hidden = true; return; }
+  const st = store.get();
+  const present = st.viewerPresent === true;
+  chip.hidden = false;
+  chip.textContent = present ? '3D host connected' : 'No 3D host';
+  chip.classList.toggle('chip--positive', present);
+  chip.classList.toggle('chip--alert', !present);
+  chip.title = present
+    ? 'A 3D viewer is answering on the bridge. Route, team markers and hazard cells are sent to it.'
+    : 'No 3D viewer has answered on the bridge. This page keeps working; nothing is drawn in 3D.';
+  const bits = [];
+  const cam = cameraReadout(st.camera);
+  if (cam) bits.push(`Camera ${fmtNum(cam.altM)} m, looking ${compass(cam.bearingDeg)}`);
+  const p = st.hostPick;
+  if (p) bits.push(`Host pick ${fmtNum(p.altM)} m, ${offsetText(p.xKm, p.yKm)}`);
+  out.hidden = bits.length === 0;
+  out.textContent = bits.join(' \u00b7 ');
+  out.title = `${bits.join('; ')}. As reported by the 3D host; the picked height is the host\u2019s, with no range.`;
+}
+
+// ---------- route selection ----------
+
+/**
+ * Switches peak and route, restores that route's session or builds its sample, and remounts
+ * the open view. opts.now and opts.extra come from a peer's change (see createApplyShared):
+ * they go into the same store write, so this page does not put a clock of its own beside it.
+ */
+async function selectRoute(routeId, opts = {}) {
   const route = dataset.routes[routeId];
   if (!route) throw new RangeError(`unknown route "${routeId}"`);
   const peak = dataset.peaks.find((p) => p.id === route.peakId);
   const token = ++selectToken;
-  const terrainObj = await loadTerrain(peak.id);
+  const def = viewFromHash();
+  const terrainObj = viewNeedsTerrain(def) ? await loadTerrain(peak.id) : null;
   if (token !== selectToken) return;
   unmountActive();
   // Log entries, imported fixes, the clock and a loaded forecast stay with their route; the
   // wind threshold stays with the user. Nothing typed is discarded by looking elsewhere.
-  store.set(routePatch(store.get(), { route, peak, terrain: terrainObj, buildScenario: () => buildSampleScenario(route, peak) }));
+  const patch = routePatch(store.get(), { route, peak, terrain: terrainObj, buildScenario: () => buildSampleScenario(route, peak) });
+  if (typeof opts.now === 'string') patch.now = opts.now;
+  store.set({ ...patch, hostPick: null, hazardScene: null, sunFollowsClock: true, ...(opts.extra ?? {}) });
   fillSelectors();
-  const def = viewFromHash();
   if (def) await showView(def);
 }
+
+// ---------- bridge ----------
+
+// The viewport hole of the mounted view. Its rectangle is reported to the host in the overlay
+// layout; docked panels sit beside the host's viewport and report nothing.
+function setHole(element) {
+  holeEl = element;
+  watchHole();
+}
+
+function watchHole() {
+  if (!bridge || embed.mode !== 'overlay') return;
+  stopHole?.();
+  stopHole = null;
+  if (holeEl) {
+    stopHole = observeViewportRect(holeEl, (rect) => bridge.send('viewportRect', rect));
+  } else {
+    bridge.send('viewportRect', {
+      x: 0, y: 0, width: 0, height: 0, dpr: window.devicePixelRatio || 1,
+      windowWidth: window.innerWidth, windowHeight: window.innerHeight, visible: false,
+    });
+  }
+}
+
+// Camera and sun that follow from the route and the clock. Written by one page only (the
+// scene driver), so docked panels do not all send the same values.
+function deriveShared(st, prev) {
+  if (!driver || !st.route || !st.peak) return;
+  const patch = {};
+  if (st.route !== prev?.route || !st.camera) patch.camera = openingCameraShared(st.route, st.peak, null);
+  // While the 3D view is open its time-of-day control is the one that sets the sun.
+  if (active?.def.id !== 'view3d' && st.sunFollowsClock !== false && (st.now !== prev?.now || st.peak !== prev?.peak || !st.sun || st.sunFollowsClock !== prev?.sunFollowsClock)) {
+    const sun = sunForClock(st.now, st.peak);
+    if (sun && (sun.azimuthDeg !== st.sun?.azimuthDeg || sun.elevationDeg !== st.sun?.elevationDeg)) patch.sun = sun;
+  }
+  if (Object.keys(patch).length) store.set(patch);
+}
+
+let settled = false; // docked panels wait for their siblings' hellos before one takes the scene job
+function refreshDriver() {
+  if (!settled) return;
+  const next = isSceneDriver(embed, bridge.sourceId, bridge.peers());
+  if (next === driver) return;
+  driver = next;
+  document.documentElement.dataset.sceneDriver = String(driver);
+  if (driver) { deriveShared(store.get(), null); publisher.refresh(); }
+}
+
+function startBridge() {
+  const transport = createAutoTransport({ window, embed });
+  if (!transport) return; // a plain standalone page has no bridge
+  bridge = createBridge({
+    store, transport,
+    role: embed.mode === 'panel' ? 'panel' : 'ui',
+    sourceId: sourceIdFor(embed),
+    capabilities: ['route', 'markers', 'hazardCells', ...(embed.mode === 'overlay' ? ['viewportRect'] : [])],
+    toShared,
+    applyShared: createApplyShared({ dataset, selectRoute: (id, opts) => { selectRoute(id, opts).catch(reportFatal); } }),
+  });
+  publisher = createScenePublisher({
+    store, isDriver: () => driver,
+    send: (type, payload) => bridge.send(type, payload),
+    teamView,
+    hazardCellsFor: (t, route, peak) => routeHazardCells(hazard, t, routes.routePolylineKm(route, peak)),
+    loadTerrain,
+  });
+
+  bridge.on('viewer', (present) => store.set({ viewerPresent: present }));
+  bridge.on('pick', (p) => {
+    const pick = { xKm: p.positionKm[0], yKm: p.positionKm[1], altM: p.altM, button: p.button ?? 0, n: ++pickCount };
+    store.set({ hostPick: pick });
+    for (const fn of [...pickListeners]) fn(pick);
+    // A click on a member's marker selects that member; one page answers for all of them.
+    if (driver) {
+      const hit = markerNear(publisher.markers(), pick.xKm, pick.yKm);
+      if (hit) store.set({ selectedMemberId: hit.id });
+    }
+  });
+  // cameraChanged is written to store.camera by the bridge itself; this keeps whether it is still moving.
+  bridge.on('cameraChanged', (c) => store.set({ hostCameraMoving: c.moving === true }));
+  bridge.on('ignored', (e) => {
+    // BRIDGE.md rule 6: an older write that lost is logged, so a host that skips the seq rule can be found.
+    if (e.reason === 'stale') console.info(`Bridge: kept our newer value for ${e.keys.join(', ')}; ${e.source} offered an older one.`, { held: e.held, offered: e.offered });
+  });
+  bridge.on('problem', (p) => console.warn(`Bridge: ${p.code}: ${p.message}`));
+  bridge.on('error', (p) => console.warn(`Bridge: a peer reported ${p.code}: ${p.message}`));
+  for (const type of ['hello', 'ready', 'ping', 'pong']) bridge.on(type, refreshDriver);
+
+  store.subscribe((st, prev) => {
+    deriveShared(st, prev);
+    if (st.viewerPresent !== prev.viewerPresent || st.camera !== prev.camera || st.hostPick !== prev.hostPick) updateHostStatus();
+  });
+
+  bridge.start();
+  if (embed.mode === 'panel') {
+    // Sibling panels need a moment to say hello before one of them takes the scene job, and a
+    // sibling that goes quiet is only noticed by the bridge's own timeout: look again regularly.
+    setTimeout(() => { settled = true; refreshDriver(); }, 1500);
+    setInterval(refreshDriver, 4000);
+  } else {
+    settled = true;
+    refreshDriver();
+  }
+  watchHole();
+  updateHostStatus();
+}
+
+// ---------- start ----------
 
 async function init() {
   $('tabs').append(...VIEWS.map((v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: 'topbar__tab' }, v.title)));
@@ -171,22 +394,29 @@ async function init() {
   $('selector').addEventListener('submit', (e) => e.preventDefault());
 
   const loader = routes.createRouteLoader({ fetch: window.fetch.bind(window), baseUrl: dataUrl });
-  dataset = await loader.loadAll();
+  [dataset, terrainIndex] = await Promise.all([loader.loadAll(), loadTerrainIndex()]);
   if (dataset.errors.length) console.warn('Route dataset validation problems:', dataset.errors);
-  store.set({ peaks: dataset.peaks, layers: { ...DEFAULT_LAYERS } });
-  if (!viewFromHash()) history.replaceState(null, '', `#/${VIEWS[0].id}`);
+  store.set({ peaks: dataset.peaks, layers: { ...DEFAULT_LAYERS }, terrainPeaks: Object.keys(terrainIndex.peaks) });
+  if (!panelPart && !viewFromHash()) history.replaceState(null, '', `#/${VIEWS[0].id}`);
   const firstPeak = dataset.peaks[0];
   await selectRoute(firstPeak.routes[0]);
   updateStatus();
+  // The bridge starts once there is a route to share: its start values are then real ones.
+  startBridge();
 }
 
 function reportFatal(err) {
   console.warn('Summit 8000 could not finish loading.', err);
   unmountActive();
-  clear(viewEl).append(errorPanel('Summit 8000 could not load its data', `${err?.message ?? err}`));
+  fill(viewEl, errorPanel('Summit 8000 could not load its data', `${err?.message ?? err}`));
 }
 
 const ready = init().catch((err) => { reportFatal(err); throw err; });
 ready.catch(() => {}); // the panel already reports it; tests can still await ready
 
-window.__summit = { store, ready, selectRoute, views: VIEWS.map(({ id, title }) => ({ id, title })) };
+window.__summit = {
+  store, ready, selectRoute, embed,
+  views: VIEWS.map(({ id, title }) => ({ id, title })),
+  get bridge() { return bridge; },
+  get sceneDriver() { return driver; },
+};

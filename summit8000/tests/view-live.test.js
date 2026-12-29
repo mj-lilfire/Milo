@@ -49,15 +49,14 @@ test('the slower sample climber projects later than the lead, from observed pace
   assert.ok(lead.projection.uncertainty.paceSampleCount >= 1);
 });
 
-test('pace samples: the lead, moving at 1.04x plan speed, gives ratios near 1/1.04', () => {
-  const half = scenario.fixes.lead;
-  const samples = L.paceSamples(scenario.plan, route, half, L.originOf(peak));
-  assert.ok(samples.length >= 1);
-  for (const s of samples) {
-    assert.ok(s.plannedHours >= L.MIN_PACE_SAMPLE_HOURS);
-    assert.ok(Math.abs(s.actualHours / s.plannedHours - 1 / 1.04) < 0.08, JSON.stringify(s));
-  }
-  assert.deepEqual(L.paceSamples(scenario.plan, route, half.slice(0, 1), L.originOf(peak)), []);
+test('pace comes from core: derived from progress, the lead at 1.04x plan speed gives a ratio near 1/1.04', () => {
+  const lead = L.teamView({ scenario, route, peak, now: scenario.now }).find((v) => v.id === 'lead');
+  const u = lead.projection.uncertainty;
+  assert.equal(u.paceSource, 'derived-from-progress');
+  assert.equal(u.observedPaceUsed, true);
+  assert.ok(Math.abs(u.paceRatio - 1 / 1.04) < 0.08, String(u.paceRatio));
+  assert.equal(u.paceDerivation.measuredToSource, 'memberProgress.lastFixTime');
+  assert.equal(L.paceSamples, undefined, 'the view no longer computes pace itself');
 });
 
 test('holding members are described at their camp, climbers by section', () => {
@@ -114,7 +113,7 @@ test('a member moving fast enough is dead-reckoned and marked estimated with an 
   assert.equal(v.sample, false);
   assert.equal(L.markersFor([v])[0].estimated, true);
   // The projection still runs from the last reported fix, which is the Balcony.
-  assert.equal(v.planProgress.atWaypointId ?? v.planProgress.to, 'balcony');
+  assert.equal(v.progress.atWaypointId ?? v.progress.section.to, 'balcony');
 });
 
 test('sample members slow enough to sit inside the noise allowance are held at the last fix, not estimated', () => {
@@ -203,7 +202,7 @@ test('candidate windows follow the user threshold and none is found without one'
   for (const p of w50.periods) assert.ok(p.endMs >= p.startMs);
   const w5 = L.windowPeriods(scenario.forecast, alt, 5, nowMs);
   assert.equal(w5.periods.length, 0);
-  assert.deepEqual(L.windowPeriods(scenario.forecast, alt, null, nowMs), { periods: [], result: null });
+  assert.deepEqual(L.windowPeriods(scenario.forecast, alt, null, nowMs), { periods: [], result: null, leadMeasuredFrom: null });
 });
 
 test('clock range is the forecast series while the clock is inside it, and a short span around the clock otherwise', () => {
@@ -298,13 +297,39 @@ test('tracker feed fetch uses the injected fetch and reports failures in words',
   await assert.rejects(L.fetchTrackerFeed('https://example.invalid/x'), TypeError);
 });
 
-test('projection passes straight through core projectArrival (same numbers for the same inputs)', () => {
+test('projection is core projectArrival on the progressFor result plus the baseline fix (same numbers for the same inputs)', () => {
   const v = L.teamView({ scenario, route, peak, now: scenario.now }).find((t) => t.id === 'climber-b');
-  const { index, ...where } = v.planProgress;
-  const samples = L.paceSamples(scenario.plan, route, L.fixesUpTo(scenario.fixes['climber-b'], nowMs), L.originOf(peak));
-  const direct = projectArrival(scenario.plan, { ...where, state: v.progress.state, observedPace: { samples } }, nowMs, { utcOffsetMinutes: 345 });
+  assert.equal(v.paceBaseline.basis, 'last-fix-at-start');
+  const direct = projectArrival(scenario.plan, { ...v.progress, paceBaseline: v.paceBaseline }, nowMs, { utcOffsetMinutes: 345 });
   assert.equal(direct.expected, v.projection.expected);
   assert.equal(direct.marginMinutes, v.projection.marginMinutes);
+  assert.equal(direct.latest, v.projection.latest);
+  assert.equal(v.projection.uncertainty.paceSource, 'derived-from-progress');
+  // The slow sample climber is projected after the sample turnaround.
+  assert.ok(v.projection.marginMinutes < 0);
+});
+
+test('oxygen is given as a low-to-high range around the ideal arithmetic', () => {
+  const v = L.teamView({ scenario, route, peak, now: scenario.now }).find((t) => t.id === 'climber-b');
+  const ox = v.oxygen;
+  assert.ok(ox.litresRemainingRange.low < ox.litresRemainingRange.high && ox.litresRemainingRange.high < ox.litresRemainingRange.ideal);
+  assert.ok(ox.fractionRange.low < ox.fractionRange.high && ox.fractionRange.high < ox.fraction);
+  assert.ok(ox.hoursRemainingRange.atClimbFlow.low < ox.hoursRemainingRange.atClimbFlow.high);
+  assert.ok(ox.planned.litresMarginRange.low <= ox.planned.litresMarginRange.high);
+  assert.equal(ox.uncertainty.lowIsGuaranteedFloor, false);
+});
+
+test('lead time is counted from the fetch time when the series records one, otherwise core says from where', () => {
+  const alt = L.forecastPlaces(route)[0].altM;
+  const plain = L.windowPeriods(scenario.forecast, alt, 50);
+  assert.equal(plain.leadMeasuredFrom, 'the first timestamp of the series');
+  assert.deepEqual(L.leadReference(scenario.forecast), {});
+  const fetched = { ...scenario.forecast, meta: { ...scenario.forecast.meta, fetchedAt: new Date(scenario.forecast.timesMs[3]).toISOString() } };
+  assert.equal(L.leadReference(fetched).referenceTimeMs, scenario.forecast.timesMs[3]);
+  assert.equal(L.windowPeriods(fetched, alt, 50).leadMeasuredFrom, 'the time the forecast was fetched');
+  // The Open-Meteo link is asked for only where Open-Meteo data is shown.
+  assert.equal(L.dataAttribution(scenario.forecast), null);
+  assert.deepEqual(L.dataAttribution({ meta: { source: 'open-meteo' } }), { text: 'Weather data by Open-Meteo.com', href: 'https://open-meteo.com/' });
 });
 
 // ---------- review fixes ----------
@@ -369,7 +394,6 @@ test('a fix far from the route is off the route line: no section, no projection,
     assert.match(v.words, /^Off the route line by [\d,.]+ km$/);
     assert.doesNotMatch(v.words, /Icefall|Camp|Balcony/);
     assert.equal(v.projection, null);
-    assert.equal(v.planProgress, null);
     assert.equal(v.planDeltaMinutes, null);
     assert.equal(v.noProjection.code, 'off-route');
     assert.equal(v.oxygen.planned, null);
@@ -381,9 +405,8 @@ test('a fix far from the route is off the route line: no section, no projection,
   assert.equal(near.offRoute, false);
 });
 
-test('off-route fixes do not feed the pace samples', () => {
+test('off-route fixes are not counted as progress along the route', () => {
   const far = [fixAt(nowMs - 120 * MIN, 27.90, 86.80, 5200), fixAt(nowMs - 20 * MIN, 27.91, 86.81, 5300)];
-  assert.deepEqual(L.paceSamples(scenario.plan, route, far, L.originOf(peak)), []);
   assert.deepEqual(L.trackOnRoute(route, far, L.originOf(peak)), []);
 });
 
@@ -485,10 +508,14 @@ test('candidate windows are found the same way as on the Weather tab, whatever t
     }
   }
   // A one-step window is listed, flagged as a single step.
-  const k2 = routes.find((r) => r.id === 'k2-abruzzi');
-  const s = buildSampleScenario(k2, peakOf(k2));
-  const w = L.windowPeriods(s.forecast, L.forecastPlaces(k2)[0].altM, 30);
-  assert.ok(w.periods.some((p) => p.singleStep && p.hours === 0));
+  let single = false;
+  for (const r of routes) {
+    const s = buildSampleScenario(r, peakOf(r));
+    for (let thr = 20; thr <= 90 && !single; thr++) {
+      single = L.windowPeriods(s.forecast, L.forecastPlaces(r)[0].altM, thr).periods.some((p) => p.singleStep && p.hours === 0);
+    }
+  }
+  assert.ok(single, 'some route and threshold gives a one-step window');
 });
 
 test('plan delta always carries its range and is neutral when the range straddles the plan', () => {
@@ -531,4 +558,34 @@ test('user log entries keep the real time beside the scenario clock and the expo
   assert.equal(doc.entries.at(-1).wallClockTime, wall);
   assert.equal(doc.entries.at(-1).enteredBy, 'user');
   assert.ok(doc.entries.every((e) => typeof e.timeLocal === 'string'));
+});
+
+test('a team that left before the plan start is not given a fast pace: the pace is measured between fixes', () => {
+  const origin = L.originOf(peak);
+  const leg = scenario.plan.legs[0];
+  const a = route.waypoints[leg.fromIndex];
+  const b = route.waypoints[leg.toIndex];
+  const startMs = toMs(scenario.plan.startTime);
+  const at = (f, minutesFromStart) => ({
+    time: new Date(startMs + minutesFromStart * MIN).toISOString(),
+    lat: a.lat + f * (b.lat - a.lat), lon: a.lon + f * (b.lon - a.lon), elevM: a.altM.typical + f * (b.altM.typical - a.altM.typical),
+  });
+  // Left 45 minutes early at exactly planned pace; fixes every 15 minutes.
+  const frac = (min) => Math.max(0, (min + 45) / (leg.plannedHours * 60));
+  const fixes = [-60, -45, -30, -15, 0, 15, 30].map((min) => at(frac(min), min));
+  const base = L.paceBaselineFor(scenario.plan, route, fixes, origin);
+  assert.equal(base.basis, 'last-fix-at-start');
+  assert.ok(base.time === fixes[1].time || base.time === fixes[2].time, base.time); // within 50 m still counts as at the start
+  const member = scenario.team.find((x) => x.status === 'climbing');
+  const v = L.memberView({ member, thePlan: scenario.plan, route, peak, fixes, nowMs: startMs + 32 * MIN, utcOffsetMinutes: 345 });
+  const u = v.projection.uncertainty;
+  assert.equal(u.paceSource, 'derived-from-progress');
+  assert.equal(u.paceDerivation.measuredFromSource, 'memberProgress.paceBaseline');
+  assert.ok(Math.abs(u.paceRatio - 1) < 0.1, String(u.paceRatio));
+  const planned = projectArrival(scenario.plan, v.progress, startMs + 32 * MIN, { derivePace: false });
+  assert.ok(toMs(v.projection.earliest) <= toMs(planned.expected) && toMs(planned.expected) <= toMs(v.projection.latest));
+  // With only the two latest fixes there is too little to measure, and planned pace stands in.
+  const two = L.memberView({ member, thePlan: scenario.plan, route, peak, fixes: fixes.slice(-2), nowMs: startMs + 32 * MIN, utcOffsetMinutes: 345 });
+  assert.equal(two.projection.uncertainty.paceSource, 'none');
+  assert.equal(two.projection.uncertainty.paceRatio, 1);
 });

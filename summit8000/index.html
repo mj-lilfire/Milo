@@ -20,9 +20,11 @@
   </form>
   <nav class="topbar__tabs" id="tabs" aria-label="Views"></nav>
   <div class="topbar__status">
+    <span class="chip" id="host-chip" hidden></span>
     <span class="chip chip--sample" id="sample-chip" title="Synthetic values for rehearsal and demonstration; not observations." hidden>Sample data</span>
     <span class="topbar__clock" id="clock" title="Scenario clock"></span>
   </div>
+  <p class="topbar__host" id="host-readout" role="status" hidden></p>
 </header>
 <main id="view" class="view" tabindex="-1">
   <p class="view__loading" id="loading" role="status">Loading peaks and routes…</p>

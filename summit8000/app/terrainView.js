@@ -8,12 +8,15 @@
 import * as THREE from '../../vendor/three-0.160.1.module.min.js';
 import { toMeshData, lineOfSight, FLAGS as TERRAIN_FLAGS } from '../core/terrain.js';
 import { routePolylineKm } from '../core/routes.js';
+import { openingCamera, freeFrame, routeInView as routeInViewOf } from './camera.js';
+import { CONTROLS_HELP, summitHeightNote } from './ui.js';
 
 const DEG = Math.PI / 180;
 const LOOK_LINE_FADE_KM = 0.15; // route line is faded out within this distance of the eye in stand-here
 const ROUTE_LIFT_KM = 0.006; // keeps the line and markers clear of the simplified mesh
 const EYE_HEIGHT_KM = 0.0017;
 const MIN_CLEARANCE_KM = 0.02;
+const LABEL_DOT_PX = 22; // a waypoint dot sits this far in from the left edge and from the top of its label button
 const SHADOW_SIZE = 512;
 const HAZARD_SIZE = 512;
 
@@ -21,14 +24,7 @@ const COLOURS = {
   bg: '#0A0D10', accent: '#FFA23A', weather: '#7FD6FF', alert: '#FF7A5C', positive: '#6BE3B5',
 };
 
-// Hand-set overview poses where the generic one (stand back along the approach) would sit
-// inside a ridge. Everest: above the top of the icefall, looking up the Western Cwm.
-const OVERVIEW_PRESETS = {
-  'everest-south-col': { position: { xKm: -6.3, yKm: -0.55, altM: 7550 }, target: { xKm: -0.2, yKm: -1.65, altM: 7350 } },
-};
-
-export const CONTROLS_HELP = 'Drag to orbit, Shift-drag or right-drag to pan, scroll to zoom. '
-  + 'Keys: arrows orbit, Shift+arrows pan, plus and minus zoom, Home resets the view.';
+export { CONTROLS_HELP };
 
 const TERRAIN_VERT = /* glsl */`
 varying vec3 vPos;
@@ -371,7 +367,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     const noop = () => {};
     return {
       webgl: false,
-      setLayers: noop, setHazardCells: noop, setCamera: noop, setSun: noop, setWind: noop, flyTo: noop, resize: noop,
+      setLayers: noop, setHazardCells: noop, setCamera: noop, setSun: noop, setWind: noop, flyTo: noop, resize: noop, setFurniture: noop,
       setMarkers(markers) {
         members.replaceChildren(...(markers || []).map((m) => h('li', null,
           `${m.title ?? m.label ?? m.id}${Number.isFinite(m.altM) ? ` \u00b7 ${fmtM(m.altM)} m` : ''}${m.estimated ? ' (estimated position)' : ''}`)));
@@ -446,7 +442,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       vertexShader: TERRAIN_VERT, fragmentShader: TERRAIN_FRAG,
       uniforms: {
         uNormalMap: { value: normalTex }, uShadow: { value: shadowTex }, uHazard: { value: hazardTex }, uHazardOn: { value: 0 },
-        uNormalTexel: { value: new THREE.Vector2((terrain.cols - 1) / terrain.cols, 0.5 / terrain.cols) },
+        uNormalTexel: { value: new THREE.Vector2((terrain.cols - 1) / terrain.cols, 0.5 / terrain.cols) }, // tiles are square, of any size
         uSunDir: { value: sunDir }, uSunCol: { value: new THREE.Color() }, uSkyCol: { value: new THREE.Color() },
         uFogCol: { value: new THREE.Color() }, uFogDensity: { value: 0.016 }, uCam: { value: camera.position },
         uSnowLineKm: { value: snowLineKm },
@@ -581,7 +577,9 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     ? [
       'Rock and snow are generated from slope and altitude; they are not photographs or observed snow cover.',
       'The route line joins waypoints with straight legs laid on the terrain. Waypoint positions are unverified, so the line is schematic and labels show the route data\'s altitudes, which can differ from the terrain height under them.',
-      ...TERRAIN_FLAGS.slice(1, 4),
+      // Picked by what they say, not by position: core adds flags to this list over time.
+      ...TERRAIN_FLAGS.filter((f) => /^(Source DEM|profileAlong ascent\/descent sums|Elevations are DEM estimates)/.test(f)),
+      summitHeightNote(peak),
       `Source: ${terrain.meta.source ?? 'not stated'}.`,
       terrain.meta.attribution ? `Attribution: ${terrain.meta.attribution}.` : null,
       ...(terrain.meta.flags ?? []),
@@ -598,6 +596,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   const state = { mode: 'orbit', target: new THREE.Vector3(), az: 0, polar: 60 * DEG, dist: 8, eye: new THREE.Vector3(), yaw: 0, pitch: 0, fov: 38 };
   let dirty = true, raf = 0, anim = null, disposed = false, width = 1, height = 1;
   let occlusionTimer = 0;
+  let atOpening = false; // true until the user or a caller moves the camera off the opening pose
 
   function requestRender() {
     dirty = true;
@@ -644,26 +643,39 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     ? new THREE.Vector3(p[0], p[1], p[2])
     : new THREE.Vector3(p.xKm ?? p.x, (p.altM ?? 0) / 1000, -(p.yKm ?? p.y)));
 
+  // Opening pose from the route and the terrain (app/camera.js): every waypoint in the frame,
+  // from the direction that hides least of the route line.
+  // Fitted once per picture size and furniture, then reused: "Reset view" and "Free orbit"
+  // return to the pose the view opened on even if a panel has since changed height.
+  let openingPose = null;
   function overviewPose() {
-    const fixed = terrain ? OVERVIEW_PRESETS[route?.id] : null;
-    if (fixed) return { position: toVec(fixed.position), target: toVec(fixed.target) };
-    if (!poly.length) {
-      const t = new THREE.Vector3(0, groundKm(0, 0) || 0, 0);
-      return { position: new THREE.Vector3(-9, t.y + 4, 3), target: t };
+    if (!openingPose) {
+      const pose = openingCamera(poly, terrain, { aspect: width / height, ...clearFrame() });
+      openingPose = { position: toVec(pose.position), target: toVec(pose.target) };
     }
-    // Stand back along the approach (first waypoint -> summit) and look up the upper route.
-    // Without terrain the whole line is the picture, so frame all of it.
-    const upper = terrain ? poly.slice(Math.floor(poly.length / 3)) : poly;
-    const mean = (k) => upper.reduce((s, p) => s + p[k], 0) / upper.length;
-    const first = poly[0], top = poly[poly.length - 1];
-    let vx = top.x - first.x, vy = top.y - first.y;
-    const len = Math.hypot(vx, vy) || 1;
-    vx /= len; vy /= len;
-    const extent = Math.max(...upper.map((p) => Math.hypot(p.x - mean('x'), p.y - mean('y'))));
-    const dist = Math.max(4.5, extent * (terrain ? 2.1 : 2.6) + 3.2);
-    const target = new THREE.Vector3(mean('x'), mean('altM') / 1000 - 0.1, -mean('y'));
-    const position = new THREE.Vector3(target.x - vx * dist, target.y + dist * (terrain ? 0.2 : 0.32), target.z + vy * dist);
-    return { position, target };
+    return { position: openingPose.position.clone(), target: openingPose.target.clone() };
+  }
+
+  // The part of the picture nothing lies over. A waypoint behind the caption, the buttons or a
+  // panel of the host view is not in view, so the opening pose is fitted to what is left, with
+  // room beside each waypoint for its label.
+  let furniture = [];
+  function clearFrame() {
+    const box = root.getBoundingClientRect();
+    if (!(box.width > 0 && box.height > 0)) return { insets: { left: 0, right: 0, top: 0, bottom: 0 }, waypointPad: null };
+    const over = [caption, hud, windBox, ...furniture]
+      .filter((e) => e && e.isConnected && !e.hidden)
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0);
+    let labelW = 0;
+    for (const it of items.values()) if (it.kind === 'waypoint') labelW = Math.max(labelW, it.el.offsetWidth);
+    if (!labelW) labelW = 190; // labels not laid out yet: room for the longest usual one
+    // The dot sits LABEL_DOT_PX in from the left edge of its label; frame units are 2 per picture.
+    const waypointPad = {
+      left: 2 * LABEL_DOT_PX / box.width, right: 2 * (labelW - LABEL_DOT_PX) / box.width,
+      up: 2 * LABEL_DOT_PX / box.height, down: 2 * LABEL_DOT_PX / box.height,
+    };
+    return { insets: freeFrame(box, over), waypointPad };
   }
 
   function findAnchor(id) {
@@ -672,6 +684,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
 
   function setCamera(opts = {}) {
     anim = null;
+    atOpening = opts.preset !== 'standHere' && !(opts.position && opts.target);
     if (opts.preset === 'standHere') {
       const it = findAnchor(opts.waypointId ?? poly[0]?.id);
       const base = it ? it.pos : new THREE.Vector3(0, groundKm(0, 0) || 0, 0);
@@ -701,12 +714,14 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   }
 
   function zoomBy(f) {
+    atOpening = false;
     if (state.mode === 'look') state.fov = Math.min(75, Math.max(15, state.fov * f));
     else state.dist = Math.min(70, Math.max(0.12, state.dist * f));
     cameraChanged();
   }
 
   function orbitBy(dAz, dPolar) {
+    atOpening = false;
     if (state.mode === 'look') {
       state.yaw += dAz;
       state.pitch = Math.min(1.45, Math.max(-1.45, state.pitch + dPolar));
@@ -720,6 +735,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   // Pan in the ground plane; the orbit pivot stays on the terrain surface.
   function panBy(right, forward) {
     if (state.mode === 'look') return;
+    atOpening = false;
     const s = Math.sin(state.az), c = Math.cos(state.az);
     state.target.x += c * right - s * forward;
     state.target.z += -s * right - c * forward;
@@ -731,6 +747,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   function flyTo(id) {
     const it = findAnchor(id);
     if (!it) return false;
+    atOpening = false;
     if (state.mode === 'look') {
       const pose = overviewPose();
       setOrbitFrom(pose.position, pose.target);
@@ -958,6 +975,9 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       m.material.uniforms.uRes.value.set(w * pixelRatio, hh * pixelRatio);
       m.material.uniforms.uWidth.value = m.userData.widthPx * pixelRatio;
     }
+    // The opening pose is fitted to the picture's shape, so it is refitted while still untouched.
+    openingPose = null;
+    if (atOpening) { const pose = overviewPose(); setOrbitFrom(pose.position, pose.target); }
     applyCamera();
     requestRender();
   }
@@ -1075,7 +1095,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   resize();
   setCamera({ preset: 'overview' });
 
-  return {
+  const api = {
     webgl: true,
     hasTerrain: Boolean(terrain),
     setLayers, setMarkers, setHazardCells, setCamera, setSun, setWind, flyTo, resize, dispose,
@@ -1086,6 +1106,24 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     },
     /** Terrain point under a screen position, or null. A reading only: no pick event, no gesture. */
     pickAt(clientX, clientY) { return terrain ? pickTerrain(clientX, clientY) ?? null : null; },
+    /** How much of the route the present camera shows (app/camera.js routeInView). */
+    routeInView() {
+      const p = camera.position, t = state.mode === 'look' ? null : state.target;
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      const target = t ? { xKm: t.x, yKm: -t.z, altM: t.y * 1000 } : { xKm: p.x + dir.x, yKm: -(p.z + dir.z), altM: (p.y + dir.y) * 1000 };
+      const clear = clearFrame();
+      return { ...routeInViewOf({ position: { xKm: p.x, yKm: -p.z, altM: p.y * 1000 }, target }, poly, terrain, { aspect: width / height, fovDeg: camera.fov, ...clear }), insets: clear.insets };
+    },
+    /**
+     * Elements the host view has laid over this picture (panels, readouts). The opening pose
+     * is fitted to the part they leave clear, and is refitted here while still untouched.
+     */
+    setFurniture(elements) {
+      furniture = [...(elements ?? [])].filter(Boolean);
+      openingPose = null;
+      if (atOpening && state.mode === 'orbit' && !anim) { const pose = overviewPose(); setOrbitFrom(pose.position, pose.target); applyCamera(); requestRender(); }
+    },
     /** Camera pose in the local frame, for views that show bearing or altitude. */
     getCamera() {
       const p = camera.position;
@@ -1093,4 +1131,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       return { mode: state.mode, xKm: p.x, yKm: -p.z, altM: p.y * 1000, bearingDeg: ((heading / DEG) % 360 + 360) % 360, sun: { ...sun } };
     },
   };
+  // For the browser checks: the view that owns this element.
+  Object.defineProperty(root, 'terrainView', { value: api, configurable: true });
+  return api;
 }

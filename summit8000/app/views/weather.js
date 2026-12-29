@@ -3,14 +3,15 @@
 // altitude from pressure. It describes model output; it gives no verdict.
 
 import {
-  el, svg, clear, label, chip, sampleChip, stat, limitsDetails, bandChartGeometry,
+  el, svg, clear, fill, label, chip, sampleChip, stat, limitsDetails, bandChartGeometry,
   fmtNum, fmtClock, fmtDay,
 } from '../ui.js';
 import {
   parseThreshold, nearestIndex, summitWind, windowDisplay, agreementStrip, stripRowSummary,
   CELL_CLASSES, routeProfile, apparentAltitude, licenceItems, forecastParams, loadErrorMessage,
-  hasUsableWind, fmtSpan, fmtLocal,
+  hasUsableWind, fmtSpan, fmtLocal, dataAttribution,
 } from './weather-model.js';
+import { canonicalModelId } from '../../core/weather.js';
 
 // Loaded once and awaited so the first paint is styled; a missing stylesheet must not block the view.
 const cssReady = new Promise((resolve) => {
@@ -23,11 +24,13 @@ const cssReady = new Promise((resolve) => {
 });
 await cssReady;
 
-// Display names only; the identifiers themselves are flagged unverified in the weather FLAGS.
+// Display names, keyed by the identifiers core/weather.js asks for. An older identifier in a
+// loaded series is mapped through canonicalModelId; the identifier itself is shown beside the name.
 const MODEL_NAMES = {
-  ecmwf_ifs025: 'ECMWF IFS 0.25\u00b0', gfs_seamless: 'NOAA GFS', icon_seamless: 'DWD ICON', era5: 'ERA5 reanalysis',
+  ecmwf_ifs025: 'ECMWF IFS 0.25\u00b0', ecmwf_aifs025_single: 'ECMWF AIFS 0.25\u00b0',
+  ncep_gfs_seamless: 'NOAA GFS', dwd_icon_seamless: 'DWD ICON', era5: 'ERA5 reanalysis',
 };
-const modelName = (id) => MODEL_NAMES[id] ?? id;
+const modelName = (id) => MODEL_NAMES[canonicalModelId(id)] ?? id;
 
 let licenceAcknowledged = false; // the notes are shown before the first call of a session
 let uid = 0;
@@ -37,6 +40,12 @@ let state = null;
 function summitAltM(route, peak) {
   const s = route?.waypoints?.find((w) => w.kind === 'summit');
   return s?.altM?.typical ?? peak?.elevationM ?? null;
+}
+
+// Open-Meteo asks for this link beside every place its data is shown.
+function attributionLink(series) {
+  const a = dataAttribution(series);
+  return a ? el('a', { class: 'wx-attribution', href: a.href, target: '_blank', rel: 'noopener noreferrer' }, a.text) : null;
 }
 
 const isSample = (series) => Boolean(series?.sample || series?.meta?.sample);
@@ -167,13 +176,14 @@ function renderWind() {
     s.sourceEl.append(sampleChip(), el('span', {}, 'Synthetic multi-model series for rehearsal. It is not a forecast for any real date.'));
   } else {
     s.sourceEl.append(chip('Live forecast', { tone: 'weather' }),
-      el('span', {}, `Open-Meteo response${s.fetchedAt ? `, fetched ${fmtClock(s.fetchedAt)} UTC` : ''}. The plan, team and clock are still sample data.`),
+      el('span', {}, `Open-Meteo response${series.meta?.fetchedAt ? `, fetched ${fmtClock(series.meta.fetchedAt)} UTC` : ''}. The plan, team and clock are still sample data.`),
+      attributionLink(series),
       el('button', { type: 'button', class: 'btn', onClick: () => s.store.set({ weatherSeries: st.scenario?.forecast ?? null }) }, 'Return to sample forecast'));
   }
 
   clear(s.windowsEl); clear(s.stripEl); clear(s.seriesFlagsEl);
   if (!usable) {
-    clear(s.chartEl).append(el('p', { class: 'wx-empty' }, 'This series has no wind that can be interpolated to summit altitude, so there is nothing to chart.'));
+    fill(s.chartEl, el('p', { class: 'wx-empty' }, 'This series has no wind that can be interpolated to summit altitude, so there is nothing to chart.'));
     s.headLabel.textContent = 'Summit wind';
     s.statusEl.textContent = '';
     s.model = null;
@@ -343,7 +353,7 @@ async function loadLive() {
   licenceAcknowledged = true;
   s.licenceEl.hidden = true;
   s.loadBtn.setAttribute('aria-expanded', 'false');
-  clear(s.loadMsg).append(el('p', { class: 'wx-notice', role: 'status' }, `Requesting the forecast for ${peak.name}\u2026`));
+  fill(s.loadMsg, el('p', { class: 'wx-notice', role: 'status' }, `Requesting the forecast for ${peak.name}\u2026`));
   setBusy(true);
   try {
     const series = await s.core.weather.fetchForecast(forecastParams(peak), { fetch: (url) => window.fetch(url) });
@@ -352,15 +362,15 @@ async function loadLive() {
     if (!hasUsableWind(series, altM)) {
       throw new Error(`the response held no wind that can be interpolated to ${fmtNum(altM)} m${series.flags?.length ? ` (${series.flags.join('; ')})` : ''}`);
     }
-    s.fetchedAt = Date.now();
-    clear(s.loadMsg).append(el('p', { class: 'wx-notice', role: 'status' },
-      `Live forecast for ${peak.name} loaded. Its response shape and model identifiers are unverified; see the limits listed under \u201cHow to read this\u201d.`));
+    fill(s.loadMsg, el('p', { class: 'wx-notice', role: 'status' },
+      `Live forecast for ${peak.name} loaded. Its response shape is unverified (never checked against a live request); see the limits listed under \u201cHow to read this\u201d.`));
     // sampleData stays true: the plan, team, tracker fixes and clock are still the sample scenario.
-    s.store.set({ weatherSeries: series });
+    // The fetch time stays with the series: lead times are counted from it on every tab.
+    s.store.set({ weatherSeries: { ...series, meta: { ...series.meta, fetchedAt: new Date().toISOString() } } });
   } catch (err) {
     if (state !== s || s.token !== token) return;
     const msg = loadErrorMessage(err, { online: navigator.onLine });
-    clear(s.loadMsg).append(el('div', { class: 'wx-error', role: 'alert' },
+    fill(s.loadMsg, el('div', { class: 'wx-error', role: 'alert' },
       el('p', {}, el('strong', {}, 'Live forecast not loaded. '), msg.lead),
       el('p', { class: 'num wx-error__detail' }, `Reported: ${msg.detail}`),
       el('p', {}, 'The series that was on screen is unchanged. You can try again.')));
@@ -374,10 +384,10 @@ function buildLicence() {
   const peak = s.store.get().peak;
   const L = s.core.weather.LICENCE_NOTES;
   s.confirmBtn = el('button', { type: 'button', class: 'btn btn--primary', onClick: loadLive }, `Request forecast for ${peak?.name ?? 'this peak'}`);
-  clear(s.licenceEl).append(
+  fill(s.licenceEl,
     el('h3', { tabindex: '-1' }, 'Before the request: data licences'),
     el('p', { class: 'wx-note' },
-      `${L.verified ? '' : 'These notes are unverified: they were written from search-result extracts, not from the licence pages. '}`
+      `${L.verified ? '' : 'These notes are partly unverified: the Open-Meteo and ECMWF entries were read on their licence pages, the GFS and ERA5 entries were not. '}`
       + `The request sends this peak\u2019s coordinates and elevation to ${new URL(s.core.weather.DEFAULT_BASE_URL).host}.`),
     el('dl', { class: 'wx-licence__list' }, licenceItems(L).map((it) => el('div', {}, el('dt', {}, it.title), el('dd', {}, it.text)))),
     el('div', { class: 'wx-licence__actions' },
@@ -405,7 +415,7 @@ function replayReason(weather) {
 function mount(host, ctx) {
   const { store, core } = ctx;
   const st = store.get();
-  const s = state = { store, core, token: ++uid, fetchedAt: null, model: null, thr: parseThreshold(st.thresholdKmh) };
+  const s = state = { store, core, token: ++uid, model: null, thr: parseThreshold(st.thresholdKmh) };
   const id = `wx${s.token}`;
 
   s.headLabel = label('Summit wind');
@@ -474,7 +484,7 @@ function mount(host, ctx) {
       `\u201clow\u201d applies when spread exceeds ${H.lowSpreadFraction * 100} % of your threshold, the start is more than ${H.lowLeadHours} h out, models disagree about the threshold, or only one model has data.`,
       core.weather.AGREEMENT_CAVEAT,
     ]),
-    limitsDetails('Data licences (unverified wording)', licenceItems(core.weather.LICENCE_NOTES).map((it) => `${it.title}: ${it.text}`)));
+    limitsDetails('Data licences (partly unverified wording)', licenceItems(core.weather.LICENCE_NOTES).map((it) => `${it.title}: ${it.text}`)));
 
   s.root = el('div', { class: 'wx' },
     el('div', { class: 'wx-col' }, windPanel, stripPanel),

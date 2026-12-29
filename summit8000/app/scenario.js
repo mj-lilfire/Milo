@@ -3,7 +3,7 @@
 // rehearsal and demonstration and is flagged sample:true; none of it is observed data.
 
 import { createPlan, createLog, appendLog } from '../core/plan.js';
-import { sectionForWaypointPair } from '../core/routes.js';
+import { sectionForWaypointPair, routeUtcOffsetMinutes } from '../core/routes.js';
 import { DEFAULT_MODELS } from '../core/weather.js';
 import { BOTTLES } from '../core/physiology.js';
 
@@ -18,7 +18,7 @@ export const SAMPLE_ASSUMPTIONS = Object.freeze({
   descentShareOfAscentHours: 0.5,
   trackerIntervalMinutes: 10,
   lastFixAgeMinutes: 2, // age of the newest fix at the default clock
-  fixesPastClockShare: 0.15, // fixes run on for this share of the planned ascent hours
+  fixesPastClockShare: 0.17, // fixes run on for this share of the planned ascent hours
   thresholdKmh: 50, // starting value for the user's own wind threshold
   forecastHours: 120,
 });
@@ -27,23 +27,42 @@ export const SAMPLE_FLAGS = Object.freeze([
   'Sample data: the plan, team, tracker fixes, oxygen figures, decision log and forecast are synthetic and deterministic. They are not observations and not a forecast.',
   'Sample leg times use the route\'s sourced hoursUp midpoint where one exists; elsewhere an invented climb rate of 110 m per hour.',
   'Sample tracker fixes are placed on straight chords between unverified waypoint positions.',
-  'The local time zone is chosen by a tool convention from the side of the mountain the route starts on; the route data carries no time zone.',
+  'The local time zone is the route data\'s utcOffsetMinutes (standard civil time for the country of the route\'s base camp). A route without that field falls back to a tool convention from the approach side.',
   'The 50 km/h wind threshold is a starting value for the sample only. The threshold is the user\'s own input; no authoritative value exists.',
 ]);
 
-// Routes approached from the Tibetan side; the dataset has no time-zone field.
+// Fallback for a route file without utcOffsetMinutes: routes approached from the Tibetan side.
 const TIBET_SIDE_ROUTES = new Set(['everest-north-col', 'cho-oyu-nw-ridge', 'shishapangma-north']);
 
-/** Display time zone for a route. A tool convention, not data: see SAMPLE_FLAGS. */
+const ZONES = {
+  345: { label: 'NPT', name: 'Nepal Time (UTC+5:45)' },
+  480: { label: 'CST', name: 'China Standard Time (UTC+8)' },
+  300: { label: 'PKT', name: 'Pakistan Standard Time (UTC+5)' },
+};
+
+function utcLabel(minutes) {
+  const a = Math.abs(minutes);
+  return `UTC${minutes < 0 ? '\u2212' : '+'}${Math.floor(a / 60)}${a % 60 ? `:${String(a % 60).padStart(2, '0')}` : ''}`;
+}
+
+/**
+ * Display time zone for a route: the route data's utcOffsetMinutes (core routeUtcOffsetMinutes),
+ * or, for a route file without one, the older tool convention from the approach side.
+ */
 export function localTimeFor(route, peak) {
-  const basis = 'tool convention from the approach side; not in the route data';
+  const stated = routeUtcOffsetMinutes(route);
+  if (stated !== null) {
+    const zone = ZONES[stated] ?? { label: utcLabel(stated), name: utcLabel(stated) };
+    return { utcOffsetMinutes: stated, ...zone, source: 'route-data', basis: 'utcOffsetMinutes in the route data: standard civil time for the country of the route\u2019s base camp' };
+  }
+  const basis = 'tool convention from the approach side; the route data states no UTC offset';
   if (TIBET_SIDE_ROUTES.has(route?.id) || (peak?.countries?.length === 1 && peak.countries[0] === 'China')) {
-    return { utcOffsetMinutes: 480, label: 'CST', name: 'China Standard Time (UTC+8)', basis };
+    return { utcOffsetMinutes: 480, label: 'CST', name: 'China Standard Time (UTC+8)', source: 'convention', basis };
   }
   if (peak?.countries?.includes('Pakistan')) {
-    return { utcOffsetMinutes: 300, label: 'PKT', name: 'Pakistan Standard Time (UTC+5)', basis };
+    return { utcOffsetMinutes: 300, label: 'PKT', name: 'Pakistan Standard Time (UTC+5)', source: 'convention', basis };
   }
-  return { utcOffsetMinutes: 345, label: 'NPT', name: 'Nepal Time (UTC+5:45)', basis };
+  return { utcOffsetMinutes: 345, label: 'NPT', name: 'Nepal Time (UTC+5:45)', source: 'convention', basis };
 }
 
 function hashString(s) {
@@ -122,13 +141,14 @@ function sampleForecast({ route, peak, startMs, nowMs, seed }) {
   // Level heights follow West's model atmosphere, the reference core/weather.js uses for
   // equivalent altitude, so the sample pressure at a summit sits near West's figure for it
   // instead of inventing a low-pressure day. The wind factor makes wind rise with height.
+  // The levels are core/weather.js DEFAULT_PRESSURE_LEVELS_HPA, the set a live fetch asks for.
   const LEVELS = [
+    { hpa: 250, zM: 10970, wind: 1.28, tempC: -43 },
     { hpa: 300, zM: 9680, wind: 1.1, tempC: -34 },
-    { hpa: 350, zM: 8570, wind: 0.94, tempC: -27 },
     { hpa: 400, zM: 7580, wind: 0.74, tempC: -20 },
     { hpa: 500, zM: 5880, wind: 0.44, tempC: -8 },
     { hpa: 600, zM: 4440, wind: 0.26, tempC: 0 },
-    { hpa: 650, zM: 3800, wind: 0.2, tempC: 4 }, // reaches the lowest base camp in the dataset (4,100 m)
+    { hpa: 700, zM: 3185, wind: 0.16, tempC: 8 }, // below the lowest base camp in the dataset
   ];
   const nowTau = (nowMs - t0) / (n * HOUR_MS);
   const lullTau = nowTau + 0.07; // the quiet spell is centred a few hours after the scenario clock
@@ -187,7 +207,7 @@ export function buildSampleScenario(route, peak) {
 
   // Push leaves the high camp at 23:40 local; the clock sits 72 % of the way through the
   // planned ascent and turnaround is on the next half hour after 113 % of it.
-  const month = localTime.label === 'PKT' ? 6 : 4; // July in the Karakoram, May elsewhere
+  const month = localTime.utcOffsetMinutes === 300 ? 6 : 4; // July in the Karakoram, May elsewhere
   const startMs = Date.UTC(2027, month, 19, 23, 40) - localTime.utcOffsetMinutes * MIN_MS;
   const nowMs = startMs + round(totalHours * 0.72 * 60, 1) * MIN_MS;
   const halfHour = 30 * MIN_MS;
@@ -202,7 +222,7 @@ export function buildSampleScenario(route, peak) {
   const roster = [
     { id: 'lead', number: 1, name: 'Lead guide', role: 'guide', status: 'climbing', pace: 1.04, oxygen: oxygen(2) },
     { id: 'climber-a', number: 2, name: 'Climber A', role: 'climber', status: 'climbing', pace: 1.01, oxygen: oxygen(2.5) },
-    { id: 'climber-b', number: 3, name: 'Climber B', role: 'climber', status: 'climbing', pace: 0.86, oxygen: oxygen(3.5) },
+    { id: 'climber-b', number: 3, name: 'Climber B', role: 'climber', status: 'climbing', pace: 0.82, oxygen: oxygen(3.5) },
     { id: 'support', number: 4, name: 'Sherpa support', role: 'support', status: 'holding', holdingAt: highCamp.id, note: 'reserve oxygen', oxygen: oxygen(2) },
     { id: 'base', number: 5, name: 'Base camp manager', role: 'coordination', status: 'holding', holdingAt: lowCamp.id, note: 'radio relay', oxygen: null },
   ];

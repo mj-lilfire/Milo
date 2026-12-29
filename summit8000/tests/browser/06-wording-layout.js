@@ -1,7 +1,7 @@
 // Wording (no verdicts), layout at desktop and phone width, control size, focus, contrast,
 // and the final desktop screenshot of each view.
 import path from 'node:path';
-import { VIEWS, SHOTS, check, open, boot, goView, selectRoute, settle, run } from './lib.js';
+import { VIEWS, SHOTS, check, open, boot, goView, selectRoute, settle, strayValues, run } from './lib.js';
 
 const FINAL = process.env.FINAL_SHOTS || SHOTS;
 
@@ -111,6 +111,8 @@ run('wording and layout', async (browser) => {
         const low = await lowContrast(page);
         check(`${view}: text contrast is at least 4.5:1`, low.length === 0, low.slice(0, 5).join('; '));
       }
+      const stray = await strayValues(page);
+      check(`${rid} / ${view}: no value written out as "null", "undefined" or "NaN"`, stray.length === 0, stray.slice(0, 4).join('; '));
       const hits = verdictHits(await allText(page));
       check(`${rid} / ${view}: no verdict wording ("safe to", "recommended", "go/no-go")`, hits.length === 0, hits.slice(0, 3).join(' || '));
       if (peakId === 'everest') {

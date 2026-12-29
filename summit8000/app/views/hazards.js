@@ -1,7 +1,7 @@
 // Hazard review: terrain with a geometry-derived overlay (core/hazard.js) beside the route's
 // documented sections. The two sources are shown next to each other and never added up.
 
-import { el, svg, clear, label, chip, limitsDetails, fmtNum, fmtRange } from '../ui.js';
+import { el, svg, clear, fill, label, chip, limitsDetails, fmtNum, fmtRange } from '../ui.js';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionMidpoint, sectionPose, corridorPoints, classesOf, overlayCells,
@@ -349,7 +349,7 @@ function drawProfile() {
       svg('line', { x1: g.x(v), x2: g.x(v), y1: bottom, y2: bottom + 4, class: 'hz-pf__tick' }),
       svg('text', { x: g.x(v), y: bottom + 16, 'text-anchor': v === 0 ? 'start' : 'middle', class: 'hz-pf__text' }, v === 0 ? '0 km' : fmtNum(v, v % 1 ? 1 : 0)));
   }
-  clear(host).append(root);
+  fill(host, root);
 }
 
 function buildProfilePanel() {
@@ -378,15 +378,19 @@ function renderProfileFacts() {
   const node = s.dom.profileFacts;
   if (!s.terrain) {
     const len = s.core.routes.routeLengthKm(s.route, s.peak);
-    clear(node).append(`Chord length at least ${fmtNum(len.horizontalKm, 1)} km (lower bound: ${len.uncertainty}).`);
+    fill(node, `Chord length at least ${fmtNum(len.horizontalKm, 1)} km (lower bound: ${len.uncertainty}).`);
     return;
   }
-  if (!s.profile) { clear(node).append('Computing the profile\u2026'); return; }
+  if (!s.profile) { fill(node, 'Computing the profile\u2026'); return; }
   const p = s.profile, u = p.elevUncertainty;
-  clear(node).append(
+  fill(node,
     `${fmtNum(p.totalDistKm, 1)} km of straight legs sampled every ${fmtNum(p.stepKm * 1000)} m`,
     p.outOfBounds ? `, ${fmtNum(p.outOfBounds)} samples outside the terrain (gaps in the line)` : '',
     u ? `. Elevation allowance \u00b1${fmtNum(u.plusMinusM)} m (${u.basis}; not a confidence interval)` : '',
+    // Ranges from core/terrain, never the single sums: the sums move with DEM noise and step size.
+    p.ascentRangeM && p.descentRangeM
+      ? `. Ascent along these legs ${fmtRange(p.ascentRangeM.min, p.ascentRangeM.max, 'm')}, descent ${fmtRange(p.descentRangeM.min, p.descentRangeM.max, 'm')}: the spread the elevation allowance gives, indicative and not a confidence bound`
+      : '. Ascent and descent along these legs cannot be given: no two neighbouring samples have terrain data',
     '. The climbed line can differ from these legs by hundreds of metres.');
 }
 

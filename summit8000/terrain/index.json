@@ -1,0 +1,88 @@
+{
+  "peaks": {
+    "annapurna-i": {
+      "file": "annapurna-i.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "broad-peak": {
+      "file": "broad-peak.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "cho-oyu": {
+      "file": "cho-oyu.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "dhaulagiri": {
+      "file": "dhaulagiri.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "everest": {
+      "file": "everest.json",
+      "cols": 1152,
+      "rows": 1152,
+      "halfWidthKm": 18.0
+    },
+    "gasherbrum-i": {
+      "file": "gasherbrum-i.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "gasherbrum-ii": {
+      "file": "gasherbrum-ii.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "k2": {
+      "file": "k2.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "kangchenjunga": {
+      "file": "kangchenjunga.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "lhotse": {
+      "file": "lhotse.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "makalu": {
+      "file": "makalu.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "manaslu": {
+      "file": "manaslu.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "nanga-parbat": {
+      "file": "nanga-parbat.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    },
+    "shishapangma": {
+      "file": "shishapangma.json",
+      "cols": 1024,
+      "rows": 1024,
+      "halfWidthKm": 16.0
+    }
+  }
+}

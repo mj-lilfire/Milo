@@ -320,7 +320,7 @@ test('estimateBetweenFixes: interpolation, cap, single fix, empty', () => {
   near(mid.lat, latAt(-3.9), 1e-9);
   near(mid.elevM, 6050);
 
-  const capped = estimateBetweenFixes(fixes, t(100), { maxExtrapolationMinutes: 20 });
+  const capped = estimateBetweenFixes(fixes, t(100), { maxExtrapolationMinutes: 20, staleAfterMinutes: 120 });
   assert.equal(capped.capped, true);
   assert.equal(capped.extrapolationMinutes, 90);
   near(capped.lat, latAt(-3.4), 1e-9); // held at 20 min of extrapolation
@@ -521,4 +521,98 @@ test('parseGeoJsonTrack: an epoch-seconds time is reported, not read as 1970', (
   assert.match(r.warnings[0], /unparseable time 1810783000/);
   const ms = parseGeoJsonTrack({ type: 'Feature', properties: { time: 1810783000000 }, geometry: { type: 'Point', coordinates: [87, 27.99, 7900] } });
   assert.equal(ms.fixes[0].time, '2027-05-20T03:16:40.000Z');
+});
+
+test('estimateBetweenFixes: a stale last fix is not dead-reckoned, and the output says so', () => {
+  const fixes = [fix(0, -4, 6000), fix(10, -3.8, 6100)];
+  // 30 min after the last fix is the limit, not over it
+  const fresh = estimateBetweenFixes(fixes, t(40));
+  assert.equal(fresh.method, 'dead-reckoned');
+  assert.equal(fresh.stale, false);
+  assert.equal(fresh.staleAfterMinutes, 30);
+  assert.equal(fresh.note, undefined);
+
+  const stale = estimateBetweenFixes(fixes, t(41));
+  assert.equal(stale.method, 'held-at-last-fix');
+  assert.equal(stale.heldReason, 'last-fix-stale');
+  assert.equal(stale.stale, true);
+  near(stale.lat, latAt(-3.8), 1e-12); // where the last fix was, not carried up the route
+  assert.equal(stale.elevM, 6100);
+  assert.equal(stale.uncertaintyKm, null);
+  assert.equal(stale.extrapolationMinutes, 31);
+  assert.deepEqual(stale.basedOn, [t(10)]);
+  assert.match(stale.note, /last fix is 31 min old, over the 30 min stale limit/);
+  assert.match(stale.note, /not moved forward/);
+
+  // hours later the marker is still at the last fix
+  near(estimateBetweenFixes(fixes, t(400)).lat, latAt(-3.8), 1e-12);
+  // the limit is the caller's, and matches progressFor's
+  assert.equal(estimateBetweenFixes(fixes, t(41), { staleAfterMinutes: 60 }).method, 'dead-reckoned');
+  assert.equal(estimateBetweenFixes(fixes, t(25), { staleAfterMinutes: 10 }).heldReason, 'last-fix-stale');
+  assert.equal(progressFor(fixes, route, { now: t(41) }).stale, true);
+  // other reasons for holding keep their name and gain the stale mark
+  const one = estimateBetweenFixes([fix(0, -4, 6000)], t(90));
+  assert.equal(one.heldReason, 'single-fix');
+  assert.equal(one.stale, true);
+  assert.match(one.note, /stale limit/);
+  assert.ok(FLAGS.some((f) => /last-fix-stale/.test(f)));
+});
+
+test('progressFor: a slow steady descent is not read as stationary', () => {
+  // 60 m/h down for 90 minutes, a fix every 10 minutes: 30 m per 30-minute window, inside the allowance
+  const slow = (mins) => Array.from({ length: mins / 10 + 1 }, (_, i) => fix(i * 10, -1 - i * 0.01, 7500 - i * 10));
+  const states = [];
+  for (let m = 10; m <= 90; m += 10) states.push(progressFor(slow(m), route, { now: t(m + 1) }).state);
+  // until the change exceeds twice the allowance nothing can be said; after that it reads as descending throughout
+  assert.deepEqual(states.slice(0, 3), ['stationary', 'stationary', 'stationary']);
+  assert.deepEqual(states.slice(3), Array(6).fill('descending'));
+
+  const p = progressFor(slow(90), route, { now: t(91) });
+  assert.equal(p.stateBasis, 'vertical-rate-long-span');
+  near(p.verticalRateMph, -60); // the window's own rate is unchanged
+  assert.equal(p.longSpan.spanMinutes, 40); // the shortest span that clears the allowance
+  near(p.longSpan.changeM, -40);
+  near(p.longSpan.verticalRateMph, -60);
+  near(p.longSpan.recentChangeM, -20);
+  assert.equal(p.longSpan.decides, true);
+  assert.equal(p.window.longMinutes, 120);
+  // the same going up
+  const up = Array.from({ length: 10 }, (_, i) => fix(i * 10, -2 + i * 0.01, 7000 + i * 10));
+  assert.equal(progressFor(up, route, { now: t(91) }).state, 'ascending');
+  // a fast window still decides on its own, with no long span reported
+  assert.equal(progressFor([fix(0, -1, 7500), fix(10, -1.4, 7300)], route, { now: t(11) }).longSpan, null);
+});
+
+test('progressFor: the long span does not turn wobble or an earlier move into movement', () => {
+  // two hours of +-10 m wobble at a camp
+  const wobble = Array.from({ length: 13 }, (_, i) => fix(i * 10, -2, 7000 + (i % 2 ? 10 : -10)));
+  const w = progressFor(wobble, route, { now: t(121) });
+  assert.equal(w.state, 'stationary');
+  assert.equal(w.stateBasis, 'within-noise-allowance');
+  assert.equal(w.longSpan, null);
+  // a drift that stays inside the allowance over the whole two hours
+  const drift = Array.from({ length: 13 }, (_, i) => fix(i * 10, -2, 7000 + i * 2));
+  assert.equal(progressFor(drift, route, { now: t(121) }).state, 'stationary');
+
+  // climbed 50 m in ten minutes, then parked for 40: the change is real but not recent
+  const parked = [fix(0, -2.1, 6950), fix(10, -2, 7000), fix(20, -2, 7002), fix(30, -2, 6999), fix(40, -2, 7001), fix(50, -2, 7000)];
+  const p = progressFor(parked, route, { now: t(51) });
+  assert.equal(p.state, 'stationary');
+  assert.equal(p.longSpan.decides, false);
+  assert.equal(p.longSpan.notDecidingReason, 'change-not-in-recent-half');
+
+  // 20 m/h is under the stationary threshold however long it goes on
+  const crawl = Array.from({ length: 13 }, (_, i) => fix(i * 10, -2, 7000 - i * (20 / 6)));
+  const c = progressFor(crawl, route, { now: t(121) });
+  assert.equal(c.state, 'stationary');
+  assert.equal(c.longSpan.notDecidingReason, 'below-rate-threshold');
+
+  // nothing near the middle of the span to show the change is still going on
+  const sparse = progressFor([fix(0, -2, 7040), fix(55, -2, 7002), fix(60, -2, 7000)], route, { now: t(61) });
+  assert.equal(sparse.state, 'stationary');
+  assert.equal(sparse.longSpan.notDecidingReason, 'no-fix-near-mid-span');
+  // the reach of the comparison is the caller's to set
+  const slow = Array.from({ length: 10 }, (_, i) => fix(i * 10, -1 - i * 0.01, 7500 - i * 10));
+  assert.equal(progressFor(slow, route, { now: t(91), longWindowMinutes: 30 }).state, 'stationary');
+  assert.ok(FLAGS.some((f) => /longWindowMinutes/.test(f) && /unsourced/.test(f)));
 });

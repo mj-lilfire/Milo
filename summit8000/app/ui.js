@@ -42,6 +42,16 @@ export function clear(node) {
   return node;
 }
 
+/**
+ * Replaces a node's children with the same rules as el(): null, undefined and false are
+ * skipped. The DOM's own append() writes them out as the words "null" and "false".
+ */
+export function fill(node, ...children) {
+  node.replaceChildren();
+  appendChildren(node, children);
+  return node;
+}
+
 // ---------- formatting (pure) ----------
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -278,4 +288,23 @@ export function bandChart({
     }
   }
   return root;
+}
+
+// ---------- text shared by the terrain view and the views around it ----------
+
+export const CONTROLS_HELP = 'Drag to orbit, Shift-drag or right-drag to pan, scroll to zoom. '
+  + 'Keys: arrows orbit, Shift+arrows pan, plus and minus zoom, Home resets the view.';
+
+/**
+ * Listed summit height against the terrain model's, where data/peaks.json carries demSummit
+ * (the GLO-30 local maximum nearest the listed position). Null when the peak has none.
+ */
+export function summitHeightNote(peak) {
+  const d = peak?.demSummit;
+  if (!d || !isNum(d.elevM) || !isNum(peak.elevationM)) return null;
+  const m = (v) => Math.round(v).toLocaleString('en-GB');
+  const diff = Math.round(d.elevM - peak.elevationM);
+  return `Summit height: listed ${m(peak.elevationM)} m; the terrain model\u2019s nearest high point reads ${m(d.elevM)} m`
+    + `${isNum(d.offsetM) ? `, ${m(d.offsetM)} m from the listed position` : ''}`
+    + ` (${diff === 0 ? 'the same' : `${m(Math.abs(diff))} m ${diff < 0 ? 'lower' : 'higher'}`}). Labels and readouts keep the listed height.`;
 }

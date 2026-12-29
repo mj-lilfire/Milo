@@ -15,7 +15,9 @@
 }
 .v3d__head { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; min-width: 0; flex: 0 1 auto; }
 .v3d__mode { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
-.v3d__title { font-size: 30px; overflow-wrap: anywhere; }
+/* Two lines are always reserved: the opening camera is fitted around this panel, and the
+   heading ("..., looking south-east") must not change the panel's height after the fit. */
+.v3d__title { font-size: 30px; line-height: 1.2; min-height: 2.4em; overflow-wrap: anywhere; }
 
 .v3d__readouts { margin: 0; padding: 12px 16px; display: flex; gap: 12px 20px; flex: none; }
 .v3d-ro { display: flex; flex-direction: column; gap: 2px; width: 146px; }
@@ -92,6 +94,7 @@
   /* Order in the column: heading, terrain, readouts, then the controls. */
   .v3d__top { display: contents; }
   .v3d__head { order: 1; }
+  .v3d__title { min-height: 0; }
   .v3d__terrain { order: 2; }
   .v3d__readouts { order: 3; }
   .v3d__bottom { order: 4; position: static; flex-direction: column; align-items: stretch; gap: 12px; }
@@ -116,3 +119,7 @@
   .v3d-los__facts > div { grid-template-columns: 112px 1fr; }
   .v3d-btn { flex: 1 1 calc(50% - 8px); }
 }
+
+.v3d__summit-height { margin-top: 6px; font-size: 13px; color: var(--text); }
+/* Inside a 3D host the terrain area is a hole; the page's own background must not cover it. */
+.v3d--embedded { background: transparent; }

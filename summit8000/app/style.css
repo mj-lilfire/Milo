@@ -285,6 +285,59 @@ button { cursor: pointer; }
 
 /* ---------- responsive ---------- */
 
+/* ---------- embedded in a 3D host (unreal/BRIDGE.md, section 8) ---------- */
+
+/* What the 3D host last reported (camera, picked point): a row of its own under the bar. */
+html[data-embed="overlay"] .topbar { flex-wrap: wrap; }
+.topbar__host {
+  flex-basis: 100%; margin: 0; padding: 0 0 6px; text-align: right;
+  font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* The stand-in for the terrain view: a hole the host's picture shows through. */
+.tv--hole { background: transparent; min-height: 0; pointer-events: none; }
+.tv__hole-note {
+  position: absolute; left: 12px; bottom: 12px; margin: 0; padding: 4px 8px;
+  font-size: 12px; color: var(--muted); background: var(--scrim-label); border-radius: var(--radius);
+}
+
+/* Overlay: one page over the whole host window. Everything is opaque except the hole, so
+   nothing that carries the hole may paint a background of its own. */
+html[data-embed="overlay"], html[data-embed="overlay"] body { background: transparent; }
+html[data-embed="overlay"] .view[data-view="weather"] { background: var(--bg); }
+html[data-embed="overlay"] .live__map { background: transparent; pointer-events: none; }
+html[data-embed="overlay"] .live__layers { inset: 0 0 auto 0; padding: 12px; min-height: 68px; background: var(--panel); border-bottom: 1px solid var(--line); pointer-events: auto; }
+html[data-embed="overlay"] .view__loading, html[data-embed="overlay"] .error-panel { background: var(--bg); }
+
+/* Docked panels: each page shows one part of the Live screen and fills its widget. */
+html[data-embed="panel"] .skip-link { display: none; }
+html[data-embed="panel"]:not([data-panel="top"]) .topbar { display: none; }
+html[data-embed="panel"][data-panel="top"] .view,
+html[data-embed="panel"][data-panel="top"] .topbar__tabs { display: none; }
+html[data-embed="panel"][data-panel="top"] .topbar { min-height: 100%; flex: 1; border-bottom: 0; flex-wrap: nowrap; padding: 4px 20px; gap: 4px 20px; }
+/* One row in a strip about 64 px high: the host readout takes what is left, between the selectors and the chips. */
+html[data-embed="panel"][data-panel="top"] .topbar__host { order: 2; flex: 1 1 0; min-width: 0; padding: 0; }
+html[data-embed="panel"][data-panel="top"] .topbar__status { order: 3; margin-left: 0; }
+html[data-embed="panel"][data-panel="top"] .topbar__host[hidden] + .topbar__status, html[data-embed="panel"][data-panel="top"] .topbar__status { margin-left: auto; }
+html[data-embed="panel"] .live { display: block; height: 100%; min-height: 0; }
+html[data-embed="panel"] .live > * { display: none; }
+html[data-embed="panel"][data-panel="left"] .live > .live__rail,
+html[data-embed="panel"][data-panel="right"] .live > .live__side { display: block; height: 100%; border: 0; }
+html[data-embed="panel"][data-panel="bottom"] .live > .live__band {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 34%); grid-auto-rows: min-content; column-gap: 20px; row-gap: 6px;
+  height: 100%; overflow: auto; border-top: 0; padding: 10px 16px 8px;
+}
+/* Left column: head, chart, clock. Right column: layer buttons and the notes. */
+html[data-embed="panel"][data-panel="bottom"] .live__band > * { grid-column: 1; }
+html[data-embed="panel"][data-panel="bottom"] .live__band > .live__layers { position: static; grid-column: 2; grid-row: 1; pointer-events: auto; }
+html[data-embed="panel"][data-panel="bottom"] .live__band > .live__hazard-note { grid-column: 2; grid-row: 2; }
+html[data-embed="panel"][data-panel="bottom"] .live__band > p.live__small { grid-column: 2; grid-row: 2 / span 3; align-self: start; }
+html[data-embed="panel"][data-panel="bottom"] .live__band > .live__hazard-note:not([hidden]) ~ p.live__small { grid-row: 3 / span 2; }
+html[data-embed="panel"][data-panel="bottom"] .live__band-head { grid-row: 1; }
+html[data-embed="panel"][data-panel="bottom"] .live__band .btn { min-height: 34px; }
+html[data-embed="panel"][data-panel="bottom"] .live__band input[type="number"] { min-height: 34px; height: 34px; }
+html[data-embed="panel"][data-panel="bottom"] .live-clock__row { flex-wrap: nowrap; }
+
 @media (max-width: 1100px) {
   .topbar { flex-wrap: wrap; padding: 6px 16px; gap: 4px 20px; }
   .topbar__tabs { order: 3; flex-basis: 100%; overflow-x: auto; gap: 20px; }

@@ -3,9 +3,8 @@
 // points and read the terrain height under the cursor. Everything shown is a fact of the
 // 30 m model or of the route data, with its range; nothing here is a verdict.
 
-import { el, clear, label, chip, sampleChip, limitsDetails, fmtNum, fmtRange, NO_VALUE } from '../ui.js';
+import { el, clear, fill, label, chip, sampleChip, limitsDetails, fmtNum, fmtRange, NO_VALUE, CONTROLS_HELP, summitHeightNote } from '../ui.js';
 import { LIMITS as SOLAR_LIMITS } from '../solar.js';
-import { CONTROLS_HELP } from '../terrainView.js';
 import * as L from './view3d-logic.js';
 
 const CSS_ID = 'view3d-css';
@@ -40,11 +39,15 @@ function mount(host, ctx) {
   const tz = scenario?.localTime ?? { utcOffsetMinutes: 0, label: 'UTC' };
   const elevPm = terrain?.elevUncertainty?.plusMinusM ?? null;
   const disposers = [];
+  // Inside a 3D host the terrain is the host's: this view sets the viewpoint, sun and weather
+  // there and reads back the host's camera and picked points.
+  const embedded = ctx.embed?.embedded === true;
 
   const state = {
     standId: poly[0]?.id ?? null,
     dayStartMs: 0, minutes: 0, followClock: true, presets: [], landmarks: null,
     los: { a: poly[0] ? { wp: poly[0].id } : null, b: summit && poly.length > 1 ? { wp: summit.id } : null },
+    ownSun: null, // the sun this view's time control last set
     arming: null, // null | 'a' | 'b': which end the next pick on the terrain sets
     camKey: '', camMode: null, routeLine: true,
   };
@@ -67,7 +70,7 @@ function mount(host, ctx) {
   const terrainHost = el('div', { class: 'v3d__terrain' });
   const controls = el('div', { class: 'v3d__controls' });
   const side = el('div', { class: 'v3d__side' });
-  const root = el('section', { class: ['v3d', !terrain && 'v3d--no-terrain'], 'aria-labelledby': 'v3d-title' },
+  const root = el('section', { class: ['v3d', !terrain && !embedded && 'v3d--no-terrain', embedded && 'v3d--embedded'], 'aria-labelledby': 'v3d-title' },
     el('div', { class: 'v3d__top' },
       el('div', { class: 'v3d__head' }, modeLabel, heading),
       el('dl', { class: 'v3d__readouts' }, Object.values(ro).map((r) => r.node))),
@@ -142,7 +145,7 @@ function mount(host, ctx) {
     if (state.followClock) state.minutes = L.minutesOfLocalDay(nowMs, tz.utcOffsetMinutes);
     dateText.textContent = `${L.localDateText(state.dayStartMs, tz.utcOffsetMinutes)} \u00b7 scenario date`;
     presetBtns.clear();
-    clear(presetRow).append(...state.presets.map((p) => {
+    fill(presetRow, ...state.presets.map((p) => {
       const b = el('button', {
         type: 'button', class: 'btn v3d-btn', 'aria-pressed': 'false', disabled: p.minutes === null,
         title: `${p.label}: ${p.basis}`, 'data-preset': p.id,
@@ -162,7 +165,11 @@ function mount(host, ctx) {
     state.minutes = Math.min(1439, Math.max(0, Math.round(min)));
     slider.value = String(state.minutes); // the thumb snaps to its 5 minute step; state keeps the exact minute
     const sun = L.sunAt(state.dayStartMs, state.minutes, peak.lat, peak.lon);
+    // The sun shown here is the shared one: an embedded page sends it to the host. While this
+    // control is off the scenario clock, the shell does not move the sun with the clock.
+    state.ownSun = { azimuthDeg: Math.round(sun.azimuthDeg * 100) / 100, elevationDeg: Math.round(sun.elevationDeg * 100) / 100 };
     view.setSun({ azimuthDeg: sun.azimuthDeg, elevationDeg: sun.elevationDeg });
+    store.set({ ...(embedded ? {} : { sun: state.ownSun }), sunFollowsClock: state.followClock });
     const clock = `${L.clockFromMinutes(state.minutes)} ${tz.label}`;
     timeOut.textContent = clock;
     slider.setAttribute('aria-valuetext', `${clock}, sun ${L.sunText(sun.elevationDeg)}`);
@@ -173,9 +180,20 @@ function mount(host, ctx) {
   slider.addEventListener('input', () => { state.followClock = false; setMinutes(Number(slider.value)); });
 
   // ---------- weather scenario ----------
-  const weatherRow = el('div', { class: 'v3d__btnrow' }, WEATHER.map((w) => (w.enabled
-    ? el('button', { type: 'button', class: 'btn v3d-btn', 'aria-pressed': 'true' }, w.label)
-    : el('button', { type: 'button', class: 'btn v3d-btn v3d-btn--off', disabled: true }, twoLine(w.label, 'in the Unreal viewer')))));
+  // The browser preview draws clear weather only. In a 3D host the choice is sent to it.
+  const weatherBtns = new Map();
+  const showWeather = () => {
+    const cur = store.get().weatherScenario ?? 'clear';
+    for (const [id, b] of weatherBtns) b.setAttribute('aria-pressed', String(id === cur));
+  };
+  const weatherRow = el('div', { class: 'v3d__btnrow' }, WEATHER.map((w) => {
+    if (!w.enabled && !embedded) return el('button', { type: 'button', class: 'btn v3d-btn v3d-btn--off', disabled: true }, twoLine(w.label, 'in the Unreal viewer'));
+    const b = el('button', { type: 'button', class: 'btn v3d-btn', 'aria-pressed': 'false', 'data-weather': w.id }, w.label);
+    if (embedded) b.addEventListener('click', () => store.set({ weatherScenario: w.id }));
+    weatherBtns.set(w.id, b);
+    return b;
+  }));
+  showWeather();
 
   controls.append(
     el('div', { class: 'v3d__group' },
@@ -210,7 +228,7 @@ function mount(host, ctx) {
 
   function fillLosSelect(end) {
     const sel = losSelects[end], e = state.los[end];
-    clear(sel).append(
+    fill(sel,
       el('option', { value: '' }, 'Choose a point'),
       ...poly.map((w) => el('option', { value: w.id }, shortName(w.name))),
       e && !e.wp ? el('option', { value: PICK }, 'Picked point') : null);
@@ -245,7 +263,7 @@ function mount(host, ctx) {
           : null,
       });
     }
-    clear(losResult).append(
+    fill(losResult,
       el('div', { class: 'v3d-los__headline', 'data-state': sum.state },
         sum.tag && chip(sum.tag, { tone: LOS_TONE[sum.state] }),
         el('p', {}, sum.headline)),
@@ -278,8 +296,9 @@ function mount(host, ctx) {
         el('div', { class: 'v3d__field' }, el('label', { for: 'v3d-los-b' }, 'Point B'), losSelects.b)),
       pickBtn, pickHint, losResult);
   } else {
-    losBody.append(el('p', { class: 'v3d-los__none' },
-      `Line of sight and the height under the cursor need a terrain model. There is none for ${peak.name} yet, so this view shows the route line at its listed altitudes only.`));
+    losBody.append(el('p', { class: 'v3d-los__none' }, embedded
+      ? 'Line of sight is computed from the elevation model, which a page inside the 3D host does not load. Open the standalone page for it.'
+      : `Line of sight and the height under the cursor need a terrain model. There is none for ${peak.name} yet, so this view shows the route line at its listed altitudes only.`));
   }
 
   function setLosEnd(point) {
@@ -291,7 +310,9 @@ function mount(host, ctx) {
   }
 
   // ---------- notes and limits ----------
-  const previewNote = terrain
+  const previewNote = embedded
+    ? 'The 3D host draws the terrain. This page sends it the viewpoint, the sun and the weather scenario, and shows the camera and picked points the host reports.'
+    : terrain
     ? 'Browser preview built from 30 m elevation data. Rock and snow are generated from slope and altitude, not photographed. The photoreal viewer is the Unreal build.'
     : `Browser preview. There is no 30 m terrain model for ${peak.name} yet, so the route is drawn as a schematic line at listed altitudes. The photoreal viewer is the Unreal build.`;
   // Said in the always-visible note, not only inside the closed limits list.
@@ -300,7 +321,7 @@ function mount(host, ctx) {
   const limitItems = [
     captionSummary,
     ...captionItems,
-    terrain ? core.terrain.FLAGS[4] : null,
+    terrain ? core.terrain.FLAGS.find((f) => f.startsWith('lineOfSight')) ?? null : null,
     terrain ? 'A line of sight is drawn between surface points on the 30 m model. Rock steps, cornices and anything smaller than the grid are not in it, and waypoint positions are unverified.' : null,
     ...SOLAR_LIMITS,
     'Distance to the summit is a straight line from the camera to the summit waypoint. Its range covers the elevation allowance only; horizontal position error is not known.',
@@ -311,6 +332,7 @@ function mount(host, ctx) {
     losPanel,
     el('div', { class: 'v3d__note' },
       el('p', {}, previewNote, unverifiedNote),
+      summitHeightNote(peak) && el('p', { class: 'v3d__summit-height' }, summitHeightNote(peak)),
       limitsDetails('Limits of this view', [...new Set(limitItems)])));
 
   // ---------- camera readouts ----------
@@ -331,7 +353,7 @@ function mount(host, ctx) {
     }
     const w = standing ? poly.find((p) => p.id === state.standId) : null;
     const word = L.compassWord(cam.bearingDeg);
-    modeLabel.textContent = standing ? '3D view \u00b7 stand here' : '3D view \u00b7 free orbit';
+    modeLabel.textContent = `3D view \u00b7 ${standing ? 'stand here' : 'free orbit'}${cam.fromHost ? ' \u00b7 in the 3D host' : ''}`;
     heading.textContent = w ? `${shortName(w.name)}, looking ${word}` : `${peak.name}, looking ${word}`;
     standBtn.setAttribute('aria-pressed', String(standing));
     orbitBtn.setAttribute('aria-pressed', String(!standing));
@@ -345,7 +367,7 @@ function mount(host, ctx) {
     } else if (standing && w) {
       ro.alt.sub.textContent = `range ${fmtRange(w.altMinM + L.EYE_HEIGHT_M, w.altMaxM + L.EYE_HEIGHT_M)} m \u00b7 listed, eye level`;
     } else {
-      ro.alt.sub.textContent = 'camera height, not ground';
+      ro.alt.sub.textContent = cam.fromHost ? 'camera height in the 3D host' : 'camera height, not ground';
     }
     ro.bearing.value.textContent = `${fmtNum(cam.bearingDeg)}\u00b0`;
     ro.bearing.sub.textContent = `${word}, from true north`;
@@ -357,7 +379,13 @@ function mount(host, ctx) {
 
   // ---------- height under the cursor ----------
   function showCursor(hit) {
-    if (!terrain) {
+    if (hit?.fromHost) {
+      ro.cursor.value.textContent = `${fmtNum(hit.elevM)} m`;
+      ro.cursor.sub.textContent = `picked in the 3D host, ${L.offsetText(hit.xKm, hit.yKm)} of the summit; its height, no range`;
+    } else if (embedded) {
+      ro.cursor.value.textContent = NO_VALUE;
+      ro.cursor.sub.textContent = 'click the terrain in the 3D host';
+    } else if (!terrain) {
       ro.cursor.value.textContent = NO_VALUE;
       ro.cursor.sub.textContent = 'no terrain model for this peak';
     } else if (hit && Number.isFinite(hit.elevM)) {
@@ -413,6 +441,16 @@ function mount(host, ctx) {
 
   disposers.push(store.subscribe((next, prev) => {
     if (next.now !== prev.now) buildDay();
+    if (next.weatherScenario !== prev.weatherScenario) showWeather();
+    // A sun this control did not set came from the 3D host or another page: show it as given.
+    const sun = next.sun;
+    if (sun !== prev.sun && sun && (sun.azimuthDeg !== state.ownSun?.azimuthDeg || sun.elevationDeg !== state.ownSun?.elevationDeg)) {
+      state.followClock = false;
+      ro.sun.value.textContent = L.sunText(sun.elevationDeg);
+      ro.sun.sub.textContent = `set outside this page \u00b7 in the ${L.compassWord(sun.azimuthDeg)} at ${fmtNum(sun.azimuthDeg)}\u00b0`;
+      for (const b of presetBtns.values()) b.setAttribute('aria-pressed', 'false');
+      if (!embedded) view.setSun(sun);
+    }
     if (next.sampleData !== prev.sampleData) dateChip.hidden = !next.sampleData;
   }));
   dateChip.hidden = !st.sampleData;
@@ -420,6 +458,10 @@ function mount(host, ctx) {
   buildDay();
   updateLos();
   showCursor(undefined);
+  // These panels lie over the terrain; the opening view is fitted to the part they leave clear.
+  // The heading is written first so that its panel is measured at about its final height.
+  updateCamera(true);
+  view.setFurniture?.([...root.querySelectorAll('.v3d__head, .v3d__readouts, .v3d__controls, .v3d-los, .v3d__note')]);
   updateCamera(true);
   if (view.webgl !== false) raf = requestAnimationFrame(tick);
 }

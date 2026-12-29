@@ -2,21 +2,22 @@
   "id": "lhotse-west-face",
   "peakId": "lhotse",
   "name": "West Face / Lhotse (Reiss) Couloir (Nepal)",
+  "utcOffsetMinutes": 345,
   "season": {
     "main": "spring (pre-monsoon)",
-    "summitWindow": null,
-    "notes": "Shares the Everest South Col route and season as far as the Lhotse Face; no Lhotse-specific window dates sourced."
+    "summitWindow": "mid to late May",
+    "notes": "Shares the Everest South Col route and season as far as the Lhotse Face."
   },
   "waypoints": [
     {
       "id": "bc",
       "name": "Everest Base Camp (south)",
       "kind": "basecamp",
-      "lat": 28.0026,
-      "lon": 86.8528,
+      "lat": 28.00722,
+      "lon": 86.85944,
       "altM": {
-        "min": 5364,
-        "max": 5364,
+        "min": 5334,
+        "max": 5400,
         "typical": 5364
       },
       "positionVerified": false
@@ -28,8 +29,8 @@
       "lat": 27.9865,
       "lon": 86.8767,
       "altM": {
-        "min": 6065,
-        "max": 6065,
+        "min": 5943,
+        "max": 6100,
         "typical": 6065
       },
       "positionVerified": false
@@ -42,7 +43,7 @@
       "lon": 86.903,
       "altM": {
         "min": 6400,
-        "max": 6400,
+        "max": 6500,
         "typical": 6400
       },
       "positionVerified": false
@@ -55,7 +56,7 @@
       "lon": 86.9188,
       "altM": {
         "min": 7162,
-        "max": 7400,
+        "max": 7470,
         "typical": 7200
       },
       "positionVerified": false
@@ -69,7 +70,7 @@
       "altM": {
         "min": 7800,
         "max": 8000,
-        "typical": 7900
+        "typical": 7850
       },
       "positionVerified": false
     },
@@ -97,7 +98,7 @@
         {
           "type": "icefall",
           "severity": 3,
-          "note": "Widely considered the most hazardous stretch of the route; the glacier moves roughly 1 m per day"
+          "note": "Widely considered the most hazardous stretch of the route; the ice moves up to about 1 m per day (0.9-1.2 m/day quoted for the Khumbu Glacier)"
         },
         {
           "type": "serac",
@@ -111,21 +112,35 @@
         }
       ],
       "hoursUp": {
-        "min": 4,
+        "min": 3,
         "max": 8
       },
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "western-cwm",
       "name": "Western Cwm",
       "from": "c1",
       "to": "c2",
-      "hazards": [],
-      "hoursUp": null,
+      "hazards": [
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Heavily crevassed; some crevasses crossed on ladders, others hidden by thin snow bridges; stay clipped to the fixed rope"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "Avalanche and blast exposure from Everest's West Shoulder and the north flank of Nuptse; has dusted Camp 1 and flattened tents at Camp 2 (May 2021)"
+        }
+      ],
+      "hoursUp": {
+        "min": 2,
+        "max": 3
+      },
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "lhotse-face-lower",
@@ -136,12 +151,20 @@
         {
           "type": "fall",
           "severity": 2,
-          "note": "Lhotse Face: steep, hard ice"
+          "note": "Lhotse Face: about 1,125 m of steep, hard ice at 40-50 degrees with steeper bulges; fatal falls are not uncommon; stay clipped to the fixed line at all times, including in Camp 3"
+        },
+        {
+          "type": "rockfall",
+          "severity": 2,
+          "note": "Rocks and blocks of ice come down the face; Camp 3 was flattened by an avalanche in late May 2021"
         }
       ],
-      "hoursUp": null,
+      "hoursUp": {
+        "min": 3,
+        "max": 7
+      },
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c3-to-c4",
@@ -157,12 +180,17 @@
         {
           "type": "altitude",
           "severity": 2,
-          "note": "Last camp at roughly 7,800-8,000 m"
+          "note": "Last camp at about 7,850 m (a 'lower' Camp 4 at 7,800 m is also used), on steep snow slopes where tent platforms must be dug"
+        },
+        {
+          "type": "rockfall",
+          "severity": 2,
+          "note": "Yellow Band: 100-300 ft of smooth rock at 20-30 degrees on old and new ropes; a queue point; rockfall from climbers above"
         }
       ],
       "hoursUp": null,
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "lhotse-couloir",
@@ -173,12 +201,12 @@
         {
           "type": "rockfall",
           "severity": 3,
-          "note": "Characteristic hazard of the couloir; reported as intense in a dry season, reduced by fresh snow"
+          "note": "Characteristic hazard of the couloir: a narrow gully (about 9 ft wide in places) with loose rock walls that often sheds rocks, frequently kicked down by parties above. Note: the Himalayan Database records no Lhotse death with a falling rock/ice cause (25 deaths to Spring-Summer 2026)"
         },
         {
           "type": "fall",
           "severity": 2,
-          "note": "Couloir about 600 m long; one uncorroborated report describes ~50 degree ice with mixed ground; a short rock section appears in dry years"
+          "note": "Couloir drops about 700 m from the summit at an average 45-50 degrees (50-60 degrees reported on hard snow); no flat resting spot between Camp 4 and the summit; a short rock step (about 5 m in May 2026) and the steepest ground in the last 150 m; rope anchors are poorer than on Everest"
         },
         {
           "type": "altitude",
@@ -200,28 +228,71 @@
     "turnaround": null
   },
   "oxygen": {
-    "typicalUse": null
+    "typicalUse": "Supplemental oxygen is the norm (fewer than 200 of 1,473 summiters to end-2025 climbed without it); typically used from Camp 3, with many teams now starting at Camp 2"
   },
   "sources": [
     "https://issuu.com/adventureconsultants/docs/lhotse_expedition/10",
     "https://mountainfyi.com/report/lhotse-normal-route-may-2022",
     "https://explorersweb.com/one-more-summit-day-on-everest-no-luck-on-lhotse/",
     "https://www.inalto.org/en/points-of-interest/lhotse",
-    "https://explorersweb.com/everest-from-base-camp-to-summit/"
+    "https://explorersweb.com/everest-from-base-camp-to-summit/",
+    "https://en.wikipedia.org/wiki/Lhotse",
+    "https://www.alanarnette.com/climbs/lhotse.php",
+    "https://www.alanarnette.com/blog/2014/04/09/everest-2014-lhotse-gaining-attention/",
+    "https://www.alanarnette.com/everest/everestsouthroutes.php",
+    "https://www.alanarnette.com/2026/01/28/comparing-the-routes-of-everest-2026-edition/",
+    "https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-lhotse/",
+    "https://explorersweb.com/top-10-expeditions-of-2018-6-skiing-the-dream-line-on-lhotse/",
+    "https://explorersweb.com/everest-lhotse-open-summit-pushes/",
+    "https://explorersweb.com/bartek-ziemskis-cool-take-on-his-mind-blowing-ski-descent-of-lhotse/",
+    "https://explorersweb.com/everest-more-summits/",
+    "https://www.himalayandatabase.com/online.html",
+    "https://www.himalayandatabase.com/Online/peakmstat.html",
+    "https://www.himalayandatabase.com/Online/peakdead.html",
+    "https://en.wikipedia.org/wiki/Everest_base_camps",
+    "https://en.wikipedia.org/wiki/Mount_Everest"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
-    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
-    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-recall: the stored summit lat/lon (27.9617 N, 86.9333 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (27.962 N, 86.933 E); the two are about 40 m apart and neither was checked at source",
-    "altitude-recall: Everest south base camp altitude (~5,364 m) is a commonly quoted value not returned with a source (routes_nepal_tibet.md s1 Gaps)",
+    "positions-approximate: waypoint lat/lon come from general knowledge unless a flag says otherwise, not from a surveyed source; they must be checked against the terrain model before use",
+    "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, including the couloir hoursUp, the 8,000 m Camp 4 upper bound and all descent times; issuu.com, mountainfyi.com and inalto.org could not be fetched",
+    "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added on 2026-12-29",
+    "summit-coords: the stored summit lat/lon (27.9617 N, 86.9333 E) matches the Wikipedia infobox (27°57′42″N 86°56′00″E), read 2026-12-29; the infobox cites 8000ers.com, which was not itself read, so it still needs checking against the terrain model",
+    "bc-altitude: 5,364 m read on Wikipedia (Everest base camps); other fetched pages give 5,334 m (Arnette) and 5,400 m (ExplorersWeb); the camp is a long strip on moving ice",
     "season-2026 [unverified, search extracts only]: a blocking serac reportedly delayed the Khumbu Icefall route by about 19 days, opening around 28-29 April 2026, with continuing risk reported in the serac section; icefall geometry changes every season",
     "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
-    "elevation-unconfirmed: Lhotse summit elevation 8,516 m is the commonly quoted value, not confirmed against an authoritative source (routes_nepal_tibet.md s1 Gaps)",
-    "divergence-disagreement: sources disagree on where the route leaves the Everest line (at Camp 3, at the Yellow Band above it, or just below the South Col)",
+    "elevation: 8,516 m read on Wikipedia (which states official Nepalese and Chinese mapping agree on it; 8,501 m is sometimes given), ExplorersWeb and alanarnette.com on 2026-12-29; the survey source itself was not read",
+    "divergence: best-supported reading is that the Lhotse line leaves the Everest South Col line after crossing the Yellow Band above Camp 3 (Yellow Band about 7,467 m on Arnette's Everest table), turning right and straight up the face while Everest parties go left over the Geneva Spur; summary-level sources still say 'at Camp 3' or 'at Camp 4'; no surveyed junction altitude found",
     "ambiguous-timing: 'summit push from C4 roughly 6-8 h' is stored as hoursUp; the extract does not say whether it is one-way or round trip",
-    "c4-typical-placeholder: Camp 4 typical altitude is the midpoint of the sourced 7,800-8,000 m range",
-    "gap: oxygen practice, summit-day start and camp-to-camp times not sourced for Lhotse",
-    "gap: no sourced hazard detail for section(s): western-cwm; an empty hazard list means not sourced, not hazard-free"
-  ]
+    "c4-altitude: typical 7,850 m from two alanarnette.com pages; 7,800 m 'lower' Camp 4 from ExplorersWeb (2024); the 8,000 m upper bound was not found on any fetched page",
+    "gap: summit-day start, round-trip time, Camp 3 to Camp 4 time and all descent times are not sourced for Lhotse",
+    "bc-position: base camp lat/lon (28.00722 N, 86.85944 E) is the Wikipedia value for Everest South Base Camp; the point is uncited there and the camp is a long strip on moving ice, so positionVerified stays false",
+    "couloir-avalanche: after fresh snow the summit couloir is an avalanche concern; the late-May 2021 Lhotse pushes were abandoned with a suspected avalanche and no summits",
+    "rope-fixing-lag: ropes on the Lhotse couloir are fixed separately from Everest and can lag (fixed 6 May in 2024; in 2026 the rope team prioritised Everest and the first Lhotse summit on 12 May was made without fixed ropes); confirm rope status before a push",
+    "summit-day-datapoints (not a typical value): 1956 first ascent left a 7,925 m camp about 9 am, summit 2:50 pm, back about 6 pm; May 2026 no-oxygen solo left Camp 4 about 1 am, summit 12:14 pm; Himalayan Database Spring 2026 list shows timed Lhotse summits from 04:15 to 17:35 with a median near 07:40 (51 of 188 entries timed)",
+    "camp1-rarely-used: Camp 1 is now rarely used as a sleeping camp because of avalanche exposure from the West Shoulder",
+    "fatality-profile (Himalayan Database, all Lhotse routes, to Spring-Summer 2026): 25 deaths - fall 8, avalanche 6, AMS 6, exhaustion 3, disappearance 1, exposure/frostbite 1; all 5 deaths at or below 6,500 m were avalanches; 16 were logged between 7,000 and 8,000 m; none is classed as falling rock or ice. Rockfall severity 3 versus fall severity 2 in the couloir is therefore not supported by the fatality record",
+    "cwm-heat: extreme reflected heat in the Western Cwm by mid-day; most parties leave Camp 1 at 6 am or earlier (not encoded as a hazard because the hazard list has no heat type)",
+    "couloir-length: sources disagree on the couloir (a 700 m drop from the summit, a 500 ft narrow gully); the earlier \"about 600 m\" was not found on any page read",
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/lhotse.md",
+    "stillUnverified": [
+      "Summit coordinates: Wikipedia value only; 8000ers.com not reached; not checked against the terrain model",
+      "Coordinates of Camp 1, Camp 2, Camp 3 and Lhotse Camp 4",
+      "Base camp coordinates: Wikipedia point is uncited and the camp is a long strip on moving ice",
+      "Lhotse Camp 4 upper bound of 8,000 m: source hosts not reachable",
+      "Camp 3 typical altitude 7,200 m: only 7,162 m and 7,470 m were read",
+      "Couloir hoursUp 6-8 h from Camp 4 and whether it is one-way: source not reachable",
+      "summitDay.typicalStart, hoursRoundTrip and turnaround: no typical guided values found",
+      "Couloir bottom and top altitudes and its length",
+      "Rockfall being worse in a dry season: only indirectly supported",
+      "Camp 3 to Lhotse Camp 4 climbing time and all hoursDown values",
+      "2026 icefall delay details (about 19 days, opening 28-29 April 2026)",
+      "No American Alpine Journal or 8000ers.com page was read",
+      "Hazard severities 1-3 are editorial; the fatality record suggests falls and altitude illness outweigh rockfall"
+    ]
+  }
 }

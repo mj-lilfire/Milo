@@ -123,6 +123,25 @@ function gridDiff(a, b, tol = 12) {
   return diff / (a.grid.length / 3);
 }
 
+/**
+ * Text nodes that are a value written out by mistake: a node that is only "null", "false" or
+ * "true", or any text with "undefined", "NaN" or "[object ...]" in it. Works on a page or a
+ * frame; hidden nodes count too, since the same node shows in another layout.
+ */
+const strayValues = (target) => target.evaluate(() => {
+  const out = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const tag = n.parentElement?.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
+    const t = n.nodeValue.trim();
+    if (/^(null|false|true)$/.test(t) || /\bundefined\b|\bNaN\b|\[object /.test(t)) {
+      out.push(`"${t.slice(0, 40)}" in ${tag.toLowerCase()}.${String(n.parentElement.className?.baseVal ?? n.parentElement.className).split(' ')[0]}`);
+    }
+  }
+  return out;
+});
+
 const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name) });
 
 async function run(name, fn) {
@@ -137,4 +156,4 @@ async function run(name, fn) {
   console.log(failed ? `\n${name}: ${failed} check(s) failed` : `\n${name}: all checks passed`);
 }
 
-export { BASE, APP, SHOTS, VIEWS, check, open, boot, mounted, goView, selectRoute, settle, canvasPixels, gridDiff, shot, run };
+export { BASE, APP, SHOTS, VIEWS, check, open, boot, mounted, goView, selectRoute, settle, canvasPixels, gridDiff, strayValues, shot, run };

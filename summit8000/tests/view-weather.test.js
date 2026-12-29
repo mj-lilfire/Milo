@@ -135,7 +135,7 @@ test('routeProfile gives ranges at every waypoint, highest first', () => {
 });
 
 test('routeProfile reports altitudes the levels do not reach instead of guessing', () => {
-  const one = { ...series, models: Object.fromEntries(Object.entries(series.models).map(([k, m]) => [k, { ...m, levels: { 300: m.levels[300], 350: m.levels[350] } }])) };
+  const one = { ...series, models: Object.fromEntries(Object.entries(series.models).map(([k, m]) => [k, { ...m, levels: { 300: m.levels[300], 400: m.levels[400] } }])) };
   const rows = routeProfile(one, route.waypoints, 0);
   const bc = rows.find((r) => r.kind === 'basecamp');
   assert.equal(bc.available, false);

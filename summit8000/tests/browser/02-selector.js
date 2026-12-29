@@ -1,4 +1,5 @@
-// Peak and route selector: all 15 routes on all four views, with and without terrain.
+// Peak and route selector: all 15 routes on all four views, with terrain; and the no-terrain
+// state for a peak the terrain index does not list.
 import { VIEWS, check, open, boot, goView, selectRoute, settle, canvasPixels, shot, run } from './lib.js';
 
 run('peak and route selector', async (browser) => {
@@ -62,28 +63,43 @@ run('peak and route selector', async (browser) => {
       }
     }
   }
-  check('only Everest routes have terrain so far; the rest use the no-terrain state', withTerrain === 2 && without === 13, `${withTerrain} with, ${without} without`);
+  check('every route has terrain: the terrain index lists all 14 peaks', withTerrain === 15 && without === 0, `${withTerrain} with, ${without} without`);
 
-  // The no-terrain state still draws the schematic route.
-  await goView(page, 'view3d');
-  await selectRoute(page, 'k2', 'k2-abruzzi');
-  await settle(page, 900);
-  const px = await canvasPixels(page);
+  // A peak the index does not list is not requested and uses the no-terrain state. The index
+  // is cut down to Everest for a second page; nothing else is changed.
+  const second = await open(browser);
+  const p2 = second.page;
+  const requested = [];
+  p2.on('request', (r) => { if (/\/terrain\/[\w-]+\.(json|bin)$/.test(r.url())) requested.push(r.url().split('/').pop()); });
+  await p2.route('**/terrain/index.json', async (route) => {
+    const res = await route.fetch();
+    const json = await res.json();
+    await route.fulfill({ response: res, json: { ...json, peaks: { everest: json.peaks.everest } } });
+  });
+  await boot(p2, 'view3d');
+  await selectRoute(p2, 'k2', 'k2-abruzzi');
+  await settle(p2, 900);
+  check('K2 without an index entry: no terrain is loaded and none is requested',
+    await p2.evaluate(() => window.__summit.store.get().terrain === null) && !requested.some((f) => f.startsWith('k2.')), requested.join(','));
+  const px = await canvasPixels(p2);
   check('K2 (no terrain): the schematic route view is drawn', px && px.variance > 20, px ? `variance ${px.variance.toFixed(0)}` : 'no canvas');
-  await shot(page, '02-k2-view3d.png');
-  await goView(page, 'hazards');
-  await settle(page, 600);
-  await shot(page, '02-k2-hazards.png');
-  await goView(page, 'live');
-  await settle(page, 600);
-  await shot(page, '02-k2-live.png');
+  check('K2 (no terrain) / 3D view: says there is no terrain for this peak', /no terrain/i.test(await p2.locator('#view').innerText()));
+  await shot(p2, '02-k2-view3d.png');
+  for (const view of ['hazards', 'live']) {
+    await goView(p2, view);
+    await settle(p2, 600);
+    const text = await p2.locator('#view').innerText();
+    check(`K2 (no terrain) / ${view}: mounts and says there is no terrain`, /no terrain/i.test(text) && await p2.locator('.error-panel').count() === 0);
+    await shot(p2, `02-k2-${view}.png`);
+  }
 
   // Back to a terrain peak: terrain returns.
-  await selectRoute(page, 'everest', 'everest-north-col');
-  await settle(page, 1200);
-  const back = await canvasPixels(page);
-  check('Everest North Col: terrain is drawn again after visiting no-terrain peaks', back && back.variance > 200, back ? `variance ${back.variance.toFixed(0)}` : 'no canvas');
-  await shot(page, '02-everest-north-live.png');
+  await selectRoute(p2, 'everest', 'everest-north-col');
+  await settle(p2, 1200);
+  const back = await canvasPixels(p2);
+  check('Everest North Col: terrain is drawn again after visiting a no-terrain peak', back && back.variance > 200, back ? `variance ${back.variance.toFixed(0)}` : 'no canvas');
+  await shot(p2, '02-everest-north-live.png');
+  check('no console errors on the page with the shortened index', second.errors.length === 0, second.errors.slice(0, 4).join(' | '));
 
   check('no console errors or page errors across 15 routes and 60 view mounts', errors.length === 0, errors.slice(0, 4).join(' | '));
 });

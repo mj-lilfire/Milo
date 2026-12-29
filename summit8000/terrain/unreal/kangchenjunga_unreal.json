@@ -10,24 +10,25 @@
   ],
   "extentKm": 32.0,
   "lat0": 27.7025,
-  "lon0": 88.1475,
-  "zMinM": 2207,
+  "lon0": 88.14667,
+  "zMinM": 2240,
   "zMaxM": 8566,
   "landscapeScale": {
     "x": 3174.6032,
     "y": 3174.6032,
-    "z": 1241.992188
+    "z": 1235.546875
   },
-  "landscapeLocationZCm": 538650.0,
+  "landscapeLocationZCm": 540300.0,
   "metresPerSample": 31.746,
   "arithmetic": {
     "xy": "2*16 km * 100000 cm/km / (1009 - 1) = 3174.6032",
-    "z": "(8566 - 2207) m * 100 / 512 = 1241.992188",
+    "z": "(8566 - 2240) m * 100 / 512 = 1235.546875",
     "decode": "elev_m = zMinM + h / 65536 * (zMaxM - zMinM)"
   },
-  "axes": "With row 0 = north the import puts east on +X and south on +Y (from memory, unverified); the centre sample is the origin (lat0, lon0), which is the peaks.json summit position, not the DEM maximum.",
-  "conventionVerified": false,
-  "conventionNote": "The '16-bit range = 512 m at Z scale 100' rule, the h=32768 mid-level origin and the list of valid Landscape sizes are from memory / unverified search extracts, not checked against Epic's documentation. Check a known elevation after import.",
+  "axes": "With row 0 = north the import puts east on +X and south on +Y (from memory, unverified: Epic's import page documents only a 'Flip Y Axis' option and does not state which image edge maps to +X/+Y); the centre sample is the origin (lat0, lon0), which is the peaks.json summit position, not the DEM maximum.",
+  "zScaleConventionVerified": true,
+  "axesVerified": false,
+  "conventionNote": "Z-scale rule (16-bit range = 512 m at Z scale 100), mid-level origin (h=32768 at the actor origin) and the recommended Landscape sizes were checked against Epic's Landscape Technical Guide (UE 5.9 docs) on 2026-12-29. Axis orientation is NOT documented by Epic and is still unverified. Nothing has been imported: check a known elevation and north after import.",
   "resolutionNote": "Source data is ~30 m; finer sample spacing is interpolation, not added detail.",
   "source": "Copernicus DEM GLO-30 (DSM, ~30 m, EGM2008 heights), AWS Open Data COG tiles, resampled with cubic-spline interpolation",
   "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",

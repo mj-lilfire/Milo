@@ -7,13 +7,14 @@ import * as plan from '../../core/plan.js';
 import * as weather from '../../core/weather.js';
 import * as physiology from '../../core/physiology.js';
 import { toLocalKm } from '../../core/routes.js';
+import { leadReference, dataAttribution } from './weather-model.js';
+
+export { leadReference, dataAttribution };
 
 const MIN_MS = 60000;
 const HOUR_MS = 3600000;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
-// A stretch shorter than this (planned hours) gives a pace ratio dominated by fix noise.
-export const MIN_PACE_SAMPLE_HOURS = 0.25;
 // Fix this recent is drawn where it was reported; older ones are dead-reckoned by core/tracking.
 export const FRESH_FIX_MINUTES = 1;
 // Cross-track distance above which the row states how far the fix lies from the route line.
@@ -43,13 +44,6 @@ export function fixesUpTo(fixes, nowMs) {
 
 export function originOf(peak) {
   return { lat0: peak.lat, lon0: peak.lon };
-}
-
-// Position on the route as the { from, to, fraction } / { atWaypointId } that core/plan takes.
-function planProgressFromSnap(route, snap) {
-  const wps = route.waypoints;
-  if (snap.atWaypointId) return { atWaypointId: snap.atWaypointId, index: snap.atWaypointIndex };
-  return { from: wps[snap.segmentIndex].id, to: wps[snap.segmentIndex + 1].id, fraction: snap.t, index: snap.segmentIndex + snap.t };
 }
 
 /**
@@ -97,38 +91,28 @@ export function routeHistory(thePlan, route, fixes, origin) {
 }
 
 /**
- * Observed pace samples for core/plan projectArrival, one per plan leg the fixes cover:
- * { plannedHours, actualHours }. A leg counts from when the member crossed its start
- * (the plan start time for the first leg) to when they crossed its end, both interpolated
- * between fixes; the leg in progress contributes its covered share. Stretches with less
- * than MIN_PACE_SAMPLE_HOURS of planned time are left out.
+ * The earlier fix core/plan measures a derived pace from, so that the pace does not rest on
+ * the team having left at plan.startTime: the last on-route fix still at the first leg's
+ * start (the latest moment the member can have left), otherwise the first on-route fix.
+ * Null when there is no on-route fix or its position cannot be placed on the route.
  */
-export function paceSamples(thePlan, route, fixes, origin) {
+export function paceBaselineFor(thePlan, route, fixes, origin) {
   const pts = trackOnRoute(route, fixes, origin);
-  if (pts.length < 2) return [];
-  const startMs = plan.toMs(thePlan.startTime);
-  const crossing = (index) => {
-    for (let i = 0; i < pts.length; i++) {
-      if (pts[i].pos < index) continue;
-      if (i === 0) return pts[0].ms;
-      const a = pts[i - 1], b = pts[i];
-      return b.pos === a.pos ? b.ms : a.ms + ((index - a.pos) / (b.pos - a.pos)) * (b.ms - a.ms);
-    }
-    return null;
-  };
-  const last = pts[pts.length - 1];
-  const samples = [];
-  thePlan.legs.forEach((leg, i) => {
-    if (last.pos <= leg.fromIndex) return;
-    const from = i === 0 ? Math.min(startMs, crossing(leg.fromIndex) ?? startMs) : crossing(leg.fromIndex);
-    if (from === null) return;
-    const done = crossing(leg.toIndex);
-    const share = done !== null ? 1 : (last.pos - leg.fromIndex) / (leg.toIndex - leg.fromIndex);
-    const plannedHours = leg.plannedHours * share;
-    const actualHours = ((done ?? last.ms) - from) / HOUR_MS;
-    if (plannedHours >= MIN_PACE_SAMPLE_HOURS && actualHours > 0) samples.push({ plannedHours, actualHours });
-  });
-  return samples;
+  if (!pts.length) return null;
+  const startIndex = thePlan.legs[0].fromIndex;
+  const start = tracking.routePolylineKm(route, origin).points[startIndex] ?? null;
+  const atStart = (p) => p.pos <= startIndex || (start && Math.hypot(p.x - start.x, p.y - start.y) <= HOLD_AT_WAYPOINT_KM);
+  let leftAt = null;
+  for (const p of pts) if (atStart(p)) leftAt = p;
+  const pick = leftAt ?? pts[0];
+  const basis = leftAt ? 'last-fix-at-start' : 'first-fix';
+  const time = new Date(pick.ms).toISOString();
+  if (pick.pos <= startIndex) return { time, atWaypointId: thePlan.legs[0].from, basis };
+  // Its own position, so the stretch already covered at that fix is not counted as progress.
+  const prog = tracking.progressFor(fixesUpTo(fixes, pick.ms), route, { now: pick.ms, origin, offRouteThresholdKm: OFF_ROUTE_KM });
+  if (!prog.hasFix || isOffRoute(prog)) return null;
+  if (prog.atWaypointId) return { time, atWaypointId: prog.atWaypointId, basis };
+  return prog.section ? { time, section: { from: prog.section.from, to: prog.section.to, fraction: prog.section.fraction }, basis } : null;
 }
 
 /**
@@ -230,7 +214,7 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     holdingAway: Boolean(held && progress.hasFix && !offRoute && progress.atWaypointId !== held.id && !atHeldWaypoint(progress, held, origin)),
     heldName: held ? shortName(held.name) : null,
     tracker: trackerReport(seen),
-    position: null, planProgress: null, projection: null, noProjection: null, reached: null,
+    position: null, projection: null, paceBaseline: null, noProjection: null, reached: null,
     plannedArrival: null, planDeltaMinutes: null, planDeltaRange: null,
     oxygen: null, crossTrackKm: null,
   };
@@ -246,6 +230,7 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
       estimated: Boolean(useEstimate),
       method: est?.method ?? 'last-fix',
       heldReason: est?.heldReason ?? null,
+      note: est?.note ?? null,
       uncertaintyKm: useEstimate ? est.uncertaintyKm : null,
       capped: Boolean(useEstimate && est.capped),
       extrapolationMinutes: useEstimate ? est.extrapolationMinutes : 0,
@@ -259,31 +244,31 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     if (offRoute) {
       if (member.status === 'climbing') out.noProjection = { code: 'off-route', text: `the last fix is ${offRouteText(progress.crossTrackKm)} from the route line` };
     } else {
-      // Projection and oxygen planning run from the last reported fix, not the estimate.
-      const poly = tracking.routePolylineKm(route, origin);
-      const snap = tracking.snapToRoute({ lat: progress.position.lat, lon: progress.position.lon }, poly);
-      const pp = planProgressFromSnap(route, snap);
-      out.planProgress = pp;
-
+      // Projection and oxygen planning run from the last reported fix, not the estimate. The
+      // progressFor result goes to core/plan with an earlier fix to measure the pace from.
       if (member.status === 'climbing') {
         const history = routeHistory(thePlan, route, seen, origin);
         out.reached = history.reached;
-        const where = pp.atWaypointId ? { atWaypointId: pp.atWaypointId } : { from: pp.from, to: pp.to, fraction: pp.fraction };
-        if (history.reached || history.movedDown) {
-          // No ascent remains to project, whatever core's 30-minute state says.
-          out.projection = plan.projectArrival(thePlan, { ...where, ...(history.reached ? { reachedTarget: true } : { direction: 'down' }) }, nowMs, { utcOffsetMinutes });
-        } else if (out.stale) {
-          out.noProjection = { code: 'stale', text: `the last fix is ${fmtAge(out.fixAgeMinutes)} old` };
-        } else {
-          const samples = paceSamples(thePlan, route, seen, origin);
-          const mp = { ...where, state: progress.state, ...(samples.length ? { observedPace: { samples } } : {}) };
-          out.projection = widenForFixAge(plan.projectArrival(thePlan, mp, nowMs, { utcOffsetMinutes }), out.fixAgeMinutes);
-          if (out.projection.ascentProjection) {
-            const planned = plan.toMs(out.plannedArrival);
-            const delta = (t) => (plan.toMs(t) - planned) / MIN_MS;
-            out.planDeltaMinutes = delta(out.projection.expected);
-            out.planDeltaRange = { min: delta(out.projection.earliest), max: delta(out.projection.latest) };
+        try {
+          if (history.reached || history.movedDown) {
+            // No ascent remains to project, whatever core's 30-minute state says.
+            out.projection = plan.projectArrival(thePlan, { ...progress, ...(history.reached ? { reachedTarget: true } : { direction: 'down' }) }, nowMs, { utcOffsetMinutes });
+          } else if (out.stale) {
+            out.noProjection = { code: 'stale', text: `the last fix is ${fmtAge(out.fixAgeMinutes)} old` };
+          } else {
+            out.paceBaseline = paceBaselineFor(thePlan, route, seen, origin);
+            const input = out.paceBaseline ? { ...progress, paceBaseline: out.paceBaseline } : progress;
+            out.projection = widenForFixAge(plan.projectArrival(thePlan, input, nowMs, { utcOffsetMinutes }), out.fixAgeMinutes);
+            if (out.projection.ascentProjection) {
+              const planned = plan.toMs(out.plannedArrival);
+              const delta = (t) => (plan.toMs(t) - planned) / MIN_MS;
+              out.planDeltaMinutes = delta(out.projection.expected);
+              out.planDeltaRange = { min: delta(out.projection.earliest), max: delta(out.projection.latest) };
+            }
           }
+        } catch (err) {
+          if (!(err instanceof RangeError)) throw err;
+          out.noProjection = { code: 'no-route-position', text: 'the last fix does not give a position inside a route section' };
         }
       }
     }
@@ -293,8 +278,7 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     let planned = null;
     const pr = out.projection;
     if (pr?.ascentProjection) {
-      const { index, ...where } = out.planProgress;
-      const rem = plan.plannedRemainingHours(thePlan, where);
+      const rem = plan.plannedRemainingHours(thePlan, progress);
       const base = plan.toMs(pr.projectedFrom);
       planned = {
         climbHours: { min: Math.max(0, (plan.toMs(pr.earliest) - base) / HOUR_MS), max: (plan.toMs(pr.latest) - base) / HOUR_MS },
@@ -307,7 +291,10 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     const ox = plan.oxygenRemaining(planMember, log, nowMs, planned);
     out.oxygen = {
       ...ox,
+      // Share of the starting supply: the ideal figure, and the low-to-high range core gives.
       fraction: ox.litresStart > 0 ? ox.litresRemaining / ox.litresStart : null,
+      fractionRange: ox.litresStart > 0
+        ? { low: ox.litresRemainingRange.low / ox.litresStart, high: ox.litresRemainingRange.high / ox.litresStart } : null,
       flowLpmClimb: planMember.oxygen.flowLpmClimb,
       flowLpmSleep: planMember.oxygen.flowLpmSleep,
       sample: (oxygenLog ?? []).some((e) => e && e.sample === true) || member.sample === true,
@@ -431,17 +418,18 @@ export function forecastRow(band, nowMs) {
 
 /**
  * Candidate windows at the summit for the user's threshold, as bandChart periods. Called the
- * same way as the Weather view (lead time from the first forecast step, single-step windows
- * kept), so both tabs list the same windows with the same agreement level.
+ * same way as the Weather view (same lead-time reference, single-step windows kept), so both
+ * tabs list the same windows with the same agreement level. leadMeasuredFrom is core's wording.
  */
 export function windowPeriods(series, altM, thresholdKmh) {
-  if (!isNum(thresholdKmh) || thresholdKmh < 0) return { periods: [], result: null };
-  const result = weather.findWindows(weather.atAltitude(series, altM), { maxWindKmh: thresholdKmh });
+  if (!isNum(thresholdKmh) || thresholdKmh < 0) return { periods: [], result: null, leadMeasuredFrom: null };
+  const result = weather.findWindows(weather.atAltitude(series, altM), { maxWindKmh: thresholdKmh, ...leadReference(series) });
   const periods = result.windows.map((w) => ({
     startMs: plan.toMs(w.start), endMs: plan.toMs(w.end), hours: w.hours, singleStep: w.hours === 0,
     label: w.hours >= 10 ? 'candidate' : null, agreement: w.modelAgreement.level,
   }));
-  return { periods, result };
+  const leadMeasuredFrom = result.windows.find((w) => w.modelAgreement.components?.leadMeasuredFrom)?.modelAgreement.components.leadMeasuredFrom ?? null;
+  return { periods, result, leadMeasuredFrom };
 }
 
 /** "5 days" / "23 hours" for a series, from its first and last step. */

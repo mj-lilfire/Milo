@@ -12,11 +12,21 @@ export const FLAGS = Object.freeze([
   'An ascent projection is only given for a member moving up-route. For a descending member (memberProgress.state "descending", direction "down", reachedTarget, or from above to) the arrival fields are null and the remaining planned descent hours are reported instead.',
   'Before plan.startTime a member still at the first leg start is projected from startTime, not from now (notStarted:true).',
   'Position inside a leg is converted to time assuming planned hours are spread evenly across the waypoint intervals of that leg.',
+  'A tracking.progressFor result can be passed as memberProgress: its section {from, to, fraction} is used when no top-level from/to is given. fraction there is by horizontal distance along the section; where a section spans several waypoints it is spread evenly across them, which is approximate.',
+  'When no observedPace is supplied, projectArrival derives one sample from progress: planned hours covered divided into the time taken, measured to lastFixTime when given, otherwise now. With memberProgress.paceBaseline (an earlier fix: time and position) both are measured from that fix; without it they are measured from plan.startTime, which assumes departure at startTime. Stops count as pace either way. uncertainty.paceSource says which applied.',
+  'A derived pace is not used, and planned pace (ratio 1) stands in with the reason stated, when the measured time is not positive or under minElapsedHoursForDerivedPace (default 0.5 h), when under minPlannedHoursForDerivedPace (default 0.5 h) of plan was covered, or when the ratio falls outside plausiblePaceRatio (default 0.5 to 3): such a ratio more likely means the team did not leave at the assumed time than that it moves at that pace. A rejected slow ratio still moves the late end of the band out to the top of the plausible range. The band of a derived pace always includes the planned-pace arrival. All of these limits are tool conventions, not sourced values.',
+  'Oxygen ranges (litresRemainingRange, hoursRemainingRange) deduct a 5-10 % reserve/non-ideal allowance of the supplied capacity from the ideal figure. The allowance is the note author\'s suggestion (physiology_models.md section 5, the same factor core/physiology.js uses), not a measured value: the low end is not a guaranteed floor.',
   'Turnaround times are operator convention, not regulation; no sourced default exists for most peaks, so turnaroundTime is always user-supplied (routes_nepal_tibet.md section 2, routes_pakistan.md Q2).',
 ]);
 
 // physiology_models.md section 5 (Summit Oxygen spec, unverified at source).
 export const REFERENCE_CYLINDER_LITRES = Object.freeze({ value: 1200, verified: false });
+
+// Same 5-10 % allowance as physiology CONSTANTS.BOTTLE_RESERVE_FRACTION (notes section 5 inference, unverified).
+export const OXYGEN_RESERVE_FRACTION = Object.freeze({ low: 0.05, high: 0.10, verified: false });
+const DEFAULT_MIN_PLANNED_HOURS_FOR_DERIVED_PACE = 0.5; // unsourced convention, see FLAGS
+const DEFAULT_MIN_ELAPSED_HOURS_FOR_DERIVED_PACE = 0.5; // unsourced convention, see FLAGS
+const DEFAULT_PLAUSIBLE_PACE_RATIO = Object.freeze({ min: 0.5, max: 3 }); // unsourced convention, see FLAGS
 
 const DEFAULT_BAND_K = 2; // unsourced convention, see FLAGS
 const DEFAULT_FALLBACK_REL_SD = 0.25; // unsourced convention, see FLAGS
@@ -237,11 +247,25 @@ function routePos(plan, progress) {
   };
   if (!progress || typeof progress !== 'object') throw new TypeError('memberProgress is required');
   if (progress.atWaypointId !== undefined && progress.atWaypointId !== null) return need(progress.atWaypointId, 'atWaypointId');
-  const a = need(progress.from, 'from');
-  const b = need(progress.to, 'to');
-  const f = progress.fraction ?? 0;
-  if (!(typeof f === 'number' && f >= 0 && f <= 1)) throw new RangeError('memberProgress.fraction must be between 0 and 1');
+  const at = between(progress);
+  const a = need(at.from, `${at.path}from`);
+  const b = need(at.to, `${at.path}to`);
+  const f = at.fraction ?? 0;
+  if (!(typeof f === 'number' && f >= 0 && f <= 1)) throw new RangeError(`memberProgress.${at.path}fraction must be between 0 and 1`);
   return a + f * (b - a);
+}
+
+// from/to/fraction of a position between waypoints: flat fields win; otherwise the nested
+// .section that tracking.progressFor returns.
+function between(progress) {
+  const flat = progress.from !== undefined || progress.to !== undefined;
+  if (!flat && progress.section && typeof progress.section === 'object') {
+    return { from: progress.section.from, to: progress.section.to, fraction: progress.section.fraction, path: 'section.' };
+  }
+  if (!flat && (progress.hasFix === false || progress.section === null)) {
+    throw new RangeError('memberProgress has no position: no usable fix, or the fix is not inside a route section');
+  }
+  return { from: progress.from, to: progress.to, fraction: progress.fraction, path: '' };
 }
 
 // Why a member is not treated as moving up-route, or null when they are.
@@ -252,7 +276,8 @@ function descendingReason(plan, progress) {
   if (progress.direction === 'down' || progress.direction === 'descending') return `memberProgress.direction is "${progress.direction}"`;
   if (progress.atWaypointId === undefined || progress.atWaypointId === null) {
     const idx = new Map(plan.waypoints.map((w, i) => [w.id, i]));
-    if (idx.get(progress.from) > idx.get(progress.to)) return 'memberProgress.from is above memberProgress.to';
+    const at = between(progress);
+    if (idx.get(at.from) > idx.get(at.to)) return `memberProgress.${at.path}from is above memberProgress.${at.path}to`;
   }
   return null;
 }
@@ -332,6 +357,7 @@ export function plannedRemainingHours(plan, memberProgress) {
 
 function paceStats(observedPace, fallbackRelSd) {
   const assumptions = [];
+  let used = true; // false when the planned pace (ratio 1) stands in for an observation
   let ratio = 1;
   let sd = null;
   let n = 0;
@@ -341,7 +367,10 @@ function paceStats(observedPace, fallbackRelSd) {
     const s = p.samples.filter((x) => x && x.plannedHours > 0 && x.actualHours > 0);
     n = s.length;
     floorSd = n < MIN_SAMPLES_FOR_OBSERVED_SD;
-    if (n === 0) assumptions.push('no usable pace samples (each needs plannedHours > 0 and actualHours > 0); planned pace (ratio 1) used');
+    if (n === 0) {
+      used = false;
+      assumptions.push('no usable pace samples (each needs plannedHours > 0 and actualHours > 0); planned pace (ratio 1) used');
+    }
     if (n) {
       ratio = s.reduce((a, x) => a + x.actualHours, 0) / s.reduce((a, x) => a + x.plannedHours, 0);
       if (n >= 2) {
@@ -357,6 +386,7 @@ function paceStats(observedPace, fallbackRelSd) {
     // A caller's sd is taken as given unless it claims no uncertainty or rests on few samples.
     floorSd = sd === 0 || (n !== null && n < MIN_SAMPLES_FOR_OBSERVED_SD);
   } else {
+    used = false;
     assumptions.push('no observed pace supplied; planned pace (ratio 1) used');
   }
   let sdSource = 'observed';
@@ -370,16 +400,24 @@ function paceStats(observedPace, fallbackRelSd) {
     sdSource = 'observed-floored';
     assumptions.push(`observed pace sd is below the unsourced fallback (relative sd ${fallbackRelSd}) and rests on fewer than ${MIN_SAMPLES_FOR_OBSERVED_SD} samples or is zero; the fallback is used as a floor`);
   }
-  return { ratio, sd, sdSource, sampleCount: n, assumptions };
+  return { ratio, sd, sdSource, sampleCount: n, assumptions, used };
 }
 
 /**
  * Projects arrival at the plan target (normally the summit).
- * memberProgress: { atWaypointId } or { from, to, fraction }, plus
+ * memberProgress: { atWaypointId } or { from, to, fraction }, or a tracking.progressFor
+ *   result as it is (position read from .section, state and lastFixTime used), plus
  *   observedPace: { samples:[{plannedHours, actualHours}] } or { ratio, ratioSd }
  *   where ratio = actual time / planned time (1.2 = 20 % slower than plan).
  *   and optionally state ('descending', as returned by tracking.progressFor),
  *   direction ('down') or reachedTarget (true).
+ *   paceBaseline: { time, atWaypointId | from/to/fraction | section }, an earlier fix of
+ *   the same member to measure a derived pace from (the last fix before leaving, or the
+ *   first fix on the route); without it the pace is measured from plan.startTime.
+ * Without observedPace one sample is derived from progress (see FLAGS) unless
+ *   opts.derivePace is false; uncertainty.paceSource is 'supplied', 'derived-from-progress'
+ *   or 'none' (planned pace used; assumptions[0] says why, paceRejected holds a ratio
+ *   that was measured but fell outside opts.plausiblePaceRatio).
  * Returns times and a factual comparison with turnaroundTime. marginMinutes is
  * turnaround minus expected arrival: positive = expected before turnaround,
  * negative = expected after it.
@@ -425,14 +463,94 @@ export function projectArrival(plan, memberProgress, now, opts = {}) {
     return result;
   }
   const { climbHours } = remaining;
-  const pace = paceStats(memberProgress.observedPace, fallbackRelSd);
   // In a pre-departure briefing the clock that matters starts at startTime.
   const startMs = toMs(plan.startTime);
   const notStarted = nowMs < startMs && routePos(plan, memberProgress) <= plan.legs[0].fromIndex;
+
+  const supplied = memberProgress.observedPace;
+  let paceInput = supplied;
+  let paceSource = 'supplied';
+  let paceDerivation = null;
+  let paceRejected = null;
+  let paceNote = null;
+  let baselineNote = null;
+  if (supplied === undefined || supplied === null) {
+    paceInput = null;
+    paceSource = 'none';
+    const minPlanned = opts.minPlannedHoursForDerivedPace ?? DEFAULT_MIN_PLANNED_HOURS_FOR_DERIVED_PACE;
+    const minElapsed = opts.minElapsedHoursForDerivedPace ?? DEFAULT_MIN_ELAPSED_HOURS_FOR_DERIVED_PACE;
+    const plausible = opts.plausiblePaceRatio ?? DEFAULT_PLAUSIBLE_PACE_RATIO;
+    const totalHours = plan.legs.reduce((sum, l) => sum + l.plannedHours, 0);
+    // Measured from an earlier fix when the caller has one, otherwise from the planned start.
+    let fromMs = startMs;
+    let fromHours = totalHours;
+    let fromLabel = 'plan.startTime';
+    let fromSource = 'plan.startTime';
+    const baseline = memberProgress.paceBaseline;
+    if (baseline && typeof baseline === 'object') {
+      try {
+        const b = plannedRemainingHours(plan, { ...baseline, state: undefined, direction: undefined, reachedTarget: undefined });
+        fromMs = toMs(baseline.time);
+        fromHours = b.climbHours;
+        fromLabel = `the baseline fix at ${new Date(fromMs).toISOString()}`;
+        fromSource = 'memberProgress.paceBaseline';
+      } catch {
+        fromMs = startMs; fromHours = totalHours;
+        baselineNote = 'memberProgress.paceBaseline could not be read (it needs a time and a position on the plan\'s route); measured from plan.startTime instead';
+      }
+    }
+    const covered = fromHours - climbHours;
+    let fixMs = null;
+    if (memberProgress.lastFixTime !== undefined && memberProgress.lastFixTime !== null) {
+      try { fixMs = toMs(memberProgress.lastFixTime); } catch { fixMs = null; }
+    }
+    // The position was true at the fix, not at `now`; a fix time in the future is ignored.
+    const measuredToMs = fixMs !== null && fixMs <= nowMs ? fixMs : nowMs;
+    const elapsed = (measuredToMs - fromMs) / HOUR_MS;
+    const ratio = covered > 0 && elapsed > 0 ? elapsed / covered : null;
+    const none = 'no observed pace supplied and none derived';
+    if (opts.derivePace === false) paceNote = 'no observed pace supplied and deriving one was turned off (derivePace:false)';
+    else if (elapsed <= 0) paceNote = `${none}: the position is not later than ${fromLabel}`;
+    else if (!(covered >= minPlanned)) paceNote = `${none}: less than ${minPlanned} planned hours of the plan have been covered since ${fromLabel}`;
+    else if (elapsed < minElapsed) paceNote = `${none}: only ${round2(elapsed)} h have passed since ${fromLabel} (under ${minElapsed} h), too short to measure a pace`;
+    else if (ratio < plausible.min || ratio > plausible.max) {
+      paceRejected = { ratio, plausible: { min: plausible.min, max: plausible.max }, plannedHoursCovered: covered, elapsedHours: elapsed, measuredFromSource: fromSource };
+      paceNote = `${none}: ${round2(covered)} planned hours covered in ${round2(elapsed)} h since ${fromLabel} gives ${round2(ratio)} x planned time, outside ${plausible.min} to ${plausible.max}; `
+        + (ratio < plausible.min
+          ? 'more likely the team left before that time than that it moves this fast'
+          : `more likely a late departure or a long stop than a steady pace, so the late end of the range is taken out to ${plausible.max} x planned time`);
+    } else {
+      paceInput = { samples: [{ plannedHours: covered, actualHours: elapsed }] };
+      paceSource = 'derived-from-progress';
+      paceDerivation = {
+        plannedHoursCovered: covered, elapsedHours: elapsed,
+        measuredFrom: new Date(fromMs).toISOString(), measuredFromSource: fromSource,
+        measuredTo: new Date(measuredToMs).toISOString(),
+        measuredToSource: measuredToMs === fixMs ? 'memberProgress.lastFixTime' : 'now',
+      };
+      paceNote = `pace derived from progress: ${round2(covered)} planned hours covered in ${round2(elapsed)} h since ${fromLabel}; `
+        + (fromSource === 'plan.startTime' ? 'assumes departure at startTime and counts stops as pace' : 'counts stops as pace');
+    }
+  }
+  const pace = paceStats(paceInput, fallbackRelSd);
+  if (paceSource === 'supplied' && !pace.used) paceSource = 'none';
+  if (paceNote) {
+    // Replaces the generic "none supplied" line so the reason is stated once.
+    const generic = pace.assumptions.findIndex((a) => a.startsWith('no observed pace supplied'));
+    if (generic >= 0) pace.assumptions.splice(generic, 1);
+    pace.assumptions.unshift(paceSource === 'none' ? `${paceNote}; planned pace (ratio 1) used` : paceNote);
+  }
   const baseMs = notStarted ? startMs : nowMs;
 
-  const lowRatio = Math.max(MIN_PACE_RATIO, pace.ratio - bandK * pace.sd);
-  const highRatio = pace.ratio + bandK * pace.sd;
+  if (baselineNote) pace.assumptions.push(baselineNote);
+  let lowRatio = Math.max(MIN_PACE_RATIO, pace.ratio - bandK * pace.sd);
+  let highRatio = pace.ratio + bandK * pace.sd;
+  if (paceSource === 'derived-from-progress') {
+    // One sample from an assumed departure is a guess: it may move the range, never exclude the plan.
+    lowRatio = Math.min(lowRatio, 1);
+    highRatio = Math.max(highRatio, 1);
+  }
+  if (paceRejected && paceRejected.ratio > paceRejected.plausible.max) highRatio = Math.max(highRatio, paceRejected.plausible.max);
   const at = (ratio) => baseMs + climbHours * ratio * HOUR_MS;
   const earliestMs = at(lowRatio);
   const expectedMs = at(pace.ratio);
@@ -458,7 +576,12 @@ export function projectArrival(plan, memberProgress, now, opts = {}) {
     earliestAfterTurnaround: earliestMs > turnMs,
     latestAfterTurnaround: latestMs > turnMs,
     uncertainty: {
-      method: 'remaining planned hours x observed pace ratio; band = ratio +/- bandK x sd',
+      method: 'remaining planned hours x observed pace ratio; band = ratio +/- bandK x sd, widened to include planned pace when the ratio is derived',
+      paceSource,
+      observedPaceUsed: paceSource !== 'none',
+      paceDerivation,
+      paceRejected,
+      paceBandRatio: { low: lowRatio, high: highRatio },
       paceRatio: pace.ratio,
       paceRatioSd: pace.sd,
       paceSdSource: pace.sdSource,
@@ -480,7 +603,16 @@ export function projectArrival(plan, memberProgress, now, opts = {}) {
   return result;
 }
 
+const round2 = (v) => Math.round(v * 100) / 100;
+
 // ---------- oxygen ----------
+
+function reserveFraction(opts) {
+  const r = opts?.reserveFraction ?? OXYGEN_RESERVE_FRACTION;
+  const ok = (v) => typeof v === 'number' && v >= 0 && v < 1;
+  if (!r || !ok(r.low) || !ok(r.high) || r.high < r.low) throw new TypeError('reserveFraction must be {low, high} with 0 <= low <= high < 1');
+  return { low: r.low, high: r.high };
+}
 
 function asRange(v, label) {
   if (v === null || v === undefined) return null;
@@ -499,14 +631,19 @@ function asRange(v, label) {
  *   and is left out of litresRequired (climbIncluded / descentIncluded:false). An optional
  *   flowLpmDescent overrides the climb flow for the descent hours.
  * All litres are gas volume as stated on the plan; see FLAGS for what is ignored.
+ * litresRemaining and hoursRemaining are the ideal single figures. litresRemainingRange and
+ * hoursRemainingRange give { low, high, ideal }: the ideal figure less 10 % (low) and 5 % (high)
+ * of the capacity supplied so far (opts.reserveFraction {low, high} overrides; see FLAGS).
  */
-export function oxygenRemaining(member, usageLog, now, planned = null) {
+export function oxygenRemaining(member, usageLog, now, planned = null, opts = {}) {
   const nowMs = toMs(now);
   const ox = member?.oxygen;
+  const reserve = reserveFraction(opts);
   if (!ox) {
     return {
       memberId: member?.id ?? null, asOf: new Date(nowMs).toISOString(), usesOxygen: false,
       litresStart: 0, litresUsed: 0, litresRemaining: 0, hoursRemaining: { atClimbFlow: null, atSleepFlow: null },
+      litresRemainingRange: { low: 0, high: 0, ideal: 0 }, hoursRemainingRange: { atClimbFlow: null, atSleepFlow: null },
       currentFlowLpm: 0, depletedAt: null, litresRemovedBeyondSupply: 0, ignoredFutureEvents: 0, planned: null,
       uncertainty: { note: 'no oxygen configured for this member', verified: false },
     };
@@ -525,6 +662,7 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
 
   const litresStart = ox.bottles.reduce((s, b) => s + b.litres, 0);
   let litres = litresStart;
+  let capacity = litresStart; // everything supplied so far; the allowance is a share of this
   let used = 0;
   let flow = 0;
   let lastMs = null;
@@ -550,6 +688,7 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
     burn(e.ms);
     lastMs = e.ms;
     if (e.litresDelta) {
+      if (e.litresDelta > 0) capacity += e.litresDelta;
       const next = litres + e.litresDelta;
       if (next <= 0) {
         clamped += -next;
@@ -565,6 +704,13 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
   burn(nowMs);
 
   const hoursAt = (f) => (f > 0 ? litres / f / 60 : null);
+  // Unusable gas is a fixed amount per cylinder, so it is taken off the remainder, not scaled with it.
+  const litresRange = {
+    low: Math.max(0, litres - reserve.high * capacity),
+    high: Math.max(0, litres - reserve.low * capacity),
+    ideal: litres,
+  };
+  const hoursRangeAt = (f) => (f > 0 ? { low: litresRange.low / f / 60, high: litresRange.high / f / 60, ideal: litres / f / 60 } : null);
   const result = {
     memberId: member.id ?? null,
     asOf: new Date(nowMs).toISOString(),
@@ -573,6 +719,9 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
     litresUsed: used,
     litresRemaining: litres,
     hoursRemaining: { atClimbFlow: hoursAt(ox.flowLpmClimb), atSleepFlow: hoursAt(ox.flowLpmSleep) },
+    litresRemainingRange: litresRange,
+    hoursRemainingRange: { atClimbFlow: hoursRangeAt(ox.flowLpmClimb), atSleepFlow: hoursRangeAt(ox.flowLpmSleep) },
+    litresSupplied: capacity,
     currentFlowLpm: flow,
     depletedAt: depletedAtMs === null ? null : new Date(depletedAtMs).toISOString(),
     litresRemovedBeyondSupply: clamped,
@@ -581,6 +730,9 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
     uncertainty: {
       note: 'ideal arithmetic from logged flow settings; residual pressure, cold, leaks and regulator error not modelled, so treat litres and hours as upper bounds',
       isUpperBound: true,
+      rangeBasis: `low/high = ideal less ${reserve.high * 100} % / ${reserve.low * 100} % of the litres supplied so far (reserve/non-ideal allowance, a suggestion in the notes, not a measurement); the low end is not a guaranteed floor`,
+      reserveFraction: reserve,
+      lowIsGuaranteedFloor: false,
       verified: false,
     },
   };
@@ -601,6 +753,9 @@ export function oxygenRemaining(member, usageLog, now, planned = null) {
       // margin = remaining minus required; negative means planned use exceeds supply
       litresMargin: { min: litres - req.max, max: litres - req.min },
       exceedsSupply: { atMin: req.min > litres, atMax: req.max > litres },
+      // Same comparison against the low/high supply range: low = most required vs least usable.
+      litresMarginRange: { low: litresRange.low - req.max, high: litresRange.high - req.min },
+      exceedsSupplyRange: { atLow: req.max > litresRange.low, atHigh: req.min > litresRange.high },
     };
   }
   return result;
@@ -612,16 +767,38 @@ export function createLog() {
   return Object.freeze([]);
 }
 
-/** Returns a new frozen log with the entry appended; the input log is not modified. */
-export function appendLog(log, { time, author, text } = {}) {
+const CLOCK_SOURCE_MAX = 80;
+
+/**
+ * Returns a new frozen log with the entry appended; the input log is not modified.
+ * Optional: clockSource, a short label for the clock the time came from (e.g. 'device',
+ * 'simulated', 'entered by hand'), and sample:true for entries that belong to sample or
+ * rehearsal data. Both are stored only when given.
+ */
+export function appendLog(log, { time, author, text, clockSource, sample } = {}) {
   if (!Array.isArray(log)) throw new TypeError('log must be an array');
   if (typeof author !== 'string' || author.trim() === '') throw new TypeError('log entry author is required');
   if (typeof text !== 'string' || text.trim() === '') throw new TypeError('log entry text is required');
-  const entry = Object.freeze({ seq: log.length + 1, time: toIso(time), author, text });
+  const extra = {};
+  if (clockSource !== undefined && clockSource !== null) {
+    if (typeof clockSource !== 'string' || clockSource.trim() === '' || clockSource.length > CLOCK_SOURCE_MAX) {
+      throw new TypeError(`log entry clockSource must be a non-empty string of at most ${CLOCK_SOURCE_MAX} characters when given`);
+    }
+    extra.clockSource = clockSource.trim();
+  }
+  if (sample !== undefined && sample !== null) {
+    if (typeof sample !== 'boolean') throw new TypeError('log entry sample must be true or false when given');
+    extra.sample = sample;
+  }
+  const entry = Object.freeze({ seq: log.length + 1, time: toIso(time), author, text, ...extra });
   return Object.freeze([...log, entry]);
 }
 
-/** JSON string of the log. utcOffsetMinutes, when given, adds a display time per entry. */
+/**
+ * JSON string of the log. utcOffsetMinutes, when given, adds a display time per entry.
+ * clockSource and sample are exported on the entries that carry them; sampleEntryCount
+ * counts entries marked sample:true.
+ */
 export function exportLog(log, { utcOffsetMinutes } = {}) {
   const local = Number.isFinite(utcOffsetMinutes);
   return JSON.stringify({
@@ -629,6 +806,7 @@ export function exportLog(log, { utcOffsetMinutes } = {}) {
     timezone: 'UTC',
     displayUtcOffsetMinutes: local ? utcOffsetMinutes : null,
     entryCount: log.length,
+    sampleEntryCount: log.filter((e) => e.sample === true).length,
     entries: log.map((e) => (local ? { ...e, timeLocal: formatLocal(e.time, utcOffsetMinutes) } : { ...e })),
   }, null, 2);
 }

@@ -2,8 +2,9 @@
 import fs from 'node:fs';
 import { check, open, boot, settle, canvasPixels, gridDiff, shot, run } from './lib.js';
 
-// Three fixes between the Balcony and the South Summit, ending five minutes before the
-// sample clock (2027-05-20 01:05 UTC on the Everest South Col scenario).
+// Three fixes between the Balcony and the South Summit. The import checks set the scenario
+// clock to 2027-05-20 01:05 UTC (06:50 NPT), five minutes after the last of them, so they do
+// not depend on where the sample scenario's own clock happens to sit.
 const fix = (when, lat, lon, ele) => `<Placemark><TimeStamp><when>${when}</when></TimeStamp><ExtendedData>
 <Data name="Latitude"><value>${lat}</value></Data><Data name="Longitude"><value>${lon}</value></Data>
 <Data name="Elevation"><value>${ele} m from MSL</value></Data><Data name="Valid GPS Fix"><value>True</value></Data>
@@ -112,6 +113,9 @@ run('live view', async (browser) => {
   check('an empty entry is not added', await page.locator('.live-log > li').count() === logCount + 1);
 
   // ---- KML import ----
+  await page.evaluate(() => window.__summit.store.set({ now: '2027-05-20T01:05:00.000Z' }));
+  await settle(page, 300);
+  const tBase = await team(page);
   await page.locator('.live-import > summary').click();
   await page.selectOption('#live-imp-member', 'climber-a');
   await page.fill('#live-imp-text', 'this is not a track');
@@ -128,8 +132,8 @@ run('live view', async (browser) => {
   check('Climber A is now labelled Imported, not Sample', /imported/i.test(t3['climber-a'].src) && !/sample/i.test(t3['climber-a'].src), t3['climber-a'].src);
   const others = ['lead', 'climber-b', 'support', 'base'];
   check('the other four members keep their Sample label', others.every((id) => /sample/i.test(t3[id].src) && !/imported/i.test(t3[id].src)), others.map((id) => t3[id].src).join(','));
-  check('Climber A\u2019s position now comes from the imported fixes', t3['climber-a'].where !== t0['climber-a'].where && /Last fix 06:45/.test(t3['climber-a'].text), t3['climber-a'].where);
-  check('the other members\u2019 positions are unchanged', others.every((id) => t3[id].where === t0[id].where));
+  check('Climber A\u2019s position now comes from the imported fixes', t3['climber-a'].where !== tBase['climber-a'].where && /Last fix 06:45/.test(t3['climber-a'].text), t3['climber-a'].where);
+  check('the other members\u2019 positions are unchanged', others.every((id) => t3[id].where === tBase[id].where));
   check('the top-bar Sample data chip stays while other parts are sample',
     await page.locator('#sample-chip').isVisible() && /Still sample data/.test(status) && await page.evaluate(() => window.__summit.store.get().sampleData) === true);
   check('Climber A\u2019s oxygen log is still marked as sample', /Oxygen flow log is still sample data/.test(t3['climber-a'].text));

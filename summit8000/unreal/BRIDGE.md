@@ -6,7 +6,8 @@ For the session building the Unreal side on the PC. The web side is `summit8000/
 Status when written: the web side passes its unit tests in Node, and a small test page using
 the bridge was exercised in headless Chrome inside `app/embed/mock-host.html`, a browser stand-in
 for Unreal (both the fake binding and `BroadcastChannel`). Nothing here has been run inside
-Unreal. The app shell does not call the bridge yet; that wiring is a separate step.
+Unreal. The app shell now uses the bridge (section 8); that wiring was exercised in headless Chrome
+against the same mock host, in both layouts, and likewise has not been run inside Unreal.
 
 ## 1. What is verified and what is not
 
@@ -57,6 +58,7 @@ answer in `unreal/NOTES.md`:
 
 In both embedded layouts the page does not create its own 3D view. In overlay the page reports
 where its centre hole is with `viewportRect`. Use only the panels you want; each is a full page.
+What each panel shows, and which page sends the scene data, is in section 8.
 
 Optional query: `bridge=auto|ue|broadcast|websocket|none` (default `auto`: embedded pages use
 `window.ue` and also `BroadcastChannel`), and `ws=ws://host:port/path` with `bridge=websocket`.
@@ -100,7 +102,7 @@ Every message, both directions, UTF-8 JSON:
   believed: drop that message and do not adopt its number (rule 1). Without this, one bad number
   would push every counter to the ceiling and stop all sync until everything is reloaded.
 - `source`: sender id, 1-64 characters of `A-Z a-z 0-9 _ . : -`. Use `unreal`. Page ids look like
-  `ui-4f9k2x1a` or `panel-7c0d93bq` and change on every page load. A source is data: `__proto__`
+  `ui-4f9k2x1a` or `panel-left-7c0d93bq` (a docked panel's id names its panel) and change on every page load. A source is data: `__proto__`
   and `constructor` match the pattern, so keep peers in a real map, never as fields of an object.
 - `time`: sender clock, milliseconds since 1970-01-01 UTC, a number.
 - `payload`: an object.
@@ -135,7 +137,7 @@ Rules for the Unreal side:
    stamp is `payload.stamps[key]` when it is a valid `[seq, source]` with `seq` from 0 to the
    envelope's `seq`, otherwise the envelope's `seq` and `source`. A page that receives an older
    stamp keeps its value and raises an `ignored` event with reason `stale` and both stamps (the
-   app shell is to write these to the page console once it is wired). If a change made in Unreal
+   app shell writes these to the page console at info level). If a change made in Unreal
    does not show in the pages, the usual cause is that Unreal skipped the `seq` rule.
 7. Never send a `state` patch in response to one you received. Send `state` only for a value the
    user changed inside Unreal. For camera movement use `cameraChanged`.
@@ -251,12 +253,14 @@ with `moving: false` when it stops. Pages store it as `state.camera` and do not 
 
 ## 6. Coordinates
 
-Local kilometres, `x` = east, `y` = north, origin at the peak summit. Altitude in metres above sea
+Local kilometres, `x` = east, `y` = north, origin at the peak summit as listed in `data/peaks.json`
+(the `lat0`/`lon0` of that peak's terrain and heightmap JSON; never a terrain high point). Altitude in metres above sea
 level (the DEM's vertical datum), carried separately. Positions are `[xKm, yKm]` plus `altM`.
 
 Unreal converts to its own units and axes: at the default 1 unit = 1 cm, 1 km = 100,000 units and
 1 m of altitude = 100 units, plus the Landscape's own offset. **The axis orientation of the imported Landscape is unverified.**
-`terrain/unreal/everest_unreal.json` has `conventionVerified: false`. Before trusting any
+Every `terrain/unreal/<peak>_unreal.json` has `axesVerified: false` (only the Z scale convention is
+marked verified, `zScaleConventionVerified: true`). Before trusting any
 position, confirm on the PC which Unreal axis is east and which is north (Unreal is left-handed,
 so one axis is probably mirrored relative to x-east/y-north), then check with a known point: the
 summit must land at `[0, 0]`, and `pick` on a feature west of the summit must give a negative x.
@@ -293,3 +297,117 @@ To see the expected message flow first, serve `summit8000/` over HTTP and open
 `BroadcastChannel` instead of the fake binding; `app=<path>` picks the page to load). It logs every
 message. `createMockHost` in `app/embed/mock-host.js` is a complete host in about 100 lines of
 plain JavaScript and is the reference for steps 7 and 8, including the `seq` checks of rule 1.
+
+## 8. How the app shell uses the bridge
+
+Written by the session that wired `app/main.js`. Checked in headless Chrome with
+`tests/browser/09-embed.js` against the mock host; not run inside Unreal. The code is `app/main.js`
+(start-up and events), `app/embed.js` (mappings, scene data, the stand-in for the 3D view) and
+`app/camera.js` (camera poses).
+
+### Start-up
+
+1. `readEmbedMode(location.search)` runs before anything is drawn. The result is put on the page as
+   `<html data-embed="standalone|panel|overlay" data-panel="left|right|bottom|top">`; the CSS for
+   the layouts keys on those attributes.
+2. In an embedded page the three.js view is never created and its module is never loaded. Where a
+   view would have put it, the page puts an empty transparent element, `[data-viewport-hole]`.
+3. An embedded page does not load a terrain `.bin`, with two exceptions, both because the figures
+   are computed from the elevation model and cannot be had any other way: the Hazards tab (overlay
+   only) loads the selected peak's tile for its tables and profile, and the page that sends scene
+   data loads it while the Hazards layer is switched on, to compute the cells it sends. Nothing is
+   drawn from it.
+4. The bridge is created after the first route has been selected, so its start values are real:
+   `createBridge({ store, transport: createAutoTransport({ embed }), role, sourceId, toShared,
+   applyShared })`. `role` is `panel` for a docked panel and `ui` otherwise. A plain standalone page
+   (no `embed`, no `window.ue`, no `ws=`) gets no transport and no bridge, and behaves as before.
+
+### Shared state
+
+`toShared` maps the store to the eight shared keys: `peakId` and `routeId` are the ids of the
+selected peak and route, `now` the scenario clock, `selectedMemberId`, `layers`, `camera`, `sun`
+and `weatherScenario` as they are in the store. `applyShared` writes a peer's patch back. A patch
+with a new `routeId` (or only a new `peakId`, which opens that peak's first route) goes through the
+page's own route selection, and the `now` that came with it is written in the same step, so a
+page never answers a route change with a clock of its own.
+
+`weatherScenario` is one of `clear`, `valley-cloud`, `jet-wind`, `storm` (the 3D view's weather
+buttons, enabled only inside a host) or `null` until one is chosen. The page draws none of them.
+
+### Which page sends what
+
+Scene data, and the two values that follow from other state, come from one page only (the scene
+page), so that four docked panels do not each send the same large messages:
+
+- `route`, `markers` and `hazardCells`;
+- `camera`, set to an opening pose computed from the route (every waypoint in frame) whenever the
+  route changes;
+- `sun`, the sun's position at the peak for the scenario clock, set whenever the clock moves. It
+  stops following the clock while the 3D view's time-of-day control is on another time, and a sun
+  the host sets stands until the clock next moves.
+
+In the overlay layout and in a linked standalone page the one page is the scene page. Among docked
+panels it is the first of `left`, `bottom`, `right`, `top` that is alive (the panel name is read from
+the peer's source id; ties go to the lower id). A panel waits 1.5 s after its bridge starts before
+taking the job, so its siblings can say hello first, and looks again every 4 s and on every `hello`,
+`ready`, `ping` and `pong`, so a panel that goes away is replaced once the bridge has forgotten it
+(16 s). Known limit: a page that held the job and then gave it up still holds the scene data it last
+sent, and the bridge sends that copy again to a host that says `hello` afresh; the scene page's own
+copy is sent in the same exchange, and the order between the two is not controlled. With all four
+panels loaded together this does not arise, because the left panel takes the job first and keeps it.
+
+When each is sent:
+
+| Message | Sent when | Content |
+| --- | --- | --- |
+| `route` | the route changes | the route's waypoints joined by straight legs; altitudes are the route data's typical figures |
+| `markers` | the clock, the fixes or the selected member change | one marker per team member with a position at the clock; `estimated` is true for a dead-reckoned position and false for one drawn at a reported fix; `selected` marks the selected member |
+| `hazardCells` | the Hazards layer is switched, the route changes, or the Hazards tab redraws its overlay | cells within 450 m of the route line: avalanche slope band (level 1) and runout exposure (level 0.6) for the layer; the classes switched on in the Hazards tab while that tab is open (fall consequence 0.33 to 1, lee loading 0.4). An empty set when there is nothing to show. `basis` always says geometry-only |
+| `viewportRect` | overlay only: the hole moves or resizes, or the view changes | the hole's rectangle; `visible: false` on the Weather tab, which has no hole |
+
+### From the host to the page
+
+- `cameraChanged` is written to the store's `camera` by the bridge. The top bar shows it
+  ("Camera 9,600 m, looking E") and the 3D view's altitude, bearing and distance-to-summit readouts
+  are computed from it.
+- `pick` is kept in the store (`hostPick`), shown in the top bar and in the 3D view's "Under
+  cursor" readout as the host's height with no range, and passed to the open view as a terrain pick
+  (the Hazards tab reads the point; the 3D view can use it as a line-of-sight end where it has
+  terrain). On the scene page a pick within 200 m of a team marker selects that member.
+- A `state` patch from the host is applied like any peer's. A `sun` set this way is shown by the 3D
+  view as "set outside this page".
+- The `viewer` event drives the "3D host connected" / "No 3D host" chip in the top bar. `ignored`
+  events with reason `stale` and all `problem` events are written to the page console.
+
+### Layouts
+
+`embed=overlay`: the whole app, all four tabs, over the host's window. The page and the hole are
+transparent and the hole takes no pointer events; everything else is opaque. The hole is the map
+area of the Live and Hazards tabs and the whole view area of the 3D view tab. Whether the widget can
+be transparent, and whether clicks on the hole reach the viewport, is open item 1.
+
+`embed=panel`: each page shows one part of the Live screen and fills its widget. The other tabs
+need the whole window and are not offered in this layout.
+
+| Dock | Shows | Suggested size |
+| --- | --- | --- |
+| `top` | top bar: peak and route selectors, host readout, host chip, sample-data chip, scenario clock | full width, 64 px high |
+| `left` | team rail: members, positions, projections with ranges, oxygen ranges, tracking source | 320 px wide |
+| `right` | turnaround table, forecast now, professional forecast text, decision log | 320 px wide or more |
+| `bottom` | map layer buttons, summit wind chart, the user's wind limit, the scenario clock and its scrubber | full width, 300 px high (it scrolls if lower) |
+
+Limits of the panel layout, because the pages share only the eight keys above: the tracker import
+is not offered (imported fixes would stay in one page), decision-log entries typed in the right
+panel stay in that page, and the wind limit and a loaded forecast are not shared. The overlay
+layout and the standalone page have none of these limits.
+
+### Not done
+
+- A linked standalone page (`bridge=websocket`) shares peak, route, clock, selection, layers and the
+  3D view's sun, but not the camera of its own three.js view.
+- The camera a page sends is a pose computed from the route's listed positions and altitudes, not
+  from the elevation model (which an embedded page does not load), so "Stand here" stands at the
+  listed altitude plus 1.7 m. The host should put the eye on its own terrain.
+- Each terrain tile is centred on its peak. Everest's is 36 km across (1152 samples a side in the
+  web tile), the others 32 km; the mock host's click-to-pick box assumes 32 km.
+

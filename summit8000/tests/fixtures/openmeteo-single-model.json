@@ -1,5 +1,5 @@
 {
-  "_note": "SYNTHETIC FIXTURE, hand-written. Not real forecast data. Single-model response (no model suffix on keys), wind in m/s to exercise unit conversion. Shape follows the Open-Meteo forecast API as remembered; NOT verified against the live API.",
+  "_note": "SYNTHETIC FIXTURE, hand-written. Not real forecast data. Single-model response (no model suffix on keys), wind in m/s to exercise unit conversion. Parameter and pressure-level variable names were checked against the Open-Meteo documentation pages on 2026-12-29; the response shape was NOT checked against a live response.",
   "latitude": 35.875,
   "longitude": 76.5,
   "generationtime_ms": 0.2,

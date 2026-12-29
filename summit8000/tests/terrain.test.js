@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { createTerrain, profileAlong, lineOfSight, toMeshData, FLAGS } from '../core/terrain.js';
 
 // Builds a synthetic terrain from fn(xKm, yKm) -> metres, written little-endian via DataView.
-export function synth(fn, { x0 = -1, x1 = 1, y0 = -1, y1 = 1, cols = 101, rows = 101 } = {}) {
-  const meta = { id: 'synth', lat0: 28, lon0: 87, x0Km: x0, x1Km: x1, y0Km: y0, y1Km: y1, cols, rows, elevScale: 4, source: 'synthetic', attribution: 'none' };
+export function synth(fn, { x0 = -1, x1 = 1, y0 = -1, y1 = 1, cols = 101, rows = 101, metaExtra = {} } = {}) {
+  const meta = { id: 'synth', lat0: 28, lon0: 87, x0Km: x0, x1Km: x1, y0Km: y0, y1Km: y1, cols, rows, elevScale: 4, source: 'synthetic', attribution: 'none', ...metaExtra };
   const buf = new ArrayBuffer(cols * rows * 2);
   const dv = new DataView(buf);
   for (let r = 0; r < rows; r++) {
@@ -301,10 +301,65 @@ test('Unreal JSON matches the heightmap it names and says it is valid for no oth
     assert.ok(u.validOnlyFor.includes(u.heightmap));
     near(u.landscapeScale.x, u.extentKm * 1e5 / (n - 1), 1e-3, 'X scale follows the sample count');
     near(u.landscapeScale.z, (u.zMaxM - u.zMinM) * 100 / 512, 1e-5, 'Z scale follows the height range');
-    assert.equal(u.conventionVerified, false);
+    // Older files carry one conventionVerified flag; newer ones split it. Axis orientation has
+    // not been checked against an import in either form.
+    if ('conventionVerified' in u) assert.equal(u.conventionVerified, false);
+    else {
+      assert.equal(typeof u.zScaleConventionVerified, 'boolean');
+      assert.equal(u.axesVerified, false);
+    }
     if (haveEverest) {
       const meta = JSON.parse(readFileSync(everestJson, 'utf8'));
       assert.equal(u.lat0, meta.lat0);
       assert.equal(u.lon0, meta.lon0);
     }
   });
+
+test('profileAlong: ascent and descent carry ranges that follow the elevation allowance', () => {
+  const rise = 1000 * tan(20); // about 364 m over the 1 km line
+  const withPm = (pm, fn) => synth(fn, { metaExtra: { demError: { demMinusTrueM: -pm } } });
+  const slope = (x) => 5000 + x * 1000 * tan(20);
+
+  // one sustained climb, allowance 20 m: each end may be 20 m off
+  const up = profileAlong(withPm(20, slope), [[-0.5, 0], [0.5, 0]], 0.05);
+  assert.equal(up.elevAllowanceM, 20);
+  near(up.ascentM, rise, 1); // the plain sums are unchanged
+  near(up.ascentRangeM.min, rise - 40, 1);
+  near(up.ascentRangeM.max, rise + 40, 1);
+  near(up.descentRangeM.min, 0, 1e-6);
+  near(up.descentRangeM.max, 40, 1e-6); // a drop hidden inside the allowance cannot be ruled out
+  assert.match(up.rangeBasis, /\+\/- 20 m/);
+  assert.ok(up.ascentRangeM.min <= up.ascentM && up.ascentM <= up.ascentRangeM.max);
+
+  // a wider allowance gives a wider range, and can swallow the whole climb
+  const wide = profileAlong(synth(slope), [[-0.5, 0], [0.5, 0]], 0.05); // default 150 m
+  assert.equal(wide.elevAllowanceM, 150);
+  near(wide.ascentRangeM.min, rise - 300, 1);
+  near(wide.ascentRangeM.max, rise + 300, 1);
+  const swallowed = profileAlong(withPm(200, slope), [[-0.5, 0], [0.5, 0]], 0.05);
+  assert.equal(swallowed.ascentRangeM.min, 0);
+  near(swallowed.ascentRangeM.max, rise + 400, 1);
+
+  // out and back: one climb and one drop
+  const loop = profileAlong(withPm(20, slope), [[-0.5, 0], [0.5, 0], [-0.5, 0]], 0.05);
+  near(loop.ascentRangeM.min, rise - 40, 1);
+  near(loop.descentRangeM.min, rise - 40, 1);
+  near(loop.descentRangeM.max, rise + 40, 1);
+
+  // ripples smaller than the allowance do not count as climbs: min ignores them, max adds the allowance once
+  const ripple = profileAlong(withPm(20, (x) => 5000 + 10 * Math.sin(x * 40)), [[-0.9, 0], [0.9, 0]], 0.02);
+  assert.ok(ripple.ascentM > 50, `rippled ascent ${ripple.ascentM}`);
+  assert.equal(ripple.ascentRangeM.min, 0);
+  near(ripple.ascentRangeM.max, ripple.ascentM + 40, 1e-6);
+  // two separate climbs each add their own allowance
+  const twoHills = profileAlong(withPm(20, (x) => 5000 + 200 * Math.abs(Math.sin(x * Math.PI))), [[-1, 0], [1, 0]], 0.02);
+  near(twoHills.ascentRangeM.max, twoHills.ascentM + 80, 1e-6);
+  near(twoHills.ascentRangeM.min, twoHills.ascentM - 80, 2);
+
+  // no data, no range
+  const flat = synth(() => 5000);
+  assert.equal(profileAlong(flat, [[1.2, 0], [1.6, 0]], 0.1).ascentRangeM, null);
+  const edge = profileAlong(flat, [[0.8, 0], [1.4, 0]], 0.1);
+  assert.deepEqual(edge.ascentRangeM, { min: 0, max: 300 });
+  assert.ok(FLAGS.some((f) => /ascentRangeM/.test(f) && /modelling choice/.test(f)));
+});

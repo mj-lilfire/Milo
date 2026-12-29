@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   validateRoute, validatePeaks, validateDataset, toLocalKm, routePolylineKm, routeLengthKm,
   sectionForWaypointPair, descentsOnAscent, createRouteLoader, HAZARD_TYPES, FLAGS, SUMMIT_TOLERANCE_KM,
+  routeUtcOffsetMinutes, UTC_OFFSET_MINUTES_RANGE,
 } from '../core/routes.js';
 
 const DATA = fileURLToPath(new URL('../data/', import.meta.url));
@@ -29,30 +30,61 @@ test('peaks.json validates and holds the fourteen peaks', () => {
     'annapurna-i', 'broad-peak', 'cho-oyu', 'dhaulagiri', 'everest', 'gasherbrum-i', 'gasherbrum-ii',
     'k2', 'kangchenjunga', 'lhotse', 'makalu', 'manaslu', 'nanga-parbat', 'shishapangma',
   ]);
+  const required = ['id', 'name', 'elevationM', 'lat', 'lon', 'range', 'countries', 'coordsVerified', 'routes'];
+  // Other keys are allowed: coordsBasis, previousCoords and demSummit are validated when present,
+  // anything else is carried and not read by core.
   for (const p of peaks) {
-    assert.deepEqual(Object.keys(p), ['id', 'name', 'elevationM', 'lat', 'lon', 'range', 'countries', 'coordsVerified', 'routes']);
+    for (const k of required) assert.ok(k in p, `${p.id}: missing ${k}`);
   }
 });
 
-test('no coordinate is marked verified: none was checked at source', () => {
-  assert.deepEqual(peaks.filter((p) => p.coordsVerified).map((p) => p.id), []);
+// The only peaks with a supported "sets-verified" change in the checked research (2026-12-29).
+// Adding a peak here needs such a change; reading a value on one page is not enough.
+const COORDS_VERIFIED = ['annapurna-i', 'broad-peak', 'nanga-parbat'];
+
+test('a coordinate is marked verified only where the checked research set it verified', () => {
+  assert.deepEqual(peaks.filter((p) => p.coordsVerified).map((p) => p.id).sort(), COORDS_VERIFIED);
+  for (const p of peaks) {
+    if (p.coordsVerified) assert.match(p.coordsBasis ?? '', /^read at source/, `${p.id}: coordsVerified without a basis`);
+    else assert.match(p.coordsBasis ?? '', /^not checked at source|^value read at source .*; not marked verified because /, `${p.id}: basis must say why the position is not verified`);
+  }
+  // Peak and route describe the same point, so they carry the same position and the same flag.
   for (const r of routes) {
-    assert.deepEqual(r.waypoints.filter((w) => w.positionVerified).map((w) => w.id), [], r.id);
-    assert.equal(routeLengthKm(r, peakById.get(r.peakId)).positionsVerified, false, r.id);
+    const peak = peakById.get(r.peakId);
+    const top = r.waypoints.find((w) => w.kind === 'summit');
+    assert.equal(top.positionVerified, peak.coordsVerified, `${r.id}: summit positionVerified differs from the peak's coordsVerified`);
+    assert.deepEqual([top.lat, top.lon], [peak.lat, peak.lon], `${r.id}: summit waypoint is not at the peak position`);
+  }
+  // No position is a terrain high point: that is recorded in demSummit, never used as lat/lon.
+  for (const p of peaks) assert.doesNotMatch(p.coordsBasis, /^terrain high point/, p.id);
+  for (const r of routes) {
+    const peak = peakById.get(r.peakId);
+    // only a summit waypoint can be verified, and only on a peak whose position was read at source
+    for (const w of r.waypoints.filter((x) => x.positionVerified)) {
+      assert.equal(w.kind, 'summit', `${r.id}/${w.id}`);
+      assert.equal(peak.coordsVerified, true, `${r.id}/${w.id}`);
+      assert.ok(r.flags.some((f) => f.startsWith('summit-coords')), `${r.id}: verified summit without a summit-coords flag`);
+    }
+    assert.equal(routeLengthKm(r, peak).positionsVerified, false, r.id);
   }
   // the "sourced from an extract" distinction lives in flags, not in the boolean
   for (const id of ['k2-abruzzi', 'nanga-parbat-kinshofer', 'gasherbrum-i-japanese-couloir', 'gasherbrum-ii-sw-ridge', 'broad-peak-west-face']) {
-    assert.ok(routes.find((r) => r.id === id).flags.some((f) => /^summit-coords-sourced-extract.*not checked at source/.test(f)), id);
+    const r = routes.find((x) => x.id === id);
+    assert.ok(r.flags.some((f) => f.startsWith('summit-coords')), id);
+    if (!peakById.get(r.peakId).coordsVerified) {
+      assert.ok(r.flags.some((f) => /^summit-coords-sourced-extract.*(not checked at source|sources disagree, so positionVerified and the peak.s coordsVerified stay false)/.test(f)), id);
+    }
   }
-  assert.ok(FLAGS.some((f) => /coordsVerified and positionVerified are false for every peak/.test(f)));
+  assert.ok(FLAGS.some((f) => /counts as checked only where the peak has coordsVerified:true/.test(f)));
 });
 
 test('recalled summit coordinates say how they relate to the figure in the notes', () => {
   for (const r of routes) {
     const f = r.flags.find((x) => x.startsWith('summit-coords-recall'));
     if (!f) continue;
-    const peak = peakById.get(r.peakId);
-    assert.ok(f.includes(`${peak.lat} N, ${peak.lon} E`), `${r.id}: flag does not quote the stored value`);
+    // the flag describes the route's own summit waypoint; whether that matches the peak is checked with the polyline
+    const top = r.waypoints.at(-1);
+    assert.ok(f.includes(`${top.lat} N, ${top.lon} E`), `${r.id}: flag does not quote the stored value`);
     assert.match(f, /not the three-decimal recalled value/, r.id);
   }
   const nepalTibet = routes.filter((r) => !['k2', 'nanga-parbat', 'gasherbrum-i', 'gasherbrum-ii', 'broad-peak'].includes(r.peakId));
@@ -78,7 +110,8 @@ test('no waypoint carries an altitude the notes do not have (Shishapangma starts
 test('hazards and fixed ropes the notes do not support are not asserted', () => {
   const k2 = routes.find((r) => r.id === 'k2-abruzzi');
   const sec = (id) => k2.sections.find((s) => s.id === id);
-  assert.ok(!sec('bc-to-c1').hazards.some((h) => h.type === 'crevasse'));
+  // a crevasse hazard below Camp 1 is allowed only as part of a recorded source re-check
+  if (sec('bc-to-c1').hazards.some((h) => h.type === 'crevasse')) assert.match(k2.verification?.date ?? '', /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(!sec('c4-to-bottleneck').hazards.some((h) => h.type === 'cold'));
   assert.equal(sec('bc-to-c1').fixedRope, null);
   assert.equal(sec('bottleneck-to-summit').fixedRope, null);
@@ -151,8 +184,7 @@ test('unsourced positions are marked unverified and every route says so', () => 
   for (const r of routes) {
     const peak = peakById.get(r.peakId);
     for (const w of r.waypoints) {
-      assert.equal(w.positionVerified, false, `${r.id}/${w.id}`);
-      if (w.kind === 'summit') assert.equal(peak.coordsVerified, false, `${r.id}/${w.id}`);
+      if (w.kind !== 'summit' || !peak.coordsVerified) assert.equal(w.positionVerified, false, `${r.id}/${w.id}`);
     }
     assert.ok(r.flags.some((f) => f.startsWith('positions-approximate')), `${r.id}: missing positions flag`);
     assert.ok(r.flags.some((f) => f.startsWith('unverified-at-source')), `${r.id}: missing source-status flag`);
@@ -174,9 +206,9 @@ test('gaps in the notes stay null and are flagged', () => {
   }
 });
 
-test('2026-season items appear only as flags marked unverified', () => {
+test('2026-season items appear only as flags that state their source status', () => {
   for (const r of routes) {
-    for (const f of r.flags.filter((x) => /2026/.test(x) && /^(season|access)-2026/.test(x))) assert.match(f, /unverified/, r.id);
+    for (const f of r.flags.filter((x) => /2026/.test(x) && /^(season|access)-2026/.test(x))) assert.match(f, /unverified|verified|read at source/, r.id);
     const body = JSON.stringify({ ...r, flags: [], sources: [] });
     assert.ok(!/season-2026|access-2026/.test(body), `${r.id}: 2026 item outside flags`);
   }
@@ -255,12 +287,16 @@ test('toLocalKm follows the project convention', () => {
 });
 
 test('routePolylineKm ends at the origin and routeLengthKm carries its uncertainty', () => {
+  // The peak position is the terrain origin, so a summit waypoint anywhere else is drawn off the summit.
+  const offOrigin = routes.map((r) => {
+    const end = routePolylineKm(r, peakById.get(r.peakId)).at(-1);
+    return { id: r.id, km: Math.hypot(end.x, end.y) };
+  }).filter((x) => x.km >= 1e-9).map((x) => `${x.id} summit waypoint is ${(x.km * 1000).toFixed(0)} m from the peak position in peaks.json`);
+  assert.deepEqual(offOrigin, []);
   for (const r of routes) {
     const peak = peakById.get(r.peakId);
     const line = routePolylineKm(r, peak);
     assert.equal(line.length, r.waypoints.length);
-    const end = line.at(-1);
-    assert.ok(Math.hypot(end.x, end.y) < 1e-9, r.id);
     assert.equal(line[0].altM, r.waypoints[0].altM.typical);
     const len = routeLengthKm(r, peak);
     assert.ok(len.horizontalKm > 1 && len.horizontalKm < 40, `${r.id}: ${len.horizontalKm}`);
@@ -350,4 +386,65 @@ test('everest-north-col ridge waypoints agree with the Everest terrain model', {
   }
   const c2Flag = r.flags.find((f) => f.startsWith('c2-altitude-disagreement'));
   assert.doesNotMatch(c2Flag, /midpoint placeholder/);
+});
+
+test('optional route fields: utcOffsetMinutes and verification', () => {
+  const good = clone(routes.find((r) => r.id === 'dhaulagiri-ne-ridge'));
+  delete good.utcOffsetMinutes; delete good.verification;
+  assert.deepEqual(validateRoute(good), []); // both are optional
+  assert.equal(routeUtcOffsetMinutes(good), null);
+
+  const ok = (patch) => assert.deepEqual(validateRoute({ ...clone(good), ...patch }), [], JSON.stringify(patch));
+  const bad = (patch, re) => assert.ok(validateRoute({ ...clone(good), ...patch }).some((e) => re.test(e)), JSON.stringify(patch));
+  for (const off of [345, 300, 480, 0, -210, UTC_OFFSET_MINUTES_RANGE.min, UTC_OFFSET_MINUTES_RANGE.max]) {
+    ok({ utcOffsetMinutes: off });
+    assert.equal(routeUtcOffsetMinutes({ ...good, utcOffsetMinutes: off }), off);
+  }
+  for (const off of [5.75, '345', null, NaN, 900, -721]) {
+    bad({ utcOffsetMinutes: off }, /utcOffsetMinutes/);
+    assert.equal(routeUtcOffsetMinutes({ ...good, utcOffsetMinutes: off }), null); // never a guess
+  }
+  assert.equal(routeUtcOffsetMinutes(null), null);
+  assert.equal(routeUtcOffsetMinutes(undefined), null);
+
+  ok({ verification: {} });
+  ok({ verification: { date: '2026-12-29', method: 'read at source', notes: 'notes.md', stillUnverified: ['camp positions'], extra: 1 } });
+  bad({ verification: 'yes' }, /verification: expected an object/);
+  bad({ verification: null }, /verification: expected an object/);
+  bad({ verification: { date: '29 Dec 2026' } }, /verification\.date/);
+  bad({ verification: { method: '' } }, /verification\.method/);
+  bad({ verification: { stillUnverified: 'everything' } }, /verification\.stillUnverified/);
+  bad({ verification: { stillUnverified: [1] } }, /verification\.stillUnverified/);
+
+  // the shipped data: a stated offset is one of the three in use on these ranges, and every re-check is dated
+  for (const r of routes) {
+    const off = routeUtcOffsetMinutes(r);
+    if ('utcOffsetMinutes' in r) assert.ok([300, 345, 480].includes(off), `${r.id}: ${r.utcOffsetMinutes}`);
+    else assert.equal(off, null, r.id);
+    if (r.verification) {
+      assert.match(r.verification.date, /^\d{4}-\d{2}-\d{2}$/, r.id);
+      assert.ok(Array.isArray(r.verification.stillUnverified), `${r.id}: a re-check must list what is still unverified`);
+    }
+  }
+  assert.ok(FLAGS.some((f) => /utcOffsetMinutes/.test(f) && /not a time-zone rule/.test(f)));
+  assert.ok(FLAGS.some((f) => /"verification" object/.test(f)));
+});
+
+test('optional peak fields: coordsBasis, previousCoords, demSummit', () => {
+  const base = clone(peaks[0]);
+  for (const k of ['coordsBasis', 'previousCoords', 'demSummit']) delete base[k];
+  assert.deepEqual(validatePeaks([base]), []);
+  const ok = (patch) => assert.deepEqual(validatePeaks([{ ...base, ...patch }]), [], JSON.stringify(patch));
+  const bad = (patch, re) => assert.ok(validatePeaks([{ ...base, ...patch }]).some((e) => re.test(e)), JSON.stringify(patch));
+  ok({ coordsBasis: 'terrain high point', previousCoords: { lat: 27.9881, lon: 86.925 }, demSummit: { elevM: 8738, offsetM: 97 } });
+  ok({ demSummit: { elevM: 8044, offsetM: 0 } });
+  bad({ coordsBasis: '' }, /coordsBasis/);
+  bad({ coordsBasis: 3 }, /coordsBasis/);
+  bad({ previousCoords: [27.9, 86.9] }, /previousCoords/);
+  bad({ previousCoords: { lat: 127, lon: 86.9 } }, /previousCoords\.lat/);
+  bad({ previousCoords: { lat: 27.9 } }, /previousCoords\.lon/);
+  bad({ demSummit: 8738 }, /demSummit/);
+  bad({ demSummit: { elevM: '8738', offsetM: 97 } }, /demSummit\.elevM/);
+  bad({ demSummit: { elevM: 8738, offsetM: -1 } }, /demSummit\.offsetM/);
+  bad({ demSummit: { elevM: 8738 } }, /demSummit\.offsetM/);
 });

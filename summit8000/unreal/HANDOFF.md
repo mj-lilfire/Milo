@@ -37,17 +37,33 @@ Research report: `reports/8000m peaks simulator research foundation.md`
   Unreal Engine 5 from the Epic Games Launcher (sidebar: Unreal Engine, then Library,
   then the + next to Engine Versions) and Visual Studio 2022 with the
   "Game development with C++" workload. Check both are installed before anything else.
+- Epic's documentation is now for Unreal Engine 5.9 (read 2026-12-29). For 5.9:
+  recommended Visual Studio 2026, minimum Visual Studio 2022 v17.14, minimum Windows SDK
+  10.0.22621.0. Check the installed engine version and update Visual Studio 2022 to
+  17.14 or newer if needed.
 
 ## Inputs already in the repo
 
 - `summit8000/terrain/unreal/everest_1009.r16`: Everest heightmap, 1009 x 1009,
-  16-bit little-endian, 32 km square centred on the summit, from Copernicus GLO-30 (30 m).
+  16-bit little-endian, 36 km square centred on the summit (35.7 m per sample; widened
+  from 32 km so the north-side base camp is inside), from Copernicus GLO-30 (30 m).
+  The other 13 peaks have the same pair (`<peakId>_1009.r16`, `<peakId>_unreal.json`),
+  each 32 km square.
+  Each pair is centred on that peak's `lat`/`lon` in `data/peaks.json` (`lat0`/`lon0` in
+  the JSON). The Cho Oyu and Manaslu pairs were rebuilt on 2026-12-29 after their
+  positions went back to the listed values (Cho Oyu 28.0942, 86.6608; Manaslu 28.5497,
+  84.5597): the centre, `zMinM`/`zMaxM`, Z scale and Z location in their JSON changed, so
+  re-import both if an earlier copy was imported. The terrain high point near each summit
+  is only recorded (`demSummit` in `data/peaks.json`, `summit.demMax*` in
+  `terrain/<peakId>.json`); it is 309 m from the Cho Oyu centre and 136 m from Manaslu's.
 - `summit8000/terrain/unreal/everest_unreal.json`: Landscape scale and offset values
-  with the arithmetic. Its `conventionVerified` is false: the scale convention, axis
-  orientation and valid Landscape sizes were written from memory. Check them against
-  Epic's documentation, then confirm after import that the summit sits at the centre
-  at about 8,738 m (the DEM value; the real height is 8,849 m) and that north is where
-  the JSON says.
+  with the arithmetic. The Z-scale convention (range -256..255.992 units times Z scale,
+  zero at mid-grey), the Z offset and the valid sizes now match Epic's Landscape
+  Technical Guide and the JSON arithmetic checks out (`zScaleConventionVerified` true).
+  Axis orientation is not documented by Epic (only a Flip Y Axis import option) and is
+  still unverified (`axesVerified` false): confirm north after import. Also confirm
+  after import that the summit sits at the centre at about 8,730 m (the DEM value; the
+  real height is 8,849 m).
 - `summit8000/tools/build_terrain.py`: rebuilds terrain for any peak at other sizes.
 - `summit8000/data/routes/everest-south-col.json` and `data/peaks.json`: route waypoints
   (lat/lon, altitude ranges). Positions are approximate and flagged unverified.
@@ -56,13 +72,22 @@ Research report: `reports/8000m peaks simulator research foundation.md`
   Its useful ideas: sharpen the 30 m terrain, add rock-band terracing on steep faces,
   put snow where slope is under about 50 degrees, and a cloud deck near 5,500-6,400 m.
 
-Local coordinates used everywhere: kilometres, x east, y north, origin at the summit.
+Local coordinates used everywhere: kilometres, x east, y north, origin at the summit
+position listed in `data/peaks.json`. Only Broad Peak, Nanga Parbat and Annapurna I have
+`coordsVerified: true`; every other summit position, and every camp position, is unverified.
 
 ## What to build, in order
 
 1. Confirm the installed Unreal version and that a C++ project compiles from the command line.
 2. Create the project in `summit8000/unreal/` and drive it with editor Python or
-   commandlets so the owner does not have to learn the editor.
+   commandlets so the owner does not have to learn the editor. From Epic's 5.9 docs
+   (read, not run): full editor,
+   `UnrealEditor-Cmd.exe "<project>.uproject" -ExecutePythonScript="<script>.py"`
+   (needs the Python Editor Script Plugin and Editor Scripting Utilities); headless,
+   `UnrealEditor-Cmd.exe "<project>.uproject" -run=pythonscript -script="<script>.py"`
+   (does not load a level; call `LevelEditorSubsystem.load_level` first). Do not run
+   Python through ExecCmds. `Content/Python/init_unreal.py` runs automatically at
+   editor start.
 3. Import the Everest heightmap as a Landscape at true scale, no vertical exaggeration.
 4. Sky, sun and atmosphere for high altitude, with time-of-day control; volumetric cloud.
 5. Rock, snow and ice materials driven by slope, altitude and aspect. Free scanned
@@ -71,14 +96,36 @@ Local coordinates used everywhere: kilometres, x east, y north, origin at the su
 7. Render stills from the two board viewpoints (west of the Western Cwm at about 9,600 m
    looking east-south-east; above Kala Patthar at about 6,750 m looking east), look at
    them, and iterate. Show the owner and ask for their reaction to realism.
+   From Epic's 5.9 docs (read, not run): Movie Render Queue from the command line,
+   `UnrealEditor-Cmd.exe "<project>.uproject" <Map> -game -LevelSequence="/Game/..." -MoviePipelineConfig="/Game/..." -windowed -resx=1280 -resy=720 -log -notexturestreaming`
+   (`-MoviePipelineConfig` may instead point at a saved queue asset; rendering a still
+   as a one-frame Level Sequence is our inference, not Epic's wording). Alternative,
+   from Epic's "Taking Screenshots" page: the `HighResShot` console command, e.g.
+   `HighResShot 3840x2160`, saved to `Saved\Screenshots\Windows`.
 8. Later: a free-fly review camera, weather scenarios from forecast data, the other 13 peaks.
 
 ## Known limits to keep honest
 
 - 30 m data gives correct mountain shapes, not climbing-scale detail. Crevasses, seracs,
   rock steps and overhangs need separate meshes; the Landscape system cannot do overhangs.
-- The research notes report open bugs in Nanite landscape displacement on landscapes with
-  non-default Z scale (unverified). Test before relying on it.
+- Epic documents Nanite on Landscape as a performance feature with no visual gain ("no
+  visual improvement or downgrade since the source data is identical") that doubles
+  streamed landscape data; tessellation comes from material displacement and needs the
+  Nanite data rebuilt. The reported displacement bug with non-default Z scale is from
+  forum posts only and is not mentioned in Epic's docs or the 5.9 release notes. Test
+  before relying on it.
+- Import accepts 16-bit PNG, .r8 and .r16 directly; a .raw file needs a same-named JSON
+  sidecar with width, height and bbp. With World Partition the Landscape is split into
+  streaming proxies (World Partition Grid Size, Region Size) and tiled heightmaps named
+  like `filename_x0_y0.png` can be imported; Epic recommends at most 1024 Landscape
+  Components and we found no other stated size limit. The Georeferencing plugin ships
+  with the engine, must be enabled, uses east/north/up in a projected CRS for areas
+  under some hundreds of km, and accepts any PROJ CRS string. (Epic's Landscape
+  Technical Guide, heightmap import page and Georeferencing page, UE 5.9.)
+- NASA HMA 8 m mosaics report heights above the WGS84 ellipsoid. HMA voids are left
+  unfilled (-9999), tiles are Float32 GeoTIFF in a custom Albers projection, and a
+  citation (Shean 2017, doi 10.5067/KXOVQ9L172S2) is a condition of use. Its licence
+  for commercial use was not found.
 - Free data only. Google photoreal 3D tiles and Bing imagery cannot be cached or shipped.
   Sentinel-2 (10 m) is the free imagery that can be used for colour, with attribution.
 - Higher-resolution Khumbu data exists but is licensed for scientific or non-commercial
