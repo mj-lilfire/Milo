@@ -102,8 +102,8 @@ players that run and slide, and a camera that follows the ball. **Graphics →
 Simple** on the menu switches to a lighter drawn look for older iPads, and the
 game falls back to it by itself if 3D cannot start.
 
-**Pitch size** switches between the normal pitch and a big one, twice as long
-and twice as wide. Players celebrate goals and wins.
+**Pitch size** switches between the normal five-a-side pitch and a big one,
+twice as long and twice as wide, played nine-a-side. Players celebrate goals and wins.
 
 **League season** plays your club against the other 19 once each, makes up the
 other results, and keeps a league table that is saved on the device.
