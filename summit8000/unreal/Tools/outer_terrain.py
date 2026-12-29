@@ -51,7 +51,7 @@ def tile(lat, lon):
 
 
 def main():
-    meta = json.load(open(META))
+    meta = json.load(open(META, encoding="utf-8"))
     lat0, lon0, inner_half = meta["lat0"], meta["lon0"], meta["extentKm"] / 2.0
     kx = math.cos(math.radians(lat0)) * 111.32
     n = int(round(2 * HALF_KM * 1000 / STEP_M)) + 1

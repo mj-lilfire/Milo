@@ -79,7 +79,7 @@ def sample_band(band, E, Nn):
 
 
 def main():
-    meta = json.load(open(META))
+    meta = json.load(open(META, encoding="utf-8"))
     lat0, lon0, ext = meta["lat0"], meta["lon0"], meta["extentKm"]
     half = ext / 2.0
     xs = np.linspace(-half, half, OUT_N)

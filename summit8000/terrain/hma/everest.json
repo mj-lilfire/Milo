@@ -17,7 +17,7 @@
  "registration": "node: col c at x0Km + c*(x1Km-x0Km)/(cols-1), row r at y1Km - r*(y1Km-y0Km)/(rows-1)",
  "source": "NASA HMA_DEM8m_MOS v1 resampled; gaps filled from Copernicus GLO-30",
  "citation": "Shean, D. (2017). High Mountain Asia 8-meter DEM Mosaics Derived from Optical Imagery, Version 1. Boulder, Colorado USA. NASA National Snow and Ice Data Center Distributed Active Archive Center. doi:10.5067/KXOVQ9L172S2",
- "attribution": "produced using Copernicus WorldDEM-30 \u00c2\u00a9 DLR e.V. 2010-2014 and \u00c2\u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+ "attribution": "produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
  "tiles": [
   "HMA_DEM8m_MOS_20170716_tile-677.tif"
  ],
