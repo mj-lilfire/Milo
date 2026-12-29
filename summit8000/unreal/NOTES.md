@@ -44,6 +44,12 @@ Terrain source is now real 8 m data for Everest:
   mode and a PlayerStart at Kala Patthar; `Fly.bat` launches it. A headless run confirmed the
   pawn spawns; the controls have not been flown by a person. In Git Bash pass the map as
   `Everest` with `MSYS_NO_PATHCONV=1`, because `/Game/...` is rewritten to a Windows path.
+- `Scripts/build_plume.py` adds a summit plume as three translucent shells blowing east
+  (`S8K_PLUME=0` removes it). In pass 39 it shows only as a small puff beside the summit from
+  Kala Patthar and is invisible in the wide view: not yet convincing, needs a different approach.
+- `Tools/hma_web_export.py` writes `summit8000/terrain/hma/<peak>.bin/.json` for the web tool
+  (HMA 8 m area-averaged to 2305 nodes, GLO-30 fill mapped in the JSON, no synthetic detail).
+  Only Everest is built; the other 13 wait for the cloud session's verdict on the trial.
 - `Tools/detail_terrain.py` uses that file when present and then adds NO synthetic detail; it only
   bakes the masks. Without it, it falls back to the synthetic-detail path described below.
 - Tiles for all 14 peaks are downloaded to `Generated/hma/` (git-ignored): 677 Everest, Lhotse,
