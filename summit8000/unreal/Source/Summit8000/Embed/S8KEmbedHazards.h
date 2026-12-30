@@ -59,6 +59,11 @@ struct FS8KHazardSet
 	/** working, ready or failed; empty when the page does not say. */
 	FString Status;
 	FString Reason;
+	/** Sections of the route nobody could check, by name. bNotCheckedKnown is false when the page does not say. */
+	TArray<FString> NotChecked;
+	bool bNotCheckedKnown = false;
+	/** How many sections the route has; 0 when the page does not say. */
+	int32 Sections = 0;
 	/** Why nothing of the message could be used; empty when it could. */
 	FString Refusal;
 	/** How many cells the message held, could not be read, have been laid, and have no ground here. */
@@ -68,6 +73,15 @@ struct FS8KHazardSet
 	int32 OffGround = 0;
 
 	bool IsLaid() const { return Laid >= Cells.Num(); }
+};
+
+/** What has to be said about sections that were never checked. */
+enum class ES8KUnchecked
+{
+	Nothing,
+	/** The page does not say, so the reader must not assume that all of it was. */
+	Unknown,
+	Some
 };
 
 enum class ES8KHazardSay
@@ -95,6 +109,22 @@ namespace S8KEmbedHazards
 		Set.Basis = TextOf(Payload, TEXT("basis"), 300);
 		Set.Status = TextOf(Payload, TEXT("status"), 16);
 		Set.Reason = TextOf(Payload, TEXT("reason"), 120);
+		if (Payload->HasTypedField<EJson::Array>(TEXT("notChecked")))
+		{
+			Set.bNotCheckedKnown = true;
+			for (const TSharedPtr<FJsonValue>& Entry : Payload->GetArrayField(TEXT("notChecked")))
+			{
+				// An entry that is not text still counts: it stands for a section that was not checked.
+				const bool bText = Entry.IsValid() && Entry->Type == EJson::String && !Entry->AsString().IsEmpty();
+				Set.NotChecked.Add(bText ? Entry->AsString().Left(120) : FString(TEXT("a section with no name")));
+			}
+		}
+		if (Payload->HasTypedField<EJson::Number>(TEXT("sections")))
+		{
+			const double Count = Payload->GetNumberField(TEXT("sections"));
+			// Only a total that can be true is used.
+			Set.Sections = Count >= Set.NotChecked.Num() && Count <= 1000.0 ? FMath::FloorToInt32(Count) : 0;
+		}
 		if (!Payload->HasTypedField<EJson::Array>(TEXT("cells")))
 		{
 			Set.Refusal = TEXT("there is no list of cells");
@@ -187,6 +217,24 @@ namespace S8KEmbedHazards
 		}
 		// A page that gives a status will say when it fails. One that does not gets 20 seconds.
 		return (bHeard && Set.Status == TEXT("working")) || Waited < 20.0 ? ES8KHazardSay::Waiting : ES8KHazardSay::Failed;
+	}
+
+	/**
+	 * Ground without colour may also be ground that was never looked at. Said beside whatever is
+	 * shown, and beside "no ground qualifies"; the messages for waiting and failing cover the rest.
+	 */
+	inline ES8KUnchecked Unchecked(const FS8KHazardSet& Set, ES8KHazardSay Said)
+	{
+		const bool bAnswer = Set.Cells.Num() > 0 || Said == ES8KHazardSay::NoneQualifies;
+		if (!bAnswer || Said == ES8KHazardSay::Failed)
+		{
+			return ES8KUnchecked::Nothing;
+		}
+		if (!Set.bNotCheckedKnown)
+		{
+			return ES8KUnchecked::Unknown;
+		}
+		return Set.NotChecked.Num() > 0 ? ES8KUnchecked::Some : ES8KUnchecked::Nothing;
 	}
 
 	/** What to tell the page about cells that will not be seen; empty when there is nothing to tell. */

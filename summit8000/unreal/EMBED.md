@@ -18,7 +18,8 @@ session, latest at 903bfee (host code b053052, with the web page from the same p
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** labels that keep clear of the page's panels and of the window's edge.
+**Not compiled yet:** labels that keep clear of the page's panels and of the window's edge, and the line about
+sections that were not checked (until it is in, blank ground may simply be ground nobody could check).
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -72,6 +73,12 @@ The host also reads an optional `status` in `hazardCells`: `working`, `ready` or
 short `reason`. `ready` with no cells shows "No ground here meets the slope limits. This does not mean there
 is no hazard." Without `status`, an empty set counts as a failure after 20 seconds. With the layer off, an
 empty set says nothing.
+
+Two optional fields say what was never looked at: `notChecked`, a list of short texts naming sections of the
+route, and `sections`, how many the route has. The host then always shows "Not checked: 3 of 6 sections. This
+does not mean there is no hazard." with the warning lines, and the names on a click. Without `sections` the
+total is left out. An empty list means every section was checked. Without `notChecked` it says "Some sections
+may not have been checked."
 
 When a set is refused, partly unreadable or partly without ground here, the host says so on screen and sends
 an `error` with the code `hazard-cells` and a message that names `hazardCells`, once per set.
@@ -172,7 +179,7 @@ instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-g
 
 - `node --test summit8000/unreal/Tests/embed/embed.test.mjs` compiles the real
   `S8KEmbedProtocol.cpp`, `S8KEmbedMath.h` and `S8KEmbedHazards.h` with stand-in Unreal types and runs them against the
-  web tool's real `bridge.js`. Seven tests passed on Linux on 30 December 2026: handshake, state both
+  web tool's real `bridge.js`. Eight tests passed on Linux on 30 December 2026: handshake, state both
   ways, two panels, page reload, bad messages, sun angles (largest error 0.2 degrees over a year at
   Everest and K2) and Lhotse's position. It needs Node and g++.
 - The same host code was run by hand against the whole web app in headless Chromium, top and right

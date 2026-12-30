@@ -163,6 +163,31 @@ test('level names, and Lhotse placed in the Everest level with the web projectio
 });
 
 // The page's own code makes the messages where it can, so a change of format there shows here.
+test('hazard areas: sections that were never checked are always owned up to', async () => {
+  const t = setup(1);
+  try {
+    const ask = async (payload, wanted = 1, laid = 1) => (await t.host.command(`H ${wanted} 1 1 ${laid} 0 ${JSON.stringify(payload)}`))[0].slice(2).split('|')[3];
+    const good = { cellSizeKm: 0.03, status: 'ready', cells: [[0, 0, 8000, 1, 'avalanche']] };
+    const three = ['Camp 2 to Camp 3', 'Camp 3 to Camp 4', 'Camp 4 to summit'];
+    for (const wanted of [0, 1]) for (const laid of [0, 1]) { // the layer, and the page's Hazards tab
+      assert.equal(await ask({ ...good, notChecked: three, sections: 6 }, wanted, laid), '3/6');
+      assert.equal(await ask(good, wanted, laid), 'unknown');              // an older page
+    }
+    assert.equal(await ask({ ...good, notChecked: three }), '3/0');        // no total given
+    assert.equal(await ask({ ...good, notChecked: [] }), '');              // all checked
+    assert.equal(await ask({ ...good, notChecked: 'none' }), 'unknown');   // not a list
+    assert.equal(await ask({ ...good, notChecked: [7, null, ''] }), '3/0'); // counted even without a name
+    assert.equal(await ask({ ...good, notChecked: three, sections: 2 }), '3/0'); // a total that cannot be true
+    // Beside "no ground qualifies" too: there it matters most.
+    assert.equal(await ask({ ...good, cells: [], notChecked: three, sections: 6 }), '3/6');
+    assert.equal(await ask({ ...good, cells: [] }), 'unknown');
+    // Failed and waiting have messages of their own; switched off says nothing.
+    assert.equal(await ask({ ...good, cells: [], status: 'failed', notChecked: three }), '');
+    assert.equal(await ask({ ...good, cells: [], status: 'working', notChecked: three }), '');
+    assert.equal(await ask({ ...good, cells: [], status: 'working' }, 0), '');
+  } finally { t.stop(); }
+});
+
 test('hazard areas: what is said when there is nothing, or not everything, to see', async () => {
   const t = setup(1);
   try {
