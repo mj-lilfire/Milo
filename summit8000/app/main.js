@@ -35,6 +35,7 @@ const VIEWS = [
   { id: 'view3d', title: '3D view', file: './views/view3d.js' },
   // Whole-page views: no tab in a docked panel, which shows one cut of the Live screen.
   { id: 'plan', title: 'Plan', file: './views/plan.js', page: true },
+  { id: 'history', title: 'History', file: './views/history.js', page: true, immersive: true },
   { id: 'replay', title: 'Replay', file: './views/replay.js', page: true },
 ];
 
@@ -214,9 +215,9 @@ function fillSelectors() {
 let menus = [];
 function closeMenus() { for (const m of menus) m.close(); }
 
-// The tab bar. On a phone it holds four views and "More", which opens the other two and the
-// panel style; at every other width all six are in the bar and "More" is not shown.
-const PHONE_MORE = ['view3d', 'plan'];
+// The tab bar. On a phone it holds four views and "More", which opens the others and the
+// panel style; at every other width all of them are in the bar and "More" is not shown.
+const PHONE_MORE = ['view3d', 'plan', 'history'];
 function buildTabs() {
   const link = (v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: 'topbar__tab glass-tab' }, icon(v.id), el('span', {}, v.title));
   const shown = VIEWS.filter((v) => !(v.page && embed.mode === 'panel'));
@@ -242,14 +243,15 @@ function updateStatus() {
   const clock = $('clock');
   // The Replay view shows a published case, not the scenario: the sample chip and the scenario
   // clock would read as statements about the case, so they give way to a plain label there.
-  const onCase = viewEl.dataset.view === 'replay';
+  // The History view shows what published sources record, for which the same holds.
+  const onHistory = viewEl.dataset.view === 'history', onCase = viewEl.dataset.view === 'replay' || onHistory;
   $('sample-chip').hidden = !st.sampleData || onCase;
   clock.classList.toggle('topbar__clock--note', onCase);
   const label = $('clock-label');
   label.textContent = '';
   if (onCase) {
-    clock.textContent = 'Published case \u00b7 not live data';
-    clock.title = 'The Replay view shows a reconstruction from published accounts. The scenario clock and the sample data of the other views do not apply to it.';
+    clock.textContent = `Published ${onHistory ? 'history' : 'case'} \u00b7 not live data`;
+    clock.title = onHistory ? 'The History view lists what published sources record. The scenario clock and the sample data of the other views do not apply to it.' : 'The Replay view shows a reconstruction from published accounts. The scenario clock and the sample data of the other views do not apply to it.';
     return;
   }
   if (!st.now || !st.route) { clock.textContent = ''; return; }

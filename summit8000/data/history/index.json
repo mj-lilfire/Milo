@@ -1,0 +1,131 @@
+{
+ "v": 1,
+ "peaks": {
+  "annapurna-i": {
+   "routes": 25,
+   "climbed": 21,
+   "timeline": 40,
+   "disputes": 22,
+   "gaps": 10,
+   "sources": 167,
+   "quotes": 582
+  },
+  "broad-peak": {
+   "routes": 16,
+   "climbed": 12,
+   "timeline": 78,
+   "disputes": 25,
+   "gaps": 16,
+   "sources": 89,
+   "quotes": 301
+  },
+  "cho-oyu": {
+   "routes": 19,
+   "climbed": 14,
+   "timeline": 39,
+   "disputes": 15,
+   "gaps": 13,
+   "sources": 132,
+   "quotes": 345
+  },
+  "dhaulagiri": {
+   "routes": 18,
+   "climbed": 10,
+   "timeline": 50,
+   "disputes": 21,
+   "gaps": 8,
+   "sources": 135,
+   "quotes": 457
+  },
+  "everest": {
+   "routes": 24,
+   "climbed": 21,
+   "timeline": 50,
+   "disputes": 33,
+   "gaps": 12,
+   "sources": 104,
+   "quotes": 478
+  },
+  "gasherbrum-i": {
+   "routes": 22,
+   "climbed": 16,
+   "timeline": 47,
+   "disputes": 26,
+   "gaps": 14,
+   "sources": 94,
+   "quotes": 358
+  },
+  "gasherbrum-ii": {
+   "routes": 13,
+   "climbed": 9,
+   "timeline": 72,
+   "disputes": 22,
+   "gaps": 8,
+   "sources": 90,
+   "quotes": 310
+  },
+  "k2": {
+   "routes": 17,
+   "climbed": 11,
+   "timeline": 52,
+   "disputes": 18,
+   "gaps": 15,
+   "sources": 103,
+   "quotes": 380
+  },
+  "kangchenjunga": {
+   "routes": 27,
+   "climbed": 23,
+   "timeline": 57,
+   "disputes": 18,
+   "gaps": 9,
+   "sources": 88,
+   "quotes": 440
+  },
+  "lhotse": {
+   "routes": 17,
+   "climbed": 9,
+   "timeline": 56,
+   "disputes": 22,
+   "gaps": 14,
+   "sources": 139,
+   "quotes": 418
+  },
+  "makalu": {
+   "routes": 16,
+   "climbed": 14,
+   "timeline": 36,
+   "disputes": 16,
+   "gaps": 15,
+   "sources": 107,
+   "quotes": 355
+  },
+  "manaslu": {
+   "routes": 18,
+   "climbed": 14,
+   "timeline": 41,
+   "disputes": 31,
+   "gaps": 9,
+   "sources": 104,
+   "quotes": 452
+  },
+  "nanga-parbat": {
+   "routes": 21,
+   "climbed": 14,
+   "timeline": 45,
+   "disputes": 19,
+   "gaps": 6,
+   "sources": 111,
+   "quotes": 443
+  },
+  "shishapangma": {
+   "routes": 22,
+   "climbed": 19,
+   "timeline": 45,
+   "disputes": 25,
+   "gaps": 22,
+   "sources": 97,
+   "quotes": 368
+  }
+ }
+}

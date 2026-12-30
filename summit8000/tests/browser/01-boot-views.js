@@ -1,4 +1,4 @@
-// Boot, the six tabs, the terrain canvas, the failed-view panel and the no-WebGL fallback.
+// Boot, the seven tabs, the terrain canvas, the failed-view panel and the no-WebGL fallback.
 import { APP, VIEWS, PAGE_VIEWS, check, open, boot, goView, mounted, settle, canvasPixels, shot, run } from './lib.js';
 
 const KEY = {
@@ -36,7 +36,7 @@ run('boot and views', async (browser) => {
   const clock = await page.locator('#clock').innerText();
   check('scenario clock shows a local time with its zone', /^\d\d:\d\d [A-Z]{2,5}/.test(clock), clock);
   const tabs = await page.locator('#tabs a').evaluateAll((as) => as.map((a) => `${a.getAttribute('href')}|${a.textContent}`));
-  check('six tabs in the contract order', tabs.map((t) => t.split('|')[0]).join(' ') === '#/live #/hazards #/weather #/view3d #/plan #/replay', tabs.join(', '));
+  check('seven tabs in the contract order', tabs.map((t) => t.split('|')[0]).join(' ') === '#/live #/hazards #/weather #/view3d #/plan #/history #/replay', tabs.join(', '));
 
   for (const view of VIEWS) {
     await page.click(`#tabs a[data-view="${view}"]`);
@@ -74,7 +74,7 @@ run('boot and views', async (browser) => {
   await page.click('#tabs a[data-view="live"]');
   await mounted(page, 'live');
   check('live again: the sample chip and the scenario clock are back', await page.locator('#sample-chip').isVisible() && /^\d\d:\d\d [A-Z]{2,5}/.test(await page.locator('#clock').innerText()));
-  check('no console errors or page errors through boot and all six tabs', errors.length === 0, errors.slice(0, 4).join(' | '));
+  check('no console errors or page errors through boot and the other tabs', errors.length === 0, errors.slice(0, 4).join(' | '));
   await page.context().close();
 
   // A view whose module fails to load shows a panel naming it; the other tabs keep working.
