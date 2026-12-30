@@ -13,22 +13,22 @@
  "sun": [
   {
    "t": 0,
-   "azimuth": 81.2,
-   "height": 24
+   "azimuth": 113,
+   "height": 27
   },
   {
    "t": 28,
-   "azimuth": 81.2,
-   "height": 24
+   "azimuth": 113,
+   "height": 27
   }
  ],
  "cloud": "Bank top 6,600 m from 0 to 9 s, drifting slowly. It sinks and thins from 9 s and must be below 5,100 m by 15 s, before the line starts. Nothing in front of the letters or above the summit.",
  "keys": [
   {
    "t": 0,
-   "bearing": 176,
-   "km": 12.6,
-   "alt": 7250,
+   "bearing": 177.5,
+   "km": 13.35,
+   "alt": 7180,
    "look": [
     -0.1,
     0,
@@ -45,10 +45,10 @@
    ]
   },
   {
-   "t": 8.5,
-   "bearing": 175.5,
-   "km": 12.4,
-   "alt": 7300,
+   "t": 7.8,
+   "bearing": 178.5,
+   "km": 12.15,
+   "alt": 7320,
    "look": [
     -0.1,
     0,
@@ -65,44 +65,48 @@
    ]
   },
   {
-   "t": 19,
-   "bearing": 168,
-   "km": 12.0,
-   "alt": 8250,
+   "t": 20.5,
+   "bearing": 186.5,
+   "km": 13.3,
+   "alt": 8650,
    "look": [
-    0.55,
-    -1.7,
-    6480
+    0.45,
+    -1.75,
+    6640
    ],
    "hfov": {
-    "16x9": 49,
-    "9x16": 31
+    "16x9": 46,
+    "9x16": 27.5
    },
    "look_9x16": [
-    0.85,
-    -1.7,
-    6450
+    0.35,
+    -1.75,
+    6560
    ]
   },
   {
    "t": 28,
-   "bearing": 166,
-   "km": 11.8,
-   "alt": 8350,
+   "bearing": 188.5,
+   "km": 12.9,
+   "alt": 8800,
    "look": [
-    0.6,
-    -1.75,
-    6460
+    0.45,
+    -1.8,
+    6640
    ],
    "hfov": {
-    "16x9": 48,
-    "9x16": 30
+    "16x9": 46,
+    "9x16": 27.5
    },
    "look_9x16": [
-    0.9,
-    -1.75,
-    6430
+    0.35,
+    -1.8,
+    6540
    ]
   }
- ]
+ ],
+ "sun_stands_for": "about 08:05 Pakistan time on 25 September (or 08:21 on 19 March), calculated",
+ "one_piece_from": 15,
+ "nearest_rock_km": 4,
+ "least_sky": 0.03
 }

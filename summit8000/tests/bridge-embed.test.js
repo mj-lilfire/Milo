@@ -122,27 +122,34 @@ test('scene payloads for every route pass the bridge\'s own validation unchanged
     assert.equal(clean.ok, true, route.id);
     assert.deepEqual(clean.payload, r, `${route.id}: the bridge passes every field of the route message`);
     // Only placed waypoints, each with its flag; a waypoint that is not placed has no position anywhere in the message.
-    assert.deepEqual(clean.payload.waypoints.map((w) => w.id), placement.placed.map((w) => w.id), route.id);
+    // Nor has one whose position nobody could source, even where the page draws it.
+    const goes = (w) => w.placed && w.sourcing !== 'unverified';
+    assert.deepEqual(clean.payload.waypoints.map((w) => w.id), placement.waypoints.filter(goes).map((w) => w.id), route.id);
     for (const w of clean.payload.waypoints) assert.ok(['verified', 'derived', 'unverified'].includes(w.position), `${route.id}/${w.id}`);
-    assert.deepEqual(clean.payload.notPlaced.map((w) => w.id), placement.notPlaced.map((w) => w.id), route.id);
+    assert.deepEqual(clean.payload.notPlaced.map((w) => w.id), placement.waypoints.filter((w) => !goes(w)).map((w) => w.id), route.id);
     for (const w of clean.payload.notPlaced) {
       assert.equal(w.positionKm, undefined);
-      assert.match(w.reason, /^not placed on the terrain: its listed position does not match the ground \(terrain [\d,]+ m, listed [\d,\u2013]+ m\)$/);
+      const src = placement.waypoints.find((x) => x.id === w.id);
+      if (src.sourcing === 'unverified') assert.match(w.reason, /^position not sourced(; |$)/, `${route.id}/${w.id}`);
+      if (!src.placed) assert.match(w.reason, /not placed on the terrain: its listed position does not match the ground \(terrain [\d,]+ m, listed [\d,\u2013]+ m\)$/);
     }
     assert.equal(clean.payload.placementChecked, true);
-    // polyline (the field a first-version host reads) is the mapped line and nothing else.
-    assert.equal(clean.payload.polyline.length, placement.mapped?.points.length ?? 0, route.id);
+    // polyline (the field a first-version host reads) is the longest unbroken mapped piece and nothing else.
+    const pieces = placement.mapped?.pieces ?? [];
+    const longest = pieces.slice().sort((a, b) => b.lengthKm - a.lengthKm)[0];
+    assert.equal(clean.payload.polyline.length, longest ? longest.to - longest.from + 1 : 0, route.id);
     assert.equal(clean.payload.linePlaced, Boolean(route.routeLine), route.id);
-    assert.equal(clean.payload.basis, route.routeLine ? 'Mapped route line, \u00a9 OpenStreetMap contributors (ODbL)' : 'No mapped line for this route', route.id);
+    assert.equal(clean.payload.basis, route.routeLine ? `Mapped route line${pieces.length > 1 ? ' in 2 pieces that are not joined' : ''}, \u00a9 OpenStreetMap contributors (ODbL)` : 'No mapped line for this route', route.id);
     for (const w of clean.payload.waypoints) {
       const src = route.waypoints.find((x) => x.id === w.id);
       const want = src.positionVerified || src.positionSource ? 'sourced' : src.positionDerived ? 'derived' : 'unverified';
       assert.equal(w.placement, want, `${route.id}/${w.id}`);
-      assert.equal(w.placed, want !== 'unverified', `${route.id}/${w.id}`);
+      assert.equal(w.placed, true, `${route.id}/${w.id}`);
+      assert.notEqual(w.placement, 'unverified', `${route.id}/${w.id}`);
       assert.equal(w.positionVerified, src.positionVerified === true, `${route.id}/${w.id}`);
     }
     assert.ok(clean.payload.polyline.length <= LIMITS.polylinePoints);
-    assert.equal(clean.payload.lines.filter((l) => l.kind === 'mapped').length, placement.mapped ? 1 : 0);
+    assert.equal(clean.payload.lines.filter((l) => l.kind === 'mapped').length, pieces.length);
     // Straight links between camps are never sent.
     assert.ok(clean.payload.lines.every((l) => l.kind === 'mapped' || l.kind === 'derived'), route.id);
     assert.equal(clean.payload.lineSource, placement.mapped ? placement.mapped.source : undefined);
@@ -167,10 +174,11 @@ test('scene payloads for every route pass the bridge\'s own validation unchanged
   // Without terrain nothing can be checked: only verified waypoints and the mapped line go out.
   const k2 = routeScene(routes['k2-abruzzi'], peakOf(routes['k2-abruzzi']));
   assert.equal(k2.placementChecked, false);
-  assert.deepEqual(k2.waypoints.map((w) => [w.id, w.position]), [['c1', 'verified'], ['c2', 'verified'], ['summit', 'verified']]);
+  assert.deepEqual(k2.waypoints.map((w) => [w.id, w.position]), [['summit', 'verified']]);
   assert.deepEqual(k2.lines.map((l) => l.kind), ['mapped']);
-  assert.deepEqual(k2.notPlaced.map((w) => w.id), ['bc', 'c3', 'c4', 'bottleneck']);
-  assert.match(k2.notPlaced.find((w) => w.id === 'c4').reason, /could not check its position against the terrain/);
+  assert.deepEqual(k2.notPlaced.map((w) => w.id), ['bc', 'c1', 'c2', 'c3', 'c4', 'bottleneck']);
+  assert.match(k2.notPlaced.find((w) => w.id === 'c1').reason, /could not check its position against the terrain/);
+  assert.equal(k2.notPlaced.find((w) => w.id === 'c4').reason, 'position not sourced');
   // A receiver written against the first version of protocol 1 reads these three fields and nothing else.
   for (const key of ['routeId', 'polyline', 'waypoints']) assert.ok(key in k2);
   for (const w of k2.waypoints) assert.deepEqual(Object.keys(w).filter((k) => !['position', 'placed', 'positionVerified', 'placement'].includes(k)), ['id', 'name', 'kind', 'positionKm', 'altM']);
@@ -202,11 +210,12 @@ test('what the 3D host is told on K2, Makalu, Manaslu and Everest: placed marks,
     return { ...out.payload, marks: Object.fromEntries(out.payload.waypoints.map((w) => [w.id, [w.placed, w.placement, w.positionVerified]])) };
   };
   const osm = 'Mapped route line, \u00a9 OpenStreetMap contributors (ODbL)';
-  const S = [true, 'sourced', true], U = [false, 'unverified', false];
+  const S = [true, 'sourced', true], E = [true, 'sourced', false]; // E: sourced, not verified
 
   const k2 = sent('k2-abruzzi');
-  assert.deepEqual(k2.marks, { c1: S, c2: S, c4: U, bottleneck: U, summit: S });
-  assert.deepEqual(k2.notPlaced.map((w) => w.id), ['bc', 'c3']);
+  assert.deepEqual(k2.marks, { c1: E, c2: E, summit: S });
+  assert.deepEqual(k2.notPlaced.map((w) => w.id), ['bc', 'c3', 'c4', 'bottleneck']);
+  assert.deepEqual(k2.notPlaced.slice(2).map((w) => [w.reason, 'positionKm' in w]), [['position not sourced', false], ['position not sourced', false]]);
   assert.deepEqual([k2.linePlaced, k2.basis, k2.lines.length], [true, osm, 1]);
   assert.deepEqual(k2.polyline, k2.lines[0].points);
   // The mapped line ends below Camp 1, so nothing sent reaches higher than that.
@@ -214,7 +223,7 @@ test('what the 3D host is told on K2, Makalu, Manaslu and Everest: placed marks,
 
   const makalu = sent('makalu-nw-ridge');
   // The summit: a cited position, not verified, drawn although the terrain model is low there.
-  assert.deepEqual(makalu.marks, { bc: S, 'french-couloir': U, summit: [true, 'sourced', false] });
+  assert.deepEqual(makalu.marks, { bc: S, summit: E });
   assert.equal(makalu.waypoints.at(-1).position, 'unverified');
   assert.deepEqual([makalu.linePlaced, makalu.basis, makalu.lines, makalu.polyline], [false, 'No mapped line for this route', [], []]);
 
@@ -224,7 +233,7 @@ test('what the 3D host is told on K2, Makalu, Manaslu and Everest: placed marks,
 
   const everest = sent('everest-south-col');
   assert.equal(everest.waypoints.length, 9);
-  for (const [id, m] of Object.entries(everest.marks)) assert.deepEqual(m, S, id);
+  for (const [id, m] of Object.entries(everest.marks)) assert.deepEqual(m, id === 'bc' ? E : S, id);
   assert.deepEqual([everest.linePlaced, everest.basis], [true, osm]);
 });
 
@@ -360,7 +369,13 @@ test('the scene publisher sends only while this page has the job, and only what 
   const pub = createScenePublisher({
     store, isDriver: () => driver, send: (type, payload) => { sent.push([type, payload]); return true; },
     teamView, hazardCellsFor: () => ({ cells: [{ x: 0.1, y: 0.1, kind: 'avalanche', opacity: 0.75 }], counts: { avalanche: 1, runout: 0 }, cellKm: 0.07 }),
-    loadTerrain: async (id) => { terrainAsked.push(id); return { elevationAt: () => 7000 }; },
+    // Reads each sourced waypoint's own listed height at its position, and 7,000 m everywhere else.
+    loadTerrain: async (id) => {
+      terrainAsked.push(id);
+      const { route, peak } = store.get();
+      const at = routePlacement(route, peak).waypoints.filter((w) => w.sourcing === 'sourced' && !w.conflict);
+      return { elevationAt: (x, y) => at.find((w) => Math.hypot(w.x - x, w.y - y) < 0.001)?.altM ?? 7000 };
+    },
     defer: (fn) => fn(),
   });
   const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -413,8 +428,8 @@ test('the scene publisher sends only while this page has the job, and only what 
   await settle();
   assert.deepEqual(sent.map(([t]) => t), ['route', 'markers', 'hazardCells']);
   assert.equal(sent[0][1].routeId, 'k2-abruzzi');
-  // The stand-in terrain reads 7,000 m everywhere, so only the verified waypoints are placed
-  // (Camp 3 lists 7,200 to 7,400 m: 200 m off, and it is not verified).
+  // The stand-in terrain fits only the sourced waypoints without a conflict
+  // (Camp 3 lists 7,200 to 7,400 m: 200 m off its 7,000 m).
   assert.deepEqual(sent[0][1].waypoints.map((w) => w.id), ['c1', 'c2', 'summit']);
   assert.deepEqual(sent[0][1].notPlaced.map((w) => w.id), ['bc', 'c3', 'c4', 'bottleneck']);
   // The sample puts the K2 push on Camp 4, the Bottleneck and the summit and the support at Camp 4:

@@ -20,7 +20,8 @@
         "max": 4900,
         "typical": 4850
       },
-      "positionVerified": true,
+      "positionVerified": false,
+      "positionCaveat": "One mapper’s point with no accuracy stated; it lies 208 m from the start of the mapped line.",
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/4844644047",
@@ -406,7 +407,7 @@
     "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 8 waypoints: 2 sourced, 1 sourced but inconsistent with the listed altitude, 4 derived on a mapped line, 1 not found (1 of these already marked verified and kept where they were, with the mapped object recorded as a cross-check). Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 8 waypoints: 2 sourced, 1 sourced but inconsistent with the listed altitude, 4 derived on a mapped line, 1 not found (1 of these already marked verified and kept where they were, with the mapped object recorded as a cross-check). Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL). A review later the same day set positionVerified false on Base Camp: still sourced, but the independent check did not call the position verified (see positionCaveat).",
     "unverified-at-source: the items listed in verification.stillUnverified (operator camp-altitude bounds, the 10-14 h summit day, the day-13-14 base camp arrival, all camp-to-camp times) still come from web-search extracts of operator pages (research notes routes_pakistan.md), not from full-page reads; the other altitudes, the fore-summit time, oxygen practice, fixed rope to the col and the hazard notes were read at source on 2026-12-29",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
     "summit-coords-verified: summit lat/lon read at source on 8000ers.com (35 48 39 N, 76 34 06 E = 35.8108, 76.5683), so the summit waypoint has positionVerified true; every other waypoint stays false",
@@ -431,7 +432,7 @@
     "method": "values read on fetched primary pages and independently re-checked",
     "notes": "research_notes/8000m peaks simulator research foundation/verified/broad-peak.md",
     "stillUnverified": [
-      "Lat/lon of Base Camp, Camps 1-4, the col and the Rocky Summit: no fetched page states them",
+      "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] Lat/lon of Base Camp, Camps 1-4, the col and the Rocky Summit: no fetched page states them",
       "Base Camp 4,900 m, Camp 2 6,600 m, Camp 4 7,500 m: operator figures not found on any fetched page",
       "summitDay.hoursRoundTrip 10-14 h: operator figure not found at source; first-hand accounts indicate longer days",
       "summitDay.turnaround: no turnaround rule or common practice on any fetched page",

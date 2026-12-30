@@ -49,8 +49,11 @@ def report(cam, ter, shot):
     for i in np.linspace(0, n - 1, 6).astype(int):
         c = o.Camera(cam["frames"][i], "unreal", cam["width"], cam["height"]); x, y, k = c.project(S); az, el, rg = o.horizon(c, ter, 500); sx, sy = o.direction_to_pixel(c, az, el); top = np.abs(sx - x[0]) > .10 * cam["width"]
         inside = (sx > 0) & (sx < cam["width"]); lead = (sy[top & inside].min() - y[0]) / cam["height"] if (top & inside).any() else 1; q = pc[0][0][::8]; lx, ly, lk = c.project(q); vis = c.visible(q, ter) & lk & (lx > 0) & (lx < cam["width"]) & (ly > 0) & (ly < cam["height"])
-        near.append(nearest_rock(c, ter))
-        out.append(f"  {i / fps:5.1f} s  summit at {x[0] / cam['width']:.2f}, {y[0] / cam['height']:.2f}  lead over other summits {lead * 100:+.0f}% of frame height  mapped line in view {vis.mean() * 100:.0f}%  nearest rock {near[-1]:.1f} km")
+        near.append(nearest_rock(c, ter)); pieces = int((np.diff(np.r_[0, (c.visible(pc[0][0][::3], ter)).astype(int)]) == 1).sum())
+        if i / fps >= shot.get("one_piece_from", 1e9) and pieces != 1: bad.append(f"the line shows in {pieces} pieces at {i / fps:.1f} s")
+        hz = o.direction_to_pixel(c, np.array([np.arctan2(c.fw[1], c.fw[0])]), np.array([-np.arccos(6371 / (6371 + c.p[2]))]))[1][0]; sky = max(0., min(hz, cam["height"])) / cam["height"]   # above the true horizon
+        if sky < shot.get("least_sky", 0): bad.append(f"only {sky * 100:.0f}% sky at {i / fps:.1f} s")
+        out.append(f"  {i / fps:5.1f} s  summit at {x[0] / cam['width']:.2f}, {y[0] / cam['height']:.2f}  lead over other summits {lead * 100:+.0f}% of frame height  mapped line in view {vis.mean() * 100:.0f}%  sky {sky * 100:.0f}% of frame  in {pieces} piece(s)  nearest rock {near[-1]:.1f} km")
         if not (0 < x[0] < cam["width"] and 0 < y[0] < cam["height"]): bad.append(f"summit out of frame at {i / fps:.1f} s")
         if i / fps < shot["title_until"] and lead < .02: bad.append(f"named peak is not clearly highest at {i / fps:.1f} s")
     lim = shot.get("nearest_rock_km", 0)

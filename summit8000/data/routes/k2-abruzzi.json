@@ -50,7 +50,8 @@
         "max": 6100,
         "typical": 6050
       },
-      "positionVerified": true,
+      "positionVerified": false,
+      "positionCaveat": "Estimated by the mapper, not a GPS fix: the path drawn with this camp is tagged location=estimated.",
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/8333608341",
@@ -84,7 +85,8 @@
         "max": 6700,
         "typical": 6700
       },
-      "positionVerified": true,
+      "positionVerified": false,
+      "positionCaveat": "Estimated by the mapper, not a GPS fix. The camps drawn together here read progressively too low against their listed heights.",
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/8333608342",
@@ -437,10 +439,10 @@
     "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 7 waypoints: 3 sourced, 2 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 2 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 7 waypoints: 3 sourced, 2 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 2 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL). A review later the same day set positionVerified false on Camp 1 and Camp 2: still sourced, but the independent check did not call the position verified (see positionCaveat).",
     "unverified-at-source: the items listed in verification.stillUnverified (base camp altitude, exact window dates, expedition length, oxygen bottle count, hoursUp above Camp 3, every hoursDown) still come from web-search extracts of operator pages (research notes routes_pakistan.md), not from full-page reads; camp and Bottleneck altitudes, the Black Pyramid time, the summit-day start and the hazard notes were read at source on 2026-12-29",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-sourced-extract: the stored summit lat/lon (35 52 57 N, 76 30 48 E) was read on Wikipedia; 8000ers.com gives 35 52 51 N at the same longitude, about 185 m further south. The two sources disagree, so positionVerified and the peak's coordsVerified stay false until checked on the terrain model",
+    "summit-coords-sourced-extract: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] the stored summit lat/lon (35 52 57 N, 76 30 48 E) was read on Wikipedia; 8000ers.com gives 35 52 51 N at the same longitude, about 185 m further south. The two sources disagree, so positionVerified and the peak's coordsVerified stay false until checked on the terrain model",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
     "gap: Advanced Base Camp is not a waypoint because sources disagree on its altitude: 17,300 ft / about 5,270 m (2014 first-hand dispatch), 5,400 m (Wikipedia), 5,650 m (Arnette 2020 route page). It is about 2 h from Base Camp with fixed ropes starting there; its position is unsourced. The glacier leg below it is covered by the crevasse hazard on bc-to-c1",
     "calculation: bc-to-c1 hoursUp merges two sources (5-6 h direct; 2-3 h to ABC plus 4-6 h ABC to C1)",
@@ -464,7 +466,7 @@
     "notes": "research_notes/8000m peaks simulator research foundation/verified/k2.md",
     "stillUnverified": [
       "Base Camp altitude 5,150 m: not stated on any fetched page",
-      "Lat/lon of Base Camp, Camps 1-4 and the Bottleneck: no fetched page gives coordinates",
+      "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] Lat/lon of Base Camp, Camps 1-4 and the Bottleneck: no fetched page gives coordinates",
       "Summit latitude: Wikipedia and 8000ers.com differ by about 185 m; coordsVerified stays false",
       "summitDay.turnaround: no K2 turnaround time on any fetched page",
       "hoursDown for every section; hoursUp for c3-to-c4, c4-to-bottleneck and bottleneck-to-summit",

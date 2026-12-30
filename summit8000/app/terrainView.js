@@ -345,9 +345,9 @@ function makeLine(points, { color, width, opacity, depthTest, order, bias = 0.00
 }
 
 const MARK_WORDS = {
-  verified: 'position verified against a mapped object or page',
-  derived: 'derived position, worked out on a mapped line and not verified',
-  unverified: 'position unverified',
+  sourced: 'position sourced: read from a named map object or page, not surveyed',
+  derived: 'derived position, an estimate worked out on a mapped line',
+  unverified: 'position unverified: no source was found for it',
 };
 
 // Points the opening pose must hold: the mapped line (thinned) and then the placed waypoints,
@@ -596,9 +596,9 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   const PRIORITY = { summit: 0, basecamp: 1, camp: 1, feature: 3 };
   const MARKER_PRIORITY = 2, MARKER_CLASH_PX = 26, MARKER_FAN_PX = 30, MARKER_LIFT_PX = 38, MARKER_INSET_PX = 16;
   for (const w of poly) {
-    // Verified: a solid dot. Derived: a dotted double ring and the word "derived". Unverified
+    // Sourced: a solid dot (the style sheet's rule for it is still named tv-wp--verified). Derived: a dotted double ring and the word "derived". Unverified
     // but consistent with the ground: the dashed ring, as before.
-    const btn = h('button', `tv-wp tv-wp--${w.kind} tv-wp--${w.mark}`);
+    const btn = h('button', `tv-wp tv-wp--${w.kind} tv-wp--${w.mark}${w.mark === 'sourced' ? ' tv-wp--verified' : ''}`);
     btn.type = 'button';
     btn.dataset.wp = w.id;
     btn.dataset.mark = w.mark;
@@ -666,7 +666,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
 
   const caption = h('details', 'tv__caption');
   const words = terrain ? terrainWording(terrain) : null;
-  const counts = placement?.counts ?? { verified: 0, derived: 0, unverifiedDrawn: 0, notPlaced: 0, total: 0 };
+  const counts = placement?.counts ?? { sourced: 0, derived: 0, unverifiedDrawn: 0, notPlaced: 0, total: 0 };
   const summary = h('summary');
   // Each statement is an element of its own, so a small map can show one line of each while closed.
   const summaryText = h('span', 'tv__caption-text');
@@ -693,7 +693,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       key.append(ring);
     }
     key.append(h('span', null, `Waypoint positions: ${[
-      counts.verified && `${counts.verified} verified`, counts.derived && `${counts.derived} derived`,
+      counts.sourced && `${counts.sourced} sourced`, counts.derived && `${counts.derived} derived`,
       counts.unverifiedDrawn && `${counts.unverifiedDrawn} unverified (dashed ring)`,
       counts.notPlaced && `${counts.notPlaced} not placed`].filter(Boolean).join(' \u00b7 ')}`));
     summaryText.append(key);
@@ -708,7 +708,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     ? [
       'Rock and snow are generated from slope and altitude; they are not photographs or observed snow cover.',
       ...placementNotes(placement, { straightLinks }),
-      'Labels show the route data\'s altitudes, which can differ from the terrain height under them. A waypoint more than 150 m of height off its listed range, and not verified, is left off the terrain and listed below; a summit with a cited position is drawn even where the terrain model is low there.',
+      'Labels show the route data\'s altitudes, which can differ from the terrain height under them. A waypoint more than 150 m of height off its listed range is left off the terrain and listed below, even when its position is sourced; a main summit with a cited position is drawn even where the terrain model is low there.',
       // The drawn surface is coarser than the grid; the figures are not.
       meshSpacingNote(terrain, drawnMeshStep),
       // A finer file that failed to load: the 30 m file is shown in its place, and this says so.
@@ -717,7 +717,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       ...flagsFor(terrain),
       // Picked by what they say, not by position: core adds flags to this list over time.
       ...TERRAIN_FLAGS.filter((f) => /^(profileAlong ascent\/descent sums)/.test(f)),
-      summitHeightNote(peak, terrain),
+      summitHeightNote(peak, terrain, allWaypoints.at(-1)),
       `Source: ${terrain.meta.source ?? 'not stated'}.`,
       // Every credit the file carries: the NASA citation and the Copernicus attribution on a
       // finer file with filled gaps, the Copernicus attribution alone on a 30 m file.

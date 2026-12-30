@@ -178,40 +178,45 @@ Reading the table:
 - **Elevation allowance on measured terrain.** The HMA JSON has no `demError`, so the same
   one-point rule as the 30 m files is applied to the grid by the app (grid at the summit position
   minus the listed height, and the highest node within 1.5 km minus the listed height; the
-  larger, rounded up). Where the file gives `verticalOffsetBySquare.spreadM` the allowance is
-  never below that spread (rounded up). On all eleven peaks the one-point figure is the larger,
-  so the floor does not bind today. This is NOT a measured accuracy: it is one point, on data
-  shifted by a constant, and on six peaks that point is filled terrain (the notes say so).
+  larger, rounded up). That one point says nothing about the grid away from the summit, so the
+  allowance has two floors: the file's vertical spread between squares
+  (`verticalOffsetBySquare.spreadM`), and the **model disagreement**: the 95th percentile of
+  |finer - 30 m| over the measured nodes within 5 km of the listed summit. That sample is the ground
+  the routes are on; over the whole tile, valleys included, the figure is smaller, on
+  Everest about half (also recorded, `tileP95M`). The largest of the three is used and the notes
+  say which. `tools/terrain_disagreement.mjs` measures the disagreement (also by slope
+  class of the 30 m model) and `--write` records it in `data/peaks.json` as `terrainCheck`; run it
+  again whenever a terrain file changes (`tests/review-fixes.test.js` fails if it is stale). It
+  compares two models with each other and is NOT a measured accuracy.
 - **Elevation allowance on filled terrain:** the 30 m file's own `demError` figure for that
   peak, never less than the measured-terrain figure.
 
-| Peak | Measured terrain | Filled terrain | Vertical spread between squares |
-|---|---|---|---|
-| everest | ±19 m | ±122 m | 12.56 m |
-| lhotse | ±81 m | ±169 m | 12.25 m |
-| cho-oyu | ±4 m | ±153 m | 2.47 m |
-| shishapangma | ±102 m | ±241 m | 4.11 m |
-| makalu | ±44 m | ±440 m | 25.62 m (file warns) |
-| k2 | ±60 m | ±93 m | 12.65 m |
-| broad-peak | ±131 m | ±132 m | 22.94 m (file warns) |
-| gasherbrum-ii | ±83 m | ±115 m | 19.5 m (file warns) |
-| gasherbrum-i | ±89 m | ±125 m | 29.25 m (file warns) |
-| nanga-parbat | ±129 m | ±129 m | 18.66 m (file warns) |
-| manaslu | ±140 m | ±140 m | 7.99 m |
+| Peak | Measured terrain | Basis | Summit check | Disagreement, 95%, within 5 km (under 10 / 10-40 / over 40 degrees) | Same, whole tile | Filled terrain | Vertical spread between squares |
+|---|---|---|---|---|---|---|---|
+| everest | ±110 m | disagreement | ±19 m | 109.3 m (7.3 / 93.2 / 128) | 53.3 m | ±122 m | 12.56 m |
+| lhotse | ±105 m | disagreement | ±81 m | 104.3 m (14 / 87.2 / 122.8) | 55.2 m | ±169 m | 12.25 m |
+| cho-oyu | ±83 m | disagreement | ±4 m | 82.8 m (4.6 / 65.5 / 102.4) | 38.2 m | ±153 m | 2.47 m |
+| shishapangma | ±102 m | summit check | ±102 m | 58.3 m (6.7 / 30.4 / 96.7) | 31.9 m | ±241 m | 4.11 m |
+| makalu | ±87 m | disagreement | ±44 m | 86.3 m (35.5 / 54.3 / 116.6) | 60.2 m | ±440 m | 25.62 m (file warns) |
+| k2 | ±80 m | disagreement | ±60 m | 79.1 m (14.2 / 72.1 / 107.2) | 40 m | ±93 m | 12.65 m |
+| broad-peak | ±131 m | summit check | ±131 m | 55.4 m (24.1 / 41.3 / 75.9) | 39.7 m | ±132 m | 22.94 m (file warns) |
+| gasherbrum-ii | ±83 m | summit check | ±83 m | 45.3 m (22.5 / 32.1 / 66.6) | 35.3 m | ±115 m | 19.5 m (file warns) |
+| gasherbrum-i | ±89 m | summit check | ±89 m | 40.6 m (12.4 / 29.3 / 61) | 34.1 m | ±125 m | 29.25 m (file warns) |
+| nanga-parbat | ±129 m | summit check | ±129 m | 30.5 m (16.4 / 22 / 37.5) | 27 m | ±129 m | 18.66 m (file warns) |
+| manaslu | ±140 m | summit check | ±140 m | 50 m (10.5 / 29.4 / 80.9) | 42.9 m | ±140 m | 7.99 m |
 
-  Cho Oyu's ±4 m is what the rule gives (the grid reads 3.5 m under the listed height at the
-  summit position and 0.8 m over it at the high point; spread 2.47 m). It is far smaller than
-  any plausible error of the grid away from the summit. **Owner decision wanted:** whether a
-  floor that does not come from the files should apply.
+  On ground over 40 degrees the two models differ by more than the allowance at more than 5% of
+  points on Everest, Lhotse, K2, Makalu and Cho Oyu (last figure in the brackets); the notes of each
+  peak give the figures by slope.
 - **Vertical spread warning.** Five files carry `verticalOffsetBySquare.warning` (spread over
   15 m: Gasherbrum I 29.3, Makalu 25.6, Broad Peak 22.9, Gasherbrum II 19.5, Nanga Parbat
   18.7 m). The terrain notes of those peaks show the figure and the warning.
-- **Lines of sight.** With the mask, a result is weighed against the measured-terrain allowance
-  only when every sample on the line (every half cell, both ends included) is measured;
-  otherwise against the 30 m model's allowance. The result names the allowance it used and why.
-  Without the mask every line is weighed against the 30 m figure, as before. Consequence on
-  Everest: Camp 1 to Camp 2 (25 m under the line, every sample measured) now reads "Blocked"
-  against ±19 m; on the 30 m file and under the block rule it read "Not settled".
+- **Lines of sight.** The summit check never settles a sight line, whether or not every sample on
+  it is measured. A result is called blocked or not blocked only when it clears the larger of the
+  30 m model's allowance for the peak and the model disagreement above; on every peak today that
+  is the 30 m model's figure, or this grid's own where that is larger still (Manaslu, Nanga Parbat).
+  The result names the figure it used. Camp 1 to Camp 2 on Everest (25 m under the line) reads
+  "Not settled" again.
 - **Joins (seams).** A join is a pair of neighbouring nodes, one measured and one not. The file
   gives the step across all joins (`seamFeather.stepAcrossSeamM`: max, 99th percentile, median),
   and the limits text of every finer peak states those figures. The app flags a join as a step
@@ -258,16 +263,17 @@ Answers section 7 of `unreal/EMBED.md`. All fields are additive, the protocol ve
 
 | Message | Field | Meaning |
 |---|---|---|
-| `route.waypoints[]` | `placed` (boolean) | True when the position is sourced or derived **and** it stands on the web tool's terrain (within 150 m of the listed height, or verified, or the main summit; see below). False for a position nobody could source, even where the page draws it as a dashed ring. It does not mean verified. |
-| | `placement` | `"sourced"`, `"derived"` or `"unverified"`. Draw anything but `"sourced"` hollow. |
-| | `positionVerified` (boolean) | Read from a citable object or page and consistent with the ground. Not surveyed. |
-| | `position` | As before: `"verified"`, `"derived"` or `"unverified"`, the page's own mark. |
+| `route.waypoints[]` | `placed` (boolean) | Always true today: only waypoints whose position is sourced or derived **and** that stand on the web tool's terrain (within 150 m of the listed height, or the main summit; see below) are in this list. It does not mean verified. |
+| | `placement` | `"sourced"` (read from a named map object or page; not surveyed) or `"derived"` (an estimate worked out on a mapped line). Draw anything but `"sourced"` hollow. |
+| | `positionVerified` (boolean) | False on a sourced position the independent check would not call verified (for example K2 Camp 1 and Camp 2, one mapper's estimate). Not surveyed either way. |
+| | `position` | As before: `"verified"`, `"derived"` or `"unverified"`. `"unverified"` here is a sourced position with `positionVerified` false; the page itself now marks it sourced. Prefer `placement`. |
 | `route` | `linePlaced` (boolean) | True only when a mapped line is sent. |
-| | `basis` | Show it: `Mapped route line, © OpenStreetMap contributors (ODbL)`, or `No mapped line for this route`. |
-| | `polyline` | The mapped line, or empty. |
-| | `lines[]` | `kind` `"mapped"` (solid) or `"derived"` (dashed: from the mapped line to a waypoint whose position was derived; no route has one today). |
-| | `notPlaced[]` | Waypoints left out, with listed altitude and reason. No position on purpose. |
-| `markers.markers[]` | `sample` (boolean) | True for the scripted sample team, false for imported fixes. |
+| | `basis` | Show it: `Mapped route line, © OpenStreetMap contributors (ODbL)`, `Mapped route line in 2 pieces that are not joined, ...` (Everest North Col), or `No mapped line for this route`. |
+| | `polyline` | The longest unbroken piece of the mapped line, or empty. |
+| | `lines[]` | One `"mapped"` entry per unbroken piece: **draw each on its own and never join two**. `kind` `"mapped"` (solid) or `"derived"` (dashed: from the mapped line to a waypoint whose position was derived; no route has one today). |
+| | `notPlaced[]` | Every other waypoint, with listed altitude and reason and no position on purpose: those off the ground, and those nobody could source (`position not sourced`), even where the page draws a dashed ring. |
+| `markers.markers[]` | `estimated` (boolean) | True for a dead-reckoned position, and for a sample marker made from a waypoint whose position nobody could source. |
+| | `sample` (boolean) | True for the scripted sample team, false for imported fixes. |
 
 - **No straight links between camps are sent.** Only the Plan view draws them, dashed and
   labelled. Please do not join camps with a line in the viewer.
@@ -276,10 +282,42 @@ Answers section 7 of `unreal/EMBED.md`. All fields are additive, the protocol ve
   `positionVerified` false) and Annapurna I (7,894 m against 8,091 m). Fore-summits keep the
   150 m rule.
 - **Makalu has two high places on the web grid.** The mapped summit is 0.19 km north of the stored
-  peak position and reads 8,243 m; the grid's high point, about 8,464 m, is beside the stored
-  position, on ground that is partly filled. Which one matches the mountain is not settled.
+  peak position and reads 8,243 m; the grid's high point, about 8,464 m, is 156 m from it, beside
+  the stored position, on filled ground. Which one is the true summit is not settled.
 - Without terrain the page sends only verified waypoints and the mapped line, with
   `placementChecked` false.
+
+**Exact text for `unreal/BRIDGE.md`.** Replace the last two sentences of the paragraph under the
+`route` example ("Waypoint positions in the route data are approximate and flagged unverified. The
+numbers in this example are illustrative.") with:
+
+> `waypoints` holds only waypoints whose position is sourced or derived and that stand on the web
+> tool's terrain, each with `placed: true`, `placement` (`"sourced"`: read from a named map object or
+> page, not surveyed; `"derived"`: an estimate worked out on a mapped line), `positionVerified` and
+> `position`. Every other waypoint is in `notPlaced` with `id`, `name`, `kind`, `altM` and `reason`
+> and no position; do not draw it at a guessed place. `lines` holds the mapped route line as one
+> `{ "kind": "mapped", "points": [...] }` per unbroken piece. Draw each piece on its own and never
+> join two pieces, or two waypoints, with a line. `polyline` repeats the longest piece for a viewer
+> that reads only that field. `linePlaced` is false and both are empty when no line is mapped.
+> `basis` is the line's description and credit; show it. The numbers in this example are illustrative.
+
+Replace "`estimated: true` means the position is interpolated or extrapolated, not a received fix."
+with:
+
+> `estimated: true` means the position is interpolated or extrapolated, not a received fix, or that
+> it is a sample position made from a waypoint whose own position nobody could source.
+
+In the table "When each is sent", replace the content cell of `route` ("the route's waypoints joined
+by straight legs; altitudes are the route data's typical figures") with:
+
+> the mapped route line in unbroken pieces where one is mapped, the placed waypoints, and the list of
+> waypoints left out; no straight legs. Waypoint altitudes are the route data's typical figures
+
+and in the `markers` row replace "`estimated` is true for a dead-reckoned position and false for one
+drawn at a reported fix" with:
+
+> `estimated` is true for a dead-reckoned position and for a sample position resting on an unsourced
+> waypoint, and false for one drawn at a reported fix
 
 ### What the exporter could still add (`unreal/Tools/hma_web_export.py`, PC session)
 

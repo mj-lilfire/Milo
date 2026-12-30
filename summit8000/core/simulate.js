@@ -7,7 +7,7 @@
 // CONVENTIONS / FLAGS / TIERS and repeated in every result. Nothing here returns a verdict.
 
 import {
-  validateRoute, routeUtcOffsetMinutes, sectionForWaypointPair, UTC_OFFSET_MINUTES_RANGE, FLAGS as ROUTE_FLAGS,
+  validateRoute, routeUtcOffsetMinutes, sectionForWaypointPair, waypointSourcing, UTC_OFFSET_MINUTES_RANGE, FLAGS as ROUTE_FLAGS,
 } from './routes.js';
 import {
   FLAGS as PHYS_FLAGS, TIERS as PHYS_TIERS, CONSTANTS as PHYS,
@@ -996,6 +996,7 @@ export function simulatePlan(plan, ctx = {}) {
       sourceVerified: isObj(route.verification),
       verification: isObj(route.verification) ? { date: route.verification.date ?? null, stillUnverified: route.verification.stillUnverified ?? [] } : null,
       sourceNote: isObj(route.verification) ? 'route carries a verification record; items it lists as still unverified remain so' : 'route figures are web-search extracts not checked at source',
+      allWaypointPositionsSourced: route.waypoints.every((w) => waypointSourcing(w) === 'sourced'),
       allWaypointPositionsVerified: route.waypoints.every((w) => w.positionVerified === true),
     },
     position,

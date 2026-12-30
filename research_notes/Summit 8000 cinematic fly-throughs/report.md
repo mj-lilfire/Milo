@@ -184,7 +184,7 @@ Improved picture: `title-tall-v2-9x16.jpg`. Further quality now comes from real 
 | | Sun direction (0 = north) | Sun height | Stands for | Title camera |
 |---|---|---|---|---|
 | Everest | 239.8° | 5.5° | About 16:33 Nepal time, 21 December | 11.8 km west and 0.75 km south of the summit, 6,900 m |
-| K2 | 71.0° | 9.0° | About 05:45 Pakistan time, 20 July | 11.2 km, bearing 130°, 7,400 m |
+| K2 film | 113° | 27° | About 08:05 Pakistan time, 25 September | From the south, 13.4 km closing to 12.2 km, about 7,200 m |
 
 - Dates and times are calculated from the sun's position, to within a few minutes.
 - The first sunset stills used 233°, a direction the sun never has at that height there. Options B and C 16:9 still show it; the difference is small.

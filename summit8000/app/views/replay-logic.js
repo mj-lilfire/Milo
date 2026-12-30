@@ -188,7 +188,7 @@ export function placeAtStep(step) {
     description: step.place.description, drawn: marks.length > 0, marks, parts, disputed,
     where: certainty === 'stated' && step.position ? positionLabel(step.position) : null,
     basis: certainty === 'stated' ? step.positionBasis : null,
-    note: certainty === 'stated' && step.position ? (step.position.waypointId ? (step.position.positionVerified ? 'Route waypoint; its position is verified against a mapped object or page, not surveyed.' : 'Route waypoint; its position is not verified.') : 'Placed by altitude on the line joining two waypoints; approximate.') : null,
+    note: certainty === 'stated' && step.position ? (step.position.waypointId ? ({ sourced: 'Route waypoint; its position is sourced: read from a named map object or page, not surveyed.', derived: 'Route waypoint; its position is derived: an estimate worked out on a mapped line.' }[step.position.positionSourcing] ?? 'Route waypoint; no source was found for its position.') : 'Placed by altitude on the line joining two waypoints; approximate.') : null,
     noMarkReason: marks.length ? null : sentence(reason),
   };
 }

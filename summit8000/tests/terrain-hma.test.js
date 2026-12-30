@@ -25,7 +25,7 @@ import { terrainSnapshot } from './helpers/terrain-snapshot.js';
 // Peaks on a finer file, with the allowances the documented rules give (measured terrain / filled
 // terrain, metres), and the peaks left on the 30 m model because the 8 m data covers too little.
 const SWITCHED = {
-  everest: [19, 122], lhotse: [81, 169], 'cho-oyu': [4, 153], shishapangma: [102, 241], makalu: [44, 440], k2: [60, 93],
+  everest: [110, 122], lhotse: [105, 169], 'cho-oyu': [83, 153], shishapangma: [102, 241], makalu: [87, 440], k2: [80, 93],
   'broad-peak': [131, 132], 'gasherbrum-ii': [83, 115], 'gasherbrum-i': [89, 125], 'nanga-parbat': [129, 129], manaslu: [140, 140],
 };
 const ON_30M = ['kangchenjunga', 'annapurna-i', 'dhaulagiri'];
@@ -155,7 +155,7 @@ test('loader: every switched peak loads through the index with the caption its o
     assert.equal(t.spacingM, 15.625, id);
     assert.deepEqual([t.elevUncertainty.plusMinusM, t.gapFill.fillAllowanceM], [pm, fillPm], id);
     assert.equal(terrainWording(t).caption,
-      `16 m elevation model (NASA High Mountain Asia 8 m data, gaps filled from the 30 m model) \u00b7 heights are estimates (\u00b1${pm} m on measured terrain, from one summit check, not a measured accuracy; \u00b1${fillPm} m on filled terrain)`, id);
+      `16 m elevation model (NASA High Mountain Asia 8 m data, gaps filled from the 30 m model) \u00b7 heights are estimates (\u00b1${pm} m on measured terrain${t.elevUncertainty.decidedBy === 'disagreement' ? ', how far two models differ, not a measured accuracy' : ', from one summit check, not a measured accuracy'}; \u00b1${fillPm} m on filled terrain)`, id);
     // The fill allowance is the 30 m model's own figure for this peak, never below the grid's.
     const g = loadGlo30Terrain(id);
     assert.equal(fillPm, Math.max(pm, g.elevUncertainty.plusMinusM), id);
@@ -391,11 +391,11 @@ test('metadata: grid spacing, source, credits, vertical shift and gap filling co
 test('wording: captions and notes name the grid and source of the terrain in hand', () => {
   const w = terrainWording(hma);
   assert.equal(w.grid, '16 m');
-  assert.equal(w.caption, '16 m elevation model (NASA High Mountain Asia 8 m data, gaps filled from the 30 m model) \u00b7 heights are estimates (\u00b119 m on measured terrain, from one summit check, not a measured accuracy; \u00b1122 m on filled terrain)');
-  assert.match(w.allowance, /\u00b119 m on measured terrain, from one summit comparison, not a measured accuracy; \u00b1122 m on terrain filled from the 30 m model or altered/);
+  assert.equal(w.caption, '16 m elevation model (NASA High Mountain Asia 8 m data, gaps filled from the 30 m model) \u00b7 heights are estimates (\u00b1110 m on measured terrain, how far two models differ, not a measured accuracy; \u00b1122 m on filled terrain)');
+  assert.match(w.allowance, /\u00b1110 m on measured terrain: the two terrain models differ by up to this much at 95% of measured points within 5 km of the summit; not a measured accuracy; \u00b1122 m on terrain filled from the 30 m model or altered/);
   assert.equal(w.slopeBaseline, '16\u201332 m');
   // Without the mask the caption says blocks, as it did.
-  assert.equal(terrainWording(hmaBlocks).caption, '16 m elevation model (NASA High Mountain Asia 8 m data, gaps filled from the 30 m model) \u00b7 heights are estimates (\u00b119 m from one summit check, not a measured accuracy; \u00b1122 m in blocks with filled gaps)');
+  assert.equal(terrainWording(hmaBlocks).caption, '16 m elevation model (NASA High Mountain Asia 8 m data, gaps filled from the 30 m model) \u00b7 heights are estimates (\u00b1110 m, how far two models differ, not a measured accuracy; \u00b1122 m in blocks with filled gaps)');
   assert.match(terrainWording(hmaBlocks).allowance, /\u00b1122 m in every block of about 750 m that holds nodes filled from the 30 m model/);
   const wd = terrainWording(dhaula);
   assert.equal(wd.caption, '30 m elevation model (Copernicus GLO-30) \u00b7 heights are estimates (\u00b149 m allowance)');
@@ -415,16 +415,16 @@ test('wording: captions and notes name the grid and source of the terrain in han
   assert.match(f, /the shift fades out 600 m into the gap/);
   assert.match(f, /Vertical shift, checked square by square: measured separately in each 9 km square of this tile, the same shift differs by 12\.6 m/);
   assert.match(f, /How 8 m readings were rejected, in the generator\u2019s words: an 8 m node is rejected if it is more than 250 m below or 600 m above GLO-30/);
-  assert.match(f, /Lines of sight: a result is called blocked or not blocked against \u00b119 m only when every sample on the line is measured 8 m data\. If any sample is filled or altered terrain it is weighed against \u00b1122 m, the 30 m model\u2019s allowance\. The result says which was used/);
+  assert.match(f, /Lines of sight: a result is called blocked or not blocked only when it clears \u00b1122 m, the 30 m model\u2019s allowance: the larger of .*differ\. This holds even where every sample on the line is measured 8 m data: the summit comparison of the finer grid \(\u00b119 m at one point\) never settles a sight line/);
   assert.match(f, /read low on steep ground and sharp summits, by 100 m or more in places/);
   assert.match(f, /not directly comparable/);
-  assert.match(f, /Elevation allowance \u00b119 m on measured terrain: .*not a measured accuracy/);
+  assert.match(f, /Elevation allowance \u00b1110 m on measured terrain: the two terrain models differ by up to this much at 95% of measured points within 5 km of the summit; not a measured accuracy/);
   assert.doesNotMatch(f, /undefined|NaN|null/);
   // The block-rule wording, when the mask is not in use.
   const fb = flagsFor(hmaBlocks).join('\n');
   assert.match(fb, /762 of 2304 blocks hold filled nodes \(138 of them at or above 5%, the most filled is 100%\)/);
   assert.match(fb, /Every one of those blocks is marked as filled terrain and heights in it carry the 30 m allowance of \u00b1122 m/);
-  assert.match(fb, /Lines of sight: a result is called blocked or not blocked only when it clears \u00b1122 m, the 30 m model\u2019s allowance, not the finer grid\u2019s \u00b119 m/);
+  assert.match(fb, /Lines of sight: a result is called blocked or not blocked only when it clears \u00b1122 m, the 30 m model\u2019s allowance/);
   assert.match(fb, /per-node fill mask for this terrain file could not be used/);
   const fd = flagsFor(dhaula).join('\n');
   assert.match(fd, /Source DEM: Copernicus GLO-30\. Grid spacing 31\.3 m\. Slopes are averages over 30\u201360 m/);
@@ -437,17 +437,17 @@ test('wording: captions and notes name the grid and source of the terrain in han
 
 // ---------- elevation allowance ----------
 
-test('allowance: the 30 m rule applied to the finer grid gives 19 m, and it is said not to be a measured accuracy', () => {
+test('allowance: the 30 m rule applied to the finer grid gives 19 m, the model disagreement raises it to 110 m, and it is said not to be a measured accuracy', () => {
   // Rule (tools/build_terrain.py demError): grid at the summit position minus the listed
   // height, and the highest node within 1.5 km minus the listed height; the larger, rounded up.
   const u = hma.elevUncertainty;
   near(hma.elevationAt(0, 0), 8830.5, 1e-9);
   near(u.demMinusTrueAtSummitM, 8830.5 - 8848.86, 1e-9);
   near(u.demMaxMinusTrueM, 8839.5 - 8848.86, 1e-9);
-  assert.equal(u.plusMinusM, 19);
+  assert.deepEqual([u.onePointM, u.disagreementM, u.plusMinusM, u.decidedBy], [19, 110, 110, 'disagreement']);
   assert.equal(u.rule, 'grid');
   assert.equal(u.verified, false);
-  assert.match(u.basis, /same rule as the 30 m files/);
+  assert.match(u.basis, /^the two terrain models differ by up to this much at 95% of measured points/);
   assert.match(u.basis, /not a measured accuracy/);
   assert.match(u.note, /not a confidence interval and not a measured accuracy/);
   // The same rule, from its own demError, on the 30 m files: unchanged.
@@ -593,8 +593,8 @@ test('mask rule: a height is measured only when every node it is interpolated fr
   // A known measured point: the summit position, which is the centre node of the 2,305-node grid.
   assert.equal(hma.filledAt(0, 0), false);
   assert.deepEqual(hma.fillStateAt(0, 0), { filled: false, code: 0, label: 'measured 8 m data' });
-  assert.equal(hma.elevAllowanceAt(0, 0), 19);
-  near(hma.elevRangeAt(0, 0).max - hma.elevRangeAt(0, 0).min, 38, 1e-9);
+  assert.equal(hma.elevAllowanceAt(0, 0), 110);
+  near(hma.elevRangeAt(0, 0).max - hma.elevRangeAt(0, 0).min, 220, 1e-9);
   assert.equal(gapShareText(hma, 0, 0), null);
   // A known filled point: a node of unshifted 30 m data on the wall 3.7 km south-east of the summit.
   const fx = 2.125, fy = -2.96875;
@@ -685,13 +685,13 @@ test('profiles and route sections carry the mark and the allowance sample by sam
   assert.equal(sc.gapFill.mode, 'mask');
   assert.equal(sc.gapFill.crossesFilled, false);
   assert.equal(sc.gapFill.note, null);
-  assert.equal(sc.elevAllowanceMaxM, 19);
-  assert.ok(sc.samples.every((s) => s.filled === false && Math.abs(s.elevRangeM.max - s.elevRangeM.min - 38) < 1e-9));
-  assert.match(sc.rangeBasis, /^\+\/- 19 m elevation allowance at every sample/);
+  assert.equal(sc.elevAllowanceMaxM, 110);
+  assert.ok(sc.samples.every((s) => s.filled === false && Math.abs(s.elevRangeM.max - s.elevRangeM.min - 220) < 1e-9));
+  assert.match(sc.rangeBasis, /^\+\/- 110 m elevation allowance at every sample/);
   // Under the block rule the same line had 0.82 km at +/-122 m, and its ascent range was far wider.
   const scB = profileAlong(hmaBlocks, routePolylineKm(southCol, everest));
   assert.equal(scB.elevAllowanceMaxM, 122);
-  assert.ok(scB.ascentRangeM.max - scB.ascentRangeM.min > 300 && sc.ascentRangeM.max - sc.ascentRangeM.min < 120, `${JSON.stringify(scB.ascentRangeM)} against ${JSON.stringify(sc.ascentRangeM)}`);
+  assert.ok(scB.ascentRangeM.max - scB.ascentRangeM.min > sc.ascentRangeM.max - sc.ascentRangeM.min, `${JSON.stringify(scB.ascentRangeM)} against ${JSON.stringify(sc.ascentRangeM)}`);
   assert.match(scB.gapFill.note, /The fill mask is not in use, so which nodes are filled is not known and heights there carry the 30 m model\u2019s \u00b1122 m allowance/);
 
   // A line from the summit across the filled wall to the south-east.
@@ -702,13 +702,13 @@ test('profiles and route sections carry the mark and the allowance sample by sam
   assert.match(prof.gapFill.note, /^1\.62 km of this 4\.24 km line is on terrain that is not measured 8 m data \(1\.25 km filled from the 30 m model and shifted to meet the measured data; 0\.19 km rejected 8 m readings replaced by the 30 m model; 0\.18 km filled from the 30 m model, not shifted\)\. Heights there carry the 30 m model\u2019s \u00b1122 m allowance\./);
   assert.ok(prof.gapFill.note.endsWith(seamNote(hma)));
   assert.equal(prof.gapFill.note, lineFillNote(hma, prof.gapFill));
-  assert.equal(prof.elevAllowanceM, 19);
+  assert.equal(prof.elevAllowanceM, 110);
   assert.equal(prof.elevAllowanceMaxM, 122);
-  assert.match(prof.rangeBasis, /\+\/- 19 m elevation allowance \(\+\/- 122 m on filled or altered terrain\)/);
+  assert.match(prof.rangeBasis, /\+\/- 110 m elevation allowance \(\+\/- 122 m on filled or altered terrain\)/);
   assert.match(prof.uncertainty, /about 16 m terrain/);
   const filled = prof.samples.filter((s) => s.filled);
   assert.ok(filled.length > 90 && filled.length < prof.samples.length / 2);
-  for (const s of prof.samples) near(s.elevRangeM.max - s.elevRangeM.min, s.filled ? 244 : 38, 1e-9);
+  for (const s of prof.samples) near(s.elevRangeM.max - s.elevRangeM.min, s.filled ? 244 : 220, 1e-9);
   // The seam note is the file's own figures; the generic one is for a file that gives none.
   assert.match(seamNote(hma), /12\.3 m .* 82\.7 m .* 263\.9 m at most/);
   assert.equal(seamNote(dhaula), SEAM_NOTE);
@@ -805,7 +805,7 @@ test('join steps: the largest step in the file is found, kept out of hazard figu
   // Measured terrain away from any fill: marked measured, every figure kept.
   const clean = hazard.terrainHazardAt(hma, 0.4, 1.2);
   assert.deepEqual([clean.gapFill.measured, clean.gapFill.filledNearby, clean.gapFill.join, clean.gapFill.filledNodes, clean.gapFill.note], [true, false, false, 0, null]);
-  near(clean.elevRangeM.max - clean.elevRangeM.min, 38, 1e-9);
+  near(clean.elevRangeM.max - clean.elevRangeM.min, 220, 1e-9);
   // Wholly inside a filled patch: marked filled, figures kept (the 30 m model's surface).
   const inside = hazard.terrainHazardAt(hma, 2.125, -2.96875);
   assert.deepEqual([inside.gapFill.filledNearby, inside.gapFill.join, inside.gapFill.filledNodes === inside.gapFill.nodes, inside.gapFill.heightFilled], [true, false, true, true]);
@@ -843,7 +843,7 @@ test('a section whose every sample sits at a join step gives no figures and says
 
 // ---------- lines of sight ----------
 
-test('line of sight on the finer grid: settled against the measured allowance only when every sample is measured, and the result says which', () => {
+test('line of sight on the finer grid: never settled on the summit check, whether or not every sample is measured, and the result says what was used', () => {
   // All measured: Camp 1 to Camp 2 on the South Col route. 344 samples, none on a filled node.
   const poly = routePolylineKm(southCol, everest);
   const c1 = poly.find((w) => w.id === 'c1'), c2 = poly.find((w) => w.id === 'c2');
@@ -852,10 +852,10 @@ test('line of sight on the finer grid: settled against the measured allowance on
   near(coarse.minClearanceM, -22.9, 0.1);
   assert.deepEqual([fine.gapFill.mode, fine.gapFill.samples, fine.gapFill.filledSamples, fine.gapFill.allMeasured, fine.gapFill.crossesFilled], ['mask', 344, 0, true, false]);
   const laF = losAllowance(hma, fine);
-  assert.deepEqual([laF.heightsM, laF.settleM, laF.widened, laF.crossesFilled, laF.applied], [19, 19, false, false, 'measured']);
-  assert.equal(laF.note, 'weighed against \u00b119 m, the finer grid\u2019s allowance for measured terrain: every sample on this line is measured 8 m data. That figure comes from one summit comparison and is not a measured accuracy');
+  assert.deepEqual([laF.heightsM, laF.settleM, laF.widened, laF.crossesFilled, laF.applied], [110, 122, true, false, 'fill']);
+  assert.equal(laF.note, 'weighed against \u00b1122 m, the 30 m model\u2019s allowance: every sample on this line is measured 8 m data, but one summit comparison does not show how good the finer grid is along it; the two terrain models differ by up to 110 m at 95% of measured points near the summit, and the larger figure is used');
   const sumF = losSummary(fine, laF.settleM, { allowanceNote: laF.note });
-  assert.equal(sumF.state, 'blocked', 'a 25 m obstruction against the \u00b119 m of measured terrain');
+  assert.equal(sumF.state, 'unsettled', 'a 25 m obstruction was called blocked on \u00b119 m from the summit check');
   assert.equal(sumF.facts.find((f) => f.label === 'Lowest clearance').note, laF.note);
   // The same line on the 30 m file, and on the finer file without its mask: not settled.
   const laC = losAllowance(glo, coarse);
@@ -863,7 +863,7 @@ test('line of sight on the finer grid: settled against the measured allowance on
   assert.equal(losSummary(coarse, laC.settleM, { allowanceNote: laC.note }).state, 'unsettled');
   const blk = lineOfSight(hmaBlocks, c1, c2), laB = losAllowance(hmaBlocks, blk);
   assert.deepEqual([laB.settleM, laB.applied, laB.widened], [122, 'fill', true]);
-  assert.match(laB.note, /weighed against \u00b1122 m, the 30 m model\u2019s allowance: the finer grid\u2019s \u00b119 m comes from one summit comparison and is not a measured accuracy, and the fill mask is not in use/);
+  assert.match(laB.note, /weighed against \u00b1122 m, the 30 m model\u2019s allowance: the fill mask is not in use/);
   assert.equal(losSummary(blk, laB.settleM, { allowanceNote: laB.note }).state, 'unsettled');
 
   // Not all measured: from the summit across the filled wall to the south-east.
@@ -873,8 +873,8 @@ test('line of sight on the finer grid: settled against the measured allowance on
   near(los.minClearanceM, 2.1, 0.1);
   assert.equal(los.basis, 'geometric, about 16 m terrain surface, no refraction or diffraction');
   const la = losAllowance(hma, los);
-  assert.deepEqual([la.heightsM, la.settleM, la.widened, la.crossesFilled, la.applied], [19, 122, true, true, 'fill']);
-  assert.equal(la.note, 'weighed against \u00b1122 m, the 30 m model\u2019s allowance: 1.62 km of this line is on terrain that is filled from the 30 m model or altered, not measured 8 m data');
+  assert.deepEqual([la.heightsM, la.settleM, la.widened, la.crossesFilled, la.applied], [110, 122, true, true, 'fill']);
+  assert.equal(la.note, 'weighed against \u00b1122 m, the 30 m model\u2019s allowance: 1.62 km of this line is on terrain that is filled from the 30 m model or altered, not measured 8 m data; the two terrain models differ by up to 110 m at 95% of measured points near the summit, and the larger figure is used');
   const sum = losSummary(los, la.settleM, { allowanceNote: la.note });
   assert.equal(sum.state, 'unsettled');
   assert.equal(sum.tag, 'Not settled');
@@ -887,14 +887,15 @@ test('line of sight on the finer grid: settled against the measured allowance on
   assert.equal(short.gapFill.allMeasured, false);
   assert.ok(short.gapFill.filledSamples >= 1);
   assert.equal(losAllowance(hma, short).settleM, 122);
-  // A made result: 50 m of obstruction is blocked on an all-measured line and not settled on any other.
+  // A made result: 50 m of obstruction is not settled on any line, all measured or not; 150 m is.
   const made = { visible: false, reason: 'terrain obstructs', blockedAt: { x: 1, y: -1, distKm: 1.4, terrainM: 8000, rayM: 7950 }, minClearanceM: -50, distKm: 4 };
-  assert.equal(losSummary(made, losAllowance(hma, { ...made, gapFill: { allMeasured: true, crossesFilled: false } }).settleM).state, 'blocked');
+  assert.equal(losSummary(made, losAllowance(hma, { ...made, gapFill: { allMeasured: true, crossesFilled: false } }).settleM).state, 'unsettled');
+  assert.equal(losSummary({ ...made, minClearanceM: -150 }, losAllowance(hma, made).settleM).state, 'blocked');
   assert.equal(losSummary(made, losAllowance(hma, { ...made, gapFill: { allMeasured: false, crossesFilled: true, filledKm: 0.2 } }).settleM).state, 'unsettled');
   // No line in hand (the notes), or a line partly outside the terrain: the wider figure.
   const none = losAllowance(hma);
   assert.deepEqual([none.settleM, none.applied], [122, 'fill']);
-  assert.match(none.note, /a line is weighed against the finer grid\u2019s own figure only when every sample on it is measured 8 m data/);
+  assert.match(none.note, /the two terrain models differ by up to 110 m/);
   const out = lineOfSight(hma, [0, 0], [30, 0]);
   assert.equal(out.visible, null);
   assert.equal(losAllowance(hma, out).settleM, 122);
@@ -921,13 +922,13 @@ test('the finer grid against the 30 m model away from the summit: the recorded c
   near(share('mid'), 0.071, 0.004);
   near(share('steep'), 0.39, 0.01);
   const f = flagsFor(hma).find((x) => x.startsWith('Check against the 30 m model'));
-  assert.match(f, /on measured terrain at least 100 m from any filled node the two models differ by more than 19 m at about 2% of nodes on ground under 10 degrees, 7% between 10 and 40 degrees and 39% over 40 degrees/);
+  // The sentence carries the figures of data/peaks.json; tests/review-fixes.test.js measures them again.
+  assert.match(f, /at the 306,727 measured nodes within 5 km of the summit the two terrain models differ by 109\.3 m or less at 95% of them.*Over the whole tile, valleys included, the figure is 53\.3 m/);
+  assert.match(f, /7\.3 m under 10 degrees, 93\.2 m from 10 to 40 degrees and 128 m over 40 degrees, so on the steepest ground more than 5% of points differ by more than the allowance/);
   assert.match(f, /does not show which model is wrong/);
-  assert.match(f, /\u00b119 m is not a supported bound away from the summit/);
-  // Only the file it was measured on carries the sentence, and only with the mask it was measured with.
+  // Every finer file carries its own; a 30 m file does not.
   assert.ok(!flagsFor(glo).some((x) => x.startsWith('Check against')));
-  assert.ok(!flagsFor(hmaBlocks).some((x) => x.startsWith('Check against')));
-  assert.ok(!flagsFor(loadIndexedTerrain('lhotse')).some((x) => x.startsWith('Check against')));
+  assert.match(flagsFor(loadIndexedTerrain('lhotse')).find((x) => x.startsWith('Check against')), /differ by 104\.3 m or less/);
 });
 
 // ---------- cost: nothing grows with the node count ----------

@@ -58,7 +58,7 @@ editor build_scene
 [ -n "$S8K_ROUTE" ] && python Tools/route_mesh.py "$PEAK" >>"$LOG" 2>&1
 editor build_route                               # S8K_ROUTE=1 places the overlay; otherwise removes it
 editor build_outer
-export S8K_DAY=121 S8K_HAZE=${S8K_HAZE:-0.42}        # the time of day comes from Scripts/s8k_views.py
+export S8K_DAY=${S8K_DAY:-121} S8K_HAZE=${S8K_HAZE:-0.42}        # the time of day comes from Scripts/s8k_views.py
 editor apply_sky
 editor setup_game
 [ "$S8K_PLUME" = 1 ] && editor build_plume

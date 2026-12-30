@@ -34,9 +34,11 @@ async function timedSelect(page, peakId, routeId) {
 
 // Allowances the documented rules give on each switched peak: [measured terrain, filled terrain] in metres.
 const SWITCHED = {
-  everest: [19, 122], lhotse: [81, 169], 'cho-oyu': [4, 153], shishapangma: [102, 241], makalu: [44, 440], k2: [60, 93],
+  everest: [110, 122], lhotse: [105, 169], 'cho-oyu': [83, 153], shishapangma: [102, 241], makalu: [87, 440], k2: [80, 93],
   'broad-peak': [131, 132], 'gasherbrum-ii': [83, 115], 'gasherbrum-i': [89, 125], 'nanga-parbat': [129, 129], manaslu: [140, 140],
 };
+// Peaks whose figure on measured terrain is the model disagreement; the others' is the summit check.
+const BY_DISAGREEMENT = ['everest', 'cho-oyu', 'makalu', 'k2', 'lhotse'];
 const ON_30M = { kangchenjunga: 'kangchenjunga-sw-face', 'annapurna-i': 'annapurna-north-face', dhaulagiri: 'dhaulagiri-ne-ridge' };
 const baseline = (id) => JSON.parse(fs.readFileSync(new URL(`../fixtures/${id}-glo30-baseline.json`, import.meta.url), 'utf8'));
 const terrainFiles = (urls) => urls.filter((u) => /\/terrain\/.*\.(bin|json)$/.test(u) && !/index\.json$/.test(u)).map((u) => u.replace(/^.*\/terrain\//, ''));
@@ -70,7 +72,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     check('Everest / Live: the canvas is drawn and not blank', px && px.variance > 200, px ? `variance ${px.variance.toFixed(0)}` : 'no canvas');
     const cap = await captionText(page);
     check('Everest / Live: the caption names the grid and the source', /16 m elevation model \(NASA High Mountain Asia 8 m data, gaps filled from the 30 m model\)/.test(cap) && !/\b30 m elevation model/.test(cap), cap);
-    check('Everest / Live: the caption gives the allowance as what it is, for measured and for filled terrain', /\u00b119 m on measured terrain, from one summit check, not a measured accuracy; \u00b1122 m on filled terrain/.test(cap), cap);
+    check('Everest / Live: the caption gives the allowance as what it is, for measured and for filled terrain', /\u00b1110 m on measured terrain, how far two models differ, not a measured accuracy; \u00b1122 m on filled terrain/.test(cap), cap);
     await save(page, 'everest-live.png');
     await page.locator('#view .tv__caption summary').click();
     const list = await text(page, '#view .tv__caption ul:not(.tv__wplist)');
@@ -83,8 +85,8 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
       /The file records this node by node\. A height, a profile sample, a sight-line sample or a hazard cell is treated as measured only when every node it is worked out from is measured; otherwise it is marked as filled terrain and carries the 30 m allowance of \u00b1122 m/.test(list)
         && /12\.3 m in the middle of the range \(median\), 82\.7 m at the 99th percentile and 263\.9 m at most/.test(list)
         && /the same shift differs by 12\.6 m between the lowest and the highest square/.test(list)
-        && /Lines of sight: a result is called blocked or not blocked against \u00b119 m only when every sample on the line is measured 8 m data\. If any sample is filled or altered terrain it is weighed against \u00b1122 m/.test(list)
-        && /\u00b119 m is not a supported bound away from the summit/.test(list),
+        && /Lines of sight: a result is called blocked or not blocked only when it clears \u00b1122 m, the 30 m model\u2019s allowance/.test(list)
+        && /the two terrain models differ by 109\.3 m or less at 95% of them/.test(list),
       (list.match(/Gap filling:.{0,200}/) ?? [''])[0]);
     const drawn = ev.mesh?.software ? /drawn from every 6th grid point, about 94 m apart/ : /drawn from every 4th grid point, about 63 m apart/;
     check('Everest / Live: the opened caption says how coarse the drawn surface is and that figures use the full 16 m grid',
@@ -108,7 +110,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     // as the fill source or the comparison, the 30 m cells the slopes are averaged to, or the
     // sampling size the unseen features are measured against. Anything else is a leftover.
     const allowed30 = [
-      /the 30 m model/g, /30 m model used for gap filling/g, /averaged to 30 m cells/g, /(on|as on) the 30 m peaks/g,
+      /[Tt]he 30 m model/g, /30 m model used for gap filling/g, /averaged to 30 m cells/g, /(on|as on) the 30 m peaks/g,
       /the 30 m (allowance|terrain file|files)\b/g, /peaks on 30 m terrain/g, /on smoothed 30 m terrain/g, /on a 30 m grid\)/g,
       /files are about 30 m/g, /a 30 m radar surface model/g, /far below 30 m sampling/g, /than a 30 m cell/g,
     ];
@@ -119,7 +121,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
       left.length === 0 && !/Geometry-derived \u00b7 30 m terrain/i.test(hz) && !/route line \u00b7 30 m terrain/i.test(hz) && !/averaged over 30\u201360 m/.test(hz) && !/\b30 m elevation (model|data)\b/.test(hz),
       left.slice(0, 4).join(' | '));
     check('Everest / Hazards: the allowance is given with its basis, and the profile says the whole line is measured',
-      /Elevation allowance \u00b119 m \(.*not a measured accuracy; not a confidence interval\)/.test(hz) && /Every sample of the line is on measured 8 m data/.test(hz) && !/in blocks that hold terrain filled/.test(hz),
+      /Elevation allowance \u00b1110 m \(the two terrain models differ .*not a measured accuracy; not a confidence interval\)/.test(hz) && /Every sample of the line is on measured 8 m data/.test(hz) && !/in blocks that hold terrain filled/.test(hz),
       (hz.match(/Elevation allowance[^.]*\.[^.]*\./) ?? [''])[0]);
     check('Everest / Hazards: the limits explain the averaging, the gap filling, exactly what is done at the joins, and the vertical shift',
       /Only that baseline is matched: the classes are not the 30 m model\u2019s/.test(hz) && /five sections above about 8,300 m read 8 to 14 degrees steeper/.test(hz)
@@ -201,8 +203,8 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
       `${join.found ? `picked ${join.found.xKm.toFixed(3)}, ${join.found.yKm.toFixed(3)} ${JSON.stringify(joinTruth)}` : 'no pick'}; ${join.inspect.slice(0, 200)}`);
     const clean = await clickTerrainAt(0.4, 1.2, 0.1);
     const cleanTruth = clean.found ? await truthAt(clean.found) : null;
-    check('Everest / Hazards: a point with only measured nodes in reach says measured, has no Filled terrain row and carries the \u00b119 m range',
-      cleanTruth && cleanTruth.filledNodes === 0 && /Terrain here measured every grid node within 91 m of this point is measured 8 m data/.test(clean.inspect) && !/Filled terrain|Join step/.test(clean.inspect) && Math.abs(widthOf(clean.inspect) - 38) <= 1,
+    check('Everest / Hazards: a point with only measured nodes in reach says measured, has no Filled terrain row and carries the \u00b1110 m range',
+      cleanTruth && cleanTruth.filledNodes === 0 && /Terrain here measured every grid node within 91 m of this point is measured 8 m data/.test(clean.inspect) && !/Filled terrain|Join step/.test(clean.inspect) && Math.abs(widthOf(clean.inspect) - 220) <= 1,
       `${clean.found ? `picked ${clean.found.xKm.toFixed(3)}, ${clean.found.yKm.toFixed(3)}` : 'no pick'}; ${clean.inspect.slice(0, 160)}`);
     // The credits sit in the lists that open on request (the map caption and the profile limits), as the attribution always has.
     const hzAll = await words(page);
@@ -265,18 +267,18 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     const c2s = await losCore('c2', 'summit');
     check('Everest / 3D view: Camp 2 to the summit is worked out on the fine grid and says which allowance was used and why',
       /Distance on the map/.test(los) && los.includes(c2s.note) && los.includes(`Allowance used \u00b1${c2s.settleM} m`) && !/terrain heights are \u00b1/.test(los)
-        && (c2s.allMeasured ? /every sample on the line is measured 8 m data/.test(los) && c2s.settleM === 19 : /Filled terrain on the line|could not be shown to be all measured/.test(los) && c2s.settleM === 122),
+        && c2s.settleM === 122 && (c2s.allMeasured ? /every sample on this line is measured 8 m data/.test(los) : /Filled terrain on the line/.test(los)),
       `${JSON.stringify({ ...c2s, note: undefined })} ${los.slice(0, 200)}`);
-    check('Everest / 3D view: the end at the summit is measured terrain with the \u00b119 m range and no filled-terrain words', /Terrain at B 8,83\d m range 8,81\d\u20138,85\d m/.test(los) && !/Terrain at B[^A]*filled terrain/.test(los), (los.match(/Terrain at B.{0,200}/) ?? [''])[0]);
+    check('Everest / 3D view: the end at the summit is measured terrain with the \u00b1110 m range and no filled-terrain words', /Terrain at B 8,83\d m range 8,7[23]\d\u20138,9[34]\d m/.test(los) && !/Terrain at B[^A]*filled terrain/.test(los), (los.match(/Terrain at B.{0,200}/) ?? [''])[0]);
     await page.selectOption('#v3d-los-a', 'c1');
     await page.selectOption('#v3d-los-b', 'c2');
     await settle(page, 400);
     const los12 = await text(page, '#view .v3d-los__result');
     const c12 = await losCore('c1', 'c2');
-    check('Everest / 3D view: Camp 1 to Camp 2, every sample measured, is weighed against \u00b119 m and reads Blocked (25 m under the line), and the result says so',
-      c12.allMeasured === true && c12.filledSamples === 0 && c12.settleM === 19 && /Blocked/i.test(los12) && /Terrain blocks the straight line/.test(los12)
-        && /weighed against \u00b119 m, the finer grid\u2019s allowance for measured terrain: every sample on this line is measured 8 m data\. That figure comes from one summit comparison and is not a measured accuracy/.test(los12)
-        && /Allowance used \u00b119 m every sample on the line is measured 8 m data/.test(los12), los12.slice(0, 260));
+    check('Everest / 3D view: Camp 1 to Camp 2, every sample measured, is weighed against \u00b1122 m and reads Not settled (25 m under the line), and the result says so',
+      c12.allMeasured === true && c12.filledSamples === 0 && c12.settleM === 122 && /Not settled/i.test(los12) && !/Terrain blocks the straight line/.test(los12)
+        && /weighed against \u00b1122 m, the 30 m model\u2019s allowance: every sample on this line is measured 8 m data, but one summit comparison does not show how good the finer grid is along it/.test(los12)
+        && /Allowance used \u00b1122 m the 30 m model\u2019s allowance, on measured and filled terrain alike/.test(los12), los12.slice(0, 260));
     const core = await page.evaluate(async () => {
       const T = await import(new URL('core/terrain.js', document.baseURI).href);
       const t = window.__summit.store.get().terrain;
@@ -284,9 +286,9 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
       const la = T.losAllowance(t, far);
       return { basis: far.basis, crosses: far.gapFill?.crossesFilled, allMeasured: far.gapFill?.allMeasured, settleM: la.settleM, note: la.note, pmFilled: t.elevAllowanceAt(2.125, -2.96875), pmFeathered: t.elevAllowanceAt(0.109375, -0.015625), pmSummit: t.elevAllowanceAt(0, 0), pmClean: t.elevAllowanceAt(0.4, 1.2) };
     });
-    check('Everest: a sight line across the filled wall is weighed against the 30 m allowance; heights carry \u00b1122 m on filled and feathered nodes and \u00b119 m on measured ones (the summit\u2019s too)',
+    check('Everest: a sight line across the filled wall is weighed against the 30 m allowance; heights carry \u00b1122 m on filled and feathered nodes and \u00b1110 m on measured ones (the summit\u2019s too)',
       core.basis === 'geometric, about 16 m terrain surface, no refraction or diffraction' && core.crosses === true && core.allMeasured === false && core.settleM === 122
-        && /1\.62 km of this line is on terrain that is filled from the 30 m model or altered/.test(core.note) && core.pmFilled === 122 && core.pmFeathered === 122 && core.pmSummit === 19 && core.pmClean === 19, JSON.stringify(core));
+        && /1\.62 km of this line is on terrain that is filled from the 30 m model or altered/.test(core.note) && core.pmFilled === 122 && core.pmFeathered === 122 && core.pmSummit === 110 && core.pmClean === 110, JSON.stringify(core));
     await page.locator('#view .v3d-los > summary').click();
     await settle(page, 300);
     // The height under the cursor: over a block with filled nodes it says so and gives the wide
@@ -329,8 +331,8 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     const curFilled = await cursorAt(spots.filled), curClean = await cursorAt(spots.clean);
     check('Everest / 3D view: the height under the cursor over filled terrain says what the fill is and carries the \u00b1122 m range',
       /filled terrain: (filled from the 30 m model|an 8 m reading rejected)/.test(curFilled) && Math.abs(spread(curFilled) - 244) <= 1, curFilled.slice(0, 200) || 'no such point in view');
-    check('Everest / 3D view: over measured terrain it carries the \u00b119 m range and no such words',
-      curClean.length > 0 && !/filled/.test(curClean) && Math.abs(spread(curClean) - 38) <= 1, curClean.slice(0, 160) || 'no such point in view');
+    check('Everest / 3D view: over measured terrain it carries the \u00b1110 m range and no such words',
+      curClean.length > 0 && !/filled/.test(curClean) && Math.abs(spread(curClean) - 220) <= 1, curClean.slice(0, 160) || 'no such point in view');
     const stray3 = await strayValues(page);
     check('Everest / 3D view: no "null", "undefined" or "NaN" is written out', stray3.length === 0, stray3.slice(0, 4).join('; '));
     await save(page, 'everest-view3d.png');
@@ -351,13 +353,13 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     await save(page, 'k2-live.png');
     const capK2 = await captionText(page);
     check('K2 / Live: the caption names the 16 m grid and gives both allowances from its own file',
-      /True vertical scale \u00b7 16 m elevation model \(NASA High Mountain Asia 8 m data, gaps filled from the 30 m model\) \u00b7 heights are estimates \(\u00b160 m on measured terrain, from one summit check, not a measured accuracy; \u00b193 m on filled terrain\)/.test(capK2), capK2);
+      /True vertical scale \u00b7 16 m elevation model \(NASA High Mountain Asia 8 m data, gaps filled from the 30 m model\) \u00b7 heights are estimates \(\u00b180 m on measured terrain, how far two models differ, not a measured accuracy; \u00b193 m on filled terrain\)/.test(capK2), capK2);
     await page.locator('#view .tv__caption summary').click();
     const listK2 = await text(page, '#view .tv__caption ul:not(.tv__wplist)');
     check('K2 / Live: the notes are K2\u2019s own: its shift, its fill share, its join figures, its vertical spread, both credits, its summit figure',
       /shifted by one constant, \+20\.51 m/.test(listK2) && /Gap filling: 15% of the grid nodes are not measured 8 m data/.test(listK2) && /182\.6 m at most/.test(listK2)
         && /differs by 12\.7 m between the lowest and the highest square/.test(listK2) && /Citation: Shean, D\. \(2017\)/.test(listK2) && /Attribution: produced using Copernicus WorldDEM-30/.test(listK2)
-        && /reads 8,606 m, 109 m from the listed position/.test(listK2) && !/25\.35|263\.9|Measured on this peak|Check against the 30 m model/.test(listK2), (listK2.match(/Gap filling:.{0,160}/) ?? [''])[0]);
+        && /reads 8,606 m, 109 m from the listed position/.test(listK2) && !/25\.35|263\.9|Measured on this peak|differ by 109\.3 m/.test(listK2) && /differ by 79\.1 m or less at 95% of them/.test(listK2), (listK2.match(/Gap filling:.{0,160}/) ?? [''])[0]);
     await page.locator('#view .tv__caption summary').click();
     await goView(page, 'hazards');
     await page.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz')?.textContent ?? ''), null, { timeout: 60000 });
@@ -402,7 +404,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
       await settle(page, 700);
       const info = await terrainInfo(page);
       const cap = await captionText(page);
-      const want = `16 m elevation model (NASA High Mountain Asia 8 m data, gaps filled from the 30 m model) \u00b7 heights are estimates (\u00b1${pm} m on measured terrain, from one summit check, not a measured accuracy; \u00b1${fillPm} m on filled terrain)`;
+      const want = `16 m elevation model (NASA High Mountain Asia 8 m data, gaps filled from the 30 m model) \u00b7 heights are estimates (\u00b1${pm} m on measured terrain${BY_DISAGREEMENT.includes(id) ? ', how far two models differ, not a measured accuracy' : ', from one summit check, not a measured accuracy'}; \u00b1${fillPm} m on filled terrain)`;
       const files = terrainFiles(requests);
       check(`${id}: the finer grid and its mask load (${id === 'everest' ? '2,305' : '2,049'} nodes) and the caption is the one its file gives (\u00b1${pm} m measured, \u00b1${fillPm} m filled)`,
         info.cols === (id === 'everest' ? 2305 : 2049) && info.spacingM === 15.625 && info.fillMode === 'mask' && info.loadNote === null && info.maskNote === null && info.pm === pm && info.fillPm === fillPm && cap.includes(want),
@@ -503,12 +505,12 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     check('mask missing: Everest still loads the fine grid, without a mask, by the block rule', nm.cols === 2305 && nm.loadNote === null && nm.fillMode === 'blocks' && nm.maskBytes === null && /could not be used \(the request for it failed \(HTTP 404\)\)/.test(nm.maskNote ?? ''), JSON.stringify(nm));
     const cap = await captionText(page);
     check('mask missing / Live: the caption says so without being opened, and gives the block-rule allowance',
-      /Fill mask not loaded \u00b7 filled terrain marked by block/.test(cap) && /\u00b119 m from one summit check, not a measured accuracy; \u00b1122 m in blocks with filled gaps/.test(cap) && await page.locator('#view .strip__part--warn').isVisible(), cap);
+      /Fill mask not loaded \u00b7 filled terrain marked by block/.test(cap) && /\u00b1110 m, how far two models differ, not a measured accuracy; \u00b1122 m in blocks with filled gaps/.test(cap) && await page.locator('#view .strip__part--warn').first().isVisible(), cap);
     await page.locator('#view .tv__caption summary').click();
     const list = await text(page, '#view .tv__caption ul:not(.tv__wplist)');
     check('mask missing / Live: the notes say the block rule is in use and why, and that sight lines are weighed against the 30 m allowance throughout',
       /per-node fill mask for this terrain file could not be used/.test(list) && /older block rule: every block of about 750 m that holds any filled node is treated as filled/.test(list)
-        && /762 of 2304 blocks hold filled nodes/.test(list) && /only when it clears \u00b1122 m, the 30 m model\u2019s allowance, not the finer grid\u2019s \u00b119 m/.test(list), (list.match(/The per-node fill mask.{0,200}/) ?? [''])[0]);
+        && /762 of 2304 blocks hold filled nodes/.test(list) && /only when it clears \u00b1122 m, the 30 m model\u2019s allowance/.test(list), (list.match(/The per-node fill mask.{0,200}/) ?? [''])[0]);
     check('mask missing: the console records what happened', warnings.some((w) => /fill mask everest\.fill\.bin could not be used/.test(w)), warnings.slice(0, 2).join(' | '));
     const blockCore = await page.evaluate(() => { const t = window.__summit.store.get().terrain; return { pmSummit: t.elevAllowanceAt(0, 0), share: t.gapShareAt(0, 0) }; });
     check('mask missing: the summit, in a block with filled nodes, carries the 30 m allowance again', blockCore.pmSummit === 122 && blockCore.share > 0, JSON.stringify(blockCore));
@@ -547,7 +549,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     const cap = await captionText(page);
     check('fallback / Live: the caption says so without being opened, and names the 30 m model',
       /Finer terrain not loaded \u00b7 30 m model shown instead/.test(cap) && /30 m elevation model \(Copernicus GLO-30\)/.test(cap) && /\u00b1122 m allowance/.test(cap), cap);
-    check('fallback / Live: the note is visible on the page', await page.locator('#view .strip__part--warn').isVisible());
+    check('fallback / Live: the note is visible on the page', await page.locator('#view .strip__part--warn').first().isVisible());
     check('fallback: the console records what happened', warnings.some((w) => /hma\/everest\.json could not be loaded; using everest\.json/.test(w)), warnings.slice(0, 2).join(' | '));
     await save(page, 'everest-fallback-live.png');
     await goView(page, 'hazards');

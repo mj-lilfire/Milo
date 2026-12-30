@@ -54,6 +54,7 @@
         "typical": 5700
       },
       "positionVerified": true,
+      "positionCaveat": "Two Camp 1 sites are mapped; this is the lower one.",
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/8086699617",
@@ -377,7 +378,7 @@
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
     "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
-    "summit-coords: the stored summit position (28.5497 N, 84.5597 E) is from general knowledge. It was checked at two sources, which do not confirm it: 8000ers.com gives 28.5500 N, 84.5608 E (116 m away) and the Wikipedia infobox 28.5494 N, 84.5619 E (221 m away). The position is left unchanged and unverified",
+    "summit-coords: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] the stored summit position (28.5497 N, 84.5597 E) is from general knowledge. It was checked at two sources, which do not confirm it: 8000ers.com gives 28.5500 N, 84.5608 E (116 m away) and the Wikipedia infobox 28.5494 N, 84.5619 E (221 m away). The position is left unchanged and unverified",
     "elevation-disagreement: 8,163 m is confirmed at 8000ers.com, Wikipedia and ExplorersWeb; 8,156 m persists on some pages (Alan Arnette's Manaslu pages)",
     "true-summit: the true summit was often missed before 2021; older tracks may end at a foresummit",
     "calculation: summitDay.hoursRoundTrip is the sum of the sourced C4-summit ascent (4-8 h) and descent to C4 (2-4 h); it is not a quoted figure",
@@ -394,7 +395,7 @@
     "changesRecord": "research_notes/8000m peaks simulator research foundation/verified/remaining6-changes.json",
     "stillUnverified": [
       "Summit lat/lon (peaks.json and the summit waypoint): 8000ers.com (28.5500, 84.5608) and Wikipedia (28.5494, 84.5619) disagree with each other by 125 m, with the current value by 116 m and 221 m, and with the GLO-30 high point by 187 m and 312 m; no change proposed, coordsVerified stays false",
-      "All camp and base-camp lat/lon: no fetched page gives coordinates for any camp",
+      "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] All camp and base-camp lat/lon: no fetched page gives coordinates for any camp",
       "Camp 1 maximum 5,900 m and Camp 2 typical 6,300 m: the operator pages they came from are outside the allowed hosts",
       "Operator leg-time ranges (C1-C2 4-6 h, C2-C3 3-4 h, C3-C4 4-7 h, C4-summit 4-8 h, descent 2-4 h): Highland Expeditions and Project Himalaya pages not reachable; checked only against one climber's 2013 times",
       "Descent times for legs below Camp 4 (only 'another 6 hours' Camp 4 to Camp 1 and 1.5 h Camp 1 to Base Camp, from one account)",

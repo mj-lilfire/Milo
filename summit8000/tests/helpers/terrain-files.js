@@ -36,16 +36,16 @@ export function loadTerrainFile(file, opts = {}) {
 export function loadIndexedTerrain(peakId, opts = {}) {
   const entry = terrainIndex.peaks[peakId];
   const gapFillMeta = entry.fallback ? readJson(`terrain/${entry.fallback.file}`) : null;
-  return loadTerrainFile(entry.file, { trueSummitElevM: peakById(peakId).elevationM, gapFillMeta, ...opts });
+  return loadTerrainFile(entry.file, { trueSummitElevM: peakById(peakId).elevationM, terrainCheck: peakById(peakId).terrainCheck, gapFillMeta, ...opts });
 }
 
 /** The finer file of a peak (terrain/hma/<id>.*) whatever the index points at, loaded as the app would. */
 export function loadHmaTerrain(peakId, opts = {}) {
-  return loadTerrainFile(`hma/${peakId}.json`, { trueSummitElevM: peakById(peakId).elevationM, gapFillMeta: readJson(`terrain/${peakId}.json`), ...opts });
+  return loadTerrainFile(`hma/${peakId}.json`, { trueSummitElevM: peakById(peakId).elevationM, terrainCheck: peakById(peakId).terrainCheck, gapFillMeta: readJson(`terrain/${peakId}.json`), ...opts });
 }
 
 /** The 30 m (Copernicus GLO-30) file of a peak: its own file, or the fallback of a finer one. */
 export function loadGlo30Terrain(peakId) {
   const entry = terrainIndex.peaks[peakId];
-  return loadTerrainFile(entry.fallback ? entry.fallback.file : entry.file, { trueSummitElevM: peakById(peakId).elevationM });
+  return loadTerrainFile(entry.fallback ? entry.fallback.file : entry.file, { trueSummitElevM: peakById(peakId).elevationM, terrainCheck: peakById(peakId).terrainCheck });
 }

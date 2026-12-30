@@ -62,7 +62,7 @@ run('embedded layouts', async (browser) => {
 
     // ---- scene data from one page only ----
     check('panels: the route reaches the host with its polyline and waypoints',
-      m0 && m0.route.routeId === 'everest-south-col' && m0.route.peakId === 'everest' && m0.route.waypoints.length === 9 && m0.route.waypoints.at(-1).kind === 'summit' && m0.route.waypoints.every((w) => w.placed === true && w.placement === 'sourced' && w.positionVerified === true)
+      m0 && m0.route.routeId === 'everest-south-col' && m0.route.peakId === 'everest' && m0.route.waypoints.length === 9 && m0.route.waypoints.at(-1).kind === 'summit' && m0.route.waypoints.every((w) => w.placed === true && w.placement === 'sourced' && w.positionVerified === (w.id !== 'bc'))
         && m0.route.linePlaced === true && m0.route.polyline.length > 500 && m0.route.basis === 'Mapped route line, \u00a9 OpenStreetMap contributors (ODbL)', `${m0?.route?.polyline?.length} points`);
     check('panels: the five team markers reach the host with a clock time', m0 && m0.markers.markers.length === 5 && /^2027-05-/.test(m0.markers.time) && m0.markers.markers.every((k) => typeof k.estimated === 'boolean' && k.sample === true), JSON.stringify(m0?.markers?.markers?.[0]));
     check('panels: shared state reaches the host (peak, route, clock, layers, camera, sun)',
@@ -126,7 +126,7 @@ run('embedded layouts', async (browser) => {
       && await until(async () => { const all = await Promise.all(Object.values(panels).map((f) => st(f, () => { const s = window.__summit.store.get(); return `${s.route?.id}|${Date.parse(s.now)}`; }))); return all.every((v) => v === all[0] && v.startsWith('k2-abruzzi|')); });
     check('panels: a route chosen in the top panel opens on every page with one clock', onK2);
     const m2 = await until(async () => { const m = await model(page); return m.route.routeId === 'k2-abruzzi' && m.state.routeId === 'k2-abruzzi' && m.markers.markers.length + (m.markers.notShown?.length ?? 0) === 5 ? m : null; });
-    check('panels: K2\u2019s route message marks what is placed: Camp 4 unverified and not placed, Camp 3 without a position', m2 && m2.route.waypoints.find((w) => w.id === 'c4')?.placed === false && m2.route.waypoints.find((w) => w.id === 'c1')?.placed === true && !m2.route.waypoints.some((w) => w.id === 'c3') && m2.route.notPlaced.some((w) => w.id === 'c3') && m2.route.linePlaced === true && m2.route.lines.length === 1);
+    check('panels: K2\u2019s route message holds only sourced waypoints: Camp 3 (off the ground) and Camp 4 (not sourced) come without a position', m2 && !m2.route.waypoints.some((w) => w.id === 'c4') && m2.route.notPlaced.find((w) => w.id === 'c4')?.reason === 'position not sourced' && m2.route.waypoints.find((w) => w.id === 'c1')?.placed === true && !m2.route.waypoints.some((w) => w.id === 'c3') && m2.route.notPlaced.some((w) => w.id === 'c3') && m2.route.linePlaced === true && m2.route.lines.length === 1);
     check('panels: the host gets the K2 route, its markers and an opening camera for it', m2 && m2.state.peakId === 'k2' && m2.state.camera.altM !== 9600, JSON.stringify(m2?.state?.camera));
     check('panels: the top bar clock is in Pakistan time for K2 (route data offset)', /PKT/.test(await panels.top.locator('#clock').innerText()));
 

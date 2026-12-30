@@ -537,7 +537,7 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
       continue;
     }
     let secPts = points.slice(sec.fromIndex, sec.toIndex + 1);
-    let line = 'straight';
+    let line = 'straight', lineJoins = null;
     if (runs) {
       const ids = secPts.map((pt) => pt.id);
       let found = null;
@@ -557,7 +557,10 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
         continue;
       }
       secPts = found;
-      const kinds = new Set(placement.legs.slice(sec.fromIndex, sec.toIndex).map((l) => l.kind));
+      const secLegs = placement.legs.slice(sec.fromIndex, sec.toIndex);
+      const kinds = new Set(secLegs.map((l) => l.kind));
+      // A mapped leg can start or end with a straight join to a waypoint off the line.
+      lineJoins = secLegs.map((l) => l.joinText).filter(Boolean).join('; ') || null;
       line = kinds.has('mapped') ? (kinds.has('chord') ? 'mixed' : 'mapped') : 'straight';
     }
     const prof = profileAlong(sg.grid, secPts, stepKm);
@@ -617,7 +620,8 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
         ? { windFromDeg: opts.windFromDeg, fractionLee: frac(lee), fractionCross: frac(cross), fractionWindward: frac(windward) }
         : { windFromDeg: null, fractionLee: null, fractionCross: null, fractionWindward: null },
       line, // 'mapped' | 'mixed' | 'straight'
-      uncertainty: `Sampled along ${LINE_KIND_WORDS[line]} on ${gw.terrain}; the climbed line can differ by hundreds of metres. Indicators are kept separate on purpose and are not a rating of the section.`,
+      lineJoins, // 'includes a straight join, not mapped, of 0.62 km at ...', or null
+      uncertainty: `Sampled along ${LINE_KIND_WORDS[line]}${lineJoins ? ` (${lineJoins})` : ''} on ${gw.terrain}; the climbed line can differ by hundreds of metres. Indicators are kept separate on purpose and are not a rating of the section.`,
     });
   }
   const result = { basis, stepKm, limits: limitsFor(terrain, opts), sections: out };

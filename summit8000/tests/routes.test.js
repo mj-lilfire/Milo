@@ -7,7 +7,7 @@ import {
   validateRoute, validatePeaks, validateDataset, toLocalKm, routePolylineKm, routeLengthKm,
   sectionForWaypointPair, descentsOnAscent, createRouteLoader, HAZARD_TYPES, FLAGS, SUMMIT_TOLERANCE_KM,
   routeUtcOffsetMinutes, UTC_OFFSET_MINUTES_RANGE, routePlacement, placementNotes, waypointStatusText, sampledLineText,
-  NOT_PLACED_LIMIT_M, NO_MAPPED_LINE,
+  SUMMIT_LOW_NOTE_M, NOT_PLACED_LIMIT_M, NO_MAPPED_LINE,
 } from '../core/routes.js';
 import { loadIndexedTerrain } from './helpers/terrain-files.js';
 
@@ -84,8 +84,8 @@ test('a coordinate is marked verified only where the checked research set it ver
     }
     assert.equal(routeLengthKm(r, peak).positionsVerified, r.waypoints.every((w) => w.positionVerified), r.id);
   }
-  // Only the two Everest routes and nothing else have every waypoint verified.
-  assert.deepEqual(routes.filter((r) => r.waypoints.every((w) => w.positionVerified)).map((r) => r.id).sort(), ['everest-north-col', 'everest-south-col']);
+  // Only the Everest north side has every waypoint verified: the south base camp is a nominal point.
+  assert.deepEqual(routes.filter((r) => r.waypoints.every((w) => w.positionVerified)).map((r) => r.id).sort(), ['everest-north-col']);
   // the "sourced from an extract" distinction lives in flags, not in the boolean
   for (const id of ['k2-abruzzi', 'nanga-parbat-kinshofer', 'gasherbrum-i-japanese-couloir', 'gasherbrum-ii-sw-ridge', 'broad-peak-west-face']) {
     const r = routes.find((x) => x.id === id);
@@ -674,15 +674,15 @@ test('every peak\u2019s own summit is placed; where the terrain model is low the
     const top = placementOf(r.id).pl.waypoints.at(-1);
     assert.equal(top.kind, 'summit');
     assert.equal(top.placed, true, r.id);
-    if (top.offM < -NOT_PLACED_LIMIT_M) {
+    if (top.offM <= -SUMMIT_LOW_NOTE_M) {
       low.push(r.id);
       assert.match(waypointStatusText(top), /drawn from its cited position although the terrain model is low at this point \(terrain [\d,]+ m, listed [\d,\u2013]+ m\)/, r.id);
     } else assert.equal(top.terrainLow, null, r.id);
   }
-  assert.deepEqual(low.sort(), ['annapurna-north-face', 'makalu-nw-ridge']);
+  assert.deepEqual(low.sort(), ['annapurna-north-face', 'broad-peak-west-face', 'gasherbrum-i-japanese-couloir', 'gasherbrum-ii-sw-ridge', 'lhotse-west-face', 'makalu-nw-ridge', 'manaslu-ne-face', 'shishapangma-north']);
   const mk = placementOf('makalu-nw-ridge').pl.waypoints.at(-1);
-  assert.equal(mk.mark, 'unverified', 'placed is not verified');
-  assert.match(waypointStatusText(mk), /^position sourced \(OpenStreetMap, \u00a9 OpenStreetMap contributors\) but not verified; .*\(terrain 8,243 m, listed 8,485 m\)$/);
+  assert.deepEqual([mk.mark, mk.positionVerified], ['sourced', false], 'sourced is not verified');
+  assert.match(waypointStatusText(mk), /^position sourced \(OpenStreetMap, \u00a9 OpenStreetMap contributors\); .*\(terrain 8,243 m, listed 8,485 m\)$/);
 });
 
 test('the summit exception covers only a cited main summit, and only where the terrain is low', () => {
@@ -716,7 +716,7 @@ test('Makalu: the summit waypoint and the terrain high point near the peak posit
 test('only a mapped line is offered as the route; straight links are kept apart from it', () => {
   for (const r of routes) {
     const { pl } = placementOf(r.id);
-    assert.equal(pl.lines.filter((l) => l.kind === 'mapped').length, r.routeLine ? 1 : 0, r.id);
+    assert.equal(pl.lines.filter((l) => l.kind === 'mapped').length, r.routeLine ? 1 + (r.routeLine.breaksAfter?.length ?? 0) : 0, r.id);
     assert.ok(pl.lines.every((l) => l.kind === 'mapped' || l.kind === 'derived'), r.id);
     if (!r.routeLine) {
       assert.deepEqual(pl.lines, [], r.id);
@@ -730,8 +730,8 @@ test('only a mapped line is offered as the route; straight links are kept apart 
     assert.equal(placementNotes(pl, { straightLinks: true }).some((n) => /They are not the route/.test(n)), pl.straightLinks.length > 0, r.id);
   }
   assert.match(sampledLineText(placementOf('nanga-parbat-kinshofer').pl), /^straight lines between placed waypoints, which are not the route$/);
-  assert.equal(sampledLineText(placementOf('everest-south-col').pl), 'the mapped route line');
-  assert.match(sampledLineText(placementOf('lhotse-west-face').pl), /^the mapped route line and, where nothing is mapped, straight lines/);
+  assert.equal(sampledLineText(placementOf('everest-south-col').pl), 'the mapped route line (with straight joins, not mapped, to waypoints off it: 0.71 km in all)');
+  assert.match(sampledLineText(placementOf('lhotse-west-face').pl), /^the mapped route line \(with straight joins, not mapped, to waypoints off it: 0\.67 km in all\) and, where nothing is mapped, straight lines/);
   assert.equal(sampledLineText(placementOf('dhaulagiri-ne-ridge').pl), null);
 });
 
