@@ -8,6 +8,7 @@
 import { OSM_CREDIT } from '../core/routes.js';
 import { terrainWording } from '../core/terrain.js';
 import { hazardCoverage } from '../core/coverage.js';
+import { routeNotes } from './flyover-path.js';
 import { HAZARD_NOTE, HAZARD_COLOUR } from './views/hazards-logic.js';
 
 export const SHAPES = Object.freeze([
@@ -31,15 +32,18 @@ const INK = '10, 14, 20', LIGHT = '#F4F7FA', SOFT = '#CDD6DF', AMBER = '#FFA23A'
 
 /**
  * The notes a picture must carry for what is drawn in it.
- *   drawn: { hazards, sample, look, warnings }: hazard areas; anything sample (climbers, a sample forecast or its
+ *   drawn: { route, dashed, hazards, sample, look, warnings }: the route line and the camps, and so how far the
+ *   mapped line goes; a dashed line among them; hazard areas; anything sample (climbers, a sample forecast or its
  *   cloud); a chosen cloud or weather look; warnings: what the terrain view keeps on screen about its
  *   own model (low at the summit, a finer file that did not load).  placement: the route's, for how much of it was checked
  */
 export function requiredNotes(drawn = {}, placement = null) {
   if (drawn.hazards && !placement) throw new Error('Hazard areas are not drawn in a picture without the words that belong to them.');
+  if (drawn.route && !placement) throw new Error('The route is not drawn in a picture without the words that belong to it.');
   return [
     ...(drawn.sample ? [SAMPLE_NOTE] : []),
     NOT_A_PHOTO, SNOW_NOTE,
+    ...(drawn.route ? routeNotes(placement, { dashed: drawn.dashed }) : []),
     ...(drawn.warnings ?? []),
     ...(drawn.look ? [LOOK_NOTE] : []),
     ...(drawn.hazards ? [HAZARD_NOTE, HAZARD_COLOUR, hazardCoverage(placement).count].filter(Boolean) : []),
@@ -68,7 +72,8 @@ export function captionWords({ peak, route = null, terrain, placement = null, wi
     name: peak.name,
     height: `${Math.round(peak.elevationM).toLocaleString('en-GB')} m`,
     route: withRoute && route ? String(route.name).replace(/\s*\(.*\)\s*$/, '') : null,
-    notes: requiredNotes(drawn, placement),
+    notes: requiredNotes({ ...drawn, route: withRoute }, placement),
+    routeNotes: withRoute ? routeNotes(placement, { dashed: drawn.dashed }) : [],
     credits: [
       `Terrain ${terrain.sourceKind === 'glo30' ? 'Copernicus GLO-30' : 'NASA High Mountain Asia'}, ${terrainWording(terrain).grid} grid.`,
       ...terrain.credits.map((c) => `${c.label}: ${c.text}.`),
@@ -103,16 +108,17 @@ export function layoutCaption(ctx, w, h, words) {
   const colX = wide ? Math.round(w * 0.31) : pad, colW = w - colX - pad;
 
   // The notes, side by side where they fit; a long one is broken over lines of its own.
-  ctx.font = noteFont;
+  const strongFont = noteFont.replace('600', '700'); // "not a photograph" stands first and strongest
   const gap = 34 * u, rows = [[]];
   let x = 0;
   for (const n of words.notes) {
-    const color = n === NOT_A_PHOTO || n === SNOW_NOTE ? LIGHT : AMBER;
+    const color = n === NOT_A_PHOTO || n === SNOW_NOTE || words.routeNotes?.includes(n) ? LIGHT : AMBER, font = n === NOT_A_PHOTO ? strongFont : noteFont;
+    ctx.font = font;
     for (const part of wrap(ctx, n, colW)) {
       const tw = ctx.measureText(part).width;
       if (x > 0 && x + gap + tw > colW) { rows.push([]); x = 0; }
       if (x > 0) x += gap;
-      rows.at(-1).push({ n: part, x, color });
+      rows.at(-1).push({ n: part, x, color, font });
       x += tw;
     }
   }
@@ -143,9 +149,9 @@ export function layoutCaption(ctx, w, h, words) {
     else if (items[1].x + hw + 24 * u + rw < w - pad) say(words.route, w - pad - rw, items[0].y, routeFont, SOFT);
   }
   for (const row of rows) {
-    for (const { n, x: nx, color } of row) {
+    for (const { n, x: nx, color, font } of row) {
       if (nx > 0) say('\u00b7', colX + nx - gap / 2 - 3 * u, y + 24 * u, noteFont, SOFT);
-      say(n, colX + nx, y + 24 * u, noteFont, color);
+      say(n, colX + nx, y + 24 * u, font, color);
     }
     y += noteH;
   }
@@ -269,7 +275,7 @@ export function drawSaying(c, text, alpha, { w, top, u }) {
  *   scene: what openShot().draw takes; names: options of drawNames, or null for none; saying: { text, alpha }
  */
 export function drawFrame(c, { shot, cap, words, drawn, placement, w, h, scene, withRoute = true, names = {}, saying = null }) {
-  assertSaid(words, drawn, placement);
+  assertSaid(words, { ...drawn, route: withRoute }, placement);
   shot.draw(c, { ...scene, route: withRoute, lineScale: cap.u * 1.5 });
   cap.draw(c); // under the names: its soft edge must not dim one that stands low
   if (withRoute && names) drawNames(c, shot.waypoints(), { w, h, top: cap.top, u: cap.u, ...names });
@@ -384,11 +390,13 @@ export async function recordVideo({ sizes, make, seconds, signal, onProgress = (
       rec.start(1000);
       const t0 = performance.now();
       if (slow && typeof rec.pause === 'function' && typeof track.requestFrame === 'function') {
-        const fps = 25, frames = Math.round(total * fps), step = 1000 / fps, ctx = scene.canvas.getContext('2d');
+        // The next frame shows the moment the recording has reached: a hold that ran long on a busy machine
+        // makes the video neither longer nor jerky.
+        const fps = 25, step = 1000 / fps, ctx = scene.canvas.getContext('2d');
         rec.pause();
-        for (let i = 0; i < frames && !failed; i++) {
+        for (let recorded = 0; recorded < total && !failed;) {
           check();
-          scene.draw(Math.min(seconds, i / fps));
+          scene.draw(Math.min(seconds, recorded));
           ctx.getImageData(0, 0, 1, 1); // the frame is finished before the clock runs
           rec.resume();
           const from = performance.now();
@@ -396,8 +404,9 @@ export async function recordVideo({ sizes, make, seconds, signal, onProgress = (
           await wait(step - 6);
           while (performance.now() - from < step) { /* to the millisecond: a timer alone is late by a few */ }
           rec.pause();
+          recorded += (performance.now() - from) / 1000;
           await wait(0);
-          const done = (i + 1) / frames;
+          const done = Math.min(1, recorded / total);
           onProgress({ share: done, slow: true, leftS: (performance.now() - t0) / 1000 * (1 - done) / done });
         }
         if (!failed) rec.resume();

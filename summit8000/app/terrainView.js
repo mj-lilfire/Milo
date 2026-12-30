@@ -1491,7 +1491,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     setFlight(names) { flight = names ? new Set(names) : null; requestRender(); },
     openShot,
     /** What a picture taken now would show that asks for words of its own (app/capture.js). Markers are page elements and never in one; this view draws clear weather only. */
-    drawn: () => ({ hazards: Boolean(terrainMat) && layers.hazards === true && hazardCount > 0, sample: false, look: false, warnings: [...caption.querySelectorAll('.tv__caption-fallback, .tv__caption-low')].map((n) => n.textContent) }),
+    drawn: () => ({ dashed: lineMeshes.some((m) => m.userData.dashed), hazards: Boolean(terrainMat) && layers.hazards === true && hazardCount > 0, sample: false, look: false, warnings: [...caption.querySelectorAll('.tv__caption-fallback, .tv__caption-low')].map((n) => n.textContent) }),
     /** The clear part of the picture as tangents from the camera's axis: what openShot's window takes. */
     clearWindow(more = []) {
       const tv = Math.tan(camera.fov * DEG / 2), th = tv * width / height, i = clearFrame(more).insets;

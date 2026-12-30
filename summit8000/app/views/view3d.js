@@ -419,6 +419,14 @@ function mount(host, ctx) {
     onFrame: (over) => { if (!root.classList.contains('is-flying')) view.setFurniture?.([...over, ...(fly ? [fly.bar, fly.chips] : [])]); },
   });
   disposers.push(() => float.stop());
+  // A strip of two lines or more pushes what stands over it up by as much.
+  const stripSize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+    const line = strip.querySelector('summary').getBoundingClientRect().height;
+    root.style.setProperty('--strip-h', `${line}px`);
+    root.style.setProperty('--foot', `${Math.max(52, line + 8)}px`);
+  }) : null;
+  stripSize?.observe(strip.querySelector('summary'));
+  disposers.push(() => stripSize?.disconnect());
 
   // ---------- flyover, picture, video, link ----------
   fly = createFlyover({

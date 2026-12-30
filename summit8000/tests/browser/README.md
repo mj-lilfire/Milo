@@ -78,3 +78,8 @@ that pauses, the words where the mapped line stops or breaks, pictures and video
 burned-in words read back from the saved pixels, a frame that may not save (a sandboxed iframe), less motion,
 links and their privacy, phone sizes, contrast, and the camera of the mock 3D host. `FLY_SHOTS=<folder>` keeps
 the pictures and videos it makes. It records about 20 seconds of video, which takes a minute or two without a GPU.
+
+`20-picture-notes.js` checks what a picture says about the mapped line: the words fit at full size within 46 % of
+the picture on all 15 routes in every shape, and are read back from the saved pixels for K2 and Annapurna in three
+shapes and from video frames. It also checks that Sources in the credit strip is in reach on every route at 12
+window sizes. `NOTE_SHOTS=<folder>` keeps the pictures. The pixel reader is in `burned.js`.
