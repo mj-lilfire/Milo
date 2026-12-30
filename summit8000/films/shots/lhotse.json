@@ -3,10 +3,10 @@
  "peak": "lhotse",
  "route": "lhotse-west-face",
  "summit": [
-  27.962106,
-  86.933809
+  27.962121,
+  86.933776
  ],
- "summit_m": 8498,
+ "summit_m": 8500,
  "fps": 24,
  "seconds": 40,
  "title_until": 8,

@@ -82,7 +82,15 @@
      ]
     ]
    }
-  ]
+  ],
+  "summit_fixed": {
+   "at": [
+    35.881372,
+    76.513134
+   ],
+   "m": 8607,
+   "why": "already rendered or accepted: do not move"
+  }
  },
  "manaslu": {
   "peak": "manaslu",
@@ -226,10 +234,6 @@
   "draw": [
    14.5,
    6.5
-  ],
-  "summit_at": [
-   35.81414,
-   76.56553
   ],
   "rock": 7,
   "light": "Low evening sun from the west, across the face from the left. Every rib on the west face throws a long shadow; the glacier below is already dark.",
@@ -1789,6 +1793,14 @@
   },
   "heights": {
    "c3": null
+  },
+  "summit_fixed": {
+   "at": [
+    27.988059,
+    86.925127
+   ],
+   "m": 8839,
+   "why": "already rendered or accepted: do not move"
   }
  },
  "gasherbrum-ii-b": {

@@ -1,5 +1,5 @@
 """Builds the shot and the two overlay plans for each film from one short description.   python films.py ID [ID ...]   then make_camera.py and check_text.py --fix"""
-import datetime as dt, json, os, sys
+import datetime as dt, glob, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
 import overlay as o, sun
@@ -15,10 +15,17 @@ def gap(name, width, shape, near=.5):
     for c, q in zip(name[:-1], w): x += q; g.append(x + tr / 2); x += tr
     g = np.array([.5 + width * (q / tot - .5) for q, c, e in zip(g, name, name[1:])]); return float(g[np.abs(g - near).argmin()])
 
+def node(route):
+    """the mapped OpenStreetMap summit. Never use lat/lon in data/peaks.json for this: it is only the centre of the ground tiles, up to 405 m away"""
+    for f in glob.glob(os.path.join(o.CAMPS, "*.json")):
+        d = json.load(open(f, encoding="utf-8"))["routes"].get(route)
+        if d: w = next(w for w in d["waypoints"] if w["id"] == "summit")["proposal"]; return w["lat"], w["lon"]
+    raise SystemExit(f"{route}: no mapped summit")
+
 def make(i):
     q = FILMS[i]; name = q["title"]; P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]; p = next(z for z in P if z["id"] == q["peak"]); ter = o.Terrain(q["peak"])
-    x, y = ter.local(p["lat"], p["lon"]); g = np.linspace(-.35, .35, 141); X, Y = np.meshgrid(x + g, y + g); Z = ter.at(X, Y); k = np.unravel_index(Z.argmax(), Z.shape); S = [round(ter.lat0 + Y[k] / 110.8, 6), round(ter.lon0 + X[k] / (111.32 * np.cos(np.radians(ter.lat0))), 6)]
-    if q.get("summit_at"): xx, yy = ter.local(*q["summit_at"]); S = list(q["summit_at"]); Z = np.array([float(ter.at(xx, yy))])
+    lat, lon = node(q["route"]); x, y = ter.local(lat, lon); g = np.linspace(-.35, .35, 141); X, Y = np.meshgrid(x + g, y + g); Z = ter.at(X, Y); k = np.unravel_index(Z.argmax(), Z.shape); S = [round(ter.lat0 + Y[k] / 110.8, 6), round(ter.lon0 + X[k] / (111.32 * np.cos(np.radians(ter.lat0))), 6)]
+    if q.get("summit_fixed"): S = q["summit_fixed"]["at"]; Z = np.array([q["summit_fixed"]["m"] / 1000])
     n = len(name); W = {"16x9": {2: .19}.get(n, min(.60, .068 * n)), "9x16": {2: .36}.get(n, .76)}; W.update(q.get("title_width", {})); T = q.get("seconds", 24)
     s = dict(id=i, peak=q["peak"], route=q["route"], summit=S, summit_m=round(float(Z.max()) * 1000), fps=24, seconds=T, title_until=8, nearest_rock_km=q.get("rock", 7), least_sky=.05, test_still_seconds=q["still"], cloud=q["cloud"], light=q["light"], sun_stands_for=q["when"] + " local time")
     if q.get("one_piece"): s["one_piece_from"] = q["one_piece"]

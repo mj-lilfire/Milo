@@ -80,7 +80,7 @@ Points on the map:
 | Does it follow the ridge correctly from the Northeast Col to Camp 3? | | | |
 | Is it fair to say teams now cross the face below the ridge we draw? | | | |
 
-**Sources:** OpenStreetMap point 3493062146 and node/5612192646; ExplorersWeb, https://explorersweb.com/dhaulagiri-climbing-guide/; Wikipedia, https://en.wikipedia.org/wiki/Dhaulagiri.
+**Sources:** OpenStreetMap points 3493062146 and 5612192646; ExplorersWeb, https://explorersweb.com/dhaulagiri-climbing-guide/; Wikipedia, https://en.wikipedia.org/wiki/Dhaulagiri.
 
 ## Makalu
 

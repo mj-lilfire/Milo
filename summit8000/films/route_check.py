@@ -20,7 +20,7 @@ Q = {  # route: (what is least certain, questions with a yes or no answer)
 def plain(x):
     """source lines in plain words: a guide has no use for our file names"""
     if "Tools/ridges" in x: return "crest traced by us from ground data"
-    for a, b in ((" (camp-positions/baltoro.json)", ""), ("OpenStreetMap node/", "OpenStreetMap point "), ("node/3493062146 and node/", "points 3493062146 and "), ("OpenStreetMap node", "OpenStreetMap point for the Rocky Summit"), ("OpenStreetMap summit node", "OpenStreetMap point for the summit")): x = x.replace(a, b)
+    for a, b in ((" and node/", " and "), ("node/3493062146", "points 3493062146"), (" (camp-positions/baltoro.json)", ""), ("OpenStreetMap node/", "OpenStreetMap point "), ("node/3493062146 and node/", "points 3493062146 and "), ("OpenStreetMap node", "OpenStreetMap point for the Rocky Summit"), ("OpenStreetMap summit node", "OpenStreetMap point for the summit")): x = x.replace(a, b)
     return x
 
 def picture(rid, d, out, W=900):

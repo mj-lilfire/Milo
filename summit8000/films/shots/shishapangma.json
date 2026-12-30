@@ -3,10 +3,10 @@
  "peak": "shishapangma",
  "route": "shishapangma-north",
  "summit": [
-  28.352816,
-  85.779037
+  28.352888,
+  85.779058
  ],
- "summit_m": 8020,
+ "summit_m": 8021,
  "fps": 24,
  "seconds": 40,
  "title_until": 8,

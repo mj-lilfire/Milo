@@ -1,6 +1,10 @@
 # Which summit point each film uses
 
-Checked 30 December 2026. The plan, the title and the summit label use the **highest ground in the scene** beside the published position. A dashed line that reaches the top ends there too, within 25 m. All distances are in metres.
+Checked 30 December 2026. The plan, the title and the summit label use the **highest ground in the scene** within 350 m of the mapped OpenStreetMap summit. A dashed line that reaches the top ends there too, within 25 m. All distances are in metres.
+
+The point in `data/peaks.json` is only the centre of the ground tiles. It is never used as a summit.
+
+On the steep mountains the mapped point itself can sit on a slope in our ground data, so the marker goes to the top beside it.
 
 | Mountain | Point used | To OpenStreetMap summit | To highest ground within 350 m | Why, if over 100 m |
 |---|---|---|---|---|
@@ -10,7 +14,7 @@ Checked 30 December 2026. The plan, the title and the summit label use the **hig
 | Lhotse | highest ground | 129 | 0 | The OpenStreetMap point is 56 m lower on our ground. Wikipedia's is 67 m from ours |
 | Makalu | highest ground | 157 | 0 | The OpenStreetMap point is about 220 m lower on our ground. Wikipedia's is 47 m from ours |
 | Cho Oyu (on hold) | highest ground | 366 | 0 | Broad flat summit, and Wikipedia does not match the OpenStreetMap point. To be settled before it is rendered |
-| Dhaulagiri | highest ground | 32 | 0 | Wikipedia puts it 593 m to the east-southeast, where our ground is 213 m lower. OpenStreetMap and the ground agree |
+| Dhaulagiri | highest ground | 32 | 0 | **Our highest ground supports OpenStreetMap, not Wikipedia.** The two differ by about 590 m. The ground is 8,136 m at our point, 8,123 m at the OpenStreetMap point and 7,923 m at Wikipedia's, and nothing within 1 km is higher than ours |
 | Manaslu | highest ground | 88 | 0 | Wikipedia puts it 296 m away, where our ground is 217 m lower |
 | Nanga Parbat | highest ground | 26 | 0 | |
 | Annapurna I | highest ground | 83 | 0 | |

@@ -3,10 +3,10 @@
  "peak": "broad-peak",
  "route": "broad-peak-west-face",
  "summit": [
-  35.81414,
-  76.56553
+  35.814188,
+  76.565557
  ],
- "summit_m": 8016,
+ "summit_m": 8015,
  "fps": 24,
  "seconds": 36,
  "title_until": 8,
