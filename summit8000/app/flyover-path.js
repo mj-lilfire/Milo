@@ -120,19 +120,21 @@ export function followParts(placement) {
       return best;
     };
     const near = placement.placed.map((w) => ({ w, ...nearest(w) }));
-    const passes = near.filter(({ offKm, sKm }) => {
-      // Nearest to the very end of the line means the line stops before it: it is not passed.
+    const passes = near.filter(({ w, offKm, sKm }) => {
+      // Nearest to the very end of the line means the line stops before it: it is not passed. Nor is the
+      // end of a line said to be at a place whose position nobody could source.
       const atEnd = sKm < 1e-6 || sKm > lengthKm - 1e-6;
+      if (atEnd && w.mark === 'unverified') return false;
       return offKm <= (atEnd ? FLY.sayOffKm : FLY.passKm);
     }).map(({ w, offKm, sKm }) => ({
       id: w.id, name: shortName(w.name), kind: w.kind, mark: w.mark, status: STATUS_WORDS[w.mark] ?? STATUS_WORDS.unverified,
       altMinM: w.altMinM, altMaxM: w.altMaxM, sKm, offKm,
     })).sort((a, b) => a.sKm - b.sKm);
 
-    // Where this piece starts and stops, against the nearest placed waypoint.
+    // Where this piece starts and stops, against the nearest placed waypoint that has a source.
     const tip = (p, s) => {
       let best = null;
-      for (const q of near) { const d = Math.hypot(q.w.x - p.x, q.w.y - p.y); if (!best || d < best.d) best = { d, w: q.w, s: q.sKm, off: q.offKm }; }
+      for (const q of near) { if (q.w.mark === 'unverified') continue; const d = Math.hypot(q.w.x - p.x, q.w.y - p.y); if (!best || d < best.d) best = { d, w: q.w, s: q.sKm, off: q.offKm }; }
       if (!best) return { at: 'away from any placed camp', name: null };
       const name = best.w === top ? 'the summit' : shortName(best.w.name);
       if (best.d < 0.05) return { at: `at ${name}`, name };
@@ -170,6 +172,7 @@ export function routeNotes(placement, { dashed = false } = {}) {
     for (const p of parts) if (p.gap) out.push(p.gap);
     if (!end.reachesSummit) out.push(`${end.endAt.startsWith('at ') ? `Mapped route to ${end.endAt.slice(3)} only.` : `Mapped route ends ${end.endAt}.`} Upper route not shown.`);
   }
+  if (placement?.dispute) out.push(placement.dispute);
   if (dashed) out.push('Dashed: approximate, not mapped.');
   return out;
 }

@@ -378,17 +378,20 @@ vertical check, UTF-8 for the attribution. Still wanted:
 3. The horizontal offset against GLO-30, measured by the exporter and written to the JSON.
 4. A Dhaulagiri file, and a decision on Kangchenjunga and Annapurna I if better coverage exists.
 
-Summit positions and the DEM (`coordsVerified`, `coordsBasis`, `demSummit` in
-`data/peaks.json`), as resolved on 2026-12-29:
+Summit positions and the DEM (`lat`, `lon`, `summit`, `coordsVerified`, `coordsBasis`, `demSummit`
+in `data/peaks.json`), as resolved on 2026-12-30:
 
-- `coordsVerified` is true only where the checked research set it (Broad Peak, Nanga
-  Parbat, Annapurna I). A value read on one page is recorded in `coordsBasis` and stays
-  unverified (Everest, K2, Kangchenjunga, Lhotse, Makalu). The terrain model never sets it.
-- No position is moved to a DEM high point. Cho Oyu and Manaslu have a single clear
-  high point within 1.5 km (309 m and 136 m from the stored position); it is recorded
-  in `demSummit` with its own `lat`/`lon`, and the tiles are built on the stored position.
-  Dhaulagiri, Gasherbrum I, Gasherbrum II and Shishapangma have two candidate high
-  points and carry a `coordsFlag`.
+- `lat` and `lon` are the centre of the terrain tile and the zero point of the local frame, here and
+  in Unreal. They are not the summit and are not moved: moving them means rebuilding every tile.
+- `summit` is where the summit is drawn. It comes from `data/summit-sources.json` (OpenStreetMap and
+  Wikipedia) through `tools/build_summits.mjs`, never from the terrain. To move a marker, change its
+  one `marker` line there and run the tool.
+- `coordsVerified` is true only where OpenStreetMap and Wikipedia's list of highest mountains agree
+  within 60 m, the marker stands there, and the terrain does not speak against it (its highest ground
+  within 300 m is at most 100 m away): K2, Kangchenjunga, Manaslu, Annapurna I, Gasherbrum II.
+  `coordsBasis` gives every figure, the distances and what the live terrain reads at each point.
+- "The stored position" below means `lat` and `lon`. Some peaks have two candidate high points in
+  the 30 m model and carry a `coordsFlag`.
 - `previousCoords` keeps the value a supported research correction replaced.
 - `demSummit` is the highest local maximum within 300 m of the stored position (else
   the highest within 1.5 km): its height and its distance from the stored position.

@@ -194,7 +194,14 @@
         "max": 8051,
         "typical": 8051
       },
-      "positionVerified": true,
+      "positionVerified": false,
+      "positionSource": {
+        "kind": "earlier-point",
+        "url": "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth",
+        "quote": "35°48′38″N 76°34′06″E",
+        "checkedOn": "2026-12-30",
+        "note": "The point this project already had, kept because the sources disagree on which top is the main summit. The quote is the figure in the list, 27 m from this point."
+      },
       "positionCrossCheck": {
         "kind": "osm-node",
         "osmId": "node/565159951",
@@ -220,12 +227,12 @@
         },
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM natural=peak node Broad Peak, ele=8051. Rocky Summit (node/14161806461, ele=8028) and Broad Peak Central (node/3529317125, ele=8011) are separate nodes. It may still mark the lower Rocky Summit: possible, not proved.",
         "lat": 35.8136914,
         "lon": 76.5655569,
-        "distanceM": 405,
-        "note": "Research status \"sourced\". The route position was already marked verified and is kept; this object is recorded as a cross-check only. Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. natural=peak, name:en=Broad Peak, ele=8051, v13. en.wikipedia raw text re-fetched: 35 48 49 N 76 33 55 E = 35.81361, 76.56528, with an empty coordinates_ref (uncited, arc-second precision); it may not be independent of OSM. New caution from the terrain: along the summit ridge GLO-30 shows two tops, 7968-7981 m at the OSM/Wikipedia point and 7978 m at 35.8115, 76.56674, 266 m to the south-east, with a 7941 m dip between. The Rocky Summit and the Main Summit are two tops on exactly this ridge with the Main Summit at the far (south-east) end from the col, so the OSM/Wikipedia coordinate could be marking the northern top. The grid cannot decide (3 m difference, summit under-read of 70+ m). The route file position (35.8108, 76.5683, flagged positionVerified=true) is on neither top: it is 161 m beyond the southern one on 7919 m ground. Status kept as sourced because the object is tagged as Broad Peak, but do NOT apply it over a positionVerified=true value without a third source."
+        "distanceM": 405
       },
-      "positionConflict": "The route position (35.8108, 76.5683, read on 8000ers.com) is about 405 m south-east of OpenStreetMap node/565159951 (natural=peak, ele=8051, at 35.81369, 76.56556) and of the Wikipedia coordinate (35.81361, 76.56528); those two agree within 27 m and may not be independent of each other. The 30 m terrain model shows two tops on the summit ridge and cannot say which one the mapped point marks; the route position is on neither (161 m beyond the southern top, on ground the model reads as about 7,919 m). The independent check advised against replacing a position marked verified without a third source, so the position is kept. Owner decision needed."
+      "positionCaveat": "The marker is 27 m from the point in Wikipedia’s list of highest mountains, “35°48′38″N 76°34′06″E”. The other candidate is OpenStreetMap node/565159951 and Wikipedia’s article, “35°48′49″N 76°33′55″E”, 405 m to the north-west. Our terrain does not settle it: its highest ground within 300 m reads 7,994 m at the marker, 8,016 m at the other point, and 8,032 m further north. OpenStreetMap’s point may mark the lower Rocky Summit: possible, not proved. The marker is not marked verified."
     }
   ],
   "sections": [
@@ -410,8 +417,8 @@
     "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 8 waypoints: 2 sourced, 1 sourced but inconsistent with the listed altitude, 4 derived on a mapped line, 1 not found (1 of these already marked verified and kept where they were, with the mapped object recorded as a cross-check). Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL). A review later the same day set positionVerified false on Base Camp: still sourced, but the independent check did not call the position verified (see positionCaveat).",
     "unverified-at-source: the items listed in verification.stillUnverified (operator camp-altitude bounds, the 10-14 h summit day, the day-13-14 base camp arrival, all camp-to-camp times) still come from web-search extracts of operator pages (research notes routes_pakistan.md), not from full-page reads; the other altitudes, the fore-summit time, oxygen practice, fixed rope to the col and the hazard notes were read at source on 2026-12-29",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-verified: summit lat/lon read at source on 8000ers.com (35 48 39 N, 76 34 06 E = 35.8108, 76.5683), so the summit waypoint has positionVerified true; every other waypoint stays false",
-    "summit-coords-variant: Wikipedia's list page gives latitude 35 48 38 N and its Gasherbrum massif table 35 48 35 N, both within about 120 m of the stored value; the Wikipedia Broad Peak infobox gives 35 48 49 N, 76 33 55 E, uncited and about 400 m away (as recorded in the research notes)",
+    "summit-coords-verified: [superseded 2026-12-30: describes the position before that date and rests on pages that are no longer used; see summit-marker] summit lat/lon read at source on 8000ers.com (35 48 39 N, 76 34 06 E = 35.8108, 76.5683), so the summit waypoint has positionVerified true; every other waypoint stays false",
+    "summit-coords-variant: [superseded 2026-12-30: describes the position before that date and rests on pages that are no longer used; see summit-marker] Wikipedia's list page gives latitude 35 48 38 N and its Gasherbrum massif table 35 48 35 N, both within about 120 m of the stored value; the Wikipedia Broad Peak infobox gives 35 48 49 N, 76 33 55 E, uncited and about 400 m away (as recorded in the research notes)",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
     "optional-camp: Camp 4 is optional; the summit push is quoted as 10-14 h from Camp 3 or from Camp 4, commonly descending to Camp 2 or 3 afterwards",
     "elevation-variant: main summit 8,051 m in most lists and 8,047 m in others",
@@ -425,7 +432,8 @@
     "hazards-missing: sources read describe hazards not yet encoded: a broken, changing glacier crossing of 1-2 h between Base Camp and the foot of the route (crevasses, route-finding); avalanches on the lower face when loaded; an avalanche-prone slope below the col where a party turned back in 2015; three major crevasses above 7,700 m and an icy gully in the last 50-60 m to the col",
     "totals: the only dated total read at source is 404 ascents and 21 deaths (5.2%) from 1950 to March 2012 (Jurgalski/8000ers.com via Wikipedia's Eight-thousander table). Other figures read: about 375 summits and 25 deaths (Arnette, undated); 49 deaths as of July 2026 (Wikipedia list, weakly cited). No current ascent total found.",
     "rocky-summit-8016-dropped: 8,016 m was not found for the Rocky Summit on any page read; on Wikipedia it is the elevation given for Broad Peak Central (8,011 m on 8000ers.com). Rocky Summit is 8,028 m on three pages and 8,030 m on one.",
-    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "summit-marker: The marker stands at a point this project already had (35.8108, 76.5683), 27 m from the figure in Wikipedia’s list of highest mountains. Everything was read on 30 December 2026. Sources disagree on which top is the main summit: two points 405 m apart. OpenStreetMap: node/565159951, 35.8136914, 76.5655569. Wikipedia’s article: 35°48′49″N 76°33′55″E, 27 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 35°48′38″N 76°34′06″E, 428 m from OpenStreetMap’s point and 436 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. A table in Wikipedia’s article on the Gasherbrum group: 35°48′35″N 76°34′06″E, 507 m from OpenStreetMap’s point and 512 m from the article’s. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/broad-peak.json) the ground reads 8,007 m at OpenStreetMap’s point and 7,987 m at Wikipedia’s; the highest ground within 1 km reads 8,032 m, 604 m from the first and 616 m from the second, and 71 m from Broad Peak Central, a different top. A terrain model’s highest point is evidence, not proof. In the ground built for the 3D viewer (measured there on 30 December 2026) the marker stands at 7,918 m with no real readings within 60 m; the nearest top is 7,989 m, 142 m away, from 30 m data that reads 48 to 127 m low along this ridge. The top beside OpenStreetMap’s point is 8,020 m, with 88 % real readings. The published heights are 8,051 m for the main summit and 8,028 m for Rocky Summit. OpenStreetMap names its node as the main summit (8,051 m) and maps Rocky Summit (8,028 m) and Broad Peak Central (8,011 m) as separate points. Its node may still mark the lower Rocky Summit: possible, not proved. The lat and lon of this peak are the centre of its terrain tile, 0 m from the marker, and say nothing about the summit."
   ],
   "verification": {
     "date": "2026-12-29",

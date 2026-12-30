@@ -89,7 +89,7 @@ run('peaks', async (browser) => {
     const near = await labelled(page);
     check('the four Baltoro peaks are named one by one once one is chosen', ['K2', 'Broad Peak', 'Gasherbrum I', 'Gasherbrum II'].every((n) => near.names.some((t) => new RegExp(`^${n} [\\d,]+ m$`).test(t))), near.names.join(', '));
     check('and still nothing overlaps', (await overlaps(page)).length === 0, (await overlaps(page)).join(' | '));
-    check('the card says how far the route is mapped', /Abruzzi Spur\s+partly mapped, ends 2\.7 km from the summit/.test((await page.locator('.pk-card').innerText()).replace(/\n+/g, ' ')), await page.locator('.pk-card').innerText());
+    check('the card says how far the route is mapped', /Abruzzi Spur\s+partly mapped, ends 2\.6 km from the summit/.test((await page.locator('.pk-card').innerText()).replace(/\n+/g, ' ')), await page.locator('.pk-card').innerText());
     await shot(page, '15-peaks-k2.png');
     await page.keyboard.press('Escape');
     check('Escape closes the card', await page.locator('.pk-card').isHidden());

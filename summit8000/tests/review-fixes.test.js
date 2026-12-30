@@ -183,8 +183,7 @@ test('M5: the note gives the distance from the drawn summit to the terrain\u2019
     assert.ok(summitHeightNote(p, t, top).includes(`The summit is drawn ${Math.round(high.offsetM)} m from the terrain\u2019s highest point within 300 m of it`), id);
   }
   const { p, t, pl } = placed('makalu-nw-ridge'), top = pl.waypoints.at(-1);
-  assert.match(summitHeightNote(p, t, top), /drawn 156 m from .*reads 8,243 m where it is drawn and 8,464 m at that point\. The terrain does not settle which/);
-  assert.match(top.conflict, /30 m model \(Copernicus GLO-30\).*finer grid.*8,464 m, is about 156 m away.*Which of the two places is the true summit is not settled/);
+  assert.match(summitHeightNote(p, t, top), /drawn 49 m from .*reads 8,442 m where it is drawn and 8,464 m at that point\. Labels .*OpenStreetMap, puts the summit 196 m away, so this position is not marked verified/);
   assert.doesNotMatch(JSON.stringify(routes['makalu-nw-ridge']), /coincides with/);
 });
 

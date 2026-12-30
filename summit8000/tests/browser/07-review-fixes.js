@@ -350,6 +350,20 @@ run('review fixes', async (browser) => {
     check('K2 / Live: the unopened caption says the line is mapped and gives sourced, unverified and not placed counts; Camp 3 is not drawn; nothing straight is drawn',
       !k2.open && /Route mapped, \u00a9 OpenStreetMap/.test(k2.shown) && /Positions 3 sourced, 2 unverified, 2 not placed/.test(k2.shown) && /Route line mapped in OpenStreetMap/.test(k2.caption) && /Waypoint positions: 3 sourced \u00b7 2 unverified \(dashed ring\) \u00b7 2 not placed/.test(k2.caption) && k2.ring
         && k2.marks.c4 === 'unverified' && !('c3' in k2.marks) && !('bc' in k2.marks) && k2.line === 'mapped' && k2.links === '0' && k2.labels.length === 0, JSON.stringify(k2.marks));
+    await selectRoute(page, 'gasherbrum-i', 'gasherbrum-i-japanese-couloir');
+    await settle(page, 600);
+    const g1 = await seen(), low = /Terrain model is low at the summit: 8,012 m, listed 8,080 m/;
+    check('Gasherbrum I / Live: the caption says in view that the terrain model is low at the summit, with both heights, and the list says why it is drawn',
+      low.test(g1.shown) && low.test(g1.caption) && g1.list.some((t) => /^Summit .*position sourced .*; drawn from its cited position although the terrain model is low at this point \(terrain 8,012 m, listed 8,068\u20138,080 m\)/.test(t)), g1.list.at(-1));
+    await selectRoute(page, 'broad-peak', 'broad-peak-west-face');
+    for (const view of ['live', 'hazards', 'view3d']) {
+      await goView(page, view);
+      await settle(page, 600);
+      const said = await page.evaluate(() => { const e = document.querySelector('#view .tv-wp[data-wp="summit"]'); return { label: e.textContent, name: e.getAttribute('aria-label'), page: document.querySelector('#view').textContent }; });
+      const words = 'Sources disagree on which top is the main summit: two points 405 m apart.';
+      check(`Broad Peak / ${view}: the summit\u2019s label, its name and the page say that the sources disagree`, /one of two points, 405 m apart/.test(said.label) && said.name.includes(words) && said.page.includes(words.slice(0, -1)), said.name);
+    }
+    await goView(page, 'live');
     await selectRoute(page, 'makalu', 'makalu-nw-ridge');
     for (const view of ['live', 'hazards', 'view3d', 'replay']) {
       await goView(page, view);
@@ -358,10 +372,8 @@ run('review fixes', async (browser) => {
       const mk = await seen();
       check(`Makalu / ${view}: the summit is drawn, no line is drawn, and the words say there is no mapped line`,
         'summit' in mk.marks && mk.line === 'none' && mk.links === '0' && /No mapped line for this route/.test(await page.locator('#view').innerText()), JSON.stringify(mk.marks));
-      if (view === 'live') {
-        check('Makalu / Live: the caption says in view that the terrain model is low at the summit, with both heights, and the list says why it is drawn',
-          /Terrain model is low at the summit: 8,243 m, listed 8,485 m/.test(mk.shown) && /Terrain model is low at the summit: 8,243 m, listed 8,485 m/.test(mk.caption) && mk.list.some((t) => /^Summit .*position sourced .*; drawn from its cited position although the terrain model is low at this point \(terrain 8,243 m, listed 8,485 m\)/.test(t)), mk.list.at(-1));
-      }
+      if (view === 'live') check('Makalu / Live: the list names the page the summit was read on and how far away the other source puts it',
+        !/Terrain model is low/.test(mk.shown) && mk.list.some((t) => /^Summit .*position sourced\. Source: the page en\.wikipedia\.org\/wiki\/Makalu.*OpenStreetMap, puts the summit 196 m away, so this position is not marked verified/.test(t)), mk.list.at(-1));
     }
     await goView(page, 'plan');
     await page.locator('button', { hasText: /^Simulate this plan/ }).first().click();

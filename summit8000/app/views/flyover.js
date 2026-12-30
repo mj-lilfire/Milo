@@ -9,6 +9,7 @@ import { followParts, followPath, circlePath, easeAlong, timeAlong, aim, approac
 import { createHostFlight, posesOf, flightProblem, wayAt, FLIGHT, HOST_WORDS } from '../flight.js';
 import * as C from '../capture.js';
 import * as G from '../gpx.js';
+import { summitKm } from '../../core/routes.js';
 import { shareHash, shortHash, SHORT_LOSES, placeOf, SAVE_BLOCKED, SAVE_UNSURE } from '../share.js';
 
 const SPEEDS = [0.5, 1, 2];
@@ -91,7 +92,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     const over = [...document.querySelectorAll('.topbar > .glass'), root.querySelector('.strip'), bar, panel].filter(seen).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
     frameNow = { insets: freeFrame(b, over, { minShare: 0.2 }), aspect: b.width / b.height, fovDeg: fovDeg() };
   }
-  const summitPoint = () => { const w = s.placement.waypoints.at(-1); return w?.placed ? { x: w.x, y: w.y, altM: w.altM } : { x: 0, y: 0, altM: peak.elevationM }; };
+  const summitPoint = () => { const w = s.placement.waypoints.at(-1); return w?.placed ? { x: w.x, y: w.y, altM: w.altM } : { ...summitKm(peak), altM: peak.elevationM }; };
   function pathFor(mode, part, closer, fromDeg) {
     return mode === 'follow' ? followPath(s.parts[part], s.ground, { closer }) : circlePath(summitPoint(), s.ground, { closer, fromDeg });
   }

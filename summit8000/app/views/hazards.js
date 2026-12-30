@@ -7,6 +7,7 @@
 import { el, svg, clear, fill, limitsDetails, waypointStatusList, fmtNum, fmtRange } from '../ui.js';
 import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import { shiftIntoClear } from '../camera.js';
+import { fromSummitText } from './view3d-logic.js';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionMidpoint, sectionPose, corridorPoints, classesOf, overlayCells,
@@ -819,7 +820,7 @@ function onPick(hit) {
     const pw = s.placement.waypoints.find((p) => p.id === hit.id);
     inspect({ xKm: hit.xKm, yKm: hit.yKm, title: `At ${shortName(w?.name ?? hit.id)}`, status: pw ? `Camp mark: ${s.core.routes.waypointStatusText(pw)}` : 'Listed position' });
   } else if (hit.type === 'terrain') {
-    inspect({ xKm: hit.xKm, yKm: hit.yKm, title: `At ${fmtNum(hit.xKm, 2)} km east, ${fmtNum(hit.yKm, 2)} km north of the summit position` });
+    inspect({ xKm: hit.xKm, yKm: hit.yKm, title: `At ${fromSummitText(hit.xKm, hit.yKm, s.core.routes.summitKm(s.peak))}` });
   }
 }
 

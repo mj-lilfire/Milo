@@ -228,7 +228,7 @@ function fitShifted(hItems, vItems, th, tv) {
  * Without insets the route is centred and kept inside OPENING.fill of the picture.
  * sky prefers a level enough view that sky shows above the summit; keepInside prefers one that does
  * not show where the terrain model ends (showsEdge). legs: the waypoints alone, when poly holds the mapped line too.
- * Without waypoints it looks at the origin (the summit) from the south-west.
+ * Without waypoints it looks at the centre of the terrain tile, near the summit, from the south-west.
  */
 export function openingCamera(poly, terrain = null, { aspect = 1.5, fovDeg = OPENING.fovDeg, insets = null, waypointPad = null, sky = false, keepInside = false, legs = null } = {}) {
   const pts = routePoints(poly, terrain);

@@ -107,9 +107,10 @@ test('import: a track that is somewhere else is said to be, with the peak it is 
   assert.ok(!alps.shown && !alps.segments.length);
   assert.match(alps.said.join(' '), /^This track is not at Manaslu: its nearest point is [67],\d{3} km from the summit, so it is not drawn\.$/);
   assert.match(at([[27.98, 86.92], [27.99, 86.93]]).said.join(' '), /not at Manaslu.*It comes within .* of (Everest|Lhotse)\. Open that peak/);
+  // The first point is the centre of the terrain tile, which is not the summit: 32 m from it.
   const near = at([[peak.lat, peak.lon], [peak.lat + 0.01, peak.lon], [peak.lat + 1, peak.lon], [peak.lat + 0.02, peak.lon], [peak.lat + 0.03, peak.lon]]);
   assert.ok(near.shown && near.segments.length === 2, 'not drawn across the stretch outside');
-  assert.match(near.said.join(' '), /nearest point is 0 m from the summit\. 20 % of it lies outside/);
+  assert.match(near.said.join(' '), /nearest point is 30 m from the summit\. 20 % of it lies outside/);
   const long = at(Array.from({ length: 50000 }, (_, i) => [peak.lat + Math.sin(i / 900) * 0.02, peak.lon + i / 1e6]));
   assert.ok(long.segments.flat().length <= G.GPX_LIMITS.drawn + 2);
   assert.match(long.said.join(' '), /one point in 13 of 50,000/);

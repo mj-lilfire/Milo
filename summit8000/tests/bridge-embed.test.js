@@ -172,7 +172,7 @@ test('scene payloads for every route pass the bridge\'s own validation unchanged
     assert.equal(cleanM.payload.markers.filter((k) => k.selected).map((k) => k.id).join(), cleanM.payload.markers.some((k) => k.id === 'lead') ? 'lead' : '');
     for (const k of cleanM.payload.markers) assert.match(k.fixTime, /Z$/);
   }
-  // Without terrain nothing can be checked: only verified waypoints and the mapped line go out.
+  // Without terrain nothing can be checked: only verified waypoints, the cited summit and the mapped line go out.
   const k2 = routeScene(routes['k2-abruzzi'], peakOf(routes['k2-abruzzi']));
   assert.equal(k2.placementChecked, false);
   assert.deepEqual(k2.waypoints.map((w) => [w.id, w.position]), [['summit', 'verified']]);
@@ -223,7 +223,7 @@ test('what the 3D host is told on K2, Makalu, Manaslu and Everest: placed marks,
   assert.ok(Math.max(...k2.polyline.map((p) => p[2])) < 6200);
 
   const makalu = sent('makalu-nw-ridge');
-  // The summit: a cited position, not verified, drawn although the terrain model is low there.
+  // The summit: a cited position, not verified, its sources differ.
   assert.deepEqual(makalu.marks, { bc: S, summit: E });
   assert.equal(makalu.waypoints.at(-1).position, 'unverified');
   assert.deepEqual([makalu.linePlaced, makalu.basis, makalu.lines, makalu.polyline], [false, 'No mapped line for this route', [], []]);
@@ -234,7 +234,7 @@ test('what the 3D host is told on K2, Makalu, Manaslu and Everest: placed marks,
 
   const everest = sent('everest-south-col');
   assert.equal(everest.waypoints.length, 9);
-  for (const [id, m] of Object.entries(everest.marks)) assert.deepEqual(m, id === 'bc' ? E : S, id);
+  for (const [id, m] of Object.entries(everest.marks)) assert.deepEqual(m, id === 'bc' || id === 'summit' ? E : S, id);
   assert.deepEqual([everest.linePlaced, everest.basis], [true, osm]);
 });
 

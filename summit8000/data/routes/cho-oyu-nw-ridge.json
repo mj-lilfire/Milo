@@ -70,15 +70,21 @@
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 28.0967465,
-      "lon": 86.659634,
+      "lat": 28.09417,
+      "lon": 86.66083,
       "altM": {
         "min": 8188,
         "max": 8188,
         "typical": 8188
       },
-      "positionVerified": true,
+      "positionVerified": false,
       "positionSource": {
+        "kind": "wikipedia-infobox",
+        "url": "https://en.wikipedia.org/wiki/Cho_Oyu",
+        "quote": "28°05′39″N 86°39′39″E",
+        "checkedOn": "2026-12-30"
+      },
+      "positionCrossCheck": {
         "kind": "osm-node",
         "osmId": "node/288180659",
         "url": "https://www.openstreetmap.org/node/288180659",
@@ -94,8 +100,12 @@
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
         "note": "Summit peak node (tag ele=8201). Cho Oyu has a wide summit plateau; the grid maximum (8153 m at 28.09694,86.66028) is about 65 m east of this node. osmTags is a subset of the tags on the object.",
-        "uncertaintyM": 150
-      }
+        "uncertaintyM": 150,
+        "lat": 28.0967465,
+        "lon": 86.659634,
+        "distanceM": 309
+      },
+      "positionCaveat": "Another source, OpenStreetMap, puts the summit 309 m away, so this position is not marked verified."
     }
   ],
   "sections": [
@@ -230,7 +240,8 @@
     "not-included: the Nepal-side SSW ridge (first summited June 2024, far more technical) has no sourced camp list and is not in this dataset",
     "two-camp practice: most commercial teams in 2018-2025 placed two high camps and went to the summit from Camp 2 (7,100-7,200 m), skipping Camp 3; three-camp ascents still occur (2014, 2016, 2023). The Camp 3 stage in this file is optional, and summit-day figures are from Camp 2",
     "round-trip-basis: the only round trips read at source are Camp 2 to Camp 2, 11-13 h (three Himalayan Database expedition records, 2016, 2018 and 2024, on oxygen in good conditions; one was slowed by a sick member). No Camp 3 to summit to Camp 3 round trip was found. summitDay.hoursRoundTrip is left null: the field does not say which camp it starts from, and the simulator reads it as starting from the highest camp in this file, Camp 3",
-    "accident-pattern: Himalayan Database records 52 deaths on Cho Oyu on all routes to autumn 2025 (42 members, 10 hired) against 4,302 ascents; none after 29 April 2019. By cause: fall 15, AMS 11, other illness 10, avalanche 9, exhaustion 2, crevasse 2, unknown 2, falling rock or ice 1. Twelve of the 15 falls and 13 of all deaths were at 7,000 m and 7,500 m or above respectively; 10 died after summiting. Cause and altitude counts are computed from the Peak Deaths Report, which does not give the route"
+    "accident-pattern: Himalayan Database records 52 deaths on Cho Oyu on all routes to autumn 2025 (42 members, 10 hired) against 4,302 ascents; none after 29 April 2019. By cause: fall 15, AMS 11, other illness 10, avalanche 9, exhaustion 2, crevasse 2, unknown 2, falling rock or ice 1. Twelve of the 15 falls and 13 of all deaths were at 7,000 m and 7,500 m or above respectively; 10 died after summiting. Cause and altitude counts are computed from the Peak Deaths Report, which does not give the route",
+    "summit-marker: The marker stands at the point in the infobox of Wikipedia’s article (28°05′39″N 86°39′39″E). Everything was read on 30 December 2026. OpenStreetMap: node/288180659, 28.0967465, 86.659634. Wikipedia’s article: 28°05′39″N 86°39′39″E, 309 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°05′39″N 86°39′39″E, 309 m from OpenStreetMap’s point and 0 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/cho-oyu.json) the ground reads 8,147 m at OpenStreetMap’s point and 8,185 m at Wikipedia’s; the highest ground within 1 km reads 8,188 m, 364 m from the first and 59 m from the second. A terrain model’s highest point is evidence, not proof. In the ground built for the 3D viewer, which has 8 m readings here, the highest point is 60 m from Wikipedia’s point (measured there on 30 December 2026). The lat and lon of this peak are the centre of its terrain tile, 4 m from the marker, and say nothing about the summit."
   ],
   "verification": {
     "date": "2026-12-29",
