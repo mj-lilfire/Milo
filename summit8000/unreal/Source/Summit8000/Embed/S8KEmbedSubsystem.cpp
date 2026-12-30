@@ -118,6 +118,8 @@ void US8KEmbedSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 	bWanted = FParse::Param(FCommandLine::Get(), TEXT("S8KEmbed"));
 
+	TestStep = FParse::Param(FCommandLine::Get(), TEXT("S8KEmbedSelfTest")) ? 0 : -1;
+
 	Protocol.NowMs = []() { return (FDateTime::UtcNow() - FDateTime(1970, 1, 1)).GetTicks() / ETimespan::TicksPerMillisecond; };
 	Protocol.OnSend = [this](const FString& Text) { SendToPanels(Text, INDEX_NONE); };
 	Protocol.OnRelay = [this](const FString& Text, int32 From) { SendToPanels(Text, From); };
@@ -498,6 +500,7 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 	UpdateSight();
 	UpdatePick(Now);
 	UpdateCamera(Now);
+	UpdateSelfTest(Now);
 	return true;
 }
 
@@ -1123,11 +1126,22 @@ void US8KEmbedSubsystem::UpdatePick(double Now)
 		return;
 	}
 
+	PickAt(PressAt);
+}
+
+bool US8KEmbedSubsystem::PickAt(const FVector2D& Pixel)
+{
+	APlayerController* Player = GetPlayer();
+	UWorld* World = LastWorld.Get();
+	if (!Player || !World)
+	{
+		return false;
+	}
 	FVector Start;
 	FVector Direction;
-	if (!Player->DeprojectScreenPositionToWorld((float)PressAt.X, (float)PressAt.Y, Start, Direction))
+	if (!Player->DeprojectScreenPositionToWorld((float)Pixel.X, (float)Pixel.Y, Start, Direction))
 	{
-		return;
+		return false;
 	}
 	const FCollisionQueryParams Query = TerrainQuery();
 	FHitResult Hit;
@@ -1135,12 +1149,12 @@ void US8KEmbedSubsystem::UpdatePick(double Now)
 	if (!World->LineTraceSingleByChannel(Hit, Start, Start + Direction * 20000000.0, ECC_Visibility, Query))
 	{
 		ShowNotice(TEXT("No built terrain there. The far mountains are scenery and cannot be picked."));
-		return;
+		return false;
 	}
 	if (!FindGround(Hit.ImpactPoint.X, Hit.ImpactPoint.Y, GroundZ) || FMath::Abs(GroundZ - Hit.ImpactPoint.Z) > 10000.0)
 	{
 		ShowNotice(TEXT("That is background scenery, not the built terrain, so it cannot be picked."));
-		return;
+		return false;
 	}
 	const double XKm = Hit.ImpactPoint.X / 100000.0 - OffsetKm.X;
 	const double YKm = -Hit.ImpactPoint.Y / 100000.0 - OffsetKm.Y;
@@ -1151,6 +1165,7 @@ void US8KEmbedSubsystem::UpdatePick(double Now)
 	Payload->SetNumberField(TEXT("button"), 0);
 	Protocol.Post(TEXT("pick"), Payload);
 	ShowNotice(FString::Printf(TEXT("Picked %.2f km east, %.2f km north, %d m on this viewer's terrain."), XKm, YKm, FMath::RoundToInt32(AltM)));
+	return true;
 }
 
 void US8KEmbedSubsystem::ApplyCamera()
@@ -1228,4 +1243,180 @@ void US8KEmbedSubsystem::UpdateCamera(double Now)
 	Camera->SetArrayField(TEXT("targetKm"), S8KEmbedPrivate::MakePair(Target.X / 100000.0 - OffsetKm.X, -Target.Y / 100000.0 - OffsetKm.Y));
 	Camera->SetNumberField(TEXT("targetAltM"), Target.Z / 100.0);
 	Protocol.SendCameraChanged(Camera, bMoved);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Self-test: does what a user would do, one step at a time, and writes the results to the log
+
+void US8KEmbedSubsystem::UpdateSelfTest(double Now)
+{
+	if (TestStep < 0)
+	{
+		return;
+	}
+	UWorld* World = LastWorld.Get();
+	const AS8KSkyController* Sky = nullptr;
+	for (TActorIterator<AS8KSkyController> It(World); It; ++It)
+	{
+		Sky = *It;
+		break;
+	}
+	auto Report = [this](const TCHAR* What, bool bPass)
+	{
+		TestFailures += bPass ? 0 : 1;
+		UE_LOG(LogS8KEmbed, Display, TEXT("SELF TEST %s: %s"), bPass ? TEXT("PASS") : TEXT("FAIL"), What);
+	};
+	auto ChoosePeak = [this](const TCHAR* PeakId)
+	{
+		// The page's own list, changed as a user would change it.
+		const FString Script = FString::Printf(TEXT("{const s=document.getElementById('peak-select');if(s){s.value='%s';s.dispatchEvent(new Event('change',{bubbles:true}));}}"), PeakId);
+		for (const FPanel& Panel : Panels)
+		{
+			Panel.Browser->ExecuteJavascript(Script);
+		}
+	};
+	const bool bLive = Protocol.HasLivePage(Now);
+	const bool bRoute = NotPlacedCount > 0 || Waypoints.Num() > 0;
+	if (TestDeadline == 0.0)
+	{
+		TestDeadline = Now + 60.0;
+	}
+	const bool bLate = Now > TestDeadline;
+
+	switch (TestStep)
+	{
+	case 0:
+	{
+		FDateTime Clock;
+		const bool bReady = bLive && bRoute && FDateTime::ParseIso8601(*StateText(TEXT("now")), Clock);
+		if (!bReady && !bLate)
+		{
+			return;
+		}
+		Report(TEXT("a panel is connected and has sent its clock and route"), bReady);
+		if (!bReady)
+		{
+			TestStep = -1;
+			return;
+		}
+		// The new time goes to the panels; they work out the sun and send it back.
+		TestSunBefore = Sky ? Sky->SunElevationDeg : 0.0f;
+		Protocol.SetLocalState(TEXT("now"), MakeShared<FJsonValueString>((Clock + FTimespan(3, 0, 0)).ToIso8601()), true);
+		break;
+	}
+	case 1:
+	{
+		const bool bMoved = Sky && FMath::Abs(Sky->SunElevationDeg - TestSunBefore) > 1.0f;
+		if (!bMoved && !bLate)
+		{
+			return;
+		}
+		UE_LOG(LogS8KEmbed, Display, TEXT("Sun height %.1f before, %.1f after moving the clock 3 hours"), TestSunBefore, Sky ? Sky->SunElevationDeg : 0.0f);
+		Report(TEXT("moving the clock moves the sun"), bMoved);
+
+		FVector2D Window(1.0, 1.0);
+		GetGameInstance()->GetGameViewportClient()->GetViewportSize(Window);
+		bool bPicked = false;
+		for (const double Down : { 0.5, 0.65, 0.8, 0.9 })
+		{
+			bPicked = bPicked || PickAt(FVector2D((ViewOrigin.X + ViewSize.X * 0.5) * Window.X, (ViewOrigin.Y + ViewSize.Y * Down) * Window.Y));
+		}
+		Report(TEXT("a pick finds the ground and is sent"), bPicked);
+		ChoosePeak(TEXT("k2"));
+		break;
+	}
+	case 2:
+	{
+		const bool bDone = CurrentLevel == TEXT("K2") && bLive && bRoute && ShownPeakId == TEXT("k2");
+		if (!bDone && !bLate)
+		{
+			return;
+		}
+		Report(TEXT("choosing K2 in the panel opens its level, and the panels reconnect"), bDone);
+		ChoosePeak(TEXT("lhotse"));
+		break;
+	}
+	case 3:
+	{
+		const bool bDone = CurrentLevel == TEXT("Everest") && bLive && bRoute && ShownPeakId == TEXT("lhotse");
+		if (!bDone && !bLate)
+		{
+			return;
+		}
+		Report(TEXT("choosing Lhotse opens the Everest level"), bDone);
+		// The web tool may not mark any point as placed yet, so draw them all for this one check.
+		CVarS8KEmbedDrawUnplaced->Set(1, ECVF_SetByConsole);
+		ChoosePeak(TEXT("everest"));
+		break;
+	}
+	case 4:
+	{
+		const bool bArrived = ShownPeakId == TEXT("everest") && RouteLine.Num() > 0 && Waypoints.Num() > 0 && DrapeRetries == 0;
+		if (!bArrived && !bLate)
+		{
+			return;
+		}
+		int32 Total = 0;
+		int32 OnGround = 0;
+		int32 InSight = 0;
+		for (const TArray<FS8KMapPoint>* List : { &RouteLine, &Waypoints })
+		{
+			for (const FS8KMapPoint& Point : *List)
+			{
+				++Total;
+				OnGround += Point.bOnGround ? 1 : 0;
+				InSight += Point.bInSight ? 1 : 0;
+			}
+		}
+		UE_LOG(LogS8KEmbed, Display, TEXT("Route points: %d, on the ground %d, in sight %d"), Total, OnGround, InSight);
+		Report(TEXT("every route point finds the ground"), bArrived && OnGround == Total);
+		FRotator Look;
+		GetPlayer()->GetPlayerViewPoint(TestStart, Look);
+		TestBegan = Now;
+		break;
+	}
+	case 5:
+	{
+		// Straight up, so that no slope can be in the way.
+		APawn* Pawn = GetPlayer()->GetPawn();
+		if (Pawn && Now - TestBegan < 2.0)
+		{
+			Pawn->AddMovementInput(FVector(0.0, 0.0, 1.0), 1.0f);
+			return;
+		}
+		FVector Eye;
+		FRotator Look;
+		GetPlayer()->GetPlayerViewPoint(Eye, Look);
+		UE_LOG(LogS8KEmbed, Display, TEXT("Flew %.0f m in 2 seconds"), FVector::Dist(Eye, TestStart) / 100.0);
+		Report(TEXT("the camera flies with the panels open (movement only, not the keys)"), FVector::Dist(Eye, TestStart) > 10000.0);
+		TestBegan = Now;
+		TestLastFrame = Now;
+		TestWorstFrame = 0.0;
+		TestFrames = 0;
+		break;
+	}
+	case 6:
+	{
+		++TestFrames;
+		TestWorstFrame = FMath::Max(TestWorstFrame, Now - TestLastFrame);
+		TestLastFrame = Now;
+		if (Now - TestBegan < 10.0)
+		{
+			return;
+		}
+		// A measurement, not a pass or a fail.
+		UE_LOG(LogS8KEmbed, Display, TEXT("Frame rate with the panels open: %.1f a second on average, slowest frame %.0f ms"),
+			TestFrames / (Now - TestBegan), TestWorstFrame * 1000.0);
+		CVarS8KEmbedDrawUnplaced->Set(0, ECVF_SetByConsole);
+		ReloadPanels();   // brings the route back under the normal rule
+		UE_LOG(LogS8KEmbed, Display, TEXT("SELF TEST finished, %d failed"), TestFailures);
+		TestStep = -1;
+		return;
+	}
+	default:
+		TestStep = -1;
+		return;
+	}
+	++TestStep;
+	TestDeadline = Now + 240.0;   // a level can take minutes to load the first time
 }
