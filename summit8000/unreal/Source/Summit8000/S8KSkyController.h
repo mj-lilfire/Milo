@@ -113,6 +113,9 @@ public:
 	virtual void OnConstruction(const FTransform& Transform) override;
 
 private:
+	/** The running app's own opening cloud and haze, whatever a film job last saved in the level. */
+	void UseAppSky();
+
 	/** Faint light from above, only when the sun is well down, so the ground can be seen at night. Not moonlight. */
 	UPROPERTY(Transient)
 	TObjectPtr<class UDirectionalLightComponent> NightLight;

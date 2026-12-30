@@ -51,7 +51,7 @@ def main(log):
         if s8k_clouds.layers():      # the cloud layer has to span every placed bank
             lo, hi = min(l["base"] for l in s8k_clouds.layers()) / 1000.0, max(l["top"] for l in s8k_clouds.layers()) / 1000.0
             if s8k_clouds.plume():
-                hi = max(hi, sz / 1000.0 + 0.6)
+                hi = max(hi, (s8k_clouds.film_summit() or (0, 0, sz))[2] / 1000.0 + 0.6)
             if ctl.get_editor_property("cloud_amount") > 0.02:
                 b0 = ctl.get_editor_property("cloud_base_km")
                 assert abs(b0 - lo) < 1e-3 and abs(ctl.get_editor_property("cloud_depth_km") - (hi - lo)) < 1e-3, "use S8K_CLOUD_LOOK=Clear with placed banks"
