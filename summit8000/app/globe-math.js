@@ -82,6 +82,30 @@ export function slide(pose, rightKm, forwardKm) {
   return { ...pose, lat, lon: wrap180(pose.lon + e / (111.2 * Math.max(0.1, Math.cos(lat * DEG)))) };
 }
 
+/** Where a position on the ground falls in a picture whose middle has been moved to that of the free part, clear. */
+export function toPicture(pose, lat, lon, { width, height, clear }) {
+  const c = cameraAt(pose), p = unitAt(lat, lon).map((v, i) => v * EARTH_R - c.position[i]);
+  const f = c.target.map((v, i) => v - c.position[i]), fl = Math.hypot(...f), fwd = f.map((v) => v / fl), up = c.up;
+  const right = [fwd[1] * up[2] - fwd[2] * up[1], fwd[2] * up[0] - fwd[0] * up[2], fwd[0] * up[1] - fwd[1] * up[0]];
+  const dot = (a) => p[0] * a[0] + p[1] * a[1] + p[2] * a[2], k = height / 2 / Math.tan(VIEW.fovDeg * DEG / 2) / dot(fwd);
+  return [(clear.l + clear.r) / 2 + dot(right) * k, (clear.t + clear.b) / 2 - dot(up) * k];
+}
+
+/** The pose, looking in the direction of from, whose points fill box: as large as fits, and in its middle. */
+export function fitPose(from, points, { width, height, clear, box }) {
+  let pose = { ...from };
+  for (let n = 0; n < 24; n++) {
+    const at = points.map((p) => toPicture(pose, p.lat, p.lon, { width, height, clear }));
+    const xs = at.map((a) => a[0]), ys = at.map((a) => a[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const km = 2 * pose.distKm * Math.tan(VIEW.fovDeg * DEG / 2) / height;
+    pose = slide(pose, ((x0 + x1) / 2 - (box.l + box.r) / 2) * km, ((box.t + box.b) / 2 - (y0 + y1) / 2) * km / Math.sin(pose.pitchDeg * DEG));
+    const over = Math.max((x1 - x0) / Math.max(40, box.r - box.l), (y1 - y0) / Math.max(40, box.b - box.t));
+    pose.distKm = clamp(pose.distKm * over ** 0.8, 1200, 7000);
+  }
+  return pose;
+}
+
 // ---------- labels ----------
 
 const hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];

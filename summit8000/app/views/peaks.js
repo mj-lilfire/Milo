@@ -59,6 +59,8 @@ function buildList() {
     e.preventDefault();
     if (to < 0) search.focus(); else all[Math.min(to, all.length - 1)].focus();
   });
+  list.addEventListener('pointerover', (e) => s?.globe?.hover(e.target.closest('.pk-row')?.dataset.id ?? null));
+  list.addEventListener('pointerleave', () => s?.globe?.hover(null));
   // One stop for the Tab key, however long the list is.
   list.addEventListener('focusin', (e) => { for (const b of list.querySelectorAll('.pk-row[tabindex="0"]')) b.tabIndex = -1; if (e.target.classList.contains('pk-row')) e.target.tabIndex = 0; });
   return { search, range, count, list, more, find, well };
@@ -193,7 +195,7 @@ function buildStrip() {
   const notes = el('div', { class: 'pk-notes' });
   strip.querySelector('.strip__panel').prepend(notes);
   const say = (credits) => fill(notes, [
-    ...(s?.globe ? ['The relief is drawn taller than it is so that it shows from this far away, by about 5 times over the whole region and less close up. Pale ground is ground above about 5,500 m, not observed snow. The Live view is at true vertical scale.', 'No borders are drawn. Where a peak stands on a border, both countries are named.'] : []),
+    ...(s?.globe ? ['The relief is drawn taller than it is so that it shows from this far away, by about 5 times over the whole region and less close up. Pale ground is ground above about 5,500 m, not observed snow. The colours of the ground are drawn from height and steepness, and the light is a low morning sun from the east; it is not a photograph. The Live view is at true vertical scale.', 'No borders are drawn. Where a peak stands on a border, both countries are named.'] : []),
     ...[...credits, ...(data.index.credits ?? [])].map((c) => `${c.label}: ${c.text}.`),
   ].map((t) => el('p', {}, t)));
   say([]);

@@ -5,7 +5,7 @@
 
 import * as THREE from '../../vendor/three-0.160.1.module.min.js';
 import { webglAvailable } from './webgl.js';
-import { EARTH_R, VIEW, clamp, smooth, unitAt, cameraAt, heightFactor, mixPose, overHorizon, slide, layoutLabels } from './globe-math.js';
+import { EARTH_R, VIEW, clamp, smooth, unitAt, cameraAt, heightFactor, mixPose, overHorizon, slide, fitPose, layoutLabels } from './globe-math.js';
 import { el, svg } from './ui.js';
 
 const DEG = Math.PI / 180;
@@ -19,14 +19,28 @@ const COMMON = /* glsl */`
 precision highp float;
 uniform vec3 uCam; uniform vec3 uSun; uniform float uHaze;
 const float R = ${EARTH_R.toFixed(3)};
-// Light and air shared by the sphere and the relief: darker away from the light, paler towards the edge.
+// Colours are worked out as amounts of light and turned into screen values at the end, as a camera would.
+const vec3 SUNLIGHT = vec3(1.00, 0.86, 0.68) * 3.1, SKYLIGHT = vec3(0.30, 0.45, 0.74) * 0.34, AIR = vec3(0.20, 0.42, 0.80);
 vec3 finish(vec3 col, vec3 n, vec3 pos) {
-  vec3 v = normalize(uCam - pos);
-  float day = smoothstep(-0.35, 0.75, dot(n, uSun));
-  col *= 0.34 + 0.78 * day;
-  float rim = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.2);
-  col = mix(col, vec3(0.34, 0.47, 0.62) * (0.35 + 0.65 * day), rim * 0.72);
-  return mix(col, vec3(0.60, 0.69, 0.79), uHaze);
+  vec3 v = uCam - pos; float far = length(v); v /= far;
+  float day = smoothstep(-0.45, 0.55, dot(n, uSun));
+  col *= 0.22 + 0.78 * day;
+  // Blue air: thicker with distance, thickest where the ground turns away at the edge.
+  float rim = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.2);
+  float air = 1.0 - (1.0 - 0.92 * rim) * exp(-max(far - 2.2, 0.0) * 0.030);
+  col = mix(col, AIR * (0.25 + 0.75 * day), air);
+  // A photograph's curve: deep shadows, bright snow that does not burn out.
+  col *= 1.25;
+  col = clamp((col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14), 0.0, 1.0);
+  col = pow(col, vec3(1.0 / 2.2));
+  return mix(col, vec3(0.60, 0.70, 0.82), uHaze);
+}
+// Bare ground by height and steepness: olive plains, green slopes, sand-coloured basins, brown high ground.
+vec3 groundColour(float h, float steep) {
+  vec3 low = mix(vec3(0.047, 0.043, 0.024), vec3(0.140, 0.098, 0.055), smoothstep(0.25, 0.9, h) * (1.0 - smoothstep(0.03, 0.16, steep)));
+  low = mix(low, vec3(0.028, 0.034, 0.018), smoothstep(0.05, 0.22, steep) * (1.0 - smoothstep(2.2, 3.4, h)));
+  vec3 high = mix(vec3(0.090, 0.057, 0.033), vec3(0.150, 0.100, 0.063), smoothstep(3.6, 5.0, h));
+  return mix(low, high, smoothstep(1.9, 3.7, h));
 }`;
 
 const WORLD_GLSL = /* glsl */`
@@ -34,11 +48,12 @@ uniform sampler2D uLand; uniform sampler2D uShade; uniform float uBand;
 vec3 world(vec2 uv, float px) {
   float d = (texture2D(uLand, uv).r * 255.0 - 128.0) / 112.0 * uBand; // texels from the coast
   float land = smoothstep(-px, px, d);
-  float s = texture2D(uShade, uv).r / 0.808; // 1 on level ground
-  vec3 ground = vec3(0.150, 0.172, 0.196) * clamp(0.18 + 0.82 * s * s, 0.0, 1.9);
-  vec3 sea = mix(vec3(0.026, 0.038, 0.054), vec3(0.045, 0.066, 0.090), smoothstep(-uBand, 0.0, d));
-  float shore = 1.0 - smoothstep(0.0, 1.6 * px, abs(d));
-  return mix(sea, ground, land) + vec3(0.10, 0.125, 0.15) * shore;
+  // The picture is shaded from the north-west; the light here is opposite, so its shading is turned round.
+  float s = 1.0 - (texture2D(uShade, uv).r / 0.808 - 1.0) * 1.5;
+  float rough = smoothstep(0.02, 0.22, abs(s - 1.0));
+  vec3 ground = mix(vec3(0.078, 0.062, 0.036), vec3(0.072, 0.052, 0.032), rough) * (SUNLIGHT * clamp(s, 0.05, 1.7) * 0.42 + SKYLIGHT);
+  vec3 sea = mix(vec3(0.006, 0.020, 0.052), vec3(0.016, 0.052, 0.098), smoothstep(-uBand, 0.0, d));
+  return mix(sea, ground, land);
 }`;
 
 const SPHERE_VERT = /* glsl */`
@@ -65,7 +80,7 @@ void main() {
 const RELIEF_FRAG = /* glsl */`
 ${COMMON}
 ${WORLD_GLSL}
-uniform sampler2D uRelief; uniform vec2 uSize; uniform vec4 uBox; uniform float uSteep;
+uniform sampler2D uRelief; uniform sampler2D uCast; uniform vec3 uLow; uniform vec2 uSize; uniform vec4 uBox; uniform float uSteep;
 varying vec3 vPos; varying vec3 vN; varying vec2 vUv; varying float vW;
 // Smooth magnification, so a node of the grid never shows as a square.
 vec4 soft(vec2 uv) {
@@ -86,16 +101,15 @@ void main() {
   vec2 slope = e / (1.0 - min(abs(e), 0.98)) * uSteep;
   float h = t.b * 9.0, rel = (t.a - 0.5) * 6.0;
   vec3 n = normalize(vec3(-slope, 1.0));
-  vec3 L = normalize(vec3(-0.70, 0.30, 0.62));
-  float lit = max(dot(n, L), 0.0) / 0.62;
-  float bounce = max(dot(n, normalize(vec3(0.7, -0.5, 0.5))), 0.0);
-  vec3 c = mix(vec3(0.120, 0.142, 0.165), vec3(0.225, 0.235, 0.250), smoothstep(0.15, 2.6, h));
-  c = mix(c, vec3(0.350, 0.332, 0.316), smoothstep(2.6, 4.9, h));
-  float snow = smoothstep(5.15, 6.25, h + rel * 0.45);
-  c = mix(c, vec3(0.86, 0.90, 0.95), snow);
-  vec3 col = c * (vec3(0.17, 0.20, 0.25) + vec3(0.86, 0.84, 0.80) * lit + vec3(0.06, 0.08, 0.12) * bounce);
-  col *= clamp(1.0 + rel * 0.42, 0.42, 1.35);
-  col = min(col, 0.62 + (col - 0.62) * 0.42); // bright snow keeps its shape
+  float steep = length(slope) / uSteep;
+  float lit = max(dot(n, uLow), 0.0) / uLow.z; // 1 on level ground
+  float open = 0.12 + 0.88 * texture2D(uCast, vUv).r; // 0 in the shadow of a ridge
+  float bounce = max(dot(n, normalize(vec3(-uLow.xy, 0.6))), 0.0);
+  float ao = clamp(1.0 + rel * 0.36, 0.45, 1.25);
+  vec3 c = groundColour(h, steep);
+  float snow = smoothstep(5.0, 5.75, h + rel * 0.6 - steep * 0.25);
+  c = mix(c, vec3(0.80, 0.83, 0.87), snow);
+  vec3 col = c * (SUNLIGHT * 0.46 * min(lit, 2.2) * open + (SKYLIGHT + vec3(0.06, 0.05, 0.04) * bounce) * ao);
   vec2 ll = vec2(mix(uBox.x, uBox.y, vUv.x), mix(uBox.z, uBox.w, vUv.y));
   vec2 wuv = vec2(ll.x / 360.0 + 0.5, ll.y / 180.0 + 0.5);
   float px = max(length(dFdx(vPos)), length(dFdy(vPos))) / (6.2832 * R) * 3072.0;
@@ -116,10 +130,10 @@ void main() {
   float along = -dot(uCam, d);
   vec3 near = uCam + d * max(along, 0.0);
   float over = max(length(near) - ${EARTH_R.toFixed(3)}, 0.0);
-  float day = 0.35 + 0.65 * smoothstep(-0.35, 0.75, dot(normalize(near), uSun));
-  float air = along > 0.0 ? 0.62 * exp(-over / 0.045) + 0.20 * exp(-over / 0.22) : 0.0;
-  vec3 col = vec3(0.022, 0.028, 0.038) + vec3(0.42, 0.58, 0.78) * air * day;
-  gl_FragColor = vec4(mix(col, vec3(0.60, 0.69, 0.79), uHaze), 1.0);
+  float day = 0.25 + 0.75 * smoothstep(-0.45, 0.55, dot(normalize(near), uSun));
+  float air = along > 0.0 ? 0.95 * exp(-over / 0.030) + 0.20 * exp(-over / 0.11) : 0.0;
+  vec3 col = pow(1.0 - exp(-vec3(0.17, 0.42, 0.92) * air * day * 1.3), vec3(1.0 / 2.2)) + vec3(0.012, 0.014, 0.020);
+  gl_FragColor = vec4(mix(col, vec3(0.60, 0.70, 0.82), uHaze), 1.0);
 }`;
 
 const DOT_VERT = /* glsl */`
@@ -131,20 +145,24 @@ void main() {
   float c = length(uCam);
   vShow = smoothstep(0.0, 0.02, dot(normalize(position), uCam) / c - ${EARTH_R.toFixed(3)} / c);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = (aKind > 1.5 ? 26.0 : 14.0) * uPx;
+  gl_PointSize = (aKind > 1.5 ? 38.0 : 20.0) * uPx;
 }`;
 const DOT_FRAG = /* glsl */`
 precision highp float;
 uniform float uFade;
 varying float vKind; varying float vShow;
 void main() {
-  float r = length(gl_PointCoord - 0.5) * (vKind > 1.5 ? 26.0 : 14.0);
-  float core = vKind > 0.5 ? 1.0 - smoothstep(3.9, 4.8, r) : (1.0 - smoothstep(3.9, 4.8, r)) * smoothstep(1.7, 2.6, r);
-  float dark = 1.0 - smoothstep(5.8, 6.8, r);
-  float ring = vKind > 1.5 ? smoothstep(8.4, 9.2, r) * (1.0 - smoothstep(10.8, 11.8, r)) : 0.0;
-  float a = max(max(core, dark * 0.85), ring);
+  bool big = vKind > 1.5;
+  float r = length(gl_PointCoord - 0.5) * (big ? 38.0 : 20.0), in_ = big ? 7.2 : 5.2, out_ = in_ + (big ? 2.6 : 2.8);
+  float core = 1.0 - smoothstep(in_ - 0.5, in_ + 0.5, r);
+  if (vKind < 0.5) core *= smoothstep(2.1, 3.0, r); // planned: a ring
+  float dark = 1.0 - smoothstep(out_ - 0.5, out_ + 0.6, r);
+  // The chosen one: a thin white ring further out, dark on both sides so that it shows on snow.
+  float ring = big ? smoothstep(12.2, 12.9, r) * (1.0 - smoothstep(14.4, 15.1, r)) : 0.0;
+  float edge = big ? smoothstep(10.6, 11.4, r) * (1.0 - smoothstep(16.6, 17.8, r)) * 0.8 : 0.0;
+  float a = max(max(core, dark * 0.95), max(ring, edge));
   if (a * vShow * uFade < 0.01) discard;
-  gl_FragColor = vec4(mix(vec3(0.03, 0.05, 0.08), vec3(0.96, 0.98, 1.0), max(core, ring)), a * vShow * uFade);
+  gl_FragColor = vec4(mix(vec3(0.02, 0.03, 0.05), vec3(1.0), max(core, ring)), a * vShow * uFade);
 }`;
 
 // ---------- pictures ----------
@@ -218,6 +236,33 @@ function reliefTexture(z, w, h, meta) {
   return t;
 }
 
+// The low sun of the picture: a morning one, from the east-south-east. East, north and up parts.
+const SUN_AZ = 112, SUN_EL = 27;
+const LOW_SUN = [Math.sin(SUN_AZ * DEG) * Math.cos(SUN_EL * DEG), Math.cos(SUN_AZ * DEG) * Math.cos(SUN_EL * DEG), Math.sin(SUN_EL * DEG)];
+
+// Shadows that ridges cast, in one sweep away from the sun: each column takes over the shadow of
+// the one before it, a little lower. tall is how much taller than true the ground is taken to be.
+function castTexture(z, w, h, meta, tall = 2.6) {
+  const kmY = 111.2 / meta.nodesPerDegree, px = new Uint8Array(w * h);
+  let edge = new Float32Array(h), next = new Float32Array(h);
+  for (let x = w - 1; x >= 0; x--) {
+    for (let y = 0; y < h; y++) {
+      const kmX = kmY * Math.cos((meta.north - (y + 0.5) / meta.nodesPerDegree) * DEG);
+      const run = kmX / LOW_SUN[0]; // ground covered towards the sun, per unit of its level part
+      const from = clamp(y - LOW_SUN[1] * run / kmY, 0, h - 1.001), y0 = from | 0, f = from - y0;
+      const line = edge[y0] * (1 - f) + edge[y0 + 1] * f - run * LOW_SUN[2] / tall, here = z[y * w + x];
+      next[y] = Math.max(here, line);
+      px[(h - 1 - y) * w + x] = 255 * (1 - smooth(clamp((line - here) / 0.22, 0, 1)));
+    }
+    [edge, next] = [next, edge];
+  }
+  const t = new THREE.DataTexture(px, w, h, THREE.RedFormat);
+  t.unpackAlignment = 1;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
+}
+
 /**
  * createGlobe(container, { rows, home, onPick, onGroup, showHeights })
  *   rows: mountainRows(); home(size): the opening pose; onPick(id): a dot or label was pressed.
@@ -259,7 +304,7 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
 
   let width = 1, height = 1, raf = 0, dead = false, dirty = false, move = null, reliefMat = null;
   let selected = null, blocked = [], touched = false, flying = false, isReady = false;
-  let pose = { ...home({ width: 1, height: 1, clear: null }) };
+  let pose = { ...home({ width: 1, height: 1, clear: null, rows }) };
   let last = { groups: [], labels: [], rest: [] };
 
   // ---------- the Earth ----------
@@ -297,15 +342,15 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
     geo.setAttribute('aH', new THREE.BufferAttribute(aH, 1));
     geo.setAttribute('aW', new THREE.BufferAttribute(aW, 1));
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
-    const tex = reliefTexture(z, w, h, m);
+    const tex = reliefTexture(z, w, h, m), cast = castTexture(z, w, h, m);
     reliefMat = new THREE.ShaderMaterial({
       vertexShader: RELIEF_VERT, fragmentShader: RELIEF_FRAG, defines: support.software ? {} : { SOFT: 1 },
-      uniforms: { ...shared, ...world, uRelief: { value: tex }, uSize: { value: new THREE.Vector2(w, h) }, uBox: { value: new THREE.Vector4(m.west, m.east, m.south, m.north) }, uTall: { value: 1 }, uSteep: { value: 2.6 } },
+      uniforms: { ...shared, ...world, uRelief: { value: tex }, uCast: { value: cast }, uLow: { value: new THREE.Vector3(...LOW_SUN) }, uSize: { value: new THREE.Vector2(w, h) }, uBox: { value: new THREE.Vector4(m.west, m.east, m.south, m.north) }, uTall: { value: 1 }, uSteep: { value: 2.6 } },
     });
     const mesh = new THREE.Mesh(geo, reliefMat);
     mesh.frustumCulled = false;
     scene.add(mesh, dots);
-    trash.push(geo, reliefMat, tex);
+    trash.push(geo, reliefMat, tex, cast);
     // A dot stands on the drawn ground: the highest node close to the peak.
     rows.forEach((r, i) => {
       const u = (r.lon - m.west) / (m.east - m.west), v = (r.lat - m.south) / (m.north - m.south);
@@ -326,7 +371,7 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
     for (const [x0, y0, x1, y1] of blocked) {
       const w = x1 - x0, h = y1 - y0;
       if (w < width * 0.6 && h > w * 0.8 && h > height * 0.3) { if (x0 < width / 2) l = Math.max(l, x1); else r = Math.min(r, x0); }
-      else if (y1 < height * 0.4) t = Math.max(t, y1); else if (y0 > height * 0.3 && w > width * 0.6) b = Math.min(b, y0);
+      else if (w > width * 0.5 && y1 < height * 0.4) t = Math.max(t, y1); else if (y0 > height * 0.3 && w > width * 0.6) b = Math.min(b, y0);
     }
     return r - l > 120 && b - t > 120 ? { l, r, t, b } : { l: 0, r: width, t: 0, b: height };
   }
@@ -341,10 +386,10 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
     camera.setViewOffset(width, height, width / 2 - (k.l + k.r) / 2, height / 2 - (k.t + k.b) / 2, width, height);
     camera.updateMatrixWorld();
     sky.position.copy(camera.position);
-    // The light comes from the upper left of the picture, wherever the globe is turned to.
-    shared.uSun.value.set(-0.62, 0.42, 0.66).applyQuaternion(camera.quaternion).normalize();
+    // The day side is on the right of the picture, wherever the globe is turned to.
+    shared.uSun.value.set(0.55, 0.30, 0.78).applyQuaternion(camera.quaternion).normalize();
     const tall = heightFactor(pose.distKm);
-    if (reliefMat) { reliefMat.uniforms.uTall.value = tall; reliefMat.uniforms.uSteep.value = 1.5 + 0.35 * tall; }
+    if (reliefMat) { reliefMat.uniforms.uTall.value = tall; reliefMat.uniforms.uSteep.value = 1.7 + 0.46 * tall; }
     for (let i = 0; i < rows.length; i++) {
       const s = EARTH_R + (ground[i] * tall + 1) / 1000;
       dotPos[i * 3] = units[i][0] * s; dotPos[i * 3 + 1] = units[i][1] * s; dotPos[i * 3 + 2] = units[i][2] * s;
@@ -352,7 +397,7 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
     dotGeo.attributes.position.needsUpdate = true;
     requestRender();
   }
-  const goHome = () => home({ width, height, clear: clearBox() });
+  const goHome = () => home({ width, height, clear: clearBox(), rows });
 
   function glide(to, { ms = GLIDE_MS, dip = false, after = null } = {}) {
     if (move?.after) move.after(false);
@@ -426,6 +471,8 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
         n = el('button', { type: 'button', class: 'globe-label', tabindex: '-1' }, el('span', { class: 'globe-label__plate' },
           el('span', { class: 'globe-label__name' }, r.name), withHeights && el('span', { class: 'globe-label__m' }, heightWords(r)), l.kind === 'group' && el('span', { class: 'globe-label__plus' })));
         n.addEventListener('click', () => { const now = last.labels.find((q) => pool.get(q.kind === 'group' ? `g:${q.id}` : q.id) === n); if (!now) return; if (now.ids.length > 1) spread(now.ids); else onPick(now.id); });
+        n.addEventListener('pointerenter', () => hover(l.id));
+        n.addEventListener('pointerleave', () => hover(null));
         pool.set(key, n);
         labels.append(n);
       }
@@ -444,6 +491,17 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
     }
     for (const [key, n] of pool) if (!used.has(key)) { n.remove(); pool.delete(key); }
   }
+
+  let kindOf = () => 1, hovered = null;
+  function paintKinds() {
+    rows.forEach((r, i) => { dotKind[i] = r.id === selected || r.id === hovered ? 2 : kindOf(r); });
+    dotGeo.attributes.aKind.needsUpdate = true;
+    // Later ones are drawn over earlier ones: the lowest first, then up to the highest, the chosen last.
+    const order = rows.map((_, i) => i).sort((a, b) => (dotKind[a] > 1.5) - (dotKind[b] > 1.5) || rows[b].rank - rows[a].rank);
+    dotGeo.setIndex(order);
+    requestRender();
+  }
+  function hover(id) { if (id === hovered) return; hovered = id; paintKinds(); }
 
   const byIds = (ids) => rows.filter((r) => ids.includes(r.id));
   /** Moves closer to peaks that share a label, until each can have its own. */
@@ -468,7 +526,7 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
   });
   canvas.addEventListener('pointermove', (e) => {
     const p = fingers.get(e.pointerId);
-    if (!p || !hold) { if (e.pointerType === 'mouse') canvas.style.cursor = nearest(e, 14) ? 'pointer' : ''; return; }
+    if (!p || !hold) { if (e.pointerType === 'mouse') { const id = nearest(e, 14); canvas.style.cursor = id ? 'pointer' : ''; hover(id); } return; }
     const dx = e.clientX - p[0], dy = e.clientY - p[1];
     p[0] = e.clientX; p[1] = e.clientY;
     if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 5) hold.moved = true;
@@ -485,10 +543,11 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
     if (hold && !hold.moved && e.type === 'pointerup') { const id = nearest(e, e.pointerType === 'mouse' ? 14 : 22); if (id) onPick(id); }
     if (!fingers.size) hold = null; else if (hold) hold.gap = null;
   };
+  canvas.addEventListener('pointerleave', () => hover(null));
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0014), -0.6, 0.6))); }, { passive: false });
+  root.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0014), -0.6, 0.6))); }, { passive: false });
   canvas.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const s = 60, k = { ArrowLeft: () => drag(s, 0), ArrowRight: () => drag(-s, 0), ArrowUp: () => drag(0, s), ArrowDown: () => drag(0, -s), '+': () => zoom(0.8), '=': () => zoom(0.8), '-': () => zoom(1.25), _: () => zoom(1.25), Home: reset, 0: reset }[e.key];
@@ -535,9 +594,12 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
       if (!touched && !flying && !selected) { move = null; pose = goHome(); }
       if (!flying) apply();
     },
-    setKinds(kindOf) { rows.forEach((r, i) => { dotKind[i] = r.id === selected ? 2 : kindOf(r); }); dotGeo.attributes.aKind.needsUpdate = true; requestRender(); },
+    setKinds(fn) { kindOf = fn; paintKinds(); },
+    /** The peak whose row or label is under the pointer: its dot is drawn as the chosen one's is. */
+    hover,
     select(id) {
       selected = id;
+      paintKinds();
       const r = rows.find((q) => q.id === id);
       if (r) { touched = true; glide({ ...pose, lat: r.lat, lon: r.lon, distKm: Math.min(pose.distKm, 740), pitchDeg: 40, bearingDeg: pose.bearingDeg }); }
       requestRender();
@@ -557,6 +619,8 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
     },
     get state() { return { pose: { ...pose }, ready: isReady, moving: Boolean(move), selected, width, height, labels: last.labels, rest: last.rest, groups: last.groups.length, software: support.software }; },
     render: requestRender,
+    /** Where the dots are now, for the browser checks. */
+    screenPoints: () => rows.map((r, i) => { const [x, y] = screen(i); return { id: r.id, x, y }; }),
     dispose() {
       dead = true;
       cancelAnimationFrame(raf);
@@ -569,12 +633,20 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
   };
 }
 
-/** The opening pose: High Asia across the free part of the picture, with the curve of the Earth above it. */
-export function highAsia({ width, height, clear }) {
-  const w = clear ? clear.r - clear.l : width, h = clear ? clear.b - clear.t : height;
-  // About 1,900 km of ground across the free width, no further out than the curve asks for.
-  const perPx = 1800 / Math.max(240, w);
-  // In a tall picture the range runs up it, from Kangchenjunga in front to Nanga Parbat behind.
-  if (h > w * 0.9) return { lat: 30.9, lon: 82.2, distKm: clamp(3500 * height / h * 0.62, 3300, 5200), pitchDeg: 44, bearingDeg: -20 };
-  return { lat: 31.2, lon: 82.1, distKm: clamp(perPx * height / (2 * Math.tan(VIEW.fovDeg * DEG / 2)), 1900, 5200), pitchDeg: 34, bearingDeg: 27 };
+/**
+ * The opening pose: the arc of the 8,000 m peaks across the free part of the picture, with room for
+ * its labels and the curve of the Earth above it.
+ */
+export function highAsia({ width, height, clear, rows = [] }) {
+  const k = clear ?? { l: 0, r: width, t: 0, b: height }, w = k.r - k.l, h = k.b - k.t;
+  const tall = h > w * 0.9, phone = width < 760;
+  const from = { lat: 31.5, lon: 81.5, distKm: 2600, pitchDeg: tall ? 42 : 41, bearingDeg: tall ? -15 : 3 };
+  const points = rows.filter((r) => r.built);
+  if (!points.length || w < 60) return from;
+  const label = phone ? 84 : 200;
+  return fitPose(from, points, {
+    width, height, clear: k,
+    box: tall ? { l: k.l + 40, r: k.r - (phone ? 56 : label), t: k.t + h * 0.30, b: k.b - (phone ? 66 : 110) }
+      : { l: k.l + w * 0.11, r: k.r - Math.max(label, w * 0.16), t: k.t + h * 0.38, b: k.b - h * 0.14 },
+  });
 }
