@@ -49,7 +49,7 @@ def albers(lat, lon):
 
 
 def main():
-    web = json.load(open(os.path.join(TERRAIN, PEAK + ".json")))
+    web = json.load(open(os.path.join(TERRAIN, PEAK + ".json"), encoding="utf-8"))   # UTF-8: the attribution holds copyright signs
     lat0, lon0 = web["lat0"], web["lon0"]
     x0, x1, y0, y1 = web["x0Km"], web["x1Km"], web["y0Km"], web["y1Km"]
     assert abs(x0 + x1) < 1e-9 and abs(y0 + y1) < 1e-9 and abs((x1 - x0) - (y1 - y0)) < 1e-9
@@ -124,7 +124,7 @@ def main():
         "builtBy": "summit8000/unreal/Tools/hma_web_export.py (local PC session)",
         "note": "DEM values, not surveyed heights. The true summit height is 8,848.86 m.",
     }
-    json.dump(info, open(os.path.join(OUT, PEAK + ".json"), "w"), indent=1)
+    json.dump(info, open(os.path.join(OUT, PEAK + ".json"), "w", encoding="utf-8"), indent=1, ensure_ascii=True)
     print(json.dumps({k: info[k] for k in ("cols", "minElevM", "maxElevM", "hmaCoverageFraction", "gapFilledCells",
                                            "verticalOffsetAppliedM", "highestNode")}), os.path.getsize(os.path.join(OUT, PEAK + ".bin")))
 

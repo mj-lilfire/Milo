@@ -1,0 +1,169 @@
+{
+  "everest": {
+    "dip": {"towardBearingDeg": 10, "deg": 10, "sourced": true, "note": "Bedding dips north to north-north-east at less than 15 degrees (RESEARCH.md, Wikipedia geology section citing Searle and Myrow). 10 degrees is my mid value."},
+    "base": {"name": "Rongbuk Formation", "rock": "sillimanite-grade schist and gneiss, below about 7,000 m", "dark": [0.045, 0.04, 0.037], "light": [0.13, 0.12, 0.105], "unitSourced": true, "colourSourced": false},
+    "bands": [
+      {"name": "North Col Formation (Everest Series)", "rock": "dark phyllite and schist with minor marble", "zBottomM": 7000, "zTopM": 8200, "dark": [0.035, 0.033, 0.032], "light": [0.10, 0.09, 0.08], "unitSourced": true, "altitudeSourced": true, "colourSourced": false, "note": "RESEARCH.md gives dark grey to black-brown but marks the colour unverified. Base of the unit is the Lhotse detachment."},
+      {"name": "Yellow Band", "rock": "Middle Cambrian marble interbedded with phyllite", "zBottomM": 8200, "zTopM": 8600, "dark": [0.20, 0.15, 0.085], "light": [0.33, 0.26, 0.15], "unitSourced": true, "altitudeSourced": true, "colourSourced": true, "note": "Source wording: marble that weathers yellowish brown, with thin dark phyllite interbeds."},
+      {"name": "Qomolangma Formation", "rock": "Ordovician thin-bedded limestone", "zBottomM": 8600, "zTopM": 8849, "dark": [0.10, 0.10, 0.105], "light": [0.28, 0.28, 0.28], "unitSourced": true, "altitudeSourced": true, "colourSourced": true, "note": "Source wording: grey to dark grey or white limestone."}
+    ],
+    "sheets": {"present": true, "rock": "tourmaline-muscovite leucogranite sills and dykes, 1 cm to 1,500 m thick", "colour": [0.46, 0.44, 0.40], "belowM": 7000, "strength": 0.6, "sourced": true},
+    "summary": "Dark gneiss cut by cream to white granite sheets up to 7,000 m, then dark phyllite, a tan to yellow-brown marble band, and a mid-grey thin-bedded limestone cap, all tilted gently down to the north.",
+    "confidence": "high",
+    "sources": ["https://en.wikipedia.org/wiki/Mount_Everest", "https://ora.ox.ac.uk/objects/uuid:81f53e85-2137-49c5-8b05-5e317b9f069f"]
+  },
+  "k2": {
+    "dip": {"towardBearingDeg": 45, "deg": 35, "sourced": false, "note": "Direction is sourced: Desio (1982) says the layers 'dip prevailingly north-east', steepening from the Shoulder down to the foot and flattening from the Shoulder to the top, in a knee-shaped anticline. No angle is given anywhere; 35 degrees is my estimate."},
+    "base": {"name": "K2 gneiss", "rock": "strongly foliated orthogneiss and augen gneiss (plagioclase-hornblende and biotite-hornblende-K-feldspar) with biotite paragneiss", "dark": [0.065, 0.07, 0.065], "light": [0.18, 0.19, 0.17], "unitSourced": true, "colourSourced": true},
+    "bands": [
+      {"name": "Black Pyramid", "rock": "darker gneiss buttress on the Abruzzi Spur", "zBottomM": 6700, "zTopM": 7250, "dark": [0.035, 0.035, 0.035], "light": [0.09, 0.09, 0.085], "unitSourced": false, "altitudeSourced": true, "colourSourced": false, "note": "A climbing feature, not a mapped geological unit; altitudes are the Camp 2 to Camp 3 figures. No geologist describes its rock; 'dark' comes only from the name. Local to the south-east side."}
+    ],
+    "sheets": {"present": true, "rock": "garnet-mica leucogranite dykes; also white marble lenses (Bill couloir, south side) and thin impure marbles near the Gilkey Memorial", "colour": [0.45, 0.43, 0.39], "belowM": 8611, "strength": 0.3, "sourced": true},
+    "summary": "Grey to greenish-grey, strongly laminated gneiss over the whole pyramid, with thin pale leucogranite dykes, occasional white marble lenses and a few black lamprophyre dykes; layering slopes down to the north-east. Pale yellow crystalline limestone or marble towers were reported by a climber on the north ridge, altitude unknown.",
+    "confidence": "medium",
+    "sources": ["https://www.himalayanclub.org/hj/38/22/geological-notes-on-the-k2-chogo-ri-massif-in-the-karakoram/", "https://en.wikipedia.org/wiki/K2", "https://himalayanclub.org/hj/40/4/k2-from-china-the-route-of-routes/", "https://earth.web.ox.ac.uk/node/3826641"]
+  },
+  "kangchenjunga": {
+    "dip": {"towardBearingDeg": 0, "deg": 8, "sourced": true, "note": "Searle and Szulc (2005): leucogranite sills are sub-horizontal to gently north-dipping and the detachment above dips north at a very low angle. The 8 degree figure is my translation of 'gently'."},
+    "base": {"name": "Greater Himalayan sillimanite gneiss and migmatite", "rock": "sillimanite-grade gneiss and migmatite", "dark": [0.045, 0.042, 0.04], "light": [0.13, 0.12, 0.11], "unitSourced": true, "colourSourced": false},
+    "bands": [
+      {"name": "Kangchenjunga leucogranite sills", "rock": "massive stacked leucogranite sheets forming the upper massif and summit buttresses", "zBottomM": 7000, "zTopM": 8586, "dark": [0.20, 0.13, 0.09], "light": [0.44, 0.38, 0.32], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Climbers describe 'red-brown' rock buttressing the summit snow slopes (1955), granite buttresses on the north-side summit cone and a flat granite summit platform. The 7,000 m lower limit is a design estimate; the source says the whole section up to the peak is migmatite or leucogranite."}
+    ],
+    "sheets": {"present": true, "rock": "leucogranite sills in migmatitic gneiss", "colour": [0.45, 0.42, 0.37], "belowM": 7000, "strength": 0.6, "sourced": true},
+    "summary": "Near-horizontal pale granite sheets stacked through dark migmatitic gneiss, becoming massive granite above about 7,000 m that weathers red-brown on sunlit buttresses.",
+    "confidence": "medium",
+    "sources": ["https://ora.ox.ac.uk/objects/uuid:edcfae65-5e28-4ffe-8da0-d1212c43398a", "https://www.himalayanclub.org/hj/19/3/kangchenjunga-climbed/", "https://americanalpineclub.org/publications/aaj/kangchenjungas-north-face/", "https://explorersweb.com/kangchenjunga-a-climbers-guide/"]
+  },
+  "lhotse": {
+    "dip": {"towardBearingDeg": 10, "deg": 10, "sourced": true, "note": "Taken from the shared Everest column (north dip under 15 degrees); Searle et al. (2003) describe the Lhotse and Qomolangma detachments as low-angle and north-dipping. Not measured on Lhotse itself."},
+    "base": {"name": "Rongbuk Formation gneiss with Nuptse-Lhotse leucogranite", "rock": "sillimanite-K-feldspar gneiss inflated by a leucogranite sill up to 3,000 m thick", "dark": [0.04, 0.038, 0.036], "light": [0.12, 0.11, 0.10], "unitSourced": true, "colourSourced": false},
+    "bands": [
+      {"name": "Everest Series (lower)", "rock": "dark greenschist-grade pelite, schist and calc-silicate above the Lhotse detachment", "zBottomM": 6400, "zTopM": 7600, "dark": [0.035, 0.033, 0.032], "light": [0.10, 0.09, 0.08], "unitSourced": true, "altitudeSourced": false, "colourSourced": false, "note": "Everest band shifted about 600 m lower as instructed; the contact altitude on Lhotse is not sourced. A snippet (unopened) calls the South Face 'blackish rock furrowed by ice channels'."},
+      {"name": "Yellow Band", "rock": "yellowish-brown weathering marble and calc-silicate", "zBottomM": 7600, "zTopM": 7800, "dark": [0.20, 0.15, 0.085], "light": [0.33, 0.26, 0.15], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Named rock section crossing the Lhotse Face on the standard route (Wikipedia). The 7,600 to 7,800 m position is unverified; colour wording is from the Everest column."},
+      {"name": "Everest Series (upper)", "rock": "dark schist and phyllite forming the summit block and Reiss couloir walls", "zBottomM": 7800, "zTopM": 8516, "dark": [0.035, 0.033, 0.032], "light": [0.11, 0.10, 0.09], "unitSourced": false, "altitudeSourced": false, "colourSourced": false, "note": "Unverified: the research report holds that Lhotse's summit is dark Everest Series rock, not grey Qomolangma limestone. If a limestone cap is wanted for consistency with Everest, it would start near 7,900 m."}
+    ],
+    "sheets": {"present": true, "rock": "garnet-muscovite-tourmaline leucogranite sills and dykes, restricted to the footwall of the Lhotse detachment", "colour": [0.46, 0.44, 0.40], "belowM": 6400, "strength": 0.7, "sourced": true},
+    "summary": "Black gneiss heavily streaked with pale granite sills in the lower half of the South Face, dark schist above, a thin yellow-brown band across the Lhotse Face near 7,700 m and a dark summit block.",
+    "confidence": "medium",
+    "sources": ["https://en.wikipedia.org/wiki/Mount_Everest", "https://en.wikipedia.org/wiki/Lhotse", "https://ora.ox.ac.uk/objects/uuid:81f53e85-2137-49c5-8b05-5e317b9f069f", "https://researchportal.port.ac.uk/en/publications/the-structural-geometry-metamorphic-and-magmatic-evolution-of-the/"]
+  },
+  "makalu": {
+    "dip": {"towardBearingDeg": 0, "deg": 10, "sourced": false, "note": "Streule et al. (2010) describe foliation-parallel leucogranite sheets at the top of the Greater Himalayan Sequence but the opened abstract gives no dip direction or angle. Gentle north dip is assumed by analogy with Everest."},
+    "base": {"name": "Barun gneiss", "rock": "sillimanite-grade gneiss, ice-polished at the pillar base", "dark": [0.035, 0.033, 0.032], "light": [0.11, 0.10, 0.09], "unitSourced": true, "colourSourced": true},
+    "bands": [
+      {"name": "Makalu leucogranite", "rock": "garnet-tourmaline-muscovite leucogranite sheets, cordierite-bearing sheet on top", "zBottomM": 7000, "zTopM": 8485, "dark": [0.26, 0.20, 0.17], "light": [0.48, 0.41, 0.36], "unitSourced": true, "altitudeSourced": false, "colourSourced": false, "note": "Climbers report 'blank granite walls' and granite blocks high on the West Pillar and 'black rocks' at about 6,900 m on the West Face, which brackets the contact near 7,000 m, but no source states it. The pink tint rests only on a photo title ('Pink on the big pink') and a 1956 snippet calling it a light tourmaline granite."}
+    ],
+    "sheets": {"present": true, "rock": "leucogranite feeder dykes cutting up through the Barun gneiss", "colour": [0.46, 0.41, 0.37], "belowM": 7000, "strength": 0.5, "sourced": true},
+    "summary": "A pale, slightly pink granite upper pyramid of smooth slabs sitting on black gneiss, with light dykes rising through the dark rock toward the contact.",
+    "confidence": "medium",
+    "sources": ["https://ora.ox.ac.uk/objects/uuid:f7f8583b-3a77-48ba-be79-b0d24699740b", "https://www.himalayanclub.org/hj/37/7/makalu-west-pillar/", "https://americanalpineclub.org/publications/aaj/the-west-face-of-makalu/"]
+  },
+  "cho-oyu": {
+    "dip": {"towardBearingDeg": 0, "deg": 10, "sourced": false, "note": "No attitude found for Cho Oyu. Assumed the same gentle north dip as Everest, 30 km east along strike."},
+    "base": {"name": "Greater Himalayan gneiss with the Cho Oyu-Gyachung Kang leucogranite sill horizon", "rock": "gneiss with thick leucogranite sills", "dark": [0.045, 0.042, 0.04], "light": [0.13, 0.12, 0.11], "unitSourced": true, "colourSourced": false},
+    "bands": [
+      {"name": "Everest Series equivalent", "rock": "dark schist and phyllite above the Lhotse detachment", "zBottomM": 6800, "zTopM": 7450, "dark": [0.04, 0.037, 0.035], "light": [0.11, 0.10, 0.09], "unitSourced": false, "altitudeSourced": false, "colourSourced": false, "note": "Design estimate by analogy with Everest. No source describes this unit on Cho Oyu."},
+      {"name": "Yellow Band (climbers' name)", "rock": "yellow rock band, probably marble or calc-silicate", "zBottomM": 7450, "zTopM": 7650, "dark": [0.20, 0.15, 0.085], "light": [0.33, 0.26, 0.15], "unitSourced": false, "altitudeSourced": true, "colourSourced": true, "note": "Climbing sources name a 'Yellow Band' at about 24,600 ft (7,500 m) and a rock band above Camp 3 near 7,600 m. The lithology and any correlation with Everest's Yellow Band are unverified."},
+      {"name": "Summit rocks", "rock": "unknown; assumed grey Tethyan limestone or calc-schist", "zBottomM": 7650, "zTopM": 8188, "dark": [0.09, 0.09, 0.09], "light": [0.24, 0.24, 0.235], "unitSourced": false, "altitudeSourced": false, "colourSourced": false, "note": "Nothing credible found. A 2023 Chinese expedition collected 60 rock samples from the summit down to 5,400 m but no lithology has been published in anything I could open. The summit plateau is snow-covered, so this band is rarely visible."}
+    ],
+    "sheets": {"present": true, "rock": "leucogranite sills (same structural horizon as Everest base, Pumori and Gyachung Kang, capped by the Lhotse detachment)", "colour": [0.46, 0.44, 0.40], "belowM": 6800, "strength": 0.5, "sourced": true},
+    "summary": "Dark gneiss with pale granite sills on the lower south wall, dark schist above, a broken tan-yellow band near 7,500 m and a mostly snow-covered top. Everything above the sill horizon is a design estimate.",
+    "confidence": "low",
+    "sources": ["https://ora.ox.ac.uk/objects/uuid:81f53e85-2137-49c5-8b05-5e317b9f069f", "https://www.alanarnette.com/climbs/chooyufaq.php", "https://www.summitpost.org/mountain/rock/150294/cho-oyu.html", "https://news.cgtn.com/news/2023-10-05/Chinese-scientists-collect-rock-samples-atop-Mount-Cho-Oyu-1nEB2xBGMTe/index.html"]
+  },
+  "dhaulagiri": {
+    "dip": {"towardBearingDeg": 0, "deg": 30, "sourced": false, "note": "North dip is only from an unverified statement in the research report; the Kali Gandaki section is sourced as having prominent north-verging folds. 30 degrees is an estimate."},
+    "base": {"name": "Nilgiri (Dhaulagiri) Limestone", "rock": "Ordovician thick-bedded grey micritic limestone and dolomite", "dark": [0.10, 0.105, 0.115], "light": [0.27, 0.28, 0.29], "unitSourced": true, "colourSourced": true},
+    "bands": [
+      {"name": "Annapurna (Yellow) Formation / Larjung series", "rock": "calcareous schist and phyllite low on the south and east sides", "zBottomM": 4000, "zTopM": 5200, "dark": [0.17, 0.14, 0.085], "light": [0.31, 0.26, 0.16], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Unit and its yellow name are sourced for the adjacent Kali Gandaki section, not mapped onto Dhaulagiri in any page opened. Altitudes are a design estimate."},
+      {"name": "Upper Nilgiri dolomitic beds", "rock": "pink dolomitic sandstone and calcareous shale interbeds", "zBottomM": 7300, "zTopM": 7600, "dark": [0.22, 0.16, 0.13], "light": [0.38, 0.30, 0.25], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Source: Nilgiri Formation grey micritic limestone 'grading up into pink dolomitic sandstone and calcareous shale' in the Kali Gandaki. Position on Dhaulagiri is a design estimate to give the wall a warm band."}
+    ],
+    "sheets": {"present": false, "rock": "", "colour": [0.45, 0.43, 0.40], "belowM": 0, "strength": 0, "sourced": false},
+    "summary": "A clearly bedded grey to blue-grey limestone wall with buff-yellow and pinkish dolomitic bands, snow picking out the ledges; the summit is a flat platform of sedimentary rock.",
+    "confidence": "medium",
+    "sources": ["https://en.wikipedia.org/wiki/Dhaulagiri", "https://virtualexplorer.com.au/article/2014/337/the-deepest-canyon-of-the-earth/tethyan.sedimentary.html", "https://americanalpineclub.org/publications/aaj/dhaulagiri-1973/"]
+  },
+  "manaslu": {
+    "dip": {"towardBearingDeg": 0, "deg": 15, "sourced": true, "note": "Searle and Cottle (2023): the leucogranite is made of numerous sills parallel to the main foliation, dipping shallowly north; the Nar-Phu detachment above is low-angle and north-dipping. 15 degrees is my translation of 'shallowly'."},
+    "base": {"name": "Greater Himalayan Sequence gneiss and migmatite", "rock": "gneiss and migmatite hosting the lower sills", "dark": [0.05, 0.047, 0.044], "light": [0.14, 0.13, 0.115], "unitSourced": true, "colourSourced": false},
+    "bands": [
+      {"name": "Manaslu leucogranite", "rock": "quartz-feldspar-muscovite-tourmaline leucogranite sill complex", "zBottomM": 5200, "zTopM": 8163, "dark": [0.24, 0.23, 0.21], "light": [0.46, 0.45, 0.42], "unitSourced": true, "altitudeSourced": false, "colourSourced": false, "note": "The pluton is well sourced but no opened page states that it forms the summit or gives a contact altitude; older work (Le Fort) had it intruding Tethyan sediments, Searle and Godin place it wholly below the detachment. Only colour wording found is 'rotten rock' on the summit's south side."}
+    ],
+    "sheets": {"present": true, "rock": "leucogranite sills in gneiss", "colour": [0.46, 0.45, 0.42], "belowM": 5200, "strength": 0.5, "sourced": true},
+    "summary": "Pale grey-cream granite in stacked sheets tilted gently north over most of the upper mountain, with darker gneiss and thin pale sills low down. Rock colours are estimates.",
+    "confidence": "low",
+    "sources": ["https://nepjol.info/index.php/JNGS/article/view/57738", "https://www.journals.uchicago.edu/doi/10.1086/376763", "https://explorersweb.com/manaslu-a-climbers-guide/"]
+  },
+  "nanga-parbat": {
+    "dip": {"towardBearingDeg": 315, "deg": 45, "sourced": true, "note": "Edwards (PhD, Albany): the NW-dipping fabric is continuous through the Rupal Face and biotite gneiss dips about 43 degrees NW at the summit. Kidd's panorama caption gives about 50 degrees NW for the summit layer."},
+    "base": {"name": "Nanga Parbat gneisses", "rock": "migmatitic granitic gneiss, biotite paragneiss and augen orthogneiss", "dark": [0.055, 0.052, 0.048], "light": [0.19, 0.18, 0.165], "unitSourced": true, "colourSourced": false},
+    "bands": [
+      {"name": "Summit black gneiss", "rock": "dark biotite gneiss layer forming the top 400 m of the summit", "zBottomM": 7726, "zTopM": 8126, "dark": [0.03, 0.03, 0.032], "light": [0.075, 0.072, 0.07], "unitSourced": true, "altitudeSourced": true, "colourSourced": true, "note": "Kidd panorama caption: an about 50 degree NW-dipping layer of 'black gneiss' forms the upper 400 m of the summit."}
+    ],
+    "sheets": {"present": true, "rock": "leucogranite sheets and plutons hundreds of metres thick, plus a pegmatite dyke swarm cutting all units", "colour": [0.46, 0.44, 0.40], "belowM": 7726, "strength": 0.5, "sourced": true},
+    "summary": "Banded grey migmatitic gneiss with abundant pale leucogranite and pegmatite sheets, layering sloping about 45 degrees down to the north-west so bands rise to the right across the Rupal Face, capped by a black gneiss summit block. The grey of the main gneiss is an estimate.",
+    "confidence": "medium",
+    "sources": ["https://www.atmos.albany.edu/geology/webpages/4faculty/kidd/3nangap/npanoraj.html", "https://www.atmos.albany.edu/geology/theses/EdwardsPhDalltxtfigs.pdf", "https://www.atmos.albany.edu/geology/webpages/4faculty/kidd/3nangap/geology97.html", "https://see.leeds.ac.uk/structure/virtualfield/background.htm"]
+  },
+  "annapurna-i": {
+    "dip": {"towardBearingDeg": 0, "deg": 50, "sourced": true, "note": "Wikipedia geology section: the stack 'steeply dips northward', as the northern limb of the overturned Nilgiri Anticline. No angle is given; 50 degrees is my translation of 'steeply'."},
+    "base": {"name": "Sanctuary Formation", "rock": "Cambrian pelitic and semipelitic schist, strongly deformed", "dark": [0.03, 0.03, 0.032], "light": [0.09, 0.085, 0.08], "unitSourced": true, "colourSourced": true},
+    "bands": [
+      {"name": "Annapurna Yellow Formation", "rock": "Cambrian psammite, marble, calc-schist and sandstone", "zBottomM": 5500, "zTopM": 7300, "dark": [0.19, 0.15, 0.085], "light": [0.34, 0.28, 0.16], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Yellow is in the formation name; no other colour wording found. Altitudes are a design estimate chosen so the South Face Rock Band (6,930 to 7,540 m) falls mostly in this unit. With a steep north dip the contacts cut the faces obliquely."},
+      {"name": "Nilgiri Formation", "rock": "Ordovician grey micritic limestone, dolomite, calc-schist, shale and sandstone; forms the summit", "zBottomM": 7300, "zTopM": 8091, "dark": [0.10, 0.105, 0.115], "light": [0.27, 0.28, 0.29], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Summit unit is sourced; lower contact altitude is not. Low-angled sandstone bands are reported just under the summit on the north side."}
+    ],
+    "sheets": {"present": false, "rock": "", "colour": [0.45, 0.43, 0.40], "belowM": 0, "strength": 0, "sourced": false},
+    "summary": "Steeply north-tilted sedimentary layers: black schist in the lower Sanctuary walls, yellow-brown banded calc-schist and marble through the middle, grey limestone at the top.",
+    "confidence": "medium",
+    "sources": ["https://en.wikipedia.org/wiki/Annapurna", "https://virtualexplorer.com.au/article/2014/337/the-deepest-canyon-of-the-earth/tethyan.sedimentary.html", "https://www.himalayanclub.org/hj/38/8/women-on-annapurna/"]
+  },
+  "gasherbrum-i": {
+    "dip": {"towardBearingDeg": 45, "deg": 25, "sourced": false, "note": "Desio (1984): east-side beds are 'dipping moderately' and the peak is an antiform with a NW-SE axis. No direction or angle is stated; a north-east dip on the east limb is my inference."},
+    "base": {"name": "Gasherbrum limestone (Aghil-type)", "rock": "thick-bedded light-coloured limestone or dolomite, base to summit on the east side", "dark": [0.22, 0.21, 0.19], "light": [0.46, 0.44, 0.39], "unitSourced": true, "colourSourced": true},
+    "bands": [
+      {"name": "Basal dark unit", "rock": "very dark rock at the mountain's base, probably black slates or gneiss", "zBottomM": 5000, "zTopM": 5600, "dark": [0.03, 0.03, 0.032], "light": [0.08, 0.078, 0.075], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Desio saw it from a distance and was unsure of the rock type. Thickness is a design estimate."},
+      {"name": "Urdok Conglomerate", "rock": "red and grey breccia and conglomerate on the west side", "zBottomM": 5600, "zTopM": 6300, "dark": [0.15, 0.065, 0.05], "light": [0.30, 0.27, 0.25], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Sheds red and grey blocks into the left moraine of the South Gasherbrum Glacier. West flank only; altitudes are a design estimate."}
+    ],
+    "sheets": {"present": false, "rock": "", "colour": [0.45, 0.43, 0.40], "belowM": 0, "strength": 0, "sourced": false},
+    "summary": "A pale cream to light grey, thick-bedded limestone mountain with snow picking out moderately tilted beds, a near-black band at its foot and red-and-grey conglomerate low on the west flank.",
+    "confidence": "medium",
+    "sources": ["https://www.himalayanclub.org/hj/40/23/geological-notes-on-the-gasherbrums-ridge-in-the-karakoram-range"]
+  },
+  "broad-peak": {
+    "dip": {"towardBearingDeg": 45, "deg": 0, "sourced": false, "note": "Desio (1983) gives no dips or strikes; the massif is an antiform with a NW-SE axis, largely hidden by ice. Black dykes on the west flank rise from left to right."},
+    "base": {"name": "Falchan gneiss and quartz diorite", "rock": "fine-grained biotite gneiss (K2 type), quartz-feldspar gneiss and intrusive quartz diorite", "dark": [0.07, 0.075, 0.07], "light": [0.20, 0.215, 0.195], "unitSourced": true, "colourSourced": true},
+    "bands": [
+      {"name": "West spur red beds", "rock": "multicoloured conglomerate with liver-red cement and variegated white and red waxy limestone", "zBottomM": 5600, "zTopM": 6200, "dark": [0.16, 0.06, 0.045], "light": [0.42, 0.34, 0.30], "unitSourced": true, "altitudeSourced": true, "colourSourced": true, "note": "Observed at 5,800 m near Camp 1 on the west spur; the 5,600 to 6,200 m range around that point is mine. Cut by blackish mica-rich dykes several metres wide."},
+      {"name": "Savoia formation", "rock": "grey strongly laminated calc-schist and limestone with thin yellowish folded limestone", "zBottomM": 6200, "zTopM": 7000, "dark": [0.10, 0.10, 0.10], "light": [0.27, 0.26, 0.23], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Described on the north-west side and western spur; altitude range is a design estimate."},
+      {"name": "Falchan gneiss (upper massif)", "rock": "light grey-green quartz-feldspar gneiss", "zBottomM": 7000, "zTopM": 8000, "dark": [0.13, 0.15, 0.13], "light": [0.29, 0.32, 0.28], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Forms much of the top of the north summit (7,490 m) and appears 'light green' from a distance. Range is a design estimate."},
+      {"name": "Khalkhal formation (summit)", "rock": "grey sandstone and whitish, deeply weathered feldspar-quartz rock", "zBottomM": 8000, "zTopM": 8051, "dark": [0.14, 0.14, 0.135], "light": [0.42, 0.41, 0.38], "unitSourced": true, "altitudeSourced": true, "colourSourced": true, "note": "Sampled at 8,030 to 8,047 m."}
+    ],
+    "sheets": {"present": false, "rock": "black lamprophyre ('baltorite') dykes are present instead of pale sheets", "colour": [0.04, 0.04, 0.04], "belowM": 0, "strength": 0, "sourced": true},
+    "summary": "Varied and colourful: grey-green gneiss and grey diorite overall, a liver-red and white band low on the west spur cut by black dykes, grey laminated limestone above, light grey-green gneiss high up and whitish weathered rock at the summit. South spurs show light marble over black slate.",
+    "confidence": "medium",
+    "sources": ["https://www.himalayanclub.org/hj/39/19/geological-notes-on-the-falchan-kangri-broad-peak-8047-m-in-karakoram"]
+  },
+  "gasherbrum-ii": {
+    "dip": {"towardBearingDeg": 20, "deg": 35, "sourced": false, "note": "Nothing found for Gasherbrum II. Estimate by analogy with Gasherbrum V, where Desio records slates dipping north at 45 degrees and limestone at 45 to 50 degrees."},
+    "base": {"name": "Gasherbrum limestone (assumed)", "rock": "light-coloured thick-bedded limestone, assumed to continue from Gasherbrum I and IV", "dark": [0.20, 0.19, 0.17], "light": [0.43, 0.41, 0.36], "unitSourced": false, "colourSourced": false},
+    "bands": [
+      {"name": "Summit pyramid interbeds", "rock": "pale limestone with dark shale or slate interbeds and yellowish weathering (assumed)", "zBottomM": 7400, "zTopM": 8035, "dark": [0.06, 0.06, 0.06], "light": [0.36, 0.33, 0.25], "unitSourced": false, "altitudeSourced": false, "colourSourced": false, "note": "The banded look is unconfirmed. Desio's note names Gasherbrum II only in a height list; the Austrian survey report from the 1956 expedition could not be opened (file too large). Analogy: Gasherbrum V summit is grey limestone weathering yellowish over black slates."}
+    ],
+    "sheets": {"present": false, "rock": "", "colour": [0.45, 0.43, 0.40], "belowM": 0, "strength": 0, "sourced": false},
+    "summary": "Assumed pale cream-grey bedded limestone with darker interbeds and yellowish weathering on the summit pyramid, snow on the ledges. All of it is design estimate; check against photographs.",
+    "confidence": "low",
+    "sources": ["https://www.himalayanclub.org/hj/40/23/geological-notes-on-the-gasherbrums-ridge-in-the-karakoram-range", "https://opac.geologie.ac.at/ais312/dokumente/JS0006_001_A.pdf"]
+  },
+  "shishapangma": {
+    "dip": {"towardBearingDeg": 0, "deg": 20, "sourced": true, "note": "Searle et al. (1997) abstract: the Shisha Pangma Detachment is low-angle, about 30 degrees, north-dipping, and the sill complex follows a metamorphic fabric dipping 10 to 30 degrees north. Read as quoted in search results; the article page itself was blocked."},
+    "base": {"name": "Shisha Pangma leucogranite", "rock": "polyphase leucogranite: earlier foliated biotite-rich phase and later tourmaline-muscovite phase, sampled from 5,800 to 8,000 m", "dark": [0.23, 0.22, 0.20], "light": [0.46, 0.45, 0.42], "unitSourced": true, "colourSourced": false},
+    "bands": [
+      {"name": "Sillimanite pelites and calc-silicates with sill complex", "rock": "dark sillimanite-grade pelite and calc-silicate host rock threaded by leucogranite sills, above the main granite body", "zBottomM": 7600, "zTopM": 7900, "dark": [0.05, 0.047, 0.044], "light": [0.14, 0.13, 0.115], "unitSourced": true, "altitudeSourced": false, "colourSourced": false, "note": "Unit is sourced; its altitude on the mountain is a design estimate matched loosely to the dark 250 m rock band climbers meet below Camp 3 on the north side."},
+      {"name": "Tethyan black slates (hanging wall)", "rock": "Paleozoic black slates above the Shisha Pangma Detachment", "zBottomM": 7900, "zTopM": 8027, "dark": [0.03, 0.03, 0.033], "light": [0.08, 0.078, 0.076], "unitSourced": true, "altitudeSourced": false, "colourSourced": true, "note": "Source wording: 'black slates'. Whether they reach the summit ridge is not stated; granite samples came from as high as 8,000 m. With the north dip applied this band drops to lower altitude down the north flank, which is where the slates belong."}
+    ],
+    "sheets": {"present": true, "rock": "leucogranite sills parallel to the fabric, with a few cross-cutting dykes", "colour": [0.46, 0.45, 0.42], "belowM": 7900, "strength": 0.4, "sourced": true},
+    "summary": "Pale leucogranite through the south-west face and the bulk of the massif, with dark sill-threaded metamorphic rock and black slate on the upper north side, all tilted about 20 degrees down to the north. Granite colour and all contact altitudes are estimates.",
+    "confidence": "medium",
+    "sources": ["https://asu.elsevierpure.com/en/publications/shisha-pangma-leucogranite-south-tibetan-himalaya-field-relations/", "https://libmast.utm.my/Record/oxford-uuid:274c7f4b-c044-4c2e-a934-92d5dcc51fd9", "https://himalayanclub.org/hj/63/14/shishapangma/"]
+  }
+}

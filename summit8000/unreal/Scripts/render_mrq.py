@@ -27,6 +27,9 @@ ALL_SHOTS = [
     ("EV020_cwm_west", (-7.5, -0.5, 9600.0), (0.0, -0.6, 7900.0), 35.0),
     ("EV030_icefall", (-7.6, 2.3, 6300.0), (-5.2, 0.3, 5700.0), 50.0),
 ]
+if c.PEAK != "everest":
+    import s8k_views
+    ALL_SHOTS = s8k_views.shots()          # per-peak bearings, lifted clear of the terrain
 _want = [x for x in os.environ.get("S8K_SHOTS", "").split(",") if x]
 SHOTS = [x for x in ALL_SHOTS if not _want or any(x[0].startswith(w) for w in _want)]
 TEMPORAL_SAMPLES = int(os.environ.get("S8K_SAMPLES", TEMPORAL_SAMPLES))
@@ -82,6 +85,16 @@ def make_camera(shot):
     fs = comp.get_editor_property("focus_settings")
     fs.set_editor_property("focus_method", unreal.CameraFocusMethod.DISABLE)
     comp.set_editor_property("focus_settings", fs)
+    # Stills are exposed a little brighter than the live sky controller's value (S8K_EXPOSURE stops, default
+    # +0.6 for the other peaks): a photographer exposes snow scenes up. The camera's setting wins over the level's.
+    stops = float(os.environ.get("S8K_EXPOSURE", "0.0" if c.PEAK == "everest" else "0.6"))
+    ctl = [a for a in eas.get_all_level_actors() if a.get_class().get_name() == "S8KSkyController"]
+    if stops and ctl:
+        pp = comp.get_editor_property("post_process_settings")
+        pp.set_editor_property("override_auto_exposure_bias", True)
+        pp.set_editor_property("auto_exposure_bias", -(ctl[0].get_editor_property("exposure_ev100") - stops))
+        comp.set_editor_property("post_process_settings", pp)
+        comp.set_editor_property("post_process_blend_weight", 1.0)
     return cam
 
 
@@ -185,7 +198,7 @@ def main():
                        "lighting": os.environ.get("S8K_LIGHT", "clear_afternoon"),
                        "resolution": RES,
                        "shots": [{"id": s[0], "cameraKmAltM": s[1], "targetKmAltM": s[2], "focalMm": s[3]} for s in SHOTS],
-                       "credit": "Terrain: Copernicus DEM GLO-30 with synthetic detail below 30 m. Ice features are procedural."},
+                       "credit": json.load(open(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_detail.json")))["note"] + " Colour: Contains modified Copernicus Sentinel data. Glacier outlines: (c) OpenStreetMap contributors. Rock units from research/geology_units.json. Ice shading and the summit plume are illustrative."},
                       f, indent=1)
         log("queued %d jobs to %s" % (len(SHOTS), state["out"]))
         state["handle"] = unreal.register_slate_post_tick_callback(tick)

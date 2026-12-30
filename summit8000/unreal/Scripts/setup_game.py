@@ -14,11 +14,18 @@ def main(log):
     for a in eas.get_all_level_actors():
         if isinstance(a, unreal.PlayerStart):
             eas.destroy_actor(a)
-    loc, tgt = c.km_to_world(-9.5, 0.8, 5700.0), c.km_to_world(-2.0, -1.2, 6900.0)
+    if c.PEAK == "everest":
+        loc, tgt = c.km_to_world(-9.5, 0.8, 5700.0), c.km_to_world(-2.0, -1.2, 6900.0)     # Kala Patthar
+    else:
+        import json
+        top = json.load(open(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_detail.json")))["zMaxM"]
+        import s8k_views
+        _sh = s8k_views.shots()[1]                      # start at the hero viewpoint
+        loc, tgt = c.km_to_world(*_sh[1]), c.km_to_world(*_sh[2])
     d = tgt - loc
     rot = unreal.Rotator(roll=0.0, pitch=0.0, yaw=math.degrees(math.atan2(d.y, d.x)))
     ps = eas.spawn_actor_from_class(unreal.PlayerStart, loc, rot)
-    ps.set_actor_label("S8K_PlayerStart_KalaPatthar")
+    ps.set_actor_label("S8K_PlayerStart")
     log("game mode %s, player start at %s" % (world.get_world_settings().get_editor_property("default_game_mode"), loc))
     assert les.save_current_level(), "save failed"
 

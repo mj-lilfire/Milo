@@ -31,3 +31,6 @@ Reference/
 
 # Megascans downloads (Fab Standard License; fetched per machine, not redistributed in git)
 Megascans/
+
+# Every peak level holds a 4033 Landscape and rebuilds from the scripts
+Content/Maps/*.umap

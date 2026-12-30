@@ -8,7 +8,7 @@ import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import s8k_common as c
 
-PEAK = "everest"
+PEAK = c.PEAK
 GEN = os.path.join(c.UNREAL_DIR, "Generated")
 
 
@@ -59,7 +59,7 @@ def main(log):
     land = sub.create_landscape(
         unreal.Vector(0.0, 0.0, z_mid), unreal.Rotator(0.0, 0.0, 0.0),
         unreal.Vector(xy, xy, z_scale), unreal.IntPoint(comps, comps), sections, 63, old_material)
-    land.set_actor_label("Everest_Landscape")
+    land.set_actor_label(c.PASCAL + "_Landscape")
     layer = land.get_edit_layers()[0].get_layer_name()
     sub.set_heightmap_data(land, layer, heights_cm)
 

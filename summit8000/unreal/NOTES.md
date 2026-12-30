@@ -1,6 +1,70 @@
 # Unreal notes (local PC session)
 
-## Update, 2026-12-29 (night) — read this first; parts of the section below are superseded
+## All fourteen peaks built, 2026-12-30 (early morning) - read this first
+
+Thirteen levels exist (Lhotse is inside the Everest level, by the owner's decision). Each was built
+and rendered four times overnight, with reviews of every still between rounds. Latest stills are in
+the newest `Renders/vNNN` folders (not in git); each folder has a `manifest.json` with the credits.
+
+Rebuild one peak: `S8K_SKIP_PREP=1 S8K_PLUME=1 bash Tools/build_peak.sh <peak>` (add `S8K_FAST=1`
+to keep the terrain already imported). All of them: `Tools/build_all.sh`. Logs: `Generated/logs/`.
+
+### What is real, what is approximate, what is illustrative (every peak)
+
+- Real: ground shape from the NASA HMA 8 m DEM (Shean 2017, doi:10.5067/KXOVQ9L172S2) where it has
+  data, Copernicus GLO-30 in the gaps; snow and bare-rock extent and the colour tint from one
+  Sentinel-2 L2A scene (date in the table); glacier outlines from OpenStreetMap; the far ring from
+  Copernicus GLO-90.
+- Approximate: rock unit colours and altitudes. They come from `research/geology_units.json`, which
+  flags each value sourced or estimated; the numbers that turn a described colour into a shade are
+  mine. The layering pattern inside a unit is generated.
+- Illustrative, not data: the fine snow edge (runnels, flutes, ledges) below the 10 m satellite
+  pixel; crevasse and ice-cliff shading; snow surface texture; vegetation colour low down; ridge
+  shading and snow patches on the far ring; the summit plume; cloud. Camera positions are my choice.
+- Not built: icefalls, seracs and crevasses as separate geometry (shading only); routes and camps;
+  fly-throughs and music.
+
+### Per peak
+
+Built summit is the highest built ground within 1.5 km of the square centre. "8 m share" is the
+part of the 32 km square that has real 8 m data; the rest is 30 m data and looks softer.
+
+| Peak | Built summit / true (m) | 8 m share | Sentinel-2 date | Geology confidence | Known wrong |
+|---|---|---|---|---|---|
+| Everest (with Lhotse, Nuptse) | 8842 / 8849 | 98.8% | 2025-03-02 | high | Kala Patthar views sit close under dark foreground slopes |
+| K2 | 8609 / 8611 | 87.5% | 2025-07-05 | medium | - |
+| Kangchenjunga | 8585 / 8586 | 50.2% | 2024-05-03 | medium | Half the square is 30 m data: dimpled snowfields |
+| Makalu | 8461 / 8485 | 91.0% | 2024-04-26 | medium | Summit 24 m low |
+| Cho Oyu | 8189 / 8188 | 97.4% | 2025-04-21 | low | - |
+| Dhaulagiri | 8138 / 8167 | 12.2% | 2024-04-29 | medium | Almost all 30 m data: rounded, summit 29 m low |
+| Manaslu | 8037 / 8163 | 75.7% | 2025-03-25 | low | No 8 m data at the summit: 126 m low, summit horns missing |
+| Nanga Parbat | 8118 / 8126 | 77.2% | 2025-07-05 | medium | - |
+| Annapurna I | 8095 / 8091 | 39.2% | 2024-04-29 | medium | Mostly 30 m data: south face softer than it should be |
+| Gasherbrum I | 8059 / 8080 | 79.8% | 2025-07-05 | medium | Summit 21 m low |
+| Broad Peak | 8023 / 8051 | 83.7% | 2025-07-05 | medium | Summit 28 m low |
+| Gasherbrum II | 8035 / 8034 | 80.4% | 2025-07-05 | low (rock type assumed) | - |
+| Shishapangma | 8046 / 8027 | 95.0% | 2024-04-26 | medium | Built 19 m high (8 m data against the surveyed height) |
+
+### Terrain fixes made tonight (matter to the web tool too)
+
+- The 8 m merge used to throw away real summit data wherever the 30 m surface disagreed, leaving
+  summits up to 217 m low (Makalu). `Tools/hma_terrain.py` now judges 8 m cells against their own
+  neighbours. The 30 m source under `terrain/unreal/*.bin` has the same low summits.
+- `Tools/despike.py` removes false needle towers (110 m or more above everything 64 m away) that
+  the 8 m data has in the Karakoram: 1 in the K2 square, 2 Broad Peak, 6 Gasherbrum I,
+  10 Gasherbrum II, 1 Cho Oyu, 4 Shishapangma.
+- `Tools/fine_maps.py` bakes per-pixel normals, fine curvature and distance to the satellite snow
+  edge from the 8 m heights; the material uses them for the snow line and rock shading.
+
+### Still open
+
+- No data finer than 8 m anywhere, so close views of icefalls stay soft. Free 2 m NASA data exists
+  for the Khumbu only; K2 has nothing free that is finer (see `research/fine_data_sources.md`).
+- Manaslu and Dhaulagiri summits need a better source than either DEM.
+- Everest's material was changed tonight (shared layering code) and re-rendered; compare with the
+  earlier Everest stills before treating it as better.
+
+## Update, 2026-12-29 (night) â€” read this first; parts of the section below are superseded
 
 Terrain source is now real 8 m data for Everest:
 
@@ -44,6 +108,12 @@ Terrain source is now real 8 m data for Everest:
   mode and a PlayerStart at Kala Patthar; `Fly.bat` launches it. A headless run confirmed the
   pawn spawns; the controls have not been flown by a person. In Git Bash pass the map as
   `Everest` with `MSYS_NO_PATHCONV=1`, because `/Game/...` is rewritten to a Windows path.
+- `Scripts/build_plume.py` adds a summit plume as three translucent shells blowing east
+  (`S8K_PLUME=0` removes it). In pass 39 it shows only as a small puff beside the summit from
+  Kala Patthar and is invisible in the wide view: not yet convincing, needs a different approach.
+- `Tools/hma_web_export.py` writes `summit8000/terrain/hma/<peak>.bin/.json` for the web tool
+  (HMA 8 m area-averaged to 2305 nodes, GLO-30 fill mapped in the JSON, no synthetic detail).
+  Only Everest is built; the other 13 wait for the cloud session's verdict on the trial.
 - `Tools/detail_terrain.py` uses that file when present and then adds NO synthetic detail; it only
   bakes the masks. Without it, it falls back to the synthetic-detail path described below.
 - Tiles for all 14 peaks are downloaded to `Generated/hma/` (git-ignored): 677 Everest, Lhotse,

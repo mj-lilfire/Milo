@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import s8k_common as c
 
 MAT_DIR = "/Game/Materials"
-MAT_NAME = "M_S8K_Terrain"
+MAT_NAME = "M_S8K_Terrain" if c.PEAK == "everest" else "M_S8K_Terrain_" + c.PASCAL
 
 # One HLSL block computes colour (rgb) and roughness (a) from world position and normal.
 TERRAIN_HLSL = r"""
@@ -22,28 +22,49 @@ struct S8K {
 };
 float3 pm = WorldPos / 100.0;                 // metres
 float alt = pm.z;
+#if S8K_FINE
+// Full-resolution terrain normal baked from the 8 m heights: the mesh's own normals are smoothed.
+{ float2 nb = Fine.ba*2.0-1.0; N = normalize(lerp(N, float3(nb, sqrt(saturate(1.0-dot(nb,nb)))), 0.85)); }
+float snowSD = Fine.r, cavF = Fine.g;
+#else
+float snowSD = Sat.a, cavF = Mask.b;
+#endif
 float slope = saturate(N.z);                  // 1 flat, 0 vertical
 float glacier = Mask.g, cav = Mask.b;
 // Snow cover comes from Sentinel-2 (a dry winter scene); the terrain-derived mask only adds
 // a little snow in gullies the 10 m imagery cannot resolve.
-float snowM = saturate(Sat.a + 0.12 * (Mask.r - 0.5));   // 10 m satellite snow map, nudged by 8 m slope and gullies
-float3 satTint = lerp(float3(1.0,1.0,1.0), saturate(Sat.rgb * 2.0), 0.45);
+float3 satTint = lerp(float3(1.0,1.0,1.0), saturate(Sat.rgb * 2.0), S8K_EVEREST ? 0.45 : 0.55);
 float nLarge = S8K::fbm(pm/1100.0, 4);
 float nMid   = S8K::fbm(pm/90.0, 4);
 float nFine  = S8K::fbm(pm/7.0, 4);
+#if S8K_EVEREST
 // Rock units follow bedding that dips about 10 degrees down to the north-north-east
 // (+Y is south), so the same band sits lower on faces further south.
-float bedZ = pm.z - 0.176*pm.y + 0.05*pm.x + 120.0*(nLarge-0.5);
-float strata = S8K::fbm(float3(pm.x/3000.0, pm.y/3000.0, bedZ/26.0), 4);
-float thin = S8K::fbm(float3(pm.x/900.0, pm.y/900.0, bedZ/6.0), 3);
+float bedTex = pm.z - 0.176*pm.y + 0.05*pm.x;
+float bedZ = bedTex + 120.0*(nLarge-0.5);
+float bedded = 1.0;
+// Beds of uneven thickness (about 12 to 70 m), gently folded, reading mainly on steep ground.
+float bw = bedTex + 220.0*(nLarge-0.47) + 30.0*(nMid-0.47) + 6.0*(nFine-0.47);
+float bs = bw + 60.0*(S8K::vnoise(float3(1.7,0.0,bw/210.0))-0.5);
+float bId = floor(bs/34.0), bF = frac(bs/34.0);
+float strata = lerp(S8K::hash(float3(bId,3.0,7.0)), S8K::hash(float3(bId+1.0,3.0,7.0)), smoothstep(0.80,1.0,bF));
+float bt = bs*4.7 + 9.0*(nFine-0.47);
+float tId = floor(bt/34.0), tF = frac(bt/34.0);
+float thin = lerp(S8K::hash(float3(tId,5.0,2.0)), S8K::hash(float3(tId+1.0,5.0,2.0)), smoothstep(0.70,1.0,tF));
+float bedShow = bedded * smoothstep(0.86,0.55,slope);
+// Beds read as broken ledges, not continuous paint stripes: they fade in and out along the face.
+bedShow *= 0.18 + 0.42*smoothstep(0.30,0.62,S8K::fbm(float3(pm.x/420.0, pm.y/420.0, pm.z/160.0), 3));
+float blotch = S8K::fbm(pm/260.0, 4)*1.6 - 0.25;           // massive rock: joint-bounded patches, no stripes
+strata = lerp(saturate(blotch), strata, bedShow);
+thin = lerp(saturate(S8K::fbm(pm/38.0, 3)*1.6 - 0.25), thin, bedShow);
 // Rongbuk Formation (below about 7,000 m): dark gneiss cut by pale leucogranite sheets
 float3 gneiss = lerp(float3(0.030,0.029,0.030), float3(0.095,0.088,0.082), smoothstep(0.30,0.72,strata));
 float sheets = smoothstep(0.60,0.68,S8K::fbm(float3(pm.x/2200.0, pm.y/2200.0, bedZ/90.0), 4)) ;
 float3 granite = lerp(float3(0.40,0.37,0.32), float3(0.52,0.50,0.46), thin);
-float3 rock = lerp(gneiss, granite, sheets * smoothstep(7250.0,6850.0,bedZ) * 0.85);
+float3 rock = lerp(gneiss, granite, sheets * smoothstep(7250.0,6850.0,bedZ) * 0.85 * smoothstep(0.38,0.60,S8K::fbm(pm/520.0,3)));
 // North Col Formation (7,000 to 8,200 m): dark grey to black-brown phyllite and schist, thin pale bands low down
 float3 phyl = lerp(float3(0.028,0.026,0.026), float3(0.085,0.074,0.064), strata);
-phyl = lerp(phyl, float3(0.20,0.18,0.15), smoothstep(0.70,0.78,thin) * smoothstep(7700.0,7200.0,bedZ) * 0.5);
+phyl = lerp(phyl, float3(0.20,0.18,0.15), smoothstep(0.70,0.78,thin) * smoothstep(7700.0,7200.0,bedZ) * 0.25);
 rock = lerp(rock, phyl, smoothstep(6900.0,7100.0,bedZ));
 // Yellow Band (8,200 to 8,600 m): tan marble with thin dark interbeds, ragged top and bottom
 float ybN = 70.0*(nMid-0.5);
@@ -54,48 +75,113 @@ rock = lerp(rock, yellow, yb);
 // Qomolangma Formation (above about 8,600 m): mid-grey thin-bedded limestone
 float3 lime = lerp(float3(0.11,0.11,0.115), float3(0.24,0.235,0.23), thin);
 rock = lerp(rock, lime, smoothstep(8560.0,8630.0,bedZ+ybN));
+#else
+//@GEOLOGY@
+#endif
 rock *= lerp(0.70, 1.20, nFine) * lerp(0.80, 1.10, nMid);
+{ // cliffs: darker, with water and rockfall streaks down the fall line
+  float2 awr = N.xy*N.xy / max(dot(N.xy,N.xy), 1e-4);
+  float streak = awr.x*S8K::fbm(float3(pm.y/8.0, pm.z/220.0, 5.0),3) + awr.y*S8K::fbm(float3(pm.x/8.0, pm.z/220.0, 6.0),3);
+  rock *= lerp(1.0, lerp(0.58, 0.95, saturate(streak*1.9-0.4)), smoothstep(0.52, 0.34, slope));
+}
 // Scree and moraine on gentler ground below the snow line
 float3 scree = lerp(float3(0.13,0.12,0.11), float3(0.24,0.22,0.20), nMid) * lerp(0.8,1.15,nFine);
 rock = lerp(rock, scree, smoothstep(0.62,0.85,slope) * smoothstep(6200.0,5500.0,alt));
-// Debris-covered glacier tongues, cleaner ice higher up
-float3 debris = lerp(float3(0.16,0.155,0.15), float3(0.30,0.30,0.31), nMid) * lerp(0.8,1.1,nFine);
-float3 gice = lerp(float3(0.52,0.62,0.68), float3(0.80,0.86,0.90), nMid);
-float clean = smoothstep(5150.0, 5500.0, alt + 250.0*(nLarge-0.5));
-rock = lerp(rock, lerp(debris, gice, clean), glacier * 0.6);
-rock *= lerp(0.55, 1.0, cav);
+// Unbanded talus on rubble slopes of about 30 to 40 degrees
+rock = lerp(rock, float3(0.20,0.185,0.16) * lerp(0.8,1.15,nFine), smoothstep(0.72,0.80,slope) * smoothstep(0.90,0.84,slope) * 0.6);
+// Meadow and scrub, then forest, low on gentle ground (illustrative colour; the satellite tint still applies)
+float veg = smoothstep(4350.0, 3750.0, alt + 500.0*(nLarge-0.47)) * smoothstep(0.72, 0.86, slope) * float(S8K_VEG);
+rock = lerp(rock, lerp(float3(0.085,0.105,0.050), float3(0.045,0.070,0.030), smoothstep(3700.0, 3100.0, alt)) * lerp(0.8,1.2,nMid*1.9-0.4), veg * 0.8);
+// Glacier extent: mapped outlines (OpenStreetMap) where available, else the terrain-derived guess.
+#if S8K_GLACIER
+float gl = Gl.r;
+#else
+float gl = glacier * 0.6;
+#endif
+// Debris-covered ice: inside a glacier outline where the satellite shows no snow. Grey-brown rubble
+// with a few windows of dirty ice.
+float3 debris = lerp(float3(0.13,0.125,0.12), float3(0.27,0.26,0.25), nMid) * lerp(0.8,1.1,nFine);
+debris = lerp(debris, float3(0.36,0.42,0.45), smoothstep(0.66,0.78,nFine) * smoothstep(0.50,0.30,cav) * 0.5);
+rock = lerp(rock, debris, gl * 0.95 * smoothstep(0.45,0.72,slope));
+rock *= lerp(0.55, 1.0, cav) * lerp(0.62, 1.08, smoothstep(0.25,0.62,cavF));
 rock *= satTint;
 // Snow: baked mask with a broken, noisy edge; thin dusting on rock near the edge
 // Jet-stream westerlies strip west and north-west facing ground above about 7,500 m
 float strip = smoothstep(7300.0,8000.0,alt) * saturate(0.25 - 1.4*N.x - 0.5*N.y) * smoothstep(0.90,0.60,slope);
+strip *= float(S8K_EVEREST);
 // Break the smooth 10 m satellite edge up with slope (snow sheds from steep rock) and fine noise.
 float nTiny = S8K::fbm(pm/2.2, 3);
-float edge = 0.5 + 1.0*(snowM-0.5) - 0.30*strip + 0.06*(nMid-0.5) + 0.14*(nFine-0.5) + 0.14*(nTiny-0.5) + 0.35*(slope-0.66);
-float snow = smoothstep(0.46, 0.54, edge);
-float dust = smoothstep(0.22, 0.45, edge) * 0.14 * (1.0 - snow);
-float ice = snow * smoothstep(0.80, 0.62, slope) * smoothstep(0.50, 0.72, nMid) * 0.45;
+// The satellite gives the snow edge to 10 to 20 m (a distance field, 0.1 = 24 m). The 8 m terrain then
+// moves it: cliffs shed snow, gullies and ledges hold it, ribs lose it, sunny low slopes melt out.
+float cliff = smoothstep(0.68, 0.50, slope);                         // sheds from about 47 to 60 degrees
+float gully = smoothstep(0.50, 0.30, cavF), rib = smoothstep(0.56, 0.76, cavF);
+float2 aw = N.xy*N.xy / max(dot(N.xy,N.xy), 1e-4);
+float steepW = smoothstep(0.90, 0.62, slope);
+// Breakup runs down the fall line (25 m across, 200 m down) on steep ground; only fine grain on gentle ground.
+float runnel = aw.x*S8K::fbm(float3(pm.y/7.0, pm.z/160.0, 1.0),3) + aw.y*S8K::fbm(float3(pm.x/7.0, pm.z/160.0, 2.0),3);
+float flute  = aw.x*S8K::fbm(float3(pm.y/25.0, pm.z/200.0, 3.0),3) + aw.y*S8K::fbm(float3(pm.x/25.0, pm.z/200.0, 4.0),3);
+float brk = steepW*(2.2*(flute-0.47) + 1.0*(runnel-0.47)) + 0.5*(nFine-0.47) + 0.5*(nTiny-0.47);
+float sunny = saturate(max(N.y, -0.6*N.x)*1.4) * smoothstep(6600.0, 5300.0, alt);     // +Y is south; west a little
+float ledge = smoothstep(0.76, 0.92, slope) * 0.22;                  // under about 35 degrees snow stays
+float sdC = clamp(snowSD, 0.18, 0.82);                               // far inside a snowfield the terrain still decides
+float edge = 0.5 + 1.0*(sdC-0.5) + 0.30*brk + 0.22*gully - 0.20*rib - 0.72*cliff
+           + ledge - 0.14*sunny - 0.30*strip;
+float snow = smoothstep(0.485, 0.515, edge);
+float dust = smoothstep(0.30, 0.47, edge) * 0.22 * (1.0 - snow) * lerp(0.4, 1.0, smoothstep(0.35,0.75,nTiny*1.9));
+float ice = snow * smoothstep(0.56, 0.42, slope) * smoothstep(0.50, 0.72, nMid*1.9-0.4) * 0.35;
 // West-facing ice walls between 6,700 and 7,800 m (the Lhotse Face) show hard blue ice
-ice = max(ice, snow * smoothstep(6600.0,6900.0,alt) * smoothstep(7900.0,7600.0,alt) * saturate(-1.6*N.x) * smoothstep(0.86,0.72,slope) * smoothstep(0.30,0.60,nMid) * 0.8);
-float3 snowCol = lerp(float3(0.80,0.83,0.88), float3(0.90,0.91,0.93), nFine) * lerp(0.78, 1.0, cav);
-snowCol *= lerp(0.93, 1.0, S8K::fbm(pm/35.0, 3));           // wind crust and drift patches
+ice = max(ice, float(S8K_EVEREST) * snow * smoothstep(6600.0,6900.0,alt) * smoothstep(7900.0,7600.0,alt) * saturate(-1.6*N.x) * smoothstep(0.86,0.72,slope) * smoothstep(0.30,0.60,nMid) * 0.8);
+float3 snowCol = lerp(float3(0.66,0.70,0.76), float3(0.80,0.82,0.85), saturate(nFine*1.9-0.4)) * lerp(0.80, 1.0, cav);
+snowCol *= lerp(0.88, 1.0, saturate(S8K::fbm(pm/35.0, 3)*1.9-0.4));           // wind crust and drift patches
+snowCol *= lerp(float3(0.93,0.96,1.0), float3(1.0,1.0,1.0), smoothstep(0.20,0.45,cavF));   // blue in hollows and runnels
+float slab = smoothstep(0.50,0.62,S8K::fbm(pm/160.0,3)*1.9-0.4) * saturate(0.3+N.x);       // wind slab on lee (east) slopes
+snowCol *= lerp(1.0, 0.94, slab);
+snowCol *= lerp(1.0, 0.86, cliff * smoothstep(0.40,0.62,runnel*1.9-0.4));                 // avalanche runnels on steep faces
 snowCol = lerp(snowCol, snowCol * float3(0.80,0.78,0.74), smoothstep(0.62,0.80,nMid) * smoothstep(6500.0,5400.0,alt) * 0.5);  // dirty bands low down
-snowCol = lerp(snowCol, float3(0.50,0.68,0.80), ice);
+snowCol = lerp(snowCol, float3(0.50,0.66,0.74), ice * 0.4 * max(gl, 0.25));
+#if S8K_GLACIER
+{
+  // Bare glacier ice below the snowline: greyer and bluer than snow, with dirt streaks.
+  float bare = gl * smoothstep(S8K_SNOWLINE + 150.0, S8K_SNOWLINE - 250.0, alt + 220.0*(nLarge-0.5));
+  float3 bareIce = lerp(float3(0.40,0.49,0.54), float3(0.63,0.70,0.74), nMid) * lerp(0.85,1.0,nFine);
+  bareIce = lerp(bareIce, float3(0.26,0.26,0.25), smoothstep(0.60,0.74,S8K::fbm(float3(pm.x/40.0, pm.y/400.0, 0.0), 3)) * 0.35);
+  snowCol = lerp(snowCol, bareIce, bare * 0.85);
+  // Crevasses and bergschrunds: hollows in the real 8 m surface of a glacier read as deep blue shadow.
+  float crev = gl * smoothstep(0.34, 0.14, cavF) * smoothstep(0.97, 0.90, slope) * smoothstep(S8K_SNOWLINE + 1400.0, S8K_SNOWLINE + 700.0, alt);
+  snowCol = lerp(snowCol, float3(0.20,0.27,0.34), crev * 0.6);
+  // Ice cliffs, serac walls and hanging-glacier fronts: steep steps inside a glacier outline.
+  float icecliff = gl * smoothstep(0.62, 0.42, slope) * smoothstep(0.25, 0.55, nMid*1.9-0.4);
+  snowCol = lerp(snowCol, lerp(float3(0.36,0.50,0.60), float3(0.60,0.71,0.78), nFine) * lerp(0.7,1.0,runnel*1.9-0.4), icecliff * 0.7);
+  ice = max(ice, max(max(bare * 0.6, crev), icecliff));
+}
+#endif
 float3 col = lerp(lerp(rock, snowCol, dust), snowCol, snow);
-float rough = lerp(lerp(0.90, 0.75, nFine), lerp(0.62, 0.28, ice), snow);
-WorldN = N;
+float rough = lerp(lerp(0.90, 0.75, nFine), lerp(lerp(0.70, 0.42, slab), 0.28, ice), snow);
+// Wind-cut snow relief (sastrugi, aligned with the westerlies) and runnels on steep faces.
+float3 sg;
+{
+  float e = 2.0;
+  #define S8K_HS(q) ((1.0-abs(2.0*S8K::fbm(float3((q).x/70.0,(q).y/9.0,(q).z/70.0),3)-1.0)) + 1.6*steepW*(aw.x*S8K::fbm(float3((q).y/22.0,(q).z/260.0,3.0),3) + aw.y*S8K::fbm(float3((q).x/22.0,(q).z/260.0,4.0),3)))
+  float h0 = S8K_HS(pm);
+  sg = float3(S8K_HS(pm+float3(e,0,0))-h0, S8K_HS(pm+float3(0,e,0))-h0, S8K_HS(pm+float3(0,0,e))-h0) / e;
+  sg -= dot(sg,N)*N;
+}
+WorldN = normalize(N - snow * 1.0 * sg);
+float3 Nsnow = WorldN;
 #if S8K_MEGASCANS
 {
   // Scanned rock and snow relief, projected along the three world axes so cliffs do not stretch.
   // Tile sizes are far larger than the 4 m scans: at 5 to 10 km the scans supply rock structure, not pebbles.
   float3 w = pow(abs(N), 4.0); w /= (w.x + w.y + w.z);
   float3 rc = float3(0,0,0); float3 rn = float3(0,0,0); float3 sn = float3(0,0,0);
-  float scales[2] = { 170.0, 1150.0 };
-  float amps[2] = { 0.6, 0.4 };
-  for (int k = 0; k < 2; k++) {
-    float2 ux = pm.yz / scales[k], uy = pm.xz / scales[k], uz = pm.xy / scales[k];
+  float scales[3] = { 28.0, 170.0, 1150.0 };
+  float amps[3] = { 0.45, 0.40, 0.15 };
+  float3 sgn = sign(N);
+  for (int k = 0; k < 3; k++) {
+    float2 ux = (pm.yz + 0.42*pm.zy*float2(1,-1)) / scales[k], uy = (pm.xz + 0.42*pm.zx*float2(1,-1)) / scales[k], uz = (pm.xy + 0.42*pm.yx*float2(1,-1)) / scales[k];   // rotated so the scan's own layering is not level
     rc += amps[k] * (w.x*Texture2DSample(RockC, RockCSampler, ux).rgb + w.y*Texture2DSample(RockC, RockCSampler, uy).rgb + w.z*Texture2DSample(RockC, RockCSampler, uz).rgb);
     float2 tx = Texture2DSample(RockN, RockNSampler, ux).rg*2.0-1.0, ty = Texture2DSample(RockN, RockNSampler, uy).rg*2.0-1.0, tz = Texture2DSample(RockN, RockNSampler, uz).rg*2.0-1.0;
-    rn += amps[k] * (w.x*float3(0.0, tx.y, tx.x) + w.y*float3(ty.x, 0.0, ty.y) + w.z*float3(tz.x, tz.y, 0.0));
+    rn += amps[k] * (w.x*float3(0.0, tx.y, tx.x)*float3(1,sgn.x,1) + w.y*float3(ty.x, 0.0, ty.y)*float3(sgn.y,1,1) + w.z*float3(tz.x, tz.y, 0.0));
     float2 sx = Texture2DSample(SnowN, SnowNSampler, ux*2.3).rg*2.0-1.0, sy = Texture2DSample(SnowN, SnowNSampler, uy*2.3).rg*2.0-1.0, sz = Texture2DSample(SnowN, SnowNSampler, uz*2.3).rg*2.0-1.0;
     sn += amps[k] * (w.x*float3(0.0, sx.y, sx.x) + w.y*float3(sy.x, 0.0, sy.y) + w.z*float3(sz.x, sz.y, 0.0));
   }
@@ -104,12 +190,90 @@ WorldN = N;
   float3 detail = clamp(hue * clamp(lum / 0.16, 0.45, 1.9), 0.3, 2.2);                  // contrast around 1.0
   float rockAmt = 1.0 - saturate(snow + dust);
   col = lerp(col, col * detail, 0.85 * rockAmt);
-  WorldN = normalize(N + rockAmt * 1.6 * rn + snow * 0.55 * sn);
+  WorldN = normalize(Nsnow + rockAmt * 1.9 * rn + snow * 0.35 * sn);
   rough = saturate(rough + rockAmt * (0.5 - lum) * 0.25);
 }
 #endif
 return float4(col, rough);
 """
+
+
+BEDS_HLSL = r"""// Beds of uneven thickness (about 12 to 70 m), gently folded, reading mainly on steep ground.
+float bw = bedTex + 220.0*(nLarge-0.47) + 30.0*(nMid-0.47) + 6.0*(nFine-0.47);
+float bs = bw + 60.0*(S8K::vnoise(float3(1.7,0.0,bw/210.0))-0.5);
+float bId = floor(bs/34.0), bF = frac(bs/34.0);
+float strata = lerp(S8K::hash(float3(bId,3.0,7.0)), S8K::hash(float3(bId+1.0,3.0,7.0)), smoothstep(0.80,1.0,bF));
+float bt = bs*4.7 + 9.0*(nFine-0.47);
+float tId = floor(bt/34.0), tF = frac(bt/34.0);
+float thin = lerp(S8K::hash(float3(tId,5.0,2.0)), S8K::hash(float3(tId+1.0,5.0,2.0)), smoothstep(0.70,1.0,tF));
+float bedShow = bedded * smoothstep(0.86,0.55,slope);
+// Beds read as broken ledges, not continuous paint stripes: they fade in and out along the face.
+bedShow *= 0.18 + 0.42*smoothstep(0.30,0.62,S8K::fbm(float3(pm.x/420.0, pm.y/420.0, pm.z/160.0), 3));
+float blotch = S8K::fbm(pm/260.0, 4)*1.6 - 0.25;           // massive rock: joint-bounded patches, no stripes
+strata = lerp(saturate(blotch), strata, bedShow);
+thin = lerp(saturate(S8K::fbm(pm/38.0, 3)*1.6 - 0.25), thin, bedShow);
+"""
+
+
+def geology_hlsl(log):
+    """HLSL for the peak's rock units, generated from research/geology_units.json.
+
+    Every unit, altitude, dip and colour there is flagged sourced or estimated; this only draws them.
+    Units are bands on a dipping plane through the summit. The plane's offset is capped (20 degrees,
+    fading beyond 3 km) because real units do not continue as flat sheets across the whole square;
+    the bedding texture itself keeps the full dip angle."""
+    import json, math
+    g = json.load(open(os.path.join(c.UNREAL_DIR, "research", "geology_units.json"), encoding="utf-8"))[c.PEAK]
+    summit = c.summit_km()[2] - 60.0   # top of the built terrain
+    def v(col):
+        r, gg, b = (min(max(float(x), 0.0), 0.55) for x in col)
+        m = (r + gg + b) / 3.0
+        r, gg, b = (m + (x - m) * 0.6 for x in (r, gg, b))        # the described colours, a little less saturated
+        b = min(b, max(r, gg) * 1.03)                             # sunlit rock is never lavender
+        return "float3(%.3f,%.3f,%.3f)" % (r, gg, b)
+    words = (g["base"]["name"] + " " + " ".join(b["name"] for b in g["bands"]) + " " + g.get("summary", "")).lower()
+    massive = sum(words.count(w) for w in ("granite", "gneiss", "migmatite", "granodiorite", "diorite"))
+    layered = sum(words.count(w) for w in ("limestone", "shale", "slate", "sediment", "marble", "phyllite", "schist", "dolomite", "quartzite", "bedded"))
+    bedded = float(g.get("bedded", 0.25 + 0.75 * layered / max(layered + massive, 1)))
+    br, tn = math.radians(g["dip"]["towardBearingDeg"]), math.tan(math.radians(min(g["dip"]["deg"], 60.0)))
+    L = ["// Rock units from research/geology_units.json (%s confidence)" % g["confidence"],
+         "float along = pm.x*%.4f - pm.y*%.4f;" % (math.sin(br), math.cos(br)),
+         "float bedTex = pm.z + %.4f*along;" % tn,
+         "float bedZ = pm.z + %.4f*3000.0*tanh(along/3000.0) + 650.0*(nLarge-0.47);" % min(tn, 0.36),
+         "float bedded = %.2f;" % bedded,
+         BEDS_HLSL,
+         "float bN = 300.0*(nMid-0.47) + 60.0*(nFine-0.47);",
+         "float nearPeak = smoothstep(9000.0, 5500.0, length(pm.xy));   // sourced units belong to this massif, not the whole square",
+         "// base: %s" % g["base"]["name"],
+         "float3 rock = lerp(%s, %s, smoothstep(0.30,0.72,strata));" % (v(g["base"]["dark"]), v(g["base"]["light"])),
+         "rock = lerp(rock, %s, smoothstep(0.68,0.78,thin) * 0.30);" % v(g["base"]["light"])]
+    sh = g.get("sheets") or {}
+    def sheets():
+        if not sh.get("present"):
+            return []
+        lim = "" if sh.get("belowM", 0) >= summit - 5 else " * smoothstep(%.1f,%.1f,bedZ)" % (sh["belowM"] + 250.0, sh["belowM"] - 150.0)
+        return ["// pale sheets: %s" % sh.get("rock", ""),
+                "float sheetM = smoothstep(0.60,0.68,S8K::fbm(float3(pm.x/2200.0, pm.y/2200.0, bedTex/90.0), 4));",
+                "rock = lerp(rock, %s * lerp(0.85,1.10,thin), sheetM * %.2f%s);" % (v(sh["colour"]), min(float(sh.get("strength", 0.5)), 1.0) * 0.85, lim)]
+    L += sheets()
+    for i, b in enumerate(g["bands"]):
+        top = "" if b["zTopM"] >= summit - 5 else " * smoothstep(%.1f,%.1f,bedZ+bN)" % (b["zTopM"] + 45.0, b["zTopM"] - 45.0)
+        L += ["// %s (%d to %d m)" % (b["name"], b["zBottomM"], b["zTopM"]),
+              "float3 band%d = lerp(%s, %s, strata);" % (i, v(b["dark"]), v(b["light"])),
+              "band%d = lerp(band%d, %s * 0.6, smoothstep(0.62,0.72,thin) * 0.45);" % (i, i, v(b["dark"])),
+              "rock = lerp(rock, band%d, nearPeak * smoothstep(%.1f,%.1f,bedZ+bN)%s);" % (i, b["zBottomM"] - 45.0, b["zBottomM"] + 45.0, top)]
+    log("geology: %s, %d bands, dip %s deg toward %s, bedded %.2f, sheets %s" % (g["base"]["name"], len(g["bands"]), g["dip"]["deg"], g["dip"]["towardBearingDeg"], bedded, bool(sh.get("present"))))
+    return "\n".join(L) + "\n"
+
+
+def snowline_m():
+    """Rough altitude below which glaciers show bare ice in the dry season. Design estimate by region."""
+    m = c.terrain_meta()
+    if c.PEAK == "nanga-parbat":
+        return 4800.0
+    if m["lon0"] < 78.0:
+        return 5200.0
+    return 5800.0 if c.PEAK in ("cho-oyu", "shishapangma") else 5500.0
 
 
 def import_texture(log, filename, asset_name, compression):
@@ -167,20 +331,20 @@ def import_megascans(log):
 
 
 def import_masks(log):
-    src = os.path.join(c.UNREAL_DIR, "Generated", "everest_masks.png")
+    src = os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_masks.png")
     task = unreal.AssetImportTask()
     task.set_editor_property("filename", src)
     task.set_editor_property("destination_path", "/Game/Generated")
-    task.set_editor_property("destination_name", "T_Everest_Masks")
+    task.set_editor_property("destination_name", "T_%s_Masks" % c.PASCAL)
     task.set_editor_property("replace_existing", True)
     task.set_editor_property("automated", True)
     task.set_editor_property("save", False)
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
-    tex = unreal.EditorAssetLibrary.load_asset("/Game/Generated/T_Everest_Masks")
+    tex = unreal.EditorAssetLibrary.load_asset("/Game/Generated/T_%s_Masks" % c.PASCAL)
     assert tex, "mask texture import failed"
     tex.set_editor_property("srgb", False)
     tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
-    unreal.EditorAssetLibrary.save_asset("/Game/Generated/T_Everest_Masks")
+    unreal.EditorAssetLibrary.save_asset("/Game/Generated/T_%s_Masks" % c.PASCAL)
     log("mask texture imported")
     return tex
 
@@ -195,14 +359,16 @@ def build_material(log):
         mat = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
             MAT_NAME, MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
     tex = import_masks(log)
-    sat = import_texture(log, "everest_sat.png", "T_Everest_Sat", unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
+    sat = import_texture(log, c.PEAK + "_sat.png", "T_%s_Sat" % c.PASCAL, unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
     wp = mel.create_material_expression(mat, unreal.MaterialExpressionWorldPosition, -900, 0)
     nrm = mel.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS, -900, 200)
     cu = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -500, 0)
     cu.set_editor_property("code", TERRAIN_HLSL)
     cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
     ins = []
-    for nm in ("WorldPos", "N", "Mask", "Sat"):
+    has_gl = os.path.exists(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_glacier.png"))
+    has_fine = os.path.exists(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_fine.png"))
+    for nm in ("WorldPos", "N", "Mask", "Sat") + (("Gl",) if has_gl else ()) + (("Fine",) if has_fine else ()):
         ci = unreal.CustomInput()
         ci.set_editor_property("input_name", nm)
         ins.append(ci)
@@ -212,8 +378,10 @@ def build_material(log):
         ci.set_editor_property("input_name", nm)
         ins.append(ci)
     cu.set_editor_property("inputs", ins)
-    cu.set_editor_property("code", "#define S8K_MEGASCANS %d\n" % (1 if mega else 0) + TERRAIN_HLSL.replace(
-        "#if S8K_MEGASCANS", "#if S8K_MEGASCANS" if mega else "#if 0"))
+    code = TERRAIN_HLSL.replace("#if S8K_MEGASCANS", "#if S8K_MEGASCANS" if mega else "#if 0")
+    code = code.replace("//@GEOLOGY@\n", "" if c.PEAK == "everest" else geology_hlsl(log))
+    cu.set_editor_property("code", "#define S8K_EVEREST %d\n#define S8K_MEGASCANS %d\n#define S8K_GLACIER %d\n#define S8K_FINE %d\n#define S8K_VEG %d\n#define S8K_SNOWLINE %.1f\n" % (
+        1 if c.PEAK == "everest" else 0, 1 if mega else 0, 1 if has_gl else 0, 1 if has_fine else 0, 0 if (c.terrain_meta()["lon0"] < 78.0 and c.PEAK != "nanga-parbat") else 1, snowline_m()) + code)
     wn = unreal.CustomOutput()
     wn.set_editor_property("output_name", "WorldN")
     wn.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
@@ -250,6 +418,25 @@ def build_material(log):
     mel.connect_material_expressions(st, "RGB", ap, "A")
     mel.connect_material_expressions(st, "A", ap, "B")
     mel.connect_material_expressions(ap, "", cu, "Sat")
+    if has_gl:
+        # Glacier outlines (OpenStreetMap contributors, ODbL), rasterised by Tools/glaciers.py
+        gt = import_texture(log, c.PEAK + "_glacier.png", "T_%s_Glacier" % c.PASCAL, unreal.TextureCompressionSettings.TC_GRAYSCALE)
+        gs = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -850, 820)
+        gs.set_editor_property("texture", gt)
+        gs.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE)
+        mel.connect_material_expressions(uv, "", gs, "UVs")
+        mel.connect_material_expressions(gs, "RGB", cu, "Gl")
+    if has_fine:
+        # Snow-edge distance, curvature and full-resolution normal (Tools/fine_maps.py)
+        ft = import_texture(log, c.PEAK + "_fine.png", "T_%s_Fine" % c.PASCAL, unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
+        fs = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -850, 990)
+        fs.set_editor_property("texture", ft)
+        fs.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+        mel.connect_material_expressions(uv, "", fs, "UVs")
+        fa = mel.create_material_expression(mat, unreal.MaterialExpressionAppendVector, -650, 990)
+        mel.connect_material_expressions(fs, "RGB", fa, "A")
+        mel.connect_material_expressions(fs, "A", fa, "B")
+        mel.connect_material_expressions(fa, "", cu, "Fine")
     rgb = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -150, 0)
     for k, v in (("r", True), ("g", True), ("b", True), ("a", False)):
         rgb.set_editor_property(k, v)
@@ -377,6 +564,7 @@ def main(log):
     sky = spawn(unreal.SkyLight, "S8K_SkyLight")
     sc = sky.get_component_by_class(unreal.SkyLightComponent)
     sc.set_editor_property("real_time_capture", True)
+    sc.set_editor_property("intensity", 1.5)             # a little more sky fill than physical: shadowed snow and rock keep detail
     sc.set_mobility(unreal.ComponentMobility.MOVABLE)
 
     # Cloud sea filling the valleys: tops just under base camp height, so the high peaks stand clear.
@@ -412,7 +600,7 @@ def main(log):
     s.set_editor_property("override_auto_exposure_bias", True)
     s.set_editor_property("auto_exposure_bias", -preset["ev100"])
     # A restrained grade: a little more contrast and saturation, a soft vignette, no added grain.
-    for prop, val in (("color_contrast", unreal.Vector4(1.12, 1.12, 1.12, 1.0)),
+    for prop, val in (("color_contrast", unreal.Vector4(1.04, 1.04, 1.04, 1.0)),
                       ("color_saturation", unreal.Vector4(1.12, 1.12, 1.12, 1.0)),
                       ("vignette_intensity", 0.25), ("bloom_intensity", 0.35)):
         try:
