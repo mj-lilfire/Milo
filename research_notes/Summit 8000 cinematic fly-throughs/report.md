@@ -176,6 +176,7 @@ These were drawn with a small custom renderer from the project's 8 m Everest hei
 - Warm off-white, not pure white. A faint glow only: more looks like neon.
 - No counting numbers: a counter briefly shows wrong heights.
 - From the west, a wide frame puts **Nuptse higher in the picture than Everest**. Keep the named peak clearly highest. Check this for every mountain.
+- Tested title viewpoints for all fourteen peaks are in `title-viewpoints.md`.
 - Nothing else is on screen during the title. No subtitle, logo or credit.
 
 **Typefaces**
