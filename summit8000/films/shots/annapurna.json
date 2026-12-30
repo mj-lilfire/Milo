@@ -14,28 +14,28 @@
  "least_sky": 0.05,
  "test_still_seconds": 26,
  "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "The last hour of sun, deep gold, well off to the left at the title so the ribs of the north face throw long shadows. The low glacier below the route is already in blue shade.",
- "sun_stands_for": "2025-06-15T18:00 local time, moving on to 18:25 by the end",
+ "light": "A clear winter afternoon, the sun about 30 degrees high and sinking, from the southwest: off to the right at the title and fully side-on by the end, so the ribs keep their shadows and the mapped line stays in sun. Warm white, not orange.",
+ "sun_stands_for": "2025-01-25T14:30 local time, moving on to 14:55 by the end",
  "least_lead": 0.015,
  "why_least_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame in the first second only, before the title has faded in; it is still the highest point",
  "sun": [
   {
    "t": 0,
-   "azimuth": 289.67,
-   "height": 13.04
+   "azimuth": 216.89,
+   "height": 33.37
   },
   {
    "t": 40,
-   "azimuth": 292.3,
-   "height": 7.92
+   "azimuth": 222.49,
+   "height": 29.86
   }
  ],
  "plume_toward_degrees": 95,
  "cloud_layers": [
   {
    "name": "behind",
-   "from": 28,
-   "to": 147,
+   "from": 32,
+   "to": 150,
    "inner": 7,
    "outer": 30,
    "base": 5200,
@@ -45,8 +45,8 @@
   },
   {
    "name": "front",
-   "from": 218,
-   "to": 317,
+   "from": 222,
+   "to": 314,
    "inner": 5.5,
    "outer": 14.0,
    "base": 3000,
@@ -56,8 +56,8 @@
   }
  ],
  "arc": {
-  "from": 248,
-  "to": 287
+  "from": 252,
+  "to": 290
  },
  "test_stills_seconds": [
   4,

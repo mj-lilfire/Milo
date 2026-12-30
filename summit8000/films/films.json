@@ -1423,8 +1423,8 @@
   "title": "ANNAPURNA",
   "label": "Annapurna I",
   "approx": false,
-  "tone": "sunset",
-  "when": "2025-06-15T18:00",
+  "tone": "day",
+  "when": "2025-01-25T14:30",
   "still": 26,
   "camps": [
    "c1",
@@ -1435,7 +1435,7 @@
    6.5
   ],
   "rock": 7,
-  "light": "The last hour of sun, deep gold, well off to the left at the title so the ribs of the north face throw long shadows. The low glacier below the route is already in blue shade.",
+  "light": "A clear winter afternoon, the sun about 30 degrees high and sinking, from the southwest: off to the right at the title and fully side-on by the end, so the ribs keep their shadows and the mapped line stays in sun. Warm white, not orange.",
   "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Matching this mapped line to the route is our inference. Upper route not shown: no reliable position found. Not for navigation.",
@@ -1500,10 +1500,10 @@
    }
   ],
   "arc": [
-   248,
-   287
+   252,
+   290
   ],
-  "when_end": "2025-06-15T18:25",
+  "when_end": "2025-01-25T14:55",
   "seconds": 40,
   "stills": [
    4,
@@ -1513,8 +1513,8 @@
   "cloud_layers": [
    {
     "name": "behind",
-    "from": 28,
-    "to": 147,
+    "from": 32,
+    "to": 150,
     "inner": 7,
     "outer": 30,
     "base": 5200,
@@ -1524,8 +1524,8 @@
    },
    {
     "name": "front",
-    "from": 218,
-    "to": 317,
+    "from": 222,
+    "to": 314,
     "inner": 5.5,
     "outer": 14.0,
     "base": 3000,
