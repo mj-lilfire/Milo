@@ -38,6 +38,8 @@ test('handshake, state both ways, scene data, pick and camera', async () => {
     bridge.send('route', { routeId: 'r', polyline: [[0, 0, 8849]], waypoints: [] });
     await t.settle();
     assert.equal(bridge.hasViewer(), true);
+    const can = bridge.peers().find((p) => p.role === 'viewer').capabilities;
+    for (const c of ['glassBlur', 'hazardClass', 'hazardNotes']) assert.ok(can.includes(c), c);
     assert.equal(t.host.log.values.peakId, '"everest"');
     assert.deepEqual(t.host.log.scenes, ['route']);
     store.set({ peakId: 'k2' });

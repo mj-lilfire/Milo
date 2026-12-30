@@ -174,7 +174,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			return FMath::Abs(Out.X) < 20000.0 && FMath::Abs(Out.Y) < 20000.0;
 		};
 
-		if (Host->IsLayerOn(TEXT("hazards")) && Host->GetHazards().Num() > 0)
+		if (Host->GetHazards().Num() > 0)
 		{
 			// All cells in one drawing call. What is behind a ridge is left out: a wash of colour
 			// showing through a mountain would be read as being on it.

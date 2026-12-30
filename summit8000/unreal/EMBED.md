@@ -14,7 +14,7 @@ session, latest at f22a172 (host code 69de449, with the web page from the same p
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** named features hidden from afar, and the hazard `status` field.
+**Not compiled yet:** named features hidden from afar, the hazard `status` field, and `hazardNotes`.
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -54,6 +54,8 @@ The wording is safety text shared with the web tool; change both or neither.
 - Always on screen: "Hazard areas from slope shape only. Not an avalanche forecast." and "Colour: type of
   ground. Outline: how serious, not how likely." Without classes the second is "Redder and solid outline:
   more serious ground, not more likely."
+  Both show whenever the layer is on, even with nothing to draw. The host promises this with `hazardNotes`
+  in `hello`, and the page then leaves out its own copy.
 - After a click on those lines: the method, "Outline: solid most serious, dashed middle, dotted least.",
   the names of the colours when there are classes, and the cell size.
 
