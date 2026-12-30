@@ -1,8 +1,20 @@
 # The combined app: web panels docked in the Unreal window
 
-Status, 30 December 2026: **written, never compiled or run in Unreal.** It was written by the
-integration session, which has no access to Unreal. Section 5 says what was tested elsewhere.
-When the PC session has built it, record what happened in section 6.
+Status, 30 December 2026: **compiled and started in Unreal 5.9 by the PC session; not yet looked at
+or used by a person.** Results so far:
+
+- Compiled first time at commit 4825125 with only the `Build.cs` line in section 2. No `.uproject`
+  change was needed.
+- `Combined.bat Everest`: both panels loaded their pages, 14 peaks were read, one Landscape was
+  found and 20 saved route actors were hidden.
+- Messages pass both ways (read from the log, not from the screen): the page sent its route, which it
+  does only after receiving the host's `ready`. All 9 route points were left out for want of a
+  `placed` mark, as designed.
+- Not yet checked: how it looks, choosing a peak, the sun, picks, flying, frame rate, `Fly.bat`.
+- From Git Bash, `cmd /c Combined.bat` fails. Double-click it or use PowerShell.
+
+The code was written by the integration session, which has no access to Unreal. Section 5 says what
+was tested elsewhere.
 
 ## 1. What it does
 
