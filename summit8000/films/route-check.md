@@ -19,6 +19,7 @@ Points on the map:
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Does the line follow the crest you would climb between Camp 1 and Camp 3? | | | |
+| Near Camp 1, is our line too far east? An open route drawing shows the route about 170 to 280 m further west there. | | | |
 | Is the Shoulder where point 2 is, at about 7,770 m? One open source puts it just below 8,000 m. | | | |
 | Above the Shoulder, does the line pass on the correct side of the hanging ice? | | | |
 
