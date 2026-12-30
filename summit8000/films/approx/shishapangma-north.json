@@ -2,6 +2,11 @@
  "WARNING": "APPROXIMATE. For films only. Not surveyed, not mapped, not for navigation. Do not copy to data/routes or the app.",
  "route": "shishapangma-north",
  "peak": "shishapangma",
+ "summit_at": [
+  28.352222,
+  85.779722
+ ],
+ "summit_decided": "Wikipedia's published point, chosen by the creative director on 30 December 2026",
  "marks": [
   {
    "id": "abc",
@@ -2765,7 +2770,7 @@
   },
   {
    "to": "central summit",
-   "basis": "The classic route follows the long north ridge over the central summit. Saddle and central summit are both mapped, and one crest joins them",
+   "basis": "The 1964 line keeps to the north ridge and passes over the central summit. Saddle and central summit are both mapped, and one crest joins them",
    "sources": [
     "OpenStreetMap node/11779974068",
     "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/"
@@ -3192,7 +3197,7 @@
   },
   {
    "to": "main summit",
-   "basis": "A knife-edged ridge of about 250 m between the two mapped summits. The guide says a crossing lower down has become more popular with teams that want to reach the main summit",
+   "basis": "A knife-edged ridge of about 250 m between the two mapped summits. According to the guide, parties aiming for the true top now often cross lower down",
    "sources": [
     "ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/",
     "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/",
@@ -3205,88 +3210,112 @@
      85.777876
     ],
     [
-     28.355278,
-     85.777902
+     28.355298,
+     85.777996
     ],
     [
-     28.355188,
-     85.77792
+     28.355217,
+     85.778046
     ],
     [
-     28.355085,
-     85.777947
+     28.355124,
+     85.778106
     ],
     [
-     28.354973,
-     85.777982
+     28.355023,
+     85.778174
     ],
     [
-     28.354856,
-     85.778026
+     28.354917,
+     85.778249
     ],
     [
-     28.354736,
-     85.778078
+     28.354808,
+     85.778328
     ],
     [
-     28.354615,
-     85.778137
+     28.354697,
+     85.778408
     ],
     [
-     28.354493,
-     85.778199
+     28.354585,
+     85.778489
     ],
     [
-     28.354372,
-     85.778265
+     28.354471,
+     85.778568
     ],
     [
-     28.354251,
-     85.778332
+     28.354355,
+     85.778644
     ],
     [
-     28.354129,
-     85.778399
+     28.354237,
+     85.778718
     ],
     [
-     28.354008,
-     85.778467
+     28.354118,
+     85.77879
     ],
     [
-     28.353887,
-     85.778535
+     28.353999,
+     85.77886
     ],
     [
-     28.353766,
-     85.778602
+     28.353878,
+     85.778929
     ],
     [
-     28.353646,
-     85.778668
+     28.353757,
+     85.778998
     ],
     [
-     28.353528,
-     85.778731
+     28.353636,
+     85.779067
     ],
     [
-     28.353414,
-     85.778792
+     28.353515,
+     85.779135
     ],
     [
-     28.353306,
-     85.778849
+     28.353394,
+     85.779203
     ],
     [
-     28.353207,
-     85.778899
+     28.353273,
+     85.779271
     ],
     [
-     28.353122,
-     85.778943
+     28.353153,
+     85.779338
     ],
     [
-     28.352888,
-     85.779058
+     28.353033,
+     85.779403
+    ],
+    [
+     28.352915,
+     85.779465
+    ],
+    [
+     28.3528,
+     85.779523
+    ],
+    [
+     28.352692,
+     85.779574
+    ],
+    [
+     28.352592,
+     85.779617
+    ],
+    [
+     28.352506,
+     85.779652
+    ],
+    [
+     28.352222,
+     85.779722
     ]
    ]
   }

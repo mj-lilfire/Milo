@@ -27,7 +27,8 @@
   "heights": {
    "c2": 6100,
    "c3": 7100
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -44,6 +45,7 @@
    "text": "Dashed: approximate, not mapped. Least certain near the summit. Height is the published one. Not for navigation.",
    "y": 0.9288,
    "size": 22,
+   "with_line": true,
    "x": 0.6056
   },
   {

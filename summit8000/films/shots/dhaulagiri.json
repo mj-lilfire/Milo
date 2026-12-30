@@ -3,8 +3,8 @@
  "peak": "dhaulagiri",
  "route": "dhaulagiri-ne-ridge",
  "summit": [
-  28.697894,
-  83.489548
+  28.69788,
+  83.489591
  ],
  "summit_m": 8136,
  "fps": 24,
@@ -13,21 +13,21 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "Hard wind: long streamers of blown snow off the ridge and summit, away from the camera. A flat sea of cloud far below in the Kali Gandaki. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "First light on a cold clear morning. The sun is behind the camera at the start and the summit is pink; by the end it rakes along the Northeast Ridge and splits the mountain into gold and blue.",
- "sun_stands_for": "2025-10-08T06:15 local time, moving on to 06:50 by the end",
+ "cloud": "No plume and no streamers: a westerly wind would blow them at the camera and across the Northeast Ridge. A flat sea of cloud far below in the Kali Gandaki. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "First light on a cold clear morning. The sun stands to the left at the title, so the summit is pink and every ridge already has a shadow; by the end it rakes along the Northeast Ridge and splits the mountain into gold and blue.",
+ "sun_stands_for": "2025-10-24T06:50 local time, moving on to 07:20 by the end",
  "least_lead": 0.01,
  "why_least_lead": "Everything near its height in the tall frame is the shoulder of Dhaulagiri itself",
  "sun": [
   {
    "t": 0,
-   "azimuth": 97.14,
-   "height": 0.74
+   "azimuth": 106.97,
+   "height": 6.04
   },
   {
    "t": 36,
-   "azimuth": 101.45,
-   "height": 8.31
+   "azimuth": 110.93,
+   "height": 12.26
   }
  ],
  "cloud_layers": [

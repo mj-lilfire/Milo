@@ -231,7 +231,7 @@ instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-g
 
 - `node --test summit8000/unreal/Tests/embed/embed.test.mjs` compiles the real
   `S8KEmbedProtocol.cpp` and the headers `S8KEmbedMath.h`, `Hazards`, `Level` and `Flight` with stand-in Unreal types and runs them against the
-  web tool's real `bridge.js`. Fifteen tests passed on Linux on 30 December 2026: handshake, state both
+  web tool's real `bridge.js`. Sixteen tests passed on Linux on 30 December 2026: handshake, state both
   ways, two panels, page reload, bad messages, sun angles (largest error 0.2 degrees over a year at
   Everest and K2), Lhotse's position, hazards, opening a mountain, and flyovers. It needs Node and g++.
 - `python -m unittest summit8000/unreal/Tests/embed/test_combined_app.py`: eight tests of the launcher, passed on
@@ -458,3 +458,15 @@ What the host adds:
 - **Notes.** The standing notes are drawn whatever the camera does, and stay all through a flight. Mountains can
   only be flown once their level is `ready`. Another view or mountain chosen during a flight stops it.
 - `cameraChanged` goes on as usual during a flight.
+
+Agreed with the web tool session on what the messages above leave open:
+
+1. **Reloaded page.** The host may still hold an old flight, and new poses under an id it knows are ignored. The page
+   puts random letters in every id. Only the first 64 characters of an id count, and `flightAt` gives back no more.
+2. **`play` at the very end.** After `fromT` has placed a flight at its end, `play` alone ends at once, so the page
+   sends `fromT: 0` with it. After a flight has `ended` by itself, `play` alone starts again.
+3. **A host that joins or restarts in mid-flight.** The page sends the flight anew, with a new id and `fromT`. A host
+   already flying glides onto it for 1.5 seconds. **Wait for that host's `level` `ready` for the same peak first.**
+   Before that it answers `stopped`, "its mountain is not open", and by point 4 that would stop the other host too.
+4. **Two hosts.** The page follows the first to answer, and a stop at either stops both. If only one lists `flight`,
+   both are led by `state.camera`.

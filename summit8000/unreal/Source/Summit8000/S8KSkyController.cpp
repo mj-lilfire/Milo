@@ -1,5 +1,6 @@
 #include "S8KSkyController.h"
 
+#include "Components/DirectionalLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "Engine/DirectionalLight.h"
@@ -19,9 +20,68 @@ void AS8KSkyController::OnConstruction(const FTransform& Transform)
 	Apply();
 }
 
+void AS8KSkyController::BeginPlay()
+{
+	Super::BeginPlay();
+	SettleSeconds = 0.0f;
+	if (GetWorld() && GetWorld()->WorldType == EWorldType::Game)
+	{
+		UseAppSky();
+	}
+	Apply();
+}
+
+void AS8KSkyController::UseAppSky()
+{
+	// Film jobs save their own cloud and haze into these same levels, and share one cloud material. The app must not
+	// open inside a film's cloud, so it starts every mountain from its own plain material and a fixed look.
+	UMaterialInterface* Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Materials/S8K_M_CloudApp.S8K_M_CloudApp"));
+	if (Plain)
+	{
+		for (TActorIterator<AVolumetricCloud> It(GetWorld()); It; ++It)
+		{
+			if (UVolumetricCloudComponent* Cloud = It->FindComponentByClass<UVolumetricCloudComponent>())
+			{
+				CloudMaterial = nullptr;
+				BaseCloudMaterial = Plain;
+				Cloud->SetMaterial(Plain);
+			}
+			break;
+		}
+	}
+	Haze = 0.3f;
+	SetCloudLook(TEXT("Sea"), 0.35f);
+	if (LatitudeDeg > 34.0f)
+	{
+		// The dry Karakoram: thin broken cloud low in the valleys. A full sheet lit by a low sun read as a desert.
+		CloudAmount = 0.32f;
+		CloudBaseKm = FMath::Min(SeaBaseKm, (float)SummitKm.Z - 4.6f);
+		CloudDepthKm = 1.2f;
+	}
+	else if (SummitKm.Z > 8.7)
+	{
+		// Everest: a broken cloud sea filling the valleys, its tops mostly below 5.9 km so that the upper route stays clear.
+		CloudAmount = 0.9f;
+		CloudBaseKm = 4.3f;
+		CloudDepthKm = 1.6f;
+	}
+	// Tools/check_app_sky.py reads this line.
+	UE_LOG(LogTemp, Display, TEXT("App sky: material %s, amount %.3f, base %.2f km, depth %.2f km, haze %.2f"),
+		Plain ? *Plain->GetName() : TEXT("MISSING"), CloudAmount, CloudBaseKm, CloudDepthKm, Haze);
+}
+
 void AS8KSkyController::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (SettleSeconds >= 0.0f)
+	{
+		SettleSeconds += FMath::Min(DeltaSeconds, 0.1f);           // a long loading frame must not use it all up
+		if (SettleSeconds > 2.0f)
+		{
+			SettleSeconds = -1.0f;
+		}
+		Apply();
+	}
 	if (HoursPerSecond != 0.0f)
 	{
 		SolarTimeHours = FMath::Fmod(SolarTimeHours + HoursPerSecond * DeltaSeconds + 24.0f, 24.0f);
@@ -126,10 +186,39 @@ void AS8KSkyController::Apply()
 	{
 		ExposureEV100 = FMath::Lerp(6.0f, 12.2f, FMath::Clamp((E + 8.0f) / 8.0f, 0.0f, 1.0f));
 	}
+	// At night the sky gives almost no light and the ground went black. In the running app only, add a faint cool light
+	// from above. It starts when the sun is 4 degrees down, so no dawn or dusk picture changes.
+	const float Night = FMath::SmoothStep(4.0f, 9.0f, -E);
+	bNightLightOn = World->IsGameWorld() && Night > 0.0f;
+	if (World->IsGameWorld() && (Night > 0.0f || NightLight))
+	{
+		if (!NightLight)
+		{
+			NightLight = NewObject<UDirectionalLightComponent>(this, TEXT("NightLight"), RF_Transient);
+			NightLight->SetMobility(EComponentMobility::Movable);
+			NightLight->SetupAttachment(RootComponent);
+			NightLight->bAtmosphereSunLight = false;
+			NightLight->SetCastShadows(false);
+			NightLight->ForwardShadingPriority = -1;
+			NightLight->RegisterComponent();
+			NightLight->SetWorldRotation(FRotator(-48.0f, 130.0f, 0.0f));
+			NightLight->SetLightColor(FLinearColor(0.62f, 0.74f, 1.0f));
+		}
+		NightLight->SetIntensity(60.0f * Night);
+		NightLight->SetVisibility(Night > 0.0f);
+	}
+
+	// A level opens with its saved daylight still in the sky light. With a night exposure that is a white flash,
+	// so for the first moments the exposure stays near daylight and then eases down.
+	float ShownEV100 = ExposureEV100;
+	if (SettleSeconds >= 0.0f && ExposureEV100 < 9.0f)
+	{
+		ShownEV100 = FMath::Lerp(14.2f, ExposureEV100, FMath::SmoothStep(0.8f, 2.0f, SettleSeconds));
+	}
 	for (TActorIterator<APostProcessVolume> It(World); It; ++It)
 	{
 		It->Settings.bOverride_AutoExposureBias = true;
-		It->Settings.AutoExposureBias = -ExposureEV100;
+		It->Settings.AutoExposureBias = -ShownEV100;
 		break;
 	}
 

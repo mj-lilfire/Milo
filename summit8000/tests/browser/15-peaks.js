@@ -118,7 +118,8 @@ run('peaks', async (browser) => {
     await mounted(page, 'peaks');
     check('the brand leads to the globe', await page.evaluate(() => location.hash) === '#/peaks');
     await goView(page, 'live');
-    check('Live opened from the globe has its terrain', await page.evaluate(() => Boolean(window.__summit.store.get().terrain)) && await page.locator('canvas.tv__canvas').count() === 1);
+    const opened = await page.waitForFunction(() => window.__summit.store.get().terrain && document.querySelectorAll('canvas.tv__canvas').length === 1, null, { timeout: 20000 }).then(() => true, () => false);
+    check('Live opened from the globe has its terrain', opened, JSON.stringify(await page.evaluate(() => ({ terrain: Boolean(window.__summit.store.get().terrain), canvases: document.querySelectorAll('canvas.tv__canvas').length, view: document.getElementById('view').innerText.slice(0, 120) }))));
     await page.selectOption('#peak-select', 'all-peaks');
     await mounted(page, 'peaks');
     check('so does the first entry of the peak list', await page.locator('.pk').count() === 1 && await page.evaluate(() => document.getElementById('peak-select').value) === 'everest');

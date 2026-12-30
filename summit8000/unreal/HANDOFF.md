@@ -141,3 +141,8 @@ position listed in `data/peaks.json`. Only Broad Peak, Nanga Parbat and Annapurn
 - C++ compiles with Visual Studio Build Tools 2026 plus the VC 14.50 toolset (UnrealBuildTool rejects 14.51) and the .NET Framework 4.8 SDK. Visual Studio 2022 is not needed.
 - Axis mapping and the draping rule are in BRIDGE.md section 9.
 - Current state and re-fetch steps for licensed assets are in NOTES.md.
+
+## Known faults to fix
+
+- Cloud sea on K2 in low sun is one flat, evenly orange layer with a hard straight near edge, so it reads as desert. It needs broken tops and shadow between them, as on Everest. Seen 30 December 2026 at 05:00 local time in the app. Agreed with the creative director: fix when no film is waiting; it does not affect how the mountain opens.
+- Never save a film's sky as the app's: film jobs save cloud and haze in the same levels. The app starts from `S8K_M_CloudApp` and fixed values (`UseAppSky` in the sky controller); `Tools/check_app_sky.py` checks this from a log.

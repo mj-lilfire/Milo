@@ -9,4 +9,4 @@ Film `cho-oyu`, route `cho-oyu-nw-ridge`. For films only, not for navigation.
 - **Left out:** Everything below about 6,400 m: no camp there has a position.
 - **Left out:** The listed positions of the camps have no source and are not used.
 
-Sun: calculated for 2025-10-02 18:20 local time, moving on to 18:50 during the shot. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-05-20 20:05 local time, moving on to 20:35 during the shot. Snow, rock detail and cloud are illustrative.

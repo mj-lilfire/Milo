@@ -11,7 +11,7 @@ import { fromSummitText } from './view3d-logic.js';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionMidpoint, sectionPose, corridorPoints, classesOf, overlayCells,
-  sectionMarks, listedProfile, profileGeometry, sectionPath, upperRoute, profileOverRuns, listedOnProfile, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks, classLevel, outlineFor,
+  sectionMarks, listedProfile, profileGeometry, sectionPath, upperRoute, profileOverRuns, listedOnProfile, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks, classLevel, outlineFor, hazardSourcing,
 } from './hazards-logic.js';
 import { hazardCoverage, hazardLines, hazardLineText } from '../../core/coverage.js';
 
@@ -417,7 +417,7 @@ function renderTable() {
           el('td', { role: 'cell', 'data-label': 'Fall class' }, brief === 'pending' ? '\u2026' : brief.fall)]),
       el('tr', { role: 'row', class: 'hz-more', hidden: !selected, dataset: { more: sec.id } },
         el('td', { role: 'cell', colspan: '6' }, el('div', { class: 'hz-more__cols' },
-          el('div', {}, el('h4', {}, 'Documented, unverified at source'), hazardList(entry.documented.hazards),
+          el('div', {}, el('h4', {}, `Documented \u00b7 ${hazardSourcing(s.route).label.toLowerCase()}`), hazardList(entry.documented.hazards),
             el('dl', { class: 'hz-dl' },
               row('Hours up', valueOrNsv(hoursText(sec.hoursUp))), row('Hours down', valueOrNsv(hoursText(sec.hoursDown))),
               row('Fixed rope', valueOrNsv(fixedRopeText(entry.documented.fixedRope))))),
@@ -445,13 +445,13 @@ function buildTablePanel() {
     el('p', { id: 'hz-table-note' },
       s.merged.note, ' Severity 1\u20133 is an editorial ordinal reading of the source wording, not a probability. ',
       `\u201c${NO_HAZARD_RECORDED}\u201d means the route data lists no hazard for the section; it says nothing about the ground. \u201c${NO_SOURCED_VALUE}\u201d means the route data holds null for that field. Slope band and runout are shares of the samples along the line. Select a section to move the terrain view to it and open every figure.`),
-    el('p', {}, `Origin of documented values: ${s.merged.sections[0]?.documented.origin ?? 'route data file'}. `, core.hazard.FLAGS[3]));
+    el('p', {}, `Origin of documented values: route data file, from research notes. ${hazardSourcing(route).text} `, core.hazard.FLAGS[3]));
   const table = el('table', { class: 't hz-table', role: 'table', 'aria-describedby': 'hz-table-note' },
     el('caption', { class: 'sr' }, `Sections of ${route.name}: documented values from the route data file beside geometry-derived terrain indicators`),
     el('colgroup', {}, ['28%', '16%', '22%', '11%', '10%', '13%'].map((w) => el('col', { style: { width: w } }))),
     el('thead', { role: 'rowgroup' },
       el('tr', { role: 'row', class: 'hz-table__groups' },
-        el('th', { scope: 'colgroup', role: 'columnheader', colspan: '3' }, 'Documented \u00b7 route data file, ', el('span', { class: 'text-accent' }, 'unverified at source')),
+        el('th', { scope: 'colgroup', role: 'columnheader', colspan: '3' }, 'Documented \u00b7 route data file, ', el('span', { class: 'text-accent' }, hazardSourcing(route).label.toLowerCase())),
         el('th', { scope: 'colgroup', role: 'columnheader', colspan: '3', class: 'hz-td-derived' }, `Geometry-derived \u00b7 ${s.terrain ? hazardGridWords(s.terrain) : 'no terrain'}`)),
       el('tr', { role: 'row' },
         th('Section'), th('Altitude, listed'), th('Hazards, severity 1\u20133'), th('In slope band', 'hz-td-derived'), th('In runout'), th('Fall class'))),
@@ -677,14 +677,22 @@ function buildRight() {
   const full = el('div', { class: 'hz-full', hidden: true },
     el('div', { class: 'hz-full__bar' }, seg.bar, el('div', { class: 'glass-well-thick hz-full__close' }, closeBtn)), tablePane, limitsPane, wpPane);
   s.dom.full = full;
+  // What the route file itself says about how far these hazards were checked.
+  const sourcing = hazardSourcing(route), sourced = fold('What was checked', el('p', {}, sourcing.text),
+    sourcing.open.length ? el('details', { class: 'limits' }, el('summary', {}, `Listed in the route file as not checked (${sourcing.open.length})`), el('ul', {}, sourcing.open.map((t) => el('li', {}, t)))) : null);
+  sourced.button.className = 'iconbtn';
+  sourced.button.replaceChildren(icon('info'));
+  sourced.button.setAttribute('aria-label', 'What was checked at its source');
+  sourced.button.title = 'What was checked at its source';
   const brief = el('div', { class: 'hz-brief' },
     el('div', { class: 'glass-well-thick hz-well hz-brief__head' },
       el('div', { class: 'hz-brief__titles' },
         el('h2', { class: 'ptitle' }, `${route.sections.length} sections`),
-        el('span', { class: 'glass-label-safety' }, 'Unverified at source')),
-      openBtn),
+        el('span', { class: 'glass-label-safety hz-sourcing', 'data-sourcing': sourcing.level }, sourcing.label)),
+      sourced.button, openBtn),
+    el('div', { class: 'glass-well-thick hz-well hz-sourced' }, sourced.region),
     el('div', { class: 'hz-brief__scroll scroll' }, s.dom.list),
-    el('div', { class: 'glass-well-thick hz-well hz-brief__foot' }, el('p', { class: 'fine' }, 'Documented hazards with their listed severity, 1 to 3. Not combined into a score.')));
+    el('div', { class: 'glass-well-thick hz-well hz-brief__foot' }, el('p', { class: 'fine' }, 'Severity as listed, 1 to 3. Not combined into a score.')));
   s.dom.brief = brief;
   seg.show('table');
   return el('aside', { class: 'hz-right', 'aria-label': 'Sections of the route' }, brief, full);

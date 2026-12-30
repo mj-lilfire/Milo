@@ -79,6 +79,10 @@ html[data-layout="desk"] .hz .tv__hud { right: calc(var(--edge) + var(--right-w)
 .hz-brief__head { flex-direction: row; align-items: center; justify-content: space-between; }
 .hz-brief__titles { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .hz-brief__titles .glass-label-safety { margin: 0; padding: 0; }
+.hz-sourcing { white-space: normal; line-height: 1.35; height: auto; }
+.hz-brief__head > .iconbtn { margin-left: auto; }
+.hz-brief__head > .hz-open { flex: none; white-space: nowrap; padding: 0 12px; }
+.hz-sourced:has(> [hidden]) { display: none; }
 .hz-brief__foot { padding: 9px 14px; }
 .hz-list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
 .hz-list li + li { border-top: 1px solid var(--hairline); }

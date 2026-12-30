@@ -28,6 +28,22 @@ export function classLevel(id, value = 1) {
 // as the Unreal viewer (S8KEmbedSubsystem.cpp, ReadHazards and GetCaptions). A test compares them.
 export const OUTLINE_LEVELS = Object.freeze({ solid: 0.8, dashed: 0.5 });
 export const outlineFor = (level) => (level >= OUTLINE_LEVELS.solid ? 'solid' : level >= OUTLINE_LEVELS.dashed ? 'dashed' : 'dotted');
+/**
+ * How far the documented hazards of a route were checked at their sources, from the words of the route file itself.
+ * No record of a check, or one that does not say so of the hazards, never reads as checked. Severity is
+ * an editorial reading on every route, so the label says that wherever the notes were read.
+ * { level: 'none' | 'part' | 'notes', label, text, open: [what the file lists as not checked] }
+ */
+export function hazardSourcing(route) {
+  const v = route?.verification, flag = (route?.flags ?? []).find((f) => /^unverified-at-source/.test(f)) ?? '';
+  const open = Array.isArray(v?.stillUnverified) ? v.stillUnverified.filter((t) => typeof t === 'string' && !t.startsWith('[superseded')) : [];
+  if (!v || typeof v !== 'object' || !v.date) return { level: 'none', label: 'Unverified at source', text: 'The route file records no check of these hazards at their sources.', open };
+  const on = String(v.date), severity = 'Severity 1 to 3 is an editorial reading, not a sourced figure.';
+  if (/ hazard notes were read at source/.test(flag) && !/remaining hazard notes/.test(flag)) return { level: 'notes', label: 'Notes read, severity not sourced', text: `The hazard notes were read on their source pages on ${on}. ${severity}`, open };
+  if (/reworded hazard notes were read|reworded hazard notes/.test(flag)) return { level: 'part', label: 'Partly checked', text: `Some hazard notes were read on their source pages on ${on}; the remaining hazard notes were not. ${severity}`, open };
+  return { level: 'part', label: 'Not all checked', text: `Values of this route were read on source pages on ${on}. The route file does not say of each hazard whether it was, so take none of them as checked. ${severity}`, open };
+}
+
 export const HAZARD_NOTE = 'Hazard areas from slope shape only. Not an avalanche forecast.';
 export const HAZARD_COLOUR = 'Colour: type of ground. Outline: how serious, not how likely.';
 // What is said when the layer is on and there is nothing, or not yet anything, to see. Shared with

@@ -421,3 +421,23 @@ test('flight: the lift over the ground is always enough and comes on gently', as
     assert.deepEqual(await lift(Array(5).fill(0)), [0, 0, 0, 0, 0]);
   } finally { t.stop(); }
 });
+
+test('flight: what section 11 says about reloaded pages, the very end, and a flight sent anew', async () => {
+  const t = setup(1);
+  try {
+    const { payload } = JSON.parse(readFileSync(new URL('../../../app/embed/flight-example.json', import.meta.url), 'utf8'));
+    const f = async (words) => (await t.host.command(`F ${words}`))[0].slice(2).trim();
+    const msg = async (extra) => (await f(`msg ${JSON.stringify(extra)}`)).split('|');
+    const few = payload.poses.slice(0, 3);
+    await msg({ ...payload, id: 'a' });
+    assert.equal((await msg({ ...payload, id: 'a', poses: few }))[4], '57');     // 1: a known id keeps its old path ...
+    assert.equal((await msg({ ...payload, id: 'b', poses: few }))[4], '3');      //    ... a new one does not
+    await msg({ id: 'b', action: 'pause', fromT: 3 });                           // 2: placed at the very end
+    await msg({ id: 'b', action: 'play' });
+    assert.equal((await f('run 1 0.01')).split('|')[0], 'ended');
+    await msg({ id: 'b', action: 'pause', fromT: 3 });
+    await msg({ id: 'b', action: 'play', fromT: 0 });
+    assert.equal((await f('run 1 0.01')).split('|')[0], 'playing');
+    assert.deepEqual((await msg({ ...payload, id: 'c', fromT: 20 })).slice(0, 3), ['playing', '', '20']); // 3: joins in mid-flight
+  } finally { t.stop(); }
+});

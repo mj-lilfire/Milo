@@ -6,13 +6,14 @@ Steps: planned → test still → rendered → accepted → sent.
 
 | Film | Plan | Wide 16:9 | Phone 9:16 |
 |---|---|---|---|
-| Everest, South Col, final | `Everest_final_titled.mp4` | rendered, not accepted; the owner is being asked whether to remake it | not made yet |
+| Everest, South Col, the current Everest film | `Everest_south_col_c_titled.mp4`, 40 s | **accepted** 30 December by the creative director; not yet reported as sent | not made yet |
+| Everest, South Col, earlier version, replaced | `Everest_final_titled.mp4` | not accepted; replaced by the film above | - |
 | K2, finished film with the full route | `K2_route_b_titled.mp4`, 28 s, 1920 x 1080 | **accepted** 30 December, the current K2 film; phone-size copy `K2_route_b_titled_small.mp4`, 20.1 MB, **sent** 30 December by the creative director | not made yet |
 | K2, second version, replaced | `K2_route_titled.mp4` | acceptance withdrawn; not confirmed as sent | - |
 | K2, earlier version, replaced | `K2_final_titled.mp4` | sent 30 December as a 22.3 MB copy; replaced by the film above | - |
 | K2, clear sky | `shots/k2-clear.json` | on hold: the finished K2 film is the one the owner wants | on hold |
 | Manaslu | `shots/manaslu.json` | planned | planned |
-| Broad Peak | `shots/broad-peak.json` | planned | planned |
+| Broad Peak | `shots/broad-peak.json` | on hold: the main summit has to be settled first | on hold |
 | Lhotse | `shots/lhotse.json` | planned | planned |
 | Dhaulagiri | `shots/dhaulagiri.json` | planned | planned |
 | Makalu | `shots/makalu.json` | planned | planned |

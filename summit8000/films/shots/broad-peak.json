@@ -1,12 +1,13 @@
 {
+ "on_hold": "DO NOT RENDER: on hold since 30 December 2026 until the main summit is settled. Open sources give two points about 430 m apart. See summit-points.md",
  "id": "broad-peak",
  "peak": "broad-peak",
  "route": "broad-peak-west-face",
  "summit": [
-  35.81414,
-  76.56553
+  35.814188,
+  76.565557
  ],
- "summit_m": 8016,
+ "summit_m": 8015,
  "fps": 24,
  "seconds": 36,
  "title_until": 8,
