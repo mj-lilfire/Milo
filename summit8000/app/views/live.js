@@ -221,7 +221,7 @@ function mount(container, ctx) {
   tabs.show('turn');
 
   try {
-    m.view = ctx.createTerrainView(mapHost, { terrain: st0.terrain, route, peak });
+    m.view = ctx.createTerrainView(mapHost, { terrain: st0.terrain, route, peak, sky: true });
     m.unsub.push(m.view.onPick((p) => { if (p?.type === 'marker') store.set({ selectedMemberId: p.id }); }));
   } catch (err) {
     console.warn('Live view: the terrain view could not start.', err);

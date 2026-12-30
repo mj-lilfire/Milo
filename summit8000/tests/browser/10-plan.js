@@ -111,7 +111,7 @@ run('plan view', async (browser) => {
   await settle(page, 400);
 
   // ================= shell =================
-  const tabs = await page.locator('#tabs a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  const tabs = await page.locator('#tabs a').evaluateAll((as) => as.filter((a) => a.getClientRects().length).map((a) => a.getAttribute('href')));
   check('Plan and Replay follow the four existing tabs, in that order', tabs.join(' ') === '#/live #/hazards #/weather #/view3d #/plan #/replay', tabs.join(' '));
   check('the Plan tab is marked current and the view mounts without an error panel',
     await page.locator('#tabs a[data-view="plan"]').getAttribute('aria-current') === 'page' && await page.locator('.error-panel').count() === 0);

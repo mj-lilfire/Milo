@@ -1,0 +1,36 @@
+{
+  "land": {
+    "file": "world-land.webp",
+    "width": 3072,
+    "height": 1536,
+    "bandPx": 4
+  },
+  "shade": {
+    "file": "world-shade.webp",
+    "width": 3072,
+    "height": 1536
+  },
+  "relief": {
+    "file": "high-asia.webp",
+    "width": 2550,
+    "height": 1500,
+    "west": 66,
+    "east": 100,
+    "south": 23,
+    "north": 43,
+    "stepM": 16,
+    "nodesPerDegree": 75,
+    "maxM": 8361
+  },
+  "madeBy": "tools/build_globe.py",
+  "credits": [
+    {
+      "label": "Globe",
+      "text": "Made with Natural Earth. Land shapes and shaded relief at 1:50 million, public domain, naturalearthdata.com"
+    },
+    {
+      "label": "Relief of High Asia",
+      "text": "Copernicus DEM GLO-90, averaged to about 1.5 km: produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+    }
+  ]
+}

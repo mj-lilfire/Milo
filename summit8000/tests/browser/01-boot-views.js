@@ -30,12 +30,12 @@ run('boot and views', async (browser) => {
   check('store layers are route, tracks, hazards, wind, camps', st.layers === 'camps,hazards,route,tracks,wind', st.layers);
 
   check('top bar shows the product name', (await page.locator('.topbar__brand').innerText()).toUpperCase().includes('SUMMIT 8000'));
-  check('peak selector lists 14 peaks', await page.locator('#peak-select option').count() === 14);
+  check('peak selector lists 14 peaks, after the way back to the globe', (await page.locator('#peak-select option').allTextContents()).length === 15 && await page.locator('#peak-select option').first().textContent() === 'All peaks on the globe');
   check('"Sample data" chip is visible', await page.locator('#sample-chip').isVisible()
     && /sample data/i.test(await page.locator('#sample-chip').innerText()));
   const clock = await page.locator('#clock').innerText();
   check('scenario clock shows a local time with its zone', /^\d\d:\d\d [A-Z]{2,5}/.test(clock), clock);
-  const tabs = await page.locator('#tabs a').evaluateAll((as) => as.map((a) => `${a.getAttribute('href')}|${a.textContent}`));
+  const tabs = await page.locator('#tabs a').evaluateAll((as) => as.filter((a) => a.getClientRects().length).map((a) => `${a.getAttribute('href')}|${a.textContent}`));
   check('six tabs in the contract order', tabs.map((t) => t.split('|')[0]).join(' ') === '#/live #/hazards #/weather #/view3d #/plan #/replay', tabs.join(', '));
 
   for (const view of VIEWS) {

@@ -7,6 +7,7 @@ import { el, svg, fill } from './ui.js';
 // ---------- icons ----------
 
 const ICONS = {
+  peaks: '<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/>',
   live: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
   hazards: '<path d="M12 4 21 20H3Z"/><path d="M12 10v5M12 17.4v.1"/>',
   weather: '<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/>',

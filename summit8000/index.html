@@ -11,6 +11,7 @@
 <!-- Loaded with the page: the opening camera is fitted round these views' panels, so their sizes have to be known first. -->
 <link rel="stylesheet" id="live-view-css" href="./app/views/live.css">
 <link rel="stylesheet" id="hazards-view-css" href="./app/views/hazards.css">
+<link rel="stylesheet" id="peaks-view-css" href="./app/views/peaks.css">
 <script type="module" src="./app/main.js"></script>
 </head>
 <body>
@@ -18,7 +19,7 @@
 <header class="topbar" id="topbar">
   <div class="topbar__where glass glass-bar">
     <div class="glass-well-thick topbar__well">
-      <div class="topbar__brand">SUMMIT 8000</div>
+      <a class="topbar__brand" id="brand">SUMMIT 8000</a>
       <button type="button" class="topbar__wherebtn" id="where-btn" aria-controls="selector" aria-label="Choose peak and route"><span id="where-peak"></span><span id="where-route"></span></button>
       <form class="topbar__select" id="selector" aria-label="Peak and route">
         <div class="pick">

@@ -218,6 +218,15 @@ export function sectionPath(placement, section) {
   return null;
 }
 
+/** The upper part of a route, for a map with no room for all of it: the placed waypoints in the top 40 % of its height, two at least. */
+export function upperRoute(placement) {
+  const pts = [...(placement?.placed ?? [])].sort((a, b) => a.altM - b.altM);
+  if (pts.length < 3) return pts;
+  const lo = pts[0].altM, hi = pts[pts.length - 1].altM;
+  const top = pts.filter((p) => p.altM >= hi - 0.4 * (hi - lo));
+  return top.length > 1 ? top : pts.slice(-2);
+}
+
 /**
  * One profile over a route that may have gaps: each unbroken stretch is profiled on its own
  * (profileAlong is core/terrain.js profileAlong) and the stretches are laid end to end with a

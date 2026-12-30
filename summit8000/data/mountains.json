@@ -1,0 +1,23 @@
+{
+  "about": "Every mountain on the opening globe, one row each. A row whose id is in data/peaks.json takes its name, height, position, countries and range from that file, so there is no second copy; every other row states them itself: { id, name, heightM, heightSource, lat, lon, countries: [text], range, collection }. What is ready for a mountain is never written here: it is worked out from terrain/index.json, data/readiness.json and what is loaded in the browser.",
+  "collections": { "8000ers": "The fourteen mountains higher than 8,000 m" },
+  "mountains": [
+    {"id": "everest", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "k2", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "kangchenjunga", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "lhotse", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "makalu", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "cho-oyu", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "dhaulagiri", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "manaslu", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "nanga-parbat", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "annapurna-i", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "gasherbrum-i", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "broad-peak", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "gasherbrum-ii", "collection": "8000ers", "heightSource": "data/peaks.json"},
+    {"id": "shishapangma", "collection": "8000ers", "heightSource": "data/peaks.json"}
+  ],
+  "credits": [
+    { "label": "Heights and positions of the fourteen", "text": "as listed in data/peaks.json, which says how each position was read" }
+  ]
+}

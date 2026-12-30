@@ -34,6 +34,10 @@ Windows may ask once whether to allow Python through the firewall; choose privat
 
 ### What you see
 
+**Peaks, the opening screen.** The tool opens on a globe of High Asia with every mountain and a list beside it. Search by name, range or country, or filter by range. Press a mountain in the list or on the globe to see its card, choose a route if it has more than one, then press **Open**: the picture flies down to it and the Live view opens. Skip, any key or a tap ends the flight, and there is none if your device asks for less motion. To come back, press **SUMMIT 8000** at the top left, choose "All peaks on the globe" in the peak list, or on a phone press **More**, then **Peaks**.
+
+The labels in the list say what is ready: **3D terrain** ("finer" where the finer grid is used), **Route mapped** or **Route partly mapped** (the line stops short of the summit), **Live team** (you have loaded a real tracker file in this browser; the sample team never counts), or **Planned** (nothing is built yet). The relief on the globe is drawn taller than it is, so that it shows. The pale ground is high ground, not observed snow.
+
 **Top bar.** Choose a **Peak** and a **Route**. The tabs switch views. The amber **SAMPLE DATA** label means the team positions and forecast on screen are invented examples, not a real expedition. The clock shows local time for that route.
 
 | Tab | What it is for |

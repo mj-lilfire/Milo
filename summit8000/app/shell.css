@@ -29,7 +29,9 @@ html[data-layout="phone"], html[data-layout="side"] { --edge: 8px; --top: 72px; 
 .topbar__status { justify-self: end; }
 .topbar .glass-bar { min-width: 0; }
 .topbar__well { display: flex; align-items: center; height: 44px; min-width: 0; padding: 0 8px 0 20px; }
-.topbar__brand { font-family: var(--font-head); font-weight: 700; font-size: 15px; letter-spacing: 0.11em; white-space: nowrap; padding-right: 14px; border-right: 1px solid var(--hairline-strong); line-height: 22px; }
+.topbar__brand { font-family: var(--font-head); font-weight: 700; font-size: 15px; letter-spacing: 0.11em; white-space: nowrap; padding-right: 14px; border-right: 1px solid var(--hairline-strong); line-height: 22px; display: flex; align-items: center; gap: 9px; color: var(--text-1); text-decoration: none; }
+a.topbar__brand[href] { height: 44px; line-height: 44px; border-right: 0; border-radius: var(--r-pill); }
+a.topbar__brand[href]:hover { text-decoration: underline; text-underline-offset: 4px; }
 .topbar__wherebtn, .topbar__morebtn, .topbar__morereader { display: none; }
 
 .topbar__select { display: flex; margin: 0; min-width: 0; }
@@ -44,10 +46,12 @@ html[data-layout="phone"], html[data-layout="side"] { --edge: 8px; --top: 72px; 
 .pick select option { color: var(--text-1); background: var(--glass-solid); }
 
 .topbar__tabwell { display: flex; height: 44px; }
+.topbar__tab { min-width: var(--hit); }
 .topbar__tab .icon { display: none; }
 .topbar__tab:hover { color: #fff; }
 .topbar__tab:not([aria-current="page"]):hover { background: var(--fill); }
 .topbar__more { display: contents; }
+html:not([data-layout="phone"]) .topbar__more [data-view="peaks"] { display: none; } /* the brand leads there */
 
 .topbar__status .topbar__well { gap: 14px; padding-right: 0; white-space: nowrap; }
 .topbar__time { display: flex; flex-direction: column; justify-content: center; line-height: 1.25; min-width: 0; padding-left: 14px; border-left: 1px solid var(--hairline-strong); }
@@ -156,6 +160,8 @@ html[data-layout="phone"] .immersive .tv-wp__text, html[data-layout="side"] .imm
 .immersive .tv__btn:hover { background: var(--fill); }
 .immersive .tv__btn + .tv__btn, .immersive .tv__compass + .tv__btn { box-shadow: 0 -1px 0 var(--hairline); }
 html[data-layout="phone"] .immersive .tv__compass, html[data-layout="phone"][data-sheet="full"] .immersive .tv__hud { display: none; }
+/* Under a raised sheet the map is covered: a label must not show in the gap beside it. */
+html[data-layout="phone"][data-sheet="full"] .immersive .tv__labels, html[data-layout="phone"][data-sheet="full"] .immersive .globe__labels { visibility: hidden; }
 html[data-layout="phone"] .immersive .tv__compass + .tv__btn { box-shadow: none; }
 .immersive .tv__needle { font-size: 12px; }
 .immersive .tv__needle::before { border-bottom-color: var(--text-1); }

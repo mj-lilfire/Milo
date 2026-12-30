@@ -10,7 +10,7 @@ import { shiftIntoClear } from '../camera.js';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionMidpoint, sectionPose, corridorPoints, classesOf, overlayCells,
-  sectionMarks, listedProfile, profileGeometry, sectionPath, profileOverRuns, listedOnProfile,
+  sectionMarks, listedProfile, profileGeometry, sectionPath, upperRoute, profileOverRuns, listedOnProfile,
 } from './hazards-logic.js';
 
 const CSS_ID = 'hazards-view-css';
@@ -637,6 +637,20 @@ function setTable(open) {
     s.dom.closeBtn.focus({ preventScroll: true });
   }
   frameMap();
+  focusMap();
+}
+
+// With the table open on a desk the map is a narrow gap: the whole route would be small in it and
+// the picture so far out that the terrain model ends in view. It shows the chosen section, or
+// the upper part of the route, and the whole route again when the table closes.
+function focusMap() {
+  if (!s?.view?.setFocus) return;
+  const narrow = s.tableOpen && layout() === 'desk';
+  if (!narrow && !s.focused) return;
+  s.focused = narrow;
+  const sec = s.route.sections.find((q) => q.id === s.selectedId);
+  if (narrow) s.view.setFocus((sec && sectionPath(s.placement, sec)) || upperRoute(s.placement));
+  else { s.view.setFocus(null); if (sec) poseSection(sec); }
 }
 
 // The same nodes in every layout: floating shells on a desk, wells inside one sheet on a phone,
@@ -688,6 +702,18 @@ function sectionMarkers() {
   }).filter(Boolean);
 }
 
+// Aimed at the middle of what the panels leave clear, not of the whole window.
+function poseSection(sec) {
+  const path = sectionPath(s.placement, sec);
+  const pose = path ? sectionPose(path, sec) : null;
+  if (pose) {
+    const box = s.dom.map.getBoundingClientRect();
+    const insets = s.view.routeInView?.()?.insets ?? null;
+    s.view.setCamera(shiftIntoClear(pose, { insets, aspect: box.width / Math.max(1, box.height) }));
+  }
+  return pose;
+}
+
 function selectSection(id, { focus = null } = {}) {
   const idx = s.route.sections.findIndex((sec) => sec.id === id);
   if (idx < 0) return;
@@ -698,14 +724,8 @@ function selectSection(id, { focus = null } = {}) {
   if (focus) (focus === 'list' ? s.dom.listButtons : s.dom.rowButtons).get(id)?.focus({ preventScroll: true });
   else (s.tableOpen ? s.dom.rowButtons : s.dom.listButtons).get(id)?.scrollIntoView({ block: 'nearest' });
   s.view.setMarkers(sectionMarkers());
-  const path = sectionPath(s.placement, sec);
-  const pose = path ? sectionPose(path, sec) : null;
-  if (pose) {
-    // Aimed at the middle of what the panels leave clear, not of the whole window.
-    const box = s.dom.map.getBoundingClientRect();
-    const insets = s.view.routeInView?.()?.insets ?? null;
-    s.view.setCamera(shiftIntoClear(pose, { insets, aspect: box.width / Math.max(1, box.height) }));
-  }
+  const pose = s.focused ? sectionPath(s.placement, sec) : poseSection(sec);
+  if (s.focused && pose) focusMap();
   s.profileDirty = true;
   drawProfile();
   s.dom.status.textContent = pose
