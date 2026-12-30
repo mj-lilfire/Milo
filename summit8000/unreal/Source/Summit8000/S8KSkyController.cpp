@@ -24,7 +24,50 @@ void AS8KSkyController::BeginPlay()
 {
 	Super::BeginPlay();
 	SettleSeconds = 0.0f;
+	if (GetWorld() && GetWorld()->WorldType == EWorldType::Game)
+	{
+		UseAppSky();
+	}
 	Apply();
+}
+
+void AS8KSkyController::UseAppSky()
+{
+	// Film jobs save their own cloud and haze into these same levels, and share one cloud material. The app must not
+	// open inside a film's cloud, so it starts every mountain from its own plain material and a fixed look.
+	UMaterialInterface* Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Materials/S8K_M_CloudApp.S8K_M_CloudApp"));
+	if (Plain)
+	{
+		for (TActorIterator<AVolumetricCloud> It(GetWorld()); It; ++It)
+		{
+			if (UVolumetricCloudComponent* Cloud = It->FindComponentByClass<UVolumetricCloudComponent>())
+			{
+				CloudMaterial = nullptr;
+				BaseCloudMaterial = Plain;
+				Cloud->SetMaterial(Plain);
+			}
+			break;
+		}
+	}
+	Haze = 0.3f;
+	SetCloudLook(TEXT("Sea"), 0.35f);
+	if (LatitudeDeg > 34.0f)
+	{
+		// The dry Karakoram: thin broken cloud low in the valleys. A full sheet lit by a low sun read as a desert.
+		CloudAmount = 0.32f;
+		CloudBaseKm = FMath::Min(SeaBaseKm, (float)SummitKm.Z - 4.6f);
+		CloudDepthKm = 1.2f;
+	}
+	else if (SummitKm.Z > 8.7)
+	{
+		// Everest: a broken cloud sea filling the valleys, its tops mostly below 5.9 km so that the upper route stays clear.
+		CloudAmount = 0.9f;
+		CloudBaseKm = 4.3f;
+		CloudDepthKm = 1.6f;
+	}
+	// Tools/check_app_sky.py reads this line.
+	UE_LOG(LogTemp, Display, TEXT("App sky: material %s, amount %.3f, base %.2f km, depth %.2f km, haze %.2f"),
+		Plain ? *Plain->GetName() : TEXT("MISSING"), CloudAmount, CloudBaseKm, CloudDepthKm, Haze);
 }
 
 void AS8KSkyController::Tick(float DeltaSeconds)

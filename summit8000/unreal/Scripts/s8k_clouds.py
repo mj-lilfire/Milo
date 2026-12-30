@@ -144,6 +144,23 @@ def plume():
     return tuple(float(x) for x in v.split(",")) if v else None
 
 
+def film_summit():
+    """S8K_FILM_SUMMIT = "km east, km north, m": the top a film's banks and plume stand about, when the scene is another
+    mountain's (Lhotse in the Everest level). Only the baked cloud moves; the level's own summit stays, as the app uses it."""
+    v = os.environ.get("S8K_FILM_SUMMIT")
+    return tuple(float(x) for x in v.split(",")) if v else None
+
+
+def moved(code):
+    """Baked banks and plume measured from the film's own summit."""
+    if not film_summit() or not code:
+        return code
+    import re
+    import s8k_common as c
+    (fx, fy, _), (sx, sy, _) = film_summit(), c.summit_km()
+    return "float2 qf = q - float2(%.2f, %.2f);\n" % ((fx - sx) * 1000.0, -(fy - sy) * 1000.0) + re.sub(r"\bq\b", "qf", code)
+
+
 def plume_hlsl():
     if not plume():
         return ""
@@ -151,7 +168,7 @@ def plume_hlsl():
     import s8k_common as c
     to, length, k = plume()
     t = math.radians(to - 90.0)
-    return PLUME_HLSL % dict(c=math.cos(t), s=math.sin(t), z=c.summit_km()[2], len=length, k=0.030 * k)
+    return PLUME_HLSL % dict(c=math.cos(t), s=math.sin(t), z=(film_summit() or c.summit_km())[2], len=length, k=0.030 * k)
 
 
 
@@ -186,7 +203,7 @@ def build_material(log):
     def ex(cls, x, y):
         return mel.create_material_expression(mat, cls, x, y)
     cu = ex(unreal.MaterialExpressionCustom, -400, 0)
-    cu.set_editor_property("code", HLSL.replace("//LAYERS", layers_hlsl() + plume_hlsl()))
+    cu.set_editor_property("code", HLSL.replace("//LAYERS", moved(layers_hlsl() + plume_hlsl())))
     cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
     scalars = (("Coverage", "Cloud_GlobalCoverage", 0.0), ("Collar", "Collar", 0.0), ("CollarRadiusM", "CollarRadiusM", 7000.0),
                ("SummitXM", "SummitXM", 0.0), ("SummitYM", "SummitYM", 0.0), ("Density", "Density", 0.016), ("DriftMps", "DriftMps", 4.0))
