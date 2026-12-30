@@ -7,6 +7,7 @@ import { icon, layout, onLayout, segments } from '../glass.js';
 import { freeFrame } from '../camera.js';
 import { followParts, followPath, circlePath, easeAlong, timeAlong, aim, approach, passingAt, FLY } from '../flyover-path.js';
 import * as C from '../capture.js';
+import * as G from '../gpx.js';
 import { shareHash, shortHash, SHORT_LOSES, placeOf, SAVE_BLOCKED, SAVE_UNSURE } from '../share.js';
 
 const SPEEDS = [0.5, 1, 2];
@@ -27,12 +28,12 @@ function glyph(name, size = 18) { const n = icon('close', size); n.innerHTML = G
 const closerFor = (tanHalfW) => Math.min(1.8, Math.max(0.7, Math.sqrt(0.5 / tanHalfW)));
 
 /**
- * createFlyover({ root, view, store, peak, route, terrain, placement, embedded, loadTerrain, overRow, getMinutes, getStandId, getRouteLine, onOpen })
+ * createFlyover({ root, view, store, peak, route, terrain, placement, embedded, loadTerrain, overRow, getMinutes, getStandId, getRouteLine, onOpen, reframe })
  *   overRow(): the row over the phone's sheet, where its two buttons stand.
  *   placementFor(terrain): core routePlacement for this route. onOpen(open): panels fold away or come back.
- * Returns { bar, chips, stop() }.
+ * reframe(): what lies over the picture has changed. Returns { bar, chips, trackNote, stop() }.
  */
-export function createFlyover({ root, view, store, peak, route, terrain, placement, embedded, loadTerrain, placementFor, overRow, getMinutes, getStandId, getRouteLine, onOpen = () => {} }) {
+export function createFlyover({ root, view, store, peak, route, terrain, placement, embedded, light, loadTerrain, placementFor, overRow, getMinutes, getStandId, getRouteLine, onOpen = () => {}, reframe = () => {} }) {
   const off = [];
   const quietMedia = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
   const still = () => quietMedia?.matches === true;
@@ -65,6 +66,9 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     el('div', { class: 'fly__row fly__row--play' }, play, prev, next, scrub, time),
     why, say, notes);
   const bar = el('section', { class: 'fly', 'aria-label': 'Flyover' }, well);
+  // A track of the user's own over the terrain says what it is for as long as it is there.
+  const trackNote = el('div', { class: 'glass-plate fly-track', hidden: true }, el('span', { class: 'glass-label-safety' }, G.IMPORT_LABEL),
+    el('button', { type: 'button', class: 'glass-button', 'aria-label': 'Remove the imported track', onClick: () => gpx.remove() }, 'Remove'));
   const dock = el('div', { class: 'fly-dock' }, bar);
   const flyChip = el('button', { type: 'button', class: 'glass-chip fly-chip', onClick: () => { open(); play.hidden ? next.focus() : play.focus(); } }, glyph('play', 16), 'Fly');
   const shareChip = el('button', { type: 'button', class: 'glass-chip fly-chip', 'aria-controls': 'fly-share', onClick: () => openShare() }, glyph('share', 16), 'Share');
@@ -108,6 +112,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     s.open = true;
     root.classList.add('is-flying');
     onOpen(true);
+    placeNote();
     show();
   }
   function close(refocus = false) {
@@ -117,6 +122,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     root.classList.remove('is-flying');
     view.setFlight?.(null); s.names = '';
     onOpen(false);
+    placeNote();
     show();
     if (refocus) (layout() === 'desk' ? play : flyChip).focus();
   }
@@ -267,6 +273,16 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   }
   const wordsFor = (withRoute) => C.captionWords({ peak, route, terrain, placement, withRoute, drawn: view.drawn() });
 
+  // How the light is now, where a picture is about to be taken; it changes only when a light is pressed.
+  const lightNotes = [];
+  const lightPart = () => [el('h3', { class: 'fl-h' }, 'Light'), light.row()];
+  /** The button that takes the picture, with what is to be said of the light right over it. */
+  const goPart = (...buttons) => { const note = el('p', { class: 'fly-share__blocked fly-share__light', role: 'status' }); lightNotes.push(note); return el('div', { class: 'fly-share__go' }, note, buttons); };
+  function lightChanged() {
+    const text = light.warning();
+    for (const n of lightNotes) { n.hidden = !text; if (n.textContent !== (text ?? '')) n.textContent = text ?? ''; }
+  }
+
   const picture = (() => {
     const status = el('p', { class: 'fine', role: 'status' }), size = el('p', { class: 'fine' });
     const out = el('figure', { class: 'fly-share__out', hidden: true });
@@ -289,12 +305,12 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
       } catch (err) { status.textContent = `The picture could not be made: ${err?.message ?? err}. Try another shape.`; } finally { go.disabled = false; }
     });
     const me = {
-      pane: el('div', { class: 'fly-share__pane' }, shapeSeg(), el('div', { class: 'fly__row' }, routeBtn), size, blockedNote('fly-block-pic'), go, status, out),
+      pane: el('div', { class: 'fly-share__pane' }, shapeSeg(), el('div', { class: 'fly__row' }, routeBtn), lightPart(), size, blockedNote('fly-block-pic'), goPart(go), status, out),
       show() {
         routeBtn.setAttribute('aria-pressed', String(save.withRoute));
         const [a] = C.sizesFor(C.measurer(), C.shapeOf(save.shape), 'picture', wordsFor(save.withRoute));
         go.disabled = !a;
-        size.textContent = a ? `${a[0]} \u00d7 ${a[1]}, or the largest this machine can make. The name, the height, the credits and the notes are written on it.` : 'The words this picture has to carry cannot be read in this shape.';
+        size.textContent = a ? `Up to ${a[0]} \u00d7 ${a[1]}. Name, height, light, credits and notes are written on it.` : 'The words this picture has to carry cannot be read in this shape.';
       },
     };
     return me;
@@ -319,6 +335,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
       root.append(screen); root.classList.add('is-recording');
       const onHide = () => { if (document.hidden) job.abort('the page was hidden, which stops the picture'); };
       document.addEventListener('visibilitychange', onHide);
+      for (const b of me.pane.querySelectorAll('[data-light]')) { b.dataset.was = String(b.disabled); b.disabled = true; } // the light stays as it is said
       go.hidden = true; cancel.hidden = bar1.hidden = left.hidden = false; bar1.value = 0; left.textContent = 'Getting ready\u2026'; status.textContent = 'Recording. Keep this page in front.';
       cancel.focus();
       let lastShown = 0;
@@ -349,6 +366,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
         document.removeEventListener('visibilitychange', onHide);
         save.job = null;
         screen.remove(); root.classList.remove('is-recording');
+        for (const b of me.pane.querySelectorAll('[data-was]')) { b.disabled = b.dataset.was === 'true'; delete b.dataset.was; }
         go.hidden = false; cancel.hidden = bar1.hidden = left.hidden = true;
         if (!s.stopped && !panel.hidden) go.focus({ preventScroll: true });
       }
@@ -364,7 +382,6 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
       const shot = view.openShot({ width: w, height: h });
       const sides = new Map(), level = new Map();
       let before = 0;
-      const drawn = view.drawn();
       return {
         canvas,
         close: () => shot.close(),
@@ -376,7 +393,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
           const showName = (p) => { const want = near(p) ? 1 : 0, had = level.get(p.id) ?? (t === 0 ? want : 0), v = had + Math.max(-dt / 0.5, Math.min(dt / 0.5, want - had)); level.set(p.id, v); return v; };
           const startA = clampShare((5.5 - t) / 0.6), endA = clampShare((t - (secs - 4.5)) / 0.6);
           const saying = path.kind !== 'follow' ? null : t < secs / 2 ? { text: path.startText, alpha: startA } : { text: path.endText, alpha: endA };
-          C.drawFrame(c, { shot, cap, words, drawn, placement, w, h, scene: { pose: aim(at, frame), fovDeg: fov }, saying,
+          C.drawFrame(c, { shot, cap, words, drawn: view.drawn(), placement, w, h, scene: { pose: aim(at, frame), fovDeg: fov }, saying,
             names: { show: showName, sides, status: (p) => (path.kind === 'follow' && p.kind !== 'summit' ? { sourced: 'position sourced', derived: 'position derived, an estimate', unverified: 'position has no source' }[p.mark] : p.mark === 'sourced' ? null : p.mark) } });
         },
       };
@@ -384,7 +401,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     function closeResult() { out.hidden = true; out.replaceChildren(); status.textContent = ''; }
     const me = {
       last: null, sceneFor, wordsFor,
-      pane: el('div', { class: 'fly-share__pane' }, types.length ? [shapeSeg(), choices, facts, blockedNote('fly-block-vid'), go, bar1, left, cancel, status, out] : el('p', { class: 'fly-share__blocked', role: 'status' }, C.CANNOT_RECORD)),
+      pane: el('div', { class: 'fly-share__pane' }, types.length ? [shapeSeg(), choices, lightPart(), facts, blockedNote('fly-block-vid'), goPart(go, cancel), bar1, left, status, out] : el('p', { class: 'fly-share__blocked', role: 'status' }, C.CANNOT_RECORD)),
       show() {
         if (!types.length || embedded || !terrain || view.webgl === false) return;
         if (!choices.childElementCount) choices.append(el('div', { class: 'seg seg--line', role: 'group', 'aria-label': 'Flight to record' }, modeButtons()), el('div', { class: 'seg seg--line', role: 'group', 'aria-label': 'Speed of the video' }, speedButtons()));
@@ -424,14 +441,100 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     };
   })();
 
-  const panes = segments(embedded ? [{ id: 'link', label: 'Link', pane: link.pane }] : [{ id: 'picture', label: 'Picture', pane: picture.pane }, { id: 'video', label: 'Video', pane: video.pane }, { id: 'link', label: 'Link', pane: link.pane }],
+  // ---------- a file of the route, and a track of the user's own ----------
+  const gpx = (() => {
+    let unsourced = false, shown = null;
+    let box = null; // this browser's own storage; it may be closed to the page
+    try { box = window.localStorage; } catch { /* the track then lasts until the page closes */ }
+    const marked = G.exportWaypoints(placement, {}).noSource;
+    const facts = el('p', { class: 'fine' }), status = el('p', { class: 'fine', role: 'status' }), said = el('p', { class: 'fine', role: 'status' });
+    const text = el('textarea', { class: 'fly-share__gpx', readonly: true, hidden: true, rows: 5, 'aria-label': 'The GPX file as text', spellcheck: 'false' });
+    text.addEventListener('focus', () => text.select());
+    const choice = el('button', { type: 'button', class: 'glass-chip fly-share__route', 'aria-pressed': 'false', hidden: !marked.length, onClick: () => { unsourced = !unsourced; showFacts(); } }, 'Include waypoints with no source');
+    const go = el('button', { type: 'button', class: 'glass-button-primary', 'data-save': 'gpx', 'aria-describedby': 'fly-block-gpx', onClick: () => {
+      const file = G.routeGpx({ peak, route, placement, withUnsourced: unsourced });
+      if (place.save === 'no') { text.value = file; text.hidden = false; text.focus(); status.textContent = 'This is the whole file. Copy it into a file whose name ends in .gpx.'; return; }
+      status.textContent = hand(new Blob([file], { type: 'application/gpx+xml' }), `summit8000-${route.id}.gpx`, `GPX, ${C.sizeText(file.length)}.`);
+    } }, place.save === 'no' ? 'Show the GPX here' : 'Save GPX');
+    const pick = el('input', { type: 'file', accept: '.gpx,application/gpx+xml', hidden: true, tabindex: '-1' });
+    const openBtn = el('button', { type: 'button', class: 'glass-button', 'data-import': 'gpx', onClick: () => pick.click() }, 'Open a GPX track');
+    const removeBtn = el('button', { type: 'button', class: 'glass-button', hidden: true, onClick: () => { remove(); openBtn.focus(); } }, 'Remove the track');
+    pick.addEventListener('change', async () => {
+      const file = pick.files?.[0];
+      pick.value = '';
+      if (!file) return;
+      said.textContent = 'Reading\u2026';
+      try {
+        if (file.size > G.GPX_LIMITS.bytes) throw new Error(`The file is larger than ${G.GPX_LIMITS.bytes / 1e6} MB, which is the most that is read.`);
+        const track = G.parseGpx(await file.text());
+        if (s.stopped) return;
+        const put1 = G.placeTrack(track, { peak, terrain, peaks: store.get().peaks });
+        if (!put1.shown) { say2(put1.said, shown ? ['The track shown before is still there.'] : []); return; }
+        const kept = box !== null && G.keepTrack(box, peak.id, { name: track.name, kept: put1.kept, said: put1.said });
+        draw({ name: track.name, segments: put1.segments, said: put1.said, kept });
+        lookAt([...put1.segments.flat(), ...placement.placed]);
+      } catch (err) { say2([err?.message ?? String(err)], shown ? ['The track shown before is still there.'] : []); }
+    });
+    // Turns to a newly opened track together with the route, from the side the camera is on, inside what the panels leave clear when they are back.
+    function lookAt(pts) {
+      const b = root.getBoundingClientRect(), desk = layout() === 'desk', side = layout() === 'side';
+      const insets = { left: desk ? 376 / b.width : 0, right: desk ? 408 / b.width : side ? 396 / b.width : 0, top: 100 / b.height, bottom: Math.min(0.55, (desk ? 190 : side ? 70 : 400) / b.height) };
+      const mid = (k) => (Math.min(...pts.map((p) => p[k])) + Math.max(...pts.map((p) => p[k]))) / 2, x = mid('x'), y = mid('y');
+      const R = Math.max(1, ...pts.map((p) => Math.hypot(p.x - x, p.y - y))), tv = Math.tan(19 * DEG), pitch = 32 * DEG;
+      const halfW = tv * b.width / b.height * (1 - insets.left - insets.right), halfH = tv * (1 - insets.top - insets.bottom);
+      const dist = Math.min(45, Math.max(4, 1.15 * R / halfW, 1.15 * R * Math.sin(pitch) / halfH + 0.8 * R * Math.cos(pitch)));
+      const from = ((view.getCamera().bearingDeg ?? 0) + 180) * DEG, g = terrain.elevationAt(x, y), altM = Number.isFinite(g) ? g : peak.elevationM - 2000;
+      const p = aim({ eye: { xKm: x + Math.sin(from) * Math.cos(pitch) * dist, yKm: y + Math.cos(from) * Math.cos(pitch) * dist, altM: altM + Math.sin(pitch) * dist * 1000 }, focus: { xKm: x, yKm: y, altM } }, { insets, aspect: b.width / b.height, fovDeg: 38 });
+      view.setCamera(p);
+      s.away = true;
+      const tw = tv * b.width / b.height;
+      save.win = { left: tw * (2 * insets.left - 1), right: tw * (1 - 2 * insets.right), bottom: tv * (2 * insets.bottom - 1), top: tv * (1 - 2 * insets.top) };
+    }
+    const say2 = (...lines) => { said.textContent = lines.flat().filter(Boolean).join(' '); };
+    function draw(t) {
+      shown = t;
+      view.setImportedTrack(t.segments, G.IMPORT_LABEL);
+      trackNote.hidden = removeBtn.hidden = false;
+      say2(`${G.IMPORT_LABEL}. ${t.name ? `\u201c${t.name}\u201d. ` : ''}Drawn in white dashes.`, t.said, t.kept ? 'Kept in this browser until you remove it.' : 'This browser does not allow it to be kept, so it lasts until the page closes.');
+      placeNote();
+      reframe();
+    }
+    function remove() {
+      shown = null;
+      if (box) G.dropTrack(box, peak.id);
+      view.setImportedTrack(null);
+      trackNote.hidden = removeBtn.hidden = true;
+      say2('Removed. Nothing of it is kept.');
+      reframe();
+    }
+    function showFacts() {
+      choice.setAttribute('aria-pressed', String(unsourced));
+      const w = G.exportWaypoints(placement, { withUnsourced: unsourced }), parts = placement.mapped?.pieces.length ?? 0, names = (l) => l.map((q) => String(q.name).replace(/\s*\(.*\)\s*$/, '')).join(', ');
+      facts.textContent = [parts ? `The mapped line in ${parts} ${parts === 1 ? 'piece' : 'separate pieces'}, and ${w.put.length} placed waypoints, each with where its position comes from.` : `No mapped line for this route: only its ${w.put.length} placed waypoints, each with where its position comes from.`,
+        marked.length ? (unsourced ? `Marked \u201cno source\u201d: ${names(marked)}.` : `Left out, no source: ${names(marked)}.`) : '', w.notPlaced.length ? `Left out, not placed: ${names(w.notPlaced)}.` : '', 'Approximate. Not for navigation.'].filter(Boolean).join(' ');
+    }
+    showFacts();
+    return {
+      remove,
+      restore() { const t = box && terrain ? G.keptTrack(box, peak.id) : null; if (!t) return; const p = G.placeTrack(t, { peak, terrain }); if (p.shown) draw({ name: t.name, segments: p.segments, said: t.said, kept: true }); },
+      pane: el('div', { class: 'fly-share__pane' }, el('h3', { class: 'fl-h' }, 'This route as a file'), facts, choice, blockedNote('fly-block-gpx'), go, status, text,
+        el('h3', { class: 'fl-h fl-rule' }, 'A track of your own'), el('p', { class: 'fine' }, 'To look at over the terrain. It is read in this browser, never sent anywhere, and not part of a link.'), openBtn, pick, said, removeBtn),
+    };
+  })();
+  /** The plate stands over the bar, or on a phone at rest in the row over the sheet. */
+  function placeNote() {
+    const home = layout() === 'desk' || s.open ? dock : overRow();
+    if (trackNote.parentElement !== home) home.prepend(trackNote);
+  }
+
+  const panes = segments(embedded ? [{ id: 'link', label: 'Link', pane: link.pane }] : [{ id: 'picture', label: 'Picture', pane: picture.pane }, { id: 'video', label: 'Video', pane: video.pane }, { id: 'link', label: 'Link', pane: link.pane }, { id: 'gpx', label: 'GPX', pane: gpx.pane }],
     { label: 'What to save or share', onChange: (id) => { if (id === 'link') link.show(); } });
   for (const b of panes.bar.children) { b.dataset.share = b.dataset.seg; delete b.dataset.seg; } // a set of its own, not one of the view's tabs
   panes.bar.classList.remove('glass-well-thin'); panes.bar.classList.add('seg--line');
   const shut = el('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Close', onClick: () => closeShare(true) }, icon('close'));
   const panel = el('section', { class: 'glass-plate fly-share scroll', id: 'fly-share', role: 'dialog', 'aria-labelledby': 'fly-share-h', hidden: true },
     el('div', { class: 'fly-share__head' }, el('h2', { class: 'fl-h', id: 'fly-share-h' }, 'Save or share'), shut),
-    panes.bar, embedded ? [link.pane, el('p', { class: 'fine' }, 'The 3D host draws this picture, so it cannot be saved from here.')] : [picture.pane, video.pane, link.pane]);
+    panes.bar, embedded ? [link.pane, el('p', { class: 'fine' }, 'The 3D host draws this picture, so it cannot be saved from here.')] : [picture.pane, video.pane, link.pane, gpx.pane]);
   root.append(panel);
 
   function openShare() {
@@ -443,7 +546,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     root.classList.add('is-sharing');
     share.setAttribute('aria-expanded', 'true');
     if (!panes.current) panes.show(embedded ? 'link' : 'picture');
-    showShape(); link.show();
+    showShape(); link.show(); lightChanged();
     panel.querySelector('.glass-tab')?.focus({ preventScroll: true });
   }
   function closeShare(refocus = false) {
@@ -452,6 +555,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     panel.hidden = true;
     root.classList.remove('is-sharing');
     share.setAttribute('aria-expanded', 'false');
+    reframe();
     if (refocus) (share.getClientRects().length ? share : shareChip).focus();
   }
   // A camera moved with the panel open: the window kept from before would no longer be what is seen.
@@ -465,7 +569,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   });
 
   // ---------- wiring ----------
-  const arrange = () => { if (layout() === 'desk') chips.remove(); else overRow().append(chips); if (s.open && s.path) { ensurePath(); if (!s.playing && !s.away) put(poseNow()); } show(); };
+  const arrange = () => { if (layout() === 'desk') chips.remove(); else overRow().append(chips); placeNote(); if (s.open && s.path) { ensurePath(); if (!s.playing && !s.away) put(poseNow()); } show(); };
   off.push(onLayout(() => arrange()));
   const onSize = () => { if (s.open && s.path) { measure(); if (!s.playing && !s.away && !embedded) put(poseNow()); } };
   window.addEventListener('resize', onSize);
@@ -479,10 +583,11 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     if (a.viewerPresent !== b.viewerPresent) { if (!a.viewerPresent) close(); show(); }
   }));
   arrange();
+  if (!embedded && view.webgl !== false) gpx.restore();
   measure();
 
   return {
-    bar, chips,
+    bar, chips, trackNote, lightChanged,
     stop() {
       s.stopped = true;
       save.job?.abort('the view was closed');

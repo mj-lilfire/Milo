@@ -134,6 +134,20 @@ export function sunText(elevationDeg) {
   return `${Math.abs(r)}\u00b0 ${r > 0 ? 'above' : 'below'} horizon`;
 }
 
+/**
+ * What to say before a picture is taken in poor light, from the sun figure alone; null when there is nothing to
+ * say. The ground's own shadow is not counted. minutes and noonMin: local time of day, null where the sun was
+ * not set by a time.
+ */
+export function poorLight({ elevationDeg, minutes = null, noonMin = null }) {
+  if (!isNum(elevationDeg)) return null;
+  const at = isNum(minutes) ? ` at ${clockFromMinutes(minutes)}` : '';
+  if (elevationDeg < 0) return `${at && isNum(noonMin) ? `${minutes < noonMin ? 'Before sunrise' : 'After sunset'}${at}` : `The sun is below the horizon${at}`}: the picture will be flat and grey.`;
+  // The drawn sunlight fades in over the first three degrees.
+  if (elevationDeg < 3) return `The sun is only ${elevationDeg < 0.5 ? 'just' : `${Math.round(elevationDeg)}\u00b0`} above the horizon${at}: the picture will be dim and flat.`;
+  return null;
+}
+
 const fmtM = (v) => Math.round(v).toLocaleString('en-GB');
 const signedM = (v) => `${v < 0 ? '\u2212' : '+'}${fmtM(Math.abs(v))} m`;
 

@@ -8,15 +8,15 @@ import {
 import { routePolylineKm, routeUtcOffsetMinutes, pointOnLeg } from '../../core/routes.js';
 import { REFERENCE_CYLINDER_LITRES } from '../../core/plan.js';
 import { localTimeFor } from '../scenario.js';
+import { placeholderStart, placeholderText, seasonOf } from '../season.js';
 import { fmtNum, DASH } from '../ui.js';
 
 export const STORAGE_KEY = 'summit8000.plans.v1';
 export const MAX_VARIANTS = 3;
-export const FILE_KIND = 'summit8000-plan';
-export const FILE_VERSION = 1;
+export const NAME_MAX = 60;
 export const NO_SOURCED = 'no sourced value';
 export const SINGLE_FIGURE = 'single listed figure; spread not known';
-export const STORAGE_NOTE = 'Plans on this screen are kept in this browser\u2019s local storage, on this device only. They are not sent anywhere and are not shared with other browsers or people. Save a plan to a file to keep or pass it on.';
+export const STORAGE_NOTE = 'Plans on this screen are kept in this browser\u2019s local storage, on this device only. They are not sent anywhere and are not shared with other browsers or people.';
 export const PLANNED_NOTE = 'Planned positions, not tracked: each marker is where the plan\u2019s listed durations put the team at the clock time, placed on the mapped route line where there is one and otherwise on a straight link between two waypoints, which is not the route.';
 export const PRIOR_LABELS = Object.freeze({
   none: 'None: arrives from the residence altitude',
@@ -132,8 +132,15 @@ export function marginWords(min, { before = 'before', after = 'after' } = {}) {
 // Plans
 // ---------------------------------------------------------------------------------------------
 
-export function newPlan(route, peak = null, opts = {}) {
-  const plan = templatePlan(route, peak, opts);
+/**
+ * The template of a route as a new plan. seasonYear: the start date is set so that the summit day
+ * falls in the middle of the route's listed main season of that year. It stays a placeholder, and
+ * the template keeps the date so that it can be told from one the user entered.
+ */
+export function newPlan(route, peak = null, { seasonYear = null, startDate = null } = {}) {
+  let plan = templatePlan(route, peak);
+  const at = startDate ?? placeholderStart(route, summitDays(plan, route)[0], seasonYear);
+  if (at) plan = { ...plan, startDate: at, template: { ...plan.template, placeholders: plan.template.placeholders.map((t) => (t.startsWith('startDate') ? `startDate (${at} is a placeholder set from the listed season)` : t)), startDate: at } };
   // A route without a stated offset starts on the top bar's clock convention; offsetInfo says so.
   const info = offsetInfo(plan, route, peak);
   return info.source === 'none' && info.convention ? { ...plan, utcOffsetMinutes: info.convention.minutes } : plan;
@@ -377,11 +384,12 @@ export function setOption(plan, key, value) {
 // ---------- template state ----------
 
 /** Template values that are still in the plan untouched; each is a form placeholder, not a choice. */
-export function openPlaceholders(plan) {
+export function openPlaceholders(plan, route = null) {
   if (!isObj(plan.template)) return [];
   const out = [];
   if (plan.template.isTemplate === true) out.push('The itinerary is the unedited template: one camp higher per rotation, built mechanically from the route\u2019s camps.');
-  if (plan.startDate === TEMPLATE_PLACEHOLDER_START_DATE) out.push(`Start date ${fmtDateText(plan.startDate)} is a form placeholder, not a season.`);
+  if (plan.startDate === TEMPLATE_PLACEHOLDER_START_DATE) out.push(`Start date ${fmtDateText(plan.startDate)} is a form placeholder, not a season.${route && !seasonOf(route) ? ` ${placeholderText(route)}` : ''}`);
+  else if (route && plan.template.startDate && plan.startDate === plan.template.startDate) out.push(`Start date ${fmtDateText(plan.startDate)} is a placeholder. ${placeholderText(route)}`);
   if (plan.summitPush && plan.summitPush.startTimeLocal === '00:00') out.push('Push start 00:00 is a form placeholder, not a sourced start time.');
   if (plan.summitPush && !plan.summitPush.turnaroundTimeLocal) out.push('No turnaround time is entered. The turnaround is your own figure.');
   const m = plan.team[0];
@@ -516,7 +524,7 @@ export function duplicateVariant(variants, index) {
 }
 
 // The stored form never holds the forecast or the route object: ids and the user's entries only.
-const storedPlan = (plan) => {
+export const storedPlan = (plan) => {
   const { weatherSeries, thresholdKmh, ...rest } = plan;
   return { ...rest, route: isObj(rest.route) ? rest.route.id : rest.route, peak: isObj(rest.peak) ? rest.peak.id : rest.peak };
 };
@@ -543,57 +551,30 @@ export function readStored(storage, route) {
   return { variants, active, dropped, error: null };
 }
 
+/** The variants kept for every route the tool has: { routeId: { variants, active } }. */
+export function readAllStored(storage, routes) {
+  return Object.fromEntries(Object.values(routes).map((r) => [r.id, readStored(storage, r)]).filter(([, e]) => e.variants.length).map(([id, e]) => [id, { variants: e.variants, active: e.active }]));
+}
+
 /** Writes one route's variants, keeping the other routes' entries. Returns an error text or null. */
 export function writeStored(storage, route, variants, active) {
+  return writeRoutes(storage, { [route.id]: { variants, active } });
+}
+
+/** Writes several routes in one go, all or none; an entry of null takes the route out. */
+export function writeRoutes(storage, entries) {
   try {
     let data = null;
     try { data = JSON.parse(storage.getItem(STORAGE_KEY)); } catch { data = null; }
     const routes = isObj(data) && isObj(data.routes) ? { ...data.routes } : {};
-    routes[route.id] = { active, variants: variants.slice(0, MAX_VARIANTS).map((v) => ({ name: v.name, plan: storedPlan(v.plan) })) };
+    for (const [id, e] of Object.entries(entries)) {
+      if (e) routes[id] = { active: e.active, variants: e.variants.slice(0, MAX_VARIANTS).map((v) => ({ name: v.name, plan: storedPlan(v.plan) })) }; else delete routes[id];
+    }
     storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, routes }));
     return null;
   } catch (err) {
     return `The plans could not be kept in this browser (${err?.message ?? err}). They stay on this page until it is closed.`;
   }
-}
-
-export function planFileName(route, name) {
-  const slug = String(name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'plan';
-  return `summit8000-plan-${route.id}-${slug}.json`;
-}
-
-/** The JSON text of a plan file. thresholdKmh is the user's wind limit at the time of saving. */
-export function exportPlanFile(variant, { savedAt = null, thresholdKmh = null } = {}) {
-  return JSON.stringify({
-    kind: FILE_KIND, version: FILE_VERSION,
-    name: variant.name,
-    savedAt,
-    note: 'Summit 8000 plan file. A plan to rehearse and discuss: it holds the entries made on the Plan screen, no results and no verdict.',
-    ...(isNum(thresholdKmh) ? { thresholdKmh } : {}),
-    plan: storedPlan(variant.plan),
-  }, null, 2);
-}
-
-/**
- * Reads a plan file for the open route: { ok: true, variant, thresholdKmh } or { ok: false, error }.
- * A file for another route is refused with that route's id, so the user can open it first.
- */
-export function parsePlanFile(fileText, route) {
-  let data;
-  try { data = JSON.parse(fileText); } catch { return { ok: false, error: 'The file is not JSON, so nothing was loaded.' }; }
-  if (!isObj(data) || data.kind !== FILE_KIND || !isObj(data.plan)) return { ok: false, error: 'The file is not a Summit 8000 plan file, so nothing was loaded.' };
-  if (data.version !== FILE_VERSION) return { ok: false, error: `The file is plan format version ${JSON.stringify(data.version)}; this page reads version ${FILE_VERSION}. Nothing was loaded.` };
-  const fileRoute = isObj(data.plan.route) ? data.plan.route.id : data.plan.route;
-  if (fileRoute !== route.id) {
-    return { ok: false, routeId: typeof fileRoute === 'string' ? fileRoute : null, error: `The file holds a plan for route "${String(fileRoute)}". Select that route in the top bar, then load the file again. Nothing was loaded.` };
-  }
-  let plan;
-  try { plan = normalisePlan(data.plan, route); } catch (err) { return { ok: false, error: `The file could not be read as a plan (${err.message}). Nothing was loaded.` }; }
-  return {
-    ok: true,
-    variant: { name: text(data.name, 'Loaded plan').slice(0, 60) || 'Loaded plan', plan },
-    thresholdKmh: isNum(data.thresholdKmh) && data.thresholdKmh >= 0 ? data.thresholdKmh : null,
-  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -976,4 +957,4 @@ export function clampPlayback(model, tMs) {
   return model.startMs + Math.min(Math.max(0, steps), max) * model.stepMs;
 }
 
-export { PRIOR_ACCLIMATISATION, TEMPLATE_PLACEHOLDER_START_DATE, HHMM_RE };
+export { validatePlan, PRIOR_ACCLIMATISATION, TEMPLATE_PLACEHOLDER_START_DATE, HHMM_RE };

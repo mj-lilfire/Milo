@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { APP, SHOTS, check, open, boot, mounted, selectRoute, settle, strayValues, run } from './lib.js';
+import { APP, BASE, SHOTS, check, open, boot, mounted, selectRoute, settle, strayValues, run } from './lib.js';
 
 const OUT = process.env.FINAL_SHOTS || SHOTS;
 fs.mkdirSync(OUT, { recursive: true });
@@ -179,6 +179,19 @@ run('plan view', async (browser) => {
     /restored from this browser/.test(await status(page)) && /local storage, on this device only/.test(await page.locator('#view .pl-storage').innerText()));
   await page.click('#view .pl-variantwell .foldbtn');
   await shotTo(page, 'plan-editor-1440.png');
+  // ================= the season of the template =================
+  const season = () => page.locator('#view .pl-season').evaluate((e) => ({ is: e.dataset.season, text: e.textContent, seen: e.getClientRects().length > 0 }));
+  const s0 = await season(), holders = await page.locator('#view .pl-template').textContent();
+  check('the template\u2019s summit day falls in the route\u2019s listed season of the scenario\u2019s own year, and is marked a placeholder with the season and its source',
+    s0.is === 'placeholder' && s0.seen && /Placeholder date: summit day 21 May 2027, inside the listed season, 11 May to 31 May/.test(s0.text) && /Start date 4 May 2027 is a placeholder.*spring season, 11 May to 31 May.*mid to late May.*Source: alanarnette\.com/.test(holders), s0.text);
+  await page.locator('#view .foldbtn', { hasText: /^Starts/ }).click();
+  await page.getByLabel('Start date (local date of night 1)').fill('2027-01-01');
+  await page.getByLabel('Start date (local date of night 1)').press('Tab');
+  const s1 = await season();
+  check('a date of the user\u2019s outside the listed season is stated as a fact, with no advice', s1.is === 'outside' && s1.seen && s1.text === 'Summit day 18 Jan 2027: outside the listed season, 11 May to 31 May.', s1.text);
+  await page.getByLabel('Start date (local date of night 1)').fill('2027-05-04');
+  await page.getByLabel('Start date (local date of night 1)').press('Tab');
+  await page.locator('#view .foldbtn', { hasText: /^Starts/ }).click();
   await simulate(page);
   const card0 = await card(page);
   check('acclimatised altitude, hours above 8,000 m and hours above 5,500 m are shown as ranges',
@@ -200,7 +213,7 @@ run('plan view', async (browser) => {
     /approximate/.test(beside['Altitude against time'].seen) && /tool convention/.test(beside['Altitude against time'].seen));
   const legs0 = await legs(page);
   check('the summit day is a leg table with shortest, expected and longest durations and arrival times',
-    /Shortest Expected Longest/i.test(legs0) && /Camp 4 to Balcony route data 3\.0 h 4\.5 h 6\.0 h 03:00 on 18 Jan 04:30 on 18 Jan 06:00 on 18 Jan/.test(legs0), legs0.slice(0, 260));
+    /Shortest Expected Longest/i.test(legs0) && /Camp 4 to Balcony route data 3\.0 h 4\.5 h 6\.0 h 03:00 on 21 May 04:30 on 21 May 06:00 on 21 May/.test(legs0), legs0.slice(0, 260));
   check('a leg without a sourced duration is shown as "no sourced value", never as zero, and the total is not summed',
     /South Summit to Hillary Step\s+no sourced value/.test(legs0) && /Ascent total \u00b7 Camp 4 to Summit\s+no sourced value/.test(legs0));
   check('with no turnaround entered the margin block says so', /No margin is given: no turnaround time entered/.test(await page.locator('#view .pl-margin').innerText()));
@@ -270,7 +283,7 @@ run('plan view', async (browser) => {
   await page.getByLabel('Turnaround (local time)').fill('11:00');
   await page.getByLabel('Turnaround (local time)').press('Tab');
   check('the push summary follows the entries', /leaves Camp 4/.test(await page.locator('#view [data-pane="push"] .pl-derived').innerText())
-    && /22:00 on 17 Jan, the evening before the summit day\. Turnaround 11:00/.test(await page.locator('#view [data-pane="push"] .pl-derived').innerText()));
+    && /22:00 on 20 May, the evening before the summit day\. Turnaround 11:00/.test(await page.locator('#view [data-pane="push"] .pl-derived').innerText()));
   await part(page, 'options');
   await page.getByRole('button', { name: 'Fill legs without a sourced duration from a vertical rate' }).click();
   check('an optional assumption is off until its figures are entered', /Optional assumption, vertical rate/.test(await page.locator('#view .pl-checks').innerText()));
@@ -284,6 +297,13 @@ run('plan view', async (browser) => {
   await page.getByLabel('Flow while climbing (L/min)').fill('2');
   await page.getByLabel('Flow while sleeping (L/min)').fill('0.5');
   await page.getByLabel('Flow while sleeping (L/min)').press('Tab');
+  // The template's summit day meets the sample forecast, so a day well before it is entered first.
+  await part(page, 'wind');
+  check('the template\u2019s summit day falls inside the sample forecast, which is labelled so', /SAMPLE DATA/i.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && /falls inside it/.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()));
+  await part(page, 'nights');
+  await page.locator('#view .foldbtn', { hasText: /^Starts/ }).click();
+  await page.getByLabel('Start date (local date of night 1)').fill('2027-03-01');
+  await page.getByLabel('Start date (local date of night 1)').press('Tab');
   await part(page, 'wind');
   const alignBtn = page.getByRole('button', { name: /^Move the start date to .* so the summit day meets the forecast$/ });
   check('the forecast in the store is described with its span and labelled Sample data',
@@ -405,42 +425,84 @@ run('plan view', async (browser) => {
     && await page.getByRole('button', { name: 'New from template' }).isDisabled() && /3 variants are open/.test(await page.locator('#view .pl-hint').innerText()));
 
   // ================= save and load =================
-  await page.locator('#view .pl-variant', { hasText: 'Shorter rotation' }).click();
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save to file' }).click()]);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'summit8000-plan-'));
-  const saved = path.join(dir, download.suggestedFilename());
-  await download.saveAs(saved);
-  const file = JSON.parse(fs.readFileSync(saved, 'utf8'));
-  check('Save to file downloads the plan as JSON with its name, route id and entries only',
-    download.suggestedFilename() === 'summit8000-plan-everest-south-col-shorter-rotation.json' && file.kind === 'summit8000-plan' && file.name === 'Shorter rotation'
-    && file.plan.route === 'everest-south-col' && file.plan.itinerary.length === n0 - 2 && file.plan.summitPush.turnaroundTimeLocal === '09:30' && file.thresholdKmh === 50
-    && !('weatherSeries' in file.plan) && !('result' in file));
-  const storedPlan = (name) => page.evaluate((n) => {
-    const data = JSON.parse(localStorage.getItem('summit8000.plans.v1'));
-    return data.routes['everest-south-col'].variants.find((v) => v.name === n)?.plan ?? null;
-  }, name);
-  const original = await storedPlan('Shorter rotation');
-  await page.locator('#view input[type="file"]').setInputFiles(saved);
-  await settle(page, 300);
-  check('with three variants open a load is refused and nothing changes', /3 variants are already open/.test(await status(page)) && await page.locator('#view .pl-variant').count() === 3);
+  const panel = page.locator('#view .pl-file');
+  const press = (name) => panel.getByRole('button', { name }).click();
+  const answer = (plan, what) => panel.locator(`.pl-file__item[data-plan="${plan}"] [data-choice="${what}"]`).click();
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('summit8000.plans.v1')).routes);
+  const storedPlan = async (name) => (await stored())['everest-south-col'].variants.find((v) => v.name === name)?.plan ?? null;
+  const names = () => page.locator('#view .pl-variant').allInnerTexts();
+  await page.locator('#view .pl-variant', { hasText: 'Shorter rotation' }).click();
+  await part(page, 'team');
+  await page.getByLabel('Name or role').first().fill('Ada Example');
+  await page.getByLabel('Name or role').first().press('Tab');
+  const routesKept = Object.keys(await stored());
+  const saveFile = async () => { const [d] = await Promise.all([page.waitForEvent('download'), press('Save the file')]); const to = path.join(dir, d.suggestedFilename()); await d.saveAs(to); return { to, name: d.suggestedFilename(), text: fs.readFileSync(to, 'utf8') }; };
+  await page.getByRole('button', { name: 'Save plans to a file' }).click();
+  const words = await panel.innerText();
+  check('Save plans to a file says what goes in, that it holds a name, that it is no verdict, that nothing is sent and where plans are kept',
+    /will hold 1 name of team members/.test(words) && /no go\/no-go verdict/.test(words) && /Nothing is sent anywhere/.test(words) && /Plans are kept in this browser at this address\. Save a file to move them\./.test(words) && /Plan A, Shorter rotation, Template plan/.test(words), words.replace(/\n/g, ' ').slice(0, 300));
+  await shotTo(page, 'plan-files-save-1440.png');
+  const one = await saveFile(), file = JSON.parse(one.text);
+  check('the file holds all plans of this route, its version, and entries only', /^summit8000-plans-everest-south-col-\d{4}-\d\d-\d\d\.json$/.test(one.name) && file.kind === 'summit8000-plans' && file.version === 2 && file.plans.length === 3 && file.plans.every((p) => p.route === 'everest-south-col' && !('weatherSeries' in p.plan) && !('result' in p))
+    && file.plans[1].plan.itinerary.length === n0 - 2 && file.plans[1].plan.summitPush.turnaroundTimeLocal === '09:30' && file.thresholdKmh === 50 && /no go\/no-go verdict/.test(file.note) && /Ada Example/.test(one.text), one.name);
+  await press('Leave names out');
+  await press(/^All routes/);
+  const all = await saveFile();
+  check('all routes go into one file, with the names left out where that is chosen', /all-routes/.test(all.name) && [...new Set(JSON.parse(all.text).plans.map((p) => p.route))].sort().join() === routesKept.sort().join() && routesKept.length > 1 && !/Ada Example/.test(all.text), routesKept.join());
+  await page.keyboard.press('Escape');
+  check('Escape closes the panel and focus goes back to its button', await panel.isHidden() && await page.evaluate(() => document.activeElement.textContent) === 'Save plans to a file');
+
+  const loadText = async (text) => { const to = path.join(dir, 'in.json'); fs.writeFileSync(to, text); await page.getByRole('button', { name: 'Load plans from a file' }).click(); await panel.locator('input[type="file"]').setInputFiles(to); await settle(page, 200); };
+  const original = await storedPlan('Shorter rotation'), before = JSON.stringify(await stored());
+  await page.getByLabel('Name or role').first().fill('Someone Else');
+  await page.getByLabel('Name or role').first().press('Tab');
+  await loadText(one.text);
+  const found = await panel.innerText();
+  check('a load shows first what is in the file: when it was saved, each plan with its route and nights, and the clash', /3 plans, saved \d+ \w+ \d{4}/.test(found) && /Shorter rotation \u00b7 Everest, South Col/.test(found) && new RegExp(`${n0 - 2} nights`).test(found) && /You keep a different plan of this name/.test(found) && /The same as the plan of this name/.test(found), found.replace(/\n/g, ' ').slice(0, 300));
+  check('nothing is loaded before the clash has an answer', await panel.locator('[data-load="plans"]').isDisabled() && /1 plan still needs an answer/.test(found) && (await storedPlan('Shorter rotation')).team[0].label === 'Someone Else');
+  await answer('Shorter rotation', 'both');
+  check('a fourth plan on the route is not taken, and it says why', await panel.locator('[data-load="plans"]').isDisabled() && /would have 4 plans; this tool keeps 3/.test(await panel.innerText()));
+  await shotTo(page, 'plan-files-load-1440.png');
+  await answer('Shorter rotation', 'replace');
+  await panel.locator('[data-load="plans"]').click();
+  check('Replace puts the plan of the file in place, unchanged, and says what was done', JSON.stringify(await storedPlan('Shorter rotation')) === JSON.stringify(original) && await panel.isHidden() && /1 replaced, 2 skipped/.test(await status(page)) && await nightCount(page) === n0 - 2, await status(page));
+  await page.getByRole('button', { name: 'Undo the load' }).click();
+  check('one Undo puts the plans back as they were, and then goes', (await storedPlan('Shorter rotation')).team[0].label === 'Someone Else' && /was undone/.test(await status(page)) && await page.getByRole('button', { name: 'Undo the load' }).isHidden() && (await names()).length === 3);
+
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
-  check('Remove takes the open variant off the page and out of storage', await page.locator('#view .pl-variant').count() === 2 && await storedPlan('Shorter rotation') === null);
-  await page.locator('#view input[type="file"]').setInputFiles(saved);
-  await page.waitForFunction(() => document.querySelectorAll('#view .pl-variant').length === 3);
-  const loaded = await storedPlan('Shorter rotation');
-  check('Load from file brings the plan back unchanged (round trip)', JSON.stringify(loaded) === JSON.stringify(original) && JSON.stringify(loaded) === JSON.stringify(file.plan)
-    && /^Loaded "Shorter rotation"/.test(await status(page)) && await nightCount(page) === n0 - 2 && await page.getByLabel('Turnaround (local time)').inputValue() === '09:30');
-  const junk = path.join(dir, 'junk.json');
-  fs.writeFileSync(junk, '{"kind":"something else"}');
-  await page.getByRole('button', { name: 'Remove', exact: true }).click();
-  await page.locator('#view input[type="file"]').setInputFiles(junk);
-  await settle(page, 300);
-  check('a file that is not a plan file is refused with a reason', /not a Summit 8000 plan file, so nothing was loaded/.test(await status(page)) && await page.locator('#view .pl-variant').count() === 2);
-  const k2file = path.join(dir, 'k2.json');
-  fs.writeFileSync(k2file, JSON.stringify({ ...file, plan: { ...file.plan, route: 'k2-abruzzi' } }));
-  await page.locator('#view input[type="file"]').setInputFiles(k2file);
-  await settle(page, 300);
-  check('a plan file for another route is refused and names that route', /plan for route "k2-abruzzi"/.test(await status(page)) && /Nothing was loaded/.test(await status(page)));
+  check('Remove takes the open variant off the page and out of storage', (await names()).length === 2 && await storedPlan('Shorter rotation') === null);
+  // The file of the earlier version of this page, with one plan.
+  await loadText(JSON.stringify({ kind: 'summit8000-plan', version: 1, name: 'Shorter rotation', savedAt: null, thresholdKmh: 60, plan: original }));
+  await panel.getByRole('button', { name: /Use its wind limit, 60 km\/h/ }).click();
+  await panel.locator('[data-load="plans"]').click();
+  check('a file of the earlier kind still loads, and its wind limit is used only when asked for', JSON.stringify(await storedPlan('Shorter rotation')) === JSON.stringify(original) && await page.evaluate(() => window.__summit.store.get().thresholdKmh) === 60);
+  await page.getByRole('button', { name: 'Undo the load' }).click();
+  check('Undo puts the wind limit back too', await page.evaluate(() => window.__summit.store.get().thresholdKmh) === 50 && (await names()).length === 2);
+  // Another route, a bad plan beside a good one, and markup in a name.
+  const evil = '<img src=x onerror="window.__evil=1">';
+  await loadText(JSON.stringify({ kind: 'summit8000-plans', version: 2, savedAt: '2027-01-02T03:04:00Z', plans: [{ route: 'k2-abruzzi', name: evil, plan: { ...original, route: 'k2-abruzzi' } }, { route: 'atlantis', name: 'Lost', plan: original }] }));
+  const mixed = await panel.innerText();
+  check('a half-bad file offers its good plan and lists the other with the reason; markup is shown as text', /1 plan cannot be loaded/.test(mixed) && /Lost: its route, \u201catlantis\u201d, is not one this tool has/.test(mixed) && mixed.includes(evil) && await panel.locator('img').count() === 0 && !await page.evaluate(() => window.__evil), mixed.replace(/\n/g, ' ').slice(0, 260));
+  const k2Before = (await stored())['k2-abruzzi'].variants.length;
+  await panel.locator('[data-load="plans"]').click();
+  check('a plan of another route is kept for that route, and the page says where it is', (await stored())['k2-abruzzi'].variants.length === k2Before + 1 && /when you choose that route in the top bar/.test(await status(page)) && (await names()).length === 2, await status(page));
+  await page.getByRole('button', { name: 'Undo the load' }).click();
+  check('and Undo takes it out again', (await stored())['k2-abruzzi'].variants.length === k2Before);
+  for (const [text, re] of [['{"kind":"something else"}', /not a Summit 8000 plan file\. Nothing was loaded/], [JSON.stringify({ ...file, version: 9 }), /newer version of this tool/]]) {
+    await loadText(text);
+    check(`refused in plain words: ${text.slice(0, 24)}`, re.test(await panel.innerText()) && (await names()).length === 2);
+    await page.keyboard.press('Escape');
+  }
+  await loadText(one.text); await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Load plans from a file' }).click();
+  await press('Copied text');
+  await panel.getByLabel('The text of a plan file').fill(one.text);
+  await press('Read the text');
+  check('the text of a file can be pasted instead', /Shorter rotation/.test(await panel.innerText()));
+  const smallIn = await smallControls(page), lowIn = await lowContrast(page);
+  check('the panel: controls of 44 px and contrast of 4.5:1', smallIn.length === 0 && lowIn.length === 0, [...smallIn, ...lowIn].slice(0, 5).join('; '));
+  await page.keyboard.press('Escape');
   fs.rmSync(dir, { recursive: true, force: true });
 
   // ================= storage across a reload =================
@@ -509,6 +571,24 @@ run('plan view', async (browser) => {
     await p.context().close();
   }
 
+  // ================= a frame that may not save =================
+  {
+    const { page: p, errors: e } = await open(browser, { width: 1280, height: 800, allow: [/sandboxed|allow-downloads|Permissions policy|clipboard/i] });
+    await p.route('**/framed.html', (r) => r.fulfill({ contentType: 'text/html', body: `<body style="margin:0"><iframe sandbox="allow-scripts allow-same-origin" src="${APP}#/plan" style="border:0;width:100vw;height:100vh"></iframe>` }));
+    let downloads = 0;
+    p.on('download', () => { downloads += 1; });
+    await p.goto(`${BASE}framed.html`);
+    const app = await (await p.waitForSelector('iframe')).contentFrame();
+    await app.waitForFunction(() => window.__summit?.ready); await app.evaluate(() => window.__summit.ready);
+    await app.waitForSelector('#view .plan');
+    await app.getByRole('button', { name: 'Save plans to a file' }).click();
+    check('a frame that may not save says so, and offers the text instead', /Saving is blocked in this view\..*can be copied instead/.test(await app.locator('.pl-file').innerText()));
+    await app.getByRole('button', { name: 'Show the text to copy' }).click();
+    check('the text shown is the file', JSON.parse(await app.locator('.pl-file__text').inputValue()).kind === 'summit8000-plans' && downloads === 0 && !/Saved to/.test(await app.locator('.pl-file').innerText()));
+    check('no errors in the frame', e.length === 0, e.join(' | '));
+    await p.context().close();
+  }
+
   // ================= phone width =================
   {
     const { page: p, errors: e } = await open(browser, { width: 390, height: 844 });
@@ -517,6 +597,11 @@ run('plan view', async (browser) => {
     let po = await overflow(p);
     check('plan form at 390 px: no sideways scroll', po.scrollWidth <= po.clientWidth + 1 && po.wide.length === 0, `${po.scrollWidth}/${po.clientWidth} ${po.wide.join(', ')}`);
     await shotTo(p, 'plan-editor-390.png');
+    await p.getByRole('button', { name: 'Load plans from a file' }).click();
+    po = await overflow(p);
+    const inPhone = await smallControls(p);
+    check('the file panel at 390 px stands whole over the tab bar, nothing sideways or under 44 px', po.wide.length === 0 && inPhone.length === 0 && await p.locator('#view .pl-file').evaluate((n) => { const r = n.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= document.getElementById('tabs').getBoundingClientRect().top; }), [...po.wide, ...inPhone].join());
+    await p.keyboard.press('Escape');
     check('at phone width the panel holds Plan, Results and Compare, and the nights are one line each', (await p.locator('#view .pl-parts button').allInnerTexts()).join() === 'Plan,Results,Compare'
       && await p.evaluate(() => [...document.querySelectorAll('#view .pl-night__line')].every((b) => b.getBoundingClientRect().height < 64 && b.getBoundingClientRect().width > 300)));
     await night(p, 2);

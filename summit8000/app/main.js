@@ -163,6 +163,7 @@ const ctx = {
   store, core, embed, createTerrainView: (container, opts) => terrainViewFactory(container, opts),
   loadTerrain: (peakId) => ready.then(() => loadTerrain(peakId)),
   openRoute: (routeId) => openRoute(routeId),
+  allRoutes: () => dataset?.routes ?? {},
   covers: () => cover !== null, flatGlobe: wanted.get('globe') === 'flat',
 };
 

@@ -436,7 +436,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     return {
       webgl: false, placement,
       setLayers: noop, setHazardCells: noop, setCamera: noop, setSun: noop, setWind: noop, flyTo: noop, resize: noop, setFurniture: noop, setFocus: noop,
-      setPose: noop, setFlight: noop, onUserMove: () => noop, drawn: () => ({}),
+      setPose: noop, setFlight: noop, setImportedTrack: noop, onUserMove: () => noop, drawn: () => ({}),
       setMarkers(markers) {
         members.replaceChildren(...(markers || []).map((m) => h('li', null,
           `${m.title ?? m.label ?? m.id}${Number.isFinite(m.altM) ? ` \u00b7 ${fmtM(m.altM)} m` : ''}${m.estimated ? ' (estimated position)' : ''}`)));
@@ -560,11 +560,11 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   const lineMeshes = [], routeSamples = [];
   // Draped on the terrain: a long straight stretch is given extra points so it follows the
   // ground. The stored vertices of a mapped line are all kept; none is moved or dropped.
-  const drape = (pts) => {
+  const drape = (pts, stepKm = 0.06) => {
     const dense = [];
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i], b = pts[i + 1];
-      const n = terrain ? Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.06)) : 1;
+      const n = terrain ? Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / stepKm)) : 1;
       for (let k = i === 0 ? 0 : 1; k <= n; k++) {
         const t = k / n;
         const alt = Number.isFinite(a.altM) && Number.isFinite(b.altM) ? a.altM + (b.altM - a.altM) * t : NaN;
@@ -585,6 +585,29 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     ];
     for (const m of made) { m.userData.dashed = dashed; lineMeshes.push(m); routeGroup.add(m); disposables.push(m.geometry, m.material); }
   };
+  // A track from a file of the user's own (app/gpx.js): white dashes on a dark line, never mistaken for the route.
+  const importGroup = new THREE.Group();
+  scene.add(importGroup);
+  function setImportedTrack(segments, label = '') {
+    for (const m of [...importGroup.children]) { importGroup.remove(m); m.geometry.dispose(); m.material.dispose(); lineMeshes.splice(lineMeshes.indexOf(m), 1); }
+    items.get('im:0')?.el.remove(); items.delete('im:0');
+    root.dataset.importedTrack = String(segments?.length ?? 0);
+    if (segments?.length) {
+      const km = segments.reduce((a, g) => a + g.reduce((b, p, i) => b + (i ? Math.hypot(p.x - g[i - 1].x, p.y - g[i - 1].y) : 0), 0), 0);
+      const step = Math.max(0.06, km / 20000); // however wild the track, no more than about this many points on the ground
+      for (const g of segments) {
+        const dense = drape(g, step);
+        for (const m of [makeLine(dense, { color: COLOURS.bg, width: 6, opacity: 0.85, depthTest: true, order: 8 }), makeLine(dense, { color: '#F4F7FA', width: 3, opacity: 1, depthTest: true, order: 9, bias: 0.005 })]) {
+          m.userData.dashed = m.renderOrder === 9; lineMeshes.push(m); importGroup.add(m);
+        }
+      }
+      const g = segments.reduce((a, b) => (b.length > a.length ? b : a)), p = g[Math.floor(g.length / 2)], tag = h('span', 'tv-link', label);
+      overlay.append(tag);
+      items.set('im:0', { el: tag, pos: worldAt(p.x, p.y, NaN), priority: 0.6, kind: 'link', id: 'im', occluded: false });
+    }
+    lineSize(width * pixelRatio, height * pixelRatio, pixelRatio);
+    cameraChanged();
+  }
   // The mapped line, whole, as stored (solid), and any stretch worked out from a derived
   // position (dashed). Straight links between camps are not the route: only a view that asks for
   // them (Plan) gets them, dashed and labelled. Everywhere else there is a gap.
@@ -953,10 +976,10 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   }
 
   // ---------- sun ----------
-  let sun = { azimuthDeg: 205, elevationDeg: 42 };
+  let sun = { azimuthDeg: 205, elevationDeg: 42 }, sunLabel = null; // sunLabel: the moment this light is for, in words, from whoever set it
   let shadowPending = false;
-  function setSun({ azimuthDeg = sun.azimuthDeg, elevationDeg = sun.elevationDeg } = {}) {
-    sun = { azimuthDeg, elevationDeg };
+  function setSun({ azimuthDeg = sun.azimuthDeg, elevationDeg = sun.elevationDeg, label = null } = {}) {
+    sun = { azimuthDeg, elevationDeg }; sunLabel = label;
     // Below the horizon the light direction is held just above it so faces keep some shape.
     const el = Math.max(elevationDeg, 2) * DEG, az = azimuthDeg * DEG;
     sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
@@ -1058,7 +1081,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     const trail = layers.route === false ? [] : routeSamples.map((p) => { proj.copy(p).project(camera); return Math.abs(proj.z) < 1 ? [(proj.x * 0.5 + 0.5) * width, (-proj.y * 0.5 + 0.5) * height] : null; }).filter(Boolean);
     const onRoute = (b) => trail.reduce((n, p) => n + (p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3] ? 1 : 0), 0) > 1;
     for (const it of sorted) {
-      const on = it.kind === 'waypoint' ? layers.camps !== false : it.kind === 'link' ? layers.route !== false : layers.tracks !== false;
+      const on = it.kind === 'waypoint' ? layers.camps !== false : it.kind === 'link' ? it.id === 'im' || layers.route !== false : layers.tracks !== false;
       proj.copy(it.pos).project(camera);
       const visible = on && proj.z > -1 && proj.z < 1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05;
       it.el.hidden = !visible;
@@ -1462,6 +1485,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     ro?.disconnect();
     pickListeners.clear();
     moveListeners.clear();
+    for (const m of importGroup.children) { m.geometry.dispose(); m.material.dispose(); }
     for (const d of disposables) d.dispose();
     renderer.dispose();
     // Browsers cap live WebGL contexts; views are remounted often, so release this one now.
@@ -1477,7 +1501,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   const api = {
     webgl: true,
     hasTerrain: Boolean(terrain),
-    setLayers, setMarkers, setHazardCells, setCamera, setSun, setWind, flyTo, resize, dispose,
+    setLayers, setMarkers, setHazardCells, setImportedTrack, setCamera, setSun, setWind, flyTo, resize, dispose,
     onPick(fn) {
       if (typeof fn !== 'function') throw new TypeError('onPick needs a function');
       pickListeners.add(fn);
@@ -1491,7 +1515,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     setFlight(names) { flight = names ? new Set(names) : null; requestRender(); },
     openShot,
     /** What a picture taken now would show that asks for words of its own (app/capture.js). Markers are page elements and never in one; this view draws clear weather only. */
-    drawn: () => ({ dashed: lineMeshes.some((m) => m.userData.dashed), hazards: Boolean(terrainMat) && layers.hazards === true && hazardCount > 0, sample: false, look: false, warnings: [...caption.querySelectorAll('.tv__caption-fallback, .tv__caption-low')].map((n) => n.textContent) }),
+    drawn: () => ({ light: `Light drawn for ${sunLabel ?? `a sun ${Math.abs(Math.round(sun.elevationDeg))}\u00b0 ${sun.elevationDeg < 0 ? 'below' : 'above'} the horizon`}`, dashed: routeGroup.children.some((m) => m.userData.dashed), imported: importGroup.children.length > 0, hazards: Boolean(terrainMat) && layers.hazards === true && hazardCount > 0, sample: false, look: false, warnings: [...caption.querySelectorAll('.tv__caption-fallback, .tv__caption-low')].map((n) => n.textContent) }),
     /** The clear part of the picture as tangents from the camera's axis: what openShot's window takes. */
     clearWindow(more = []) {
       const tv = Math.tan(camera.fov * DEG / 2), th = tv * width / height, i = clearFrame(more).insets;

@@ -7,6 +7,9 @@
 import { el, svg, fill, chip, sampleChip, limitsDetails, waypointStatusList, bandChart, fmtNum } from '../ui.js';
 import { fold, segments, layout } from '../glass.js';
 import { floating, option, stripFor } from '../float.js';
+import { createPlanFiles } from './plan-files.js';
+import { PLACE_NOTE } from './plan-files-logic.js';
+import { outsideText, seasonOf } from '../season.js';
 import * as L from './plan-logic.js';
 
 // Loaded once and awaited so the first paint is styled; a missing stylesheet must not block the view.
@@ -43,11 +46,15 @@ function mount(host, ctx) {
   let storage = null;
   try { storage = window.localStorage; } catch { storage = null; }
 
+  // The template's date stands in the listed season of the scenario's own year.
+  const scenarioYear = new Date(store.get().scenario?.now ?? store.get().now).getUTCFullYear();
+  const template = () => L.newPlan(route, peak, { seasonYear: scenarioYear });
+
   // ---------- state ----------
   const stored = L.readStored(storage, route);
   const S = {
     variants: stored.variants.length ? stored.variants.map((v) => ({ ...v, result: null, stale: false }))
-      : [{ name: 'Plan A', plan: L.newPlan(route, peak), result: null, stale: false }],
+      : [{ name: 'Plan A', plan: template(), result: null, stale: false }],
     active: stored.variants.length ? stored.active : 0,
     compare: { a: 0, b: 1, table: null, names: null, stale: false, error: null },
     playback: { model: null, active: false, timer: 0, savedNow: null, ui: null },
@@ -69,10 +76,10 @@ function mount(host, ctx) {
   const dupBtn = button('Duplicate');
   const newBtn = button('New from template');
   const removeBtn = button('Remove');
-  const saveBtn = button('Save to file');
-  const loadBtn = button('Load from file');
+  const saveBtn = button('Save plans to a file', { 'aria-haspopup': 'dialog', onClick: () => files.open('save', saveBtn) });
+  const loadBtn = button('Load plans from a file', { 'aria-haspopup': 'dialog', onClick: () => files.open('load', loadBtn) });
+  const undoBtn = button('Undo the load', { hidden: true, onClick: () => undoLoad() });
   const compareBtn = button('Compare', { 'aria-label': 'Compare two variants', onClick: () => openCompare(true) });
-  const fileInput = el('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Plan file to load', id: `${id}-file` });
   const simBtn = el('button', { type: 'button', class: 'glass-button-primary pl-simulate' }, 'Simulate this plan');
   const checkLine = el('span', { class: 'fine pl-bar__check' });
   const statusEl = el('p', { class: 'fine pl-status', role: 'status' });
@@ -82,18 +89,18 @@ function mount(host, ctx) {
     el('h1', { class: 'ptitle', id: `${id}-title` }, `Plan \u00b7 ${peak.name}`),
     el('p', { class: 'fine plan__intro' }, core.simulate.FLAGS.NOT_A_VERDICT),
     el('div', { class: 'pl-run' }, simBtn, checkLine),
-    statusEl);
+    statusEl, undoBtn);
   const variantFold = fold('Variant',
     el('div', { class: 'field' }, el('label', { for: `${id}-name` }, 'Name of this variant'), nameInput),
     el('div', { class: 'pl-acts' }, dupBtn, newBtn, removeBtn),
     variantHint,
-    el('p', { class: 'pl-storage' }, L.STORAGE_NOTE));
+    el('p', { class: 'pl-storage' }, L.STORAGE_NOTE, ' ', PLACE_NOTE));
+  variantFold.button.addEventListener('click', () => { if (!variantFold.region.hidden) variantWell.scrollTop = variantFold.button.offsetTop - variantWell.offsetTop - 6; });
   variantFold.button.setAttribute('aria-label', 'Name, copy, add or remove a variant');
   const variantWell = well('pl-variantwell',
     el('div', { class: 'pl-variantrow' }, variantRow, compareBtn),
-    // Files: the place in the editor's header for saving plans to a file and loading them.
-    el('div', { class: 'pl-variantrow' }, variantFold.button, el('div', { class: 'pl-files', 'data-slot': 'plan-files' }, saveBtn, loadBtn, fileInput)),
-    variantFold.region);
+    el('div', { class: 'pl-files' }, saveBtn, loadBtn),
+    variantFold.button, variantFold.region);
 
   const itinPanel = pane('nights', 'Itinerary, night by night');
   const pushPanel = pane('push', 'Summit push');
@@ -101,10 +108,16 @@ function mount(host, ctx) {
   const windPanel = pane('wind', 'Wind limit and forecast');
   const optPanel = pane('options', 'Optional assumptions');
   const checkPanel = el('section', { class: 'glass-well-thick fl-well pl-checks scroll', 'aria-label': 'Check of the entries', 'aria-live': 'polite', hidden: true });
-  const editSeg = segments([
+  // On a phone a row of tabs is one line that scrolls sideways: the open one is brought into view.
+  const showTab = (bar) => {
+    const b = bar?.querySelector('[aria-pressed="true"]');
+    if (b && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2;
+  };
+  let editSeg = null;
+  editSeg = segments([
     { id: 'nights', label: 'Nights', pane: itinPanel }, { id: 'push', label: 'Push', pane: pushPanel }, { id: 'team', label: 'Team', pane: teamPanel },
     { id: 'wind', label: 'Wind', pane: windPanel }, { id: 'options', label: 'Assumptions', pane: optPanel },
-  ], { label: 'Parts of the plan' });
+  ], { label: 'Parts of the plan', onChange: () => showTab(editSeg?.bar) });
   const thick = (bar, cls) => { bar.classList.replace('glass-well-thin', 'glass-well-thick'); bar.classList.add(cls); };
   thick(editSeg.bar, 'pl-editbar');
   editSeg.show('nights');
@@ -155,6 +168,8 @@ function mount(host, ctx) {
     dock.hidden = desk && (S.comparing || !playable);
     full.hidden = desk && !S.comparing;
     placeDock();
+    showTab(editSeg.bar);
+    showTab(resultsEl.querySelector('.pl-restabs'));
     float?.frame();
   }
   // In a sheet the playback bar is the head of the low sheet, under the map; raised, it heads the
@@ -210,6 +225,7 @@ function mount(host, ctx) {
     const next = fn(v.plan);
     if (next === v.plan) { refresh(); return; }
     v.plan = next;
+    forgetUndo();
     markStale(v);
     persist();
     if (redraw) redraw();
@@ -236,7 +252,8 @@ function mount(host, ctx) {
       : `Up to ${L.MAX_VARIANTS} variants are kept side by side.`;
   }
   nameInput.addEventListener('input', () => {
-    cur().name = nameInput.value.slice(0, 60);
+    forgetUndo();
+    cur().name = nameInput.value.slice(0, L.NAME_MAX);
     variantRow.children[S.active].textContent = cur().name || `Plan ${S.active + 1}`;
   });
   nameInput.addEventListener('change', () => {
@@ -247,6 +264,7 @@ function mount(host, ctx) {
     renderCompare();
   });
   function addVariant(v, message) {
+    forgetUndo();
     S.variants.push({ ...v, result: null, stale: false });
     S.active = S.variants.length - 1;
     persist();
@@ -261,10 +279,11 @@ function mount(host, ctx) {
   newBtn.addEventListener('click', () => {
     if (S.variants.length >= L.MAX_VARIANTS) return;
     const name = L.uniqueName('Template plan', S.variants.map((v) => v.name));
-    addVariant({ name, plan: L.newPlan(route, peak) }, `"${name}" was started from the template. It is a starting point to edit, not a recommendation.`);
+    addVariant({ name, plan: template() }, `"${name}" was started from the template. It is a starting point to edit, not a recommendation.`);
   });
   removeBtn.addEventListener('click', () => {
     if (S.variants.length <= 1) return;
+    forgetUndo();
     const [gone] = S.variants.splice(S.active, 1);
     S.active = Math.max(0, S.active - 1);
     S.compare = { a: 0, b: 1, table: null, names: null, stale: false, error: null };
@@ -273,34 +292,54 @@ function mount(host, ctx) {
     say(`"${gone.name}" was removed from this page and from this browser\u2019s storage.`);
     focusKey(`variant-${S.active}`);
   });
-  saveBtn.addEventListener('click', () => {
-    const v = cur();
-    const body = L.exportPlanFile(v, { savedAt: new Date().toISOString(), thresholdKmh: store.get().thresholdKmh });
-    const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
-    const a = el('a', { href: url, download: L.planFileName(route, v.name), hidden: true });
-    root.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    say(`"${v.name}" was saved as ${L.planFileName(route, v.name)}. The file holds your entries only, no results.`);
+
+  // ---------- files ----------
+  const freshCompare = () => ({ a: 0, b: 1, table: null, names: null, stale: false, error: null });
+  let undo = null; // what one load changed, until the next change
+  function forgetUndo() { undo = null; undoBtn.hidden = true; }
+  const routes = ctx.allRoutes?.() ?? { [route.id]: route };
+  const stateNow = () => ({ ...(storage ? L.readAllStored(storage, routes) : {}), [route.id]: { variants: S.variants, active: S.active } });
+  const files = createPlanFiles({
+    root, routes, openRoute: route.id, canKeep: Boolean(storage),
+    peakOf: (r) => store.get().peaks?.find((p) => p.id === r.peakId) ?? null,
+    kept: () => Object.fromEntries(Object.entries(stateNow()).map(([id, e]) => [id, e.variants])),
+    getLimit: () => store.get().thresholdKmh ?? null,
+    apply(result, { thresholdKmh, refused }) {
+      const before = stateNow(), here = result.kept[route.id] ?? null;
+      const active = here && result.first?.route === route.id ? result.first.index : S.active;
+      const entries = Object.fromEntries(Object.entries(result.kept).map(([id, variants]) => [id, { variants, active: id === route.id ? active : before[id]?.active ?? 0 }]));
+      if (storage) {
+        const err = L.writeRoutes(storage, entries);
+        if (err && Object.keys(entries).some((id) => id !== route.id)) return `${err} Nothing was loaded.`;
+        if (err) say(err);
+      }
+      undo = { entries: Object.fromEntries(Object.keys(entries).map((id) => [id, before[id] ?? null])), thresholdKmh: thresholdKmh === null ? undefined : store.get().thresholdKmh };
+      if (here) showVariants(here.map((v) => ({ result: null, stale: false, ...v })), active);
+      if (thresholdKmh !== null) store.set({ thresholdKmh });
+      const elsewhere = Object.keys(result.kept).filter((id) => id !== route.id).map((id) => L.shortName(routes[id].name));
+      const parts = [result.added && `${result.added} added`, result.replaced && `${result.replaced} replaced`, result.skipped && `${result.skipped} skipped`, refused && `${refused} could not be read`].filter(Boolean);
+      say(`Loaded from the file: ${parts.join(', ')}.${elsewhere.length ? ` Plans for ${elsewhere.join(', ')} are there when you choose that route in the top bar.` : ''} Nothing has been simulated yet. Undo works until the next change.`);
+      undoBtn.hidden = false;
+      return null;
+    },
   });
-  loadBtn.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files?.[0];
-    fileInput.value = '';
-    if (!file) return;
-    if (S.variants.length >= L.MAX_VARIANTS) { say(`${L.MAX_VARIANTS} variants are already open. Remove one, then load the file again. Nothing was loaded.`); return; }
-    let textBody;
-    try { textBody = await file.text(); } catch (err) { say(`The file could not be read (${err?.message ?? err}). Nothing was loaded.`); return; }
-    if (!root.isConnected) return;
-    const out = L.parsePlanFile(textBody, route);
-    if (!out.ok) { say(out.error); return; }
-    const name = L.uniqueName(out.variant.name, S.variants.map((v) => v.name));
-    const limit = out.thresholdKmh;
-    if (limit !== null && limit !== store.get().thresholdKmh) store.set({ thresholdKmh: limit });
-    addVariant({ name, plan: out.variant.plan },
-      `Loaded "${name}" from ${file.name}.${limit !== null ? ` The file\u2019s wind limit, ${fmtNum(limit)} km/h, is now the limit on this page and in the other views.` : ''} Nothing has been simulated yet.`);
-  });
+  function showVariants(variants, active) {
+    S.variants = variants;
+    S.active = Math.min(active, variants.length - 1);
+    S.compare = freshCompare();
+    S.openNight = null;
+    renderAll();
+  }
+  function undoLoad() {
+    if (!undo) return;
+    const { entries, thresholdKmh } = undo;
+    if (storage) { const err = L.writeRoutes(storage, entries); if (err) { say(err); return; } }
+    forgetUndo();
+    if (entries[route.id]) showVariants(entries[route.id].variants, entries[route.id].active);
+    if (thresholdKmh !== undefined) store.set({ thresholdKmh });
+    say('The load was undone. Your plans are as they were before it.');
+    loadBtn.focus({ preventScroll: true });
+  }
   simBtn.addEventListener('click', () => simulate());
 
   // ---------- itinerary ----------
@@ -327,6 +366,7 @@ function mount(host, ctx) {
       field('Start date (local date of night 1)', dateInput, { path: 'startDate', cls: 'pl-date' }),
       field('UTC offset of local times', offsetInput, { path: 'utcOffsetMinutes', cls: 'pl-date' })),
     el('p', {}, 'The offset has a form like +05:45. Empty uses the route data\u2019s offset where it states one.'));
+  const seasonNote = el('p', { class: 'fine pl-season', 'data-season': '' });
   const templateFold = fold('Placeholders');
   startFold.button.addEventListener('click', () => syncZone());
   let plainZone = true;
@@ -391,7 +431,7 @@ function mount(host, ctx) {
   }
 
   const nightsHow = fold('How the nights are read', el('p', {}, 'One line per night; press one to change it. Each day runs local midnight to midnight and ends at the sleeping point. Set a high point where the day goes above it, and the summit as the high point of the summit day.'));
-  fill(itinPanel, templateBox, startFold.button, startFold.region, zoneNote, conventionBtn, itinBody, firstNightBtn, nightsHow.button, nightsHow.region);
+  fill(itinPanel, templateBox, startFold.button, startFold.region, seasonNote, zoneNote, conventionBtn, itinBody, firstNightBtn, nightsHow.button, nightsHow.region);
 
   // ---------- summit push ----------
   const daySelect = el('select', {});
@@ -615,6 +655,17 @@ function mount(host, ctx) {
     at?.focus();
   }
 
+  // The date against the season the route data lists: a fact about two dates, never advice.
+  function syncSeason(plan) {
+    const placeholder = plan.template?.startDate && plan.startDate === plan.template.startDate;
+    const c = L.summitDayOf(plan, route), date = L.dayDate(plan.startDate, c ? c.summitDay : plan.itinerary.length - 1);
+    const outside = outsideText(route, date);
+    seasonNote.dataset.season = outside ? 'outside' : placeholder ? 'placeholder' : '';
+    seasonNote.hidden = !outside && !placeholder;
+    seasonNote.textContent = outside ? `${c ? 'Summit day' : 'Last night'} ${L.fmtDateText(date)}: ${outside.charAt(0).toLowerCase()}${outside.slice(1)}.`
+      : placeholder ? `Placeholder date: summit day ${L.fmtDateText(date)}, inside the listed season, ${seasonOf(route).text}.` : '';
+  }
+
   // ---------- derived parts of the form ----------
   function refresh() {
     const v = cur();
@@ -628,6 +679,7 @@ function mount(host, ctx) {
     plainZone = zone.routeStated !== null && zone.minutes === zone.routeStated;
     startFold.button.querySelector('span').textContent = `Starts ${L.dayDate(plan.startDate, 0) ? L.fmtDateText(plan.startDate) : 'on no date yet'} \u00b7 ${zone.source === 'none' ? 'no UTC offset' : L.fmtOffset(zone.minutes)}`;
     syncZone();
+    syncSeason(plan);
     conventionBtn.hidden = !(zone.source === 'none' && zone.convention);
     if (zone.convention) conventionBtn.textContent = `Use ${L.fmtOffset(zone.convention.minutes)}, the top bar\u2019s clock convention for this peak (${zone.convention.label}; not a sourced figure)`;
     firstNightBtn.hidden = plan.itinerary.length > 0;
@@ -641,7 +693,7 @@ function mount(host, ctx) {
       const p = itinBody.querySelector(`[data-place="${i}"]`);
       if (p) fill(p, wpName(e.sleepWaypointId), e.highWaypointId && e.highWaypointId !== top && e.highWaypointId !== e.sleepWaypointId && el('span', { class: 'pl-night__high' }, `, up to ${wpName(e.highWaypointId)}`), e.note && !/^template:/i.test(e.note) && el('span', { class: 'pl-night__high' }, ` \u00b7 ${e.note}`));
     });
-    const open = L.openPlaceholders(plan);
+    const open = L.openPlaceholders(plan, route);
     const t = plan.template;
     templateBox.hidden = !t;
     if (t) {
@@ -847,6 +899,7 @@ function mount(host, ctx) {
     const main = [
       el('dl', { class: 'pl-facts pl-facts--row' },
         fact('Push start', sm.start, `from ${sm.fromName}${sm.eveningStart ? ', the evening before the summit day' : ''}; ${L.fmtOffset(result.utcOffsetMinutes)}${utcOnly ? ', which is UTC and not local time: no offset is stated' : ''}`),
+        outsideText(route, sm.date) && fact('Season', outsideText(route, sm.date), 'read from the route data; a fact about the dates, nothing more'),
         fact('Turnaround', sm.turnaround ?? 'none entered', sm.turnaround ? 'your own figure' : null),
         fact('Sunrise and sunset', sm.daylight.none ? (sm.daylight.withheld ? 'withheld' : 'none this day') : `${sm.daylight.sunrise} and ${sm.daylight.sunset}`,
           sm.daylight.none ? `${sm.daylight.none}${sm.daylight.withheld ? '. Enter a UTC offset beside the start date to get them' : ''}`
@@ -1089,7 +1142,8 @@ function mount(host, ctx) {
     const items = [['altitude', 'Altitude', chartSection], ['nights', 'Nights', nightsSection], ['team', 'Team', teamSection], ['summit', 'Summit day', summitSection(r)],
       play && ['play', 'Playback', play], ['all', 'Full list', everything]].filter(Boolean)
       .map(([tid, text, body]) => ({ id: `r-${tid}`, label: text, pane: el('div', { class: 'glass-well-thick pl-respane scroll', tabindex: '-1' }, body) }));
-    const tabs = segments(items, { label: 'Results', onChange: (t) => { S.resultTab = t.slice(2); } });
+    let tabs = null;
+    tabs = segments(items, { label: 'Results', onChange: (t) => { S.resultTab = t.slice(2); showTab(tabs?.bar); } });
     thick(tabs.bar, 'pl-restabs');
     tabs.show(items.some((t) => t.id === `r-${S.resultTab}`) ? `r-${S.resultTab}` : 'r-altitude');
     fill(resultsEl, header, tabs.bar, items.map((t) => t.pane));
@@ -1209,7 +1263,7 @@ function mount(host, ctx) {
   float = floating({
     root, label: 'Plan panels', strip,
     onHeight: () => placeDock(),
-    onFrame: (over) => { if (!S.comparing) S.terrainView?.setFurniture?.([...over, linkNote]); },
+    onFrame: (over) => { if (!S.comparing) S.terrainView?.setFurniture?.(over); },
     columns: [
       { name: 'left', shells: [{ node: left, wells: [headWell, variantWell, editEl] }] },
       { name: 'dock', shells: [{ node: dock, wells: [dockEl] }] },
@@ -1220,7 +1274,16 @@ function mount(host, ctx) {
     onArrange: () => { S.comparing = false; arrange(); },
   });
   linkNote = S.terrainView?.drawnLine?.straightLinks ? el('p', { class: 'glass-plate pl-linknote' }, 'Dashed: straight link, not the route') : null;
-  if (linkNote) float.sheet.over.append(linkNote);
+  if (linkNote) {
+    // It stands in for the label beside the link, only while the map has no room for that one.
+    const tags = terrainHost.querySelectorAll('.tv-link');
+    const sync = () => { const none = ![...tags].some((t) => !t.hidden); if (linkNote.hidden === none) linkNote.hidden = !none; };
+    const seen = new MutationObserver(sync);
+    for (const t of tags) seen.observe(t, { attributes: true, attributeFilter: ['hidden'] });
+    disposers.push(() => seen.disconnect());
+    sync();
+    float.sheet.over.append(linkNote);
+  }
   disposers.push(() => float.stop());
   partSeg.show('plan');
 

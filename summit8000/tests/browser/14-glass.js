@@ -308,6 +308,7 @@ run('glass shell', async (browser) => {
         await page.evaluate(() => { document.querySelector('.sheet__body').scrollTop = 1e6; });
         await settle(page, 900); // the sight-line markers have found their places
         const o = await sideways(page), cut = await cutText(page), small = await smallControls(page);
+        if (view === 'plan') check(`${name} phone ${at}, ${tab} tab, scrolled to its end: the open tabs are in view`, await page.evaluate(() => [...document.querySelectorAll('.sheet .seg [data-seg][aria-pressed="true"]')].filter((b) => b.getClientRects().length).every((b) => { const r = b.getBoundingClientRect(), f = b.closest('.sheet__body').getBoundingClientRect(); return r.left >= f.left - 1 && r.right <= f.right + 1 && r.top >= f.top - 1 && b.contains(document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)); })));
         check(`${name} phone ${at}, ${tab} tab: nothing sideways, cut or under 44 px`, o.over <= 1 && o.wide.length === 0 && cut.length === 0 && small.length === 0, JSON.stringify({ o, cut, small: small.slice(0, 4) }));
         if (w === 390) await contrastSweep(page, `${name} phone ${at}, ${tab} tab`);
       }
@@ -327,7 +328,7 @@ run('glass shell', async (browser) => {
         await page.locator('.sheet__grip').focus(); await page.keyboard.press('Home');
         await settle(page, 500);
         await layoutChecks(page, `Plan phone ${at}, playing, sheet low`, { panels: { 844: 0.5, 740: 0.57, 667: 0.67 }[h] /* and 5 % with the bars: the no-verdict statement and three positions stay in view */ });
-        check(`Plan phone ${at}, playing: "Planned, not tracked", the statement that no verdict is given and the straight-link label are in view`, await page.locator('#view .pl-linknote').isVisible() && await page.locator('#view .pl-playback .glass-label-safety').isVisible() && await page.locator('#view .plan__intro').isVisible());
+        check(`Plan phone ${at}, playing: "Planned, not tracked", the statement that no verdict is given and the straight-link label are in view`, await page.locator('#view .pl-linknote:visible, #view .tv-link:visible').count() > 0 && await page.locator('#view .pl-playback .glass-label-safety').isVisible() && await page.locator('#view .plan__intro').isVisible());
         if (w === 390) await contrastSweep(page, `Plan phone ${at}, playing, sheet low`);
       }
       if (w === 390) await shot(page, `14-${view}-phone.png`);
