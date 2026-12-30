@@ -116,3 +116,5 @@ Archivo and Anton, both SIL Open Font License 1.1 (licence files in `fonts/`), c
 The slow tests can be split: `PART=0/4` to `PART=3/4` in four processes together cover every film.
 
 Sources: put facts in our own words. No word-for-word quotations from websites in any file here. Do not read ExplorersWeb, alanarnette.com, the American Alpine Club or similar sites by script; see the creative director's rule of 30 December 2026.
+
+A `marks` entry in an approx file names a mapped pass. With `say` (for example "about 6,600 m") it is a described camp on our own dashed line: hollow ring, and the words shown as given.

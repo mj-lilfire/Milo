@@ -24,6 +24,7 @@
    "c1",
    "c2"
   ],
+  "approximate": true,
   "hidden": {
    "strength": 0.35
   },
@@ -45,11 +46,11 @@
    "kind": "note",
    "start": 16.5,
    "end": 36.699999999999996,
-   "text": "Matching this mapped line to the route is our inference. Upper route not shown: no reliable position found. Not for navigation.",
+   "text": "Solid: from OpenStreetMap, matched by us. Dashed: approximate, not mapped. Gap: not certain. Not for navigation.",
    "y": 0.9288,
    "size": 22,
    "with_line": true,
-   "x": 0.528
+   "x": 0.5112
   },
   {
    "kind": "faint",
@@ -61,7 +62,7 @@
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
    "start": 36.949999999999996,
    "end": 40.6
   }

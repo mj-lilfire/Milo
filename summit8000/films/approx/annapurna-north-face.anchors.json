@@ -8,10 +8,41 @@
   {
    "name": "end of the mapped line",
    "at": "line_end"
+  },
+  {
+   "name": "open slope below the col",
+   "lat": 28.601696,
+   "lon": 83.827666,
+   "gap_before": true
+  },
+  {
+   "name": "col between the main and central summits",
+   "lat": 28.595558,
+   "lon": 83.824188,
+   "alt": [
+    7850,
+    8050
+   ],
+   "kind": "face",
+   "sure": "weak",
+   "basis": "The German line, one of three published on this side. From the last camp, given as about 7,000 m, the guide describes an open slope to the col between the main summit and the next summit to the east. That col is clear on our ground, and one even slope of 35 to 40 degrees leads to it. Where a team starts on that slope is not known, so the line begins part of the way up",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/"
+   ]
+  },
+  {
+   "name": "main summit",
+   "at": "summit",
+   "kind": "ridge",
+   "sure": "fair",
+   "basis": "From the col the summit ridge leads to the main summit, as described. Both ends and the crest are clear on our ground",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/"
+   ]
   }
  ],
  "left_out": [
-  "Everything above about 5,900 m. The guide shows more than one line from there (French, German and Dutch Rib), and our ground does not show which rib is which. Source: ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/",
+  "The stretch from about 5,900 to 7,500 m. The guide shows French, German and Dutch Rib lines there, and two ribs side by side on our ground both fit. A gap is left",
   "The listed high camp does not fit the ground and is not used"
  ]
 }
