@@ -90,7 +90,11 @@
    ],
    "m": 8607,
    "why": "already rendered or accepted: do not move"
-  }
+  },
+  "note_next_redraw": [
+   "Solid: from OpenStreetMap; its mapper marks the part up to Camp 1 as estimated. Dashed: approximate, not mapped. Not for navigation.",
+   "Solid: OpenStreetMap; estimated\nby its mapper up to Camp 1.\nDashed: approximate, not mapped.\nNot for navigation."
+  ]
  },
  "manaslu": {
   "peak": "manaslu",
@@ -368,8 +372,8 @@
   "light": "The last sun of the day on the upper face, well off to the left at the title so the ridges throw long shadows. Gold at the start, copper by the end, while the shadow line climbs the face from the Western Cwm.",
   "cloud": "Cold blue mist lying in the Western Cwm and the Khumbu valley, a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. Keep the upper face and the couloir clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. The open map ends at Camp 3. Not for navigation.",
-   "Dashed: approximate, not mapped.\nOpen map ends at Camp 3.\nNot for navigation."
+   "Dashed: approximate, not mapped. The open map ends above Camp 3. Not for navigation.",
+   "Dashed: approximate, not mapped.\nOpen map ends above Camp 3.\nNot for navigation."
   ],
   "keys": [
    {
