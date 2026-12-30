@@ -33,7 +33,7 @@
    "kind": "note",
    "start": 14.9,
    "end": 24.7,
-   "text": "Solid: from OpenStreetMap; its mapper marks the part up to Camp 1 as estimated.\nDashed: approximate, not mapped. Not for navigation.",
+   "text": "Solid: from OpenStreetMap; its mapper marks the part up to Camp 1 as estimated.\nDashed: approximate, not mapped, least certain near the top. Not for navigation.",
    "y": 0.8652,
    "size": 24,
    "x": 0.3098
