@@ -109,7 +109,7 @@ run('own team', async (browser) => {
   await press(page, 'Save'); await page.keyboard.press('Escape');
   const t3 = await side(page);
   check('with all of them entered the arrival is a range against the user\u2019s own turnaround', /Anna \d\d:\d\d\u2013\d\d:\d\d median/.test(t3) && /(before|after)/.test(t3) && !/No arrival times are worked out/.test(t3), t3.slice(0, 360));
-  await shot(page, '22-own-team.png');
+  await shot(page, '23-own-team.png');
   // A long name, and an arrival on the next day: every figure still whole.
   const cutAt = (pg) => pg.evaluate(() => { const box = document.querySelector('.live-turn__table').closest('.live__well').getBoundingClientRect(); return [...document.querySelectorAll('.live-turn__table th, .live-turn__table td')].filter((c) => c.getBoundingClientRect().right > box.right + 0.5 || c.scrollWidth > c.clientWidth + 1).map((c) => c.textContent); });
   await page.getByRole('button', { name: 'Team and turnaround' }).click();

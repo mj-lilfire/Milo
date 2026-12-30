@@ -25,7 +25,8 @@
   "approximate": true,
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -42,6 +43,7 @@
    "text": "Dashed: approximate, not mapped.\nLeast certain in the gullies\nand near the summit.\nNot for navigation.",
    "y": 0.3173,
    "size": 28,
+   "with_line": true,
    "x": 0.5
   },
   {
@@ -49,8 +51,8 @@
    "start": 14.5,
    "end": 32.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.4127,
-   "x": 0.3285
+   "y": 0.642,
+   "x": 0.4064
   },
   {
    "kind": "credit",

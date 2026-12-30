@@ -7,7 +7,8 @@
   "reveal": 2.5,
   "width": 0.40800000000000003,
   "foot": 0.408,
-  "light": "sunset"
+  "light": "sunset",
+  "plume": true
  },
  "summit_label": {
   "text": "Lhotse",
@@ -26,7 +27,12 @@
   "approximate": true,
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "heights": {
+   "c2": 6400,
+   "c3": null
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -43,23 +49,31 @@
    "start": 18,
    "end": 36.699999999999996,
    "text": "Dashed: approximate, not mapped. The open map ends at Camp 3. Not for navigation.",
-   "y": 0.2382,
+   "y": 0.9288,
    "size": 22,
-   "x": 0.2855
+   "with_line": true,
+   "x": 0.6251
   },
   {
    "kind": "faint",
    "start": 18,
    "end": 36.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.9288,
-   "x": 0.6204
+   "y": 0.8209,
+   "x": 0.5
   },
   {
    "kind": "credit",
    "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
    "start": 36.949999999999996,
    "end": 40.6
+  }
+ ],
+ "neighbours": [
+  {
+   "name": "Everest",
+   "lat": 27.988059,
+   "lon": 86.925127
   }
  ]
 }

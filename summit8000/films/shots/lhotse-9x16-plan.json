@@ -7,7 +7,8 @@
   "reveal": 1.2,
   "width": 0.76,
   "foot": 0.413,
-  "light": "sunset"
+  "light": "sunset",
+  "plume": true
  },
  "summit_label": {
   "text": "Lhotse",
@@ -26,7 +27,12 @@
   "approximate": true,
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "heights": {
+   "c2": 6400,
+   "c3": null
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -41,16 +47,17 @@
    "start": 18,
    "end": 36.699999999999996,
    "text": "Dashed: approximate, not mapped.\nOpen map ends at Camp 3.\nNot for navigation.",
-   "y": 0.363,
+   "y": 0.3119,
    "size": 28,
-   "x": 0.3398
+   "with_line": true,
+   "x": 0.5
   },
   {
    "kind": "faint",
    "start": 18,
    "end": 36.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.4796,
+   "y": 0.47,
    "x": 0.3129
   },
   {
@@ -59,6 +66,13 @@
    "start": 36.949999999999996,
    "end": 40.6,
    "y": 0.5539
+  }
+ ],
+ "neighbours": [
+  {
+   "name": "Everest",
+   "lat": 27.988059,
+   "lon": 86.925127
   }
  ]
 }

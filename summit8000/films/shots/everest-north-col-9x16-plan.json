@@ -7,7 +7,8 @@
   "reveal": 1.2,
   "width": 0.76,
   "foot": 0.413,
-  "light": "day"
+  "light": "day",
+  "plume": true
  },
  "summit_label": {
   "text": "Everest",
@@ -25,7 +26,12 @@
   ],
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "heights": {
+   "c1": 7020,
+   "c3": 8300
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -42,6 +48,7 @@
    "text": "A 118 m gap in the map\nis left open.\nNot for navigation.",
    "y": 0.465,
    "size": 28,
+   "with_line": true,
    "x": 0.7336
   },
   {

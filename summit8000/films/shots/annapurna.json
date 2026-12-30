@@ -3,36 +3,39 @@
  "peak": "annapurna-i",
  "route": "annapurna-north-face",
  "summit": [
-  28.595694,
-  83.82076
+  28.595671,
+  83.82079
  ],
- "summit_m": 8092,
+ "summit_m": 8093,
  "fps": 24,
  "seconds": 40,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "The best light of the series: the last half hour of sun, deep gold to rose, raking over the north face while the valleys go blue.",
- "sun_stands_for": "2025-05-24T18:15 local time, moving on to 18:45 by the end",
+ "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "The last hour of sun, deep gold, well off to the left at the title so the ribs of the north face throw long shadows. The low glacier below the route is already in blue shade.",
+ "sun_stands_for": "2025-06-15T18:00 local time, moving on to 18:25 by the end",
+ "least_lead": 0.015,
+ "why_least_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame in the first second only, before the title has faded in; it is still the highest point",
  "sun": [
   {
    "t": 0,
-   "azimuth": 289.42,
-   "height": 8.07
+   "azimuth": 289.67,
+   "height": 13.04
   },
   {
    "t": 40,
-   "azimuth": 292.81,
-   "height": 1.93
+   "azimuth": 292.3,
+   "height": 7.92
   }
  ],
+ "plume_toward_degrees": 95,
  "cloud_layers": [
   {
    "name": "behind",
-   "from": 34,
-   "to": 153,
+   "from": 28,
+   "to": 147,
    "inner": 7,
    "outer": 30,
    "base": 5200,
@@ -42,8 +45,8 @@
   },
   {
    "name": "front",
-   "from": 224,
-   "to": 323,
+   "from": 218,
+   "to": 317,
    "inner": 5.5,
    "outer": 14.0,
    "base": 3000,
@@ -53,8 +56,8 @@
   }
  ],
  "arc": {
-  "from": 254,
-  "to": 293
+  "from": 248,
+  "to": 287
  },
  "test_stills_seconds": [
   4,
@@ -65,7 +68,7 @@
   {
    "t": 0,
    "km": 18.0,
-   "alt": 7900,
+   "alt": 8350,
    "hfov": {
     "16x9": 13,
     "9x16": 7.8
@@ -84,7 +87,7 @@
   {
    "t": 8.5,
    "km": 18.0,
-   "alt": 7950,
+   "alt": 8350,
    "hfov": {
     "16x9": 13,
     "9x16": 7.8

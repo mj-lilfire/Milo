@@ -143,6 +143,8 @@ test('every message type in the protocol has a payload validator', () => {
     viewportRect: { x: 320, y: 56, width: 1280, height: 800, dpr: 1.5, windowWidth: 1920, windowHeight: 1080, visible: true },
     glassRects: { windowWidth: 1920, windowHeight: 1080, rects: [{ x: 24, y: 24, width: 860, height: 56, radius: 28, blur: true }], notes: { x: 24, y: 1056 } },
     cloudLook: { look: 'collar', amount: 0.5, baseM: 6811, depthM: 1000 },
+    flight: { id: 'follow-k2-1', action: 'pause', fromT: 3 },
+    flightAt: { id: 'follow-k2-1', t: 3, state: 'paused' },
     pick: { positionKm: [1, 2], altM: 6000 },
     cameraChanged: { ...camera },
     level: { peakId: 'k2', status: 'ready' },

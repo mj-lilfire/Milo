@@ -95,6 +95,14 @@ window sizes. `NOTE_SHOTS=<folder>` keeps the pictures. The pixel reader is in `
 that are refused, a track far away, its label on the map, in flight and in a picture, kept after a reload, gone
 after Remove, no request sent and nothing of it in the link.
 
-`22-own-team.js` checks Live with the user's own team: people, oxygen, turnaround, log and clock entered in place
+`22-host-flight.js` checks smooth flyovers in the 3D host (unreal/EMBED.md, section 11) against the mock host, whose
+flight (`app/embed/mock-flight.js`) is the C++ written again: `tests/flight.test.js` compares the two. It covers play, pause, speed,
+place, the end, a round, a click on the mountain, refusals, a host that goes, restarts or comes late, two hosts, hosts
+without `flight`, another peak or view, and less motion. Mock host options: `?flight=0`, `?flight2=0`, `?lift=<metres>`,
+`?late2=1` (the second host is not there until `comeBack()`).
+
+Two 3D hosts at once have only ever been run against mock hosts, never with two real Unreal viewers.
+
+`23-own-team.js` checks Live with the user's own team: people, oxygen, turnaround, log and clock entered in place
 of the sample, that nothing left out is filled in, what survives a reload, clearing with its Undo and its question,
 the expedition file, the phone, and a docked panel.

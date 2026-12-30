@@ -26,7 +26,11 @@
   "approximate": true,
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "heights": {
+   "c1": 6000
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -43,6 +47,7 @@
    "text": "Dashed: approximate, not mapped. Least certain above the glacier. Not for navigation.",
    "y": 0.7777,
    "size": 22,
+   "with_line": true,
    "x": 0.6069
   },
   {
@@ -51,7 +56,7 @@
    "end": 32.699999999999996,
    "text": "Faint line: behind the mountain",
    "y": 0.9288,
-   "x": 0.5602
+   "x": 0.6505
   },
   {
    "kind": "credit",

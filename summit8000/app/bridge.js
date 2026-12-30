@@ -11,6 +11,8 @@
 //
 // This module has no imports and touches no globals at load, so it runs in browsers and in Node.
 
+import { cleanFlight, cleanFlightAt } from './flight.js';
+
 export const PROTOCOL_VERSION = 1;
 export const DEFAULT_MAX_BYTES = 1024 * 1024; // measured in UTF-16 code units of the JSON text
 // Characters kept free for the envelope around a payload. send() refuses a payload whose JSON is
@@ -27,7 +29,7 @@ export const UE_RECEIVE_GLOBAL = 'summit8000Receive';
 export const BROADCAST_CHANNEL_NAME = 'summit8000-bridge-v1';
 
 export const MESSAGE_TYPES = Object.freeze([
-  'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook',
+  'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook', 'flight', 'flightAt',
   'pick', 'cameraChanged', 'level', 'error', 'ping', 'pong',
 ]);
 export const SHARED_KEYS = Object.freeze([
@@ -314,6 +316,10 @@ const PAYLOADS = {
     }
     return out;
   },
+  // Added (additive): a flyover the host flies by itself, and where it has got to (app/flight.js; unreal/EMBED.md, section 11).
+  // Not kept for a host that joins later: a flight belongs to the moment it was asked for.
+  flight: (p) => cleanFlight(p) ?? INVALID,
+  flightAt: (p) => cleanFlightAt(p) ?? INVALID,
   pick(p) {
     const positionKm = xy(p.positionKm);
     if (positionKm === INVALID || !isNum(p.altM)) return INVALID;
@@ -359,6 +365,11 @@ export function hostsReadHazardClass(peers) {
 export function hostsShowHazardNotes(peers) {
   const hosts = [...peers].filter((p) => p.role !== 'ui' && p.role !== 'panel');
   return hosts.length > 0 && hosts.every((p) => p.role === 'viewer' && p.ready && p.capabilities.includes('hazardNotes'));
+}
+/** Whether a flyover can go out as one `flight`: every 3D host present flies by itself. A host that does not would stand still. */
+export function hostsFly(peers) {
+  const hosts = [...peers].filter(isHost);
+  return hosts.length > 0 && hosts.every((p) => p.capabilities.includes('flight'));
 }
 const withoutClass = (payload) => ({ ...payload, cells: payload.cells.map((c) => (c.length > 4 ? c.slice(0, 4) : c)) });
 
@@ -728,6 +739,7 @@ function randomId(role, random) {
  * role       'ui' (web tool), 'panel' (one docked panel) or 'viewer' (a 3D host)
  * toShared   (state) -> object with any of SHARED_KEYS; default reads those keys from the state
  * applyShared (patch, store) -> void; default store.set(patch)
+ * withhold   () -> [key]: shared keys not to be sent just now, neither as a change nor in a snapshot
  *
  * Returns { sourceId, start(), stop(), send(type, payload), on(event, fn), status(), hasViewer(),
  * peers(), stats() }.
@@ -739,7 +751,7 @@ function randomId(role, random) {
  */
 export function createBridge({
   store, transport = null, role = 'ui', sourceId, now = Date.now, timers = defaultTimers,
-  capabilities = [], toShared = null, applyShared = null, random = Math.random,
+  capabilities = [], toShared = null, applyShared = null, withhold = () => [], random = Math.random,
   maxBytes = DEFAULT_MAX_BYTES, maxQueue = 256,
   handshakeTimeoutMs = 3000, helloIntervalMs = 1000, pingIntervalMs = 5000, peerTimeoutMs = 16000,
 } = {}) {
@@ -831,7 +843,8 @@ export function createBridge({
     try { raw = toShared ? toShared(store.get()) : store.get(); } catch (err) { problem('to-shared-failed', String(err?.message ?? err)); return null; }
     if (!isObj(raw)) return {};
     const picked = {};
-    for (const key of SHARED_KEYS) if (raw[key] !== undefined) picked[key] = raw[key];
+    const held = withhold();
+    for (const key of SHARED_KEYS) if (raw[key] !== undefined && !held.includes(key)) picked[key] = raw[key];
     const { patch, rejected } = sanitizeStatePatch(picked);
     // A local value the protocol does not allow is not shared. Say so, once per key, so that a key
     // that stops syncing leaves a trace; the key is reported again if it turns valid and then bad.
@@ -864,8 +877,8 @@ export function createBridge({
   }
 
   function snapshotPayload() {
-    const patch = {}, stamps = {};
-    for (const [key, held] of register) { patch[key] = held.value; stamps[key] = [held.seq, held.source]; }
+    const patch = {}, stamps = {}, back = withhold();
+    for (const [key, held] of register) { if (back.includes(key)) continue; patch[key] = held.value; stamps[key] = [held.seq, held.source]; }
     return { patch, stamps, snapshot: true };
   }
 

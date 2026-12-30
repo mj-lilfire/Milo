@@ -3,8 +3,8 @@
  "peak": "nanga-parbat",
  "route": "nanga-parbat-kinshofer",
  "summit": [
-  35.238644,
-  74.589365
+  35.238643,
+  74.58938
  ],
  "summit_m": 8116,
  "fps": 24,
@@ -14,27 +14,27 @@
  "least_sky": 0.05,
  "test_still_seconds": 26,
  "cloud": "Ragged evening cloud boiling up behind the summit ridge from the Rupal side, never crossing it. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "Sunset full on the Diamir Face: orange at the start, deep red at the end, with the valley below already in night-blue shadow.",
- "sun_stands_for": "2025-07-05T18:35 local time, moving on to 19:05 by the end",
+ "light": "Sunset on the Diamir Face from the right: orange with long shadows at the start, deep red at the end.",
+ "sun_stands_for": "2025-08-05T18:15 local time, moving on to 18:45 by the end",
  "least_lead": 0.005,
  "why_least_lead": "The nearest rival in the tall frame is Nanga Parbat's own north-east summit",
  "sun": [
   {
    "t": 0,
-   "azimuth": 292.65,
-   "height": 7.4
+   "azimuth": 284.86,
+   "height": 8.14
   },
   {
    "t": 36,
-   "azimuth": 296.77,
-   "height": 1.84
+   "azimuth": 289.03,
+   "height": 2.28
   }
  ],
  "cloud_layers": [
   {
    "name": "behind",
-   "from": 64,
-   "to": 192,
+   "from": 84,
+   "to": 202,
    "inner": 7,
    "outer": 30,
    "base": 5200,
@@ -44,8 +44,8 @@
   }
  ],
  "arc": {
-  "from": 332,
-  "to": 284
+  "from": 342,
+  "to": 304
  },
  "test_stills_seconds": [
   4,

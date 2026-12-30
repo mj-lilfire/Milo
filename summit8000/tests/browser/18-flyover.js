@@ -316,7 +316,7 @@ run('flyover', async (browser) => {
   // ================= in a 3D host =================
   {
     const { page, errors } = await open(browser, { width: 1600, height: 1000 });
-    await page.goto(`${BASE}summit8000/app/embed/mock-host.html?layout=overlay`);
+    await page.goto(`${BASE}summit8000/app/embed/mock-host.html?layout=overlay&flight=0`); // a host that is led pose by pose; 22 has the one that flies by itself
     let app = null;
     for (let i = 0; i < 100 && !app; i++) { app = page.frames().find((f) => f.url().includes('embed=overlay')); await settle(page, 100); }
     await app.waitForFunction(() => window.__summit?.store.get().viewerPresent === true, null, { timeout: 60000 });

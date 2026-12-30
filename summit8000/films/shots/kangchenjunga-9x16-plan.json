@@ -23,7 +23,8 @@
   "approximate": true,
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -40,6 +41,7 @@
    "text": "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation.",
    "y": 0.3093,
    "size": 28,
+   "with_line": true,
    "x": 0.5
   },
   {

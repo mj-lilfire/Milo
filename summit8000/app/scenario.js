@@ -6,6 +6,7 @@ import { createPlan, createLog, appendLog } from '../core/plan.js';
 import { sectionForWaypointPair, routeUtcOffsetMinutes } from '../core/routes.js';
 import { DEFAULT_MODELS } from '../core/weather.js';
 import { BOTTLES } from '../core/physiology.js';
+import { sunDayLandmarks } from './solar.js';
 
 const MIN_MS = 60000;
 const HOUR_MS = 3600000;
@@ -14,6 +15,10 @@ export const SAMPLE_LABEL = 'Sample data';
 
 // Invented values that shape the sample. None is sourced; none is a recommendation.
 export const SAMPLE_ASSUMPTIONS = Object.freeze({
+  openAfterSunriseMinutes: 45, // the clock opens in daylight: this long after sunrise on a flat horizon there (app/solar.js)
+  startLocalMinutes: 23 * 60 + 40, // the push leaves the high camp at 23:40 the evening before ...
+  startKeptUpToShare: 0.8, // ... unless the plan would then have more than this share of the ascent behind it at the opening,
+  clockShare: 0.72, // in which case it leaves later that night, so that this share is behind it
   climbRateMPerHour: 110, // used only where the route has no sourced hoursUp for a stretch
   descentShareOfAscentHours: 0.5,
   trackerIntervalMinutes: 10,
@@ -28,6 +33,7 @@ export const SAMPLE_FLAGS = Object.freeze([
   'Sample leg times use the route\'s sourced hoursUp midpoint where one exists; elsewhere an invented climb rate of 110 m per hour.',
   'Sample tracker fixes are placed on straight lines between listed waypoint positions, not on the mapped route line; some of those positions are unverified.',
   'The local time zone is the route data\'s utcOffsetMinutes (standard civil time for the country of the route\'s base camp). A route without that field falls back to a tool convention from the approach side.',
+  'The clock opens 45 minutes after sunrise at the mountain on a flat horizon; the ground around it is not counted. The sample push leaves the high camp at 23:40, or later that night where a team leaving then would be close to the top by sunrise.',
   'The 50 km/h wind threshold is a starting value for the sample only. The threshold is the user\'s own input; no authoritative value exists.',
 ]);
 
@@ -205,11 +211,16 @@ export function buildSampleScenario(route, peak) {
   const { legs, highIndex } = sampleLegs(route);
   const totalHours = legs.reduce((s, l) => s + l.plannedHours, 0);
 
-  // Push leaves the high camp at 23:40 local; the clock sits 72 % of the way through the
-  // planned ascent and turnaround is on the next half hour after 113 % of it.
+  // The clock opens in the morning of the 20th. The push left the high camp at 23:40 the evening
+  // before, or later in the night where that would have it near the top already; turnaround is on
+  // the next half hour after 113 % of the planned ascent.
   const month = localTime.utcOffsetMinutes === 300 ? 6 : 4; // July in the Karakoram, May elsewhere
-  const startMs = Date.UTC(2027, month, 19, 23, 40) - localTime.utcOffsetMinutes * MIN_MS;
-  const nowMs = startMs + round(totalHours * 0.72 * 60, 1) * MIN_MS;
+  const A = SAMPLE_ASSUMPTIONS;
+  const dayMs = Date.UTC(2027, month, 20) - localTime.utcOffsetMinutes * MIN_MS; // local midnight
+  const nowMs = dayMs + (sunDayLandmarks(dayMs, peak.lat, peak.lon).sunriseMin + A.openAfterSunriseMinutes) * MIN_MS;
+  const evening = dayMs - (24 * 60 - A.startLocalMinutes) * MIN_MS;
+  const startMs = (nowMs - evening) / HOUR_MS <= totalHours * A.startKeptUpToShare ? evening
+    : dayMs + round((nowMs - dayMs) / MIN_MS - totalHours * A.clockShare * 60, 10) * MIN_MS;
   const halfHour = 30 * MIN_MS;
   const turnaroundMs = Math.ceil((startMs + totalHours * 1.13 * HOUR_MS + localTime.utcOffsetMinutes * MIN_MS) / halfHour) * halfHour
     - localTime.utcOffsetMinutes * MIN_MS;

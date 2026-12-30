@@ -25,7 +25,8 @@
   "approximate": true,
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -39,9 +40,10 @@
    "kind": "note",
    "start": 14.5,
    "end": 36.699999999999996,
-   "text": "Dashed: approximate, not mapped. Upper line follows the classic ridge; many teams now cross lower down. Not for navigation.",
+   "text": "Dashed: approximate, not mapped. Upper line follows the classic ridge; some teams now cross lower down. Not for navigation.",
    "y": 0.0871,
    "size": 22,
+   "with_line": true,
    "x": 0.5
   },
   {
@@ -54,7 +56,7 @@
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative. Summit shape partly estimated.",
    "start": 36.949999999999996,
    "end": 40.6
   }
