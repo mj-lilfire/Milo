@@ -8,7 +8,7 @@ import { textBoxes, SCENES, worstContrast, material, smallControls } from './gla
 const until = async (fn, ms = 40000) => { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v || Date.now() > end) return v; await new Promise((r) => setTimeout(r, 60)); } };
 async function start(browser, query = '', opts = {}) {
   const { page, context, errors } = await open(browser, { width: 1600, height: 900, ...opts });
-  await page.goto(`${BASE}summit8000/app/embed/mock-host.html?layout=overlay&view=view3d&route=everest-south-col${query}`);
+  await page.goto(`${BASE}summit8000/app/embed/mock-host.html?layout=overlay&view=view3d&route=everest-south-col${/says=/.test(query) ? query.replace('&says=no', '') : `${query}&says=level`}`);
   const app = await until(() => page.frames().find((f) => f.url().includes('embed=overlay')));
   await app.waitForFunction(() => window.__summit); await app.evaluate(() => window.__summit.ready);
   await app.waitForFunction(() => document.querySelector('.v3d') && !document.documentElement.dataset.cover && window.__summit.store.get().viewerPresent === true, null, { timeout: 60000 });
@@ -97,7 +97,9 @@ run('flight in a 3D host', async (browser) => {
     const h = await host(page);
     check('Play sends it the whole flight again, under a new name, from the same place', h.sent.at(-1)[1] > 30 && h.sent.at(-1)[2] > 3 && h.sent.at(-1)[3] !== h.sent[0][3], JSON.stringify(h.sent));
     // It restarts so fast that the page never missed it.
-    await page.evaluate(() => { const m = window.__mockHost; m.leave(); m.comeBack(); });
+    await page.evaluate(() => { const m = window.__mockHost; m.leave(); m.comeBack({ readyMs: 2500 }); });
+    await settle(page, 1500);
+    check('a host that restarts in mid-flight is sent nothing on its hello alone', (await host(page)).sent.length === h.sent.length && (await bar(app)).playing);
     check('a host that restarts in mid-flight is sent the flight again and goes on', await until(async () => { const q = await host(page); return q.state === 'playing' && q.t > 4 && q.sent.length > h.sent.length; }));
     check('no errors', errors.length === 0, errors.join(' | '));
     await context.close();
@@ -133,6 +135,54 @@ run('flight in a 3D host', async (browser) => {
     await context.close();
   }
 
+  // ================= a second host joins in mid-flight =================
+  {
+    const { page, context, errors, app } = await start(browser, '&hosts=2&late2=1');
+    await app.click('.fly__play'); await until(async () => (await host(page)).t > 3);
+    const first = (await host(page)).id;
+    await page.evaluate(() => window.__mockHosts[1].comeBack({ readyMs: 3000 }));
+    await settle(page, 700);
+    await app.click('.fly [data-speed="0.5"]'); // it hears this too, knows no such flight, and says so
+    await until(async () => (await host(page, 1)).state === 'stopped');
+    check('a host that has only said hello is not sent the flight, and its refusals stop nobody', (await host(page)).state === 'playing' && (await host(page)).id === first && /not known/.test((await host(page, 1)).reason) && (await bar(app)).playing, `${(await host(page, 1)).reason} / ${(await bar(app)).says}`);
+    check('once its level is ready both fly it, from the same place', await flying(page, 1) && await until(async () => { const [p, q] = [await host(page), await host(page, 1)]; return p.id !== first && p.id === q.id && p.state === 'playing' && close(p.t, q.t, 0.5) && q.t > 3; }), JSON.stringify([(await host(page)).t, (await host(page, 1)).t]));
+    check('no errors when a host joins', errors.length === 0, errors.join(' | '));
+    await context.close();
+  }
+  {
+    const { page, context, app } = await start(browser, '&hosts=2&late2=1&says=no');
+    await app.click('.fly__play'); await until(async () => (await host(page)).t > 2);
+    await page.evaluate(() => window.__mockHosts[1].comeBack({ readyMs: 0 }));
+    check('a joining host that never says where it stands: the flight stops and that is said', await says(app, 'does not say which mountain it has open') && await until(async () => (await host(page)).state === 'stopped'));
+    await app.click('.fly__play'); check('Play then sends it to both', await flying(page, 0) && await flying(page, 1));
+    await context.close();
+  }
+
+  // ================= no camera beside a flight =================
+  {
+    const { page, context, errors, app } = await start(browser);
+    await page.evaluate(() => { window.__cams = []; const h = window.__mockHost, real = h.receive, iframe = document.querySelector('iframe').contentWindow; iframe.ue.summit8000.postmessage = (t) => { const m = JSON.parse(t); if (m.type === 'state' && m.payload.patch.camera) window.__cams.push([h.flight.state, h.flight.reason]); real(t); }; });
+    await app.click('.fly__play'); await until(async () => (await host(page)).t > 2);
+    await app.evaluate(() => {
+      const s = window.__summit.store, v = document.querySelector('.v3d');
+      v.querySelector('#v3d-stand').value = 'c2'; v.querySelector('#v3d-stand').dispatchEvent(new Event('change')); // standing viewpoint
+      [...v.querySelectorAll('.glass-tab')].find((b) => b.textContent === 'Free orbit').click(); // home
+      s.set({ camera: { positionKm: [3, 3], altM: 9900, targetKm: [0, 0], targetAltM: 8000 } }); // anything else in the page
+      window.dispatchEvent(new Event('resize'));
+    });
+    await page.setViewportSize({ width: 1500, height: 860 }); await settle(page, 700);
+    await page.evaluate(() => window.__mockHost.start()); await settle(page, 500); // hello again: the page answers with what it holds
+    const cams = await page.evaluate(() => window.__cams.filter(([st]) => st === 'playing' || st === 'paused'));
+    check('standing viewpoint, home, a camera set anywhere, a resize and a host\u2019s hello send no camera while it flies', cams.length === 0 && (await host(page)).state === 'playing', JSON.stringify([cams, await host(page).then((h) => [h.state, h.reason])]));
+    // Another route of the same mountain, by a link: the flight is stopped first, and then the camera may go.
+    await app.evaluate(() => { location.hash = '#/view3d?p=everest&r=everest-north-col&cam=-4,9,9000,0,0,8000'; });
+    await app.waitForFunction(() => window.__summit.store.get().route.id === 'everest-north-col' && document.querySelector('.v3d .fly'));
+    const after = await until(async () => page.evaluate(() => window.__cams.at(-1)));
+    check('a route change by a link stops the flight in words of the page, and its camera goes out after that', after?.[0] === 'stopped' && after[1] === 'page' && await page.evaluate(() => window.__mockHost.model.state.camera.altM) === 9000, JSON.stringify(after));
+    check('no errors with cameras', errors.length === 0, errors.join(' | '));
+    await context.close();
+  }
+
   // ================= two hosts =================
   {
     const { page, context, errors, app } = await start(browser, '&hosts=2');
@@ -156,7 +206,7 @@ run('flight in a 3D host', async (browser) => {
   // ================= a host that starts late =================
   {
     const { page, context, errors } = await open(browser, { width: 1600, height: 900 });
-    await page.goto(`${BASE}summit8000/app/embed/mock-host.html?layout=overlay&view=view3d&route=everest-south-col&late=6000`);
+    await page.goto(`${BASE}summit8000/app/embed/mock-host.html?layout=overlay&view=view3d&route=everest-south-col&says=level&late=6000`);
     const app = await until(() => page.frames().find((f) => f.url().includes('embed=overlay')));
     await app.waitForFunction(() => window.__summit); await app.evaluate(() => window.__summit.ready); await app.waitForSelector('.v3d', { state: 'attached' });
     check('before a host is there no flyover is offered', await app.locator('.fly').isHidden());
@@ -164,6 +214,29 @@ run('flight in a 3D host', async (browser) => {
     await app.click('.fly__play');
     check('a late host: the flyover comes with it, and flies as one flight', await flying(page) && (await host(page)).sent[0][1] > 30);
     check('no errors with a late host', errors.length === 0, errors.join(' | '));
+    await context.close();
+  }
+
+  // ================= the bar over the overlay =================
+  {
+    const { page, context, app } = await start(browser, '&load=50', { width: 1900 });
+    const bad = [];
+    for (const r of ['everest-south-col', 'kangchenjunga-sw-face', 'gasherbrum-i-japanese-couloir', 'shishapangma-north', 'nanga-parbat-kinshofer']) {
+      await app.evaluate((x) => window.__summit.selectRoute(x), r); await settle(page, 700);
+      for (const w of [1120, 1180, 1200, 1216, 1240, 1280, 1320, 1360, 1440, 1520, 1600]) {
+        await page.evaluate((x) => { const f = document.querySelector('iframe'); Object.assign(f.style, { width: `${x}px`, flex: 'none', maxWidth: 'none' }); f.parentElement.style.minWidth = `${x}px`; }, w); await settle(page, 80);
+        const why = await app.evaluate(() => {
+          const box = (e) => e.getBoundingClientRect(), tabs = [...document.querySelectorAll('.topbar__tabwell a.topbar__tab')].filter((e) => box(e).width), bars = [...document.querySelectorAll('.topbar > .glass')].map(box), out = [];
+          for (const t of tabs) { const g = document.createRange(); g.selectNodeContents(t.querySelector('span:last-child')); const a = g.getBoundingClientRect(), b = box(t); if (a.left < b.left + 3 || a.right > b.right - 3) out.push(t.textContent); if (b.width < 43.5) out.push(`${t.textContent} narrow`); }
+          bars.forEach((b, i) => { if (b.right > innerWidth || (i && b.left < bars[i - 1].right)) out.push('bars meet'); });
+          const chip = document.querySelector('#host-chip'), c = box(chip); if (!(c.width > 20) || chip.textContent !== '3D host connected') out.push('host note');
+          if (!box(document.querySelector('#sample-chip')).width) out.push('sample');
+          return out;
+        });
+        if (why.length) bad.push(`${r} ${w}: ${why.join(', ')}`);
+      }
+    }
+    check('the bar in the overlay: no tab name touches the next from 1120 to 1600 px, with the longest names of peak and route', bad.length === 0, bad.slice(0, 5).join(' | '));
     await context.close();
   }
 

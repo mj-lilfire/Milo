@@ -163,14 +163,22 @@ const ctx = {
   store, core, embed, createTerrainView: (container, opts) => terrainViewFactory(container, opts),
   loadTerrain: (peakId) => ready.then(() => loadTerrain(peakId)),
   openRoute: (routeId) => openRoute(routeId),
-  // A flyover the 3D host flies by itself (flight.js). on(fn): fn({ at, source }), fn({ joined }) or fn({ present: [source] }).
-  hostFlight: { send: (p) => bridge?.send('flight', p) ?? false, count: () => hostSources().length, on: (fn) => { flightListeners.add(fn); return () => flightListeners.delete(fn); } },
-  allRoutes: () => dataset?.routes ?? {},
+  // A flyover the 3D host flies by itself (flight.js). hosts(peakId): [{ source, level }], level 'ready' when it has said that
+  // it has that peak open, 'no' until then, 'unsaid' when it never says. on(fn): fn({ at, source }), fn({ joined: source, again }),
+  // fn({ level: source }) or fn({ present: [source] }). holds(on): while it is on no camera goes out: one would stop the flight.
+  hostFlight: {
+    send: (p) => bridge?.send('flight', p) ?? false,
+    hosts: (peakId) => hostPeers().map((p) => ({ source: p.source, level: !p.capabilities.includes('level') ? 'unsaid' : hostLevels.get(p.source) === peakId ? 'ready' : 'no' })),
+    on: (fn) => { flightListeners.add(fn); return () => flightListeners.delete(fn); },
+    holds: (on) => { flightOn = on; },
+  },
   covers: () => cover !== null, flatGlobe: wanted.get('globe') === 'flat',
 };
 
 const flightListeners = new Set();
-const hostSources = () => (bridge?.peers() ?? []).filter((p) => p.role === 'viewer').map((p) => p.source);
+const hostLevels = new Map(); // source -> the peak it has said is open in it, since its last hello
+let flightOn = false;
+const hostPeers = () => (bridge?.peers() ?? []).filter((p) => p.role === 'viewer');
 let chosenRoute = null;
 /** Opens a route in the Live view. The view on screen stays until the terrain is there. */
 async function openRoute(routeId) {
@@ -470,6 +478,7 @@ function startBridge() {
     // While the host opens a level its silence about the camera is what tells the page when it is done: no camera from here.
     toShared: (st) => { if (st.globeOpen) return { routeId: null, layers: { ...st.layers, hazards: false } }; const all = toShared(st); if (cover?.waiting()) delete all.camera; return all; },
     applyShared: createApplyShared({ dataset, selectRoute: (id, opts) => { selectRoute(id, opts).catch(reportFatal); } }),
+    withhold: () => (flightOn ? ['camera'] : []),
   });
   // What a 3D host answers to the hazard cells. Kept in the store for the views (hazardRefused).
   const refusals = createHazardRefusals((text) => store.set({ hazardRefused: text }));
@@ -529,8 +538,10 @@ function startBridge() {
   const hostCan = (what) => bridge.peers().some((p) => p.role === 'viewer' && p.capabilities.includes(what));
   for (const type of ['hello', 'viewer']) bridge.on(type, () => store.set({ hostClouds: hostCan('cloudLook') }));
   const toFlights = (event) => { for (const fn of [...flightListeners]) fn(event); };
-  for (const type of ['hello', 'ready', 'viewer', 'pong']) bridge.on(type, () => { store.set({ hostFlies: hostsFly(bridge.peers()) }); toFlights({ present: hostSources() }); });
-  bridge.on('hello', (p, msg) => { if (p.role === 'viewer') toFlights({ joined: msg.source }); });
+  for (const type of ['hello', 'ready', 'viewer', 'pong']) bridge.on(type, () => { store.set({ hostFlies: hostsFly(bridge.peers()) }); toFlights({ present: hostPeers().map((p) => p.source) }); });
+  // An answer to our own hello (reply) comes from a host that has not started anew: what it said of its level still holds.
+  bridge.on('hello', (p, msg) => { if (p.role !== 'viewer') return; if (!p.reply) hostLevels.delete(msg.source); toFlights({ joined: msg.source, again: p.reply === true }); });
+  bridge.on('level', (p, msg) => { hostLevels.set(msg.source, p.status === 'ready' ? p.peakId : null); toFlights({ level: msg.source }); });
   bridge.on('flightAt', (at, msg) => toFlights({ at, source: msg.source }));
   syncCloudLook({ store, send: (type, payload) => bridge.send(type, payload) });
   if (embed.mode === 'overlay') {

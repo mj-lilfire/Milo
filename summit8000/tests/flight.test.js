@@ -7,7 +7,8 @@ import { routePlacement } from '../core/routes.js';
 import { peaks, readJson, loadIndexedTerrain } from './helpers/terrain-files.js';
 import { followParts, followPath, circlePath } from '../app/flyover-path.js';
 import * as F from '../app/flight.js';
-import { hostsFly, sanitizePayload } from '../app/bridge.js';
+import { createBridge, hostsFly, sanitizePayload } from '../app/bridge.js';
+import { createStore } from '../app/store.js';
 import { MockFlight } from '../app/embed/mock-flight.js';
 import { createMockHost } from '../app/embed/mock-host.js';
 import { buildHost, startHost } from '../unreal/Tests/embed/host.mjs';
@@ -84,12 +85,13 @@ test('a flight goes out only where every 3D host flies by itself', () => {
 
 function pair({ hosts = 1, open = true } = {}) {
   let clock = 0;
+  const level = new Map(), held = []; // what a host has said of its level; what the page was told to keep back
   const all1 = Array.from({ length: hosts }, () => new MockFlight()), sent = [], said = [];
-  const page = F.createHostFlight({ token: 'abc', now: () => clock, hosts: () => all1.length, send: (p) => { const q = F.cleanFlight(p); assert.ok(q, `valid: ${JSON.stringify(p).slice(0, 120)}`); sent.push(q); for (const h of all1) { h.receive(q); if (h.hasCamera && !open) h.stop('its mountain is not open'); } return true; } });
+  const page = F.createHostFlight({ token: 'abc', now: () => clock, hosts: () => all1.map((h, i) => ({ source: `h${i}`, level: level.get(h) ?? 'ready' })), holds: (on) => held.push(on), send: (p) => { const q = F.cleanFlight(p); assert.ok(q, `valid: ${JSON.stringify(p).slice(0, 120)}`); sent.push(q); for (const h of all1) { h.receive(q); if (h.hasCamera && (!open || (level.get(h) ?? 'ready') === 'no')) h.stop('its mountain is not open'); } return true; } });
   const news = () => all1.forEach((h, i) => { if (h.takeNews()) { const m = h.said(); said.push(m); page.receive(F.cleanFlightAt(m), `h${i}`); } });
   const run = (s, { deaf = false } = {}) => { for (let k = 0; k < s * 20; k++) { clock += 50; for (const h of all1) h.advance(0.05); if (!deaf) news(); page.watch(); } };
   const begin = (x = {}) => { page.start({ name: 'follow-k2', peakId: 'k2', peakName: 'K2', closed: false, poses: EXAMPLE.poses, ...x }); news(); };
-  return { page, hosts: all1, sent, said, run, news, begin };
+  return { page, level, held, hosts: all1, sent, said, run, news, begin };
 }
 const close = (a, b, by = 0.3) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
 
@@ -160,13 +162,80 @@ test('the host goes: said, nothing sent to it, and Play sends the whole flight a
   assert.ok(t.sent.at(-1).poses && t.sent.at(-1).fromT > 9.5); close(t.page.time, 11, 0.4);
 });
 
-test('a host that says hello in mid-flight is sent the flight whole, under a new name, from where it is', () => {
+test('a host that joins in mid-flight gets nothing until its level is ready for this peak, and stops nobody', () => {
   const t = pair(); t.begin(); t.run(10);
-  t.hosts.push(new MockFlight()); t.page.joined(); t.run(1);
+  const n = t.sent.length, late = new MockFlight();
+  t.hosts.push(late); t.level.set(late, 'no'); t.page.joined('h1');
+  t.run(2); assert.equal(t.sent.length, n, 'hello alone brings it nothing');
+  // What the page sends the other host meanwhile reaches it too, and it refuses: nobody stops for that.
+  t.page.pause(); t.run(1); t.page.play(); t.run(1);
+  assert.deepEqual([late.state, late.reason], ['stopped', 'this flight is not known and came without poses']);
+  assert.equal(t.page.state, 'playing'); assert.equal(t.hosts[0].state, 'playing'); assert.equal(t.page.words, '');
+  t.page.level('h1'); assert.ok(t.sent.at(-1).action !== 'stop', 'ready for another peak, or still opening, is not ready');
+  t.level.set(late, 'ready'); t.page.level('h1'); t.run(1);
   assert.deepEqual(t.sent.slice(-2).map((m) => [m.action, Boolean(m.poses)]), [['stop', false], ['play', true]]);
   assert.notEqual(t.sent[0].id, t.sent.at(-1).id);
-  for (const h of t.hosts) { assert.equal(h.state, 'playing'); close(h.t, 11, 0.4); }
-  assert.equal(t.page.state, 'playing');
+  for (const h of t.hosts) { assert.equal(h.state, 'playing'); close(h.t, t.page.time, 0.3); }
+  t.page.level('h1'); assert.equal(t.sent.at(-1).action, 'play', 'said twice, it is sent once');
+});
+
+test('the one host starts anew: the flight waits for its level, and goes on from its place', () => {
+  const t = pair(); t.begin(); t.run(10);
+  t.hosts[0] = new MockFlight(); t.level.set(t.hosts[0], 'no'); t.page.joined('h0');
+  const n = t.sent.length; t.run(4); assert.equal(t.sent.length, n); assert.equal(t.page.words, F.HOST_WORDS.silent);
+  t.level.set(t.hosts[0], 'ready'); t.page.level('h0'); t.run(0.5);
+  assert.equal(t.page.state, 'playing'); assert.equal(t.page.words, ''); assert.equal(t.hosts[0].state, 'playing'); assert.ok(t.hosts[0].t >= 10 && t.hosts[0].t < 12.5);
+});
+
+test('an answer to the page\u2019s own hello is no new start', () => {
+  const t = pair(); t.begin(); t.run(3); const n = t.sent.length;
+  t.page.joined('h0', { again: true }); t.page.level('h0'); t.run(1);
+  assert.equal(t.sent.length, n); assert.equal(t.page.state, 'playing'); close(t.page.time, 4);
+});
+
+test('a host that never says where it stands is not tried in mid-flight: it stops, is said, and Play sends it to all', () => {
+  const t = pair(); t.begin(); t.run(5);
+  t.hosts.push(new MockFlight()); t.level.set(t.hosts[1], 'unsaid'); t.page.joined('h1');
+  assert.equal(t.page.state, 'stopped'); assert.equal(t.page.words, F.HOST_WORDS.unsaid); assert.equal(t.hosts[0].state, 'stopped'); assert.equal(t.hosts[1].id, t.sent.at(-1).id);
+  t.page.play(); t.run(1); assert.deepEqual(t.hosts.map((h) => h.state), ['playing', 'playing']);
+});
+
+test('a host that came while the flight was paused by a stop or at its end is sent the poses with the next Play', () => {
+  const t = pair(); t.begin(); t.run(5); t.hosts[0].stop('user'); t.news();
+  t.hosts.push(new MockFlight()); t.page.joined('h1'); t.page.play(); t.run(1);
+  assert.deepEqual(t.hosts.map((h) => h.state), ['playing', 'playing']); assert.ok(t.sent.at(-1).poses); close(t.page.time, 6);
+});
+
+test('Play with one host ready and one not leaves the other out; with none ready the refusal is said', () => {
+  const t = pair({ hosts: 2 }); t.level.set(t.hosts[1], 'no'); t.begin(); t.run(1);
+  assert.equal(t.hosts[0].state, 'playing'); assert.equal(t.page.state, 'playing');
+  const u = pair(); u.level.set(u.hosts[0], 'no'); u.begin();
+  assert.equal(u.page.state, 'stopped'); assert.match(u.page.words, /does not have K2 open yet/);
+});
+
+test('the camera is kept back for just as long as a host has it', () => {
+  const t = pair(), now = () => t.held.at(-1);
+  t.begin(); assert.equal(now(), true); assert.equal(t.held[0], true); t.run(1); assert.equal(now(), true);
+  t.page.pause(); t.run(1); assert.equal(now(), true, 'a paused flight stops for a camera too');
+  t.page.play(); t.run(1); t.hosts[0].stop('user'); t.news(); assert.equal(now(), false);
+  t.page.play(); t.run(1); assert.equal(now(), true); t.page.seek(56); t.page.play(); t.run(3); assert.equal(t.page.state, 'ended'); assert.equal(now(), false);
+  t.page.play(); assert.equal(now(), true); t.page.stop(); assert.equal(now(), false);
+});
+
+test('while a flight has the camera the bridge sends none, neither as a change nor to a host that joins', () => {
+  const out = [], store = createStore({ peakId: 'k2', camera: null }); let give = null, on = false, n = 0;
+  const bridge = createBridge({ store, sourceId: 'page', withhold: () => (on ? ['camera'] : []), transport: { name: 't', start(h) { give = h; h.onStatus('open'); }, send(x) { out.push(JSON.parse(x)); return true; }, stop() {} } });
+  const from = (source, type, payload) => give.onMessage(JSON.stringify({ v: 1, type, seq: 1000 + (n += 1), source, time: n, payload })), states = () => out.filter((m) => m.type === 'state').map((m) => m.payload.patch);
+  const cam = (x) => ({ positionKm: [x, 0], altM: 9000, targetKm: [0, 0], targetAltM: 8000 });
+  bridge.start(); from('h0', 'hello', { role: 'viewer', capabilities: ['flight', 'level'], protocol: 1, reply: false }); from('h0', 'ready', {});
+  store.set({ camera: cam(1) }); assert.deepEqual(states().at(-1).camera, cam(1));
+  on = true; out.length = 0;
+  store.set({ camera: cam(2) }); store.set({ peakId: 'k2', now: '2027-05-20T00:00:00Z' });
+  from('h0', 'cameraChanged', { ...cam(3), moving: true });
+  from('h1', 'hello', { role: 'viewer', capabilities: ['flight', 'level'], protocol: 1, reply: false }); from('h1', 'ready', {});
+  assert.ok(states().length >= 2 && states().every((p) => !('camera' in p)), JSON.stringify(states()));
+  on = false; store.set({ camera: cam(4) }); assert.deepEqual(states().at(-1).camera, cam(4));
+  bridge.stop();
 });
 
 test('two hosts: one gives the time, and a stop at either stops both', () => {
@@ -179,10 +248,19 @@ test('two hosts: one gives the time, and a stop at either stops both', () => {
   t.page.left(['h1']); t.hosts.shift(); t.run(1); assert.equal(t.page.state, 'playing');
 });
 
-test('a page loaded again does not use the name of a flight the host still holds', () => {
-  const ids = Array.from({ length: 2 }, () => { const sent = []; F.createHostFlight({ send: (p) => sent.push(p) }).start({ name: 'follow-gasherbrum-i-japanese-couloir', peakId: 'a', peakName: 'A', closed: false, poses: EXAMPLE.poses }); return sent[0].id; });
-  assert.notEqual(ids[0], ids[1]);
-  assert.ok(ids[0].length <= 64);
+test('ids stay within the 64 characters that count, letters and number whole, for every route and piece; no two pages share one', () => {
+  for (const { id, placement } of all) for (const kind of ['circle', 'follow']) for (const part of ['', '-2']) {
+    if (part && (placement.mapped?.pieces.length ?? 0) < 2) continue;
+    const sent = [], name = `${kind}-${id}${part}`, page = F.createHostFlight({ send: (p) => sent.push(p) }), other = F.createHostFlight({ send: (p) => sent.push(p) });
+    const go = (q) => q.start({ name, peakId: 'a', peakName: 'A', closed: false, poses: EXAMPLE.poses });
+    for (let k = 0; k < 120; k++) go(page);
+    go(other);
+    const ids = sent.filter((m) => m.poses).map((m) => m.id);
+    assert.equal(new Set(ids.map((x) => x.slice(0, 64))).size, 121, name);
+    for (const x of ids) { assert.ok(x.length <= 64); assert.match(x, /-[a-z0-9]{5}-\d+$/); assert.ok(x.startsWith(name), `${x} keeps the whole name`); }
+  }
+  const sent = []; F.createHostFlight({ send: (p) => sent.push(p) }).start({ name: 'x'.repeat(90), peakId: 'a', peakName: 'A', closed: false, poses: EXAMPLE.poses });
+  assert.ok(sent[0].id.length === 64 && /-[a-z0-9]{5}-1$/.test(sent[0].id), 'a longer name gives way, not the letters');
 });
 
 test('the mock host as a peer: capability, its mountain not open, another chosen, another view, silence while a level opens', async () => {
@@ -205,6 +283,18 @@ test('the mock host as a peer: capability, its mountain not open, another chosen
   const old = createMockHost({ capabilities: ['pick'], send: (x) => out.push(JSON.parse(x)) }), m = out.length;
   old.receive(JSON.stringify({ v: 1, type: 'flight', seq: 1, source: 'page', time: 1, payload: EXAMPLE })); old.advance(1);
   assert.equal(out.length, m, 'a host from before says nothing');
+});
+
+test('the mock host refuses just after its hello, as the C++ does, until it has said that its level is ready', async () => {
+  const out = [], h = createMockHost({ level: 'everest', saysLevel: true, send: (x) => out.push(JSON.parse(x)) }), last = () => out.at(-1);
+  h.leave(); h.comeBack({ readyMs: 20 });
+  assert.equal(out.findLast((m) => m.type === 'level').payload.status, 'opening');
+  h.receive(JSON.stringify({ v: 1, type: 'flight', seq: 50, source: 'page', time: 1, payload: EXAMPLE })); h.advance(0.05);
+  assert.deepEqual([last().payload.state, last().payload.reason], ['stopped', 'its mountain is not open']);
+  await new Promise((r) => setTimeout(r, 40));
+  assert.deepEqual(out.findLast((m) => m.type === 'level').payload, { peakId: 'everest', status: 'ready' });
+  h.receive(JSON.stringify({ v: 1, type: 'flight', seq: 90, source: 'page', time: 2, payload: { ...EXAMPLE, id: 'b' } })); h.advance(0.3);
+  assert.equal(out.findLast((m) => m.type === 'flightAt').payload.state, 'playing');
 });
 
 const compiler = (() => { try { execFileSync(process.env.CXX ?? 'g++', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; } })();

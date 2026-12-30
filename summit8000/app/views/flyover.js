@@ -83,7 +83,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   const fovDeg = () => { const b = root.getBoundingClientRect(); return embedded && !flies() ? 2 * Math.atan(b.height / b.width) / DEG : FLIGHT.fovDeg; }; // a host's own lens is 90 degrees wide; for a flight it takes the page's
   // In a 3D host that flies by itself: the path goes out once, and the host says where it is on it.
   const flies = () => embedded && hostFlight !== null && store.get().hostFlies === true && !still();
-  const hosted = createHostFlight({ send: (p) => hostFlight?.send(p) ?? false, hosts: () => hostFlight?.count() ?? 0, onChange: () => fromHost() });
+  const hosted = createHostFlight({ send: (p) => hostFlight?.send(p) ?? false, hosts: (id) => hostFlight?.hosts(id) ?? [], holds: (on) => hostFlight?.holds(on), onChange: () => fromHost() });
   const seen = (e) => e && e.isConnected && !e.hidden;
   let frameNow = null;
   function measure() {
@@ -634,13 +634,12 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     if (a.hostFlies !== b.hostFlies && a.hostFlies !== true && a.viewerPresent) hosted.end(HOST_WORDS.mixed);
   }));
   if (hostFlight && embedded) {
-    let greet = 0;
     off.push(hostFlight.on((e) => {
       if (e.at) hosted.receive(e.at, e.source);
       if (e.present) hosted.left(e.present);
-      // Said at the start of every connection, twice at times: one new sending is enough.
-      if (e.joined && hosted.active) { clearTimeout(greet); greet = setTimeout(() => { if (flies()) hosted.joined(); }, 250); }
-    }), () => clearTimeout(greet));
+      if (e.joined) hosted.joined(e.joined, { again: e.again });
+      if (e.level && flies()) hosted.level(e.level);
+    }));
   }
   if (embedded && leftOpen) {
     ended.textContent = `The flyover of ${leftOpen.name} ended when another ${leftOpen.peakId !== peak.id ? 'mountain' : leftOpen.routeId !== route.id ? 'route' : 'view'} was opened.`;

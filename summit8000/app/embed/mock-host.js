@@ -41,7 +41,7 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
   let standing = level, loading = null, inbox = [], cameraGiven = false; // the level open; the one being opened
   const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, glassRects: null, cloudLook: null, flights: [], peers: new Map() };
   const flight = new MockFlight(), flies = capabilities.includes('flight');
-  let deaf = false, sinceCamera = 0;
+  let deaf = false, sinceCamera = 0, settled = true; // settled: its level is ready, as LevelWatch says; not so just after a start
 
   function post(type, payload = {}) {
     seq += 1; // every message we send gets the next number, above everything seen so far
@@ -87,7 +87,7 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
   }
 
   // US8KEmbedSubsystem::ReadFlight, UpdateFlight and UpdateCamera. Without a level of its own (a bare peer) every peak counts as open.
-  const open = (id) => !level || (loading === null && standing === id);
+  const open = (id) => settled && (!level || (loading === null && standing === id));
   function readFlight(payload) {
     model.flights.push(payload);
     flight.receive(payload);
@@ -139,9 +139,9 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
         if (payload.reply !== true) {
           peer.ready = false;
           post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: true, app: 'mock-host' });
-          post('ready', {}); if (!loading) sayLevel(standing, 'ready');
+          post('ready', {}); if (!loading) sayLevel(standing, settled ? 'ready' : 'opening');
           if (stamps.size) post('state', { patch: { ...model.state }, stamps: Object.fromEntries(stamps), snapshot: true });
-          if (standing) sayLevel(loading ?? standing, loading ? 'opening' : 'ready');
+          if (standing) sayLevel(loading ?? standing, loading || !settled ? 'opening' : 'ready');
         }
         break;
       case 'ready':
@@ -213,9 +213,14 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
     touch() { if (flight.hasCamera) flight.stop('user'); },
     /** The host is closed, or has started again and knows nothing any more. */
     leave() { deaf = true; },
-    comeBack() { deaf = false; Object.assign(flight, new MockFlight()); this.start(); },
+    /** readyMs: how long its level takes to be in place; a flight that comes before that is refused, as Unreal does. */
+    comeBack({ readyMs = 600 } = {}) {
+      deaf = false; settled = readyMs <= 0; Object.assign(flight, new MockFlight());
+      this.start({ status: settled ? 'ready' : 'opening' });
+      if (!settled) setTimeout(() => { settled = true; if (!loading) sayLevel(standing, 'ready'); }, readyMs);
+    },
     /** Announce the host. Pages answer with hello and ready. */
-    start() { post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); if (!loading) sayLevel(standing, 'ready'); },
+    start({ status = 'ready' } = {}) { post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); if (!loading) sayLevel(standing, status); },
     sendPick(xKm, yKm, altM) { post('pick', { positionKm: [xKm, yKm], altM, button: 0 }); },
     sendCameraChanged(camera, moving = false) {
       post('cameraChanged', { ...camera, moving });
@@ -298,6 +303,7 @@ function boot(doc, win) {
   if (params.get('hosts') === '2') {
     const second = createMockHost({ ...levels(1), sourceId: 'mock-unreal-2', capabilities: MOCK_CAPABILITIES.filter((c) => !(params.get('flight2') === '0' && c === 'flight')), send: (text) => { deliver(text); host.receive(text); } });
     hosts.push(second);
+    if (params.get('late2')) second.leave(); // ?late2=1: the second is not there until comeBack() is called
   }
   const toHosts = (text, from) => { for (const h of hosts) h.receive(text, from); };
 

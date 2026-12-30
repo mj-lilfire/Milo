@@ -137,6 +137,7 @@ export const HOST_WORDS = Object.freeze({
   silent: 'The 3D host is not answering. The flyover goes on here once it does.',
   gone: 'The 3D host has gone, so the flyover ended.',
   mixed: 'Another 3D host has joined that cannot fly a whole path by itself, so the flyover stopped here. Press Play to go on.',
+  unsaid: 'A 3D host has joined that does not say which mountain it has open, so the flyover stopped here. Press Play to go on.',
   unchecked: 'The path did not pass its check, so nothing was sent to the 3D host.',
 });
 
@@ -144,12 +145,14 @@ export const HOST_WORDS = Object.freeze({
 
 /**
  * The page's side of a flight.
- *   send(payload) -> boolean; hosts(): how many hosts there are; now(): ms; token: a few letters of this page's own, so that a page that is loaded
+ *   send(payload) -> boolean; now(): ms; holds(on): a host has the camera, or no longer
+ *   hosts(peakId): [{ source, level }], level 'ready' once it has said that this peak is open in it, 'no' until then, 'unsaid'
+ *   where it never says. A host that is not ready is sent nothing it could refuse: its refusal would stop the others too. token: a few letters of this page's own, so that a page that is loaded
  *   again never uses the name of a flight the host still holds
  *   onChange(): state, t or words have changed
  * With two hosts both fly. The first to answer gives the time; a stop at either stops both.
  */
-export function createHostFlight({ send, hosts = () => 1, now = () => performance.now(), token = Math.random().toString(36).slice(2, 7), onChange = () => {} }) {
+export function createHostFlight({ send, hosts = () => [], holds = () => {}, now = () => performance.now(), token = Math.random().toString(36).slice(2, 7).padEnd(5, '0'), onChange = () => {} }) {
   let n = 0, f = null; // f: { id, base, seconds, state, t, at, speed, lead, words, asked, askedAt, seekAt, heardAt, peakName }
   const HOLD_MS = 700; // a report already on its way when something was asked for does not undo it
   const tell = (words) => { if (f) f.words = words; };
@@ -161,12 +164,21 @@ export function createHostFlight({ send, hosts = () => 1, now = () => performanc
     return f.base.closed ? t % f.seconds : Math.min(f.seconds, t);
   };
   const atTheEnd = () => !f.base.closed && f.t >= f.seconds - 0.05;
-  const set = (state, t) => { f.state = state; f.t = t; f.at = now(); };
+  const set = (state, t) => { f.state = state; f.t = t; f.at = now(); holds(live()); };
+  const there = () => hosts(f.base.peakId);
+  /** A host that has not been sent this flight, and could fly it now. */
+  const stranger = () => there().some((h) => !f.in.has(h.source) && h.level !== 'no');
   function launch(action, fromT) {
     n += 1;
-    f.id = `${f.name}-${token}-${n}`.slice(-FLIGHT.idLength);
+    // Only 64 characters of an id count, and the letters at its end are the ones that tell two flights apart.
+    const tail = `-${token}-${n}`;
+    f.id = f.name.slice(0, FLIGHT.idLength - tail.length) + tail;
+    // Where one host is ready, those that are not are left out until they are. Where none is, a refusal is the answer to give.
+    const all = there(), some = all.some((h) => h.level !== 'no');
+    f.in = new Set(all.filter((h) => !some || h.level !== 'no').map((h) => h.source));
     f.lead = null; f.words = ''; f.asked = action; f.askedAt = f.heardAt = now(); f.fresh = true;
     f.seekAt = fromT > 0 ? f.askedAt : null;
+    holds(true);
     const ok = send({ id: f.id, peakId: f.base.peakId, action, closed: f.base.closed, speed: f.speed, fov: f.base.fov, ...(fromT > 0 ? { fromT } : {}), poses: f.base.poses });
     set(action === 'play' ? 'playing' : 'paused', fromT);
     if (ok === false) { set('stopped', fromT); tell(stopWords('', f.peakName)); }
@@ -181,7 +193,7 @@ export function createHostFlight({ send, hosts = () => 1, now = () => performanc
     },
     play() {
       if (!f || f.state === 'playing') return;
-      if (f.fresh && f.state === 'stopped') { launch('play', f.t); return; } // it never flew: refused, so it is sent anew under a new name
+      if ((f.fresh && f.state === 'stopped') || stranger()) { launch('play', f.state === 'ended' || atTheEnd() ? 0 : f.t); return; } // it never flew: refused, so it is sent anew under a new name
       // Put at the very end by hand it is only paused there, and would end again at once: the beginning is asked for.
       const atEnd = f.state !== 'ended' && atTheEnd(), again = atEnd || f.state === 'ended';
       ask('play', { speed: f.speed, ...(atEnd ? { fromT: 0 } : {}) });
@@ -194,24 +206,24 @@ export function createHostFlight({ send, hosts = () => 1, now = () => performanc
     seek(t) {
       if (!f) return;
       const to = clamp(t, 0, f.seconds);
-      if (f.fresh && f.state === 'stopped') { launch('pause', to); return; }
+      if ((f.fresh && f.state === 'stopped') || stranger()) { launch('pause', to); return; }
       ask('pause', { fromT: round(to, 2) });
       f.words = ''; f.heardAt = now();
       set('paused', to); onChange();
     },
     speed(v) { if (!f) return; const t = timeNow(); f.speed = v; if (live()) { set(f.state, t); send({ id: f.id, action: f.state === 'playing' ? 'play' : 'pause', speed: v }); } },
     /** Ends it for good. Whoever leaves the view calls this. */
-    stop() { if (live()) send({ id: f.id, action: 'stop' }); f = null; },
+    stop() { if (live()) send({ id: f.id, action: 'stop' }); f = null; holds(false); },
     /** A flightAt from a host. */
     receive(p, source) {
-      if (!f || p.id !== f.id) return; // of a flight that is over, or of another page
+      if (!f || p.id !== f.id || !f.in.has(source)) return; // of a flight that is over, or from a host that has not been sent it
       const at = now(), first = f.lead === null || f.lead === source;
       if (p.state === 'stopped') {
         if (f.state === 'stopped' || (p.reason === 'page' && f.asked === 'stop')) return;
         const t = first ? Math.min(p.t, f.seconds) : timeNow();
         set('stopped', t); tell(stopWords(p.reason ?? '', f.peakName));
         // The other host, where there are two, is not left flying alone.
-        if (hosts() > 1) { f.asked = 'stop'; send({ id: f.id, action: 'stop' }); }
+        if (there().length > 1) { f.asked = 'stop'; send({ id: f.id, action: 'stop' }); }
         onChange();
         return;
       }
@@ -225,8 +237,24 @@ export function createHostFlight({ send, hosts = () => 1, now = () => performanc
       set(p.state, Math.min(t, f.seconds));
       onChange();
     },
-    /** A host has said hello while a flight is on: it may know nothing of it, so all are sent it whole, from where it is. */
-    joined() { if (live()) { const t = timeNow(), action = f.state === 'playing' ? 'play' : 'pause'; send({ id: f.id, action: 'stop' }); launch(action, round(t, 2)); } },
+    /**
+     * A host has said hello: it has started, perhaps anew, and knows of no flight. again: it only answered ours.
+     * It is left out until it says that this peak is open in it (level); one that never says so cannot be waited for,
+     * and is not tried in mid-flight: the flight stops, and the next press sends it to all.
+     */
+    joined(source, { again = false } = {}) {
+      if (!f || (again && f.in.has(source))) return;
+      f.in.delete(source);
+      if (f.lead === source) f.lead = null;
+      if (live() && there().find((h) => h.source === source)?.level === 'unsaid') this.end(HOST_WORDS.unsaid);
+    },
+    /** A host has said where it stands. Once it is ready a flight that is on goes out anew to all, from where it is. */
+    level(source) {
+      if (!live() || f.in.has(source) || there().find((h) => h.source === source)?.level !== 'ready') return;
+      const t = timeNow(), action = f.state === 'playing' ? 'play' : 'pause';
+      send({ id: f.id, action: 'stop' });
+      launch(action, round(t, 2));
+    },
     /** A host has gone, and with it perhaps the one that gave the time. */
     left(sources) { if (f?.lead && !sources.includes(f.lead)) f.lead = null; },
     /** The flight is over for a reason of the page's own knowing: words is one of HOST_WORDS. tellHost: false when no host is there to hear it. */
@@ -236,6 +264,7 @@ export function createHostFlight({ send, hosts = () => 1, now = () => performanc
     get active() { return f !== null; },
     get state() { return f?.state ?? 'idle'; },
     /** At the end of its path, flown there or put there. */
+    get live() { return live(); },
     get ended() { return f !== null && (f.state === 'ended' || (f.state === 'paused' && atTheEnd())); },
     get words() { return f?.words ?? ''; },
     get id() { return f?.id ?? null; },

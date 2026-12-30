@@ -98,4 +98,7 @@ after Remove, no request sent and nothing of it in the link.
 `22-host-flight.js` checks smooth flyovers in the 3D host (unreal/EMBED.md, section 11) against the mock host, whose
 flight (`app/embed/mock-flight.js`) is the C++ written again: `tests/flight.test.js` compares the two. It covers play, pause, speed,
 place, the end, a round, a click on the mountain, refusals, a host that goes, restarts or comes late, two hosts, hosts
-without `flight`, another peak or view, and less motion. Mock host options: `?flight=0`, `?flight2=0`, `?lift=<metres>`.
+without `flight`, another peak or view, and less motion. Mock host options: `?flight=0`, `?flight2=0`, `?lift=<metres>`,
+`?late2=1` (the second host is not there until `comeBack()`).
+
+Two 3D hosts at once have only ever been run against mock hosts, never with two real Unreal viewers.
