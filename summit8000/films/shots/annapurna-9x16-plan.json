@@ -22,7 +22,10 @@
   "camps": [
    "c1",
    "c2"
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "captions": [
   {
@@ -39,7 +42,15 @@
    "text": "Upper route not shown:\nno reliable position found.\nRoute match is our inference.\nNot for navigation.",
    "y": 0.5807,
    "size": 28,
-   "x": 0.598
+   "x": 0.6144
+  },
+  {
+   "kind": "faint",
+   "start": 16.5,
+   "end": 36.699999999999996,
+   "text": "Faint line: behind the mountain",
+   "y": 0.5178,
+   "x": 0.5
   },
   {
    "kind": "credit",

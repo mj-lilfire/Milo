@@ -97,6 +97,8 @@ def route(route_id, ter):
             w = next(w for w in d["waypoints"] if w["id"] == "summit"); camps.append(dict(id="summit", name=w["name"], alt=(w.get("listedAltM") or {}).get("typical"), estimated=False, p=np.zeros(3)))
         for c in camps:
             if q and c["id"] == "summit": x, y = ter.local(*q); c["p"] = np.array([float(x), float(y), float(ter.at(x, y))])
+    top = next((c["p"] for c in camps if c["id"] == "summit"), None)
+    if top is not None and pieces and np.linalg.norm((pieces[0][0][0] - top)[:2]) < np.linalg.norm((pieces[-1][0][-1] - top)[:2]): pieces = [(P[::-1], start - q[::-1]) for P, q in pieces[::-1]]     # some mapped lines are stored downhill: always draw up
     return pieces, start, camps
 
 

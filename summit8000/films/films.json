@@ -200,7 +200,10 @@
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "broad-peak": {
   "peak": "broad-peak",
@@ -340,8 +343,8 @@
    "c3"
   ],
   "draw": [
-   14.5,
-   6.5
+   18,
+   7
   ],
   "rock": 7,
   "light": "The last sun of the day on the upper face. Gold at the start, copper by the end, while the shadow line climbs the face from the Western Cwm.",
@@ -416,8 +419,8 @@
   "seconds": 40,
   "stills": [
    4,
-   18,
-   30
+   20,
+   33
   ],
   "cloud_layers": [
    {
@@ -438,11 +441,14 @@
     "inner": 5.5,
     "outer": 11.7,
     "base": 3000,
-    "top": 5900,
+    "top": 5600,
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "dhaulagiri": {
   "peak": "dhaulagiri",
@@ -457,7 +463,7 @@
    "ne-col"
   ],
   "draw": [
-   14.5,
+   16,
    6.5
   ],
   "rock": 7,
@@ -551,7 +557,10 @@
     "amount": 0.8,
     "density": 1
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "makalu": {
   "peak": "makalu",
@@ -775,7 +784,10 @@
     "amount": 0.8,
     "density": 1
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "gasherbrum-ii": {
   "peak": "gasherbrum-ii",
@@ -892,7 +904,10 @@
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "shishapangma": {
   "peak": "shishapangma",
@@ -1009,7 +1024,10 @@
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "cho-oyu": {
   "peak": "cho-oyu",
@@ -1234,7 +1252,10 @@
     "amount": 0.8,
     "density": 1
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "kangchenjunga": {
   "peak": "kangchenjunga",
@@ -1351,7 +1372,10 @@
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "annapurna": {
   "peak": "annapurna-i",
@@ -1469,7 +1493,10 @@
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "everest-north-col": {
   "peak": "everest",
@@ -1576,7 +1603,10 @@
     "amount": 0.8,
     "density": 1
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "everest-south-col": {
   "peak": "everest",
@@ -1598,7 +1628,7 @@
   ],
   "rock": 7,
   "light": "Sunset from the west-northwest. The Southwest Face is gold as the title shows; the sun sinks during the turn, so the near ridges and the valley fall into blue shadow while the upper pyramid goes from gold to copper.",
-  "cloud": "CREATIVE DIRECTOR'S CHOICE, 30 December, on the drafts; the final stills may still change it: a broken bank behind the mountain and round its left shoulder, low warm mist between the near ridges, and a plume of blown snow off the summit. Route and summit clear. Numbers from unreal/Tools/everest_cloud_looks.json (look B without the right shoulder, plus look C's mist).",
+  "cloud": "FINAL, 30 December, from \"chosen\" in unreal/Tools/everest_cloud_looks.json: a broken bank behind the mountain and round both shoulders, low warm mist between the near ridges, and a thin plume of blown snow off the summit. Route and summit clear.",
   "note": [
    "Route: OpenStreetMap contributors. Approximate. Not for navigation.",
    "Approximate route.\nNot for navigation."
@@ -1680,23 +1710,34 @@
     "from": 20,
     "to": 150,
     "inner": 3,
-    "outer": 20,
+    "outer": 24,
     "base": 5200,
-    "top": 8400,
-    "amount": 0.72,
-    "density": 1,
+    "top": 8700,
+    "amount": 0.78,
+    "density": 1.0,
     "top_9x16": 9200
    },
    {
     "name": "left shoulder",
-    "from": 312,
+    "from": 305,
     "to": 20,
-    "inner": 1.8,
+    "inner": 1.3,
     "outer": 8,
     "base": 6000,
-    "top": 7700,
-    "amount": 0.52,
-    "density": 1
+    "top": 8000,
+    "amount": 0.58,
+    "density": 1.0
+   },
+   {
+    "name": "right shoulder",
+    "from": 150,
+    "to": 228,
+    "inner": 2.9,
+    "outer": 9,
+    "base": 5900,
+    "top": 7900,
+    "amount": 0.58,
+    "density": 1.0
    },
    {
     "name": "mist",
@@ -1706,12 +1747,17 @@
     "outer": 40,
     "base": 4300,
     "top": 7000,
-    "amount": 1,
-    "density": 0.05
+    "amount": 0.86,
+    "density": 0.045
    }
   ],
   "hidden": {
    "strength": 0.35
+  },
+  "plume": {
+   "toward": 148,
+   "length_m": 6500,
+   "strength": 0.42
   }
  },
  "gasherbrum-ii-b": {
@@ -1829,6 +1875,9 @@
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  }
 }

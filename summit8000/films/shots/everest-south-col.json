@@ -13,7 +13,7 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "CREATIVE DIRECTOR'S CHOICE, 30 December, on the drafts; the final stills may still change it: a broken bank behind the mountain and round its left shoulder, low warm mist between the near ridges, and a plume of blown snow off the summit. Route and summit clear. Numbers from unreal/Tools/everest_cloud_looks.json (look B without the right shoulder, plus look C's mist).",
+ "cloud": "FINAL, 30 December, from \"chosen\" in unreal/Tools/everest_cloud_looks.json: a broken bank behind the mountain and round both shoulders, low warm mist between the near ridges, and a thin plume of blown snow off the summit. Route and summit clear.",
  "light": "Sunset from the west-northwest. The Southwest Face is gold as the title shows; the sun sinks during the turn, so the near ridges and the valley fall into blue shadow while the upper pyramid goes from gold to copper.",
  "sun_stands_for": "2025-05-20T18:00 local time, moving on to 18:25 by the end",
  "least_lead": 0.01,
@@ -30,29 +30,45 @@
    "height": 2.8
   }
  ],
+ "plume": {
+  "toward": 148,
+  "length_m": 6500,
+  "strength": 0.42
+ },
  "cloud_layers": [
   {
    "name": "behind",
    "from": 20,
    "to": 150,
    "inner": 3,
-   "outer": 20,
+   "outer": 24,
    "base": 5200,
-   "top": 8400,
-   "amount": 0.72,
-   "density": 1,
+   "top": 8700,
+   "amount": 0.78,
+   "density": 1.0,
    "top_9x16": 9200
   },
   {
    "name": "left shoulder",
-   "from": 312,
+   "from": 305,
    "to": 20,
-   "inner": 1.8,
+   "inner": 1.3,
    "outer": 8,
    "base": 6000,
-   "top": 7700,
-   "amount": 0.52,
-   "density": 1
+   "top": 8000,
+   "amount": 0.58,
+   "density": 1.0
+  },
+  {
+   "name": "right shoulder",
+   "from": 150,
+   "to": 228,
+   "inner": 2.9,
+   "outer": 9,
+   "base": 5900,
+   "top": 7900,
+   "amount": 0.58,
+   "density": 1.0
   },
   {
    "name": "mist",
@@ -62,8 +78,8 @@
    "outer": 40,
    "base": 4300,
    "top": 7000,
-   "amount": 1,
-   "density": 0.05
+   "amount": 0.86,
+   "density": 0.045
   }
  ],
  "arc": {
