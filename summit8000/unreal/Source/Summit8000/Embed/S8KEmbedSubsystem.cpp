@@ -153,6 +153,7 @@ void US8KEmbedSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	bGlassTest = FParse::Param(FCommandLine::Get(), TEXT("S8KGlassTest"));
 	bWanted = bGlassTest || FParse::Param(FCommandLine::Get(), TEXT("S8KEmbed"));
 
+	bSayOtherPort = FParse::Param(FCommandLine::Get(), TEXT("S8KOtherPort"));
 	TestStep = FParse::Param(FCommandLine::Get(), TEXT("S8KEmbedSelfTest")) ? 0 : -1;
 
 	Protocol.NowMs = []() { return (FDateTime::UtcNow() - FDateTime(1970, 1, 1)).GetTicks() / ETimespan::TicksPerMillisecond; };
@@ -630,6 +631,11 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 			DrapeRetries = 10;
 			NextDrapeAt = 0.0;
 			OpeningUntil = Now + 10.0;
+			if (bSayOtherPort)
+			{
+				bSayOtherPort = false;
+				ShowNotice(TEXT("Plans and settings you saved earlier are not shown this time, but are not lost. See the small black window."), 30.0);
+			}
 			if (bCameraWaiting)
 			{
 				ApplyCamera();
