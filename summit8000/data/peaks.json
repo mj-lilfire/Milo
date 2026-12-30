@@ -11,7 +11,25 @@
       "China"
     ],
     "coordsVerified": false,
-    "coordsBasis": "value read at source 2026-12-29 (Wikipedia summit coordinates, an arc-second figure, not a survey); not marked verified because the checked research holds no verification of the position; lies 97 m from a GLO-30 local maximum",
+    "coordsBasis": "The marker stands at the summit mapped in OpenStreetMap (node/164979149). Everything was read on 30 December 2026. OpenStreetMap: node/164979149, 27.9880614, 86.92521. Wikipedia’s article: 27°59′18″N 86°55′31″E, 31 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains takes its figure from Wikidata and does not write it on the page. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/everest.json) the ground reads 8,837 m at OpenStreetMap’s point and 8,831 m at Wikipedia’s; the highest ground within 1 km reads 8,839 m, 9 m from the first and 35 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 31 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 27.9880614,
+      "lon": 86.92521,
+      "kind": "osm-node",
+      "osmToArticleM": 31,
+      "osmToListM": null,
+      "fromTileCentreM": 31,
+      "note": "OpenStreetMap and Wikipedia’s article agree within 31 m. Wikipedia’s list of highest mountains writes no figure of its own here, so this position is not marked verified.",
+      "ground": {
+        "file": "hma/everest.json",
+        "atOsmM": 8837,
+        "atWikipediaM": 8831,
+        "topM": 8839,
+        "topFromMarkerM": 9,
+        "topFromOsmM": 9,
+        "topFromWikipediaM": 35
+      }
+    },
     "previousCoords": {
       "lat": 27.9881,
       "lon": 86.925
@@ -88,8 +106,26 @@
       "Pakistan",
       "China"
     ],
-    "coordsVerified": false,
-    "coordsBasis": "value read at source 2026-12-29 (Wikipedia infobox); not marked verified because 8000ers.com gives the same longitude but a latitude 6 arc-seconds (about 185 m) further south, so the sources differ; lies 198 m from a GLO-30 local maximum",
+    "coordsVerified": true,
+    "coordsBasis": "The marker stands at the summit mapped in OpenStreetMap (node/13681846534). Everything was read on 30 December 2026. OpenStreetMap: node/13681846534, 35.8816528, 76.5134668. Wikipedia’s article: 35°52′57″N 76°30′48″E, 95 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 35°52′53″N 76°30′48″E, 32 m from OpenStreetMap’s point and 123 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. OpenStreetMap and the list are within 60 m and the terrain does not speak against them, so the position is marked verified; they may not be independent, and neither is a survey. In the terrain file the page loads (hma/k2.json) the ground reads 8,600 m at OpenStreetMap’s point and 8,552 m at Wikipedia’s; the highest ground within 1 km reads 8,606 m, 22 m from the first and 109 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 95 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 35.8816528,
+      "lon": 76.5134668,
+      "kind": "osm-node",
+      "osmToArticleM": 95,
+      "osmToListM": 32,
+      "fromTileCentreM": 95,
+      "note": "OpenStreetMap and Wikipedia’s list of highest mountains agree within 32 m. Only Wikipedia’s article differs: its figure is 95 m away.",
+      "ground": {
+        "file": "hma/k2.json",
+        "atOsmM": 8600,
+        "atWikipediaM": 8552,
+        "topM": 8606,
+        "topFromMarkerM": 22,
+        "topFromOsmM": 22,
+        "topFromWikipediaM": 109
+      }
+    },
     "demSummit": {
       "elevM": 8606,
       "offsetM": 109,
@@ -139,8 +175,26 @@
       "Nepal",
       "India"
     ],
-    "coordsVerified": false,
-    "coordsBasis": "value read at source 2026-12-29 (Wikipedia infobox); not marked verified because the peak table on the same page differs by about 160 m and the position has not been checked against the terrain model; lies 87 m from a GLO-30 local maximum",
+    "coordsVerified": true,
+    "coordsBasis": "The marker stands at the summit mapped in OpenStreetMap (node/4462458037). Everything was read on 30 December 2026. OpenStreetMap: node/4462458037, 27.7030109, 88.1474775. Wikipedia’s article: 27°42′09″N 88°08′48″E, 98 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 27°42′12″N 88°08′51″E, 35 m from OpenStreetMap’s point and 123 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. A table in the same Wikipedia article: 27°42′10.8″N 88°08′53.52″E, 71 m from OpenStreetMap’s point and 161 m from the article’s. OpenStreetMap and the list are within 60 m and the terrain does not speak against them, so the position is marked verified; they may not be independent, and neither is a survey. In the terrain file the page loads (kangchenjunga.json) the ground reads 8,552 m at OpenStreetMap’s point and 8,483 m at Wikipedia’s; the highest ground within 1 km reads 8,560 m, 10 m from the first and 91 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 98 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 27.7030109,
+      "lon": 88.1474775,
+      "kind": "osm-node",
+      "osmToArticleM": 98,
+      "osmToListM": 35,
+      "fromTileCentreM": 98,
+      "note": "OpenStreetMap and Wikipedia’s list of highest mountains agree within 35 m. Other figures differ: Wikipedia’s article 98 m away, a table in the same Wikipedia article 71 m away.",
+      "ground": {
+        "file": "kangchenjunga.json",
+        "atOsmM": 8552,
+        "atWikipediaM": 8483,
+        "topM": 8560,
+        "topFromMarkerM": 10,
+        "topFromOsmM": 10,
+        "topFromWikipediaM": 91
+      }
+    },
     "previousCoords": {
       "lat": 27.7025,
       "lon": 88.1475
@@ -189,7 +243,25 @@
       "China"
     ],
     "coordsVerified": false,
-    "coordsBasis": "value read at source 2026-12-29 (Wikipedia infobox, which cites 8000ers.com, a tertiary source that was not itself read); not marked verified because the checked research holds no verification of the position; lies 79 m from a GLO-30 local maximum",
+    "coordsBasis": "The marker stands at the summit mapped in OpenStreetMap (node/335376854). Everything was read on 30 December 2026. OpenStreetMap: node/335376854, 27.9619855, 86.9325045. Wikipedia’s article gives no figure. Wikipedia’s list of highest mountains: 27°57′42″N 86°55′59″E, 65 m from OpenStreetMap’s point. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/lhotse.json) the ground reads 8,443 m at OpenStreetMap’s point; the highest ground within 1 km reads 8,499 m, 126 m from the first. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 84 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 27.9619855,
+      "lon": 86.9325045,
+      "kind": "osm-node",
+      "osmToArticleM": null,
+      "osmToListM": 65,
+      "fromTileCentreM": 84,
+      "note": "Another source, Wikipedia’s list of highest mountains, puts the summit 65 m away, so this position is not marked verified. The highest ground in our terrain model within 1 km is 126 m from the marker. A terrain model is evidence, not proof.",
+      "ground": {
+        "file": "hma/lhotse.json",
+        "atOsmM": 8443,
+        "atWikipediaM": null,
+        "topM": 8499,
+        "topFromMarkerM": 126,
+        "topFromOsmM": 126,
+        "topFromWikipediaM": null
+      }
+    },
     "demSummit": {
       "elevM": 8499,
       "offsetM": 66,
@@ -248,7 +320,25 @@
       "China"
     ],
     "coordsVerified": false,
-    "coordsBasis": "value read at source 2026-12-29 (Wikipedia coordinates, uncited there); not marked verified because the checked research holds no verification of the position; lies 187 m from a GLO-30 local maximum, and the terrain model reads 8,046 m at this position against 8,485 m listed",
+    "coordsBasis": "The marker stands at the point in the infobox of Wikipedia’s article (27°53′23″N 87°05′20″E). Everything was read on 30 December 2026. OpenStreetMap: node/565159946, 27.8914385, 87.0884403. Wikipedia’s article: 27°53′23″N 87°05′20″E, 196 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 27°53′23″N 87°05′20″E, 196 m from OpenStreetMap’s point and 0 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/makalu.json) the ground reads 8,243 m at OpenStreetMap’s point and 8,442 m at Wikipedia’s; the highest ground within 1 km reads 8,464 m, 156 m from the first and 49 m from the second. A terrain model’s highest point is evidence, not proof. In the ground built for the 3D viewer, which has 8 m readings here, the highest point is 24 m from Wikipedia’s point (measured there on 30 December 2026). The lat and lon of this peak are the centre of its terrain tile, 0 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 27.88972,
+      "lon": 87.08889,
+      "kind": "wikipedia-infobox",
+      "osmToArticleM": 196,
+      "osmToListM": 196,
+      "fromTileCentreM": 0,
+      "note": "Another source, OpenStreetMap, puts the summit 196 m away, so this position is not marked verified.",
+      "ground": {
+        "file": "hma/makalu.json",
+        "atOsmM": 8243,
+        "atWikipediaM": 8442,
+        "topM": 8464,
+        "topFromMarkerM": 49,
+        "topFromOsmM": 156,
+        "topFromWikipediaM": 49
+      }
+    },
     "previousCoords": {
       "lat": 27.8897,
       "lon": 87.0886
@@ -304,7 +394,25 @@
       "China"
     ],
     "coordsVerified": false,
-    "coordsBasis": "Matches the Wikipedia infobox coordinate 28°05′39″N 86°39′39″E (28.09417, 86.66083), read 2026-12-29; that coordinate carries no citation, so coordsVerified stays false. The single clear GLO-30 high point within 1.5 km lies 309 m away and is recorded in demSummit; it is not used as the position. The summit is a broad plateau whose highest point is described as lying towards its south-eastern side",
+    "coordsBasis": "The marker stands at the point in the infobox of Wikipedia’s article (28°05′39″N 86°39′39″E). Everything was read on 30 December 2026. OpenStreetMap: node/288180659, 28.0967465, 86.659634. Wikipedia’s article: 28°05′39″N 86°39′39″E, 309 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°05′39″N 86°39′39″E, 309 m from OpenStreetMap’s point and 0 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/cho-oyu.json) the ground reads 8,147 m at OpenStreetMap’s point and 8,185 m at Wikipedia’s; the highest ground within 1 km reads 8,188 m, 364 m from the first and 59 m from the second. A terrain model’s highest point is evidence, not proof. In the ground built for the 3D viewer, which has 8 m readings here, the highest point is 60 m from Wikipedia’s point (measured there on 30 December 2026). The lat and lon of this peak are the centre of its terrain tile, 4 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 28.09417,
+      "lon": 86.66083,
+      "kind": "wikipedia-infobox",
+      "osmToArticleM": 309,
+      "osmToListM": 309,
+      "fromTileCentreM": 4,
+      "note": "Another source, OpenStreetMap, puts the summit 309 m away, so this position is not marked verified.",
+      "ground": {
+        "file": "hma/cho-oyu.json",
+        "atOsmM": 8147,
+        "atWikipediaM": 8185,
+        "topM": 8188,
+        "topFromMarkerM": 59,
+        "topFromOsmM": 364,
+        "topFromWikipediaM": 59
+      }
+    },
     "demSummit": {
       "elevM": 8188,
       "offsetM": 63,
@@ -358,7 +466,25 @@
       "Nepal"
     ],
     "coordsVerified": false,
-    "coordsBasis": "checked at two sources, which do not confirm it: 8000ers.com gives 28 41 48 N, 83 29 39 E and Wikipedia 28 41 46 N, 83 29 43 E; both lie about 0.7 km east-southeast of the stored position. The terrain is ambiguous (see coordsFlag), so the position is left unchanged and unverified",
+    "coordsBasis": "The marker stands at the summit mapped in OpenStreetMap (node/530579647). Everything was read on 30 December 2026. OpenStreetMap: node/530579647, 28.6976088, 83.4894884. Wikipedia’s article: 28°41′46″N 83°29′43″E, 589 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°41′48″N 83°29′35″E, 364 m from OpenStreetMap’s point and 226 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (dhaulagiri.json) the ground reads 8,124 m at OpenStreetMap’s point and 7,923 m at Wikipedia’s; the highest ground within 1 km reads 8,136 m, 31 m from the first and 590 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 209 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 28.6976088,
+      "lon": 83.4894884,
+      "kind": "osm-node",
+      "osmToArticleM": 589,
+      "osmToListM": 364,
+      "fromTileCentreM": 209,
+      "note": "Other sources put the summit elsewhere: Wikipedia’s article 589 m away, Wikipedia’s list of highest mountains 364 m away. So this position is not marked verified.",
+      "ground": {
+        "file": "dhaulagiri.json",
+        "atOsmM": 8124,
+        "atWikipediaM": 7923,
+        "topM": 8136,
+        "topFromMarkerM": 31,
+        "topFromOsmM": 31,
+        "topFromWikipediaM": 590
+      }
+    },
     "demSummit": {
       "elevM": 8136,
       "offsetM": 192
@@ -386,8 +512,26 @@
     "countries": [
       "Nepal"
     ],
-    "coordsVerified": false,
-    "coordsBasis": "checked at two sources, which do not confirm it: 8000ers.com gives 28°33'00\"N 84°33'39\"E (28.5500, 84.5608; 116 m from this point) and Wikipedia's infobox gives 28°32'58\"N 84°33'43\"E (28.5494, 84.5619; 221 m away). The two differ from each other by 125 m and lie 187 m and 312 m from the GLO-30 high point recorded in demSummit, so the position is left unchanged and unverified",
+    "coordsVerified": true,
+    "coordsBasis": "The marker stands at the summit mapped in OpenStreetMap (node/565159949). Everything was read on 30 December 2026. OpenStreetMap: node/565159949, 28.5499829, 84.5597284. Wikipedia’s article: 28°32′58″N 84°33′43″E, 224 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°33′00″N 84°33′35″E, 2 m from OpenStreetMap’s point and 226 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. OpenStreetMap and the list are within 60 m and the terrain does not speak against them, so the position is marked verified; they may not be independent, and neither is a survey. In the terrain file the page loads (hma/manaslu.json) the ground reads 8,032 m at OpenStreetMap’s point and 7,821 m at Wikipedia’s; the highest ground within 1 km reads 8,037 m, 92 m from the first and 300 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 32 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 28.5499829,
+      "lon": 84.5597284,
+      "kind": "osm-node",
+      "osmToArticleM": 224,
+      "osmToListM": 2,
+      "fromTileCentreM": 32,
+      "note": "OpenStreetMap and Wikipedia’s list of highest mountains agree within 2 m. Only Wikipedia’s article differs: its figure is 224 m away. The highest ground in our terrain model within 1 km is 92 m from the marker. A terrain model is evidence, not proof.",
+      "ground": {
+        "file": "hma/manaslu.json",
+        "atOsmM": 8032,
+        "atWikipediaM": 7821,
+        "topM": 8037,
+        "topFromMarkerM": 92,
+        "topFromOsmM": 92,
+        "topFromWikipediaM": 300
+      }
+    },
     "demSummit": {
       "elevM": 8037,
       "offsetM": 119,
@@ -441,8 +585,26 @@
     "countries": [
       "Pakistan"
     ],
-    "coordsVerified": true,
-    "coordsBasis": "read at source and re-checked 2026-12-29 (Wikipedia list of highest mountains; the Nanga Parbat article differs by one arc-second); lies 158 m from a GLO-30 local maximum",
+    "coordsVerified": false,
+    "coordsBasis": "The marker stands at the summit mapped in OpenStreetMap (node/290594790). Everything was read on 30 December 2026. OpenStreetMap: node/290594790, 35.2384621, 74.5895446. Wikipedia’s article: 35°14′15″N 74°35′21″E, 112 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 35°14′14″N 74°35′21″E, 142 m from OpenStreetMap’s point and 31 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/nanga-parbat.json) the ground reads 8,107 m at OpenStreetMap’s point and 7,999 m at Wikipedia’s; the highest ground within 1 km reads 8,116 m, 23 m from the first and 124 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 143 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 35.2384621,
+      "lon": 74.5895446,
+      "kind": "osm-node",
+      "osmToArticleM": 112,
+      "osmToListM": 142,
+      "fromTileCentreM": 143,
+      "note": "Other sources put the summit elsewhere: Wikipedia’s list of highest mountains 142 m away, Wikipedia’s article 112 m away. So this position is not marked verified.",
+      "ground": {
+        "file": "hma/nanga-parbat.json",
+        "atOsmM": 8107,
+        "atWikipediaM": 7999,
+        "topM": 8116,
+        "topFromMarkerM": 23,
+        "topFromOsmM": 23,
+        "topFromWikipediaM": 124
+      }
+    },
     "demSummit": {
       "elevM": 8116,
       "offsetM": 157,
@@ -492,7 +654,25 @@
       "Nepal"
     ],
     "coordsVerified": true,
-    "coordsBasis": "read at source and re-checked 2026-12-29 (Wikipedia; 8000ers.com is about 60 m away); lies 84 m from a GLO-30 local maximum",
+    "coordsBasis": "The marker stands at the summit mapped in OpenStreetMap (node/289923681). Everything was read on 30 December 2026. OpenStreetMap: node/289923681, 28.5958063, 83.8199199. Wikipedia’s article: 28°35′46″N 83°49′13″E, 49 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°35′44″N 83°49′13″E, 45 m from OpenStreetMap’s point and 61 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. OpenStreetMap and the list are within 60 m and the terrain does not speak against them, so the position is marked verified; they may not be independent, and neither is a survey. In the terrain file the page loads (annapurna-i.json) the ground reads 7,906 m at OpenStreetMap’s point and 7,894 m at Wikipedia’s; the highest ground within 1 km reads 7,958 m, 680 m from the first and 643 m from the second, and 84 m from Annapurna Middle Peak, a different top. A terrain model’s highest point is evidence, not proof. OpenStreetMap’s point carries a mapper’s note that it is the main summit. Annapurna Middle Peak is mapped as a separate point. The lat and lon of this peak are the centre of its terrain tile, 49 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 28.5958063,
+      "lon": 83.8199199,
+      "kind": "osm-node",
+      "osmToArticleM": 49,
+      "osmToListM": 45,
+      "fromTileCentreM": 49,
+      "note": "OpenStreetMap and Wikipedia’s list of highest mountains agree within 45 m. The highest ground in our terrain model within 1 km is 680 m from the marker, 84 m from Annapurna Middle Peak, a different top. A terrain model is evidence, not proof. Our terrain reads about 200 m low on this summit.",
+      "ground": {
+        "file": "annapurna-i.json",
+        "atOsmM": 7906,
+        "atWikipediaM": 7894,
+        "topM": 7958,
+        "topFromMarkerM": 680,
+        "topFromOsmM": 680,
+        "topFromWikipediaM": 643
+      }
+    },
     "demSummit": {
       "elevM": 7919,
       "offsetM": 84
@@ -541,8 +721,26 @@
       "Pakistan",
       "China"
     ],
-    "coordsVerified": true,
-    "coordsBasis": "read at source 2026-12-29 (8000ers.com General Info table, 35°43'27\"N 76°41'48\"E; the Wikipedia Gasherbrum table gives the same, the Wikipedia infobox 35°43'28\"N 76°41'47\"E, within one arc-second); the GLO-30 ambiguity between two high points in coordsFlag is not resolved by any source",
+    "coordsVerified": false,
+    "coordsBasis": "The marker stands at the summit mapped in OpenStreetMap (node/271971145). Everything was read on 30 December 2026. OpenStreetMap: node/271971145, 35.7246797, 76.697623. Wikipedia’s article: 35°43′28″N 76°41′47″E, 115 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 35°43′28″N 76°41′47″E, 115 m from OpenStreetMap’s point and 0 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. A table in Wikipedia’s article on the Gasherbrum group: 35°43′27″N 76°41′48″E, 99 m from OpenStreetMap’s point and 39 m from the article’s. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/gasherbrum-i.json) the ground reads 8,012 m at OpenStreetMap’s point and 7,993 m at Wikipedia’s; the highest ground within 1 km reads 8,013 m, 14 m from the first and 127 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 99 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 35.7246797,
+      "lon": 76.697623,
+      "kind": "osm-node",
+      "osmToArticleM": 115,
+      "osmToListM": 115,
+      "fromTileCentreM": 99,
+      "note": "Other sources put the summit elsewhere: Wikipedia’s article and its list of highest mountains 115 m away, a table in Wikipedia’s article on the Gasherbrum group 99 m away. So this position is not marked verified.",
+      "ground": {
+        "file": "hma/gasherbrum-i.json",
+        "atOsmM": 8012,
+        "atWikipediaM": 7993,
+        "topM": 8013,
+        "topFromMarkerM": 14,
+        "topFromOsmM": 14,
+        "topFromWikipediaM": 127
+      }
+    },
     "demSummit": {
       "elevM": 8013,
       "offsetM": 113,
@@ -594,8 +792,28 @@
       "Pakistan",
       "China"
     ],
-    "coordsVerified": true,
-    "coordsBasis": "read at source and re-checked 2026-12-29 (8000ers.com General Info table; Wikipedia agrees within one arc-second); lies 161 m from a GLO-30 local maximum",
+    "coordsVerified": false,
+    "coordsBasis": "The marker stands at a point this project already had (35.8108, 76.5683), 27 m from the figure in Wikipedia’s list of highest mountains. Everything was read on 30 December 2026. Sources disagree on which top is the main summit: two points 405 m apart. OpenStreetMap: node/565159951, 35.8136914, 76.5655569. Wikipedia’s article: 35°48′49″N 76°33′55″E, 27 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 35°48′38″N 76°34′06″E, 428 m from OpenStreetMap’s point and 436 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. A table in Wikipedia’s article on the Gasherbrum group: 35°48′35″N 76°34′06″E, 507 m from OpenStreetMap’s point and 512 m from the article’s. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/broad-peak.json) the ground reads 8,007 m at OpenStreetMap’s point and 7,987 m at Wikipedia’s; the highest ground within 1 km reads 8,032 m, 604 m from the first and 616 m from the second, and 71 m from Broad Peak Central, a different top. A terrain model’s highest point is evidence, not proof. In the ground built for the 3D viewer (measured there on 30 December 2026) the marker stands at 7,918 m with no real readings within 60 m; the nearest top is 7,989 m, 142 m away, from 30 m data that reads 48 to 127 m low along this ridge. The top beside OpenStreetMap’s point is 8,020 m, with 88 % real readings. The published heights are 8,051 m for the main summit and 8,028 m for Rocky Summit. OpenStreetMap names its node as the main summit (8,051 m) and maps Rocky Summit (8,028 m) and Broad Peak Central (8,011 m) as separate points. Its node may still mark the lower Rocky Summit: possible, not proved. The lat and lon of this peak are the centre of its terrain tile, 0 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 35.8108,
+      "lon": 76.5683,
+      "kind": "earlier-point",
+      "osmToArticleM": 27,
+      "osmToListM": 428,
+      "fromTileCentreM": 0,
+      "dispute": "Sources disagree on which top is the main summit: two points 405 m apart.",
+      "disputeShort": "one of two points, 405 m apart",
+      "note": "The marker is 27 m from the point in Wikipedia’s list of highest mountains, “35°48′38″N 76°34′06″E”. The other candidate is OpenStreetMap node/565159951 and Wikipedia’s article, “35°48′49″N 76°33′55″E”, 405 m to the north-west. Our terrain does not settle it: its highest ground within 300 m reads 7,994 m at the marker, 8,016 m at the other point, and 8,032 m further north. OpenStreetMap’s point may mark the lower Rocky Summit: possible, not proved. The marker is not marked verified.",
+      "ground": {
+        "file": "hma/broad-peak.json",
+        "atOsmM": 8007,
+        "atWikipediaM": 7987,
+        "topM": 8032,
+        "topFromMarkerM": 941,
+        "topFromOsmM": 604,
+        "topFromWikipediaM": 616
+      }
+    },
     "previousCoords": {
       "lat": 35.8106,
       "lon": 76.5683
@@ -655,8 +873,26 @@
       "Pakistan",
       "China"
     ],
-    "coordsVerified": false,
-    "coordsBasis": "Stored value matches the Wikipedia infobox (35°45'30\"N 76°39'12\"E, citing peaklist.org), read at source. The 8000ers.com table gives 35°45'27\"N 76°39'15\"E (35.7575, 76.6542), about 120 m away, and Wikipedia's list of highest mountains gives 35°45'28\"N 76°39'12\"E. Sources disagree by about the same distance as the terrain offset, so coordsVerified stays false.",
+    "coordsVerified": true,
+    "coordsBasis": "The marker stands at the summit mapped in OpenStreetMap (node/565159952). Everything was read on 30 December 2026. OpenStreetMap: node/565159952, 35.7577323, 76.6532687. Wikipedia’s article: 35°45′30″N 76°39′12″E, 67 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 35°45′28″N 76°39′12″E, 8 m from OpenStreetMap’s point and 61 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. A table in Wikipedia’s article on the Gasherbrum group: 35°45′27″N 76°39′15″E, 85 m from OpenStreetMap’s point and 119 m from the article’s. OpenStreetMap and the list are within 60 m and the terrain does not speak against them, so the position is marked verified; they may not be independent, and neither is a survey. In the terrain file the page loads (hma/gasherbrum-ii.json) the ground reads 7,984 m at OpenStreetMap’s point and 7,951 m at Wikipedia’s; the highest ground within 1 km reads 8,009 m, 42 m from the first and 103 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 63 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 35.7577323,
+      "lon": 76.6532687,
+      "kind": "osm-node",
+      "osmToArticleM": 67,
+      "osmToListM": 8,
+      "fromTileCentreM": 63,
+      "note": "OpenStreetMap and Wikipedia’s list of highest mountains agree within 8 m. Other figures differ: a table in Wikipedia’s article on the Gasherbrum group 85 m away, Wikipedia’s article 67 m away.",
+      "ground": {
+        "file": "hma/gasherbrum-ii.json",
+        "atOsmM": 7984,
+        "atWikipediaM": 7951,
+        "topM": 8009,
+        "topFromMarkerM": 42,
+        "topFromOsmM": 42,
+        "topFromWikipediaM": 103
+      }
+    },
     "demSummit": {
       "elevM": 8009,
       "offsetM": 99,
@@ -708,7 +944,27 @@
       "China"
     ],
     "coordsVerified": false,
-    "coordsBasis": "The stored position (28.3525, 85.7797) has the latitude of 8000ers.com and the longitude of Wikipedia, so it matches neither source exactly; the 8000ers.com longitude, 85.7792, was supported at re-check and is pending a terrain rebuild (see pendingCoords). The sources: 8000ers.com general-info table: 28 deg 21' 09\" N, 85 deg 46' 45\" E (28.3525, 85.7792). Wikipedia (citing Peakware) gives 28 deg 21' 08\" N, 85 deg 46' 47\" E (28.3522, 85.7797), about 60 m away. Neither says which crest point it marks; terrain remains ambiguous, so coordsVerified stays false.",
+    "coordsBasis": "The marker stands at the point in the infobox of Wikipedia’s article (28°21′08″N 85°46′47″E). Everything was read on 30 December 2026. Sources disagree on where the main summit is: three points up to 381 m apart. OpenStreetMap: node/288179924, 28.3517601, 85.7820697. Wikipedia’s article: 28°21′08″N 85°46′47″E, 236 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°21′12″N 85°46′43″E, 381 m from OpenStreetMap’s point and 164 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/shishapangma.json) the ground reads 7,900 m at OpenStreetMap’s point and 7,912 m at Wikipedia’s; the highest ground within 1 km reads 8,020 m, 322 m from the first and 101 m from the second. A terrain model’s highest point is evidence, not proof. In the ground built for the 3D viewer (measured there on 30 December 2026) the article’s point reads 8,046 m and the list’s 8,003 m, against the published 8,027 m; both are mostly filled ground, with 12 % and 2 % real readings within 60 m. Our own terrain says the opposite: 7,912 m and 8,006 m. OpenStreetMap’s point is the main summit (8,027 m); Shishapangma Central (8,008 m) is mapped as a separate point. Wikipedia’s article is about the main summit, but its figure does not say which top it marks. The lat and lon of this peak are the centre of its terrain tile, 31 m from the marker, and say nothing about the summit.",
+    "summit": {
+      "lat": 28.35222,
+      "lon": 85.77972,
+      "kind": "wikipedia-infobox",
+      "osmToArticleM": 236,
+      "osmToListM": 381,
+      "fromTileCentreM": 31,
+      "dispute": "Sources disagree on where the main summit is: three points up to 381 m apart.",
+      "disputeShort": "one of three points, up to 381 m apart",
+      "note": "Other sources put the summit elsewhere: OpenStreetMap 236 m away, Wikipedia’s list of highest mountains 164 m away. So this position is not marked verified. The highest ground in our terrain model within 1 km is 101 m from the marker. A terrain model is evidence, not proof. The ground here is weak evidence. In the 3D viewer it is mostly filled, not measured, and reads 8,046 m at the marker and 8,003 m at the list’s point, against the published 8,027 m; our own terrain says the opposite, 7,912 m and 8,006 m.",
+      "ground": {
+        "file": "hma/shishapangma.json",
+        "atOsmM": 7900,
+        "atWikipediaM": 7912,
+        "topM": 8020,
+        "topFromMarkerM": 101,
+        "topFromOsmM": 322,
+        "topFromWikipediaM": 101
+      }
+    },
     "demSummit": {
       "elevM": 8020,
       "offsetM": 78,
@@ -725,12 +981,6 @@
       "offsetM": 388
     },
     "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (7920 m at 388 m, 7890 m at 168 m); the terrain cannot say which is the summit, so the stored position was not moved",
-    "pendingCoords": {
-      "lat": 28.3525,
-      "lon": 85.7792,
-      "source": "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
-      "note": "Supported at re-check 2026-12-29 but not applied: the stored position (28.3525, 85.7797) is the terrain tile origin, and moving it needs the terrain rebuilt. The two values are about 49 m apart; the stored pair has the latitude of 8000ers.com and the longitude of Wikipedia"
-    },
     "routes": [
       "shishapangma-north"
     ],

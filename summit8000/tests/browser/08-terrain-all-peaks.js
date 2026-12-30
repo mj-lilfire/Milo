@@ -83,8 +83,8 @@ run('terrain for every peak', async (browser) => {
         `${seen?.waypointsInFrame} of ${seen?.waypoints}; cut: ${shown.cut.join(', ') || 'none'}; covered: ${shown.covered.join(', ') || 'none'}`);
       const top = await page.evaluate(() => { const bar = document.querySelector('.topbar__tabs').getBoundingClientRect().bottom, e = document.querySelector('#view .tv-wp[data-wp="summit"]'); return { gap: Math.min(...[...e.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width).map((r) => r.top)) - bar, off: [...document.querySelectorAll('#view .tv-wp--off')].map((b) => b.title) }; });
       check(`${routeId} / 3D view: there is room between the top bar and the summit`, top.gap >= 20, `${Math.round(top.gap)} px`);
-      const off = { 'everest-south-col': 1, 'lhotse-west-face': 1, 'broad-peak-west-face': 1 }[routeId] ?? 0;
-      check(`${routeId} / 3D view: a camp off the start of the route line says so`, top.off.length === off && top.off.every((t) => /The route line starts about \d+ m from this marker/.test(t)), top.off.join(' | '));
+      const off = { 'everest-south-col': 1, 'lhotse-west-face': 1, 'broad-peak-west-face': 2, 'shishapangma-north': 1 }[routeId] ?? 0;
+      check(`${routeId} / 3D view: a camp off the start of the route line, a summit near its end, and one the sources put in different places, say so`, top.off.length === off && top.off.every((t) => /The route line (starts|ends) about \d+ m from this marker|Sources disagree on where the main summit is/.test(t)), top.off.join(' | '));
       if (routeId === 'annapurna-north-face') await shot(page, `08-view3d-${routeId}.png`);
     }
   }

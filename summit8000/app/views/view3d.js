@@ -45,6 +45,7 @@ function mount(host, ctx) {
   const poly = placement.placed;
   const summitWp = placement.waypoints.at(-1);
   const summit = summitWp?.placed ? summitWp : null;
+  const fromSummit = (x, y) => L.fromSummitText(x, y, core.routes.summitKm(peak));
   const notPlacedOptions = () => placement.notPlaced.map((w) => el('option', { value: `x:${w.id}`, disabled: true }, `${shortName(w.name)} \u00b7 not placed on the terrain`));
   const tz = scenario?.localTime ?? { utcOffsetMinutes: 0, label: 'UTC' };
   const elevPm = terrain?.elevUncertainty?.plusMinusM ?? null;
@@ -283,7 +284,7 @@ function mount(host, ctx) {
       const w = poly.find((p) => p.id === e.wp);
       return w ? { x: w.x, y: w.y, name: shortName(w.name), waypoint: w } : null;
     }
-    return { x: e.x, y: e.y, name: `picked point ${L.offsetText(e.x, e.y)} of the summit`, waypoint: null };
+    return { x: e.x, y: e.y, name: `picked point ${fromSummit(e.x, e.y)}`, waypoint: null };
   }
 
   function fillLosSelect(end) {
@@ -334,7 +335,7 @@ function mount(host, ctx) {
         label: `Terrain at ${tag}`,
         value: Number.isFinite(e) ? `${fmtNum(e)} m` : 'outside the model',
         note: Number.isFinite(e)
-          ? `range ${fmtRange(r.min, r.max)} m \u00b7 ${P.waypoint ? `route data lists ${altText(P.waypoint)}` : `${L.offsetText(P.x, P.y)} of the summit`}`
+          ? `range ${fmtRange(r.min, r.max)} m \u00b7 ${P.waypoint ? `route data lists ${altText(P.waypoint)}` : `${fromSummit(P.x, P.y)}`}`
             + (L.gapShareText(terrain, P.x, P.y) ? ` \u00b7 ${L.gapShareText(terrain, P.x, P.y)}` : words.heightNote ? ` \u00b7 ${words.heightNote}` : '')
           : null,
       });
@@ -505,7 +506,7 @@ function mount(host, ctx) {
   function showCursor(hit) {
     if (hit?.fromHost) {
       ro.cursor.value.textContent = `${fmtNum(hit.elevM)} m`;
-      ro.cursor.sub.textContent = `picked in the 3D host, ${L.offsetText(hit.xKm, hit.yKm)} of the summit; its height, no range`;
+      ro.cursor.sub.textContent = `picked in the 3D host, ${fromSummit(hit.xKm, hit.yKm)}; its height, no range`;
     } else if (embedded) {
       ro.cursor.value.textContent = NO_VALUE;
       ro.cursor.sub.textContent = 'click the terrain in the 3D host';

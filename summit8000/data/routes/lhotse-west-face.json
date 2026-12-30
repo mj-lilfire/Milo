@@ -174,7 +174,7 @@
         "max": 8516,
         "typical": 8516
       },
-      "positionVerified": true,
+      "positionVerified": false,
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/335376854",
@@ -208,7 +208,8 @@
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
         "note": "Moved 84 m from the current position. HMA grid reads about 73 m low on this sharp summit (GLO-30 lhotse grid reads 104 m low); DEM error, not a position error. Independent check: Cited node re-read in the cached OSM response: exists, lat/lon, tags, version and timestamp identical to the file. Terrain height recomputed with an independent reader agrees to 0.1 m."
-      }
+      },
+      "positionCaveat": "Another source, Wikipedia’s list of highest mountains, puts the summit 65 m away, so this position is not marked verified. The highest ground in our terrain model within 1 km is 126 m from the marker. A terrain model is evidence, not proof."
     }
   ],
   "sections": [
@@ -397,7 +398,8 @@
     "fatality-profile (Himalayan Database, all Lhotse routes, to Spring-Summer 2026): 25 deaths - fall 8, avalanche 6, AMS 6, exhaustion 3, disappearance 1, exposure/frostbite 1; all 5 deaths at or below 6,500 m were avalanches; 16 were logged between 7,000 and 8,000 m; none is classed as falling rock or ice. Rockfall severity 3 versus fall severity 2 in the couloir is therefore not supported by the fatality record",
     "cwm-heat: extreme reflected heat in the Western Cwm by mid-day; most parties leave Camp 1 at 6 am or earlier (not encoded as a hazard because the hazard list has no heat type)",
     "couloir-length: sources disagree on the couloir (a 700 m drop from the summit, a 500 ft narrow gully); the earlier \"about 600 m\" was not found on any page read",
-    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/335376854). Everything was read on 30 December 2026. OpenStreetMap: node/335376854, 27.9619855, 86.9325045. Wikipedia’s article gives no figure. Wikipedia’s list of highest mountains: 27°57′42″N 86°55′59″E, 65 m from OpenStreetMap’s point. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/lhotse.json) the ground reads 8,443 m at OpenStreetMap’s point; the highest ground within 1 km reads 8,499 m, 126 m from the first. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 84 m from the marker, and say nothing about the summit."
   ],
   "verification": {
     "date": "2026-12-29",

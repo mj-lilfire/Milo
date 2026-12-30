@@ -56,15 +56,21 @@
       "id": "summit",
       "name": "Main Summit",
       "kind": "summit",
-      "lat": 28.3517601,
-      "lon": 85.7820697,
+      "lat": 28.35222,
+      "lon": 85.77972,
       "altM": {
         "min": 8027,
         "max": 8027,
         "typical": 8027
       },
-      "positionVerified": true,
+      "positionVerified": false,
       "positionSource": {
+        "kind": "wikipedia-infobox",
+        "url": "https://en.wikipedia.org/wiki/Shishapangma",
+        "quote": "28°21′08″N 85°46′47″E",
+        "checkedOn": "2026-12-30"
+      },
+      "positionCrossCheck": {
         "kind": "osm-node",
         "osmId": "node/288179924",
         "url": "https://www.openstreetmap.org/node/288179924",
@@ -104,8 +110,12 @@
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
         "note": "OSM natural=peak node for the main summit (8027 m); the central summit is a separate node, node/11779974068 \"Shishapangma Central\" ele=8008 at 28.3555094, 85.7778761. Terrain at a summit reads low on this grid: terrain/shishapangma.json demError gives DEM minus surveyed height -240.5 m at the listed summit position and -106.7 m at the highest DEM node within 1.5 km. The gap to the listed altitude is of that order, so it reflects the grid, not necessarily the position. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as sourced, but only 10 m inside the 150 m limit (terrain 7887 m against 8027 m). The grid shows no separate top at the node: the crest runs on north-west to 7916-7919 m at the mapped Central summit (node/11779974068, 580 m away), which the grid reads higher than the main summit. The grid cannot confirm which top is which here.",
-        "uncertaintyM": 50
-      }
+        "uncertaintyM": 50,
+        "lat": 28.3517601,
+        "lon": 85.7820697,
+        "distanceM": 236
+      },
+      "positionCaveat": "Other sources put the summit elsewhere: OpenStreetMap 236 m away, Wikipedia’s list of highest mountains 164 m away. So this position is not marked verified. The highest ground in our terrain model within 1 km is 101 m from the marker. A terrain model is evidence, not proof. The ground here is weak evidence. In the 3D viewer it is mostly filled, not measured, and reads 8,046 m at the marker and 8,003 m at the list’s point, against the published 8,027 m; our own terrain says the opposite, 7,912 m and 8,006 m."
     }
   ],
   "sections": [
@@ -256,8 +266,9 @@
     "no-air-rescue: there is no helicopter rescue service in Tibet; all rescue on this route is on the ground",
     "stats: 8000ers.com counted 274 main-summit ascents and 23 deaths (June 2008 table), 285 main-summit ascents to 31 Dec 2009 and 24 deaths to 29 Dec 2009, of which 12 were avalanche or probable avalanche; Wikipedia states 36 deaths as of November 2025. The Himalayan Database does not cover this peak, so there is no member death rate.",
     "stats-deaths: 36 deaths as of November 2025 (Wikipedia list of deaths on eight-thousanders)",
-    "summit-coords-pending: the stored summit longitude is still 85.7797 (the Wikipedia figure). The supported correction to the 8000ers.com longitude 85.7792, about 49 m west, is not applied because the terrain tile is centred on the stored position; it is recorded in peaks.json pendingCoords",
-    "fixed-rope: the checked research gives \"partial\" for Camp 2 to Camp 3 (one party fixed only some metres of rope on the cliff below Camp 3) and \"varies\" for Camp 3 to the summit (very few ropes on 7 October 2023; ropes fixed by earlier summiters were followed on 9 October 2024). The field takes only true, false or null, so both stay null"
+    "summit-coords-pending: [superseded 2026-12-30: describes the position before that date and rests on pages that are no longer used; see summit-marker] the stored summit longitude is still 85.7797 (the Wikipedia figure). The supported correction to the 8000ers.com longitude 85.7792, about 49 m west, is not applied because the terrain tile is centred on the stored position; it is recorded in peaks.json pendingCoords",
+    "fixed-rope: the checked research gives \"partial\" for Camp 2 to Camp 3 (one party fixed only some metres of rope on the cliff below Camp 3) and \"varies\" for Camp 3 to the summit (very few ropes on 7 October 2023; ropes fixed by earlier summiters were followed on 9 October 2024). The field takes only true, false or null, so both stay null",
+    "summit-marker: The marker stands at the point in the infobox of Wikipedia’s article (28°21′08″N 85°46′47″E). Everything was read on 30 December 2026. Sources disagree on where the main summit is: three points up to 381 m apart. OpenStreetMap: node/288179924, 28.3517601, 85.7820697. Wikipedia’s article: 28°21′08″N 85°46′47″E, 236 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°21′12″N 85°46′43″E, 381 m from OpenStreetMap’s point and 164 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/shishapangma.json) the ground reads 7,900 m at OpenStreetMap’s point and 7,912 m at Wikipedia’s; the highest ground within 1 km reads 8,020 m, 322 m from the first and 101 m from the second. A terrain model’s highest point is evidence, not proof. In the ground built for the 3D viewer (measured there on 30 December 2026) the article’s point reads 8,046 m and the list’s 8,003 m, against the published 8,027 m; both are mostly filled ground, with 12 % and 2 % real readings within 60 m. Our own terrain says the opposite: 7,912 m and 8,006 m. OpenStreetMap’s point is the main summit (8,027 m); Shishapangma Central (8,008 m) is mapped as a separate point. Wikipedia’s article is about the main summit, but its figure does not say which top it marks. The lat and lon of this peak are the centre of its terrain tile, 31 m from the marker, and say nothing about the summit."
   ],
   "verification": {
     "date": "2026-12-29",
@@ -283,7 +294,7 @@
       "Hazard severity numbers in the proposed hazard entries are editorial, as in the existing file"
     ],
     "notApplied": [
-      "peaks.json lon and the summit waypoint lon (85.7797 to 85.7792): supported but not applied; see peaks.json pendingCoords and the summit-coords-pending flag",
+      "[superseded 2026-12-30: describes the position before that date and rests on pages that are no longer used; see summit-marker] peaks.json lon and the summit waypoint lon (85.7797 to 85.7792): supported but not applied; see peaks.json pendingCoords and the summit-coords-pending flag",
       "three new waypoints (Chinese base camp, advanced base camp, Central Summit): supported but not added, because no page read gives their coordinates; altitudes are in the start-above-basecamp:c1 and central-summit flags",
       "section c3-to-summit hoursUp: the 7-14 h range was rejected at re-check (the 14 h is from a lower camp on a different line); the supported 7 h minimum alone cannot fill the field, which stays null",
       "sections c2-to-c3 and c3-to-summit fixedRope (\"partial\", \"varies\"): supported but not a value the field takes; both stay null, see the fixed-rope flag",

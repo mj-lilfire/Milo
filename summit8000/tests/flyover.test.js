@@ -256,9 +256,9 @@ test('all 15 routes: a picture with the route says how far the mapped line goes,
     'nanga-parbat-kinshofer': none,
     'annapurna-north-face': ['Mapped route ends 1,080 m beyond Camp 2. Upper route not shown.'],
     'gasherbrum-i-japanese-couloir': ['Mapped route ends 200 m beyond Camp 1. Upper route not shown.'],
-    'broad-peak-west-face': ['Route line starts 210 m from Base Camp.', 'Mapped route ends 80 m short of Col between the Central and Main summits. Upper route not shown.'],
+    'broad-peak-west-face': ['Route line starts 210 m from Base Camp.', 'Mapped route ends 420 m beyond Camp 4 / summit camp. Upper route not shown.', 'Sources disagree on which top is the main summit: two points 405 m apart.'],
     'gasherbrum-ii-sw-ridge': ['Mapped route ends 200 m beyond Camp 1. Upper route not shown.'],
-    'shishapangma-north': none,
+    'shishapangma-north': [...none, 'Sources disagree on where the main summit is: three points up to 381 m apart.'],
   });
   for (const { id, peak, route, terrain, placement } of all) {
     // The same, worked out again from the stored line: whether it reaches the summit, in how many pieces.

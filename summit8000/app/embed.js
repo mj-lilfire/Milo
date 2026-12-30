@@ -102,6 +102,8 @@ export function createApplyShared({ dataset, selectRoute }) {
   };
 }
 
+const needsNoCheck = (w) => w.positionVerified || (w.kind === 'summit' && w.sourcing === 'sourced');
+
 /**
  * `route` message for the selected route, in local kilometres. Only what is on the page's own
  * terrain is sent (core/routes.js routePlacement):
@@ -118,7 +120,8 @@ export function createApplyShared({ dataset, selectRoute }) {
  *     off the ground, and those whose position nobody could source ("position has no source"), even
  *     where the page itself draws them as a dashed ring.
  * terrain (optional) gives the mapped line its heights and decides what is placed. Without a
- * placement checked against terrain only verified waypoints and the mapped line are sent, and
+ * placement checked against terrain only verified waypoints, the cited summit (which is placed on
+ * any terrain) and the mapped line are sent, and
  * placementChecked is false.
  */
 export function routeScene(route, peak, { placement = null, terrain = null } = {}) {
@@ -127,7 +130,7 @@ export function routeScene(route, peak, { placement = null, terrain = null } = {
   const checked = pl.checked === true;
   const lowest = Math.min(...pl.waypoints.map((w) => w.altMinM));
   const ground = (p) => { const g = terrain ? terrain.elevationAt(p.x, p.y) : NaN; return isNum(g) ? g : (isNum(p.altM) ? p.altM : lowest); };
-  const sent = pl.waypoints.filter((w) => (checked ? w.placed && w.sourcing !== 'unverified' : w.positionVerified));
+  const sent = pl.waypoints.filter((w) => (checked ? w.placed && w.sourcing !== 'unverified' : needsNoCheck(w)));
   const lines = pl.lines.filter((l) => checked || l.kind === 'mapped')
     .map((l) => ({ kind: l.kind, points: l.points.map((p) => [round(p.x, 4), round(p.y, 4), Math.round(ground(p))]) }));
   // Longest by distance, not by point count.
@@ -520,7 +523,7 @@ export function createEmbeddedView(container, { terrain = null, route = null, pe
     if (!route || !peak) return [];
     const sp = store.get().scenePlacement;
     const pl = sp && sp.routeId === route.id ? sp : routePlacement(route, peak, terrain);
-    return pl.checked ? pl.placed : pl.waypoints.filter((w) => w.positionVerified);
+    return pl.checked ? pl.placed : pl.waypoints.filter(needsNoCheck);
   };
   const pickListeners = new Set();
   let standing = null; // the camera value last set by "stand here", while the store still holds it

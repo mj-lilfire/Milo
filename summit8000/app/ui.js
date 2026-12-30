@@ -1,6 +1,8 @@
 // Shared DOM helpers and SVG chart primitives for the views. No state, no styles of its own
 // beyond class names defined in style.css.
 
+import { summitKm } from '../core/routes.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function applyAttrs(node, attrs) {
@@ -296,29 +298,32 @@ export const CONTROLS_HELP = 'Drag to orbit, Shift-drag or right-drag to pan, sc
   + 'Keys: arrows orbit, Shift+arrows pan, plus and minus zoom, Home resets the view.';
 
 /**
- * Listed summit height against the terrain model's, where data/peaks.json carries demSummit:
- * the highest local maximum of the peak's terrain file near the listed position. Where a peak
- * is on a finer file, demSummit is that file's figure and demSummit.glo30 keeps the 30 m
- * model's; the 30 m figure is used when the terrain in hand is the 30 m model (the fallback).
+ * Listed summit height against the terrain model's, where data/peaks.json carries demSummit.
+ * With a terrain in hand the figure is its highest point within 300 m of where the summit is
+ * drawn. Without one it is demSummit, found near the centre of the terrain tile; where a peak is
+ * on a finer file, demSummit.glo30 keeps the 30 m model's figure.
  * demSummit.fill, where present, is a sentence saying the finer file's high point is filled
  * terrain (30 m data), not measured 8 m data.
- * summit ({ x, y }, optional) is where the summit is drawn, which can differ from the listed
- * position: its distance from the terrain's highest point near it is then given as well.
+ * summit ({ x, y }) is where the summit is drawn; by default the peak's own summit position.
+ * What the sources say of that position (peak.summit.note) follows.
  * Null when the peak has none.
  */
-export function summitHeightNote(peak, terrain = null, summit = null) {
+export function summitHeightNote(peak, terrain = null, summit = peak?.summit ? summitKm(peak) : null) {
   let d = peak?.demSummit;
   if (d && terrain && terrain.sourceKind === 'glo30' && d.glo30) d = d.glo30;
   if (!d || !isNum(d.elevM) || !isNum(peak.elevationM)) return null;
   const m = (v) => Math.round(v).toLocaleString('en-GB');
-  const diff = Math.round(d.elevM - peak.elevationM);
-  return `Summit height: listed ${m(peak.elevationM)} m; the terrain model\u2019s nearest high point reads ${m(d.elevM)} m`
-    + `${isNum(d.offsetM) ? `, ${m(d.offsetM)} m from the listed position` : ''}`
+  const near = terrain?.highestNear && isNum(summit?.x) && isNum(summit?.y) ? terrain.highestNear(SUMMIT_NEAR_KM, summit.x, summit.y) : null;
+  const onFill = near && terrain.filledAt ? terrain.filledAt(near.xKm, near.yKm) !== false : true;
+  const highM = near ? Math.floor(near.elevM) : d.elevM, diff = Math.round(highM - peak.elevationM);
+  return `Summit height: listed ${m(peak.elevationM)} m; the terrain model\u2019s nearest high point reads ${m(highM)} m`
     + ` (${diff === 0 ? 'the same' : `${m(Math.abs(diff))} m ${diff < 0 ? 'lower' : 'higher'}`}).`
     // A finer file whose high point is not measured data says so (demSummit.fill, from the file's fill mask).
-    + `${typeof d.fill === 'string' && d.fill ? ` ${d.fill}` : ''}`
+    + `${onFill && typeof d.fill === 'string' && d.fill ? ` ${d.fill}` : ''}`
     + drawnSummitText(terrain, summit)
-    + ' Labels and readouts keep the listed height.';
+    + ' Labels and readouts keep the listed height.'
+    + (peak.summit?.dispute ? ` ${peak.summit.dispute}` : '')
+    + (peak.summit?.note ? ` ${peak.summit.note}` : '');
 }
 
 // How far around the drawn summit the terrain is searched, and from what distance between the two

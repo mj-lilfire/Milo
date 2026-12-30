@@ -173,10 +173,12 @@ function gather() {
     }
   }
 
-  // Peaks: one address, and the pages its position notes name without one.
+  // Peaks: the pages their summit positions are compared on.
+  const summits = json('data/summit-sources.json');
   for (const p of json('data/peaks.json')) {
-    if (p.pendingCoords?.source) cite(p.pendingCoords.source, 'peak', { peak: peakAt(p.id) });
-    if (/Wikipedia|8000ers\.com/.test(p.coordsBasis ?? '')) noLink.set(`peak ${p.id}`, 1);
+    // The Wikipedia figures the summit note compares; the OpenStreetMap object is cited with the route's summit.
+    const s = summits[p.id];
+    for (const q of [s?.wikipedia, s?.list, ...(s?.also ?? [])].filter(Boolean)) cite(q.url, 'peak', { peak: peakAt(p.id), read: 'direct' });
   }
 
   // Routes: the list of sources, the source of each position, and the mapped line.

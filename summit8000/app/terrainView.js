@@ -639,19 +639,19 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     btn.type = 'button';
     btn.dataset.wp = w.id;
     btn.dataset.mark = w.mark;
-    const gap = w.lineGapText ? `. ${w.lineGapText}` : '';
+    const gap = `${w.lineGapText ? `. ${w.lineGapText.replace(/\.$/, '')}` : ''}${w.dispute ? `. ${w.dispute}` : w.lineGapText ? '.' : ''}`, short = w.disputeShort ?? w.lineGapShort;
     btn.title = `${shortName(w.name)}: ${MARK_WORDS[w.mark]}${gap}`;
     btn.setAttribute('aria-label', `${w.name}, ${altText(w)}, ${MARK_WORDS[w.mark]}${gap}`);
     const text = h('span', 'tv-wp__text');
     text.append(h('span', 'tv-wp__name', shortName(w.name)), h('span', 'tv-wp__alt', `${altText(w)}${w.mark === 'derived' ? ' \u00b7 derived' : ''}`));
     // Said on the picture too: without it the camp seems to be a mistake beside the line.
-    if (w.lineGapShort) { btn.classList.add('tv-wp--off'); text.append(h('span', 'tv-wp__alt tv-wp__gap', w.lineGapShort)); }
+    if (short) { btn.classList.add('tv-wp--off'); text.append(h('span', 'tv-wp__alt tv-wp__gap', short)); }
     btn.append(h('span', 'tv-wp__dot'), text);
     // The word stays when the label text is dropped for room.
     if (w.mark === 'derived') btn.append(h('span', 'tv-wp__tag', 'derived'));
     btn.addEventListener('click', () => emitPick({ type: 'waypoint', id: w.id, xKm: w.x, yKm: w.y, altM: w.altM }));
     overlay.append(btn);
-    items.set(`wp:${w.id}`, { el: btn, pos: worldAt(w.x, w.y, w.altM), priority: (w.lineGapShort ? 0.5 : PRIORITY[w.kind] ?? 3) - (w.kind === 'camp' ? w.index * 0.01 : 0) /* the highest camp first */, kind: 'waypoint', id: w.id, occluded: false });
+    items.set(`wp:${w.id}`, { el: btn, pos: worldAt(w.x, w.y, w.altM), priority: (w.lineGapShort && w.kind !== 'summit' ? 0.5 : PRIORITY[w.kind] ?? 3) - (w.kind === 'camp' ? w.index * 0.01 : 0) /* the highest camp first */, kind: 'waypoint', id: w.id, occluded: false });
   }
 
   // One label for each straight link at its middle, longest first: where two would overlap the
@@ -1361,7 +1361,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
           const it = items.get(`wp:${p.id}`);
           v.copy(it.pos).applyMatrix4(inv);
           const depth = -v.z, x = (v.x / depth - win.left) / (win.right - win.left) * w, y = (win.top - v.y / depth) / (win.top - win.bottom) * h2;
-          return { id: p.id, name: shortName(p.name), altText: altText(p), kind: p.kind, mark: p.mark, gap: p.lineGapShort, index: p.index, x, y, inside: depth > 0 && x >= 0 && x <= w && y >= 0 && y <= h2, hidden: behindGround(cam.position, it.pos) };
+          return { id: p.id, name: shortName(p.name), altText: altText(p), kind: p.kind, mark: p.mark, gap: p.disputeShort ?? p.lineGapShort, index: p.index, x, y, inside: depth > 0 && x >= 0 && x <= w && y >= 0 && y <= h2, hidden: behindGround(cam.position, it.pos) };
         });
       },
     };

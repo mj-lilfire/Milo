@@ -765,8 +765,10 @@ export function simulatePlan(plan, ctx = {}) {
   if (n.legOpts.pace) reg.sim('PACE_SCALING');
 
   const summitWp = route.waypoints[n.summitIdx];
-  const position = peak && isNum(peak.lat) && isNum(peak.lon)
-    ? { lat: peak.lat, lon: peak.lon, source: 'peak', verified: peak.coordsVerified === true }
+  // The summit's own position where the peak has one; its lat and lon are the terrain tile's centre.
+  const place = peak?.summit ?? peak;
+  const position = place && isNum(place.lat) && isNum(place.lon)
+    ? { lat: place.lat, lon: place.lon, source: 'peak', verified: peak.coordsVerified === true }
     : { lat: summitWp.lat, lon: summitWp.lon, source: 'summit waypoint', verified: summitWp.positionVerified === true };
 
   const days = buildDays(n, route);

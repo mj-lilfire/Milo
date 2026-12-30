@@ -312,7 +312,7 @@
         "max": 8848.86,
         "typical": 8848.86
       },
-      "positionVerified": true,
+      "positionVerified": false,
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/164979149",
@@ -452,8 +452,9 @@
         },
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
-        "note": "Moved 31 m from the current position. Node is 0 m from the mapped route line (24287 m along it from its start). Independent check: Cited node re-read in the cached OSM response: exists, lat/lon, tags, version and timestamp identical to the file. Terrain height recomputed with an independent reader agrees to 0.1 m."
-      }
+        "note": "Moved 31 m from the current position. Node is 0 m from the mapped route line (12393 m along it from its start). Independent check: Cited node re-read in the cached OSM response: exists, lat/lon, tags, version and timestamp identical to the file. Terrain height recomputed with an independent reader agrees to 0.1 m."
+      },
+      "positionCaveat": "OpenStreetMap and Wikipedia’s article agree within 31 m. Wikipedia’s list of highest mountains writes no figure of its own here, so this position is not marked verified."
     }
   ],
   "sections": [
@@ -748,7 +749,8 @@
     "altitude-spread: where sources disagree the waypoint altM carries the lowest and highest values read (base camp 5,150-5,200 m, Advanced Base Camp 6,400-6,500 m, First Step 8,501-8,564 m, Second Step 8,577-8,626 m, Third Step 8,690-8,710 m); the Camp 3 lower figure of 8,200 m was replaced by 8,230 m, the lowest value read",
     "sources-not-reached: the alpenglowexpeditions.com pages in sources could not be fetched; nothing taken from them was re-read",
     "ctma-entry-rules: foreign climbers need a prior 7,000 m ascent and a 1:1 client to high-altitude-worker ratio; guided groups only; permit US$15,800 per foreign client and US$4,500 per Nepali staff (Aug 2026 figures); helicopter rescue is not normally permitted on this side.",
-    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/164979149). Everything was read on 30 December 2026. OpenStreetMap: node/164979149, 27.9880614, 86.92521. Wikipedia’s article: 27°59′18″N 86°55′31″E, 31 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains takes its figure from Wikidata and does not write it on the page. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/everest.json) the ground reads 8,837 m at OpenStreetMap’s point and 8,831 m at Wikipedia’s; the highest ground within 1 km reads 8,839 m, 9 m from the first and 35 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 31 m from the marker, and say nothing about the summit."
   ],
   "routeLine": {
     "source": "OpenStreetMap route relation 17675930 \"Everest North Col\" (v3, 2025-11-24T10:41:01Z), main-path member ways",

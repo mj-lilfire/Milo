@@ -354,6 +354,7 @@ function updateStatus() {
 
 const compass = (deg) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 const offsetText = (xKm, yKm) => `${fmtNum(Math.abs(xKm), 1)} km ${xKm < 0 ? 'W' : 'E'}, ${fmtNum(Math.abs(yKm), 1)} km ${yKm < 0 ? 'S' : 'N'} of the summit`;
+const fromSummit = (p, peak) => { const s = routes.summitKm(peak); return offsetText(p.xKm - s.x, p.yKm - s.y); };
 
 // Whether a 3D host is there, and what it last told this page (its camera, a click on its terrain).
 function updateHostStatus() {
@@ -373,7 +374,7 @@ function updateHostStatus() {
   const cam = cameraReadout(st.camera);
   if (cam) bits.push(`Camera ${fmtNum(cam.altM)} m, looking ${compass(cam.bearingDeg)}`);
   const p = st.hostPick;
-  if (p) bits.push(`Host pick ${fmtNum(p.altM)} m, ${offsetText(p.xKm, p.yKm)}`);
+  if (p) bits.push(`Host pick ${fmtNum(p.altM)} m, ${fromSummit(p, st.peak)}`);
   out.hidden = bits.length === 0;
   out.textContent = bits.join(' \u00b7 ');
   out.title = `${bits.join('; ')}. As reported by the 3D host; the picked height is the host\u2019s, with no range.`;

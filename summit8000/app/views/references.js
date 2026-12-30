@@ -164,7 +164,7 @@ function gapsPane() {
   return el('div', { class: 'hs-pane glass-well-thick scroll' },
     line('hs-lead', 'Pages, books and reports that could not be read, as the research notes record them. The American Alpine Journal was closed to the first research. Its pages were read later for the route histories, but the cases and route values were not gone through again.'),
     el('div', { class: 'hs-countrow rf-countrow' }, m.gapCount, m.gapPeakBtn), m.gapList,
-    block('Sources with no address', el('ul', { class: 'hs-points' }, [`${R.count(u.history, 'note')} in the route histories name a source without an address.`, `The position notes of ${R.count(u.peaks, 'peak')} name Wikipedia or 8000ers.com without an address.`, `${R.count(u.mapper, 'address', 'addresses')} written by OpenStreetMap mappers on their own objects are not counted here. This project did not read them.`].map((x) => el('li', {}, x)))),
+    block('Sources with no address', el('ul', { class: 'hs-points' }, [`${R.count(u.history, 'note')} in the route histories name a source without an address.`, u.peaks > 0 && `The position notes of ${R.count(u.peaks, 'peak')} name Wikipedia or 8000ers.com without an address.`, `${R.count(u.mapper, 'address', 'addresses')} written by OpenStreetMap mappers on their own objects are not counted here. This project did not read them.`].filter(Boolean).map((x) => el('li', {}, x)))),
     block('Questions with no answer', line('hs-body', `The records hold ${R.count(u.openQuestions, 'open question')} in all. For the route histories, see \u201cNot found\u201d in History.`), el('a', { class: 'hs-src__link', href: '#/history' }, 'Open History')));
 }
 function drawGaps() {
