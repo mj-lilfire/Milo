@@ -15,9 +15,11 @@ python overlay.py --camera build/k2-first-16x9-camera.json --plan shots/k2-first
 
 ## Shot plans
 
-`shots/k2-first` (28 s) and `shots/everest-first` (24 s) are single moves, each with ready overlay plans in both shapes. `shots/everest-final-1` to `-4` make the 80-second film; `film_starts_at` gives each shot's place in it.
+`shots/k2-first` (28 s) and `shots/everest-first` (24 s) are single moves, each with ready overlay plans in both shapes. `shots/everest-first-far` is the same film from further away, with no visible rock nearer than 8 km; use it until close Everest surfaces are good enough. `shots/everest-final-1` to `-4` (also 8 km or more) make the 80-second film; `film_starts_at` gives each shot's place in it.
 
-Each plan holds camera keys, sun direction and height, and a note for the cloud. Bearings and kilometres are from the summit; heights in metres above sea level; `look` is kilometres east and north of the summit, then metres. `--check` reports speed, height above ground, whether the summit is in frame and clearly highest, and how much of the line is visible.
+Each plan holds camera keys, sun direction and height, and a note for the cloud. Bearings and kilometres are from the summit; heights in metres above sea level; `look` is kilometres east and north of the summit, then metres. `--check` reports speed, height above ground, whether the summit is in frame and clearly highest, how much of the line is visible, and the distance to the nearest rock in frame. A plan with `nearest_rock_km` fails if anything comes closer.
+
+The `k2-first-*-clear-sky-plan.json` files are for renders without the cloud bank: the height is white with a soft shade, not navy.
 
 **Cloud matters for K2:** the bank has to sink below 5,100 m before the line starts at 15 s, or it hides the route.
 
@@ -26,7 +28,7 @@ Each plan holds camera keys, sun direction and height, and a note for the cloud.
 - The plates may be a video file. `--plate-fps` and `--plate-start` line up a clip with another frame rate or a later start. A resized clip is accepted; a changed shape is refused.
 - `check_ridges.py` allows 3 pixels of movement on a 1920-wide frame and fails a clip when more than 8% of ridge points exceed it. PASS, FAIL and CANNOT JUDGE are the only answers; too much cloud gives CANNOT JUDGE, which is not a pass.
 - It measures ridges only. It does **not** notice invented rocks, camps, people or buildings, melted textures, or flicker between checked frames. Someone still has to watch the clip.
-- Seven known cases, including a summit pushed up 10 pixels, are judged correctly (`test_check_ridges.py`). It has not been tried on a real AI clip or a real Unreal frame.
+- Seven known cases, including a summit pushed up 10 pixels, are judged correctly (`test_check_ridges.py`). It has not been tried on a real AI clip.
 - A film with an AI finish needs the platform's AI label and an on-screen note.
 
 # The overlay script
@@ -53,12 +55,12 @@ Without `--plates` it writes transparent PNGs for an editor such as Resolve. `--
 - One entry per output frame, in order, matching the plates one to one. With motion blur, use the middle of the shutter.
 - `space: "local"`: kilometres east, north and up, for previews. `look_at` may replace yaw and pitch.
 
-The Unreal conversion agrees with the local one in the tests. It has **not** been checked against a real Unreal frame; do that with one still first.
+Checked by the creative director on two real Unreal frames on 30 December 2026: the summit marker fell within about 6 pixels at 1920 wide (K2) and 4 pixels at 3840 wide (Everest). Summit dots now sit on the terrain's own highest point; the label keeps the published height.
 
 ## Plan file
 
 - `route`: `id` as in `camp-positions/`, `start`, `end` and `draw_seconds` in seconds. Optional: `camps` (list of ids), `max_labels` (3 at most), `colour`.
-- `title`: `text`, `start`, `end`, `reveal`, `width` (share of the frame), `foot` (height of the letters' feet, 0 top), `light` (`sunset` or `day`), and `style`: `wide` or `tall`. Without `style` it is wide in 16:9 and tall in 9:16; to change it everywhere, edit `TITLE` near the top of `overlay.py`. The owner has not chosen yet.
+- `title`: `text`, `start`, `end`, `reveal`, `width` (share of the frame), `foot` (height of the letters' feet, 0 top), `light` (`sunset` or `day`), and `style`: `wide` or `tall`. Without `style` every film uses `LETTERING` near the top of `overlay.py`, now `tall`.
 - The title hides behind the mountain using the terrain's own skyline. Cloud in front of the letters needs `--mattes`: a black and white frame for each camera frame, white where the sky is clear.
 - `captions`: `kind` is `height`, `note` or `credit`, with `start`, `end`, `text` and optional `y` (0 top, 1 bottom).
 

@@ -29,18 +29,32 @@ def build(shot, shape):
     return dict(shot=shot["id"], shape=shape, width=W, height=H, fps=fps, space="unreal", sun=[dict(zip(("azimuth", "height"), map(lambda v: round(float(v), 2), q))) for q in zip(*[smooth([k["t"] for k in shot["sun"]], [k[n] for k in shot["sun"]], x) for n in ("azimuth", "height")])], frames=fr), ter
 
 
+def nearest_rock(c, ter, n=240):
+    """km from the camera to the closest ground that is actually visible inside the frame"""
+    a0 = np.arctan2(c.fw[1], c.fw[0]); half = np.arctan(np.hypot(c.W, c.H) / 2 / c.f) * 1.3; d = np.arange(.3, 40, .04); best = np.inf
+    for A in a0 + np.linspace(-half, half, n):
+        x, y = c.p[0] + np.cos(A) * d, c.p[1] + np.sin(A) * d; z = ter.at(x, y); e = np.where(z > -5, np.arctan2(z - c.p[2], d), -9)
+        k = (e >= np.maximum.accumulate(e)) & (z > -5); px, py, f = c.project(np.c_[x, y, z][k]); g = d[k][f & (px > 0) & (px < c.W) & (py > 0) & (py < c.H)]
+        if len(g): best = min(best, float(np.hypot(g[0], 0)))
+    return best
+
+
 def report(cam, ter, shot):
     n = len(cam["frames"]); fps = cam["fps"]; P = np.array([f["pos"] for f in cam["frames"]]) / 1e5; P[:, 1] *= -1; out = []; bad = []
     v = np.linalg.norm(np.diff(P, axis=0), axis=1) * fps * 1000; cl = (P[:, 2] - ter.at(P[:, 0], P[:, 1])) * 1000; cl = cl[np.abs(cl) < 9000]
     out.append(f"top speed {v.max():.0f} m/s, lowest above ground {cl.min():.0f} m" if len(cl) else f"top speed {v.max():.0f} m/s, camera outside the terrain square")
     if len(cl) and cl.min() < 600: bad.append("camera under 600 m above ground")
     pc, _, camps = o.route(shot["route"], ter); S = np.array([*ter.local(*shot["summit"]), shot["summit_m"] / 1000.])
+    near = []
     for i in np.linspace(0, n - 1, 6).astype(int):
         c = o.Camera(cam["frames"][i], "unreal", cam["width"], cam["height"]); x, y, k = c.project(S); az, el, rg = o.horizon(c, ter, 500); sx, sy = o.direction_to_pixel(c, az, el); top = np.abs(sx - x[0]) > .10 * cam["width"]
         inside = (sx > 0) & (sx < cam["width"]); lead = (sy[top & inside].min() - y[0]) / cam["height"] if (top & inside).any() else 1; q = pc[0][0][::8]; lx, ly, lk = c.project(q); vis = c.visible(q, ter) & lk & (lx > 0) & (lx < cam["width"]) & (ly > 0) & (ly < cam["height"])
-        out.append(f"  {i / fps:5.1f} s  summit at {x[0] / cam['width']:.2f}, {y[0] / cam['height']:.2f}  lead over other summits {lead * 100:+.0f}% of frame height  mapped line in view {vis.mean() * 100:.0f}%")
+        near.append(nearest_rock(c, ter))
+        out.append(f"  {i / fps:5.1f} s  summit at {x[0] / cam['width']:.2f}, {y[0] / cam['height']:.2f}  lead over other summits {lead * 100:+.0f}% of frame height  mapped line in view {vis.mean() * 100:.0f}%  nearest rock {near[-1]:.1f} km")
         if not (0 < x[0] < cam["width"] and 0 < y[0] < cam["height"]): bad.append(f"summit out of frame at {i / fps:.1f} s")
         if i / fps < shot["title_until"] and lead < .02: bad.append(f"named peak is not clearly highest at {i / fps:.1f} s")
+    lim = shot.get("nearest_rock_km", 0)
+    if min(near) < lim: bad.append(f"rock {min(near):.1f} km away, the plan allows {lim}")
     return out, bad
 
 
