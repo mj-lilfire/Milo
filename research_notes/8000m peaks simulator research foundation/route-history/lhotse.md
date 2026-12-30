@@ -485,3 +485,41 @@ Other conflicts noted in the route entries: 8000ers.com counts the 1988 Swiss an
 - 8000ers.com sources are PDF downloads from its repository (id 211 routes to 2011, id 180 fatalities to 2009, id 199 subsidiary-peak nations, id 234 "Lhotse summit area" report 2021, id 235 "8000ers Firsts") and the General Info page.
 - Wikipedia quotes are from the wikitext with link and reference markup removed.
 - Cached copies: /tmp/claude-0/s/254526353871/scratchpad/history/cache/lhotse/
+
+## Checker corrections
+
+Independent check on 2026-12-30. Every source URL in the JSON was fetched again (not taken from the author's cache) and all quotes were matched by script against the fresh copies: 213 of 213 original quotes verbatim, 233 of 233 after the additions below. Dates, summiters, nationalities, oxygen ticks and death-list rows were compared by hand against the Himalayan Database expedition records, summiter lists and death lists, the 8000ers.com route, fatality and firsts tables, and the Wikipedia timeline. No wrong date or wrong name was found on any ascent. Changes made to `lhotse.json`:
+
+**Disputed claims added or made explicit**
+
+- New dispute and notable item: autumn 1994 normal-route claim. The Himalayan Database records the Italian expedition result as "Success (Claimed)" with "Claim Unrecognized" ticked ("29th disputed"); the expedition's account and the account of the Polish summiter of that day are both quoted (record LHOT-943-03, read by the checker).
+- The autumn 1997 doubt (Martini and De Stefani) was a notable item resting on one weak Wikipedia quote. It is now a full dispute with seven sourced versions from Himalayan Database record LHOT-973-02 (flagged "Success Disputed or Unverified", "42nd claimed", "Reached to 50m below top") and the Hawley passage quoted on Wikipedia; date set to 1997-10-15. The two sources give different distances (50 m and about 150 vertical metres); both are shown.
+- New dispute: date of the 2012 Everest-Lhotse link-up by Hilaree O'Neill (26 May in 8000ers.com and the Himalayan Database, 25 May in Wikipedia).
+- New dispute: Wikipedia (Lhotse) names a different person for the 16 October 1981 second ascent of Lhotse Shar than the Himalayan Database record (Bruchez and Hauser).
+- `disputed: true` added to the summary entries for the first ascent by a woman (Mauduit 1996), the first solo (Prodanov 1981, Wikipedia only, oxygen conflict) and the Cesen 1990 claim, and to the Cesen route's first-ascent object, so the tool cannot show them as plain fact. Notes say what each side's source is.
+
+**Dates and facts tightened**
+
+- Ziemski no-oxygen ski descent: date changed from 2026-05 to 2026-05-12 (Himalayan Database summiter list; ExplorersWeb report dated the same day). Added that the database files him in an expedition whose overall result is labelled "Success (Subpeak, ForeSmt)", with no narrative saying which members that refers to.
+- Foresummit item widened: the Himalayan Database labels five Lhotse results "Success (Subpeak, ForeSmt)" (spring 2000, winter 2006, spring 2012, spring 2013, spring 2026), not one.
+- The three "Everest-Lhotse" firsts from the 8000ers.com table were reworded: the PDF gives only a row label and finish dates, so "within 24 hours" is now attributed to Wikipedia. Second sources added (Himalayan Database summiter rows for Horst 15 May 2011 and Purja 16 May 2022).
+- Expedition counts re-counted from the re-fetched list: 537 Lhotse expeditions (382 "W Face", 63 autumn), replacing 536, 381 and 62.
+- 2006 Japanese winter line: the "side" field no longer says the 8475 m point is west of the main summit, because the two sources disagree; the conflict stays in the notable text.
+- 2007 fatal fall: the Wikipedia remark about two other Sherpa deaths is now set against the Himalayan Database death list, which has no other 2007 Lhotse entry.
+
+**Personal details and naming terms**
+
+- Removed a personal detail ("two-time summiter of Mount Everest") from the 2007 quote, and the remark about a second-hand rope from the Kukuczka dispute row (replaced by the Wikipedia wording on altitude).
+- Nationalities filled where the same source gives them: Jim Morrison (USA), Takahiro Yamaguchi and Osamu Tanabe (Japan), Denis Urubko (Kazakhstan, Himalayan Database wording). Pemba Chhoti stays null (home village only in the record).
+- Confirmed: the 2024 and 2025 deaths carry numbers only, no names.
+
+**Omissions check**
+
+- The route list was compared with the 8000ers.com route table (main 1a, 1b, 2, 3; Shar 1 to 4; Central 1) and with every non-normal route label that has a success in the Himalayan Database lists for Lhotse, Lhotse Shar and Lhotse Middle. Every climbed route has an entry; none was added.
+- Added to the gaps list: the one 2012 ascent labelled "S Col-W Ridge" in the Himalayan Database (no description in the record, so not entered as a route); which individuals in the foresummit-labelled expeditions stopped short; no definition of the 8000ers.com "Everest-Lhotse" row.
+- One notable item added from Wikipedia alone: the 28 May 2026 no-oxygen Everest-Lhotse time (13 h 42 min), marked single-source for the time; the Himalayan Database confirms a no-oxygen Lhotse summit that day.
+
+**Not changed, still open**
+
+- American Alpine Journal pages remain unreadable through the proxy; route grades other than the normal route remain null; the first solo still rests on Wikipedia.
+- Final counts: 17 routes (9 climbed, 1 disputed, 7 attempted-only or unclimbed), 46 notable items, 12 disputes, 16 gaps. Backup of the file before checking: /tmp/claude-0/s/254526353871/scratchpad/history/chk/lhotse/lhotse.before-check.json

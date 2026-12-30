@@ -350,3 +350,42 @@ Smaller conflicts:
 - 8000ers.com 'Routes - Kangchenjunga' is dated 27 Jan 2010, so any new route or variation after 2009 is absent from it; none besides the 2014 north-face entry was found elsewhere.
 - Wikipedia pages for Kangbachen, Pierre Béghin, the 2023 casualty and the 1905 expedition could not be fetched (HTTP 429/404).
 - East face from the Zemu Glacier, the 'East-Southeast Ridge' reconnoitred in 1929, and Yalung Kang West (8077 m, 'remains unclimbed' per ExplorersWeb): no ascent or serious attempt recorded in fetched sources.
+
+## Checker corrections
+
+Independent check, 2026-12-30. Every source page was fetched again (8000ers.com PDFs 210 "Routes", 177 "Fatalities" and 162 "2021-10-16 report"; the Himalayan Database "Seasonal Stories" PDF; ten ExplorersWeb articles; seven Wikipedia raw pages) and every quote in the JSON was re-matched against those copies: 212 of 212 found after the corrections below. The JSON at `/tmp/claude-0/s/254526353871/scratchpad/history/kangchenjunga.json` is the corrected version; where it differs from the text above, the JSON and this section are right.
+
+Final counts: 24 routes (23 climbed or disputed, 1 attempted-only), 40 notable items, 9 disputes, 14 not-found items.
+
+Removed from the route list
+
+- "Southwest Face – West Col / west ridge finish". Its first ascent had been set to the earliest ascent found (Loretan and Troillet, 5 Oct 1995). No source says that was the first use of the finish, and 8000ers.com does not list it as a route. It is now a variant note, with its quotes, on the normal Southwest Face route.
+- "North Face – 2014 ascent (variants)". The only fetched text is one Wikipedia list line ("Kangchenjunga (8586 m, North Face; 19 May 2014)"), which does not say a new line was climbed. It is now a notable item and a note on the 1979 north-side route.
+
+Changed
+
+- First winter ascent of Kangchenjunga South: the date is now null in the summary, with both versions attached (15 Feb 2012, Wikipedia; February 2011, ExplorersWeb). It had been shown as 2012-02-15.
+- Winter ascent of Yalung Kang, 20 Dec 1989: marked "reported" in the summary and on the route. Hawley writes that the expedition "reported success" by radio from the summit and the three climbers were never seen again; Wikipedia states it as an ascent. Added as a dispute. Leader Kim Teuk-Hee added from Hawley. The quote that carried the climbers' ages was replaced.
+- Yalung Kang north face, 22 Apr 1985: the first-ascent object now carries `disputed: true` (8000ers.com lists it; Wikipedia calls it a claim that has been disputed).
+- "Youngest summiter" (2024): re-sourced to the ExplorersWeb report of 8 June 2024, main peak only. Wikipedia's addition that Yalung Kang was also climbed conflicts with ExplorersWeb ("Yalung Kang was last climbed in May 2004"); added as a dispute.
+- 20 May 2014 deaths on Yalung Kang: cause differs (fall from 8200 m, ExplorersWeb; avalanche, Wikipedia); both recorded, added as a dispute.
+- 1984 Japanese traverse in the summary: its date and names came from the 8000ers.com row, not from the Hawley sentence quoted; the source and quote now match.
+- Kangbachen first ascent in the summary: the quote covered one of five climbers; it now carries the whole row. A second source (Wikipedia, Kangbachen) was fetched and added, with the second ascent (Yugoslav expedition, 29 Sep 1974, route not stated).
+- 2023 and 2025 accident items: details not on the quoted page (oxygen use, altitude of the body, altitude of death, an evacuation) removed. They carry numbers only and no names.
+- Quotes trimmed to drop personal details beyond name and nationality (a family relationship in the 1955 item, place of residence in the 1998 item, ages in the 1989 item).
+- Autumn-season note: the reference to the project's own route file was replaced by the sourced autumn dates.
+- Date differences between sources are now stated in the items: 14 vs 15 Jan 1985; 12 vs 13 May 1992; 9 vs 10 Oct 1994; 5 vs 6 Oct 1995.
+- Second sources added (`additionalSources`) for the first ascent, first winter ascent, first ascent without oxygen, first ascent by a woman, the second ascent and the 1989 traverses.
+
+Still resting on one fetched page (each says so in a note)
+
+- First solo, Pierre Beghin, 1983: one Wikipedia line; route, date and style not sourced.
+- First female ascent of Yalung Kang, 1984: one Wikipedia line; Wikipedia's article on the climber says only that she "broke the woman's record for altitude without oxygen" there.
+- Second winter ascent, 2 Jan 1988: ExplorersWeb only; Hawley's winter 1987-88 narrative does not mention it.
+
+Omissions check
+
+- 8000ers.com route list: all ten main-summit lines, five Yalung Kang lines, three Central lines, four South lines and the Kangbachen line are in the JSON. Nothing was missing.
+- Wikipedia's Kangchenjunga article says there are "four climbing routes" without naming more than the JSON has.
+- Not found: who first used the West Col finish; the third ascent of the Sikkim Northeast Spur (8000ers.com's fatalities list shows a death on the "NE Spur" on 16 May 1991, so a 1991 expedition was on it, outcome not read); the route of the Kangbachen second ascent; any post-2009 new route with a readable source.
+- American Alpine Journal: still unreachable. publications.americanalpineclub.org redirects to americanalpineclub.org, which this session's network refuses.

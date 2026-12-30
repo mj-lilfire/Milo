@@ -1,0 +1,3303 @@
+{
+ "peakId": "everest",
+ "summary": {
+  "firstAscent": {
+   "date": "1953-05-29",
+   "season": "spring (pre-monsoon)",
+   "team": "British expedition (ninth British expedition, organised and financed by the Joint Himalayan Committee)",
+   "people": [
+    {
+     "name": "Edmund Percival Hillary",
+     "nationalityAsGiven": "New Zealand"
+    },
+    {
+     "name": "Tenzing Norgay",
+     "nationalityAsGiven": "Indo-Tibetan (8000ers.com); 'a Nepali' (Wikipedia timeline)"
+    }
+   ],
+   "leader": "John Hunt",
+   "style": "supplementary oxygen (open-circuit sets)",
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+   "quote": "29.05.1953 1 a S Col - SE Ridge 2994 6 S-N Trav. Edmund Percival Hillary (New Zealand) and Tenzing Norgay (Indo-Tibetan)",
+   "alsoSupportedBy": [
+    {
+     "sourceUrl": "https://en.wikipedia.org/wiki/1953_British_Mount_Everest_expedition",
+     "quote": "They left Camp IX at 6.30&nbsp;am, reached the South Summit at 9&nbsp;am, and reached the summit at 11:30&nbsp;am on 29 May 1953, climbing the South Col route."
+    }
+   ]
+  },
+  "firstWinterAscent": {
+   "date": "1980-02-17",
+   "season": "winter",
+   "team": "Polish National Expedition Winter 1979/1980",
+   "people": [
+    {
+     "name": "Leszek Cichy",
+     "nationalityAsGiven": "Poland"
+    },
+    {
+     "name": "Krzysztof Wielicki",
+     "nationalityAsGiven": "Poland"
+    }
+   ],
+   "leader": "Andrzej Zawada",
+   "style": "supplemental oxygen (ExplorersWeb: 'topped out using supplemental oxygen')",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "February 17 – First winter ascent by Andrzej Zawada's team from Poland: Leszek Cichy and Krzysztof Wielicki.",
+   "disputed": false,
+   "note": "Reinhold Messner objected at the time that Nepal's winter season then ended on 31 January; Nepal's Ministry of Tourism later certified the ascent as a winter ascent (ExplorersWeb). See disputes.",
+   "alsoSupportedBy": [
+    {
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "CICHY Leszek POL 17. 02. 1980 S Col - SE Ridge"
+    },
+    {
+     "sourceUrl": "https://explorersweb.com/the-climbing-history-of-winter-everest/",
+     "quote": "Everest became the first 8,000m peak ascended in winter when Polish climbers Leszek Cichy and Krzysztof Wielicki topped out using supplemental oxygen on Feb. 17, 1980."
+    }
+   ]
+  },
+  "firstWithoutSupplementaryOxygen": {
+   "date": "1978-05-08",
+   "season": "spring (pre-monsoon)",
+   "team": null,
+   "people": [
+    {
+     "name": "Reinhold Messner",
+     "nationalityAsGiven": "Italy"
+    },
+    {
+     "name": "Peter Habeler",
+     "nationalityAsGiven": "Austria"
+    }
+   ],
+   "leader": null,
+   "style": "without supplemental oxygen, via the southeast ridge",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "On 8 May 1978, Reinhold Messner (Italy) and Peter Habeler (Austria) reached the summit, the first climbers to do so without the use of supplemental oxygen.",
+   "alsoSupportedBy": [
+    {
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "08.05.1978 1 a S Col - SE Ridge 72 Peter Habeler (Austria) and Reinhold Messner (Italy)"
+    }
+   ]
+  },
+  "firstSolo": {
+   "date": "1980-08-20",
+   "season": "summer (monsoon)",
+   "team": null,
+   "people": [
+    {
+     "name": "Reinhold Messner",
+     "nationalityAsGiven": "Italy"
+    }
+   ],
+   "leader": null,
+   "style": "solo, without supplementary oxygen, new route variation North Col - North Face (Norton Couloir)",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "August 20 – Reinhold Messner became the first to climb Everest solo and without oxygen tanks.",
+   "disputed": true,
+   "disputeNote": "Sources disagree on who made the first solo ascent: Wikipedia's Mount Everest and Franz Oppurg articles give Franz Oppurg (14 May 1978, alone from the South Col, with oxygen); Wikipedia's timeline and records list give Reinhold Messner (20 August 1980). Both versions are under disputes; not resolved here. Messner's 1980 climb as the first solo ascent WITHOUT supplementary oxygen is not contested in the fetched sources."
+  },
+  "firstByAWoman": {
+   "date": "1975-05-16",
+   "season": "spring (pre-monsoon)",
+   "team": null,
+   "people": [
+    {
+     "name": "Junko Tabei",
+     "nationalityAsGiven": "Japan"
+    }
+   ],
+   "leader": null,
+   "style": null,
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "On May 16, Junko Tabei of Japan became the first woman on the summit.",
+   "alsoSupportedBy": [
+    {
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "TABEI (b ISHIBASHI) Junko JAP f 16. 05. 1975 S Col - SE Ridge"
+    }
+   ]
+  },
+  "firstSkiOrSnowboardDescent": {
+   "date": "2000-10-07",
+   "season": "autumn (post-monsoon)",
+   "team": null,
+   "people": [
+    {
+     "name": "Davo Karničar",
+     "nationalityAsGiven": "Slovenia"
+    }
+   ],
+   "leader": null,
+   "style": "continuous ski descent from the summit to Base Camp on the south side; climbed with supplemental oxygen (ExplorersWeb)",
+   "sourceUrl": "https://explorersweb.com/the-holy-grail-of-everest-skiing-a-pure-ascent-a-continuous-descent/",
+   "quote": "On October 7, 2000, Slovenian skier Davo Karnicar achieved the first fully continuous ski descent from the summit of Everest to Base Camp on the south side.",
+   "alsoSupportedBy": [
+    {
+     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Mount_Everest_records",
+     "quote": "First full descent on skis |Summited, descended by skis |Davo Karničar |{{flagu|Slovenia}} |{{sort|2000-10-07|7 October 2000}}"
+    }
+   ],
+   "note": "Earlier partial descents are recorded by the same sources: Yuichiro Miura skied from the South Col on 6 May 1970 (not from the summit), and Hans Kammerlander skied part of the north side on 24 May 1996 after downclimbing sections. This entry is the first continuous ski descent from the summit."
+  },
+  "otherFirsts": [
+   {
+    "what": "First ascent from the north (Tibet) side, North Col - Northeast Ridge (reported; see disputes)",
+    "date": "1960-05-25",
+    "season": "spring (pre-monsoon)",
+    "team": "Chinese expedition",
+    "people": [
+     {
+      "name": "Wang Fu-Chou",
+      "nationalityAsGiven": "China"
+     },
+     {
+      "name": "Chu Ying-Hua",
+      "nationalityAsGiven": "China"
+     },
+     {
+      "name": "Gongbu",
+      "nationalityAsGiven": "Tibet"
+     }
+    ],
+    "leader": "Shi Zhanchun (team leader, per Wikipedia)",
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "25.05.1960 2 a N Col - NE Ridge 1973 14 N-S Trav. Wang Fu-Chou, Chu Ying-Hua (China) and Gongbu (Tibet)",
+    "disputed": true,
+    "disputeNote": "Listed as an ascent by 8000ers.com and 'generally accepted' per Wikipedia, but doubted by some climbers for lack of summit photographs; both versions are under disputes; not resolved here."
+   },
+   {
+    "what": "First traverse of the mountain (up West Ridge / Hornbein Couloir, down Southeast Ridge / South Col)",
+    "date": "1963-05-22",
+    "season": "spring (pre-monsoon)",
+    "team": "1963 American Mount Everest expedition",
+    "people": [
+     {
+      "name": "Tom Hornbein",
+      "nationalityAsGiven": "USA"
+     },
+     {
+      "name": "Willi Unsoeld",
+      "nationalityAsGiven": "USA"
+     }
+    ],
+    "leader": "Norman Dyhrenfurth",
+    "style": null,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+    "quote": "first ascent via the Hornbein Couloir on May 22 by Americans Tom Hornbein and Willi Unsoeld. Hornbein and Unsoeld descended by the South Col, making the ascent the first traverse of Everest."
+   },
+   {
+    "what": "First post-monsoon (autumn) ascent",
+    "date": "1973-10-26",
+    "season": "autumn (post-monsoon)",
+    "team": "Japanese expedition led by Michio Yuasa (leader per Wikipedia 1975 SW Face article)",
+    "people": [
+     {
+      "name": "Hisashi Ishiguro",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Yasuo Kato",
+      "nationalityAsGiven": "Japan"
+     }
+    ],
+    "leader": "Michio Yuasa",
+    "style": null,
+    "sourceUrl": "https://en.wikipedia.org/wiki/1975_British_Mount_Everest_Southwest_Face_expedition",
+    "quote": "Autumn 1973 Japanese expedition – 8300 m was reached on the Southwest Face (black—blue route) but the expedition did reach the summit by the South Col. The expedition was led by Michio Yuasa and it was the first time Everest had been climbed after the monsoon.",
+    "alsoSupportedBy": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "ISHIGURO Hisashi JAP 26. 10. 1973 S Col - SE Ridge"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "KATO Yasuo JAP 26. 10. 1973 S Col - SE Ridge"
+     }
+    ]
+   },
+   {
+    "what": "First ascent of a face rather than a ridge (Southwest Face)",
+    "date": "1975-09-24",
+    "season": "autumn (post-monsoon)",
+    "team": "1975 British Mount Everest Southwest Face expedition",
+    "people": [
+     {
+      "name": "Dougal Haston",
+      "nationalityAsGiven": "UK"
+     },
+     {
+      "name": "Doug Scott",
+      "nationalityAsGiven": "UK"
+     }
+    ],
+    "leader": "Chris Bonington",
+    "style": "fixed ropes, supplementary oxygen",
+    "sourceUrl": "https://en.wikipedia.org/wiki/1975_British_Mount_Everest_Southwest_Face_expedition",
+    "quote": "The 1975 British Mount Everest Southwest Face expedition was the first to successfully climb Mount Everest by ascending one of its faces rather than along its ridges."
+   },
+   {
+    "what": "First woman from the Tibetan (north) side",
+    "date": "1975-05-27",
+    "season": "spring (pre-monsoon)",
+    "team": "Chinese expedition",
+    "people": [
+     {
+      "name": "Phantog",
+      "nationalityAsGiven": "Tibet"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "27.05.1975 2 a N Col - NE Ridge 112 3 N-S Trav. Phantog (Tibet)"
+   },
+   {
+    "what": "First solo ascent according to Wikipedia's Mount Everest and Franz Oppurg articles (with oxygen, from the South Col); other sources give Messner 1980 - see disputes",
+    "date": "1978-05-14",
+    "season": "spring (pre-monsoon)",
+    "team": "expedition led by Wolfgang Nairz",
+    "people": [
+     {
+      "name": "Franz Oppurg",
+      "nationalityAsGiven": "Austrian"
+     }
+    ],
+    "leader": "Wolfgang Nairz",
+    "style": "alone from the South Col (date 14.05.1978 from the 8000ers.com ascent list)",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Franz_Oppurg",
+    "quote": "In 1978, as member of an expedition led by Wolfgang Nairz, he made the first solo ascent of Mount Everest. He started at the South Col and reached the top.",
+    "disputed": true,
+    "disputeNote": "Sources disagree on who made the first solo ascent: Wikipedia's Mount Everest and Franz Oppurg articles give Franz Oppurg (14 May 1978, alone from the South Col, with oxygen); Wikipedia's timeline and records list give Reinhold Messner (20 August 1980). Both versions are under disputes; not resolved here. Messner's 1980 climb as the first solo ascent WITHOUT supplementary oxygen is not contested in the fetched sources.",
+    "alsoSupportedBy": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "OPPURG Franz A Tirol 14. 05. 1978 S Col - SE Ridge"
+     }
+    ]
+   },
+   {
+    "what": "First winter ascent without supplementary oxygen (the only one, per 8000ers.com and ExplorersWeb)",
+    "date": "1987-12-22",
+    "season": "winter",
+    "team": null,
+    "people": [
+     {
+      "name": "Ang Rita",
+      "nationalityAsGiven": "Nepal (Sherpa)"
+     }
+    ],
+    "leader": null,
+    "style": "Ang Rita without supplemental oxygen, normal route; he summited with Heo Young-Ho (South Korea), who is not described as climbing without oxygen",
+    "sourceUrl": "https://explorersweb.com/the-climbing-history-of-winter-everest/",
+    "quote": "On Dec. 22, 1987, South Korean Young-Ho Heo and Nepalese Ang Rita Sherpa summited by the normal route. Ang Rita Sherpa climbed without supplemental oxygen. To date, he is the only person to have summited winter Everest without bottled gas.",
+    "alsoSupportedBy": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=154",
+      "quote": "25 22. 12. 1987 ANG RITA ASI Np/Sh S Col - SE Ridge the only in winter !!"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "HEO Young-Ho SK 22. 12. 1987 S Col - SE Ridge"
+     }
+    ]
+   },
+   {
+    "what": "First ascent by a woman without supplementary oxygen (initially disputed, see disputes)",
+    "date": "1988-10-14",
+    "season": "autumn (post-monsoon)",
+    "team": null,
+    "people": [
+     {
+      "name": "Lydia Bradey",
+      "nationalityAsGiven": "New Zealand"
+     }
+    ],
+    "leader": null,
+    "style": "without supplementary oxygen, alone, South Col - SE Ridge",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "14.10.1988 1 a S Col - SE Ridge 1 Lydia Bradey (New Zealand)",
+    "disputed": true,
+    "disputeNote": "Date given as 14 October 1988 by 8000ers.com and Wikipedia's records list, 16 October 1988 by Wikipedia's timeline; the ascent was initially disputed by two teammates and has since been recognised (Wikipedia). See disputes."
+   },
+   {
+    "what": "First paraglider descent from the summit",
+    "date": "1988-09-26",
+    "season": "autumn (post-monsoon)",
+    "team": null,
+    "people": [
+     {
+      "name": "Jean-Marc Boivin",
+      "nationalityAsGiven": "France"
+     }
+    ],
+    "leader": null,
+    "style": "paraglider descent to Camp II; the Wikipedia quote gives no date - 26 September 1988 is his summit date in the 8000ers.com ascent list",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+    "quote": "Jean-Marc Boivin of France makes the first paraglider descent of the mountain.",
+    "alsoSupportedBy": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "BOIVIN Jean-Marc F 26. 09. 1988 S Col - SE Ridge"
+     }
+    ]
+   },
+   {
+    "what": "First simultaneous north-south / south-north 'cross-over' traverses",
+    "date": "1988-05-05",
+    "season": "spring (pre-monsoon)",
+    "team": "joint team from China, Japan and Nepal",
+    "people": [
+     {
+      "name": "Ang Lhakpa Nuru",
+      "nationalityAsGiven": "Nepal (Sherpa)"
+     },
+     {
+      "name": "Tsering Dorje (Cerin Duoji)",
+      "nationalityAsGiven": "China (Tibetan)"
+     },
+     {
+      "name": "Noboru Yamada",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Ang Phurba",
+      "nationalityAsGiven": "Nepal (Sherpa)"
+     },
+     {
+      "name": "Da Cering",
+      "nationalityAsGiven": "China (Tibetan)"
+     },
+     {
+      "name": "Ringqing Pingcuo",
+      "nationalityAsGiven": "China (Tibetan)"
+     }
+    ],
+    "leader": null,
+    "style": "three climbers north to south and three south to north (names from the 8000ers.com ascent list, which marks them 'N Col - S Col Traverse' and 'S Col - N Col Traverse')",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+    "quote": "On May 5, a joint team from China, Japan, and Nepal reached the top from the north and the south simultaneously and crossed over to descend from the opposite sides.",
+    "alsoSupportedBy": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "ANG LHAKPA NURU NEP Sherpa 05. 05. 1988 N Col - S Col Traverse"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "TSERING DORJE I (CERIN DUOJI) CHN Tibetan 05. 05. 1988 N Col - S Col Traverse"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "YAMADA Noboru JAP 05. 05. 1988 N Col - S Col Traverse"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "ANG PHURBA II NEP Sherpa 05. 05. 1988 S Col - N Col Traverse"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "DA CERING CHN Tibetan 05. 05. 1988 S Col - N Col Traverse"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "RINGQING PINGCUO CHN Tibetan 05. 05. 1988 S Col - N Col Traverse"
+     }
+    ]
+   },
+   {
+    "what": "First ascent in April; first ascent of the West Ridge Direct without supplementary oxygen (climber died on descent)",
+    "date": "1984-04-20",
+    "season": "spring (pre-monsoon)",
+    "team": "Bulgarian expedition led by Avram Iliev Avramov",
+    "people": [
+     {
+      "name": "Hristo Prodanov",
+      "nationalityAsGiven": "Bulgaria"
+     }
+    ],
+    "leader": "Avram Iliev Avramov",
+    "style": "alone, without supplemental oxygen",
+    "sourceUrl": "https://explorersweb.com/looking-back-a-tragic-1984-disappearance-on-everests-west-ridge/",
+    "quote": "This was the first recorded ascent of Everest in April, and Prodanov also became the first Bulgarian to summit the highest peak in the world."
+   },
+   {
+    "what": "First descent on a snowboard (Norton Couloir)",
+    "date": "2001-05",
+    "season": "spring (pre-monsoon)",
+    "team": null,
+    "people": [
+     {
+      "name": "Marco Siffredi",
+      "nationalityAsGiven": "France"
+     }
+    ],
+    "leader": null,
+    "style": "ascent with oxygen and Sherpa support on the standard north route; snowboard descent by the Norton Couloir",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Marco_Siffredi",
+    "quote": "Siffredi was the first to descend Mount Everest on a snowboard, completing this feat in 2001 via the Norton Couloir.",
+    "note": "Day in May 2001 differs between sources (23 May: Wikipedia Marco Siffredi article and 8000ers.com ascent list; 24 May: Wikipedia timeline). ExplorersWeb records a partial snowboard descent by Stefan Gatt on 22 May 2001, one day earlier, and calls Siffredi's 'the first continuous snowboard descent from the summit'. See disputes.",
+    "alsoSupportedBy": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "SIFFREDI Marco F 23. 05. 2001 N Col - NE Ridge"
+     }
+    ]
+   },
+   {
+    "what": "First ski descent of the North Face 'Super Direct' (Hornbein + Japanese Couloirs)",
+    "date": "2025-10-15",
+    "season": "autumn (post-monsoon)",
+    "team": "expedition organised by Alpenglow Expeditions, documented by National Geographic (per ExplorersWeb)",
+    "people": [
+     {
+      "name": "Jim Morrison",
+      "nationalityAsGiven": "American"
+     }
+    ],
+    "leader": null,
+    "style": "ski descent of about four hours; skis removed for a rappel of about 650 feet past a bare rock crux. ExplorersWeb: 'Everyone in the team presumably used supplemental oxygen. There is no mention of whether Morrison used it or not.'",
+    "sourceUrl": "https://explorersweb.com/the-holy-grail-of-everest-skiing-a-pure-ascent-a-continuous-descent/",
+    "quote": "On October 15, 2025, American ski mountaineer Jim Morrison carried out the first ski descent of the Super Direct route on Everest’s North Face.",
+    "alsoSupportedBy": [
+     {
+      "sourceUrl": "https://explorersweb.com/jim-morrison-skis-everest-north-face/",
+      "quote": "Everyone in the team presumably used supplemental oxygen. There is no mention of whether Morrison used it or not."
+     }
+    ]
+   },
+   {
+    "what": "First complete ski descent from the summit without supplementary oxygen",
+    "date": "2025-09",
+    "season": "autumn (post-monsoon)",
+    "team": "supported by Seven Summit Treks (per ExplorersWeb)",
+    "people": [
+     {
+      "name": "Andrzej Bargiel",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": null,
+    "style": "no supplementary oxygen; ski descent to Base Camp",
+    "sourceUrl": "https://explorersweb.com/andrzej-bargiel-describes-how-he-skied-down-everest/",
+    "quote": "The images of Andrzej Bargiel of Poland skiing down a lonely, snowy Everest, on the first complete descent without supplementary oxygen, have made headlines around the world.",
+    "note": "Exact day in September 2025 differs between sources (22 or 23 September; ExplorersWeb implies 21 September). See disputes."
+   },
+   {
+    "what": "First no-oxygen ski descent 'in that self-sufficient style' (no Sherpa support), per ExplorersWeb",
+    "date": "2026-05-19",
+    "season": "spring (pre-monsoon)",
+    "team": null,
+    "people": [
+     {
+      "name": "Bartek Ziemski",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": null,
+    "style": "without bottled oxygen or Sherpa support; skied nonstop to Base Camp",
+    "sourceUrl": "https://explorersweb.com/bartek-ziemski-skis-everest/",
+    "quote": "Today, he summited Everest without bottled oxygen or Sherpa support. Then, despite the crowds, the ropes, the wind, and the tracks, he skied nonstop all the way back to Base Camp, just seven days after achieving the same feat on Lhotse."
+   },
+   {
+    "what": "First person to reach the summit twice",
+    "date": "1965-05-20",
+    "season": "spring (pre-monsoon)",
+    "team": "Indian expedition led by M S Kohli",
+    "people": [
+     {
+      "name": "Nawang Gombu",
+      "nationalityAsGiven": "India (Sherpa)"
+     }
+    ],
+    "leader": "M S Kohli",
+    "style": null,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+    "quote": "Nawang Gombu became the first person to reach the summit twice, firstly with an American expedition in 1963.",
+    "alsoSupportedBy": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "NAWANG GOMBU IND Sherpa 20. 05. 1965 S Col - SE Ridge"
+     }
+    ]
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "south-col-southeast-ridge",
+   "name": "South Col - Southeast Ridge",
+   "alsoKnownAs": [
+    "S Col - SE Ridge (8000ers.com route 1a)",
+    "South Col route",
+    "Southeast Ridge (Nepal) standard route"
+   ],
+   "side": "Southeast Ridge from the Western Cwm and South Col, Nepal side",
+   "isNormalRoute": true,
+   "matchesProjectRouteId": "everest-south-col",
+   "description": "From Base Camp on the Khumbu Glacier through the Khumbu Icefall and Western Cwm, up the Lhotse Face (Yellow Band, Geneva Spur) to the South Col, then the Southeast Ridge over the Balcony, South Summit, Cornice Traverse and Hillary Step to the summit. Wikipedia describes the icefall's seracs, crevasses and shifting ice as one of the most dangerous sections, and the ridge between South Summit and Hillary Step as the most exposed part of the climb.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1953-05-29",
+    "season": "spring (pre-monsoon)",
+    "team": "British expedition (ninth British expedition, organised and financed by the Joint Himalayan Committee)",
+    "people": [
+     {
+      "name": "Edmund Percival Hillary",
+      "nationalityAsGiven": "New Zealand"
+     },
+     {
+      "name": "Tenzing Norgay",
+      "nationalityAsGiven": "Indo-Tibetan (8000ers.com); 'a Nepali' (Wikipedia timeline)"
+     }
+    ],
+    "leader": "John Hunt",
+    "style": "supplementary oxygen (open-circuit sets)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "29.05.1953 1 a S Col - SE Ridge 2994 6 S-N Trav. Edmund Percival Hillary (New Zealand) and Tenzing Norgay (Indo-Tibetan)"
+   },
+   "firstWinterAscent": {
+    "date": "1980-02-17",
+    "season": "winter",
+    "team": "Polish National Expedition Winter 1979/1980",
+    "people": [
+     {
+      "name": "Leszek Cichy",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Krzysztof Wielicki",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Andrzej Zawada",
+    "style": "supplemental oxygen (ExplorersWeb: 'topped out using supplemental oxygen')",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+    "quote": "February 17 – First winter ascent by Andrzej Zawada's team from Poland: Leszek Cichy and Krzysztof Wielicki.",
+    "disputed": false,
+    "note": "Reinhold Messner objected at the time that Nepal's winter season then ended on 31 January; Nepal's Ministry of Tourism later certified the ascent as a winter ascent (ExplorersWeb). See disputes.",
+    "alsoSupportedBy": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+      "quote": "CICHY Leszek POL 17. 02. 1980 S Col - SE Ridge"
+     },
+     {
+      "sourceUrl": "https://explorersweb.com/the-climbing-history-of-winter-everest/",
+      "quote": "Everest became the first 8,000m peak ascended in winter when Polish climbers Leszek Cichy and Krzysztof Wielicki topped out using supplemental oxygen on Feb. 17, 1980."
+     }
+    ]
+   },
+   "otherSeasonFirsts": [
+    {
+     "date": "1973-10-26",
+     "season": "autumn (post-monsoon)",
+     "team": "Japanese expedition",
+     "people": [
+      {
+       "name": "Hisashi Ishiguro",
+       "nationalityAsGiven": "Japan"
+      },
+      {
+       "name": "Yasuo Kato",
+       "nationalityAsGiven": "Japan"
+      }
+     ],
+     "leader": "Michio Yuasa (per Wikipedia 1975 SW Face article)",
+     "style": "from the South Col without an intermediate camp; out of oxygen by the summit; bivouac on descent (Wikipedia)",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "October 26 – First post-monsoon ascent by Hisahi Ishiguro and Yasuo Kato.",
+     "alsoSupportedBy": [
+      {
+       "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+       "quote": "ISHIGURO Hisashi JAP 26. 10. 1973 S Col - SE Ridge"
+      },
+      {
+       "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+       "quote": "KATO Yasuo JAP 26. 10. 1973 S Col - SE Ridge"
+      }
+     ]
+    },
+    {
+     "date": "1978-05-08",
+     "season": "spring, without supplementary oxygen",
+     "team": null,
+     "people": [
+      {
+       "name": "Reinhold Messner",
+       "nationalityAsGiven": "Italy"
+      },
+      {
+       "name": "Peter Habeler",
+       "nationalityAsGiven": "Austria"
+      }
+     ],
+     "leader": null,
+     "style": "without supplemental oxygen, via the southeast ridge",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "On 8 May 1978, Reinhold Messner (Italy) and Peter Habeler (Austria) reached the summit, the first climbers to do so without the use of supplemental oxygen."
+    },
+    {
+     "date": "1987-12-22",
+     "season": "winter, without supplementary oxygen",
+     "team": null,
+     "people": [
+      {
+       "name": "Ang Rita",
+       "nationalityAsGiven": "Nepal (Sherpa)"
+      }
+     ],
+     "leader": null,
+     "style": "without supplementary oxygen",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=154",
+     "quote": "25 22. 12. 1987 ANG RITA ASI Np/Sh S Col - SE Ridge the only in winter !!"
+    },
+    {
+     "date": "2000-10-07",
+     "season": "autumn, ski descent (first continuous, summit to Base Camp)",
+     "team": null,
+     "people": [
+      {
+       "name": "Davo Karničar",
+       "nationalityAsGiven": "Slovenia"
+      }
+     ],
+     "leader": null,
+     "style": "continuous ski descent from the summit to Base Camp on the south side; climbed with supplemental oxygen (ExplorersWeb)",
+     "sourceUrl": "https://explorersweb.com/the-holy-grail-of-everest-skiing-a-pure-ascent-a-continuous-descent/",
+     "quote": "On October 7, 2000, Slovenian skier Davo Karnicar achieved the first fully continuous ski descent from the summit of Everest to Base Camp on the south side."
+    }
+   ],
+   "repeats": "By now, you know that two routes dominate Everest, with 10,863 out of the 14,751 summits following the same basic route, the Southeast Ridge-South Col, pioneered by John Hunt’s British’s 1953. (Arnette, Himalayan Database figures to December 2026). 8000ers.com route statistics to 31.12.2010: 2994 ascents by this route, 72 of them without supplementary oxygen.",
+   "status": "climbed",
+   "notable": [
+    "1952 Swiss expedition opened the route through the Khumbu Icefall to the South Col; Raymond Lambert and Tenzing Norgay reached about 8595 m (Wikipedia, Mount Everest).",
+    "26 May 1953: Tom Bourdillon and Charles Evans made the first ascent of the South Summit (8750 m) with closed-circuit oxygen (Wikipedia, 1953 expedition).",
+    "All 15 winter ascents listed by 8000ers.com to 2010 except the six on the Southwest Face (December 1993) were by this route.",
+    "The Hillary Step was changed by the 2015 earthquake according to Arnette: 'Climbers now report a large snow-bulb area with no rock climbing as in the past.'",
+    "Icefall bypass via the flanks of Nuptse: attempted by Marc Batard's team in 2021 and 2022; Arnette says the line was 'established by Russian climbers Chochia and Shamalo in 2011' and that no guide offers it commercially."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "29.05.1953 1 a S Col - SE Ridge 2994 6 S-N Trav. Edmund Percival Hillary (New Zealand) and Tenzing Norgay (Indo-Tibetan)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1953_British_Mount_Everest_expedition",
+     "quote": "They left Camp IX at 6.30&nbsp;am, reached the South Summit at 9&nbsp;am, and reached the summit at 11:30&nbsp;am on 29 May 1953, climbing the South Col route."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Mount_Everest",
+     "quote": "The 1952 Swiss Mount Everest expedition was granted permission to attempt a climb from Nepal. It established a route through the Khumbu icefall and ascended to the South Col at an elevation of 7986 m. Raymond Lambert and Sherpa Tenzing Norgay were able to reach an elevation of about 8595 m on the Southeast Ridge, setting a new climbing altitude record."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Mount_Everest",
+     "quote": "Seracs, crevasses, and shifting blocks of ice make the icefall one of the most dangerous sections of the route."
+    },
+    {
+     "url": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "The 2015 earthquake changed the Hillary Step. Climbers now report a large snow-bulb area with no rock climbing as in the past."
+    },
+    {
+     "url": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "The Nuptse alternative was established by Russian climbers Chochia and Shamalo in 2011, and the Soviet climber Bozhukov had proposed it several years earlier."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "08.05.1978 1 a S Col - SE Ridge 72 Peter Habeler (Austria) and Reinhold Messner (Italy)"
+    }
+   ]
+  },
+  {
+   "id": "north-col-northeast-ridge",
+   "name": "North Col - North Ridge - Northeast Ridge",
+   "alsoKnownAs": [
+    "N Col - NE Ridge (8000ers.com route 2a)",
+    "North Ridge route",
+    "Northeast Ridge standard route (Tibet)",
+    "N. Ridge/N.E. Ridge - 1960 Chinese"
+   ],
+   "side": "North Ridge and upper Northeast Ridge from the East Rongbuk Glacier, Tibet (China) side",
+   "isNormalRoute": true,
+   "matchesProjectRouteId": "everest-north-col",
+   "description": "From the Rongbuk base camp up the East Rongbuk Glacier to the North Col, then the North Ridge and a diagonal line across the North Face to the Northeast Ridge, which is followed over the First, Second and Third Steps to the summit pyramid. Wikipedia calls the Second Step the crux; it carries a ladder first fixed by the Chinese expedition in 1975.",
+   "grade": "Second Step final rock face: '5.7 to 5.8 (V+ in UIAA classification)' per Òscar Cadiach 1985; Conrad Anker assessed 5.10 (Wikipedia, Three Steps)",
+   "firstAscent": {
+    "date": "1960-05-25",
+    "season": "spring (pre-monsoon)",
+    "team": "1960 Chinese Mount Everest expedition",
+    "people": [
+     {
+      "name": "Wang Fu-Chou",
+      "nationalityAsGiven": "China"
+     },
+     {
+      "name": "Chu Ying-Hua",
+      "nationalityAsGiven": "China"
+     },
+     {
+      "name": "Gongbu",
+      "nationalityAsGiven": "Tibet"
+     }
+    ],
+    "leader": "Shi Zhanchun (team leader, per Wikipedia)",
+    "style": "oxygen ran out at 8800 m (Wikipedia); summit reached at night; ascent doubted by some, see disputes",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "25.05.1960 2 a N Col - NE Ridge 1973 14 N-S Trav. Wang Fu-Chou, Chu Ying-Hua (China) and Gongbu (Tibet)",
+    "disputed": true,
+    "disputeNote": "Listed as an ascent by 8000ers.com and 'generally accepted' per Wikipedia, but doubted by some climbers for lack of summit photographs; both versions are under disputes; not resolved here."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "1975-05-27",
+     "season": "spring - second ascent, first by a woman from the north",
+     "team": "Chinese team",
+     "people": [
+      {
+       "name": "Phantog",
+       "nationalityAsGiven": "Tibet"
+      }
+     ],
+     "leader": null,
+     "style": null,
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "On May 27, nine members from a Chinese team reached the summit. The team fixed a ladder at the Second Step, the major obstacle on the North Ridge route, which continued to be in use until 2008."
+    },
+    {
+     "date": "1985-08-28",
+     "season": "summer (monsoon); without supplementary oxygen per Wikipedia (not in the 8000ers.com no-oxygen list, see disputes)",
+     "team": "Catalan expedition",
+     "people": [
+      {
+       "name": "Òscar Cadiach",
+       "nationalityAsGiven": "Catalan"
+      },
+      {
+       "name": "Antoni Sors",
+       "nationalityAsGiven": "Catalan"
+      },
+      {
+       "name": "Carles Vallès",
+       "nationalityAsGiven": "Catalan"
+      }
+     ],
+     "leader": null,
+     "style": "without supplemental oxygen",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "August 28 - First Catalan ascent, without supplemental oxygen, along the northeast ridge by Òscar Cadiach, Antoni Sors and Carles Vallès."
+    },
+    {
+     "date": "1990-05-07",
+     "season": "spring, first without supplementary oxygen on this route (per 8000ers.com no-oxygen table)",
+     "team": null,
+     "people": [
+      {
+       "name": "Sergei Arsentiev",
+       "nationalityAsGiven": "Russia"
+      },
+      {
+       "name": "Grigori Lunyakov",
+       "nationalityAsGiven": "Kazakhstan"
+      }
+     ],
+     "leader": null,
+     "style": "without supplementary oxygen",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "07.05.1990 2 a N Col - NE Ridge 84 Sergei Arsentiev (Russia) and Grigori Lunyakov (Kazakhstan)"
+    }
+   ],
+   "repeats": "Thru December 2026, 3,888 people have summit on the Tibetan side. Only 102 used a different route. (Arnette). 8000ers.com route statistics to 31.12.2010: 1973 ascents by this route, 84 without supplementary oxygen.",
+   "status": "climbed",
+   "notable": [
+    "British pre-war attempts were made from this side; in 1924 Edward Norton reached 8572.8 m without oxygen in the Great (Norton) Couloir and Mallory and Irvine disappeared on the third attempt (Wikipedia).",
+    "1975: the Chinese team fixed a ladder at the Second Step; it was replaced in 2007 (Wikipedia Three Steps; Arnette).",
+    "1985: Second Step first climbed unaided by Òscar Cadiach (Wikipedia, Three Steps).",
+    "1 May 1999: George Mallory's body found at 8,165 m by Conrad Anker (Wikipedia timeline).",
+    "24 May 1996: Hans Kammerlander climbed from Advanced Base Camp in 16 h 45 min without oxygen and partly skied down (ExplorersWeb; Wikipedia timeline says 17 hours from base camp).",
+    "Access: Tibet closed to foreigners 1950-1980 and 2020-2023; China limits permits (Arnette)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "25.05.1960 2 a N Col - NE Ridge 1973 14 N-S Trav. Wang Fu-Chou, Chu Ying-Hua (China) and Gongbu (Tibet)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1960_Chinese_Mount_Everest_expedition",
+     "quote": "The 1960 Chinese Mount Everest expedition was the first to successfully ascend Mount Everest via the North Ridge. Wang Fuzhou, Gonpo, and Qu Yinhua reached the summit at 4:20&nbsp;a.m. on 25 May."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Mount_Everest",
+     "quote": "The North Ridge route begins from the north side of Everest, in Tibet. Expeditions trek to the Rongbuk Glacier, setting up base camp at 5180 m on a gravel plain just below the glacier."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Three_Steps",
+     "quote": "The step was first climbed unaided in 1985, by the Spanish Òscar Cadiach."
+    },
+    {
+     "url": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "Tibet was closed to foreigners from 1950 to 1980, preventing further attempts until a Japanese team summited in 1980 via the Hornbein Couloir on the North Face."
+    },
+    {
+     "url": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "It was closed to foreign nationals from 2020 through 2023 due to COVID-19 and bureaucratic delays."
+    },
+    {
+     "url": "https://explorersweb.com/the-holy-grail-of-everest-skiing-a-pure-ascent-a-continuous-descent/",
+     "quote": "On May 24, 1996, Italian climber Hans Kammerlander achieved a major milestone by climbing Everest via the standard northern route (North Col – Northeast Ridge) in a record-breaking 16 hours and 45 minutes from Advanced Base Camp."
+    }
+   ]
+  },
+  {
+   "id": "west-ridge-hornbein-couloir-from-western-cwm",
+   "name": "West Ridge - Hornbein Couloir (from the Western Cwm)",
+   "alsoKnownAs": [
+    "W Ridge - Hornbein Couloir (from W Cwm) (8000ers.com route 3a)",
+    "American West Ridge - 1963 American",
+    "West Shoulder / Hornbein Couloir"
+   ],
+   "side": "West Shoulder and West Ridge from the Western Cwm (Nepal), finishing on the North Face (Tibet) via the Hornbein Couloir",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "From Camp 2 in the Western Cwm up to the West Shoulder and along the West Ridge, then a traverse onto the North Face and up the steep, narrow Hornbein Couloir through the Yellow Band to the summit. Wikipedia gives the couloir as about 47 degrees for the first 400 m and about 60 degrees for the last 100 m; the first-ascent pair could not retreat above a 60 ft cliff at the couloir's end and descended the Southeast Ridge.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1963-05-22",
+    "season": "spring (pre-monsoon)",
+    "team": "1963 American Mount Everest expedition",
+    "people": [
+     {
+      "name": "Thomas F. (Tom) Hornbein",
+      "nationalityAsGiven": "USA"
+     },
+     {
+      "name": "William F. (Willy) Unsoeld",
+      "nationalityAsGiven": "USA"
+     }
+    ],
+    "leader": "Norman Dyhrenfurth",
+    "style": "first traverse of the mountain; bivouac high on the Southeast Ridge on descent",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "22.05.1963 3 a W Ridge - Hornbein Couloir (from W Cwm) 2 2 W-S Trav. Thomas F. (Tom) Hornbein and William F. (Willy) Unsoeld (USA)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010 list 2 ascents by this line (the first-ascent pair only). Arnette (Himalayan Database, to December 2026) lists 'West Ridge- North Face- Hornbein Couloir' with 8 summits, 0 deaths, last attempt 1986 - a grouping that does not match the 8000ers.com split.",
+   "status": "climbed",
+   "notable": [
+    "First traverse of Everest: up the West Ridge and North Face, down the Southeast Ridge and South Col (Wikipedia).",
+    "Unsoeld and Barry Bishop lost toes to frostbite after the shared bivouac (Wikipedia, 1963 expedition).",
+    "Jake Breitenbach was killed by a collapsing ice cliff in the Khumbu Icefall on 23 March 1963 during this expedition (Wikipedia, 1963 expedition)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "22.05.1963 3 a W Ridge - Hornbein Couloir (from W Cwm) 2 2 W-S Trav. Thomas F. (Tom) Hornbein and William F. (Willy) Unsoeld (USA)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Hornbein_Couloir",
+     "quote": "Hornbein and Unsoeld, however, took a more challenging, different and unknown route up the west ridge from Camp 2 in the Western Cwm, traversing over the north face to ascend the steep and narrow couloir. After summiting, they descended the southeast ridge, bivouacking high up."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Hornbein_Couloir",
+     "quote": "For the first 400 m vertical, the couloir inclines at about 47°, and the last 100 m is narrower and steeper with about a 60° average incline."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1963_American_Mount_Everest_expedition",
+     "quote": "On March 23, an ice cliff on the Icefall collapsed without warning, burying Breitenbach, whose body could not be recovered from under tons of ice."
+    },
+    {
+     "url": "https://explorersweb.com/everest-super-direct-japanese-and-hornbein-couloirs/",
+     "quote": "Fewer than a dozen alpinists have climbed it, and it has claimed the lives of many others throughout the history of the mountain."
+    }
+   ]
+  },
+  {
+   "id": "southwest-face-british-route",
+   "name": "Southwest Face (1975 British / Bonington route)",
+   "alsoKnownAs": [
+    "SW Face (8000ers.com route 4a)",
+    "Bonington Route",
+    "'the Hard Way'",
+    "Southwest Face - 1975 British"
+   ],
+   "side": "Southwest Face above the Western Cwm, Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "Straight up the face from the Western Cwm, through the Rock Band by a deep gully and ramp on its left side to the upper snowfield, then a long traverse and a couloir to the South Summit and the Southeast Ridge to the top. ExplorersWeb describes a steep 2,000 m wall of rock, ice and snow with the Rock Band at around 8,300 m as the crux, with avalanche risk.",
+   "grade": "Rock Band pitch described by Nick Estcourt as 'Scottish Grade III' (Wikipedia); Rock Band chimneys 'rated V-VI on the UIAA scale' (ExplorersWeb, 1988 ascent article)",
+   "firstAscent": {
+    "date": "1975-09-24",
+    "season": "autumn (post-monsoon)",
+    "team": "1975 British Mount Everest Southwest Face expedition",
+    "people": [
+     {
+      "name": "Dougal Haston",
+      "nationalityAsGiven": "UK"
+     },
+     {
+      "name": "Douglas K. (Doug) Scott",
+      "nationalityAsGiven": "UK"
+     }
+    ],
+    "leader": "Chris Bonington",
+    "style": "siege style with fixed ropes and supplementary oxygen; bivouac at the South Summit on descent",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "24.09.1975 4 a SW Face 15 Dougal Haston and Douglas K. (Doug) Scott (UK)"
+   },
+   "firstWinterAscent": {
+    "date": "1993-12-18",
+    "season": "winter",
+    "team": "Japanese expedition",
+    "people": [
+     {
+      "name": "Fumiaki Goto",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Hideji Nazuka",
+      "nationalityAsGiven": "Japan"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://explorersweb.com/the-climbing-history-of-winter-everest/",
+    "quote": "The last winter ascents came on Dec. 18, 20, and 22, in 1993. Japanese alpinists Fumiaki Goto, Hideji Nazuka, Shinsuki Ezuka, Osamu Tanabe, Ryushi Hoshino, and Yoshio Ogata climbed via the Southwest Face (the Bonington route)."
+   },
+   "otherSeasonFirsts": [
+    {
+     "date": "1988-10-17",
+     "season": "autumn - first alpine-style ascent, without supplementary oxygen",
+     "team": "Slovak team led by Ivan Fiala (Wikipedia: '1988 Czechoslovak - New Zealand Mount Everest Southwest Face Expedition')",
+     "people": [
+      {
+       "name": "Jozef Just",
+       "nationalityAsGiven": "Slovakia"
+      }
+     ],
+     "leader": "Ivan Fiala",
+     "style": "alpine style, no oxygen, no Sherpas above Camp 2; Just went to the summit alone from the South Summit; all four face climbers disappeared on the descent",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "17.10.1988 4 a SW Face 1 Jozef Just (†, Slovakia)"
+    },
+    {
+     "date": "1975-09-26",
+     "season": "autumn - second British-route summit party, same expedition",
+     "team": "1975 British Mount Everest Southwest Face expedition",
+     "people": [
+      {
+       "name": "Peter Boardman",
+       "nationalityAsGiven": "UK"
+      },
+      {
+       "name": "Pertemba",
+       "nationalityAsGiven": "Nepal (Sherpa)"
+      }
+     ],
+     "leader": "Chris Bonington",
+     "style": null,
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "BOARDMAN Peter UK English 26. 09. 1975 SW Face"
+    }
+   ],
+   "repeats": "8000ers.com route statistics to 2010: 15 ascents (4 in 1975, 1 in 1988, 6 in December 1993, 4 by a South Korean/Nepali party on 14 October 1995). Arnette (Himalayan Database, to December 2026) groups 'SW Face, including the Bonington Route' at 48 summits, 2 deaths, last attempt 2009 - this grouping also includes the 1982 Soviet and 2009 Korean lines.",
+   "status": "climbed",
+   "notable": [
+    "The Rock Band had stopped expeditions in 1969-1973; it was first climbed on 20 September 1975 by Nick Estcourt and Paul 'Tut' Braithwaite (Wikipedia).",
+    "Earlier attempts on the face: Japanese 1969 reconnaissance and spring 1970, International 1971 (8350 m), European spring 1972, British autumn 1972, Japanese autumn 1973 (Wikipedia, 1975 expedition).",
+    "26 September 1975: Mick Burke, climbing alone towards the summit, did not return (Wikipedia).",
+    "October 1988: after Just's summit the four climbers disappeared in a storm on the descent (Wikipedia timeline; ExplorersWeb).",
+    "Conflict: Wikipedia's timeline says the 1976 British/Nepalese Army summiteers 'ascended up the South West face'; 8000ers.com lists Lane and Stokes on 16.05.1976 by S Col - SE Ridge."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "24.09.1975 4 a SW Face 15 Dougal Haston and Douglas K. (Doug) Scott (UK)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1975_British_Mount_Everest_Southwest_Face_expedition",
+     "quote": "In the post-monsoon season Chris Bonington led the expedition that used rock climbing techniques to put fixed ropes up the face from the Western Cwm to just below the South Summit."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1975_British_Mount_Everest_Southwest_Face_expedition",
+     "quote": "Estcourt described the climb as \"Scottish Grade III\""
+    },
+    {
+     "url": "https://explorersweb.com/50-years-ago-the-first-ascent-of-everests-southwest-face/",
+     "quote": "The steep, 2,000m wall of rock, ice, and snow stretches from the Western Cwm and features the Rock Band at around 8,300m, a high barrier of fractured rock and thin snow. It demands advanced climbing skills in harsh weather with avalanche risk."
+    },
+    {
+     "url": "https://explorersweb.com/looking-back-the-1988-ascent-of-everests-southwest-face/",
+     "quote": "The Slovaks wanted to do it differently, in alpine style, carrying everything themselves, no oxygen, no Sherpas, no pre-set camps. It was a bold plan, one of the toughest climbs ever attempted on Everest. They succeeded, but at a terrible cost: One man reached the summit, but he and three others disappeared on the descent."
+    },
+    {
+     "url": "https://explorersweb.com/looking-back-the-1988-ascent-of-everests-southwest-face/",
+     "quote": "The route, known as the Hard Way, featured steep ice couloirs, a notorious rock band with chimneys rated V-VI on the UIAA scale, long snow traverses prone to avalanches, and exposure that left little room for error."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "17 October – Jozef Just, Slovakia, became the first and only climber to climb Bonington's SW Face route without oxygen"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "GOTO Fumiaki JAP 18. 12. 1993 SW Face"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "KIM Young-Tae SK 14. 10. 1995 SW Face"
+    }
+   ]
+  },
+  {
+   "id": "west-ridge-direct",
+   "name": "West Ridge Direct (complete West Ridge from the Lho La)",
+   "alsoKnownAs": [
+    "W Ridge Integral (8000ers.com route 5a)",
+    "Yugoslavian route",
+    "Lho La-W Ridge",
+    "West Ridge Direct - 1979 Yugoslavian"
+   ],
+   "side": "Entire West Ridge from the Lho La (Nepal/Tibet border) over the West Shoulder to the summit",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "From the Khumbu Glacier up steep ground to the Lho La (about 6,006 m), over the West Shoulder and along the whole crest of the West Ridge, about 6.5 km, to the summit. Wikipedia calls it technically demanding and exposed to strong winds from Tibet; the slope between the Lho La and the West Shoulder is avalanche-prone (six died there in 1974).",
+   "grade": "'between II and III, and on the upper 150 m as between IV and V' as assessed by the 1979 Yugoslav team (Wikipedia, Lho La)",
+   "firstAscent": {
+    "date": "1979-05-13",
+    "season": "spring (pre-monsoon)",
+    "team": "1979 Yugoslav Mount Everest expedition",
+    "people": [
+     {
+      "name": "Andrej Stremfelj",
+      "nationalityAsGiven": "Slovenia"
+     },
+     {
+      "name": "Jernej (Nejc) Zaplotnik",
+      "nationalityAsGiven": "Slovenia"
+     }
+    ],
+    "leader": "Tone Škarja",
+    "style": "fixed ropes, five high camps; supplemental oxygen only above Camp V (Wikipedia)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "13.05.1979 5 a W Ridge Integral 13 4 W-S Trav. Andrej Stremfelj and Jernej (Nejc) Zaplotnik (Slovenia)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "1984-04-20",
+     "season": "spring - first ascent of this route without supplementary oxygen, and first Everest ascent in April",
+     "team": "Bulgarian expedition",
+     "people": [
+      {
+       "name": "Hristo Prodanov",
+       "nationalityAsGiven": "Bulgaria"
+      }
+     ],
+     "leader": "Avram Iliev Avramov",
+     "style": "alone, without supplementary oxygen; died on the descent",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "20.04.1984 5 a W Ridge Integral 3 Hristo Prodanov (†, Bulgaria)"
+    },
+    {
+     "date": "1984-05-08",
+     "season": "spring - first West Ridge Direct up / Southeast Ridge down traverse",
+     "team": "Bulgarian expedition",
+     "people": [
+      {
+       "name": "Metodi Savov",
+       "nationalityAsGiven": "Bulgaria"
+      },
+      {
+       "name": "Ivan Valtchev",
+       "nationalityAsGiven": "Bulgaria"
+      },
+      {
+       "name": "Nikolai Petkov",
+       "nationalityAsGiven": "Bulgaria"
+      },
+      {
+       "name": "Kiril Doskov",
+       "nationalityAsGiven": "Bulgaria"
+      }
+     ],
+     "leader": "Avram Iliev Avramov",
+     "style": "Savov and Valtchev on 8 May, Petkov and Doskov on 9 May; descent by the Southeast Ridge",
+     "sourceUrl": "https://explorersweb.com/looking-back-a-tragic-1984-disappearance-on-everests-west-ridge/",
+     "quote": "Savov and Valtchev survived an open bivouac at 8,600m-8,700m. The two pairs of Bulgarian climbers completed the first full West Ridge–Southeast Ridge traverse and the second overall traverse of the mountain."
+    },
+    {
+     "date": "1989-10-23",
+     "season": "autumn (post-monsoon)",
+     "team": null,
+     "people": [
+      {
+       "name": "Chung Sang-Yong",
+       "nationalityAsGiven": "South Korea"
+      },
+      {
+       "name": "Nima Rita",
+       "nationalityAsGiven": "Nepal (Sherpa)"
+      },
+      {
+       "name": "Nuru Jangbu",
+       "nationalityAsGiven": "Nepal (Sherpa)"
+      }
+     ],
+     "leader": null,
+     "style": null,
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "CHUNG Sang-Yong SK 23. 10. 1989 W Ridge Integral"
+    }
+   ],
+   "repeats": "8000ers.com route statistics to 2010: 13 ascents (5 Yugoslav expedition 1979, 5 Bulgarian 1984, 3 South Korean/Nepali 1989), 4 of them as west-to-south traverses. Arnette (Himalayan Database, to December 2026): 'Lho La-W Ridge' 19 summits, 2 deaths, last attempt 1989. ExplorersWeb calls the 1984 Bulgarian climb 'the only repeat of this demanding route', which conflicts with the 1989 Korean ascents listed by 8000ers.com.",
+   "status": "climbed",
+   "notable": [
+    "9 September 1974: the French expedition attempting this line lost six people (leader Gérard Devouassoux and five Sherpas) in an avalanche that hit Camps 1 and 2 (Wikipedia; ExplorersWeb).",
+    "15 May 1979: second Yugoslav summit party (Stane Belak, Stipe Božić, Ang Phu) bivouacked at 8,400 m; Ang Phu fell and died on the descent (Wikipedia timeline).",
+    "1979: a hand winch lifted about 6 tons of equipment up the last 200 m to the Lho La (Wikipedia).",
+    "Winter attempts on this line: British 1980-81 (7,300 m), French-Italian-Belgian 1984-85 (7,500 m), South Korean 1985-86 (7,100 m); Jost Kobusch solo 2019-20, 2021-22, December 2024 (7,537 m) and 2026-27 (ExplorersWeb; Arnette). No winter ascent.",
+    "October 2026: a four-person Russian team, unable to cross the unprepared Khumbu Icefall, moved to the Lho La to try the West Ridge (ExplorersWeb); outcome not found in fetched pages."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "13.05.1979 5 a W Ridge Integral 13 4 W-S Trav. Andrej Stremfelj and Jernej (Nejc) Zaplotnik (Slovenia)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1979_Yugoslav_Mount_Everest_expedition",
+     "quote": "None of the expeditions up to that point made a successful ascent using the West Ridge, which stretches for 6.5&nbsp;km, from the Lho La pass above the base camp to the summit."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Lho_La",
+     "quote": "The first successful sumitting of Everest via Lho La was in 1979 when a Yugoslavian team ascended the entirety of the West Ridge after climbing to Lho La. Led by Tone Skarja, a team of 40 put fixed ropes up from 5350 m on the Khumbu Glacier and used a hand winch for 200 metres to lift 6 tons of equipment. They assessed the climbing grade as between II and III, and on the upper 150 m as between IV and V, claiming this to be the highest grade V climb in the world."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1974_French_Mount_Everest_expedition",
+     "quote": "On 9 September 1974, the West Ridge Direct on Mount Everest was attempted by a French expedition. It resulted in the deaths of six climbers in an avalanche on the way to the summit."
+    },
+    {
+     "url": "https://explorersweb.com/lho-la-the-dangerous-route-up-everest-that-jost-kobusch-will-face/",
+     "quote": "Six people died that day."
+    },
+    {
+     "url": "https://explorersweb.com/looking-back-a-tragic-1984-disappearance-on-everests-west-ridge/",
+     "quote": "In 1984, a team that included Bulgarian alpinist Hristo Prodanov completed the only repeat of this demanding route."
+    },
+    {
+     "url": "https://explorersweb.com/looking-back-a-tragic-1984-disappearance-on-everests-west-ridge/",
+     "quote": "He became the first and only person to summit the West Ridge Direct without supplemental oxygen. Unfortunately, he did not complete the climb as he perished during the descent, and his body was never found."
+    },
+    {
+     "url": "https://explorersweb.com/the-climbing-history-of-winter-everest/",
+     "quote": "The British Winter Everest Expedition led by Alan Rouse first attempted Kobusch’s route in the winter of 1980-81. Their highest point was 7,300m in poor weather."
+    },
+    {
+     "url": "https://explorersweb.com/exclusive-jost-kobusch-safely-back-confirms-winter-everest-record/",
+     "quote": "His tracking device placed him at 7,488m, just a shade below the previous winter altitude record of 7,500m on the West Ridge. Kobusch then kept going until the GPS on his watch registered a few meters above that: 7,537m."
+    },
+    {
+     "url": "https://www.alanarnette.com/2026/12/25/winter-himalayan-climbing-jost-turns-back/",
+     "quote": "No one has climbed the West Ridge in winter, and only 14 individuals have summited Everest in winter via any route."
+    },
+    {
+     "url": "https://explorersweb.com/russians-give-up-on-the-khumbu-icefall-will-try-everest-west-ridge-instead/",
+     "quote": "They adapted quickly, heading up to the Lho La instead and setting up camp at that high pass at the base of the West Ridge."
+    }
+   ]
+  },
+  {
+   "id": "north-face-japanese-hornbein-couloirs",
+   "name": "North Face direct: Japanese Couloir and Hornbein Couloir",
+   "alsoKnownAs": [
+    "N Face (Japanese & Hornbein Couloirs) (8000ers.com route 6a)",
+    "Everest Super Direct",
+    "Japanese Supercouloir - 1980 Japanese",
+    "N Face (Hornbein Couloir)"
+   ],
+   "side": "North Face from the Central Rongbuk Glacier, Tibet (China) side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "From the head of the Central Rongbuk Glacier straight up the North Face by the couloir now called the Japanese Couloir, which leads into the Hornbein Couloir (about 8,000-8,500 m) and on to the summit. ExplorersWeb reports pitches up to 60 degrees on the lower face and repeated avalanche danger; the 1980 team fixed rope up the whole face to 8,450 m.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1980-05-10",
+    "season": "spring (pre-monsoon)",
+    "team": "Japanese Alpine Club expedition (North Face party led by Hideki Miyashita, per ExplorersWeb)",
+    "people": [
+     {
+      "name": "Tsuneo Shigehiro",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Takashi Ozaki",
+      "nationalityAsGiven": "Japan"
+     }
+    ],
+    "leader": "Hideki Miyashita (North Face party)",
+    "style": "fixed ropes, bottled oxygen (ran out four hours below the summit); bivouac on descent",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "10.05.1980 6 a N Face (Japanese & Hornbein Couloirs) 7 Tsuneo Shigehiro and Takashi Ozaki (Japan)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "1986-08-30",
+     "season": "summer (monsoon) - alpine style, without supplementary oxygen",
+     "team": null,
+     "people": [
+      {
+       "name": "Erhard Loretan",
+       "nationalityAsGiven": "Switzerland"
+      },
+      {
+       "name": "Jean Troillet",
+       "nationalityAsGiven": "Switzerland"
+      }
+     ],
+     "leader": null,
+     "style": "alpine style single push, no oxygen, ropes or tents; a slightly different parallel line low down (ExplorersWeb)",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "30.08.1986 6 a N Face (Japanese & Hornbein Couloirs) 2 Erhard Loretan and Jean Troillet (Switzerland)"
+    },
+    {
+     "date": "2025-10-15",
+     "season": "autumn - first ski descent of the line",
+     "team": null,
+     "people": [
+      {
+       "name": "Jim Morrison",
+       "nationalityAsGiven": "American"
+      }
+     ],
+     "leader": null,
+     "style": "ski descent of about four hours; skis removed for a rappel of about 650 feet past a bare rock crux. ExplorersWeb: 'Everyone in the team presumably used supplemental oxygen. There is no mention of whether Morrison used it or not.'",
+     "sourceUrl": "https://explorersweb.com/the-holy-grail-of-everest-skiing-a-pure-ascent-a-continuous-descent/",
+     "quote": "On October 15, 2025, American ski mountaineer Jim Morrison carried out the first ski descent of the Super Direct route on Everest’s North Face.",
+     "alsoSupportedBy": [
+      {
+       "sourceUrl": "https://explorersweb.com/jim-morrison-skis-everest-north-face/",
+       "quote": "Everyone in the team presumably used supplemental oxygen. There is no mention of whether Morrison used it or not."
+      }
+     ]
+    }
+   ],
+   "repeats": "Since the initial ascent, there have only been another nine summiteers with five expeditions through the Hornbein Couloir, the last one in 1991. (Wikipedia, counting all Hornbein Couloir ascents). 8000ers.com to 2010: 7 ascents of this route (2 in 1980, 2 in 1986, 3 in May 1991), 2 without oxygen. In October 2025 twelve people reached the summit by it (ExplorersWeb).",
+   "status": "climbed",
+   "notable": [
+    "May 1980: Akira Ube was swept away by an avalanche near the bottom of the Hornbein Couloir during the first-ascent expedition (ExplorersWeb).",
+    "1986 ascent time is given differently: 42 hours (Wikipedia timeline), 37 hours (Wikipedia Hornbein Couloir), 39 hours ascent / 41 hours base camp to base camp (ExplorersWeb).",
+    "May 1991 Swedish expedition: Mingma Norbu and Gyalbu on 15 May and Lars Cronlund on 20 May per 8000ers.com; ExplorersWeb puts Cronlund's summit on 15 May.",
+    "21 May 1987: Roger Marshall died in a fall on the North Face after a solo attempt on this line (ExplorersWeb).",
+    "8 September 2002: Marco Siffredi disappeared attempting to snowboard the Hornbein Couloir (Wikipedia).",
+    "Attempts in 1988, 1989, 1995, 2003, 2006 and 2010 did not reach the top by this line (ExplorersWeb)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "10.05.1980 6 a N Face (Japanese & Hornbein Couloirs) 7 Tsuneo Shigehiro and Takashi Ozaki (Japan)"
+    },
+    {
+     "url": "https://explorersweb.com/everest-super-direct-japanese-and-hornbein-couloirs/",
+     "quote": "The climbers found pitches of up to 60 degrees on the lower face. Nevertheless, they managed to make Camp 3 at 6,905m on April 4 and Camp 4 at 7,700m on April 18. Then they continued up the Hornbein Couloir, placing Camp 5 at 8,230m on April 25."
+    },
+    {
+     "url": "https://explorersweb.com/everest-super-direct-japanese-and-hornbein-couloirs/",
+     "quote": "The first part of the route, the couloir that the Japanese opened below the start of the Hornbein Couloir, was later dubbed the Japanese Couloir. Thus, the Everest Super Direct was born — a line that ascends both the Japanese and the Hornbein Couloirs."
+    },
+    {
+     "url": "https://explorersweb.com/everest-super-direct-japanese-and-hornbein-couloirs/",
+     "quote": "No sherpas, no supplementary oxygen, no ropes, no tent, no sleeping bags on the summit push, no backpacks above 8,000m. It was later called the “night naked” style because they climbed at night to avoid avalanches."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "CRONLUND Lars SWE 20. 05. 1991 N Face (Hornbein Couloir)"
+    },
+    {
+     "url": "https://explorersweb.com/everest-super-direct-japanese-and-hornbein-couloirs/",
+     "quote": "Different teams and countries made valiant attempts along the route in 1988, 1989, 1995, 2003, and 2006. None reached the top, although some reached 8,500m."
+    },
+    {
+     "url": "https://explorersweb.com/jim-morrison-skis-everest-north-face/",
+     "quote": "“Only about five people have ever climbed the Japanese Couloir into the Hornbein, and we had 12 on the summit,” said Morrison."
+    }
+   ]
+  },
+  {
+   "id": "south-pillar-polish",
+   "name": "South Pillar (1980 Polish route)",
+   "alsoKnownAs": [
+    "S Pillar (8000ers.com route 7a)",
+    "South Pillar - 1980 Polish",
+    "'New climbing route on the south face' (Wikipedia)"
+   ],
+   "side": "South Pillar, Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A line up the South Pillar on the Nepal side; Arnette lists it among the Southwest Face-side routes. No fetched source describes the line or its pitches; Wikipedia records it only as a 'new climbing route on the south face'.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1980-05-19",
+    "season": "spring (pre-monsoon)",
+    "team": "Polish expedition",
+    "people": [
+     {
+      "name": "Jerzy (Jurek) Kukuczka",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Andrzej (Leszek) Czok",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "19.05.1980 7 a S Pillar 14 Jerzy (Jurek) Kukuczka and Andrzej (Leszek) Czok (Poland)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "1993-10-07",
+     "season": "autumn (post-monsoon)",
+     "team": null,
+     "people": [
+      {
+       "name": "Juan Eusebio (Juanito) Oiarzabal",
+       "nationalityAsGiven": "Spain (Basque)"
+      },
+      {
+       "name": "Ongda Chhiring",
+       "nationalityAsGiven": "Nepal (Sherpa)"
+      }
+     ],
+     "leader": null,
+     "style": null,
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "OIARZABAL Juan Eusebio (Juanito) E Basque (A) 07. 10. 1993 S Pillar"
+    }
+   ],
+   "repeats": "8000ers.com route statistics to 2010: 14 ascents under 'S Pillar' (2 in 1980, 2 on 7 October 1993, 10 by a Japanese/Nepali party on 8 and 13 May 1994). Arnette (Himalayan Database, to December 2026) groups all 'S Pillar' lines at 45 summits, 1 death, last attempt 2000.",
+   "status": "climbed",
+   "notable": [
+    "Climbed by the spring party of the same Polish programme that made the first winter ascent three months earlier (Wikipedia timeline lists both under 1980)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "19.05.1980 7 a S Pillar 14 Jerzy (Jurek) Kukuczka and Andrzej (Leszek) Czok (Poland)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "May 19 – New climbing route on the south face by Poles Andrzej Czok and Jerzy Kukuczka."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "ATSUTA Wataru JAP 08. 05. 1994 S Pillar"
+    }
+   ]
+  },
+  {
+   "id": "north-col-north-face-messner-1980",
+   "name": "North Col - North Ridge - North Face (Messner solo variation)",
+   "alsoKnownAs": [
+    "N Col - N Ridge - N Face (8000ers.com route 8a)",
+    "Messner Solo Route 1980",
+    "NE Ridge-N Face-Norton Couloir"
+   ],
+   "side": "North Col and North Face (Norton / Great Couloir), Tibet (China) side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "From the North Col up the North Ridge, then a traverse across the North Face into the Norton (Great) Couloir and up it to the summit, avoiding the Northeast Ridge and its Second Step. Wikipedia describes it as roughly the line Norton followed in 1924; ExplorersWeb classes it as a variation route.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1980-08-20",
+    "season": "summer (monsoon)",
+    "team": null,
+    "people": [
+     {
+      "name": "Reinhold Messner",
+      "nationalityAsGiven": "Italy"
+     }
+    ],
+    "leader": null,
+    "style": "solo, without supplementary oxygen, three days alone from a base camp at 6,500 m",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "20.08.1980 8 a N Col - N Ridge - N Face 1 Reinhold Messner (Italy)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 1 ascent (the first).",
+   "status": "climbed",
+   "notable": [
+    "First solo ascent without supplementary oxygen; first ascent in the monsoon season per the fetched sources (Wikipedia Hornbein Couloir page calls the 1986 Swiss climb 'the first ascent outside of the month of May' for that couloir only).",
+    "Whether this was the first solo ascent of Everest at all is given differently by sources (Franz Oppurg 1978) - see disputes."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "20.08.1980 8 a N Col - N Ridge - N Face 1 Reinhold Messner (Italy)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "He pioneered a new route on the north col/face, roughly continuing Finch's climb in 1922. He traveled the Northwest route for three days entirely alone"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Norton_Couloir",
+     "quote": "The Norton Couloir was the scene of one of the greatest mountaineering achievements when, in 1980, Reinhold Messner entered this gully to avoid what, for a solo climber, was a dangerous ridge - especially its crux, the \"Second Step\" - and ascended to the summit, alone and without using supplemental oxygen."
+    },
+    {
+     "url": "https://explorersweb.com/new-routes-partial-new-routes-variations/",
+     "quote": "Grey is the direct White Limbo route opened by an Australian team in 1984, and pink/purple is the variation route opened by Reinhold Messner in 1980."
+    }
+   ]
+  },
+  {
+   "id": "south-col-couloir-south-pillar-american-1981",
+   "name": "South Pillar - Southeast Ridge variation (1981 American)",
+   "alsoKnownAs": [
+    "S Col Couloir - S Pillar - SE Ridge (8000ers.com route 1b)",
+    "S Pillar - SE Ridge"
+   ],
+   "side": "South Col couloir and South Pillar to the Southeast Ridge (as named by 8000ers.com), Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "8000ers.com lists this as variant 'b' of the South Col route: 'S Col Couloir - S Pillar - SE Ridge', joining the normal Southeast Ridge. No fetched source describes the line in more detail.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1981-10-21",
+    "season": "autumn (post-monsoon)",
+    "team": null,
+    "people": [
+     {
+      "name": "Christopher M. (Kris) Kopczynski",
+      "nationalityAsGiven": "USA"
+     },
+     {
+      "name": "Sungdare",
+      "nationalityAsGiven": "Nepalese Sherpa"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "21.10.1981 1 b S Col Couloir - S Pillar - SE Ridge 28 Christopher M. (Kris) Kopczynski (USA) and Sungdare (Nepalese Sherpa)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "1983-10-08",
+     "season": "autumn - first without supplementary oxygen on this variation",
+     "team": null,
+     "people": [
+      {
+       "name": "Haruichi Kawamura",
+       "nationalityAsGiven": "Japan"
+      },
+      {
+       "name": "Shomi Suzuki",
+       "nationalityAsGiven": "Japan"
+      }
+     ],
+     "leader": null,
+     "style": "without supplementary oxygen",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "08.10.1983 1 b S Col Couloir - S Pillar - SE Ridge 2 Haruichi Kawamura and Shomi Suzuki (Japan)"
+    },
+    {
+     "date": "1992-05-15",
+     "season": "spring (pre-monsoon)",
+     "team": null,
+     "people": [
+      {
+       "name": "Francisco (Curro) Gan",
+       "nationalityAsGiven": "Spain (Catalan)"
+      },
+      {
+       "name": "Alfonso Juez",
+       "nationalityAsGiven": "Spain"
+      },
+      {
+       "name": "Ramón Portilla",
+       "nationalityAsGiven": "Spain"
+      },
+      {
+       "name": "Lhakpa Nuru",
+       "nationalityAsGiven": "Nepal (Sherpa)"
+      },
+      {
+       "name": "Pemba Norbu",
+       "nationalityAsGiven": "Nepal (Sherpa)"
+      }
+     ],
+     "leader": null,
+     "style": null,
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "GAN Francisco (Curro) E Catalan 15. 05. 1992 S Pillar - SE Ridge"
+    }
+   ],
+   "repeats": "8000ers.com route statistics to 2010: 28 ascents (1981, 1983, 1988 and 1989 South Korean parties, 1992 Spanish, 1996, 2000 Danish/Nepali) - the most repeated non-standard line on the mountain in that list.",
+   "status": "climbed",
+   "notable": [
+    "23 May 1996: Göran Kropp (Sweden) and Ang Rita summited by this variation per 8000ers.com."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "21.10.1981 1 b S Col Couloir - S Pillar - SE Ridge 28 Christopher M. (Kris) Kopczynski (USA) and Sungdare (Nepalese Sherpa)"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "KROPP Göran SWE 23. 05. 1996 S Pillar - SE Ridge"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "GRANLIEN Mads DK 20. 05. 2000 S Pillar - SE Ridge"
+    }
+   ]
+  },
+  {
+   "id": "southwest-pillar-soviet-1982",
+   "name": "Southwest Face pillar / rib to the West Ridge (1982 Soviet route)",
+   "alsoKnownAs": [
+    "SW Face rib - W Ridge (8000ers.com route 9a)",
+    "SW Pillar",
+    "Russian Buttress - 1982 Soviet"
+   ],
+   "side": "Southwest Face, left of the central gully, joining the West Ridge; Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A line on the Southwest Face to the left of the Central Gully, following a rib or pillar to reach the West Ridge and the summit. Wikipedia says it 'was recognized as technically the hardest route yet climbed on Everest'.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1982-05-04",
+    "season": "spring (pre-monsoon)",
+    "team": "first acknowledged Soviet expedition",
+    "people": [
+     {
+      "name": "Vladimir (Volodya) Balyberdin",
+      "nationalityAsGiven": "Russia"
+     },
+     {
+      "name": "Eduard Myslovsky",
+      "nationalityAsGiven": "Russia"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "04.05.1982 9 a SW Face rib - W Ridge 11 Vladimir (Volodya) Balyberdin and Eduard Myslovsky (Russia)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 11 ascents, all by the 1982 expedition between 4 and 9 May 1982. No repeat found in fetched sources.",
+   "status": "climbed",
+   "notable": [
+    "Wikipedia's timeline says 'Serhii Bershov and Mykhailo Turkevych made the first night ascent of Mount Everest on May 4, 1982' (8000ers.com spells the first name 'Sergei Bershov', nationality UKR).",
+    "Eleven climbers reached the summit by the new route (Wikipedia timeline)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "04.05.1982 9 a SW Face rib - W Ridge 11 Vladimir (Volodya) Balyberdin and Eduard Myslovsky (Russia)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "The first acknowledged Soviet expedition climbed a new route on the Southwest Face to the left of the Central Gully. Eleven climbers reached the summit, and the route was recognized as technically the hardest route yet climbed on Everest."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "BERSHOV Sergei UKR 04. 05. 1982 SW Pillar"
+    },
+    {
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "Serhii Bershov and Mykhailo Turkevych</mark> made the first night ascent of Mount Everest on May 4, 1982."
+    }
+   ]
+  },
+  {
+   "id": "east-face-american-buttress",
+   "name": "Kangshung (East) Face - American Buttress to the Southeast Ridge",
+   "alsoKnownAs": [
+    "E Face - SE Ridge (8000ers.com route 10a)",
+    "American Buttress - 1983 American",
+    "Kangshung Face"
+   ],
+   "side": "Kangshung (East) Face from the Kangshung Glacier, Tibet (China) side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "Up the steep rock buttresses at the base of the 3,350 m Kangshung Face and the hanging glaciers above to the Southeast Ridge. Wikipedia notes that the crux is near the bottom, which makes retreat harder, and that hanging glaciers and snow slopes carry a large avalanche risk; it is the most remote face with the longest approach.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1983-10-08",
+    "season": "autumn (post-monsoon)",
+    "team": "American expedition led by James D. Morrissey",
+    "people": [
+     {
+      "name": "Carlos P. R. Buhler",
+      "nationalityAsGiven": "USA"
+     },
+     {
+      "name": "Kim A. Momb",
+      "nationalityAsGiven": "USA"
+     },
+     {
+      "name": "Louis F. (Lou) Reichardt",
+      "nationalityAsGiven": "USA"
+     }
+    ],
+    "leader": "James D. Morrissey",
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "08.10.1983 10 a E Face - SE Ridge 6 Carlos P. R. Buhler, Kim A. Momb and Louis F. (Lou) Reichardt (USA)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 6 ascents (3 on 8 October and 3 on 9 October 1983, same expedition). Arnette (Himalayan Database, to December 2026): 'E Face' all lines 12 summits, 0 deaths, last attempt 1999; 'The Kangshung Face has seen the fewest attempts and even fewer summits.'",
+   "status": "climbed",
+   "notable": [
+    "1981: American attempt led by Richard Blum and Louis Reichardt stopped at around 7000 m because of avalanche danger (Wikipedia).",
+    "9 October 1983: George Lowe, Dan Reid and Jay Cassell summited the day after the first party (Wikipedia).",
+    "Mallory on the face in 1921: 'Other men, less wise, might attempt this way if they would, but, emphatically, it was not for us.' (quoted in Wikipedia)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "08.10.1983 10 a E Face - SE Ridge 6 Carlos P. R. Buhler, Kim A. Momb and Louis F. (Lou) Reichardt (USA)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangshung_Face",
+     "quote": "The first successful ascent of the Kangshung Face was made in 1983 by an American expedition led by James D. Morrissey. After five and a half weeks of effort, Kim Momb, Carlos Buhler, and Louis Reichardt summited on 8 October 1983. George Lowe, Dan Reid and Jay Cassell summited the next day."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangshung_Face",
+     "quote": "Since the crux of the route is near the bottom, retreat is more difficult, making the climb more committing; the relative isolation of the face and probable lack of other climbers also add to the commitment factor."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangshung_Face",
+     "quote": "A 1981 American attempt led by Richard Blum and Louis Reichardt, including Edmund Hillary, George Lowe, John Roskelley and Kim Momb made progress on the steep rock buttresses, but aborted at around 7000 meters due to high avalanche danger."
+    }
+   ]
+  },
+  {
+   "id": "north-face-great-couloir-white-limbo",
+   "name": "North Face - Great (Norton) Couloir direct: 'White Limbo'",
+   "alsoKnownAs": [
+    "N Face (Norton Couloir) (8000ers.com route 11a)",
+    "The Great Couloir aka Norton Couloir (White Limbo) - 1984 Australian"
+   ],
+   "side": "North Face from the main Rongbuk Glacier, Tibet (China) side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "From the main Rongbuk Glacier directly onto the North Face, with a third camp at the entrance to the Great (Norton) Couloir at 7,500 m and a top camp at 8,150 m, then the couloir to the summit. Wikipedia describes the couloir as a steep gully east of the summit pyramid reaching to within 150 m of the top.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1984-10-03",
+    "season": "autumn (post-monsoon)",
+    "team": "Australian expedition",
+    "people": [
+     {
+      "name": "Timothy J. Macartney-Snape",
+      "nationalityAsGiven": "Australia"
+     },
+     {
+      "name": "Gregory (Greg) Mortimer",
+      "nationalityAsGiven": "Australia"
+     }
+    ],
+    "leader": null,
+    "style": "without supplementary oxygen",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "03.10.1984 11 a N Face (Norton Couloir) 2 Timothy J. Macartney-Snape and Gregory (Greg) Mortimer (Australia)",
+    "note": "Date conflict: 3 October 1984 (8000ers.com route table and ascent list) versus 2 October 1984 (Wikipedia, Norton Couloir). See disputes."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "2001-05",
+     "season": "spring - snowboard descent of the Norton Couloir (ascent by the standard north route)",
+     "team": null,
+     "people": [
+      {
+       "name": "Marco Siffredi",
+       "nationalityAsGiven": "France"
+      }
+     ],
+     "leader": null,
+     "style": "snowboard descent",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Norton_Couloir",
+     "quote": "In 2001, French snowboarder Marco Siffredi succeeded in the first snowboard descent of Everest by using the Norton Couloir."
+    }
+   ],
+   "repeats": "8000ers.com route statistics to 2010: 2 ascents (the first-ascent pair), both without oxygen.",
+   "status": "climbed",
+   "notable": [
+    "Date conflict: 3 October 1984 (8000ers.com, Wikipedia timeline) versus 2 October (Wikipedia, Norton Couloir).",
+    "First Australian ascent of Everest; Lincoln Hall stopped at the top camp and Andrew Henderson turned back just short of the summit (Wikipedia timeline).",
+    "2006: Tormod Granheim skied the Norton Couloir with supplemental oxygen; the descent included a forced rappel and Tomas Olsson died during it (ExplorersWeb)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "03.10.1984 11 a N Face (Norton Couloir) 2 Timothy J. Macartney-Snape and Gregory (Greg) Mortimer (Australia)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Norton_Couloir",
+     "quote": "In 1984 an Australian expedition succeeded in climbing a new route. From the main branch of the Rongbuk Glacier they went directly onto the north face and established their third high-altitude camp at the entrance of the couloir at 7,500 metres. From another camp at 8,150 m Tim Macartney-Snape and Greg Mortimer reached the summit on 2 October without bottled oxygen, the first Australians to reach the top of Everest."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "Tim Macartney-Snape and Greg Mortimer become first the Australians to reach summit, climbing new route up the Great Couloir on the North Face – 'White Limbo'. Lincoln Hall stops at top camp. Andrew Henderson turns back just short of the summit."
+    },
+    {
+     "url": "https://explorersweb.com/the-holy-grail-of-everest-skiing-a-pure-ascent-a-continuous-descent/",
+     "quote": "Granheim thus achieved the first ski descent of the North Face via the Norton Couloir with the use of supplemental oxygen. However, the descent was incomplete because of the forced rappel and the tragedy that cut the expedition short."
+    }
+   ]
+  },
+  {
+   "id": "south-pillar-crest-czechoslovak-1984",
+   "name": "South Pillar crest to the Southeast Ridge (1984 Czechoslovak variation)",
+   "alsoKnownAs": [
+    "S Pillar (crest) to SE Ridge (8000ers.com route 7b)"
+   ],
+   "side": "South Pillar, Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "8000ers.com lists this as variant 'b' of the South Pillar: the crest of the pillar to the Southeast Ridge. Wikipedia calls it 'a new route variant over the South Pillar'; no fetched source gives pitch detail.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1984-10-15",
+    "season": "autumn (post-monsoon)",
+    "team": "Czechoslovak expedition",
+    "people": [
+     {
+      "name": "Jozef (Juzek) Psotka",
+      "nationalityAsGiven": "Slovakia"
+     },
+     {
+      "name": "Zoltan Demján",
+      "nationalityAsGiven": "Slovakia"
+     },
+     {
+      "name": "Ang Rita",
+      "nationalityAsGiven": "Nepalese Sherpa"
+     }
+    ],
+    "leader": null,
+    "style": "without supplementary oxygen",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "15.10.1984 7 b S Pillar (crest) to SE Ridge 3 Jozef (Juzek) Psotka (†), Zoltan Demján (Slovakia) and Ang Rita (Nepalese Sherpa)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 3 ascents (the first-ascent party).",
+   "status": "climbed",
+   "notable": [
+    "Jozef Psotka died on the descent (Wikipedia timeline; marked † by 8000ers.com)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "15.10.1984 7 b S Pillar (crest) to SE Ridge 3 Jozef (Juzek) Psotka (†), Zoltan Demján (Slovakia) and Ang Rita (Nepalese Sherpa)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "October 15 – First Slovak & Czechoslovak ascent. Zoltán Demján and Jozef Psotka summited without supplemental oxygen, climbing a new route variant over the South Pillar. Psotka died on the descent."
+    }
+   ]
+  },
+  {
+   "id": "north-col-north-face-norton-couloir-american-1984",
+   "name": "North Col - North Face - Norton (Great) Couloir (1984 American)",
+   "alsoKnownAs": [
+    "N Col - N Face (Norton Couloir) (8000ers.com route 12a)",
+    "American Direct - 1984 American (Arnette)"
+   ],
+   "side": "North Col and North Face, Tibet (China) side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "8000ers.com lists a separate line from the North Col across the North Face into the Norton (Great) Couloir, climbed to the summit in October 1984. No fetched source describes it further; the American Alpine Journal report was located but could not be opened.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1984-10-20",
+    "season": "autumn (post-monsoon)",
+    "team": "American expedition",
+    "people": [
+     {
+      "name": "Philip (Phil) Ershler",
+      "nationalityAsGiven": "USA"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "20.10.1984 12 a N Col - N Face (Norton Couloir) 1 Philip (Phil) Ershler (USA)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 1 ascent.",
+   "status": "climbed",
+   "notable": [
+    "Wikipedia timeline: 'Phil Ershler became the first American to summit Everest's North Face.'"
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "20.10.1984 12 a N Col - N Face (Norton Couloir) 1 Philip (Phil) Ershler (USA)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "October 20 – Phil Ershler became the first American to summit Everest's North Face."
+    }
+   ]
+  },
+  {
+   "id": "west-ridge-from-tibet-hornbein-couloir",
+   "name": "West Shoulder / West Ridge from the Rongbuk (Tibet) side - Hornbein Couloir",
+   "alsoKnownAs": [
+    "W Ridge - Hornbein Couloir (from Tibet) (8000ers.com route 13a)",
+    "Canadian Variation - 1986 Canadian",
+    "Khumbutse-W Ridge-N Face (Hornbein Couloir) (1989 Polish variation)"
+   ],
+   "side": "West Shoulder from the Rongbuk Glacier (Tibet), West Ridge and Hornbein Couloir",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A route gaining the West Shoulder from the Rongbuk Glacier on the Tibetan side, following the West Ridge and finishing up the Hornbein Couloir. Wikipedia calls the 1986 line 'a new west shoulder route from the Rongbuk Glacier'; the 1989 Polish party climbed the west ridge and the Hornbein Couloir on what Wikipedia calls 'a difficult new variation' (labelled 'Khumbutse-W Ridge-N Face (Hornbein Couloir)' in Arnette's Himalayan Database table).",
+   "grade": null,
+   "firstAscent": {
+    "date": "1986-05-20",
+    "season": "spring (pre-monsoon)",
+    "team": "Canadian expedition",
+    "people": [
+     {
+      "name": "Sharon Wood",
+      "nationalityAsGiven": "Canada"
+     },
+     {
+      "name": "Dwayne Congdon",
+      "nationalityAsGiven": "Canada"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "20.05.1986 13 a W Ridge - Hornbein Couloir (from Tibet) 4 Sharon Wood (f) and Dwayne Congdon (Canada)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "1989-05-24",
+     "season": "spring - 1989 Polish variation via Khumbutse / Lho La",
+     "team": "Polish-backed international expedition",
+     "people": [
+      {
+       "name": "Eugeniusz Chrobak",
+       "nationalityAsGiven": "Poland"
+      },
+      {
+       "name": "Andrzej Marciniak",
+       "nationalityAsGiven": "Poland"
+      }
+     ],
+     "leader": "Eugeniusz Chrobak",
+     "style": null,
+     "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest",
+     "quote": "On 24 May, Chrobak and Andrzej Marciniak, starting from camp V at 8200 m, overcame the ridge and reached the summit."
+    }
+   ],
+   "repeats": "8000ers.com route statistics to 2010: 4 ascents (2 in 1986, 2 in 1989). Arnette lists the 1989 line separately: 'Khumbutse-W Ridge-N Face (Hornbein Couloir)' 2 summits, 1 death, last attempt 1989.",
+   "status": "climbed",
+   "notable": [
+    "Sharon Wood became the first North American woman to summit Everest (Wikipedia).",
+    "May 1989: after the summit an avalanche from Khumbutse near the Lho La killed four of the Polish team and the leader died of his injuries the next day; Andrzej Marciniak was rescued (Wikipedia Mount Everest gives 27 May; Wikipedia Hornbein Couloir gives 26 May)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "20.05.1986 13 a W Ridge - Hornbein Couloir (from Tibet) 4 Sharon Wood (f) and Dwayne Congdon (Canada)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Hornbein_Couloir",
+     "quote": "20 May 1986: Canadians Sharon Wood and Dwayne Congdon climbed a new west shoulder route from the Rongbuk Glacier and continued to the summit via the Hornbein Couloir."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Mount_Everest",
+     "quote": "But on 27 May, during an avalanche from the side of Khumbutse near the Lho La pass, four climbers were killed: Mirosław Dąsal, Mirosław Gardzielewski, Zygmunt Andrzej Heinrich and Wacław Otręba. The following day, due to his injuries, Chrobak died."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Hornbein_Couloir",
+     "quote": "24 May 1989: Polish climber Andrzej Marciniak, in an expedition led by Eugeniusz Chrobak, climbed the west ridge and the Hornbein Couloir; five members of that expedition including the leader died in an avalanche on May 26 above the Lho La."
+    }
+   ]
+  },
+  {
+   "id": "east-face-south-col-neverest-buttress",
+   "name": "Kangshung (East) Face - South Buttress to the South Col ('Neverest Buttress')",
+   "alsoKnownAs": [
+    "E Face - S Col - SE Ridge (8000ers.com route 14a)",
+    "East Face-S Col: Neverest Buttress - 1988 International",
+    "Neverest spur"
+   ],
+   "side": "Kangshung (East) Face to the South Col, Tibet (China) side; finish by the Southeast Ridge",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A route up the South Buttress of the Kangshung Face to the South Col, finishing to the summit by the standard Southeast Ridge. The 1988 party of four climbed it without oxygen and without high-altitude porters.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1988-05-12",
+    "season": "spring (pre-monsoon)",
+    "team": "American/British expedition (leader Robert Anderson)",
+    "people": [
+     {
+      "name": "Stephen M. W. Venables",
+      "nationalityAsGiven": "UK"
+     }
+    ],
+    "leader": "Robert Anderson",
+    "style": "no oxygen, no high-altitude porters; summit reached alone",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "12.05.1988 14 a E Face - S Col - SE Ridge 7 Stephen M. W. Venables (UK)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 7 ascents (1 in 1988; 3 Chilean on 15 May 1992; 3 Indian on 28 May 1999).",
+   "status": "climbed",
+   "notable": [
+    "Ed Webster and Robert Anderson reached the South Summit; Paul Teare reached the South Col (Wikipedia).",
+    "15 May 1992: second ascent by a Chilean expedition led by Rodrigo Jordan (Wikipedia).",
+    "Kushang Sherpa is listed by Wikipedia as first to summit by three different routes (South Col, North Face and Kangshung Face), 1993-2003."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "12.05.1988 14 a E Face - S Col - SE Ridge 7 Stephen M. W. Venables (UK)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangshung_Face",
+     "quote": "In 1988, an American/British expedition climbed a new route up the South Buttress on the face to reach the South Col, with a finish to the summit via the standard Southeast Ridge; Stephen Venables became the first Briton to summit without the use of bottled oxygen."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "All three, with Paul Teare, had climbed a new route up the Kangshung Face to the South Col, with no oxygen and no high altitude porters."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangshung_Face",
+     "quote": "In 1992 a Chilean expedition successfully climbed this route being the second expedition to do it. The climbers who reached the summit were Rodrigo Jordan, Cristian Garcia-Huidobro and Juan Sebastian Montes."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "PRAKASH Amar IND 28. 05. 1999 E Face - S Col - SE Ridge"
+    }
+   ]
+  },
+  {
+   "id": "north-face-east-part-to-norton-couloir-1991",
+   "name": "North Face, eastern part, to the Norton Couloir (1991 Italian-Czech)",
+   "alsoKnownAs": [
+    "N Face (E Part to Norton Couloir) (8000ers.com route 15a)"
+   ],
+   "side": "North Face, Tibet (China) side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "8000ers.com lists a separate line on the eastern part of the North Face joining the Norton Couloir, climbed once in May 1991 without supplementary oxygen. No fetched source describes the line.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1991-05-17",
+    "season": "spring (pre-monsoon)",
+    "team": null,
+    "people": [
+     {
+      "name": "Battistino (Battista) Bonali",
+      "nationalityAsGiven": "Italy"
+     },
+     {
+      "name": "Leopold Sulovsky",
+      "nationalityAsGiven": "Czech Republic"
+     }
+    ],
+    "leader": null,
+    "style": "without supplementary oxygen (listed in 8000ers.com no-oxygen route table)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "17.05.1991 15 a N Face (E Part to Norton Couloir) 2 Battistino (Battista) Bonali (Italy) and Leopold Sulovsky (Czech Republic)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 2 ascents (the first-ascent pair).",
+   "status": "climbed",
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "17.05.1991 15 a N Face (E Part to Norton Couloir) 2 Battistino (Battista) Bonali (Italy) and Leopold Sulovsky (Czech Republic)"
+    }
+   ]
+  },
+  {
+   "id": "northeast-ridge-integral",
+   "name": "Complete (integral) Northeast Ridge",
+   "alsoKnownAs": [
+    "NE Ridge Integral (8000ers.com route 16a)",
+    "Integral N.E. Ridge - 1995 Japanese",
+    "full Northeast Ridge",
+    "East-Northeast Ridge"
+   ],
+   "side": "Full Northeast Ridge from its foot, over the Pinnacles, Tibet (China) side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The whole Northeast Ridge from low down, over three pinnacles between about 7,925 m and 8,382 m, to the point where the normal north route joins the ridge, then on to the summit. Arnette calls the Pinnacles 'highly technical and challenging': the 1995 team needed three days and 1,250 m of rope there.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1995-05-11",
+    "season": "spring (pre-monsoon)",
+    "team": "Nihon University expedition (Japan)",
+    "people": [
+     {
+      "name": "Kiyoshi Furuno",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Shigeki Imoto",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Dawa Tshering",
+      "nationalityAsGiven": "Nepalese Sherpa"
+     },
+     {
+      "name": "Lhakpa Nuru",
+      "nationalityAsGiven": "Nepalese Sherpa"
+     },
+     {
+      "name": "Nima Dorje",
+      "nationalityAsGiven": "Nepalese Sherpa"
+     },
+     {
+      "name": "Pasang Kami",
+      "nationalityAsGiven": "Nepalese Sherpa"
+     }
+    ],
+    "leader": "Tadao Kanzaki (per ExplorersWeb)",
+    "style": "fixed ropes across nearly the entire route, supplemental oxygen, 35 Sherpa porters in support; descended by the same route (ExplorersWeb)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "11.05.1995 16 a NE Ridge Integral 6 Kiyoshi Furuno, Shigeki Imoto (Japan), Dawa Tshering II, Lhakpa Nuru I, Nima Dorje I and Pasang Kami I (Nepalese Sherpas)",
+    "alsoSupportedBy": [
+     {
+      "sourceUrl": "https://explorersweb.com/looking-back-the-disappearance-of-pete-boardman-and-joe-tasker-on-everest-in-1982/",
+      "quote": "The entire East-Northeast Ridge route was finally climbed to the summit in 1995 (and descended by the same route) by members of the Nihon University expedition from Japan led by Tadao Kanzaki, supported by 35 Sherpa porters. This expedition fixed ropes across nearly the entire route and used supplemental oxygen."
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 6 ascents (the first-ascent party).",
+   "status": "climbed",
+   "notable": [
+    "1982: first attempt on the full ridge by a four-climber British team led by Chris Bonington; Peter Boardman and Joe Tasker disappeared near the Pinnacles on 17 May 1982 (Wikipedia timeline; ExplorersWeb).",
+    "1992: Boardman's body was found by Kazakh climbers at about 8,200 m near the second pinnacle (ExplorersWeb).",
+    "Wikipedia timeline calls it 'the last remaining unclimbed route' at the time of the 1995 ascent."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "11.05.1995 16 a NE Ridge Integral 6 Kiyoshi Furuno, Shigeki Imoto (Japan), Dawa Tshering II, Lhakpa Nuru I, Nima Dorje I and Pasang Kami I (Nepalese Sherpas)"
+    },
+    {
+     "url": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "A Japanese team made the first ascent of the true Northeast Ridge in 1995. One section of that route, called the Pinnacles, is highly technical and challenging. Navigating this section took them three days and 1,250 meters of rope."
+    },
+    {
+     "url": "https://explorersweb.com/looking-back-the-disappearance-of-pete-boardman-and-joe-tasker-on-everest-in-1982/",
+     "quote": "In mountaineering literature, their 1982 route is often referred to as the “full Northeast Ridge” route that includes three difficult pinnacles. This long, difficult line has its toughest challenges near the end, between 7,925m and 8,382m, where the ridge joins the North Ridge (the route taken by the pre-war expeditions and the successful Chinese expeditions of I960 and 1975)."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "A small British expedition led by Bonington made the first attempt to climb the full length of the northeast ridge (the Chinese route gained the ridge at a high point via the north face). The summit was not reached, and Peter Boardman and Joe Tasker disappeared while making a final attempt to climb the Three Pinnacles at over 8000&nbsp;m."
+    },
+    {
+     "url": "https://explorersweb.com/looking-back-the-disappearance-of-pete-boardman-and-joe-tasker-on-everest-in-1982/",
+     "quote": "Boardman’s body was found ten years later, in the spring of 1992, by Kazakh climbers on the Northeast Ridge at approximately 8,200m, near the second pinnacle."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "Nihon University climbers Kiyoshi Furuno and Shigeki Imoto become the first to summit along the full Northeast Ridge, the last remaining unclimbed route."
+    }
+   ]
+  },
+  {
+   "id": "north-northeast-couloir-russian-1996",
+   "name": "North-Northeast Couloir (1996 Russian)",
+   "alsoKnownAs": [
+    "NNE Couloir (8000ers.com route 17a)",
+    "Russian Couloir (Arnette; year given there as 2004)"
+   ],
+   "side": "North-northeast side, Tibet (China)",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "8000ers.com lists a couloir on the north-northeast side climbed to the summit on 20 May 1996. No fetched source describes the pitches; the American Alpine Journal report was located but could not be opened.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1996-05-20",
+    "season": "spring (pre-monsoon)",
+    "team": "Russian expedition",
+    "people": [
+     {
+      "name": "Valeri Kokhanov",
+      "nationalityAsGiven": "Russia"
+     },
+     {
+      "name": "Piotr (Petr) Kuznetsov",
+      "nationalityAsGiven": "Russia"
+     },
+     {
+      "name": "Grigori Semikolenkov",
+      "nationalityAsGiven": "Russia"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "20.05.1996 17 a NNE Couloir 3 Valeri Kokhanov, Piotr (Petr) Kuznetsov and Grigori Semikolenkov (Russia)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 3 ascents (the first-ascent party).",
+   "status": "climbed",
+   "notable": [
+    "Arnette's route key labels 'Russian Couloir - 2004 Russian' and 'Russian Direct - 2004 Russian' separately; 8000ers.com dates the NNE Couloir to 1996 and the Central North Face route to 2004."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "20.05.1996 17 a NNE Couloir 3 Valeri Kokhanov, Piotr (Petr) Kuznetsov and Grigori Semikolenkov (Russia)"
+    },
+    {
+     "url": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "(L) Russian Couloir – 2004 Russian"
+    }
+   ]
+  },
+  {
+   "id": "central-north-face-russian-2004",
+   "name": "Central North Face to the Northeast Ridge (2004 Russian route)",
+   "alsoKnownAs": [
+    "Central N Face - NE ridge (8000ers.com route 18a)",
+    "Russian Direct - 2004 Russian"
+   ],
+   "side": "Centre of the North Face, Tibet (China) side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A line up the central North Face finishing by the Northeast Ridge, climbed by a 13-man Russian expedition whose members summited between late May and 1 June 2004. No fetched source describes the pitches; the American Alpine Journal reports were located but could not be opened.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2004-05-30",
+    "season": "spring (pre-monsoon)",
+    "team": "13-man Russian expedition led by Victor Kozlov",
+    "people": [
+     {
+      "name": "Andrei Mariev",
+      "nationalityAsGiven": "Russia"
+     },
+     {
+      "name": "Pavel Shabalin",
+      "nationalityAsGiven": "Russia"
+     },
+     {
+      "name": "Ilyas Tukhvatullin",
+      "nationalityAsGiven": "Uzbekistan"
+     }
+    ],
+    "leader": "Victor Kozlov",
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "30.05.2004 18 a Central N Face - NE ridge 8 Andrei Mariev, Pavel Shabalin (Russia) and Ilyas Tukhvatullin (Uzbekistan)",
+    "note": "8000ers.com dates the first summit party to 30 May 2004; Wikipedia says members summited 'between May 29 and June 1, 2004'. See disputes."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 8 ascents, all by the 2004 expedition (30 May - 1 June 2004). Arnette (Himalayan Database): 'N Face' all lines 24 summits, 0 deaths, last attempt 2004.",
+   "status": "climbed",
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "30.05.2004 18 a Central N Face - NE ridge 8 Andrei Mariev, Pavel Shabalin (Russia) and Ilyas Tukhvatullin (Uzbekistan)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "A 13-man Russian expedition led by {{Interlanguage link|Victor Kozlov|ru|3=Козлов, Виктор Владимирович}} climbed Everest via the North Face, team members summited between May 29 and June 1, 2004."
+    }
+   ]
+  },
+  {
+   "id": "southwest-face-korean-park-2009",
+   "name": "Southwest Face, left part: Park's Korean Route",
+   "alsoKnownAs": [
+    "SW Face (left part) (8000ers.com route 19a)",
+    "SW Face (new line)",
+    "Korean (Park) - 2009 South Korean Team"
+   ],
+   "side": "Left part of the Southwest Face, Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A new line on the left part of the Southwest Face, climbed in May 2009. Arnette describes it as the last successful new route on Everest; no fetched source describes the pitches.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2009-05-20",
+    "season": "spring (pre-monsoon)",
+    "team": "South Korean expedition",
+    "people": [
+     {
+      "name": "Park Young-Seok",
+      "nationalityAsGiven": "South Korea"
+     },
+     {
+      "name": "Jin Jae-Chang",
+      "nationalityAsGiven": "South Korea"
+     },
+     {
+      "name": "Kang Ki-Seok",
+      "nationalityAsGiven": "South Korea"
+     },
+     {
+      "name": "Shin Dong-Min",
+      "nationalityAsGiven": "South Korea"
+     }
+    ],
+    "leader": "Park Young-Seok",
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "20.05.2009 19 a SW Face (left part) 4 Park Young-Seok, Jin Jae-Chang, Kang Ki-Seok and Shin Dong-Min (South Korea)"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route statistics to 2010: 4 ascents (the first-ascent party). No repeat found in fetched sources.",
+   "status": "climbed",
+   "notable": [
+    "The last successful new route on Everest was completed in 2009, when a Korean team climbed the Southwest Face. Since then, attempts have been rare. (Arnette)"
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "20.05.2009 19 a SW Face (left part) 4 Park Young-Seok, Jin Jae-Chang, Kang Ki-Seok and Shin Dong-Min (South Korea)"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "On May 20, Korean climbers Park Young-seok, Jin Jae-chang, Kang Ki-seok and Shin Dong-min reached the summit of Everest via a new route on the Southwest face (Park's Korean Route)"
+    },
+    {
+     "url": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "The last successful new route on Everest was completed in 2009, when a Korean team climbed the Southwest Face. Since then, attempts have been rare."
+    }
+   ]
+  },
+  {
+   "id": "fantasy-ridge-east-ridge",
+   "name": "East Ridge ('Fantasy Ridge')",
+   "alsoKnownAs": [
+    "Fantasy Ridge",
+    "East Ridge"
+   ],
+   "side": "Kangshung (East) side, Tibet (China)",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A ridge line on the Kangshung side that has not been climbed. Arnette calls it extremely dangerous and avalanche-prone; ExplorersWeb's route map marks it as 'a never-climbed variation'.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted-only",
+   "notable": [
+    "2006: Dave Watson and team attempted it (Arnette)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "One route remains unclimbed: the East Ridge, also known as Fantasy Ridge. This extremely dangerous, avalanche-prone area has been deemed unclimbable in years with little snowfall, as Dave Watson and the team on the Fantasy Ridge showed in 2006."
+    },
+    {
+     "url": "https://explorersweb.com/new-routes-partial-new-routes-variations/",
+     "quote": "The yellow line is the Neverest spur, the black line is the American spur, and in red is a never-climbed variation: the Fantasy ridge."
+    }
+   ]
+  },
+  {
+   "id": "northeast-face-direct-couloir-2019-attempt",
+   "name": "Northeast (North-Northeast) Face direct couloir - 2019 attempt",
+   "alsoKnownAs": [
+    "Everest, North-Northeast Face, New Line to North Ridge (No Summit) (AAJ title, article not opened)"
+   ],
+   "side": "Northeast Face, Tibet (China) side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A direct couloir line of 6,551 feet on the Northeast Face attempted in 2019 by a two-man team, who stopped without reaching the summit.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted-only",
+   "notable": [
+    "Stopped 'citing deteriorating conditions, accumulated fatigue, and tactical limitations' (Arnette)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "In 2019, Cory Richards and Esteban “Topo” Mena made a bold attempt on a 6,551-foot direct couloir line on Everest’s Northeast Face from the Tibet side but stopped citing deteriorating conditions, accumulated fatigue, and tactical limitations."
+    }
+   ]
+  }
+ ],
+ "seasons": {
+  "usualSeasons": [
+   {
+    "season": "spring (pre-monsoon)",
+    "months": "April-May (most summit attempts in May)",
+    "note": "Main season on both sides.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest",
+    "quote": "Most attempts are made during May, before the summer monsoon season. As the monsoon season approaches, the jet stream shifts northward, thereby reducing the average wind speeds high on the mountain."
+   },
+   {
+    "season": "autumn (post-monsoon)",
+    "months": "September-October",
+    "note": "Less used; more new snow and less stable weather. Arnette's 2026 statistics header reads 'Spring 2026 (no Autumn climbs)'; ExplorersWeb reported a Russian attempt on the mountain in October 2026.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest",
+    "quote": "While attempts are sometimes made in September and October, after the monsoons, when the jet stream is again temporarily pushed northward, the additional snow deposited by the monsoons and the less stable weather patterns at the monsoons' tail end makes climbing extremely difficult."
+   },
+   {
+    "season": "autumn (post-monsoon) - history",
+    "months": "September-October",
+    "note": "First post-monsoon ascent 26 October 1973; in the 1980s autumn was more popular than spring according to Wikipedia.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest",
+    "quote": "During the 1980s, climbing in autumn was actually more popular than in spring."
+   },
+   {
+    "season": "summer (monsoon)",
+    "months": "June-August",
+    "note": "Rare. Sourced monsoon ascents: Messner solo 20 August 1980 (North Face), Catalan Northeast Ridge 28 August 1985, Loretan and Troillet 30 August 1986 (North Face).",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+    "quote": "30.08.1986 6 a N Face (Japanese & Hornbein Couloirs) 2 Erhard Loretan and Jean Troillet (Switzerland)"
+   },
+   {
+    "season": "winter",
+    "months": "December-February",
+    "note": "Not popular: cold, high winds, short days.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest",
+    "quote": "The mountain has also been climbed in the winter, but that is not popular because of the combination of cold high winds and shorter days."
+   }
+  ],
+  "winter": "First winter ascent 17 February 1980 by Leszek Cichy and Krzysztof Wielicki (Polish expedition led by Andrzej Zawada), South Col route, with supplemental oxygen; it was also the first winter ascent of any 8000 m peak. Later winter summits, all in December: Yasuo Kato alone from the South Summit on 27 December 1982 (he and Toshiaki Kobayashi did not return from the descent); Takashi Ozaki, Noboru Yamada, Kazunari Murakami and Nawang Yonden on 16 December 1983; Heo Young-Ho and Ang Rita on 22 December 1987 (Ang Rita without oxygen, the only winter no-oxygen ascent); and six Japanese climbers on the Southwest Face on 18, 20 and 22 December 1993 - the last winter ascents. ExplorersWeb counts 15 winter summiters from 34 expeditions and seven deaths on winter expeditions; Arnette says 14 individuals. No winter ascent of any north-side route or of the West Ridge was found. Sources: https://explorersweb.com/the-climbing-history-of-winter-everest/ ; https://www.8000ers.com/cms/download.html?func=startdown&id=152 ; https://www.alanarnette.com/2026/12/25/winter-himalayan-climbing-jost-turns-back/",
+  "notes": [
+   "Winter-definition dispute: Reinhold Messner for a time did not accept the February 1980 ascent as a winter climb because Nepal had set 31 January as the end of the winter season; Nepal's Ministry of Tourism later issued a certificate validating it (ExplorersWeb).",
+   "All winter summits after 1980 were made in December (8000ers.com ascent list).",
+   "Hristo Prodanov's 20 April 1984 summit is described as the first recorded ascent in April (ExplorersWeb).",
+   "Nepal side had no fixed ropes or ladders in the Khumbu Icefall in autumn 2026 (ExplorersWeb).",
+   "Arnette: average spring expedition length on either side is around 37 days."
+  ]
+ },
+ "notable": [
+  {
+   "date": "1922-06-07",
+   "kind": "accident",
+   "title": "First recorded climbing deaths on Everest",
+   "text": "Seven porters died in an avalanche below the North Col on the third attempt of the 1922 British expedition.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1922_British_Mount_Everest_expedition",
+   "quote": "On the third attempt, seven Nepalese porters died as the result of a group-induced avalanche. The expedition decided to return to the base and not attempt the summit again. The expedition marked the first reported climbing deaths on Everest."
+  },
+  {
+   "date": "1924-06",
+   "kind": "other",
+   "title": "Norton's altitude record; Mallory and Irvine disappear",
+   "text": "Edward Norton reached 8572.8 m without oxygen; George Mallory and Andrew Irvine disappeared on the third attempt. Whether they reached the summit is unresolved.",
+   "people": [
+    "Edward Norton",
+    "George Mallory",
+    "Andrew Irvine"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1924_British_Mount_Everest_expedition",
+   "quote": "After two summit attempts in which Edward Norton set a world altitude record of 8572.8 m,{{rp|11}} the mountaineers George Mallory and Andrew \"Sandy\" Irvine disappeared on the third attempt."
+  },
+  {
+   "date": "1953-05-29",
+   "kind": "first",
+   "title": "First ascent",
+   "text": "Hillary and Tenzing reached the summit at 11:30 a.m. by the South Col route.",
+   "people": [
+    "Edmund Hillary",
+    "Tenzing Norgay"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1953_British_Mount_Everest_expedition",
+   "quote": "The 1953 British Mount Everest expedition was the ninth mountaineering expedition to attempt the first ascent of Mount Everest, and the first confirmed to have succeeded when Tenzing Norgay and Edmund Hillary reached the summit on 29 May 1953 at 11:30&nbsp;a.m."
+  },
+  {
+   "date": "1960-05-25",
+   "kind": "first",
+   "title": "First ascent from the north (reported)",
+   "text": "Chinese expedition reached the summit at night by the North Col and Northeast Ridge; see disputes.",
+   "people": [
+    "Wang Fuzhou",
+    "Gonpo",
+    "Qu Yinhua"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1960_Chinese_Mount_Everest_expedition",
+   "quote": "The 1960 Chinese Mount Everest expedition was the first to successfully ascend Mount Everest via the North Ridge. Wang Fuzhou, Gonpo, and Qu Yinhua reached the summit at 4:20&nbsp;a.m. on 25 May. While the ascent to the summit is generally recognized, some Western professional climbers doubt the veracity of the Chinese claim."
+  },
+  {
+   "date": "1963-05-22",
+   "kind": "first",
+   "title": "First traverse; West Ridge and Hornbein Couloir",
+   "text": "Hornbein and Unsoeld climbed the West Ridge and North Face and descended the Southeast Ridge.",
+   "people": [
+    "Tom Hornbein",
+    "Willi Unsoeld"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1963_American_Mount_Everest_expedition",
+   "quote": "Worldwide, however, the mountaineering establishment and enthusiasts regarded the traverse via the West Ridge by the Americans Tom Hornbein and Willi Unsoeld as the greater achievement."
+  },
+  {
+   "date": "1970-04-05",
+   "kind": "accident",
+   "title": "Khumbu Icefall avalanche",
+   "text": "Six Sherpa porters working for the Japanese Everest Skiing Expedition were killed in the Khumbu Icefall.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1970_Mount_Everest_disaster",
+   "quote": "On 5 April 1970, an avalanche killed six Nepalese Sherpa porters on the Khumbu Icefall of Mount Everest."
+  },
+  {
+   "date": "1970-05-06",
+   "kind": "other",
+   "title": "Ski descent from the South Col",
+   "text": "Yuichiro Miura skied from about the South Col down the Lhotse Face, not from the summit.",
+   "people": [
+    "Yuichiro Miura"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "On May 6, Yuichiro Miura skied from the South Col of Everest."
+  },
+  {
+   "date": "1974-09-09",
+   "kind": "accident",
+   "title": "French West Ridge expedition avalanche",
+   "text": "Six people (the leader and five Sherpas) were killed when an avalanche hit Camps 1 and 2 below the West Shoulder.",
+   "people": [
+    "Gérard Devouassoux"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1974_French_Mount_Everest_expedition",
+   "quote": "On 9 September 1974, the West Ridge Direct on Mount Everest was attempted by a French expedition. It resulted in the deaths of six climbers in an avalanche on the way to the summit. These deaths took the total number of fatalities on the mountain to 36."
+  },
+  {
+   "date": "1975-05-16",
+   "kind": "first",
+   "title": "First ascent by a woman",
+   "text": "Junko Tabei reached the summit by the South Col route with Ang Tshering.",
+   "people": [
+    "Junko Tabei",
+    "Ang Tshering"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "On May 16, Junko Tabei of Japan became the first woman on the summit."
+  },
+  {
+   "date": "1975-09-24",
+   "kind": "first",
+   "title": "First ascent of the Southwest Face",
+   "text": "Haston and Scott summited and survived a bivouac at the South Summit; Boardman and Pertemba followed on 26 September; Mick Burke did not return.",
+   "people": [
+    "Dougal Haston",
+    "Doug Scott",
+    "Peter Boardman",
+    "Pertemba",
+    "Mick Burke"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1975_British_Mount_Everest_Southwest_Face_expedition",
+   "quote": "Two teams then climbed to the South Summit and followed the Southeast Ridge to the main summit – Dougal Haston with Doug Scott on 24 September 1975, who at the South Summit made the highest ever bivouac for that time, and Peter Boardman with Pertemba two days later. It is thought that Mick Burke fell to his death shortly after he had also reached the top."
+  },
+  {
+   "date": "1978-05-08",
+   "kind": "first",
+   "title": "First ascent without supplementary oxygen",
+   "text": "Messner and Habeler by the Southeast Ridge.",
+   "people": [
+    "Reinhold Messner",
+    "Peter Habeler"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=154",
+   "quote": "1 1 08. 05. 1978 MESSNER Reinhold EUR It S Col - SE Ridge"
+  },
+  {
+   "date": "1979-10-03",
+   "kind": "accident",
+   "title": "Two deaths on the descent after a summit-day bivouac",
+   "text": "A party that summited on 2 October 1979 was benighted on the descent; three bivouacked at 8,400-8,500 m. Ray Genet died of exposure during the night and Hannelore Schmatz died at about 8,350 m on 3 October while continuing down.",
+   "people": [
+    "Hannelore Schmatz",
+    "Ray Genet"
+   ],
+   "sourceUrl": "https://explorersweb.com/looking-back-in-1979-the-first-woman-dies-on-everest/",
+   "quote": "Hannelore had sat down at about 8,350m, saying she could go no farther. Finally, she too died of exposure, exhaustion, and frostbite, thereby becoming the first woman to die on Everest.",
+   "alsoSupportedBy": [
+    {
+     "sourceUrl": "https://explorersweb.com/looking-back-in-1979-the-first-woman-dies-on-everest/",
+     "quote": "During the night, as a strong wind blew, a frostbitten, exhausted Genet died of exposure."
+    }
+   ]
+  },
+  {
+   "date": "1980-02-17",
+   "kind": "first",
+   "title": "First winter ascent of Everest and of any 8000 m peak",
+   "text": "Cichy and Wielicki, South Col route.",
+   "people": [
+    "Leszek Cichy",
+    "Krzysztof Wielicki"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-climbing-history-of-winter-everest/",
+   "quote": "Everest became the first 8,000m peak ascended in winter when Polish climbers Leszek Cichy and Krzysztof Wielicki topped out using supplemental oxygen on Feb. 17, 1980."
+  },
+  {
+   "date": "1980-08-20",
+   "kind": "first",
+   "title": "First solo ascent without oxygen",
+   "text": "Messner alone from a 6,500 m base, North Col - North Face.",
+   "people": [
+    "Reinhold Messner"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "August 20 – Reinhold Messner became the first to climb Everest solo and without oxygen tanks."
+  },
+  {
+   "date": "1982-05-17",
+   "kind": "accident",
+   "title": "Disappearance on the Northeast Ridge Pinnacles",
+   "text": "Peter Boardman and Joe Tasker were last seen at around 8,300 m at the foot of the second pinnacle.",
+   "people": [
+    "Peter Boardman",
+    "Joe Tasker"
+   ],
+   "sourceUrl": "https://explorersweb.com/looking-back-the-disappearance-of-pete-boardman-and-joe-tasker-on-everest-in-1982/",
+   "quote": "The team last saw Boardman and Tasker at the foot of the second pinnacle, at around 8,300m."
+  },
+  {
+   "date": "1982-12-27",
+   "kind": "accident",
+   "title": "Second winter ascent; climbers lost on descent",
+   "text": "Yasuo Kato summited alone from the South Summit, becoming the first to summit in three seasons; he and Toshiaki Kobayashi did not return.",
+   "people": [
+    "Yasuo Kato",
+    "Toshiaki Kobayashi"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "December 27 – Everest veteran Yasuo Kato made the second winter ascent and became the first climber to summit Everest in three different seasons. He climbed alone from the South Summit. On his descent, he and his climbing companion Toshiaki Kobayashi bivouacked below the south summit. They failed to return in bad weather."
+  },
+  {
+   "date": "1984-04-20",
+   "kind": "accident",
+   "title": "West Ridge Direct solo without oxygen; death on descent",
+   "text": "Hristo Prodanov summited alone without oxygen and died on the descent; his body was not found.",
+   "people": [
+    "Hristo Prodanov"
+   ],
+   "sourceUrl": "https://explorersweb.com/looking-back-a-tragic-1984-disappearance-on-everests-west-ridge/",
+   "quote": "Prodanov summited alone, without supplemental oxygen."
+  },
+  {
+   "date": "1984-05-09",
+   "kind": "rescue",
+   "title": "Indian expedition assists Bulgarian traverse party",
+   "text": "The Bulgarian West Ridge - Southeast Ridge traverse parties were given tents, oxygen, food and medicine by the Indian expedition during their descent.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/looking-back-a-tragic-1984-disappearance-on-everests-west-ridge/",
+   "quote": "Svetoslav Kolev of the Bulgarian Mountaineering Federation told the American Alpine Journal that this Everest traverse would have been impossible without the Indian expedition’s generous help, which included tents, oxygen, food, and medicine during the Bulgarian descent on the normal route."
+  },
+  {
+   "date": "1984-10-24",
+   "kind": "accident",
+   "title": "Two deaths during a body-recovery attempt on the Southeast Ridge",
+   "text": "Two members of a Nepalese police expedition fell to their deaths from 8,400 m while trying to recover the remains of a climber who died in 1979.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/looking-back-in-1979-the-first-woman-dies-on-everest/",
+   "quote": "fell to their deaths from 8,400m during the effort."
+  },
+  {
+   "date": "1986-08-30",
+   "kind": "record",
+   "title": "Alpine-style North Face in a single push",
+   "text": "Loretan and Troillet climbed the Japanese/Hornbein line without oxygen, ropes or tents and glissaded down.",
+   "people": [
+    "Erhard Loretan",
+    "Jean Troillet"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "Erhard Loretan and Jean Troillet climbed the North Face in a single push without oxygen, ropes, or tents in 42 hours, then glissaded down in under five hours."
+  },
+  {
+   "date": "1988-10-17",
+   "kind": "accident",
+   "title": "Four climbers lost after alpine-style Southwest Face ascent",
+   "text": "After Jozef Just's solo summit the four Slovak climbers disappeared in a storm on the descent.",
+   "people": [
+    "Jozef Just",
+    "Dušan Becík",
+    "Peter Božík",
+    "Jaroslav Jaško"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "After rejoining and their last radio contact with base camp they disappeared in a strong storm and their bodies had never been found."
+  },
+  {
+   "date": "1989-05",
+   "kind": "accident",
+   "title": "Lho La avalanche",
+   "text": "After the summit by Chrobak and Marciniak, an avalanche near the Lho La killed four team members; the leader died the next day; one survivor was rescued from the Tibetan side. Date of the avalanche differs between Wikipedia articles (26 or 27 May 1989); see disputes.",
+   "people": [
+    "Eugeniusz Chrobak",
+    "Andrzej Marciniak"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest",
+   "quote": "Marciniak, who was injured, was saved by a rescue expedition in which Artur Hajzer and New Zealanders Gary Ball and Rob Hall took part."
+  },
+  {
+   "date": "1996-05-10",
+   "kind": "accident",
+   "title": "1996 storm",
+   "text": "Eight climbers died on 10-11 May 1996 after being caught in a blizzard while descending, on both the South Col and north routes.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+   "quote": "On 10–11 May 1996, eight climbers were caught in a blizzard and died on Mount Everest while attempting to descend from the summit."
+  },
+  {
+   "date": "1996-05-24",
+   "kind": "record",
+   "title": "Fast no-oxygen ascent from the north and partial ski descent",
+   "text": "Hans Kammerlander, 16 h 45 min from Advanced Base Camp. Wikipedia's timeline gives 17 hours from base camp; see disputes.",
+   "people": [
+    "Hans Kammerlander"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-holy-grail-of-everest-skiing-a-pure-ascent-a-continuous-descent/",
+   "quote": "On May 24, 1996, Italian climber Hans Kammerlander achieved a major milestone by climbing Everest via the standard northern route (North Col – Northeast Ridge) in a record-breaking 16 hours and 45 minutes from Advanced Base Camp."
+  },
+  {
+   "date": "1999-05-01",
+   "kind": "other",
+   "title": "Mallory's body found",
+   "text": "Conrad Anker found George Mallory's body at 8,165 m on the north side.",
+   "people": [
+    "Conrad Anker",
+    "George Mallory"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "on 1 May, Conrad Anker discovered the body of George Mallory at 8,165&nbsp;m"
+  },
+  {
+   "date": "2000-10-07",
+   "kind": "first",
+   "title": "First continuous ski descent from the summit",
+   "text": "Davo Karničar skied from the summit to Base Camp on the south side without removing his skis.",
+   "people": [
+    "Davo Karničar"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-holy-grail-of-everest-skiing-a-pure-ascent-a-continuous-descent/",
+   "quote": "Over a grueling five-hour descent, Karnicar never removed his skis. He successfully navigated the Hillary Step and the treacherous Khumbu Icefall."
+  },
+  {
+   "date": "2001-05",
+   "kind": "first",
+   "title": "First snowboard descent",
+   "text": "Marco Siffredi descended by the Norton Couloir.",
+   "people": [
+    "Marco Siffredi"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Marco_Siffredi",
+   "quote": "Siffredi was the first to descend Mount Everest on a snowboard, completing this feat in 2001 via the Norton Couloir."
+  },
+  {
+   "date": "2002-09-08",
+   "kind": "accident",
+   "title": "Disappearance during Hornbein Couloir snowboard attempt",
+   "text": "Marco Siffredi disappeared after starting down towards the Hornbein Couloir from the summit.",
+   "people": [
+    "Marco Siffredi"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Marco_Siffredi",
+   "quote": "In 2002, after making his second Everest summit, he disappeared while attempting to descend the mountain by snowboarding down the Hornbein Couloir; his body has never been found."
+  },
+  {
+   "date": "2004",
+   "kind": "dispute",
+   "title": "Speed record claim revoked",
+   "text": "Pemba Dorje's claimed 8 h 10 min ascent was disputed and revoked by Nepal's Supreme Court in 2017.",
+   "people": [
+    "Pemba Dorje"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "In 2017, Pemba Dorje's record was officially revoked by the Supreme Court of Nepal, citing lack of evidence."
+  },
+  {
+   "date": "2005-05-14",
+   "kind": "other",
+   "title": "Helicopter landing on the summit",
+   "text": "A Eurocopter AS-350 B3 landed on the summit.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "On May 14, a Eurocopter AS-350 B3 helicopter flew and landed on the summit for the first time, repeating the feat the next day."
+  },
+  {
+   "date": "2006-05-26",
+   "kind": "rescue",
+   "title": "Climber found alive high on the north side",
+   "text": "Lincoln Hall was found alive the day after his team had assumed he had died; he was brought down and recovered.",
+   "people": [
+    "Lincoln Hall"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest",
+   "quote": "on 26 May Australian climber Lincoln Hall was found alive after being left. He was found by a party of four climbers who, giving up their own attempt, stayed with Hall and descended with him and 11 Sherpas sent up to carry him down."
+  },
+  {
+   "date": "2010",
+   "kind": "access",
+   "title": "Age limits on the Chinese side",
+   "text": "After a very young climber reached the summit in 2010, China set age limits for permits (no permits under 18 or over 60 per Wikipedia); Nepal sets a minimum age of 16.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "At the present time, China no longer grants permits to prospective climbers under 18 or over 60. Nepal sets the minimum age at 16 but has no maximum age."
+  },
+  {
+   "date": "2014",
+   "kind": "accident",
+   "title": "High annual death totals in 2014, 2015 and 2019",
+   "text": "Arnette (Himalayan Database figures): 17 deaths in 2014, 14 in 2015, 11 in 2019.",
+   "people": [],
+   "sourceUrl": "https://www.alanarnette.com/2026/12/12/everest-by-the-numbers-2027/",
+   "quote": "In 2014, 17 people died, followed by 14 in 2015, with both seasons heavily affected by natural disasters."
+  },
+  {
+   "date": "2014-04-18",
+   "kind": "accident",
+   "title": "Khumbu Icefall ice avalanche",
+   "text": "Sixteen climbing Sherpas were killed by an ice avalanche from seracs on the western spur.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/2014_Mount_Everest_ice_avalanche",
+   "quote": "On 18 April 2014, seracs on the western spur of Mount Everest failed, resulting in an ice avalanche that killed sixteen climbing Sherpas in the Khumbu Icefall."
+  },
+  {
+   "date": "2015-04-25",
+   "kind": "accident",
+   "title": "Earthquake avalanche at Base Camp",
+   "text": "An avalanche from Pumori triggered by the Nepal earthquake hit Base Camp; death toll differs between sources (see disputes). No summits were made in 2015.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/2015_Mount_Everest_avalanches",
+   "quote": "Tremors from the quake triggered an avalanche from Pumori into Base Camp on Mount Everest. At least 24 people were killed, surpassing the toll of an avalanche that occurred in 2014 as the deadliest disaster on the mountain."
+  },
+  {
+   "date": "2020",
+   "kind": "access",
+   "title": "Mountain closed in the pandemic",
+   "text": "Nepal suspended permits on 13 March 2020; China had already closed its side to foreigners.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "quote": "The Nepalese government announced on 13 March 2020 that it was suspending all climbing permits for Mount Everest and all other peaks in the country due to concern over the effects of the COVID-19 pandemic; the Chinese government had already closed its side of Everest."
+  },
+  {
+   "date": "2023",
+   "kind": "accident",
+   "title": "Highest annual death total",
+   "text": "Arnette records 18 deaths in 2023, the highest annual total.",
+   "people": [],
+   "sourceUrl": "https://www.alanarnette.com/2026/12/12/everest-by-the-numbers-2027/",
+   "quote": "In 2019, 11 climbers died, and in 2023, Everest recorded 18 fatalities, the highest annual total in the mountain’s history."
+  },
+  {
+   "date": "2024",
+   "kind": "accident",
+   "title": "Cornice collapse at the Hillary Step",
+   "text": "A cornice at the Hillary Step collapsed, killing two people (numbers only; event after 2022).",
+   "people": [],
+   "sourceUrl": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+   "quote": "However, in 2024, a cornice at the Step collapsed, killing two people, so speed is necessary"
+  },
+  {
+   "date": "2024-12",
+   "kind": "record",
+   "title": "Winter altitude record on the West Ridge",
+   "text": "Jost Kobusch, solo, reached 7,537 m by his watch GPS (7,488 m by tracker).",
+   "people": [
+    "Jost Kobusch"
+   ],
+   "sourceUrl": "https://explorersweb.com/exclusive-jost-kobusch-safely-back-confirms-winter-everest-record/",
+   "quote": "His tracking device placed him at 7,488m, just a shade below the previous winter altitude record of 7,500m on the West Ridge. Kobusch then kept going until the GPS on his watch registered a few meters above that: 7,537m."
+  },
+  {
+   "date": "2025-09",
+   "kind": "first",
+   "title": "First complete ski descent without supplementary oxygen",
+   "text": "Andrzej Bargiel skied from the summit to Base Camp in the post-monsoon season with a team that fixed its own ropes.",
+   "people": [
+    "Andrzej Bargiel"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Mount_Everest_records",
+   "quote": "First full descent on skis without supplemental oxygen |Summited, descended by skis |Andrzej Bargiel |{{flagu|Poland}} |{{sort|2025-09-22|22 September 2025}}"
+  },
+  {
+   "date": "2025-10-15",
+   "kind": "first",
+   "title": "First ski descent of the Hornbein / Japanese Couloirs",
+   "text": "Jim Morrison skied the North Face Super Direct (Hornbein and Japanese Couloirs); twelve people summited by that line.",
+   "people": [
+    "Jim Morrison"
+   ],
+   "sourceUrl": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+   "quote": "Let’s start by acknowledging that on October 15, 2025, American ski mountaineer Jim Morrison became the first person to ski down the North Face of Mount Everest via the Hornbein and Japanese Couloirs linkup. He summited at 12:45 p.m. and skied roughly 9,000 vertical feet down to the Rongbuk Glacier in 4 hours and 5 minutes."
+  },
+  {
+   "date": "2026-05",
+   "kind": "record",
+   "title": "Summit-count records",
+   "text": "Arnette's figures to December 2026: 14,751 summits and 344 deaths; most summits by one person 33 (Wikipedia's records list says 32).",
+   "people": [],
+   "sourceUrl": "https://www.alanarnette.com/2026/12/12/everest-by-the-numbers-2027/",
+   "quote": "Looking at the overall numbers, there have been 14,751 summits of Everest, members and hired, from 1922 through December 2026."
+  },
+  {
+   "date": "2026-05-19",
+   "kind": "first",
+   "title": "No-oxygen, unsupported ski descent",
+   "text": "Bartek Ziemski summited without bottled oxygen or Sherpa support and skied to Base Camp.",
+   "people": [
+    "Bartek Ziemski"
+   ],
+   "sourceUrl": "https://explorersweb.com/bartek-ziemski-skis-everest/",
+   "quote": "His is also the first complete no-O2 descent of Everest done in that self-sufficient style."
+  }
+ ],
+ "disputes": [
+  {
+   "what": "Whether the 1960 Chinese party reached the summit (first ascent from the north)",
+   "versions": [
+    {
+     "claim": "Accepted as an ascent (8000ers.com lists it as route 2a; Wikipedia: generally accepted)",
+     "sourceUrl": "https://en.wikipedia.org/wiki/1960_Chinese_Mount_Everest_expedition",
+     "quote": "The 1960 ascent is generally accepted as true although it remains a topic of debate amongst some members of the international mountaineering community."
+    },
+    {
+     "claim": "Doubted: no summit photographs; some climbers do not believe the Second Step was climbed",
+     "sourceUrl": "https://en.wikipedia.org/wiki/1960_Chinese_Mount_Everest_expedition",
+     "quote": "Those who doubt the successful ascent include Conrad Anker and Reinhold Messner"
+    },
+    {
+     "claim": "Wikipedia timeline wording: 'claimed', later accepted by many experts",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "Owing to the lack of photographic evidence, the Chinese claim was discounted in mountaineering circles. However, subsequent research and interviews have persuaded many experts that the Chinese did indeed climb Everest from the north in 1960."
+    }
+   ]
+  },
+  {
+   "what": "Whether Mallory and Irvine reached the summit in 1924",
+   "versions": [
+    {
+     "claim": "Unresolved; not confirmed",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest",
+     "quote": "It may have been climbed in 1924, although this has never been confirmed, as neither man making the attempt returned."
+    },
+    {
+     "claim": "No proof either way from the body found in 1999",
+     "sourceUrl": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "Mallory’s body was found in 1999, but there was no proof that he died going up or coming down."
+    }
+   ]
+  },
+  {
+   "what": "Who made the first solo ascent",
+   "versions": [
+    {
+     "claim": "Franz Oppurg, 1978, alone from the South Col",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest",
+     "quote": "1978: First solo ascent, by Franz Oppurg"
+    },
+    {
+     "claim": "Reinhold Messner, 20 August 1980",
+     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Mount_Everest_records",
+     "quote": "First solo ascent, simultaneously first solo ascent without supplemental oxygen |Summited |Reinhold Messner"
+    },
+    {
+     "claim": "Messner 'the first to climb Everest solo and without oxygen tanks'",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "August 20 – Reinhold Messner became the first to climb Everest solo and without oxygen tanks."
+    }
+   ]
+  },
+  {
+   "what": "Whether the 17 February 1980 Polish ascent counts as a winter ascent",
+   "versions": [
+    {
+     "claim": "Counted as the first winter ascent; validated by Nepal's Ministry of Tourism",
+     "sourceUrl": "https://explorersweb.com/the-climbing-history-of-winter-everest/",
+     "quote": "Eventually, the Ministry of Tourism of Nepal issued a certificate that validated the Polish Everest winter ascent."
+    },
+    {
+     "claim": "Objection that Nepal's winter season then ended on 31 January",
+     "sourceUrl": "https://explorersweb.com/the-climbing-history-of-winter-everest/",
+     "quote": "Messner insisted that the Poles had not climbed in winter because Nepalese officials had recently shortened the season, choosing January 31 as the end of winter."
+    }
+   ]
+  },
+  {
+   "what": "Lydia Bradey's 1988 no-oxygen ascent, and its date",
+   "versions": [
+    {
+     "claim": "Initially disputed by two teammates, since recognised; dated 16 October",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "16 October – Lydia Bradey, New Zealand, became the first woman to climb Everest without oxygen, via the SE ridge, climbing alone. Initially two of her teammates (who were not at base Camp at the time) disputed her claim but since then the ascent has been recognised by several governments and the Himalayan Data Base (Nepal)."
+    },
+    {
+     "claim": "Listed as an ascent without supplementary oxygen on 14 October 1988",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=154",
+     "quote": "31 14. 10. 1988 BRADEY Lydia f OCE NZ S Col - SE Ridge"
+    },
+    {
+     "claim": "Wikipedia records list: 14 October 1988",
+     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Mount_Everest_records",
+     "quote": "First female ascent without supplemental oxygen |Summited |Lydia Bradey |{{flagu|New Zealand}} |{{sort|1988-10-14|14 October 1988}}"
+    }
+   ]
+  },
+  {
+   "what": "Route of the 16 May 1976 British/Nepalese Army ascent",
+   "versions": [
+    {
+     "claim": "Southwest Face",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "the summiteers were [...] Bronco Lane and Brummie Stokes who ascended up the South West face."
+    },
+    {
+     "claim": "South Col - Southeast Ridge",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "LANE Michael P. (Bronco) UK English 16. 05. 1976 S Col - SE Ridge"
+    }
+   ]
+  },
+  {
+   "what": "Date of the first Australian ascent by the North Face Great Couloir (1984)",
+   "versions": [
+    {
+     "claim": "3 October 1984",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "03.10.1984 11 a N Face (Norton Couloir) 2 Timothy J. Macartney-Snape and Gregory (Greg) Mortimer (Australia)"
+    },
+    {
+     "claim": "2 October 1984",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Norton_Couloir",
+     "quote": "From another camp at 8,150 m Tim Macartney-Snape and Greg Mortimer reached the summit on 2 October without bottled oxygen, the first Australians to reach the top of Everest."
+    }
+   ]
+  },
+  {
+   "what": "Date of the first snowboard descent (2001), and whether an earlier partial descent counts",
+   "versions": [
+    {
+     "claim": "24 May 2001",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "On May 24, [...] Marco Siffredi of France became the first person to descend on a snowboard."
+    },
+    {
+     "claim": "23 May 2001",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Marco_Siffredi",
+     "quote": "Siffredi reached the summit of Everest, the world's tallest peak, on 23 May 2001"
+    },
+    {
+     "claim": "23 May 2001 (summit date in the 8000ers.com ascent list)",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "SIFFREDI Marco F 23. 05. 2001 N Col - NE Ridge"
+    },
+    {
+     "claim": "A partial snowboard descent was made one day earlier, on 22 May 2001, by Stefan Gatt (rode from the summit to 8,650 m, downclimbed nearly 1,000 m, rode again from 7,600 m); ExplorersWeb therefore words the later descent as the first continuous one",
+     "sourceUrl": "https://explorersweb.com/the-holy-grail-of-everest-skiing-a-pure-ascent-a-continuous-descent/",
+     "quote": "On May 22, 2001, Gatt strapped into his snowboard at the summit, originally intending to ride the extreme Norton Couloir."
+    }
+   ]
+  },
+  {
+   "what": "Date of the first no-oxygen complete ski descent (2025)",
+   "versions": [
+    {
+     "claim": "22 September 2025",
+     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Mount_Everest_records",
+     "quote": "First full descent on skis without supplemental oxygen |Summited, descended by skis |Andrzej Bargiel |{{flagu|Poland}} |{{sort|2025-09-22|22 September 2025}}"
+    },
+    {
+     "claim": "23 September 2025",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Andrzej_Bargiel",
+     "quote": "2025, September 23 - First person in history to climb and ski from the summit of Everest without bottled oxygen."
+    },
+    {
+     "claim": "Left Base Camp on 19 September and 'reached the summit two days later'",
+     "sourceUrl": "https://explorersweb.com/andrzej-bargiel-describes-how-he-skied-down-everest/",
+     "quote": "Bargiel and his support team left Base Camp at 4:30 am on September 19 and reached the summit two days later, after a final push that took the big team 16 hours from Camp 4."
+    }
+   ]
+  },
+  {
+   "what": "Duration of the 1986 Loretan-Troillet North Face ascent",
+   "versions": [
+    {
+     "claim": "42 hours",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "Erhard Loretan and Jean Troillet climbed the North Face in a single push without oxygen, ropes, or tents in 42 hours, then glissaded down in under five hours."
+    },
+    {
+     "claim": "37 hours",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Hornbein_Couloir",
+     "quote": "30 August 1986: Swiss Erhard Loretan and Jean Troillet, unprecedented and unrepeated, climbed the north face in a single alpine style push without oxygen, ropes, or tents in 37 hours, and glissaded down in under 5 hours."
+    },
+    {
+     "claim": "39 hours up; 41 hours Base Camp to Base Camp",
+     "sourceUrl": "https://explorersweb.com/everest-super-direct-japanese-and-hornbein-couloirs/",
+     "quote": "For Loretan and Troillet, it was an almost nonstop ascent, carried out successfully over a period of 39 hours. They then glissaded down the mountain. From Base Camp to the summit of Everest and back to Base Camp took them only an astounding 41 hours."
+    }
+   ]
+  },
+  {
+   "what": "Death toll of the 25 April 2015 Base Camp avalanche",
+   "versions": [
+    {
+     "claim": "At least 24",
+     "sourceUrl": "https://en.wikipedia.org/wiki/2015_Mount_Everest_avalanches",
+     "quote": "At least 24 people were killed, surpassing the toll of an avalanche that occurred in 2014 as the deadliest disaster on the mountain."
+    },
+    {
+     "claim": "At least 18",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "April 2015 Nepal earthquake triggered an avalanche on Mount Everest, killing at least 18 people at South Base Camp"
+    },
+    {
+     "claim": "22 (most deaths in one day)",
+     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Mount_Everest_records",
+     "quote": "Most deaths in one day at Everest |22 |{{sort|2015-04-25|April 25, 2015}}"
+    },
+    {
+     "claim": "14 deaths in the whole of 2015 by Himalayan Database-based count; 13 in the earthquake avalanche not listed under the South Col route",
+     "sourceUrl": "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/",
+     "quote": "Southeast Ridge includes 23 deaths at or on the way to Base Camp that the Himalayan Database does not list under the South Col route, including 13 in the April 25, 2015 earthquake avalanche."
+    },
+    {
+     "claim": "23 (Wikipedia, 1996 disaster article)",
+     "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+     "quote": "the 23 fatalities from avalanches caused by the April 2015 Nepal earthquake"
+    }
+   ]
+  },
+  {
+   "what": "Number of deaths in the 1996 season",
+   "versions": [
+    {
+     "claim": "Eight in the 10-11 May storm; 12 in the season",
+     "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+     "quote": "On 10–11 May 1996, eight climbers were caught in a blizzard and died on Mount Everest while attempting to descend from the summit. Over that season, 12 people died trying to reach the summit."
+    },
+    {
+     "claim": "Fifteen in the year",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "In 1996, fifteen people died trying to reach the summit, making it the deadliest year in Everest history."
+    }
+   ]
+  },
+  {
+   "what": "Number of people who have summited in winter",
+   "versions": [
+    {
+     "claim": "15",
+     "sourceUrl": "https://explorersweb.com/the-climbing-history-of-winter-everest/",
+     "quote": "Of the 12,015 people who had summited Everest by the end of 2023, only 15 have reached the top in winter."
+    },
+    {
+     "claim": "14",
+     "sourceUrl": "https://www.alanarnette.com/2026/12/25/winter-himalayan-climbing-jost-turns-back/",
+     "quote": "No one has climbed the West Ridge in winter, and only 14 individuals have summited Everest in winter via any route."
+    }
+   ]
+  },
+  {
+   "what": "Whether the West Ridge Direct has been repeated more than once",
+   "versions": [
+    {
+     "claim": "1984 Bulgarian ascent was 'the only repeat'",
+     "sourceUrl": "https://explorersweb.com/looking-back-a-tragic-1984-disappearance-on-everests-west-ridge/",
+     "quote": "In 1984, a team that included Bulgarian alpinist Hristo Prodanov completed the only repeat of this demanding route."
+    },
+    {
+     "claim": "Three further 'W Ridge Integral' ascents on 23 October 1989",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "CHUNG Sang-Yong SK 23. 10. 1989 W Ridge Integral"
+    }
+   ]
+  },
+  {
+   "what": "Whether the 28 August 1985 Catalan Northeast Ridge ascent was made without supplementary oxygen",
+   "versions": [
+    {
+     "claim": "Without supplemental oxygen",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "August 28 - First Catalan ascent, without supplemental oxygen, along the northeast ridge by Òscar Cadiach, Antoni Sors and Carles Vallès."
+    },
+    {
+     "claim": "Not in the 8000ers.com list of ascents without supplementary oxygen; its first no-oxygen ascent of N Col - NE Ridge is 7 May 1990",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "07.05.1990 2 a N Col - NE Ridge 84 Sergei Arsentiev (Russia) and Grigori Lunyakov (Kazakhstan)"
+    }
+   ]
+  },
+  {
+   "what": "Tenzing Norgay's nationality as given",
+   "versions": [
+    {
+     "claim": "Indo-Tibetan",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "29.05.1953 1 a S Col - SE Ridge 2994 6 S-N Trav. Edmund Percival Hillary (New Zealand) and Tenzing Norgay (Indo-Tibetan)"
+    },
+    {
+     "claim": "A Nepali",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "by the New Zealander Edmund Hillary and Tenzing Norgay, a Nepali, climbing the South Col route."
+    }
+   ]
+  },
+  {
+   "what": "2004 fastest-ascent claim (8 h 10 min, South Col)",
+   "versions": [
+    {
+     "claim": "Claim as made: 8 hours 10 minutes from base camp to the summit by the South Col route",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "claimed the fastest oxygen-supported ascent over the southeast ridge (South Col), taking 8&nbsp;hours 10&nbsp;minutes"
+    },
+    {
+     "claim": "Claimed by Pemba Dorje; disputed; revoked by the Supreme Court of Nepal in 2017",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "There was little evidence for Pemba's record-claim, and it was subject to an unprecedented dispute involving the previous record holder Lhakpa Gelu and renowned Mt Everest chronicler Elizabeth Hawley, other mountaineers in Nepal. In 2017, Pemba Dorje's record was officially revoked by the Supreme Court of Nepal, citing lack of evidence."
+    }
+   ]
+  },
+  {
+   "what": "Date of the first summit on the 2004 Russian Central North Face route",
+   "versions": [
+    {
+     "claim": "30 May 2004 (first party); later parties 31 May and 1 June",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+     "quote": "30.05.2004 18 a Central N Face - NE ridge 8 Andrei Mariev, Pavel Shabalin (Russia) and Ilyas Tukhvatullin (Uzbekistan)"
+    },
+    {
+     "claim": "Team members summited between 29 May and 1 June 2004",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "climbed Everest via the North Face, team members summited between May 29 and June 1, 2004."
+    }
+   ]
+  },
+  {
+   "what": "Date of the May 1989 Lho La avalanche that killed members of the Polish West Ridge expedition",
+   "versions": [
+    {
+     "claim": "27 May 1989 (four killed, leader died of injuries the next day)",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest",
+     "quote": "But on 27 May, during an avalanche from the side of Khumbutse near the Lho La pass, four climbers were killed"
+    },
+    {
+     "claim": "26 May 1989 (five members including the leader)",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Hornbein_Couloir",
+     "quote": "five members of that expedition including the leader died in an avalanche on May 26 above the Lho La."
+    }
+   ]
+  },
+  {
+   "what": "Date of the third summit of the May 1991 Swedish North Face (Japanese/Hornbein Couloirs) expedition",
+   "versions": [
+    {
+     "claim": "20 May 1991",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+     "quote": "CRONLUND Lars SWE 20. 05. 1991 N Face (Hornbein Couloir)"
+    },
+    {
+     "claim": "15 May 1991",
+     "sourceUrl": "https://explorersweb.com/everest-super-direct-japanese-and-hornbein-couloirs/",
+     "quote": "He topped out relatively late at 3 pm on May 15."
+    }
+   ]
+  },
+  {
+   "what": "Time and starting point of the 24 May 1996 fast ascent from the north",
+   "versions": [
+    {
+     "claim": "16 hours 45 minutes from Advanced Base Camp",
+     "sourceUrl": "https://explorersweb.com/the-holy-grail-of-everest-skiing-a-pure-ascent-a-continuous-descent/",
+     "quote": "in a record-breaking 16 hours and 45 minutes from Advanced Base Camp."
+    },
+    {
+     "claim": "17 hours from base camp",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "Hans Kammerlander climbed the mountain from the north side in the record ascent time of 17 hours from base camp to the summit."
+    }
+   ]
+  },
+  {
+   "what": "Most summits by one person (to 2026)",
+   "versions": [
+    {
+     "claim": "33",
+     "sourceUrl": "https://www.alanarnette.com/2026/12/12/everest-by-the-numbers-2027/",
+     "quote": "holds the record for most summits (male or female) with 33 (32 from Nepali and 1 from Tibetan), the most recent one on May 17, 2026."
+    },
+    {
+     "claim": "32",
+     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Mount_Everest_records",
+     "quote": "| Highest number of times to reach the summit | 32 | Kami Rita Sherpa |{{flagu|Nepal}} |May 17, 2026"
+    }
+   ]
+  },
+  {
+   "what": "How long the 1975 Chinese ladder on the Second Step stayed in use",
+   "versions": [
+    {
+     "claim": "Replaced in 2007",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Three_Steps",
+     "quote": "In 2007, out of safety considerations, the original 15 ft ladder was replaced with a new one by Chinese and international mountaineers."
+    },
+    {
+     "claim": "In use until 2008",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+     "quote": "which continued to be in use until 2008."
+    }
+   ]
+  }
+ ],
+ "notFound": [
+  "American Alpine Journal: every publications.americanalpineclub.org article URL now redirects (HTTP 301) to americanalpineclub.org, a host this session may not reach, so no AAJ page could be read. Located but unread report URLs (leads only, nothing taken from them): /articles/12198400100 (Kangshung Face 1983), /articles/12198900100 (Kangshung 1988), /articles/12198130500 (1980 Japanese NE Ridge and North Face), /articles/12198322502 (1982 Soviet SW Face), /articles/12198042900 (1979 complete West Ridge), /articles/12198105100 (two Polish ascents 1980), /articles/12198509400 and /articles/12198533800 (1984 North Face / Great Couloir), /articles/12199631200 (1995 Northeast Ridge), /articles/12199734401 (1996 NNE face new route), /articles/12200543802 and /articles/12200544000 (2004 Russian North Face), /articles/12201031502 (2009 Park's Korean Route), /articles/13201213927 (2019 NNE face attempt), /articles/13201217590 (2025 ski descents).",
+  "Himalayan Database: www.himalayandatabase.com serves only static pages (the data is a download); no per-route records could be read there. Himalayan Database figures are used only as relayed by Alan Arnette and ExplorersWeb.",
+  "Route line descriptions and grades for: South Pillar 1980, 1981 American South Pillar variation, 1984 Czechoslovak South Pillar crest, 1984 American North Col - Norton Couloir, 1991 Bonali/Sulovsky North Face, 1996 NNE Couloir, 2004 Russian Central North Face, 2009 Korean SW Face. Only names, dates and summiters were sourced (8000ers.com, Wikipedia).",
+  "Expedition leaders for the 1980 South Pillar, 1981, 1982 Soviet, 1984 Australian, 1984 Czechoslovak, 1984 American, 1986 Canadian, 1991 and 1996 first ascents (the 1995 Northeast Ridge leader was found on ExplorersWeb): not given on the fetched pages (left null).",
+  "Team leader and full party for the 1978 first no-oxygen ascent as an expedition entry (Wikipedia's Oppurg page names Wolfgang Nairz as leader of the 1978 expedition Oppurg was on, but the fetched timeline does not tie Messner and Habeler to it).",
+  "Any ascent of a non-standard route after 2010 (8000ers.com route statistics end 31.12.2010); Arnette's 199 non-standard ascents to 2026 are not broken down by year.",
+  "Outcome of the October 2026 Russian West Ridge attempt and of the winter 2026-27 solo West Ridge attempt beyond 'retreated to base camp' (Arnette, 25 December 2026).",
+  "A winter ascent from the Tibet side, or of any route other than the South Col route and Southwest Face: none found.",
+  "First ascent by a woman of any non-standard route other than Sharon Wood 1986 (8000ers.com lists only that one to 2010).",
+  "Wikipedia pages that do not exist or could not be fetched: 1982 Soviet expedition, Fantasy Ridge, White Limbo, West Ridge, Southwest Face, North Face (Everest) (429), Hillary Step (429), Mount Everest in 2019/2023/2024/2025.",
+  "Exact date in May 2001 of the first snowboard descent and exact September 2025 date of the no-oxygen ski descent (sources conflict; see disputes).",
+  "Details of 2023-2026 accidents beyond annual totals (by instruction recorded as numbers only; sourced: the 2023 total of 18 and a 2024 Hillary Step cornice collapse with two deaths).",
+  "Checker: no climbed route was found in the 8000ers.com route table, its ascent list (24 distinct route labels, all mapped), Wikipedia's timeline or Arnette's route key that is missing from routes[]. Routes that may exist only in the Himalayan Database or American Alpine Journal (neither readable here) could not be checked.",
+  "Checker: whether the skier in the October 2025 North Face ski descent used supplementary oxygen (ExplorersWeb says the report does not state it)."
+ ],
+ "sourceNotes": {
+  "fetchedOn": "2026-12-30",
+  "quoteHandling": "Quotes are verbatim substrings of the fetched pages with whitespace collapsed. 8000ers.com quotes are table rows from its PDF lists (statistics to 31.12.2010). Wikipedia quotes are from the article wikitext with link and reference markup removed; residual wiki markup such as &nbsp; or }} can appear. A quote containing ' [...] ' is two or more verbatim fragments from the same page, in page order, with words between them left out (used only to drop personal details such as age or occupation). 'alsoSupportedBy' holds further verbatim quotes that carry a date or name the main quote lacks.",
+  "indexSources": [
+   "https://www.8000ers.com/cms/download.html?func=startdown&id=215",
+   "https://www.8000ers.com/cms/download.html?func=startdown&id=152",
+   "https://www.8000ers.com/cms/download.html?func=startdown&id=154",
+   "https://www.8000ers.com/cms/download.html?func=startdown&id=171",
+   "https://www.8000ers.com/cms/en/everest-general-info-185.html",
+   "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
+   "https://en.wikipedia.org/wiki/Mount_Everest",
+   "https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/"
+  ],
+  "checkedOn": "2026-12-30",
+  "checkerNote": "Independent check: all 44 source URLs re-fetched (not taken from the author's cache); every quote re-located on the re-fetched page by script. 'disputed': true on an ascent object means sources disagree and the entry must not be shown as settled fact; see 'disputeNote' and disputes[]."
+ }
+}

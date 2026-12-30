@@ -1,0 +1,2770 @@
+{
+ "peakId": "kangchenjunga",
+ "summary": {
+  "firstAscent": {
+   "date": "1955-05-25",
+   "season": "spring (pre-monsoon)",
+   "team": "British expedition",
+   "people": [
+    {
+     "name": "George Band",
+     "nationalityAsGiven": "UK"
+    },
+    {
+     "name": "Joe Brown",
+     "nationalityAsGiven": "UK"
+    }
+   ],
+   "leader": "Charles Evans",
+   "style": "supplemental oxygen (used by the climbers above Camp 3); stopped just short of the true summit by agreement",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga",
+   "quote": "On 25 May 1955, [[Joe Brown (climber)|Joe Brown]] and [[George Band (climber)|George Band]] made the first ascent, followed by [[Norman Hardie]] and [[Tony Streather]] on 26 May.",
+   "additionalSources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "1 25. 05. 1955 SW Face 162 8586 BAND George C. UK / BROWN Joe UK",
+     "supports": "nationality as given (UK); route"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition",
+     "quote": "Even though this was the first ascent of the mountain, as agreed they did not go up onto the summit itself.",
+     "supports": "stopped just short of the summit"
+    }
+   ]
+  },
+  "firstWinterAscent": {
+   "date": "1986-01-11",
+   "season": "winter",
+   "team": "Polish expedition",
+   "people": [
+    {
+     "name": "Jerzy Kukuczka",
+     "nationalityAsGiven": "Polish"
+    },
+    {
+     "name": "Krzysztof Wielicki",
+     "nationalityAsGiven": "Polish"
+    }
+   ],
+   "leader": null,
+   "style": "no supplemental oxygen",
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "On 11 January two Polish climbers were making the first winter ascent of lofty Kangchenjunga at the same time that another member of their expedition was collapsing with acute high-altitude sickness. Jerzy Kukuczka and Krzysztof Wielicki completed the group’s oxygen less ascent of Kangchenjunga",
+   "additionalSources": [
+    {
+     "url": "https://explorersweb.com/winter-8000m-expeditions-in-nepal-many-try-few-succeed/",
+     "quote": "Rarely summited Kangchenjunga was first summited in winter on January 11, 1986, again by two Poles. Krzysztof Wielicki and Jerzy Kukuczka used no bottled oxygen.",
+     "supports": "second source for the first winter ascent, date, names, style"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangchenjunga",
+     "quote": "1986: The first ascent in winter, by Jerzy Kukuczka and Krzysztof Wielicki on 11 January 1986, they followed the route from the SW which was pioneered during the original first ascent.",
+     "supports": "route (Southwest Face)"
+    }
+   ]
+  },
+  "firstWithoutSupplementaryOxygen": {
+   "date": "1979-05-16",
+   "season": "spring",
+   "team": null,
+   "people": [
+    {
+     "name": "Doug Scott",
+     "nationalityAsGiven": "UK"
+    },
+    {
+     "name": "Peter Boardman",
+     "nationalityAsGiven": "UK"
+    },
+    {
+     "name": "Joe Tasker",
+     "nationalityAsGiven": "UK"
+    }
+   ],
+   "leader": null,
+   "style": "without oxygen; no high-altitude porters",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga",
+   "quote": "1979: The third ascent on 16 May, and the first without oxygen, by [[Doug Scott]], [[Peter Boardman]] and [[Joe Tasker]], establishing a new route on the North Ridge.",
+   "additionalSources": [
+    {
+     "url": "https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-kangchenjunga/",
+     "quote": "who made the first Kangchenjunga ascent without oxygen or high-altitude porters, via a new route.",
+     "supports": "second source for first ascent without oxygen; no high-altitude porters"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "3 16. 05. 1979 NW Face to N Ridge 29 22 8586 BOARDMAN Peter x UK / SCOTT Douglas Keith x UK / TASKER Joe x UK",
+     "supports": "date, route, no-oxygen marks"
+    }
+   ]
+  },
+  "firstSolo": {
+   "date": "1983",
+   "season": null,
+   "team": null,
+   "people": [
+    {
+     "name": "Pierre Beghin",
+     "nationalityAsGiven": null
+    }
+   ],
+   "leader": null,
+   "style": "solo",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga",
+   "quote": "1983: First solo ascent, by Pierre Beghin.",
+   "note": "Single source (one Wikipedia line citing an American Alpine Journal obituary that could not be fetched). Route, exact date and oxygen use are not sourced. No second fetched source confirms or contradicts it."
+  },
+  "firstByAWoman": {
+   "date": "1998-05-18",
+   "season": "spring",
+   "team": null,
+   "people": [
+    {
+     "name": "Ginette Harrison",
+     "nationalityAsGiven": "British"
+    }
+   ],
+   "leader": null,
+   "style": "via the north face; 'without O2' per ExplorersWeb",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Ginette_Harrison",
+   "quote": "On 18 May 1998, she climbed [[Kangchenjunga]] by its north face, making her the first woman to have reached the summit of the world's third highest mountain.",
+   "additionalSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "The summit of the world’s third highest mountain, Kangchenjunga, was finally gained for the first time by a woman, Mrs. Ginette Harrison",
+     "supports": "second source for first ascent by a woman"
+    },
+    {
+     "url": "https://explorersweb.com/kangchenjunga-1991-see-and-remember-do-and-understand/",
+     "quote": "In the end, the first woman to summit Kangchenjunga was Ginette Harrison of the UK, in the spring of 1998, without O2.",
+     "supports": "without O2"
+    }
+   ]
+  },
+  "firstSkiOrSnowboardDescent": null,
+  "otherFirsts": [
+   {
+    "what": "Second ascent of the mountain, first from Sikkim (Northeast Spur – North Ridge)",
+    "date": "1977-05-31",
+    "season": "spring",
+    "team": "Indian Army expedition",
+    "people": [
+     {
+      "name": "Prem Chand",
+      "nationalityAsGiven": "IND"
+     },
+     {
+      "name": "Naik Nima Dorje",
+      "nationalityAsGiven": "IND"
+     }
+    ],
+    "leader": "Narendra Kumar",
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "2 31. 05. 1977 NE Spur to N Ridge 21 8586 CHAND Prem IND / NAIK NIMA DORJE IND",
+    "additionalSources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Kangchenjunga",
+      "quote": "1977: The second ascent of Kangchenjunga, by an Indian Army team led by [[Colonel Narendra Kumar]]. They completed the northeast spur, the difficult ridge that defeated German expeditions in 1929 and 1931.",
+      "supports": "second ascent; team; leader"
+     }
+    ]
+   },
+   {
+    "what": "Second ascent party of the first-ascent expedition (the day after)",
+    "date": "1955-05-26",
+    "season": "spring",
+    "team": "British expedition",
+    "people": [
+     {
+      "name": "Norman Hardie",
+      "nationalityAsGiven": "New Zealander"
+     },
+     {
+      "name": "Tony Streather",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": "Charles Evans",
+    "style": "supplemental oxygen; Streather descended without after leaks",
+    "sourceUrl": "https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition",
+    "quote": "Hardie and Streather continued further around the base of the wall and found an easy snow slope up to just below the summit which they reached at 12:15.",
+    "additionalSources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Kangchenjunga",
+      "quote": "On 25 May 1955, [[Joe Brown (climber)|Joe Brown]] and [[George Band (climber)|George Band]] made the first ascent, followed by [[Norman Hardie]] and [[Tony Streather]] on 26 May.",
+      "supports": "date"
+     }
+    ]
+   },
+   {
+    "what": "First traverse of the summits (south – central – main), not keeping to the crest throughout",
+    "date": "1984-05-20",
+    "season": "spring",
+    "team": "Japanese expedition",
+    "people": [
+     {
+      "name": "Toichiro Mitani",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Seishi Wada",
+      "nationalityAsGiven": "JAP"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "6 20. 05. 1984 SE Ridge, traverse from Central to SW Face 2 8586 MITANI Toichiro JAP / WADA Seishi JAP",
+    "additionalSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+      "quote": "This was in contrast to the only previous traverse of Kangchenjunga in the spring",
+      "supports": "called the only traverse before 1989"
+     },
+     {
+      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+      "quote": "of 1984, when 30 Japanese, aided by 31 climbing Sherpas, sent two Japanese from south to central to main summits, but did not keep to the top ridge between the central and main peaks, and made no attempt to scale Yalung Kang.",
+      "supports": "direction and line of the traverse"
+     }
+    ]
+   },
+   {
+    "what": "First traverse of all four 8000 m summits (two teams of five, simultaneously in opposite directions)",
+    "date": "1989-04-30/1989-05-02",
+    "season": "spring",
+    "team": "Soviet expedition",
+    "people": [
+     {
+      "name": "Anatoly Bukreev",
+      "nationalityAsGiven": "Soviet"
+     },
+     {
+      "name": "Sergei Bershov",
+      "nationalityAsGiven": "Soviet"
+     },
+     {
+      "name": "Eugeny Vinogradsky",
+      "nationalityAsGiven": "Soviet"
+     },
+     {
+      "name": "Alexander Pogorelov",
+      "nationalityAsGiven": "Soviet"
+     },
+     {
+      "name": "Michail Turkevitz",
+      "nationalityAsGiven": "Soviet"
+     },
+     {
+      "name": "Grigory Lunjakov",
+      "nationalityAsGiven": "Soviet"
+     },
+     {
+      "name": "Vladimir Koroteev",
+      "nationalityAsGiven": "Soviet"
+     },
+     {
+      "name": "Vassili Elagin",
+      "nationalityAsGiven": "Soviet"
+     },
+     {
+      "name": "Vladimir Balyberdin",
+      "nationalityAsGiven": "Soviet"
+     },
+     {
+      "name": "Zijnur Chalitov",
+      "nationalityAsGiven": "Soviet"
+     }
+    ],
+    "leader": "Eduard Myslovsky",
+    "style": "supplemental oxygen",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "They made the first traverse of all four summits, and furthermore a total of ten climbers for the first time made two simultaneous traverses in opposite directions.",
+    "additionalSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+      "quote": "Between 9 April and 3 May, 27 Soviet climbers and one Nepalese Sherpa made a staggering total of 85 individual ascents of the four principal summits of Kangchenjunga, including simultaneous traverses by two parties of five men each in opposite directions over the long summit ridges, the first traverses ever accomplished by any climbers of the mountain’s four great summits.",
+      "supports": "first traverses; nationality as given (Soviet)"
+     },
+     {
+      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+      "quote": "The expedition’s leader and 1982 conqueror of Everest, Eduard Myslovsky",
+      "supports": "leader"
+     },
+     {
+      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+      "quote": "A number of the 85 individual summit successes – but none of the traverses – were achieved without the use of bottled oxygen.",
+      "supports": "style"
+     }
+    ]
+   },
+   {
+    "what": "Solo ascent from the southwest face (source does not call it a first)",
+    "date": "1984-10",
+    "season": "autumn (post-monsoon)",
+    "team": null,
+    "people": [
+     {
+      "name": "Roger Marshall",
+      "nationalityAsGiven": "Canadian and British citizenship"
+     }
+    ],
+    "leader": null,
+    "style": "alone",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "had gone to the summit of Kangchenjunga from the southwest face alone in October 1984"
+   },
+   {
+    "what": "Second winter ascent of the main summit",
+    "date": "1988-01-02",
+    "season": "winter",
+    "team": null,
+    "people": [
+     {
+      "name": "Jeong-chel Lee",
+      "nationalityAsGiven": "South Korea"
+     }
+    ],
+    "leader": null,
+    "style": "supplemental oxygen",
+    "sourceUrl": "https://explorersweb.com/winter-8000m-expeditions-in-nepal-many-try-few-succeed/",
+    "quote": "only Jeong-chel Lee of South Korea successfully summited Kangchenjunga in winter. He did so on January 2, 1988, using supplemental oxygen.",
+    "note": "Single source (ExplorersWeb). Hawley's winter 1987-88 narrative in the Himalayan Database PDF does not mention this ascent."
+   },
+   {
+    "what": "First ascent of Yalung Kang (Kangchenjunga West, 8505 m)",
+    "date": "1973-05-14",
+    "season": "spring",
+    "team": "Kyoto University Yalung Khang Expedition",
+    "people": [
+     {
+      "name": "Yutaka Ageta",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Takao Matsuda",
+      "nationalityAsGiven": "JAP"
+     }
+    ],
+    "leader": null,
+    "style": "bottled oxygen",
+    "sourceUrl": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+    "quote": "Japanese climbers Yutaka Ageta and Takao Matsuda made the first ascent on May 14, 1973 with bottled oxygen.",
+    "additionalSources": [
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+      "quote": "1 14. 05. 1973 SW Ridge 2 8505 AGETA Yutaka JAP / MATSUDA Takao JAP †",
+      "supports": "date, route, nationality as given"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Yalung_Kang",
+      "quote": "The first successful summit of Yalung Kang was by the [[Kyoto University]] Yalung Khang Expedition in 1973.",
+      "supports": "team"
+     }
+    ]
+   },
+   {
+    "what": "First ascent of Kangchenjunga South (8476 m)",
+    "date": "1978-05-19",
+    "season": "spring",
+    "team": "Polish expedition",
+    "people": [
+     {
+      "name": "Wojciech Wroz",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Eugeniusz Chrobak",
+      "nationalityAsGiven": "POL"
+     }
+    ],
+    "leader": null,
+    "style": "bottled oxygen",
+    "sourceUrl": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+    "quote": "Wojciech Wroz and Eugeniusz Chrobak made the first ascent on May 19, 1978, using bottled oxygen.",
+    "additionalSources": [
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+      "quote": "1 19. 05. 1978 SW Face 6 8476 CHROBAK Eugeniusz POL / WRÓś Wojciech POL",
+      "supports": "date, route, nationality as given"
+     }
+    ]
+   },
+   {
+    "what": "First ascent of Kangchenjunga Central (8473 m)",
+    "date": "1978-05-22",
+    "season": "spring",
+    "team": "Polish expedition",
+    "people": [
+     {
+      "name": "Zyga Heinrich",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Kazimierz Olech",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Wojciech Branski",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": null,
+    "style": "bottled oxygen",
+    "sourceUrl": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+    "quote": "Zyga Heinrich, Kazimierz Olech, and Wojciech Branski of Poland made the first ascent of Kangchenjunga Central on May 22, 1978. They used bottled oxygen."
+   },
+   {
+    "what": "First ascent of Kangbachen (7903 m)",
+    "date": "1974-05-26",
+    "season": "spring",
+    "team": "Polish expedition",
+    "people": [
+     {
+      "name": "Wojciech Brański",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Wiesław Kłaput",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Marek Malatyński",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Kazimierz W. Olech",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Zbigniew Rubinowski",
+      "nationalityAsGiven": "POL"
+     }
+    ],
+    "leader": null,
+    "style": "no oxygen",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "26. 05. 1974 SW Ridge 15 15 7903 BRAŃSKI Wojciech x POL / KLAPUT Wiesław x POL / MALATYŃSKI Marek x POL / OLECH Kazimierz W. x POL / RUBINOWSKI Zbigniew x POL",
+    "additionalSources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Kangbachen",
+      "quote": "It was first summited on May 26, 1974, via the southwest ridge by a Polish expedition team",
+      "supports": "second source for first ascent, date, route"
+     }
+    ]
+   },
+   {
+    "what": "First ascent of Yalung Kang by a woman",
+    "date": "1984",
+    "season": null,
+    "team": null,
+    "people": [
+     {
+      "name": "Laurence de la Ferrière",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Yalung_Kang",
+    "quote": "In 1984, [[Laurence de la Ferrière]] made the first successful female ascent of Yalung Kang.",
+    "note": "Single source (Wikipedia's Yalung Kang article, citing an American Alpine Journal note that could not be fetched). Wikipedia's own article on the climber says only that in 1984 she 'broke the woman's record for altitude without oxygen on Nepal's Yalung Kang'. Not confirmed by a second fetched source.",
+    "additionalSources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Laurence_de_la_Ferri%C3%A8re",
+      "quote": "In 1984, she broke the woman's record for altitude without oxygen on Nepal's Yalung Kang.",
+      "supports": "the other Wikipedia wording"
+     }
+    ]
+   },
+   {
+    "what": "Reported first winter ascent of Yalung Kang (radio report from the summit; the three climbers did not return, so the ascent rests on that report)",
+    "date": "1989-12-20",
+    "season": "winter",
+    "team": "South Korean expedition",
+    "people": [
+     {
+      "name": "Jin Kyo-Sup",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Ang Dawa Sherpa",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Tshering Tshemba Lama",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": "Kim Teuk-Hee",
+    "style": null,
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "a South Korean expedition, reported success in making the first winter ascent of the west summit of Kangchenjunga (known as Yalung Kang) by sending to it one member and two Sherpas – only to have the three climbers immediately disappear without trace.",
+    "status": "reported",
+    "additionalSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+      "quote": "They made radio contact again at 4:05 to say that they were now on the summit and were resting for a few minutes.",
+      "supports": "basis of the summit report"
+     },
+     {
+      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+      "quote": "Their leader, Kim Teuk-Hee, speculates that they probably fell down the huge mountain’s great north face",
+      "supports": "leader"
+     },
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=177",
+      "quote": "YK 5 JIN Kyo-Sup SK 20. 12. 1989 S Face Fall x",
+      "supports": "date and names"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Yalung_Kang",
+      "quote": "Climbing via the SE face, Kyo-Sup Jin, Ang Dawa Sherpa and Tchiring Thebe Sherpa all reached the summit on December 20, 1989, but were killed in the descent.",
+      "supports": "Wikipedia states it as an ascent"
+     }
+    ]
+   },
+   {
+    "what": "First winter ascent of Kangchenjunga South (as stated by Wikipedia; year differs between sources – see disputes)",
+    "date": null,
+    "season": "winter",
+    "team": null,
+    "people": [
+     {
+      "name": "Philipp Kunz",
+      "nationalityAsGiven": "German"
+     },
+     {
+      "name": "Tshering Dorje Sherpa",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Kami Chiriri Lama",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Lhakpa Wangel Sherpa",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Nima Ongdi Sherpa",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": null,
+    "style": "no supplementary oxygen",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga_South",
+    "quote": "In 2012, Kangchenjunga South was first summited in Winter, when it was climbed by German Philipp Kunz and his team of four Sherpas",
+    "status": "date disputed between sources",
+    "dateVersions": [
+     {
+      "date": "2012-02-15",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga_South",
+      "quote": "The team reached the summit on February 15. Supplementary oxygen was not used in the ascent, and the expedition took 15 days in total."
+     },
+     {
+      "date": "2011-02",
+      "sourceUrl": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+      "quote": "Kangchenjunga South was last summited in February, 2011."
+     }
+    ]
+   },
+   {
+    "what": "First American on the summit",
+    "date": "1988-05-03",
+    "season": "spring",
+    "team": null,
+    "people": [
+     {
+      "name": "Carlos Buhler",
+      "nationalityAsGiven": "U.S."
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "Buhler became the first American to reach the summit of Kangchenjunga."
+   },
+   {
+    "what": "First Latin American on the summit (alone on summit day)",
+    "date": "1992-05-12",
+    "season": "spring",
+    "team": null,
+    "people": [
+     {
+      "name": "Carlos Carsolio",
+      "nationalityAsGiven": "Mexican"
+     }
+    ],
+    "leader": "Carlos Carsolio",
+    "style": null,
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "Carsolio reached the top alone at 5:00 p.m., the first Latin American ever to gain Kangchenjunga’s summit"
+   },
+   {
+    "what": "Youngest person to summit the main peak (as stated by ExplorersWeb at the time)",
+    "date": "2024-06-08",
+    "season": "spring (pre-monsoon)",
+    "team": null,
+    "people": [
+     {
+      "name": "Nima Rinji Sherpa",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://explorersweb.com/kangchenjunga-summits-nima-rinji/",
+    "quote": "The last team of the season summited Kangchenjunga this morning. Nima Rinji Sherpa became the youngest Kangchenjunga summiter ever",
+    "note": "Article dated June 8, 2024. Wikipedia's Yalung Kang article adds that he also summited Yalung Kang in 2024; ExplorersWeb (Feb 2025) says Yalung Kang was last climbed in May 2004 – see disputes."
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "sw-face-yalung-1955",
+   "name": "Southwest (Yalung) Face – 1955 British route",
+   "alsoKnownAs": [
+    "Yalung Face",
+    "British 1955 SW Face route",
+    "standard southwest-face route",
+    "normal route",
+    "West Col finish (variant used in 1995)"
+   ],
+   "summit": "Kangchenjunga Main (8586 m)",
+   "side": "Southwest (Yalung) face, Nepal side, from the Yalung Glacier",
+   "isNormalRoute": true,
+   "matchesProjectRouteId": "kangchenjunga-sw-face",
+   "description": "Starts on the Yalung Glacier southwest of the peak and climbs the roughly 3000 m Yalung Face by the lower and upper icefalls to the Great Shelf, a sloping snow plateau at about 7500 m, then the snow Gangway and a traverse onto the southwest face to reach the west ridge close to the summit. Almost entirely snow, glacier and one icefall, with a little rock on the summit ridge; the 1955 party finished up a 6 m crack graded about 'very difficult'. It is now the normal route used by virtually all commercial expeditions.",
+   "grade": "final rock crack about 'very difficult' (British grade) ignoring the altitude; no overall grade given",
+   "firstAscent": {
+    "date": "1955-05-25",
+    "season": "spring (pre-monsoon)",
+    "team": "British expedition",
+    "people": [
+     {
+      "name": "George Band",
+      "nationalityAsGiven": "UK"
+     },
+     {
+      "name": "Joe Brown",
+      "nationalityAsGiven": "UK"
+     }
+    ],
+    "leader": "Charles Evans",
+    "style": "supplemental oxygen (used by the climbers above Camp 3); stopped just short of the true summit by agreement",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga",
+    "quote": "On 25 May 1955, [[Joe Brown (climber)|Joe Brown]] and [[George Band (climber)|George Band]] made the first ascent, followed by [[Norman Hardie]] and [[Tony Streather]] on 26 May.",
+    "additionalSources": [
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+      "quote": "1 25. 05. 1955 SW Face 162 8586 BAND George C. UK / BROWN Joe UK",
+      "supports": "nationality as given (UK); route"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition",
+      "quote": "Even though this was the first ascent of the mountain, as agreed they did not go up onto the summit itself.",
+      "supports": "stopped just short of the summit"
+     }
+    ]
+   },
+   "firstWinterAscent": {
+    "date": "1986-01-11",
+    "season": "winter",
+    "team": "Polish expedition",
+    "people": [
+     {
+      "name": "Jerzy Kukuczka",
+      "nationalityAsGiven": "Polish"
+     },
+     {
+      "name": "Krzysztof Wielicki",
+      "nationalityAsGiven": "Polish"
+     }
+    ],
+    "leader": null,
+    "style": "no supplemental oxygen",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "On 11 January two Polish climbers were making the first winter ascent of lofty Kangchenjunga at the same time that another member of their expedition was collapsing with acute high-altitude sickness. Jerzy Kukuczka and Krzysztof Wielicki completed the group’s oxygen less ascent of Kangchenjunga",
+    "additionalSources": [
+     {
+      "url": "https://explorersweb.com/winter-8000m-expeditions-in-nepal-many-try-few-succeed/",
+      "quote": "Rarely summited Kangchenjunga was first summited in winter on January 11, 1986, again by two Poles. Krzysztof Wielicki and Jerzy Kukuczka used no bottled oxygen.",
+      "supports": "second source for the first winter ascent, date, names, style"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Kangchenjunga",
+      "quote": "1986: The first ascent in winter, by Jerzy Kukuczka and Krzysztof Wielicki on 11 January 1986, they followed the route from the SW which was pioneered during the original first ascent.",
+      "supports": "route (Southwest Face)"
+     }
+    ]
+   },
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com route list (file dated 27 Jan 2010): 162 summiters by this route, 71 of them without oxygen, out of 243 on the main summit. ExplorersWeb 2025: 'Virtually all expeditions take the normal, Southwest Face route from Nepal.'",
+   "status": "climbed",
+   "notable": [
+    "First ascent 25 May 1955 (Band, Brown); second party Norman Hardie and Tony Streather summited 26 May 1955.",
+    "Both 1955 parties stopped just short of the true summit, keeping a promise to the Sikkim authorities.",
+    "First ascent of this route without oxygen per 8000ers.com: 15 Oct 1981, Michel Parmentier and Jean-Jacques Ricouard (F); Ricouard died on the descent (fall). This is also the earliest post-monsoon ascent found in the fetched sources, though no source calls it the 'first autumn ascent'.",
+    "First winter ascent of the mountain was by this route, 11 Jan 1986; a second winter ascent 2 Jan 1988 (Jeong-chel Lee, South Korea, with oxygen) per ExplorersWeb.",
+    "Roger Marshall went to the summit 'from the southwest face alone in October 1984' (Hawley).",
+    "Summit-area navigation is a known problem: 8000ers.com's 2021 report distinguishes the normal route's traverse to the 'intermediate ridge' from the Pinnacles area to its west.",
+    "West Col finish: in October 1995 parties on the Southwest Face went up couloirs to the West Col (about 8350 m) and along the ridge that connects Yalung Kang to the main summit (Loretan and Troillet, 5 Oct 1995; Martini and Blanc, 14 Oct 1995, per ExplorersWeb). The 1955 party had deliberately avoided the west ridge. No fetched source says who first finished this way, and 8000ers.com does not list it as a separate route, so it is recorded here as a variant, not as a route with a first ascent."
+   ],
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangchenjunga",
+     "quote": "The route starts on the Yalung Glacier to the southwest of the peak, and climbs the Yalung Face, which is {{cvt|3000|m}} high. The main feature of this face is the \"Great Shelf\", a large sloping plateau at around {{cvt|7500|m}}, covered by a hanging glacier. The route is almost entirely on snow, [[glacier]] and one [[icefall]]; the summit ridge itself can involve a small amount of travel on rock."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition",
+     "quote": "Brown led a final rock climb up a {{convert|20|ft|adj=on|sigfig=1}} tall crack with a slight overhang at the top ([[grade (climbing)|grade]] about \"very difficult\" ignoring the altitude"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "1 25. 05. 1955 SW Face 162 8586 BAND George C. UK / BROWN Joe UK ; 1 15. 10. 1981 SW Face 71 8586 PARMENTIER Michel x F / RICOUARD Jean-Jacques x F †"
+    },
+    {
+     "url": "https://explorersweb.com/indian-politician-wants-to-ban-climbing-on-sacred-kangchenjunga/",
+     "quote": "the Southwest Face soon became the normal route and the one offered to commercial teams."
+    },
+    {
+     "url": "https://explorersweb.com/winter-8000m-expeditions-in-nepal-many-try-few-succeed/",
+     "quote": "Apart from Wielicki and Kukuczka, only Jeong-chel Lee of South Korea successfully summited Kangchenjunga in winter. He did so on January 2, 1988, using supplemental oxygen."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "had gone to the summit of Kangchenjunga from the southwest face alone in October 1984"
+    },
+    {
+     "url": "https://explorersweb.com/triumph-and-tragedy-on-kangchenjunga-1995/",
+     "quote": "Loretan and Troillet forged on, reaching the West Col at 11 am. They found an “easy way” along the rock-and-snow ridge connecting the main summit to Yalung Kang. Despite extreme cold and swirling snow from high winds, they summited at 2:35 pm."
+    },
+    {
+     "url": "https://explorersweb.com/triumph-and-tragedy-on-kangchenjunga-1995/",
+     "quote": "Most focused on the Southwest Face route, which led to the West Col and then the Northwest Ridge, a path known for its technical demands."
+    },
+    {
+     "url": "https://explorersweb.com/triumph-and-tragedy-on-kangchenjunga-1995/",
+     "quote": "On October 14, they summited via Loretan’s route in six hours."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition",
+     "quote": "Going to the top of the Gangway would have led to an awkward lengthy route along the west ridge to the summit so their plan was to veer to the right off the Gangway onto the southwest face and so reach the ridge quite close to the summit."
+    }
+   ]
+  },
+  {
+   "id": "sw-face-central-2003",
+   "name": "Southwest Face (central part) – 2003",
+   "alsoKnownAs": [],
+   "summit": "Kangchenjunga Main (8586 m)",
+   "side": "Southwest face, central part; Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "2003-05-20",
+    "season": "spring",
+    "team": null,
+    "people": [
+     {
+      "name": "Christian Kuntner",
+      "nationalityAsGiven": "ITA"
+     },
+     {
+      "name": "Mario Merelli",
+      "nationalityAsGiven": "ITA"
+     },
+     {
+      "name": "Silvio Mondinelli",
+      "nationalityAsGiven": "ITA"
+     },
+     {
+      "name": "Carlos Pauner",
+      "nationalityAsGiven": "E"
+     }
+    ],
+    "leader": null,
+    "style": "no oxygen (all four marked x)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "9 20. 05. 2003 SW Face (Central part) 4 4 8586 KUNTNER Christian x ITA / MERELLI Mario x ITA / MONDINELLI Silvio x ITA / PAUNER Carlos x E"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 4 summiters by this line, all without oxygen.",
+   "status": "climbed",
+   "notable": [
+    "Listed by 8000ers.com as the ninth distinct route to the main summit; no description of the line was found in the fetched sources."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "9 20. 05. 2003 SW Face (Central part) 4 4 8586"
+    }
+   ]
+  },
+  {
+   "id": "ne-spur-north-ridge-1977",
+   "name": "Northeast Spur to North Ridge (Sikkim) – 1977 Indian Army route",
+   "alsoKnownAs": [
+    "East Spur-North Ridge",
+    "Northeast Spur",
+    "Sikkim route"
+   ],
+   "summit": "Kangchenjunga Main (8586 m)",
+   "side": "Northeast spur from the Zemu Glacier side, joining the north ridge; Sikkim (India) side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The long, exposed northeast spur from Sikkim, joined to the north ridge by a snow slope that stopped the German expeditions of 1929 (7400 m) and 1931 (7940 m). ExplorersWeb describes the spur as technically challenging and avalanche-prone. Closed since 2000, when ascents from Sikkim were banned.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1977-05-31",
+    "season": "spring",
+    "team": "Indian Army expedition",
+    "people": [
+     {
+      "name": "Prem Chand",
+      "nationalityAsGiven": "IND"
+     },
+     {
+      "name": "Naik Nima Dorje",
+      "nationalityAsGiven": "IND"
+     }
+    ],
+    "leader": "Narendra Kumar (Wikipedia: 'Colonel Narendra Kumar'; ExplorersWeb: 'Narinder Kumar')",
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "2 31. 05. 1977 NE Spur to N Ridge 21 8586 CHAND Prem IND / NAIK NIMA DORJE IND"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "'To date, the northeastern route from Sikkim has been successfully used only three times' (Wikipedia). 8000ers.com (file dated 27 Jan 2010): 21 summiters by this route, 7 without oxygen.",
+   "status": "climbed",
+   "notable": [
+    "Second ascent of Kangchenjunga overall (Wikipedia, ExplorersWeb).",
+    "25 May 1987: three climbers of the second expedition to summit by this route (Phu Dorje II, Phu Pu Bhutia, Naik Chorten Tshering, IND, no oxygen) are listed by 8000ers.com as summiters who died on the descent (fatalities list: 'Disappearance').",
+    "Earlier attempts: Paul Bauer's German expeditions, 1929 (to 7400 m) and 1931 (to 7940 m; four deaths).",
+    "Route closed: 'Climbing Kangchenjunga from the Sikkim route has not been an option since 2000'."
+   ],
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangchenjunga",
+     "quote": "1977: The second ascent of Kangchenjunga, by an Indian Army team led by [[Colonel Narendra Kumar]]. They completed the northeast spur, the difficult ridge that defeated German expeditions in 1929 and 1931."
+    },
+    {
+     "url": "https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-kangchenjunga/",
+     "quote": "The second ascent of Kangchenjunga did not occur until the spring of 1977, when Prem Chand Dogra and Nima Dorje Sherpa, members of the Indian Army Expedition led by Narinder Kumar, carried out the ascent via the East Spur-North Ridge route."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "2 25. 05. 1987 NE Spur to N Ridge 7 8586 PHU DORJE II x IND † / PHU PU BHUTIA x IND † / NAIK CHORTEN TSHERING x IND †"
+    },
+    {
+     "url": "https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-kangchenjunga/",
+     "quote": "The long and exposed Northeast Spur proved technically challenging and avalanche-prone, ultimately forcing a retreat."
+    },
+    {
+     "url": "https://explorersweb.com/indian-politician-wants-to-ban-climbing-on-sacred-kangchenjunga/",
+     "quote": "Climbing Kangchenjunga from the Sikkim route has not been an option since 2000, when all ascents from Sikkim were officially banned."
+    }
+   ]
+  },
+  {
+   "id": "nw-face-north-ridge-1979",
+   "name": "Northwest Face to North Ridge – 1979 British route",
+   "alsoKnownAs": [
+    "North Ridge",
+    "Doug Scott's route",
+    "north face (as used loosely by Hawley and Wikipedia)"
+   ],
+   "summit": "Kangchenjunga Main (8586 m)",
+   "side": "Northwest face to the north ridge, from the Kangchenjunga Glacier; Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "From the Kangchenjunga Glacier up the northwest face to the north ridge and along it to the summit. Hawley calls it a 'seldom-climbed steep north face' line and the 'rarely climbed north ridge'; a 1996 Basque team said it 'was not technically difficult for them'. Parties on the north side make a high traverse onto the west ridge near the top.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1979-05-16",
+    "season": "spring",
+    "team": null,
+    "people": [
+     {
+      "name": "Peter Boardman",
+      "nationalityAsGiven": "UK"
+     },
+     {
+      "name": "Douglas Keith Scott",
+      "nationalityAsGiven": "UK"
+     },
+     {
+      "name": "Joe Tasker",
+      "nationalityAsGiven": "UK"
+     }
+    ],
+    "leader": null,
+    "style": "no oxygen (all three marked x)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "3 16. 05. 1979 NW Face to N Ridge 29 22 8586 BOARDMAN Peter x UK / SCOTT Douglas Keith x UK / TASKER Joe x UK"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 29 summiters by this route, 22 without oxygen. Hawley: 'rarely climbed' (1988), 'seldom-climbed' (1996).",
+   "status": "climbed",
+   "notable": [
+    "Third ascent of the mountain and, per Wikipedia and ExplorersWeb, the first without oxygen; ExplorersWeb adds 'or high-altitude porters'.",
+    "1996: Juanito Oiarzabal and Alberto and Felix Inurrategi summited 'via Doug Scott’s route'.",
+    "First ascent of the mountain by a woman (Ginette Harrison, 18 May 1998) was 'by its north face'; the sources do not say which north-side line.",
+    "Wanda Rutkiewicz disappeared on the north face in May 1992; Carlos Carsolio summited alone on 12 May 1992 from a camp at 7900 m on the north face.",
+    "19 May 2014: Denis Urubko's ascent is listed by Wikipedia as 'North Face'. Which line or variation it followed, and who else was on the climb, could not be read on a fetched page, so it is not entered as a separate route."
+   ],
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangchenjunga",
+     "quote": "1979: The third ascent on 16 May, and the first without oxygen, by [[Doug Scott]], [[Peter Boardman]] and [[Joe Tasker]], establishing a new route on the North Ridge."
+    },
+    {
+     "url": "https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-kangchenjunga/",
+     "quote": "a 1979 climb by Doug Scott, Pete Boardman, and Joe Tasker, who made the first Kangchenjunga ascent without oxygen or high-altitude porters, via a new route."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "A four-man team of Spanish Basques sent three of their members to the summit of Kangchenjunga via Doug Scott’s route up its seldom-climbed steep north face, which they said was not technically difficult for them."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "climbers on the north face have to make a high traverse onto the west ridge"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Denis_Urubko",
+     "quote": "# Kangchenjunga (8586 m, North Face; 19 May 2014)"
+    }
+   ]
+  },
+  {
+   "id": "nw-face-north-ridge-variant-1988",
+   "name": "Northwest Face to North Ridge (variant) – 1988",
+   "alsoKnownAs": [],
+   "summit": "Kangchenjunga Main (8586 m)",
+   "side": "Northwest face / north ridge; Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A variant of the 1979 northwest face – north ridge line, listed separately by 8000ers.com. Hawley describes the 1988 climb simply as 'the rarely climbed north ridge'; the party survived a snowstorm on summit day.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1988-05-03",
+    "season": "spring",
+    "team": null,
+    "people": [
+     {
+      "name": "Carlos P. Buhler",
+      "nationalityAsGiven": "USA"
+     },
+     {
+      "name": "Peter Habeler",
+      "nationalityAsGiven": "A"
+     },
+     {
+      "name": "Martin Zabaleta",
+      "nationalityAsGiven": "E"
+     }
+    ],
+    "leader": null,
+    "style": "8000ers.com marks only Buhler as no-oxygen; Hawley says all three climbed 'without recourse to bottled oxygen' (sources differ)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "3 03. 05. 1988 NW Face to N Ridge (variant) 3 1 8586 BUHLER Carlos P. x USA / HABELER Peter A / ZABALETA Martin E"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 3 summiters by this variant.",
+   "status": "climbed",
+   "notable": [
+    "Buhler 'became the first American to reach the summit of Kangchenjunga' (Hawley)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "The three men succeeded together in scaling the rarely climbed north ridge of 8586-meter Kangchenjunga, without recourse to bottled oxygen. Buhler became the first American to reach the summit of Kangchenjunga."
+    }
+   ]
+  },
+  {
+   "id": "nw-face-central-1980",
+   "name": "Northwest Face (central part) – 1980 Japanese route",
+   "alsoKnownAs": [],
+   "summit": "Kangchenjunga Main (8586 m)",
+   "side": "Northwest face, central part; Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1980-05-14",
+    "season": "spring",
+    "team": null,
+    "people": [
+     {
+      "name": "Ryoichi Fukada",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Haruichi Kawamura",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Ang Phurba",
+      "nationalityAsGiven": "NEP"
+     },
+     {
+      "name": "Naoé Sakashita",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Shomi Suzuki",
+      "nationalityAsGiven": "JAP"
+     }
+    ],
+    "leader": null,
+    "style": "no oxygen (all five marked x)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "4 14. 05. 1980 NW Face (Central part) 9 9 8586 FUKADA Ryoichi x JAP / KAWAMURA Haruichi x JAP / ANG PHURBA a x NEP / SAKASHITA Naoé x JAP / SUZUKI Shomi x JAP"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 9 summiters by this route, all without oxygen.",
+   "status": "climbed",
+   "notable": [
+    "No description of the line was found in the fetched sources (the American Alpine Journal host redirected to a host this session could not reach)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "4 14. 05. 1980 NW Face (Central part) 9 9 8586"
+    }
+   ]
+  },
+  {
+   "id": "north-ridge-nw-face-1982",
+   "name": "North Ridge – Northwest Face – 1982 (Messner)",
+   "alsoKnownAs": [],
+   "summit": "Kangchenjunga Main (8586 m)",
+   "side": "North ridge / northwest face; Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1982-05-06",
+    "season": "spring",
+    "team": null,
+    "people": [
+     {
+      "name": "Reinhold Messner",
+      "nationalityAsGiven": "ITA"
+     },
+     {
+      "name": "Gottfried Mutschlechner",
+      "nationalityAsGiven": "ITA"
+     },
+     {
+      "name": "Ang Dorje",
+      "nationalityAsGiven": "NEP"
+     }
+    ],
+    "leader": null,
+    "style": "no oxygen (all three marked x)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "5 06. 05. 1982 N Ridge - NW Face 3 3 8586 MESSNER Reinhold x ITA / MUTSCHLECHNER Gottfried x ITA / ANG DORJE I x NEP"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 3 summiters by this route, all without oxygen.",
+   "status": "climbed",
+   "notable": [
+    "With this ascent Messner 'became the first person to succeed on the world’s three loftiest mountains' (Hawley)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "When he scaled Kangchenjunga in May 1982, he became the first person to succeed on the world’s three loftiest mountains"
+    }
+   ]
+  },
+  {
+   "id": "se-ridge-south-central-main-1984",
+   "name": "Southeast Ridge traverse: South – Central – Main summits – 1984 Japanese",
+   "alsoKnownAs": [
+    "SE Ridge, traverse from Central to SW Face"
+   ],
+   "summit": "Kangchenjunga Main (8586 m)",
+   "side": "Summit ridge from the south summit over the central summit to the main summit (Nepal–Sikkim border ridge), reached from the southwest face",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A traverse from the south summit to the central summit and on to the main summit. Hawley notes the 1984 party 'did not keep to the top ridge between the central and main peaks, and made no attempt to scale Yalung Kang'.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1984-05-20",
+    "season": "spring",
+    "team": "Japanese expedition (30 Japanese, aided by 31 climbing Sherpas, per Hawley)",
+    "people": [
+     {
+      "name": "Toichiro Mitani",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Seishi Wada",
+      "nationalityAsGiven": "JAP"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "6 20. 05. 1984 SE Ridge, traverse from Central to SW Face 2 8586 MITANI Toichiro JAP / WADA Seishi JAP"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 2 summiters.",
+   "status": "climbed",
+   "notable": [
+    "The 'only previous traverse of Kangchenjunga' before the Soviet traverses of 1989 (Hawley).",
+    "The same climbers (with Tsuneo Shigehiro) are listed on Kangchenjunga Central on 18 May 1984 by the 'S Ridge (from S Peak)'."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "of 1984, when 30 Japanese, aided by 31 climbing Sherpas, sent two Japanese from south to central to main summits, but did not keep to the top ridge between the central and main peaks, and made no attempt to scale Yalung Kang."
+    }
+   ]
+  },
+  {
+   "id": "traverse-yalung-kang-to-main-1989",
+   "name": "Traverse from Yalung Kang to the main summit – 1989 Soviet (west-to-south traverse team)",
+   "alsoKnownAs": [
+    "Traverse from Yalung Kang to SW Face"
+   ],
+   "summit": "Kangchenjunga Main (8586 m)",
+   "side": "West ridge between Yalung Kang and the main summit, then on along the summit ridge south; Nepal side / border ridge",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "First leg of the Soviet west-to-south traverse of all four summits (30 April – 1 May 1989). Between Yalung Kang and the main summit the climbers left the crest at the col and descended the face to sleep at a camp at about 8200 m before climbing up again; from the main summit they followed the summit ridge over the central peak to the south summit.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1989-05-01",
+    "season": "spring",
+    "team": "second Soviet Himalayan expedition",
+    "people": [
+     {
+      "name": "Sergei Bershov",
+      "nationalityAsGiven": "UKR"
+     },
+     {
+      "name": "Anatoli Bukreev",
+      "nationalityAsGiven": "KAZ"
+     },
+     {
+      "name": "Aleksandr Pogorelov",
+      "nationalityAsGiven": "RUS"
+     },
+     {
+      "name": "Mikhail Turkevich",
+      "nationalityAsGiven": "UKR"
+     },
+     {
+      "name": "Yevgeni Vinogradski",
+      "nationalityAsGiven": "RUS"
+     }
+    ],
+    "leader": "Eduard Myslovsky",
+    "style": "supplemental oxygen (Hawley: none of the traverses was done without bottled oxygen)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "7 01. 05. 1989 Traverse from Yalung Kang to SW Face 5 8586 BERSHOV Sergei UKR / BUKREEV Anatoli KAZ / POGORELOV Aleksandr RUS / TURKEVICH Mikhail UKR / VINOGRADSKI Yevgeni RUS"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 5 summiters.",
+   "status": "climbed",
+   "notable": [
+    "Part of 'the first traverse of all four summits', done simultaneously in opposite directions by two teams of five.",
+    "The expedition made '85 individual ascents of the four principal summits' between 9 April and 3 May 1989 with no deaths on the mountain."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "set out from the 5th camp on the route between the west and main summits to begin a traverse of the four peaks that would be completed next day, May Day, at the south summit"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "between the west peak (Yalung Kang) and the main (north) summit, climbers left the top ridge at the col between them and descended the face to sleep at the western camp 5 at about 8200 meters before climbing up again"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "A number of the 85 individual summit successes – but none of the traverses – were achieved without the use of bottled oxygen."
+    }
+   ]
+  },
+  {
+   "id": "se-ridge-central-to-main-direct-1989",
+   "name": "Southeast Ridge traverse, Central to Main direct – 1989 Soviet (south-to-west traverse team)",
+   "alsoKnownAs": [
+    "SE Ridge Traverse (Central to Main direct)"
+   ],
+   "summit": "Kangchenjunga Main (8586 m)",
+   "side": "Summit ridge from the south summit over the central summit direct to the main summit; Nepal–Sikkim border ridge",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The Soviet south-to-west traverse team followed the summit ridges the whole way from the south summit over the central summit to the main summit on 1 May 1989, then continued to Yalung Kang on 2 May. Unlike the 1984 Japanese party they kept to the crest between the central and main summits.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1989-05-01",
+    "season": "spring",
+    "team": "second Soviet Himalayan expedition",
+    "people": [
+     {
+      "name": "Vasili Yelagin",
+      "nationalityAsGiven": "RUS"
+     },
+     {
+      "name": "Grigory Lunyakov",
+      "nationalityAsGiven": "KAZ"
+     },
+     {
+      "name": "Zijnur Khalitov",
+      "nationalityAsGiven": "KAZ"
+     },
+     {
+      "name": "Vladimir Balyberdin",
+      "nationalityAsGiven": "RUS"
+     },
+     {
+      "name": "Vladimir Koroteev",
+      "nationalityAsGiven": "RUS"
+     }
+    ],
+    "leader": "Eduard Myslovsky",
+    "style": "supplemental oxygen (Hawley: none of the traverses was done without bottled oxygen)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "8 01. 05. 1989 SE Ridge Traverse (Central to Main direct) 5 8586 YELAGIN Vasili RUS / LUNYAKOV Grigory KAZ / KHALITOV Zijnur KAZ / BALYBERDIN Vladimir RUS / KOROTEEV Vladimir RUS"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 5 summiters.",
+   "status": "climbed",
+   "notable": [
+    "The two traverse teams 'crossed paths at 2:10 p.m. on May Day while they were on the summit ridge between the central and south peaks'."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "Meanwhile also on 1 May another traverse team of five members, Grigory Lunjakov, Vladimir Koroteev, Vassili Elagin, Vladimir Balyberdin and Zijnur Chalitov, set out from the south camp 5 and headed north; their traverse would end on 2 May on the west summit, Yalung Kang"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "The route of the Soviets’ traverses followed the summit ridges the entire distance between the main summit and the south one"
+    }
+   ]
+  },
+  {
+   "id": "yalung-kang-sw-ridge-1973",
+   "name": "Yalung Kang – Southwest Ridge – 1973 Japanese",
+   "alsoKnownAs": [],
+   "summit": "Yalung Kang / Kangchenjunga West (8505 m)",
+   "side": "Southwest ridge of Yalung Kang; Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1973-05-14",
+    "season": "spring",
+    "team": "Kyoto University Yalung Khang Expedition",
+    "people": [
+     {
+      "name": "Yutaka Ageta",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Takao Matsuda",
+      "nationalityAsGiven": "JAP"
+     }
+    ],
+    "leader": null,
+    "style": "bottled oxygen (ExplorersWeb)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "1 14. 05. 1973 SW Ridge 2 8505 AGETA Yutaka JAP / MATSUDA Takao JAP †"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 2 summiters.",
+   "status": "climbed",
+   "notable": [
+    "First ascent of Yalung Kang. Matsuda died on the descent (8000ers fatalities list: 15 May 1973, 'Hit by Rock'; ExplorersWeb: 'died in a fall from 8,100m').",
+    "Wikipedia's main Kangchenjunga article spells the name 'Takeo Matsuda'; its Yalung Kang article and 8000ers.com give 'Takao'."
+   ],
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Yalung_Kang",
+     "quote": "Two members of the 16 member expedition team reached the summit via the Southwest ridge, Yutaka Ageta and Takao Matsuda."
+    },
+    {
+     "url": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+     "quote": "Japanese climbers Yutaka Ageta and Takao Matsuda made the first ascent on May 14, 1973 with bottled oxygen. During the descent, Matsuda died in a fall from 8,100m."
+    }
+   ]
+  },
+  {
+   "id": "yalung-kang-south-face-1975",
+   "name": "Yalung Kang – South Face – 1975 German-Austrian",
+   "alsoKnownAs": [
+    "SE face (Wikipedia, Hawley: 'normal southeast-face route')"
+   ],
+   "summit": "Yalung Kang / Kangchenjunga West (8505 m)",
+   "side": "South / southeast face of Yalung Kang, from the Great Shelf side; Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The usual line on Yalung Kang; Hawley calls it the peak's 'normal southeast-face route'. In winter 1989-90 a Korean party placed a fourth high camp at 8100 m on this face.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1975-05-09",
+    "season": "spring",
+    "team": null,
+    "people": [
+     {
+      "name": "Michael Dacher",
+      "nationalityAsGiven": "GER"
+     },
+     {
+      "name": "Erich Lackner",
+      "nationalityAsGiven": "A"
+     },
+     {
+      "name": "Rolf Walter",
+      "nationalityAsGiven": "A"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "2 09. 05. 1975 S Face 40 8505 DACHER Michael GER / LACKNER Erich A / WALTER Rolf A"
+   },
+   "firstWinterAscent": {
+    "date": "1989-12-20",
+    "season": "winter",
+    "team": "1989-90 Korean Winter Yalung Kang Expedition",
+    "people": [
+     {
+      "name": "Jin Kyo-Sup",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Ang Dawa Sherpa",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Tshering Tshemba Lama",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": "Kim Teuk-Hee",
+    "style": null,
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "a South Korean expedition, reported success in making the first winter ascent of the west summit of Kangchenjunga (known as Yalung Kang) by sending to it one member and two Sherpas – only to have the three climbers immediately disappear without trace.",
+    "status": "reported",
+    "note": "Reported by radio from the summit; the three climbers did not return. Hawley writes that the expedition 'reported success'; Wikipedia states it as an ascent.",
+    "additionalSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+      "quote": "They made radio contact again at 4:05 to say that they were now on the summit and were resting for a few minutes.",
+      "supports": "basis of the summit report"
+     },
+     {
+      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+      "quote": "Their leader, Kim Teuk-Hee, speculates that they probably fell down the huge mountain’s great north face",
+      "supports": "leader"
+     },
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=177",
+      "quote": "YK 5 JIN Kyo-Sup SK 20. 12. 1989 S Face Fall x",
+      "supports": "date (20 Dec 1989), route"
+     }
+    ]
+   },
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 40 summiters by this face, 9 without oxygen, of 53 on Yalung Kang. ExplorersWeb 2025: 22 expeditions, 12 successful; 'Yalung Kang was last climbed in May 2004.'",
+   "status": "climbed",
+   "notable": [
+    "First Yalung Kang ascent without oxygen: 4 May 1980, Sergio Hugo Saldaña (MEX), who died on the descent.",
+    "Winter ascent of 20 Dec 1989 is described by Hawley as 'reported'; all three summiters died on the descent. The third man's name is given as 'Tshering Tshemba Lama' (Hawley), 'Tchiring Thebe Sherpa' (Wikipedia) and 'Tchiring Chumbi Lama' (8000ers.com).",
+    "First winter attempt: Polish team, winter 1988-89, high point 7200 m."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "2 04. 05. 1980 S Face 9 8505 SALDAÑA Hugo, Sergio x MEX †"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Yalung_Kang",
+     "quote": "Climbing via the SE face, Kyo-Sup Jin, Ang Dawa Sherpa and Tchiring Thebe Sherpa all reached the summit on December 20, 1989, but were killed in the descent."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "a team of seven strong Polish alpinists who made the first winter attempt on Kangchenjunga’s 8505-meter west summit called Yalung Kang by its normal southeast-face route"
+    }
+   ]
+  },
+  {
+   "id": "yalung-kang-south-face-direct-1984",
+   "name": "Yalung Kang – South Face direct – 1984 Polish",
+   "alsoKnownAs": [],
+   "summit": "Yalung Kang / Kangchenjunga West (8505 m)",
+   "side": "South face of Yalung Kang; Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1984-10-07",
+    "season": "autumn (post-monsoon)",
+    "team": null,
+    "people": [
+     {
+      "name": "Tadeusz Karolczak",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Wojciech Wróż",
+      "nationalityAsGiven": "POL"
+     }
+    ],
+    "leader": null,
+    "style": "no oxygen (both marked x)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "3 07. 10. 1984 S Face direct 4 4 8505 KAROLCZAK Tadeusz x POL / WRÓś Wojciech x POL"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 4 summiters, all without oxygen.",
+   "status": "climbed",
+   "notable": [
+    "ExplorersWeb: Karolczak was 'the first person to summit without bottled oxygen and return alive'."
+   ],
+   "sources": [
+    {
+     "url": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+     "quote": "The first person to summit without bottled oxygen and return alive was Tadeusz Karolczak of Poland, who summited on Oct. 7, 1984."
+    }
+   ]
+  },
+  {
+   "id": "yalung-kang-north-face-east-ridge-1985",
+   "name": "Yalung Kang – North Face – East Ridge – 1985",
+   "alsoKnownAs": [
+    "N Flank"
+   ],
+   "summit": "Yalung Kang / Kangchenjunga West (8505 m)",
+   "side": "North face of Yalung Kang to its east ridge; Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1985-04-22",
+    "season": "spring",
+    "team": "Yugoslav (Slovenian) expedition",
+    "people": [
+     {
+      "name": "Borut Bergant",
+      "nationalityAsGiven": "SLO"
+     },
+     {
+      "name": "Tomo Česen",
+      "nationalityAsGiven": "SLO"
+     }
+    ],
+    "leader": null,
+    "style": "Bergant marked no-oxygen by 8000ers.com; Wikipedia says both climbed without supplemental oxygen",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "4 22. 04. 1985 N Face - E Ridge 2 1 8505 BERGANT Borut (Čita) x SLO † / ČESEN Tomislav (Tomo) SLO",
+    "disputed": true,
+    "note": "Listed as an ascent by 8000ers.com; Wikipedia records it as a claim that has been disputed. Both versions are under disputes; not resolved here."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 2 summiters.",
+   "status": "disputed",
+   "notable": [
+    "8000ers.com lists the ascent; Wikipedia says the pair 'claimed' it and 'This ascent has been disputed.' Bergant died on the descent."
+   ],
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Yalung_Kang",
+     "quote": "On April 22, 1985, [[Tomo Česen]] and Borut Bergant, members of a Slovenian climbing expedition claimed to have made the first successful summit of Yalung Kang via the North. The two climbed without supplemental oxygen, unfortunately, Bergant was lost on the descent."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Yalung_Kang",
+     "quote": "This ascent has been disputed."
+    }
+   ]
+  },
+  {
+   "id": "yalung-kang-traverse-from-main-1989",
+   "name": "Yalung Kang – traverse from the main summit – 1989 Soviet",
+   "alsoKnownAs": [
+    "traverse from Main to S Face"
+   ],
+   "summit": "Yalung Kang / Kangchenjunga West (8505 m)",
+   "side": "West ridge from the main summit to Yalung Kang, descent by its south face; Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1989-05-02",
+    "season": "spring",
+    "team": "second Soviet Himalayan expedition",
+    "people": [
+     {
+      "name": "Vladimir Balyberdin",
+      "nationalityAsGiven": "RUS"
+     },
+     {
+      "name": "Zijnur Khalitov",
+      "nationalityAsGiven": "KAZ"
+     },
+     {
+      "name": "Vladimir Koroteev",
+      "nationalityAsGiven": "RUS"
+     },
+     {
+      "name": "Grigory Lunyakov",
+      "nationalityAsGiven": "KAZ"
+     },
+     {
+      "name": "Vasili Yelagin",
+      "nationalityAsGiven": "RUS"
+     }
+    ],
+    "leader": "Eduard Myslovsky",
+    "style": "supplemental oxygen (Hawley, of the traverses)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "5 02. 05. 1989 traverse from Main to S Face 5 8505 BALYBERDIN Vladimir RUS / KHALITOV Zijnur KAZ / KOROTEEV Vladimir RUS / LUNYAKOV Grigory KAZ / YELAGIN Vasili RUS"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 5 summiters.",
+   "status": "climbed",
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "their traverse would end on 2 May on the west summit, Yalung Kang, and down its high route to the Great Shelf."
+    }
+   ]
+  },
+  {
+   "id": "central-west-face-1978",
+   "name": "Kangchenjunga Central – West Face – 1978 Polish",
+   "alsoKnownAs": [
+    "Polish route (Central)"
+   ],
+   "summit": "Kangchenjunga Central (8473 m; Hawley gives 8482 m)",
+   "side": "West face of the central summit, from the southwest (Yalung) side; Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1978-05-22",
+    "season": "spring",
+    "team": "Polish expedition",
+    "people": [
+     {
+      "name": "Wojciech Brański",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Zygmunt Andrzej Heinrich",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Kazimierz W. Olech",
+      "nationalityAsGiven": "POL"
+     }
+    ],
+    "leader": null,
+    "style": "bottled oxygen (ExplorersWeb)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "1 22. 05. 1978 W Face 14 8473 BRAŃSKI Wojciech POL / HEINRICH Zygmunt Andrzej POL / OLECH Kazimierz W. POL"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 14 summiters by this face (1 without oxygen), 27 on the central summit in all. ExplorersWeb 2025: 27 summiters; the 1 May 1991 ascent 'is the most recent successful ascent'.",
+   "status": "climbed",
+   "notable": [
+    "First ascent of Kangchenjunga Central.",
+    "1 May 1991: Uroš Rupar (SLO) climbed the Polish route alone through the night without bottled oxygen – the only no-oxygen ascent of the central summit."
+   ],
+   "sources": [
+    {
+     "url": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+     "quote": "Zyga Heinrich, Kazimierz Olech, and Wojciech Branski of Poland made the first ascent of Kangchenjunga Central on May 22, 1978. They used bottled oxygen."
+    },
+    {
+     "url": "https://explorersweb.com/kangchenjunga-1991-see-and-remember-do-and-understand/",
+     "quote": "During the night, he ascended the Polish route to reach the Central Summit of Kangchenjunga. He topped out alone on May 1 at 10:40 am, without bottled oxygen."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "1 01. 05. 1991 W Face 1 8473 RUPAR Uroš x SLO"
+    }
+   ]
+  },
+  {
+   "id": "central-south-ridge-from-south-peak-1984",
+   "name": "Kangchenjunga Central – South Ridge from the South Peak – 1984 Japanese",
+   "alsoKnownAs": [],
+   "summit": "Kangchenjunga Central (8473 m; Hawley gives 8482 m)",
+   "side": "Summit ridge between the south and central summits; Nepal–Sikkim border",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1984-05-18",
+    "season": "spring",
+    "team": "Japanese expedition",
+    "people": [
+     {
+      "name": "Toichiro Mitani",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Tsuneo Shigehiro",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Satoshi (Seishi) Wada",
+      "nationalityAsGiven": "JAP"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "2 18. 05. 1984 S Ridge (from S Peak) 8 8473 MITANI Toichiro JAP / SHIGEHIRO Tsuneo JAP / WADA Satoshi (Seishi) JAP"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 8 summiters.",
+   "status": "climbed",
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "2 18. 05. 1984 S Ridge (from S Peak) 8 8473"
+    }
+   ]
+  },
+  {
+   "id": "central-north-ridge-from-main-1989",
+   "name": "Kangchenjunga Central – North Ridge from the main summit – 1989 Soviet",
+   "alsoKnownAs": [],
+   "summit": "Kangchenjunga Central (8473 m; Hawley gives 8482 m)",
+   "side": "Summit ridge between the main and central summits; Nepal–Sikkim border",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1989-05-01",
+    "season": "spring",
+    "team": "second Soviet Himalayan expedition",
+    "people": [
+     {
+      "name": "Sergei Bershov",
+      "nationalityAsGiven": "UKR"
+     },
+     {
+      "name": "Anatoli Bukreev",
+      "nationalityAsGiven": "KAZ"
+     },
+     {
+      "name": "Aleksandr Pogorelov",
+      "nationalityAsGiven": "RUS"
+     },
+     {
+      "name": "Mikhail Turkevich",
+      "nationalityAsGiven": "UKR"
+     },
+     {
+      "name": "Yevgeni Vinogradski",
+      "nationalityAsGiven": "RUS"
+     }
+    ],
+    "leader": "Eduard Myslovsky",
+    "style": "supplemental oxygen (Hawley, of the traverses)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "3 01. 05. 1989 N Ridge (from Main-Peak) 5 8473 BERSHOV Sergei UKR / BUKREEV Anatoli KAZ / POGORELOV Aleksandr RUS / TURKEVICH Mikhail UKR / VINOGRADSKI Yevgeni RUS"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 5 summiters.",
+   "status": "climbed",
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "3 01. 05. 1989 N Ridge (from Main-Peak) 5 8473"
+    }
+   ]
+  },
+  {
+   "id": "south-sw-face-1978",
+   "name": "Kangchenjunga South – Southwest Face – 1978 Polish",
+   "alsoKnownAs": [
+    "Polish route (South)"
+   ],
+   "summit": "Kangchenjunga South (8476 m)",
+   "side": "Southwest face of the south summit, from the Yalung side; Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1978-05-19",
+    "season": "spring",
+    "team": "Polish expedition",
+    "people": [
+     {
+      "name": "Eugeniusz Chrobak",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Wojciech Wróż",
+      "nationalityAsGiven": "POL"
+     }
+    ],
+    "leader": null,
+    "style": "supplemental oxygen (ExplorersWeb)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "1 19. 05. 1978 SW Face 6 8476 CHROBAK Eugeniusz POL / WRÓś Wojciech POL"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 6 summiters by this face, 26 on the south summit in all. ExplorersWeb 2025: 'Six teams have targeted 8,476m Kangchenjunga South as their main goal, and it has 31 successful ascents.'",
+   "status": "climbed",
+   "notable": [
+    "First ascent of Kangchenjunga South.",
+    "Used in descent by Prezelj and Štremfelj in 1991 ('we set out to descend the Polish route')."
+   ],
+   "sources": [
+    {
+     "url": "https://explorersweb.com/kangchenjunga-1991-see-and-remember-do-and-understand/",
+     "quote": "Wojciech Wroz and Genek Chrobak of Poland made the first ascent of 8,476m Kangchenjunga South on May 19, 1978, via the Southwest Face. They used supplemental oxygen."
+    }
+   ]
+  },
+  {
+   "id": "south-sw-rib-1989",
+   "name": "Kangchenjunga South – Southwest Rib – 1989 Soviet",
+   "alsoKnownAs": [
+    "Russian route (South)"
+   ],
+   "summit": "Kangchenjunga South (8476 m)",
+   "side": "Southwest rib of the south summit; Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1989-04-15",
+    "season": "spring",
+    "team": "second Soviet Himalayan expedition",
+    "people": [
+     {
+      "name": "Sergei Bershov",
+      "nationalityAsGiven": "UKR"
+     },
+     {
+      "name": "Rinat Khaibullin",
+      "nationalityAsGiven": "KAZ"
+     },
+     {
+      "name": "Viktor Pastukh",
+      "nationalityAsGiven": "UKR"
+     },
+     {
+      "name": "Mikhail Turkevich",
+      "nationalityAsGiven": "UKR"
+     }
+    ],
+    "leader": "Eduard Myslovsky",
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "2 15. 04. 1989 SW Rib 13 8476 BERSHOV Sergei UKR / KHAIBULLIN Rinat KAZ / PASTUKH Viktor UKR / TURKEVICH Mikhail UKR"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 13 summiters, 5 without oxygen.",
+   "status": "climbed",
+   "notable": [
+    "First ascent of the south summit without oxygen: 17 April 1989, Vladimir Karatayev and Mikhail Mozhaev (RUS)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "2 17. 04. 1989 SW Rib 5 8476 KARATAYEV Vladimir x RUS / MOZHAEV Mikhail x RUS"
+    },
+    {
+     "url": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+     "quote": "Russians Vladimir Karataev and Mikhail Mojaev made the first no-O2 ascent on April 17, 1989."
+    }
+   ]
+  },
+  {
+   "id": "south-north-ridge-from-central-1989",
+   "name": "Kangchenjunga South – North Ridge from the central summit – 1989 Soviet",
+   "alsoKnownAs": [],
+   "summit": "Kangchenjunga South (8476 m)",
+   "side": "Summit ridge between the central and south summits; Nepal–Sikkim border",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1989-05-01",
+    "season": "spring",
+    "team": "second Soviet Himalayan expedition",
+    "people": [
+     {
+      "name": "Sergei Bershov",
+      "nationalityAsGiven": "UKR"
+     },
+     {
+      "name": "Anatoli Bukreev",
+      "nationalityAsGiven": "KAZ"
+     },
+     {
+      "name": "Aleksandr Pogorelov",
+      "nationalityAsGiven": "RUS"
+     },
+     {
+      "name": "Mikhail Turkevich",
+      "nationalityAsGiven": "UKR"
+     },
+     {
+      "name": "Yevgeni Vinogradski",
+      "nationalityAsGiven": "RUS"
+     }
+    ],
+    "leader": "Eduard Myslovsky",
+    "style": "supplemental oxygen (Hawley, of the traverses)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "3 01. 05. 1989 N Ridge (from Central-Peak) 5 8476 BERSHOV Sergei UKR / BUKREEV Anatoli KAZ / POGORELOV Aleksandr RUS / TURKEVICH Mikhail UKR / VINOGRADSKI Yevgeni RUS"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 5 summiters.",
+   "status": "climbed",
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "3 01. 05. 1989 N Ridge (from Central-Peak) 5 8476"
+    }
+   ]
+  },
+  {
+   "id": "south-summit-south-ridge-1991",
+   "name": "Kangchenjunga South – South (Southwest) Ridge – 1991 Slovenian",
+   "alsoKnownAs": [
+    "Southwest Ridge (AAJ title wording via Wikipedia, ExplorersWeb)",
+    "S Ridge (8000ers.com)",
+    "south ridge (Hawley)"
+   ],
+   "summit": "Kangchenjunga South (8476 m)",
+   "side": "South ridge of the south summit – the ridge on the Nepal–Sikkim border; climbed from the Nepal side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A four-day alpine-style climb with no fixed camps, fixed ropes, bottled oxygen or Sherpas. The hardest ground was a steep rock-and-ice wall at the foot of the ridge (ExplorersWeb: a 650 m wall, VI, A1, with ice of 60° to 90°) and a hard-ice couloir about 1000 m higher; the line joins the Russian and Polish routes 250 m below the south summit. Descent was by the Polish route on the west face.",
+   "grade": "VI, A1, ice 60°–90° on the 650 m lower wall (ExplorersWeb); 'extreme difficulty' (climbers, via Hawley)",
+   "firstAscent": {
+    "date": "1991-04-30",
+    "season": "spring",
+    "team": "Slovenian-Croatian-Polish expedition led by Tone Skarja (Hawley: 'an expedition of 13 Yugoslav men and two Polish women')",
+    "people": [
+     {
+      "name": "Marko Prezelj",
+      "nationalityAsGiven": "SLO"
+     },
+     {
+      "name": "Andrej Štremfelj",
+      "nationalityAsGiven": "SLO"
+     }
+    ],
+    "leader": "Tone Skarja",
+    "style": "alpine style, no oxygen (both marked x)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "4 30. 04. 1991 S Ridge 2 2 8476 PREZELJ Marko (Mark) x SLO / ŠTREMFELJ Andrej x SLO"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 2 summiters. No repeat found in the fetched sources.",
+   "status": "climbed",
+   "notable": [
+    "Awarded the first Piolet d'Or.",
+    "Hawley: the south ridge was 'a feature of Kangchenjunga never before attempted by anyone'.",
+    "In autumn 1993 Loretan and Troillet planned this ridge plus a traverse to the main summit; they fell ill and abandoned (Hawley, who then wrote the ridge 'had not yet been scaled in its entirety')."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "in four days of alpine-style climbing (no fixed camps, fixed ropes, bottled oxygen or Sherpas) pioneered a line up the south ridge, a feature of Kangchenjunga never before attempted by anyone."
+    },
+    {
+     "url": "https://explorersweb.com/kangchenjunga-1991-see-and-remember-do-and-understand/",
+     "quote": "Its difficult pitches included a 650m wall (VI, A1), with ice averaging from 60° to 90°."
+    },
+    {
+     "url": "https://explorersweb.com/kangchenjunga-1991-see-and-remember-do-and-understand/",
+     "quote": "Prezelj and Stremfelj were awarded the first-ever Piolet d’Or for their bold, alpine-style ascent of the South Ridge of Kangchenjunga to the South Summit."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "Their southwest ridge had not yet been scaled in its entirety, and only very large expeditions from Japan and the Soviet Union have ever made grand traverses of Kangchenjunga."
+    }
+   ]
+  },
+  {
+   "id": "kangbachen-sw-ridge-1974",
+   "name": "Kangbachen – Southwest Ridge – 1974 Polish",
+   "alsoKnownAs": [],
+   "summit": "Kangbachen / Kangchenjunga Far West (7903 m per 8000ers.com; 7902 m per ExplorersWeb)",
+   "side": "Southwest ridge of Kangbachen; Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": null,
+   "grade": null,
+   "firstAscent": {
+    "date": "1974-05-26",
+    "season": "spring",
+    "team": "Polish expedition",
+    "people": [
+     {
+      "name": "Wojciech Brański",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Wiesław Kłaput",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Marek Malatyński",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Kazimierz W. Olech",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Zbigniew Rubinowski",
+      "nationalityAsGiven": "POL"
+     }
+    ],
+    "leader": null,
+    "style": "no oxygen (all five marked x)",
+    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+    "quote": "26. 05. 1974 SW Ridge 15 15 7903 BRAŃSKI Wojciech x POL / KLAPUT Wiesław x POL / MALATYŃSKI Marek x POL / OLECH Kazimierz W. x POL / RUBINOWSKI Zbigniew x POL"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com (file dated 27 Jan 2010): 15 summiters, all without oxygen.",
+   "status": "climbed",
+   "notable": [
+    "First ascent of Kangbachen, the westernmost and lowest of the five points of the massif.",
+    "Second ascent 29 September 1974 by a Yugoslav expedition led by Tone Škarja (Wikipedia; the route taken is not stated). Wikipedia, citing the Himalayan Database: only ten recorded expeditions and two successful ones."
+   ],
+   "sources": [
+    {
+     "url": "https://explorersweb.com/new-route-kangchenjunga-massif/",
+     "quote": "After several failed attempts, it was first climbed via the southwest ridge by a Polish expedition in 1974. No one has summited the peak from its south face."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangbachen",
+     "quote": "The second successful summit, by a Yugoslavian team, took place just over four months later, on September 29, 1974."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Kangbachen",
+     "quote": "It was first summited on May 26, 1974, via the southwest ridge by a Polish expedition team"
+    }
+   ]
+  },
+  {
+   "id": "kangbachen-south-face",
+   "name": "Kangbachen – South Face (unclimbed)",
+   "alsoKnownAs": [],
+   "summit": "Kangbachen / Kangchenjunga Far West (7903 m per 8000ers.com; 7902 m per ExplorersWeb)",
+   "side": "South face of Kangbachen, above the Yalung Glacier; Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A huge rock-and-ice face on the westernmost point of the massif, described by ExplorersWeb as unclimbed. Nives Meroi and Romano Benet reached 6300 m in 2019 and planned to return with Peter Hamor in 2024 in light style without Sherpas or oxygen.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted-only",
+   "notable": [
+    "Outcome of the 2024 attempt was not read on a fetched page."
+   ],
+   "sources": [
+    {
+     "url": "https://explorersweb.com/new-route-kangchenjunga-massif/",
+     "quote": "to try the unclimbed south face of Kangbachen (7,902m). It is the westernmost point of the Kangchenjunga massif."
+    },
+    {
+     "url": "https://explorersweb.com/new-route-kangchenjunga-massif/",
+     "quote": "Meroi and Benet first attempted the huge rock-and-ice face back in 2019, reaching 6,300m."
+    }
+   ]
+  }
+ ],
+ "seasons": {
+  "usualSeasons": [
+   {
+    "season": "spring (pre-monsoon)",
+    "months": "April–May",
+    "note": "The first ascent and almost all the dated ascents in the sources fall in late April and May; modern commercial climbing on the Southwest Face is a spring affair (2025: 78 foreign permits, about 30 summiters in one report, 95 summits in the Himalayan Database year list).",
+    "sourceUrl": "https://explorersweb.com/indian-politician-wants-to-ban-climbing-on-sacred-kangchenjunga/",
+    "quote": "This year, about 30 climbers summited Kangchenjunga despite unstable weather."
+   },
+   {
+    "season": "autumn (post-monsoon)",
+    "months": "September–October",
+    "note": "Climbed in autumn historically: 15 Oct 1981 (8000ers.com route list), October 1984 (Hawley), 5 and 14 Oct 1995 (ExplorersWeb). A claimed ascent of 16 Oct 2021 is questioned by 8000ers.com (see disputes). No fetched source gives a per-season count.",
+    "sourceUrl": "https://explorersweb.com/triumph-and-tragedy-on-kangchenjunga-1995/",
+    "quote": "That autumn, six expeditions converged on Kangchenjunga."
+   },
+   {
+    "season": "winter",
+    "months": "December–February",
+    "note": "Very rarely attempted: three winter teams on the main peak, two successful.",
+    "sourceUrl": "https://explorersweb.com/winter-8000m-expeditions-in-nepal-many-try-few-succeed/",
+    "quote": "Only three teams have attempted Kangchenjunga in winter; two out of the three reached the top."
+   }
+  ],
+  "winter": "First winter attempt: 1985, a team of three led by Chris Chandler (USA) on the north side; Chandler died (Wikipedia; 8000ers.com fatalities list: 14 Jan 1985, NW Face, cerebral edema). First winter ascent: 11 Jan 1986, Jerzy Kukuczka and Krzysztof Wielicki (Poland), Southwest Face, without oxygen; teammate Andrzej Czok died of pulmonary edema the same night (Hawley, https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf). Second winter ascent: 2 Jan 1988, Jeong-chel Lee (South Korea), with oxygen (ExplorersWeb, https://explorersweb.com/winter-8000m-expeditions-in-nepal-many-try-few-succeed/), which also says only three teams have tried the main peak in winter and that four climbers have died on Kangchenjunga in winter, none using bottled oxygen. Subsidiary summits: Yalung Kang – Polish winter attempt 1988-89 to 7200 m; Korean winter ascent of 20 Dec 1989 reported by radio from the summit, the three climbers not seen again (Hawley). Kangchenjunga South – winter ascent by Philipp Kunz and four Sherpas, dated 15 Feb 2012 by Wikipedia (https://en.wikipedia.org/wiki/Kangchenjunga_South); ExplorersWeb says the south summit 'was last summited in February, 2011' (https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/).",
+  "notes": [
+   "No source read calls any ascent the 'first autumn ascent' or 'first summer/monsoon ascent' of Kangchenjunga; the earliest post-monsoon ascent in the fetched sources is 15 Oct 1981 (8000ers.com route list).",
+   "Hawley on spring 1997 conditions: 'We climbed all day, it snowed all night, and next day we had the job of route-making all over again.'",
+   "Sikkim (east) side has been closed to climbing since 2000."
+  ]
+ },
+ "notable": [
+  {
+   "date": "1905-09-01",
+   "kind": "accident",
+   "title": "Avalanche on the first attempt (Southwest Face)",
+   "text": "An avalanche on the 1905 expedition led by Aleister Crowley killed one climber and three porters during a descent; a porter had died in a fall on 28 August. The expedition ended.",
+   "people": [
+    "Alexis Pache"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-kangchenjunga/",
+   "quote": "On September 1, an avalanche struck and swept the climbers away, killing Pache and three Sherpas (The Himalayan Database does not list the names of the Sherpas.)"
+  },
+  {
+   "date": "1929-05",
+   "kind": "accident",
+   "title": "Solo attempt ends in disappearance",
+   "text": "An American attempting the Southwest Face alone continued into the mist after his porters stopped, and vanished at about 6000 m.",
+   "people": [
+    "Edgar Francis Farmer"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-kangchenjunga/",
+   "quote": "The next morning, they spotted Farmer up a steep slope, moving oddly, possibly snowblind. He then vanished at approximately 6,000m."
+  },
+  {
+   "date": "1930-05",
+   "kind": "accident",
+   "title": "Ice avalanche on the Northwest Face attempt",
+   "text": "The international expedition led by G.O. Dyhrenfurth lost a Sherpa to a huge ice avalanche and abandoned at 6400 m. Date is 8 May 1930 per a letter quoted by ExplorersWeb, 9 May 1930 per 8000ers.com.",
+   "people": [
+    "Chettan Sherpa"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-kangchenjunga/",
+   "quote": "a massive ice avalanche killed Chettan Sherpa, one of their strongest high-altitude porters, and nearly wiped out the team. The expedition abandoned the climb at 6,400m"
+  },
+  {
+   "date": "1931",
+   "kind": "accident",
+   "title": "Second German attempt on the Northeast Spur",
+   "text": "Reached 7940 m; two died in a fall and two of illness.",
+   "people": [
+    "Hermann Schaller",
+    "Pasang",
+    "Lobsang",
+    "Babu Lall"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-kangchenjunga/",
+   "quote": "The expedition suffered losses when climber Hermann Schaller and Sherpa Pasang died in a fall, and Sirdar Lobsang and porter Babu Lall succumbed to illness."
+  },
+  {
+   "date": "1955-05-25",
+   "kind": "first",
+   "title": "First ascent; climbers stop short of the top",
+   "text": "Band and Brown reached a stance about 6 m from, and 5 ft below, the summit at 14:45 and went no higher, as agreed with the Sikkim authorities. ExplorersWeb notes the tradition was later abandoned.",
+   "people": [
+    "George Band",
+    "Joe Brown"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition",
+   "quote": "Even though this was the first ascent of the mountain, as agreed they did not go up onto the summit itself."
+  },
+  {
+   "date": "1955-05-26",
+   "kind": "accident",
+   "title": "Death of a Sherpa at base camp",
+   "text": "A Sherpa who had fallen into a crevasse on 19 May and become exhausted on the carry to Camp 5 died at base camp. Cause given as 'stroke' by ExplorersWeb and 'Fall in crevasse/brain damage' by 8000ers.com.",
+   "people": [
+    "Pemi Dorje"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=177",
+   "quote": "KA 12 PEMI DORJE Sherpa IND 26. 05. 1955 SW Face Fall in crevasse/brain damage",
+   "additionalSources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition",
+     "quote": "On 19 May he had fallen into a crevasse and become exhausted helping with the carry to Camp 5 and, although he got safely down to base camp and initially appeared to be recovering, he died.",
+     "supports": "circumstances"
+    }
+   ]
+  },
+  {
+   "date": "1979-05-16",
+   "kind": "first",
+   "title": "Third ascent, new route from the north, without oxygen",
+   "text": "Small team, no oxygen and no high-altitude porters, by the northwest face and north ridge.",
+   "people": [
+    "Doug Scott",
+    "Peter Boardman",
+    "Joe Tasker"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-kangchenjunga/",
+   "quote": "who made the first Kangchenjunga ascent without oxygen or high-altitude porters, via a new route."
+  },
+  {
+   "date": "1981-10-15",
+   "kind": "accident",
+   "title": "Summiter dies on descent of the Southwest Face",
+   "text": "First no-oxygen ascent of the Southwest Face per 8000ers.com; one of the two summiters fell and died on the descent.",
+   "people": [
+    "Michel Parmentier",
+    "Jean-Jacques Ricouard"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=177",
+   "quote": "KA 14 RICOUARD Jean-Jacques F 15. 10. 1981 SW Face Fall x",
+   "additionalSources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "1 15. 10. 1981 SW Face 71 8586 PARMENTIER Michel x F / RICOUARD Jean-Jacques x F †",
+     "supports": "both summiters, no-oxygen marks"
+    }
+   ]
+  },
+  {
+   "date": "1983",
+   "kind": "first",
+   "title": "First solo ascent",
+   "text": "Stated by Wikipedia without route or date detail.",
+   "people": [
+    "Pierre Beghin"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga",
+   "quote": "1983: First solo ascent, by Pierre Beghin."
+  },
+  {
+   "date": "1985-01-14",
+   "kind": "accident",
+   "title": "First winter attempt ends in a death",
+   "text": "A three-person winter attempt from the north side; the leader died (cerebral edema per 8000ers.com). Date: 14 Jan 1985 per 8000ers.com; 15 Jan 1985 per Wikipedia's deaths list.",
+   "people": [
+    "Chris Chandler"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga",
+   "quote": "1985: The first winter attempt, by a team of three led by the American Chris Chandler, from the north side. Chandler died on the unsuccessful attempt.",
+   "additionalSources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=177",
+     "quote": "KA 15 CHANDLER Chris USA 14. 01. 1985 NW Face Cerebral edema",
+     "supports": "date, cause"
+    }
+   ]
+  },
+  {
+   "date": "1986-01-11",
+   "kind": "first",
+   "title": "First winter ascent, and a death the same night",
+   "text": "Two Poles summited without oxygen by the Southwest Face while a teammate died of pulmonary edema after being carried part way down.",
+   "people": [
+    "Jerzy Kukuczka",
+    "Krzysztof Wielicki",
+    "Andrzej Czok"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "fell victim to the desperately thin air at extreme altitude, and by ten o’clock that night was dead of pulmonary edema after having been carried part way down the mountain side that afternoon."
+  },
+  {
+   "date": "1987-05-25",
+   "kind": "accident",
+   "title": "Three summiters lost on the Northeast Spur",
+   "text": "Three no-oxygen summiters on the Sikkim route disappeared on the descent; a fourth team member died in a fall on 31 May 1987.",
+   "people": [
+    "Phu Dorje II",
+    "Phu Pu Bhutia",
+    "Chorten Tshering",
+    "Chander Singh"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=177",
+   "quote": "KA 17 PHU DORJE II Sherpa IND 25. 05. 1987 NE Spur Disappearance x"
+  },
+  {
+   "date": "1989-04-09/1989-05-03",
+   "kind": "record",
+   "title": "Soviet expedition: 85 ascents and the first four-summit traverses",
+   "text": "27 Soviet climbers and one Sherpa made 85 individual ascents of the four main summits, including two simultaneous five-man traverses in opposite directions, without a death on the mountain.",
+   "people": [
+    "Eduard Myslovsky"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "Between 9 April and 3 May, 27 Soviet climbers and one Nepalese Sherpa made a staggering total of 85 individual ascents of the four principal summits of Kangchenjunga"
+  },
+  {
+   "date": "1989-12-20",
+   "kind": "accident",
+   "title": "Yalung Kang winter summit party disappears",
+   "text": "One Korean member and two Sherpas reported reaching Yalung Kang in winter and were not seen again (8000ers.com: 'Fall').",
+   "people": [
+    "Jin Kyo-Sup",
+    "Ang Dawa Sherpa",
+    "Tshering Tshemba Lama"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "only to have the three climbers immediately disappear without trace."
+  },
+  {
+   "date": "1991-05-03",
+   "kind": "accident",
+   "title": "Two climbers die after turning back 150 m below the summit",
+   "text": "A pair on the Southwest Face, one aiming to be the first woman on the summit, retreated late, lost the descent route and fell more than 700 m.",
+   "people": [
+    "Marija Frantar",
+    "Joze Rozman"
+   ],
+   "sourceUrl": "https://explorersweb.com/kangchenjunga-1991-see-and-remember-do-and-understand/",
+   "quote": "Both climbers had fallen more than 700m to their death."
+  },
+  {
+   "date": "1991-04-30",
+   "kind": "first",
+   "title": "South Ridge of the south summit, alpine style; first Piolet d'Or",
+   "text": "Two Slovenians climbed a new route to Kangchenjunga South in four days without fixed ropes, camps, oxygen or Sherpas.",
+   "people": [
+    "Andrej Štremfelj",
+    "Marko Prezelj"
+   ],
+   "sourceUrl": "https://explorersweb.com/kangchenjunga-1991-see-and-remember-do-and-understand/",
+   "quote": "Prezelj and Stremfelj were awarded the first-ever Piolet d’Or for their bold, alpine-style ascent of the South Ridge of Kangchenjunga to the South Summit."
+  },
+  {
+   "date": "1992-05-12",
+   "kind": "accident",
+   "title": "Disappearance high on the north face",
+   "text": "A climber last seen bivouacking at about 8250–8300 m before a planned summit bid was not seen again; her partner had summited alone that day. A woman's body found at 7700 m near the southwest-face route in April 1995 was thought possibly hers. Last seen on the evening of 12 May 1992 (Hawley); 8000ers.com and Wikipedia date the death 13 May 1992.",
+   "people": [
+    "Wanda Rutkiewicz",
+    "Carlos Carsolio"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "Rutkiewicz was last seen alive shortly after 8:00 p.m. on 12 May.",
+   "additionalSources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=177",
+     "quote": "KA 27 RUTKIEWICZ Wanda f POL 13. 05. 1992 NW Face Disappearance",
+     "supports": "date as listed"
+    }
+   ]
+  },
+  {
+   "date": "1994-10",
+   "kind": "accident",
+   "title": "Two avalanche accidents in one autumn",
+   "text": "An avalanche killed two climbers at 6700 m (ExplorersWeb; 10 Oct 1994 per 8000ers.com, 9 Oct per Wikipedia's deaths list); on 23 October another climber died at 8300 m (ExplorersWeb: avalanche; 8000ers.com: 'Disappearance'). Name spellings differ between sources.",
+   "people": [
+    "Ekaterina Ivanova",
+    "Sergey Jvirbiva",
+    "Yordanka Ivanova Dimitrova"
+   ],
+   "sourceUrl": "https://explorersweb.com/triumph-and-tragedy-on-kangchenjunga-1995/",
+   "quote": "In the autumn of 1994, an avalanche killed Russian climbers Ekaterina Ivanova and Sergey Jvirbiva at 6,700m. Just two weeks later, on October 23, Yordanka Ivanova Dimitrova of Bulgaria perished in another avalanche at 8,300m."
+  },
+  {
+   "date": "1995-10-05",
+   "kind": "accident",
+   "title": "One falls, two disappear near the West Col; two others summit",
+   "text": "Eight climbers from three teams set out without oxygen. A Sherpa fell to his death at about 8250 m; two French climbers were last known near the West Col and were never found; a Swiss pair summited at 2:35 pm. 8000ers.com dates the first two deaths 5 Oct and the third 6 Oct 1995.",
+   "people": [
+    "Riku Sherpa",
+    "Benoit Chamoux",
+    "Pierre Royer",
+    "Erhard Loretan",
+    "Jean Troillet"
+   ],
+   "sourceUrl": "https://explorersweb.com/triumph-and-tragedy-on-kangchenjunga-1995/",
+   "quote": "Loretan’s historic completion and Martini’s perseverance were notable, but three people died: Riku Sherpa, Benoit Chamoux, and Pierre Royer."
+  },
+  {
+   "date": "1998-05-18",
+   "kind": "first",
+   "title": "First ascent by a woman",
+   "text": "By the north face (Wikipedia; Hawley: 'via its difficult north face in May 1998'). ExplorersWeb says without O2. Wikipedia quotes her as writing that four women had died attempting the peak before.",
+   "people": [
+    "Ginette Harrison"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "The summit of the world’s third highest mountain, Kangchenjunga, was finally gained for the first time by a woman, Mrs. Ginette Harrison",
+   "additionalSources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Ginette_Harrison",
+     "quote": "On 18 May 1998, she climbed [[Kangchenjunga]] by its north face, making her the first woman to have reached the summit of the world's third highest mountain.",
+     "supports": "date, side"
+    }
+   ]
+  },
+  {
+   "date": "1998-05-16",
+   "kind": "accident",
+   "title": "Two climbers die on the north side",
+   "text": "Two Japanese climbers died on the Northwest Face (8000ers.com: 'Exhaustion'; Wikipedia: altitude sickness / fall).",
+   "people": [
+    "Kenzo Akasaka",
+    "Atsushi Shiina"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=177",
+   "quote": "KA 34 AKASAKA Kenzo JAP 16. 05. 1998 NW Face Exhaustion x"
+  },
+  {
+   "date": "1999-09-14",
+   "kind": "accident",
+   "title": "Avalanche on the north side",
+   "text": "Two South Korean climbers were killed by an avalanche on the north side.",
+   "people": [
+    "Han Do-Kyu",
+    "Hyun Myeong-Kun"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "on the north side of Kangchenjunga",
+   "additionalSources": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=177",
+     "quote": "KA 36 HAN Do-Kyu SK 14. 09. 1999 NW Face Avalanche",
+     "supports": "date, name, cause"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=177",
+     "quote": "KA 37 HYUN Myeong-Kun SK 14. 09. 1999 NW Face Avalanche",
+     "supports": "date, name, cause"
+    }
+   ]
+  },
+  {
+   "date": "2000-04-23",
+   "kind": "accident",
+   "title": "Falling ice above Camp 3 on the Southwest Face",
+   "text": "A Nepalese climber fixing the route among seracs above the 7100 m camp was struck by a piece of ice and fell; he died.",
+   "people": [
+    "Ang Dawa Tamang"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "was struck on the cheek by a fist-size piece of hard ice on 23 April while he was making their route among many seracs above their third high camp"
+  },
+  {
+   "date": "2000",
+   "kind": "access",
+   "title": "Sikkim side closed",
+   "text": "India banned expeditions from Sikkim; the northeast route has been closed since 2000.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga",
+   "quote": "The Indian government has banned expeditions to Kangchenjunga; therefore, this route has been closed since 2000."
+  },
+  {
+   "date": "2009-05-06",
+   "kind": "dispute",
+   "title": "Disputed summit claim (see disputes)",
+   "text": "A claimed ascent in May 2009 became the centre of the dispute over the first woman to climb all fourteen 8000ers.",
+   "people": [
+    "Oh Eun-Sun"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "Doubt about Miss Oh’s sincerely believed Kangchenjunga summit claim may never be dispelled."
+  },
+  {
+   "date": "2013-05-20",
+   "kind": "accident",
+   "title": "Five die on the descent after summiting",
+   "text": "Five climbers who had reached the summit were lost on the descent (Wikipedia's deaths list: falls and exhaustion above Camp 4).",
+   "people": [
+    "Zsolt Erőss",
+    "Péter Kiss",
+    "Park Nam-soo",
+    "Bibas Gurung Sherpa",
+    "Phu Dorchi Sherpa"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga",
+   "quote": "In May 2013, five climbers including Hungarian [[Zsolt Erőss]] and Péter Kiss reached the summit, but disappeared during the descent.",
+   "additionalSources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
+     "quote": "Park Nam-soo",
+     "supports": "name as listed under 20 May 2013"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
+     "quote": "Bibas Gurung Sherpa",
+     "supports": "name as listed under 20 May 2013"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
+     "quote": "Phu Dorchi Sherpa",
+     "supports": "name as listed under 20 May 2013"
+    }
+   ]
+  },
+  {
+   "date": "2014-05-20",
+   "kind": "accident",
+   "title": "Three die on Yalung Kang",
+   "text": "Three climbers died high on Yalung Kang on 20 May 2014. ExplorersWeb: they 'fell from 8,200m'; Wikipedia's Yalung Kang article: they 'died in an avalanche while attempting the summit', and one of them 'had become the first Indian woman to climb Kangchenjunga two days before'. Cause differs between sources.",
+   "people": [
+    "Chhanda Gayen",
+    "Dawa Wangchu Sherpa",
+    "Temba Sherpa"
+   ],
+   "sourceUrl": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+   "quote": "The last fatalities were on May 20, 2014, when Chhanda Gayen, Dawa Wangchu Sherpa, and Temba Sherpa fell from 8,200m. All three used supplemental oxygen.",
+   "additionalSources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Yalung_Kang",
+     "quote": "In 2014, [[Chhanda Gayen]] and her two sherpa guides, Tembu Sherpa and Dawa Wengu Sherpa, died in an avalanche while attempting the summit of Yalung Kang. Gayen had become the first Indian woman to climb Kangchenjunga two days before.",
+     "supports": "Wikipedia version (avalanche; two days after main-summit ascent)"
+    }
+   ]
+  },
+  {
+   "date": "2014",
+   "kind": "access",
+   "title": "Nepal opens Yalung Kang as a separate peak",
+   "text": "Nepal recognised Yalung Kang as an independent peak; the UIAA does not. In 2025 Nepal added four Kangchenjunga subsidiary summits to its 8000 m list.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+   "quote": "Nepal has added Yalung Kang, Yalung Kang West, Kangchenjunga South, and Kangchenjunga Central to its 8,000m peak list."
+  },
+  {
+   "date": "2019-05-15/2019-05-16",
+   "kind": "accident",
+   "title": "Three deaths in two days",
+   "text": "One climber disappeared on 15 May and two died of exposure and frostbite on 16 May 2019.",
+   "people": [
+    "Rodrigo Francisco Vivanco Figueroa",
+    "Biplab Baidya",
+    "Kuntal Kanrar"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
+   "quote": "16 May 2019 || Biplab Baidya || rowspan=\"2\" | Exposure, [[frostbite]]"
+  },
+  {
+   "date": "2021-10-16",
+   "kind": "dispute",
+   "title": "Autumn summit claim questioned by 8000ers.com (see disputes)",
+   "text": "8000ers.com published a photo analysis concluding that a five-person party reached a point on the Pinnacles rather than the summit.",
+   "people": [
+    "Grace Tseng",
+    "Gelje",
+    "Dawa Kipa",
+    "Nima Gyalzen",
+    "Pasang Rinji"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=162",
+   "quote": "These two main findings led 8000ers.com to state that the group didn’t summit on that day but reached a point atop of the Pinnacles instead."
+  },
+  {
+   "date": "2022",
+   "kind": "dispute",
+   "title": "2022 summit claim 'Not Recognized' by the Himalayan Database (see disputes)",
+   "text": "The Himalayan Database categorised a 2022 claim as 'Not Recognized' and removed the entry.",
+   "people": [
+    "Marco Confortola"
+   ],
+   "sourceUrl": "https://explorersweb.com/himalayan-database-rejects-confortolas-kangchenjunga-ascent-questions-four-others/",
+   "quote": "has decided to categorize Comfortola’s summit of Kangchenjunga as “Not Recognized.”"
+  },
+  {
+   "date": "2022-05-05",
+   "kind": "accident",
+   "title": "Death during a summit push",
+   "text": "One Indian climber died during a summit push (altitude sickness per Wikipedia's deaths list).",
+   "people": [
+    "Narayanan Iyer"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga",
+   "quote": "In May 2022, Indian Narayanan Iyer died during a summit push on the mountain."
+  },
+  {
+   "date": "2023-05-25",
+   "kind": "accident",
+   "title": "Death after summiting, during an attempted ski descent",
+   "text": "One climber died in May 2023 while trying to ski down after reaching the summit (ExplorersWeb; Wikipedia's deaths list dates it 25 May 2023). Numbers only, per the project's rule for events from 2023.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/two-poles-will-climb-kangchenjunga-and-makalu-no-o2-one-will-then-ski-down/",
+   "quote": "a very experienced high-altitude skier, perished while trying to ski down Kangchenjunga last year."
+  },
+  {
+   "date": "2025-05",
+   "kind": "accident",
+   "title": "One death in the 2025 season",
+   "text": "One climber died during a summit attempt in spring 2025; there were also some rescues. Numbers only.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/indian-politician-wants-to-ban-climbing-on-sacred-kangchenjunga/",
+   "quote": "There were also some rescues, and one climber died while attempting to reach the top."
+  },
+  {
+   "date": "2025",
+   "kind": "other",
+   "title": "Busiest 8000er after Everest in 2025",
+   "text": "The Himalayan Database's 2025 list gave Kangchenjunga 95 summits.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/everest-by-the-numbers/",
+   "quote": "It had a total of 95 summits, 57 by Nepalese staff and 38 by foreigners."
+  },
+  {
+   "date": "2025-06",
+   "kind": "access",
+   "title": "Sikkim's Chief Minister asks for a ban on the whole mountain",
+   "text": "After Indian expeditions summited from Nepal, the Chief Minister of Sikkim asked India's Home Minister to stop climbing on the peak, including from Nepal. ExplorersWeb judged the measure unlikely to succeed.",
+   "people": [
+    "Prem Singh Tamang"
+   ],
+   "sourceUrl": "https://explorersweb.com/indian-politician-wants-to-ban-climbing-on-sacred-kangchenjunga/",
+   "quote": "Authorities in Sikkim, India, are demanding that Kangchenjunga, the world’s third highest peak, be banned to climbers out of respect for local deities."
+  },
+  {
+   "date": "as of 2010-01-27",
+   "kind": "record",
+   "title": "Ascent totals by summit (8000ers.com)",
+   "text": "Main 243 (117 without oxygen); Yalung Kang 53 (14); Central 27 (1); South 26 (7); Kangbachen 15 (15). Fatalities list: 40 on Kangchenjunga and 7 on Yalung Kang to 2007.",
+   "people": [],
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+   "quote": "243 117"
+  },
+  {
+   "date": "as of 2022-05",
+   "kind": "record",
+   "title": "Summits and deaths (Wikipedia)",
+   "text": "532 summits and 52 deaths as of May 2022, plus 10 deaths on Yalung Kang.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
+   "quote": "While there had been 532 successful summits as of May 2022, 52 climbers had lost their lives on the mountain."
+  },
+  {
+   "date": "2014-05-19",
+   "kind": "other",
+   "title": "North-side ascent listed without route detail",
+   "text": "Wikipedia lists an ascent by the 'North Face' on 19 May 2014. An American Alpine Journal report title seen only in search results ('Northwest Face and North Ridge, Variants') suggests variations were climbed, but that page could not be fetched, so no new route is recorded.",
+   "people": [
+    "Denis Urubko"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Denis_Urubko",
+   "quote": "# Kangchenjunga (8586 m, North Face; 19 May 2014)"
+  },
+  {
+   "date": "1974-09-29",
+   "kind": "other",
+   "title": "Second ascent of Kangbachen",
+   "text": "A Yugoslav expedition made the second ascent of Kangbachen four months after the Polish first ascent; the route is not stated in the fetched source.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Kangbachen",
+   "quote": "The second successful summit, by a Yugoslavian team, took place just over four months later, on September 29, 1974."
+  }
+ ],
+ "disputes": [
+  {
+   "what": "Oh Eun-Sun's claimed ascent of 6 May 2009 (Southwest Face)",
+   "versions": [
+    {
+     "claim": "Oh says she and three Sherpas reached the summit on 6 May 2009, relying on her head Sherpa who had summited three times before.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "Miss Oh is sincerely convinced that she summited Kangchenjunga on 6 May 2009, and she produces a picture of herself standing on a rocky formation that shows more rock somewhat above her."
+    },
+    {
+     "claim": "Edurne Pasaban, on the mountain the same season, says not enough time elapsed for the party to have reached the top from about 8450 m.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "she is certain that not enough time elapsed between the time she saw Miss Oh’s summit party battling strong wind to reach about 8450m (perhaps 136 meters below the top) and then move out of sight behind a buttress, and the time at which they reappeared."
+    },
+    {
+     "claim": "The Korean Alpine Federation concluded on 26 August 2010 that she had not reached the top; a different Korean club had acknowledged the ascent.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "on 26 August this year the Korean Alpine Federation, the nation’s largest climbing association, concluded that Miss Oh had not reached the top of Kangchenjunga."
+    },
+    {
+     "claim": "Hawley left the question open.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "Doubt about Miss Oh’s sincerely believed Kangchenjunga summit claim may never be dispelled."
+    }
+   ]
+  },
+  {
+   "what": "Claimed ascent of 16 October 2021 by Grace Tseng and four Sherpas (normal route, autumn)",
+   "versions": [
+    {
+     "claim": "The party claimed the summit; the video cited by 8000ers.com is titled as the first female climb of the mountain in autumn.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=162",
+     "quote": "This report raises questions about the claimed ascent of Kangchenjunga on 16/10/2021 by the Sherpas Gelje, Dawa Kipa, Nima Gyalzen, Pasang Rinji and their client Grace Tseng."
+    },
+    {
+     "claim": "8000ers.com's photo analysis concludes the party left the normal route's traverse and reached a point on the Pinnacles, not the summit.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=162",
+     "quote": "These two main findings led 8000ers.com to state that the group didn’t summit on that day but reached a point atop of the Pinnacles instead."
+    }
+   ]
+  },
+  {
+   "what": "Marco Confortola's claimed 2022 ascent",
+   "versions": [
+    {
+     "claim": "Confortola claimed the summit in 2022; his team posted a summit picture two days later.",
+     "sourceUrl": "https://explorersweb.com/himalayan-database-rejects-confortolas-kangchenjunga-ascent-questions-four-others/",
+     "quote": "In 2022, Confortola claimed to have summited Kangchenjunga , but provided no proof or details. Two days later, his team posted a supposed summit picture of him."
+    },
+    {
+     "claim": "The Himalayan Database categorised the claim as 'Not Recognized' and removed the entry.",
+     "sourceUrl": "https://explorersweb.com/himalayan-database-rejects-confortolas-kangchenjunga-ascent-questions-four-others/",
+     "quote": "This is not merely a question mark on the authenticity of the summit claim, which they indicate with a “Disputed” tag, but a positive statement concluding that Confortola never reached the summit."
+    },
+    {
+     "claim": "Confortola's response as reported: he attributed the accusations to envy; ExplorersWeb received no reply to its request for comment.",
+     "sourceUrl": "https://explorersweb.com/himalayan-database-rejects-confortolas-kangchenjunga-ascent-questions-four-others/",
+     "quote": "Confortola replied, blaming everything on envy, but offered no further proof."
+    }
+   ]
+  },
+  {
+   "what": "Yalung Kang, 22 April 1985, north face (Bergant and Česen)",
+   "versions": [
+    {
+     "claim": "8000ers.com lists it as the fourth route on Yalung Kang with both men as summiters.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "4 22. 04. 1985 N Face - E Ridge 2 1 8505 BERGANT Borut (Čita) x SLO † / ČESEN Tomislav (Tomo) SLO"
+    },
+    {
+     "claim": "Wikipedia records it as a claim that has been disputed (citing a 2021 El País interview, not fetched).",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Yalung_Kang",
+     "quote": "This ascent has been disputed."
+    }
+   ]
+  },
+  {
+   "what": "Date of the first winter ascent of Kangchenjunga South (source conflict, not a dispute between climbers)",
+   "versions": [
+    {
+     "claim": "15 February 2012 (Wikipedia, citing the Himalayan Database).",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Kangchenjunga_South",
+     "quote": "The team reached the summit on February 15. Supplementary oxygen was not used in the ascent, and the expedition took 15 days in total."
+    },
+    {
+     "claim": "February 2011 (ExplorersWeb).",
+     "sourceUrl": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+     "quote": "Kangchenjunga South was last summited in February, 2011."
+    }
+   ]
+  },
+  {
+   "what": "Oxygen use on the 3 May 1988 north ridge ascent (source conflict)",
+   "versions": [
+    {
+     "claim": "All three climbed without bottled oxygen.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "The three men succeeded together in scaling the rarely climbed north ridge of 8586-meter Kangchenjunga, without recourse to bottled oxygen."
+    },
+    {
+     "claim": "Only Buhler is marked as a no-oxygen ascent.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=210",
+     "quote": "3 03. 05. 1988 NW Face to N Ridge (variant) 3 1 8586 BUHLER Carlos P. x USA / HABELER Peter A / ZABALETA Martin E"
+    }
+   ]
+  },
+  {
+   "what": "Whether Yalung Kang was climbed in 2024 (source conflict)",
+   "versions": [
+    {
+     "claim": "Wikipedia's Yalung Kang article says a 2024 summiter of the main peak also summited Yalung Kang.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Yalung_Kang",
+     "quote": "became the youngest person ever to summit Mt. Kanchenjunga and also Yalung Kang."
+    },
+    {
+     "claim": "ExplorersWeb (February 2025) says Yalung Kang was last climbed in May 2004.",
+     "sourceUrl": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+     "quote": "Yalung Kang was last climbed in May 2004."
+    }
+   ]
+  },
+  {
+   "what": "Cause of the three deaths on Yalung Kang, 20 May 2014 (source conflict)",
+   "versions": [
+    {
+     "claim": "A fall from 8200 m.",
+     "sourceUrl": "https://explorersweb.com/kangchenjungas-challenging-confusing-subpeaks/",
+     "quote": "The last fatalities were on May 20, 2014, when Chhanda Gayen, Dawa Wangchu Sherpa, and Temba Sherpa fell from 8,200m."
+    },
+    {
+     "claim": "An avalanche.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Yalung_Kang",
+     "quote": "died in an avalanche while attempting the summit of Yalung Kang"
+    },
+    {
+     "claim": "Wikipedia's deaths list: fall on descent above Camp 4.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
+     "quote": "Fall on descent above Camp 4 on [[Yalung Kang]]"
+    }
+   ]
+  },
+  {
+   "what": "First winter ascent of Yalung Kang, 20 Dec 1989: reported, not witnessed",
+   "versions": [
+    {
+     "claim": "Hawley: the expedition reported success; the summit party radioed from the top and was never seen again.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "reported success in making the first winter ascent of the west summit of Kangchenjunga (known as Yalung Kang) by sending to it one member and two Sherpas – only to have the three climbers immediately disappear without trace."
+    },
+    {
+     "claim": "Wikipedia states it as the first winter ascent.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Yalung_Kang",
+     "quote": "Yalung Kang was first successfully climbed in winter by the 1989-90 Korean Winter Yalung Kang Expedition."
+    }
+   ]
+  }
+ ],
+ "notFound": [
+  "American Alpine Journal reports: publications.americanalpineclub.org now answers every article URL with a 301 redirect to americanalpineclub.org, a host this session's network does not allow. No AAJ page was read, so no AAJ text is quoted; AAJ article titles seen in web-search results were used only as pointers (1979 'Kangchenjunga from the North', 1986 'First Winter Ascent and Tragedy', 1989 'Kangchenjunga Traverses', 1992 'Slovene Kangchenjunga Expedition', 2014 'Northwest Face and North Ridge, Variants').",
+  "First ski or snowboard descent: none found. A 2023 attempt at 'the first full ski descent' ended in the skier's death; a 2024 Polish plan to ski the peak was announced, and the ExplorersWeb search listing carries the headline 'Kangchenjunga: A Bitter Ending With No Summit', but the outcome page was not read.",
+  "Line descriptions and grades for the 1980 Japanese NW Face (central), 1982 Messner North Ridge–NW Face, 1988 variant, 2003 SW Face (central) and 2014 north-face variants: only the 8000ers.com table rows (and one Wikipedia list line for 2014) were available.",
+  "Route and date of the 1983 Beghin solo: Wikipedia gives only the year; its cited AAJ obituary could not be fetched.",
+  "First autumn ascent, first summer/monsoon ascent: no source names one.",
+  "A 2012 or 2011 winter ascent of Kangchenjunga South could not be checked against the Himalayan Database itself (its online query tool was not used).",
+  "Leader and size of the 1986 Polish winter expedition (search summary of the AAJ report names Andrzej Machnik and 17 members, but that page was not fetched; Wikipedia's citation list names 'A. Machnik' only as author of a Himalayan Journal article).",
+  "East face from the Zemu Glacier, the 'East-Southeast Ridge' reconnoitred in 1929, and Yalung Kang West (8077 m, 'remains unclimbed' per ExplorersWeb): no ascent or serious attempt recorded in fetched sources.",
+  "8000ers.com 'Routes - Kangchenjunga' is dated 27 Jan 2010, so any new route or variation after 2009 is absent from it. The only later candidate is a 19 May 2014 north-side ascent (Wikipedia: 'North Face'); its line and party could not be sourced, so the checker removed it from the route list and kept it as a notable item.",
+  "Who first finished the Southwest Face by the West Col and the west ridge: not found. The checker removed the separate 'West Col finish' route entry, whose first ascent had been set to the earliest ascent found (5 Oct 1995), and recorded the finish as a variant note on the normal route.",
+  "Third ascent of the Sikkim Northeast Spur route (Wikipedia says the route has been used 'only three times'): team and date not found in fetched sources. 8000ers.com lists ascents in 1977 and 1987; its fatalities list records a death on the 'NE Spur' on 16 May 1991, which shows a 1991 expedition on the route but not its outcome.",
+  "Route of the Yugoslav second ascent of Kangbachen (29 Sep 1974): not stated in the fetched source.",
+  "Wikipedia pages for Pierre Béghin and Kangchenjunga Central could not be fetched (HTTP 404/429); the Kangbachen page was fetched by the checker.",
+  "A second source for the 1983 solo, for the 1984 first female ascent of Yalung Kang and for the 2 Jan 1988 winter ascent: none found; each rests on one fetched page and says so in its note."
+ ],
+ "sourcesNote": "Quotes from 8000ers.com PDF tables are the table rows with runs of spaces collapsed and wrapped rows joined with ' / '. Wikipedia quotes are from the raw wikitext. Hawley quotes are from the Himalayan Database PDF 'Seasonal Stories for the Nepalese Himalaya 1985-2014'. Fetched 2026-12-30. Checked 2026-12-30 by an independent checker who re-fetched every source page (8000ers.com PDFs 210, 177 and 162, the Himalayan Database PDF, the ExplorersWeb articles and the Wikipedia raw pages) and re-matched every quote; entries may carry additionalSources (url, quote, what it supports)."
+}

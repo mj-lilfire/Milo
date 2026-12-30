@@ -1,0 +1,1872 @@
+{
+ "peakId": "gasherbrum-i",
+ "summary": {
+  "firstAscent": {
+   "date": "1958-07-05",
+   "season": "summer",
+   "team": "American expedition (eight-man team led by Nicholas B. Clinch, with two Pakistan army officers)",
+   "people": [
+    {
+     "name": "Andrew John (Andy) Kauffman",
+     "nationalityAsGiven": "USA"
+    },
+    {
+     "name": "Peter Kittlesby (Pete) Schoening",
+     "nationalityAsGiven": "USA"
+    }
+   ],
+   "leader": "Nicholas B. Clinch",
+   "style": null,
+   "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+   "quote": "1 a 05. 07. 1958 IHE Spur to SE Ridge 12KAUFFMAN Andrew John (Andy) USA SCHOENING Peter Kittlesby (Pete) USA"
+  },
+  "firstWinterAscent": {
+   "date": "2012-03-09",
+   "season": "winter",
+   "team": "Polish Gasherbrum I Winter Expedition (led by Artur Hajzer)",
+   "people": [
+    {
+     "name": "Adam Bielecki",
+     "nationalityAsGiven": "Poland"
+    },
+    {
+     "name": "Janusz Gołąb",
+     "nationalityAsGiven": "Poland"
+    }
+   ],
+   "leader": "Artur Hajzer",
+   "style": "without supplementary oxygen; by the normal route (Japanese Couloir); summit at 8:30 am",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "2012 - March 9, Adam Bielecki and Janusz Gołąb (Poland) make the first winter ascent. They do so without the aid of supplementary oxygen.",
+   "note": "Wikipedia and ExplorersWeb's 2023 winter history give 9 March 2012; one other ExplorersWeb article gives 8 March. See disputes.",
+   "sources_extra": [
+    {
+     "url": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+     "quote": "Adam Bielecki and Janusz Golab from the Polish team finally summited in almost no wind and clear skies via the normal route on March 9, at 8.30 am."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Adam_Bielecki",
+     "quote": "On March 9, 2012, Bielecki and Janusz Gołąb made the first winter ascent of Gasherbrum I (8080m)"
+    }
+   ]
+  },
+  "firstWithoutSupplementaryOxygen": {
+   "date": "1975-08-10",
+   "season": "summer",
+   "team": "two-man team",
+   "people": [
+    {
+     "name": "Reinhold Messner",
+     "nationalityAsGiven": "ITA"
+    },
+    {
+     "name": "Peter Habeler",
+     "nationalityAsGiven": "A"
+    }
+   ],
+   "leader": null,
+   "style": "alpine style, without supplementary oxygen",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Reinhold_Messner",
+   "quote": "First ascent of Gasherbrum I without supplementary oxygen",
+   "note": "The 'first without supplementary oxygen' claim rests on Wikipedia's Messner article alone; no second fetched source states it, and whether the 1958 party used oxygen is not stated in any fetched page. Date and names are from the 8000ers.com routes table.",
+   "sources_extra": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "2 a 10. 08. 1975 NW Face 2 HABELER Peter A MESSNER Reinhold ITA"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Reinhold_Messner",
+     "quote": "1975 Gasherbrum I first ascent of a new route took three days"
+    }
+   ]
+  },
+  "firstSolo": null,
+  "firstByAWoman": {
+   "date": "1982",
+   "season": null,
+   "team": null,
+   "people": [
+    {
+     "name": "Marie-José Vallençant",
+     "nationalityAsGiven": "French"
+    }
+   ],
+   "leader": null,
+   "style": null,
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "In the same year, French Marie-José Vallençant is the first woman who reaches the summit.",
+   "note": "Single source (Wikipedia's Gasherbrum I timeline), year only; season and day not stated there. Another Wikipedia article spells the surname 'Valençot'. The 8000ers.com nations table has 27.07.1982 in the France row, but its column headings are not in the PDF text, so that date is a lead, not a sourced fact."
+  },
+  "firstSkiOrSnowboardDescent": {
+   "date": "1982",
+   "season": null,
+   "team": null,
+   "people": [
+    {
+     "name": "Sylvain Saudan",
+     "nationalityAsGiven": "Switzerland"
+    }
+   ],
+   "leader": null,
+   "style": "ski descent from the summit to base camp",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "Sylvain Saudan from Switzerland, performs the first ski descent from the top of an 8000-metre peak to base camp.",
+   "sources_extra": [
+    {
+     "url": "https://explorersweb.com/andrzej-bargiel-ski-gasherbrums/",
+     "quote": "Gasherbrum I, also known as Hidden Peak, was the first 8,000er to be skied, in 1982 by Sylvain Saudan."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Sylvain_Saudan",
+     "quote": "likely the first full descent of an '8,000 meter' mountain"
+    }
+   ],
+   "note": "All three fetched sources agree this was the first ski descent of Gasherbrum I (1982, year only; line skied not stated). Whether it was also the first complete ski descent of any 8,000 m peak is stated flatly by two and as 'likely' by the third; see disputes."
+  },
+  "otherFirsts": [
+   {
+    "what": "First alpine-style ascent of an 8,000 m peak (as recorded by Wikipedia and ExplorersWeb; see disputes for a conflicting statement about 1958)",
+    "date": "1975-08-10",
+    "season": "summer",
+    "team": "two-man team",
+    "people": [
+     {
+      "name": "Reinhold Messner",
+      "nationalityAsGiven": "ITA"
+     },
+     {
+      "name": "Peter Habeler",
+      "nationalityAsGiven": "A"
+     }
+    ],
+    "leader": null,
+    "style": "alpine style",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Reinhold_Messner",
+    "quote": "It was the first time a mountaineering expedition succeeded in scaling an eight-thousander using alpine style climbing."
+   },
+   {
+    "what": "First traverse of two 8,000 m peaks (Gasherbrum II and Gasherbrum I) without returning to base camp",
+    "date": "1984-06-28",
+    "season": "summer",
+    "team": "two-man team",
+    "people": [
+     {
+      "name": "Reinhold Messner",
+      "nationalityAsGiven": "ITA"
+     },
+     {
+      "name": "Hans Kammerlander",
+      "nationalityAsGiven": "ITA"
+     }
+    ],
+    "leader": null,
+    "style": "alpine style, without pre-placed stores",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Reinhold_Messner",
+    "quote": "First traverse of two eight-thousanders without returning to base camp (with Hans Kammerlander)."
+   },
+   {
+    "what": "Solo ascents recorded in 1985 (Wikipedia does not say which, if either, was the first solo)",
+    "date": "1985-06-22",
+    "season": "summer",
+    "team": null,
+    "people": [
+     {
+      "name": "Benoît Chamoux",
+      "nationalityAsGiven": "French"
+     }
+    ],
+    "leader": null,
+    "style": "solo",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+    "quote": "1985 - Solo ascent by Benoît Chamoux.",
+    "sources_extra": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Benoît_Chamoux",
+      "quote": "1985: Gasherbrum II (8036m) on 15 June and Gasherbrum I (8068m) on 22 June."
+     }
+    ]
+   },
+   {
+    "what": "Snowboard descent recorded in 1995, alongside a ski descent with an overnight stop at Camp 3 and a short rappel (not stated to be the first snowboard descent)",
+    "date": "1995",
+    "season": "summer",
+    "team": null,
+    "people": [
+     {
+      "name": "Iztok Tomazin",
+      "nationalityAsGiven": "Slovenia"
+     },
+     {
+      "name": "Marco Car",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": null,
+    "style": "ski (Tomazin) and snowboard (Car)",
+    "sourceUrl": "https://explorersweb.com/andrzej-bargiel-ski-gasherbrums/",
+    "quote": "In 1995, Iztok Tomazin of Slovenia skied it with an overnight stop in Camp 3 and a short rappel section. At the same time, Marco Car descended G1 on a snowboard."
+   },
+   {
+    "what": "Ski descent from the summit completing ski descents of all four Karakoram 8,000 m peaks",
+    "date": "2023-07-26",
+    "season": "summer",
+    "team": "Polish",
+    "people": [
+     {
+      "name": "Andrzej Bargiel",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": null,
+    "style": "without supplementary oxygen; summit 7:15 am, started from Camp 2 at 9 pm",
+    "sourceUrl": "https://explorersweb.com/bargiel-skis-gasherbrum-i/",
+    "quote": "Bargiel topped out on Gasherbrum I at 7:15 am today and immediately started skiing down."
+   },
+   {
+    "what": "First winter ascent was also the highest elevation reached in winter in the Karakoram at that date",
+    "date": "2012-03-09",
+    "season": "winter",
+    "team": "Polish Gasherbrum I Winter Expedition",
+    "people": [
+     {
+      "name": "Adam Bielecki",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Janusz Gołąb",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Artur Hajzer",
+    "style": "without supplemental oxygen",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Adam_Bielecki",
+    "quote": "thereby also achieving the highest elevation reached by man in winter in the Karakorum."
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "ihe-spur-southeast-ridge",
+   "name": "IHE Spur to Southeast Ridge (American route, 1958)",
+   "alsoKnownAs": [
+    "Roch ridge",
+    "Clinch route",
+    "American route"
+   ],
+   "side": "south-east side: \"IHE Spur\" to the Southeast Ridge (8000ers.com wording; the abbreviation is not expanded in the source), Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The line of the first ascent, given by 8000ers.com as the IHE Spur to the Southeast Ridge and by Wikipedia and ExplorersWeb as the Roch ridge. It was repeated a day after the 1975 Messner-Habeler climb by a three-man Austrian party and again in 1981 by a Japanese team that fixed ropes. No fetched source describes the climbing in detail.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1958-07-05",
+    "season": "summer",
+    "team": "American expedition (eight-man team led by Nicholas B. Clinch, with two Pakistan army officers)",
+    "people": [
+     {
+      "name": "Andrew John (Andy) Kauffman",
+      "nationalityAsGiven": "USA"
+     },
+     {
+      "name": "Peter Kittlesby (Pete) Schoening",
+      "nationalityAsGiven": "USA"
+     }
+    ],
+    "leader": "Nicholas B. Clinch",
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "1 a 05. 07. 1958 IHE Spur to SE Ridge 12KAUFFMAN Andrew John (Andy) USA SCHOENING Peter Kittlesby (Pete) USA"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 12 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009. Wikipedia records repeats in 1975 (three climbers led by Hanns Schell, a day after Messner and Habeler) and 1981 (a Japanese team, with fixed ropes).",
+   "status": "climbed",
+   "notable": [
+    "First ascent of the mountain, 5 July 1958.",
+    "Wikipedia: the team included two Pakistani army officers, Captain Mohammad Akram and Captain S.T.H. Rizvi.",
+    "The 2011 and 2012 winter new-route attempts aimed to join this route at about 7,500 m (ExplorersWeb).",
+    "ExplorersWeb's 2023 winter summary says the 1958 ascent was 'via the north side'; 8000ers.com, Wikipedia and a 2026 ExplorersWeb article give the south-east (Roch ridge) line. Recorded as a conflict, not resolved here."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "1 a 05. 07. 1958 IHE Spur to SE Ridge 12KAUFFMAN Andrew John (Andy) USA"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "1958 - An American team led by Nicholas Clinch, including the two Pakistani army officers captain Mohammad Akram and captain S.T.H Rizvi, makes the first ascent via Roch ridge."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "One day later, a team of three led by Austrian Hanns Schell reached the summit on the American route."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "1981 - A Japanese team follows the Clinch route with fixed ropes for the sixth successful ascent."
+    },
+    {
+     "url": "https://explorersweb.com/how-the-pakistans-giant-peaks-got-their-k-names/",
+     "quote": "An expedition led by Nick Clinch put Pete Schoening and Andy Kauffman on the summit on July 5 via the Roch Ridge."
+    },
+    {
+     "url": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+     "quote": "was first ascended on July 5, 1958 via the north side by Americans Pete Schoening and Andy Kauffman, members of an eight-man team led by Nick Clinch."
+    }
+   ]
+  },
+  {
+   "id": "northwest-face-messner-habeler",
+   "name": "Northwest Face (Messner-Habeler, 1975)",
+   "alsoKnownAs": [
+    "northwest route",
+    "\"NWN rib\" (as cited by Denis Urubko, per ExplorersWeb)"
+   ],
+   "side": "north-west face, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A new line on the north-west side climbed by two men in a single alpine-style push without supplementary oxygen. Sources give three days in total (Wikipedia) or a five-day push (ExplorersWeb). No fetched source describes the ground in detail.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1975-08-10",
+    "season": "summer",
+    "team": "two-man team",
+    "people": [
+     {
+      "name": "Peter Habeler",
+      "nationalityAsGiven": "A"
+     },
+     {
+      "name": "Reinhold Messner",
+      "nationalityAsGiven": "ITA"
+     }
+    ],
+    "leader": null,
+    "style": "alpine style, without supplementary oxygen; three days in total (Wikipedia) / five-day alpine push (ExplorersWeb)",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "2 a 10. 08. 1975 NW Face 2 HABELER Peter A MESSNER Reinhold ITA"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 2 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009.",
+   "status": "climbed",
+   "notable": [
+    "Widely recorded as the first alpine-style ascent of an 8,000 m peak and the first ascent of Gasherbrum I without supplementary oxygen.",
+    "Second ascent of the mountain overall.",
+    "ExplorersWeb (31 Dec 2025) dates this climb 'July 1976'; 8000ers.com and Wikipedia give 10 August 1975."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "2 a 10. 08. 1975 NW Face 2 HABELER Peter A MESSNER Reinhold ITA"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "1975 - Reinhold Messner and Peter Habeler reach the summit on a new route (northwest route) in pure alpine style (first time on an 8000-metre peak) taking three days in total."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Reinhold_Messner",
+     "quote": "Together with Peter Habeler, Messner made a second ascent of Gasherbrum I on 10 August 1975, becoming the first man ever to climb more than two eight-thousanders."
+    },
+    {
+     "url": "https://explorersweb.com/denis-urubko-logs-20-alpine-style-attempts-on-8000m-peaks/",
+     "quote": "Urubko cites the “NWN rib” as their ascent route, although the American Alpine Journal describes it as the Northwest Face."
+    },
+    {
+     "url": "https://explorersweb.com/piolets-dor-list-includes-8000ers-a-tribute-to-habeler-and-everest-debate/",
+     "quote": "The pair applied their ‘fast and light’ and ‘by fair means’ philosophy to Gasherbrum I (climbed in a five-day alpine push)."
+    }
+   ]
+  },
+  {
+   "id": "southwest-ridge-slovenian-1977",
+   "name": "Southwest Face to Southwest Ridge (Slovenian route, 1977)",
+   "alsoKnownAs": [
+    "Southwest Ridge (ExplorersWeb)",
+    "West Ridge (see variant)",
+    "Yugoslav route"
+   ],
+   "side": "south-west side, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "From a complex icefall the route takes a steep couloir, a rocky chimney, ice slopes and a vertical rock pitch to Camp 2 (5,760 m), then an avalanche-prone 50-degree slope on the 'White Dome' to Camp 3 (6,340 m). Above, the summit pyramid gave steep, icy ground on poor rock beside a 70-degree couloir, with Camp 4 on a snow shelf between 7,000 m and 7,300 m and icy rocks to a gap below the summit.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1977-07-08",
+    "season": "summer",
+    "team": "Slovenian (Yugoslav) nine-man expedition led by Janez Loncar",
+    "people": [
+     {
+      "name": "Andrej Štremfelj",
+      "nationalityAsGiven": "SLO"
+     },
+     {
+      "name": "Jernej (Nejc) Zaplotnik",
+      "nationalityAsGiven": "SLO"
+     }
+    ],
+    "leader": "Janez Loncar",
+    "style": "four camps and some fixed rope on the summit pyramid (ExplorersWeb); summit reached in fog and extreme cold",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "3 a 08. 07. 1977 SW Face to SW Ridge 8 ŠTREMFELJ Andrej SLO ZAPLOTNIK Jernej (Nejc) SLO"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 8 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009.",
+   "status": "climbed",
+   "notable": [
+    "Fourth ascent of the mountain (Wikipedia).",
+    "Team member Drago Bregar, alone at Camp 4 for a summit attempt, was lost on or about 10 July 1977; searches were stopped by snowfall.",
+    "Naming differs: 8000ers.com 'SW Face to SW Ridge'; ExplorersWeb 'Southwest Ridge'; Wikipedia (Bregar article) 'a new route on the southwest face'."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "3 a 08. 07. 1977 SW Face to SW Ridge 8 ŠTREMFELJ Andrej SLO"
+    },
+    {
+     "url": "https://explorersweb.com/remembering-slovenian-alpinist-nejc-zaplotnik/",
+     "quote": "Led by Janez Loncar, they would attempt the unclimbed Southwest Ridge."
+    },
+    {
+     "url": "https://explorersweb.com/remembering-slovenian-alpinist-nejc-zaplotnik/",
+     "quote": "They progressed through challenging terrain — a rocky chimney, ice slopes, and a vertical rock pitch — to establish Camp 2 at 5,760m."
+    },
+    {
+     "url": "https://explorersweb.com/remembering-slovenian-alpinist-nejc-zaplotnik/",
+     "quote": "They placed Camp 4 on a precarious snow shelf somewhere between 7,000m-7,300m and endured a windy, sleepless night."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "1977 - The fourth successful ascent by two Slovenians (Nejc Zaplotnik and Andrej Stremfelj), again on a new route. Team member Drago Bregar dies."
+    }
+   ]
+  },
+  {
+   "id": "west-ridge-northwest-face-variant-1984",
+   "name": "West Ridge - Northwest Face variant (Messner-Kammerlander, 1984)",
+   "alsoKnownAs": [
+    "8000ers.com route \"3 b\""
+   ],
+   "side": "west ridge and north-west face, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A variant recorded by 8000ers.com as 'W Ridge - NW Face (variant)' and numbered 3 b, that is, as a variant of route 3. It was climbed during the Gasherbrum II - Gasherbrum I traverse made without returning to base camp. No fetched source describes the line in detail.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1984-06-28",
+    "season": "summer",
+    "team": "two-man team",
+    "people": [
+     {
+      "name": "Johann (Hans) Kammerlander",
+      "nationalityAsGiven": "ITA"
+     },
+     {
+      "name": "Reinhold Messner",
+      "nationalityAsGiven": "ITA"
+     }
+    ],
+    "leader": null,
+    "style": "alpine style, without pre-placed stores, as part of a traverse of Gasherbrum II and Gasherbrum I without return to base camp",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "3 b 28. 06. 1984 W Ridge - NW Face (variant) 2 KAMMERLANDER Johann (Hans) ITA MESSNER Reinhold ITA"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 2 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009.",
+   "status": "climbed",
+   "notable": [
+    "Part of the first traverse of two 8,000 m peaks without returning to base camp (Wikipedia).",
+    "8000ers.com fatalities table lists one death on this line: 30 May 1993, slab avalanche below Camp I."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "3 b 28. 06. 1984 W Ridge - NW Face (variant) 2 KAMMERLANDER Johann (Hans) ITA"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Reinhold_Messner",
+     "quote": "This was achieved as part of a double ascent where, for the first time, two eight-thousander peaks (Gasherbrum I and II) were climbed without returning to base camp."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=175",
+     "quote": "12 BERNASCONE Paolo ITA 30. 05. 1993 W Ridge - NW Face (variant) Slab Avalanche (below Camp I)"
+    }
+   ]
+  },
+  {
+   "id": "hidden-sud-southeast-ridge-french-1980",
+   "name": "Over Hidden Sud to Southeast Ridge (French route, 1980)",
+   "alsoKnownAs": [
+    "South Ridge (Wikipedia)"
+   ],
+   "side": "south side over Hidden Sud (Gasherbrum I South) to the Southeast Ridge, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A two-man line over the south summit (Hidden Sud) to the Southeast Ridge. Wikipedia says the pair 'pass the South Ridge for the first time'; ExplorersWeb describes an ultralight expedition without supplementary oxygen, logistical support or high-altitude porters.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1980-07-15",
+    "season": "summer",
+    "team": "French two-man expedition",
+    "people": [
+     {
+      "name": "Maurice Barrard",
+      "nationalityAsGiven": "F"
+     },
+     {
+      "name": "Georges Narbaud",
+      "nationalityAsGiven": "F"
+     }
+    ],
+    "leader": null,
+    "style": "ultralight, without supplemental oxygen, logistical support or high-altitude porters",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "4 a 15. 07. 1980 Over Hidden Sud to SE Ridge 2 BARRARD Maurice F NARBAUD Georges F"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 2 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009.",
+   "status": "climbed",
+   "notable": [
+    "Fifth ascent of the mountain (Wikipedia)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "4 a 15. 07. 1980 Over Hidden Sud to SE Ridge 2 BARRARD Maurice F"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "are successful with the fifth ascent, and pass the South Ridge for the first time."
+    },
+    {
+     "url": "https://explorersweb.com/remembering-liliane-barrard/",
+     "quote": "Their ultralight expedition, without supplemental oxygen, also featured no logistical support or high-altitude porters."
+    }
+   ]
+  },
+  {
+   "id": "northwest-face-german-variant-1982",
+   "name": "Northwest Face, German variant (1982)",
+   "alsoKnownAs": [
+    "German route",
+    "north face route (Wikipedia)"
+   ],
+   "side": "north-west face (8000ers.com: 'NW Face (German variant)'); Wikipedia calls it 'a new route on the north face'. Pakistan side. Its exact position relative to the Japanese Couloir is not stated in a fetched source (see notable).",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A line on the north-west face first climbed by a German expedition. ExplorersWeb's route guide describes a line 'somewhat to the right' of the Japanese Couloir, first used by a German team in the 1980s: an ice couloir from Camp 2 that narrows and steepens to a rocky spur with climbing and scrambling, reaching Camp 3 at about 7,000 m. Parties on the normal route still use it when the Japanese Couloir is loaded with fresh snow.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1982-07-22",
+    "season": "summer",
+    "team": "German expedition",
+    "people": [
+     {
+      "name": "Michael Dacher",
+      "nationalityAsGiven": "GER"
+     },
+     {
+      "name": "Siegfried Hupfauer",
+      "nationalityAsGiven": "GER"
+     },
+     {
+      "name": "Günter Sturm",
+      "nationalityAsGiven": "GER"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "5 a 22. 07. 1982 NW Face (German variant) 9 DACHER Michael GER HUPFAUER Siegfried GER STURM Günter GER"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 9 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009. In 2015 a three-man party climbed between Camp 2 and Camp 3 by a line 'first used by a German team in the 1980s' (ExplorersWeb).",
+   "status": "climbed",
+   "notable": [
+    "8000ers.com fatalities table lists three deaths on this variant: a fall on 18 August 1986 and two disappearances on 19 August 1990.",
+    "ExplorersWeb does not name the German team whose line the 2015 party followed; linking it to this 1982 route is an inference from 8000ers.com's 'German variant' label."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "5 a 22. 07. 1982 NW Face (German variant) 9 DACHER Michael GER"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "1982 - Michael Dacher, Siegfried Hupfauer and Günter Sturm of a German expedition summit via a new route on the north face."
+    },
+    {
+     "url": "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+     "quote": "Instead, we followed a line somewhat to the right (first used by a German team in the 1980s), toward a rocky spur."
+    },
+    {
+     "url": "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+     "quote": "“From Camp 2, we started up an ice couloir which gets progressively more narrow and steep, until we got to a rocky spur. Here, you have to climb/scramble."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=175",
+     "quote": "10 GRANYÓ Josep Catalan E 19. 08. 1990 NW Face (German variant) Disappearance"
+    }
+   ]
+  },
+  {
+   "id": "northwest-face-swiss-variant-1983",
+   "name": "Northwest Face, Swiss variant (1983)",
+   "alsoKnownAs": [],
+   "side": "north-west face, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A variant on the north-west face recorded by 8000ers.com. Wikipedia says Erhard Loretan climbed Gasherbrum II, Gasherbrum I and Broad Peak in alpine style in sequence across 17 days in 1983. No fetched source describes the line.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1983-06-23",
+    "season": "summer",
+    "team": "Swiss expedition",
+    "people": [
+     {
+      "name": "Erhard Loretan",
+      "nationalityAsGiven": "CH"
+     },
+     {
+      "name": "Marcel Ruedi",
+      "nationalityAsGiven": "CH"
+     }
+    ],
+    "leader": null,
+    "style": "alpine style (Wikipedia, of Loretan's 1983 Gasherbrum II, Gasherbrum I and Broad Peak ascents)",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "6 a 23. 06. 1983 NW Face (Swiss variant) 11 LORETAN Erhard CH RUEDI Marcel CH"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 11 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009.",
+   "status": "climbed",
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "6 a 23. 06. 1983 NW Face (Swiss variant) 11 LORETAN Erhard CH"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Erhard_Loretan",
+     "quote": "In 1983, he climbed Gasherbrum II, Gasherbrum I and Broad Peak in alpine style, making the ascents in sequence across 17 days."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "1983 - Teams from Switzerland and Spain are successful."
+    }
+   ]
+  },
+  {
+   "id": "southwest-face-polish-1983",
+   "name": "Southwest Face (Kukuczka-Kurtyka, 1983)",
+   "alsoKnownAs": [
+    "Polish route"
+   ],
+   "side": "south-west face, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The first complete ascent of the Southwest Face, a wall of ice and snow rimmed by a rocky ridge, by two climbers in alpine style without supplementary oxygen. No fetched source gives a pitch-by-pitch description.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1983-07-23",
+    "season": "summer",
+    "team": "Polish Alex MacIntyre Memorial Expedition",
+    "people": [
+     {
+      "name": "Jerzy Kukuczka",
+      "nationalityAsGiven": "POL"
+     },
+     {
+      "name": "Wojciech Kurtyka",
+      "nationalityAsGiven": "POL"
+     }
+    ],
+    "leader": null,
+    "style": "alpine style, without the aid of oxygen",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "7 a 23. 07. 1983 SW Face 2 KUKUCZKA Jerzy POL KURTYKA Wojciech POL"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 2 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009.",
+   "status": "climbed",
+   "notable": [
+    "ExplorersWeb counts this as the first of three new routes on the Southwest Face (1983, 2008, 2017).",
+    "The pair also climbed a new route on Gasherbrum II on the same expedition (Wikipedia)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "7 a 23. 07. 1983 SW Face 2 KUKUCZKA Jerzy POL"
+    },
+    {
+     "url": "https://explorersweb.com/strong-duo-to-attempt-rare-traverse-of-gasherbrum-i/",
+     "quote": "Legendary Polish climbers Jerzy Kukuczka and Voytek Kurtyka did the first complete ascent of the face in 1983."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "1983 - Jerzy Kukuczka with Wojciech Kurtyka, new route. Alpine style ascent without the aid of oxygen."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Wojciech_Kurtyka",
+     "quote": "two new routes, alpine style, with Jerzy Kukuczka (Polish Alex MacIntyre Memorial Expedition)"
+    }
+   ]
+  },
+  {
+   "id": "west-ridge-hidden-sud-spanish-1983",
+   "name": "West Ridge of Hidden Sud to Southeast Ridge (Spanish route, 1983)",
+   "alsoKnownAs": [
+    "West ridge of Hidden Peak South and SW Ridge (ExplorersWeb)"
+   ],
+   "side": "south-west side over the west ridge of Hidden Sud (Gasherbrum I South), Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A Spanish route across the west ridge of Hidden Peak South, a shoulder of the main summit, climbed in alpine style. 8000ers.com has it finishing by the Southeast Ridge; ExplorersWeb says the party went across the west ridge of Hidden Peak South 'and the SW Ridge'.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1983-08-22",
+    "season": "summer",
+    "team": "Spanish expedition",
+    "people": [
+     {
+      "name": "Victor Arnal",
+      "nationalityAsGiven": "E"
+     },
+     {
+      "name": "Ignacio Cinto",
+      "nationalityAsGiven": "E"
+     },
+     {
+      "name": "Javier Escartin",
+      "nationalityAsGiven": "E"
+     },
+     {
+      "name": "Jerónimo López",
+      "nationalityAsGiven": "E"
+     },
+     {
+      "name": "Lorenzo Ortas",
+      "nationalityAsGiven": "E"
+     },
+     {
+      "name": "Antonio Ubieto",
+      "nationalityAsGiven": "E"
+     }
+    ],
+    "leader": null,
+    "style": "alpine style (ExplorersWeb)",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "8 a 22. 08. 1983 W Ridge of Hidden Sud to SE Ridge 8 ARNAL Victor E CINTO Ignacio E ESCARTIN Javier E LÓPEZ Jerónimo E ORTAS Lorenzo E UBIETO Antonio E"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 8 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009.",
+   "status": "climbed",
+   "notable": [
+    "Latest first-ascent date in the 8000ers.com routes table (22 August).",
+    "Sources differ on the finishing ridge: Southeast Ridge (8000ers.com) or Southwest Ridge (ExplorersWeb)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "8 a 22. 08. 1983 W Ridge of Hidden Sud to SE Ridge 8 ARNAL Victor E"
+    },
+    {
+     "url": "https://explorersweb.com/strong-duo-to-attempt-rare-traverse-of-gasherbrum-i/",
+     "quote": "They proceeded across the west ridge of Hidden Peak South (a shoulder of GI’s main summit) and the SW Ridge, also in alpine style, in 1983."
+    }
+   ]
+  },
+  {
+   "id": "northwest-face-italian-variant-1985",
+   "name": "Northwest Face, Italian variant (1985)",
+   "alsoKnownAs": [],
+   "side": "north-west face, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A variant on the north-west face recorded by 8000ers.com for 9 June 1985. No fetched source describes the line.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1985-06-09",
+    "season": "summer",
+    "team": null,
+    "people": [
+     {
+      "name": "Pierantonio Camozzi",
+      "nationalityAsGiven": "ITA"
+     },
+     {
+      "name": "Agostino Da Polenza",
+      "nationalityAsGiven": "ITA"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "9 a 09. 06. 1985 NW Face (Italian variant) 2 CAMOZZI Pierantonio ITA DA POLENZA Agostino ITA"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 2 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009.",
+   "status": "climbed",
+   "notable": [
+    "Earliest first-ascent date in the 8000ers.com routes table (9 June)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "9 a 09. 06. 1985 NW Face (Italian variant) 2 CAMOZZI Pierantonio ITA"
+    }
+   ]
+  },
+  {
+   "id": "northwest-face-di-federico-1985",
+   "name": "Northwest Face, new route solo (Di Federico, 1985)",
+   "alsoKnownAs": [],
+   "side": "north-west face, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "Wikipedia's timeline records a new route on the north-west face opened solo on 14 July 1985, citing Fanshawe and Venables without a page number. The 8000ers.com routes table (to 2009) has no entry for it, and no fetched source describes the line.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1985-07-14",
+    "season": "summer",
+    "team": null,
+    "people": [
+     {
+      "name": "Giampiero Di Federico",
+      "nationalityAsGiven": "Italian"
+     }
+    ],
+    "leader": null,
+    "style": "solo",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+    "quote": "On July 14, the Italian Giampiero Di Federico (solo ascent) opens a new route on the north-west face."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "climbed",
+   "notable": [
+    "Listed only by Wikipedia among the fetched sources; absent from the 8000ers.com routes table, which lists a different Italian variant (9 June 1985, two other climbers). Whether 8000ers.com treats this line as part of another route is not stated."
+   ],
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "On July 14, the Italian Giampiero Di Federico (solo ascent) opens a new route on the north-west face."
+    }
+   ]
+  },
+  {
+   "id": "japanese-couloir",
+   "name": "Japanese Couloir (normal route)",
+   "alsoKnownAs": [
+    "Japanese route",
+    "\"Japanese Swing\" (Wikipedia, Holeček article)",
+    "West Spur / West Ridge finish (ExplorersWeb)"
+   ],
+   "side": "north-west side from the upper South Gasherbrum Glacier and the Gasherbrum La, Pakistan side",
+   "isNormalRoute": true,
+   "matchesProjectRouteId": "gasherbrum-i-japanese-couloir",
+   "description": "Shares Base Camp (about 5,000 m) and the glacier Camp 1 (6,000 m) with Gasherbrum II, then goes to Camp 2 (6,500 m) below the Gasherbrum La at the foot of the Japanese Couloir. The couloir section to Camp 3 (7,000-7,100 m) is steep and exposed with several possible variations, and can be avalanche-prone after fresh snow. Above, snow slopes steepen to 50-55 degrees below a knife-sharp, corniced summit ridge; the crevassed glacier below Camp 2 is a main hazard.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1986-08-02",
+    "season": "summer",
+    "team": null,
+    "people": [
+     {
+      "name": "Osamu Shimizu",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Kiyoshi Wakutsu",
+      "nationalityAsGiven": "JAP"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "10 a 02. 08. 1986 Japanese Couloir 229 SHIMIZU Osamu JAP WAKUTSU Kiyoshi JAP"
+   },
+   "firstWinterAscent": {
+    "date": "2012-03-09",
+    "season": "winter",
+    "team": "Polish Gasherbrum I Winter Expedition (led by Artur Hajzer)",
+    "people": [
+     {
+      "name": "Adam Bielecki",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Janusz Gołąb",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Artur Hajzer",
+    "style": "without supplementary oxygen; by the normal route (Japanese Couloir); summit at 8:30 am",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+    "quote": "2012 - March 9, Adam Bielecki and Janusz Gołąb (Poland) make the first winter ascent. They do so without the aid of supplementary oxygen.",
+    "note": "Wikipedia and ExplorersWeb's 2023 winter history give 9 March 2012; one other ExplorersWeb article gives 8 March. See disputes.",
+    "sources_extra": [
+     {
+      "url": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+      "quote": "Adam Bielecki and Janusz Golab from the Polish team finally summited in almost no wind and clear skies via the normal route on March 9, at 8.30 am."
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Adam_Bielecki",
+      "quote": "On March 9, 2012, Bielecki and Janusz Gołąb made the first winter ascent of Gasherbrum I (8080m)"
+     }
+    ]
+   },
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 229 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009. That is 229 of 298, the great majority of all ascents. ExplorersWeb calls it 'the normal, Japanese route'.",
+   "status": "climbed",
+   "notable": [
+    "First winter ascent of the mountain was by this route (9 March 2012).",
+    "Most deaths in the 8000ers.com fatalities table (to 2008) are listed against this route, including four in an avalanche on 29 July 1987 and four in an avalanche dated '?01. 08. 1998'. The table gives the route, not the exact place on it.",
+    "Ski descents of the mountain are recorded for 1982, 1995 (with an overnight stop at Camp 3 and a short rappel), 2018 (not complete) and 26 July 2023 (ExplorersWeb). None of the fetched reports states the line skied; the 1982 descent pre-dates the 1986 date 8000ers.com gives for the couloir's first ascent.",
+    "Wikipedia (Holeček article) records a four-day solo ascent in 2009 of the 'Japanese Swing from 1986, NW wall'.",
+    "Fixed ropes vary by year: 'one may find no ropes or the entire route fixed' (ExplorersWeb)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "10 a 02. 08. 1986 Japanese Couloir 229 SHIMIZU Osamu JAP"
+    },
+    {
+     "url": "https://explorersweb.com/strong-duo-to-attempt-rare-traverse-of-gasherbrum-i/",
+     "quote": "The normal, Japanese route on Gasherbrum I starts on the north side of the mountain, on the Gasherbrum Glacier. It shares Camp 1 with Gasherbrum II, then ascends the Japanese Couloir to the peak’s West Spur (sometimes identified as the West Ridge)."
+    },
+    {
+     "url": "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+     "quote": "However, the tents are pitched below, at the bottom of the so-called Japanese Couloir."
+    },
+    {
+     "url": "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+     "quote": "The going gets steeper and steeper until it reaches 50º to 55º right before the final ridge."
+    },
+    {
+     "url": "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+     "quote": "We didn’t go up the Japanese Couloir because there was lots of fresh snow and we knew it can get avalanche-prone."
+    },
+    {
+     "url": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+     "quote": "Adam Bielecki and Janusz Golab from the Polish team finally summited in almost no wind and clear skies via the normal route on March 9, at 8.30 am."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Marek_Holeček",
+     "quote": "name of route: Japanese Swing from 1986, NW wall, vertical rise from BC 2,950 m, duration of ascent: four days, solo ascent"
+    },
+    {
+     "url": "https://explorersweb.com/andrzej-bargiel-ski-gasherbrums/",
+     "quote": "Luis Stitzinger did the latest ski descent in 2018."
+    }
+   ]
+  },
+  {
+   "id": "southwest-ridge-complete-1990",
+   "name": "Southwest Ridge complete (Japanese-Pakistani, 1990)",
+   "alsoKnownAs": [],
+   "side": "south-west ridge, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "Recorded by 8000ers.com as the complete Southwest Ridge, first climbed on 15 July 1990 by two Japanese and two Pakistani climbers. No fetched source describes the climbing.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1990-07-15",
+    "season": "summer",
+    "team": null,
+    "people": [
+     {
+      "name": "Takahiro Katayama",
+      "nationalityAsGiven": "JAP"
+     },
+     {
+      "name": "Ali Raza",
+      "nationalityAsGiven": "PAK"
+     },
+     {
+      "name": "Rajab Shah",
+      "nationalityAsGiven": "PAK"
+     },
+     {
+      "name": "Tomoyuki Yamane",
+      "nationalityAsGiven": "JAP"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "11 a 15. 07. 1990 SW Ridge complete 9 KATAYAMA Takahiro JAP RAZA Ali PAK SHAH Rajab PAK YAMANE Tomoyuki JAP"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 9 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009.",
+   "status": "climbed",
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "11 a 15. 07. 1990 SW Ridge complete 9 KATAYAMA Takahiro JAP"
+    }
+   ]
+  },
+  {
+   "id": "southwest-face-left-babanov-2008",
+   "name": "Southwest Face, left part (Babanov-Afanasiev, 2008)",
+   "alsoKnownAs": [
+    "Russian route"
+   ],
+   "side": "south-west face (left part), Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The second new route on the Southwest Face, on its left part, climbed by a two-man Russian team. No fetched source describes the climbing in detail.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2008-08-01",
+    "season": "summer",
+    "team": "Russian two-man team",
+    "people": [
+     {
+      "name": "Valeri Babanov",
+      "nationalityAsGiven": "RUS"
+     },
+     {
+      "name": "Victor Afanasiev",
+      "nationalityAsGiven": "RUS"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "12 a 01. 08. 2008 SW Face (left part) 2 BABANOV Valeri RUS AFANASIEV Victor RUS"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com 'Routes - Gasherbrum I' table (file dated 31 Dec 2009) shows the figure 2 against this route; the column heading is not in the PDF text, and the figures for all routes total 298, so it is read here as ascents by this route to the end of 2009.",
+   "status": "climbed",
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "12 a 01. 08. 2008 SW Face (left part) 2 BABANOV Valeri RUS"
+    },
+    {
+     "url": "https://explorersweb.com/strong-duo-to-attempt-rare-traverse-of-gasherbrum-i/",
+     "quote": "Russians Valery Babanov and Victor Afanasiev opened the second route in 2008."
+    }
+   ]
+  },
+  {
+   "id": "southwest-face-satisfaction-2017",
+   "name": "Southwest Face, \"Satisfaction!\" (Holeček-Hák, 2017)",
+   "alsoKnownAs": [
+    "Satisfaction",
+    "Czech route"
+   ],
+   "side": "south-west face, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A 3,000 m alpine-style line up the Southwest Face, completed on the fifth attempt. Earlier attempts took the left-hand ice couloir in the central part of the face, with a mixed crux from the couloir to a col through a rock bottleneck at 7,400 m and a rock barrier at about 7,500 m. Wikipedia gives slopes of 70 degrees.",
+   "grade": "ED+ (M7, WI5+)",
+   "firstAscent": {
+    "date": "2017-07-30",
+    "season": "summer",
+    "team": "Czech two-man team",
+    "people": [
+     {
+      "name": "Marek Holeček",
+      "nationalityAsGiven": "Czech"
+     },
+     {
+      "name": "Zdeněk Hák",
+      "nationalityAsGiven": "Czech"
+     }
+    ],
+    "leader": null,
+    "style": "alpine style, without supplementary oxygen; six-day ascent (Wikipedia) / eight-day ascent (ExplorersWeb)",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+    "quote": "2017 - 30 July, in an alpine style six-day ascent without supplementary oxygen, Czechs Marek 'Mára' Holeček and Zdeněk Hák establish a new route named \"Satisfaction!\" (in memory of Zdeněk Hrubý) up the Southwest Face."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "climbed",
+   "notable": [
+    "Awarded the 2018 Piolet d'Or.",
+    "Earlier attempts on the line: 2009 (to 7,500 m, retreat when one climber fell ill), 2013 (fatal fall on the descent), 2015 (party pinned for days at about 7,400 m), 2016 (reached 7,700 m, pinned eight days).",
+    "Named in memory of Zdeněk Hrubý, who died on the 2013 attempt."
+   ],
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "establish a new route named \"Satisfaction!\" (in memory of Zdeněk Hrubý) up the Southwest Face."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Marek_Holeček",
+     "quote": "SW wall, ED+ (M7, WI5+), slope 70°, length of ascent: 3,000 m, Alpine style, climbing partner: Zdeněk Hák"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Marek_Holeček",
+     "quote": "It took Holeček five attempts to finally complete his new route up the Southwest Face of Gasherbrum I"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Marek_Holeček",
+     "quote": "In 2009 he climbed up the lefthand ice couloir in the central section of the face of Gasherbrum."
+    },
+    {
+     "url": "https://explorersweb.com/strong-duo-to-attempt-rare-traverse-of-gasherbrum-i/",
+     "quote": "Czech climbers Marek Holecek and Zdenek Hak did the latest line in 2017 during an epic, eight-day, alpine-style ascent that earned them a Piolet d’Or."
+    },
+    {
+     "url": "https://explorersweb.com/remembering-czech-alpinist-zdenek-hruby/",
+     "quote": "In 2017, Marek Holecek completed the Southwest Face of Gasherbrum I with Zdenek Hak, naming the route “Satisfaction” in Hruby’s memory."
+    }
+   ]
+  },
+  {
+   "id": "gasherbrum-south-wsw-face-winter-line",
+   "name": "West-southwest face of Gasherbrum South to the Southeast Ridge (winter attempts, 2011 and 2012)",
+   "alsoKnownAs": [
+    "South Face winter attempt (ExplorersWeb)"
+   ],
+   "side": "south side: couloir and ridge by the triangular rock face on the west-southwest face of 7,069 m Gasherbrum South, to the Southeast Ridge, Pakistan side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A partially new line planned to follow the couloir and ridge near the right edge of the triangular rock face on the west-southwest face of Gasherbrum South, cross the upper Southeast Ridge and join the 1958 American route at 7,500 m. In winter 2011 the party climbed 1,500 m of new ground on rotten rock and hard ice to 6,650 m, stopping below a final 200 m of 70-degree ice. In winter 2012 a three-man party on this side was last seen about 250 m below the summit.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted-only",
+   "notable": [
+    "2011: first winter attempt on Gasherbrum I, by Louis Rousseau (Canadian), Gerfried Göschl (Austrian) and Alex Txikon (Spaniard); high point 6,650 m on 9 March 2011.",
+    "2012: Gerfried Göschl, Cedric Hählen and Nisar Hussain Sadpara disappeared high on the mountain on 8-9 March 2012; no trace was found."
+   ],
+   "sources": [
+    {
+     "url": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+     "quote": "They planned to follow the couloir and ridge close to the right edge of the triangular rock face that forms the left side of the west-southwest face of 7,069m Gasherbrum South."
+    },
+    {
+     "url": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+     "quote": "On March 9, they reached 6,650m after climbing 1,500m of new ground. But the final 200m of a 70˚ ice slope proved unclimbable for them."
+    },
+    {
+     "url": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+     "quote": "From Base Camp, Alex Txikon, a member of the international team, last spotted the three climbers about 250m below the summit."
+    }
+   ]
+  },
+  {
+   "id": "new-route-attempt-2023",
+   "name": "New route attempt, line not stated (Urubko-Cardell, 2023)",
+   "alsoKnownAs": [],
+   "side": null,
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A fast, alpine-style push up a planned new route, without tent or sleeping bag, after the pair had first summited by the normal route for acclimatisation. Rising wind and a nearby avalanche turned them back. The fetched reports do not say where on the mountain the line lies.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted-only",
+   "notable": [
+    "The pair summited by the normal route on 21 July 2023 without oxygen or porters as acclimatisation (ExplorersWeb, 'on Friday' in a report dated Monday 24 July 2023)."
+   ],
+   "sources": [
+    {
+     "url": "https://explorersweb.com/gasherbrum-urubko-cardell/",
+     "quote": "They set off on Thursday night on a fast, alpine-style push up a new route. The pair climbed with just a handful of snacks and some fuel for melting snow but no tent or sleeping bag."
+    },
+    {
+     "url": "https://explorersweb.com/gasherbrum-urubko-cardell/",
+     "quote": "However, rapidly increasing wind forced them to stop, Cardell told Desnivel."
+    },
+    {
+     "url": "https://explorersweb.com/urubkos-gasherbrum-harila-k2/",
+     "quote": "Together with other climbers, Urubko and Cardell summited Gasherbrum I via the normal route on Friday, without oxygen or porters, as the final part of their acclimatization."
+    }
+   ]
+  }
+ ],
+ "seasons": {
+  "usualSeasons": [
+   {
+    "season": "summer",
+    "months": "June to August (first-ascent dates of routes run from 9 June to 22 August; recent normal-route summits fall between early July and mid August)",
+    "note": "Every route first ascent in the 8000ers.com table is dated between 9 June and 22 August. This is derived from the dated ascents; no fetched page states the season in words.",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+    "quote": "9 a 09. 06. 1985 NW Face (Italian variant) … 8 a 22. 08. 1983 W Ridge of Hidden Sud to SE Ridge"
+   },
+   {
+    "season": "summer",
+    "months": "July to mid August (recent normal-route summit dates)",
+    "note": "Dated normal-route summits in fetched reports: 24 July 2015, 27 July 2021, 11-12 August 2022, 21 and 26 July 2023, 1 August 2026.",
+    "sourceUrl": "https://explorersweb.com/summits-continue-on-gasherbrum-i/",
+    "quote": "An Imagine Nepal team summited Gasherbrum I on Saturday, August 1."
+   },
+   {
+    "season": "winter",
+    "months": "December to March (one ascent, 9 March 2012)",
+    "note": "Climbed once in winter. Attempts in 2011, 2012, 2020 and 2024.",
+    "sourceUrl": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+    "quote": "In 2011, Canadian Louis Rousseau, Austrian Gerfried Goschl, and Spaniard Alex Txikon spent more than 50 days on the first winter attempt on Gasherbrum I."
+   }
+  ],
+  "winter": "First winter attempt: 2011, by a three-man international team who reached Base Camp (5,100 m) on 31 January 2011, tried a partially new line on the south side to 6,650 m (9 March) and then the Japanese Couloir to 7,050 m, retreating in 80 kph winds (ExplorersWeb, https://explorersweb.com/winter-expeditions-gasherbrum-i/). First winter ascent: 9 March 2012, Adam Bielecki and Janusz Gołąb of the Polish expedition led by Artur Hajzer, by the normal route without supplementary oxygen, summit 8:30 am (same page; Wikipedia https://en.wikipedia.org/wiki/Gasherbrum_I). On 8-9 March 2012 three climbers of a separate international expedition attempting a new route from the other side disappeared about 250-450 m below the summit; a multi-day search found nothing. Winter 2019-20: a two-person attempt at a winter Gasherbrum I - Gasherbrum II link-up ended in January 2020 after a 20 m crevasse fall on the Gasherbrum Glacier (https://explorersweb.com/simone-moro-expedition-ends-in-near-fatal-crevasse-fall/). January 2024: a solo winter attempt ended after a crevasse fall of six or seven metres at about 5,500 m on the glacier, with frostbite (https://explorersweb.com/urubko-frostbitten-crevasse-fall-aborts-winter-gasherbrum/). No second winter ascent is reported in any fetched page.",
+  "notes": [
+   "No spring (pre-June), autumn or post-monsoon ascent is recorded in any fetched page; the only late-season item is a death in hospital on 7 September 2003 from injuries in an avalanche on the descent some 20 days earlier.",
+   "The glacier between Base Camp and Camp 2 has become more crevassed in recent years and is now described as one of the main challenges of the climb (ExplorersWeb 2021 guide and 3 July 2026 report).",
+   "The Himalayan Database covers Nepal peaks only and has no Gasherbrum I records."
+  ]
+ },
+ "notable": [
+  {
+   "date": "1934",
+   "kind": "other",
+   "title": "First reconnaissance",
+   "text": "A large international expedition organised by G.O. Dyhrenfurth explored Gasherbrum I and II; two climbers reached 6,300 m. A French expedition reached 6,900 m in 1936.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "1934 - A large international expedition, organized by the Swiss G.O. Dyhrenfurth, explores Gasherbrum I and II."
+  },
+  {
+   "date": "1958-07-05",
+   "kind": "first",
+   "title": "First ascent",
+   "text": "Pete Schoening and Andy Kauffman of the American expedition led by Nicholas Clinch reached the summit by the Roch ridge (IHE Spur to Southeast Ridge).",
+   "people": [
+    "Pete Schoening",
+    "Andy Kauffman",
+    "Nicholas B. Clinch"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "Gasherbrum I was first climbed on July 5, 1958, by Pete Schoening and Andy Kauffman of an eight-man American expedition led by Nicholas B. Clinch"
+  },
+  {
+   "date": "1975-08-10",
+   "kind": "first",
+   "title": "New route on the north-west side in alpine style, without supplementary oxygen",
+   "text": "Reinhold Messner and Peter Habeler climbed a new route on the north-west side as a two-man team. Wikipedia records it as the first alpine-style ascent of an 8,000 m peak and the first ascent of Gasherbrum I without supplementary oxygen; ExplorersWeb's 2021 guide says the 1958 first ascent was itself alpine style (see disputes).",
+   "people": [
+    "Reinhold Messner",
+    "Peter Habeler"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "1975 - Reinhold Messner and Peter Habeler reach the summit on a new route (northwest route) in pure alpine style (first time on an 8000-metre peak) taking three days in total."
+  },
+  {
+   "date": "1977-07-10",
+   "kind": "accident",
+   "title": "One climber lost high on the Slovenian route",
+   "text": "Two days after the first ascent of the route, a team member alone at Camp 4 for a summit attempt lost contact; searches were stopped by snowfall on 14 July. 8000ers.com gives 10 July 1977, disappearance; the Wikipedia deaths list gives \"9–10 June 1977\".",
+   "people": [
+    "Drago Bregar"
+   ],
+   "sourceUrl": "https://explorersweb.com/remembering-slovenian-alpinist-nejc-zaplotnik/",
+   "quote": "Meanwhile, Drago Bregar was at Camp 4, intending to push for the summit. But on July 10, the team lost contact with him."
+  },
+  {
+   "date": "1982",
+   "kind": "first",
+   "title": "First woman on the summit; first ski descent",
+   "text": "Marie-José Vallençant became the first woman to reach the summit; Sylvain Saudan skied from the summit to base camp, recorded as the first ski descent from the top of an 8,000 m peak.",
+   "people": [
+    "Marie-José Vallençant",
+    "Sylvain Saudan"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "In the same year, French Marie-José Vallençant is the first woman who reaches the summit."
+  },
+  {
+   "date": "1984-06-28",
+   "kind": "first",
+   "title": "Gasherbrum II - Gasherbrum I traverse",
+   "text": "Reinhold Messner and Hans Kammerlander climbed both peaks without returning to base camp, in alpine style.",
+   "people": [
+    "Reinhold Messner",
+    "Hans Kammerlander"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "1984 - Reinhold Messner and Hans Kammerlander traverse Gasherbrum II and Gasherbrum I without returning to base camp in between."
+  },
+  {
+   "date": "1987-07-29",
+   "kind": "accident",
+   "title": "Avalanche on the Japanese Couloir route, four deaths",
+   "text": "8000ers.com lists four Pakistani deaths in an avalanche on the Japanese Couloir route on 29 July 1987 (one named, three unnamed); Wikipedia names four.",
+   "people": [
+    "Khalid Khan"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=175",
+   "quote": "4 KHAN Khalid PAK 29. 07. 1987 Japanese Couloir Avalanche"
+  },
+  {
+   "date": "1990-08-19",
+   "kind": "accident",
+   "title": "Two climbers disappeared on the German variant",
+   "text": "8000ers.com lists two disappearances on the Northwest Face (German variant) on 19 August 1990.",
+   "people": [
+    "Josep Granyó",
+    "Albert Ibáñez"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=175",
+   "quote": "11 IBÁÑEZ Albert Catalan E 19. 08. 1990 NW Face (German variant) Disappearance"
+  },
+  {
+   "date": "1998-08-01",
+   "kind": "accident",
+   "title": "Avalanche on the Japanese Couloir route, four deaths",
+   "text": "8000ers.com lists four Japanese deaths in an avalanche on the Japanese Couloir route, with the date marked uncertain (\"?01. 08. 1998\"). Wikipedia's deaths list gives 1 August 1998 and spells two of the given names differently (Kasunori, Kasutoshi).",
+   "people": [
+    "Kazunori Kutama",
+    "Takashi Watanabe",
+    "Yoshiumi Hayoshida",
+    "Kazutoshi Naito"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=175",
+   "quote": "14 KUTAMA Kazunori JAP ?01. 08. 1998 Japanese Couloir Avalanche",
+   "sources_extra": [
+    {
+     "url": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
+     "quote": "1 August 1998"
+    }
+   ]
+  },
+  {
+   "date": "2003-07-05",
+   "kind": "accident",
+   "title": "Two climbers lost in a storm on the descent",
+   "text": "After summiting on 5 July 2003, two climbers were torn from the mountain by high winds in a storm between the summit and Camp III; 8000ers.com lists both as disappearances on the Japanese Couloir route.",
+   "people": [
+    "Nancy Silvestrini",
+    "José Manuel Buenaga"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Nancy_Silvestrini",
+   "quote": "As the team descended, a strong storm battered the climbers between the summit and Camp III"
+  },
+  {
+   "date": "2003",
+   "kind": "accident",
+   "title": "2003 season: 19 summits, four deaths",
+   "text": "Wikipedia records 19 summits and four deaths in 2003. One death followed an avalanche on the descent; the injured climber died in hospital on 7 September.",
+   "people": [
+    "Mohammad Oraz"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "2003 - 19 people reach the summit. Four people lose their lives to the mountain, including Mohammad Oraz."
+  },
+  {
+   "date": "2008-06-18",
+   "kind": "accident",
+   "title": "Fatal crevasse fall",
+   "text": "8000ers.com lists a fatal fall into a crevasse on the Japanese Couloir route on 18 June 2008. ExplorersWeb's 2021 guide places a French climber's fatal crevasse fall \"in 2007 between C1 and C2\"; the two sources differ on the year.",
+   "people": [
+    "Jean-Noël Urban"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=175",
+   "quote": "26 URBAN Jean-Noël F 18. 06. 2008 Japanese Couloir Fall in Crevasse"
+  },
+  {
+   "date": "2011",
+   "kind": "other",
+   "title": "First winter attempt",
+   "text": "A three-man team spent more than 50 days on the first winter attempt, reaching 6,650 m on a partially new line and 7,050 m on the normal route. Their approach from Askole was the first time the trek had been done in winter.",
+   "people": [
+    "Louis Rousseau",
+    "Gerfried Göschl",
+    "Alex Txikon"
+   ],
+   "sourceUrl": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+   "quote": "The approach from Askole to Base Camp marked the first time that anyone had done that trek in winter. It took them a week."
+  },
+  {
+   "date": "2012-03-09",
+   "kind": "first",
+   "title": "First winter ascent",
+   "text": "Adam Bielecki and Janusz Gołąb summited by the normal route at 8:30 am without supplementary oxygen.",
+   "people": [
+    "Adam Bielecki",
+    "Janusz Gołąb",
+    "Artur Hajzer"
+   ],
+   "sourceUrl": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+   "quote": "Adam Bielecki and Janusz Golab from the Polish team finally summited in almost no wind and clear skies via the normal route on March 9, at 8.30 am."
+  },
+  {
+   "date": "2012-03-09",
+   "kind": "accident",
+   "title": "Three climbers disappeared on a winter new-route attempt",
+   "text": "Three climbers of a separate international expedition, trying a new route, were last seen about 250 m below the summit and lost contact on 8-9 March 2012. A multi-day search by helicopter and on the ground found no trace. Sources suggest strong winds may have blown them off.",
+   "people": [
+    "Gerfried Göschl",
+    "Cedric Hählen",
+    "Nisar Hussain Sadpara"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "The same day, three climbers from a different expedition — Austrian Gerfried Göschl, Swiss Cedric Hählen and Pakistani Nisar Hussain Sadpara — go missing, never to be found again."
+  },
+  {
+   "date": "2012-03-10",
+   "kind": "rescue",
+   "title": "Search for the three missing climbers",
+   "text": "A multi-day search began on 10 March 2012; neither a helicopter nor ground searchers found any trace.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+   "quote": "On March 10, a multiday rescue operation began, but neither a helicopter nor searchers on the ground could find any trace of the missing climbers."
+  },
+  {
+   "date": "2013-07-07",
+   "kind": "accident",
+   "title": "Fatal fall in the Japanese Couloir",
+   "text": "The leader of the 2012 winter expedition died after falling in the Japanese Couloir following a summit attempt.",
+   "people": [
+    "Artur Hajzer"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "2013 - 7 July, Artur Hajzer dies after falling in the Japanese Couloir after an attempt to reach the summit."
+  },
+  {
+   "date": "2013-07-21",
+   "kind": "accident",
+   "title": "Three climbers disappeared after summiting",
+   "text": "Three Spanish climbers reached the summit on 21 July 2013 and disappeared on the descent after a storm. The Wikipedia deaths list dates the deaths 22 July 2013.",
+   "people": [
+    "Abel Alonso",
+    "Xebi Gomez",
+    "Álvaro Paredes"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+   "quote": "2013 - 21 July, Spaniards Abel Alonso, Xebi Gomez, and Álvaro Paredes climb to the top, then disappear while descending after a storm."
+  },
+  {
+   "date": "2013-08-08",
+   "kind": "accident",
+   "title": "Fatal fall on the Southwest Face",
+   "text": "On the second attempt at the then-unclimbed Southwest Face line, one of the two climbers fell while abseiling on the descent: 'roughly 1,000m' per ExplorersWeb, 'several hundred meters' per Wikipedia's article on him. ExplorersWeb and the Wikipedia deaths list give 8 August 2013; the Wikipedia Holeček article gives 7 August 2013.",
+   "people": [
+    "Zdeněk Hrubý"
+   ],
+   "sourceUrl": "https://explorersweb.com/remembering-czech-alpinist-zdenek-hruby/",
+   "quote": "On August 8, a day before Hruby’s 57th birthday, Hruby and Holecek were descending Gasherbrum I after an unsuccessful summit bid."
+  },
+  {
+   "date": "2015-07-24",
+   "kind": "other",
+   "title": "Normal route climbed by a lone party with no fixed ropes",
+   "text": "A three-man party summited without oxygen with no other team and no fixed ropes on the mountain; one fell into a crevasse just before Camp 1 on the descent.",
+   "people": [
+    "Ferran Latorre",
+    "Yannick Graziani",
+    "Tom Seidensticker"
+   ],
+   "sourceUrl": "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+   "quote": "They didn’t use O2, and on the 2015 climb, they were alone on the mountain. No fixed ropes, no crowds, no other company."
+  },
+  {
+   "date": "2017-07-30",
+   "kind": "first",
+   "title": "New route \"Satisfaction!\" on the Southwest Face",
+   "text": "Marek Holeček and Zdeněk Hák completed the Southwest Face line in alpine style on the fifth attempt; the climb received a 2018 Piolet d'Or.",
+   "people": [
+    "Marek Holeček",
+    "Zdeněk Hák"
+   ],
+   "sourceUrl": "https://explorersweb.com/remembering-czech-alpinist-zdenek-hruby/",
+   "quote": "This ascent, completed on Holecek’s fifth attempt, was awarded the 2018 Piolet d’Or."
+  },
+  {
+   "date": "2020-01-18",
+   "kind": "rescue",
+   "title": "Winter attempt ends in crevasse fall and air evacuation",
+   "text": "A two-person winter attempt ended when one climber fell 20 m into a crevasse on the Gasherbrum Glacier, held by the partner; he climbed out after almost two hours and both were flown out the next morning.",
+   "people": [
+    "Simone Moro",
+    "Tamara Lunger"
+   ],
+   "sourceUrl": "https://explorersweb.com/simone-moro-expedition-ends-in-near-fatal-crevasse-fall/",
+   "quote": "In the morning, Moro arranged an aerial evacuation and medical checks for both of them."
+  },
+  {
+   "date": "2021-07-27",
+   "kind": "other",
+   "title": "Summits without oxygen on an otherwise empty mountain",
+   "text": "A few climbers, none using oxygen, broke trail and fixed their own ropes. ExplorersWeb reported the summits on 28 July 2021 as reached \"yesterday\" and named four summiters; its later recap adds others.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/gasherbrum-recap-old-timey-climbing/",
+   "quote": "A few climbers, none of them using O2, broke trail and fixed their own ropes on an otherwise lonely peak.",
+   "sources_extra": [
+    {
+     "url": "https://explorersweb.com/gasherbrum-i-summits-confirmed/",
+     "quote": "In the end, they succeeded in reaching the top of 8,068m Hidden Peak (Gasherbrum I) yesterday."
+    }
+   ]
+  },
+  {
+   "date": "2022-08-12",
+   "kind": "rescue",
+   "title": "Difficult descent after a no-oxygen summit in strong wind",
+   "text": "Three climbers without supplementary oxygen summited at about 7:30 am on 12 August 2022 in very strong wind; two became unwell on the descent and all three got down safely.",
+   "people": [
+    "Sirbaz Khan",
+    "Sohail Sakhi",
+    "Naila Kiani"
+   ],
+   "sourceUrl": "https://explorersweb.com/an-epic-descent-mother-of-two-helps-her-two-ailing-companions-down-gasherbrum-1/",
+   "quote": "Sirbaz Khan, Sohail Sakhi, and Naila Kiani of Pakistan summited Gasherbrum I on August 12 at around 7:30 am."
+  },
+  {
+   "date": "2023-07-26",
+   "kind": "record",
+   "title": "Ski descent from the summit",
+   "text": "A ski descent from the summit, starting the climb from Camp 2 without supplementary oxygen; with it the skier had skied all four Karakoram 8,000 m peaks from their summits.",
+   "people": [
+    "Andrzej Bargiel"
+   ],
+   "sourceUrl": "https://explorersweb.com/bargiel-skis-gasherbrum-i/",
+   "quote": "He has now skied all the Karakoram 8,000’ers from their summits."
+  },
+  {
+   "date": "2023-08-03",
+   "kind": "other",
+   "title": "New-route attempt abandoned",
+   "text": "A two-person alpine-style push on a new route was stopped by rising wind; an avalanche missed them.",
+   "people": [
+    "Denis Urubko",
+    "Pipi Cardell"
+   ],
+   "sourceUrl": "https://explorersweb.com/gasherbrum-urubko-cardell/",
+   "quote": "There was also an avalanche that missed them but helped them decide to turn around."
+  },
+  {
+   "date": "2024-01",
+   "kind": "accident",
+   "title": "Solo winter attempt ends after crevasse fall",
+   "text": "One climber attempting the mountain solo in winter fell six or seven metres into a crevasse at about 5,500 m on the Gasherbrum Glacier, was pulled out after at least an hour by a companion who was with him on the glacier, and walked out with frostbite to one hand. Names withheld (event after 2022).",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/urubko-frostbitten-crevasse-fall-aborts-winter-gasherbrum/",
+   "quote": "But while crossing the dangerous Gasherbrum Glacier at around 5,500m, he fell six or seven meters into a crevasse."
+  },
+  {
+   "date": "2026-08-01",
+   "kind": "other",
+   "title": "Summits on 1 August 2026",
+   "text": "A five-person team summited on 1 August 2026; a two-man party climbing without bottled oxygen or Sherpa support may have summited earlier that season.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/summits-continue-on-gasherbrum-i/",
+   "quote": "An Imagine Nepal team summited Gasherbrum I on Saturday, August 1."
+  },
+  {
+   "date": "2012-03",
+   "kind": "record",
+   "title": "Ascent and death totals",
+   "text": "Wikipedia's Eight-thousander article (figures recorded by Eberhard Jurgalski, 1950 to March 2012): 334 ascents and 29 deaths; alanarnette.com gives the same pair without a date. The 8000ers.com routes table totals 298 to the end of 2009 and its fatalities table lists 26 deaths, the last dated 18 June 2008. Wikipedia's deaths list says 34 deaths as of November 2025.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
+   "quote": "As of November 2025, Gashbrum I has 34 deaths.",
+   "sources_extra": [
+    {
+     "url": "https://www.alanarnette.com/alans-climbs/the-8000ers/",
+     "quote": "Summits/Deaths: 334/29 or 8.68%"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Eight-thousander",
+     "quote": "From 1950 to March 2012"
+    }
+   ]
+  },
+  {
+   "date": "2021",
+   "kind": "access",
+   "title": "Remote approach, shared base camp",
+   "text": "Gasherbrum I shares Base Camp and Camp 1 with Gasherbrum II and needs a very long approach on foot up the Baltoro.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+   "quote": "It requires a very long approach by foot and has fewer civilized resources than peaks in Nepal."
+  },
+  {
+   "date": "2026-07",
+   "kind": "other",
+   "title": "Planned alpine-style traverse from the west side (outcome not found)",
+   "text": "A two-man alpine-style traverse was planned for July 2026: up from the west side, away from the Gasherbrum Glacier, and down the normal route. The line was not announced. Reports to 7 July 2026 show the pair in Pakistan with a permit for the west side; no fetched report says whether they started on the mountain or what happened. It is therefore not listed as a route.",
+   "people": [
+    "Ales Cesen",
+    "Lukas Woerle"
+   ],
+   "sourceUrl": "https://explorersweb.com/strong-duo-to-attempt-rare-traverse-of-gasherbrum-i/",
+   "quote": "In early July, Ales Cesen of Slovenia and Lukas Woerle of Austria will head for the west side of Pakistan’s Gasherbrum I to attempt a traverse.",
+   "sources_extra": [
+    {
+     "url": "https://explorersweb.com/pakistan-roundup-nanga-parbat-k2-gasherbrum-trango/",
+     "quote": "who are targeting an ambitious, alpine-style traverse of Gasherbrum I from the west side"
+    }
+   ]
+  }
+ ],
+ "disputes": [
+  {
+   "what": "Which climb was the first alpine-style ascent of an 8,000 m peak",
+   "versions": [
+    {
+     "claim": "The 1975 Messner-Habeler ascent was the first",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Reinhold_Messner",
+     "quote": "It was the first time a mountaineering expedition succeeded in scaling an eight-thousander using alpine style climbing."
+    },
+    {
+     "claim": "The 1958 first ascent was itself done alpine style",
+     "sourceUrl": "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+     "quote": "Gasherbrum I was the first 8,000m peak whose initial ascent was done alpine style, by Americans Pete Schoening and Andy Kauffman."
+    },
+    {
+     "claim": "Alpine style at 8,000 m is \"sometimes said\" to have begun in 1975, a view the article treats as conventional wisdom",
+     "sourceUrl": "https://explorersweb.com/so-what-exactly-is-alpine-style/",
+     "quote": "It is sometimes said that alpine style at 8,000m began with Messner’s and Habeler’s ascent of Hidden Peak in 1975."
+    }
+   ]
+  },
+  {
+   "what": "Date and duration of the Messner-Habeler ascent",
+   "versions": [
+    {
+     "claim": "10 August 1975",
+     "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "2 a 10. 08. 1975 NW Face"
+    },
+    {
+     "claim": "July 1976",
+     "sourceUrl": "https://explorersweb.com/denis-urubko-logs-20-alpine-style-attempts-on-8000m-peaks/",
+     "quote": "Reinhold Messner and Peter Habeler on Hidden Peak (Gasherbrum I) in July 1976."
+    },
+    {
+     "claim": "Three days in total",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "taking three days in total"
+    },
+    {
+     "claim": "Five-day push",
+     "sourceUrl": "https://explorersweb.com/piolets-dor-list-includes-8000ers-a-tribute-to-habeler-and-everest-debate/",
+     "quote": "(climbed in a five-day alpine push)"
+    }
+   ]
+  },
+  {
+   "what": "Side of the mountain climbed on the 1958 first ascent",
+   "versions": [
+    {
+     "claim": "IHE Spur to Southeast Ridge",
+     "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "1 a 05. 07. 1958 IHE Spur to SE Ridge"
+    },
+    {
+     "claim": "Roch ridge",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "makes the first ascent via Roch ridge."
+    },
+    {
+     "claim": "North side",
+     "sourceUrl": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+     "quote": "was first ascended on July 5, 1958 via the north side"
+    }
+   ]
+  },
+  {
+   "what": "Date of the first winter ascent",
+   "versions": [
+    {
+     "claim": "9 March 2012",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "2012 - March 9, Adam Bielecki and Janusz Gołąb (Poland) make the first winter ascent."
+    },
+    {
+     "claim": "8 March (2012)",
+     "sourceUrl": "https://explorersweb.com/moro-and-lunger-aim-for-gasherbrum-traverse/",
+     "quote": "Adam Bieleki and Janusz Golab of Poland bagged Gasherbrum I a year later, on March 8."
+    }
+   ]
+  },
+  {
+   "what": "Day the three climbers of the 2012 winter new-route attempt were lost",
+   "versions": [
+    {
+     "claim": "They went missing on 9 March 2012, the day of the Polish summit",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "The same day, three climbers from a different expedition"
+    },
+    {
+     "claim": "They reached 7,630 m on 8 March and lost touch shortly after a 10:30 am satellite call",
+     "sourceUrl": "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+     "quote": "However, on March 8, Goschl, Hahlen, and Sadpara managed to reach just 7,630m after 7.5 hours."
+    }
+   ]
+  },
+  {
+   "what": "Date of the 1977 disappearance on the Slovenian route",
+   "versions": [
+    {
+     "claim": "10 July 1977",
+     "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=175",
+     "quote": "1 BREGAR Drago SLO 10. 07. 1977 SW Face to SW Ridge Disappearance"
+    },
+    {
+     "claim": "9-10 June 1977",
+     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
+     "quote": "9–10 June 1977"
+    }
+   ]
+  },
+  {
+   "what": "Date of the 2013 fatal fall on the Southwest Face",
+   "versions": [
+    {
+     "claim": "8 August 2013",
+     "sourceUrl": "https://explorersweb.com/remembering-czech-alpinist-zdenek-hruby/",
+     "quote": "On August 8, a day before Hruby’s 57th birthday"
+    },
+    {
+     "claim": "7 August 2013",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Marek_Holeček",
+     "quote": "(he died on the descent on August 7, 2013)"
+    }
+   ]
+  },
+  {
+   "what": "Length of the 2017 \"Satisfaction!\" ascent",
+   "versions": [
+    {
+     "claim": "Six days",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "in an alpine style six-day ascent without supplementary oxygen"
+    },
+    {
+     "claim": "Eight days",
+     "sourceUrl": "https://explorersweb.com/strong-duo-to-attempt-rare-traverse-of-gasherbrum-i/",
+     "quote": "during an epic, eight-day, alpine-style ascent"
+    }
+   ]
+  },
+  {
+   "what": "Number of ascents to date",
+   "versions": [
+    {
+     "claim": "334 summits and 29 deaths (alanarnette.com, period not stated there; Wikipedia gives the same figures for 1950 to March 2012)",
+     "sourceUrl": "https://www.alanarnette.com/alans-climbs/the-8000ers/",
+     "quote": "Summits/Deaths: 334/29 or 8.68%"
+    },
+    {
+     "claim": "About 200 summits (outfitters' estimate, 2021)",
+     "sourceUrl": "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+     "quote": "Local outfitters estimate some 200 successful summits to date."
+    }
+   ]
+  },
+  {
+   "what": "Height of the summit",
+   "versions": [
+    {
+     "claim": "8,080 m",
+     "sourceUrl": "https://www.8000ers.com/cms/en/gasherbrum-i-general-info-190.html",
+     "quote": "Gasherbrum I (Hidden Peak, 8080 m) is the eleventh highest mountain on our planet."
+    },
+    {
+     "claim": "8,068 m",
+     "sourceUrl": "https://www.alanarnette.com/alans-climbs/the-8000ers/",
+     "quote": "Altitude: 8068 m, 26,444 feet"
+    }
+   ]
+  },
+  {
+   "what": "Year of the fatal crevasse fall of a French climber between Camp 1 and Camp 2",
+   "versions": [
+    {
+     "claim": "18 June 2008",
+     "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=175",
+     "quote": "26 URBAN Jean-Noël F 18. 06. 2008 Japanese Couloir Fall in Crevasse"
+    },
+    {
+     "claim": "2007",
+     "sourceUrl": "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
+     "quote": "another French climber died in a crevasse fall in 2007 between C1 and C2"
+    }
+   ]
+  },
+  {
+   "what": "Finishing ridge of the 1983 Spanish route",
+   "versions": [
+    {
+     "claim": "Southeast Ridge",
+     "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=207",
+     "quote": "W Ridge of Hidden Sud to SE Ridge"
+    },
+    {
+     "claim": "Southwest Ridge",
+     "sourceUrl": "https://explorersweb.com/strong-duo-to-attempt-rare-traverse-of-gasherbrum-i/",
+     "quote": "across the west ridge of Hidden Peak South (a shoulder of GI’s main summit) and the SW Ridge"
+    }
+   ]
+  },
+  {
+   "what": "Whether the 1982 ski descent was the first complete ski descent of any 8,000 m peak",
+   "versions": [
+    {
+     "claim": "Stated as fact: first ski descent from the top of an 8,000 m peak to base camp",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_I",
+     "quote": "performs the first ski descent from the top of an 8000-metre peak to base camp"
+    },
+    {
+     "claim": "Stated as fact: the first 8,000er to be skied",
+     "sourceUrl": "https://explorersweb.com/andrzej-bargiel-ski-gasherbrums/",
+     "quote": "was the first 8,000er to be skied, in 1982 by Sylvain Saudan"
+    },
+    {
+     "claim": "Hedged: 'likely' the first full descent",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Sylvain_Saudan",
+     "quote": "It was, and possibly still is, the longest 50-degree ski descent ever accomplished and likely the first full descent of an '8,000 meter' mountain."
+    }
+   ]
+  },
+  {
+   "what": "Distance of the fatal fall on the Southwest Face, August 2013",
+   "versions": [
+    {
+     "claim": "About 1,000 m",
+     "sourceUrl": "https://explorersweb.com/remembering-czech-alpinist-zdenek-hruby/",
+     "quote": "fell roughly 1,000m down the Southwest Face"
+    },
+    {
+     "claim": "Several hundred metres",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Zdeněk_Hrubý",
+     "quote": "fell several hundred meters"
+    }
+   ]
+  }
+ ],
+ "notFound": [
+  "American Alpine Journal reports: every publications.americanalpineclub.org article URL answers with a 301 redirect to americanalpineclub.org, a host this session's network refuses. No AAJ page was read and no AAJ text is quoted. AAJ articles cited by Wikipedia that would add route detail: 'Gasherbrum I (8,086m), First Winter Ascent' (2012), 'Satisfaction: Five Epic Expeditions and Finally Success on Gasherbrum I's Southwest Face', 'Gasherbrum I, Southwest Face, Attempt on New Route' (2016).",
+  "Line descriptions, camps and difficulties for most routes (1958 American, 1975 Messner-Habeler, 1980 French, 1983 Swiss, 1983 Polish, 1983 Spanish, 1984 variant, 1985 Italian, 1985 Di Federico, 1990 SW Ridge complete, 2008 Russian): the fetched sources give names, dates and climbers only.",
+  "Grades for every route except 'Satisfaction!' (ED+, M7, WI5+ per Wikipedia).",
+  "First solo ascent: Wikipedia records two solo ascents in 1985 (22 June and 14 July) but does not call either the first solo; firstSolo left null.",
+  "Whether the 1958 first-ascent party used supplementary oxygen: not stated in any fetched page.",
+  "A first snowboard descent stated as such: ExplorersWeb records a 1995 snowboard descent without calling it the first.",
+  "Route-by-route ascent counts after 2009 and any 8000ers.com entry for the 2017 route or the 1985 solo new route: the 8000ers.com routes and fatalities tables stop at the end of 2009.",
+  "Where the 2023 new-route attempt lay on the mountain: not stated in the fetched reports.",
+  "Any ascent from the Chinese (north-east / Shaksgam) side, and any spring, autumn or post-monsoon ascent: none found in the fetched pages.",
+  "Himalayan Database: covers Nepal only; no Gasherbrum I data.",
+  "ExplorersWeb obituary 'Goodbye to Sylvain Saudan' returned an empty result and was not read.",
+  "Names of all four people killed in the 29 July 1987 avalanche: 8000ers.com names one and lists three as unnamed; Wikipedia names four. Only the name common to both is used here.",
+  "Exact 1982 dates, season and line for the first woman's ascent and the first ski descent: Wikipedia gives the year only, so season is left null. The 8000ers.com 'Nations - Gasherbrum I' table (download id=187) shows 27.07.1982 in the France, Switzerland and Pakistan rows, but its column headings are not in the PDF text, so it is not used as a source.",
+  "Outcome of the planned July 2026 west-side traverse: ExplorersWeb searches on 2026-12-30 found no report after 7 July 2026. It was removed from the route list by the checker (no evidence the line was attempted) and kept as a notable item.",
+  "8000ers.com per-ascent list for Gasherbrum I: the 'All ascents to date' link on its Gasherbrum I page (download id=160) serves a different table ('Second 14 - Two Summits'), and the download listings show no Gasherbrum I ascents file. Repeats, solo and women's ascent dates could not be cross-checked there.",
+  "Second sources for single-source firsts: 'first without supplementary oxygen' (Wikipedia, Messner article only), 'first woman' (Wikipedia, Gasherbrum I timeline only), the two 1985 solo ascents and the 1985 solo new route (Wikipedia only).",
+  "American Alpine Journal re-tested by the checker on 2026-12-30: publications.americanalpineclub.org returned HTTP 504 and americanalpineclub.org is refused by this session's network."
+ ],
+ "checkerNote": "Independently checked 2026-12-30: all source/quote pairs re-verified against pages re-fetched by the checker (only the Benoît Chamoux Wikipedia page was checked against the author's cache, because of rate limiting). 8000ers.com pages carry the notice 'No text, list, table or image on this site may be copied, republished or used to train AI without written permission'; the short table quotes here are research citations, and the owner should decide on permission before displaying them."
+}

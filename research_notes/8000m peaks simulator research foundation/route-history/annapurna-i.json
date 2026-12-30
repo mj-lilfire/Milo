@@ -1,0 +1,3296 @@
+{
+ "peakId": "annapurna-i",
+ "summary": {
+  "firstAscent": {
+   "date": "1950-06-03",
+   "season": "spring",
+   "team": "French expedition (France)",
+   "people": [
+    {
+     "name": "Maurice Herzog",
+     "nationalityAsGiven": "France"
+    },
+    {
+     "name": "Louis Lachenal",
+     "nationalityAsGiven": "France"
+    }
+   ],
+   "leader": "Maurice Herzog",
+   "style": "no supplementary oxygen (HDB: Oxygen \"Not Used\"); siege style with camps to 7500m",
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+   "quote": "1950 Spr Nepal France Maurice Herzog NW Spur (to 6000m) / N Face Success 2 ANN1-501-01",
+   "corroboration": [
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Maurice Herzog 1950 Spr Jun 03 France",
+     "supports": "Maurice Herzog listed as a summiter of Annapurna I (main summit) on 1950-06-03"
+    },
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Louis Lachenal 1950 Spr Jun 03 France",
+     "supports": "Louis Lachenal listed as a summiter of Annapurna I (main summit) on 1950-06-03"
+    },
+    {
+     "sourceUrl": "https://en.wikipedia.org/wiki/Annapurna",
+     "quote": "reached the summit on 3 June 1950.",
+     "supports": "second source for the date"
+    }
+   ]
+  },
+  "firstWinterAscent": {
+   "date": "1987-02-03",
+   "season": "winter",
+   "team": "Polish Winter Annapurna Expedition (Poland, Italy)",
+   "people": [
+    {
+     "name": "Jerzy Kukuczka",
+     "nationalityAsGiven": "Poland"
+    },
+    {
+     "name": "Artur Hajzer",
+     "nationalityAsGiven": "Poland"
+    }
+   ],
+   "leader": "Jerzy Kukuczka",
+   "style": "no supplementary oxygen, no sherpas; North Face, French route (HDB lists the season as \"1986 Win\")",
+   "sourceUrl": "https://explorersweb.com/the-winter-climbing-history-of-annapurna-i/",
+   "quote": "On Feb. 3, 1987, Artur Hajzer and Jerzy Kukuczka, also from Poland, summited 8,091m Annapurna I at this time of year for the first time.",
+   "corroboration": [
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Jerzy Kukuczka 1986 Win Feb 03 16:00 Poland",
+     "supports": "Jerzy Kukuczka listed as a summiter of Annapurna I (main summit) on 1987-02-03"
+    },
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Artur Henryk Hajzer 1986 Win Feb 03 16:00 Poland",
+     "supports": "Artur Hajzer listed as a summiter of Annapurna I (main summit) on 1987-02-03"
+    },
+    {
+     "sourceUrl": "https://en.wikipedia.org/wiki/Annapurna",
+     "quote": "On 3 February 1987, Polish climbers Jerzy Kukuczka and Artur Hajzer made the first winter ascent of Annapurna I.",
+     "supports": "second source for the first winter ascent"
+    }
+   ]
+  },
+  "firstWithoutSupplementaryOxygen": {
+   "date": "1950-06-03",
+   "season": "spring",
+   "team": "French expedition (France)",
+   "people": [
+    {
+     "name": "Maurice Herzog",
+     "nationalityAsGiven": "France"
+    },
+    {
+     "name": "Louis Lachenal",
+     "nationalityAsGiven": "France"
+    }
+   ],
+   "leader": "Maurice Herzog",
+   "style": "the first ascent itself was made without supplementary oxygen",
+   "sourceUrl": "https://explorersweb.com/the-75th-anniversary-of-the-first-ascent-of-an-8000m-peak-annapurna-i/",
+   "quote": "Herzog and Lachenal topped out on 8,091m Annapurna I, the 10th highest peak in the world, via the North Face and without supplemental oxygen.",
+   "corroboration": [
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Maurice Herzog 1950 Spr Jun 03 France",
+     "supports": "Maurice Herzog listed as a summiter of Annapurna I (main summit) on 1950-06-03"
+    },
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Louis Lachenal 1950 Spr Jun 03 France",
+     "supports": "Louis Lachenal listed as a summiter of Annapurna I (main summit) on 1950-06-03"
+    }
+   ]
+  },
+  "firstSolo": null,
+  "firstByAWoman": {
+   "date": "1978-10-15",
+   "season": "autumn",
+   "team": "American Women's Himalayan Expedition (USA, Czechoslovakia, UK)",
+   "people": [
+    {
+     "name": "Vera Komarkova",
+     "nationalityAsGiven": "Czechoslovakia"
+    },
+    {
+     "name": "Irene Miller",
+     "nationalityAsGiven": "USA"
+    }
+   ],
+   "leader": "Arlene Blum",
+   "style": "North Face, Dutch Rib; oxygen used by both women (HDB ascent list: Oxy \"Y\"); they summited with two Sherpas of the expedition (named in the Dutch Rib route entry sources and in Wikipedia)",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Annapurna",
+   "quote": "Komarkova and Miller were the first women ever to reach the summit of the mountain.",
+   "corroboration": [
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Vera Komarkova 1978 Aut Oct 15 15:29 Czechoslovakia",
+     "supports": "Vera Komarkova listed as a summiter of Annapurna I (main summit) on 1978-10-15"
+    },
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Irene Miller 1978 Aut Oct 15 15:29 USA",
+     "supports": "Irene Miller listed as a summiter of Annapurna I (main summit) on 1978-10-15"
+    }
+   ]
+  },
+  "firstSkiOrSnowboardDescent": {
+   "date": "1995-04-29",
+   "season": "spring",
+   "team": "Annapurna I expedition (Slovenia, Croatia, Mexico)",
+   "people": [
+    {
+     "name": "Davorin (Davo) Karnicar",
+     "nationalityAsGiven": "Slovenia"
+    },
+    {
+     "name": "Andre (Drejc) Karnicar",
+     "nationalityAsGiven": "Slovenia"
+    }
+   ],
+   "leader": "Tone Skarja",
+   "style": "ski descent of the ascent route (North Face, French route) from just below the top to about 4200m; no oxygen",
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-951-01",
+   "quote": "Slovenes, very expert started from 2m below top, descended by ski down couloir to west of rock section just east of West Face.",
+   "corroboration": [
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Davorin (Davo) Karnicar 1995 Spr Apr 29 Slovenia",
+     "supports": "Davorin (Davo) Karnicar listed as a summiter of Annapurna I (main summit) on 1995-04-29"
+    },
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Andre (Drejc) Karnicar 1995 Spr Apr 29 Slovenia",
+     "supports": "Andre (Drejc) Karnicar listed as a summiter of Annapurna I (main summit) on 1995-04-29"
+    },
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-951-01",
+     "quote": "brothers put their skis on and then made the first ski descent from the summit of Annapurna I",
+     "supports": "the expedition's own report in the HDB record calls it the first ski descent from the summit"
+    }
+   ]
+  },
+  "otherFirsts": [
+   {
+    "what": "Second ascent of the mountain (British Army expedition, north face, with oxygen)",
+    "date": "1970-05-20",
+    "season": "spring",
+    "team": "British Army Mt. Association (UK, Nepal)",
+    "people": [
+     {
+      "name": "Henry Day",
+      "nationalityAsGiven": "UK"
+     },
+     {
+      "name": "Gerry Owens",
+      "nationalityAsGiven": "UK"
+     }
+    ],
+    "leader": "Bruce Niven",
+    "style": "oxygen used climbing and sleeping",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Annapurna",
+    "quote": "They were, however, beaten to the second ascent of Annapurna by a matter of days by a British Army expedition whose climbing team was led by then-Captain Henry Day.",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 M. W. Henry Day 1970 Spr May 20 11:00 UK",
+      "supports": "Henry Day listed as a summiter of Annapurna I (main summit) on 1970-05-20"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Gerald F. (Gerry) Owens 1970 Spr May 20 11:00 UK",
+      "supports": "Gerry Owens listed as a summiter of Annapurna I (main summit) on 1970-05-20"
+     }
+    ]
+   },
+   {
+    "what": "First ascent of the South Face",
+    "date": "1970-05-27",
+    "season": "spring",
+    "team": "British Annapurna South Face expedition (UK, W Germany, USA; Mt. Everest Foundation)",
+    "people": [
+     {
+      "name": "Don Whillans",
+      "nationalityAsGiven": "UK"
+     },
+     {
+      "name": "Dougal Haston",
+      "nationalityAsGiven": "UK"
+     }
+    ],
+    "leader": "Chris Bonington",
+    "style": "siege style with fixed ropes; the summit pair climbed without supplementary oxygen",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1970 Spr Nepal UK, W Germany, USA Chris Bonington S Face Success 2 1 ANN1-701-01",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Donald Desbrow (Don) Whillans 1970 Spr May 27 14:30 UK",
+      "supports": "Don Whillans listed as a summiter of Annapurna I (main summit) on 1970-05-27"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Dougal Haston 1970 Spr May 27 14:30 UK",
+      "supports": "Dougal Haston listed as a summiter of Annapurna I (main summit) on 1970-05-27"
+     }
+    ]
+   },
+   {
+    "what": "First ascent of the Dutch Rib (HDB, 8000ers.com). Also the first autumn (post-monsoon) ascent and the first ascent by a Nepali climber: these two are derived from the order of the HDB ascent list, not stated by a source",
+    "date": "1977-10-13",
+    "season": "autumn",
+    "team": "Dutch Annapurna Expedition 1977 (Netherlands)",
+    "people": [
+     {
+      "name": "Mathieu van Rijswick",
+      "nationalityAsGiven": "Netherlands"
+     },
+     {
+      "name": "Sonam Wolang Sherpa",
+      "nationalityAsGiven": "Nepal"
+     }
+    ],
+    "leader": "Alexander Verrijn Stuart",
+    "style": "oxygen used for climbing and sleeping",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1977 Aut Nepal Netherlands Alexander Verrijn Stuart N Face (Dutch Rib) Success 2 ANN1-773-01",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Mathieu H. J. Van Rijswick 1977 Aut Oct 13 14:15 Netherlands",
+      "supports": "Mathieu van Rijswick listed as a summiter of Annapurna I (main summit) on 1977-10-13"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Sonam Wolang Sherpa",
+      "supports": "Sonam Wolang Sherpa is listed in the HDB Peak Ascents Report for ANN1 with the date 1977-10-13 (row quoted up to the name only)"
+     }
+    ]
+   },
+   {
+    "what": "First ski descent attempt (the skier died on the descent at 6600m on 1 May). HDB records disagree on the start point: the 1995 record says about 200m below the top, the 1979 record says he began skiing from the summit",
+    "date": "1979-04-30",
+    "season": "spring",
+    "team": "Annapurna Premier 8000 a Ski (France)",
+    "people": [
+     {
+      "name": "Yves Morin",
+      "nationalityAsGiven": "France"
+     }
+    ],
+    "leader": "Jean-Louis Georges",
+    "style": "oxygen taken but not used; skis used on most sections",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-951-01",
+    "quote": "In 1979 French skier started not from summit but 200m below it, below rock section.",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-791-02",
+      "quote": "Morin immediately began skiing down from summit to C6.",
+      "supports": "the 1979 record: skiing began from the summit"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-791-02",
+      "quote": "Morin died 1 May at fixed rope 6600m",
+      "supports": "date and place of death"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Yves Morin 1979 Spr Apr 30 17:00 France",
+      "supports": "Yves Morin listed as a summiter of Annapurna I (main summit) on 1979-04-30"
+     }
+    ]
+   },
+   {
+    "what": "First ascent of the East Ridge and first traverse of the mountain",
+    "date": "1984-10-24",
+    "season": "autumn",
+    "team": "Swiss Annapurna Expedition (to E Ridge of Annapurna I) (Switzerland)",
+    "people": [
+     {
+      "name": "Erhard Loretan",
+      "nationalityAsGiven": "Switzerland"
+     },
+     {
+      "name": "Norbert Joos",
+      "nationalityAsGiven": "Switzerland"
+     }
+    ],
+    "leader": "Frank Tschirky",
+    "style": "alpine style above the last camp, no oxygen, no sherpas; traverse (up the East Ridge over the East and Central summits, down the North Face)",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-843-02",
+    "quote": "New route and 1st traverse: \"very great feat for us without oxygen, without Sherpas, in alpine-style\" says Loretan.",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Erhard Loretan 1984 Aut Oct 24 13:30 Switzerland",
+      "supports": "Erhard Loretan listed as a summiter of Annapurna I (main summit) on 1984-10-24"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Norbert Joos 1984 Aut Oct 24 13:30 Switzerland",
+      "supports": "Norbert Joos listed as a summiter of Annapurna I (main summit) on 1984-10-24"
+     }
+    ]
+   },
+   {
+    "what": "First ascent of the Northwest Face",
+    "date": "1985-04-24",
+    "season": "spring",
+    "team": "Messner Annapurna Expedition 1985 (Italy, Austria)",
+    "people": [
+     {
+      "name": "Reinhold Messner",
+      "nationalityAsGiven": "Italy"
+     },
+     {
+      "name": "Hans Kammerlander",
+      "nationalityAsGiven": "Italy"
+     }
+    ],
+    "leader": "Reinhold Messner",
+    "style": "no oxygen; fixed ropes on the first part of the wall, alpine style from about 6000m",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-851-01",
+    "quote": "Hans Kammerlander and I climbed up to the summit of Annapurna I on a totally new route:",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Reinhold Messner 1985 Spr Apr 24 Italy",
+      "supports": "Reinhold Messner listed as a summiter of Annapurna I (main summit) on 1985-04-24"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Johann (Hans) Kammerlander 1985 Spr Apr 24 Italy",
+      "supports": "Hans Kammerlander listed as a summiter of Annapurna I (main summit) on 1985-04-24"
+     }
+    ]
+   },
+   {
+    "what": "First winter ascent of the South Face (second winter ascent of the mountain)",
+    "date": "1987-12-20",
+    "season": "winter",
+    "team": "Gunma Mtng Federation Annapurna I S Face Expedition (Japan)",
+    "people": [
+     {
+      "name": "Noboru Yamada",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Toshiyuki Kobayashi",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Yasuhira Saito",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Teruo Saegusa",
+      "nationalityAsGiven": "Japan"
+     }
+    ],
+    "leader": "Kuniaki Yagihara",
+    "style": "no oxygen; two summiters died in falls on the descent",
+    "sourceUrl": "https://explorersweb.com/the-winter-climbing-history-of-annapurna-i/",
+    "quote": "On December 20, Toshiyuki Kobayashi, Teruo Saegusa, Yasuhira Saito, and Noboru Yamada topped out at 3:15 pm.",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Noboru Yamada 1987 Win Dec 20 15:15 Japan",
+      "supports": "Noboru Yamada listed as a summiter of Annapurna I (main summit) on 1987-12-20"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Toshiyuki Kobayashi 1987 Win Dec 20 15:15 Japan",
+      "supports": "Toshiyuki Kobayashi listed as a summiter of Annapurna I (main summit) on 1987-12-20"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Yasuhira Saito 1987 Win Dec 20 15:15 Japan",
+      "supports": "Yasuhira Saito listed as a summiter of Annapurna I (main summit) on 1987-12-20"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Teruo Saegusa 1987 Win Dec 20 15:15 Japan",
+      "supports": "Teruo Saegusa listed as a summiter of Annapurna I (main summit) on 1987-12-20"
+     }
+    ]
+   },
+   {
+    "what": "First woman the Himalayan Database lists as summiting without oxygen (derived from the HDB women-only ascent list)",
+    "date": "1991-10-22",
+    "season": "autumn",
+    "team": "Polish International Annapurna Expedition (Poland, Belgium, Germany, Portugal, UK)",
+    "people": [
+     {
+      "name": "Wanda Rutkiewicz",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Krzysztof Wielicki",
+    "style": "South Face; no oxygen (the Oxy column of the same HDB row reads \"No\"; the expedition record ANN1-913-05 has oxygen \"Not Used\")",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+    "quote": "ANN1 Wanda Rutkiewicz 1991 Aut Oct 22 Poland",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Wanda Rutkiewicz 1991 Aut Oct 22 Poland",
+      "supports": "Wanda Rutkiewicz listed as a summiter of Annapurna I (main summit) on 1991-10-22"
+     }
+    ]
+   },
+   {
+    "what": "Fast ascent noted by the Himalayan Database as \"Fastest ascent of Annapurna?\": alone from a tent at 5800m to the summit in 17 hours",
+    "date": "1996-05-15",
+    "season": "spring",
+    "team": "Swiss Dhaulagiri-Annapurna Expedition (Switzerland)",
+    "people": [
+     {
+      "name": "Andre Georges",
+      "nationalityAsGiven": "Switzerland"
+     }
+    ],
+    "leader": "Andre Georges",
+    "style": "alone above 5800m, no oxygen, North Face (German 1980 line)",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-961-03",
+    "quote": "17 hours to ascend 2300m to top and 7 hours down to tent.",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Andre Georges 1996 Spr May 15 10:00 Switzerland",
+      "supports": "Andre Georges listed as a summiter of Annapurna I (main summit) on 1996-05-15"
+     }
+    ]
+   },
+   {
+    "what": "First ascent of the Northwest Ridge",
+    "date": "1996-10-20",
+    "season": "autumn",
+    "team": "Gdansk Himalaya Expedition Annapurna 1996 (Poland, Ukraine, USA)",
+    "people": [
+     {
+      "name": "Andrzej Marciniak",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Vladislav Terzyul",
+      "nationalityAsGiven": "Ukraine"
+     }
+    ],
+    "leader": "Michal Kochanczyk",
+    "style": "no oxygen; fixed rope mostly from C3 to C5 and higher",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1996 Aut Nepal Poland, Ukraine, USA Michal Kochanczyk NW Ridge Success 2 ANN1-963-04",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Andrzej Marciniak 1996 Aut Oct 20 15:00 Poland",
+      "supports": "Andrzej Marciniak listed as a summiter of Annapurna I (main summit) on 1996-10-20"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Vladislav Terzyul 1996 Aut Oct 20 15:00 Ukraine",
+      "supports": "Vladislav Terzyul listed as a summiter of Annapurna I (main summit) on 1996-10-20"
+     }
+    ]
+   }
+  ],
+  "firstSoloDisputedClaim": {
+   "date": "2013-10-09",
+   "season": "autumn",
+   "team": "Annapurna South Face Expedition 2013 (Switzerland, USA)",
+   "people": [
+    {
+     "name": "Ueli Steck",
+     "nationalityAsGiven": "Switzerland"
+    }
+   ],
+   "leader": "Ueli Steck",
+   "style": "solo, no oxygen, South Face; DISPUTED: the Himalayan Database marks the ascent \"Success Disputed or Unverified\" (no summit photograph)",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Ueli_Steck",
+   "quote": "Steck's feat was the first solo ascent of Annapurna, which won him his second Piolet d'Or.",
+   "disputed": true,
+   "what": "DISPUTED / UNVERIFIED claim: solo ascent of the South Face, 8-9 October 2013 (no summit photograph). Listed by the Himalayan Database as \"Success Disputed or Unverified\"; described by Wikipedia as the first solo ascent of Annapurna. Not resolved here: see disputes.",
+   "corroboration": [
+    {
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+     "quote": "ANN1 Ueli Steck 2013 Aut Oct 09 01:00 Switzerland",
+     "supports": "Ueli Steck listed as a summiter of Annapurna I (main summit) on 2013-10-09"
+    }
+   ]
+  },
+  "firstSoloNote": "No undisputed first solo ascent of the main summit was found in the fetched sources. The only claim found (October 2013, South Face) is recorded by the Himalayan Database as \"Success Disputed or Unverified\" and is held in firstSoloDisputedClaim and in disputes; a 1990 solo claim is recorded by the Himalayan Database as \"Claim Unrecognized\". The 2007 solo on the South Face ended on the East summit."
+ },
+ "routes": [
+  {
+   "id": "north-face-french-route",
+   "name": "North Face: French route (1950)",
+   "alsoKnownAs": [
+    "N Face (French Route) (8000ers.com route 1 a)",
+    "N Face (French rte) (HDB)",
+    "NW Spur (to 6000m) / N Face (HDB, 1950)",
+    "original French route",
+    "French couloir (upper exit)"
+   ],
+   "side": "North face above the North Annapurna Glacier (Miristi Khola side), Nepal",
+   "isNormalRoute": true,
+   "matchesProjectRouteId": "annapurna-north-face",
+   "description": "From base camp at about 4,000m the line goes to Camp 1 (5,000m), across a crevassed plateau to Camp 2 (5,700m) at the foot of the face, then through seracs below the \"Sickle\" ice barrier to Camp 3 and Camp 4 (about 7,000m). The section between Camp 2 and Camp 3 is the crux and the main avalanche and serac-fall zone. High on the face the original French line traverses to about 7,800m and takes the French couloir, which is more technical and exposed than the German finish.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1950-06-03",
+    "season": "spring",
+    "team": "French expedition (France)",
+    "people": [
+     {
+      "name": "Maurice Herzog",
+      "nationalityAsGiven": "France"
+     },
+     {
+      "name": "Louis Lachenal",
+      "nationalityAsGiven": "France"
+     }
+    ],
+    "leader": "Maurice Herzog",
+    "style": "no supplementary oxygen (HDB: Oxygen \"Not Used\"); siege style with camps to 7500m",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1950 Spr Nepal France Maurice Herzog NW Spur (to 6000m) / N Face Success 2 ANN1-501-01",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Maurice Herzog 1950 Spr Jun 03 France",
+      "supports": "Maurice Herzog listed as a summiter of Annapurna I (main summit) on 1950-06-03"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Louis Lachenal 1950 Spr Jun 03 France",
+      "supports": "Louis Lachenal listed as a summiter of Annapurna I (main summit) on 1950-06-03"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "1 a 03. 06. 1950 N Face (French Route) 45 41 8091 HERZOG Maurice x F",
+      "supports": "second source for date and route"
+     }
+    ]
+   },
+   "firstWinterAscent": {
+    "date": "1987-02-03",
+    "season": "winter",
+    "team": "Polish Winter Annapurna Expedition (Poland, Italy)",
+    "people": [
+     {
+      "name": "Jerzy Kukuczka",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Artur Hajzer",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Jerzy Kukuczka",
+    "style": "no supplementary oxygen, no sherpas; North Face, French route (HDB lists the season as \"1986 Win\")",
+    "sourceUrl": "https://explorersweb.com/the-winter-climbing-history-of-annapurna-i/",
+    "quote": "On Feb. 3, 1987, Artur Hajzer and Jerzy Kukuczka, also from Poland, summited 8,091m Annapurna I at this time of year for the first time.",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Jerzy Kukuczka 1986 Win Feb 03 16:00 Poland",
+      "supports": "Jerzy Kukuczka listed as a summiter of Annapurna I (main summit) on 1987-02-03"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Artur Henryk Hajzer 1986 Win Feb 03 16:00 Poland",
+      "supports": "Artur Hajzer listed as a summiter of Annapurna I (main summit) on 1987-02-03"
+     }
+    ]
+   },
+   "otherSeasonFirsts": [
+    {
+     "date": "1986-09-21",
+     "season": "autumn",
+     "team": "Italian Annapurna I Expedition (Italy)",
+     "people": [
+      {
+       "name": "Sergio Martini",
+       "nationalityAsGiven": "Italy"
+      },
+      {
+       "name": "Fausto De Stefani",
+       "nationalityAsGiven": "Italy"
+      },
+      {
+       "name": "Almo Giambisi",
+       "nationalityAsGiven": "Italy"
+      }
+     ],
+     "leader": "Sergio Martini",
+     "style": "no oxygen; first autumn success that HDB attributes to the French route (earlier autumn ascents were by the Dutch Rib, South Face and East Ridge)",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1986 Aut Nepal Italy Sergio Martini N Face (French rte) Success 3 ANN1-863-01",
+     "corroboration": [
+      {
+       "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+       "quote": "ANN1 Sergio Martini 1986 Aut Sep 21 13:45 Italy",
+       "supports": "Sergio Martini listed as a summiter of Annapurna I (main summit) on 1986-09-21"
+      },
+      {
+       "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+       "quote": "ANN1 Fausto De Stefani 1986 Aut Sep 21 13:45 Italy",
+       "supports": "Fausto De Stefani listed as a summiter of Annapurna I (main summit) on 1986-09-21"
+      },
+      {
+       "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+       "quote": "ANN1 Almo Giambisi 1986 Aut Sep 21 13:45 Italy",
+       "supports": "Almo Giambisi listed as a summiter of Annapurna I (main summit) on 1986-09-21"
+      }
+     ]
+    }
+   ],
+   "repeats": "8000ers.com counts 45 ascents (41 without oxygen) on \"N Face (French Route)\" in its route table (file dated 15 Jan 2010). Its summit study counts 239 of 298 ascents to spring 2019 \"by the north face\" (all north-face lines together). The Himalayan Database lists 613 ascents of Annapurna I to spring 2026, almost all recent ones recorded simply as \"N Face\".",
+   "status": "climbed",
+   "notable": [
+    "First ascent of any 8000m peak (1950).",
+    "Second ascent of the mountain, 1970-05-20: Henry Day and Gerry Owens (UK), British Army expedition, with oxygen (HDB ANN1-701-02).",
+    "First winter ascent of the mountain, 1987-02-03 (Kukuczka, Hajzer).",
+    "First complete ski descent, 1995-04-29 (Karnicar brothers); partial ski descent 1979 (Yves Morin, who died on the descent at 6600m).",
+    "8000ers.com fatalities table (to 2009) attributes 13 deaths to \"N Face (French fa route)\", including five in two avalanches on 1973-05-18.",
+    "HDB 1995: the expedition found the Dutch Rib \"not possible\" that year and reported avalanches from the seracs below C2 and between C2 and C3."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "1 a 03. 06. 1950 N Face (French Route) 45 41 8091 HERZOG Maurice x F"
+    },
+    {
+     "url": "https://explorersweb.com/annapurna-a-climbers-guide/",
+     "quote": "Undoubtedly, the section between Camp 2 and Camp 3 is the crux of the climb."
+    },
+    {
+     "url": "https://explorersweb.com/annapurna-a-climbers-guide/",
+     "quote": "If you take the original French route, you need to traverse horizontally to 7,800m, to get to the upper sections of the original route. At first, it is okay, but on the upper slopes, the climb gets rather technical and exposed."
+    },
+    {
+     "url": "https://explorersweb.com/how-annapurna-was-tamed-and-lost-the-most-dangerous-record/",
+     "quote": "The normal route involves a serious risk of avalanches, especially between Camp 2 and Camp 3. There, pieces of serac fall from the notorious ice barrier on the upper sections of the mountain."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+     "quote": "For climbers using the normal route, the safest way to reach the top remains to take the french couloir, then exiting left atop of it."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-864-02",
+     "quote": "30th traversed into couloir on very dangerous difficult hard ice with snow avalanche carrying stones and ice down couloirs and biv at 6500m near couloir"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-951-01",
+     "quote": "Dutch Rib not possible approach, very dangerous (ice avalanches) and upper part all broken with over hanging serac preventing passage to face."
+    }
+   ]
+  },
+  {
+   "id": "north-face-dutch-rib",
+   "name": "North Face: Dutch Rib (1977)",
+   "alsoKnownAs": [
+    "N Face (Dutch Rib) (8000ers.com route 1 b; HDB)",
+    "Dutch route",
+    "Dutch-USA women route (HDB 1979 note)"
+   ],
+   "side": "North face, Nepal: a rib on the face left of the French line, reaching the upper slopes above the Sickle",
+   "isNormalRoute": true,
+   "matchesProjectRouteId": "annapurna-north-face",
+   "description": "A knife-edged ice rib used to pass the avalanche-swept Sickle area of the north face between Camp 2 and Camp 3, rejoining the upper snow slopes. The 1977 team called the Sickle area extremely dangerous because of avalanches; the 1979 Japanese team called C2 to C3, with the knife-ridge near C3, the difficult part. Parties in 1995 and 1999 judged the rib more dangerous than the other north-side lines because of a serac above it.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1977-10-13",
+    "season": "autumn",
+    "team": "Dutch Annapurna Expedition 1977 (Netherlands)",
+    "people": [
+     {
+      "name": "Mathieu van Rijswick",
+      "nationalityAsGiven": "Netherlands"
+     },
+     {
+      "name": "Sonam Wolang Sherpa",
+      "nationalityAsGiven": "Nepal"
+     }
+    ],
+    "leader": "Alexander Verrijn Stuart",
+    "style": "oxygen used for climbing and sleeping",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1977 Aut Nepal Netherlands Alexander Verrijn Stuart N Face (Dutch Rib) Success 2 ANN1-773-01",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Mathieu H. J. Van Rijswick 1977 Aut Oct 13 14:15 Netherlands",
+      "supports": "Mathieu van Rijswick listed as a summiter of Annapurna I (main summit) on 1977-10-13"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Sonam Wolang Sherpa",
+      "supports": "Sonam Wolang Sherpa is listed in the HDB Peak Ascents Report for ANN1 with the date 1977-10-13 (row quoted up to the name only)"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "1 b 13. 10. 1977 N Face (Dutch Rib) 19 8091 VAN RIJSWICK Mathieu NL",
+      "supports": "second source for date and route"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "1979-05-08",
+     "season": "spring",
+     "team": "Shizuoka Himalayan Expedition 1979 (Japan)",
+     "people": [
+      {
+       "name": "Seizo Tanaka",
+       "nationalityAsGiven": "Japan"
+      },
+      {
+       "name": "Pema Sherpa",
+       "nationalityAsGiven": "Nepal"
+      }
+     ],
+     "leader": "Hironobu Yagi",
+     "style": "oxygen for sleeping at C5 only, not for climbing (HDB)",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1979 Spr Nepal Japan Hironobu Yagi N Face (Dutch Rib) Success 2 ANN1-791-01",
+     "corroboration": [
+      {
+       "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+       "quote": "ANN1 Seizo Tanaka 1979 Spr May 08 12:05 Japan",
+       "supports": "Seizo Tanaka listed as a summiter of Annapurna I (main summit) on 1979-05-08"
+      },
+      {
+       "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+       "quote": "ANN1 Pema Sherpa",
+       "supports": "Pema Sherpa is listed in the HDB Peak Ascents Report for ANN1 with the date 1979-05-08 (row quoted up to the name only)"
+      }
+     ]
+    },
+    {
+     "date": "1984-12-07",
+     "season": "winter",
+     "team": "1984-85 Korean Annapurna I Winter Expedition (S Korea)",
+     "people": [
+      {
+       "name": "Kim Young-Ja",
+       "nationalityAsGiven": "S Korea"
+      },
+      {
+       "name": "Ang Temba Sherpa",
+       "nationalityAsGiven": "Nepal"
+      },
+      {
+       "name": "Dorje Sherpa",
+       "nationalityAsGiven": "Nepal"
+      },
+      {
+       "name": "Keepa Sherpa",
+       "nationalityAsGiven": "Nepal"
+      },
+      {
+       "name": "Pasang Norbu Sherpa",
+       "nationalityAsGiven": "Nepal"
+      }
+     ],
+     "leader": "Ahn Chang-Yeul",
+     "style": "oxygen used; reached the CENTRAL summit (8051m in HDB) by the Dutch Rib. The claim to the main summit is recorded by HDB as \"Claim Unrecognized\" (see disputes). Two of the Sherpas died in a fall on the descent.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1984 Win Nepal S Korea Ahn Chang-Yeul N Face (Dutch Rib) Success 5 2 ANNM-844-01",
+     "what": "Winter ascent of the Dutch Rib to the CENTRAL summit only (not an ascent of the main summit; the main-summit claim is recorded by HDB as \"Claim Unrecognized\")",
+     "summitReached": "central",
+     "corroboration": [
+      {
+       "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+       "quote": "1 b 07. 12. 1984 N Face (Dutch Rib) 5 4 8051 ANG TEMBA I x NEP",
+       "supports": "8000ers.com Central-Peak table: date, route, first of five names"
+      },
+      {
+       "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+       "quote": "8051 DORJE a x NEP"
+      },
+      {
+       "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+       "quote": "8051 KIM Young-Ja SK f"
+      },
+      {
+       "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+       "quote": "8051 KIPA a x NEP †"
+      },
+      {
+       "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+       "quote": "8051 PASANG NORBU a x NEP †"
+      }
+     ]
+    }
+   ],
+   "repeats": "8000ers.com counts 19 ascents (13 without oxygen) on \"N Face (Dutch Rib)\" (file dated 15 Jan 2010). HDB successes labelled Dutch Rib: 1977, 1978, 1979, 1980 (two summit days, seven summiters), 1988, 1991 and the 2019 Seven Summit Treks expedition (30 summiters).",
+   "status": "climbed",
+   "notable": [
+    "1978-10-15: first ascent by women and first American ascent (American Women's Himalayan Expedition).",
+    "Deaths on this line per HDB and 8000ers.com: 2 in a fall on 1978-10-17, 3 in an avalanche on 1979-09-19, 2 on 1982-10-18, 3 on 1983-09-24, 6 on 1991-09-19.",
+    "The 1984 Swiss East Ridge party descended the north face by this line (HDB: \"Glacier Dome-E Ridge up; N Face (Dutch Rib) down\")."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "1 b 13. 10. 1977 N Face (Dutch Rib) 19 8091 VAN RIJSWICK Mathieu NL"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-773-01",
+     "quote": "Sickle area extremely dangerous because of avalanches. Went up one of ribs as knife-edge ridge."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-791-01",
+     "quote": "Difficult part is C2 to C3 with knife-ridge near C3 and steep and avalanches."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-991-01",
+     "quote": "Did not climb Dutch Rib because even more dangerous than other route on north side; serac above rib avalanching often."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1991 Aut Nepal S Korea Ko Yong-Chul N Face (Dutch Rib) Accident 6 ANN1-913-01"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "2019 Spr Nepal France, China, Italy, Japan, Malaysia, Norway, Russia, S Korea, Serbia, Switzerland, Turkey, UK, USA Michel Baronian N Face (Dutch Rib) Success 30 1 ANN1-191-01"
+    }
+   ]
+  },
+  {
+   "id": "north-face-german-route",
+   "name": "North Face: German route (1980), east of the Dutch Rib",
+   "alsoKnownAs": [
+    "N Ridge - N Face (German entry to C Peak) (8000ers.com route 1 c)",
+    "N Face (E of Dutch Rib) (HDB)",
+    "N Face (German rte E) (HDB)",
+    "1980 German rte, left of the rib (HDB)",
+    "German route"
+   ],
+   "side": "North face, Nepal: left (east) of the Dutch Rib, finishing at the col between the main and Central summits",
+   "isNormalRoute": true,
+   "matchesProjectRouteId": "annapurna-north-face",
+   "description": "From the plateau below the Sickle the line reaches the bergschrund at the base of the wall and climbs up and left onto a spur out of reach of the powder avalanches, with 45 to 55 degree ramps and short 70 degree sections to Camp 3. Above Camp 4 it follows a 40 to 45 degree slope to the col between the main summit and the next summit to the east, then the summit ridge: less technical than the French finish but longer. The approach across the plateau is exposed to serac fall from the Sickle.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1987-10-08",
+    "season": "autumn",
+    "team": "Tarragona to 8,000 Metres Annapurna I (Spain)",
+    "people": [
+     {
+      "name": "Josep Maria Maixe",
+      "nationalityAsGiven": "Spain"
+     },
+     {
+      "name": "Rafael Lopez",
+      "nationalityAsGiven": "Spain"
+     }
+    ],
+    "leader": "Josep Maria Maixe",
+    "style": "no oxygen; first ascent to the MAIN summit by the 1980 German line (the line itself was first climbed to the Central summit on 1980-10-03)",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+    "quote": "1 c 08. 10. 1987 N Ridge - N Face (German entry to C Peak) 34 33 8091 LÓPEZ Rafel x E",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Josep Maria Maixe Pasano 1987 Aut Oct 08 Spain",
+      "supports": "Josep Maria Maixe listed as a summiter of Annapurna I (main summit) on 1987-10-08"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Rafael Lopez Monne 1987 Aut Oct 08 Spain",
+      "supports": "Rafael Lopez listed as a summiter of Annapurna I (main summit) on 1987-10-08"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-873-01",
+      "quote": "Climbed German 1980 route and kept under central summit.",
+      "supports": "HDB: the 1987 party used the 1980 German line"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "1996-05-03",
+     "season": "spring",
+     "team": "Korean Dhaulagiri and Annapurna Expedition (S Korea)",
+     "people": [
+      {
+       "name": "Kim Hun-Sang",
+       "nationalityAsGiven": "S Korea"
+      },
+      {
+       "name": "Park Young-Seok",
+       "nationalityAsGiven": "S Korea"
+      },
+      {
+       "name": "Gyalzen Sherpa",
+       "nationalityAsGiven": "Nepal"
+      },
+      {
+       "name": "Kaji Sherpa",
+       "nationalityAsGiven": "Nepal"
+      }
+     ],
+     "leader": "Sung Soon-Je",
+     "style": "no oxygen; first spring success that HDB attributes to this line (earlier spring ascents are listed only as \"N Face\")",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1996 Spr Nepal S Korea Sung Soon-Je N Face (E of Dutch Rib) Success 4 ANN1-961-02",
+     "corroboration": [
+      {
+       "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+       "quote": "ANN1 Hun-Sang Kim 1996 Spr May 03 13:10 S Korea",
+       "supports": "Kim Hun-Sang listed as a summiter of Annapurna I (main summit) on 1996-05-03"
+      },
+      {
+       "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+       "quote": "ANN1 Young-Seok Park 1996 Spr May 03 13:10 S Korea",
+       "supports": "Park Young-Seok listed as a summiter of Annapurna I (main summit) on 1996-05-03"
+      },
+      {
+       "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+       "quote": "ANN1 Gyalzen Sherpa",
+       "supports": "Gyalzen Sherpa is listed in the HDB Peak Ascents Report for ANN1 with the date 1996-05-03 (row quoted up to the name only)"
+      },
+      {
+       "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+       "quote": "ANN1 Kaji",
+       "supports": "Kaji Sherpa is listed in the HDB Peak Ascents Report for ANN1 with the date 1996-05-03 (row quoted up to the name only)"
+      }
+     ]
+    }
+   ],
+   "repeats": "8000ers.com counts 34 ascents (33 without oxygen) by \"N Ridge - N Face (German entry to C Peak)\" (file dated 15 Jan 2010), second only to the French route. ExplorersWeb (2022, 2024) describes the French and German routes as the two usual lines on the north side.",
+   "status": "climbed",
+   "notable": [
+    "Line opened on 1980-10-03 to the Central summit only: Udo Boening, Ludwig Greissl and Heinz Oberrauch (W Germany); one member died in a fall from C5 on the descent (HDB ANNM-803-01).",
+    "1987-10-11: three more summiters by \"N Face (E of Dutch Rib)\" in a push with five bivouacs (Valencia expedition, HDB ANN1-873-02).",
+    "1996-05-15: Andre Georges (Switzerland) climbed alone from a tent at 5800m to the summit in 17 hours by this line; HDB notes \"Fastest ascent of Annapurna?\".",
+    "2004-05-28: Boris Korshunov (Russia) reached the Central summit by mistake while four team-mates reached the main summit (HDB ANN1-041-02; 8000ers.com \"N Face (variation)\").",
+    "2010-04-27: a Spanish team on this line lost one member, who collapsed at about 7600m on the descent; three others were lifted from Camp 4 by helicopter longline on 29 April.",
+    "HDB 1996 record ANN1-961-02 gives the high point as 8051m although the expedition is listed as a success on Annapurna I; not resolved here."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "1 a 03. 10. 1980 N Ridge - N Face 3 3 8051 BÖNNING Udo x GER"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-873-01",
+     "quote": "Climbed German 1980 route and kept under central summit. New variation of routes on face; not exactly to French route high on mountain."
+    },
+    {
+     "url": "https://explorersweb.com/annapurna-a-climbers-guide/",
+     "quote": "Arriving at the bergschrund at the base of the wall, the route climbs up and left, atop a spur. This gets climbers out of the reach of the powder snow avalanches."
+    },
+    {
+     "url": "https://explorersweb.com/annapurna-a-climbers-guide/",
+     "quote": "“There are 45-55º steep ramps, with some short sections of 70º,” says Oiarzabal."
+    },
+    {
+     "url": "https://explorersweb.com/annapurna-a-climbers-guide/",
+     "quote": "Or, you can follow the German route to the col, between the main summit and the eastern summit, then take the summit ridge to the main summit. This is less technical but longer."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-961-03",
+     "quote": "Went up N Face via route of Koreans this spring, essentially German's 1980 route for middle summit."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-101-04",
+     "quote": "The team climbed the North Face to the east (left) of the Dutch Rib by the route fixed by other Spaniards led by Edurne Pasaban."
+    }
+   ]
+  },
+  {
+   "id": "north-ridge-of-east-summit-spanish-1974",
+   "name": "North Ridge of the East summit (Spanish 1974 route) and North Face",
+   "alsoKnownAs": [
+    "N Ridge (8000ers.com East-Peak route 1; HDB ANNE-741-01)",
+    "74 Span route (HDB)",
+    "N Face via ridge E of Dutch Rib (74 Span rte) (HDB 2002)",
+    "NE Buttress / N Buttress (HDB labels on later north-side expeditions; equivalence not confirmed)"
+   ],
+   "side": "North side, Nepal: the rock ridge descending north from Annapurna East, far left of the Dutch Rib",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The 1974 Spanish team followed the French route to about Camp 2, then went further left to reach a rock ridge, the north ridge of Annapurna East, and climbed it to the East summit; they made no attempt on the main summit. In 2002 an Indian Army team and Alan Hinkes used the start of this line and continued across the north face to the main summit.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1974-04-29",
+    "season": "spring",
+    "team": "Spanish Annapurna Expedition (Spain)",
+    "people": [
+     {
+      "name": "Josep Manuel Anglada",
+      "nationalityAsGiven": "Spain"
+     },
+     {
+      "name": "Emilio Civis",
+      "nationalityAsGiven": "Spain"
+     },
+     {
+      "name": "Jordi Pons",
+      "nationalityAsGiven": "Spain"
+     }
+    ],
+    "leader": "Jose Manuel Anglada Nieto",
+    "style": "oxygen taken but not used; ascent to the EAST summit only (8026m in HDB; 7986m in the 8000ers.com summit study)",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1974 Spr Nepal Spain Jose Manuel Anglada Nieto N Ridge Success 3 ANNE-741-01",
+    "summitReached": "east",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "1 29. 04. 1974 N Ridge 3 3 8013 ANGLADA Josep Manuel x E",
+      "supports": "8000ers.com East-Peak table: date, route, first name"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "8013 CIVIS Emilion (Emili) x E"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "8013 PONS Jordi x E"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNE-741-01",
+      "quote": "one attack group by Civis, Pons and Anglada",
+      "supports": "the three who went to the top camp"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com lists 3 ascents (the 1974 party) of the East summit by the \"N Ridge\". HDB lists the 2002 Indian Army ascent (7 summiters, 2002-05-06) and Alan Hinkes with Phu Nurbu Sherpa (same day) as reaching the main summit after starting on the 1974 Spanish route.",
+   "status": "climbed",
+   "notable": [
+    "First ascent of Annapurna East (1974).",
+    "First ascent of the main summit starting by this line: 2002-05-06, Indian Army Annapurna I Expedition 2002 (leader Col S. C. Sharma), summit 07:20; HDB \"1st Indian ascent\".",
+    "HDB labels other north-side expeditions \"NE Buttress\" (1973, 1996-97, 2011) and \"N Buttress-N Face\" (2009 Korean success); the 1999 Basque ascent is labelled \"N Face (1984 Spanish rte to 6700m)\". Whether these are the same lower line as 1974 is not stated in the fetched records.",
+    "A sherpa died in a crevasse fall at 5300m on the \"NE Buttress-N Face\" in March 1997 (HDB)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "1 29. 04. 1974 N Ridge 3 3 8013 ANGLADA Josep Manuel x E"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNE-741-01",
+     "quote": "Route: C1 and C2 following French route or about. C3 more to the left treating to reach rock ridge, due to snow conditions."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNE-741-01",
+     "quote": "Spanish Annapurna expedition had no intention of climbing main summit; plan was to go to East Peak only."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "2002 Spr Nepal India, Nepal Col S. C. Sharma N Face via ridge E of Dutch Rib (74 Span rte) Success 7 ANN1-021-03"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "2002 Spr Nepal UK Alan Hinkes N Face (starting with 74 Span route) Success 2 ANN1-021-01"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "2009 Spr Nepal S Korea Park Tea-Won N Buttress-N Face Success 3 ANN1-091-05"
+    }
+   ]
+  },
+  {
+   "id": "north-face-chilean-fingers-2017",
+   "name": "North Face: Chilean \"fingers\" variation (2017)",
+   "alsoKnownAs": [
+    "variation left of the French route between Camp 2 and Camp 3"
+   ],
+   "side": "North face, Nepal: ice ribs (\"fingers\") left of the French route, about 6300m to 6850m",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": "annapurna-north-face",
+   "description": "A variation on the crux section of the normal route: from about 6300m the two Chileans climbed ice \"fingers\" left of the French route on ice of about 70 degrees, the last pitch on rock, to 6850m, then crossed to the usual Camp 4. They pitched the climb and finished by the normal route.",
+   "grade": "about 70 degrees ice (HDB)",
+   "firstAscent": {
+    "date": "2017-05-11",
+    "season": "spring",
+    "team": "Chilean Annapurna Expedition 2017 (Chile)",
+    "people": [
+     {
+      "name": "Juan Pablo Mohr Prieto",
+      "nationalityAsGiven": "Chile"
+     },
+     {
+      "name": "Sebastian Rojas Schmidt",
+      "nationalityAsGiven": "Chile"
+     }
+    ],
+    "leader": "Juan Mohr Prieto",
+    "style": "no oxygen; variation climbed 2017-05-09, summit 2017-05-11 with two Spanish and two Italian climbers",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-171-03",
+    "quote": "The team tried to climb the \"fingers\" left of the French route. They climbed from 6300m to 6850m on 9 May.",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Juan Pablo Mohr Prieto 2017 Spr May 11 09:30 Chile",
+      "supports": "Juan Pablo Mohr Prieto listed as a summiter of Annapurna I (main summit) on 2017-05-11"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Sebastian Ignacio Rojas Schmidt 2017 Spr May 11 10:00 Chile",
+      "supports": "Sebastian Rojas Schmidt listed as a summiter of Annapurna I (main summit) on 2017-05-11"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "climbed",
+   "notable": [
+    "ExplorersWeb: \"the Chileans had opened their variation route\".",
+    "The same team was hit by an ice avalanche at about 6050m on 2017-04-19; a helmet was broken and a rope and rucksack lost (HDB)."
+   ],
+   "sources": [
+    {
+     "url": "https://explorersweb.com/annapurna-a-climbers-guide/",
+     "quote": "Mohr and Rojas climbed a line to the left of the others, up a series of ice “fingers”."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-171-03",
+     "quote": "They started climbing at 9:30 am and climbed in perfect conditions on about 70 degrees of ice; the last pitch was on rock."
+    },
+    {
+     "url": "https://explorersweb.com/new-routes-partial-new-routes-variations/",
+     "quote": "A typical case is the classic route on the North Side of Annapurna, where the state of the glacier prompts climbers to take one of several variations each year."
+    }
+   ]
+  },
+  {
+   "id": "south-face-british-route",
+   "name": "South Face: British (Bonington) route (1970)",
+   "alsoKnownAs": [
+    "S Face (Left Pillar) (8000ers.com route 2 a)",
+    "S Face (Bonington rte) (HDB)",
+    "Bonington route"
+   ],
+   "side": "South face above the Annapurna Sanctuary, Nepal: the left-hand spur of the face",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A 3,000m face route up a spur: a snow and ice ridge (the \"Ice Ridge\") to an ice wall, then the Rock Band and a \"mini rock band\" to a snowfield and a final 800ft cliff of mixed ice and rock. Between Camp III (20,100ft) and the top of the Rock Band the average slope is 55 degrees. The lower route passes under seracs (one fell and killed a member in 1970), and later parties report constant stonefall on the rock sections.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1970-05-27",
+    "season": "spring",
+    "team": "British Annapurna South Face expedition (UK, W Germany, USA; Mt. Everest Foundation)",
+    "people": [
+     {
+      "name": "Don Whillans",
+      "nationalityAsGiven": "UK"
+     },
+     {
+      "name": "Dougal Haston",
+      "nationalityAsGiven": "UK"
+     }
+    ],
+    "leader": "Chris Bonington",
+    "style": "siege style with fixed ropes; the summit pair climbed without supplementary oxygen",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1970 Spr Nepal UK, W Germany, USA Chris Bonington S Face Success 2 1 ANN1-701-01",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Donald Desbrow (Don) Whillans 1970 Spr May 27 14:30 UK",
+      "supports": "Don Whillans listed as a summiter of Annapurna I (main summit) on 1970-05-27"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Dougal Haston 1970 Spr May 27 14:30 UK",
+      "supports": "Dougal Haston listed as a summiter of Annapurna I (main summit) on 1970-05-27"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "2 a 27. 05. 1970 S Face (Left Pillar) 35 33 8091 HASTON Dougal x UK",
+      "supports": "second source for date and route"
+     }
+    ]
+   },
+   "firstWinterAscent": {
+    "date": "1987-12-20",
+    "season": "winter",
+    "team": "Gunma Mtng Federation Annapurna I S Face Expedition (Japan)",
+    "people": [
+     {
+      "name": "Noboru Yamada",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Toshiyuki Kobayashi",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Yasuhira Saito",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Teruo Saegusa",
+      "nationalityAsGiven": "Japan"
+     }
+    ],
+    "leader": "Kuniaki Yagihara",
+    "style": "no oxygen (the supply was swept away by an avalanche at C1); a couloir left of the Bonington ridge above C2, rejoining the British route between C3 and C4; two of the four summiters died in falls on the descent",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-874-03",
+    "quote": "The route was basically the Bonington route of spring 1970, but above C2 at 6100m.",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Noboru Yamada 1987 Win Dec 20 15:15 Japan",
+      "supports": "Noboru Yamada listed as a summiter of Annapurna I (main summit) on 1987-12-20"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Toshiyuki Kobayashi 1987 Win Dec 20 15:15 Japan",
+      "supports": "Toshiyuki Kobayashi listed as a summiter of Annapurna I (main summit) on 1987-12-20"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Yasuhira Saito 1987 Win Dec 20 15:15 Japan",
+      "supports": "Yasuhira Saito listed as a summiter of Annapurna I (main summit) on 1987-12-20"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Teruo Saegusa 1987 Win Dec 20 15:15 Japan",
+      "supports": "Teruo Saegusa listed as a summiter of Annapurna I (main summit) on 1987-12-20"
+     }
+    ]
+   },
+   "otherSeasonFirsts": [
+    {
+     "date": "1991-10-20",
+     "season": "autumn",
+     "team": "Polish International Expedition to Annapurna I (Poland, Belgium, Czechoslovakia, Italy)",
+     "people": [
+      {
+       "name": "Gabriel Denamur",
+       "nationalityAsGiven": "Belgium"
+      }
+     ],
+     "leader": "Mieczyslaw Jarosz",
+     "style": "no oxygen; first autumn success HDB lists on the Bonington route; the summiter died on the descent (HDB: fall, 7700m; 8000ers.com: disappearance)",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1991 Aut Nepal Poland, Belgium, Czechoslovakia, Italy Mieczyslaw Jarosz S Face (Bonington rte) Success 1 1 ANN1-913-06",
+     "corroboration": [
+      {
+       "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+       "quote": "ANN1 Gabriel Denamur 1991 Aut Oct 20 Belgium",
+       "supports": "Gabriel Denamur listed as a summiter of Annapurna I (main summit) on 1991-10-20"
+      }
+     ]
+    }
+   ],
+   "repeats": "8000ers.com counts 35 ascents (33 without oxygen) on \"S Face (Left Pillar)\" (file dated 15 Jan 2010); its summit study counts 44 ascents \"by the south face\" (all lines) to spring 2019. HDB successes on or mostly on this route: 1970, winter 1987, spring 1988 (variation), autumn 1991 (three expeditions, 13 summiters), autumn 1996 (3), spring 2003 (8, with oxygen). No later success on it appears in the HDB list.",
+   "status": "climbed",
+   "notable": [
+    "First ascent of the South Face; third ascent of the mountain (HDB \"3rd\"), one week after the British Army second ascent on the north side.",
+    "Ian Clough (UK) was killed by a falling serac low on the route on 1970-05-30.",
+    "1988-05-10: five summiters (leader Benoit Chamoux) by \"basically\" the Japanese winter 1987 line and a variation of the British route (HDB ANN1-881-01).",
+    "1991-10: Krzysztof Wielicki's expedition (8 summiters, including Wanda Rutkiewicz and Ingrid Baeyens) followed the British route to C1, \"then variations of Chamoux and their own\"; a Soviet party switched to it from the Japanese route (HDB).",
+    "8000ers.com summit study: the British 1970 route and the 2013 Steck route leave the face by the same exit on the summit ridge."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "2 a 27. 05. 1970 S Face (Left Pillar) 35 33 8091 HASTON Dougal x UK"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1970_British_Annapurna_South_Face_expedition",
+     "quote": "the average slope is 55°."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/1970_British_Annapurna_South_Face_expedition",
+     "quote": "Although the plan had been to use supplementary oxygen, it was ultimately not possible to carry any cylinders high enough for the lead climbers to use on their summit bid."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-701-01",
+     "quote": "Don and Dougal never used oxygen at all."
+    },
+    {
+     "url": "https://explorersweb.com/top-expeditions-1970-2020-7-annapurna-south-face/",
+     "quote": "The Sword of Damocles shed a chunk of ice, which triggered an avalanche that killed Ian Clough."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-881-01",
+     "quote": "Route was basically as same as Japanese in winter 1987 and then variation of British 1970 spring route."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "2003 Spr Nepal Japan Atsushi Yamamoto S Face (Bonington route) Success 8 ANN1-031-01"
+    }
+   ]
+  },
+  {
+   "id": "south-face-korean-variation-1994",
+   "name": "South Face: Korean variation of the British route (1994)",
+   "alsoKnownAs": [
+    "S Face (variation) (8000ers.com route 2 b)",
+    "S Face (new line) / S Face (Korean rte) (HDB)"
+   ],
+   "side": "South face, Nepal: left (west) of the British route between about 6100m and 7050m",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The Koreans followed the British route to their Camp 2 (the Bonington Camp 3 site), then climbed a line to its west as far as the Bonington Camp 6 site, and finished by the British route. Rock fell on the whole route from base camp to Camp 4 and hit two Sherpas; 4000m of rope was fixed. A French team that autumn called it a good route, safer than the Bonington route.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1994-10-10",
+    "season": "autumn",
+    "team": "Korean Annapurna I S Face Expedition (S Korea)",
+    "people": [
+     {
+      "name": "Park Jung-Hun",
+      "nationalityAsGiven": "S Korea"
+     },
+     {
+      "name": "Dawa Sherpa",
+      "nationalityAsGiven": "Nepal"
+     },
+     {
+      "name": "Ang Dawa Tamang",
+      "nationalityAsGiven": "Nepal"
+     },
+     {
+      "name": "Mingma Tamang",
+      "nationalityAsGiven": "Nepal"
+     }
+    ],
+    "leader": "Park Ju-Hwan",
+    "style": "no oxygen; 4000m of fixed rope",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1994 Aut Nepal S Korea Park Ju-Hwan S Face (new line) Success 4 ANN1-943-01",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Jung-Hun Park 1994 Aut Oct 10 16:10 S Korea",
+      "supports": "Park Jung-Hun listed as a summiter of Annapurna I (main summit) on 1994-10-10"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Ang Dawa (Dawa) Tamang",
+      "supports": "Ang Dawa Tamang is listed in the HDB Peak Ascents Report for ANN1 with the date 1994-10-10 (row quoted up to the name only)"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Mingmar (Mingma) Tamang",
+      "supports": "Mingma Tamang is listed in the HDB Peak Ascents Report for ANN1 with the date 1994-10-10 (row quoted up to the name only)"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "2 b 10. 10. 1994 S Face (variation) 4 4 8091 PARK Jung-Hun x SK",
+      "supports": "second source for date and route"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com counts 4 ascents (the first-ascent party), all without oxygen. HDB lists a French attempt on the \"S Face (Korean rte)\" the same autumn, abandoned in bad conditions.",
+   "status": "climbed",
+   "notable": [
+    "HDB records this as the first Korean ascent of Annapurna I (\"1st Korean ascent\")."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "2 b 10. 10. 1994 S Face (variation) 4 4 8091 PARK Jung-Hun x SK"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-943-01",
+     "quote": "BC to C2 same as Bonington route but not above C2 to C4 then back to Bonington route. Made variation because wanted new route."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-943-01",
+     "quote": "Korean's route a good one, safer than Bonington route."
+    }
+   ]
+  },
+  {
+   "id": "south-face-japanese-route",
+   "name": "South Face: Japanese route, Central Pillar (1981)",
+   "alsoKnownAs": [
+    "S Face (Central Pillar) (8000ers.com route 3 a)",
+    "S Face (Japanese rte) (HDB)",
+    "S Face (pillar E of Brit 70 route & W of Polish rte) (HDB)"
+   ],
+   "side": "South face, Nepal: the pillar between the British route and the Polish route",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A pillar between the British and Polish lines leading to the top of the face and from there to the main summit, without crossing the Central summit. The team reported very difficult climbing on easily broken rock, mostly ice and rock with little snow, daily rockfall, and avalanches at Camp 2 from the direction of the Polish route; rope was fixed from Camp 2 to Camp 5.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1981-10-29",
+    "season": "autumn",
+    "team": "1981 Tokyo Himalayan Expedition to South Wall of Annapurna I (Japan)",
+    "people": [
+     {
+      "name": "Hiroshi Aota",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Yukihiro Yanagisawa",
+      "nationalityAsGiven": "Japan"
+     }
+    ],
+    "leader": "Hiroshi Yoshino",
+    "style": "no oxygen; fixed rope from C2 to C5",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+    "quote": "3 a 29. 10. 1981 S Face (Central Pillar) 2 2 8091 AOTA Hiroshi x JAP",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "8091 YANAGISAWA Yukihiro x JAP",
+      "supports": "second summiter"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-813-01",
+      "quote": "without oxygen to summit.",
+      "supports": "no oxygen"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Hiroshi Aota 1981 Aut Oct 29 Japan",
+      "supports": "Hiroshi Aota listed as a summiter of Annapurna I (main summit) on 1981-10-29"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Yukihiro Yanagisawa 1981 Aut Oct 29 15:30 Japan",
+      "supports": "Yukihiro Yanagisawa listed as a summiter of Annapurna I (main summit) on 1981-10-29"
+     }
+    ],
+    "summitReached": "main"
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com counts 2 ascents (the first-ascent pair). HDB: a Soviet team tried the \"S Face (Japanese rte)\" to 7350m in autumn 1991, had two members injured by rockfall, and switched to the British route. No repeat is listed.",
+   "status": "climbed",
+   "notable": [
+    "Yasuji Kato (Japan) died in a fall between C5 and the top on 1981-10-31, two days after the summit (HDB: fall, 7700m).",
+    "HDB (1981 interview): the team had planned the line the Poles climbed that spring and changed to this one on learning of the Polish success."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "3 a 29. 10. 1981 S Face (Central Pillar) 2 2 8091 AOTA Hiroshi x JAP"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-813-01",
+     "quote": "Climb was very difficult and rock broken easily. Not much snow on face; mostly ice and rock."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-813-01",
+     "quote": "Did not go to middle summit - to top of face and thence to main summit."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-913-07",
+     "quote": "First tried Japanese route but problems: On Sept 30, Egorov and Karpenko hit by rockfall."
+    }
+   ]
+  },
+  {
+   "id": "south-face-steck-lafaille-line-2013",
+   "name": "South Face: direct line between the British and Japanese routes (Beghin-Lafaille attempt 1992; Steck and Graziani-Benoist 2013)",
+   "alsoKnownAs": [
+    "S Face (HDB 2013)",
+    "S Face (new line) (HDB 1992)",
+    "Lafaille route (Wikipedia)",
+    "Steck route (8000ers.com summit study)"
+   ],
+   "side": "South face, Nepal: the main, highest part of the face between the British route (west) and the Japanese route (east)",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A direct line up the central part of the face, attempted in 1992 to 7400m. In 2013 the French pair started up a rocky spur left of the main corridor (40 to 50 degrees) from the bergschrund at 5750m, climbed the main rock barrier between about 7000m and 7400m with pitches of 90 degree ice without protection, then 40 to 60 degree snow and mixed ground to the summit ridge. The line joins the British route at about 7900m.",
+   "grade": "M4/MF, up to 85 degrees (Piolets d'Or 2014 citation as reproduced in HDB)",
+   "firstAscent": {
+    "date": "2013-10-24",
+    "season": "autumn",
+    "team": "French on Annapurna I (France)",
+    "people": [
+     {
+      "name": "Yannick Graziani",
+      "nationalityAsGiven": "France"
+     },
+     {
+      "name": "Stephane Benoist",
+      "nationalityAsGiven": "France"
+     }
+    ],
+    "leader": "Yannick Graziani",
+    "style": "two climbers, no oxygen, no fixed rope and no hired support above base camp (HDB), bivouacs to 7550m. This is the first ascent of the line that no source disputes. A solo ascent of the same line reported for 2013-10-09 is recorded by the Himalayan Database as \"Success Disputed or Unverified\" (see disputedEarlierClaim and disputes); this file does not judge that claim.",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-133-02",
+    "quote": "From there, in 15 minutes they eventually reached the very top at 11 am.",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Yannick Marcel Graziani 2013 Aut Oct 24 11:00 France",
+      "supports": "Yannick Graziani listed as a summiter of Annapurna I (main summit) on 2013-10-24"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Stephane Francois Christian Benoist 2013 Aut Oct 24 11:00 France",
+      "supports": "Stephane Benoist listed as a summiter of Annapurna I (main summit) on 2013-10-24"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-133-02",
+      "quote": "On the 23rd, after some labourious attempts, in 3 to 4 pitches (including one still very hard led by Benoist) they could reach a 7550m bivouac.",
+      "supports": "highest bivouac"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "HDB lists two ascents, both in October 2013: the disputed solo and the undisputed ascent by Yannick Graziani and Stephane Benoist (France) on 2013-10-24, alpine style with bivouacs to 7550m. No later ascent of the South Face appears in the HDB list (attempt in 2016, abandoned after an accident).",
+   "status": "climbed",
+   "notable": [
+    "The firstAscent field holds the ascent of 2013-10-24, which no source disputes. The solo ascent reported for 2013-10-09 (HDB ANN1-133-01, \"Success Disputed or Unverified\") is held in disputedEarlierClaim; if it is accepted it is the first ascent of the line and the French climb the second.",
+    "1992-10-11: Pierre Beghin (France) died in a fall from about 7100m when a rope anchor failed during the retreat from 7400m; Jean-Christophe Lafaille descended alone over several days (HDB ANN1-923-01).",
+    "Graziani told HDB he saw traces of the earlier climb at about 6700m and, less clearly, at 7300m, and that \"He is completely sure Steck did it\".",
+    "Earlier attempts on the face by the 2013 soloist ended at 5850m in 2007 (hit by falling rock) and in 2008 (HDB)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-923-01",
+     "quote": "Route of French a new biv between British & Japanese routes - is a good line but very dangerous when sun is on face & very small places for biv."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-133-02",
+     "quote": "On the 17th October, the pair begun the proper climb by a safe rocky spur on the left side of the main corridor (average slopes from 40 to 50 degrees with some bits of rock passages) from the bergschrund at 5750m up to 6100m."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-133-02",
+     "quote": "From there, in 15 minutes they eventually reached the very top at 11 am."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-133-01",
+     "quote": "Altitude 8091m, 2500m of climing, M4/MF, up to 85 degrees, 28 hours of climbing."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Annapurna",
+     "quote": "Swiss climber Ueli Steck claimed to have soloed the Lafaille route, on the main and highest part of the face, on 8 and 9 October 2013."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+     "quote": "The exit of the 2 routes of the south face (British route 1970/Steck route 2013) occurs by the same exit (Sfe) located between South face notch and C1 bis."
+    }
+   ],
+   "disputedEarlierClaim": {
+    "date": "2013-10-09",
+    "season": "autumn",
+    "team": "Annapurna South Face Expedition 2013 (Switzerland, USA)",
+    "people": [
+     {
+      "name": "Ueli Steck",
+      "nationalityAsGiven": "Switzerland"
+     }
+    ],
+    "leader": "Ueli Steck",
+    "style": "claimed solo ascent, no oxygen, 28 hours base camp to base camp; DISPUTED: HDB marks it \"Success Disputed or Unverified\"; no summit photograph (see disputes)",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-133-01",
+    "quote": "His new line of ascent was between the Bonington route on the west and the Japanese route on the east. At about 7900m he joined the Bonington route.",
+    "disputed": true,
+    "what": "DISPUTED / UNVERIFIED claim (HDB: \"Success Disputed or Unverified\"): solo ascent of this line reported for 2013-10-09. Not resolved here: see disputes.",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Ueli Steck 2013 Aut Oct 09 01:00 Switzerland",
+      "supports": "Ueli Steck listed as a summiter of Annapurna I (main summit) on 2013-10-09"
+     }
+    ]
+   }
+  },
+  {
+   "id": "south-face-polish-route-to-central-summit",
+   "name": "South Face: Polish route to the Central summit (1981)",
+   "alsoKnownAs": [
+    "S Face (E Pillar) (8000ers.com Central-Peak route 2 a)",
+    "S Face (E of Bonington rte) (HDB)",
+    "S Face (Polish rte) (HDB)",
+    "Zakopianczykow Way (Wikipedia, unsourced there)"
+   ],
+   "side": "South face, Nepal: the pillar right (east) of the British and Japanese routes, ending on Annapurna Central",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A face route finishing on the Central summit, not the main summit. The Poles found the hardest ground between Camp 2 and Camp 3, a very sharp ridge of snow and ice with vertical snow that took three weeks at about 40m a day, with further Grade 4 difficulties higher up; powder avalanches often buried the tents.",
+   "grade": "Grade 4 sections (HDB)",
+   "firstAscent": {
+    "date": "1981-05-23",
+    "season": "spring",
+    "team": "Polish expedition (Zakopane; Poland)",
+    "people": [
+     {
+      "name": "Maciej Berbeka",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Boguslaw Probulski",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Ryszard Szafirski",
+    "style": "oxygen kept at base camp for medical use only; ascent to the CENTRAL summit only (8051m in HDB; 8013m in the 8000ers.com summit study)",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1981 Spr Nepal Poland Ryszard Szafirski S Face (E of Bonington rte) Success 2 ANNM-811-01",
+    "summitReached": "central",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "2 a 23. 05. 1981 S Face (E Pillar) 2 2 8051 BERBEKA Maciej x POL",
+      "supports": "date, route, first name"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "8051 PROBULSKI Bogusław x POL"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com lists 2 ascents (the first-ascent pair). HDB lists Bulgarian attempts on the \"S Face (Polish rte)\" in winter 1985-86 (to 7300m) and spring 1986, both unsuccessful.",
+   "status": "climbed",
+   "notable": [
+    "The route has not been continued to the main summit in any fetched record.",
+    "HDB: the team wanted to name it the \"John Paul II route\"."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "2 a 23. 05. 1981 S Face (E Pillar) 2 2 8051 BERBEKA Maciej x POL"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNM-811-01",
+     "quote": "Most difficult between C2 and C3: very sharp crazy ridge of snow and ice, very steep vertical snow. 3 weeks to climb at 40m per day."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNM-811-01",
+     "quote": "Summiters went to middle summit only. Route of face was climbed."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Annapurna",
+     "quote": "In 1981 Polish expedition Zakopane Alpine Club set a new route on Annapurna I Central (8051 m). Maciej Berbeka and Bogusław Probulski reached the summit on 23 May 1981."
+    }
+   ]
+  },
+  {
+   "id": "south-face-spanish-route-to-central-summit",
+   "name": "South Face: Spanish (Bohigas-Lucas) route to the Central summit (1984)",
+   "alsoKnownAs": [
+    "S Face (E Couloir) (8000ers.com Central-Peak route 3 a)",
+    "S Face (Spanish rte) (HDB)",
+    "Catalan route (HDB 2007 note)",
+    "MacIntyre line (attempted 1982)"
+   ],
+   "side": "South face, Nepal: right-hand part of the face, ending on Annapurna Central",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "An alpine-style line on the right side of the face to the Central summit, following the line tried in 1982. The lower part to 6700m is exposed to rockfall by day and was climbed at night; a steep band of broken rock needing aid climbing led to 7250m, with steep but sound rock from 7600m to 7800m. The pair descended in 15 hours close to the Polish 1981 route without fixed ropes.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1984-10-03",
+    "season": "autumn",
+    "team": "Annapurna South Face Expedition - Spanish (Spain)",
+    "people": [
+     {
+      "name": "Nil Bohigas",
+      "nationalityAsGiven": "Spain"
+     },
+     {
+      "name": "Enric Lucas",
+      "nationalityAsGiven": "Spain"
+     }
+    ],
+    "leader": "Nil Bohigas Martorell",
+    "style": "alpine style, two climbers, six bivouacs, no oxygen; ascent to the CENTRAL summit only",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNM-843-01",
+    "quote": "Summit via South Face without oxygen 3 Oct at 12:20 hours.",
+    "summitReached": "central",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "3 a 03. 10. 1984 S Face (E Couloir) 2 2 8051 BOHIGAS Nil x E",
+      "supports": "date, route, first name"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "8051 LUCAS Enric x E"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com lists 2 ascents (the first-ascent pair). HDB lists a Swiss winter attempt on the \"S Face (Spanish rte)\" in 1986 that reached 5300m.",
+   "status": "climbed",
+   "notable": [
+    "1982-10-17: Alex MacIntyre (UK) was killed by a falling stone at about 6000m during the first attempt on this line, after the party had reached 7200m (HDB ANN1-823-01).",
+    "HDB lists the 1984 pair as unsuccessful on the main summit (\"Success only on middle summit, not main summit\").",
+    "An HDB note in the 2007 Humar record says this route went \"to the East Summit\"; the HDB expedition record and 8000ers.com both give the Central summit."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "3 a 03. 10. 1984 S Face (E Couloir) 2 2 8051 BOHIGAS Nil x E"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNM-843-01",
+     "quote": "Route used to go up was same as MacIntyre used and very dangerous to 6700m from rockfall in day time so climbed entirely at night. Descent route very near Polish 1981 spring route."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNM-843-01",
+     "quote": "To 7250m biv took all day artificial climbing, very difficult steep section of broken rock where 1 man fell twice and other one once."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1982 Aut Nepal UK, Italy Alexander (Alex) MacIntyre S Face Accident 1 ANN1-823-01"
+    }
+   ]
+  },
+  {
+   "id": "east-ridge-traverse-1984",
+   "name": "East Ridge with traverse of the East and Central summits (1984)",
+   "alsoKnownAs": [
+    "E Ridge - traverse of E and C Peak (8000ers.com route 4 a)",
+    "Glacier Dome-E Ridge up; N Face (Dutch Rib) down (HDB)"
+   ],
+   "side": "East ridge from the south (Annapurna Sanctuary side), over Glacier Dome and Roc Noir, Nepal; descent on the north face",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "From a base camp on the south side the route gains the ridge by the spur of Fluted Peak and Glacier Dome, follows the East Ridge over Roc Noir to Camp 4 at 7425m, and continues about 6km over the East and Central summits to the main summit. The party named the unprepared descent of the north face, a 70m ice nose on the spur of Fluted Peak, the high ground between the East and Central summits and a rock band between the Central and main summits as the hardest parts. Retreat along the ridge is long and exposed to wind at continuously high altitude.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1984-10-24",
+    "season": "autumn",
+    "team": "Swiss Annapurna Expedition (to E Ridge of Annapurna I) (Switzerland)",
+    "people": [
+     {
+      "name": "Erhard Loretan",
+      "nationalityAsGiven": "Switzerland"
+     },
+     {
+      "name": "Norbert Joos",
+      "nationalityAsGiven": "Switzerland"
+     }
+    ],
+    "leader": "Frank Tschirky",
+    "style": "alpine style above the last camp, no oxygen, no sherpas; traverse (up the East Ridge over the East and Central summits, down the North Face)",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-843-02",
+    "quote": "New route and 1st traverse: \"very great feat for us without oxygen, without Sherpas, in alpine-style\" says Loretan.",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Erhard Loretan 1984 Aut Oct 24 13:30 Switzerland",
+      "supports": "Erhard Loretan listed as a summiter of Annapurna I (main summit) on 1984-10-24"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Norbert Joos 1984 Aut Oct 24 13:30 Switzerland",
+      "supports": "Norbert Joos listed as a summiter of Annapurna I (main summit) on 1984-10-24"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "4 a 24. 10. 1984 E Ridge - traverse of E and C Peak 2 2 8091 JOOS Norbert (Noppa) x CH",
+      "supports": "second source for date and route"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com counts 2 ascents (the first-ascent pair) for the full ridge traverse, and 9 ascents in all \"by the east ridge\" to spring 2019 (1984, 2002, 2006, 2008). Wikipedia calls the 1984 traverse one \"that has never been repeated\".",
+   "status": "climbed",
+   "notable": [
+    "First ascent of the East Ridge and first traverse of the mountain (HDB: \"1st East Ridge ascent 1st E-W-N traverse; 1st traverse of any kind\").",
+    "HDB gives the straight-line distance from Camp 4 to the main summit as 6km; Wikipedia describes the ridge as 7km long.",
+    "Earlier East Ridge attempts in HDB: 1965 and 1969 (W Germany), 1981 (Sweden/Switzerland); later failures include 1986 and 2002 (autumn)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "4 a 24. 10. 1984 E Ridge - traverse of E and C Peak 2 2 8091 JOOS Norbert (Noppa) x CH"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-843-02",
+     "quote": "Most difficult part was descent on unprepared route but to return E Ridge too long and fierce winds at continuously high altitude."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-843-02",
+     "quote": "C4 to Main Summit - 6 km"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Erhard_Loretan",
+     "quote": "In 1984, he did a first ascent of Annapurna (8091m) by the 7km long east ridge with Norbert Joos and descended via the north side, a traverse that has never been repeated."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+     "quote": "9 times by the east ridge"
+    }
+   ]
+  },
+  {
+   "id": "east-ridge-north-flank-2002",
+   "name": "East Ridge via the south face of Glacier Dome, traversing the upper north face (2002)",
+   "alsoKnownAs": [
+    "E Ridge - N Face traverse (8000ers.com route 4 b)",
+    "E Ridge via S Face of Glacier Dome (HDB)"
+   ],
+   "side": "East ridge from the south, Nepal, passing below the East and Central summits on the north side",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The 2002 pair reached the ridge near Glacier Dome, climbed Roc Noir (250 to 300m at 55 to 60 degrees with a rock band), then followed the ridge and the north face 20 to 100m below the crest, passing below the East and Central summits and joining the normal route at the couloir at about 7800m. They returned the same way. From the top of Roc Noir the only choices are to retreat or continue west; neither face can be descended.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2002-05-16",
+    "season": "spring",
+    "team": "International Annapurna 2002 (Spain, Finland, France, USA)",
+    "people": [
+     {
+      "name": "Alberto Inurrategi",
+      "nationalityAsGiven": "Spain"
+     },
+     {
+      "name": "Jean-Christophe Lafaille",
+      "nationalityAsGiven": "France"
+     }
+    ],
+    "leader": "Alberto Inurrategi, Ed Viesturs",
+    "style": "alpine style from C3, no oxygen; out and back along the East Ridge and upper North Face",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "2002 Spr Nepal Spain, Finland, France, USA Alberto Inurrategi, Ed Viesturs E Ridge via S Face of Glacier Dome Success 2 ANN1-021-04",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Alberto Inurrategi Iriarte 2002 Spr May 16 10:00 Spain",
+      "supports": "Alberto Inurrategi listed as a summiter of Annapurna I (main summit) on 2002-05-16"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Jean-Christophe Lafaille 2002 Spr May 16 10:00 France",
+      "supports": "Jean-Christophe Lafaille listed as a summiter of Annapurna I (main summit) on 2002-05-16"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "4 b 16. 05. 2002 E Ridge - N Face traverse 2 2 8091 IÑURRATEGI Alberto x E",
+      "supports": "second source for date and route"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com counts 2 ascents (the 2002 pair) for this variant.",
+   "status": "climbed",
+   "notable": [
+    "Two other members of the 2002 expedition stopped at 7300m because of avalanche risk and the problem of returning by the same route (HDB).",
+    "HDB counts this as the 40th ascent of Annapurna I."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "4 b 16. 05. 2002 E Ridge - N Face traverse 2 2 8091 IÑURRATEGI Alberto x E"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-021-04",
+     "quote": "From Roc Noir summit only 2 choices: to retreat or to go west on ridge; not possible to descend North or South Face as both very steep and long distance down"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-021-04",
+     "quote": "Joined normal route at about 7800m at couloir and then up couloir to top."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-021-04",
+     "quote": "Here took 3 hours to climb 250-300m very steep (55-60 degrees) with rock band and bad powder snow."
+    }
+   ]
+  },
+  {
+   "id": "east-ridge-2006",
+   "name": "East Ridge over the East summit, with north-face traverse (2006)",
+   "alsoKnownAs": [
+    "E Ridge - E Peak -N Face traverse (8000ers.com route 4 c)",
+    "S Face of Glacier Dome-E Ridge (HDB)"
+   ],
+   "side": "East ridge from the south, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The 2006 parties reached the East Ridge east of Glacier Dome and west of Roc Noir by broken, steep slopes below the Tent Peak-Fluted Peak-Glacier Dome ridge, then followed the ridge with bivouacs at 7460m and 7300m. From the col between the East and Central summits a ramp descends about 100m on the north side before the route regains the ridge to the Central and main summits.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2006-05-21",
+    "season": "spring",
+    "team": "Himalayan Trilogy to Cho Oyu, Annapurna I & Broad Peak (Poland, Slovakia, USA)",
+    "people": [
+     {
+      "name": "Peter Hamor",
+      "nationalityAsGiven": "Slovakia"
+     }
+    ],
+    "leader": "Piotr Pustelnik",
+    "style": "no oxygen; alone over the Central summit to the main summit, bivouacs on the ridge",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-061-03",
+    "quote": "Meanwhile Homar went on to rejoin East Ridge and got to Central summit at 6:30 pm and Main Summit at 8:45 pm",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Peter Hamor 2006 Spr May 21 20:45 Slovakia",
+      "supports": "Peter Hamor listed as a summiter of Annapurna I (main summit) on 2006-05-21"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "4 c 21. 05. 2006 E Ridge - E Peak -N Face traverse 4 4 8091 HÁMOR Peter x SLK",
+      "supports": "second source for date and route"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com counts 4 ascents for this variant (file dated 15 Jan 2010). HDB lists one summiter on 2006-05-21 and three (two from China, one from Nepal) on 2006-06-04 by the same route.",
+   "status": "climbed",
+   "notable": [
+    "HDB counts the 2006 ascents as the 45th and 46th of Annapurna I; the AAJ report cited by HDB is titled \"East Ridge Third Ascent\" (not read: AAJ site unreachable).",
+    "Three members turned back from the col between the East and Central summits to bring down a partly snowblind climber (HDB).",
+    "2008: an expedition on the East Ridge was abandoned at 7850m; one member died at 7400m on 2008-05-23 after a rescue attempt (HDB ANN1-081-05).",
+    "2009: two climbers reached the East summit by the \"S Face-E Ridge via Roc Noir\" on 2009-04-19; one disappeared on the descent (HDB ANNE-091-01, ANN1-091-03)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "4 c 21. 05. 2006 E Ridge - E Peak -N Face traverse 4 4 8091 HÁMOR Peter x SLK"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-061-03",
+     "quote": "Reached Annapurna East Ridge east of Glacier Dome, west of Roc Noir on 18 May."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "2006 Spr Nepal China Lodue (Lhotse) S Face of Glacier Dome-E Ridge Success 3 ANN1-061-04"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "2008 Spr Nepal Spain, Canada, Romania, USA Inaki Ochoa S Face-E Ridge Illness, AMS 1 ANN1-081-05"
+    }
+   ]
+  },
+  {
+   "id": "east-ridge-bolotov-variant-2008",
+   "name": "South face of Khangsar Kang (Roc Noir) to the East Ridge, direct finish (2008)",
+   "alsoKnownAs": [
+    "E Ridge - N Face traverse (variant) (8000ers.com route 4 d)",
+    "S Face of Khangsar Kang (right part) - E ridge (8000ers.com East-Peak route 2 e)",
+    "S Face-E Ridge (HDB)"
+   ],
+   "side": "South side to the East Ridge, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The Russian expedition climbed from the south to the East Ridge with camps to 7800m. On 7 May one member reached the East summit; on 19 May he reached the main summit from Camp 5 in knee-deep snow, avoiding the crest and the East and Central summits by a more direct line.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2008-05-19",
+    "season": "spring",
+    "team": "Annapurna South Face Expedition 2008 (Russia)",
+    "people": [
+     {
+      "name": "Alexei Bolotov",
+      "nationalityAsGiven": "Russia"
+     }
+    ],
+    "leader": "Sergei Bogomolov",
+    "style": "no oxygen; summit day alone in the lead from C5 (7800m)",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-081-06",
+    "quote": "Bolotov reached summit at 12:30 pm, stayed on summit for 10-15 minutes and descended to C5 at 6:45 pm.",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Alexei Bolotov 2008 Spr May 19 12:30 Russia",
+      "supports": "Alexei Bolotov listed as a summiter of Annapurna I (main summit) on 2008-05-19"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "4 d 19. 05. 2008 E Ridge - N Face traverse (variant) 1 1 8091 BOLOTOV Aleksei x RUS",
+      "supports": "second source for date and route"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com counts 1 ascent.",
+   "status": "climbed",
+   "notable": [
+    "HDB: the summiter confirmed he \"did not pass over the summits of Annapurna East and Annapurna Middle\" on the way to the main summit.",
+    "The same climber reached the East summit on 2008-05-07 (8000ers.com East-Peak route 2 e)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "4 d 19. 05. 2008 E Ridge - N Face traverse (variant) 1 1 8091 BOLOTOV Aleksei x RUS"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "2 e 07. 05. 2008 S Face of Khangsar Kang (right part) - E ridge 1 1 8013 BOLOTOV Aleksei x RUS"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-081-06",
+     "quote": "Bolotov confirms that he did not pass over the summits of Annapurna East and Annapurna Middle on his way to the summit of Annapurna I, but avoided the ridge for a more direct route to the summit."
+    }
+   ]
+  },
+  {
+   "id": "south-face-far-east-rib-to-east-summit-1988",
+   "name": "South Face, far east rib to the East summit (1988)",
+   "alsoKnownAs": [
+    "S Face (Far E Rib) - E Ridge (8000ers.com East-Peak route 2 b)",
+    "E Rib of S Face up; E Ridge-Glacier Dome down (HDB)"
+   ],
+   "side": "Eastern end of the south face, Nepal, ending on Annapurna East",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A rib at the eastern end of the south face climbed in a fast push to the East Ridge and the East summit; the pair did not continue to the main summit. They reported 60 degree ice walls, rock of grade 3 and one place of grade 4 under loose snow, and 15 pitches on an ice wall, with a gully to a big snowfield above the first bivouac. Descent was by the East Ridge and Glacier Dome.",
+   "grade": "grade 3, one place grade 4; 60 degree ice (HDB)",
+   "firstAscent": {
+    "date": "1988-10-13",
+    "season": "autumn",
+    "team": "International Annapurna I South Face Expedition (Poland, Ecuador, Italy, UK, USA)",
+    "people": [
+     {
+      "name": "Jerzy Kukuczka",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Artur Hajzer",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Jerzy Kukuczka",
+    "style": "two-man push with two bivouacs; ascent to the EAST summit only",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1988 Aut Nepal Poland, Ecuador, Italy, UK, USA Jerzy Kukuczka E Rib of S Face up; E Ridge-Glacier Dome down / Glacier Dome-E Ridge Success 3 1 ANNE-883-01",
+    "summitReached": "east",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "2 b 13. 10. 1988 S Face (Far E Rib) - E Ridge 2 2 8013 HAJZER Artur x POL",
+      "supports": "date, route, first name"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "8013 KUKUCZKA Jerzy x POL"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com lists 2 ascents (the first-ascent pair).",
+   "status": "climbed",
+   "notable": [
+    "1988-10-16: Ramiro Navarrete (Ecuador) reached the East summit by the Glacier Dome-East Ridge route (8000ers.com: \"SW Flank of Tarke Kang - E ridge\") and died in a fall on the descent.",
+    "HDB: the pair skipped the main summit because of heavy cloud, cold and wind."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "2 b 13. 10. 1988 S Face (Far E Rib) - E Ridge 2 2 8013 HAJZER Artur x POL"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNE-883-01",
+     "quote": "60-degree ice walls from C2, 1st biv to C2 mostly fixed rope with grade 3 in some places, grade 4 in one place (with rock covered by loose snow), 15 pitches from C2 and 1st biv on icewall."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "2 c 16. 10. 1988 SW Flank of Tarke Kang - E ridge 1 1 8013 NAVARRETE Ramiro x ECU †"
+    }
+   ]
+  },
+  {
+   "id": "south-face-eastern-end-humar-2007",
+   "name": "South Face, eastern end, solo to the East summit (2007)",
+   "alsoKnownAs": [
+    "S Face of Khangsar Kang - E ridge (8000ers.com East-Peak route 2 d)",
+    "Eastern end of S Face (HDB)"
+   ],
+   "side": "Far eastern end of the south face, Nepal, ending on Annapurna East",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A solo line at the far eastern end of the south face, chosen because fewer stones fall there than further west, reached by a hidden plateau behind rock towers. HDB records two hours to reach the East Ridge, which was then followed a few metres below the crest on the north side to the East summit; the climber did not go on to the main summit.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2007-10-28",
+    "season": "autumn",
+    "team": "Humar to Annapurna I (East) (Slovenia)",
+    "people": [
+     {
+      "name": "Tomaz Humar",
+      "nationalityAsGiven": "Slovenia"
+     }
+    ],
+    "leader": "Tomaz Humar",
+    "style": "solo, no oxygen, two bivouacs; ascent to the EAST summit only (HDB: \"Abandoned at 8026m due to strong wind\")",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Toma%C5%BE_Humar",
+    "quote": "On October 28, 2007, Humar reached the Eastern summit of Annapurna via a route at the far eastern end of the South Face.",
+    "summitReached": "east",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "2 d 28. 10. 2007 S Face of Khangsar Kang - E ridge 1 1 8013 HUMAR Tomaž x SLO",
+      "supports": "second source for date and climber"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com lists 1 ascent. HDB: an Italian team tried the \"S Face (near Humar 2007 rte)\" in spring 2009 and gave up because of route difficulty.",
+   "status": "climbed",
+   "notable": [
+    "Wikipedia calls this \"the first solo ascent of the south face\"; the climb ended on the East summit, not the main summit.",
+    "An earlier attempt at the eastern end of the face (France, autumn 2000) reached 7500m and descended the north side (HDB ANN1-003-03)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "2 d 28. 10. 2007 S Face of Khangsar Kang - E ridge 1 1 8013 HUMAR Tomaž x SLO"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNE-073-01",
+     "quote": "He selected the far easatern end for his line up the face because there are not so many falling stones here as there are to the west."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Annapurna",
+     "quote": "The first solo ascent of the south face was made in October 2007 by Slovenian climber Tomaž Humar;"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "2007 Aut Nepal Slovenia Tomaz Humar Eastern end of S Face Bad Weather 1 ANNE-073-01"
+    }
+   ]
+  },
+  {
+   "id": "northwest-face-messner-1985",
+   "name": "Northwest Face (1985)",
+   "alsoKnownAs": [
+    "NW Face (8000ers.com route 5 a; HDB)",
+    "NW Face (Messner Spr 1985 rte) (HDB)"
+   ],
+   "side": "Northwest face above the Miristi Khola, Nepal, exiting by the southwest ridge",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A direct line up the northwest face between two earlier attempts, starting through an icefall at the foot of the face. The party reported 70 to 75 degree ice and rock below Camp 2, 20m of smooth rock without holds or piton placements above it, 30m of vertical hard ice above the second bivouac, and a ridge that is \"not easy\" to finish. Rockfall in the afternoon below Camp 2, ice seracs over the middle third, and extreme danger after new snow.",
+   "grade": "70-75 degree ice and rock; 30m vertical ice (HDB)",
+   "firstAscent": {
+    "date": "1985-04-24",
+    "season": "spring",
+    "team": "Messner Annapurna Expedition 1985 (Italy, Austria)",
+    "people": [
+     {
+      "name": "Reinhold Messner",
+      "nationalityAsGiven": "Italy"
+     },
+     {
+      "name": "Hans Kammerlander",
+      "nationalityAsGiven": "Italy"
+     }
+    ],
+    "leader": "Reinhold Messner",
+    "style": "no oxygen; fixed ropes on the first part of the wall, alpine style from about 6000m",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-851-01",
+    "quote": "Hans Kammerlander and I climbed up to the summit of Annapurna I on a totally new route:",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Reinhold Messner 1985 Spr Apr 24 Italy",
+      "supports": "Reinhold Messner listed as a summiter of Annapurna I (main summit) on 1985-04-24"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Johann (Hans) Kammerlander 1985 Spr Apr 24 Italy",
+      "supports": "Hans Kammerlander listed as a summiter of Annapurna I (main summit) on 1985-04-24"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "5 a 24. 04. 1985 NW Face 4 4 8091 KAMMERLANDER Johann (Hans) x ITA",
+      "supports": "second source for date and route"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com counts 4 ascents on the \"NW Face\", all without oxygen: the 1985 pair and the 1988 Czechoslovak pair. Its summit study counts 4 ascents \"by the northwest face\" to spring 2019. HDB lists later unsuccessful attempts on the face in 1985, 1989, 2008 (to 7950m on the SW ridge), 2011, 2017, 2018 and 2023.",
+   "status": "climbed",
+   "notable": [
+    "8000ers.com summit study: the northwest face has been exited twice, both times by the southwest ridge (1985 and 1988).",
+    "The point reached on the summit ridge in 1985 is questioned by 8000ers.com (see disputes).",
+    "A third member fell 600m on 1985-05-01 during a second attempt and was not seriously injured (HDB).",
+    "2023: a Polish pair attempting a new line on the face retreated from 6200m and then took part in a crevasse rescue on the normal route (HDB ANN1-231-04; ExplorersWeb)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "5 a 24. 04. 1985 NW Face 4 4 8091 KAMMERLANDER Johann (Hans) x ITA"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-851-01",
+     "quote": "Most difficult sections: Kammerlander below C2 70-75 degrees very steep ice and rock; Messner between C2 and Biv 1: 20m smooth rock (no holds, no pitons possible); Patscheider above Biv 2: 30m vertical green hard ice."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-851-01",
+     "quote": "Over route is a fine line, partly extremely difficult and dangerous (extremely) in case of new snow."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+     "quote": "Note that the exit of the NW face was done twice by the southwest ridge (Messner-Kammerlander in"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "2008 Spr Nepal Poland, Slovakia Piotr Morawski NW Face-SW Ridge Bad Weather ANN1-081-01"
+    }
+   ]
+  },
+  {
+   "id": "northwest-face-czechoslovak-rib-1988",
+   "name": "Northwest Face: Czechoslovak rib (1988)",
+   "alsoKnownAs": [
+    "Rib of NW Face (HDB)",
+    "NW Face (new route) (8000ers.com fatalities table)"
+   ],
+   "side": "Northwest face, Nepal, finishing along the ridge south of the summit",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A rib on the northwest face climbed quickly with one tent moved up the face. Four seracs threatened the route in four places, the only sections where rope was fixed, and avalanches were frequent. The upper part along the ridge south of the summit was the hardest: a very sharp, windy ridge with several technical steps. The summit pair bivouacked in a snow cave at 8000m.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1988-10-02",
+    "season": "autumn",
+    "team": "Expedition Dhaulagiri, Annapurna and Fang (Czechoslovakia, Italy)",
+    "people": [
+     {
+      "name": "Josef Nezerka",
+      "nationalityAsGiven": "Czechoslovakia"
+     },
+     {
+      "name": "Jindrich Martis",
+      "nationalityAsGiven": "Czechoslovakia"
+     }
+    ],
+    "leader": "Jozef Nezerka, Zdislav Drlik",
+    "style": "no oxygen; snow-cave bivouac at 8000m",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1988 Aut Nepal Czechoslovakia, Italy Jozef Nezerka, Zdislav Drlik Rib of NW Face Success 2 1 ANN1-883-03",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Josef (Pepino) Nezerka 1988 Aut Oct 02 Czechoslovakia",
+      "supports": "Josef Nezerka listed as a summiter of Annapurna I (main summit) on 1988-10-02"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Jindrich (Jindra) Martis 1988 Aut Oct 02 Czechoslovakia",
+      "supports": "Jindrich Martis listed as a summiter of Annapurna I (main summit) on 1988-10-02"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "Counted by 8000ers.com within its 4 \"NW Face\" ascents. No repeat appears in the HDB list.",
+   "status": "climbed",
+   "notable": [
+    "Jiri Pelikan (Czechoslovakia) died in a fall from about 8000m on 1988-10-01 after turning back below the final ridge (HDB; 8000ers.com fatalities table).",
+    "The HDB note says \"Route was same as French\", apparently referring to an earlier French attempt on this side; not resolved here."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-883-03",
+     "quote": "Upper part of route along ridge from south of summit was very difficult: very sharp ridge, several steps of technical difficulty and windy."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-883-03",
+     "quote": "Not so difficult elsewhere on route but 4 seracs presented danger in 4 places and only here needed fixed ropes below S Ridge."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=172",
+     "quote": "AN 37 PELIKÁN Jiří CZE 01. 10. 1988 NW Face (new route) Fall"
+    }
+   ]
+  },
+  {
+   "id": "northwest-ridge-polish-1996",
+   "name": "Northwest Ridge (1996)",
+   "alsoKnownAs": [
+    "NW Ridge (8000ers.com route 6 a; HDB)",
+    "Northwest Spur (ExplorersWeb 2025)",
+    "Cauliflower Ridge (lower section)"
+   ],
+   "side": "Northwest ridge dividing the north face from the northwest face, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The spur was followed from bottom to top, including the sharp \"cauliflower ridge\" between Camp 3 and Camp 4 and a rock barrier between Camp 4 and Camp 5 that took four days to fix. The first ascensionists rated these sections much harder than the West Ridge of Everest but called the route logical and safe from avalanches compared with the north face.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1996-10-20",
+    "season": "autumn",
+    "team": "Gdansk Himalaya Expedition Annapurna 1996 (Poland, Ukraine, USA)",
+    "people": [
+     {
+      "name": "Andrzej Marciniak",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Vladislav Terzyul",
+      "nationalityAsGiven": "Ukraine"
+     }
+    ],
+    "leader": "Michal Kochanczyk",
+    "style": "no oxygen; fixed rope mostly from C3 to C5 and higher",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1996 Aut Nepal Poland, Ukraine, USA Michal Kochanczyk NW Ridge Success 2 ANN1-963-04",
+    "summitReached": "main",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Andrzej Marciniak 1996 Aut Oct 20 15:00 Poland",
+      "supports": "Andrzej Marciniak listed as a summiter of Annapurna I (main summit) on 1996-10-20"
+     },
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
+      "quote": "ANN1 Vladislav Terzyul 1996 Aut Oct 20 15:00 Ukraine",
+      "supports": "Vladislav Terzyul listed as a summiter of Annapurna I (main summit) on 1996-10-20"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+      "quote": "6 a 20. 10. 1996 NW Ridge 2 2 8091 MARCINIAK Andrzej x POL",
+      "supports": "second source for date and route"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "8000ers.com counts 2 ascents (the first-ascent pair); its summit study counts 2 ascents \"by the northwest ridge\" to spring 2019. HDB lists a Mexican attempt on the \"NW Ridge\" in spring 2012 (bad conditions). ExplorersWeb reported an Italian plan to climb a variation in spring 2025; its outcome was not found.",
+   "status": "climbed",
+   "notable": [
+    "HDB \"1st ascent this route\".",
+    "ExplorersWeb: the lower Cauliflower Ridge had been attempted by the French in 1950 (HDB 1950 route label: \"NW Spur (to 6000m) / N Face\").",
+    "The first ascensionists suggested it \"should become the standard route\" for safety (HDB)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "6 a 20. 10. 1996 NW Ridge 2 2 8091 MARCINIAK Andrzej x POL"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-963-04",
+     "quote": "C3 and C4 was sharp ridge (cauliflower ridge) and rock above C5 also most difficult part of route; much worse than West Ridge of Everest. Took 4 days to fix rope on rock barrier from C4 to C5."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-963-04",
+     "quote": "This route should become the standard route because route is logical and safe."
+    },
+    {
+     "url": "https://explorersweb.com/italians-to-attempt-new-line-on-annapurna/",
+     "quote": "The Polish climbers followed the spur from bottom to top, including the so-called Cauliflower Ridge, which the French had already attempted in 1950."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+     "quote": "The northwest ridge divides the north face on the left (normal route), from the wild"
+    }
+   ]
+  },
+  {
+   "id": "northwest-buttress-italian-1973",
+   "name": "Northwest Buttress / Pillar (attempted 1973 to 1991)",
+   "alsoKnownAs": [
+    "NW Buttress (HDB)",
+    "NW Pillar (8000ers.com fatalities table)"
+   ],
+   "side": "Northwest side, Nepal, left of the 1996 northwest ridge route",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A buttress on the northwest side first tried by an Italian team in 1973 with fixed ropes and camps to 6900m, high point 7000m. Avalanches killed two members at Camp 2 in 1973 and four people on a French attempt in 1981, which reached 7400m. The 1996 northwest ridge party described the Italian line to their left as very dangerous.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "HDB lists attempts on the \"NW Buttress\" in 1973 (7000m), 1981 (7400m), 1983 and 1991, none successful.",
+   "status": "attempted-only",
+   "notable": [
+    "1973-09-26: Leo Cerruti and Miller Rava (Italy) died in an avalanche at Camp 2 (HDB 5750m; 8000ers.com \"NW Pillar\").",
+    "1981-09-27/28: two French climbers and two Sherpas died in avalanches (8000ers.com: \"NW Pillar (C2)\" and \"(C1)\"; HDB dates all four 28 September)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-733-01",
+     "quote": "Intended to climb Annapurna with classical method and make new route via NW Buttress."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1981 Aut Nepal France Jean-Paul Vion NW Buttress Accident 4 ANN1-813-02"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-963-04",
+     "quote": "Italian route to its left is very dangerous, says Kochancyzk."
+    }
+   ],
+   "bestAttempt": {
+    "date": "1973-09-23",
+    "season": "autumn",
+    "team": "Italian Expedition to Annapurna I (Italy)",
+    "people": [],
+    "leader": "Guido Machetto",
+    "style": "ATTEMPT ONLY: high point 7000m; abandoned after two members died in an avalanche on 1973-09-26",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1973 Aut Nepal Italy Guido Machetto NW Buttress Accident 2 ANN1-733-01"
+   }
+  },
+  {
+   "id": "west-northwest-spur-to-nameless-peak",
+   "name": "West-northwest spur and west ridge over \"Nameless Peak\" (attempted 1984, 1986)",
+   "alsoKnownAs": [
+    "NW Spur-W Ridge (HDB 1984)",
+    "NW Face/Ridge to 'Nameless Peak' (HDB 1986)",
+    "NW Spur (8000ers.com fatalities table)"
+   ],
+   "side": "West side, Nepal: spur to the unnamed c.7900m peak on the ridge between Annapurna I and the Fang",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "An attempt to reach the main summit by the spur and ridge leading over the unnamed peak southwest of the summit. In 1984 the lower route was threatened daily by falling seracs and an avalanche swept away Camp 3. In 1986 two climbers reached the ridge and the nameless peak at 7900m but found the long ridge to the main summit impossible in very strong wind.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "HDB lists two expeditions (spring 1984 to 7200m, autumn 1986 to 7900m), neither reaching the main summit.",
+   "status": "attempted-only",
+   "notable": [
+    "1984-04-21: two French climbers died when an avalanche swept away the Camp 3 tent (HDB 6100m; 8000ers.com \"NW Spur\").",
+    "HDB records the 1986 high point as the first ascent of the nameless peak on the ridge (\"1st ascent to this peak on ridge\").",
+    "A separate French attempt on the \"NW Ridge-NW Buttress\" in autumn 1986 ended at 6000m after a fatal fall (HDB ANN1-863-02)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-841-01",
+     "quote": "Attempt to climb nameless 7700m peak along W Ridge route to Annapurna I summit."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1986 Aut Nepal France Henri Sigayret NW Face/Ridge to 'Nameless Peak' Bad Weather ANN1-863-03"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=172",
+     "quote": "AN 29 DUMAS Philippe F 21. 04. 1984 NW Spur Avalanche"
+    }
+   ],
+   "bestAttempt": {
+    "date": "1986-10-08",
+    "season": "autumn",
+    "team": "French Expedition (Sigayret) Autumn 1986 (France)",
+    "people": [
+     {
+      "name": "Patrick Gabarrou",
+      "nationalityAsGiven": "France"
+     },
+     {
+      "name": "Pemba Norbu Sherpa",
+      "nationalityAsGiven": "Nepal"
+     }
+    ],
+    "leader": "Henri Sigayret",
+    "style": "ATTEMPT ONLY on Annapurna I: high point 7900m (\"Nameless Peak\"); abandoned in high winds",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-863-03",
+    "quote": "8th reached ridge, see not possible to reach main summit on long ridge so go to peak without name and return to biv.",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-863-03",
+      "quote": "Now just Gabarrou and Pemba Norbu, a good climber who does not require lots of fixed rope.",
+      "supports": "the two climbers on the final push"
+     }
+    ]
+   }
+  },
+  {
+   "id": "west-face-attempts",
+   "name": "West Face (attempted 1984, 1991, 2017)",
+   "alsoKnownAs": [
+    "W Face up; N Face down (HDB 1984, 1991)",
+    "W Face (HDB 2017)"
+   ],
+   "side": "West face, Nepal (as labelled by the Himalayan Database, separately from the northwest face)",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "Alpine-style and solo attempts on steep ice. In 1984 a Swiss pair climbed 55 to 90 degree ice without fixed camps or ropes to 7600m on the shoulder of the northwest ridge and descended the far west side of the north face. In 1991 a soloist reached 7900m and also came down the north face.",
+   "grade": "55-90 degree ice (HDB 1984)",
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "HDB lists three expeditions labelled \"W Face\" (1984 to 7600m, 1991 to 7900m, 2017 abandoned through illness); none reached the summit.",
+   "status": "attempted-only",
+   "notable": [
+    "1984: Jean Troillet and Pierre-Alain Steiner (Switzerland) reached 7600m on 1984-10-12; one fell 200m on the descent and both were covered by a soft-snow avalanche without serious injury (HDB ANN1-843-01)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-843-01",
+     "quote": "12th Oct strong wind and clear skies got to 7600m on shoulder of NW Ridge and back to 7400m."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-843-01",
+     "quote": "plus 55-90 degrees steep face mostly ice, little rock made it technically difficult."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1984 Aut Nepal Switzerland Jean Troillet W Face up; N Face down Bad Weather ANN1-843-01"
+    }
+   ],
+   "bestAttempt": {
+    "date": "1991-11-01",
+    "season": "autumn",
+    "team": "Zagreb Mountaineering Expedition Annapurna (Yugoslavia)",
+    "people": [
+     {
+      "name": "Slavko Sveticic",
+      "nationalityAsGiven": "Yugoslavia"
+     }
+    ],
+    "leader": "Slavko Sveticic",
+    "style": "ATTEMPT ONLY: solo, five bivouacs, high point 7900m; \"Abandoned at 7900m due to route difficulty for solo climber\"",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1991 Aut Nepal Yugoslavia Slavko Sveticic W Face up (to 7900m); N Face down Route Difficulty ANN1-913-10",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-913-10",
+      "quote": "Solo effort on West Face to left of Messner's route lasted from 28 Oct, when Sveticic began ascent of the face, to 1 Nov, when he became too tired to succeed",
+      "supports": "climber and dates"
+     }
+    ]
+   }
+  },
+  {
+   "id": "southwest-ridge-via-fang-attempts",
+   "name": "Southwest Ridge from the Fang (attempted 1975, winter 1997)",
+   "alsoKnownAs": [
+    "SE Ridge (HDB 1975)",
+    "SE Ridge of Fang - SW Ridge (8000ers.com fatalities table)",
+    "E Face of Fang to Annapurna's SW Ridge (HDB 1997)"
+   ],
+   "side": "South-west side from the Annapurna Sanctuary, Nepal, over the ridge between the Fang (Varah Shikhar) and Annapurna I",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "Attempts to gain the long ridge that runs from the Fang over the nameless peak to the main summit. The 1975 Austrian attempt was abandoned at about 6250m in deep snow after an avalanche death. In winter 1997 a three-man team started up the east face of the Fang towards the ridge and was hit by an avalanche at about 6300m.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "HDB lists two attempts (1975, 1997-98), neither successful. In 2008 a party on the northwest face reached the southwest ridge at 7950m before a storm (HDB ANN1-081-01).",
+   "status": "attempted-only",
+   "notable": [
+    "1975-04: Franz Tegischer (Austria) died in an avalanche (HDB 5500m, 15 April; 8000ers.com 16 April).",
+    "1997-12-25: Anatoli Boukreev and Dmitri Sobolev (Kazakhstan) died in an avalanche; Simone Moro was injured (HDB).",
+    "The Himalayan Database labels one spring 2025 commercial expedition \"SW Ridge\" (15 summiters); nothing else fetched supports a first ascent of the southwest ridge, so it is treated here as a database label, not a route (see notFound)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1975 Spr Nepal Austria, Canada, W Germany Gerd Gantner SE Ridge Bad Conditions 1 ANN1-751-01"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=172",
+     "quote": "AN 49 BUKREEV Anatoli KAZ 25. 12. 1997 E Face of Fang - SW ridge Avalanche"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-974-02",
+     "quote": "had decided could not use Bonington South Face route to ridge from Annapurna South and Fang to Anna I's summit."
+    }
+   ],
+   "bestAttempt": {
+    "date": "1997-12-25",
+    "season": "winter",
+    "team": "Annapurna South Face Winter Expedition to Annapurna I (Italy, Kazakhstan)",
+    "people": [
+     {
+      "name": "Simone Moro",
+      "nationalityAsGiven": "Italy"
+     },
+     {
+      "name": "Anatoli Boukreev",
+      "nationalityAsGiven": "Kazakhstan"
+     },
+     {
+      "name": "Dmitri Sobolev",
+      "nationalityAsGiven": "Kazakhstan"
+     }
+    ],
+    "leader": "Simone Moro",
+    "style": "ATTEMPT ONLY: high point 6300m; \"Abandoned at 6300m due to fatal avalanche\"; two of the three died",
+    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+    "quote": "1997 Win Nepal Italy, Kazakhstan Simone Moro E Face of Fang to Annapurna's SW Ridge Accident 2 ANN1-974-02",
+    "corroboration": [
+     {
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-974-02",
+      "quote": "Boukreev and Sobolev killed and Moro injured in fatal avalanche",
+      "supports": "the three climbers"
+     },
+     {
+      "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=172",
+      "quote": "AN 49 BUKREEV Anatoli KAZ 25. 12. 1997 E Face of Fang - SW ridge Avalanche",
+      "supports": "second source for the date"
+     }
+    ]
+   }
+  }
+ ],
+ "seasons": {
+  "usualSeasons": [
+   {
+    "season": "spring (pre-monsoon)",
+    "months": "late March to May (most recent summits in April)",
+    "note": "Almost all ascents. Counting the Himalayan Database ascent list to spring 2026: 551 of 613 ascents in spring. 8000ers.com to spring 2019: 236 of 298 in spring. Recent commercial seasons are short: teams reach base camp at the end of March and leave after the first summit wave.",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+    "quote": "236 ascents in spring"
+   },
+   {
+    "season": "spring (pre-monsoon), recent pattern",
+    "months": "end of March to mid/late April",
+    "note": "ExplorersWeb describes spring 2024 as possibly the shortest season ever: one weather window, then all outfitters left.",
+    "sourceUrl": "https://explorersweb.com/annapurna-helicopter-rides/",
+    "quote": "The earliest climbers reached Base Camp at the end of March and had time for one rotation to Camps 1 and 2."
+   },
+   {
+    "season": "autumn (post-monsoon)",
+    "months": "September to October",
+    "note": "56 ascents in the HDB list, the last on 2013-10-24. Most of the hard new routes (1977, 1981, 1984, 1988, 1994, 1996, 2013) were climbed in autumn. No autumn success appears in the HDB list after 2013.",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+    "quote": "56 ascents in autumn"
+   },
+   {
+    "season": "winter",
+    "months": "December to February",
+    "note": "Six ascents by two expeditions (February 1987, December 1987); none since.",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+    "quote": "6 ascents in winter"
+   },
+   {
+    "season": "summer (monsoon)",
+    "months": "June to August",
+    "note": "No ascent. HDB lists one summer attempt (Japan, 1994, Dutch Rib, bad conditions). The latest spring summits in the HDB list are 4 June 2006 and 5 June 2023.",
+    "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+    "quote": "no ascents in summer !"
+   }
+  ],
+  "winter": "ExplorersWeb (January 2025, using the Himalayan Database): of 514 people who had summited by the end of 2024 only six did so in winter; 23 expeditions had tried in the coldest season, 19 without bottled oxygen, and two succeeded (https://explorersweb.com/the-winter-climbing-history-of-annapurna-i/). A later ExplorersWeb piece gives 24 parties to the end of 2024 and five winter deaths (https://explorersweb.com/winter-8000m-expeditions-in-nepal-many-try-few-succeed/). First winter attempt: Japan, 1980-81, north face to 6700m. Winter 1984-85: three expeditions; a Korean claim to the main summit on 1984-12-07 is unrecognised (Central summit reached). First winter ascent: 1987-02-03, Jerzy Kukuczka and Artur Hajzer (Poland), north face French route, no oxygen, 16 days after reaching base camp. Second and last: 1987-12-20, four Japanese by the south face without oxygen; two died on the descent. Later winter deaths: one on 1994-12-05 (HDB: fall, 4300m), two on 1997-12-25 (avalanche below the Fang). HDB lists further unsuccessful winter expeditions in 2015-16 (two), 2023-24 (to 6400m; gear lost in a crevasse at C3) and 2024-25 (abandoned near C3 in avalanche conditions). Note: HDB files a winter ascent under the year the season began, so the February 1987 ascent appears as \"1986 Win\".",
+  "notes": [
+   "Season counts differ by cut-off date: 8000ers.com gives 298 ascents to spring 2019 (236 spring, 56 autumn, 6 winter); the HDB list fetched on 2026-12-30 has 613 (551 spring, 56 autumn, 6 winter).",
+   "HDB ascents per year, counted from the fetched list: 2015: 13, 2016: 30, 2019: 32, 2021: 67, 2022: 30, 2023: 83, 2024: 36, 2025: 45, 2026: 54. Only 109 ascents fall in 1950-2000.",
+   "ExplorersWeb (2024): from 2015 to 2023 only five expeditions attempted routes other than the normal north face, none successfully.",
+   "ExplorersWeb guide: the approach trek from Tatopani has no lodges and crosses cols that snow can block; most teams now fly to base camp (about 4,000m)."
+  ]
+ },
+ "notable": [
+  {
+   "date": "1950-06-03",
+   "kind": "first",
+   "title": "First ascent of an 8000m peak",
+   "text": "Maurice Herzog and Louis Lachenal reached the summit by the north face without supplementary oxygen. Annapurna was the first 8000m peak climbed.",
+   "people": [
+    "Maurice Herzog",
+    "Louis Lachenal"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Annapurna",
+   "quote": "making it the first eight-thousander to be successfully climbed."
+  },
+  {
+   "date": "1950-06",
+   "kind": "accident",
+   "title": "Descent of the first-ascent party: storm, night in a crevasse, severe frostbite",
+   "text": "A storm hit during the descent; four climbers spent a night in a crevasse. Both summiters were severely frostbitten and had amputations on the way out.",
+   "people": [
+    "Maurice Herzog",
+    "Louis Lachenal",
+    "Lionel Terray",
+    "Gaston Rebuffat"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-75th-anniversary-of-the-first-ascent-of-an-8000m-peak-annapurna-i/",
+   "quote": "Unable to find it, the four spent a harrowing night in a crevasse, sharing a single sleeping bag in freezing temperatures."
+  },
+  {
+   "date": "1970-05-20",
+   "kind": "first",
+   "title": "Second ascent, by the north face",
+   "text": "Henry Day and Gerry Owens of a British Army expedition made the second ascent, a week before the South Face team summited. HDB: oxygen used; they climbed in 3 hours what took the French 8 hours on summit day.",
+   "people": [
+    "Henry Day",
+    "Gerry Owens"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+   "quote": "1970 Spr Nepal UK, Nepal Bruce Niven N Face Success 2 ANN1-701-02"
+  },
+  {
+   "date": "1970-05-27",
+   "kind": "first",
+   "title": "First ascent of the South Face",
+   "text": "Don Whillans and Dougal Haston reached the summit by the 3,000m South Face without supplementary oxygen; the climb is widely described as the start of difficult face climbing on the 8000m peaks.",
+   "people": [
+    "Don Whillans",
+    "Dougal Haston",
+    "Chris Bonington"
+   ],
+   "sourceUrl": "https://explorersweb.com/top-expeditions-1970-2020-7-annapurna-south-face/",
+   "quote": "Their bold ascent of Annapurna’s South Face changed the course of Himalayan climbing."
+  },
+  {
+   "date": "1970-05-30",
+   "kind": "accident",
+   "title": "Serac fall at the foot of the South Face",
+   "text": "One member was killed by a falling serac low on the route while the mountain was being cleared (HDB: falling rock/ice, 5300m).",
+   "people": [
+    "Ian Clough"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/1970_British_Annapurna_South_Face_expedition",
+   "quote": "Lower down on the mountain, on 30 May, as the expedition was about to leave, Ian Clough was killed by a falling serac."
+  },
+  {
+   "date": "1973-05-18",
+   "kind": "accident",
+   "title": "Five killed in two avalanches on the north face",
+   "text": "A Japanese expedition that had reached 8040m lost four members and one Sherpa in two separate avalanches (HDB: 6700m and 6300m) on the same day.",
+   "people": [],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-731-01",
+   "quote": "5 killed in two separate avalanches"
+  },
+  {
+   "date": "1978-10-15",
+   "kind": "first",
+   "title": "First ascent by women; two members died two days later",
+   "text": "Vera Komarkova and Irene Miller, with Sherpas Mingma Tsering and Chewang Ringjing, summited by the Dutch Rib. The second summit team, Alison Chadwick-Onyszkiewicz and Vera Watson, died in a fall on 17 October (HDB: fall, 7300m).",
+   "people": [
+    "Vera Komarkova",
+    "Irene Miller",
+    "Alison Chadwick-Onyszkiewicz",
+    "Vera Watson",
+    "Arlene Blum"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Annapurna",
+   "quote": "The second summit team, Alison Chadwick-Onyszkiewicz and Vera Watson, died during this climb."
+  },
+  {
+   "date": "1979-05-01",
+   "kind": "accident",
+   "title": "Skier died on the first ski descent attempt",
+   "text": "After summiting on 30 April, a French skier descended on skis from near the top; on 1 May at 6600m he was stopped abruptly by a rope clipped to a fixed line across the icefall and died within minutes.",
+   "people": [
+    "Yves Morin"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-791-02",
+   "quote": "Morin died from exhaustion (sudden heart compression) while skiing down"
+  },
+  {
+   "date": "1984-10-24",
+   "kind": "first",
+   "title": "First traverse: East Ridge up, north face down",
+   "text": "Erhard Loretan and Norbert Joos traversed the East and Central summits to the main summit and descended the north face, without oxygen or Sherpas.",
+   "people": [
+    "Erhard Loretan",
+    "Norbert Joos"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-843-02",
+   "quote": "Traversed East & Middle & Main Summits of Annapurna; 1st East Ridge ascent 1st E-W-N traverse; 1st traverse of any kind"
+  },
+  {
+   "date": "1984-12-07",
+   "kind": "dispute",
+   "title": "Winter claim to the main summit not recognised",
+   "text": "A Korean winter expedition claimed the main summit by the Dutch Rib; the Himalayan Database records the claim as unrecognised and credits the Central summit. Two Sherpas died in a fall from about 7800m on the descent.",
+   "people": [
+    "Kim Young-Ja",
+    "Ahn Chang-Yeul",
+    "Bernard Muller"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-winter-climbing-history-of-annapurna-i/",
+   "quote": "It eventually became clear that Young-Ja Kim and her group had actually reached the middle summit of Annapurna I rather than the main one."
+  },
+  {
+   "date": "1985-04-24",
+   "kind": "first",
+   "title": "First ascent of the Northwest Face",
+   "text": "Reinhold Messner and Hans Kammerlander climbed a new route on the northwest face in five days from base camp.",
+   "people": [
+    "Reinhold Messner",
+    "Hans Kammerlander"
+   ],
+   "sourceUrl": "https://explorersweb.com/how-annapurna-was-tamed-and-lost-the-most-dangerous-record/",
+   "quote": "Messner and Kammerlander’s 1985 climb of the Northwest Face for the first time"
+  },
+  {
+   "date": "1987-02-03",
+   "kind": "first",
+   "title": "First winter ascent",
+   "text": "Jerzy Kukuczka and Artur Hajzer summited at 4 pm by the French route without oxygen or Sherpas, having reached base camp on 18 January.",
+   "people": [
+    "Jerzy Kukuczka",
+    "Artur Hajzer"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-winter-climbing-history-of-annapurna-i/",
+   "quote": "Hajzer and Kukuczka finally topped out on February 3 at 4 pm."
+  },
+  {
+   "date": "1987-12-20",
+   "kind": "accident",
+   "title": "Winter South Face ascent: two summiters fell on the descent",
+   "text": "Four Japanese climbers made the only winter ascent of the South Face; two died in separate falls the same evening (7900m and 7420m).",
+   "people": [
+    "Noboru Yamada",
+    "Toshiyuki Kobayashi",
+    "Yasuhira Saito",
+    "Teruo Saegusa"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-winter-climbing-history-of-annapurna-i/",
+   "quote": "That day, at 5 pm, Kobayashi fell from 7,900m. Two hours later, Saito, too, fell from 7,420m. Both climbers died."
+  },
+  {
+   "date": "1991-09-19",
+   "kind": "accident",
+   "title": "Six killed by an avalanche on the Dutch Rib",
+   "text": "Two Korean members and four Sherpas of a Korean expedition died in an avalanche at about 7500m; the largest single loss of life in the HDB death list for the peak.",
+   "people": [],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-913-01",
+   "quote": "Abandoned at 7500m due to fatal avalanche"
+  },
+  {
+   "date": "1992-10-11",
+   "kind": "accident",
+   "title": "Fatal fall during a retreat on the South Face",
+   "text": "During an alpine-style attempt on a new line, one climber fell from about 7100m when a rope anchor came away; his partner descended alone over several days.",
+   "people": [
+    "Pierre Beghin",
+    "Jean-Christophe Lafaille"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-923-01",
+   "quote": "Beghin fell when rope came away from mountain at about 7100m"
+  },
+  {
+   "date": "1997-12-25",
+   "kind": "accident",
+   "title": "Winter avalanche below the Fang",
+   "text": "Two of three climbers on a winter attempt towards the southwest ridge were killed by an avalanche; the third was injured.",
+   "people": [
+    "Anatoli Boukreev",
+    "Dmitri Sobolev",
+    "Simone Moro"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-winter-climbing-history-of-annapurna-i/",
+   "quote": "On December 25, 1997, two great Kazakh mountaineers, Anatoli Boukreev and Dmitri Sobolev, perished in an avalanche."
+  },
+  {
+   "date": "1999-04-29",
+   "kind": "accident",
+   "title": "Two summiters fell on the descent",
+   "text": "A Korean woman climber and a Sherpa, roped together, slipped on 50 to 55 degree ice just below the col at about 8000m (HDB expedition record; the HDB death list gives 7600m) after summiting and were not found. The first name is spelled as in 8000ers.com; HDB writes \"Hyung-Ok Ji\".",
+   "people": [
+    "Ji Hyun-Ok",
+    "Kami Dorje Sherpa"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-991-01",
+   "quote": "other two slipped roped together and disappeared and not found in search in C3 area next day"
+  },
+  {
+   "date": "2008-05-23",
+   "kind": "rescue",
+   "title": "Rescue attempt on the East Ridge",
+   "text": "A climber fell ill at Camp 4 (7400m) after turning back at 7850m. Team-mates and climbers from other expeditions went up with medicine; he died on 23 May (HDB: AMS, 7400m; 8000ers.com: pulmonary edema).",
+   "people": [
+    "Iñaki Ochoa de Olza",
+    "Horia Colibasanu",
+    "Ueli Steck",
+    "Alexei Bolotov"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Ueli_Steck",
+   "quote": "Medical help was slow in coming and the Spanish climber died despite Steck's help."
+  },
+  {
+   "date": "2010-04-29",
+   "kind": "rescue",
+   "title": "Helicopter longline rescue from Camp 4 (6950m)",
+   "text": "After a late summit on 27 April one Spanish climber collapsed at about 7600m and died. On 29 April three surviving climbers were lifted from Camp 4 by longline, described as the highest longline extraction recorded at that time.",
+   "people": [
+    "Tolo Calafat",
+    "Juanito Oiarzabal",
+    "Carlos Pauner",
+    "Daniel Aufdenblatten",
+    "Richard Lehner"
+   ],
+   "sourceUrl": "https://explorersweb.com/annapurna-2010-the-highest-longline-rescue-saves-three/",
+   "quote": "Then, a distress call from Annapurna I turned the training into the highest longline extraction then recorded."
+  },
+  {
+   "date": "2010-04-27",
+   "kind": "record",
+   "title": "Two women completed (or claimed) all fourteen 8000m peaks on Annapurna in the same month",
+   "text": "HDB lists Edurne Pasaban (Spain) on the summit on 2010-04-17 without oxygen and Oh Eun-Sun (S Korea) on 2010-04-27, noting \"Miss Oh's 14th 8000er\". The standing of the claims to all fourteen peaks is outside this file.",
+   "people": [
+    "Edurne Pasaban",
+    "Oh Eun-Sun"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+   "quote": "2010 Spr Nepal S Korea Oh Eun-Sun N Face Success 6 ANN1-101-05"
+  },
+  {
+   "date": "2011-10-18",
+   "kind": "accident",
+   "title": "Three lost on the South Face",
+   "text": "Three Korean climbers attempting the South Face died; HDB gives the cause as a crevasse fall at 6300m.",
+   "people": [
+    "Park Young-Seok",
+    "Shin Dong-Min",
+    "Kang Ki-Seok"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-113-02",
+   "quote": "3 members (Park, Kang, Shin) killed in crevasse fall"
+  },
+  {
+   "date": "2013-10",
+   "kind": "dispute",
+   "title": "Solo South Face claim and the French repeat",
+   "text": "A solo ascent of a new South Face line was reported for the night of 8-9 October 2013 and won a Piolet d'Or; it had no summit photograph and is marked disputed/unverified in the Himalayan Database. Two French climbers made an undisputed ascent of the same line on 24 October.",
+   "people": [
+    "Ueli Steck",
+    "Yannick Graziani",
+    "Stephane Benoist"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Annapurna",
+   "quote": "There are significant doubts about this claim."
+  },
+  {
+   "date": "2015-03-24",
+   "kind": "record",
+   "title": "Earliest spring summit date in the HDB list; two died on the descent",
+   "text": "Thirteen people summited on 24 March 2015; a member and a Sherpa died in a fall at about 7100-7400m on the descent in the early hours of 25 March.",
+   "people": [
+    "Samuli Mansikka",
+    "Pemba Sherpa"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-151-01",
+   "quote": "Mansikka and Pemba Sherpa fatal fall at 7100m."
+  },
+  {
+   "date": "2019-04-23",
+   "kind": "rescue",
+   "title": "Climber left above 7500m for over 40 hours",
+   "text": "A Malaysian climber collapsed on the descent after summiting with 30 others. He was located on 25 April and reached by four rescuers dropped at Camp 3 by helicopter longline. The source article (29 April 2019) was written while he was alive in hospital; the HDB death list includes him (AMS, 7550m) under the date 23 May 2019, a date no other fetched source confirms.",
+   "people": [
+    "Wui Kin Chin"
+   ],
+   "sourceUrl": "https://www.alanarnette.com/2019/04/29/everest-2019-near-death-on-annapurna-what-happened/",
+   "quote": "Through a series of events, he went missing for over 40 hours, left alone above 7,500-meters"
+  },
+  {
+   "date": "2021-04",
+   "kind": "record",
+   "title": "Record 67 summits in one season",
+   "text": "Spring 2021 brought 67 summits with helicopter resupply to Camp 4 and heavy use of oxygen (the HDB list also has 67 ascents for 2021).",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/annapurna-a-climbers-guide/",
+   "quote": "In spring 2021, a record 67 climbers reached the summit of Annapurna."
+  },
+  {
+   "date": "2023-04",
+   "kind": "rescue",
+   "title": "Crevasse rescue after three days; one death; several airlifts",
+   "text": "In the April 2023 summit wave one climber fell into a crevasse at around 6,000m between Camp 3 and Camp 2 on 17 April and was brought out alive on 20 April from about 60m down (HDB ANN1-231-04); one summiter died on the descent (HDB death list: AMS, 6700m); ExplorersWeb reported at least six climbers airlifted on 18 April. Numbers only, as the events are recent.",
+   "people": [],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-231-04",
+   "quote": "He went down one of the holes and descended the entire length of his rope which was about 60m.",
+   "corroboration": [
+    {
+     "sourceUrl": "https://explorersweb.com/annapurna-drama-continues/",
+     "quote": "At least six climbers were airlifted today.",
+     "supports": "number airlifted on 18 April 2023"
+    },
+    {
+     "sourceUrl": "https://explorersweb.com/annapurna-drama-continues/",
+     "quote": "He fell into a crevasse yesterday at around 6,000m.",
+     "supports": "date and height of the fall"
+    }
+   ]
+  },
+  {
+   "date": "2023-04-17",
+   "kind": "other",
+   "title": "Ski descent from the summit without oxygen (2023)",
+   "text": "A Polish climber skied from the summit after climbing without oxygen; his partner descended on foot (HDB: Ski/Snowboard flag; three short rappels of 10 to 12m below Camp 3). No fetched source calls this a first: the 1995 ski descent was also made without oxygen according to HDB.",
+   "people": [
+    "Bartek Ziemski"
+   ],
+   "sourceUrl": "https://explorersweb.com/annapurna-drama-continues/",
+   "quote": "Their fast ascent and descent, with Ziemski on skis all the time, allowed them to reach Base Camp quickly and avoid the avalanche that swept away the fixed ropes."
+  },
+  {
+   "date": "2024-04",
+   "kind": "access",
+   "title": "Helicopter flights from Camp 3 after summiting",
+   "text": "ExplorersWeb reported that some 2024 summiters were flown from Camp 3 straight to Kathmandu, and that the whole season consisted of one summit wave.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/annapurna-helicopter-rides/",
+   "quote": "They were airlifted from Camp 3 straight back to Kathmandu."
+  },
+  {
+   "date": "2025-04-07",
+   "kind": "accident",
+   "title": "Avalanche between Camp 2 and Camp 3 during the summit wave",
+   "text": "An avalanche struck the route at the Great Couloir section, slightly above Camp 2, while about 40 people were summiting; two Nepali staff maintaining the route died (HDB: avalanche, 5600m). Numbers only, as the event is recent.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/avalanche-during-annapurna-summit-wave/",
+   "quote": "there are reports of an avalanche that struck the route between Camp 2 and Camp 3."
+  },
+  {
+   "date": "2019",
+   "kind": "other",
+   "title": "Summit ridge study: the summit is a 300m ridge with several high points",
+   "text": "8000ers.com (Rodolphe Popier) mapped the summit ridge: about 300m long with at most 26.8m of height difference, the strict topographic summit being the C2-C3 bumps. Past ascents ended at different points depending on the exit taken; the study recommends the French couloir exit for normal-route climbers and proposes a \"tolerance zone\".",
+   "people": [],
+   "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+   "quote": "The summit of Annapurna I consists in a flat corniced summit ridge, sizing c.300m in length from"
+  },
+  {
+   "date": "2024",
+   "kind": "record",
+   "title": "Death rate: no longer the highest of the 8000m peaks by the usual ratio",
+   "text": "ExplorersWeb (April 2024): 476 summits and 73 deaths in the Himalayan Database; by the deaths-to-summits convention Nanga Parbat now ranks higher. Wikipedia (citing Guinness World Records): 13.42% as of February 2025 (75 deaths from 559 ascents). The HDB reports fetched on 2026-12-30 list 613 ascents and 75 deaths.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/how-annapurna-was-tamed-and-lost-the-most-dangerous-record/",
+   "quote": "According to the statistics of The Himalayan Database, Annapurna has a total of 476 summits and 73 deaths."
+  },
+  {
+   "date": "1950/2026",
+   "kind": "other",
+   "title": "Causes of death in the Himalayan Database list",
+   "text": "Counted from the fetched HDB Peak Deaths Report (75 deaths, 1970 to spring 2025): avalanche 39, fall 18, falling rock/ice 4, crevasse 4, AMS 3, icefall collapse 1, illness 1, exhaustion 1, disappearance 1, other/unknown 3. The 8000ers.com fatalities table (60 deaths to 2009) attributes most to the north face lines.",
+   "people": [],
+   "sourceUrl": "https://www.himalayandatabase.com/scripts/peakdead.php",
+   "quote": "Death Count = 75"
+  },
+  {
+   "date": "2026-08",
+   "kind": "other",
+   "title": "Proposal to rename the mountain",
+   "text": "A rural municipality in the Annapurna region proposed adding a mountaineer's name to Annapurna I (\"Nimsdai Annapurna\") and to the Maurice Herzog Trail that leads to the north side; ExplorersWeb describes the proposal as far from confirmed, needing federal approval.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/authorities-propose-renaming-annapurna-to-honor-nirmal-purja/",
+   "quote": "They suggested renaming it “Nimsdai Annapurna.”"
+  },
+  {
+   "date": "2019",
+   "kind": "access",
+   "title": "North-side approach: the Maurice Herzog Trail and helicopter access",
+   "text": "Expeditions climb from the north-side base camp, typically reached by helicopter; trekkers visit the Sanctuary on the south side. The trekking route to the north side was named the Maurice Herzog Trail in 2019 and has steep, exposed sections.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/authorities-propose-renaming-annapurna-to-honor-nirmal-purja/",
+   "quote": "While climbing expeditions set camp and climb from the north side (typically reached by helicopter), trekkers mainly visit the so-called Sanctuary on the south side of the mountain"
+  }
+ ],
+ "disputes": [
+  {
+   "what": "Solo ascent of the South Face on 8-9 October 2013 (no summit photograph)",
+   "versions": [
+    {
+     "claim": "The climber reported reaching the summit at 1:00 am on 9 October after climbing through the night, and said he lost his camera in a small avalanche.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-133-01",
+     "quote": "At 6:00 pm he started up the face and simply kept going till he reached the summit at 1:00 am of the 9th."
+    },
+    {
+     "claim": "The Himalayan Database lists the ascent but ticks \"Success Disputed or Unverified\"; Wikipedia says there are significant doubts.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Annapurna",
+     "quote": "There are significant doubts about this claim."
+    },
+    {
+     "claim": "Doubt rests on the absence of photographs or GPS data; two Sherpas from his team supported the claim.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Ueli_Steck",
+     "quote": "The veracity of his claim was questioned by some due to absence of any photographs or GPS tracking data."
+    },
+    {
+     "claim": "The leader of the French pair who repeated the line two weeks later reported seeing traces of the climb and said he was sure of it.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-133-02",
+     "quote": "He is completely sure Steck did it."
+    },
+    {
+     "claim": "Base camp staff reported seeing a headlamp near the summit that night.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-133-01",
+     "quote": "I saw light near the summit about 200m and also our kitchen staff Ngim Dawa saw the headlight when climbing and descending"
+    }
+   ]
+  },
+  {
+   "what": "Korean winter claim to the main summit, 7 December 1984",
+   "versions": [
+    {
+     "claim": "The Korean expedition claimed that one member and four Sherpas reached the main summit by the Dutch Rib.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-844-03",
+     "quote": "Koreans claim one Korean woman and four Sherpas summitted Annapurna I Main Summit, which is disputed by French team."
+    },
+    {
+     "claim": "The leader of a French team on the same side said the party was seen too far from the summit to have reached it in the time claimed, and that the Koreans' Sherpas said no one reached the top. HDB records the claim as unrecognised and credits the Central summit.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-844-03",
+     "quote": "The Sherpas with the French were told by the Koreans' Sherpas that no one got to the top."
+    },
+    {
+     "claim": "ExplorersWeb (2025) calls the claim \"disputed and eventually proven false\".",
+     "sourceUrl": "https://explorersweb.com/the-winter-climbing-history-of-annapurna-i/",
+     "quote": "summited with four sherpas on December 7, but this claim was disputed and eventually proven false."
+    }
+   ]
+  },
+  {
+   "what": "Point reached on the summit ridge by the 1985 Northwest Face party",
+   "versions": [
+    {
+     "claim": "HDB and the 8000ers.com route table list the 1985 ascent as a success on Annapurna I (8091m).",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1985 Spr Nepal Italy, Austria Reinhold Messner NW Face Success 2 ANN1-851-01"
+    },
+    {
+     "claim": "8000ers.com researchers concluded the party stopped at the ridge junction, about 5m lower and 65m from the highest point; Guinness World Records changed its record on that basis (ExplorersWeb, 2023).",
+     "sourceUrl": "https://explorersweb.com/reinhold-messner-loses-record-as-first-14x8000m-summiter/",
+     "quote": "“We found out that Messner obviously stopped at the ridge junction…only five meters in altitude, but 65 meters in distance [from Annapurna’s true summit].”"
+    },
+    {
+     "claim": "The climber dismissed the exercise.",
+     "sourceUrl": "https://explorersweb.com/jurgalski-drops-bomb-on-mountaineering-history-but/",
+     "quote": "“If anybody thinks that what I did was BS, I can live with it. If it was just five metres below on this long ridge…” he added, referring to Annapurna I."
+    },
+    {
+     "claim": "The 8000ers.com summit study itself says past ascents should all remain accepted and proposes a tolerance zone for the future.",
+     "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+     "quote": "The present article doesn't intend to undervalue nor dismiss any past claims"
+    }
+   ]
+  },
+  {
+   "what": "Solo ascent claimed on the north face in autumn 1990",
+   "versions": [
+    {
+     "claim": "An Italian climber claimed a solo ascent on 25 October 1990.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peakexp.php",
+     "quote": "1990 Aut Nepal Italy Giancarlo Gazzola N Face Success (Claimed) ANN1-903-03"
+    },
+    {
+     "claim": "The Himalayan Database ticks \"Claim Unrecognized\" and notes \"Illegal ascent claimed\"; the AAJ report it cites could not be read.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-903-03",
+     "quote": "Illegal ascent claimed"
+    }
+   ]
+  },
+  {
+   "what": "Whether the 1950 summit was reached, and the official account of the first ascent",
+   "versions": [
+    {
+     "claim": "All fetched sources record the 1950 ascent as the first ascent.",
+     "sourceUrl": "https://explorersweb.com/the-75th-anniversary-of-the-first-ascent-of-an-8000m-peak-annapurna-i/",
+     "quote": "At around 2 pm, Herzog and Lachenal topped out in -40°C, becoming the first people to summit an 8,000m peak."
+    },
+    {
+     "claim": "The 8000ers.com summit study notes that the veracity of the first-ascent summit \"had notably been questionned\" around the 60th anniversary; it does not withdraw the ascent.",
+     "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+     "quote": "in particular following the 60 anniversary of the first"
+    },
+    {
+     "claim": "Later publications (a summiter's journals, 1996; the book True Summit) dispute the leader's account of the expedition, not the summit.",
+     "sourceUrl": "https://explorersweb.com/the-75th-anniversary-of-the-first-ascent-of-an-8000m-peak-annapurna-i/",
+     "quote": "Lachenal’s posthumously published journals (1996) revealed tensions, including his frustration with Herzog’s prolonged summit photography and the official narrative’s omissions."
+    }
+   ]
+  },
+  {
+   "what": "Heights of the subsidiary summits (Central and East)",
+   "versions": [
+    {
+     "claim": "Himalayan Database: Central (Middle) 8051m, East 8026m.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANNE-073-01",
+     "quote": "Annapurna I East(8026m)"
+    },
+    {
+     "claim": "8000ers.com route table (2010): Central 8051m, East 8013m.",
+     "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=203",
+     "quote": "1 29. 04. 1974 N Ridge 3 3 8013 ANGLADA Josep Manuel x E"
+    },
+    {
+     "claim": "8000ers.com summit study (after the 2016 satellite data): Central 8013m, East 7986m.",
+     "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=243",
+     "quote": "ridge are Annapurna Central (8013m) then Annapurna East (7986m)."
+    },
+    {
+     "claim": "Wikipedia: East 7,980m, corrected after 2016.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Annapurna_I_East",
+     "quote": "The peak height and location was corrected after 2016."
+    }
+   ]
+  },
+  {
+   "what": "Date conventions and small date differences between sources",
+   "versions": [
+    {
+     "claim": "HDB dates the 1981 avalanche deaths of two Sherpas and two French climbers all to 28 September and the 1975 death to 15 April.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/peakdead.php",
+     "quote": "ANN1 Franz Tegischer 1975 Spr Apr 15 00:30 Austria"
+    },
+    {
+     "claim": "8000ers.com dates the two Sherpas to 27 September 1981 and the 1975 death to 16 April.",
+     "sourceUrl": "https://www.8000ers.com/cms/en/download.html?func=startdown&id=172",
+     "quote": "AN 9 TEGISCHER Franz A 16. 04. 1975 SE Ridge of Fang - SW Ridge Avalanche"
+    }
+   ]
+  },
+  {
+   "what": "Start point of the 1979 ski descent attempt",
+   "versions": [
+    {
+     "claim": "HDB 1979 expedition record: the skier began skiing from the summit down to Camp 6 on 30 April.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-791-02",
+     "quote": "Morin immediately began skiing down from summit to C6."
+    },
+    {
+     "claim": "HDB 1995 expedition record: the 1979 skier started about 200m below the summit, below the rock section.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#ANN1-951-01",
+     "quote": "In 1979 French skier started not from summit but 200m below it, below rock section."
+    }
+   ]
+  }
+ ],
+ "notFound": [
+  "American Alpine Journal reports: every publications.americanalpineclub.org article URL redirects to americanalpineclub.org, which this session cannot reach, so no AAJ text was read. The AAJ article ids cited by the Himalayan Database for the key climbs are listed in the notes file (e.g. 12197122900 South Face 1970, 12198528502 East Ridge 1984, 12198624204 Northwest Face 1985, 12199728702 Northwest Ridge 1996, 13201212553 \"Annapurna at Last\" 2013).",
+  "Formal grades (alpine grade, UIAA, WI, M) for every route except the 2013 South Face line: none of the fetched sources gives one; only slope angles and partial rock grades are recorded.",
+  "Wikipedia has no \"routes\" section for Annapurna; the route index here is the 8000ers.com route table (to 2009) plus Himalayan Database route labels. Wikipedia pages for Jean-Christophe Lafaille could not be fetched (HTTP 429 twice).",
+  "Whether the Himalayan Database route labels \"SW Ridge\" (spring 2025, a 15-summiter commercial expedition) and \"NE Face\" (June 2023) describe anything other than the normal north-face route: no other fetched source mentions a different line; ExplorersWeb describes the June 2023 ascent as a normal fixed-rope climb from Base Camp via Camp 3.",
+  "Outcome of the Italian plan (spring 2025) to climb a variation of the 1996 Northwest Ridge route: announced by ExplorersWeb; no result found, and no separate expedition for it appears in the HDB list.",
+  "A first snowboard descent: none found. A first parapente/paraglider descent: none recorded in the HDB records read.",
+  "Which exact lower line the HDB labels \"NE Buttress\", \"N Buttress-N Face\" and \"1984 Spanish rte\" refer to, and whether they coincide with the 1974 Spanish north ridge of the East summit.",
+  "A complete, sourced ascent count per route after 2009: the 8000ers.com route table ends with the 2008 season and HDB labels most later north-side ascents only \"N Face\".",
+  "First ascent by a woman without oxygen stated as such by a source: the 1991 entry is derived from the HDB women-only list, not stated as a \"first\" by any source.",
+  "Details of the autumn 1981 French NW Buttress accident, the 1982 and 1983 Dutch Rib avalanches, and the 2012 avalanche beyond the HDB summary lines were not researched further.",
+  "8000ers.com carries the notice \"No text, list, table or image on this site may be copied, republished or used to train AI without written permission\"; only short line quotes are used here as citations, and the owner may wish to check before displaying its tables.",
+  "An undisputed first solo ascent of the main summit: none found. The October 2013 claim is \"Success Disputed or Unverified\" in the Himalayan Database, the October 1990 claim is \"Claim Unrecognized\", and the 2007 solo ended on the East summit.",
+  "A source stating that the 2023 ski descent was a first of any kind: none found (the 1995 descent was also without oxygen according to HDB).",
+  "Checker: route list compared with the 8000ers.com route table (main, Central-Peak and East-Peak tables), every success route label in the HDB peak expedition list, and the Wikipedia article (which has no route section). No climbed route was found that is missing from routes[]. The 8000ers.com East-Peak entry \"2 a 23. 10. 1984 W Face of Tarke Kang col - E Ridge\" is the lower part of the 1984 East Ridge traverse; \"2 c 16. 10. 1988 SW Flank of Tarke Kang - E ridge\" (one ascent to the East summit, climber died on descent) and the Central-Peak entry \"1 c 28. 05. 2004 N Face (variation)\" are recorded as notable items under the 1988 far-east-rib and German-route entries, not as separate routes."
+ ],
+ "checker": {
+  "checkedOn": "2026-12-30",
+  "corrections": [
+   "summary.firstSolo set to null: the only solo claim (9 Oct 2013) is marked \"Success Disputed or Unverified\" by HDB, so it is no longer presented as the first solo; it moved to summary.firstSoloDisputedClaim (disputed:true) with a note, and stays in disputes[].",
+   "Route south-face-steck-lafaille-line-2013: firstAscent was the disputed 9 Oct 2013 solo claim; it now holds the undisputed 24 Oct 2013 ascent (Graziani, Benoist; HDB ANN1-133-02 and the HDB ascent list) and the claim moved to a new field disputedEarlierClaim (disputed:true). Neither side is judged.",
+   "summary.firstByAWoman: the two Sherpas (men) were listed in people[] of the \"first by a woman\" entry; people[] now holds the two women only, the Sherpas are mentioned in style.",
+   "Removed \"First ski descent recorded without supplementary oxygen\" (2023-04-17) from summary.otherFirsts: no fetched source states it, and HDB records the 1995 ski descent as made without oxygen too (ANN1-951-01 \"Not Used\"; both skiers Oxy \"No\" in the ascent list). The 2023 descent stays in notable[] with kind changed from \"first\" to \"other\", and people[] reduced to the skier.",
+   "summary.otherFirsts 1977 entry: \"first autumn ascent\" and \"first ascent by a Nepali climber\" are now labelled as derived from the HDB ascent list. 1979 ski entry: HDB records disagree on whether skiing began at the summit or 200m below; both versions are now given and a dispute entry was added.",
+   "Route south-face-japanese-route firstAscent: the quote carried the two climbers' ages and home city; replaced by the 8000ers.com route-table line plus corroboration.",
+   "Two HDB list quotes that carried a person's sex and age (1991 summiter row, 1975 death row) were cut back to name, date and nationality.",
+   "Added summitReached (\"main\", \"central\" or \"east\") to every route firstAscent so that the five routes ending on a subsidiary summit cannot be displayed as ascents of Annapurna I main summit.",
+   "Added a corroboration[] list (sourceUrl + verbatim quote) to every ascent object whose own quote did not carry the date or every named person: rows of the HDB Peak Ascents Report for main-summit ascents, 8000ers.com route-table lines and HDB expedition-record sentences for the subsidiary-summit ascents and the attempted-only routes. All dates and names agreed; none had to be changed.",
+   "notable 2023-04 rescue: the cited URL carried a person's name in its slug and the text carried a detail found only in another name-bearing URL. Source changed to HDB ANN1-231-04 plus the name-free ExplorersWeb report of 18 April 2023; the \"untied end of a fixed rope\" detail was dropped; dates 17 and 20 April added. No names.",
+   "notable 2019-04-23: text now says that the 23 May 2019 death date is the HDB list entry only and is not confirmed by another fetched source (the cited article was written while the climber was alive).",
+   "notable 1999-04-29: added that the HDB death list gives 7600m (the expedition record says about 8000m) and that the spelling of the first name differs between 8000ers.com and HDB."
+  ],
+  "method": "All 215 original quotes re-verified against the author's cache; 203 of them (60 of 71 distinct source URLs) re-verified against pages fetched again by the checker (HDB peak reports and 45 expedition records, the three 8000ers.com files, 16 ExplorersWeb articles, Wikipedia Annapurna, Ueli Steck, Tomaz Humar, 1970 British expedition). Every named summiter and date in an ascent object was compared with the HDB Peak Ascents Report or, for subsidiary summits and attempts, with the HDB expedition record and the 8000ers.com tables."
+ }
+}
