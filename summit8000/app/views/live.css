@@ -211,8 +211,8 @@ html[data-layout="phone"] .live .tv-wp__text, html[data-layout="side"] .live .tv
 /* Overlay: the host writes three lines of notes at the bottom left, about 900 by 120 px; nothing of ours stands there. */
 html[data-embed="overlay"] .live .strip { left: auto; right: var(--edge); }
 html[data-embed="overlay"][data-layout="desk"] .live__rail { max-height: calc(100% - var(--top) - 284px); }
-html[data-embed="overlay"][data-layout="desk"] .live__dock { left: auto; right: var(--edge); transform: none; bottom: 144px; }
-html[data-embed="overlay"][data-layout="desk"] .live__side { max-height: calc(100% - var(--top) - 360px); }
+html[data-embed="overlay"][data-layout="desk"] .live__dock { left: auto; right: var(--edge); transform: none; bottom: var(--host-notes); }
+html[data-embed="overlay"][data-layout="desk"] .live__side { max-height: calc(100% - var(--top) - 364px); }
 @media (min-width: 1800px) {
   html[data-embed="overlay"][data-layout="desk"] .live__dock { bottom: 46px; }
   html[data-embed="overlay"][data-layout="desk"] .live__side { max-height: calc(100% - var(--top) - 260px); }

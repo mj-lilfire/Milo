@@ -239,7 +239,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     await page.waitForFunction(() => document.querySelector('#view .tv')?.dataset.meshTriangles);
     timings.everest3dMs = Date.now() - t1;
     await settle(page, 900);
-    const v3 = (await page.locator('#view').innerText()).replace(/\s+/g, ' ');
+    const v3 = await words(page);
     check('Everest / 3D view: the preview note names the grid and the source',
       /Browser preview built from 16 m elevation data \(NASA High Mountain Asia 8 m data, gaps filled from the 30 m model\)/.test(v3) && !/built from 30 m elevation data/.test(v3));
     const v3All = await words(page);
@@ -248,7 +248,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     const px3 = await canvasPixels(page);
     check('Everest / 3D view: the canvas is drawn and not blank', px3 && px3.variance > 200, px3 ? `variance ${px3.variance.toFixed(0)}` : 'no canvas');
     // Line of sight from Camp 2 to the summit, and what the view says of the model it used.
-    await page.locator('#view .v3d-los > summary').click();
+    await page.click('#view [data-seg="sight"]');
     await page.selectOption('#v3d-los-a', 'c2');
     await page.selectOption('#v3d-los-b', 'summit');
     await settle(page, 400);
@@ -289,7 +289,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     check('Everest: a sight line across the filled wall is weighed against the 30 m allowance; heights carry \u00b1122 m on filled and feathered nodes and \u00b1110 m on measured ones (the summit\u2019s too)',
       core.basis === 'geometric, about 16 m terrain surface, no refraction or diffraction' && core.crosses === true && core.allMeasured === false && core.settleM === 122
         && /1\.62 km of this line is on terrain that is filled from the 30 m model or altered/.test(core.note) && core.pmFilled === 122 && core.pmFeathered === 122 && core.pmSummit === 110 && core.pmClean === 110, JSON.stringify(core));
-    await page.locator('#view .v3d-los > summary').click();
+    await page.click('#view [data-seg="light"]');
     await settle(page, 300);
     // The height under the cursor: over a block with filled nodes it says so and gives the wide
     // range; over a block with none it gives the finer grid's own range and no such words.
@@ -373,7 +373,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     check('K2 / Hazards: no "null", "undefined" or "NaN" is written out', strayK2.length === 0, strayK2.slice(0, 4).join('; '));
     await goView(page, 'view3d');
     await settle(page, 600);
-    const v3K2 = (await page.locator('#view').innerText()).replace(/\s+/g, ' ');
+    const v3K2 = await words(page);
     check('K2 / 3D view: the preview note says 16 m elevation data from the NASA 8 m data', /Browser preview built from 16 m elevation data \(NASA High Mountain Asia 8 m data, gaps filled from the 30 m model\)\./.test(v3K2));
     await save(page, 'k2-view3d.png');
 
@@ -484,7 +484,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
             && /No profile: no two consecutive waypoints/i.test(hzD) && /Ground slope, averaged over 30\u201360 m/.test(hzD) && !/16 m|averaged to 30 m cells|Join step/.test(hzD) && !/Filled terrain/.test(await words(page, '#view .hz-table')) && await page.locator('#view .hz-filled-note').count() === 0);
         await goView(page, 'view3d');
         await settle(page, 600);
-        const v3D = (await page.locator('#view').innerText()).replace(/\s+/g, ' ');
+        const v3D = await words(page);
         check('dhaulagiri / 3D view: the preview note says 30 m elevation data (Copernicus GLO-30)', /Browser preview built from 30 m elevation data \(Copernicus GLO-30\)\./.test(v3D));
       }
     }

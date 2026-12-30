@@ -1,128 +1,45 @@
-/* 3D view: full-bleed terrain with overlay blocks. Below 1100 px the blocks leave the
-   terrain and stack in a single column. */
+/* 3D view: panels over the terrain. Material and shared parts are in ../glass.css, ../shell.css and ../float.css. */
 
-.v3d { position: relative; height: 100%; min-height: 600px; overflow: hidden; --v3d-scrim: rgba(10, 13, 16, 0.86); }
-.v3d__terrain { position: absolute; inset: 0; }
-.v3d__terrain .tv { min-height: 0; }
-
-/* The overlay blocks let drags through to the terrain except on their own controls. */
-.v3d__top, .v3d__bottom { position: absolute; z-index: 2; display: flex; justify-content: space-between; pointer-events: none; }
-.v3d__top { left: 24px; right: 24px; top: 20px; align-items: flex-start; gap: 20px; }
-.v3d__bottom { left: 24px; right: 76px; top: 150px; bottom: 20px; align-items: flex-end; gap: 24px; }
-
-.v3d__head, .v3d__readouts, .v3d__controls, .v3d-los, .v3d__note {
-  background: var(--v3d-scrim); border: 1px solid var(--line); border-radius: var(--radius);
-}
-.v3d__head { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; min-width: 0; flex: 0 1 auto; }
-.v3d__mode { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
-/* Two lines are always reserved: the opening camera is fitted around this panel, and the
-   heading ("..., looking south-east") must not change the panel's height after the fit. */
-.v3d__title { font-size: 30px; line-height: 1.2; min-height: 2.4em; overflow-wrap: anywhere; }
-
-.v3d__readouts { margin: 0; padding: 12px 16px; display: flex; gap: 12px 20px; flex: none; }
-.v3d-ro { display: flex; flex-direction: column; gap: 2px; width: 146px; }
+.v3d__head { gap: 4px; }
+.v3d__readouts { margin: 6px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.v3d-ro { padding: 7px 0; border-top: 1px solid var(--hairline); min-width: 0; }
+.v3d-ro[data-readout="cursor"] { grid-column: 1 / -1; }
+.v3d-ro dt { font-size: 12px; color: var(--text-2); }
 .v3d-ro dd { margin: 0; }
-.v3d-ro .label { color: var(--text); }
-.v3d-ro__value { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.v3d-ro__sub { font-size: 12px; line-height: 1.3; color: var(--muted); min-height: 2.6em; }
+.v3d-ro .v3d-ro__value { font-family: var(--font-text); font-size: 15px; font-weight: 500; line-height: 1.35; }
+.v3d-ro__sub { font-size: 12px; line-height: 1.35; color: var(--text-2); }
+/* Two lines are kept for the notes under the figures, so that the panel does not jump while the camera turns. */
+.v3d-ro:not([data-readout="cursor"]) .v3d-ro__sub { min-height: 2.7em; }
+.v3d__terrain-note { padding: 2px 0 2px 10px; border-left: 3px solid var(--alert); font-size: 12.5px; line-height: 1.45; }
 
-.v3d__controls { pointer-events: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; max-width: 640px; min-width: 0; max-height: 100%; overflow: auto; }
-.v3d__group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.v3d__group > .label, .v3d__grouphead .label { color: var(--text); }
-.v3d__group > label.label { align-self: flex-start; }
-.v3d__grouphead { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
-.v3d__date { font-size: 13px; color: var(--muted); }
-.v3d__btnrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
-.v3d__hint { font-size: 12px; color: var(--muted); }
+.v3d__viewrow { display: flex; gap: 8px; }
+.v3d__viewrow .seg { flex: 1 1 auto; }
+.v3d__viewrow .glass-tab { padding: 0 8px; }
+.v3d__routebtn { padding: 0 13px; font-size: 13px; }
+.v3d__routebtn[aria-pressed="true"]::before { content: "\2713"; font-size: 13px; }
+.v3d .glass-chip:disabled, .v3d .glass-tab:disabled { color: var(--text-2); border-style: dashed; cursor: not-allowed; }
+.v3d__date { font-size: 12.5px; color: var(--text-2); }
 
-.v3d__field { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 180px; }
-.v3d__field label, .v3d__time label { font-size: 12px; color: var(--muted); }
-.v3d__field select {
-  height: var(--hit); width: 100%; min-width: 0; padding: 0 10px;
-  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px;
-}
-.v3d__field select:hover:not(:disabled) { border-color: var(--muted); }
-.v3d select:disabled { color: var(--muted); cursor: not-allowed; }
-
-/* Two-line buttons: name over a time or a note. */
-.v3d-btn { flex-direction: row; padding: 4px 10px; text-align: left; }
-.v3d-btn:has(.v3d-btn__sub) { display: inline-grid; grid-template-columns: auto auto; column-gap: 8px; align-content: center; justify-content: start; }
-.v3d-btn__main { grid-column: 2; }
-.v3d-btn__sub { grid-column: 2; font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--muted); }
-.v3d-btn[aria-pressed="true"]::before { grid-row: 1 / span 2; align-self: center; }
-.v3d-btn:not([aria-pressed="true"]):has(.v3d-btn__sub) .v3d-btn__main,
-.v3d-btn:not([aria-pressed="true"]):has(.v3d-btn__sub) .v3d-btn__sub { grid-column: 1 / span 2; }
-/* Unavailable here: dashed outline and its own note, at full text contrast. */
-.v3d .btn:disabled { opacity: 1; color: var(--muted); border-style: dashed; background: var(--bg); }
-.v3d .btn[aria-pressed="false"]:not(:disabled) .v3d-btn__main { color: var(--text); }
-
-.v3d__time { display: grid; grid-template-columns: auto minmax(120px, 1fr) auto; align-items: center; gap: 12px; }
-.v3d__time input[type="range"] { width: 100%; height: var(--hit); margin: 0; accent-color: var(--accent); background: transparent; cursor: pointer; }
-.v3d__timeout { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 9ch; text-align: right; }
-
-.v3d__side { pointer-events: auto; display: flex; flex-direction: column; gap: 10px; width: 400px; flex: none; max-height: 100%; min-height: 0; }
-.v3d-los { overflow: auto; min-height: var(--hit); flex: 0 1 auto; }
-.v3d-los summary { min-height: var(--hit); padding: 0 16px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.v3d-los summary .label { color: var(--text); }
-.v3d-los summary::before { content: "+"; font-family: var(--font-mono); color: var(--muted); }
-.v3d-los[open] summary::before { content: "\2212"; }
-.v3d-los summary::-webkit-details-marker { display: none; }
-.v3d-los__body { display: flex; flex-direction: column; gap: 10px; padding: 2px 16px 14px; }
-.v3d-los__ends { display: flex; gap: 10px; }
-.v3d-los__ends .v3d__field { flex: 1 1 0; }
-.v3d-los__result { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
-.v3d-los__headline { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 14px; }
-.v3d-los__facts { margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-.v3d-los__facts > div { display: grid; grid-template-columns: 132px 1fr; gap: 8px; }
-.v3d-los__facts dt { color: var(--muted); }
+.v3d-los__body { gap: 10px; }
+.v3d-los__ends { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.v3d__field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.v3d__field label { font-size: 12.5px; color: var(--text-2); }
+.v3d-los__pick { justify-content: center; font-size: 13px; }
+.v3d-los__result { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--hairline); }
+.v3d-los__headline { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13.5px; line-height: 1.4; }
+.v3d-los__facts { margin: 0; display: flex; flex-direction: column; font-size: 13px; }
+.v3d-los__facts > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; padding: 7px 0; border-top: 1px solid var(--hairline); }
+.v3d-los__facts dt { color: var(--text-2); font-size: 12.5px; }
 .v3d-los__facts dd { margin: 0; display: flex; flex-direction: column; }
-.v3d-los__note { font-size: 12px; color: var(--muted); }
-.v3d-los__none { font-size: 14px; }
+.v3d-los__note { font-size: 12px; line-height: 1.4; color: var(--text-2); }
+.v3d-los__none { font-size: 13px; line-height: 1.5; }
 
-.v3d__note { padding: 12px 16px 4px; font-size: 13px; overflow: auto; flex: 0 2 auto; min-height: 110px; }
-.v3d__note .limits ul { max-height: 30vh; overflow: auto; }
-
-/* Without WebGL the terrain block is a text panel in the page flow, not a backdrop. */
-.v3d--no-webgl { height: auto; min-height: 0; overflow: visible; display: flex; flex-direction: column; gap: 16px; padding: 16px; }
-.v3d--no-webgl .v3d__terrain, .v3d--no-webgl .v3d__top, .v3d--no-webgl .v3d__bottom { position: static; }
-.v3d--no-webgl .v3d__top { flex-wrap: wrap; }
-.v3d--no-webgl .v3d__bottom { align-items: flex-start; flex-wrap: wrap; }
-.v3d--no-webgl .v3d__side { max-height: none; }
-
-@media (max-width: 1100px) {
-  .v3d { height: auto; min-height: 0; overflow: visible; display: flex; flex-direction: column; gap: 12px; padding: 12px; }
-  /* Order in the column: heading, terrain, readouts, then the controls. */
-  .v3d__top { display: contents; }
-  .v3d__head { order: 1; }
-  .v3d__title { min-height: 0; }
-  .v3d__terrain { order: 2; }
-  .v3d__readouts { order: 3; }
-  .v3d__bottom { order: 4; position: static; flex-direction: column; align-items: stretch; gap: 12px; }
-  .v3d__controls { max-height: none; overflow: visible; }
-  .v3d__terrain { position: relative; inset: auto; flex: none; height: 62vh; min-height: 380px; max-height: 620px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .v3d--no-webgl .v3d__terrain { height: auto; max-height: none; }
-  .v3d__title { font-size: 24px; }
-  .v3d__readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-  .v3d-ro { width: auto; }
-  .v3d-ro__sub { min-height: 0; }
-  .v3d__controls { max-width: none; }
-  .v3d__side { width: auto; max-height: none; }
-  .v3d-los, .v3d__note { overflow: visible; }
-  .v3d__note .limits ul { max-height: none; }
-}
-
-@media (max-width: 480px) {
-  .v3d__readouts { grid-template-columns: 1fr 1fr; }
-  .v3d__time { grid-template-columns: 1fr auto; }
-  .v3d__time label { grid-column: 1 / -1; margin-bottom: -8px; }
-  .v3d-los__ends { flex-direction: column; }
-  .v3d-los__facts > div { grid-template-columns: 112px 1fr; }
-  .v3d-btn { flex: 1 1 calc(50% - 8px); }
-}
-
-.v3d__summit-height { margin-top: 6px; font-size: 13px; color: var(--text); }
-/* Inside a 3D host the terrain area is a hole; the page's own background must not cover it. */
-.v3d--embedded { background: transparent; }
-
-/* A finer terrain file that failed to load: the 30 m model is shown, and this says so. */
-.v3d__terrain-note { margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--alert, #FF7A5C); font-size: 13px; color: var(--text); }
+/* The low sheet on a phone keeps the title and three figures in one row. */
+html[data-layout="phone"] .v3d__readouts, html[data-layout="side"] .v3d__readouts { grid-template-columns: 1fr 1fr 1fr; gap: 0 10px; }
+html[data-layout="phone"] .v3d-ro { padding: 5px 0 0; }
+html[data-layout="phone"] .v3d-ro__value { font-size: 13px; }
+html[data-layout="phone"] .v3d__head .v3d__title { font-size: 16px; }
+html[data-layout="phone"] .sheet[data-height="low"] .v3d__mode,
+html[data-layout="phone"] .sheet[data-height="low"] .v3d-ro__sub,
+html[data-layout="phone"] .sheet[data-height="low"] .v3d-ro[data-readout="summit"],
+html[data-layout="phone"] .sheet[data-height="low"] .v3d-ro[data-readout="cursor"] { display: none; }

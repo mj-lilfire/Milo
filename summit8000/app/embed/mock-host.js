@@ -23,14 +23,14 @@ const STATE_KEYS = ['peakId', 'routeId', 'now', 'selectedMemberId', 'layers', 'c
  *                             from before the class: a cell with a fifth entry is dropped
  *   refuseHazards             answer every hazardCells message with an `error`, and keep none
  */
-export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass'];
+export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass', 'cloudLook'];
 export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards = false, send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
   let seq = 0;
   // Names that arrive in messages (sources, state keys) are data. They are only ever used as Map
   // keys or checked against a fixed list, never as property names on an ordinary object: a source
   // called "__proto__" must not be able to reach Object.prototype.
   const stamps = new Map(); // state key -> [seq, source]: last writer wins
-  const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, glassRects: null, peers: new Map() };
+  const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, glassRects: null, cloudLook: null, peers: new Map() };
 
   function post(type, payload = {}) {
     seq += 1; // every message we send gets the next number, above everything seen so far
@@ -106,7 +106,7 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
         model.hazardCells = { ...payload, cells: capabilities.includes('hazardClass') ? cells : cells.filter((c) => Array.isArray(c) && c.length === 4), received: cells.length };
         break;
       }
-      case 'route': case 'markers': case 'viewportRect': case 'glassRects':
+      case 'route': case 'markers': case 'viewportRect': case 'glassRects': case 'cloudLook':
         model[m.type] = payload;
         break;
       default:
@@ -180,9 +180,9 @@ function boot(doc, win) {
     }
   }
 
-  // ?blur=0: a host that knows where the glass is but cannot blur behind it.
+  // ?blur=0: a host that knows where the glass is but cannot blur behind it. ?cloud=0: no cloud control.
   // ?hazardClass=0: a host from before the class of a hazard cell. ?refuse=hazardCells: one that refuses them.
-  const without = [params.get('blur') === '0' && 'glassBlur', params.get('hazardClass') === '0' && 'hazardClass'];
+  const without = [params.get('blur') === '0' && 'glassBlur', params.get('hazardClass') === '0' && 'hazardClass', params.get('cloud') === '0' && 'cloudLook'];
   const host = createMockHost({
     capabilities: MOCK_CAPABILITIES.filter((c) => !without.includes(c)),
     refuseHazards: params.get('refuse') === 'hazardCells',
@@ -218,6 +218,7 @@ function boot(doc, win) {
       `glass rects ${model.glassRects?.rects.length ?? '-'}  notes ${model.glassRects?.notes ? `${model.glassRects.notes.x}, ${model.glassRects.notes.y}` : '-'}`,
       `peak ${s.peakId ?? '-'}  route ${s.routeId ?? '-'}  now ${s.now ?? '-'}`,
       `selected ${s.selectedMemberId ?? '-'}  weather ${s.weatherScenario ?? '-'}`,
+      `cloud ${model.cloudLook ? JSON.stringify(model.cloudLook) : '-'}`,
       `layers ${s.layers ? Object.keys(s.layers).filter((k) => s.layers[k]).join(' ') || 'none' : '-'}`,
       `camera ${s.camera ? JSON.stringify(s.camera) : '-'}`,
       `sun ${s.sun ? `${s.sun.azimuthDeg} / ${s.sun.elevationDeg}` : '-'}`,
@@ -245,7 +246,7 @@ function boot(doc, win) {
     if (!message?.notes) return;
     const notes = doc.createElement('p');
     notes.className = 'host-notes';
-    notes.textContent = 'Host notes stand here (placeholder)\nabout 100 px high';
+    notes.textContent = 'Host notes stand here (placeholder)\n120 px high';
     Object.assign(notes.style, { left: `${message.notes.x}px`, bottom: `${message.windowHeight - message.notes.y}px` });
     layer.append(notes);
   }

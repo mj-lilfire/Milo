@@ -202,7 +202,7 @@ run('review fixes', async (browser) => {
 
     // ---- professional forecast on the Weather tab ----
     await goView(page, 'weather');
-    const wx = await page.locator('#view').innerText();
+    const wx = await words(page);
     check('the pasted professional forecast is shown verbatim on the Weather tab, uninterpreted',
       /Jet returns Friday 06:00\./.test(wx) && /does not read, check or interpret/.test(wx) && !/is not held in this tool/.test(wx));
     check('no console errors or page errors (Live members)', errors.length === 0, errors.slice(0, 4).join(' | '));
@@ -261,11 +261,11 @@ run('review fixes', async (browser) => {
     const { page, errors } = await open(browser);
     await boot(page, 'view3d');
     await settle(page, 800);
-    const text = await page.locator('#view').innerText();
-    check('3D view: the note says in view what the line is and how sure the waypoint positions are', /Route line mapped in OpenStreetMap \(\u00a9 OpenStreetMap contributors\)/.test(text) && /Waypoint positions: 9 sourced \(not surveyed\)\./.test(text));
+    const text = await page.locator('#view').innerText(), whole = await words(page, '#view .v3d__note');
+    check('3D view: the strip says in view what the line is and how sure the waypoint positions are, and the notes say it in full', /Route mapped, \u00a9 OpenStreetMap contributors/.test(text) && /Positions 9 sourced/.test(text) && /Route line mapped in OpenStreetMap \(\u00a9 OpenStreetMap contributors\)/.test(whole) && /Waypoint positions: 9 sourced \(not surveyed\)\./.test(whole));
     check('3D view: time buttons are not called Dawn or Sunset, and the basis is in text',
       /Low sun, morning/i.test(text) && /Low sun, evening/i.test(text) && !/\bDawn\b/.test(text) && /above a flat horizon, not sunrise and sunset/.test(text));
-    await page.locator('#view .v3d-los > summary').click();
+    await page.click('#view [data-seg="sight"]');
     const results = [];
     for (const [a, b] of [['c1', 'c3'], ['c4', 'balcony'], ['south-summit', 'hillary-step'], ['c1', 'c2']]) {
       await page.selectOption('#v3d-los-a', a);
@@ -306,17 +306,17 @@ run('review fixes', async (browser) => {
     await page.context().close();
   }
 
-  // ================= phone and landscape: the top bar is not pinned =================
+  // ================= phone and landscape: the panels scroll, the page does not =================
   for (const [w, h, name] of [[390, 844, 'phone'], [844, 390, 'landscape']]) {
     const { page, errors } = await open(browser, { width: w, height: h });
     await boot(page, 'weather');
     await settle(page, 500);
-    const m0 = await page.evaluate(() => ({ bar: document.getElementById('topbar').getBoundingClientRect().height, doc: document.documentElement.scrollHeight, vh: innerHeight }));
-    await page.evaluate(() => window.scrollTo(0, 400));
-    await settle(page, 200);
-    const m1 = await page.evaluate(() => ({ barBottom: document.getElementById('topbar').getBoundingClientRect().bottom, y: scrollY, overflowX: document.documentElement.scrollWidth - innerWidth }));
-    check(`${name} ${w}x${h}: the page scrolls as a whole and the top bar scrolls away`, m0.doc > m0.vh && m1.y >= 300 && m1.barBottom <= 0, `bar ${Math.round(m0.bar)} px, bottom after scroll ${Math.round(m1.barBottom)}`);
-    check(`${name}: the whole screen height is then available to the view`, m1.barBottom <= 0 && m1.overflowX <= 1);
+    const m0 = await page.evaluate(() => {
+      const s = document.querySelector('.sheet').getBoundingClientRect(), b = document.querySelector('.sheet__body');
+      b.scrollTop = 1e6;
+      return { page: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth, sheet: s.height / innerHeight, scrolls: b.scrollTop > 0 };
+    });
+    check(`${name} ${w}x${h}: Weather is in a sheet that scrolls, the page itself does not, and the sheet has most of the height`, m0.page <= 1 && m0.wide <= 1 && m0.scrolls && m0.sheet > 0.6, JSON.stringify(m0));
     for (const v of ['live', 'hazards', 'view3d']) {
       await goView(page, v);
       await settle(page, 700);

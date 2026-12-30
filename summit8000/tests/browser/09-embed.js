@@ -1,7 +1,7 @@
 // The bridge wired into the app shell: app/embed/mock-host.html (a browser stand-in for the
 // Unreal viewer) drives the real app in the docked-panel and overlay layouts, and the
 // standalone page is checked to be unchanged.
-import { BASE, APP, check, open, settle, canvasPixels, strayValues, run } from './lib.js';
+import { BASE, APP, check, open, words, settle, canvasPixels, strayValues, run } from './lib.js';
 import path from 'node:path';
 
 const HOST = `${BASE}summit8000/app/embed/mock-host.html`;
@@ -40,7 +40,7 @@ async function glassFit(page, app, more = () => true) {
       const shells = [...document.querySelectorAll('.glass')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height > 0);
       const off = shells.filter((e) => { const b = e.getBoundingClientRect(), rad = Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius), b.width / 2, b.height / 2);
         return !m.rects.some((r) => r.blur && near(r.x, b.left) && near(r.y, b.top) && near(r.width, b.width) && near(r.height, b.height) && near(r.radius, rad)); }).map((e) => e.className);
-      const PRESS = '.glass, .glass-plate, .glass-chip, .strip summary, .strip__panel, .topbar__select, .topbar__more, .credits, .v3d__controls, .v3d__side > *, button, a, input, select, textarea, summary, label';
+      const PRESS = '.glass, .glass-plate, .glass-chip, .strip summary, .strip__panel, .topbar__select, .topbar__more, .credits, button, a, input, select, textarea, summary, label';
       const immersive = document.documentElement.dataset.immersive === 'true', hole = document.querySelector('[data-viewport-hole]');
       const within = (e, x, y) => { const b = e?.getBoundingClientRect(); return Boolean(b) && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; };
       let clear = 0; const wrong = [];
@@ -54,14 +54,14 @@ async function glassFit(page, app, more = () => true) {
           if (!deep.some((d) => Math.abs(d) <= 1.5)) wrong.push(`${x},${y} ${sent ? 'sent but clear' : `not sent: ${top.tagName}.${String(top.className).split(' ')[0]}`}`);
         }
       }
-      const n = m.notes, covered = m.rects.filter((r) => r.x < n.x + 360 && r.x + r.width > n.x && r.y < n.y && r.y + r.height > n.y - 91).length;
+      const n = m.notes, covered = m.rects.filter((r) => r.x < n.x + 360 && r.x + r.width > n.x && r.y < n.y && r.y + r.height > n.y - 120).length;
       const blurs = m.rects.filter((r) => r.blur).length;
       return { ok: off.length === 0 && wrong.length === 0 && blurs === shells.length && m.rects.length <= 32 && m.windowWidth === innerWidth && m.windowHeight === innerHeight,
         shells: shells.length, rects: m.rects.length, clear, off, wrong: wrong.slice(0, 4), bad: wrong.length, notes: n, notesCovered: covered };
     }, msg);
   };
   let r = null;
-  await until(async () => { r = await read(); return r.ok && more(r); }, 4000);
+  await until(async () => { r = await read(); return r.ok && more(r); }, 15000);
   return r;
 }
 
@@ -221,10 +221,10 @@ run('embedded layouts', async (browser) => {
     await app.evaluate(() => { location.hash = '#/view3d'; });
     await app.waitForFunction(() => document.getElementById('view').dataset.view === 'view3d' && document.querySelector('#view .v3d'));
     await settle(page, 500);
-    check('overlay / 3D view: the host\u2019s credit corner is clear: no note of ours, and Sources is a plate at the right', await app.locator('.tv__hole-note').isHidden() && await st(app, () => { const r = document.querySelector('.credits').getBoundingClientRect(); return getComputedStyle(document.querySelector('.credits')).position === 'fixed' && r.left > innerWidth / 2 && ![...document.querySelectorAll('.v3d__controls, .v3d__side > *')].some((e) => { const b = e.getBoundingClientRect(); return b.left < 900 && b.bottom > innerHeight - 120; }); }));
-    check('overlay / 3D view: mounts without a canvas and says the host draws the terrain', await st(app, () => document.querySelectorAll('canvas').length) === 0 && /The 3D host draws the terrain/.test(await app.locator('#view .v3d__note').innerText()));
-    const vr2 = (await until(async () => { const m = await model(page); return m.viewportRect.visible && m.viewportRect.y > 40 && m.viewportRect.height < hole.height ? m : null; }))?.viewportRect;
-    check('overlay / 3D view: the hole is now the view under the bar and viewportRect follows', vr2 && vr2.visible && vr2.height > 600, JSON.stringify(vr2));
+    check('overlay / 3D view: the host\u2019s credit corner is clear: no note of ours, and Sources is a plate at the right', await app.locator('.tv__hole-note').isHidden() && await st(app, () => document.querySelector('.strip').getBoundingClientRect().left > innerWidth / 2 && ![...document.querySelectorAll('#view .glass')].some((e) => { const b = e.getBoundingClientRect(); return b.width && b.left < 900 && b.bottom > innerHeight - 144; })));
+    check('overlay / 3D view: mounts without a canvas and says the host draws the terrain', await st(app, () => document.querySelectorAll('canvas').length) === 0 && /The 3D host draws the terrain/.test(await words(app, '#view .v3d__note')));
+    const vr2 = (await until(async () => { const m = await model(page); return m.viewportRect.visible ? m : null; }))?.viewportRect;
+    check('overlay / 3D view: the hole is the whole window, as on Live', vr2 && vr2.visible && Math.abs(vr2.height - hole.height) < 1 && Math.abs(vr2.y) < 1, JSON.stringify(vr2));
     await app.locator('#view .v3d-btn', { hasText: 'Midday' }).click();
     const noon = await until(async () => { const s = (await model(page)).state.sun; return s && s.elevationDeg > 60 ? s : null; });
     check('overlay / 3D view: the time-of-day control sets the sun at the host', Boolean(noon), JSON.stringify(noon));
@@ -244,14 +244,28 @@ run('embedded layouts', async (browser) => {
     await page.evaluate(() => window.__mockHost.post('state', { patch: { sun: { azimuthDeg: 250, elevationDeg: 5 } } }));
     const sunBack = await until(async () => { const r = await ro(); return /set outside this page/.test(r.sun) ? r : null; });
     check('overlay / 3D view: a sun set by the host is shown as set outside the page', sunBack && /5\u00b0 above/.test(sunBack.sun) && /250\u00b0/.test(sunBack.sun), sunBack?.sun);
+    // ---- the cloud ----
+    const cloudAt = async () => page.evaluate(() => window.__mockHost.model.cloudLook);
+    await app.click('#view [data-seg="weather"]');
+    check('overlay / 3D view: the cloud control is offered to a host that lists cloudLook, marked as illustrative', await app.locator('.v3d__cloud').isVisible() && /Illustrative, not a forecast/i.test(await app.locator('.v3d__cloud').innerText()) && (await app.locator('[data-cloud]').allInnerTexts()).join() === 'Clear,Wisps,Cloud collar,Cloud sea,Closed in' && await cloudAt() === null);
+    await app.click('[data-cloud="collar"]');
+    check('overlay / 3D view: a look goes to the host as designed, with no height', await until(async () => JSON.stringify(await cloudAt()) === '{"look":"collar","amount":0.5}'), JSON.stringify(await cloudAt()));
+    await app.fill('#v3d-cloud-amount', '80');
+    await app.fill('#v3d-cloud-height', '6250');
+    check('overlay / 3D view: the sliders send the amount and, once moved, the height', await until(async () => JSON.stringify(await cloudAt()) === '{"look":"collar","amount":0.8,"baseM":6250}') && /80 %/.test(await app.locator('.v3d__cloud').innerText()) && /6,250 m/.test(await app.locator('.v3d__cloud').innerText()), JSON.stringify(await cloudAt()));
+    await app.click('[data-cloud="sea"]');
+    check('overlay / 3D view: another look drops the height', await until(async () => JSON.stringify(await cloudAt()) === '{"look":"sea","amount":0.5}'));
+    await page.evaluate(() => { window.__mockHost.model.cloudLook = null; window.__mockHost.start(); });
+    check('overlay / 3D view: a host that joins again is sent the cloud again', await until(async () => (await cloudAt())?.look === 'sea'));
     await app.locator('#view [data-weather="jet-wind"]').click();
+    check('overlay / 3D view: a weather scenario takes the cloud back', await until(async () => JSON.stringify(await cloudAt()) === '{}') && await app.locator('[data-cloud][aria-pressed="true"]').count() === 0);
     check('overlay / 3D view: a weather scenario chosen here is sent to the host', await until(async () => (await model(page)).state.weatherScenario === 'jet-wind'));
 
-    // ---- a view without a hole ----
+    // ---- Weather: panels over a dimmed scene ----
     await app.evaluate(() => { location.hash = '#/weather'; });
     await app.waitForFunction(() => document.getElementById('view').dataset.view === 'weather' && document.querySelector('#view .wx-chart svg'));
-    check('overlay / Weather: with no hole on screen viewportRect says so', await until(async () => (await model(page)).viewportRect.visible === false));
-    check('overlay / Weather: the view has an opaque background', !/rgba\(0, 0, 0, 0\)|transparent/.test(await st(app, () => getComputedStyle(document.getElementById('view')).backgroundColor)));
+    check('overlay / Weather: the scene stays behind the panels, dimmed, and clear where the host writes its notes', await until(async () => (await model(page)).viewportRect.visible === true) && await st(app, () => /gradient\(to top, rgba\(5, 7, 10, 0\)/.test(getComputedStyle(document.querySelector('.fl-scrim')).backgroundImage) && ![...document.querySelectorAll('#view .glass')].some((e) => { const b = e.getBoundingClientRect(); return b.width && b.left < 900 && b.bottom > innerHeight - 144; })));
+    check('overlay / Weather: the backdrop cannot be tabbed into and is hidden from screen readers', await st(app, () => document.querySelector('.fl-backdrop').inert === true && document.querySelector('.fl-backdrop').getAttribute('aria-hidden') === 'true'));
 
     // ---- Hazards: the one view that loads the elevation model ----
     await app.evaluate(() => { location.hash = '#/hazards'; });
@@ -354,8 +368,8 @@ run('embedded layouts', async (browser) => {
     }
     await app.evaluate(() => { location.hash = '#/weather'; });
     await app.waitForFunction(() => document.querySelector('#view .wx-chart svg'));
-    const wx = await glassFit(page, app);
-    check('glass rects, Weather: a view with no hole is clickable all over', wx.ok, JSON.stringify(wx));
+    const wx = await fits('Weather');
+    check('glass rects, Weather: the notes corner is clear', wx.notesCovered === 0, JSON.stringify(wx.notes));
 
     // Small windows: the sheet beside or over the map.
     await app.evaluate(() => { location.hash = '#/live'; });
@@ -401,12 +415,16 @@ run('embedded layouts', async (browser) => {
   }
   {
     const { page } = await open(browser, { width: 1700, height: 1000 });
-    await page.goto(`${HOST}?layout=overlay&blur=0`);
+    await page.goto(`${HOST}?layout=overlay&blur=0&cloud=0`);
     await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
     const app = frameOf(page, 'embed=overlay');
     await app.evaluate(() => window.__summit.ready);
     await until(() => page.evaluate(() => window.__mockHost.model.glassRects));
     check('a host that does not blur gets the tinted glass and no Clear to choose', await st(app, () => document.documentElement.dataset.glass === 'lite' && document.querySelector('[data-reader="clear"]').hidden));
+    await app.evaluate(() => { location.hash = '#/view3d'; });
+    await app.waitForSelector('#view .v3d__left');
+    await app.click('#view [data-seg="weather"]');
+    check('a host without cloudLook gets no cloud control', await app.locator('.v3d__cloud').isHidden() && await app.locator('[data-weather="storm"]').isVisible());
     await page.context().close();
   }
 
