@@ -367,6 +367,11 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		Labels.Sort([](const FLabel& A, const FLabel& B) { return A.Rank != B.Rank ? A.Rank < B.Rank : A.Distance < B.Distance; });
 		TArray<FBox2D> Taken;
 		Taken.Add(NotesArea);
+		// The page lies on top of these labels, so one that runs under a panel loses its end.
+		for (const FBox2D& Page : Host->GetPageAreas())
+		{
+			Taken.Add(FBox2D(FVector2D(Page.Min.X * LocalSize.X, Page.Min.Y * LocalSize.Y), FVector2D(Page.Max.X * LocalSize.X, Page.Max.Y * LocalSize.Y)));
+		}
 		for (const FLabel& Label : Labels)
 		{
 			// To the right if there is room, else left, above or below. If nowhere, the mark stands alone.
@@ -378,7 +383,8 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			{
 				const FVector2D Corner = Label.At + Place;
 				const FBox2D Area(Corner, Corner + Plate2D);
-				if (!Taken.ContainsByPredicate([&Area](const FBox2D& Other) { return Other.Intersect(Area); }))
+				const bool bInside = Area.Min.X >= 0.0 && Area.Min.Y >= 0.0 && Area.Max.X <= LocalSize.X && Area.Max.Y <= LocalSize.Y;
+				if (bInside && !Taken.ContainsByPredicate([&Area](const FBox2D& Other) { return Other.Intersect(Area); }))
 				{
 					Taken.Add(Area);
 					DrawPlate(Corner, Label.Point->Label, Label.Point->bInSight ? 1.0f : 0.6f, LabelFont);
