@@ -30,6 +30,14 @@ Unit tests:
 cd /home/user/Milo/summit8000 && node --test tests/*.test.js
 ```
 
+`14-glass.js` checks the glass shell on Live and Hazards, desktop and phone: text contrast
+measured from the drawn pixels (terrain, pure white and near-black scenes; blur on, off, tinted
+and solid), how much of the window the panels cover, control size, sideways scroll, the saved
+panel setting, the bottom sheet, and that nothing for hazards, windows or camps is green.
+`GLASS_JSON=<file>` writes the figures. Long explanations are folded in the glass panels: `words`
+in `lib.js` reads folded text too, and `memberRow`, `liveTab`, `openWind` and `hazardTable` open
+what a check needs in view.
+
 Scripts `08-terrain-all-peaks.js` (every peak's terrain and opening camera) and `09-embed.js`
 (the app inside `app/embed/mock-host.html`, docked panels and overlay, and the standalone page
 unchanged) run with the rest. `09-embed.js` also writes `mock-host-panels.png` and

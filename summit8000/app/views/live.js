@@ -7,6 +7,7 @@ import {
   el, clear, fill, chip, sampleChip, barRow, bandChart, limitsDetails, waypointStatusList,
   fmtNum, fmtRange, fmtClock, fmtDate, fmtDayNear, fmtDuration, NO_VALUE, MINUS,
 } from '../ui.js';
+import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import * as L from './live-logic.js';
 import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER } from './hazards-logic.js';
 
@@ -16,6 +17,7 @@ const CSS_ID = 'live-view-css';
 const LAYER_BUTTONS = [['route', 'Route'], ['tracks', 'Tracks'], ['hazards', 'Hazards'], ['wind', 'Wind'], ['camps', 'Camps']];
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 
+let windOpen = false; // whether the wind strip is opened to its chart; kept while the page is open
 let m = null; // everything belonging to the mounted instance
 
 function ensureCss() {
@@ -23,16 +25,33 @@ function ensureCss() {
   document.head.append(el('link', { id: CSS_ID, rel: 'stylesheet', href: new URL('./live.css', import.meta.url).href }));
 }
 
-const heading = (text, ...extra) => el('h2', { class: 'label live__h' }, text, ...extra);
-const signedMin = (v) => (Number.isFinite(v) ? `${v < 0 ? MINUS : '+'}${fmtNum(Math.abs(Math.round(v)))}` : NO_VALUE);
+const heading = (text, ...extra) => el('h2', { class: 'eyebrow live__h' }, el('span', {}, text), ...extra);
+const sampleLabel = () => el('span', { class: 'glass-label-safety', title: 'Synthetic values for rehearsal and demonstration; not observations.' }, 'Sample data');
+// Minutes against the turnaround as words: 46..157 -> "46 to 157 before", -118..103 -> "118 after to 103 before".
+function marginText(min, max) {
+  const n = (v) => fmtNum(Math.abs(Math.round(v)));
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return NO_VALUE;
+  if (min >= 0) return `${n(min)} to ${n(max)} before`;
+  if (max < 0) return `${n(max)} to ${n(min)} after`;
+  return `${n(min)} after to ${n(max)} before`;
+}
 const litresRange = (lo, hi) => (lo < 0 || hi < 0 ? `${fmtNum(lo)} to ${fmtNum(hi)} L` : fmtRange(lo, hi, 'L'));
 const degC = (v) => (Number.isFinite(v) ? `${fmtNum(v)}\u00b0` : NO_VALUE);
+
+// A caution that stays in view, with the button that opens how the figures are worked out beside it.
+function cautionRow(text, { button }) {
+  button.className = 'iconbtn';
+  button.setAttribute('aria-label', 'How this is worked out');
+  button.title = 'How this is worked out';
+  button.replaceChildren(icon('info'));
+  return el('div', { class: 'live__caution' }, el('p', { class: 'fine' }, text), button);
+}
 
 function mount(container, ctx) {
   ensureCss();
   const { store, core } = ctx;
   const st0 = store.get();
-  const root = el('section', { class: 'live', 'aria-label': 'Live operations' });
+  const root = el('section', { class: 'live immersive', 'aria-label': 'Live operations' });
   container.append(root);
   m = { root, store, core, ctx, view: null, raf: 0, alive: true, bands: null, pendingImport: null, lastLog: null, unsub: [] };
 
@@ -52,67 +71,105 @@ function mount(container, ctx) {
   // Clock time, with the day when it is not the scenario clock's day.
   m.clockAt = (t) => (day(t) === day(m.store.get().now) ? fmtClock(t, off) : when(t));
 
-  // ----- left rail -----
+  const inPanel = ctx.embed?.mode === 'panel';
+
+  // ----- team -----
   const teamHead = el('span', { class: 'live__h-note' });
   const teamList = el('ul', { class: 'live-team' });
   // Docked panels are separate pages that share only the protocol's keys, so fixes imported in
   // one would not reach the others: the import is offered where one page holds the whole screen.
-  const importBox = ctx.embed?.mode === 'panel'
-    ? el('p', { class: 'live__small' }, 'Tracker import is not offered in docked panels: each panel is its own page and imported fixes would not reach the others. Use the overlay layout or the standalone page.')
+  const importBox = inPanel
+    ? el('p', { class: 'fine' }, 'Tracker import is not offered in docked panels: each panel is its own page and imported fixes would not reach the others. Use the overlay layout or the standalone page.')
     : buildImport();
-  const sourceText = el('p', { class: 'live__small' });
+  const sourceText = el('p', { class: 'fine' });
+  const teamSample = sampleLabel();
+  const track = fold('Tracking, import and waypoints');
+  track.button.className = 'iconbtn live__trackbtn';
+  track.button.replaceChildren(icon('info'));
+  track.button.setAttribute('aria-label', 'Tracking, import and waypoints');
+  track.button.title = 'Tracking, import and waypoints';
+  track.region.append(sourceText, importBox,
+    limitsDetails('Sample data notes', scenario.flags ?? []),
+    limitsDetails('Tracking limits', [
+      ...core.tracking.FLAGS,
+      ...core.routes.placementNotes(placement0),
+      'A team position is never taken from a waypoint that is not placed on the terrain. Where no line is mapped, progress is measured along a straight line between two placed waypoints, which is not the route. A fix on a stretch next to a waypoint that is not placed is shown where the tracker reported it, with no progress along the route.',
+    ]),
+    waypointStatusList(placement0, {
+      statusLine: core.routes.waypointStatusLine,
+      notes: core.routes.placementNotes(placement0).slice(1),
+    }));
+  // A docked panel page has no strip and no foot: the credits are read here.
+  if (inPanel) track.region.append(el('details', { class: 'limits' }, el('summary', {}, 'Sources and credits'), document.querySelector('#credits ul').cloneNode(true)));
+  track.region.querySelector('.wp-status').open = false; // the not-placed count is in its closed line
+  const trackWell = el('div', { class: 'glass-well-thick live__well live__well--fold', hidden: true }, track.region);
+  track.button.addEventListener('click', () => { trackWell.hidden = track.region.hidden; if (!trackWell.hidden) trackWell.scrollIntoView({ block: 'nearest' }); });
   const rail = el('aside', { class: 'live__rail', 'aria-label': 'Team' },
-    el('div', { class: 'live__block live__block--head' }, heading(`Team \u00b7 ${scenario.team.length} tracked`), teamHead),
-    teamList,
-    el('div', { class: 'live__block' },
-      heading('Tracking source'), sourceText, importBox,
-      limitsDetails('Sample data notes', scenario.flags ?? []),
-      limitsDetails('Tracking limits', [
-        ...core.tracking.FLAGS,
-        ...core.routes.placementNotes(placement0),
-        'A team position is never taken from a waypoint that is not placed on the terrain. Where no line is mapped, progress is measured along a straight line between two placed waypoints, which is not the route. A fix on a stretch next to a waypoint that is not placed is shown where the tracker reported it, with no progress along the route.',
-      ])),
-    el('div', { class: 'live__block live__block--waypoints' },
-      waypointStatusList(placement0, {
-        statusLine: core.routes.waypointStatusLine,
-        notes: core.routes.placementNotes(placement0).slice(1),
-      })));
+    el('div', { class: 'glass-well-thick live__teamhead' }, el('h2', { class: 'eyebrow' }, `Team \u00b7 ${scenario.team.length} tracked`), teamSample, teamHead, track.button),
+    el('div', { class: 'live__railscroll scroll' },
+      el('div', { class: 'glass-well-thick live__teamwell' },
+        el('div', { class: 'live-team__cols', 'aria-hidden': 'true' }, el('span', {}, 'Member'), el('span', {}, 'O\u2082 left'), el('span', {}, 'Height'), el('span', {}, 'Last fix')),
+        teamList),
+      trackWell));
 
-  // ----- centre -----
-  const mapHost = el('div', { class: 'live__mapview' });
+  // ----- map -----
+  const mapHost = el('div', { class: 'live__mapview immersive__map' });
   const layerBar = el('div', { class: 'live__layers', role: 'group', 'aria-label': 'Map layers' },
     LAYER_BUTTONS.map(([key, text]) => el('button', {
-      type: 'button', class: 'btn', 'data-layer': key, 'aria-pressed': 'false',
+      type: 'button', class: 'glass-chip', 'data-layer': key, 'aria-pressed': 'false',
       onClick: () => {
         const layers = store.get().layers;
         store.set({ layers: { ...layers, [key]: !layers[key] } });
       },
     }, text)));
-  const hazardNote = el('p', { class: 'live__hazard-note', role: 'status', hidden: true });
-  const inPanel = ctx.embed?.mode === 'panel';
-  const map = el('div', { class: 'live__map' }, mapHost, inPanel ? null : layerBar);
+  const hazardNote = el('p', { class: 'live__hazard-note glass-plate', role: 'status', hidden: true });
 
-  // ----- right panel -----
+  // ----- turnaround, forecast, forecaster, log -----
+  const turnHead = el('div', { class: 'live-turn__head glass-well-thick' });
+  const turnCount = el('div', { class: 'live-turn__headtext' });
+  const addBtn = el('button', { type: 'button', class: 'glass-button-primary', onClick: () => openLogEntry() }, 'Add log entry');
+  turnHead.append(turnCount, addBtn);
   const turnBox = el('div', { class: 'live__dyn' });
   const fcBox = el('div', { class: 'live__dyn' });
   const logList = el('ol', { class: 'live-log', 'aria-label': 'Decision log entries' });
-  const side = el('aside', { class: 'live__side', 'aria-label': 'Turnaround, forecast and decision log' },
-    el('section', { class: 'live__block' }, turnBox,
-      limitsDetails('Projection and oxygen limits', core.plan.FLAGS)),
-    el('section', { class: 'live__block' }, fcBox,
-      limitsDetails('Forecast limits', [...core.weather.FLAGS, core.physiology.FLAGS.WIND_CHILL_VALIDITY])),
-    buildProfessional(),
-    buildLog(logList));
+  const turnFold = fold('How this is worked out',
+    el('p', {}, `Margin is turnaround minus projected arrival. Projection is remaining planned hours, counted from the last fix position, at the pace core/plan derives from each member\u2019s progress (planned hours covered over the time taken, measured from the last fix at the start of the plan\u2019s first leg, or the first fix on the route, to the last fix; stops count as pace). A pace measured over less than half an hour, or outside 0.5 to 3 \u00d7 planned time, is not used: planned pace stands in and the member\u2019s line says why. The range is a tool convention, not a measured spread; it always includes arrival at planned pace, and its early end allows for movement since the last fix. No projection is given once a fix is stale (over ${core.tracking.DEFAULTS.staleAfterMinutes} min), off the route line, or lower than an earlier one.`),
+    limitsDetails('Projection and oxygen limits', core.plan.FLAGS));
+  const fcFold = fold('How this is worked out',
+    el('p', {}, 'Free-air values interpolated between pressure levels; ridge gusts can exceed them. Range is lowest to highest model. Wind chill uses the sea-level index, which overstates heat loss at altitude.'),
+    limitsDetails('Forecast limits', [...core.weather.FLAGS, core.physiology.FLAGS.WIND_CHILL_VALIDITY]));
+  const paneTurn = el('section', { class: 'live__pane scroll', 'aria-label': 'Turnaround' },
+    el('div', { class: 'glass-well-thick live__well' }, turnBox,
+      cautionRow('Projected from pace, not measured. The early end is not a guaranteed floor.', turnFold), turnFold.region));
+  const paneForecast = el('section', { class: 'live__pane scroll', 'aria-label': 'Forecast now' },
+    el('div', { class: 'glass-well-thick live__well' }, fcBox,
+      cautionRow('Free-air values; ridge gusts can exceed them.', fcFold), fcFold.region));
+  const panePro = buildProfessional();
+  const paneLog = buildLog(logList);
+  const tabs = segments([
+    { id: 'turn', label: 'Turnaround', pane: paneTurn }, { id: 'forecast', label: 'Forecast', pane: paneForecast },
+    { id: 'pro', label: 'Forecaster', pane: panePro }, { id: 'log', label: 'Log', pane: paneLog },
+  ], {
+    label: 'Turnaround, forecast and log',
+    // One primary button on screen: the head's gives way to the form's own on the log tab.
+    onChange: (id) => { side.dataset.tab = id; if (m) { m.tab = id; addBtn.hidden = id === 'log'; } },
+  });
+  const side = el('aside', { class: 'live__side', 'aria-label': 'Turnaround, forecast and decision log' }, tabs.bar, turnHead, paneTurn, paneForecast, panePro, paneLog);
 
-  // ----- bottom band -----
+  // ----- wind band and clock -----
   const chartBox = el('div', { class: 'live__chart' });
-  const bandNote = el('p', { class: 'live__small', role: 'status' });
-  const bandHead = heading('Summit wind');
+  const bandNote = el('p', { class: 'live__bandnote' });
+  const bandShort = el('span', { role: 'status' });
+  const bandHead = el('h2', { class: 'live__bandtitle' }, 'Summit wind');
+  const bandNow = el('span', { class: 'live__bandnow num' });
+  const bandAt = el('span', { class: 'live__bandat' });
   // Shown only while the clock is outside the forecast series.
   const toSeriesBtn = el('button', {
-    type: 'button', class: 'btn', hidden: true,
+    type: 'button', class: 'glass-button', hidden: true,
     onClick: () => { const t = m.store.get().weatherSeries?.timesMs?.[0]; if (Number.isFinite(t)) jumpClock(t); },
   }, 'Set clock to first forecast step');
+  const resetBtn = el('button', { type: 'button', class: 'glass-button', onClick: () => jumpClock(Date.parse(store.get().scenario.now)) }, 'Reset');
+  resetBtn.setAttribute('aria-label', 'Reset clock');
   const bandChips = el('span', { class: 'live__chips' });
   const thresholdInput = el('input', { id: 'live-threshold', type: 'number', min: '0', max: '300', step: '1', inputmode: 'numeric' });
   thresholdInput.addEventListener('change', () => {
@@ -120,33 +177,48 @@ function mount(container, ctx) {
     if (thresholdInput.value !== '' && Number.isFinite(v) && v >= 0) store.set({ thresholdKmh: v });
     else thresholdInput.value = store.get().thresholdKmh ?? '';
   });
-  const slider = el('input', { id: 'live-clock', type: 'range', class: 'live-clock__range' });
+  const slider = el('input', { id: 'live-clock', type: 'range', class: 'live-clock__range range', 'aria-label': 'Scenario clock' });
   slider.addEventListener('input', () => setClock(Number(slider.value)));
   const clockOut = el('output', { class: 'live-clock__out', for: 'live-clock' });
   const stepBtn = (text, name, minutes) => el('button', {
-    type: 'button', class: 'btn', 'aria-label': name, onClick: () => setClock(Date.parse(store.get().now) + minutes * MIN_MS),
+    type: 'button', class: 'glass-button num', 'aria-label': name, onClick: () => setClock(Date.parse(store.get().now) + minutes * MIN_MS),
   }, text);
-  const band = el('section', { class: 'live__band', 'aria-label': 'Summit wind and scenario clock' },
-    inPanel ? layerBar : null, // a docked band has no map above it to carry the layer buttons
-    hazardNote, // directly under the map, so it never covers a label on it
-    el('div', { class: 'live__band-head' },
-      bandHead, bandChips,
+  const bandFoldRegion = el('div', { class: 'fold live__bandfold', id: 'live-band-fold', hidden: true }, bandNote);
+  const bandInfo = el('button', { type: 'button', class: 'iconbtn', 'aria-label': 'How this is worked out', title: 'How this is worked out', 'aria-expanded': 'false', 'aria-controls': 'live-band-fold',
+    onClick: () => { bandFoldRegion.hidden = !bandFoldRegion.hidden; bandInfo.setAttribute('aria-expanded', String(!bandFoldRegion.hidden)); } }, icon('info'));
+  const plot = el('div', { class: 'live__plot' }, chartBox, slider);
+  const bandMore = el('div', { class: 'live__bandmore', id: 'live-band-more' },
+    el('div', { class: 'live__clockline' }, clockOut, toSeriesBtn, resetBtn),
+    plot,
+    el('div', { class: 'live__bandfoot' }, el('p', { class: 'live__bandshort' }, bandAt, bandShort),
       el('div', { class: 'live__threshold' },
-        el('label', { for: 'live-threshold' }, 'Your wind limit, km/h'), thresholdInput)),
-    chartBox,
-    el('div', { class: 'live-clock' },
-      slider,
-      el('div', { class: 'live-clock__row' },
-        el('label', { for: 'live-clock', class: 'label' }, 'Scenario clock'),
-        stepBtn(`${MINUS}1 h`, 'Clock back one hour', -60), stepBtn(`${MINUS}10 min`, 'Clock back ten minutes', -10),
-        clockOut,
-        stepBtn('+10 min', 'Clock forward ten minutes', 10), stepBtn('+1 h', 'Clock forward one hour', 60),
-        el('button', { type: 'button', class: 'btn', onClick: () => jumpClock(Date.parse(store.get().scenario.now)) }, 'Reset clock'),
-        toSeriesBtn)),
-    bandNote);
+        el('label', { for: 'live-threshold' }, 'Your limit,', el('span', { class: 'live__unit' }, 'km/h')), thresholdInput),
+      bandInfo),
+    bandFoldRegion);
+  const bandToggle = el('button', { type: 'button', class: 'iconbtn live__bandtoggle', 'aria-controls': 'live-band-more', onClick: () => { setWind(!windOpen); render(); frameMap(); } }, icon('up'));
+  const band = el('section', { class: 'live__band', 'aria-label': 'Summit wind and scenario clock' },
+    el('div', { class: 'glass-well-thick live__bandwell' },
+      el('div', { class: 'live__band-head' },
+        el('div', { class: 'live__bandtext' }, el('div', { class: 'live__bandtitlerow' }, bandHead, bandChips), bandNow),
+        el('div', { class: 'live-clock__row', role: 'group', 'aria-label': 'Move the scenario clock' },
+          stepBtn(`${MINUS}1 h`, 'Clock back one hour', -60), stepBtn(`${MINUS}10 min`, 'Clock back ten minutes', -10),
+          stepBtn('+10 min', 'Clock forward ten minutes', 10), stepBtn('+1 h', 'Clock forward one hour', 60)),
+        bandToggle),
+      bandMore));
+  function setWind(open) {
+    windOpen = open;
+    const shown = open || layout() !== 'desk'; // the strip is for the desk; a sheet and a docked band show the chart
+    bandMore.hidden = !shown;
+    bandToggle.setAttribute('aria-expanded', String(open));
+    bandToggle.setAttribute('aria-label', open ? 'Close the wind chart' : 'Open the wind chart');
+    if (shown) schedule();
+  }
 
-  root.append(rail, map, side, band);
-  Object.assign(m, { teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandChips, bandHead, toSeriesBtn, hazardNote, thresholdInput, slider, clockOut, layerBar, mapHost });
+  const dockCol = el('div', { class: 'live__dock' });
+  const sheet = createSheet({ label: 'Live panels', onHeight: () => frameMap() });
+  root.append(mapHost, rail, side, dockCol, sheet.root);
+  Object.assign(m, { setWind, teamSample, rail, side, band, dockCol, sheet, tabs, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
+  tabs.show('turn');
 
   try {
     m.view = ctx.createTerrainView(mapHost, { terrain: st0.terrain, route, peak });
@@ -173,8 +245,56 @@ function mount(container, ctx) {
     ro.observe(chartBox);
     m.unsub.push(() => ro.disconnect());
   }
+  if (!inPanel) {
+    m.strip = creditStrip(m.view?.embedded ? null : mapHost.querySelector('.tv__caption'), st0.terrain,
+      { hostNote: m.view?.embedded ? 'Terrain is drawn by the 3D host. This page sends it the route, the team markers and the hazard cells.' : null });
+  }
+  m.unsub.push(onLayout(() => { arrange(); schedule(); requestAnimationFrame(frameMap); }));
+  arrange();
   renderLayers(st0);
   render();
+  frameMap();
+}
+
+// Puts the panels where the page layout wants them. They are the same nodes in every layout:
+// floating shells on a desk, wells inside one sheet on a phone, one shell in a docked panel.
+function arrange() {
+  if (!m) return;
+  const { root, rail, side, band, dockCol, sheet, turnHead, layerBar, hazardNote, strip } = m;
+  m.setWind(windOpen);
+  const floating = layout() === 'desk' || layout() === 'dock';
+  for (const n of [rail, side, band]) n.classList.toggle('glass', floating);
+  if (layout() === 'dock') {
+    side.insertBefore(turnHead, side.children[1] ?? null);
+    band.prepend(el('div', { class: 'live__docklayers' }, layerBar, hazardNote));
+    root.append(rail, side, band);
+  } else if (floating) {
+    side.insertBefore(turnHead, side.children[1] ?? null);
+    dockCol.append(hazardNote, layerBar, band);
+    root.append(rail, side, dockCol);
+    if (strip) root.append(strip);
+  } else {
+    sheet.head.append(turnHead);
+    sheet.body.append(rail, side, layerBar, hazardNote, band);
+    if (strip) sheet.over.append(strip);
+  }
+}
+
+// The opening camera is fitted to the part of the map the panels leave clear.
+function frameMap() {
+  if (!m?.view || layout() === 'dock') return;
+  const { rail, side, dockCol, sheet, strip } = m;
+  if (layout() === 'desk') m.view.setFurniture?.([rail, side, dockCol, strip, document.getElementById('topbar')]);
+  else if (sheet.height !== 'full' || layout() === 'side') m.view.setFurniture?.([sheet.root, strip, document.getElementById('topbar')]);
+}
+
+function openLogEntry() {
+  if (!m) return;
+  m.tabs.show('log');
+  if (layout() === 'phone') m.sheet.set('full');
+  const input = m.root.querySelector('#live-log-text');
+  input?.scrollIntoView({ block: 'nearest' });
+  input?.focus({ preventScroll: layout() !== 'phone' });
 }
 
 function schedule() {
@@ -299,7 +419,7 @@ function render() {
 // ---------- team rail ----------
 
 function paceText(v, target) {
-  if (v.status === 'holding') return { text: 'holding', tone: 'muted' };
+  if (v.status === 'holding') return { text: 'Holding', tone: 'muted' };
   if (!v.progress.hasFix) return { text: 'no fix', tone: 'muted' };
   if (v.reached) return { text: `reached ${target}`, tone: 'muted' };
   if (v.noProjection) return { text: 'no projection', tone: 'muted' };
@@ -313,38 +433,51 @@ function memberRow(st, v, off) {
   const selected = st.selectedMemberId === v.id;
   const target = L.shortName(st.route.waypoints.find((w) => w.id === st.scenario.plan.targetWaypointId)?.name ?? 'target');
   const pace = paceText(v, target);
-  const shape = v.tracker.inEmergency || v.offRoute || v.stale ? 'stale' : v.status === 'holding' ? 'holding' : 'member';
+  // The number is a filled circle at a reported fix, hollow where the position is estimated.
+  const shape = v.tracker.inEmergency || v.offRoute || v.stale ? 'stale' : v.position?.estimated ? 'estimated' : v.position ? 'member' : 'none';
+  const holding = v.status === 'holding';
   const alt = Number.isFinite(v.altitudeM)
     ? ` \u00b7 ${fmtNum(v.altitudeM)} m${v.altitudeNoiseM ? ` \u00b1${fmtNum(v.altitudeNoiseM)}` : ''}` : '';
+  const ofr = v.oxygen?.usesOxygen ? v.oxygen.fractionRange : null;
+  const o2 = ofr ? `${fmtNum(ofr.low * 100)}\u2013${fmtNum(ofr.high * 100)}%` : null;
+  const ageText = (min) => (min < 90 ? `${Math.round(min)} min` : L.fmtAge(min));
   const head = el('button', {
-    type: 'button', class: 'live-member__head', 'aria-pressed': String(selected), 'data-member-id': v.id,
+    type: 'button', class: 'live-member__head', 'aria-pressed': String(selected), 'aria-expanded': String(selected), 'data-member-id': v.id,
     onClick: () => m.store.set({ selectedMemberId: selected ? null : v.id }),
   },
     el('span', { class: `live-member__num live-member__num--${shape}`, 'aria-hidden': 'true' }, v.number ?? ''),
     el('span', { class: 'live-member__name' }, v.name),
-    el('span', { class: `live-member__pace live-member__pace--${pace.tone}` }, pace.text,
-      pace.range && el('span', { class: 'live-member__pace-range' }, pace.range)),
-    el('span', { class: 'live-member__src' }, v.sample ? sampleChip('Sample') : chip('Imported', { title: 'Fixes parsed from the text or file you supplied.' })));
+    // One line: oxygen left, height and age of the last fix. The rest opens with the row.
+    o2 && el('span', { class: 'live-member__cell live-member__cell--o2' }, el('span', { class: 'sr' }, 'oxygen left '), o2),
+    v.progress.hasFix
+      ? [el('span', { class: 'live-member__cell live-member__cell--alt' }, el('span', { class: 'sr' }, 'height '), Number.isFinite(v.altitudeM) ? `${fmtNum(v.altitudeM)} m` : 'no height'),
+        el('span', { class: ['live-member__cell', 'live-member__cell--age', v.stale && 'is-stale'] }, el('span', { class: 'sr' }, 'last fix '), ageText(v.fixAgeMinutes), v.position?.estimated && el('span', { class: 'live-member__est' }, 'est.'))]
+      : el('span', { class: 'live-member__cell live-member__cell--none' }, v.sampleWithheld ? 'Sample position not shown' : 'No fix'),
+    // Said on every row when the team is a mix; when every row is sample the heading says it once.
+    el('span', { class: ['live-member__src', m.allSample && 'sr'] }, v.sample ? sampleChip('Sample') : chip('Imported', { title: 'Fixes parsed from the text or file you supplied.' })));
 
+  const how = []; // pace basis and the oxygen arithmetic, opened on a tap
+  const always = []; // shown whether or not the row is open: trouble with the fix, and what a feed does not say
   const lines = [];
   const tr = v.tracker;
   if (tr.inEmergency) {
-    lines.push(el('p', { class: 'live-member__alert' },
+    always.push(el('p', { class: 'live-member__alert' },
       chip('Tracker reports emergency', { tone: 'alert', title: L.FLAG_FIELD_NOTE }),
       el('span', {}, ` flag set since ${m.clockAt(tr.emergencySince)} in the feed. This tool does not alert anyone.`)));
   } else if (tr.emergencyLastFlagged) {
     lines.push(el('p', { class: 'live-member__fix' }, `Tracker emergency flag was set until ${m.clockAt(tr.emergencyLastFlagged)}; it is not set on the latest fix.`));
   }
-  if (tr.noFlagNote) lines.push(el('p', { class: 'live-member__fix', 'data-no-flag-note': '' }, tr.noFlagNote));
+  if (tr.noFlagNote) always.push(el('p', { class: 'live-member__fix', 'data-no-flag-note': '' }, tr.noFlagNote));
   if (tr.message) {
-    lines.push(el('p', { class: 'live-member__msg' },
+    always.push(el('p', { class: 'live-member__msg' },
       el('span', { class: 'live-member__k' }, `Tracker message ${m.clockAt(tr.message.time)}: `),
       [tr.message.event, tr.message.text].filter(Boolean).join(' \u00b7 ')));
   }
   if (v.offRoute) {
-    lines.push(el('p', { class: 'live-member__alert' },
+    always.push(el('p', { class: 'live-member__alert' },
       chip('Off the route line', { tone: 'alert', title: `More than ${v.offRouteThresholdKm} km from the mapped line, or from the straight line between waypoints where none is mapped; a tool convention.` })));
   }
+  lines.push(el('p', { class: `live-member__pace live-member__pace--${pace.tone}` }, pace.range ? `Median ${pace.text.replace('behind of', 'behind')}, ${pace.range}` : pace.text));
   lines.push(el('p', { class: 'live-member__where' }, `${v.words}${v.status === 'holding' && v.note && !v.holdingAway && !v.offRoute ? ` \u00b7 ${v.note}` : ''}${alt}`));
   if (v.offRoute) {
     lines.push(el('p', { class: 'live-member__fix' },
@@ -359,14 +492,14 @@ function memberRow(st, v, off) {
   const fixBits = [];
   if (v.progress.hasFix) {
     fixBits.push(el('span', {}, `Last fix ${m.clockAt(v.progress.lastFixTime)}, ${L.fmtAge(v.fixAgeMinutes)} before the clock`));
-    if (v.stale) fixBits.push(chip(`Stale \u00b7 over ${v.progress.staleAfterMinutes} min`, { tone: 'alert', title: 'The last valid fix is older than the stale threshold, a tool convention.' }));
+    if (v.stale) always.push(el('p', { class: 'live-member__alert' }, chip(`Stale \u00b7 over ${v.progress.staleAfterMinutes} min`, { tone: 'alert', title: 'The last valid fix is older than the stale threshold, a tool convention.' })));
     if (v.position?.note) {
       // core/tracking no longer dead-reckons from a stale fix: the marker stays where the fix was.
       fixBits.push(el('span', { class: 'live-member__held' }, `Marker stays at the last fix; ${v.position.note.replace(/^.*?: /, '')}.`));
     }
     if (v.position?.estimated) {
       fixBits.push(chip(`Est. position \u00b1${fmtNum(v.position.uncertaintyKm, 2)} km${v.position.capped ? ' \u00b7 capped' : ''}`, {
-        tone: 'weather', title: 'Dead-reckoned from the last two fixes by core/tracking; the member may equally have stopped at the last fix.',
+        title: 'Dead-reckoned from the last two fixes by core/tracking; the member may equally have stopped at the last fix.',
       }));
     }
     if (!v.offRoute && Number.isFinite(v.crossTrackKm) && v.crossTrackKm > L.CROSS_TRACK_NOTE_KM) {
@@ -390,7 +523,7 @@ function memberRow(st, v, off) {
       el('span', { class: 'num' }, m.clockAt(pr.expected)),
       el('span', { class: 'live-member__range' }, ` earliest ${m.clockAt(pr.earliest)} \u00b7 latest ${m.clockAt(pr.latest)}`)));
     const u = pr.uncertainty;
-    lines.push(el('p', { class: 'live-member__fix', 'data-pace-source': u.paceSource },
+    how.push(el('p', { class: 'live-member__fix', 'data-pace-source': u.paceSource },
       u.paceSource === 'derived-from-progress'
         ? `Pace from progress since ${u.paceDerivation.measuredFromSource === 'plan.startTime' ? 'the plan start' : `the fix at ${m.clockAt(u.paceDerivation.measuredFrom)}`}: ${fmtNum(u.paceRatio, 2)} \u00d7 planned time (${fmtNum(u.paceDerivation.plannedHoursCovered, 1)} planned h covered in ${fmtNum(u.paceDerivation.elapsedHours, 1)} h; stops count as pace).`
         : u.paceSource === 'supplied' ? `Pace supplied: ${fmtNum(u.paceRatio, 2)} \u00d7 planned time.`
@@ -409,10 +542,11 @@ function memberRow(st, v, off) {
     const lr = ox.litresRemainingRange;
     const hrs = ox.hoursRemainingRange.atClimbFlow;
     const mg = ox.planned?.litresMarginRange;
-    const noteBits = [`${litresRange(lr.low, lr.high)} of ${fmtNum(ox.litresStart)} L (ideal arithmetic ${fmtNum(lr.ideal)} L)`];
+    const noteBits = [];
+    how.push(el('p', { class: 'live-member__fix' }, `Oxygen now: ${litresRange(lr.low, lr.high)} of ${fmtNum(ox.litresStart)} L (ideal arithmetic ${fmtNum(lr.ideal)} L).`));
     if (hrs) noteBits.push(`${fmtRange(hrs.low, hrs.high, 'h', 1)} at ${ox.flowLpmClimb} L/min`);
     if (ox.depletedAt) noteBits.push(`arithmetic reaches zero at ${fmtClock(ox.depletedAt, off)}`);
-    const note = el('span', { class: 'bar-row__note', title: ox.uncertainty.rangeBasis }, noteBits.join(' \u00b7 '),
+    const note = el('span', { class: 'bar-row__note', title: ox.uncertainty.rangeBasis }, `Oxygen left now${noteBits.length ? `: ${noteBits.join(' \u00b7 ')}` : ''}`,
       mg && el('span', { class: 'live-member__margin' },
         `Left after projected climb${ox.planned.descentIncluded ? ' and planned descent' : ''}: ${litresRange(mg.low, mg.high)}`),
       el('span', { class: 'live-member__margin' }, 'The low end is not a guaranteed floor.'),
@@ -420,25 +554,39 @@ function memberRow(st, v, off) {
     const fr = ox.fractionRange;
     const row = barRow({
       label: 'O\u2082', fraction: fr.high, valueText: `${fmtNum(fr.low * 100)}\u2013${fmtNum(fr.high * 100)} %`,
-      tone: ox.planned?.exceedsSupplyRange.atLow ? 'accent' : null,
     });
+    // The bar spans the range, not a level.
+    const bar = row.querySelector('.bar-row__fill');
+    bar.style.marginLeft = `${(fr.low * 100).toFixed(1)}%`;
+    bar.style.width = `${Math.max(2, (fr.high - fr.low) * 100).toFixed(1)}%`;
     row.append(note);
     lines.push(row);
   } else if (v.oxygen === null && v.status === 'climbing') {
     lines.push(el('p', { class: 'live-member__fix' }, 'No oxygen configured in the plan'));
   }
 
-  return el('li', { class: ['live-member', selected && 'is-selected'] }, head, el('div', { class: 'live-member__body' }, lines));
+  if (how.length) {
+    // The row is redrawn with the clock, so whether this is open is kept outside it.
+    lines.push(el('button', { type: 'button', class: 'foldbtn', 'aria-expanded': String(Boolean(m.memberHow)), 'data-member-how': v.id,
+      onClick: () => { m.memberHow = !m.memberHow; render(); m.teamList.querySelector('[data-member-how]')?.focus({ preventScroll: true }); } },
+    icon('info', 16), el('span', {}, 'How this is worked out'), icon('down', 16)));
+    if (m.memberHow) lines.push(...how);
+  }
+  return el('li', { class: ['live-member', selected && 'is-selected', holding && 'live-member--holding'] }, head,
+    always.length ? el('div', { class: 'live-member__always' }, always) : null,
+    selected && el('div', { class: 'live-member__body' }, lines));
 }
 
 function renderTeam(st, team) {
   const off = m.tz.utcOffsetMinutes;
   const focused = m.teamList.contains(document.activeElement) ? document.activeElement.dataset.memberId : null;
+  m.allSample = team.every((v) => v.sample);
   fill(m.teamList, ...team.map((v) => memberRow(st, v, off)));
   if (focused) m.teamList.querySelector(`[data-member-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 
   const ages = team.map((v) => v.fixAgeMinutes).filter((a) => Number.isFinite(a) && a >= 0);
-  m.teamHead.textContent = ages.length ? `newest fix ${fmtNum(Math.min(...ages))} min` : 'no fixes';
+  m.teamSample.hidden = !m.allSample; // when only some are sample, each row says which it is
+  m.teamHead.textContent = ages.length ? '' : 'no fixes';
   const sampleN = team.filter((v) => v.sample).length;
   const interval = st.scenario.tracking?.intervalMinutes;
   m.sourceText.textContent = [
@@ -486,42 +634,42 @@ function renderTurnaround(st, team, nowMs) {
     const r = pr.marginMinutesRange;
     return el('tr', { class: rowClass },
       el('th', { scope: 'row' }, v.name),
-      el('td', {}, m.clockAt(pr.expected), el('span', { class: 'live-cell__range' }, `${m.clockAt(pr.earliest)} to ${m.clockAt(pr.latest)}`)),
-      el('td', {}, `${signedMin(pr.marginMinutes)} ${pr.projectedAfterTurnaround ? 'after' : 'before'}`,
-        el('span', { class: 'live-cell__range' }, `${signedMin(r.min)} to ${signedMin(r.max)}`)));
+      el('td', {}, `${m.clockAt(pr.earliest)}\u2013${m.clockAt(pr.latest)}`, el('span', { class: 'live-cell__range' }, `median ${m.clockAt(pr.expected)}`)),
+      el('td', { class: 'live-turn__margin' }, marginText(r.min, r.max),
+        el('span', { class: 'live-cell__range' }, `median ${fmtNum(Math.abs(Math.round(pr.marginMinutes)))} ${pr.projectedAfterTurnaround ? 'after' : 'before'}`)));
   });
   // Days, not a five-digit hour count, when the clock is far from the plan date.
   const farDays = Math.abs(cd.minutes) > 48 * 60 ? Math.abs(cd.minutes) / 1440 : null;
-  fill(m.turnBox,
-    heading('Turnaround \u00b7 set by expedition leader', plan.sample && sampleChip()),
+  fill(m.turnCount,
+    el('h2', { class: 'eyebrow live-turn__eyebrow' }, 'Turnaround', el('span', { class: 'live-turn__by' }, ' \u00b7 set by leader'), plan.sample && sampleLabel()),
     el('p', { class: 'live-turn__count' },
-      el('span', { class: 'live-turn__big num' }, farDays ? fmtNum(farDays, farDays < 10 ? 1 : 0) : fmtDuration(Math.abs(cd.minutes))),
+      el('span', { class: 'live-turn__big', title: 'hours and minutes' }, farDays ? fmtNum(farDays, farDays < 10 ? 1 : 0) : fmtDuration(Math.abs(cd.minutes))),
       el('span', { class: 'live-turn__unit' }, farDays
         ? `days ${cd.passed ? 'past' : 'until'} ${fmtDate(plan.turnaroundTime, off)} ${fmtClock(plan.turnaroundTime, off)} ${m.tz.label}; the scenario clock is not on the plan\u2019s date`
-        : `h:min ${cd.passed ? 'past' : 'until'} ${fmtClock(plan.turnaroundTime, off)} ${m.tz.label}`)),
+        : el('span', { class: 'live-turn__until' }, `${cd.passed ? 'past' : 'until'} ${fmtClock(plan.turnaroundTime, off)} ${m.tz.label}`),
+        !farDays && el('span', { class: 'live-turn__utc' }, `${fmtClock(plan.turnaroundTime, 0)} UTC`))));
+  fill(m.turnBox,
     climbers.length
       ? el('table', { class: 't live-turn__table' },
-        el('caption', { class: 'live__caption' }, `Projected arrival at ${target} against turnaround`),
+        el('caption', { class: 'sr' }, `Projected arrival at ${target} against the turnaround`),
         el('thead', {}, el('tr', {},
-          el('th', { scope: 'col' }, 'Member'), el('th', { scope: 'col' }, 'Arrival (range)'), el('th', { scope: 'col' }, 'Margin, min (range)'))),
+          el('th', { scope: 'col' }, 'Member'), el('th', { scope: 'col' }, 'Arrival, range'), el('th', { scope: 'col' }, 'Margin in min, range'))),
         el('tbody', {}, tbody))
-      : el('p', { class: 'live__small' }, 'No climbing member has a position fix at or before the clock.'),
-    el('p', { class: 'live__small' },
-      `Margin is turnaround minus projected arrival: + is before turnaround, \u2212 is after. Projection is remaining planned hours, counted from the last fix position, at the pace core/plan derives from each member\u2019s progress (planned hours covered over the time taken, measured from the last fix at the start of the plan\u2019s first leg, or the first fix on the route, to the last fix; stops count as pace). A pace measured over less than half an hour, or outside 0.5 to 3 \u00d7 planned time, is not used: planned pace stands in and the member\u2019s line says why. The range is a tool convention, not a measured spread; it always includes arrival at planned pace, and its early end allows for movement since the last fix. No projection is given once a fix is stale (over ${m.core.tracking.DEFAULTS.staleAfterMinutes} min), off the route line, or lower than an earlier one.`));
+      : el('p', { class: 'fine' }, 'No climbing member has a position fix at or before the clock.'));
 }
 
 // ---------- forecast now ----------
 
 function cell(mid, lo, hi, fmt = fmtNum) {
   if (!Number.isFinite(mid)) return el('td', {}, NO_VALUE);
-  return el('td', {}, fmt(mid), el('span', { class: 'live-cell__range' }, `${fmt(lo)} to ${fmt(hi)}`));
+  return el('td', {}, `${fmt(lo)} to ${fmt(hi)}`, el('span', { class: 'live-cell__range' }, fmt(mid)));
 }
 
 // Sample chip, or where a loaded series came from. Never empty while a series is shown.
 function provenanceChip(series) {
   if (!series) return null;
   const p = L.forecastProvenance(series);
-  return p.sample ? sampleChip() : chip(p.label, { tone: 'weather', title: p.title });
+  return p.sample ? sampleLabel() : chip(p.label, { title: p.title });
 }
 
 // Open-Meteo asks for this link beside every place its data is shown.
@@ -533,9 +681,9 @@ function attributionLink(series) {
 function renderForecast(st, rows, nowMs) {
   const off = m.tz.utcOffsetMinutes;
   const series = st.weatherSeries;
-  const head = heading('Forecast now \u00b7 median and range', provenanceChip(series));
+  const head = heading('Forecast now', provenanceChip(series));
   if (!series) {
-    fill(m.fcBox, head, el('p', { class: 'live__small' }, 'No forecast series is loaded.'));
+    fill(m.fcBox, head, el('p', { class: 'fine' }, 'No forecast series is loaded.'));
     return;
   }
   const first = rows[0]?.now;
@@ -543,7 +691,7 @@ function renderForecast(st, rows, nowMs) {
   const body = rows.map(({ place, now, error }) => el('tr', {},
     el('th', { scope: 'row' }, place.name, el('span', { class: 'live-cell__range' }, `${fmtNum(place.altM)} m`)),
     ...(now && now.wind
-      ? [el('td', {}, fmtNum(now.wind.median), el('span', { class: 'live-cell__range' }, fmtRange(now.wind.min, now.wind.max))),
+      ? [el('td', {}, fmtRange(now.wind.min, now.wind.max), el('span', { class: 'live-cell__range' }, fmtNum(now.wind.median))),
         now.temp ? cell(now.temp.median, now.temp.min, now.temp.max, degC) : el('td', {}, NO_VALUE),
         now.chill ? cell(now.chill.median, now.chill.min, now.chill.max, degC) : el('td', {}, NO_VALUE)]
       : [el('td', { colspan: '3', class: 'live-turn__na' }, error ? 'not computable' : inRange ? 'outside the series\u2019 pressure levels' : 'no data at this time')])));
@@ -551,15 +699,28 @@ function renderForecast(st, rows, nowMs) {
   fill(m.fcBox,
     head,
     el('table', { class: 't live-fc' },
-      el('caption', { class: 'live__caption' }, inRange
-        ? `Forecast step ${fmtClock(first.stepMs, off)} ${m.tz.label}, nearest the clock \u00b7 ${models} model${models === 1 ? '' : 's'}`
+      el('caption', { class: 'live__caption live__caption--long' }, inRange
+        ? `Forecast step ${fmtClock(first.stepMs, off)} ${m.tz.label} (${fmtClock(first.stepMs, 0)} UTC), nearest the clock. ${modelText(series, models)}. ${issueText(series)}`
         : `The scenario clock (${m.when(nowMs)}) is outside the forecast series, ${m.when(series.timesMs[0])} to ${m.when(series.timesMs[series.timesMs.length - 1])} ${m.tz.label}`),
       el('thead', {}, el('tr', {},
-        el('th', { scope: 'col' }, 'Place'), el('th', { scope: 'col' }, 'Wind km/h'), el('th', { scope: 'col' }, 'Temp \u00b0C'), el('th', { scope: 'col' }, 'Chill \u00b0C'))),
+        el('th', { scope: 'col' }, 'Place, height'), el('th', { scope: 'col' }, 'Wind km/h'), el('th', { scope: 'col' }, 'Temp \u00b0C'), el('th', { scope: 'col' }, 'Chill \u00b0C'))),
       el('tbody', {}, body)),
-    attributionLink(series) && el('p', { class: 'live__small' }, attributionLink(series)),
-    el('p', { class: 'live__small' },
-      'Free-air values interpolated between pressure levels; ridge gusts can exceed them. Range is lowest to highest model. Wind chill uses the sea-level index, which overstates heat loss at altitude.'));
+    el('p', { class: 'fine' }, 'Range across models first, median under it.'),
+    attributionLink(series) && el('p', { class: 'fine' }, attributionLink(series)));
+}
+
+const isSample = (series) => L.forecastProvenance(series).sample;
+// Which models a figure rests on, and when they were issued: said, or said to be missing.
+function modelText(series, n) {
+  const count = `${n} model${n === 1 ? '' : 's'}`;
+  if (isSample(series)) return `${count}, synthetic`;
+  const names = Object.keys(series.models ?? {});
+  return names.length ? `${count}: ${names.join(', ')}` : count;
+}
+function issueText(series) {
+  if (isSample(series)) return 'Sample series: it has no issue time.';
+  const at = Date.parse(series.meta?.fetchedAt ?? '');
+  return `The service gives no issue time${Number.isFinite(at) ? `; loaded ${m.when(at)} ${m.tz.label}` : ''}.`;
 }
 
 // ---------- professional forecast ----------
@@ -568,7 +729,7 @@ function buildProfessional() {
   const { store } = m;
   const routeId = store.get().route.id;
   const saved = store.get().professionalForecast?.[routeId];
-  const status = el('p', { class: 'live__small', role: 'status' }, saved?.text ? 'Kept in this session.' : 'Nothing pasted yet.');
+  const status = el('p', { class: 'fine', role: 'status' }, saved?.text ? 'Kept in this session.' : 'Nothing pasted yet.');
   const ta = el('textarea', { id: 'live-pro', rows: '4', placeholder: 'Paste the forecast text you received' });
   ta.value = saved?.text ?? '';
   ta.addEventListener('input', () => {
@@ -577,27 +738,28 @@ function buildProfessional() {
     status.textContent = ta.value.trim()
       ? `Kept in this session (${ta.value.length} characters). Reloading the page clears it.` : 'Nothing pasted yet.';
   });
-  return el('section', { class: 'live__block' },
-    heading('Professional forecast'),
-    el('div', { class: 'field' },
-      el('label', { for: 'live-pro' }, 'Text from your paid forecaster, shown exactly as pasted'), ta),
-    status,
-    el('p', { class: 'live__small' }, 'This tool does not read, check or interpret the pasted text.'));
+  return el('section', { class: 'live__pane scroll', 'aria-label': 'Professional forecast' },
+    el('div', { class: 'glass-well-thick live__well' },
+      heading('Professional forecast'),
+      el('div', { class: 'field' },
+        el('label', { for: 'live-pro' }, 'Text from your paid forecaster, shown exactly as pasted'), ta),
+      status,
+      el('p', { class: 'fine' }, 'This tool does not read, check or interpret the pasted text.')));
 }
 
 // ---------- decision log ----------
 
 function buildLog(logList) {
   const { store, core } = m;
-  const status = el('p', { class: 'live__small', role: 'status' });
+  const status = el('p', { class: 'fine live-log__status', role: 'status' });
   const author = el('input', { id: 'live-log-author', type: 'text', autocomplete: 'off', value: 'Expedition leader' });
   const text = el('input', { id: 'live-log-text', type: 'text', autocomplete: 'off' });
   const form = el('form', { class: 'live-log__form', novalidate: true },
     el('div', { class: 'field' }, el('label', { for: 'live-log-text' }, 'New entry'), text),
     el('div', { class: 'field' }, el('label', { for: 'live-log-author' }, 'Author'), author),
-    el('button', { type: 'submit', class: 'btn btn--primary' }, 'Add log entry'),
+    el('button', { type: 'submit', class: 'glass-button-primary' }, 'Add log entry'),
     el('button', {
-      type: 'button', class: 'btn', onClick: () => {
+      type: 'button', class: 'glass-button', onClick: () => {
         const st = store.get();
         const json = L.exportDecisionLog(st.scenario.log, {
           utcOffsetMinutes: m.tz.utcOffsetMinutes, scenarioIsSample: st.scenario.sample === true, exportedAt: new Date().toISOString(),
@@ -627,19 +789,23 @@ function buildLog(logList) {
       (/author/.test(err.message) ? author : text).focus();
     }
   });
-  return el('section', { class: 'live__block' },
-    heading('Decision log', store.get().scenario.sample === true && sampleChip()), logList, form, status,
-    el('p', { class: 'live__small' }, 'Entries are stamped with the scenario clock, which is the sample scenario\u2019s clock and not the real time; the real time you typed an entry is kept beside it in the export. Entries are never edited or removed, and they stay with this route while the page is open.'));
+  const how = fold('How entries are kept', el('p', {}, 'Entries are stamped with the scenario clock, which is the sample scenario\u2019s clock and not the real time; the real time you typed an entry is kept beside it in the export. Entries are never edited or removed, and they stay with this route while the page is open.'));
+  return el('section', { class: 'live__pane scroll', 'aria-label': 'Decision log' },
+    el('div', { class: 'glass-well-thick live__well' },
+      heading('Decision log', store.get().scenario.sample === true && sampleLabel()), logList),
+    el('div', { class: 'glass-well-thick live__well' }, form, status,
+      el('p', { class: 'fine' }, 'Stamped with the scenario clock, not the real time.'), how.button, how.region));
 }
 
 function renderLog(st) {
   const off = m.tz.utcOffsetMinutes;
   m.lastLog = st.scenario.log;
+  m.tabs.setLabel('log', `Log \u00b7 ${st.scenario.log.length}`);
   const entries = [...st.scenario.log].sort((a, b) => Date.parse(a.time) - Date.parse(b.time) || a.seq - b.seq);
   fill(m.logList, ...(entries.length ? entries.map((e) => el('li', {},
     el('time', { class: 'num', datetime: e.time, title: m.when(e.time) }, fmtClock(e.time, off)),
     el('span', { class: 'live-log__text' }, e.text, el('span', { class: 'live-log__author' }, e.author, e.enteredBy === 'user' ? ' \u00b7 typed here' : ''))))
-    : [el('li', { class: 'live__small' }, 'No entries yet.')]));
+    : [el('li', { class: 'fine' }, 'No entries yet.')]));
   m.logList.scrollTop = m.logList.scrollHeight;
 }
 
@@ -653,11 +819,10 @@ function renderBand(st, summit, nowMs) {
   if (chipNode) m.bandChips.append(chipNode);
   const credit = attributionLink(series);
   if (credit) m.bandChips.append(credit);
-  m.bandHead.textContent = series
-    ? `Summit wind \u00b7 ${L.seriesSpanText(series.timesMs)} \u00b7 band shows model spread`
-    : 'Summit wind \u00b7 no forecast loaded';
+  m.bandHead.textContent = series ? `Summit wind \u00b7 ${L.seriesSpanText(series.timesMs)}` : 'Summit wind \u00b7 no forecast loaded';
   const outside = Boolean(series?.timesMs?.length) && L.stepIndexAt(series.timesMs, nowMs) < 0;
   m.toSeriesBtn.hidden = !outside;
+  m.resetBtn.hidden = nowMs === Date.parse(st.scenario.now);
   if (document.activeElement !== m.thresholdInput) m.thresholdInput.value = st.thresholdKmh ?? '';
 
   const range = currentClockRange(st);
@@ -667,12 +832,16 @@ function renderBand(st, summit, nowMs) {
   if (Number(m.slider.value) !== nowMs) m.slider.value = String(nowMs);
   const nowText = `${m.when(nowMs)} ${m.tz.label}`;
   m.slider.setAttribute('aria-valuetext', nowText);
-  m.clockOut.textContent = nowText;
-  m.slider.classList.toggle('is-aligned', range.alignedWithSeries);
+  fill(m.clockOut, el('span', {}, nowText), el('span', { class: 'live-clock__utc' }, `${fmtClock(nowMs, 0)} UTC`));
+  // Drawn over the chart while both cover the same hours; under it when they do not.
+  m.plot.classList.toggle('is-aligned', range.alignedWithSeries && Boolean(summit?.band));
 
   if (!summit?.band) {
-    fill(m.chartBox, el('p', { class: 'live__small' }, series ? 'Summit wind could not be computed from this series.' : 'No forecast series is loaded.'));
+    fill(m.chartBox, el('p', { class: 'fine' }, series ? 'Summit wind could not be computed from this series.' : 'No forecast series is loaded.'));
     m.bandNote.textContent = '';
+    m.bandShort.textContent = '';
+    m.bandNow.textContent = '';
+    m.bandAt.textContent = '';
     return;
   }
   const b = summit.band;
@@ -682,7 +851,7 @@ function renderBand(st, summit, nowMs) {
   fill(m.chartBox, bandChart({
     timesMs: b.timesMs, median: b.wind.median, min: b.wind.min, max: b.wind.max,
     threshold: Number.isFinite(thr) ? { value: thr, label: `your limit ${fmtNum(thr)} km/h` } : null,
-    nowMs, periods: win.periods, dayTicks: { utcOffsetMinutes: off }, unit: 'km/h', height: 84, width: Math.max(320, Math.round(m.chartBox.clientWidth) || 1140),
+    nowMs, periods: win.periods, dayTicks: { utcOffsetMinutes: off }, unit: 'km/h', height: 46, tickGap: 18, width: Math.max(280, Math.round(m.chartBox.clientWidth) || 1140),
     ariaLabel: `Summit wind over ${Math.round((b.timesMs[b.timesMs.length - 1] - b.timesMs[0]) / HOUR_MS)} hours: median line with the lowest-to-highest model band${Number.isFinite(thr) ? `, and your limit of ${fmtNum(thr)} km/h as a dashed line` : ''}.`,
   }));
 
@@ -699,7 +868,18 @@ function renderBand(st, summit, nowMs) {
   } else {
     parts.push('Enter your own wind limit to mark candidate windows; no authoritative threshold exists.');
   }
-  m.bandNote.textContent = parts.join(' ');
+  m.bandNote.textContent = `The band shows the spread between models, lowest to highest; the line is their median. ${parts.join(' ')}`;
+  m.bandNow.textContent = now?.wind
+    ? `${fmtRange(now.wind.min, now.wind.max, 'km/h')} \u00b7 median ${fmtNum(now.wind.median)} \u00b7 ${fmtNum(summit.place.altM)} m` : 'No figure at the clock';
+  m.bandAt.textContent = `${modelText(series, now?.models ?? b.modelCount)}. `;
+  // The short line under the chart. The whole of it opens with the information button.
+  const first = win.periods[0];
+  m.bandShort.textContent = [
+    !now?.wind ? parts[0] : null,
+    !win.result ? 'Enter your own wind limit to mark candidate windows; no authoritative threshold exists.'
+      : !first ? `No candidate window: no period where every model is at or below your ${fmtNum(thr)} km/h limit.`
+        : `${win.periods.length} candidate window${win.periods.length === 1 ? '' : 's'}, ${m.when(first.startMs)} to ${m.when(first.endMs)}. Model agreement ${first.agreement ?? 'not rated'}, not confidence.`,
+  ].filter(Boolean).join(' ');
 }
 
 // ---------- tracker import ----------
@@ -745,7 +925,7 @@ function buildImport() {
         parsed.untimedCount ? ` ${parsed.untimedCount} without a usable time are ignored.` : ''),
       stillBits.length ? el('p', {}, `Still sample data: ${stillBits.join(', ')}. The Sample data chip stays until none is shown.`) : null,
       outside ? el('p', {}, 'The scenario clock is outside the imported track. ',
-        el('button', { type: 'button', class: 'btn', onClick: () => { jumpClock(parsed.lastMs); } }, 'Set clock to last imported fix')) : null,
+        el('button', { type: 'button', class: 'glass-button', onClick: () => { jumpClock(parsed.lastMs); } }, 'Set clock to last imported fix')) : null,
       parsed.warnings.length ? el('details', { class: 'limits' },
         el('summary', {}, `${parsed.warnings.length} parser warning${parsed.warnings.length === 1 ? '' : 's'}`),
         el('ul', {}, parsed.warnings.slice(0, 20).map((w) => el('li', {}, w)),
@@ -761,10 +941,10 @@ function buildImport() {
     el('div', { class: 'field' }, el('label', { for: 'live-imp-member' }, 'Replace fixes for'), member),
     el('div', { class: 'field' }, el('label', { for: 'live-imp-text' }, 'Paste inReach KML or GeoJSON'), text),
     el('div', { class: 'field' }, el('label', { for: 'live-imp-file' }, 'or choose a .kml / .geojson file'), file),
-    el('button', { type: 'submit', class: 'btn btn--primary' }, 'Import fixes'),
+    el('button', { type: 'submit', class: 'glass-button' }, 'Import fixes'),
     el('div', { class: 'field' }, el('label', { for: 'live-imp-url' }, 'or fetch a feed address (needs network access and a host that allows web requests)'), url),
     el('button', {
-      type: 'button', class: 'btn', onClick: async (e) => {
+      type: 'button', class: 'glass-button', onClick: async (e) => {
         const btn = e.currentTarget;
         const owner = m;
         btn.disabled = true;

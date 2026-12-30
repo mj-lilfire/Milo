@@ -167,6 +167,9 @@ run('embedded layouts', async (browser) => {
     const hole = await st(app, () => { const r = document.querySelector('[data-viewport-hole]').getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height, bg: getComputedStyle(document.body).backgroundColor, holeBg: getComputedStyle(document.querySelector('[data-viewport-hole]')).backgroundColor }; });
     const vr = (await until(async () => { const m = await model(page); return Math.abs(m.viewportRect.height - hole.height) < 1 ? m : null; }))?.viewportRect;
     check('overlay: viewportRect is the rectangle of the hole in the Live map', vr && vr.visible === true && Math.abs(vr.x - hole.x) < 1 && Math.abs(vr.y - hole.y) < 1 && Math.abs(vr.width - hole.width) < 1 && vr.width > 300 && vr.height > 200, JSON.stringify(vr));
+    check('overlay: on Live the hole is the whole window, with the panels over it', Math.abs(hole.x) < 1 && Math.abs(hole.y) < 1 && Math.abs(hole.width - await st(app, () => innerWidth)) < 1 && Math.abs(hole.height - await st(app, () => innerHeight)) < 1, JSON.stringify(hole));
+    check('overlay: with the host connected nothing of ours says who draws the terrain where the host writes its credit, on Live or in the 3D view', await until(() => st(app, () => document.documentElement.dataset.host === 'connected')) && await app.locator('.tv__hole-note').isHidden());
+    check('overlay: Sources is a plate of the floating layout and the page has no foot', await app.locator('.strip summary').isVisible() && await app.locator('.credits').isHidden());
     check('overlay: the page and the hole are transparent', /rgba\(0, 0, 0, 0\)|transparent/.test(hole.bg) && /rgba\(0, 0, 0, 0\)|transparent/.test(hole.holeBg), `${hole.bg} / ${hole.holeBg}`);
     check('overlay: the mock host draws its placeholder in the hole', await page.locator('#placeholder').isVisible());
     check('overlay: no canvas and no three.js; the terrain is read once, to decide what is placed', await st(app, () => document.querySelectorAll('canvas').length) === 0 && !requests.some((u) => /three/.test(u)) && requests.filter((u) => /\/terrain\/hma\/everest\.bin$/.test(u)).length === 1);
@@ -178,9 +181,10 @@ run('embedded layouts', async (browser) => {
     await app.evaluate(() => { location.hash = '#/view3d'; });
     await app.waitForFunction(() => document.getElementById('view').dataset.view === 'view3d' && document.querySelector('#view .v3d'));
     await settle(page, 500);
+    check('overlay / 3D view: the host\u2019s credit corner is clear: no note of ours, and Sources is a plate at the right', await app.locator('.tv__hole-note').isHidden() && await st(app, () => { const r = document.querySelector('.credits').getBoundingClientRect(); return getComputedStyle(document.querySelector('.credits')).position === 'fixed' && r.left > innerWidth / 2 && ![...document.querySelectorAll('.v3d__controls, .v3d__side > *')].some((e) => { const b = e.getBoundingClientRect(); return b.left < 900 && b.bottom > innerHeight - 100; }); }));
     check('overlay / 3D view: mounts without a canvas and says the host draws the terrain', await st(app, () => document.querySelectorAll('canvas').length) === 0 && /The 3D host draws the terrain/.test(await app.locator('#view .v3d__note').innerText()));
-    const vr2 = (await until(async () => { const m = await model(page); return m.viewportRect.height > hole.height + 50 ? m : null; }))?.viewportRect;
-    check('overlay / 3D view: the hole is now the whole view and viewportRect follows', vr2 && vr2.visible && vr2.height > 600, JSON.stringify(vr2));
+    const vr2 = (await until(async () => { const m = await model(page); return m.viewportRect.visible && m.viewportRect.y > 40 && m.viewportRect.height < hole.height ? m : null; }))?.viewportRect;
+    check('overlay / 3D view: the hole is now the view under the bar and viewportRect follows', vr2 && vr2.visible && vr2.height > 600, JSON.stringify(vr2));
     await app.locator('#view .v3d-btn', { hasText: 'Midday' }).click();
     const noon = await until(async () => { const s = (await model(page)).state.sun; return s && s.elevationDeg > 60 ? s : null; });
     check('overlay / 3D view: the time-of-day control sets the sun at the host', Boolean(noon), JSON.stringify(noon));
@@ -211,7 +215,7 @@ run('embedded layouts', async (browser) => {
 
     // ---- Hazards: the one view that loads the elevation model ----
     await app.evaluate(() => { location.hash = '#/hazards'; });
-    await app.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz-classes')?.innerText ?? ''), null, { timeout: 30000 });
+    await app.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz')?.textContent ?? ''), null, { timeout: 30000 });
     const hz = await until(async () => { const m = await model(page); return m.hazardCells && m.hazardCells.n > 0 && m.viewportRect.visible ? m : null; }, 10000);
     check('overlay / Hazards: the classes switched on in the tab are sent to the host as cells', hz && hz.hazardCells.n > 100, JSON.stringify(hz?.hazardCells));
     check('overlay / Hazards: the elevation model is loaded for the figures, still without a canvas', requests.some((u) => /terrain\/hma\/everest\.bin$/.test(u)) && await st(app, () => document.querySelectorAll('canvas').length) === 0);
@@ -298,7 +302,7 @@ run('embedded layouts', async (browser) => {
       embed: document.documentElement.dataset.embed, mode: window.__summit.embed.mode, bridge: window.__summit.bridge,
       canvases: document.querySelectorAll('canvas.tv__canvas').length, hole: document.querySelectorAll('[data-viewport-hole]').length,
       hostChip: document.getElementById('host-chip').hidden, hostReadout: document.getElementById('host-readout').hidden,
-      terrain: Boolean(window.__summit.store.get().terrain), tabs: document.querySelectorAll('.topbar__tab').length,
+      terrain: Boolean(window.__summit.store.get().terrain), tabs: document.querySelectorAll('#tabs a').length,
       importBox: document.querySelectorAll('.live-import').length, bodyBg: getComputedStyle(document.body).backgroundColor,
     }));
     check('standalone: no bridge is created and nothing about a host is shown', info.mode === 'standalone' && info.embed === 'standalone' && info.bridge === null && info.hostChip && info.hostReadout, JSON.stringify(info));

@@ -1,12 +1,12 @@
 // Hazards: class toggles and the lee-loading wind input change the overlay.
 // 3D view: stand-here, free orbit, time of day and line of sight change camera, sun and readouts.
-import { check, open, boot, goView, settle, canvasPixels, gridDiff, shot, run } from './lib.js';
+import { check, open, boot, words, hazardTable, goView, settle, canvasPixels, gridDiff, shot, run } from './lib.js';
 
-const classes = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#view .hz-class')].map((d) => {
-  const b = d.querySelector('.hz-toggle');
-  return [b.textContent.replace(/^[A-Z](?=[A-Z])/, '').trim(), { pressed: b.getAttribute('aria-pressed'), text: d.querySelector('.hz-class__text').innerText.replace(/\s+/g, ' ') }];
-})));
-const toggle = async (page, name) => { await page.locator('#view .hz-toggle', { hasText: name }).click(); await settle(page, 600); };
+// The buttons carry short names; the key under "How this is worked out" gives each class in full with its count.
+const classes = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#view .hz-classkey > div')].map((d) => [
+  d.querySelector('dt').textContent, { pressed: document.querySelector(`#view .hz-toggle[data-class="${d.dataset.class}"]`).getAttribute('aria-pressed'), text: d.querySelector('dd').textContent.replace(/\s+/g, ' ') }])));
+const CLASS_ID = { 'Avalanche slope band': 'avalanche', 'Runout exposure': 'runout', 'Fall consequence': 'fall', 'Lee loading': 'lee' };
+const toggle = async (page, name) => { await page.locator(`#view .hz-toggle[data-class="${CLASS_ID[name]}"]`).click(); await settle(page, 600); };
 const readouts = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#view .v3d-ro')].map((r) => {
   const parts = r.innerText.split('\n').map((s) => s.trim()).filter(Boolean);
   return [parts[0].toLowerCase(), parts.slice(1).join(' | ')];
@@ -18,13 +18,16 @@ run('hazards and 3D view', async (browser) => {
 
   // ================= hazards =================
   await boot(page, 'hazards');
-  await page.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz-classes')?.innerText ?? ''));
+  await page.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz')?.textContent ?? ''));
   await settle(page, 1200);
   const c0 = await classes(page);
   const names = Object.keys(c0);
   check('four geometry-derived overlay classes are offered', names.length === 4, names.join(', '));
   check('each class that is on gives its cell count in text', Object.values(c0).filter((c) => c.pressed === 'true').every((c) => /\d of [\d,]+ sampled cells/.test(c.text)));
-  const side = await page.locator('#view .hz-side').innerText();
+  const side = await words(page, '#view .hz-side');
+  const seenNow = await page.locator('#view .hz-side').innerText();
+  check('without opening anything the panel says geometry only, not a forecast, what it cannot see, and that no dated conditions are loaded',
+    /Geometry only, not an avalanche forecast/.test(seenNow) && /Cannot see crevasses, seracs, snowpack, cornices/.test(seenNow) && /Terrain/.test(seenNow) && /does not change daily/.test(seenNow) && /Conditions/.test(seenNow) && /No dated conditions are loaded\./.test(seenNow), seenNow.replace(/\s+/g, ' ').slice(0, 200));
   check('the overlay is described as geometry-only, not an avalanche forecast', /Geometry-only/i.test(side) && /not an avalanche forecast/i.test(side) && /Cannot see/i.test(side));
 
   const base = await canvasPixels(page);
@@ -34,7 +37,7 @@ run('hazards and 3D view', async (browser) => {
   await toggle(page, 'Runout exposure');
   const none = await canvasPixels(page);
   const c1 = await classes(page);
-  check('switching both default classes off removes the overlay tint', gridDiff(base, none) > 0.02, pct(gridDiff(base, none)));
+  check('switching both default classes off removes the overlay tint', gridDiff(base, none) > 0.01 /* the map is the whole window now, so the corridor is a smaller share of it */, pct(gridDiff(base, none)));
   check('a class that is off says "off" in text', Object.values(c1).every((c) => c.pressed === 'false' && /off/.test(c.text)));
 
   await toggle(page, 'Fall consequence');
@@ -64,15 +67,24 @@ run('hazards and 3D view', async (browser) => {
 
   // Point readout by clicking the terrain.
   const box = await page.locator('#view canvas.tv__canvas').boundingBox();
-  await page.mouse.click(box.x + box.width * 0.84, box.y + box.height * 0.6); // open ground, clear of labels and markers
+  // Open ground: a spot where the canvas itself is on top, clear of labels, markers and panels.
+  const open1 = await page.evaluate((b) => {
+    for (const fy of [0.6, 0.55, 0.65, 0.5, 0.7]) for (const fx of [0.6, 0.55, 0.5, 0.45, 0.4]) {
+      const x = b.x + b.width * fx, y = b.y + b.height * fy;
+      if (document.elementFromPoint(x, y)?.matches('canvas.tv__canvas') && document.querySelector('.tv').terrainView.pickAt(x, y)) return { x, y };
+    }
+    return null;
+  }, box);
+  await page.mouse.click(open1.x, open1.y);
   await settle(page, 400);
   const inspect = await page.locator('#view .hz-inspect').innerText();
   check('clicking the terrain gives a point readout with slope and a height range', /\u00b0/.test(inspect) && /\d,\d{3}/.test(inspect) && /range|\u2013|\u00b1/.test(inspect), inspect.replace(/\n/g, ' ').slice(0, 160));
 
   // Table rows give documented hazards beside the terrain indicators.
-  const row = await page.locator('#view .hz-table tbody tr').first().innerText();
+  await hazardTable(page);
+  const row = await page.locator('#view .hz-table tbody tr[data-section]').first().innerText();
   check('the section table lists the Khumbu Icefall with documented and terrain-derived columns', /Khumbu Icefall/.test(row) && /\d/.test(row), row.replace(/\s+/g, ' ').slice(0, 140));
-  const limits = await page.locator('#view .hz-limitsrow').innerText();
+  const limits = await words(page, '#view .hz-limitsrow');
   check('limits of the overlay and the route data flags are on the page', /cannot tell you/i.test(limits) && /flags on this route file/i.test(limits));
   check('no console errors or page errors on the hazards view', errors.length === 0, errors.slice(0, 4).join(' | '));
   errors.length = 0;

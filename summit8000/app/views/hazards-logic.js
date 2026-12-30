@@ -8,12 +8,13 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const DASH = '\u2013';
 
 // Overlay classes in drawing priority: where two apply to one cell the map shows the first
-// that is switched on (the overlay holds one colour per cell).
+// that is switched on (the overlay holds one colour per cell). Cyan is kept for people and no
+// class is green: green would read as a statement that the ground is fine.
 export const OVERLAY_CLASSES = Object.freeze([
   { id: 'avalanche', label: 'Avalanche slope band', short: 'Slope band', color: '#FF7A5C', mark: 'A' },
   { id: 'runout', label: 'Runout exposure', short: 'Runout', color: '#FFD166', mark: 'R' },
   { id: 'fall', label: 'Fall consequence', short: 'Fall', color: '#FF9CF0', mark: 'F' },
-  { id: 'lee', label: 'Lee loading', short: 'Lee', color: '#7FD6FF', mark: 'L' },
+  { id: 'lee', label: 'Lee loading', short: 'Lee', color: '#B9A8FF', mark: 'L' },
 ]);
 
 export const FALL_LEVEL = Object.freeze({ 'not-indicated': 0, moderate: 1, high: 2, 'very-high': 3 });

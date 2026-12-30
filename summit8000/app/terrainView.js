@@ -119,6 +119,8 @@ void main() {
   vec3 d = normalize(vDir);
   float t = pow(clamp(d.y * 1.15 + 0.05, 0.0, 1.0), 0.55);
   vec3 col = mix(uHorizon, uZenith, t);
+  // Under the horizon there is only ground this tile does not hold: a dull haze, not more sky.
+  col = mix(col, vec3(dot(uHorizon, vec3(0.34))) * vec3(0.44, 0.42, 0.41), smoothstep(-0.02, -0.22, d.y));
   float s = max(dot(d, uSunDir), 0.0);
   col += uSunCol * (0.02 * pow(s, 8.0) + 0.25 * pow(s, 600.0));
   gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
@@ -332,7 +334,7 @@ function makeLine(points, { color, width, opacity, depthTest, order, bias = 0.00
     vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, transparent: true, depthTest, depthWrite: false, side: THREE.DoubleSide,
     uniforms: {
       uRes: { value: new THREE.Vector2(1, 1) }, uWidth: { value: width }, uBias: { value: bias },
-      uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity }, uNearFade: { value: 0 }, uDash: { value: 0 },
+      uColor: { value: new THREE.Color(color).convertLinearToSRGB() } /* the shader writes it as is */, uOpacity: { value: opacity }, uNearFade: { value: 0 }, uDash: { value: 0 },
     },
   });
   const mesh = new THREE.Mesh(geo, mat);
@@ -825,7 +827,8 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       left: 2 * LABEL_DOT_PX / box.width, right: 2 * (labelW - LABEL_DOT_PX) / box.width,
       up: 2 * LABEL_DOT_PX / box.height, down: 2 * LABEL_DOT_PX / box.height,
     };
-    return { insets: freeFrame(box, over), waypointPad };
+    // A clear part of 120 px is still worth fitting to: about what a phone leaves over a half-raised sheet.
+    return { insets: freeFrame(box, over, { minShare: Math.min(0.25, 120 / Math.max(box.width, box.height)) }), waypointPad };
   }
 
   function findAnchor(id) {
@@ -995,7 +998,17 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     const placed = [];
     const markers = [];
     // The caption and the wind readout lie over the terrain; a label under either would be unreadable.
-    if (caption.offsetWidth) placed.push([caption.offsetLeft, caption.offsetTop, caption.offsetLeft + caption.offsetWidth, caption.offsetTop + caption.offsetHeight]);
+    if (caption.offsetWidth && root.contains(caption)) placed.push([caption.offsetLeft, caption.offsetTop, caption.offsetLeft + caption.offsetWidth, caption.offsetTop + caption.offsetHeight]);
+    const words = []; // the plates of the labels shown, for keeping markers off their text
+    // Panels of the host view float over the picture: no label text or marker row is laid under one.
+    if (furniture.length) {
+      const o = root.getBoundingClientRect();
+      for (const e of furniture) {
+        if (!e.isConnected || e.hidden) continue;
+        const r = e.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) placed.push([r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]);
+      }
+    }
     if (!windBox.hidden && windBox.offsetWidth) placed.push([windBox.offsetLeft, windBox.offsetTop, windBox.offsetLeft + windBox.offsetWidth, windBox.offsetTop + windBox.offsetHeight]);
     const sorted = [...items.values()].sort((a, b) => a.priority - b.priority);
     let markersPlaced = false;
@@ -1013,7 +1026,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       it.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       it.el.classList.toggle('is-occluded', it.occluded);
       if (it.kind === 'link') {
-        if (!markersPlaced) { fanOutMarkers(markers, placed); markersPlaced = true; }
+        if (!markersPlaced) { fanOutMarkers(markers, placed, words); markersPlaced = true; }
         it.textW ??= it.el.offsetWidth;
         // Beside the middle of the link: below, above, right, left, then further out.
         const half = it.textW / 2;
@@ -1029,22 +1042,26 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       }
       if (it.kind !== 'waypoint') { markers.push({ it, x, y }); continue; }
       // Markers come after summit and camp labels and before feature labels (priority order).
-      if (!markersPlaced && it.priority > MARKER_PRIORITY) { fanOutMarkers(markers, placed); markersPlaced = true; }
+      if (!markersPlaced && it.priority > MARKER_PRIORITY) { fanOutMarkers(markers, placed, words); markersPlaced = true; }
       // Drop the text of a label that would sit on top of a more important one or under the caption.
       it.textW ??= it.el.querySelector('.tv-wp__text').offsetWidth + 14;
       // The label goes right of the dot, or left of it where the right side would cover another
       // waypoint's dot or a label; with room on neither side the text is dropped.
-      const right = [x - 8, y - 16, x + 12 + it.textW, y + 16], left = [x - 12 - it.textW, y - 16, x + 8, y + 16];
+      it.textH ??= Math.max(16, it.el.querySelector('.tv-wp__text').offsetHeight / 2 + 1); // a label of two lines stands taller
+      const right = [x - 8, y - it.textH, x + 12 + it.textW, y + it.textH], left = [x - 12 - it.textW, y - it.textH, x + 8, y + it.textH];
       const free = (b) => !placed.some((p) => overlaps(b, p));
       const noDots = (b) => !dots.some((d) => d.it !== it && overlaps(b, [d.x - 7, d.y - 7, d.x + 7, d.y + 7]));
       const side = free(right) && noDots(right) ? 'right' : left[0] >= 4 && free(left) && noDots(left) ? 'left' : free(right) ? 'right' : null;
       it.el.classList.toggle('is-compact', side === null);
       it.el.classList.toggle('is-left', side === 'left');
+      // Where a label can only go over another waypoint's dot, the words win over the dot.
+      it.el.style.zIndex = side === 'right' && !noDots(right) ? '1' : '';
       if (side === 'left') it.el.style.transform = `translate(${(x - it.el.offsetWidth + 44).toFixed(1)}px, ${y.toFixed(1)}px)`;
       // A compact derived waypoint keeps its word, left of the dot.
+      if (side === 'left') words.push([left[0], left[1], x - 14, left[3]]); else if (side === 'right') words.push([x + 14, right[1], right[2], right[3]]);
       placed.push(side === 'left' ? left : side === 'right' ? right : [it.el.dataset.mark === 'derived' ? x - 60 : x - 8, y - 8, x + 8, y + 8]);
     }
-    if (!markersPlaced) fanOutMarkers(markers, placed);
+    if (!markersPlaced) fanOutMarkers(markers, placed, words);
   }
 
   const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
@@ -1052,14 +1069,15 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   // Markers closer than their own width would hide each other. Each such group is moved into a
   // row beside the spot, with a stem from every marker back to its own position. The row goes
   // above, below, left or right: the first side that stays in the view, clear of the labels already placed.
-  function fanOutMarkers(markers, placed) {
+  // words: label plates; a lone marker that would sit on one is moved aside like a group.
+  function fanOutMarkers(markers, placed, words = []) {
     const groups = [];
     for (const mk of markers) {
       const g = groups.find((grp) => grp.some((o) => Math.hypot(o.x - mk.x, o.y - mk.y) < MARKER_CLASH_PX));
       if (g) g.push(mk); else groups.push([mk]);
     }
     for (const g of groups) {
-      if (g.length === 1) {
+      if (g.length === 1 && !words.some((w) => overlaps([g[0].x - 12, g[0].y - 12, g[0].x + 12, g[0].y + 12], w))) {
         const [mk] = g;
         mk.it.el.classList.remove('is-fanned');
         const stem = mk.it.el.querySelector('.tv-mk__stem');
@@ -1070,7 +1088,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       const cx = g.reduce((a, o) => a + o.x, 0) / g.length;
       const cy = g.reduce((a, o) => a + o.y, 0) / g.length;
       const half = MARKER_FAN_PX * (g.length - 1) / 2;
-      const rowBox = (rx, ry) => [rx - half - 13, ry - 13, rx + half + 13, ry + 13];
+      const rowBox = (rx, ry) => [rx - half - 18, ry - 18, rx + half + 18, ry + 18]; // the ring of a chosen marker included
       const inView = (bx) => bx[0] >= 4 && bx[2] <= width - 4 && bx[1] >= MARKER_INSET_PX && bx[3] <= height - 4;
       const reach = MARKER_LIFT_PX + half;
       const sides = [[cx, cy - MARKER_LIFT_PX], [cx, cy + MARKER_LIFT_PX], [cx - reach, cy], [cx + reach, cy],
@@ -1092,6 +1110,8 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       const rowClear = ([rx, ry]) => inView(rowBox(rx, ry)) && !placed.some((p) => overlaps(rowBox(rx, ry), p));
       const spot = sides.find((sd) => rowClear(sd) && stemsClear(sd[0], sd[1]))
         ?? sides.find(rowClear)
+        // A crowded picture: the nearest clear place in any direction.
+        ?? [60, 90, 120, 160, 200, 250].flatMap((d) => Array.from({ length: 12 }, (_, k) => [cx + Math.cos(k * Math.PI / 6) * (d + half), cy + Math.sin(k * Math.PI / 6) * d])).find(rowClear)
         ?? sides.find(([rx, ry]) => inView(rowBox(rx, ry))) ?? sides[1];
       const labelBoxes = placed.slice(); // what was placed before this row: labels and single markers
       placed.push(rowBox(spot[0], spot[1]));
@@ -1188,6 +1208,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     }
     // The opening pose is fitted to the picture's shape, so it is refitted while still untouched.
     openingPose = null;
+    for (const it of items.values()) { it.textW = undefined; it.textH = undefined; } // the label style may differ at this width
     if (atOpening) { const pose = overviewPose(); setOrbitFrom(pose.position, pose.target); }
     applyCamera();
     requestRender();

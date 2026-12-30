@@ -235,9 +235,9 @@ let patternSeq = 0;
 export function bandChart({
   timesMs, median, min = null, max = null, threshold = null, nowMs = null, periods = [],
   yMax = null, width = 1140, height = 96, ariaLabel = 'Median and range over time', unit = '',
-  dayTicks = null, tone = 'weather',
+  dayTicks = null, tone = 'weather', tickGap = 0, // tickGap: room between the plot and the day labels, for a slider
 } = {}) {
-  const tickH = dayTicks ? 18 : 0;
+  const tickH = dayTicks ? 18 + tickGap : 0;
   const root = svg('svg', {
     class: ['band-chart', `band-chart--${tone}`], viewBox: `0 0 ${width} ${height + tickH}`, role: 'img', 'aria-label': ariaLabel,
   });
@@ -268,7 +268,7 @@ export function bandChart({
     const ty = g.y(threshold.value);
     root.append(
       svg('line', { x1: 0, x2: width, y1: ty, y2: ty, class: 'band-chart__threshold', 'vector-effect': 'non-scaling-stroke' }),
-      svg('text', { x: width - 4, y: ty - 5, 'text-anchor': 'end', class: 'band-chart__text band-chart__text--threshold' },
+      svg('text', { x: width - 4, y: ty + 18 < height ? ty + 15 : ty - 6, 'text-anchor': 'end', class: 'band-chart__text band-chart__text--threshold' },
         threshold.label ?? `${fmtNum(threshold.value)} ${unit}`.trim()));
   }
   if (isNum(nowMs) && nowMs >= t0 && nowMs <= t1) {
@@ -283,8 +283,8 @@ export function bandChart({
     for (let ms = Math.ceil((t0 + off) / DAY) * DAY - off; ms <= t1; ms += DAY) {
       const dx = g.x(ms);
       root.append(
-        svg('line', { x1: dx, x2: dx, y1: height - 4, y2: height + 3, class: 'band-chart__tick' }),
-        svg('text', { x: dx + 4, y: height + 14, class: 'band-chart__text' }, fmtDay(ms + 1, dayTicks.utcOffsetMinutes ?? 0)));
+        svg('line', { x1: dx, x2: dx, y1: height - 4, y2: height + 3 + tickGap, class: 'band-chart__tick' }),
+        svg('text', { x: dx + 4, y: height + 14 + tickGap, class: 'band-chart__text' }, fmtDay(ms + 1, dayTicks.utcOffsetMinutes ?? 0)));
     }
   }
   return root;

@@ -1,0 +1,330 @@
+/* Summit 8000 shell: the floating bars, menus, bottom sheet, credit strip and the parts panels
+   are made of. The material itself (glass, well, plate, chip, tab) is in glass.css; its rules are
+   the ones to follow: one layer of glass, and every word in a well or on a plate.
+
+   html[data-layout]     desk | side | phone | dock (app/glass.js layoutFor)
+   html[data-immersive]  "true" while the terrain fills the window (Live, Hazards)
+   At most six surfaces are blurred at once: three bars and three panels. Plates are tint only. */
+
+:root {
+  --bar-h: 56px;
+  --edge: 24px;                       /* floating margin */
+  --top: 92px;                        /* where panels start, under the bars */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+}
+html[data-layout="phone"], html[data-layout="side"] { --edge: 8px; --top: 72px; }
+
+.sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.icon { flex: none; display: block; }
+
+/* ---------- bars ---------- */
+
+.topbar {
+  flex: none; position: relative; z-index: 20;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 0 12px;
+  padding: 12px 24px;
+}
+.topbar__where { justify-self: start; max-width: 100%; }
+.topbar__status { justify-self: end; }
+.topbar .glass-bar { min-width: 0; }
+.topbar__well { display: flex; align-items: center; height: 44px; min-width: 0; padding: 0 8px 0 20px; }
+.topbar__brand { font-family: var(--font-head); font-weight: 700; font-size: 15px; letter-spacing: 0.11em; white-space: nowrap; padding-right: 14px; border-right: 1px solid var(--hairline-strong); line-height: 22px; }
+.topbar__wherebtn, .topbar__morebtn, .topbar__morereader { display: none; }
+
+.topbar__select { display: flex; margin: 0; min-width: 0; }
+.pick { position: relative; min-width: 0; flex: 0 1 auto; border-radius: var(--r-pill); }
+.pick label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pick__text { display: block; height: 44px; line-height: 44px; padding: 0 28px 0 14px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.pick:first-of-type { flex: none; }
+.pick::after { content: ""; position: absolute; right: 13px; top: 17px; width: 6px; height: 6px; border: solid var(--text-1); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); pointer-events: none; }
+/* The native list keeps its behaviour; only its own text gives way to the short name over it. */
+.pick select { position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; padding: 0 12px; color: transparent; background: transparent; border: 0; border-radius: var(--r-pill); font-size: 14px; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.pick select:hover { background: var(--fill); }
+.pick select option { color: var(--text-1); background: var(--glass-solid); }
+
+.topbar__tabwell { display: flex; height: 44px; }
+.topbar__tab .icon { display: none; }
+.topbar__tab:hover { color: #fff; }
+.topbar__tab:not([aria-current="page"]):hover { background: var(--fill); }
+.topbar__more { display: contents; }
+
+.topbar__status .topbar__well { gap: 14px; padding-right: 0; white-space: nowrap; }
+.topbar__time { display: flex; flex-direction: column; justify-content: center; line-height: 1.25; min-width: 0; padding-left: 14px; border-left: 1px solid var(--hairline-strong); }
+.topbar__timelabel { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.topbar__timelabel:empty { display: none; }
+.topbar__clock { font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
+.topbar__clock--note { font-family: var(--font-text); font-size: 13px; }
+#sample-chip[hidden] + .topbar__time { padding-left: 0; border-left: 0; }
+.topbar.is-far .topbar__clock { font-size: 12px; }
+.topbar__readerbtn { width: 44px; height: 44px; padding: 0; margin-left: -8px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: var(--r-pill); color: var(--text-1); }
+.topbar__readerbtn:hover { background: var(--fill); }
+.topbar .chip { height: 24px; background: var(--glass-solid); }
+.chip--on { color: var(--text-1); border-color: var(--hairline-strong); }
+.topbar__host { grid-column: 1 / -1; justify-self: center; margin: 8px 0 0; padding: 6px 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- menus on a plate ---------- */
+
+.pop { position: fixed; z-index: 40; right: var(--edge); top: 84px; width: 300px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.pop__title { font-size: 13px; font-weight: 600; }
+.reader__note { font-size: 13px; color: var(--text-2); }
+
+/* ---------- segments, folds, small parts ---------- */
+
+.seg { display: flex; gap: 2px; border-radius: var(--r-pill); }
+.seg .glass-tab { flex: 1 1 auto; padding: 0 10px; font-size: 13px; }
+.seg--line { border: 1px solid var(--control-line); }
+
+.eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); line-height: 1.3; margin: 0; }
+.ptitle { font-family: var(--font-head); font-size: 18px; font-weight: 600; line-height: 1.2; }
+.fine { font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+.fine strong { color: var(--text-1); font-weight: 600; }
+
+.foldbtn { display: flex; align-items: center; gap: 8px; min-height: var(--hit); width: 100%; margin: 0; padding: 0; background: none; border: 0; border-radius: 6px; color: var(--text-2); font-size: 13px; font-weight: 500; text-align: left; }
+.foldbtn:hover { color: var(--text-1); }
+.foldbtn .icon:last-child { margin-left: auto; }
+.foldbtn[aria-expanded="true"] .icon:last-child { transform: rotate(180deg); }
+.fold { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+.fold > p, .fold li { font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+
+.iconbtn { width: 44px; height: 44px; flex: none; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: var(--r-small); color: var(--text-1); }
+.iconbtn:hover { background: var(--fill); }
+
+/* Shared pieces restyled for a well. */
+.immersive .chip { height: auto; min-height: 22px; padding: 2px 8px; font-size: 12px; letter-spacing: 0.02em; text-transform: none; white-space: normal; background: var(--glass-solid); border-radius: 6px; color: var(--text-1); border-color: var(--hairline-strong); }
+.immersive .chip--alert { color: var(--alert); border-color: var(--alert); }
+.immersive .chip--sample { color: var(--accent); }
+.immersive .limits { font-size: 12.5px; color: var(--text-2); }
+.immersive .limits summary { font-size: 13px; color: var(--text-1); }
+.immersive .wp-status { border: 0; font-size: 12.5px; }
+.immersive .wp-status summary { padding: 0; }
+.immersive .wp-status summary::before { content: "+"; font-family: var(--font-mono); }
+.immersive .wp-status[open] summary::before { content: "\2212"; }
+.immersive .wp-status summary::-webkit-details-marker { display: none; }
+.immersive .wp-status ul { padding: 0 0 10px 18px; color: var(--text-2); }
+.immersive .field label { color: var(--text-2); }
+.immersive .field input, .immersive .field select, .immersive .field textarea { background: rgba(0, 0, 0, 0.35); border: 1px solid var(--control-line); border-radius: var(--r-small); width: 100%; font-size: 14px; }
+.immersive ::placeholder { color: var(--text-3); opacity: 1; }
+.immersive select option { background: var(--glass-solid); color: var(--text-1); }
+.immersive a { color: var(--text-1); }
+.immersive .t { font-size: 13px; }
+.immersive .t th, .immersive .t td { border-bottom-color: var(--hairline); vertical-align: top; }
+.immersive .t thead th { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-2); }
+
+/* A thin scrollbar that sits inside the well. */
+.scroll { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
+
+/* A range input drawn by hand, so it does not depend on accent-color. */
+.range { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+.range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.34); }
+.range::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.34); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 11px; background: #fff; border: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 5px rgba(0, 0, 0, 0.6); }
+.range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 11px; background: #fff; border: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); }
+
+/* Missing data: hatched, and named. */
+.nodata { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; color: var(--text-1);
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0 1.5px, rgba(255, 255, 255, 0) 1.5px 6px), var(--glass-solid); border: 1px solid var(--hairline-strong); }
+
+/* ---------- the immersive page: terrain edge to edge ---------- */
+
+html[data-immersive="true"], html[data-immersive="true"] body { height: 100%; min-height: 0; overflow: hidden; }
+html[data-immersive="true"] body { display: block; }
+html[data-immersive="true"] .view { position: absolute; inset: 0; min-height: 0; overflow: hidden; }
+html[data-immersive="true"] .credits { display: none; } /* the strip carries them */
+html[data-immersive="true"] .topbar { position: absolute; left: 0; right: 0; top: 0; padding: calc(20px + var(--safe-t)) 24px 0; pointer-events: none; }
+html[data-immersive="true"] .topbar > * { pointer-events: auto; }
+html[data-immersive="true"] .view > .error-panel, html[data-immersive="true"] .view > .view__loading { margin-top: 104px; }
+
+.immersive { position: absolute; inset: 0; overflow: hidden; }
+.immersive__map { position: absolute; inset: 0; }
+.immersive__map .tv { min-height: 0; }
+.immersive__map .tv--fallback { height: 100%; }
+
+/* Labels and controls on the terrain are plates. */
+.immersive .tv-wp__text { flex-direction: row; align-items: baseline; gap: 8px; margin-left: -7px; padding: 5px 10px; line-height: 1.3; color: var(--text-1);
+  background: rgba(var(--glass-ink), var(--plate-a)); border: 1px solid rgba(255, 255, 255, 0.20); border-radius: var(--r-small); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.30); }
+html[data-layout="phone"] .immersive .tv-wp__text, html[data-layout="side"] .immersive .tv-wp__text { flex-direction: column; gap: 0; padding: 4px 9px; line-height: 1.25; }
+/* The extra word makes one line too long to keep clear of the panels. */
+.immersive .tv-wp--derived .tv-wp__text { flex-direction: column; gap: 0; line-height: 1.25; }
+.immersive .tv-wp.is-left .tv-wp__text { margin-left: 0; margin-right: -7px; }
+.immersive .tv-wp__name { font-size: 13px; }
+.immersive .tv-wp__alt { color: var(--text-2); }
+.immersive .tv-wp__tag, .immersive .tv-mk__est { font-size: 12px; line-height: 1.2; padding: 0 4px; border-radius: 4px; background: rgba(var(--glass-ink), 0.92); }
+.immersive .tv-mk__dot { width: 26px; height: 26px; font-size: 12px; }
+.immersive .tv__hud { gap: 0; right: var(--edge); bottom: auto; top: var(--top); padding: 2px; background: rgba(var(--glass-ink), var(--plate-a)); border: 1px solid rgba(255, 255, 255, 0.20); border-radius: 14px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.30); z-index: 3; }
+.immersive .tv__btn, .immersive .tv__compass { background: none; border: 0; border-radius: var(--r-small); color: var(--text-1); }
+.immersive .tv__btn:hover { background: var(--fill); }
+.immersive .tv__btn + .tv__btn, .immersive .tv__compass + .tv__btn { box-shadow: 0 -1px 0 var(--hairline); }
+html[data-layout="phone"] .immersive .tv__compass, html[data-layout="phone"][data-sheet="full"] .immersive .tv__hud { display: none; }
+html[data-layout="phone"] .immersive .tv__compass + .tv__btn { box-shadow: none; }
+.immersive .tv__needle { font-size: 12px; }
+.immersive .tv__needle::before { border-bottom-color: var(--text-1); }
+.immersive .tv__wind { right: auto; bottom: auto; min-height: 36px; padding: 0 12px; background: rgba(var(--glass-ink), var(--plate-a)); border: 1px solid rgba(255, 255, 255, 0.20); border-radius: var(--r-small); z-index: 3; }
+.immersive .tv__wind-arrow { color: var(--text-1); }
+/* With a 3D host connected its own credit line stands where this note was, and must not be covered. */
+html[data-host="connected"] .tv__hole-note { display: none; }
+.immersive .tv__hole-note { display: none; } /* said in the strip's panel; the host writes its own notes on the picture */
+html[data-glass="solid"] .immersive .tv-wp__text, html[data-glass="solid"] .immersive .tv__hud, html[data-glass="solid"] .immersive .tv__wind { background: var(--glass-solid); }
+
+/* ---------- credit strip ---------- */
+
+.immersive .strip { position: absolute; left: var(--edge); right: auto; bottom: 0; z-index: 4; max-width: calc(100% - 2 * var(--edge)); max-height: none; overflow: visible; background: none; border: 0; border-radius: 0; font-size: 12px; }
+.immersive .strip summary { display: flex; align-items: flex-end; min-height: 44px; padding: 0 0 10px; gap: 0; list-style: none; }
+.immersive .strip summary::before { content: none; }
+.strip__line { display: flex; align-items: center; min-height: 26px; padding: 0 10px; font-size: 12px; line-height: 1.35; color: var(--text-2); border-radius: 8px; white-space: nowrap; overflow: hidden; }
+.strip__part + .strip__part::before { content: "\00b7"; padding: 0 7px; }
+.strip__part[data-part="unsure"] { display: none; }
+.strip__part--warn { color: var(--accent); }
+.strip__open { display: inline-flex; align-items: center; gap: 4px; margin-left: 12px; color: var(--text-1); font-weight: 600; }
+.strip[open] .strip__open .icon { transform: rotate(180deg); }
+.strip summary:hover .strip__openword { text-decoration: underline; }
+.immersive .strip[open] { z-index: 30; }
+.strip__panel { position: absolute; left: 0; bottom: 44px; width: 560px; max-width: calc(100vw - 2 * var(--edge)); max-height: min(560px, calc(100vh - 160px)); overflow: auto; overscroll-behavior: contain; padding: 16px 18px; font-size: 13px; line-height: 1.5; background: var(--glass-solid); }
+.strip__panel .tv__caption-text { gap: 6px; padding-bottom: 12px; }
+.strip__panel ul { padding: 0 0 12px 18px; color: var(--text-2); }
+.strip__panel .tv__wplist-head { padding: 6px 0; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-1); }
+.strip__panel a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---------- sheet (phone) and side column (tablet, landscape) ---------- */
+
+.sheet { position: absolute; z-index: 10; display: none; }
+html[data-layout="phone"] .sheet, html[data-layout="side"] .sheet { display: flex; }
+.sheet__bar { display: flex; align-self: center; border-radius: var(--r-pill); touch-action: none; flex: none; }
+.sheet__grip { width: 84px; height: 44px; padding: 0; background: none; border: 0; border-radius: var(--r-pill); cursor: grab; touch-action: none; display: flex; align-items: center; justify-content: center; }
+.sheet__gripbar { width: 44px; height: 5px; border-radius: 3px; background: var(--text-1); }
+.sheet__step { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: var(--r-pill); color: var(--text-1); touch-action: none; }
+.sheet__step[aria-disabled="true"] { color: rgba(255, 255, 255, 0.38); cursor: default; }
+.sheet__head, .sheet__body { display: flex; flex-direction: column; gap: var(--shell-gap); min-width: 0; }
+.sheet__head { flex: none; }
+.sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; border-radius: var(--r-small); scrollbar-width: none; }
+.sheet__body::-webkit-scrollbar { display: none; }
+.sheet__body > * { flex: none; }
+.sheet__over { position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: 8px; display: flex; justify-content: flex-start; pointer-events: none; }
+.sheet__over > * { pointer-events: auto; }
+
+html[data-layout="phone"] .sheet { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(80px + var(--safe-b)); }
+html[data-layout="phone"] .sheet[data-height="half"] { height: 44vh; }
+html[data-layout="phone"] .sheet[data-height="full"] { height: calc(100vh - 160px - var(--safe-t) - var(--safe-b)); height: calc(100dvh - 160px - var(--safe-t) - var(--safe-b)); }
+html[data-layout="phone"] .sheet[data-height="low"] .sheet__body { display: none; }
+html[data-layout="phone"] .sheet[data-height="full"] .sheet__over { display: none; }
+html[data-layout="side"] .sheet { right: calc(12px + var(--safe-r)); top: calc(84px + var(--safe-t)); bottom: calc(12px + var(--safe-b)); width: 372px; }
+html[data-layout="side"] .sheet__bar { display: none; }
+
+/* On a phone the strip is one button above the sheet. */
+.sheet .strip { position: static; margin: 0; }
+.sheet .strip summary { padding: 0; align-items: center; }
+.sheet .strip__line { min-height: 32px; }
+.sheet .strip__part { display: none; }
+.sheet .strip__part[data-part="unsure"], .sheet .strip__part--warn { display: inline; margin-right: 12px; }
+.sheet .strip__open { margin-left: 0; }
+.sheet .strip__part[data-part="unsure"]::before { content: none; }
+.sheet .strip__panel { bottom: 100%; max-height: min(420px, calc(100vh - 100% - 330px)); max-height: 44vh; width: 100%; }
+html[data-layout="side"] .immersive .tv__hud { right: 396px; top: 84px; }
+html[data-layout="side"] .sheet .strip { max-width: none; }
+html[data-layout="side"] .sheet .sheet__over { right: calc(100% + 12px); left: auto; bottom: 0; padding: 0; width: max-content; }
+html[data-layout="side"] .sheet .strip__panel { width: 420px; max-width: calc(100vw - 420px); max-height: calc(100vh - 160px); left: auto; right: 0; bottom: 44px; }
+
+/* The body scrolls, so a ring inside it is drawn inwards. */
+.sheet__body :focus-visible, .scroll :focus-visible, .hz-tablewrap :focus-visible { outline-offset: -2px !important; }
+
+/* ---------- phone bars ---------- */
+
+html[data-layout="phone"] .topbar { grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: calc(8px + var(--safe-t)) 8px 8px; }
+html[data-layout="phone"] .topbar__status { order: 1; }
+html[data-layout="phone"] .topbar__where { order: 2; justify-self: stretch; }
+html[data-layout="phone"] .topbar .glass-bar { padding: 5px; }
+html[data-layout="phone"] .topbar__brand, html[data-layout="phone"] .topbar__readerbtn { display: none; }
+html[data-layout="phone"] .topbar__well { padding: 0 14px; }
+html[data-layout="phone"] .topbar__status .topbar__well { gap: 8px; padding: 0 12px; }
+html[data-layout="phone"] .topbar__time { padding-left: 8px; }
+html[data-layout="phone"] .topbar__timeword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html[data-layout="phone"] .topbar__where .topbar__well { padding: 0; }
+html[data-layout="phone"] .topbar.is-far .topbar__timelabel { display: none; }
+html[data-layout="phone"] .topbar.is-far .topbar__clock { white-space: normal; width: 104px; line-height: 1.3; }
+html[data-layout="phone"] .topbar__wherebtn { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 100%; height: 44px; min-width: 0; padding: 0 26px 0 13px; background: none; border: 0; border-radius: var(--r-pill); text-align: left; line-height: 1.25; position: relative; }
+.topbar__wherebtn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#where-peak { font-size: 13px; font-weight: 600; }
+#where-route { font-size: 12px; color: var(--text-2); }
+.topbar__wherebtn::after { content: ""; position: absolute; right: 13px; top: 17px; width: 6px; height: 6px; border: solid var(--text-1); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+html[data-layout="phone"] .topbar__select { display: none; }
+html[data-layout="phone"] .topbar__select.is-open { display: flex; flex-direction: column; gap: 10px; position: fixed; z-index: 40; left: 8px; right: 8px; top: calc(72px + var(--safe-t)); padding: 14px; background: var(--glass-solid); border: 1px solid rgba(255, 255, 255, 0.20); border-radius: var(--r-panel); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5); }
+html[data-layout="phone"] .pick label { position: static; width: auto; height: auto; clip-path: none; display: block; font-size: 13px; color: var(--text-2); padding-bottom: 4px; }
+html[data-layout="phone"] .pick select { position: static; color: var(--text-1); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--control-line); border-radius: var(--r-small); padding-right: 32px; text-overflow: ellipsis; }
+html[data-layout="phone"] .pick__text { display: none; }
+html[data-layout="phone"] .pick::after { top: auto; bottom: 20px; right: 16px; }
+
+html[data-layout="phone"] .topbar__tabs { position: fixed; z-index: 21; left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(8px + var(--safe-b)); padding: 5px; border-radius: 32px; }
+html[data-layout="phone"] .topbar__tabwell { height: 52px; border-radius: 27px; }
+html[data-layout="phone"] .topbar__tab { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 5px; height: 52px; padding: 0; font-size: 12px; border-radius: 27px; }
+html[data-layout="phone"] .topbar__tab .icon { display: block; }
+html[data-layout="phone"] .topbar__morebtn { display: inline-flex; }
+.topbar__morebtn.is-current { background: var(--selected); color: var(--selected-ink); font-weight: 600; }
+html[data-layout="phone"] .topbar__more { display: none; }
+html[data-layout="phone"] .topbar__more.is-open { display: flex; flex-direction: column; position: absolute; right: 0; bottom: calc(100% + 8px); width: 200px; padding: 6px; background: var(--glass-solid); border: 1px solid rgba(255, 255, 255, 0.20); border-radius: var(--r-panel); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5); }
+html[data-layout="phone"] .topbar__more .topbar__tab, html[data-layout="phone"] .topbar__morereader { flex: none; display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; height: 48px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 500; }
+.topbar__morereader { background: none; border: 0; color: var(--text-1); text-align: left; }
+html[data-layout="phone"] .pop { top: auto; bottom: calc(80px + var(--safe-b)); right: 8px; left: 8px; width: auto; background: var(--glass-solid); }
+
+/* Views that are not immersive yet scroll as a page on a phone; the tab bar stays, so the page keeps clear of it. */
+html[data-layout="phone"]:not([data-immersive="true"]) { scroll-padding-bottom: 84px; }
+html[data-layout="phone"]:not([data-immersive="true"]) body { padding-bottom: calc(80px + var(--safe-b)); }
+
+/* ---------- side layout and narrow desks ---------- */
+
+html[data-layout="side"] .topbar { padding: 12px; gap: 0 8px; }
+html[data-layout="side"][data-immersive="true"] .topbar { padding: calc(12px + var(--safe-t)) calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l)); }
+@media (max-width: 1400px) {
+  .topbar__tabs .glass-tab { padding: 0 13px; }
+  .topbar__brand { font-size: 13px; letter-spacing: 0.08em; padding-right: 10px; }
+  .topbar__well { padding-left: 16px; }
+  .pick__text { padding-left: 10px; max-width: 150px; }
+}
+@media (max-width: 1119px) and (min-width: 761px) {
+  .topbar__brand { display: none; }
+  .topbar__well { padding-left: 6px; }
+  .topbar__tabs .glass-tab { padding: 0 8px; font-size: 13px; }
+  .pick__text { font-size: 13px; padding: 0 22px 0 10px; max-width: 108px; }
+  .pick::after { right: 9px; }
+  .topbar__status .topbar__well { gap: 8px; padding-left: 12px; }
+  .topbar__time { padding-left: 8px; }
+  .topbar__timeword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* ---------- embedded in a 3D host ---------- */
+
+/* Docked panels: one part of the Live screen each, solid, filling their own widget. */
+html[data-embed="panel"] { background: #05070A; }
+html[data-embed="panel"] body { background: #05070A; }
+html[data-embed="panel"] .skip-link { display: none; }
+html[data-embed="panel"]:not([data-panel="top"]) .topbar { display: none; }
+html[data-embed="panel"][data-panel="top"] .view,
+html[data-embed="panel"][data-panel="top"] .topbar__tabs { display: none; }
+html[data-embed="panel"][data-panel="top"] .topbar { flex: 1; padding: 4px 8px; grid-template-columns: auto minmax(0, 1fr) auto; }
+html[data-embed="panel"][data-panel="top"] .topbar__host { grid-column: 2; grid-row: 1; margin: 0; justify-self: center; }
+html[data-embed="panel"][data-panel="top"] .topbar__status { grid-column: 3; }
+html[data-embed="panel"] .pop { top: 4px; right: 360px; width: 420px; padding: 4px 10px; flex-direction: row; align-items: center; }
+html[data-embed="panel"] .pop .reader__note { display: none; }
+/* The bar's own page is see-through between the capsules in the overlay; views that are pages paint their own ground. */
+@media (max-width: 1500px) { html[data-embed="overlay"] .topbar__brand { display: none; } html[data-embed="overlay"] .topbar__well { padding-left: 8px; } html[data-embed="overlay"] .topbar__status .topbar__well { padding-left: 14px; } }
+html[data-embed="overlay"] .strip__open { margin-left: 0; }
+/* What is not a panel or a control is the host's picture, and the pointer belongs to it. */
+html[data-embed="overlay"][data-immersive="true"] .view, html[data-embed="overlay"] .immersive { pointer-events: none; }
+html[data-embed="overlay"] .immersive .glass, html[data-embed="overlay"] .immersive .glass-chip, html[data-embed="overlay"] .immersive .glass-plate, html[data-embed="overlay"] .immersive .strip { pointer-events: auto; }
+html[data-embed="overlay"] .topbar__host { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); }
+
+/* Overlay: the page has no foot of its own for the host's picture to show through. Sources is a plate among the panels. */
+html[data-embed="overlay"]:not([data-immersive="true"]) .credits { position: fixed; z-index: 15; right: var(--edge); bottom: 10px; width: max-content; max-width: min(560px, calc(100% - 2 * var(--edge))); max-height: 60vh; overflow: auto; padding: 0 14px; background: rgba(var(--glass-ink), 0.94); border: 1px solid rgba(255, 255, 255, 0.20); border-radius: var(--r-small); }
+html[data-embed="overlay"] .v3d__bottom { bottom: 124px; } /* clear of the host's notes and credit line */
+html[data-embed="overlay"]:not([data-immersive="true"]) .view > *:not(.v3d) { border-bottom: 56px solid transparent; }
+
+/* ---------- system settings ---------- */
+
+@media (forced-colors: active) {
+  .pick select { color: ButtonText; background: ButtonFace; }
+  .pick__text { visibility: hidden; }
+  .pick::after { display: none; }
+  .foldbtn, .iconbtn, .sheet__step, .sheet__grip, .topbar__readerbtn { border: 1px solid ButtonText; }
+  .sheet__gripbar { background: ButtonText; }
+  .nodata { border: 1px dashed CanvasText; }
+  .strip__line, .immersive .tv-wp__text, .immersive .tv__hud { background: Canvas; border: 1px solid CanvasText; }
+}

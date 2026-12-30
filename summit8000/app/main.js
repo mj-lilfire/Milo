@@ -11,6 +11,7 @@ import {
   PANEL_PARTS, sourceIdFor, isSceneDriver, toShared, createApplyShared, createScenePublisher,
   createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear,
 } from './embed.js';
+import { initReader, initLayout, bindPopover, icon } from './glass.js';
 import { createTerrainLoader } from './terrainLoader.js';
 import { teamView } from './views/live-logic.js';
 import { routeHazardCells } from './views/hazards-logic.js';
@@ -27,8 +28,9 @@ import * as cases from '../core/cases.js';
 const core = { routes, terrain, hazard, weather, physiology, plan, tracking, simulate, cases };
 
 const VIEWS = [
-  { id: 'live', title: 'Live', file: './views/live.js' },
-  { id: 'hazards', title: 'Hazards', file: './views/hazards.js' },
+  // immersive: the terrain fills the window and the view's panels float over it.
+  { id: 'live', title: 'Live', file: './views/live.js', immersive: true },
+  { id: 'hazards', title: 'Hazards', file: './views/hazards.js', immersive: true },
   { id: 'weather', title: 'Weather', file: './views/weather.js' },
   { id: 'view3d', title: '3D view', file: './views/view3d.js' },
   // Whole-page views: no tab in a docked panel, which shows one cut of the Live screen.
@@ -43,6 +45,9 @@ document.documentElement.dataset.embed = embed.mode;
 if (embed.panel) document.documentElement.dataset.panel = embed.panel;
 // A docked panel is one cut of the Live screen; the top panel is the top bar alone.
 const panelPart = embed.mode === 'panel' ? PANEL_PARTS[embed.panel].part : null;
+
+initLayout(embed.mode);
+initReader(embed.mode);
 
 const $ = (id) => document.getElementById(id);
 const viewEl = $('view');
@@ -139,10 +144,13 @@ async function showView(def, { focus = false } = {}) {
   const token = ++navToken;
   unmountActive();
   viewEl.dataset.view = def.id;
+  document.documentElement.dataset.immersive = String(def.immersive === true && !panelPart);
+  closeMenus();
   updateStatus();
   for (const a of $('tabs').querySelectorAll('a')) {
     if (a.dataset.view === def.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
+  $('more-btn')?.classList.toggle('is-current', PHONE_MORE.includes(def.id));
   document.title = `${def.title} \u00b7 Summit 8000`;
   let module = null;
   try {
@@ -193,6 +201,40 @@ function fillSelectors() {
   peakSel.value = st.peak.id;
   fill(routeSel, ...st.peak.routes.map((id) => el('option', { value: id }, dataset.routes[id]?.name ?? id)));
   routeSel.value = st.route.id;
+  // The capsule shows short names; the lists and the title give them whole.
+  const short = (t) => String(t ?? '').replace(/\s*\(.*\)\s*$/, '').split(' / ')[0];
+  for (const id of ['peak-text', 'where-peak']) $(id).textContent = st.peak.name;
+  for (const id of ['route-text', 'where-route']) $(id).textContent = short(st.route.name);
+  routeSel.title = st.route.name;
+  $('where-btn').setAttribute('aria-label', `Choose peak and route. Now: ${st.peak.name}, ${st.route.name}`);
+}
+
+// ---------- menus of the shell ----------
+
+let menus = [];
+function closeMenus() { for (const m of menus) m.close(); }
+
+// The tab bar. On a phone it holds four views and "More", which opens the other two and the
+// panel style; at every other width all six are in the bar and "More" is not shown.
+const PHONE_MORE = ['view3d', 'plan'];
+function buildTabs() {
+  const link = (v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: 'topbar__tab glass-tab' }, icon(v.id), el('span', {}, v.title));
+  const shown = VIEWS.filter((v) => !(v.page && embed.mode === 'panel'));
+  const more = el('div', { class: 'topbar__more', id: 'tabs-more', 'aria-label': 'More' }, shown.filter((v) => PHONE_MORE.includes(v.id)).map(link),
+    el('button', { type: 'button', class: 'topbar__morereader', id: 'reader-btn-phone', 'aria-controls': 'reader-pop' }, icon('panels'), 'Panel style'));
+  const moreBtn = el('button', { type: 'button', class: 'topbar__tab topbar__morebtn glass-tab', id: 'more-btn', 'aria-controls': 'tabs-more' }, icon('more'), el('span', {}, 'More'));
+  const nodes = [];
+  for (const v of shown) {
+    if (!PHONE_MORE.includes(v.id)) nodes.push(link(v)); else if (!nodes.includes(more)) nodes.push(more);
+  }
+  $('tabwell').append(...nodes, moreBtn);
+  $('reader-btn').append(icon('panels'));
+  // The menus open only where their button is shown; on a wide screen the same nodes sit in the bar.
+  const toggled = (node) => ({ get hidden() { return !node.classList.contains('is-open'); }, set hidden(v) { node.classList.toggle('is-open', !v); }, contains: (t) => node.contains(t), querySelector: (q) => node.querySelector(q), addEventListener: (...a) => node.addEventListener(...a) });
+  menus = [
+    bindPopover($('reader-btn'), $('reader-pop')), bindPopover($('reader-btn-phone'), $('reader-pop'), { fallback: moreBtn }),
+    bindPopover(moreBtn, toggled(more)), bindPopover($('where-btn'), toggled($('selector'))),
+  ];
 }
 
 function updateStatus() {
@@ -203,6 +245,8 @@ function updateStatus() {
   const onCase = viewEl.dataset.view === 'replay';
   $('sample-chip').hidden = !st.sampleData || onCase;
   clock.classList.toggle('topbar__clock--note', onCase);
+  const label = $('clock-label');
+  label.textContent = '';
   if (onCase) {
     clock.textContent = 'Published case \u00b7 not live data';
     clock.title = 'The Replay view shows a reconstruction from published accounts. The scenario clock and the sample data of the other views do not apply to it.';
@@ -214,6 +258,9 @@ function updateStatus() {
   // The date is added once the clock has been moved well away from the scenario's own date.
   const far = st.scenario?.now && Math.abs(Date.parse(st.now) - Date.parse(st.scenario.now)) > FAR_DATE_DAYS * 86400000;
   clock.textContent = `${fmtClock(st.now, tz.utcOffsetMinutes)} ${tz.label}${far ? ` \u00b7 ${fmtDate(st.now, tz.utcOffsetMinutes)}` : ''}`;
+  // Local time first, UTC beside it.
+  fill(label, el('span', { class: 'topbar__timeword' }, 'Scenario clock \u00b7 '), `${fmtClock(st.now, 0)} UTC`);
+  $('topbar').classList.toggle('is-far', Boolean(far));
   clock.title = `Scenario clock, ${fmtDate(st.now, tz.utcOffsetMinutes)}, ${tz.name}. Time zone: ${tz.basis}.`;
 }
 
@@ -226,9 +273,10 @@ function updateHostStatus() {
   if (!bridge) { chip.hidden = true; out.hidden = true; return; }
   const st = store.get();
   const present = st.viewerPresent === true;
+  document.documentElement.dataset.host = present ? 'connected' : 'none';
   chip.hidden = false;
   chip.textContent = present ? '3D host connected' : 'No 3D host';
-  chip.classList.toggle('chip--positive', present);
+  chip.classList.toggle('chip--on', present);
   chip.classList.toggle('chip--alert', !present);
   chip.title = present
     ? 'A 3D viewer is answering on the bridge. Route, team markers and hazard cells are sent to it.'
@@ -378,7 +426,7 @@ function startBridge() {
 // ---------- start ----------
 
 async function init() {
-  $('tabs').append(...VIEWS.filter((v) => !(v.page && embed.mode === 'panel')).map((v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: 'topbar__tab' }, v.title)));
+  buildTabs();
   window.addEventListener('hashchange', onHashChange);
   store.subscribe((st, prev) => {
     if (st.now !== prev.now || st.sampleData !== prev.sampleData || st.scenario !== prev.scenario) updateStatus();
@@ -387,7 +435,7 @@ async function init() {
     const peak = dataset.peaks.find((p) => p.id === e.target.value);
     if (peak) selectRoute(peak.routes[0]).catch(reportFatal);
   });
-  $('route-select').addEventListener('change', (e) => selectRoute(e.target.value).catch(reportFatal));
+  $('route-select').addEventListener('change', (e) => { closeMenus(); selectRoute(e.target.value).catch(reportFatal); });
   $('selector').addEventListener('submit', (e) => e.preventDefault());
 
   const loader = routes.createRouteLoader({ fetch: window.fetch.bind(window), baseUrl: dataUrl });

@@ -145,7 +145,7 @@ function windowCard(d) {
   return el('li', { class: 'wx-window' },
     el('div', { class: 'wx-window__head' },
       el('h3', {}, d.title),
-      chip(d.agreementText, { tone: 'positive' })),
+      chip(d.agreementText)),
     el('p', { class: 'wx-window__when num' }, d.when),
     el('dl', { class: 'wx-window__facts' },
       el('div', {}, el('dt', {}, 'Length'), el('dd', {}, d.length, d.lengthNote && el('span', { class: 'muted' }, ` (${d.lengthNote})`))),

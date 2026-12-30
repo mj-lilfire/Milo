@@ -1,0 +1,292 @@
+/* Summit 8000 glass tokens, revision 2: shell and wells. Values match design/glass/gen_glass.py (the design boards).
+   This file is the one source of the tokens. design/glass/tokens.css only points here.
+
+   The material has two parts.
+     SHELL  .glass                light frosted glass. It carries NO text and no icons. It is the rim and the gutters.
+     WELL   .glass-well[-thin|-thick]   a darker recess inside a shell. Every word, figure, icon and chart sits in a well.
+   A third surface, .glass-plate, is for labels and controls placed straight on the terrain (never inside a shell).
+
+   The well is the legibility guarantee and it is the same in every mode. Nothing here relies on the browser
+   or the engine dimming the scene: blur is decoration only.
+
+   Tint behind text = well over shell = 1 - (1 - well) * (1 - shell). With the lightest shell (0.28):
+       thin 0.67    regular 0.76    thick 0.86    plate 0.88
+   WCAG 2 contrast over pure white, no blur (the worst case; blurred white is still white):
+                     thin   regular  thick  plate
+       --text-1       6.1     8.6    12.4   13.2
+       --text-2       4.5x    6.3     9.1    9.7     x = not allowed on that well (remapped below)
+       --text-3       3.3x    4.7x    6.8    7.2     regular passes 4.5 but is held back: under 5
+       --people       4.1x    5.7     8.2    8.8
+       --accent       3.3x    4.6x    6.6    7.1
+       --alert        2.9x    4.1x    5.9    6.4
+     selected tab, chip or segment (dark text on the light fill): 14 or more on any backdrop.
+   Measured on the rendered boards (prev.js, measure.py): lowest 5.8 over a flat near-white field, blur on or off.
+
+   Page root attribute, set by the app (not by the browser):
+     <html data-glass="full">   the scene behind the page is being blurred: by the browser on a standalone page,
+                                or by Unreal in the overlay embed once the host reports it
+     <html data-glass="lite">   nothing blurs the scene: the shell rises to 0.62 (overlay default; reader chose "Tinted")
+     <html data-glass="solid">  opaque (docked panels; reader chose "Solid")
+   No attribute behaves as "lite".
+   <html data-embed="overlay">  the page is a transparent sheet over the Unreal viewport: the page itself never
+                                applies backdrop-filter there (it would act on transparent pixels and do nothing).
+
+   Written for Chromium 90 (the Unreal web widget): no :has(), @layer, color-mix(), nesting or accent-color. */
+
+:root {
+  /* ink and text */
+  --glass-ink: 10, 14, 20;              /* the one tint base, r, g, b */
+  --glass-solid: #0E131B;               /* when nothing may show through */
+  --text-1: #F4F7FA;                    /* any well */
+  --text-2: #CDD6DF;                    /* regular and thick wells, plates */
+  --text-3: #AEBAC7;                    /* thick wells and plates only; never for safety labels */
+  --accent: #FFA23A;                    /* the route, the fill of the one primary action, safety labels */
+  --accent-ink: #1A1206;                /* text on an accent fill */
+  --people: #7FD6FF;                    /* people only, always a circle; text on regular and thick wells */
+  --alert: #FF8E73;                     /* text on thick wells and plates only, always with words */
+  --selected: rgba(232, 237, 242, 0.94);/* selection is always this light fill ... */
+  --selected-ink: #0B1017;              /* ... with dark text. Amber never marks selection. */
+
+  /* structure inside a well */
+  --hairline: rgba(255, 255, 255, 0.10);
+  --hairline-strong: rgba(255, 255, 255, 0.18);
+  --fill: rgba(255, 255, 255, 0.07);            /* button and selected-row fill; text-1 only on it in a regular well */
+  --control-line: rgba(255, 255, 255, 0.50);    /* 3:1 or more on any well */
+
+  /* tints */
+  --shell-a: 0.28;        /* with blur */
+  --shell-a-lite: 0.62;   /* without blur */
+  --well-thin-a: 0.542;   --well-a: 0.667;   --well-thick-a: 0.806;
+  --plate-a: 0.88;
+  --chip-a: 0.88;
+
+  --shell-filter: blur(44px) saturate(170%);
+
+  /* edge: light inside, dark outside, so the shell holds on snow and on rock */
+  --glass-border: 1px solid rgba(255, 255, 255, 0.26);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.30), 0 0 0 1px rgba(0, 0, 0, 0.42);
+  --glass-shadow: 0 2px 4px rgba(0, 0, 0, 0.28), 0 18px 44px rgba(0, 0, 0, 0.34);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 46%);
+  --well-edge: inset 0 1px 0 rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.10);
+
+  /* shape and space: three radius steps only */
+  --r-small: 10px;     /* well, plate, control */
+  --r-panel: 18px;     /* shell */
+  --r-pill: 999px;     /* bar, chip, tab, capsule */
+  --shell-pad: 10px;   /* the frosted rim */
+  --shell-gap: 8px;    /* the frosted gutter between wells */
+  --float-margin: 24px;
+  --hit: 44px;
+
+  --font-head: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-text: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --text-min: 12px;    /* smallest size anywhere, phone included */
+
+  --focus-light: #FFFFFF;
+  --focus-dark: #0A0E14;
+}
+
+/* ---------- shell. Base = no blur ("lite"): what the overlay embed and any non-blurring browser shows ---------- */
+
+.glass {
+  position: relative;
+  box-sizing: border-box;
+  display: flex; flex-direction: column;
+  gap: var(--shell-gap);
+  padding: var(--shell-pad);
+  color: var(--text-1);
+  background-color: rgba(var(--glass-ink), var(--shell-a-lite));
+  background-image: var(--glass-sheen);
+  border: var(--glass-border);          /* a real border: survives forced colours, where box-shadow is removed */
+  border-radius: var(--r-panel);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+}
+.glass-bar { border-radius: var(--r-pill); padding: 6px; gap: 0; }     /* pill navigation, capsules */
+
+/* ---------- wells: the only place text may sit inside a shell. Identical in every mode. ---------- */
+
+.glass-well,
+.glass-well-thin,
+.glass-well-thick {
+  position: relative;
+  box-sizing: border-box;
+  color: var(--text-1);
+  border-radius: var(--r-small);
+  box-shadow: var(--well-edge);
+}
+.glass-well-thin  { background: rgba(var(--glass-ink), var(--well-thin-a)); }    /* tabs and titles: text-1 only, 14 px or more */
+.glass-well       { background: rgba(var(--glass-ink), var(--well-a)); }         /* lists: text-1, text-2, people */
+.glass-well-thick { background: rgba(var(--glass-ink), var(--well-thick-a)); }   /* figures, ranges, caveats, tables, charts, safety labels */
+.glass-bar > .glass-well, .glass-bar > .glass-well-thin, .glass-bar > .glass-well-thick { border-radius: var(--r-pill); }
+
+/* Label or control placed straight on the terrain. Tint only, in every mode. Never inside a shell. */
+.glass-plate {
+  box-sizing: border-box;
+  color: var(--text-1);
+  background: rgba(var(--glass-ink), var(--plate-a));
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: var(--r-small);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.30);
+}
+
+/* ---------- what may sit on each well. The wrong token falls back to one that passes. ---------- */
+
+.text-2 { color: var(--text-2); }
+.text-3 { color: var(--text-3); }
+.text-people { color: var(--people); }
+.text-accent { color: var(--accent); }
+.text-alert { color: var(--alert); }
+
+.glass-well-thin { font-weight: 500; }
+.glass-well-thin .text-2, .glass-well-thin .text-3,
+.glass-well-thin .text-people, .glass-well-thin .text-accent, .glass-well-thin .text-alert,
+.glass-well .text-3, .glass-well .text-accent, .glass-well .text-alert { color: var(--text-1); }
+/* A thick well nested in a lighter one restores the tokens it is allowed. */
+.glass-well-thick .text-2 { color: var(--text-2); }
+.glass-well-thick .text-3 { color: var(--text-3); }
+.glass-well-thick .text-people { color: var(--people); }
+.glass-well-thick .text-accent { color: var(--accent); }
+.glass-well-thick .text-alert { color: var(--alert); }
+
+/* ---------- structure and selection ---------- */
+
+.glass-rule { border-top: 1px solid var(--hairline); }
+
+/* One selection rule. Tabs, chips and segments: light fill, dark text. Rows: a white bar and a faint fill. */
+.glass-tab { display: inline-flex; align-items: center; justify-content: center; min-height: var(--hit); padding: 0 18px;
+  border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-1);
+  font: 500 14px/1 var(--font-text); text-decoration: none; white-space: nowrap; }
+.glass-tab-selected, .glass-tab[aria-current="page"], .glass-tab[aria-pressed="true"] {
+  background: var(--selected); color: var(--selected-ink); font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.glass-row-selected { background-color: var(--fill); box-shadow: inset 3px 0 0 var(--text-1); font-weight: 600; }
+
+/* Chip on the terrain: a toggle. Off = dark plate. On = light fill, dark text, and a tick drawn by the markup. */
+.glass-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: var(--hit); padding: 0 16px; box-sizing: border-box;
+  background: rgba(var(--glass-ink), var(--chip-a)); color: var(--text-1);
+  border: 1px solid var(--hairline-strong); border-radius: var(--r-pill);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.42);
+  font: 500 14px/1 var(--font-text); white-space: nowrap;
+}
+.glass-chip[aria-pressed="true"], .glass-chip-on {
+  background: var(--selected); color: var(--selected-ink); font-weight: 600;
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.30);
+}
+
+/* Safety labels: "Sample data", "Unverified", "Reconstruction", "Disputed".
+   Flat: a dot and capitals, no outline (so it never makes a pill inside a pill).
+   It carries its own opaque backing, so the amber passes (about 9:1) on any well, shell or plate it lands on. */
+.glass-label-safety {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 3px 8px; margin: 0 -8px;
+  background: var(--glass-solid); border-radius: 6px;
+  color: var(--accent);
+  font: 500 12px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+}
+.glass-label-safety::before { content: ""; width: 7px; height: 7px; border-radius: 4px; background: currentColor; flex: none; }
+/* On a thick well or a plate the tint already passes, so the backing can go. */
+.glass-well-thick .glass-label-safety, .glass-plate .glass-label-safety { background: transparent; }
+
+/* Controls. Use inside a well or on a plate, never on the bare shell. */
+.glass-button {
+  min-height: var(--hit); min-width: var(--hit); padding: 0 14px; box-sizing: border-box;
+  background: var(--fill); color: var(--text-1);
+  border: 1px solid var(--control-line); border-radius: var(--r-small);
+  font: 500 14px/1 var(--font-text);
+}
+.glass-button-primary {             /* one per screen, natural width, never stretched */
+  min-height: var(--hit); padding: 0 18px;
+  background: var(--accent); color: var(--accent-ink);
+  border: 1px solid transparent; border-radius: var(--r-small);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  font: 600 14px/1 var(--font-text);
+}
+/* Sliders and scrubbers: the element is 44 px tall even though the track is 4 px. */
+.glass-slider { min-height: var(--hit); position: relative; }
+
+/* Focus: two tones, so the ring shows on snow, rock and glass alike. A real outline, for forced colours.
+   Covers everything inside a shell or a plate, and plates, chips, tabs and buttons themselves. */
+.glass :focus-visible, .glass-plate :focus-visible,
+.glass-plate:focus-visible, .glass-chip:focus-visible, .glass-tab:focus-visible,
+.glass-button:focus-visible, .glass-button-primary:focus-visible, .glass-slider:focus-visible {
+  outline: 2px solid var(--focus-light);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus-dark);
+}
+
+/* ---------- enhancement: real frost, only when the page says the scene is being blurred ---------- */
+
+/* The host (Unreal) draws the blur; the page only drops the shell tint. Safe everywhere: the wells do not change. */
+[data-glass="full"] .glass { background-color: rgba(var(--glass-ink), var(--shell-a)); }
+
+/* Standalone page: the browser draws the blur. Never in the overlay embed. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-glass="full"]:not([data-embed="overlay"]) .glass {
+    -webkit-backdrop-filter: var(--shell-filter);
+    backdrop-filter: var(--shell-filter);
+  }
+}
+/* A standalone browser that cannot blur keeps the tinted shell even if the page asked for "full". */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-glass="full"]:not([data-embed="overlay"]) .glass { background-color: rgba(var(--glass-ink), var(--shell-a-lite)); }
+}
+
+/* ---------- solid: docked panels, the reader's "Solid" choice, and system settings ---------- */
+
+[data-glass="solid"] .glass,
+[data-glass="solid"] .glass-plate,
+[data-glass="solid"] .glass-chip {
+  background-color: var(--glass-solid); background-image: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+[data-glass="solid"] .glass-chip[aria-pressed="true"], [data-glass="solid"] .glass-chip-on { background-color: #E8EDF2; }
+
+/* Chromium 118+ only; not in Safari or in the Unreal widget. The in-app setting is the real control. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-plate, [data-glass] .glass, [data-glass][data-embed] .glass, [data-glass] .glass-plate {
+    background-color: var(--glass-solid); background-image: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+
+/* More contrast: near-black, white borders, brighter secondary text. The [data-glass] forms outrank "solid". */
+@media (prefers-contrast: more) {
+  :root { --text-2: #E3E9EF; --text-3: #D2DAE3; --hairline: rgba(255, 255, 255, 0.24); --hairline-strong: rgba(255, 255, 255, 0.60); }
+  .glass, .glass-plate, [data-glass] .glass, [data-glass][data-embed] .glass, [data-glass] .glass-plate,
+  [data-glass="solid"] .glass, [data-glass="solid"] .glass-plate {
+    background-color: #05070A; background-image: none;
+    border-color: #FFFFFF;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .glass-well, .glass-well-thin, .glass-well-thick { background: #05070A; box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+  .glass-label-safety { background: #05070A; }
+}
+
+@media (forced-colors: active) {
+  .glass, .glass-plate, [data-glass] .glass, [data-glass][data-embed] .glass, [data-glass] .glass-plate,
+  .glass-well, .glass-well-thin, .glass-well-thick {
+    background: Canvas; color: CanvasText;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: none;
+  }
+  .glass, .glass-plate { border: 1px solid CanvasText; }
+  .glass-well, .glass-well-thin, .glass-well-thick { border: 1px solid GrayText; }
+  .glass-label-safety { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .glass-tab-selected, .glass-tab[aria-current="page"], .glass-tab[aria-pressed="true"],
+  .glass-chip[aria-pressed="true"], .glass-chip-on { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .glass-row-selected { outline: 2px solid Highlight; outline-offset: -2px; }
+  .glass-chip, .glass-button, .glass-button-primary { border: 1px solid ButtonText; }
+  .glass :focus-visible, .glass-plate :focus-visible, .glass-plate:focus-visible, .glass-chip:focus-visible, .glass-tab:focus-visible,
+  .glass-button:focus-visible, .glass-button-primary:focus-visible, .glass-slider:focus-visible { outline: 2px solid Highlight; box-shadow: none; }
+}
+
+/* Motion: opacity and transform only, never the blur radius or the tint. */
+.glass { transition: opacity 180ms ease, transform 180ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .glass { transition: none; }
+}
