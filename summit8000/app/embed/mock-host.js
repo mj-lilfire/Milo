@@ -6,6 +6,7 @@
 // browser.
 
 import { UE_BINDING_NAME, UE_SEND_FUNCTION, UE_RECEIVE_GLOBAL, BROADCAST_CHANNEL_NAME, PANELS } from '../bridge.js';
+import { MockFlight } from './mock-flight.js';
 
 const MAX_CHARS = 1024 * 1024;
 const MAX_SEQ = 2 ** 50;      // highest seq a message may carry
@@ -25,10 +26,11 @@ const STATE_KEYS = ['peakId', 'routeId', 'now', 'selectedMemberId', 'layers', 'c
  *                             for a bare protocol peer that never says where it stands
  *   loadMs, missing           how long a level takes to open, during which nothing is read or sent; peaks with no level
  *   saysLevel                 list `level` and send it, as Unreal does; without it, as an older host
+ *   liftM                     how far this host's finer ground lifts a flight, in metres
  *   refuseHazards             answer every hazardCells message with an `error`, and keep none
  */
-export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass', 'hazardNotes', 'cloudLook'];
-export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards = false, level = null, loadMs = 0, missing = [], saysLevel = false, send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
+export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass', 'hazardNotes', 'cloudLook', 'flight'];
+export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards = false, liftM = 0, level = null, loadMs = 0, missing = [], saysLevel = false, send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
   let seq = 0;
   // Names that arrive in messages (sources, state keys) are data. They are only ever used as Map
   // keys or checked against a fixed list, never as property names on an ordinary object: a source
@@ -37,7 +39,9 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
   const caps = saysLevel ? [...capabilities, 'level'] : [...capabilities];
   const LEVEL_OF = (id) => (id === 'lhotse' ? 'everest' : id);
   let standing = level, loading = null, inbox = [], cameraGiven = false; // the level open; the one being opened
-  const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, glassRects: null, cloudLook: null, peers: new Map() };
+  const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, glassRects: null, cloudLook: null, flights: [], peers: new Map() };
+  const flight = new MockFlight(), flies = capabilities.includes('flight');
+  let deaf = false, sinceCamera = 0, settled = true; // settled: its level is ready, as LevelWatch says; not so just after a start
 
   function post(type, payload = {}) {
     seq += 1; // every message we send gets the next number, above everything seen so far
@@ -82,8 +86,36 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
     }, loadMs);
   }
 
+  // US8KEmbedSubsystem::ReadFlight, UpdateFlight and UpdateCamera. Without a level of its own (a bare peer) every peak counts as open.
+  const open = (id) => settled && (!level || (loading === null && standing === id));
+  function readFlight(payload) {
+    model.flights.push(payload);
+    flight.receive(payload);
+    if (flight.hasCamera && (flight.peakId !== (model.state.peakId ?? flight.peakId) || !open(flight.peakId))) flight.stop('its mountain is not open');
+  }
+  /** One frame of the host. Nothing is said while a level opens, as nothing is drawn then. */
+  function advance(seconds) {
+    if (!flies || deaf || loading !== null) return;
+    if (flight.hasCamera) {
+      if (flight.peakId !== (model.state.peakId ?? flight.peakId) || !open(flight.peakId)) flight.stop('another mountain was chosen');
+      else flight.advance(seconds);
+    }
+    if (flight.takeNews()) post('flightAt', flight.said());
+    sinceCamera += seconds;
+    if (flight.playing && sinceCamera >= 0.1) {
+      sinceCamera = 0;
+      const [x, y, z, tx, ty, tz] = flight.at(flight.t);
+      cameraSaid({ positionKm: [x, y], altM: z + liftM, targetKm: [tx, ty], targetAltM: tz }, true);
+    }
+  }
+  function cameraSaid(camera, moving) {
+    post('cameraChanged', { ...camera, moving });
+    writeState('camera', camera, [seq, sourceId]);
+  }
+
   /** Call with every JSON string a page sends. `widget` names the page it came from (or null). */
   function receive(text, widget = null) {
+    if (deaf) return;
     if (loading !== null && level) { inbox.push([text, widget]); return; }
     if (typeof text !== 'string' || text.length > MAX_CHARS) { onEvent({ dir: 'note', text: 'dropped: not a string or too large' }); return; }
     let m;
@@ -107,9 +139,9 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
         if (payload.reply !== true) {
           peer.ready = false;
           post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: true, app: 'mock-host' });
-          post('ready', {}); if (!loading) sayLevel(standing, 'ready');
+          post('ready', {}); if (!loading) sayLevel(standing, settled ? 'ready' : 'opening');
           if (stamps.size) post('state', { patch: { ...model.state }, stamps: Object.fromEntries(stamps), snapshot: true });
-          if (standing) sayLevel(loading ?? standing, loading ? 'opening' : 'ready');
+          if (standing) sayLevel(loading ?? standing, loading || !settled ? 'opening' : 'ready');
         }
         break;
       case 'ready':
@@ -128,6 +160,7 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
           if (writeState(key, patch[key], valid ? [given[0], given[1]] : [m.seq, m.source])) {
             if (key === 'peakId') follow(patch.peakId);
             if (key === 'camera' && patch.camera) cameraGiven = true;
+            if (key === 'camera' && flight.hasCamera) flight.stop('another view was chosen');
           }
         }
         break;
@@ -144,6 +177,9 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
       }
       case 'route': case 'markers': case 'viewportRect': case 'glassRects': case 'cloudLook':
         model[m.type] = payload;
+        break;
+      case 'flight':
+        if (flies) readFlight(payload);
         break;
       default:
         break; // unknown types are ignored
@@ -171,8 +207,20 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
     repeat({ snapshot = false } = {}) { post('state', { patch: { peakId: standing }, stamps: { peakId: [1, sourceId] }, ...(snapshot ? { snapshot: true } : {}) }); },
     receive,
     post,
+    flight,
+    advance,
+    /** The user clicks the mountain or presses a flying key. */
+    touch() { if (flight.hasCamera) flight.stop('user'); },
+    /** The host is closed, or has started again and knows nothing any more. */
+    leave() { deaf = true; },
+    /** readyMs: how long its level takes to be in place; a flight that comes before that is refused, as Unreal does. */
+    comeBack({ readyMs = 600 } = {}) {
+      deaf = false; settled = readyMs <= 0; Object.assign(flight, new MockFlight());
+      this.start({ status: settled ? 'ready' : 'opening' });
+      if (!settled) setTimeout(() => { settled = true; if (!loading) sayLevel(standing, 'ready'); }, readyMs);
+    },
     /** Announce the host. Pages answer with hello and ready. */
-    start() { post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); if (!loading) sayLevel(standing, 'ready'); },
+    start({ status = 'ready' } = {}) { post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); if (!loading) sayLevel(standing, status); },
     sendPick(xKm, yKm, altM) { post('pick', { positionKm: [xKm, yKm], altM, button: 0 }); },
     sendCameraChanged(camera, moving = false) {
       post('cameraChanged', { ...camera, moving });
@@ -235,7 +283,8 @@ function boot(doc, win) {
   // ?blur=0: a host that knows where the glass is but cannot blur behind it. ?cloud=0: no cloud control.
   // ?hazardNotes=0: a host that does not write the hazard warning on its own screen.
   // ?hazardClass=0: a host from before the class of a hazard cell. ?refuse=hazardCells: one that refuses them.
-  const without = [params.get('blur') === '0' && 'glassBlur', params.get('hazardClass') === '0' && 'hazardClass', params.get('hazardNotes') === '0' && 'hazardNotes', params.get('cloud') === '0' && 'cloudLook'];
+  const without = [params.get('blur') === '0' && 'glassBlur', params.get('hazardClass') === '0' && 'hazardClass', params.get('hazardNotes') === '0' && 'hazardNotes', params.get('cloud') === '0' && 'cloudLook', params.get('flight') === '0' && 'flight'];
+  // ?flight=0: a host that does not fly by itself (?flight2=0: the second one). ?lift=<m>: its ground lifts a flight by so much.
   // ?peak=<id>: the level open at the start (Everest, as in Unreal). ?load=<ms>: how long a level takes. ?missing=<id>: no level
   // of it. ?says=level: the host says when a level is in place. ?late=<ms>: the host starts that long after the page. ?hosts=2: two of them.
   const lateMs = Number(params.get('late')) || 0, hosts = [];
@@ -244,6 +293,7 @@ function boot(doc, win) {
     ...levels(0),
     capabilities: MOCK_CAPABILITIES.filter((c) => !without.includes(c)),
     refuseHazards: params.get('refuse') === 'hazardCells',
+    liftM: Number(params.get('lift')) || 0,
     send: (text) => deliver(text),
     relay: (text, from) => { if (transport === 'ue') deliver(text, from); },
     onEvent: (e) => log(e.dir, e.text),
@@ -251,8 +301,9 @@ function boot(doc, win) {
   });
   hosts.push(host);
   if (params.get('hosts') === '2') {
-    const second = createMockHost({ ...levels(1), sourceId: 'mock-unreal-2', capabilities: MOCK_CAPABILITIES, send: (text) => { deliver(text); host.receive(text); } });
+    const second = createMockHost({ ...levels(1), sourceId: 'mock-unreal-2', capabilities: MOCK_CAPABILITIES.filter((c) => !(params.get('flight2') === '0' && c === 'flight')), send: (text) => { deliver(text); host.receive(text); } });
     hosts.push(second);
+    if (params.get('late2')) second.leave(); // ?late2=1: the second is not there until comeBack() is called
   }
   const toHosts = (text, from) => { for (const h of hosts) h.receive(text, from); };
 
@@ -374,6 +425,9 @@ function boot(doc, win) {
     const yKm = (0.5 - (event.clientY - box.top) / box.height) * 32;
     host.sendPick(Math.round(xKm * 1000) / 1000, Math.round(yKm * 1000) / 1000, num('pick-alt'));
   });
+  // The hosts' frames. A slow browser gives long ones; the time that has passed counts, as in Unreal.
+  let before = performance.now();
+  setInterval(() => { const now = performance.now(), s = (now - before) / 1000; before = now; for (const h of hosts) h.advance(s); }, 40);
   draw(host.model);
   win.__mockHost = host;
   win.__mockHosts = hosts;

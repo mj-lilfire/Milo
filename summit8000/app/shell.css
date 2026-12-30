@@ -358,6 +358,21 @@ html[data-layout="desk"] .topbar { grid-template-columns: minmax(max-content, 1f
 @media (max-width: 1340px) {
   html[data-layout="desk"] .topbar__tabs .glass-tab { padding: 0 8px; }
 }
+/* In the overlay the bar also says whether a 3D host is there. Short of room the note is cut to a word, its whole text still read out and in
+   its title, and the brand is its globe; the tabs keep room between their names. */
+@media (max-width: 1760px) and (min-width: 761px) {
+  html[data-embed="overlay"][data-layout="desk"] #host-chip { font-size: 0; letter-spacing: 0; padding: 0 9px; }
+  html[data-embed="overlay"][data-layout="desk"] #host-chip::before { content: "No 3D"; font-size: 12px; line-height: 1; }
+  html[data-embed="overlay"][data-layout="desk"][data-host="connected"] #host-chip::before { content: "3D \2713"; }
+  html[data-embed="overlay"][data-layout="desk"]:not([data-view="peaks"]) a.topbar__brand[href] { font-size: 0; gap: 0; width: 44px; padding: 0; justify-content: center; }
+}
+@media (max-width: 1340px) {
+  html[data-embed="overlay"][data-layout="desk"] .topbar__tabs .glass-tab { padding: 0 6px; font-size: 13px; }
+  html[data-embed="overlay"][data-layout="desk"] #refs-link { display: none; } /* in the panel menu instead */
+  html[data-embed="overlay"][data-layout="desk"] .pop__refs { display: flex; }
+  html[data-embed="overlay"][data-layout="desk"] .topbar__status .topbar__well { gap: 8px; }
+}
+@media (max-width: 1160px) { html[data-embed="overlay"][data-layout="desk"] .pick__text { max-width: 122px; } }
 /* Narrower still: the brand is its globe alone. Its name is still read out. */
 @media (max-width: 1190px) {
   html[data-layout="desk"] .topbar__brand { font-size: 0; gap: 0; }

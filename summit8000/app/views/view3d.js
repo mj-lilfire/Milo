@@ -449,7 +449,7 @@ function mount(host, ctx) {
 
   // ---------- flyover, picture, video, link ----------
   fly = createFlyover({
-    root, view, store, peak, route, terrain, placement, embedded, light,
+    root, view, store, peak, route, terrain, placement, embedded, light, hostFlight: ctx.hostFlight,
     loadTerrain: () => ctx.loadTerrain(peak.id), placementFor: (t) => core.routes.routePlacement(route, peak, t),
     overRow: () => float.sheet.over,
     getMinutes: () => state.minutes, getStandId: () => state.standId, getRouteLine: () => state.routeLine && Boolean(placement.mapped),

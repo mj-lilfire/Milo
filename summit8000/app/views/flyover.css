@@ -32,7 +32,7 @@ html[data-layout="phone"] .fly__shareshort { display: inline; }
 .v3d:not(.is-flying) .fly__mode { order: 0; }
 .v3d:not(.is-flying) .fly__play { order: 1; }
 .v3d:not(.is-flying) .fly__share { order: 2; }
-.v3d:not(.is-flying) .fly__why { order: 3; flex: 1 0 100%; text-align: center; }
+.v3d:not(.is-flying) .fly__why, .v3d:not(.is-flying) .fly__ended { order: 3; flex: 1 0 100%; text-align: center; }
 
 /* Flying: the panels are away, the bar holds the controls and the notes. */
 .is-flying .fl-left, .is-flying .fl-right, .is-flying .sheet, .is-flying .tv__hud, .is-sharing .fl-right, html:not([data-layout="desk"]) .is-sharing .sheet { visibility: hidden; display: none !important; }
