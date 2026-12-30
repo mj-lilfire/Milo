@@ -12,4 +12,5 @@ rm -f Saved/S8K/render_mrq.txt; T0=$(date +%s)
 V=Renders/$(ls Renders | grep '^v' | tail -1); OUT=Renders/films/$2; mkdir -p "$OUT"
 grep -q "RESULT: OK" Saved/S8K/render_mrq.txt || { echo "$2: FAILED"; tail -5 Saved/S8K/render_mrq.txt; exit 1; }
 mv "$V"/* "$OUT"/ && rmdir "$V"
-echo "$2: $(ls "$OUT" | grep -c 'png$') frames, $(ls "$OUT" | grep -c 'exr$') depth, $(( $(date +%s) - T0 )) s, $(du -sm "$OUT" | cut -f1) MB"
+[ "${S8K_DEPTH:-1}" = 1 ] && python Tools/depth_convert.py "$OUT"
+echo "$2: $(ls "$OUT" | grep -c 'png$') frames, $(ls "$OUT/depth" 2>/dev/null | grep -c 'png$') depth, $(( $(date +%s) - T0 )) s, $(du -sm "$OUT" | cut -f1) MB"
