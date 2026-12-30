@@ -256,8 +256,8 @@ def add_job(queue, shot, seq_path, out_dir, depth=False):
         pp.set_editor_property("material", unreal.EditorAssetLibrary.load_asset("/MovieRenderPipeline/Materials/MovieRenderQueue_WorldDepth"))
         pp.set_editor_property("high_precision_output", True)
         pas.set_editor_property("additional_post_process_materials", [pp])
-        pas.set_editor_property("render_main_pass", False)
-        cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_EXR)
+        # The main pass must stay on: switching it off also drops the extra materials.
+        cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_EXR).set_editor_property("multilayer", False)
     else:
         cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_PNG)
     if FLY and path_trace and "mblur" in FLY_QUALITY:
@@ -265,7 +265,7 @@ def add_job(queue, shot, seq_path, out_dir, depth=False):
     out = cfg.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
     out.output_directory = unreal.DirectoryPath(out_dir)
     out.output_resolution = unreal.IntPoint(RES[0], RES[1])
-    out.file_name_format = shot[0] + ("_depth" if depth else "") + (".{frame_number}" if FLY else "")
+    out.file_name_format = shot[0] + ("_{render_pass}" if depth else "") + (".{frame_number}" if FLY else "")
     if FLY:
         out.zero_pad_frame_numbers = 4
     out.override_existing_output = False
