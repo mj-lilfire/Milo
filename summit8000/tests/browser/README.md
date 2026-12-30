@@ -105,7 +105,7 @@ Two 3D hosts at once have only ever been run against mock hosts, never with two 
 Two hosts that do not list `level` can, about one time in fourteen, leave the globe's cover up after a peak is chosen; it says so and
 offers Live. One host, or hosts that list `level`, are not affected.
 
-`23-own-team.js` checks Live with the user's own team: people, oxygen, turnaround, log and clock entered in place
+`23-own-team.js` checks Live with the user's own team: people, oxygen (in litres and in bar), turnaround, log and clock entered in place
 of the sample, that nothing left out is filled in, what survives a reload, clearing with its Undo and its question,
 the expedition file, the phone, and a docked panel.
 

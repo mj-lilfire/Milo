@@ -91,6 +91,9 @@ def route(route_id, ter):
     f = os.path.join(HERE, "approx", route_id + ".json")          # where our ground is wrong at the top, the summit dot goes to the verified position instead
     if os.path.exists(f):
         A = json.load(open(f, encoding="utf-8")); q = A.get("summit_at")
+        if A.get("follow_map") and pieces:                         # the route goes on along another mapped route for a while (Lhotse shares Everest's line to the Yellow Band)
+            P = np.concatenate([p for p, _ in route(A["follow_map"]["route"], ter)[0]]); e = pieces[-1][0][-1]; to = np.array([float(v) for v in ter.local(*A["follow_map"]["to"])]); i, j = (int(np.hypot(*(P[:, :2] - v[:2]).T).argmin()) for v in (e, to)); assert j > i and np.hypot(*(P[i, :2] - e[:2])) < .03, route_id
+            Q = np.r_[pieces[-1][0], P[i + 1:j + 1]]; s0 = pieces[-1][1][0]; q_ = s0 + np.r_[0, np.cumsum(np.hypot(*np.diff(Q[:, :2], axis=0).T))]; pieces[-1] = (Q, q_); start = float(q_[-1])
         for m in A.get("marks", []):                               # named passes that OpenStreetMap does map: may be labelled, never as a camp
             x, y = ter.local(m["lat"], m["lon"]); camps.append(dict(id=m["id"], name=m["name"], alt=None, estimated=False, p=np.array([float(x), float(y), float(ter.at(x, y))])))
         if q and not any(c["id"] == "summit" for c in camps):
@@ -240,7 +243,7 @@ class Overlay:
         t = i / self.fps; S = 2; W, H, u = self.W, self.H, self.u
         c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), W, H)
         c.t = t; im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn = []
-        r = self.plan.get("route"); q = self.plan.get("summit_label"); self.held = []
+        r = self.plan.get("route"); q = self.plan.get("summit_label"); self.held = []; self.extra = 0          # extra: neighbours' names, which do not use up one of the four places
         if q and q["start"] < t < q["end"]: self._labels(d, c, fade(t, q["start"], q["end"], .5, .3), self.total, S, None, summit=q["text"])
         if r:
             a = fade(t, r["start"], r["end"]); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); f = f * f * (3 - 2 * f)
@@ -273,7 +276,7 @@ class Overlay:
         u, v, ok = c.project(top + [0, 0, .012]); x0, _y, x1, _z = [k * S for k in safe_box(self.W, self.H)]
         if not ok[0]: return
         f = font((23 if self.W > self.H else 28) * self.u * S, 500, 100); w = d.textlength(q["name"], font=f); m = 7 * self.u * S; x, y = u[0] * S, v[0] * S; mid = min(max(x, x0 + w / 2 + m), x1 - w / 2 - m); y1 = y - 12 * self.u * S; B = (mid - w / 2 - m, y1 - f.size - 2 * m, mid + w / 2 + m, y1)
-        self.held.append(B); self.drawn.append((q["name"], tuple(k / S for k in B))); d.rounded_rectangle(B, radius=6 * self.u * S, fill=(8, 10, 16, int(105 * a))); d.text((mid, (B[1] + B[3]) / 2), q["name"], font=f, fill=(255, 255, 255, int(205 * a)), anchor="mm")
+        self.extra += 1; self.held.append(B); self.drawn.append((q["name"], tuple(k / S for k in B))); d.rounded_rectangle(B, radius=6 * self.u * S, fill=(8, 10, 16, int(105 * a))); d.text((mid, (B[1] + B[3]) / 2), q["name"], font=f, fill=(255, 255, 255, int(205 * a)), anchor="mm")
 
     def _even(self, n):
         """distance along dashed piece n as seen on screen, in frame widths, at the moment the line is complete"""
@@ -426,7 +429,7 @@ class Overlay:
         if cand: az, el, _ = horizon(c, self.ter, 400); hx, hy = direction_to_pixel(c, az, el); q = np.argsort(hx); hx, hy = hx[q] * S, hy[q] * S
         f1, f2 = font(33 * self.u * S, 700, 100), font(30 * self.u * S, 500, 100); m = 10 * self.u * S
 
-        for s, cp, x, y in cand[-max(1, min(MAX_LABELS["wide" if self.W > self.H else "tall"], r.get("max_labels", 9)) - len(self.held)):][::-1]:   # newest first: it wins the space
+        for s, cp, x, y in cand[-max(1, min(MAX_LABELS["wide" if self.W > self.H else "tall"], r.get("max_labels", 9)) - len(self.held) + self.extra):][::-1]:   # newest first: it wins the space
             alt = f"{cp['alt']:,.0f} m" if cp["alt"] and (cp["id"] == "summit" or s <= self.mapped + 1e-6) else ""     # beside a dashed line: name only
             if cp["estimated"]: alt = (alt + "  estimated").strip()
             w = max(d.textlength(cp["name"], font=f1), d.textlength(alt, font=f2)); h = (74 if alt else 46) * self.u * S; g = 46 * self.u * S     # one line when there is no height to show

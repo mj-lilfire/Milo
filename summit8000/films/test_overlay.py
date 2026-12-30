@@ -268,9 +268,16 @@ def test_neighbour_name_beside_lhotse():
     import json, make_camera as m
     for sh in ("16x9", "9x16"):
         c, _ = m.build(json.load(open("shots/lhotse.json", encoding="utf-8")), sh); p = json.load(open(f"shots/lhotse-{sh}-plan.json", encoding="utf-8")); v = o.Overlay(dict(c, width=c["width"] // 4, height=c["height"] // 4), p); _, a, b = v._neighbour_time(p["neighbours"][0]); assert p["title"]["end"] <= a < 24 and b == p["route"]["end"], (sh, a, b)
+        if sh == "16x9": v.boxes = {}; v.frame(33 * 24); assert {"c2", "c3", "summit", "approximate", "Everest"} <= {n for n, _ in v.drawn}, v.drawn          # the neighbour does not push a camp out
         for i in (150, int((a + 2) * 24), 800):
             v.boxes = {}; v.frame(i); e = [q for n, q in v.drawn if n == "Everest"]; assert bool(e) == (i > 150), (sh, i)
             for n, q in list(v.boxes.items()) + [k for k in v.drawn if k[0] != "Everest"]: assert not e or not (q[0] < e[0][2] and e[0][0] < q[2] and q[1] < e[0][3] and e[0][1] < q[3]), (sh, i, n)
+
+def test_shared_stretch_stops_before_the_bend():
+    """Lhotse's solid line follows Everest's mapped line past Camp 3, but no piece of it belongs to Everest alone"""
+    t = o.Terrain("lhotse"); p, _, c = o.route("lhotse-west-face", t); P = p[-1][0]; E = np.concatenate([q for q, _ in o.route("everest-south-col", t)[0]]); assert max(np.hypot(*(E[:, :2] - v[:2]).T).min() for v in P[-40:]) < .02
+    bend = np.array([float(v) for v in t.local(27.9671996, 86.9236243)]); gap = np.hypot(*(P[-1][:2] - bend)); assert .008 < gap < .04, gap
+    a = o.approximate("lhotse-west-face", t, 0)[0]; assert np.hypot(*(a[0][0][0][:2] - P[-1][:2])) < .03
 
 if __name__ == "__main__":
     n = 0

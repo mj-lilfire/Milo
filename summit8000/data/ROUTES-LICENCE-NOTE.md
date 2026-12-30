@@ -26,7 +26,9 @@ On a route:
 
 | Field | From OpenStreetMap |
 |---|---|
-| `routeLine.points` | always: the vertices of the named ways, in order, not resampled |
+| `routeLine.points` | always: the vertices of the named ways, in order, not resampled. A stretch in `routeLine.shared` may start or end at a cut between two vertices |
+| `routeLine.made` | `ways[].tags` are the ways' own tags as read; `words`, `short` and `flying` are this project's plain words for them |
+| `routeLine.shared` | says which points come from the line stored under another route (`from`), and why. The points are OpenStreetMap's, under the same licence and credit; `words` and `reason` are this project's, and quote Wikipedia (CC BY-SA 4.0). Entries are in `data/shared-stretches.json`; today Lhotse only, above Camp 3 |
 | `routeLine.breaksAfter` | this project's note of where two stored ways are not joined; the ways themselves are OpenStreetMap's |
 | `routeLine.osmWayIds`, `routeLine.osmRelationId`, `routeLine.source` | always |
 

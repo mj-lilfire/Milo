@@ -83,6 +83,10 @@ run('flyover', async (browser) => {
     await selectRoute(page, 'k2', 'k2-abruzzi');
     await page.click('.fly__play'); await scrubTo(page, 1000);
     check('K2: it stops where the line stops, at Camp 1, and says so', /^The mapped line ends 80 m \w+ Camp 1\. Nothing is mapped above that\.$/.test(await said(page)), await said(page));
+    // While the part its mapper marks as estimated is flown, the words say so; below it they do not.
+    const flown = async (share) => { await page.evaluate((v) => { const e = document.querySelector('.fly input[type=range]'); e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); }, share * 1000); await page.waitForTimeout(400); return said(page); };
+    const lowPart = await flown(0.4), upPart = await flown(0.9);
+    check('K2: the part marked as estimated is said to be while it is flown, and only then', !/estimated/.test(lowPart) && /How this part was drawn is not stated/.test(lowPart) && /This part is marked as estimated by its mapper\./.test(upPart), `${lowPart} | ${upPart}`);
     await page.click('.fly__done');
     await selectRoute(page, 'makalu', 'makalu-nw-ridge');
     check('without a mapped line Follow is off and says why; Circle still works', await page.locator('.fly [data-fly="follow"]').isDisabled() && await page.locator('.fly__why').innerText() === 'No mapped line for this route' && (await fly(page)).mode === 'circle');

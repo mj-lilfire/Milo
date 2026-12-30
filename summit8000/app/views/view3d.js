@@ -158,10 +158,10 @@ function mount(host, ctx) {
     const nowMs = Date.parse(store.get().now);
     state.dayStartMs = L.localDayStartMs(nowMs, tz.utcOffsetMinutes);
     const { presets, landmarks } = L.timePresets(state.dayStartMs, peak.lat, peak.lon);
-    state.presets = [...presets, { id: 'clock', label: 'Scenario clock', minutes: L.minutesOfLocalDay(nowMs, tz.utcOffsetMinutes), basis: 'the scenario clock in the top bar' }];
+    state.presets = [...presets, { id: 'clock', label: store.get().clockReal ? 'Time now' : 'Scenario clock', minutes: L.minutesOfLocalDay(nowMs, tz.utcOffsetMinutes), basis: store.get().clockReal ? 'the real time in the top bar' : 'the scenario clock in the top bar' }];
     state.landmarks = landmarks;
     if (state.followClock) state.minutes = L.minutesOfLocalDay(nowMs, tz.utcOffsetMinutes);
-    dateText.textContent = `${L.localDateText(state.dayStartMs, tz.utcOffsetMinutes)} \u00b7 scenario date`;
+    dateText.textContent = `${L.localDateText(state.dayStartMs, tz.utcOffsetMinutes)} \u00b7 ${store.get().clockReal ? 'today' : 'scenario date'}`;
     presetBtns.clear();
     fill(presetRow, ...state.presets.map((p) => {
       const b = option(p.label, p.minutes === null ? 'not this day' : L.clockFromMinutes(p.minutes),

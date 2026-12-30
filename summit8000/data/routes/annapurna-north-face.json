@@ -338,6 +338,27 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Unnamed path, not tagged as a climbing route; identification with the north-face route is an inference. Only the part east of 83.78 E is given (the way continues west down the Miristi Khola approach, outside the boxes fetched). Covers base camp area to about 5915 m only; nothing mapped from there to the summit.",
+    "made": {
+      "words": "The line is a path on OpenStreetMap, drawn from a heatmap of walkers’ tracks, not surveyed; it has no name or purpose there, so calling it this route is our reading of where it runs.",
+      "short": "From walkers’ tracks; taken to be this route.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 37,
+          "kind": "heatmap",
+          "flying": "An unnamed path, drawn from a heatmap of walkers’ tracks; taken to be this route.",
+          "ways": [
+            {
+              "osmId": "way/1236051881",
+              "tags": {
+                "highway": "path",
+                "source": "Strava Heatmap"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "points": [
       [28.6409626, 83.7809604],
       [28.6421632, 83.7834442],

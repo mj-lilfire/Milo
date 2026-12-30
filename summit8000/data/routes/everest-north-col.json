@@ -766,6 +766,103 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Base camp to summit, 1020 points. Ways tagged highway=path, sac_scale=difficult_alpine_hiking, source 2bulu / Strava heatmap. The points are in two pieces (breaksAfter): the end of way 311419001 and the start of way 1289390087 are 118 m apart near the Intermediate Camp and are not joined. The second way starts at node 11956078347, which is the first way’s fifth point from its end, so the first way runs on about 118 m past the junction; way 556603374 (alternative path near ABC) is left out. Every camp and step node above is also a member of this relation (roles camp / marker / end).",
+    "made": {
+      "words": "The line is on OpenStreetMap, drawn from tracks that walkers shared on 2bulu and, for the last part below the summit, from a heatmap of walkers’ tracks, not surveyed. How the first part above Base Camp was drawn is not stated.",
+      "short": "Line from walkers’ tracks, not surveyed.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 14,
+          "kind": "track",
+          "flying": "How this part was drawn is not stated.",
+          "ways": [
+            {
+              "osmId": "way/277770499",
+              "tags": {
+                "access": "permissive",
+                "highway": "track",
+                "note": "main path"
+              }
+            }
+          ]
+        },
+        {
+          "from": 14,
+          "to": 372,
+          "kind": "tracks",
+          "flying": "Drawn from tracks that walkers shared, not surveyed.",
+          "ways": [
+            {
+              "osmId": "way/311419001",
+              "tags": {
+                "highway": "path",
+                "note": "main path",
+                "sac_scale": "difficult_alpine_hiking",
+                "source": "2bulu",
+                "source:date": "2022-04-06",
+                "source:geometry": "Strava"
+              }
+            }
+          ]
+        },
+        {
+          "from": 373,
+          "to": 1000,
+          "kind": "tracks",
+          "flying": "Drawn from tracks that walkers shared, not surveyed.",
+          "ways": [
+            {
+              "osmId": "way/1289390087",
+              "tags": {
+                "highway": "path",
+                "note": "main path",
+                "sac_scale": "difficult_alpine_hiking",
+                "source": "2bulu",
+                "source:date": "2022-04-06"
+              }
+            },
+            {
+              "osmId": "way/815160345",
+              "tags": {
+                "highway": "path",
+                "note": "main path",
+                "sac_scale": "difficult_alpine_hiking",
+                "source": "2bulu",
+                "source:date": "2022-04-06",
+                "surface": "ice"
+              }
+            }
+          ]
+        },
+        {
+          "from": 1000,
+          "to": 1019,
+          "kind": "heatmap",
+          "flying": "Drawn from a heatmap of walkers’ tracks, not surveyed.",
+          "ways": [
+            {
+              "osmId": "way/815160344",
+              "tags": {
+                "highway": "steps",
+                "note": "Main path according to Strava heatmap",
+                "sac_scale": "difficult_alpine_hiking",
+                "source:geometry": "Strava"
+              }
+            },
+            {
+              "osmId": "way/556603351",
+              "tags": {
+                "highway": "path",
+                "note": "Main path according to Strava heatmap",
+                "sac_scale": "difficult_alpine_hiking",
+                "source:geometry": "Strava",
+                "surface": "ice"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "breaksAfter": [372],
     "points": [
       [28.1408797, 86.8510866],

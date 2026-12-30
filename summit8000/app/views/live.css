@@ -104,7 +104,9 @@ html:not([data-layout="phone"]):not([data-layout="side"]) .live__pane { min-heig
 .live-own__readings:empty { display: none; }
 .live-own__readings { display: flex; flex-direction: column; gap: 10px; }
 .live-own__reading { padding-top: 10px; border-top: 1px solid var(--hairline); }
-.live-own__reading > .glass-button { align-self: end; }
+.live-own__reading .glass-button { align-self: end; }
+.live-own__reading .opt { grid-column: 1 / -1; }
+.live-own .opt[aria-invalid="true"] { border-color: var(--accent) !important; }
 .live-own__mix { font-size: 13.5px; font-weight: 600; }
 .live-own__list { list-style: none; margin: 0; padding: 0; }
 .live-own__list li { display: flex; flex-direction: column; gap: 5px; padding: 10px 0; border-top: 1px solid var(--hairline); font-size: 13.5px; overflow-wrap: anywhere; }

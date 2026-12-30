@@ -332,6 +332,26 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Single untagged OSM highway=path up the South Gasherbrum Glacier from the junction with the Concordia approach path (terrain 5040 m) to terrain 6058 m in the upper cwm. Covers base camp to Camp 1 only; shared with Gasherbrum II. Nothing is mapped on the Japanese Couloir.",
+    "made": {
+      "words": "The line is a path on OpenStreetMap, coarse, with 24 points in 8.8 km; it has no name or purpose there, so calling it this route is our reading of where it runs. How it was drawn is not stated.",
+      "short": "Coarse unnamed path, taken to be this route.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 23,
+          "kind": "path",
+          "flying": "A coarse, unnamed path; taken to be this route.",
+          "ways": [
+            {
+              "osmId": "way/1234843722",
+              "tags": {
+                "highway": "path"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "points": [
       [35.7351219, 76.6723609],
       [35.7333627, 76.6665888],

@@ -67,7 +67,7 @@ test('where the line stops or breaks is said in words, from the data', () => {
   const texts = (id) => F.followParts(of(id).placement).map((p) => p.endText);
   assert.deepEqual(texts('everest-south-col'), ['The mapped line ends at the summit.']);
   assert.match(texts('k2-abruzzi')[0], /^The mapped line ends 80 m \w+ Camp 1\. Nothing is mapped above that\.$/);
-  assert.match(texts('lhotse-west-face')[0], /^The mapped line ends at Camp 3\. Nothing is mapped above that\.$/);
+  assert.match(texts('lhotse-west-face')[0], /^The mapped line ends 580 m beyond Camp 3\. Nothing is mapped above that\.$/);
   assert.match(texts('annapurna-north-face')[0], /ends 650 m beyond Camp 2/);
   const [first, second] = texts('everest-north-col');
   assert.match(first, /breaks here.*120 m away, and nothing is drawn or flown between them/);
@@ -250,7 +250,7 @@ test('all 15 routes: a picture with the route says how far the mapped line goes,
     'everest-north-col': ['Route line has a gap near Interim Camp: two mapped pieces, 120 m apart, are not joined.'],
     'k2-abruzzi': ['Mapped route ends 80 m beyond Camp 1. Upper route not shown.'],
     'kangchenjunga-sw-face': none,
-    'lhotse-west-face': [start, 'Mapped route to Camp 3 only. Upper route not shown.'],
+    'lhotse-west-face': [start, 'Mapped route ends 580 m beyond Camp 3. Upper route not shown.'],
     'makalu-nw-ridge': none, 'cho-oyu-nw-ridge': none, 'dhaulagiri-ne-ridge': none,
     'manaslu-ne-face': [],
     'nanga-parbat-kinshofer': none,
