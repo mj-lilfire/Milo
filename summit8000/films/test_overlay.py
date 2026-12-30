@@ -226,7 +226,9 @@ def test_summit_points_agree():
         if dec: assert np.hypot(X - a[0], Y - a[1]).flat[t.at(X, Y).argmax()] < .12, n          # a decided published point: our highest ground is right beside it
         else: assert t.at(X, Y).max() - t.at(*a) < .006, n
         dot = next(c["p"] for c in o.route(q["route"], t)[2] if c["id"] == "summit"); assert np.hypot(*(dot[:2] - a)) < .1, n
-        if q["approx"]: assert np.hypot(*(o.approximate(q["route"], t, 0)[0][-1][0][-1][:2] - a)) < .05, n
+        short = q["approx"] and json.load(open(f"approx/{q['route']}.anchors.json", encoding="utf-8")).get("ends_below_summit")          # allowed only when both captions say so
+        if short: assert all("oute above" in x for x in q["note"]), n
+        elif q["approx"]: assert np.hypot(*(o.approximate(q["route"], t, 0)[0][-1][0][-1][:2] - a)) < .05, n
 
 def test_words_wait_for_the_line_and_camps_come_in_order():
     """the note appears with the line, not before it; a higher camp does not come up seconds before a lower one"""

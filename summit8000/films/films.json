@@ -986,8 +986,8 @@
   "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
   "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Upper line follows the classic ridge; some teams now cross lower down. Not for navigation.",
-   "Dashed: approximate, not mapped.\nUpper line: the classic ridge.\nSome teams now cross lower.\nNot for navigation."
+   "Dashed: approximate, not mapped. Gap: not certain. Upper line: the classic ridge. Not for navigation.",
+   "Dashed: approximate, not mapped.\nGap: position not certain.\nUpper line: the classic ridge.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1232,8 +1232,8 @@
   "light": "Sunset on the Diamir Face from the right: orange with long shadows at the start, deep red at the end.",
   "cloud": "Ragged evening cloud boiling up behind the summit ridge from the Rupal side, never crossing it. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Least certain in the gullies and near the summit. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLeast certain in the gullies\nand near the summit.\nNot for navigation."
+   "Dashed: approximate, not mapped. Gap, and route above 7,200 m: position not certain. Not for navigation.",
+   "Dashed: approximate, not mapped.\nGap, and route above 7,200 m:\nposition not certain.\nNot for navigation."
   ],
   "keys": [
    {

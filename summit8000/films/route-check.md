@@ -157,20 +157,18 @@ Points on the map:
 Points on the map:
 
 1. foot of the buttress, Camp 1 height
-2. above the Kinshofer Wall, Camp 2 height
-3. edge of the Bazhin Basin, Camp 4 height
-4. across the Bazhin Basin
-5. summit
+2. edge of the Bazhin Basin, Camp 4 height
 
-**Least certain:** The gullies between Camps 1 and 2, the basin crossing and the summit gully.
+**Least certain:** The gap between Camps 1 and 2, and everything above point 2. Each depends on one particular gully that we cannot place.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Is Camp 1 near point 1? | | | |
-| Is this the gully that leads to the Kinshofer Wall? | | | |
-| Does the route cross the Bazhin Basin about where we show it? | | | |
+| Could you mark the gully that leads from Camp 1 to the Kinshofer Wall? | | | |
+| Does the buttress from the lower end of the upper line to point 2 match the route from Camp 2 to Camp 4? | | | |
+| Could you mark the way across the Bazhin Basin and the summit gully? | | | |
 
-**Sources:** OpenStreetMap point 6332718653; Wikipedia, https://en.wikipedia.org/wiki/Nanga_Parbat; ExplorersWeb, https://explorersweb.com/nanga-parbat-climbers-positions-on-the-diamir-and-rupal-faces/; ExplorersWeb, https://explorersweb.com/nanga-parbat-first-summit-push-unsuccessful-next-try-and-attempts-to-reach-c2-on-kinshofer-route-2016-07-11-6345/; ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/; OpenStreetMap point 5338705650; ExplorersWeb, https://explorersweb.com/bad-weather-thwarts-k2-summit-attempt-bulgarians-on-nanga-parbat-summit-push-2016-07-13-64641/.
+**Sources:** OpenStreetMap point 6332718653; Wikipedia, https://en.wikipedia.org/wiki/Nanga_Parbat; ExplorersWeb, https://explorersweb.com/nanga-parbat-climbers-positions-on-the-diamir-and-rupal-faces/; OpenStreetMap point 5338705650; ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/.
 
 ## Kangchenjunga
 
@@ -200,22 +198,22 @@ Points on the map:
 Points on the map:
 
 1. foot of the snow slopes
-2. snow basin above Camp 2
-3. saddle on the north ridge
-4. central summit
-5. main summit
+2. saddle on the north ridge
+3. central summit
+4. main summit
 
-**Least certain:** The snow slopes between points 1 and 2. We draw the classic ridge; some teams now cross lower down.
+**Least certain:** The gap between point 1 and the snow basin. We draw the classic ridge; some teams now cross lower down.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Does the route use this glacier from Advance Base Camp? | | | |
-| Does the classic route pass the saddle at point 3? | | | |
+| Is Camp 1 on the wide flat at about 28.380 N, 85.752 E, or on the small shelf about 1.2 km east of it? | | | |
+| Does the classic route pass the saddle at point 2? | | | |
 | Is it fair to say some teams now cross lower than the ridge? | | | |
-| Is point 5 the main summit? | | | |
+| Is point 4 the main summit? | | | |
 | Is point B the main summit instead? Two published positions are about 160 m apart, and our ground cannot tell which is right. | | | |
 
-**Sources:** OpenStreetMap point 11345538457; ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/; ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/; OpenStreetMap point 3355624210; OpenStreetMap point 11779974068; OpenStreetMap point for the summit; Wikipedia, https://en.wikipedia.org/wiki/Shishapangma (point 5); Wikipedia, https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth (point B).
+**Sources:** OpenStreetMap point 11345538457; ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/; OpenStreetMap point 3355624210; ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/; OpenStreetMap point 11779974068; OpenStreetMap point for the summit; Wikipedia, https://en.wikipedia.org/wiki/Shishapangma (point 4); Wikipedia, https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth (point B).
 
 ## Cho Oyu
 

@@ -1,0 +1,100 @@
+{
+ "peak": "nanga-parbat",
+ "marks": [
+  {
+   "id": "bazhin",
+   "name": "Bazhin Notch",
+   "lat": 35.2462763,
+   "lon": 74.5920288,
+   "source": "OpenStreetMap node/5338705650"
+  }
+ ],
+ "anchors": [
+  {
+   "name": "Base Camp",
+   "lat": 35.2588751,
+   "lon": 74.5169806
+  },
+  {
+   "name": "foot of the buttress, Camp 1 height",
+   "lat": 35.256153,
+   "lon": 74.549606,
+   "alt": [
+    4900,
+    5100
+   ],
+   "kind": "glacier",
+   "sure": "fair",
+   "basis": "Base Camp is a mapped point. The glacier leads from it to the foot of the buttress on the left of the Diamir Face. Camp 1 is given as 5,000 m",
+   "sources": [
+    "OpenStreetMap node/6332718653",
+    "Wikipedia, https://en.wikipedia.org/wiki/Nanga_Parbat",
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-climbers-positions-on-the-diamir-and-rupal-faces/"
+   ]
+  },
+  {
+   "name": "above the Kinshofer Wall, Camp 2 height",
+   "lat": 35.252994,
+   "lon": 74.560384,
+   "alt": [
+    6000,
+    6200
+   ],
+   "kind": "gully",
+   "sure": "weak",
+   "basis": "Described as a gully full of hard ice leading to the Kinshofer Wall, a rock wall that makes up the last 150 m or so to Camp 2, at 6,000 to 6,100 m. Several gullies run side by side here and our ground does not show which one, or the wall",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-first-summit-push-unsuccessful-next-try-and-attempts-to-reach-c2-on-kinshofer-route-2016-07-11-6345/",
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-climbers-positions-on-the-diamir-and-rupal-faces/",
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/"
+   ]
+  },
+  {
+   "name": "edge of the Bazhin Basin, Camp 4 height",
+   "lat": 35.254168,
+   "lon": 74.574682,
+   "alt": [
+    7000,
+    7400
+   ],
+   "kind": "ridge",
+   "sure": "fair",
+   "basis": "Described as going up a rock and ice buttress at the left of the Diamir Face; Camp 4 was at 7,200 m at the edge of the Bazhin Basin. One crest does that and ends at the rim of a wide, gentle basin below the mapped Bazhin Notch",
+   "sources": [
+    "OpenStreetMap node/5338705650",
+    "Wikipedia, https://en.wikipedia.org/wiki/Nanga_Parbat",
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/"
+   ]
+  },
+  {
+   "name": "across the Bazhin Basin",
+   "lat": 35.246225,
+   "lon": 74.582381,
+   "alt": [
+    7200,
+    7600
+   ],
+   "kind": "face",
+   "sure": "weak",
+   "basis": "Described as crossing the basin to the summit block. The crossing line is not known",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/"
+   ]
+  },
+  {
+   "name": "summit",
+   "at": "summit",
+   "kind": "gully",
+   "sure": "weak",
+   "basis": "Described as a gully from the basin, then the summit block. One party could not find the right gully in fog, and our ground cannot settle it",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/bad-weather-thwarts-k2-summit-attempt-bulgarians-on-nanga-parbat-summit-push-2016-07-13-64641/",
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/"
+   ]
+  }
+ ],
+ "left_out": [
+  "The listed positions of Camps 1 to 4 have no source and are not used",
+  "A Wikiloc track of this route was not used: its author says it was drawn by hand"
+ ]
+}
