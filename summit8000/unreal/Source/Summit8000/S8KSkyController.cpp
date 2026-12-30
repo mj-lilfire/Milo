@@ -94,7 +94,17 @@ void AS8KSkyController::Apply()
 	// World axes: +X east, +Y south. Light travelling away from the sun has yaw = bearing + 90.
 	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
 	{
+		// A light saved as Stationary silently refuses to turn while the level plays, so the picture kept the saved sun
+		// while exposure followed the clock. Make it movable first.
+		if (USceneComponent* Root = It->GetRootComponent())
+		{
+			if (Root->Mobility != EComponentMobility::Movable)
+			{
+				Root->SetMobility(EComponentMobility::Movable);
+			}
+		}
 		It->SetActorRotation(FRotator(-SunElevationDeg, SunAzimuthDeg + 90.0f, 0.0f));
+		SunLightPitchDeg = -(float)It->GetActorRotation().Pitch;       // what the light really does, for tests to check
 		break;
 	}
 

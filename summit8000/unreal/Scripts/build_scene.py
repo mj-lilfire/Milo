@@ -164,7 +164,7 @@ rock *= lerp(1.0, lerp(0.62, 1.12, ribN), steepR);
 float ice = snow * smoothstep(0.56, 0.42, slope) * smoothstep(0.50, 0.72, nMid*1.9-0.4) * 0.35;
 // West-facing ice walls between 6,700 and 7,800 m (the Lhotse Face) show hard blue ice
 ice = max(ice, float(S8K_EVEREST) * snow * smoothstep(6600.0,6900.0,alt) * smoothstep(7900.0,7600.0,alt) * saturate(-1.6*N.x) * smoothstep(0.86,0.72,slope) * smoothstep(0.30,0.60,nMid) * 0.8);
-float3 snowCol = lerp(float3(0.66,0.70,0.76), float3(0.80,0.82,0.85), saturate(nFine*1.9-0.4)) * lerp(0.80, 1.0, cav);
+float3 snowCol = lerp(float3(0.60,0.64,0.70), float3(0.73,0.75,0.78), saturate(nFine*1.9-0.4)) * lerp(0.80, 1.0, cav);
 snowCol *= lerp(0.88, 1.0, saturate(S8K::fbm(pm/35.0, 3)*1.9-0.4));           // wind crust and drift patches
 snowCol *= lerp(float3(0.93,0.96,1.0), float3(1.0,1.0,1.0), smoothstep(0.20,0.45,cavF));   // blue in hollows and runnels
 float slab = smoothstep(0.50,0.62,S8K::fbm(pm/160.0,3)*1.9-0.4) * saturate(0.3+N.x);       // wind slab on lee (east) slopes
@@ -575,6 +575,7 @@ def main(log):
     sun = spawn(unreal.DirectionalLight, "S8K_Sun",
                 rot=unreal.Rotator(roll=0.0, pitch=-preset["elevation"], yaw=preset["azimuth"] + 90.0))
     lc = sun.get_component_by_class(unreal.DirectionalLightComponent)
+    lc.set_mobility(unreal.ComponentMobility.MOVABLE)       # or it cannot turn while the viewer runs
     lc.set_editor_property("atmosphere_sun_light", True)
     lc.set_editor_property("intensity", 110000.0)          # lux above the atmosphere's lower layers
     lc.set_editor_property("dynamic_shadow_distance_movable_light", 6000000.0)

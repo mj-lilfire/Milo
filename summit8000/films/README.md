@@ -13,13 +13,17 @@ python check_ridges.py --camera build/k2-first-16x9-camera.json --peak k2 --orig
 python overlay.py --camera build/k2-first-16x9-camera.json --plan shots/k2-first-16x9-plan.json --plates ai.mp4 --out out --mp4 k2.mp4
 ```
 
+Before rendering, `check_text.py CAMERA PLAN` makes sure no caption covers the route or a label; `--fix` moves the notes to a clear place.
+
 ## Shot plans
 
-`shots/k2-first` (28 s) and `shots/everest-first` (24 s) are single moves, each with ready overlay plans in both shapes. `shots/everest-first-far` is the same film from further away, with no visible rock nearer than 8 km; use it until close Everest surfaces are good enough. `shots/everest-final-1` to `-4` (also 8 km or more) make the 80-second film; `film_starts_at` gives each shot's place in it.
+`shots/k2-first` (28 s) and `shots/everest-first` (24 s) are single moves, each with ready overlay plans in both shapes. `shots/k2-first-far` keeps 7 km from visible rock in both shapes; choose between it and `k2-first` when real frames exist. `shots/everest-first-far` is the same film from further away, with no visible rock nearer than 8 km; use it until close Everest surfaces are good enough. `shots/everest-final-1` to `-4` (also 8 km or more) make the 80-second film; `film_starts_at` gives each shot's place in it.
 
-Each plan holds camera keys, sun direction and height, and a note for the cloud. Bearings and kilometres are from the summit; heights in metres above sea level; `look` is kilometres east and north of the summit, then metres. `--check` reports speed, height above ground, whether the summit is in frame and clearly highest, how much of the line is visible, and the distance to the nearest rock in frame. A plan with `nearest_rock_km` fails if anything comes closer.
+Each plan holds camera keys, sun direction and height, and a note for the cloud. Bearings and kilometres are from the summit; heights in metres above sea level; `look` is kilometres east and north of the summit, then metres. `--check` reports speed, height above ground, whether the summit is in frame and clearly highest, how much of the line is visible, the distance to the nearest rock in frame, how much sky is left, and in how many pieces the line shows. `one_piece_from` and `least_sky` turn the last two into requirements. A plan with `nearest_rock_km` fails if anything comes closer.
 
-The `k2-first-*-clear-sky-plan.json` files are for renders without the cloud bank: the height is white with a soft shade, not navy.
+The K2 height sits in the sky beside the letters, so the same plan works with or without cloud; the `clear-sky` plans are now identical in text and kept so existing commands work.
+
+K2's sun (113 degrees, 27 high) stands for about 08:05 Pakistan time on 25 September.
 
 **Cloud matters for K2:** the bank has to sink below 5,100 m before the line starts at 15 s, or it hides the route.
 
@@ -62,6 +66,7 @@ Checked by the creative director on two real Unreal frames on 30 December 2026: 
 - `route`: `id` as in `camp-positions/`, `start`, `end` and `draw_seconds` in seconds. Optional: `camps` (list of ids), `max_labels` (3 at most), `colour`.
 - `title`: `text`, `start`, `end`, `reveal`, `width` (share of the frame), `foot` (height of the letters' feet, 0 top), `light` (`sunset` or `day`), and `style`: `wide` or `tall`. Without `style` every film uses `LETTERING` near the top of `overlay.py`, now `tall`.
 - The title hides behind the mountain using the terrain's own skyline. Cloud in front of the letters needs `--mattes`: a black and white frame for each camera frame, white where the sky is clear.
+- `summit_label`: `text`, `start`, `end`. Keeps the mountain's name on its summit after the route fades. Use it whenever another summit stands higher in the frame.
 - `captions`: `kind` is `height`, `note` or `credit`, with `start`, `end`, `text` and optional `y` (0 top, 1 bottom). `"y": "auto"` puts the line on the darkest, calmest strip in the lower part of the frame; it needs `--plates`. `ink` sets the text colour: use it only over bright cloud.
 - When the camera file lists the sun, the letters are slightly warmer on the sun side.
 

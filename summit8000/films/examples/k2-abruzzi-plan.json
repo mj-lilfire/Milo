@@ -15,13 +15,13 @@
    "kind": "note",
    "start": 6,
    "end": 11.5,
-   "text": "Mapped line ends at Camp 1. The route above is not mapped, so it is not drawn.\nLine: OpenStreetMap contributors. Position estimated. Not for navigation."
+   "text": "The open map ends near Camp 1. The route above is not mapped, so it is not drawn.\nLine: OpenStreetMap contributors. Position estimated. Not for navigation."
   },
   {
    "kind": "credit",
    "start": 12,
    "end": 14,
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: \u00a9 OpenStreetMap contributors. 3D visualisation."
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative."
   }
  ]
 }
