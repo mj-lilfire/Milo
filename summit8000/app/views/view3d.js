@@ -350,7 +350,7 @@ function mount(host, ctx) {
   const unverifiedNote = [
     placement.mapped ? ` Route line mapped in OpenStreetMap (${core.routes.OSM_CREDIT}).` : ` ${core.routes.NO_MAPPED_LINE}; only its placed waypoints are drawn.`,
     !placement.mapped && placement.usesOsm ? ` Some waypoint positions are from OpenStreetMap (${core.routes.OSM_CREDIT}).` : '',
-    ` Waypoint positions: ${[pc.sourced && `${pc.sourced} sourced`, pc.derived && `${pc.derived} derived`, pc.unverifiedDrawn && `${pc.unverifiedDrawn} unverified (dashed ring)`, pc.notPlaced && `${pc.notPlaced} not placed`].filter(Boolean).join(', ')}.`,
+    ` Waypoint positions: ${[pc.sourced && `${pc.sourced} sourced (not surveyed)`, pc.derived && `${pc.derived} derived`, pc.unverifiedDrawn && `${pc.unverifiedDrawn} unverified (dashed ring)`, pc.notPlaced && `${pc.notPlaced} not placed`].filter(Boolean).join(', ')}.`,
     summitWp?.terrainLow ? ` The summit is ${summitWp.terrainLow}.` : '',
     pc.notPlaced ? ` ${pc.notPlaced} of ${pc.total} waypoints are not placed on the terrain: \u201cStand here\u201d and line of sight are offered from placed waypoints only, and the list below says why each of the others is left out.` : '',
   ].join('');

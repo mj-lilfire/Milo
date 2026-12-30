@@ -2,30 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Summit 8000</title>
+<link rel="stylesheet" href="./app/glass.css">
 <link rel="stylesheet" href="./app/style.css">
+<link rel="stylesheet" href="./app/shell.css">
+<!-- Loaded with the page: the opening camera is fitted round these views' panels, so their sizes have to be known first. -->
+<link rel="stylesheet" id="live-view-css" href="./app/views/live.css">
+<link rel="stylesheet" id="hazards-view-css" href="./app/views/hazards.css">
 <script type="module" src="./app/main.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#view">Skip to content</a>
 <header class="topbar" id="topbar">
-  <div class="topbar__brand">SUMMIT 8000</div>
-  <form class="topbar__select" id="selector" aria-label="Peak and route">
-    <label for="peak-select">Peak</label>
-    <select id="peak-select" disabled></select>
-    <label for="route-select">Route</label>
-    <select id="route-select" disabled></select>
-  </form>
-  <nav class="topbar__tabs" id="tabs" aria-label="Views"></nav>
-  <div class="topbar__status">
-    <span class="chip" id="host-chip" hidden></span>
-    <span class="chip chip--sample" id="sample-chip" title="Synthetic values for rehearsal and demonstration; not observations." hidden>Sample data</span>
-    <span class="topbar__clock" id="clock" title="Scenario clock"></span>
+  <div class="topbar__where glass glass-bar">
+    <div class="glass-well-thick topbar__well">
+      <div class="topbar__brand">SUMMIT 8000</div>
+      <button type="button" class="topbar__wherebtn" id="where-btn" aria-controls="selector" aria-label="Choose peak and route"><span id="where-peak"></span><span id="where-route"></span></button>
+      <form class="topbar__select" id="selector" aria-label="Peak and route">
+        <div class="pick">
+          <label for="peak-select">Peak</label>
+          <select id="peak-select" disabled></select>
+          <span class="pick__text" id="peak-text" aria-hidden="true"></span>
+        </div>
+        <div class="pick">
+          <label for="route-select">Route</label>
+          <select id="route-select" disabled></select>
+          <span class="pick__text" id="route-text" aria-hidden="true"></span>
+        </div>
+      </form>
+    </div>
   </div>
-  <p class="topbar__host" id="host-readout" role="status" hidden></p>
+  <nav class="topbar__tabs glass glass-bar" id="tabs" aria-label="Views"><div class="glass-well-thin topbar__tabwell" id="tabwell"></div></nav>
+  <div class="topbar__status glass glass-bar">
+    <div class="glass-well-thick topbar__well">
+      <span class="chip" id="host-chip" hidden></span>
+      <span class="glass-label-safety" id="sample-chip" title="Synthetic values for rehearsal and demonstration; not observations." hidden>Sample data</span>
+      <span class="topbar__time">
+        <span class="topbar__timelabel" id="clock-label"></span>
+        <span class="topbar__clock" id="clock" title="Scenario clock"></span>
+      </span>
+      <button type="button" class="topbar__readerbtn" id="reader-btn" aria-label="Panel style" title="Panel style" aria-controls="reader-pop"></button>
+    </div>
+  </div>
+  <p class="topbar__host glass-plate" id="host-readout" role="status" hidden></p>
 </header>
+<div class="pop glass-plate" id="reader-pop" hidden></div>
 <main id="view" class="view" tabindex="-1">
   <p class="view__loading" id="loading" role="status">Loading peaks and routes…</p>
 </main>

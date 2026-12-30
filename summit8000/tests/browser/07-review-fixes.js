@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { check, open, boot, goView, selectRoute, settle, canvasPixels, gridDiff, shot, run } from './lib.js';
+import { check, open, boot, goView, selectRoute, memberRow, liveTab, openWind, words, settle, canvasPixels, gridDiff, shot, run } from './lib.js';
 
 const FIXTURE = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'openmeteo-multi-model.json'), 'utf8');
 const HOST = '**://api.open-meteo.com/**';
@@ -16,10 +16,11 @@ const fix = (when, lat, lon, ele, extra = '') => `<Placemark><TimeStamp><when>${
 const kml = (...fixes) => `<?xml version="1.0" encoding="utf-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Folder>${fixes.join('\n')}</Folder></Document></kml>`;
 const EMERGENCY = '<Data name="In Emergency"><value>True</value></Data>';
 
-const row = (page, id) => page.evaluate((mid) => document.querySelector(`.live-member__head[data-member-id="${mid}"]`)?.closest('li')?.innerText.replace(/\s+/g, ' ') ?? '', id);
+const row = memberRow;
 const turnRows = (page) => page.evaluate(() => [...document.querySelectorAll('.live-turn__table tbody tr')].map((tr) => tr.innerText.replace(/\s+/g, ' ')));
 const store = (page, fn) => page.evaluate(fn);
 async function importFor(page, memberId, text) {
+  if (await page.locator('.live-import').isHidden()) await page.getByRole('button', { name: 'Tracking, import and waypoints' }).click();
   if (!(await page.locator('.live-import').getAttribute('open') !== null)) await page.locator('.live-import > summary').click();
   await page.selectOption('#live-imp-member', memberId);
   await page.fill('#live-imp-text', text);
@@ -34,13 +35,14 @@ run('review fixes', async (browser) => {
     const { page, errors } = await open(browser);
     await boot(page, 'live');
     await settle(page, 800);
+    await openWind(page);
     const now0 = await store(page, () => window.__summit.store.get().now);
 
     // ---- plan delta carries its range ----
     const lead0 = await row(page, 'lead');
-    check('the plan comparison shows its range beside the figure', /(ahead|behind) of plan range \d+:\d\d (ahead|behind) to \d+:\d\d (ahead|behind)|on plan time range/.test(lead0), lead0.slice(0, 120));
+    check('the plan comparison shows its range beside the figure', /Median (\d+:\d\d (ahead of|behind) plan|on plan time), range \d+:\d\d (ahead|behind) to \d+:\d\d (ahead|behind)/.test(lead0), lead0.slice(0, 120));
     check('a range on both sides of the plan is not coloured as ahead or behind',
-      await page.locator('.live-member__head[data-member-id="lead"] .live-member__pace--muted').count() === 1);
+      await page.locator('.live-member.is-selected .live-member__pace--muted').count() === 1);
 
     // ---- forward rehearsal, then stale ----
     await page.getByRole('button', { name: 'Clock forward one hour' }).click();
@@ -52,7 +54,11 @@ run('review fixes', async (browser) => {
     const lead5 = await row(page, 'lead');
     const turn5 = await turnRows(page);
     check('five hours forward the last fix is stale and no arrival is projected', /Stale/i.test(lead5) && /No arrival projection: the last fix is [\d.]+ h old/.test(lead5) && !/arrival, projected/.test(lead5), lead5.slice(0, 200));
-    check('a stale member has no ahead/behind figure', !/(ahead|behind) of plan/.test(lead5) && /no projection/.test(lead5));
+    await page.evaluate(() => window.__summit.store.set({ selectedMemberId: null }));
+    await settle(page, 200);
+    const shut = await page.locator('.live-member').first().innerText();
+    check('a closed row still says the fix is stale', /Stale/i.test(shut), shut.replace(/\s+/g, ' '));
+    check('a stale member has no ahead/behind figure', !/(ahead of|behind) plan/.test(lead5) && /no projection/.test(lead5));
     check('the turnaround table gives no margin for stale members', turn5.length === 3 && turn5.every((r) => /no projection: the last fix is/.test(r) && !/(before|after)\b/.test(r)), turn5[0]);
 
     // ---- Reset after a remount returns to the scenario time ----
@@ -77,8 +83,10 @@ run('review fixes', async (browser) => {
     // ---- unverified positions are visible without opening anything ----
     const liveText = await page.locator('#view').innerText();
     check('Live: the terrain caption says in view, unopened, that the Everest line is mapped and by whom, and how sure the positions are',
-      /Route line mapped in OpenStreetMap \u00b7 \u00a9 OpenStreetMap contributors/.test(liveText) && /Waypoint positions: 9 sourced/.test(liveText) && await page.locator('.tv__caption').getAttribute('open') === null
-        && await page.locator('.tv__caption-positions').isVisible() && await page.locator('.tv-wp--sourced').count() === 9);
+      /Route mapped, \u00a9 OpenStreetMap contributors/.test(liveText) && /Positions 9 sourced/.test(liveText) && /Snow drawn from slope, not observed/.test(liveText) && await page.locator('.tv__caption').getAttribute('open') === null
+        && await page.locator('.strip__part[data-part="positions"]').isVisible() && await page.locator('.tv-wp--sourced').count() === 9);
+    const wholeCaption = await words(page, '#view .strip__panel');
+    check('Live: the strip opens to the caption in full', /Route line mapped in OpenStreetMap \u00b7 \u00a9 OpenStreetMap contributors/.test(wholeCaption) && /Waypoint positions: 9 sourced/.test(wholeCaption));
 
     // ---- label contrast over the terrain ----
     const boxes = await page.evaluate(() => [...document.querySelectorAll('.tv-wp:not(.is-compact) .tv-wp__text')].filter((t) => t.offsetWidth).map((t) => {
@@ -122,7 +130,7 @@ run('review fixes', async (browser) => {
     const off = await row(page, 'climber-a');
     check('a fix 12 km from the route is called off the route line in text', /Off the route line/i.test(off) && /by 1\d\.\d km/.test(off), off.slice(0, 160));
     check('an off-route member gets no section name, plan comparison or arrival projection',
-      !/Icefall|Western Cwm|Lhotse/.test(off) && !/(ahead|behind) of plan/.test(off) && !/arrival, projected/.test(off) && !/Left after projected climb/.test(off));
+      !/Icefall|Western Cwm|Lhotse/.test(off) && !/(ahead of|behind) plan/.test(off) && !/arrival, projected/.test(off) && !/Left after projected climb/.test(off));
     check('the turnaround table gives no margin for an off-route member', (await turnRows(page)).some((r) => /Climber A no projection: the last fix is 1\d\.\d km from the route line/.test(r)));
     await importFor(page, 'climber-a', kml(fix('2027-05-20T01:00:00Z', 86.9279, 27.983, 8500)));
     const swapped = await row(page, 'climber-a');
@@ -157,11 +165,12 @@ run('review fixes', async (browser) => {
       texts.push(await row(page, 'lead'));
     }
     check('on the summit and on the way down there is no projected summit arrival',
-      texts.every((t) => /Reached Summit at 06:25/.test(t) && !/arrival, projected/.test(t) && !/(ahead|behind) of plan/.test(t)), texts[1].slice(0, 200));
+      texts.every((t) => /Reached Summit at 06:25/.test(t) && !/arrival, projected/.test(t) && !/(ahead of|behind) plan/.test(t)), texts[1].slice(0, 200));
     check('the turnaround table says the summit was reached and gives no margin', (await turnRows(page)).some((r) => /Lead guide reached Summit at 06:25; no ascent projection/.test(r)));
     await page.getByRole('button', { name: 'Reset clock' }).click();
 
     // ---- decision log export ----
+    await liveTab(page, 'log');
     await page.fill('#live-log-text', 'Real entry by me');
     await page.getByRole('button', { name: 'Add log entry' }).click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export log (JSON)' }).click()]);
@@ -176,6 +185,7 @@ run('review fixes', async (browser) => {
     // ---- user state survives a route change ----
     await page.fill('#live-threshold', '35');
     await page.keyboard.press('Tab');
+    await liveTab(page, 'pro');
     await page.fill('#live-pro', 'Jet returns Friday 06:00.');
     await page.getByRole('button', { name: 'Clock forward one hour' }).click();
     await settle(page, 200);
@@ -188,7 +198,7 @@ run('review fixes', async (browser) => {
     const back = await store(page, () => { const s = window.__summit.store.get(); return { now: s.now, log: s.scenario.log.length, thr: s.thresholdKmh, imported: s.scenario.fixSources?.['climber-a'] }; });
     check('coming back to a route restores its log entries, imported fixes, clock and limit',
       back.log === kept.log && back.now === kept.now && back.thr === 35 && back.imported === 'user'
-      && /Real entry by me/.test(await page.locator('.live-log').innerText()) && /imported/i.test(await row(page, 'climber-a')), JSON.stringify(back));
+      && /Real entry by me/.test(await words(page, '.live-log')) && /imported/i.test(await row(page, 'climber-a')), JSON.stringify(back));
 
     // ---- professional forecast on the Weather tab ----
     await goView(page, 'weather');
@@ -216,13 +226,16 @@ run('review fixes', async (browser) => {
 
     await goView(page, 'live');
     await settle(page, 600);
+    await openWind(page);
     const band = await page.locator('.live__band').innerText();
-    const head = await page.locator('.live__band-head').innerText();
+    const head = await page.locator('.live__band').innerText();
+    const note = await words(page, '.live__bandnote');
+    await liveTab(page, 'forecast');
     check('Live: no literal "false" appears after a non-sample forecast is loaded', !/\bfalse\b/.test(await page.locator('#view').innerText()), head.replace(/\n/g, ' '));
     check('Live: the wind heading gives the real span of the loaded series', /Summit wind . 23 hours/i.test(head) && !/5 days/i.test(head), head.replace(/\n/g, ' '));
     check('Live: the wind band and Forecast now both say where the series came from',
       /Loaded forecast . unverified shape/i.test(head) && /Loaded forecast . unverified shape/i.test(await page.locator('.live__side').innerText()) && !/Sample data/i.test(head));
-    const liveLevels = [...band.matchAll(/model agreement (low|moderate|higher)/g)].map((m) => m[1]);
+    const liveLevels = [...note.matchAll(/model agreement (low|moderate|higher)/g)].map((m) => m[1]);
     check('Live and Weather give the same candidate windows and agreement level for the same series',
       wxLevels.length >= 1 && liveLevels.join(',') === wxLevels.slice(0, 3).join(','), `weather ${wxLevels.join(',')} | live ${liveLevels.join(',')}`);
 
@@ -249,7 +262,7 @@ run('review fixes', async (browser) => {
     await boot(page, 'view3d');
     await settle(page, 800);
     const text = await page.locator('#view').innerText();
-    check('3D view: the note says in view what the line is and how sure the waypoint positions are', /Route line mapped in OpenStreetMap \(\u00a9 OpenStreetMap contributors\)/.test(text) && /Waypoint positions: 9 sourced\. \u201cSourced\u201d means read from a named map object or page; not surveyed\./.test(text));
+    check('3D view: the note says in view what the line is and how sure the waypoint positions are', /Route line mapped in OpenStreetMap \(\u00a9 OpenStreetMap contributors\)/.test(text) && /Waypoint positions: 9 sourced \(not surveyed\)\./.test(text));
     check('3D view: time buttons are not called Dawn or Sunset, and the basis is in text',
       /Low sun, morning/i.test(text) && /Low sun, evening/i.test(text) && !/\bDawn\b/.test(text) && /above a flat horizon, not sunrise and sunset/.test(text));
     await page.locator('#view .v3d-los > summary').click();
@@ -287,7 +300,7 @@ run('review fixes', async (browser) => {
     const { page, errors } = await open(browser);
     await boot(page, 'hazards');
     await settle(page, 600);
-    const text = await page.locator('#view').innerText();
+    const text = await words(page);
     check('Hazards: says the summit-day share and rescue ceiling are not shown for lack of a sourced value', /Not shown here/.test(text) && /no sourced value/.test(text) && !/76\.5/.test(text));
     check('no console errors or page errors (Hazards)', errors.length === 0, errors.slice(0, 4).join(' | '));
     await page.context().close();
@@ -321,18 +334,21 @@ run('review fixes', async (browser) => {
     await boot(page, 'live');
     const seen = () => page.evaluate(() => {
       const tv = document.querySelector('#view .tv');
+      const cap = document.querySelector('#view .tv__caption');
       return {
-        caption: [...tv.querySelectorAll('.tv__caption-text > *')].filter((n) => n.getBoundingClientRect().height > 0).map((n) => n.textContent).join(' | '), open: tv.querySelector('.tv__caption').open,
+        // On Live and Hazards the caption is the credit strip: what it shows closed, and what it opens to.
+        shown: [...cap.querySelectorAll('.strip__part')].filter((n) => n.getBoundingClientRect().height > 0).map((n) => n.textContent).join(' | '),
+        caption: [...cap.querySelectorAll('.tv__caption-text > *')].map((n) => n.textContent).join(' | '), open: cap.open,
         line: tv.dataset.routeLine, links: tv.dataset.straightLinks, labels: [...tv.querySelectorAll('.tv-link')].filter((n) => !n.hidden).map((n) => n.textContent),
-        marks: Object.fromEntries([...tv.querySelectorAll('.tv-wp')].map((n) => [n.dataset.wp, n.dataset.mark])), ring: Boolean(tv.querySelector('.tv__caption-ring')?.getBoundingClientRect().width),
-        list: [...tv.querySelectorAll('.tv__wplist li')].map((n) => n.textContent),
+        marks: Object.fromEntries([...tv.querySelectorAll('.tv-wp')].map((n) => [n.dataset.wp, n.dataset.mark])), ring: Boolean(cap.querySelector('.tv__caption-ring')),
+        list: [...cap.querySelectorAll('.tv__wplist li')].map((n) => n.textContent),
       };
     });
     await selectRoute(page, 'k2', 'k2-abruzzi');
     await settle(page, 600);
     const k2 = await seen();
     check('K2 / Live: the unopened caption says the line is mapped and gives sourced, unverified and not placed counts; Camp 3 is not drawn; nothing straight is drawn',
-      !k2.open && /Route line mapped in OpenStreetMap/.test(k2.caption) && /Waypoint positions: 3 sourced \u00b7 2 unverified \(dashed ring\) \u00b7 2 not placed/.test(k2.caption) && k2.ring
+      !k2.open && /Route mapped, \u00a9 OpenStreetMap/.test(k2.shown) && /Positions 3 sourced, 2 unverified, 2 not placed/.test(k2.shown) && /Route line mapped in OpenStreetMap/.test(k2.caption) && /Waypoint positions: 3 sourced \u00b7 2 unverified \(dashed ring\) \u00b7 2 not placed/.test(k2.caption) && k2.ring
         && k2.marks.c4 === 'unverified' && !('c3' in k2.marks) && !('bc' in k2.marks) && k2.line === 'mapped' && k2.links === '0' && k2.labels.length === 0, JSON.stringify(k2.marks));
     await selectRoute(page, 'makalu', 'makalu-nw-ridge');
     for (const view of ['live', 'hazards', 'view3d', 'replay']) {
@@ -344,7 +360,7 @@ run('review fixes', async (browser) => {
         'summit' in mk.marks && mk.line === 'none' && mk.links === '0' && /No mapped line for this route/.test(await page.locator('#view').innerText()), JSON.stringify(mk.marks));
       if (view === 'live') {
         check('Makalu / Live: the caption says in view that the terrain model is low at the summit, with both heights, and the list says why it is drawn',
-          /Terrain model is low at the summit: 8,243 m, listed 8,485 m/.test(mk.caption) && mk.list.some((t) => /^Summit .*position sourced .*; drawn from its cited position although the terrain model is low at this point \(terrain 8,243 m, listed 8,485 m\)/.test(t)), mk.list.at(-1));
+          /Terrain model is low at the summit: 8,243 m, listed 8,485 m/.test(mk.shown) && /Terrain model is low at the summit: 8,243 m, listed 8,485 m/.test(mk.caption) && mk.list.some((t) => /^Summit .*position sourced .*; drawn from its cited position although the terrain model is low at this point \(terrain 8,243 m, listed 8,485 m\)/.test(t)), mk.list.at(-1));
       }
     }
     await goView(page, 'plan');

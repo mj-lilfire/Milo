@@ -65,11 +65,51 @@ async function goView(page, view) {
 /** Picks a route through the top-bar selectors, as a user would. */
 async function selectRoute(page, peakId, routeId) {
   const view = await page.evaluate(() => document.getElementById('view').dataset.view);
+  // On a phone the two lists are behind the peak capsule.
+  if (!await page.locator('#peak-select').isVisible()) await page.click('#where-btn');
   if (await page.locator('#peak-select').inputValue() !== peakId) await page.selectOption('#peak-select', peakId);
   await page.waitForFunction((id) => window.__summit.store.get().peak?.id === id, peakId);
+  if (await page.evaluate(() => window.__summit.store.get().route.id) !== routeId && !await page.locator('#route-select').isVisible()) await page.click('#where-btn');
   if (await page.evaluate(() => window.__summit.store.get().route.id) !== routeId) await page.selectOption('#route-select', routeId);
   await page.waitForFunction((id) => window.__summit.store.get().route?.id === id, routeId);
   await mounted(page, view);
+  if (await page.locator('#selector.is-open').count()) await page.keyboard.press('Escape');
+}
+
+/**
+ * All the words under a selector, folded ones included, with a space between text nodes. The
+ * glass panels keep long explanations behind a tap; what they say is still checked.
+ */
+const words = (target, selector = '#view') => target.evaluate((sel) => {
+  const root = document.querySelector(sel);
+  if (!root) return '';
+  const out = [];
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) if (!/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) out.push(n.nodeValue);
+  return out.join(' ').replace(/\s+/g, ' ').replace(/ ([.,;)])/g, '$1').replace(/\( /g, '(').trim();
+}, selector);
+
+/** Opens one member's row on the Live view (rows show a summary until chosen) and returns what it shows. */
+async function memberRow(page, id) {
+  await page.evaluate((mid) => window.__summit.store.set({ selectedMemberId: mid }), id);
+  await page.waitForFunction((mid) => document.querySelector(`.live-member__head[data-member-id="${mid}"]`)?.getAttribute('aria-pressed') === 'true', id);
+  return page.evaluate((mid) => document.querySelector(`.live-member__head[data-member-id="${mid}"]`).closest('li').innerText.replace(/\s+/g, ' '), id);
+}
+
+/** Shows one tab of the Live view's right-hand panel: turn, forecast, pro or log. */
+const liveTab = (page, id) => page.click(`.live__side [data-seg="${id}"]`);
+
+/** Opens the Live view's wind strip to its chart, clock slider and limit, if it is closed. It stays open on this page. */
+async function openWind(page) {
+  const t = page.locator('.live__bandtoggle');
+  if (await t.isVisible() && await t.getAttribute('aria-expanded') === 'false') await t.click();
+  await page.waitForTimeout(150);
+}
+
+/** Opens the Hazards section table, on one of its tabs: table, limits or waypoints. */
+async function hazardTable(page, tab = 'table') {
+  if (await page.locator('.hz-open').isVisible()) await page.click('.hz-open');
+  await page.click(`.hz-full [data-seg="${tab}"]`);
 }
 
 /** Lets the terrain view finish its on-demand renders. */
@@ -159,4 +199,4 @@ async function run(name, fn) {
   console.log(failed ? `\n${name}: ${failed} check(s) failed` : `\n${name}: all checks passed`);
 }
 
-export { BASE, APP, SHOTS, VIEWS, PAGE_VIEWS, ALL_VIEWS, check, open, boot, mounted, goView, selectRoute, settle, canvasPixels, gridDiff, strayValues, shot, run };
+export { BASE, APP, SHOTS, VIEWS, PAGE_VIEWS, ALL_VIEWS, check, open, boot, mounted, goView, selectRoute, settle, canvasPixels, gridDiff, strayValues, words, memberRow, liveTab, openWind, hazardTable, shot, run };

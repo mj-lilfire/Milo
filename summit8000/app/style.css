@@ -1,4 +1,5 @@
-/* Summit 8000: design tokens, shell layout, shared components and the terrain view. */
+/* Summit 8000: base tokens, shared components and the terrain view. The glass material is in
+   glass.css and the shell built from it (bars, sheet, strip) in shell.css. */
 
 :root {
   --bg: #0A0D10;
@@ -7,20 +8,14 @@
   --line: #26303A;
   --text: #E8EDF2;
   --muted: #9FACB9;
-  --accent: #FFA23A;
   --accent-line: #6B4A1C;
   --weather: #7FD6FF;
-  --alert: #FF7A5C;
+  --window: #CDD6DF; /* candidate wind windows: neutral and hatched, never a colour that reads as a verdict */
   --positive: #6BE3B5;
   --scrim: rgba(10, 13, 16, 0.82);
   --scrim-label: rgba(10, 13, 16, 0.88); /* white text stays above 4.5:1 over sunlit snow */
 
-  --font-head: "Space Grotesk", "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-text: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
-
   --topbar-h: 56px;
-  --hit: 44px;
   --radius: 4px;
   --gap: 24px;
   color-scheme: dark;
@@ -53,7 +48,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
 
-:focus-visible { outline: 2px solid var(--weather); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--focus-light); outline-offset: 2px; box-shadow: 0 0 0 4px var(--focus-dark); }
 :focus:not(:focus-visible) { outline: none; }
 
 .skip-link {
@@ -64,38 +59,6 @@ button { cursor: pointer; }
 
 .mono, .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
-
-/* ---------- top bar ---------- */
-
-.topbar {
-  flex: none;
-  min-height: var(--topbar-h);
-  display: flex;
-  align-items: center;
-  gap: 8px 28px;
-  padding: 0 24px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
-}
-.topbar__brand { font-family: var(--font-head); font-weight: 700; font-size: 17px; letter-spacing: 0.14em; white-space: nowrap; }
-.topbar__select { display: flex; align-items: center; gap: 8px; margin: 0; min-width: 0; }
-.topbar__select label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-.topbar__select select {
-  height: var(--hit); max-width: 250px; min-width: 0; padding: 0 10px;
-  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px;
-}
-.topbar__select select:hover { border-color: var(--muted); }
-.topbar__tabs { display: flex; gap: 24px; align-self: stretch; }
-.topbar__tab {
-  display: flex; align-items: center; min-height: var(--topbar-h); min-width: var(--hit); justify-content: center; padding: 0 4px;
-  text-decoration: none; font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap;
-  border-bottom: 2px solid transparent; border-top: 2px solid transparent;
-}
-.topbar__tab:hover { color: var(--text); }
-.topbar__tab[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
-.topbar__status { margin-left: auto; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
-.topbar__clock { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
-.topbar__clock--note { font-family: var(--font-text); }
 
 /* ---------- view area ---------- */
 
@@ -184,18 +147,18 @@ button { cursor: pointer; }
 .limits ul { margin: 0 0 8px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 
 .band-chart { display: block; width: 100%; height: auto; overflow: visible; }
-.band-chart__band { fill: var(--weather); opacity: 0.22; }
-.band-chart__median { fill: none; stroke: var(--weather); stroke-width: 2; }
+.band-chart__band { fill: #fff; opacity: 0.26; }
+.band-chart__median { fill: none; stroke: #fff; stroke-width: 2; }
 .band-chart--accent .band-chart__band { fill: var(--accent); }
 .band-chart--accent .band-chart__median { stroke: var(--accent); }
-.band-chart__threshold { stroke: var(--alert); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.band-chart__threshold { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 6 5; opacity: 0.85; }
 .band-chart__now { stroke: #fff; stroke-width: 2; }
-.band-chart__period { fill: var(--positive); opacity: 0.1; }
-.band-chart__hatch { stroke: var(--positive); stroke-width: 1; opacity: 0.35; }
+.band-chart__period { fill: var(--window); opacity: 0.10; }
+.band-chart__hatch { stroke: var(--window); stroke-width: 1.5; opacity: 0.6; }
 .band-chart__tick { stroke: var(--muted); stroke-width: 1; }
-.band-chart__text { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
-.band-chart__text--threshold { fill: var(--alert); }
-.band-chart__text--period { fill: var(--positive); text-transform: uppercase; }
+.band-chart__text { font-family: var(--font-mono); font-size: 12px; fill: var(--text-2); paint-order: stroke; stroke: var(--glass-solid); stroke-width: 4px; stroke-linejoin: round; }
+.band-chart__text--threshold { fill: #fff; }
+.band-chart__text--period { fill: var(--window); }
 .band-chart__text--now { fill: #fff; }
 
 /* ---------- terrain view ---------- */
@@ -216,8 +179,10 @@ button { cursor: pointer; }
   flex: none; width: 14px; height: 14px; margin: 0 15px; border-radius: 50%;
   background: var(--bg); border: 2.5px solid var(--accent);
 }
+/* Camps are squares; circles are kept for people. */
+.tv-wp--camp .tv-wp__dot, .tv-wp--basecamp .tv-wp__dot { border-radius: 3px; }
 .tv-wp--summit .tv-wp__dot { border-radius: 2px; transform: rotate(45deg); }
-.tv-wp--feature .tv-wp__dot { width: 10px; height: 10px; margin: 0 17px; }
+.tv-wp--feature .tv-wp__dot { width: 9px; height: 9px; margin: 0 17.5px; border-radius: 1px; transform: rotate(45deg); border-width: 2px; }
 .tv-wp__text { display: flex; flex-direction: column; margin-left: -9px; padding: 3px 8px; line-height: 1.2; white-space: nowrap;
   background: var(--scrim-label); border-radius: var(--radius); }
 /* Position not verified in the route data: a dashed ring round the dot (keyed in the caption). */
@@ -240,6 +205,7 @@ button { cursor: pointer; }
 }
 /* Dimmed dot only: label text over snow has to keep its contrast. */
 .tv-wp.is-occluded .tv-wp__dot, .tv-mk.is-occluded .tv-mk__dot { opacity: 0.7; }
+.immersive .tv-mk.is-occluded .tv-mk__dot { opacity: 0.86; } /* the number keeps 4.5:1 over dark rock */
 .tv-wp.is-occluded .tv-wp__dot { border-style: dashed; }
 .tv-wp:hover, .tv-mk:hover { z-index: 3; }
 
@@ -249,10 +215,11 @@ button { cursor: pointer; }
   background: var(--weather); color: var(--bg); border: 2px solid var(--bg);
   font-family: var(--font-mono); font-size: 11px; font-weight: 600;
 }
-.tv-mk--holding .tv-mk__dot, .tv-mk--stationary .tv-mk__dot { background: var(--positive); border-radius: 5px; }
-.tv-mk--alert .tv-mk__dot, .tv-mk--stale .tv-mk__dot { background: var(--alert); border-radius: 2px; }
+/* People are cyan circles, always. Trouble with a fix is said in words and marked by the alert colour. */
+.tv-mk--alert .tv-mk__dot, .tv-mk--stale .tv-mk__dot { background: var(--alert); }
 .tv-mk--selected .tv-mk__dot { box-shadow: 0 0 0 2px #fff; }
-.tv-mk--estimated .tv-mk__dot { border: 2px dashed var(--bg); outline: 1.5px dashed var(--weather); outline-offset: 1px; }
+/* Hollow: the position is estimated, not a fix. */
+.tv-mk--estimated .tv-mk__dot { background: var(--bg); color: var(--weather); border: 2px dashed var(--weather); box-shadow: 0 0 0 2px var(--bg); }
 .tv-mk__est { position: absolute; top: 34px; padding: 0 3px; font-family: var(--font-mono); font-size: 10px; color: #fff; background: var(--scrim-label); border-radius: 2px; }
 .tv-mk__dot { position: relative; }
 .tv-mk__stem { position: absolute; left: 50%; top: 50%; width: 0; height: 2px; margin-top: -1px; transform-origin: 0 50%; background: #fff; box-shadow: 0 0 0 1px var(--bg); z-index: -1; pointer-events: none; }
@@ -315,13 +282,6 @@ html[data-embed="panel"] .credits { display: none; }
 
 /* ---------- embedded in a 3D host (unreal/BRIDGE.md, section 8) ---------- */
 
-/* What the 3D host last reported (camera, picked point): a row of its own under the bar. */
-html[data-embed="overlay"] .topbar { flex-wrap: wrap; }
-.topbar__host {
-  flex-basis: 100%; margin: 0; padding: 0 0 6px; text-align: right;
-  font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-
 /* The stand-in for the terrain view: a hole the host's picture shows through. */
 .tv--hole { background: transparent; min-height: 0; pointer-events: none; }
 .tv__hole-note {
@@ -333,44 +293,7 @@ html[data-embed="overlay"] .topbar { flex-wrap: wrap; }
    nothing that carries the hole may paint a background of its own. */
 html[data-embed="overlay"], html[data-embed="overlay"] body { background: transparent; }
 html[data-embed="overlay"] .view[data-view="weather"] { background: var(--bg); }
-html[data-embed="overlay"] .live__map { background: transparent; pointer-events: none; }
-html[data-embed="overlay"] .live__layers { inset: 0 0 auto 0; padding: 12px; min-height: 68px; background: var(--panel); border-bottom: 1px solid var(--line); pointer-events: auto; }
 html[data-embed="overlay"] .view__loading, html[data-embed="overlay"] .error-panel { background: var(--bg); }
-
-/* Docked panels: each page shows one part of the Live screen and fills its widget. */
-html[data-embed="panel"] .skip-link { display: none; }
-html[data-embed="panel"]:not([data-panel="top"]) .topbar { display: none; }
-html[data-embed="panel"][data-panel="top"] .view,
-html[data-embed="panel"][data-panel="top"] .topbar__tabs { display: none; }
-html[data-embed="panel"][data-panel="top"] .topbar { min-height: 100%; flex: 1; border-bottom: 0; flex-wrap: nowrap; padding: 4px 20px; gap: 4px 20px; }
-/* One row in a strip about 64 px high: the host readout takes what is left, between the selectors and the chips. */
-html[data-embed="panel"][data-panel="top"] .topbar__host { order: 2; flex: 1 1 0; min-width: 0; padding: 0; }
-html[data-embed="panel"][data-panel="top"] .topbar__status { order: 3; margin-left: 0; }
-html[data-embed="panel"][data-panel="top"] .topbar__host[hidden] + .topbar__status, html[data-embed="panel"][data-panel="top"] .topbar__status { margin-left: auto; }
-html[data-embed="panel"] .live { display: block; height: 100%; min-height: 0; }
-html[data-embed="panel"] .live > * { display: none; }
-html[data-embed="panel"][data-panel="left"] .live > .live__rail,
-html[data-embed="panel"][data-panel="right"] .live > .live__side { display: block; height: 100%; border: 0; }
-html[data-embed="panel"][data-panel="bottom"] .live > .live__band {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 34%); grid-auto-rows: min-content; column-gap: 20px; row-gap: 6px;
-  height: 100%; overflow: auto; border-top: 0; padding: 10px 16px 8px;
-}
-/* Left column: head, chart, clock. Right column: layer buttons and the notes. */
-html[data-embed="panel"][data-panel="bottom"] .live__band > * { grid-column: 1; }
-html[data-embed="panel"][data-panel="bottom"] .live__band > .live__layers { position: static; grid-column: 2; grid-row: 1; pointer-events: auto; }
-html[data-embed="panel"][data-panel="bottom"] .live__band > .live__hazard-note { grid-column: 2; grid-row: 2; }
-html[data-embed="panel"][data-panel="bottom"] .live__band > p.live__small { grid-column: 2; grid-row: 2 / span 3; align-self: start; }
-html[data-embed="panel"][data-panel="bottom"] .live__band > .live__hazard-note:not([hidden]) ~ p.live__small { grid-row: 3 / span 2; }
-html[data-embed="panel"][data-panel="bottom"] .live__band-head { grid-row: 1; }
-html[data-embed="panel"][data-panel="bottom"] .live__band .btn { min-height: 34px; }
-html[data-embed="panel"][data-panel="bottom"] .live__band input[type="number"] { min-height: 34px; height: 34px; }
-html[data-embed="panel"][data-panel="bottom"] .live-clock__row { flex-wrap: nowrap; }
-
-@media (max-width: 1100px) {
-  .topbar { flex-wrap: wrap; padding: 6px 16px; gap: 4px 20px; }
-  .topbar__tabs { order: 3; flex-basis: 100%; overflow-x: auto; gap: 20px; }
-  .topbar__tab { min-height: var(--hit); }
-}
 
 /* Below this width the caption reaches the wind readout's corner, so the readout moves up. */
 @media (max-width: 900px) {
@@ -379,14 +302,6 @@ html[data-embed="panel"][data-panel="bottom"] .live-clock__row { flex-wrap: nowr
 
 @media (max-width: 640px) {
   body { font-size: 15px; }
-  .topbar__select { flex-basis: 100%; flex-wrap: wrap; }
-  .topbar__select label { flex-basis: 100%; margin-top: 4px; }
-  .topbar__select select { max-width: none; width: 100%; }
-  .topbar__status { margin-left: auto; }
-  .topbar__brand { font-size: 15px; }
-  /* Six tabs fit a phone only when packed; they wrap sooner than be cut off. */
-  .topbar__tabs { gap: 0 4px; flex-wrap: wrap; overflow-x: visible; justify-content: space-between; }
-  .topbar__tab { padding: 0 2px; }
   .tv { min-height: 360px; }
   .tv__caption { max-width: calc(100% - 84px); font-size: 12px; }
   .tv__caption summary { padding: 4px 10px; }
@@ -405,5 +320,5 @@ html[data-embed="panel"][data-panel="bottom"] .live-clock__row { flex-wrap: nowr
 }
 
 @media (forced-colors: active) {
-  .btn[aria-pressed="true"], .topbar__tab[aria-current="page"] { border-color: Highlight; }
+  .btn[aria-pressed="true"] { border-color: Highlight; }
 }

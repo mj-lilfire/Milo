@@ -22,10 +22,16 @@ function verdictHits(text) {
 
 const allText = (page) => page.evaluate(() => {
   for (const d of document.querySelectorAll('details')) d.open = true;
+  // Folded text counts as much as text in view: everything is unfolded for the reading, then put back.
+  const folded = [...document.querySelectorAll('#view [hidden]')].filter((n) => !n.closest('.tv'));
+  for (const n of folded) n.hidden = false;
+  const inView = document.body.innerText;
+  for (const n of folded) n.hidden = true;
+  for (const b of document.querySelectorAll('#view .foldbtn[aria-expanded="false"]')) b.click();
   const attrs = [...document.querySelectorAll('[aria-label],[title],[placeholder],[alt]')]
     .flatMap((e) => ['aria-label', 'title', 'placeholder', 'alt'].map((a) => e.getAttribute(a)).filter(Boolean));
   const svgText = [...document.querySelectorAll('svg text, svg title, svg desc')].map((t) => t.textContent);
-  return [document.body.innerText, ...attrs, ...svgText].join('\n');
+  return [inView, ...attrs, ...svgText].join('\n');
 });
 
 const overflow = (page) => page.evaluate(() => {
@@ -193,22 +199,25 @@ run('wording and layout', async (browser) => {
         }
       }
     }
-    // Single column: the main blocks of the live view stack instead of sitting side by side.
+    // One map, one sheet: the panels of the desktop are one column inside the sheet.
     await selectRoute(p, 'everest', 'everest-south-col');
     await goView(p, 'live');
     await settle(p, 600);
-    const cols = await p.evaluate(() => ['.live__rail', '.live__map', '.live__side', '.live__band'].map((s) => {
-      const r = document.querySelector(s).getBoundingClientRect();
-      return { left: Math.round(r.left), width: Math.round(r.width), top: Math.round(r.top + scrollY) };
+    await p.getByRole('button', { name: 'Raise the panel' }).click();
+    const cols = await p.evaluate(() => ['.live__rail', '.live__side', '.live__band'].map((s) => {
+      const e = document.querySelector(s), r = e.getBoundingClientRect();
+      return { left: Math.round(r.left), width: Math.round(r.width), top: Math.round(r.top), inSheet: Boolean(e.closest('.sheet__body')) };
     }));
-    const tops = cols.map((c) => c.top);
-    check('live view is a single column at phone width', cols.every((c) => c.left <= 16 && c.width >= 340) && new Set(tops).size === 4, JSON.stringify(cols));
+    const map = await p.evaluate(() => { const r = document.querySelector('canvas.tv__canvas').getBoundingClientRect(); return { w: r.width, h: r.height }; });
+    check('live view at phone width: the map fills the screen and the panels are one column in the sheet', map.w === 390 && map.h === 844 && cols.every((c) => c.inSheet && c.left <= 24 && c.width >= 340) && cols[0].top < cols[1].top && cols[1].top < cols[2].top, JSON.stringify({ map, cols }));
     await goView(p, 'weather');
     const wxCols = await p.evaluate(() => [...document.querySelectorAll('#view .wx-col')].map((c) => Math.round(c.getBoundingClientRect().left)));
     check('weather view is a single column at phone width', new Set(wxCols).size === 1, wxCols.join(','));
-    const tabBoxes = await p.evaluate(() => [...document.querySelectorAll('#tabs a')].map((a) => { const r = a.getBoundingClientRect(); return { view: a.dataset.view, left: Math.round(r.left), right: Math.round(r.right) }; }));
-    check('peak and route selectors remain usable at phone width', await p.locator('#peak-select').isVisible() && await p.locator('#route-select').isVisible() && tabBoxes.length === 6);
-    check('all six tabs are whole inside the phone screen, none cut off', tabBoxes.every((b) => b.left >= 0 && b.right <= 390), JSON.stringify(tabBoxes.filter((b) => b.left < 0 || b.right > 390)));
+    const tabBoxes = await p.evaluate(() => [...document.querySelectorAll('#tabs a, #more-btn')].filter((a) => a.getClientRects().length).map((a) => { const r = a.getBoundingClientRect(); return { view: a.dataset.view ?? 'more', left: Math.round(r.left), right: Math.round(r.right) }; }));
+    await p.click('#where-btn');
+    check('peak and route selectors are one tap away at phone width', await p.locator('#peak-select').isVisible() && await p.locator('#route-select').isVisible());
+    await p.keyboard.press('Escape');
+    check('the tab bar shows four views and More, whole inside the phone screen; More holds the other two', tabBoxes.map((b) => b.view).join() === 'live,hazards,weather,replay,more' && tabBoxes.every((b) => b.left >= 0 && b.right <= 390) && await p.locator('#tabs a').count() === 6, JSON.stringify(tabBoxes));
     for (const view of PAGE_VIEWS) {
       await goView(p, view);
       await p.waitForSelector(view === 'plan' ? '#view .plan' : '#view .rp-entry');

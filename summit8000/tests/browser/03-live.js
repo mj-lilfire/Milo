@@ -1,6 +1,6 @@
 // Live view: scenario clock, decision log and export, KML import, wind limit, layers.
 import fs from 'node:fs';
-import { check, open, boot, settle, canvasPixels, gridDiff, shot, run } from './lib.js';
+import { check, open, boot, memberRow, liveTab, openWind, settle, canvasPixels, gridDiff, shot, run } from './lib.js';
 
 // Three fixes between the Balcony and the South Summit. The import checks set the scenario
 // clock to 2027-05-20 01:05 UTC (06:50 NPT), five minutes after the last of them, so they do
@@ -15,10 +15,17 @@ ${fix('2027-05-20T00:50:00Z', 27.9830, 86.9279, 8500)}
 ${fix('2027-05-20T01:00:00Z', 27.9840, 86.9272, 8580)}
 </Folder></Document></kml>`;
 
-const team = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.live-team > li, .live-team > *')].map((li) => {
-  const head = li.querySelector('.live-member__head');
-  return head ? [head.dataset.memberId, { where: li.querySelector('.live-member__where')?.textContent ?? '', src: li.querySelector('.live-member__src')?.textContent ?? '', text: li.innerText }] : null;
-}).filter(Boolean)));
+// Each row is opened in turn: closed, it shows the place and the range; opened, the height and the rest.
+const team = async (page) => {
+  const before = await page.evaluate(() => window.__summit.store.get().selectedMemberId);
+  const out = {};
+  for (const id of await page.locator('.live-member__head').evaluateAll((els) => els.map((e) => e.dataset.memberId))) {
+    await memberRow(page, id);
+    out[id] = await page.evaluate((mid) => { const li = document.querySelector(`.live-member__head[data-member-id="${mid}"]`).closest('li'); return { where: li.querySelector('.live-member__where')?.textContent ?? '', src: li.querySelector('.live-member__src')?.textContent ?? '', text: li.innerText }; }, id);
+  }
+  await page.evaluate((mid) => window.__summit.store.set({ selectedMemberId: mid }), before);
+  return out;
+};
 const turnaround = (page) => page.evaluate(() => ({
   big: document.querySelector('.live-turn__big')?.textContent ?? '',
   unit: document.querySelector('.live-turn__unit')?.textContent ?? '',
@@ -29,6 +36,10 @@ run('live view', async (browser) => {
   const { page, errors } = await open(browser);
   await boot(page, 'live');
   await settle(page, 1000);
+  check('at rest the wind strip is slim: the wind with its range and a sample label, the chart closed', await page.locator('.live__chart').isHidden() && /\d+.\d+ km\/h/.test(await page.locator('.live__band').innerText()) && /sample data/i.test(await page.locator('.live__band').innerText()));
+  const closed = await page.locator('.live-member').first().innerText();
+  check('a closed climber row gives name, oxygen, height and fix age, and the team is marked sample', /Lead guide/.test(closed) && /\d+.\d+%/.test(closed) && /\d,\d{3} m/.test(closed) && /\d+ min/.test(closed) && await page.locator('.live__teamhead .glass-label-safety').isVisible(), closed.replace(/\s+/g, ' '));
+  await openWind(page);
 
   // ---- scenario clock ----
   const t0 = await team(page), ta0 = await turnaround(page);
@@ -93,6 +104,7 @@ run('live view', async (browser) => {
   check('Wind layer shows the summit wind with its range and a sample label', /km\/h/.test(wind) && /\d+\D+\d+/.test(wind) && /sample/i.test(wind), wind.replace(/\n/g, ' '));
 
   // ---- decision log ----
+  await liveTab(page, 'log');
   const logCount = await page.locator('.live-log > li').count();
   const entry = 'Fixed ropes checked to the Balcony; holding the turnaround time.';
   await page.fill('#live-log-text', entry);
@@ -116,6 +128,7 @@ run('live view', async (browser) => {
   await page.evaluate(() => window.__summit.store.set({ now: '2027-05-20T01:05:00.000Z' }));
   await settle(page, 300);
   const tBase = await team(page);
+  await page.getByRole('button', { name: 'Tracking, import and waypoints' }).click();
   await page.locator('.live-import > summary').click();
   await page.selectOption('#live-imp-member', 'climber-a');
   await page.fill('#live-imp-text', 'this is not a track');
@@ -163,6 +176,7 @@ run('live view', async (browser) => {
   check('windows are called candidate windows and agreement is not presented as confidence', /candidate window/.test(note2) && /not confidence/.test(note2));
 
   // ---- professional forecast slot ----
+  await liveTab(page, 'pro');
   await page.fill('#live-pro', 'Jet moving north Thursday. Summit winds 30-40 km/h easing.');
   check('pasted professional forecast is kept as typed and not interpreted',
     await page.locator('#live-pro').inputValue() === 'Jet moving north Thursday. Summit winds 30-40 km/h easing.'

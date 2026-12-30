@@ -1,6 +1,6 @@
 // Peak and route selector: all 15 routes on all four views, with terrain; and the no-terrain
 // state for a peak the terrain index does not list.
-import { VIEWS, check, open, boot, goView, selectRoute, settle, canvasPixels, shot, run } from './lib.js';
+import { VIEWS, check, open, boot, goView, selectRoute, memberRow, words, settle, canvasPixels, shot, run } from './lib.js';
 
 run('peak and route selector', async (browser) => {
   const { page, errors } = await open(browser);
@@ -58,12 +58,14 @@ run('peak and route selector', async (browser) => {
         if (view === 'live') {
           // Where every climber's sample position rests on a waypoint that is not placed there is no
           // table; the panel says so and each such member says why.
-          const rows = await page.locator('#view .live-turn__table tbody tr').count(), withheld = await page.locator('#view .live-member [data-withheld]').count();
+          const rows = await page.locator('#view .live-turn__table tbody tr').count(), ids = await page.locator('#view .live-member__head').evaluateAll((els) => els.map((e) => e.dataset.memberId));
+          let withheld = 0;
+          for (const id of ids) { await memberRow(page, id); withheld += await page.locator('#view .live-member [data-withheld]').count(); }
           check(`${tag} / live: five team members, and a turnaround table or the reason there is none`,
             await page.locator('#view .live-member__head').count() === 5 && (rows >= 1 || (withheld >= 3 && /No climbing member has a position fix/.test(info.text))), `${rows} rows, ${withheld} withheld`);
         }
         if (view === 'hazards') {
-          const rows = await page.locator('#view .hz-table tbody tr').count();
+          const rows = await page.locator('#view .hz-table tbody tr[data-section]').count();
           const sections = await page.evaluate(() => window.__summit.store.get().route.sections.length);
           check(`${tag} / hazards: one table row per documented section`, rows === sections && sections > 0, `${rows} rows, ${sections} sections`);
         }

@@ -300,3 +300,25 @@ export function standingCamera(poly, waypointId, terrain = null, { eyeHeightM = 
   }
   return { position: { xKm: w.x, yKm: w.y, altM }, target: { xKm: look.x, yKm: look.y, altM: height(look) } };
 }
+
+/**
+ * The same view with the camera and its aim point shifted sideways and up together, so that the
+ * point it looks at falls in the middle of the clear part of the picture (insets, see freeFrame)
+ * instead of the middle of the whole picture, which a panel may cover. The direction stays; the distance grows
+ * where the clear part is small.
+ */
+export function shiftIntoClear(given, { insets = null, aspect = 1.5, fovDeg = OPENING.fovDeg } = {}) {
+  if (!insets) return given;
+  // A narrow clear part shows less of what the pose was made for, so the camera stands back in proportion.
+  const nn = (v) => (isNum(v) ? v : 0);
+  const room = Math.min((1 - nn(insets.left) - nn(insets.right)) * aspect, 1 - nn(insets.top) - nn(insets.bottom));
+  const back = Math.min(2.4, Math.max(1, 0.8 / Math.max(0.1, room)));
+  const from = (k) => given.target[k] + (given.position[k] - given.target[k]) * back;
+  const pose = { ...given, position: { xKm: from('xKm'), yKm: from('yKm'), altM: from('altM') } };
+  const { r, u } = basis(pose.position, pose.target);
+  const h = nn(insets.left) - nn(insets.right), v = nn(insets.bottom) - nn(insets.top); // centre of the clear part, -1 to 1
+  const dist = Math.hypot(pose.target.xKm - pose.position.xKm, pose.target.yKm - pose.position.yKm, (pose.target.altM - pose.position.altM) / 1000);
+  const tv = Math.tan(fovDeg * DEG / 2), sx = -h * dist * tv * aspect, sy = -v * dist * tv;
+  const move = (p) => ({ xKm: p.xKm + r[0] * sx + u[0] * sy, yKm: p.yKm + r[1] * sx + u[1] * sy, altM: p.altM + (r[2] * sx + u[2] * sy) * 1000 });
+  return { ...pose, position: move(pose.position), target: move(pose.target) };
+}
