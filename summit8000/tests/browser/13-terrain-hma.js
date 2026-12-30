@@ -366,7 +366,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     const hzK2 = await words(page);
     check('K2 / Hazards: basis, table header and profile name the 16 m grid averaged to 30 m cells, with K2\u2019s own join figures and no Everest sentence',
       /geometry-only, 16 m terrain averaged to 30 m cells/i.test(hzK2) && /Geometry-derived \u00b7 16 m terrain averaged to 30 m cells/i.test(hzK2)
-        && /Profile along straight lines between waypoints, not the route \u00b7 16 m terrain/i.test(hzK2) && /182\.6 m at most/.test(hzK2) && /one constant \(\+20\.51 m\)/.test(hzK2)
+        && /Profile along the mapped line and straight lines between waypoints \u00b7 16 m terrain/i.test(hzK2) && /182\.6 m at most/.test(hzK2) && /one constant \(\+20\.51 m\)/.test(hzK2)
         && /km of the line is on terrain that is not measured 8 m data \(filled from the 30 m model, or altered\); the allowance there is \u00b193 m/.test(hzK2)
         && !/five sections above about 8,300 m|Hillary Step/.test(hzK2), (hzK2.match(/Elevation allowance[^.]*\.[^.]*\./) ?? [''])[0]);
     const strayK2 = await strayValues(page);

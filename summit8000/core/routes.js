@@ -1,6 +1,8 @@
 // Route and peak dataset: schema validation, local-coordinate geometry and a loader.
 // Runs unchanged in Node 22 and in a browser (no node: imports; I/O is injected).
 
+import { NO_HEIGHT, NOT_PLACED_NO_HEIGHT, hasHeight, typicalM, withoutHeight } from './height.js';
+
 export const HAZARD_TYPES = Object.freeze(['avalanche', 'serac', 'crevasse', 'rockfall', 'icefall', 'wind', 'exposure', 'cold', 'altitude', 'crowding', 'fall']);
 export const WAYPOINT_KINDS = Object.freeze(['basecamp', 'camp', 'feature', 'summit']);
 
@@ -250,7 +252,9 @@ export function validateRoute(route) {
       if (!WAYPOINT_KINDS.includes(w.kind)) errors.push(`${path}.kind: expected one of ${WAYPOINT_KINDS.join('|')}`);
       checkLatLon(w, path, errors);
       const a = w.altM;
-      if (!isObj(a) || !isNum(a.min) || !isNum(a.max) || !isNum(a.typical)) errors.push(`${path}.altM: expected {min,max,typical} numbers`);
+      // null: no page gives a height for it (core/height.js). The summit always has one.
+      if (a === null && w.kind !== 'summit') { /* no height given */ }
+      else if (!isObj(a) || !isNum(a.min) || !isNum(a.max) || !isNum(a.typical)) errors.push(`${path}.altM: expected {min,max,typical} numbers`);
       else if (!(a.min <= a.typical && a.typical <= a.max)) errors.push(`${path}.altM: expected min <= typical <= max`);
       if (typeof w.positionVerified !== 'boolean') errors.push(`${path}.positionVerified: expected boolean`);
       checkPositionFields(w, path, errors);
@@ -360,7 +364,7 @@ export function summitKm(peak) {
 export function routePolylineKm(route, peak) {
   return route.waypoints.map((w) => {
     const { x, y } = toLocalKm(w.lat, w.lon, peak.lat, peak.lon);
-    return { id: w.id, name: w.name, kind: w.kind, x, y, altM: w.altM.typical, altMinM: w.altM.min, altMaxM: w.altM.max, positionVerified: w.positionVerified };
+    return { id: w.id, name: w.name, kind: w.kind, x, y, altM: typicalM(w), altMinM: w.altM?.min ?? null, altMaxM: w.altM?.max ?? null, positionVerified: w.positionVerified };
   });
 }
 
@@ -375,9 +379,9 @@ export function routeLengthKm(route, peak) {
   let slopeKm = 0;
   for (let i = 1; i < pts.length; i++) {
     const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-    const dz = (pts[i].altM - pts[i - 1].altM) / 1000;
     horizontalKm += d;
-    slopeKm += Math.hypot(d, dz);
+    // A waypoint without a height leaves the length along the slope unknown.
+    slopeKm = slopeKm === null || withoutHeight(pts[i]) || withoutHeight(pts[i - 1]) ? null : slopeKm + Math.hypot(d, (pts[i].altM - pts[i - 1].altM) / 1000);
   }
   const positionsVerified = route.waypoints.every((w) => w.positionVerified);
   return {
@@ -463,8 +467,9 @@ export function offListedRangeM(terrainM, altM) {
   return 0;
 }
 
-/** "6,000\u20136,100 m", or "5,150 m" when the range is a single figure. */
+/** "6,000\u20136,100 m", "5,150 m" when the range is a single figure, or "no height given". */
 export function listedRangeText(altM) {
+  if (!isObj(altM) || !isNum(altM.min) || !isNum(altM.max)) return NO_HEIGHT;
   const a = fmtM(altM.min), b = fmtM(altM.max);
   return a === b ? `${a} m` : `${a}\u2013${b} m`;
 }
@@ -584,7 +589,8 @@ const placementCache = new WeakMap(); // route -> { byTerrain: WeakMap, none }
  *   basis: what the drawn line is, with its credit, or NO_MAPPED_LINE.
  *   gaps: one entry per stretch of waypoints that are not placed, with a sentence.
  *
- * Without terrain nothing can be checked: every waypoint counts as placed and checked is false.
+ * Without terrain nothing can be checked: every waypoint with a height counts as placed and checked is false.
+ * A waypoint without a height (altM null, noHeight true) is never placed.
  */
 export function routePlacement(route, peak, terrain = null) {
   if (!route || !peak) return null;
@@ -642,16 +648,18 @@ function computePlacement(route, peak, terrain) {
     // The peak's own summit only: a fore-summit is kind 'feature' and keeps the 150 m rule.
     const citedSummit = w.kind === 'summit' && sourcing === 'sourced';
     const summitLow = citedSummit && offM !== null && offM <= -SUMMIT_LOW_NOTE_M;
-    const placed = !(offM !== null && Math.abs(offM) > NOT_PLACED_LIMIT_M) || summitLow;
+    // Without a height there is nothing to check the position against, so it is never placed.
+    const noHeight = !hasHeight(w);
+    const placed = !noHeight && (!(offM !== null && Math.abs(offM) > NOT_PLACED_LIMIT_M) || summitLow);
     return {
       index, id: w.id, name: w.name, kind: w.kind, lat: w.lat, lon: w.lon, x, y,
-      altM: w.altM.typical, altMinM: w.altM.min, altMaxM: w.altM.max,
+      altM: typicalM(w), altMinM: w.altM?.min ?? null, altMaxM: w.altM?.max ?? null, noHeight,
       positionVerified: w.positionVerified === true, mark: sourcing, sourcing, basisText: positionBasisText(w, peak),
       terrainLow: summitLow ? terrainLowText(terrainM, w.altM) : null,
       terrainM, offM, placed,
       outsideTerrain: Boolean(terrain) && terrainM === null,
       lineGapText: null, lineGapShort: null, // set by markOffLine
-      reason: placed ? null : notPlacedText(terrainM, w.altM),
+      reason: placed ? null : noHeight ? NOT_PLACED_NO_HEIGHT : notPlacedText(terrainM, w.altM),
       usesOsm: waypointUsesOsm(w), // needs the credit; fromOsm: the position itself is OpenStreetMap's
       fromOsm: w.positionSource ? waypointUsesOsm({ positionSource: w.positionSource }) : false,
       positionStatus: w.positionStatus ?? null,
@@ -826,7 +834,7 @@ function positionStatusText(w) {
 /** The source or basis of the position, its dates and any caveat follow the status. "Camp 3 \u00b7 listed 7,200\u20137,400 m \u00b7 not placed on the terrain: ..." for lists and tables. */
 export function waypointStatusLine(w) {
   const unsourced = !w.placed && w.sourcing === 'unverified' ? '. No source was found for its position' : '';
-  return `${shortWpName(w.name)} \u00b7 listed ${listedRangeText({ min: w.altMinM, max: w.altMaxM })} \u00b7 ${waypointStatusText(w)}${unsourced}${w.basisText ? `. ${w.basisText}` : ''}${w.conflict ? `${w.basisText ? '' : '.'} ${w.conflict}` : ''}`;
+  return `${shortWpName(w.name)} \u00b7 ${withoutHeight(w) ? NO_HEIGHT : `listed ${listedRangeText({ min: w.altMinM, max: w.altMaxM })}`} \u00b7 ${waypointStatusText(w)}${unsourced}${w.basisText ? `. ${w.basisText}` : ''}${w.conflict ? `${w.basisText ? '' : '.'} ${w.conflict}` : ''}`;
 }
 
 /** The polylines figures along the route are measured on: one per stretch without a gap. */
@@ -940,8 +948,12 @@ export function sectionForWaypointPair(route, fromId, toId) {
 /** Waypoint ids whose typical altitude is lower than the previous waypoint's (a descent on the way up). */
 export function descentsOnAscent(route) {
   const out = [];
-  for (let i = 1; i < route.waypoints.length; i++) {
-    if (route.waypoints[i].altM.typical < route.waypoints[i - 1].altM.typical) out.push(route.waypoints[i].id);
+  let before = null; // the last height given on the way up; a waypoint without one is passed over
+  for (const w of route.waypoints) {
+    const at = typicalM(w);
+    if (at === null) continue;
+    if (before !== null && at < before) out.push(w.id);
+    before = at;
   }
   return out;
 }

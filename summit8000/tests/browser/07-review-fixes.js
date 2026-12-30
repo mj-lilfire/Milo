@@ -348,8 +348,8 @@ run('review fixes', async (browser) => {
     await settle(page, 600);
     const k2 = await seen();
     check('K2 / Live: the unopened caption says the line is mapped and gives sourced, unverified and not placed counts; Camp 3 is not drawn; nothing straight is drawn',
-      !k2.open && /Route mapped, \u00a9 OpenStreetMap/.test(k2.shown) && /Positions 3 sourced, 2 unverified, 2 not placed/.test(k2.shown) && /Route line mapped in OpenStreetMap/.test(k2.caption) && /Waypoint positions: 3 sourced \u00b7 2 unverified \(dashed ring\) \u00b7 2 not placed/.test(k2.caption) && k2.ring
-        && k2.marks.c4 === 'unverified' && !('c3' in k2.marks) && !('bc' in k2.marks) && k2.line === 'mapped' && k2.links === '0' && k2.labels.length === 0, JSON.stringify(k2.marks));
+      !k2.open && /Route mapped, \u00a9 OpenStreetMap/.test(k2.shown) && /Positions 4 sourced, 2 unverified, 1 not placed/.test(k2.shown) && /Route line mapped in OpenStreetMap/.test(k2.caption) && /Waypoint positions: 4 sourced \u00b7 2 unverified \(dashed ring\) \u00b7 1 not placed/.test(k2.caption) && k2.ring
+        && k2.marks.c4 === 'unverified' && !('c3' in k2.marks) && k2.marks.bc === 'sourced' && k2.line === 'mapped' && k2.links === '0' && k2.labels.length === 0, JSON.stringify(k2.marks));
     await selectRoute(page, 'gasherbrum-i', 'gasherbrum-i-japanese-couloir');
     await settle(page, 600);
     const g1 = await seen(), low = /Terrain model is low at the summit: 8,012 m, listed 8,080 m/;

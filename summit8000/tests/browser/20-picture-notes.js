@@ -65,7 +65,7 @@ run('picture notes', async (browser) => {
   // ================= read back from the pixels =================
   const { page, errors } = await open(browser, { width: 1440, height: 900 });
   await boot(page, 'view3d');
-  for (const [peak, route, note, time] of [['k2', 'k2-abruzzi', 'Mapped route ends 80 m beyond Camp 1. Upper route not shown.', 900], ['annapurna-i', 'annapurna-north-face', 'Mapped route ends 1,080 m beyond Camp 2. Upper route not shown.', 600]]) {
+  for (const [peak, route, note, time] of [['k2', 'k2-abruzzi', 'Mapped route ends 80 m beyond Camp 1. Upper route not shown.', 900], ['annapurna-i', 'annapurna-north-face', 'Mapped route ends 650 m beyond Camp 2. Upper route not shown.', 600]]) {
     await selectRoute(page, peak, route);
     await cameraStill(page);
     await page.evaluate((v) => { const e = document.querySelector('#v3d-time'); e.value = v; e.dispatchEvent(new Event('input')); }, time);

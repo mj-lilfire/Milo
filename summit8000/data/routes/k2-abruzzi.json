@@ -16,9 +16,9 @@
       "lat": 35.8345446,
       "lon": 76.509271,
       "altM": {
-        "min": 5150,
-        "max": 5150,
-        "typical": 5150
+        "min": 4965,
+        "max": 5000,
+        "typical": 5000
       },
       "positionVerified": false,
       "positionSource": {
@@ -35,9 +35,9 @@
         },
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
-        "note": "OSM camp_site node 'K2 Base Camp', tagged ele=4965. Terrain agrees with the OSM ele tag (within 5 m) and disagrees with the route file's listed 5150 m by about 190 m: the inconsistency is in the listed altitude, not resolvable from position. 55 m from the south end of OSM path way/1578270491. Independent check: Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Only K2 base camp node in the fetched boxes; on the Godwin-Austen Glacier at the foot of the south side, 55 m from the start of the path to ABC, so it is the Abruzzi-side base camp. Status stays sourced-but-inconsistent (terrain 4961 m, OSM ele 4965, listed 5150)."
+        "note": "OSM camp_site node 'K2 Base Camp', tagged ele=4965. Terrain agrees with the OSM ele tag (within 5 m) and disagrees with the route file's listed 5150 m by about 190 m: the inconsistency is in the listed altitude, not resolvable from position. 55 m from the south end of OSM path way/1578270491. Independent check: Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Only K2 base camp node in the fetched boxes; on the Godwin-Austen Glacier at the foot of the south side, 55 m from the start of the path to ABC, so it is the Abruzzi-side base camp. The listed altitude was changed on 2026-12-30 from 5,150 m, which no page read gives, to 4,965-5,000 m; the position now agrees with it."
       },
-      "positionConflict": "OpenStreetMap node/4844636351 \"K2 Base Camp\" carries ele=4965, and the 30 m terrain model reads about 4,961 m at it; the route data lists 5,150 m. Position and listed altitude disagree by about 190 m. The research put the disagreement in the listed altitude and could not resolve it from the position."
+      "positionCaveat": "One mapper’s point, with no accuracy stated; its height tag, 4,965 m, and the 30 m terrain, about 4,961 m, agree."
     },
     {
       "id": "c1",
@@ -151,7 +151,7 @@
       "altM": {
         "min": 7600,
         "max": 7800,
-        "typical": 7800
+        "typical": 7770
       },
       "positionVerified": false,
       "positionStatus": "not-found"
@@ -440,8 +440,8 @@
     "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 7 waypoints: 3 sourced, 2 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 2 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL). A review later the same day set positionVerified false on Camp 1 and Camp 2: still sourced, but the independent check did not call the position verified (see positionCaveat).",
-    "unverified-at-source: the items listed in verification.stillUnverified (base camp altitude, exact window dates, expedition length, oxygen bottle count, hoursUp above Camp 3, every hoursDown) still come from web-search extracts of operator pages (research notes routes_pakistan.md), not from full-page reads; camp and Bottleneck altitudes, the Black Pyramid time, the summit-day start and the hazard notes were read at source on 2026-12-29",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 7 waypoints: 4 sourced, 1 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 2 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL). A review later the same day set positionVerified false on Camp 1 and Camp 2: still sourced, but the independent check did not call the position verified (see positionCaveat). Base Camp counts as sourced since its listed altitude was corrected the same day.",
+    "unverified-at-source: the items listed in verification.stillUnverified (exact window dates, expedition length, oxygen bottle count, hoursUp above Camp 3, every hoursDown) still come from web-search extracts of operator pages (research notes routes_pakistan.md), not from full-page reads; camp and Bottleneck altitudes, the Black Pyramid time, the summit-day start and the hazard notes were read at source on 2026-12-29",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
     "summit-coords-sourced-extract: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] the stored summit lat/lon (35 52 57 N, 76 30 48 E) was read on Wikipedia; 8000ers.com gives 35 52 51 N at the same longitude, about 185 m further south. The two sources disagree, so positionVerified and the peak's coordsVerified stay false until checked on the terrain model",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
@@ -460,6 +460,7 @@
     "totals: best sourced K2 total is about 800 summits and 96 deaths as of August 2023 (Wikipedia); season figures read at source: 2022 at least 145 summits in one day, 2024 about 65, 2025 42 summits and 2 deaths, 2026 none",
     "oxygen-start: the file says most climbers use oxygen above Camp 3; one first-hand 2014 account started a low flow on leaving Camp 2",
     "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "camp-heights-2026-12-30: Base Camp changed from 5,150 m, which no page read gives, to 4,965-5,000 m, typical 5,000 m (https://en.wikipedia.org/wiki/2008_K2_disaster; the mapped camp, OpenStreetMap node/4844636351, carries ele=4965). Camp 4 typical changed from 7,800 m to 7,770 m (7,772 m, https://www.alanarnette.com/2014/08/27/k2-summit-unkowns/); 7,800-7,900 m stands on Wikipedia marked \"citation needed\". The range of Camp 4, 7,600-7,800 m, is unchanged.",
     "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/13681846534). Everything was read on 30 December 2026. OpenStreetMap: node/13681846534, 35.8816528, 76.5134668. Wikipedia’s article: 35°52′57″N 76°30′48″E, 95 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 35°52′53″N 76°30′48″E, 32 m from OpenStreetMap’s point and 123 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. OpenStreetMap and the list are within 60 m and the terrain does not speak against them, so the position is marked verified; they may not be independent, and neither is a survey. In the terrain file the page loads (hma/k2.json) the ground reads 8,600 m at OpenStreetMap’s point and 8,552 m at Wikipedia’s; the highest ground within 1 km reads 8,606 m, 22 m from the first and 109 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 95 m from the marker, and say nothing about the summit."
   ],
   "verification": {
@@ -467,7 +468,6 @@
     "method": "values read on fetched primary pages and independently re-checked",
     "notes": "research_notes/8000m peaks simulator research foundation/verified/k2.md",
     "stillUnverified": [
-      "Base Camp altitude 5,150 m: not stated on any fetched page",
       "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] Lat/lon of Base Camp, Camps 1-4 and the Bottleneck: no fetched page gives coordinates",
       "Summit latitude: Wikipedia and 8000ers.com differ by about 185 m; coordsVerified stays false",
       "summitDay.turnaround: no K2 turnaround time on any fetched page",

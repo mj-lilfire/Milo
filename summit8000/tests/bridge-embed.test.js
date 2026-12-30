@@ -132,7 +132,8 @@ test('scene payloads for every route pass the bridge\'s own validation unchanged
       assert.equal(w.positionKm, undefined);
       const src = placement.waypoints.find((x) => x.id === w.id);
       if (src.sourcing === 'unverified') assert.match(w.reason, /^position has no source(; |$)/, `${route.id}/${w.id}`);
-      if (!src.placed) assert.match(w.reason, /not placed on the terrain: its listed position does not match the ground \(terrain [\d,]+ m, listed [\d,\u2013]+ m\)$/);
+      if (src.noHeight) { assert.equal(w.altM, null); assert.match(w.reason, /not placed on the terrain: no height is given for it/); }
+      else if (!src.placed) assert.match(w.reason, /not placed on the terrain: its listed position does not match the ground \(terrain [\d,]+ m, listed [\d,\u2013]+ m\)$/);
     }
     assert.equal(clean.payload.placementChecked, true);
     // polyline (the field a first-version host reads) is the longest unbroken mapped piece and nothing else.
@@ -214,9 +215,9 @@ test('what the 3D host is told on K2, Makalu, Manaslu and Everest: placed marks,
   const S = [true, 'sourced', true], E = [true, 'sourced', false]; // E: sourced, not verified
 
   const k2 = sent('k2-abruzzi');
-  assert.deepEqual(k2.marks, { c1: E, c2: E, summit: S });
-  assert.deepEqual(k2.notPlaced.map((w) => w.id), ['bc', 'c3', 'c4', 'bottleneck']);
-  assert.deepEqual(k2.notPlaced.slice(2).map((w) => [w.reason, 'positionKm' in w]), [['position has no source', false], ['position has no source', false]]);
+  assert.deepEqual(k2.marks, { bc: E, c1: E, c2: E, summit: S });
+  assert.deepEqual(k2.notPlaced.map((w) => w.id), ['c3', 'c4', 'bottleneck']);
+  assert.deepEqual(k2.notPlaced.slice(1).map((w) => [w.reason, 'positionKm' in w]), [['position has no source', false], ['position has no source', false]]);
   assert.deepEqual([k2.linePlaced, k2.basis, k2.lines.length], [true, osm, 1]);
   assert.deepEqual(k2.polyline, k2.lines[0].points);
   // The mapped line ends below Camp 1, so nothing sent reaches higher than that.
@@ -458,8 +459,8 @@ test('the scene publisher sends only while this page has the job, and only what 
   assert.equal(sent[0][1].routeId, 'k2-abruzzi');
   // The stand-in terrain fits only the sourced waypoints without a conflict
   // (Camp 3 lists 7,200 to 7,400 m: 200 m off its 7,000 m).
-  assert.deepEqual(sent[0][1].waypoints.map((w) => w.id), ['c1', 'c2', 'summit']);
-  assert.deepEqual(sent[0][1].notPlaced.map((w) => w.id), ['bc', 'c3', 'c4', 'bottleneck']);
+  assert.deepEqual(sent[0][1].waypoints.map((w) => w.id), ['bc', 'c1', 'c2', 'summit']);
+  assert.deepEqual(sent[0][1].notPlaced.map((w) => w.id), ['c3', 'c4', 'bottleneck']);
   // The sample puts the K2 push on Camp 4, the Bottleneck and the summit and the support at Camp 4:
   // none of those is placed here, so only the member holding at Camp 2 has a marker.
   assert.deepEqual(sent[1][1].markers.map((k) => k.id), ['base']);

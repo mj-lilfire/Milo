@@ -18,7 +18,7 @@ const inText = (name) => short(name).replace(/^The /, 'the ');
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0]);
 const noHeight = (w) => w.noHeight === true;
-const unsourced = (w) => w.mark === 'unverified' && !noHeight(w);
+const unsourced = (w) => w.mark === 'unverified';
 
 // Why positions cannot be relied on, true for each waypoint: it has no height to check it by, or it has
 // no source, or its source does not fit the ground, or it lies outside the terrain model.

@@ -21,9 +21,6 @@ import * as L from '../app/views/plan-logic.js';
 
 const peak = peaks.find((p) => p.id === 'everest');
 const route = madeUpRoute(), full = madeUpRoute({ bare: [] });
-// core/routes.js learns altM null in a change of its own; until it is in, the parts that rest on it wait.
-const ready = validateRoute(route).length === 0;
-const later = ready ? {} : { skip: 'waits for core/routes.js to accept a waypoint without a height' };
 const terrain = loadIndexedTerrain('everest');
 const NO = /no height (is )?given/;
 // No number may come from a missing height: a null that is added to or rounded reads as 0.
@@ -77,7 +74,7 @@ test('sections: no altitude range where an end has no height; the listed chart l
   assert.equal((g.listedPath.match(/M/g) ?? []).length, 2);
 });
 
-test('the route file: null is a height nobody gives; anything else that is not a range is an error, and the summit has one', later, () => {
+test('the route file: null is a height nobody gives; anything else that is not a range is an error, and the summit has one', () => {
   assert.deepEqual(validateRoute(route), []);
   for (const bad of [undefined, {}, { min: 1, max: 2, typical: null }, 0]) assert.ok(validateRoute({ ...route, waypoints: route.waypoints.map((w) => (w.id === 'c1' ? { ...w, altM: bad } : w)) }).length, JSON.stringify(bad));
   assert.ok(validateRoute(madeUpRoute({ bare: ['summit'] })).length);
@@ -87,7 +84,7 @@ test('the route file: null is a height nobody gives; anything else that is not a
   assert.deepEqual(descentsOnAscent(route), []);
 });
 
-test('the map: not placed, with that reason, with or without terrain; the camp with a mapped position too', later, () => {
+test('the map: not placed, with that reason, with or without terrain; the camp with a mapped position too', () => {
   for (const t of [terrain, null]) {
     const pl = routePlacement(route, peak, t);
     assert.deepEqual(pl.notPlaced.map((w) => w.id), ['c1', 'c2']);
@@ -102,7 +99,7 @@ test('the map: not placed, with that reason, with or without terrain; the camp w
   assert.equal(routePlacement(full, peak, terrain).notPlaced.length, 0, 'with their heights both are placed');
 });
 
-test('hazards: the sections next to it are not checked, and the reason is the height', later, () => {
+test('hazards: the sections next to it are not checked, and the reason is the height', () => {
   const pl = routePlacement(route, peak, terrain), c = hazardCoverage(pl);
   assert.deepEqual(c.sections.map((q) => q.group === 'notChecked'), [true, true, true, false, false]);
   assert.match(c.text, /no height is given for Camp 1 and Camp 2/i);
@@ -111,7 +108,7 @@ test('hazards: the sections next to it are not checked, and the reason is the he
   assert.ok(upperRoute(pl).every((p) => p.altM > 7000));
 });
 
-test('the 3D host is sent no height and no position; GPX, flyover and pictures leave it out and say so', later, () => {
+test('the 3D host is sent no height and no position; GPX, flyover and pictures leave it out and say so', () => {
   const pl = routePlacement(route, peak, terrain), scene = routeScene(route, peak, { placement: pl, terrain });
   assert.deepEqual(scene.waypoints.map((w) => w.id), ['bc', 'c3', 'c4', 'summit'].filter((id) => scene.waypoints.some((w) => w.id === id)));
   const out = sanitizePayload('route', scene);
@@ -128,7 +125,7 @@ test('the 3D host is sent no height and no position; GPX, flyover and pictures l
   noStray(routeNotes(pl).join(' '), 'notes');
 });
 
-test('Live: nobody is put at a camp without a height', later, () => {
+test('Live: nobody is put at a camp without a height', () => {
   const s = buildSampleScenario(route, peak), pl = routePlacement(route, peak, terrain);
   const team = teamView({ scenario: s, route, peak, now: s.now, placement: pl });
   const base = team.find((v) => v.heldName === 'Camp 2');
@@ -138,7 +135,7 @@ test('Live: nobody is put at a camp without a height', later, () => {
   assert.ok(!sanitizePayload('markers', markersScene(team, { now: s.now })).payload.markers.some((m) => m.id === 'base'));
 });
 
-test('History: a height in an account is not fitted to a stretch whose camp has none', later, () => {
+test('History: a height in an account is not fitted to a stretch whose camp has none', () => {
   const pl = routePlacement(route, peak, terrain);
   const r = positionForPlace({ waypointId: null, altM: 6200 }, route, peak, pl);
   assert.equal(r.position, null);
@@ -147,7 +144,7 @@ test('History: a height in an account is not fitted to a stretch whose camp has 
   assert.equal(positionForPlace({ waypointId: 'c1', altM: null }, route, peak).position.altM, null);
 });
 
-test('Plan: it says which nights cannot be judged, and gives no figure that rests on the missing height', later, () => {
+test('Plan: it says which nights cannot be judged, and gives no figure that rests on the missing height', () => {
   const plan = L.newPlan(route, peak, { seasonYear: 2027 }), same = L.newPlan(full, peak, { seasonYear: 2027 });
   const r = simulatePlan(plan, { route, peak }), f = simulatePlan(same, { route: full, peak });
   const bare = (id) => id === 'c1' || id === 'c2';

@@ -53,6 +53,7 @@ test('all 15 routes open 30 to 60 minutes after sunrise there, on the invented d
     for (const m of s.team) {
       const f = s.fixes[m.id].filter((q) => toMs(q.time) <= now).at(-1);
       if (m.status === 'climbing') assert.ok(f.elevM > camp.altM.typical + 20 && f.elevM < top.altM.typical - 20, `${r.id} ${m.id} at ${f.elevM} m`);
+      else if (byId(m.holdingAt).altM === null) assert.equal(f.elevM, null, `${r.id} ${m.id}`);
       else assert.ok(Math.abs(f.elevM - byId(m.holdingAt).altM.typical) < 10, `${r.id} ${m.id}`);
       const p = s.plan.team.find((q) => q.id === m.id);
       if (p.oxygen) {
@@ -178,6 +179,7 @@ test('forecast has the parsed weather shape and interpolates at every waypoint a
     assert.equal(f.meta.kind, 'forecast');
     assert.ok(f.timesMs[0] < toMs(s.now) && toMs(s.now) < f.timesMs.at(-1));
     for (const w of r.waypoints) {
+      if (w.altM === null) continue; // no height given: nothing to interpolate to
       const at = atAltitude(f, w.altM.typical);
       for (const m of Object.values(at.models)) {
         assert.ok(m.windKmh.every((v) => Number.isFinite(v) && v >= 0), `${r.id} ${w.id}`);

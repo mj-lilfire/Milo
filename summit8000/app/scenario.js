@@ -18,7 +18,7 @@ export const SAMPLE_LABEL = 'Sample data';
 export const SAMPLE_ASSUMPTIONS = Object.freeze({
   openAfterSunriseMinutes: 45, // the clock opens in daylight: this long after sunrise on a flat horizon there (app/solar.js)
   startLocalMinutes: 23 * 60 + 40, // the push leaves the high camp at 23:40 the evening before ...
-  startKeptUpToShare: 0.8, // ... unless the plan would then have more than this share of the ascent behind it at the opening,
+  startKeptUpToShare: 0.76, // ... unless the plan would then have more than this share of the ascent behind it at the opening (with fixesPastClockShare: nobody nears the top),
   clockShare: 0.72, // in which case it leaves later that night, so that this share is behind it
   climbRateMPerHour: 110, // used only where the route has no sourced hoursUp for a stretch
   descentShareOfAscentHours: 0.5,

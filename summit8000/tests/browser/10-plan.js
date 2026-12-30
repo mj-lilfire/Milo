@@ -233,7 +233,7 @@ run('plan view', async (browser) => {
   const card1 = await card(page);
   check('editing a night changes the simulation', row2 !== row2Before && /Camp 3/.test(row2) && card1 !== card0 && !(await page.locator('#view .pl-stale').isVisible()), row2.replace(/\n/g, ' ').slice(0, 120));
   check('an itinerary that breaks the ascent rule shows its finding on that night',
-    /FINDING/i.test(row2) && /Sleeping altitude up 1836 m to 7200 m; guideline limit is 500 m per night above 3000 m/.test(row2) && /\+1,836 m/.test(row2));
+    /FINDING/i.test(row2) && /Sleeping altitude up 1798 m to 7162 m; guideline limit is 500 m per night above 3000 m/.test(row2) && /\+1,798 m/.test(row2));
   check('the findings are worded as prompts for review, with the rule\u2019s source and tier under them',
     /prompts for review, not verdicts/.test(await page.locator('#view .pl-section:has(.pl-nights) .pl-lead').innerText()) && /Tier \d/.test((await blocks())['Nights and ascent-rule findings'].all));
 

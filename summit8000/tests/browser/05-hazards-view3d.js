@@ -267,7 +267,7 @@ run('hazards and 3D view', async (browser) => {
   }
   // ================= sections that were not checked: said in view, nothing opened =================
   for (const [peak, route, count, names] of [
-    ['k2', 'k2-abruzzi', 'Not checked: 3 of 6 sections. Estimated line: 2. Straight line between camps: 1. This does not mean there is no hazard.', /Not checked: Base Camp to Camp 1, Camp 2 to Camp 4\. The positions given for Base Camp and Camp 3 do not match the ground\./],
+    ['k2', 'k2-abruzzi', 'Not checked: 2 of 6 sections. Estimated line: 2. Straight line between camps: 1. This does not mean there is no hazard.', /Not checked: Camp 2 to Camp 4\. The position given for Camp 3 does not match the ground\./],
     ['makalu', 'makalu-nw-ridge', 'Not checked: 6 of 7 sections. Estimated line: 1. This does not mean there is no hazard.', /The positions of Advanced Base Camp, Camp 1, Camp 2, Camp 3 and Camp 4 have no source\./],
     ['dhaulagiri', 'dhaulagiri-ne-ridge', null, null],
   ]) {

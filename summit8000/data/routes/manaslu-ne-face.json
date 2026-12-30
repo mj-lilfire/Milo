@@ -50,8 +50,8 @@
       "lon": 84.5691639,
       "altM": {
         "min": 5500,
-        "max": 5900,
-        "typical": 5700
+        "max": 5700,
+        "typical": 5500
       },
       "positionVerified": true,
       "positionCaveat": "Two Camp 1 sites are mapped; this is the lower one.",
@@ -68,7 +68,7 @@
         "quote": "name:en=Camp 1, tourism=camp_site",
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
-        "note": "Two camp sites are mapped: \"Camp 1\" (this proposal, terrain about 5504 m, near Naike Col, 1 m from the mapped climbing line) and \"Camp 1 upper\" (alternate, terrain about 5767 m, 21 m from the line). Both lie inside the listed range 5500-5900 m; the listed typical 5700 m is closer to the upper site. I have taken the node named plainly \"Camp 1\"; the owner should choose which site the route means. No ele tag on either node. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Both Camp 1 nodes confirmed (same mapper, same day). The chosen lower node reads 5504 m, 4 m inside the listed minimum of 5500 m; grid error alone could put it outside. The owner still has to choose between the two sites.",
+        "note": "Two camp sites are mapped: \"Camp 1\" (this proposal, terrain about 5504 m, near Naike Col, 1 m from the mapped climbing line) and \"Camp 1 upper\" (alternate, terrain about 5767 m, 21 m from the line). Both lie inside the listed range 5500-5900 m; the listed typical 5700 m is closer to the upper site. I have taken the node named plainly \"Camp 1\"; the owner should choose which site the route means. No ele tag on either node. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Both Camp 1 nodes confirmed (same mapper, same day). The chosen lower node reads 5504 m, 4 m inside the listed minimum of 5500 m; grid error alone could put it outside. The owner still has to choose between the two sites. Decided on 2026-12-30: the route means this lower site, listed at 5,500 m.",
         "uncertaintyM": 150
       }
     },
@@ -76,17 +76,17 @@
       "id": "c2",
       "name": "Camp 2",
       "kind": "camp",
-      "lat": 28.576919,
-      "lon": 84.557456,
+      "lat": 28.578107,
+      "lon": 84.558026,
       "altM": {
         "min": 6250,
         "max": 6400,
-        "typical": 6300
+        "typical": 6250
       },
       "positionVerified": false,
       "positionDerived": {
-        "method": "Point on OSM way/1221352571 (highway=alpine_tour, the mapped climbing line from base camp to the summit; walked uphill, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 6300 m. Uncertainty is half the along-line length (356 m) of the continuous stretch around that point whose terrain lies inside the listed range 6250-6400 m; stretch ends [[28.578081, 84.558014], [28.575613, 84.555856]].",
-        "uncertaintyM": 220,
+        "method": "Point on OSM way/1221352571 (walked uphill, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 6250 m (tools/derive_positions.mjs). Uncertainty is the distance along the line to the far end of the continuous stretch around that point (360 m long) whose terrain lies inside the listed range 6250-6400 m; stretch ends [[28.578107,84.558026],[28.575607,84.555844]].",
+        "uncertaintyM": 360,
         "uncertaintyKind": "along the mapped line only; sideways error is not known",
         "basis": "OpenStreetMap way/1221352571 (highway=alpine_tour, note=For a description of the climb, see https://thecloudocean.com/2024/04/02/manaslureport/#day-by-day-climbing-schedule-and-route. Fixed ropes, jumar and rappel techniques: clearly beyond what can be expressed in sac_scale, trail_visibility=no; version 4, 2026-01-15T12:15:17Z). A mapped line, not a mapped camp.",
         "osmId": "way/1221352571",
@@ -94,7 +94,7 @@
         "osmTimestamp": "2026-01-15T12:15:17Z",
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
-        "note": "Derived, not sourced: Camp 2 is not mapped (the mapper added Camp 1, Camp 1 upper, Camp 3 and Camp4 only). The height fits by construction, so it is no check. The line itself has trail_visibility=no and is drawn with nodes 150-250 m apart, so its own sideways error on the icefall section is likely 100 m or more, on top of the along-line figure. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as derived: way/1221352571 is tagged highway=alpine_tour and its note tag describes the climb, and it runs from the base camp node to the summit node past the mapped camps. Uncertainty raised from 178 to 220 m (distance along the line to the far end of the in-range stretch)."
+        "note": "Derived, not sourced: Camp 2 is not mapped (the mapper added Camp 1, Camp 1 upper, Camp 3 and Camp4 only). The height fits by construction, so it is no check. The line itself has trail_visibility=no and is drawn with nodes 150-250 m apart, so its own sideways error on the icefall section is likely 100 m or more, on top of the along-line figure. Worked out again on 2026-12-30, when the listed typical altitude went from 6300 m to 6250 m: the point was at 28.576919, 84.557456 before. The tool gives the earlier points again to within 5 m. The new point has not been checked by a second reader; the line and its tags were (see the camp-positions research notes)."
       }
     },
     {
@@ -385,9 +385,10 @@
     "calculation: summitDay.hoursRoundTrip is the sum of the sourced C4-summit ascent (4-8 h) and descent to C4 (2-4 h); it is not a quoted figure",
     "fixed-rope: fixed lines are stated from Camp 1 upward on steeper and crevassed sections. Above Camp 4 the 2026 season-start report says the rope team fixes to the summit (a statement of practice; in 2026 the ropes were later buried). Below Camp 1 the sources conflict, so bc-to-c1 stays null",
     "season-2026: read at source. A record 493 to 500 foreign permits and over 1,000 people on the mountain. Four deaths: one at Base Camp (week of 7-13 September), one near 6,000 m from altitude illness (16 September), two in a slab avalanche that buried a tent at Camp 3 (20 September). An avalanche below Camp 4 buried fixed rope on 16 September. Only the rope-fixing party summited (17 September); outfitters cancelled on 22 September ahead of a cyclone. Whether the fatal slab was serac-triggered is not established. These deaths are not yet in the Himalayan Database, which ends at spring 2026",
-    "c2 typical altitude (6,300 m) is a placeholder within the confirmed 6,250-6,400 m range; c1 typical 5,700 m is a sourced figure",
+    "c2 typical altitude (6,250 m) is the guide’s figure, the low end of the confirmed 6,250-6,400 m range; c1 typical 5,500 m is the guide’s figure for the lower of the two mapped sites",
     "statistics: Himalayan Database totals through spring 2026 are 3,927 ascents (2,124 member, 1,803 hired) and 90 deaths (72 member, 18 hired) from 824 expeditions; by season, deaths are 46 in spring, 42 in autumn and 2 in winter (season sums computed for this dataset). Autumn 2023, 2024 and 2025 recorded no deaths",
     "route-name: the same line is called the Northeast Ridge by ExplorersWeb (2026) and Alan Arnette, and the north-east face by ExplorersWeb's guide and Wikipedia",
+    "camp-heights-2026-12-30: Camp 1 is the lower mapped site: 5,500-5,700 m, typical 5,500 m (was 5,500-5,900, typical 5,700; now from https://explorersweb.com/manaslu-a-climbers-guide/; the upper end is from https://www.alanarnette.com/alans-climbs/manaslu/). Camp 2 typical 6,250 m (was 6,300, on no page; now from the same guide), and its point on the mapped line was worked out again. Camp 4 stays 7,400-7,500 m, typical 7,450 m.",
     "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/565159949). Everything was read on 30 December 2026. OpenStreetMap: node/565159949, 28.5499829, 84.5597284. Wikipedia’s article: 28°32′58″N 84°33′43″E, 224 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°33′00″N 84°33′35″E, 2 m from OpenStreetMap’s point and 226 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. OpenStreetMap and the list are within 60 m and the terrain does not speak against them, so the position is marked verified; they may not be independent, and neither is a survey. In the terrain file the page loads (hma/manaslu.json) the ground reads 8,032 m at OpenStreetMap’s point and 7,821 m at Wikipedia’s; the highest ground within 1 km reads 8,037 m, 92 m from the first and 300 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 32 m from the marker, and say nothing about the summit."
   ],
   "verification": {
@@ -398,7 +399,6 @@
     "stillUnverified": [
       "Summit lat/lon (peaks.json and the summit waypoint): 8000ers.com (28.5500, 84.5608) and Wikipedia (28.5494, 84.5619) disagree with each other by 125 m, with the current value by 116 m and 221 m, and with the GLO-30 high point by 187 m and 312 m; no change proposed, coordsVerified stays false",
       "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] All camp and base-camp lat/lon: no fetched page gives coordinates for any camp",
-      "Camp 1 maximum 5,900 m and Camp 2 typical 6,300 m: the operator pages they came from are outside the allowed hosts",
       "Operator leg-time ranges (C1-C2 4-6 h, C2-C3 3-4 h, C3-C4 4-7 h, C4-summit 4-8 h, descent 2-4 h): Highland Expeditions and Project Himalaya pages not reachable; checked only against one climber's 2013 times",
       "Descent times for legs below Camp 4 (only 'another 6 hours' Camp 4 to Camp 1 and 1.5 h Camp 1 to Base Camp, from one account)",
       "summitDay.turnaround: no fetched page states a turnaround time for Manaslu",

@@ -1,6 +1,6 @@
 // A camp with no height given (altM null), on every tab. The route file is changed on its way to the page:
 // Camps 1 and 2 of Everest lose their heights. No file in data/ is touched and nothing here is a claim about them.
-import { check, open, boot, goView, settle, strayValues, words, liveTab, hazardTable, shot, run, APP, VIEWS } from './lib.js';
+import { check, open, boot, goView, settle, strayValues, words, liveTab, hazardTable, shot, run, VIEWS } from './lib.js';
 import fs from 'node:fs';
 
 const show = async (page, sel) => { await page.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'start', behavior: 'instant' }), sel); await settle(page, 400); };
@@ -8,14 +8,6 @@ const show = async (page, sel) => { await page.evaluate((q) => document.querySel
 run('no height given', async (browser) => {
   const file = JSON.parse(fs.readFileSync(new URL('../../data/routes/everest-south-col.json', import.meta.url), 'utf8'));
   for (const w of file.waypoints) if (w.id === 'c1' || w.id === 'c2') w.altM = null;
-  // core/routes.js learns altM null in a change of its own; until the page has it there is nothing to look at.
-  {
-    const { page } = await open(browser);
-    await page.goto(APP);
-    const errors = await page.evaluate(async ([url, r]) => (await import(url)).validateRoute(r), [new URL('core/routes.js', APP).href, file]);
-    await page.context().close();
-    if (errors.length) { console.log('SKIP  waits for core/routes.js to accept a waypoint without a height'); return; }
-  }
   const bare = async (opts) => {
     const it = await open(browser, opts);
     await it.page.route('**/data/routes/everest-south-col.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(file) }));
