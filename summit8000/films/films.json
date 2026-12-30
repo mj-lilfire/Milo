@@ -106,6 +106,7 @@
   "when": "2025-10-12T06:55",
   "camps": [
    "c1",
+   "c2",
    "c3",
    "c4"
   ],
@@ -116,8 +117,8 @@
   "light": "A low, warm morning sun, 10 to 14 degrees high. It stands to the left of the camera at the title and moves right round to the side, so every ridge throws a long blue shadow across the glacier and the northeast face.",
   "cloud": "A thick sea of cloud in the valleys to about 4,000 m, lit from the side; blue haze between the far ranges, deeper with distance. No summit plume: a westerly wind would blow it straight at the camera and across the upper route. Nothing on the northeast face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Route: OpenStreetMap contributors. Approximate. Not for navigation.",
-   "Approximate route.\nNot for navigation."
+   "Solid: from OpenStreetMap. Not for navigation.",
+   "Solid: from OpenStreetMap.\nNot for navigation."
   ],
   "keys": [
    {
@@ -218,6 +219,7 @@
   },
   "heights": {
    "c1": 5500,
+   "c2": 6250,
    "c3": 6800,
    "c4": 7500
   },
@@ -232,7 +234,11 @@
     "lon": 84.56658,
     "source": "https://en.wikipedia.org/wiki/Ngadi_Chuli gives 28 30 12 N, 84 34 07 E, 7,871 m; placed on the top of our ground beside it"
    }
-  ]
+  ],
+  "one_more": true,
+  "side": {
+   "c2": -1
+  }
  },
  "broad-peak": {
   "peak": "broad-peak",
@@ -1585,8 +1591,8 @@
   "light": "Sunrise from the east-northeast. The Northeast Ridge catches fire first, then the light spills down the North Ridge as the camera turns toward it; the Great Couloir stays blue.",
   "cloud": "A short, thin summit plume from a westerly wind, blowing toward 110 degrees, no longer than about 500 m: a longer one would run across the left half of the title, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Route: OpenStreetMap. A 118 m gap is left open. Not for navigation.",
-   "A 118 m gap in the map\nis left open.\nNot for navigation."
+   "Solid: from OpenStreetMap. A 118 m gap is left open. Not for navigation.",
+   "Solid: from OpenStreetMap.\nA 118 m gap is left open.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1842,7 +1848,11 @@
    ],
    "m": 8839,
    "why": "already rendered or accepted: do not move"
-  }
+  },
+  "note_next_redraw": [
+   "Solid: from OpenStreetMap. Not for navigation.",
+   "Solid: from OpenStreetMap.\nNot for navigation."
+  ]
  },
  "gasherbrum-ii-b": {
   "peak": "gasherbrum-ii",

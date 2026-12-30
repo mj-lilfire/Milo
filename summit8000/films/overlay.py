@@ -236,7 +236,7 @@ class Overlay:
                 c["alt"] = r["heights"][c["id"]]
                 if c["estimated"] and c["alt"] and self.pieces: L = np.concatenate([p for p, _ in self.pieces]); up = np.flatnonzero(L[:, 2] * 1000 >= c["alt"]); c["p"] = L[up[0]].copy() if len(up) else c["p"]     # an estimated camp sits where the line reaches that height
         if r and r.get("approximate"): q, self.total = approximate(r["id"], self.ter, self.total); self.pieces = self.pieces + q; self.sure = approximate.sure
-        self.u = min(self.W, self.H) / 1080.0; self.side = {}; self.drawn = []
+        self.u = min(self.W, self.H) / 1080.0; self.side = dict((plan.get("route") or {}).get("side", {})); self.drawn = []          # "side": -1 asks for a camp's label on the left
         if r and r.get("hidden") and not any(k["kind"] == "faint" and k["text"].replace("\n", " ") == FAINT for k in plan.get("captions", [])): raise ValueError(f"a plan that shows hidden parts needs a caption of kind 'faint' saying '{FAINT}'")
 
     def frame(self, i):
@@ -429,7 +429,7 @@ class Overlay:
         if cand: az, el, _ = horizon(c, self.ter, 400); hx, hy = direction_to_pixel(c, az, el); q = np.argsort(hx); hx, hy = hx[q] * S, hy[q] * S
         f1, f2 = font(33 * self.u * S, 700, 100), font(30 * self.u * S, 500, 100); m = 10 * self.u * S
 
-        for s, cp, x, y in cand[-max(1, min(MAX_LABELS["wide" if self.W > self.H else "tall"], r.get("max_labels", 9)) - len(self.held) + self.extra):][::-1]:   # newest first: it wins the space
+        for s, cp, x, y in cand[-max(1, min(MAX_LABELS["wide" if self.W > self.H else "tall"] + (r.get("one_more", 0) if self.W > self.H else 0), r.get("max_labels", 9)) - len(self.held) + self.extra):][::-1]:   # newest first: it wins the space
             alt = f"{cp['alt']:,.0f} m" if cp["alt"] and (cp["id"] == "summit" or s <= self.mapped + 1e-6) else ""     # beside a dashed line: name only
             if cp.get("say"): alt = cp["say"]                       # a described camp on our own dashed line: "about", and a hollow ring
             elif cp["estimated"]: alt = (alt + "  estimated").strip()

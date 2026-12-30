@@ -297,6 +297,13 @@ def test_summits_come_from_the_shared_field():
     for n, q in films.FILMS.items():
         s = P[q["peak"]]["summit"]; assert (films.node(q["route"]) == (s["lat"], s["lon"])) == (s["kind"] != "earlier-point"), n
 
+def test_manaslu_shows_every_camp():
+    """five labels in the wide view, each camp beside its own mark: no label sits above that of a higher camp"""
+    import json, make_camera as m
+    c, _ = m.build(json.load(open("shots/manaslu.json", encoding="utf-8")), "16x9"); v = o.Overlay(dict(c, width=960, height=540), json.load(open("shots/manaslu-16x9-plan.json", encoding="utf-8")))
+    for T in np.arange(22, 32.6, .75):
+        v.frame(int(T * 24)); d = dict(v.drawn); assert {"c1", "c2", "c3", "c4", "summit"} <= set(d), (T, list(d)); y = [d[k][1] for k in ("c4", "c3", "c2", "c1")]; assert y == sorted(y), (T, y)
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):
