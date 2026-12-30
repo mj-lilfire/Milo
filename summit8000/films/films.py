@@ -27,11 +27,15 @@ MAP_TAGS = {  # what the map itself says about each solid line, from our copies 
  "annapurna-north-face": "source=Strava Heatmap, no name and no climbing tag. That it is the north face route is our inference"}
 
 def node(route):
-    """the mapped OpenStreetMap summit. Never use lat/lon in data/peaks.json for this: it is only the centre of the ground tiles, up to 405 m away"""
+    """the summit marker: `summit` in data/peaks.json. Never lat/lon there, which is only the centre of the ground tiles, up to 405 m away.
+    Where that field says the summit is disputed (Broad Peak, on hold), the mapped OpenStreetMap point stays until it is settled."""
+    P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]
     for f in glob.glob(os.path.join(o.CAMPS, "*.json")):
         d = json.load(open(f, encoding="utf-8"))["routes"].get(route)
-        if d: w = next(w for w in d["waypoints"] if w["id"] == "summit")["proposal"]; return w["lat"], w["lon"]
-    raise SystemExit(f"{route}: no mapped summit")
+        if not d: continue
+        w = next(w for w in d["waypoints"] if w["id"] == "summit")["proposal"]; s = next((p.get("summit") for p in P if p["id"] == d.get("peakId")), None)
+        return (s["lat"], s["lon"]) if s and s["kind"] != "earlier-point" else (w["lat"], w["lon"])
+    raise SystemExit(f"{route}: no summit")
 
 def make(i):
     q = FILMS[i]; name = q["title"]; P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]; p = next(z for z in P if z["id"] == q["peak"]); ter = o.Terrain(q["peak"])
