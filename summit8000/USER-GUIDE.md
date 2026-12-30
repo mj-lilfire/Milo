@@ -15,7 +15,7 @@ They are designed to join into one window, with the web tool's panels floating o
 
 ### Start it (on the PC)
 
-1. Open the `Milo` folder you cloned from GitHub and make sure it is up to date (`git pull` on branch `claude/stoic-johnson-s018me`).
+1. Open the `C:\Milo` folder and make sure it is up to date (`git pull` on branch `claude/stoic-johnson-s018me`).
 2. In that folder, open a terminal and run: `python -m http.server 8000`
 3. In Chrome or Edge, go to: `http://localhost:8000/summit8000/`
 
@@ -69,7 +69,7 @@ This runs only on the PC. The built levels, textures and renders are on that mac
 
 ### Fly around a peak
 
-1. On the PC, open the folder `Milo\summit8000\unreal`.
+1. On the PC, open the folder `C:\Milo\summit8000\unreal`.
 2. Double-click **`Fly.bat`** to open Everest. To open another peak, run it from a terminal with the level name, for example `Fly.bat K2`.
 
 Level names: `Everest` (includes Lhotse and Nuptse), `K2`, `Kangchenjunga`, `Makalu`, `ChoOyu`, `Dhaulagiri`, `Manaslu`, `NangaParbat`, `AnnapurnaI`, `GasherbrumI`, `BroadPeak`, `GasherbrumIi`, `Shishapangma`.
@@ -89,11 +89,15 @@ The PC session reports that the fly camera starts correctly but **nobody has flo
 
 ### Look at the finished stills
 
-The rendered images are in `Milo\summit8000\unreal\Renders\`, in folders named `v001`, `v002` and so on. Open the highest number. Each folder has a `manifest.json` listing the data credits.
+Open `C:\Milo\summit8000\unreal\Renders\review`. It holds the latest still of every peak as full-size images.
+
+In `C:\Milo\summit8000\unreal\Renders` itself there are four overview sheets: `all_peaks_hero.jpg`, `all_peaks_wide.jpg`, `all_peaks_second.jpg` and `everest_sheet.jpg`.
+
+The numbered folders (`v101` to `v114` and earlier) each hold one peak's render run, with a `manifest.json` listing the data credits. The highest number is only the most recent peak, not the best set.
 
 ### Open the project in the Unreal Editor
 
-Double-click `Milo\summit8000\unreal\Summit8000.uproject`. The levels are under **Content → Maps**. Use this only if you want to look around the editor; `Fly.bat` is the simpler way to view.
+Double-click `C:\Milo\summit8000\unreal\Summit8000.uproject`. The levels are under **Content → Maps**. Use this only if you want to look around the editor; `Fly.bat` is the simpler way to view.
 
 ### What is real and what is not in the viewer
 
