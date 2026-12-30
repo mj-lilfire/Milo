@@ -1,0 +1,175 @@
+{
+ "k2-clear": {
+  "peak": "k2",
+  "route": "k2-abruzzi",
+  "title": "K2",
+  "label": "K2",
+  "approx": true,
+  "tone": "day",
+  "when": "2025-07-20T07:40",
+  "still": 17,
+  "camps": [
+   "c1",
+   "c2"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "light": "Clear, crisp morning. Hard side light from the right, deep blue sky.",
+  "cloud": "None on the mountain. A few low scraps in far valleys only, below 5,000 m.",
+  "note": [
+   "The open map ends near Camp 1. Above Camp 3: least certain. Not for navigation.",
+   "Above Camp 3: least certain.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 210,
+    "km": 14.6,
+    "alt": 7900,
+    "fov": [
+     27,
+     15.5
+    ]
+   },
+   {
+    "t": 6.8,
+    "b": 207.5,
+    "km": 14.6,
+    "alt": 8000,
+    "fov": [
+     27,
+     15.5
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 196,
+    "km": 15.9,
+    "alt": 9150,
+    "fov": [
+     39,
+     19.4
+    ],
+    "at": [
+     [
+      0.4,
+      0.12
+     ],
+     [
+      0.31,
+      0.39
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 191.5,
+    "km": 15.9,
+    "alt": 9250,
+    "fov": [
+     38.5,
+     19.4
+    ],
+    "at": [
+     [
+      0.4,
+      0.12
+     ],
+     [
+      0.31,
+      0.39
+     ]
+    ]
+   }
+  ]
+ },
+ "manaslu": {
+  "peak": "manaslu",
+  "route": "manaslu-ne-face",
+  "title": "MANASLU",
+  "label": "Manaslu",
+  "approx": false,
+  "tone": "day",
+  "when": "2025-09-25T07:20",
+  "still": 17,
+  "camps": [
+   "c1",
+   "c3",
+   "c4"
+  ],
+  "draw": [
+   10.9,
+   5.4
+  ],
+  "light": "Early morning, low warm sun from the east on the whole northeast face.",
+  "cloud": "Layered valley mist below 4,500 m and one long thin band across the lower face, clear of the route by 10 s.",
+  "note": [
+   "Route: OpenStreetMap contributors. Approximate. Not for navigation.",
+   "Approximate route.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 70,
+    "km": 16.2,
+    "alt": 6700,
+    "fov": [
+     27,
+     16
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 68.5,
+    "km": 16.0,
+    "alt": 6800,
+    "fov": [
+     27,
+     16
+    ]
+   },
+   {
+    "t": 17,
+    "b": 55,
+    "km": 15.8,
+    "alt": 8600,
+    "fov": [
+     40,
+     22.5
+    ],
+    "at": [
+     [
+      0.36,
+      0.17
+     ],
+     [
+      0.27,
+      0.345
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 52.5,
+    "km": 15.6,
+    "alt": 8700,
+    "fov": [
+     39,
+     22.5
+    ],
+    "at": [
+     [
+      0.36,
+      0.17
+     ],
+     [
+      0.27,
+      0.345
+     ]
+    ]
+   }
+  ]
+ }
+}

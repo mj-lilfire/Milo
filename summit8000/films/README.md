@@ -27,6 +27,16 @@ K2's sun (113 degrees, 27 high) stands for about 08:05 Pakistan time on 25 Septe
 
 **Cloud matters for K2:** the bank has to sink below 5,100 m before the line starts at 15 s, or it hides the route.
 
+## The series: one film per mountain
+
+`films.json` holds one short description per film; `films.py ID` writes the shot and both overlay plans from it. `scout.py PEAK ROUTE` measures several hundred camera positions and lists the best. `test_still_seconds` in each shot names the frame to render first.
+
+### Dashed lines
+
+Solid is always a mapped OpenStreetMap line. Dashed is our approximation, from `approx/`, and the overlay writes "Approximate, not mapped" beside it by itself. Wider gaps mean least certain. `approx/ROUTE.anchors.json` records why each section goes where it does, its sources, and how sure it is; `approx.py` joins the anchors over the ground and stops if an anchor's height disagrees with its description by more than 150 m. `cols.py` finds passes exactly. No published map or drawing is traced. **These files must not be copied to `data/routes` or the app.** Camp heights are not printed beside a dashed line.
+
+Breaks in any line shorter than 160 m are closed: they are bumps in the ground, and would make a mapped line look dashed.
+
 ## Sunrise film and `sun.py`
 
 `sun.py PEAK DATE FROM TO` gives the real sun direction for each five minutes and how much of the visible ground it reaches at each height. `shots/k2-sunrise` (17 s, no route) uses 25 September, 05:46 to 06:02 at K2: the upper mountain is lit and the valley is still in shadow. The camera file carries the sun for every frame; if Unreal cannot animate it, use `sun_if_fixed`. Midsummer does not work from the south, because the sun rises too far north.

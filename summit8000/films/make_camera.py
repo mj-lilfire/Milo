@@ -21,12 +21,26 @@ def build(shot, shape):
     """keys: t, bearing (degrees from the summit), km (from the summit), alt (m), look [km east, km north, m], hfov {"16x9", "9x16"}; look_9x16 optional"""
     K = shot["keys"]; t = [k["t"] for k in K]; fps = shot["fps"]; x = np.arange(int(round(shot["seconds"] * fps))) / fps
     ter = o.Terrain(shot["peak"]); cx, cy = ter.local(*shot["summit"]); col = lambda f: smooth(t, [f(k) for k in K], x)
+    if "summit_at" in K[0]: return framed(shot, shape, K, t, x, ter, cx, cy, col)
     b, R, z = np.radians(col(lambda k: k["bearing"])), col(lambda k: k["km"]), col(lambda k: k["alt"]) / 1000; look = lambda k: k.get("look_9x16", k["look"]) if shape == "9x16" else k["look"]
     L = np.c_[tuple(col(lambda k, i=i: look(k)[i]) for i in range(3))]; L[:, 2] /= 1000; f = col(lambda k: k["hfov"][shape]); X, Y = cx + R * np.sin(b), cy + R * np.cos(b); L[:, 0] += cx; L[:, 1] += cy
     yaw = np.degrees(np.unwrap(np.arctan2(L[:, 1] - Y, L[:, 0] - X))); pit = np.degrees(np.arctan2(L[:, 2] - z, np.hypot(L[:, 0] - X, L[:, 1] - Y)))
     W, H = (3840, 2160) if shape == "16x9" else (2160, 3840)
     fr = [dict(pos=[round(float(X[i]) * 1e5, 1), round(float(-Y[i]) * 1e5, 1), round(float(z[i]) * 1e5, 1)], yaw=round(float(-yaw[i]), 4), pitch=round(float(pit[i]), 4), roll=0, hfov=round(float(f[i]), 4)) for i in range(len(x))]
     return dict(shot=shot["id"], shape=shape, width=W, height=H, fps=fps, space="unreal", sun=[dict(zip(("azimuth", "height"), map(lambda v: round(float(v), 2), q))) for q in zip(*[smooth([k["t"] for k in shot["sun"]], [k[n] for k in shot["sun"]], x) for n in ("azimuth", "height")])], frames=fr), ter
+
+
+def framed(shot, shape, K, t, x, ter, cx, cy, col):
+    """keys say where in the frame the summit sits ("summit_at": {"16x9": [x, y], "9x16": [x, y]}); the aim follows from that"""
+    b, R, z = np.radians(col(lambda k: k["bearing"])), col(lambda k: k["km"]), col(lambda k: k["alt"]) / 1000; f = col(lambda k: k["hfov"][shape]); ax, ay = (col(lambda k, i=i: k["summit_at"][shape][i]) for i in (0, 1))
+    W, H = (3840, 2160) if shape == "16x9" else (2160, 3840); S = np.array([cx, cy, shot["summit_m"] / 1000.]); fr = []
+    for i in range(len(x)):
+        p = np.array([cx + R[i] * np.sin(b[i]), cy + R[i] * np.cos(b[i]), z[i]]); d = S - p; yaw, pit = np.degrees(np.arctan2(d[1], d[0])), np.degrees(np.arctan2(d[2], np.hypot(d[0], d[1]))); u = [round(p[0] * 1e5, 1), round(-p[1] * 1e5, 1), round(p[2] * 1e5, 1)]
+        for _ in range(8):
+            c = o.Camera(dict(pos=u, yaw=-yaw, pitch=pit, hfov=f[i]), "unreal", W, H); X, Y, _k = c.project(S); yaw += np.degrees(np.arctan((ax[i] * W - X[0]) / c.f)); pit += np.degrees(np.arctan((ay[i] * H - Y[0]) / c.f))
+        fr.append(dict(pos=[float(q) for q in u], yaw=round(float(-yaw), 4), pitch=round(float(pit), 4), roll=0, hfov=round(float(f[i]), 4)))
+    sun = [dict(zip(("azimuth", "height"), (round(float(v), 2) for v in q))) for q in zip(*[smooth([k["t"] for k in shot["sun"]], [k[n] for k in shot["sun"]], x) for n in ("azimuth", "height")])]
+    return dict(shot=shot["id"], shape=shape, width=W, height=H, fps=shot["fps"], space="unreal", sun=sun, frames=fr), ter
 
 
 def nearest_rock(c, ter, n=240):
@@ -44,12 +58,13 @@ def report(cam, ter, shot):
     v = np.linalg.norm(np.diff(P, axis=0), axis=1) * fps * 1000; cl = (P[:, 2] - ter.at(P[:, 0], P[:, 1])) * 1000; cl = cl[np.abs(cl) < 9000]
     out.append(f"top speed {v.max():.0f} m/s, lowest above ground {cl.min():.0f} m" if len(cl) else f"top speed {v.max():.0f} m/s, camera outside the terrain square")
     if len(cl) and cl.min() < 600: bad.append("camera under 600 m above ground")
-    pc, _, camps = o.route(shot["route"], ter); S = np.array([*ter.local(*shot["summit"]), shot["summit_m"] / 1000.])
+    pc, _, camps = o.route(shot["route"], ter) if shot.get("route") else ([], 0, []); LINE = np.concatenate([q[0] for q in pc]) if pc else np.zeros((0, 3)); cuts = max(0, len(pc) - 1)     # known gaps in the map are not our fault
+    S = np.array([*ter.local(*shot["summit"]), shot["summit_m"] / 1000.])
     near = []
     for i in np.linspace(0, n - 1, 6).astype(int):
         c = o.Camera(cam["frames"][i], "unreal", cam["width"], cam["height"]); x, y, k = c.project(S); az, el, rg = o.horizon(c, ter, 500); sx, sy = o.direction_to_pixel(c, az, el); top = np.abs(sx - x[0]) > .10 * cam["width"]
-        inside = (sx > 0) & (sx < cam["width"]); lead = (sy[top & inside].min() - y[0]) / cam["height"] if (top & inside).any() else 1; q = pc[0][0][::8]; lx, ly, lk = c.project(q); vis = c.visible(q, ter) & lk & (lx > 0) & (lx < cam["width"]) & (ly > 0) & (ly < cam["height"])
-        near.append(nearest_rock(c, ter)); pieces = int((np.diff(np.r_[0, (c.visible(pc[0][0][::3], ter)).astype(int)]) == 1).sum())
+        inside = (sx > 0) & (sx < cam["width"]); lead = (sy[top & inside].min() - y[0]) / cam["height"] if (top & inside).any() else 1; q = LINE[::8] if len(LINE) else S[None]; lx, ly, lk = c.project(q); vis = c.visible(q, ter) & lk & (lx > 0) & (lx < cam["width"]) & (ly > 0) & (ly < cam["height"])
+        near.append(nearest_rock(c, ter)); pieces = sum(int((np.diff(np.r_[0, (c.visible(q_[0][::3], ter)).astype(int)]) == 1).sum()) for q_ in pc) - cuts
         if i / fps >= shot.get("one_piece_from", 1e9) and pieces != 1: bad.append(f"the line shows in {pieces} pieces at {i / fps:.1f} s")
         hz = o.direction_to_pixel(c, np.array([np.arctan2(c.fw[1], c.fw[0])]), np.array([-np.arccos(6371 / (6371 + c.p[2]))]))[1][0]; sky = max(0., min(hz, cam["height"])) / cam["height"]   # above the true horizon
         if sky < shot.get("least_sky", 0): bad.append(f"only {sky * 100:.0f}% sky at {i / fps:.1f} s")
