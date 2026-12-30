@@ -92,6 +92,11 @@ float brg = degrees(atan2(q.x, -q.y));
 float w1 = Texture3DSampleLevel(Shape, ShapeSampler, float3(p.xy / 9000.0, 0.13), 0).r;
 float w2 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(3300.0, 2600.0, 1500.0) + 0.23, 0).r;
 float w3 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(1100.0, 900.0, 520.0) + 0.61, 0).r;
+// Far off, the billows grow larger and less even, with gaps between them
+float far = smoothstep(7.0, 18.0, dk);
+float b1 = Texture3DSampleLevel(Shape, ShapeSampler, float3(p.xy / 23000.0, 0.45), 0).r;
+float b2 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(8200.0, 6100.0, 2600.0) + 0.37, 0).r;
+w2 = lerp(w2, b2 * 0.70 + w2 * 0.30, far);
 float de = Texture3DSampleLevel(Erosion, ErosionSampler, p / 540.0, 0).r * 0.65 + Texture3DSampleLevel(Erosion, ErosionSampler, p / 190.0 + 0.4, 0).r * 0.35;
 for (int i = 0; i < NB; i++) {
   float4 A = BA[i]; float4 B = BB[i];
@@ -104,7 +109,7 @@ for (int i = 0; i < NB; i++) {
   float tp = saturate(0.38 + 0.80 * (w1 * 0.38 + w2 * 0.44 + w3 * 0.18)) * lerp(0.6, 1.0, at);
   float bt = 0.22 * saturate(1.1 - w2 - 0.4 * w3);
   float pr = smoothstep(bt, bt + 0.14, m) * (1.0 - smoothstep(tp * 0.72, tp, m));
-  float bd = saturate(((w1 * 0.30 + w2 * 0.42 + w3 * 0.28) + B.z * at * 1.05 - 0.80) / 0.42) * pr;
+  float bd = saturate(((w1 * 0.30 + w2 * 0.42 + w3 * 0.28) + (B.z + far * (b1 - 0.52) * 0.70) * at * 1.05 - 0.80) / 0.42) * pr;
   float rg = B.w < 0.3 ? 0.0 : 0.07 + 0.55 * (1.0 - smoothstep(0.0, 0.6, bd));     // thin cloud is torn, thick cloud keeps a little texture; mist stays smooth
   bd = saturate((bd - de * rg) / (1.0 - rg + 1e-3));
   deck += Density * B.w * bd * bd * (3.0 - 2.0 * bd) * lerp(0.70, 1.30, w2);
@@ -112,20 +117,22 @@ for (int i = 0; i < NB; i++) {
 """
 
 PLUME_HLSL = r"""
-{ // Wind-blown snow off the summit: a ragged banner that widens and thins downwind
+{ // Wind-blown snow off the summit: a ragged banner that widens and thins downwind.
+  // Only sines, so Tools/plume_matte.py can work out exactly where it is and let it pass in front of a film's title.
   float3 r = float3(q.x * %(c).5f + q.y * %(s).5f, q.y * %(c).5f - q.x * %(s).5f, WorldPos.z / 100.0 - %(z).1f);      // x runs downwind
-  r.x -= 10.0;
   if (r.x > -40.0 && r.x < %(len).1f) {
-    float x = max(r.x, 0.0);
-    float3 d = float3((r.x - 18.0 * T) / 1500.0, r.y / 420.0, r.z / 420.0);
-    float a1 = Texture3DSampleLevel(Shape, ShapeSampler, float3(x / 2600.0, 0.21, 0.63), 0).r - 0.5;
-    float a2 = Texture3DSampleLevel(Shape, ShapeSampler, float3(x / 1900.0, 0.77, 0.18), 0).r - 0.5;
-    float rad = 55.0 + 0.17 * x;
-    float2 o = float2(r.y - 0.30 * x * a1, r.z + 8.0 - 0.05 * x - 0.34 * x * a2);
-    float body = exp(-1.7 * dot(o, o) / (rad * rad)) * smoothstep(-40.0, 40.0, r.x) * exp(-x / (%(len).1f * 0.36)) * smoothstep(1.0, 0.75, x / %(len).1f);
-    float n1 = Texture3DSampleLevel(Shape, ShapeSampler, d, 0).r;
-    float n2 = Texture3DSampleLevel(Erosion, ErosionSampler, float3(r.x / 420.0, r.y / 130.0, r.z / 130.0), 0).r;
-    deck += %(k).5f * saturate(body * 1.5 - 0.55 * n2 * (1.0 - body)) * smoothstep(0.25, 0.75, n1 + 0.45 * body);
+    float x = max(r.x, 0.0), u = r.x - 14.0 * T;
+    float a1 = 0.22 * sin(u / 520.0 + 1.3) + 0.13 * sin(u / 210.0 + 4.1);
+    float a2 = 0.20 * sin(u / 640.0 + 2.2) + 0.14 * sin(u / 260.0 + 0.4);
+    float rad = 50.0 + 0.15 * x;
+    float2 o = float2(r.y - 0.22 * x * a1, r.z + 8.0 - 0.05 * x - 0.18 * x * a2);
+    float body = exp(-1.7 * dot(o, o) / (rad * rad));
+    float3 g = float3(u / 240.0, r.y / 90.0, r.z / 80.0);
+    g += 0.9 * sin(g.yzx * 1.7 + float3(0.0, 1.3, 2.1));
+    g += 0.6 * sin(g.zxy * 2.9 + float3(0.7, 0.2, 3.3));
+    float n1 = 0.5 + 0.25 * (sin(g.x) + sin(g.y + 0.7 * g.z));
+    float d = saturate(body * 1.45 - 0.85 * n1 * (1.0 - 0.6 * body)) * (50.0 / rad);
+    deck += %(k).5f * d * smoothstep(-40.0, 40.0, r.x) * exp(-x / (%(len).1f * 0.36)) * smoothstep(1.0, 0.75, x / %(len).1f);
   }
 }
 """
@@ -144,7 +151,7 @@ def plume_hlsl():
     import s8k_common as c
     to, length, k = plume()
     t = math.radians(to - 90.0)
-    return PLUME_HLSL % dict(c=math.cos(t), s=math.sin(t), z=c.summit_km()[2], len=length, k=0.010 * k)
+    return PLUME_HLSL % dict(c=math.cos(t), s=math.sin(t), z=c.summit_km()[2], len=length, k=0.030 * k)
 
 
 

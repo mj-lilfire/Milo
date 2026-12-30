@@ -16,7 +16,15 @@ p = sys.argv[1]; os.makedirs(p + "/matte", exist_ok=True)
 def one(f): cv2.imwrite(p + "/matte/" + os.path.basename(f), ((cv2.imread(f, -1) == 65535) * 255).astype("uint8"))
 with ThreadPoolExecutor(12) as e: list(e.map(one, glob.glob(p + "/depth/*.png")))
 PY
+  # Snow blowing off the summit passes in front of the title: S8K_CLOUD_PLUME as given to the render, S8K_PLUME_AT "<summit z> <km east> <km north>".
+  if [ -n "$S8K_CLOUD_PLUME" ]; then
+    TF=${S8K_TITLE_FRAMES:-192}; [ "$TF" -gt "$N" ] && TF=$N; rm -rf "$P/pm"; mkdir -p "$P/pm"
+    for a in $(seq 0 24 $((TF-1))); do b=$((a+24)); [ $b -gt $TF ] && b=$TF; python Tools/plume_matte.py "$CAM" "$S8K_CLOUD_PLUME" $S8K_PLUME_AT "$P/pm" $a $b "$P/matte" >/dev/null & done; wait
+    [ "$(ls "$P"/pm/*.png | wc -l)" = "$TF" ] || { echo "STOPPED: snow mattes missing"; exit 1; }
+    i=0; for f in $(ls "$P"/matte/*.png | head -$TF); do mv "$P/pm/$(printf %05d $i).png" "$f"; i=$((i+1)); done; rmdir "$P/pm"; echo "snow plume in front of the title for $TF frames"
+  fi
   [ "$(ls "$P"/matte/*.png | wc -l)" = "$N" ] && MAT="--mattes $P/matte/*.png"
+  [ "$S8K_SMOOTH_SKY" = 1 ] && [ ! -f "$P/sky_smoothed.txt" ] && { python Tools/smooth_sky.py "$P" || exit 1; }
 fi
 mkdir -p "$P/titled" Renders/movies; rm -f "$P"/titled/*.png; K=12; STEP=$(( (N + K - 1) / K ))
 for k in $(seq 0 $((K-1))); do a=$((k*STEP)); b=$((a+STEP)); [ $b -gt $N ] && b=$N; [ $a -ge $N ] && continue
