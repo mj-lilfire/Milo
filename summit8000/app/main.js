@@ -6,10 +6,10 @@
 import { store, DEFAULT_LAYERS, routePatch } from './store.js';
 import { buildSampleScenario, localTimeFor } from './scenario.js';
 import { el, clear, fill, errorPanel, fmtClock, fmtDate, fmtNum, FAR_DATE_DAYS } from './ui.js';
-import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect } from './bridge.js';
+import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect, hostsReadHazardClass } from './bridge.js';
 import {
   PANEL_PARTS, sourceIdFor, isSceneDriver, toShared, createApplyShared, createScenePublisher,
-  createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear,
+  createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear, hazardInfo, createHazardRefusals,
 } from './embed.js';
 import { initReader, initLayout, bindPopover, icon } from './glass.js';
 import { observeGlassRects } from './glassRects.js';
@@ -137,12 +137,13 @@ function showViewError(def, err) {
 // The terrain view a view is given: the three.js one, loaded on first use, or in an embedded
 // page the stand-in that leaves a hole for the host's picture. No three.js is loaded there.
 let terrainViewFactory = null;
+let viewCells = null; // what the open view last said about its own hazard cells: the bridge starts after the first view
 async function ensureTerrainViewFactory() {
   if (terrainViewFactory) return;
   if (embed.embedded) {
     terrainViewFactory = (container, opts) => createEmbeddedView(container, opts, {
       store, embed, onHole: setHole,
-      onHazardCells: (cells) => publisher?.setViewCells(cells, store.get().terrain),
+      onHazardCells: (...args) => { viewCells = args; publisher?.setViewCells(args[0], store.get().terrain, args[1]); },
       onPickSource: (fn) => { pickListeners.add(fn); return () => pickListeners.delete(fn); },
     });
   } else {
@@ -416,13 +417,27 @@ function startBridge() {
     toShared,
     applyShared: createApplyShared({ dataset, selectRoute: (id, opts) => { selectRoute(id, opts).catch(reportFatal); } }),
   });
+  // What a 3D host answers to the hazard cells. Kept in the store for the views (hazardRefused).
+  const refusals = createHazardRefusals((text) => store.set({ hazardRefused: text }));
+  const hosts = () => bridge.peers().filter((p) => p.role !== 'ui' && p.role !== 'panel');
   publisher = createScenePublisher({
     store, isDriver: () => driver,
-    send: (type, payload) => bridge.send(type, payload),
+    send: (type, payload) => { if (type === 'hazardCells') refusals.sending(); return bridge.send(type, payload); },
     teamView,
     hazardCellsFor: (t, route, peak) => routeHazardCells(hazard, t, routes.routeLines(routes.routePlacement(route, peak, t))),
     loadTerrain,
   });
+  if (viewCells?.[0]) publisher.setViewCells(viewCells[0], store.get().terrain, viewCells[1]);
+
+  // Docked panels: the scene page's hazard message reaches its siblings too, and is all they know of it.
+  bridge.on('hazardCells', (p) => { if (!driver) { refusals.sending(); store.set({ hazardScene: hazardInfo(p) }); } });
+  bridge.on('error', (p, msg) => refusals.error(p, msg.source, bridge.peers().find((x) => x.source === msg.source)?.role ?? null));
+  for (const type of ['hello', 'ready', 'viewer', 'pong']) {
+    bridge.on(type, () => {
+      refusals.present(hosts().map((p) => p.source));
+      store.set({ hazardClassesShown: hostsReadHazardClass(bridge.peers()) });
+    });
+  }
 
   bridge.on('viewer', (present) => store.set({ viewerPresent: present }));
   bridge.on('pick', (p) => {

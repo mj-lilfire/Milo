@@ -213,8 +213,10 @@ html[data-layout="phone"] .sheet, html[data-layout="side"] .sheet { display: fle
 .sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; border-radius: var(--r-small); scrollbar-width: none; }
 .sheet__body::-webkit-scrollbar { display: none; }
 .sheet__body > * { flex: none; }
-.sheet__over { position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: 8px; display: flex; justify-content: flex-start; pointer-events: none; }
+.sheet__over { position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; pointer-events: none; }
 .sheet__over > * { pointer-events: auto; }
+/* The hazard layer is on and nothing is drawn: said over the map while its note is inside the sheet. */
+.hazard-say { margin: 0; padding: 6px 10px; font-size: 12.5px; line-height: 1.4; max-width: 340px; align-self: flex-end; }
 
 html[data-layout="phone"] .sheet { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(80px + var(--safe-b)); }
 html[data-layout="phone"] .sheet[data-height="half"] { height: 44vh; }

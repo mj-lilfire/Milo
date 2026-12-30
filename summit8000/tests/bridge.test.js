@@ -4,7 +4,7 @@ import {
   PROTOCOL_VERSION, MESSAGE_TYPES, SHARED_KEYS, UE_RECEIVE_GLOBAL, LIMITS, DEFAULT_MAX_BYTES, ENVELOPE_RESERVE, MAX_SEQ, MAX_SEQ_JUMP,
   createBridge, encodeMessage, decodeMessage, sanitizeStatePatch, sanitizePayload,
   createUeTransport, createBroadcastTransport, createWebSocketTransport, createMultiTransport,
-  createAutoTransport, hasUeBinding, backoffDelay, readEmbedMode, observeViewportRect,
+  createAutoTransport, hasUeBinding, backoffDelay, readEmbedMode, observeViewportRect, hostsReadHazardClass,
 } from '../app/bridge.js';
 import { createMockHost } from '../app/embed/mock-host.js';
 
@@ -1510,4 +1510,106 @@ test('a remote write that fails to apply is not recorded as applied and is tried
   timers.advance(10000);
   assert.equal(b.store.get().routeId, 'r4', 'the older failed write is not applied over the newer local one');
   a.bridge.stop(); b.bridge.stop();
+});
+
+// ---- hazard cells: status, and cells without their class for an older host -------------------
+
+test('hazardCells: status and reason are optional and additive; an unknown status is left out', () => {
+  const base = { cellSizeKm: 0.03, cells: [] };
+  assert.equal(PROTOCOL_VERSION, 1);
+  assert.deepEqual(sanitizePayload('hazardCells', base).payload, base, 'a message without them is as before');
+  for (const status of ['working', 'ready', 'failed']) assert.equal(sanitizePayload('hazardCells', { ...base, status }).payload.status, status);
+  for (const status of ['done', 1, null, '__proto__']) {
+    const clean = sanitizePayload('hazardCells', { ...base, status });
+    assert.equal(clean.ok, true);
+    assert.equal('status' in clean.payload, false);
+  }
+  assert.equal(sanitizePayload('hazardCells', { ...base, status: 'failed', reason: 'x'.repeat(500) }).payload.reason.length, 200);
+  assert.equal('reason' in sanitizePayload('hazardCells', { ...base, reason: 7 }).payload, false);
+  // The largest set still fits with both.
+  const cells = Array.from({ length: LIMITS.hazardCells }, () => [-999.999, -999.999, 8849, 0.99, 'avalanche']);
+  assert.ok(JSON.stringify(sanitizePayload('hazardCells', { kind: 'terrain-geometry', cellSizeKm: 0.03125, basis: 'x'.repeat(300), cells, status: 'ready', reason: 'x'.repeat(200) }).payload).length <= DEFAULT_MAX_BYTES - ENVELOPE_RESERVE);
+});
+
+const CLASSED = { cellSizeKm: 0.03, status: 'ready', cells: [[0, 0, 7000, 1, 'avalanche'], [1, 0, 7000, 0.6, 'runout']] };
+const widths = (messages) => messages.map((m) => m.payload.cells.map((c) => c.length).join());
+function hazardNet() {
+  const net = createNet(), timers = fakeTimers();
+  const ui = peer(net, 'ui-a', { timers });
+  ui.bridge.start();
+  const host = (name, capabilities) => {
+    const h = createMockHost({ capabilities, now: timers.now, sourceId: name, send: (text) => t.send(text) });
+    const t = net.transport(name);
+    t.start({ onMessage: (text) => h.receive(text), onStatus() {} });
+    h.start();
+    return Object.assign(h, { leave: () => t.stop() });
+  };
+  return { net, timers, ui, host };
+}
+
+test('hazardCells: a host that does not list hazardClass gets four-entry cells, one that does gets five', () => {
+  const old = hazardNet();
+  const oldHost = old.host('old', ['pick']);
+  old.ui.bridge.send('hazardCells', CLASSED);
+  assert.deepEqual(widths(old.net.of('hazardCells')), ['4,4']);
+  assert.equal(oldHost.model.hazardCells.cells.length, 2, 'the older viewer keeps every cell');
+  assert.equal(oldHost.model.hazardCells.status, 'ready');
+
+  const fresh = hazardNet();
+  const newHost = fresh.host('new', ['pick', 'hazardClass']);
+  fresh.ui.bridge.send('hazardCells', CLASSED);
+  assert.deepEqual(widths(fresh.net.of('hazardCells')), ['5,5']);
+  assert.equal(newHost.model.hazardCells.cells[1][4], 'runout');
+  for (const s of [old, fresh]) s.ui.bridge.stop();
+});
+
+test('hazardCells: the kept message is replayed to a late host in the form that host can read', () => {
+  for (const [capabilities, form] of [[['pick'], '4,4'], [['hazardClass'], '5,5']]) {
+    const { net, ui, host } = hazardNet();
+    ui.bridge.send('hazardCells', CLASSED); // nobody there yet
+    assert.equal(net.of('hazardCells').length, 0);
+    const late = host('late', capabilities);
+    assert.deepEqual(widths(net.of('hazardCells')), [form]);
+    assert.equal(late.model.hazardCells.cells.length, 2);
+    ui.bridge.stop();
+  }
+  // A host that says ready without ever having said hello has listed nothing.
+  const t = manualTransport();
+  const bridge = createBridge({ store: createStore(START), transport: t, sourceId: 'ui-a', timers: fakeTimers() }).start();
+  bridge.send('hazardCells', CLASSED);
+  t.receiveMsg('ready', {}, { seq: 1, source: 'silent' });
+  assert.deepEqual(widths(t.sent.filter((m) => m.type === 'hazardCells')), ['4,4']);
+  bridge.stop();
+});
+
+test('hazardCells: with an old and a new host together both get four entries; the classes come back when the old one has gone', () => {
+  const { net, timers, ui, host } = hazardNet();
+  const fresh = host('new', ['hazardClass']);
+  ui.bridge.send('hazardCells', CLASSED);
+  assert.equal(fresh.model.hazardCells.cells[0].length, 5);
+  const old = host('old', []);
+  assert.equal(net.of('hazardCells').at(-1).payload.cells[0].length, 4, 'sent again for the older host that joined');
+  assert.equal(old.model.hazardCells.cells.length, 2);
+  assert.equal(fresh.model.hazardCells.cells.length, 2);
+  ui.bridge.send('hazardCells', CLASSED);
+  assert.equal(net.of('hazardCells').at(-1).payload.cells[0].length, 4);
+  old.leave();
+  timers.advance(30000);
+  assert.equal(ui.bridge.hasViewer(), true);
+  assert.equal(net.of('hazardCells').at(-1).payload.cells[0].length, 5);
+  assert.equal(fresh.model.hazardCells.cells[0][4], 'avalanche', 'the kept copy still had its classes');
+  const n = net.of('hazardCells').length;
+  timers.advance(30000);
+  assert.equal(net.of('hazardCells').length, n, 'and it is sent once');
+  ui.bridge.stop();
+});
+
+test('hostsReadHazardClass: sibling pages do not draw, so what they list does not matter', () => {
+  const p = (role, capabilities, ready = true) => ({ role, capabilities, ready });
+  assert.equal(hostsReadHazardClass([]), true);
+  assert.equal(hostsReadHazardClass([p('panel', []), p('ui', [])]), true);
+  assert.equal(hostsReadHazardClass([p('panel', []), p('viewer', ['hazardClass'])]), true);
+  assert.equal(hostsReadHazardClass([p('viewer', ['hazardClass']), p('viewer', [])]), false);
+  assert.equal(hostsReadHazardClass([p(null, [], false)]), true, 'not heard of yet');
+  assert.equal(hostsReadHazardClass([p(null, [])]), false);
 });

@@ -11,7 +11,7 @@ const frameOf = (page, part) => page.frames().find((f) => f !== page.mainFrame()
 const model = (page) => page.evaluate(() => {
   const m = window.__mockHost.model;
   return {
-    state: { ...m.state }, route: m.route, markers: m.markers, hazardCells: m.hazardCells ? { n: m.hazardCells.cells.length, basis: m.hazardCells.basis, cellSizeKm: m.hazardCells.cellSizeKm } : null,
+    state: { ...m.state }, route: m.route, markers: m.markers, hazardCells: m.hazardCells ? { n: m.hazardCells.cells.length, status: m.hazardCells.status, reason: m.hazardCells.reason, received: m.hazardCells.received, entries: [...new Set(m.hazardCells.cells.map((c) => c.length))].join(), basis: m.hazardCells.basis, cellSizeKm: m.hazardCells.cellSizeKm } : null,
     viewportRect: m.viewportRect, peers: [...m.peers].map(([id, p]) => ({ id, ...p })),
   };
 });
@@ -172,13 +172,14 @@ run('embedded layouts', async (browser) => {
     // ---- Hazards layer: cells computed by the scene page ----
     await panels.bottom.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
     const m3 = await until(async () => { const m = await model(page); return m.hazardCells && m.hazardCells.n > 0 ? m : null; }, 15000);
-    check('panels: switching the Hazards layer on sends geometry-derived cells to the host', m3 && m3.hazardCells.n > 50 && /geometry-only/.test(m3.hazardCells.basis) && m3.state.layers.hazards === true, JSON.stringify(m3?.hazardCells));
+    check('panels: switching the Hazards layer on sends geometry-derived cells to the host', m3 && m3.hazardCells.n > 50 && m3.hazardCells.status === 'ready' && m3.hazardCells.entries === '5' && /geometry-only/.test(m3.hazardCells.basis) && m3.state.layers.hazards === true, JSON.stringify(m3?.hazardCells));
     // Each peak shown is on a finer file: one grid and one fill mask, fetched once each, by the scene page alone.
     const files = binsOf().map((b) => b.url.replace(/^.*\/terrain\//, '')).sort();
     check('panels: only the scene page loads terrain, the two peaks\u2019 grids and fill masks once each, and nothing more for the layer', binsOf().every((b) => b.from === 'left') && JSON.stringify(files) === JSON.stringify(['hma/everest.bin', 'hma/everest.fill.bin', 'hma/k2.bin', 'hma/k2.fill.bin']), files.join(','));
+    check('panels: the band says how many cells the scene page sent, with no word of failure', await until(async () => / cells sent to the 3D host/.test(await panels.bottom.locator('.live__hazard-note').innerText())) && !/could not be shown|not shown yet/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
     check('panels: the band says what the layer is and what it cannot see', /from slope shape only\. Not an avalanche forecast\. Colour: type of ground\. Outline: how serious, not how likely\. Outline: solid most serious/.test(await panels.bottom.locator('.live__hazard-note').innerText()) && /cannot see/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
     await panels.bottom.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
-    check('panels: switching it off clears the cells at the host', await until(async () => (await model(page)).hazardCells.n === 0));
+    check('panels: switching it off clears the cells at the host', await until(async () => { const h = (await model(page)).hazardCells; return h.n === 0 && h.status === 'working' && /switched off/.test(h.reason); }));
     check('panels: still no canvas on any page', (await Promise.all(Object.values(panels).map((f) => st(f, () => document.querySelectorAll('canvas').length)))).every((n) => n === 0));
 
     await settle(page, 400);
@@ -257,6 +258,7 @@ run('embedded layouts', async (browser) => {
     await app.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz')?.textContent ?? ''), null, { timeout: 30000 });
     const hz = await until(async () => { const m = await model(page); return m.hazardCells && m.hazardCells.n > 0 && m.viewportRect.visible ? m : null; }, 10000);
     check('overlay / Hazards: the classes switched on in the tab are sent to the host as cells', hz && hz.hazardCells.n > 100, JSON.stringify(hz?.hazardCells));
+    check('overlay / Hazards: the host draws nothing while the Hazards layer is off, and the tab says so', /^Hazard areas are not shown yet\. The Hazards layer is switched off/.test(await app.locator('.hz-say').innerText()), await app.locator('.hz-say').innerText());
     check('overlay / Hazards: the elevation model is loaded for the figures, still without a canvas', requests.some((u) => /terrain\/hma\/everest\.bin$/.test(u)) && await st(app, () => document.querySelectorAll('canvas').length) === 0);
 
     await app.evaluate(() => { location.hash = '#/live'; });
@@ -265,6 +267,44 @@ run('embedded layouts', async (browser) => {
     check('overlay: the Live screen writes out no "null", "undefined" or "NaN"', strayOverlay.length === 0, strayOverlay.slice(0, 4).join('; '));
     check('overlay: no console errors or page errors', errors.length === 0, errors.slice(0, 4).join(' | '));
     await page.context().close();
+  }
+
+  // ======================= hazard cells: an older host, one that refuses, and none that can be made =======================
+  {
+    const FAILED = 'Hazard areas could not be shown. This does not mean there is no hazard.';
+    const start = async (query, prepare = null, allow = []) => {
+      const { page, errors } = await open(browser, { width: 1700, height: 1000, allow });
+      await prepare?.(page);
+      await page.goto(`${HOST}?layout=overlay${query}`);
+      await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
+      const app = frameOf(page, 'embed=overlay');
+      await app.evaluate(() => window.__summit.ready);
+      await until(async () => (await model(page)).route);
+      await app.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+      return { page, app, errors, note: () => app.locator('.live__hazard-note').innerText() };
+    };
+
+    const old = await start('&hazardClass=0');
+    const cells = await until(async () => { const h = (await model(old.page)).hazardCells; return h?.n > 0 ? h : null; }, 30000);
+    check('older host: it gets four-entry cells and keeps every one', cells && cells.entries === '4' && cells.n === cells.received && cells.n > 50 && cells.status === 'ready', JSON.stringify(cells));
+    check('older host: the page does not say that colour is the type of ground there', await until(async () => /cells sent to the 3D host/.test(await old.note())) && /Redder and solid outline: more serious ground, not more likely\./.test(await old.note()) && !/Colour: type of ground/.test(await old.note()), (await old.note()).slice(0, 200));
+    check('older host: no console errors', old.errors.length === 0, old.errors.slice(0, 3).join(' | '));
+    await old.page.context().close();
+
+    const no = await start('&refuse=hazardCells');
+    check('a host that refuses the cells: Live shows the failed sentence', await until(async () => (await no.note()).startsWith(FAILED), 30000) && /refused/.test(await no.note()), (await no.note()).slice(0, 200));
+    await until(() => no.app.evaluate(() => window.__summit.store.get().hazardScene?.status === 'ready'), 30000);
+    check('a host that refuses the cells: the sentence stays once the cells are worked out', await until(async () => (await no.note()).startsWith(FAILED)) && await no.app.locator('.live__hazard-note').isVisible());
+    await no.page.screenshot({ path: path.join(FINAL, 'mock-host-hazards-refused.png') });
+    await no.app.evaluate(() => { location.hash = '#/hazards'; });
+    check('a host that refuses the cells: the Hazards tab shows it too', await until(async () => await no.app.locator('.hz-say').count() && (await no.app.locator('.hz-say').innerText()).startsWith(FAILED), 30000));
+    await no.page.context().close();
+
+    const none = await start('', (p) => p.route(/\/terrain\/.*\.(bin|json)(\?.*)?$/, (r) => (/index\.json/.test(r.request().url()) ? r.continue() : r.fulfill({ status: 404, body: '' }))), [/terrain|404|Failed to load/i]);
+    const failed = await until(async () => { const h = (await model(none.page)).hazardCells; return h?.status === 'failed' ? h : null; }, 30000);
+    check('no terrain: the host is told that it failed, and why', failed && failed.n === 0 && /no terrain model/.test(failed.reason), JSON.stringify(failed));
+    check('no terrain: the page shows the failed sentence', await until(async () => (await none.note()).startsWith(FAILED)), (await none.note()).slice(0, 200));
+    await none.page.context().close();
   }
 
   // ======================= overlay: where the glass is =======================
