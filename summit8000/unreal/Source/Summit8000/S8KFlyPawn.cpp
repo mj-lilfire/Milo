@@ -141,7 +141,7 @@ void AS8KHud::DrawHUD()
 		Lines.Add(FString::Printf(TEXT("R  route overlay (%s)        T  camp labels (%s)        H  this card"),
 			Pawn->IsLayerVisible(TEXT("S8KRoute")) ? TEXT("on") : TEXT("off"),
 			Pawn->IsLayerVisible(TEXT("S8KRouteLabel")) ? TEXT("on") : TEXT("off")));
-		Lines.Add(TEXT("Route lines link camps schematically; camp positions are approximate."));
+		Lines.Add(TEXT("Route: OpenStreetMap mapped line where one exists (approximate, not for navigation); dim links are schematic."));
 	}
 	else
 	{

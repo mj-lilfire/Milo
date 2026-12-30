@@ -124,9 +124,12 @@ float flute  = aw.x*S8K::fbm(float3(pm.y/25.0, pm.z/200.0, 3.0),3) + aw.y*S8K::f
 float brk = steepW*(2.2*(flute-0.47) + 1.0*(runnel-0.47)) + 0.5*(nFine-0.47) + 0.5*(nTiny-0.47);
 float sunny = saturate(max(N.y, -0.6*N.x)*1.4) * smoothstep(6600.0, 5300.0, alt);     // +Y is south; west a little
 float ledge = smoothstep(0.76, 0.92, slope) * 0.22;                  // under about 35 degrees snow stays
-float sdC = clamp(snowSD, 0.18, 0.82);                               // far inside a snowfield the terrain still decides
-float edge = 0.5 + 1.0*(sdC-0.5) + 0.30*brk + 0.22*gully - 0.20*rib - 0.72*cliff
-           + ledge - 0.14*sunny - 0.30*strip;
+// The satellite decides where snow is. The terrain may only move the snow edge by about 20 m either way
+// (0.085 of the +/-120 m distance field): it can break a 10 m pixel edge along gullies, ribs and ledges, but it
+// cannot put snow where the scene shows none or strip a snowfield the scene shows.
+float edgeShift = clamp(0.25*(0.30*brk + 0.22*gully - 0.20*rib - 0.72*cliff
+           + ledge - 0.14*sunny - 0.30*strip), -0.085, 0.085);
+float edge = 0.5 + (snowSD - 0.5) + edgeShift;
 float snow = smoothstep(0.485, 0.515, edge);
 float dust = smoothstep(0.30, 0.47, edge) * 0.22 * (1.0 - snow) * lerp(0.4, 1.0, smoothstep(0.35,0.75,nTiny*1.9));
 float ice = snow * smoothstep(0.56, 0.42, slope) * smoothstep(0.50, 0.72, nMid*1.9-0.4) * 0.35;

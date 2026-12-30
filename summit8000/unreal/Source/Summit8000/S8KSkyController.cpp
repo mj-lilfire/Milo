@@ -43,6 +43,35 @@ void AS8KSkyController::SetWeather(float InCloudAmount, float InHaze)
 	Apply();
 }
 
+bool AS8KSkyController::SetCloudLook(FName Look, float Level)
+{
+	struct FLook { const TCHAR* Name; float Low, Mid, High; float BelowSummitKm; float DepthKm; float Collar; float RadiusKm; };
+	// BelowSummitKm is where the base sits under the summit; 0 means use this peak's cloud sea base instead.
+	static const FLook Looks[] = {
+		{ TEXT("Clear"),    0.00f, 0.00f, 0.08f, 0.0f, 1.6f, 0.0f, 7.0f },
+		{ TEXT("Wisps"),    0.30f, 0.42f, 0.52f, 1.5f, 0.8f, 1.0f, 5.0f },
+		{ TEXT("Collar"),   0.52f, 0.68f, 0.85f, 1.8f, 1.0f, 1.0f, 7.0f },
+		{ TEXT("Sea"),      0.55f, 0.75f, 0.95f, 0.0f, 1.6f, 0.0f, 7.0f },
+		{ TEXT("ClosedIn"), 0.80f, 0.95f, 1.00f, 2.8f, 3.2f, 0.0f, 7.0f },
+	};
+	for (const FLook& L : Looks)
+	{
+		if (Look != FName(L.Name))
+		{
+			continue;
+		}
+		const float K = FMath::Clamp(Level, 0.0f, 1.0f);
+		CloudAmount = K < 0.5f ? FMath::Lerp(L.Low, L.Mid, K * 2.0f) : FMath::Lerp(L.Mid, L.High, K * 2.0f - 1.0f);
+		CloudBaseKm = L.BelowSummitKm > 0.0f ? (float)SummitKm.Z - L.BelowSummitKm : SeaBaseKm;
+		CloudDepthKm = L.DepthKm;
+		CloudCollar = L.Collar;
+		CollarRadiusKm = L.RadiusKm;
+		Apply();
+		return true;
+	}
+	return false;
+}
+
 void AS8KSkyController::Apply()
 {
 	UWorld* World = GetWorld();
@@ -104,6 +133,10 @@ void AS8KSkyController::Apply()
 			UMaterialInterface* Current = Cloud->GetMaterial();
 			if (Current && !Current->IsA<UMaterialInstanceDynamic>())
 			{
+				if (BaseCloudMaterial != Current)
+				{
+					CloudMaterial = nullptr;                       // the layer was given another material: copy that one
+				}
 				BaseCloudMaterial = Current;
 			}
 			if (!CloudMaterial && BaseCloudMaterial)
@@ -117,6 +150,10 @@ void AS8KSkyController::Apply()
 			if (CloudMaterial)
 			{
 				CloudMaterial->SetScalarParameterValue(TEXT("Cloud_GlobalCoverage"), FMath::Lerp(-0.4f, 0.75f, CloudAmount));
+				CloudMaterial->SetScalarParameterValue(TEXT("Collar"), CloudCollar);
+				CloudMaterial->SetScalarParameterValue(TEXT("CollarRadiusM"), CollarRadiusKm * 1000.0f);
+				CloudMaterial->SetScalarParameterValue(TEXT("SummitXM"), (float)SummitKm.X * 1000.0f);
+				CloudMaterial->SetScalarParameterValue(TEXT("SummitYM"), (float)-SummitKm.Y * 1000.0f);   // +Y is south
 			}
 		}
 		break;

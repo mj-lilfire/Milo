@@ -30,6 +30,21 @@ def main(log):
     ctl.set_editor_property("cloud_base_km", base)
     log("cloud amount %.2f, base %.2f km" % (cloud, base))
     ctl.set_editor_property("cloud_amount", cloud)
+    # S8K_CLOUD_MAT=own uses the project's cloud material (needed for a collar); S8K_CLOUD_LOOK names a look
+    # (Clear, Wisps, Collar, Sea, ClosedIn) and S8K_CLOUD_LEVEL (0 to 1, 0.5 as designed) sets how much of it.
+    look = os.environ.get("S8K_CLOUD_LOOK")
+    if look or os.environ.get("S8K_CLOUD_MAT") == "own":
+        import s8k_clouds
+        layer = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.VolumetricCloud)][0]
+        layer.get_component_by_class(unreal.VolumetricCloudComponent).set_editor_property("material", s8k_clouds.build_material(log))
+    sx, sy, sz = c.summit_km()
+    ctl.set_editor_property("summit_km", unreal.Vector(sx, sy, sz / 1000.0))
+    ctl.set_editor_property("sea_base_km", s8k_views.cloud_base_km())
+    if look:
+        lvl = float(os.environ.get("S8K_CLOUD_LEVEL", "0.5"))
+        assert ctl.set_cloud_look(look, lvl), "unknown cloud look " + look
+        log("cloud look %s at level %.2f: amount %.2f, base %.2f km, depth %.2f km" % (look, lvl, ctl.get_editor_property("cloud_amount"),
+            ctl.get_editor_property("cloud_base_km"), ctl.get_editor_property("cloud_depth_km")))
     ctl.set_editor_property("haze", float(os.environ.get("S8K_HAZE", "0.3")))
     ctl.apply()
     log("day %d, solar time %.2f h: sun elevation %.1f deg, bearing %.1f deg, EV100 %.2f" % (
