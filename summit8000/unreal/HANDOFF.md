@@ -149,5 +149,6 @@ unless their own source says otherwise.
 
 ## Known faults to fix
 
+- Broad Peak's level still holds views and cloud centred about 400 m from its label. The code is changed (`summit_km()`); the level needs one rebuild. No Broad Peak film until its summit is settled.
 - Cloud sea on K2 in low sun is one flat, evenly orange layer with a hard straight near edge, so it reads as desert. It needs broken tops and shadow between them, as on Everest. Seen 30 December 2026 at 05:00 local time in the app. Agreed with the creative director: fix when no film is waiting; it does not affect how the mountain opens.
 - Never save a film's sky as the app's: film jobs save cloud and haze in the same levels. The app starts from `S8K_M_CloudApp` and fixed values (`UseAppSky` in the sky controller); `Tools/check_app_sky.py` checks this from a log.

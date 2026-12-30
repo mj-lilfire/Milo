@@ -34,9 +34,9 @@ def summit_km(peak=None):
     if peak not in _summit:
         import struct
         n, r = 4033, 190
-        # Broad Peak: the highest built cell within 1.5 km is on another top; the mapped summit and published
-        # coordinates sit near (-0.25, 0.37) km, so search 300 m around that instead.
-        hint = {"broad-peak": (-0.25, 0.37, 34)}.get(peak)
+        # Broad Peak: sources disagree about the true summit (30 December 2026), and the highest built cell within 1.5 km
+        # is on another top. Until it is settled, centre on the point that carries the label: the square's centre.
+        hint = {"broad-peak": (0.0, 0.0, 2)}.get(peak)
         half = terrain_meta(peak)["extentKm"] / 2.0
         best = (-1e9, 0, 0)
         with open(os.path.join(UNREAL_DIR, "Generated", peak + "_4033.f32"), "rb") as f:
