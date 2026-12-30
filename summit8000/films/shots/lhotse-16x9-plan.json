@@ -49,18 +49,18 @@
    "start": 18,
    "end": 36.699999999999996,
    "text": "Dashed: approximate, not mapped. The open map ends at Camp 3. Not for navigation.",
-   "y": 0.2382,
+   "y": 0.9288,
    "size": 22,
    "with_line": true,
-   "x": 0.2855
+   "x": 0.6251
   },
   {
    "kind": "faint",
    "start": 18,
    "end": 36.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.9288,
-   "x": 0.6204
+   "y": 0.864,
+   "x": 0.8612
   },
   {
    "kind": "credit",
