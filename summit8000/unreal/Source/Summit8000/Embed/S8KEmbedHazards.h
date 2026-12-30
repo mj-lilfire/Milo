@@ -297,6 +297,15 @@ namespace S8KEmbedHazards
 		return Out.IsEmpty() ? Out : Out + TEXT(".");
 	}
 
+	/**
+	 * Areas are drawn whose class is not known, so their colour is a scale and not a kind of ground.
+	 * No areas at all is a different thing: then there is no scale to explain.
+	 */
+	inline bool IsColourScale(const FS8KHazardSet& Set)
+	{
+		return Set.Cells.Num() > 0 && !Set.bClasses;
+	}
+
 	/** What to tell the page about cells that will not be seen; empty when there is nothing to tell. */
 	inline FString ErrorFor(const FS8KHazardSet& Set)
 	{

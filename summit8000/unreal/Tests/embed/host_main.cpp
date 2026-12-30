@@ -59,7 +59,7 @@ int main()
 			const char* Names[] = { "nothing", "waiting", "drawing", "failed", "partly", "none" };
 			const ES8KHazardSay Said = S8KEmbedHazards::Say(Set, Wanted, Heard, Waited);
 			std::cout << "V " << Names[(int)Said] << "|" << Utf8(S8KEmbedHazards::ErrorFor(Set)) << "|" << (Set.bClasses ? "classes" : "") << "|"
-				<< Utf8(S8KEmbedHazards::UncheckedNote(Set, Said)) << "|" << Utf8(S8KEmbedHazards::NamesOf(u"Not checked", Set.NotChecked)) << "\n";
+				<< Utf8(S8KEmbedHazards::UncheckedNote(Set, Said)) << "|" << Utf8(S8KEmbedHazards::NamesOf(u"Not checked", Set.NotChecked)) << "|" << (S8KEmbedHazards::IsColourScale(Set) ? "scale" : "") << "\n";
 		}
 		else if (Line[0] == 'U') { std::string B, E; int L; In >> B >> E >> L; std::cout << "V " << Utf8(S8KEmbedMath::PageUrl(From(B), From(E), L != 0)) << "\n"; }
 		std::cout << "." << std::endl;

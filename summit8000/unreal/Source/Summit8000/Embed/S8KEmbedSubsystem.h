@@ -72,6 +72,7 @@ public:
 	void ReloadPanels();
 
 	// Read by the map overlay when it paints.
+	const FString& GetOpeningName() const { return OpeningName; }
 	const TArray<FS8KMapPoint>& GetRouteLine() const { return RouteLine; }
 	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
@@ -130,6 +131,10 @@ private:
 	/** The peak whose route and markers are held below. */
 	FString ShownPeakId;
 	FString PendingLevel;
+	/** The peak whose level is being opened. While it is set the old picture is covered. */
+	FString OpeningName;
+	/** Frames since the level was asked for, in case it never comes. 0 until then. */
+	int32 OpeningFrames = 0;
 	int32 PendingLevelTicks = 0;
 	int32 SettleTicks = 0;
 	/** Add to a message's kilometres to get this level's. Not zero only for Lhotse in Everest's level. */
@@ -284,6 +289,7 @@ private:
 	/** clear, wisps, collar, sea or closed-in. Amount 0 is none, 0.5 the look as designed, 1 the most. */
 	bool SetNamedCloud(const FString& Look, double Amount = 0.5);
 	AS8KSkyController* FindSky() const;
+	bool IsNightLightOn() const;
 	static FCloud ReadCloud(const AS8KSkyController* Sky);
 	static void WriteCloud(AS8KSkyController* Sky, const FCloud& Cloud);
 	void UpdateCloud(float DeltaSeconds);

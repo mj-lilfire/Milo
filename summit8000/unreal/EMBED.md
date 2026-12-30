@@ -57,8 +57,9 @@ drawing by at most a quarter of a cell.
 The wording is safety text shared with the web tool; change both or neither.
 
 - Always on screen: "Hazard areas from slope shape only. Not an avalanche forecast." and "Colour: type of
-  ground. Outline: how serious, not how likely." Without classes the second is "Redder and solid outline:
-  more serious ground, not more likely."
+  ground. Outline: how serious, not how likely." Only when areas are drawn whose class is not known does the
+  second read "Redder and solid outline: more serious ground, not more likely.", because their colour is then
+  a scale.
   Both show whenever the layer is on, even with nothing to draw. The host promises this with `hazardNotes`
   in `hello`, and the page then leaves out its own copy.
 - After a click on those lines: the method, "Outline: solid most serious, dashed middle, dotted least.",
@@ -86,6 +87,10 @@ Nothing is said only when all three lists are there and empty. The wording is in
 
 When a set is refused, partly unreadable or partly without ground here, the host says so on screen and sends
 an `error` with the code `hazard-cells` and a message that names `hazardCells`, once per set.
+
+While another mountain loads, the old picture is covered with "Opening Nanga Parbat" in large letters. While the
+sky controller's night light is on (`bNightLightOn`), the standing note begins "Illustrative cloud and night
+light, not a forecast."
 
 Named features such as Hillary Step are marked only from within 4 km, so that they do not crowd the summit.
 

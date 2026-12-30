@@ -32,6 +32,7 @@
 #include "Misc/Paths.h"
 #include "SWebBrowser.h"
 #include "Styling/CoreStyle.h"
+#include "UObject/UnrealType.h"
 #include "UnrealClient.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -619,6 +620,7 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 			PendingLevel.Reset();
 			UE_LOG(LogS8KEmbed, Display, TEXT("Opening level %s"), *Level);
 			UGameplayStatics::OpenLevel(World, FName(*Level));
+			OpeningFrames = 1;
 		}
 		return true;
 	}
@@ -626,6 +628,8 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 	{
 		if (--SettleTicks == 0)
 		{
+			OpeningName.Reset();   // the new mountain is up: uncover it
+			OpeningFrames = 0;
 			ApplySun();
 			ApplyWeather();
 			DrapeRetries = 10;
@@ -646,6 +650,13 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 			}
 		}
 		return true;
+	}
+	if (OpeningFrames > 0 && ++OpeningFrames > 300)
+	{
+		// Loading stops the picture, so frames passing in the old level mean that it is not coming.
+		ShowNotice(FString::Printf(TEXT("%s could not be opened. The 3D view still shows %s."), *OpeningName, *CurrentLevel), 30.0);
+		OpeningName.Reset();
+		OpeningFrames = 0;
 	}
 	if (DrapeRetries > 0 && Now >= NextDrapeAt)
 	{
@@ -813,11 +824,13 @@ void US8KEmbedSubsystem::OnPeakChosen(const FString& PeakId)
 	const S8KEmbedMath::FPeak* Peak = FindPeak(PeakId);
 	if (!Peak)
 	{
+		OpeningName.Reset();
 		// Only peaks in peaks.json are opened: the id comes from a page and becomes a level name.
 		ShowNotice(TEXT("The panel chose a peak this viewer does not know."));
 		return;
 	}
 	UpdateOffset(PeakId);
+	OpeningName.Reset();
 	const FString Level = S8KEmbedMath::LevelName(PeakId);
 	if (Level == CurrentLevel)
 	{
@@ -833,7 +846,8 @@ void US8KEmbedSubsystem::OnPeakChosen(const FString& PeakId)
 	}
 	PendingLevel = Package;
 	PendingLevelTicks = 4;
-	ShowNotice(FString::Printf(TEXT("Opening %s. The picture stops while it loads."), *Peak->Name), 60.0);
+	OpeningName = Peak->Name;
+	OpeningFrames = 0;
 }
 
 void US8KEmbedSubsystem::UpdateOffset(const FString& PeakId)
@@ -1141,7 +1155,8 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	}
 	// Without the page's glassRects the overlay's clear area is short, so notes share a line there.
 	const bool bShort = bOverlay && !bPanesKnown;
-	const FString Caution = TEXT("Illustrative cloud, not a forecast. Routes and camps approximate, not for navigation.");
+	const FString Caution = FString(IsNightLightOn() ? TEXT("Illustrative cloud and night light, not a forecast.") : TEXT("Illustrative cloud, not a forecast."))
+		+ TEXT(" Routes and camps approximate, not for navigation.");
 	if (Items.Num() == 0)
 	{
 		Out.Add(Caution);
@@ -1182,9 +1197,9 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 		const FString HazardNote = TEXT("Hazard areas from slope shape only. Not an avalanche forecast.");
 		// The line that stops the areas being misread stays in sight; what each outline and colour is
 		// called is one click away.
-		const FString HazardKey = Hazards.bClasses
-			? FString(TEXT("Colour: type of ground. Outline: how serious, not how likely."))
-			: FString(TEXT("Redder and solid outline: more serious ground, not more likely."));
+		const FString HazardKey = S8KEmbedHazards::IsColourScale(Hazards)
+			? FString(TEXT("Redder and solid outline: more serious ground, not more likely."))
+			: FString(TEXT("Colour: type of ground. Outline: how serious, not how likely."));
 		if (bOverlay)
 		{
 			Out.Add(HazardNote + TEXT(" ") + HazardKey);
@@ -1281,6 +1296,14 @@ AS8KSkyController* US8KEmbedSubsystem::FindSky() const
 		}
 	}
 	return nullptr;
+}
+
+bool US8KEmbedSubsystem::IsNightLightOn() const
+{
+	// Looked up by name, so that this builds with a sky controller from before it had the light.
+	const AS8KSkyController* Sky = FindSky();
+	const FBoolProperty* Light = Sky ? FindFProperty<FBoolProperty>(Sky->GetClass(), TEXT("bNightLightOn")) : nullptr;
+	return Light && Light->GetPropertyValue_InContainer(Sky);
 }
 
 US8KEmbedSubsystem::FCloud US8KEmbedSubsystem::ReadCloud(const AS8KSkyController* Sky)

@@ -200,6 +200,17 @@ test('hazard areas: sections not checked, or checked beside a guessed line, are 
   } finally { t.stop(); }
 });
 
+test('hazard areas: colour is called a scale only when areas without a class are drawn', async () => {
+  const t = setup(1);
+  try {
+    const scale = async (cells, extra = {}) => (await t.host.command(`H 1 1 1 1 0 ${JSON.stringify({ cellSizeKm: 0.03, cells, ...extra })}`))[0].split('|').at(-1);
+    assert.equal(await scale([[0, 0, 8000, 1, 'avalanche']]), '');
+    assert.equal(await scale([[0, 0, 8000, 1]]), 'scale');
+    assert.equal(await scale([[0, 0, 8000, 1, 'avalanche'], [0.03, 0, 8000, 1]]), 'scale'); // all are then drawn on the scale
+    for (const extra of [{}, { status: 'working' }, { status: 'ready' }, { status: 'failed' }]) assert.equal(await scale([], extra), ''); // nothing drawn
+  } finally { t.stop(); }
+});
+
 test('hazard areas: what is said when there is nothing, or not everything, to see', async () => {
   const t = setup(1);
   try {
