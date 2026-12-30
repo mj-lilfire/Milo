@@ -197,7 +197,9 @@ export function createSheet({ label, onHeight = null } = {}) {
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (changed) onHeight?.(height); // before the slide, while the sheet's box is where it will end
     if (animate && !still && before > 0 && Math.abs(delta) > 4 && root.animate) {
-      root.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      const slide = root.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      // Labels of the map placed during the slide kept clear of where the sheet was: once more, at rest.
+      slide.onfinish = () => { if (root.isConnected && root.dataset.height === next) onHeight?.(height); };
     }
   }
   const step = (d) => set(HEIGHTS[Math.min(2, Math.max(0, HEIGHTS.indexOf(height) + d))]);

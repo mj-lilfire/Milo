@@ -158,19 +158,38 @@ run('glass shell', async (browser) => {
     await contrastSweep(page, 'Hazards desktop, all classes and a point open');
 
     // ================= Weather and the 3D view =================
-    for (const [view, name, tabs] of [['replay', 'Replay', ['entry', 'case']], ['weather', 'Weather', ['windows', 'route', 'pressure', 'notes']], ['view3d', '3D view', ['light', 'weather', 'sight', 'notes']]]) {
+    for (const [view, name, tabs] of [['plan', 'Plan', ['nights', 'push', 'team', 'wind', 'options', 'r-altitude', 'r-nights', 'r-team', 'r-summit', 'r-play', 'r-all']], ['replay', 'Replay', ['entry', 'case']], ['weather', 'Weather', ['windows', 'route', 'pressure', 'notes']], ['view3d', '3D view', ['light', 'weather', 'sight', 'notes']]]) {
+      if (view === 'plan') await selectRoute(page, 'everest', 'everest-south-col'); // a push whose first legs have durations, so it can be played
       await goView(page, view);
       await settle(page, 1200);
+      if (view === 'plan') {
+        await layoutChecks(page, 'Plan desktop, not simulated', { panels: 0.47 });
+        await contrastSweep(page, 'Plan desktop, not simulated');
+        const hid = await labelsHidden(page);
+        check('Plan desktop: no waypoint is under a panel', hid.length === 0, hid.join('; '));
+        await page.click('#view .pl-night__line >> nth=1');
+        await page.click('#view .pl-simulate');
+        await page.fill('#view .pl-playback .range', '30');
+      }
       for (const tab of tabs) {
         await page.click(`#view [data-seg="${tab}"]`);
         if (tab === 'notes') await page.evaluate(() => { for (const d of document.querySelectorAll('#view .fl-pane details')) d.open = true; });
         await settle(page, 300);
         // Weather is all charts and stands over a dimmed scene; the 3D view leaves the picture clear.
-        await layoutChecks(page, `${name} desktop, ${tab} tab`, { panels: { weather: null, view3d: 0.36, replay: 0.51 }[view] });
+        await layoutChecks(page, `${name} desktop, ${tab} tab`, { panels: { weather: null, view3d: 0.36, replay: 0.51, plan: 0.64 }[view] });
         await contrastSweep(page, `${name} desktop, ${tab} tab`);
       }
       if (view === 'replay') check('Replay desktop: "Reconstruction" is in view in place of Sample data', await page.locator('.rp-ctl .glass-label-safety').isVisible() && !(await always(page)).sample);
-      else check(`${name} desktop: Sample data is in view`, (await always(page)).sample);
+      else if (view === 'plan') {
+        check('Plan desktop: Sample data, the statement that no verdict is given and "Planned, not tracked" are in view', (await always(page)).sample && await page.locator('#view .plan__intro').isVisible() && await page.locator('#view .pl-playback .glass-label-safety').isVisible());
+        await page.click('#view .pl-variantwell .foldbtn');
+        await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
+        await page.getByRole('button', { name: 'Compare two variants' }).click();
+        await page.getByRole('button', { name: 'Compare side by side' }).click();
+        await settle(page, 400);
+        await layoutChecks(page, 'Plan desktop, comparison', { panels: null });
+        await contrastSweep(page, 'Plan desktop, comparison');
+      } else check(`${name} desktop: Sample data is in view`, (await always(page)).sample);
       if (view === 'view3d') { const hid = await labelsHidden(page); check('3D view desktop: no waypoint is under a panel', hid.length === 0, hid.join('; ')); }
       await shot(page, `14-${view}.png`);
     }
@@ -226,11 +245,12 @@ run('glass shell', async (browser) => {
   // ---- the overlay leaves the host's own notes room ----
   {
     const { page } = await open(browser, { width: 1920, height: 1080 });
-    for (const view of ['live', 'hazards', 'weather', 'view3d', 'replay']) {
+    for (const view of ['live', 'hazards', 'weather', 'view3d', 'replay', 'plan']) {
       await page.goto('about:blank');
       await page.goto(`${APP}?embed=overlay#/${view}`);
       await page.evaluate(() => window.__summit.ready);
       await settle(page, 900);
+      if (view === 'plan') { await page.click('#view .pl-simulate'); await settle(page, 400); }
       const inWay = await page.evaluate(() => [...document.querySelectorAll('.glass, .glass-chip, .glass-plate')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.left < 900 && r.bottom > innerHeight - 164 + 0.5; }).map((e) => e.className));
       check(`overlay ${view} at 1920x1080: nothing of ours stands in the bottom-left 900 x 140 px, where the host writes its notes`, inWay.length === 0, inWay.join(' | '));
     }
@@ -265,28 +285,50 @@ run('glass shell', async (browser) => {
         if (w === 390) await shot(page, `14-${view}-phone-${peak}.png`);
       }
     }
-    for (const [view, name] of [['weather', 'Weather'], ['view3d', '3D view'], ['replay', 'Replay']]) {
+    await selectRoute(page, 'everest', 'everest-south-col');
+    for (const [view, name] of [['weather', 'Weather'], ['view3d', '3D view'], ['replay', 'Replay'], ['plan', 'Plan']]) {
       await goView(page, view);
       await settle(page, 1000);
-      const opens = { weather: 'full', view3d: 'low', replay: 'half' }[view];
-      check(`${name} phone ${at}: the sheet opens ${{ full: 'whole, because the charts are the view', low: 'low, over the picture', half: 'at half height, the map over the timeline' }[opens]}`, await page.locator('.sheet').getAttribute('data-height') === opens);
+      const opens = { weather: 'full', view3d: 'low', replay: 'half', plan: 'half' }[view];
+      check(`${name} phone ${at}: the sheet opens ${{ full: 'whole, because the charts are the view', low: 'low, over the picture', half: 'at half height, the map over it' }[opens]}`, await page.locator('.sheet').getAttribute('data-height') === opens);
       for (const height of ['low', 'half', 'full']) {
         await page.locator('.sheet__grip').focus();
         await page.keyboard.press(height === 'full' ? 'End' : 'Home');
         if (height === 'half') await page.keyboard.press('ArrowUp');
         await settle(page, 500);
-        await layoutChecks(page, `${name} phone ${at}, sheet ${height}`, { panels: height === 'low' ? (view === 'replay' ? { 844: 0.42, 740: 0.49, 667: 0.56 }[h] : h < 700 ? 0.41 : 0.38) : null }); // Replay's low sheet holds the playback bar; // the bars take the same height on a short phone
+        await layoutChecks(page, `${name} phone ${at}, sheet ${height}`, { panels: height === 'low' ? (view === 'replay' || view === 'plan' ? { 844: 0.42, 740: 0.49, 667: 0.56 }[h] : h < 700 ? 0.41 : 0.38) : null }); // Replay's low sheet holds the playback bar; // the bars take the same height on a short phone
         check(`${name} phone ${at}, sheet ${height}: ${view === 'replay' ? 'Reconstruction' : 'Sample data'} is in view`, view === 'replay' ? await page.locator('.rp-ctl .glass-label-safety').isVisible() : (await always(page)).sample);
         if (w === 390) await contrastSweep(page, `${name} phone ${at}, sheet ${height}`);
       }
+      if (view === 'plan') { await page.click('#view .pl-night__line'); await page.click('#view .pl-simulate'); }
       // Every tab, scrolled to the end of the sheet.
-      for (const tab of await page.evaluate(() => [...document.querySelectorAll('#view [data-seg]')].map((b) => b.dataset.seg))) {
+      const planTabs = ['plan', 'nights', 'push', 'team', 'wind', 'options', 'results', 'r-altitude', 'r-nights', 'r-team', 'r-summit', 'r-all', 'r-play', 'compare'];
+      for (const tab of view === 'plan' ? planTabs : await page.evaluate(() => [...document.querySelectorAll('#view [data-seg]')].map((b) => b.dataset.seg))) {
         await page.click(`#view [data-seg="${tab}"]`);
         await page.evaluate(() => { document.querySelector('.sheet__body').scrollTop = 1e6; });
         await settle(page, 900); // the sight-line markers have found their places
         const o = await sideways(page), cut = await cutText(page), small = await smallControls(page);
         check(`${name} phone ${at}, ${tab} tab: nothing sideways, cut or under 44 px`, o.over <= 1 && o.wide.length === 0 && cut.length === 0 && small.length === 0, JSON.stringify({ o, cut, small: small.slice(0, 4) }));
         if (w === 390) await contrastSweep(page, `${name} phone ${at}, ${tab} tab`);
+      }
+      if (view === 'plan') {
+        await page.click('#view [data-seg="plan"]');
+        await page.click('#view .pl-variantwell .foldbtn');
+        await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
+        await page.click('#view [data-seg="compare"]');
+        await page.getByRole('button', { name: 'Compare side by side' }).click();
+        await settle(page, 400);
+        const o = await sideways(page), cut = await cutText(page), small = await smallControls(page);
+        check(`Plan phone ${at}, two variants compared: nothing sideways, cut or under 44 px`, o.over <= 1 && o.wide.length === 0 && cut.length === 0 && small.length === 0, JSON.stringify({ o, cut, small: small.slice(0, 4) }));
+        if (w === 390) await contrastSweep(page, `Plan phone ${at}, two variants compared`);
+        await page.click('#view [data-seg="results"]');
+        await page.click('#view [data-seg="r-play"]');
+        await page.fill('#view .pl-playback .range', '30');
+        await page.locator('.sheet__grip').focus(); await page.keyboard.press('Home');
+        await settle(page, 500);
+        await layoutChecks(page, `Plan phone ${at}, playing, sheet low`, { panels: { 844: 0.5, 740: 0.57, 667: 0.67 }[h] /* and 5 % with the bars: the no-verdict statement and three positions stay in view */ });
+        check(`Plan phone ${at}, playing: "Planned, not tracked", the statement that no verdict is given and the straight-link label are in view`, await page.locator('#view .pl-linknote').isVisible() && await page.locator('#view .pl-playback .glass-label-safety').isVisible() && await page.locator('#view .plan__intro').isVisible());
+        if (w === 390) await contrastSweep(page, `Plan phone ${at}, playing, sheet low`);
       }
       if (w === 390) await shot(page, `14-${view}-phone.png`);
     }

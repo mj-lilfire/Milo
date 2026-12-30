@@ -1215,7 +1215,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
           // it is left out for the stretch that lies over one, so the label keeps its contrast.
           const N = 48, stops = [];
           // Nor across the other markers of the row, whose numbers it would strike through.
-          const siblings = g.map((_, j) => spot[0] + (j - (g.length - 1) / 2) * MARKER_FAN_PX).filter((sx) => sx !== fx).map((sx) => [sx - 13, fy - 13, sx + 13, fy + 13]);
+          const siblings = g.map((_, j) => spot[0] + (j - (g.length - 1) / 2) * MARKER_FAN_PX).filter((sx) => sx !== fx).map((sx) => [sx - 16, fy - 13, sx + 16, fy + 13]);
           let hiddenFrom = null;
           for (let k = 0; k <= N; k++) {
             const t = k / N, px = fx + dx * t, py = fy + dy * t;
@@ -1545,7 +1545,8 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     setFurniture(elements) {
       furniture = [...(elements ?? [])].filter(Boolean);
       openingPose = null;
-      if (atOpening && state.mode === 'orbit' && !anim) { const pose = overviewPose(); setOrbitFrom(pose.position, pose.target); applyCamera(); requestRender(); }
+      if (atOpening && state.mode === 'orbit' && !anim) { const pose = overviewPose(); setOrbitFrom(pose.position, pose.target); applyCamera(); }
+      requestRender(); // the labels keep clear of the panels
     },
     /**
      * Frames part of the route instead of all of it, as the pose "Reset view" returns to, without

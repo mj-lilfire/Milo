@@ -84,9 +84,9 @@ run('references page', async (browser) => {
   await mounted(page, 'references'); await ready(page);
   check('so does the one of Weather', true);
   await goView(page, 'plan');
-  await page.click('#credits summary'); await page.click('#credits .credits__all a');
+  await page.locator('.strip summary').first().click(); await page.locator('.strip__all a').first().click();
   await mounted(page, 'references'); await ready(page);
-  check('the Sources foot of the other views opens it too', true);
+  check('and the one of Plan', true);
   await goView(page, 'history'); await page.focus('#refs-link'); await page.keyboard.press('Enter');
   await mounted(page, 'references'); await ready(page);
   check('and the small link in the shell, by keyboard; it is marked as the open page', await page.locator('#refs-link').getAttribute('aria-current') === 'page' && !await page.locator('#sample-chip').isVisible());

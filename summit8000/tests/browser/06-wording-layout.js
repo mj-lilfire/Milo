@@ -132,7 +132,7 @@ run('wording and layout', async (browser) => {
   for (const view of PAGE_VIEWS) {
     await goView(page, view);
     await page.waitForSelector(view === 'plan' ? '#view .plan' : '#view .rp-entry');
-    if (view === 'plan') { await page.click('#view .plan__bar .btn--primary'); await page.waitForSelector('#view .pl-reshead'); }
+    if (view === 'plan') { await page.click('#view .pl-simulate'); await page.waitForSelector('#view .pl-reshead'); }
     await settle(page, 800);
     const o = await overflow(page);
     check(`${view} at 1280 px: no horizontal scroll`, o.scrollWidth <= o.clientWidth + 1 && o.wide.length === 0, `${o.scrollWidth}/${o.clientWidth} ${o.wide.join(', ')}`);
@@ -142,6 +142,7 @@ run('wording and layout', async (browser) => {
       for (const d of document.querySelectorAll('details')) d.open = true;
       const root = document.body.cloneNode(true);
       for (const n of root.querySelectorAll('[data-from-case], script, style')) n.remove();
+      for (const n of root.querySelectorAll('.plan [hidden]')) n.hidden = false; // the parts of the plan behind tabs and folds
       const holder = document.createElement('div');
       holder.style.cssText = 'position:absolute;left:-9999px;top:0;width:900px';
       holder.append(root);
