@@ -1,0 +1,164 @@
+# Summit 8000: user guide
+
+Written 30 December 2026. It describes what works today and says plainly what does not yet.
+
+Summit 8000 has two parts:
+
+- **The web tool** — route review, hazards, weather, live tracking, ascent plans and case replays. It runs in a browser on any device.
+- **The Unreal viewer** — photoreal 3D views of the fourteen peaks. It runs only on the Windows PC (ENG-SAOIRSE-UK), because that is where Unreal Engine and the large terrain files live.
+
+They are designed to join into one window, with the web tool's panels floating over the Unreal view. **That join is not working yet** (see section 3). Today you use them side by side.
+
+---
+
+## 1. The web tool
+
+### Start it (on the PC)
+
+1. Open the `Milo` folder you cloned from GitHub and make sure it is up to date (`git pull` on branch `claude/stoic-johnson-s018me`).
+2. In that folder, open a terminal and run: `python -m http.server 8000`
+3. In Chrome or Edge, go to: `http://localhost:8000/summit8000/`
+
+Leave the terminal open while you use the tool. Closing it stops the tool.
+
+If `python` is not installed, install it from the Microsoft Store, or ask the PC session to start the tool for you.
+
+### Open it on your phone or iPad
+
+There is no public web address yet. While the PC is running step 2 above, and the phone is on the same Wi-Fi:
+
+1. On the PC, find its local address (run `ipconfig`, look for "IPv4 Address", for example `192.168.1.40`).
+2. On the phone, open `http://192.168.1.40:8000/summit8000/` using that address.
+
+Windows may ask once whether to allow Python through the firewall; choose private networks.
+
+### What you see
+
+**Top bar.** Choose a **Peak** and a **Route**. The tabs switch views. The amber **SAMPLE DATA** label means the team positions and forecast on screen are invented examples, not a real expedition. The clock shows local time for that route.
+
+| Tab | What it is for |
+|---|---|
+| **Live** | The route on terrain, team positions, projected summit arrival against your turnaround time, and a wind strip. You can import a tracker feed file (Garmin inReach KML or a GeoJSON track). |
+| **Hazards** | Section-by-section hazards from the research, a terrain-derived slope and fall-line overlay, and an elevation profile along the route. |
+| **Weather** | Wind and temperature at altitude from free forecast models, how far the models agree, and candidate windows under a wind limit you set. |
+| **3D view** | A browser preview of the terrain: stand at a camp, change time of day, check line of sight between two points. This is a preview, not the photoreal viewer. |
+| **Plan** | Build an ascent plan night by night, add a summit push and team members, simulate it, play it back, and compare two plans. |
+| **Replay** | Six real expeditions played entry by entry, with decision points, disputed accounts, lessons, and a "what if" that runs a changed plan through the simulator. A **Show names** switch shows or hides the names of the people involved. |
+
+### How to read what it tells you
+
+- **Figures are ranges.** A single number appears only where the source gives a single number, and it says so.
+- **"No sourced value"** means the research found no figure. The tool does not fill the gap with a guess.
+- **Dashed rings and "unverified"** mark camp positions that have not been confirmed against a source.
+- **"Derived"** marks a position worked out from a mapped route line and the camp's listed height. It is an estimate.
+- **Terrain heights are model values**, not surveyed heights. Each view states the terrain source, its spacing and an allowance.
+- **Nothing in the tool is a go or no-go decision.** It is for planning, briefing, rehearsal, logging and debrief. Decisions stay with the people on the mountain and their forecaster.
+
+### What does not work yet in the web tool
+
+- **Live forecasts and live tracker feeds have not been proven.** The forecast service refused requests from the build machine, and no real tracker has been connected. Importing a feed file works and was tested against real sample feeds.
+- **Routes other than the normal route** are not in the tool yet. Route history for all fourteen peaks is being researched.
+- **Finer terrain** is live for Everest only; eleven more peaks are being switched on now. Kangchenjunga, Annapurna and Dhaulagiri stay on 30 m data.
+- **The glass redesign** exists as design boards only. The tool still has its original dark look.
+
+---
+
+## 2. The Unreal viewer (the photoreal ranges)
+
+This runs only on the PC. The built levels, textures and renders are on that machine and are deliberately not on GitHub: they are very large, and some materials are licensed for your use only.
+
+### Fly around a peak
+
+1. On the PC, open the folder `Milo\summit8000\unreal`.
+2. Double-click **`Fly.bat`** to open Everest. To open another peak, run it from a terminal with the level name, for example `Fly.bat K2`.
+
+Level names: `Everest` (includes Lhotse and Nuptse), `K2`, `Kangchenjunga`, `Makalu`, `ChoOyu`, `Dhaulagiri`, `Manaslu`, `NangaParbat`, `AnnapurnaI`, `GasherbrumI`, `BroadPeak`, `GasherbrumIi`, `Shishapangma`.
+
+Controls:
+
+| Key | Action |
+|---|---|
+| W A S D | Move |
+| Mouse | Look |
+| E / Q | Up / down |
+| Mouse wheel | Change speed |
+| Left Shift (hold) | Five times faster |
+| Alt + F4 | Quit |
+
+The PC session reports that the fly camera starts correctly but **nobody has flown it by hand yet**. If a peak does not open, tell the PC session which one.
+
+### Look at the finished stills
+
+The rendered images are in `Milo\summit8000\unreal\Renders\`, in folders named `v001`, `v002` and so on. Open the highest number. Each folder has a `manifest.json` listing the data credits.
+
+### Open the project in the Unreal Editor
+
+Double-click `Milo\summit8000\unreal\Summit8000.uproject`. The levels are under **Content → Maps**. Use this only if you want to look around the editor; `Fly.bat` is the simpler way to view.
+
+### What is real and what is not in the viewer
+
+- **Real:** the shape of the ground (NASA 8 m elevation data where it exists, 30 m elsewhere), snow and rock extent from a dated satellite image, glacier outlines.
+- **Approximate:** rock colours and rock-band heights.
+- **Illustrative only:** fine snow texture, crevasse shading, cloud and the summit plume.
+- **Not built yet:** icefalls and seracs as real geometry, routes and camps drawn on the mountain, fly-through films with music.
+- **Best from a distance.** Views from about 10 km or more are close to photographic. Close-ups are soft, because nothing finer than 8 m data is free for most peaks.
+- **Known wrong:** Manaslu's summit is 126 m low and Dhaulagiri is rounded, because neither has 8 m data at the top.
+
+The current state of every peak is at the top of `summit8000\unreal\NOTES.md`.
+
+---
+
+## 3. How the two come together
+
+### The intended package
+
+One window on the PC: the Unreal view fills the screen, and the web tool's panels float over it. Choosing a peak, a camp or a time in the panels moves the Unreal camera and sun. Clicking the mountain tells the panels what was picked. The same web tool also runs on its own on a phone or tablet for people who are not at the PC.
+
+### Where it stands today
+
+- **The web side of the join is built and tested** against a stand-in for Unreal.
+- **The Unreal side is not started.** Unreal's built-in browser has not yet been shown to display the panels transparently or pass messages. Until it has, the two do not talk to each other.
+
+### See the intended layout now
+
+With the web tool running (section 1), open:
+
+`http://localhost:8000/summit8000/app/embed/mock-host.html?layout=panels`
+
+This shows the docked-panel layout with a plain stand-in where the Unreal view will be. Change `panels` to `overlay` for the floating layout.
+
+### Use both today
+
+1. Start the web tool (section 1) and open it in a browser window on one half of the screen, or on a second screen or your iPad.
+2. Run `Fly.bat` for the same peak on the other half.
+3. Use the web tool for the route, hazards, weather, plan and replay, and the Unreal window for the photoreal view of the same ground.
+
+They do not follow each other yet: choosing Camp 3 in the web tool will not move the Unreal camera.
+
+### What is needed to finish the join
+
+1. The PC session proves the Unreal browser panel: transparency, clicks passing through to the 3D view, and messages in both directions.
+2. Routes and camps are drawn in the Unreal view from the web tool's data. Only camps with a confirmed position will be drawn.
+3. A packaged build, so you start one program instead of two.
+
+---
+
+## 4. Where things are
+
+| What | Where |
+|---|---|
+| This guide | `summit8000/USER-GUIDE.md` |
+| Web tool | `summit8000/index.html`, `summit8000/app/` |
+| Route, peak and case data | `summit8000/data/` |
+| Terrain for the web tool | `summit8000/terrain/` |
+| Unreal project | `summit8000/unreal/` |
+| Unreal status, per peak | `summit8000/unreal/NOTES.md` |
+| How the two parts talk | `summit8000/unreal/BRIDGE.md` |
+| Research behind the data | `research_notes/`, `reports/` |
+| Design boards, including the glass direction | https://claude.ai/artifact/HCUBorXkp1ag3YnRxmg5iJ |
+
+## 5. Before sharing this with anyone else
+
+- The GitHub repository is **public**. Do not put real expedition plans, team details or tracker feeds in it.
+- Some data has conditions: the Himalayan Database needs written consent for reuse, OpenStreetMap positions must stay credited and shared on the same terms, the forecast service is free for non-commercial use only, and the Megascans materials in the Unreal viewer are licensed to you.
+- Get a legal review before any distribution, paid or free.
