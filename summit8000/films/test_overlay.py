@@ -71,6 +71,11 @@ def test_every_shot_plan_is_safe():
         for sh in ("16x9", "9x16"):
             c, t = m.build(s, sh); _, bad = m.report(c, t, s); assert not bad, (f, sh, bad); assert len(c["frames"]) == round(s["seconds"] * s["fps"])
 
+def test_summit_dot_is_on_the_terrain_top():
+    for peak, r in (("k2", "k2-abruzzi"), ("everest", "everest-south-col")):
+        t = o.Terrain(peak); _, _, c = o.route(r, t); s = next(q for q in c if q["id"] == "summit"); g = np.linspace(-.3, .3, 61); X, Y = np.meshgrid(s["p"][0] + g, s["p"][1] + g)
+        assert t.at(X, Y).max() - s["p"][2] < .003 and s["alt"] in (8611, 8848.86)
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):

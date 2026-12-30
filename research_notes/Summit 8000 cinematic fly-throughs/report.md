@@ -164,7 +164,7 @@ Third version, after the owner twice asked for much better lettering and after t
 
 These come from a small custom renderer using the project's 8 m Everest heights. They show design and light. They are **not** Unreal renders; their snow, rock detail and cloud are invented.
 
-**Recommendation, shared by the creative director:** A for horizontal films, C for vertical ones. The vertical C has wider letter spacing. The peak now sits clear of the R in both.
+**The owner picked out C (Tall) in the vertical Everest picture, as I read their message, and asked for much better quality.** Tall is now used in both shapes. The vertical C has wider letter spacing. The peak now sits clear of the R in both.
 
 **K2, the second film:** `k2-title-A-wide-16x9.jpg`, `k2-title-C-tall-9x16.jpg`, and a route layout, `k2-route-16x9.jpg`.
 

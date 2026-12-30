@@ -14,7 +14,7 @@ Rules built in, so a film cannot break them by accident:
 """
 import argparse, glob, json, math, os, re, subprocess, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -79,6 +79,8 @@ def route(route_id, ter):
         if q.get("status") not in (OK, DERIVED):
             continue
         x, y = ter.local(q["lat"], q["lon"]); z = float(ter.at(x, y))
+        if w["id"] == "summit":                                  # catalogue positions are rounded: put the dot on the terrain's own top
+            g = np.linspace(-.35, .35, 141); X, Y = np.meshgrid(x + g, y + g); Z = ter.at(X, Y); k = np.unravel_index(Z.argmax(), Z.shape); x, y, z = X[k], Y[k], float(Z[k])
         if z > -5:
             camps.append(dict(id=w["id"], name=w["name"].split(" (")[0], alt=(w.get("listedAltM") or {}).get("typical"),
                               estimated=q["status"] == DERIVED, p=np.array([float(x), float(y), z])))
@@ -171,8 +173,9 @@ def tracked(d, xy, text, f, tr, fill, anchor="l"):
     return w
 
 
-TITLE = {"wide": dict(file="Archivo.ttf", wght=700, wdth=125, tr=.17), "tall": dict(file="Anton.ttf", tr=.16)}      # the owner has not chosen yet
-LIGHT = {"sunset": ((255, 240, 220), (186, 182, 196)), "day": ((252, 249, 243), (176, 194, 226))}                       # colour at the top, colour at the foot
+LETTERING = "tall"                                              # used when a plan names no style
+TITLE = {"wide": dict(file="Archivo.ttf", wght=700, wdth=125, tr=.17), "tall": dict(file="Anton.ttf", tr=.16)}
+LIGHT = {"sunset": ((255, 244, 226), (226, 184, 178)), "day": ((255, 253, 248), (206, 219, 242))}                       # colour at the top, colour at the foot
 
 
 def fade(t, a, b, up=.5, down=.5):
@@ -253,6 +256,7 @@ class Overlay:
             x, y, ok = c.project(cp["p"] + [0, 0, .012])
             if ok[0] and x0 < x[0] * S < x1 and y0 < y[0] * S < y1 and c.visible(cp["p"], self.ter)[0]: cand.append((s, cp, x[0] * S, y[0] * S))
         cand.sort(key=lambda q: q[0]); boxes = []; line = [[v * S for v in c.project(P[::4])[:2]] for P, _ in self.pieces]
+        if cand: az, el, _ = horizon(c, self.ter, 400); hx, hy = direction_to_pixel(c, az, el); q = np.argsort(hx); hx, hy = hx[q] * S, hy[q] * S
         f1, f2 = font(33 * self.u * S, 700, 100), font(30 * self.u * S, 500, 100); m = 10 * self.u * S
         for s, cp, x, y in cand[-min(MAX_LABELS, r.get("max_labels", MAX_LABELS)):][::-1]:   # newest first: it wins the space
             alt = f"{cp['alt']:,.0f} m" if cp["alt"] else ""
@@ -261,13 +265,14 @@ class Overlay:
             order = [1, -1] if self.side.get(cp["id"], 1) == 1 else [-1, 1]
             best = None                                          # fewest covered points of the line, then nearest, then same side as before
             for n1, sd in enumerate(order):
-                for n2, dy in enumerate((0, -.9, .9, -1.8, 1.8)):
+                for n2, dy in enumerate((0, -.9, .9, -1.8, 1.8, -2.7)):
                     bx = x + g if sd == 1 else x - g - w; by = y - h * .62 + dy * h
                     B = (bx - m, by - m, bx + w + m, by + h + m)
                     if B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1: continue
                     if any(B[0] < o[2] and o[0] < B[2] and B[1] < o[3] and o[1] < B[3] for o in boxes): continue
                     hit = sum(int(((lx > B[0]) & (lx < B[2]) & (ly > B[1]) & (ly < B[3])).sum()) for lx, ly in line)
-                    score = hit + 6 * n1 + 2 * n2
+                    ys = np.interp(np.linspace(B[0], B[2], 9), hx, hy); rock = float(np.clip((B[3] - ys) / (B[3] - B[1]), 0, 1).mean())   # share of the box in front of mountains
+                    score = hit + 6 * n1 + 2 * n2 + 14 * rock
                     if best is None or score < best[0]: best = (score, sd, bx, by, B)
             if best is None: continue
             _, sd, bx, by, B = best
@@ -282,7 +287,7 @@ class Overlay:
 
     def _title(self, im, c, k, a, i, S):
         """The name in the sky behind the mountain. The matte comes from --mattes (white = sky) when given, otherwise from the terrain."""
-        W, H = im.size; st = TITLE[k.get("style") or ("tall" if H > W else "wide")]; tr = k.get("tracking", st["tr"]); ax = {q: st[q] for q in ("wght", "wdth") if q in st}
+        W, H = im.size; st = TITLE[k.get("style") or LETTERING]; tr = k.get("tracking", st["tr"]); ax = {q: st[q] for q in ("wght", "wdth") if q in st}
         f = font(400, file=st["file"], **ax); L = ImageDraw.Draw(im); n = len(k["text"])
         size = 400 * k["width"] * W / (sum(L.textlength(q, font=f) for q in k["text"]) + tr * 400 * (n - 1)); f = font(size, file=st["file"], **ax)
         m = Image.new("L", (W, H), 0); y = k["foot"] * H; tracked(ImageDraw.Draw(m), (k.get("x", .5) * W, y), k["text"], f, tr, 255, "m"); m = np.asarray(m, np.float32) / 255
@@ -290,8 +295,8 @@ class Overlay:
         if getattr(self, "mattes", None): sky = np.asarray(Image.open(self.mattes[i]).convert("L").resize((W, H), Image.BILINEAR), np.float32) / 255
         else: sky = np.asarray(Image.fromarray((sky_matte(c, self.ter, W // S, H // S) * 255).astype("uint8")).resize((W, H), Image.BILINEAR), np.float32) / 255
         clear = np.clip(a * 1.6 - .6 * v, 0, 1)                      # haze clears from the top down
-        al = m * sky * clear * (1 - .62 * v ** 2.2); top, foot = (np.array(q, np.float32) for q in LIGHT[k.get("light", "sunset")])
-        rgb = top + (foot - top) * (v ** 1.5)[..., None] * np.ones((H, W, 1), np.float32); hid = m * (1 - sky)
+        al = m * sky * clear * (1 - .45 * v ** 3); top, foot = (np.array(q, np.float32) for q in LIGHT[k.get("light", "sunset")])
+        rgb = top + (foot - top) * (v ** 1.7)[..., None] * np.ones((H, W, 1), np.float32); hid = m * (1 - sky)
         self.title_hidden = float(hid.sum() / m.sum())
         im.alpha_composite(Image.fromarray(np.dstack([rgb, al * 255]).astype("uint8"), "RGBA"))
 
@@ -304,6 +309,9 @@ class Overlay:
         while max(sum(d.textlength(c, font=f) for c in l) + tr * f.size * len(l) for l in lines) > x1 - x0: f = font(f.size - 1, 500, 100)
         w = max(sum(d.textlength(c, font=f) for c in l) + tr * f.size * (len(l) - 1) for l in lines); p = .55 * f.size
         ink = tuple(k["ink"]) if "ink" in k else (255, 250, 242)
+        if kind == "height" and "ink" not in k:                  # a soft shade so white numbers read over snow
+            m = Image.new("L", (im.width // 4, im.height // 4), 0); e = ImageDraw.Draw(m); e.rounded_rectangle([(mid - w / 2 - p) / 4, (y - f.size) / 4, (mid + w / 2 + p) / 4, (y + p * .5) / 4], radius=int(f.size / 8), fill=int(105 * a))
+            m = m.filter(ImageFilter.GaussianBlur(f.size / 7)).resize(im.size, Image.BILINEAR); im.alpha_composite(Image.merge("RGBA", [Image.new("L", im.size, q) for q in (10, 14, 26)] + [m]))
         if kind != "height":
             d.rounded_rectangle([mid - w / 2 - p, y - f.size - p * .6, mid + w / 2 + p, y + (len(lines) - 1) * f.size * 1.4 + p], radius=8 * u, fill=(12, 16, 26, int(130 * a)))
         for l in lines: tracked(d, (mid, y), l, f, tr, ink + (A,), "m"); y += f.size * 1.4
