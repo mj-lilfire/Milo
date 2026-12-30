@@ -41,7 +41,7 @@ if FLY:
     RES = (1920, 1080)
     TEMPORAL_SAMPLES = 16
 if os.environ.get("S8K_CAMERA_STILL"):               # first frame of a film camera file, as a still called film_first
-    _q = json.load(open(os.environ["S8K_CAMERA_STILL"], encoding="utf-8"))["frames"][0]
+    _q = json.load(open(os.environ["S8K_CAMERA_STILL"], encoding="utf-8"))["frames"][int(os.environ.get("S8K_CAMERA_STILL_FRAME", "0"))]
     _p = [v / 100000.0 for v in _q["pos"]]; _y, _t = math.radians(_q["yaw"]), math.radians(_q["pitch"])
     ALL_SHOTS.append(("film_first", (_p[0], -_p[1], _p[2] * 1000.0),
                       (_p[0] + 10 * math.cos(_y) * math.cos(_t), -(_p[1] + 10 * math.sin(_y) * math.cos(_t)), (_p[2] + 10 * math.sin(_t)) * 1000.0),
