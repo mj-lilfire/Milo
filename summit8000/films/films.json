@@ -1105,8 +1105,8 @@
   "light": "The last hour of sun on the great white northwest side, off to the left at the title, turning from cream to rose, with soft blue in every hollow.",
   "cloud": "A smooth veil of high cloud above the summit plateau catching pink light, and calm mist in the valleys toward the Nangpa La. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Least certain of all our routes. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLeast certain of all our routes.\nNot for navigation."
+   "Dashed: approximate, not mapped. Route below 6,400 m not shown.\nLeast certain of all our routes. Not for navigation.",
+   "Dashed: approximate, not mapped.\nRoute below 6,400 m not shown.\nLeast certain. Not for navigation."
   ],
   "keys": [
    {
@@ -1210,8 +1210,7 @@
     "lon": 86.74217,
     "source": "https://en.wikipedia.org/wiki/Gyachung_Kang gives 28 05 53 N, 86 44 32 E, 7,952 m"
    }
-  ],
-  "on_hold": "DO NOT RENDER YET: the new line waits for the creative director to look at drafts/cho-oyu-map.jpg"
+  ]
  },
  "nanga-parbat": {
   "peak": "nanga-parbat",

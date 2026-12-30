@@ -12,15 +12,15 @@ Steps: planned → test still → rendered → accepted → sent.
 | K2, second version, replaced | `K2_route_titled.mp4` | acceptance withdrawn; not confirmed as sent | - |
 | K2, earlier version, replaced | `K2_final_titled.mp4` | sent 30 December as a 22.3 MB copy; replaced by the film above | - |
 | K2, clear sky | `shots/k2-clear.json` | on hold: the finished K2 film is the one the owner wants | on hold |
-| Manaslu | `shots/manaslu.json` | planned | planned |
+| Manaslu | `shots/manaslu.json` | stills accepted; rendering on the night of 30 December | planned |
 | Broad Peak | `shots/broad-peak.json` | on hold: the main summit has to be settled first | on hold |
-| Lhotse | `shots/lhotse.json` | planned | planned |
+| Lhotse | `shots/lhotse.json` | stills accepted; rendered 30 December; acceptance not yet reported to this session | planned |
 | Dhaulagiri | `shots/dhaulagiri.json` | planned | planned |
-| Makalu | `shots/makalu.json` | planned | planned |
+| Makalu | `shots/makalu.json` | stills accepted; rendering on the night of 30 December | planned |
 | Gasherbrum I | `shots/gasherbrum-i.json` | planned | planned |
 | Gasherbrum II | `shots/gasherbrum-ii.json`, or `gasherbrum-ii-b.json` with more sun | planned | planned |
 | Shishapangma | `shots/shishapangma.json` | planned | planned |
-| Cho Oyu | `shots/cho-oyu.json` | **on hold, do not render**: source heights to be confirmed | on hold |
+| Cho Oyu | `shots/cho-oyu.json` | planned; released 30 December, last in the stills list | planned |
 | Nanga Parbat | `shots/nanga-parbat.json` | planned | planned |
 | Kangchenjunga | `shots/kangchenjunga.json` | planned | planned |
 | Annapurna I | `shots/annapurna.json` | planned | planned |

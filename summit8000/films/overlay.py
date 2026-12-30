@@ -262,10 +262,11 @@ class Overlay:
         """(first, last) second at which a neighbour's name is up: once title and height have gone and its top is in the picture, until the route goes"""
         if not hasattr(self, "_nt"): self._nt = {}
         if q["name"] not in self._nt:
-            x, y = (float(v) for v in self.ter.local(q["lat"], q["lon"])); g = np.linspace(-.15, .15, 31); X, Y = np.meshgrid(x + g, y + g); Z = self.ter.at(X, Y); j = int(Z.argmax()); top = np.array([X.flat[j], Y.flat[j], Z.flat[j]]); T = []; x0, y0, x1, y1 = safe_box(self.W, self.H); r = self.plan["route"]
+            x, y = (float(v) for v in self.ter.local(q["lat"], q["lon"])); g = np.linspace(-.15, .15, 31); X, Y = np.meshgrid(x + g, y + g); Z = self.ter.at(X, Y); j = int(Z.argmax()); top = np.array([X.flat[j], Y.flat[j], Z.flat[j]]); T = []; x0, y0, x1, y1 = safe_box(self.W, self.H); r = self.plan["route"]; own = next((k["p"] for k in self.camps if k["id"] == "summit"), None)
             for t in np.arange((self.plan.get("title") or {}).get("end", 0), r["end"], .25):
                 c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), self.W, self.H); u, v, ok = c.project(top + [0, 0, .012])
-                if ok[0] and .02 * self.W < u[0] < .98 * self.W and y0 + .03 * self.H < v[0] < y1 and c.visible(top, self.ter)[0]: T.append(float(t))
+                if ok[0] and .02 * self.W < u[0] < .98 * self.W and y0 + .03 * self.H < v[0] < y1 and c.visible(top, self.ter)[0]  and (own is None or abs(u[0] - c.project(own)[0][0]) > (.10 if T else .15) * self.W): T.append(float(t))          # not while it only peeps out beside the subject: the name would seem to be the subject's
+                else: T = []
             self._nt[q["name"]] = (top, T[0], r["end"]) if T else (top, 1e9, 1e9)
         return self._nt[q["name"]]
 

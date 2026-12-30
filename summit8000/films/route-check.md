@@ -217,6 +217,30 @@ Points on the map:
 
 **Sources:** OpenStreetMap point 11345538457; ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/; ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/; OpenStreetMap point 3355624210; OpenStreetMap point 11779974068; OpenStreetMap point for the summit; Wikipedia, https://en.wikipedia.org/wiki/Shishapangma (point 5); Wikipedia, https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth (point B).
 
+## Cho Oyu
+
+![Cho Oyu](route-check/cho-oyu-nw-ridge.jpg)
+
+Points on the map:
+
+1. steep step below Camp 2
+2. broad snow face, Camp 2 height
+3. upper basin below the Yellow Band, Camp 3 height
+4. edge of the summit plateau
+5. summit
+
+**Least certain:** All of it: this is the least certain of our routes. The way through the Yellow Band, between points 3 and 4, most of all. The part below 6,400 m is left out.
+
+| Question | Yes | No | Don't know |
+|---|---|---|---|
+| Does the route cross the Yellow Band about where our line does, between points 3 and 4? | | | |
+| From point 4, does it cross the plateau this way to the true summit at point 5? | | | |
+| Is Camp 1 on the level shoulder where our line starts? | | | |
+| Is the ice cliff just below point 1? | | | |
+| Are Camps 2 and 3 near points 2 and 3? | | | |
+
+**Sources:** Alpenglow Expeditions, https://alpenglowexpeditions.com/blog/guide-the-northwest-ridge-on-cho-oyu; Himalaya King, https://himalayaking.com/blogs/cho-oyu-expedition-route-explained-base-camp-to-summit; Satori Adventures, https://www.satoriadventuresnepal.com/trip/cho-oyu-expedition; Wikipedia, https://en.wikipedia.org/wiki/Cho_Oyu.
+
 ## Annapurna I
 
 ![Annapurna I](route-check/annapurna-north-face.jpg)
@@ -238,7 +262,5 @@ Points on the map:
 **Sources:** ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/.
 
 ## Not on this list
-
-Cho Oyu is held back while its sources are checked.
 
 Everest (both sides) and Manaslu are drawn only from mapped lines, with one 118 m gap left open on Everest's north side.

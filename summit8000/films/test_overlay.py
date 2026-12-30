@@ -311,6 +311,8 @@ def test_no_label_touches_another():
         if not q.get("neighbours"): continue
         for sh in ("16x9", "9x16"):
             c, _ = m.build(json.load(open(f"shots/{n}.json", encoding="utf-8")), sh); v = o.Overlay(dict(c, width=c["width"] // 4, height=c["height"] // 4), json.load(open(f"shots/{n}-{sh}-plan.json", encoding="utf-8"))); a = v.plan["summit_label"]["start"]
+            top, t0, t1 = v._neighbour_time(v.plan["neighbours"][0]); own = next(k["p"] for k in v.camps if k["id"] == "summit"); assert sh == "9x16" or t0 < 30, (n, sh, "the neighbour is never named")
+            for T in np.arange(t0, min(t1, 99), .5): k = o.Camera(v.cam["frames"][int(T * 24)], v.cam["space"], v.W, v.H); assert abs(k.project(top)[0][0] - k.project(own)[0][0]) > .09 * v.W, (n, sh, float(T), "the name would seem to be the subject's")
             for T in np.r_[np.arange(a - .5, a + 3, .25), np.arange(a + 3, v.plan["route"]["end"], 1.5)]:
                 v.frame(int(T * 24)); d = v.drawn
                 for i in range(len(d)):
