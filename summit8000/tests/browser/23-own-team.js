@@ -31,6 +31,9 @@ run('own team', async (browser) => {
   page.on('request', (r) => { if (/Anna|Bela|11%3A30/.test(r.url() + (r.postData() ?? ''))) sent.push(r.url()); });
   await boot(page, 'live');
   await settle(page, 900);
+  // The times below are written for 06:37 at Everest, whatever hour the sample opens at.
+  await page.evaluate(() => window.__summit.store.set({ now: '2027-05-20T00:52:00.000Z' }));
+  await settle(page, 300);
 
   // ---- the way in ----
   check('Team and turnaround, and Import tracker, are labelled buttons in view', await page.getByRole('button', { name: 'Team and turnaround' }).isVisible() && await page.getByRole('button', { name: 'Import tracker' }).isVisible());
