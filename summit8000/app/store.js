@@ -42,8 +42,9 @@ export function routeSessionOf(state) {
 
 /**
  * Store patch for opening a route. session is that route's saved routeSessionOf (or null for
- * a first visit, when buildScenario() supplies the sample). The wind threshold is the user's
- * own figure, not route data: once set it is carried across routes unchanged.
+ * a first visit, when buildScenario() supplies the sample). The wind limit is the sample's until
+ * the person sets or empties it (thresholdIsSample false); from then on it is carried across
+ * routes unchanged, an empty one (null) too.
  */
 export function routePatch(state, { route, peak, terrain, buildScenario }) {
   const sessions = { ...(state.routeSessions ?? {}) };
@@ -51,13 +52,14 @@ export function routePatch(state, { route, peak, terrain, buildScenario }) {
   if (leaving) sessions[state.route.id] = leaving;
   const saved = sessions[route.id] ?? null;
   const scenario = saved?.scenario ?? buildScenario();
-  const hasThreshold = typeof state.thresholdKmh === 'number' && Number.isFinite(state.thresholdKmh);
+  const own = state.thresholdIsSample === false;
   return {
     peak, route, terrain, scenario,
     now: saved?.now ?? scenario.now,
     selectedMemberId: null,
     weatherSeries: saved ? saved.weatherSeries : scenario.forecast,
-    thresholdKmh: hasThreshold ? state.thresholdKmh : scenario.thresholdKmh,
+    thresholdKmh: own ? state.thresholdKmh : scenario.thresholdKmh,
+    thresholdIsSample: !own,
     sampleData: saved ? saved.sampleData : true,
     routeSessions: sessions,
     restoredSession: Boolean(saved),
@@ -75,6 +77,7 @@ export const store = createStore({
   layers: { ...DEFAULT_LAYERS },
   weatherSeries: null,
   thresholdKmh: null,
+  thresholdIsSample: true,
   sampleData: true,
   routeSessions: {},
   restoredSession: false,

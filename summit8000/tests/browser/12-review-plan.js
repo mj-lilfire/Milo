@@ -194,7 +194,8 @@ run('review: plan and shell', async (browser) => {
   await page.waitForSelector('#view .plan');
   await part(page, 'team');
   await page.getByRole('button', { name: 'Uses supplemental oxygen' }).click();
-  for (const [label, v] of [['Flow while climbing (L/min)', '2'], ['Flow while sleeping (L/min)', '0.5']]) { const f = page.getByLabel(label); await f.fill(v); await f.dispatchEvent('change'); }
+  // The form starts empty: every figure is entered, the bottle too.
+  for (const [label, v] of [['Bottle 1 (litres of gas)', '1200'], ['Flow while climbing (L/min)', '2'], ['Flow while sleeping (L/min)', '0.5']]) { const f = page.getByLabel(label); await f.fill(v); await f.dispatchEvent('change'); }
   for (const start of ['00:00', '12:00']) {
     await setTime(page, 'Push start (local time)', start);
     await simulate(page);

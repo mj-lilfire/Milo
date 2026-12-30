@@ -11,6 +11,8 @@ import { createPlanFiles } from './plan-files.js';
 import { PLACE_NOTE } from './plan-files-logic.js';
 import { outsideText, seasonOf } from '../season.js';
 import * as L from './plan-logic.js';
+import { modelName, limitOf, ownLimit, NO_LIMIT, SAMPLE_LIMIT, forecastAge, silentText, fewModelsText } from './wind-words.js';
+import { hoursKnownText } from '../../core/simulate.js';
 import { NO_HEIGHT, hasHeight } from '../../core/height.js';
 
 // Loaded once and awaited so the first paint is styled; a missing stylesheet must not block the view.
@@ -304,7 +306,7 @@ function mount(host, ctx) {
     root, routes, openRoute: route.id, canKeep: Boolean(storage),
     peakOf: (r) => store.get().peaks?.find((p) => p.id === r.peakId) ?? null,
     kept: () => Object.fromEntries(Object.entries(stateNow()).map(([id, e]) => [id, e.variants])),
-    getLimit: () => store.get().thresholdKmh ?? null,
+    getLimit: () => { const limit = limitOf(store.get()); return limit.sample ? null : limit.kmh; }, // a sample value is nobody's limit
     apply(result, { thresholdKmh, refused }) {
       const before = stateNow(), here = result.kept[route.id] ?? null;
       const active = here && result.first?.route === route.id ? result.first.index : S.active;
@@ -314,9 +316,9 @@ function mount(host, ctx) {
         if (err && Object.keys(entries).some((id) => id !== route.id)) return `${err} Nothing was loaded.`;
         if (err) say(err);
       }
-      undo = { entries: Object.fromEntries(Object.keys(entries).map((id) => [id, before[id] ?? null])), thresholdKmh: thresholdKmh === null ? undefined : store.get().thresholdKmh };
+      undo = { entries: Object.fromEntries(Object.keys(entries).map((id) => [id, before[id] ?? null])), limit: thresholdKmh === null ? undefined : { thresholdKmh: store.get().thresholdKmh, thresholdIsSample: store.get().thresholdIsSample } };
       if (here) showVariants(here.map((v) => ({ result: null, stale: false, ...v })), active);
-      if (thresholdKmh !== null) store.set({ thresholdKmh });
+      if (thresholdKmh !== null) store.set(ownLimit(thresholdKmh));
       const elsewhere = Object.keys(result.kept).filter((id) => id !== route.id).map((id) => L.shortName(routes[id].name));
       const parts = [result.added && `${result.added} added`, result.replaced && `${result.replaced} replaced`, result.skipped && `${result.skipped} skipped`, refused && `${refused} could not be read`].filter(Boolean);
       say(`Loaded from the file: ${parts.join(', ')}.${elsewhere.length ? ` Plans for ${elsewhere.join(', ')} are there when you choose that route in the top bar.` : ''} Nothing has been simulated yet. Undo works until the next change.`);
@@ -333,11 +335,11 @@ function mount(host, ctx) {
   }
   function undoLoad() {
     if (!undo) return;
-    const { entries, thresholdKmh } = undo;
+    const { entries, limit } = undo;
     if (storage) { const err = L.writeRoutes(storage, entries); if (err) { say(err); return; } }
     forgetUndo();
     if (entries[route.id]) showVariants(entries[route.id].variants, entries[route.id].active);
-    if (thresholdKmh !== undefined) store.set({ thresholdKmh });
+    if (limit !== undefined) store.set(limit);
     say('The load was undone. Your plans are as they were before it.');
     loadBtn.focus({ preventScroll: true });
   }
@@ -487,9 +489,10 @@ function mount(host, ctx) {
       pushDerived.textContent = `The push is set to start on day ${sp.dayIndex + 1}, but neither that day nor the next has the summit as its high point. Choose a summit day here, or set the summit as a high point in the itinerary.`;
     } else {
       const startDay = at.eveningStart ? at.summitDay - 1 : at.summitDay;
-      const date = L.dayDate(plan.startDate, startDay);
+      const date = L.dayDate(plan.startDate, startDay), turn = L.turnaroundOf(plan, route);
       pushDerived.textContent = `The push leaves ${wpName(sp.fromWaypointId)}, the sleeping point of the night before the summit day (taken from the itinerary), at ${sp.startTimeLocal || 'a time not yet entered'}${date ? ` on ${L.fmtDateText(date, { year: false })}` : ''}`
-        + `${at.eveningStart ? ', the evening before the summit day' : ''}. ${sp.turnaroundTimeLocal ? `Turnaround ${sp.turnaroundTimeLocal}, read as the first time the clock shows it after the start.` : 'No turnaround time is set.'}`;
+        + `${at.eveningStart ? ', the evening before the summit day' : ''}. ${sp.turnaroundTimeLocal ? `Turnaround ${sp.turnaroundTimeLocal}${turn?.nextDay && turn.date ? ` on ${L.fmtDateText(turn.date, { year: false })}` : ''}, read as the first time the clock shows it after the start.` : 'No turnaround time is set.'}`;
+      if (turn?.question) pushDerived.append(' ', el('strong', { 'data-turn-question': '' }, turn.question));
     }
   }
 
@@ -532,7 +535,7 @@ function mount(host, ctx) {
           numField('Flow while climbing (L/min)', ox.flowLpmClimb, `team[${i}].oxygen.flowLpmClimb`, (p, v) => L.setOxygen(p, i, { flowLpmClimb: v }, route)),
           numField('Flow while sleeping (L/min)', ox.flowLpmSleep, `team[${i}].oxygen.flowLpmSleep`, (p, v) => L.setOxygen(p, i, { flowLpmSleep: v }, route)),
           field('Oxygen used from', startSel, { path: `team[${i}].oxygen.startAtWaypointId`, help: 'Counted at and above this waypoint, on every rotation.' })),
-        el('p', { class: 'fine pl-help' }, 'The first values are form placeholders, not suggestions: one 1,200 L reference cylinder (an unverified figure) and flows of 0 L/min. Enter your own bottles and flows.'));
+        el('p', { class: 'fine pl-help' }, 'Enter your own bottles and flows: the plan cannot be simulated without them. For scale only, a 4 L cylinder is often given as about 1,200 L of gas (an unverified figure). The place is the highest camp until you change it.'));
     }
     return el('fieldset', { class: 'pl-member' },
       legend,
@@ -566,33 +569,39 @@ function mount(host, ctx) {
   let alignTo = null;
   windInput.addEventListener('change', () => {
     const v = numOrNull(windInput.value);
-    if (v !== null && v >= 0) store.set({ thresholdKmh: v });
+    if (windInput.value.trim() === '' && !windInput.validity.badInput) store.set(ownLimit(null)); // left empty: no limit, and it stays so
+    else if (v !== null && v >= 0) store.set(ownLimit(v));
     else { windInput.value = store.get().thresholdKmh ?? ''; say('The wind limit needs a number of 0 or more. The earlier value was kept.'); }
   });
   alignBtn.addEventListener('click', () => { if (alignTo) edit((p) => ({ ...p, startDate: alignTo })); });
   fill(windPanel,
-    field('Your wind limit (km/h)', windInput, { path: 'thresholdKmh', help: 'Your own figure, shared with the Live and Weather views. No authoritative limit exists.' }),
+    field('Wind limit (km/h)', windInput, { path: 'thresholdKmh', help: 'Your own figure, shared with the Live and Weather views. Leave it empty for none. No authoritative limit exists.' }),
     windNote, forecastNote, alignBtn);
   function syncWind() {
     const st = store.get();
     const plan = cur().plan;
     if (document.activeElement !== windInput) windInput.value = isNum(st.thresholdKmh) ? st.thresholdKmh : '';
-    windNote.textContent = st.scenario?.sample && st.thresholdKmh === st.scenario.thresholdKmh
-      ? `The ${fmtNum(st.thresholdKmh)} km/h shown at first is a sample value only.` : '';
+    const limit = limitOf(st);
+    windNote.textContent = limit.kmh === null ? NO_LIMIT : limit.sample ? `The ${fmtNum(limit.kmh)} km/h shown is a sample value. ${SAMPLE_LIMIT}` : '';
     windNote.hidden = !windNote.textContent;
-    const a = L.forecastAlignment(plan, route, st.weatherSeries);
+    let a = L.forecastAlignment(plan, route, st.weatherSeries), upTo = a?.toTurnaround ? 'the turnaround' : 'the end of the summit day';
+    // Once the plan can be run, the hours are those of the run, so that this line and the results never differ.
+    const out = a?.summitDate ? L.runPlan(plan, { route, peak, weatherSeries: st.weatherSeries }) : null, w = out?.ok ? out.result.summitDay?.weather : null;
+    if (w) { a = { ...a, coverage: w.coverage, ...w.windHours, pushFrom: w.interval.start, pushTo: w.interval.end }; upTo = w.interval.basis.replace(/^push start to /, ''); }
     alignTo = null;
     if (!a) {
       forecastNote.textContent = 'No forecast is loaded, so the simulation shows no wind over the push. A forecast can be loaded in the Weather view.';
     } else {
       const span = `${L.fmtStamp({ local: a.startLocal })} to ${L.fmtStamp({ local: a.endLocal })} ${a.startLocal.slice(0, 4)}`;
+      const age = forecastAge(st.weatherSeries, Date.now());
       fill(forecastNote,
         a.sample && sampleChip(), a.sample && ' ',
         `The loaded forecast runs from ${span}, local time. `,
         a.summitDate === null ? 'The plan has no summit push to set against it.'
-          : a.summitDayCovered ? `The plan\u2019s summit day, ${L.fmtDateText(a.summitDate)}, falls inside it.`
-            : `The plan\u2019s summit day, ${L.fmtDateText(a.summitDate)}, is outside it, so no wind is shown over the push.`);
-      if (a.summitDate !== null && !a.summitDayCovered && a.alignedStartDate) alignTo = a.alignedStartDate;
+          : a.coverage === 'none' ? `The plan\u2019s summit day, ${L.fmtDateText(a.summitDate)}, is outside its data, so no wind is shown over the push.`
+            : `For the push, ${L.fmtStamp(a.pushFrom)} to ${L.fmtStamp(a.pushTo)} (to ${upTo}), it has ${a.coverage === 'full' ? 'wind for every hour' : hoursKnownText('wind', a)}.`,
+        age && ` The forecast was ${age.text}.`, age?.warning && el('strong', {}, ` ${age.warning}`), age?.why && ` ${age.why}`);
+      if (a.summitDate !== null && a.coverage !== 'full' && a.alignedStartDate && a.alignedStartDate !== plan.startDate) alignTo = a.alignedStartDate;
     }
     alignBtn.hidden = !alignTo;
     if (alignTo) alignBtn.textContent = `Move the start date to ${L.fmtDateText(alignTo)} so the summit day meets the forecast`;
@@ -828,9 +837,10 @@ function mount(host, ctx) {
         fact('Hours above 5,500 m in the plan', end(m.hoursAbove5500, { unit: 'h', digits: 0 }), !m.hoursAbove5500 ? since : m.exposureNote),
         fact('Ascent-rule findings', `${m.breachCount}`, `${m.wmsBreachCount} against the WMS rule${m.uncheckedCount ? `; ${m.uncheckedCount} night${m.uncheckedCount > 1 ? 's' : ''} not checked, or not in full` : ''}. Prompts for review, listed under Nights.`),
         o && fact('Oxygen carried', `${fmtNum(o.litresTotal)} L`, `${o.bottles} bottle${o.bottles === 1 ? '' : 's'}; ${fmtNum(o.flowLpmClimb, 1)} L/min climbing, ${fmtNum(o.flowLpmSleep, 1)} L/min sleeping, from ${wpName(o.startAtWaypointId)}`),
-        o && fact('Oxygen remaining at the end', L.rangeText(o.remainingEnd, { unit: 'L' }),
+        o && !o.flowEntered && fact('Oxygen remaining at the end', L.NOT_WORKED_OUT, 'no oxygen flow is entered for this member'),
+        o && o.flowEntered && fact('Oxygen remaining at the end', L.rangeText(o.remainingEnd, { unit: 'L' }),
           o.upperBoundOnly ? 'An upper bound only: a leg on oxygen has no sourced duration, so its use cannot be computed.' : 'low end: longest durations less a 10 % allowance; high end: shortest durations, ideal arithmetic'),
-        o && (o.depletedEarliest || o.depletedLatest) && fact('Supply runs out',
+        o && o.flowEntered && (o.depletedEarliest || o.depletedLatest) && fact('Supply runs out',
           o.depletedEarliest && o.depletedLatest
             ? (o.depletedEarliest === o.depletedLatest ? `${stamp(o.depletedEarliest)} (one time: the runs do not differ)` : `${stamp(o.depletedEarliest)} to ${stamp(o.depletedLatest)}`)
             : `in some runs only: ${stamp(o.depletedEarliest ?? o.depletedLatest)}`,
@@ -842,7 +852,7 @@ function mount(host, ctx) {
           ariaLabel: `Modelled acclimatised altitude of ${m.label} at the end of each day, as a range. ${m.acclimatisedEnd ? `It ends at ${L.rangeText(m.acclimatisedEnd, { unit: 'm' })}.` : `It is ${m.runningNote}.`}`,
         }),
         el('figcaption', { class: 'fine pl-sub' }, 'Modelled acclimatised altitude at the end of each day, 0 to 9,000 m. Band: the range across the three runs and the slow and fast responder assumptions. Line: the midpoint run.', m.runningNote && !m.acclimatisedEnd ? ` It stops where it is ${m.runningNote}.` : null)),
-      o && el('figure', { class: 'pl-fig' },
+      o && o.flowEntered && el('figure', { class: 'pl-fig' },
         bandChart({
           timesMs: m.series.timesMs, median: m.series.oxygen.expected, min: m.series.oxygen.min, max: m.series.oxygen.max,
           yMax: Math.max(1, o.litresTotal), width: w, height: 110, tone: 'weather',
@@ -851,34 +861,40 @@ function mount(host, ctx) {
         el('figcaption', { class: 'fine pl-sub' }, `Oxygen remaining at the end of each day, 0 to ${fmtNum(o.litresTotal)} L. Where the band stops, only an upper bound is known.`)));
   }
 
-  function weatherBlock(sm) {
+  function weatherBlock(sm, utcOffset) {
     const w = sm.weather;
-    const series = store.get().weatherSeries;
+    const series = cur().series ?? store.get().weatherSeries; // the one this result was worked out from
     const sampleSeries = series?.sample === true || series?.meta?.sample === true;
+    const age = forecastAge(series, Date.now());
     if (!w) return el('p', {}, 'No forecast was loaded when this was simulated, so no wind is shown over the push.');
     const head = el('p', { class: 'pl-wx__head' }, sampleSeries && sampleChip(), sampleSeries && ' ',
-      `Model output at ${fmtNum(w.altM)} m from ${L.fmtStamp(w.interval.start)} to ${L.fmtStamp(w.interval.end)}. Interval: ${w.interval.basis}. Models: ${w.models.join(', ') || 'none'}.`);
+      `Model output at ${fmtNum(w.altM)} m from ${L.fmtStamp(w.interval.start)} to ${L.fmtStamp(w.interval.end)}. Interval: ${w.interval.basis}. Models: ${w.models.join(', ') || 'none'}.`, age && ` The forecast was ${age.text}.`, age?.warning && el('strong', {}, ` ${age.warning}`), age?.why && ` ${age.why}`);
     if (w.coverage === 'none') {
-      return [head, el('p', { class: 'pl-wx__none' }, 'The loaded forecast has no step inside that interval, so no wind is shown. The forecast and the plan\u2019s dates do not meet; the Wind part of the plan shows both.')];
+      return [head, el('p', { class: 'pl-wx__none' }, 'No data: the loaded forecast has no wind for any hour of that interval. The forecast and the plan\u2019s dates do not meet; the Wind part of the plan shows both.')];
     }
     const fb = w.frostbiteTimeBand;
     const cw = w.candidateWindows;
     const yes = (v) => (v === null ? 'not known' : v ? 'yes' : 'no');
     return [head,
-      w.coverage === 'partial' && el('p', { class: 'pl-wx__none' }, `The forecast covers only part of the interval (${w.stepsInInterval} hourly steps inside it).`),
+      w.modelsWithGaps.length > 0 && el('p', { class: 'pl-wx__none' }, `Not from every model: ${w.modelsWithGaps.map(modelName).join(', ')} ${w.modelsWithGaps.length > 1 ? 'have' : 'has'} no wind for some or all of these hours, and the figures there rest on the others.`),
+      w.coverage === 'partial' && el('p', { class: 'pl-wx__none', 'data-wind-hours': '' }, el('strong', {}, sentence(hoursKnownText('Wind', w.windHours))), ` Known: ${w.windHours.known.map((k) => `${L.fmtStamp(k.from)} to ${L.fmtStamp(k.to)}`).join('; ') || 'single hours only'}.`),
       el('dl', { class: 'pl-facts' },
-        el('div', { class: 'pl-fact' }, el('dt', {}, 'Wind over the push, all models'), el('dd', {}, el('span', { class: 'num' }, w.windKmh ? `${fmtNum(w.windKmh.min)}\u2013${fmtNum(w.windKmh.max)} km/h` : L.NO_SOURCED),
-          w.windKmh && el('span', { class: 'fine pl-sub' }, `model median ${fmtNum(w.windKmh.medianMin)}\u2013${fmtNum(w.windKmh.medianMax)} km/h; free-air values, ridge gusts can be higher`))),
-        el('div', { class: 'pl-fact' }, el('dt', {}, 'Temperature'), el('dd', {}, el('span', { class: 'num' }, w.tempC ? `${fmtNum(w.tempC.min)} to ${fmtNum(w.tempC.max)} \u00b0C` : L.NO_SOURCED))),
-        el('div', { class: 'pl-fact' }, el('dt', {}, 'Wind chill (sea-level index)'), el('dd', {}, el('span', { class: 'num' }, w.windChillC ? `${fmtNum(w.windChillC.min)} to ${fmtNum(w.windChillC.max)} \u00b0C` : L.NO_SOURCED),
+        el('div', { class: 'pl-fact' }, el('dt', {}, w.coverage === 'partial' ? 'Wind over the push, where known' : w.modelsWithGaps.length ? 'Wind over the push, models with data' : 'Wind over the push, all models'), el('dd', {}, el('span', { class: 'num' }, w.windKmh ? `${fmtNum(w.windKmh.min)}\u2013${fmtNum(w.windKmh.max)} km/h` : L.NO_SOURCED),
+          w.windKmh && el('span', { class: 'fine pl-sub' }, `model median ${fmtNum(w.windKmh.medianMin)}\u2013${fmtNum(w.windKmh.medianMax)} km/h; free-air values, ridge gusts can be higher${w.coverage === 'partial' ? `; ${hoursKnownText('wind', w.windHours)}` : ''}`))),
+        el('div', { class: 'pl-fact' }, el('dt', {}, 'Temperature'), el('dd', {}, el('span', { class: 'num' }, w.tempC ? `${fmtNum(w.tempC.min)} to ${fmtNum(w.tempC.max)} \u00b0C` : 'No data'),
+          w.tempC && w.temperatureHours.knownHours < w.temperatureHours.totalHours && el('span', { class: 'fine pl-sub' }, hoursKnownText('temperature', w.temperatureHours)))),
+        el('div', { class: 'pl-fact' }, el('dt', {}, 'Wind chill (sea-level index)'), el('dd', {}, el('span', { class: 'num' }, w.windChillC ? `${fmtNum(w.windChillC.min)} to ${fmtNum(w.windChillC.max)} \u00b0C` : 'No data'),
           fb && el('span', { class: 'fine pl-sub' }, `frostbite time band for exposed skin: ${fb.atColdest.band.replace(/-/g, ' ')} at the coldest, ${fb.atMildest.band.replace(/-/g, ' ')} at the mildest`))),
         w.atExpectedArrival && el('div', { class: 'pl-fact' }, el('dt', {}, 'At the expected summit arrival'), el('dd', {},
           el('span', { class: 'num' }, w.atExpectedArrival.windKmh ? `${fmtNum(w.atExpectedArrival.windKmh.min)}\u2013${fmtNum(w.atExpectedArrival.windKmh.max)} km/h` : L.NO_SOURCED),
-          el('span', { class: 'fine pl-sub' }, `series step ${L.fmtStamp(w.atExpectedArrival.seriesTime)}`)))),
+          el('span', { class: 'fine pl-sub' }, `for ${L.fmtStamp(w.atExpectedArrival.seriesTime)}, the nearest forecast hour`))),
+        w.noArrivalFigure && el('div', { class: 'pl-fact' }, el('dt', {}, 'At the expected summit arrival'), el('dd', {}, el('span', { class: 'nodata' }, 'No data'), el('span', { class: 'fine pl-sub' }, w.noArrivalFigure)))),
       cw ? el('div', { class: 'pl-wx__windows' },
-        el('p', {}, `Your limit ${fmtNum(cw.thresholdKmh)} km/h (your own input): ${cw.windows.length} candidate window${cw.windows.length === 1 ? '' : 's'} in the series, ${cw.windows.filter((x) => x.overlapsPush).length} overlapping the push interval.`),
+        el('p', {}, `${cw.thresholdSource === 'user input' ? `Your limit ${fmtNum(cw.thresholdKmh)} km/h (your own input)` : `Sample limit ${fmtNum(cw.thresholdKmh)} km/h (not yours)`}: ${cw.windows.length} candidate window${cw.windows.length === 1 ? '' : 's'} in the series, ${cw.windows.filter((x) => x.overlapsPush).length} overlapping the push interval.`),
+        silentText({ dropouts: cw.dropouts, absentModels: cw.absentModels }, (ms) => L.fmtStamp({ local: new Date(ms + utcOffset * 60000).toISOString() })).map((t) => el('p', { class: 'pl-wx__none' }, el('strong', {}, t))),
         cw.windows.length ? el('ul', {}, cw.windows.map((x) => el('li', {},
           `Candidate window ${L.fmtStamp(x.start)} to ${L.fmtStamp(x.end)} (${fmtNum(x.hours)} h): overlaps the push interval for ${fmtNum(x.overlapHours, 1)} h; covers the whole interval: ${yes(x.coversWholeInterval)}; contains the expected summit arrival: ${yes(x.containsExpectedSummitArrival)}.`,
+          x.modelAgreement?.components?.minModels < 2 && ` ${fewModelsText(1)}`,
           x.modelAgreement?.level ? ` Model agreement ${x.modelAgreement.level}: ${(x.modelAgreement.reasons ?? []).join('; ')}.` : ''))) : null,
         el('p', { class: 'fine pl-sub' }, w.candidateWindowsNote, ' Agreement between models is not confidence that a window will occur.'),
         cw.caveats?.length ? limitsDetails(`Caveats on candidate windows (${cw.caveats.length})`, cw.caveats) : null)
@@ -911,7 +927,7 @@ function mount(host, ctx) {
       el('dl', { class: 'pl-facts pl-facts--row' },
         fact('Push start', sm.start, `from ${sm.fromName}${sm.eveningStart ? ', the evening before the summit day' : ''}; ${L.fmtOffset(result.utcOffsetMinutes)}${utcOnly ? ', which is UTC and not local time: no offset is stated' : ''}`),
         outsideText(route, sm.date) && fact('Season', outsideText(route, sm.date), 'read from the route data; a fact about the dates, nothing more'),
-        fact('Turnaround', sm.turnaround ?? 'none entered', sm.turnaround ? 'your own figure' : null),
+        fact('Turnaround', sm.turnaround ?? 'none entered', sm.turnaround ? `your own figure${sm.turnaroundNextDay ? '; the day after the push starts' : ''}` : null),
         fact('Sunrise and sunset', sm.daylight.none ? (sm.daylight.withheld ? 'withheld' : 'none this day') : `${sm.daylight.sunrise} and ${sm.daylight.sunset}`,
           sm.daylight.none ? `${sm.daylight.none}${sm.daylight.withheld ? '. Enter a UTC offset beside the start date to get them' : ''}`
             : `flat sea-level horizon, ${L.fmtOffset(result.utcOffsetMinutes)}${sm.daylight.startBeforeSunrise ? `; the push starts ${sm.daylight.startBeforeSunrise}` : ''}`)),
@@ -919,8 +935,9 @@ function mount(host, ctx) {
       el('p', { class: 'fine pl-sub' }, 'Descent legs are not timed one by one.'),
       el('div', { class: 'pl-margin', 'data-margin': sm.margin ? 'range' : 'none' },
         el('h3', { class: 'fl-h' }, 'Margin against the turnaround time'),
+        sm.turnaroundQuestion && el('p', { class: 'pl-wx__none', 'data-turn-question': '' }, el('strong', {}, sm.turnaroundQuestion)),
         sm.margin
-          ? [el('p', { class: 'pl-margin__value' }, el('span', { class: 'num' }, `Summit arrival ${sm.margin.text} the turnaround time`),
+          ? [el('p', { class: 'pl-margin__value' }, el('span', { class: 'num' }, `Summit arrival ${sm.margin.text} the turnaround time${sm.turnaroundNextDay ? `, ${sm.turnaround}` : ''}`),
             el('span', { class: 'fine pl-sub' }, sm.margin.single ? ` ${L.SINGLE_FIGURE}` : ` expected ${sm.margin.expected}`)),
             el('ul', { class: 'pl-margin__facts' }, sm.margin.facts.map((f) => el('li', {}, f))),
             el('p', { class: 'fine pl-sub' }, 'A range of clock arithmetic on the listed durations. Negative margins are stated as \u201cafter\u201d; nothing here says what to do about them.')]
@@ -933,10 +950,10 @@ function mount(host, ctx) {
       oxy.length ? (el('table', { class: 't pl-oxy' },
         el('thead', {}, el('tr', {}, ['Member', 'At push start', 'Needed, up and down', 'Supply minus need'].map((h) => el('th', { scope: 'col' }, h)))),
         el('tbody', {}, oxy.map((m) => el('tr', {},
-          el('th', { scope: 'row' }, m.label, el('span', { class: 'fine pl-sub' }, `${fmtNum(m.oxygen.flowLpmClimb, 1)} L/min climbing`)),
-          el('td', {}, m.oxygen.atStart), el('td', {}, m.oxygen.required, m.oxygen.missing.length ? el('span', { class: 'fine pl-sub' }, `missing: ${m.oxygen.missing.join('; ')}`) : null),
-          el('td', {}, m.oxygen.margin)))))) : null,
-      el('div', { class: 'pl-wx' }, el('h3', { class: 'fl-h' }, 'Wind over the push'), weatherBlock(sm)),
+          el('th', { scope: 'row' }, m.label, el('span', { class: 'fine pl-sub' }, m.oxygen.noFlow ? 'no climbing flow entered' : `${fmtNum(m.oxygen.flowLpmClimb, 1)} L/min climbing`)),
+          m.oxygen.noFlow ? el('td', { colspan: 3 }, 'Not worked out: no flow while climbing is entered.') : [el('td', {}, m.oxygen.atStart), el('td', {}, m.oxygen.required, m.oxygen.missing.length ? el('span', { class: 'fine pl-sub' }, `missing: ${m.oxygen.missing.join('; ')}`) : null),
+          el('td', {}, m.oxygen.margin)]))))) : null,
+      el('div', { class: 'pl-wx' }, el('h3', { class: 'fl-h' }, 'Wind over the push'), weatherBlock(sm, result.utcOffsetMinutes)),
     ];
     return section(hid, `Summit day \u00b7 ${L.fmtDateText(sm.date)}`, main, qualifiers(result, {
       tiers: ['legHours', 'expectedValue', 'impliedDescent', 'assumedVerticalRate', 'paceScaling', 'daylight', 'summitWeather'],
@@ -978,6 +995,7 @@ function mount(host, ctx) {
       fill(ui.list, el('li', {}, 'Press Play on terrain, or move the slider, to place the planned positions:'),
         m.singleFigure ? el('li', { class: 'pl-play__key' }, 'one marker: single listed figures, spread not known')
           : [m.runs.map((run) => el('li', { class: 'pl-play__key' }, el('span', { class: 'pl-play__run' }, run.label), el('span', {}, run.words))), el('li', { class: 'pl-dim' }, 'The ends and middle of a range, not three teams.')]);
+      if (pb.windNote) ui.list.append(el('li', { class: 'pl-play__wind' }, el('strong', {}, pb.windNote)));
       ui.clockNote.textContent = 'Playback moves the scenario clock in the top bar through the planned summit day. Stopping puts the clock back where it was.';
       return;
     }
@@ -992,6 +1010,7 @@ function mount(host, ctx) {
     fill(ui.list, pos.map((p) => el('li', { 'data-run': p.run, 'data-state': p.state },
       el('span', { class: 'pl-play__run', title: sentence(p.runWords) }, `Planned \u00b7 ${p.label}`),
       el('span', {}, `${m.singleFigure ? `${sentence(p.runWords).replace(/\.$/, '')}: ` : ''}${sentence(p.words).replace(/\.$/, '')}${isNum(p.altM) && p.state !== 'beyond-sourced' ? `, about ${fmtNum(p.altM)} m` : ''}.`))));
+    if (pb.windNote) ui.list.append(el('li', { class: 'pl-play__wind' }, el('strong', {}, pb.windNote)));
     ui.clockNote.textContent = 'The scenario clock in the top bar is on the planned summit day while this plays. Stop puts it back where it was.';
   }
 
@@ -1009,6 +1028,8 @@ function mount(host, ctx) {
     const placement = core.routes.routePlacement(route, peak, store.get().terrain ?? null);
     const model = L.playbackModel(result, route, peak, placement);
     S.playback.model = model;
+    const over = result.summitDay?.weather;
+    S.playback.windNote = !over || over.coverage === 'full' ? null : over.coverage === 'none' ? 'Forecast: no data for this push.' : sentence(hoursKnownText('Forecast wind over the push', over.windHours));
     S.playback.utcOnly = result.utcOffsetSource === 'assumed-utc';
     if (!model) return null;
     const hid = `${id}-play-h`;
@@ -1167,7 +1188,7 @@ function mount(host, ctx) {
   function simulate() {
     const v = cur();
     const st = store.get();
-    const out = L.runPlan(v.plan, { route, peak, weatherSeries: st.weatherSeries, thresholdKmh: st.thresholdKmh });
+    const out = L.runPlan(v.plan, { route, peak, weatherSeries: st.weatherSeries, thresholdKmh: st.thresholdKmh, thresholdIsSample: st.thresholdIsSample });
     if (!out.ok) {
       say(`Not simulated: ${out.problems.length} entr${out.problems.length === 1 ? 'y needs' : 'ies need'} attention. ${out.problems[0].where}: ${sentence(out.problems[0].message)}`);
       refresh();
@@ -1176,6 +1197,7 @@ function mount(host, ctx) {
       return;
     }
     v.result = out.result;
+    v.series = st.weatherSeries;
     v.stale = false;
     renderResults();
     say(`Simulated \u201c${v.name}\u201d: ${out.result.summary.nights} nights. ${layout() === 'desk' ? 'The results are at the right.' : 'The results are under Results.'}`);
@@ -1211,7 +1233,7 @@ function mount(host, ctx) {
       const results = [];
       for (const i of [c.a, c.b]) {
         const v = S.variants[i];
-        const out = L.runPlan(v.plan, { route, peak, weatherSeries: st.weatherSeries, thresholdKmh: st.thresholdKmh });
+        const out = L.runPlan(v.plan, { route, peak, weatherSeries: st.weatherSeries, thresholdKmh: st.thresholdKmh, thresholdIsSample: st.thresholdIsSample });
         if (!out.ok) {
           c.table = null;
           c.error = `\u201c${v.name}\u201d cannot be simulated yet (${out.problems[0].where}: ${out.problems[0].message}), so there is nothing to set side by side. Open that variant and see \u201cCheck of the entries\u201d.`;
@@ -1219,6 +1241,7 @@ function mount(host, ctx) {
           return;
         }
         v.result = out.result;
+        v.series = st.weatherSeries;
         v.stale = false;
         results.push(out.result);
       }
@@ -1266,7 +1289,7 @@ function mount(host, ctx) {
   // ---------- wiring ----------
   disposers.push(store.subscribe((next, prev) => {
     if (next.now !== prev.now && S.playback.active) drawPlayback(Date.parse(next.now));
-    if (next.thresholdKmh !== prev.thresholdKmh || next.weatherSeries !== prev.weatherSeries) {
+    if (next.thresholdKmh !== prev.thresholdKmh || next.thresholdIsSample !== prev.thresholdIsSample || next.weatherSeries !== prev.weatherSeries) {
       for (const v of S.variants) markStale(v);
       refresh();
     }

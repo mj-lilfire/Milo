@@ -108,8 +108,9 @@ test('editing the itinerary takes the template label off; a note alone does not'
 test('problems carry form names for nights, members and bottles', () => {
   let plan = L.newPlan(everest, peakOf(everest));
   plan = L.setOxygen(plan, 0, {}, everest);
-  ok(plan, everest);
-  assert.deepEqual(plan.team[0].oxygen, { bottles: [{ litres: 1200 }], flowLpmClimb: 0, flowLpmSleep: 0, startAtWaypointId: 'c4' });
+  // The form starts empty and the plan asks for each entry.
+  assert.deepEqual(plan.team[0].oxygen, { bottles: [{ litres: null }], flowLpmClimb: null, flowLpmSleep: null, startAtWaypointId: 'c4' });
+  assert.deepEqual(L.describeProblems(plan, everest).map((p) => p.path), ['team[0].oxygen.bottles[0].litres', 'team[0].oxygen.flowLpmClimb', 'team[0].oxygen.flowLpmSleep']);
   plan = L.addBottle(plan, 0);
   plan = L.setBottle(plan, 0, 1, null);
   plan = L.setMember(plan, 0, { residenceAltM: null, label: 'Lead guide' });
@@ -419,7 +420,7 @@ test('a route without a stated offset starts on the top-bar convention, said to 
 
 test('compareRows names why a side has no figure instead of "no sourced value"', () => {
   const peak = peakOf(everest);
-  const a = L.setOxygen(L.newPlan(everest, peak), 0, { flowLpmClimb: 2 }, everest);
+  const a = L.setOxygen(L.newPlan(everest, peak), 0, { bottles: [{ litres: 1200 }], flowLpmClimb: 2, flowLpmSleep: 0 }, everest);
   let b = L.setPush(L.newPlan(everest, peak), everest, null);
   b = { ...b, team: [{ ...b.team[0], id: 'zz', label: 'Other person' }] };
   const c = L.compareRows(simulatePlan(a, { route: everest, peak }), simulatePlan(b, { route: everest, peak }));

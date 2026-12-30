@@ -12,7 +12,7 @@ import {
   hasUsableWind, fmtSpan, fmtLocal, dataAttribution,
 } from './weather-model.js';
 import { NO_HEIGHT } from '../../core/height.js';
-import { canonicalModelId } from '../../core/weather.js';
+import { modelName, limitOf, ownLimit, NO_LIMIT, SAMPLE_LIMIT, stillSample, forecastAge, silentText, splitWindows, overText, seriesGapText } from './wind-words.js';
 import { segments, layout } from '../glass.js';
 import { floating, stripFor } from '../float.js';
 
@@ -26,14 +26,6 @@ const cssReady = new Promise((resolve) => {
   document.head.append(link);
 });
 await cssReady;
-
-// Display names, keyed by the identifiers core/weather.js asks for. An older identifier in a
-// loaded series is mapped through canonicalModelId; the identifier itself is shown beside the name.
-const MODEL_NAMES = {
-  ecmwf_ifs025: 'ECMWF IFS 0.25\u00b0', ecmwf_aifs025_single: 'ECMWF AIFS 0.25\u00b0',
-  ncep_gfs_seamless: 'NOAA GFS', dwd_icon_seamless: 'DWD ICON', era5: 'ERA5 reanalysis',
-};
-const modelName = (id) => MODEL_NAMES[canonicalModelId(id)] ?? id;
 
 let licenceAcknowledged = false; // the notes are shown before the first call of a session
 let uid = 0;
@@ -62,7 +54,7 @@ function niceStep(max) {
 
 // ---------- main chart ----------
 
-function drawChart(host, { model, thresholdKmh, nowMs, tz, windows }) {
+function drawChart(host, { model, thresholdKmh, limit, nowMs, tz, windows }) {
   clear(host);
   const W = Math.max(280, Math.floor(host.clientWidth || 800));
   const narrow = W < 560;
@@ -80,7 +72,7 @@ function drawChart(host, { model, thresholdKmh, nowMs, tz, windows }) {
   const hatchId = `wx-hatch-${++uid}`;
   const summary = `Summit-level wind, median of ${model.modelNames.length} model${model.modelNames.length === 1 ? '' : 's'} with the spread between them, `
     + `${fmtLocal(t0, tz.utcOffsetMinutes)} to ${fmtLocal(t1, tz.utcOffsetMinutes)} ${tz.label}. `
-    + (thresholdKmh === null ? 'No threshold entered.' : `Your threshold ${fmtNum(thresholdKmh)} km/h; ${windows.length} candidate window${windows.length === 1 ? '' : 's'}, listed below the chart.`);
+    + (thresholdKmh === null ? 'No wind limit set.' : `${limit.Whose} ${fmtNum(thresholdKmh)} km/h; ${windows.length} candidate window${windows.length === 1 ? '' : 's'}, listed below the chart.`);
   const root = svg('svg', { class: 'wx-chart__svg', width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': summary });
   root.append(svg('defs', {},
     svg('pattern', { id: hatchId, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
@@ -131,7 +123,7 @@ function drawChart(host, { model, thresholdKmh, nowMs, tz, windows }) {
     plot.append(
       svg('line', { x1: 0, x2: pw, y1: ty, y2: ty, class: 'wx-chart__threshold' }),
       svg('text', { x: pw - 2, y: below ? ty + 15 : ty - 7, 'text-anchor': 'end', class: 'wx-chart__text wx-chart__text--threshold' },
-        `your threshold ${fmtNum(thresholdKmh)} km/h`));
+        `${limit.whose.replace(/^the /, '')} ${fmtNum(thresholdKmh)} km/h`));
   }
   if (Number.isFinite(nowMs) && nowMs >= t0 && nowMs <= t1) {
     const nx = g.x(nowMs);
@@ -167,19 +159,24 @@ function renderWind() {
   const tz = st.scenario?.localTime ?? { utcOffsetMinutes: 0, label: 'UTC' };
   const altM = summitAltM(st.route, st.peak);
   const series = st.weatherSeries;
-  const thr = s.thr;
+  const limit = limitOf(st), thr = limit.kmh;
   const nowMs = Date.parse(st.now);
   const usable = series && Number.isFinite(altM) && hasUsableWind(series, altM);
 
+  s.limitLabel.textContent = `${limit.sample ? 'Sample wind limit' : thr === null ? 'Wind limit' : 'Your wind limit'} (km/h)`;
+  s.limitHelp.textContent = `Set by you and your forecaster. No authoritative limit exists and the tool does not supply one.${limit.sample ? ` The ${fmtNum(thr)} km/h shown is a sample value, not yours, until you enter one.` : ''}`;
+
   // Source line
   clear(s.sourceEl);
+  const age = forecastAge(series, Date.now());
   if (!series) s.sourceEl.append(el('span', {}, 'No forecast series loaded.'));
   else if (isSample(series)) {
     s.sourceEl.append(sampleLabel(), el('span', {}, 'Synthetic series for rehearsal, not a forecast for any real date.'));
   } else {
     s.sourceEl.append(el('strong', {}, 'Live forecast'),
-      el('span', {}, `Open-Meteo response${series.meta?.fetchedAt ? `, fetched ${fmtClock(series.meta.fetchedAt)} UTC` : ''}. The plan, team and clock are still sample data.`),
-      attributionLink(series),
+      el('span', { class: 'wx-source__live' }, `Open-Meteo response, ${age.text}. ${stillSample(st)}`.trim()),
+      ...(age.warning ? [el('p', { class: 'wx-old', role: 'note' }, el('strong', {}, age.warning), age.why && el('span', { class: 'wx-old__why' }, ` ${age.why}`))] : []),
+      attributionLink(series) ?? '',
       el('button', { type: 'button', class: 'glass-button', onClick: () => s.store.set({ weatherSeries: st.scenario?.forecast ?? null }) }, 'Return to sample forecast'));
   }
 
@@ -191,32 +188,36 @@ function renderWind() {
     s.model = null;
     return;
   }
-  const model = summitWind(series, altM, thr);
+  const model = summitWind(series, altM, thr, { sample: limit.sample });
   const result = model.windows;
-  const displays = result ? result.windows.map((w, i) => windowDisplay(w, i, { utcOffsetMinutes: tz.utcOffsetMinutes, zoneLabel: tz.label })) : [];
-  s.model = { model, thresholdKmh: thr, nowMs, tz, windows: displays };
+  // Windows that ended before the clock are over: they are counted, not offered.
+  const split = splitWindows((result?.windows ?? []).map((w) => ({ w, endMs: Date.parse(w.end) })), nowMs);
+  const displays = split.open.map(({ w }, i) => windowDisplay(w, i, { utcOffsetMinutes: tz.utcOffsetMinutes, zoneLabel: tz.label }));
+  const when = (ms) => `${fmtLocal(ms, tz.utcOffsetMinutes)} ${tz.label}`;
+  s.model = { model, thresholdKmh: thr, limit, nowMs, tz, windows: displays };
   const hours = Math.round((model.timesMs[model.timesMs.length - 1] - model.timesMs[0]) / 3.6e6);
   // Which models, when they were issued and for what height: always in view, or said to be missing.
   fill(s.headLabel, [
     `${isSample(series) ? 'Synthetic models' : 'Models'}: ${model.modelNames.map(modelName).join(', ')}`,
     isSample(series) ? 'no issue time (sample)' : 'issue time not given by the service',
-    `free-air wind at ${fmtNum(altM)}\u00a0m`, `${hours}\u00a0hours`,
-  ].map((t) => el('span', {}, t)));
+    `free-air wind at ${fmtNum(altM)}\u00a0m`, `${hours}\u00a0hours`, seriesGapText(model.timesMs, model.stats.count),
+  ].filter(Boolean).map((t) => el('span', {}, t)));
   drawChart(s.chartEl, s.model);
 
   if (thr === null) {
-    s.statusEl.textContent = 'Enter your own wind threshold to see candidate windows and the model strip. This tool does not supply one.';
+    s.statusEl.textContent = NO_LIMIT;
   } else {
     const n = displays.length;
-    s.statusEl.textContent = `${n === 0 ? 'No' : n} ${s.core.weather.CANDIDATE_LABEL}${n === 1 ? '' : 's'} at or below your threshold of ${fmtNum(thr)} km/h `
-      + `(every model with data at or below it).`;
+    s.statusEl.textContent = `${n === 0 ? 'No' : n} ${s.core.weather.CANDIDATE_LABEL}${n === 1 ? '' : 's'} at or below ${limit.whose} of ${fmtNum(thr)} km/h `
+      + `(every model at or below it). ${overText(split.over.length)}${limit.sample ? ` ${SAMPLE_LIMIT}` : ''}`.trimEnd();
+    for (const t of silentText(result, when)) s.windowsEl.append(el('p', { class: 'wx-silent', role: 'note' }, el('strong', {}, t)));
     if (n) s.windowsEl.append(el('ul', { class: 'wx-windows' }, displays.map(windowCard)));
     s.windowsEl.append(limitsDetails('What a candidate window is and is not', result.caveats));
   }
   const legend = el('p', { class: 'wx-legend' },
     el('span', { class: 'wx-legend__item' }, el('span', { class: 'wx-key wx-key--median', 'aria-hidden': 'true' }), 'median of models'),
     el('span', { class: 'wx-legend__item' }, el('span', { class: 'wx-key wx-key--band', 'aria-hidden': 'true' }), 'lowest to highest model'),
-    el('span', { class: 'wx-legend__item' }, el('span', { class: 'wx-key wx-key--threshold', 'aria-hidden': 'true' }), 'your threshold'),
+    el('span', { class: 'wx-legend__item' }, el('span', { class: 'wx-key wx-key--threshold', 'aria-hidden': 'true' }), thr === null ? 'no wind limit set' : limit.whose.replace(/^the /, '')),
     el('span', { class: 'wx-legend__item' }, el('span', { class: 'wx-key wx-key--window', 'aria-hidden': 'true' }), 'candidate window (hatched)'),
     el('span', { class: 'wx-legend__item' }, `times in ${tz.label}`));
   s.chartEl.append(legend);
@@ -225,14 +226,14 @@ function renderWind() {
 
   // Model strip
   if (thr === null) {
-    s.stripEl.append(el('p', { class: 'wx-empty' }, 'Cells are classed against your threshold. Enter one above to fill the strip.'));
+    s.stripEl.append(el('p', { class: 'wx-empty' }, 'Cells are classed against a wind limit. Enter yours above to fill the strip.'));
     s.stripLabel.textContent = 'Do the models agree?';
     return;
   }
   const strip = agreementStrip(
     Object.fromEntries(model.modelNames.map((k) => [k, model.wind[k]])), model.timesMs, thr,
     { utcOffsetMinutes: tz.utcOffsetMinutes, maxCells: 24 });
-  s.stripLabel.textContent = `Do the models agree? \u00b7 each cell is ${strip.binHours} hour${strip.binHours === 1 ? '' : 's'} \u00b7 against your ${fmtNum(thr)} km/h`;
+  s.stripLabel.textContent = `Do the models agree? \u00b7 each cell is ${strip.binHours} hour${strip.binHours === 1 ? '' : 's'} \u00b7 against ${limit.whose} of ${fmtNum(thr)} km/h`;
   const cols = `repeat(${strip.bins.length}, minmax(0, 1fr))`;
   const rows = strip.rows.map((r) => el('div', { class: 'wx-strip__row' },
     el('div', { class: 'wx-strip__name' }, el('span', {}, modelName(r.model)), el('span', { class: 'wx-strip__id num' }, r.model)),
@@ -253,7 +254,7 @@ function renderWind() {
   s.stripEl.append(
     el('div', { class: 'wx-strip' }, rows, axis),
     el('ul', { class: 'wx-strip__legend' },
-      Object.entries(CELL_CLASSES).filter(([k]) => k !== 'nodata' || used.has('nodata')).map(([k, v]) =>
+      Object.entries(CELL_CLASSES).filter(([k]) => (k !== 'nodata' && k !== 'part') || used.has(k)).map(([k, v]) =>
         el('li', {}, el('span', { class: `wx-cell wx-cell--${k}`, 'aria-hidden': 'true' }, v.glyph), v.text))),
     el('p', { class: 'fine' },
       'Each cell takes one model\u2019s lowest and highest summit-level value inside the cell. Rows that match show models agreeing with each other; that is not confidence that the weather will follow them.'));
@@ -277,15 +278,18 @@ function renderProfile() {
   }
   const nowMs = Date.parse(st.now);
   const { index, inRange } = nearestIndex(series.timesMs, nowMs);
+  if (index < 0) {
+    const t = series.timesMs, zone = (ms) => `${fmtLocal(ms, tz.utcOffsetMinutes)} ${tz.label}`;
+    const none = `No data for ${zone(nowMs)}: ${inRange ? 'the forecast has a gap there.' : `the forecast runs from ${zone(t[0])} to ${zone(t[t.length - 1])}.`}`;
+    s.profileLabel.textContent = 'Wind and temperature up the route';
+    s.profileEl.append(el('p', { class: 'wx-notice', role: 'note' }, none));
+    s.pressureEl.append(el('p', { class: 'wx-empty' }, none));
+    return;
+  }
   const stepMs = series.timesMs[index];
   const when = `${fmtLocal(stepMs, tz.utcOffsetMinutes)} ${tz.label}`;
   s.profileLabel.textContent = `Wind and temperature up the route \u00b7 ${when}`;
-  if (!inRange) {
-    s.profileEl.append(el('p', { class: 'wx-notice', role: 'note' },
-      `The scenario clock (${fmtLocal(nowMs, tz.utcOffsetMinutes)} ${tz.label}) lies outside this forecast, so the first forecast step is shown instead.`));
-  } else {
-    s.profileEl.append(el('p', { class: 'wx-note' }, `Forecast step nearest the scenario clock (${fmtClock(nowMs, tz.utcOffsetMinutes)} ${tz.label}).`));
-  }
+  s.profileEl.append(el('p', { class: 'wx-note' }, `Forecast step nearest the ${st.clockReal ? 'time now' : 'scenario clock'} (${fmtClock(nowMs, tz.utcOffsetMinutes)} ${tz.label}).`));
   const rows = routeProfile(series, st.route?.waypoints ?? [], index);
   const scale = Math.max(1, ...rows.filter((r) => r.available).map((r) => r.windKmh.max));
   s.profileEl.append(el('ul', { class: 'wx-prof' }, rows.map((r) => el('li', { class: 'wx-prof__row' },
@@ -303,7 +307,7 @@ function renderProfile() {
         metric('frostbite time', r.frostbite ? r.frostbite.text : '\u2014'),
         r.extrapolated && el('span', { class: 'wx-prof__metric wx-prof__flag' }, 'extrapolated beyond the pressure levels'),
         r.windChillWithinIndexRange === false && el('span', { class: 'wx-prof__metric wx-prof__flag' }, 'outside the wind-chill index range'))
-      : el('div', { class: 'wx-prof__metrics' }, el('span', { class: 'wx-prof__metric' }, r.altM === null ? 'No height is given for this camp, so no wind or temperature is worked out for it.' : 'No pressure level in this series reaches this altitude, so nothing is interpolated here.'))))));
+      : el('div', { class: 'wx-prof__metrics' }, el('span', { class: 'wx-prof__metric' }, r.altM === null ? 'No height is given for this camp, so no wind or temperature is worked out for it.' : 'No model has a wind figure at this altitude for this hour, so nothing is shown.'))))));
   const any = rows.find((r) => r.available);
   const flags = [...new Set(rows.flatMap((r) => [...(r.windChillFlags ?? []), ...(r.frostbite?.flags ?? [])]))];
   s.profileEl.append(
@@ -368,7 +372,7 @@ async function loadLive() {
     }
     fill(s.loadMsg, el('p', { class: 'wx-notice', role: 'status' },
       `Live forecast for ${peak.name} loaded. Its response shape is unverified (never checked against a live request); see the limits listed under \u201cHow to read this\u201d.`));
-    // sampleData stays true: the plan, team, tracker fixes and clock are still the sample scenario.
+    // app/main.js works out from the new series whether anything on screen is still sample data.
     // The fetch time stays with the series: lead times are counted from it on every tab.
     s.store.set({ weatherSeries: { ...series, meta: { ...series.meta, fetchedAt: new Date().toISOString() } } });
   } catch (err) {
@@ -419,7 +423,7 @@ function replayReason(weather) {
 function mount(host, ctx) {
   const { store, core } = ctx;
   const st = store.get();
-  const s = state = { store, core, token: ++uid, model: null, thr: parseThreshold(st.thresholdKmh) };
+  const s = state = { store, core, token: ++uid, model: null };
   const id = `wx${s.token}`;
 
   s.headLabel = el('p', { class: 'fine wx-facts' });
@@ -443,31 +447,28 @@ function mount(host, ctx) {
     id: `${id}-thr`, type: 'number', inputmode: 'decimal', min: '0', step: '1', class: 'num',
     'aria-describedby': `${id}-thr-help`, value: parseThreshold(st.thresholdKmh) ?? '',
   });
-  // A blank or invalid entry stays local (other views read the store and expect a number).
+  // Whatever is entered here is the person's own, an empty field too: then there is no limit.
   s.thresholdInput.addEventListener('input', () => {
-    s.thr = parseThreshold(s.thresholdInput.value);
-    if (s.thr !== null && s.thr !== store.get().thresholdKmh) store.set({ thresholdKmh: s.thr });
-    else renderWind();
+    if (!s.thresholdInput.validity.badInput) store.set(ownLimit(parseThreshold(s.thresholdInput.value)));
   });
-  const sampleThreshold = st.scenario?.sample && parseThreshold(st.thresholdKmh) === st.scenario?.thresholdKmh;
+  s.limitLabel = el('label', { for: `${id}-thr` });
+  s.limitHelp = el('p', { class: 'fine wx-threshold__help', id: `${id}-thr-help` });
 
   const well = (cls, attrs, ...children) => el('section', { ...attrs, class: ['glass-well-thick fl-well', cls] }, children);
   const headWell = well('wx-top', { 'aria-labelledby': `${id}-h` },
     el('div', { class: 'fl-row' }, el('h1', { class: 'ptitle', id: `${id}-h` }, 'Summit wind'), s.sourceEl),
     s.headLabel);
-  const chartWell = well('wx-chartwell', { 'aria-label': 'Wind chart and your threshold' },
+  const chartWell = well('wx-chartwell', { 'aria-label': 'Wind chart and wind limit' },
     el('div', { class: 'wx-controls' },
-      el('div', { class: 'field wx-threshold__field' }, el('label', { for: `${id}-thr` }, 'Your wind threshold (km/h)'), s.thresholdInput),
-      el('p', { class: 'fine wx-threshold__help', id: `${id}-thr-help` },
-        'Your own figure, set by you and your forecaster. No authoritative threshold exists and the tool does not supply one.'
-        + (sampleThreshold ? ` The ${fmtNum(st.scenario.thresholdKmh)} km/h shown at first is a sample value only.` : '')),
+      el('div', { class: 'field wx-threshold__field' }, s.limitLabel, s.thresholdInput),
+      s.limitHelp,
       s.loadBtn),
     s.licenceEl, s.loadMsg, s.chartEl);
   const stripWell = well('wx-stripwell', { 'aria-label': 'Model agreement strip' }, s.stripLabel, s.stripEl);
 
   const pane = (name, ...children) => el('section', { class: 'fl-pane scroll', 'aria-label': name }, children);
   const paneWindows = pane('Candidate windows', well('wx-windowswell', {}, s.statusEl,
-    el('p', { class: 'fine' }, 'Wind at or below the limit you entered, and nothing more. It is not advice to climb.'), s.windowsEl));
+    el('p', { class: 'fine' }, 'Wind at or below the limit, and nothing more. It is not advice to climb.'), s.windowsEl));
   const paneRoute = pane('Conditions up the route', well(null, {}, s.profileLabel, s.profileEl));
   const panePressure = pane('Apparent summit altitude from pressure', well(null, {}, el('h2', { class: 'fl-h' }, 'Apparent summit altitude from pressure'), s.pressureEl));
 
@@ -475,14 +476,14 @@ function mount(host, ctx) {
   const paneNotes = pane('How to read this', well('wx-how', {},
     el('h2', { class: 'fl-h' }, 'A cross-check beside your forecaster, not a replacement.'),
     el('p', { class: 'fine' }, 'Read this beside a professional mountain forecaster\u2019s call. The band is the spread between models; a narrow band means the models agree with each other, not that they are right.'),
-    el('p', { class: 'fine' }, 'Nothing here says whether to climb. It shows model values, their spread and where they sit against the threshold you entered.'),
+    el('p', { class: 'fine' }, 'Nothing here says whether to climb. It shows model values, their spread and where they sit against the wind limit.'),
     professionalSlot(store.get()),
     s.seriesFlagsEl,
     limitsDetails(`Limits of the weather data (${core.weather.FLAGS.length})`, core.weather.FLAGS),
     limitsDetails('How the model-agreement level is worked out', [
       `Source: ${H.source}. Unverified.`,
-      `\u201chigher\u201d needs at least ${H.minModelsForHigher} models, spread no more than ${H.higherMaxSpreadFraction * 100} % of your threshold, a start within ${H.higherMaxLeadHours} h, and headroom of at least ${H.higherMinHeadroomFraction * 100} % of your threshold.`,
-      `\u201clow\u201d applies when spread exceeds ${H.lowSpreadFraction * 100} % of your threshold, the start is more than ${H.lowLeadHours} h out, models disagree about the threshold, or only one model has data.`,
+      `\u201chigher\u201d needs at least ${H.minModelsForHigher} models, spread no more than ${H.higherMaxSpreadFraction * 100} % of the limit, a start within ${H.higherMaxLeadHours} h, and headroom of at least ${H.higherMinHeadroomFraction * 100} % of the limit.`,
+      `\u201clow\u201d applies when spread exceeds ${H.lowSpreadFraction * 100} % of the limit, the start is more than ${H.lowLeadHours} h out, models disagree about the limit, or only one model has data.`,
       core.weather.AGREEMENT_CAVEAT,
     ]),
     limitsDetails('Data licences (partly unverified wording)', licenceItems(core.weather.LICENCE_NOTES).map((it) => `${it.title}: ${it.text}`))),
@@ -519,14 +520,16 @@ function mount(host, ctx) {
   s.unsubscribe = store.subscribe((now, prev) => {
     if (state !== s) return;
     const seriesChanged = now.weatherSeries !== prev.weatherSeries;
-    if (now.thresholdKmh !== prev.thresholdKmh && document.activeElement !== s.thresholdInput) s.thr = parseThreshold(now.thresholdKmh);
-    if (seriesChanged || now.thresholdKmh !== prev.thresholdKmh || now.now !== prev.now) renderWind();
+    if (seriesChanged || now.thresholdKmh !== prev.thresholdKmh || now.thresholdIsSample !== prev.thresholdIsSample || now.now !== prev.now || now.scenario !== prev.scenario || now.clockReal !== prev.clockReal) renderWind();
     if (seriesChanged || now.now !== prev.now) renderProfile();
     // Follow a threshold changed elsewhere without disturbing typing in this field.
     if (now.thresholdKmh !== prev.thresholdKmh && document.activeElement !== s.thresholdInput) {
       s.thresholdInput.value = parseThreshold(now.thresholdKmh) ?? '';
     }
   });
+
+  // The age of a loaded forecast is told in real time, also while nothing else on the page moves.
+  s.ageTimer = setInterval(() => { if (state === s && forecastAge(store.get().weatherSeries, Date.now())) renderWind(); }, 60000);
 
   // The chart is drawn at the container's pixel width so its text stays legible on a phone.
   let lastW = s.chartEl.clientWidth;
@@ -548,6 +551,7 @@ function unmount() {
   state = null;
   if (!s) return;
   s.unsubscribe?.();
+  clearInterval(s.ageTimer);
   s.float?.stop();
   try { s.view?.dispose(); } catch { /* already gone */ }
   s.observer?.disconnect();

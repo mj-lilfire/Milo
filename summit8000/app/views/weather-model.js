@@ -3,7 +3,7 @@
 // core/physiology.js; nothing here invents a threshold or a verdict.
 
 import {
-  atAltitude, ensembleStats, findWindows, summitPressure, LICENCE_NOTES,
+  atAltitude, ensembleStats, findWindows, summitPressure, valueIndexAt, LICENCE_NOTES,
 } from '../../core/weather.js';
 import { typicalM } from '../../core/height.js';
 import { windChillDetail, frostbiteTimeBand } from '../../core/physiology.js';
@@ -21,14 +21,11 @@ export function parseThreshold(text) {
   return isNum(v) && v >= 0 ? v : null;
 }
 
-/** Step nearest to nowMs. inRange is false when the clock lies outside the series (index is then the first step). */
+/** The step that stands for nowMs, or index -1: a series has nothing to say about a time outside it or in a gap of its own. */
 export function nearestIndex(timesMs, nowMs) {
   const n = timesMs?.length ?? 0;
-  if (!n) return { index: -1, inRange: false };
-  if (!isNum(nowMs) || nowMs < timesMs[0] || nowMs > timesMs[n - 1]) return { index: 0, inRange: false };
-  let best = 0;
-  for (let i = 1; i < n; i++) if (Math.abs(timesMs[i] - nowMs) < Math.abs(timesMs[best] - nowMs)) best = i;
-  return { index: best, inRange: true };
+  if (!n || !isNum(nowMs) || nowMs < timesMs[0] || nowMs > timesMs[n - 1]) return { index: -1, inRange: false };
+  return { index: valueIndexAt(timesMs, () => true, nowMs), inRange: true };
 }
 
 /** A, B, ... Z, AA, AB ... */
@@ -97,13 +94,13 @@ export function leadReference(series) {
  * Summit-level wind: per-model values at altM, ensemble median/min/max, and candidate windows
  * when a threshold is given. windows is null without a threshold (the tool supplies none).
  */
-export function summitWind(series, altM, thresholdKmh) {
+export function summitWind(series, altM, thresholdKmh, { sample = false } = {}) {
   // Same lead-time reference on every tab: see leadReference.
   const at = atAltitude(series, altM);
   const wind = Object.fromEntries(Object.entries(at.models).map(([k, m]) => [k, m.windKmh]));
   const stats = ensembleStats(wind);
   const modelNames = Object.keys(at.models).filter((k) => at.models[k].windKmh.some(isNum));
-  const windows = isNum(thresholdKmh) && thresholdKmh >= 0 ? findWindows(at, { maxWindKmh: thresholdKmh, ...leadReference(series) }) : null;
+  const windows = isNum(thresholdKmh) && thresholdKmh >= 0 ? findWindows(at, { maxWindKmh: thresholdKmh, thresholdSource: sample ? 'sample value' : 'user input', ...leadReference(series) }) : null;
   return { at, wind, stats, modelNames, windows, timesMs: at.timesMs };
 }
 
@@ -130,9 +127,9 @@ export function windowDisplay(w, i, { utcOffsetMinutes = 0, zoneLabel = '' } = {
     agreementText: ag.level ? `model agreement: ${ag.level}` : 'model agreement: not applicable',
     chartLabel: `${letter} \u00b7 ${openEnded ? '\u2265 ' : ''}${fmtHours(w.hours)} \u00b7 agreement ${ag.level ?? 'n/a'}`,
     wind: `${fmtSpan(w.windKmh.min, w.windKmh.max, 'km/h')} across models`,
-    headroom: `${signed(w.headroomKmh, Math.abs(w.headroomKmh) < 10 ? 1 : 0)} km/h below your threshold at the highest forecast value`,
+    headroom: `${signed(w.headroomKmh, Math.abs(w.headroomKmh) < 10 ? 1 : 0)} km/h below the limit at the highest forecast value`,
     spread: `largest model spread ${signed(w.maxSpreadKmh, 0)} km/h`,
-    models: `${w.minModels} model${w.minModels === 1 ? '' : 's'} with data throughout`,
+    models: w.minModels < 2 ? 'from one model only: nothing checks it' : `${w.minModels} models with data throughout`,
     lead: isNum(w.leadHours) && ag.components?.leadMeasuredFrom
       ? `starts ${fmtHours(Math.round(w.leadHours))} after ${ag.components.leadMeasuredFrom}` : null,
     reasons: ag.reasons,
@@ -142,9 +139,10 @@ export function windowDisplay(w, i, { utcOffsetMinutes = 0, zoneLabel = '' } = {
 }
 
 export const CELL_CLASSES = Object.freeze({
-  under: { glyph: '\u2013', text: 'at or below your threshold for the whole cell' },
-  crosses: { glyph: '~', text: 'crosses your threshold within the cell' },
-  over: { glyph: '\u00d7', text: 'above your threshold for the whole cell' },
+  under: { glyph: '\u2013', text: 'at or below the limit for the whole cell' },
+  crosses: { glyph: '~', text: 'crosses the limit within the cell' },
+  over: { glyph: '\u00d7', text: 'above the limit for the whole cell' },
+  part: { glyph: '?', text: 'at or below the limit where there is data, but some hours have none' },
   nodata: { glyph: '?', text: 'no data' },
 });
 
@@ -181,16 +179,19 @@ export function agreementStrip(windByModel, timesMs, thresholdKmh, { binHours = 
   const count = Math.max(1, Math.floor((timesMs[timesMs.length - 1] - first) / binMs) + 1);
   const bins = Array.from({ length: count }, (_, b) => ({ startMs: first + b * binMs, endMs: first + (b + 1) * binMs }));
   const rows = Object.entries(windByModel).map(([model, values]) => {
-    const cells = bins.map((bin) => ({ ...bin, min: null, max: null, cls: 'nodata' }));
+    const cells = bins.map((bin) => ({ ...bin, min: null, max: null, cls: 'nodata', steps: 0, withData: 0 }));
     timesMs.forEach((t, i) => {
       const v = values[i];
       const c = cells[Math.floor((t - first) / binMs)];
+      if (c) c.steps++;
       if (!c || !isNum(v)) return;
+      c.withData++;
       c.min = c.min === null ? v : Math.min(c.min, v);
       c.max = c.max === null ? v : Math.max(c.max, v);
     });
-    for (const c of cells) c.cls = classifyCell(c.min, c.max, thresholdKmh);
-    const counts = { under: 0, crosses: 0, over: 0, nodata: 0 };
+    // Hours without data are not calm hours: a cell is under the limit only when every step in it is.
+    for (const c of cells) { c.cls = classifyCell(c.min, c.max, thresholdKmh); if (c.cls === 'under' && c.withData < c.steps) c.cls = 'part'; }
+    const counts = { under: 0, crosses: 0, over: 0, part: 0, nodata: 0 };
     for (const c of cells) counts[c.cls]++;
     return { model, cells, counts };
   });
@@ -202,9 +203,9 @@ export function stripRowSummary(row, binHours) {
   const { counts } = row;
   const part = (n, text) => (n ? `${n} ${text}` : null);
   const parts = [
-    part(counts.under, 'at or below'), part(counts.crosses, 'crossing'), part(counts.over, 'above'), part(counts.nodata, 'with no data'),
+    part(counts.under, 'at or below'), part(counts.crosses, 'crossing'), part(counts.over, 'above'), part(counts.part, 'with data for some hours only'), part(counts.nodata, 'with no data'),
   ].filter(Boolean);
-  return `${row.model}: of ${row.cells.length} ${binHours}-hour cells, ${parts.join(', ')} (against your threshold).`;
+  return `${row.model}: of ${row.cells.length} ${binHours}-hour cells, ${parts.join(', ')} (against the limit).`;
 }
 
 const BAND_TEXT = {

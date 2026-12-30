@@ -217,7 +217,10 @@ run('review fixes', async (browser) => {
     await page.getByRole('button', { name: 'Load live forecast' }).click();
     await page.locator('#view .wx-licence').getByRole('button', { name: /Request forecast for Everest/ }).click();
     await page.waitForFunction(() => window.__summit.store.get().weatherSeries?.sample !== true);
-    const input = page.getByLabel('Your wind threshold (km/h)');
+    // The windows of the fixture ended before the scenario clock, so they are only offered with the clock inside it.
+    const clock0 = await store(page, () => window.__summit.store.get().now);
+    await store(page, () => { const st = window.__summit.store; st.set({ now: new Date(st.get().weatherSeries.timesMs[0]).toISOString() }); });
+    const input = page.getByLabel(/wind limit \(km\/h\)$/);
     await input.fill('200');
     await input.press('Tab');
     await settle(page, 400);
@@ -227,6 +230,9 @@ run('review fixes', async (browser) => {
     await goView(page, 'live');
     await settle(page, 600);
     await openWind(page);
+    const noteIn = await words(page, '.live__bandnote');
+    await page.evaluate((t) => window.__summit.store.set({ now: t }), clock0);
+    await settle(page, 400);
     const band = await page.locator('.live__band').innerText();
     const head = await page.locator('.live__band').innerText();
     const note = await words(page, '.live__bandnote');
@@ -235,7 +241,7 @@ run('review fixes', async (browser) => {
     check('Live: the wind heading gives the real span of the loaded series', /Summit wind . 23 hours/i.test(head) && !/5 days/i.test(head), head.replace(/\n/g, ' '));
     check('Live: the wind band and Forecast now both say where the series came from',
       /Loaded forecast . unverified shape/i.test(head) && /Loaded forecast . unverified shape/i.test(await page.locator('.live__side').innerText()) && !/Sample data/i.test(head));
-    const liveLevels = [...note.matchAll(/model agreement (low|moderate|higher)/g)].map((m) => m[1]);
+    const liveLevels = [...noteIn.matchAll(/model agreement (low|moderate|higher)/g)].map((m) => m[1]);
     check('Live and Weather give the same candidate windows and agreement level for the same series',
       wxLevels.length >= 1 && liveLevels.join(',') === wxLevels.slice(0, 3).join(','), `weather ${wxLevels.join(',')} | live ${liveLevels.join(',')}`);
 
@@ -245,7 +251,7 @@ run('review fixes', async (browser) => {
     await btn.click();
     await settle(page, 400);
     const st = await store(page, () => { const s = window.__summit.store.get(); return { now: Date.parse(s.now), t0: s.weatherSeries.timesMs[0], min: Number(document.getElementById('live-clock').min), max: Number(document.getElementById('live-clock').max) }; });
-    check('the clock moves to the first forecast step and Forecast now has data', st.now === st.t0 && /Forecast step/.test(await page.locator('.live-fc').innerText()) && !/no data at this time/.test(await page.locator('.live-fc').innerText()));
+    check('the clock moves to the first forecast step and Forecast now has data', st.now === st.t0 && /Forecast step/.test(await page.locator('.live-fc').innerText()) && !/No data/.test(await page.locator('.live-fc').innerText()));
     check('the slider then covers the forecast series, not a year', st.max - st.min <= 24 * 3600000 && await btn.isHidden(), `${((st.max - st.min) / 3600000).toFixed(0)} h`);
     check('the clock shows its date with month and year once away from the scenario date',
       /20\d\d/.test(await page.locator('.live-clock__out').innerText()) && /20\d\d/.test(await page.locator('#clock').innerText()), await page.locator('#clock').innerText());
