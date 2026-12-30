@@ -112,6 +112,31 @@ namespace S8KEmbedPrivate
 		return Out;
 	}
 
+	/** Adds the text to the list, broken at spaces so that no line is much over 110 characters. */
+	static void AddWrapped(TArray<FString>& Out, const FString& Text)
+	{
+		TArray<FString> Words;
+		Text.ParseIntoArray(Words, TEXT(" "));
+		FString Line;
+		for (const FString& Word : Words)
+		{
+			if (Line.Len() > 0 && Line.Len() + Word.Len() > 110)
+			{
+				Out.Add(Line);
+				Line.Reset();
+			}
+			if (Line.Len() > 0)
+			{
+				Line += TEXT(" ");
+			}
+			Line += Word;
+		}
+		if (Line.Len() > 0)
+		{
+			Out.Add(Line);
+		}
+	}
+
 	static FString Metres(double AltM)
 	{
 		return FString::Printf(TEXT("about %d m"), FMath::RoundToInt32(AltM));
@@ -419,6 +444,36 @@ void US8KEmbedSubsystem::LoadPeaks()
 	}
 	UE_LOG(LogS8KEmbed, Display, TEXT("Read %d peaks from %s"), Peaks.Num(), *File);
 
+	Viewpoints.Empty();
+	TSharedPtr<FJsonObject> Views;
+	const FString ViewFile = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("embed-viewpoints.json")));
+	if (FFileHelper::LoadFileToString(Text, *ViewFile)
+		&& FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(Text), Views) && Views.IsValid())
+	{
+		for (const S8KEmbedMath::FPeak& Peak : Peaks)
+		{
+			if (!Views->HasTypedField<EJson::Object>(Peak.Id))
+			{
+				continue;
+			}
+			const TSharedPtr<FJsonObject> View = Views->GetObjectField(Peak.Id);
+			double X = 0.0;
+			double Y = 0.0;
+			double Z = 0.0;
+			double Yaw = 0.0;
+			double Pitch = 0.0;
+			if (S8KEmbedPrivate::ReadNumber(View, TEXT("x"), X) && S8KEmbedPrivate::ReadNumber(View, TEXT("y"), Y)
+				&& S8KEmbedPrivate::ReadNumber(View, TEXT("z"), Z) && S8KEmbedPrivate::ReadNumber(View, TEXT("yaw"), Yaw)
+				&& S8KEmbedPrivate::ReadNumber(View, TEXT("pitch"), Pitch))
+			{
+				FViewpoint Viewpoint;
+				Viewpoint.Eye = FVector(X, Y, Z);
+				Viewpoint.Look = FRotator(Pitch, Yaw, 0.0);
+				Viewpoints.Add(Peak.Id, Viewpoint);
+			}
+		}
+	}
+
 	Credits.Reset();
 	SnowDates.Empty();
 	const FString CreditFile = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("embed-credits.json")));
@@ -571,9 +626,14 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 			ApplyWeather();
 			DrapeRetries = 10;
 			NextDrapeAt = 0.0;
+			OpeningUntil = Now + 10.0;
 			if (bCameraWaiting)
 			{
 				ApplyCamera();
+			}
+			else if (bOpening)
+			{
+				GoToViewpoint();   // the page's overview may still come; it is then set aside
 			}
 		}
 		return true;
@@ -583,7 +643,9 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 		DrapeAll();
 		NextDrapeAt = Now + 1.0;
 	}
+	bOpening = bOpening && Now < OpeningUntil;
 	UpdateCloud(DeltaSeconds);
+	UpdateHazards();
 	UpdateSight();
 	UpdatePick(Now);
 	UpdateCamera(Now);
@@ -654,6 +716,7 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 				ClearScene();
 				bCameraWaiting = false;
 				ShownPeakId = Peak.Id;
+				bOpening = true;
 				Protocol.SetLocalState(TEXT("peakId"), MakeShared<FJsonValueString>(Peak.Id), true);
 				break;
 			}
@@ -667,6 +730,7 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 			Point.bOnGround = false;   // it may have been placed on the level before this one
 		}
 	}
+	HazardsLaid = 0;
 	SettleTicks = 5;
 	bPoseSent = false;
 }
@@ -730,6 +794,8 @@ void US8KEmbedSubsystem::OnPeakChosen(const FString& PeakId)
 		return;   // the same choice again: the page will not send its route a second time
 	}
 	ShownPeakId = PeakId;
+	bOpening = true;
+	OpeningUntil = FPlatformTime::Seconds() + 10.0;
 	ClearScene();
 	bCameraWaiting = false;
 	const S8KEmbedMath::FPeak* Peak = FindPeak(PeakId);
@@ -781,8 +847,7 @@ void US8KEmbedSubsystem::OnScene(const FString& Type, const TSharedPtr<FJsonObje
 	}
 	else if (Type == TEXT("hazardCells"))
 	{
-		// Not drawn in this version; the caption says so.
-		HazardCellCount = Payload->HasTypedField<EJson::Array>(TEXT("cells")) ? Payload->GetArrayField(TEXT("cells")).Num() : 0;
+		ReadHazards(Payload);
 	}
 	else if (Type == TEXT("cloudLook"))
 	{
@@ -812,7 +877,8 @@ void US8KEmbedSubsystem::ClearScene()
 	bLineNotPlaced = false;
 	bSampleKnown = false;
 	bSampleMarkers = false;
-	HazardCellCount = 0;
+	Hazards.Reset();
+	HazardsLaid = 0;
 }
 
 void US8KEmbedSubsystem::AddLine(const TArray<TSharedPtr<FJsonValue>>& Points, bool bSchematic)
@@ -1012,10 +1078,6 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	{
 		Items.Add(TEXT("Grey dashes: worked out, not mapped"));
 	}
-	if (HazardCellCount > 0 && IsLayerOn(TEXT("hazards")))
-	{
-		Items.Add(TEXT("Hazard cells are not drawn in this version"));
-	}
 	if (CampsNotPlaced > 0)
 	{
 		Items.Add(FString::Printf(TEXT("%d camps %s: position unconfirmed"), CampsNotPlaced,
@@ -1033,7 +1095,10 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	TArray<FString> Out;
 	if (bCreditsOpen)
 	{
-		Out.Append(Credits);
+		for (const FString& Line : Credits)
+		{
+			S8KEmbedPrivate::AddWrapped(Out, Line);
+		}
 		if (!RouteBasis.IsEmpty() && RouteLine.Num() > 0)
 		{
 			Out.Add(FString(TEXT("Route: ")) + RouteBasis);
@@ -1053,6 +1118,12 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 			Line += *Items[i];
 		}
 		Out.Add(Line);
+	}
+	if (Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")))
+	{
+		// Wherever the cells are shown, so is what they are worked out from. Never dropped.
+		S8KEmbedPrivate::AddWrapped(Out, FString(TEXT("Hazard areas: ")) + (HazardBasis.IsEmpty() ? FString(TEXT("basis not stated, not a forecast")) : HazardBasis)
+			+ TEXT(". Redder is a more serious class of ground, not more likely."));
 	}
 	FString Credit = CreditLine;
 	if (const FString* Date = SnowDates.Find(CurrentLevel))
@@ -1286,9 +1357,8 @@ FCollisionQueryParams US8KEmbedSubsystem::TerrainQuery() const
 	return Query;
 }
 
-bool US8KEmbedSubsystem::FindGround(double X, double Y, double& OutZ) const
+bool US8KEmbedSubsystem::LandscapeHeight(double X, double Y, double& OutZ) const
 {
-	bool bFound = false;
 	for (const TWeakObjectPtr<ALandscapeProxy>& Landscape : Landscapes)
 	{
 		if (const ALandscapeProxy* Proxy = Landscape.Get())
@@ -1297,11 +1367,16 @@ bool US8KEmbedSubsystem::FindGround(double X, double Y, double& OutZ) const
 			if (Height.IsSet())
 			{
 				OutZ = Height.GetValue();
-				bFound = true;
-				break;
+				return true;
 			}
 		}
 	}
+	return false;
+}
+
+bool US8KEmbedSubsystem::FindGround(double X, double Y, double& OutZ) const
+{
+	const bool bFound = LandscapeHeight(X, Y, OutZ);
 	UWorld* World = LastWorld.Get();
 	if (bFound && World)
 	{
@@ -1346,6 +1421,86 @@ void US8KEmbedSubsystem::DrapeAll()
 	{
 		DrapeRetries = 0;
 		UE_LOG(LogS8KEmbed, Warning, TEXT("%d points have no ground under them in this level and are not drawn"), Missing);
+	}
+}
+
+void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
+{
+	using namespace S8KEmbedPrivate;
+	double CellKm = 0.0;
+	Hazards.Reset();
+	HazardsLaid = 0;
+	HazardBasis = ReadText(Payload, TEXT("basis"));
+	if (!ReadNumber(Payload, TEXT("cellSizeKm"), CellKm) || CellKm <= 0.0 || CellKm > 1.0 || !Payload->HasTypedField<EJson::Array>(TEXT("cells")))
+	{
+		return;
+	}
+	HazardCellKm = CellKm;
+	const TArray<TSharedPtr<FJsonValue>>& Cells = Payload->GetArrayField(TEXT("cells"));
+	if (Cells.Num() > 30000)
+	{
+		UE_LOG(LogS8KEmbed, Warning, TEXT("%d hazard cells ignored; the limit is 30000"), Cells.Num());
+		return;
+	}
+	Hazards.Reserve(Cells.Num());
+	for (const TSharedPtr<FJsonValue>& Entry : Cells)
+	{
+		if (Entry->Type != EJson::Array)
+		{
+			continue;
+		}
+		const TArray<TSharedPtr<FJsonValue>>& N = Entry->AsArray();
+		if (N.Num() == 4 && N[0]->Type == EJson::Number && N[1]->Type == EJson::Number && N[3]->Type == EJson::Number)
+		{
+			FS8KHazardCell Cell;
+			Cell.Km = FVector2D(N[0]->AsNumber(), N[1]->AsNumber());
+			Cell.Level = (float)FMath::Clamp(N[3]->AsNumber(), 0.0, 1.0);
+			Hazards.Add(Cell);
+		}
+	}
+	UE_LOG(LogS8KEmbed, Display, TEXT("%d hazard cells of %.0f m"), Hazards.Num(), CellKm * 1000.0);
+}
+
+void US8KEmbedSubsystem::UpdateHazards()
+{
+	APlayerController* Player = GetPlayer();
+	UWorld* World = LastWorld.Get();
+	if (Hazards.Num() == 0 || !Player || !World)
+	{
+		return;
+	}
+	// Lay them on the ground a share at a time, so that a large set does not stop the picture.
+	const double Half = HazardCellKm * 0.5;
+	for (int32 Done = 0; Done < 300 && HazardsLaid < Hazards.Num(); ++Done, ++HazardsLaid)
+	{
+		FS8KHazardCell& Cell = Hazards[HazardsLaid];
+		Cell.bOnGround = true;
+		for (int32 c = 0; c < 4; ++c)
+		{
+			const double DX = (c == 1 || c == 2) ? Half : -Half;
+			const double DY = c >= 2 ? Half : -Half;
+			Cell.Corner[c] = S8KEmbedMath::KmToWorld(Cell.Km.X + OffsetKm.X + DX, Cell.Km.Y + OffsetKm.Y + DY, 0.0);
+			double Z = 0.0;
+			Cell.bOnGround = LandscapeHeight(Cell.Corner[c].X, Cell.Corner[c].Y, Z) && Cell.bOnGround;
+			Cell.Corner[c].Z = Z + 300.0;
+		}
+	}
+
+	FVector Eye;
+	FRotator Look;
+	Player->GetPlayerViewPoint(Eye, Look);
+	const FCollisionQueryParams Query = TerrainQuery();
+	const int32 Count = FMath::Min(Hazards.Num(), 120);
+	for (int32 i = 0; i < Count; ++i)
+	{
+		HazardSightCursor = (HazardSightCursor + 1) % Hazards.Num();
+		FS8KHazardCell& Cell = Hazards[HazardSightCursor];
+		if (Cell.bOnGround)
+		{
+			const FVector Middle = (Cell.Corner[0] + Cell.Corner[2]) * 0.5;
+			FHitResult Hit;
+			Cell.bInSight = !World->LineTraceSingleByChannel(Hit, Eye, Middle + (Eye - Middle).GetSafeNormal() * 3000.0, ECC_Visibility, Query);
+		}
 	}
 }
 
@@ -1517,10 +1672,35 @@ bool US8KEmbedSubsystem::PickAt(const FVector2D& Pixel)
 	return true;
 }
 
+bool US8KEmbedSubsystem::GoToViewpoint()
+{
+	const FViewpoint* View = Viewpoints.Find(StateText(TEXT("peakId")));
+	APlayerController* Player = GetPlayer();
+	APawn* Pawn = Player ? Player->GetPawn() : nullptr;
+	if (!View || !Pawn)
+	{
+		return false;
+	}
+	Pawn->SetActorLocation(View->Eye, false, nullptr, ETeleportType::TeleportPhysics);
+	Player->SetControlRotation(View->Look);
+	bPoseSent = false;   // this view is ours, so the panels need to be told
+	return true;
+}
+
 void US8KEmbedSubsystem::ApplyCamera()
 {
 	using namespace S8KEmbedPrivate;
 	bCameraWaiting = false;
+	if (bOpening)
+	{
+		// The first camera after a new peak is the page's overview of the route, from too high up to
+		// see cloud layers. Use this peak's own starting view where there is one.
+		bOpening = false;
+		if (GoToViewpoint())
+		{
+			return;
+		}
+	}
 	const TSharedPtr<FJsonValue> Value = Protocol.GetState(TEXT("camera"));
 	APlayerController* Player = GetPlayer();
 	APawn* Pawn = Player ? Player->GetPawn() : nullptr;
@@ -1655,12 +1835,15 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 	}
 	case 1:
 	{
-		const bool bMoved = Sky && FMath::Abs(Sky->SunElevationDeg - TestSunBefore) > 1.0f;
+		// The light itself, not only the figure: they have disagreed before.
+		const bool bMoved = Sky && FMath::Abs(Sky->SunElevationDeg - TestSunBefore) > 1.0f
+			&& FMath::Abs(Sky->SunLightPitchDeg - Sky->SunElevationDeg) < 1.0f;
 		if (!bMoved && !bLate)
 		{
 			return;
 		}
-		UE_LOG(LogS8KEmbed, Display, TEXT("Sun height %.1f before, %.1f after moving the clock 3 hours"), TestSunBefore, Sky ? Sky->SunElevationDeg : 0.0f);
+		UE_LOG(LogS8KEmbed, Display, TEXT("Sun height %.1f before, %.1f after moving the clock 3 hours; the light is at %.1f"),
+			TestSunBefore, Sky ? Sky->SunElevationDeg : 0.0f, Sky ? Sky->SunLightPitchDeg : 0.0f);
 		Report(TEXT("moving the clock moves the sun"), bMoved);
 
 		FVector2D Window(1.0, 1.0);
@@ -1783,6 +1966,67 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 		break;
 	}
 	case 7:
+	{
+		// Hazard areas: switch the layer on as a user would, wait for the cells, take a picture.
+		if (TestFrames != 100)
+		{
+			TSharedPtr<FJsonObject> Layers = MakeShared<FJsonObject>();
+			for (const TCHAR* Layer : { TEXT("route"), TEXT("tracks"), TEXT("camps"), TEXT("hazards") })
+			{
+				Layers->SetBoolField(Layer, true);
+			}
+			Layers->SetBoolField(TEXT("wind"), false);
+			Protocol.SetLocalState(TEXT("layers"), MakeShared<FJsonValueObject>(Layers), true);
+			TestFrames = 100;
+			TestBegan = 0.0;
+			return;
+		}
+		if (TestBegan == 0.0)
+		{
+			const bool bLaid = Hazards.Num() > 0 && HazardsLaid == Hazards.Num();
+			if (!bLaid && !bLate)
+			{
+				return;
+			}
+			int32 OnGround = 0;
+			for (const FS8KHazardCell& Cell : Hazards)
+			{
+				OnGround += Cell.bOnGround ? 1 : 0;
+			}
+			UE_LOG(LogS8KEmbed, Display, TEXT("Hazard cells: %d, on the ground %d"), Hazards.Num(), OnGround);
+			Report(TEXT("hazard areas arrive and are laid on the ground"), bLaid && OnGround > 0);
+			TestBegan = Now;
+			TestLastFrame = Now;
+			TestWorstFrame = 0.0;
+			return;
+		}
+		TestWorstFrame = FMath::Max(TestWorstFrame, Now - TestLastFrame);
+		TestLastFrame = Now;
+		if (TestLook != -9 && Now - TestBegan > 4.0)
+		{
+			UE_LOG(LogS8KEmbed, Display, TEXT("Slowest frame with hazard areas showing: %.0f ms"), TestWorstFrame * 1000.0);
+			SaveWindow(TEXT("hazards"));
+			TestLook = -9;
+		}
+		if (Now - TestBegan < 5.5)
+		{
+			return;
+		}
+		TSharedPtr<FJsonObject> Layers = MakeShared<FJsonObject>();
+		for (const TCHAR* Layer : { TEXT("route"), TEXT("tracks"), TEXT("camps") })
+		{
+			Layers->SetBoolField(Layer, true);
+		}
+		Layers->SetBoolField(TEXT("hazards"), false);
+		Layers->SetBoolField(TEXT("wind"), false);
+		Protocol.SetLocalState(TEXT("layers"), MakeShared<FJsonValueObject>(Layers), true);
+		TestLook = 0;
+		TestFrames = 0;   // from here: 0 look not set, 1 waiting for its picture, 2 picture asked for
+		TestBegan = Now;
+		GoToViewpoint();   // low enough to see the cloud layers
+		break;
+	}
+	case 8:
 	{
 		// A picture of each cloud look, with the markers and notes, for the creative director.
 		static const TCHAR* Looks[] = { TEXT("wisps"), TEXT("collar"), TEXT("sea"), TEXT("closed-in"), TEXT("clear") };
@@ -2045,7 +2289,8 @@ void US8KEmbedSubsystem::ReadViewportRect(const TSharedPtr<FJsonObject>& Payload
 	GlassAreas.Add(FBox2D(FVector2D(0.0, B), FVector2D(1.0, 1.0)));
 	GlassAreas.Add(FBox2D(FVector2D(0.0, T), FVector2D(L, B)));
 	GlassAreas.Add(FBox2D(FVector2D(R, T), FVector2D(1.0, B)));
-	NotesCorner = FVector2D(L, B);
+	// The page writes a line of its own in the bottom corner of its clear area; stay above it.
+	NotesCorner = FVector2D(L, FMath::Max(T, B - 44.0 / Height));
 }
 
 void US8KEmbedSubsystem::DrawBlur(const FVector2D& Size)

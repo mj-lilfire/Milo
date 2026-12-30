@@ -1,19 +1,21 @@
 # The combined app: web panels docked in the Unreal window
 
-Status, 30 December 2026. **The docked layout works in Unreal 5.9 on the owner's PC.** Built and run by
-the PC session at commit d5b0cd6:
+Status, 30 December 2026. **Both layouts work in Unreal 5.9 on the owner's PC.** Built and run by the PC
+session at commit 24fddce:
 
-- Self-test, 0 failures: connection, clock and sun, pick, opening K2 and Lhotse, 279 of 279 route
-  points on the ground, flying.
-- 93 frames a second on average with two panels at 1920 x 1080, slowest frame 26 ms (RTX 5090).
-- Glass test: the page is transparent, all eight tints are within 1 of 255 of the expected colour,
-  and Slate's blur works under it. The browser is Chromium 147.
+- Self-test, docked and overlay: 7 passes and no failures each. Everest: 711 of 711 route points on
+  the ground, all 9 waypoints. K2: 3 waypoints drawn, 3 camps held back.
+- 138 frames a second on average in both layouts at 1920 x 1080 (RTX 5090). Slowest frame 22 ms docked,
+  15 ms overlay, 17 to 23 ms while the cloud changes.
+- Glass test (d5b0cd6): the page is transparent, tints are within 1 of 255, blur works. Chromium 147.
 - `Fly.bat` is unchanged: it opens with no panels, notes or warnings.
+- The overlay shows mostly solid panels until the web tool sends its glass (section 9).
+- Found then: the sunlight was saved so that it could not turn, so pictures taken before the PC
+  session's fix (4e8c1b6) have the wrong light. The self-test now checks the light itself.
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** everything after d5b0cd6. That is the floating layout (section 9), stronger
-weather looks, a K2 picture in the self-test, and hiding the fly camera's help card.
+**Not compiled yet:** hazard areas, starting views, and people drawn on stems.
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -36,7 +38,14 @@ The web tool's panels sit at the edges of the Unreal window and the 3D view fill
 **The peak and route selectors are only in the `top` panel**, so the default is `right+top`. A right
 panel alone cannot change the peak.
 
-Not in this version: hazard cells (received and counted on screen, not drawn), and any packaged build.
+Each peak starts at a view chosen for it where `embed-viewpoints.json` has one (Everest and K2 so far),
+low enough to see cloud layers. Other peaks start at the panel's overview of the route. Add a peak to
+that file to change its starting view; no compiling is needed.
+
+Hazard areas are drawn as coloured ground when the Hazards layer is on, with what they are worked out
+from always written beside them. They show terrain shape only. Areas behind a ridge are left out.
+
+Not in this version: any packaged build.
 
 Routes and camps come from the web tool. Only placed camps and mapped lines are drawn, and the notes say
 how many camps were left out.
@@ -44,7 +53,7 @@ how many camps were left out.
 ## 2. Build it (PC session)
 
 New files only: `Source/Summit8000/Embed/`, `Combined.bat`, `Tests/embed/`, `embed-credits.json`
-(the terrain and snow credits shown on screen) and this file.
+(the terrain and snow credits shown on screen), `embed-viewpoints.json` (starting views) and this file.
 No existing file was changed. Two steps are needed:
 
 1. In `Source/Summit8000/Summit8000.Build.cs`, add this line after the
@@ -112,7 +121,7 @@ drop-down list opens fully (5), the keyboard and mouse themselves (12), and the 
 late (14).
 
 The self-test also saves pictures in `Saved/S8K/`: `embed-k2-collar.png` on K2, then on Everest
-`embed-wisps.png`, `embed-collar.png`, `embed-sea.png`, `embed-closed-in.png` and `embed-clear.png`.
+`embed-hazards.png`, `embed-wisps.png`, `embed-collar.png`, `embed-sea.png`, `embed-closed-in.png` and `embed-clear.png`.
 In the overlay layout the names start with `overlay-`.
 
 **Glass test.** `Combined.bat Everest glasstest` floats one see-through web page over the 3D view
