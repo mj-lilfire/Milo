@@ -113,7 +113,7 @@ def approximate(route_id, ter, start):
     for q in json.load(open(f, encoding="utf-8"))["sections"]:
         p = np.array(q["points"], float); x, y = ter.local(p[:, 0], p[:, 1]); z = ter.at(x, y); d = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]; k = z > -5
         out.append((np.c_[x, y, z][k], d[k] + start)); start += d[-1]
-    if json.load(open(f, encoding="utf-8")).get("summit_decided"):     # rise to the decided summit over the last stretch, as the marker does
+    if out and json.load(open(f, encoding="utf-8")).get("summit_decided"):     # rise to the decided summit over the last stretch, as the marker does
         P, s = out[-1]; top = next(c["p"][2] for c in route(route_id, ter)[2] if c["id"] == "summit"); P[:, 2] = np.maximum(P[:, 2], top - .9 * (s[-1] - s))
     approximate.sure = [q["sure"] for q in json.load(open(f, encoding="utf-8"))["sections"]]
     return out, start

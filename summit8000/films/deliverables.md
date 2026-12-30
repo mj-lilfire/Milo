@@ -13,7 +13,7 @@ Steps: planned → test still → rendered → accepted → sent.
 | K2, earlier version, replaced | `K2_final_titled.mp4` | sent 30 December as a 22.3 MB copy; replaced by the film above | - |
 | K2, clear sky | `shots/k2-clear.json` | on hold: the finished K2 film is the one the owner wants | on hold |
 | Manaslu | `shots/manaslu.json` | planned | planned |
-| Broad Peak | `shots/broad-peak.json` | planned | planned |
+| Broad Peak | `shots/broad-peak.json` | on hold: the main summit has to be settled first | on hold |
 | Lhotse | `shots/lhotse.json` | planned | planned |
 | Dhaulagiri | `shots/dhaulagiri.json` | planned | planned |
 | Makalu | `shots/makalu.json` | planned | planned |

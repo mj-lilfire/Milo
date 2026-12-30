@@ -1,0 +1,14 @@
+{
+ "WARNING": "APPROXIMATE. For films only. Not surveyed, not mapped, not for navigation. Do not copy to data/routes or the app.",
+ "route": "manaslu-ne-face",
+ "peak": "manaslu",
+ "summit_at": [
+  28.5499829,
+  84.5597284
+ ],
+ "summit_decided": "the mapped OpenStreetMap summit, where the mapped line ends",
+ "left_out": [
+  "Nothing. The mapped line ends 6 m from the mapped summit. Our highest ground is 88 m to the northwest, but it is coarse 30 m data here and the line passes within 20 m of it, so no dashed piece is added"
+ ],
+ "sections": []
+}

@@ -33,15 +33,16 @@ Points on the map:
 1. Rocky Summit
 2. main summit
 
-**Least certain:** The last part along the summit ridge. Our ground there is smoothed and a little too low.
+**Least certain:** Which point is the main summit. Open sources give two, about 430 m apart: point 2 and point B. Our line goes to point 2. It is about 60 m from the start to point 1 and 340 m from there to point 2. That seems short, because one guide says the walk from the foresummit to the main summit takes about an hour. Our ground here is partly smoothed.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
-| Does the line reach the ridge at the right col? | | | |
-| Is the Rocky Summit where point 1 is? | | | |
-| Is point 2 the main summit, not the Central or Rocky Summit? | | | |
+| Does the line reach the ridge close to the right pass, marked P? | | | |
+| Is point 1 the Rocky Summit? It is about 90 m from the lowest point of the ridge, and our ground there is about 200 m lower than the published 8,028 m. | | | |
+| Is point 2 the main summit? | | | |
+| Is point B the main summit, with the Rocky Summit near point 2? | | | |
 
-**Sources:** crest traced by us from ground data; OpenStreetMap point for the Rocky Summit; ExplorersWeb, https://explorersweb.com/broad-peak-a-climbers-guide/; ExplorersWeb, https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/; OpenStreetMap point for the summit; Wikipedia, https://en.wikipedia.org/wiki/Broad_Peak.
+**Sources:** crest traced by us from ground data; OpenStreetMap point for the Rocky Summit; ExplorersWeb, https://explorersweb.com/broad-peak-a-climbers-guide/; ExplorersWeb, https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/; OpenStreetMap point for the summit; Wikipedia, https://en.wikipedia.org/wiki/Broad_Peak; Wikipedia, https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth (point B); Wikipedia, https://en.wikipedia.org/wiki/Broad_Peak_Central.
 
 ## Lhotse
 
@@ -197,7 +198,7 @@ Points on the map:
 4. central summit
 5. main summit
 
-**Least certain:** The snow slopes between points 1 and 2. We draw the classic ridge; many teams now cross lower down.
+**Least certain:** The snow slopes between points 1 and 2. We draw the classic ridge; some teams now cross lower down.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
