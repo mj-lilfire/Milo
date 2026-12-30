@@ -114,6 +114,20 @@ It changes the peak through the page's own list. Still for a person: how it look
 drop-down list opens fully (5), the keyboard and mouse themselves (12), and the server starting
 late (14).
 
+The self-test also saves a picture of each weather look, with the marks and notes, as
+`Saved/S8K/embed-clear.png`, `embed-valley-cloud.png`, `embed-jet-wind.png` and `embed-storm.png`.
+
+**Glass test.** `Combined.bat Everest glasstest` floats one see-through web page over the 3D view
+instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-glass.png`.
+
+| Question | How to tell |
+|---|---|
+| Is the page transparent? | The mountain shows between the panels |
+| Is the tint right? | Near the top of each upper panel, the left third is over white and the middle third over black. The colours should match the values printed on that panel, within 3 of 255 |
+| Does blur work? | In the lower row the edge between white and black is soft |
+| Do clicks in the clear area reach the mountain? | By hand: a short click there logs `Picked ...`; "Click me" adds to the page's count |
+| Which Chromium? | Printed on the page, and in the log after `GLASS page:` |
+
 ## 5. What was checked, and where
 
 - `node --test summit8000/unreal/Tests/embed/embed.test.mjs` compiles the real
@@ -156,10 +170,17 @@ To the PC session (its answers of 30 December 2026 are built in):
 3. Traces pass through every static mesh except the icefall, so the plume and the outer ring cannot
    block a pick whatever collision they have.
 
+Agreed order from the creative director, 30 December 2026: routes and camps, then the floating glass
+layout, then hazard cells. The marks and notes follow `design/glass/tokens.css` and its instructions:
+circles are people, squares are camps, hollow means estimated or derived.
+
 To the web tool session, all additive, protocol version stays 1:
 
 1. `route` waypoints: `placed` and `positionVerified` (booleans). Please also say what "placed" is to
    mean. If it means `positionVerified`, only four summits and no camps would be drawn.
+   The creative director proposes: sourced or derived in the camp-positions research, and within
+   150 m of the listed height on the ground. It does not mean verified. Please also send
+   `placement`: `"sourced"` or `"derived"`; anything but `"sourced"` is drawn hollow.
 2. `route`: `linePlaced` (boolean) and `basis` (short text: what the line is, and any credit it
    needs, such as OpenStreetMap's). `app/bridge.js` strips fields it does not know, so they are
    needed there as well as in `routeScene`.

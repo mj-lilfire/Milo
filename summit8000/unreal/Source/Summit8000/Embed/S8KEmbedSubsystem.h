@@ -30,6 +30,9 @@ struct FS8KMapPoint
 	/** Marker only: the position is dead-reckoned, not a reported fix. */
 	bool bEstimated = false;
 	bool bSelected = false;
+	bool bSummit = false;
+	/** Waypoint only: placed by reasoning from other sources rather than from a stated position. */
+	bool bDerived = false;
 };
 
 /**
@@ -39,6 +42,7 @@ struct FS8KMapPoint
  * It does nothing unless asked: start with -S8KEmbed, or type s8k.Embed.Open in the console.
  *   -S8KPanels=right+top                            which edges get a panel (left, right, top, bottom)
  *   -S8KEmbedSelfTest                               try the main functions and log PASS or FAIL for each
+ *   -S8KGlassTest                                   show the transparency test page instead of the panels
  *   -S8KWebUrl=http://127.0.0.1:8000/summit8000/    where the web tool is served
  *
  * Written without access to Unreal. See unreal/EMBED.md for what has been compiled and checked.
@@ -62,6 +66,8 @@ public:
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
 	bool IsLayerOn(const TCHAR* Layer) const;
 	TArray<FString> GetCaptions() const;
+	/** False for straight links between waypoints, which must not look like a route. */
+	bool IsLineMapped() const { return !bLineNotPlaced; }
 	/** Where the 3D view sits in the window, as fractions of its size. */
 	FVector2D GetViewOrigin() const { return ViewOrigin; }
 	FVector2D GetViewSize() const { return ViewSize; }
@@ -109,7 +115,11 @@ private:
 	TArray<FS8KMapPoint> Waypoints;
 	TArray<FS8KMapPoint> Markers;
 	FString RouteBasis;
+	bool bRouteKnown = false;
 	int32 NotPlacedCount = 0;
+	int32 CampsNotPlaced = 0;
+	bool bSampleKnown = false;
+	bool bSampleMarkers = false;
 	bool bLineNotPlaced = false;
 	int32 HazardCellCount = 0;
 	TArray<TWeakObjectPtr<ALandscapeProxy>> Landscapes;
@@ -144,6 +154,15 @@ private:
 	double TestLastFrame = 0.0;
 	double TestWorstFrame = 0.0;
 	int32 TestFrames = 0;
+	int32 TestLook = -1;
+
+	// -S8KGlassTest: a see-through page over the whole window, instead of docked panels
+	bool bGlassTest = false;
+	TSharedPtr<SWebBrowser> Glass;
+	TSharedPtr<SWidget> GlassBackdrop;
+	/** The page's solid areas, as fractions of the window. */
+	TArray<FBox2D> GlassAreas;
+	double GlassShotAt = 0.0;
 
 	FString Notice;
 	double NoticeUntil = 0.0;
@@ -182,6 +201,9 @@ private:
 	/** Reports the ground under a window pixel to the panels. False when there is none. */
 	bool PickAt(const FVector2D& Pixel);
 	void UpdateSelfTest(double Now);
+	void OpenGlassTest();
+	void UpdateGlassTest(double Now);
+	void SaveWindow(const TCHAR* Name) const;
 	void UpdateCamera(double Now);
 	FString StateText(const TCHAR* Key) const;
 };

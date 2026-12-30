@@ -14,6 +14,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Framework/Application/SlateApplication.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "IWebBrowserWindow.h"
@@ -28,9 +29,13 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "SWebBrowser.h"
+#include "Styling/CoreStyle.h"
+#include "UnrealClient.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "WebBrowserModule.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBackgroundBlur.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 
@@ -116,7 +121,8 @@ namespace S8KEmbedPrivate
 void US8KEmbedSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
-	bWanted = FParse::Param(FCommandLine::Get(), TEXT("S8KEmbed"));
+	bGlassTest = FParse::Param(FCommandLine::Get(), TEXT("S8KGlassTest"));
+	bWanted = bGlassTest || FParse::Param(FCommandLine::Get(), TEXT("S8KEmbed"));
 
 	TestStep = FParse::Param(FCommandLine::Get(), TEXT("S8KEmbedSelfTest")) ? 0 : -1;
 
@@ -175,6 +181,10 @@ void US8KEmbedSubsystem::OpenPanels()
 	FString EdgeList = TEXT("right+top");
 	FParse::Value(FCommandLine::Get(), TEXT("S8KPanels="), EdgeList);
 	TArray<FString> Asked;
+	if (bGlassTest)
+	{
+		EdgeList.Reset();
+	}
 	EdgeList.ToLower().ParseIntoArray(Asked, TEXT("+"));
 
 	Panels.Reset();
@@ -222,7 +232,7 @@ void US8KEmbedSubsystem::OpenPanels()
 		Panel.Browser->BindUObject(TEXT("summit8000"), Bridge, true);
 		UE_LOG(LogS8KEmbed, Display, TEXT("Panel %s: %s"), *Edge, *Panel.Url);
 	}
-	if (Panels.Num() == 0)
+	if (Panels.Num() == 0 && !bGlassTest)
 	{
 		UE_LOG(LogS8KEmbed, Error, TEXT("-S8KPanels= names no edge. Use left, right, top, bottom joined with +."));
 		bWanted = false;
@@ -280,6 +290,10 @@ void US8KEmbedSubsystem::OpenPanels()
 	Centre = Overlay;
 	Viewport->AddViewportWidgetContent(Whole, 10);
 	bOpen = true;
+	if (bGlassTest)
+	{
+		OpenGlassTest();
+	}
 	LastWorld.Reset();     // makes Tick look at the level that is open now
 	InputSetFor.Reset();
 }
@@ -300,6 +314,11 @@ void US8KEmbedSubsystem::ClosePanels()
 		{
 			Viewport->RemoveViewportWidgetContent(Root.ToSharedRef());
 		}
+		if (Glass.IsValid())
+		{
+			Viewport->RemoveViewportWidgetContent(Glass.ToSharedRef());
+			Viewport->RemoveViewportWidgetContent(GlassBackdrop.ToSharedRef());
+		}
 		ViewOrigin = FVector2D::ZeroVector;
 		ViewSize = FVector2D(1.0, 1.0);
 		if (Viewport->SplitscreenInfo.Num() > 0 && Viewport->SplitscreenInfo[ESplitScreenType::None].PlayerData.Num() > 0)
@@ -314,6 +333,8 @@ void US8KEmbedSubsystem::ClosePanels()
 			Panels[i].Browser->UnbindUObject(TEXT("summit8000"), Bridges[i], true);
 		}
 	}
+	Glass.Reset();
+	GlassBackdrop.Reset();
 	Root.Reset();
 	Centre.Reset();
 	Panels.Reset();
@@ -501,6 +522,7 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 	UpdatePick(Now);
 	UpdateCamera(Now);
 	UpdateSelfTest(Now);
+	UpdateGlassTest(Now);
 	return true;
 }
 
@@ -682,8 +704,12 @@ void US8KEmbedSubsystem::ClearScene()
 	Waypoints.Reset();
 	Markers.Reset();
 	RouteBasis.Reset();
+	bRouteKnown = false;
 	NotPlacedCount = 0;
+	CampsNotPlaced = 0;
 	bLineNotPlaced = false;
+	bSampleKnown = false;
+	bSampleMarkers = false;
 	HazardCellCount = 0;
 }
 
@@ -697,7 +723,9 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 	}
 	RouteLine.Reset();
 	Waypoints.Reset();
+	bRouteKnown = Payload->HasTypedField<EJson::String>(TEXT("routeId"));
 	NotPlacedCount = 0;
+	CampsNotPlaced = 0;
 	bLineNotPlaced = false;
 	RouteBasis = ReadText(Payload, TEXT("basis"));
 	const bool bDrawAll = CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0;
@@ -717,19 +745,24 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 			if (!bPlaced)
 			{
 				++NotPlacedCount;
+				CampsNotPlaced += ReadText(Object, TEXT("kind")).Contains(TEXT("camp")) ? 1 : 0;
 				if (!bDrawAll)
 				{
 					continue;
 				}
 			}
+			Point.bSummit = ReadText(Object, TEXT("kind")) == TEXT("summit");
+			// Filled only when the page says the position was sourced. The name of this field is not
+			// agreed yet (EMBED.md section 7), so the likely ones are read.
+			Point.bDerived = ReadText(Object, TEXT("placement")) != TEXT("sourced") && ReadText(Object, TEXT("positionBasis")) != TEXT("sourced");
 			Point.Label = ReadText(Object, TEXT("name")) + TEXT(", ") + Metres(AltM);
 			if (!bPlaced)
 			{
-				Point.Label += TEXT(" (NOT PLACED, test only)");
+				Point.Label += TEXT(" (not placed, test only)");
 			}
 			else if (!IsTrue(Object, TEXT("positionVerified")))
 			{
-				Point.Label += TEXT(" (position unverified)");
+				Point.Label += TEXT(" (unverified)");
 			}
 			Waypoints.Add(Point);
 		}
@@ -788,6 +821,8 @@ void US8KEmbedSubsystem::ReadMarkers(const TSharedPtr<FJsonObject>& Payload)
 		return;
 	}
 	Markers.Reset();
+	bSampleKnown = false;
+	bSampleMarkers = false;
 	for (const TSharedPtr<FJsonValue>& Entry : Payload->GetArrayField(TEXT("markers")))
 	{
 		const TSharedPtr<FJsonObject> Object = Entry->Type == EJson::Object ? Entry->AsObject() : nullptr;
@@ -802,7 +837,9 @@ void US8KEmbedSubsystem::ReadMarkers(const TSharedPtr<FJsonObject>& Payload)
 		Point.bEstimated = !(Object->HasTypedField<EJson::Boolean>(TEXT("estimated")) && !Object->GetBoolField(TEXT("estimated")));
 		Point.bSelected = IsTrue(Object, TEXT("selected"));
 		Point.Label = ReadText(Object, TEXT("label")) + TEXT(", ") + Metres(AltM)
-			+ (Point.bEstimated ? TEXT(" (estimated)") : TEXT(" (reported fix)"));
+			+ (Point.bEstimated ? TEXT(" (estimated)") : TEXT(" (fix)"));
+		bSampleKnown = bSampleKnown || Object->HasTypedField<EJson::Boolean>(TEXT("sample"));
+		bSampleMarkers = bSampleMarkers || IsTrue(Object, TEXT("sample"));
 		Markers.Add(Point);
 	}
 	DrapeRetries = FMath::Max(DrapeRetries, 1);
@@ -821,27 +858,43 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	{
 		Out.Add(TEXT("Waiting for the web panels."));
 	}
-	if (NotPlacedCount > 0)
-	{
-		Out.Add(FString::Printf(TEXT("%d route points are not marked as placed%s."), NotPlacedCount,
-			CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0 ? TEXT(" and are drawn for testing only") : TEXT(" and are not drawn")));
-	}
-	if (bLineNotPlaced)
-	{
-		Out.Add(TEXT("The route line is not marked as placed."));
-	}
-	if (RouteLine.Num() > 0)
-	{
-		Out.Add(FString(TEXT("Route line: ")) + (RouteBasis.IsEmpty() ? FString(TEXT("schematic, not the climbed line")) : RouteBasis) + TEXT(". Faint where behind terrain."));
-	}
 	if (Markers.Num() > 0)
 	{
-		Out.Add(TEXT("Team markers come from the web panels; check there whether they are sample data. Hollow means estimated."));
+		if (bSampleMarkers)
+		{
+			Out.Add(TEXT("SAMPLE DATA: team positions are invented examples"));
+		}
+		else if (!bSampleKnown)
+		{
+			Out.Add(TEXT("Team positions may be SAMPLE DATA: see the label in the top panel"));
+		}
+		if (Markers.ContainsByPredicate([](const FS8KMapPoint& Point) { return Point.bEstimated; }))
+		{
+			Out.Add(TEXT("Hollow marker: estimated position"));
+		}
+	}
+	if (RouteLine.Num() > 0 && !bLineNotPlaced)
+	{
+		Out.Add(FString(TEXT("Route: ")) + (RouteBasis.IsEmpty() ? FString(TEXT("source not stated")) : RouteBasis) + TEXT(". Approximate. Not for navigation."));
+	}
+	else if (RouteLine.Num() > 0)
+	{
+		Out.Add(TEXT("Schematic link, not the climbed line"));
+	}
+	else if (bRouteKnown)
+	{
+		Out.Add(TEXT("No mapped route for this peak"));
+	}
+	if (CampsNotPlaced > 0)
+	{
+		Out.Add(FString::Printf(TEXT("%d camps %s: position unconfirmed"), CampsNotPlaced,
+			CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0 ? TEXT("drawn for testing only") : TEXT("not shown")));
 	}
 	if (HazardCellCount > 0 && IsLayerOn(TEXT("hazards")))
 	{
-		Out.Add(FString::Printf(TEXT("%d hazard cells received. This version does not draw them."), HazardCellCount));
+		Out.Add(FString::Printf(TEXT("%d hazard cells received, not drawn in this version"), HazardCellCount));
 	}
+	Out.Add(TEXT("Cloud and weather look are illustrative, not a forecast"));
 	return Out;
 }
 
@@ -1407,6 +1460,42 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 		// A measurement, not a pass or a fail.
 		UE_LOG(LogS8KEmbed, Display, TEXT("Frame rate with the panels open: %.1f a second on average, slowest frame %.0f ms"),
 			TestFrames / (Now - TestBegan), TestWorstFrame * 1000.0);
+		TestLook = 0;
+		TestFrames = 0;   // from here: 0 look not set, 1 waiting for its picture, 2 picture asked for
+		TestBegan = Now;
+		break;
+	}
+	case 7:
+	{
+		// A picture of each weather look, with the markers and notes, for the creative director.
+		static const TCHAR* Looks[] = { TEXT("valley-cloud"), TEXT("jet-wind"), TEXT("storm"), TEXT("clear") };
+		if (TestFrames == 0)
+		{
+			Protocol.SetLocalState(TEXT("weatherScenario"), MakeShared<FJsonValueString>(Looks[TestLook]), true);
+			ApplyWeather();
+			TestFrames = 1;
+			TestBegan = Now;
+			return;
+		}
+		if (TestFrames == 1)
+		{
+			if (Now - TestBegan > 6.0)
+			{
+				SaveWindow(Looks[TestLook]);
+				TestFrames = 2;
+				TestBegan = Now;
+			}
+			return;
+		}
+		if (Now - TestBegan < 1.5)
+		{
+			return;   // the picture is taken when the frame is drawn, so keep this look a little longer
+		}
+		TestFrames = 0;
+		if (++TestLook < 4)
+		{
+			return;
+		}
 		CVarS8KEmbedDrawUnplaced->Set(0, ECVF_SetByConsole);
 		ReloadPanels();   // brings the route back under the normal rule
 		UE_LOG(LogS8KEmbed, Display, TEXT("SELF TEST finished, %d failed"), TestFailures);
@@ -1419,4 +1508,123 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 	}
 	++TestStep;
 	TestDeadline = Now + 240.0;   // a level can take minutes to load the first time
+}
+
+void US8KEmbedSubsystem::SaveWindow(const TCHAR* Name) const
+{
+	const FString File = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("S8K"))) + TEXT("/embed-") + Name + TEXT(".png");
+	FScreenshotRequest::RequestScreenshot(File, true, false);
+	UE_LOG(LogS8KEmbed, Display, TEXT("Picture asked for: %s"), *File);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Transparency test: can a web page float over the 3D view? (Tests/embed/glass-test.html)
+
+void US8KEmbedSubsystem::OpenGlassTest()
+{
+	FString BaseUrl = TEXT("http://127.0.0.1:8000/summit8000/");
+	FParse::Value(FCommandLine::Get(), TEXT("S8KWebUrl="), BaseUrl);
+
+	// Behind each of the page's panels: a white part, a black part, and the 3D view left clear.
+	// The second row also has Slate's background blur between that and the page.
+	const FSlateBrush* White = FCoreStyle::Get().GetBrush("GenericWhiteBox");
+	auto Row = [White](bool bBlur) -> TSharedRef<SWidget>
+	{
+		TSharedRef<SHorizontalBox> Line = SNew(SHorizontalBox);
+		Line->AddSlot().FillWidth(5.0f);
+		for (int32 i = 0; i < 4; ++i)
+		{
+			TSharedRef<SHorizontalBox> Cell = SNew(SHorizontalBox);
+			Cell->AddSlot().FillWidth(1.0f)[SNew(SImage).Image(White).ColorAndOpacity(FLinearColor::White)];
+			Cell->AddSlot().FillWidth(1.0f)[SNew(SImage).Image(White).ColorAndOpacity(FLinearColor::Black)];
+			Cell->AddSlot().FillWidth(1.0f);
+			TSharedRef<SOverlay> Stack = SNew(SOverlay);
+			Stack->AddSlot()[Cell];
+			if (bBlur)
+			{
+				Stack->AddSlot()[SNew(SBackgroundBlur).BlurStrength(20.0f)];
+			}
+			Line->AddSlot().FillWidth(20.0f)[Stack];
+			Line->AddSlot().FillWidth(i < 3 ? 3.0f : 6.0f);
+		}
+		return Line;
+	};
+	TSharedRef<SVerticalBox> Backdrop = SNew(SVerticalBox);
+	Backdrop->SetVisibility(EVisibility::HitTestInvisible);
+	Backdrop->AddSlot().FillHeight(20.0f);
+	Backdrop->AddSlot().FillHeight(18.0f)[Row(false)];
+	Backdrop->AddSlot().FillHeight(12.0f);
+	Backdrop->AddSlot().FillHeight(18.0f)[Row(true)];
+	Backdrop->AddSlot().FillHeight(32.0f);
+
+	US8KEmbedBridge* Bridge = NewObject<US8KEmbedBridge>(this);
+	Bridge->OnMessage = [this](const FString& Text, int32 From)
+	{
+		TSharedPtr<FJsonObject> Message;
+		if (!FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(Text), Message) || !Message.IsValid()
+			|| !Message->HasTypedField<EJson::Array>(TEXT("areas")))
+		{
+			return;
+		}
+		UE_LOG(LogS8KEmbed, Display, TEXT("GLASS page: %s"), *Text.Left(1000));
+		GlassAreas.Reset();
+		for (const TSharedPtr<FJsonValue>& Entry : Message->GetArrayField(TEXT("areas")))
+		{
+			if (Entry->Type == EJson::Array && Entry->AsArray().Num() == 4)
+			{
+				const TArray<TSharedPtr<FJsonValue>>& N = Entry->AsArray();
+				const FVector2D Corner(N[0]->AsNumber(), N[1]->AsNumber());
+				GlassAreas.Add(FBox2D(Corner, Corner + FVector2D(N[2]->AsNumber(), N[3]->AsNumber())));
+			}
+		}
+		GlassShotAt = FPlatformTime::Seconds() + 8.0;
+	};
+	Bridges.Add(Bridge);
+
+	Glass = SNew(SWebBrowser)
+		.InitialURL(BaseUrl + TEXT("unreal/Tests/embed/glass-test.html"))
+		.ShowControls(false)
+		.ShowAddressBar(false)
+		.ShowErrorMessage(false)
+		.ShowInitialThrobber(false)
+		.SupportsTransparency(true)
+		.BrowserFrameRate(30)
+		.BackgroundColor(FColor(0, 0, 0, 0))
+		.OnConsoleMessage_Lambda([](const FString& Message, const FString& Source, int32 Line, EWebBrowserConsoleLogSeverity Severity)
+		{
+			UE_LOG(LogS8KEmbed, Display, TEXT("[glass page] %s"), *Message);
+		});
+	Glass->BindUObject(TEXT("summit8000"), Bridge, true);
+	Glass->SetVisibility(EVisibility::HitTestInvisible);
+	GlassBackdrop = Backdrop;
+	UGameViewportClient* Viewport = GetGameInstance()->GetGameViewportClient();
+	Viewport->AddViewportWidgetContent(Backdrop, 5);
+	Viewport->AddViewportWidgetContent(Glass.ToSharedRef(), 11);
+}
+
+void US8KEmbedSubsystem::UpdateGlassTest(double Now)
+{
+	if (!Glass.IsValid())
+	{
+		return;
+	}
+	// A browser widget takes every click on its rectangle, clear or not. So it is only made
+	// clickable while the cursor is over one of the page's solid areas.
+	const FGeometry& Sheet = Glass->GetTickSpaceGeometry();
+	const FVector2D Size(Sheet.GetLocalSize());
+	const FVector2D Cursor(Sheet.AbsoluteToLocal(FSlateApplication::Get().GetCursorPos()));
+	bool bOver = false;
+	if (Size.X > 1.0 && Size.Y > 1.0)
+	{
+		for (const FBox2D& Area : GlassAreas)
+		{
+			bOver = bOver || Area.IsInside(FVector2D(Cursor.X / Size.X, Cursor.Y / Size.Y));
+		}
+	}
+	Glass->SetVisibility(bOver ? EVisibility::Visible : EVisibility::HitTestInvisible);
+	if (GlassShotAt > 0.0 && Now > GlassShotAt)
+	{
+		GlassShotAt = 0.0;
+		SaveWindow(TEXT("glass"));
+	}
 }
