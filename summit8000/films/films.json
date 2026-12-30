@@ -247,8 +247,8 @@
   "light": "Low evening sun from the west, across the face from the left. Every rib on the west face throws a long shadow; the glacier below is already dark.",
   "cloud": "Heavy broken cumulus behind the mountain, its edges lit orange, and haze thickening toward K2. None in front of the face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Least certain near the summit. Height is the published one. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLeast certain near the summit.\nNot for navigation."
+   "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Least certain near the summit. Not for navigation.",
+   "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nLeast certain near the summit.\nNot for navigation."
   ],
   "keys": [
    {
@@ -736,8 +736,8 @@
   "light": "A storm clearing at sunset: hard red light breaking under a dark sky, straight onto the west side, with the glacier basin in deep shadow.",
   "cloud": "Dark torn cloud high behind the summit and rags of mist low on the outer glaciers. The face and the basin below it stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Least certain above the glacier. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLeast certain above the glacier.\nNot for navigation."
+   "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Least certain above the glacier. Not for navigation.",
+   "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nLeast certain above the glacier.\nNot for navigation."
   ],
   "keys": [
    {
@@ -848,8 +848,8 @@
   "light": "Dawn from behind the mountain. The near side is deep blue shade with a burning rim along the ridges, and sunbeams come through the gaps between the Gasherbrums.",
   "cloud": "Thin glowing mist in the basins behind the ridges, so each ridge separates from the next. Nothing over the spur or the glacier at Camp 1. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
-   "Dashed: approximate, not mapped.\nTop section not shown.\nNot for navigation."
+   "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
+   "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nTop section not shown.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1849,8 +1849,8 @@
   "light": "SECOND LIGHT for gasherbrum-ii, its own turn, further south; use only if the backlit dawn is too dark for the route. Late afternoon sun from the west, on the near side: nearly all of it lit warm at the start, then long shadows growing across the spur and the glacier.",
   "cloud": "Thin warm mist in the basins behind the ridges, so each ridge separates from the next. Nothing over the spur or the glacier at Camp 1. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
-   "Dashed: approximate, not mapped.\nTop section not shown.\nNot for navigation."
+   "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
+   "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nTop section not shown.\nNot for navigation."
   ],
   "keys": [
    {
