@@ -1,14 +1,17 @@
-"""Summit plume: wind-blown snow and ice crystals streaming east off the summit.
+"""Summit plume: wind-blown snow and ice crystals streaming east off the highest point.
 
-Three nested translucent shells with a noise-driven opacity. It is a visual stand-in, not a
-simulation. S8K_PLUME=0 removes it; any other value (or unset) builds it."""
+Six translucent sheets that all contain the wind axis, fanned around it, each sampling one shared
+3D density field (a ragged cone that widens and thins downwind). Seen from any side a few sheets are
+broadside, so the field reads as a volume; edge-on sheets vanish. It is a visual stand-in, not a
+simulation, and the wind direction (from the west) is the usual jet-stream direction, not a forecast.
+S8K_PLUME=0 removes it; S8K_PLUME_LEN sets the length in metres."""
 import os, sys
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import s8k_common as c
 
-MAT_DIR, MAT_NAME = "/Game/Materials", "S8K_M_Plume"
-LENGTH_M = 4200.0
+MAT_DIR, MAT_NAME = "/Game/Materials", "S8K_M_Plume_" + c.PASCAL
+LENGTH_M = float(os.environ.get("S8K_PLUME_LEN", "3000"))
 
 PLUME_HLSL = r"""
 struct S8KP {
@@ -24,13 +27,21 @@ struct S8KP {
 };
 float3 p = (WorldPos - Origin) / 100.0;          // metres from the summit; +x is east (downwind)
 float t = saturate(p.x / LENGTH);
-float rise = 60.0 + 260.0 * t;                    // the plume lifts a little as it streams away
-float r = length(float2(p.y, p.z - rise));
-float rad = lerp(110.0, 520.0, t);
-float prof = exp(-1.6 * (r*r) / (rad*rad)) * smoothstep(0.0, 0.05, t) * (1.0 - smoothstep(0.50, 1.0, t));
-float n = S8KP::fbm(float3(p.x/420.0, p.y/110.0, p.z/110.0), 5);   // streaks stretched along the wind
-float fres = pow(saturate(abs(dot(normalize(N), normalize(CamVec)))), 1.6);   // hide the shell silhouettes
-return saturate(prof * smoothstep(0.28, 0.70, n) * 1.4) * fres * 0.55;
+// A banner anchored on the summit crest: thin at the root, widening slowly, level then sinking a little
+// in the lee, thinning out downwind. Three sources along the crest so it leaves a ridge, not a point.
+float wob = 0.10 * p.x * (S8KP::fbm(float3(p.x/600.0, 3.1, 7.7), 3) - 0.47) * 2.0;
+float rad = 30.0 + 0.11 * max(p.x, 0.0);
+float rise = 0.04 * max(p.x, 0.0) + 0.12 * p.x * (S8KP::fbm(float3(p.x/450.0, 9.2, 1.3), 3) - 0.47);   // near level, billowing
+float prof = 0.0;
+for (int k = -1; k <= 1; k++) {
+  float2 o = float2(p.y - wob - 110.0*k, p.z - rise + 25.0*abs(k));
+  prof = max(prof, exp(-1.8 * dot(o,o) / (rad*rad)));
+}
+prof *= smoothstep(-10.0, 12.0, p.x) * exp(-max(p.x,0.0)/1100.0) * smoothstep(1.0, 0.7, t);
+float n = S8KP::fbm(float3(p.x/520.0, p.y/120.0, p.z/120.0), 5);   // streaks stretched along the wind
+float fine = S8KP::fbm(float3(p.x/90.0, p.y/40.0, p.z/40.0), 3);
+float d = prof * (0.25 + 2.0 * smoothstep(0.34, 0.66, n)) * lerp(0.35, 1.3, smoothstep(0.30, 0.62, fine));
+return saturate(d * 0.22);
 """
 
 
@@ -85,21 +96,19 @@ def main(log):
         log("plume removed")
         assert les.save_current_level(), "save failed"
         return
-    # Highest terrain point, from the terrain metadata written by Tools/hma_terrain.py
-    import json
-    hma = json.load(open(os.path.join(c.UNREAL_DIR, "Generated", "everest_hma.json")))
-    top = c.km_to_world(hma["highestPointKm"]["x"], hma["highestPointKm"]["y"], hma["zMaxM"])
+    sx, sy, sz = c.summit_km()                       # the peak's own summit, not the square's highest point
+    top = c.km_to_world(sx, sy, sz)
     mat = build_material(top)
-    sphere = unreal.EditorAssetLibrary.load_asset("/Engine/BasicShapes/Sphere")
-    for i, k in enumerate((0.55, 0.8, 1.05)):
-        loc = unreal.Vector(top.x + LENGTH_M * 50.0, top.y, top.z + 19000.0)
-        a = eas.spawn_actor_from_class(unreal.StaticMeshActor, loc, unreal.Rotator(0, 0, 0))
+    plane = unreal.EditorAssetLibrary.load_asset("/Engine/BasicShapes/Plane")       # 1 m square in XY
+    for i in range(6):
+        loc = unreal.Vector(top.x + LENGTH_M * 50.0, top.y, top.z - 1500.0)
+        a = eas.spawn_actor_from_class(unreal.StaticMeshActor, loc, unreal.Rotator(roll=i * 30.0, pitch=0.0, yaw=0.0))
         a.set_actor_label("S8K_Plume_%d" % i)
         comp = a.static_mesh_component
-        comp.set_static_mesh(sphere)
+        comp.set_static_mesh(plane)
         comp.set_material(0, mat)
         comp.set_editor_property("cast_shadow", False)
-        a.set_actor_scale3d(unreal.Vector(LENGTH_M * 1.05, 1150.0 * k, 1150.0 * k))   # the sphere is 1 m across
+        a.set_actor_scale3d(unreal.Vector(LENGTH_M * 1.02, 800.0, 1.0))
     log("plume built from the summit at %s, %.0f m long, blowing east" % (top, LENGTH_M))
     assert les.save_current_level(), "save failed"
 

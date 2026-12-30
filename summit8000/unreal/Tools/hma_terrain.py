@@ -10,7 +10,7 @@ The tile's heights and the 30 m data use different vertical references, so the o
 between them is measured here from the data (median difference on gentle ground) and
 applied to the 8 m heights; it is not taken from a geoid model.
 
-Usage: python hma_terrain.py <tile.tif> [peak]     (numpy, scipy, tifffile, imagecodecs)
+Usage: python hma_terrain.py <tile.tif>[,<tile2.tif>...] [peak]     (numpy, scipy, tifffile, imagecodecs)
 Writes ../Generated/<peak>_hma_4033.f32 (float32 metres, row 0 = north, same grid as
 detail_terrain.py), <peak>_hma.json and <peak>_hma_preview.png.
 """
@@ -65,43 +65,73 @@ def main():
     lon = lon0 + X / (math.cos(math.radians(lat0)) * 111.32)
     ex, ny = albers(lat, lon)
 
-    with tifffile.TiffFile(TILE) as t:
-        pg = t.pages[0]
-        px = pg.tags[33550].value[0]
-        tie = pg.tags[33922].value
-        dem = pg.asarray()
-    col = (ex - tie[3]) / px - 0.5
-    row = (tie[4] - ny) / px - 0.5
-    inside = (col >= 0) & (row >= 0) & (col <= dem.shape[1] - 1) & (row <= dem.shape[0] - 1)
-    r0, r1 = max(int(row.min()) - 2, 0), min(int(row.max()) + 3, dem.shape[0])
-    c0, c1 = max(int(col.min()) - 2, 0), min(int(col.max()) + 3, dem.shape[1])
-    crop = dem[r0:r1, c0:c1]
-    ok = (crop > -1000) & np.isfinite(crop)
-    filled = np.where(ok, crop, 0.0).astype(np.float32)
-    w = ndi.map_coordinates(ok.astype(np.float32), [row - r0, col - c0], order=1, mode="constant", cval=0.0)
-    v = ndi.map_coordinates(filled, [row - r0, col - c0], order=1, mode="constant", cval=0.0)
-    valid = inside & (w > 0.999)                       # all four neighbours are real data
-    hma = np.where(valid, v / np.maximum(w, 1e-6), np.nan).astype(np.float32)
+    # One or more tiles (comma-separated): a peak near a tile edge needs its neighbours too.
+    hma = np.full((N_OUT, N_OUT), np.nan, np.float32)
+    inside = np.zeros((N_OUT, N_OUT), bool)
+    for tile_path in TILE.split(","):
+        with tifffile.TiffFile(tile_path) as t:
+            pg = t.pages[0]
+            px = pg.tags[33550].value[0]
+            tie = pg.tags[33922].value
+            shape = pg.shape
+            col = (ex - tie[3]) / px - 0.5
+            row = (tie[4] - ny) / px - 0.5
+            ins = (col >= 0) & (row >= 0) & (col <= shape[1] - 1) & (row <= shape[0] - 1)
+            if not ins.any():
+                continue
+            dem = pg.asarray()
+        r0, r1 = max(int(row[ins].min()) - 2, 0), min(int(row[ins].max()) + 3, dem.shape[0])
+        c0, c1 = max(int(col[ins].min()) - 2, 0), min(int(col[ins].max()) + 3, dem.shape[1])
+        crop = dem[r0:r1, c0:c1]
+        del dem
+        ok = (crop > -1000) & np.isfinite(crop)
+        filled = np.where(ok, crop, 0.0).astype(np.float32)
+        w = ndi.map_coordinates(ok.astype(np.float32), [row - r0, col - c0], order=1, mode="constant", cval=0.0)
+        v = ndi.map_coordinates(filled, [row - r0, col - c0], order=1, mode="constant", cval=0.0)
+        take = ins & (w > 0.999) & ~np.isfinite(hma)            # all four neighbours are real data
+        hma[take] = (v / np.maximum(w, 1e-6))[take]
+        inside |= ins
+    valid = np.isfinite(hma)
 
     gy, gx = np.gradient(base, ext * 1000.0 / (N_OUT - 1))
     gentle = valid & (np.hypot(gx, gy) < 0.35)
     offset = float(np.median((base - hma)[gentle]))
     diff = hma + offset - base
-    # Blunders in the stereo data show up as large jumps from the 30 m surface.
-    good = valid & (np.abs(diff) < 250.0)
-    spike = np.abs(diff - ndi.median_filter(np.where(good, diff, 0.0), 9)) > 40.0
-    good &= ~spike
-    # Feather: full 8 m detail well inside good areas, easing to the 30 m surface at gap edges.
-    dist = ndi.distance_transform_edt(good)
-    blend = np.clip(dist / 12.0, 0.0, 1.0)             # about 100 m
-    blend = blend * blend * (3.0 - 2.0 * blend)
-    out = base + np.where(good, diff, 0.0) * blend
+    # Blunders in the stereo data show up as large jumps from the 30 m surface. The 30 m surface is itself
+    # wrong at sharp summits and crests (it reads up to about 250 m LOW on Makalu, Manaslu and Shishapangma),
+    # so 8 m data standing ABOVE it is kept up to 600 m, provided it is locally consistent with itself.
+    good = valid & (diff > -250.0) & (diff < 600.0)
+    # Isolated spikes and pits are judged against the 8 m data's own neighbourhood (40 m), not against the
+    # 30 m surface: comparing with the smoother surface also threw away every real sharp crest and summit.
+    # gaps take the nearest real 8 m height for these two tests, so a gap edge is not mistaken for a wall
+    near = ndi.distance_transform_edt(~valid, return_distances=False, return_indices=True)
+    hfill = hma[near[0], near[1]]
+    spike = np.abs(hfill - ndi.median_filter(hfill, 5)) > 25.0
+    # a block standing far above the 30 m surface is believed only if no wall surrounds it
+    gyh, gxh = np.gradient(hfill, ext * 1000.0 / (N_OUT - 1))
+    wall = ndi.binary_dilation(np.hypot(gxh, gyh) > 6.0, iterations=2)
+    good &= ~(ndi.binary_dilation(spike, iterations=1) | ((diff >= 250.0) & wall))
+    # Good cells keep their full 8 m height. In gaps the 30 m surface keeps its shape but is shifted to meet
+    # the nearest good 8 m height, the shift fading out over 600 m into the gap, so a summit or crest
+    # recovered from 8 m data is not ringed by a step down to the (lower, smoother) 30 m surface.
+    dist, idx = ndi.distance_transform_edt(~good, return_indices=True)
+    dn = np.where(good, diff, 0.0).astype(np.float32)[idx[0], idx[1]]
+    dn = ndi.gaussian_filter(dn, 3.0)
+    fade = np.clip(1.0 - dist / 76.0, 0.0, 1.0)
+    blend = good.astype(np.float32)
+    out = base + np.where(good, diff, dn * fade * fade * (3.0 - 2.0 * fade))
 
     c = N_OUT // 2
+    if os.environ.get("S8K_HMA_DIAG"):
+        w = (slice(c - 200, c + 201), slice(c - 200, c + 201))
+        hv = np.where(valid, hma + offset, -1.0)[w]
+        i = np.unravel_index(np.argmax(hv), hv.shape)
+        print("DIAG valid %.0f%% good %.0f%%; 8 m max %.0f at (%d,%d): diff %.0f good %s spike %s wall %s blend %.2f base %.0f out %.0f" % (
+            valid[w].mean() * 100, good[w].mean() * 100, hv[i], i[0], i[1], diff[w][i], good[w][i], spike[w][i], wall[w][i], blend[w][i], base[w][i], out[w][i]))
     os.makedirs(GEN, exist_ok=True)
     out.astype("<f4").tofile(os.path.join(GEN, PEAK + "_hma_4033.f32"))
     i = int(np.argmax(out))
-    info = {"tile": os.path.basename(TILE), "gridSize": N_OUT, "cellM": ext * 1000.0 / (N_OUT - 1),
+    info = {"tiles": [os.path.basename(x) for x in TILE.split(",")], "gridSize": N_OUT, "cellM": ext * 1000.0 / (N_OUT - 1),
             "coveredByTilePercent": round(float(inside.mean()) * 100, 1),
             "real8mPercent": round(float(good.mean()) * 100, 1),
             "verticalOffsetAppliedM": round(offset, 2),
@@ -127,4 +157,5 @@ def main():
                                            "zMinM", "zMaxM", "centreM", "highestPointKm")}))
 
 
-main()
+if __name__ == "__main__":
+    main()

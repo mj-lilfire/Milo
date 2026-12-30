@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Build one peak end to end: 8 m terrain, masks, satellite snow, outer ring, level, sky,
+# free-fly start and three path-traced stills.   Usage: Tools/build_peak.sh <peak-id>
+# Run from Git Bash in summit8000/unreal. Needs the peak's HMA tile in Generated/hma/
+# (see Generated/hma_tiles_bbox.json) and the Megascans folders. Each step logs to Generated/logs/<peak>.log
+# and a failed step does not stop the later ones, so the log says exactly what is missing.
+PEAK="$1"
+[ -z "$PEAK" ] && { echo "usage: build_peak.sh <peak-id>"; exit 2; }
+cd "$(dirname "$0")/.." || exit 2
+ROOT="$(pwd -W 2>/dev/null || pwd)"
+UE="/c/Users/matth/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe"
+mkdir -p Generated/logs
+LOG="Generated/logs/$PEAK.log"
+: > "$LOG"
+say() { echo "[$(date +%H:%M:%S)] $PEAK: $*" | tee -a "$LOG"; }
+export S8K_PEAK="$PEAK" S8K_NO_ICEFALL=1 MSYS_NO_PATHCONV=1
+
+if [ -z "$S8K_SKIP_PREP" ]; then
+TILES=$(python -c "
+import json,sys,os
+t=json.load(open('Generated/hma_tiles_bbox.json'))['byPeak'][sys.argv[1]]
+print(','.join('Generated/hma/'+x for x in t if os.path.exists('Generated/hma/'+x)))" "$PEAK" 2>>"$LOG")
+if [ -n "$TILES" ]; then
+  say "8 m terrain from $TILES"; python Tools/hma_terrain.py "$TILES" "$PEAK" >>"$LOG" 2>&1 || say "FAILED hma_terrain (falls back to the 30 m data with synthetic detail)"
+else
+  say "no HMA tile on disk: using the 30 m data with synthetic detail"
+fi
+say "masks";            python Tools/detail_terrain.py "$PEAK" >>"$LOG" 2>&1 || say "FAILED detail_terrain"
+say "satellite";        python Tools/satellite_auto.py "$PEAK" >>"$LOG" 2>&1 || say "FAILED satellite"
+say "outer ring";       python Tools/outer_terrain.py "$PEAK" >>"$LOG" 2>&1 || say "FAILED outer_terrain"
+
+python Tools/glaciers.py "$PEAK" >>"$LOG" 2>&1 || say "FAILED glaciers"
+fi
+# Fine maps come from data already on disk, so they are rebuilt every time.
+python Tools/despike.py "$PEAK" >>"$LOG" 2>&1 || say "FAILED despike"
+python Tools/fine_maps.py "$PEAK" >>"$LOG" 2>&1 || say "FAILED fine_maps"
+
+editor() {   # one-shot editor script; result text is in Saved/S8K/<name>.txt
+  rm -f "Saved/S8K/$1.txt"
+  "$UE" "$ROOT/Summit8000.uproject" -ExecutePythonScript="$ROOT/Scripts/$1.py" -unattended -nosplash -RenderOffscreen >/dev/null 2>&1
+  say "$1: $(tail -1 "Saved/S8K/$1.txt" 2>/dev/null || echo 'no result file'); material compile failures $(grep -c 'Failed to compile Material' Saved/Logs/Summit8000.log)"
+  cat "Saved/S8K/$1.txt" >>"$LOG" 2>/dev/null; echo >>"$LOG"
+}
+[ -z "$S8K_FAST" ] && editor import_terrain      # S8K_FAST=1: material, sky, cameras and plume only
+editor build_scene
+editor build_outer
+export S8K_DAY=121 S8K_HAZE=${S8K_HAZE:-0.42}        # the time of day comes from Scripts/s8k_views.py
+editor apply_sky
+editor setup_game
+[ "$S8K_PLUME" = 1 ] && editor build_plume
+
+export S8K_PATHTRACE=1 S8K_SAMPLES=${S8K_SAMPLES:-96}
+rm -f Saved/S8K/render_mrq.txt
+"$UE" "$ROOT/Summit8000.uproject" -ExecCmds="py $ROOT/Scripts/render_mrq.py" -nosplash -RenderOffscreen -ResX=1920 -ResY=1080 >/dev/null 2>&1
+say "render: $(tail -1 Saved/S8K/render_mrq.txt 2>/dev/null || echo 'no result file') in $(ls Renders | grep '^v' | tail -1)"
+cat Saved/S8K/render_mrq.txt >>"$LOG" 2>/dev/null
+
+say "done"

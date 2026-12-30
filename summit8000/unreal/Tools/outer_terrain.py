@@ -92,13 +92,16 @@ def main():
     faces = faces[keep.ravel()[faces].any(axis=1)]
     used = np.zeros(n * n, bool); used[faces.ravel()] = True
     remap = np.cumsum(used) - 1
-    verts = np.stack([X.ravel() * 100000.0, -Y.ravel() * 100000.0, z.ravel() * 100.0], 1)[used]
+    # OBJ is written right-handed (x east, y NORTH, z up) with counter-clockwise faces, the standard form;
+    # the Unreal importer negates Y itself, so the actor needs no mirroring. (An earlier version wrote y south
+    # and mirrored the actor, which the path tracer lit as back-facing.)
+    verts = np.stack([X.ravel() * 100000.0, Y.ravel() * 100000.0, z.ravel() * 100.0], 1)[used]
     # UV0 = (true altitude in km / 10, northing in units of 150 km) for the material
     uv = np.stack([h.ravel() / 10000.0, Y.ravel() / HALF_KM * 0.5 + 0.5], 1)[used]
     faces = remap[faces] + 1
-    # Smooth vertex normals from the height grid (OBJ axes: x east, y south, z up), so the ring is not faceted.
+    # Smooth vertex normals from the height grid (OBJ axes: x east, y north, z up), so the ring is not faceted.
     gy, gx = np.gradient(z, STEP_M)                    # gy along rows (southward), gx along columns (eastward)
-    nrm = np.stack([-gx.ravel(), -gy.ravel(), np.ones(n * n, np.float32)], 1)
+    nrm = np.stack([-gx.ravel(), gy.ravel(), np.ones(n * n, np.float32)], 1)
     nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
     nrm = nrm[used]
     obj = os.path.join(GEN, PEAK + "_outer.obj")
