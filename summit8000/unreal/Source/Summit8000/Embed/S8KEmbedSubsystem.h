@@ -115,7 +115,7 @@ public:
 	/** The overlay layout has long lines and little room, so its notes are a size smaller. */
 	bool IsOverlay() const { return bOverlay; }
 	/** How many of the last notes open the details when clicked. */
-	int32 GetClickableNotes() const { return Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")) ? (bOverlay ? 2 : 3) : 1; }
+	int32 GetClickableNotes() const { return AreHazardsOnShow() ? (bOverlay ? 2 : 3) : 1; }
 	bool IsLayerOn(const TCHAR* Layer) const;
 	/** Three lines in normal use; the last is the short credit. Clicking it adds the full credits above. */
 	TArray<FString> GetCaptions() const;
@@ -332,6 +332,12 @@ private:
 	void ReadHazards(const TSharedPtr<FJsonObject>& Payload);
 	void UpdateHazards();
 	bool AreHazardsWanted() const;
+	/**
+	 * The layer is on, or there are areas to draw: the two warning lines are shown either way. The
+	 * page's Hazards tab sends its own areas whether or not the layer is on, and an empty set when
+	 * nothing is to be shown, so whatever has been sent is drawn.
+	 */
+	bool AreHazardsOnShow() const { return AreHazardsWanted() || Hazards.Num() > 0; }
 	/** What to say when hazard areas are switched on and not all of them can be seen; empty when all is well. */
 	FString GetHazardProblem() const;
 	bool LandscapeHeight(double X, double Y, double& OutZ) const;
