@@ -207,6 +207,12 @@ def test_finished_k2_plans_do_not_show_hidden_parts():
     import glob, json
     for f in glob.glob("shots/k2-*-plan.json"): assert not (json.load(open(f, encoding="utf-8")).get("route") or {}).get("hidden"), f
 
+def test_films_on_hold_make_no_camera():
+    import json, subprocess, sys, tempfile, os
+    for n, q in json.load(open("films.json", encoding="utf-8")).items():
+        if q.get("on_hold"):
+            with tempfile.TemporaryDirectory() as d: r = subprocess.run([sys.executable, "make_camera.py", f"shots/{n}.json", "--out", d], capture_output=True, text=True); assert r.returncode and "DO NOT RENDER" in r.stderr and not os.listdir(d), n
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):

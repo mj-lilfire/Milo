@@ -28,7 +28,7 @@
    "basis": "Both ends are mapped points. Between them the line follows the glacier under the rock wall called the Eiger, as described; the wall is plain on the terrain. The exact way through the icefall changes every year",
    "sources": [
     "OpenStreetMap node/3493062146 and node/5612192646",
-    "ExplorersWeb climbers' guide and Himalayan Database notes (verified/dhaulagiri.md)"
+    "ExplorersWeb, https://explorersweb.com/dhaulagiri-climbing-guide/"
    ]
   },
   {
@@ -36,15 +36,14 @@
    "lat": 28.703083,
    "lon": 83.503476,
    "alt": [
-    7200,
-    7450
+    7250,
+    7400
    ],
    "kind": "ridge",
    "sure": "fair",
-   "basis": "The route is described as staying on the crest of the ridge from the col. One continuous crest leaves the mapped col, steepens above 6,700 m, and meets the East Ridge near 7,300 m, as described",
+   "basis": "The guide has climbers go up the Northeast Ridge from the col to a camp at about 7,300 m, more or less where the Northeast and East ridges merge. One continuous crest leaves the mapped col, steepens above 6,700 m on our ground, and meets the East Ridge near 7,300 m",
    "sources": [
-    "ExplorersWeb climbers' guide and Himalayan Database notes (verified/dhaulagiri.md)",
-    "route-history/dhaulagiri.md"
+    "ExplorersWeb, https://explorersweb.com/dhaulagiri-climbing-guide/"
    ]
   },
   {
@@ -52,10 +51,10 @@
    "at": "summit",
    "kind": "ridge",
    "sure": "weak",
-   "basis": "The 1960 first ascent stayed on this ridge. Teams now cross the north face just below it and climb a gully to the summit ridge; that crossing cannot be placed on our ground, so the ridge is drawn",
+   "basis": "The original Swiss route followed the ridge; the first ascent was in 1960. Recent teams cross a large icefield on the north face below it instead. That crossing cannot be placed on our ground, so the ridge is drawn",
    "sources": [
-    "route-history/dhaulagiri.md",
-    "ExplorersWeb climbers' guide and Himalayan Database notes (verified/dhaulagiri.md)"
+    "ExplorersWeb, https://explorersweb.com/dhaulagiri-climbing-guide/",
+    "Wikipedia, https://en.wikipedia.org/wiki/Dhaulagiri"
    ]
   }
  ],

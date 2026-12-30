@@ -470,8 +470,8 @@
   "light": "First light on a cold clear morning. The sun is behind the camera at the start and the summit is pink; by the end it rakes along the Northeast Ridge and splits the mountain into gold and blue.",
   "cloud": "Hard wind: long streamers of blown snow off the ridge and summit, away from the camera. A flat sea of cloud far below in the Kali Gandaki. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Upper line follows the 1960 ridge; teams now climb just below it. Not for navigation.",
-   "Dashed: approximate, not mapped.\nUpper line: the 1960 ridge.\nTeams now climb just below it.\nNot for navigation."
+   "Dashed: approximate, not mapped. Upper line follows the 1960 ridge; teams now cross the face below it. Not for navigation.",
+   "Dashed: approximate, not mapped.\nUpper line: the 1960 ridge.\nTeams now cross the face below.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1144,7 +1144,8 @@
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "on_hold": "DO NOT RENDER: on hold since 30 December 2026 until its heights are confirmed from a source we may use. See drafts/cho-oyu-without-the-database.md"
  },
  "nanga-parbat": {
   "peak": "nanga-parbat",

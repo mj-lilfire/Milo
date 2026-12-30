@@ -25,6 +25,7 @@ def make(i):
     if "least_lead" in q: s["least_lead"], s["why_least_lead"] = q["least_lead"], q["why_lead"]
     d0 = dt.datetime.fromisoformat(q["when"]); z = sun.ZONE.get(q["peak"], 5.75); s["sun"] = [dict(zip(("t", "azimuth", "height"), (t, *(round(v, 2) for v in sun.position(d0 - dt.timedelta(hours=z), ter.lat0, ter.lon0))))) for t, d0 in ((0, d0), (T, dt.datetime.fromisoformat(q.get("when_end", q["when"]))))]
     if "when_end" in q: s["sun_stands_for"] += f", moving on to {q['when_end'][11:]} by the end"
+    if q.get("on_hold"): s = dict(on_hold=q["on_hold"], **s)
     if q.get("plume"): s["plume"] = q["plume"]
     if q.get("cloud_layers"): s["cloud_layers"] = q["cloud_layers"]
     if "arc" in q: s["arc"] = dict(zip(("from", "to"), q["arc"])); s["test_stills_seconds"] = q["stills"]

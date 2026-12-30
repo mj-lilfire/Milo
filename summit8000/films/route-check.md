@@ -72,15 +72,15 @@ Points on the map:
 2. Camp 3 height, where the Northeast and East ridges meet
 3. summit
 
-**Least certain:** Above Camp 3. We draw the 1960 ridge line; teams now cross the face just below it.
+**Least certain:** Above Camp 3. We draw the 1960 ridge line; teams now cross the north face below it.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Does the line pass the Eiger rock wall on the correct side? | | | |
 | Does it follow the ridge correctly from the Northeast Col to Camp 3? | | | |
-| Is it fair to say teams now climb just below the ridge we draw? | | | |
+| Is it fair to say teams now cross the face below the ridge we draw? | | | |
 
-**Sources:** OpenStreetMap node/3493062146 and node/5612192646; ExplorersWeb climbers' guide and Himalayan Database notes (verified/dhaulagiri.md); route-history/dhaulagiri.md.
+**Sources:** OpenStreetMap node/3493062146 and node/5612192646; ExplorersWeb, https://explorersweb.com/dhaulagiri-climbing-guide/; Wikipedia, https://en.wikipedia.org/wiki/Dhaulagiri.
 
 ## Makalu
 
@@ -89,7 +89,7 @@ Points on the map:
 Points on the map:
 
 1. Makalu La
-2. foot of the upper face, Camp 4 height
+2. foot of the upper face, about 200 m above the pass
 3. summit
 
 **Least certain:** The slope below Makalu La, and everything above point 2. The lower route is left out.
@@ -99,8 +99,9 @@ Points on the map:
 | Does the route reach Makalu La from this side and by this slope? | | | |
 | From the pass, does it cross to point 2 on the correct side of the ridge? | | | |
 | Is the French Couloir close to the last part of the line? | | | |
+| Is Camp 3, on Makalu La, at about 7,400 m? One guide says 7,250 m, but the mapped pass is 7,427 m. | | | |
 
-**Sources:** OpenStreetMap node/9859714920; ExplorersWeb climbers' guide and Himalayan Database notes (verified/makalu.md).
+**Sources:** OpenStreetMap node/9859714920; ExplorersWeb guide, https://explorersweb.com/makalu-a-climbers-guide/; ExplorersWeb, January 2026, https://explorersweb.com/winter-makalu-team-ready-for-summit-push/; ExplorersWeb, May 2022, https://explorersweb.com/summit-night-in-nepal-makalu-kangchenjunga-everest/.
 
 ## Gasherbrum I
 
@@ -182,7 +183,7 @@ Points on the map:
 | Is the Great Shelf where point 2 is? | | | |
 | Does the Gangway start near point 2? | | | |
 
-**Sources:** ExplorersWeb climbers' guide, Himalayan Database, Wikipedia on the 1955 expedition (verified/kangchenjunga.md).
+**Sources:** ExplorersWeb, https://explorersweb.com/kangchenjunga-a-climbers-guide/; Wikipedia, https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition.
 
 ## Shishapangma
 

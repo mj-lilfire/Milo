@@ -19,7 +19,7 @@ Steps: planned → test still → rendered → accepted → sent.
 | Gasherbrum I | `shots/gasherbrum-i.json` | planned | planned |
 | Gasherbrum II | `shots/gasherbrum-ii.json`, or `gasherbrum-ii-b.json` with more sun | planned | planned |
 | Shishapangma | `shots/shishapangma.json` | planned | planned |
-| Cho Oyu | `shots/cho-oyu.json` | planned | planned |
+| Cho Oyu | `shots/cho-oyu.json` | **on hold, do not render**: source heights to be confirmed | on hold |
 | Nanga Parbat | `shots/nanga-parbat.json` | planned | planned |
 | Kangchenjunga | `shots/kangchenjunga.json` | planned | planned |
 | Annapurna I | `shots/annapurna.json` | planned | planned |
