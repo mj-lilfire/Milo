@@ -1110,16 +1110,9 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 		if (AreHazardsOnShow())
 		{
 			S8KEmbedPrivate::AddWrapped(Out, FString(TEXT("Hazard areas, worked out from: ")) + (Hazards.Basis.IsEmpty() ? FString(TEXT("not stated by the web tool")) : Hazards.Basis) + TEXT("."));
-			if (Hazards.NotChecked.Num() > 0)
-			{
-				FString Names = TEXT("Not checked: ");
-				for (int32 n = 0; n < Hazards.NotChecked.Num(); ++n)
-				{
-					Names += n > 0 ? TEXT("; ") : TEXT("");
-					Names += *Hazards.NotChecked[n];
-				}
-				S8KEmbedPrivate::AddWrapped(Out, Names + TEXT("."));
-			}
+			S8KEmbedPrivate::AddWrapped(Out, S8KEmbedHazards::NamesOf(TEXT("Not checked"), Hazards.NotChecked));
+			S8KEmbedPrivate::AddWrapped(Out, S8KEmbedHazards::NamesOf(TEXT("Checked beside an estimated line"), Hazards.Estimated));
+			S8KEmbedPrivate::AddWrapped(Out, S8KEmbedHazards::NamesOf(TEXT("Checked along a straight line between camps"), Hazards.Straight));
 			Out.Add(TEXT("Outline: solid most serious, dashed middle, dotted least."));
 			if (Hazards.bClasses)
 			{
@@ -1631,21 +1624,7 @@ ES8KHazardSay US8KEmbedSubsystem::GetHazardSay() const
 
 FString US8KEmbedSubsystem::GetUncheckedNote() const
 {
-	switch (S8KEmbedHazards::Unchecked(Hazards, GetHazardSay()))
-	{
-	case ES8KUnchecked::Unknown:
-		return TEXT("Some sections may not have been checked.");
-	case ES8KUnchecked::Some:
-	{
-		const int32 Count = Hazards.NotChecked.Num();
-		const FString Counted = Hazards.Sections > 0
-			? FString::Printf(TEXT("Not checked: %d of %d sections."), Count, Hazards.Sections)
-			: FString::Printf(TEXT("Not checked: %d %s."), Count, Count == 1 ? TEXT("section") : TEXT("sections"));
-		return Counted + TEXT(" This does not mean there is no hazard.");
-	}
-	default:
-		return FString();
-	}
+	return S8KEmbedHazards::UncheckedNote(Hazards, GetHazardSay());
 }
 
 FString US8KEmbedSubsystem::GetHazardProblem() const

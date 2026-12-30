@@ -163,28 +163,40 @@ test('level names, and Lhotse placed in the Everest level with the web projectio
 });
 
 // The page's own code makes the messages where it can, so a change of format there shows here.
-test('hazard areas: sections that were never checked are always owned up to', async () => {
+test('hazard areas: sections not checked, or checked beside a guessed line, are always owned up to', async () => {
   const t = setup(1);
   try {
-    const ask = async (payload, wanted = 1, laid = 1) => (await t.host.command(`H ${wanted} 1 1 ${laid} 0 ${JSON.stringify(payload)}`))[0].slice(2).split('|')[3];
-    const good = { cellSizeKm: 0.03, status: 'ready', cells: [[0, 0, 8000, 1, 'avalanche']] };
-    const three = ['Camp 2 to Camp 3', 'Camp 3 to Camp 4', 'Camp 4 to summit'];
+    const ask = async (extra, { wanted = 1, laid = 1 } = {}) => {
+      const payload = { cellSizeKm: 0.03, status: 'ready', cells: [[0, 0, 8000, 1, 'avalanche']], ...extra };
+      return (await t.host.command(`H ${wanted} 1 1 ${laid} 0 ${JSON.stringify(payload)}`))[0].slice(2).split('|').slice(3);
+    };
+    const say = async (extra, how) => (await ask(extra, how))[0];
+    const END = 'This does not mean there is no hazard.';
+    const three = ['Camp 2 to Camp 3', 'Camp 3 to Camp 4', 'Camp 4 to summit'], none = { notChecked: [], estimated: [], straight: [] };
     for (const wanted of [0, 1]) for (const laid of [0, 1]) { // the layer, and the page's Hazards tab
-      assert.equal(await ask({ ...good, notChecked: three, sections: 6 }, wanted, laid), '3/6');
-      assert.equal(await ask(good, wanted, laid), 'unknown');              // an older page
+      assert.equal(await say({ ...none, notChecked: three, estimated: ['a', 'b'], sections: 6 }, { wanted, laid }), `Not checked: 3 of 6 sections. Estimated line: 2. ${END}`);
+      assert.equal(await say({}, { wanted, laid }), 'Some sections may not have been checked.'); // an older page
     }
-    assert.equal(await ask({ ...good, notChecked: three }), '3/0');        // no total given
-    assert.equal(await ask({ ...good, notChecked: [] }), '');              // all checked
-    assert.equal(await ask({ ...good, notChecked: 'none' }), 'unknown');   // not a list
-    assert.equal(await ask({ ...good, notChecked: [7, null, ''] }), '3/0'); // counted even without a name
-    assert.equal(await ask({ ...good, notChecked: three, sections: 2 }), '3/0'); // a total that cannot be true
+    assert.equal(await say({ ...none, sections: 6 }), ''); // the only case in which nothing is said
+    assert.equal(await say({ notChecked: three, estimated: ['a'], straight: ['b'], sections: 7 }), `Not checked: 3 of 7 sections. Estimated line: 1. Straight line between camps: 1. ${END}`);
+    assert.equal(await say({ ...none, estimated: ['a', 'b', 'c', 'd', 'e'], sections: 5 }), `Estimated line: 5 of 5 sections. ${END}`); // Nanga Parbat
+    assert.equal(await say({ ...none, straight: ['a'] }), `Straight line between camps: 1 section. ${END}`);
+    // Lists left out are never taken for empty ones.
+    assert.equal(await say({ notChecked: three, sections: 6 }), `Not checked: 3 of 6 sections. ${END} Some sections may follow an estimated line.`);
+    assert.equal(await say({ notChecked: [] }), 'Some sections may follow an estimated line.');
+    assert.equal(await say({ notChecked: [], estimated: [] }), 'Some sections may follow a straight line between camps.');
+    assert.equal(await say({ estimated: ['a'], straight: [] }), `Some sections may not have been checked. Estimated line: 1 section. ${END}`);
+    assert.equal(await say({ ...none, notChecked: 'none' }), 'Some sections may not have been checked.');
+    // Entries without a usable name still count; a total that cannot be true is not used.
+    assert.equal(await say({ ...none, notChecked: [7, null, ''] }), `Not checked: 3 sections. ${END}`);
+    assert.equal(await say({ ...none, notChecked: three, estimated: ['a'], sections: 3 }), `Not checked: 3 sections. Estimated line: 1. ${END}`);
     // Beside "no ground qualifies" too: there it matters most.
-    assert.equal(await ask({ ...good, cells: [], notChecked: three, sections: 6 }), '3/6');
-    assert.equal(await ask({ ...good, cells: [] }), 'unknown');
+    assert.equal(await say({ ...none, cells: [], notChecked: three, sections: 6 }), `Not checked: 3 of 6 sections. ${END}`);
     // Failed and waiting have messages of their own; switched off says nothing.
-    assert.equal(await ask({ ...good, cells: [], status: 'failed', notChecked: three }), '');
-    assert.equal(await ask({ ...good, cells: [], status: 'working', notChecked: three }), '');
-    assert.equal(await ask({ ...good, cells: [], status: 'working' }, 0), '');
+    assert.equal(await say({ cells: [], status: 'failed', notChecked: three }), '');
+    assert.equal(await say({ cells: [], status: 'working', notChecked: three }), '');
+    assert.equal(await say({ cells: [], status: 'working' }, { wanted: 0 }), '');
+    assert.equal((await ask({ ...none, notChecked: three }))[1], 'Not checked: Camp 2 to Camp 3; Camp 3 to Camp 4; Camp 4 to summit.');
   } finally { t.stop(); }
 });
 

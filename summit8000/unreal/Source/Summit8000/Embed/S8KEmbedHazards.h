@@ -59,9 +59,17 @@ struct FS8KHazardSet
 	/** working, ready or failed; empty when the page does not say. */
 	FString Status;
 	FString Reason;
-	/** Sections of the route nobody could check, by name. bNotCheckedKnown is false when the page does not say. */
-	TArray<FString> NotChecked;
-	bool bNotCheckedKnown = false;
+	/** Sections of the route, by name. */
+	struct FSections
+	{
+		TArray<FString> Names;
+		/** False when the page does not say; that is not the same as none. */
+		bool bKnown = false;
+	};
+	/** Never checked; checked only beside an estimated line; checked along a straight line between camps. */
+	FSections NotChecked;
+	FSections Estimated;
+	FSections Straight;
 	/** How many sections the route has; 0 when the page does not say. */
 	int32 Sections = 0;
 	/** Why nothing of the message could be used; empty when it could. */
@@ -73,15 +81,6 @@ struct FS8KHazardSet
 	int32 OffGround = 0;
 
 	bool IsLaid() const { return Laid >= Cells.Num(); }
-};
-
-/** What has to be said about sections that were never checked. */
-enum class ES8KUnchecked
-{
-	Nothing,
-	/** The page does not say, so the reader must not assume that all of it was. */
-	Unknown,
-	Some
 };
 
 enum class ES8KHazardSay
@@ -103,27 +102,37 @@ namespace S8KEmbedHazards
 		return Object->HasTypedField<EJson::String>(Field) ? Object->GetStringField(Field).Left(Most) : FString();
 	}
 
+	inline FS8KHazardSet::FSections SectionsOf(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field)
+	{
+		FS8KHazardSet::FSections Out;
+		if (Object->HasTypedField<EJson::Array>(Field))
+		{
+			Out.bKnown = true;
+			for (const TSharedPtr<FJsonValue>& Entry : Object->GetArrayField(Field))
+			{
+				// An entry that is not text still counts: it stands for a section all the same.
+				const bool bText = Entry.IsValid() && Entry->Type == EJson::String && !Entry->AsString().IsEmpty();
+				Out.Names.Add(bText ? Entry->AsString().Left(120) : FString(TEXT("a section with no name")));
+			}
+		}
+		return Out;
+	}
+
 	inline FS8KHazardSet Read(const TSharedPtr<FJsonObject>& Payload)
 	{
 		FS8KHazardSet Set;
 		Set.Basis = TextOf(Payload, TEXT("basis"), 300);
 		Set.Status = TextOf(Payload, TEXT("status"), 16);
 		Set.Reason = TextOf(Payload, TEXT("reason"), 120);
-		if (Payload->HasTypedField<EJson::Array>(TEXT("notChecked")))
-		{
-			Set.bNotCheckedKnown = true;
-			for (const TSharedPtr<FJsonValue>& Entry : Payload->GetArrayField(TEXT("notChecked")))
-			{
-				// An entry that is not text still counts: it stands for a section that was not checked.
-				const bool bText = Entry.IsValid() && Entry->Type == EJson::String && !Entry->AsString().IsEmpty();
-				Set.NotChecked.Add(bText ? Entry->AsString().Left(120) : FString(TEXT("a section with no name")));
-			}
-		}
+		Set.NotChecked = SectionsOf(Payload, TEXT("notChecked"));
+		Set.Estimated = SectionsOf(Payload, TEXT("estimated"));
+		Set.Straight = SectionsOf(Payload, TEXT("straight"));
 		if (Payload->HasTypedField<EJson::Number>(TEXT("sections")))
 		{
 			const double Count = Payload->GetNumberField(TEXT("sections"));
+			const int32 Named = Set.NotChecked.Names.Num() + Set.Estimated.Names.Num() + Set.Straight.Names.Num();
 			// Only a total that can be true is used.
-			Set.Sections = Count >= Set.NotChecked.Num() && Count <= 1000.0 ? FMath::FloorToInt32(Count) : 0;
+			Set.Sections = Count >= Named && Count <= 1000.0 ? FMath::FloorToInt32(Count) : 0;
 		}
 		if (!Payload->HasTypedField<EJson::Array>(TEXT("cells")))
 		{
@@ -220,21 +229,72 @@ namespace S8KEmbedHazards
 	}
 
 	/**
-	 * Ground without colour may also be ground that was never looked at. Said beside whatever is
-	 * shown, and beside "no ground qualifies"; the messages for waiting and failing cover the rest.
+	 * Ground without colour may also be ground that was never looked at, or looked at in the wrong
+	 * place. This line says so, beside whatever is shown and beside "no ground qualifies"; the
+	 * messages for waiting and failing cover the rest. It is empty only when the page has given all
+	 * three lists and all are empty. What the page does not say is never taken for "none".
 	 */
-	inline ES8KUnchecked Unchecked(const FS8KHazardSet& Set, ES8KHazardSay Said)
+	inline FString UncheckedNote(const FS8KHazardSet& Set, ES8KHazardSay Said)
 	{
 		const bool bAnswer = Set.Cells.Num() > 0 || Said == ES8KHazardSay::NoneQualifies;
 		if (!bAnswer || Said == ES8KHazardSay::Failed)
 		{
-			return ES8KUnchecked::Nothing;
+			return FString();
 		}
-		if (!Set.bNotCheckedKnown)
+		FString Note;
+		auto Add = [&Note](const FString& Sentence)
 		{
-			return ES8KUnchecked::Unknown;
+			Note = Note.IsEmpty() ? Sentence : Note + TEXT(" ") + Sentence;
+		};
+		// The total goes with the first count only.
+		bool bCounted = false;
+		auto AddCount = [&](const TCHAR* What, int32 Count)
+		{
+			if (Count == 0)
+			{
+				return;
+			}
+			FString Sentence = FString(What) + FString::Printf(TEXT(": %d"), Count);
+			if (!bCounted)
+			{
+				Sentence = Sentence + (Set.Sections > 0 ? FString::Printf(TEXT(" of %d sections"), Set.Sections)
+					: FString(Count == 1 ? TEXT(" section") : TEXT(" sections")));
+			}
+			bCounted = true;
+			Add(Sentence + TEXT("."));
+		};
+		if (!Set.NotChecked.bKnown)
+		{
+			Add(TEXT("Some sections may not have been checked."));
 		}
-		return Set.NotChecked.Num() > 0 ? ES8KUnchecked::Some : ES8KUnchecked::Nothing;
+		AddCount(TEXT("Not checked"), Set.NotChecked.Names.Num());
+		AddCount(TEXT("Estimated line"), Set.Estimated.Names.Num());
+		AddCount(TEXT("Straight line between camps"), Set.Straight.Names.Num());
+		if (bCounted)
+		{
+			Add(TEXT("This does not mean there is no hazard."));
+		}
+		// A page that gives no list at all has had its sentence above.
+		if (!Set.Estimated.bKnown && Set.NotChecked.bKnown)
+		{
+			Add(TEXT("Some sections may follow an estimated line."));
+		}
+		else if (!Set.Straight.bKnown && Set.Estimated.bKnown)
+		{
+			Add(TEXT("Some sections may follow a straight line between camps."));
+		}
+		return Note;
+	}
+
+	/** The names behind the counts, for the details; empty when there are none. */
+	inline FString NamesOf(const TCHAR* What, const FS8KHazardSet::FSections& Sections)
+	{
+		FString Out;
+		for (int32 i = 0; i < Sections.Names.Num(); ++i)
+		{
+			Out = (i == 0 ? FString(What) + TEXT(": ") : Out + TEXT("; ")) + Sections.Names[i];
+		}
+		return Out.IsEmpty() ? Out : Out + TEXT(".");
 	}
 
 	/** What to tell the page about cells that will not be seen; empty when there is nothing to tell. */
