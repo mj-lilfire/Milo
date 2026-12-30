@@ -1,0 +1,115 @@
+{
+ "id": "cho-oyu",
+ "peak": "cho-oyu",
+ "route": "cho-oyu-nw-ridge",
+ "summit": [
+  28.093613,
+  86.6608
+ ],
+ "summit_m": 8189,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "A smooth lens of cloud standing over the summit plateau, well clear of the top; nothing below.",
+ "light": "Two hours before sunset, broad warm light from the west-southwest on the whole northwest side.",
+ "sun_stands_for": "2025-10-02T17:20 local time",
+ "least_lead": -0.03,
+ "why_least_lead": "Cho Oyu's summit is a wide plateau: everything as high in frame is Cho Oyu itself",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 244.34,
+   "height": 32.88
+  },
+  {
+   "t": 24,
+   "azimuth": 244.34,
+   "height": 32.88
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 229,
+   "km": 17,
+   "alt": 7900,
+   "hfov": {
+    "16x9": 15,
+    "9x16": 8.6
+   },
+   "summit_at": {
+    "16x9": [
+     0.48,
+     0.37
+    ],
+    "9x16": [
+     0.4681,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 230.5,
+   "km": 17,
+   "alt": 7950,
+   "hfov": {
+    "16x9": 15,
+    "9x16": 8.6
+   },
+   "summit_at": {
+    "16x9": [
+     0.48,
+     0.37
+    ],
+    "9x16": [
+     0.4681,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 243,
+   "km": 16.8,
+   "alt": 8900,
+   "hfov": {
+    "16x9": 24,
+    "9x16": 13.6
+   },
+   "summit_at": {
+    "16x9": [
+     0.62,
+     0.17
+    ],
+    "9x16": [
+     0.66,
+     0.34
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 245,
+   "km": 16.8,
+   "alt": 8950,
+   "hfov": {
+    "16x9": 23.5,
+    "9x16": 13.4
+   },
+   "summit_at": {
+    "16x9": [
+     0.62,
+     0.17
+    ],
+    "9x16": [
+     0.66,
+     0.34
+    ]
+   }
+  }
+ ]
+}

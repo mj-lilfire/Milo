@@ -371,8 +371,8 @@
   "light": "Clear October morning, sun from the east-southeast raking across the north face so the Northeast Ridge separates light from shade.",
   "cloud": "A low sea of cloud in the Kali Gandaki valley to the east, clear air above 5,000 m.",
   "note": [
-   "Dashed: approximate, not mapped. Least certain near the summit. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLeast certain near the summit.\nNot for navigation."
+   "Dashed: approximate, not mapped. Upper line follows the 1960 ridge; teams now climb just below it. Not for navigation.",
+   "Dashed: approximate, not mapped.\nUpper line: the 1960 ridge.\nTeams now climb just below it.\nNot for navigation."
   ],
   "keys": [
    {
@@ -402,7 +402,7 @@
     "alt": 9650,
     "fov": [
      28,
-     21.6
+     19
     ],
     "at": [
      [
@@ -411,7 +411,7 @@
      ],
      [
       0.655,
-      0.265
+      0.44
      ]
     ]
    },
@@ -422,7 +422,7 @@
     "alt": 10000,
     "fov": [
      27.5,
-     21.2
+     19
     ],
     "at": [
      [
@@ -431,13 +431,14 @@
      ],
      [
       0.655,
-      0.265
+      0.44
      ]
     ]
    }
   ],
   "least_lead": 0.01,
-  "why_lead": "Everything near its height in the tall frame is the shoulder of Dhaulagiri itself"
+  "why_lead": "Everything near its height in the tall frame is the shoulder of Dhaulagiri itself",
+  "smoothed": true
  },
  "makalu": {
   "peak": "makalu",
@@ -459,8 +460,8 @@
   "light": "Last hour of a May afternoon. Low gold light from the west-northwest on the face and the pass.",
   "cloud": "A lenticular cap well above the summit and thin mist in the Barun valley below 5,500 m.",
   "note": [
-   "Dashed: approximate, not mapped. Lower route not shown. Least certain near the summit. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLower route not shown.\nNot for navigation."
+   "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation."
   ],
   "keys": [
    {
@@ -499,7 +500,7 @@
      ],
      [
       0.4,
-      0.36
+      0.42
      ]
     ]
    },
@@ -519,7 +520,7 @@
      ],
      [
       0.4,
-      0.36
+      0.42
      ]
     ]
    }
@@ -557,7 +558,7 @@
     "alt": 7900,
     "fov": [
      15,
-     8.6
+     6.8
     ]
    },
    {
@@ -567,46 +568,46 @@
     "alt": 7950,
     "fov": [
      15,
-     8.6
+     6.8
     ]
    },
    {
     "t": 16.5,
-    "b": 280,
-    "km": 17.7,
-    "alt": 8950,
+    "b": 276.5,
+    "km": 18,
+    "alt": 9150,
     "fov": [
-     27,
-     15
+     19,
+     9.1
     ],
     "at": [
      [
-      0.52,
-      0.16
+      0.58,
+      0.19
      ],
      [
-      0.55,
-      0.34
+      0.63,
+      0.455
      ]
     ]
    },
    {
     "t": 24,
-    "b": 281.5,
-    "km": 17.7,
-    "alt": 9000,
+    "b": 278,
+    "km": 18,
+    "alt": 9200,
     "fov": [
-     26.5,
-     15
+     18.7,
+     9.1
     ],
     "at": [
      [
-      0.52,
-      0.16
+      0.58,
+      0.19
      ],
      [
-      0.55,
-      0.34
+      0.63,
+      0.455
      ]
     ]
    }
@@ -619,7 +620,7 @@
   "label": "Gasherbrum II",
   "approx": true,
   "tone": "day",
-  "when": "2025-07-12T09:30",
+  "when": "2025-07-12T15:30",
   "still": 17,
   "camps": [
    "c1"
@@ -629,18 +630,18 @@
    5.6
   ],
   "rock": 7,
-  "light": "Mid-morning, high clear light from the east-southeast, the pyramid sharp against a deep blue sky.",
+  "light": "Mid-afternoon light from the west, the pyramid's edge sharp between sun and shade.",
   "cloud": "Small flat cumulus below 6,000 m over the outer glaciers only.",
   "note": [
-   "Dashed: approximate, not mapped. Top section not shown: no reliable position found. Not for navigation.",
+   "Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
    "Dashed: approximate, not mapped.\nTop section not shown.\nNot for navigation."
   ],
   "keys": [
    {
     "t": 0,
-    "b": 190,
-    "km": 15.5,
-    "alt": 8000,
+    "b": 248,
+    "km": 18.5,
+    "alt": 8700,
     "fov": [
      14,
      8.2
@@ -648,9 +649,9 @@
    },
    {
     "t": 6.5,
-    "b": 188.5,
-    "km": 15.5,
-    "alt": 8050,
+    "b": 246.5,
+    "km": 18.5,
+    "alt": 8750,
     "fov": [
      14,
      8.2
@@ -658,40 +659,560 @@
    },
    {
     "t": 16.5,
-    "b": 175,
-    "km": 16,
-    "alt": 8750,
+    "b": 235.5,
+    "km": 19,
+    "alt": 9050,
     "fov": [
-     29,
-     16.5
+     19.5,
+     13.5
     ],
     "at": [
      [
-      0.42,
+      0.3,
+      0.19
+     ],
+     [
+      0.27,
+      0.42
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 234,
+    "km": 19,
+    "alt": 9100,
+    "fov": [
+     19.2,
+     13.3
+    ],
+    "at": [
+     [
+      0.3,
+      0.19
+     ],
+     [
+      0.27,
+      0.42
+     ]
+    ]
+   }
+  ]
+ },
+ "shishapangma": {
+  "peak": "shishapangma",
+  "route": "shishapangma-north",
+  "title": "SHISHAPANGMA",
+  "label": "Shishapangma",
+  "approx": true,
+  "tone": "sunset",
+  "when": "2025-09-28T18:10",
+  "still": 17,
+  "camps": [
+   "abc"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Late afternoon in September, warm side light from the west-southwest across the north slopes.",
+  "cloud": "Thin wind-blown snow off the summit ridge, a few high wisps; the Tibetan plateau clear.",
+  "note": [
+   "Dashed: approximate, not mapped. Upper line follows the classic ridge; many teams now cross lower down. Not for navigation.",
+   "Dashed: approximate, not mapped.\nUpper line: the classic ridge.\nMany teams now cross lower.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 316,
+    "km": 17,
+    "alt": 8650,
+    "fov": [
+     16,
+     9.4
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 317.5,
+    "km": 17,
+    "alt": 8650,
+    "fov": [
+     16,
+     9.4
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 332,
+    "km": 17.3,
+    "alt": 9050,
+    "fov": [
+     34,
+     17
+    ],
+    "at": [
+     [
+      0.5,
       0.16
      ],
      [
-      0.36,
+      0.5,
+      0.42
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 333.5,
+    "km": 17.3,
+    "alt": 9100,
+    "fov": [
+     33.5,
+     17
+    ],
+    "at": [
+     [
+      0.5,
+      0.16
+     ],
+     [
+      0.5,
+      0.42
+     ]
+    ]
+   }
+  ]
+ },
+ "cho-oyu": {
+  "peak": "cho-oyu",
+  "route": "cho-oyu-nw-ridge",
+  "title": "CHO OYU",
+  "label": "Cho Oyu",
+  "approx": true,
+  "tone": "sunset",
+  "when": "2025-10-02T17:20",
+  "still": 17,
+  "camps": [],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Two hours before sunset, broad warm light from the west-southwest on the whole northwest side.",
+  "cloud": "A smooth lens of cloud standing over the summit plateau, well clear of the top; nothing below.",
+  "note": [
+   "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 229,
+    "km": 17,
+    "alt": 7900,
+    "fov": [
+     15,
+     8.6
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 230.5,
+    "km": 17,
+    "alt": 7950,
+    "fov": [
+     15,
+     8.6
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 243,
+    "km": 16.8,
+    "alt": 8900,
+    "fov": [
+     24,
+     13.6
+    ],
+    "at": [
+     [
+      0.62,
+      0.17
+     ],
+     [
+      0.66,
       0.34
      ]
     ]
    },
    {
     "t": 24,
-    "b": 173,
-    "km": 16,
-    "alt": 8800,
+    "b": 245,
+    "km": 16.8,
+    "alt": 8950,
     "fov": [
-     28.5,
-     16.3
+     23.5,
+     13.4
     ],
     "at": [
      [
-      0.42,
+      0.62,
+      0.17
+     ],
+     [
+      0.66,
+      0.34
+     ]
+    ]
+   }
+  ],
+  "least_lead": -0.03,
+  "why_lead": "Cho Oyu's summit is a wide plateau: everything as high in frame is Cho Oyu itself"
+ },
+ "nanga-parbat": {
+  "peak": "nanga-parbat",
+  "route": "nanga-parbat-kinshofer",
+  "title": "NANGA PARBAT",
+  "label": "Nanga Parbat",
+  "approx": true,
+  "tone": "sunset",
+  "when": "2025-07-05T18:30",
+  "still": 17,
+  "camps": [
+   "bc"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Last hour of a July day, orange light full on the Diamir Face, the valley already blue.",
+  "cloud": "Ragged evening cloud hanging behind the summit ridge on the far side, the face clear.",
+  "note": [
+   "Dashed: approximate, not mapped. Least certain in the gullies and near the summit. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLeast certain in the gullies\nand near the summit.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 305,
+    "km": 17.3,
+    "alt": 7300,
+    "fov": [
+     17,
+     8.6
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 303.5,
+    "km": 17.3,
+    "alt": 7350,
+    "fov": [
+     17,
+     8.6
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 290,
+    "km": 17.6,
+    "alt": 8000,
+    "fov": [
+     33,
+     19
+    ],
+    "at": [
+     [
+      0.55,
       0.16
      ],
      [
-      0.36,
+      0.62,
+      0.42
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 288,
+    "km": 17.6,
+    "alt": 8050,
+    "fov": [
+     32.5,
+     18.8
+    ],
+    "at": [
+     [
+      0.55,
+      0.16
+     ],
+     [
+      0.62,
+      0.42
+     ]
+    ]
+   }
+  ],
+  "least_lead": 0.005,
+  "why_lead": "The nearest rival in the tall frame is Nanga Parbat's own north-east summit"
+ },
+ "kangchenjunga": {
+  "peak": "kangchenjunga",
+  "route": "kangchenjunga-sw-face",
+  "title": "KANGCHENJUNGA",
+  "label": "Kangchenjunga",
+  "approx": true,
+  "tone": "day",
+  "when": "2025-05-16T15:10",
+  "still": 17,
+  "camps": [],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Mid-afternoon in May, bright light on the southwest face with the Great Shelf shining.",
+  "cloud": "Monsoon-edge cumulus building in the south behind the camera, one bank rolling low through the Yalung valley.",
+  "note": [
+   "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 236,
+    "km": 17,
+    "alt": 8900,
+    "fov": [
+     16,
+     9.4
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 234.5,
+    "km": 17,
+    "alt": 8950,
+    "fov": [
+     16,
+     9.4
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 221,
+    "km": 17,
+    "alt": 9500,
+    "fov": [
+     27,
+     15.5
+    ],
+    "at": [
+     [
+      0.55,
+      0.16
+     ],
+     [
+      0.62,
+      0.42
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 219.5,
+    "km": 17,
+    "alt": 9550,
+    "fov": [
+     26.5,
+     15.3
+    ],
+    "at": [
+     [
+      0.55,
+      0.16
+     ],
+     [
+      0.62,
+      0.42
+     ]
+    ]
+   }
+  ],
+  "least_lead": -0.03,
+  "why_lead": "Kangchenjunga's west, central and south summits stand within 100 m of the main one; all are Kangchenjunga"
+ },
+ "annapurna": {
+  "peak": "annapurna-i",
+  "route": "annapurna-north-face",
+  "title": "ANNAPURNA",
+  "label": "Annapurna I",
+  "approx": false,
+  "tone": "sunset",
+  "when": "2025-05-24T18:10",
+  "still": 17,
+  "camps": [
+   "c1",
+   "c2"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "The best light of the series: the last half hour of sun, deep gold to rose, raking from the west-northwest over the north face while the valleys go blue.",
+  "cloud": "A sea of cloud filling the valleys to about 4,500 m, its top catching the light; a thin plume off the summit; the north face clear.",
+  "note": [
+   "Matching this mapped line to the route is our inference. Upper route not shown: no reliable position found. Not for navigation.",
+   "Upper route not shown:\nno reliable position found.\nRoute match is our inference.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 258,
+    "km": 17,
+    "alt": 7500,
+    "fov": [
+     13,
+     7.8
+    ]
+   },
+   {
+    "t": 7,
+    "b": 259.5,
+    "km": 17,
+    "alt": 7600,
+    "fov": [
+     13,
+     7.8
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 272,
+    "km": 17,
+    "alt": 8700,
+    "fov": [
+     33,
+     23
+    ],
+    "at": [
+     [
+      0.74,
+      0.17
+     ],
+     [
+      0.84,
+      0.36
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 273.5,
+    "km": 17,
+    "alt": 8750,
+    "fov": [
+     33,
+     23
+    ],
+    "at": [
+     [
+      0.74,
+      0.17
+     ],
+     [
+      0.84,
+      0.36
+     ]
+    ]
+   }
+  ]
+ },
+ "everest-north-col": {
+  "peak": "everest",
+  "route": "everest-north-col",
+  "title": "EVEREST",
+  "label": "Everest",
+  "approx": false,
+  "tone": "day",
+  "when": "2025-05-20T08:00",
+  "still": 17,
+  "camps": [
+   "c1",
+   "c3"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Early sun from the east on the North Ridge, the Great Couloir still in shade.",
+  "cloud": "A long plume streaming east from the summit; clear below.",
+  "note": [
+   "Route: OpenStreetMap contributors. The 118 m gap is not mapped and is left open. Not for navigation.",
+   "A 118 m gap in the map\nis left open.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 22,
+    "km": 16.5,
+    "alt": 8700,
+    "fov": [
+     15,
+     8.8
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 20.5,
+    "km": 16.5,
+    "alt": 8750,
+    "fov": [
+     15,
+     8.8
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 8,
+    "km": 16.5,
+    "alt": 9300,
+    "fov": [
+     28,
+     16
+    ],
+    "at": [
+     [
+      0.6,
+      0.16
+     ],
+     [
+      0.66,
+      0.34
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 6.5,
+    "km": 16.5,
+    "alt": 9350,
+    "fov": [
+     27.5,
+     15.8
+    ],
+    "at": [
+     [
+      0.6,
+      0.16
+     ],
+     [
+      0.66,
       0.34
      ]
     ]

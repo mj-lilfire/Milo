@@ -1,0 +1,113 @@
+{
+ "id": "gasherbrum-ii",
+ "peak": "gasherbrum-ii",
+ "route": "gasherbrum-ii-sw-ridge",
+ "summit": [
+  35.757172,
+  76.652802
+ ],
+ "summit_m": 8007,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "Small flat cumulus below 6,000 m over the outer glaciers only.",
+ "light": "Mid-afternoon light from the west, the pyramid's edge sharp between sun and shade.",
+ "sun_stands_for": "2025-07-12T15:30 local time",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 268.0,
+   "height": 42.37
+  },
+  {
+   "t": 24,
+   "azimuth": 268.0,
+   "height": 42.37
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 248,
+   "km": 18.5,
+   "alt": 8700,
+   "hfov": {
+    "16x9": 14,
+    "9x16": 8.2
+   },
+   "summit_at": {
+    "16x9": [
+     0.492,
+     0.37
+    ],
+    "9x16": [
+     0.4898,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 246.5,
+   "km": 18.5,
+   "alt": 8750,
+   "hfov": {
+    "16x9": 14,
+    "9x16": 8.2
+   },
+   "summit_at": {
+    "16x9": [
+     0.492,
+     0.37
+    ],
+    "9x16": [
+     0.4898,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 235.5,
+   "km": 19,
+   "alt": 9050,
+   "hfov": {
+    "16x9": 19.5,
+    "9x16": 13.5
+   },
+   "summit_at": {
+    "16x9": [
+     0.3,
+     0.19
+    ],
+    "9x16": [
+     0.27,
+     0.42
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 234,
+   "km": 19,
+   "alt": 9100,
+   "hfov": {
+    "16x9": 19.2,
+    "9x16": 13.3
+   },
+   "summit_at": {
+    "16x9": [
+     0.3,
+     0.19
+    ],
+    "9x16": [
+     0.27,
+     0.42
+    ]
+   }
+  }
+ ]
+}
