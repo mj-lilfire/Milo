@@ -1,0 +1,65 @@
+{
+ "peak": "dhaulagiri",
+ "marks": [
+  {
+   "id": "ne-col",
+   "name": "Northeast Col",
+   "lat": 28.709735,
+   "lon": 83.529243,
+   "source": "OpenStreetMap node/5612192646, mountain_pass, 5,877 m"
+  }
+ ],
+ "anchors": [
+  {
+   "name": "Base Camp",
+   "lat": 28.7471549,
+   "lon": 83.4995489
+  },
+  {
+   "name": "Northeast Col",
+   "lat": 28.709735,
+   "lon": 83.529243,
+   "alt": [
+    5600,
+    5900
+   ],
+   "kind": "glacier",
+   "sure": "fair",
+   "basis": "Both ends are mapped points. Between them the line follows the glacier under the rock wall called the Eiger, as described; the wall is plain on the terrain. The exact way through the icefall changes every year",
+   "sources": [
+    "OpenStreetMap node/3493062146 and node/5612192646",
+    "ExplorersWeb climbers' guide and Himalayan Database notes (verified/dhaulagiri.md)"
+   ]
+  },
+  {
+   "name": "Camp 3 height, where the Northeast and East ridges meet",
+   "lat": 28.703083,
+   "lon": 83.503476,
+   "alt": [
+    7200,
+    7450
+   ],
+   "kind": "ridge",
+   "sure": "fair",
+   "basis": "The route is described as staying on the crest of the ridge from the col. One continuous crest leaves the mapped col, steepens above 6,700 m, and meets the East Ridge near 7,300 m, as described",
+   "sources": [
+    "ExplorersWeb climbers' guide and Himalayan Database notes (verified/dhaulagiri.md)",
+    "route-history/dhaulagiri.md"
+   ]
+  },
+  {
+   "name": "summit",
+   "at": "summit",
+   "kind": "ridge",
+   "sure": "weak",
+   "basis": "The 1960 first ascent stayed on this ridge. Teams now cross the north face just below it and climb a gully to the summit ridge; that crossing cannot be placed on our ground, so the ridge is drawn",
+   "sources": [
+    "route-history/dhaulagiri.md",
+    "ExplorersWeb climbers' guide and Himalayan Database notes (verified/dhaulagiri.md)"
+   ]
+  }
+ ],
+ "left_out": [
+  "The listed positions of Camps 1 to 3 have no source and are not used"
+ ]
+}

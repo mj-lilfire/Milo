@@ -1,0 +1,113 @@
+{
+ "id": "gasherbrum-i",
+ "peak": "gasherbrum-i",
+ "route": "gasherbrum-i-japanese-couloir",
+ "summit": [
+  35.724742,
+  76.697696
+ ],
+ "summit_m": 8013,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "Torn cloud drifting behind the summit from the left, clear in front of the route.",
+ "light": "Early evening, warm low sun from the west-northwest on the face, long blue shadow filling the glacier basin.",
+ "sun_stands_for": "2025-07-22T18:10 local time",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 287.97,
+   "height": 9.61
+  },
+  {
+   "t": 24,
+   "azimuth": 287.97,
+   "height": 9.61
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 266,
+   "km": 17,
+   "alt": 7900,
+   "hfov": {
+    "16x9": 15,
+    "9x16": 8.6
+   },
+   "summit_at": {
+    "16x9": [
+     0.5076,
+     0.37
+    ],
+    "9x16": [
+     0.5096,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 267.5,
+   "km": 17,
+   "alt": 7950,
+   "hfov": {
+    "16x9": 15,
+    "9x16": 8.6
+   },
+   "summit_at": {
+    "16x9": [
+     0.5076,
+     0.37
+    ],
+    "9x16": [
+     0.5096,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 280,
+   "km": 17.7,
+   "alt": 8950,
+   "hfov": {
+    "16x9": 27,
+    "9x16": 15
+   },
+   "summit_at": {
+    "16x9": [
+     0.52,
+     0.16
+    ],
+    "9x16": [
+     0.55,
+     0.34
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 281.5,
+   "km": 17.7,
+   "alt": 9000,
+   "hfov": {
+    "16x9": 26.5,
+    "9x16": 15
+   },
+   "summit_at": {
+    "16x9": [
+     0.52,
+     0.16
+    ],
+    "9x16": [
+     0.55,
+     0.34
+    ]
+   }
+  }
+ ]
+}
