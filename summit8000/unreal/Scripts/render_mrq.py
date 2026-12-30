@@ -190,7 +190,9 @@ def make_fly_sequence(name, cam):
         unreal.EditorAssetLibrary.delete_asset(path)
     seq = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
         "S8K_SEQ_" + name, SEQ_DIR, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
-    pts = fly_path()
+    shot_file = os.environ.get("S8K_CAMERA_FILE")                   # frames from summit8000/films/make_camera.py
+    given = json.load(open(shot_file, encoding="utf-8"))["frames"] if shot_file else None
+    pts = [None] * (len(given) + 1) if given else fly_path()
     n = len(pts) - 1
     seq.set_display_rate(unreal.FrameRate(FPS, 1))
     seq.set_playback_start(0)
@@ -205,11 +207,14 @@ def make_fly_sequence(name, cam):
     ts.set_range(0, n)
     ch = ts.get_all_channels()                                       # location x y z, rotation roll pitch yaw, scale x y z
     prev_yaw = None
-    foc = [p[4] if len(p) > 4 else float(os.environ.get("S8K_FLY_FOCAL", "32")) for p in pts]
+    foc = [18.0 / math.tan(math.radians(q["hfov"] / 2.0)) for q in given + given[-1:]] if given else [p[4] if len(p) > 4 else float(os.environ.get("S8K_FLY_FOCAL", "32")) for p in pts]
     camera_frames = []
-    for f, (x, y, z, tgt) in enumerate(p[:4] for p in pts):
-        loc = c.km_to_world(x, y, z)
-        rot = look_at(loc, c.km_to_world(*tgt))
+    for f, p in enumerate(pts):
+        if given:
+            q = given[min(f, n - 1)]
+            loc = unreal.Vector(*q["pos"]); rot = unreal.Rotator(roll=0.0, pitch=q["pitch"], yaw=q["yaw"])
+        else:
+            loc = c.km_to_world(*p[:3]); rot = look_at(loc, c.km_to_world(*p[3]))
         yaw = rot.yaw
         if prev_yaw is not None:                                     # keep yaw continuous through +/-180
             while yaw - prev_yaw > 180.0: yaw -= 360.0
@@ -232,7 +237,7 @@ def make_fly_sequence(name, cam):
     with open(os.path.join(state["out"], name + "_camera.json"), "w") as fh:
         json.dump({"width": RES[0], "height": RES[1], "fps": FPS, "space": "unreal", "firstFrame": lo, "frames": camera_frames[lo:hi]}, fh)
     unreal.EditorAssetLibrary.save_asset(path)
-    log("fly-through: %d frames at %d fps; start %s end %s" % (n + 1, FPS, [round(v, 2) for v in pts[0][:3]], [round(v, 2) for v in pts[-1][:3]]))
+    log("fly-through: %d frames at %d fps; start %s end %s" % (n + 1, FPS, camera_frames[0]["pos"], camera_frames[-1]["pos"]))
     return path
 
 
