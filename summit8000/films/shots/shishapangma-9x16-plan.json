@@ -25,7 +25,8 @@
   "approximate": true,
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -40,8 +41,9 @@
    "start": 14.5,
    "end": 36.699999999999996,
    "text": "Dashed: approximate, not mapped.\nUpper line: the classic ridge.\nSome teams now cross lower.\nNot for navigation.",
-   "y": 0.3093,
+   "y": 0.2774,
    "size": 28,
+   "with_line": true,
    "x": 0.5
   },
   {

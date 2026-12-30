@@ -216,7 +216,8 @@
    "c1": 5500,
    "c3": 6800,
    "c4": 7500
-  }
+  },
+  "title_plume": true
  },
  "broad-peak": {
   "peak": "broad-peak",
@@ -465,7 +466,8 @@
   "heights": {
    "c2": 6400,
    "c3": null
-  }
+  },
+  "title_plume": true
  },
  "dhaulagiri": {
   "peak": "dhaulagiri",
@@ -1524,7 +1526,8 @@
   "heights": {
    "c1": 5000,
    "c2": 5700
-  }
+  },
+  "title_plume": true
  },
  "everest-north-col": {
   "peak": "everest",
@@ -1638,7 +1641,8 @@
   "heights": {
    "c1": 7020,
    "c3": 8300
-  }
+  },
+  "title_plume": true
  },
  "everest-south-col": {
   "peak": "everest",

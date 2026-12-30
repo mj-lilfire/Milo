@@ -7,7 +7,8 @@
   "reveal": 1.2,
   "width": 0.76,
   "foot": 0.413,
-  "light": "sunset"
+  "light": "sunset",
+  "plume": true
  },
  "summit_label": {
   "text": "Manaslu",
@@ -31,7 +32,8 @@
    "c1": 5500,
    "c3": 6800,
    "c4": 7500
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -48,6 +50,7 @@
    "text": "Approximate route.\nNot for navigation.",
    "y": 0.6216,
    "size": 28,
+   "with_line": true,
    "x": 0.5
   },
   {

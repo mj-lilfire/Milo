@@ -25,6 +25,8 @@ def node(route):
 def make(i):
     q = FILMS[i]; name = q["title"]; P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]; p = next(z for z in P if z["id"] == q["peak"]); ter = o.Terrain(q["peak"])
     lat, lon = node(q["route"]); x, y = ter.local(lat, lon); g = np.linspace(-.35, .35, 141); X, Y = np.meshgrid(x + g, y + g); Z = ter.at(X, Y); k = np.unravel_index(Z.argmax(), Z.shape); S = [round(ter.lat0 + Y[k] / 110.8, 6), round(ter.lon0 + X[k] / (111.32 * np.cos(np.radians(ter.lat0))), 6)]
+    an = os.path.join(o.HERE, "approx", q["route"] + ".anchors.json"); an = json.load(open(an, encoding="utf-8")) if os.path.exists(an) else {}
+    if an.get("summit_decided"): S = an["summit_at"]; x, y = (float(v) for v in ter.local(*S)); g = np.linspace(-.12, .12, 49); X, Y = np.meshgrid(x + g, y + g); Z = ter.at(X, Y)     # a decided published point: its place, and the height of the top beside it
     if q.get("summit_fixed"): S = q["summit_fixed"]["at"]; Z = np.array([q["summit_fixed"]["m"] / 1000])
     n = len(name); W = {"16x9": {2: .19}.get(n, min(.60, .068 * n)), "9x16": {2: .36}.get(n, .76)}; W.update(q.get("title_width", {})); T = q.get("seconds", 24)
     s = dict(id=i, peak=q["peak"], route=q["route"], summit=S, summit_m=round(float(Z.max()) * 1000), fps=24, seconds=T, title_until=8, nearest_rock_km=q.get("rock", 7), least_sky=.05, test_still_seconds=q["still"], cloud=q["cloud"], light=q["light"], sun_stands_for=q["when"] + " local time")
@@ -44,9 +46,9 @@ def make(i):
         cr = SRC + "\nRoute: © OpenStreetMap contributors." + (" Dashed line: our approximation." if q["approx"] else "") + " 3D visualisation.\n" + ("Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if q.get("smoothed") else HON)
         if v: cr = "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors." + ("\nDashed line: our approximation. 3D visualisation." if q["approx"] else "\n3D visualisation.") + ("\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative." if q.get("smoothed") else "\nFine rock and snow detail\nand cloud are illustrative.")
         a, b = q["draw"]; end = T - 3.1; assert end - .5 - a - b >= 4 - 1e-6, (i, "the whole route must stay up four seconds")
-        pl = dict(peak=q["peak"], title=dict(text=name, start=.2 if v else 1.0, end=5.5 if v else 7.5, reveal=1.2 if v else 2.5, width=W[sh], foot=foot, light=q["tone"]), summit_label=dict(text=q["label"], start=a + b, end=T + .4),
-                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {}), **({"heights": q["heights"]} if q.get("heights") else {})),
-                  captions=[hc, dict(kind="note", start=a, end=end - .2, text=q["note"][1 if v else 0], y=.6, size=28 if v else 22), dict(kind="credit", text=cr, start=end + .05, end=T + .6, **({"y": round(.645 - cr.count("\n") * 25 * 1.4 / 1920, 4)} if v else {}))])
+        pl = dict(peak=q["peak"], title=dict(text=name, start=.2 if v else 1.0, end=5.5 if v else 7.5, reveal=1.2 if v else 2.5, width=W[sh], foot=foot, light=q["tone"], **({"plume": True} if q.get("title_plume") else {})), summit_label=dict(text=q["label"], start=a + b, end=T + .4),
+                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {}), **({"heights": q["heights"]} if q.get("heights") else {}), **({} if q.get("summit_fixed") else {"climbing_order": True})),
+                  captions=[hc, dict(kind="note", start=a, end=end - .2, text=q["note"][1 if v else 0], y=.6, size=28 if v else 22, **({} if q.get("summit_fixed") else {"with_line": True})), dict(kind="credit", text=cr, start=end + .05, end=T + .6, **({"y": round(.645 - cr.count("\n") * 25 * 1.4 / 1920, 4)} if v else {}))])
         if q.get("hidden"): pl["captions"].insert(2, dict(kind="faint", start=a, end=end - .2, text=o.FAINT, y=.55))
         old = os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json")          # keep where check_text.py --fix put an unchanged note
         if os.path.exists(old):

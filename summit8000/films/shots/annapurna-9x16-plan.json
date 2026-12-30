@@ -7,7 +7,8 @@
   "reveal": 1.2,
   "width": 0.76,
   "foot": 0.413,
-  "light": "sunset"
+  "light": "sunset",
+  "plume": true
  },
  "summit_label": {
   "text": "Annapurna I",
@@ -29,7 +30,8 @@
   "heights": {
    "c1": 5000,
    "c2": 5700
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -46,6 +48,7 @@
    "text": "Upper route not shown:\nno reliable position found.\nRoute match is our inference.\nNot for navigation.",
    "y": 0.5807,
    "size": 28,
+   "with_line": true,
    "x": 0.6144
   },
   {

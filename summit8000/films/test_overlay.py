@@ -1,8 +1,13 @@
 """python test_overlay.py   (no test framework needed)"""
+import os
 import math, numpy as np, overlay as o
 
 def cam(pos, look, hfov=40, n=1): return dict(width=1920, height=1080, fps=1, space="local", frames=[dict(pos=pos, look_at=look, hfov=hfov)] * n)
 def plan(peak, rid, **k): return dict(peak=peak, route=dict(id=rid, start=-10, end=99, draw_seconds=.01, **k))
+
+def share(L):
+    """PART=k/n runs every n-th film of the slow tests, so that n processes together cover them all; without PART, all of them"""
+    k, n = map(int, os.environ.get("PART", "0/1").split("/")); return [q for i, q in enumerate(sorted(L, key=str)) if i % n == k]
 
 def test_look_at_is_centre():
     c = o.Camera(dict(pos=[-12, 0, 7], look_at=[0, 0, 8.8], hfov=33), "local", 1920, 1080); c.curve = False
@@ -65,7 +70,7 @@ def test_plates_with_another_shape_are_refused():
 
 def test_every_shot_plan_is_safe():
     import glob, json, make_camera as m
-    for f in glob.glob("shots/*.json"):
+    for f in share(f for f in glob.glob("shots/*.json") if "keys" in json.load(open(f, encoding="utf-8"))):
         s = json.load(open(f, encoding="utf-8"))
         if "keys" not in s: continue
         for sh in ("16x9", "9x16"):
@@ -143,7 +148,7 @@ def test_whole_route_stays_up_in_series():
 def test_little_filled_ground_near_the_camera():
     """smooth 30 m filler closer than 12 km looks melted: allow at most 6% of any frame checked"""
     import json, make_camera as m, check_fill as f
-    for n in json.load(open("films.json", encoding="utf-8")):
+    for n in share(json.load(open("films.json", encoding="utf-8"))):
         s = json.load(open(f"shots/{n}.json", encoding="utf-8"))
         for sh in ("16x9", "9x16"):
             c, _ = m.build(s, sh); _r, worst, _k = f.report(c, s["peak"], [s["seconds"] * q for q in (.08, .5, .97)]); assert worst < .06, (n, sh, worst)
@@ -158,7 +163,7 @@ def test_turning_films():
 
 def test_cloud_is_in_the_picture_and_off_the_route():
     import json, cloud_room as c
-    for n, q in json.load(open("films.json", encoding="utf-8")).items():
+    for n, q in share(json.load(open("films.json", encoding="utf-8")).items()):
         if q.get("cloud_layers"): r = c.check(n); assert min(v[0] for v in r.values()) >= 4 and max(v[1] for v in r.values()) <= (15 if n == "everest-south-col" else 2), (n, r)      # Everest: the highest billows of the right-hand bank, judged clear on the real 20 s still
 
 def _hidden(n, on, sh="16x9", approx=None):
@@ -217,9 +222,19 @@ def test_summit_points_agree():
     """plan, label and the end of a complete dashed line are one place, and it is the highest ground beside the published position"""
     import json
     for n, q in json.load(open("films.json", encoding="utf-8")).items():
-        t = o.Terrain(q["peak"]); s = json.load(open(f"shots/{n}.json", encoding="utf-8")); a = np.array(t.local(*s["summit"]), float); g = np.arange(-.3, .301, .01); X, Y = np.meshgrid(a[0] + g, a[1] + g); assert t.at(X, Y).max() - t.at(*a) < .006, n
+        t = o.Terrain(q["peak"]); s = json.load(open(f"shots/{n}.json", encoding="utf-8")); a = np.array(t.local(*s["summit"]), float); g = np.arange(-.3, .301, .01); X, Y = np.meshgrid(a[0] + g, a[1] + g); f = f"approx/{q['route']}.anchors.json"; dec = os.path.exists(f) and json.load(open(f, encoding="utf-8")).get("summit_decided")
+        if dec: assert np.hypot(X - a[0], Y - a[1]).flat[t.at(X, Y).argmax()] < .12, n          # a decided published point: our highest ground is right beside it
+        else: assert t.at(X, Y).max() - t.at(*a) < .006, n
         dot = next(c["p"] for c in o.route(q["route"], t)[2] if c["id"] == "summit"); assert np.hypot(*(dot[:2] - a)) < .1, n
         if q["approx"] and not q["route"].startswith("gasherbrum-ii-"): assert np.hypot(*(o.approximate(q["route"], t, 0)[0][-1][0][-1][:2] - a)) < .05, n
+
+def test_words_wait_for_the_line_and_camps_come_in_order():
+    """the note appears with the line, not before it; a higher camp does not come up seconds before a lower one"""
+    import json
+    for n, q in json.load(open("films.json", encoding="utf-8")).items():
+        for sh in ("16x9", "9x16"):
+            p = json.load(open(f"shots/{n}-{sh}-plan.json", encoding="utf-8")); note = next(c for c in p["captions"] if c["kind"] == "note"); assert bool(note.get("with_line")) == (not q.get("summit_fixed")), (n, sh); assert bool(p["route"].get("climbing_order")) == (not q.get("summit_fixed")), (n, sh)
+    v = o.Overlay.__new__(o.Overlay); v._cs = {"c3": 20.0}; assert v.camp_start()["c3"] == 20
 
 if __name__ == "__main__":
     n = 0

@@ -29,7 +29,8 @@
   },
   "heights": {
    "c1": 6000
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -46,6 +47,7 @@
    "text": "Dashed: approximate, not mapped. Least certain above the glacier. Not for navigation.",
    "y": 0.7777,
    "size": 22,
+   "with_line": true,
    "x": 0.6069
   },
   {

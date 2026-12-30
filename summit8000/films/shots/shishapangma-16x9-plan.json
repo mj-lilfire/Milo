@@ -25,7 +25,8 @@
   "approximate": true,
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -42,6 +43,7 @@
    "text": "Dashed: approximate, not mapped. Upper line follows the classic ridge; some teams now cross lower down. Not for navigation.",
    "y": 0.0871,
    "size": 22,
+   "with_line": true,
    "x": 0.5
   },
   {
