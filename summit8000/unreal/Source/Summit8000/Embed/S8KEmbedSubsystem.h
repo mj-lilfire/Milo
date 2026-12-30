@@ -1,0 +1,172 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "CollisionQueryParams.h"
+#include "Containers/Ticker.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "S8KEmbedMath.h"
+#include "S8KEmbedProtocol.h"
+#include "S8KEmbedSubsystem.generated.h"
+
+class AActor;
+class ALandscapeProxy;
+class APlayerController;
+class IConsoleObject;
+class SWebBrowser;
+class SWidget;
+class US8KEmbedBridge;
+class UWorld;
+
+/** Something to draw on the ground: a route waypoint or a team marker. */
+struct FS8KMapPoint
+{
+	FString Label;
+	FVector2D Km = FVector2D::ZeroVector;
+	FVector World = FVector::ZeroVector;
+	bool bOnGround = false;
+	/** False while a line from the camera to the point is blocked by terrain. */
+	bool bInSight = true;
+	bool bMarker = false;
+	/** Marker only: the position is dead-reckoned, not a reported fix. */
+	bool bEstimated = false;
+	bool bSelected = false;
+};
+
+/**
+ * The combined app: docks web tool panels (summit8000/index.html?embed=panel) around the 3D view
+ * and joins the two with the bridge protocol in unreal/BRIDGE.md.
+ *
+ * It does nothing unless asked: start with -S8KEmbed, or type s8k.Embed.Open in the console.
+ *   -S8KPanels=right+top                            which edges get a panel (left, right, top, bottom)
+ *   -S8KWebUrl=http://127.0.0.1:8000/summit8000/    where the web tool is served
+ *
+ * Written without access to Unreal. See unreal/EMBED.md for what has been compiled and checked.
+ */
+UCLASS()
+class US8KEmbedSubsystem : public UGameInstanceSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
+
+	void OpenPanels();
+	void ClosePanels();
+	void ReloadPanels();
+
+	// Read by the map overlay when it paints.
+	const TArray<FS8KMapPoint>& GetRouteLine() const { return RouteLine; }
+	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
+	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
+	bool IsLayerOn(const TCHAR* Layer) const;
+	TArray<FString> GetCaptions() const;
+	/** Where the 3D view sits in the window, as fractions of its size. */
+	FVector2D GetViewOrigin() const { return ViewOrigin; }
+	FVector2D GetViewSize() const { return ViewSize; }
+	APlayerController* GetPlayer() const;
+
+private:
+	struct FPanel
+	{
+		FString Edge;
+		FString Url;
+		TSharedPtr<SWebBrowser> Browser;
+		/** Time to try the page again after a failed load; 0 when there is nothing to retry. */
+		double RetryAt = 0.0;
+	};
+
+	FS8KEmbedProtocol Protocol;
+	TArray<FPanel> Panels;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<US8KEmbedBridge>> Bridges;
+
+	TSharedPtr<SWidget> Root;
+	TSharedPtr<SWidget> Centre;
+	TArray<TPair<FString, int32>> Inbox;
+	FTSTicker::FDelegateHandle TickHandle;
+	TArray<IConsoleObject*> ConsoleCommands;
+
+	bool bWanted = false;
+	bool bOpen = false;
+
+	// Peaks and levels
+	TArray<S8KEmbedMath::FPeak> Peaks;
+	TWeakObjectPtr<UWorld> LastWorld;
+	FString CurrentLevel;
+	/** The peak whose route and markers are held below. */
+	FString ShownPeakId;
+	FString PendingLevel;
+	int32 PendingLevelTicks = 0;
+	int32 SettleTicks = 0;
+	/** Add to a message's kilometres to get this level's. Not zero only for Lhotse in Everest's level. */
+	FVector2D OffsetKm = FVector2D::ZeroVector;
+
+	// Scene
+	TArray<FS8KMapPoint> RouteLine;
+	TArray<FS8KMapPoint> Waypoints;
+	TArray<FS8KMapPoint> Markers;
+	FString RouteBasis;
+	int32 NotPlacedCount = 0;
+	bool bLineNotPlaced = false;
+	int32 HazardCellCount = 0;
+	TArray<TWeakObjectPtr<ALandscapeProxy>> Landscapes;
+	/** Meshes a terrain trace passes through. */
+	TArray<TWeakObjectPtr<AActor>> Scenery;
+	int32 DrapeRetries = 0;
+	double NextDrapeAt = 0.0;
+	int32 SightCursor = 0;
+
+	// View and input
+	FVector2D ViewOrigin = FVector2D::ZeroVector;
+	FVector2D ViewSize = FVector2D(1.0, 1.0);
+	TWeakObjectPtr<APlayerController> InputSetFor;
+	bool bCameraWaiting = false;
+	bool bPressed = false;
+	FVector2D PressAt = FVector2D::ZeroVector;
+	double PressTime = 0.0;
+	double PressMoved = 0.0;
+	FVector SentLocation = FVector::ZeroVector;
+	FRotator SentRotation = FRotator::ZeroRotator;
+	bool bPoseSent = false;
+	bool bCameraMoving = false;
+	double NextCameraAt = 0.0;
+
+	FString Notice;
+	double NoticeUntil = 0.0;
+
+	bool Tick(float DeltaSeconds);
+	void LoadPeaks();
+	const S8KEmbedMath::FPeak* FindPeak(const FString& Id) const;
+	void ShowNotice(const FString& Text, double Seconds = 8.0);
+
+	// Pages
+	void SendToPanels(const FString& JsonText, int32 ExceptPanel);
+	void OnPageLoadFailed(int32 Index);
+	void OnPageLoaded(int32 Index);
+
+	// Messages
+	void OnStateChanged(const TArray<FString>& Keys);
+	void OnScene(const FString& Type, const TSharedPtr<FJsonObject>& Payload);
+	void ReadRoute(const TSharedPtr<FJsonObject>& Payload);
+	void ReadMarkers(const TSharedPtr<FJsonObject>& Payload);
+	void ClearScene();
+
+	// World
+	void OnNewWorld(UWorld* World);
+	void OnPeakChosen(const FString& PeakId);
+	void UpdateOffset(const FString& PeakId);
+	void ApplySun();
+	void ApplyWeather();
+	void ApplyCamera();
+	FCollisionQueryParams TerrainQuery() const;
+	bool FindGround(double X, double Y, double& OutZ) const;
+	void DrapeAll();
+	void UpdateViewRect();
+	void UpdateInputMode();
+	void UpdateSight();
+	void UpdatePick(double Now);
+	void UpdateCamera(double Now);
+	FString StateText(const TCHAR* Key) const;
+};

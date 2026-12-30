@@ -1,0 +1,52 @@
+// Runs the real Embed/S8KEmbedProtocol.cpp as a small command-line host, for run.mjs.
+// In, one line each:  M <widget> <json>   a page's message
+//                     L <key> <text>      SetLocalState(key, text, true)
+//                     C <x> <y>           SendCameraChanged from x, y
+//                     K                   SendPick
+//                     S <lat> <az> <el> <near day>   S8KEmbedMath::SunToTime
+//                     P <id> <lat> <lon> <id> <lat> <lon>   level name and offset
+// Out: S script | R <except widget> script | V key json | E type | N note | . (end of answer)
+#include "ue_shim.h"
+#include "S8KEmbedProtocol.h"
+#include "S8KEmbedMath.h"
+#include <chrono>
+#include <codecvt>
+#include <iostream>
+#include <locale>
+#include <sstream>
+
+static std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> Convert;
+static std::string Utf8(const FString& T) { return Convert.to_bytes(T.S); }
+static FString From(const std::string& T) { return FString(Convert.from_bytes(T)); }
+
+int main()
+{
+	FS8KEmbedProtocol P;
+	double Clock = 0;
+	auto Script = [](const FString& T) { return "window.summit8000Receive&&window.summit8000Receive(" + Utf8(FS8KEmbedProtocol::ToJavaScriptString(T)) + ");"; };
+	P.NowMs = [] { return (int64)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count(); };
+	P.OnSend = [&](const FString& T) { std::cout << "S " << Script(T) << "\n"; };
+	P.OnRelay = [&](const FString& T, int32 W) { std::cout << "R " << W << " " << Script(T) << "\n"; };
+	P.OnNote = [&](const FString& T) { std::cout << "N " << Utf8(T) << "\n"; };
+	P.OnScene = [&](const FString& T, const TSharedPtr<FJsonObject>&) { std::cout << "E " << Utf8(T) << "\n"; };
+	P.OnStateChanged = [&](const TArray<FString>& Keys) {
+		for (const FString& K : Keys) { std::u16string J; ShimWrite(*P.GetState(K), J); std::cout << "V " << Utf8(K) << " " << Convert.to_bytes(J) << "\n"; } };
+	std::string Line;
+	while (std::getline(std::cin, Line)) {
+		std::istringstream In(Line.substr(1));
+		Clock += 0.01;
+		if (Line[0] == 'M') { int W; In >> W; std::string T; std::getline(In, T); P.Receive(From(T.substr(1)), W, Clock); }
+		else if (Line[0] == 'L') { std::string K, T; In >> K >> T; P.SetLocalState(From(K), MakeShared<FJsonValueString>(From(T)), true); }
+		else if (Line[0] == 'C' || Line[0] == 'K') {
+			double X = 0, Y = 0; In >> X >> Y;
+			auto Pair = [](double A, double B) { TArray<TSharedPtr<FJsonValue>> R; R.Add(MakeShared<FJsonValueNumber>(A)); R.Add(MakeShared<FJsonValueNumber>(B)); return R; };
+			TSharedPtr<FJsonObject> O = MakeShared<FJsonObject>();
+			O->SetArrayField(u"positionKm", Pair(X, Y)); O->SetNumberField(u"altM", 9000);
+			if (Line[0] == 'K') P.Post(u"pick", O);
+			else { O->SetArrayField(u"targetKm", Pair(0, 0)); O->SetNumberField(u"targetAltM", 8000); P.SendCameraChanged(O, false); }
+		}
+		else if (Line[0] == 'S') { double A, B, C; int32 D, Day; double H; In >> A >> B >> C >> D; S8KEmbedMath::SunToTime(A, B, C, D, Day, H); std::cout << "V " << Day << " " << H << "\n"; }
+		else if (Line[0] == 'P') { std::string A, B; S8KEmbedMath::FPeak X, Y; In >> A >> X.LatDeg >> X.LonDeg >> B >> Y.LatDeg >> Y.LonDeg; FVector2D O = S8KEmbedMath::PeakOffsetKm(X, Y); std::cout << "V " << Utf8(S8KEmbedMath::LevelName(From(A))) << " " << O.X << " " << O.Y << "\n"; }
+		std::cout << "." << std::endl;
+	}
+}
