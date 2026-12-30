@@ -18,4 +18,5 @@ grep -q "RESULT: OK" Saved/S8K/apply_sky.txt 2>/dev/null || exit 1
 "$UE" "$ROOT/Summit8000.uproject" -ExecCmds="py $ROOT/Scripts/render_mrq.py" -nosplash -RenderOffscreen -ResX=1920 -ResY=1080 >/dev/null 2>&1
 V=Renders/$(ls Renders | grep '^v' | tail -1); mkdir -p Renders/tests
 for f in "$V"/*.png; do [ -f "$f" ] && cp "$f" "Renders/tests/$2_$(basename "$f")" && echo "Renders/tests/$2_$(basename "$f")"; done
+for f in "$V"/*_camera.json; do [ -f "$f" ] && cp "$f" "Renders/tests/$2_$(basename "$f")"; done
 cp "$V/manifest.json" "Renders/tests/$2_manifest.json" 2>/dev/null
