@@ -159,14 +159,14 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		if (Host->IsLayerOn(TEXT("route")))
 		{
 			// In runs of equal visibility: solid with a dark edge in sight, dashed and faint behind a ridge.
-			const bool bMapped = Host->IsLineMapped();
+			bool bRunSchematic = false;
 			TArray<FVector2f> Run;
 			bool bRunInSight = true;
 			auto Flush = [&]()
 			{
 				if (Run.Num() > 1)
 				{
-					if (!bMapped)
+					if (bRunSchematic)
 					{
 						DrawDashes(Run, S8KMapStyle::Grey(), 1.5f);
 					}
@@ -190,6 +190,10 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 					Flush();
 					continue;
 				}
+				if (Point.bStartsPiece)
+				{
+					Flush();
+				}
 				if (Run.Num() > 0 && Point.bInSight != bRunInSight)
 				{
 					Run.Add(FVector2f(At));
@@ -198,6 +202,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 				if (Run.Num() == 0)
 				{
 					bRunInSight = Point.bInSight;
+					bRunSchematic = Point.bSchematic;
 				}
 				Run.Add(FVector2f(At));
 			}

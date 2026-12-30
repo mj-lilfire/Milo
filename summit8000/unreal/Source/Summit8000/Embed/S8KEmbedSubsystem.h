@@ -33,6 +33,10 @@ struct FS8KMapPoint
 	bool bEstimated = false;
 	bool bSelected = false;
 	bool bSummit = false;
+	/** Line only: a new piece starts here, not joined to the point before. */
+	bool bStartsPiece = false;
+	/** Line only: not a mapped line, so it must not look like the route. */
+	bool bSchematic = false;
 	/** Waypoint only: placed by reasoning from other sources rather than from a stated position. */
 	bool bDerived = false;
 };
@@ -72,8 +76,6 @@ public:
 	TArray<FString> GetCaptions() const;
 	/** The overlay says where it drew the credit line, in window pixels, so that a click on it can be told from a pick. */
 	void SetCreditArea(const FBox2D& Area) const { CreditArea = Area; }
-	/** False for straight links between waypoints, which must not look like a route. */
-	bool IsLineMapped() const { return !bLineNotPlaced; }
 	/** Where the notes start, as a fraction of the 3D view: their bottom left corner. */
 	FVector2D GetNotesCorner() const { return NotesCorner; }
 	/** Where the 3D view sits in the window, as fractions of its size. */
@@ -123,6 +125,8 @@ private:
 	TArray<FS8KMapPoint> Waypoints;
 	TArray<FS8KMapPoint> Markers;
 	FString RouteBasis;
+	FString RouteAttribution;
+	bool bHasSchematic = false;
 	/** Credits the terrain and imagery need wherever they are shown: unreal/embed-credits.json. */
 	FString CreditLine;
 	TArray<FString> Credits;
@@ -228,6 +232,7 @@ private:
 	// Messages
 	void OnStateChanged(const TArray<FString>& Keys);
 	void OnScene(const FString& Type, const TSharedPtr<FJsonObject>& Payload);
+	void AddLine(const TArray<TSharedPtr<FJsonValue>>& Points, bool bSchematic);
 	void ReadRoute(const TSharedPtr<FJsonObject>& Payload);
 	void ReadMarkers(const TSharedPtr<FJsonObject>& Payload);
 	void ClearScene();
