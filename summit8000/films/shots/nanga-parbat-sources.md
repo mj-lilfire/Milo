@@ -11,4 +11,4 @@ Film `nanga-parbat`, route `nanga-parbat-kinshofer`. For films only, not for nav
 - **Left out:** The listed positions of Camps 1 to 4 have no source and are not used.
 - **Left out:** A Wikiloc track of this route was not used: its author says it was drawn by hand.
 
-Sun: calculated for 2025-07-05 18:35 local time, moving on to 19:05 during the shot. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-08-05 18:15 local time, moving on to 18:45 during the shot. Snow, rock detail and cloud are illustrative.

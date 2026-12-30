@@ -15,17 +15,17 @@
  "test_still_seconds": 26,
  "cloud": "Dark torn cloud high behind the summit and rags of mist low on the outer glaciers. The face and the basin below it stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
  "light": "A storm clearing at sunset: hard red light breaking under a dark sky, straight onto the west side, with the glacier basin in deep shadow.",
- "sun_stands_for": "2025-07-22T18:20 local time, moving on to 18:45 by the end",
+ "sun_stands_for": "2025-07-22T17:35 local time, moving on to 18:05 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 289.33,
-   "height": 7.69
+   "azimuth": 283.31,
+   "height": 16.45
   },
   {
    "t": 36,
-   "azimuth": 292.81,
-   "height": 2.95
+   "azimuth": 287.3,
+   "height": 10.58
   }
  ],
  "cloud_layers": [

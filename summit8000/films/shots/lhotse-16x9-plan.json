@@ -59,14 +59,21 @@
    "start": 18,
    "end": 36.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.864,
-   "x": 0.8612
+   "y": 0.8209,
+   "x": 0.5
   },
   {
    "kind": "credit",
    "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
    "start": 36.949999999999996,
    "end": 40.6
+  }
+ ],
+ "neighbours": [
+  {
+   "name": "Everest",
+   "lat": 27.988059,
+   "lon": 86.925127
   }
  ]
 }

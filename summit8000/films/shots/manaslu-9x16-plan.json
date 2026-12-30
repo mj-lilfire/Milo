@@ -32,7 +32,10 @@
    "c3": 6800,
    "c4": 7500
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "on_line": [
+   "c3"
+  ]
  },
  "captions": [
   {
@@ -47,18 +50,18 @@
    "start": 14.5,
    "end": 32.699999999999996,
    "text": "Approximate route.\nNot for navigation.",
-   "y": 0.6216,
+   "y": 0.6125,
    "size": 28,
    "with_line": true,
-   "x": 0.5
+   "x": 0.2431
   },
   {
    "kind": "faint",
    "start": 14.5,
    "end": 32.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.4987,
-   "x": 0.3753
+   "y": 0.3363,
+   "x": 0.6559
   },
   {
    "kind": "credit",

@@ -14,25 +14,25 @@
  "least_sky": 0.05,
  "test_still_seconds": 26,
  "cloud": "A lenticular cap stacked well above the summit, and dense mist filling the Barun valley to about 5,500 m. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "Late gold light from the west-northwest. The west face is fully lit at the start; as the camera turns north the light rakes across the pass and the far side falls into blue shade.",
- "sun_stands_for": "2025-05-14T17:35 local time, moving on to 18:05 by the end",
+ "light": "Late gold autumn light from the west-southwest, off to the right at the title and fully side-on by the end, so the west face and the ridges keep their shadows throughout.",
+ "sun_stands_for": "2025-11-15T16:05 local time, moving on to 16:35 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 284.8,
-   "height": 12.48
+   "azimuth": 241.87,
+   "height": 11.09
   },
   {
    "t": 36,
-   "azimuth": 288.01,
-   "height": 6.12
+   "azimuth": 245.8,
+   "height": 5.14
   }
  ],
  "cloud_layers": [
   {
    "name": "behind",
-   "from": 56,
-   "to": 190,
+   "from": 58,
+   "to": 192,
    "inner": 7,
    "outer": 30,
    "base": 5200,
@@ -42,8 +42,8 @@
   },
   {
    "name": "front",
-   "from": 246,
-   "to": 0,
+   "from": 248,
+   "to": 2,
    "inner": 5.5,
    "outer": 11.2,
    "base": 3000,
@@ -53,8 +53,8 @@
   }
  ],
  "arc": {
-  "from": 276,
-  "to": 330
+  "from": 278,
+  "to": 332
  },
  "test_stills_seconds": [
   4,

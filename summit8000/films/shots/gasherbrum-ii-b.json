@@ -14,25 +14,25 @@
  "least_sky": 0.05,
  "test_still_seconds": 26,
  "cloud": "Thin warm mist in the basins behind the ridges, so each ridge separates from the next. Nothing over the spur or the glacier at Camp 1. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "SECOND LIGHT for gasherbrum-ii, same camera; use only if the backlit dawn is too dark for the route. Late afternoon sun from the west, on the near side: nearly all of it lit warm at the start, then long shadows growing across the spur and the glacier.",
- "sun_stands_for": "2025-07-12T17:20 local time, moving on to 17:50 by the end",
+ "light": "SECOND LIGHT for gasherbrum-ii, its own turn, further south; use only if the backlit dawn is too dark for the route. Late afternoon sun from the west, on the near side: nearly all of it lit warm at the start, then long shadows growing across the spur and the glacier.",
+ "sun_stands_for": "2025-07-12T17:30 local time, moving on to 18:00 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 282.96,
-   "height": 20.22
+   "azimuth": 284.25,
+   "height": 18.25
   },
   {
    "t": 36,
-   "azimuth": 286.86,
-   "height": 14.34
+   "azimuth": 288.17,
+   "height": 12.4
   }
  ],
  "cloud_layers": [
   {
    "name": "behind",
-   "from": 6,
-   "to": 128,
+   "from": -12,
+   "to": 110,
    "inner": 7,
    "outer": 30,
    "base": 5200,
@@ -42,8 +42,8 @@
   },
   {
    "name": "front",
-   "from": 196,
-   "to": 298,
+   "from": 178,
+   "to": 280,
    "inner": 5.5,
    "outer": 14.5,
    "base": 3000,
@@ -53,8 +53,8 @@
   }
  ],
  "arc": {
-  "from": 268,
-  "to": 226
+  "from": 250,
+  "to": 208
  },
  "test_stills_seconds": [
   4,

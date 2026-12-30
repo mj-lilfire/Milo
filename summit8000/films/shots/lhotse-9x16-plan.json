@@ -47,10 +47,10 @@
    "start": 18,
    "end": 36.699999999999996,
    "text": "Dashed: approximate, not mapped.\nOpen map ends at Camp 3.\nNot for navigation.",
-   "y": 0.3545,
+   "y": 0.3119,
    "size": 28,
    "with_line": true,
-   "x": 0.3398
+   "x": 0.5
   },
   {
    "kind": "faint",
@@ -66,6 +66,13 @@
    "start": 36.949999999999996,
    "end": 40.6,
    "y": 0.5539
+  }
+ ],
+ "neighbours": [
+  {
+   "name": "Everest",
+   "lat": 27.988059,
+   "lon": 86.925127
   }
  ]
 }

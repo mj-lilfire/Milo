@@ -205,8 +205,10 @@ Points on the map:
 | Does the route use this glacier from Advance Base Camp? | | | |
 | Does the classic route pass the saddle at point 3? | | | |
 | Is it fair to say some teams now cross lower than the ridge? | | | |
+| Is point 5 the main summit? | | | |
+| Is point B the main summit instead? Two published positions are about 160 m apart, and our ground cannot tell which is right. | | | |
 
-**Sources:** OpenStreetMap point 11345538457; ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/; ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/; OpenStreetMap point 3355624210; OpenStreetMap point 11779974068; OpenStreetMap point for the summit.
+**Sources:** OpenStreetMap point 11345538457; ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/; ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/; OpenStreetMap point 3355624210; OpenStreetMap point 11779974068; OpenStreetMap point for the summit; Wikipedia, https://en.wikipedia.org/wiki/Shishapangma (point 5); Wikipedia, https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth (point B).
 
 ## Annapurna I
 
