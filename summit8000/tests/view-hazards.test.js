@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionSpan, sectionMidpoint, sectionPose, corridorPoints, classesOf,
-  overlayCells, HAZARD_NOTE, HAZARD_KEY, OUTLINE_LEVELS, outlineFor, classLevel, sectionMarks, listedProfile, ticks, profileGeometry,
+  overlayCells, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, OUTLINE_LEVELS, outlineFor, classLevel, sectionMarks, listedProfile, ticks, profileGeometry,
 } from '../app/views/hazards-logic.js';
 import { profileAlong } from '../core/terrain.js';
 import { mergeWithRouteHazards } from '../core/hazard.js';
@@ -142,6 +142,8 @@ test('hazard areas: the outlines and the words are the ones the Unreal viewer us
   const cpp = fs.readFileSync(new URL('../unreal/Source/Summit8000/Embed/S8KEmbedSubsystem.cpp', import.meta.url), 'utf8');
   assert.ok(cpp.includes(`TEXT("${HAZARD_NOTE}")`), HAZARD_NOTE);
   assert.ok(cpp.includes(`TEXT("${HAZARD_KEY}")`), HAZARD_KEY);
+  assert.equal(HAZARD_COLOUR, 'Colour: type of ground. Outline: how serious, not how likely.');
+  assert.ok(cpp.includes(`TEXT("${HAZARD_COLOUR}")`), HAZARD_COLOUR);
   const band = cpp.match(/Cell\.Level >= ([\d.]+)f \? 2 : \(Cell\.Level >= ([\d.]+)f \? 1 : 0\)/);
   assert.deepEqual([Number(band[1]), Number(band[2])], [OUTLINE_LEVELS.solid, OUTLINE_LEVELS.dashed]);
   assert.deepEqual(['avalanche', 'runout', 'lee'].map((c) => outlineFor(classLevel(c))), ['solid', 'dashed', 'dotted']);
@@ -217,4 +219,9 @@ test('documented and derived values stay side by side: the merged structure has 
   assert.equal(merged.combinedScore, null);
   assert.deepEqual(merged.sections[0].documented.notVisibleInTerrain, ['serac']);
   assert.equal(merged.sections[1].terrainDerived, null);
+});
+
+test('hazard class colours: the table for the Unreal session is the colours the page uses', () => {
+  const doc = fs.readFileSync(new URL('../tools/README-terrain.md', import.meta.url), 'utf8');
+  for (const c of OVERLAY_CLASSES) assert.ok(doc.includes(`\`"${c.id}"\` ${c.color}`), c.id);
 });

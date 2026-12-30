@@ -10,7 +10,7 @@ import { routePlacement, OSM_CREDIT } from '../core/routes.js';
 import { BASIS as HAZARD_BASIS, basisFor } from '../core/hazard.js';
 import { solarPosition } from './solar.js';
 import { openingCamera, standingCamera } from './camera.js';
-import { LIMITS, PANELS } from './bridge.js';
+import { HAZARD_CLASSES, LIMITS, PANELS } from './bridge.js';
 import { classLevel } from './views/hazards-logic.js';
 
 const DEG = Math.PI / 180;
@@ -194,9 +194,9 @@ export function hazardScene(cells, { cellKm, terrain = null } = {}) {
     const c = list[i];
     const elev = terrain ? terrain.elevationAt(c.x, c.y) : NaN;
     if (!isNum(c.x) || !isNum(c.y) || !isNum(elev)) continue;
-    // The host draws one scale, so the classes are ranked on it.
+    // The level decides the outline at the host; the class, the fifth entry, decides the colour.
     const level = isNum(c.level) ? Math.min(1, Math.max(0, c.level)) : classLevel(c.kind);
-    out.push([c.x, c.y, elev, level]);
+    out.push(HAZARD_CLASSES.includes(c.kind) ? [c.x, c.y, elev, level, c.kind] : [c.x, c.y, elev, level]);
   }
   return {
     kind: 'terrain-geometry', cellSizeKm: isNum(cellKm) && cellKm > 0 ? cellKm : 0.0625,

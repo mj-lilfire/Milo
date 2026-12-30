@@ -40,12 +40,13 @@ export const PANELS = Object.freeze(['left', 'right', 'bottom', 'top']);
 const REPLACEABLE = new Set(['route', 'markers', 'hazardCells', 'viewportRect', 'glassRects']);
 
 export const LIMITS = Object.freeze({
-  polylinePoints: 10000, routeLines: 200, waypoints: 500, markers: 500, hazardCells: 30000, layers: 32,
+  polylinePoints: 10000, routeLines: 200, waypoints: 500, markers: 500, hazardCells: 24000, layers: 32,
   capabilities: 32, peers: 16, recentSeqs: 256, glassRects: 32, pagePx: 32768,
 });
 
 export const WAYPOINT_POSITIONS = Object.freeze(['verified', 'derived', 'unverified']);
 export const WAYPOINT_PLACEMENTS = Object.freeze(['sourced', 'derived', 'unverified']);
+export const HAZARD_CLASSES = Object.freeze(['avalanche', 'runout', 'fall', 'lee']);
 export const ROUTE_LINE_KINDS = Object.freeze(['mapped', 'derived']);
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
@@ -244,10 +245,11 @@ const PAYLOADS = {
     if (!isNum(p.cellSizeKm) || p.cellSizeKm <= 0) return INVALID;
     // Cells are rounded to 1 m horizontally, 1 m of altitude and 0.01 of level. That is finer
     // than the grid, and it bounds the text of a cell so that LIMITS.hazardCells cells always fit
-    // in one message (at most 30 characters a cell for positions within 1,000 km of the summit).
+    // in one message (at most 42 characters a cell for positions within 1,000 km of the summit).
+    // A fifth entry, added later and optional, is the class of the area.
     const cells = listOf(p.cells, LIMITS.hazardCells, (c) => (
-      Array.isArray(c) && c.length === 4 && c.every(isNum) && c[3] >= 0 && c[3] <= 1
-        ? [roundTo(c[0], 1000), roundTo(c[1], 1000), Math.round(c[2]), roundTo(c[3], 100)] : INVALID));
+      Array.isArray(c) && (c.length === 4 || (c.length === 5 && HAZARD_CLASSES.includes(c[4]))) && c.slice(0, 4).every(isNum) && c[3] >= 0 && c[3] <= 1
+        ? [roundTo(c[0], 1000), roundTo(c[1], 1000), Math.round(c[2]), roundTo(c[3], 100), ...c.slice(4)] : INVALID));
     if (cells === INVALID) return INVALID;
     const out = { cellSizeKm: p.cellSizeKm, cells };
     if (isId(p.kind)) out.kind = p.kind;

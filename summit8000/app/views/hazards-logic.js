@@ -29,6 +29,7 @@ export function classLevel(id, value = 1) {
 export const OUTLINE_LEVELS = Object.freeze({ solid: 0.8, dashed: 0.5 });
 export const outlineFor = (level) => (level >= OUTLINE_LEVELS.solid ? 'solid' : level >= OUTLINE_LEVELS.dashed ? 'dashed' : 'dotted');
 export const HAZARD_NOTE = 'Hazard areas from slope shape only. Not an avalanche forecast.';
+export const HAZARD_COLOUR = 'Colour: type of ground. Outline: how serious, not how likely.';
 export const HAZARD_KEY = 'Outline: solid most serious, dashed middle, dotted least.';
 
 export const FALL_LEVEL = Object.freeze({ 'not-indicated': 0, moderate: 1, high: 2, 'very-high': 3 });

@@ -267,6 +267,7 @@ Answers section 7 of `unreal/EMBED.md`. All fields are additive, the protocol ve
 | | `placement` | `"sourced"` (read from a named map object or page; not surveyed) or `"derived"` (an estimate worked out on a mapped line). Draw anything but `"sourced"` hollow. |
 | | `positionVerified` (boolean) | False on a sourced position the independent check would not call verified (for example K2 Camp 1 and Camp 2, one mapper's estimate). Not surveyed either way. |
 | | `position` | As before: `"verified"`, `"derived"` or `"unverified"`. `"unverified"` here is a sourced position with `positionVerified` false; the page itself now marks it sourced. Prefer `placement`. |
+| `hazardCells.cells[]` | fifth entry, class (optional) | `"avalanche"` #FF7A5C, `"runout"` #FFD166, `"fall"` #FF9CF0 or `"lee"` #B9A8FF: colour is the type of ground. The fourth entry, level, decides the outline: solid from 0.8, dashed from 0.5, dotted below. At most 24,000 cells a message. |
 | `route` | `linePlaced` (boolean) | True only when a mapped line is sent. |
 | | `basis` | Show it: `Mapped route line, © OpenStreetMap contributors (ODbL)`, `Mapped route line in 2 pieces that are not joined, ...` (Everest North Col), or `No mapped line for this route`. |
 | | `polyline` | The longest unbroken piece of the mapped line, or empty. |
