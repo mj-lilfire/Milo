@@ -196,7 +196,7 @@ run('embedded layouts', async (browser) => {
     const { page, errors } = await open(browser, { width: 1700, height: 1000 });
     const requests = [];
     page.on('request', (r) => requests.push(r.url()));
-    await page.goto(`${HOST}?layout=overlay`);
+    await page.goto(`${HOST}?layout=overlay&start=live`);
     await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
     const app = frameOf(page, 'embed=overlay');
     await app.evaluate(() => window.__summit.ready);
@@ -290,7 +290,7 @@ run('embedded layouts', async (browser) => {
     const start = async (query, prepare = null, allow = []) => {
       const { page, errors } = await open(browser, { width: 1700, height: 1000, allow });
       await prepare?.(page);
-      await page.goto(`${HOST}?layout=overlay${query}`);
+      await page.goto(`${HOST}?layout=overlay&start=live${query}`);
       await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
       const app = frameOf(page, 'embed=overlay');
       await app.evaluate(() => window.__summit.ready);
@@ -362,7 +362,7 @@ run('embedded layouts', async (browser) => {
   // ======================= overlay: where the glass is =======================
   {
     const { page, errors } = await open(browser, { width: 2300, height: 1140 });
-    await page.goto(`${HOST}?layout=overlay`);
+    await page.goto(`${HOST}?layout=overlay&start=live`);
     await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
     await page.evaluate(() => { const h = window.__mockHost, was = h.receive; window.__glassAt = []; h.receive = (t, w) => { if (/"type":"glassRects"/.test(t)) window.__glassAt.push(performance.now()); was(t, w); }; });
     const app = frameOf(page, 'embed=overlay');
@@ -476,7 +476,7 @@ run('embedded layouts', async (browser) => {
   }
   {
     const { page } = await open(browser, { width: 1700, height: 1000 });
-    await page.goto(`${HOST}?layout=overlay&blur=0&cloud=0`);
+    await page.goto(`${HOST}?layout=overlay&start=live&blur=0&cloud=0`);
     await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
     const app = frameOf(page, 'embed=overlay');
     await app.evaluate(() => window.__summit.ready);
@@ -494,7 +494,7 @@ run('embedded layouts', async (browser) => {
   // about 1,020 px at 1400, where its panels are one column at the side.
   for (const [width, height, label] of [[1700, 1000, 'wide'], [1400, 900, 'narrow']]) {
     const { page, errors } = await open(browser, { width, height });
-    await page.goto(`${HOST}?layout=overlay`);
+    await page.goto(`${HOST}?layout=overlay&start=live`);
     await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
     const app = frameOf(page, 'embed=overlay');
     await app.evaluate(() => window.__summit.ready);

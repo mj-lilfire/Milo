@@ -21,15 +21,22 @@ const STATE_KEYS = ['peakId', 'routeId', 'now', 'selectedMemberId', 'layers', 'c
  *   onChange(model)           something the placeholder draws has changed
  *   capabilities              what the host says it can do. Without 'hazardClass' it acts as a viewer
  *                             from before the class: a cell with a fifth entry is dropped
+ *   level                     the peak whose level it has open at the start, as Unreal always has one; null
+ *                             for a bare protocol peer that never says where it stands
+ *   loadMs, missing           how long a level takes to open, during which nothing is read or sent; peaks with no level
+ *   saysLevel                 list `level` and send it (what Unreal does not do yet)
  *   refuseHazards             answer every hazardCells message with an `error`, and keep none
  */
 export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass', 'hazardNotes', 'cloudLook'];
-export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards = false, send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
+export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards = false, level = null, loadMs = 0, missing = [], saysLevel = false, send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
   let seq = 0;
   // Names that arrive in messages (sources, state keys) are data. They are only ever used as Map
   // keys or checked against a fixed list, never as property names on an ordinary object: a source
   // called "__proto__" must not be able to reach Object.prototype.
   const stamps = new Map(); // state key -> [seq, source]: last writer wins
+  const caps = saysLevel ? [...capabilities, 'level'] : [...capabilities];
+  const LEVEL_OF = (id) => (id === 'lhotse' ? 'everest' : id);
+  let standing = level, loading = null, inbox = [], cameraGiven = false; // the level open; the one being opened
   const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, glassRects: null, cloudLook: null, peers: new Map() };
 
   function post(type, payload = {}) {
@@ -52,8 +59,32 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
     return true;
   }
 
+  const cameraHere = () => ({ positionKm: [-6, -2], altM: 9600, targetKm: [0, 0], targetAltM: 8000 });
+  const sayLevel = (peakId, status, reason) => { if (saysLevel && level) post('level', { peakId, status, ...(reason ? { reason } : {}) }); };
+  /** The peak in the state has changed: open its level, as US8KEmbedSubsystem::OnPeakChosen does. */
+  function follow(peakId) {
+    if (!level || typeof peakId !== 'string' || loading === peakId) return;
+    if (missing.includes(peakId)) { sayLevel(peakId, 'failed', 'no 3D level has been built for it on this computer'); return; }
+    if (LEVEL_OF(peakId) === LEVEL_OF(standing)) { standing = peakId; sayLevel(peakId, 'ready'); onChange(model); return; }
+    loading = peakId;
+    cameraGiven = false;
+    sayLevel(peakId, 'opening');
+    onChange(model);
+    setTimeout(() => {
+      standing = peakId; loading = null;
+      const held = inbox; inbox = [];
+      for (const [t, w] of held) receive(t, w);
+      if (loading) return;
+      // A page's camera that came meanwhile is taken without a word; otherwise the host tells its own.
+      if (!cameraGiven) post('cameraChanged', { ...cameraHere(), moving: false });
+      sayLevel(peakId, 'ready');
+      onChange(model);
+    }, loadMs);
+  }
+
   /** Call with every JSON string a page sends. `widget` names the page it came from (or null). */
   function receive(text, widget = null) {
+    if (loading !== null && level) { inbox.push([text, widget]); return; }
     if (typeof text !== 'string' || text.length > MAX_CHARS) { onEvent({ dir: 'note', text: 'dropped: not a string or too large' }); return; }
     let m;
     try { m = JSON.parse(text); } catch { onEvent({ dir: 'note', text: 'dropped: not JSON' }); return; }
@@ -75,8 +106,10 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
         peer.role = typeof payload.role === 'string' ? payload.role : null;
         if (payload.reply !== true) {
           peer.ready = false;
-          post('hello', { role: 'viewer', capabilities: [...capabilities], protocol: 1, reply: true, app: 'mock-host' });
+          post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: true, app: 'mock-host' });
           post('ready', {});
+          if (stamps.size) post('state', { patch: { ...model.state }, stamps: Object.fromEntries(stamps), snapshot: true });
+          if (standing) sayLevel(loading ?? standing, loading ? 'opening' : 'ready');
         }
         break;
       case 'ready':
@@ -92,7 +125,10 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
           const given = payload.stamps && typeof payload.stamps === 'object' ? payload.stamps[key] : null;
           const valid = Array.isArray(given) && given.length === 2 && Number.isSafeInteger(given[0]) && given[0] >= 0 &&
             given[0] <= m.seq && typeof given[1] === 'string' && SOURCE_RE.test(given[1]);
-          writeState(key, patch[key], valid ? [given[0], given[1]] : [m.seq, m.source]);
+          if (writeState(key, patch[key], valid ? [given[0], given[1]] : [m.seq, m.source])) {
+            if (key === 'peakId') follow(patch.peakId);
+            if (key === 'camera' && patch.camera) cameraGiven = true;
+          }
         }
         break;
       }
@@ -115,13 +151,28 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
     onChange(model);
   }
 
+  if (level) { seq = 1; writeState('peakId', level, [seq, sourceId]); } // said before any page is there to hear it
+
   return {
     sourceId,
     model,
+    /** The peak on this host's screen, or null while a level opens. */
+    get standing() { return loading === null ? standing : null; },
+    /** The user opens another level in the host itself. */
+    openLevel(peakId) {
+      standing = peakId; loading = null;
+      post('state', { patch: { peakId } });
+      writeState('peakId', peakId, [seq, sourceId]);
+      cameraGiven = false;
+      setTimeout(() => { if (!cameraGiven) post('cameraChanged', { ...cameraHere(), moving: false }); sayLevel(peakId, 'ready'); }, loadMs);
+      onChange(model);
+    },
+    /** Says its peak again, as a late or repeated copy of its first word. */
+    repeat({ snapshot = false } = {}) { post('state', { patch: { peakId: standing }, stamps: { peakId: [1, sourceId] }, ...(snapshot ? { snapshot: true } : {}) }); },
     receive,
     post,
     /** Announce the host. Pages answer with hello and ready. */
-    start() { post('hello', { role: 'viewer', capabilities: [...capabilities], protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); },
+    start() { post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); },
     sendPick(xKm, yKm, altM) { post('pick', { positionKm: [xKm, yKm], altM, button: 0 }); },
     sendCameraChanged(camera, moving = false) {
       post('cameraChanged', { ...camera, moving });
@@ -185,7 +236,12 @@ function boot(doc, win) {
   // ?hazardNotes=0: a host that does not write the hazard warning on its own screen.
   // ?hazardClass=0: a host from before the class of a hazard cell. ?refuse=hazardCells: one that refuses them.
   const without = [params.get('blur') === '0' && 'glassBlur', params.get('hazardClass') === '0' && 'hazardClass', params.get('hazardNotes') === '0' && 'hazardNotes', params.get('cloud') === '0' && 'cloudLook'];
+  // ?peak=<id>: the level open at the start (Everest, as in Unreal). ?load=<ms>: how long a level takes. ?missing=<id>: no level
+  // of it. ?says=level: the host says when a level is in place. ?late=<ms>: the host starts that long after the page. ?hosts=2: two of them.
+  const lateMs = Number(params.get('late')) || 0, hosts = [];
+  const levels = (n) => ({ level: n ? params.get('peak2') || 'everest' : params.get('peak') || 'everest', loadMs: Number(params.get(n ? 'load2' : 'load') ?? 300) || 0, missing: (params.get('missing') ?? '').split(','), saysLevel: params.get('says') === 'level' });
   const host = createMockHost({
+    ...levels(0),
     capabilities: MOCK_CAPABILITIES.filter((c) => !without.includes(c)),
     refuseHazards: params.get('refuse') === 'hazardCells',
     send: (text) => deliver(text),
@@ -193,6 +249,12 @@ function boot(doc, win) {
     onEvent: (e) => log(e.dir, e.text),
     onChange: draw,
   });
+  hosts.push(host);
+  if (params.get('hosts') === '2') {
+    const second = createMockHost({ ...levels(1), sourceId: 'mock-unreal-2', capabilities: MOCK_CAPABILITIES, send: (text) => { deliver(text); host.receive(text); } });
+    hosts.push(second);
+  }
+  const toHosts = (text, from) => { for (const h of hosts) h.receive(text, from); };
 
   // What a host has to say about the layer: ground without colour must not read as "no hazard".
   function hazardLine(model) {
@@ -221,6 +283,7 @@ function boot(doc, win) {
       'UNREAL VIEWPORT (placeholder)',
       r ? `rect ${r.x}, ${r.y}  ${r.width} x ${r.height} CSS px  dpr ${r.dpr}` : (layout === 'overlay' ? 'no viewportRect received' : 'docked panels: no viewportRect needed'),
       `glass rects ${model.glassRects?.rects.length ?? '-'}  notes ${model.glassRects?.notes ? `${model.glassRects.notes.x}, ${model.glassRects.notes.y}` : '-'}`,
+      `on screen: ${host.standing ?? 'opening a level'}`,
       `peak ${s.peakId ?? '-'}  route ${s.routeId ?? '-'}  now ${s.now ?? '-'}`,
       `selected ${s.selectedMemberId ?? '-'}  weather ${s.weatherScenario ?? '-'}`,
       `cloud ${model.cloudLook ? JSON.stringify(model.cloudLook) : '-'}`,
@@ -261,14 +324,14 @@ function boot(doc, win) {
     frame.title = `App page: ${name}`;
     frame.className = `widget widget--${name}`;
     if (transport === 'ue') {
-      frame.addEventListener('load', () => {
+      frame.addEventListener('load', () => setTimeout(() => {
         // Stand-in for SWebBrowser::BindUObject("summit8000", Object): window.ue.summit8000,
         // names in lower case. Installed after load, so the page has to cope with a late binding.
         try {
-          frame.contentWindow.ue = { [UE_BINDING_NAME]: { [UE_SEND_FUNCTION]: (text) => host.receive(text, name) } };
+          frame.contentWindow.ue = { [UE_BINDING_NAME]: { [UE_SEND_FUNCTION]: (text) => toHosts(text, name) } };
           log('note', `fake window.ue.${UE_BINDING_NAME}.${UE_SEND_FUNCTION} given to ${name}`);
         } catch (err) { log('note', `could not bind ${name}: ${err.message}`); }
-      });
+      }, lateMs));
     }
     frame.src = url.href;
     widgets.set(name, frame);
@@ -283,13 +346,17 @@ function boot(doc, win) {
   }
 
   stage.dataset.layout = layout;
-  if (layout === 'overlay') addWidget('overlay', urlFor({ embed: 'overlay' }));
+  // ?start=live, ?globe=flat, ?route= and ?view=<id> are passed on to the page.
+  const passed = Object.fromEntries(['start', 'globe', 'route'].filter((k) => params.get(k)).map((k) => [k, params.get(k)]));
+  const overlayUrl = urlFor({ embed: 'overlay', ...passed });
+  if (params.get('view')) overlayUrl.hash = `#/${params.get('view')}`;
+  if (layout === 'overlay') addWidget('overlay', overlayUrl);
   else for (const panel of PANELS) addWidget(panel, urlFor({ embed: 'panel', panel }));
 
   if (transport === 'broadcast') {
     channel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
-    channel.onmessage = (event) => host.receive(event.data, null);
-    host.start(); // the pages may already be running
+    channel.onmessage = (event) => toHosts(event.data, null);
+    setTimeout(() => { for (const h of hosts) h.start(); }, lateMs); // the pages may already be running
   }
 
   const num = (id) => Number($(id).value);
@@ -309,6 +376,7 @@ function boot(doc, win) {
   });
   draw(host.model);
   win.__mockHost = host;
+  win.__mockHosts = hosts;
 }
 
 if (typeof document !== 'undefined' && typeof window !== 'undefined') boot(document, window);

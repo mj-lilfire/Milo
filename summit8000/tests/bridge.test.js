@@ -145,6 +145,7 @@ test('every message type in the protocol has a payload validator', () => {
     cloudLook: { look: 'collar', amount: 0.5, baseM: 6811, depthM: 1000 },
     pick: { positionKm: [1, 2], altM: 6000 },
     cameraChanged: { ...camera },
+    level: { peakId: 'k2', status: 'ready' },
     error: { code: 'x', message: 'y' },
     ping: { id: 1 },
     pong: { id: 1 },

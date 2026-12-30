@@ -60,6 +60,9 @@ In both embedded layouts the page does not create its own 3D view. In overlay th
 where its centre hole is with `viewportRect`. Use only the panels you want; each is a full page.
 What each panel shows, and which page sends the scene data, is in section 8.
 
+In overlay the page opens on its globe unless the address has `start=live`, `route=`, `peak=` or a view
+(`EMBED.md`, section 10).
+
 Optional query: `bridge=auto|ue|broadcast|websocket|none` (default `auto`: embedded pages use
 `window.ue` and also `BroadcastChannel`), and `ws=ws://host:port/path` with `bridge=websocket`.
 
@@ -251,6 +254,13 @@ with `moving: false` when it stops. Pages store it as `state.camera` and do not 
 
 ```json
 { "positionKm": [-6.0, -2.0], "altM": 9600, "targetKm": [0, 0], "targetAltM": 8000, "moving": false }
+```
+
+`level` (Unreal to page, optional; list `level` in `hello`). The peak whose level is open, being opened, or could
+not be opened. See `EMBED.md`, section 10.
+
+```json
+{ "peakId": "k2", "status": "ready" }
 ```
 
 `error` (both ways). Informational. Never reply to an `error`.

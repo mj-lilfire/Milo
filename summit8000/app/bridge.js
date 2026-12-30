@@ -28,7 +28,7 @@ export const BROADCAST_CHANNEL_NAME = 'summit8000-bridge-v1';
 
 export const MESSAGE_TYPES = Object.freeze([
   'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook',
-  'pick', 'cameraChanged', 'error', 'ping', 'pong',
+  'pick', 'cameraChanged', 'level', 'error', 'ping', 'pong',
 ]);
 export const SHARED_KEYS = Object.freeze([
   'peakId', 'routeId', 'now', 'selectedMemberId', 'layers', 'camera', 'sun', 'weatherScenario',
@@ -325,6 +325,13 @@ const PAYLOADS = {
     const camera = cameraOf(p);
     if (camera === INVALID) return INVALID;
     return { ...camera, moving: p.moving === true };
+  },
+  // Added (additive), from a host that lists `level`: the peak whose level it has open, or is opening.
+  level(p) {
+    if (!isShort(p.peakId) || !['opening', 'ready', 'failed'].includes(p.status)) return INVALID;
+    const out = { peakId: p.peakId, status: p.status };
+    if (typeof p.reason === 'string' && p.reason) out.reason = clip(p.reason, 200);
+    return out;
   },
   error(p) {
     return { code: isId(p.code) ? p.code : 'unknown', message: clip(p.message, 500) ?? '' };

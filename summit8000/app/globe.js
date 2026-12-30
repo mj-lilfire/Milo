@@ -5,13 +5,14 @@
 
 import * as THREE from '../../vendor/three-0.160.1.module.min.js';
 import { webglAvailable } from './webgl.js';
-import { EARTH_R, VIEW, clamp, smooth, unitAt, cameraAt, heightFactor, mixPose, overHorizon, slide, fitPose, layoutLabels } from './globe-math.js';
+import { EARTH_R, VIEW, clamp, smooth, unitAt, cameraAt, heightFactor, mixPose, overHorizon, slide, fitPose } from './globe-math.js';
+import { loadPictures, readRed, readHeights, blurred } from './globePictures.js';
+import { createMapLabels } from './mapLabels.js';
 import { el, svg } from './ui.js';
 
 const DEG = Math.PI / 180;
 const FLIGHT_MS = 3000, GLIDE_MS = 950;
 const LOW = 0.9975; // the plain sphere lies this much lower, so the relief patch is always over it
-const ROW_H = 44;
 
 export const GLOBE_HELP = 'Drag to turn the globe, scroll or pinch to zoom. Keys: arrows turn, plus and minus zoom, Home returns to High Asia. The list has every mountain.';
 
@@ -167,51 +168,16 @@ void main() {
 
 // ---------- pictures ----------
 
-async function bitmap(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  // The values are numbers, so no colour profile may touch them.
-  return createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-}
-
-function pictureTexture(image, { wrap = true } = {}) {
-  const c = document.createElement('canvas');
-  c.width = image.width; c.height = image.height;
-  c.getContext('2d').drawImage(image, 0, 0);
-  image.close?.();
-  const t = new THREE.CanvasTexture(c);
-  if (wrap) t.wrapS = THREE.RepeatWrapping;
-  t.anisotropy = 4;
+// One channel is all these pictures hold, and a quarter of the memory of four.
+function pictureTexture(image) {
+  const { width: w, height: h } = image, red = readRed(image), px = new Uint8Array(red.length);
+  for (let y = 0; y < h; y++) px.set(red.subarray(y * w, (y + 1) * w), (h - 1 - y) * w); // texture row 0 is the south edge
+  const t = new THREE.DataTexture(px, w, h, THREE.RedFormat);
+  t.unpackAlignment = 1;
+  t.wrapS = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
   return t;
-}
-
-/** Heights in km from the picture, north row first. */
-function readHeights(image, stepM) {
-  const { width: w, height: h } = image;
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(image, 0, 0);
-  image.close?.();
-  const px = g.getImageData(0, 0, w, h).data, out = new Float32Array(w * h);
-  for (let i = 0; i < out.length; i++) out[i] = (px[i * 4] * 256 + px[i * 4 + 1]) * stepM / 1000;
-  return out;
-}
-
-// Mean over a square, by running sums: how far a place stands above its surroundings.
-function blurred(src, w, h, r) {
-  const tmp = new Float32Array(src.length), out = new Float32Array(src.length), n = 2 * r + 1;
-  for (let y = 0; y < h; y++) {
-    let s = 0;
-    for (let k = -r; k <= r; k++) s += src[y * w + clamp(k, 0, w - 1)];
-    for (let x = 0; x < w; x++) { tmp[y * w + x] = s / n; s += src[y * w + Math.min(w - 1, x + r + 1)] - src[y * w + Math.max(0, x - r)]; }
-  }
-  for (let x = 0; x < w; x++) {
-    let s = 0;
-    for (let k = -r; k <= r; k++) s += tmp[clamp(k, 0, h - 1) * w + x];
-    for (let y = 0; y < h; y++) { out[y * w + x] = s / n; s += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x]; }
-  }
-  return out;
 }
 
 function reliefTexture(z, w, h, meta) {
@@ -268,7 +234,7 @@ function castTexture(z, w, h, meta, tall = 2.6) {
  *   rows: mountainRows(); home(size): the opening pose; onPick(id): a dot or label was pressed.
  * Returns null when WebGL cannot start. ready resolves once the pictures are on the globe.
  */
-export function createGlobe(container, { rows = [], home, onPick = () => {}, onReady = () => {}, reducedMotion = () => false } = {}) {
+export function createGlobe(container, { rows = [], home, onPick = () => {}, onReady = () => {}, onLost = () => {}, reducedMotion = () => false } = {}) {
   const support = webglAvailable();
   if (!support) return null;
   const root = el('div', { class: 'globe' });
@@ -309,9 +275,7 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
 
   // ---------- the Earth ----------
   async function build() {
-    const base = new URL('../data/globe/', import.meta.url).href;
-    const meta = await (await fetch(`${base}globe.json`)).json();
-    const [landImg, shadeImg, reliefImg] = await Promise.all([meta.land, meta.shade, meta.relief].map((m) => bitmap(base + m.file)));
+    const { meta, land: landImg, shade: shadeImg, relief: reliefImg } = await loadPictures();
     if (dead) return;
     const land = pictureTexture(landImg), shade = pictureTexture(shadeImg);
     const world = { uLand: { value: land }, uShade: { value: shade }, uBand: { value: meta.land.bandPx } };
@@ -365,7 +329,20 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
   }
 
   // ---------- camera ----------
-  const requestRender = () => { dirty = true; if (!raf && !dead) raf = requestAnimationFrame(frame); };
+  // Nothing is drawn unless something changed, and nothing at all while the page is hidden.
+  const requestRender = () => { dirty = true; if (!raf && !dead && !lost && document.visibilityState !== 'hidden') raf = requestAnimationFrame(frame); };
+  const onVisible = () => { if (document.visibilityState === 'hidden') { cancelAnimationFrame(raf); raf = 0; } else if (dirty || move) requestRender(); };
+  document.addEventListener('visibilitychange', onVisible);
+  let lost = false, frames = 0, frameMs = 0;
+  // The browser took the picture away (a driver restart, too many contexts): the caller shows the flat map.
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    if (dead || lost) return;
+    lost = true;
+    cancelAnimationFrame(raf); raf = 0;
+    const m = move; move = null; m?.after?.(true); // a flight ends here, and what waits for it goes on
+    onLost(new Error('the browser took back the WebGL context'));
+  });
   function clearBox() {
     // The widest free strip between the panels: the globe's middle is moved there.
     let l = 0, r = width, t = 0, b = height;
@@ -419,26 +396,13 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
       apply();
       if (t >= 1) { move = null; m.after?.(true); }
     }
-    if (dirty) { dirty = false; renderer.render(scene, camera); if (isReady) layLabels(); }
+    if (dirty) { dirty = false; const t0 = performance.now(); renderer.render(scene, camera); if (isReady) layLabels(); frames += 1; frameMs += performance.now() - t0; }
     if (move && !raf) raf = requestAnimationFrame(frame);
   }
 
   // ---------- labels ----------
-  const pen = document.createElement('canvas').getContext('2d');
-  const pool = new Map(), v3 = new THREE.Vector3();
-  let withHeights = true;
-  const widths = new Map();
-  function labelWidth(r) {
-    if (!widths.has(r.id)) {
-      const css = getComputedStyle(document.documentElement);
-      pen.font = `600 13px ${css.getPropertyValue('--font-text')}`;
-      let w = pen.measureText(r.name).width + 24;
-      if (withHeights) { pen.font = `500 12px ${css.getPropertyValue('--font-mono')}`; w += pen.measureText(heightWords(r)).width + 9; }
-      widths.set(r.id, Math.ceil(w));
-    }
-    return widths.get(r.id);
-  }
-  const heightWords = (r) => `${Math.round(r.heightM).toLocaleString('en-GB')} m`;
+  const v3 = new THREE.Vector3();
+  const plates = createMapLabels({ lines, labels, rows, onPick, onSpread: (ids) => spread(ids), onHover: (id) => hover(id) });
   function screen(i) {
     v3.set(dotPos[i * 3], dotPos[i * 3 + 1], dotPos[i * 3 + 2]).project(camera);
     return [(v3.x * 0.5 + 0.5) * width, (-v3.y * 0.5 + 0.5) * height];
@@ -450,47 +414,16 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
       const [x, y] = screen(i);
       // A dot under a panel gets no label beside the panel.
       if (r.id !== selected && blocked.some((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3])) return;
-      if (x > -20 && y > -20 && x < width + 20 && y < height + 20) out.push({ id: r.id, x, y, rank: r.rank, w: labelWidth(r), row: r });
+      if (x > -20 && y > -20 && x < width + 20 && y < height + 20) out.push({ id: r.id, x, y, rank: r.rank, w: plates.width(r) });
     });
     return out;
   }
   function layLabels() {
-    const used = new Set();
-    lines.replaceChildren();
-    last = flying ? { groups: [], labels: [], rest: [] } : layoutLabels(onScreen(), {
-      width, height, blocked, rowH: ROW_H,
+    last = plates.draw(flying ? null : onScreen(), {
+      width, height, blocked, selectedId: selected,
       mergePx: pose.distKm < 800 ? 64 : 30, // close up, neighbours are listed together in one column
-      selectedId: selected, max: width < 500 ? 14 : 32,
       open: (ids) => ids.length <= 6 && (ids.includes(selected) || pose.distKm < 800),
     });
-    for (const l of last.labels) {
-      const key = l.kind === 'group' ? `g:${l.id}` : l.id;
-      used.add(key);
-      let n = pool.get(key);
-      const r = rows.find((q) => q.id === l.id);
-      if (!n) {
-        n = el('button', { type: 'button', class: 'globe-label', tabindex: '-1' }, el('span', { class: 'globe-label__plate' },
-          el('span', { class: 'globe-label__name' }, r.name), withHeights && el('span', { class: 'globe-label__m' }, heightWords(r)), l.kind === 'group' && el('span', { class: 'globe-label__plus' })));
-        n.addEventListener('click', () => { const now = last.labels.find((q) => pool.get(q.kind === 'group' ? `g:${q.id}` : q.id) === n); if (!now) return; if (now.ids.length > 1) spread(now.ids); else onPick(now.id); });
-        n.addEventListener('pointerenter', () => hover(l.id));
-        n.addEventListener('pointerleave', () => hover(null));
-        pool.set(key, n);
-        labels.append(n);
-      }
-      if (l.kind === 'group') { const p = n.querySelector('.globe-label__plus'); p.textContent = `+${l.ids.length - 1}`; n.title = `${r.name} and ${l.ids.length - 1} more close by. Press to move closer.`; }
-      n.dataset.kind = l.kind;
-      n.dataset.ids = l.ids.join(' ');
-      n.classList.toggle('is-selected', l.ids.length === 1 && l.id === selected);
-      n.style.transform = `translate(${Math.round(l.box[0])}px, ${Math.round(l.box[1])}px)`;
-      n.style.width = `${l.box[2] - l.box[0]}px`;
-      n.style.height = `${l.box[3] - l.box[1]}px`;
-      if (l.stem) for (const cls of ['globe__line globe__line--under', 'globe__line']) lines.append(svg('line', { class: cls, x1: l.stem[0].toFixed(1), y1: l.stem[1].toFixed(1), x2: l.stem[2].toFixed(1), y2: l.stem[3].toFixed(1) }));
-      if (l.from) {
-        const y = (l.box[1] + l.box[3]) / 2, x = l.left ? l.box[2] : l.box[0], bend = x + (l.left ? 12 : -12);
-        for (const cls of ['globe__line globe__line--under', 'globe__line']) lines.append(svg('polyline', { class: cls, points: `${l.from[0].toFixed(1)},${l.from[1].toFixed(1)} ${bend},${y} ${x},${y}` }));
-      }
-    }
-    for (const [key, n] of pool) if (!used.has(key)) { n.remove(); pool.delete(key); }
   }
 
   let kindOf = () => 1, hovered = null;
@@ -570,8 +503,7 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
     const w = Math.max(1, Math.round(root.clientWidth)), h = Math.max(1, Math.round(root.clientHeight));
     if (w === width && h === height) return;
     width = w; height = h;
-    const heights = w >= 760;
-    if (heights !== withHeights) { withHeights = heights; widths.clear(); for (const n of pool.values()) n.remove(); pool.clear(); }
+    plates.setHeights(w >= 760);
     renderer.setSize(w, h, false);
     lines.setAttribute('viewBox', `0 0 ${w} ${h}`);
     if (!touched && !flying) { move = null; pose = goHome(); }
@@ -580,7 +512,7 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
   const ro = new ResizeObserver(resize);
   ro.observe(root);
   resize();
-  document.fonts?.ready.then(() => { widths.clear(); if (!dead) requestRender(); });
+  document.fonts?.ready.then(() => { plates.remeasure(); if (!dead) requestRender(); });
   // A shader or a picture that cannot be used must not leave a hole: the caller shows the list alone.
   const ready = build();
 
@@ -618,13 +550,14 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
       glide(to, { ms: FLIGHT_MS, dip: true, after: done });
       return { over, skip() { if (move) { const m = move; move = null; m.after?.(true); } } };
     },
-    get state() { return { pose: { ...pose }, ready: isReady, moving: Boolean(move), selected, width, height, labels: last.labels, rest: last.rest, groups: last.groups.length, software: support.software }; },
+    get state() { return { pose: { ...pose }, ready: isReady, moving: Boolean(move), selected, width, height, labels: last.labels, rest: last.rest, groups: last.groups.length, software: support.software, frames, frameMs, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }; },
     render: requestRender,
     /** Where the dots are now, for the browser checks. */
     screenPoints: () => rows.map((r, i) => { const [x, y] = screen(i); return { id: r.id, x, y }; }),
     dispose() {
       dead = true;
       cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', onVisible);
       ro.disconnect();
       for (const d of trash) d.dispose();
       renderer.dispose();
