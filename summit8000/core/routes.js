@@ -788,9 +788,7 @@ function positionStatusText(w) {
   const low = w.terrainLow ? `; ${w.terrainLow}` : '';
   if (w.mark === 'sourced') return `position sourced${w.usesOsm ? ` (OpenStreetMap, ${OSM_CREDIT})` : ''}${low}`;
   if (w.mark === 'derived') return `derived position, an estimate${w.usesOsm ? ` (on an OpenStreetMap line, ${OSM_CREDIT})` : ''}`;
-  return w.positionStatus === 'not-found'
-    ? 'position unverified: no source found for it; drawn because the ground there is within 150 m of the listed height'
-    : 'position unverified; drawn because the ground there is within 150 m of the listed height';
+  return 'position has no source; drawn because the ground there is within 150 m of the listed height';
 }
 
 /** The source or basis of the position, its dates and any caveat follow the status. "Camp 3 \u00b7 listed 7,200\u20137,400 m \u00b7 not placed on the terrain: ..." for lists and tables. */
@@ -802,6 +800,38 @@ export function waypointStatusLine(w) {
 /** The polylines figures along the route are measured on: one per stretch without a gap. */
 export function routeLines(placement) {
   return (placement?.runs ?? []).map((r) => r.points);
+}
+
+/**
+ * Where a stretch cannot be measured because a waypoint is not placed: the part of the mapped line that
+ * certainly belongs to it. That is the line from the placed waypoint next to the stretch to the end of the line,
+ * when the stretch runs to the end of the route on that side, or the line between two placed waypoints that
+ * both lie near it. [{ fromIndex, toIndex (legs), lines: [[{ x, y }]], lengthKm, where }].
+ */
+export function gapMappedStretches(placement) {
+  const m = placement?.mapped, wps = placement?.waypoints ?? [], out = [];
+  if (!m || !placement.checked) return out;
+  const at = (w) => { const q = w.placed ? nearestOnLine(m.points, m.cum, w, m.breaks) : null; return q && q.d <= MAPPED_JOIN_MAX_KM ? q : null; };
+  for (let i = 0; i < placement.legs.length; i++) {
+    if (placement.legs[i].kind !== 'gap') continue;
+    let j = i;
+    while (placement.legs[j + 1]?.kind === 'gap') j++;
+    const a = wps[i], b = wps[j + 1], pa = at(a), pb = at(b), n = m.points.length;
+    const low = pa?.s ?? (i === 0 && !a.placed ? m.cum[0] : null), high = pb?.s ?? (j + 1 === wps.length - 1 ? m.cum[n - 1] : null);
+    if (low !== null && high !== null && (pa || pb) && high - low > JOIN_MIN_KM) {
+      const lines = [];
+      let line = pa ? [{ x: pa.x, y: pa.y }] : [], lengthKm = 0;
+      const close = () => { if (line.length > 1) lines.push(line); line = []; };
+      for (let k = pa ? pa.seg + 1 : 0; k <= (pb ? pb.seg : n - 1); k++) { line.push({ x: m.points[k].x, y: m.points[k].y }); if (m.breaks.has(k)) close(); }
+      if (pb) line.push({ x: pb.x, y: pb.y });
+      close();
+      for (const l of lines) for (let k = 1; k < l.length; k++) lengthKm += Math.hypot(l[k].x - l[k - 1].x, l[k].y - l[k - 1].y);
+      const where = pa && pb ? `between ${shortWpName(a.name)} and ${shortWpName(b.name)}` : pa ? `above ${shortWpName(a.name)}` : `below ${shortWpName(b.name)}`;
+      if (lines.length) out.push({ fromIndex: i, toIndex: j, lines, lengthKm, where });
+    }
+    i = j;
+  }
+  return out;
 }
 
 /**

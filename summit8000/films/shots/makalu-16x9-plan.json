@@ -38,10 +38,10 @@
    "kind": "note",
    "start": 10.7,
    "end": 20.7,
-   "text": "Dashed: approximate, not mapped. Lower route not shown. Least certain near the summit. Not for navigation.",
-   "y": 0.0871,
+   "text": "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
+   "y": 0.9288,
    "size": 22,
-   "x": 0.5
+   "x": 0.335
   },
   {
    "kind": "credit",

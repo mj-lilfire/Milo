@@ -37,6 +37,10 @@ Solid is always a mapped OpenStreetMap line. Dashed is our approximation, from `
 
 Breaks in any line shorter than 160 m are closed: they are bumps in the ground, and would make a mapped line look dashed.
 
+### Filled ground
+
+`check_fill.py CAMERA.json` reports how much of each frame is filler (no 8 m survey, only the smooth 30 m model) and how near it is. Filler nearer than about 12 km looks melted. The films keep it under 6% of the frame; a longer lens from further away is usually the answer.
+
 ## Sunrise film and `sun.py`
 
 `sun.py PEAK DATE FROM TO` gives the real sun direction for each five minutes and how much of the visible ground it reaches at each height. `shots/k2-sunrise` (17 s, no route) uses 25 September, 05:46 to 06:02 at K2: the upper mountain is lit and the valley is still in shadow. The camera file carries the sun for every frame; if Unreal cannot animate it, use `sun_if_fixed`. Midsummer does not work from the south, because the sun rises too far north.

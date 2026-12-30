@@ -36,8 +36,8 @@
    "kind": "note",
    "start": 10.7,
    "end": 20.7,
-   "text": "Dashed: approximate, not mapped.\nLower route not shown.\nNot for navigation.",
-   "y": 0.2779,
+   "text": "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation.",
+   "y": 0.3173,
    "size": 28,
    "x": 0.5
   },

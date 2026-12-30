@@ -14,7 +14,7 @@
 .fl .tv__hud { right: calc(var(--edge) + var(--right-w) + 12px); }
 html[data-layout="phone"] .fl .tv__hud { right: var(--edge); }
 
-/* In the overlay the host's notes stand at the bottom left, about 900 by 120 px: nothing of ours does. */
+/* In the overlay the host's notes stand at the bottom left, about 900 by 140 px: nothing of ours does. */
 html[data-embed="overlay"] .fl-left, html[data-embed="overlay"] .fl-main { bottom: var(--host-notes); }
 html[data-embed="overlay"] .fl .strip { left: auto; right: var(--edge); }
 html[data-embed="overlay"] .fl-left, html[data-embed="overlay"] .fl-right, html[data-embed="overlay"] .fl-main, html[data-embed="overlay"] .fl-dock { pointer-events: none; }

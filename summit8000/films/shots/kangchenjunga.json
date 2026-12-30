@@ -1,0 +1,115 @@
+{
+ "id": "kangchenjunga",
+ "peak": "kangchenjunga",
+ "route": "kangchenjunga-sw-face",
+ "summit": [
+  27.702816,
+  88.147583
+ ],
+ "summit_m": 8567,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "Monsoon-edge cumulus building in the south behind the camera, one bank rolling low through the Yalung valley.",
+ "light": "Mid-afternoon in May, bright light on the southwest face with the Great Shelf shining.",
+ "sun_stands_for": "2025-05-16T15:10 local time",
+ "least_lead": -0.03,
+ "why_least_lead": "Kangchenjunga's west, central and south summits stand within 100 m of the main one; all are Kangchenjunga",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 270.84,
+   "height": 43.39
+  },
+  {
+   "t": 24,
+   "azimuth": 270.84,
+   "height": 43.39
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 236,
+   "km": 17,
+   "alt": 8900,
+   "hfov": {
+    "16x9": 16,
+    "9x16": 9.4
+   },
+   "summit_at": {
+    "16x9": [
+     0.4792,
+     0.37
+    ],
+    "9x16": [
+     0.4737,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 234.5,
+   "km": 17,
+   "alt": 8950,
+   "hfov": {
+    "16x9": 16,
+    "9x16": 9.4
+   },
+   "summit_at": {
+    "16x9": [
+     0.4792,
+     0.37
+    ],
+    "9x16": [
+     0.4737,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 221,
+   "km": 17,
+   "alt": 9500,
+   "hfov": {
+    "16x9": 27,
+    "9x16": 15.5
+   },
+   "summit_at": {
+    "16x9": [
+     0.55,
+     0.16
+    ],
+    "9x16": [
+     0.62,
+     0.42
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 219.5,
+   "km": 17,
+   "alt": 9550,
+   "hfov": {
+    "16x9": 26.5,
+    "9x16": 15.3
+   },
+   "summit_at": {
+    "16x9": [
+     0.55,
+     0.16
+    ],
+    "9x16": [
+     0.62,
+     0.42
+    ]
+   }
+  }
+ ]
+}

@@ -8,7 +8,7 @@
 
 :root {
   --bar-h: 56px;
-  --host-notes: 148px;                /* overlay: what the host's notes take from the foot, 120 px and their margin */
+  --host-notes: 164px;                /* overlay: what the host's notes take from the foot, 140 px and their margin */
   --edge: 24px;                       /* floating margin */
   --top: 92px;                        /* where panels start, under the bars */
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
@@ -333,7 +333,7 @@ html[data-embed="overlay"] .topbar__host { position: absolute; top: 100%; left: 
 
 /* Overlay: the page has no foot of its own for the host's picture to show through. Sources is a plate among the panels. */
 html[data-embed="overlay"]:not([data-immersive="true"]) .credits { position: fixed; z-index: 15; right: var(--edge); bottom: 10px; width: max-content; max-width: min(560px, calc(100% - 2 * var(--edge))); max-height: 60vh; overflow: auto; padding: 0 14px; background: rgba(var(--glass-ink), 0.94); border: 1px solid rgba(255, 255, 255, 0.20); border-radius: var(--r-small); }
-html[data-embed="overlay"] .v3d__bottom { bottom: 124px; } /* clear of the host's notes and credit line */
+html[data-embed="overlay"] .v3d__bottom { bottom: 164px; } /* clear of the host's notes and credit line */
 html[data-embed="overlay"]:not([data-immersive="true"]) .view > *:not(.v3d) { border-bottom: 56px solid transparent; }
 
 /* ---------- system settings ---------- */

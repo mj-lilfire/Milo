@@ -359,7 +359,7 @@ function makeLine(points, { color, width, opacity, depthTest, order, bias = 0.00
 const MARK_WORDS = {
   sourced: 'position sourced: read from a named map object or page, not surveyed',
   derived: 'derived position, an estimate worked out on a mapped line',
-  unverified: 'position unverified: no source was found for it',
+  unverified: 'position has no source',
 };
 
 // Points the opening pose must hold: the mapped line (thinned) and then the placed waypoints,

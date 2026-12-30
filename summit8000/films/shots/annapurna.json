@@ -1,0 +1,113 @@
+{
+ "id": "annapurna",
+ "peak": "annapurna-i",
+ "route": "annapurna-north-face",
+ "summit": [
+  28.595694,
+  83.82076
+ ],
+ "summit_m": 8092,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "A sea of cloud filling the valleys to about 4,500 m, its top catching the light; a thin plume off the summit; the north face clear.",
+ "light": "The best light of the series: the last half hour of sun, deep gold to rose, raking from the west-northwest over the north face while the valleys go blue.",
+ "sun_stands_for": "2025-05-24T18:10 local time",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 288.87,
+   "height": 9.11
+  },
+  {
+   "t": 24,
+   "azimuth": 288.87,
+   "height": 9.11
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 258,
+   "km": 17,
+   "alt": 7500,
+   "hfov": {
+    "16x9": 13,
+    "9x16": 7.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.4682,
+     0.37
+    ],
+    "9x16": [
+     0.4597,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 7,
+   "bearing": 259.5,
+   "km": 17,
+   "alt": 7600,
+   "hfov": {
+    "16x9": 13,
+    "9x16": 7.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.4682,
+     0.37
+    ],
+    "9x16": [
+     0.4597,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 272,
+   "km": 17,
+   "alt": 8700,
+   "hfov": {
+    "16x9": 33,
+    "9x16": 23
+   },
+   "summit_at": {
+    "16x9": [
+     0.74,
+     0.17
+    ],
+    "9x16": [
+     0.84,
+     0.36
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 273.5,
+   "km": 17,
+   "alt": 8750,
+   "hfov": {
+    "16x9": 33,
+    "9x16": 23
+   },
+   "summit_at": {
+    "16x9": [
+     0.74,
+     0.17
+    ],
+    "9x16": [
+     0.84,
+     0.36
+    ]
+   }
+  }
+ ]
+}

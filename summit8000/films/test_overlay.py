@@ -80,7 +80,7 @@ def test_every_credit_is_honest():
     import glob, json
     for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json"):
         c = " ".join(k["text"].replace("\n", " ") for k in json.load(open(f, encoding="utf-8"))["captions"] if k["kind"] == "credit")
-        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
+        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if "dhaulagiri" in f else "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
 
 def test_everest_is_named_to_the_end():
     import json, make_camera as m
@@ -139,6 +139,14 @@ def test_whole_route_stays_up_in_series():
     for f in glob.glob("shots/*-plan.json"):
         q = json.load(open(f, encoding="utf-8")).get("route")
         if q and "first" not in f: assert q["end"] - .5 - q["start"] - q["draw_seconds"] >= 4 - 1e-6, f
+
+def test_little_filled_ground_near_the_camera():
+    """smooth 30 m filler closer than 12 km looks melted: allow at most 6% of any frame checked"""
+    import json, make_camera as m, check_fill as f
+    for n in json.load(open("films.json", encoding="utf-8")):
+        s = json.load(open(f"shots/{n}.json", encoding="utf-8"))
+        for sh in ("16x9", "9x16"):
+            c, _ = m.build(s, sh); _r, worst, _k = f.report(c, s["peak"], (3, 17)); assert worst < .06, (n, sh, worst)
 
 if __name__ == "__main__":
     n = 0

@@ -36,14 +36,14 @@
    "kind": "note",
    "start": 10.7,
    "end": 20.7,
-   "text": "Dashed: approximate, not mapped. Least certain near the summit. Not for navigation.",
-   "y": 0.9288,
+   "text": "Dashed: approximate, not mapped. Upper line follows the 1960 ridge; teams now climb just below it. Not for navigation.",
+   "y": 0.0871,
    "size": 22,
-   "x": 0.3015
+   "x": 0.5
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail, smoothing of the snow surface, and cloud are illustrative.",
    "start": 20.95,
    "end": 24.6
   }
