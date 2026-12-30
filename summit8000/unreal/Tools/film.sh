@@ -7,6 +7,10 @@ cd "$(dirname "$0")/.." || exit 2
 ROOT=$(pwd -W 2>/dev/null || pwd); UE="C:/Users/matth/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe"
 FREE=$(df -BG /c | tail -1 | awk '{print int($4)}'); [ "$FREE" -lt ${S8K_MIN_FREE_GB:-95} ] && { echo "only $FREE GB free; not rendering"; exit 1; }
 export S8K_PEAK=$1 S8K_FLY=1 S8K_CLEAN=1 S8K_PATHTRACE=1 S8K_SAMPLES=${S8K_SAMPLES:-48} MSYS_NO_PATHCONV=1
+if [ -n "$S8K_CAMERA_FILE" ]; then      # stops if the plan and the scene do not share a map centre; moves Lhotse's camera into the Everest level
+  SHOT=$(basename "$S8K_CAMERA_FILE" | sed 's/-\(16x9\|9x16\)-camera.json//'); PLAN=$(python -c "import json,sys;print(json.load(open('../films/shots/'+sys.argv[1]+'.json',encoding='utf-8'))['peak'])" "$SHOT") || { echo "STOPPED: no film plan found for $SHOT"; exit 1; }
+  python Tools/scene_camera.py "$S8K_CAMERA_FILE" "$PLAN" "$1" "$ROOT/Generated/film_camera_$2.json" || exit 1; export S8K_CAMERA_FILE="$ROOT/Generated/film_camera_$2.json"
+fi
 rm -f Saved/S8K/render_mrq.txt; T0=$(date +%s)
 "$UE" "$ROOT/Summit8000.uproject" -ExecCmds="py $ROOT/Scripts/render_mrq.py" -nosplash -RenderOffscreen -ResX=1920 -ResY=1080 >/dev/null 2>&1
 V=Renders/$(ls Renders | grep '^v' | tail -1); OUT=Renders/films/$2; mkdir -p "$OUT"
