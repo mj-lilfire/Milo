@@ -36,20 +36,36 @@ float s2 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(2100.0, 1500.0, 
 float shape = s1 * 0.76 + s2 * 0.24;                           // long layered folds more than round billows
 
 // Soft base; the top height varies from place to place so the bank billows instead of ending at a flat lid
+float cloudSide = 1.0;
 float topH = lerp(0.50, 1.0, saturate(wx * 0.9 + (s1 - 0.5) * 0.9 + 0.15 * amt));
 float botH = 0.42 * saturate(1.25 - wx * 0.8 - s2 * 0.9);          // the underside wanders too, so it is not a ruled line
 // Gathered cloud leans on the mountain: its top falls away with distance, so from a low viewpoint the near side of
 // the bank does not climb over the summit. Full height at the summit, about 70% at 3 km, 40% at 5 km.
 topH *= lerp(1.0, lerp(1.0, 0.25, smoothstep(0.0, 7000.0, dist)), saturate(Collar));
+// A gathered bank keeps to the lower two thirds of the layer, taller and heavier on its windward (west) side, with a
+// top edge that swells and sinks; the upper third is left for loose wisps.
+float windward = saturate(0.5 - q.x / 9000.0);                    // 1 to the west, 0 to the east
+float swell = Texture3DSampleLevel(Shape, ShapeSampler, float3(p.xy / 7300.0, 0.71), 0).r;
+float gathered = saturate(Collar);
+topH *= lerp(1.0, 0.70 * lerp(0.72, 1.22, windward) * lerp(0.62, 1.32, swell), gathered);
+cloudSide = lerp(1.0, lerp(0.86, 1.10, windward), gathered);
 botH = min(botH, topH * 0.45);
-float profile = smoothstep(botH, botH + 0.26, n) * (1.0 - smoothstep(topH * 0.62, topH, n));
+// East and south-east of the summit the base stays about 150 m higher, clear of the lower camps on K2's Abruzzi side.
+botH = max(botH, 0.075 * smoothstep(-1200.0, 800.0, q.x) * saturate(Collar));
+float profile = smoothstep(botH, botH + lerp(0.26, 0.40, saturate(Collar)), n) * (1.0 - smoothstep(topH * 0.62, topH, n));
 
 float cover = amt * where * lerp(0.75, 1.15, wx);
+cover *= cloudSide;
 float body = saturate((shape * lerp(0.55, 1.0, profile) + cover - 1.0) / max(cover, 0.05)) * profile;
 float e = Texture3DSampleLevel(Erosion, ErosionSampler, p / 610.0, 0).r;
 float ragged = 0.72 * (1.0 - smoothstep(0.0, 0.75, body));     // thin cloud is torn, thick cloud stays smooth
 body = saturate((body - e * ragged) / (1.0 - ragged + 1e-3));
-return Density * body * body * (3.0 - 2.0 * body);             // thin edges stay see-through
+// Loose wisps, thin and torn, near the mountain above the bank
+float wh = smoothstep(0.45, 0.60, n) * (1.0 - smoothstep(0.80, 1.0, n)) * saturate(1.0 - dist / 4200.0) * saturate(Collar);
+float wn = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(3600.0, 2400.0, 700.0) + 0.57, 0).r;
+float wisp = wh * smoothstep(0.52, 0.80, wn - 0.35 * e + 0.12 * amt) * 0.22;
+float inner = lerp(0.45, 1.35, smoothstep(0.30, 0.70, s2));          // denser and thinner parts inside, for soft light and shade
+return Density * (body * body * (3.0 - 2.0 * body) * inner + wisp);             // thin edges stay see-through
 """
 
 

@@ -195,8 +195,17 @@ above are the web tool's current set and more may appear. Snapshots add
 ```
 
 `polyline` points are `[xKm, yKm, altM]`, at most 10,000. `kind` is `basecamp`, `camp`, `feature`
-or `summit`. Waypoint positions in the route data are approximate and flagged unverified. The
-numbers in this example are illustrative.
+or `summit`.
+
+`waypoints` holds only waypoints whose position is sourced or derived and that stand on the web
+tool's terrain, each with `placed: true`, `placement` (`"sourced"`: read from a named map object or
+page, not surveyed; `"derived"`: an estimate worked out on a mapped line), `positionVerified` and
+`position`. Every other waypoint is in `notPlaced` with `id`, `name`, `kind`, `altM` and `reason`
+and no position; do not draw it at a guessed place. `lines` holds the mapped route line as one `{
+"kind": "mapped", "points": [...] }` per unbroken piece. Draw each piece on its own and never join
+two pieces, or two waypoints, with a line. `polyline` repeats the longest piece for a viewer that
+reads only that field. `linePlaced` is false and both are empty when no line is mapped. `basis` is
+the line's description and credit; show it. The numbers in this example are illustrative.
 
 `markers` (page to Unreal). Replaces the previous set. At most 500.
 
@@ -205,7 +214,8 @@ numbers in this example are illustrative.
   "markers": [{ "id": "m2", "label": "Member 2", "positionKm": [-1.2, 0.8], "altM": 7900, "estimated": true, "fixTime": "2026-05-20T02:42:00.000Z", "selected": true }] }
 ```
 
-`estimated: true` means the position is interpolated or extrapolated, not a received fix. Draw it
+`estimated: true` means the position is interpolated or extrapolated, not a received fix, or that it
+is a sample position made from a waypoint whose own position nobody could source. Draw it
 visibly differently. A marker without the field is treated as estimated.
 
 `hazardCells` (page to Unreal). Replaces the previous set. At most 30,000 cells, all in one
@@ -360,8 +370,8 @@ When each is sent:
 
 | Message | Sent when | Content |
 | --- | --- | --- |
-| `route` | the route changes | the route's waypoints joined by straight legs; altitudes are the route data's typical figures |
-| `markers` | the clock, the fixes or the selected member change | one marker per team member with a position at the clock; `estimated` is true for a dead-reckoned position and false for one drawn at a reported fix; `selected` marks the selected member |
+| `route` | the route changes | the mapped route line in unbroken pieces where one is mapped, the placed waypoints, and the list of waypoints left out; no straight legs. Waypoint altitudes are the route data's typical figures |
+| `markers` | the clock, the fixes or the selected member change | one marker per team member with a position at the clock; `estimated` is true for a dead-reckoned position and for a sample position resting on an unsourced waypoint, and false for one drawn at a reported fix; `selected` marks the selected member |
 | `hazardCells` | the Hazards layer is switched, the route changes, or the Hazards tab redraws its overlay | cells within 450 m of the route line: avalanche slope band (level 1) and runout exposure (level 0.6) for the layer; the classes switched on in the Hazards tab while that tab is open (fall consequence 0.33 to 1, lee loading 0.4). An empty set when there is nothing to show. `basis` always says geometry-only |
 | `viewportRect` | overlay only: the hole moves or resizes, or the view changes | the hole's rectangle; `visible: false` on the Weather tab, which has no hole |
 

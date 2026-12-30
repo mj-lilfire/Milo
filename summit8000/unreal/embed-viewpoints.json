@@ -1,0 +1,5 @@
+{
+  "about": "Where the 3D view starts on each peak in the combined app, chosen so that the peak fills the view and cloud layers can be seen. Unreal centimetres and degrees. A peak that is not listed starts at the overview the web panel works out from its route.",
+  "everest": { "x": -1184294, "y": 75345, "z": 690000, "yaw": -4.5, "pitch": 5.9 },
+  "k2": { "x": 86396, "y": 1269429, "z": 725000, "yaw": -94.5, "pitch": 3.2 }
+}

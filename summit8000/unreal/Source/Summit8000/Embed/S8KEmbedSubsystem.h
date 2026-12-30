@@ -41,6 +41,17 @@ struct FS8KMapPoint
 	bool bDerived = false;
 };
 
+/** One square of the web tool's hazard grid, laid on this level's ground. */
+struct FS8KHazardCell
+{
+	FVector2D Km = FVector2D::ZeroVector;
+	/** 0 to 1: how serious the class is, not how likely. */
+	float Level = 0.0f;
+	FVector Corner[4];
+	bool bOnGround = false;
+	bool bInSight = false;
+};
+
 /**
  * The combined app: docks web tool panels (summit8000/index.html?embed=panel) around the 3D view
  * and joins the two with the bridge protocol in unreal/BRIDGE.md.
@@ -71,6 +82,8 @@ public:
 	const TArray<FS8KMapPoint>& GetRouteLine() const { return RouteLine; }
 	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
+	const TArray<FS8KHazardCell>& GetHazards() const { return Hazards; }
+	double GetHazardCellKm() const { return HazardCellKm; }
 	bool IsLayerOn(const TCHAR* Layer) const;
 	/** Three lines in normal use; the last is the short credit. Clicking it adds the full credits above. */
 	TArray<FString> GetCaptions() const;
@@ -139,7 +152,11 @@ private:
 	bool bSampleKnown = false;
 	bool bSampleMarkers = false;
 	bool bLineNotPlaced = false;
-	int32 HazardCellCount = 0;
+	TArray<FS8KHazardCell> Hazards;
+	double HazardCellKm = 0.03;
+	FString HazardBasis;
+	int32 HazardsLaid = 0;
+	int32 HazardSightCursor = 0;
 	TArray<TWeakObjectPtr<ALandscapeProxy>> Landscapes;
 	/** Meshes a terrain trace passes through. */
 	TArray<TWeakObjectPtr<AActor>> Scenery;
@@ -152,6 +169,16 @@ private:
 	FVector2D ViewSize = FVector2D(1.0, 1.0);
 	TWeakObjectPtr<APlayerController> InputSetFor;
 	bool bCameraWaiting = false;
+	/** Starting views by peak id: location in cm, then yaw and pitch. From unreal/embed-viewpoints.json. */
+	struct FViewpoint
+	{
+		FVector Eye = FVector::ZeroVector;
+		FRotator Look = FRotator::ZeroRotator;
+	};
+	TMap<FString, FViewpoint> Viewpoints;
+	/** True from choosing a peak until its starting view is settled: the page's own overview is then set aside. */
+	bool bOpening = true;
+	double OpeningUntil = 0.0;
 	bool bPressed = false;
 	FVector2D PressAt = FVector2D::ZeroVector;
 	double PressTime = 0.0;
@@ -252,6 +279,10 @@ private:
 	void UpdateCloud(float DeltaSeconds);
 	void ApplyCamera();
 	FCollisionQueryParams TerrainQuery() const;
+	bool GoToViewpoint();
+	void ReadHazards(const TSharedPtr<FJsonObject>& Payload);
+	void UpdateHazards();
+	bool LandscapeHeight(double X, double Y, double& OutZ) const;
 	bool FindGround(double X, double Y, double& OutZ) const;
 	void DrapeAll();
 	void UpdateViewRect();

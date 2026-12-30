@@ -10,6 +10,8 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "Rendering/DrawElements.h"
+#include "Rendering/RenderingCommon.h"
+#include "Rendering/SlateRenderer.h"
 #include "SceneView.h"
 #include "Styling/CoreStyle.h"
 
@@ -31,6 +33,7 @@ namespace S8KMapStyle
 	static const double MarkSize = 13.0;
 	static const double SelectedSize = 18.0;
 	static const double PlateHeight = 24.0;
+	static const double StemHeight = 30.0;
 }
 
 void SS8KMapOverlay::Construct(const FArguments& InArgs, US8KEmbedSubsystem* InOwner)
@@ -65,11 +68,13 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	const FVector2D LocalSize(AllottedGeometry.GetLocalSize());
 	const FSlateFontInfo LabelFont = FCoreStyle::GetDefaultFontStyle("Regular", 12);
 	const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
-	const int32 EdgeLayer = LayerId + 1;
-	const int32 LineLayer = LayerId + 2;
-	const int32 MarkLayer = LayerId + 3;
-	const int32 PlateLayer = LayerId + 4;
-	const int32 TextLayer = LayerId + 5;
+	const int32 HazardLayer = LayerId + 1;
+	const int32 EdgeLayer = LayerId + 2;
+	const int32 LineLayer = LayerId + 3;
+	const int32 MarkLayer = LayerId + 4;
+	const int32 PersonLayer = LayerId + 5;
+	const int32 PlateLayer = LayerId + 6;
+	const int32 TextLayer = LayerId + 7;
 
 	auto DrawBox = [&](int32 Layer, const FVector2D& Corner, const FVector2D& BoxSize, const FSlateBrush* Brush, const FLinearColor& Fill)
 	{
@@ -156,6 +161,59 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			return FMath::Abs(Out.X) < 20000.0 && FMath::Abs(Out.Y) < 20000.0;
 		};
 
+		if (Host->IsLayerOn(TEXT("hazards")) && Host->GetHazards().Num() > 0)
+		{
+			// All cells in one drawing call. What is behind a ridge is left out: a wash of colour
+			// showing through a mountain would be read as being on it.
+			const FSlateResourceHandle Handle = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*FCoreStyle::Get().GetBrush("GenericWhiteBox"));
+			if (const FSlateShaderResourceProxy* Proxy = Handle.GetResourceProxy())
+			{
+				const FVector2f Texel = Proxy->StartUV + Proxy->SizeUV * 0.5f;
+				const FSlateRenderTransform& Transform = AllottedGeometry.GetAccumulatedRenderTransform();
+				TArray<FSlateVertex> Vertices;
+				TArray<SlateIndex> Indices;
+				for (const FS8KHazardCell& Cell : Host->GetHazards())
+				{
+					FVector2D At[4];
+					if (!Cell.bOnGround || !Cell.bInSight || !ToLocal(Cell.Corner[0], At[0])
+						|| At[0].X < -100.0 || At[0].Y < -100.0 || At[0].X > LocalSize.X + 100.0 || At[0].Y > LocalSize.Y + 100.0
+						|| !ToLocal(Cell.Corner[1], At[1]) || !ToLocal(Cell.Corner[2], At[2]) || !ToLocal(Cell.Corner[3], At[3]))
+					{
+						continue;
+					}
+					FLinearColor Shade = FMath::Lerp(S8KMapStyle::Hex(242, 201, 76), S8KMapStyle::Hex(255, 80, 60), Cell.Level);
+					Shade.A = 0.25f + 0.25f * Cell.Level;
+					// Not by colour alone: crossed lines for the most serious ground, stripes for the
+					// middle, plain for the least. The lines are whole cells, darkened, on a grid that
+					// widens in powers of two with distance, so they stay apart when cells are tiny.
+					const double CellPx = FMath::Max3(1.0, FVector2D::Distance(At[0], At[1]), FVector2D::Distance(At[0], At[3]));
+					const int32 Period = CellPx >= 4.0 ? 4 : (CellPx >= 2.0 ? 8 : 16);
+					const int32 CellX = FMath::FloorToInt32(Cell.Km.X / Host->GetHazardCellKm() + 0.25);
+					const int32 CellY = FMath::FloorToInt32(Cell.Km.Y / Host->GetHazardCellKm() + 0.25);
+					const bool bRising = (CellX - CellY) % Period == 0;
+					const bool bFalling = (CellX + CellY) % Period == 0;
+					if ((Cell.Level >= 0.5f && bRising) || (Cell.Level >= 0.8f && bFalling))
+					{
+						Shade = S8KMapStyle::Ink(0.6f);
+					}
+					const FColor Packed = Shade.ToFColor(false);
+					const SlateIndex First = (SlateIndex)Vertices.Num();
+					for (int32 c = 0; c < 4; ++c)
+					{
+						Vertices.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Transform, FVector2f(At[c]), Texel, Packed, FColor(0, 0, 0, 0)));
+					}
+					for (const int32 Offset : { 0, 1, 2, 0, 2, 3 })
+					{
+						Indices.Add(First + (SlateIndex)Offset);
+					}
+				}
+				if (Indices.Num() > 0)
+				{
+					FSlateDrawElement::MakeCustomVerts(OutDrawElements, HazardLayer, Handle, Vertices, Indices, nullptr, 0, 0);
+				}
+			}
+		}
+
 		if (Host->IsLayerOn(TEXT("route")))
 		{
 			// In runs of equal visibility: solid with a dark edge in sight, dashed and faint behind a ridge.
@@ -232,11 +290,23 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 				}
 				const int32 Behind = Point.bInSight ? 0 : 1;
 				const float Alpha = Point.bInSight ? 1.0f : S8KMapStyle::BehindAlpha;
+				if (Point.bMarker)
+				{
+					// People stand on a short stem above their spot, so that someone at a camp does
+					// not hide its square or share its label.
+					const FVector2D Foot = At;
+					At.Y -= S8KMapStyle::StemHeight;
+					TArray<FVector2f> Stem;
+					Stem.Add(FVector2f(Foot));
+					Stem.Add(FVector2f(At));
+					DrawStroke(MarkLayer, Stem, S8KMapStyle::Ink(0.8f * Alpha), 4.0f);
+					DrawStroke(PersonLayer, Stem, S8KMapStyle::People(Alpha), 2.0f);
+				}
 				const bool bHollow = Point.bMarker ? Point.bEstimated : Point.bDerived;
 				const double MarkPx = Point.bSelected ? S8KMapStyle::SelectedSize : S8KMapStyle::MarkSize;
 				const FLinearColor Fill = bHollow ? S8KMapStyle::Ink(0.7f * Alpha)
 					: (Point.bMarker ? S8KMapStyle::People(Alpha) : S8KMapStyle::Amber(Alpha));
-				DrawBox(MarkLayer, At - FVector2D(MarkPx * 0.5, MarkPx * 0.5), FVector2D(MarkPx, MarkPx),
+				DrawBox(Point.bMarker ? PersonLayer : MarkLayer, At - FVector2D(MarkPx * 0.5, MarkPx * 0.5), FVector2D(MarkPx, MarkPx),
 					Point.bMarker ? &PersonMark[Behind] : &CampMark[Behind], Fill);
 				Labels.Add(FLabel{ &Point, At, Point.bSummit ? 0 : (Point.bSelected ? 1 : 2), FVector::Dist(Eye, Point.World) });
 			}
