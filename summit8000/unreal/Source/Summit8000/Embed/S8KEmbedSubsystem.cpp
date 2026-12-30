@@ -141,6 +141,14 @@ void US8KEmbedSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		FConsoleCommandDelegate::CreateUObject(this, &US8KEmbedSubsystem::OpenPanels)));
 	ConsoleCommands.Add(Console.RegisterConsoleCommand(TEXT("s8k.Embed.Close"), TEXT("Remove the web tool panels."),
 		FConsoleCommandDelegate::CreateUObject(this, &US8KEmbedSubsystem::ClosePanels)));
+	ConsoleCommands.Add(Console.RegisterConsoleCommand(TEXT("s8k.Embed.Cloud"), TEXT("clear, wisps, collar, sea or closed-in, then an amount from 0 to 1."),
+		FConsoleCommandWithArgsDelegate::CreateWeakLambda(this, [this](const TArray<FString>& Words)
+		{
+			if (Words.Num() > 0 && SetNamedCloud(Words[0].ToLower(), Words.Num() > 1 ? FCString::Atod(*Words[1]) : 0.5))
+			{
+				bOwnCloud = true;
+			}
+		})));
 	ConsoleCommands.Add(Console.RegisterConsoleCommand(TEXT("s8k.Embed.Reload"), TEXT("Reload the web tool panels."),
 		FConsoleCommandDelegate::CreateUObject(this, &US8KEmbedSubsystem::ReloadPanels)));
 
@@ -410,6 +418,36 @@ void US8KEmbedSubsystem::LoadPeaks()
 		}
 	}
 	UE_LOG(LogS8KEmbed, Display, TEXT("Read %d peaks from %s"), Peaks.Num(), *File);
+
+	Credits.Reset();
+	SnowDates.Empty();
+	const FString CreditFile = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("embed-credits.json")));
+	TSharedPtr<FJsonObject> CreditObject;
+	if (!FFileHelper::LoadFileToString(Text, *CreditFile)
+		|| !FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(Text), CreditObject) || !CreditObject.IsValid())
+	{
+		UE_LOG(LogS8KEmbed, Error, TEXT("Could not read %s: the terrain credits are missing from the screen."), *CreditFile);
+		return;
+	}
+	if (CreditObject->HasTypedField<EJson::Array>(TEXT("always")))
+	{
+		for (const TSharedPtr<FJsonValue>& Line : CreditObject->GetArrayField(TEXT("always")))
+		{
+			Credits.Add(Line->AsString());
+		}
+	}
+	if (CreditObject->HasTypedField<EJson::Object>(TEXT("snow")))
+	{
+		const TSharedPtr<FJsonObject> Snow = CreditObject->GetObjectField(TEXT("snow"));
+		for (const S8KEmbedMath::FPeak& Peak : Peaks)
+		{
+			const FString Date = S8KEmbedPrivate::ReadText(Snow, *S8KEmbedMath::LevelName(Peak.Id));
+			if (!Date.IsEmpty())
+			{
+				SnowDates.Add(S8KEmbedMath::LevelName(Peak.Id), Date);
+			}
+		}
+	}
 }
 
 const S8KEmbedMath::FPeak* US8KEmbedSubsystem::FindPeak(const FString& Id) const
@@ -544,6 +582,7 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 		DrapeAll();
 		NextDrapeAt = Now + 1.0;
 	}
+	UpdateCloud(DeltaSeconds);
 	UpdateSight();
 	UpdatePick(Now);
 	UpdateCamera(Now);
@@ -573,11 +612,15 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 		}
 	}
 	NoticeUntil = 0.0;   // "Opening ..." has served its purpose
-	for (TActorIterator<AS8KSkyController> It(World); It; ++It)
+	if (const AS8KSkyController* Sky = FindSky())
 	{
-		LevelCloudBaseKm = It->CloudBaseKm;
-		LevelCloudDepthKm = It->CloudDepthKm;
-		break;
+		LevelCloud = ReadCloud(Sky);
+		CloudShown = LevelCloud;
+		CloudGoal = LevelCloud;
+		if (bOwnCloud)
+		{
+			ReadCloudLook(LastCloudLook);   // heights follow the summit, so work them out for this peak
+		}
 	}
 	// A route overlay saved in the level would be drawn as well as the panel's. Going through the
 	// fly camera keeps its R and T keys in step. Its help card would sit under the panels.
@@ -668,9 +711,13 @@ void US8KEmbedSubsystem::OnStateChanged(const TArray<FString>& Keys)
 		{
 			ApplySun();
 		}
-		else if (Key == TEXT("weatherScenario") && PendingLevel.IsEmpty())
+		else if (Key == TEXT("weatherScenario"))
 		{
-			ApplyWeather();
+			bOwnCloud = false;   // choosing a scenario takes the cloud back from the cloud controls
+			if (PendingLevel.IsEmpty())
+			{
+				ApplyWeather();
+			}
 		}
 	}
 }
@@ -736,6 +783,10 @@ void US8KEmbedSubsystem::OnScene(const FString& Type, const TSharedPtr<FJsonObje
 		// Not drawn in this version; the caption says so.
 		HazardCellCount = Payload->HasTypedField<EJson::Array>(TEXT("cells")) ? Payload->GetArrayField(TEXT("cells")).Num() : 0;
 	}
+	else if (Type == TEXT("cloudLook"))
+	{
+		ReadCloudLook(Payload);
+	}
 	else if (Type == TEXT("viewportRect"))
 	{
 		ReadViewportRect(Payload);
@@ -755,6 +806,7 @@ void US8KEmbedSubsystem::ClearScene()
 	bRouteKnown = false;
 	NotPlacedCount = 0;
 	CampsNotPlaced = 0;
+	UnverifiedCount = 0;
 	bLineNotPlaced = false;
 	bSampleKnown = false;
 	bSampleMarkers = false;
@@ -774,6 +826,7 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 	bRouteKnown = Payload->HasTypedField<EJson::String>(TEXT("routeId"));
 	NotPlacedCount = 0;
 	CampsNotPlaced = 0;
+	UnverifiedCount = 0;
 	bLineNotPlaced = false;
 	RouteBasis = ReadText(Payload, TEXT("basis"));
 	const bool bDrawAll = CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0;
@@ -810,7 +863,7 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 			}
 			else if (!IsTrue(Object, TEXT("positionVerified")))
 			{
-				Point.Label += TEXT(" (unverified)");
+				++UnverifiedCount;   // said once, in the notes
 			}
 			Waypoints.Add(Point);
 		}
@@ -884,8 +937,7 @@ void US8KEmbedSubsystem::ReadMarkers(const TSharedPtr<FJsonObject>& Payload)
 		// Measured only when the page says so.
 		Point.bEstimated = !(Object->HasTypedField<EJson::Boolean>(TEXT("estimated")) && !Object->GetBoolField(TEXT("estimated")));
 		Point.bSelected = IsTrue(Object, TEXT("selected"));
-		Point.Label = ReadText(Object, TEXT("label")) + TEXT(", ") + Metres(AltM)
-			+ (Point.bEstimated ? TEXT(" (estimated)") : TEXT(" (fix)"));
+		Point.Label = ReadText(Object, TEXT("label")) + TEXT(", ") + Metres(AltM);   // hollow or filled says the rest
 		bSampleKnown = bSampleKnown || Object->HasTypedField<EJson::Boolean>(TEXT("sample"));
 		bSampleMarkers = bSampleMarkers || IsTrue(Object, TEXT("sample"));
 		Markers.Add(Point);
@@ -938,11 +990,20 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 		Out.Add(FString::Printf(TEXT("%d camps %s: position unconfirmed"), CampsNotPlaced,
 			CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0 ? TEXT("drawn for testing only") : TEXT("not shown")));
 	}
+	if (UnverifiedCount > 0)
+	{
+		Out.Add(TEXT("Camp positions are approximate and unverified. Hollow camp: position worked out, not sourced"));
+	}
 	if (HazardCellCount > 0 && IsLayerOn(TEXT("hazards")))
 	{
 		Out.Add(FString::Printf(TEXT("%d hazard cells received, not drawn in this version"), HazardCellCount));
 	}
 	Out.Add(TEXT("Cloud and weather look are illustrative, not a forecast"));
+	if (const FString* Date = SnowDates.Find(CurrentLevel))
+	{
+		Out.Add(FString::Printf(TEXT("Snow as on %s: contains modified Copernicus Sentinel data %s"), **Date, *Date->Right(4)));
+	}
+	Out.Append(Credits);
 	return Out;
 }
 
@@ -988,43 +1049,161 @@ void US8KEmbedSubsystem::ApplySun()
 void US8KEmbedSubsystem::ApplyWeather()
 {
 	// Illustrative looks for the four named scenarios, not a forecast.
+	if (bOwnCloud)
+	{
+		return;
+	}
 	const FString Scenario = StateText(TEXT("weatherScenario"));
-	float Cloud = 0.0f;
-	float Haze = 0.0f;
-	float BaseKm = LevelCloudBaseKm;
-	float DepthKm = LevelCloudDepthKm;
 	if (Scenario == TEXT("clear"))
 	{
-		Cloud = 0.0f; Haze = 0.05f;
+		SetNamedCloud(TEXT("clear"));
 	}
 	else if (Scenario == TEXT("valley-cloud"))
 	{
-		Cloud = 0.85f; Haze = 0.3f;
+		SetNamedCloud(TEXT("sea"));
 	}
 	else if (Scenario == TEXT("jet-wind"))
 	{
-		Cloud = 0.2f; Haze = 0.1f;
+		SetNamedCloud(TEXT("wisps"));
 	}
 	else if (Scenario == TEXT("storm"))
 	{
-		Cloud = 1.0f; Haze = 1.0f;
-		BaseKm += 1.4f; DepthKm = 3.5f;   // cloud up round the high ground, not only in the valleys
+		SetNamedCloud(TEXT("closed-in"), 0.7);
 	}
-	else
-	{
-		return;   // none chosen: leave the level as it was built
-	}
+	// None chosen: leave the level as it was built.
+}
+
+AS8KSkyController* US8KEmbedSubsystem::FindSky() const
+{
 	if (UWorld* World = LastWorld.Get())
 	{
 		for (TActorIterator<AS8KSkyController> It(World); It; ++It)
 		{
-			It->CloudBaseKm = BaseKm;
-			It->CloudDepthKm = DepthKm;
-			It->SetWeather(Cloud, Haze);
-			UE_LOG(LogS8KEmbed, Display, TEXT("Weather look %s: CloudAmount %.2f, Haze %.2f, CloudBaseKm %.1f, CloudDepthKm %.1f"),
-				*Scenario, Cloud, Haze, BaseKm, DepthKm);
+			return *It;
+		}
+	}
+	return nullptr;
+}
+
+US8KEmbedSubsystem::FCloud US8KEmbedSubsystem::ReadCloud(const AS8KSkyController* Sky)
+{
+	FCloud Cloud;
+	Cloud.Amount = Sky->CloudAmount;
+	Cloud.BaseKm = Sky->CloudBaseKm;
+	Cloud.DepthKm = Sky->CloudDepthKm;
+	Cloud.Collar = Sky->CloudCollar;
+	Cloud.RadiusKm = Sky->CollarRadiusKm;
+	Cloud.Haze = Sky->Haze;
+	return Cloud;
+}
+
+void US8KEmbedSubsystem::WriteCloud(AS8KSkyController* Sky, const FCloud& Cloud)
+{
+	Sky->CloudAmount = (float)Cloud.Amount;
+	Sky->CloudBaseKm = (float)Cloud.BaseKm;
+	Sky->CloudDepthKm = (float)Cloud.DepthKm;
+	Sky->CloudCollar = (float)Cloud.Collar;
+	Sky->CollarRadiusKm = (float)Cloud.RadiusKm;
+	Sky->Haze = (float)Cloud.Haze;
+	Sky->Apply();
+}
+
+bool US8KEmbedSubsystem::SetNamedCloud(const FString& Look, double Amount)
+{
+	// Names in messages, names in the sky controller, and the haze that goes with each.
+	struct FNamed { const TCHAR* Message; const TCHAR* Controller; double Haze; };
+	static const FNamed Named[] = {
+		{ TEXT("clear"), TEXT("Clear"), 0.05 }, { TEXT("wisps"), TEXT("Wisps"), 0.1 }, { TEXT("collar"), TEXT("Collar"), 0.1 },
+		{ TEXT("sea"), TEXT("Sea"), 0.3 }, { TEXT("closed-in"), TEXT("ClosedIn"), 1.0 } };
+	AS8KSkyController* Sky = FindSky();
+	for (const FNamed& Entry : Named)
+	{
+		if (Sky && Look == Entry.Message)
+		{
+			// The controller knows the heights for this peak. Ask it, then put back what is showing
+			// so that UpdateCloud can ease from one to the other.
+			const double Level = FMath::Clamp(Amount, 0.0, 1.0);
+			if (!Sky->SetCloudLook(FName(Entry.Controller), (float)Level))
+			{
+				break;
+			}
+			CloudGoal = ReadCloud(Sky);
+			CloudGoal.Haze = Entry.Haze;
+			if (Level < 0.2)
+			{
+				CloudGoal.Amount *= Level / 0.2;   // the look's own least is still some cloud; 0 should be none
+			}
+			WriteCloud(Sky, CloudShown);
+			UE_LOG(LogS8KEmbed, Display, TEXT("Cloud look %s at %.2f: amount %.2f, base %.2f km, depth %.2f km, collar %.1f, haze %.2f"),
+				*Look, Level, CloudGoal.Amount, CloudGoal.BaseKm, CloudGoal.DepthKm, CloudGoal.Collar, CloudGoal.Haze);
+			return true;
+		}
+	}
+	return false;
+}
+
+void US8KEmbedSubsystem::ReadCloudLook(const TSharedPtr<FJsonObject>& Payload)
+{
+	using namespace S8KEmbedPrivate;
+	LastCloudLook = Payload;
+	const FString Look = ReadText(Payload, TEXT("look"));
+	double Amount = 0.5;
+	double BaseM = 0.0;
+	double DepthM = 0.0;
+	const bool bAmount = ReadNumber(Payload, TEXT("amount"), Amount);
+	const bool bBase = ReadNumber(Payload, TEXT("baseM"), BaseM);
+	const bool bDepth = ReadNumber(Payload, TEXT("depthM"), DepthM);
+	if (Look.IsEmpty() && !bAmount && !bBase && !bDepth)
+	{
+		// An empty message hands the cloud back to the weather scenario, or to the level.
+		bOwnCloud = false;
+		CloudGoal = LevelCloud;
+		ApplyWeather();
+		return;
+	}
+	bOwnCloud = true;
+	if (!SetNamedCloud(Look, Amount) && bAmount)
+	{
+		CloudGoal.Amount = FMath::Clamp(Amount, 0.0, 1.0);   // no look named: the amount as it is
+	}
+	if (bBase)
+	{
+		CloudGoal.BaseKm = FMath::Clamp(BaseM / 1000.0, 1.0, 12.0);
+	}
+	if (bDepth)
+	{
+		CloudGoal.DepthKm = FMath::Clamp(DepthM / 1000.0, 0.2, 6.0);
+	}
+}
+
+void US8KEmbedSubsystem::UpdateCloud(float DeltaSeconds)
+{
+	AS8KSkyController* Sky = FindSky();
+	if (!Sky)
+	{
+		return;
+	}
+	// Most of the way in two seconds, however fast the frames come.
+	const double Share = 1.0 - FMath::Exp(-(double)DeltaSeconds / 0.8);
+	bool bMoving = false;
+	auto Ease = [&](double& Shown, double Goal)
+	{
+		if (Shown == Goal)
+		{
 			return;
 		}
+		bMoving = true;
+		Shown = FMath::Abs(Goal - Shown) < 0.002 ? Goal : Shown + (Goal - Shown) * Share;
+	};
+	Ease(CloudShown.Amount, CloudGoal.Amount);
+	Ease(CloudShown.BaseKm, CloudGoal.BaseKm);
+	Ease(CloudShown.DepthKm, CloudGoal.DepthKm);
+	Ease(CloudShown.Collar, CloudGoal.Collar);
+	Ease(CloudShown.RadiusKm, CloudGoal.RadiusKm);
+	Ease(CloudShown.Haze, CloudGoal.Haze);
+	if (bMoving)
+	{
+		WriteCloud(Sky, CloudShown);
 	}
 }
 
@@ -1445,13 +1624,14 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 			Report(TEXT("choosing K2 in the panel opens its level, and the panels reconnect"), bDone);
 			TestLook = -2;
 			TestBegan = Now;
+			bOwnCloud = SetNamedCloud(TEXT("collar"));   // the K2 photograph this look is taken from
 			return;
 		}
 		if (TestLook == -2)
 		{
-			if (Now - TestBegan > 6.0)
+			if (Now - TestBegan > 8.0)
 			{
-				SaveWindow(TEXT("k2"));
+				SaveWindow(TEXT("k2-collar"));
 				TestLook = -3;
 				TestBegan = Now;
 			}
@@ -1542,19 +1722,18 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 	}
 	case 7:
 	{
-		// A picture of each weather look, with the markers and notes, for the creative director.
-		static const TCHAR* Looks[] = { TEXT("valley-cloud"), TEXT("jet-wind"), TEXT("storm"), TEXT("clear") };
+		// A picture of each cloud look, with the markers and notes, for the creative director.
+		static const TCHAR* Looks[] = { TEXT("wisps"), TEXT("collar"), TEXT("sea"), TEXT("closed-in"), TEXT("clear") };
 		if (TestFrames == 0)
 		{
-			Protocol.SetLocalState(TEXT("weatherScenario"), MakeShared<FJsonValueString>(Looks[TestLook]), true);
-			ApplyWeather();
+			bOwnCloud = SetNamedCloud(Looks[TestLook]);
 			TestFrames = 1;
 			TestBegan = Now;
 			return;
 		}
 		if (TestFrames == 1)
 		{
-			if (Now - TestBegan > 6.0)
+			if (Now - TestBegan > 8.0)
 			{
 				SaveWindow(Looks[TestLook]);
 				TestFrames = 2;
@@ -1567,7 +1746,7 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 			return;   // the picture is taken when the frame is drawn, so keep this look a little longer
 		}
 		TestFrames = 0;
-		if (++TestLook < 4)
+		if (++TestLook < 5)
 		{
 			return;
 		}
@@ -1617,7 +1796,7 @@ void US8KEmbedSubsystem::OpenGlassTest()
 			Stack->AddSlot()[Cell];
 			if (bBlur)
 			{
-				Stack->AddSlot()[SNew(SBackgroundBlur).BlurStrength(20.0f)];
+				Stack->AddSlot()[SNew(SBackgroundBlur).BlurStrength(20.0f).CornerRadius(FVector4(18.0, 18.0, 18.0, 18.0))];
 			}
 			Line->AddSlot().FillWidth(20.0f)[Stack];
 			Line->AddSlot().FillWidth(i < 3 ? 3.0f : 6.0f);

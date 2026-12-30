@@ -1,0 +1,21 @@
+{
+  "about": "Credits shown in the combined app. Snow dates are from the per-peak table in NOTES.md; keep them in step when a level is rebuilt from another scene.",
+  "always": [
+    "Terrain: NASA High Mountain Asia 8 m DEM (Shean 2017, doi:10.5067/KXOVQ9L172S2); Copernicus DEM in the gaps and far ground"
+  ],
+  "snow": {
+    "Everest": "2 March 2025",
+    "K2": "5 July 2025",
+    "Kangchenjunga": "3 May 2024",
+    "Makalu": "26 April 2024",
+    "ChoOyu": "21 April 2025",
+    "Dhaulagiri": "29 April 2024",
+    "Manaslu": "25 March 2025",
+    "NangaParbat": "5 July 2025",
+    "AnnapurnaI": "29 April 2024",
+    "GasherbrumI": "5 July 2025",
+    "BroadPeak": "5 July 2025",
+    "GasherbrumIi": "5 July 2025",
+    "Shishapangma": "26 April 2024"
+  }
+}
