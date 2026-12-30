@@ -134,11 +134,14 @@ def shots():
     upper = (sx, sy, top - 900.0)
     b = math.radians(hero[0])
     far = (sx - 10.0 * math.sin(b), sy - 10.0 * math.cos(b), top - 3600.0)          # beyond the summit, lower: looks slightly down
+    extra = []
+    if c.PEAK == "k2":            # the proving view: up the Godwin-Austen Glacier from near Concordia
+        extra = [("K2_photo", (0.8, -15.2, height_m(0.8, -15.2) + 14.0), (0.1, -1.0, 6650.0), 60.0)]
     return [
         (c.PASCAL + "_wide", (sx + 17.0 * math.sin(b), sy + 17.0 * math.cos(b), top + 900.0), far, 30.0),
         (c.PASCAL + "_hero", _place(hero[0], hero[1], hero[2], upper), upper, hero[3]),
         (c.PASCAL + "_second", _place(second[0], second[1], second[2], upper), upper, second[3]),
-    ]
+    ] + extra
 
 
 def route_view():

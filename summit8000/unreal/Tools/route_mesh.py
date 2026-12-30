@@ -34,7 +34,7 @@ meta = json.load(open(os.path.join(HERE, "..", "..", "terrain", "unreal", PEAK +
 LAT0, LON0, HALF = meta["lat0"], meta["lon0"], meta["extentKm"] / 2.0
 H = np.fromfile(os.path.join(GEN, PEAK + "_4033.f32"), dtype="<f4").reshape(N, N)
 CELL = 2.0 * HALF / (N - 1)
-TUBE_R, LIFT = 5.0, 9.0           # metres: line radius and height above the ground
+TUBE_R, LIFT = 11.0, 16.0           # metres: line radius and height above the ground
 MARK_R, MARK_UP = 42.0, 95.0       # marker size and height of its centre above the ground
 TOL_M = 150.0                      # a waypoint is drawn only if the terrain at its position is within this of its listed altitude
 
