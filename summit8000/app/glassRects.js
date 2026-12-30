@@ -10,7 +10,7 @@ const SHELLS = '.glass';
 // unless it hangs outside it (a menu above the tab bar, the strip above the sheet).
 const PLATES = '.glass-plate, .glass-chip, .topbar__select.is-open, .topbar__more.is-open, .strip > summary, .strip[open] > .strip__panel, .credits, dialog[open], [role="dialog"], .v3d__controls, .v3d__side > *';
 const CONTROLS = 'button, a[href], input, select, textarea, summary, label, [tabindex]:not([tabindex="-1"])';
-const NOTES = Object.freeze({ edge: 24, height: 100, widths: [900, 620, 360] }); // what the host's notes ask for
+const NOTES = Object.freeze({ edge: 24, height: 120, widths: [900, 620, 360] }); // what the host's notes ask for
 const INTERVAL_MS = 120; // under ten a second
 const POLL_MS = 300;     // catches a move that changes no attribute, such as the end of a slide
 

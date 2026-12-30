@@ -40,7 +40,11 @@ const VIEWS = [
   { id: 'replay', title: 'Replay', file: './views/replay.js', page: true },
   // No pill in the bar: reached from Sources, from the small link beside the clock and, on a phone, from More.
   { id: 'references', title: 'References', file: './views/references.js', page: true, immersive: true, small: true },
+  // The opening view: the globe. It is reached from the brand, the peak list and "More", not by a
+  // tab of its own, needs no route, and is not part of a 3D host's layouts.
+  { id: 'peaks', title: 'Peaks', file: './views/peaks.js', immersive: true, start: true },
 ];
+const LIVE = VIEWS[0];
 
 // How the page is embedded (query string): standalone, one docked panel, or the overlay.
 const embed = readEmbedMode(window.location.search);
@@ -49,6 +53,8 @@ document.documentElement.dataset.embed = embed.mode;
 if (embed.panel) document.documentElement.dataset.panel = embed.panel;
 // A docked panel is one cut of the Live screen; the top panel is the top bar alone.
 const panelPart = embed.mode === 'panel' ? PANEL_PARTS[embed.panel].part : null;
+
+const START = embed.embedded ? LIVE : VIEWS.find((v) => v.start);
 
 initLayout(embed.mode);
 const reader = initReader(embed.mode);
@@ -101,14 +107,15 @@ const loadTerrain = (peakId) => terrainLoader.load(peakId);
 // An embedded page draws no terrain, so it loads none, with one exception: the Hazards view's
 // figures are computed from the elevation model. (The scene publisher asks separately, and
 // only while the Hazards layer is on.)
-const viewNeedsTerrain = (def) => !embed.embedded || def?.id === 'hazards';
+// The opening globe needs none either: a peak's terrain is loaded when one is opened.
+const viewNeedsTerrain = (def) => (embed.embedded ? def?.id === 'hazards' : !def?.start);
 
 // ---------- views ----------
 
 function viewFromHash() {
-  if (panelPart) return panelPart === 'topbar' ? null : VIEWS[0];
+  if (panelPart) return panelPart === 'topbar' ? null : LIVE;
   const id = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
-  return VIEWS.find((v) => v.id === id) ?? null;
+  return VIEWS.find((v) => v.id === id && !(v.start && embed.embedded)) ?? null;
 }
 
 function unmountActive() {
@@ -142,12 +149,28 @@ async function ensureTerrainViewFactory() {
     terrainViewFactory = (await import('./terrainView.js')).createTerrainView;
   }
 }
-const ctx = { store, core, embed, createTerrainView: (container, opts) => terrainViewFactory(container, opts) };
+const ctx = {
+  store, core, embed, createTerrainView: (container, opts) => terrainViewFactory(container, opts),
+  loadTerrain: (peakId) => ready.then(() => loadTerrain(peakId)),
+  openRoute: (routeId) => openRoute(routeId),
+};
+
+/** Opens a route in the Live view. The view on screen stays until the terrain is there. */
+async function openRoute(routeId) {
+  const token = navToken;
+  await ready;
+  if (!dataset?.routes[routeId]) throw new RangeError(`unknown route "${routeId}"`);
+  await loadTerrain(dataset.routes[routeId].peakId);
+  if (token !== navToken) return; // the user has gone elsewhere meanwhile
+  history.pushState(null, '', `#/${LIVE.id}`);
+  try { await selectRoute(routeId); } catch (err) { reportFatal(err); }
+}
 
 async function showView(def, { focus = false } = {}) {
   const token = ++navToken;
   unmountActive();
   viewEl.dataset.view = def.id;
+  document.documentElement.dataset.view = def.id;
   document.documentElement.dataset.immersive = String(def.immersive === true && !panelPart);
   closeMenus();
   updateStatus();
@@ -158,9 +181,11 @@ async function showView(def, { focus = false } = {}) {
   document.title = `${def.title} \u00b7 Summit 8000`;
   let module = null;
   try {
-    await ensureTerrainViewFactory();
+    if (!def.start) await ensureTerrainViewFactory();
     const st = store.get();
-    if (embed.embedded && viewNeedsTerrain(def) && !st.terrain && st.peak) {
+    if (viewNeedsTerrain(def) && !st.terrain && st.peak) {
+      // Coming from the globe, or from a view of an embedded page that needs no terrain.
+      if (!embed.embedded && terrainIndex?.peaks[st.peak.id]) fill(viewEl, el('p', { class: 'view__loading', role: 'status' }, `Loading the terrain of ${st.peak.name}\u2026`));
       const loaded = await loadTerrain(st.peak.id);
       if (token !== navToken) return;
       if (loaded && store.get().peak === st.peak) store.set({ terrain: loaded });
@@ -172,6 +197,7 @@ async function showView(def, { focus = false } = {}) {
     return;
   }
   if (token !== navToken) return;
+  clear(viewEl);
   active = { def, module };
   try {
     module.mount(viewEl, ctx);
@@ -186,17 +212,19 @@ async function showView(def, { focus = false } = {}) {
 function onHashChange() {
   if (panelPart) return; // a docked panel shows its own part whatever the hash says
   const def = viewFromHash();
-  if (!def) { location.replace(`#/${VIEWS[0].id}`); return; }
-  if (!store.get().route) return; // data still loading; ready() shows the view
+  if (!def) { location.replace(`#/${START.id}`); return; }
+  if (!store.get().route && !def.start) return; // data still loading; ready() shows the view
   showView(def, { focus: true });
 }
 
 // ---------- top bar ----------
 
+const ALL_PEAKS = 'all-peaks';
 function fillSelectors() {
   const st = store.get();
   const peakSel = $('peak-select'), routeSel = $('route-select');
   if (!peakSel.options.length) {
+    if (!embed.embedded) peakSel.append(el('option', { value: ALL_PEAKS }, 'All peaks on the globe'));
     peakSel.append(...st.peaks.map((p) => el('option', { value: p.id }, `${p.name} \u00b7 ${Math.round(p.elevationM).toLocaleString('en-GB')} m`)));
     peakSel.disabled = false;
     routeSel.disabled = false;
@@ -220,11 +248,13 @@ function closeMenus() { for (const m of menus) m.close(); }
 
 // The tab bar. On a phone it holds four views and "More", which opens the others and the
 // panel style; at every other width all of them are in the bar and "More" is not shown.
-const PHONE_MORE = ['view3d', 'plan', 'history', 'references'];
+const PHONE_MORE = ['peaks', 'view3d', 'plan', 'history', 'references'];
 function buildTabs() {
   const link = (v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: ['topbar__tab glass-tab', v.small && 'topbar__tab--more'] }, icon(v.id), el('span', {}, v.title));
-  const shown = VIEWS.filter((v) => !(v.page && embed.mode === 'panel'));
-  const more = el('div', { class: 'topbar__more', id: 'tabs-more', 'aria-label': 'More' }, shown.filter((v) => PHONE_MORE.includes(v.id)).map(link),
+  const shown = VIEWS.filter((v) => !(v.page && embed.mode === 'panel') && !v.start);
+  // The globe is in "More" on a phone; elsewhere the brand leads to it.
+  const inMore = [...(START.start ? [START] : []), ...shown.filter((v) => PHONE_MORE.includes(v.id))];
+  const more = el('div', { class: 'topbar__more', id: 'tabs-more', 'aria-label': 'More' }, inMore.map(link),
     el('button', { type: 'button', class: 'topbar__morereader', id: 'reader-btn-phone', 'aria-controls': 'reader-pop' }, icon('panels'), 'Panel style'));
   const moreBtn = el('button', { type: 'button', class: 'topbar__tab topbar__morebtn glass-tab', id: 'more-btn', 'aria-controls': 'tabs-more' }, icon('more'), el('span', {}, 'More'));
   const nodes = [];
@@ -316,14 +346,16 @@ async function selectRoute(routeId, opts = {}) {
   if (token !== selectToken) return;
   // Read after the wait: the user may have chosen another tab while the terrain was loading.
   const def = viewFromHash();
-  unmountActive();
+  // The globe does not depend on the route, so it is not taken down for one.
+  const keep = def?.start === true && viewEl.dataset.view === def.id;
+  if (!keep) unmountActive();
   // Log entries, imported fixes, the clock and a loaded forecast stay with their route; the
   // wind threshold stays with the user. Nothing typed is discarded by looking elsewhere.
   const patch = routePatch(store.get(), { route, peak, terrain: terrainObj, buildScenario: () => buildSampleScenario(route, peak) });
   if (typeof opts.now === 'string') patch.now = opts.now;
   store.set({ ...patch, hostPick: null, hazardScene: null, sunFollowsClock: true, ...(opts.extra ?? {}) });
   fillSelectors();
-  if (def) await showView(def);
+  if (def && !keep) await showView(def);
 }
 
 // ---------- bridge ----------
@@ -442,11 +474,16 @@ function startBridge() {
 
 async function init() {
   buildTabs();
+  if (START.start) { const b = $('brand'); b.href = `#/${START.id}`; b.setAttribute('aria-label', 'Summit 8000: all peaks on the globe'); b.title = 'All peaks on the globe'; b.prepend(icon('peaks', 17)); }
+  if (!panelPart && !viewFromHash()) history.replaceState(null, '', `#/${START.id}`);
+  // The globe is shown at once; the routes load behind it.
+  if (viewFromHash()?.start) showView(START);
   window.addEventListener('hashchange', onHashChange);
   store.subscribe((st, prev) => {
     if (st.now !== prev.now || st.sampleData !== prev.sampleData || st.scenario !== prev.scenario) updateStatus();
   });
   $('peak-select').addEventListener('change', (e) => {
+    if (e.target.value === ALL_PEAKS) { e.target.value = store.get().peak.id; closeMenus(); location.hash = `#/${START.id}`; return; }
     const peak = dataset.peaks.find((p) => p.id === e.target.value);
     if (peak) selectRoute(peak.routes[0]).catch(reportFatal);
   });
@@ -457,7 +494,6 @@ async function init() {
   [dataset, terrainIndex] = await Promise.all([loader.loadAll(), loadTerrainIndex()]);
   if (dataset.errors.length) console.warn('Route dataset validation problems:', dataset.errors);
   store.set({ peaks: dataset.peaks, layers: { ...DEFAULT_LAYERS }, terrainPeaks: Object.keys(terrainIndex.peaks) });
-  if (!panelPart && !viewFromHash()) history.replaceState(null, '', `#/${VIEWS[0].id}`);
   const firstPeak = dataset.peaks[0];
   await selectRoute(firstPeak.routes[0]);
   updateStatus();

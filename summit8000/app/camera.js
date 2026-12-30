@@ -159,6 +159,33 @@ export function routeInView(pose, poly, terrain = null, opts = {}) {
   return { waypoints, waypointsInFrame, samples: pts.length, unhidden: unhiddenCount, unhiddenShare: pts.length ? unhiddenCount / pts.length : 0 };
 }
 
+/**
+ * How much of the lower picture (0 to 1) shows where the terrain model stops: its cut side, or the empty ground
+ * beyond it. Rays through the lower part of the picture are followed until they meet the ground;
+ * one that points clearly downwards and meets none has run off the model. Far edges just under
+ * the horizon are not counted: haze hides them.
+ */
+export function showsEdge(terrain, pose, { fovDeg = OPENING.fovDeg, aspect = 1.5, downDeg = 3 } = {}) {
+  if (!terrain) return 0;
+  let off = 0, all = 0;
+  const { f, r, u } = basis(pose.position, pose.target);
+  const tv = Math.tan(fovDeg * DEG / 2), th = tv * aspect, o = pose.position;
+  for (const v of [-1, -0.6, -0.25, 0.1]) for (const h of [-1, -0.5, 0, 0.5, 1]) {
+    const d = [0, 1, 2].map((i) => f[i] + r[i] * h * th + u[i] * v * tv), l = Math.hypot(...d);
+    all += 1;
+    if (Math.asin(d[2] / l) > -downDeg * DEG) continue;
+    let met = false, inside = false;
+    for (let s = 0.2; s < 60; s += Math.max(0.15, s * 0.03)) {
+      const k = s / l, g = terrain.elevationAt(o.xKm + d[0] * k, o.yKm + d[1] * k), z = o.altM + d[2] * k * 1000;
+      if (!isNum(g)) { if (inside || z < 0) break; continue; }
+      if (z <= g) { met = inside || s < 0.5 || z > g - 60; break; } // entering below the surface shows the cut side
+      inside = true;
+    }
+    if (!met) off += 1;
+  }
+  return off / all;
+}
+
 // Smallest distance, with a sideways and an upward shift of the whole camera, at which every
 // point falls inside its limits. One axis: a = offset along the axis, z = depth offset,
 // lo/hi = limits in frame units, k = tan of the half field of view on that axis.
@@ -198,9 +225,11 @@ function fitShifted(hItems, vItems, th, tv) {
  * of the picture nothing lies over: the route is then fitted to that rectangle, and with
  * waypointPad ({ left, right, up, down } in frame units) each waypoint keeps room for its label.
  * Without insets the route is centred and kept inside OPENING.fill of the picture.
+ * sky prefers a level enough view that sky shows above the summit; keepInside prefers one that does
+ * not show where the terrain model ends (showsEdge). legs: the waypoints alone, when poly holds the mapped line too.
  * Without waypoints it looks at the origin (the summit) from the south-west.
  */
-export function openingCamera(poly, terrain = null, { aspect = 1.5, fovDeg = OPENING.fovDeg, insets = null, waypointPad = null } = {}) {
+export function openingCamera(poly, terrain = null, { aspect = 1.5, fovDeg = OPENING.fovDeg, insets = null, waypointPad = null, sky = false, keepInside = false, legs = null } = {}) {
   const pts = routePoints(poly, terrain);
   if (!pts.length) {
     const g = terrain ? terrain.elevationAt(0, 0) : NaN;
@@ -220,7 +249,8 @@ export function openingCamera(poly, terrain = null, { aspect = 1.5, fovDeg = OPE
   const approach = Math.hypot(last.x - first.x, last.y - first.y) > 0.05 ? Math.atan2(last.x - first.x, last.y - first.y) : null;
 
   let best = null;
-  for (const pitchDeg of OPENING.pitchesDeg) {
+  const tries = []; // with sky or keepInside: weighed against each other below
+  for (const pitchDeg of sky || keepInside ? [8, ...OPENING.pitchesDeg.slice(0, 1), 16, ...OPENING.pitchesDeg.slice(1)] : OPENING.pitchesDeg) {
     for (let azDeg = 0; azDeg < 360; azDeg += OPENING.azimuthStepDeg) {
       const az = azDeg * DEG, pitch = pitchDeg * DEG;
       // Unit vector from the target toward the camera.
@@ -265,8 +295,34 @@ export function openingCamera(poly, terrain = null, { aspect = 1.5, fovDeg = OPE
       const share = seen / pts.length;
       const behind = approach === null ? 0 : Math.cos(az - (approach + Math.PI)); // 1 when looking along the approach
       // Mostly what can be seen; then a lower, closer view from the approach side.
-      const score = share * 10 + behind * 0.6 - pitchDeg / 60 - dist / 40 - (terrain && !isNum(g) ? 0.5 : 0);
+      let score = share * 10 + behind * 0.6 - pitchDeg / 60 - dist / 40 - (terrain && !isNum(g) ? 0.5 : 0);
+      if (sky || keepInside) { tries.push({ score, position, aim, share, azDeg, pitchDeg, dist }); continue; }
       if (!best || score > best.score) best = { score, position, aim, share, azDeg, pitchDeg, dist };
+    }
+  }
+  if (tries.length) {
+    const tall = aspect * (lim.h1 - lim.h0) < lim.v1 - lim.v0; // the part to be filled, not the whole picture
+    const nearest = Math.min(...tries.map((c) => c.dist));
+    for (const c of tries) {
+      c.score -= 3 * Math.log2(c.dist / nearest); // no further out than it takes
+      if (approach !== null) c.score += 1.2 * Math.cos(c.azDeg * DEG - (approach + Math.PI)); // from the side the route comes from
+      if (sky) c.score += (tall ? 3.4 : 2.2) * Math.min(1, Math.max(0, (fovDeg / 2 - c.pitchDeg) / 4));
+      {
+        // The route should run up the picture to the summit, in a tall picture above all.
+        const [low, high] = [first, last].map((p) => projectToFrame({ position: c.position, target: c.aim }, { xKm: p.x, yKm: p.y, altM: p.altM }, { fovDeg, aspect }).v);
+        c.score += (tall ? 4 : 3) * Math.max(-1, Math.min(1, (high - low) / (lim.v1 - lim.v0)));
+      }
+    }
+    tries.sort((a, b) => b.score - a.score);
+    // The edge of the terrain and a hidden route cost most. Both are slow to work out, so only where they can change the choice.
+    for (const c of tries) {
+      if (best && c.score <= best.score) break;
+      const edge = showsEdge(terrain, { position: c.position, target: c.aim }, { fovDeg, aspect });
+      const pose = { position: c.position, target: c.aim };
+      const seen = Math.min(c.share, legs ? routeInView(pose, legs, terrain, { aspect, fovDeg, insets }).unhiddenShare : 1);
+      c.score -= 40 * Math.max(0, 0.8 - seen);
+      if (edge) c.score -= (keepInside ? 8 : 4) + 14 * edge;
+      if (!best || c.score > best.score) best = c;
     }
   }
   if (!best) {

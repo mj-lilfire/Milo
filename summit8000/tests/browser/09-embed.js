@@ -176,7 +176,7 @@ run('embedded layouts', async (browser) => {
     // Each peak shown is on a finer file: one grid and one fill mask, fetched once each, by the scene page alone.
     const files = binsOf().map((b) => b.url.replace(/^.*\/terrain\//, '')).sort();
     check('panels: only the scene page loads terrain, the two peaks\u2019 grids and fill masks once each, and nothing more for the layer', binsOf().every((b) => b.from === 'left') && JSON.stringify(files) === JSON.stringify(['hma/everest.bin', 'hma/everest.fill.bin', 'hma/k2.bin', 'hma/k2.fill.bin']), files.join(','));
-    check('panels: the band says what the layer is and what it cannot see', /from slope shape only\. Not an avalanche forecast\. Outline: solid most serious/.test(await panels.bottom.locator('.live__hazard-note').innerText()) && /cannot see/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
+    check('panels: the band says what the layer is and what it cannot see', /from slope shape only\. Not an avalanche forecast\. Colour: type of ground\. Outline: how serious, not how likely\. Outline: solid most serious/.test(await panels.bottom.locator('.live__hazard-note').innerText()) && /cannot see/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
     await panels.bottom.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
     check('panels: switching it off clears the cells at the host', await until(async () => (await model(page)).hazardCells.n === 0));
     check('panels: still no canvas on any page', (await Promise.all(Object.values(panels).map((f) => st(f, () => document.querySelectorAll('canvas').length)))).every((n) => n === 0));
@@ -220,7 +220,7 @@ run('embedded layouts', async (browser) => {
     await app.evaluate(() => { location.hash = '#/view3d'; });
     await app.waitForFunction(() => document.getElementById('view').dataset.view === 'view3d' && document.querySelector('#view .v3d'));
     await settle(page, 500);
-    check('overlay / 3D view: the host\u2019s credit corner is clear: no note of ours, and Sources is a plate at the right', await app.locator('.tv__hole-note').isHidden() && await st(app, () => { const r = document.querySelector('.credits').getBoundingClientRect(); return getComputedStyle(document.querySelector('.credits')).position === 'fixed' && r.left > innerWidth / 2 && ![...document.querySelectorAll('.v3d__controls, .v3d__side > *')].some((e) => { const b = e.getBoundingClientRect(); return b.left < 900 && b.bottom > innerHeight - 100; }); }));
+    check('overlay / 3D view: the host\u2019s credit corner is clear: no note of ours, and Sources is a plate at the right', await app.locator('.tv__hole-note').isHidden() && await st(app, () => { const r = document.querySelector('.credits').getBoundingClientRect(); return getComputedStyle(document.querySelector('.credits')).position === 'fixed' && r.left > innerWidth / 2 && ![...document.querySelectorAll('.v3d__controls, .v3d__side > *')].some((e) => { const b = e.getBoundingClientRect(); return b.left < 900 && b.bottom > innerHeight - 120; }); }));
     check('overlay / 3D view: mounts without a canvas and says the host draws the terrain', await st(app, () => document.querySelectorAll('canvas').length) === 0 && /The 3D host draws the terrain/.test(await app.locator('#view .v3d__note').innerText()));
     const vr2 = (await until(async () => { const m = await model(page); return m.viewportRect.visible && m.viewportRect.y > 40 && m.viewportRect.height < hole.height ? m : null; }))?.viewportRect;
     check('overlay / 3D view: the hole is now the view under the bar and viewportRect follows', vr2 && vr2.visible && vr2.height > 600, JSON.stringify(vr2));
@@ -440,6 +440,7 @@ run('embedded layouts', async (browser) => {
     await page.evaluate(() => window.__summit.ready);
     await page.waitForFunction(() => document.querySelector('#view canvas.tv__canvas'));
     await settle(page, 900);
+    await page.waitForFunction(() => window.__summit.store.get().terrain); // a busy machine may need longer than a fixed pause
     const info = await page.evaluate(() => ({
       embed: document.documentElement.dataset.embed, mode: window.__summit.embed.mode, bridge: window.__summit.bridge,
       canvases: document.querySelectorAll('canvas.tv__canvas').length, hole: document.querySelectorAll('[data-viewport-hole]').length,

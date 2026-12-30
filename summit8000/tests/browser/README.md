@@ -38,6 +38,12 @@ panel setting, the bottom sheet, and that nothing for hazards, windows or camps 
 in `lib.js` reads folded text too, and `memberRow`, `liveTab`, `openWind` and `hazardTable` open
 what a check needs in view.
 
+`15-peaks.js` checks the opening globe (list, search, keyboard, labels that never overlap, the
+flight and its skips, reduced motion, no WebGL, 500 made-up mountains, contrast) and the framing of
+the Live and Hazards maps. `GLOBE_SHOTS=<folder>` writes the owner's pictures at double size. The
+measuring helpers it shares with `14-glass.js` are in `glass-measure.js`. The start view is the
+globe: a script that needs another view boots it by its hash (`boot(page, 'live')`).
+
 Scripts `08-terrain-all-peaks.js` (every peak's terrain and opening camera) and `09-embed.js`
 (the app inside `app/embed/mock-host.html`, docked panels and overlay, and the standalone page
 unchanged) run with the rest. `09-embed.js` also writes `mock-host-panels.png` and

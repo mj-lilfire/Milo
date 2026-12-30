@@ -13,8 +13,13 @@ const waypointsOnScreen = (page) => page.evaluate(() => {
     const name = e.querySelector('.tv-wp__name')?.textContent ?? '?';
     const r = e.getBoundingClientRect();
     if (e.hidden || r.width === 0 || r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1) { cut.push(name); continue; }
-    const top = document.elementFromPoint(r.left + 22, r.top + r.height / 2);
-    if (!top || !tv.contains(top) || top.closest('.tv__caption, .tv__hud, .tv__wind')) covered.push(`${name} (under ${top ? top.className || top.tagName : 'nothing'})`);
+    // The dot and, where it is shown, the middle of its words: a label may stand left of, above or below its dot.
+    for (const part of [e.querySelector('.tv-wp__dot'), e.querySelector('.tv-wp__text')]) {
+      const q = part.getBoundingClientRect();
+      if (!q.width) continue;
+      const top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+      if (!top || !tv.contains(top) || top.closest('.tv__caption, .tv__hud, .tv__wind')) { covered.push(`${name} (under ${top ? top.className || top.tagName : 'nothing'})`); break; }
+    }
   }
   return { n: els.length, cut, covered };
 });

@@ -129,6 +129,7 @@ void FS8KEmbedProtocol::PostHello()
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("glassRects")));
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("glassBlur")));
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("cloudLook")));
+	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("hazardClass")));
 	Hello->SetArrayField(TEXT("capabilities"), Capabilities);
 	Hello->SetNumberField(TEXT("protocol"), 1);
 	Hello->SetBoolField(TEXT("reply"), true);

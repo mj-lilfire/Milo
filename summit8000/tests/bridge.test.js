@@ -154,6 +154,8 @@ test('every message type in the protocol has a payload validator', () => {
   assert.equal(sanitizePayload('pick', { positionKm: [1, 'x'], altM: 1 }).ok, false);
   assert.equal(sanitizePayload('route', { routeId: 'r', polyline: [[0, 0]], waypoints: [] }).ok, false);
   assert.equal(sanitizePayload('hazardCells', { cellSizeKm: 0.03, cells: [[0, 0, 7000, 2]] }).ok, false);
+  assert.deepEqual(sanitizePayload('hazardCells', { cellSizeKm: 0.03, cells: [[0, 0, 7000, 1, 'lee']] }).payload.cells, [[0, 0, 7000, 1, 'lee']]);
+  assert.equal(sanitizePayload('hazardCells', { cellSizeKm: 0.03, cells: [[0, 0, 7000, 1, 'other']] }).ok, false, 'an unknown class is refused');
 });
 
 test('glassRects: bounded, refused whole when an entry is bad, radius held to half the shorter side', () => {
@@ -1192,12 +1194,12 @@ test('seq: even when walked to the ceiling step by step, nothing is sent that a 
 });
 
 test('hazardCells: a full grid of LIMITS.hazardCells cells fits in one message and reaches the host', () => {
-  assert.equal(LIMITS.hazardCells, 30000);
+  assert.equal(LIMITS.hazardCells, 24000);
   // The longest text a cell can have for positions within 1,000 km of the summit, given unrounded.
-  const cells = Array.from({ length: LIMITS.hazardCells }, () => [-999.99949, -999.99949, 8848.86, 0.994]);
+  const cells = Array.from({ length: LIMITS.hazardCells }, () => [-999.99949, -999.99949, 8848.86, 0.994, 'avalanche']);
   const clean = sanitizePayload('hazardCells', { kind: 'avalanche', cellSizeKm: 0.03, basis: 'x'.repeat(300), cells });
   assert.equal(clean.ok, true);
-  assert.deepEqual(clean.payload.cells[0], [-999.999, -999.999, 8849, 0.99], 'cells are rounded to 1 m, 1 m and 0.01');
+  assert.deepEqual(clean.payload.cells[0], [-999.999, -999.999, 8849, 0.99, 'avalanche'], 'cells are rounded to 1 m, 1 m and 0.01');
   assert.ok(JSON.stringify(clean.payload).length <= DEFAULT_MAX_BYTES - ENVELOPE_RESERVE);
   assert.equal(sanitizePayload('hazardCells', { cellSizeKm: 0.03, cells: [...cells, [0, 0, 0, 0]] }).ok, false, 'one cell more is refused');
 

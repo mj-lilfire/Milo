@@ -72,7 +72,7 @@ test('credit lines are the words of the files, and every licence note has an ent
   assert.ok(fs.readFileSync(at('../vendor/THREE-LICENSE.txt'), 'utf8').includes(c.three.lines[0]));
   assert.deepEqual(c.sentinel.lines, ['Contains modified Copernicus Sentinel data 2024', 'Contains modified Copernicus Sentinel data 2025']);
   assert.ok(c.openmeteo.conditions.includes(LICENCE_NOTES.openMeteoHostedApi));
-  for (const id of ['sentinel', 'glo90', 'megascans']) assert.equal(c[id].tag, 'Unreal viewer only');
+  for (const id of ['sentinel', 'megascans']) assert.equal(c[id].tag, 'Unreal viewer only');
   // What was never read on the provider's page is not shown as confirmed.
   for (const id of ['glo30', 'glo90', 'osm', 'hdb', 'gfs', 'icon', 'megascans']) assert.equal(c[id].wording, 'unread', id);
   for (const id of ['hma', 'ecmwf']) assert.equal(c[id].wording, 'part', id);

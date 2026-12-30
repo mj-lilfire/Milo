@@ -29,6 +29,7 @@ export function classLevel(id, value = 1) {
 export const OUTLINE_LEVELS = Object.freeze({ solid: 0.8, dashed: 0.5 });
 export const outlineFor = (level) => (level >= OUTLINE_LEVELS.solid ? 'solid' : level >= OUTLINE_LEVELS.dashed ? 'dashed' : 'dotted');
 export const HAZARD_NOTE = 'Hazard areas from slope shape only. Not an avalanche forecast.';
+export const HAZARD_COLOUR = 'Colour: type of ground. Outline: how serious, not how likely.';
 export const HAZARD_KEY = 'Outline: solid most serious, dashed middle, dotted least.';
 
 export const FALL_LEVEL = Object.freeze({ 'not-indicated': 0, moderate: 1, high: 2, 'very-high': 3 });
@@ -229,6 +230,15 @@ export function sectionPath(placement, section) {
     if (a >= 0 && b >= 0 && a !== b) return run.points.slice(Math.min(a, b), Math.max(a, b) + 1);
   }
   return null;
+}
+
+/** The upper part of a route, for a map with no room for all of it: the placed waypoints in the top 40 % of its height, two at least. */
+export function upperRoute(placement) {
+  const pts = [...(placement?.placed ?? [])].sort((a, b) => a.altM - b.altM);
+  if (pts.length < 3) return pts;
+  const lo = pts[0].altM, hi = pts[pts.length - 1].altM;
+  const top = pts.filter((p) => p.altM >= hi - 0.4 * (hi - lo));
+  return top.length > 1 ? top : pts.slice(-2);
 }
 
 /**
