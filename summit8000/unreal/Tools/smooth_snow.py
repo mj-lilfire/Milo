@@ -8,6 +8,7 @@ a 56 m Gaussian mean, by at most 12 m, and not on crests or summits. Rock, steep
 
 Reads Generated/<peak>_hma_4033.f32, writes Generated/<peak>_4033.f32 (what the level is built from),
 so running it twice does not smooth twice. Prints how much ground changed and by how much.
+Where under 30% of the square is real 8 m data the limit is about 51 degrees instead of 35.
 Usage: python smooth_snow.py <peak>"""
 import json, os, sys
 import numpy as np
@@ -29,7 +30,10 @@ snow = np.asarray(Image.open(os.path.join(GEN, PEAK + "_sat.png")))[..., 3]
 snow = np.asarray(Image.fromarray(snow).resize((N, N), Image.BILINEAR)) > 127
 hs = ndi.gaussian_filter(h, 7.0)
 gy, gx = np.gradient(ndi.gaussian_filter(h, 12.0), cell)
-gentle = (np.hypot(gx, gy) < 0.70) & snow & (h > SNOWLINE + 200.0)
+# Mostly 30 m radar data (Dhaulagiri, 12% real 8 m): its dimples are noise on steeper snow too, and there is no fine detail to lose.
+_real = json.load(open(os.path.join(GEN, PEAK + "_hma.json"))).get("real8mPercent", 100.0)
+LIMIT = 1.25 if _real < 30.0 else 0.70
+gentle = (np.hypot(gx, gy) < LIMIT) & snow & (h > SNOWLINE + 200.0)
 gentle = ndi.binary_opening(gentle, iterations=4)                 # only real fields, not slivers on ledges
 w = np.clip(ndi.gaussian_filter(gentle.astype(np.float32), 8.0) * 1.5 - 0.25, 0.0, 1.0)
 crest = h - ndi.gaussian_filter(h, 14.0)                           # crests, summits and ridge lines stay as measured
