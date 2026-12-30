@@ -62,6 +62,7 @@ def make(i):
         json.dump(pl, open(os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     a = os.path.join(o.HERE, "approx", q["route"] + ".json"); L = [f"# {q['label']}: where the route line comes from", "", f"Film `{i}`, route `{q['route']}`. For films only, not for navigation.", ""]; pc, km, _ = o.route(q["route"], ter)
     L += [f"- **Solid, mapped:** {km:.1f} km on the map, OpenStreetMap, as fetched for `camp-positions/`. Community-mapped, not surveyed."] if pc else ["- **Solid, mapped:** none. No open map of this route was found."]
+    if os.path.exists(a) and json.load(open(a, encoding="utf-8")).get("follow_map"): L += [f"- **Solid, shared with another mapped route:** {json.load(open(a, encoding='utf-8'))['follow_map']['why']}."]
     if q["approx"]:
         A = json.load(open(a, encoding="utf-8")); L += [f"- **Dashed, to {s_['to']}** (certainty: {s_['sure']}): {s_['basis']}. Sources: {'; '.join(s_['sources'])}." for s_ in A["sections"]] + [f"- **Left out:** {s_}." for s_ in A["left_out"]]
     elif os.path.exists(a): L += [f"- **Left out:** {s_}." for s_ in json.load(open(a, encoding="utf-8"))["left_out"]]

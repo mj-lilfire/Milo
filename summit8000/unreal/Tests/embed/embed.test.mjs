@@ -3,10 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBridge, createUeTransport } from '../../../app/bridge.js';
+import { routeScene } from '../../../app/embed.js';
 import { createStore } from '../../../app/store.js';
 import { solarPosition } from '../../../app/solar.js';
 import { toLocalKm } from '../../../core/routes.js';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { buildHost, startHost } from './host.mjs';
 
 const exe = buildHost();
@@ -440,4 +441,25 @@ test('flight: what section 11 says about reloaded pages, the very end, and a fli
     assert.equal((await f('run 1 0.01')).split('|')[0], 'playing');
     assert.deepEqual((await msg({ ...payload, id: 'c', fromT: 20 })).slice(0, 3), ['playing', '', '20']); // 3: joins in mid-flight
   } finally { t.stop(); }
+});
+
+test('summit: every route sends its summit as sourced, at the summit position and not at the origin of the ground', () => {
+  // The host draws the summit where the route message puts it and reads no summit position itself.
+  const data = (name) => new URL(`../../../data/${name}`, import.meta.url);
+  const list = JSON.parse(readFileSync(data('peaks.json'), 'utf8'));
+  const peaks = Array.isArray(list) ? list : list.peaks;
+  const files = readdirSync(data('routes/')).filter((f) => f.endsWith('.json'));
+  assert.ok(files.length >= 15);
+  for (const file of files) {
+    const route = JSON.parse(readFileSync(data(`routes/${file}`), 'utf8'));
+    const peak = peaks.find((p) => p.id === route.peakId);
+    const alt = route.waypoints.find((w) => w.kind === 'summit').altM.typical;
+    const sent = routeScene(route, peak, { terrain: { elevationAt: () => alt - 50 } }).waypoints.find((w) => w.kind === 'summit');
+    assert.ok(sent, `${file}: no summit is sent`);
+    assert.equal(sent.placement, 'sourced', file);
+    if (peak.summit) { // data from before the field has only the waypoint
+      const at = toLocalKm(peak.summit.lat, peak.summit.lon, peak.lat, peak.lon);
+      assert.ok(Math.hypot(at.x - sent.positionKm[0], at.y - sent.positionKm[1]) < 0.002, `${file}: the waypoint is not at the summit`);
+    }
+  }
 });
