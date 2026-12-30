@@ -37,8 +37,10 @@
    "to": 152,
    "inner": 7,
    "outer": 30,
-   "base": 3500,
-   "top": 8200
+   "base": 5200,
+   "top": 8900,
+   "amount": 0.8,
+   "density": 1
   },
   {
    "name": "front",
@@ -47,7 +49,9 @@
    "inner": 5.5,
    "outer": 13,
    "base": 3000,
-   "top": 6100
+   "top": 6100,
+   "amount": 0.8,
+   "density": 0.3
   }
  ],
  "arc": {
