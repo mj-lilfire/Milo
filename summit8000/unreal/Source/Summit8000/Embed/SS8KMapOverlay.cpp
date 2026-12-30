@@ -134,6 +134,17 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		}
 	};
 
+	// Where the notes will go, worked out first so that labels can keep clear of them.
+	const TArray<FString> Captions = Host->GetCaptions();
+	const FVector2D Notes(Host->GetNotesCorner().X * LocalSize.X + 10.0, Host->GetNotesCorner().Y * LocalSize.Y - 10.0);
+	const double NotesTop = Notes.Y - 27.0 * Captions.Num();
+	double NotesWidth = 0.0;
+	for (const FString& Caption : Captions)
+	{
+		NotesWidth = FMath::Max(NotesWidth, PlateSize(Caption).X);
+	}
+	const FBox2D NotesArea(FVector2D(Notes.X - 4.0, NotesTop - 4.0), FVector2D(Notes.X + NotesWidth + 4.0, Notes.Y + 4.0));
+
 	// World to window pixels, with the camera of this frame.
 	APlayerController* Player = Host->GetPlayer();
 	ULocalPlayer* LocalPlayer = Player ? Player->GetLocalPlayer() : nullptr;
@@ -172,6 +183,18 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 				const FSlateRenderTransform& Transform = AllottedGeometry.GetAccumulatedRenderTransform();
 				TArray<FSlateVertex> Vertices;
 				TArray<SlateIndex> Indices;
+				auto AddQuad = [&](const FVector2D* Corners, const FColor& Colour)
+				{
+					const SlateIndex First = (SlateIndex)Vertices.Num();
+					for (int32 c = 0; c < 4; ++c)
+					{
+						Vertices.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Transform, FVector2f(Corners[c]), Texel, Colour, FColor(0, 0, 0, 0)));
+					}
+					for (const int32 Offset : { 0, 1, 2, 0, 2, 3 })
+					{
+						Indices.Add(First + (SlateIndex)Offset);
+					}
+				};
 				for (const FS8KHazardCell& Cell : Host->GetHazards())
 				{
 					FVector2D At[4];
@@ -182,29 +205,40 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 						continue;
 					}
 					FLinearColor Shade = FMath::Lerp(S8KMapStyle::Hex(242, 201, 76), S8KMapStyle::Hex(255, 80, 60), Cell.Level);
-					Shade.A = 0.25f + 0.25f * Cell.Level;
-					// Not by colour alone: crossed lines for the most serious ground, stripes for the
-					// middle, plain for the least. The lines are whole cells, darkened, on a grid that
-					// widens in powers of two with distance, so they stay apart when cells are tiny.
+					const FColor Line = Shade.ToFColor(false);
+					Shade.A = 0.25f + 0.05f * Cell.Level;   // light enough for snow and rock to show through
+					AddQuad(At, Shade.ToFColor(false));
+
+					// Not by colour alone: each area has an outline, solid for the most serious ground,
+					// dashed for the middle, dotted for the least. It reads at any distance.
+					if (Cell.Edges == 0)
+					{
+						continue;
+					}
 					const double CellPx = FMath::Max3(1.0, FVector2D::Distance(At[0], At[1]), FVector2D::Distance(At[0], At[3]));
-					const int32 Period = CellPx >= 4.0 ? 4 : (CellPx >= 2.0 ? 8 : 16);
-					const int32 CellX = FMath::FloorToInt32(Cell.Km.X / Host->GetHazardCellKm() + 0.25);
-					const int32 CellY = FMath::FloorToInt32(Cell.Km.Y / Host->GetHazardCellKm() + 0.25);
-					const bool bRising = (CellX - CellY) % Period == 0;
-					const bool bFalling = (CellX + CellY) % Period == 0;
-					if ((Cell.Level >= 0.5f && bRising) || (Cell.Level >= 0.8f && bFalling))
+					const double MarkPx = Cell.Band == 1 ? 9.0 : 3.0;
+					const int32 MarkCells = FMath::Max(1, FMath::RoundToInt32(MarkPx / CellPx));
+					if (Cell.Band < 2 && FMath::FloorToInt32((double)(Cell.GridX + Cell.GridY) / MarkCells) % 2 != 0)
 					{
-						Shade = S8KMapStyle::Ink(0.6f);
+						continue;
 					}
-					const FColor Packed = Shade.ToFColor(false);
-					const SlateIndex First = (SlateIndex)Vertices.Num();
-					for (int32 c = 0; c < 4; ++c)
+					const double HalfWidth = Cell.Band == 2 ? 1.1 : 0.9;
+					for (int32 Side = 0; Side < 4; ++Side)
 					{
-						Vertices.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Transform, FVector2f(At[c]), Texel, Packed, FColor(0, 0, 0, 0)));
-					}
-					for (const int32 Offset : { 0, 1, 2, 0, 2, 3 })
-					{
-						Indices.Add(First + (SlateIndex)Offset);
+						if ((Cell.Edges & (1 << Side)) == 0)
+						{
+							continue;
+						}
+						const FVector2D A = At[Side];
+						const FVector2D B = At[(Side + 1) % 4];
+						const double Length = FVector2D::Distance(A, B);
+						if (Length < 0.01)
+						{
+							continue;
+						}
+						const FVector2D Across((A.Y - B.Y) / Length * HalfWidth, (B.X - A.X) / Length * HalfWidth);
+						const FVector2D Strip[4] = { A + Across, B + Across, B - Across, A - Across };
+						AddQuad(Strip, Line);
 					}
 				}
 				if (Indices.Num() > 0)
@@ -321,22 +355,29 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		}
 		Labels.Sort([](const FLabel& A, const FLabel& B) { return A.Rank != B.Rank ? A.Rank < B.Rank : A.Distance < B.Distance; });
 		TArray<FBox2D> Taken;
+		Taken.Add(NotesArea);
 		for (const FLabel& Label : Labels)
 		{
-			const FVector2D Corner = Label.At + FVector2D(14.0, -S8KMapStyle::PlateHeight * 0.5);
-			const FBox2D Area(Corner, Corner + PlateSize(Label.Point->Label));
-			if (Taken.ContainsByPredicate([&Area](const FBox2D& Other) { return Other.Intersect(Area); }))
+			// To the right if there is room, else left, above or below. If nowhere, the mark stands alone.
+			const FVector2D Plate2D = PlateSize(Label.Point->Label);
+			const FVector2D Places[4] = {
+				FVector2D(14.0, -Plate2D.Y * 0.5), FVector2D(-14.0 - Plate2D.X, -Plate2D.Y * 0.5),
+				FVector2D(-Plate2D.X * 0.5, -14.0 - Plate2D.Y), FVector2D(-Plate2D.X * 0.5, 14.0) };
+			for (const FVector2D& Place : Places)
 			{
-				continue;   // the mark is still there
+				const FVector2D Corner = Label.At + Place;
+				const FBox2D Area(Corner, Corner + Plate2D);
+				if (!Taken.ContainsByPredicate([&Area](const FBox2D& Other) { return Other.Intersect(Area); }))
+				{
+					Taken.Add(Area);
+					DrawPlate(Corner, Label.Point->Label, Label.Point->bInSight ? 1.0f : 0.6f);
+					break;
+				}
 			}
-			Taken.Add(Area);
-			DrawPlate(Corner, Label.Point->Label, Label.Point->bInSight ? 1.0f : 0.6f);
 		}
 	}
 
-	const TArray<FString> Captions = Host->GetCaptions();
-	const FVector2D Notes(Host->GetNotesCorner().X * LocalSize.X + 10.0, Host->GetNotesCorner().Y * LocalSize.Y - 10.0);
-	double Y = Notes.Y - 27.0 * Captions.Num();
+	double Y = NotesTop;
 	for (int32 i = 0; i < Captions.Num(); ++i)
 	{
 		const FVector2D Corner(Notes.X, Y);
@@ -354,7 +395,14 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 				return FVector2D((Host->GetViewOrigin().X + Local.X / LocalSize.X * Host->GetViewSize().X) * Window.X,
 					(Host->GetViewOrigin().Y + Local.Y / LocalSize.Y * Host->GetViewSize().Y) * Window.Y);
 			};
-			Host->SetCreditArea(FBox2D(ToWindow(Corner), ToWindow(Corner + PlateSize(Captions[i]))));
+			// With hazard areas showing, the line above it opens the same details.
+			const int32 First = FMath::Max(0, i + 1 - Host->GetClickableNotes());
+			double Width = 0.0;
+			for (int32 n = First; n <= i; ++n)
+			{
+				Width = FMath::Max(Width, PlateSize(Captions[n]).X);
+			}
+			Host->SetCreditArea(FBox2D(ToWindow(Corner - FVector2D(0.0, 27.0 * (i - First))), ToWindow(Corner + FVector2D(Width, S8KMapStyle::PlateHeight))));
 		}
 		Y += 27.0;
 	}

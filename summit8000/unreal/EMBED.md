@@ -1,21 +1,22 @@
 # The combined app: web panels docked in the Unreal window
 
 Status, 30 December 2026. **Both layouts work in Unreal 5.9 on the owner's PC.** Built and run by the PC
-session at commit 24fddce:
+session, latest at commit 28c285b with its sun fix:
 
-- Self-test, docked and overlay: 7 passes and no failures each. Everest: 711 of 711 route points on
-  the ground, all 9 waypoints. K2: 3 waypoints drawn, 3 camps held back.
-- 138 frames a second on average in both layouts at 1920 x 1080 (RTX 5090). Slowest frame 22 ms docked,
-  15 ms overlay, 17 to 23 ms while the cloud changes.
+- Self-test, docked: 8 passes, no failures. The sunlight itself now follows the clock (57.8 degrees asked,
+  57.8 measured). 1349 of 1349 hazard cells and 711 of 711 Everest route points lie on the ground.
+- 153 frames a second on average at 1920 x 1080 (RTX 5090), slowest frame 15 ms; 13 ms with hazard areas
+  showing; 17 to 26 ms while the cloud changes.
+- Overlay: 8 passes, no failures.
 - Glass test (d5b0cd6): the page is transparent, tints are within 1 of 255, blur works. Chromium 147.
 - `Fly.bat` is unchanged: it opens with no panels, notes or warnings.
 - The overlay shows mostly solid panels until the web tool sends its glass (section 9).
-- Found then: the sunlight was saved so that it could not turn, so pictures taken before the PC
-  session's fix (4e8c1b6) have the wrong light. The self-test now checks the light itself.
+- Pictures taken before the PC session's sun fix (4e8c1b6) have the wrong light: it could not turn.
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** hazard areas, starting views, and people drawn on stems.
+**Not compiled yet:** hazard areas drawn as outlined zones, shorter notes, labels that keep clear of
+them, and the closer starting views.
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -40,11 +41,13 @@ panel alone cannot change the peak.
 
 Each peak starts at a view chosen for it where `embed-viewpoints.json` has one (Everest and K2 so far),
 low enough to see cloud layers. Other peaks start at the panel's overview of the route. Add a peak to
-that file to change its starting view; no compiling is needed.
+that file to change its starting view; no compiling is needed. `fov` is the lens: it opens to the
+normal 90 degrees over the first 3 km flown.
 
-Hazard areas are drawn as coloured ground when the Hazards layer is on, with what they are worked out
-from always written beside them. They show terrain shape only. Class is shown by pattern as well as
-colour: crossed lines for level 0.8 and up, stripes from 0.5, plain below. Areas behind a ridge are left out.
+Hazard areas are drawn as lightly coloured ground when the Hazards layer is on. "Ground shape only, not an
+avalanche forecast" is always on screen with them; a click on that line opens what they are worked out
+from. Class is shown by outline as well as colour: solid for level 0.8 and up, dashed from 0.5, dotted
+below. The steps of the grid are smoothed for drawing, by at most a quarter of a cell. (Line patterns were tried first and turned to mush at normal distances.) Areas behind a ridge are left out.
 
 Not in this version: any packaged build.
 
@@ -279,8 +282,9 @@ page keeps the newest and sends it again to a host that joins, as it does for `v
   `blur: false` for areas without glass, such as plates.
 - `radius` is the shell's corner radius. The page's own tint and edges are drawn by the page.
 - `notes` is where the bottom left corner of the host's notes goes. Keep the area above it clear, about
-  100 px high and 900 px wide: the notes must never be covered. There are three lines: the standing
-  caution, what applies now (sample data always first), and the credits. Clicking the credits opens
+  100 px high and as wide as you can (the floating layout uses two long lines, three with hazards): the notes must never be covered. They hold what applies now (sample
+  data always first), the standing caution and the credits. Once the host is connected, please hide
+  the page's own line "Terrain is drawn by the 3D host in this area", which sits in the same corner. Clicking the credits opens
   the full text above them for as long as the user wants it.
 - The host's `hello` lists the capability `glassBlur`. The page can switch to `data-glass="full"` when
   it sees that, and stay on `lite` otherwise.

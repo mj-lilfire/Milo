@@ -47,6 +47,14 @@ struct FS8KHazardCell
 	FVector2D Km = FVector2D::ZeroVector;
 	/** 0 to 1: how serious the class is, not how likely. */
 	float Level = 0.0f;
+	/** 2 most serious (level 0.8 and up), 1 middle (from 0.5), 0 least. */
+	int32 Band = 0;
+	/** Place in the grid, and which sides (south, east, north, west: 1, 2, 4, 8) border another band. */
+	int32 GridX = 0;
+	int32 GridY = 0;
+	int32 Edges = 0;
+	/** Corners south-west, south-east, north-east, north-west, with the steps of the grid smoothed. */
+	FVector2D CornerKm[4];
 	FVector Corner[4];
 	bool bOnGround = false;
 	bool bInSight = false;
@@ -83,7 +91,8 @@ public:
 	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
 	const TArray<FS8KHazardCell>& GetHazards() const { return Hazards; }
-	double GetHazardCellKm() const { return HazardCellKm; }
+	/** How many of the last notes open the details when clicked. */
+	int32 GetClickableNotes() const { return Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")) ? (bOverlay ? 2 : 3) : 1; }
 	bool IsLayerOn(const TCHAR* Layer) const;
 	/** Three lines in normal use; the last is the short credit. Clicking it adds the full credits above. */
 	TArray<FString> GetCaptions() const;
@@ -174,11 +183,15 @@ private:
 	{
 		FVector Eye = FVector::ZeroVector;
 		FRotator Look = FRotator::ZeroRotator;
+		double Fov = 90.0;
 	};
 	TMap<FString, FViewpoint> Viewpoints;
 	/** True from choosing a peak until its starting view is settled: the page's own overview is then set aside. */
 	bool bOpening = true;
 	double OpeningUntil = 0.0;
+	/** The narrow lens of the starting view, and where it was taken from. 90 when it is not in use. */
+	double LensFov = 90.0;
+	FVector LensEye = FVector::ZeroVector;
 	bool bPressed = false;
 	FVector2D PressAt = FVector2D::ZeroVector;
 	double PressTime = 0.0;
@@ -280,6 +293,8 @@ private:
 	void ApplyCamera();
 	FCollisionQueryParams TerrainQuery() const;
 	bool GoToViewpoint();
+	void UpdateLens();
+	void SmoothHazardEdges();
 	void ReadHazards(const TSharedPtr<FJsonObject>& Payload);
 	void UpdateHazards();
 	bool LandscapeHeight(double X, double Y, double& OutZ) const;
