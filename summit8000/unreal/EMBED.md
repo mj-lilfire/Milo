@@ -96,7 +96,8 @@ how many camps were left out.
 
 ## 2. Build it (PC session)
 
-New files only: `Source/Summit8000/Embed/`, `Combined.bat`, `Tests/embed/`, `embed-credits.json`
+New files only: `Source/Summit8000/Embed/`, `Combined.bat`,
+`combined_app.py`, `Tests/embed/`, `embed-credits.json`
 (the terrain and snow credits shown on screen), `embed-viewpoints.json` (starting views) and this file.
 No existing file was changed. Two steps are needed:
 
@@ -119,8 +120,16 @@ stays idle, so `Fly.bat`, the renders and the build scripts should behave as bef
 
 ## 3. Run it
 
-`Combined.bat`, or `Combined.bat K2 right+top+left`. It starts the web server
-(`python -m http.server 8000` in `C:\Milo`) and the viewer.
+`Combined.bat`, or `Combined.bat K2 right+top+left`. It starts a web server
+for the panels and then the viewer (`combined_app.py`), and stops that server when the viewer closes. Keep
+its small black window open while you use the app.
+
+The server takes the first free port from 8000 up, answers only on this PC, serves only this folder, and
+lets the browser keep nothing, so an old page with old hazard screens cannot come back. It never joins a
+server that is already running, not even one with this page: that one may be from another folder, may let
+old pages be kept, and may stop at any moment. It says which ports it passed over and leaves them alone.
+Plans and settings saved in the app belong to the port they were saved on, so on another port they are not
+shown; they come back when the app is on that port again.
 
 | In the 3D view | |
 |---|---|
@@ -155,14 +164,14 @@ Do them in order; each depends on the ones before.
 11. Short click on a slope west of the summit: the top panel shows a pick with "km W".
 12. Look, fly, then type in a panel's text box, then click the 3D view and fly again.
 13. Frame rate with and without `-S8KEmbed`, at the same camera position.
-14. Stop the web server, start the viewer, then start the server: the panels appear by themselves.
+14. Start the app twice: the second says port 8000 is in use, takes 8001, and works. Close one: the other
+    keeps working. After both are closed neither port answers.
 
 **Self-test.** `Combined.bat Everest right+top selftest` runs by itself for a few minutes and writes
 `SELF TEST PASS` or `FAIL` lines to the log, then `SELF TEST finished`. It covers items 4, 6, 8, 9
 and 11, checks that every route point finds the ground, flies the camera, and measures the frame rate.
 It changes the peak through the page's own list. Still for a person: how it looks, whether the
-drop-down list opens fully (5), the keyboard and mouse themselves (12), and the server starting
-late (14).
+drop-down list opens fully (5), the keyboard and mouse themselves (12), and two apps at once (14).
 
 The self-test also saves pictures in `Saved/S8K/`: `embed-k2-collar.png` on K2, then on Everest
 `embed-hazards.png`, `embed-wisps.png`, `embed-collar.png`, `embed-sea.png`, `embed-closed-in.png` and `embed-clear.png`.
@@ -186,6 +195,8 @@ instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-g
   web tool's real `bridge.js`. Eight tests passed on Linux on 30 December 2026: handshake, state both
   ways, two panels, page reload, bad messages, sun angles (largest error 0.2 degrees over a year at
   Everest and K2) and Lhotse's position. It needs Node and g++.
+- `python -m unittest summit8000/unreal/Tests/embed/test_combined_app.py`: five tests of the launcher, passed on
+  Linux with a stand-in for the viewer. Not yet run on Windows.
 - The same host code was run by hand against the whole web app in headless Chromium, top and right
   panels. A host already on K2 pulled the panels to K2; choosing Everest delivered the route, five
   markers, camera and sun; a pick appeared in the top bar.

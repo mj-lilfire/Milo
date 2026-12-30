@@ -1,15 +1,15 @@
 @echo off
-rem The combined app: the Unreal view with the web tool docked round it. See EMBED.md.
-rem Combined.bat [MapName] [Panels], for example  Combined.bat K2 right+top+left
-rem Starts the web tool's local server in its own window; close that window to stop it.
-rem If a server is already running on port 8000 the second one just exits, which is fine.
-rem The engine path below is this PC's Unreal 5.9 install; change it if the engine moves.
-set MAP=%1
-if "%MAP%"=="" set MAP=Everest
-set PANELS=%2
-if "%PANELS%"=="" set PANELS=right+top
-set TEST=
-if "%3"=="selftest" set TEST=-S8KEmbedSelfTest
-if "%2"=="glasstest" set TEST=-S8KGlassTest
-start "Summit 8000 web server" /min python -m http.server 8000 --bind 127.0.0.1 --directory "%~dp0..\.."
-start "" "C:\Users\matth\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "%~dp0Summit8000.uproject" %MAP% -game -windowed -ResX=1920 -ResY=1080 -ExecCmds="DisableAllScreenMessages" -S8KEmbed -S8KPanels=%PANELS% %TEST% -log
+rem The combined app: the Unreal view with the web tool docked round it or floating over it. See EMBED.md.
+rem Combined.bat [MapName] [Panels] [selftest], for example  Combined.bat K2 right+top+left
+rem or  Combined.bat K2 overlay
+rem combined_app.py starts one web server on a free port, then the viewer, and stops that server
+rem when the viewer closes. Servers that are already running are left alone.
+title Summit 8000 combined app
+where python >nul 2>nul
+if errorlevel 1 (
+  echo Python was not found. Install it from the Microsoft Store, then try again.
+  pause
+  exit /b 1
+)
+python "%~dp0combined_app.py" %*
+if errorlevel 1 pause
