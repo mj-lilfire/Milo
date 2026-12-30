@@ -157,16 +157,15 @@ for (const [name, terrain] of [['finer grid', loadIndexedTerrain('everest')], ['
   test(`losSummary reads a real core result between two Everest waypoints (${name})`, () => {
     const a = poly.find((w) => w.id === 'c2'), b = poly.at(-1);
     const los = lineOfSight(terrain, { x: a.x, y: a.y }, { x: b.x, y: b.y });
-    // As the view does: core losAllowance says what the result is weighed against. On the 30 m
-    // file that is its own 122 m. On the finer grid it is the grid's own 19 m only when every
-    // sample on the line is measured data, and the 30 m model's 122 m otherwise.
+    // As the view does: core losAllowance says what the result is weighed against. On either file
+    // that is the 30 m model's 122 m, whether or not every sample on the line is measured data.
     const la = losAllowance(terrain, los);
+    assert.equal(la.settleM, 122);
     if (terrain.gapFill) {
       assert.equal(typeof los.gapFill.allMeasured, 'boolean');
-      assert.equal(la.settleM, los.gapFill.allMeasured ? 19 : 122);
-      assert.equal(la.applied, los.gapFill.allMeasured ? 'measured' : 'fill');
-      assert.match(la.note, los.gapFill.allMeasured ? /every sample on this line is measured 8 m data/ : /30 m model\u2019s allowance/);
-    } else assert.equal(la.settleM, 122);
+      assert.equal(la.applied, 'fill');
+      assert.match(la.note, /30 m model\u2019s allowance/);
+    }
     const s = L.losSummary(los, la.settleM, { allowanceNote: la.note });
     assert.ok(['clear', 'blocked', 'unsettled'].includes(s.state));
     assert.ok(s.facts.some((f) => f.label === 'Distance on the map'));

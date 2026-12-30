@@ -49,16 +49,21 @@ Windows may ask once whether to allow Python through the firewall; choose privat
 
 - **Figures are ranges.** A single number appears only where the source gives a single number, and it says so.
 - **"No sourced value"** means the research found no figure. The tool does not fill the gap with a guess.
-- **Dashed rings and "unverified"** mark camp positions that have not been confirmed against a source.
-- **"Derived"** marks a position worked out from a mapped route line and the camp's listed height. It is an estimate.
-- **Terrain heights are model values**, not surveyed heights. Each view states the terrain source, its spacing and an allowance.
+- **Each camp position carries one of three marks.** The waypoint list in each view gives the source, its date and any caveat.
+  - **Sourced** (solid dot): read from a named map object or page. It does not mean surveyed. Some are one mapper's estimate, and the list says so.
+  - **Derived** (square dot): worked out from a mapped route line and the camp's listed height. It is an estimate.
+  - **Unverified** (dashed ring): no source was found. The position is general knowledge.
+- **Not placed** means the camp is left off the terrain because the ground at its position is more than 150 m from its listed height, even if the position is sourced. It stays in the list with the reason. The main summit is the one exception: it is drawn from its cited position, and a note says when the terrain reads low there.
+- **A mapped route line can have breaks and straight joins.** Nothing is drawn across a break. Where a camp lies off the line, the note gives the length of the straight stretch used to reach it.
+- **Terrain heights are model values**, not surveyed heights. Each view states the terrain source, its spacing and an allowance. On the finer terrain the allowance is at least the amount by which the two terrain models differ at 95% of measured points within 5 km of the summit. It is not a measured accuracy.
+- **Line of sight reads "Not settled"** unless the result clears the 30 m model's allowance for that peak (or the difference between the two models, if larger).
 - **Nothing in the tool is a go or no-go decision.** It is for planning, briefing, rehearsal, logging and debrief. Decisions stay with the people on the mountain and their forecaster.
 
 ### What does not work yet in the web tool
 
 - **Live forecasts and live tracker feeds have not been proven.** The forecast service refused requests from the build machine, and no real tracker has been connected. Importing a feed file works and was tested against real sample feeds.
 - **Routes other than the normal route** are not in the tool yet. Route history for all fourteen peaks is being researched.
-- **Finer terrain** is live for Everest only; eleven more peaks are being switched on now. Kangchenjunga, Annapurna and Dhaulagiri stay on 30 m data.
+- **Finer terrain** (NASA 8 m data at about 16 m spacing) is live for eleven peaks. Kangchenjunga, Annapurna I and Dhaulagiri stay on 30 m data.
 - **The glass redesign** exists as design boards only. The tool still has its original dark look.
 
 ---
@@ -142,7 +147,7 @@ They do not follow each other yet: choosing Camp 3 in the web tool will not move
 ### What is needed to finish the join
 
 1. The PC session proves the Unreal browser panel: transparency, clicks passing through to the 3D view, and messages in both directions.
-2. Routes and camps are drawn in the Unreal view from the web tool's data. Only camps with a confirmed position will be drawn.
+2. Routes and camps are drawn in the Unreal view from the web tool's data. Only camps with a sourced or derived position are sent to it.
 3. A packaged build, so you start one program instead of two.
 
 ---

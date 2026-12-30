@@ -27,6 +27,7 @@ On a route:
 | Field | From OpenStreetMap |
 |---|---|
 | `routeLine.points` | always: the vertices of the named ways, in order, not resampled |
+| `routeLine.breaksAfter` | this project's note of where two stored ways are not joined; the ways themselves are OpenStreetMap's |
 | `routeLine.osmWayIds`, `routeLine.osmRelationId`, `routeLine.source` | always |
 
 Each of these objects carries its own `attribution` text, and the object id and timestamp

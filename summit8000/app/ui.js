@@ -302,9 +302,11 @@ export const CONTROLS_HELP = 'Drag to orbit, Shift-drag or right-drag to pan, sc
  * model's; the 30 m figure is used when the terrain in hand is the 30 m model (the fallback).
  * demSummit.fill, where present, is a sentence saying the finer file's high point is filled
  * terrain (30 m data), not measured 8 m data.
+ * summit ({ x, y }, optional) is where the summit is drawn, which can differ from the listed
+ * position: its distance from the terrain's highest point near it is then given as well.
  * Null when the peak has none.
  */
-export function summitHeightNote(peak, terrain = null) {
+export function summitHeightNote(peak, terrain = null, summit = null) {
   let d = peak?.demSummit;
   if (d && terrain && terrain.sourceKind === 'glo30' && d.glo30) d = d.glo30;
   if (!d || !isNum(d.elevM) || !isNum(peak.elevationM)) return null;
@@ -315,11 +317,25 @@ export function summitHeightNote(peak, terrain = null) {
     + ` (${diff === 0 ? 'the same' : `${m(Math.abs(diff))} m ${diff < 0 ? 'lower' : 'higher'}`}).`
     // A finer file whose high point is not measured data says so (demSummit.fill, from the file's fill mask).
     + `${typeof d.fill === 'string' && d.fill ? ` ${d.fill}` : ''}`
+    + drawnSummitText(terrain, summit)
     + ' Labels and readouts keep the listed height.';
 }
 
+// How far around the drawn summit the terrain is searched, and from what distance between the two
+// places the note says that the terrain does not settle which is the summit. Tool conventions.
+const SUMMIT_NEAR_KM = 0.3, SUMMIT_APART_M = 50;
+
+function drawnSummitText(terrain, summit) {
+  if (!terrain?.highestNear || !isNum(summit?.x) || !isNum(summit?.y)) return '';
+  const top = terrain.highestNear(SUMMIT_NEAR_KM, summit.x, summit.y), here = terrain.elevationAt(summit.x, summit.y);
+  if (!top || !isNum(here)) return '';
+  const m = (v) => Math.round(v).toLocaleString('en-GB');
+  return ` The summit is drawn ${m(top.offsetM)} m from the terrain\u2019s highest point within ${SUMMIT_NEAR_KM * 1000} m of it: the terrain reads ${m(here)} m where it is drawn and ${m(top.elevM)} m at that point.`
+    + (top.offsetM >= SUMMIT_APART_M ? ' The terrain does not settle which of the two places is the summit.' : '');
+}
+
 /**
- * Every waypoint of the route with its listed altitude and how its position stands: verified,
+ * Every waypoint of the route with its listed altitude and how its position stands: sourced,
  * derived, unverified, or not placed on the terrain and why. placement is core/routes.js
  * routePlacement(). Open when a waypoint is not placed, so the reason is on the page.
  */

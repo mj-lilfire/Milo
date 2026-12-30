@@ -259,7 +259,7 @@ export function profileOverRuns(profileAlong, terrain, placement, { gapShare = 0
     gapFill: fills.length ? {
       mode: fills[0].mode, crossesFilled: fills.some((g) => g.crossesFilled), crossesNotable: fills.some((g) => g.crossesNotable),
       filledKm: sum('filledKm'), measuredKm: sum('measuredKm'), notableKm: sum('notableKm'), totalKm: sum('totalKm'),
-      maxShare: Math.max(...fills.map((g) => g.maxShare ?? 0)),
+      maxShare: Math.max(...fills.map((g) => g.maxShare ?? 0)), slopeFilledSamples: sum('slopeFilledSamples'),
     } : null,
     missing: (placement?.gaps ?? []).map((g) => g.text),
     usesMappedLine: (placement?.legs ?? []).some((l) => l.kind === 'mapped'),
@@ -329,6 +329,17 @@ function bandPath(xs, upper, lower) {
   return d.trim();
 }
 
+function slopeFilledSpans(samples, xs) {
+  const out = [];
+  let from = -1;
+  for (let i = 0; i <= samples.length; i++) {
+    if (samples[i]?.slopeFilled === true) { if (from < 0) from = i; continue; }
+    if (from >= 0) out.push([xs[from], Math.max(xs[i - 1], xs[from] + 1.5)]);
+    from = -1;
+  }
+  return out;
+}
+
 /**
  * Geometry of the two stacked charts: elevation (line plus its range band) above terrain
  * slope, sharing the distance axis. Plain numbers in, SVG path strings and scales out.
@@ -361,6 +372,8 @@ export function profileGeometry({
     elevBandPath: bandPath(xs,
       samples.map((s) => (s.elevRangeM ? yElev(s.elevRangeM.max) : null)),
       samples.map((s) => (s.elevRangeM ? yElev(s.elevRangeM.min) : null))),
+    // [x0, x1] stretches where the slope rests on filled terrain (core profileAlong slopeFilled).
+    slopeFilledSpans: slopeFilledSpans(samples, xs),
     slopePath: linePath(xs, samples.map((s) => (isNum(s.terrainSlopeDeg) ? ySlope(s.terrainSlopeDeg) : null))),
     listedPath: linePath(listed.map((p) => x(p.distKm)), listed.map((p) => yElev(p.altM))),
     elevTicks: ticks(elevMin, elevMax, 4),

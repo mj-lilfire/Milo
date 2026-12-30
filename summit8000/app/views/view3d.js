@@ -265,15 +265,14 @@ function mount(host, ctx) {
     if (los?.blockedAt) markers.push({ id: 'los-block', xKm: los.blockedAt.x, yKm: los.blockedAt.y, label: '\u00d7', kind: 'alert', title: 'Deepest obstruction on the sight line' });
     view.setMarkers(markers);
 
-    // What the result is weighed against (core losAllowance): the terrain's own allowance on a
-    // 30 m file. On a finer file, its own allowance only when every sample on the line is
-    // measured data; the 30 m model's as soon as any sample is filled or altered terrain.
+    // What the result is weighed against (core losAllowance): the 30 m model's allowance, or how
+    // far the two terrain models differ where that is larger. Never the finer grid's summit check.
     const la = core.terrain.losAllowance(terrain, los);
     const sum = L.losSummary(los, la.settleM, { allowanceNote: la.note });
     const facts = [...sum.facts];
     if (los && Number.isFinite(los.minClearanceM) && la.applied !== 'own' && la.note) {
       // Said on its own line whatever the result: which allowance settled it, and why.
-      facts.push({ label: 'Allowance used', value: `\u00b1${fmtNum(la.settleM)} m`, note: la.applied === 'measured' ? 'every sample on the line is measured 8 m data' : 'the 30 m model\u2019s allowance: part of the line is filled terrain, or the line could not be shown to be all measured' });
+      facts.push({ label: 'Allowance used', value: `\u00b1${fmtNum(la.settleM)} m`, note: `${core.terrain.SETTLE_WORDS[la.applied]}, on measured and filled terrain alike` });
     }
     if (los?.gapFill?.crossesFilled) {
       facts.push({
@@ -290,7 +289,7 @@ function mount(host, ctx) {
         value: Number.isFinite(e) ? `${fmtNum(e)} m` : 'outside the model',
         note: Number.isFinite(e)
           ? `range ${fmtRange(r.min, r.max)} m \u00b7 ${P.waypoint ? `route data lists ${altText(P.waypoint)}` : `${L.offsetText(P.x, P.y)} of the summit`}`
-            + (L.gapShareText(terrain, P.x, P.y) ? ` \u00b7 ${L.gapShareText(terrain, P.x, P.y)}` : '')
+            + (L.gapShareText(terrain, P.x, P.y) ? ` \u00b7 ${L.gapShareText(terrain, P.x, P.y)}` : words.heightNote ? ` \u00b7 ${words.heightNote}` : '')
           : null,
       });
     }
@@ -351,7 +350,7 @@ function mount(host, ctx) {
   const unverifiedNote = [
     placement.mapped ? ` Route line mapped in OpenStreetMap (${core.routes.OSM_CREDIT}).` : ` ${core.routes.NO_MAPPED_LINE}; only its placed waypoints are drawn.`,
     !placement.mapped && placement.usesOsm ? ` Some waypoint positions are from OpenStreetMap (${core.routes.OSM_CREDIT}).` : '',
-    ` Waypoint positions: ${[pc.verified && `${pc.verified} verified`, pc.derived && `${pc.derived} derived`, pc.unverifiedDrawn && `${pc.unverifiedDrawn} unverified (dashed ring)`, pc.notPlaced && `${pc.notPlaced} not placed`].filter(Boolean).join(', ')}.`,
+    ` Waypoint positions: ${[pc.sourced && `${pc.sourced} sourced`, pc.derived && `${pc.derived} derived`, pc.unverifiedDrawn && `${pc.unverifiedDrawn} unverified (dashed ring)`, pc.notPlaced && `${pc.notPlaced} not placed`].filter(Boolean).join(', ')}. ${core.routes.SOURCED_MEANS}`,
     summitWp?.terrainLow ? ` The summit is ${summitWp.terrainLow}.` : '',
     pc.notPlaced ? ` ${pc.notPlaced} of ${pc.total} waypoints are not placed on the terrain: \u201cStand here\u201d and line of sight are offered from placed waypoints only, and the list below says why each of the others is left out.` : '',
   ].join('');
@@ -359,9 +358,7 @@ function mount(host, ctx) {
     captionSummary,
     ...captionItems,
     terrain ? core.terrain.FLAGS.find((f) => f.startsWith('lineOfSight')) ?? null : null,
-    terrain ? `A line of sight is drawn between surface points on the ${words.grid} model. Rock steps, cornices and anything smaller than the grid are not in it, and a line from a waypoint is only as good as that waypoint\u2019s position (the waypoint list says which are verified).${terrain.gapFill ? (terrain.gapFill.mode === 'mask'
-      ? ` A result is weighed against \u00b1${core.terrain.losAllowance(terrain).heightsM} m only when every sample on the line is measured 8 m data; if any sample is filled or altered terrain it is weighed against \u00b1${core.terrain.losAllowance(terrain).settleM} m, the 30 m model\u2019s allowance. The result says which was used.`
-      : ` A result is called blocked or not blocked only when it clears \u00b1${core.terrain.losAllowance(terrain).settleM} m, the 30 m model\u2019s allowance: the finer grid\u2019s own figure rests on one summit comparison. Where the line crosses blocks that hold terrain filled from the 30 m model, the result says so.`) : ''}` : null,
+    terrain ? `A line of sight is drawn between surface points on the ${words.grid} model. Rock steps, cornices and anything smaller than the grid are not in it, and a line from a waypoint is only as good as that waypoint\u2019s position (the waypoint list gives the source of each).${terrain.gapFill ? ` A result is called blocked or not blocked only when it clears \u00b1${core.terrain.losAllowance(terrain).settleM} m, even where every sample on the line is measured: the finer grid\u2019s summit check is one point and settles nothing elsewhere. Where the line crosses filled terrain, the result says so.` : ''}` : null,
     ...SOLAR_LIMITS,
     summit
       ? 'Distance to the summit is a straight line from the camera to the summit waypoint. Its range covers the elevation allowance only; horizontal position error is not known.'
@@ -374,7 +371,7 @@ function mount(host, ctx) {
     el('div', { class: 'v3d__note' },
       el('p', {}, previewNote, unverifiedNote),
       terrain?.loadNote && el('p', { class: 'v3d__terrain-note', role: 'status' }, terrain.loadNote),
-      summitHeightNote(peak, terrain) && el('p', { class: 'v3d__summit-height' }, summitHeightNote(peak, terrain)),
+      summitHeightNote(peak, terrain, summit) && el('p', { class: 'v3d__summit-height' }, summitHeightNote(peak, terrain, summit)),
       waypointStatusList(placement, { statusLine: core.routes.waypointStatusLine, notes: core.routes.placementNotes(placement).slice(1) }),
       limitsDetails('Limits of this view', [...new Set(limitItems)])));
 
@@ -434,7 +431,8 @@ function mount(host, ctx) {
     } else if (hit && Number.isFinite(hit.elevM)) {
       ro.cursor.value.textContent = `${fmtNum(hit.elevM)} m`;
       const filled = L.gapShareText(terrain, hit.xKm, hit.yKm);
-      ro.cursor.sub.textContent = `range ${fmtRange(hit.elevRangeM?.min, hit.elevRangeM?.max)} m${filled ? ` \u00b7 ${filled}` : ''}`;
+      ro.cursor.sub.title = filled ? '' : words.heightNote ?? '';
+      ro.cursor.sub.textContent = `range ${fmtRange(hit.elevRangeM?.min, hit.elevRangeM?.max)} m${filled ? ` \u00b7 ${filled}` : words.heightNote ? ' \u00b7 not a measured accuracy' : ''}`;
     } else {
       ro.cursor.value.textContent = NO_VALUE;
       ro.cursor.sub.textContent = view.webgl === false ? 'no 3D view in this browser'
