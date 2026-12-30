@@ -103,6 +103,8 @@ test('bad messages are dropped and do not move the counter', async () => {
     assert.equal(t.host.log.notes.length, bad.length);
     assert.equal(t.host.log.values.peakId, undefined);
     await t.host.command(`M 0 ${m({ type: 'somethingNew' })}`);
+    await t.host.command(`M 0 ${m({ type: 'glassRects', payload: { windowWidth: 10, windowHeight: 10, rects: [] } })}`);
+    assert.deepEqual(t.host.log.scenes, ['glassRects']);
     await t.host.command(`M 0 ${m({ payload: { patch: { peakId: 7, layers: null, sun: [] } } })}`);
     assert.deepEqual(t.host.log.values, {});
     await t.host.command(`M 0 ${m({ type: 'ping', seq: 9, payload: { id: 3 } })}`);

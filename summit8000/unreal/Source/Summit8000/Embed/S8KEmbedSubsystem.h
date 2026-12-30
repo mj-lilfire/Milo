@@ -12,6 +12,7 @@ class AActor;
 class ALandscapeProxy;
 class APlayerController;
 class IConsoleObject;
+class SCanvas;
 class SWebBrowser;
 class SWidget;
 class US8KEmbedBridge;
@@ -41,6 +42,7 @@ struct FS8KMapPoint
  *
  * It does nothing unless asked: start with -S8KEmbed, or type s8k.Embed.Open in the console.
  *   -S8KPanels=right+top                            which edges get a panel (left, right, top, bottom)
+ *   -S8KPanels=overlay                              one see-through page over the whole window instead
  *   -S8KEmbedSelfTest                               try the main functions and log PASS or FAIL for each
  *   -S8KGlassTest                                   show the transparency test page instead of the panels
  *   -S8KWebUrl=http://127.0.0.1:8000/summit8000/    where the web tool is served
@@ -68,6 +70,8 @@ public:
 	TArray<FString> GetCaptions() const;
 	/** False for straight links between waypoints, which must not look like a route. */
 	bool IsLineMapped() const { return !bLineNotPlaced; }
+	/** Where the notes start, as a fraction of the 3D view: their bottom left corner. */
+	FVector2D GetNotesCorner() const { return NotesCorner; }
 	/** Where the 3D view sits in the window, as fractions of its size. */
 	FVector2D GetViewOrigin() const { return ViewOrigin; }
 	FVector2D GetViewSize() const { return ViewSize; }
@@ -162,6 +166,27 @@ private:
 	TSharedPtr<SWidget> GlassBackdrop;
 	/** The page's solid areas, as fractions of the window. */
 	TArray<FBox2D> GlassAreas;
+
+	// -S8KPanels=overlay
+	struct FGlassPane
+	{
+		FBox2D Area = FBox2D(FVector2D::ZeroVector, FVector2D::ZeroVector);
+		/** As a fraction of the window's width. */
+		double Radius = 0.0;
+		bool bBlur = false;
+	};
+	bool bOverlay = false;
+	TSharedPtr<SCanvas> BlurCanvas;
+	TArray<FGlassPane> Panes;
+	bool bPanesKnown = false;
+	bool bPanesChanged = false;
+	FVector2D PanesDrawnFor = FVector2D::ZeroVector;
+	FVector2D NotesCorner = FVector2D(0.0, 1.0);
+
+	// The level's own cloud layer, put back when a weather look does not change it
+	float LevelCloudBaseKm = 0.0f;
+	float LevelCloudDepthKm = 0.0f;
+
 	double GlassShotAt = 0.0;
 
 	FString Notice;
@@ -201,6 +226,9 @@ private:
 	/** Reports the ground under a window pixel to the panels. False when there is none. */
 	bool PickAt(const FVector2D& Pixel);
 	void UpdateSelfTest(double Now);
+	void ReadGlassRects(const TSharedPtr<FJsonObject>& Payload);
+	void ReadViewportRect(const TSharedPtr<FJsonObject>& Payload);
+	void DrawBlur(const FVector2D& Size);
 	void OpenGlassTest();
 	void UpdateGlassTest(double Now);
 	void SaveWindow(const TCHAR* Name) const;

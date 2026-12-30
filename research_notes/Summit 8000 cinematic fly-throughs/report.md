@@ -19,7 +19,7 @@ Only Epic's documentation and the npm font packages could be opened from this en
 1. **Make the whole pilot in Unreal first, with nothing bought.** The look depends more on light, camera distance and cloud than on plugins. The first purchase worth considering is Ultra Dynamic Sky ($49.99 [S]), and only after the free cloud settings in section 2 have been tried.
 2. **Keep the camera 4 km or more from what it is looking at, 8 to 10 km where possible.** Terrain holds from 8 to 10 km, is acceptable at 4 to 6 km on 8 m data, and goes soft under 2 to 3 km [P]. No plugin fixes this: the missing detail is not in the data. Hide near ground with cloud.
 3. **Build the plume as real volume inside the engine's cloud material**, not as planes. Reasons in section 2.
-4. **Open each film with the name standing in the sky behind the summit**, in Anton (free, SIL Open Font License), with the height below. It appears once, in the first 9 seconds, then the flight continues clean. Animated examples are in `mockups/`.
+4. **Open each film with the name standing in the sky behind the summit, lit by the same low sun**, with the height below. It appears once, in the first 8 seconds. Three lettering options are in `mockups/`; the owner has still to choose.
 5. **Draw full base-camp-to-summit routes for three routes only:** Everest South Col, Everest North Col, and Manaslu. Those are the only mapped lines that reach a summit (section 6). The other films should be made without a complete route.
 6. **Music: use Scott Buckley's CC BY tracks for the pilot (free), and move to one paid library for the series.** Epidemic Sound or Artlist both fit; compare their current business terms first.
 7. **Do not generate climbers inside route shots.** At the distances where the terrain looks real, a climber is 1 to 4 pixels tall in 4K [M]. Use a line of head torches at dawn, made in Unreal and labelled illustrative. For close human shots, license real Everest footage (about $69 to $89 a clip [S]) before trying Higgsfield.
@@ -144,7 +144,7 @@ All platform figures are [S]. Three points matter:
 
 **Safe area for vertical.** Published numbers conflict. The box that satisfies both Google's reported overlay (840x960, centred) and Meta's reported ad margins (14% top, 35% bottom, 6% sides) is **x 120 to 960, y 480 to 1248** on a 1080x1920 frame. Keep all text inside it. The vertical mock-up does.
 
-**One flight, two formats.** Do not crop. Use one flight path and one timing with two cameras: horizontal filmback 36 x 20.25 mm, vertical 20.25 x 36 mm, each with its own lens and aim. The PC session confirms the filmback must be swapped with the output size [P]. The openings use horizontal angles of view of 33 and 20.5 degrees from the same moving position.
+**One flight, two formats.** Do not crop. Use one flight path and one timing with two cameras: horizontal filmback 36 x 20.25 mm, vertical 20.25 x 36 mm, each with its own lens and aim. The PC session confirms the filmback must be swapped with the output size [P]. The title stills use horizontal angles of view of 33 and 21 degrees from the same position.
 
 **Export.** H.264 High, BT.709, 4:2:0, AAC stereo 384 kbps. YouTube's listed 4K rate at 24 fps is 35 to 45 Mbps [S]; upload higher, about 60 to 80 Mbps, because it is re-encoded. The project's existing `libx264 -crf 17` is fine if bitrate lands there.
 
@@ -152,42 +152,50 @@ All platform figures are [S]. Three points matter:
 
 ## 5. The opening title
 
-![Horizontal opening](mockups/title-16x9.jpg)
+Third version, after the owner twice asked for much better lettering and after the creative director's critique. **The typeface is not chosen yet.**
 
-Revised after the owner's feedback on the first flat sketch: the title should feel like film, and appear **only in the opening**. Animated versions: `mockups/opening-16x9.mp4` and `mockups/opening-9x16.mp4` (still rendering on 30 December; the stills are frames from them).
+| | Look | Files in `mockups/` |
+|---|---|---|
+| **A. Wide** (my recommendation for 16:9) | Archivo Expanded, bold, widely spaced. Modern documentary | `title-A-wide-16x9.jpg`, `title-A-wide-9x16.jpg` |
+| **B. Serif** | Cinzel, widely spaced. Classic cinema | `title-B-serif-16x9.jpg` |
+| **C. Tall** | Anton. The boldest; strongest on a phone | `title-C-tall-16x9.jpg`, `title-C-tall-9x16.jpg` |
 
-These were drawn with a small custom renderer from the project's 8 m Everest heights. They show design, light and timing. They are **not** Unreal renders; their snow, rock detail and cloud are invented. Unreal should look better. The look follows the project's notes on the Mt Taranaki film: low warm sun, layered haze, cloud passing in front.
+![A](mockups/title-A-wide-16x9.jpg)
 
-**The sequence (9 seconds)**
+These come from a small custom renderer using the project's 8 m Everest heights. They show design and light. They are **not** Unreal renders; their snow, rock detail and cloud are invented.
 
-| Time | What happens |
-|---|---|
-| 0 to 1.3 s | Mountain only. The camera drifts forward and up from the cloud tops |
-| 1.3 to 3.9 s | EVEREST rises slowly from behind the summit, through haze |
-| 2.9 to 3.8 s | "8,849 METRES" fades in below, sharp and small |
-| to 6.8 s | Hold. Cloud drifts across the scene and the letters |
-| 6.8 to 8.1 s | Both dissolve. The same shot flies on with no text |
+**What makes it work: light, not effects**
 
-**Design rules**
+- **Sunset.** From the west, the last sun is on the summit while the valley is in blue shade. The letters take the same light: warm at the top, cooler and thinner at the feet.
+- No glow, bevel, outline or drop shadow on the name. Bevelled letters were tried and looked like office clip art.
+- The name stands about 5 km behind the summit. The mountain hides its feet between two letters.
+- The name is slightly dimmer than sunlit snow, so the mountain stays the brightest thing in frame.
+- Width: 54 to 62% of a horizontal frame, about 80% of a vertical one, with open sky above.
+- The height sits in the dark valley, in Archivo Expanded.
 
-- The name is an object in the scene, about 5 km behind the summit. The mountain hides part of it, cloud passes in front, and it brightens and dims with the haze.
-- The peak sits **between two letters** and hides only their feet. An early version covered the leg of the R, which then read as a B.
-- Two typefaces only: the name in Anton, tracking 7.5%; the height in Archivo Expanded, tracking 10%, with METRES at about half the size of the number.
-- Warm off-white, not pure white. A faint glow only: more looks like neon.
-- No counting numbers: a counter briefly shows wrong heights.
-- From the west, a wide frame puts **Nuptse higher in the picture than Everest**. Keep the named peak clearly highest. Check this for every mountain.
-- Tested title viewpoints for all fourteen peaks are in `title-viewpoints.md`.
-- Nothing else is on screen during the title. No subtitle, logo or credit.
+**Movement and timing (designed, not yet animated)**
+
+- The camera barely moves. The light moves: shadow climbs the face during the shot.
+- The name does not slide or rise. Haze clears to reveal it over about 2.5 seconds, starting at 1.3 s.
+- It dissolves by 8.1 s in 16:9 and by about 6 s in 9:16. The flight then continues with no title.
+
+**Checks for every peak**
+
+- The named peak must be clearly the highest thing in frame. From the west, a wide shot puts Nuptse above Everest. Positions for all fourteen peaks are in `title-viewpoints.md`.
+- Every letter must still read. Covering too much of the R turned it into a B.
+
+**The owner's reference video is not identified.** The Mt Taranaki film was assumed, but the creative director stepped through frames of it and found no title. What it does show is a nearly fixed view in which the light changes, and that is used here.
 
 **Typefaces**
 
 | Typeface | Licence | Notes |
 |---|---|---|
-| **Anton** (recommended) | SIL OFL 1.1 [R, licence file] | Heaviest and most legible on a phone; long names such as KANGCHENJUNGA still fit |
+| **Anton** (option C) | SIL OFL 1.1 [R, licence file] | Heaviest and most legible on a phone; long names such as KANGCHENJUNGA still fit |
 | Big Shoulders 900 | SIL OFL 1.1 [R] | More character; second choice |
-| Barlow Condensed | SIL OFL 1.1 [R] | **Use for route labels** |
+| Barlow Condensed | SIL OFL 1.1 [R] | Dropped: Archivo does this job |
 | Oswald 700 | SIL OFL 1.1 [R] | Neutral |
-| **Archivo Expanded** (for the height) | SIL OFL 1.1 [R] | Wide and calm; contrasts with Anton |
+| **Archivo** (option A, all heights and route labels) | SIL OFL 1.1 [R] | Wide and calm at its Expanded width |
+| Cinzel (option B) | SIL OFL 1.1 [R] | Classic film serif |
 | Bebas Neue | SIL OFL 1.1 [R] | Overused, and has no lower-case m |
 | Druk Wide (paid) | $200 family, about $50 a style; the standard licence is reported to cover film titles and social posts [S] | The premium option |
 
@@ -195,7 +203,7 @@ Comparison sheet: `mockups/typefaces.png`. Prices for Knockout, Monument Extende
 
 **How to build it**
 
-1. **In the scene (preferred).** Text 3D actor with the Anton file; the plugin is Experimental [R]. Place it about 5 km behind the summit, facing the title camera. At that depth the word must be about 5 km wide to fill 60% of the horizontal frame. Use an emissive white material and no shadow casting. The renderer then adds real haze, and cloud can pass in front.
+1. **In the scene (preferred).** Text 3D actor with the chosen font file; the plugin is Experimental [R]. Place it about 5 km behind the summit, facing the title camera. At that depth the word must be about 5 km wide to fill 60% of the horizontal frame. Use an emissive material with a warm-to-cool gradient from top to foot, and no shadow casting. The renderer then adds real haze, and cloud can pass in front.
 2. **Fallback.** Render a sky matte, then place the text between sky and mountain in Resolve. Add a slight haze tint and blur at the foot of the letters.
 
 The height should always be an overlay, so it stays sharp.
@@ -350,7 +358,7 @@ Never show a generated climber or tent at a real accident site, in a named team'
 
 | Time | Shot |
 |---|---|
-| 0 to 9 s | Opening title over the cloud tops, one continuous move from the west; music swell as the name rises |
+| 0 to 9 s | Opening title over the cloud tops, an almost still view from the west at sunset; music swell as haze clears from the name |
 | 9 to 10 s | Text gone; the camera keeps climbing |
 | 10 to 23 s | High west-south-west view; South Col line draws; camp labels small and brief, one at a time |
 | 23 to 27 s | Line reaches the summit; plume in low sun |
@@ -360,8 +368,8 @@ Never show a generated climber or tent at a real accident site, in a named team'
 
 | Time | Shot | Camera |
 |---|---|---|
-| 0 to 9 s | Opening title | From 12.3 to 11.1 km west, rising 6,600 to 7,100 m, about 61 mm |
-| 9 to 18 s | Same move continues, no text; first light on the face | Climbing to about 8,500 m |
+| 0 to 9 s | Opening title at sunset | About 11.8 km west, 6,900 m, about 61 mm; almost still while the light changes |
+| 9 to 18 s | The camera begins to move, no text; last light on the summit | Climbing to about 8,500 m |
 | 18 to 30 s | Slow arc across the south-west face | 9 to 10 km |
 | 30 to 52 s | Route draws from base camp to summit | 8 km, bearing 255 degrees, 10,500 m; drift only |
 | 52 to 60 s | Before dawn: head torches above Camp 4, labelled illustrative | 100 to 200 mm, 6 km or more |

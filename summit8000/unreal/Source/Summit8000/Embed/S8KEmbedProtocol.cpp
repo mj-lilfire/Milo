@@ -125,6 +125,9 @@ void FS8KEmbedProtocol::PostHello()
 	TArray<TSharedPtr<FJsonValue>> Capabilities;
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("pick")));
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("cameraChanged")));
+	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("viewportRect")));
+	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("glassRects")));
+	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("glassBlur")));
 	Hello->SetArrayField(TEXT("capabilities"), Capabilities);
 	Hello->SetNumberField(TEXT("protocol"), 1);
 	Hello->SetBoolField(TEXT("reply"), true);
@@ -252,7 +255,7 @@ void FS8KEmbedProtocol::Receive(const FString& Text, int32 FromWidget, double No
 	{
 		ReceiveState(Payload, MessageSeq, Source);
 	}
-	else if (Type == TEXT("route") || Type == TEXT("markers") || Type == TEXT("hazardCells") || Type == TEXT("viewportRect"))
+	else if (Type == TEXT("route") || Type == TEXT("markers") || Type == TEXT("hazardCells") || Type == TEXT("viewportRect") || Type == TEXT("glassRects"))
 	{
 		if (OnScene)
 		{

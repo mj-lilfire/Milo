@@ -1,25 +1,25 @@
 # The combined app: web panels docked in the Unreal window
 
-Status, 30 December 2026: **compiled and started in Unreal 5.9 by the PC session; not yet
-used by a person.** Results so far:
+Status, 30 December 2026. **The docked layout works in Unreal 5.9 on the owner's PC.** Built and run by
+the PC session at commit d5b0cd6:
 
-- Compiled first time at commit 4825125 with only the `Build.cs` line in section 2. No `.uproject`
-  change was needed.
-- `Combined.bat Everest`: both panels loaded their pages, 14 peaks were read, one Landscape was
-  found and 20 saved route actors were hidden.
-- Messages pass both ways (read from the log, not from the screen): the page sent its route, which it
-  does only after receiving the host's `ready`. All 9 route points were left out for want of a
-  `placed` mark, as designed.
-- Seen in a window capture (Everest, right and top): both panels draw cleanly, the 3D view fills the
-  rest undistorted, the top panel says "3D HOST CONNECTED", and three sample team markers and the
-  captions are drawn. Checklist items 1, 3 and 4 pass.
-- While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
-  before rebuilding the same peak.
-- Not yet checked: choosing a peak, the sun, picks, flying, frame rate, `Fly.bat`.
-- From Git Bash, `cmd /c Combined.bat` fails. Double-click it or use PowerShell.
+- Self-test, 0 failures: connection, clock and sun, pick, opening K2 and Lhotse, 279 of 279 route
+  points on the ground, flying.
+- 93 frames a second on average with two panels at 1920 x 1080, slowest frame 26 ms (RTX 5090).
+- Glass test: the page is transparent, all eight tints are within 1 of 255 of the expected colour,
+  and Slate's blur works under it. The browser is Chromium 147.
+- `Fly.bat` is unchanged: it opens with no panels, notes or warnings.
+- Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
+  flying feels.
 
-The code was written by the integration session, which has no access to Unreal. Section 5 says what
-was tested elsewhere.
+**Not compiled yet:** everything after d5b0cd6. That is the floating layout (section 9), stronger
+weather looks, a K2 picture in the self-test, and hiding the fly camera's help card.
+
+While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
+before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
+PowerShell.
+
+The code was written by the integration session, which has no access to Unreal.
 
 ## 1. What it does
 
@@ -36,8 +36,7 @@ The web tool's panels sit at the edges of the Unreal window and the 3D view fill
 **The peak and route selectors are only in the `top` panel**, so the default is `right+top`. A right
 panel alone cannot change the peak.
 
-Not in this version: the transparent overlay layout, hazard cells (received and counted on screen,
-not drawn), and any packaged build.
+Not in this version: hazard cells (received and counted on screen, not drawn), and any packaged build.
 
 **Routes will not appear yet.** Only waypoints marked `placed: true`, and a line marked
 `linePlaced: true`, are drawn. The web tool does not send those marks yet (section 7). The screen
@@ -156,9 +155,6 @@ instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-g
 | Does `ALandscapeProxy::GetHeightAtLocation` work in `-game`? | Points are not drawn and the log says so |
 | Is the 3 m clearance enough to keep lines out of the ground close up? | Raise it in `DrapeAll` |
 
-For the overlay layout, later: whether the browser can be transparent, and whether clicks pass
-through it to the 3D view.
-
 ## 7. Requests to the other sessions
 
 To the PC session (its answers of 30 December 2026 are built in):
@@ -207,3 +203,38 @@ Plan: serve the files from inside the app with the engine's `HttpServer` module.
 - Terrain credits and licence terms must be checked before a package is given to anyone else.
 
 Do this after checklist items 1 to 12 pass with the Python server.
+
+## 9. The floating glass layout
+
+`Combined.bat Everest overlay` shows one see-through page over the whole window
+(`index.html?embed=overlay`). Written, not compiled. The docked layout is unchanged.
+
+- **Blur.** The page cannot blur a scene it does not paint, so Unreal draws a background blur under
+  each glass shell, from rectangles the page sends.
+- **Clicks.** A browser widget takes every click on its rectangle, clear or not. The host makes the
+  page clickable only while the cursor is over one of the page's rectangles; elsewhere the mouse
+  belongs to the 3D view. While a button is held nothing switches, so drags are not cut off.
+- **Until the page sends rectangles**, the host uses `viewportRect`: everything outside the clear area
+  is clickable, nothing is blurred.
+
+### Proposed message `glassRects` (page to host), for the web tool session to review
+
+Additive, protocol version stays 1. A host that does not know it ignores it. Sent when the page
+becomes ready and whenever a shell appears, moves, resizes or goes away; it replaces the last one. The
+page keeps the newest and sends it again to a host that joins, as it does for `viewportRect`.
+
+```json
+{ "windowWidth": 1920, "windowHeight": 1080,
+  "rects": [ { "x": 24, "y": 24, "width": 860, "height": 56, "radius": 28, "blur": true } ],
+  "notes": { "x": 24, "y": 1056 } }
+```
+
+- CSS pixels from the page's top left. At most 32 rectangles.
+- `rects` must include **every** area that should take clicks, open menus and dialogs included. Use
+  `blur: false` for areas without glass, such as plates.
+- `radius` is the shell's corner radius. The page's own tint and edges are drawn by the page.
+- `notes` is where the bottom left corner of the host's notes goes. Keep a clear column above it,
+  about 200 px high: the notes must never be covered.
+- The host's `hello` lists the capability `glassBlur`. The page can switch to `data-glass="full"` when
+  it sees that, and stay on `lite` otherwise.
+- Please do not send during an animation at full rate; ten a second is enough.
