@@ -221,6 +221,10 @@ class Overlay:
         self.ter = Terrain(plan["peak"]); r = plan.get("route")
         self.pieces, self.total, self.camps = route(r["id"], self.ter) if r else ([], 0, [])
         self.solid = len(self.pieces); self.mapped = self.total
+        for c in self.camps:                                       # "heights" in the plan: the height an open source gives, or null to show the name only
+            if r and c["id"] in r.get("heights", {}):
+                c["alt"] = r["heights"][c["id"]]
+                if c["estimated"] and c["alt"] and self.pieces: L = np.concatenate([p for p, _ in self.pieces]); up = np.flatnonzero(L[:, 2] * 1000 >= c["alt"]); c["p"] = L[up[0]].copy() if len(up) else c["p"]     # an estimated camp sits where the line reaches that height
         if r and r.get("approximate"): q, self.total = approximate(r["id"], self.ter, self.total); self.pieces = self.pieces + q; self.sure = approximate.sure
         self.u = min(self.W, self.H) / 1080.0; self.side = {}; self.drawn = []
         if r and r.get("hidden") and not any(k["kind"] == "faint" and k["text"].replace("\n", " ") == FAINT for k in plan.get("captions", [])): raise ValueError(f"a plan that shows hidden parts needs a caption of kind 'faint' saying '{FAINT}'")

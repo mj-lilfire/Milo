@@ -25,6 +25,10 @@
   ],
   "hidden": {
    "strength": 0.35
+  },
+  "heights": {
+   "c1": 5000,
+   "c2": 5700
   }
  },
  "captions": [

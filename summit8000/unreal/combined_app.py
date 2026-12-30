@@ -18,10 +18,17 @@ import time
 import urllib.error
 import urllib.request
 
+try:
+    import msvcrt
+except ImportError:
+    msvcrt = None
+    import fcntl
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 HOST = "127.0.0.1"             # this PC only
 PORTS = range(8000, 8020)
+SECOND_START_S = 6              # long enough to read why a second double-click does nothing
 # This PC's Unreal 5.9 install; set S8K_EDITOR if the engine moves.
 EDITOR = r"C:\Users\matth\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe"
 RUN_PATH = re.compile(r"^/run-[0-9a-f]+(?=/)")
@@ -134,6 +141,27 @@ def check(url):
             raise RuntimeError("the web server does not give this folder's page")
 
 
+def take_turn(path=None):
+    """The one place for an app started by double-click, or None when one is open already.
+
+    Unreal shows no window for a while, so a second double-click is easily made. The file is locked,
+    not merely there: the lock goes with this program however it ends, so nothing is ever left over.
+    """
+    path = path or os.path.join(HERE, "Saved", "S8K", "combined_app.lock")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    held = open(path, "a+")
+    try:
+        if msvcrt:
+            held.seek(0)
+            msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        held.close()
+        return None
+    return held
+
+
 def is_layout(word):
     return word in ("overlay", "glasstest") or set(word.split("+")) <= {"left", "right", "top", "bottom"}
 
@@ -143,7 +171,7 @@ def viewer_command(args, url, other_port=False):
     # A layout may come first, with no mountain: "Combined.bat overlay".
     named = bool(args) and not is_layout(args[0])
     level = args.pop(0) if named else "Everest"
-    panels = args.pop(0) if args and is_layout(args[0]) else "right+top"
+    panels = args.pop(0) if args and is_layout(args[0]) else "overlay"     # floating glass over the mountain
     command = [os.environ.get("S8K_EDITOR", EDITOR), os.path.join(HERE, "Summit8000.uproject"), level,
                "-game", "-windowed", "-ResX=1920", "-ResY=1080", "-ExecCmds=DisableAllScreenMessages",
                "-S8KEmbed", "-S8KPanels=" + panels, "-S8KWebUrl=" + url, "-log"]
@@ -159,6 +187,20 @@ def viewer_command(args, url, other_port=False):
 
 
 def main(args):
+    # Started with words, as the tests do, an app may run beside another.
+    turn = None if args else take_turn()
+    if not args and turn is None:
+        print("Summit 8000 is already open, or still starting. This second start closes by itself.", flush=True)
+        time.sleep(SECOND_START_S)
+        return 0
+    try:
+        return run(args)
+    finally:
+        if turn:
+            turn.close()
+
+
+def run(args):
     server, said = start_server(PORTS)
     try:
         url = page_url(server)

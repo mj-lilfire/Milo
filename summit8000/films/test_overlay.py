@@ -207,6 +207,20 @@ def test_finished_k2_plans_do_not_show_hidden_parts():
     import glob, json
     for f in glob.glob("shots/k2-*-plan.json"): assert not (json.load(open(f, encoding="utf-8")).get("route") or {}).get("hidden"), f
 
+def test_films_on_hold_make_no_camera():
+    import json, subprocess, sys, tempfile, os
+    for n, q in json.load(open("films.json", encoding="utf-8")).items():
+        if q.get("on_hold"):
+            with tempfile.TemporaryDirectory() as d: r = subprocess.run([sys.executable, "make_camera.py", f"shots/{n}.json", "--out", d], capture_output=True, text=True); assert r.returncode and "DO NOT RENDER" in r.stderr and not os.listdir(d), n
+
+def test_summit_points_agree():
+    """plan, label and the end of a complete dashed line are one place, and it is the highest ground beside the published position"""
+    import json
+    for n, q in json.load(open("films.json", encoding="utf-8")).items():
+        t = o.Terrain(q["peak"]); s = json.load(open(f"shots/{n}.json", encoding="utf-8")); a = np.array(t.local(*s["summit"]), float); g = np.arange(-.3, .301, .01); X, Y = np.meshgrid(a[0] + g, a[1] + g); assert t.at(X, Y).max() - t.at(*a) < .006, n
+        dot = next(c["p"] for c in o.route(q["route"], t)[2] if c["id"] == "summit"); assert np.hypot(*(dot[:2] - a)) < .1, n
+        if q["approx"] and not q["route"].startswith("gasherbrum-ii-"): assert np.hypot(*(o.approximate(q["route"], t, 0)[0][-1][0][-1][:2] - a)) < .05, n
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):

@@ -26,6 +26,10 @@
   "approximate": true,
   "hidden": {
    "strength": 0.35
+  },
+  "heights": {
+   "c2": 6400,
+   "c3": null
   }
  },
  "captions": [

@@ -25,6 +25,7 @@ def make(i):
     if "least_lead" in q: s["least_lead"], s["why_least_lead"] = q["least_lead"], q["why_lead"]
     d0 = dt.datetime.fromisoformat(q["when"]); z = sun.ZONE.get(q["peak"], 5.75); s["sun"] = [dict(zip(("t", "azimuth", "height"), (t, *(round(v, 2) for v in sun.position(d0 - dt.timedelta(hours=z), ter.lat0, ter.lon0))))) for t, d0 in ((0, d0), (T, dt.datetime.fromisoformat(q.get("when_end", q["when"]))))]
     if "when_end" in q: s["sun_stands_for"] += f", moving on to {q['when_end'][11:]} by the end"
+    if q.get("on_hold"): s = dict(on_hold=q["on_hold"], **s)
     if q.get("plume"): s["plume"] = q["plume"]
     if q.get("cloud_layers"): s["cloud_layers"] = q["cloud_layers"]
     if "arc" in q: s["arc"] = dict(zip(("from", "to"), q["arc"])); s["test_stills_seconds"] = q["stills"]
@@ -37,7 +38,7 @@ def make(i):
         if v: cr = "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors." + ("\nDashed line: our approximation. 3D visualisation." if q["approx"] else "\n3D visualisation.") + ("\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative." if q.get("smoothed") else "\nFine rock and snow detail\nand cloud are illustrative.")
         a, b = q["draw"]; end = T - 3.1; assert end - .5 - a - b >= 4 - 1e-6, (i, "the whole route must stay up four seconds")
         pl = dict(peak=q["peak"], title=dict(text=name, start=.2 if v else 1.0, end=5.5 if v else 7.5, reveal=1.2 if v else 2.5, width=W[sh], foot=foot, light=q["tone"]), summit_label=dict(text=q["label"], start=a + b, end=T + .4),
-                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {})),
+                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {}), **({"heights": q["heights"]} if q.get("heights") else {})),
                   captions=[hc, dict(kind="note", start=a, end=end - .2, text=q["note"][1 if v else 0], y=.6, size=28 if v else 22), dict(kind="credit", text=cr, start=end + .05, end=T + .6, **({"y": round(.645 - cr.count("\n") * 25 * 1.4 / 1920, 4)} if v else {}))])
         if q.get("hidden"): pl["captions"].insert(2, dict(kind="faint", start=a, end=end - .2, text=o.FAINT, y=.55))
         old = os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json")          # keep where check_text.py --fix put an unchanged note

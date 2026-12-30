@@ -165,6 +165,7 @@ const ctx = {
   openRoute: (routeId) => openRoute(routeId),
   // A flyover the 3D host flies by itself (flight.js). on(fn): fn({ at, source }), fn({ joined }) or fn({ present: [source] }).
   hostFlight: { send: (p) => bridge?.send('flight', p) ?? false, count: () => hostSources().length, on: (fn) => { flightListeners.add(fn); return () => flightListeners.delete(fn); } },
+  allRoutes: () => dataset?.routes ?? {},
   covers: () => cover !== null, flatGlobe: wanted.get('globe') === 'flat',
 };
 

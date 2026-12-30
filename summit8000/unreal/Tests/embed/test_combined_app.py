@@ -125,8 +125,49 @@ class CombinedApp(unittest.TestCase):
                 self.assertIn(part, line)
             self.assertNotIn(b"old copy", page)
 
+    def test_a_second_double_click_starts_nothing(self):
+        started = []
+        with tempfile.TemporaryDirectory() as work:
+            before = app.run, app.take_turn, app.SECOND_START_S
+            lock = functools.partial(before[1], os.path.join(work, "a", "lock"))
+            app.take_turn, app.SECOND_START_S = lock, 0
+
+            def run(args):
+                started.append(list(args))
+                if len(started) == 1:
+                    out = io.StringIO()
+                    with contextlib.redirect_stdout(out):
+                        self.assertEqual(app.main([]), 0)          # while the first is open
+                    self.assertIn("already open", out.getvalue())
+                    app.main(["K2", "overlay", "selftest"])        # a named start may run beside it
+                if len(started) == 4:
+                    raise RuntimeError("it could not start")
+            app.run = run
+            try:
+                app.main([])
+                self.assertEqual(started, [[], ["K2", "overlay", "selftest"]])
+                app.main([])                                       # the first has closed
+                with self.assertRaises(RuntimeError):
+                    app.main([])
+                app.main([])                                       # and after one that failed
+                self.assertEqual(len(started), 5)
+            finally:
+                app.run, app.take_turn, app.SECOND_START_S = before
+
+    def test_the_two_files_to_double_click(self):
+        here = os.path.dirname(APP)
+        with open(os.path.join(here, "Combined.bat"), "rb") as f:
+            combined = f.read()
+        with open(os.path.join(here, "Summit 8000.bat"), "rb") as f:
+            simple = f.read()
+        self.assertIn(b'call "%~dp0Combined.bat"\r\n', simple)
+        for text in (combined, simple):
+            self.assertEqual(text.count(b"\n"), text.count(b"\r\n"))
+        self.assertIn(b"where python", combined)
+        self.assertIn(b'combined_app.py" %*\r\nif errorlevel 1 pause', combined)
+
     def test_viewer_arguments(self):
-        self.assertIn("-S8KPanels=right+top", app.viewer_command([], "u"))
+        self.assertIn("-S8KPanels=overlay", app.viewer_command([], "u"))
         self.assertIn("Everest", app.viewer_command([], "u"))
         self.assertIn("-S8KGlassTest", app.viewer_command(["Everest", "glasstest"], "u"))
         self.assertNotIn("-S8KEmbedSelfTest", app.viewer_command(["K2", "overlay"], "u"))
@@ -137,9 +178,12 @@ class CombinedApp(unittest.TestCase):
             command = app.viewer_command(args, "u")
             panels = [a.split("=")[1] for a in command if a.startswith("-S8KPanels=")][0]
             return command[2], panels, "-S8KStartLive" in command, "-S8KEmbedSelfTest" in command
-        self.assertEqual(start(), ("Everest", "right+top", False, False))
+        self.assertEqual(start(), ("Everest", "overlay", False, False))        # a double-click
         self.assertEqual(start("overlay"), ("Everest", "overlay", False, False))
-        self.assertEqual(start("K2"), ("K2", "right+top", True, False))
+        self.assertEqual(start("K2"), ("K2", "overlay", True, False))
+        self.assertEqual(start("K2", "right+top+left"), ("K2", "right+top+left", True, False))
+        self.assertEqual(start("right+top"), ("Everest", "right+top", False, False))
+        self.assertEqual(start("K2", "selftest"), ("K2", "overlay", True, True))
         self.assertEqual(start("K2", "overlay"), ("K2", "overlay", True, False))
         self.assertEqual(start("Everest", "overlay", "selftest"), ("Everest", "overlay", True, True))
         self.assertEqual(start("overlay", "selftest"), ("Everest", "overlay", False, True))
