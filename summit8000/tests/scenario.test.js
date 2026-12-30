@@ -5,6 +5,10 @@ import { buildSampleScenario, localTimeFor, SAMPLE_LABEL } from '../app/scenario
 import { scheduleFor, projectArrival, oxygenRemaining, formatLocal, toMs, exportLog } from '../core/plan.js';
 import { progressFor } from '../core/tracking.js';
 import { atAltitude, ensembleStats, findWindows } from '../core/weather.js';
+import { solarPosition, sunDayLandmarks } from '../app/solar.js';
+import { teamView } from '../app/views/live-logic.js';
+import { routePlacement } from '../core/routes.js';
+import { loadIndexedTerrain } from './helpers/terrain-files.js';
 
 const dir = new URL('../data/', import.meta.url);
 const peaks = JSON.parse(readFileSync(new URL('peaks.json', dir), 'utf8'));
@@ -28,6 +32,45 @@ test('builds for all 15 routes and every part is flagged as sample data', () => 
     assert.ok(s.log.length >= 2 && s.log.every((e) => /sample/.test(e.author)));
     assert.ok(s.flags.some((f) => f.startsWith('Sample data')));
     assert.ok(toMs(s.plan.startTime) < toMs(s.now) && toMs(s.now) < toMs(s.plan.turnaroundTime), r.id);
+  }
+});
+
+test('all 15 routes open 30 to 60 minutes after sunrise there, on the invented day, with everyone in a state that fits', () => {
+  for (const r of routes) {
+    const peak = peakOf(r), s = buildSampleScenario(r, peak), now = toMs(s.now), start = toMs(s.plan.startTime), turn = toMs(s.plan.turnaroundTime), off = s.localTime.utcOffsetMinutes * 60000;
+    const local = new Date(now + off).toISOString(), day = Date.parse(`${local.slice(0, 10)}T00:00:00Z`) - off, sun = sunDayLandmarks(day, peak.lat, peak.lon);
+    const after = (now - day) / 60000 - sun.sunriseMin;
+    assert.ok(after >= 30 && after <= 60, `${r.id}: ${after} min after sunrise`);
+    assert.ok(solarPosition(now, peak.lat, peak.lon).elevationDeg > 5, r.id);
+    assert.equal(local.slice(0, 10), off === 300 * 60000 ? '2027-07-20' : '2027-05-20', `${r.id}: the same invented day`);
+    // The push: left in the night before, still going up, and well before its turnaround.
+    const hours = s.legs.reduce((a, l) => a + l.plannedHours, 0), share = (now - start) / 3600000 / hours, from = new Date(start + off).toISOString();
+    assert.ok(share > 0.5 && share <= 0.8, `${r.id}: ${share.toFixed(2)} of the ascent`);
+    assert.ok(from.slice(11, 16) === '23:40' || (from.slice(0, 10) === local.slice(0, 10) && from.slice(11, 16) < '04:00'), `${r.id}: left at ${from}`);
+    assert.ok(turn - now > 90 * 60000 && turn > start + hours * 3600000, `${r.id}: turnaround after the planned arrival and still ahead`);
+    // Everyone: the three climbers between the high camp and the top, the two others where they hold.
+    const top = r.waypoints.at(-1), camp = r.waypoints.find((w) => w.id === s.plan.legs[0].from), byId = (id) => r.waypoints.find((w) => w.id === id);
+    for (const m of s.team) {
+      const f = s.fixes[m.id].filter((q) => toMs(q.time) <= now).at(-1);
+      if (m.status === 'climbing') assert.ok(f.elevM > camp.altM.typical + 20 && f.elevM < top.altM.typical - 20, `${r.id} ${m.id} at ${f.elevM} m`);
+      else assert.ok(Math.abs(f.elevM - byId(m.holdingAt).altM.typical) < 10, `${r.id} ${m.id}`);
+      const p = s.plan.team.find((q) => q.id === m.id);
+      if (p.oxygen) {
+        const o = oxygenRemaining(p, s.oxygenLog[m.id], s.now);
+        assert.ok(o.litresRemaining > 0 && (m.status === 'climbing' ? o.litresRemaining < o.litresStart : o.litresRemaining === o.litresStart), `${r.id} ${m.id}: ${o.litresRemaining} of ${o.litresStart} L`);
+      }
+    }
+    // What Live shows at the opening: nobody on the summit or on the way down.
+    const terrain = loadIndexedTerrain(peak.id), team = teamView({ scenario: s, route: r, peak, now: s.now, placement: routePlacement(r, peak, terrain) });
+    for (const v of team) assert.ok(v.progress?.state !== 'descending' && v.reached === null, `${r.id} ${v.id}`);
+    // The log: in order, all of it before the clock, and naming the turnaround of the plan.
+    const times = s.log.map((e) => toMs(e.time));
+    assert.ok(times.every((t, i) => t < now && (!i || t >= times[i - 1])), r.id);
+    assert.ok(s.log.at(-1).text.includes(new Date(turn + off).toISOString().slice(11, 16)), r.id);
+    // The forecast: from before the start to well past the turnaround, with the quiet spell about the summit hours.
+    assert.ok(s.forecast.timesMs[0] <= start && s.forecast.timesMs.at(-1) >= turn + 24 * 3600000, r.id);
+    const at = atAltitude(s.forecast, top.altM.typical), wind = ensembleStats(Object.fromEntries(Object.entries(at.models).map(([k, v]) => [k, v.windKmh]))).median, near = (t) => wind[s.forecast.timesMs.findIndex((x) => x >= t)];
+    assert.ok(near(now) < 60 && near(start + hours * 3600000) < 60 && Math.max(...wind) > near(now) + 15, `${r.id}: wind ${near(now)} now`);
   }
 });
 
