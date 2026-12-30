@@ -9,6 +9,7 @@ import {
 } from '../ui.js';
 import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import * as L from './live-logic.js';
+import { NO_HEIGHT } from '../../core/height.js';
 import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks } from './hazards-logic.js';
 import { hazardCoverage, coverageTextOfFields, hazardLines, hazardLineText } from '../../core/coverage.js';
 
@@ -476,6 +477,7 @@ function bandsFor(st) {
   if (m.bands && m.bands.series === series) return m.bands;
   const places = L.forecastPlaces(st.route);
   const rows = places.map((p) => {
+    if (p.altM === null) return { place: p, band: null, noHeight: true };
     try { return { place: p, band: L.altitudeBand(series, p.altM) }; } catch (err) { return { place: p, band: null, error: err }; }
   });
   m.bands = { series, rows };
@@ -785,12 +787,12 @@ function renderForecast(st, rows, nowMs) {
   const first = rows[0]?.now;
   const inRange = first && first.index >= 0;
   const body = rows.map(({ place, now, error }) => el('tr', {},
-    el('th', { scope: 'row' }, place.name, el('span', { class: 'live-cell__range' }, `${fmtNum(place.altM)} m`)),
+    el('th', { scope: 'row' }, place.name, el('span', { class: 'live-cell__range' }, place.altM === null ? NO_VALUE : `${fmtNum(place.altM)} m`)),
     ...(now && now.wind
       ? [el('td', {}, fmtRange(now.wind.min, now.wind.max), el('span', { class: 'live-cell__range' }, fmtNum(now.wind.median))),
         now.temp ? cell(now.temp.median, now.temp.min, now.temp.max, degC) : el('td', {}, NO_VALUE),
         now.chill ? cell(now.chill.median, now.chill.min, now.chill.max, degC) : el('td', {}, NO_VALUE)]
-      : [el('td', { colspan: '3', class: 'live-turn__na' }, error ? 'not computable' : inRange ? 'outside the series\u2019 pressure levels' : 'no data at this time')])));
+      : [el('td', { colspan: '3', class: 'live-turn__na' }, place.altM === null ? NO_HEIGHT : error ? 'not computable' : inRange ? 'outside the series\u2019 pressure levels' : 'no data at this time')])));
   const models = first?.models ?? 0;
   fill(m.fcBox,
     head,

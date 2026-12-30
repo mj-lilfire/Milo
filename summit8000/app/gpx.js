@@ -7,6 +7,7 @@
 // comes out as short plain text. Times in the file are not read.
 
 import { toLocalKm, waypointStatusLine, OSM_CREDIT, NO_MAPPED_LINE } from '../core/routes.js';
+import { withoutHeight } from '../core/height.js';
 import { routeNotes } from './flyover-path.js';
 
 export const GPX_LIMITS = Object.freeze({ bytes: 10e6, points: 200000, segments: 500, drawn: 4000, tag: 4000, name: 60 });
@@ -43,6 +44,7 @@ export function mappedSegments(route, placement) {
 export function routeGpx({ peak, route, placement, withUnsourced = false }) {
   const { put, noSource, notPlaced } = exportWaypoints(placement, { withUnsourced });
   const segments = mappedSegments(route, placement), names = (list) => list.map((w) => shortName(w.name)).join(', ');
+  const bare = notPlaced.filter(withoutHeight), off = notPlaced.filter((w) => !withoutHeight(w));
   const osm = segments.length > 0 || put.some((w) => w.usesOsm);
   const desc = [
     'NOT FOR NAVIGATION. Positions are approximate and not surveyed.',
@@ -50,7 +52,8 @@ export function routeGpx({ peak, route, placement, withUnsourced = false }) {
     routeNotes(placement).join(' '),
     'Heights of waypoints are listed heights, not measured at these positions. Each waypoint says where its position comes from.',
     noSource.length ? (withUnsourced ? `Included although no source was found for the position: ${names(noSource)}.` : `Left out, because no source was found for the position: ${names(noSource)}.`) : '',
-    notPlaced.length ? `Left out, because the position does not match the ground: ${names(notPlaced)}.` : '',
+    off.length ? `Left out, because the position does not match the ground: ${names(off)}.` : '',
+    bare.length ? `Left out, because no height is given: ${names(bare)}.` : '',
     osm ? `Contains data ${OSM_CREDIT}, available under the Open Database Licence (ODbL) 1.0: https://www.openstreetmap.org/copyright` : '',
   ].filter(Boolean).join(' ');
   const wpt = (w) => point('wpt', w.lat, w.lon, [

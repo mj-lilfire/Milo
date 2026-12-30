@@ -212,7 +212,7 @@ const PAYLOADS = {
     if (typeof p.placementChecked === 'boolean') out.placementChecked = p.placementChecked;
     if (p.notPlaced !== undefined) {
       const notPlaced = listOf(p.notPlaced, LIMITS.waypoints, (w) => {
-        if (!isObj(w) || !isShort(w.id) || !isNum(w.altM)) return INVALID;
+        if (!isObj(w) || !isShort(w.id) || !(isNum(w.altM) || w.altM === null)) return INVALID; // null: no height given
         // No position on purpose: the listed position of such a waypoint is not to be drawn.
         return { id: w.id, name: clip(w.name, 120) ?? w.id, kind: isId(w.kind) ? w.kind : 'feature', altM: w.altM, reason: clip(w.reason, 300) ?? '' };
       });

@@ -58,6 +58,7 @@
 //                                      "factorsCitedBySources" | "lessonsCitedBySources" | "disputed";
 //                                      phrase is an exact part of one of that item's text fields
 
+import { hasHeight, typicalM } from './height.js';
 import { routePolylineKm, pointOnLeg, waypointSourcing, KM_PER_DEG_LON_EQ, KM_PER_DEG_LAT } from './routes.js';
 
 export const TIME_CERTAINTIES = Object.freeze(['reported', 'approximate', 'disputed']);
@@ -497,6 +498,8 @@ const notPlacedReason = (line, i) => {
   return w && !w.placed ? `${w.name} is ${w.reason}` : null;
 };
 
+const between = (a, b, f) => (isNum(a) && isNum(b) ? a + (b - a) * f : null); // null where a waypoint has no height
+
 // Point at route parameter s = waypoint index + fraction of the chord to the next waypoint.
 function pointAtParam(line, s) {
   const last = line.wps.length - 1;
@@ -514,7 +517,7 @@ function pointAtParam(line, s) {
       lat: line.peak.lat + on.y / KM_PER_DEG_LAT,
       lon: line.peak.lon + on.x / (Math.cos((line.peak.lat * Math.PI) / 180) * KM_PER_DEG_LON_EQ),
       xKm: on.x, yKm: on.y,
-      routeAltM: pa.altM + (pb.altM - pa.altM) * f,
+      routeAltM: between(pa.altM, pb.altM, f),
       routeKm: line.cumKm[i] + (line.cumKm[Math.min(i + 1, last)] - line.cumKm[i]) * f,
       fromWaypointId: a.id,
       toWaypointId: b.id,
@@ -525,7 +528,7 @@ function pointAtParam(line, s) {
     lon: a.lon + (b.lon - a.lon) * f,
     xKm: pa.x + (pb.x - pa.x) * f,
     yKm: pa.y + (pb.y - pa.y) * f,
-    routeAltM: pa.altM + (pb.altM - pa.altM) * f,
+    routeAltM: between(pa.altM, pb.altM, f),
     routeKm: line.cumKm[i] + (line.cumKm[Math.min(i + 1, last)] - line.cumKm[i]) * f,
     fromWaypointId: a.id,
     toWaypointId: b.id,
@@ -562,9 +565,9 @@ function resolvePlace(place, line, route) {
     return {
       position: {
         lat: w.lat, lon: w.lon, xKm: line.pts[i].x, yKm: line.pts[i].y,
-        altM: isNum(place.altM) ? place.altM : w.altM.typical,
-        altMBasis: isNum(place.altM) ? 'figure given in the case sources' : 'route waypoint typical altitude; the case gives none',
-        routeAltM: w.altM.typical,
+        altM: isNum(place.altM) ? place.altM : typicalM(w),
+        altMBasis: isNum(place.altM) ? 'figure given in the case sources' : hasHeight(w) ? 'route waypoint typical altitude; the case gives none' : 'no height given, by the case or by the route data',
+        routeAltM: typicalM(w),
         waypointId: w.id, waypointName: w.name,
         routeParam: i, routeKm: line.cumKm[i],
         positionBasis: POSITION_BASIS.waypoint,
@@ -590,6 +593,8 @@ function resolvePlace(place, line, route) {
     if (!params.some((p) => Math.abs(p - s) < 1e-9)) params.push(s);
   }
   if (params.length === 0 && onMissingStretch) return none(`altitude ${place.altM} m lies on a stretch of the route with no line placed on the terrain (a waypoint there is not placed)`);
+  const bare = line.wps.filter((w) => !hasHeight(w)).map((w) => w.name);
+  if (params.length === 0 && bare.length) return none(`altitude ${place.altM} m cannot be put on the route line: no height is given for ${bare.join(' and ')}`);
   if (params.length === 0) return none(`altitude ${place.altM} m lies outside the altitudes of the route waypoints`);
   if (params.length > 1) return none(`altitude ${place.altM} m fits more than one stretch of the route line`);
   const pt = pointAtParam(line, params[0]);

@@ -6,15 +6,18 @@ import {
   templatePlan, validatePlan, simulatePlan, comparePlans, PRIOR_ACCLIMATISATION, TEMPLATE_PLACEHOLDER_START_DATE,
 } from '../../core/simulate.js';
 import { routePolylineKm, routeUtcOffsetMinutes, pointOnLeg } from '../../core/routes.js';
+import { NO_HEIGHT } from '../../core/height.js';
 import { REFERENCE_CYLINDER_LITRES } from '../../core/plan.js';
 import { localTimeFor } from '../scenario.js';
 import { placeholderStart, placeholderText, seasonOf } from '../season.js';
-import { fmtNum, DASH } from '../ui.js';
+import { fmtNum, DASH, NO_VALUE as DASH_LONG } from '../ui.js';
 
 export const STORAGE_KEY = 'summit8000.plans.v1';
 export const MAX_VARIANTS = 3;
 export const NAME_MAX = 60;
 export const NO_SOURCED = 'no sourced value';
+/** A running figure that cannot be worked out because a camp in the plan has no height given. */
+export const NOT_WORKED_OUT = 'not worked out';
 export const SINGLE_FIGURE = 'single listed figure; spread not known';
 export const STORAGE_NOTE = 'Plans on this screen are kept in this browser\u2019s local storage, on this device only. They are not sent anywhere and are not shared with other browsers or people.';
 export const PLANNED_NOTE = 'Planned positions, not tracked: each marker is where the plan\u2019s listed durations put the team at the clock time, placed on the mapped route line where there is one and otherwise on a straight link between two waypoints, which is not the route.';
@@ -636,8 +639,10 @@ export function tierRows(result, items) {
  */
 export function altitudeChart(result, { width = 1140, height = 320, padLeft = 58, padRight = 12, padTop = 14, padBottom = 34 } = {}) {
   const days = result.days;
-  const lows = days.map((d) => d.sleepAltM.min);
-  const highs = days.map((d) => d.highAltM.max);
+  // A night at a camp with no height given has no bar: it is marked on the axis and in the summary.
+  const lows = days.filter((d) => d.sleepAltM).map((d) => d.sleepAltM.min);
+  const highs = days.filter((d) => d.highAltM).map((d) => d.highAltM.max);
+  const bare = days.filter((d) => !d.sleepAltM).map((d) => d.index + 1);
   const yMin = Math.floor((Math.min(5500, ...lows) - 150) / 500) * 500;
   const yMax = Math.ceil((Math.max(8000, ...highs) + 150) / 500) * 500;
   const plotW = width - padLeft - padRight;
@@ -656,19 +661,19 @@ export function altitudeChart(result, { width = 1140, height = 320, padLeft = 58
     xTicks: days.filter((d) => d.index % every === 0).map((d) => ({ index: d.index, x: x(d.index) + dayW / 2, label: String(d.index + 1) })),
     days: days.map((d) => {
       const cx = x(d.index) + dayW / 2;
-      const band = (a) => ({ yTop: y(a.max), yBottom: y(a.min), yTypical: y(a.typical), min: a.min, typical: a.typical, max: a.max });
+      const band = (a) => (!a ? { none: true } : { yTop: y(a.max), yBottom: y(a.min), yTypical: y(a.typical), min: a.min, typical: a.typical, max: a.max });
       return {
         index: d.index, date: d.date, cx, isSummitDay: d.isSummitDay,
         sleep: { ...band(d.sleepAltM), name: shortName(d.sleepWaypointName) },
         high: d.highWaypointId !== d.sleepWaypointId ? { ...band(d.highAltM), name: shortName(d.highWaypointName) } : null,
       };
     }),
-    sleepLine: days.map((d, i) => `${i ? 'L' : 'M'}${(x(d.index) + dayW / 2).toFixed(1)},${y(d.sleepAltM.typical).toFixed(1)}`).join(' '),
-    summary: `Sleeping altitude and high point for each of ${days.length} days, as listed ranges. Lowest sleeping point ${fmtNum(Math.min(...lows))} m, highest point ${fmtNum(Math.max(...highs))} m. Lines mark 5,500 m and 8,000 m. The same figures are in the table of nights.`,
+    sleepLine: days.map((d, i) => (!d.sleepAltM ? '' : `${i && days[i - 1].sleepAltM ? 'L' : 'M'}${(x(d.index) + dayW / 2).toFixed(1)},${y(d.sleepAltM.typical).toFixed(1)}`)).filter(Boolean).join(' '),
+    summary: `Sleeping altitude and high point for each of ${days.length} days, as listed ranges. ${lows.length ? `Lowest sleeping point ${fmtNum(Math.min(...lows))} m` : 'No sleeping point has a height'}${highs.length ? `, highest point ${fmtNum(Math.max(...highs))} m` : ''}.${bare.length ? ` No height is given for the camp of night${bare.length > 1 ? 's' : ''} ${bare.join(', ')}, so nothing is drawn there.` : ''} Lines mark 5,500 m and 8,000 m. The same figures are in the table of nights.`,
   };
 }
 
-const altRangeText = (a) => (Math.round(a.min) === Math.round(a.max) ? `${fmtNum(a.typical)} m` : `${fmtNum(a.min)}${DASH}${fmtNum(a.max)} m (typical ${fmtNum(a.typical)})`);
+const altRangeText = (a) => (!a ? NO_HEIGHT : Math.round(a.min) === Math.round(a.max) ? `${fmtNum(a.typical)} m` : `${fmtNum(a.min)}${DASH}${fmtNum(a.max)} m (typical ${fmtNum(a.typical)})`);
 const memberLabel = (result, id) => result.team.find((t) => t.memberId === id)?.label || id;
 
 // Members who share a finding are listed together, so a team of five does not repeat each line five times.
@@ -695,10 +700,12 @@ export function nightRows(result) {
       highName: d.highWaypointId !== d.sleepWaypointId ? shortName(d.highWaypointName) : null,
       highAlt: d.highWaypointId !== d.sleepWaypointId ? altRangeText(d.highAltM) : null,
       // The first night's gain depends on where each member lives, so it can differ by member.
-      gainText: gains.length === 1 ? (isNum(gains[0]) ? `${gains[0] > 0 ? '+' : gains[0] < 0 ? '\u2212' : ''}${fmtNum(Math.abs(gains[0]))} m` : 'not known: origin altitude not given')
+      gainText: gains.length === 1 ? (isNum(gains[0]) ? `${gains[0] > 0 ? '+' : gains[0] < 0 ? '\u2212' : ''}${fmtNum(Math.abs(gains[0]))} m` : d.notJudged ? DASH_LONG : 'not known: origin altitude not given')
         : 'differs by member',
       findings: groupByText(result, d, (m) => m.ascentRule.findings.map((f) => ({ key: `${f.rule}|${f.detail}`, rule: f.rule, detail: f.detail, reascent: f.reascent }))),
-      unchecked: groupByText(result, d, (m) => m.ascentRule.unchecked.map((u) => ({ key: u.reason, reason: u.reason }))),
+      // The night, or its gain, that cannot be judged for want of a height, in words with the name of the camp.
+      notJudged: d.notJudged ?? null,
+      unchecked: d.notJudged ? [] : groupByText(result, d, (m) => m.ascentRule.unchecked.map((u) => ({ key: u.reason, reason: u.reason }))),
       overruns: d.overrunsDay.atLongest
         ? `The day\u2019s moves run past midnight ${d.overrunsDay.atShortest ? 'even at the shortest listed durations' : d.overrunsDay.atExpected ? 'at the midpoint and longest listed durations' : 'at the longest listed durations'}.`
         : null,
@@ -728,8 +735,9 @@ export function memberRows(result) {
       hoursAbove8000: s.hoursAbove8000M, hoursAbove5500: s.hoursAbove5500M,
       // Set where a leg without a sourced duration puts a placeholder into the hour counters.
       exposureNote: result.summary.exposure?.note ?? null,
+      runningNote: result.summary.runningFiguresNote ?? null,
       breachCount: s.ascentRuleBreachCount, wmsBreachCount: s.wmsBreachCount,
-      uncheckedCount: t.ascentProfile.unchecked.length,
+      uncheckedCount: new Set(t.ascentProfile.unchecked.map((u) => u.index)).size,
       averageGain: t.ascentProfile.averageGainPerNightAbove3000M,
       oxygen: t.oxygen ? {
         litresTotal: t.oxygen.litresTotal, bottles: t.oxygen.bottles.length,
@@ -745,7 +753,7 @@ export function memberRows(result) {
       series: {
         timesMs: dayEnd,
         acclimatised: col((m) => m.acclimatisation.acclimatisedAltM),
-        sleepTypical: result.days.map((d) => d.sleepAltM.typical),
+        sleepTypical: result.days.map((d) => d.sleepAltM?.typical ?? null),
         oxygen: t.oxygen ? col((m) => m.oxygen?.litresRemaining) : null,
       },
     };

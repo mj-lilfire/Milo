@@ -551,7 +551,7 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
         out.push({
           ...head, resolved: false, samples: 0, notPlaced: missing.map((w) => w.id),
           note: names.length
-            ? `Not computed: ${names.join(' and ')} ${names.length > 1 ? 'are' : 'is'} not placed on the terrain (${missing.map((w) => w.reason.replace(/^not placed on the terrain: its listed position does not match the ground \(|\)$/g, '')).join('; ')}), so this section is not sampled.`
+            ? `Not computed: ${names.join(' and ')} ${names.length > 1 ? 'are' : 'is'} not placed on the terrain (${missing.map((w) => w.noHeight ? 'no height given' : w.reason.replace(/^not placed on the terrain: its listed position does not match the ground \(|\)$/g, '')).join('; ')}), so this section is not sampled.`
             : 'Not computed: this section has nothing placed on the terrain to sample along.',
         });
         continue;

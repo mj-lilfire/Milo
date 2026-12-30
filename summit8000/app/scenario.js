@@ -7,6 +7,7 @@ import { sectionForWaypointPair, routeUtcOffsetMinutes } from '../core/routes.js
 import { DEFAULT_MODELS } from '../core/weather.js';
 import { BOTTLES } from '../core/physiology.js';
 import { sunDayLandmarks } from './solar.js';
+import { hasHeight, typicalM } from '../core/height.js';
 
 const MIN_MS = 60000;
 const HOUR_MS = 3600000;
@@ -94,6 +95,16 @@ function rng(seed) {
 
 const round = (v, step) => Math.round(v / step) * step;
 
+// Climb hours for a stretch with no sourced time. A waypoint without a height gives none: the climb between the
+// nearest waypoints that have one is shared equally by the stretches between them. No height is made up for it.
+function inventedHours(wps, i) {
+  let a = i, b = i + 1;
+  while (a > 0 && !hasHeight(wps[a])) a--;
+  while (b < wps.length - 1 && !hasHeight(wps[b])) b++;
+  if (!hasHeight(wps[a]) || !hasHeight(wps[b])) return 1;
+  return Math.abs(wps[b].altM.typical - wps[a].altM.typical) / SAMPLE_ASSUMPTIONS.climbRateMPerHour / (b - a);
+}
+
 function sampleLegs(route) {
   const wps = route.waypoints;
   const top = wps.length - 1;
@@ -106,8 +117,7 @@ function sampleLegs(route) {
     const a = wps[i], b = wps[i + 1];
     const sec = sectionForWaypointPair(route, a.id, b.id)?.section ?? null;
     const sourced = sec?.hoursUp ? (sec.hoursUp.min + sec.hoursUp.max) / 2 : null;
-    const gainM = Math.abs(b.altM.typical - a.altM.typical);
-    const hours = sourced ?? Math.max(0.5, gainM / SAMPLE_ASSUMPTIONS.climbRateMPerHour);
+    const hours = sourced ?? Math.max(0.5, inventedHours(wps, i));
     const plannedHours = Math.max(0.25, round(hours, 0.05));
     legs.push({
       from: a.id, to: b.id,
@@ -131,7 +141,7 @@ function positionAt(route, legs, hours) {
       return {
         lat: a.lat + (b.lat - a.lat) * t,
         lon: a.lon + (b.lon - a.lon) * t,
-        elevM: a.altM.typical + (b.altM.typical - a.altM.typical) * t,
+        elevM: hasHeight(a) && hasHeight(b) ? a.altM.typical + (b.altM.typical - a.altM.typical) * t : null,
         legIndex: i, t, basis: [a.id, b.id],
       };
     }
@@ -266,13 +276,13 @@ export function buildSampleScenario(route, peak) {
     fixes[m.id] = fixTimes.map((t) => {
       // Never past 97 % of the plan, so nobody in the sample has reached the top.
       const p = held
-        ? { lat: held.lat, lon: held.lon, elevM: held.altM.typical, basis: [held.id] }
+        ? { lat: held.lat, lon: held.lon, elevM: typicalM(held), basis: [held.id] }
         : positionAt(route, legs, Math.min(totalHours * 0.97, (t - startMs) / HOUR_MS * m.pace));
       return {
         time: new Date(t).toISOString(),
         lat: Number((p.lat + (rand() - 0.5) * 0.00006).toFixed(6)), // about +/- 3 m
         lon: Number((p.lon + (rand() - 0.5) * 0.00006).toFixed(6)),
-        elevM: Number((p.elevM + (rand() - 0.5) * 6).toFixed(1)),
+        elevM: p.elevM === null ? null : Number((p.elevM + (rand() - 0.5) * 6).toFixed(1)), // null: no height is given there
         velocityKmh: null, courseDeg: null, event: null, text: null,
         validGpsFix: true, inEmergency: false,
         source: 'sample', sample: true,

@@ -125,7 +125,7 @@ export function routeScene(route, peak, { placement = null, terrain = null } = {
   if (!route || !peak) return { routeId: null, polyline: [], waypoints: [] };
   const pl = placement ?? routePlacement(route, peak, terrain);
   const checked = pl.checked === true;
-  const lowest = Math.min(...pl.waypoints.map((w) => w.altMinM));
+  const lowest = Math.min(...pl.waypoints.map((w) => w.altMinM).filter(isNum));
   const ground = (p) => { const g = terrain ? terrain.elevationAt(p.x, p.y) : NaN; return isNum(g) ? g : (isNum(p.altM) ? p.altM : lowest); };
   const sent = pl.waypoints.filter((w) => (checked ? w.placed && w.sourcing !== 'unverified' : w.positionVerified));
   const lines = pl.lines.filter((l) => checked || l.kind === 'mapped')
@@ -149,7 +149,7 @@ export function routeScene(route, peak, { placement = null, terrain = null } = {
     ...(pl.usesOsm ? { attribution: `${OSM_CREDIT} (ODbL)` } : {}),
     placementChecked: checked,
     notPlaced: notSent.map((w) => ({
-      id: w.id, name: w.name, kind: w.kind, altM: Math.round(w.altM),
+      id: w.id, name: w.name, kind: w.kind, altM: isNum(w.altM) ? Math.round(w.altM) : null, // null: no height given
       reason: [w.sourcing === 'unverified' && 'position has no source',
         !w.placed ? w.reason : w.sourcing !== 'unverified' && 'not sent: this page could not check its position against the terrain'].filter(Boolean).join('; ').slice(0, 300),
     })),

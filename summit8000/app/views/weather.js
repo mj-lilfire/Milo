@@ -11,6 +11,7 @@ import {
   CELL_CLASSES, routeProfile, apparentAltitude, licenceItems, forecastParams, loadErrorMessage,
   hasUsableWind, fmtSpan, fmtLocal, dataAttribution,
 } from './weather-model.js';
+import { NO_HEIGHT } from '../../core/height.js';
 import { canonicalModelId } from '../../core/weather.js';
 import { segments, layout } from '../glass.js';
 import { floating, stripFor } from '../float.js';
@@ -290,10 +291,10 @@ function renderProfile() {
   s.profileEl.append(el('ul', { class: 'wx-prof' }, rows.map((r) => el('li', { class: 'wx-prof__row' },
     el('div', { class: 'wx-prof__top' },
       el('span', { class: 'wx-prof__name' }, r.name),
-      el('span', { class: 'wx-prof__alt num' }, `${fmtNum(r.altM)} m`),
+      el('span', { class: 'wx-prof__alt num' }, r.altM === null ? NO_HEIGHT : `${fmtNum(r.altM)} m`),
       el('span', { class: 'wx-prof__track', 'aria-hidden': 'true' },
         r.available && el('span', { class: 'wx-prof__fill', style: { width: `${((r.windKmh.median / scale) * 100).toFixed(1)}%` } })),
-      el('span', { class: 'wx-prof__wind num' }, r.available ? `${fmtNum(r.windKmh.median)} km/h` : 'no data')),
+      el('span', { class: 'wx-prof__wind num' }, r.available ? `${fmtNum(r.windKmh.median)} km/h` : r.altM === null ? '\u2014' : 'no data')),
     r.available
       ? el('div', { class: 'wx-prof__metrics' },
         metric('wind range', fmtSpan(r.windKmh.min, r.windKmh.max, 'km/h')),
@@ -302,7 +303,7 @@ function renderProfile() {
         metric('frostbite time', r.frostbite ? r.frostbite.text : '\u2014'),
         r.extrapolated && el('span', { class: 'wx-prof__metric wx-prof__flag' }, 'extrapolated beyond the pressure levels'),
         r.windChillWithinIndexRange === false && el('span', { class: 'wx-prof__metric wx-prof__flag' }, 'outside the wind-chill index range'))
-      : el('div', { class: 'wx-prof__metrics' }, el('span', { class: 'wx-prof__metric' }, 'No pressure level in this series reaches this altitude, so nothing is interpolated here.'))))));
+      : el('div', { class: 'wx-prof__metrics' }, el('span', { class: 'wx-prof__metric' }, r.altM === null ? 'No height is given for this camp, so no wind or temperature is worked out for it.' : 'No pressure level in this series reaches this altitude, so nothing is interpolated here.'))))));
   const any = rows.find((r) => r.available);
   const flags = [...new Set(rows.flatMap((r) => [...(r.windChillFlags ?? []), ...(r.frostbite?.flags ?? [])]))];
   s.profileEl.append(

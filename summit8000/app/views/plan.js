@@ -11,6 +11,7 @@ import { createPlanFiles } from './plan-files.js';
 import { PLACE_NOTE } from './plan-files-logic.js';
 import { outsideText, seasonOf } from '../season.js';
 import * as L from './plan-logic.js';
+import { NO_HEIGHT, hasHeight } from '../../core/height.js';
 
 // Loaded once and awaited so the first paint is styled; a missing stylesheet must not block the view.
 const cssReady = new Promise((resolve) => {
@@ -41,7 +42,7 @@ function mount(host, ctx) {
   const summitWp = wps[wps.length - 1];
   const wpName = (wid) => L.shortName(wps.find((w) => w.id === wid)?.name ?? wid);
   // The typical listed altitude keeps the option short; results show the listed range.
-  const wpOption = (w) => `${L.shortName(w.name)} \u00b7 ${fmtNum(w.altM.typical)} m`;
+  const wpOption = (w) => `${L.shortName(w.name)} \u00b7 ${hasHeight(w) ? `${fmtNum(w.altM.typical)} m` : NO_HEIGHT}`;
   const disposers = [];
   let storage = null;
   try { storage = window.localStorage; } catch { storage = null; }
@@ -747,7 +748,7 @@ function mount(host, ctx) {
   const section = (hid, title, main, aside, cls = null) => el('section', { class: ['pl-section', cls], 'aria-labelledby': hid },
     el('h2', { class: 'fl-h', id: hid }, title), main, aside);
   const fact = (name, value, note = null) => el('div', { class: 'pl-fact' }, el('dt', {}, name),
-    el('dd', {}, el('span', { class: value === L.NO_SOURCED ? 'nodata' : 'num' }, value), note && el('span', { class: 'fine pl-sub' }, note)));
+    el('dd', {}, el('span', { class: value === L.NO_SOURCED || value === L.NOT_WORKED_OUT ? 'nodata' : 'num' }, value), note && el('span', { class: 'fine pl-sub' }, note)));
 
   function drawAltitudeChart(result) {
     const g = L.altitudeChart(result, { width: 340, height: 270, padLeft: 44, padRight: 6, padTop: 18 });
@@ -760,13 +761,17 @@ function mount(host, ctx) {
     node.append(svg('path', { d: g.sleepLine, class: 'pl-chart__sleepline' }));
     for (const d of g.days) {
       const x = d.cx - g.barW / 2;
-      if (d.high) {
+      if (d.sleep.none) {
+        node.append(svg('text', { x: d.cx, y: g.plot.bottom - 6, 'text-anchor': 'middle', class: 'pl-chart__text', 'data-no-height': d.index + 1 }, '?',
+          svg('title', {}, `Night ${d.index + 1}: sleeping at ${d.sleep.name}, ${NO_HEIGHT}`)));
+      }
+      if (d.high && !d.high.none) {
+        if (!d.sleep.none) node.append(svg('line', { x1: d.cx, x2: d.cx, y1: d.sleep.yTypical, y2: d.high.yTypical, class: 'pl-chart__stem' }));
         node.append(
-          svg('line', { x1: d.cx, x2: d.cx, y1: d.sleep.yTypical, y2: d.high.yTypical, class: 'pl-chart__stem' }),
           svg('rect', { x, y: d.high.yTop - 1.5, width: g.barW, height: Math.max(3, d.high.yBottom - d.high.yTop + 3), class: 'pl-chart__high' },
             svg('title', {}, `Day ${d.index + 1}: high point ${d.high.name}, ${fmtNum(d.high.min)}\u2013${fmtNum(d.high.max)} m listed`)));
       }
-      node.append(
+      if (!d.sleep.none) node.append(
         svg('rect', { x, y: d.sleep.yTop - 1.5, width: g.barW, height: Math.max(3, d.sleep.yBottom - d.sleep.yTop + 3), class: 'pl-chart__sleep' },
           svg('title', {}, `Night ${d.index + 1}: sleeping at ${d.sleep.name}, ${fmtNum(d.sleep.min)}\u2013${fmtNum(d.sleep.max)} m listed`)),
         svg('line', { x1: x - 2, x2: x + g.barW + 2, y1: d.sleep.yTypical, y2: d.sleep.yTypical, class: 'pl-chart__typical' }));
@@ -789,9 +794,11 @@ function mount(host, ctx) {
   function nightsList(result) {
     const rows = L.nightRows(result);
     const found = rows.filter((r) => r.findings.length).length;
+    const open = rows.filter((r) => r.notJudged);
     return [
       el('p', { class: 'pl-lead' }, found ? `${found} of ${rows.length} nights ${found === 1 ? 'has a finding' : 'have findings'} from the ascent rules. Findings are prompts for review, not verdicts.`
         : `No finding from the ascent rules on ${rows.length} nights. That is a check of the rules named here only.`),
+      open.length ? el('p', { class: 'pl-lead', 'data-not-judged': open.length }, `${open.length} of ${rows.length} nights cannot be judged, or not in full, because no height is given for a camp: night${open.length > 1 ? 's' : ''} ${open.map((r) => r.night).join(', ')}. They are not nights without a finding.`) : null,
       el('ol', { class: 'pl-nights' }, rows.map((r) => el('li', { 'data-night': r.index, class: r.findings.length ? 'has-finding' : null },
         el('span', { class: 'pl-nights__n' }, el('span', { class: 'pl-sr' }, 'Night '), `${r.night}`),
         el('span', { class: 'pl-nights__date' }, L.fmtDateText(r.date, { year: false })),
@@ -800,6 +807,7 @@ function mount(host, ctx) {
           r.isSummitDay && el('span', { class: 'pl-nights__summit' }, 'Summit day'),
           r.highName && el('span', { class: 'pl-nights__high' }, `High point ${r.highName} `, el('span', { class: 'pl-dim' }, r.highAlt))),
         r.findings.map((f) => el('p', { class: 'pl-finding' }, el('span', { class: 'glass-label-safety' }, 'Finding'), ' ', el('strong', {}, `${f.who}: `), f.detail)),
+        r.notJudged && el('p', { class: 'pl-finding' }, el('strong', {}, 'Not judged. '), r.notJudged),
         r.unchecked.map((u) => el('p', { class: 'pl-finding' }, el('strong', {}, `Not checked. ${u.who}: `), sentence(u.reason))),
         r.overruns && el('p', { class: 'pl-finding' }, r.overruns))))];
   }
@@ -808,14 +816,17 @@ function mount(host, ctx) {
     const w = 340;
     const stamp = (iso) => (iso ? L.fmtStamp({ local: new Date(Date.parse(iso) + result.utcOffsetMinutes * 60000).toISOString() }) : null);
     const o = m.oxygen;
+    // A running figure that a camp without a height leaves unknown is not a figure without a source.
+    const end = (r, opts) => (!r && m.runningNote ? L.NOT_WORKED_OUT : L.rangeText(r, opts));
+    const since = m.runningNote ? m.runningNote.replace(/^not worked out /, '') : null;
     return el('article', { class: 'pl-card', 'data-member': m.memberId },
       el('h3', { class: 'fl-h' }, m.label),
       el('p', { class: 'fine pl-sub' }, m.priorText),
       el('dl', { class: 'pl-facts' },
-        fact('Modelled acclimatised altitude at the end', L.rangeText(m.acclimatisedEnd, { unit: 'm' }), 'unvalidated above about 5,500 m'),
-        fact('Hours above 8,000 m in the plan', L.rangeText(m.hoursAbove8000, { unit: 'h', digits: 1 }), `envelope of three runs, not a statistical interval${m.exposureNote ? `; ${m.exposureNote}` : ''}`),
-        fact('Hours above 5,500 m in the plan', L.rangeText(m.hoursAbove5500, { unit: 'h', digits: 0 }), m.exposureNote),
-        fact('Ascent-rule findings', `${m.breachCount}`, `${m.wmsBreachCount} against the WMS rule${m.uncheckedCount ? `; ${m.uncheckedCount} night not checked` : ''}. Prompts for review, listed under Nights.`),
+        fact('Modelled acclimatised altitude at the end', end(m.acclimatisedEnd, { unit: 'm' }), m.acclimatisedEnd ? 'unvalidated above about 5,500 m' : since),
+        fact('Hours above 8,000 m in the plan', end(m.hoursAbove8000, { unit: 'h', digits: 1 }), !m.hoursAbove8000 ? since : `envelope of three runs, not a statistical interval${m.exposureNote ? `; ${m.exposureNote}` : ''}`),
+        fact('Hours above 5,500 m in the plan', end(m.hoursAbove5500, { unit: 'h', digits: 0 }), !m.hoursAbove5500 ? since : m.exposureNote),
+        fact('Ascent-rule findings', `${m.breachCount}`, `${m.wmsBreachCount} against the WMS rule${m.uncheckedCount ? `; ${m.uncheckedCount} night${m.uncheckedCount > 1 ? 's' : ''} not checked, or not in full` : ''}. Prompts for review, listed under Nights.`),
         o && fact('Oxygen carried', `${fmtNum(o.litresTotal)} L`, `${o.bottles} bottle${o.bottles === 1 ? '' : 's'}; ${fmtNum(o.flowLpmClimb, 1)} L/min climbing, ${fmtNum(o.flowLpmSleep, 1)} L/min sleeping, from ${wpName(o.startAtWaypointId)}`),
         o && fact('Oxygen remaining at the end', L.rangeText(o.remainingEnd, { unit: 'L' }),
           o.upperBoundOnly ? 'An upper bound only: a leg on oxygen has no sourced duration, so its use cannot be computed.' : 'low end: longest durations less a 10 % allowance; high end: shortest durations, ideal arithmetic'),
@@ -828,9 +839,9 @@ function mount(host, ctx) {
         bandChart({
           timesMs: m.series.timesMs, median: m.series.acclimatised.expected, min: m.series.acclimatised.min, max: m.series.acclimatised.max,
           threshold: { value: 5500, label: '5,500 m: unvalidated above' }, yMax: 9000, width: w, height: 130, tone: 'accent',
-          ariaLabel: `Modelled acclimatised altitude of ${m.label} at the end of each day, as a range. It ends at ${L.rangeText(m.acclimatisedEnd, { unit: 'm' })}.`,
+          ariaLabel: `Modelled acclimatised altitude of ${m.label} at the end of each day, as a range. ${m.acclimatisedEnd ? `It ends at ${L.rangeText(m.acclimatisedEnd, { unit: 'm' })}.` : `It is ${m.runningNote}.`}`,
         }),
-        el('figcaption', { class: 'fine pl-sub' }, 'Modelled acclimatised altitude at the end of each day, 0 to 9,000 m. Band: the range across the three runs and the slow and fast responder assumptions. Line: the midpoint run.')),
+        el('figcaption', { class: 'fine pl-sub' }, 'Modelled acclimatised altitude at the end of each day, 0 to 9,000 m. Band: the range across the three runs and the slow and fast responder assumptions. Line: the midpoint run.', m.runningNote && !m.acclimatisedEnd ? ` It stops where it is ${m.runningNote}.` : null)),
       o && el('figure', { class: 'pl-fig' },
         bandChart({
           timesMs: m.series.timesMs, median: m.series.oxygen.expected, min: m.series.oxygen.min, max: m.series.oxygen.max,
@@ -1107,16 +1118,17 @@ function mount(host, ctx) {
         el('figcaption', { class: 'pl-legend' },
           el('span', {}, el('i', { class: 'pl-key pl-key--sleep' }), 'Sleeping altitude: listed range, line at the typical figure'),
           el('span', {}, el('i', { class: 'pl-key pl-key--high' }), 'High point of the day: listed range'),
-          el('span', {}, el('i', { class: 'pl-key pl-key--line' }), '5,500 m and 8,000 m')))],
+          el('span', {}, el('i', { class: 'pl-key pl-key--line' }), '5,500 m and 8,000 m'),
+          r.days.some((d) => !d.sleepAltM) && el('span', { 'data-key-no-height': '' }, el('b', {}, '?'), ` Night at a camp with ${NO_HEIGHT}: not placed at any height`)))],
       qualifiers(r, {
-        notes: [`Highest sleeping altitude ${L.rangeText(r.summary.highestSleepAltM, { unit: 'm', expected: false })} as listed.`, 'Altitudes are approximate listed figures; how a day is laid out is a tool convention.'],
+        notes: [r.summary.highestSleepAltM ? `Highest sleeping altitude ${L.rangeText(r.summary.highestSleepAltM, { unit: 'm', expected: false })} as listed.` : `Highest sleeping point: ${NO_HEIGHT}.`, 'Altitudes are approximate listed figures; how a day is laid out is a tool convention.'],
         tiers: ['dayModel'], flags: ['CAMP_POSITIONS', 'DAY_MODEL', 'SCHEMATIC_MOVE_HOURS', 'APPROACH_NOT_MODELLED'],
       }));
 
     const nightsSection = section(`${id}-nights-h`, 'Nights and ascent-rule findings', nightsList(r),
       qualifiers(r, {
         notes: [r.team[0].ascentProfile.note, 'Gain is the change in typical listed sleeping altitude from the night before.'],
-        tiers: ['checkAscentProfile'], flags: ['ASCENT_RULE_TYPICAL', 'WMS_RULE', 'APPROACH_NOT_MODELLED', 'LOW_ALTITUDE_THRESHOLD', 'FIRST_NIGHT_UNCHECKED', 'AMS_DATA_SCOPE'],
+        tiers: ['checkAscentProfile'], flags: ['NO_HEIGHT_GIVEN', 'ASCENT_RULE_TYPICAL', 'WMS_RULE', 'APPROACH_NOT_MODELLED', 'LOW_ALTITUDE_THRESHOLD', 'FIRST_NIGHT_UNCHECKED', 'AMS_DATA_SCOPE'],
       }));
 
     const teamSection = section(`${id}-acc-h`, 'Acclimatisation, time high and oxygen, by member',

@@ -17,18 +17,21 @@ const short = (name) => String(name ?? '').replace(/\s*\(.*\)\s*$/, '');
 const inText = (name) => short(name).replace(/^The /, 'the ');
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0]);
-const unsourced = (w) => w.mark === 'unverified';
+const noHeight = (w) => w.noHeight === true;
+const unsourced = (w) => w.mark === 'unverified' && !noHeight(w);
 
-// Why positions cannot be relied on, true for each waypoint: it has no source, or its source does
-// not fit the ground, or it lies outside the terrain model.
+// Why positions cannot be relied on, true for each waypoint: it has no height to check it by, or it has
+// no source, or its source does not fit the ground, or it lies outside the terrain model.
 function why(waypoints) {
   const say = (test, of, one, many) => {
     const n = waypoints.filter(test).map((w) => inText(w.name));
     return n.length ? [`the position${n.length > 1 ? 's' : ''} ${of} ${list(n)} ${n.length > 1 ? many : one}`] : [];
   };
+  const bare = waypoints.filter(noHeight).map((w) => inText(w.name));
   return [
+    ...(bare.length ? [`no height is given for ${list(bare)}`] : []),
     ...say(unsourced, 'of', 'has no source', 'have no source'),
-    ...say((w) => !unsourced(w) && !w.placed, 'given for', 'does not match the ground', 'do not match the ground'),
+    ...say((w) => !unsourced(w) && !noHeight(w) && !w.placed, 'given for', 'does not match the ground', 'do not match the ground'),
     ...say((w) => !unsourced(w) && w.placed && w.outsideTerrain, 'of', 'is outside the terrain model', 'are outside the terrain model'),
   ];
 }
@@ -99,7 +102,7 @@ export function hazardCoverage(placement, { peakName = 'this peak' } = {}) {
 
 function sectionText(q) {
   const note = q.part ? 'only its mapped line is checked' : why(q.blame).map((t) => t.replace(/^the /, '')).join('; ');
-  const tries = note ? [`${q.label} (${note})`, `${q.label} (${q.blame.some(unsourced) ? 'a position has no source' : 'a position does not match the ground'})`] : [];
+  const tries = note ? [`${q.label} (${note})`, `${q.label} (${q.blame.some(noHeight) ? 'a camp has no height given' : q.blame.some(unsourced) ? 'a position has no source' : 'a position does not match the ground'})`] : [];
   return tries.find((t) => t.length <= SECTION_TEXT_MAX) ?? q.label.slice(0, SECTION_TEXT_MAX);
 }
 

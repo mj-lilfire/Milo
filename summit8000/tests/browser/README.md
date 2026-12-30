@@ -102,3 +102,6 @@ without `flight`, another peak or view, and less motion. Mock host options: `?fl
 `?late2=1` (the second host is not there until `comeBack()`).
 
 Two 3D hosts at once have only ever been run against mock hosts, never with two real Unreal viewers.
+
+`24-no-height.js` gives the page an Everest route whose Camps 1 and 2 have no height (the file is changed on its way to
+the browser, not in `data/`) and checks every tab for the words, the dashes, and that nothing is drawn or worked out.

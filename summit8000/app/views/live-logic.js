@@ -7,6 +7,7 @@ import * as plan from '../../core/plan.js';
 import * as weather from '../../core/weather.js';
 import * as physiology from '../../core/physiology.js';
 import { toLocalKm } from '../../core/routes.js';
+import { hasHeight, typicalM } from '../../core/height.js';
 import { leadReference, dataAttribution } from './weather-model.js';
 
 export { leadReference, dataAttribution };
@@ -448,12 +449,13 @@ export function altitudeBand(series, altM) {
   };
 }
 
-/** Summit first, then the route's camps from the highest down. */
+/** Summit first, then the route's camps from the highest down. altM is null for a camp with no height given. */
 export function forecastPlaces(route) {
   const wps = route.waypoints;
   const summit = wps.find((w) => w.kind === 'summit') ?? wps[wps.length - 1];
-  const camps = wps.filter((w) => w.kind === 'camp').sort((a, b) => b.altM.typical - a.altM.typical);
-  return [summit, ...camps].map((w) => ({ id: w.id, name: shortName(w.name), altM: w.altM.typical }));
+  const camps = wps.filter((w) => w.kind === 'camp').reverse(); // route order from the top down, kept where a height is missing
+  if (camps.every(hasHeight)) camps.sort((a, b) => b.altM.typical - a.altM.typical);
+  return [summit, ...camps].map((w) => ({ id: w.id, name: shortName(w.name), altM: typicalM(w) }));
 }
 
 /**
