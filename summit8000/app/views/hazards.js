@@ -10,8 +10,9 @@ import { shiftIntoClear } from '../camera.js';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionMidpoint, sectionPose, corridorPoints, classesOf, overlayCells,
-  sectionMarks, listedProfile, profileGeometry, sectionPath, upperRoute, profileOverRuns, listedOnProfile, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, classLevel, outlineFor,
+  sectionMarks, listedProfile, profileGeometry, sectionPath, upperRoute, profileOverRuns, listedOnProfile, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks, classLevel, outlineFor,
 } from './hazards-logic.js';
+import { hazardCoverage, hazardLines, hazardLineText } from '../../core/coverage.js';
 
 const CSS_ID = 'hazards-view-css';
 const CORRIDOR_HALF_WIDTH_KM = 0.45;
@@ -42,7 +43,7 @@ function computeDerived() {
   const cellKm = (terrain.x1Km - terrain.x0Km) / OVERLAY_GRID;
   if (!s.corridor) {
     // Along the mapped line, or a straight line between placed waypoints; never next to one that is not placed.
-    s.corridor = corridorPoints(core.routes.routeLines(s.placement), {
+    s.corridor = corridorPoints(hazardLines(s.placement), {
       halfWidthKm: CORRIDOR_HALF_WIDTH_KM, cellKm, originX: terrain.x0Km, originY: terrain.y0Km,
       bounds: { x0: terrain.x0Km, x1: terrain.x1Km, y0: terrain.y0Km, y1: terrain.y1Km },
     });
@@ -68,7 +69,7 @@ function applyOverlay() {
   s.counts = out.counts;
   s.anyClass = Object.values(s.enabled).some(Boolean);
   if (!s.anyClass) setOverlay({ status: 'working', reason: 'no hazard class is switched on' });
-  else if (!out.sampled) setOverlay({ status: 'failed', reason: 'no two consecutive waypoints of the route are placed on the terrain, so no ground was checked' });
+  else if (!out.sampled) setOverlay({ status: 'failed', reason: s.coverage.reason ?? 'no part of the line lies on the terrain, so no ground was checked' });
   else setOverlay({ status: 'ready', sent: out.cells.length }, out.cells);
   for (const c of OVERLAY_CLASSES) {
     const node = s.dom.counts[c.id];
@@ -99,7 +100,9 @@ function overlayState() {
   if (!s.anyClass) return { say: null }; // every class switched off by the reader: each button shows it
   if (s.view.embedded) {
     const st = s.store.get();
-    return hostHazardState({ own, refused: st.hazardRefused, viewer: st.viewerPresent === true, layerOn: Boolean(st.layers?.hazards) });
+    return hostHazardState({ own, refused: st.hazardRefused, viewer: st.viewerPresent === true, 
+      // A host that lists hazardNotes draws what this tab sends whatever the layer says; an older one does not.
+      layerOn: Boolean(st.layers?.hazards) || st.hazardNotesByHost === true });
   }
   if (own?.status !== 'failed' && (s.view.webgl === false || s.glLost)) return { say: 'failed', why: 'This browser cannot draw the terrain (no WebGL)' };
   return hostHazardState({ own, viewer: true });
@@ -108,7 +111,8 @@ function overlayState() {
 function sayOverlay() {
   if (!s?.view) return;
   const state = overlayState();
-  for (const [node, words] of [[s.dom.say, hazardWords(state)], [s.dom.sayOver, state.say ? HAZARD_SAY[state.say] : '']]) {
+  const over = [state.say && HAZARD_SAY[state.say], !s.coverage.all && s.coverage.count].filter(Boolean).join(' ');
+  for (const [node, words] of [[s.dom.say, hazardWords(state)], [s.dom.sayOver, over]]) {
     node.hidden = !words;
     if (node.textContent !== words) node.textContent = words;
   }
@@ -150,7 +154,9 @@ function buildSidePanel() {
     el('div', { class: 'hz-kindhead' }, el('h2', { class: 'ptitle' }, 'Terrain'), el('span', { class: 'fine' }, 'does not change daily')));
   s.dom.say = el('p', { class: 'hz-say', role: 'status', hidden: true });
   s.dom.sayOver = el('p', { class: 'hazard-say glass-plate', 'aria-hidden': 'true', hidden: true });
-  well.append(s.dom.say);
+  // How many sections were not checked, or not along the climbed line, then which and why. Always in view.
+  const cover = s.coverage.count && !s.coverage.all ? el('div', { class: 'hz-cover', role: 'note' }, el('p', {}, el('strong', {}, s.coverage.count)), s.coverage.lines.map((l) => el('p', { 'data-group': l.group }, l.text))) : null;
+  well.append(s.dom.say, ...(cover ? [cover] : []));
   s.dom.classes = null;
   if (terrain) {
     const fs = el('fieldset', { class: 'hz-classes' }, el('legend', { class: 'sr' }, 'Overlay classes, geometry-derived'));
@@ -174,7 +180,7 @@ function buildSidePanel() {
     }
     s.dom.classes = fs;
     how.region.append(key, el('p', {},
-      `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of ${s.core.routes.sampledLineText(s.placement) ?? 'the route (no two consecutive waypoints are placed, so nothing is sampled)'}${s.placement.hasGaps ? '; nothing is sampled next to a waypoint that is not placed' : ''}. A cell shows one class: where several apply, the first one switched on in this list. The table gives every class separately. ${HAZARD_COLOUR}`));
+      `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of ${hazardLineText(s.placement) ?? 'the route (no two consecutive waypoints are placed, so nothing is sampled)'}${s.placement.hasGaps ? '; nothing else is sampled next to a waypoint that is not placed' : ''}. A cell shows one class: where several apply, the first one switched on in this list. The table gives every class separately. ${HAZARD_COLOUR}`));
     if (terrain.gapFill) {
       s.dom.filledNote = el('p', { class: 'hz-filled-note', role: 'note' }, '');
       how.region.append(s.dom.filledNote);
@@ -226,7 +232,7 @@ function buildSidePanel() {
   s.dom.inspector = el('div', { class: 'hz-inspect', 'aria-live': 'polite' });
   s.dom.inspectWrap = el('section', { class: 'hz-inspect-wrap', 'aria-label': 'Point readout', hidden: true },
     el('div', { class: 'glass-well-thick hz-well scroll' }, s.dom.inspector));
-  s.dom.hint = el('p', { class: 'fine hz-hint' }, 'Choose a waypoint or press the terrain to read a point.');
+  s.dom.hint = el('p', { class: 'fine hz-hint' }, 'Press a waypoint or the ground to read it.');
   well.append(s.dom.hint);
 
   return el('aside', { class: 'hz-side', 'aria-label': `Hazard review, ${peak.name}, ${route.name}` }, well, conditions);
@@ -314,6 +320,8 @@ const LINE_WORDS = {
 };
 function derivedCell(entry) {
   const none = (text) => el('p', { class: 'fine' }, el('span', { class: 'nodata' }, 'no data'), ' ', text);
+  const left = notCheckedWord(entry);
+  if (left) return el('p', { class: 'fine' }, el('span', { class: 'nodata' }, left), ' ', entry.terrainDerived?.note ?? '');
   if (!s.terrain) return none('Not computed: no terrain for this peak');
   const d = entry.terrainDerived;
   if (!d) return s.along ? none('Not computed for this section') : el('span', { class: 'fine' }, 'Computing\u2026');
@@ -350,6 +358,12 @@ function derivedCell(entry) {
     blind.length > 0 && row('Not visible to this layer', blind.join(', ')));
 }
 
+// 'not checked' where a waypoint that is not placed is the reason; null where there is another, or none.
+function notCheckedWord(entry) {
+  const q = s.terrain ? s.coverage.sections[s.merged.sections.indexOf(entry)] : null;
+  return q?.group === 'notChecked' ? (q.part ? 'checked in part' : 'not checked') : null;
+}
+
 // The three shares and classes the compact table gives per section, or null where there are none.
 function derivedBrief(entry) {
   const d = entry.terrainDerived;
@@ -379,7 +393,7 @@ function renderTable() {
       onClick: () => selectSection(sec.id, { focus: 'list' }),
     }, el('span', { class: 'hz-tag', 'aria-hidden': 'true' }, `S${i + 1}`),
       el('span', { class: 'hz-item__name' }, shortName(sec.name)), el('span', { class: 'hz-item__alt num' }, altText()),
-      el('span', { class: 'hz-item__doc' }, hazardBrief(entry.documented.hazards), brief === null && el('span', { class: 'nodata' }, 'terrain: no data')));
+      el('span', { class: 'hz-item__doc' }, hazardBrief(entry.documented.hazards), brief === null && el('span', { class: 'nodata' }, notCheckedWord(entry) ?? 'terrain: no data')));
     s.dom.listButtons.set(sec.id, item);
     list.append(el('li', { class: selected && 'is-selected' }, item));
 
@@ -390,7 +404,7 @@ function renderTable() {
       onClick: (e) => { e.stopPropagation(); selectSection(sec.id, { focus: 'table' }); },
     }, el('span', { class: 'hz-tag', 'aria-hidden': 'true' }, `S${i + 1}`), el('span', { class: 'hz-rowbtn__name' }, sec.name));
     s.dom.rowButtons.set(sec.id, btn);
-    const missing = () => el('td', { role: 'cell', colspan: '3', class: 'hz-td-nodata', 'data-label': 'Terrain indicators' }, el('span', { class: 'nodata' }, 'no data'));
+    const missing = () => el('td', { role: 'cell', colspan: '3', class: 'hz-td-nodata', 'data-label': 'Terrain indicators' }, el('span', { class: 'nodata' }, notCheckedWord(entry) ?? 'no data'));
     body.append(
       el('tr', { role: 'row', class: selected && 'is-selected', dataset: { section: sec.id }, onClick: () => selectSection(sec.id, { focus: 'table' }) },
         el('th', { scope: 'row', role: 'rowheader' }, btn),
@@ -742,7 +756,8 @@ function frameMap() {
 function sectionMarkers() {
   // Over a raised sheet there is no room for a tag on every section: the list has them, the map keeps the chosen one.
   const few = layout() === 'phone' && s.sheet && s.sheet.height !== 'low';
-  return s.route.sections.map((sec, i) => {
+  const gaps = s.terrain && layout() !== 'phone' ? uncheckedMarks(s.coverage, s.placement, s.terrain) : [];
+  return [...gaps, ...s.route.sections.map((sec, i) => {
     if (few && sec.id !== s.selectedId) return null;
     // A section that runs to a waypoint that is not placed has no marker: there is no line to put it on.
     const path = sectionPath(s.placement, sec);
@@ -753,7 +768,7 @@ function sectionMarkers() {
       id: `sec:${sec.id}`, xKm: mid.x, yKm: mid.y, altM: Number.isFinite(ground) ? ground : mid.altM,
       label: `S${i + 1}`, title: `Section ${i + 1}, ${sec.name}`, kind: sec.id === s.selectedId ? 'selected' : 'section',
     };
-  }).filter(Boolean);
+  }).filter(Boolean)];
 }
 
 // Aimed at the middle of what the panels leave clear, not of the whole window.
@@ -789,6 +804,7 @@ function selectSection(id, { focus = null } = {}) {
 
 function onPick(hit) {
   if (!s) return;
+  if (hit.type === 'marker' && String(hit.id).startsWith('gap:')) { selectSection(s.route.sections[Number(String(hit.id).slice(4))]?.id); return; }
   if (hit.type === 'marker' && String(hit.id).startsWith('sec:')) { selectSection(String(hit.id).slice(4)); return; }
   if (hit.type === 'waypoint') {
     const w = s.poly.find((p) => p.id === hit.id);
@@ -820,6 +836,7 @@ export default {
       dom: {}, view: null, timers: [], windTimer: null, ro: null, offPick: null, profileWidth: 0, profileDirty: true,
     };
     const mine = s;
+    s.coverage = hazardCoverage(s.placement, { peakName: s.peak.name });
 
     s.dom.map = el('div', { class: 'hz-map immersive__map' });
     s.dom.status = el('p', { class: 'sr', role: 'status', 'aria-live': 'polite' });
@@ -840,7 +857,7 @@ export default {
     s.view.setMarkers(sectionMarkers());
     for (const type of ['webglcontextlost', 'webglcontextrestored']) s.dom.map.addEventListener(type, () => { if (s === mine) { s.glLost = type === 'webglcontextlost'; sayOverlay(); } }, true);
     setOverlay(s.terrain ? { status: 'working' } : { status: 'failed', reason: `there is no terrain model for ${s.peak.name}` });
-    s.offStore = ctx.store.subscribe((now, prev) => { if (s === mine && ['viewerPresent', 'hazardRefused', 'layers'].some((k) => now[k] !== prev[k])) sayOverlay(); });
+    s.offStore = ctx.store.subscribe((now, prev) => { if (s === mine && ['viewerPresent', 'hazardRefused', 'hazardNotesByHost', 'layers'].some((k) => now[k] !== prev[k])) sayOverlay(); });
     s.offPick = s.view.onPick(onPick);
     s.strip = creditStrip(s.view.embedded ? null : s.dom.map.querySelector('.tv__caption'), s.terrain,
       { hostNote: s.view.embedded ? 'Terrain is drawn by the 3D host. This page sends it the route and the hazard cells.' : null });

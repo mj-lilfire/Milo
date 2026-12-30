@@ -131,7 +131,7 @@ test('M3: positions the checker would not call verified are sourced, not verifie
       const line = waypointStatusLine(w);
       if (w.mark === 'sourced') assert.match(line, /Source: /, `${id}/${w.id}`);
       if (w.mark === 'derived') assert.match(line, /Basis: worked out on .*sideways error is not known/, `${id}/${w.id}`);
-      if (w.mark === 'unverified') assert.match(line, /no source (was )?found/i, `${id}/${w.id}`);
+      if (w.mark === 'unverified') assert.match(line, /position has no source|no source was found/i, `${id}/${w.id}`);
       assert.doesNotMatch(waypointStatusText(w), /(?<!un)verified/, `${id}/${w.id}`);
       // Off the ground is off the ground, sourced or not; only a main summit is excepted.
       if (w.offM !== null && Math.abs(w.offM) > NOT_PLACED_LIMIT_M) assert.equal(w.placed, w.kind === 'summit', `${id}/${w.id}`);
@@ -158,7 +158,7 @@ test('M4: the host gets no position for a waypoint that is not placed, and sampl
     assert.ok(s.waypoints.every((w) => w.placed === true && w.placement !== 'unverified'), id);
     for (const w of s.notPlaced) assert.equal('positionKm' in w, false, `${id}/${w.id}`);
     assert.equal(s.waypoints.length + s.notPlaced.length, r.waypoints.length, id);
-    for (const w of pl.placed.filter((q) => q.sourcing === 'unverified')) { unsourced++; assert.equal(s.notPlaced.find((q) => q.id === w.id).reason, 'position not sourced'); }
+    for (const w of pl.placed.filter((q) => q.sourcing === 'unverified')) { unsourced++; assert.equal(s.notPlaced.find((q) => q.id === w.id).reason, 'position has no source'); }
 
     const sc = buildSampleScenario(r, p);
     const team = teamView({ scenario: sc, route: r, peak: p, now: sc.now, placement: pl });

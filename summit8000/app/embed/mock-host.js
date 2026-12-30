@@ -23,7 +23,7 @@ const STATE_KEYS = ['peakId', 'routeId', 'now', 'selectedMemberId', 'layers', 'c
  *                             from before the class: a cell with a fifth entry is dropped
  *   refuseHazards             answer every hazardCells message with an `error`, and keep none
  */
-export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass'];
+export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass', 'hazardNotes'];
 export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards = false, send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
   let seq = 0;
   // Names that arrive in messages (sources, state keys) are data. They are only ever used as Map
@@ -152,6 +152,7 @@ function boot(doc, win) {
   }
 
   const widgets = new Map(); // name -> iframe
+  const ownHazardNotes = params.get('hazardNotes') !== '0';
   let channel = null;
   let lines = 0;
   let drawnGlass = null;
@@ -181,8 +182,9 @@ function boot(doc, win) {
   }
 
   // ?blur=0: a host that knows where the glass is but cannot blur behind it.
+  // ?hazardNotes=0: a host that does not write the hazard warning on its own screen.
   // ?hazardClass=0: a host from before the class of a hazard cell. ?refuse=hazardCells: one that refuses them.
-  const without = [params.get('blur') === '0' && 'glassBlur', params.get('hazardClass') === '0' && 'hazardClass'];
+  const without = [params.get('blur') === '0' && 'glassBlur', params.get('hazardClass') === '0' && 'hazardClass', params.get('hazardNotes') === '0' && 'hazardNotes'];
   const host = createMockHost({
     capabilities: MOCK_CAPABILITIES.filter((c) => !without.includes(c)),
     refuseHazards: params.get('refuse') === 'hazardCells',
@@ -211,6 +213,9 @@ function boot(doc, win) {
       } else placeholder.style.display = 'none';
     }
     if (layout === 'overlay') drawGlass(model.glassRects);
+    const own = doc.querySelector('.host-notes'), warn = ownHazardNotes && (model.state.layers?.hazards === true || model.hazardCells?.cells.length > 0);
+    if (own) own.dataset.hazardNotes = String(warn);
+    if (own) own.textContent = `Host notes stand here (placeholder)\nabout 140 px high${warn ? '\nHazard areas from slope shape only. Not an avalanche forecast.\nColour: type of ground. Outline: how serious, not how likely.' : ''}`;
     const s = model.state;
     const info = [
       'UNREAL VIEWPORT (placeholder)',
@@ -245,7 +250,7 @@ function boot(doc, win) {
     if (!message?.notes) return;
     const notes = doc.createElement('p');
     notes.className = 'host-notes';
-    notes.textContent = 'Host notes stand here (placeholder)\nabout 100 px high';
+    notes.textContent = 'Host notes stand here (placeholder)\nabout 140 px high';
     Object.assign(notes.style, { left: `${message.notes.x}px`, bottom: `${message.windowHeight - message.notes.y}px` });
     layer.append(notes);
   }

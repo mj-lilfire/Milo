@@ -1,6 +1,6 @@
 // Hazards: class toggles and the lee-loading wind input change the overlay.
 // 3D view: stand-here, free orbit, time of day and line of sight change camera, sun and readouts.
-import { check, open, boot, words, hazardTable, goView, settle, cameraStill, canvasPixels, gridDiff, shot, run } from './lib.js';
+import { check, open, boot, words, hazardTable, goView, selectRoute, settle, cameraStill, canvasPixels, gridDiff, shot, run } from './lib.js';
 
 // The buttons carry short names; the key under "How this is worked out" gives each class in full with its count.
 const classes = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#view .hz-classkey > div')].map((d) => [
@@ -259,6 +259,50 @@ run('hazards and 3D view', async (browser) => {
       check('Hazards on a phone: the sentence stands over the map while the panel is down', overTab.ok, overTab.text);
     }
     check(`${name}: no other console errors`, e.length === 0, e.slice(0, 3).join(' | '));
+    await context.close();
+  }
+  // ================= sections that were not checked: said in view, nothing opened =================
+  for (const [peak, route, count, names] of [
+    ['k2', 'k2-abruzzi', 'Not checked: 3 of 6 sections. Estimated line: 2. Straight line between camps: 1. This does not mean there is no hazard.', /Not checked: Base Camp to Camp 1, Camp 2 to Camp 4\. The positions given for Base Camp and Camp 3 do not match the ground\./],
+    ['makalu', 'makalu-nw-ridge', 'Not checked: 6 of 7 sections. Estimated line: 1. This does not mean there is no hazard.', /The positions of Advanced Base Camp, Camp 1, Camp 2, Camp 3 and Camp 4 have no source\./],
+    ['dhaulagiri', 'dhaulagiri-ne-ridge', null, null],
+  ]) {
+    const { page: p, errors: e, context } = await open(browser, { width: 1440, height: 900 });
+    await boot(p, 'hazards');
+    await selectRoute(p, peak, route);
+    if (!count) {
+      const all = await shows(p, '#view .hz-say', `${FAILED} No section of this route could be checked: the positions of Camp 1, Camp 2 and Camp 3 have no source.`);
+      check('Hazards tab, Dhaulagiri: nothing could be checked, and that is a failure, not an empty result', all.ok, all.text);
+      await goView(p, 'live');
+      await p.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+      const live = await shows(p, '#view .live__hazard-note', `${FAILED} No section of this route could be checked`);
+      check('Live, Dhaulagiri: the same', live.ok, live.text.slice(0, 200));
+      await context.close();
+      continue;
+    }
+    await p.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz')?.textContent ?? ''), null, { timeout: 60000 });
+    const tab = await shows(p, '#view .hz-cover', count);
+    const inView = await p.evaluate(() => { const box = document.querySelector('.hz-cover').getBoundingClientRect(), s = document.querySelector('.hz-side > .hz-well').getBoundingClientRect(); return box.top >= s.top && box.bottom <= Math.min(s.bottom, innerHeight); });
+    check(`Hazards tab, ${peak}: the count, the names and the reasons are in view`, tab.ok && inView && names.test(tab.text), `${inView} ${tab.text.replace(/\s+/g, ' ')}`);
+    const row = await p.locator('.hz-list .hz-item').nth(2).innerText();
+    check(`Hazards tab, ${peak}: a section with no placed camp reads "not checked", not "no data"`, /not checked/.test(row) && !/no data/.test(row), row.replace(/\s+/g, ' '));
+    check(`Hazards tab, ${peak}: the unchecked stretch is named on the map by a label, without a line`, /^Not checked: /.test(await p.locator('.tv-mk--unchecked .tv-mk__dot').first().textContent()), await p.locator('.tv-mk--unchecked .tv-mk__dot').allTextContents().then((t) => t.join(' | ')));
+    if (peak === 'k2') check('a waypoint drawn without a source says so on its mark and in its row', /position has no source/.test(await p.locator('.tv-wp[data-wp="c4"]').getAttribute('title')) && /position has no source/.test(await p.locator('.wp-status__list [data-wp="c4"]').textContent()));
+    await shot(p, `05-hazards-not-checked-${peak}.png`);
+    await goView(p, 'live');
+    await p.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+    await p.waitForFunction(() => /Avalanche slope band \(red/.test(document.querySelector('#view .live__hazard-note').textContent), null, { timeout: 60000 });
+    const note = p.locator('.live__hazard-note');
+    check(`Live, ${peak}: the note gives the count and the names`, await note.isVisible() && (await note.innerText()).includes(count) && names.test(await note.innerText()));
+    await p.setViewportSize({ width: 390, height: 844 });
+    await settle(p, 600);
+    const phone = await shows(p, '#view .hazard-say', count);
+    check(`Live on a phone, ${peak}: the count stands over the map`, phone.ok, phone.text);
+    await shot(p, `05-live-not-checked-${peak}-phone.png`);
+    await goView(p, 'hazards');
+    const phoneTab = await shows(p, '#view .hazard-say', count);
+    check(`Hazards on a phone, ${peak}: the count stands over the map`, phoneTab.ok || phoneTab.text.includes(count), phoneTab.text);
+    check(`${peak}: no console errors`, e.length === 0, e.slice(0, 3).join(' | '));
     await context.close();
   }
   {

@@ -221,6 +221,8 @@ button { cursor: pointer; }
 .tv-mk--selected .tv-mk__dot { box-shadow: 0 0 0 2px #fff; }
 /* Hollow: the position is estimated, not a fix. */
 .tv-mk--estimated .tv-mk__dot { background: var(--bg); color: var(--weather); border: 2px dashed var(--weather); box-shadow: 0 0 0 2px var(--bg); }
+/* A stretch that was not checked for hazards: a hatched neutral label, never a line. */
+.tv .tv-mk.tv-mk--unchecked .tv-mk__dot { width: auto; height: auto; padding: 3px 8px; border-radius: 4px; white-space: nowrap; font-size: 11.5px; color: #fff; border: 1px dashed #CDD6DF; background: #1A212B repeating-linear-gradient(135deg, #2A323D 0 5px, #1A212B 5px 10px); }
 .tv-mk__est { position: absolute; top: 34px; padding: 0 3px; font-family: var(--font-mono); font-size: 10px; color: #fff; background: var(--scrim-label); border-radius: 2px; }
 .tv-mk__dot { position: relative; }
 .tv-mk__stem { position: absolute; left: 50%; top: 50%; width: 0; height: 2px; margin-top: -1px; transform-origin: 0 50%; background: #fff; box-shadow: 0 0 0 1px var(--bg); z-index: -1; pointer-events: none; }
