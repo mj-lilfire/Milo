@@ -125,8 +125,38 @@ class Camera:
         return out
 
 
-def font(size, wght=600, wdth=100):
-    p = os.environ.get("S8K_FONT") or os.path.join(HERE, "fonts", "Archivo.ttf")
+def horizon(c, ter, n=2400, far=45.0, jump=.5):
+    """For n directions across the frame: elevation angle of the skyline (radians), and nearer ridge crests as (direction, angle, km).
+    Works on the terrain square only: mountains outside it, and cloud, are not seen."""
+    corners = [c.fw + c.rt * (u * c.W / 2 / c.f) + c.up * (v * c.H / 2 / c.f) for u in (-1, 1) for v in (-1, 1)]
+    a0 = math.atan2(c.fw[1], c.fw[0]); off = [(math.atan2(v[1], v[0]) - a0 + math.pi) % (2 * math.pi) - math.pi for v in corners]
+    az = a0 + np.linspace(min(off) * 1.02, max(off) * 1.02, n); d = np.concatenate([np.arange(.4, 12, .012), np.arange(12, far, .03)])
+    el = np.full(n, -math.pi / 2); ridges = []
+    for i in range(0, n, 200):
+        A = az[i:i + 200, None]; z = ter.at(c.p[0] + np.cos(A) * d, c.p[1] + np.sin(A) * d)
+        e = np.where(z > -5, np.arctan2(z - c.p[2] - (d ** 2 / (2 * R_KM) if c.curve else 0), d), -math.pi / 2); m = np.maximum.accumulate(e, axis=1)
+        el[i:i + 200] = m[:, -1]; seen = e >= m - 1e-12
+        for q in range(len(A)):
+            k = np.flatnonzero(seen[q] & (z[q] > -5)); g = np.flatnonzero(np.diff(d[k]) > jump)
+            ridges += [(A[q, 0], e[q, k[j]], d[k[j]]) for j in g]
+    return az, el, np.array(ridges).reshape(-1, 3)
+
+
+def direction_to_pixel(c, az, el):
+    v = np.c_[np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)]; z = v @ c.fw
+    return c.W / 2 + c.f * (v @ c.rt) / z, c.H / 2 - c.f * (v @ c.up) / z
+
+
+def sky_matte(c, ter, W, H):
+    """1 where a pixel looks over the mountains, 0 where it hits them"""
+    az, el, _ = horizon(c, ter); x, y = np.meshgrid(np.arange(W) + .5, np.arange(H) + .5); k = c.W / W
+    v = c.fw + ((x * k - c.W / 2) / c.f)[..., None] * c.rt + ((c.H / 2 - y * k) / c.f)[..., None] * c.up
+    a = (np.arctan2(v[..., 1], v[..., 0]) - az[0] + math.pi) % (2 * math.pi) - math.pi + az[0]; e = np.arctan2(v[..., 2], np.hypot(v[..., 0], v[..., 1]))
+    return np.clip((e - np.interp(a, az, el)) * c.f / k + .5, 0, 1)
+
+
+def font(size, wght=600, wdth=100, file="Archivo.ttf"):
+    p = os.path.join(HERE, "fonts", file)
     f = ImageFont.truetype(p, max(8, int(round(size))))
     try: f.set_variation_by_axes([wght, wdth])
     except OSError: pass
@@ -139,6 +169,10 @@ def tracked(d, xy, text, f, tr, fill, anchor="l"):
     for c in text:
         d.text((x, y), c, font=f, fill=fill, anchor="ls"); x += d.textlength(c, font=f) + tr * f.size
     return w
+
+
+TITLE = {"wide": dict(file="Archivo.ttf", wght=700, wdth=125, tr=.17), "tall": dict(file="Anton.ttf", tr=.16)}      # the owner has not chosen yet
+LIGHT = {"sunset": ((255, 240, 220), (186, 182, 196)), "day": ((252, 249, 243), (176, 194, 226))}                       # colour at the top, colour at the foot
 
 
 def fade(t, a, b, up=.5, down=.5):
@@ -166,6 +200,8 @@ class Overlay:
         if r:
             a = fade(t, r["start"], r["end"]); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); f = f * f * (3 - 2 * f)
             if a > 0: self._route(d, c, a, f * self.total, S)
+        k = self.plan.get("title")
+        if k and k["start"] < t < k["end"]: self._title(im, c, k, fade(t, k["start"], k["end"], k.get("reveal", 2.5), 1.3), i, S)
         for k in self.plan.get("captions", []):
             a = fade(t, k["start"], k["end"])
             if a > 0: self._caption(im, k, a, S)
@@ -244,38 +280,75 @@ class Overlay:
             d.text((bx, by + h * .40), cp["name"], font=f1, fill=(255, 255, 255, A), anchor="ls")
             d.text((bx, by + h * .92), alt, font=f2, fill=(255, 222, 184, A), anchor="ls")
 
+    def _title(self, im, c, k, a, i, S):
+        """The name in the sky behind the mountain. The matte comes from --mattes (white = sky) when given, otherwise from the terrain."""
+        W, H = im.size; st = TITLE[k.get("style") or ("tall" if H > W else "wide")]; tr = k.get("tracking", st["tr"]); ax = {q: st[q] for q in ("wght", "wdth") if q in st}
+        f = font(400, file=st["file"], **ax); L = ImageDraw.Draw(im); n = len(k["text"])
+        size = 400 * k["width"] * W / (sum(L.textlength(q, font=f) for q in k["text"]) + tr * 400 * (n - 1)); f = font(size, file=st["file"], **ax)
+        m = Image.new("L", (W, H), 0); y = k["foot"] * H; tracked(ImageDraw.Draw(m), (k.get("x", .5) * W, y), k["text"], f, tr, 255, "m"); m = np.asarray(m, np.float32) / 255
+        rows = np.flatnonzero(m.max(1) > .5); v = np.clip((np.arange(H) - rows[0]) / max(1, rows[-1] - rows[0]), 0, 1)[:, None]
+        if getattr(self, "mattes", None): sky = np.asarray(Image.open(self.mattes[i]).convert("L").resize((W, H), Image.BILINEAR), np.float32) / 255
+        else: sky = np.asarray(Image.fromarray((sky_matte(c, self.ter, W // S, H // S) * 255).astype("uint8")).resize((W, H), Image.BILINEAR), np.float32) / 255
+        clear = np.clip(a * 1.6 - .6 * v, 0, 1)                      # haze clears from the top down
+        al = m * sky * clear * (1 - .62 * v ** 2.2); top, foot = (np.array(q, np.float32) for q in LIGHT[k.get("light", "sunset")])
+        rgb = top + (foot - top) * (v ** 1.5)[..., None] * np.ones((H, W, 1), np.float32); hid = m * (1 - sky)
+        self.title_hidden = float(hid.sum() / m.sum())
+        im.alpha_composite(Image.fromarray(np.dstack([rgb, al * 255]).astype("uint8"), "RGBA"))
+
     def _caption(self, im, k, a, S):
         """kinds: height (number + unit), note (one honest line), credit (small, several lines)"""
         d = ImageDraw.Draw(im); x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; mid = self.W * S / 2; A = int(255 * a); u = self.u * S
-        kind = k.get("kind", "note"); size = {"height": 46, "note": 28, "credit": 22}[kind] * u; lines = k["text"].split("\n")
+        kind = k.get("kind", "note"); size = ({"height": 46, "note": 36, "credit": 25} if self.H > self.W else {"height": 46, "note": 28, "credit": 22})[kind] * u; lines = k["text"].split("\n")
         y = k["y"] * self.H * S if "y" in k else y1 - size * .4 - (len(lines) - 1) * size * 1.4
         f = font(size, 700 if kind == "height" else 500, 125 if kind == "height" else 100); tr = .10 if kind == "height" else .02
         while max(sum(d.textlength(c, font=f) for c in l) + tr * f.size * len(l) for l in lines) > x1 - x0: f = font(f.size - 1, 500, 100)
         w = max(sum(d.textlength(c, font=f) for c in l) + tr * f.size * (len(l) - 1) for l in lines); p = .55 * f.size
+        ink = tuple(k["ink"]) if "ink" in k else (255, 250, 242)
         if kind != "height":
             d.rounded_rectangle([mid - w / 2 - p, y - f.size - p * .6, mid + w / 2 + p, y + (len(lines) - 1) * f.size * 1.4 + p], radius=8 * u, fill=(12, 16, 26, int(130 * a)))
-        for l in lines: tracked(d, (mid, y), l, f, tr, (255, 250, 242, A), "m"); y += f.size * 1.4
+        for l in lines: tracked(d, (mid, y), l, f, tr, ink + (A,), "m"); y += f.size * 1.4
+
+
+def load_plates(spec, tmp):
+    if os.path.splitext(spec)[1].lower() in (".mp4", ".mov", ".webm", ".mkv"):
+        os.makedirs(tmp, exist_ok=True)
+        for q in glob.glob(os.path.join(tmp, "p_*.png")): os.remove(q)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-i", spec, "-vsync", "0", os.path.join(tmp, "p_%05d.png")], check=True); spec = os.path.join(tmp, "p_*.png")
+    p = sorted(glob.glob(spec))
+    if not p: sys.exit(f"no plates found: {spec}")
+    return p
+
+
+def fit(im, W, H, name):
+    """Resize a plate to the camera size. Refuses a different shape: that means the tool cropped or stretched the picture."""
+    if im.size == (W, H): return im
+    if abs(im.width / im.height - W / H) > .006 * W / H: sys.exit(f"{name} is {im.width}x{im.height}; the camera is {W}x{H}. The shape changed, so nothing would line up.")
+    return im.resize((W, H), Image.LANCZOS)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--camera", required=True); ap.add_argument("--plan", required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--plates"); ap.add_argument("--mp4"); ap.add_argument("--frames", help="first:last, for a quick look")
-    z = ap.parse_args(); cam, plan = (json.load(open(p, encoding="utf-8")) for p in (z.camera, z.plan))
-    o = Overlay(cam, plan); n = len(cam["frames"]); a, b = map(int, z.frames.split(":")) if z.frames else (0, n)
-    plates = sorted(glob.glob(z.plates)) if z.plates else None
-    if plates is not None and len(plates) != n: sys.exit(f"{len(plates)} plates but {n} camera frames: they must match one to one")
+    ap.add_argument("--plates", help="clean Unreal frames or an AI-finished version: a 'folder/*.png' pattern or a video file")
+    ap.add_argument("--plate-fps", type=float, help="if the plates run at another frame rate than the camera"); ap.add_argument("--plate-start", type=float, default=0, help="camera time in seconds of the first plate")
+    ap.add_argument("--mattes", help="'folder/*.png', white = sky, one per camera frame: exact edges for the title"); ap.add_argument("--mp4"); ap.add_argument("--frames", help="first:last")
+    z = ap.parse_args(); cam, plan = (json.load(open(p, encoding="utf-8")) for p in (z.camera, z.plan)); N = len(cam["frames"])
+    os.makedirs(z.out, exist_ok=True); o = Overlay(cam, plan); fps = z.plate_fps or cam["fps"]
+    if z.mattes:
+        o.mattes = sorted(glob.glob(z.mattes))
+        if len(o.mattes) != N: sys.exit(f"{len(o.mattes)} mattes but {N} camera frames")
+    plates = load_plates(z.plates, os.path.join(z.out, "plates")) if z.plates else None
     if z.mp4 and not plates: sys.exit("--mp4 needs --plates")
-    os.makedirs(z.out, exist_ok=True)
-    for i in range(a, b):
-        im = o.frame(i)
-        if plates:
-            p = Image.open(plates[i]).convert("RGBA")
-            if p.size != im.size: sys.exit(f"plate {plates[i]} is {p.size}, camera file says {im.size}")
-            im = Image.alpha_composite(p, im).convert("RGB")
-        im.save(os.path.join(z.out, f"{i:05d}.png"))
+    which = [int(round((z.plate_start + j / fps) * cam["fps"])) for j in range(len(plates))] if plates else list(range(N))
+    if plates and which[-1] > N: sys.exit(f"the plates run to camera frame {which[-1]} but the camera has {N}: check --plate-fps and --plate-start")
+    if plates and fps == cam["fps"] and not z.plate_start and len(plates) != N: print(f"note: {len(plates)} plates for {N} camera frames; matched from the first frame")
+    a, b = map(int, z.frames.split(":")) if z.frames else (0, len(which))
+    for j in range(a, min(b, len(which))):
+        im = o.frame(min(which[j], N - 1))
+        if plates: im = Image.alpha_composite(fit(Image.open(plates[j]).convert("RGBA"), o.W, o.H, plates[j]), im).convert("RGB")
+        im.save(os.path.join(z.out, f"{j:05d}.png"))
     if z.mp4:
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(cam["fps"]), "-start_number", str(a), "-i", os.path.join(z.out, "%05d.png"),
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-start_number", str(a), "-i", os.path.join(z.out, "%05d.png"),
                         "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", z.mp4], check=True)
 
 

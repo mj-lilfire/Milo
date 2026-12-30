@@ -50,6 +50,27 @@ def test_off_screen_camps_do_not_use_up_labels():
     v = o.Overlay(cam([-7.7, -2.1, 10.5], [-3, -1, 6.6], 62), plan("everest", "everest-south-col")); v.frame(0)
     assert {q[0] for q in v.drawn} == {"c1", "c2", "c3"}, v.drawn
 
+def test_title_sits_behind_the_mountain():
+    k = cam([-11.8, -.75, 6.9], [0, .215, 8.12], 33); k["width"], k["height"] = 960, 540
+    p = dict(peak="everest", title=dict(text="EVEREST", start=-9, end=99, reveal=.1, width=.6, foot=.348)); v = o.Overlay(k, p); a = np.asarray(v.frame(0))[..., 3]
+    assert .005 < v.title_hidden < .15, v.title_hidden
+    c = o.Camera(k["frames"][0], "local", 960, 540); m = o.sky_matte(c, v.ter, 960, 540); assert a[m == 0].max() == 0 or a[m < .01].mean() < .5, "no letters in front of the mountain"
+
+def test_plates_with_another_shape_are_refused():
+    from PIL import Image
+    assert o.fit(Image.new("RGB", (1280, 720)), 1920, 1080, "x").size == (1920, 1080)
+    try: o.fit(Image.new("RGB", (1024, 1024)), 1920, 1080, "x")
+    except SystemExit: return
+    raise AssertionError("a square plate was accepted")
+
+def test_every_shot_plan_is_safe():
+    import glob, json, make_camera as m
+    for f in glob.glob("shots/*.json"):
+        s = json.load(open(f, encoding="utf-8"))
+        if "keys" not in s: continue
+        for sh in ("16x9", "9x16"):
+            c, t = m.build(s, sh); _, bad = m.report(c, t, s); assert not bad, (f, sh, bad); assert len(c["frames"]) == round(s["seconds"] * s["fps"])
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):
