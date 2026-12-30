@@ -1,5 +1,6 @@
 #include "S8KSkyController.h"
 
+#include "Components/DirectionalLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "Engine/DirectionalLight.h"
@@ -19,9 +20,25 @@ void AS8KSkyController::OnConstruction(const FTransform& Transform)
 	Apply();
 }
 
+void AS8KSkyController::BeginPlay()
+{
+	Super::BeginPlay();
+	SettleSeconds = 0.0f;
+	Apply();
+}
+
 void AS8KSkyController::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (SettleSeconds >= 0.0f)
+	{
+		SettleSeconds += FMath::Min(DeltaSeconds, 0.1f);           // a long loading frame must not use it all up
+		if (SettleSeconds > 2.0f)
+		{
+			SettleSeconds = -1.0f;
+		}
+		Apply();
+	}
 	if (HoursPerSecond != 0.0f)
 	{
 		SolarTimeHours = FMath::Fmod(SolarTimeHours + HoursPerSecond * DeltaSeconds + 24.0f, 24.0f);
@@ -126,10 +143,39 @@ void AS8KSkyController::Apply()
 	{
 		ExposureEV100 = FMath::Lerp(6.0f, 12.2f, FMath::Clamp((E + 8.0f) / 8.0f, 0.0f, 1.0f));
 	}
+	// At night the sky gives almost no light and the ground went black. In the running app only, add a faint cool light
+	// from above. It starts when the sun is 4 degrees down, so no dawn or dusk picture changes.
+	const float Night = FMath::SmoothStep(4.0f, 9.0f, -E);
+	bNightLightOn = World->IsGameWorld() && Night > 0.0f;
+	if (World->IsGameWorld() && (Night > 0.0f || NightLight))
+	{
+		if (!NightLight)
+		{
+			NightLight = NewObject<UDirectionalLightComponent>(this, TEXT("NightLight"), RF_Transient);
+			NightLight->SetMobility(EComponentMobility::Movable);
+			NightLight->SetupAttachment(RootComponent);
+			NightLight->bAtmosphereSunLight = false;
+			NightLight->SetCastShadows(false);
+			NightLight->ForwardShadingPriority = -1;
+			NightLight->RegisterComponent();
+			NightLight->SetWorldRotation(FRotator(-48.0f, 130.0f, 0.0f));
+			NightLight->SetLightColor(FLinearColor(0.62f, 0.74f, 1.0f));
+		}
+		NightLight->SetIntensity(60.0f * Night);
+		NightLight->SetVisibility(Night > 0.0f);
+	}
+
+	// A level opens with its saved daylight still in the sky light. With a night exposure that is a white flash,
+	// so for the first moments the exposure stays near daylight and then eases down.
+	float ShownEV100 = ExposureEV100;
+	if (SettleSeconds >= 0.0f && ExposureEV100 < 9.0f)
+	{
+		ShownEV100 = FMath::Lerp(14.2f, ExposureEV100, FMath::SmoothStep(0.8f, 2.0f, SettleSeconds));
+	}
 	for (TActorIterator<APostProcessVolume> It(World); It; ++It)
 	{
 		It->Settings.bOverride_AutoExposureBias = true;
-		It->Settings.AutoExposureBias = -ExposureEV100;
+		It->Settings.AutoExposureBias = -ShownEV100;
 		break;
 	}
 

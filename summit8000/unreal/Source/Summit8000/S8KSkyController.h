@@ -87,6 +87,10 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Summit 8000|Result")
 	float ExposureEV100 = 14.0f;
 
+	/** True while the faint night light is on in the running app. The screen should then say it is illustrative. */
+	UPROPERTY(Transient, VisibleAnywhere, BlueprintReadOnly, Category = "Summit 8000|Result")
+	bool bNightLightOn = false;
+
 	/** Recompute the sun and push every value to the sky actors. */
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Summit 8000")
 	void Apply();
@@ -104,10 +108,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Summit 8000")
 	bool SetCloudLook(FName Look, float Level = 0.5f);
 
+	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 
 private:
+	/** Faint light from above, only when the sun is well down, so the ground can be seen at night. Not moonlight. */
+	UPROPERTY(Transient)
+	TObjectPtr<class UDirectionalLightComponent> NightLight;
+
+	/** Seconds since the level began, while its sky settles; below zero when that is over. */
+	float SettleSeconds = -1.0f;
+
 	/** The cloud layer's own material, kept so the live copy can be rebuilt after a save and reload. */
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> BaseCloudMaterial;
