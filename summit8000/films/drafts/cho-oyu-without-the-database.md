@@ -11,4 +11,4 @@
 | Plateau from about 8,000 m to the summit | one wide plateau, easing at about 8,000 m | one |
 | Advance Base Camp to Camp 1, up steep scree | no position for the camp, and one even slope that can be climbed anywhere | several: left out |
 
-The line starts at Camp 1's height and is about 3.9 km long, 6,400 to 8,188 m: about 70 percent of the height from Advance Base Camp. The line through the Yellow Band is not known. No height is given for the ice cliff, because no page states one.
+The line starts at Camp 1's height and is about 4.2 km long, 6,400 to 8,188 m: about 70 percent of the height from Advance Base Camp. The line through the Yellow Band is not known. No height is given for the ice cliff, because no page states one.

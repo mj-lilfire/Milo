@@ -304,6 +304,18 @@ def test_manaslu_shows_every_camp():
     for T in np.arange(22, 32.6, .75):
         v.frame(int(T * 24)); d = dict(v.drawn); assert {"c1", "c2", "c3", "c4", "summit"} <= set(d), (T, list(d)); y = [d[k][1] for k in ("c4", "c3", "c2", "c1")]; assert y == sorted(y), (T, y)
 
+def test_no_label_touches_another():
+    """every quarter second while the summit's label comes up, in every film that names a neighbour"""
+    import json, make_camera as m
+    for n, q in share(json.load(open("films.json", encoding="utf-8")).items()):
+        if not q.get("neighbours"): continue
+        for sh in ("16x9", "9x16"):
+            c, _ = m.build(json.load(open(f"shots/{n}.json", encoding="utf-8")), sh); v = o.Overlay(dict(c, width=c["width"] // 4, height=c["height"] // 4), json.load(open(f"shots/{n}-{sh}-plan.json", encoding="utf-8"))); a = v.plan["summit_label"]["start"]
+            for T in np.r_[np.arange(a - .5, a + 3, .25), np.arange(a + 3, v.plan["route"]["end"], 1.5)]:
+                v.frame(int(T * 24)); d = v.drawn
+                for i in range(len(d)):
+                    for j in range(i): e, f = d[i][1], d[j][1]; assert not (e[0] < f[2] - .5 and f[0] < e[2] - .5 and e[1] < f[3] - .5 and f[1] < e[3] - .5), (n, sh, float(T), d[i][0], d[j][0])
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):
