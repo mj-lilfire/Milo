@@ -11,6 +11,7 @@
 class AActor;
 class ALandscapeProxy;
 class APlayerController;
+class AS8KSkyController;
 class IConsoleObject;
 class SCanvas;
 class SWebBrowser;
@@ -67,7 +68,10 @@ public:
 	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
 	bool IsLayerOn(const TCHAR* Layer) const;
+	/** Three lines in normal use; the last is the short credit. Clicking it adds the full credits above. */
 	TArray<FString> GetCaptions() const;
+	/** The overlay says where it drew the credit line, in window pixels, so that a click on it can be told from a pick. */
+	void SetCreditArea(const FBox2D& Area) const { CreditArea = Area; }
 	/** False for straight links between waypoints, which must not look like a route. */
 	bool IsLineMapped() const { return !bLineNotPlaced; }
 	/** Where the notes start, as a fraction of the 3D view: their bottom left corner. */
@@ -119,6 +123,12 @@ private:
 	TArray<FS8KMapPoint> Waypoints;
 	TArray<FS8KMapPoint> Markers;
 	FString RouteBasis;
+	/** Credits the terrain and imagery need wherever they are shown: unreal/embed-credits.json. */
+	FString CreditLine;
+	TArray<FString> Credits;
+	bool bCreditsOpen = false;
+	mutable FBox2D CreditArea = FBox2D(FVector2D::ZeroVector, FVector2D::ZeroVector);
+	TMap<FString, FString> SnowDates;
 	bool bRouteKnown = false;
 	int32 NotPlacedCount = 0;
 	int32 CampsNotPlaced = 0;
@@ -183,9 +193,22 @@ private:
 	FVector2D PanesDrawnFor = FVector2D::ZeroVector;
 	FVector2D NotesCorner = FVector2D(0.0, 1.0);
 
-	// The level's own cloud layer, put back when a weather look does not change it
-	float LevelCloudBaseKm = 0.0f;
-	float LevelCloudDepthKm = 0.0f;
+	// Cloud. The goal is what was asked for; what is shown moves towards it over a few seconds.
+	struct FCloud
+	{
+		double Amount = 0.0;
+		double BaseKm = 3.6;
+		double DepthKm = 1.6;
+		double Collar = 0.0;
+		double RadiusKm = 7.0;
+		double Haze = 0.3;
+	};
+	FCloud LevelCloud;
+	FCloud CloudShown;
+	FCloud CloudGoal;
+	/** Set by the page's cloud controls; the weather scenario then leaves cloud alone until one is chosen again. */
+	bool bOwnCloud = false;
+	TSharedPtr<FJsonObject> LastCloudLook;
 
 	double GlassShotAt = 0.0;
 
@@ -215,6 +238,13 @@ private:
 	void UpdateOffset(const FString& PeakId);
 	void ApplySun();
 	void ApplyWeather();
+	void ReadCloudLook(const TSharedPtr<FJsonObject>& Payload);
+	/** clear, wisps, collar, sea or closed-in. Amount 0 is none, 0.5 the look as designed, 1 the most. */
+	bool SetNamedCloud(const FString& Look, double Amount = 0.5);
+	AS8KSkyController* FindSky() const;
+	static FCloud ReadCloud(const AS8KSkyController* Sky);
+	static void WriteCloud(AS8KSkyController* Sky, const FCloud& Cloud);
+	void UpdateCloud(float DeltaSeconds);
 	void ApplyCamera();
 	FCollisionQueryParams TerrainQuery() const;
 	bool FindGround(double X, double Y, double& OutZ) const;

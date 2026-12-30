@@ -46,7 +46,8 @@ labelled "NOT PLACED, test only".
 
 ## 2. Build it (PC session)
 
-New files only: `Source/Summit8000/Embed/`, `Combined.bat`, `Tests/embed/` and this file.
+New files only: `Source/Summit8000/Embed/`, `Combined.bat`, `Tests/embed/`, `embed-credits.json`
+(the terrain and snow credits shown on screen) and this file.
 No existing file was changed. Two steps are needed:
 
 1. In `Source/Summit8000/Summit8000.Build.cs`, add this line after the
@@ -113,8 +114,9 @@ It changes the peak through the page's own list. Still for a person: how it look
 drop-down list opens fully (5), the keyboard and mouse themselves (12), and the server starting
 late (14).
 
-The self-test also saves a picture of each weather look, with the marks and notes, as
-`Saved/S8K/embed-clear.png`, `embed-valley-cloud.png`, `embed-jet-wind.png` and `embed-storm.png`.
+The self-test also saves pictures in `Saved/S8K/`: `embed-k2-collar.png` on K2, then on Everest
+`embed-wisps.png`, `embed-collar.png`, `embed-sea.png`, `embed-closed-in.png` and `embed-clear.png`.
+In the overlay layout the names start with `overlay-`.
 
 **Glass test.** `Combined.bat Everest glasstest` floats one see-through web page over the 3D view
 instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-glass.png`.
@@ -204,6 +206,38 @@ Plan: serve the files from inside the app with the engine's `HttpServer` module.
 
 Do this after checklist items 1 to 12 pass with the Python server.
 
+## 8a. Cloud controls
+
+Written for the owner's request of 30 December 2026: cloud like a photograph of K2 with a bank round
+its middle, and a control for how much. Not compiled. The looks and heights come from
+`AS8KSkyController::SetCloudLook`; the host adds easing (about two seconds) and the message.
+
+To try it before the page has controls: `s8k.Embed.Cloud collar 0.5` in the console. Looks: `clear`,
+`wisps`, `collar`, `sea`, `closed-in`; the amount runs from 0 to 1.
+
+### Proposed message `cloudLook` (page to host), for the web tool session to review
+
+Additive, protocol version stays 1. It replaces the last one; keep the newest and send it again to a
+host that joins, as for `route`.
+
+```json
+{ "look": "collar", "amount": 0.5, "baseM": 6811, "depthM": 1000 }
+```
+
+- `look`: one of the five names. `amount`: how much of that look, 0 (none) to 1; 0.5 is the look as
+  designed. A page slider can show it as 0 to 100 %.
+- `baseM` and `depthM` are optional, in metres above sea level and metres. Leave them out when a look
+  is picked: the host works them out from the peak's summit, and again when the peak changes. Send
+  `baseM` only once the user moves the height slider, and drop it when they pick another look or peak.
+- `{}` hands the cloud back to the weather scenario. Choosing a weather scenario does the same, so
+  the page should then forget its `cloudLook` too and send `{}`.
+- Weather scenarios use the same looks: `clear` is clear, `jet-wind` is wisps, `valley-cloud` is sea,
+  `storm` is closed-in at 0.7.
+- The host lists the capability `cloudLook`. Hide the controls when it is missing.
+
+The bank round the summit needs the PC session's new cloud material: K2 first, the others later. The
+note "Cloud and weather look are illustrative, not a forecast" is always on screen.
+
 ## 9. The floating glass layout
 
 `Combined.bat Everest overlay` shows one see-through page over the whole window
@@ -233,8 +267,10 @@ page keeps the newest and sends it again to a host that joins, as it does for `v
 - `rects` must include **every** area that should take clicks, open menus and dialogs included. Use
   `blur: false` for areas without glass, such as plates.
 - `radius` is the shell's corner radius. The page's own tint and edges are drawn by the page.
-- `notes` is where the bottom left corner of the host's notes goes. Keep a clear column above it,
-  about 200 px high: the notes must never be covered.
+- `notes` is where the bottom left corner of the host's notes goes. Keep the area above it clear, about
+  100 px high and 900 px wide: the notes must never be covered. There are three lines: the standing
+  caution, what applies now (sample data always first), and the credits. Clicking the credits opens
+  the full text above them for as long as the user wants it.
 - The host's `hello` lists the capability `glassBlur`. The page can switch to `data-glass="full"` when
   it sees that, and stay on `lite` otherwise.
 - Please do not send during an animation at full rate; ten a second is enough.

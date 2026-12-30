@@ -262,9 +262,25 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	const TArray<FString> Captions = Host->GetCaptions();
 	const FVector2D Notes(Host->GetNotesCorner().X * LocalSize.X + 10.0, Host->GetNotesCorner().Y * LocalSize.Y - 10.0);
 	double Y = Notes.Y - 27.0 * Captions.Num();
-	for (const FString& Caption : Captions)
+	for (int32 i = 0; i < Captions.Num(); ++i)
 	{
-		DrawPlate(FVector2D(Notes.X, Y), Caption, 1.0f);
+		const FVector2D Corner(Notes.X, Y);
+		DrawPlate(Corner, Captions[i], 1.0f);
+		if (i == Captions.Num() - 1 && LocalSize.X > 1.0 && LocalSize.Y > 1.0)
+		{
+			// The credit line can be clicked: say where it is, in window pixels.
+			FVector2D Window(1.0, 1.0);
+			if (LocalPlayer && LocalPlayer->ViewportClient)
+			{
+				LocalPlayer->ViewportClient->GetViewportSize(Window);
+			}
+			auto ToWindow = [&](const FVector2D& Local) -> FVector2D
+			{
+				return FVector2D((Host->GetViewOrigin().X + Local.X / LocalSize.X * Host->GetViewSize().X) * Window.X,
+					(Host->GetViewOrigin().Y + Local.Y / LocalSize.Y * Host->GetViewSize().Y) * Window.Y);
+			};
+			Host->SetCreditArea(FBox2D(ToWindow(Corner), ToWindow(Corner + PlateSize(Captions[i]))));
+		}
 		Y += 27.0;
 	}
 	return TextLayer;

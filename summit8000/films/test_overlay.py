@@ -1,0 +1,57 @@
+"""python test_overlay.py   (no test framework needed)"""
+import math, numpy as np, overlay as o
+
+def cam(pos, look, hfov=40, n=1): return dict(width=1920, height=1080, fps=1, space="local", frames=[dict(pos=pos, look_at=look, hfov=hfov)] * n)
+def plan(peak, rid, **k): return dict(peak=peak, route=dict(id=rid, start=-10, end=99, draw_seconds=.01, **k))
+
+def test_look_at_is_centre():
+    c = o.Camera(dict(pos=[-12, 0, 7], look_at=[0, 0, 8.8], hfov=33), "local", 1920, 1080); c.curve = False
+    x, y, k = c.project([0, 0, 8.8]); assert abs(x[0] - 960) < 1e-6 and abs(y[0] - 540) < 1e-6 and k[0]
+
+def test_sides():
+    c = o.Camera(dict(pos=[-12, 0, 7], yaw=0, pitch=0, hfov=33), "local", 1920, 1080)
+    assert c.project([0, -1, 7])[0][0] > 960, "south is on the right when looking east"
+    assert c.project([0, 0, 8])[1][0] < 540, "higher is up"
+
+def test_unreal_matches_local():
+    a = o.Camera(dict(pos=[-12, 3, 7], yaw=-14, pitch=6, roll=5, hfov=33), "local", 1920, 1080); a.curve = False
+    b = o.Camera(dict(pos=[-12e5, -3e5, 7e5], yaw=14, pitch=6, roll=5, hfov=33), "unreal", 1920, 1080)
+    P = np.array([[0, 0, 8.8], [-1, 2, 6]]); assert np.allclose(a.project(P)[0], b.project(P)[0]) and np.allclose(a.project(P)[1], b.project(P)[1])
+
+def test_hidden_behind_mountain():
+    t = o.Terrain("everest"); west = o.Camera(dict(pos=[-9, 0, 7], look_at=[0, 0, 8], hfov=33), "local", 1920, 1080)
+    assert west.visible([[-1.0, 0, float(t.at(-1., 0.))]], t)[0]
+    assert not west.visible([[3.0, 0, float(t.at(3., 0.))]], t)[0]
+
+def test_north_col_gap_stays_open():
+    p, _, _ = o.route("everest-north-col", o.Terrain("everest")); assert len(p) == 2
+    g = np.hypot(*(p[0][0][-1, :2] - p[1][0][0, :2])) * 1000; assert 110 < g < 126, g
+
+def test_unconfirmed_camps_never_load():
+    _, _, c = o.route("k2-abruzzi", o.Terrain("k2")); ids = {q["id"] for q in c}
+    assert ids == {"c1", "c2", "summit"}, ids
+
+def test_no_line_where_none_is_mapped():
+    p, L, _ = o.route("nanga-parbat-kinshofer", o.Terrain("nanga-parbat")); assert p == [] and L == 0
+
+def test_derived_camp_is_marked():
+    _, _, c = o.route("manaslu-ne-face", o.Terrain("manaslu")); assert [q["id"] for q in c if q["estimated"]] == ["c2"]
+
+def test_labels_limited_apart_and_inside():
+    for w, h in ((1920, 1080), (1080, 1920)):
+        k = cam([-7.7, -2.1, 10.5], [-2.4, -.4, 7.2], 62 if w > h else 45); k["width"], k["height"] = w, h
+        v = o.Overlay(k, plan("everest", "everest-south-col")); v.frame(0); b = [q[1] for q in v.drawn]; s = o.safe_box(w, h)
+        assert 1 <= len(b) <= 3, v.drawn
+        for i, p in enumerate(b):
+            assert p[0] >= s[0] - 1 and p[1] >= s[1] - 1 and p[2] <= s[2] + 1 and p[3] <= s[3] + 1
+            for q in b[i + 1:]: assert p[2] <= q[0] or q[2] <= p[0] or p[3] <= q[1] or q[3] <= p[1], "overlap"
+
+def test_off_screen_camps_do_not_use_up_labels():
+    v = o.Overlay(cam([-7.7, -2.1, 10.5], [-3, -1, 6.6], 62), plan("everest", "everest-south-col")); v.frame(0)
+    assert {q[0] for q in v.drawn} == {"c1", "c2", "c3"}, v.drawn
+
+if __name__ == "__main__":
+    n = 0
+    for k, f in list(globals().items()):
+        if k.startswith("test_"): f(); n += 1; print("ok ", k)
+    print(n, "passed")
