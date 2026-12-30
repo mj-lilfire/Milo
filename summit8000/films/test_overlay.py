@@ -290,6 +290,13 @@ def test_plan_without_dashes_is_the_same_film():
                 [c.pop(k, None) for k in ("text", "x", "y")]
         assert a == b, sh
 
+def test_summits_come_from_the_shared_field():
+    """films and app use one summit point; only a disputed summit keeps the mapped one"""
+    import json, films
+    P = json.load(open("../data/peaks.json", encoding="utf-8")); P = {p["id"]: p for p in (P if isinstance(P, list) else P["peaks"])}
+    for n, q in films.FILMS.items():
+        s = P[q["peak"]]["summit"]; assert (films.node(q["route"]) == (s["lat"], s["lon"])) == (s["kind"] != "earlier-point"), n
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):
