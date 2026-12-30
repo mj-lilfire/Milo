@@ -1,8 +1,16 @@
 {
  "peak": "lhotse",
+ "follow_map": {
+  "route": "everest-south-col",
+  "to": [
+   27.96728,
+   86.92344
+  ],
+  "why": "Mapped Everest South Col line, OpenStreetMap relation 17822898, drawn by its mapper from a heatmap of recorded activities, not surveyed. Both routes are the same up to the Yellow Band above Camp 3 (Wikipedia, Lhotse). It stops about 20 m before the mapped line bends toward the South Col, at about 7,500 m"
+ },
  "anchors": [
   {
-   "name": "end of the mapped line, Camp 3",
+   "name": "end of the shared mapped line, just before the Everest route turns off",
    "at": "line_end"
   },
   {
@@ -15,7 +23,7 @@
    ],
    "kind": "face",
    "sure": "fair",
-   "basis": "The Lhotse route follows the Everest route to the Yellow Band above Camp 3, then goes straight up to the couloir. High camps are reported at about 7,800 m (2024) and near 7,925 m (1956). Placed where the hollow leading to the summit crosses that height",
+   "basis": "From the Yellow Band the Lhotse route goes straight up to the couloir. High camps are reported at about 7,800 m (2024) and near 7,925 m (1956). Placed where the hollow leading to the summit crosses that height",
    "sources": [
     "Wikipedia, https://en.wikipedia.org/wiki/Lhotse",
     "ExplorersWeb, https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-lhotse/",

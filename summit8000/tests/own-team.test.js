@@ -91,6 +91,68 @@ test('oxygen: a missing figure is said and nothing is assumed; a reading and a f
   assert.ok(c.litresRemainingRange.low < c.litresRemainingRange.high);
 });
 
+test('oxygen in bar: size times pressure for this bottle and the full ones, and never without what it needs', () => {
+  const bar = (o) => ({ unit: 'bar', bottles: 3, sizeL: 4, fullBar: 300, flowLpm: 2, ...o }), ox = (o, ms = nowMs) => L.ownOxygen(person({ oxygen: bar(o) }), ms);
+  const g = (min, b, full, more = {}) => ({ unit: 'bar', time: at(min), bar: b, fullLeft: full, ...more });
+  const a = ox({ readings: [g(-60, 180, 1)] });
+  assert.equal(a.lastReading.asLitres, 4 * (180 + 300)); // 1,920
+  assert.equal(a.litresRemaining, 1920 - 120);
+  assert.equal(a.litresStart, 3600);
+  assert.equal(a.litresRemainingRange.low, 1800 - 360); assert.equal(a.litresRemainingRange.high, 1800 - 180);
+  assert.equal(a.fractionRange.low, 0.4); assert.equal(a.fractionRange.high, 0.45);
+  assert.ok(a.hoursRemainingRange.atClimbFlow.high <= 1800 / 2 / 60, 'never longer than the plain sum');
+  assert.equal(ox({ startedAt: at(-60) }).litresRemaining, 3600 - 120);
+  // What is missing is named, and no reading of before stands in for the latest one.
+  for (const [o, re] of [[{ sizeL: null }, /size of the bottle/], [{ fullBar: null }, /full pressure/], [{ sizeL: null, fullBar: null }, /size of the bottle, no full pressure/]]) {
+    const r = ox({ ...o, readings: [{ time: at(-90), litres: 900 }, g(-60, 180, 1)] });
+    assert.equal(r.figure, false); assert.match(r.missing, re); assert.equal(r.lastReading.asLitres, null); assert.equal(r.litresRemaining, undefined);
+    assert.match(ox({ ...o, startedAt: at(-60) }).missing, re);
+  }
+  assert.equal(ox({ fullBar: null, readings: [g(-60, 180, 0)] }).litresRemaining, 720 - 120, 'with no full bottle left the full pressure is not needed');
+  assert.match(ox({ bottles: null, startedAt: at(-60) }).missing, /reading, or number of bottles/);
+});
+
+test('bar and litres keep the unit they were entered in, side by side', () => {
+  const o = { unit: 'litres', bottles: 2, litresEach: 1200, sizeL: 4, fullBar: 300, flowLpm: 2, readings: [{ unit: 'bar', time: at(-90), bar: 200, fullLeft: 1 }, { unit: 'litres', time: at(-30), litres: 1500 }] };
+  const m = person({ oxygen: o });
+  assert.deepEqual(m.oxygen.readings, o.readings);
+  assert.equal(L.ownOxygen(m, nowMs - 60 * 60000).lastReading.asLitres, 2000);
+  assert.equal(L.ownOxygen(m, nowMs).lastReading.asLitres, 1500);
+  const other = person({ oxygen: { ...o, unit: 'bar' } });
+  assert.equal(other.oxygen.litresEach, 1200);
+  assert.deepEqual(other.oxygen.readings, o.readings);
+  const file = O.ownFile(own({ members: [m] }), route, { savedAt: at(0) });
+  assert.equal(JSON.parse(file).version, 2);
+  assert.deepEqual(O.readOwnFile(file, route).own.members[0], m);
+  // A file from before: version 1, readings with no unit, and a rise nobody was asked about.
+  const before = JSON.stringify({ kind: O.OWN_KIND, version: 1, route: route.id, members: [{ id: 'own-1', name: 'Anna', role: '', number: 1, replaces: null, status: 'climbing', holdingAt: null, oxygen: { bottles: 2, litresEach: 1200, flowLpm: 2, startedAt: null, readings: [{ time: at(-60), litres: 900 }, { time: at(-10), litres: 1000 }] } }], removed: [], push: null, log: [] });
+  const r = O.readOwnFile(before, route);
+  assert.equal(r.ok, true, r.error); assert.equal(r.own.members[0].oxygen.unit, 'litres');
+  assert.equal(L.ownOxygen(r.own.members[0], nowMs).litresRemaining, 980);
+  assert.equal(JSON.parse(O.ownFile(r.own, route, { savedAt: at(0) })).version, 1, 'and is written so that an older copy reads it');
+});
+
+test('readings in bar are checked, and a rise is asked about', () => {
+  const g = (min, b, full, more = {}) => ({ unit: 'bar', time: at(min), bar: b, fullLeft: full, ...more });
+  const put = (o) => person({ oxygen: { unit: 'bar', bottles: 3, sizeL: 4, fullBar: 300, flowLpm: 2, ...o } });
+  const no = (o, re, ask, row) => assert.throws(() => put(o), (e) => { assert.ok(e instanceof O.NotUsable, e); assert.match(e.message, re); if (ask !== undefined) assert.equal(e.ask, ask); if (row !== undefined) assert.equal(e.row, row); return true; });
+  no({ readings: [g(-10, 310, 1)] }, /310 bar is above the full pressure you entered \(300 bar\)/, undefined, 0);
+  no({ sizeL: 1200 }, /This form takes a bottle size from 0\.5 to 15 litres.*water volume/);
+  no({ fullBar: 4350 }, /This form takes a full pressure from 50 to 500 bar/);
+  no({ readings: [g(-10, 200, null)] }, /shows one bottle only.*or 0/);
+  no({ readings: [g(-10, 200, 1.5)] }, /whole number/);
+  no({ readings: [g(-10, 200, 3)] }, /more than the 3 entered\. Did they get another bottle/, 'added');
+  no({ readings: [g(-10, 280, 0), g(-60, 100, 1)] }, /The gauge rises from 100 to 280 bar\. Was the bottle changed/, 'changed', 0);
+  assert.ok(put({ readings: [g(-60, 100, 1), g(-10, 280, 0, { changed: true })] }));
+  no({ readings: [g(-60, 100, 1), g(-10, 280, 1, { changed: true })] }, /still 1.*one fewer.*another bottle/, 'added', 1);
+  no({ readings: [g(-60, 200, 0), g(-10, 180, 1)] }, /full bottles left rise from 0 to 1/, 'added');
+  const more = put({ readings: [g(-60, 100, 1), g(-10, 280, 1, { changed: true, added: true })] });
+  assert.equal(L.ownOxygen(more, nowMs).fractionRange, null, 'no share of a supply that has grown');
+  assert.equal(L.ownOxygen(more, nowMs).litresRemaining, 4 * 580 - 20);
+  assert.ok(put({ readings: [g(-60, 200, 2), g(-10, 150, 1)] }), 'falling is not asked about');
+  assert.throws(() => person({ oxygen: { bottles: 2, litresEach: 1200, readings: [{ time: at(-60), litres: 500 }, { time: at(-5), litres: 800 }] } }), (e) => e.ask === 'added' && /rise from 500 to 800 L/.test(e.message));
+});
+
 test('what is entered is checked in plain words', () => {
   const no = (fn, re) => assert.throws(fn, (e) => e instanceof O.NotUsable && re.test(e.message), String(re));
   no(() => person({ name: ' ' }), /A name is needed/);

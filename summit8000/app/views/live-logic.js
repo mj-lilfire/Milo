@@ -8,7 +8,7 @@ import * as weather from '../../core/weather.js';
 import * as physiology from '../../core/physiology.js';
 import { toLocalKm } from '../../core/routes.js';
 import { leadReference, dataAttribution } from './weather-model.js';
-import { touched, missingForProjection } from '../own-team.js';
+import { touched, missingForProjection, supplyOf, litresOf } from '../own-team.js';
 
 export { leadReference, dataAttribution };
 
@@ -356,20 +356,25 @@ export function ownOxygen(member, nowMs, planned = null) {
   const o = member.oxygen;
   if (!o) return null;
   if (o.none) return { usesOxygen: false, entered: true, sample: false };
-  const supply = o.bottles !== null && o.litresEach !== null ? o.bottles * o.litresEach : null;
-  const last = o.readings.filter((r) => plan.toMs(r.time) <= nowMs).at(-1) ?? null;
-  const base = last ? { litres: last.litres, time: last.time } : o.startedAt && supply !== null ? { litres: supply, time: o.startedAt } : null;
-  const facts = { usesOxygen: true, entered: true, sample: false, supply, lastReading: last, laterReadings: o.readings.filter((r) => plan.toMs(r.time) > nowMs).length };
-  const lacks = [o.flowLpm === null && 'flow', !base && (supply === null ? 'reading, or number and size of bottles' : 'reading or time it was turned on')].filter(Boolean);
-  if (lacks.length) return { ...facts, figure: false, missing: `no ${lacks.join(' and no ')} entered` };
+  const supply = supplyOf(o);
+  const used = o.readings.filter((r) => plan.toMs(r.time) <= nowMs), last = used.at(-1) ?? null, lastLitres = last ? litresOf(last, o) : null;
+  // The latest reading counts. Where it cannot be turned into litres an earlier one does not stand in for it.
+  const base = last ? (lastLitres === null ? null : { litres: lastLitres, time: last.time }) : o.startedAt && supply !== null ? { litres: supply, time: o.startedAt } : null;
+  const facts = { usesOxygen: true, entered: true, sample: false, unit: o.unit, supply, bottles: o.bottles, sizeL: o.sizeL, fullBar: o.fullBar, lastReading: last && { ...last, asLitres: lastLitres }, laterReadings: o.readings.length - used.length };
+  const each = o.unit === 'bar' ? [o.sizeL === null && 'size of the bottle', o.fullBar === null && 'full pressure'].filter(Boolean) : [];
+  const lacks = [o.flowLpm === null && 'flow',
+    ...(last && lastLitres === null ? [o.sizeL === null && 'size of the bottle', last.fullLeft > 0 && o.fullBar === null && 'full pressure'] : !base ? (supply !== null ? ['reading or time it was turned on'] : o.unit === 'bar' ? [...each, o.bottles === null && 'reading, or number of bottles'] : ['reading, or number and size of bottles']) : [])].filter(Boolean);
+  if (lacks.length) return { ...facts, figure: false, missing: `no ${lacks.join(', no ')} entered` };
   // The allowance for gas that cannot be used is a share of the full bottles, not of what a reading found left.
-  const share = (f) => Math.min(0.99, base.litres > 0 && supply !== null ? f * supply / base.litres : f);
+  const full = Math.max(supply ?? 0, base.litres), share = (f) => Math.min(0.99, base.litres > 0 ? f * full / base.litres : f);
+  // With a bottle got on the way the supply entered is not the whole of it, so no share of it is given.
+  const of = supply !== null && !used.some((r) => r.added) && base.litres <= supply ? supply : null;
   const ox = plan.oxygenRemaining({ id: member.id, oxygen: { bottles: [{ litres: base.litres }], flowLpmClimb: o.flowLpm, flowLpmSleep: 0 } }, [{ time: base.time, flowLpm: o.flowLpm }], nowMs, planned,
     { reserveFraction: { low: share(plan.OXYGEN_RESERVE_FRACTION.low), high: share(plan.OXYGEN_RESERVE_FRACTION.high) } });
   return {
-    ...ox, ...facts, figure: true, missing: null, basis: last ? 'reading' : 'start', basisTime: base.time, litresStart: supply,
-    fraction: supply ? ox.litresRemaining / supply : null,
-    fractionRange: supply ? { low: ox.litresRemainingRange.low / supply, high: ox.litresRemainingRange.high / supply } : null,
+    ...ox, ...facts, figure: true, missing: null, basis: last ? 'reading' : 'start', basisTime: base.time, basisLitres: base.litres, litresStart: of,
+    fraction: of ? ox.litresRemaining / of : null,
+    fractionRange: of ? { low: ox.litresRemainingRange.low / of, high: ox.litresRemainingRange.high / of } : null,
     flowLpmClimb: o.flowLpm, flowLpmSleep: null,
   };
 }

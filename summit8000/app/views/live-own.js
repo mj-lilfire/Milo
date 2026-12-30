@@ -78,7 +78,7 @@ export function createOwnPanel({ root, route, tz, get, set, clock, routeName = (
     try { fn(); } catch (err) {
       if (!(err instanceof O.NotUsable)) throw err;
       status.textContent = `Not saved. ${err.message}`;
-      const f = err.field && (form.querySelector(`[name="${err.field}"]`) ?? form.querySelector(`[name^="${err.field}"]`));
+      const f = err.at ?? (err.field && (form.querySelector(`[name="${err.field}"]`) ?? form.querySelector(`[name^="${err.field}"]`)));
       if (f) { f.setAttribute('aria-invalid', 'true'); f.focus(); }
     }
   }
@@ -169,21 +169,53 @@ export function createOwnPanel({ root, route, tz, get, set, clock, routeName = (
     const none = option('Climbs without bottled oxygen', null, { onClick: () => { without = !without; sync(); } });
     let without = ox?.none === true;
     const bottles = numIn('bottles', ox?.bottles, { step: 1, min: 1, inputmode: 'numeric' }), each = numIn('litresEach', ox?.litresEach), flow = numIn('flowLpm', ox?.flowLpm), on = whenIn('startedAt', ox?.startedAt, 'Turned on');
+    const size = numIn('sizeL', ox?.sizeL), full = numIn('fullBar', ox?.fullBar);
+    // The unit of the bottles and of a new reading. Changing it converts nothing: what was typed in the other one is kept as it is.
+    let unit = ox?.unit === 'bar' ? 'bar' : ox ? 'litres' : null;
+    const units = ['litres', 'bar'].map((u) => option(u === 'bar' ? 'Bar' : 'Litres', u === 'bar' ? 'From a gauge' : 'Litres of gas', { 'data-unit': u, onClick: () => { unit = u; sync(); } }));
+    const inLitres = field('Litres of gas in a full bottle', each), inBar = el('div', { class: 'live-own__grid live-own__wide' }, field('Bottle size, litres of water', size, { help: 'The volume marked on the bottle.' }), field('Full pressure, bar', full));
+    const sum = el('p', { class: 'fine live-own__wide', 'aria-live': 'polite' }), other = el('p', { class: 'fine live-own__wide' });
+    const val = (n) => (n.value.trim() === '' || !Number.isFinite(Number(n.value)) ? null : Number(n.value));
+    const showSum = () => {
+      const s1 = val(size), p1 = val(full);
+      sum.textContent = unit === 'bar' && s1 > 0 && p1 > 0 ? `${one(s1)} L \u00d7 ${one(p1)} bar = about ${one(s1 * p1)} L (${one(p1)} bar) in a full bottle.` : '';
+      const kept = unit === 'bar' ? [val(each) !== null && `${one(val(each))} L in a full bottle`] : [val(size) !== null && `size ${one(val(size))} L`, val(full) !== null && `full pressure ${one(val(full))} bar`];
+      const rest = [...kept, (() => { const n = rows.filter((r) => r.unit !== unit).length; return n ? plural(n, 'reading') : false; })()].filter(Boolean);
+      other.textContent = unit && rest.length ? `Kept as entered in ${unit === 'bar' ? 'litres' : 'bar'}: ${rest.join(', ')}.` : '';
+    };
+    for (const n of [each, size, full]) n.addEventListener('input', () => showSum());
     const readings = el('div', { class: 'live-own__readings' }), rows = [];
     const addReading = (r = null, focus = false) => {
-      const w = whenIn('readings', r?.time, 'Reading'), litres = numIn('readings-litres', r?.litres);
-      const row = { read: () => { const time = w.read(), l = number(litres, 'A reading'); return time === null && l === null ? null : { time, litres: l }; } };
-      row.node = el('div', { class: 'live-own__grid live-own__reading' }, w.nodes, field('Litres left, all bottles', litres),
-        btn('Remove', { 'aria-label': 'Remove this reading', onClick: () => { rows.splice(rows.indexOf(row), 1); row.node.remove(); more.focus(); } }));
+      const kind = r?.unit ?? unit, w = whenIn('readings', r?.time, 'Reading');
+      const litres = numIn('readings-litres', r?.litres), bar = numIn('readings-bar', r?.bar), fullLeft = numIn('readings-full', r?.fullLeft, { step: 1, inputmode: 'numeric' });
+      // Asked only when a reading is higher than the one before; the answer is kept with the reading.
+      const said2 = { changed: r?.changed === true, added: r?.added === true };
+      const asks = { changed: option('Yes, the bottle was changed before this reading', null, { hidden: !said2.changed, onClick: () => flip('changed') }), added: option('Yes, they got another bottle before this reading', null, { hidden: !said2.added, onClick: () => flip('added') }) };
+      const flip = (k) => { said2[k] = !said2[k]; mark(); }, mark = () => { for (const k of Object.keys(asks)) asks[k].setAttribute('aria-pressed', String(said2[k])); };
+      mark();
+      const row = { unit: kind, asks, read: () => {
+        const time = w.read(), a = kind === 'bar' ? number(bar, 'A gauge reading') : number(litres, 'A reading'), b = kind === 'bar' ? number(fullLeft, 'The number of full bottles left') : null;
+        if (time === null && a === null && b === null) return null;
+        return { time, unit: kind, ...(kind === 'bar' ? { bar: a, fullLeft: b } : { litres: a }), ...(said2.changed ? { changed: true } : {}), ...(said2.added ? { added: true } : {}) };
+      } };
+      row.node = el('div', { class: 'live-own__reading', role: 'group', 'aria-label': `Reading in ${kind}`, 'data-reading': kind },
+        el('div', { class: 'live-own__grid' }, w.nodes, kind === 'bar' ? [field('On this bottle, bar', bar), field('Full bottles left, this one not counted', fullLeft)] : field('Litres left, all bottles', litres), asks.changed, asks.added,
+          btn('Remove', { 'aria-label': 'Remove this reading', onClick: () => { rows.splice(rows.indexOf(row), 1); row.node.remove(); showSum(); more.focus(); } })));
+      row.main = kind === 'bar' ? bar : litres;
       rows.push(row); readings.append(row.node);
       if (focus) row.node.querySelector('input').focus();
+      showSum();
     };
     const more = btn('Add a reading', { onClick: () => addReading(null, true) });
     for (const r of ox?.readings ?? []) addReading(r);
-    const oxBox = el('div', { class: 'live-own__form' },
-      el('div', { class: 'live-own__grid' }, field('Number of bottles', bottles), field('Litres of gas in a full bottle', each), field('Flow, litres a minute', flow, { wide: true }), on.nodes), readings, more,
-      fine('What is left is worked out from the flow and the latest reading, or from full bottles and the time they were turned on. Whatever is missing stays a dash.'));
-    const sync = () => { holdField.hidden = status.value !== 'holding'; oxBox.hidden = without; none.setAttribute('aria-pressed', String(without)); };
+    const byUnit = el('div', { class: 'live-own__form' },
+      el('div', { class: 'live-own__grid' }, field('Number of bottles', bottles), inLitres, inBar, sum, other, field('Flow, litres a minute', flow, { wide: true }), on.nodes), readings, more,
+      fine('What is left is worked out from the flow and the latest reading, or from full bottles and the time they were turned on. Whatever is missing stays a dash.'), fine(O.GAUGE_NOTE));
+    const oxBox = el('div', { class: 'live-own__form' }, el('p', { class: 'fine', id: 'own-unit' }, 'Enter bottles and readings in'), el('div', { class: 'opts', role: 'group', 'aria-labelledby': 'own-unit' }, units), byUnit);
+    const sync = () => { holdField.hidden = status.value !== 'holding'; oxBox.hidden = without; none.setAttribute('aria-pressed', String(without));
+      byUnit.hidden = unit === null; inLitres.hidden = unit !== 'litres'; inBar.hidden = unit !== 'bar'; byUnit.lastElementChild.hidden = unit !== 'bar' && !rows.some((r) => r.unit === 'bar');
+      for (const u of units) u.setAttribute('aria-pressed', String(u.dataset.unit === unit));
+      showSum(); };
     status.addEventListener('change', sync);
     const wrong = el('p', { class: 'pl-file__said', role: 'alert' });
     const form = el('form', { class: 'live-own__form', novalidate: true },
@@ -195,10 +227,12 @@ export function createOwnPanel({ root, route, tz, get, set, clock, routeName = (
       e.preventDefault();
       submit(form, wrong, () => {
         const now = get().own;
-        const next = O.checkMember({
+        const given = without ? [] : rows.map((r) => { try { return [r, r.read()]; } catch (err) { err.at = [...r.node.querySelectorAll('input')].find((n) => n.name === err.field); throw err; } }).filter(([, v]) => v);
+        const check = (raw) => { try { return O.checkMember(raw, route); } catch (err) { const r = given[err.row]?.[0]; if (r) { if (err.ask) r.asks[err.ask].hidden = false; err.at = err.ask ? r.asks[err.ask] : r.main; } throw err; } };
+        const next = check({
           id: m?.id ?? O.newId(now), replaces: m?.replaces ?? at?.id ?? null, name: name.value, role: role.value, number: number(num, 'The number'), status: status.value || null, holdingAt: holding.value,
-          oxygen: without ? { none: true } : { bottles: number(bottles, 'The number of bottles'), litresEach: number(each, 'The gas in a full bottle'), flowLpm: number(flow, 'The flow'), startedAt: on.read(), readings: rows.map((r) => r.read()).filter(Boolean) },
-        }, route);
+          oxygen: without ? { none: true } : { bottles: number(bottles, 'The number of bottles'), litresEach: number(each, 'The gas in a full bottle'), unit: unit ?? 'litres', sizeL: number(size, 'The bottle size'), fullBar: number(full, 'The full pressure'), flowLpm: number(flow, 'The flow'), startedAt: on.read(), readings: given.map(([, v]) => v) },
+        });
         if (get().scenario.team.some((x) => x.number === next.number && x.id !== next.id && x.id !== next.replaces)) throw new O.NotUsable(`Number ${next.number} is taken by someone in the team.`, 'number');
         if (!m && now.members.length >= O.OWN_LIMITS.members) throw new O.NotUsable(`At most ${O.OWN_LIMITS.members} people are kept.`);
         keep({ ...now, members: m ? now.members.map((x) => (x.id === m.id ? next : x)) : [...now.members, next] }, `${next.name} is saved.`);
@@ -271,4 +305,17 @@ export function setByText(push, clockAt) {
   if (!push?.setAt) return null;
   return `Set by ${push.setBy || 'you'}, ${clockAt(push.setAt)} (${push.setClock === 'real' ? 'real time' : 'scenario clock'}).`;
 }
-export const litres = (r) => `${fmtNum(r.litres)} L`;
+const one = (v) => fmtNum(v, Number.isInteger(v) ? 0 : 1);
+/** A reading in the unit it was entered in, with the litres it stands for: "180 bar on the bottle in use and 1 full bottle, about 1,920 L". */
+export function readingText(r) {
+  if (r.unit !== 'bar') return `${one(r.litres)} L`;
+  const full = r.fullLeft ? ` and ${plural(r.fullLeft, 'full bottle')}` : ' and no full bottle besides';
+  return `${one(r.bar)} bar on the bottle in use${full}${r.asLitres === null || r.asLitres === undefined ? '' : `, about ${one(r.asLitres)} L`}`;
+}
+/** The sum behind a figure that rests on bar, so that it can be checked by hand. */
+export function sumText(ox) {
+  if (ox.sizeL === null) return null;
+  const r = ox.lastReading;
+  if (r?.unit === 'bar') return r.fullLeft ? `${one(ox.sizeL)} L \u00d7 (${one(r.bar)} + ${r.fullLeft} \u00d7 ${one(ox.fullBar)}) bar = ${one(r.asLitres)} L at the reading.` : `${one(ox.sizeL)} L \u00d7 ${one(r.bar)} bar = ${one(r.asLitres)} L at the reading.`;
+  return ox.unit === 'bar' && !r && ox.supply !== null ? `${ox.bottles} \u00d7 ${one(ox.sizeL)} L \u00d7 ${one(ox.fullBar)} bar = ${one(ox.supply)} L when full.` : null;
+}
