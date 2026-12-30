@@ -70,6 +70,7 @@ run('own team', async (browser) => {
   check('and Undo brings them back', (await state(page)).team.length === 6);
   await press(page, 'Take out all sample people');
   await addPerson(page, { name: 'Bela', number: 2, role: 'Climber', status: 'holding', at: 'c4' });
+  await panel(page).locator('[data-unit="litres"]').click();
   await field(page, 'bottles').fill('2'); await field(page, 'litresEach').fill('1200'); await field(page, 'flowLpm').fill('2');
   await press(page, 'Add a reading');
   await field(page, 'readings-date').fill('2027-05-20'); await field(page, 'readings-time').fill('06:07'); await field(page, 'readings-litres').fill('9000');
@@ -80,7 +81,7 @@ run('own team', async (browser) => {
   await page.keyboard.press('Escape');
   await page.locator('.live-member__head', { hasText: 'Bela' }).click();
   const bela = (await row(page, 'Bela')).replace(/\s+/g, ' ');
-  check('the user\u2019s own oxygen gives a range, from the last reading, said to be entered', /50\u201355%/.test(bela) && /Last oxygen reading: 1,500 L at 06:07, entered by you/.test(bela) && /not a guaranteed floor/.test(bela), bela.slice(0, 320));
+  check('the user\u2019s own oxygen gives a range, from the last reading, said to be entered', /50\u201355%/.test(bela) && /Last oxygen reading: 1,500 L, at 06:07\. Entered by you in litres/.test(bela) && /not a guaranteed floor/.test(bela), bela.slice(0, 320));
   check('the team is all the user\u2019s own, and Sample data stays only for the forecast', (await state(page)).team.join() === '6 Anna*,2 Bela*' && (await state(page)).sample === true && /Entered by you/.test(await page.locator('.live__teamhead').innerText()));
 
   // ---- turnaround ----
@@ -154,6 +155,7 @@ run('own team', async (browser) => {
   await selectRoute(page, 'everest', 'everest-south-col'); await settle(page, 500);
   check('and coming back finds the team again', (await state(page)).team.join() === '6 Anna*,2 Bela*');
   await goView(page, 'view3d'); await settle(page, 600);
+  check('the time control of the 3D view says Time now, not Scenario clock, while the real clock is used', /Time now/.test(await page.locator('#view [data-preset="clock"]').innerText()) && !/scenario date/i.test(await page.locator('#view').innerText()));
   await page.click('.fly__share'); await page.click('[data-share="link"]');
   check('no name, time or note goes into a link', !/Anna|Bela|11:30/.test(await page.locator('#fly-link').inputValue()));
   await page.keyboard.press('Escape');
@@ -212,6 +214,60 @@ run('own team', async (browser) => {
     check(`phone ${w}: nothing stands out at the side, and the turnaround is said to be missing`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.sheet *')].every((n) => n.getBoundingClientRect().right <= innerWidth + 1)) && /No turnaround time entered/.test(await p.locator('.sheet').innerText()));
     if (w === 390) await shot(p, '22-own-phone.png');
     check(`phone ${w}: no errors`, e.length === 0, e.join(' | '));
+    await c.close();
+  }
+
+  // ---- oxygen in bar ----
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const { page: p, errors: e, context: c } = await open(browser, { width: w, height: h });
+    const at = `bar, ${w} px`, text = () => panel(p).innerText();
+    await boot(p, 'live'); await settle(p, 700);
+    if (w < 700) { await p.locator('.sheet__grip').focus(); await p.keyboard.press('End'); }
+    await p.getByRole('button', { name: 'Team and turnaround' }).click();
+    await press(p, 'Take out all sample people');
+    await addPerson(p, { name: 'Anna', number: 1, status: 'climbing' });
+    check(`${at}: neither unit is chosen for the user`, await panel(p).locator('[data-unit][aria-pressed="true"]').count() === 0 && !await field(p, 'bottles').isVisible());
+    await panel(p).locator('[data-unit="bar"]').click();
+    const empty = await panel(p).locator('[name="bottles"], [name="sizeL"], [name="fullBar"], [name="flowLpm"]').evaluateAll((ns) => ns.map((n) => n.value + n.placeholder).join(''));
+    check(`${at}: bottle size and full pressure are asked for, with nothing suggested`, empty === '' && await field(p, 'sizeL').isVisible() && await field(p, 'fullBar').isVisible() && !await field(p, 'litresEach').isVisible());
+    await field(p, 'bottles').fill('3'); await field(p, 'flowLpm').fill('2');
+    await press(p, 'Add a reading');
+    const r0 = panel(p).locator('.live-own__reading').first();
+    await r0.locator('[name="readings-date"]').fill('2027-05-20'); await r0.locator('[name="readings-time"]').fill('04:55'); await r0.locator('[name="readings-bar"]').fill('180');
+    await press(p, 'Save this person');
+    check(`${at}: a gauge reading alone is not taken: the full bottles left are asked for`, /shows one bottle only/.test(await text()));
+    await r0.locator('[name="readings-full"]').fill('1');
+    await press(p, 'Save this person'); await p.keyboard.press('Escape'); await settle(p, 200);
+    await p.locator('.live-member__head', { hasText: 'Anna' }).click();
+    const lack = (await row(p, 'Anna')).replace(/\s+/g, ' ');
+    check(`${at}: without size and full pressure there are no litres and no hours, and it says what is missing`, /no size of the bottle, no full pressure entered/.test(lack) && /180 bar on the bottle in use and 1 full bottle, at 04:55\. Entered by you in bar/.test(lack) && !/ L\b/.test(lack) && !/% /.test(lack), lack);
+    await p.getByRole('button', { name: 'Team and turnaround' }).click(); await panel(p).getByRole('button', { name: 'Change Anna' }).click();
+    await field(p, 'sizeL').fill('1200'); await field(p, 'fullBar').fill('300'); await press(p, 'Save this person');
+    check(`${at}: litres of gas typed as the bottle size are caught`, /from 0\.5 to 15 litres.*water volume/.test(await text()));
+    await field(p, 'sizeL').fill('4');
+    check(`${at}: the sum is said as what it is`, /4 L \u00d7 300 bar = about 1,200 L \(300 bar\) in a full bottle/.test(await text()) && /approximate: a gauge reads lower in the cold/.test(await text()));
+    // The unit changed and changed back: nothing converted, nothing lost.
+    await panel(p).locator('[data-unit="litres"]').click();
+    check(`${at}: changing the unit keeps what was typed in the other, and says so`, await field(p, 'litresEach').inputValue() === '' && /Kept as entered in bar: size 4 L, full pressure 300 bar, 1 reading/.test(await text()) && await r0.locator('[name="readings-bar"]').inputValue() === '180');
+    await panel(p).locator('[data-unit="bar"]').click();
+    check(`${at}: and it is there on going back`, await field(p, 'sizeL').inputValue() === '4' && await field(p, 'fullBar').inputValue() === '300');
+    await press(p, 'Add a reading');
+    const r1 = panel(p).locator('.live-own__reading').nth(1);
+    await r1.locator('[name="readings-date"]').fill('2027-05-20'); await r1.locator('[name="readings-time"]').fill('05:25'); await r1.locator('[name="readings-bar"]').fill('290'); await r1.locator('[name="readings-full"]').fill('0');
+    await press(p, 'Save this person');
+    const yes = r1.getByRole('button', { name: /^Yes, the bottle was changed/ });
+    check(`${at}: a rise is asked about, at the reading it is about`, /The gauge rises from 180 to 290 bar\. Was the bottle changed\?/.test(await text()) && await yes.isVisible() && await yes.evaluate((n) => n === document.activeElement));
+    check(`${at}: the form fits, controls 44 px`, await inside(p) && (await small(p)).length === 0, (await small(p)).join('; '));
+    await yes.click(); await press(p, 'Save this person'); await p.keyboard.press('Escape'); await settle(p, 200);
+    await p.locator('[data-member-how]').click();
+    const done = (await row(p, 'Anna')).replace(/\s+/g, ' ');
+    // 4 L x 290 bar = 1,160 L at 05:25; the clock is at 05:55; 30 min at 2 L/min leaves 1,100; less 10 % and 5 % of 3,600 L: 740 to 920 L, 21 to 26 %.
+    check(`${at}: percentage range, litres, hours, the unit entered, and the sum to check by hand`, /21\u201326%/.test(done) && /290 bar on the bottle in use and no full bottle besides, about 1,160 L, at 05:25\. Entered by you in bar/.test(done) && /4 L \u00d7 290 bar = 1,160 L at the reading/.test(done) && /740\u2013920 L of 3,600 L \(ideal arithmetic 1,100 L\)/.test(done) && /6\.2\u20137\.7 h at 2 L\/min/.test(done), done);
+    await p.reload(); await p.evaluate(() => window.__summit.ready); await settle(p, 700);
+    if (w < 700) { await p.locator('.sheet__grip').focus(); await p.keyboard.press('End'); }
+    await p.waitForSelector('.live-member'); await settle(p, 400);
+    check(`${at}: kept after a reload in the unit it was entered in`, (await kept(p)).routes['everest-south-col'].members[0].oxygen.readings.map((r) => `${r.unit} ${r.bar} ${r.fullLeft} ${r.changed === true}`).join() === 'bar 180 1 false,bar 290 0 true' && /21\u201326%/.test(await row(p, 'Anna')));
+    check(`${at}: no errors`, e.length === 0, e.join(' | '));
     await c.close();
   }
 

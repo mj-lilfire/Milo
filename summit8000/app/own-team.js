@@ -8,8 +8,8 @@
 import { createPlan, toMs } from '../core/plan.js';
 
 export const OWN_KEY = 'summit8000.expedition.v1';
-export const OWN_KIND = 'summit8000-expedition', OWN_VERSION = 1;
-export const OWN_LIMITS = Object.freeze({ members: 40, readings: 60, name: 60, role: 40, log: 2000, logText: 1000, bytes: 2_000_000, bottles: 20, litresEach: 5000, flow: 15, hours: 72 });
+export const OWN_KIND = 'summit8000-expedition', OWN_VERSION = 2; // 2: oxygen in bar. A file without it is written as 1, which older copies of the tool read
+export const OWN_LIMITS = Object.freeze({ members: 40, readings: 60, name: 60, role: 40, log: 2000, logText: 1000, bytes: 2_000_000, bottles: 20, litresEach: 5000, sizeL: Object.freeze([0.5, 15]), fullBar: Object.freeze([50, 500]), flow: 15, hours: 72 });
 export const STATUSES = Object.freeze([{ id: 'climbing', label: 'Climbing' }, { id: 'holding', label: 'Holding at' }, { id: 'down', label: 'Going down' }]);
 export const KEPT_NOTE = 'Kept in this browser at this address, for this route. Never sent anywhere, and not part of a link or a picture. Tracker positions are not kept: import them again after a reload.';
 
@@ -50,8 +50,57 @@ const wpOf = (route, id, what, field) => {
   return id;
 };
 
+/**
+ * Litres of gas in all the bottles when full, or null where a figure for it was not entered. In bar it is
+ * bottles x size x full pressure: the plain sum, which is approximate (GAUGE_NOTE).
+ */
+export function supplyOf({ unit, bottles, litresEach, sizeL, fullBar }) {
+  const each = unit === 'bar' ? (sizeL ?? null) !== null && (fullBar ?? null) !== null ? sizeL * fullBar : null : litresEach ?? null;
+  return bottles !== null && each !== null ? bottles * each : null;
+}
+/** Litres a reading stands for: as entered, or for a gauge size x (this bottle + the full ones). null while the size, or a full pressure that is needed, is not entered. */
+export function litresOf(r, { sizeL = null, fullBar = null }) {
+  if (r.unit !== 'bar') return r.litres;
+  if (sizeL === null || (r.fullLeft > 0 && fullBar === null)) return null;
+  return sizeL * (r.bar + (r.fullLeft > 0 ? r.fullLeft * fullBar : 0));
+}
+export const GAUGE_NOTE = 'Litres are size times pressure. That is approximate: a gauge reads lower in the cold for the same oxygen, and gas at high pressure does not follow the rule exactly. The sum is not corrected for either.';
+
+// Readings keep the unit they were entered in. What only the user can know is asked, never assumed: how many
+// full bottles there are besides the one on the gauge, and why a reading is higher than the one before.
+// asks: false for what was kept or saved before a rise in litres was asked about; it still loads.
+function checkReadings(list, { bottles, supply, fullBar, asks }) {
+  const L = (v) => v.toLocaleString('en-GB'), stop = (message, row, ask = null) => { const e = new NotUsable(message, 'readings'); e.row = row; e.ask = ask; throw e; };
+  const at = (fn, row) => { try { return fn(); } catch (e) { if (e instanceof NotUsable) e.row = row; throw e; } };
+  const out = list.map((r, row) => at(() => {
+    const when = time(r?.time, 'The time of a reading', 'readings'), flags = { ...(r?.changed === true ? { changed: true } : {}), ...(r?.added === true ? { added: true } : {}) };
+    if (r?.unit === 'bar') {
+      const bar = num(r.bar, 'A gauge reading', 0, OWN_LIMITS.fullBar[1], 'readings'), fullLeft = num(r.fullLeft, 'The number of full bottles left', 0, OWN_LIMITS.bottles, 'readings', true);
+      if (when === null || bar === null) bad('A reading needs its time and what the gauge shows.', 'readings');
+      if (fullLeft === null) bad('A gauge shows one bottle only. Enter how many full bottles are left besides it, or 0.', 'readings');
+      if (fullBar !== null && bar > fullBar) bad(`A reading of ${L(bar)} bar is above the full pressure you entered (${L(fullBar)} bar).`, 'readings');
+      if (bottles !== null && fullLeft + 1 > bottles && !flags.added) stop(`This bottle and ${fullLeft} full ones make ${fullLeft + 1}, more than the ${bottles} entered. Did they get another bottle?`, row, 'added');
+      return { row, r: { unit: 'bar', time: when, bar, fullLeft, ...flags } };
+    }
+    const litres = num(r?.litres, 'A reading', 0, OWN_LIMITS.bottles * OWN_LIMITS.litresEach, 'readings');
+    if (when === null || litres === null) bad('A reading needs its time and the litres left.', 'readings');
+    if (supply !== null && litres > supply && !flags.added) stop(`A reading of ${L(litres)} L is more than the bottles hold (${L(supply)} L). Did they get another bottle?`, row, 'added');
+    return { row, r: { unit: 'litres', time: when, litres, ...flags } };
+  }, row)).sort((a, b) => toMs(a.r.time) - toMs(b.r.time));
+  for (let i = 1; i < out.length; i++) {
+    const b = out[i], before = out.slice(0, i).map((x) => x.r).filter((x) => x.unit === b.r.unit).at(-1);
+    if (!before) continue;
+    if (b.r.unit === 'litres') { if (asks && b.r.litres > before.litres && !b.r.added) stop(`The readings rise from ${L(before.litres)} to ${L(b.r.litres)} L. Did they get another bottle?`, b.row, 'added'); continue; }
+    if (b.r.bar > before.bar && !b.r.changed) stop(`The gauge rises from ${L(before.bar)} to ${L(b.r.bar)} bar. Was the bottle changed?`, b.row, 'changed');
+    // A full bottle put on is no longer one of the full ones left.
+    if (!b.r.added && (b.r.fullLeft > before.fullLeft || (b.r.changed && b.r.fullLeft === before.fullLeft))) stop(b.r.fullLeft > before.fullLeft ? `The full bottles left rise from ${before.fullLeft} to ${b.r.fullLeft}. Did they get another bottle?`
+      : `The bottle was changed, but the full bottles left are still ${b.r.fullLeft}. If a full one was put on, there is one fewer. Did they get another bottle?`, b.row, 'added');
+  }
+  return out.map((x) => x.r);
+}
+
 /** A person as entered, checked. Throws NotUsable with plain words and the field they are about. */
-export function checkMember(raw, route) {
+export function checkMember(raw, route, { asks = true } = {}) {
   if (!isObj(raw)) bad('A person is not in the form expected.');
   const status = raw.status ?? null;
   if (!STATUSES.some((s) => s.id === status)) bad('Choose what the person is doing.', 'status');
@@ -63,17 +112,15 @@ export function checkMember(raw, route) {
     else {
       const bottles = num(o.bottles, 'The number of bottles', 1, OWN_LIMITS.bottles, 'bottles', true);
       const litresEach = num(o.litresEach, 'The gas in a full bottle', 1, OWN_LIMITS.litresEach, 'litresEach');
-      const supply = bottles !== null && litresEach !== null ? bottles * litresEach : null;
+      const formLimit = (v, what, [lo, hi], unit, hint, field) => { if (isNum(v) && (v < lo || v > hi)) bad(`This form takes ${what} from ${lo} to ${hi} ${unit}. ${hint}`, field); return num(v, what, lo, hi, field); };
+      const sizeL = formLimit(o.sizeL, 'a bottle size', OWN_LIMITS.sizeL, 'litres', 'Check the number: it is the water volume marked on the bottle, not the litres of gas.', 'sizeL');
+      const fullBar = formLimit(o.fullBar, 'a full pressure', OWN_LIMITS.fullBar, 'bar', 'Check the number and its unit.', 'fullBar');
+      const unit = o.unit === 'bar' ? 'bar' : 'litres';
       if (o.readings !== undefined && !Array.isArray(o.readings)) bad('The readings are not a list.', 'readings');
       if ((o.readings ?? []).length > OWN_LIMITS.readings) bad(`At most ${OWN_LIMITS.readings} readings are kept for a person.`, 'readings');
-      const readings = (o.readings ?? []).map((r) => {
-        const at = time(r?.time, 'The time of a reading', 'readings'), litres = num(r?.litres, 'A reading', 0, OWN_LIMITS.bottles * OWN_LIMITS.litresEach, 'readings');
-        if (at === null || litres === null) bad('A reading needs its time and the litres left.', 'readings');
-        if (supply !== null && litres > supply) bad(`A reading of ${litres.toLocaleString('en-GB')} L is more than the bottles hold (${supply.toLocaleString('en-GB')} L).`, 'readings');
-        return { time: at, litres };
-      }).sort((a, b) => toMs(a.time) - toMs(b.time));
-      oxygen = { bottles, litresEach, flowLpm: num(o.flowLpm, 'The flow', 0, OWN_LIMITS.flow, 'flowLpm'), startedAt: time(o.startedAt, 'The time the oxygen was turned on', 'startedAt'), readings };
-      if (bottles === null && litresEach === null && oxygen.flowLpm === null && !oxygen.startedAt && !readings.length) oxygen = null;
+      const readings = checkReadings(o.readings ?? [], { bottles, supply: supplyOf({ unit, bottles, litresEach, sizeL, fullBar }), fullBar, asks });
+      oxygen = { unit, bottles, litresEach, sizeL, fullBar, flowLpm: num(o.flowLpm, 'The flow', 0, OWN_LIMITS.flow, 'flowLpm'), startedAt: time(o.startedAt, 'The time the oxygen was turned on', 'startedAt'), readings };
+      if ([bottles, litresEach, sizeL, fullBar, oxygen.flowLpm, oxygen.startedAt].every((v) => v === null) && !readings.length) oxygen = null;
     }
   }
   return {
@@ -116,7 +163,7 @@ function checkLogEntry(e) {
 export function checkOwn(raw, route) {
   if (!isObj(raw)) bad('It is not in the form expected.');
   const list = (v, what, max) => { if (v === undefined || v === null) return []; if (!Array.isArray(v)) bad(`The ${what} are not a list.`); if (v.length > max) bad(`There are ${v.length.toLocaleString('en-GB')} ${what}, more than the ${max.toLocaleString('en-GB')} this tool takes.`); return v; };
-  const members = list(raw.members, 'people', OWN_LIMITS.members).map((m) => checkMember(m, route));
+  const members = list(raw.members, 'people', OWN_LIMITS.members).map((m) => checkMember(m, route, { asks: false }));
   const ids = new Set(), numbers = new Set();
   for (const m of members) {
     if (ids.has(m.id)) bad('Two people have the same id.');
@@ -201,9 +248,10 @@ export function keepOwn(storage, route, own, { mergeLog = false } = {}) {
 // ---------- a file ----------
 
 const FILE_NOTE = 'A team, a turnaround and a decision log as entered on the Live screen. No results. It gives no go/no-go verdict.';
+const usesBar = (o) => Boolean(o && !o.none && (o.unit === 'bar' || o.sizeL !== null || o.fullBar !== null || o.readings.some((r) => r.unit === 'bar')));
 export function ownFile(own, route, { savedAt, names = true }) {
   const members = names ? own.members : own.members.map((m, i) => ({ ...m, name: `Member ${i + 1}`, role: '' }));
-  return JSON.stringify({ kind: OWN_KIND, version: OWN_VERSION, savedAt, note: FILE_NOTE, route: route.id, names: names ? 'included as entered' : 'left out, and the log with them',
+  return JSON.stringify({ kind: OWN_KIND, version: members.some((m) => usesBar(m.oxygen)) ? OWN_VERSION : 1, savedAt, note: FILE_NOTE, route: route.id, names: names ? 'included as entered' : 'left out, and the log with them',
     members, removed: own.removed, push: own.push && !names ? { ...own.push, setBy: '' } : own.push, log: names ? own.log : [] }, null, 2);
 }
 /** { ok, own, savedAt } or { ok: false, error }. routeName(id) names a route the tool has, or gives null. */
@@ -216,7 +264,7 @@ export function readOwnFile(body, route, { routeName = () => null } = {}) {
   if (isObj(d) && /^summit8000-plans?$/.test(d.kind)) return no('It is a file of plans. Load it on the Plan screen.');
   if (!isObj(d) || d.kind !== OWN_KIND) return no('It is not an expedition file of this tool.');
   if (typeof d.version === 'number' && d.version > OWN_VERSION) return no('It was made by a newer version of this tool, which this one cannot read.');
-  if (d.version !== OWN_VERSION) return no('Its version is not one this tool knows.');
+  if (d.version !== 1 && d.version !== OWN_VERSION) return no('Its version is not one this tool knows.');
   if (d.route !== route.id) { const n = typeof d.route === 'string' ? routeName(d.route) : null; return no(n ? `It is for ${n}. Choose that route first, then load it again.` : 'Its route is not one this tool has.'); }
   try { return { ok: true, own: checkOwn({ ...d, clock: 'scenario' }, route), savedAt: time(d.savedAt, 'The time it was saved') }; } catch (err) { return no(err instanceof NotUsable ? err.message : 'It could not be read.'); }
 }

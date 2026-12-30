@@ -9,8 +9,8 @@ import {
 } from '../ui.js';
 import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import * as L from './live-logic.js';
-import { createOwnPanel, setByText } from './live-own.js';
-import { emptyOwn, touched, withOwn, keepOwn, teamMix, missingForProjection } from '../own-team.js';
+import { createOwnPanel, setByText, readingText, sumText } from './live-own.js';
+import { emptyOwn, touched, withOwn, keepOwn, teamMix, missingForProjection, GAUGE_NOTE } from '../own-team.js';
 import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks } from './hazards-logic.js';
 import { hazardCoverage, coverageTextOfFields, hazardLines, hazardLineText } from '../../core/coverage.js';
 
@@ -690,10 +690,11 @@ function memberRow(st, v, off) {
 
   if (v.oxygen?.entered && v.oxygen.usesOxygen) {
     const ox = v.oxygen;
-    if (ox.lastReading) lines.push(el('p', { class: 'live-member__fix' }, `Last oxygen reading: ${fmtNum(ox.lastReading.litres)} L at ${m.clockAt(ox.lastReading.time)}, entered by you.`));
+    if (ox.lastReading) lines.push(el('p', { class: 'live-member__fix' }, `Last oxygen reading: ${readingText(ox.lastReading)}, at ${m.clockAt(ox.lastReading.time)}. Entered by you in ${ox.lastReading.unit === 'bar' ? 'bar' : 'litres'}.`));
     if (ox.laterReadings) lines.push(el('p', { class: 'live-member__fix' }, `${ox.laterReadings} reading${ox.laterReadings === 1 ? ' is' : 's are'} later than the clock and not used.`));
     if (!ox.figure) lines.push(el('p', { class: 'live-member__fix' }, `What is left now is not worked out: ${ox.missing}.`));
     else how.push(el('p', { class: 'live-member__fix' }, `Oxygen is counted from ${ox.basis === 'reading' ? 'that reading' : `full bottles turned on at ${m.clockAt(ox.basisTime)}`} at the ${fmtNum(ox.flowLpmClimb, 1)} L/min you entered.`));
+    if (ox.unit === 'bar' || ox.lastReading?.unit === 'bar') how.push(el('p', { class: 'live-member__fix' }, [sumText(ox), GAUGE_NOTE, 'The range then takes off 5 to 10 % of all the oxygen entered, as an unverified planning allowance for gas that cannot be used. It is not a measure of the cold. The time left is never longer than the plain sum gives.'].filter(Boolean).join(' ')));
   }
   if (v.oxygen?.usesOxygen && v.oxygen.figure !== false) {
     // Ranges from core/plan: low and high take 10 % and 5 % of the supply off the ideal arithmetic.
