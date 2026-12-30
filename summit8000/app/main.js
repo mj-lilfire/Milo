@@ -5,6 +5,7 @@
 
 import { store, DEFAULT_LAYERS, routePatch } from './store.js';
 import { buildSampleScenario, localTimeFor } from './scenario.js';
+import { readOwn, withOwn } from './own-team.js';
 import { el, clear, fill, errorPanel, fmtClock, fmtDate, fmtNum, FAR_DATE_DAYS } from './ui.js';
 import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect, hostsReadHazardClass, hostsShowHazardNotes, hostsFly } from './bridge.js';
 import {
@@ -15,7 +16,7 @@ import { initReader, initLayout, bindPopover, icon } from './glass.js';
 import { createHostCover } from './hostCover.js';
 import { observeGlassRects } from './glassRects.js';
 import { createTerrainLoader } from './terrainLoader.js';
-import { teamView } from './views/live-logic.js';
+import { teamView, sampleParts } from './views/live-logic.js';
 import { viewIdOf, readShare, sharePatch } from './share.js';
 import { routeHazardCells } from './views/hazards-logic.js';
 import * as routes from '../core/routes.js';
@@ -325,7 +326,7 @@ function buildTabs() {
   }
   $('tabwell').append(...nodes, moreBtn);
   $('reader-btn').append(icon('panels'));
-  $('refs-link').append(icon('references'));
+  $('refs-link').append(icon('references'), el('span', { class: 'topbar__refsword' }, 'References'));
   // Where the bar has no room for that link (tablets), it is in the panel menu.
   $('reader-pop').append(el('a', { class: 'pop__refs', href: '#/references' }, icon('references'), 'References'));
   // The menus open only where their button is shown; on a wide screen the same nodes sit in the bar.
@@ -357,12 +358,13 @@ function updateStatus() {
   // The zone is the route's own utcOffsetMinutes (core routeUtcOffsetMinutes) when it has one.
   const tz = st.scenario?.localTime ?? localTimeFor(st.route, st.peak);
   // The date is added once the clock has been moved well away from the scenario's own date.
-  const far = st.scenario?.now && Math.abs(Date.parse(st.now) - Date.parse(st.scenario.now)) > FAR_DATE_DAYS * 86400000;
-  clock.textContent = `${fmtClock(st.now, tz.utcOffsetMinutes)} ${tz.label}${far ? ` \u00b7 ${fmtDate(st.now, tz.utcOffsetMinutes)}` : ''}`;
+  const real = st.clockReal === true;
+  const far = !real && st.scenario?.now && Math.abs(Date.parse(st.now) - Date.parse(st.scenario.now)) > FAR_DATE_DAYS * 86400000;
+  clock.textContent = `${fmtClock(st.now, tz.utcOffsetMinutes)} ${tz.label}${real ? ' \u00b7 time now' : far ? ` \u00b7 ${fmtDate(st.now, tz.utcOffsetMinutes)}` : ''}`;
   // Local time first, UTC beside it.
-  fill(label, el('span', { class: 'topbar__timeword' }, 'Scenario clock \u00b7 '), `${fmtClock(st.now, 0)} UTC`);
-  $('topbar').classList.toggle('is-far', Boolean(far));
-  clock.title = `Scenario clock, ${fmtDate(st.now, tz.utcOffsetMinutes)}, ${tz.name}. Time zone: ${tz.basis}.`;
+  fill(label, el('span', { class: 'topbar__timeword' }, real ? 'Real time \u00b7 ' : 'Scenario clock \u00b7 '), `${fmtClock(st.now, 0)} UTC`);
+  $('topbar').classList.toggle('is-far', Boolean(far) || real);
+  clock.title = `${real ? 'The real time' : 'Scenario clock'}, ${fmtDate(st.now, tz.utcOffsetMinutes)}, ${tz.name}. Time zone: ${tz.basis}.`;
 }
 
 const compass = (deg) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round((((deg % 360) + 360) % 360) / 45) % 8];
@@ -413,8 +415,18 @@ async function selectRoute(routeId, opts = {}) {
   if (!keep) unmountActive();
   // Log entries, imported fixes, the clock and a loaded forecast stay with their route; the
   // wind threshold stays with the user. Nothing typed is discarded by looking elsewhere.
-  const patch = routePatch(store.get(), { route, peak, terrain: terrainObj, buildScenario: () => buildSampleScenario(route, peak) });
-  if (typeof opts.now === 'string') patch.now = opts.now;
+  // What the user entered on this route before, kept in this browser, stands in place of the sample.
+  let kept = { own: null, error: null };
+  const patch = routePatch(store.get(), { route, peak, terrain: terrainObj, buildScenario: () => {
+    const sample = buildSampleScenario(route, peak);
+    kept = readOwn(ownStorage(), route);
+    return kept.own ? withOwn(sample, embed.mode === 'panel' ? { ...kept.own, clock: 'scenario' } : kept.own, route) : sample;
+  } });
+  if (kept.own) patch.sampleData = sampleParts(patch.scenario, patch.weatherSeries).any;
+  patch.ownError = kept.error;
+  patch.clockReal = patch.scenario.realClock === true;
+  if (patch.clockReal) patch.now = new Date().toISOString();
+  if (typeof opts.now === 'string') { patch.now = opts.now; }
   store.set({ ...patch, hostPick: null, hazardScene: null, sunFollowsClock: true, ...(opts.extra ?? {}) });
   fillSelectors();
   if (def && !keep) await showView(def);
@@ -573,7 +585,21 @@ function startBridge() {
 
 // ---------- start ----------
 
+const ownStorage = () => { try { return window.localStorage; } catch { return null; } };
+// The real clock, while the user has asked for it. A clock another part of the page has moved
+// (Plan plays a day) is left alone, and goes on when that part has put it back.
+let lastTick = null;
+const TICK_MS = 5000;
+function tick() {
+  const st = store.get();
+  if (!st.clockReal || st.now !== lastTick) return;
+  lastTick = new Date().toISOString();
+  store.set({ now: lastTick });
+}
+
 async function init() {
+  setInterval(tick, TICK_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   buildTabs();
   if (GLOBE) { const b = $('brand'); b.href = `#/${GLOBE.id}`; b.setAttribute('aria-label', 'Summit 8000: all peaks on the globe'); b.title = 'All peaks on the globe'; b.prepend(icon('peaks', 17)); }
   if (!panelPart && !viewFromHash()) history.replaceState(null, '', `#/${START.id}`);
@@ -581,7 +607,8 @@ async function init() {
   if (viewFromHash()?.start) showView(GLOBE);
   window.addEventListener('hashchange', onHashChange);
   store.subscribe((st, prev) => {
-    if (st.now !== prev.now || st.sampleData !== prev.sampleData || st.scenario !== prev.scenario) updateStatus();
+    if (st.clockReal && (!prev.clockReal || st.route !== prev.route)) lastTick = st.now;
+    if (st.clockReal !== prev.clockReal || st.now !== prev.now || st.sampleData !== prev.sampleData || st.scenario !== prev.scenario) updateStatus();
   });
   $('peak-select').addEventListener('change', (e) => {
     if (e.target.value === ALL_PEAKS) { e.target.value = store.get().peak.id; closeMenus(); location.hash = `#/${GLOBE.id}`; return; }

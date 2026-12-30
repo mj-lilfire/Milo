@@ -65,6 +65,11 @@ html:not([data-layout="phone"]) .topbar__more [data-view="peaks"] { display: non
 .topbar__readerbtn { width: 44px; height: 44px; padding: 0; margin-left: -8px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: var(--r-pill); color: var(--text-1); }
 .topbar__readerbtn:hover { background: var(--fill); }
 #refs-link + .topbar__readerbtn { margin-left: -14px; }
+/* The word stands beside the icon where the bar has room for it. */
+#refs-link { text-decoration: none; }
+.topbar__refsword { display: none; font-size: 13px; font-weight: 500; }
+@media (min-width: 1400px) { html[data-embed="standalone"] .topbar:not(.is-far) #refs-link { width: auto; padding: 0 10px; gap: 7px; margin-left: -8px; } html[data-embed="standalone"] .topbar:not(.is-far) .topbar__refsword { display: inline; } html[data-embed="standalone"] .topbar:not(.is-far) #refs-link + .topbar__readerbtn { margin-left: -8px; } }
+@media (min-width: 1700px) { .topbar .topbar__refsword { display: inline; } .topbar #refs-link { width: auto; padding: 0 10px; gap: 7px; } }
 .topbar__readerbtn[aria-current="page"] { background: var(--selected); color: var(--selected-ink); }
 .topbar__tab--more { display: none; } /* in More on a phone; never a pill in the bar */
 html[data-embed="panel"] #refs-link, html[data-embed="panel"] .credits__all, html[data-embed="panel"] .strip__all { display: none; } /* a docked panel shows its own part only */

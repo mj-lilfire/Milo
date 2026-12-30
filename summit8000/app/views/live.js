@@ -9,6 +9,8 @@ import {
 } from '../ui.js';
 import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import * as L from './live-logic.js';
+import { createOwnPanel, setByText } from './live-own.js';
+import { emptyOwn, touched, withOwn, keepOwn, teamMix, missingForProjection } from '../own-team.js';
 import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks } from './hazards-logic.js';
 import { hazardCoverage, coverageTextOfFields, hazardLines, hazardLineText } from '../../core/coverage.js';
 
@@ -27,6 +29,8 @@ function ensureCss() {
 }
 
 const heading = (text, ...extra) => el('h2', { class: 'eyebrow live__h' }, el('span', {}, text), ...extra);
+const storage = () => { try { return window.localStorage; } catch { return null; } };
+const enteredLabel = () => el('span', { class: 'live-entered' }, 'Entered by you');
 const sampleLabel = () => el('span', { class: 'glass-label-safety', title: 'Synthetic values for rehearsal and demonstration; not observations.' }, 'Sample data');
 // Minutes against the turnaround as words: 46..157 -> "46 to 157 before", -118..103 -> "118 after to 103 before".
 function marginText(min, max) {
@@ -66,7 +70,7 @@ function mount(container, ctx) {
   const off = tz.utcOffsetMinutes;
   m.tz = tz;
   // Day and time; the month and year are added when the time is far from the scenario's own date.
-  const day = (t) => fmtDayNear(t, m.store.get().scenario.now, off);
+  const day = (t) => fmtDayNear(t, m.store.get().clockReal ? m.store.get().now : m.store.get().scenario.now, off);
   const when = (t) => `${day(t)} ${fmtClock(t, off)}`;
   m.when = when;
   // Clock time, with the day when it is not the scenario clock's day.
@@ -83,7 +87,10 @@ function mount(container, ctx) {
     ? el('p', { class: 'fine' }, 'Tracker import is not offered in docked panels: each panel is its own page and imported fixes would not reach the others. Use the overlay layout or the standalone page.')
     : buildImport();
   const sourceText = el('p', { class: 'fine' });
-  const teamSample = sampleLabel();
+  const teamSample = el('span', {}, sampleLabel());
+  const teamTitle = el('h2', { class: 'eyebrow' });
+  const ownBtn = el('button', { type: 'button', class: 'glass-button', 'aria-haspopup': 'dialog', onClick: () => m.ownPanel?.open('team', ownBtn) }, 'Team and turnaround');
+  const importBtn = el('button', { type: 'button', class: 'glass-button', onClick: () => openImport() }, 'Import tracker');
   const track = fold('Tracking, import and waypoints');
   track.button.className = 'iconbtn live__trackbtn';
   track.button.replaceChildren(icon('info'));
@@ -106,7 +113,9 @@ function mount(container, ctx) {
   const trackWell = el('div', { class: 'glass-well-thick live__well live__well--fold', hidden: true }, track.region);
   track.button.addEventListener('click', () => { trackWell.hidden = track.region.hidden; if (!trackWell.hidden) trackWell.scrollIntoView({ block: 'nearest' }); });
   const rail = el('aside', { class: 'live__rail', 'aria-label': 'Team' },
-    el('div', { class: 'glass-well-thick live__teamhead' }, el('h2', { class: 'eyebrow' }, `Team \u00b7 ${scenario.team.length} tracked`), teamSample, teamHead, track.button),
+    el('div', { class: 'glass-well-thick live__teamwrap' },
+      el('div', { class: 'live__teamhead' }, teamTitle, teamHead, teamSample, track.button),
+      !inPanel && el('div', { class: 'live__teamacts' }, ownBtn, importBtn)),
     el('div', { class: 'live__railscroll scroll' },
       el('div', { class: 'glass-well-thick live__teamwell' },
         el('div', { class: 'live-team__cols', 'aria-hidden': 'true' }, el('span', {}, 'Member'), el('span', {}, 'O\u2082 left'), el('span', {}, 'Height'), el('span', {}, 'Last fix')),
@@ -151,6 +160,10 @@ function mount(container, ctx) {
       cautionRow('Free-air values; ridge gusts can exceed them.', fcFold), fcFold.region));
   const panePro = buildProfessional();
   const paneLog = buildLog(logList);
+  // The turnaround is the user's to set; the real clock is offered once something here is the user's own.
+  const setTurnBtn = el('button', { type: 'button', class: 'glass-button', 'aria-haspopup': 'dialog', onClick: () => m.ownPanel?.open('turn', setTurnBtn) }, 'Set the turnaround');
+  const clockBtn = el('button', { type: 'button', class: 'glass-button', hidden: true, onClick: () => useRealClock(!m.store.get().clockReal) });
+  if (!inPanel) paneTurn.append(el('div', { class: 'glass-well-thick live__well live__own' }, el('div', { class: 'live__teamacts' }, setTurnBtn, clockBtn)));
   const tabs = segments([
     { id: 'turn', label: 'Turnaround', pane: paneTurn }, { id: 'forecast', label: 'Forecast', pane: paneForecast },
     { id: 'pro', label: 'Forecaster', pane: panePro }, { id: 'log', label: 'Log', pane: paneLog },
@@ -222,8 +235,17 @@ function mount(container, ctx) {
   const dockCol = el('div', { class: 'live__dock' });
   const sheet = createSheet({ label: 'Live panels', onHeight: () => frameMap() });
   root.append(mapHost, rail, side, dockCol, sheet.root);
-  Object.assign(m, { setWind, teamSample, rail, side, band, dockCol, sheet, tabs, hazardBox, hazardSay, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
+  Object.assign(m, { teamTitle, clockBtn, importBox, trackWell, track, setWind, teamSample, rail, side, band, dockCol, sheet, tabs, hazardBox, hazardSay, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
   tabs.show('turn');
+  if (!inPanel) {
+    m.ownPanel = createOwnPanel({
+      root, route, tz,
+      get: () => { const st = store.get(); return { own: st.scenario.own ?? emptyOwn(), scenario: st.scenario }; },
+      set: (own) => setOwn(own),
+      clock: () => ({ ms: store.get().clockReal ? Date.now() : Date.parse(store.get().now), real: store.get().clockReal === true }),
+      routeName: (id) => { const r = ctx.allRoutes?.()[id]; return r ? `${store.get().peaks?.find((p) => p.id === r.peakId)?.name ?? r.peakId}, ${L.shortName(r.name)}` : null; },
+    });
+  }
 
   const mine = m; // releasing the context on unmount raises the same event
   // A lost WebGL context takes the picture with it; the browser may give it back.
@@ -240,7 +262,7 @@ function mount(container, ctx) {
     if (!m || !m.alive) return;
     if (st.route !== prev.route) return; // the shell remounts the view on a route change
     if (st.layers !== prev.layers || ['hazardScene', 'hazardRefused', 'hazardClassesShown', 'hazardNotesByHost', 'scenePlacement', 'viewerPresent'].some((k) => st[k] !== prev[k])) renderLayers(st);
-    if (st.now !== prev.now || st.scenario !== prev.scenario || st.selectedMemberId !== prev.selectedMemberId
+    if (st.now !== prev.now || st.clockReal !== prev.clockReal || st.scenario !== prev.scenario || st.selectedMemberId !== prev.selectedMemberId
       || st.weatherSeries !== prev.weatherSeries || st.thresholdKmh !== prev.thresholdKmh || st.layers !== prev.layers) schedule();
   }));
   if (typeof ResizeObserver === 'function') {
@@ -303,6 +325,32 @@ function frameMap() {
   else if (sheet.height !== 'full' || layout() === 'side') m.view.setFurniture?.([sheet.root, strip, document.getElementById('topbar')]);
 }
 
+/** Keeps the user's entries and puts them in place of the sample. Returns an error text or null. */
+function setOwn(own, { mergeLog = false, more = {} } = {}) {
+  const st = m.store.get();
+  const before = st.scenario.own?.clock === 'real';
+  const kept = keepOwn(storage(), st.route, own, { mergeLog });
+  const scenario = withOwn(st.scenario, kept.own, st.route);
+  // Clearing the user's own team gives the sample's clock back with it.
+  const clock = before && kept.own.clock !== 'real' && !('now' in more) ? { clockReal: false, now: scenario.now } : !before && kept.own.clock === 'real' ? { clockReal: true, now: new Date().toISOString() } : {};
+  m.store.set({ scenario, ownError: null, sampleData: L.sampleParts(scenario, st.weatherSeries).any,
+    selectedMemberId: scenario.team.some((x) => x.id === st.selectedMemberId) ? st.selectedMemberId : null, ...clock, ...more });
+  return kept.error;
+}
+
+function useRealClock(on) {
+  const own = m.store.get().scenario.own ?? emptyOwn();
+  setOwn({ ...own, clock: on ? 'real' : 'scenario' });
+}
+
+/** Opens the tracker import, which stands under the team. */
+function openImport() {
+  if (m.track.region.hidden) m.track.button.click();
+  m.importBox.open = true;
+  m.importBox.scrollIntoView({ block: 'nearest' });
+  m.importBox.querySelector('select')?.focus({ preventScroll: true });
+}
+
 function openLogEntry() {
   if (!m) return;
   m.tabs.show('log');
@@ -320,14 +368,21 @@ function schedule() {
 function setClock(ms) {
   if (!m || !Number.isFinite(ms)) return;
   const range = currentClockRange(m.store.get());
-  m.store.set({ now: new Date(L.clampClock(ms, range)).toISOString() });
+  moveClock(new Date(L.clampClock(ms, range)).toISOString());
+}
+
+// Moving the clock by hand leaves the real time: from then on it is the scenario clock again.
+function moveClock(now) {
+  const st = m.store.get();
+  if (st.clockReal) setOwn({ ...(st.scenario.own ?? emptyOwn()), clock: 'scenario' }, { more: { clockReal: false, now } });
+  else m.store.set({ now });
 }
 
 // A jump to a named instant (reset, first forecast step, last imported fix) is not held to the
 // slider's present range; the slider then re-centres on the new clock.
 function jumpClock(ms) {
   if (!m || !Number.isFinite(ms)) return;
-  m.store.set({ now: new Date(ms).toISOString() });
+  moveClock(new Date(ms).toISOString());
 }
 
 function currentClockRange(st) {
@@ -497,11 +552,12 @@ function render() {
   const bands = bandsFor(st);
   const rows = bands ? bands.rows.map((r) => ({ ...r, now: r.band ? L.forecastRow(r.band, nowMs) : null })) : [];
 
-  if (team.length) renderTeam(st, team);
+  renderTeam(st, team);
   renderMarkers(st, team, rows[0]);
   renderTurnaround(st, team, nowMs);
   renderForecast(st, rows, nowMs);
   if (m.lastLog !== st.scenario.log) renderLog(st);
+  m.logStamp.textContent = st.clockReal ? 'Stamped with the real time. Kept in this browser.' : 'Stamped with the scenario clock, not the real time. Kept in this browser.';
   renderBand(st, rows[0], nowMs);
 }
 
@@ -509,6 +565,7 @@ function render() {
 
 function paceText(v, target) {
   if (v.status === 'holding') return { text: 'Holding', tone: 'muted' };
+  if (v.status === 'down') return { text: 'Going down', tone: 'muted' };
   if (!v.progress.hasFix) return { text: 'no fix', tone: 'muted' };
   if (v.reached) return { text: `reached ${target}`, tone: 'muted' };
   if (v.noProjection) return { text: 'no projection', tone: 'muted' };
@@ -523,7 +580,7 @@ const figureCell = (key, label, value, missing) => el('span', { class: ['live-me
 
 function memberRow(st, v, off) {
   const selected = st.selectedMemberId === v.id;
-  const target = L.shortName(st.route.waypoints.find((w) => w.id === st.scenario.plan.targetWaypointId)?.name ?? 'target');
+  const target = L.shortName(st.route.waypoints.find((w) => w.id === (v.entered ? st.scenario.own?.push?.target : st.scenario.plan.targetWaypointId))?.name ?? 'target');
   const pace = paceText(v, target);
   // The number is a filled circle at a reported fix, hollow where the position is estimated.
   const shape = v.tracker.inEmergency || v.offRoute || v.stale ? 'stale' : v.position?.estimated ? 'estimated' : v.position ? 'member' : 'none';
@@ -531,7 +588,8 @@ function memberRow(st, v, off) {
   const alt = Number.isFinite(v.altitudeM)
     ? ` \u00b7 ${fmtNum(v.altitudeM)} m${v.altitudeNoiseM ? ` \u00b1${fmtNum(v.altitudeNoiseM)}` : ''}` : '';
   const ofr = v.oxygen?.usesOxygen ? v.oxygen.fractionRange : null;
-  const o2 = ofr ? `${fmtNum(ofr.low * 100)}\u2013${fmtNum(ofr.high * 100)}%` : null;
+  // With no number and size of bottles entered there is no share of a full supply, only litres.
+  const o2 = ofr ? `${fmtNum(ofr.low * 100)}\u2013${fmtNum(ofr.high * 100)}%` : v.oxygen?.figure ? fmtRange(v.oxygen.litresRemainingRange.low, v.oxygen.litresRemainingRange.high, 'L') : null;
   const ageText = (min) => (min < 90 ? `${Math.round(min)} min` : L.fmtAge(min));
   const head = el('button', {
     type: 'button', class: 'live-member__head', 'aria-pressed': String(selected), 'aria-expanded': String(selected), 'data-member-id': v.id,
@@ -541,14 +599,14 @@ function memberRow(st, v, off) {
     el('span', { class: 'live-member__name' }, v.name),
     // One line: oxygen left, height and age of the last fix. The rest opens with the row.
     // Every row has all three figures: a missing one keeps its place, or the next would stand under its heading.
-    figureCell('o2', 'oxygen left ', o2, v.oxygen && !v.oxygen.usesOxygen ? 'none entered' : 'not known'),
+    figureCell('o2', 'oxygen left ', o2, v.oxygen && !v.oxygen.usesOxygen ? (v.entered ? 'climbs without' : 'none entered') : v.oxygen?.missing ?? 'not known'),
     v.progress.hasFix
       ? [el('span', { class: 'live-member__cell live-member__cell--alt' }, el('span', { class: 'sr' }, 'height '), Number.isFinite(v.altitudeM) ? `${fmtNum(v.altitudeM)} m` : 'no height'),
         el('span', { class: ['live-member__cell', 'live-member__cell--age', v.stale && 'is-stale'] }, el('span', { class: 'sr' }, 'last fix '), ageText(v.fixAgeMinutes), v.position?.estimated && el('span', { class: 'live-member__est' }, 'est.'))]
       : [figureCell('alt', 'height ', null, 'not known'), figureCell('age', 'last fix ', v.sampleWithheld ? null : 'No fix', 'sample position not shown')],
     v.sampleWithheld && !v.progress.hasFix && el('span', { class: 'live-member__held' }, 'Sample position not shown'),
     // Said on every row when the team is a mix; when every row is sample the heading says it once.
-    el('span', { class: ['live-member__src', m.allSample && 'sr'] }, v.sample ? sampleChip('Sample') : (v.progress.hasFix || v.fixSource) && chip('Imported', { title: 'Fixes parsed from the text or file you supplied.' })));
+    el('span', { class: ['live-member__src', (m.allSample || (m.allEntered && !v.progress.hasFix)) && 'sr'] }, v.sample ? sampleChip('Sample') : v.entered && enteredLabel(), !v.sample && (v.progress.hasFix || v.fixSource) && chip('Imported', { title: 'Fixes parsed from the text or file you supplied.' })));
 
   const how = []; // pace basis and the oxygen arithmetic, opened on a tap
   const always = []; // shown whether or not the row is open: trouble with the fix, and what a feed does not say
@@ -600,7 +658,7 @@ function memberRow(st, v, off) {
       fixBits.push(el('span', {}, `${fmtNum(v.crossTrackKm, 1)} km from the ${v.onMappedLine ? 'mapped route line' : 'straight line between waypoints'}`));
     }
   } else {
-    fixBits.push(el('span', {}, 'No valid fix at or before the clock'));
+    fixBits.push(el('span', {}, v.entered ? 'No fix. Import a tracker file to see a place and a height.' : st.scenario.realClock && v.sample ? 'The sample has no positions in real time.' : 'No valid fix at or before the clock'));
   }
   lines.push(el('p', { class: 'live-member__fix' }, fixBits));
 
@@ -630,14 +688,21 @@ function memberRow(st, v, off) {
       : `${lead} No planned descent hours cover this stretch.`));
   }
 
-  if (v.oxygen?.usesOxygen) {
+  if (v.oxygen?.entered && v.oxygen.usesOxygen) {
+    const ox = v.oxygen;
+    if (ox.lastReading) lines.push(el('p', { class: 'live-member__fix' }, `Last oxygen reading: ${fmtNum(ox.lastReading.litres)} L at ${m.clockAt(ox.lastReading.time)}, entered by you.`));
+    if (ox.laterReadings) lines.push(el('p', { class: 'live-member__fix' }, `${ox.laterReadings} reading${ox.laterReadings === 1 ? ' is' : 's are'} later than the clock and not used.`));
+    if (!ox.figure) lines.push(el('p', { class: 'live-member__fix' }, `What is left now is not worked out: ${ox.missing}.`));
+    else how.push(el('p', { class: 'live-member__fix' }, `Oxygen is counted from ${ox.basis === 'reading' ? 'that reading' : `full bottles turned on at ${m.clockAt(ox.basisTime)}`} at the ${fmtNum(ox.flowLpmClimb, 1)} L/min you entered.`));
+  }
+  if (v.oxygen?.usesOxygen && v.oxygen.figure !== false) {
     // Ranges from core/plan: low and high take 10 % and 5 % of the supply off the ideal arithmetic.
     const ox = v.oxygen;
     const lr = ox.litresRemainingRange;
     const hrs = ox.hoursRemainingRange.atClimbFlow;
     const mg = ox.planned?.litresMarginRange;
     const noteBits = [];
-    how.push(el('p', { class: 'live-member__fix' }, `Oxygen now: ${litresRange(lr.low, lr.high)} of ${fmtNum(ox.litresStart)} L (ideal arithmetic ${fmtNum(lr.ideal)} L).`));
+    how.push(el('p', { class: 'live-member__fix' }, `Oxygen now: ${litresRange(lr.low, lr.high)}${ox.litresStart ? ` of ${fmtNum(ox.litresStart)} L` : ''} (ideal arithmetic ${fmtNum(lr.ideal)} L).`));
     if (hrs) noteBits.push(`${fmtRange(hrs.low, hrs.high, 'h', 1)} at ${ox.flowLpmClimb} L/min`);
     if (ox.depletedAt) noteBits.push(`arithmetic reaches zero at ${fmtClock(ox.depletedAt, off)}`);
     const note = el('span', { class: 'bar-row__note', title: ox.uncertainty.rangeBasis }, `Oxygen left now${noteBits.length ? `: ${noteBits.join(' \u00b7 ')}` : ''}`,
@@ -646,17 +711,19 @@ function memberRow(st, v, off) {
       el('span', { class: 'live-member__margin' }, 'The low end is not a guaranteed floor.'),
       ox.sample && !v.sample && el('span', { class: 'live-member__margin' }, 'Oxygen flow log is still sample data'));
     const fr = ox.fractionRange;
-    const row = barRow({
+    const row = !fr ? el('div', { class: 'bar-row' }, el('span', { class: 'bar-row__label' }, 'O\u2082 '), el('span', { class: 'bar-row__value' }, litresRange(lr.low, lr.high))) : barRow({
       label: 'O\u2082', fraction: fr.high, valueText: `${fmtNum(fr.low * 100)}\u2013${fmtNum(fr.high * 100)} %`,
     });
     // The bar spans the range, not a level.
     const bar = row.querySelector('.bar-row__fill');
-    bar.style.marginLeft = `${(fr.low * 100).toFixed(1)}%`;
-    bar.style.width = `${Math.max(2, (fr.high - fr.low) * 100).toFixed(1)}%`;
+    if (bar && fr) {
+      bar.style.marginLeft = `${(fr.low * 100).toFixed(1)}%`;
+      bar.style.width = `${Math.max(2, (fr.high - fr.low) * 100).toFixed(1)}%`;
+    }
     row.append(note);
     lines.push(row);
   } else if (v.oxygen === null && v.status === 'climbing') {
-    lines.push(el('p', { class: 'live-member__fix' }, 'No oxygen configured in the plan'));
+    lines.push(el('p', { class: 'live-member__fix' }, v.entered ? 'No oxygen entered' : 'No oxygen configured in the plan'));
   }
 
   if (how.length) {
@@ -675,18 +742,27 @@ function renderTeam(st, team) {
   const off = m.tz.utcOffsetMinutes;
   const focused = m.teamList.contains(document.activeElement) ? document.activeElement.dataset.memberId : null;
   m.allSample = team.every((v) => v.sample);
+  m.allEntered = team.length > 0 && team.every((v) => v.entered);
+  m.teamTitle.textContent = `Team \u00b7 ${team.length}`;
   fill(m.teamList, ...team.map((v) => memberRow(st, v, off)));
   if (focused) m.teamList.querySelector(`[data-member-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 
   const ages = team.map((v) => v.fixAgeMinutes).filter((a) => Number.isFinite(a) && a >= 0);
-  m.teamSample.hidden = !m.allSample; // when only some are sample, each row says which it is
-  m.teamHead.textContent = ages.length ? '' : 'no fixes';
+  // When only some are sample the heading says it is a mix, and each row says which it is.
+  const mix = teamMix(st.scenario);
+  if (m.mixKey !== `${m.allSample}|${m.allEntered}`) { m.mixKey = `${m.allSample}|${m.allEntered}`; fill(m.teamSample, m.allSample ? sampleLabel() : m.allEntered ? enteredLabel() : null); }
+  m.teamHead.textContent = mix.entered && mix.sample ? `Mix: ${mix.entered} yours, ${mix.sample} sample` : !team.length ? 'nobody entered' : ages.length || mix.entered ? '' : 'no fixes';
+  if (m.importTeam !== st.scenario.team) {
+    m.importTeam = st.scenario.team;
+    const pick = m.importBox.querySelector?.('#live-imp-member');
+    if (pick) { const was = pick.value; fill(pick, st.scenario.team.map((t) => el('option', { value: t.id }, `${t.name}${t.entered ? '' : ' (sample)'}`))); if (st.scenario.team.some((t) => t.id === was)) pick.value = was; }
+  }
   const sampleN = team.filter((v) => v.sample).length;
   const interval = st.scenario.tracking?.intervalMinutes;
   m.sourceText.textContent = [
-    sampleN === team.length ? `Sample tracker fixes${interval ? ` every ${interval} minutes` : ''}.`
+    mix.entered ? `${mix.entered} entered by you, ${mix.sample} sample. A position comes from an imported tracker file only.` : sampleN === team.length ? `Sample tracker fixes${interval ? ` every ${interval} minutes` : ''}.`
       : `${team.length - sampleN} member(s) on fixes you imported; ${sampleN} still on sample fixes.`,
-    'Only fixes at or before the scenario clock are used.',
+    `Only fixes at or before the ${st.clockReal ? 'real time' : 'scenario clock'} are used.`,
     `A marker later than its last fix is dead-reckoned and tagged est.; a fix older than ${m.core.tracking.DEFAULTS.staleAfterMinutes} min is marked stale and its marker stays at the last fix (tool convention).`,
   ].join(' ');
 }
@@ -715,15 +791,19 @@ function renderMarkers(st, team, summitRow) {
 
 function renderTurnaround(st, team, nowMs) {
   const off = m.tz.utcOffsetMinutes;
-  const plan = st.scenario.plan;
-  const cd = L.turnaroundCountdown(plan, nowMs);
-  const target = L.shortName(st.route.waypoints.find((w) => w.id === plan.targetWaypointId)?.name ?? 'target');
-  const climbers = team.filter((v) => v.status === 'climbing' && v.progress.hasFix);
+  // Once anything of the team is the user's own, the sample's turnaround time is not shown or used.
+  const mine = touched(st.scenario.own), push = st.scenario.own?.push ?? null;
+  const plan = mine ? { sample: false, turnaroundTime: push?.turnaroundAt ?? null, targetWaypointId: push?.target ?? null } : st.scenario.plan;
+  const placeName = (id) => L.shortName(st.route.waypoints.find((w) => w.id === id)?.name ?? 'the target');
+  const cd = plan.turnaroundTime ? L.turnaroundCountdown(plan, nowMs) : null;
+  const target = placeName(plan.targetWaypointId);
+  const climbers = team.filter((v) => v.status === 'climbing' && (v.progress.hasFix || v.entered));
   const tbody = climbers.map((v) => {
     const pr = v.projection;
     const rowClass = v.id === st.selectedMemberId ? 'is-selected' : null;
     const plain = (text) => el('tr', { class: rowClass }, el('th', { scope: 'row' }, v.name), el('td', { colspan: '2', class: 'live-turn__na' }, text));
     if (v.reached) return plain(`reached ${target} at ${m.clockAt(v.reached.time)}; no ascent projection`);
+    if (!v.progress.hasFix) return plain('no fix, so no projection');
     if (v.noProjection) return plain(`no projection: ${v.noProjection.text}`);
     if (!pr) return plain('no projection');
     if (!pr.ascentProjection) return plain('lower on the route than an earlier fix; no ascent projection');
@@ -735,16 +815,24 @@ function renderTurnaround(st, team, nowMs) {
         el('span', { class: 'live-cell__range' }, `median ${fmtNum(Math.abs(Math.round(pr.marginMinutes)))} ${pr.projectedAfterTurnaround ? 'after' : 'before'}`)));
   });
   // Days, not a five-digit hour count, when the clock is far from the plan date.
-  const farDays = Math.abs(cd.minutes) > 48 * 60 ? Math.abs(cd.minutes) / 1440 : null;
+  const farDays = cd && Math.abs(cd.minutes) > 48 * 60 ? Math.abs(cd.minutes) / 1440 : null;
   fill(m.turnCount,
-    el('h2', { class: 'eyebrow live-turn__eyebrow' }, 'Turnaround', el('span', { class: 'live-turn__by' }, ' \u00b7 set by leader'), plan.sample && sampleLabel()),
-    el('p', { class: 'live-turn__count' },
+    el('h2', { class: 'eyebrow live-turn__eyebrow' }, 'Turnaround', plan.sample ? sampleLabel() : plan.turnaroundTime && enteredLabel()),
+    !cd ? el('p', { class: 'live-turn__none' }, 'No turnaround time entered') : el('p', { class: 'live-turn__count' },
       el('span', { class: 'live-turn__big', title: 'hours and minutes' }, farDays ? fmtNum(farDays, farDays < 10 ? 1 : 0) : fmtDuration(Math.abs(cd.minutes))),
       el('span', { class: 'live-turn__unit' }, farDays
-        ? `days ${cd.passed ? 'past' : 'until'} ${fmtDate(plan.turnaroundTime, off)} ${fmtClock(plan.turnaroundTime, off)} ${m.tz.label}; the scenario clock is not on the plan\u2019s date`
+        ? `days ${cd.passed ? 'past' : 'until'} ${fmtDate(plan.turnaroundTime, off)} ${fmtClock(plan.turnaroundTime, off)} ${m.tz.label}; the ${st.clockReal ? 'real time' : 'scenario clock'} is not on that date`
         : el('span', { class: 'live-turn__until' }, `${cd.passed ? 'past' : 'until'} ${fmtClock(plan.turnaroundTime, off)} ${m.tz.label}`),
         !farDays && el('span', { class: 'live-turn__utc' }, `${fmtClock(plan.turnaroundTime, 0)} UTC`))));
+  m.clockBtn.hidden = !st.clockReal && !mine && !Object.values(st.scenario.fixSources ?? {}).includes('user');
+  m.clockBtn.textContent = st.clockReal ? 'Go back to the scenario clock' : 'Use the time now';
+  const setBy = mine && push?.turnaroundAt ? [setByText(push, m.clockAt), push.place === 'anywhere' ? 'It applies wherever the team is.' : push.place ? `It applies at ${placeName(push.place)}.` : null].filter(Boolean).join(' ') : null;
+  const lacks = mine && team.some((v) => v.entered) ? missingForProjection(push) : null;
   fill(m.turnBox,
+    st.ownError && el('p', { class: 'fine', role: 'alert' }, st.ownError),
+    st.clockReal && el('p', { class: 'fine' }, el('strong', {}, 'The clock is the real time. '), st.weatherSeries?.sample ? 'The forecast is still the sample, for other dates.' : null),
+    setBy && el('p', { class: 'fine' }, setBy),
+    lacks && el('p', { class: 'fine' }, `No arrival times are worked out for your people: ${lacks}.`),
     climbers.length
       ? el('table', { class: 't live-turn__table' },
         el('caption', { class: 'sr' }, `Projected arrival at ${target} against the turnaround`),
@@ -797,7 +885,7 @@ function renderForecast(st, rows, nowMs) {
     el('table', { class: 't live-fc' },
       el('caption', { class: 'live__caption live__caption--long' }, inRange
         ? `Forecast step ${fmtClock(first.stepMs, off)} ${m.tz.label} (${fmtClock(first.stepMs, 0)} UTC), nearest the clock. ${modelText(series, models)}. ${issueText(series)}`
-        : `The scenario clock (${m.when(nowMs)}) is outside the forecast series, ${m.when(series.timesMs[0])} to ${m.when(series.timesMs[series.timesMs.length - 1])} ${m.tz.label}`),
+        : `The ${st.clockReal ? 'time now' : 'scenario clock'} (${m.when(nowMs)}) is outside the forecast series, ${m.when(series.timesMs[0])} to ${m.when(series.timesMs[series.timesMs.length - 1])} ${m.tz.label}`),
       el('thead', {}, el('tr', {},
         el('th', { scope: 'col' }, 'Place, height'), el('th', { scope: 'col' }, 'Wind km/h'), el('th', { scope: 'col' }, 'Temp \u00b0C'), el('th', { scope: 'col' }, 'Chill \u00b0C'))),
       el('tbody', {}, body)),
@@ -848,8 +936,8 @@ function buildProfessional() {
 function buildLog(logList) {
   const { store, core } = m;
   const status = el('p', { class: 'fine live-log__status', role: 'status' });
-  const author = el('input', { id: 'live-log-author', type: 'text', autocomplete: 'off', value: 'Expedition leader' });
-  const text = el('input', { id: 'live-log-text', type: 'text', autocomplete: 'off' });
+  const author = el('input', { id: 'live-log-author', type: 'text', maxlength: 80, autocomplete: 'off', value: 'Expedition leader' });
+  const text = el('input', { id: 'live-log-text', type: 'text', autocomplete: 'off', maxlength: 1000 });
   const form = el('form', { class: 'live-log__form', novalidate: true },
     el('div', { class: 'field' }, el('label', { for: 'live-log-text' }, 'New entry'), text),
     el('div', { class: 'field' }, el('label', { for: 'live-log-author' }, 'Author'), author),
@@ -866,7 +954,7 @@ function buildLog(logList) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
-        status.textContent = `Exported ${st.scenario.log.length} entries as JSON (scenario-clock times in UTC with ${m.tz.label} display times; sample entries and the clock source are flagged in the file).`;
+        status.textContent = `Exported ${st.scenario.log.length} entries as JSON (times in UTC with ${m.tz.label} beside them; the clock of each entry and the sample entries are marked in the file).`;
       },
     }, 'Export log (JSON)'));
   form.addEventListener('submit', (e) => {
@@ -874,33 +962,56 @@ function buildLog(logList) {
     const st = store.get();
     try {
       const log = L.appendUserLogEntry(st.scenario.log, {
-        time: st.now, author: author.value.trim(), text: text.value.trim(),
-        wallClockTime: new Date().toISOString(), clockIsSample: st.scenario.sample === true,
+        time: st.clockReal ? new Date().toISOString() : st.now, author: author.value.trim(), text: text.value.trim(),
+        wallClockTime: new Date().toISOString(), clockIsSample: st.scenario.sample === true, clockReal: st.clockReal === true,
       });
-      store.set({ scenario: { ...st.scenario, log } });
+      const own = st.scenario.own ?? emptyOwn();
+      if (own.log.length >= 2000) { status.textContent = 'Not added: the log is full. Export it and clear it first.'; return; }
+      const { seq, ...entry } = log.at(-1);
+      const err = setOwn({ ...own, log: [...own.log, entry] }, { mergeLog: true });
       text.value = '';
-      status.textContent = `Entry ${log.length} added at ${fmtClock(st.now, m.tz.utcOffsetMinutes)} ${m.tz.label} (scenario clock).`;
+      status.textContent = `Entry ${log.length} added at ${fmtClock(entry.time, m.tz.utcOffsetMinutes)} ${m.tz.label} (${st.clockReal ? 'real time' : 'scenario clock'}).${err ? ` ${err}` : ''}`;
     } catch (err) {
       status.textContent = /author/.test(err.message) ? 'Not added: enter an author.' : 'Not added: enter the entry text.';
       (/author/.test(err.message) ? author : text).focus();
     }
   });
-  const how = fold('How entries are kept', el('p', {}, 'Entries are stamped with the scenario clock, which is the sample scenario\u2019s clock and not the real time; the real time you typed an entry is kept beside it in the export. Entries are never edited or removed, and they stay with this route while the page is open.'));
+  // Clearing asks first, and names what goes.
+  const ask = el('div', { class: 'live-log__ask', hidden: true, role: 'group', 'aria-label': 'Clear the log' });
+  const clearBtn = el('button', { type: 'button', class: 'glass-button', hidden: true, onClick: () => {
+    const n = store.get().scenario.own?.log.length ?? 0;
+    const shut = (words) => { ask.hidden = true; status.textContent = words; (clearBtn.hidden ? text : clearBtn).focus({ preventScroll: true }); };
+    fill(ask, el('p', {}, `Clear ${n === 1 ? 'your 1 entry' : `your ${n} entries`} on this route? This cannot be undone. Export the log first if you want to keep it.`),
+      el('div', { class: 'live__teamacts' },
+        el('button', { type: 'button', class: 'glass-button', onClick: () => shut('The log is as it was.') }, 'Keep the log'),
+        el('button', { type: 'button', class: 'glass-button', 'data-log-clear': '', onClick: () => { const err = setOwn({ ...(store.get().scenario.own ?? emptyOwn()), log: [] }); shut(`Your entries are cleared.${err ? ` ${err}` : ''}`); } }, `Clear ${n} ${n === 1 ? 'entry' : 'entries'}`)));
+    ask.hidden = false;
+    ask.querySelector('button').focus();
+  } }, 'Clear the log');
+  form.append(clearBtn);
+  m.logClear = clearBtn;
+  m.logStamp = el('p', { class: 'fine' });
+  m.logSample = el('span', {}, sampleLabel());
+  const how = fold('How entries are kept', el('p', {}, 'Your entries are kept in this browser, at this address, for this route. They are not sent anywhere. The scenario clock is not the real time; each entry says which of the two it was stamped with, and the real time you typed it is kept beside it in the export. Entries are never edited one by one.'));
   return el('section', { class: 'live__pane scroll', 'aria-label': 'Decision log' },
     el('div', { class: 'glass-well-thick live__well' },
-      heading('Decision log', store.get().scenario.sample === true && sampleLabel()), logList),
-    el('div', { class: 'glass-well-thick live__well' }, form, status,
-      el('p', { class: 'fine' }, 'Stamped with the scenario clock, not the real time.'), how.button, how.region));
+      heading('Decision log', m.logSample), logList),
+    el('div', { class: 'glass-well-thick live__well' }, form, ask, status, m.logStamp, how.button, how.region));
 }
 
 function renderLog(st) {
   const off = m.tz.utcOffsetMinutes;
   m.lastLog = st.scenario.log;
   m.tabs.setLabel('log', `Log \u00b7 ${st.scenario.log.length}`);
-  const entries = [...st.scenario.log].sort((a, b) => Date.parse(a.time) - Date.parse(b.time) || a.seq - b.seq);
-  fill(m.logList, ...(entries.length ? entries.map((e) => el('li', {},
+  const real = (e) => e.clockKind === 'real';
+  // Two clocks are two lists: a time of one says nothing about a time of the other.
+  const entries = [...st.scenario.log].sort((a, b) => Number(real(a)) - Number(real(b)) || Date.parse(a.time) - Date.parse(b.time) || a.seq - b.seq);
+  m.logSample.hidden = !entries.some((e) => e.enteredBy !== 'user');
+  m.logClear.hidden = !entries.some((e) => e.enteredBy === 'user');
+  fill(m.logList, ...(entries.length ? entries.map((e) => el('li', { 'data-clock': real(e) ? 'real' : 'scenario' },
     el('time', { class: 'num', datetime: e.time, title: m.when(e.time) }, fmtClock(e.time, off)),
-    el('span', { class: 'live-log__text' }, e.text, el('span', { class: 'live-log__author' }, e.author, e.enteredBy === 'user' ? ' \u00b7 typed here' : ''))))
+    el('span', { class: 'live-log__text' }, e.text, el('span', { class: 'live-log__author' }, e.author,
+      e.enteredBy === 'user' ? ` \u00b7 entered by you \u00b7 ${real(e) ? `real time, ${fmtDate(e.time, off)}` : 'scenario clock'}` : ' \u00b7 sample'))))
     : [el('li', { class: 'fine' }, 'No entries yet.')]));
   m.logList.scrollTop = m.logList.scrollHeight;
 }
@@ -918,7 +1029,7 @@ function renderBand(st, summit, nowMs) {
   m.bandHead.textContent = series ? `Summit wind \u00b7 ${L.seriesSpanText(series.timesMs)}` : 'Summit wind \u00b7 no forecast loaded';
   const outside = Boolean(series?.timesMs?.length) && L.stepIndexAt(series.timesMs, nowMs) < 0;
   m.toSeriesBtn.hidden = !outside;
-  m.resetBtn.hidden = nowMs === Date.parse(st.scenario.now);
+  m.resetBtn.hidden = st.clockReal || nowMs === Date.parse(st.scenario.now);
   if (document.activeElement !== m.thresholdInput) m.thresholdInput.value = st.thresholdKmh ?? '';
 
   const range = currentClockRange(st);
@@ -926,7 +1037,8 @@ function renderBand(st, summit, nowMs) {
   m.slider.max = String(range.maxMs);
   m.slider.step = String(range.stepMs);
   if (Number(m.slider.value) !== nowMs) m.slider.value = String(nowMs);
-  const nowText = `${m.when(nowMs)} ${m.tz.label}`;
+  const nowText = `${m.when(nowMs)} ${m.tz.label}${st.clockReal ? ' \u00b7 time now' : ''}`;
+  m.slider.setAttribute('aria-label', st.clockReal ? 'Clock, at the real time. Moving it goes back to the scenario clock' : 'Scenario clock');
   m.slider.setAttribute('aria-valuetext', nowText);
   fill(m.clockOut, el('span', {}, nowText), el('span', { class: 'live-clock__utc' }, `${fmtClock(nowMs, 0)} UTC`));
   // Drawn over the chart while both cover the same hours; under it when they do not.
@@ -954,7 +1066,7 @@ function renderBand(st, summit, nowMs) {
   const now = summit.now;
   const parts = [];
   if (now?.wind) parts.push(`At the clock: summit wind median ${fmtNum(now.wind.median)} km/h, range ${fmtRange(now.wind.min, now.wind.max)} across ${now.models} model${now.models === 1 ? '' : 's'}.`);
-  else parts.push(`The scenario clock is outside the forecast series (${m.when(b.timesMs[0])} to ${m.when(b.timesMs[b.timesMs.length - 1])} ${m.tz.label}).`);
+  else parts.push(`The ${st.clockReal ? 'time now' : 'scenario clock'} is outside the forecast series (${m.when(b.timesMs[0])} to ${m.when(b.timesMs[b.timesMs.length - 1])} ${m.tz.label}).`);
   if (win.result) {
     const n = win.periods.length;
     parts.push(n === 0
@@ -983,7 +1095,7 @@ function renderBand(st, summit, nowMs) {
 function buildImport() {
   const { store } = m;
   const scenario = store.get().scenario;
-  const member = el('select', { id: 'live-imp-member' }, scenario.team.map((t) => el('option', { value: t.id }, t.name)));
+  const member = el('select', { id: 'live-imp-member' }, scenario.team.map((t) => el('option', { value: t.id }, `${t.name}${t.entered ? '' : ' (sample)'}`)));
   const text = el('textarea', { id: 'live-imp-text', rows: '3', spellcheck: 'false', placeholder: '<kml>\u2026 or {"type":"FeatureCollection"\u2026' });
   const file = el('input', { id: 'live-imp-file', type: 'file', accept: '.kml,.xml,.geojson,.json,application/vnd.google-earth.kml+xml,application/geo+json,application/json' });
   const url = el('input', { id: 'live-imp-url', type: 'url', inputmode: 'url', placeholder: 'https://\u2026', autocomplete: 'off' });
@@ -1020,7 +1132,7 @@ function buildImport() {
         ` from ${sourceName} (${parsed.format}), ${m.when(parsed.firstMs)} to ${m.when(parsed.lastMs)} ${m.tz.label}.`,
         parsed.untimedCount ? ` ${parsed.untimedCount} without a usable time are ignored.` : ''),
       stillBits.length ? el('p', {}, `Still sample data: ${stillBits.join(', ')}. The Sample data chip stays until none is shown.`) : null,
-      outside ? el('p', {}, 'The scenario clock is outside the imported track. ',
+      outside ? el('p', {}, 'The clock is outside the imported track. ',
         el('button', { type: 'button', class: 'glass-button', onClick: () => { jumpClock(parsed.lastMs); } }, 'Set clock to last imported fix')) : null,
       parsed.warnings.length ? el('details', { class: 'limits' },
         el('summary', {}, `${parsed.warnings.length} parser warning${parsed.warnings.length === 1 ? '' : 's'}`),

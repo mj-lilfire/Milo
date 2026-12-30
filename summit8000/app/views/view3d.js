@@ -205,8 +205,7 @@ function mount(host, ctx) {
     const cur = store.get().weatherScenario ?? 'clear';
     for (const [id, b] of weatherBtns) b.setAttribute('aria-pressed', String(id === cur && !store.get().cloudLook));
   };
-  const weatherRow = el('div', { class: 'opts' }, WEATHER.map((w) => {
-    if (!w.enabled && !embedded) return option(w.label, 'in the Unreal viewer', { class: 'v3d-btn v3d-btn--off', disabled: true, 'aria-pressed': null });
+  const weatherRow = el('div', { class: 'opts' }, WEATHER.filter((w) => w.enabled || embedded).map((w) => {
     const b = option(w.label, null, { class: 'v3d-btn', 'data-weather': w.id });
     if (embedded) b.addEventListener('click', () => store.set({ weatherScenario: w.id, cloudLook: null }));
     weatherBtns.set(w.id, b);
@@ -264,7 +263,7 @@ function mount(host, ctx) {
     el('div', { class: 'slide' }, el('label', { for: 'v3d-time' }, 'Local time'), timeOut, slider),
     sunTimes));
   const paneWeather = pane('Cloud and weather', cloud.box, well(null, el('h2', { class: 'fl-h' }, 'Weather scenario'), weatherRow,
-    el('p', { class: 'fine' }, embedded ? 'How the 3D host draws the sky. Illustrative, not a forecast.' : 'This preview draws clear weather only.')));
+    el('p', { class: 'fine' }, embedded ? 'How the 3D host draws the sky. Illustrative, not a forecast.' : 'Only clear weather is drawn here. Valley cloud, jet-stream wind and storm are drawn by the Unreal viewer in the combined app.')));
 
   // ---------- line of sight ----------
   const losBody = well('v3d-los__body', el('h2', { class: 'fl-h' }, 'Line of sight check'));

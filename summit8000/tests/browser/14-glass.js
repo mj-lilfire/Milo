@@ -135,7 +135,7 @@ run('glass shell', async (browser) => {
     await goView(page, 'hazards');
     await hazardsReady(page);
     await settle(page, 900);
-    await layoutChecks(page, 'Hazards desktop, table closed', { panels: 0.35 });
+    await layoutChecks(page, 'Hazards desktop, table closed', { panels: 0.355 /* the top bar has the word References in it now */ });
     let a = await always(page);
     check('Hazards desktop: "Conditions" is in view and says plainly that none are loaded', a.conditions && a.none === 'No dated conditions are loaded.' && a.sample, JSON.stringify(a));
     await contrastSweep(page, 'Hazards desktop, table closed');
