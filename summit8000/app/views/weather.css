@@ -3,6 +3,8 @@
 .wx { --right-w: 388px; }
 .wx .fl-main > .fl-shell { max-height: 100%; }
 .wx-stack { display: flex; flex-direction: column; gap: 10px; }
+.wx-windowswell .wx-stack { gap: 0; } /* the fold-outs follow one another */
+.wx-windowswell .limits ul { margin-bottom: 4px; }
 .wx-top { gap: 4px; padding: 10px 16px; }
 .wx-source { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); }
 .wx-source strong { color: var(--text-1); }
@@ -80,7 +82,7 @@
 
 .wx-status { font-size: 14px; font-weight: 600; line-height: 1.4; }
 .wx-windows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.wx-window { border-top: 1px solid var(--hairline); padding: 12px 0 4px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; }
+.wx-window { border-top: 1px solid var(--hairline); padding: 12px 0 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; }
 .wx-window__head { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 12px; flex-wrap: wrap; }
 .wx-window__head h3::first-letter { text-transform: uppercase; }
 .wx-window__agree { font-size: 12.5px; color: var(--text-1); }

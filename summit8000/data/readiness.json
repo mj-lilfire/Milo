@@ -1,0 +1,117 @@
+{
+ "madeBy": "tools/build_readiness.mjs from data/peaks.json and data/routes/; do not edit",
+ "peaks": {
+  "everest": [
+   {
+    "id": "everest-south-col",
+    "name": "South Col / Southeast Ridge (Nepal)",
+    "mapped": "whole",
+    "endsKmFromSummit": 0
+   },
+   {
+    "id": "everest-north-col",
+    "name": "North Col / Northeast Ridge (Tibet)",
+    "mapped": "whole",
+    "endsKmFromSummit": 0
+   }
+  ],
+  "k2": [
+   {
+    "id": "k2-abruzzi",
+    "name": "Abruzzi Spur (Southeast Ridge)",
+    "mapped": "part",
+    "endsKmFromSummit": 2.7
+   }
+  ],
+  "kangchenjunga": [
+   {
+    "id": "kangchenjunga-sw-face",
+    "name": "Southwest (Yalung) Face (Nepal)",
+    "mapped": "none"
+   }
+  ],
+  "lhotse": [
+   {
+    "id": "lhotse-west-face",
+    "name": "West Face / Lhotse (Reiss) Couloir (Nepal)",
+    "mapped": "part",
+    "endsKmFromSummit": 1.7
+   }
+  ],
+  "makalu": [
+   {
+    "id": "makalu-nw-ridge",
+    "name": "Makalu La / Northwest Ridge (French Route) (Nepal)",
+    "mapped": "none"
+   }
+  ],
+  "cho-oyu": [
+   {
+    "id": "cho-oyu-nw-ridge",
+    "name": "Northwest Ridge / West Face (Tibet)",
+    "mapped": "none"
+   }
+  ],
+  "dhaulagiri": [
+   {
+    "id": "dhaulagiri-ne-ridge",
+    "name": "Northeast Ridge (Nepal)",
+    "mapped": "none"
+   }
+  ],
+  "manaslu": [
+   {
+    "id": "manaslu-ne-face",
+    "name": "Northeast Face (Nepal)",
+    "mapped": "whole",
+    "endsKmFromSummit": 0
+   }
+  ],
+  "nanga-parbat": [
+   {
+    "id": "nanga-parbat-kinshofer",
+    "name": "Kinshofer Route (Diamir Face)",
+    "mapped": "none"
+   }
+  ],
+  "annapurna-i": [
+   {
+    "id": "annapurna-north-face",
+    "name": "North Face (Nepal)",
+    "mapped": "part",
+    "endsKmFromSummit": 2.6
+   }
+  ],
+  "gasherbrum-i": [
+   {
+    "id": "gasherbrum-i-japanese-couloir",
+    "name": "Japanese Couloir (Northwest Face)",
+    "mapped": "part",
+    "endsKmFromSummit": 2.5
+   }
+  ],
+  "broad-peak": [
+   {
+    "id": "broad-peak-west-face",
+    "name": "West Face / West Ridge (normal route)",
+    "mapped": "part",
+    "endsKmFromSummit": 0.8
+   }
+  ],
+  "gasherbrum-ii": [
+   {
+    "id": "gasherbrum-ii-sw-ridge",
+    "name": "Southwest Ridge (normal route)",
+    "mapped": "part",
+    "endsKmFromSummit": 3.1
+   }
+  ],
+  "shishapangma": [
+   {
+    "id": "shishapangma-north",
+    "name": "North side: Northwest Face / North Ridge (Tibet)",
+    "mapped": "none"
+   }
+  ]
+ }
+}

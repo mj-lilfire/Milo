@@ -9,7 +9,7 @@ import {
 } from '../ui.js';
 import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import * as L from './live-logic.js';
-import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_KEY } from './hazards-logic.js';
+import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState } from './hazards-logic.js';
 
 const MIN_MS = 60000;
 const HOUR_MS = 3600000;
@@ -123,6 +123,8 @@ function mount(container, ctx) {
       },
     }, text)));
   const hazardNote = el('p', { class: 'live__hazard-note glass-plate', role: 'status', hidden: true });
+  // The same sentence over the map where the note itself is inside a sheet that can be lowered.
+  const hazardSay = el('p', { class: 'hazard-say glass-plate', 'aria-hidden': 'true', hidden: true });
 
   // ----- turnaround, forecast, forecaster, log -----
   const turnHead = el('div', { class: 'live-turn__head glass-well-thick' });
@@ -217,11 +219,14 @@ function mount(container, ctx) {
   const dockCol = el('div', { class: 'live__dock' });
   const sheet = createSheet({ label: 'Live panels', onHeight: () => frameMap() });
   root.append(mapHost, rail, side, dockCol, sheet.root);
-  Object.assign(m, { setWind, teamSample, rail, side, band, dockCol, sheet, tabs, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
+  Object.assign(m, { setWind, teamSample, rail, side, band, dockCol, sheet, tabs, hazardSay, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
   tabs.show('turn');
 
+  const mine = m; // releasing the context on unmount raises the same event
+  // A lost WebGL context takes the picture with it; the browser may give it back.
+  for (const type of ['webglcontextlost', 'webglcontextrestored']) mapHost.addEventListener(type, () => { if (m === mine) { m.glLost = type === 'webglcontextlost'; renderHazardLayer(m.store.get()); } }, true);
   try {
-    m.view = ctx.createTerrainView(mapHost, { terrain: st0.terrain, route, peak });
+    m.view = ctx.createTerrainView(mapHost, { terrain: st0.terrain, route, peak, sky: true });
     m.unsub.push(m.view.onPick((p) => { if (p?.type === 'marker') store.set({ selectedMemberId: p.id }); }));
   } catch (err) {
     console.warn('Live view: the terrain view could not start.', err);
@@ -231,7 +236,7 @@ function mount(container, ctx) {
   m.unsub.push(store.subscribe((st, prev) => {
     if (!m || !m.alive) return;
     if (st.route !== prev.route) return; // the shell remounts the view on a route change
-    if (st.layers !== prev.layers || st.hazardScene !== prev.hazardScene) renderLayers(st);
+    if (st.layers !== prev.layers || ['hazardScene', 'hazardRefused', 'hazardClassesShown', 'viewerPresent'].some((k) => st[k] !== prev[k])) renderLayers(st);
     if (st.now !== prev.now || st.scenario !== prev.scenario || st.selectedMemberId !== prev.selectedMemberId
       || st.weatherSeries !== prev.weatherSeries || st.thresholdKmh !== prev.thresholdKmh || st.layers !== prev.layers) schedule();
   }));
@@ -277,6 +282,7 @@ function arrange() {
     sheet.head.append(turnHead);
     sheet.body.append(rail, side, layerBar, hazardNote, band);
     if (strip) sheet.over.append(strip);
+    sheet.over.append(m.hazardSay);
   }
 }
 
@@ -333,37 +339,61 @@ function renderLayers(st) {
 }
 
 // Geometry-derived hazard cells along the route, computed the first time the layer is switched on.
+// Whenever it is on and nothing is drawn, the note opens with one of the HAZARD_SAY sentences.
 function renderHazardLayer(st) {
   const on = Boolean(st.layers?.hazards);
-  const btn = m.layerBar.querySelector('[data-layer="hazards"]');
+  const { state, text } = on ? hazardLayerState(st) : { state: { say: null }, text: '' };
+  const words = [hazardWords(state), text].filter(Boolean).join(' ');
   m.hazardNote.hidden = !on;
-  if (!on) return;
+  m.hazardSay.hidden = !state.say;
+  if (m.hazardNote.textContent !== words) m.hazardNote.textContent = words;
+  m.hazardSay.textContent = state.say ? HAZARD_SAY[state.say] : '';
+}
+
+function hazardLayerState(st) {
+  const about = `${HAZARD_NOTE} ${HAZARD_COLOUR} ${HAZARD_KEY}`;
+  const within = `within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of ${sampledWords(st)}`;
+  const cannot = 'The layer cannot see seracs, crevasses, snowpack or current conditions.';
   if (m.ctx.embed?.embedded) {
-    // The 3D host draws the cells; the shell computes and sends them and reports here.
-    const info = st.hazardScene;
-    const tail = 'It cannot see seracs, crevasses, snowpack or current conditions. Classes and limits are on the Hazards tab of the full page.';
-    m.hazardNote.textContent = info?.error ? `Hazards layer: ${info.error}`
-      : info?.counts ? `${HAZARD_NOTE} ${HAZARD_KEY} ${fmtNum(info.sent)} cells sent to the 3D host (avalanche slope band, solid, ${fmtNum(info.counts.avalanche)}; runout exposure, dashed, ${fmtNum(info.counts.runout)}) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of ${sampledWords(st)}. ${tail}`
-        : `${HAZARD_NOTE} ${HAZARD_KEY} The cells are computed and sent to the 3D host by the page that sends scene data. ${tail}`;
-    return;
+    // The 3D host draws the cells; the scene page computes and sends them and reports here.
+    const info = st.hazardScene, c = info?.counts;
+    const state = hostHazardState({ own: info, refused: st.hazardRefused, viewer: st.viewerPresent === true });
+    // A viewer that does not read the class colours the cells by level: its own words for that.
+    const basis = st.hazardClassesShown === false ? `${HAZARD_NOTE} Redder and solid outline: more serious ground, not more likely.` : about;
+    const sent = info?.sent ? `${fmtNum(info.sent)} cells sent to the 3D host${c ? ` (avalanche slope band, solid, ${fmtNum(c.avalanche)}; runout exposure, dashed, ${fmtNum(c.runout)})` : ''} ${within}.` : '';
+    return { state, text: [state.say === 'failed' ? '' : basis, state.say === 'failed' ? '' : sent, `${cannot} Classes and limits are on the Hazards tab of the full page.`].filter(Boolean).join(' ') };
   }
-  if (!st.terrain || !m.view) {
-    m.hazardNote.textContent = `Hazards layer: no terrain model for ${st.peak.name}, so no geometry-derived overlay can be drawn. Documented section hazards are on the Hazards tab.`;
-    return;
-  }
+  const elsewhere = 'Documented section hazards are on the Hazards tab.';
+  const failed = (why) => ({ state: { say: 'failed', why }, text: elsewhere });
+  if (!m.view) return failed('The terrain view could not start');
+  if (m.view.webgl === false || m.glLost) return failed('This browser cannot draw the terrain (no WebGL)');
+  if (!st.terrain) return failed(`There is no terrain model for ${st.peak.name}`);
+  if (m.hazardError) return failed(m.hazardError);
   if (!m.hazardCells) {
-    try {
-      m.hazardCells = routeHazardCells(m.core.hazard, st.terrain, m.core.routes.routeLines(m.core.routes.routePlacement(st.route, st.peak, st.terrain)));
-      m.view.setHazardCells(m.hazardCells.cells);
-    } catch (err) {
-      console.warn('Live view: hazard overlay not computed.', err);
-      m.hazardNote.textContent = `Hazards layer could not be computed (${err?.message ?? err}).`;
-      btn?.setAttribute('aria-pressed', 'false');
-      return;
-    }
+    // Worked out after a paint: it takes about a second, and until then the note says so.
+    const mine = m;
+    m.hazardTimer ??= setTimeout(() => { if (m === mine && m.alive) computeHazardCells(); }, 60);
+    return { state: { say: 'working' }, text: about };
   }
+  if (m.hazardCells.sampled === 0) return failed('No two consecutive waypoints of the route are placed on the terrain, so no ground was checked');
   const c = m.hazardCells.counts;
-  m.hazardNote.textContent = `${HAZARD_NOTE} ${HAZARD_KEY} Avalanche slope band (red, solid, ${fmtNum(c.avalanche)} cells) and runout exposure (yellow, dashed, ${fmtNum(c.runout)} cells) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of ${sampledWords(st)}. It cannot see seracs, crevasses, snowpack or current conditions. Classes, limits and documented hazards are on the Hazards tab.`;
+  return {
+    state: { say: m.hazardCells.cells.length ? null : 'none' },
+    text: `${about} Avalanche slope band (red, solid, ${fmtNum(c.avalanche)} cells) and runout exposure (yellow, dashed, ${fmtNum(c.runout)} cells) ${within}. ${cannot} Classes, limits and documented hazards are on the Hazards tab.`,
+  };
+}
+
+function computeHazardCells() {
+  const st = m.store.get();
+  try {
+    const out = routeHazardCells(m.core.hazard, st.terrain, m.core.routes.routeLines(m.core.routes.routePlacement(st.route, st.peak, st.terrain)));
+    m.view.setHazardCells(out.cells);
+    m.hazardCells = out;
+  } catch (err) {
+    console.warn('Live view: hazard overlay not computed.', err);
+    m.hazardError = `The cells could not be computed (${err?.message ?? err})`;
+  }
+  renderHazardLayer(m.store.get());
 }
 
 // What the Hazards layer is sampled along, in words.

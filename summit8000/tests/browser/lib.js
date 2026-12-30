@@ -116,6 +116,28 @@ async function hazardTable(page, tab = 'table') {
 const settle = (page, ms = 700) => page.waitForTimeout(ms);
 
 /**
+ * Waits until the camera has come to rest: its pose and the page's readouts unchanged over at
+ * least `frames` drawn frames and `ms` milliseconds. Frames are counted because a busy machine can
+ * pass any fixed time without drawing one. Returns false if it is still moving after `limit` ms.
+ */
+const cameraStill = (page, { ms = 500, frames = 12, limit = 30000 } = {}) => page.evaluate((o) => new Promise((resolve) => {
+  const read = () => {
+    const cam = document.querySelector('#view .tv')?.terrainView?.getCamera?.() ?? null;
+    return JSON.stringify([cam, [...document.querySelectorAll('#view .v3d-ro:not([data-readout="cursor"])')].map((n) => n.textContent)]);
+  };
+  const start = performance.now();
+  let last = read(), since = start, same = 0;
+  const tick = () => {
+    const now = performance.now(), next = read();
+    if (next !== last) { last = next; since = now; same = 0; } else same++;
+    if (same >= o.frames && now - since >= o.ms) resolve(true);
+    else if (now - start > o.limit) resolve(false);
+    else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}), { ms, frames, limit });
+
+/**
  * Pixels of the terrain canvas alone. Everything else on the page is hidden for the capture,
  * so labels and panels drawn over the canvas do not count. Returns the per-channel variance,
  * mean brightness and a coarse grid of colours for comparing two captures.
@@ -199,4 +221,4 @@ async function run(name, fn) {
   console.log(failed ? `\n${name}: ${failed} check(s) failed` : `\n${name}: all checks passed`);
 }
 
-export { BASE, APP, SHOTS, VIEWS, PAGE_VIEWS, ALL_VIEWS, check, open, boot, mounted, goView, selectRoute, settle, canvasPixels, gridDiff, strayValues, words, memberRow, liveTab, openWind, hazardTable, shot, run };
+export { BASE, APP, SHOTS, VIEWS, PAGE_VIEWS, ALL_VIEWS, check, open, boot, mounted, goView, selectRoute, settle, cameraStill, canvasPixels, gridDiff, strayValues, words, memberRow, liveTab, openWind, hazardTable, shot, run };

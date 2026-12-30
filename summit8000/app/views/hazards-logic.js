@@ -29,6 +29,31 @@ export function classLevel(id, value = 1) {
 export const OUTLINE_LEVELS = Object.freeze({ solid: 0.8, dashed: 0.5 });
 export const outlineFor = (level) => (level >= OUTLINE_LEVELS.solid ? 'solid' : level >= OUTLINE_LEVELS.dashed ? 'dashed' : 'dotted');
 export const HAZARD_NOTE = 'Hazard areas from slope shape only. Not an avalanche forecast.';
+export const HAZARD_COLOUR = 'Colour: type of ground. Outline: how serious, not how likely.';
+// What is said when the layer is on and there is nothing, or not yet anything, to see. Shared with
+// the Unreal viewer (S8KEmbedSubsystem.cpp): ground without colour must never read as "no hazard".
+export const HAZARD_SAY = Object.freeze({
+  failed: 'Hazard areas could not be shown. This does not mean there is no hazard.',
+  none: 'No ground here meets the slope limits. This does not mean there is no hazard.',
+  working: 'Hazard areas are not shown yet.',
+});
+
+/**
+ * Which HAZARD_SAY sentence applies inside a 3D host, and why: { say, why }, say null when the
+ * cells are at the host and nothing is known to be wrong. own: what the page or the open view knows
+ * of the set, { status, reason, sent }; without it nothing has been heard yet.
+ */
+export function hostHazardState({ own = null, refused = null, viewer = false, layerOn = true } = {}) {
+  if (own?.status === 'failed') return { say: 'failed', why: own.reason ?? '' };
+  if (refused) return { say: 'failed', why: `The 3D host refused the hazard cells: ${refused}` };
+  if (!viewer) return { say: 'working', why: 'No 3D host is connected, so nothing is drawn' };
+  if (!layerOn) return { say: 'working', why: 'The Hazards layer is switched off, so the 3D host does not draw them. Switch it on in the Live tab' };
+  if (own?.status !== 'ready') return { say: 'working', why: '' };
+  return { say: own.sent === 0 ? 'none' : null, why: '' };
+}
+/** The sentence with its reason after it. */
+export const hazardWords = ({ say, why }) => (say ? `${HAZARD_SAY[say]}${why ? ` ${why.charAt(0).toUpperCase()}${why.slice(1).replace(/\.$/, '')}.` : ''}` : '');
+
 export const HAZARD_KEY = 'Outline: solid most serious, dashed middle, dotted least.';
 
 export const FALL_LEVEL = Object.freeze({ 'not-indicated': 0, moderate: 1, high: 2, 'very-high': 3 });
@@ -229,6 +254,15 @@ export function sectionPath(placement, section) {
     if (a >= 0 && b >= 0 && a !== b) return run.points.slice(Math.min(a, b), Math.max(a, b) + 1);
   }
   return null;
+}
+
+/** The upper part of a route, for a map with no room for all of it: the placed waypoints in the top 40 % of its height, two at least. */
+export function upperRoute(placement) {
+  const pts = [...(placement?.placed ?? [])].sort((a, b) => a.altM - b.altM);
+  if (pts.length < 3) return pts;
+  const lo = pts[0].altM, hi = pts[pts.length - 1].altM;
+  const top = pts.filter((p) => p.altM >= hi - 0.4 * (hi - lo));
+  return top.length > 1 ? top : pts.slice(-2);
 }
 
 /**

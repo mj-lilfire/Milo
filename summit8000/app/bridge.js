@@ -40,13 +40,15 @@ export const PANELS = Object.freeze(['left', 'right', 'bottom', 'top']);
 const REPLACEABLE = new Set(['route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook']);
 
 export const LIMITS = Object.freeze({
-  polylinePoints: 10000, routeLines: 200, waypoints: 500, markers: 500, hazardCells: 30000, layers: 32,
+  polylinePoints: 10000, routeLines: 200, waypoints: 500, markers: 500, hazardCells: 24000, layers: 32,
   capabilities: 32, peers: 16, recentSeqs: 256, glassRects: 32, pagePx: 32768,
 });
 
 export const WAYPOINT_POSITIONS = Object.freeze(['verified', 'derived', 'unverified']);
 export const WAYPOINT_PLACEMENTS = Object.freeze(['sourced', 'derived', 'unverified']);
 export const CLOUD_LOOK_NAMES = Object.freeze(['clear', 'wisps', 'collar', 'sea', 'closed-in']);
+export const HAZARD_CLASSES = Object.freeze(['avalanche', 'runout', 'fall', 'lee']);
+export const HAZARD_STATUSES = Object.freeze(['working', 'ready', 'failed']);
 export const ROUTE_LINE_KINDS = Object.freeze(['mapped', 'derived']);
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
@@ -245,14 +247,18 @@ const PAYLOADS = {
     if (!isNum(p.cellSizeKm) || p.cellSizeKm <= 0) return INVALID;
     // Cells are rounded to 1 m horizontally, 1 m of altitude and 0.01 of level. That is finer
     // than the grid, and it bounds the text of a cell so that LIMITS.hazardCells cells always fit
-    // in one message (at most 30 characters a cell for positions within 1,000 km of the summit).
+    // in one message (at most 42 characters a cell for positions within 1,000 km of the summit).
+    // A fifth entry, added later and optional, is the class of the area.
     const cells = listOf(p.cells, LIMITS.hazardCells, (c) => (
-      Array.isArray(c) && c.length === 4 && c.every(isNum) && c[3] >= 0 && c[3] <= 1
-        ? [roundTo(c[0], 1000), roundTo(c[1], 1000), Math.round(c[2]), roundTo(c[3], 100)] : INVALID));
+      Array.isArray(c) && (c.length === 4 || (c.length === 5 && HAZARD_CLASSES.includes(c[4]))) && c.slice(0, 4).every(isNum) && c[3] >= 0 && c[3] <= 1
+        ? [roundTo(c[0], 1000), roundTo(c[1], 1000), Math.round(c[2]), roundTo(c[3], 100), ...c.slice(4)] : INVALID));
     if (cells === INVALID) return INVALID;
     const out = { cellSizeKm: p.cellSizeKm, cells };
     if (isId(p.kind)) out.kind = p.kind;
     if (typeof p.basis === 'string') out.basis = clip(p.basis, 300);
+    // Added (optional): whether the set is the answer, still being worked out, or could not be made.
+    if (HAZARD_STATUSES.includes(p.status)) out.status = p.status;
+    if (typeof p.reason === 'string' && p.reason) out.reason = clip(p.reason, 200);
     return out;
   },
   viewportRect(p) {
@@ -316,6 +322,19 @@ const PAYLOADS = {
   ping: (p) => (Number.isSafeInteger(p.id) ? { id: p.id } : {}),
   pong: (p) => (Number.isSafeInteger(p.id) ? { id: p.id } : {}),
 };
+
+// A 3D host: it says so in its hello, or it says `ready` without ever having said hello.
+const isHost = (peer) => peer.role === 'viewer' || (peer.ready && peer.role !== 'ui' && peer.role !== 'panel');
+
+/**
+ * Whether hazard cells go out with their class (the fifth entry). A viewer from before the class
+ * drops any cell that has one, so every host present has to list `hazardClass` in its hello. One
+ * message reaches all hosts, so with an older one among them all get four entries.
+ */
+export function hostsReadHazardClass(peers) {
+  return [...peers].every((p) => !isHost(p) || p.capabilities.includes('hazardClass'));
+}
+const withoutClass = (payload) => ({ ...payload, cells: payload.cells.map((c) => (c.length > 4 ? c.slice(0, 4) : c)) });
 
 /** Validates a payload for a known message type. Returns { ok, payload } and never throws. */
 export function sanitizePayload(type, payload, envelope = { seq: MAX_SEQ }) {
@@ -714,6 +733,7 @@ export function createBridge({
   let unsubscribe = null;
   let handshakeTimer = null, helloTimer = null, pingTimer = null;
   let pingId = 0;
+  let classLeftOut = false;    // the last hazardCells went out with four-entry cells
   const peers = new Map();     // source -> { role, capabilities, ready, lastSeen, recent: string[] }
   const register = new Map();  // shared key -> { value, seq, source }: last writer wins
   let previous = {};           // the shared view of the store at the last notification
@@ -760,10 +780,16 @@ export function createBridge({
     for (const p of peers.values()) { if (p.ready) ready = true; if (p.role === 'viewer') viewer = true; }
     peerReady = ready;
     if (viewer !== viewerPresent) { viewerPresent = viewer; emit('viewer', viewer); }
+    // The older host has gone: those that remain get the classes they went without.
+    if (classLeftOut && ready && viewer && latest.has('hazardCells') && hostsReadHazardClass(peers.values())) transmit('hazardCells', latest.get('hazardCells'));
   }
 
   function transmit(type, payload, useSeq) {
     if (!transport || !transportOpen) return false;
+    if (type === 'hazardCells') {
+      classLeftOut = !hostsReadHazardClass(peers.values());
+      if (classLeftOut) payload = withoutClass(payload); // the kept copy keeps its classes
+    }
     const envelope = { type, seq: useSeq ?? nextSeq(), source: id, time: now(), payload };
     let text;
     try { text = encodeMessage(envelope); } catch (err) { problem('encode-failed', String(err?.message ?? err)); return false; }

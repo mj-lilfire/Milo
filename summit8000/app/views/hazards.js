@@ -10,7 +10,7 @@ import { shiftIntoClear } from '../camera.js';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionMidpoint, sectionPose, corridorPoints, classesOf, overlayCells,
-  sectionMarks, listedProfile, profileGeometry, sectionPath, profileOverRuns, listedOnProfile, HAZARD_NOTE, HAZARD_KEY, classLevel, outlineFor,
+  sectionMarks, listedProfile, profileGeometry, sectionPath, upperRoute, profileOverRuns, listedOnProfile, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, classLevel, outlineFor,
 } from './hazards-logic.js';
 
 const CSS_ID = 'hazards-view-css';
@@ -66,7 +66,10 @@ function applyOverlay() {
   if (!s.samples) return;
   const out = overlayCells(s.samples, s.enabled, s.cellKm);
   s.counts = out.counts;
-  s.view.setHazardCells(out.cells);
+  s.anyClass = Object.values(s.enabled).some(Boolean);
+  if (!s.anyClass) setOverlay({ status: 'working', reason: 'no hazard class is switched on' });
+  else if (!out.sampled) setOverlay({ status: 'failed', reason: 'no two consecutive waypoints of the route are placed on the terrain, so no ground was checked' });
+  else setOverlay({ status: 'ready', sent: out.cells.length }, out.cells);
   for (const c of OVERLAY_CLASSES) {
     const node = s.dom.counts[c.id];
     node.textContent = s.enabled[c.id] ? `${fmtNum(out.counts[c.id])} of ${fmtNum(out.sampled)} sampled cells` : 'off';
@@ -80,6 +83,42 @@ function applyOverlay() {
         : `Filled terrain: ${fmtNum(s.filledNear)} of ${fmtNum(out.sampled)} sampled cells are in or beside a block that holds terrain filled from the 30 m model. The tints do not show which; a class there may come from a step at a filled patch that is not on the mountain. Click a cell to see whether it is marked.`)
       : (s.filledNear === 0 ? (byMask ? 'Filled terrain: every sampled cell is on measured 8 m data.' : 'Filled terrain: none of the sampled cells is in or beside a block that holds terrain filled from the 30 m model.') : '');
   }
+}
+
+// The overlay as it stands: the cells go to the view (and through it to a 3D host), and the page
+// says in words when there is nothing to see. The two lines carry the same sentence: one in the
+// side panel, one over the map where the panels are in a sheet.
+function setOverlay(own, cells = []) {
+  s.overlay = own;
+  s.view.setHazardCells(cells, own);
+  sayOverlay();
+}
+
+function overlayState() {
+  const own = s.overlay;
+  if (!s.anyClass) return { say: null }; // every class switched off by the reader: each button shows it
+  if (s.view.embedded) {
+    const st = s.store.get();
+    return hostHazardState({ own, refused: st.hazardRefused, viewer: st.viewerPresent === true, layerOn: Boolean(st.layers?.hazards) });
+  }
+  if (own?.status !== 'failed' && (s.view.webgl === false || s.glLost)) return { say: 'failed', why: 'This browser cannot draw the terrain (no WebGL)' };
+  return hostHazardState({ own, viewer: true });
+}
+
+function sayOverlay() {
+  if (!s?.view) return;
+  const state = overlayState();
+  for (const [node, words] of [[s.dom.say, hazardWords(state)], [s.dom.sayOver, state.say ? HAZARD_SAY[state.say] : '']]) {
+    node.hidden = !words;
+    if (node.textContent !== words) node.textContent = words;
+  }
+}
+
+function overlayFailed(err) {
+  console.warn('Hazard overlay could not be computed.', err);
+  for (const c of OVERLAY_CLASSES) s.dom.counts[c.id].textContent = 'not computed';
+  s.samples = null; // the class buttons have nothing to switch
+  setOverlay({ status: 'failed', reason: `the cells could not be computed (${err?.message ?? err})` });
 }
 
 // ---------- side panel ----------
@@ -109,6 +148,9 @@ function buildSidePanel() {
 
   const well = el('div', { class: 'glass-well-thick hz-well' },
     el('div', { class: 'hz-kindhead' }, el('h2', { class: 'ptitle' }, 'Terrain'), el('span', { class: 'fine' }, 'does not change daily')));
+  s.dom.say = el('p', { class: 'hz-say', role: 'status', hidden: true });
+  s.dom.sayOver = el('p', { class: 'hazard-say glass-plate', 'aria-hidden': 'true', hidden: true });
+  well.append(s.dom.say);
   s.dom.classes = null;
   if (terrain) {
     const fs = el('fieldset', { class: 'hz-classes' }, el('legend', { class: 'sr' }, 'Overlay classes, geometry-derived'));
@@ -132,7 +174,7 @@ function buildSidePanel() {
     }
     s.dom.classes = fs;
     how.region.append(key, el('p', {},
-      `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of ${s.core.routes.sampledLineText(s.placement) ?? 'the route (no two consecutive waypoints are placed, so nothing is sampled)'}${s.placement.hasGaps ? '; nothing is sampled next to a waypoint that is not placed' : ''}. A cell shows one class: where several apply, the first one switched on in this list. The table gives every class separately. The outline marks a more serious type of ground. It does not mean a slide is more likely.`));
+      `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of ${s.core.routes.sampledLineText(s.placement) ?? 'the route (no two consecutive waypoints are placed, so nothing is sampled)'}${s.placement.hasGaps ? '; nothing is sampled next to a waypoint that is not placed' : ''}. A cell shows one class: where several apply, the first one switched on in this list. The table gives every class separately. ${HAZARD_COLOUR}`));
     if (terrain.gapFill) {
       s.dom.filledNote = el('p', { class: 'hz-filled-note', role: 'note' }, '');
       how.region.append(s.dom.filledNote);
@@ -170,7 +212,7 @@ function buildSidePanel() {
     wind,
     terrain?.loadNote ? el('p', { class: 'hz-terrain-note', role: 'status' }, terrain.loadNote) : '',
     terrain ? outlineKey() : '',
-    el('p', { class: 'fine hz-basis', role: 'note' }, el('strong', {}, HAZARD_NOTE), ` Cannot see ${H.LIMITS.cannotSee.map((c) => c.feature).join(', ')}.`),
+    el('p', { class: 'fine hz-basis', role: 'note' }, el('strong', {}, HAZARD_NOTE), ` ${HAZARD_COLOUR} Cannot see ${H.LIMITS.cannotSee.map((c) => c.feature).join(', ')}.`),
     how.button, how.region);
 
   const conditions = el('div', { class: 'glass-well-thick hz-well hz-conditions' },
@@ -192,8 +234,10 @@ function buildSidePanel() {
 
 function onWindChanged() {
   if (!s || !s.terrain) return;
-  computeDerived();
-  applyOverlay();
+  try {
+    computeDerived();
+    applyOverlay();
+  } catch (err) { overlayFailed(err); }
   renderTable();
   s.view.setWind?.({ fromDeg: s.windFromDeg, label: 'Lee-loading input: wind' });
   if (s.inspected) inspect(s.inspected);
@@ -646,6 +690,20 @@ function setTable(open) {
     s.dom.closeBtn.focus({ preventScroll: true });
   }
   frameMap();
+  focusMap();
+}
+
+// With the table open on a desk the map is a narrow gap: the whole route would be small in it and
+// the picture so far out that the terrain model ends in view. It shows the chosen section, or
+// the upper part of the route, and the whole route again when the table closes.
+function focusMap() {
+  if (!s?.view?.setFocus) return;
+  const narrow = s.tableOpen && layout() === 'desk';
+  if (!narrow && !s.focused) return;
+  s.focused = narrow;
+  const sec = s.route.sections.find((q) => q.id === s.selectedId);
+  if (narrow) s.view.setFocus((sec && sectionPath(s.placement, sec)) || upperRoute(s.placement));
+  else { s.view.setFocus(null); if (sec) poseSection(sec); }
 }
 
 // The same nodes in every layout: floating shells on a desk, wells inside one sheet on a phone,
@@ -667,6 +725,7 @@ function arrange() {
     sheet.head.append(dom.conditions);
     sheet.body.append(dom.inspectWrap, right, dom.side);
     if (strip) sheet.over.append(strip);
+    sheet.over.append(dom.sayOver);
   }
   dom.brief.hidden = s.tableOpen && layout() !== 'phone';
 }
@@ -697,6 +756,18 @@ function sectionMarkers() {
   }).filter(Boolean);
 }
 
+// Aimed at the middle of what the panels leave clear, not of the whole window.
+function poseSection(sec) {
+  const path = sectionPath(s.placement, sec);
+  const pose = path ? sectionPose(path, sec) : null;
+  if (pose) {
+    const box = s.dom.map.getBoundingClientRect();
+    const insets = s.view.routeInView?.()?.insets ?? null;
+    s.view.setCamera(shiftIntoClear(pose, { insets, aspect: box.width / Math.max(1, box.height) }));
+  }
+  return pose;
+}
+
 function selectSection(id, { focus = null } = {}) {
   const idx = s.route.sections.findIndex((sec) => sec.id === id);
   if (idx < 0) return;
@@ -707,14 +778,8 @@ function selectSection(id, { focus = null } = {}) {
   if (focus) (focus === 'list' ? s.dom.listButtons : s.dom.rowButtons).get(id)?.focus({ preventScroll: true });
   else (s.tableOpen ? s.dom.rowButtons : s.dom.listButtons).get(id)?.scrollIntoView({ block: 'nearest' });
   s.view.setMarkers(sectionMarkers());
-  const path = sectionPath(s.placement, sec);
-  const pose = path ? sectionPose(path, sec) : null;
-  if (pose) {
-    // Aimed at the middle of what the panels leave clear, not of the whole window.
-    const box = s.dom.map.getBoundingClientRect();
-    const insets = s.view.routeInView?.()?.insets ?? null;
-    s.view.setCamera(shiftIntoClear(pose, { insets, aspect: box.width / Math.max(1, box.height) }));
-  }
+  const pose = s.focused ? sectionPath(s.placement, sec) : poseSection(sec);
+  if (s.focused && pose) focusMap();
   s.profileDirty = true;
   drawProfile();
   s.dom.status.textContent = pose
@@ -743,7 +808,7 @@ export default {
     if (!st.route || !st.peak) throw new Error('no route is loaded');
     const core = ctx.core;
     s = {
-      core, route: st.route, peak: st.peak, terrain: st.terrain ?? null,
+      core, store: ctx.store, anyClass: true, overlay: null, glLost: false, route: st.route, peak: st.peak, terrain: st.terrain ?? null,
       poly: core.routes.routePolylineKm(st.route, st.peak),
       // Which waypoints are placed on this terrain, and the line figures are measured on.
       placement: core.routes.routePlacement(st.route, st.peak, st.terrain ?? null),
@@ -773,6 +838,9 @@ export default {
     // leaves the shared layer settings alone.
     s.view.setLayers({ ...st.layers, route: true, camps: true, tracks: true, hazards: true, wind: false });
     s.view.setMarkers(sectionMarkers());
+    for (const type of ['webglcontextlost', 'webglcontextrestored']) s.dom.map.addEventListener(type, () => { if (s === mine) { s.glLost = type === 'webglcontextlost'; sayOverlay(); } }, true);
+    setOverlay(s.terrain ? { status: 'working' } : { status: 'failed', reason: `there is no terrain model for ${s.peak.name}` });
+    s.offStore = ctx.store.subscribe((now, prev) => { if (s === mine && ['viewerPresent', 'hazardRefused', 'layers'].some((k) => now[k] !== prev[k])) sayOverlay(); });
     s.offPick = s.view.onPick(onPick);
     s.strip = creditStrip(s.view.embedded ? null : s.dom.map.querySelector('.tv__caption'), s.terrain,
       { hostNote: s.view.embedded ? 'Terrain is drawn by the 3D host. This page sends it the route and the hazard cells.' : null });
@@ -790,14 +858,9 @@ export default {
       // The first runout grid takes about a second; let the page paint before starting it. On
       // a finer grid the averaging and the runout trace run in a step of their own, so the
       // work is two shorter blocks with a paint between them instead of one long one.
-      const fail = (err) => {
-        console.warn('Hazard overlay could not be computed.', err);
-        for (const c of OVERLAY_CLASSES) mine.dom.counts[c.id].textContent = 'not computed';
-        mine.dom.status.textContent = `The terrain overlay could not be computed: ${err?.message ?? err}`;
-      };
       s.timers.push(setTimeout(() => {
         if (s !== mine) return;
-        try { mine.core.hazard.computeRunout(mine.terrain); } catch (err) { fail(err); return; }
+        try { mine.core.hazard.computeRunout(mine.terrain); } catch (err) { overlayFailed(err); return; }
         s.timers.push(setTimeout(() => {
           if (s !== mine) return;
           try {
@@ -807,7 +870,7 @@ export default {
             renderProfileFacts();
             s.profileDirty = true;
             drawProfile();
-          } catch (err) { fail(err); }
+          } catch (err) { overlayFailed(err); }
         }, 30));
       }, 60));
     }
@@ -820,6 +883,7 @@ export default {
     clearTimeout(old.windTimer);
     old.ro?.disconnect();
     old.offLayout?.();
+    old.offStore?.();
     try { old.offPick?.(); } catch { /* view already gone */ }
     old.view?.dispose();
     old.root?.remove();

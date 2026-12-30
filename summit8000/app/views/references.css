@@ -1,0 +1,77 @@
+/* References page. It uses the History view's sheet (history.css) for the panels, tabs, filters and
+   groups; here is only what that view has no use for. Every word is in a thick well. */
+
+.refs h2:focus { outline: none; }
+.rf-sidehead { padding: 12px 0 4px; }
+.refs .hs-tabs [data-seg="credits"] { display: none; }
+html:not([data-layout="desk"]) .refs .hs-tabs [data-seg="credits"] { display: inline-flex; }
+
+html[data-layout="phone"] .refs .hs-tabs [data-seg="gaps"] { display: inline-flex; }
+
+/* ---------- credits ---------- */
+
+.rf-creditgroup { padding-top: 12px; }
+.rf-creditgroup > h3 { font-family: var(--font-text); font-size: 13px; font-weight: 500; color: var(--text-2); padding-bottom: 8px; border-bottom: 1px solid var(--hairline-strong); }
+.rf-credit { padding: 14px 0 2px; }
+.rf-credit + .rf-credit { border-top: 1px solid var(--hairline); }
+.rf-credit__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.refs .rf-credit h4 { font-size: 15px; }
+.rf-tag { font-size: 12.5px; }
+.rf-credit__line { margin: 7px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--hairline-strong); font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; max-width: 78ch; }
+.rf-credit__licence { font-size: 13px; line-height: 1.5; color: var(--text-2); padding-top: 7px; max-width: 74ch; }
+.rf-credit__licence strong { color: var(--text-1); font-weight: 600; }
+.rf-credit__check { padding-top: 7px; }
+.rf-more { padding-bottom: 10px; }
+.rf-more .hs-note { padding-top: 4px; }
+.refs .hs-src__link { color: var(--text-1); }
+
+/* ---------- the list ---------- */
+
+.rf-selects { grid-template-columns: repeat(4, minmax(0, 1fr)); flex-basis: 520px; }
+.rf-countrow { flex-wrap: wrap; padding: 10px 0 6px; gap: 6px 16px; }
+.rf-countbtns { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.rf-peakbtn { font-weight: 600; }
+.rf-list > .hs-group, .rf-gaplist > .hs-group { margin-top: 22px; content-visibility: visible; }
+.rf-list > .hs-note + .hs-group { margin-top: 10px; }
+.rf-grouphead .eyebrow { padding-bottom: 3px; }
+.rf-grouphead h3 { font-size: 16px; line-height: 1.35; justify-content: space-between; }
+.rf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 18px; align-items: start; padding: 5px 0 11px; content-visibility: auto; contain-intrinsic-size: auto 82px; }
+.rf-row + .rf-row { border-top: 1px solid var(--hairline); }
+.rf-row > .hs-status { margin-top: 5px; }
+.rf-row__link { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 44px; padding: 3px 0; border-radius: 6px; text-decoration: none; }
+.rf-row__label { font-size: 14.5px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+a.rf-row__link .rf-row__label { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.38); text-underline-offset: 3px; }
+a.rf-row__link:hover .rf-row__label { text-decoration-color: currentColor; }
+.rf-row--hidden .rf-row__label { font-weight: 400; color: var(--text-2); }
+.rf-row__site { font-size: 13px; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; }
+.rf-row__url::before { content: "\00b7"; padding: 0 7px; }
+.rf-row__uses { grid-column: 1 / -1; font-size: 13px; line-height: 1.45; color: var(--text-2); max-width: 92ch; }
+.rf-all { margin: 6px 0 4px; }
+
+/* ---------- reuse, checks ---------- */
+
+.rf-reuse { margin: 12px 0 0; }
+.rf-reuse > div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 2px 20px; padding: 14px 0; border-top: 1px solid var(--hairline); }
+.rf-reuse dt { font-size: 15px; font-weight: 600; line-height: 1.45; } .rf-reuse dd { margin: 0; }
+.rf-reuse__who { font-size: 14px; font-weight: 600; line-height: 1.5; }
+.rf-tally { margin: 2px 0 0; max-width: 780px; }
+.rf-tally > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 9px 0; font-size: 14px; line-height: 1.45; }
+.rf-tally > div + div { border-top: 1px solid var(--hairline); }
+.rf-tally dt .hs-note { display: block; }
+.rf-tally dd { margin: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1360px) { html[data-layout="desk"] .rf-selects { flex-basis: 100%; } }
+html[data-layout="phone"] .rf-selects > :last-child { grid-column: auto; }
+html[data-layout="phone"] .rf-selects { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html[data-layout="phone"] .rf-reuse > div { grid-template-columns: minmax(0, 1fr); }
+html[data-layout="side"] .rf-selects { flex-basis: 100%; }
+/* One line of the address; the link opens the whole of it. */
+html[data-layout="phone"] .rf-row { grid-template-columns: minmax(0, 1fr); }
+html[data-layout="phone"] .rf-row > .hs-status { grid-row: 3; justify-self: start; margin: 5px 0 2px; }
+html[data-layout="phone"] .rf-row > .hs-status:not(.hs-status--attempted) { margin-bottom: 0; }
+html[data-layout="phone"] .rf-row__link { min-width: 0; }
+html[data-layout="phone"] .rf-row__url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-layout="phone"] .rf-row__url::before { content: none; }
+html[data-layout="phone"] .rf-countbtns { margin-left: 0; }
+
+@media (forced-colors: active) { .rf-row__link { border: 1px solid transparent; } }

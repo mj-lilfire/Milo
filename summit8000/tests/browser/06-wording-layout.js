@@ -217,7 +217,7 @@ run('wording and layout', async (browser) => {
     await p.click('#where-btn');
     check('peak and route selectors are one tap away at phone width', await p.locator('#peak-select').isVisible() && await p.locator('#route-select').isVisible());
     await p.keyboard.press('Escape');
-    check('the tab bar shows four views and More, whole inside the phone screen; More holds the other two', tabBoxes.map((b) => b.view).join() === 'live,hazards,weather,replay,more' && tabBoxes.every((b) => b.left >= 0 && b.right <= 390) && await p.locator('#tabs a').count() === 6, JSON.stringify(tabBoxes));
+    check('the tab bar shows four views and More, whole inside the phone screen; More holds the globe and the other three and References', tabBoxes.map((b) => b.view).join() === 'live,hazards,weather,replay,more' && tabBoxes.every((b) => b.left >= 0 && b.right <= 390) && await p.locator('#tabs a').count() === 9, JSON.stringify(tabBoxes));
     for (const view of PAGE_VIEWS) {
       await goView(p, view);
       await p.waitForSelector(view === 'plan' ? '#view .plan' : '#view .rp-entry');

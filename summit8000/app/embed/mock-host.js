@@ -19,10 +19,12 @@ const STATE_KEYS = ['peakId', 'routeId', 'now', 'selectedMemberId', 'layers', 'c
  *   relay(text, fromWidget)   hub duty: pass a page's message on, unchanged, to the other pages
  *   onEvent({ dir: 'in'|'out'|'note', text, message })  for the log
  *   onChange(model)           something the placeholder draws has changed
- *   capabilities              what the host says it can do
+ *   capabilities              what the host says it can do. Without 'hazardClass' it acts as a viewer
+ *                             from before the class: a cell with a fifth entry is dropped
+ *   refuseHazards             answer every hazardCells message with an `error`, and keep none
  */
-export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'cloudLook'];
-export function createMockHost({ capabilities = MOCK_CAPABILITIES, send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
+export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass', 'cloudLook'];
+export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards = false, send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
   let seq = 0;
   // Names that arrive in messages (sources, state keys) are data. They are only ever used as Map
   // keys or checked against a fixed list, never as property names on an ordinary object: a source
@@ -94,7 +96,17 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, send, relay =
         }
         break;
       }
-      case 'route': case 'markers': case 'hazardCells': case 'viewportRect': case 'glassRects': case 'cloudLook':
+      case 'hazardCells': {
+        if (refuseHazards) {
+          model.hazardCells = null;
+          post('error', { code: 'invalid-payload', message: 'hazardCells refused by the mock host' });
+          break;
+        }
+        const cells = Array.isArray(payload.cells) ? payload.cells : [];
+        model.hazardCells = { ...payload, cells: capabilities.includes('hazardClass') ? cells : cells.filter((c) => Array.isArray(c) && c.length === 4), received: cells.length };
+        break;
+      }
+      case 'route': case 'markers': case 'viewportRect': case 'glassRects': case 'cloudLook':
         model[m.type] = payload;
         break;
       default:
@@ -169,13 +181,25 @@ function boot(doc, win) {
   }
 
   // ?blur=0: a host that knows where the glass is but cannot blur behind it. ?cloud=0: no cloud control.
+  // ?hazardClass=0: a host from before the class of a hazard cell. ?refuse=hazardCells: one that refuses them.
+  const without = [params.get('blur') === '0' && 'glassBlur', params.get('hazardClass') === '0' && 'hazardClass', params.get('cloud') === '0' && 'cloudLook'];
   const host = createMockHost({
-    capabilities: MOCK_CAPABILITIES.filter((c) => !(c === 'glassBlur' && params.get('blur') === '0') && !(c === 'cloudLook' && params.get('cloud') === '0')),
+    capabilities: MOCK_CAPABILITIES.filter((c) => !without.includes(c)),
+    refuseHazards: params.get('refuse') === 'hazardCells',
     send: (text) => deliver(text),
     relay: (text, from) => { if (transport === 'ue') deliver(text, from); },
     onEvent: (e) => log(e.dir, e.text),
     onChange: draw,
   });
+
+  // What a host has to say about the layer: ground without colour must not read as "no hazard".
+  function hazardLine(model) {
+    const h = model.hazardCells;
+    if (!model.state.layers?.hazards) return 'off';
+    if (!h || h.status === 'failed' || (!h.status && !h.cells.length) || (h.received > 0 && !h.cells.length)) return `Hazard areas could not be shown. This does not mean there is no hazard.${h?.reason ? ` (${h.reason})` : ''}`;
+    if (h.status === 'working') return 'Hazard areas are not shown yet.';
+    return h.cells.length ? `${h.cells.length} cells${h.cells.every((c) => c.length > 4) ? ' with their class' : ', no class'}` : 'No ground here meets the slope limits. This does not mean there is no hazard.';
+  }
 
   function draw(model) {
     const peers = [...model.peers].map(([id, p]) => `${id} (${p.role ?? '?'}${p.ready ? ', ready' : ''})`);
@@ -198,7 +222,8 @@ function boot(doc, win) {
       `layers ${s.layers ? Object.keys(s.layers).filter((k) => s.layers[k]).join(' ') || 'none' : '-'}`,
       `camera ${s.camera ? JSON.stringify(s.camera) : '-'}`,
       `sun ${s.sun ? `${s.sun.azimuthDeg} / ${s.sun.elevationDeg}` : '-'}`,
-      `route points ${model.route?.polyline?.length ?? '-'}  markers ${model.markers?.markers?.length ?? '-'}  hazard cells ${model.hazardCells?.cells?.length ?? '-'}`,
+      `route points ${model.route?.polyline?.length ?? '-'}  markers ${model.markers?.markers?.length ?? '-'}`,
+      `hazards: ${hazardLine(model)}`,
       layout === 'overlay'
         ? 'The page lies over this box; use "Send pick" to send a pick.'
         : 'Click here to send a pick (the box is treated as a 32 km map, north up).',

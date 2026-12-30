@@ -30,7 +30,9 @@ html[data-layout="phone"], html[data-layout="side"] { --edge: 8px; --top: 72px; 
 .topbar__status { justify-self: end; }
 .topbar .glass-bar { min-width: 0; }
 .topbar__well { display: flex; align-items: center; height: 44px; min-width: 0; padding: 0 8px 0 20px; }
-.topbar__brand { font-family: var(--font-head); font-weight: 700; font-size: 15px; letter-spacing: 0.11em; white-space: nowrap; padding-right: 14px; border-right: 1px solid var(--hairline-strong); line-height: 22px; }
+.topbar__brand { font-family: var(--font-head); font-weight: 700; font-size: 15px; letter-spacing: 0.11em; white-space: nowrap; padding-right: 14px; border-right: 1px solid var(--hairline-strong); line-height: 22px; display: flex; align-items: center; gap: 9px; color: var(--text-1); text-decoration: none; }
+a.topbar__brand[href] { height: 44px; line-height: 44px; border-right: 0; border-radius: var(--r-pill); }
+a.topbar__brand[href]:hover { text-decoration: underline; text-underline-offset: 4px; }
 .topbar__wherebtn, .topbar__morebtn, .topbar__morereader { display: none; }
 
 .topbar__select { display: flex; margin: 0; min-width: 0; }
@@ -45,10 +47,12 @@ html[data-layout="phone"], html[data-layout="side"] { --edge: 8px; --top: 72px; 
 .pick select option { color: var(--text-1); background: var(--glass-solid); }
 
 .topbar__tabwell { display: flex; height: 44px; }
+.topbar__tab { min-width: var(--hit); }
 .topbar__tab .icon { display: none; }
 .topbar__tab:hover { color: #fff; }
 .topbar__tab:not([aria-current="page"]):hover { background: var(--fill); }
 .topbar__more { display: contents; }
+html:not([data-layout="phone"]) .topbar__more [data-view="peaks"] { display: none; } /* the brand leads there */
 
 .topbar__status .topbar__well { gap: 14px; padding-right: 0; white-space: nowrap; }
 .topbar__time { display: flex; flex-direction: column; justify-content: center; line-height: 1.25; min-width: 0; padding-left: 14px; border-left: 1px solid var(--hairline-strong); }
@@ -60,6 +64,14 @@ html[data-layout="phone"], html[data-layout="side"] { --edge: 8px; --top: 72px; 
 .topbar.is-far .topbar__clock { font-size: 12px; }
 .topbar__readerbtn { width: 44px; height: 44px; padding: 0; margin-left: -8px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: var(--r-pill); color: var(--text-1); }
 .topbar__readerbtn:hover { background: var(--fill); }
+#refs-link + .topbar__readerbtn { margin-left: -14px; }
+.topbar__readerbtn[aria-current="page"] { background: var(--selected); color: var(--selected-ink); }
+.topbar__tab--more { display: none; } /* in More on a phone; never a pill in the bar */
+html[data-embed="panel"] #refs-link, html[data-embed="panel"] .credits__all, html[data-embed="panel"] .strip__all { display: none; } /* a docked panel shows its own part only */
+.pop__refs { display: none; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--text-1); }
+@media (max-width: 1119px) and (min-width: 761px) { html:not([data-embed="panel"]) #refs-link { display: none; } html:not([data-embed="panel"]) .pop__refs { display: flex; } #refs-link + .topbar__readerbtn { margin-left: -8px; } }
+.strip__all { margin: -8px 0 4px; }
+.credits__all a, .strip__panel .strip__all a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .topbar .chip { height: 24px; background: var(--glass-solid); }
 .chip--on { color: var(--text-1); border-color: var(--hairline-strong); }
 .topbar__host { grid-column: 1 / -1; justify-self: center; margin: 8px 0 0; padding: 6px 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -157,6 +169,8 @@ html[data-layout="phone"] .immersive .tv-wp__text, html[data-layout="side"] .imm
 .immersive .tv__btn:hover { background: var(--fill); }
 .immersive .tv__btn + .tv__btn, .immersive .tv__compass + .tv__btn { box-shadow: 0 -1px 0 var(--hairline); }
 html[data-layout="phone"] .immersive .tv__compass, html[data-layout="phone"][data-sheet="full"] .immersive .tv__hud { display: none; }
+/* Under a raised sheet the map is covered: a label must not show in the gap beside it. */
+html[data-layout="phone"][data-sheet="full"] .immersive .tv__labels, html[data-layout="phone"][data-sheet="full"] .immersive .globe__labels { visibility: hidden; }
 html[data-layout="phone"] .immersive .tv__compass + .tv__btn { box-shadow: none; }
 .immersive .tv__needle { font-size: 12px; }
 .immersive .tv__needle::before { border-bottom-color: var(--text-1); }
@@ -200,8 +214,10 @@ html[data-layout="phone"] .sheet, html[data-layout="side"] .sheet { display: fle
 .sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; border-radius: var(--r-small); scrollbar-width: none; }
 .sheet__body::-webkit-scrollbar { display: none; }
 .sheet__body > * { flex: none; }
-.sheet__over { position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: 8px; display: flex; justify-content: flex-start; pointer-events: none; }
+.sheet__over { position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; pointer-events: none; }
 .sheet__over > * { pointer-events: auto; }
+/* The hazard layer is on and nothing is drawn: said over the map while its note is inside the sheet. */
+.hazard-say { margin: 0; padding: 6px 10px; font-size: 12.5px; line-height: 1.4; max-width: 340px; align-self: flex-end; }
 
 html[data-layout="phone"] .sheet { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(80px + var(--safe-b)); }
 html[data-layout="phone"] .sheet[data-height="half"] { height: 44vh; }
@@ -274,7 +290,9 @@ html[data-layout="phone"]:not([data-immersive="true"]) body { padding-bottom: ca
 
 html[data-layout="side"] .topbar { padding: 12px; gap: 0 8px; }
 html[data-layout="side"][data-immersive="true"] .topbar { padding: calc(12px + var(--safe-t)) calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l)); }
-@media (max-width: 1400px) {
+/* Room for the References link: the word is still read out, and it is in the title. */
+@media (max-width: 1500px) { .topbar__timeword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 1500px) { /* seven tabs: below this the names of peak and route would be cut */
   .topbar__tabs .glass-tab { padding: 0 13px; }
   .topbar__brand { font-size: 13px; letter-spacing: 0.08em; padding-right: 10px; }
   .topbar__well { padding-left: 16px; }
