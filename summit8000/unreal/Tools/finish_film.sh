@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Finish a film plate: sky mattes from depth, title/route/credits overlay (summit8000/films/overlay.py), music, MP4s.
 # Usage: Tools/finish_film.sh <plate name> <plan json> <output name>    Output: Renders/movies/<output>_clean.mp4 and _titled.mp4
+# S8K_FILMS: another folder of film plans, from Tools/films_copy.sh; blank = ../films.
 cd "$(dirname "$0")/.." || exit 2
 U=$(pwd -W 2>/dev/null || pwd); P=$U/Renders/films/$1; M=Generated/music/summit8000_theme.wav
 CAM=$(ls "$P"/*_camera.json | head -1); STEM=$(basename "$CAM" _camera.json); N=$(ls "$P"/$STEM.*.png | wc -l); D=$(python -c "print($N/24)")
 # Lhotse is filmed in the Everest level but its plan has a map of its own: put the camera back on that map before drawing the route.
-PEAK=$(cd ../films && python -c "import json,sys;print(json.load(open(sys.argv[1],encoding='utf-8'))['peak'])" "$2") || exit 1
+PEAK=$(cd "${S8K_FILMS:-../films}" && python -c "import json,sys;print(json.load(open(sys.argv[1],encoding='utf-8'))['peak'])" "$2") || exit 1
 if [ "$PEAK" = lhotse ]; then python Tools/scene_camera.py "$CAM" lhotse everest "$P/plan_map.json" --back || exit 1; CAM=$P/plan_map.json; fi
 MAT=""
 if [ -f "$P/depth/depth.json" ]; then
@@ -29,7 +30,7 @@ PY
 fi
 mkdir -p "$P/titled" Renders/movies; rm -f "$P"/titled/*.png; K=12; STEP=$(( (N + K - 1) / K ))
 for k in $(seq 0 $((K-1))); do a=$((k*STEP)); b=$((a+STEP)); [ $b -gt $N ] && b=$N; [ $a -ge $N ] && continue
-  ( cd ../films && python overlay.py --camera "$CAM" --plan "$2" --plates "$P/$STEM.*.png" $( [ -n "$MAT" ] && printf '%s ' --mattes ) ${MAT:+"$P/matte/*.png"} --out "$P/titled/part$k" --frames $a:$b >"$P/titled/log$k.txt" 2>&1 ) & done; wait
+  ( cd "${S8K_FILMS:-../films}" && python overlay.py --camera "$CAM" --plan "$2" --plates "$P/$STEM.*.png" $( [ -n "$MAT" ] && printf '%s ' --mattes ) ${MAT:+"$P/matte/*.png"} --out "$P/titled/part$k" --frames $a:$b >"$P/titled/log$k.txt" 2>&1 ) & done; wait
 mv "$P"/titled/part*/*.png "$P/titled/" 2>/dev/null; rmdir "$P"/titled/part* 2>/dev/null
 echo "titled frames: $(ls "$P"/titled/*.png | wc -l) of $N; matte: ${MAT:+yes}"
 enc() { ffmpeg -y -loglevel error -framerate 24 -start_number $3 -i "$1" -i "$M" -c:v libx264 -crf ${4:-17} -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k -af "afade=t=in:d=2,afade=t=out:st=$(python -c "print(max($D-3,0))"):d=3" -t $D -movflags +faststart "$2" && echo "wrote $2"; }
