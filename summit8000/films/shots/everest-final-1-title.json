@@ -1,0 +1,70 @@
+{
+ "id": "everest-final-1-title",
+ "peak": "everest",
+ "route": "everest-south-col",
+ "summit": [
+  27.988059,
+  86.925127
+ ],
+ "summit_m": 8839,
+ "fps": 24,
+ "seconds": 9,
+ "title_until": 8,
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 239.8,
+   "height": 5.5
+  },
+  {
+   "t": 24,
+   "azimuth": 239.8,
+   "height": 5.5
+  }
+ ],
+ "cloud": "Thin valley cloud only, top about 5,000 m. Light haze. Keep the Western Cwm clear from 10 s.",
+ "film_starts_at": 0,
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 267.5,
+   "km": 17.0,
+   "alt": 6950,
+   "look": [
+    0,
+    0.31,
+    8325
+   ],
+   "look_9x16": [
+    0,
+    0.33,
+    7760
+   ],
+   "hfov": {
+    "16x9": 23.4,
+    "9x16": 14.8
+   }
+  },
+  {
+   "t": 9,
+   "bearing": 267.5,
+   "km": 16.8,
+   "alt": 7000,
+   "look": [
+    0,
+    0.31,
+    8325
+   ],
+   "look_9x16": [
+    0,
+    0.33,
+    7760
+   ],
+   "hfov": {
+    "16x9": 23.4,
+    "9x16": 14.8
+   }
+  }
+ ],
+ "nearest_rock_km": 8
+}

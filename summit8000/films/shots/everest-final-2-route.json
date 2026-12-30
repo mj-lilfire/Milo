@@ -1,0 +1,90 @@
+{
+ "id": "everest-final-2-route",
+ "peak": "everest",
+ "route": "everest-south-col",
+ "summit": [
+  27.988059,
+  86.925127
+ ],
+ "summit_m": 8839,
+ "fps": 24,
+ "seconds": 43,
+ "title_until": 0,
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 142.1,
+   "height": 27.8
+  },
+  {
+   "t": 43,
+   "azimuth": 156.1,
+   "height": 34.6
+  }
+ ],
+ "film_starts_at": 9,
+ "cloud": "Clear on the route. Thin cloud in the valleys west of base camp only.",
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 269,
+   "km": 17.0,
+   "alt": 10900,
+   "look": [
+    -2.3,
+    0,
+    6950
+   ],
+   "look_9x16": [
+    -2.5,
+    0,
+    7500
+   ],
+   "hfov": {
+    "16x9": 39,
+    "9x16": 24.5
+   }
+  },
+  {
+   "t": 18,
+   "bearing": 264,
+   "km": 16.6,
+   "alt": 11000,
+   "look": [
+    -1.9,
+    -0.2,
+    7150
+   ],
+   "look_9x16": [
+    -2.1,
+    -0.2,
+    7560
+   ],
+   "hfov": {
+    "16x9": 37,
+    "9x16": 24
+   }
+  },
+  {
+   "t": 43,
+   "bearing": 256,
+   "km": 16.0,
+   "alt": 11000,
+   "look": [
+    -1.2,
+    -0.5,
+    7550
+   ],
+   "look_9x16": [
+    -1.4,
+    -0.5,
+    7750
+   ],
+   "hfov": {
+    "16x9": 32,
+    "9x16": 22
+   }
+  }
+ ],
+ "nearest_rock_km": 8
+}

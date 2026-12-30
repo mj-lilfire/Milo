@@ -1,6 +1,6 @@
 """Quick look from any camera, drawn from the height and satellite files on the CPU (no Unreal).
 Usage: python preview_view.py <peak> <out.jpg> <sunAz> <sunEl> <cam> [<cam> ...]
-cam = x,y,heightAboveGround,hfovDeg,targetX,targetY,targetAlt[,label]   (km east, km north, m, degrees, km, km, m)"""
+cam = x,y,heightAboveGround (or @altitude),hfovDeg,targetX,targetY,targetAlt[,label]   (km east, km north, m, degrees, km, km, m)"""
 import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -28,8 +28,8 @@ for d in np.geomspace(80, 14000, 40):
 sh = np.kron(s, np.ones((8, 8), bool))[:N, :N]
 W, HT = 640, 360; tiles = []
 for cam in sys.argv[5:]:
-    p = cam.split(","); x0, y0, ag, fov, tx, ty, tz = map(float, p[:7]); x0 *= 1e3; y0 *= 1e3; tx *= 1e3; ty *= 1e3
-    z0 = float(bil(np.array([x0]), np.array([y0]))[0]) + ag
+    p = cam.split(","); absz = p[2].startswith("@"); p[2] = p[2].lstrip("@"); x0, y0, ag, fov, tx, ty, tz = map(float, p[:7]); x0 *= 1e3; y0 *= 1e3; tx *= 1e3; ty *= 1e3
+    z0 = float(bil(np.array([x0]), np.array([y0]))[0]) * (not absz) + ag
     f = np.array([tx - x0, ty - y0, tz - z0]); f /= np.linalg.norm(f); r = np.cross(f, [0, 0, 1]); r /= np.linalg.norm(r); u = np.cross(r, f)
     t = math.tan(math.radians(fov / 2)); px, py = np.meshgrid((np.arange(W) + .5) / W * 2 - 1, (1 - (np.arange(HT) + .5) / HT * 2) * HT / W)
     D = f[:, None, None] + r[:, None, None] * px * t + u[:, None, None] * py * t

@@ -1,0 +1,108 @@
+{
+ "id": "k2-first",
+ "peak": "k2",
+ "route": "k2-abruzzi",
+ "summit": [
+  35.881372,
+  76.513134
+ ],
+ "summit_m": 8607,
+ "fps": 24,
+ "seconds": 28,
+ "title_until": 8.0,
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 81.2,
+   "height": 24
+  },
+  {
+   "t": 28,
+   "azimuth": 81.2,
+   "height": 24
+  }
+ ],
+ "cloud": "Bank top 6,600 m from 0 to 9 s, drifting slowly. It sinks and thins from 9 s and must be below 5,100 m by 15 s, before the line starts. Nothing in front of the letters or above the summit.",
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 176,
+   "km": 12.6,
+   "alt": 7250,
+   "look": [
+    -0.1,
+    0,
+    8105
+   ],
+   "hfov": {
+    "16x9": 31,
+    "9x16": 20.5
+   },
+   "look_9x16": [
+    -0.07,
+    0,
+    7620
+   ]
+  },
+  {
+   "t": 8.5,
+   "bearing": 175.5,
+   "km": 12.4,
+   "alt": 7300,
+   "look": [
+    -0.1,
+    0,
+    8105
+   ],
+   "hfov": {
+    "16x9": 31,
+    "9x16": 20.5
+   },
+   "look_9x16": [
+    -0.07,
+    0,
+    7620
+   ]
+  },
+  {
+   "t": 19,
+   "bearing": 168,
+   "km": 12.0,
+   "alt": 8250,
+   "look": [
+    0.55,
+    -1.7,
+    6480
+   ],
+   "hfov": {
+    "16x9": 49,
+    "9x16": 31
+   },
+   "look_9x16": [
+    0.85,
+    -1.7,
+    6450
+   ]
+  },
+  {
+   "t": 28,
+   "bearing": 166,
+   "km": 11.8,
+   "alt": 8350,
+   "look": [
+    0.6,
+    -1.75,
+    6460
+   ],
+   "hfov": {
+    "16x9": 48,
+    "9x16": 30
+   },
+   "look_9x16": [
+    0.9,
+    -1.75,
+    6430
+   ]
+  }
+ ]
+}

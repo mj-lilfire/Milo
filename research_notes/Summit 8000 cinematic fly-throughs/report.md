@@ -164,7 +164,9 @@ Third version, after the owner twice asked for much better lettering and after t
 
 These come from a small custom renderer using the project's 8 m Everest heights. They show design and light. They are **not** Unreal renders; their snow, rock detail and cloud are invented.
 
-**Recommendation, shared by the creative director:** A for horizontal films, C for vertical ones. The vertical C has wider letter spacing. The peak now sits clear of the R in both.
+**The owner picked out C (Tall) in the vertical Everest picture, as I read their message, and asked for much better quality.** Tall is now used in both shapes. The vertical C has wider letter spacing. The peak now sits clear of the R in both.
+
+Improved picture: `title-tall-v2-9x16.jpg`. Further quality now comes from real Unreal frames, not from the preview renderer.
 
 **K2, the second film:** `k2-title-A-wide-16x9.jpg`, `k2-title-C-tall-9x16.jpg`, and a route layout, `k2-route-16x9.jpg`.
 
@@ -369,6 +371,10 @@ Never show a generated climber or tent at a real accident site, in a named team'
 ## 9. Pipeline and pilot plan
 
 **Pipeline:** Unreal plate (Movie Render Queue, EXR) → overlay script for route and labels → Resolve for grade, height line, music and credits → two exports.
+
+**Current plan (30 December, after the owner's decision to finish the fly-through first and then try AI finishing):** K2 first (28 s), then Everest (24 s, later 80 s). Camera files, titles and route plans are in `summit8000/films/`, storyboards in `mockups/storyboard-first-films-*.jpg`, stories in `stories.md`. This replaces the timings in Films A and B below, which are kept for their notes.
+
+**AI finishing** (for example with Higgsfield, or open models from Hugging Face run on the PC): the AI works on clean frames only. Then `check_ridges.py` rejects any clip in which the skyline or main ridges moved, a person watches it for invented detail, and the title, route and credits go on last. Such a film needs the AI label on YouTube and Instagram and an on-screen note.
 
 ### Film A: vertical, 30 seconds
 

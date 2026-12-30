@@ -72,7 +72,7 @@ float yb = smoothstep(8170.0,8240.0,bedZ+ybN) * smoothstep(8620.0,8560.0,bedZ+yb
 float3 yellow = lerp(float3(0.20,0.150,0.085), float3(0.33,0.26,0.15), strata);
 yellow = lerp(yellow, float3(0.07,0.06,0.05), smoothstep(0.62,0.72,thin)*0.7);
 yellow = lerp(yellow, dot(yellow, float3(0.33,0.34,0.33)).xxx, 0.30);
-rock = lerp(rock, yellow, yb * 0.85);
+rock = lerp(rock, yellow, yb * lerp(0.25, 0.75, smoothstep(0.34, 0.62, nMid + 0.25*(nLarge-0.47))));
 // Qomolangma Formation (above about 8,600 m): mid-grey thin-bedded limestone
 float3 lime = lerp(float3(0.11,0.11,0.115), float3(0.24,0.235,0.23), thin);
 rock = lerp(rock, lime, smoothstep(8560.0,8630.0,bedZ+ybN));
@@ -106,6 +106,13 @@ debris = lerp(debris, float3(0.36,0.42,0.45), smoothstep(0.66,0.78,nFine) * smoo
 rock = lerp(rock, debris, gl * 0.95 * smoothstep(0.45,0.72,slope));
 rock *= lerp(0.55, 1.0, cav) * lerp(0.62, 1.08, smoothstep(0.25,0.62,cavF));
 rock *= satTint;
+{ // Glacier rubble and moraine on gentle ground is pale grey stone; the satellite tint alone leaves it brown and flat.
+  float moraine = smoothstep(0.78, 0.92, slope) * saturate(gl * 1.5) ;
+  float stones = S8K::vnoise(pm/1.7) * 0.5 + S8K::vnoise(pm/6.3) * 0.5;
+  float g = dot(rock, float3(0.33,0.34,0.33));
+  rock = lerp(rock, float3(g*1.02, g, g*0.98) * lerp(0.95, 1.75, stones), moraine * 0.8);
+  rock *= lerp(1.0, 0.86, smoothstep(0.75, 0.50, slope));              // steep rock a little darker, so snow and ribs stand out
+}
 // Snow: baked mask with a broken, noisy edge; thin dusting on rock near the edge
 // Jet-stream westerlies strip west and north-west facing ground above about 7,500 m
 float strip = smoothstep(7300.0,8000.0,alt) * saturate(0.25 - 1.4*N.x - 0.5*N.y) * smoothstep(0.90,0.60,slope);
@@ -127,11 +134,33 @@ float ledge = smoothstep(0.76, 0.92, slope) * 0.22;                  // under ab
 // The satellite decides where snow is. The terrain may only move the snow edge by about 20 m either way
 // (0.085 of the +/-120 m distance field): it can break a 10 m pixel edge along gullies, ribs and ledges, but it
 // cannot put snow where the scene shows none or strip a snowfield the scene shows.
-float edgeShift = clamp(0.25*(0.30*brk + 0.22*gully - 0.20*rib - 0.72*cliff
+float edgeShift = clamp(0.25*(0.90*brk + 0.22*gully - 0.20*rib - 0.72*cliff
            + ledge - 0.14*sunny - 0.30*strip), -0.085, 0.085);
+// ILLUSTRATIVE, not data: ribs and gullies finer than the 8 m terrain and the 10 m satellite pixel.
+// Sharp-crested ribs run down the fall line at three widths, bent so they wander and join like real drainage.
+float steepR = smoothstep(0.84, 0.64, slope);                        // from about 33 to 50 degrees
+#define S8K_RDG(u,v,k) (1.0 - abs(2.0*S8K::vnoise(float3((u) + 0.9*S8K::vnoise(float3((u)*0.45,(v)*0.9,(k)+9.0)), (v), (k))) - 1.0))
+#define S8K_RIBH(q,w) (aw.x*S8K_RDG((q).y/(w), (q).z/((w)*5.0), 1.0) + aw.y*S8K_RDG((q).x/(w), (q).z/((w)*5.0), 2.0))
+#define S8K_RIBS(q) (9.0*S8K_RIBH(q,58.0) + 4.0*S8K_RIBH(q,23.0) + 1.6*S8K_RIBH(q,9.0))
+float ribH = S8K_RIBS(pm);                                           // metres of relief, 0 to about 14
+float ribN = ribH / 14.6;
+float3 ribG = float3(0,0,0);
+if (steepR > 0.01)
+{
+  float e = 1.5;
+  ribG = float3(S8K_RIBS(pm+float3(e,0,0))-ribH, S8K_RIBS(pm+float3(0,e,0))-ribH, S8K_RIBS(pm+float3(0,0,e))-ribH) / e;
+  ribG -= dot(ribG,N)*N;
+}
 float edge = 0.5 + (snowSD - 0.5) + edgeShift;
+// Thin ribs stand clear of the snow on steep faces, more of them near the mapped edge, few far inside a snowfield;
+// narrow gullies hold snow within about 40 m outside the mapped edge. Both are below what the satellite resolves.
+float inside = saturate((snowSD - 0.5) / 0.32), outside = saturate((0.5 - snowSD) / 0.16);
+float bareRib = steepR * smoothstep(lerp(0.60, 0.80, inside), lerp(0.66, 0.85, inside), ribN + 0.10*(nTiny-0.47) + 0.16*(nLarge-0.47));
+float snowGul = steepR * (1.0 - outside) * step(snowSD, 0.5) * smoothstep(0.40, 0.33, ribN + 0.10*(nTiny-0.47)) * smoothstep(S8K_SNOWLINE - 200.0, S8K_SNOWLINE + 300.0, alt);
 float snow = smoothstep(0.485, 0.515, edge);
-float dust = smoothstep(0.30, 0.47, edge) * 0.22 * (1.0 - snow) * lerp(0.4, 1.0, smoothstep(0.35,0.75,nTiny*1.9));
+snow = max(snow * (1.0 - bareRib), snowGul);
+float dust = smoothstep(0.43, 0.487, edge) * 0.20 * (1.0 - snow) * lerp(0.4, 1.0, smoothstep(0.35,0.75,nTiny*1.9));
+rock *= lerp(1.0, lerp(0.62, 1.12, ribN), steepR);
 float ice = snow * smoothstep(0.56, 0.42, slope) * smoothstep(0.50, 0.72, nMid*1.9-0.4) * 0.35;
 // West-facing ice walls between 6,700 and 7,800 m (the Lhotse Face) show hard blue ice
 ice = max(ice, float(S8K_EVEREST) * snow * smoothstep(6600.0,6900.0,alt) * smoothstep(7900.0,7600.0,alt) * saturate(-1.6*N.x) * smoothstep(0.86,0.72,slope) * smoothstep(0.30,0.60,nMid) * 0.8);
@@ -170,6 +199,7 @@ float3 sg;
   sg = float3(S8K_HS(pm+float3(e,0,0))-h0, S8K_HS(pm+float3(0,e,0))-h0, S8K_HS(pm+float3(0,0,e))-h0) / e;
   sg -= dot(sg,N)*N;
 }
+N = normalize(N - steepR * lerp(0.85, 0.55, snow) * ribG);                 // illustrative rib relief, lighting only
 WorldN = normalize(N - snow * 1.0 * sg);
 float3 Nsnow = WorldN;
 #if S8K_MEGASCANS

@@ -31,20 +31,25 @@ float gather = 1.0 - smoothstep(reach * 0.45, reach * 1.15, dist + (wx - 0.5) * 
 float where = lerp(1.0, gather, saturate(Collar));
 if (where < 0.01) return 0.0;
 
-float s1 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(3100.0, 3100.0, 2300.0), 0).r;
-float s2 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(1150.0, 1150.0, 900.0) + 0.31, 0).r;
-float shape = s1 * 0.68 + s2 * 0.32;
+float s1 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(5200.0, 3900.0, 2100.0), 0).r;
+float s2 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(2100.0, 1500.0, 620.0) + 0.31, 0).r;
+float shape = s1 * 0.76 + s2 * 0.24;                           // long layered folds more than round billows
 
 // Soft base; the top height varies from place to place so the bank billows instead of ending at a flat lid
 float topH = lerp(0.50, 1.0, saturate(wx * 0.9 + (s1 - 0.5) * 0.9 + 0.15 * amt));
-float profile = smoothstep(0.0, 0.22, n) * (1.0 - smoothstep(topH * 0.62, topH, n));
+float botH = 0.42 * saturate(1.25 - wx * 0.8 - s2 * 0.9);          // the underside wanders too, so it is not a ruled line
+// Gathered cloud leans on the mountain: its top falls away with distance, so from a low viewpoint the near side of
+// the bank does not climb over the summit. Full height at the summit, about 70% at 3 km, 40% at 5 km.
+topH *= lerp(1.0, lerp(1.0, 0.25, smoothstep(0.0, 7000.0, dist)), saturate(Collar));
+botH = min(botH, topH * 0.45);
+float profile = smoothstep(botH, botH + 0.26, n) * (1.0 - smoothstep(topH * 0.62, topH, n));
 
 float cover = amt * where * lerp(0.75, 1.15, wx);
 float body = saturate((shape * lerp(0.55, 1.0, profile) + cover - 1.0) / max(cover, 0.05)) * profile;
 float e = Texture3DSampleLevel(Erosion, ErosionSampler, p / 610.0, 0).r;
-float ragged = 0.55 * (1.0 - smoothstep(0.0, 0.55, body));     // thin cloud is torn, thick cloud stays smooth
+float ragged = 0.72 * (1.0 - smoothstep(0.0, 0.75, body));     // thin cloud is torn, thick cloud stays smooth
 body = saturate((body - e * ragged) / (1.0 - ragged + 1e-3));
-return Density * smoothstep(0.0, 0.45, body);
+return Density * body * body * (3.0 - 2.0 * body);             // thin edges stay see-through
 """
 
 
@@ -67,7 +72,7 @@ def build_material(log):
     cu.set_editor_property("code", HLSL)
     cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
     scalars = (("Coverage", "Cloud_GlobalCoverage", 0.0), ("Collar", "Collar", 0.0), ("CollarRadiusM", "CollarRadiusM", 7000.0),
-               ("SummitXM", "SummitXM", 0.0), ("SummitYM", "SummitYM", 0.0), ("Density", "Density", 0.022), ("DriftMps", "DriftMps", 4.0))
+               ("SummitXM", "SummitXM", 0.0), ("SummitYM", "SummitYM", 0.0), ("Density", "Density", 0.016), ("DriftMps", "DriftMps", 4.0))
     names = ["WorldPos", "NormAlt", "T", "Shape", "Erosion"] + [s[0] for s in scalars]
     ins = []
     for nm in names:

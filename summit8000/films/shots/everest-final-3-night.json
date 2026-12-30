@@ -1,0 +1,70 @@
+{
+ "id": "everest-final-3-night",
+ "peak": "everest",
+ "route": "everest-south-col",
+ "summit": [
+  27.988059,
+  86.925127
+ ],
+ "summit_m": 8839,
+ "fps": 24,
+ "seconds": 9,
+ "title_until": 0,
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 110,
+   "height": -14
+  },
+  {
+   "t": 9,
+   "azimuth": 110,
+   "height": -13
+  }
+ ],
+ "film_starts_at": 52,
+ "cloud": "None on the upper mountain. Stars. Head torches along the mapped line above Camp 4 only.",
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 238,
+   "km": 13.5,
+   "alt": 9500,
+   "look": [
+    0.2,
+    -0.85,
+    8330
+   ],
+   "hfov": {
+    "16x9": 14.7,
+    "9x16": 9.8
+   },
+   "look_9x16": [
+    0.15,
+    -0.42,
+    8420
+   ]
+  },
+  {
+   "t": 9,
+   "bearing": 241,
+   "km": 13.5,
+   "alt": 9500,
+   "look": [
+    0.2,
+    -0.7,
+    8400
+   ],
+   "hfov": {
+    "16x9": 14.1,
+    "9x16": 9.5
+   },
+   "look_9x16": [
+    0.15,
+    -0.42,
+    8420
+   ]
+  }
+ ],
+ "nearest_rock_km": 8
+}

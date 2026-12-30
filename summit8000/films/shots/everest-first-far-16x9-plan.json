@@ -1,0 +1,39 @@
+{
+ "peak": "everest",
+ "title": {
+  "text": "EVEREST",
+  "start": 1.0,
+  "end": 7.5,
+  "reveal": 2.5,
+  "width": 0.48,
+  "foot": 0.408,
+  "light": "sunset"
+ },
+ "route": {
+  "id": "everest-south-col",
+  "start": 11,
+  "end": 23.8,
+  "draw_seconds": 8.5
+ },
+ "captions": [
+  {
+   "kind": "height",
+   "text": "8,849 METRES",
+   "start": 2.6,
+   "end": 7.0,
+   "y": "auto"
+  },
+  {
+   "kind": "note",
+   "start": 11.5,
+   "end": 20.5,
+   "text": "Route: OpenStreetMap contributors. Approximate. Not for navigation."
+  },
+  {
+   "kind": "credit",
+   "start": 20.9,
+   "end": 24,
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. 3D visualisation."
+  }
+ ]
+}

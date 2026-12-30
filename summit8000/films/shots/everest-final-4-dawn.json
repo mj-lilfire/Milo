@@ -1,0 +1,90 @@
+{
+ "id": "everest-final-4-dawn",
+ "peak": "everest",
+ "route": "everest-south-col",
+ "summit": [
+  27.988059,
+  86.925127
+ ],
+ "summit_m": 8839,
+ "fps": 24,
+ "seconds": 19,
+ "title_until": 0,
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 118.5,
+   "height": 2.8
+  },
+  {
+   "t": 19,
+   "azimuth": 121.2,
+   "height": 6.8
+  }
+ ],
+ "film_starts_at": 61,
+ "cloud": "Low cloud sea in the far valleys. Plume to the east.",
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 241,
+   "km": 13.5,
+   "alt": 9700,
+   "look": [
+    0.1,
+    -0.5,
+    8350
+   ],
+   "hfov": {
+    "16x9": 17.7,
+    "9x16": 12.2
+   },
+   "look_9x16": [
+    0.1,
+    -0.5,
+    8420
+   ]
+  },
+  {
+   "t": 8,
+   "bearing": 248,
+   "km": 14.2,
+   "alt": 10100,
+   "look": [
+    -0.6,
+    -0.5,
+    7900
+   ],
+   "hfov": {
+    "16x9": 25.5,
+    "9x16": 17
+   },
+   "look_9x16": [
+    -0.6,
+    -0.5,
+    8200
+   ]
+  },
+  {
+   "t": 19,
+   "bearing": 257,
+   "km": 16.5,
+   "alt": 10900,
+   "look": [
+    -1.8,
+    -0.2,
+    6950
+   ],
+   "hfov": {
+    "16x9": 38,
+    "9x16": 25
+   },
+   "look_9x16": [
+    -1.8,
+    -0.2,
+    7660
+   ]
+  }
+ ],
+ "nearest_rock_km": 8
+}
