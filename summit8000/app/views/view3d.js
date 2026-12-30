@@ -350,12 +350,13 @@ function mount(host, ctx) {
   const unverifiedNote = [
     placement.mapped ? ` Route line mapped in OpenStreetMap (${core.routes.OSM_CREDIT}).` : ` ${core.routes.NO_MAPPED_LINE}; only its placed waypoints are drawn.`,
     !placement.mapped && placement.usesOsm ? ` Some waypoint positions are from OpenStreetMap (${core.routes.OSM_CREDIT}).` : '',
-    ` Waypoint positions: ${[pc.sourced && `${pc.sourced} sourced`, pc.derived && `${pc.derived} derived`, pc.unverifiedDrawn && `${pc.unverifiedDrawn} unverified (dashed ring)`, pc.notPlaced && `${pc.notPlaced} not placed`].filter(Boolean).join(', ')}. ${core.routes.SOURCED_MEANS}`,
+    ` Waypoint positions: ${[pc.sourced && `${pc.sourced} sourced`, pc.derived && `${pc.derived} derived`, pc.unverifiedDrawn && `${pc.unverifiedDrawn} unverified (dashed ring)`, pc.notPlaced && `${pc.notPlaced} not placed`].filter(Boolean).join(', ')}.`,
     summitWp?.terrainLow ? ` The summit is ${summitWp.terrainLow}.` : '',
     pc.notPlaced ? ` ${pc.notPlaced} of ${pc.total} waypoints are not placed on the terrain: \u201cStand here\u201d and line of sight are offered from placed waypoints only, and the list below says why each of the others is left out.` : '',
   ].join('');
   const limitItems = [
     captionSummary,
+    core.routes.SOURCED_MEANS,
     ...captionItems,
     terrain ? core.terrain.FLAGS.find((f) => f.startsWith('lineOfSight')) ?? null : null,
     terrain ? `A line of sight is drawn between surface points on the ${words.grid} model. Rock steps, cornices and anything smaller than the grid are not in it, and a line from a waypoint is only as good as that waypoint\u2019s position (the waypoint list gives the source of each).${terrain.gapFill ? ` A result is called blocked or not blocked only when it clears \u00b1${core.terrain.losAllowance(terrain).settleM} m, even where every sample on the line is measured: the finer grid\u2019s summit check is one point and settles nothing elsewhere. Where the line crosses filled terrain, the result says so.` : ''}` : null,
@@ -371,7 +372,7 @@ function mount(host, ctx) {
     el('div', { class: 'v3d__note' },
       el('p', {}, previewNote, unverifiedNote),
       terrain?.loadNote && el('p', { class: 'v3d__terrain-note', role: 'status' }, terrain.loadNote),
-      summitHeightNote(peak, terrain, summit) && el('p', { class: 'v3d__summit-height' }, summitHeightNote(peak, terrain, summit)),
+      summitHeightNote(peak, terrain) && el('p', { class: 'v3d__summit-height' }, summitHeightNote(peak, terrain)),
       waypointStatusList(placement, { statusLine: core.routes.waypointStatusLine, notes: core.routes.placementNotes(placement).slice(1) }),
       limitsDetails('Limits of this view', [...new Set(limitItems)])));
 
