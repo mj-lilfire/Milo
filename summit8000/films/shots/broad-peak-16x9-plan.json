@@ -42,11 +42,11 @@
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
-   "text": "Dashed: approximate, not mapped. Least certain near the summit. Height is the published one. Not for navigation.",
+   "text": "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Least certain near the summit. Not for navigation.",
    "y": 0.9288,
    "size": 22,
    "with_line": true,
-   "x": 0.6056
+   "x": 0.6186
   },
   {
    "kind": "credit",

@@ -44,11 +44,11 @@
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
-   "text": "Dashed: approximate, not mapped. Least certain above the glacier. Not for navigation.",
-   "y": 0.7777,
+   "text": "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Least certain above the glacier. Not for navigation.",
+   "y": 0.1087,
    "size": 22,
    "with_line": true,
-   "x": 0.6069
+   "x": 0.5
   },
   {
    "kind": "faint",

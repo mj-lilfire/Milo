@@ -42,8 +42,8 @@
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
-   "text": "Dashed: approximate, not mapped.\nLeast certain near the summit.\nNot for navigation.",
-   "y": 0.3204,
+   "text": "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nLeast certain near the summit.\nNot for navigation.",
+   "y": 0.3013,
    "size": 28,
    "with_line": true,
    "x": 0.5
