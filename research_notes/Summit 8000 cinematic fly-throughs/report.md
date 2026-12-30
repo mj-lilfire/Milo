@@ -164,6 +164,10 @@ Third version, after the owner twice asked for much better lettering and after t
 
 These come from a small custom renderer using the project's 8 m Everest heights. They show design and light. They are **not** Unreal renders; their snow, rock detail and cloud are invented.
 
+**Recommendation, shared by the creative director:** A for horizontal films, C for vertical ones. The vertical C has wider letter spacing. The peak now sits clear of the R in both.
+
+**K2, the second film:** `k2-title-A-wide-16x9.jpg`, `k2-title-C-tall-9x16.jpg`, and a route layout, `k2-route-16x9.jpg`.
+
 **What makes it work: light, not effects**
 
 - **Sunset.** From the west, the last sun is on the summit while the valley is in blue shade. The letters take the same light: warm at the top, cooler and thinner at the feet.
@@ -172,6 +176,18 @@ These come from a small custom renderer using the project's 8 m Everest heights.
 - The name is slightly dimmer than sunlit snow, so the mountain stays the brightest thing in frame.
 - Width: 54 to 62% of a horizontal frame, about 80% of a vertical one, with open sky above.
 - The height sits in the dark valley, in Archivo Expanded.
+
+**The light, so Unreal can repeat it**
+
+| | Sun direction (0 = north) | Sun height | Stands for | Title camera |
+|---|---|---|---|---|
+| Everest | 239.8° | 5.5° | About 16:33 Nepal time, 21 December | 11.8 km west and 0.75 km south of the summit, 6,900 m |
+| K2 | 71.0° | 9.0° | About 05:45 Pakistan time, 20 July | 11.2 km, bearing 130°, 7,400 m |
+
+- Dates and times are calculated from the sun's position, to within a few minutes.
+- The first sunset stills used 233°, a direction the sun never has at that height there. Options B and C 16:9 still show it; the difference is small.
+- The edge between lit summit and shaded valley is partly my choice: about 6,950 m on Everest and 5,400 m on K2, on top of shadows cast by the terrain. In Unreal, let real shadows decide.
+- On Everest, winter light goes with a March snow map. Say so if a date is ever shown.
 
 **Movement and timing (designed, not yet animated)**
 
@@ -221,7 +237,7 @@ The height should always be an overlay, so it stays sharp.
 | Manaslu NE Face | Reaches the summit, 58 points | BC, C1, C3, C4; C2 derived | Full route, C2 marked derived. Built summit is 126 m low, so avoid close summit shots |
 | Broad Peak | Stops 388 m from the summit, 10 points | BC only; 4 derived | Line to where it ends |
 | Lhotse | Shared with Everest to C3 | BC to C3 | To C3 only |
-| K2 Abruzzi | Base camp to C1 only | C1, C2; BC and C3 do not match the terrain | Lower section, or no route |
+| K2 Abruzzi | Base camp to C1 only; its position is marked as estimated | C1, C2; BC and C3 do not match the terrain | To C1, with an on-screen note that nothing above is mapped. Camera 12.5 km south at 8,000 m sees all of it and the skyline |
 | Gasherbrum I and II | Glacier approach only | None sourced | No route |
 | Annapurna I | Lower part; its identity is an inference | BC only | No route |
 | Nanga Parbat, Makalu, Dhaulagiri | None | BC only | No route |
@@ -251,7 +267,7 @@ I tested line of sight from 360 degrees around Everest at several distances and 
 
 ### How to build it
 
-The project's current labels do not turn to face a moving camera [P]. Do not fix that for films. Instead render a clean plate, and have a script project the route and camps through the camera for each frame, test visibility against the terrain, and draw the graphics as a transparent layer. Text stays sharp, both formats work, and wording can change without a re-render.
+The project's current labels do not turn to face a moving camera [P], so films use a separate script instead: `summit8000/films/overlay.py`. It takes clean frames plus a camera position for each frame, and draws the line, labels, captions and credits. It applies the honesty rules above by itself. Tested on preview frames; not yet on an Unreal frame.
 
 ---
 
@@ -391,7 +407,7 @@ At 200 mm the terrain is magnified as if closer, so the last two close shots may
 7. Head torches along the line.
 8. Low-resolution preview of both films for the owner **before** the overnight render.
 
-The overlay script can be written in a cloud session, since it needs only route files, terrain and camera data.
+The overlay script is written: `summit8000/films/`. It needs a camera export from the PC session in the format its README describes.
 
 ### Costs
 
