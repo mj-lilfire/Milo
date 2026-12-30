@@ -76,6 +76,12 @@ def test_summit_dot_is_on_the_terrain_top():
         t = o.Terrain(peak); _, _, c = o.route(r, t); s = next(q for q in c if q["id"] == "summit"); g = np.linspace(-.3, .3, 61); X, Y = np.meshgrid(s["p"][0] + g, s["p"][1] + g)
         assert t.at(X, Y).max() - s["p"][2] < .003 and s["alt"] in (8611, 8848.86)
 
+def test_every_credit_is_honest():
+    import glob, json
+    for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json"):
+        c = " ".join(k["text"].replace("\n", " ") for k in json.load(open(f, encoding="utf-8"))["captions"] if k["kind"] == "credit")
+        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):
