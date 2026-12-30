@@ -1,5 +1,48 @@
 # Unreal notes (local PC session)
 
+## Handover state, 2026-12-30 late morning - read this first
+
+Owner is away and wants the work finished today. Four other sessions are involved: the web tool
+("8000m climbing simulation game"), the combined-app code ("Summit 8000: Unreal embed integration"),
+film research (done; report in `research_notes/Summit 8000 cinematic fly-throughs/report.md`) and a
+creative director ("Summit 8000 creative director", writes `summit8000/direction/`). This session
+is the only one that can run Unreal. One editor job at a time.
+
+Built and seen in a render:
+- All thirteen levels, round five stills (`Renders/v101` to `v114`; copies in `Renders/review/`).
+- Illustrative Khumbu icefall mesh (`Tools/ice_features.py`, `Scripts/build_ice.py`; `S8K_ICE=1`).
+  First render `Renders/v115/EV030_icefall.png`. Reads too white; crevasses need depth and blue.
+- First Everest fly-through, `Renders/movies/Everest_fly.mp4` (24 s, 1080p, 16 samples, preview).
+- Combined app (`Combined.bat`, code in `Source/Summit8000/Embed/`, by the integration session):
+  compiled and ran; window captured: top and right web panels, "3D HOST CONNECTED", team markers.
+
+Written, compiled or run, but NOT confirmed by eye:
+- Fly pawn keys R (route), T (labels), H (help card) and `AS8KHud`: compiled, never hand-flown.
+- Route overlay from mapped OpenStreetMap lines (`Tools/route_mesh.py`, one route per build,
+  `S8K_ROUTE_ID`): meshes generated for all peaks; no render yet with the new line.
+- Route-facing film ending (`s8k_views.route_view`): no successful render yet.
+- `r.EyeAdaptation.CachedLightingPreExposure=10` and the 4 GB ray tracing geometry pool: set, not
+  yet seen to clear the on-screen warnings.
+- Original score `Tools/make_music.py`: generated; nobody has listened to it.
+
+Traps found today:
+- A viewer window (Fly.bat or Combined.bat) open on a level stops editor scripts saving that level
+  ("save failed"), and any viewer window blocks a C++ build. Close them first.
+- The editor sometimes finishes a script and never exits; `build_peak.sh` and `fly_peak.sh` now stop
+  it 120 s after the result file appears.
+- HLSL in a Custom node: `line` is a reserved word; it broke the route material silently and the
+  path tracer drew the default grey material.
+- Do not edit `Tools/build_peak.sh` while a batch is running it.
+- `cmd /c Combined.bat` from Git Bash fails; use PowerShell `Start-Process`.
+
+Queue: K2 film (running) -> pull, rebuild, run the embed self-test (`Combined.bat Everest right+top
+selftest`, send every `LogS8KEmbed` line to the integration session) -> check Fly.bat -> Everest
+film again with the mapped South Col line -> higher-quality film pass (film report suggests the
+NFOR temporal denoiser with about 64 temporal samples; untested) -> films for the other peaks.
+
+Blocked: Khumbu lidar (Dryad holds new accounts for up to three weeks); Manaslu summit (six extra
+NASA strips downloaded to `Generated/hma_strips/`, none covers the top); Dhaulagiri (no 8 m data).
+
 ## All fourteen peaks built, 2026-12-30 (early morning) - read this first
 
 Thirteen levels exist (Lhotse is inside the Everest level, by the owner's decision). Each was built
