@@ -104,7 +104,7 @@ def test_credits_are_readable():
     import glob, json, re
     lum = lambda v: float(np.dot(np.where(v / 255 <= .04045, v / 255 / 12.92, ((v / 255 + .055) / 1.055) ** 2.4), [.2126, .7152, .0722]))
     for f in sorted(glob.glob("shots/*first*-plan.json") + [f for f in glob.glob("shots/*-plan.json") if "first" not in f]):
-        p = json.load(open(f, encoding="utf-8")); s = json.load(open(re.sub(r"(-clear-sky)?-plan|-16x9|-9x16", "", f))); k = next(q for q in p["captions"] if q["kind"] == "credit")
+        p = json.load(open(f, encoding="utf-8")); s = json.load(open(re.sub(r"(-clear-sky|-without-dashes)?-plan|-16x9|-9x16", "", f))); k = next(q for q in p["captions"] if q["kind"] == "credit")
         up = min(k["end"] - .5, s["seconds"]) - (k["start"] + .5); assert up >= 2.5 - 1e-6, (f, up)
         c = cam([-12, 0, 7], [0, 0, 8.5]); c["width"], c["height"] = (1080, 1920) if "9x16" in f else (1920, 1080); v = o.Overlay(c, dict(peak=p["peak"], captions=[dict(k, start=-9, end=99)])); a = np.asarray(v.frame(0), float); b = [int(q) for q in v.boxes["credit"]]
         r = a[b[1] + 4:b[3] - 4, b[0] + 8:b[2] - 8]; over = r[..., :3] * r[..., 3:] / 255 + 255 * (1 - r[..., 3:] / 255); y = over.mean(-1); back, text = np.median(over.reshape(-1, 3), 0), over.reshape(-1, 3)[y.argmax()]
@@ -278,6 +278,17 @@ def test_shared_stretch_stops_before_the_bend():
     t = o.Terrain("lhotse"); p, _, c = o.route("lhotse-west-face", t); P = p[-1][0]; E = np.concatenate([q for q, _ in o.route("everest-south-col", t)[0]]); assert max(np.hypot(*(E[:, :2] - v[:2]).T).min() for v in P[-40:]) < .02
     bend = np.array([float(v) for v in t.local(27.9671996, 86.9236243)]); gap = np.hypot(*(P[-1][:2] - bend)); assert .008 < gap < .04, gap
     a = o.approximate("lhotse-west-face", t, 0)[0]; assert np.hypot(*(a[0][0][0][:2] - P[-1][:2])) < .03
+
+def test_plan_without_dashes_is_the_same_film():
+    """the spare plan leaves out the dashed part and the words about it, and nothing else"""
+    import json
+    for sh in ("16x9", "9x16"):
+        a, b = (json.load(open(f"shots/annapurna-{sh}{x}-plan.json", encoding="utf-8")) for x in ("", "-without-dashes")); assert a["route"].pop("approximate") and "approximate" not in b["route"]
+        for p in (a, b):
+            for c in p["captions"]:
+                if p is b: assert "ashed" not in c.get("text", ""), sh
+                [c.pop(k, None) for k in ("text", "x", "y")]
+        assert a == b, sh
 
 if __name__ == "__main__":
     n = 0

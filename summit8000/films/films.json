@@ -1549,7 +1549,11 @@
   "title_plume": true,
   "plume_toward": 95,
   "least_lead": 0.015,
-  "why_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame in the first second only, before the title has faded in; it is still the highest point"
+  "why_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame in the first second only, before the title has faded in; it is still the highest point",
+  "note_without_dashes": [
+   "Solid: from OpenStreetMap, matched by us. Upper route not shown: position not certain. Not for navigation.",
+   "Solid: OpenStreetMap, our match.\nUpper route not shown:\nposition not certain.\nNot for navigation."
+  ]
  },
  "everest-north-col": {
   "peak": "everest",

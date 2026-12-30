@@ -71,6 +71,13 @@ def make(i):
                 for z_ in w:
                     if (z_["kind"], z_["text"]) == (c["kind"], c["text"]): c.update({k_: z_[k_] for k_ in ("x", "y")})
         json.dump(pl, open(os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+        if q.get("note_without_dashes"):                              # the same film with its dashed part left out: use this plan file instead, nothing else changes
+            pw = json.loads(json.dumps(pl)); pw["route"].pop("approximate", None); f2 = os.path.join(o.HERE, "shots", f"{i}-{sh}-without-dashes-plan.json"); was = {c["kind"]: c for c in json.load(open(f2, encoding="utf-8"))["captions"]} if os.path.exists(f2) else {}
+            for c in pw["captions"]:
+                if c["kind"] == "note": c["text"] = q["note_without_dashes"][1 if v else 0]
+                if c["kind"] == "credit": c["text"] = c["text"].replace(" Dashed line: our approximation.", "").replace("Dashed line: our approximation. ", "")
+                if c["kind"] in ("note", "faint"): [c.pop(k_, None) for k_ in ("x",)]; c.update({k_: was[c["kind"]][k_] for k_ in ("x", "y") if was.get(c["kind"], {}).get("text") == c["text"] and k_ in was[c["kind"]]})
+            json.dump(pw, open(f2, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     a = os.path.join(o.HERE, "approx", q["route"] + ".json"); L = [f"# {q['label']}: where the route line comes from", "", f"Film `{i}`, route `{q['route']}`. For films only, not for navigation.", ""]; pc, km, _ = o.route(q["route"], ter)
     L += [f"- **Solid, mapped:** {km:.1f} km on the map, OpenStreetMap, as fetched for `camp-positions/`. Community-mapped, not surveyed."] if pc else ["- **Solid, mapped:** none. No open map of this route was found."]
     if q["route"] in MAP_TAGS and pc: L += [f"- **What the map says about the solid line:** {MAP_TAGS[q['route']]}."]
