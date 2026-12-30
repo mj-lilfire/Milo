@@ -19,7 +19,8 @@ session, latest at 903bfee (host code b053052, with the web page from the same p
   flying feels.
 
 **Not compiled yet:** the cover while a mountain loads, the `level` message, `routeId` and `peakId` null, the hazard
-key when nothing is drawn, and the night light note.
+key when nothing is drawn, and the night light note, flyovers (section 11), and the page's own
+views seen through its lens.
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -400,3 +401,38 @@ was applied to it.
 the ping is not used to judge it. Only `ready` for the peak chosen on the globe uncovers the picture: the `ready`
 for the level that is open at the start, or for any other mountain, does nothing. On `failed` the page stays
 covered and shows the `reason`.
+
+## 11. Flyovers
+
+Agreed with the web tool session on its proposal of 30 December 2026. Written, not compiled. The example is
+`app/embed/flight-example.json`. Additive, protocol version stays 1; `flight` is listed in `hello`.
+
+`flight` (page to host):
+
+```json
+{ "id": "follow-everest-south-col-1", "peakId": "everest", "action": "play", "closed": false, "speed": 1,
+  "fov": 38, "poses": [{ "t": 0, "positionKm": [-11.943, 1.7964], "altM": 6886.5, "targetKm": [-6.7623, 1.5222], "targetAltM": 5300.4 }] }
+```
+
+- `action` is `play`, `pause` or `stop`. `poses` come with a new `id` only: 2 to 400, `t` in seconds at speed 1,
+  rising from 0, an hour at most. A bad list is refused whole.
+- The same `id` without poses changes the running flight: `action`, `speed` (0.1 to 10) and `fromT`. `play` after the
+  end starts again from the beginning.
+- `closed` flights go round until they are stopped. If the last pose is not the same as the first, the way back
+  takes one average step.
+- `fov` (added by the host side, optional) is the lens up and down the view in degrees, 10 to 90. Without it 38 is
+  used, which is what the page's own view has.
+- The camera follows a smooth curve through the poses. The times carry the easing; none is added.
+
+`flightAt` (host to page), four times a second while it plays and at every change:
+`{ "id", "t", "state": "playing" | "paused" | "ended" | "stopped", "reason" }`. Reasons with `stopped`: `user` (the
+mountain was clicked or a flying key pressed), `page`, or plain words, such as "its mountain is not open".
+
+What the host adds:
+
+- **Ground.** Before the start the whole path is checked against this viewer's own, finer terrain. Where it comes
+  within 100 m the path is lifted, gently and ahead of time.
+- **Start.** From within 3 km the camera glides onto the path in 1.5 seconds; from further away it cuts.
+- **Notes.** The standing notes are drawn whatever the camera does, and stay all through a flight. Mountains can
+  only be flown once their level is `ready`. Another view or mountain chosen during a flight stops it.
+- `cameraChanged` goes on as usual during a flight.

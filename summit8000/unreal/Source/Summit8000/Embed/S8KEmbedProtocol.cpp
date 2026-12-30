@@ -131,6 +131,7 @@ void FS8KEmbedProtocol::PostHello()
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("cloudLook")));
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("hazardClass")));
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("level")));
+	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("flight")));
 	// A promise: both hazard warning lines are on screen whenever the layer is on. The page leaves
 	// out its own on the strength of it. Do not list this unless GetCaptions keeps it true.
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("hazardNotes")));
@@ -266,7 +267,7 @@ void FS8KEmbedProtocol::Receive(const FString& Text, int32 FromWidget, double No
 		ReceiveState(Payload, MessageSeq, Source);
 	}
 	else if (Type == TEXT("route") || Type == TEXT("markers") || Type == TEXT("hazardCells") || Type == TEXT("viewportRect") || Type == TEXT("glassRects")
-		|| Type == TEXT("cloudLook"))
+		|| Type == TEXT("cloudLook") || Type == TEXT("flight"))
 	{
 		if (OnScene)
 		{
