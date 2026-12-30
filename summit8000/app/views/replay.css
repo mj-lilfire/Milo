@@ -1,7 +1,7 @@
 /* Replay: panels over the terrain, a slim timeline at the left and the playback bar at the foot.
    Material and shared parts are in ../glass.css, ../shell.css and ../float.css. */
 
-.rp { --left-w: 324px; --right-w: 360px; --host-notes: 168px; }
+.rp { --left-w: 324px; --right-w: 360px; }
 html[data-layout="desk"] .rp[data-tab="whatif"][data-part="case"] { --right-w: clamp(420px, 44vw, 660px); }
 .rp__loading { position: absolute; left: 50%; top: 45%; transform: translateX(-50%); padding: 12px 18px; font-size: 14px; z-index: 5; }
 /* At 1,800 px and more the bar fits beside the host's notes; below that it stands over them. */
