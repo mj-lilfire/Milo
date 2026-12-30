@@ -48,6 +48,15 @@ def main(log):
             if os.environ.get(env):
                 v = float(os.environ[env])
                 ctl.set_editor_property(prop, sz / 1000.0 - v if env == "S8K_CLOUD_BELOW" else v)
+        if s8k_clouds.layers():      # the cloud layer has to span every placed bank
+            lo, hi = min(l["base"] for l in s8k_clouds.layers()) / 1000.0, max(l["top"] for l in s8k_clouds.layers()) / 1000.0
+            if s8k_clouds.plume():
+                hi = max(hi, sz / 1000.0 + 0.6)
+            if ctl.get_editor_property("cloud_amount") > 0.02:
+                b0 = ctl.get_editor_property("cloud_base_km")
+                assert abs(b0 - lo) < 1e-3 and abs(ctl.get_editor_property("cloud_depth_km") - (hi - lo)) < 1e-3, "use S8K_CLOUD_LOOK=Clear with placed banks"
+            ctl.set_editor_property("cloud_base_km", lo)
+            ctl.set_editor_property("cloud_depth_km", hi - lo)
         log("cloud look %s at level %.2f: amount %.2f, base %.2f km, depth %.2f km" % (look, lvl, ctl.get_editor_property("cloud_amount"),
             ctl.get_editor_property("cloud_base_km"), ctl.get_editor_property("cloud_depth_km")))
     ctl.set_editor_property("haze", float(os.environ.get("S8K_HAZE", "0.3")))
