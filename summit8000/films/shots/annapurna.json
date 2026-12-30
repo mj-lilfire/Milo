@@ -13,7 +13,7 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
  "light": "The best light of the series: the last half hour of sun, deep gold to rose, raking over the north face while the valleys go blue.",
  "sun_stands_for": "2025-05-24T18:15 local time, moving on to 18:45 by the end",
  "sun": [
@@ -28,6 +28,7 @@
    "height": 1.93
   }
  ],
+ "plume_toward_degrees": 95,
  "cloud_layers": [
   {
    "name": "behind",

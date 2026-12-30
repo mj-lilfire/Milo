@@ -236,6 +236,24 @@ def test_words_wait_for_the_line_and_camps_come_in_order():
             p = json.load(open(f"shots/{n}-{sh}-plan.json", encoding="utf-8")); note = next(c for c in p["captions"] if c["kind"] == "note"); assert bool(note.get("with_line")) == (not q.get("summit_fixed")), (n, sh); assert bool(p["route"].get("climbing_order")) == (not q.get("summit_fixed")), (n, sh)
     v = o.Overlay.__new__(o.Overlay); v._cs = {"c3": 20.0}; assert v.camp_start()["c3"] == 20
 
+def test_no_close_up_of_an_estimated_summit():
+    """where the top is coarse or partly estimated ground: the camera stays 3 km away and the credit says so"""
+    import json, make_camera as m
+    for n, q in json.load(open("films.json", encoding="utf-8")).items():
+        if not q.get("summit_shape"): continue
+        s = json.load(open(f"shots/{n}.json", encoding="utf-8")); x, y = (float(a) for a in o.Terrain(q["peak"]).local(*s["summit"]))
+        for sh in ("16x9", "9x16"):
+            c, _ = m.build(s, sh); assert min(np.hypot(k["pos"][0] / 1e5 - x, -k["pos"][1] / 1e5 - y) for k in c["frames"]) > 3, (n, sh)
+            assert q["summit_shape"] in next(k["text"] for k in json.load(open(f"shots/{n}-{sh}-plan.json", encoding="utf-8"))["captions"] if k["kind"] == "credit"), (n, sh)
+
+def test_plumes_blow_from_the_west():
+    """high wind here is westerly: a plume blows toward 70 to 120 degrees, or there is none"""
+    import json
+    for n, q in json.load(open("films.json", encoding="utf-8")).items():
+        if q.get("summit_fixed"): continue                                   # Everest South Col and K2 are finished
+        assert bool(q.get("title_plume")) == ("plume_toward" in q), n
+        if "plume_toward" in q: assert 70 <= q["plume_toward"] <= 120, n
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):

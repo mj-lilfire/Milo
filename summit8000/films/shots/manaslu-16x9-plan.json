@@ -7,8 +7,7 @@
   "reveal": 2.5,
   "width": 0.47600000000000003,
   "foot": 0.408,
-  "light": "sunset",
-  "plume": true
+  "light": "sunset"
  },
  "summit_label": {
   "text": "Manaslu",
@@ -65,7 +64,7 @@
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative. Summit shape from 30 m data.",
    "start": 32.949999999999996,
    "end": 36.6
   }

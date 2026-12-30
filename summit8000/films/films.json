@@ -110,7 +110,7 @@
    6.5
   ],
   "light": "Just after sunrise, the sun climbing from 5 to 12 degrees during the shot. It starts behind the camera, warm and full on the east face, and ends off to the left, so ridges throw long shadows across the glacier and the northeast face goes from gold to white.",
-  "cloud": "A thick sea of cloud in the valleys to about 4,000 m, lit from the side; blue haze between the far ranges, deeper with distance; a small plume off the summit streaming away from the camera. Nothing on the northeast face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "cloud": "A thick sea of cloud in the valleys to about 4,000 m, lit from the side; blue haze between the far ranges, deeper with distance. No summit plume: a westerly wind would blow it straight at the camera and across the upper route. Nothing on the northeast face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Route: OpenStreetMap contributors. Approximate. Not for navigation.",
    "Approximate route.\nNot for navigation."
@@ -217,7 +217,7 @@
    "c3": 6800,
    "c4": 7500
   },
-  "title_plume": true
+  "summit_shape": "Summit shape from 30 m data."
  },
  "broad-peak": {
   "peak": "broad-peak",
@@ -362,7 +362,7 @@
   ],
   "rock": 7,
   "light": "The last sun of the day on the upper face. Gold at the start, copper by the end, while the shadow line climbs the face from the Western Cwm.",
-  "cloud": "Cold blue mist lying in the Western Cwm and the Khumbu valley, a thin plume off the summit. Keep the upper face and the couloir clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "cloud": "Cold blue mist lying in the Western Cwm and the Khumbu valley, a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. Keep the upper face and the couloir clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. The open map ends at Camp 3. Not for navigation.",
    "Dashed: approximate, not mapped.\nOpen map ends at Camp 3.\nNot for navigation."
@@ -467,7 +467,8 @@
    "c2": 6400,
    "c3": null
   },
-  "title_plume": true
+  "title_plume": true,
+  "plume_toward": 95
  },
  "dhaulagiri": {
   "peak": "dhaulagiri",
@@ -579,7 +580,8 @@
   ],
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "summit_shape": "Summit shape from 30 m data."
  },
  "makalu": {
   "peak": "makalu",
@@ -1052,7 +1054,8 @@
   ],
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "summit_shape": "Summit shape partly estimated."
  },
  "cho-oyu": {
   "peak": "cho-oyu",
@@ -1422,7 +1425,7 @@
   ],
   "rock": 7,
   "light": "The best light of the series: the last half hour of sun, deep gold to rose, raking over the north face while the valleys go blue.",
-  "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Matching this mapped line to the route is our inference. Upper route not shown: no reliable position found. Not for navigation.",
    "Upper route not shown:\nno reliable position found.\nRoute match is our inference.\nNot for navigation."
@@ -1527,7 +1530,8 @@
    "c1": 5000,
    "c2": 5700
   },
-  "title_plume": true
+  "title_plume": true,
+  "plume_toward": 95
  },
  "everest-north-col": {
   "peak": "everest",
@@ -1548,7 +1552,7 @@
   ],
   "rock": 7,
   "light": "Sunrise from the east-northeast. The Northeast Ridge catches fire first, then the light spills down the North Ridge as the camera turns toward it; the Great Couloir stays blue.",
-  "cloud": "A long summit plume streaming away to the east-southeast, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "cloud": "A long summit plume from a westerly wind, blowing toward 110 degrees, east-southeast: across the picture to the left, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Route: OpenStreetMap. A 118 m gap is left open. Not for navigation.",
    "A 118 m gap in the map\nis left open.\nNot for navigation."
@@ -1642,7 +1646,8 @@
    "c1": 7020,
    "c3": 8300
   },
-  "title_plume": true
+  "title_plume": true,
+  "plume_toward": 110
  },
  "everest-south-col": {
   "peak": "everest",

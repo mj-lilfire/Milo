@@ -36,6 +36,7 @@ def make(i):
     if "when_end" in q: s["sun_stands_for"] += f", moving on to {q['when_end'][11:]} by the end"
     if q.get("on_hold"): s = dict(on_hold=q["on_hold"], **s)
     if q.get("plume"): s["plume"] = q["plume"]
+    if "plume_toward" in q: s["plume_toward_degrees"] = q["plume_toward"]          # where the snow blows to, not where the wind comes from
     if q.get("cloud_layers"): s["cloud_layers"] = q["cloud_layers"]
     if "arc" in q: s["arc"] = dict(zip(("from", "to"), q["arc"])); s["test_stills_seconds"] = q["stills"]
     s["keys"] = [dict(t=k["t"], **({} if "arc" in q else {"bearing": k["b"]}), km=k["km"], alt=k["alt"], hfov={"16x9": k["fov"][0], "9x16": k["fov"][1]}, summit_at={sh: ([round(gap(name, W[sh], sh, q.get("near", .5)), 4), (.37, .385)[j]] if k.get("at") is None else k["at"][j]) for j, sh in enumerate(("16x9", "9x16"))}) for k in q["keys"]]
@@ -45,6 +46,7 @@ def make(i):
         hc = dict(kind="height", text=h, start=1.0 if v else 2.6, end=5.2 if v else 7.0); hc.update(dict(x=right, y=foot, align="left") if (n == 2 or (not v and right < .78)) else dict(y="auto"))
         cr = SRC + "\nRoute: © OpenStreetMap contributors." + (" Dashed line: our approximation." if q["approx"] else "") + " 3D visualisation.\n" + ("Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if q.get("smoothed") else HON)
         if v: cr = "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors." + ("\nDashed line: our approximation. 3D visualisation." if q["approx"] else "\n3D visualisation.") + ("\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative." if q.get("smoothed") else "\nFine rock and snow detail\nand cloud are illustrative.")
+        if q.get("summit_shape"): cr += ("\n" if v else " ") + q["summit_shape"]
         a, b = q["draw"]; end = T - 3.1; assert end - .5 - a - b >= 4 - 1e-6, (i, "the whole route must stay up four seconds")
         pl = dict(peak=q["peak"], title=dict(text=name, start=.2 if v else 1.0, end=5.5 if v else 7.5, reveal=1.2 if v else 2.5, width=W[sh], foot=foot, light=q["tone"], **({"plume": True} if q.get("title_plume") else {})), summit_label=dict(text=q["label"], start=a + b, end=T + .4),
                   route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {}), **({"heights": q["heights"]} if q.get("heights") else {}), **({} if q.get("summit_fixed") else {"climbing_order": True})),

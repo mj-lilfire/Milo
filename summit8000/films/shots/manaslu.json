@@ -13,7 +13,7 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "A thick sea of cloud in the valleys to about 4,000 m, lit from the side; blue haze between the far ranges, deeper with distance; a small plume off the summit streaming away from the camera. Nothing on the northeast face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "cloud": "A thick sea of cloud in the valleys to about 4,000 m, lit from the side; blue haze between the far ranges, deeper with distance. No summit plume: a westerly wind would blow it straight at the camera and across the upper route. Nothing on the northeast face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
  "light": "Just after sunrise, the sun climbing from 5 to 12 degrees during the shot. It starts behind the camera, warm and full on the east face, and ends off to the left, so ridges throw long shadows across the glacier and the northeast face goes from gold to white.",
  "sun_stands_for": "2025-09-25T06:25 local time, moving on to 06:55 by the end",
  "sun": [

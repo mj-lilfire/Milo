@@ -13,7 +13,7 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "A long summit plume streaming away to the east-southeast, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "cloud": "A long summit plume from a westerly wind, blowing toward 110 degrees, east-southeast: across the picture to the left, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
  "light": "Sunrise from the east-northeast. The Northeast Ridge catches fire first, then the light spills down the North Ridge as the camera turns toward it; the Great Couloir stays blue.",
  "sun_stands_for": "2025-05-20T05:30 local time, moving on to 06:00 by the end",
  "sun": [
@@ -28,6 +28,7 @@
    "height": 10.53
   }
  ],
+ "plume_toward_degrees": 110,
  "cloud_layers": [
   {
    "name": "behind",
