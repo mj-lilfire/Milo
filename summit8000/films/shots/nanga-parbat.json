@@ -1,0 +1,115 @@
+{
+ "id": "nanga-parbat",
+ "peak": "nanga-parbat",
+ "route": "nanga-parbat-kinshofer",
+ "summit": [
+  35.238644,
+  74.589365
+ ],
+ "summit_m": 8116,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "Ragged evening cloud hanging behind the summit ridge on the far side, the face clear.",
+ "light": "Last hour of a July day, orange light full on the Diamir Face, the valley already blue.",
+ "sun_stands_for": "2025-07-05T18:30 local time",
+ "least_lead": 0.005,
+ "why_least_lead": "The nearest rival in the tall frame is Nanga Parbat's own north-east summit",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 291.98,
+   "height": 8.35
+  },
+  {
+   "t": 24,
+   "azimuth": 291.98,
+   "height": 8.35
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 305,
+   "km": 17.3,
+   "alt": 7300,
+   "hfov": {
+    "16x9": 17,
+    "9x16": 8.6
+   },
+   "summit_at": {
+    "16x9": [
+     0.4955,
+     0.37
+    ],
+    "9x16": [
+     0.4944,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 303.5,
+   "km": 17.3,
+   "alt": 7350,
+   "hfov": {
+    "16x9": 17,
+    "9x16": 8.6
+   },
+   "summit_at": {
+    "16x9": [
+     0.4955,
+     0.37
+    ],
+    "9x16": [
+     0.4944,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 290,
+   "km": 17.6,
+   "alt": 8000,
+   "hfov": {
+    "16x9": 33,
+    "9x16": 19
+   },
+   "summit_at": {
+    "16x9": [
+     0.55,
+     0.16
+    ],
+    "9x16": [
+     0.62,
+     0.42
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 288,
+   "km": 17.6,
+   "alt": 8050,
+   "hfov": {
+    "16x9": 32.5,
+    "9x16": 18.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.55,
+     0.16
+    ],
+    "9x16": [
+     0.62,
+     0.42
+    ]
+   }
+  }
+ ]
+}

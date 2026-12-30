@@ -81,7 +81,10 @@ public:
 	/** The page's own areas over the view, as fractions of it. Only once the page has said where they are. */
 	TArray<FBox2D> GetPageAreas() const { return bOverlay && bPanesKnown ? GlassAreas : TArray<FBox2D>(); }
 	/** How many of the last notes open the details when clicked. */
-	int32 GetClickableNotes() const { return AreHazardsOnShow() ? (bOverlay ? 2 : 3) : 1; }
+	int32 GetClickableNotes() const
+	{
+		return AreHazardsOnShow() ? (bOverlay ? 2 : 3) + (GetUncheckedNote().IsEmpty() ? 0 : 1) : 1;
+	}
 	bool IsLayerOn(const TCHAR* Layer) const;
 	/** Three lines in normal use; the last is the short credit. Clicking it adds the full credits above. */
 	TArray<FString> GetCaptions() const;
@@ -247,6 +250,8 @@ private:
 
 	double GlassShotAt = 0.0;
 
+	/** -S8KOtherPort: the launcher could not have its usual port. Said once, when the first level is up. */
+	bool bSayOtherPort = false;
 	FString Notice;
 	double NoticeUntil = 0.0;
 
@@ -297,6 +302,9 @@ private:
 	bool AreHazardsOnShow() const { return AreHazardsWanted() || Hazards.Cells.Num() > 0; }
 	/** What to say when hazard areas are switched on and not all of them can be seen; empty when all is well. */
 	FString GetHazardProblem() const;
+	ES8KHazardSay GetHazardSay() const;
+	/** The line about sections of the route that were never checked; empty when there are none. */
+	FString GetUncheckedNote() const;
 	void TellPageAboutHazards();
 	bool LandscapeHeight(double X, double Y, double& OutZ) const;
 	bool FindGround(double X, double Y, double& OutZ) const;

@@ -18,7 +18,8 @@ session, latest at 903bfee (host code b053052, with the web page from the same p
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** labels that keep clear of the page's panels and of the window's edge.
+**Not compiled yet:** labels that keep clear of the page's panels and of the window's edge, and the line about
+sections that were not checked (until it is in, blank ground may simply be ground nobody could check).
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -73,6 +74,16 @@ short `reason`. `ready` with no cells shows "No ground here meets the slope limi
 is no hazard." Without `status`, an empty set counts as a failure after 20 seconds. With the layer off, an
 empty set says nothing.
 
+Optional fields say how far the checking can be trusted. Three lists of short texts name sections of the
+route: `notChecked`, `estimated` (checked only beside an estimated line, because a camp's position has no
+source) and `straight` (checked along a straight line between camps). `sections` is how many the route has.
+With the warning lines, and never behind a click, the host then shows for example "Not checked: 3 of 6
+sections. Estimated line: 2. This does not mean there is no hazard.", with the names on a click.
+
+A list left out is never taken for an empty one: without `notChecked` the line reads "Some sections may not have
+been checked.", and with it but without `estimated` it adds "Some sections may follow an estimated line."
+Nothing is said only when all three lists are there and empty. The wording is in `S8KEmbedHazards.h`.
+
 When a set is refused, partly unreadable or partly without ground here, the host says so on screen and sends
 an `error` with the code `hazard-cells` and a message that names `hazardCells`, once per set.
 
@@ -85,7 +96,8 @@ how many camps were left out.
 
 ## 2. Build it (PC session)
 
-New files only: `Source/Summit8000/Embed/`, `Combined.bat`, `Tests/embed/`, `embed-credits.json`
+New files only: `Source/Summit8000/Embed/`, `Combined.bat`,
+`combined_app.py`, `Tests/embed/`, `embed-credits.json`
 (the terrain and snow credits shown on screen), `embed-viewpoints.json` (starting views) and this file.
 No existing file was changed. Two steps are needed:
 
@@ -108,8 +120,16 @@ stays idle, so `Fly.bat`, the renders and the build scripts should behave as bef
 
 ## 3. Run it
 
-`Combined.bat`, or `Combined.bat K2 right+top+left`. It starts the web server
-(`python -m http.server 8000` in `C:\Milo`) and the viewer.
+`Combined.bat`, or `Combined.bat K2 right+top+left`. It starts a web server
+for the panels and then the viewer (`combined_app.py`), and stops that server when the viewer closes. Keep
+its small black window open while you use the app.
+
+The server takes the first free port from 8000 up, answers only on this PC, serves only this folder, and
+lets the browser keep nothing, so an old page with old hazard screens cannot come back. It never joins a
+server that is already running, not even one with this page: that one may be from another folder, may let
+old pages be kept, and may stop at any moment. It says which ports it passed over and leaves them alone.
+Plans and settings saved in the app belong to the port they were saved on, so on another port they are not
+shown; they come back when the app is on that port again.
 
 | In the 3D view | |
 |---|---|
@@ -144,14 +164,14 @@ Do them in order; each depends on the ones before.
 11. Short click on a slope west of the summit: the top panel shows a pick with "km W".
 12. Look, fly, then type in a panel's text box, then click the 3D view and fly again.
 13. Frame rate with and without `-S8KEmbed`, at the same camera position.
-14. Stop the web server, start the viewer, then start the server: the panels appear by themselves.
+14. Start the app twice: the second says port 8000 is in use, takes 8001, and works. Close one: the other
+    keeps working. After both are closed neither port answers.
 
 **Self-test.** `Combined.bat Everest right+top selftest` runs by itself for a few minutes and writes
 `SELF TEST PASS` or `FAIL` lines to the log, then `SELF TEST finished`. It covers items 4, 6, 8, 9
 and 11, checks that every route point finds the ground, flies the camera, and measures the frame rate.
 It changes the peak through the page's own list. Still for a person: how it looks, whether the
-drop-down list opens fully (5), the keyboard and mouse themselves (12), and the server starting
-late (14).
+drop-down list opens fully (5), the keyboard and mouse themselves (12), and two apps at once (14).
 
 The self-test also saves pictures in `Saved/S8K/`: `embed-k2-collar.png` on K2, then on Everest
 `embed-hazards.png`, `embed-wisps.png`, `embed-collar.png`, `embed-sea.png`, `embed-closed-in.png` and `embed-clear.png`.
@@ -172,9 +192,12 @@ instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-g
 
 - `node --test summit8000/unreal/Tests/embed/embed.test.mjs` compiles the real
   `S8KEmbedProtocol.cpp`, `S8KEmbedMath.h` and `S8KEmbedHazards.h` with stand-in Unreal types and runs them against the
-  web tool's real `bridge.js`. Seven tests passed on Linux on 30 December 2026: handshake, state both
+  web tool's real `bridge.js`. Eight tests passed on Linux on 30 December 2026: handshake, state both
   ways, two panels, page reload, bad messages, sun angles (largest error 0.2 degrees over a year at
   Everest and K2) and Lhotse's position. It needs Node and g++.
+- `python -m unittest summit8000/unreal/Tests/embed/test_combined_app.py`: five tests of the launcher, passed on
+  Linux and on the owner's PC. There, with 13 old servers on port 8000, it took 8001, left nothing behind after
+  closing, and two at once took two ports. That was with a stand-in for the viewer.
 - The same host code was run by hand against the whole web app in headless Chromium, top and right
   panels. A host already on K2 pulled the panels to K2; choosing Everest delivered the route, five
   markers, camera and sun; a pick appeared in the top bar.

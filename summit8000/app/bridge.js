@@ -41,7 +41,7 @@ const REPLACEABLE = new Set(['route', 'markers', 'hazardCells', 'viewportRect', 
 
 export const LIMITS = Object.freeze({
   polylinePoints: 10000, routeLines: 200, waypoints: 500, markers: 500, hazardCells: 24000, layers: 32,
-  capabilities: 32, peers: 16, recentSeqs: 256, glassRects: 32, pagePx: 32768,
+  capabilities: 32, hazardSections: 100, peers: 16, recentSeqs: 256, glassRects: 32, pagePx: 32768,
 });
 
 export const WAYPOINT_POSITIONS = Object.freeze(['verified', 'derived', 'unverified']);
@@ -259,6 +259,16 @@ const PAYLOADS = {
     // Added (optional): whether the set is the answer, still being worked out, or could not be made.
     if (HAZARD_STATUSES.includes(p.status)) out.status = p.status;
     if (typeof p.reason === 'string' && p.reason) out.reason = clip(p.reason, 200);
+    // Added (optional): sections of the route by how far they were checked, one text each. An entry that is
+    // not text still stands for a section, so it is kept and counted. A list that cannot be used is left out,
+    // which a viewer reads as "not known", never as "none".
+    let named = 0;
+    for (const key of ['notChecked', 'estimated', 'straight']) {
+      if (!Array.isArray(p[key]) || p[key].length > LIMITS.hazardSections) continue;
+      out[key] = Array.from(p[key], (t) => (typeof t === 'string' && t ? clip(t, 120) : 'a section with no name'));
+      named += out[key].length;
+    }
+    if (Number.isSafeInteger(p.sections) && p.sections >= named && p.sections <= 1000) out.sections = p.sections;
     return out;
   },
   viewportRect(p) {
@@ -333,6 +343,15 @@ const isHost = (peer) => peer.role === 'viewer' || (peer.ready && peer.role !== 
  */
 export function hostsReadHazardClass(peers) {
   return [...peers].every((p) => !isHost(p) || p.capabilities.includes('hazardClass'));
+}
+/**
+ * Whether the hazard warning is on every 3D host's own screen (`hazardNotes` in its hello), so that the
+ * page may leave out its copy. True only when there is a host and each one lists it and is ready. A
+ * peer that has not said what it is counts against it: the warning may stand twice, never nowhere.
+ */
+export function hostsShowHazardNotes(peers) {
+  const hosts = [...peers].filter((p) => p.role !== 'ui' && p.role !== 'panel');
+  return hosts.length > 0 && hosts.every((p) => p.role === 'viewer' && p.ready && p.capabilities.includes('hazardNotes'));
 }
 const withoutClass = (payload) => ({ ...payload, cells: payload.cells.map((c) => (c.length > 4 ? c.slice(0, 4) : c)) });
 

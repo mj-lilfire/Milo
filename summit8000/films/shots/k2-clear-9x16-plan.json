@@ -20,8 +20,7 @@
   "draw_seconds": 5.6,
   "end": 20.9,
   "camps": [
-   "c1",
-   "c2"
+   "c1"
   ],
   "approximate": true
  },
@@ -39,10 +38,10 @@
    "kind": "note",
    "start": 10.7,
    "end": 20.7,
-   "text": "Above Camp 3: least certain.\nNot for navigation.",
-   "y": 0.6216,
+   "text": "Dashed: approximate, not mapped.\nLeast certain above Camp 3.\nNot for navigation.",
+   "y": 0.6011,
    "size": 28,
-   "x": 0.3504
+   "x": 0.4333
   },
   {
    "kind": "credit",

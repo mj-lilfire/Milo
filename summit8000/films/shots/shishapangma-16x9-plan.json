@@ -1,0 +1,51 @@
+{
+ "peak": "shishapangma",
+ "title": {
+  "text": "SHISHAPANGMA",
+  "start": 1.0,
+  "end": 7.5,
+  "reveal": 2.5,
+  "width": 0.6,
+  "foot": 0.408,
+  "light": "sunset"
+ },
+ "summit_label": {
+  "text": "Shishapangma",
+  "start": 16.299999999999997,
+  "end": 24.4
+ },
+ "route": {
+  "id": "shishapangma-north",
+  "start": 10.7,
+  "draw_seconds": 5.6,
+  "end": 20.9,
+  "camps": [
+   "abc"
+  ],
+  "approximate": true
+ },
+ "captions": [
+  {
+   "kind": "height",
+   "text": "8,027 METRES",
+   "start": 2.6,
+   "end": 7.0,
+   "y": "auto"
+  },
+  {
+   "kind": "note",
+   "start": 10.7,
+   "end": 20.7,
+   "text": "Dashed: approximate, not mapped. Upper line follows the classic ridge; many teams now cross lower down. Not for navigation.",
+   "y": 0.0871,
+   "size": 22,
+   "x": 0.5
+  },
+  {
+   "kind": "credit",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "start": 20.95,
+   "end": 24.6
+  }
+ ]
+}

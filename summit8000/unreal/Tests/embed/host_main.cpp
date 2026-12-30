@@ -56,7 +56,9 @@ int main()
 			FS8KHazardSet Set = S8KEmbedHazards::Read(O);
 			if (Laid) { Set.Laid = Set.Cells.Num(); Set.OffGround = Off; }
 			const char* Names[] = { "nothing", "waiting", "drawing", "failed", "partly", "none" };
-			std::cout << "V " << Names[(int)S8KEmbedHazards::Say(Set, Wanted, Heard, Waited)] << "|" << Utf8(S8KEmbedHazards::ErrorFor(Set)) << "|" << (Set.bClasses ? "classes" : "") << "\n";
+			const ES8KHazardSay Said = S8KEmbedHazards::Say(Set, Wanted, Heard, Waited);
+			std::cout << "V " << Names[(int)Said] << "|" << Utf8(S8KEmbedHazards::ErrorFor(Set)) << "|" << (Set.bClasses ? "classes" : "") << "|"
+				<< Utf8(S8KEmbedHazards::UncheckedNote(Set, Said)) << "|" << Utf8(S8KEmbedHazards::NamesOf(u"Not checked", Set.NotChecked)) << "\n";
 		}
 		std::cout << "." << std::endl;
 	}

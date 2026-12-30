@@ -383,6 +383,8 @@ export const MAPPED_JOIN_MAX_KM = 1;
 export const JOIN_MIN_KM = 0.03;
 export const NO_MAPPED_LINE = 'No mapped line for this route';
 export const STRAIGHT_LINK_LABEL = 'straight link, not the route';
+/** Above this a sourced waypoint is said to stand off the mapped line that serves it (waypoint.lineGapText). */
+export const OFF_LINE_KM = 0.15;
 export const OSM_CREDIT = '\u00a9 OpenStreetMap contributors';
 export const OSM_CREDIT_FULL = '\u00a9 OpenStreetMap contributors. Positions and route lines taken from OpenStreetMap are available under the Open Database Licence (ODbL): openstreetmap.org/copyright';
 
@@ -574,6 +576,31 @@ export function routePlacement(route, peak, terrain = null) {
   return value;
 }
 
+/**
+ * Sourced waypoints that stand clearly off the mapped line that should reach them: the marker and
+ * the line come from different places, and neither is moved. Writes lineGapText on each, for its
+ * note and the lists, and lineGapShort for its label. No link is drawn: in a small or steep picture
+ * one cannot be told from the route. Only legs the line serves count: where it stops short of a
+ * waypoint altogether, mapped.stops says so.
+ */
+function markOffLine(waypoints, legs, mapped) {
+  const seen = new Set();
+  const served = legs.filter((l) => l.kind === 'mapped');
+  const about = (km) => `${fmtM(Math.round(km * 100) * 10)} m`;
+  for (const leg of served) for (const [end, i] of [['from', leg.index], ['to', leg.index + 1]]) {
+    const w = waypoints[i], km = leg.joinKm[end];
+    if (seen.has(w.id) || w.mark !== 'sourced' || !(km > OFF_LINE_KM)) continue;
+    seen.add(w.id);
+    const first = end === 'from' && leg === served[0], last = end === 'to' && leg === served[served.length - 1];
+    const tip = first ? mapped.points[0] : last ? mapped.points[mapped.points.length - 1] : null;
+    const tipKm = tip ? Math.hypot(tip.x - w.x, tip.y - w.y) : null;
+    const nearest = tipKm !== null && about(tipKm) !== about(km) ? `, ${about(km)} at its nearest` : '';
+    const how = tip ? `${first ? 'starts' : 'ends'} about ${about(tipKm)} from this marker${nearest}` : `passes about ${about(km)} from this marker`;
+    w.lineGapText = `The route line ${how}: ${w.usesOsm ? 'the two are separate objects on the map' : 'the two come from different sources'}.`;
+    w.lineGapShort = `route line ${tip ? `${first ? 'starts' : 'ends'} ${about(tipKm)}` : `is ${about(km)}`} away`;
+  }
+}
+
 function computePlacement(route, peak, terrain) {
   const ground = (x, y) => {
     const g = terrain ? terrain.elevationAt(x, y) : NaN;
@@ -595,6 +622,7 @@ function computePlacement(route, peak, terrain) {
       terrainLow: summitLow ? terrainLowText(terrainM, w.altM) : null,
       terrainM, offM, placed,
       outsideTerrain: Boolean(terrain) && terrainM === null,
+      lineGapText: null, lineGapShort: null, // set by markOffLine
       reason: placed ? null : notPlacedText(terrainM, w.altM),
       usesOsm: waypointUsesOsm(w),
       positionStatus: w.positionStatus ?? null,
@@ -677,6 +705,8 @@ function computePlacement(route, peak, terrain) {
     }
   }
 
+  markOffLine(waypoints, legs, mapped);
+
   const gaps = [];
   for (let i = 0; i < n; i++) {
     if (waypoints[i].placed) continue;
@@ -751,13 +781,14 @@ function computePlacement(route, peak, terrain) {
 
 /** How a waypoint's position stands, in words; for a waypoint from routePlacement().waypoints. */
 export function waypointStatusText(w) {
+  return `${positionStatusText(w)}${w.lineGapText ? `. ${w.lineGapText.replace(/\.$/, '')}` : ''}`;
+}
+function positionStatusText(w) {
   if (!w.placed) return w.reason;
   const low = w.terrainLow ? `; ${w.terrainLow}` : '';
   if (w.mark === 'sourced') return `position sourced${w.usesOsm ? ` (OpenStreetMap, ${OSM_CREDIT})` : ''}${low}`;
   if (w.mark === 'derived') return `derived position, an estimate${w.usesOsm ? ` (on an OpenStreetMap line, ${OSM_CREDIT})` : ''}`;
-  return w.positionStatus === 'not-found'
-    ? 'position unverified: no source found for it; drawn because the ground there is within 150 m of the listed height'
-    : 'position unverified; drawn because the ground there is within 150 m of the listed height';
+  return 'position has no source; drawn because the ground there is within 150 m of the listed height';
 }
 
 /** The source or basis of the position, its dates and any caveat follow the status. "Camp 3 \u00b7 listed 7,200\u20137,400 m \u00b7 not placed on the terrain: ..." for lists and tables. */
@@ -769,6 +800,38 @@ export function waypointStatusLine(w) {
 /** The polylines figures along the route are measured on: one per stretch without a gap. */
 export function routeLines(placement) {
   return (placement?.runs ?? []).map((r) => r.points);
+}
+
+/**
+ * Where a stretch cannot be measured because a waypoint is not placed: the part of the mapped line that
+ * certainly belongs to it. That is the line from the placed waypoint next to the stretch to the end of the line,
+ * when the stretch runs to the end of the route on that side, or the line between two placed waypoints that
+ * both lie near it. [{ fromIndex, toIndex (legs), lines: [[{ x, y }]], lengthKm, where }].
+ */
+export function gapMappedStretches(placement) {
+  const m = placement?.mapped, wps = placement?.waypoints ?? [], out = [];
+  if (!m || !placement.checked) return out;
+  const at = (w) => { const q = w.placed ? nearestOnLine(m.points, m.cum, w, m.breaks) : null; return q && q.d <= MAPPED_JOIN_MAX_KM ? q : null; };
+  for (let i = 0; i < placement.legs.length; i++) {
+    if (placement.legs[i].kind !== 'gap') continue;
+    let j = i;
+    while (placement.legs[j + 1]?.kind === 'gap') j++;
+    const a = wps[i], b = wps[j + 1], pa = at(a), pb = at(b), n = m.points.length;
+    const low = pa?.s ?? (i === 0 && !a.placed ? m.cum[0] : null), high = pb?.s ?? (j + 1 === wps.length - 1 ? m.cum[n - 1] : null);
+    if (low !== null && high !== null && (pa || pb) && high - low > JOIN_MIN_KM) {
+      const lines = [];
+      let line = pa ? [{ x: pa.x, y: pa.y }] : [], lengthKm = 0;
+      const close = () => { if (line.length > 1) lines.push(line); line = []; };
+      for (let k = pa ? pa.seg + 1 : 0; k <= (pb ? pb.seg : n - 1); k++) { line.push({ x: m.points[k].x, y: m.points[k].y }); if (m.breaks.has(k)) close(); }
+      if (pb) line.push({ x: pb.x, y: pb.y });
+      close();
+      for (const l of lines) for (let k = 1; k < l.length; k++) lengthKm += Math.hypot(l[k].x - l[k - 1].x, l[k].y - l[k - 1].y);
+      const where = pa && pb ? `between ${shortWpName(a.name)} and ${shortWpName(b.name)}` : pa ? `above ${shortWpName(a.name)}` : `below ${shortWpName(b.name)}`;
+      if (lines.length) out.push({ fromIndex: i, toIndex: j, lines, lengthKm, where });
+    }
+    i = j;
+  }
+  return out;
 }
 
 /**

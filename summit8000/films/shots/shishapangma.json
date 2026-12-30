@@ -1,0 +1,113 @@
+{
+ "id": "shishapangma",
+ "peak": "shishapangma",
+ "route": "shishapangma-north",
+ "summit": [
+  28.352816,
+  85.779037
+ ],
+ "summit_m": 8020,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "Thin wind-blown snow off the summit ridge, a few high wisps; the Tibetan plateau clear.",
+ "light": "Late afternoon in September, warm side light from the west-southwest across the north slopes.",
+ "sun_stands_for": "2025-09-28T18:10 local time",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 252.99,
+   "height": 24.39
+  },
+  {
+   "t": 24,
+   "azimuth": 252.99,
+   "height": 24.39
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 316,
+   "km": 17,
+   "alt": 8650,
+   "hfov": {
+    "16x9": 16,
+    "9x16": 9.4
+   },
+   "summit_at": {
+    "16x9": [
+     0.4786,
+     0.37
+    ],
+    "9x16": [
+     0.4729,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 317.5,
+   "km": 17,
+   "alt": 8650,
+   "hfov": {
+    "16x9": 16,
+    "9x16": 9.4
+   },
+   "summit_at": {
+    "16x9": [
+     0.4786,
+     0.37
+    ],
+    "9x16": [
+     0.4729,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 332,
+   "km": 17.3,
+   "alt": 9050,
+   "hfov": {
+    "16x9": 34,
+    "9x16": 17
+   },
+   "summit_at": {
+    "16x9": [
+     0.5,
+     0.16
+    ],
+    "9x16": [
+     0.5,
+     0.42
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 333.5,
+   "km": 17.3,
+   "alt": 9100,
+   "hfov": {
+    "16x9": 33.5,
+    "9x16": 17
+   },
+   "summit_at": {
+    "16x9": [
+     0.5,
+     0.16
+    ],
+    "9x16": [
+     0.5,
+     0.42
+    ]
+   }
+  }
+ ]
+}

@@ -33,6 +33,7 @@ namespace S8KMapStyle
 	static const double MarkSize = 13.0;
 	static const double SelectedSize = 18.0;
 	static const double PlateHeight = 24.0;
+	static const double SmallPlateHeight = 20.0;   // for the overlay's smaller notes
 	static const double StemHeight = 30.0;
 	static const double FeatureRange = 400000.0;   // 4 km
 }
@@ -86,7 +87,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	const FSlateFontInfo NoteFont = FCoreStyle::GetDefaultFontStyle("Regular", Host->IsOverlay() ? 10 : 12);
 	auto PlateSize = [&](const FString& Words, const FSlateFontInfo& Font) -> FVector2D
 	{
-		return FVector2D(FVector2D(Measure->Measure(Words, Font)).X + 16.0, S8KMapStyle::PlateHeight);
+		return FVector2D(FVector2D(Measure->Measure(Words, Font)).X + 16.0, Font.Size < 11.0f ? S8KMapStyle::SmallPlateHeight : S8KMapStyle::PlateHeight);
 	};
 	auto DrawPlate = [&](const FVector2D& Corner, const FString& Words, float Alpha, const FSlateFontInfo& Font)
 	{
@@ -95,7 +96,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		FLinearColor Colour = S8KMapStyle::Words();
 		Colour.A = Alpha;
 		FSlateDrawElement::MakeText(OutDrawElements, TextLayer,
-			AllottedGeometry.ToPaintGeometry(FVector2f(BoxSize), FSlateLayoutTransform(FVector2f(Corner + FVector2D(8.0, 3.0)))),
+			AllottedGeometry.ToPaintGeometry(FVector2f(BoxSize), FSlateLayoutTransform(FVector2f(Corner + FVector2D(8.0, Font.Size < 11.0f ? 2.0 : 3.0)))),
 			Words, Font, ESlateDrawEffect::None, Colour);
 	};
 	auto DrawStroke = [&](int32 Layer, const TArray<FVector2f>& Points, const FLinearColor& Colour, float Width)
@@ -139,7 +140,9 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	// Where the notes will go, worked out first so that labels can keep clear of them.
 	const TArray<FString> Captions = Host->GetCaptions();
 	const FVector2D Notes(Host->GetNotesCorner().X * LocalSize.X + 10.0, Host->GetNotesCorner().Y * LocalSize.Y - 10.0);
-	const double NotesTop = Notes.Y - 27.0 * Captions.Num();
+	// Five lines have to fit the 120 px the page keeps clear for them in the overlay.
+	const double NoteStep = Host->IsOverlay() ? 23.0 : 27.0;
+	const double NotesTop = Notes.Y - NoteStep * Captions.Num();
 	double NotesWidth = 0.0;
 	for (const FString& Caption : Captions)
 	{
@@ -419,9 +422,9 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			{
 				Width = FMath::Max(Width, PlateSize(Captions[n], NoteFont).X);
 			}
-			Host->SetCreditArea(FBox2D(ToWindow(Corner - FVector2D(0.0, 27.0 * (i - First))), ToWindow(Corner + FVector2D(Width, S8KMapStyle::PlateHeight))));
+			Host->SetCreditArea(FBox2D(ToWindow(Corner - FVector2D(0.0, NoteStep * (i - First))), ToWindow(Corner + FVector2D(Width, NoteStep))));
 		}
-		Y += 27.0;
+		Y += NoteStep;
 	}
 	return TextLayer;
 }

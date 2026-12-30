@@ -4,7 +4,7 @@ import {
   PROTOCOL_VERSION, MESSAGE_TYPES, SHARED_KEYS, UE_RECEIVE_GLOBAL, LIMITS, DEFAULT_MAX_BYTES, ENVELOPE_RESERVE, MAX_SEQ, MAX_SEQ_JUMP,
   createBridge, encodeMessage, decodeMessage, sanitizeStatePatch, sanitizePayload,
   createUeTransport, createBroadcastTransport, createWebSocketTransport, createMultiTransport,
-  createAutoTransport, hasUeBinding, backoffDelay, readEmbedMode, observeViewportRect, hostsReadHazardClass,
+  createAutoTransport, hasUeBinding, backoffDelay, readEmbedMode, observeViewportRect, hostsReadHazardClass, hostsShowHazardNotes,
 } from '../app/bridge.js';
 import { createMockHost } from '../app/embed/mock-host.js';
 
@@ -1620,4 +1620,27 @@ test('hostsReadHazardClass: sibling pages do not draw, so what they list does no
   assert.equal(hostsReadHazardClass([p('viewer', ['hazardClass']), p('viewer', [])]), false);
   assert.equal(hostsReadHazardClass([p(null, [], false)]), true, 'not heard of yet');
   assert.equal(hostsReadHazardClass([p(null, [])]), false);
+});
+
+test('hazardNotes: the page may leave out its warning only while every host present shows its own', () => {
+  const { timers, ui, host } = hazardNet();
+  const byHost = () => hostsShowHazardNotes(ui.bridge.peers());
+  assert.equal(byHost(), false, 'no host: the page keeps it');
+  const a = host('a', ['hazardNotes']);
+  assert.equal(byHost(), true, 'a host that joined late and lists it');
+  const b = host('b', ['hazardClass']);
+  assert.equal(byHost(), false, 'two hosts, one without it');
+  b.leave();
+  timers.advance(30000);
+  assert.equal(byHost(), true, 'the one without it has gone');
+  a.leave();
+  timers.advance(30000);
+  assert.equal(byHost(), false, 'the last host has gone');
+  ui.bridge.stop();
+
+  const p = (role, capabilities, ready = true) => ({ role, capabilities, ready });
+  assert.equal(hostsShowHazardNotes([p('panel', ['hazardNotes'])]), false, 'a sibling page is no host');
+  assert.equal(hostsShowHazardNotes([p('viewer', ['hazardNotes'], false)]), false, 'not ready: it does not know yet that the layer is on');
+  assert.equal(hostsShowHazardNotes([p('viewer', ['hazardNotes']), p(null, [], false)]), false, 'a peer that has not said what it is');
+  assert.equal(hostsShowHazardNotes([p('viewer', ['hazardNotes']), p('panel', [])]), true);
 });

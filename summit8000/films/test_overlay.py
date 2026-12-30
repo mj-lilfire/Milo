@@ -80,7 +80,7 @@ def test_every_credit_is_honest():
     import glob, json
     for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json"):
         c = " ".join(k["text"].replace("\n", " ") for k in json.load(open(f, encoding="utf-8"))["captions"] if k["kind"] == "credit")
-        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
+        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if "dhaulagiri" in f else "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
 
 def test_everest_is_named_to_the_end():
     import json, make_camera as m
@@ -123,7 +123,7 @@ def test_dashed_line_has_its_label():
         for n, (P, s) in enumerate(v.pieces):
             x, y, _z = cam_.project(P); k = v._vis(cam_, P, s) & (x > 1) & (x < v.W - 2) & (y > 1) & (y < v.H - 2); share.append(col[y[k].astype(int), x[k].astype(int)].mean() if k.any() else np.nan)
         assert share[0] > .8 and share[0] > np.nanmean(share[1:]) + .15 and share[-1] < .6, share
-        assert "Dashed line: our approximation" in " ".join(q["text"] for q in p["captions"])
+        assert "Dashed: approximate, not mapped" in " ".join(q["text"] for q in p["captions"])
         for q in (p, json.load(open(f"shots/manaslu-{sh}-plan.json", encoding="utf-8"))): assert bool(q["route"].get("approximate")) == (q["route"]["id"] != "manaslu-ne-face")
 
 def test_approximate_lines_stay_in_films():
@@ -131,7 +131,7 @@ def test_approximate_lines_stay_in_films():
     for f in glob.glob("approx/*.json"):
         d = json.load(open(f, encoding="utf-8"))
         if "anchors" in d: continue
-        assert d["WARNING"].startswith("APPROXIMATE"); assert all(q["basis"] and q["sources"] and q["sure"] in ("good", "fair", "weak") for q in d["sections"])
+        assert d["WARNING"].startswith("APPROXIMATE"); assert all(q["basis"] and q["sources"] and q["sure"] in ("fair", "weak") for q in d["sections"])
         P, _ = o.approximate(d["route"], o.Terrain(d["peak"]), 0); assert all(np.hypot(*(a[0][-1, :2] - b[0][0, :2])) < .06 for a, b in zip(P, P[1:])) or d["left_out"]
 
 def test_whole_route_stays_up_in_series():
@@ -139,6 +139,14 @@ def test_whole_route_stays_up_in_series():
     for f in glob.glob("shots/*-plan.json"):
         q = json.load(open(f, encoding="utf-8")).get("route")
         if q and "first" not in f: assert q["end"] - .5 - q["start"] - q["draw_seconds"] >= 4 - 1e-6, f
+
+def test_little_filled_ground_near_the_camera():
+    """smooth 30 m filler closer than 12 km looks melted: allow at most 6% of any frame checked"""
+    import json, make_camera as m, check_fill as f
+    for n in json.load(open("films.json", encoding="utf-8")):
+        s = json.load(open(f"shots/{n}.json", encoding="utf-8"))
+        for sh in ("16x9", "9x16"):
+            c, _ = m.build(s, sh); _r, worst, _k = f.report(c, s["peak"], (3, 17)); assert worst < .06, (n, sh, worst)
 
 if __name__ == "__main__":
     n = 0

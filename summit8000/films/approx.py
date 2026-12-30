@@ -3,8 +3,9 @@
 These lines are not surveyed, not traced from anyone's map, and must not be copied to data/routes or the app.
 Method: anchors in order (positions with a source first, then named features found on the terrain), joined by the easiest way over
 the ground: steepness, side slope and going downhill cost extra; a "ridge" section is drawn to the crest, a "gully" to the hollow.
-Each section keeps its basis, its sources and how sure it is: "good" (both ends have a source, short, one obvious way),
-"fair" (named feature found where the described height says it is) or "weak" (general side of the mountain only).
+Each section keeps its basis, its sources and how sure it is: "fair" (named feature found where descriptions say it is) or
+"weak" (general side of the mountain only). Neither is confirmation: a matching height, or a match with one mapper's estimate,
+supports a line and proves nothing. There is deliberately no higher grade.
 """
 import json, math, os, sys
 import numpy as np
@@ -51,7 +52,7 @@ def build(rid):
             la, lo_ = ter.lat0 + r[:, 1] / 110.8, ter.lon0 + r[:, 0] / (111.32 * math.cos(math.radians(ter.lat0)))
             out.append(dict(to=k["name"], basis=k["basis"], sources=k["sources"], sure=k["sure"], points=[[round(float(a), 6), round(float(b), 6)] for a, b in zip(la, lo_)]))
         prev = p
-    json.dump(dict(WARNING="APPROXIMATE. For films only. Not surveyed, not mapped, not for navigation. Do not copy to data/routes or the app.", route=rid, peak=A["peak"], **({"summit_at": A["summit_at"]} if "summit_at" in A else {}), left_out=A.get("left_out", []), sections=out), open(os.path.join(HERE, "approx", rid + ".json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    json.dump(dict(WARNING="APPROXIMATE. For films only. Not surveyed, not mapped, not for navigation. Do not copy to data/routes or the app.", route=rid, peak=A["peak"], **{k: A[k] for k in ("summit_at", "marks") if k in A}, left_out=A.get("left_out", []), sections=out), open(os.path.join(HERE, "approx", rid + ".json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print("  wrote", len(out), "sections")
 
 if __name__ == "__main__":

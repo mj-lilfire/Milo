@@ -11,7 +11,7 @@ const frameOf = (page, part) => page.frames().find((f) => f !== page.mainFrame()
 const model = (page) => page.evaluate(() => {
   const m = window.__mockHost.model;
   return {
-    state: { ...m.state }, route: m.route, markers: m.markers, hazardCells: m.hazardCells ? { n: m.hazardCells.cells.length, status: m.hazardCells.status, reason: m.hazardCells.reason, received: m.hazardCells.received, entries: [...new Set(m.hazardCells.cells.map((c) => c.length))].join(), basis: m.hazardCells.basis, cellSizeKm: m.hazardCells.cellSizeKm } : null,
+    state: { ...m.state }, route: m.route, markers: m.markers, hazardCells: m.hazardCells ? { n: m.hazardCells.cells.length, status: m.hazardCells.status, reason: m.hazardCells.reason, counts: ['sections', 'notChecked', 'estimated', 'straight'].map((k) => (Array.isArray(m.hazardCells[k]) ? m.hazardCells[k].length : m.hazardCells[k])).join(), received: m.hazardCells.received, entries: [...new Set(m.hazardCells.cells.map((c) => c.length))].join(), basis: m.hazardCells.basis, cellSizeKm: m.hazardCells.cellSizeKm } : null,
     viewportRect: m.viewportRect, peers: [...m.peers].map(([id, p]) => ({ id, ...p })),
   };
 });
@@ -165,7 +165,7 @@ run('embedded layouts', async (browser) => {
       && await until(async () => { const all = await Promise.all(Object.values(panels).map((f) => st(f, () => { const s = window.__summit.store.get(); return `${s.route?.id}|${Date.parse(s.now)}`; }))); return all.every((v) => v === all[0] && v.startsWith('k2-abruzzi|')); });
     check('panels: a route chosen in the top panel opens on every page with one clock', onK2);
     const m2 = await until(async () => { const m = await model(page); return m.route.routeId === 'k2-abruzzi' && m.state.routeId === 'k2-abruzzi' && m.markers.markers.length + (m.markers.notShown?.length ?? 0) === 5 ? m : null; });
-    check('panels: K2\u2019s route message holds only sourced waypoints: Camp 3 (off the ground) and Camp 4 (not sourced) come without a position', m2 && !m2.route.waypoints.some((w) => w.id === 'c4') && m2.route.notPlaced.find((w) => w.id === 'c4')?.reason === 'position not sourced' && m2.route.waypoints.find((w) => w.id === 'c1')?.placed === true && !m2.route.waypoints.some((w) => w.id === 'c3') && m2.route.notPlaced.some((w) => w.id === 'c3') && m2.route.linePlaced === true && m2.route.lines.length === 1);
+    check('panels: K2\u2019s route message holds only sourced waypoints: Camp 3 (off the ground) and Camp 4 (not sourced) come without a position', m2 && !m2.route.waypoints.some((w) => w.id === 'c4') && m2.route.notPlaced.find((w) => w.id === 'c4')?.reason === 'position has no source' && m2.route.waypoints.find((w) => w.id === 'c1')?.placed === true && !m2.route.waypoints.some((w) => w.id === 'c3') && m2.route.notPlaced.some((w) => w.id === 'c3') && m2.route.linePlaced === true && m2.route.lines.length === 1);
     check('panels: the host gets the K2 route, its markers and an opening camera for it', m2 && m2.state.peakId === 'k2' && m2.state.camera.altM !== 9600, JSON.stringify(m2?.state?.camera));
     check('panels: the top bar clock is in Pakistan time for K2 (route data offset)', /PKT/.test(await panels.top.locator('#clock').innerText()));
 
@@ -176,6 +176,7 @@ run('embedded layouts', async (browser) => {
     // Each peak shown is on a finer file: one grid and one fill mask, fetched once each, by the scene page alone.
     const files = binsOf().map((b) => b.url.replace(/^.*\/terrain\//, '')).sort();
     check('panels: only the scene page loads terrain, the two peaks\u2019 grids and fill masks once each, and nothing more for the layer', binsOf().every((b) => b.from === 'left') && JSON.stringify(files) === JSON.stringify(['hma/everest.bin', 'hma/everest.fill.bin', 'hma/k2.bin', 'hma/k2.fill.bin']), files.join(','));
+    check('panels: K2\u2019s sections that were not checked are named in the band, and the host gets the same counts', m3.hazardCells.counts === '6,3,2,1' && await until(async () => /Not checked: 3 of 6 sections\. Estimated line: 2\. Straight line between camps: 1\. This does not mean there is no hazard\./.test(await panels.bottom.locator('.live__hazard-note').innerText())), m3.hazardCells.counts);
     check('panels: the band says how many cells the scene page sent, with no word of failure', await until(async () => / cells sent to the 3D host/.test(await panels.bottom.locator('.live__hazard-note').innerText())) && !/could not be shown|not shown yet/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
     check('panels: the band says what the layer is and what it cannot see', /from slope shape only\. Not an avalanche forecast\. Colour: type of ground\. Outline: how serious, not how likely\. Outline: solid most serious/.test(await panels.bottom.locator('.live__hazard-note').innerText()) && /cannot see/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
     await panels.bottom.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
@@ -221,7 +222,7 @@ run('embedded layouts', async (browser) => {
     await app.evaluate(() => { location.hash = '#/view3d'; });
     await app.waitForFunction(() => document.getElementById('view').dataset.view === 'view3d' && document.querySelector('#view .v3d'));
     await settle(page, 500);
-    check('overlay / 3D view: the host\u2019s credit corner is clear: no note of ours, and Sources is a plate at the right', await app.locator('.tv__hole-note').isHidden() && await st(app, () => document.querySelector('.strip').getBoundingClientRect().left > innerWidth / 2 && ![...document.querySelectorAll('#view .glass')].some((e) => { const b = e.getBoundingClientRect(); return b.width && b.left < 900 && b.bottom > innerHeight - 144; })));
+    check('overlay / 3D view: the host\u2019s credit corner is clear: no note of ours, and Sources is a plate at the right', await app.locator('.tv__hole-note').isHidden() && await st(app, () => document.querySelector('.strip').getBoundingClientRect().left > innerWidth / 2 && ![...document.querySelectorAll('#view .glass')].some((e) => { const b = e.getBoundingClientRect(); return b.width && b.left < 900 && b.bottom > innerHeight - 164; })));
     check('overlay / 3D view: mounts without a canvas and says the host draws the terrain', await st(app, () => document.querySelectorAll('canvas').length) === 0 && /The 3D host draws the terrain/.test(await words(app, '#view .v3d__note')));
     const vr2 = (await until(async () => { const m = await model(page); return m.viewportRect.visible ? m : null; }))?.viewportRect;
     check('overlay / 3D view: the hole is the whole window, as on Live', vr2 && vr2.visible && Math.abs(vr2.height - hole.height) < 1 && Math.abs(vr2.y) < 1, JSON.stringify(vr2));
@@ -272,7 +273,7 @@ run('embedded layouts', async (browser) => {
     await app.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz')?.textContent ?? ''), null, { timeout: 30000 });
     const hz = await until(async () => { const m = await model(page); return m.hazardCells && m.hazardCells.n > 0 && m.viewportRect.visible ? m : null; }, 10000);
     check('overlay / Hazards: the classes switched on in the tab are sent to the host as cells', hz && hz.hazardCells.n > 100, JSON.stringify(hz?.hazardCells));
-    check('overlay / Hazards: the host draws nothing while the Hazards layer is off, and the tab says so', /^Hazard areas are not shown yet\. The Hazards layer is switched off/.test(await app.locator('.hz-say').innerText()), await app.locator('.hz-say').innerText());
+    check('overlay / Hazards: a host with hazardNotes draws the tab\u2019s cells with the layer off, so the tab does not say otherwise', (await model(page)).state.layers.hazards === false && await until(async () => await app.locator('.hz-say').isHidden()));
     check('overlay / Hazards: the elevation model is loaded for the figures, still without a canvas', requests.some((u) => /terrain\/hma\/everest\.bin$/.test(u)) && await st(app, () => document.querySelectorAll('canvas').length) === 0);
 
     await app.evaluate(() => { location.hash = '#/live'; });
@@ -298,12 +299,41 @@ run('embedded layouts', async (browser) => {
       return { page, app, errors, note: () => app.locator('.live__hazard-note').innerText() };
     };
 
-    const old = await start('&hazardClass=0');
+    const old = await start('&hazardClass=0&hazardNotes=0');
     const cells = await until(async () => { const h = (await model(old.page)).hazardCells; return h?.n > 0 ? h : null; }, 30000);
     check('older host: it gets four-entry cells and keeps every one', cells && cells.entries === '4' && cells.n === cells.received && cells.n > 50 && cells.status === 'ready', JSON.stringify(cells));
-    check('older host: the page does not say that colour is the type of ground there', await until(async () => /cells sent to the 3D host/.test(await old.note())) && /Redder and solid outline: more serious ground, not more likely\./.test(await old.note()) && !/Colour: type of ground/.test(await old.note()), (await old.note()).slice(0, 200));
+    check('older host: the page does not say that colour is the type of ground there', await until(async () => /^[\d,]+ cells within 450 m of the route/.test(await old.note())) && /Redder and solid outline: more serious ground, not more likely\./.test(await old.note()) && !/Colour: type of ground/.test(await old.note()), (await old.note()).slice(0, 200));
+    await old.app.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+    await old.app.evaluate(() => { location.hash = '#/hazards'; });
+    check('older host, layer off: the Hazards tab says that the host does not draw its areas', await until(async () => await old.app.locator('.hz-say').count() && /^Hazard areas are not shown yet\. The Hazards layer is switched off/.test(await old.app.locator('.hz-say').innerText()), 30000));
     check('older host: no console errors', old.errors.length === 0, old.errors.slice(0, 3).join(' | '));
     await old.page.context().close();
+
+    // The warning is on one screen or the other, whoever comes and goes.
+    const WARNING = /Hazard areas from slope shape only\. Not an avalanche forecast\. Colour: type of ground\. Outline: how serious, not how likely\. Outline: solid most serious/;
+    const plain = await start('&hazardNotes=0&transport=broadcast');
+    check('host without hazardNotes: the page keeps both warning lines and the outline key in sight', await until(async () => / cells within /.test(await plain.note()), 30000) && WARNING.test((await plain.note()).replace(/\s+/g, ' ')) && await plain.app.locator('.live__hazard-warn').isVisible(), await plain.note());
+    await plain.page.screenshot({ path: path.join(FINAL, 'mock-host-hazard-warning.png') });
+    await plain.page.context().close();
+    const pair = await start('&transport=broadcast');
+    check('host with hazardNotes: the page leaves its warning out', await until(async () => await pair.app.locator('.live__hazard-warn').isHidden(), 30000));
+    // A second host on the same channel, without hazardNotes: it joins, answers pings, then falls silent.
+    await pair.page.evaluate(async () => {
+      const { createMockHost } = await import(new URL('mock-host.js', location.href).href);
+      const channel = window.__second = new BroadcastChannel('summit8000-bridge-v1');
+      const second = createMockHost({ capabilities: ['pick'], sourceId: 'second', send: (t) => channel.postMessage(t) });
+      channel.onmessage = (e) => second.receive(e.data);
+      second.start();
+    });
+    check('a second host without hazardNotes joins: the warning is back on the page', await until(async () => await pair.app.locator('.live__hazard-warn').isVisible()));
+    await pair.app.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+    await pair.app.evaluate(() => { location.hash = '#/hazards'; });
+    check('two hosts, one without hazardNotes, layer off: the Hazards tab keeps the sentence', await until(async () => await pair.app.locator('.hz-say').count() && /The Hazards layer is switched off/.test(await pair.app.locator('.hz-say').innerText()), 12000));
+    await pair.app.evaluate(() => { location.hash = '#/live'; });
+    await pair.app.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+    await pair.page.evaluate(() => window.__second.close());
+    check('the second host leaves: the warning goes from the page again', await until(async () => await pair.app.locator('.live__hazard-warn').isHidden(), 40000));
+    await pair.page.context().close();
 
     const no = await start('&refuse=hazardCells');
     check('a host that refuses the cells: Live shows the failed sentence', await until(async () => (await no.note()).startsWith(FAILED), 30000) && /refused/.test(await no.note()), (await no.note()).slice(0, 200));
@@ -318,6 +348,14 @@ run('embedded layouts', async (browser) => {
     const failed = await until(async () => { const h = (await model(none.page)).hazardCells; return h?.status === 'failed' ? h : null; }, 30000);
     check('no terrain: the host is told that it failed, and why', failed && failed.n === 0 && /no terrain model/.test(failed.reason), JSON.stringify(failed));
     check('no terrain: the page shows the failed sentence', await until(async () => (await none.note()).startsWith(FAILED)), (await none.note()).slice(0, 200));
+    // The Hazards tab says it for itself, with the Live layer off.
+    await none.app.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+    check('no terrain, layer off: the failure of the layer is taken back', await until(async () => (await model(none.page)).hazardCells?.status === 'working'));
+    await none.app.evaluate(() => { location.hash = '#/hazards'; });
+    const tab = await until(async () => { const q = await model(none.page); return q.hazardCells?.status === 'failed' ? q : null; }, 30000);
+    check('no terrain, layer off: the Hazards tab sends "failed" with its reason', tab && tab.state.layers.hazards === false && /no terrain model/.test(tab.hazardCells.reason), JSON.stringify(tab?.hazardCells));
+    await none.app.evaluate(() => { location.hash = '#/live'; });
+    check('no terrain, layer off: leaving the tab takes it back', await until(async () => (await model(none.page)).hazardCells?.status === 'working'));
     await none.page.context().close();
   }
 
@@ -351,7 +389,30 @@ run('embedded layouts', async (browser) => {
     await fits('Sources open');
     await app.locator('.strip summary').click();
     await app.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
-    await fits('hazard note shown');
+    await app.waitForFunction(() => / cells within /.test(document.querySelector('.live__hazard-line').textContent), null, { timeout: 30000 });
+    await fits('hazard line shown');
+    const box = () => app.evaluate(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }; return { box: r('.live__hazard-note'), side: r('.live__side'), text: document.querySelector('.live__hazard-note').innerText.trim() }; });
+    const inColumn = (q) => q.box.l >= q.side.l - 1 && q.box.r <= q.side.r + 1 && q.box.t >= q.side.b;
+    const shut = await box();
+    check('hazard line: one short line in the right-hand column, under the side panel, without the warning the host shows', /^[\d,]+ cells within 450 m of the route$/.test(shut.text) && shut.box.b - shut.box.t < 50 && inColumn(shut), JSON.stringify(shut));
+    check('hazard line: the host shows the warning meanwhile', await page.locator('.host-notes').getAttribute('data-hazard-notes') === 'true');
+    await page.screenshot({ path: path.join(FINAL, 'mock-host-hazard-line.png') });
+    await app.click('.live__hazard-row button');
+    await fits('hazard details open');
+    const wideOpen = await box();
+    check('hazard details: method, limits and classes, still in the column and clear of the side panel', /Method/.test(wideOpen.text) && /It cannot see seracs, crevasses, snowpack or current conditions\./.test(wideOpen.text) && /Avalanche slope band/.test(wideOpen.text) && inColumn(wideOpen), JSON.stringify(wideOpen));
+    await page.screenshot({ path: path.join(FINAL, 'mock-host-hazard-details.png') });
+    await app.click('.live__hazard-row button');
+    await fits('hazard details closed');
+    await app.evaluate(() => { const s = document.getElementById('peak-select'); s.value = 'makalu'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+    const mk = await until(async () => { const q = await model(page); return q.route.routeId === 'makalu-nw-ridge' && q.hazardCells?.status === 'ready' ? q.hazardCells : null; }, 30000);
+    await until(() => app.evaluate(() => !document.querySelector('.live__hazard-cover').hidden));
+    const cover = await box();
+    check('hazard line, Makalu: the sections that were not checked are counted in view, with the counts the host got', /Not checked: 6 of 7 sections\. Estimated line: 1\. This does not mean there is no hazard\./.test(cover.text) && mk?.counts === '7,6,1,0' && inColumn(cover), JSON.stringify({ cover, counts: mk?.counts }));
+    await fits('hazard line with sections not checked');
+    await page.screenshot({ path: path.join(FINAL, 'mock-host-hazard-makalu.png') });
+    await app.evaluate(() => { const s = document.getElementById('peak-select'); s.value = 'everest'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+    await until(async () => (await model(page)).route.routeId === 'everest-south-col');
     await page.setViewportSize({ width: 2000, height: 1000 });
     await fits('after a resize');
     await app.evaluate(() => { location.hash = '#/hazards'; });

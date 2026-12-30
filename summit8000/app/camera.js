@@ -163,14 +163,15 @@ export function routeInView(pose, poly, terrain = null, opts = {}) {
  * How much of the lower picture (0 to 1) shows where the terrain model stops: its cut side, or the empty ground
  * beyond it. Rays through the lower part of the picture are followed until they meet the ground;
  * one that points clearly downwards and meets none has run off the model. Far edges just under
- * the horizon are not counted: haze hides them.
+ * the horizon are not counted: haze hides them. fromV: the lowest part that counts, -1 being the foot of
+ * the picture; a phone's sheet covers what is under it.
  */
-export function showsEdge(terrain, pose, { fovDeg = OPENING.fovDeg, aspect = 1.5, downDeg = 3 } = {}) {
+export function showsEdge(terrain, pose, { fovDeg = OPENING.fovDeg, aspect = 1.5, downDeg = 3, fromV = -1 } = {}) {
   if (!terrain) return 0;
   let off = 0, all = 0;
   const { f, r, u } = basis(pose.position, pose.target);
   const tv = Math.tan(fovDeg * DEG / 2), th = tv * aspect, o = pose.position;
-  for (const v of [-1, -0.6, -0.25, 0.1]) for (const h of [-1, -0.5, 0, 0.5, 1]) {
+  for (const v of [-1, -0.6, -0.25, 0.1].map((q) => fromV + (q + 1) * (0.1 - fromV) / 1.1)) for (const h of [-1, -0.5, 0, 0.5, 1]) {
     const d = [0, 1, 2].map((i) => f[i] + r[i] * h * th + u[i] * v * tv), l = Math.hypot(...d);
     all += 1;
     if (Math.asin(d[2] / l) > -downDeg * DEG) continue;
@@ -243,7 +244,9 @@ export function openingCamera(poly, terrain = null, { aspect = 1.5, fovDeg = OPE
   const tv = fullTv * OPENING.fill, th = tv * Math.max(0.4, aspect);
   const clear = Boolean(insets);
   const lim = frameLimits(insets, OPENING.clearFill);
-  const wpLim = waypointLimits(lim, waypointPad);
+  // Inside the filled part, and with the room routeInView asks for: that is a share of the whole clear part.
+  const own = waypointLimits(lim, waypointPad), asked = waypointLimits(frameLimits(insets), waypointPad);
+  const wpLim = { h0: Math.max(own.h0, asked.h0), h1: Math.min(own.h1, asked.h1), v0: Math.max(own.v0, asked.v0), v1: Math.min(own.v1, asked.v1) };
   // Bearing of the approach (first waypoint to last): a mild preference for standing behind it.
   const first = pts[0], last = pts[pts.length - 1];
   const approach = Math.hypot(last.x - first.x, last.y - first.y) > 0.05 ? Math.atan2(last.x - first.x, last.y - first.y) : null;
@@ -317,7 +320,7 @@ export function openingCamera(poly, terrain = null, { aspect = 1.5, fovDeg = OPE
     // The edge of the terrain and a hidden route cost most. Both are slow to work out, so only where they can change the choice.
     for (const c of tries) {
       if (best && c.score <= best.score) break;
-      const edge = showsEdge(terrain, { position: c.position, target: c.aim }, { fovDeg, aspect });
+      const edge = showsEdge(terrain, { position: c.position, target: c.aim }, { fovDeg, aspect, fromV: aspect < 1 ? Math.min(-0.2, -1 + 2 * (insets?.bottom ?? 0)) : -1 });
       const pose = { position: c.position, target: c.aim };
       const seen = Math.min(c.share, legs ? routeInView(pose, legs, terrain, { aspect, fovDeg, insets }).unhiddenShare : 1);
       c.score -= 40 * Math.max(0, 0.8 - seen);

@@ -269,12 +269,16 @@ Answers section 7 of `unreal/EMBED.md`. All fields are additive, the protocol ve
 | | `position` | As before: `"verified"`, `"derived"` or `"unverified"`. `"unverified"` here is a sourced position with `positionVerified` false; the page itself now marks it sourced. Prefer `placement`. |
 | `hazardCells.cells[]` | fifth entry, class (optional) | `"avalanche"` #FF7A5C, `"runout"` #FFD166, `"fall"` #FF9CF0 or `"lee"` #B9A8FF: colour is the type of ground. The fourth entry, level, decides the outline: solid from 0.8, dashed from 0.5, dotted below. At most 24,000 cells a message. Sent only while every connected host's `hello` lists `hazardClass`; see below. |
 | `hazardCells` | `status` (optional) | `"working"`: no answer yet, `cells` is empty. `"ready"`: `cells` is the answer, and an empty list means that the ground was checked and none of it meets the limits. `"failed"`: the cells could not be worked out, `cells` is empty. |
+| | `sections` | How many sections the route has (the stretches between neighbouring waypoints, as in the page's section list). |
+| | `notChecked` | One text per section that was not checked, because a camp's position has no source or does not match the ground: `Camp 2 to Camp 3 (position given for Camp 3 does not match the ground)`. At most 120 characters each. |
+| | `estimated` | The same for sections checked beside a line with an end whose position has no source. |
+| | `straight` | The same for sections checked along a straight line between sourced camps, not the climbed route. |
 | | `reason` (optional) | Why, as plain text of at most 200 characters. With `"failed"`, and with `"working"` when a layer or every class is switched off. |
 | `route` | `linePlaced` (boolean) | True only when a mapped line is sent. |
 | | `basis` | Show it: `Mapped route line, © OpenStreetMap contributors (ODbL)`, `Mapped route line in 2 pieces that are not joined, ...` (Everest North Col), or `No mapped line for this route`. |
 | | `polyline` | The longest unbroken piece of the mapped line, or empty. |
 | | `lines[]` | One `"mapped"` entry per unbroken piece: **draw each on its own and never join two**. `kind` `"mapped"` (solid) or `"derived"` (dashed: from the mapped line to a waypoint whose position was derived; no route has one today). |
-| | `notPlaced[]` | Every other waypoint, with listed altitude and reason and no position on purpose: those off the ground, and those nobody could source (`position not sourced`), even where the page draws a dashed ring. |
+| | `notPlaced[]` | Every other waypoint, with listed altitude and reason and no position on purpose: those off the ground, and those nobody could source (`position has no source`), even where the page draws a dashed ring. |
 | `markers.markers[]` | `estimated` (boolean) | True for a dead-reckoned position, and for a sample marker made from a waypoint whose position nobody could source. |
 | | `sample` (boolean) | True for the scripted sample team, false for imported fixes. |
 
@@ -299,9 +303,26 @@ Answers section 7 of `unreal/EMBED.md`. All fields are additive, the protocol ve
   four entries; when the old one has gone (silent for 16 s) the set is sent again with its classes.
   A viewer that never says `hello` counts as old. The set kept for a host that joins later is
   written in the form that suits the hosts present at that moment.
+- **Sections that were not checked.** All four fields above go out with every `hazardCells` message, empty
+  lists included. With `"working"` and `"failed"` every section is in `notChecked`, because none has been checked
+  then. In the bridge a list of more than 100 entries, or that is no list, is left out (not known); an entry that is
+  not text is kept as `a section with no name`, so the count stays true; `sections` is left out when it is smaller than
+  the number of names. The count line is the viewer's (`UncheckedNote` in `S8KEmbedHazards.h`) and the page's
+  (`countLine` in `core/coverage.js`): change both or neither. Over all 15 routes: 30 of 82 sections not checked, 18 on an
+  estimated line, 1 on a straight line, 33 on a mapped line.
+- **Who shows the hazard warning.** A viewer that writes "Hazard areas from slope shape only. Not an
+  avalanche forecast." and the colour line on its own screen whenever the layer is on lists
+  `hazardNotes` in its `hello`. In the overlay the page then leaves out its copy. It keeps it while no
+  host is connected, while a host is not `ready`, and when any host present does not list it, so for a
+  moment the warning may stand twice. A host that falls silent is noticed after about 16 s.
+  `hazardNotes` also means that the viewer draws the cells the Hazards tab sends while the Hazards layer
+  is off; for any other viewer the tab says that they are not drawn.
+- **Room for the viewer's notes.** In the overlay 140 px above the `notes` corner of `glassRects` stay
+  clear (the corner itself is 24 px from the edges).
 - **No confirmation exists in the protocol.** The page cannot know that cells were drawn. If a
-  viewer cannot use them, it can send `error` with `hazardCells` in its `code` or `message`: the
-  page then shows the failed sentence until the next set is sent. The present viewer sends none.
+  viewer cannot use them, it sends one `error` with the code `hazard-cells` for the set it refused or
+  read only in part (`hazardCells` in the code or message counts too). The page then shows the failed
+  sentence until the next set is sent.
 - **No straight links between camps are sent.** Only the Plan view draws them, dashed and
   labelled. Please do not join camps with a line in the viewer.
 - **Summits.** The main summit with a cited position is always sent, even where the terrain model

@@ -359,7 +359,7 @@ function makeLine(points, { color, width, opacity, depthTest, order, bias = 0.00
 const MARK_WORDS = {
   sourced: 'position sourced: read from a named map object or page, not surveyed',
   derived: 'derived position, an estimate worked out on a mapped line',
-  unverified: 'position unverified: no source was found for it',
+  unverified: 'position has no source',
 };
 
 // Points the opening pose must hold: the mapped line (thinned) and then the placed waypoints,
@@ -615,16 +615,19 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     btn.type = 'button';
     btn.dataset.wp = w.id;
     btn.dataset.mark = w.mark;
-    btn.title = `${shortName(w.name)}: ${MARK_WORDS[w.mark]}`;
-    btn.setAttribute('aria-label', `${w.name}, ${altText(w)}, ${MARK_WORDS[w.mark]}`);
+    const gap = w.lineGapText ? `. ${w.lineGapText}` : '';
+    btn.title = `${shortName(w.name)}: ${MARK_WORDS[w.mark]}${gap}`;
+    btn.setAttribute('aria-label', `${w.name}, ${altText(w)}, ${MARK_WORDS[w.mark]}${gap}`);
     const text = h('span', 'tv-wp__text');
     text.append(h('span', 'tv-wp__name', shortName(w.name)), h('span', 'tv-wp__alt', `${altText(w)}${w.mark === 'derived' ? ' \u00b7 derived' : ''}`));
+    // Said on the picture too: without it the camp seems to be a mistake beside the line.
+    if (w.lineGapShort) { btn.classList.add('tv-wp--off'); text.append(h('span', 'tv-wp__alt tv-wp__gap', w.lineGapShort)); }
     btn.append(h('span', 'tv-wp__dot'), text);
     // The word stays when the label text is dropped for room.
     if (w.mark === 'derived') btn.append(h('span', 'tv-wp__tag', 'derived'));
     btn.addEventListener('click', () => emitPick({ type: 'waypoint', id: w.id, xKm: w.x, yKm: w.y, altM: w.altM }));
     overlay.append(btn);
-    items.set(`wp:${w.id}`, { el: btn, pos: worldAt(w.x, w.y, w.altM), priority: (PRIORITY[w.kind] ?? 3) - (w.kind === 'camp' ? w.index * 0.01 : 0) /* the highest camp first */, kind: 'waypoint', id: w.id, occluded: false });
+    items.set(`wp:${w.id}`, { el: btn, pos: worldAt(w.x, w.y, w.altM), priority: (w.lineGapShort ? 0.5 : PRIORITY[w.kind] ?? 3) - (w.kind === 'camp' ? w.index * 0.01 : 0) /* the highest camp first */, kind: 'waypoint', id: w.id, occluded: false });
   }
 
   // One label for each straight link at its middle, longest first: where two would overlap the
@@ -836,7 +839,15 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       .map((e) => e.getBoundingClientRect())
       .filter((r) => r.width > 0 && r.height > 0);
     let labelW = 0;
-    for (const it of items.values()) if (it.kind === 'waypoint') labelW = Math.max(labelW, it.el.offsetWidth);
+    // Measured with their words, also those whose words are left out just now: the fit must not
+    // depend on which labels the last picture had room for.
+    for (const it of items.values()) {
+      if (it.kind !== 'waypoint') continue;
+      const bare = it.el.classList.contains('is-compact'), hidden = it.el.hidden;
+      it.el.classList.remove('is-compact'); it.el.hidden = false;
+      labelW = Math.max(labelW, it.el.offsetWidth);
+      it.el.classList.toggle('is-compact', bare); it.el.hidden = hidden;
+    }
     if (!labelW) labelW = 190; // labels not laid out yet: room for the longest usual one
     // The dot sits LABEL_DOT_PX in from the left edge of its label; frame units are 2 per picture.
     const waypointPad = {

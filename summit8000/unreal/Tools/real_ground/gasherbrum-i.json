@@ -1,0 +1,9 @@
+{
+ "peak": "gasherbrum-i",
+ "extentKm": 32.0,
+ "lat0": 35.7242,
+ "lon0": 76.6967,
+ "size": 504,
+ "value": "0 = all filled from 30 m data, 255 = all real 8 m data; row 0 north, column 0 west",
+ "realPercent": 79.7
+}

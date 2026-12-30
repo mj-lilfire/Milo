@@ -7,6 +7,7 @@
 .globe__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; opacity: 0; }
 .globe__canvas:active { cursor: grabbing; }
 .globe.is-ready .globe__canvas { opacity: 1; transition: opacity 500ms ease; }
+.globe.is-instant .globe__canvas { transition: none; }
 .globe__canvas:focus-visible { outline: 2px solid var(--focus-light); outline-offset: -4px; box-shadow: none; }
 .globe__labels, .globe__lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .globe__line { fill: none; stroke: #F4F7FA; stroke-width: 1.4; }

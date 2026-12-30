@@ -25,6 +25,9 @@ test('notes corner: bottom left when that is clear, above what stands there when
   const page = { x: 0, y: 0, width: 1920, height: 1080 };
   assert.deepEqual(notesCorner([rect(1400, 100, 500, 900, true)], page), { x: 24, y: 1056 });
   assert.deepEqual(notesCorner([rect(24, 1000, 800, 60)], page), { x: 24, y: 992 });
+  // 140 px above the corner stay clear: a panel that ends 164 px from the bottom leaves it, one 10 px lower does not.
+  assert.deepEqual(notesCorner([rect(24, 890, 1800, 26)], page), { x: 24, y: 1056 });
+  assert.deepEqual(notesCorner([rect(24, 890, 1800, 36)], page), { x: 24, y: 882 });
   // A side panel leaves less than the full width: the corner stays, beside the panel.
   assert.deepEqual(notesCorner([rect(640, 80, 380, 800, true)], { x: 0, y: 0, width: 1024, height: 900 }), { x: 24, y: 876 });
   // Nowhere clear: still an answer.

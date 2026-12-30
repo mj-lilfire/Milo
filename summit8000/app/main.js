@@ -6,7 +6,7 @@
 import { store, DEFAULT_LAYERS, routePatch } from './store.js';
 import { buildSampleScenario, localTimeFor } from './scenario.js';
 import { el, clear, fill, errorPanel, fmtClock, fmtDate, fmtNum, FAR_DATE_DAYS } from './ui.js';
-import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect, hostsReadHazardClass } from './bridge.js';
+import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect, hostsReadHazardClass, hostsShowHazardNotes } from './bridge.js';
 import {
   PANEL_PARTS, sourceIdFor, isSceneDriver, toShared, createApplyShared, createScenePublisher,
   createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear, syncCloudLook, hazardInfo, createHazardRefusals,
@@ -19,6 +19,7 @@ import { routeHazardCells } from './views/hazards-logic.js';
 import * as routes from '../core/routes.js';
 import * as terrain from '../core/terrain.js';
 import * as hazard from '../core/hazard.js';
+import { hazardLines } from '../core/coverage.js';
 import * as weather from '../core/weather.js';
 import * as physiology from '../core/physiology.js';
 import * as plan from '../core/plan.js';
@@ -424,7 +425,7 @@ function startBridge() {
     store, isDriver: () => driver,
     send: (type, payload) => { if (type === 'hazardCells') refusals.sending(); return bridge.send(type, payload); },
     teamView,
-    hazardCellsFor: (t, route, peak) => routeHazardCells(hazard, t, routes.routeLines(routes.routePlacement(route, peak, t))),
+    hazardCellsFor: (t, route, peak) => routeHazardCells(hazard, t, hazardLines(routes.routePlacement(route, peak, t))),
     loadTerrain,
   });
   if (viewCells?.[0]) publisher.setViewCells(viewCells[0], store.get().terrain, viewCells[1]);
@@ -432,10 +433,10 @@ function startBridge() {
   // Docked panels: the scene page's hazard message reaches its siblings too, and is all they know of it.
   bridge.on('hazardCells', (p) => { if (!driver) { refusals.sending(); store.set({ hazardScene: hazardInfo(p) }); } });
   bridge.on('error', (p, msg) => refusals.error(p, msg.source, bridge.peers().find((x) => x.source === msg.source)?.role ?? null));
-  for (const type of ['hello', 'ready', 'viewer', 'pong']) {
+  for (const type of ['hello', 'ready', 'viewer', 'ping', 'pong']) {
     bridge.on(type, () => {
       refusals.present(hosts().map((p) => p.source));
-      store.set({ hazardClassesShown: hostsReadHazardClass(bridge.peers()) });
+      store.set({ hazardClassesShown: hostsReadHazardClass(bridge.peers()), hazardNotesByHost: hostsShowHazardNotes(bridge.peers()) });
     });
   }
 
