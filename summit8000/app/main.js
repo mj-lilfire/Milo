@@ -38,6 +38,8 @@ const VIEWS = [
   { id: 'plan', title: 'Plan', file: './views/plan.js', page: true },
   { id: 'history', title: 'History', file: './views/history.js', page: true, immersive: true },
   { id: 'replay', title: 'Replay', file: './views/replay.js', page: true },
+  // No pill in the bar: reached from Sources, from the small link beside the clock and, on a phone, from More.
+  { id: 'references', title: 'References', file: './views/references.js', page: true, immersive: true, small: true },
 ];
 
 // How the page is embedded (query string): standalone, one docked panel, or the overlay.
@@ -149,7 +151,7 @@ async function showView(def, { focus = false } = {}) {
   document.documentElement.dataset.immersive = String(def.immersive === true && !panelPart);
   closeMenus();
   updateStatus();
-  for (const a of $('tabs').querySelectorAll('a')) {
+  for (const a of [...$('tabs').querySelectorAll('a'), $('refs-link')]) {
     if (a.dataset.view === def.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   $('more-btn')?.classList.toggle('is-current', PHONE_MORE.includes(def.id));
@@ -218,9 +220,9 @@ function closeMenus() { for (const m of menus) m.close(); }
 
 // The tab bar. On a phone it holds four views and "More", which opens the others and the
 // panel style; at every other width all of them are in the bar and "More" is not shown.
-const PHONE_MORE = ['view3d', 'plan', 'history'];
+const PHONE_MORE = ['view3d', 'plan', 'history', 'references'];
 function buildTabs() {
-  const link = (v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: 'topbar__tab glass-tab' }, icon(v.id), el('span', {}, v.title));
+  const link = (v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: ['topbar__tab glass-tab', v.small && 'topbar__tab--more'] }, icon(v.id), el('span', {}, v.title));
   const shown = VIEWS.filter((v) => !(v.page && embed.mode === 'panel'));
   const more = el('div', { class: 'topbar__more', id: 'tabs-more', 'aria-label': 'More' }, shown.filter((v) => PHONE_MORE.includes(v.id)).map(link),
     el('button', { type: 'button', class: 'topbar__morereader', id: 'reader-btn-phone', 'aria-controls': 'reader-pop' }, icon('panels'), 'Panel style'));
@@ -231,6 +233,9 @@ function buildTabs() {
   }
   $('tabwell').append(...nodes, moreBtn);
   $('reader-btn').append(icon('panels'));
+  $('refs-link').append(icon('references'));
+  // Where the bar has no room for that link (tablets), it is in the panel menu.
+  $('reader-pop').append(el('a', { class: 'pop__refs', href: '#/references' }, icon('references'), 'References'));
   // The menus open only where their button is shown; on a wide screen the same nodes sit in the bar.
   const toggled = (node) => ({ get hidden() { return !node.classList.contains('is-open'); }, set hidden(v) { node.classList.toggle('is-open', !v); }, contains: (t) => node.contains(t), querySelector: (q) => node.querySelector(q), addEventListener: (...a) => node.addEventListener(...a) });
   menus = [
@@ -245,12 +250,13 @@ function updateStatus() {
   // The Replay view shows a published case, not the scenario: the sample chip and the scenario
   // clock would read as statements about the case, so they give way to a plain label there.
   // The History view shows what published sources record, for which the same holds.
-  const onHistory = viewEl.dataset.view === 'history', onCase = viewEl.dataset.view === 'replay' || onHistory;
+  const onHistory = viewEl.dataset.view === 'history', onRefs = viewEl.dataset.view === 'references', onCase = viewEl.dataset.view === 'replay' || onHistory || onRefs;
   $('sample-chip').hidden = !st.sampleData || onCase;
   clock.classList.toggle('topbar__clock--note', onCase);
   const label = $('clock-label');
   label.textContent = '';
   if (onCase) {
+    if (onRefs) { clock.textContent = 'Sources and credits'; clock.title = 'The scenario clock and the sample data of the other views do not apply to this page.'; return; }
     clock.textContent = `Published ${onHistory ? 'history' : 'case'} \u00b7 not live data`;
     clock.title = onHistory ? 'The History view lists what published sources record. The scenario clock and the sample data of the other views do not apply to it.' : 'The Replay view shows a reconstruction from published accounts. The scenario clock and the sample data of the other views do not apply to it.';
     return;

@@ -295,7 +295,7 @@ const gapsBody = () => [
 // ---------- the ground ----------
 
 /** Shaded relief of the terrain in hand, very dark: a sense of place, no information. */
-function drawGround(canvas, terrain) {
+export function drawGround(canvas, terrain) {
   if (!terrain) return;
   const w = Math.min(960, Math.round(window.innerWidth / 1.6)), h = Math.round(w * window.innerHeight / window.innerWidth);
   const { shades } = H.reliefShades(terrain, w, h, 13);
@@ -379,8 +379,8 @@ export default {
   mount(container, ctx) {
     const st = ctx.store.get();
     if (kept.peakId !== st.peak.id) { kept.peakId = st.peak.id; kept.open = null; kept.filters = { ...NO_FILTER }; kept.kind = ''; }
-    // Replay may have changed the switch since this view was last open.
-    kept.showNames = st.replay?.showNames ?? kept.showNames;
+    // Replay or References may have changed the switch since this view was last open.
+    kept.showNames = H.readShowNames(storage()) ?? st.replay?.showNames ?? kept.showNames;
     const ground = el('canvas', { class: 'hist__ground', 'aria-hidden': 'true' }), body = el('div', { class: 'hist__body' }, el('p', { class: 'view__loading', role: 'status' }, 'Loading the history\u2026'));
     const root = el('div', { class: 'immersive hist' }, ground, el('div', { class: 'hist__shade', 'aria-hidden': 'true' }), body);
     container.append(root);

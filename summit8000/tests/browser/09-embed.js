@@ -444,7 +444,7 @@ run('embedded layouts', async (browser) => {
       embed: document.documentElement.dataset.embed, mode: window.__summit.embed.mode, bridge: window.__summit.bridge,
       canvases: document.querySelectorAll('canvas.tv__canvas').length, hole: document.querySelectorAll('[data-viewport-hole]').length,
       hostChip: document.getElementById('host-chip').hidden, hostReadout: document.getElementById('host-readout').hidden,
-      terrain: Boolean(window.__summit.store.get().terrain), tabs: document.querySelectorAll('#tabs a').length,
+      terrain: Boolean(window.__summit.store.get().terrain), tabs: [...document.querySelectorAll('#tabs a')].filter((a) => a.getClientRects().length).length,
       importBox: document.querySelectorAll('.live-import').length, bodyBg: getComputedStyle(document.body).backgroundColor,
     }));
     check('standalone: no bridge is created and nothing about a host is shown', info.mode === 'standalone' && info.embed === 'standalone' && info.bridge === null && info.hostChip && info.hostReadout, JSON.stringify(info));

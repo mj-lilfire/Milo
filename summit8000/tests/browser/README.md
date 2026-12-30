@@ -60,3 +60,9 @@ coarser (software WebGL); the script expects the matching figures in either case
 an open route, sources, the link to Live, the names switch (nothing that holds a name is fetched or in
 the page when it is off, and Replay follows), phone sizes, control size, keyboard, and text contrast
 measured from the drawn pixels. The data is built by `node tools/build_history.mjs`.
+
+`17-references.js` checks the References page (`#/references`): the ways in, counts against
+`data/references.json`, the peak it starts on, filters, credit lines word for word, the names switch,
+phone sizes, control size, speed with every source shown, and text contrast measured from the drawn
+pixels. The data is built by `node tools/build_references.mjs`; run it again after any change to the
+routes, cases, histories, terrain files, licence notes or research notes.

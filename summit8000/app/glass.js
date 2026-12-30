@@ -14,6 +14,7 @@ const ICONS = {
   plan: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   replay: '<path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 1 1 4 13.5"/>',
   history: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
+  references: '<path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
   more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.1"/>',
   up: '<path d="m6 15 6-6 6 6"/>',
@@ -277,9 +278,10 @@ export function creditStrip(caption, terrain, { hostNote = null } = {}) {
     warnings.map((t) => el('span', { class: 'strip__part strip__part--warn' }, t)),
     el('span', { class: 'strip__open' }, el('span', { class: 'strip__openword' }, 'Sources'), icon('up', 14))));
   const credits = document.querySelector('#credits ul')?.cloneNode(true) ?? null;
+  credits?.querySelector('.credits__all')?.remove(); // it stands at the top of the panel instead
   const inner = el('div', { class: 'strip__panel glass-plate', tabindex: '0', role: 'region', 'aria-label': 'Sources and credits' });
   const rest = [...box.childNodes].filter((n) => n !== summary);
-  inner.append(...full, ...rest);
+  inner.append(el('p', { class: 'strip__all' }, el('a', { href: '#/references' }, 'All references, credits and licences')), ...full, ...rest);
   if (hostNote) inner.append(el('p', {}, hostNote));
   if (credits) inner.append(el('p', { class: 'tv__wplist-head' }, 'Sources and credits'), credits);
   box.append(inner);

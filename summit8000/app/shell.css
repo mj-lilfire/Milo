@@ -59,6 +59,14 @@ html[data-layout="phone"], html[data-layout="side"] { --edge: 8px; --top: 72px; 
 .topbar.is-far .topbar__clock { font-size: 12px; }
 .topbar__readerbtn { width: 44px; height: 44px; padding: 0; margin-left: -8px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: var(--r-pill); color: var(--text-1); }
 .topbar__readerbtn:hover { background: var(--fill); }
+#refs-link + .topbar__readerbtn { margin-left: -14px; }
+.topbar__readerbtn[aria-current="page"] { background: var(--selected); color: var(--selected-ink); }
+.topbar__tab--more { display: none; } /* in More on a phone; never a pill in the bar */
+html[data-embed="panel"] #refs-link, html[data-embed="panel"] .credits__all, html[data-embed="panel"] .strip__all { display: none; } /* a docked panel shows its own part only */
+.pop__refs { display: none; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--text-1); }
+@media (max-width: 1119px) and (min-width: 761px) { html:not([data-embed="panel"]) #refs-link { display: none; } html:not([data-embed="panel"]) .pop__refs { display: flex; } #refs-link + .topbar__readerbtn { margin-left: -8px; } }
+.strip__all { margin: -8px 0 4px; }
+.credits__all a, .strip__panel .strip__all a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .topbar .chip { height: 24px; background: var(--glass-solid); }
 .chip--on { color: var(--text-1); border-color: var(--hairline-strong); }
 .topbar__host { grid-column: 1 / -1; justify-self: center; margin: 8px 0 0; padding: 6px 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -273,6 +281,8 @@ html[data-layout="phone"]:not([data-immersive="true"]) body { padding-bottom: ca
 
 html[data-layout="side"] .topbar { padding: 12px; gap: 0 8px; }
 html[data-layout="side"][data-immersive="true"] .topbar { padding: calc(12px + var(--safe-t)) calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l)); }
+/* Room for the References link: the word is still read out, and it is in the title. */
+@media (max-width: 1500px) { .topbar__timeword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 1400px) {
   .topbar__tabs .glass-tab { padding: 0 13px; }
   .topbar__brand { font-size: 13px; letter-spacing: 0.08em; padding-right: 10px; }

@@ -35,7 +35,7 @@ run('boot and views', async (browser) => {
     && /sample data/i.test(await page.locator('#sample-chip').innerText()));
   const clock = await page.locator('#clock').innerText();
   check('scenario clock shows a local time with its zone', /^\d\d:\d\d [A-Z]{2,5}/.test(clock), clock);
-  const tabs = await page.locator('#tabs a').evaluateAll((as) => as.map((a) => `${a.getAttribute('href')}|${a.textContent}`));
+  const tabs = await page.locator('#tabs a').evaluateAll((as) => as.filter((a) => a.getClientRects().length).map((a) => `${a.getAttribute('href')}|${a.textContent}`));
   check('seven tabs in the contract order', tabs.map((t) => t.split('|')[0]).join(' ') === '#/live #/hazards #/weather #/view3d #/plan #/history #/replay', tabs.join(', '));
 
   for (const view of VIEWS) {
