@@ -1344,6 +1344,71 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 			return;
 		}
 		Report(TEXT("choosing Lhotse opens the Everest level"), bDone);
+		// The web tool may not mark any point as placed yet, so draw them all for this one check.
+		CVarS8KEmbedDrawUnplaced->Set(1, ECVF_SetByConsole);
+		ChoosePeak(TEXT("everest"));
+		break;
+	}
+	case 4:
+	{
+		const bool bArrived = ShownPeakId == TEXT("everest") && RouteLine.Num() > 0 && Waypoints.Num() > 0 && DrapeRetries == 0;
+		if (!bArrived && !bLate)
+		{
+			return;
+		}
+		int32 Total = 0;
+		int32 OnGround = 0;
+		int32 InSight = 0;
+		for (const TArray<FS8KMapPoint>* List : { &RouteLine, &Waypoints })
+		{
+			for (const FS8KMapPoint& Point : *List)
+			{
+				++Total;
+				OnGround += Point.bOnGround ? 1 : 0;
+				InSight += Point.bInSight ? 1 : 0;
+			}
+		}
+		UE_LOG(LogS8KEmbed, Display, TEXT("Route points: %d, on the ground %d, in sight %d"), Total, OnGround, InSight);
+		Report(TEXT("every route point finds the ground"), bArrived && OnGround == Total);
+		FRotator Look;
+		GetPlayer()->GetPlayerViewPoint(TestStart, Look);
+		TestBegan = Now;
+		break;
+	}
+	case 5:
+	{
+		// Straight up, so that no slope can be in the way.
+		APawn* Pawn = GetPlayer()->GetPawn();
+		if (Pawn && Now - TestBegan < 2.0)
+		{
+			Pawn->AddMovementInput(FVector(0.0, 0.0, 1.0), 1.0f);
+			return;
+		}
+		FVector Eye;
+		FRotator Look;
+		GetPlayer()->GetPlayerViewPoint(Eye, Look);
+		UE_LOG(LogS8KEmbed, Display, TEXT("Flew %.0f m in 2 seconds"), FVector::Dist(Eye, TestStart) / 100.0);
+		Report(TEXT("the camera flies with the panels open (movement only, not the keys)"), FVector::Dist(Eye, TestStart) > 10000.0);
+		TestBegan = Now;
+		TestLastFrame = Now;
+		TestWorstFrame = 0.0;
+		TestFrames = 0;
+		break;
+	}
+	case 6:
+	{
+		++TestFrames;
+		TestWorstFrame = FMath::Max(TestWorstFrame, Now - TestLastFrame);
+		TestLastFrame = Now;
+		if (Now - TestBegan < 10.0)
+		{
+			return;
+		}
+		// A measurement, not a pass or a fail.
+		UE_LOG(LogS8KEmbed, Display, TEXT("Frame rate with the panels open: %.1f a second on average, slowest frame %.0f ms"),
+			TestFrames / (Now - TestBegan), TestWorstFrame * 1000.0);
+		CVarS8KEmbedDrawUnplaced->Set(0, ECVF_SetByConsole);
+		ReloadPanels();   // brings the route back under the normal rule
 		UE_LOG(LogS8KEmbed, Display, TEXT("SELF TEST finished, %d failed"), TestFailures);
 		TestStep = -1;
 		return;

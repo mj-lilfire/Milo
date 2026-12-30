@@ -107,10 +107,12 @@ Do them in order; each depends on the ones before.
 13. Frame rate with and without `-S8KEmbed`, at the same camera position.
 14. Stop the web server, start the viewer, then start the server: the panels appear by themselves.
 
-**Self-test.** `Combined.bat Everest right+top selftest` does items 4, 6, 8, 9 and 11 by itself and
-writes `SELF TEST PASS` or `FAIL` for each to the log, then `SELF TEST finished`. It changes the peak
-through the page's own list and takes a few minutes. It cannot judge how anything looks, and it does
-not test item 5, 12 or 13.
+**Self-test.** `Combined.bat Everest right+top selftest` runs by itself for a few minutes and writes
+`SELF TEST PASS` or `FAIL` lines to the log, then `SELF TEST finished`. It covers items 4, 6, 8, 9
+and 11, checks that every route point finds the ground, flies the camera, and measures the frame rate.
+It changes the peak through the page's own list. Still for a person: how it looks, whether the
+drop-down list opens fully (5), the keyboard and mouse themselves (12), and the server starting
+late (14).
 
 ## 5. What was checked, and where
 

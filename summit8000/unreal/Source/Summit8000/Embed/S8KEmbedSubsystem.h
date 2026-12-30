@@ -139,6 +139,11 @@ private:
 	double TestDeadline = 0.0;
 	int32 TestFailures = 0;
 	float TestSunBefore = 0.0f;
+	FVector TestStart = FVector::ZeroVector;
+	double TestBegan = 0.0;
+	double TestLastFrame = 0.0;
+	double TestWorstFrame = 0.0;
+	int32 TestFrames = 0;
 
 	FString Notice;
 	double NoticeUntil = 0.0;
