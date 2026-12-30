@@ -197,7 +197,8 @@ def make_fly_sequence(name, cam):
     seq = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
         "S8K_SEQ_" + name, SEQ_DIR, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
     shot_file = os.environ.get("S8K_CAMERA_FILE")                   # frames from summit8000/films/make_camera.py
-    given = json.load(open(shot_file, encoding="utf-8"))["frames"] if shot_file else None
+    shot_data = json.load(open(shot_file, encoding="utf-8")) if shot_file else {}
+    given = shot_data.get("frames")
     pts = [None] * (len(given) + 1) if given else fly_path()
     n = len(pts) - 1
     seq.set_display_rate(unreal.FrameRate(FPS, 1))
@@ -238,6 +239,20 @@ def make_fly_sequence(name, cam):
         fs = ft.add_section(); fs.set_range(0, n)
         for f, v in enumerate(foc):
             fs.get_all_channels()[0].add_key(unreal.FrameNumber(f), v)
+    suns = shot_data.get("sun") or []
+    if os.environ.get("S8K_ANIMATE_SUN") == "1" and len(suns) == n:
+        # The planned sun for every frame. Exposure stays where the still set it, so a dawn really brightens.
+        lights = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if a.get_actor_label() == "S8K_Sun"]
+        assert lights, "no S8K_Sun light in this level"
+        lights[0].root_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+        lb = seq.add_possessable(lights[0])
+        lt = lb.add_track(unreal.MovieScene3DTransformTrack); ls = lt.add_section(); ls.set_range(0, n)
+        lc = ls.get_all_channels(); at = lights[0].get_actor_location()
+        for f in range(n + 1):
+            q = suns[min(f, n - 1)]
+            for k, v in enumerate((at.x, at.y, at.z, 0.0, -q["height"], q["azimuth"] + 90.0)):      # light yaw = bearing + 90
+                lc[k].add_key(unreal.FrameNumber(f), v)
+        log("sun animated: height %.2f to %.2f, azimuth %.2f to %.2f" % (suns[0]["height"], suns[-1]["height"], suns[0]["azimuth"], suns[-1]["azimuth"]))
     lo, hi = FLY_RANGE if FLY_RANGE else (0, n)
     seq.set_playback_start(lo); seq.set_playback_end(hi)
     with open(os.path.join(state["out"], name + "_camera.json"), "w") as fh:
