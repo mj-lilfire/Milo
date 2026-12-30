@@ -8,55 +8,63 @@
  ],
  "summit_m": 8498,
  "fps": 24,
- "seconds": 24,
+ "seconds": 40,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "Thin high streaks well above the summits and a little mist low in the Khumbu valley.",
- "light": "Late afternoon in May. Gold on the upper face, the Western Cwm already in blue shade.",
- "sun_stands_for": "2025-05-18T16:40 local time",
+ "test_still_seconds": 26,
+ "cloud": "Cold blue mist lying in the Western Cwm and the Khumbu valley, a thin plume off the summit. Keep the upper face and the couloir clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "The last sun of the day on the upper face. Gold at the start, copper by the end, while the shadow line climbs the face from the Western Cwm.",
+ "sun_stands_for": "2025-05-18T17:50 local time, moving on to 18:20 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 280.0,
-   "height": 24.88
+   "azimuth": 287.13,
+   "height": 9.86
   },
   {
-   "t": 24,
-   "azimuth": 280.0,
-   "height": 24.88
+   "t": 40,
+   "azimuth": 290.4,
+   "height": 3.59
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 30,
+   "to": 152,
+   "inner": 7,
+   "outer": 30,
+   "base": 3500,
+   "top": 8500
+  },
+  {
+   "name": "front",
+   "from": 220,
+   "to": 322,
+   "inner": 5.5,
+   "outer": 11.7,
+   "base": 3000,
+   "top": 5900
+  }
+ ],
+ "arc": {
+  "from": 250,
+  "to": 292
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 277,
-   "km": 16.4,
-   "alt": 8250,
-   "hfov": {
-    "16x9": 14,
-    "9x16": 8.2
-   },
-   "summit_at": {
-    "16x9": [
-     0.5068,
-     0.37
-    ],
-    "9x16": [
-     0.5126,
-     0.385
-    ]
-   }
-  },
-  {
-   "t": 7,
-   "bearing": 278.5,
    "km": 16.3,
    "alt": 8300,
    "hfov": {
-    "16x9": 14,
-    "9x16": 8.2
+    "16x9": 15,
+    "9x16": 8.6
    },
    "summit_at": {
     "16x9": [
@@ -70,18 +78,36 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 285.5,
+   "t": 8.5,
    "km": 16.2,
-   "alt": 9000,
+   "alt": 8350,
    "hfov": {
-    "16x9": 36,
+    "16x9": 15,
+    "9x16": 8.6
+   },
+   "summit_at": {
+    "16x9": [
+     0.5068,
+     0.37
+    ],
+    "9x16": [
+     0.5126,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 21,
+   "km": 16,
+   "alt": 8750,
+   "hfov": {
+    "16x9": 34,
     "9x16": 20
    },
    "summit_at": {
     "16x9": [
-     0.56,
-     0.15
+     0.55,
+     0.16
     ],
     "9x16": [
      0.6,
@@ -90,18 +116,17 @@
    }
   },
   {
-   "t": 24,
-   "bearing": 286.5,
-   "km": 16.1,
-   "alt": 9100,
+   "t": 40,
+   "km": 15.7,
+   "alt": 8850,
    "hfov": {
-    "16x9": 35.5,
-    "9x16": 19.8
+    "16x9": 33,
+    "9x16": 19.5
    },
    "summit_at": {
     "16x9": [
-     0.56,
-     0.15
+     0.55,
+     0.16
     ],
     "9x16": [
      0.6,

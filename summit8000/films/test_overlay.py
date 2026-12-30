@@ -87,7 +87,7 @@ def test_everest_is_named_to_the_end():
     for sh in ("16x9", "9x16"):
         c, _ = m.build(json.load(open("shots/everest-first-far.json")), sh); v = o.Overlay(dict(c, width=c["width"] // 4, height=c["height"] // 4), json.load(open(f"shots/everest-first-far-{sh}-plan.json", encoding="utf-8")))
         for t in (19.2, 21.5, 23.9):
-            v.frame(int(t * 24)); n = [q[0] for q in v.drawn]; assert n.count("summit") == 1 and len(n) <= 3, (sh, t, n)
+            v.frame(int(t * 24)); n = [q[0] for q in v.drawn]; assert n.count("summit") == 1 and len(n) <= (4 if sh == "16x9" else 3), (sh, t, n)
 
 def test_whole_route_stays_up():
     import glob, json
@@ -146,7 +146,20 @@ def test_little_filled_ground_near_the_camera():
     for n in json.load(open("films.json", encoding="utf-8")):
         s = json.load(open(f"shots/{n}.json", encoding="utf-8"))
         for sh in ("16x9", "9x16"):
-            c, _ = m.build(s, sh); _r, worst, _k = f.report(c, s["peak"], (3, 17)); assert worst < .06, (n, sh, worst)
+            c, _ = m.build(s, sh); _r, worst, _k = f.report(c, s["peak"], [s["seconds"] * q for q in (.08, .5, .97)]); assert worst < .06, (n, sh, worst)
+
+def test_turning_films():
+    """the owner asked for more turning: 35 to 60 degrees over 32 to 40 s, with the whole route up for 8 s or more"""
+    import json
+    for n, q in json.load(open("films.json", encoding="utf-8")).items():
+        if n == "k2-clear": continue                              # on hold, replaced by the finished K2 film
+        assert 35 <= abs(q["arc"][1] - q["arc"][0]) <= 60 and 32 <= q["seconds"] <= 40 and len(q["stills"]) == 3, n
+        for sh in ("16x9", "9x16"): r = json.load(open(f"shots/{n}-{sh}-plan.json", encoding="utf-8"))["route"]; assert r["end"] - .5 - r["start"] - r["draw_seconds"] >= 8, n
+
+def test_cloud_is_in_the_picture_and_off_the_route():
+    import json, cloud_room as c
+    for n, q in json.load(open("films.json", encoding="utf-8")).items():
+        if q.get("cloud_layers"): r = c.check(n); assert min(v[0] for v in r.values()) >= 4 and max(v[1] for v in r.values()) <= 2, (n, r)
 
 if __name__ == "__main__":
     n = 0

@@ -8,31 +8,59 @@
  ],
  "summit_m": 8020,
  "fps": 24,
- "seconds": 24,
+ "seconds": 40,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "Thin wind-blown snow off the summit ridge, a few high wisps; the Tibetan plateau clear.",
- "light": "Late afternoon in September, warm side light from the west-southwest across the north slopes.",
- "sun_stands_for": "2025-09-28T18:10 local time",
+ "test_still_seconds": 26,
+ "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
+ "sun_stands_for": "2025-09-28T18:35 local time, moving on to 19:05 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 252.99,
-   "height": 24.39
+   "azimuth": 256.53,
+   "height": 19.08
   },
   {
-   "t": 24,
-   "azimuth": 252.99,
-   "height": 24.39
+   "t": 40,
+   "azimuth": 260.46,
+   "height": 12.61
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 86,
+   "to": 220,
+   "inner": 7,
+   "outer": 30,
+   "base": 3500,
+   "top": 6300
+  },
+  {
+   "name": "front",
+   "from": 276,
+   "to": 30,
+   "inner": 5.5,
+   "outer": 13.2,
+   "base": 3000,
+   "top": 5700
+  }
+ ],
+ "arc": {
+  "from": 306,
+  "to": 360
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 316,
-   "km": 17,
+   "km": 17.8,
    "alt": 8650,
    "hfov": {
     "16x9": 16,
@@ -50,10 +78,9 @@
    }
   },
   {
-   "t": 6.5,
-   "bearing": 317.5,
-   "km": 17,
-   "alt": 8650,
+   "t": 8.5,
+   "km": 17.8,
+   "alt": 8700,
    "hfov": {
     "16x9": 16,
     "9x16": 9.4
@@ -70,18 +97,17 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 332,
-   "km": 17.3,
-   "alt": 9050,
+   "t": 21,
+   "km": 17.5,
+   "alt": 8900,
    "hfov": {
-    "16x9": 34,
-    "9x16": 17
+    "16x9": 33,
+    "9x16": 15.2
    },
    "summit_at": {
     "16x9": [
      0.5,
-     0.16
+     0.17
     ],
     "9x16": [
      0.5,
@@ -90,18 +116,17 @@
    }
   },
   {
-   "t": 24,
-   "bearing": 333.5,
-   "km": 17.3,
-   "alt": 9100,
+   "t": 40,
+   "km": 17.2,
+   "alt": 8950,
    "hfov": {
-    "16x9": 33.5,
-    "9x16": 17
+    "16x9": 32,
+    "9x16": 15.2
    },
    "summit_at": {
     "16x9": [
      0.5,
-     0.16
+     0.17
     ],
     "9x16": [
      0.5,

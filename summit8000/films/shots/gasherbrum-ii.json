@@ -8,32 +8,60 @@
  ],
  "summit_m": 8007,
  "fps": 24,
- "seconds": 24,
+ "seconds": 36,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "Small flat cumulus below 6,000 m over the outer glaciers only.",
- "light": "Mid-afternoon light from the west, the pyramid's edge sharp between sun and shade.",
- "sun_stands_for": "2025-07-12T15:30 local time",
+ "test_still_seconds": 26,
+ "cloud": "Thin glowing mist in the basins behind the ridges, so each ridge separates from the next. Nothing over the spur or the glacier at Camp 1. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "Dawn from behind the mountain. The near side is deep blue shade with a burning rim along the ridges, and sunbeams come through the gaps between the Gasherbrums.",
+ "sun_stands_for": "2025-07-12T06:15 local time, moving on to 06:45 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 268.0,
-   "height": 42.37
+   "azimuth": 73.98,
+   "height": 15.71
   },
   {
-   "t": 24,
-   "azimuth": 268.0,
-   "height": 42.37
+   "t": 36,
+   "azimuth": 77.87,
+   "height": 21.61
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 6,
+   "to": 128,
+   "inner": 7,
+   "outer": 30,
+   "base": 3500,
+   "top": 6700
+  },
+  {
+   "name": "front",
+   "from": 196,
+   "to": 298,
+   "inner": 5.5,
+   "outer": 14.5,
+   "base": 3000,
+   "top": 5900
+  }
+ ],
+ "arc": {
+  "from": 268,
+  "to": 226
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 248,
    "km": 18.5,
-   "alt": 8700,
+   "alt": 8600,
    "hfov": {
     "16x9": 14,
     "9x16": 8.2
@@ -50,10 +78,9 @@
    }
   },
   {
-   "t": 6.5,
-   "bearing": 246.5,
+   "t": 8.5,
    "km": 18.5,
-   "alt": 8750,
+   "alt": 8650,
    "hfov": {
     "16x9": 14,
     "9x16": 8.2
@@ -70,10 +97,9 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 235.5,
+   "t": 21,
    "km": 19,
-   "alt": 9050,
+   "alt": 9100,
    "hfov": {
     "16x9": 19.5,
     "9x16": 13.5
@@ -90,10 +116,9 @@
    }
   },
   {
-   "t": 24,
-   "bearing": 234,
+   "t": 36,
    "km": 19,
-   "alt": 9100,
+   "alt": 9200,
    "hfov": {
     "16x9": 19.2,
     "9x16": 13.3

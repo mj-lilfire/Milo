@@ -1,0 +1,120 @@
+{
+ "id": "everest-south-col",
+ "peak": "everest",
+ "route": "everest-south-col",
+ "summit": [
+  27.988059,
+  86.925127
+ ],
+ "summit_m": 8839,
+ "fps": 24,
+ "seconds": 40,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 26,
+ "cloud": "OPEN: the owner is choosing from four cloud stills. See everest-south-col-cloud.md for what each kind would hide.",
+ "light": "Sunset from the west-northwest. The Southwest Face is gold as the title shows; the sun sinks during the turn, so the near ridges and the valley fall into blue shadow while the upper pyramid goes from gold to copper.",
+ "sun_stands_for": "2025-05-20T18:00 local time, moving on to 18:25 by the end",
+ "least_lead": 0.01,
+ "why_least_lead": "In the tall frame the nearest rival height is Everest's own ridge",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 288.56,
+   "height": 7.99
+  },
+  {
+   "t": 40,
+   "azimuth": 291.32,
+   "height": 2.8
+  }
+ ],
+ "arc": {
+  "from": 236,
+  "to": 287
+ },
+ "test_stills_seconds": [
+  4,
+  20,
+  33
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "km": 17.5,
+   "alt": 8450,
+   "hfov": {
+    "16x9": 22,
+    "9x16": 12.5
+   },
+   "summit_at": {
+    "16x9": [
+     0.4635,
+     0.37
+    ],
+    "9x16": [
+     0.4418,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 8.5,
+   "km": 17.3,
+   "alt": 8600,
+   "hfov": {
+    "16x9": 22,
+    "9x16": 12.5
+   },
+   "summit_at": {
+    "16x9": [
+     0.4635,
+     0.37
+    ],
+    "9x16": [
+     0.4418,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 23,
+   "km": 17.9,
+   "alt": 9600,
+   "hfov": {
+    "16x9": 36,
+    "9x16": 18.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.5,
+     0.15
+    ],
+    "9x16": [
+     0.5,
+     0.4
+    ]
+   }
+  },
+  {
+   "t": 40,
+   "km": 17.5,
+   "alt": 9800,
+   "hfov": {
+    "16x9": 35,
+    "9x16": 18.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.55,
+     0.15
+    ],
+    "9x16": [
+     0.6,
+     0.4
+    ]
+   }
+  }
+ ]
+}

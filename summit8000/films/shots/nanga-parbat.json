@@ -8,34 +8,53 @@
  ],
  "summit_m": 8116,
  "fps": 24,
- "seconds": 24,
+ "seconds": 36,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "Ragged evening cloud hanging behind the summit ridge on the far side, the face clear.",
- "light": "Last hour of a July day, orange light full on the Diamir Face, the valley already blue.",
- "sun_stands_for": "2025-07-05T18:30 local time",
+ "test_still_seconds": 26,
+ "cloud": "Ragged evening cloud boiling up behind the summit ridge from the Rupal side, never crossing it. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "Sunset full on the Diamir Face: orange at the start, deep red at the end, with the valley below already in night-blue shadow.",
+ "sun_stands_for": "2025-07-05T18:35 local time, moving on to 19:05 by the end",
  "least_lead": 0.005,
  "why_least_lead": "The nearest rival in the tall frame is Nanga Parbat's own north-east summit",
  "sun": [
   {
    "t": 0,
-   "azimuth": 291.98,
-   "height": 8.35
+   "azimuth": 292.65,
+   "height": 7.4
   },
   {
-   "t": 24,
-   "azimuth": 291.98,
-   "height": 8.35
+   "t": 36,
+   "azimuth": 296.77,
+   "height": 1.84
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 64,
+   "to": 192,
+   "inner": 7,
+   "outer": 30,
+   "base": 3500,
+   "top": 8200
+  }
+ ],
+ "arc": {
+  "from": 332,
+  "to": 284
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 305,
-   "km": 17.3,
-   "alt": 7300,
+   "km": 17.8,
+   "alt": 7900,
    "hfov": {
     "16x9": 17,
     "9x16": 8.6
@@ -52,10 +71,9 @@
    }
   },
   {
-   "t": 6.5,
-   "bearing": 303.5,
-   "km": 17.3,
-   "alt": 7350,
+   "t": 8.5,
+   "km": 17.7,
+   "alt": 7950,
    "hfov": {
     "16x9": 17,
     "9x16": 8.6
@@ -72,18 +90,17 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 290,
-   "km": 17.6,
-   "alt": 8000,
+   "t": 21,
+   "km": 17.4,
+   "alt": 8400,
    "hfov": {
-    "16x9": 33,
-    "9x16": 19
+    "16x9": 32,
+    "9x16": 18.8
    },
    "summit_at": {
     "16x9": [
      0.55,
-     0.16
+     0.17
     ],
     "9x16": [
      0.62,
@@ -92,18 +109,17 @@
    }
   },
   {
-   "t": 24,
-   "bearing": 288,
-   "km": 17.6,
-   "alt": 8050,
+   "t": 36,
+   "km": 17.2,
+   "alt": 8500,
    "hfov": {
-    "16x9": 32.5,
-    "9x16": 18.8
+    "16x9": 31.5,
+    "9x16": 18.5
    },
    "summit_at": {
     "16x9": [
      0.55,
-     0.16
+     0.17
     ],
     "9x16": [
      0.62,

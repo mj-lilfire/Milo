@@ -8,35 +8,63 @@
  ],
  "summit_m": 8463,
  "fps": 24,
- "seconds": 24,
+ "seconds": 36,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "A lenticular cap well above the summit and thin mist in the Barun valley below 5,500 m.",
- "light": "Last hour of a May afternoon. Low gold light from the west-northwest on the face and the pass.",
- "sun_stands_for": "2025-05-14T17:20 local time",
+ "test_still_seconds": 26,
+ "cloud": "A lenticular cap stacked well above the summit, and dense mist filling the Barun valley to about 5,500 m. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "Late gold light from the west-northwest. The west face is fully lit at the start; as the camera turns north the light rakes across the pass and the far side falls into blue shade.",
+ "sun_stands_for": "2025-05-14T17:35 local time, moving on to 18:05 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 283.25,
-   "height": 15.69
+   "azimuth": 284.8,
+   "height": 12.48
   },
   {
-   "t": 24,
-   "azimuth": 283.25,
-   "height": 15.69
+   "t": 36,
+   "azimuth": 288.01,
+   "height": 6.12
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 56,
+   "to": 190,
+   "inner": 7,
+   "outer": 30,
+   "base": 3500,
+   "top": 7900
+  },
+  {
+   "name": "front",
+   "from": 246,
+   "to": 0,
+   "inner": 5.5,
+   "outer": 11.2,
+   "base": 3000,
+   "top": 6700
+  }
+ ],
+ "arc": {
+  "from": 276,
+  "to": 330
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 338,
-   "km": 16.5,
-   "alt": 8000,
+   "km": 14.2,
+   "alt": 8500,
    "hfov": {
-    "16x9": 19,
-    "9x16": 11
+    "16x9": 21.5,
+    "9x16": 12.5
    },
    "summit_at": {
     "16x9": [
@@ -50,13 +78,12 @@
    }
   },
   {
-   "t": 6.5,
-   "bearing": 336.5,
-   "km": 16.4,
-   "alt": 8050,
+   "t": 8.5,
+   "km": 14.2,
+   "alt": 8550,
    "hfov": {
-    "16x9": 19,
-    "9x16": 11
+    "16x9": 21.5,
+    "9x16": 12.5
    },
    "summit_at": {
     "16x9": [
@@ -70,41 +97,39 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 322,
-   "km": 16,
-   "alt": 9000,
+   "t": 21,
+   "km": 14.2,
+   "alt": 9100,
    "hfov": {
-    "16x9": 22,
-    "9x16": 12.6
+    "16x9": 24.5,
+    "9x16": 14
    },
    "summit_at": {
     "16x9": [
-     0.45,
+     0.5,
      0.17
     ],
     "9x16": [
-     0.4,
+     0.45,
      0.42
     ]
    }
   },
   {
-   "t": 24,
-   "bearing": 320,
-   "km": 15.8,
-   "alt": 9100,
+   "t": 36,
+   "km": 14.4,
+   "alt": 9200,
    "hfov": {
-    "16x9": 21.5,
-    "9x16": 12.4
+    "16x9": 24.5,
+    "9x16": 14
    },
    "summit_at": {
     "16x9": [
-     0.45,
+     0.5,
      0.17
     ],
     "9x16": [
-     0.4,
+     0.45,
      0.42
     ]
    }

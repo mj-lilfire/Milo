@@ -9,4 +9,4 @@ Film `gasherbrum-ii`, route `gasherbrum-ii-sw-ridge`. For films only, not for na
 - **Left out:** Everything above about 7,400 m: the crossing under the pyramid to the East Ridge has no height or landmark that can be found on our ground.
 - **Left out:** The listed positions of Camps 2 to 4 do not fit the ground and are not used.
 
-Sun: calculated for 2025-07-12 15:30 local time. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-07-12 06:15 local time, moving on to 06:45 during the shot. Snow, rock detail and cloud are illustrative.

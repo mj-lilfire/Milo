@@ -8,37 +8,65 @@
  ],
  "summit_m": 7920,
  "fps": 24,
- "seconds": 24,
+ "seconds": 36,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "Broken fair-weather cumulus behind the mountain, tops about 7,000 m, none in front of the face.",
- "light": "Late afternoon, warm low sun from the west straight onto the face. Long shadows on the Godwin-Austen Glacier.",
- "sun_stands_for": "2025-07-28T17:10 local time",
+ "test_still_seconds": 26,
+ "cloud": "Heavy broken cumulus behind the mountain, its edges lit orange, and haze thickening toward K2. None in front of the face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "Low evening sun from the west, across the face from the left. Every rib on the west face throws a long shadow; the glacier below is already dark.",
+ "sun_stands_for": "2025-07-28T17:35 local time, moving on to 18:10 by the end",
  "least_lead": -0.03,
  "why_least_lead": "Every higher-looking top in frame is part of Broad Peak itself",
  "sun": [
   {
    "t": 0,
-   "azimuth": 278.71,
-   "height": 20.85
+   "azimuth": 282.07,
+   "height": 15.86
   },
   {
-   "t": 24,
-   "azimuth": 278.71,
-   "height": 20.85
+   "t": 36,
+   "azimuth": 286.8,
+   "height": 8.99
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 338,
+   "to": 98,
+   "inner": 7,
+   "outer": 30,
+   "base": 3500,
+   "top": 8000
+  },
+  {
+   "name": "front",
+   "from": 168,
+   "to": 268,
+   "inner": 5.5,
+   "outer": 12.7,
+   "base": 3000,
+   "top": 5000
+  }
+ ],
+ "arc": {
+  "from": 198,
+  "to": 238
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 208,
-   "km": 16.3,
-   "alt": 7500,
+   "km": 17.8,
+   "alt": 7800,
    "hfov": {
     "16x9": 25,
-    "9x16": 16
+    "9x16": 12.5
    },
    "summit_at": {
     "16x9": [
@@ -52,13 +80,12 @@
    }
   },
   {
-   "t": 6.5,
-   "bearing": 209.5,
-   "km": 16.2,
-   "alt": 7600,
+   "t": 8.5,
+   "km": 17.8,
+   "alt": 7850,
    "hfov": {
     "16x9": 25,
-    "9x16": 16
+    "9x16": 12.5
    },
    "summit_at": {
     "16x9": [
@@ -72,18 +99,17 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 224,
-   "km": 16.4,
-   "alt": 8900,
+   "t": 21,
+   "km": 17.1,
+   "alt": 8800,
    "hfov": {
-    "16x9": 37,
-    "9x16": 20
+    "16x9": 36,
+    "9x16": 18
    },
    "summit_at": {
     "16x9": [
-     0.66,
-     0.15
+     0.62,
+     0.16
     ],
     "9x16": [
      0.52,
@@ -92,18 +118,17 @@
    }
   },
   {
-   "t": 24,
-   "bearing": 226,
-   "km": 16.4,
-   "alt": 9000,
+   "t": 36,
+   "km": 16.7,
+   "alt": 8950,
    "hfov": {
-    "16x9": 36.5,
-    "9x16": 19.8
+    "16x9": 35,
+    "9x16": 18
    },
    "summit_at": {
     "16x9": [
-     0.66,
-     0.15
+     0.62,
+     0.16
     ],
     "9x16": [
      0.52,

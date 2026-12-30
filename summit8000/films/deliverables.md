@@ -6,9 +6,11 @@ Steps: planned → test still → rendered → accepted → sent.
 
 | Film | Plan | Wide 16:9 | Phone 9:16 |
 |---|---|---|---|
-| Everest, South Col, final | `Everest_final_titled.mp4` | rendering on 30 December, then checks | not made yet |
-| K2, finished film | `K2_final_titled.mp4`, 28 s, 1920 x 1080 | **sent** 30 December as `K2_final_titled_phone.mp4`, 22.3 MB. The full-quality 32.7 MB file was over the 30 MB limit, so it is on the PC only | not made yet |
-| K2, clear sky | `shots/k2-clear.json` | planned | planned |
+| Everest, South Col, final | `Everest_final_titled.mp4` | rendered, not accepted; the owner is being asked whether to remake it | not made yet |
+| K2, finished film with the full route | `K2_route_b_titled.mp4`, 28 s, 1920 x 1080 | **accepted** 30 December, the current K2 film; phone-size copy `K2_route_b_titled_small.mp4`, 20.1 MB, **sent** 30 December by the creative director | not made yet |
+| K2, second version, replaced | `K2_route_titled.mp4` | acceptance withdrawn; not confirmed as sent | - |
+| K2, earlier version, replaced | `K2_final_titled.mp4` | sent 30 December as a 22.3 MB copy; replaced by the film above | - |
+| K2, clear sky | `shots/k2-clear.json` | on hold: the finished K2 film is the one the owner wants | on hold |
 | Manaslu | `shots/manaslu.json` | planned | planned |
 | Broad Peak | `shots/broad-peak.json` | planned | planned |
 | Lhotse | `shots/lhotse.json` | planned | planned |
@@ -24,6 +26,8 @@ Steps: planned → test still → rendered → accepted → sent.
 | Everest, North Col | `shots/everest-north-col.json` | planned | planned |
 
 No upright 9:16 film exists yet. They come after the wide ones. `K2_final_titled_phone.mp4` is the wide film in a smaller file, not an upright version.
+
+New cameras: the owner asked for more turning and more atmosphere in every film still to come. No new film starts until its new camera is pushed.
 
 ## Sending rules
 
