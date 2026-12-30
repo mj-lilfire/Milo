@@ -120,7 +120,9 @@ stays idle, so `Fly.bat`, the renders and the build scripts should behave as bef
 
 ## 3. Run it
 
-`Combined.bat`, or `Combined.bat K2 right+top+left`. It starts a web server
+`Combined.bat`, or `Combined.bat K2 right+top+left`. Name a mountain to open on it; leave
+it out, as in `Combined.bat overlay`, to open on the globe once the web page has that screen (the page gets
+`start=live` in its address only when a mountain was named). It starts a web server
 for the panels and then the viewer (`combined_app.py`), and stops that server when the viewer closes. Keep
 its small black window open while you use the app.
 

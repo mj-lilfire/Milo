@@ -7,6 +7,7 @@
 //                     P <id> <lat> <lon> <id> <lat> <lon>   level name and offset
 //                     H <wanted> <heard> <seconds waited> <laid 0|1> <cells off the ground> <payload json>
 //                         S8KEmbedHazards: what is said, and what the page is told
+//                     U <base url> <edge> <0|1>   S8KEmbedMath::PageUrl
 // Out: S script | R <except widget> script | V key json | E type | N note | . (end of answer)
 #include "ue_shim.h"
 #include "S8KEmbedProtocol.h"
@@ -60,6 +61,7 @@ int main()
 			std::cout << "V " << Names[(int)Said] << "|" << Utf8(S8KEmbedHazards::ErrorFor(Set)) << "|" << (Set.bClasses ? "classes" : "") << "|"
 				<< Utf8(S8KEmbedHazards::UncheckedNote(Set, Said)) << "|" << Utf8(S8KEmbedHazards::NamesOf(u"Not checked", Set.NotChecked)) << "\n";
 		}
+		else if (Line[0] == 'U') { std::string B, E; int L; In >> B >> E >> L; std::cout << "V " << Utf8(S8KEmbedMath::PageUrl(From(B), From(E), L != 0)) << "\n"; }
 		std::cout << "." << std::endl;
 	}
 }

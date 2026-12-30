@@ -132,6 +132,19 @@ class CombinedApp(unittest.TestCase):
         self.assertNotIn("-S8KEmbedSelfTest", app.viewer_command(["K2", "overlay"], "u"))
         self.assertNotIn("-S8KOtherPort", app.viewer_command([], "u"))
 
+    def test_a_named_mountain_opens_live_and_none_opens_the_globe(self):
+        def start(*args):
+            command = app.viewer_command(args, "u")
+            panels = [a.split("=")[1] for a in command if a.startswith("-S8KPanels=")][0]
+            return command[2], panels, "-S8KStartLive" in command, "-S8KEmbedSelfTest" in command
+        self.assertEqual(start(), ("Everest", "right+top", False, False))
+        self.assertEqual(start("overlay"), ("Everest", "overlay", False, False))
+        self.assertEqual(start("K2"), ("K2", "right+top", True, False))
+        self.assertEqual(start("K2", "overlay"), ("K2", "overlay", True, False))
+        self.assertEqual(start("Everest", "overlay", "selftest"), ("Everest", "overlay", True, True))
+        self.assertEqual(start("overlay", "selftest"), ("Everest", "overlay", False, True))
+        self.assertEqual(start("NangaParbat", "right+top+bottom"), ("NangaParbat", "right+top+bottom", True, False))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -250,3 +250,22 @@ test('hazard areas: what is said when there is nothing, or not everything, to se
     assert.equal((await ask(good, { off: 2 })).say, 'failed');
   } finally { t.stop(); }
 });
+
+test('page addresses: on the mountain when one was named, on the opening screen when not', async () => {
+  const t = setup(1);
+  try {
+    const url = async (edge, live) => (await t.host.command(`U http://127.0.0.1:8000/run-1/summit8000/ ${edge} ${live}`))[0].slice(2);
+    const base = 'http://127.0.0.1:8000/run-1/summit8000/index.html';
+    assert.equal(await url('overlay', 0), `${base}?embed=overlay`);
+    assert.equal(await url('overlay', 1), `${base}?embed=overlay&start=live`);
+    assert.equal(await url('top', 0), `${base}?embed=panel&panel=top`);
+    assert.equal(await url('top', 1), `${base}?embed=panel&panel=top&start=live`);
+    // The bridge reads the rest of the address as before.
+    const { readEmbedMode } = await import('../../../app/bridge.js');
+    for (const edge of ['overlay', 'top']) {
+      const [plain, live] = await Promise.all([url(edge, 0), url(edge, 1)]);
+      assert.deepEqual(readEmbedMode(new URL(live).search), readEmbedMode(new URL(plain).search));
+      assert.deepEqual(readEmbedMode(new URL(live).search).warnings, []);
+    }
+  } finally { t.stop(); }
+});

@@ -243,7 +243,7 @@ void US8KEmbedSubsystem::OpenPanels()
 		const int32 Index = Panels.AddDefaulted();
 		FPanel& Panel = Panels[Index];
 		Panel.Edge = Edge;
-		Panel.Url = BaseUrl + (bOverlay ? FString(TEXT("index.html?embed=overlay")) : FString(TEXT("index.html?embed=panel&panel=")) + Edge);
+		Panel.Url = S8KEmbedMath::PageUrl(BaseUrl, Edge, FParse::Param(FCommandLine::Get(), TEXT("S8KStartLive")));
 
 		US8KEmbedBridge* Bridge = NewObject<US8KEmbedBridge>(this);
 		Bridge->WidgetIndex = Index;

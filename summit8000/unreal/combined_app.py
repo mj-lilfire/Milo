@@ -134,9 +134,16 @@ def check(url):
             raise RuntimeError("the web server does not give this folder's page")
 
 
+def is_layout(word):
+    return word in ("overlay", "glasstest") or set(word.split("+")) <= {"left", "right", "top", "bottom"}
+
+
 def viewer_command(args, url, other_port=False):
-    level = args[0] if args else "Everest"
-    panels = args[1] if len(args) > 1 else "right+top"
+    args = list(args)
+    # A layout may come first, with no mountain: "Combined.bat overlay".
+    named = bool(args) and not is_layout(args[0])
+    level = args.pop(0) if named else "Everest"
+    panels = args.pop(0) if args and is_layout(args[0]) else "right+top"
     command = [os.environ.get("S8K_EDITOR", EDITOR), os.path.join(HERE, "Summit8000.uproject"), level,
                "-game", "-windowed", "-ResX=1920", "-ResY=1080", "-ExecCmds=DisableAllScreenMessages",
                "-S8KEmbed", "-S8KPanels=" + panels, "-S8KWebUrl=" + url, "-log"]
@@ -144,7 +151,9 @@ def viewer_command(args, url, other_port=False):
         command.append("-S8KOtherPort")      # the app then says that saved plans are not shown
     if panels == "glasstest":
         command.append("-S8KGlassTest")
-    if len(args) > 2 and args[2] == "selftest":
+    if named:
+        command.append("-S8KStartLive")      # the page opens on this mountain, otherwise on the globe
+    if "selftest" in args:
         command.append("-S8KEmbedSelfTest")
     return command
 

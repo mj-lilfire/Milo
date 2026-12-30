@@ -52,6 +52,7 @@ struct FS8KMapPoint
  *   -S8KPanels=right+top                            which edges get a panel (left, right, top, bottom)
  *   -S8KPanels=overlay                              one see-through page over the whole window instead
  *   -S8KEmbedSelfTest                               try the main functions and log PASS or FAIL for each
+ *   -S8KStartLive                                   open the page on the mountain, not on the globe
  *   -S8KGlassTest                                   show the transparency test page instead of the panels
  *   -S8KWebUrl=http://127.0.0.1:8000/summit8000/    where the web tool is served
  *
