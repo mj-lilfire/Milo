@@ -359,3 +359,44 @@ page keeps the newest and sends it again to a host that joins, as it does for `v
 - The host's `hello` lists the capability `glassBlur`. The page can switch to `data-glass="full"` when
   it sees that, and stay on `lite` otherwise.
 - Please do not send during an animation at full rate; ten a second is enough.
+
+## 10. The globe in the floating glass layout
+
+Overlay only; docked panels still open on Live. Written against the mock host, not yet run in Unreal.
+The code is `app/hostCover.js`; `tests/browser/19-overlay-globe.js` plays every case below.
+
+**When it opens.** `?embed=overlay` alone opens on the globe. `&start=live`, `&route=<id>`, `&peak=<id>` or an
+address with a view (`#/hazards`) opens on the mountain instead. `&globe=flat` draws a flat map in the globe's
+place; the page does so by itself without WebGL or when the browser takes the WebGL context away.
+
+**What the host sees while it is open.** The page is opaque and wants every click.
+
+| Message | Content |
+|---|---|
+| `glassRects` | one rectangle, the whole window, `blur: false` |
+| `viewportRect` | `visible: false` |
+| `route` | `routeId: null`, no line, no waypoints: this also clears a host from before `routeId: null` was read |
+| `markers` | none |
+| `hazardCells` | none, `status: "working"`, the reason that the layer is switched off, and `notChecked` |
+| `state` | `routeId: null`: the host draws no line and no camps, and no page takes it for a choice, and `layers` with `hazards: false`. The user's own setting of the layer comes back on leaving |
+
+**What does not close it.** The first `peakId` a host sends, every `state` with `"snapshot": true`, and the same
+peak again, however late. **What does:** a `state` without `snapshot`, newer than what the page holds, with
+another peak than this host named before. That is what `OnNewWorld` sends when a level is opened in Unreal.
+
+**When a peak is chosen on it.** After the flight the page sends the new `peakId`, `routeId` and `now`, but not
+its `camera`, then the route, the camps and the team. It stays opaque, saying "Opening K2...", until the host
+stands on that peak. Then it sends its camera, and becomes see-through once the host has read that. After 30
+seconds it says what is wrong and offers Live over an opaque ground; the picture comes through by itself if the
+level arrives later. With more than one host it waits for all of them.
+
+How the page knows, with a host that does not list `level`: it sends a `ping` after the choice. Once that is answered the host
+has read the choice, and it sends no `cameraChanged` while a level loads, so the next one comes from the new
+level. Lhotse and Everest share a level, so for them the answer to the `ping` is enough. **Keep both true:**
+messages are answered in order, and `cameraChanged` is sent once a new level has settled unless a page's camera
+was applied to it.
+
+**A host that lists `level` in its `hello`** (section 1 describes the message) is taken at its word instead, and
+the ping is not used to judge it. Only `ready` for the peak chosen on the globe uncovers the picture: the `ready`
+for the level that is open at the start, or for any other mountain, does nothing. On `failed` the page stays
+covered and shows the `reason`.
