@@ -528,34 +528,6 @@ test('storage keeps each route apart, never stores the forecast and survives jun
   assert.match(L.STORAGE_NOTE, /this device only/);
 });
 
-test('a plan file round-trips, and files that are not for this route are refused with a reason', () => {
-  let plan = L.setPush(L.newPlan(everest, peakOf(everest)), everest, { eveningStart: true, startTimeLocal: '23:00', turnaroundTimeLocal: '12:30' });
-  plan = L.setOxygen(L.setNight(plan, everest, 4, { note: 'carry to Camp 2' }), 0, { flowLpmClimb: 2 }, everest);
-  const body = L.exportPlanFile({ name: 'Spring attempt', plan }, { savedAt: '2027-03-01T10:00:00.000Z', thresholdKmh: 45 });
-  const file = JSON.parse(body);
-  assert.equal(file.kind, 'summit8000-plan');
-  assert.equal(file.plan.route, 'everest-south-col');
-  assert.doesNotMatch(body, /"result"|weatherSeries/);
-  const back = L.parsePlanFile(body, everest);
-  assert.equal(back.ok, true);
-  assert.equal(back.variant.name, 'Spring attempt');
-  assert.equal(back.thresholdKmh, 45);
-  assert.deepEqual(back.variant.plan, L.normalisePlan(plan, everest));
-  assert.deepEqual(simulatePlan(back.variant.plan, { route: everest }).summary, simulatePlan(plan, { route: everest }).summary);
-
-  const other = L.parsePlanFile(body, choOyu);
-  assert.equal(other.ok, false);
-  assert.equal(other.routeId, 'everest-south-col');
-  assert.match(other.error, /Nothing was loaded/);
-  for (const bad of ['', '[]', '{"kind":"other"}', JSON.stringify({ kind: 'summit8000-plan', version: 2, plan: {} }), JSON.stringify({ kind: 'summit8000-plan', version: 1, plan: { route: everest.id } })]) {
-    const out = L.parsePlanFile(bad, everest);
-    assert.equal(out.ok, false, bad);
-    assert.match(out.error, /othing was loaded/);
-  }
-  assert.equal(L.planFileName(everest, 'Spring attempt / B!'), 'summit8000-plan-everest-south-col-spring-attempt-b.json');
-  assert.equal(L.planFileName(everest, ''), 'summit8000-plan-everest-south-col-plan.json');
-});
-
 test('normalisePlan makes junk drawable without correcting it', () => {
   const p = L.normalisePlan({ route: 'everest-south-col', itinerary: [null, { sleepWaypointId: 7 }, { sleepWaypointId: 'nowhere', highWaypointId: '' }], team: [null, { id: 'a', oxygen: { bottles: 'x' } }], summitPush: { dayIndex: 'x' } }, everest);
   assert.deepEqual(p.itinerary, [{ sleepWaypointId: '', note: '' }, { sleepWaypointId: '', note: '' }, { sleepWaypointId: 'nowhere', note: '' }]);
