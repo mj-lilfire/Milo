@@ -296,11 +296,15 @@ export const CONTROLS_HELP = 'Drag to orbit, Shift-drag or right-drag to pan, sc
   + 'Keys: arrows orbit, Shift+arrows pan, plus and minus zoom, Home resets the view.';
 
 /**
- * Listed summit height against the terrain model's, where data/peaks.json carries demSummit
- * (the GLO-30 local maximum nearest the listed position). Null when the peak has none.
+ * Listed summit height against the terrain model's, where data/peaks.json carries demSummit:
+ * the highest local maximum of the peak's terrain file near the listed position. Where a peak
+ * is on a finer file, demSummit is that file's figure and demSummit.glo30 keeps the 30 m
+ * model's; the 30 m figure is used when the terrain in hand is the 30 m model (the fallback).
+ * Null when the peak has none.
  */
-export function summitHeightNote(peak) {
-  const d = peak?.demSummit;
+export function summitHeightNote(peak, terrain = null) {
+  let d = peak?.demSummit;
+  if (d && terrain && terrain.sourceKind === 'glo30' && d.glo30) d = d.glo30;
   if (!d || !isNum(d.elevM) || !isNum(peak.elevationM)) return null;
   const m = (v) => Math.round(v).toLocaleString('en-GB');
   const diff = Math.round(d.elevM - peak.elevationM);

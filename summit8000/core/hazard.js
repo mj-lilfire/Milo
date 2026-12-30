@@ -3,8 +3,10 @@
 // forecast and never a go/no-go output. Documented route hazards are kept beside these
 // indicators (mergeWithRouteHazards) and are never combined with them into one score.
 
-import { profileAlong, toPoint } from './terrain.js';
+import { profileAlong, toPoint, coarsenTerrain, gapNote, terrainWording, isFilledShare, SEAM_NOTE } from './terrain.js';
 
+// Wording for a 30 m grid (every peak but the finer-terrain trial). basisFor(terrain) and
+// limitsFor(terrain) give the wording for the terrain in hand; on a 30 m grid they return these.
 export const BASIS = 'geometry-only, 30 m terrain, not an avalanche forecast';
 
 export const LIMITS = {
@@ -63,6 +65,94 @@ export const FLAGS = [
   `Unconfirmed in the research notes: "${LIMITS.bulletin.quote}" (strongly implied, no explicit source).`,
 ];
 
+// Thresholds and notes here were written for slopes taken over 30-60 m. A finer grid reads
+// steeper for the same ground, so hazard classes are not computed on it directly: the grid is
+// first averaged to cells of about this size (slopeGridFor). Profiles and lines of sight keep
+// the finer grid.
+export const SLOPE_GRID_TARGET_M = 30;
+const SLOPE_GRID_MAX_M = 32;
+
+const slopeGridCache = new WeakMap();
+
+/**
+ * The grid hazard slopes are taken on, and how to say so.
+ *   grid: the terrain itself on a 30 m grid; on a finer one, the same ground averaged to cells
+ *         of about 30 m (core/terrain.js coarsenTerrain).
+ *   baselineMatches: slope is taken over the same 30-60 m as on a 30 m grid; false only when
+ *         a finer grid could not be averaged evenly and is used as it is. A matched baseline
+ *         does not make the classes the same as the 30 m model's: see limitsFor.
+ * opts.nativeSlope:true skips the averaging (for comparison and tests, never the default).
+ */
+export function slopeGridFor(terrain, opts = {}) {
+  // The largest whole number of cells that does not pass the 30 m grids' own spacing (about
+  // 31.3 m): 15.6 m cells are averaged in twos; a 20 m grid cannot be and is used as it is.
+  const factor = Math.max(1, Math.floor(SLOPE_GRID_MAX_M / (terrain.spacingM ?? SLOPE_GRID_MAX_M)));
+  if (factor === 1) return { grid: terrain, factor: 1, averaged: false, baselineMatches: !isFine(terrain) };
+  if (opts.nativeSlope === true) return { grid: terrain, factor: 1, averaged: false, baselineMatches: false };
+  let hit = slopeGridCache.get(terrain);
+  if (hit === undefined) {
+    const grid = coarsenTerrain(terrain, factor);
+    hit = grid ? { grid, factor, averaged: true, baselineMatches: true } : { grid: terrain, factor: 1, averaged: false, baselineMatches: false };
+    slopeGridCache.set(terrain, hit);
+  }
+  return hit;
+}
+
+const isFine = (terrain) => Number.isFinite(terrain.nominalM) && terrain.nominalM < 25;
+
+/** Words for the grid the classes are computed on: "30 m terrain", "16 m terrain averaged to 30 m cells". */
+function gridWords(terrain, sg) {
+  if (!Number.isFinite(terrain.nominalM)) return { terrain: '30 m terrain', cell: '30 m', baseline: '30-60 m' };
+  const n = sg.grid.nominalM;
+  if (sg.averaged) return { terrain: `${terrain.nominalM} m terrain averaged to ${n} m cells`, cell: `${n} m`, baseline: `${n}-${2 * n} m` };
+  return { terrain: `${n} m terrain`, cell: `${n} m`, baseline: `${n}-${2 * n} m` };
+}
+
+/** The basis line for hazard output on this terrain. On a 30 m grid it is BASIS, unchanged. */
+export function basisFor(terrain, opts = {}) {
+  const sg = slopeGridFor(terrain, opts);
+  if (!isFine(terrain)) return BASIS;
+  const w = gridWords(terrain, sg);
+  return sg.averaged
+    ? `geometry-only, ${w.terrain} (slope over ${w.baseline} as on the 30 m peaks; classes not directly comparable with theirs), not an avalanche forecast`
+    : `geometry-only, ${w.terrain} at its own spacing (classes not comparable with peaks on 30 m terrain), not an avalanche forecast`;
+}
+
+// Section mean slopes measured on a named terrain file against the 30 m model, said in the
+// limits so "same baseline" is not read as "same classes". Measured 2026-12-30 with
+// hazardAlongRoute on both Everest routes; tests/terrain-hma.test.js repeats the measurement
+// section by section and fails if the sentence stops covering it.
+const SECTION_SLOPE_CHECKS = {
+  'everest|hma8m-glo30-fill': 'Measured on this peak\u2019s two routes: five sections above about 8,300 m read 8 to 14 degrees steeper in mean slope than on the 30 m model (South Col route: Balcony to South Summit and South Summit to Hillary Step; North Col route: the three sections from the First Step to the summit). Three of the five are marked as filled terrain, so part of the difference there may be steps at filled patches rather than sharper data. Every other section is within 3 degrees.',
+};
+
+/** LIMITS for this terrain: the same object on a 30 m grid, with added notes on a finer one. */
+export function limitsFor(terrain, opts = {}) {
+  if (!isFine(terrain)) return LIMITS;
+  const sg = slopeGridFor(terrain, opts);
+  const tw = terrainWording(terrain);
+  const w = gridWords(terrain, sg);
+  const extra = [];
+  const measured = SECTION_SLOPE_CHECKS[`${terrain.meta?.id}|${terrain.sourceKind}`];
+  extra.push(sg.averaged
+    ? `This peak\u2019s terrain is a ${tw.grid} grid (${terrain.sourceLabel}). For these classes it is averaged to ${w.cell} cells, so that slope is taken over the same ${w.baseline} as on the peaks that use the 30 m model. Only that baseline is matched: the classes are not the 30 m model\u2019s, and are not directly comparable with peaks on 30 m terrain.${measured ? ` ${measured}` : ''} The profile and lines of sight use the ${tw.grid} grid.`
+    : `This peak\u2019s terrain is a ${tw.grid} grid (${terrain.sourceLabel}) and slope is taken at that spacing, over ${tw.slopeBaseline}. Slopes read steeper than on the 30 m model for the same ground, so classes here are not comparable with peaks on 30 m terrain.`);
+  if (terrain.gapFill) {
+    const gf = terrain.gapFill;
+    extra.push(`Where the finer data has gaps, mostly on steep walls, nodes are filled from the 30 m model (${gf.overallShare === null ? 'some' : `${(gf.overallShare * 100).toFixed(1)}%`} of the grid). ${SEAM_NOTE} The file records the filled share of each block of about ${Math.round(gf.blockKm * 1000)} m, not which nodes are filled, so steps cannot be left out of the figures: every section and point in or beside a block that holds filled nodes is marked \u201cFilled terrain\u201d, and its slope, fall and runout figures may include such a step. Fall and runout traces can also start or pass through filled terrain further away than the mark reaches.`);
+  }
+  if (terrain.verticalShift) extra.push(`Heights from the finer data were shifted by one constant (${terrain.verticalShift.appliedM >= 0 ? '+' : ''}${terrain.verticalShift.appliedM} m) onto the 30 m model\u2019s vertical reference. Slopes are not affected; absolute heights carry that unmeasured error.`);
+  return {
+    ...LIMITS,
+    basis: basisFor(terrain, opts),
+    other: [
+      ...LIMITS.other.map((t) => (t.startsWith('Elevations are DEM values')
+        ? `Elevations are DEM values with an allowance (${tw.allowance})${terrain.gapFill ? '. Filled nodes are the 30 m model\u2019s heights, which can be 100 m or more low on steep ground' : ''}; see elevRangeM and elevUncertainty on each output.` : t)),
+      ...extra,
+    ],
+  };
+}
+
 const DEG = 180 / Math.PI;
 const NB = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]; // [dCol, dRow]
 
@@ -77,8 +167,12 @@ function resolveParams(opts = {}) {
 // Runout grid: from every release cell follow the steepest-descent neighbour (D8). On flat
 // ground keep the previous heading. Stop when the angle from the release point down to the
 // current cell drops below alphaMinDeg, at a rise, or at the terrain edge.
-export function computeRunout(terrain, opts = {}) {
+export function computeRunout(sourceTerrain, opts = {}) {
   const p = resolveParams(opts);
+  // Traced on the grid hazard slopes are taken on (the terrain itself on a 30 m grid), which
+  // also keeps the cost the same for a finer file: cols and rows below are that grid's.
+  const terrain = slopeGridFor(sourceTerrain, opts).grid;
+  const basis = basisFor(sourceTerrain, opts);
   const key = `${p.releaseMinDeg}|${p.releaseMaxDeg}|${p.alphaMinDeg}`;
   let perTerrain = runoutCache.get(terrain);
   if (!perTerrain) runoutCache.set(terrain, (perTerrain = new Map()));
@@ -134,7 +228,7 @@ export function computeRunout(terrain, opts = {}) {
       if (drop > maxDropM[i]) maxDropM[i] = drop;
     }
   }
-  const result = { basis: BASIS, cols, rows, release, pathCount, maxDropM, releaseCells, params: p };
+  const result = { basis, cols, rows, release, pathCount, maxDropM, releaseCells, params: p };
   perTerrain.set(key, result);
   return result;
 }
@@ -209,12 +303,16 @@ function angleDiff(a, b) {
 // 'not-indicated' = no steep ground found nearby by this layer; it is not a "safe" class.
 const FALL_ORDER = ['not-indicated', 'moderate', 'high', 'very-high'];
 
-export function terrainHazardAt(terrain, xKm, yKm, opts = {}) {
+export function terrainHazardAt(sourceTerrain, xKm, yKm, opts = {}) {
   const p = resolveParams(opts);
-  const base = { basis: BASIS, x: xKm, y: yKm };
+  // Slope, aspect, runout and fall figures come from the slope grid; heights from the terrain.
+  const sg = slopeGridFor(sourceTerrain, opts);
+  const terrain = sg.grid;
+  const gw = gridWords(sourceTerrain, sg);
+  const base = { basis: basisFor(sourceTerrain, opts), x: xKm, y: yKm };
   if (!terrain.inBounds(xKm, yKm)) {
     return {
-      ...base, inBounds: false, elevM: null, elevRangeM: null, elevUncertainty: terrain.elevUncertainty ?? null, slopeDeg: null, slopeDegRange: null, aspectDeg: null,
+      ...base, inBounds: false, elevM: null, elevRangeM: null, elevUncertainty: sourceTerrain.elevUncertainty ?? null, slopeDeg: null, slopeDegRange: null, aspectDeg: null,
       avalancheSlope: null, runout: null, fallConsequence: null, windLoading: null,
       note: 'Point is outside the terrain; no indicators computed.',
     };
@@ -233,7 +331,7 @@ export function terrainHazardAt(terrain, xKm, yKm, opts = {}) {
     note: 'Slope-angle band only. Below-band ground can still be hit from above (see runout); above-band ground sheds snow often and can still release.',
   };
 
-  const ro = computeRunout(terrain, p);
+  const ro = computeRunout(sourceTerrain, { ...p, nativeSlope: opts.nativeSlope });
   const cell = nearestCell(terrain, xKm, yKm);
   const count = ro.pathCount[cell];
   const runout = {
@@ -270,7 +368,7 @@ export function terrainHazardAt(terrain, xKm, yKm, opts = {}) {
     traceFrom,
     dropBelowM: { min: drop.min, max: drop.max },
     dropTruncated: drop.truncated,
-    uncertainty: `Drop is how far the fall line descends before the ground eases below ${p.fallDropSteepDeg} degrees (min) and ${p.fallDropEasedDeg} degrees (max) on 30 m terrain, traced from the point or from the steepest ground within ${Math.round(p.fallSearchKm * 1000)} m of it. Blind spots: a ridge crest, summit or cliff-top bench whose steep ground starts further away than that is classed "not-indicated", which means nothing steep was found nearby, not that a fall is harmless. Short cliffs are smoothed out, surface (ice, snow, rock) and fixed ropes are not considered, and class thresholds are unsourced.`,
+    uncertainty: `Drop is how far the fall line descends before the ground eases below ${p.fallDropSteepDeg} degrees (min) and ${p.fallDropEasedDeg} degrees (max) on ${gw.terrain}, traced from the point or from the steepest ground within ${Math.round(p.fallSearchKm * 1000)} m of it. Blind spots: a ridge crest, summit or cliff-top bench whose steep ground starts further away than that is classed "not-indicated", which means nothing steep was found nearby, not that a fall is harmless. Short cliffs are smoothed out, surface (ice, snow, rock) and fixed ropes are not considered, and class thresholds are unsourced.`,
   };
 
   let windLoading;
@@ -289,15 +387,27 @@ export function terrainHazardAt(terrain, xKm, yKm, opts = {}) {
     };
   }
 
-  return {
+  const out = {
     ...base, inBounds: true,
-    elevM: z0,
-    // DEM estimate with the terrain-wide allowance; the DEM mostly reads low on steep ground.
-    elevRangeM: terrain.elevRangeAt ? terrain.elevRangeAt(xKm, yKm) : null,
-    elevUncertainty: terrain.elevUncertainty ?? null,
+    // Height from the terrain itself (the finer grid where there is one), with its allowance.
+    elevM: sg.averaged ? sourceTerrain.elevationAt(xKm, yKm) : z0,
+    elevRangeM: sourceTerrain.elevRangeAt ? sourceTerrain.elevRangeAt(xKm, yKm) : null,
+    elevUncertainty: sourceTerrain.elevUncertainty ?? null,
     slopeDeg, slopeDegRange: range, aspectDeg,
     avalancheSlope, runout, fallConsequence, windLoading,
   };
+  if (isFine(sourceTerrain)) {
+    // Finer terrain only, so output on a 30 m grid keeps its shape.
+    out.slopeGrid = { spacingM: terrain.spacingM, averaged: sg.averaged, baselineMatches30m: sg.baselineMatches, words: gw.terrain };
+    // share: the block the point is in. nearShare: the most filled block within reach of the
+    // figures at this point (the slope cell plus the fall search radius). Any share above zero
+    // is marked, because the file does not say which nodes are filled.
+    const share = sourceTerrain.gapShareAt ? sourceTerrain.gapShareAt(xKm, yKm) : 0;
+    const reachKm = p.fallSearchKm + Math.max(terrain.cellXKm, terrain.cellYKm);
+    const nearShare = sourceTerrain.gapShareNear ? sourceTerrain.gapShareNear(xKm, yKm, reachKm) : share;
+    out.gapFill = { share, nearShare, filledNearby: isFilledShare(nearShare), reachKm, note: gapNote(sourceTerrain, nearShare, `in the most filled block within ${Math.round(reachKm * 1000)} m of this point`) };
+  }
+  return out;
 }
 
 function resolveSections(points, sections) {
@@ -322,15 +432,22 @@ function resolveSections(points, sections) {
 // Fractions are shares of in-bounds samples, i.e. roughly shares of map distance.
 export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
   const points = routePolylineKm.map(toPoint);
-  const stepKm = opts.stepKm ?? Math.min(terrain.cellXKm, terrain.cellYKm);
+  const sg = slopeGridFor(terrain, opts);
+  const gw = gridWords(terrain, sg);
+  const basis = basisFor(terrain, opts);
+  // Classes are sampled at the slope grid's spacing, so a finer file is sampled as densely as
+  // a 30 m one; ascent and descent are summed on the terrain itself at its own spacing.
+  const stepKm = opts.stepKm ?? Math.min(sg.grid.cellXKm, sg.grid.cellYKm);
   const out = [];
   for (const sec of resolveSections(points, opts.sections)) {
-    const head = { basis: BASIS, sectionId: sec.sectionId, name: sec.name, from: sec.from, to: sec.to };
+    const head = { basis, sectionId: sec.sectionId, name: sec.name, from: sec.from, to: sec.to };
     if (sec.resolved === false) {
       out.push({ ...head, resolved: false, samples: 0, note: 'Section waypoints not found on the polyline; nothing computed.' });
       continue;
     }
-    const prof = profileAlong(terrain, points.slice(sec.fromIndex, sec.toIndex + 1), stepKm);
+    const secPts = points.slice(sec.fromIndex, sec.toIndex + 1);
+    const prof = profileAlong(sg.grid, secPts, stepKm);
+    const sums = sg.averaged ? profileAlong(terrain, secPts) : prof;
     let n = 0, band = 0, runout = 0, lee = 0, windward = 0, cross = 0, sum = 0;
     let sMin = Infinity, sMax = -Infinity, fallIdx = -1, dropMin = 0, dropMax = 0, truncated = false, descentMax = 0;
     const fallCounts = Object.fromEntries(FALL_ORDER.map((k) => [k, 0]));
@@ -359,7 +476,8 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
       distanceKm: prof.totalDistKm,
       samples: n,
       outOfBounds: prof.outOfBounds,
-      ascentM: prof.ascentM, descentM: prof.descentM,
+      ascentM: sums.ascentM, descentM: sums.descentM,
+      ...(terrain.gapFill ? { gapFill: sums.gapFill } : {}),
       elevUncertainty: terrain.elevUncertainty ?? null,
       slopeDeg: n ? { min: sMin, max: sMax, mean: sum / n } : null,
       avalancheSlope: { fractionInReleaseBand: frac(band) },
@@ -376,10 +494,12 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
       windLoading: windGiven
         ? { windFromDeg: opts.windFromDeg, fractionLee: frac(lee), fractionCross: frac(cross), fractionWindward: frac(windward) }
         : { windFromDeg: null, fractionLee: null, fractionCross: null, fractionWindward: null },
-      uncertainty: 'Sampled along straight legs between waypoints on 30 m terrain; the climbed line can differ by hundreds of metres. Indicators are kept separate on purpose and are not a rating of the section.',
+      uncertainty: `Sampled along straight legs between waypoints on ${gw.terrain}; the climbed line can differ by hundreds of metres. Indicators are kept separate on purpose and are not a rating of the section.`,
     });
   }
-  return { basis: BASIS, stepKm, limits: LIMITS, sections: out };
+  const result = { basis, stepKm, limits: limitsFor(terrain, opts), sections: out };
+  if (isFine(terrain)) result.slopeGrid = { spacingM: sg.grid.spacingM, averaged: sg.averaged, baselineMatches30m: sg.baselineMatches, words: gw.terrain };
+  return result;
 }
 
 const GEOMETRY_BLIND = new Set(['crevasse', 'serac', 'icefall', 'cold', 'altitude', 'crowding', 'rockfall']);
@@ -389,15 +509,18 @@ const GEOMETRY_BLIND = new Set(['crevasse', 'serac', 'icefall', 'cold', 'altitud
 export function mergeWithRouteHazards(terrainDerived, sections) {
   const derived = Array.isArray(terrainDerived) ? terrainDerived : (terrainDerived?.sections ?? []);
   const byId = new Map(derived.map((d) => [d.sectionId, d]));
+  // The wording travels with the derived figures: it names the grid they were computed on.
+  const BASIS_HERE = (Array.isArray(terrainDerived) ? derived[0]?.basis : terrainDerived?.basis) ?? BASIS;
+  const LIMITS_HERE = (Array.isArray(terrainDerived) ? null : terrainDerived?.limits) ?? LIMITS;
   return {
-    basis: BASIS,
+    basis: BASIS_HERE,
     combinedScore: null,
     note: 'Documented hazards and terrain-derived indicators are shown side by side and are not combined. An empty side means no information, not no hazard.',
-    limits: LIMITS,
+    limits: LIMITS_HERE,
     sections: (sections ?? []).map((s) => {
       const hazards = s.hazards ?? [];
       return {
-        basis: BASIS,
+        basis: BASIS_HERE,
         sectionId: s.id, name: s.name ?? null, from: s.from ?? null, to: s.to ?? null,
         documented: {
           origin: 'route data file (from research notes; unverified at source)',

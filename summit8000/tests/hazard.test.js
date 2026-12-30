@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createTerrain } from '../core/terrain.js';
+import { loadIndexedTerrain } from './helpers/terrain-files.js';
 import {
-  BASIS, LIMITS, FLAGS, PARAMS, computeRunout, terrainHazardAt, hazardAlongRoute, mergeWithRouteHazards,
+  BASIS, LIMITS, FLAGS, PARAMS, computeRunout, terrainHazardAt, hazardAlongRoute, mergeWithRouteHazards, limitsFor,
 } from '../core/hazard.js';
 
 function synth(fn, { x0 = -1, x1 = 1, y0 = -0.2, y1 = 0.2, cols = 101, rows = 21 } = {}) {
@@ -23,6 +24,9 @@ function synth(fn, { x0 = -1, x1 = 1, y0 = -0.2, y1 = 0.2, cols = 101, rows = 21
 
 const tan = (deg) => Math.tan((deg * Math.PI) / 180);
 const EXACT_BASIS = 'geometry-only, 30 m terrain, not an avalanche forecast';
+// The synthetic grids here are 20 m (2 km over 101 nodes). The basis names the grid in hand: a
+// 20 m grid is used at its own spacing and is said not to be comparable with the 30 m peaks.
+const SYNTH_BASIS = 'geometry-only, 20 m terrain at its own spacing (classes not comparable with peaks on 30 m terrain), not an avalanche forecast';
 
 // Ridge crest along x = 0 at 5400 m. East side drops 400 m at 35 degrees to a flat foot
 // (reached at x = 0.571 km). West side, behind the ridge, falls away at a gentle 15 degrees.
@@ -54,7 +58,7 @@ test('avalanche slope band classes', () => {
 test('point output: slope, aspect, range and basis on the release slope', () => {
   const t = ridge();
   const h = terrainHazardAt(t, 0.3, 0);
-  assert.equal(h.basis, EXACT_BASIS);
+  assert.equal(h.basis, SYNTH_BASIS);
   assert.equal(h.inBounds, true);
   assert.ok(Math.abs(h.slopeDeg - 35) < 0.3);
   assert.ok(Math.abs(h.aspectDeg - 90) < 0.5);
@@ -204,7 +208,7 @@ test('elevation carries a range and an uncertainty record', () => {
 
 test('out-of-bounds point returns nulls and still carries the basis', () => {
   const h = terrainHazardAt(ridge(), 5, 5, { windFromDeg: 270 });
-  assert.equal(h.basis, EXACT_BASIS);
+  assert.equal(h.basis, SYNTH_BASIS);
   assert.equal(h.inBounds, false);
   assert.equal(h.slopeDeg, null);
   assert.equal(h.runout, null);
@@ -225,10 +229,15 @@ const line = [
 test('hazardAlongRoute aggregates per route section', () => {
   const t = ridge();
   const res = hazardAlongRoute(t, line, { sections: route.sections, windFromDeg: 270 });
-  assert.equal(res.basis, EXACT_BASIS);
-  assert.equal(res.limits, LIMITS);
+  assert.equal(res.basis, SYNTH_BASIS);
+  // A 20 m grid cannot be averaged to 30 m cells in whole steps: LIMITS says so beside the rest.
+  assert.deepEqual(res.limits, limitsFor(t));
+  assert.equal(res.limits.cannotSee, LIMITS.cannotSee);
+  assert.ok(res.limits.other.some((l) => /not comparable with peaks on 30 m terrain/.test(l)));
+  assert.equal(res.slopeGrid.baselineMatches30m, false);
+  assert.equal('comparableWith30m' in res.slopeGrid, false);
   assert.deepEqual(res.sections.map((s) => s.sectionId), ['back-slope', 'east-face', 'flat', 'ghost']);
-  for (const s of res.sections) assert.equal(s.basis, EXACT_BASIS);
+  for (const s of res.sections) assert.equal(s.basis, SYNTH_BASIS);
   const [back, face, flat, ghost] = res.sections;
 
   assert.equal(back.avalancheSlope.fractionInReleaseBand, 0);
@@ -276,11 +285,11 @@ test('mergeWithRouteHazards keeps documented and derived side by side', () => {
   const before = JSON.stringify(route);
   const merged = mergeWithRouteHazards(derived, route.sections);
   assert.equal(JSON.stringify(route), before, 'route data is not mutated');
-  assert.equal(merged.basis, EXACT_BASIS);
+  assert.equal(merged.basis, SYNTH_BASIS);
   assert.equal(merged.combinedScore, null);
   assert.equal(merged.sections.length, route.sections.length);
   const face = merged.sections[1];
-  assert.equal(face.basis, EXACT_BASIS);
+  assert.equal(face.basis, SYNTH_BASIS);
   assert.equal(face.sectionId, 'east-face');
   assert.deepEqual(face.documented.hazards, route.sections[1].hazards);
   assert.equal(face.documented.fixedRope, true);
@@ -299,7 +308,34 @@ const everestJson = fileURLToPath(new URL('../terrain/everest.json', import.meta
 const everestBin = fileURLToPath(new URL('../terrain/everest.bin', import.meta.url));
 const haveEverest = existsSync(everestJson) && existsSync(everestBin);
 
-test('Everest terrain: hazard layer runs end to end', { skip: haveEverest ? false : 'terrain/everest.json/.bin not present' }, () => {
+test('Everest terrain as the web tool loads it (finer grid): hazard layer runs end to end on slopes averaged to 30 m cells', () => {
+  const t = loadIndexedTerrain('everest');
+  assert.equal(t.cols, 2305);
+  const ro = computeRunout(t);
+  assert.equal(ro.cols, 1153, 'runout is traced on the averaged grid, not on 5.3 million nodes');
+  assert.ok(ro.releaseCells > 0);
+  const h = terrainHazardAt(t, 0.2, -0.2, { windFromDeg: 270 });
+  assert.equal(h.basis, 'geometry-only, 16 m terrain averaged to 30 m cells (slope over 30-60 m as on the 30 m peaks; classes not directly comparable with theirs), not an avalanche forecast');
+  assert.ok(h.slopeDeg >= 0 && h.slopeDeg < 90);
+  assert.equal(h.elevM, t.elevationAt(0.2, -0.2), 'height comes from the finer grid');
+  const res = hazardAlongRoute(t, [[t.x0Km * 0.5, t.y0Km * 0.5], [0, 0]], { windFromDeg: 270, stepKm: 0.1 });
+  assert.equal(res.sections.length, 1);
+  assert.ok(res.sections[0].samples > 0);
+  // The summit and the highest node sit on the most exposed ground of the massif.
+  const top = t.meta.highestNode;
+  for (const [x, y] of [[0, 0], [top.xKm, top.yKm]]) {
+    const s = terrainHazardAt(t, x, y);
+    assert.notEqual(s.fallConsequence.class, 'not-indicated', `summit area at ${x}, ${y}`);
+    assert.ok(s.elevRangeM.max >= 8849 - 1, 'range reaches the surveyed height');
+    // The summit's block holds filled nodes (3.5%), and the file does not say which, so the
+    // range is the 30 m model's, not the one-point 19 m figure of the finer grid.
+    assert.equal(s.elevRangeM.max - s.elevRangeM.min, 2 * t.gapFill.fillAllowanceM);
+    assert.equal(s.gapFill.filledNearby, true);
+    assert.match(s.elevUncertainty.basis, /not a measured accuracy/);
+  }
+});
+
+test('Everest 30 m terrain (the fallback): hazard layer runs end to end', { skip: haveEverest ? false : 'terrain/everest.json/.bin not present' }, () => {
   const t = createTerrain(JSON.parse(readFileSync(everestJson, 'utf8')), readFileSync(everestBin));
   const ro = computeRunout(t);
   assert.ok(ro.releaseCells > 0, 'a Himalayan massif has ground in the release band');

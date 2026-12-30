@@ -1,0 +1,3283 @@
+{
+  "id": "manaslu-2012-september",
+  "title": "Manaslu, 23 September 2012: serac-triggered avalanche at Camp 3",
+  "peakId": "manaslu",
+  "routeId": "manaslu-ne-face",
+  "dateRange": {
+    "from": "2012-09-12",
+    "to": "2012-10-01"
+  },
+  "outcome": "accident",
+  "summary": "Before dawn on 23 September 2012 a serac fell from the ridge above Camp 3 on the north-east face of Manaslu and set off a slab avalanche that swept the camp, where climbers from about half a dozen expeditions were asleep after a week of heavy snowfall, and its air blast wrecked tents at Camp 2. Eleven people died according to the Himalayan Database; climbers from the lower camps began the rescue and 18 helicopter flights with 14 evacuations were reported that day. Most teams then left the mountain, while a few stayed and reached the summit between 29 September and 1 October.",
+  "utcOffsetMinutes": 345,
+  "teams": [
+    {
+      "id": "amical",
+      "label": "Amical Alpin Manaslu Expedition 2012 (German-Austrian; HDB MANA-123-02)",
+      "size": 14,
+      "style": "commercial expedition on the standard route; 14 members and 6 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "expes",
+      "label": "Expes.com Manaslu Expedition 2012 (French-led, with Canadian and Swiss members; HDB MANA-123-17)",
+      "size": 13,
+      "style": "commercial expedition on the standard route; 13 members and 5 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "spanish",
+      "label": "Spanish Manaslu Autumn 2012 (HDB MANA-123-28)",
+      "size": 1,
+      "style": "one member with one Sherpa; no supplementary oxygen per HDB",
+      "located": true
+    },
+    {
+      "id": "italian",
+      "label": "Italian Manaslu Expedition (HDB MANA-123-41)",
+      "size": 4,
+      "style": "four members and 2 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "ski",
+      "label": "French-American-British ski expedition (\"Manaslu Expedition\", HDB MANA-123-42)",
+      "size": 4,
+      "style": "ski expedition; four members and 2 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "himex",
+      "label": "Himalayan Experience (Himex) Manaslu Expedition 2012 (HDB MANA-123-39)",
+      "size": 12,
+      "style": "commercial expedition; 12 members and 11 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "junkies",
+      "label": "Altitude Junkies Manaslu Expedition 2012 (HDB MANA-123-48)",
+      "size": 13,
+      "style": "commercial expedition; 13 members and 10 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "aai",
+      "label": "Alpine Ascents International Manaslu Expedition 2012 (HDB MANA-123-05)",
+      "size": 5,
+      "style": "commercial expedition; 5 members and 4 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "img",
+      "label": "International Mountain Guides Manaslu Expedition 2012 (HDB MANA-123-04)",
+      "size": 11,
+      "style": "commercial expedition; 11 members and 7 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "ecuador",
+      "label": "Somos Ecuador to Manaslu (HDB MANA-123-14)",
+      "size": null,
+      "style": null,
+      "located": true
+    },
+    {
+      "id": "obj8000",
+      "label": "Objective 8000 to Manaslu (French; HDB MANA-123-08)",
+      "size": null,
+      "style": null,
+      "located": true
+    },
+    {
+      "id": "poles",
+      "label": "Poles on Manaslu (HDB MANA-123-22)",
+      "size": 2,
+      "style": "two members and 2 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "malaysian",
+      "label": "Malaysian Manaslu Expedition 2012 (HDB MANA-123-06)",
+      "size": 1,
+      "style": "one member with hired staff",
+      "located": true
+    },
+    {
+      "id": "swedish",
+      "label": "Swedish Manaslu Expedition (HDB MANA-123-13)",
+      "size": 1,
+      "style": "one member with hired staff",
+      "located": true
+    },
+    {
+      "id": "advpeaks",
+      "label": "Adventure Peaks Manaslu Expedition 2012 (HDB MANA-123-16)",
+      "size": 3,
+      "style": "commercial expedition; 3 members and 2 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "canada",
+      "label": "Canada Manaslu (HDB MANA-123-11)",
+      "size": null,
+      "style": null,
+      "located": true
+    },
+    {
+      "id": "frguide",
+      "label": "Manaslu Cho Oyu Trekking 2012 (French guide and one client; HDB MANA-123-37)",
+      "size": 2,
+      "style": "guide and client, no hired staff above base camp, no supplementary oxygen per HDB",
+      "located": true
+    },
+    {
+      "id": "italian45",
+      "label": "\"Manaslu 2012\" Italian team (HDB MANA-123-45)",
+      "size": null,
+      "style": null,
+      "located": true
+    },
+    {
+      "id": "can52",
+      "label": "Canadian team (HDB MANA-123-52)",
+      "size": null,
+      "style": null,
+      "located": true
+    },
+    {
+      "id": "jagged",
+      "label": "Jagged Globe Manaslu Expedition 2012 (HDB MANA-123-03)",
+      "size": 4,
+      "style": "commercial expedition; 4 members and 3 hired staff above base camp per HDB",
+      "located": true
+    },
+    {
+      "id": "heli",
+      "label": "Simrik Air (helicopter operator)",
+      "size": null,
+      "style": "B3 high-altitude helicopter",
+      "located": false,
+      "locatedNote": "Helicopter operator; the accounts report flights (18 on the day, three aircraft the next day) but give no single position for the aircraft at any time."
+    },
+    {
+      "id": "all",
+      "label": "Teams on the north-east face generally",
+      "size": null,
+      "style": null,
+      "located": false,
+      "locatedNote": "Aggregate label for the teams on the face generally; the accounts give no single location for it."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2012-09-12",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "expes"
+      ],
+      "place": {
+        "waypointId": "bc",
+        "altM": 4800,
+        "description": "Base Camp",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "All of the French-led team descended from their Camp 2 and then stayed at base camp until 20 September.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "12 Sept - Everyone descended from C2 and stayed at base camp until 20 Sept."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "expes",
+          "at": "entry-place",
+          "waypointId": "bc",
+          "altM": 4800,
+          "description": null,
+          "basis": "Everyone descended from C2 and stayed at base camp until 20 Sept."
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-14",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "himex"
+      ],
+      "place": {
+        "waypointId": "c2",
+        "altM": null,
+        "description": "Camp 2",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The Himex team visited the Camp 2 site as part of acclimatisation without sleeping there, and returned to base camp the next day. (The same record's camp list dates the team's Camp 2 to 13 September.)",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "This team in their acclimatization program visited C2 site on 14 September, but did not sleep there then. They returned to BC the next day."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "C2(13/09,6336m)"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "himex",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": null,
+          "description": null,
+          "basis": "visited C2 site on 14 September, but did not sleep there then"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-14",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "obj8000"
+      ],
+      "place": {
+        "waypointId": "bc",
+        "altM": 4800,
+        "description": "Base Camp",
+        "certainty": "stated"
+      },
+      "kind": "weather",
+      "event": "A French team arriving at base camp on 14 September recorded five days of waiting in snow and rain.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+          "quote": "14/09/2012: arrival on Base Camp. 5 days waiting in snow and rain!"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "obj8000",
+          "at": "entry-place",
+          "waypointId": "bc",
+          "altM": 4800,
+          "description": null,
+          "basis": "14/09/2012: arrival on Base Camp."
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-15",
+      "timeCertainty": "approximate",
+      "teamIds": [
+        "himex"
+      ],
+      "place": {
+        "waypointId": "bc",
+        "altM": 4800,
+        "description": "Base Camp",
+        "certainty": "stated"
+      },
+      "kind": "decision",
+      "event": "In the days after 15 September a lot of snow fell and the Himex team stayed at base camp.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "During the next days, a lot of snow fell, so they stayed in BC."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "himex",
+          "at": "entry-place",
+          "waypointId": "bc",
+          "altM": 4800,
+          "description": null,
+          "basis": "so they stayed in BC"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-16",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "ecuador"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6800,
+        "description": "Camp 3 site",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The Ecuadorian team reached the Camp 3 site, pitched a tent, left the gear for their summit bid in it, and descended to base camp.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123142012",
+          "quote": "On 16 September, C3 site was reached and a tent pitched with all the gear required for their summit bid was left inside."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ecuador",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6800,
+          "description": "Camp 3 site; the team then descended to base camp",
+          "basis": "On 16 September, C3 site was reached and a tent pitched"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-20",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "expes"
+      ],
+      "place": {
+        "waypointId": "c1",
+        "altM": null,
+        "description": "Camp 1",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "Seven of the French-led team moved up to Camp 1.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "headed to C1 on 20 Sept"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "C1 to C2 on 21 Sept, and on 22 Sept to C3."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "expes",
+          "at": "entry-place",
+          "waypointId": "c1",
+          "altM": null,
+          "description": null,
+          "basis": "headed to C1 on 20 Sept",
+          "part": "seven of the team"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-20",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "ecuador"
+      ],
+      "place": {
+        "waypointId": "c1",
+        "altM": null,
+        "description": "Camp 1",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The Ecuadorian team moved back up to Camp 1.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123142012",
+          "quote": "On the 20th they moved back up to C1"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ecuador",
+          "at": "entry-place",
+          "waypointId": "c1",
+          "altM": null,
+          "description": null,
+          "basis": "On the 20th they moved back up to C1"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-21",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "expes"
+      ],
+      "place": {
+        "waypointId": "c2",
+        "altM": null,
+        "description": "Camp 2",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The French-led party moved from Camp 1 to Camp 2.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "C1 to C2 on 21 Sept, and on 22 Sept to C3."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "expes",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": null,
+          "description": "The team's Camp 2; its own camp list gives 6800 m for it, higher than other teams' Camp 2 sites (6150-6500 m), so no altitude is recorded",
+          "basis": "C1 to C2 on 21 Sept",
+          "part": "the party of seven that had gone to Camp 1"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-21",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "ecuador"
+      ],
+      "place": {
+        "waypointId": "c1",
+        "altM": null,
+        "description": "Camp 1",
+        "certainty": "stated"
+      },
+      "kind": "decision",
+      "event": "The Ecuadorian team found there was too much snow on the mountain and retreated from Camp 1 to base camp; they were at base camp when the avalanche fell.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123142012",
+          "quote": "On the 20th they moved back up to C1, but the next day they found that there was too much snow on the mountain, so they retreated to BC that day."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ecuador",
+          "at": "entry-place",
+          "waypointId": "c1",
+          "altM": null,
+          "description": "Camp 1, then retreat to base camp the same day",
+          "basis": "On the 20th they moved back up to C1, but the next day they found that there was too much snow on the mountain, so they retreated to BC that day."
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-21",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "italian45"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6790,
+        "description": "Camp 3 at 6790 m",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "Another Italian team pitched Camp 3 at 6790 m, occupied it for one night as acclimatisation and descended to base camp the next day; they were at base camp on the 23rd.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123452012",
+          "quote": "C3 was pitched at 6790m on 21 September, but occupied for only night and the next day all down in BC; this was part of their acclimatization program."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "italian45",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6790,
+          "description": null,
+          "basis": "C3 was pitched at 6790m on 21 September"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-22",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "jagged"
+      ],
+      "place": {
+        "waypointId": "bc",
+        "altM": 4800,
+        "description": "Base Camp",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "All members of the Jagged Globe team descended to base camp.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123032012",
+          "quote": "On 22 September all members descended to BC."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "jagged",
+          "at": "entry-place",
+          "waypointId": "bc",
+          "altM": 4800,
+          "description": null,
+          "basis": "On 22 September all members descended to BC."
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-22",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "amical"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6730,
+        "description": "The team's second camp at 6730 m, the normal Camp 3 site",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The Amical team occupied its camp at 6730 m, the normal Camp 3 site; it had planned to place its own Camp 3 at 7400 m, the normal Camp 4 site, but never got there.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+          "quote": "The expedition planned to put their C3 at 7400m, the normal site for C4, but they never got there."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+          "quote": "The Amical expedition's C2 was at 6730m, the normal site for C3"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+          "quote": "BC(12/09,4840m),C1(15/09,5760m),C2(22/09,6730m),xxx(22/09,6730m)"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "amical",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6730,
+          "description": null,
+          "basis": "The Amical expedition's C2 was at 6730m, the normal site for C3"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-22",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "italian",
+        "ski"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": null,
+        "description": "Camp 3, pitched at 6700 m (Italian team) and 6800 m (ski team)",
+        "certainty": "span",
+        "options": [
+          {
+            "waypointId": "c3",
+            "altM": 6700,
+            "altRangeM": null,
+            "description": "Italian team's Camp 3",
+            "basis": "established their C3 at 6700m on 22 September."
+          },
+          {
+            "waypointId": "c3",
+            "altM": 6800,
+            "altRangeM": null,
+            "description": "Ski team's Camp 3",
+            "basis": "which had been pitched at 6800m on 22 September by their two Sherpas"
+          },
+          {
+            "waypointId": "c3",
+            "altM": null,
+            "altRangeM": {
+              "min": 6700,
+              "max": 6800
+            },
+            "description": "Camp 3 in its usual location (later retrospective)",
+            "basis": "Camp 3 was established in its usual location at 6,700–6,800m"
+          }
+        ]
+      },
+      "kind": "decision",
+      "event": "Three members of the Italian team established their Camp 3 at 6700 m, and the ski team's two Sherpa pitched its Camp 3 at 6800 m. A later account describes Camp 3 as being in its usual location, directly below hanging ice on the North Ridge.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+          "quote": "established their C3 at 6700m on 22 September."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+          "quote": "The expedition's high point was C3, which had been pitched at 6800m on 22 September by their two Sherpas"
+        },
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "Camp 3 was established in its usual location at 6,700–6,800m, directly below hanging ice on the North Ridge."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "italian",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6700,
+          "description": null,
+          "basis": "established their C3 at 6700m on 22 September.",
+          "part": "three members"
+        },
+        {
+          "teamId": "ski",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6800,
+          "description": null,
+          "basis": "The expedition's high point was C3, which had been pitched at 6800m on 22 September by their two Sherpas",
+          "part": "the team's two Sherpa (who pitched the camp)"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-22",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "ski"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6800,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The ski team's two Sherpa went down to base camp the same day; the three climbing members stayed the night at Camp 3.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+          "quote": "The Sherpas went down to BC that day, the 22nd, while the three climbing members"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ski",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6800,
+          "description": "Camp 3; the team's two Sherpa went down to base camp the same day",
+          "basis": "The Sherpas went down to BC that day, the 22nd, while the three climbing members [names omitted] stayed there that night.",
+          "part": "three climbing members"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-22",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "expes"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": null,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The French-led party reached its Camp 3; two further members climbed from base camp to Camp 3 the same day and slept there, and one member left Camp 3 for base camp because he felt unwell.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "C1 to C2 on 21 Sept, and on 22 Sept to C3."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "went from base camp to C3 and slept there that night."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "left C3 for base camp as he didn't feel well."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "expes",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": null,
+          "description": "Camp 3; one member left Camp 3 for base camp",
+          "basis": "C1 to C2 on 21 Sept, and on 22 Sept to C3.",
+          "part": "the party from Camp 2 and two further members from base camp"
+        }
+      ],
+      "disputeAbout": [
+        "place"
+      ],
+      "disputeNote": "Place: the team's own camp list puts its Camp 3 at 7300 m (and its Camp 2 at 6800 m), which does not fit the 6700-6800 m given for Camp 3 elsewhere; no altitude is recorded for this entry."
+    },
+    {
+      "time": "2012-09-22",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "expes"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": null,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "decision",
+      "event": "There was not enough room for everyone of the French-led team to sleep at Camp 3, and its Sherpa went back down; all of them survived.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "There was not enough room for everyone to sleep at C3. Sherpas resumed back down to base camp, all Sherpas survived."
+        },
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "climbers from half a dozen expeditions were sleeping in their tents at Camp 3, while many Sherpas had been sent down to make room."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "expes",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": null,
+          "description": "Camp 3; the team's Sherpa went back down to base camp",
+          "basis": "There was not enough room for everyone to sleep at C3. Sherpas resumed back down to base camp, all Sherpas survived.",
+          "part": "members who stayed the night"
+        }
+      ],
+      "disputeAbout": [
+        "place"
+      ],
+      "disputeNote": "Place: the team's own camp list puts its Camp 3 at 7300 m (and its Camp 2 at 6800 m), which does not fit the 6700-6800 m given for Camp 3 elsewhere; no altitude is recorded for this entry."
+    },
+    {
+      "time": "2012-09-22",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "can52"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": null,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "decision",
+      "event": "A member of a Canadian team carried his high-altitude gear to Camp 3, left it in a tent and chose not to stay the night, returning to rest for the summit attempt; the gear was lost.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123522012",
+          "quote": "On 22 Sept he did a carry to C3 and left his high-altitude gear in a tent. He did not stay the night as he wanted to go back to BC to rest for the summit attempt; otherwise he would have been caught in the avalanche."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "can52",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": null,
+          "description": "Camp 3 for the carry only; he did not stay the night and went back to base camp",
+          "basis": "On 22 Sept he did a carry to C3 and left his high-altitude gear in a tent.",
+          "part": "one member"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-22",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "junkies"
+      ],
+      "place": {
+        "waypointId": "c2",
+        "altM": 6400,
+        "description": "Camp 2 at about 6400 m, sited behind a large crevasse",
+        "certainty": "stated"
+      },
+      "kind": "decision",
+      "event": "The Altitude Junkies team occupied Camp 2, placed in the same position as on its previous expeditions, where a large crevasse collects avalanche debris.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123482012",
+          "quote": "C2(22/09,6400m)"
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "We placed our camp two in the same position as we have done on all our previous expeditions. The campsite is protected from avalanche debris by a large crevasse which collects anything that slides."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "junkies",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": 6400,
+          "description": null,
+          "basis": "C2(22/09,6400m); the same record says of several members that they had \"reached C2 on the 22nd\""
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-22",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "ski"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6800,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "decision",
+      "event": "The ski team members went to sleep at Camp 3 wearing avalanche transceivers.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "We all went to sleep with avalanche transceivers on so I punched my way out of the tent and started searching."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ski",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6800,
+          "description": null,
+          "basis": "The Sherpas went down to BC that day, the 22nd, while the three climbing members [names omitted] stayed there that night.",
+          "part": "three climbing members"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23T04:30",
+      "timeCertainty": "disputed",
+      "teamIds": [
+        "all"
+      ],
+      "place": {
+        "waypointId": null,
+        "altM": null,
+        "description": "Ice on the North Ridge above Camp 3; sources give the release height as 7400 m or 7500 m",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "waypointId": null,
+            "altM": 7500,
+            "altRangeM": null,
+            "description": "Release at 7500 m (expedition record)",
+            "basis": "At 4:30 a massive avalanche swept down from 7500m"
+          },
+          {
+            "waypointId": null,
+            "altM": 7400,
+            "altRangeM": null,
+            "description": "Serac release above Camp 3 at 7,400 m (blog summary)",
+            "basis": "The avalanche was caused by a large serac releasing above Camp 3 at 7,400m."
+          },
+          {
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "First report: about the 7000 m level (research notes)",
+            "basis": "\"7000 meter level\""
+          },
+          {
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "A ridge above the third camps, no height given (seasonal narrative)",
+            "basis": "A serac fell from a ridge above, causing a slab avalanche"
+          }
+        ]
+      },
+      "kind": "incident",
+      "event": "A serac fell from the ridge above Camp 3 and set off a slab avalanche. Sources give the time as 4:00, 4:30, 4:45 or 5 am (see disputed).",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+          "quote": "It was 4:30 in the morning on 23 September, and all the climbers on Manaslu were asleep in their tents, when an avalanche of considerable force swept their third high-altitude camps. A serac fell from a ridge above, causing a slab avalanche that carried quantities of snow and ice down the mountainside with it."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "At 4:30 a massive avalanche swept down from 7500m killing 11 climbers at C3 and injuring several others (from several expeditions)."
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "The avalanche was caused by a large serac releasing above Camp 3 at 7,400m. This triggered a slab avalanche which hit Camp 3 directly and impacted Camp 2 with a severe wind blast."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "all",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Aggregate of teams; no single location.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": [
+        "time",
+        "place"
+      ],
+      "disputeNote": "Time: 4:00, 4:30, 4:45 or 5 am in different accounts. Place: release height 7400 m, about 7500 m, or the 7000 m level in the first report."
+    },
+    {
+      "time": "2012-09-23T04:30",
+      "timeCertainty": "disputed",
+      "teamIds": [
+        "all"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6800,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "incident",
+      "event": "The avalanche swept through Camp 3, burying or tearing apart the tents and carrying tents and occupants hundreds of metres down the slope. A survivor reported 25 tents at Camp 3, all destroyed.",
+      "sources": [
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "It triggered a large slab avalanche that swept through the camp. It buried or tore apart the tents, carrying them and their occupants hundreds of meters down the slope."
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "There were 25 tents at Camp 3 [6800m] and all of them were destroyed, 12 tents at Camp 2 [6300m] were banged up and moved around."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "all",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Aggregate of teams; no single location.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "Time: 4:00, 4:30, 4:45 or 5 am in different accounts."
+    },
+    {
+      "time": "2012-09-23T04:30",
+      "timeCertainty": "disputed",
+      "teamIds": [
+        "amical"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6730,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "incident",
+      "event": "The Amical team's tents were buried. One member was killed; the leader was freed unharmed by cutting open his buried tent; three other members were injured (a knee injury from ice, a fractured vertebra, and frostbitten fingers with painful ribs).",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+          "quote": "At 4:00 am on the 23rd, they were hit buy a large avalanche that killed one member."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+          "quote": "was in his tent which was buried, but he was freed alive and unharmed by cutting open his tent"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+          "quote": "vertebra was fractured. He had had to be evacuated from C2 to a Kathmandu hospital by helicopter."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+          "quote": "knee was hit by pieces of ice, which left him walking with pain and difficulty."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+          "quote": "fingers were frostbitten and big blisters resulted"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "amical",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6730,
+          "description": null,
+          "basis": "At 4:00 am on the 23rd, they were hit buy a large avalanche that killed one member. [...] The Amical expedition's C2 was at 6730m, the normal site for C3, and its tents were buried in the snow"
+        }
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "Time: this team's record gives 4:00 am; other accounts give 4:30, 4:45 or 5 am."
+    },
+    {
+      "time": "2012-09-23T04:30",
+      "timeCertainty": "disputed",
+      "teamIds": [
+        "expes"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": null,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "incident",
+      "event": "Five members of the French-led team were killed at Camp 3; three injured members were later rescued from Camp 2.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "At 4:30 a massive avalanche swept down from 7500m killing 11 climbers at C3 and injuring several others (from several expeditions)."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "were rescued from C2"
+        },
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "A French-led team lost five people."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "expes",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": null,
+          "description": "Camp 3; three injured members were later rescued from Camp 2",
+          "basis": "At 4:30 a massive avalanche swept down from 7500m killing 11 climbers at C3 and injuring several others (from several expeditions).",
+          "part": "members sleeping at Camp 3"
+        }
+      ],
+      "disputeAbout": [
+        "time",
+        "place"
+      ],
+      "disputeNote": "Time: 4:00, 4:30, 4:45 or 5 am in different accounts. Place: the team's own camp list puts its Camp 3 at 7300 m, which does not fit the 6700-6800 m given for Camp 3 elsewhere; no altitude is recorded for this entry."
+    },
+    {
+      "time": "2012-09-23T04:30",
+      "timeCertainty": "disputed",
+      "teamIds": [
+        "spanish"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6800,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "incident",
+      "event": "The tent of the Spanish team's single member and his Sherpa was swept down the mountain; the member died and the Sherpa survived uninjured.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123282012",
+          "quote": "Fatal avalanche swept tent and"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123282012",
+          "quote": "it carried them down to 6000m"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123282012",
+          "quote": "was also sleeping at C3 and got swept to C2, but survived and was not injured."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "spanish",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6800,
+          "description": "Camp 3 when struck; carried down to 6000 m or to Camp 2 (the same record gives both)",
+          "basis": "was also sleeping at C3 and got swept to C2, but survived and was not injured.",
+          "part": "the single member and his Sherpa, in one tent"
+        }
+      ],
+      "disputeAbout": [
+        "time",
+        "outcome"
+      ],
+      "disputeNote": "Time: 4:00, 4:30, 4:45 or 5 am in different accounts. Outcome: the same record says the tent was carried down to 6000 m and that the Sherpa was swept to Camp 2."
+    },
+    {
+      "time": "2012-09-23T04:30",
+      "timeCertainty": "disputed",
+      "teamIds": [
+        "italian"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6700,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "incident",
+      "event": "A member and a Sherpa of the Italian team, sharing one tent, were buried 1.5 m under snow; the two other members at Camp 3 survived.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+          "quote": "At 4:00 [4:45] am the next morning, when most people were asleep in their tents, a big serac fell from above the team's C3."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+          "quote": "were occupying one tent, and the avalanche set off by the serac buried them 1.5 meters under snow."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "italian",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6700,
+          "description": null,
+          "basis": "a big serac fell from above the team's C3",
+          "part": "one member and one Sherpa in one tent, and the two other members at Camp 3"
+        }
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "Time: this team's record reads \"4:00 [4:45] am\"; other accounts give 4:30 or 5 am."
+    },
+    {
+      "time": "2012-09-23T04:30",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "junkies"
+      ],
+      "place": {
+        "waypointId": "c2",
+        "altM": 6400,
+        "description": "Camp 2",
+        "certainty": "stated"
+      },
+      "kind": "incident",
+      "event": "The blast struck the Altitude Junkies Camp 2. The team leader reports being hit in the tent at 4:30 am and all eight of the team's tents destroyed, with cuts, bruises and concussions but no serious injury; the HDB record says the blast moved the tents five metres with the members inside.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "at 4.30 am I was struck in the head by some avalanche debris"
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "All of our eight tents at camp two were destroyed"
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "Due to the force of this avalanche we were protected from debris but the blast from the huge slide destroyed our campsite."
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "Several of us suffered cuts, bruises and concussions but nothing serious."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123482012",
+          "quote": "its blast did move their tents, with all of the team's members inside, five meters."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "junkies",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": 6400,
+          "description": null,
+          "basis": "All of our eight tents at camp two were destroyed"
+        }
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "Event: the team leader says all eight tents at Camp 2 were destroyed; the expedition record says the avalanche did no damage to this team but its blast moved the tents five metres."
+    },
+    {
+      "time": "2012-09-23T04:30",
+      "timeCertainty": "disputed",
+      "teamIds": [
+        "italian",
+        "malaysian",
+        "advpeaks"
+      ],
+      "place": {
+        "waypointId": "c2",
+        "altM": null,
+        "description": "Camp 2",
+        "certainty": "span",
+        "options": [
+          {
+            "waypointId": "c2",
+            "altM": 6200,
+            "altRangeM": null,
+            "description": "Italian team's Camp 2",
+            "basis": "All tents at C2 (6200m) were destroyed by the blast of air caused by the avalanche, but no one was hurt."
+          },
+          {
+            "waypointId": "c2",
+            "altM": 6500,
+            "altRangeM": null,
+            "description": "Malaysian climber's Camp 2",
+            "basis": "his camp's site at 6500m"
+          },
+          {
+            "waypointId": "c2",
+            "altM": 6400,
+            "altRangeM": null,
+            "description": "Adventure Peaks team's Camp 2",
+            "basis": "C2(22/09,6400m)"
+          }
+        ]
+      },
+      "kind": "incident",
+      "event": "The air blast hit other Camp 2 sites: all the Italian team's tents at its Camp 2 (6200 m) were destroyed with no one hurt; a Malaysian climber's tent rolled over four times with him inside; the Adventure Peaks team at Camp 2 lost tents, oxygen, down suits and other equipment.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+          "quote": "All tents at C2 (6200m) were destroyed by the blast of air caused by the avalanche, but no one was hurt."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123062012",
+          "quote": "tent at C2, and the tent with him in it rolled over four times"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123162012",
+          "quote": "They were at C2 and lost items include: tents, oxygen, downsuits, sleeping bags, stove, food, rope and ice axe"
+        },
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "The air blast flattened tents at Camp 2 but caused no deaths there."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "italian",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Only the team's tents are placed at its Camp 2 (6200 m); the account says no one was hurt and does not say who, if anyone, was there.",
+          "basis": null
+        },
+        {
+          "teamId": "malaysian",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": 6500,
+          "description": "The team's Camp 2 at 6500 m",
+          "basis": "his camp's site at 6500m",
+          "part": "the single member, in his tent"
+        },
+        {
+          "teamId": "advpeaks",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": 6400,
+          "description": "The team's Camp 2 (6400 m in its camp list)",
+          "basis": "They were at C2 and lost items include: tents, oxygen, downsuits, sleeping bags, stove, food, rope and ice axe"
+        }
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "Time: 4:00, 4:30, 4:45 or 5 am in different accounts."
+    },
+    {
+      "time": "2012-09-23T04:45",
+      "timeCertainty": "disputed",
+      "teamIds": [
+        "ski"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6800,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "incident",
+      "event": "The ski team's two tents were struck. One member was swept 300-400 m down in his tent and came to rest in a crevasse, bruised but not buried, and crawled out; his tent-mate and the member in the second tent disappeared.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+          "quote": "who shared the same tent, had \"totally disappeared,\""
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+          "quote": "his separated tent and all its contents including"
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "It was 4:45a and I was in my sleeping bag with my headlamp on reading my devotional when we heard a roar."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+          "quote": "he was hit by the side of his tent, swept down 300-400m and ended up in a crevasse, badly bruised all over his body. But he was not buried by the debris; he was conscious, but dazed; he managed to crawl out of the crevasse."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+          "quote": "Early the next morning a serac fell above C3 and set off a slab avalanche that was fatal."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ski",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6800,
+          "description": "Camp 3 when struck; the survivor came to rest 300-400 m lower in a crevasse",
+          "basis": "Early the next morning a serac fell above C3 and set off a slab avalanche that was fatal.",
+          "part": "three climbing members in two tents"
+        }
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "Time: the survivor gives 4:45 am; other accounts give 4:00, 4:30 or 5 am."
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "swedish"
+      ],
+      "place": {
+        "waypointId": "c2",
+        "altM": 6400,
+        "description": "Camp 2",
+        "certainty": "stated"
+      },
+      "kind": "incident",
+      "event": "A Swedish climber and two Sherpa at Camp 2 were hit by the blast while having breakfast; the wind and noise lasted about three minutes. They descended to base camp the same day.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123132012",
+          "quote": "On 23rd, they were hit by the breath of the avalanche whilst having breakfast. All of them went back at BC the same day to wait for new instructions."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123132012",
+          "quote": "the wind and noise lasted for 3 minutes"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "swedish",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": 6400,
+          "description": "Camp 2; descended to base camp the same day",
+          "basis": "inside the C2 early in the morning; the wind and noise lasted for 3 minutes",
+          "part": "the single member and two Sherpa"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "approximate",
+      "teamIds": [
+        "ski"
+      ],
+      "place": {
+        "waypointId": null,
+        "altM": null,
+        "description": "Debris below Camp 3",
+        "certainty": "relative"
+      },
+      "kind": "rescue",
+      "event": "The surviving ski-team member got out of his tent and began a transceiver search, at first barefoot; he found his own equipment but no sign of his tent-mate.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "We all went to sleep with avalanche transceivers on so I punched my way out of the tent and started searching."
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "I searched for 10 minutes before I realized I was barefoot in the snow."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ski",
+          "at": "entry-place",
+          "waypointId": null,
+          "altM": null,
+          "description": "In the debris 300-400 m below Camp 3, where he had been carried",
+          "basis": "he was hit by the side of his tent, swept down 300-400m and ended up in a crevasse [...] he managed to crawl out of the crevasse. / I punched my way out of the tent and started searching.",
+          "part": "the surviving member"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "approximate",
+      "teamIds": [
+        "poles",
+        "all"
+      ],
+      "place": {
+        "waypointId": null,
+        "altM": null,
+        "description": "On the mountain",
+        "certainty": "not-stated"
+      },
+      "kind": "rescue",
+      "event": "According to the leader of the Polish team, no professional help was available at first and the call for help was made about half an hour after the avalanche.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "At first there was no professional help available; the call for help was made about half an hour after the avalanche had come down."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "poles",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "The account is the team leader's; it does not say where he or the team was.",
+          "basis": null
+        },
+        {
+          "teamId": "all",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Aggregate of teams; no single location.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "himex",
+        "heli"
+      ],
+      "place": {
+        "waypointId": "bc",
+        "altM": 4800,
+        "description": "Base Camp",
+        "certainty": "stated"
+      },
+      "kind": "rescue",
+      "event": "The Himex leader at base camp became de facto rescue co-ordinator and called Kathmandu for helicopter assistance.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "became a defacto rescue co-coordinator and called Kathmandu for helicopter assistance"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "as his policy, he remained at BC throughout the climb."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "himex",
+          "at": "entry-place",
+          "waypointId": "bc",
+          "altM": 4800,
+          "description": null,
+          "basis": "as his policy, he remained at BC throughout the climb.",
+          "part": "expedition leader"
+        },
+        {
+          "teamId": "heli",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Helicopter operator; position of the aircraft not given.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "all"
+      ],
+      "place": {
+        "waypointId": null,
+        "altM": null,
+        "description": "Not stated",
+        "certainty": "not-stated"
+      },
+      "kind": "decision",
+      "event": "A meeting was held with the Sherpa after the avalanche to decide whether to climb up to the avalanche; it was decided to send a group of experts.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "A meeting was held with the Sherpas after the avalanche to decide whether or not to climb up to the avalanche. They decided to send a group of experts."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "all",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Aggregate of teams; no single location.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "aai",
+        "img",
+        "canada",
+        "all"
+      ],
+      "place": {
+        "waypointId": null,
+        "altM": null,
+        "description": "Debris field between Camp 2 and Camp 3; rescuers reached about 6500-6580 m",
+        "certainty": "span",
+        "options": [
+          {
+            "waypointId": null,
+            "altM": 6500,
+            "altRangeM": null,
+            "description": "Alpine Ascents leader, with the IMG leader and a sirdar, went to 6500 m",
+            "basis": "went to 6500m on 23 September"
+          },
+          {
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "IMG leader, a few hundred metres above Camp 2",
+            "basis": "climbed a few hundred meters above C2 on the 23rd"
+          },
+          {
+            "waypointId": "c2",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Two Canadians went up from Camp 1 to Camp 2 and helped",
+            "basis": "who slept at C1 went up to C2 and helped for the rescue"
+          },
+          {
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "Rescuers generally climbed up from Camps 1 and 2",
+            "basis": "Rescue efforts started immediately with teams climbing up from Camps 1 and 2."
+          }
+        ]
+      },
+      "kind": "rescue",
+      "event": "Rescue started with climbers going up from Camps 1 and 2. The Alpine Ascents leader went to 6500 m with the IMG leader and a sirdar to help; the IMG leader climbed a few hundred metres above Camp 2; two Canadians who had slept at Camp 1 went up to Camp 2 and helped.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "Rescue efforts started immediately with teams climbing up from Camps 1 and 2."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123052012",
+          "quote": "to help rescue people hit by avalanche that morning."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123042012",
+          "quote": "climbed a few hundred meters above C2 on the 23rd to have a good look at the area and to volunteer to help rescue victims, but no one else from this team ventured above the camp."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123112012",
+          "quote": "who slept at C1 went up to C2 and helped for the rescue"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "aai",
+          "at": "entry-place",
+          "waypointId": null,
+          "altM": 6500,
+          "description": "Up to 6500 m",
+          "basis": "went to 6500m on 23 September",
+          "part": "expedition leader and sirdar"
+        },
+        {
+          "teamId": "img",
+          "at": "entry-place",
+          "waypointId": null,
+          "altM": null,
+          "description": "A few hundred metres above Camp 2; no one else from the team went above the camp",
+          "basis": "climbed a few hundred meters above C2 on the 23rd",
+          "part": "expedition leader"
+        },
+        {
+          "teamId": "canada",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": null,
+          "description": null,
+          "basis": "who slept at C1 went up to C2 and helped for the rescue",
+          "part": "two members who had slept at Camp 1"
+        },
+        {
+          "teamId": "all",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Aggregate of teams; no single location.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "approximate",
+      "teamIds": [
+        "italian"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6700,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "rescue",
+      "event": "The two buried members of the Italian team were found after two hours of probing; both were dead.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+          "quote": "They were found after two hours of probing; both were dead."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "italian",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6700,
+          "description": "Buried in their tent at the team's Camp 3; who did the probing is not stated",
+          "basis": "the avalanche set off by the serac buried them 1.5 meters under snow. They were found after two hours of probing; both were dead.",
+          "part": "the two buried (one member, one Sherpa)"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23T06:00",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "obj8000"
+      ],
+      "place": {
+        "waypointId": "c1",
+        "altM": null,
+        "description": "Camp 1",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "Three climbers of a French team left Camp 1 at 6 am.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+          "quote": "23/09/2012: started from C1 at 6 am, reaching destroyed C2 in 3 hours around 9 am."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "obj8000",
+          "at": "entry-place",
+          "waypointId": "c1",
+          "altM": null,
+          "description": null,
+          "basis": "23/09/2012: started from C1 at 6 am",
+          "part": "three climbers"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23T09:00",
+      "timeCertainty": "approximate",
+      "teamIds": [
+        "obj8000"
+      ],
+      "place": {
+        "waypointId": "c2",
+        "altM": 6400,
+        "description": "Camp 2 (the team's record gives 6400 m)",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The three reached Camp 2 around 9 am and found it destroyed.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+          "quote": "23/09/2012: started from C1 at 6 am, reaching destroyed C2 in 3 hours around 9 am."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "obj8000",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": 6400,
+          "description": null,
+          "basis": "reaching destroyed C2 in 3 hours around 9 am",
+          "part": "three climbers"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "junkies",
+        "heli"
+      ],
+      "place": {
+        "waypointId": "c2",
+        "altM": 6400,
+        "description": "Camp 2",
+        "certainty": "stated"
+      },
+      "kind": "rescue",
+      "event": "A Sherpa swept down from Camp 3 reached the Altitude Junkies Camp 2 with head injuries and frostbite, having descended without boots; the team stabilised him and requested a helicopter. The team leader writes that priority was given for this evacuation over the Camp 3 survivors, who were stable.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "A Sherpa who was swept down the mountain from camp three stumbled into camp two suffering from head injuries and frostbite as he was caught in the slide and descended without boots. We stabilized the Sherpa and requested a helicopter."
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "We thought we were going to lose him at one point and I was given priority with evacuation over the camp three survivors who were stable."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "junkies",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": 6400,
+          "description": null,
+          "basis": "stumbled into camp two suffering from head injuries and frostbite"
+        },
+        {
+          "teamId": "heli",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "A helicopter was requested; where it was is not stated.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23T09:45",
+      "timeCertainty": "disputed",
+      "teamIds": [
+        "heli"
+      ],
+      "place": {
+        "waypointId": null,
+        "altM": null,
+        "description": "Evacuation flights from the mountain; one source names Camp 2 as a pick-up point",
+        "certainty": "not-stated"
+      },
+      "kind": "rescue",
+      "event": "A B3 high-altitude helicopter arrived and began evacuating the injured. One source gives 9:45; the Polish team leader says the first helicopters arrived between 8:00 and 8:30 am.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "A B3 high altitude helicopter from Simrik Air arrived at 9:45 and began evacuation of the injured climbers."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "The first helicopters arrived between 8:00 and 8:30 am."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+          "quote": "He had had to be evacuated from C2 to a Kathmandu hospital by helicopter."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "heli",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Where the helicopter arrived is not stated; one record separately says one injured climber was evacuated from Camp 2.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "Time: one source gives 9:45 for the helicopter's arrival; the Polish team leader says the first helicopters arrived between 8:00 and 8:30 am."
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "junkies"
+      ],
+      "place": {
+        "waypointId": "c2",
+        "altM": 6400,
+        "description": "Camp 2",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "Altitude Junkies members waited several hours at Camp 2 while footwear was recovered from the wreckage before descending.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "Many of the team spent several hours waiting for us to retrieve their footwear before descending down."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "junkies",
+          "at": "entry-place",
+          "waypointId": "c2",
+          "altM": 6400,
+          "description": null,
+          "basis": "All of our eight tents at camp two were destroyed",
+          "part": "team members waiting for footwear"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "approximate",
+      "teamIds": [
+        "ski"
+      ],
+      "place": {
+        "waypointId": "bc",
+        "altM": 4800,
+        "description": "Base Camp",
+        "certainty": "stated"
+      },
+      "kind": "rescue",
+      "event": "The surviving ski-team member telephoned from base camp: three searches had been made and were called off when fog rolled in. The relayed report is stamped \"23 September, 2:21 pm\"; its time zone is not stated, so no clock time is given here.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "23 September, 2:21 pm"
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "We’ve done three searches but when the fog rolled in we had to call it off."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ski",
+          "at": "entry-place",
+          "waypointId": "bc",
+          "altM": 4800,
+          "description": null,
+          "basis": "in Manaslu Base Camp who told me this",
+          "part": "the surviving member"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "heli"
+      ],
+      "place": {
+        "waypointId": null,
+        "altM": null,
+        "description": "Mountain to Kathmandu",
+        "certainty": "not-stated"
+      },
+      "kind": "rescue",
+      "event": "There were 18 helicopter flights that day with 14 evacuations.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "There were 18 total flights that day with 14 evacuations."
+        },
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "Rescue helicopters flew multiple sorties that day."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "heli",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Helicopter operator; position of the aircraft not given.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-23",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "all"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": null,
+        "description": "Camp 3",
+        "certainty": "stated"
+      },
+      "kind": "outcome",
+      "event": "Eleven people died. One summary states that 31 people were caught, eight bodies were recovered and three were listed as missing and presumed dead.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+          "quote": "Eleven people perished."
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "31 people were caught in the avalanche. 8 bodies were recovered and 3 are listed as missing and presumed dead"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+          "quote": "The fatal avalanche, which took a total of eleven lives from half a dozen teams"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "all",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Aggregate of teams; no single location.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": [
+        "outcome"
+      ],
+      "disputeNote": "Outcome: eleven deaths in most sources; a blog round-up of 10 October 2012 says the toll \"is now 12\", one more having died in hospital. The twelfth is not identified in anything read."
+    },
+    {
+      "time": "2012-09-24",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "heli",
+        "all"
+      ],
+      "place": {
+        "waypointId": null,
+        "altM": null,
+        "description": "On the mountain",
+        "certainty": "not-stated"
+      },
+      "kind": "rescue",
+      "event": "The remaining bodies were removed from the mountain by three helicopters, and the search for survivors ended.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "Today the remaining bodies have been removed from the mountain by three different helicopters."
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "The search has ended Monday in Nepal for any survivors according to French mountaineering officials out of Chamonix."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "heli",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Helicopter operator; position of the aircraft not given.",
+          "basis": null
+        },
+        {
+          "teamId": "all",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Aggregate of teams; no single location.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-24",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "frguide"
+      ],
+      "place": {
+        "waypointId": null,
+        "altM": null,
+        "description": "Avalanche debris",
+        "certainty": "not-stated"
+      },
+      "kind": "rescue",
+      "event": "The guide of a small French team spent the 23rd and 24th searching for the dead.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123372012",
+          "quote": "During the day 23 and 24th, he spent his time searcing for the dead bodies."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "frguide",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "The record says the guide spent the two days searching for the dead; it does not say where.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-25",
+      "timeCertainty": "approximate",
+      "teamIds": [
+        "img",
+        "aai",
+        "jagged",
+        "all"
+      ],
+      "place": {
+        "waypointId": "bc",
+        "altM": 4800,
+        "description": "Base Camp",
+        "certainty": "stated"
+      },
+      "kind": "decision",
+      "event": "In the days after the avalanche many climbers and whole teams left, among them IMG, Alpine Ascents and Jagged Globe, which abandoned because of avalanche danger; others went down to base camp to decide whether to go back up.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123042012",
+          "quote": "This expedition was not directly affected by the fatal avalanche of 23 September, but the avalanche danger posed by the fatal avalanche prompted them to abandon their climb."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123052012",
+          "quote": "Abandoned at 6500m due to avalanche danger"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123032012",
+          "quote": "Abandoned at 5800m due to avalanche danger"
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "The remaining teams are mixed in their plans with some individual members leaving, some entire teams (estimated at 10 or more), including IMG, AAI and Jagged Globe."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+          "quote": "Many others descended to base camp to settle their nerves and to take stock of the situation and decide whether to go back up again."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123332012",
+          "quote": "After that most the teams at BC were pessimistic: 80 percent of them left due to the mountain guides or leader agencies decisions, with a lot of helicopter flights from the day after."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "img",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Abandoned the climb; where the team was when it decided is not stated.",
+          "basis": null
+        },
+        {
+          "teamId": "aai",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Abandoned the climb; where the team was when it decided is not stated.",
+          "basis": null
+        },
+        {
+          "teamId": "jagged",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Abandoned the climb; where the team was when it decided is not stated (all members had descended to base camp on 22 September).",
+          "basis": null
+        },
+        {
+          "teamId": "all",
+          "at": "not-stated",
+          "waypointId": null,
+          "altM": null,
+          "description": "Aggregate of teams; no single location.",
+          "basis": null
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-26",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "ski"
+      ],
+      "place": {
+        "waypointId": null,
+        "altM": null,
+        "description": "Samagaon",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The surviving ski-team member, who had descended from Camp 2 to base camp on oxygen, flew out of Samagaon by helicopter.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+          "quote": "descended from C2 to BC on oxygen and left the mountain as quickly as possible. He flew out of Samagaon in a helicopter on the 26th."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ski",
+          "at": "entry-place",
+          "waypointId": null,
+          "altM": null,
+          "description": "Samagaon (village below base camp; not a route waypoint)",
+          "basis": "He flew out of Samagaon in a helicopter on the 26th.",
+          "part": "the surviving member"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-26",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "ecuador"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6800,
+        "description": "Camp 3 site",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The Ecuadorian team went up to the Camp 3 site; nothing remained of their tent or the gear stocked there, and they returned to base camp.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123142012",
+          "quote": "They went up again to C1 on the 25th and on the 26th to the site of C3. Nothing remained of the tent they had erected"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ecuador",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6800,
+          "description": "Camp 3 site; they then returned to base camp",
+          "basis": "on the 26th to the site of C3"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-26",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "himex"
+      ],
+      "place": {
+        "waypointId": "bc",
+        "altM": 4800,
+        "description": "Base Camp",
+        "certainty": "stated"
+      },
+      "kind": "decision",
+      "event": "The Himex team started up from base camp for the summit.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "They started up for the summit from BC on 26 September."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "himex",
+          "at": "entry-place",
+          "waypointId": "bc",
+          "altM": 4800,
+          "description": null,
+          "basis": "They started up for the summit from BC on 26 September."
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-27",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "himex"
+      ],
+      "place": {
+        "waypointId": "c3",
+        "altM": 6916,
+        "description": "The team's Camp 3 at 6916 m",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "The Himex team established its Camp 3 at 6916 m, and its Camp 4 at 7439 m on 29 September.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "C3(27/09,6916m),C4(29/09,7439m),Smt(30/09)"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "himex",
+          "at": "entry-place",
+          "waypointId": "c3",
+          "altM": 6916,
+          "description": null,
+          "basis": "C3(27/09,6916m),C4(29/09,7439m),Smt(30/09)"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-30T07:10",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "ecuador"
+      ],
+      "place": {
+        "waypointId": "summit",
+        "altM": null,
+        "description": "Summit",
+        "certainty": "stated"
+      },
+      "kind": "outcome",
+      "event": "Three climbers of the Ecuadorian team, who had left Camp 4 at 2:30 am, reached the summit at 7:10 am.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123142012",
+          "quote": "The three climbers left C4 for the top at 2:30 am on 30 September. They were on the summit at 7:10 am"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "ecuador",
+          "at": "entry-place",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "They were on the summit at 7:10 am",
+          "part": "three climbers"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-09-30",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "himex"
+      ],
+      "place": {
+        "waypointId": "summit",
+        "altM": null,
+        "description": "Summit",
+        "certainty": "stated"
+      },
+      "kind": "outcome",
+      "event": "Nine members and 11 Sherpa of the Himex team reached the summit.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "The summit was reached on 30 September by nine members and 11 Sherpas"
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "himex",
+          "at": "entry-place",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "The summit was reached on 30 September by nine members and 11 Sherpas",
+          "part": "nine members and 11 Sherpa"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-10-01T02:00",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "junkies"
+      ],
+      "place": {
+        "waypointId": "c4",
+        "altM": 7450,
+        "description": "Camp 4",
+        "certainty": "stated"
+      },
+      "kind": "movement",
+      "event": "Eight members and ten Sherpa of the Altitude Junkies team left Camp 4 for the summit.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123482012",
+          "quote": "On 1 October, eight members and ten Sherpas left C4 for the top at 2:00 am."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "junkies",
+          "at": "entry-place",
+          "waypointId": "c4",
+          "altM": 7450,
+          "description": null,
+          "basis": "On 1 October, eight members and ten Sherpas left C4 for the top at 2:00 am.",
+          "part": "eight members and ten Sherpa"
+        }
+      ],
+      "disputeAbout": []
+    },
+    {
+      "time": "2012-10-01T08:00",
+      "timeCertainty": "reported",
+      "teamIds": [
+        "junkies"
+      ],
+      "place": {
+        "waypointId": "summit",
+        "altM": null,
+        "description": "Summit",
+        "certainty": "stated"
+      },
+      "kind": "outcome",
+      "event": "The Altitude Junkies summit party reached the top between 8:00 and 9:45 am and descended to Camp 3 between 1:00 and 4:00 pm; all were in base camp on 2 October.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123482012",
+          "quote": "The rest of the summit party reached the top between 8:00 and 9:45 am and descended to C3 between 1:00 and 4:00 pm. All were in BC on the 2nd."
+        }
+      ],
+      "teamPlaces": [
+        {
+          "teamId": "junkies",
+          "at": "entry-place",
+          "waypointId": "summit",
+          "altM": null,
+          "description": "Summit; then down to Camp 3 between 1:00 and 4:00 pm",
+          "basis": "The rest of the summit party reached the top between 8:00 and 9:45 am",
+          "part": "the summit party"
+        }
+      ],
+      "disputeAbout": []
+    }
+  ],
+  "decisionPoints": [
+    {
+      "timelineIndex": 3,
+      "decision": "The Himex team stayed at base camp while snow fell after its 14-15 September acclimatisation trip, and did not start up again until 26 September.",
+      "informationAvailable": "A lot of snow fell in the days after 15 September.",
+      "alternativesInSources": null,
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "During the next days, a lot of snow fell, so they stayed in BC. They started up for the summit from BC on 26 September."
+        }
+      ]
+    },
+    {
+      "timelineIndex": 8,
+      "decision": "The Ecuadorian team turned back from Camp 1 to base camp on 21 September.",
+      "informationAvailable": "On reaching Camp 1 they found there was too much snow on the mountain.",
+      "alternativesInSources": null,
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123142012",
+          "quote": "the next day they found that there was too much snow on the mountain, so they retreated to BC that day"
+        }
+      ]
+    },
+    {
+      "timelineIndex": 12,
+      "decision": "Teams moving up after the bad-weather period pitched or occupied tents at the usual Camp 3 site on 22 September.",
+      "informationAvailable": "According to the Himex leader, an earlier avalanche had followed the same path before the teams arrived, and new snow had accumulated before the 23rd. According to the leader of the Polish team, after a bad-weather period with snow and rain the weather was good again, there was minimal snowfall for one or two nights, the climbers felt safe and there were few signs of an avalanche. A French team leader had heard many avalanche noises in the preceding days. The same record says he had spoken at length with the leader of the ski team about the potential danger of the new heavy snow cover.",
+      "alternativesInSources": "The Himex leader's view, recorded by the Himalayan Database: had the affected teams been alert to the earlier avalanche and the new snow, they would have placed their Camp 3 tents 200 metres to the right in a safer location; and in any case they should not have been up there with that amount of snow on the mountain.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "The fatal avalanche path on 23 September was the same path as that of an earlier one before the teams arrived. Furthermore, the event of the 23rd occured after new snow had accumulated. If the affected teams had been alert to this, they would have placed their tents at C3 200 meters to the right and been in a safer location. But in any case, they should not have been up there with that amount of snow on the mountain."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "After a nice-weather period, there came a bad-weather period with snow and rain. After one or two nights there was minimal snowfall, and the alpinists felt safe."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "There were few signs of an avalanche before this happened and the weather was good."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+          "quote": "Days before, he heard many avalanches noises as well"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+          "quote": "about the potential danger of his new heavy snow mantle"
+        }
+      ]
+    },
+    {
+      "timelineIndex": 15,
+      "decision": "The French-led team's Sherpa went back down from Camp 3 on 22 September rather than sleep there.",
+      "informationAvailable": "There was not enough room for everyone to sleep at Camp 3.",
+      "alternativesInSources": null,
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "There was not enough room for everyone to sleep at C3. Sherpas resumed back down to base camp, all Sherpas survived."
+        }
+      ]
+    },
+    {
+      "timelineIndex": 16,
+      "decision": "A member of a Canadian team carried gear to Camp 3 on 22 September and did not stay the night.",
+      "informationAvailable": "He wanted to return to base camp to rest before the summit attempt; the source gives no hazard-related reason.",
+      "alternativesInSources": "The source notes that had he stayed he would have been caught in the avalanche.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123522012",
+          "quote": "He did not stay the night as he wanted to go back to BC to rest for the summit attempt; otherwise he would have been caught in the avalanche."
+        }
+      ]
+    },
+    {
+      "timelineIndex": 17,
+      "decision": "The Altitude Junkies team placed Camp 2 in its customary position behind a large crevasse.",
+      "informationAvailable": "The team's experience on previous expeditions that the crevasse collects anything that slides.",
+      "alternativesInSources": null,
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "We placed our camp two in the same position as we have done on all our previous expeditions. The campsite is protected from avalanche debris by a large crevasse which collects anything that slides. Due to the force of this avalanche we were protected from debris but the blast from the huge slide destroyed our campsite."
+        }
+      ]
+    },
+    {
+      "timelineIndex": 32,
+      "decision": "After a meeting with the Sherpa, it was decided to send a group of experts up to the avalanche.",
+      "informationAvailable": "Not stated in the source beyond the fact of the avalanche.",
+      "alternativesInSources": "The meeting was held to decide whether or not to climb up to the avalanche.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "A meeting was held with the Sherpas after the avalanche to decide whether or not to climb up to the avalanche. They decided to send a group of experts."
+        }
+      ]
+    },
+    {
+      "timelineIndex": 45,
+      "decision": "Teams decided whether to abandon or continue after the avalanche; most left, a few stayed.",
+      "informationAvailable": "The avalanche danger shown by the event; reports of difficult conditions and high winds on the upper mountain; fixed line above Camp 2 destroyed.",
+      "alternativesInSources": "A few teams remained and later reached the summit.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123042012",
+          "quote": "the avalanche danger posed by the fatal avalanche prompted them to abandon their climb"
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "However, reports mention difficult conditions on the upper mountain, with high winds and, of course, the fixed line will have to be reset or replaced."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123372012",
+          "quote": "After C2 all was destroyed by the avalanche, so he couldn't tell about fixed ropes above."
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/10/10/climbing-news-everest-fallpush-manaslu-summits-and-deaths-and-more/",
+          "quote": "But a few teams remained on the mountain after the avalanche and their efforts payed off with summits from Himex (20) and Altitude Junkies (15) and a couple others."
+        }
+      ]
+    },
+    {
+      "timelineIndex": 48,
+      "decision": "The Himex team began its summit push from base camp on 26 September, three days after the avalanche.",
+      "informationAvailable": "Not stated in the sources read.",
+      "alternativesInSources": null,
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "They started up for the summit from BC on 26 September."
+        }
+      ]
+    }
+  ],
+  "weather": {
+    "summary": "Sources describe heavy snowfall through the week before the avalanche that kept teams in base camp: one team recorded five days of snow and rain from 14 September, and some reports put the fresh snow at six feet. The leader of the Polish team says good weather had returned, with minimal snowfall for one or two nights, when the climbers moved up. On 23 September fog stopped the searches and poor weather was reported returning; heavy snowfall set in again from 1 October.",
+    "sources": [
+      {
+        "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+        "quote": "2012 has seen extremely deep snow with heavy snowfall all last week locking the teams down in their base camps."
+      },
+      {
+        "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+        "quote": "The severity of the avalanche was driven by heavy snow the previous week, some reports put the snow depth at 6 feet of fresh powder."
+      },
+      {
+        "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+        "quote": "14/09/2012: arrival on Base Camp. 5 days waiting in snow and rain!"
+      },
+      {
+        "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+        "quote": "During the next days, a lot of snow fell, so they stayed in BC."
+      },
+      {
+        "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+        "quote": "After a nice-weather period, there came a bad-weather period with snow and rain. After one or two nights there was minimal snowfall, and the alpinists felt safe."
+      },
+      {
+        "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+        "quote": "After the bad-weather period the weather was nice again and the climbers went to the highest possible area."
+      },
+      {
+        "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+        "quote": "when the fog rolled in we had to call it off"
+      },
+      {
+        "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+        "quote": "The poor weather was returning last Sunday thus slowing rescue and recovery efforts."
+      },
+      {
+        "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123462012",
+        "quote": "On 1 October they were down in BC. Bad weather now set in with heavy snowfall."
+      }
+    ]
+  },
+  "factorsCitedBySources": [
+    {
+      "factor": "A serac fell from the ridge above Camp 3 and triggered a slab avalanche.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+          "quote": "A serac fell from a ridge above, causing a slab avalanche that carried quantities of snow and ice down the mountainside with it."
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "The avalanche was caused by a large serac releasing above Camp 3 at 7,400m."
+        },
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "In 2012, the trigger was ice falling from above onto snow-loaded slopes."
+        }
+      ]
+    },
+    {
+      "factor": "Heavy snowfall in the preceding week had loaded the slopes; new snow had accumulated before the 23rd.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "The severity of the avalanche was driven by heavy snow the previous week, some reports put the snow depth at 6 feet of fresh powder."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "Furthermore, the event of the 23rd occured after new snow had accumulated."
+        }
+      ]
+    },
+    {
+      "factor": "Camp 3 stood in its usual location directly below hanging ice (later retrospective); the Himex leader observed that the avalanche followed the same path as an earlier one before the teams arrived.",
+      "sources": [
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "Camp 3 was established in its usual location at 6,700–6,800m, directly below hanging ice on the North Ridge."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "The fatal avalanche path on 23 September was the same path as that of an earlier one before the teams arrived."
+        }
+      ]
+    },
+    {
+      "factor": "Sources note as context that an unusually large number of expeditions was on the north-east face because Tibet, and with it Cho Oyu, was closed to climbing that autumn; the leader of the Polish team describes a lot of people in a small area. None of these sources states that the number of teams caused the deaths.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+          "quote": "The result was that a total of 47 expeditions crowded the northeast face of Manaslu, more than twice as many as the 22 teams in the same period last year."
+        },
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "There were 30 teams with about 231 members, climbing Manaslu, an unusually high number due to the closure of the China/Nepal boarder preventing teams from reaching Cho Oyu"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "Many mountain climbers were on Manaslu because China had closed the border; therefore, 25 expeditions were undertaken, a lot of people in a small area."
+        }
+      ]
+    },
+    {
+      "factor": "According to the leader of the Polish team, after the bad weather cleared the climbers went up to the highest possible area, and Camp 3 held 20-25 tents.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "After the bad-weather period the weather was nice again and the climbers went to the highest possible area. Camp 3 consisted of 20-25 tents and many Sherpas as well as experienced and non-experienced mountaineers."
+        },
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "After waiting out a storm, the teams moved back up."
+        }
+      ]
+    },
+    {
+      "factor": "Space at Camp 3 was limited: one team's Sherpa went back down because there was not enough room for everyone to sleep there, and a later retrospective says many Sherpa had been sent down to make room.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+          "quote": "There was not enough room for everyone to sleep at C3. Sherpas resumed back down to base camp, all Sherpas survived."
+        },
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "while many Sherpas had been sent down to make room"
+        }
+      ]
+    },
+    {
+      "factor": "The air blast, not debris, caused the damage at Camp 2, including at a site sheltered from debris by a crevasse.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+          "quote": "Due to the force of this avalanche we were protected from debris but the blast from the huge slide destroyed our campsite."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+          "quote": "All tents at C2 (6200m) were destroyed by the blast of air caused by the avalanche, but no one was hurt."
+        }
+      ]
+    },
+    {
+      "factor": "Rescue organisation (as described by the leader of the Polish team): no professional help at first, helicopters stationed far from the mountain, and the operator asking about payment before flying.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "At first there was no professional help available; the call for help was made about half an hour after the avalanche had come down."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "The people in charge of this company first asked who was going to pay them before they flew out. The rest of the organization was just as difficult since the helicopters were all stationed in different places far away from the avalanche."
+        }
+      ]
+    }
+  ],
+  "lessonsCitedBySources": [
+    {
+      "lesson": "View of the Himex expedition leader, recorded by the Himalayan Database: the losses could have been avoided or at least minimised; teams alert to the earlier avalanche on the same path and to the new snow would have placed Camp 3 tents 200 metres to the right, and in any case should not have been at Camp 3 with that amount of snow on the mountain.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+          "quote": "believes that this mayhem could have been avoided or at least minimized. He observed that the fatal avalanche path on 23 September was the same path as that of an earlier one before the teams arrived."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+          "quote": "If the affected teams had been alerted to this, they would have placed their tents at C3 200 meters to the right and been in a safer location, he thought. But in any case, they should not have been up there with that amount of snow on the mountain."
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+          "quote": "If the affected teams had been alert to this, they would have placed their tents at C3 200 meters to the right and been in a safer location."
+        }
+      ]
+    },
+    {
+      "lesson": "A later general route guide, which does not discuss the 2012 event, states that most teams look for a small col a bit to the right for Camp 3, safe from avalanches, and that the main danger above Camp 3 is avalanches down the north-east face, especially after storms.",
+      "sources": [
+        {
+          "url": "https://explorersweb.com/manaslu-a-climbers-guide/",
+          "quote": "Most teams look for a small col a bit to the right, safe from avalanches."
+        },
+        {
+          "url": "https://explorersweb.com/manaslu-a-climbers-guide/",
+          "quote": "the main danger comes from potential avalanches down the NE Face of Manaslu, especially after storms."
+        }
+      ]
+    },
+    {
+      "lesson": "A retrospective comparing 1972 and 2012 identifies mid-mountain camps under ice and loaded slopes as the mountain's recurring weak point.",
+      "sources": [
+        {
+          "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+          "quote": "In those years, avalanches hit the same weak point: mid-mountain camps under ice and loaded slopes."
+        }
+      ]
+    },
+    {
+      "lesson": "The leader of the Polish team concluded that the Himalaya needs a professionally organised helicopter rescue.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+          "quote": "Himalaya needs a professionally organized helicopter rescue."
+        }
+      ]
+    },
+    {
+      "lesson": "A French guide, whose client left before the avalanche because the guide could not guarantee snow stability above 6500 m, holds that snow conditions can be predicted up to 7000-7500 m but beyond that one has to go there to know.",
+      "sources": [
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123372012",
+          "quote": "couldn't guarantee him the snow mantle stability above 6500m"
+        },
+        {
+          "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123372012",
+          "quote": "believes its possible to predict snow conditions until 7000-7500m, but beyond you just have to go there to know if its Ok or not"
+        }
+      ]
+    },
+    {
+      "lesson": "A 2022 account by the blog author who covered the event states that many operators have avoided Manaslu for avalanche reasons since 2012.",
+      "sources": [
+        {
+          "url": "https://www.alanarnette.com/blog/2022/09/26/autumn-2022-himalayan-season-manaslu-avalanche-injuries-and-one-death/",
+          "quote": "Many operators have avoided Manaslu for avalanche reasons since the tragedy in 2012 when 11 people died in an avalanche."
+        }
+      ]
+    }
+  ],
+  "disputed": [
+    {
+      "point": "Time of the avalanche",
+      "versions": [
+        {
+          "account": "4:30 am (Himalayan Database seasonal narrative; HDB record of the French-led team; leader of Altitude Junkies at Camp 2; ExplorersWeb retrospective)",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+              "quote": "It was 4:30 in the morning on 23 September"
+            },
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+              "quote": "At 4:30 a massive avalanche swept down from 7500m"
+            },
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "at 4.30 am I was struck in the head by some avalanche debris"
+            },
+            {
+              "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+              "quote": "On September 23 at 4:30 am, a serac collapsed at about 7,500m."
+            }
+          ]
+        },
+        {
+          "account": "4:45 am (surviving member of the ski team at Camp 3; later blog summary)",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "It was 4:45a and I was in my sleeping bag"
+            },
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "at Camp 3 around 4:45AM Sunday September 23, 2012 Nepal time"
+            }
+          ]
+        },
+        {
+          "account": "4:00 am (HDB record of the Amical team; the HDB record of the Italian team gives \"4:00 [4:45]\")",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+              "quote": "At 4:00 am on the 23rd, they were hit buy a large avalanche"
+            },
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+              "quote": "At 4:00 [4:45] am the next morning"
+            }
+          ]
+        },
+        {
+          "account": "5 am (leader of the Polish team)",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+              "quote": "The avalanche was triggered at 5 am."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "Number of deaths",
+      "versions": [
+        {
+          "account": "Eleven (Himalayan Database; ExplorersWeb; Wikipedia)",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+              "quote": "Eleven people perished."
+            },
+            {
+              "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+              "quote": "In total, 11 climbers died in the avalanche."
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Manaslu&action=raw",
+              "quote": "Eleven climbers were killed in an avalanche on September 23, 2012."
+            }
+          ]
+        },
+        {
+          "account": "Twelve, one more having died in hospital (blog round-up of 10 October 2012; the same author's later posts say 11)",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/10/10/climbing-news-everest-fallpush-manaslu-summits-and-deaths-and-more/",
+              "quote": "The death toll is now 12 from the September 23 avalanche. One more died in the hospital this week."
+            },
+            {
+              "url": "https://www.alanarnette.com/blog/2022/09/26/autumn-2022-himalayan-season-manaslu-avalanche-injuries-and-one-death/",
+              "quote": "when 11 people died in an avalanche"
+            }
+          ]
+        },
+        {
+          "account": "First reports: at least nine dead with six missing",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "killing at least a reported 9 climbers with another 6 missing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "Height of the serac release",
+      "versions": [
+        {
+          "account": "About 7500 m",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+              "quote": "swept down from 7500m"
+            },
+            {
+              "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+              "quote": "a serac collapsed at about 7,500m"
+            }
+          ]
+        },
+        {
+          "account": "7400 m",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "a large serac releasing above Camp 3 at 7,400m"
+            }
+          ]
+        },
+        {
+          "account": "First report: the avalanche occurred at the 7000 m level",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "It occurred at the 7000 meter (22,960′) level with the slide hitting Camp 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "Number of people and tents at Camp 3 / caught by the avalanche",
+      "versions": [
+        {
+          "account": "31 people caught",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "31 people were caught in the avalanche."
+            }
+          ]
+        },
+        {
+          "account": "30-35 people taken; Camp 3 of 20-25 tents",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+              "quote": "The avalanche took 30-35 people with it."
+            },
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+              "quote": "Camp 3 consisted of 20-25 tents"
+            }
+          ]
+        },
+        {
+          "account": "25 tents at Camp 3, all destroyed, and 12 tents at Camp 2 moved",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "There were 25 tents at Camp 3 [6800m] and all of them were destroyed, 12 tents at Camp 2 [6300m] were banged up and moved around."
+            }
+          ]
+        },
+        {
+          "account": "First report: about 25 climbers in the area",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "There were about 25 climbers in the area at the time of the avalanche all preparing for their summit push."
+            }
+          ]
+        },
+        {
+          "account": "Climbers from half a dozen expeditions were in Camp 3",
+          "sources": [
+            {
+              "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+              "quote": "climbers from half a dozen expeditions were sleeping in their tents at Camp 3"
+            },
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+              "quote": "a total of eleven lives from half a dozen teams"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "Number of expeditions and climbers on the mountain that autumn",
+      "versions": [
+        {
+          "account": "54 expeditions (HDB expedition list for autumn 2012; ExplorersWeb)",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/peakexp.php#POST:Peak_ID=MANA&Pk_Year1=2012&Pk_Year2=2012&Season=3",
+              "quote": "Expedition Count = 54"
+            },
+            {
+              "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+              "quote": "A total of 67 teams attempted the mountain, 54 of them in the autumn."
+            }
+          ]
+        },
+        {
+          "account": "47 expeditions on the north-east face (Himalayan Database seasonal narrative)",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+              "quote": "a total of 47 expeditions crowded the northeast face of Manaslu"
+            }
+          ]
+        },
+        {
+          "account": "30 teams with about 231 members",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "There were 30 teams with about 231 members"
+            }
+          ]
+        },
+        {
+          "account": "25 expeditions and 200 people (leader of the Polish team)",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+              "quote": "therefore, 25 expeditions were undertaken, a lot of people in a small area"
+            },
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+              "quote": "There were 200 people present."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "Whether the outcome was avoidable and whether crowding played a part",
+      "versions": [
+        {
+          "account": "The Himex leader held that it could have been avoided or minimised by different tent placement and by not being at Camp 3 with that much new snow.",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+              "quote": "believes that this mayhem could have been avoided or at least minimized."
+            }
+          ]
+        },
+        {
+          "account": "The blog author covering the event described it as a serac-triggered slide and a risk of climbing, not a matter of crowds or neglect.",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "appears slide triggered by serac fall. Sadly a risk of climbing, not crowds, neglect."
+            }
+          ]
+        },
+        {
+          "account": "The leader of the Polish team said there were few signs beforehand, while noting many people in a small area.",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+              "quote": "There were few signs of an avalanche before this happened and the weather was good."
+            },
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+              "quote": "a lot of people in a small area"
+            }
+          ]
+        },
+        {
+          "account": "The Himalayan Database seasonal narrative says the expeditions \"crowded\" the face because of the Tibet closure, without stating that crowding caused the deaths.",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+              "quote": "The result was that a total of 47 expeditions crowded the northeast face of Manaslu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "Warning signs beforehand",
+      "versions": [
+        {
+          "account": "Few signs; minimal recent snowfall; climbers felt safe (leader of the Polish team)",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+              "quote": "After one or two nights there was minimal snowfall, and the alpinists felt safe."
+            },
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+              "quote": "There were few signs of an avalanche before this happened and the weather was good."
+            }
+          ]
+        },
+        {
+          "account": "Many avalanche noises in the preceding days and on the night itself (leader of a French team at Camp 1); an earlier avalanche on the same path and new snow (Himex leader); too much snow found on 21 September (Ecuadorian team)",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+              "quote": "heard many avalanches noises, the one at 4 am not being stronger than the others"
+            },
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+              "quote": "Days before, he heard many avalanches noises as well"
+            },
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123392012",
+              "quote": "The fatal avalanche path on 23 September was the same path as that of an earlier one before the teams arrived."
+            },
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123142012",
+              "quote": "they found that there was too much snow on the mountain"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "Time the first helicopter arrived",
+      "versions": [
+        {
+          "account": "9:45",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "A B3 high altitude helicopter from Simrik Air arrived at 9:45"
+            }
+          ]
+        },
+        {
+          "account": "Between 8:00 and 8:30 am",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+              "quote": "The first helicopters arrived between 8:00 and 8:30 am."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "Size of the avalanche",
+      "versions": [
+        {
+          "account": "300 m wide and 1000 m long (Jagged Globe, as relayed)",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "Jagged Globe reports that the avalanche was 300m wide and 1000m long"
+            }
+          ]
+        },
+        {
+          "account": "A serac fall probably 600 to 700 m across (surviving ski-team member)",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "It was a massive serac fall, probably 600 to 700 meters across."
+            }
+          ]
+        },
+        {
+          "account": "Debris spread from 7400 m to 6300 m",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "The avalanche debris was spread from 7,400m to 6,300m."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "Damage at the Altitude Junkies Camp 2",
+      "versions": [
+        {
+          "account": "HDB record: no damage to the team; tents moved five metres with members inside",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123482012",
+              "quote": "did no damage to this team, but its blast did move their tents, with all of the team's members inside, five meters"
+            }
+          ]
+        },
+        {
+          "account": "Team leader: all eight tents destroyed; cuts, bruises and concussions",
+          "sources": [
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "All of our eight tents at camp two were destroyed"
+            },
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "Several of us suffered cuts, bruises and concussions but nothing serious."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "Altitude of the French-led team's Camp 3",
+      "versions": [
+        {
+          "account": "HDB camp list for the team gives its Camp 2 at 6800 m and Camp 3 at 7300 m",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+              "quote": "C2(12/09,6800m),C3(22/09,7300m),xxx(22/09,7300m)"
+            }
+          ]
+        },
+        {
+          "account": "Other accounts place the struck Camp 3 at 6700-6800 m",
+          "sources": [
+            {
+              "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+              "quote": "Camp 3 was established in its usual location at 6,700–6,800m"
+            },
+            {
+              "url": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+              "quote": "There were 25 tents at Camp 3 [6800m]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": "How far the Spanish team's tent was carried",
+      "versions": [
+        {
+          "account": "Down to 6000 m",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123282012",
+              "quote": "it carried them down to 6000m"
+            }
+          ]
+        },
+        {
+          "account": "To Camp 2",
+          "sources": [
+            {
+              "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123282012",
+              "quote": "got swept to C2, but survived and was not injured"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notFound": [
+    "An American Alpine Journal report on the event: the publications.americanalpineclub.org search redirects to a host outside the allowed list, and web search returned no AAJ article on the 2012 avalanche.",
+    "Any peer-reviewed study or formal accident analysis of the avalanche: PubMed search for \"Manaslu avalanche 2012\" returned no results; none found on the UIAA or 8000ers sites via search.",
+    "A dedicated Wikipedia article (en.wikipedia.org/wiki/2012_Manaslu_avalanche returns 404); the Manaslu article has two sentences only.",
+    "The Himex leader's own newsletter, the Altitude Junkies dispatch, the French-led team's report and the original magazine and video reports: hosted on sites outside the allowed list; read only as quoted or summarised by the sources above.",
+    "Measured snowfall by day, wind or temperature data, and what weather forecasts the teams had before moving up on 20-22 September.",
+    "An exact count of people sleeping at Camp 3 on the night of 22-23 September, by team; a full list of which teams had tents at Camp 3 (HDB records were read for 54 expeditions; five record deaths at Camp 3, others record equipment lost there).",
+    "Who chose the Camp 3 site that season and whether any team discussed alternative sites before 22 September.",
+    "When and where the earlier avalanche on the same path occurred (only \"before the teams arrived\").",
+    "Clock times for most rescue steps: the first radio or telephone call, departure of rescuers from Camps 1 and 2, the end of probing, individual helicopter flights.",
+    "Identity or circumstances of a twelfth death reported on 10 October 2012 as having occurred in hospital; the Himalayan Database counts eleven. (A separate HDB record, MANA-123-49, concerns an unrelated disappearance in early October.)",
+    "The date of the reported demand by about 50 Sherpa at base camp that all teams stop climbing (stated in the Himalayan Database seasonal narrative for spring 2014 without a date).",
+    "Summit clock time for the Himex team as prose (the HDB record carries 09:00 only as a form field).",
+    "Slope angle, crown depth or other snow-science measurements of the slab.",
+    "The time zone of the \"23 September, 2:21 pm\" stamp on the relayed telephone report from base camp."
+  ],
+  "verification": {
+    "method": "each entry read on a fetched page",
+    "checkedBy": "independent re-fetch of cited pages",
+    "checkSummary": {
+      "timelineEntriesChecked": 54,
+      "timelineEntriesRemoved": 0,
+      "timelineEntriesCorrected": 3,
+      "decisionPointsChecked": 9,
+      "decisionPointsCorrected": 2,
+      "factorsChecked": 9,
+      "factorsRemoved": 1,
+      "factorsReworded": 4,
+      "lessonsChecked": 7,
+      "lessonsRemoved": 1,
+      "lessonsReworded": 2,
+      "disputedPointsChecked": 12,
+      "disputedPointsChanged": 0,
+      "sourceQuotesChecked": 214,
+      "sourceQuotesNotFoundOnPage": 0,
+      "pagesRefetched": 30,
+      "pagesNotFetched": 0,
+      "individualNamesFound": 0,
+      "otherCorrections": [
+        "summary: helicopter flights wording",
+        "weather summary: unsourced dates removed",
+        "notFound: seasonal narrative is spring 2014, not spring 2013"
+      ]
+    }
+  }
+}

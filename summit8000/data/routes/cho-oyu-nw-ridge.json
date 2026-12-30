@@ -7,6 +7,8 @@
     "summitWindow": null,
     "notes": "Commercial itineraries run about 30 days. Autumn window dates are not sourced (commonly late September to early October, unverified)."
   },
+  "utcOffsetMinutes": 480,
+  "utcOffsetBasis": "China Standard Time (UTC+08:00), the civil time of Tibet, where this route and its base camp lie. Expeditions approaching from Nepal sometimes keep Nepal time (UTC+05:45) on their own watches; that practice is not recorded here.",
   "waypoints": [
     {
       "id": "bc",

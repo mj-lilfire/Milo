@@ -123,3 +123,6 @@
 .v3d__summit-height { margin-top: 6px; font-size: 13px; color: var(--text); }
 /* Inside a 3D host the terrain area is a hole; the page's own background must not cover it. */
 .v3d--embedded { background: transparent; }
+
+/* A finer terrain file that failed to load: the 30 m model is shown, and this says so. */
+.v3d__terrain-note { margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--alert, #FF7A5C); font-size: 13px; color: var(--text); }

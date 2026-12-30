@@ -7,7 +7,7 @@
 // what the view would have drawn (route, markers, hazard cells) is sent to the host.
 
 import { routePolylineKm } from '../core/routes.js';
-import { BASIS as HAZARD_BASIS } from '../core/hazard.js';
+import { BASIS as HAZARD_BASIS, basisFor } from '../core/hazard.js';
 import { solarPosition } from './solar.js';
 import { openingCamera, standingCamera } from './camera.js';
 import { LIMITS, PANELS } from './bridge.js';
@@ -150,7 +150,8 @@ export function hazardScene(cells, { cellKm, terrain = null } = {}) {
   }
   return {
     kind: 'terrain-geometry', cellSizeKm: isNum(cellKm) && cellKm > 0 ? cellKm : 0.0625,
-    basis: `${HAZARD_BASIS}${stride > 1 ? `; every ${stride}th cell sent` : ''}`.slice(0, 300),
+    // The basis names the grid the cells were computed on (30 m, or a finer grid averaged to 30 m cells).
+    basis: `${terrain ? basisFor(terrain) : HAZARD_BASIS}${stride > 1 ? `; every ${stride}th cell sent` : ''}`.slice(0, 300),
     cells: out,
   };
 }

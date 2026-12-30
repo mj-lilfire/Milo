@@ -1,0 +1,252 @@
+{
+ "note": "Recorded from the code as it was before the finer Everest grid was added (2026-12-29). Regenerate only for a deliberate change to GLO-30 results.",
+ "peakId": "everest",
+ "routeId": "everest-south-col",
+ "file": "everest",
+ "elevPlusMinusM": 122,
+ "profile": {
+  "samples": 344,
+  "stepKm": 0.031277,
+  "ascentM": 3421.172096,
+  "descentM": 13.020861,
+  "ascentRangeM": {
+   "min": 3164.962002,
+   "max": 3665.172096
+  },
+  "totalDistKm": 10.588483
+ },
+ "runout": {
+  "releaseCells": 398602,
+  "pathCountSha": "8b20c31cdf86656f29b1d2cbf791f3805cd60bbfba238382d3ddb1e78174f7b4"
+ },
+ "sections": [
+  {
+   "id": "khumbu-icefall",
+   "samples": 93,
+   "slopeDeg": {
+    "min": 2.278796,
+    "max": 56.304505,
+    "mean": 17.536465
+   },
+   "band": 0.096774,
+   "runout": 0.215054,
+   "fall": "high",
+   "classCounts": {
+    "not-indicated": 64,
+    "moderate": 15,
+    "high": 14,
+    "very-high": 0
+   },
+   "drop": {
+    "min": 138.252627,
+    "max": 213.953089
+   },
+   "lee": 0,
+   "ascentM": 730.692075
+  },
+  {
+   "id": "western-cwm",
+   "samples": 87,
+   "slopeDeg": {
+    "min": 3.582025,
+    "max": 22.910504,
+    "mean": 11.347251
+   },
+   "band": 0,
+   "runout": 0.367816,
+   "fall": "not-indicated",
+   "classCounts": {
+    "not-indicated": 87,
+    "moderate": 0,
+    "high": 0,
+    "very-high": 0
+   },
+   "drop": {
+    "min": 0,
+    "max": 0
+   },
+   "lee": 0,
+   "ascentM": 431.500706
+  },
+  {
+   "id": "lhotse-face-lower",
+   "samples": 65,
+   "slopeDeg": {
+    "min": 3.512233,
+    "max": 39.043889,
+    "mean": 19.615269
+   },
+   "band": 0.276923,
+   "runout": 0.8,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 46,
+    "moderate": 4,
+    "high": 12,
+    "very-high": 3
+   },
+   "drop": {
+    "min": 59.695614,
+    "max": 363.720749
+   },
+   "lee": 0,
+   "ascentM": 650.224267
+  },
+  {
+   "id": "lhotse-face-upper",
+   "samples": 48,
+   "slopeDeg": {
+    "min": 4.219673,
+    "max": 56.47886,
+    "mean": 32.396588
+   },
+   "band": 0.625,
+   "runout": 0.625,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 11,
+    "moderate": 2,
+    "high": 7,
+    "very-high": 28
+   },
+   "drop": {
+    "min": 199.346819,
+    "max": 922.485547
+   },
+   "lee": 0.041667,
+   "ascentM": 741.36
+  },
+  {
+   "id": "south-col-to-balcony",
+   "samples": 26,
+   "slopeDeg": {
+    "min": 6.076812,
+    "max": 47.933163,
+    "mean": 28.691517
+   },
+   "band": 0.384615,
+   "runout": 0.615385,
+   "fall": "high",
+   "classCounts": {
+    "not-indicated": 10,
+    "moderate": 6,
+    "high": 10,
+    "very-high": 0
+   },
+   "drop": {
+    "min": 207.97921,
+    "max": 235.317259
+   },
+   "lee": 0.192308,
+   "ascentM": 378.860828
+  },
+  {
+   "id": "balcony-to-south-summit",
+   "samples": 19,
+   "slopeDeg": {
+    "min": 15.561819,
+    "max": 48.168318,
+    "mean": 34.508903
+   },
+   "band": 0.684211,
+   "runout": 0.473684,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 1,
+    "moderate": 3,
+    "high": 8,
+    "very-high": 7
+   },
+   "drop": {
+    "min": 232.853464,
+    "max": 831.046029
+   },
+   "lee": 0.578947,
+   "ascentM": 305.474634
+  },
+  {
+   "id": "south-summit-to-hillary-step",
+   "samples": 7,
+   "slopeDeg": {
+    "min": 27.670055,
+    "max": 48.820079,
+    "mean": 38.355199
+   },
+   "band": 0.571429,
+   "runout": 0.714286,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 0,
+    "moderate": 0,
+    "high": 0,
+    "very-high": 7
+   },
+   "drop": {
+    "min": 125.033813,
+    "max": 857.369425
+   },
+   "lee": 1,
+   "ascentM": 76.429056
+  },
+  {
+   "id": "hillary-step-to-summit",
+   "samples": 6,
+   "slopeDeg": {
+    "min": 23.372241,
+    "max": 50.03572,
+    "mean": 42.508303
+   },
+   "band": 0.166667,
+   "runout": 0.5,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 0,
+    "moderate": 0,
+    "high": 2,
+    "very-high": 4
+   },
+   "drop": {
+    "min": 194.449184,
+    "max": 527.166776
+   },
+   "lee": 0.5,
+   "ascentM": 106.630531
+  }
+ ],
+ "point": {
+  "x": 0.668737,
+  "y": -1.478963,
+  "elevM": 7860.06659,
+  "slopeDeg": 15.791665,
+  "aspectDeg": 104.286979,
+  "avalanche": "below-band",
+  "runoutTraces": 0,
+  "fall": "not-indicated",
+  "fallSlopeDeg": 18.090794,
+  "wind": "lee",
+  "basis": "geometry-only, 30 m terrain, not an avalanche forecast"
+ },
+ "cells": {
+  "count": 1208,
+  "sampled": 2040,
+  "counts": {
+   "avalanche": 642,
+   "runout": 1067,
+   "fall": 0,
+   "lee": 0
+  },
+  "cellKm": 0.070313
+ },
+ "mesh": {
+  "cols": 577,
+  "rows": 577,
+  "triangles": 663552,
+  "positionsSha": "a125724364738af795b08cb0d0eb2688d7133faa7d2fdbd11903d9639211c515"
+ },
+ "lineOfSight": {
+  "visible": false,
+  "minClearanceM": -312.65506,
+  "distKm": 6.802985,
+  "basis": "geometric, about 30 m terrain surface, no refraction or diffraction"
+ }
+}

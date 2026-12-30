@@ -253,7 +253,15 @@ def update_index(out_dir, entries):
     if os.path.isfile(path):
         with open(path, encoding="utf-8") as fh:
             index = json.load(fh)
-    index.setdefault("peaks", {}).update(entries)
+    peaks = index.setdefault("peaks", {})
+    for peak_id, entry in entries.items():
+        old = peaks.get(peak_id)
+        if isinstance(old, dict) and "/" in str(old.get("file", "")):
+            # The peak is on a finer file in a subfolder (terrain/hma/, made by
+            # unreal/Tools/hma_web_export.py). Keep it; this GLO-30 build is its fallback.
+            old["fallback"] = {k: entry[k] for k in ("file", "cols", "rows") if k in entry}
+        else:
+            peaks[peak_id] = entry
     index["peaks"] = dict(sorted(index["peaks"].items()))
     write_json(path, index)
 

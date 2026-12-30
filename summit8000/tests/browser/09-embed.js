@@ -209,7 +209,7 @@ run('embedded layouts', async (browser) => {
     await app.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz-classes')?.innerText ?? ''), null, { timeout: 30000 });
     const hz = await until(async () => { const m = await model(page); return m.hazardCells && m.hazardCells.n > 0 && m.viewportRect.visible ? m : null; }, 10000);
     check('overlay / Hazards: the classes switched on in the tab are sent to the host as cells', hz && hz.hazardCells.n > 100, JSON.stringify(hz?.hazardCells));
-    check('overlay / Hazards: the elevation model is loaded for the figures, still without a canvas', requests.some((u) => /terrain\/everest\.bin$/.test(u)) && await st(app, () => document.querySelectorAll('canvas').length) === 0);
+    check('overlay / Hazards: the elevation model is loaded for the figures, still without a canvas', requests.some((u) => /terrain\/hma\/everest\.bin$/.test(u)) && await st(app, () => document.querySelectorAll('canvas').length) === 0);
 
     await app.evaluate(() => { location.hash = '#/live'; });
     await settle(page, 600);

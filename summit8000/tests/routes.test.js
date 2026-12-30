@@ -351,11 +351,13 @@ test('core/routes.js has no node: imports and data names no hazard type outside 
 });
 
 const TERRAIN = fileURLToPath(new URL('../terrain/', import.meta.url));
-const hasEverestTerrain = existsSync(TERRAIN + 'everest.json') && existsSync(TERRAIN + 'everest.bin');
-test('everest-north-col ridge waypoints agree with the Everest terrain model', { skip: !hasEverestTerrain && 'terrain file not present' }, async () => {
+const hasEverestTerrain = existsSync(TERRAIN + 'everest.json') && existsSync(TERRAIN + 'everest.bin') && existsSync(TERRAIN + 'hma/everest.bin');
+// Both Everest terrain files: the finer one the web tool shows (hma/, 15.6 m) and the 30 m file
+// it falls back to. The waypoints were fitted against the 30 m file; they have to hold on both.
+for (const everestFile of ['hma/everest', 'everest']) test(`everest-north-col ridge waypoints agree with the Everest terrain model (terrain/${everestFile})`, { skip: !hasEverestTerrain && 'terrain file not present' }, async () => {
   // Minimal bilinear sampler written against the shared terrain contract.
-  const t = JSON.parse(await readFile(TERRAIN + 'everest.json', 'utf8'));
-  const buf = await readFile(TERRAIN + 'everest.bin');
+  const t = JSON.parse(await readFile(TERRAIN + everestFile + '.json', 'utf8'));
+  const buf = await readFile(TERRAIN + everestFile + '.bin');
   const cell = (r, c) => buf.readUInt16LE(2 * (r * t.cols + c)) / t.elevScale;
   const demAt = (lat, lon) => {
     const { x, y } = toLocalKm(lat, lon, t.lat0, t.lon0);
@@ -369,7 +371,7 @@ test('everest-north-col ridge waypoints agree with the Everest terrain model', {
     return (cell(r0, c0) * (1 - fc) + cell(r0, c0 + 1) * fc) * (1 - fr) + (cell(r0 + 1, c0) * (1 - fc) + cell(r0 + 1, c0 + 1) * fc) * fr;
   };
   const r = routes.find((x) => x.id === 'everest-north-col');
-  const TOL_M = 75; // 30 m model on steep ground
+  const TOL_M = 75; // set for the 30 m model on steep ground; kept, not widened, for the finer grid
   for (const id of ['c1', 'c2', 'c3', 'first-step', 'second-step', 'third-step']) {
     const w = r.waypoints.find((x) => x.id === id);
     const e = demAt(w.lat, w.lon);
@@ -447,4 +449,9 @@ test('optional peak fields: coordsBasis, previousCoords, demSummit', () => {
   bad({ demSummit: { elevM: '8738', offsetM: 97 } }, /demSummit\.elevM/);
   bad({ demSummit: { elevM: 8738, offsetM: -1 } }, /demSummit\.offsetM/);
   bad({ demSummit: { elevM: 8738 } }, /demSummit\.offsetM/);
+  // A peak on a finer terrain file keeps the 30 m model's figure beside the finer one.
+  ok({ demSummit: { elevM: 8839, offsetM: 35, source: 'finer file', glo30: { elevM: 8738, offsetM: 97, source: '30 m file' } } });
+  bad({ demSummit: { elevM: 8839, offsetM: 35, glo30: 8738 } }, /demSummit\.glo30/);
+  bad({ demSummit: { elevM: 8839, offsetM: 35, glo30: { elevM: 8738 } } }, /demSummit\.glo30\.offsetM/);
+  bad({ demSummit: { elevM: 8839, offsetM: 35, glo30: { elevM: 9500, offsetM: 97 } } }, /demSummit\.glo30\.elevM/);
 });

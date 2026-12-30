@@ -129,8 +129,12 @@ const signedM = (v) => `${v < 0 ? '\u2212' : '+'}${fmtM(Math.abs(v))} m`;
  * headline and tag. A blockage shallower than the elevation allowance is reported as not
  * settled, because the terrain heights themselves are only known to within that allowance.
  *   state: 'none' | 'clear' | 'blocked' | 'unsettled' | 'unknown'
+ * elevPlusMinusM is the figure the result is weighed against. opts.allowanceNote (core
+ * terrain.js losAllowance().note) replaces the plain "terrain heights are +/- N m" where that
+ * figure is not simply the terrain's own allowance: a finer grid whose allowance rests on one
+ * summit comparison, or a line over terrain filled from the 30 m model.
  */
-export function losSummary(los, elevPlusMinusM = 0) {
+export function losSummary(los, elevPlusMinusM = 0, opts = {}) {
   if (!los) return { state: 'none', tag: null, headline: 'Choose two points', facts: [] };
   const facts = [];
   if (isNum(los.distKm)) facts.push({ label: 'Distance on the map', value: `${los.distKm.toFixed(2)} km` });
@@ -145,7 +149,7 @@ export function losSummary(los, elevPlusMinusM = 0) {
     facts.push({
       label: 'Lowest clearance',
       value: signedM(los.minClearanceM),
-      note: pm ? `terrain heights are \u00b1${fmtM(pm)} m` : null,
+      note: pm ? (opts.allowanceNote ?? `terrain heights are \u00b1${fmtM(pm)} m`) : null,
     });
   }
   if (los.visible === false) {
@@ -186,4 +190,18 @@ export function offsetText(xKm, yKm) {
 export function cameraKey(cam) {
   if (!cam) return 'none';
   return `${cam.mode}|${cam.xKm.toFixed(3)}|${cam.yKm.toFixed(3)}|${Math.round(cam.altM)}|${Math.round(cam.bearingDeg)}`;
+}
+
+/**
+ * "about 3.5% of the terrain in this 750 m block is filled from the 30 m model; ..." for a
+ * point in or beside a block that holds any filled node (finer terrain files only); null
+ * otherwise. The file gives a share per block, not which nodes, so any share above zero is said.
+ */
+export function gapShareText(terrain, xKm, yKm) {
+  const gf = terrain?.gapFill;
+  if (!gf || typeof terrain.gapShareAt !== 'function') return null;
+  const share = typeof terrain.gapShareNear === 'function' ? terrain.gapShareNear(xKm, yKm) : terrain.gapShareAt(xKm, yKm);
+  if (!isNum(share) || !(share > 0)) return null;
+  const pct = share >= 0.1 ? `${Math.round(share * 100)}%` : `${(share * 100).toFixed(1)}%`;
+  return `filled terrain: about ${pct} of this ${Math.round(gf.blockKm * 1000)} m block is filled from the 30 m model, which nodes is not recorded`;
 }

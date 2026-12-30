@@ -39,3 +39,11 @@ unchanged) run with the rest. `09-embed.js` also writes `mock-host-panels.png` a
 what is on screen: each waypoint label whole inside the map, no waypoint under the caption,
 the buttons or a panel. `strayValues` in `lib.js` (used by 06, 08 and 09) fails a view that
 writes out a bare "null", "false", "undefined" or "NaN".
+
+`13-terrain-hma.js` checks Everest on the finer terrain file (`terrain/hma/everest.*`) beside a
+30 m peak (K2): the fine grid loads, captions name the right source and spacing, both credits
+are shown, the mesh stays at the 1,152-node triangle count, a failed fine file falls back to
+the 30 m file with a visible note, and an index entry cannot reach outside `terrain/`. It
+prints a `TIMINGS` line and, with `HMA_SHOTS=<folder>`, writes `everest-live.png`,
+`everest-hazards.png` and `everest-view3d.png` there. A machine without a GPU draws every tile
+coarser (software WebGL); the script expects the matching figures in either case.

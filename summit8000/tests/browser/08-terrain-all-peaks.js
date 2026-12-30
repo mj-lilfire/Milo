@@ -60,7 +60,8 @@ run('terrain for every peak', async (browser) => {
       if (['everest-north-col', 'k2-abruzzi', 'annapurna-north-face', 'nanga-parbat-kinshofer', 'makalu-nw-ridge'].includes(routeId)) await shot(page, `08-live-${routeId}.png`);
     }
   }
-  check('tiles of more than one size are in use (Everest is 1152, the others 1024)', sizes.has(1152) && sizes.has(1024), [...sizes].join(','));
+  // Everest is on the finer trial file (2,305 nodes a side); the other 13 peaks are 30 m files of 1,024.
+  check('tiles of more than one size are in use (Everest is 2305, the others 1024)', sizes.has(2305) && sizes.has(1024) && sizes.size === 2, [...sizes].join(','));
 
   // The 3D view has panels over the terrain: the opening camera must keep the route clear of them.
   for (const peak of peaks) {

@@ -269,6 +269,9 @@ button { cursor: pointer; }
   position: absolute; left: 16px; bottom: 16px; max-width: min(560px, calc(100% - 96px)); max-height: calc(100% - 96px); overflow: auto;
   background: var(--scrim); border: 1px solid var(--line); border-radius: var(--radius); font-size: 13px; color: var(--text);
 }
+/* Opened, the list is read on its own: it sits above the map's labels and markers so they do
+   not cover its text or its summary (the list is longer where a terrain file has more to say). */
+.tv__caption[open] { z-index: 4; }
 .tv__caption summary { min-height: var(--hit); padding: 6px 14px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .tv__caption summary::before { content: "+"; font-family: var(--font-mono); color: var(--muted); }
 .tv__caption[open] summary::before { content: "\2212"; }

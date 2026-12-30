@@ -177,3 +177,6 @@
   .hz-rowbtn { padding-left: 0; }
   .hz-shown { margin-left: 34px; }
 }
+
+/* A finer terrain file that failed to load: the 30 m model is shown, and this says so. */
+.hz-terrain-note { margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--alert, #FF7A5C); font-size: 13px; }

@@ -7,6 +7,8 @@
     "summitWindow": "late July to mid August (Baltoro window; no Gasherbrum I-specific dates sourced)",
     "notes": "Three altitude camps normally needed."
   },
+  "utcOffsetMinutes": 300,
+  "utcOffsetBasis": "Pakistan Standard Time (UTC+05:00), the civil time of Pakistan, from whose side this route is climbed.",
   "waypoints": [
     {
       "id": "bc",

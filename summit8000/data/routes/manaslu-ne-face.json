@@ -7,6 +7,8 @@
     "summitWindow": null,
     "notes": "Typical programme 4-6 weeks. Autumn window dates are not sourced (commonly late September to early October, unverified)."
   },
+  "utcOffsetMinutes": 345,
+  "utcOffsetBasis": "Nepal Time (UTC+05:45), the civil time of Nepal.",
   "waypoints": [
     {
       "id": "bc",

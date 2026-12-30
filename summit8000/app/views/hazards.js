@@ -21,6 +21,8 @@ function ensureCss() {
   document.head.append(el('link', { id: CSS_ID, rel: 'stylesheet', href: new URL('./hazards.css', import.meta.url).href }));
 }
 
+// "3.5%" below 10%, where a whole number would hide the figure; "40%" from there up.
+const sharePct = (share) => (share >= 0.1 ? `${Math.round(share * 100)}%` : `${(share * 100).toFixed(1)}%`);
 const deg = (v, digits = 0) => `${fmtNum(v, digits)}\u00b0`;
 const shortName = (name) => String(name ?? '').replace(/\s*\(.*\)\s*$/, '');
 
@@ -39,9 +41,14 @@ function computeDerived() {
     });
   }
   s.cellKm = cellKm;
-  s.samples = s.corridor.map((p) => ({
-    x: p.x, y: p.y, classes: classesOf(core.hazard.terrainHazardAt(terrain, p.x, p.y, { windFromDeg: s.windFromDeg })),
-  }));
+  // Finer terrain only: how many sampled points have filled terrain within reach of their figures.
+  let filledNear = 0;
+  s.samples = s.corridor.map((p) => {
+    const h = core.hazard.terrainHazardAt(terrain, p.x, p.y, { windFromDeg: s.windFromDeg });
+    if (h.gapFill?.filledNearby) filledNear++;
+    return { x: p.x, y: p.y, classes: classesOf(h) };
+  });
+  s.filledNear = terrain.gapFill ? filledNear : null;
   if (!s.profile) s.profile = core.terrain.profileAlong(terrain, poly);
 }
 
@@ -55,6 +62,11 @@ function applyOverlay() {
     node.textContent = s.enabled[c.id]
       ? `${fmtNum(out.counts[c.id])} of ${fmtNum(out.sampled)} sampled cells`
       : 'off';
+  }
+  if (s.dom.filledNote) {
+    s.dom.filledNote.textContent = s.filledNear
+      ? `Filled terrain: ${fmtNum(s.filledNear)} of ${fmtNum(out.sampled)} sampled cells are in or beside a block that holds terrain filled from the 30 m model. The tints do not show which; a class there may come from a step at a filled patch that is not on the mountain. Click a cell to see whether it is marked.`
+      : (s.filledNear === 0 ? 'Filled terrain: none of the sampled cells is in or beside a block that holds terrain filled from the 30 m model.' : '');
   }
 }
 
@@ -78,7 +90,9 @@ function buildSidePanel() {
 
   panel.append(el('div', { class: 'hz-basis', role: 'note' },
     label('Basis of the terrain overlay'),
-    el('p', { class: 'hz-basis__text' }, H.BASIS),
+    // The basis names the grid in hand: 30 m terrain, or a finer grid averaged to 30 m cells.
+    el('p', { class: 'hz-basis__text' }, terrain ? H.basisFor(terrain) : H.BASIS),
+    terrain?.loadNote && el('p', { class: 'hz-terrain-note', role: 'status' }, terrain.loadNote),
     el('p', {}, el('strong', {}, 'Cannot see: '), H.LIMITS.cannotSee.map((c) => c.feature).join(', '), '.'),
     el('p', { class: 'muted' }, H.LIMITS.use)));
 
@@ -108,6 +122,10 @@ function buildSidePanel() {
   }
   fs.append(el('p', { class: 'hz-fine' },
     `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of the straight route line. A cell shows one tint: where several classes apply, the first one switched on in this list. The table gives every class separately.`));
+  if (terrain.gapFill) {
+    s.dom.filledNote = el('p', { class: 'hz-fine hz-filled-note', role: 'note' }, '');
+    fs.append(s.dom.filledNote);
+  }
   panel.append(fs);
 
   const windOut = el('output', { class: 'num hz-wind__out', for: 'hz-wind', 'aria-live': 'off' });
@@ -160,7 +178,9 @@ function renderInspector(h, title) {
     el('p', { class: 'hz-inspect__title' }, title),
     el('dl', { class: 'hz-dl' },
       row('Elevation (DEM)', `${fmtNum(h.elevM)} m`, h.elevRangeM && `range ${fmtRange(h.elevRangeM.min, h.elevRangeM.max, 'm')}`),
-      row('Ground slope', deg(h.slopeDeg), `range ${fmtRange(h.slopeDegRange.min, h.slopeDegRange.max)}\u00b0 across the cell${h.aspectDeg === null ? '' : ` \u00b7 faces ${compassPoint(h.aspectDeg)}`}`),
+      // Finer terrain only: a block at or beside the point holds nodes filled from the 30 m model.
+      h.gapFill?.note && row('Filled terrain', `up to ${sharePct(h.gapFill.nearShare)}`, `of the terrain in the blocks within ${Math.round(h.gapFill.reachKm * 1000)} m of this point is filled from the 30 m model, where the finer data has gaps. Which nodes is not recorded. A filled patch can meet the finer data at a step that is not on the mountain, so the slope, fall and runout figures here may come from such a step`),
+      row('Ground slope', deg(h.slopeDeg), `range ${fmtRange(h.slopeDegRange.min, h.slopeDegRange.max)}\u00b0 across the cell${h.slopeGrid?.averaged ? ` of ${h.slopeGrid.words}` : ''}${h.aspectDeg === null ? '' : ` \u00b7 faces ${compassPoint(h.aspectDeg)}`}`),
       row('Avalanche slope band', h.avalancheSlope.class.replaceAll('-', ' '),
         `band ${h.avalancheSlope.bandDeg.min}\u2013${h.avalancheSlope.bandDeg.max}\u00b0${h.avalancheSlope.rangeTouchesBand && !h.avalancheSlope.inReleaseBand ? ' \u00b7 the slope range touches the band' : ''}`),
       row('Runout', ro.class.replaceAll('-', ' '),
@@ -208,6 +228,9 @@ function derivedCell(entry) {
         ? 'highest class on the line; nothing steep found nearby, not a statement that a fall is harmless'
         : `highest class on the line \u00b7 drop below ${fmtRange(fc.largestDropBelowM.min, fc.largestDropBelowM.max, 'm')}${fc.dropTruncated ? ' (trace cut short)' : ''}`),
     row(`Lee to wind from ${deg(wl.windFromDeg)}`, shareText(wl.fractionLee), `cross ${shareText(wl.fractionCross)} \u00b7 windward ${shareText(wl.fractionWindward)}`),
+    // Finer terrain only: the section runs through blocks that hold nodes filled from the 30 m model.
+    d.gapFill?.crossesFilled && row('Filled terrain', `${fmtNum(d.gapFill.filledKm, 2)} km of ${fmtNum(d.gapFill.totalKm, 2)} km`,
+      `of the line is in blocks where up to ${sharePct(d.gapFill.maxShare)} of the terrain is filled from the 30 m model. Filled terrain is beside the line: slope, fall and runout figures for this section may include steps at filled patches that are not on the mountain`),
     blind.length > 0 && row('Not visible to this layer', blind.join(', ')));
 }
 
@@ -237,6 +260,14 @@ function renderTable() {
   });
 }
 
+// "30 m terrain", or "16 m terrain averaged to 30 m cells" on a finer grid (core/hazard.js).
+function hazardGridWords(terrain) {
+  const H = s.core.hazard, T = s.core.terrain;
+  const sg = H.slopeGridFor(terrain);
+  const own = T.terrainWording(terrain).terrainShort;
+  return sg.averaged ? `${own} averaged to ${T.terrainWording(sg.grid).grid} cells` : own;
+}
+
 function valueOrNsv(text) {
   return text === NO_SOURCED_VALUE ? el('span', { class: 'hz-nsv' }, text) : text;
 }
@@ -252,7 +283,7 @@ function buildTablePanel() {
     el('thead', { role: 'rowgroup' },
       el('tr', { role: 'row', class: 'hz-table__groups' },
         el('th', { scope: 'colgroup', role: 'columnheader', colspan: '6' }, 'Documented \u00b7 route data file, unverified at source'),
-        el('th', { scope: 'colgroup', role: 'columnheader', class: 'hz-td-derived' }, 'Geometry-derived \u00b7 30 m terrain')),
+        el('th', { scope: 'colgroup', role: 'columnheader', class: 'hz-td-derived' }, `Geometry-derived \u00b7 ${s.terrain ? hazardGridWords(s.terrain) : 'no terrain'}`)),
       el('tr', { role: 'row' },
         th('Section'), th('Altitude (listed)'), th('Documented hazards'), th('Hours up'), th('Hours down'), th('Fixed rope'),
         th('Terrain indicators', 'hz-td-derived'))),
@@ -359,18 +390,18 @@ function buildProfilePanel() {
   const legend = el('ul', { class: 'hz-legend' },
     terrain && el('li', {}, el('span', { class: 'hz-key hz-key--elev', 'aria-hidden': 'true' }), 'DEM elevation, shaded band = its allowance'),
     el('li', {}, el('span', { class: 'hz-key hz-key--listed', 'aria-hidden': 'true' }), 'Listed waypoint altitude (route data), bar = sourced spread'),
-    terrain && el('li', {}, el('span', { class: 'hz-key hz-key--slope', 'aria-hidden': 'true' }), 'Ground slope, averaged over 30\u201360 m'),
+    terrain && el('li', {}, el('span', { class: 'hz-key hz-key--slope', 'aria-hidden': 'true' }), `Ground slope, averaged over ${core.terrain.terrainWording(terrain).slopeBaseline}`),
     el('li', {}, el('span', { class: 'hz-key hz-key--sec', 'aria-hidden': 'true' }, '1'), 'Section numbers match the table'));
   return el('section', { class: 'panel hz-panel', 'aria-labelledby': 'hz-profile-h' },
     el('div', { class: 'hz-panel__head' },
-      el('div', {}, label(terrain ? 'Profile along the straight route line \u00b7 30 m terrain' : 'Listed altitudes along the route line'),
+      el('div', {}, label(terrain ? `Profile along the straight route line \u00b7 ${core.terrain.terrainWording(terrain).terrainShort}` : 'Listed altitudes along the route line'),
         el('h2', { id: 'hz-profile-h' }, terrain ? 'Elevation and slope profile' : 'Altitude profile from route data only')),
       !terrain && chip('No terrain profile')),
     s.dom.profileFacts,
     s.dom.profile,
     legend,
     terrain
-      ? limitsDetails('Limits of the terrain profile', core.terrain.FLAGS)
+      ? limitsDetails('Limits of the terrain profile', [...core.terrain.flagsFor(terrain), ...core.terrain.FLAGS, ...terrain.credits.map((c) => `${c.label}: ${c.text}.`)])
       : el('p', { class: 'hz-fine' }, 'Points are the altitudes listed in the route data, joined by straight lines for reading only; the ground between them is not known here. Distances are chords between unverified waypoint positions.'));
 }
 
@@ -382,11 +413,15 @@ function renderProfileFacts() {
     return;
   }
   if (!s.profile) { fill(node, 'Computing the profile\u2026'); return; }
-  const p = s.profile, u = p.elevUncertainty;
+  const p = s.profile, u = p.elevUncertainty, terrain = s.terrain;
   fill(node,
     `${fmtNum(p.totalDistKm, 1)} km of straight legs sampled every ${fmtNum(p.stepKm * 1000)} m`,
     p.outOfBounds ? `, ${fmtNum(p.outOfBounds)} samples outside the terrain (gaps in the line)` : '',
     u ? `. Elevation allowance \u00b1${fmtNum(u.plusMinusM)} m (${u.basis}; not a confidence interval)` : '',
+    // Finer terrain only: how much of the line lies in blocks filled from the 30 m model.
+    p.gapFill?.crossesFilled
+      ? `. ${fmtNum(p.gapFill.filledKm, 2)} km of the line is in blocks that hold terrain filled from the 30 m model, where the finer data has gaps (the most filled block on the line is ${sharePct(p.gapFill.maxShare)} filled${p.gapFill.crossesNotable ? `; ${fmtNum(p.gapFill.notableKm, 2)} km is in blocks at or above ${Math.round(terrain.gapFill.notableShare * 100)}%` : ''}). Which nodes are filled is not recorded, so the allowance there is \u00b1${fmtNum(p.elevAllowanceMaxM)} m`
+      : (p.gapFill ? '. No part of the line is in a block that holds terrain filled from the 30 m model' : ''),
     // Ranges from core/terrain, never the single sums: the sums move with DEM noise and step size.
     p.ascentRangeM && p.descentRangeM
       ? `. Ascent along these legs ${fmtRange(p.ascentRangeM.min, p.ascentRangeM.max, 'm')}, descent ${fmtRange(p.descentRangeM.min, p.descentRangeM.max, 'm')}: the spread the elevation allowance gives, indicative and not a confidence bound`
@@ -400,12 +435,13 @@ function buildLimitsRow() {
   const { core, route, terrain } = s;
   const H = core.hazard;
   const b = H.LIMITS.bulletin;
+  const limits = terrain ? H.limitsFor(terrain) : H.LIMITS;
   const hazardLimits = el('section', { class: 'panel hz-panel', 'aria-labelledby': 'hz-limits-h' },
     label('Limits of the terrain overlay'),
     el('h2', { id: 'hz-limits-h' }, 'What the geometry layer cannot tell you'),
-    el('p', { class: 'hz-basis__text' }, H.LIMITS.basis),
-    el('dl', { class: 'hz-cannot' }, H.LIMITS.cannotSee.map((c) => el('div', {}, el('dt', {}, c.feature), el('dd', {}, c.why)))),
-    limitsDetails('Further limits', H.LIMITS.other, { open: true }),
+    el('p', { class: 'hz-basis__text' }, limits.basis),
+    el('dl', { class: 'hz-cannot' }, limits.cannotSee.map((c) => el('div', {}, el('dt', {}, c.feature), el('dd', {}, c.why)))),
+    limitsDetails('Further limits', limits.other, { open: true }),
     el('p', { class: 'hz-note' }, `Unconfirmed: \u201c${b.quote}\u201d. ${b.caveat}`),
     limitsDetails('Unsourced parameters and flags', H.FLAGS));
   // Two context figures on the concept board (share of deaths on summit day, helicopter rescue
@@ -518,21 +554,28 @@ export default {
     drawProfile();
 
     if (s.terrain) {
-      // The first runout grid takes about a second; let the page paint before starting it.
+      // The first runout grid takes about a second; let the page paint before starting it. On
+      // a finer grid the averaging and the runout trace run in a step of their own, so the
+      // work is two shorter blocks with a paint between them instead of one long one.
+      const fail = (err) => {
+        console.warn('Hazard overlay could not be computed.', err);
+        for (const c of OVERLAY_CLASSES) mine.dom.counts[c.id].textContent = 'not computed';
+        mine.dom.status.textContent = `The terrain overlay could not be computed: ${err?.message ?? err}`;
+      };
       s.timers.push(setTimeout(() => {
         if (s !== mine) return;
-        try {
-          computeDerived();
-          applyOverlay();
-          renderTable();
-          renderProfileFacts();
-          s.profileDirty = true;
-          drawProfile();
-        } catch (err) {
-          console.warn('Hazard overlay could not be computed.', err);
-          for (const c of OVERLAY_CLASSES) s.dom.counts[c.id].textContent = 'not computed';
-          s.dom.status.textContent = `The terrain overlay could not be computed: ${err?.message ?? err}`;
-        }
+        try { mine.core.hazard.computeRunout(mine.terrain); } catch (err) { fail(err); return; }
+        s.timers.push(setTimeout(() => {
+          if (s !== mine) return;
+          try {
+            computeDerived();
+            applyOverlay();
+            renderTable();
+            renderProfileFacts();
+            s.profileDirty = true;
+            drawProfile();
+          } catch (err) { fail(err); }
+        }, 30));
       }, 60));
     }
   },

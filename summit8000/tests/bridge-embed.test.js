@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createStore, routePatch, DEFAULT_LAYERS } from '../app/store.js';
 import { buildSampleScenario } from '../app/scenario.js';
+import { loadIndexedTerrain, loadGlo30Terrain } from './helpers/terrain-files.js';
 import { createBridge, sanitizePayload, sanitizeStatePatch, readEmbedMode, LIMITS } from '../app/bridge.js';
 import {
   PANEL_PARTS, DRIVER_ORDER, sourceIdFor, isSceneDriver, toShared, createApplyShared, routeScene, markersScene,
@@ -13,7 +14,6 @@ import {
 } from '../app/embed.js';
 import { teamView } from '../app/views/live-logic.js';
 import { routeHazardCells } from '../app/views/hazards-logic.js';
-import { createTerrain } from '../core/terrain.js';
 import { routePolylineKm } from '../core/routes.js';
 import * as hazard from '../core/hazard.js';
 
@@ -148,10 +148,12 @@ test('a marker is sent as measured only when it is drawn at a reported fix', () 
 
 test('hazard cells: geometry-derived cells with their altitude and basis, thinned to the message limit', () => {
   const route = routes['everest-south-col'], peak = peakOf(route);
-  const meta = read('terrain/everest.json');
-  const buf = fs.readFileSync(new URL('terrain/everest.bin', root));
-  const terrain = createTerrain(meta, buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+  // The Everest terrain the web tool shows: the finer grid, through terrain/index.json.
+  const terrain = loadIndexedTerrain('everest');
+  assert.equal(terrain.cols, 2305);
   const out = routeHazardCells(hazard, terrain, routePolylineKm(route, peak));
+  // The corridor grid is set by the extent, not by the node count: as many cells as on the 30 m file.
+  assert.equal(out.sampled, routeHazardCells(hazard, loadGlo30Terrain('everest'), routePolylineKm(route, peak)).sampled);
   assert.ok(out.cells.length > 100 && out.counts.avalanche > 0);
   const payload = hazardScene(out.cells, { cellKm: out.cellKm, terrain });
   const clean = sanitizePayload('hazardCells', payload);
@@ -159,6 +161,9 @@ test('hazard cells: geometry-derived cells with their altitude and basis, thinne
   assert.equal(clean.payload.cells.length, out.cells.length);
   assert.match(clean.payload.basis, /geometry-only/);
   assert.match(clean.payload.basis, /not an avalanche forecast/);
+  // The basis names the grid the cells were computed on, and a 30 m peak keeps the old words.
+  assert.match(clean.payload.basis, /16 m terrain averaged to 30 m cells/);
+  assert.equal(hazardScene(out.cells, { cellKm: out.cellKm, terrain: loadIndexedTerrain('k2') }).basis, 'geometry-only, 30 m terrain, not an avalanche forecast');
   for (const c of clean.payload.cells) assert.ok(c[2] > 4000 && c[2] < 9000 && c[3] > 0 && c[3] <= 1);
   // More cells than one message carries: every nth is sent and the basis says so.
   const many = Array.from({ length: LIMITS.hazardCells * 2 + 10 }, (_, i) => ({ x: (i % 500) * 0.01 - 2, y: Math.floor(i / 500) * 0.01 - 2, kind: 'avalanche', opacity: 0.75 }));

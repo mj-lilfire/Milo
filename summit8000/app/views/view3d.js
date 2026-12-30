@@ -1,7 +1,8 @@
 // 3D view: full-bleed terrain with a minimal overlay. Stand at a waypoint or orbit freely,
 // move the sun through the scenario day, check the geometric line of sight between two
 // points and read the terrain height under the cursor. Everything shown is a fact of the
-// 30 m model or of the route data, with its range; nothing here is a verdict.
+// terrain model (its grid and source are read from the terrain file) or of the route data, with
+// its range; nothing here is a verdict.
 
 import { el, clear, fill, label, chip, sampleChip, limitsDetails, fmtNum, fmtRange, NO_VALUE, CONTROLS_HELP, summitHeightNote } from '../ui.js';
 import { LIMITS as SOLAR_LIMITS } from '../solar.js';
@@ -38,6 +39,10 @@ function mount(host, ctx) {
   const summit = poly.at(-1);
   const tz = scenario?.localTime ?? { utcOffsetMinutes: 0, label: 'UTC' };
   const elevPm = terrain?.elevUncertainty?.plusMinusM ?? null;
+  // Words for the terrain in hand: its grid spacing and source, read from the file's metadata.
+  const words = terrain ? core.terrain.terrainWording(terrain) : null;
+  // The allowance at a point: larger where the block around it is filled from the 30 m model.
+  const pmAt = (x, y) => (terrain?.elevAllowanceAt && Number.isFinite(x) && Number.isFinite(y) && terrain.inBounds(x, y) ? terrain.elevAllowanceAt(x, y) : (elevPm ?? 0));
   const disposers = [];
   // Inside a 3D host the terrain is the host's: this view sets the viewpoint, sun and weather
   // there and reads back the host's camera and picked points.
@@ -250,8 +255,19 @@ function mount(host, ctx) {
     if (los?.blockedAt) markers.push({ id: 'los-block', xKm: los.blockedAt.x, yKm: los.blockedAt.y, label: '\u00d7', kind: 'alert', title: 'Deepest obstruction on the sight line' });
     view.setMarkers(markers);
 
-    const sum = L.losSummary(los, elevPm ?? 0);
+    // What the result is weighed against (core losAllowance): the terrain's own allowance on a
+    // 30 m file; the 30 m model's on the finer grid, whose own figure rests on one summit check,
+    // and wherever the line crosses blocks that hold filled terrain.
+    const la = core.terrain.losAllowance(terrain, los);
+    const sum = L.losSummary(los, la.settleM, { allowanceNote: la.note });
     const facts = [...sum.facts];
+    if (los?.gapFill?.crossesFilled) {
+      facts.push({
+        label: 'Filled terrain on the line',
+        value: `${los.gapFill.filledKm.toFixed(2)} km of ${los.gapFill.totalKm.toFixed(2)} km`,
+        note: los.gapFill.note,
+      });
+    }
     for (const [tag, P] of [['A', A], ['B', B]]) {
       if (!P) continue;
       const e = terrain.elevationAt(P.x, P.y), r = terrain.elevRangeAt(P.x, P.y);
@@ -260,6 +276,7 @@ function mount(host, ctx) {
         value: Number.isFinite(e) ? `${fmtNum(e)} m` : 'outside the model',
         note: Number.isFinite(e)
           ? `range ${fmtRange(r.min, r.max)} m \u00b7 ${P.waypoint ? `route data lists ${altText(P.waypoint)}` : `${L.offsetText(P.x, P.y)} of the summit`}`
+            + (L.gapShareText(terrain, P.x, P.y) ? ` \u00b7 ${L.gapShareText(terrain, P.x, P.y)}` : '')
           : null,
       });
     }
@@ -313,8 +330,8 @@ function mount(host, ctx) {
   const previewNote = embedded
     ? 'The 3D host draws the terrain. This page sends it the viewpoint, the sun and the weather scenario, and shows the camera and picked points the host reports.'
     : terrain
-    ? 'Browser preview built from 30 m elevation data. Rock and snow are generated from slope and altitude, not photographed. The photoreal viewer is the Unreal build.'
-    : `Browser preview. There is no 30 m terrain model for ${peak.name} yet, so the route is drawn as a schematic line at listed altitudes. The photoreal viewer is the Unreal build.`;
+    ? `Browser preview built from ${words.grid} elevation data${words.sourceShort ? ` (${words.sourceShort}${terrain.gapFill ? ', gaps filled from the 30 m model' : ''})` : ''}. Rock and snow are generated from slope and altitude, not photographed. The photoreal viewer is the Unreal build.`
+    : `Browser preview. There is no terrain model for ${peak.name} yet, so the route is drawn as a schematic line at listed altitudes. The photoreal viewer is the Unreal build.`;
   // Said in the always-visible note, not only inside the closed limits list.
   const unverifiedNote = route.waypoints.every((w) => w.positionVerified) ? ''
     : ' Route line schematic: waypoint positions are unverified in the route data (dashed ring).';
@@ -322,7 +339,7 @@ function mount(host, ctx) {
     captionSummary,
     ...captionItems,
     terrain ? core.terrain.FLAGS.find((f) => f.startsWith('lineOfSight')) ?? null : null,
-    terrain ? 'A line of sight is drawn between surface points on the 30 m model. Rock steps, cornices and anything smaller than the grid are not in it, and waypoint positions are unverified.' : null,
+    terrain ? `A line of sight is drawn between surface points on the ${words.grid} model. Rock steps, cornices and anything smaller than the grid are not in it, and waypoint positions are unverified.${terrain.gapFill ? ` A result is called blocked or not blocked only when it clears \u00b1${core.terrain.losAllowance(terrain).settleM} m, the 30 m model\u2019s allowance: the finer grid\u2019s own figure rests on one summit comparison. Where the line crosses blocks that hold terrain filled from the 30 m model, the result says so.` : ''}` : null,
     ...SOLAR_LIMITS,
     'Distance to the summit is a straight line from the camera to the summit waypoint. Its range covers the elevation allowance only; horizontal position error is not known.',
     'The date and clock come from the scenario. While the Sample data chip shows, they are synthetic.',
@@ -332,7 +349,8 @@ function mount(host, ctx) {
     losPanel,
     el('div', { class: 'v3d__note' },
       el('p', {}, previewNote, unverifiedNote),
-      summitHeightNote(peak) && el('p', { class: 'v3d__summit-height' }, summitHeightNote(peak)),
+      terrain?.loadNote && el('p', { class: 'v3d__terrain-note', role: 'status' }, terrain.loadNote),
+      summitHeightNote(peak, terrain) && el('p', { class: 'v3d__summit-height' }, summitHeightNote(peak, terrain)),
       limitsDetails('Limits of this view', [...new Set(limitItems)])));
 
   // ---------- camera readouts ----------
@@ -362,7 +380,7 @@ function mount(host, ctx) {
     if (standing && terrain) {
       const r = terrain.elevRangeAt(cam.xKm, cam.yKm);
       ro.alt.sub.textContent = Number.isFinite(r?.min)
-        ? `range ${fmtRange(r.min + L.EYE_HEIGHT_M, r.max + L.EYE_HEIGHT_M)} m \u00b7 eye level`
+        ? `range ${fmtRange(r.min + L.EYE_HEIGHT_M, r.max + L.EYE_HEIGHT_M)} m \u00b7 eye level${L.gapShareText(terrain, cam.xKm, cam.yKm) ? ` \u00b7 ${L.gapShareText(terrain, cam.xKm, cam.yKm)}` : ''}`
         : 'eye level, outside the model';
     } else if (standing && w) {
       ro.alt.sub.textContent = `range ${fmtRange(w.altMinM + L.EYE_HEIGHT_M, w.altMaxM + L.EYE_HEIGHT_M)} m \u00b7 listed, eye level`;
@@ -371,7 +389,7 @@ function mount(host, ctx) {
     }
     ro.bearing.value.textContent = `${fmtNum(cam.bearingDeg)}\u00b0`;
     ro.bearing.sub.textContent = `${word}, from true north`;
-    const d = L.distanceToSummit(cam, summit, elevPm ?? 0);
+    const d = L.distanceToSummit(cam, summit, Math.max(pmAt(cam.xKm, cam.yKm), pmAt(summit.x, summit.y)));
     ro.summit.value.textContent = d ? `${d.km.toFixed(1)} km` : NO_VALUE;
     // Without terrain there is no elevation allowance to spread the figure over.
     ro.summit.sub.textContent = !d ? '' : (elevPm ? `range ${fmtRange(d.minKm, d.maxKm, 'km', 2)} \u00b7 straight line` : 'straight line; range not known');
@@ -390,7 +408,8 @@ function mount(host, ctx) {
       ro.cursor.sub.textContent = 'no terrain model for this peak';
     } else if (hit && Number.isFinite(hit.elevM)) {
       ro.cursor.value.textContent = `${fmtNum(hit.elevM)} m`;
-      ro.cursor.sub.textContent = `range ${fmtRange(hit.elevRangeM?.min, hit.elevRangeM?.max)} m`;
+      const filled = L.gapShareText(terrain, hit.xKm, hit.yKm);
+      ro.cursor.sub.textContent = `range ${fmtRange(hit.elevRangeM?.min, hit.elevRangeM?.max)} m${filled ? ` \u00b7 ${filled}` : ''}`;
     } else {
       ro.cursor.value.textContent = NO_VALUE;
       ro.cursor.sub.textContent = view.webgl === false ? 'no 3D view in this browser'

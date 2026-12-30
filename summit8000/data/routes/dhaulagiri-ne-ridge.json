@@ -7,6 +7,8 @@
     "summitWindow": "May (from the notes' cross-peak calendar inference; no dated window sourced)",
     "notes": "3-4 high camps are used; this dataset carries the three with sourced altitudes."
   },
+  "utcOffsetMinutes": 345,
+  "utcOffsetBasis": "Nepal Time (UTC+05:45), the civil time of Nepal.",
   "waypoints": [
     {
       "id": "bc",

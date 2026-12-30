@@ -6,7 +6,7 @@
 // up). Inside, three's y-up frame is used in kilometres: X = east, Y = up, Z = -north.
 
 import * as THREE from '../../vendor/three-0.160.1.module.min.js';
-import { toMeshData, lineOfSight, FLAGS as TERRAIN_FLAGS } from '../core/terrain.js';
+import { toMeshData, lineOfSight, meshStepFor, meshSpacingNote, normalTextureSize, NORMAL_TEX_MAX, terrainWording, flagsFor, FLAGS as TERRAIN_FLAGS } from '../core/terrain.js';
 import { routePolylineKm } from '../core/routes.js';
 import { openingCamera, freeFrame, routeInView as routeInViewOf } from './camera.js';
 import { CONTROLS_HELP, summitHeightNote } from './ui.js';
@@ -205,30 +205,38 @@ function h(tag, cls, text) {
   return node;
 }
 
-// Normals of the full-resolution grid packed into a texture, so shading keeps 30 m detail
-// while the mesh itself is decimated.
-function buildNormalTexture(terrain) {
+const NORMAL_TEX_MAX_SOFTWARE = 1024;
+
+// Normals of the grid packed into a texture, so shading keeps the grid's detail while the mesh
+// itself is decimated. Up to the cap one texel is one node; above it, each texel takes the
+// normal at the node nearest to it.
+function buildNormalTexture(terrain, cap = NORMAL_TEX_MAX) {
   const { cols, rows, data, elevScale } = terrain;
-  const px = new Uint8Array(cols * rows * 4);
+  const tw = normalTextureSize(cols, cap), th = normalTextureSize(rows, cap);
+  const px = new Uint8Array(tw * th * 4);
   const sx = 1 / (2 * terrain.cellXKm * 1000 * elevScale), sy = 1 / (2 * terrain.cellYKm * 1000 * elevScale);
-  for (let j = 0; j < rows; j++) {
-    const r = rows - 1 - j; // texture row 0 is the south edge (v = 0)
+  const colOf = new Int32Array(tw);
+  for (let i = 0; i < tw; i++) colOf[i] = tw === cols ? i : Math.round(i * (cols - 1) / (tw - 1));
+  for (let j = 0; j < th; j++) {
+    const rj = th === rows ? j : Math.round(j * (rows - 1) / (th - 1));
+    const r = rows - 1 - rj; // texture row 0 is the south edge (v = 0)
     const rn = Math.max(0, r - 1), rs = Math.min(rows - 1, r + 1);
     const fy = (rs - rn) === 2 ? 1 : 2;
-    for (let c = 0; c < cols; c++) {
+    for (let i = 0; i < tw; i++) {
+      const c = colOf[i];
       const cw = Math.max(0, c - 1), ce = Math.min(cols - 1, c + 1);
       const fx = (ce - cw) === 2 ? 1 : 2;
       const dzdx = (data[r * cols + ce] - data[r * cols + cw]) * sx * fx;
       const dzdy = (data[rn * cols + c] - data[rs * cols + c]) * sy * fy;
       const len = Math.hypot(dzdx, 1, dzdy);
-      const k = (j * cols + c) * 4;
+      const k = (j * tw + i) * 4;
       px[k] = (-dzdx / len * 0.5 + 0.5) * 255;
       px[k + 1] = (1 / len * 0.5 + 0.5) * 255;
       px[k + 2] = (dzdy / len * 0.5 + 0.5) * 255;
       px[k + 3] = 255;
     }
   }
-  const tex = new THREE.DataTexture(px, cols, rows, THREE.RGBAFormat);
+  const tex = new THREE.DataTexture(px, tw, th, THREE.RGBAFormat);
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.generateMipmaps = true;
@@ -418,16 +426,32 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   scene.add(sky);
   disposables.push(sky.geometry, sky.material);
 
+  let drawnMeshStep = null;
   let terrainMat = null, shadowTex = null, shadowPx = null, hazardTex = null, hazardPx = null;
   if (terrain) {
-    const meshStep = step ?? (support.software ? 3 : 2);
+    // The step grows with the grid, so a finer file is drawn with about as many triangles as a
+    // 1,152-node one (663,552 at step 2); the normal texture carries the detail between them.
+    const t0 = performance.now();
+    const meshStep = step ?? meshStepFor(terrain, support.software ? 3 : 2);
     const md = toMeshData(terrain, { step: meshStep, verticalExaggeration: 1 });
+    const t1 = performance.now();
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(md.positions, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(md.normals, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(md.uvs, 2));
     geo.setIndex(new THREE.BufferAttribute(md.indices, 1));
-    const normalTex = buildNormalTexture(terrain);
+    const texCap = Math.min(support.software ? NORMAL_TEX_MAX_SOFTWARE : NORMAL_TEX_MAX, renderer.capabilities?.maxTextureSize ?? NORMAL_TEX_MAX);
+    const normalTex = buildNormalTexture(terrain, texCap);
+    const normalSize = normalTex.image.width;
+    // Read by the browser tests and useful when a peak is slow to open.
+    root.dataset.meshStep = String(meshStep);
+    drawnMeshStep = meshStep;
+    root.dataset.meshTriangles = String(md.indices.length / 3);
+    root.dataset.normalTexture = String(normalSize);
+    root.dataset.gridNodes = String(terrain.cols);
+    root.dataset.softwareWebgl = String(Boolean(support.software));
+    root.dataset.meshMs = String(Math.round(t1 - t0));
+    root.dataset.normalMs = String(Math.round(performance.now() - t1));
     shadowPx = new Uint8Array(SHADOW_SIZE * SHADOW_SIZE * 4);
     shadowTex = new THREE.DataTexture(shadowPx, SHADOW_SIZE, SHADOW_SIZE, THREE.RGBAFormat);
     shadowTex.magFilter = shadowTex.minFilter = THREE.LinearFilter;
@@ -442,7 +466,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       vertexShader: TERRAIN_VERT, fragmentShader: TERRAIN_FRAG,
       uniforms: {
         uNormalMap: { value: normalTex }, uShadow: { value: shadowTex }, uHazard: { value: hazardTex }, uHazardOn: { value: 0 },
-        uNormalTexel: { value: new THREE.Vector2((terrain.cols - 1) / terrain.cols, 0.5 / terrain.cols) }, // tiles are square, of any size
+        uNormalTexel: { value: new THREE.Vector2((normalSize - 1) / normalSize, 0.5 / normalSize) }, // tiles are square, of any size
         uSunDir: { value: sunDir }, uSunCol: { value: new THREE.Color() }, uSkyCol: { value: new THREE.Color() },
         uFogCol: { value: new THREE.Color() }, uFogDensity: { value: 0.016 }, uCam: { value: camera.position },
         uSnowLineKm: { value: snowLineKm },
@@ -555,12 +579,16 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   windBox.append(windArrow, windText);
 
   const caption = h('details', 'tv__caption');
-  const elevPm = terrain?.elevUncertainty?.plusMinusM;
+  const words = terrain ? terrainWording(terrain) : null;
   const unverifiedCount = poly.filter((w) => !w.positionVerified).length;
   const summary = h('summary');
   const summaryText = h('span', 'tv__caption-text', terrain
-    ? `True vertical scale \u00b7 30 m elevation model \u00b7 heights are estimates (\u00b1${elevPm} m allowance)`
+    ? `True vertical scale \u00b7 ${words.caption}`
     : `No terrain model for ${peak?.name ?? 'this peak'} yet \u00b7 schematic route line at listed altitudes, true vertical scale`);
+  if (terrain?.loadNote) {
+    // Always visible: the finer file did not load and the 30 m model stands in for it.
+    summaryText.append(h('span', 'tv__caption-key tv__caption-fallback', `Finer terrain not loaded \u00b7 ${words.grid} model shown instead`));
+  }
   if (unverifiedCount) {
     // Always visible, not only in the opened list: the line and everything placed on it are schematic.
     const key = h('span', 'tv__caption-key');
@@ -577,12 +605,21 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     ? [
       'Rock and snow are generated from slope and altitude; they are not photographs or observed snow cover.',
       'The route line joins waypoints with straight legs laid on the terrain. Waypoint positions are unverified, so the line is schematic and labels show the route data\'s altitudes, which can differ from the terrain height under them.',
+      // The drawn surface is coarser than the grid; the figures are not.
+      meshSpacingNote(terrain, drawnMeshStep),
+      // A finer file that failed to load: the 30 m file is shown in its place, and this says so.
+      terrain.loadNote ?? null,
+      // What this terrain file says of itself: spacing, source, vertical shift, gap filling, allowance.
+      ...flagsFor(terrain),
       // Picked by what they say, not by position: core adds flags to this list over time.
-      ...TERRAIN_FLAGS.filter((f) => /^(Source DEM|profileAlong ascent\/descent sums|Elevations are DEM estimates)/.test(f)),
-      summitHeightNote(peak),
+      ...TERRAIN_FLAGS.filter((f) => /^(profileAlong ascent\/descent sums)/.test(f)),
+      summitHeightNote(peak, terrain),
       `Source: ${terrain.meta.source ?? 'not stated'}.`,
-      terrain.meta.attribution ? `Attribution: ${terrain.meta.attribution}.` : null,
+      // Every credit the file carries: the NASA citation and the Copernicus attribution on a
+      // finer file with filled gaps, the Copernicus attribution alone on a 30 m file.
+      ...terrain.credits.map((c) => `${c.label}: ${c.text}.`),
       ...(terrain.meta.flags ?? []),
+      ...(terrain.gapFillMeta?.flags ?? []).map((f) => `30 m model used for gap filling: ${f}`),
     ]
     : [
       'Only the route\'s waypoints are drawn, joined by straight legs, with a stem under each down to a reference grid (1 km squares) at the lowest waypoint.',
@@ -887,7 +924,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
         const [mk] = g;
         mk.it.el.classList.remove('is-fanned');
         const stem = mk.it.el.querySelector('.tv-mk__stem');
-        if (stem) stem.style.width = '0';
+        if (stem) { stem.style.width = '0'; stem.style.background = ''; stem.style.boxShadow = ''; }
         placed.push([mk.x - 13, mk.y - 13, mk.x + 13, mk.y + 13]);
         continue;
       }
@@ -899,10 +936,24 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       const reach = MARKER_LIFT_PX + half;
       const sides = [[cx, cy - MARKER_LIFT_PX], [cx, cy + MARKER_LIFT_PX], [cx - reach, cy], [cx + reach, cy],
         [cx - reach, cy - MARKER_LIFT_PX], [cx - reach, cy + MARKER_LIFT_PX], [cx + reach, cy + MARKER_LIFT_PX]];
-      const spot = sides.find(([rx, ry]) => inView(rowBox(rx, ry)) && !placed.some((p) => overlaps(rowBox(rx, ry), p)))
-        ?? sides.find(([rx, ry]) => inView(rowBox(rx, ry))) ?? sides[1];
-      placed.push(rowBox(spot[0], spot[1]));
       g.sort((a, b) => a.x - b.x || String(a.it.id).localeCompare(String(b.it.id)));
+      // A stem is a white line: one that runs across a label already placed spoils the label's
+      // contrast. The middle of each stem is tested (its end is at the marker's own position,
+      // which is often beside a waypoint dot).
+      const stemsClear = (rx, ry) => g.every((mk, i) => {
+        const fx = rx + (i - (g.length - 1) / 2) * MARKER_FAN_PX;
+        for (let t = 0.1; t <= 0.8; t += 0.1) {
+          const px = fx + (mk.x - fx) * t, py = ry + (mk.y - ry) * t;
+          if (placed.some((p) => px > p[0] && px < p[2] && py > p[1] && py < p[3])) return false;
+        }
+        return true;
+      });
+      const rowClear = ([rx, ry]) => inView(rowBox(rx, ry)) && !placed.some((p) => overlaps(rowBox(rx, ry), p));
+      const spot = sides.find((sd) => rowClear(sd) && stemsClear(sd[0], sd[1]))
+        ?? sides.find(rowClear)
+        ?? sides.find(([rx, ry]) => inView(rowBox(rx, ry))) ?? sides[1];
+      const labelBoxes = placed.slice(); // what was placed before this row: labels and single markers
+      placed.push(rowBox(spot[0], spot[1]));
       g.forEach((mk, i) => {
         const fx = spot[0] + (i - (g.length - 1) / 2) * MARKER_FAN_PX, fy = spot[1];
         mk.it.el.classList.add('is-fanned');
@@ -912,6 +963,23 @@ export function createTerrainView(container, { terrain = null, route = null, pea
           const dx = mk.x - fx, dy = mk.y - fy;
           stem.style.width = `${Math.hypot(dx, dy).toFixed(1)}px`;
           stem.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`;
+          // Where no side keeps the stems off the labels, the stem is not drawn across a label:
+          // it is left out for the stretch that lies over one, so the label keeps its contrast.
+          const N = 48, stops = [];
+          let hiddenFrom = null;
+          for (let k = 0; k <= N; k++) {
+            const t = k / N, px = fx + dx * t, py = fy + dy * t;
+            const over = labelBoxes.some((p) => px > p[0] - 2 && px < p[2] + 2 && py > p[1] - 2 && py < p[3] + 2);
+            if (over && hiddenFrom === null) hiddenFrom = t;
+            if ((!over || k === N) && hiddenFrom !== null) { stops.push([hiddenFrom, over ? 1 : t]); hiddenFrom = null; }
+          }
+          if (stops.length) {
+            const pc = (t) => `${(t * 100).toFixed(1)}%`;
+            let css = 'linear-gradient(to right', at = 0;
+            for (const [a, b] of stops) { css += `, #fff ${pc(at)} ${pc(a)}, transparent ${pc(a)} ${pc(b)}`; at = b; }
+            stem.style.background = `${css}, #fff ${pc(at)} 100%)`;
+            stem.style.boxShadow = 'none';
+          } else { stem.style.background = ''; stem.style.boxShadow = ''; }
         }
       });
     }

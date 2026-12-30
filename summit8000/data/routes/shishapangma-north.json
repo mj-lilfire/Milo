@@ -7,6 +7,8 @@
     "summitWindow": null,
     "notes": "Three camps normally. Autumn window dates are not sourced. The notes report the upper slope as particularly slab-prone after the monsoon."
   },
+  "utcOffsetMinutes": 480,
+  "utcOffsetBasis": "China Standard Time (UTC+08:00), the civil time of Tibet, where this route lies.",
   "waypoints": [
     {
       "id": "c1",

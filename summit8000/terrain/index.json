@@ -25,10 +25,15 @@
       "halfWidthKm": 16.0
     },
     "everest": {
-      "file": "everest.json",
-      "cols": 1152,
-      "rows": 1152,
-      "halfWidthKm": 18.0
+      "file": "hma/everest.json",
+      "cols": 2305,
+      "rows": 2305,
+      "halfWidthKm": 18.0,
+      "fallback": {
+        "file": "everest.json",
+        "cols": 1152,
+        "rows": 1152
+      }
     },
     "gasherbrum-i": {
       "file": "gasherbrum-i.json",

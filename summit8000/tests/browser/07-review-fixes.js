@@ -262,9 +262,18 @@ run('review fixes', async (browser) => {
       const clearance = Number((t.match(/Lowest clearance\s*([+\u2212])([\d,]+) m/) ?? []).slice(1).join('').replace('\u2212', '-').replace(',', ''));
       results.push({ pair: `${a}-${b}`, clearance, settled: !/not settled/i.test(t), blockedWord: /NOT BLOCKED/i.test(t) });
     }
-    const thin = results.filter((r) => Number.isFinite(r.clearance) && Math.abs(r.clearance) <= 132);
-    check('line of sight: any clearance inside the \u00b1132 m allowance reads Not settled, in either direction',
+    // What a result is weighed against comes from core losAllowance. Everest is on the finer file,
+    // whose own 19 m rests on one summit check, so its sight lines are weighed against the 30 m
+    // model's 122 m; the view says which figure it used.
+    const pm = await page.evaluate(async () => {
+      const T = await import(new URL('core/terrain.js', document.baseURI).href);
+      return T.losAllowance(window.__summit.store.get().terrain).settleM;
+    });
+    const thin = results.filter((r) => Number.isFinite(r.clearance) && Math.abs(r.clearance) <= pm);
+    check(`line of sight: any clearance inside the \u00b1${pm} m allowance reads Not settled, in either direction`,
       thin.length >= 3 && thin.every((r) => !r.settled && !r.blockedWord), results.map((r) => `${r.pair} ${r.clearance} ${r.settled ? 'settled' : 'not settled'}`).join('; '));
+    const beyond = results.filter((r) => Number.isFinite(r.clearance) && Math.abs(r.clearance) > pm);
+    check('line of sight: a clearance beyond the allowance is not called Not settled', beyond.every((r) => r.settled), beyond.map((r) => `${r.pair} ${r.clearance}`).join('; ') || 'none beyond');
     check('no console errors or page errors (3D view)', errors.length === 0, errors.slice(0, 4).join(' | '));
     await page.context().close();
   }

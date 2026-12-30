@@ -208,16 +208,22 @@ test('toMeshData: sizes, frame, normals and winding', () => {
   assert.throws(() => toMeshData(t, { step: 0 }), RangeError);
 });
 
-test('FLAGS documents the 30 m and registration caveats', () => {
-  assert.ok(FLAGS.some((f) => /30 m/.test(f)));
+test('FLAGS documents the grid-spacing and registration caveats', () => {
+  // The general notes say that spacing differs between files (30 m GLO-30, finer where a file
+  // says so); the wording for one terrain comes from flagsFor (tests/terrain-hma.test.js).
+  assert.ok(FLAGS.some((f) => /GLO-30 files are about 30 m; a finer file states its own spacing/.test(f)));
+  assert.ok(!FLAGS.some((f) => /^Source DEM is about 30 m/.test(f)));
   assert.ok(FLAGS.some((f) => /node/.test(f)));
 });
 
+// terrain/everest.* is the Copernicus GLO-30 file. The web tool now shows the finer
+// terrain/hma/everest.* for Everest (tests/terrain-hma.test.js) and keeps this file as the
+// fallback, so the checks below still hold for it and are kept as they were.
 const everestJson = fileURLToPath(new URL('../terrain/everest.json', import.meta.url));
 const everestBin = fileURLToPath(new URL('../terrain/everest.bin', import.meta.url));
 const haveEverest = existsSync(everestJson) && existsSync(everestBin);
 
-test('Everest terrain file obeys the contract', { skip: haveEverest ? false : 'terrain/everest.json/.bin not present' }, () => {
+test('Everest 30 m terrain file (the fallback) obeys the contract', { skip: haveEverest ? false : 'terrain/everest.json/.bin not present' }, () => {
   const meta = JSON.parse(readFileSync(everestJson, 'utf8'));
   const bin = readFileSync(everestBin);
   assert.equal(meta.id, 'everest');
@@ -240,7 +246,7 @@ test('Everest terrain file obeys the contract', { skip: haveEverest ? false : 't
 const peaksJson = fileURLToPath(new URL('../data/peaks.json', import.meta.url));
 const havePeaks = existsSync(peaksJson);
 
-test('Everest terrain origin is the peaks.json summit position, not the DEM maximum',
+test('Everest 30 m terrain origin is the peaks.json summit position, not the DEM maximum',
   { skip: haveEverest && havePeaks ? false : 'terrain/everest.* or data/peaks.json not present' }, () => {
     const meta = JSON.parse(readFileSync(everestJson, 'utf8'));
     const peak = JSON.parse(readFileSync(peaksJson, 'utf8')).find((p) => p.id === 'everest');
@@ -260,7 +266,7 @@ test('Everest terrain origin is the peaks.json summit position, not the DEM maxi
     assert.ok(Math.hypot(p.x - m.demMaxXKm, p.y - m.demMaxYKm) < 2 * t.cellXKm, `grid maximum at ${p.x}, ${p.y}`);
   });
 
-test('Everest elevations carry an uncertainty that covers the surveyed summit height',
+test('Everest 30 m elevations carry an uncertainty that covers the surveyed summit height',
   { skip: haveEverest ? false : 'terrain/everest.json/.bin not present' }, () => {
     const meta = JSON.parse(readFileSync(everestJson, 'utf8'));
     const t = createTerrain(meta, readFileSync(everestBin));

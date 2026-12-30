@@ -17,8 +17,14 @@
       "lon": 86.925
     },
     "demSummit": {
-      "elevM": 8738,
-      "offsetM": 97
+      "elevM": 8839,
+      "offsetM": 35,
+      "source": "terrain/hma/everest.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest node within 300 m of the stored position, 8,839.4 m. A DEM value, not a surveyed height and not a measured accuracy.",
+      "glo30": {
+        "elevM": 8738,
+        "offsetM": 97,
+        "source": "terrain/everest.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "totals": {
       "asOf": "2026-12 (Himalayan Database via Arnette, published 2026-12-12)",

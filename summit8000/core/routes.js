@@ -81,6 +81,15 @@ export function validatePeaks(peaks) {
       else {
         if (!isNum(d.elevM) || d.elevM < 0 || d.elevM > 9000) errors.push(`${path}.demSummit.elevM: expected number in [0,9000]`);
         if (!isNum(d.offsetM) || d.offsetM < 0) errors.push(`${path}.demSummit.offsetM: expected number >= 0`);
+        // Where the peak is on a finer terrain file, the 30 m model's figure is kept beside it.
+        if (d.glo30 !== undefined) {
+          const g = d.glo30;
+          if (!isObj(g)) errors.push(`${path}.demSummit.glo30: expected an object when present`);
+          else {
+            if (!isNum(g.elevM) || g.elevM < 0 || g.elevM > 9000) errors.push(`${path}.demSummit.glo30.elevM: expected number in [0,9000]`);
+            if (!isNum(g.offsetM) || g.offsetM < 0) errors.push(`${path}.demSummit.glo30.offsetM: expected number >= 0`);
+          }
+        }
       }
     }
   });

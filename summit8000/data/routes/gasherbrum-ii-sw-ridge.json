@@ -7,6 +7,8 @@
     "summitWindow": "late July to mid August (Baltoro window); one 46-day programme places the summit window on trip days 30-35",
     "notes": "Camp 4 is optional and used to shorten summit day."
   },
+  "utcOffsetMinutes": 300,
+  "utcOffsetBasis": "Pakistan Standard Time (UTC+05:00), the civil time of Pakistan, from whose side this route is climbed.",
   "waypoints": [
     {
       "id": "bc",

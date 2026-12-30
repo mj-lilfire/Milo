@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as L from '../app/views/view3d-logic.js';
 import { routePolylineKm } from '../core/routes.js';
-import { createTerrain, lineOfSight } from '../core/terrain.js';
+import { losAllowance, lineOfSight } from '../core/terrain.js';
+import { loadIndexedTerrain, loadGlo30Terrain } from './helpers/terrain-files.js';
 
 const dir = new URL('../data/', import.meta.url);
 const peaks = JSON.parse(readFileSync(new URL('peaks.json', dir), 'utf8'));
@@ -150,16 +151,23 @@ test('no line-of-sight wording gives a verdict', () => {
   }
 });
 
-test('losSummary reads a real core result between two Everest waypoints', () => {
-  const meta = JSON.parse(readFileSync(new URL('../terrain/everest.json', import.meta.url), 'utf8'));
-  const bin = readFileSync(new URL('../terrain/everest.bin', import.meta.url));
-  const terrain = createTerrain(meta, bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
-  const a = poly.find((w) => w.id === 'c2'), b = poly.at(-1);
-  const los = lineOfSight(terrain, { x: a.x, y: a.y }, { x: b.x, y: b.y });
-  const s = L.losSummary(los, terrain.elevUncertainty.plusMinusM);
-  assert.ok(['clear', 'blocked', 'unsettled'].includes(s.state));
-  assert.ok(s.facts.some((f) => f.label === 'Distance on the map'));
-});
+// The Everest terrain the web tool shows (the finer grid, through terrain/index.json) and the
+// 30 m file it falls back to: the summary has to read a core result from either.
+for (const [name, terrain] of [['finer grid', loadIndexedTerrain('everest')], ['30 m fallback', loadGlo30Terrain('everest')]]) {
+  test(`losSummary reads a real core result between two Everest waypoints (${name})`, () => {
+    const a = poly.find((w) => w.id === 'c2'), b = poly.at(-1);
+    const los = lineOfSight(terrain, { x: a.x, y: a.y }, { x: b.x, y: b.y });
+    // As the view does: core losAllowance says what the result is weighed against. On either
+    // Everest file that is the 30 m model's 122 m: the finer grid's own 19 m rests on one point.
+    const la = losAllowance(terrain, los);
+    assert.equal(la.settleM, 122);
+    const s = L.losSummary(los, la.settleM, { allowanceNote: la.note });
+    assert.ok(['clear', 'blocked', 'unsettled'].includes(s.state));
+    assert.ok(s.facts.some((f) => f.label === 'Distance on the map'));
+    assert.equal(los.basis, `geometric, about ${terrain.nominalM} m terrain surface, no refraction or diffraction`);
+    assert.equal('gapFill' in los, terrain.gapFill !== null);
+  });
+}
 
 test('offsetText names the direction instead of using a sign', () => {
   assert.equal(L.offsetText(-0.268, -1.634), '0.27 km W, 1.63 km S');

@@ -1,0 +1,204 @@
+{
+ "note": "Recorded from the code as it was before the finer Everest grid was added (2026-12-29). Regenerate only for a deliberate change to GLO-30 results.",
+ "peakId": "k2",
+ "routeId": "k2-abruzzi",
+ "file": "k2",
+ "elevPlusMinusM": 93,
+ "profile": {
+  "samples": 211,
+  "stepKm": 0.031281,
+  "ascentM": 3689.810388,
+  "descentM": 124.212021,
+  "ascentRangeM": {
+   "min": 3401.550039,
+   "max": 3875.810388
+  },
+  "totalDistKm": 6.43011
+ },
+ "runout": {
+  "releaseCells": 352226,
+  "pathCountSha": "b106c6a9df5a860d2371f5e30418356060f3f4e5248a21be818bc0db87ad5843"
+ },
+ "sections": [
+  {
+   "id": "bc-to-c1",
+   "samples": 118,
+   "slopeDeg": {
+    "min": 3.539116,
+    "max": 56.561373,
+    "mean": 28.886144
+   },
+   "band": 0.381356,
+   "runout": 0.415254,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 42,
+    "moderate": 16,
+    "high": 42,
+    "very-high": 18
+   },
+   "drop": {
+    "min": 182.987022,
+    "max": 475.20497
+   },
+   "lee": 0.262712,
+   "ascentM": 869.270477
+  },
+  {
+   "id": "c1-to-c2",
+   "samples": 26,
+   "slopeDeg": {
+    "min": 40.257054,
+    "max": 57.892035,
+    "mean": 49.689702
+   },
+   "band": 0.269231,
+   "runout": 0.846154,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 0,
+    "moderate": 0,
+    "high": 0,
+    "very-high": 26
+   },
+   "drop": {
+    "min": 810.027218,
+    "max": 1326.734092
+   },
+   "lee": 0,
+   "ascentM": 874.764279
+  },
+  {
+   "id": "black-pyramid",
+   "samples": 23,
+   "slopeDeg": {
+    "min": 38.24515,
+    "max": 60.231898,
+    "mean": 51.10347
+   },
+   "band": 0.217391,
+   "runout": 0.478261,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 0,
+    "moderate": 0,
+    "high": 0,
+    "very-high": 23
+   },
+   "drop": {
+    "min": 1182.585608,
+    "max": 2151.801889
+   },
+   "lee": 0.086957,
+   "ascentM": 827.368809
+  },
+  {
+   "id": "c3-to-c4",
+   "samples": 20,
+   "slopeDeg": {
+    "min": 15.993539,
+    "max": 64.137858,
+    "mean": 42.657933
+   },
+   "band": 0.35,
+   "runout": 0.7,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 3,
+    "moderate": 2,
+    "high": 5,
+    "very-high": 10
+   },
+   "drop": {
+    "min": 341.48903,
+    "max": 2312.030432
+   },
+   "lee": 0.6,
+   "ascentM": 559.68068
+  },
+  {
+   "id": "c4-to-bottleneck",
+   "samples": 17,
+   "slopeDeg": {
+    "min": 36.422197,
+    "max": 44.232484,
+    "mean": 41.873596
+   },
+   "band": 1,
+   "runout": 0.941176,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 0,
+    "moderate": 0,
+    "high": 0,
+    "very-high": 17
+   },
+   "drop": {
+    "min": 480.604954,
+    "max": 778.800978
+   },
+   "lee": 0.764706,
+   "ascentM": 417.358782
+  },
+  {
+   "id": "bottleneck-to-summit",
+   "samples": 12,
+   "slopeDeg": {
+    "min": 28.846994,
+    "max": 42.185378,
+    "mean": 35.917894
+   },
+   "band": 0.833333,
+   "runout": 0.25,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 0,
+    "moderate": 0,
+    "high": 0,
+    "very-high": 12
+   },
+   "drop": {
+    "min": 524.632494,
+    "max": 2172.616792
+   },
+   "lee": 0.75,
+   "ascentM": 141.367361
+  }
+ ],
+ "point": {
+  "x": 0.87488,
+  "y": -1.054025,
+  "elevM": 7421.85735,
+  "slopeDeg": 54.555751,
+  "aspectDeg": 129.559506,
+  "avalanche": "above-band",
+  "runoutTraces": 3,
+  "fall": "very-high",
+  "fallSlopeDeg": 54.555751,
+  "wind": "lee",
+  "basis": "geometry-only, 30 m terrain, not an avalanche forecast"
+ },
+ "cells": {
+  "count": 966,
+  "sampled": 1644,
+  "counts": {
+   "avalanche": 510,
+   "runout": 827,
+   "fall": 0,
+   "lee": 0
+  },
+  "cellKm": 0.0625
+ },
+ "mesh": {
+  "cols": 513,
+  "rows": 513,
+  "triangles": 524288,
+  "positionsSha": "6abb27f032d4a47f1ec6a040edbf9b4102de7c378e5d1f259a77e80c332900d1"
+ },
+ "lineOfSight": {
+  "visible": false,
+  "minClearanceM": -192.261297,
+  "distKm": 5.320325,
+  "basis": "geometric, about 30 m terrain surface, no refraction or diffraction"
+ }
+}

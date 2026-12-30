@@ -11,6 +11,7 @@ import {
   PANEL_PARTS, sourceIdFor, isSceneDriver, toShared, createApplyShared, createScenePublisher,
   createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear,
 } from './embed.js';
+import { createTerrainLoader } from './terrainLoader.js';
 import { teamView } from './views/live-logic.js';
 import { routeHazardCells } from './views/hazards-logic.js';
 import * as routes from '../core/routes.js';
@@ -49,8 +50,7 @@ const dataUrl = new URL('../data/', import.meta.url).href;
 const terrainUrl = new URL('../terrain/', import.meta.url).href;
 
 let dataset = null; // { peaks, routes: {id: route}, errors }
-let terrainIndex = null; // terrain/index.json: { peaks: { id: { file, cols, rows, halfWidthKm } } }
-const terrainCache = new Map();
+let terrainIndex = null; // terrain/index.json: { peaks: { id: { file, cols, rows, halfWidthKm, fallback? } } }
 let active = null; // { def, module }
 let navToken = 0;
 let selectToken = 0;
@@ -80,33 +80,14 @@ async function loadTerrainIndex() {
   }
 }
 
-async function loadTerrain(peakId) {
-  const entry = terrainIndex && Object.hasOwn(terrainIndex.peaks, peakId) ? terrainIndex.peaks[peakId] : null;
-  if (!entry || typeof entry.file !== 'string' || !/^[\w.-]+\.json$/.test(entry.file)) return null;
-  if (!terrainCache.has(peakId)) {
-    terrainCache.set(peakId, (async () => {
-      const bin = entry.file.replace(/\.json$/, '.bin');
-      const [metaRes, binRes] = await Promise.all([fetch(`${terrainUrl}${entry.file}`), fetch(`${terrainUrl}${bin}`)]);
-      if (!metaRes.ok || !binRes.ok) throw new Error(`terrain for ${peakId}: HTTP ${metaRes.status}/${binRes.status}`);
-      const meta = await metaRes.json();
-      const buffer = await binRes.arrayBuffer();
-      // Tiles differ in size (Everest is 1152 samples a side, the others 1024): the size is
-      // whatever the tile's own JSON says, and the data has to match it.
-      if (buffer.byteLength !== meta.cols * meta.rows * 2) {
-        throw new Error(`terrain for ${peakId}: ${bin} holds ${buffer.byteLength} bytes, ${entry.file} describes ${meta.cols} x ${meta.rows} samples`);
-      }
-      return terrain.createTerrain(meta, buffer);
-    })());
-  }
-  try {
-    return await terrainCache.get(peakId);
-  } catch (err) {
-    // Degrade to the no-terrain state; the views say that terrain is missing.
-    console.warn(`Terrain for ${peakId} could not be loaded; continuing without it.`, err);
-    terrainCache.delete(peakId);
-    return null;
-  }
-}
+// Path rule, size check and the fallback to the 30 m file are in terrainLoader.js.
+const terrainLoader = createTerrainLoader({
+  fetch: (url) => fetch(url), baseUrl: terrainUrl, createTerrain: terrain.createTerrain,
+  index: () => terrainIndex,
+  peakById: (id) => dataset?.peaks.find((p) => p.id === id) ?? null,
+  warn: (message, err) => console.warn(message, err),
+});
+const loadTerrain = (peakId) => terrainLoader.load(peakId);
 
 // An embedded page draws no terrain, so it loads none, with one exception: the Hazards view's
 // figures are computed from the elevation model. (The scene publisher asks separately, and
