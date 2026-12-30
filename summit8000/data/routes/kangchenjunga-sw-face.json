@@ -20,7 +20,8 @@
         "max": 5500,
         "typical": 5500
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c1",
@@ -33,7 +34,8 @@
         "max": 6240,
         "typical": 6200
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c2",
@@ -46,7 +48,8 @@
         "max": 6400,
         "typical": 6220
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c3",
@@ -59,7 +62,8 @@
         "max": 7200,
         "typical": 6850
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c4",
@@ -72,20 +76,40 @@
         "max": 7600,
         "typical": 7350
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 27.7025,
-      "lon": 88.14667,
+      "lat": 27.7030109,
+      "lon": 88.1474775,
       "altM": {
         "min": 8586,
         "max": 8586,
         "typical": 8586
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/4462458037",
+        "url": "https://www.openstreetmap.org/node/4462458037",
+        "osmTimestamp": "2026-12-26T20:08:05Z",
+        "osmVersion": 10,
+        "tags": {
+          "ele": "8586",
+          "name": "Kangchenjunga",
+          "name:en": "Kangchenjunga",
+          "natural": "peak",
+          "tourism": "viewpoint",
+          "wikidata": "Q82019"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Main summit peak node. The grid maximum (8564 m per terrain meta) lies about 30 m from this node; the 30 m DEM smooths the summit, hence the shortfall against 8586 m. osmTags is a subset of the tags on the object.",
+        "uncertaintyM": 60
+      }
     }
   ],
   "sections": [
@@ -233,10 +257,11 @@
     "https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition",
     "https://explorersweb.com/indian-politician-wants-to-ban-climbing-on-sacred-kangchenjunga/",
     "https://explorersweb.com/kangchenjunga-summit-push-aborted/",
-    "https://explorersweb.com/surprise-midnight-summits-on-kangchenjunga/"
+    "https://explorersweb.com/surprise-midnight-summits-on-kangchenjunga/",
+    "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge unless a flag says otherwise, not from a surveyed source; they must be checked against the terrain model before use",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 6 waypoints: 1 sourced, 0 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 5 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified, all waypoint positions and all descent times remain unchecked; the earlier operator pages (expeditions-unlimited.com, inalto.org, rolwalingexcursion.com, adventure14summit.com) and the AAJ article could not be fetched",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added on 2026-12-29",
     "summit-coords: conflict. Wikipedia gives two positions for the main summit, 27.70250 N 88.14667 E (infobox, citing Peaklist.org) and 27.703000 N 88.1482000 E (peak table), about 150 m apart. The previously stored longitude 88.1475 matched neither; the waypoint now carries the infobox value. Keep coordsVerified and positionVerified false until checked against the terrain model.",

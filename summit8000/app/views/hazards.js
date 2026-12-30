@@ -1,11 +1,11 @@
 // Hazard review: terrain with a geometry-derived overlay (core/hazard.js) beside the route's
 // documented sections. The two sources are shown next to each other and never added up.
 
-import { el, svg, clear, fill, label, chip, limitsDetails, fmtNum, fmtRange } from '../ui.js';
+import { el, svg, clear, fill, label, chip, limitsDetails, waypointStatusList, fmtNum, fmtRange } from '../ui.js';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionMidpoint, sectionPose, corridorPoints, classesOf, overlayCells,
-  sectionMarks, listedProfile, profileGeometry,
+  sectionMarks, listedProfile, profileGeometry, sectionPath, profileOverRuns, listedOnProfile,
 } from './hazards-logic.js';
 
 const CSS_ID = 'hazards-view-css';
@@ -30,26 +30,30 @@ const shortName = (name) => String(name ?? '').replace(/\s*\(.*\)\s*$/, '');
 
 function computeDerived() {
   const { core, terrain, poly, route } = s;
-  const opts = { sections: route.sections, windFromDeg: s.windFromDeg };
+  const opts = { sections: route.sections, windFromDeg: s.windFromDeg, placement: s.placement };
   s.along = core.hazard.hazardAlongRoute(terrain, poly, opts);
   s.merged = core.hazard.mergeWithRouteHazards(s.along, route.sections);
   const cellKm = (terrain.x1Km - terrain.x0Km) / OVERLAY_GRID;
   if (!s.corridor) {
-    s.corridor = corridorPoints(poly, {
+    // Along the mapped line, or a straight line between placed waypoints; never next to one that is not placed.
+    s.corridor = corridorPoints(core.routes.routeLines(s.placement), {
       halfWidthKm: CORRIDOR_HALF_WIDTH_KM, cellKm, originX: terrain.x0Km, originY: terrain.y0Km,
       bounds: { x0: terrain.x0Km, x1: terrain.x1Km, y0: terrain.y0Km, y1: terrain.y1Km },
     });
   }
   s.cellKm = cellKm;
-  // Finer terrain only: how many sampled points have filled terrain within reach of their figures.
-  let filledNear = 0;
+  // Finer terrain only: how many sampled points have filled terrain within reach of their
+  // figures, and how many of those sit at a join step and are left untinted.
+  let filledNear = 0, atJoins = 0;
   s.samples = s.corridor.map((p) => {
     const h = core.hazard.terrainHazardAt(terrain, p.x, p.y, { windFromDeg: s.windFromDeg });
     if (h.gapFill?.filledNearby) filledNear++;
+    if (h.gapFill?.join) atJoins++;
     return { x: p.x, y: p.y, classes: classesOf(h) };
   });
   s.filledNear = terrain.gapFill ? filledNear : null;
-  if (!s.profile) s.profile = core.terrain.profileAlong(terrain, poly);
+  s.atJoins = terrain.gapFill ? atJoins : null;
+  if (!s.profile) s.profile = profileOverRuns(core.terrain.profileAlong, terrain, s.placement);
 }
 
 function applyOverlay() {
@@ -64,9 +68,12 @@ function applyOverlay() {
       : 'off';
   }
   if (s.dom.filledNote) {
+    const byMask = s.terrain.gapFill?.mode === 'mask';
     s.dom.filledNote.textContent = s.filledNear
-      ? `Filled terrain: ${fmtNum(s.filledNear)} of ${fmtNum(out.sampled)} sampled cells are in or beside a block that holds terrain filled from the 30 m model. The tints do not show which; a class there may come from a step at a filled patch that is not on the mountain. Click a cell to see whether it is marked.`
-      : (s.filledNear === 0 ? 'Filled terrain: none of the sampled cells is in or beside a block that holds terrain filled from the 30 m model.' : '');
+      ? (byMask
+        ? `Filled terrain: ${fmtNum(s.filledNear)} of ${fmtNum(out.sampled)} sampled cells have terrain within reach that is not measured 8 m data (filled from the 30 m model, or altered). ${s.atJoins ? `${fmtNum(s.atJoins)} of them sit where filled and measured terrain meet at a height step the slope does not explain; those are not tinted and are left out of the counts above. ` : ''}The tints do not show which cells are filled. Click a cell to see.`
+        : `Filled terrain: ${fmtNum(s.filledNear)} of ${fmtNum(out.sampled)} sampled cells are in or beside a block that holds terrain filled from the 30 m model. The tints do not show which; a class there may come from a step at a filled patch that is not on the mountain. Click a cell to see whether it is marked.`)
+      : (s.filledNear === 0 ? (byMask ? 'Filled terrain: every sampled cell is on measured 8 m data.' : 'Filled terrain: none of the sampled cells is in or beside a block that holds terrain filled from the 30 m model.') : '');
   }
 }
 
@@ -121,7 +128,7 @@ function buildSidePanel() {
       el('div', { class: 'hz-class__text' }, el('span', {}, classDescription(c, H.PARAMS)), s.dom.counts[c.id])));
   }
   fs.append(el('p', { class: 'hz-fine' },
-    `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of the straight route line. A cell shows one tint: where several classes apply, the first one switched on in this list. The table gives every class separately.`));
+    `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of ${s.core.routes.sampledLineText(s.placement) ?? 'the route (no two consecutive waypoints are placed, so nothing is sampled)'}${s.placement.hasGaps ? '; nothing is sampled next to a waypoint that is not placed' : ''}. A cell shows one tint: where several classes apply, the first one switched on in this list. The table gives every class separately.`));
   if (terrain.gapFill) {
     s.dom.filledNote = el('p', { class: 'hz-fine hz-filled-note', role: 'note' }, '');
     fs.append(s.dom.filledNote);
@@ -178,8 +185,13 @@ function renderInspector(h, title) {
     el('p', { class: 'hz-inspect__title' }, title),
     el('dl', { class: 'hz-dl' },
       row('Elevation (DEM)', `${fmtNum(h.elevM)} m`, h.elevRangeM && `range ${fmtRange(h.elevRangeM.min, h.elevRangeM.max, 'm')}`),
-      // Finer terrain only: a block at or beside the point holds nodes filled from the 30 m model.
-      h.gapFill?.note && row('Filled terrain', `up to ${sharePct(h.gapFill.nearShare)}`, `of the terrain in the blocks within ${Math.round(h.gapFill.reachKm * 1000)} m of this point is filled from the 30 m model, where the finer data has gaps. Which nodes is not recorded. A filled patch can meet the finer data at a step that is not on the mountain, so the slope, fall and runout figures here may come from such a step`),
+      // Finer terrain only. With the fill mask: what the nodes within reach of this point are.
+      // Without it: a block at or beside the point holds nodes filled from the 30 m model.
+      h.gapFill?.mode === 'mask' && h.gapFill.heightFilled && row('Height here', 'filled terrain', h.gapFill.heightLabel),
+      h.gapFill?.mode === 'mask' && h.gapFill.note && row(h.gapFill.join ? 'Join step' : 'Filled terrain',
+        h.gapFill.join ? 'left out of section figures' : `${fmtNum(h.gapFill.filledNodes)} of ${fmtNum(h.gapFill.nodes)} nodes in reach`, h.gapFill.note),
+      h.gapFill?.mode === 'mask' && !h.gapFill.note && row('Terrain here', 'measured', `every grid node within ${Math.round(h.gapFill.reachKm * 1000)} m of this point is measured 8 m data`),
+      h.gapFill?.mode !== 'mask' && h.gapFill?.note && row('Filled terrain', `up to ${sharePct(h.gapFill.nearShare)}`, `of the terrain in the blocks within ${Math.round(h.gapFill.reachKm * 1000)} m of this point is filled from the 30 m model, where the finer data has gaps. The fill mask is not in use, so which nodes are filled is not known. A filled patch can meet the finer data at a step that is not on the mountain, so the slope, fall and runout figures here may come from such a step`),
       row('Ground slope', deg(h.slopeDeg), `range ${fmtRange(h.slopeDegRange.min, h.slopeDegRange.max)}\u00b0 across the cell${h.slopeGrid?.averaged ? ` of ${h.slopeGrid.words}` : ''}${h.aspectDeg === null ? '' : ` \u00b7 faces ${compassPoint(h.aspectDeg)}`}`),
       row('Avalanche slope band', h.avalancheSlope.class.replaceAll('-', ' '),
         `band ${h.avalancheSlope.bandDeg.min}\u2013${h.avalancheSlope.bandDeg.max}\u00b0${h.avalancheSlope.rangeTouchesBand && !h.avalancheSlope.inReleaseBand ? ' \u00b7 the slope range touches the band' : ''}`),
@@ -212,6 +224,11 @@ function hazardList(hazards) {
     h.note && el('span', { class: 'hz-hazards__note' }, h.note))));
 }
 
+const LINE_WORDS = {
+  mapped: 'the mapped route line',
+  mixed: 'the mapped route line in part, and a straight line between waypoints elsewhere, which is not the route',
+  straight: 'a straight line between waypoints, not the route',
+};
 function derivedCell(entry) {
   if (!s.terrain) return el('span', { class: 'hz-nsv' }, 'Not computed: no terrain for this peak');
   const d = entry.terrainDerived;
@@ -219,8 +236,24 @@ function derivedCell(entry) {
   if (!d.resolved || !d.samples) return el('span', { class: 'hz-nsv' }, d.note ?? 'No samples inside the terrain for this section');
   const fc = d.fallConsequence, wl = d.windLoading, P = s.core.hazard.PARAMS;
   const blind = entry.documented.notVisibleInTerrain;
+  const fs = d.fillSamples;
+  // Finer terrain with a fill mask: how much of the line is filled, and what was left out at join steps.
+  const fillRow = d.gapFill && (d.gapFill.mode === 'mask'
+    ? (d.gapFill.crossesFilled || fs?.filledNearby
+      ? row('Filled terrain', `${fmtNum(d.gapFill.filledKm, 2)} km of ${fmtNum(d.gapFill.totalKm, 2)} km`,
+        `of the line is on terrain that is not measured 8 m data; heights there carry the 30 m model\u2019s allowance. ${fmtNum(fs?.filledNearby ?? 0)} of ${fmtNum(fs?.sampled ?? 0)} samples have filled terrain within reach of their figures${fs?.leftOutAtJoins ? `, and ${fmtNum(fs.leftOutAtJoins)} of those sit at a join step and are left out of the figures above` : ''}`)
+      : row('Filled terrain', 'none', 'every sample of this section is on measured 8 m data'))
+    : (d.gapFill.crossesFilled && row('Filled terrain', `${fmtNum(d.gapFill.filledKm, 2)} km of ${fmtNum(d.gapFill.totalKm, 2)} km`,
+      `of the line is in blocks where up to ${sharePct(d.gapFill.maxShare)} of the terrain is filled from the 30 m model. Filled terrain is beside the line: slope, fall and runout figures for this section may include steps at filled patches that are not on the mountain`)));
+  // Every sample of the section sits at a join step: there is nothing to give figures from.
+  if (!d.slopeDeg || !fc) {
+    return el('dl', { class: 'hz-dl hz-dl--cell' },
+      row('Geometry figures', 'not given', `all ${fmtNum(d.samples)} samples of this section sit where filled and measured terrain meet at a height step the slope does not explain, so no slope, runout or fall figure is given for it`),
+      fillRow,
+      blind.length > 0 && row('Not visible to this layer', blind.join(', ')));
+  }
   return el('dl', { class: 'hz-dl hz-dl--cell' },
-    row('Ground slope', `${fmtRange(d.slopeDeg.min, d.slopeDeg.max)}\u00b0`, `mean ${deg(d.slopeDeg.mean)} \u00b7 ${fmtNum(d.samples)} samples over ${fmtNum(d.distanceKm, 1)} km`),
+    row('Ground slope', `${fmtRange(d.slopeDeg.min, d.slopeDeg.max)}\u00b0`, `mean ${deg(d.slopeDeg.mean)} \u00b7 ${fmtNum(fs?.counted ?? d.samples)} samples over ${fmtNum(d.distanceKm, 1)} km${fs?.leftOutAtJoins ? ` (${fmtNum(fs.leftOutAtJoins)} more left out at join steps)` : ''}`),
     row(`In ${P.releaseMinDeg}\u2013${P.releaseMaxDeg}\u00b0 band`, shareText(d.avalancheSlope.fractionInReleaseBand), 'of samples'),
     row('Beneath a release slope', shareText(d.runout.fractionExposed), 'of samples (single-path trace)'),
     row('Fall consequence', FALL_WORDS[fc.worstClass] ?? fc.worstClass,
@@ -228,9 +261,8 @@ function derivedCell(entry) {
         ? 'highest class on the line; nothing steep found nearby, not a statement that a fall is harmless'
         : `highest class on the line \u00b7 drop below ${fmtRange(fc.largestDropBelowM.min, fc.largestDropBelowM.max, 'm')}${fc.dropTruncated ? ' (trace cut short)' : ''}`),
     row(`Lee to wind from ${deg(wl.windFromDeg)}`, shareText(wl.fractionLee), `cross ${shareText(wl.fractionCross)} \u00b7 windward ${shareText(wl.fractionWindward)}`),
-    // Finer terrain only: the section runs through blocks that hold nodes filled from the 30 m model.
-    d.gapFill?.crossesFilled && row('Filled terrain', `${fmtNum(d.gapFill.filledKm, 2)} km of ${fmtNum(d.gapFill.totalKm, 2)} km`,
-      `of the line is in blocks where up to ${sharePct(d.gapFill.maxShare)} of the terrain is filled from the 30 m model. Filled terrain is beside the line: slope, fall and runout figures for this section may include steps at filled patches that are not on the mountain`),
+    row('Sampled along', LINE_WORDS[d.line] ?? LINE_WORDS.straight),
+    fillRow,
     blind.length > 0 && row('Not visible to this layer', blind.join(', ')));
 }
 
@@ -311,11 +343,12 @@ function drawProfile() {
   s.profileWidth = width;
   s.profileDirty = false;
   const narrow = width < 560;
-  const listed = listedProfile(s.poly);
+  // With terrain: the waypoints on the profiled stretches. Without: every listed altitude by chord distance.
+  const listed = s.profile ? listedOnProfile(s.profile) : (s.terrain ? [] : listedProfile(s.poly));
   const samples = s.profile?.samples ?? [];
   const g = profileGeometry({ samples, listed, width, elevH: narrow ? 150 : 190, slopeH: narrow ? 64 : 80, padL: narrow ? 44 : 54 });
   const marks = samples.length
-    ? sectionMarks(samples, s.poly, s.route.sections)
+    ? sectionMarks(samples, s.profile.polyline, s.route.sections.filter((sec) => sectionPath(s.placement, sec))).map((mk) => ({ ...mk, number: s.route.sections.findIndex((sec) => sec.id === mk.id) + 1 }))
     : s.route.sections.map((sec, i) => {
       const a = listed.find((p) => p.id === sec.from), b = listed.find((p) => p.id === sec.to);
       return { id: sec.id, name: sec.name, number: i + 1, startKm: a && b ? Math.min(a.distKm, b.distKm) : null, endKm: a && b ? Math.max(a.distKm, b.distKm) : null };
@@ -325,7 +358,7 @@ function drawProfile() {
   const root = svg('svg', {
     class: 'hz-profile__svg', viewBox: `0 0 ${width} ${g.height}`, width, height: g.height, role: 'img',
     'aria-label': samples.length
-      ? `Elevation and ground slope along the ${fmtNum(g.totalKm, 1)} km straight route line, with ${marks.length} sections marked. DEM elevation is drawn with its allowance band; listed waypoint altitudes are marked for comparison.`
+      ? `Elevation and ground slope along ${fmtNum(s.profile.totalDistKm, 1)} km of ${s.core.routes.sampledLineText(s.placement)}${s.profile.stretches.length > 1 ? `, in ${s.profile.stretches.length} separate stretches with a break between them` : ''}, with ${marks.length} sections marked. DEM elevation is drawn with its allowance band; listed waypoint altitudes are marked for comparison.`
       : `Listed waypoint altitudes along the ${fmtNum(g.totalKm, 1)} km route line, with ${marks.length} sections marked. No terrain profile is available for this peak.`,
   });
 
@@ -338,6 +371,12 @@ function drawProfile() {
     if (xb - xa >= 14 || sel) {
       root.append(svg('text', { x: (xa + xb) / 2, y: g.padT - 5, 'text-anchor': 'middle', class: ['hz-pf__text', 'hz-pf__secnum', sel && 'is-selected'] }, sel ? `\u25b8${m.number}` : String(m.number)));
     }
+  }
+  // A break between two stretches: the ground between them is not profiled.
+  for (const km of s.profile?.breaksKm ?? []) {
+    root.append(
+      svg('line', { x1: g.x(km), x2: g.x(km), y1: g.padT, y2: bottom, class: 'hz-pf__break' }),
+      svg('text', { x: g.x(km), y: g.padT + 12, 'text-anchor': 'middle', class: 'hz-pf__text hz-pf__breaktext' }, 'gap'));
   }
   for (const v of g.elevTicks) {
     root.append(
@@ -394,7 +433,7 @@ function buildProfilePanel() {
     el('li', {}, el('span', { class: 'hz-key hz-key--sec', 'aria-hidden': 'true' }, '1'), 'Section numbers match the table'));
   return el('section', { class: 'panel hz-panel', 'aria-labelledby': 'hz-profile-h' },
     el('div', { class: 'hz-panel__head' },
-      el('div', {}, label(terrain ? `Profile along the straight route line \u00b7 ${core.terrain.terrainWording(terrain).terrainShort}` : 'Listed altitudes along the route line'),
+      el('div', {}, label(terrain ? `${profileHead()} \u00b7 ${core.terrain.terrainWording(terrain).terrainShort}` : 'Listed altitudes along the route line'),
         el('h2', { id: 'hz-profile-h' }, terrain ? 'Elevation and slope profile' : 'Altitude profile from route data only')),
       !terrain && chip('No terrain profile')),
     s.dom.profileFacts,
@@ -402,7 +441,14 @@ function buildProfilePanel() {
     legend,
     terrain
       ? limitsDetails('Limits of the terrain profile', [...core.terrain.flagsFor(terrain), ...core.terrain.FLAGS, ...terrain.credits.map((c) => `${c.label}: ${c.text}.`)])
-      : el('p', { class: 'hz-fine' }, 'Points are the altitudes listed in the route data, joined by straight lines for reading only; the ground between them is not known here. Distances are chords between unverified waypoint positions.'));
+      : el('p', { class: 'hz-fine' }, 'Points are the altitudes listed in the route data, joined by straight lines for reading only; the ground between them is not known here. Distances are straight lines between the listed waypoint positions.'));
+}
+
+// The panel's label names what the profile runs along: the mapped line, straight lines, or both.
+function profileHead() {
+  const kinds = new Set(s.placement.legs.map((l) => l.kind));
+  return kinds.has('mapped') ? (kinds.has('chord') ? 'Profile along the mapped line and straight lines between waypoints' : 'Profile along the mapped route line')
+    : 'Profile along straight lines between waypoints, not the route';
 }
 
 function renderProfileFacts() {
@@ -414,17 +460,29 @@ function renderProfileFacts() {
   }
   if (!s.profile) { fill(node, 'Computing the profile\u2026'); return; }
   const p = s.profile, u = p.elevUncertainty, terrain = s.terrain;
+  if (!p.stretches.length) {
+    fill(node, el('strong', {}, 'No profile: '), `no two consecutive waypoints of this route are placed on the terrain, so there is nothing to profile. ${p.missing.join(' ')}`);
+    return;
+  }
+  const names = p.stretches.map((t) => `${shortName(t.fromName)} to ${shortName(t.toName)} (${fmtNum(t.lengthKm, 1)} km)`);
+  // Which part of the route the profile covers, and which it leaves out and why.
+  const cover = p.missing.length
+    ? [el('strong', {}, `The profile covers ${names.join(' and ')} only. `), el('span', { class: 'hz-profile__missing' }, `Missing: ${p.missing.join(' ')} `)]
+    : [];
   fill(node,
-    `${fmtNum(p.totalDistKm, 1)} km of straight legs sampled every ${fmtNum(p.stepKm * 1000)} m`,
+    ...cover,
+    `${fmtNum(p.totalDistKm, 1)} km of ${s.core.routes.sampledLineText(s.placement)}, sampled every ${fmtNum(p.stepKm * 1000)} m`,
     p.outOfBounds ? `, ${fmtNum(p.outOfBounds)} samples outside the terrain (gaps in the line)` : '',
     u ? `. Elevation allowance \u00b1${fmtNum(u.plusMinusM)} m (${u.basis}; not a confidence interval)` : '',
     // Finer terrain only: how much of the line lies in blocks filled from the 30 m model.
     p.gapFill?.crossesFilled
-      ? `. ${fmtNum(p.gapFill.filledKm, 2)} km of the line is in blocks that hold terrain filled from the 30 m model, where the finer data has gaps (the most filled block on the line is ${sharePct(p.gapFill.maxShare)} filled${p.gapFill.crossesNotable ? `; ${fmtNum(p.gapFill.notableKm, 2)} km is in blocks at or above ${Math.round(terrain.gapFill.notableShare * 100)}%` : ''}). Which nodes are filled is not recorded, so the allowance there is \u00b1${fmtNum(p.elevAllowanceMaxM)} m`
-      : (p.gapFill ? '. No part of the line is in a block that holds terrain filled from the 30 m model' : ''),
+      ? (p.gapFill.mode === 'mask'
+        ? `. ${fmtNum(p.gapFill.filledKm, 2)} km of the line is on terrain that is not measured 8 m data (filled from the 30 m model, or altered); the allowance there is \u00b1${fmtNum(p.elevAllowanceMaxM)} m. The other ${fmtNum(p.gapFill.measuredKm, 2)} km is measured`
+        : `. ${fmtNum(p.gapFill.filledKm, 2)} km of the line is in blocks that hold terrain filled from the 30 m model, where the finer data has gaps (the most filled block on the line is ${sharePct(p.gapFill.maxShare)} filled${p.gapFill.crossesNotable ? `; ${fmtNum(p.gapFill.notableKm, 2)} km is in blocks at or above ${Math.round(terrain.gapFill.notableShare * 100)}%` : ''}). The fill mask is not in use, so which nodes are filled is not known and the allowance there is \u00b1${fmtNum(p.elevAllowanceMaxM)} m`)
+      : (p.gapFill ? (p.gapFill.mode === 'mask' ? '. Every sample of the line is on measured 8 m data' : '. No part of the line is in a block that holds terrain filled from the 30 m model') : ''),
     // Ranges from core/terrain, never the single sums: the sums move with DEM noise and step size.
     p.ascentRangeM && p.descentRangeM
-      ? `. Ascent along these legs ${fmtRange(p.ascentRangeM.min, p.ascentRangeM.max, 'm')}, descent ${fmtRange(p.descentRangeM.min, p.descentRangeM.max, 'm')}: the spread the elevation allowance gives, indicative and not a confidence bound`
+      ? `. Ascent along what was sampled ${fmtRange(p.ascentRangeM.min, p.ascentRangeM.max, 'm')}, descent ${fmtRange(p.descentRangeM.min, p.descentRangeM.max, 'm')}: the spread the elevation allowance gives, indicative and not a confidence bound`
       : '. Ascent and descent along these legs cannot be given: no two neighbouring samples have terrain data',
     '. The climbed line can differ from these legs by hundreds of metres.');
 }
@@ -467,7 +525,9 @@ function buildLimitsRow() {
 
 function sectionMarkers() {
   return s.route.sections.map((sec, i) => {
-    const mid = sectionMidpoint(s.poly, sec);
+    // A section that runs to a waypoint that is not placed has no marker: there is no line to put it on.
+    const path = sectionPath(s.placement, sec);
+    const mid = path ? sectionMidpoint(path, sec) : null;
     if (!mid) return null;
     const ground = s.terrain ? s.terrain.elevationAt(mid.x, mid.y) : NaN;
     return {
@@ -486,11 +546,14 @@ function selectSection(id, { scroll = false } = {}) {
   // The row was rebuilt; keep keyboard focus on the same control.
   if (scroll) s.dom.rowButtons.get(id)?.focus({ preventScroll: true });
   s.view.setMarkers(sectionMarkers());
-  const pose = sectionPose(s.poly, sec);
+  const path = sectionPath(s.placement, sec);
+  const pose = path ? sectionPose(path, sec) : null;
   if (pose) s.view.setCamera(pose);
   s.profileDirty = true;
   drawProfile();
-  s.dom.status.textContent = `Terrain view moved to section ${idx + 1}, ${sec.name}.`;
+  s.dom.status.textContent = pose
+    ? `Terrain view moved to section ${idx + 1}, ${sec.name}.`
+    : `Section ${idx + 1}, ${sec.name}, is not shown on the terrain: it runs to a waypoint that is not placed on it.`;
   if (scroll && s.dom.map.getBoundingClientRect().bottom < 120) {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     s.dom.map.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
@@ -502,7 +565,8 @@ function onPick(hit) {
   if (hit.type === 'marker' && String(hit.id).startsWith('sec:')) { selectSection(String(hit.id).slice(4)); return; }
   if (hit.type === 'waypoint') {
     const w = s.poly.find((p) => p.id === hit.id);
-    inspect({ xKm: hit.xKm, yKm: hit.yKm, title: `At ${shortName(w?.name ?? hit.id)} (listed position, unverified)` });
+    const pw = s.placement.waypoints.find((p) => p.id === hit.id);
+    inspect({ xKm: hit.xKm, yKm: hit.yKm, title: `At ${shortName(w?.name ?? hit.id)} (${pw ? s.core.routes.waypointStatusText(pw) : 'listed position'})` });
   } else if (hit.type === 'terrain') {
     inspect({ xKm: hit.xKm, yKm: hit.yKm, title: `At ${fmtNum(hit.xKm, 2)} km east, ${fmtNum(hit.yKm, 2)} km north of the summit position` });
   }
@@ -519,6 +583,8 @@ export default {
     s = {
       core, route: st.route, peak: st.peak, terrain: st.terrain ?? null,
       poly: core.routes.routePolylineKm(st.route, st.peak),
+      // Which waypoints are placed on this terrain, and the line figures are measured on.
+      placement: core.routes.routePlacement(st.route, st.peak, st.terrain ?? null),
       enabled: { avalanche: true, runout: true, fall: false, lee: false },
       windFromDeg: DEFAULT_WIND_FROM_DEG,
       selectedId: null, inspected: null,
@@ -533,6 +599,8 @@ export default {
     s.root = el('section', { class: 'hz', 'aria-label': 'Hazard review' },
       el('div', { class: 'hz-top' }, s.dom.map, buildSidePanel()),
       s.dom.status,
+      el('section', { class: 'panel hz-panel hz-waypoints', 'aria-label': 'Waypoints on the terrain' },
+        waypointStatusList(s.placement, { statusLine: core.routes.waypointStatusLine, notes: core.routes.placementNotes(s.placement).slice(1) })),
       buildTablePanel(),
       buildProfilePanel(),
       buildLimitsRow());

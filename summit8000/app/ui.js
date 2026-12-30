@@ -300,6 +300,8 @@ export const CONTROLS_HELP = 'Drag to orbit, Shift-drag or right-drag to pan, sc
  * the highest local maximum of the peak's terrain file near the listed position. Where a peak
  * is on a finer file, demSummit is that file's figure and demSummit.glo30 keeps the 30 m
  * model's; the 30 m figure is used when the terrain in hand is the 30 m model (the fallback).
+ * demSummit.fill, where present, is a sentence saying the finer file's high point is filled
+ * terrain (30 m data), not measured 8 m data.
  * Null when the peak has none.
  */
 export function summitHeightNote(peak, terrain = null) {
@@ -310,5 +312,24 @@ export function summitHeightNote(peak, terrain = null) {
   const diff = Math.round(d.elevM - peak.elevationM);
   return `Summit height: listed ${m(peak.elevationM)} m; the terrain model\u2019s nearest high point reads ${m(d.elevM)} m`
     + `${isNum(d.offsetM) ? `, ${m(d.offsetM)} m from the listed position` : ''}`
-    + ` (${diff === 0 ? 'the same' : `${m(Math.abs(diff))} m ${diff < 0 ? 'lower' : 'higher'}`}). Labels and readouts keep the listed height.`;
+    + ` (${diff === 0 ? 'the same' : `${m(Math.abs(diff))} m ${diff < 0 ? 'lower' : 'higher'}`}).`
+    // A finer file whose high point is not measured data says so (demSummit.fill, from the file's fill mask).
+    + `${typeof d.fill === 'string' && d.fill ? ` ${d.fill}` : ''}`
+    + ' Labels and readouts keep the listed height.';
+}
+
+/**
+ * Every waypoint of the route with its listed altitude and how its position stands: verified,
+ * derived, unverified, or not placed on the terrain and why. placement is core/routes.js
+ * routePlacement(). Open when a waypoint is not placed, so the reason is on the page.
+ */
+export function waypointStatusList(placement, { statusLine, notes = [], title = 'Waypoints on the terrain' } = {}) {
+  const c = placement.counts;
+  const box = el('details', { class: 'wp-status', 'data-not-placed': String(c.notPlaced) });
+  if (c.notPlaced) box.open = true;
+  box.append(
+    el('summary', {}, `${title} \u00b7 ${c.total - c.notPlaced} of ${c.total} placed${c.notPlaced ? ` \u00b7 ${c.notPlaced} not placed` : ''}`),
+    el('ul', { class: 'wp-status__list' }, placement.waypoints.map((w) => el('li', { 'data-wp': w.id, 'data-state': w.placed ? w.mark : 'not-placed' }, statusLine(w)))),
+    notes.length ? el('ul', { class: 'wp-status__notes' }, notes.map((t) => el('li', {}, t))) : null);
+  return box;
 }

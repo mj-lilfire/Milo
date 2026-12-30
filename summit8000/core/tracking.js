@@ -7,7 +7,8 @@ import { toMs, formatLocal } from './plan.js';
 export const FLAGS = Object.freeze([
   'inReach/MapShare KML: the element and field names (TimeStamp/when, ExtendedData "Latitude", "Longitude", "Elevation", "Velocity", "Course", "Time UTC", "Event", "Text", "Valid GPS Fix", "In Emergency") and the value formats ("7906.00 m from MSL", "0.0 km/h", "0.00 ° True", "True"/"False", "11/16/2018 10:45:00 AM") have been checked against real Garmin MapShare KML exports from 2018, each holding one point (tests/tracking-realfeed.test.js). Not checked: a current device or firmware, a file holding a multi-point track, and live fetching, including any difference between regional Garmin servers. The format may have changed since 2018.',
   'Emergency flag: a published source (a user-maintained documentation page, unverified against Garmin\'s own documentation) says messages sent while a device is in SOS mode are left out of these feeds except for emergency response agencies. So a feed with no fix marked "In Emergency" must never be read as "no emergency": the feed cannot show that. parseInReachKml repeats this on every result (sosMessagesMayBeOmitted, emergencyNote).',
-  'The route polyline is straight chords between route waypoints; the real line on the ground is not in the data, so cross-track distance is distance to the chord, and many waypoint positions are positionVerified:false.',
+  'The route polyline is straight chords between route waypoints, except where the caller passes a placement (core/routes.js routePlacement): a leg that follows a mapped line is then snapped to that line, and a leg with a waypoint that is not placed on the terrain is left out. Cross-track distance is distance to the line used. A mapped line is community-mapped, not surveyed, and many waypoint positions are positionVerified:false.',
+  'A route with waypoints that are not placed has stretches with no line. A fix is never snapped across such a stretch: when the nearest line is the end of a drawn stretch next to a missing one and the fix lies beyond it, progressFor reports progressUnavailable (code "missing-stretch") with no section, no along-route distance and no off-route flag, because none of them can be measured there. With no drawable leg at all the code is "no-route-line". distanceAlongKm and routeLengthKm count the drawn legs only.',
   'Default tracking interval of 10 min is from a search-result extract (statistics_and_safety_practice.md section 5); the default stale threshold of 30 min (three missed intervals) is a convention chosen for this tool, not a sourced value.',
   'Default rolling window (30 min) and stationary thresholds (30 m/h vertical, 0.1 km/h along-route) are unsourced tool defaults.',
   'GPS noise is not measured: the allowances verticalNoiseM (15 m) and horizontalNoiseKm (0.015 km) per fix are unsourced tool defaults. A change smaller than twice the allowance cannot decide ascending/descending, so slow real movement is reported as stationary with stateBasis "within-noise-allowance" until a longer span shows it (next flag); minDetectableVerticalRateMph gives the floor for the rolling window alone.',
@@ -59,8 +60,11 @@ export function toLatLon(x, y, origin) {
  * waypoint (the peak summit for a main-summit route); pass { lat0, lon0 } from
  * peaks.json to match terrain files exactly.
  */
-export function routePolylineKm(route, origin = null) {
+export function routePolylineKm(route, origin = null, opts = {}) {
   const wps = route.waypoints;
+  // opts.placement: core/routes.js routePlacement for this route. Its frame is the peak's, so
+  // it is used only when the caller's origin is the peak (the same local frame).
+  const placement = opts.placement && opts.placement.waypoints?.length === wps.length ? opts.placement : null;
   const o = origin ?? (() => {
     const s = wps.find((w) => w.kind === 'summit') ?? wps[wps.length - 1];
     return { lat0: s.lat, lon0: s.lon };
@@ -72,7 +76,16 @@ export function routePolylineKm(route, origin = null) {
       positionVerified: w.positionVerified === true,
     };
   });
-  return { origin: { lat0: o.lat0, lon0: o.lon0 }, points, positionsVerified: points.every((p) => p.positionVerified) };
+  const out = { origin: { lat0: o.lat0, lon0: o.lon0 }, points, positionsVerified: points.every((p) => p.positionVerified) };
+  if (placement) {
+    points.forEach((p, i) => { p.placed = placement.waypoints[i].placed; });
+    // One entry per leg: the points to snap to, or null where a waypoint is not placed.
+    out.legPaths = placement.legs.map((l) => (l.path ? l.path.map((q) => ({ x: q.x, y: q.y })) : null));
+    out.legKinds = placement.legs.map((l) => l.kind);
+    out.gaps = placement.gaps.map((g) => ({ fromIndex: g.fromIndex, toIndex: g.toIndex, where: g.where, text: g.text }));
+    out.hasGaps = out.gaps.length > 0;
+  }
+  return out;
 }
 
 // ---------- parsing ----------
@@ -329,30 +342,67 @@ export function snapToRoute(fix, routePolyline, opts = {}) {
   if (!Array.isArray(pts) || pts.length < 2) throw new TypeError('route polyline needs at least two points');
   const p = fixToLocal(fix, origin);
 
+  const legPaths = Array.isArray(routePolyline) ? null : routePolyline?.legPaths ?? null;
   let best = null;
   let along = 0;
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i];
     const b = pts[i + 1];
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const len2 = dx * dx + dy * dy;
-    const len = Math.sqrt(len2);
-    let t = len2 === 0 ? 0 : ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2;
-    t = Math.min(1, Math.max(0, t));
-    const sx = a.x + t * dx;
-    const sy = a.y + t * dy;
-    const d = Math.hypot(p.x - sx, p.y - sy);
-    if (best === null || d < best.crossTrackKm - TIE_EPS_KM) {
-      const lerp = (k) => (Number.isFinite(a[k]) && Number.isFinite(b[k]) ? a[k] + t * (b[k] - a[k]) : null);
-      best = {
-        segmentIndex: i, t, crossTrackKm: d,
-        horizontalCrossTrackKm: d, // same value; kept for callers written against the earlier 3D version
-        distanceAlongKm: along + t * len,
-        point: { x: sx, y: sy, altM: lerp('altM'), altMinM: lerp('altMinM'), altMaxM: lerp('altMaxM') },
-      };
+    // A leg with a waypoint that is not placed has no line: nothing is snapped to it.
+    const path = legPaths ? legPaths[i] : [a, b];
+    if (!path) continue;
+    let legLen = 0;
+    for (let k = 1; k < path.length; k++) legLen += Math.hypot(path[k].x - path[k - 1].x, path[k].y - path[k - 1].y);
+    let before = 0;
+    for (let k = 0; k < path.length - 1; k++) {
+      const u = path[k];
+      const v = path[k + 1];
+      const dx = v.x - u.x;
+      const dy = v.y - u.y;
+      const len2 = dx * dx + dy * dy;
+      const len = Math.sqrt(len2);
+      let f = len2 === 0 ? 0 : ((p.x - u.x) * dx + (p.y - u.y) * dy) / len2;
+      f = Math.min(1, Math.max(0, f));
+      const sx = u.x + f * dx;
+      const sy = u.y + f * dy;
+      const d = Math.hypot(p.x - sx, p.y - sy);
+      if (best === null || d < best.crossTrackKm - TIE_EPS_KM) {
+        // t is the share of the leg's own length, so it means the same on a mapped leg as on a chord.
+        const t = legLen > 0 ? Math.min(1, (before + f * len) / legLen) : 0;
+        const lerp = (key) => (Number.isFinite(a[key]) && Number.isFinite(b[key]) ? a[key] + t * (b[key] - a[key]) : null);
+        best = {
+          segmentIndex: i, t, crossTrackKm: d,
+          horizontalCrossTrackKm: d, // same value; kept for callers written against the earlier 3D version
+          distanceAlongKm: along + before + f * len,
+          point: { x: sx, y: sy, altM: lerp('altM'), altMinM: lerp('altMinM'), altMaxM: lerp('altMaxM') },
+        };
+      }
+      before += len;
     }
-    along += len;
+    along += legLen;
+  }
+  const gaps = Array.isArray(routePolyline) ? [] : routePolyline?.gaps ?? [];
+  if (best === null) {
+    // No leg can be drawn: no two consecutive waypoints are placed on the terrain.
+    return {
+      segmentIndex: null, t: null, crossTrackKm: null, horizontalCrossTrackKm: null, distanceAlongKm: null,
+      point: { x: null, y: null, altM: null, altMinM: null, altMaxM: null },
+      routeLengthKm: 0, fractionOfRoute: null, distanceKind: 'horizontal', fixAltM: p.altM,
+      altitudeDeltaM: null, altitudeOutsideRangeM: null, atWaypointId: null, atWaypointIndex: null,
+      offRouteThresholdKm: null, offRoute: null,
+      unavailable: { code: 'no-route-line', text: 'no two consecutive waypoints of this route are placed on the terrain, so progress along it is unavailable' },
+    };
+  }
+  // Beyond the end of a drawn stretch, next to a missing one: the fix is on ground the line
+  // does not cover, and its distance to the drawn end says nothing about the route.
+  let unavailable = null;
+  const edgeTol = opts.missingStretchToleranceKm ?? 2 * DEFAULTS.horizontalNoiseKm;
+  if (gaps.length && best.crossTrackKm > edgeTol) {
+    const i = best.segmentIndex;
+    const atStart = best.t <= 1e-9, atEnd = best.t >= 1 - 1e-9;
+    const gap = atEnd ? gaps.find((g) => g.fromIndex === i + 2 || g.fromIndex === i + 1)
+      : atStart ? gaps.find((g) => g.toIndex === i - 1 || g.toIndex === i) : null;
+    if (gap) unavailable = { code: 'missing-stretch', where: gap.where, text: `the fix is on the stretch ${gap.where} where a waypoint is not placed on the terrain, so progress along the route is unavailable there` };
   }
 
   const tol = opts.onWaypointToleranceKm ?? DEFAULTS.onWaypointToleranceKm;
@@ -386,7 +436,8 @@ export function snapToRoute(fix, routePolyline, opts = {}) {
     atWaypointId,
     atWaypointIndex,
     offRouteThresholdKm: Number.isFinite(thr) ? thr : null,
-    offRoute: Number.isFinite(thr) ? best.crossTrackKm > thr : null,
+    offRoute: unavailable ? null : (Number.isFinite(thr) ? best.crossTrackKm > thr : null),
+    unavailable,
   };
 }
 
@@ -448,22 +499,25 @@ export function progressFor(fixes, route, opts = {}) {
       offRoute: null, fixCount: 0, ...ignoredCounts(ignored),
     };
   }
-  const poly = routePolylineKm(route, opts.origin ?? null);
+  const poly = routePolylineKm(route, opts.origin ?? null, { placement: opts.placement ?? null });
   const snapOpts = { offRouteThresholdKm: opts.offRouteThresholdKm, onWaypointToleranceKm: o.onWaypointToleranceKm };
   const last = timed[timed.length - 1];
   const snap = snapToRoute(last, poly, snapOpts);
+  // On a stretch with no placed line nothing along the route can be measured.
+  const lost = snap.unavailable ?? null;
 
   // Section containing the snapped segment (sections may span several waypoints).
   const idx = new Map(route.waypoints.map((w, i) => [w.id, i]));
   let section = null;
-  for (const s of route.sections ?? []) {
+  for (const s of lost ? [] : route.sections ?? []) {
     const a = idx.get(s.from);
     const b = idx.get(s.to);
     if (a === undefined || b === undefined || snap.segmentIndex < a || snap.segmentIndex >= b) continue;
     let lenBefore = 0;
     let lenSection = 0;
     for (let i = a; i < b; i++) {
-      const l = Math.hypot(poly.points[i + 1].x - poly.points[i].x, poly.points[i + 1].y - poly.points[i].y);
+      // A leg without a line adds no length: the fraction then covers the drawn legs only.
+      const l = poly.legPaths && !poly.legPaths[i] ? 0 : Math.hypot(poly.points[i + 1].x - poly.points[i].x, poly.points[i + 1].y - poly.points[i].y);
       if (i < snap.segmentIndex) lenBefore += l;
       else if (i === snap.segmentIndex) lenBefore += l * snap.t;
       lenSection += l;
@@ -501,8 +555,9 @@ export function progressFor(fixes, route, opts = {}) {
   let alongRouteKmh = null;
   let alongDecides = false;
   let alongMoved = false;
-  if (win.length >= 2 && spanH > 0) {
-    const deltaKm = snap.distanceAlongKm - snapToRoute(first, poly, snapOpts).distanceAlongKm;
+  const firstSnap = win.length >= 2 && spanH > 0 && !lost ? snapToRoute(first, poly, snapOpts) : null;
+  if (firstSnap && !firstSnap.unavailable) {
+    const deltaKm = snap.distanceAlongKm - firstSnap.distanceAlongKm;
     alongRouteKmh = deltaKm / spanH;
     alongMoved = Math.abs(deltaKm) > 2 * o.horizontalNoiseKm;
     alongDecides = spanH >= minSpanH && alongMoved && Math.abs(alongRouteKmh) > o.stationaryAlongKmh;
@@ -563,11 +618,16 @@ export function progressFor(fixes, route, opts = {}) {
     lastFixTime: new Date(last.ms).toISOString(),
     position: { lat: last.lat ?? null, lon: last.lon ?? null, ...toLocalKmSafe(last, poly.origin) },
     section,
-    atWaypointId: snap.atWaypointId,
-    altitudeM: Number.isFinite(last.elevM) ? last.elevM : snap.point.altM,
-    altitudeSource: Number.isFinite(last.elevM) ? 'fix' : 'route-interpolated',
-    altitudeDeltaM: snap.altitudeDeltaM,
-    altitudeOutsideRangeM: snap.altitudeOutsideRangeM,
+    atWaypointId: lost ? null : snap.atWaypointId,
+    altitudeM: Number.isFinite(last.elevM) ? last.elevM : (lost ? null : snap.point.altM),
+    altitudeSource: Number.isFinite(last.elevM) ? 'fix' : (lost ? null : 'route-interpolated'),
+    altitudeDeltaM: lost ? null : snap.altitudeDeltaM,
+    altitudeOutsideRangeM: lost ? null : snap.altitudeOutsideRangeM,
+    // Set when the fix is on a stretch with no placed route line: { code, text }.
+    progressUnavailable: lost,
+    routeHasGaps: poly.hasGaps === true,
+    // What the leg under the fix is measured along: 'mapped' or 'chord' (a straight line). Null without a placement.
+    lineKind: lost ? null : poly.legKinds?.[snap.segmentIndex] ?? null,
     verticalRateMph,
     verticalRateUncertaintyMph,
     verticalRateRangeMph: verticalRateMph === null ? null
@@ -579,10 +639,10 @@ export function progressFor(fixes, route, opts = {}) {
     longSpan,
     noiseAllowance: { verticalM: o.verticalNoiseM, horizontalKm: o.horizontalNoiseKm, verified: false },
     window: { minutes: o.windowMinutes, fixCount: win.length, spanMinutes: spanH * 60, longMinutes: o.longWindowMinutes },
-    distanceAlongKm: snap.distanceAlongKm,
+    distanceAlongKm: lost ? null : snap.distanceAlongKm,
     routeLengthKm: snap.routeLengthKm,
-    crossTrackKm: snap.crossTrackKm,
-    offRoute: snap.offRoute,
+    crossTrackKm: lost ? null : snap.crossTrackKm,
+    offRoute: lost ? null : snap.offRoute,
     timeSinceLastFixMinutes: sinceMin,
     staleAfterMinutes: o.staleAfterMinutes,
     stale: sinceMin === null || clockSkew ? null : sinceMin > o.staleAfterMinutes,

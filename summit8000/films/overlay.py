@@ -296,15 +296,35 @@ class Overlay:
         else: sky = np.asarray(Image.fromarray((sky_matte(c, self.ter, W // S, H // S) * 255).astype("uint8")).resize((W, H), Image.BILINEAR), np.float32) / 255
         clear = np.clip(a * 1.6 - .6 * v, 0, 1)                      # haze clears from the top down
         al = m * sky * clear * (1 - .45 * v ** 3); top, foot = (np.array(q, np.float32) for q in LIGHT[k.get("light", "sunset")])
-        rgb = top + (foot - top) * (v ** 1.7)[..., None] * np.ones((H, W, 1), np.float32); hid = m * (1 - sky)
+        rgb = top + (foot - top) * (v ** 1.7)[..., None] * np.ones((H, W, 1), np.float32)
+        sun = self.cam.get("sun")
+        if sun:                                                   # slightly warmer and brighter toward the sun, slightly cooler away from it
+            q = math.radians(sun[min(i, len(sun) - 1)]["azimuth"]); side = float(np.dot([math.sin(q), math.cos(q), 0], c.rt)); u = (np.linspace(-1, 1, W, dtype=np.float32) * side)[None, :, None]
+            rgb = np.clip(rgb * (1 + u * np.array([.035, .005, -.05], np.float32)), 0, 255)
+        hid = m * (1 - sky)
         self.title_hidden = float(hid.sum() / m.sum())
         im.alpha_composite(Image.fromarray(np.dstack([rgb, al * 255]).astype("uint8"), "RGBA"))
+
+    def find_quiet(self, plates, which):
+        """For captions with "y": "auto": the darkest, calmest strip in the lower part of the safe area, judged over the whole time the caption is up"""
+        self.quiet = {}
+        for k in self.plan.get("captions", []):
+            if k.get("y") != "auto": continue
+            js = [j for j, i in enumerate(which) if k["start"] <= i / self.fps <= k["end"]]
+            if not js: continue
+            x0, y0, x1, y1 = safe_box(self.W, self.H); w, h = 240, int(round(240 * self.H / self.W)); half = .17 if self.W > self.H else .30; best = None
+            g = np.mean([np.asarray(Image.open(plates[j]).convert("L").resize((w, h), Image.BILINEAR), np.float32) for j in js[::max(1, len(js) // 5)]], axis=0) / 255; b = g[:, int(w * (.5 - half)):int(w * (.5 + half))]; t = max(2, int(.045 * min(self.W, self.H) / self.H * h))
+            lo = .60 if self.W > self.H else .47
+            for y in range(int(max(lo * h, y0 / self.H * h)) + t, int(y1 / self.H * h)):
+                q = b[y - t:y + 1]; score = q.mean() + 1.2 * q.std() + .5 * np.percentile(q, 90)
+                if best is None or score < best[0]: best = (score, y)
+            if best: self.quiet[id(k)] = (best[1] - .15 * t) / h
 
     def _caption(self, im, k, a, S):
         """kinds: height (number + unit), note (one honest line), credit (small, several lines)"""
         d = ImageDraw.Draw(im); x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; mid = self.W * S / 2; A = int(255 * a); u = self.u * S
-        kind = k.get("kind", "note"); size = ({"height": 46, "note": 36, "credit": 25} if self.H > self.W else {"height": 46, "note": 28, "credit": 22})[kind] * u; lines = k["text"].split("\n")
-        y = k["y"] * self.H * S if "y" in k else y1 - size * .4 - (len(lines) - 1) * size * 1.4
+        kind = k.get("kind", "note"); size = ({"height": 32, "note": 36, "credit": 25} if self.H > self.W else {"height": 28, "note": 28, "credit": 22})[kind] * u; lines = k["text"].split("\n")
+        y = k["y"] * self.H * S if isinstance(k.get("y"), (int, float)) else self.quiet[id(k)] * self.H * S if id(k) in getattr(self, "quiet", {}) else y1 - size * .4 - (len(lines) - 1) * size * 1.4
         f = font(size, 700 if kind == "height" else 500, 125 if kind == "height" else 100); tr = .10 if kind == "height" else .02
         while max(sum(d.textlength(c, font=f) for c in l) + tr * f.size * len(l) for l in lines) > x1 - x0: f = font(f.size - 1, 500, 100)
         w = max(sum(d.textlength(c, font=f) for c in l) + tr * f.size * (len(l) - 1) for l in lines); p = .55 * f.size
@@ -350,6 +370,7 @@ def main():
     which = [int(round((z.plate_start + j / fps) * cam["fps"])) for j in range(len(plates))] if plates else list(range(N))
     if plates and which[-1] > N: sys.exit(f"the plates run to camera frame {which[-1]} but the camera has {N}: check --plate-fps and --plate-start")
     if plates and fps == cam["fps"] and not z.plate_start and len(plates) != N: print(f"note: {len(plates)} plates for {N} camera frames; matched from the first frame")
+    if plates: o.find_quiet(plates, which)
     a, b = map(int, z.frames.split(":")) if z.frames else (0, len(which))
     for j in range(a, min(b, len(which))):
         im = o.frame(min(which[j], N - 1))

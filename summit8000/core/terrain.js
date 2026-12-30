@@ -15,7 +15,7 @@ export const FLAGS = [
   'profileAlong ascentRangeM/descentRangeM widen the sums by the elevation allowance. min is the least climb (or drop) of any line that stays within the allowance of every sample. max adds twice the allowance for each sustained climb (or drop) that survives the allowance, at least once: it assumes the DEM error changes slowly along the line, which is a modelling choice, not a measured property. Neither end is a confidence bound.',
   'Elevations are DEM estimates. On steep ground and sharp summits a 30 m radar surface model reads low, by 100 m or more in places (terrain_data_ue5.md: GLO-30 is a surface model with slope-dependent error). terrain.elevUncertainty and elevRangeAt carry the allowance; it comes from one unverified summit comparison per terrain file, not from a validated error model and not from a measured accuracy.',
   'lineOfSight is geometric only (terrain surface plus Earth curvature, no refraction, no diffraction); it is not a radio coverage prediction.',
-  'Gap-fill blocks: where a terrain file carries gapFilledShareGrid, the share is per block of the grid (about 750 m on the Everest file), not per point. A point in a block with a share above zero may or may not sit on filled nodes. Because the file does not record which nodes are filled, every block with a share above zero is treated as filled terrain: it is marked, and heights in it carry the fill model\u2019s allowance.',
+  'Filled terrain on a finer file: where the file carries a per-node fill mask, a height, profile sample, sight-line sample or hazard cell counts as measured only when every grid node it is worked out from is measured data; otherwise it is marked as filled terrain and carries the fill model\u2019s allowance. Where the mask is missing or does not fit the grid, the older block rule is used and the page says so: every block of the gap map (about 750 m) that holds any filled node is treated as filled.',
 ];
 
 const KM_PER_DEG_LON = 111.32; // project coordinate convention
@@ -30,12 +30,30 @@ const DEFAULT_ELEV_UNCERTAINTY_M = 150;
 // tools/build_terrain.py uses for demError.demMaxMinusTrueM.
 const SUMMIT_SEARCH_KM = 1.5;
 
-// A block of the gap map counts as filled terrain when ANY of its nodes come from the fill
-// model (share above zero): it is marked in the views and takes the fill model's elevation
-// allowance. The file gives a share per block, not a mask per node, so a point in such a block
-// cannot be shown to sit on the finer data; filled patches meet the finer data at steps of tens
-// to hundreds of metres, and one in six filled nodes lies in a block under 5%.
+// Block rule (used only when a finer file has no usable per-node fill mask): a block of the gap
+// map counts as filled terrain when ANY of its nodes come from the fill model (share above
+// zero). It is marked in the views and takes the fill model's elevation allowance.
 export const isFilledShare = (share) => share > 0;
+
+// Per-node fill mask (generator 2.0, <id>.fill.bin: one byte a node, row 0 north). Only 0 is
+// measured data; every other value, known or not, is treated as filled or altered.
+export const FILL_CODES = Object.freeze({
+  0: { key: 'measured', label: 'measured 8 m data' },
+  1: { key: 'fill', label: 'filled from the 30 m model, not shifted' },
+  2: { key: 'rejected', label: 'an 8 m reading rejected as a blunder and replaced by the 30 m model' },
+  3: { key: 'despiked', label: 'a needle tower removed and replaced by the surrounding surface' },
+  4: { key: 'feathered', label: 'filled from the 30 m model and shifted to meet the measured data at the edge of the gap' },
+});
+// A join between measured and filled terrain is treated as a step that is not on the mountain
+// when its height step differs from the mean of the steps one node further out on each side by
+// more than this many grid spacings (2: about 31 m on a 15.6 m grid). A design choice of this
+// tool, not a figure from the files. Measured on the generator 2.0 files: at this size joins are
+// about as rough as the inside of the filled patches (1 to 5% of pairs on most tiles, 14%
+// against 8% on Everest) and far rougher than measured terrain (under 0.1%).
+export const JOIN_STEP_SPACINGS = 2;
+
+// Which code names a point that rests on several: the least trustworthy first.
+const FILL_CODE_ORDER = [2, 3, 1, 4];
 
 // Share at or above which a block is described as heavily filled. Descriptive only: it adds a
 // figure to the wording and decides nothing. A display threshold chosen for this tool.
@@ -69,12 +87,26 @@ function elevUncertaintyFrom(meta, computed = null) {
     };
   }
   if (computed) {
+    // The one-point rule, then a floor: where the file records how far its single vertical
+    // constant varies between squares of the tile (verticalOffsetBySquare.spreadM), the
+    // allowance is not allowed below that spread. Neither is a measured accuracy.
+    const onePointM = Math.ceil(Math.max(Math.abs(computed.atOriginM), Math.abs(computed.maxM)));
+    const spread = meta.verticalOffsetBySquare?.spreadM;
+    const spreadFloorM = Number.isFinite(spread) && spread > 0 ? Math.ceil(spread) : null;
+    const raised = spreadFloorM !== null && spreadFloorM > onePointM;
     return {
-      plusMinusM: Math.ceil(Math.max(Math.abs(computed.atOriginM), Math.abs(computed.maxM))),
+      plusMinusM: raised ? spreadFloorM : onePointM,
       demMinusTrueAtSummitM: computed.atOriginM,
       demMaxMinusTrueM: computed.maxM,
+      onePointM,
+      spreadM: Number.isFinite(spread) ? spread : null,
+      spreadFloorM,
+      raisedToSpread: raised,
+      // True when the summit position or the high point near it is not measured data, so the
+      // one-point check compared the listed height with filled terrain.
+      summitCheckOnFill: computed.onFill ?? null,
       rule: 'grid',
-      basis: 'largest DEM-minus-listed difference at the summit, computed from this grid by the same rule as the 30 m files (summit check, one point); not a measured accuracy',
+      basis: `largest DEM-minus-listed difference at the summit, computed from this grid by the same rule as the 30 m files (summit check, one point)${raised ? `, raised to the ${spread} m spread of the vertical shift between squares of the tile` : ''}; not a measured accuracy`,
       verified: false,
       note: ALLOWANCE_NOTE,
     };
@@ -150,6 +182,9 @@ export function toPoint(p) {
  *   demError, to compute the allowance from the grid by the same rule.
  * opts.gapFillMeta: the terrain JSON of the model the gaps were filled from (its demError gives
  *   the allowance used in gap-filled blocks).
+ * opts.fillMask: the per-node fill mask the file names (meta.fillMask): ArrayBuffer or Uint8Array,
+ *   cols * rows bytes, row 0 north. Missing or of the wrong size: the block rule is used
+ *   instead and terrain.gapFill.maskNote says why (opts.fillMaskProblem gives the loader's reason).
  * opts.elevUncertainty: taken as it is (coarsenTerrain passes its parent's).
  * opts.gapOverallShare: the filled share of the grid this one was made from (coarsenTerrain).
  */
@@ -204,11 +239,68 @@ export function createTerrain(meta, arrayBuffer, opts = {}) {
     return { elevM: best / elevScale, xKm: p.x, yKm: p.y, offsetM: Math.hypot(p.x, p.y) * 1000 };
   }
 
+  // ---- per-node fill mask (finer files, generator 2.0)
+  let mask = null, maskProblem = null;
+  if (meta.fillMask) {
+    const src = opts.fillMask;
+    const bytes = src instanceof ArrayBuffer ? new Uint8Array(src) : (ArrayBuffer.isView(src) ? new Uint8Array(src.buffer, src.byteOffset, src.byteLength) : null);
+    if (bytes && bytes.length === cols * rows) mask = bytes;
+    else if (bytes) maskProblem = `it holds ${bytes.length.toLocaleString('en-GB')} bytes where the grid has ${(cols * rows).toLocaleString('en-GB')} nodes`;
+    else maskProblem = opts.fillMaskProblem ?? 'it was not supplied';
+  }
+
+  // True when every node the height at the point is interpolated from is measured (mask 0).
+  // A point exactly on a node rests on that node alone; on a grid line, on its two nodes.
+  function maskCodesAt(xKm, yKm) {
+    const gc = (xKm - x0Km) / cellXKm, gr = (y1Km - yKm) / cellYKm;
+    const c0 = Math.min(Math.floor(gc), cols - 2), r0 = Math.min(Math.floor(gr), rows - 2);
+    const fc = gc - c0, fr = gr - r0;
+    const out = [];
+    for (let dr = 0; dr <= 1; dr++) {
+      if ((dr === 0 ? 1 - fr : fr) <= 0) continue;
+      for (let dc = 0; dc <= 1; dc++) {
+        if ((dc === 0 ? 1 - fc : fc) <= 0) continue;
+        out.push(mask[(r0 + dr) * cols + c0 + dc]);
+      }
+    }
+    return out;
+  }
+
+  // Joins between measured and filled terrain whose height step slope does not explain.
+  // A join is a pair of neighbouring nodes (along a row or a column), one measured and one not.
+  // Its step is compared with the mean of the two steps one node further out on either side,
+  // along the same line; when it differs from that by more than JOIN_STEP_SPACINGS grid spacings
+  // both nodes are flagged. Mask only (null without it); made once.
+  let joinCache = null;
+  function joinSteps() {
+    if (!mask) return null;
+    if (joinCache) return joinCache;
+    const flagged = new Uint8Array(cols * rows);
+    const limit = JOIN_STEP_SPACINGS * spacingM * elevScale; // stored units
+    let pairs = 0, flaggedPairs = 0;
+    const test = (i, j, before, after) => {
+      let sum = 0, k = 0;
+      if (before >= 0) { sum += data[i] - data[before]; k++; }
+      if (after >= 0) { sum += data[after] - data[j]; k++; }
+      if (k && Math.abs(data[j] - data[i] - sum / k) > limit) { flagged[i] = 1; flagged[j] = 1; flaggedPairs++; }
+    };
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c, here = mask[i] === 0;
+        if (c + 1 < cols && here !== (mask[i + 1] === 0)) { pairs++; test(i, i + 1, c > 0 ? i - 1 : -1, c + 2 < cols ? i + 2 : -1); }
+        if (r + 1 < rows && here !== (mask[i + cols] === 0)) { pairs++; test(i, i + cols, r > 0 ? i - cols : -1, r + 2 < rows ? i + 2 * cols : -1); }
+      }
+    }
+    joinCache = { flagged, pairs, flaggedPairs, thresholdM: JOIN_STEP_SPACINGS * spacingM };
+    return joinCache;
+  }
+
   let computed = null;
   const trueM = opts.trueSummitElevM;
   if (!opts.elevUncertainty && !meta.demError && Number.isFinite(trueM) && inBounds(0, 0)) {
     const top = highestNear(SUMMIT_SEARCH_KM);
     computed = { atOriginM: elevationAt(0, 0) - trueM, maxM: (top ? top.elevM : elevationAt(0, 0)) - trueM, listedM: trueM };
+    if (mask) computed.onFill = maskCodesAt(0, 0).some((v) => v !== 0) || Boolean(top && maskCodesAt(top.xKm, top.yKm).some((v) => v !== 0));
   }
   const elevUncertainty = opts.elevUncertainty ?? elevUncertaintyFrom(meta, computed);
 
@@ -231,13 +323,33 @@ export function createTerrain(meta, arrayBuffer, opts = {}) {
     blockOfCol = table(cols); blockOfRow = table(rows);
     const fillU = opts.gapFillMeta ? elevUncertaintyFrom(opts.gapFillMeta) : null;
     const flat = g.values.flat();
+    // What the mask holds, counted here and not taken from the file's own tally.
+    let nodeCounts = null, filledNodes = null;
+    if (mask) {
+      const k = new Array(256).fill(0);
+      for (let i = 0; i < mask.length; i++) k[mask[i]]++;
+      nodeCounts = {};
+      k.forEach((v, code) => { if (v) nodeCounts[code] = v; });
+      filledNodes = mask.length - k[0];
+    }
+    const sf = meta.seamFeather, st = sf?.stepAcrossSeamM;
     gapFill = {
+      // 'mask': filled terrain is known node by node. 'blocks': only per block of the gap map.
+      mode: mask ? 'mask' : 'blocks',
+      // Why the block rule is in use on a file that names a mask; null otherwise.
+      maskNote: !mask && meta.fillMask
+        ? `The per-node fill mask for this terrain file could not be used (${maskProblem}), so filled terrain is marked by the older block rule: every block of about ${Math.round((x1Km - x0Km) / g.size * 1000)} m that holds any filled node is treated as filled, and lines of sight are weighed against the 30 m model\u2019s allowance throughout.${opts.fillMaskProblem ? ' The mask is asked for again the next time this peak is opened.' : ''}`
+        : null,
+      nodeCounts,
+      measuredShare: mask ? (mask.length - filledNodes) / mask.length : null,
+      // The join between filled and measured terrain, as the file describes it.
+      seam: sf && st && Number.isFinite(st.max) ? { widthM: Number.isFinite(sf.widthM) ? sf.widthM : null, maxM: st.max, p99M: Number.isFinite(st.p99) ? st.p99 : null, medianM: Number.isFinite(st.median) ? st.median : null, method: fixText(sf.method) } : null,
       size: g.size,
       blockKm: (x1Km - x0Km) / g.size,
       // A grid made from another (coarsenTerrain) keeps its parent's share: the count in the
       // file is of the parent's nodes, not of this grid's.
       overallShare: Number.isFinite(opts.gapOverallShare) || opts.gapOverallShare === null ? opts.gapOverallShare
-        : (Number.isFinite(meta.gapFilledCells) ? meta.gapFilledCells / (cols * rows)
+        : (mask ? filledNodes / mask.length : Number.isFinite(meta.gapFilledCells) ? meta.gapFilledCells / (cols * rows)
           : (Number.isFinite(meta.hmaCoverageFraction) ? 1 - meta.hmaCoverageFraction : null)),
       maxShare: Math.max(...flat),
       // Blocks with any filled node: these are marked and take the fill allowance.
@@ -245,8 +357,8 @@ export function createTerrain(meta, arrayBuffer, opts = {}) {
       notableShare: GAP_SHARE_NOTABLE,
       notableBlocks: flat.filter((v) => v >= GAP_SHARE_NOTABLE).length,
       fillSource: 'Copernicus GLO-30',
-      // Allowance used in every block with a share above zero: the fill model's own figure, or
-      // the unsourced default when its file was not supplied.
+      // Allowance used on filled terrain: the fill model's own figure for this peak, or the
+      // unsourced default when its file was not supplied. Never below the grid's own figure.
       fillAllowanceM: Math.max(elevUncertainty.plusMinusM, fillU ? fillU.plusMinusM : DEFAULT_ELEV_UNCERTAINTY_M),
       fillAllowanceBasis: fillU && fillU.rule === 'file'
         ? 'summit check recorded in the 30 m terrain file the gaps were filled from'
@@ -280,10 +392,52 @@ export function createTerrain(meta, arrayBuffer, opts = {}) {
     return best;
   }
 
-  // Allowance at a point: the terrain's own, or the fill model's wherever a block at or beside
-  // the point holds any filled node (the file does not say which nodes those are).
+  // Is the height at the point filled or altered terrain? With the mask: any node the height is
+  // interpolated from is not measured. Without it (block rule): a block at or beside the point
+  // holds any filled node. false on a file with no gap filling, null outside the terrain.
+  function filledAt(xKm, yKm) {
+    if (!inBounds(xKm, yKm)) return null;
+    if (!gapFill) return false;
+    if (!mask) return isFilledShare(gapShareNear(xKm, yKm));
+    const codes = maskCodesAt(xKm, yKm);
+    for (let i = 0; i < codes.length; i++) if (codes[i] !== 0) return true;
+    return false;
+  }
+
+  // What the point rests on, for a readout: { filled, code, label }. code is the mask value that
+  // names it (the least trustworthy of the nodes used), null under the block rule. null where
+  // the file has no gap filling or the point is outside the terrain.
+  function fillStateAt(xKm, yKm) {
+    if (!gapFill || !inBounds(xKm, yKm)) return null;
+    if (!mask) {
+      const filled = isFilledShare(gapShareNear(xKm, yKm));
+      return { filled, code: null, label: filled ? 'in or beside a block that holds terrain filled from the 30 m model' : 'in a block with no filled terrain' };
+    }
+    const codes = maskCodesAt(xKm, yKm);
+    if (codes.every((v) => v === 0)) return { filled: false, code: 0, label: FILL_CODES[0].label };
+    const code = FILL_CODE_ORDER.find((k) => codes.includes(k)) ?? codes.find((v) => v !== 0);
+    return { filled: true, code, label: FILL_CODES[code]?.label ?? 'not measured data (a mask value this tool does not know)' };
+  }
+
+  // Nodes within reachKm of the point (a square of nodes, clipped to the grid), how many of
+  // them are not measured (filled), and how many sit on a join whose step slope does not explain
+  // (stepNodes, see joinSteps). Mask only: null under the block rule or on a file without filling.
+  function fillCountIn(xKm, yKm, reachKm) {
+    if (!mask || !inBounds(xKm, yKm)) return null;
+    const c0 = Math.max(0, Math.ceil((xKm - reachKm - x0Km) / cellXKm - 1e-9)), c1 = Math.min(cols - 1, Math.floor((xKm + reachKm - x0Km) / cellXKm + 1e-9));
+    const r0 = Math.max(0, Math.ceil((y1Km - yKm - reachKm) / cellYKm - 1e-9)), r1 = Math.min(rows - 1, Math.floor((y1Km - yKm + reachKm) / cellYKm + 1e-9));
+    const flagged = joinSteps().flagged;
+    let filled = 0, stepNodes = 0;
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { if (mask[r * cols + c] !== 0) filled++; if (flagged[r * cols + c]) stepNodes++; }
+    const nodes = Math.max(0, r1 - r0 + 1) * Math.max(0, c1 - c0 + 1);
+    // A reach smaller than the grid can hold no node: the nodes the height rests on count then.
+    if (nodes === 0) { const own = maskCodesAt(xKm, yKm); return { nodes: own.length, filled: own.filter((v) => v !== 0).length, stepNodes: 0 }; }
+    return { nodes, filled, stepNodes };
+  }
+
+  // Allowance at a point: the terrain's own on measured terrain, the fill model's on filled terrain.
   function elevAllowanceAt(xKm, yKm) {
-    return gapFill && isFilledShare(gapShareNear(xKm, yKm)) ? gapFill.fillAllowanceM : elevUncertainty.plusMinusM;
+    return filledAt(xKm, yKm) ? gapFill.fillAllowanceM : elevUncertainty.plusMinusM;
   }
 
   // elevM with the allowance applied; null outside the terrain.
@@ -294,8 +448,15 @@ export function createTerrain(meta, arrayBuffer, opts = {}) {
     return { min: e - pm, max: e + pm };
   }
 
+  const bySq = meta.verticalOffsetBySquare;
   const verticalShift = Number.isFinite(meta.verticalOffsetAppliedM)
-    ? { appliedM: meta.verticalOffsetAppliedM, method: fixText(meta.verticalOffsetMethod), datum: fixText(meta.verticalDatum) }
+    ? {
+      appliedM: meta.verticalOffsetAppliedM, method: fixText(meta.verticalOffsetMethod), datum: fixText(meta.verticalDatum),
+      // The same constant measured square by square: a check the file carries, not a correction.
+      spreadM: Number.isFinite(bySq?.spreadM) ? bySq.spreadM : null,
+      squareKm: Number.isFinite(bySq?.squareKm) ? bySq.squareKm : null,
+      warning: fixText(bySq?.warning),
+    }
     : null;
 
   // Central difference over one cell each side, one-sided at the edges. Returns dz/dx and
@@ -343,10 +504,13 @@ export function createTerrain(meta, arrayBuffer, opts = {}) {
     meta, cols, rows, x0Km, x1Km, y0Km, y1Km, cellXKm, cellYKm, elevScale, data,
     elevUncertainty,
     spacingM, nominalM, ...src, gapFill, verticalShift,
+    // The per-node fill mask in use (Uint8Array, row 0 north), or null.
+    fillMask: mask,
+    coverageFraction: Number.isFinite(meta.hmaCoverageFraction) ? meta.hmaCoverageFraction : null,
     // Set by coarsenTerrain on the grid it makes: the factor and the grid it was made from.
     coarsenedFrom: opts.coarsenedFrom ?? null,
     gapFillMeta: opts.gapFillMeta ?? null,
-    inBounds, kmToGrid, gridToKm, elevationAtGrid, elevationAt, elevRangeAt, elevAllowanceAt, gapShareAt, gapShareNear, gradientAt,
+    inBounds, kmToGrid, gridToKm, elevationAtGrid, elevationAt, elevRangeAt, elevAllowanceAt, gapShareAt, gapShareNear, filledAt, fillStateAt, fillCountIn, joinSteps, gradientAt,
     slopeDegAt, aspectDegAt, normalAt, latLonToKm, highestNear,
   };
 }
@@ -392,7 +556,27 @@ export function coarsenTerrain(terrain, factor) {
       out[j * mc + i] = Math.round(sum / w);
     }
   }
+  // The mask of the coarse grid: a coarse node is measured only when every node it was
+  // averaged from is measured; otherwise it takes the largest code among them.
+  let coarseMask = null;
+  if (terrain.fillMask) {
+    const fm = terrain.fillMask;
+    coarseMask = new Uint8Array(mc * mr);
+    for (let j = 0; j < mr; j++) {
+      for (let i = 0; i < mc; i++) {
+        let worst = 0;
+        for (let rr = Math.max(0, j * factor - factor + 1); rr <= Math.min(rows - 1, j * factor + factor - 1); rr++) {
+          for (let cc = Math.max(0, i * factor - factor + 1); cc <= Math.min(cols - 1, i * factor + factor - 1); cc++) {
+            const v = fm[rr * cols + cc];
+            if (v > worst) worst = v;
+          }
+        }
+        coarseMask[j * mc + i] = worst;
+      }
+    }
+  }
   return createTerrain({ ...terrain.meta, cols: mc, rows: mr, elevScale: terrain.elevScale }, out, {
+    ...(coarseMask ? { fillMask: coarseMask } : {}),
     elevUncertainty: terrain.elevUncertainty,
     gapFillMeta: terrain.gapFillMeta,
     ...(terrain.gapFill ? { gapOverallShare: terrain.gapFill.overallShare } : {}),
@@ -429,25 +613,39 @@ export function normalTextureSize(nodes, cap = NORMAL_TEX_MAX) {
 }
 
 /**
- * How a polyline (one or more points) sits on the gap-fill map: the largest block share met,
- * how much of the line lies in or beside blocks that hold any filled node (filledKm,
- * crossesFilled: these take the fill allowance and are marked), and how much lies in heavily
- * filled blocks (notableKm, crossesNotable: descriptive). Sampled every sixteenth of a block.
- * All zero for a file with no gap map.
+ * How a polyline (one or more points) sits on filled terrain.
+ *   With the per-node mask (mode 'mask'): the line is read every half grid cell, and a stretch
+ *   counts as filled when any node the height there is interpolated from is not measured.
+ *   filledKm / measuredKm are lengths of the line; byCodeKm splits filledKm by what the fill is.
+ *   Without it (mode 'blocks'): a stretch counts as filled when a block of the gap map at or
+ *   beside it holds any filled node; sampled every sixteenth of a block.
+ * maxShare, notableKm and crossesNotable describe the blocks crossed and decide nothing.
+ * All zero, mode null, for a file with no gap filling.
  */
-export function gapShareAlong(terrain, polylineKm) {
+export function fillAlong(terrain, polylineKm) {
   const pts = polylineKm.map(toPoint);
-  const out = { maxShare: 0, filledKm: 0, notableKm: 0, totalKm: 0, crossesFilled: false, crossesNotable: false };
+  const out = { mode: terrain?.gapFill?.mode ?? null, maxShare: 0, filledKm: 0, measuredKm: 0, notableKm: 0, totalKm: 0, crossesFilled: false, crossesNotable: false, allMeasured: null, byCodeKm: null };
   for (let i = 1; i < pts.length; i++) out.totalKm += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
   if (!terrain?.gapFill || pts.length === 0) return out;
-  const stepKm = terrain.gapFill.blockKm / 16;
+  const byMask = terrain.gapFill.mode === 'mask' && typeof terrain.fillStateAt === 'function';
+  const stepKm = byMask ? Math.min(terrain.cellXKm, terrain.cellYKm) / 2 : terrain.gapFill.blockKm / 16;
   const near = (x, y) => (terrain.gapShareNear ? terrain.gapShareNear(x, y) : terrain.gapShareAt(x, y));
+  if (byMask) out.byCodeKm = {};
+  let seen = 0;
   const visit = (x, y, lenKm) => {
     const s = near(x, y);
     if (!Number.isFinite(s)) return;
+    seen++;
     if (s > out.maxShare) out.maxShare = s;
-    if (isFilledShare(s)) { out.filledKm += lenKm; out.crossesFilled = true; }
     if (s >= GAP_SHARE_NOTABLE) out.notableKm += lenKm;
+    if (byMask) {
+      const st = terrain.fillStateAt(x, y);
+      if (st?.filled) {
+        out.filledKm += lenKm; out.crossesFilled = true;
+        const key = FILL_CODES[st.code]?.key ?? 'other';
+        out.byCodeKm[key] = (out.byCodeKm[key] ?? 0) + lenKm;
+      } else out.measuredKm += lenKm;
+    } else if (isFilledShare(s)) { out.filledKm += lenKm; out.crossesFilled = true; } else out.measuredKm += lenKm;
   };
   // Leg ends are read as well as the stretches between them, so a short line is not missed.
   for (const p of pts) visit(p.x, p.y, 0);
@@ -461,58 +659,101 @@ export function gapShareAlong(terrain, polylineKm) {
     }
   }
   out.crossesNotable = out.notableKm > 0 || out.maxShare >= GAP_SHARE_NOTABLE;
+  out.allMeasured = seen > 0 && !out.crossesFilled;
   return out;
 }
+
+/** The older name of fillAlong, kept for callers written against the block rule. */
+export const gapShareAlong = fillAlong;
 
 // Whole per cent from 10% up; one decimal below, where a whole number would hide the figure.
 const pct = (share) => (share >= 0.1 || share === 0 ? `${Math.round(share * 100)}%` : `${(share * 100).toFixed(1)}%`);
 const m1 = (v) => (Math.round(v * 10) / 10).toLocaleString('en-GB');
+const km2 = (v) => (v < 0.005 && v > 0 ? 'under 0.01' : v.toFixed(2));
 
 // Checks recorded against a named terrain file (id and source kind). Measured 2026-12-30 on
-// terrain/hma/everest.* against terrain/everest.*; tests/terrain-hma.test.js repeats the
-// measurement, so the sentence cannot drift from the data.
+// terrain/hma/everest.* (generator 2.0) against terrain/everest.*; tests/terrain-hma.test.js
+// repeats the measurement, so the sentence cannot drift from the data.
 const RECORDED_CHECKS = {
-  'everest|hma8m-glo30-fill': 'Check against the 30 m model, away from the summit: in blocks with no filled nodes the two models differ by more than 19 m at about 1% of nodes on ground under 10 degrees, 4% between 10 and 40 degrees and 30% over 40 degrees (slope from the 30 m model). This does not show which model is wrong there; it shows that \u00b119 m is not a supported bound away from the summit, on steep ground least of all.',
+  'everest|hma8m-glo30-fill': 'Check against the 30 m model, away from the summit: on measured terrain at least 100 m from any filled node the two models differ by more than 19 m at about 2% of nodes on ground under 10 degrees, 7% between 10 and 40 degrees and 39% over 40 degrees (slope from the 30 m model). This does not show which model is wrong there; it shows that \u00b119 m is not a supported bound away from the summit, on steep ground least of all.',
 };
 
-// What a filled patch does to the figures around it. The sizes are from the Everest trial file:
-// the patch 430 m south-east of the summit sits 77 m below the finer data beside it, and steps
-// over 200 m between neighbouring nodes were measured in review (tests/terrain-hma.test.js).
-export const SEAM_NOTE = 'A filled patch can meet the finer data at a step of tens of metres, in places over 200 m, between neighbouring nodes. Such a step is not on the mountain; it reads as a cliff or a pit, and slope, fall, runout and line-of-sight figures beside it can come from it.';
+// What a filled patch can do to the figures around it, when the file says nothing more exact.
+export const SEAM_NOTE = 'Where filled terrain meets the finer data there can be a step between neighbouring nodes that is not on the mountain; it reads as a cliff or a pit, and slope, fall, runout and line-of-sight figures beside it can come from it.';
 
 /**
- * "Up to 3.5% of the terrain nodes here are filled from the 30 m model ..." for any share above
- * zero (finer terrain files only); null when no node of the block is filled.
+ * The join between filled and measured terrain in the words of the file's own figures
+ * (seamFeather.stepAcrossSeamM); SEAM_NOTE where the file gives none.
+ */
+export function seamNote(terrain) {
+  const sm = terrain?.gapFill?.seam;
+  if (!sm) return SEAM_NOTE;
+  return `Where filled terrain meets measured data, the file records the height difference between neighbouring nodes as ${m1(sm.medianM ?? NaN)} m in the middle of the range (median), ${m1(sm.p99M ?? NaN)} m at the 99th percentile and ${m1(sm.maxM)} m at most; these figures include the real slope over one ${m1(terrain.spacingM)} m step.`
+    + `${sm.widthM ? ` The fill is shifted to meet the measured data at the edge of each gap and the shift fades out ${Math.round(sm.widthM)} m into the gap, so most joins have no artificial step, but the largest ones are not explained by slope alone.` : ''}`
+    + ' A step that is not on the mountain reads as a cliff or a pit.';
+}
+
+/**
+ * Block rule only: "Up to 3.5% of the terrain nodes here are filled from the 30 m model ..." for
+ * any share above zero; null when no node of the block is filled or the terrain has no gap map.
  */
 export function gapNote(terrain, share, what = 'here') {
   if (!terrain?.gapFill || !isFilledShare(share)) return null;
   return `Up to ${pct(share)} of the terrain nodes ${what} are filled from the 30 m model (${terrain.gapFill.fillSource}), `
-    + `where the finer data has gaps. The file does not record which nodes, so heights there carry the 30 m model\u2019s \u00b1${terrain.gapFill.fillAllowanceM} m allowance. ${SEAM_NOTE}`;
+    + `where the finer data has gaps. The fill mask is not in use, so which nodes are filled is not known and heights there carry the 30 m model\u2019s \u00b1${terrain.gapFill.fillAllowanceM} m allowance. ${seamNote(terrain)}`;
+}
+
+const CODE_WORDS = { fill: 'filled from the 30 m model, not shifted', feathered: 'filled from the 30 m model and shifted to meet the measured data', rejected: 'rejected 8 m readings replaced by the 30 m model', despiked: 'needle towers removed', other: 'not measured data' };
+
+/**
+ * One sentence for a line (a profile, a route section, a sight line) from its fillAlong result:
+ * how much of it is filled terrain and what allowance that carries. null when none of it is.
+ */
+export function lineFillNote(terrain, g) {
+  if (!terrain?.gapFill || !g?.crossesFilled) return null;
+  if (g.mode !== 'mask') return gapNote(terrain, g.maxShare, 'in the most filled block this line crosses');
+  const parts = Object.entries(g.byCodeKm ?? {}).filter(([, v]) => v > 0).map(([k, v]) => `${km2(v)} km ${CODE_WORDS[k] ?? CODE_WORDS.other}`);
+  return `${km2(g.filledKm)} km of this ${km2(g.totalKm)} km line is on terrain that is not measured 8 m data${parts.length ? ` (${parts.join('; ')})` : ''}. `
+    + `Heights there carry the 30 m model\u2019s \u00b1${terrain.gapFill.fillAllowanceM} m allowance. ${seamNote(terrain)}`;
 }
 
 /**
  * The allowance a line-of-sight result is weighed against, and why.
- *   heightsM: the terrain's own allowance (what a single height is shown with).
+ *   heightsM: the terrain's own allowance (what a single measured height is shown with).
  *   settleM:  a blockage or clearance smaller than this is reported as not settled.
- * On a 30 m file the two are the same. On a finer file whose allowance was computed from its
- * own grid at one point (rule 'grid'), a result is only called settled against the fill
- * model's larger allowance: one summit comparison, on data shifted by a constant, is not
- * enough to turn "not settled" into "blocked" or "not blocked". A cautious default for the
- * trial, to be revisited when the finer grid has an independent check.
+ *   applied:  'own' (a 30 m file), 'measured' or 'fill'.
+ * On a 30 m file the two figures are the same. On a finer file with a per-node fill mask a
+ * result is settled against the grid's own allowance only when every sample on the line is
+ * measured terrain (los.gapFill.allMeasured); any filled or altered sample, or no line given,
+ * and it is weighed against the 30 m model's larger allowance. Without the mask every line on
+ * a finer file is weighed against the larger figure.
  */
 export function losAllowance(terrain, los = null) {
   const heightsM = terrain?.elevUncertainty?.plusMinusM ?? 0;
   const gf = terrain?.gapFill ?? null;
   const onePoint = terrain?.elevUncertainty?.rule === 'grid';
   const wide = gf ? gf.fillAllowanceM : DEFAULT_ELEV_UNCERTAINTY_M;
-  const crossesFilled = Boolean(los?.gapFill?.crossesFilled);
-  if (!onePoint && !crossesFilled) return { heightsM, settleM: heightsM, widened: false, crossesFilled: false, note: null };
+  const lg = los?.gapFill ?? null;
+  const crossesFilled = Boolean(lg?.crossesFilled);
+  if (!onePoint && !crossesFilled) return { heightsM, settleM: heightsM, widened: false, crossesFilled: false, applied: 'own', note: null };
+  const byMask = gf?.mode === 'mask';
+  if (byMask && lg && lg.allMeasured === true) {
+    return {
+      heightsM, settleM: heightsM, widened: false, crossesFilled: false, applied: 'measured',
+      note: `weighed against \u00b1${heightsM} m, the finer grid\u2019s allowance for measured terrain: every sample on this line is measured 8 m data. That figure comes from one summit comparison and is not a measured accuracy`,
+    };
+  }
   const settleM = Math.max(heightsM, wide);
   const parts = [];
-  if (onePoint) parts.push(`the finer grid\u2019s \u00b1${heightsM} m comes from one summit comparison and is not a measured accuracy`);
-  if (crossesFilled) parts.push(`the line crosses blocks that hold terrain filled from the 30 m model (most filled block ${pct(los.gapFill.maxShare)})`);
+  if (byMask) {
+    if (crossesFilled) parts.push(`${km2(lg.filledKm)} km of this line is on terrain that is filled from the 30 m model or altered, not measured 8 m data`);
+    else parts.push('a line is weighed against the finer grid\u2019s own figure only when every sample on it is measured 8 m data');
+  } else {
+    if (onePoint) parts.push(`the finer grid\u2019s \u00b1${heightsM} m comes from one summit comparison and is not a measured accuracy${gf?.maskNote ? ', and the fill mask is not in use, so it is not known which parts of the line are measured' : ''}`);
+    if (crossesFilled) parts.push(`the line crosses blocks that hold terrain filled from the 30 m model (most filled block ${pct(lg.maxShare)})`);
+  }
   return {
-    heightsM, settleM, widened: settleM > heightsM, crossesFilled,
+    heightsM, settleM, widened: settleM > heightsM, crossesFilled, applied: 'fill',
     note: `weighed against \u00b1${settleM} m, the 30 m model\u2019s allowance: ${parts.join(', and ')}`,
   };
 }
@@ -526,11 +767,13 @@ export function terrainWording(terrain) {
   const fine = terrain.sourceKind === 'hma8m' || terrain.sourceKind === 'hma8m-glo30-fill';
   const pm = terrain.elevUncertainty.plusMinusM;
   const gf = terrain.gapFill;
+  const byMask = gf?.mode === 'mask';
+  const where = byMask ? 'on terrain filled from the 30 m model or altered' : `in every block of about ${gf ? Math.round(gf.blockKm * 1000) : 0} m that holds nodes filled from the 30 m model`;
   const allowance = gf
-    ? `\u00b1${pm} m allowance from one summit comparison, not a measured accuracy; \u00b1${gf.fillAllowanceM} m in every block of about ${Math.round(gf.blockKm * 1000)} m that holds nodes filled from the 30 m model`
+    ? `\u00b1${pm} m ${byMask ? 'on measured terrain, ' : 'allowance '}from one summit comparison, not a measured accuracy; \u00b1${gf.fillAllowanceM} m ${where}`
     : `\u00b1${pm} m allowance`;
   const allowanceShort = fine
-    ? `\u00b1${pm} m from one summit check, not a measured accuracy${gf ? `; \u00b1${gf.fillAllowanceM} m in blocks with filled gaps` : ''}`
+    ? `\u00b1${pm} m ${byMask ? 'on measured terrain, ' : ''}from one summit check, not a measured accuracy${gf ? `; \u00b1${gf.fillAllowanceM} m ${byMask ? 'on filled terrain' : 'in blocks with filled gaps'}` : ''}`
     : `\u00b1${pm} m allowance`;
   const sourceShort = { glo30: 'Copernicus GLO-30', hma8m: 'NASA High Mountain Asia 8 m data', 'hma8m-glo30-fill': 'NASA High Mountain Asia 8 m data' }[terrain.sourceKind] ?? null;
   return {
@@ -551,7 +794,8 @@ export function terrainWording(terrain) {
 
 /**
  * Notes about one terrain file, read from its metadata: spacing, source, the single-constant
- * vertical shift, gap filling and the allowance. The general notes are in FLAGS.
+ * vertical shift and its spread, gap filling, the join, and the allowance. The general notes
+ * are in FLAGS.
  */
 export function flagsFor(terrain) {
   const w = terrainWording(terrain);
@@ -559,23 +803,42 @@ export function flagsFor(terrain) {
   const out = [];
   out.push(`Source DEM: ${terrain.sourceLabel}. Grid spacing ${m1(terrain.spacingM)} m. Slopes are averages over ${w.slopeBaseline} and understate short steep steps.`);
   if (terrain.sourceKind === 'hma8m' || terrain.sourceKind === 'hma8m-glo30-fill') {
-    out.push(`The ${w.grid} grid is the 8 m data averaged down, not 8 m detail. Other peaks in this tool are on the 30 m model, so slopes, ascent sums and lines of sight on this peak are not directly comparable with theirs.`);
+    out.push(`The ${w.grid} grid is the 8 m data averaged down, not 8 m detail. Some peaks in this tool are on the 30 m model, so slopes, ascent sums and lines of sight on this peak are not directly comparable with theirs.`);
   }
   if (terrain.verticalShift) {
-    out.push(`Vertical reference: every height from the finer data was shifted by one constant, ${terrain.verticalShift.appliedM >= 0 ? '+' : ''}${terrain.verticalShift.appliedM} m, to sit on the 30 m model\u2019s reference${terrain.verticalShift.method ? ` (${terrain.verticalShift.method})` : ''}. One constant for the whole area, not a geoid model; the shift itself has an error that was not measured.`);
+    const vs = terrain.verticalShift;
+    out.push(`Vertical reference: every height from the finer data was shifted by one constant, ${vs.appliedM >= 0 ? '+' : ''}${vs.appliedM} m, to sit on the 30 m model\u2019s reference${vs.method ? ` (${vs.method})` : ''}. One constant for the whole area, not a geoid model; the shift itself has an error that was not measured.`);
+    if (vs.spreadM !== null) {
+      out.push(`Vertical shift, checked square by square: measured separately in each ${vs.squareKm ? `${m1(vs.squareKm)} km ` : ''}square of this tile, the same shift differs by ${m1(vs.spreadM)} m between the lowest and the highest square.${vs.warning ? ` Warning carried by the file: ${vs.warning}.` : ''} Only the single constant was applied, so heights in some parts of the tile sit too high or too low by an amount of this order. The allowance on measured terrain is never set below this spread.`);
+    }
   }
   if (terrain.gapFill) {
     const gf = terrain.gapFill;
-    out.push(`Gap filling: ${gf.overallShare === null ? 'some' : pct(gf.overallShare)} of the grid nodes come from the 30 m model (${gf.fillSource}) where the finer data has gaps or was rejected, mostly on steep walls. The share is known per block of about ${Math.round(gf.blockKm * 1000)} m, not per node: ${gf.filledBlocks} of ${gf.size * gf.size} blocks hold filled nodes (${gf.notableBlocks} of them at or above ${Math.round(gf.notableShare * 100)}%, the most filled is ${pct(gf.maxShare)}). Because the file does not record which nodes are filled, every one of those blocks is marked as filled terrain and heights in it carry the 30 m allowance of \u00b1${gf.fillAllowanceM} m (${gf.fillAllowanceBasis}). ${SEAM_NOTE} The shares in the file are rounded to 0.1%, so a block shown as unfilled can still hold a single filled node.`);
+    if (gf.mode === 'mask') {
+      const k = gf.nodeCounts ?? {};
+      const total = Object.values(k).reduce((a, b) => a + b, 0) || 1;
+      // A share too small to show as a percentage is given as a count of nodes.
+      const part = (code, words) => (k[code] ? (k[code] / total < 0.0005 ? `${k[code].toLocaleString('en-GB')} nodes ${words}` : `${pct(k[code] / total)} ${words}`) : null);
+      const parts = [part(4, 'filled from the 30 m model and shifted to meet the measured data'), part(1, 'filled from the 30 m model without a shift'),
+        k[2] ? `${k[2].toLocaleString('en-GB')} nodes where a rejected 8 m reading was replaced by the 30 m model` : null,
+        k[3] ? `${k[3].toLocaleString('en-GB')} nodes where a needle tower was removed` : null].filter(Boolean);
+      out.push(`Gap filling: ${pct(gf.overallShare ?? 0)} of the grid nodes are not measured 8 m data${parts.length ? ` (${parts.join('; ')})` : ''}, mostly on steep walls and where the 8 m data has no coverage. The file records this node by node. A height, a profile sample, a sight-line sample or a hazard cell is treated as measured only when every node it is worked out from is measured; otherwise it is marked as filled terrain and carries the 30 m allowance of \u00b1${gf.fillAllowanceM} m (${gf.fillAllowanceBasis}). ${seamNote(terrain)}`);
+    } else {
+      if (gf.maskNote) out.push(gf.maskNote);
+      out.push(`Gap filling: ${gf.overallShare === null ? 'some' : pct(gf.overallShare)} of the grid nodes come from the 30 m model (${gf.fillSource}) where the finer data has gaps or was rejected, mostly on steep walls. The share is known per block of about ${Math.round(gf.blockKm * 1000)} m: ${gf.filledBlocks} of ${gf.size * gf.size} blocks hold filled nodes (${gf.notableBlocks} of them at or above ${Math.round(gf.notableShare * 100)}%, the most filled is ${pct(gf.maxShare)}). Every one of those blocks is marked as filled terrain and heights in it carry the 30 m allowance of \u00b1${gf.fillAllowanceM} m (${gf.fillAllowanceBasis}). ${seamNote(terrain)}`);
+    }
   }
+  if (typeof terrain.meta?.blunderRejection === 'string') out.push(`How 8 m readings were rejected, in the generator\u2019s words: ${fixText(terrain.meta.blunderRejection)}`);
   const check = RECORDED_CHECKS[`${terrain.meta?.id}|${terrain.sourceKind}`];
-  if (check && terrain.elevUncertainty.rule === 'grid') out.push(check);
+  if (check && terrain.elevUncertainty.rule === 'grid' && terrain.gapFill?.mode === 'mask' && !terrain.coarsenedFrom) out.push(check);
   if (terrain.elevUncertainty.rule === 'grid') {
     const la = losAllowance(terrain);
-    out.push(`Lines of sight: a result is called blocked or not blocked only when it clears \u00b1${la.settleM} m${la.widened ? ', the 30 m model\u2019s allowance, not the finer grid\u2019s \u00b1' + la.heightsM + ' m' : ''}. One summit comparison is not enough to settle a sight line elsewhere on the grid.`);
+    out.push(terrain.gapFill?.mode === 'mask'
+      ? `Lines of sight: a result is called blocked or not blocked against \u00b1${la.heightsM} m only when every sample on the line is measured 8 m data. If any sample is filled or altered terrain it is weighed against \u00b1${la.settleM} m, the 30 m model\u2019s allowance. The result says which was used. The \u00b1${la.heightsM} m rests on one summit comparison; it is not a measured accuracy anywhere else on the grid.`
+      : `Lines of sight: a result is called blocked or not blocked only when it clears \u00b1${la.settleM} m${la.widened ? ', the 30 m model\u2019s allowance, not the finer grid\u2019s \u00b1' + la.heightsM + ' m' : ''}. One summit comparison is not enough to settle a sight line elsewhere on the grid.`);
   }
   if (u.rule === 'grid') {
-    out.push(`Elevation allowance \u00b1${u.plusMinusM} m: the listed summit height against this grid at the summit position (${m1(u.demMinusTrueAtSummitM)} m) and at the highest node within 1.5 km (${m1(u.demMaxMinusTrueM)} m), the same one-point rule as the 30 m files. It is not a measured accuracy of the grid: one point, on data that was shifted by a constant. Errors elsewhere, on steep ground above all, can be larger${terrain.gapFill ? '; filled nodes are the 30 m model\u2019s heights, which read low on steep ground and sharp summits, by 100 m or more in places' : ''}.`);
+    out.push(`Elevation allowance \u00b1${u.plusMinusM} m on measured terrain: the listed summit height against this grid at the summit position (${m1(u.demMinusTrueAtSummitM)} m) and at the highest node within 1.5 km (${m1(u.demMaxMinusTrueM)} m), the same one-point rule as the 30 m files${u.raisedToSpread ? `, which gives \u00b1${u.onePointM} m; raised to \u00b1${u.plusMinusM} m because the vertical shift differs by ${m1(u.spreadM)} m between squares of the tile` : ''}.${u.summitCheckOnFill ? ' On this peak the summit position or the high point beside it is filled terrain, so this check rests on the 30 m model\u2019s surface (shifted to meet the measured data), not on measured 8 m data alone.' : ''} It is not a measured accuracy of the grid: one point, on data that was shifted by a constant. Errors elsewhere, on steep ground above all, can be larger${terrain.gapFill ? '; filled nodes are the 30 m model\u2019s heights, which read low on steep ground and sharp summits, by 100 m or more in places' : ''}.`);
   } else if (u.rule === 'file') {
     out.push(`Elevation allowance \u00b1${u.plusMinusM} m: ${u.basis}. Not a measured accuracy. On steep ground and sharp summits the 30 m model reads low, by 100 m or more in places.`);
   } else {
@@ -625,6 +888,8 @@ export function profileAlong(terrain, polylineKm, stepKm = Math.min(terrain.cell
     if (ok && pm > elevPmMax) elevPmMax = pm;
     samples.push({
       distKm: dist, x, y,
+      // Finer files only: true where the height rests on any node that is not measured data.
+      ...(terrain.gapFill && terrain.filledAt ? { filled: ok ? terrain.filledAt(x, y) : null } : {}),
       elevM: ok ? e : null,
       elevRangeM: ok ? { min: e - pm, max: e + pm } : null,
       terrainSlopeDeg: ok ? terrain.slopeDegAt(x, y) : null,
@@ -669,8 +934,8 @@ export function profileAlong(terrain, polylineKm, stepKm = Math.min(terrain.cell
     i = j + 1;
   }
   const words = terrain.elevUncertainty && Number.isFinite(terrain.nominalM) ? terrainWording(terrain) : null;
-  const gap = terrain.gapFill ? gapShareAlong(terrain, pts) : null;
-  const allowanceText = elevPmMax > elevPm ? `+/- ${elevPm} m elevation allowance (+/- ${elevPmMax} m in blocks that hold gap-filled nodes)` : `+/- ${elevPm} m elevation allowance`;
+  const gap = terrain.gapFill ? fillAlong(terrain, pts) : null;
+  const allowanceText = elevPmMax > elevPm ? `+/- ${elevPm} m elevation allowance (+/- ${elevPmMax} m ${terrain.gapFill?.mode === 'mask' ? 'on filled or altered terrain' : 'in blocks that hold gap-filled nodes'})` : `+/- ${elevPm} m elevation allowance`;
   return {
     samples,
     totalDistKm: dist,
@@ -684,8 +949,8 @@ export function profileAlong(terrain, polylineKm, stepKm = Math.min(terrain.cell
     outOfBounds,
     stepKm,
     elevUncertainty: terrain.elevUncertainty ?? null,
-    // Where the line crosses blocks that hold nodes filled from the 30 m model (finer files only; else null).
-    gapFill: gap ? { ...gap, note: gapNote(terrain, gap.maxShare, 'in the most filled block this line crosses') } : null,
+    // How much of the line is filled terrain (finer files only; else null).
+    gapFill: gap ? { ...gap, note: lineFillNote(terrain, gap) } : null,
     uncertainty: `Estimate from about ${words ? words.terrainShort : '30 m terrain'} along straight polyline legs. Ascent and descent sums change with stepKm and with DEM noise, and gaps where samples fall outside the terrain are skipped. Treat totals as indicative. ${words?.fine ? `Sample elevations are DEM values with an allowance that is not a measured accuracy${gap ? '; where they are filled from the 30 m model they can be 100 m or more low on steep ground' : ''}` : 'Sample elevations are DEM values that can be 100 m or more low on steep ground'}; see elevRangeM and elevUncertainty.`,
   };
 }
@@ -698,8 +963,9 @@ export function lineOfSight(terrain, a, b, opts = {}) {
   const hB = opts.heightBM ?? B.heightM ?? 1.7;
   const stepKm = opts.stepKm ?? Math.min(terrain.cellXKm, terrain.cellYKm) / 2;
   const basis = `geometric, about ${Number.isFinite(terrain.nominalM) ? terrain.nominalM : 30} m terrain surface, no refraction or diffraction`;
-  const gap = terrain.gapFill ? gapShareAlong(terrain, [A, B]) : null;
-  const gapFill = gap ? { ...gap, note: gapNote(terrain, gap.maxShare, 'in the most filled block this line crosses') } : null;
+  const byMask = terrain.gapFill?.mode === 'mask' && typeof terrain.filledAt === 'function';
+  const gap = terrain.gapFill ? fillAlong(terrain, [A, B]) : null;
+  let gapFill = gap ? { ...gap, note: lineFillNote(terrain, gap) } : null;
   const zA = terrain.elevationAt(A.x, A.y), zB = terrain.elevationAt(B.x, B.y);
   if (!Number.isFinite(zA) || !Number.isFinite(zB)) {
     return { visible: null, reason: 'endpoint outside terrain', blockedAt: null, minClearanceM: null, distKm: null, basis, ...(gapFill ? { gapFill } : {}) };
@@ -708,11 +974,14 @@ export function lineOfSight(terrain, a, b, opts = {}) {
   const eyeA = zA + hA, eyeB = zB + hB;
   const n = Math.max(1, Math.ceil(distKm / stepKm));
   let minClearanceM = Infinity, blockedAt = null, unknown = false;
+  // With the mask: every sample of this line, both ends included, is looked up node by node.
+  let filledSamples = byMask ? (terrain.filledAt(A.x, A.y) ? 1 : 0) + (terrain.filledAt(B.x, B.y) ? 1 : 0) : 0;
   for (let k = 1; k < n; k++) {
     const t = k / n;
     const x = A.x + (B.x - A.x) * t, y = A.y + (B.y - A.y) * t;
     const ground = terrain.elevationAt(x, y);
     if (!Number.isFinite(ground)) { unknown = true; continue; }
+    if (byMask && terrain.filledAt(x, y)) filledSamples++;
     const d1 = distKm * t, d2 = distKm - d1;
     const bulgeM = (d1 * d2) / (2 * EARTH_RADIUS_KM) * 1000;
     const rayM = eyeA + (eyeB - eyeA) * t;
@@ -723,12 +992,24 @@ export function lineOfSight(terrain, a, b, opts = {}) {
     }
   }
   if (minClearanceM === Infinity) minClearanceM = null;
+  if (byMask) {
+    // The line counts as all measured only when its own samples and the half-cell reading of
+    // fillAlong both found no filled node; either one finding some marks the line.
+    const any = filledSamples > 0 || gap.crossesFilled;
+    gapFill = { ...gapFill, samples: n + 1, filledSamples, crossesFilled: any, allMeasured: !any && !unknown };
+    if (any && !gap.crossesFilled) {
+      // Only this line's own samples met a filled node: its length is taken from their count.
+      gapFill.filledKm = filledSamples * distKm / n;
+      gapFill.measuredKm = Math.max(0, distKm - gapFill.filledKm);
+      gapFill.note = lineFillNote(terrain, gapFill);
+    }
+  }
   return {
     // blockedAt is the worst obstruction (lowest clearance), not necessarily the first one.
     visible: blockedAt ? false : (unknown ? null : true),
     reason: blockedAt ? 'terrain obstructs' : (unknown ? 'part of the path is outside the terrain' : null),
     blockedAt, minClearanceM, distKm, basis,
-    // Finer files only: how much of the path lies over blocks filled from the 30 m model.
+    // Finer files only: how much of the path is filled terrain, and whether all of it is measured.
     ...(gapFill ? { gapFill } : {}),
   };
 }

@@ -40,9 +40,13 @@ export const PANELS = Object.freeze(['left', 'right', 'bottom', 'top']);
 const REPLACEABLE = new Set(['route', 'markers', 'hazardCells', 'viewportRect']);
 
 export const LIMITS = Object.freeze({
-  polylinePoints: 10000, waypoints: 500, markers: 500, hazardCells: 30000, layers: 32,
+  polylinePoints: 10000, routeLines: 200, waypoints: 500, markers: 500, hazardCells: 30000, layers: 32,
   capabilities: 32, peers: 16, recentSeqs: 256,
 });
+
+export const WAYPOINT_POSITIONS = Object.freeze(['verified', 'derived', 'unverified']);
+export const WAYPOINT_PLACEMENTS = Object.freeze(['sourced', 'derived', 'unverified']);
+export const ROUTE_LINE_KINDS = Object.freeze(['mapped', 'derived']);
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 const TYPE_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/;
@@ -169,12 +173,47 @@ const PAYLOADS = {
       if (!isObj(w) || !isShort(w.id) || !isNum(w.altM)) return INVALID;
       const positionKm = xy(w.positionKm);
       if (positionKm === INVALID) return INVALID;
-      return { id: w.id, name: clip(w.name, 120) ?? w.id, kind: isId(w.kind) ? w.kind : 'feature', positionKm, altM: w.altM };
+      const out = { id: w.id, name: clip(w.name, 120) ?? w.id, kind: isId(w.kind) ? w.kind : 'feature', positionKm, altM: w.altM };
+      // Added in 1.1 (additive): how the position stands. Absent from an older sender.
+      if (WAYPOINT_POSITIONS.includes(w.position)) out.position = w.position;
+      if (typeof w.placed === 'boolean') out.placed = w.placed;
+      if (typeof w.positionVerified === 'boolean') out.positionVerified = w.positionVerified;
+      if (WAYPOINT_PLACEMENTS.includes(w.placement)) out.placement = w.placement;
+      return out;
     });
     if (routeId === INVALID || polyline === INVALID || waypoints === INVALID) return INVALID;
     const out = { routeId, polyline, waypoints };
     if (typeof p.name === 'string') out.name = clip(p.name, 120);
     if (isShort(p.peakId)) out.peakId = p.peakId;
+    // Added fields, all optional: a receiver written against the first version of protocol 1
+    // ignores them and still gets a valid route (polyline never runs across a gap).
+    if (p.lines !== undefined) {
+      let points = 0;
+      const lines = listOf(p.lines, LIMITS.routeLines, (l) => {
+        if (!isObj(l) || !ROUTE_LINE_KINDS.includes(l.kind)) return INVALID;
+        const pts = listOf(l.points, LIMITS.polylinePoints, (pt) => (
+          Array.isArray(pt) && pt.length === 3 && pt.every(isNum) ? [pt[0], pt[1], pt[2]] : INVALID));
+        if (pts === INVALID || pts.length < 2) return INVALID;
+        points += pts.length;
+        return { kind: l.kind, points: pts };
+      });
+      if (lines === INVALID || points > LIMITS.polylinePoints) return INVALID;
+      out.lines = lines;
+    }
+    if (typeof p.linePlaced === 'boolean') out.linePlaced = p.linePlaced;
+    if (typeof p.basis === 'string') out.basis = clip(p.basis, 200);
+    if (typeof p.lineSource === 'string') out.lineSource = clip(p.lineSource, 300);
+    if (typeof p.attribution === 'string') out.attribution = clip(p.attribution, 200);
+    if (typeof p.placementChecked === 'boolean') out.placementChecked = p.placementChecked;
+    if (p.notPlaced !== undefined) {
+      const notPlaced = listOf(p.notPlaced, LIMITS.waypoints, (w) => {
+        if (!isObj(w) || !isShort(w.id) || !isNum(w.altM)) return INVALID;
+        // No position on purpose: the listed position of such a waypoint is not to be drawn.
+        return { id: w.id, name: clip(w.name, 120) ?? w.id, kind: isId(w.kind) ? w.kind : 'feature', altM: w.altM, reason: clip(w.reason, 300) ?? '' };
+      });
+      if (notPlaced === INVALID) return INVALID;
+      out.notPlaced = notPlaced;
+    }
     return out;
   },
   markers(p) {
@@ -186,11 +225,19 @@ const PAYLOADS = {
       const out = { id: m.id, label: clip(m.label, 64) ?? m.id, positionKm, altM: m.altM, estimated: m.estimated !== false };
       if (isIso(m.fixTime)) out.fixTime = m.fixTime;
       if (typeof m.selected === 'boolean') out.selected = m.selected;
+      if (typeof m.sample === 'boolean') out.sample = m.sample; // added: the scripted sample team
       return out;
     });
     if (markers === INVALID) return INVALID;
     const out = { markers };
     if (isIso(p.time)) out.time = p.time;
+    // Added (optional): members with no marker and why. No position.
+    if (p.notShown !== undefined) {
+      const notShown = listOf(p.notShown, LIMITS.markers, (m) => (
+        isObj(m) && isShort(m.id) ? { id: m.id, label: clip(m.label, 64) ?? m.id, reason: clip(m.reason, 300) ?? '' } : INVALID));
+      if (notShown === INVALID) return INVALID;
+      out.notShown = notShown;
+    }
     return out;
   },
   hazardCells(p) {

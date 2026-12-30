@@ -39,6 +39,7 @@ run('terrain for every peak', async (browser) => {
         return {
           terrain: t ? { cols: t.cols, rows: t.rows, halfKm: (t.x1Km - t.x0Km) / 2, samples: t.data.length } : null,
           seen: tv?.terrainView?.routeInView?.() ?? null,
+          placed: tv?.terrainView?.placement?.placed.map((w) => w.id) ?? [],
           cam: tv?.terrainView?.getCamera?.() ?? null,
         };
       });
@@ -50,18 +51,19 @@ run('terrain for every peak', async (browser) => {
       const px = await canvasPixels(page);
       check(`${routeId}: the canvas is drawn and not blank`, px && px.variance > 200, px ? `variance ${px.variance.toFixed(0)}` : 'no canvas');
       const s = info.seen;
-      check(`${routeId}: the opening camera has every waypoint in the picture`, s && s.waypoints >= 4 && s.waypointsInFrame === s.waypoints, s ? `${s.waypointsInFrame} of ${s.waypoints}` : 'no reading');
+      check(`${routeId}: the opening camera has every placed waypoint in the picture`, s && s.waypoints >= 2 && s.waypoints === info.placed.length && s.waypointsInFrame === s.waypoints, s ? `${s.waypointsInFrame} of ${s.waypoints}` : 'no reading');
       check(`${routeId}: at least three quarters of the route line is not hidden by terrain`, s && s.unhiddenShare >= 0.75, s ? `${Math.round(s.unhiddenShare * 100)} %` : '');
       const shown = await waypointsOnScreen(page);
-      check(`${routeId}: every waypoint label is whole and inside the map`, shown.n >= 4 && shown.cut.length === 0, shown.cut.join(', ') || `${shown.n} labels`);
+      check(`${routeId}: every waypoint label is whole and inside the map`, shown.n === info.placed.length && shown.cut.length === 0, shown.cut.join(', ') || `${shown.n} labels`);
+      check(`${routeId}: the peak\u2019s own summit is drawn`, info.placed.includes('summit'), info.placed.join(','));
       check(`${routeId}: no waypoint lies under the caption, the buttons or a panel`, shown.covered.length === 0, shown.covered.join(', '));
       const stray = await strayValues(page);
       check(`${routeId}: the Live view writes out no "null", "undefined" or "NaN"`, stray.length === 0, stray.slice(0, 4).join('; '));
       if (['everest-north-col', 'k2-abruzzi', 'annapurna-north-face', 'nanga-parbat-kinshofer', 'makalu-nw-ridge'].includes(routeId)) await shot(page, `08-live-${routeId}.png`);
     }
   }
-  // Everest is on the finer trial file (2,305 nodes a side); the other 13 peaks are 30 m files of 1,024.
-  check('tiles of more than one size are in use (Everest is 2305, the others 1024)', sizes.has(2305) && sizes.has(1024) && sizes.size === 2, [...sizes].join(','));
+  // Everest's finer file has 2,305 nodes a side, the ten other finer files 2,049; the three peaks left on 30 m files have 1,024.
+  check('tiles of three sizes are in use (Everest 2305, ten finer peaks 2049, three 30 m peaks 1024)', sizes.has(2305) && sizes.has(2049) && sizes.has(1024) && sizes.size === 3, [...sizes].join(','));
 
   // The 3D view has panels over the terrain: the opening camera must keep the route clear of them.
   for (const peak of peaks) {

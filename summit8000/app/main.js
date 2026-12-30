@@ -331,7 +331,7 @@ function startBridge() {
     store, isDriver: () => driver,
     send: (type, payload) => bridge.send(type, payload),
     teamView,
-    hazardCellsFor: (t, route, peak) => routeHazardCells(hazard, t, routes.routePolylineKm(route, peak)),
+    hazardCellsFor: (t, route, peak) => routeHazardCells(hazard, t, routes.routeLines(routes.routePlacement(route, peak, t))),
     loadTerrain,
   });
 

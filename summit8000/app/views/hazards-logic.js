@@ -119,14 +119,17 @@ export function sectionPose(polyline, section) {
  * Sample points around the route on a square grid of cellKm, aligned to the origin given
  * (the terrain's south-west corner) so each point is the centre of one overlay cell.
  * Returns unique {x, y} within halfWidthKm of any leg and inside bounds.
+ * polyline may be an array of polylines: the stretches of a route that has gaps.
  */
 export function corridorPoints(polyline, { halfWidthKm = 0.4, cellKm = 0.0625, bounds = null, originX = 0, originY = 0 } = {}) {
   if (!(cellKm > 0)) throw new RangeError('cellKm must be > 0');
   const seen = new Set();
   const out = [];
   const idx = (v, o) => Math.floor((v - o) / cellKm);
-  for (let i = 1; i < polyline.length; i++) {
-    const a = polyline[i - 1], b = polyline[i];
+  // One polyline, or several (a route with gaps is several stretches); nothing joins two of them.
+  const lines = Array.isArray(polyline[0]) ? polyline : [polyline];
+  for (const line of lines) for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i];
     const i0 = idx(Math.min(a.x, b.x) - halfWidthKm, originX), i1 = idx(Math.max(a.x, b.x) + halfWidthKm, originX);
     const j0 = idx(Math.min(a.y, b.y) - halfWidthKm, originY), j1 = idx(Math.max(a.y, b.y) + halfWidthKm, originY);
     const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
@@ -148,7 +151,9 @@ export function corridorPoints(polyline, { halfWidthKm = 0.4, cellKm = 0.0625, b
 
 /** Which overlay classes a core terrainHazardAt result falls in. fall carries its level 1..3. */
 export function classesOf(h) {
-  if (!h || h.inBounds === false) return { avalanche: false, runout: false, fall: 0, lee: false };
+  // A point at a join step between measured and filled terrain (finer files with a fill mask)
+  // is in no class: its figures may come from the step, not from the mountain.
+  if (!h || h.inBounds === false || h.gapFill?.join) return { avalanche: false, runout: false, fall: 0, lee: false };
   return {
     avalanche: Boolean(h.avalancheSlope?.inReleaseBand),
     runout: Boolean(h.runout?.exposed),
@@ -197,6 +202,80 @@ export function sectionMarks(samples, polyline, sections) {
     const ok = isNum(startKm) && isNum(endKm);
     return { id: sec.id, name: sec.name ?? sec.id, number: i + 1, startKm: ok ? startKm : null, endKm: ok ? endKm : null };
   });
+}
+
+/**
+ * A section's stretch of the line figures are measured along: the points between its two waypoints on one
+ * unbroken stretch (core/routes.js routePlacement().runs), or null when the section runs to or
+ * through a waypoint that is not placed on the terrain.
+ */
+export function sectionPath(placement, section) {
+  for (const run of placement?.runs ?? []) {
+    const a = run.points.findIndex((p) => p.id === section.from), b = run.points.findIndex((p) => p.id === section.to);
+    if (a >= 0 && b >= 0 && a !== b) return run.points.slice(Math.min(a, b), Math.max(a, b) + 1);
+  }
+  return null;
+}
+
+/**
+ * One profile over a route that may have gaps: each unbroken stretch is profiled on its own
+ * (profileAlong is core/terrain.js profileAlong) and the stretches are laid end to end with a
+ * break between them. Nothing is sampled across a gap. Returns the fields the profile panel
+ * reads from a single profile, plus:
+ *   polyline: the points the samples' vertexIndex refers to (all stretches, in order)
+ *   stretches: [{ fromId, toId, fromName, toName, startKm, endKm, lengthKm }]
+ *   breaksKm: where one stretch ends and the next begins on the distance axis
+ */
+export function profileOverRuns(profileAlong, terrain, placement, { gapShare = 0.04 } = {}) {
+  const runs = (placement?.runs ?? []).filter((r) => r.points.length > 1);
+  const parts = runs.map((r) => profileAlong(terrain, r.points));
+  const lengthKm = parts.reduce((sum, p) => sum + p.totalDistKm, 0);
+  const gapKm = parts.length > 1 ? Math.max(0.05, lengthKm * gapShare) : 0;
+  const samples = [], polyline = [], stretches = [], breaksKm = [];
+  let dist = 0, outOfBounds = 0;
+  const sumRange = (key) => (parts.length && parts.every((p) => p[key]) ? { min: parts.reduce((a, p) => a + p[key].min, 0), max: parts.reduce((a, p) => a + p[key].max, 0) } : null);
+  parts.forEach((p, k) => {
+    if (k > 0) {
+      // A break: the chart's lines stop here and start again after the gap.
+      samples.push({ distKm: dist - gapKm / 2, x: null, y: null, elevM: null, elevRangeM: null, terrainSlopeDeg: null, gradeDeg: null, vertexIndex: null, gap: true });
+      breaksKm.push(dist - gapKm / 2);
+    }
+    const base = polyline.length;
+    for (const sm of p.samples) samples.push({ ...sm, distKm: sm.distKm + dist, vertexIndex: Number.isInteger(sm.vertexIndex) ? sm.vertexIndex + base : null });
+    polyline.push(...runs[k].points);
+    const first = runs[k].points[0], last = runs[k].points[runs[k].points.length - 1];
+    stretches.push({ fromId: first.id, toId: last.id, fromName: first.name, toName: last.name, startKm: dist, endKm: dist + p.totalDistKm, lengthKm: p.totalDistKm });
+    outOfBounds += p.outOfBounds;
+    dist += p.totalDistKm + (k < parts.length - 1 ? gapKm : 0);
+  });
+  const fills = parts.map((p) => p.gapFill).filter(Boolean);
+  const sum = (key) => fills.reduce((a, g) => a + (g[key] ?? 0), 0);
+  return {
+    samples, polyline, stretches, breaksKm,
+    totalDistKm: lengthKm, axisKm: dist, stepKm: parts[0]?.stepKm ?? null, outOfBounds,
+    elevUncertainty: parts[0]?.elevUncertainty ?? terrain.elevUncertainty ?? null,
+    elevAllowanceMaxM: parts.length ? Math.max(...parts.map((p) => p.elevAllowanceMaxM)) : null,
+    ascentRangeM: sumRange('ascentRangeM'), descentRangeM: sumRange('descentRangeM'),
+    gapFill: fills.length ? {
+      mode: fills[0].mode, crossesFilled: fills.some((g) => g.crossesFilled), crossesNotable: fills.some((g) => g.crossesNotable),
+      filledKm: sum('filledKm'), measuredKm: sum('measuredKm'), notableKm: sum('notableKm'), totalKm: sum('totalKm'),
+      maxShare: Math.max(...fills.map((g) => g.maxShare ?? 0)),
+    } : null,
+    missing: (placement?.gaps ?? []).map((g) => g.text),
+    usesMappedLine: (placement?.legs ?? []).some((l) => l.kind === 'mapped'),
+  };
+}
+
+/**
+ * Listed altitudes for the profile chart: the waypoints that lie on the profiled stretches, at
+ * their distance on the profile's axis. A waypoint that is not placed has no distance and is
+ * not in this list; the panel names it in words instead.
+ */
+export function listedOnProfile(profile) {
+  const at = new Map();
+  for (const s of profile.samples) if (Number.isInteger(s.vertexIndex)) at.set(s.vertexIndex, s.distKm);
+  return profile.polyline.map((p, i) => (p.id && at.has(i)
+    ? { id: p.id, name: p.name, distKm: at.get(i), altM: p.altM, altMinM: p.altMinM ?? p.altM, altMaxM: p.altMaxM ?? p.altM } : null)).filter(Boolean);
 }
 
 /** Listed waypoint altitudes against cumulative chord distance; used when there is no terrain. */
@@ -290,7 +369,7 @@ export function profileGeometry({
 }
 
 // The Live view's Hazards layer and the cells sent to a 3D host: the same geometry-derived
-// classes as this tab's defaults, within a corridor along the schematic route line.
+// classes as this tab's defaults, within a corridor along the mapped line or a straight line between placed waypoints.
 export const ROUTE_HAZARD_LAYER = Object.freeze({
   halfWidthKm: 0.45, grid: 512, windFromDeg: 270,
   enabled: Object.freeze({ avalanche: true, runout: true, fall: false, lee: false }),
@@ -298,7 +377,8 @@ export const ROUTE_HAZARD_LAYER = Object.freeze({
 
 /**
  * Overlay cells along a route for ROUTE_HAZARD_LAYER: { cells, counts, sampled, cellKm }.
- * hazard is core/hazard.js; poly is the route polyline in local kilometres.
+ * hazard is core/hazard.js; poly is the route polyline in local kilometres, or the list of
+ * stretches of a route with gaps (core/routes.js routeLines): no cell is sampled along a gap.
  */
 export function routeHazardCells(hazard, terrain, poly, layer = ROUTE_HAZARD_LAYER) {
   const cellKm = (terrain.x1Km - terrain.x0Km) / layer.grid;

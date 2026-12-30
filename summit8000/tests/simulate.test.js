@@ -674,7 +674,7 @@ for (const file of routeFiles) {
     assert.equal(r.days.length, plan.itinerary.length);
     assert.equal(r.route.id, real.id);
     assert.equal(r.route.sourceVerified, Boolean(real.verification));
-    assert.equal(r.route.allWaypointPositionsVerified, false);
+    assert.equal(r.route.allWaypointPositionsVerified, real.waypoints.every((w) => w.positionVerified === true));
     assert.equal(r.summitDay.summitWaypointId, real.waypoints.at(-1).id);
     assert.deepEqual(JSON.parse(JSON.stringify(r)), r);
     checkRanges(r);

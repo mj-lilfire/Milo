@@ -3,7 +3,7 @@
 // It rehearses a plan. It gives no verdict, ranks nothing, and every qualifier the simulator
 // attaches to a figure is shown beside that figure.
 
-import { el, svg, fill, label, chip, sampleChip, limitsDetails, bandChart, fmtNum } from '../ui.js';
+import { el, svg, fill, label, chip, sampleChip, limitsDetails, waypointStatusList, bandChart, fmtNum } from '../ui.js';
 import * as L from './plan-logic.js';
 
 // Loaded once and awaited so the first paint is styled; a missing stylesheet must not block the view.
@@ -815,7 +815,9 @@ function mount(host, ctx) {
   }
 
   function playbackSection(result) {
-    const model = L.playbackModel(result, route, peak);
+    // Which waypoints are placed on the terrain in hand; the others give no planned position.
+    const placement = core.routes.routePlacement(route, peak, store.get().terrain ?? null);
+    const model = L.playbackModel(result, route, peak, placement);
     S.playback.model = model;
     S.playback.ui = null;
     S.playback.utcOnly = result.utcOffsetSource === 'assumed-utc';
@@ -852,7 +854,7 @@ function mount(host, ctx) {
     stop.addEventListener('click', () => { stopPlayback(); play.focus(); });
 
     if (!embedded && !S.terrainView) {
-      S.terrainView = ctx.createTerrainView(terrainHost, { terrain: store.get().terrain, route, peak });
+      S.terrainView = ctx.createTerrainView(terrainHost, { terrain: store.get().terrain, route, peak, straightLinks: true });
       S.terrainView.setLayers({ route: true, camps: true, tracks: true, hazards: false, wind: false });
       disposers.push(() => { S.terrainView?.dispose(); S.terrainView = null; });
     }
@@ -862,8 +864,12 @@ function mount(host, ctx) {
       embedded
         ? el('p', { class: 'pl-play__embedded' }, 'Inside the 3D host this page does not draw terrain, and planned positions are not sent to the host: its markers are tracked positions only. The planned positions are listed here; the standalone page shows them on the terrain.')
         : terrainHost,
+      model.notPlaced.length ? el('p', { class: 'pl-play__notplaced', role: 'note' },
+        el('strong', {}, 'Part of this push is not shown on the terrain. '),
+        `${model.notPlaced.map((w) => `${w.name} is ${w.reason}`).join('. ')}. While the plan is at or on a leg to ${model.notPlaced.length > 1 ? 'one of these waypoints' : 'this waypoint'}, the planned position is listed below in words and no marker is drawn.`) : null,
       el('h3', {}, 'Planned positions at the playback time'),
       list, clockNote,
+      waypointStatusList(placement, { statusLine: core.routes.waypointStatusLine, notes: core.routes.placementNotes(placement, { straightLinks: !embedded }).slice(1) }),
     ];
     const aside = qualifiers(result, {
       notes: [L.PLANNED_NOTE, model.limit, model.singleFigure
@@ -901,7 +907,7 @@ function mount(host, ctx) {
         r.isTemplate && chip('Template itinerary, unedited', { tone: 'sample' }),
         el('span', { class: 'chip chip--alert pl-stale', hidden: !v.stale }, 'Entries changed since this run'),
         chip(r.route.sourceVerified ? 'Route figures: checked at source in part' : 'Route figures: not checked at source'),
-        !r.route.allWaypointPositionsVerified && chip('Camp positions unverified'),
+        !r.route.allWaypointPositionsVerified && chip('Some camp positions unverified'),
         r.utcOffsetSource === 'assumed-utc' && chip('No UTC offset: clock times are UTC, not local', { tone: 'alert' })),
       el('p', {}, r.label),
       el('p', { class: 'pl-sub' }, `${sentence(r.route.sourceNote)} ${r.limits[3] ?? ''}`),

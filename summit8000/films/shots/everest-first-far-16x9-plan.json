@@ -6,7 +6,7 @@
   "end": 7.5,
   "reveal": 2.5,
   "width": 0.48,
-  "foot": 0.335,
+  "foot": 0.408,
   "light": "sunset"
  },
  "route": {
@@ -21,7 +21,7 @@
    "text": "8,849 METRES",
    "start": 2.6,
    "end": 7.0,
-   "y": 0.895
+   "y": "auto"
   },
   {
    "kind": "note",

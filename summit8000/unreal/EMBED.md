@@ -38,11 +38,8 @@ panel alone cannot change the peak.
 
 Not in this version: hazard cells (received and counted on screen, not drawn), and any packaged build.
 
-**Routes will not appear yet.** Only waypoints marked `placed: true`, and a line marked
-`linePlaced: true`, are drawn. The web tool does not send those marks yet (section 7). The screen
-says how many points were left out. To test the drawing before then, type
-`s8k.Embed.DrawUnplaced 1` in the console and choose another route or peak; those points are
-labelled "NOT PLACED, test only".
+Routes and camps come from the web tool. Only placed camps and mapped lines are drawn, and the notes say
+how many camps were left out.
 
 ## 2. Build it (PC session)
 
@@ -172,21 +169,25 @@ Agreed order from the creative director, 30 December 2026: routes and camps, the
 layout, then hazard cells. The marks and notes follow `design/glass/tokens.css` and its instructions:
 circles are people, squares are camps, hollow means estimated or derived.
 
-To the web tool session, all additive, protocol version stays 1:
+From the web tool session, in place since 30 December 2026 (protocol version still 1). The host reads:
 
-1. `route` waypoints: `placed` and `positionVerified` (booleans). Please also say what "placed" is to
-   mean. If it means `positionVerified`, only four summits and no camps would be drawn.
-   The creative director proposes: sourced or derived in the camp-positions research, and within
-   150 m of the listed height on the ground. It does not mean verified. Please also send
-   `placement`: `"sourced"` or `"derived"`; anything but `"sourced"` is drawn hollow.
-2. `route`: `linePlaced` (boolean) and `basis` (short text: what the line is, and any credit it
-   needs, such as OpenStreetMap's). `app/bridge.js` strips fields it does not know, so they are
-   needed there as well as in `routeScene`.
-3. `markers`: `sample` (boolean), so the 3D view can label sample positions itself.
+- `route.waypoints[]`: `placed`, `positionVerified`, `placement` (`sourced`, `derived`, `unverified`).
+  Anything without `placed: true` is not drawn. Anything but `sourced` is drawn hollow. Sourced does
+  not mean verified.
+- `route.lines[]`: each piece is drawn on its own and never joined to the next. `kind: "mapped"` is
+  drawn as the route; any other kind as thin grey dashes. `linePlaced` and `polyline` are used only
+  when `lines` is missing.
+- `route.notPlaced[]`: counted for the "camps not shown" note. `basis` and `attribution` appear in the
+  full credits.
+- `markers[].sample`: drives the SAMPLE DATA note, which goes when no marker is a sample.
 
-Two host behaviours worth adding to BRIDGE.md: after `hello` the host also sends a `state` snapshot
-with the original stamps, so a page that reloads alone recovers; and it passes messages to
-`summit8000Receive` as a JSON string, which section 3 allows, so page text is never run as script.
+Mapped lines exist for Everest (both routes), Lhotse to Camp 3, Manaslu, K2, Broad Peak, Annapurna and
+Gasherbrum I and II, some of them only part of the way. The other six routes have none.
+
+Still for BRIDGE.md: after `hello` the host also sends a `state` snapshot with the original stamps, so a
+page that reloads alone recovers; and it passes messages to `summit8000Receive` as a JSON string, which
+section 3 allows, so page text is never run as script. For review: `cloudLook` (section 8a) and
+`glassRects` (section 9).
 
 ## 8. Packaged version (design, not built)
 

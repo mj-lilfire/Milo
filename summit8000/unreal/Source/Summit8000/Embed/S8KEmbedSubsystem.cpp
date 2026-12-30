@@ -101,7 +101,7 @@ namespace S8KEmbedPrivate
 
 	static FString ReadText(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field)
 	{
-		return Object.IsValid() && Object->HasTypedField<EJson::String>(Field) ? Object->GetStringField(Field).Left(120) : FString();
+		return Object.IsValid() && Object->HasTypedField<EJson::String>(Field) ? Object->GetStringField(Field).Left(300) : FString();
 	}
 
 	static TArray<TSharedPtr<FJsonValue>> MakePair(double A, double B)
@@ -804,6 +804,8 @@ void US8KEmbedSubsystem::ClearScene()
 	Waypoints.Reset();
 	Markers.Reset();
 	RouteBasis.Reset();
+	RouteAttribution.Reset();
+	bHasSchematic = false;
 	bRouteKnown = false;
 	NotPlacedCount = 0;
 	CampsNotPlaced = 0;
@@ -811,6 +813,47 @@ void US8KEmbedSubsystem::ClearScene()
 	bSampleKnown = false;
 	bSampleMarkers = false;
 	HazardCellCount = 0;
+}
+
+void US8KEmbedSubsystem::AddLine(const TArray<TSharedPtr<FJsonValue>>& Points, bool bSchematic)
+{
+	TArray<FVector2D> Corners;
+	double LengthKm = 0.0;
+	for (const TSharedPtr<FJsonValue>& Entry : Points)
+	{
+		if (Entry->Type != EJson::Array)
+		{
+			continue;
+		}
+		const TArray<TSharedPtr<FJsonValue>>& Numbers = Entry->AsArray();
+		if (Numbers.Num() == 3 && Numbers[0]->Type == EJson::Number && Numbers[1]->Type == EJson::Number)
+		{
+			const FVector2D Corner(Numbers[0]->AsNumber(), Numbers[1]->AsNumber());
+			LengthKm += Corners.Num() > 0 ? FVector2D::Distance(Corners.Last(), Corner) : 0.0;
+			Corners.Add(Corner);
+		}
+	}
+	if (Corners.Num() < 2)
+	{
+		return;
+	}
+	bHasSchematic = bHasSchematic || bSchematic;
+	// Points along each leg, so the line follows the ground: every 40 m, or further apart on a
+	// line so long that this would make more than about 1,500.
+	const double StepKm = FMath::Max(0.04, LengthKm / 1500.0);
+	for (int32 i = 0; i < Corners.Num(); ++i)
+	{
+		const FVector2D From = Corners[FMath::Max(0, i - 1)];
+		const int32 Steps = FMath::Max(1, FMath::CeilToInt32(FVector2D::Distance(From, Corners[i]) / StepKm));
+		for (int32 Step = (i == 0 ? Steps : 1); Step <= Steps; ++Step)
+		{
+			FS8KMapPoint Point;
+			Point.Km = FMath::Lerp(From, Corners[i], (double)Step / Steps);
+			Point.bStartsPiece = i == 0;
+			Point.bSchematic = bSchematic;
+			RouteLine.Add(Point);
+		}
+	}
 }
 
 void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
@@ -828,6 +871,8 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 	CampsNotPlaced = 0;
 	bLineNotPlaced = false;
 	RouteBasis = ReadText(Payload, TEXT("basis"));
+	RouteAttribution = ReadText(Payload, TEXT("attribution"));
+	bHasSchematic = false;
 	const bool bDrawAll = CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0;
 
 	if (Payload->HasTypedField<EJson::Array>(TEXT("waypoints")))
@@ -852,9 +897,8 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 				}
 			}
 			Point.bSummit = ReadText(Object, TEXT("kind")) == TEXT("summit");
-			// Filled only when the page says the position was sourced. The name of this field is not
-			// agreed yet (EMBED.md section 7), so the likely ones are read.
-			Point.bDerived = ReadText(Object, TEXT("placement")) != TEXT("sourced") && ReadText(Object, TEXT("positionBasis")) != TEXT("sourced");
+			// Filled only when the page says the position was sourced.
+			Point.bDerived = ReadText(Object, TEXT("placement")) != TEXT("sourced");
 			Point.Label = ReadText(Object, TEXT("name")) + TEXT(", ") + Metres(AltM);
 			if (!bPlaced)
 			{
@@ -866,43 +910,39 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 		}
 	}
 
-	if (Payload->HasTypedField<EJson::Array>(TEXT("polyline")))
+	// Waypoints the page left out come in a list of their own, with no position.
+	if (Payload->HasTypedField<EJson::Array>(TEXT("notPlaced")))
 	{
-		TArray<FVector2D> Corners;
-		for (const TSharedPtr<FJsonValue>& Entry : Payload->GetArrayField(TEXT("polyline")))
+		for (const TSharedPtr<FJsonValue>& Entry : Payload->GetArrayField(TEXT("notPlaced")))
 		{
-			if (Entry->Type != EJson::Array)
+			if (Entry->Type == EJson::Object)
 			{
-				continue;
-			}
-			const TArray<TSharedPtr<FJsonValue>>& Numbers = Entry->AsArray();
-			if (Numbers.Num() == 3 && Numbers[0]->Type == EJson::Number && Numbers[1]->Type == EJson::Number)
-			{
-				Corners.Add(FVector2D(Numbers[0]->AsNumber(), Numbers[1]->AsNumber()));
+				++NotPlacedCount;
+				CampsNotPlaced += ReadText(Entry->AsObject(), TEXT("kind")).Contains(TEXT("camp")) ? 1 : 0;
 			}
 		}
-		bLineNotPlaced = Corners.Num() > 1 && !IsTrue(Payload, TEXT("linePlaced"));
-		if (Corners.Num() > 1 && (!bLineNotPlaced || bDrawAll))
+	}
+
+	// Each entry of lines is drawn on its own: a gap between two is a gap in what is known.
+	if (Payload->HasTypedField<EJson::Array>(TEXT("lines")))
+	{
+		for (const TSharedPtr<FJsonValue>& Entry : Payload->GetArrayField(TEXT("lines")))
 		{
-			// Points along each leg, so the line follows the ground: every 40 m, or further apart
-			// on a route so long that this would make more than about 1,500.
-			double LengthKm = 0.0;
-			for (int32 i = 1; i < Corners.Num(); ++i)
+			const TSharedPtr<FJsonObject> Line = Entry->Type == EJson::Object ? Entry->AsObject() : nullptr;
+			if (Line.IsValid() && Line->HasTypedField<EJson::Array>(TEXT("points")))
 			{
-				LengthKm += FVector2D::Distance(Corners[i - 1], Corners[i]);
+				AddLine(Line->GetArrayField(TEXT("points")), ReadText(Line, TEXT("kind")) != TEXT("mapped"));
 			}
-			const double StepKm = FMath::Max(0.04, LengthKm / 1500.0);
-			for (int32 i = 0; i < Corners.Num(); ++i)
-			{
-				const FVector2D From = Corners[FMath::Max(0, i - 1)];
-				const int32 Steps = FMath::Max(1, FMath::CeilToInt32(FVector2D::Distance(From, Corners[i]) / StepKm));
-				for (int32 s = (i == 0 ? Steps : 1); s <= Steps; ++s)
-				{
-					FS8KMapPoint Point;
-					Point.Km = FMath::Lerp(From, Corners[i], (double)s / Steps);
-					RouteLine.Add(Point);
-				}
-			}
+		}
+	}
+	else if (Payload->HasTypedField<EJson::Array>(TEXT("polyline")))
+	{
+		// A page from before lines existed.
+		const TArray<TSharedPtr<FJsonValue>>& Points = Payload->GetArrayField(TEXT("polyline"));
+		bLineNotPlaced = Points.Num() > 1 && !IsTrue(Payload, TEXT("linePlaced"));
+		if (!bLineNotPlaced || bDrawAll)
+		{
+			AddLine(Points, bLineNotPlaced);
 		}
 	}
 	UE_LOG(LogS8KEmbed, Display, TEXT("Route %s: %d line points, %d waypoints drawn, %d not marked as placed"),
@@ -968,9 +1008,9 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	{
 		Items.Add(TEXT("Waiting for the web panels"));
 	}
-	if (RouteLine.Num() > 0 && bLineNotPlaced)
+	if (bHasSchematic)
 	{
-		Items.Add(TEXT("Schematic link, not the climbed line"));
+		Items.Add(TEXT("Grey dashes: worked out, not mapped"));
 	}
 	if (HazardCellCount > 0 && IsLayerOn(TEXT("hazards")))
 	{
@@ -997,6 +1037,10 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 		if (!RouteBasis.IsEmpty() && RouteLine.Num() > 0)
 		{
 			Out.Add(FString(TEXT("Route: ")) + RouteBasis);
+		}
+		if (!RouteAttribution.IsEmpty())
+		{
+			Out.Add(FString(TEXT("Route and camps: ")) + RouteAttribution);
 		}
 	}
 	Out.Add(TEXT("Illustrative cloud, not a forecast. Routes and camps approximate, not for navigation."));
@@ -1747,12 +1791,17 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 			bOwnCloud = SetNamedCloud(Looks[TestLook]);
 			TestFrames = 1;
 			TestBegan = Now;
+			TestLastFrame = Now;
+			TestWorstFrame = 0.0;
 			return;
 		}
 		if (TestFrames == 1)
 		{
+			TestWorstFrame = FMath::Max(TestWorstFrame, Now - TestLastFrame);
+			TestLastFrame = Now;
 			if (Now - TestBegan > 8.0)
 			{
+				UE_LOG(LogS8KEmbed, Display, TEXT("Slowest frame while the cloud changed to %s: %.0f ms"), Looks[TestLook], TestWorstFrame * 1000.0);
 				SaveWindow(Looks[TestLook]);
 				TestFrames = 2;
 				TestBegan = Now;

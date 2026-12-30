@@ -13,14 +13,30 @@
       "id": "bc",
       "name": "Base Camp",
       "kind": "basecamp",
-      "lat": 27.835,
-      "lon": 87.085,
+      "lat": 27.8353373,
+      "lon": 87.0760664,
       "altM": {
         "min": 4800,
         "max": 5100,
         "typical": 4850
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/2679535324",
+        "url": "https://www.openstreetmap.org/node/2679535324",
+        "osmTimestamp": "2023-09-19T13:29:10Z",
+        "osmVersion": 5,
+        "tags": {
+          "ele": "4830",
+          "name": "Makalu Base Camp",
+          "tourism": "camp_site"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Mapped camp_site named \"Makalu Base Camp\" (tag ele=4830) at the head of the Barun trekking path, which matches the listed 4800-5100 m base camp (identifying it as the lower \"Hillary\" base camp is my reading, not a tag). The node marks one point of a camp area spread over a few hundred metres. osmTags is a subset of the tags on the object.",
+        "uncertaintyM": 100
+      }
     },
     {
       "id": "abc",
@@ -33,7 +49,8 @@
         "max": 5700,
         "typical": 5700
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c1",
@@ -46,7 +63,8 @@
         "max": 6300,
         "typical": 6150
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c2",
@@ -59,7 +77,8 @@
         "max": 6800,
         "typical": 6600
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c3",
@@ -72,7 +91,9 @@
         "max": 7500,
         "typical": 7400
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found",
+      "positionNote": "No camp is mapped at the Makalu La. OpenStreetMap node/9859714920 (natural=saddle \"Makalu La\", ele=7427, at 27.9106692, 87.0779267) marks the pass, not the tents; the independent check rejected it as a camp position. It is recorded here as the nearest named feature only. © OpenStreetMap contributors (ODbL)."
     },
     {
       "id": "c4",
@@ -85,7 +106,8 @@
         "max": 7800,
         "typical": 7650
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "french-couloir",
@@ -98,20 +120,42 @@
         "max": 8200,
         "typical": 8200
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 27.88972,
-      "lon": 87.08889,
+      "lat": 27.8914385,
+      "lon": 87.0884403,
       "altM": {
         "min": 8485,
         "max": 8485,
         "typical": 8485
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/565159946",
+        "url": "https://www.openstreetmap.org/node/565159946",
+        "osmTimestamp": "2026-12-26T20:08:05Z",
+        "osmVersion": 17,
+        "tags": {
+          "alt_name": "Makalu",
+          "ele": "8485",
+          "name": "मकालु 马卡鲁峰",
+          "name:en": "Mount Makalu",
+          "natural": "peak",
+          "tourism": "viewpoint",
+          "wikidata": "Q169986"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Main summit peak node. It coincides with the grid maximum (8243 m, terrain meta demMax 27.89139,87.08861), so the 243 m shortfall against 8485 m is the DEM failing on the sharp summit pyramid (terrain meta demError.demMaxMinusTrueM = -242), not evidence of a wrong position. Recorded as sourced-but-inconsistent because the rule is terrain more than 150 m outside the listed range. osmTags is a subset of the tags on the object.",
+        "uncertaintyM": 60
+      },
+      "positionConflict": "OpenStreetMap node/565159946 (natural=peak, ele=8485) is the main summit and coincides with the highest point of the 30 m terrain model, which reads about 8,242 m there against the listed 8,485 m. The terrain model is simply low on this sharp summit (its own record gives 242 m under the surveyed height at its highest point); this is not evidence of a wrong position."
     }
   ],
   "sections": [
@@ -310,10 +354,11 @@
     "https://explorersweb.com/nightmare-experience-climber-abandoned-by-local-guide-on-makalu-losing-fingers-to-frostbite/",
     "https://en.wikipedia.org/wiki/Makalu",
     "https://alpenglowexpeditions.com/wp-content/uploads/2026/03/Makalu-Trip-Packet-2026.pdf.pdf",
-    "https://jmilne.org/mntn/Nepal01/Nepal01c.html"
+    "https://jmilne.org/mntn/Nepal01/Nepal01c.html",
+    "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge unless a flag says otherwise, not from a surveyed source; they must be checked against the terrain model before use",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 8 waypoints: 1 sourced, 1 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 6 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked. Two listed sources were not read because their hosts were not reachable: the alpenglowexpeditions.com 2026 trip packet and jmilne.org; the Himalayan Database records used are MAKA-161-01 and MAKA-221-02",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added on 2026-12-29",
     "summit-coords: the stored summit lat/lon (27.88972 N, 87.08889 E) is the Wikipedia infobox value read 2026-12-29, which is uncited there; no survey source was reached and it has not been checked against the terrain model, so positionVerified stays false",

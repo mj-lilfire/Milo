@@ -1,0 +1,341 @@
+{
+  "id": "k2-abruzzi",
+  "peakId": "k2",
+  "name": "Abruzzi Spur (Southeast Ridge)",
+  "season": {
+    "main": "summer",
+    "summitWindow": "late July to early August (about 20 July to 10-15 August in operator sources); short and poorly forecast",
+    "notes": "Expedition length 60-75 days; two or three acclimatisation rotations; summit push about 4-6 days base camp to base camp. Seasons with no summits occur."
+  },
+  "utcOffsetMinutes": 300,
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Base Camp (Godwin-Austen Glacier)",
+      "kind": "basecamp",
+      "lat": 35.8347,
+      "lon": 76.5086,
+      "altM": {
+        "min": 5150,
+        "max": 5150,
+        "typical": 5150
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1",
+      "kind": "camp",
+      "lat": 35.862,
+      "lon": 76.531,
+      "altM": {
+        "min": 6000,
+        "max": 6100,
+        "typical": 6050
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2 (above House's Chimney)",
+      "kind": "camp",
+      "lat": 35.868,
+      "lon": 76.527,
+      "altM": {
+        "min": 6570,
+        "max": 6700,
+        "typical": 6700
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3 (top of the Black Pyramid)",
+      "kind": "camp",
+      "lat": 35.873,
+      "lon": 76.523,
+      "altM": {
+        "min": 7200,
+        "max": 7400,
+        "typical": 7300
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c4",
+      "name": "Camp 4 (the Shoulder)",
+      "kind": "camp",
+      "lat": 35.877,
+      "lon": 76.519,
+      "altM": {
+        "min": 7600,
+        "max": 7800,
+        "typical": 7800
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "bottleneck",
+      "name": "The Bottleneck",
+      "kind": "feature",
+      "lat": 35.8802,
+      "lon": 76.5155,
+      "altM": {
+        "min": 8200,
+        "max": 8400,
+        "typical": 8200
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 35.8825,
+      "lon": 76.5133,
+      "altM": {
+        "min": 8611,
+        "max": 8611,
+        "typical": 8611
+      },
+      "positionVerified": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-c1",
+      "name": "Base Camp to Camp 1 (via Advanced Base Camp)",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [
+        {
+          "type": "rockfall",
+          "severity": 3,
+          "note": "Rockfall between Advanced Base Camp and Camp 1; both 2025 deaths on the route occurred here. Worse in warm, dry spells"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "The ABC to Camp 1 snow slope can avalanche; debris seen across the slope in 2014 and four climbers were struck below Camp 1 in July 2025. Severity is editorial"
+        },
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Base Camp to ABC is on the glacier with crevasses, a short icefall and meltwater streams; climbers have been injured here. Severity is editorial"
+        }
+      ],
+      "hoursUp": {
+        "min": 5,
+        "max": 9
+      },
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "c1-to-c2",
+      "name": "Camp 1 to Camp 2 (House's Chimney)",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "rockfall",
+          "severity": 2,
+          "note": "Loose rock from Camp 1 to Camp 2 including House's Chimney; in 2025 rockfall extended from below Camp 1 all the way to Camp 2"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "House's Chimney: about 30 m (100 ft) near-vertical crack at about 6,550-6,600 m just below Camp 2, rated about 5.6 if free climbed; a ladder is usually in place. Fatal exposure on the rock buttresses below it"
+        }
+      ],
+      "hoursUp": {
+        "min": 4,
+        "max": 5
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "black-pyramid",
+      "name": "Camp 2 to Camp 3 (Black Pyramid)",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [
+        {
+          "type": "rockfall",
+          "severity": 2,
+          "note": "Rockfall is notable on the Black Pyramid"
+        },
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "Steep rock-and-ice buttress, the main sustained technical section"
+        }
+      ],
+      "hoursUp": {
+        "min": 4,
+        "max": 6
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c3-to-c4",
+      "name": "Camp 3 to the Shoulder",
+      "from": "c3",
+      "to": "c4",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Avalanche risk is highest on the roughly 50-degree snow slopes below the Shoulder"
+        },
+        {
+          "type": "altitude",
+          "severity": 2,
+          "note": "Above 7,300 m; most climbers now use oxygen above Camp 3"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c4-to-bottleneck",
+      "name": "Shoulder to the Bottleneck",
+      "from": "c4",
+      "to": "bottleneck",
+      "hazards": [
+        {
+          "type": "serac",
+          "severity": 3,
+          "note": "Couloir overhung by unstable seracs; a 2008 serac avalanche here destroyed the fixed lines and stranded climbers above"
+        },
+        {
+          "type": "crowding",
+          "severity": 3,
+          "note": "Queueing in the Bottleneck and on the traverse under the serac lengthens serac exposure"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 7,800 m"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "bottleneck-to-summit",
+      "name": "Bottleneck, serac traverse and summit slopes",
+      "from": "bottleneck",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "serac",
+          "severity": 3,
+          "note": "Traverse beneath the serac immediately above the Bottleneck"
+        },
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "Falls and stranded descents concentrate at and near the Bottleneck"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,200 m; deaths on descent after late or exhausted summits recur"
+        },
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Long day above the top camp"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": null
+    }
+  ],
+  "summitDay": {
+    "typicalStart": "about 22:00 to 02:00 from Camp 4, timed to pass the Bottleneck around dawn and summit between about 05:00 and 10:00; in thin seasons (2025) teams have pushed directly from Camp 3",
+    "hoursRoundTrip": {
+      "min": 10,
+      "max": 22
+    },
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": "Not mandatory; most climbers now use supplemental oxygen above Camp 3; one operator recommends about eight 4-litre bottles per climber for the expedition."
+  },
+  "sources": [
+    "https://chogoriadventure.com/blog/climbing-k2/",
+    "https://summitpost.org/the-abruzzi-spur-south-east-ridge/159540",
+    "https://www.alanarnette.com/2020/12/23/k2-winter-on-the-abruzzi/",
+    "https://en.wikipedia.org/wiki/Bottleneck_(K2)",
+    "https://en.wikipedia.org/wiki/House%27s_Chimney",
+    "https://www.expedreview.com/region/karakoram/k2/guide",
+    "https://everest.pe/k2-expedition-8611m/",
+    "https://marveltreks.com/how-many-days-does-it-take-to-climb-k2/",
+    "https://www.wikiwand.com/en/K2",
+    "https://explorersweb.com/climber-dies-from-falling-rock-on-k2/",
+    "https://www.alanarnette.com/2014/09/04/k2-descending-real-climb/",
+    "https://explorersweb.com/pressure-mounts-k2/",
+    "https://www.alanarnette.com/2014/08/27/k2-summit-unkowns/",
+    "https://explorersweb.com/mingma-david-sherpa-describes-continuous-rockfall-and-high-winds-on-k2/",
+    "https://www.alanarnette.com/2025/08/24/k2-2025-coverage-wrap-a-rocky-season/",
+    "https://www.alanarnette.com/2014/07/18/k2-climb-c1-reality-hits/",
+    "https://explorersweb.com/what-happened-on-k2-climbers-discuss-a-secretive-season/",
+    "https://en.wikipedia.org/wiki/2008_K2_disaster",
+    "https://www.alanarnette.com/2014/07/21/k2-summit-schedule/",
+    "https://explorersweb.com/pakistan-roundup-nanga-parbat-k2-gasherbrum-trango/",
+    "https://www.alanarnette.com/2022/07/22/k2-summer-2022-k2-summit-sonic-boom/",
+    "https://www.alanarnette.com/2026/08/22/karakorum-2026-season-wrap-up/",
+    "https://en.wikipedia.org/wiki/K2",
+    "https://www.alanarnette.com/2026/07/16/k2-2026-weather-delays-small-teams-across-karakorum/",
+    "https://explorersweb.com/despite-last-years-price-hikes-pakistan-remains-a-bargain-for-high-altitude-mountaineering/",
+    "https://www.alanarnette.com/2014/08/07/k2-questions/"
+  ],
+  "flags": [
+    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: the items listed in verification.stillUnverified (base camp altitude, exact window dates, expedition length, oxygen bottle count, hoursUp above Camp 3, every hoursDown) still come from web-search extracts of operator pages (research notes routes_pakistan.md), not from full-page reads; camp and Bottleneck altitudes, the Black Pyramid time, the summit-day start and the hazard notes were read at source on 2026-12-29",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "summit-coords-sourced-extract: the stored summit lat/lon (35 52 57 N, 76 30 48 E) was read on Wikipedia; 8000ers.com gives 35 52 51 N at the same longitude, about 185 m further south. The two sources disagree, so positionVerified and the peak's coordsVerified stay false until checked on the terrain model",
+    "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
+    "gap: Advanced Base Camp is not a waypoint because sources disagree on its altitude: 17,300 ft / about 5,270 m (2014 first-hand dispatch), 5,400 m (Wikipedia), 5,650 m (Arnette 2020 route page). It is about 2 h from Base Camp with fixed ropes starting there; its position is unsourced. The glacier leg below it is covered by the crevasse hazard on bc-to-c1",
+    "calculation: bc-to-c1 hoursUp merges two sources (5-6 h direct; 2-3 h to ABC plus 4-6 h ABC to C1)",
+    "bottleneck-altitude: sources disagree - 8,200 m (Wikipedia) and around 8,400 m (ExplorersWeb 2025). The couloir is 400 m below the summit at 50-60 degrees, which fits 8,200 m and not 8,400 m; stored as an 8,200-8,400 range",
+    "fixed-rope: stated as from ABC \"in sections, almost to the summit\" by one source and through all high camps to the summit by one operator. fixedRope is null on bc-to-c1 (unroped below ABC, roped above) and on bottleneck-to-summit (sources differ); true on the sections between is a simplification of \"in sections\"",
+    "fixed-rope-above-c4: ropes above Camp 4 are normally fixed only during the first summit push, so bottleneck-to-summit stays null; in 2025 the snow slope from 7,100 m to Camp 3 was deliberately left unfixed and 700 vertical metres including the Bottleneck had no rope before the push",
+    "operator-figures: camp altitudes and timings come from commercial operator pages that are mutually inconsistent; attribution of individual numbers is approximate",
+    "summit-day-range: 10-16 h, 16-20 h and 16-22 h round trip are quoted by different operators and merged here",
+    "season-2026 [read at source except where marked unverified]: no K2 summits (Alan Arnette wrap, 2026-08-22); about 50 climbers attempted, on about six teams (Arnette, 2026-07-16); rockfall, high winds and heavy snow; the last team still hoping to summit was at Camp 3 on 30 July, heard of the Broad Peak avalanche at about 21:00 and started down the next morning. The earlier detail \"heavy July snow then melt-exposed loose rock\" remains unverified",
+    "gap: no cold hazard for K2 is stated in the sources read; none is recorded, which means not sourced",
+    "hours-c1-to-c2: the stored 4-5 h was not confirmed. A proposed 4-6 h was rejected at re-check: the 4-6 h sentence read is about leaving any camp, one dispatch has the climber still below House's Chimney after 4 h, and Arnette's 2020 route page gives 5-7 h. Value left unchanged pending a decision",
+    "summit-time: no turnaround time found at source; the normal summit time is now around 09:00 with a planned band of 05:00-10:00, and descent the same day to Camp 3 or Camp 2",
+    "permit-2026: K2 climbing permit US$3,500 per person in 2026, unchanged from 2025; permits are now individual rather than per seven-member group",
+    "totals: best sourced K2 total is about 800 summits and 96 deaths as of August 2023 (Wikipedia); season figures read at source: 2022 at least 145 summits in one day, 2024 about 65, 2025 42 summits and 2 deaths, 2026 none",
+    "oxygen-start: the file says most climbers use oxygen above Camp 3; one first-hand 2014 account started a low flow on leaving Camp 2",
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/k2.md",
+    "stillUnverified": [
+      "Base Camp altitude 5,150 m: not stated on any fetched page",
+      "Lat/lon of Base Camp, Camps 1-4 and the Bottleneck: no fetched page gives coordinates",
+      "Summit latitude: Wikipedia and 8000ers.com differ by about 185 m; coordsVerified stays false",
+      "summitDay.turnaround: no K2 turnaround time on any fetched page",
+      "hoursDown for every section; hoursUp for c3-to-c4, c4-to-bottleneck and bottleneck-to-summit",
+      "c1-to-c2 hoursUp 4-5 h: not confirmed (see the hours-c1-to-c2 flag)",
+      "Window dates 20 July and 10-15 August, 60-75 day expedition length, eight 4-litre oxygen bottles: not on any fetched page",
+      "2026 detail of heavy July snow then melt-exposed loose rock: only rockfall, high winds and heavy snow is at source",
+      "No K2 deaths in 2026: not positively stated on any fetched page",
+      "K2 lifetime totals after August 2023",
+      "Bottleneck figure of 27,200 ft attributed to Alan Arnette: not found on any page re-fetched",
+      "Hazard severities 1-3 remain editorial, including the two new bc-to-c1 hazards"
+    ]
+  }
+}

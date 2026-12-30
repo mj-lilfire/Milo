@@ -45,7 +45,8 @@ run('embedded layouts', async (browser) => {
   {
     const { page, errors } = await open(browser, { width: 1700, height: 1000 });
     const requests = [];
-    page.on('request', (r) => requests.push(r.url()));
+    const bins = []; // terrain files, with the panel that asked for each
+    page.on('request', (r) => { requests.push(r.url()); if (/\/terrain\//.test(r.url())) bins.push({ url: r.url(), from: r.frame().url().match(/panel=(\w+)/)?.[1] ?? 'other' }); });
     await page.goto(`${HOST}?layout=panels`);
     await watchMessages(page);
     await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].filter((p) => p.ready).length === 4);
@@ -61,8 +62,9 @@ run('embedded layouts', async (browser) => {
 
     // ---- scene data from one page only ----
     check('panels: the route reaches the host with its polyline and waypoints',
-      m0 && m0.route.routeId === 'everest-south-col' && m0.route.peakId === 'everest' && m0.route.polyline.length === 9 && m0.route.waypoints.at(-1).kind === 'summit', `${m0?.route?.polyline?.length} points`);
-    check('panels: the five team markers reach the host with a clock time', m0 && m0.markers.markers.length === 5 && /^2027-05-/.test(m0.markers.time) && m0.markers.markers.every((k) => typeof k.estimated === 'boolean'), JSON.stringify(m0?.markers?.markers?.[0]));
+      m0 && m0.route.routeId === 'everest-south-col' && m0.route.peakId === 'everest' && m0.route.waypoints.length === 9 && m0.route.waypoints.at(-1).kind === 'summit' && m0.route.waypoints.every((w) => w.placed === true && w.placement === 'sourced' && w.positionVerified === true)
+        && m0.route.linePlaced === true && m0.route.polyline.length > 500 && m0.route.basis === 'Mapped route line, \u00a9 OpenStreetMap contributors (ODbL)', `${m0?.route?.polyline?.length} points`);
+    check('panels: the five team markers reach the host with a clock time', m0 && m0.markers.markers.length === 5 && /^2027-05-/.test(m0.markers.time) && m0.markers.markers.every((k) => typeof k.estimated === 'boolean' && k.sample === true), JSON.stringify(m0?.markers?.markers?.[0]));
     check('panels: shared state reaches the host (peak, route, clock, layers, camera, sun)',
       m0 && m0.state.peakId === 'everest' && m0.state.routeId === 'everest-south-col' && /Z$/.test(m0.state.now ?? '') && m0.state.layers?.route === true && m0.state.camera && m0.state.sun, JSON.stringify(Object.keys(m0?.state ?? {})));
     const drivers = await Promise.all(Object.entries(panels).map(async ([name, f]) => [name, await st(f, () => window.__summit.sceneDriver)]));
@@ -73,7 +75,8 @@ run('embedded layouts', async (browser) => {
     // ---- no 3D view of their own ----
     const canvases = await Promise.all(Object.values(panels).map((f) => st(f, () => document.querySelectorAll('canvas').length)));
     check('panels: no page creates a canvas', canvases.every((n) => n === 0), canvases.join(','));
-    check('panels: no page loads three.js or a terrain .bin', !requests.some((u) => /three|\/terrain\/[\w-]+\.bin/.test(u)), requests.filter((u) => /three|\.bin/.test(u)).join(','));
+    const binsOf = () => bins.filter((b) => /\.bin$/.test(b.url));
+    check('panels: no page loads three.js, and only the scene page loads terrain, to decide what is placed on it', !requests.some((u) => /three/.test(u)) && binsOf().length === 2 && binsOf().every((b) => b.from === 'left' && /terrain\/hma\/everest(\.fill)?\.bin$/.test(b.url)), JSON.stringify(binsOf().map((b) => `${b.from} ${b.url.split('/').pop()}`)));
     const parts = await Promise.all(Object.entries(panels).map(async ([name, f]) => [name, await st(f, () => ({
       topbar: document.querySelector('.topbar').offsetHeight > 0, rail: (document.querySelector('.live__rail')?.offsetHeight ?? 0) > 0,
       side: (document.querySelector('.live__side')?.offsetHeight ?? 0) > 0, band: (document.querySelector('.live__band')?.offsetHeight ?? 0) > 0,
@@ -122,7 +125,8 @@ run('embedded layouts', async (browser) => {
     const onK2 = await until(async () => (await Promise.all(Object.values(panels).map((f) => st(f, () => { const s = window.__summit.store.get(); return `${s.route?.id}|${s.now}`; })))), 100)
       && await until(async () => { const all = await Promise.all(Object.values(panels).map((f) => st(f, () => { const s = window.__summit.store.get(); return `${s.route?.id}|${Date.parse(s.now)}`; }))); return all.every((v) => v === all[0] && v.startsWith('k2-abruzzi|')); });
     check('panels: a route chosen in the top panel opens on every page with one clock', onK2);
-    const m2 = await until(async () => { const m = await model(page); return m.route.routeId === 'k2-abruzzi' && m.state.routeId === 'k2-abruzzi' && m.markers.markers.length === 5 ? m : null; });
+    const m2 = await until(async () => { const m = await model(page); return m.route.routeId === 'k2-abruzzi' && m.state.routeId === 'k2-abruzzi' && m.markers.markers.length + (m.markers.notShown?.length ?? 0) === 5 ? m : null; });
+    check('panels: K2\u2019s route message marks what is placed: Camp 4 unverified and not placed, Camp 3 without a position', m2 && m2.route.waypoints.find((w) => w.id === 'c4')?.placed === false && m2.route.waypoints.find((w) => w.id === 'c1')?.placed === true && !m2.route.waypoints.some((w) => w.id === 'c3') && m2.route.notPlaced.some((w) => w.id === 'c3') && m2.route.linePlaced === true && m2.route.lines.length === 1);
     check('panels: the host gets the K2 route, its markers and an opening camera for it', m2 && m2.state.peakId === 'k2' && m2.state.camera.altM !== 9600, JSON.stringify(m2?.state?.camera));
     check('panels: the top bar clock is in Pakistan time for K2 (route data offset)', /PKT/.test(await panels.top.locator('#clock').innerText()));
 
@@ -130,8 +134,9 @@ run('embedded layouts', async (browser) => {
     await panels.bottom.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
     const m3 = await until(async () => { const m = await model(page); return m.hazardCells && m.hazardCells.n > 0 ? m : null; }, 15000);
     check('panels: switching the Hazards layer on sends geometry-derived cells to the host', m3 && m3.hazardCells.n > 50 && /geometry-only/.test(m3.hazardCells.basis) && m3.state.layers.hazards === true, JSON.stringify(m3?.hazardCells));
-    const bins = requests.filter((u) => /\/terrain\/[\w-]+\.bin/.test(u));
-    check('panels: only the scene page loads terrain for it, and only K2\u2019s', bins.length === 1 && /k2\.bin$/.test(bins[0]), bins.map((u) => u.split('/').pop()).join(','));
+    // Each peak shown is on a finer file: one grid and one fill mask, fetched once each, by the scene page alone.
+    const files = binsOf().map((b) => b.url.replace(/^.*\/terrain\//, '')).sort();
+    check('panels: only the scene page loads terrain, the two peaks\u2019 grids and fill masks once each, and nothing more for the layer', binsOf().every((b) => b.from === 'left') && JSON.stringify(files) === JSON.stringify(['hma/everest.bin', 'hma/everest.fill.bin', 'hma/k2.bin', 'hma/k2.fill.bin']), files.join(','));
     check('panels: the band says what the layer is and what it cannot see', /terrain geometry only|geometry-derived/.test(await panels.bottom.locator('.live__hazard-note').innerText()) && /cannot see/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
     await panels.bottom.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
     check('panels: switching it off clears the cells at the host', await until(async () => (await model(page)).hazardCells.n === 0));
@@ -164,7 +169,7 @@ run('embedded layouts', async (browser) => {
     check('overlay: viewportRect is the rectangle of the hole in the Live map', vr && vr.visible === true && Math.abs(vr.x - hole.x) < 1 && Math.abs(vr.y - hole.y) < 1 && Math.abs(vr.width - hole.width) < 1 && vr.width > 300 && vr.height > 200, JSON.stringify(vr));
     check('overlay: the page and the hole are transparent', /rgba\(0, 0, 0, 0\)|transparent/.test(hole.bg) && /rgba\(0, 0, 0, 0\)|transparent/.test(hole.holeBg), `${hole.bg} / ${hole.holeBg}`);
     check('overlay: the mock host draws its placeholder in the hole', await page.locator('#placeholder').isVisible());
-    check('overlay: no canvas, no three.js and no terrain .bin', await st(app, () => document.querySelectorAll('canvas').length) === 0 && !requests.some((u) => /three|\/terrain\/[\w-]+\.bin/.test(u)));
+    check('overlay: no canvas and no three.js; the terrain is read once, to decide what is placed', await st(app, () => document.querySelectorAll('canvas').length) === 0 && !requests.some((u) => /three/.test(u)) && requests.filter((u) => /\/terrain\/hma\/everest\.bin$/.test(u)).length === 1);
     check('overlay: the whole Live screen is shown around the hole', await app.locator('.live__rail').isVisible() && await app.locator('.live__side').isVisible() && await app.locator('.live__band').isVisible() && await app.locator('.topbar__tabs').isVisible());
     await settle(page, 300);
     await page.screenshot({ path: path.join(FINAL, 'mock-host-overlay.png') });

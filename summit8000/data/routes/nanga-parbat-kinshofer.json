@@ -13,14 +13,29 @@
       "id": "bc",
       "name": "Base Camp (Diamir)",
       "kind": "basecamp",
-      "lat": 35.262,
-      "lon": 74.527,
+      "lat": 35.2588751,
+      "lon": 74.5169806,
       "altM": {
         "min": 4100,
         "max": 4200,
         "typical": 4200
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/6332718653",
+        "url": "https://www.openstreetmap.org/node/6332718653",
+        "osmTimestamp": "2019-03-12T09:05:41Z",
+        "osmVersion": 1,
+        "tags": {
+          "name": "Nanga Parbat Basecamp Diamir",
+          "tourism": "camp_site"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM tourism=camp_site node named for the Diamir base camp; about 975 m WSW of the current position (911 m west, 347 m south) (current point sits on ground 4628 m, +428 m off the listed range). Single mapper node, no survey/source tag; terrain agrees with the listed altitude within +21 m. Independent check: Confirmed: node/6332718653 v1 2019-03-12T09:05:41Z present in osm-cache/map_74.50_35.25_74.55_35.30.xml with tags name='Nanga Parbat Basecamp Diamir', tourism=camp_site; lat/lon copied exactly. Diamir side (about 6.6 km W of the summit), the base camp the Kinshofer route uses; the only other camp_site in the six tiles is Herrligkoffer Base Camp (node/5006126725, Rupal side), not a match. Independent terrain read 4221 m (GLO-30), +21 m over the listed range. Correction: direction/distance from current position was stated as 950 m WNW; it is about 975 m WSW.",
+        "uncertaintyM": 200
+      }
     },
     {
       "id": "c1",
@@ -33,7 +48,8 @@
         "max": 5000,
         "typical": 4900
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c2",
@@ -46,7 +62,8 @@
         "max": 6100,
         "typical": 6100
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c3",
@@ -59,7 +76,8 @@
         "max": 7000,
         "typical": 6800
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c4",
@@ -72,20 +90,66 @@
         "max": 7400,
         "typical": 7200
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 35.2372,
-      "lon": 74.5892,
+      "lat": 35.2384621,
+      "lon": 74.5895446,
       "altM": {
         "min": 8126,
         "max": 8126,
         "typical": 8126
       },
-      "positionVerified": true
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/290594790",
+        "url": "https://www.openstreetmap.org/node/290594790",
+        "osmTimestamp": "2025-07-08T23:33:40Z",
+        "osmVersion": 24,
+        "tags": {
+          "alt_name:de": "Diamir",
+          "alt_name:ur": "ننگا پربت",
+          "ele": "8126",
+          "name": "نانگا پربت",
+          "name:ar": "نانكا بربت",
+          "name:az": "Nanqaparbat",
+          "name:be": "Нангапарбат",
+          "name:cs": "Nanga Parbat",
+          "name:de": "Nanga Parbat",
+          "name:en": "Nanga Parbat",
+          "name:es": "Nanga Parbat",
+          "name:fr": "Nanga Parbat",
+          "name:he": "ננגה פרבט",
+          "name:hi": "नंगा पर्वत",
+          "name:hr": "Nanga Parbat",
+          "name:it": "Nanga Parbat",
+          "name:ja": "ナンガ・パルバット",
+          "name:ks": "نَنٛگہٕ پَربتھ",
+          "name:ml": "നംഗപർവ്വതം",
+          "name:ru": "Нангапарабат",
+          "name:sk": "Nanga Parbat",
+          "name:sl": "Nanga Parbat",
+          "name:sr": "Нанга Парбат",
+          "name:uk": "Нангапарбат",
+          "name:ur": "نانگا پربت",
+          "name:zh": "南迦帕尔巴特峰",
+          "natural": "peak",
+          "prominence": "4609",
+          "source:prominence": "8126-3517 (saddle beside Zoji La)",
+          "westra_ref": "10007",
+          "wikidata": "Q130736",
+          "wikipedia": "ur:نانگا پربت"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM natural=peak node, ele=8126. It lies ~143 m N (140 m north, 31 m east) of the current summit position and within ~20 m of the DEM maximum recorded in terrain/nanga-parbat.json (35.2386111, 74.5894444, 8104 m). GLO-30 reads low on sharp summits (terrain file demError: -127 m at the current position, -22 m at the DEM maximum), so the -27 m shortfall here is DEM error, not a 150 m inconsistency in position; recorded as sourced. Current position matches en.wikipedia (35 14 15 N, 74 35 21 E, arc-second rounded, no survey cited). Note the terrain file origin (lat0/lon0) is the current summit position; moving the summit would shift the local frame. Independent check: Confirmed: node/290594790 v24 2025-07-08T23:33:40Z present in cache (osm-cache/map_74.55_35.20_74.60_35.25.xml and neighbours) with natural=peak, ele=8126, name:en='Nanga Parbat', wikidata=Q130736; lat/lon copied exactly. Main summit, distinct from South Peak node/2678845870 and Northeast Peak node/2678845885. Independent terrain read 8099 m (GLO-30), 27 m below 8126, inside the 150 m tolerance; about 19 m from the DEM maximum. Correction: offset from current position is about 143 m, not 135 m.",
+        "uncertaintyM": 30
+      }
     }
   ],
   "sections": [
@@ -247,10 +311,11 @@
     "https://explorersweb.com/winter-nanga-parbat-the-tale-behind-tamaras-retreat-climbers-on-the-way-back-2016-03-02-35845/",
     "https://explorersweb.com/bad-weather-thwarts-k2-summit-attempt-bulgarians-on-nanga-parbat-summit-push-2016-07-13-64641/",
     "https://en.wikipedia.org/wiki/Eight-thousander",
-    "https://explorersweb.com/andrzej-bargiel-skis-nanga-parbat/"
+    "https://explorersweb.com/andrzej-bargiel-skis-nanga-parbat/",
+    "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon other than the summit come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 6 waypoints: 2 sourced, 0 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 4 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: the items listed in verification.stillUnverified (Base Camp 4,100 m, Camp 1 below 5,000 m, Camp 2 5,800 m, the 10-18 h summit day, expedition length and access, the couloir length) still come from web-search extracts of operator pages and an unreachable journal PDF (research notes routes_pakistan.md), not from full-page reads; the other altitudes, the season, oxygen practice, fixed rope and the hazard notes were read at source on 2026-12-29",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
     "summit-coords-verified: summit lat/lon read at source on Wikipedia's list page (35 14 14 N, 74 35 21 E = 35.2372, 74.5892), so the summit waypoint has positionVerified true; every other waypoint stays false. Neither Wikipedia page cites a survey",

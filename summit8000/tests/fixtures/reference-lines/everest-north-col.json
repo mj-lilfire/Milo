@@ -1,0 +1,436 @@
+{
+  "id": "everest-north-col",
+  "peakId": "everest",
+  "name": "North Col / Northeast Ridge (Tibet)",
+  "season": {
+    "main": "spring (pre-monsoon)",
+    "summitWindow": null,
+    "notes": "No north-side-specific summit window dates sourced; the south-side window is mid to late May. Base camp is reached by road; BC to ABC is about 22-25 km, two days with an interim camp the first time and one day once acclimatised. Average spring expedition on the Tibet side is about 37 days."
+  },
+  "utcOffsetMinutes": 480,
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Base Camp (Rongbuk)",
+      "kind": "basecamp",
+      "lat": 28.14139,
+      "lon": 86.85139,
+      "altM": {
+        "min": 5150,
+        "max": 5200,
+        "typical": 5180
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "interim",
+      "name": "Interim Camp",
+      "kind": "camp",
+      "lat": 28.075,
+      "lon": 86.925,
+      "altM": {
+        "min": 5800,
+        "max": 6100,
+        "typical": 5800
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "abc",
+      "name": "Advanced Base Camp",
+      "kind": "camp",
+      "lat": 28.025,
+      "lon": 86.945,
+      "altM": {
+        "min": 6400,
+        "max": 6500,
+        "typical": 6492
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1 (North Col)",
+      "kind": "camp",
+      "lat": 28.0163,
+      "lon": 86.9232,
+      "altM": {
+        "min": 7000,
+        "max": 7020,
+        "typical": 7020
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2 (north ridge)",
+      "kind": "camp",
+      "lat": 28.006,
+      "lon": 86.9302,
+      "altM": {
+        "min": 7544,
+        "max": 7800,
+        "typical": 7700
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c3",
+      "name": "Camp 3 (final camp)",
+      "kind": "camp",
+      "lat": 27.9995,
+      "lon": 86.9342,
+      "altM": {
+        "min": 8230,
+        "max": 8300,
+        "typical": 8300
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "first-step",
+      "name": "First Step",
+      "kind": "feature",
+      "lat": 27.9936,
+      "lon": 86.9302,
+      "altM": {
+        "min": 8501,
+        "max": 8564,
+        "typical": 8564
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "second-step",
+      "name": "Second Step",
+      "kind": "feature",
+      "lat": 27.9914,
+      "lon": 86.9281,
+      "altM": {
+        "min": 8577,
+        "max": 8626,
+        "typical": 8577
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "third-step",
+      "name": "Third Step",
+      "kind": "feature",
+      "lat": 27.9898,
+      "lon": 86.9262,
+      "altM": {
+        "min": 8690,
+        "max": 8710,
+        "typical": 8690
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 27.98833,
+      "lon": 86.92528,
+      "altM": {
+        "min": 8848.86,
+        "max": 8848.86,
+        "typical": 8848.86
+      },
+      "positionVerified": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-interim",
+      "name": "Base Camp to Interim Camp",
+      "from": "bc",
+      "to": "interim",
+      "hazards": [],
+      "hoursUp": {
+        "min": 5,
+        "max": 6
+      },
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "interim-to-abc",
+      "name": "Interim Camp to Advanced Base Camp",
+      "from": "interim",
+      "to": "abc",
+      "hazards": [],
+      "hoursUp": {
+        "min": 6,
+        "max": 6
+      },
+      "hoursDown": null,
+      "fixedRope": null
+    },
+    {
+      "id": "abc-to-north-col",
+      "name": "Advanced Base Camp to North Col",
+      "from": "abc",
+      "to": "c1",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Snow and ice wall to the col with one steep section of about 60 degrees; ascenders up, rappel down"
+        },
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Deep crevasses, sometimes laddered"
+        },
+        {
+          "type": "serac",
+          "severity": 1,
+          "note": "Seracs beside the route; one experienced guide reports never having seen ice fall from them"
+        }
+      ],
+      "hoursUp": {
+        "min": 2,
+        "max": 7
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "north-col-to-c2",
+      "name": "North Col to Camp 2",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "wind",
+          "severity": 3,
+          "note": "Section known for high winds; check conditions before going onto this part of the ridge"
+        },
+        {
+          "type": "cold",
+          "severity": 3,
+          "note": "Cold is a signature hazard of the north side"
+        }
+      ],
+      "hoursUp": {
+        "min": 3,
+        "max": 6
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c2-to-c3",
+      "name": "Camp 2 to Camp 3",
+      "from": "c2",
+      "to": "c3",
+      "hazards": [
+        {
+          "type": "wind",
+          "severity": 3,
+          "note": "Exposed rocky ridge"
+        },
+        {
+          "type": "cold",
+          "severity": 3,
+          "note": "Cold"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Final camp at 8,200-8,300 m, higher than the south side top camp"
+        }
+      ],
+      "hoursUp": {
+        "min": 4,
+        "max": 8
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c3-to-first-step",
+      "name": "Camp 3 to First Step",
+      "from": "c3",
+      "to": "first-step",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,300 m"
+        },
+        {
+          "type": "wind",
+          "severity": 3,
+          "note": "Northeast Ridge"
+        },
+        {
+          "type": "cold",
+          "severity": 3,
+          "note": "Cold"
+        }
+      ],
+      "hoursUp": {
+        "min": 1,
+        "max": 2
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "first-to-second-step",
+      "name": "First Step to Second Step",
+      "from": "first-step",
+      "to": "second-step",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "Rock steps are the main difficulty; the Second Step is the hardest of the three"
+        },
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Ridge above 8,500 m"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,500 m"
+        },
+        {
+          "type": "crowding",
+          "severity": 2,
+          "note": "The Second Step ladder is notorious for long delays, raising frostbite and altitude-illness risk; harder to descend than to climb"
+        }
+      ],
+      "hoursUp": {
+        "min": 1,
+        "max": 2
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "second-to-third-step",
+      "name": "Second Step to Third Step",
+      "from": "second-step",
+      "to": "third-step",
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Rock step"
+        },
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Ridge above 8,500 m"
+        },
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,500 m"
+        }
+      ],
+      "hoursUp": {
+        "min": 1,
+        "max": 2
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "third-step-to-summit",
+      "name": "Third Step, summit pyramid and final section",
+      "from": "third-step",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "Above 8,690 m"
+        },
+        {
+          "type": "exposure",
+          "severity": 3,
+          "note": "Summit pyramid"
+        }
+      ],
+      "hoursUp": {
+        "min": 3,
+        "max": 3
+      },
+      "hoursDown": null,
+      "fixedRope": true
+    }
+  ],
+  "summitDay": {
+    "typicalStart": "around 10 pm from the top camp; climbers without oxygen leave around 9 pm",
+    "hoursRoundTrip": {
+      "min": 12,
+      "max": 16
+    },
+    "turnaround": null
+  },
+  "oxygen": {
+    "typicalUse": "Oxygen-assisted climbers sleep on oxygen at Camp 1 (North Col) on the summit push and stay on it to the top. CTMA rules (document quoted Sept 2024) require oxygen throughout above 7,000 m."
+  },
+  "sources": [
+    "https://www.alanarnette.com/everest/everestnorthroutes.php",
+    "https://alpenglowexpeditions.com/expeditions/mount-everest-north-side-rapid-ascent/",
+    "https://alpenglowexpeditions.com/wp-content/uploads/2025/01/Everest-Trip-Packet-2026.pdf",
+    "https://explorersweb.com/everest-north-side-climbers-guide/",
+    "https://explorersweb.com/no-everest-north-side-cho-oyu-or-shisha-pangma-this-spring/",
+    "https://en.wikipedia.org/wiki/Mount_Everest",
+    "https://en.wikipedia.org/wiki/Everest_base_camps",
+    "https://explorersweb.com/a-look-at-ctma-rules-for-everests-north-side-shisha-pangma-and-cho-oyu/",
+    "https://www.alanarnette.com/2026/12/22/how-much-does-it-cost-to-climb-everest-2027-edition/"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/everest.md",
+    "stillUnverified": [
+      "North-side turnaround time: not stated on any fetched page",
+      "South Camp 3 typical 7,200 m and north Camp 2 typical 7,700 m: editorial picks inside sourced ranges, on no fetched page",
+      "North Camp 3 lower figure of 8,200 m (Alpenglow 2026 trip packet, host refused); lowest value read is 8,230 m",
+      "Coordinates with no fetched source: south Camp 1, Camp 2, Camp 3, Balcony, South Summit; north Interim Camp, ABC, Camp 2, Camp 3, First, Second and Third Steps. ABC is only described ('northwestern side moraine of the East Rongbuk Glacier, under the slopes of Changtse')",
+      "All Wikipedia coordinates proposed (summit, both base camps, South Col, Hillary Step) are arc-second or index-level values, not surveyed camp positions; positionVerified and coordsVerified should stay false until checked against the terrain model. No sets-verified change is proposed",
+      "North Col position: Wikipedia 28.01583, 86.92500 differs by about 185 m from the terrain-fitted 28.0163, 86.9232; not proposed as a change",
+      "Per-section descent times (hoursDown) on both routes: only aggregate return times are published",
+      "North c3-to-first-step hoursUp (stored 1-2 h): the source gives only C3 to Mushroom Rock (beyond the First Step) as 2 hours",
+      "North-side summit window dates: nothing north-specific found",
+      "Hazards for bc-to-interim and interim-to-abc: pages describe moraine walking and altitude gain only; left empty",
+      "Accident locations by route section: need the Himalayan Database download; its website has no per-expedition pages",
+      "Whether Tibet opens to foreign teams in spring 2027: unconfirmed as of 22 Dec 2026",
+      "Operator-sourced values from alpineascents.com, alpineinstitute.com, alpenglowexpeditions.com and mountainproject.com: hosts refused, so nothing taken from them was re-read",
+      "Hazard severity scores remain editorial"
+    ]
+  },
+  "flags": [
+    "positions-approximate: base camp and summit lat/lon are arc-second Wikipedia coordinates (read 2026-12-29), not surveyed positions; Interim Camp and Advanced Base Camp come from general knowledge with no fetched source; the North Col, Camp 2, Camp 3 and the Steps are terrain fits (see terrain-fit). All stay positionVerified:false and must be checked against the terrain model before use",
+    "terrain-fit: the North Col (c1), Camp 2, Camp 3 and the three Steps were placed on the crest line of the project terrain model (terrain/everest, Copernicus GLO-30) at the point whose model elevation is closest to the waypoint typical altitude; the col is the lowest crest point between Everest and Changtse. Model elevations there: third-step 8692 m, second-step 8570 m, first-step 8494 m, c3 8299 m, c2 7707 m, c1 6994 m. This is a fit to a 30 m model that reads about 110-130 m low at the summit, so the Steps are probably placed too close to the summit; positions stay positionVerified:false. The fit used the typical altitudes stored before the 2026-12-29 verification (c1 7,010 m, first-step 8,500 m); the typical values are now 7,020 m and 8,564 m and the positions were not refitted",
+    "terrain-mismatch: the Rongbuk base camp position lies about 17.0 km north of the summit, outside the +-16 km Everest terrain tile, so terrain-derived values do not exist for it or for the first part of bc-to-interim",
+    "interim-altitude-resolved: the live Arnette page gives Interim Camp as 19,000 ft / 5,800 m, not 6,190 m; this agrees with the terrain model reading of about 5,875 m at the stored position. Wikipedia places an intermediate camp higher, at about 6,100 m at the base of Changtse. The stored lat/lon is still general knowledge and unverified; the camp is optional (one or two nights on the first trip only).",
+    "unverified-at-source: partly resolved on 2026-12-29. Altitude ranges, most section times, fixed-rope values, summit-day start, oxygen and access items were read on fetched pages and independently re-checked (see verification); the c3-to-first-step and first-to-second-step hours, the Camp 2 typical altitude, remaining hazard notes and everything listed in verification.stillUnverified were not",
+    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "point-estimates: where a source gave a single figure, hours are stored with min equal to max; this does not mean the value is precise",
+    "summit-coords: 27.98833 N, 86.92528 E as given by Wikipedia Mount Everest (27 59 18 N, 86 55 31 E), an arc-second value read on the page; not a surveyed position, so positionVerified stays false",
+    "access-2026 [unverified with CTMA or government; read on ExplorersWeb 24 Feb, 2 Mar and 24 Aug 2026 and Arnette 22 Dec 2026]: the Tibet side was closed to foreign teams in spring 2026 (CTMA letter to outfitters; one Chinese team climbed, 24 summits) and no Everest permits were seen for autumn 2026; cause reported as an investigation following a fireworks display near Shigatse in September 2025. Reopening for spring 2027 was expected by outfitters but had no official confirmation as of 22 Dec 2026. No CTMA or government statement was read directly.",
+    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
+    "c2-altitude-disagreement: Camp 2 is quoted at 7,544 m, 7,550 m and 7,775 m, with tents reported from 7,600 to 7,800 m; the typical value of 7,700 m is an editorial pick within that range, on no fetched page and not the midpoint",
+    "summit-day-hours: 12-16 h is the sum of two figures in the Arnette text (8 to 10 hours to summit, another 4 to 6 to return to C3). The table on the same page says \"Return to Camp 3: 7-8 hours\", so the page is internally inconsistent and 16 h may be too low a maximum",
+    "c2-to-c3 hours: about 8 h without oxygen, about 4 h with (ExplorersWeb). north-col-to-c2: 3 to 5 h (Arnette), about 4 h, or 6 h without supplemental oxygen (ExplorersWeb)",
+    "oxygen-rule [read on ExplorersWeb, 18 Sep 2024, quoting the CTMA document]: 'Oxygen must be used throughout the journey above 7,000m'; every foreign climber must be accompanied by a professional guide. Whether the rule is unchanged for 2027 is not known.",
+    "gap: no sourced accident-location data, no north-specific summit window, and no fixed-rope information below Advanced Base Camp (fixedRope is null on bc-to-interim and interim-to-abc)",
+    "gap: no sourced hazard detail for section(s): bc-to-interim, interim-to-abc (pages describe moraine walking and altitude gain only); an empty hazard list means not sourced, not hazard-free",
+    "step-hours: c3-to-first-step (1-2 h) was not confirmed: the source gives only Camp 3 to Mushroom Rock, beyond the First Step, as 2 hours. first-to-second-step keeps 1-2 h: a proposed cut of the maximum to 1 h did not pass the independent check, and long delays are reported at the Second Step",
+    "first-time-hours: bc-to-interim (5-6 h) and interim-to-abc (6 h) are first-trip times; once acclimatised Base Camp to Advanced Base Camp is done in one day",
+    "altitude-spread: where sources disagree the waypoint altM carries the lowest and highest values read (base camp 5,150-5,200 m, Advanced Base Camp 6,400-6,500 m, First Step 8,501-8,564 m, Second Step 8,577-8,626 m, Third Step 8,690-8,710 m); the Camp 3 lower figure of 8,200 m was replaced by 8,230 m, the lowest value read",
+    "sources-not-reached: the alpenglowexpeditions.com pages in sources could not be fetched; nothing taken from them was re-read",
+    "ctma-entry-rules: foreign climbers need a prior 7,000 m ascent and a 1:1 client to high-altitude-worker ratio; guided groups only; permit US$15,800 per foreign client and US$4,500 per Nepali staff (Aug 2026 figures); helicopter rescue is not normally permitted on this side.",
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+  ]
+}

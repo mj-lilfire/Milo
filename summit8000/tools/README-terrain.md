@@ -43,94 +43,254 @@ Outputs:
   (plus `fallback` for a peak on a finer file, see below), updated by every build, so the app can ask which peaks have terrain and how big each
   tile is instead of hardcoding it.
 
-Tile sizes: every peak is 32 km square at 1024 x 1024 except Everest, which `--peaks`
+Tile sizes (GLO-30 files): every peak is 32 km square at 1024 x 1024 except Everest, which `--peaks`
 builds at 36 km and 1152 x 1152 (`TILE_OVERRIDES` in the tool; `everest.bin` is 2.65 MB).
 The north-side base camp is about 17 km north of the summit, outside a 32 km tile; at
 36 km both Everest routes fit with about 1 km to spare, at the same 31.3 m spacing.
 The Everest Unreal heightmap covers the same 36 km at 1009 samples (35.7 m per sample).
 Lhotse has its own 32 km tile.
 
-## Finer terrain: the `terrain/hma/` files (Everest trial)
+## Finer terrain: the `terrain/hma/` files (generator 2.0, eleven peaks)
 
-Everest is on a finer grid, as a trial; the other 13 peaks stay on GLO-30.
+Eleven peaks are on a finer grid: Everest, Lhotse, Cho Oyu, Shishapangma, Makalu, K2, Broad
+Peak, Gasherbrum II, Gasherbrum I, Nanga Parbat and Manaslu. Three stay on GLO-30:
 
-- `terrain/hma/everest.json` + `everest.bin`: 2305 x 2305 nodes over the same 36 km square and
-  centre as `terrain/everest.*` (15.625 m spacing), same contract (little-endian Uint16, row 0
-  north, value = round(elevation x 4), node registration).
+- **Kangchenjunga**: a finer file exists, but only 47.1% of its nodes are measured 8 m data
+  (`hmaCoverageFraction` 0.4706) and its summit is filled. Not switched.
+- **Annapurna I**: a finer file exists, but only 37.0% of its nodes are measured (0.3703). Not
+  switched.
+- **Dhaulagiri**: there is no finer file.
+
+The two unused files (`hma/kangchenjunga.*`, `hma/annapurna-i.*`) pass the same checks as the
+others (table below); they are left out for coverage alone, and the app never requests them.
+
+What a finer file is:
+
+- `terrain/hma/<id>.json` + `<id>.bin`: the same square and centre as `terrain/<id>.*`, same
+  contract (little-endian Uint16, row 0 north, value = round(elevation x 4), node registration).
+  Everest: 2305 x 2305 nodes over 36 km. The other ten: 2049 x 2049 over 32 km. Both come to
+  15.625 m a node; the app works the spacing out from each file's extent and node count and
+  never assumes it.
+- `terrain/hma/<id>.fill.bin`: the per-node fill mask named in the JSON (`fillMask.file`). One
+  byte a node, row 0 north, same cols and rows. 0 measured 8 m height; 1 filled from GLO-30,
+  not shifted; 2 an 8 m reading rejected as a blunder, replaced by GLO-30; 3 a needle tower
+  removed; 4 GLO-30 fill shifted to meet the 8 m data at the edge of the gap (feathered).
 - Source: NASA High Mountain Asia 8 m DEM mosaic (HMA_DEM8m_MOS v1), averaged down to the grid.
-  The 8 m heights are ellipsoidal; they were moved onto the GLO-30 vertical reference by ONE
-  measured constant (+25.35 m, `verticalOffsetAppliedM`), not by a geoid model.
-- Where the 8 m data has gaps or was rejected (1.67% of nodes, mostly the steep walls south and
-  south-east of the summit) the node is taken from GLO-30. `gapFilledShareGrid` is a 48 x 48 map
-  (row 0 north, blocks of about 750 m) of the GLO-30 share in each block.
+  The 8 m heights are ellipsoidal; each tile was moved onto the GLO-30 vertical reference by ONE
+  measured constant (`verticalOffsetAppliedM`), not by a geoid model. `verticalOffsetBySquare`
+  repeats that measurement in each quarter-width square of the tile and gives the spread.
 - **Who generates them:** `summit8000/unreal/Tools/hma_web_export.py`, run on the owner's PC.
-  It needs a NASA Earthdata login to download the 8 m tile, and it reads `terrain/everest.bin`
-  for the fill, so `build_terrain.py` has to have built the GLO-30 Everest tile first. This
-  tool (`build_terrain.py`) does not make the `hma/` files and nothing in the web session can.
-- `terrain/index.json` points Everest at `hma/everest.json` and keeps the GLO-30 file as
-  `fallback`: `{ "file": "hma/everest.json", "cols": 2305, "rows": 2305, "halfWidthKm": 18.0,
-  "fallback": { "file": "everest.json", "cols": 1152, "rows": 1152 } }`. If the finer file
-  cannot be loaded the app uses the fallback and says so on the page. `build_terrain.py` keeps
-  such an entry when it rebuilds the GLO-30 tile (it only refreshes `fallback`). An index file
-  name may be a plain name or one folder of letters, digits and underscores plus a name; the
-  app refuses anything else (`app/terrainLoader.js`).
-- Keep `terrain/everest.json` and `everest.bin`: they are the fallback, and the app reads
-  `everest.json` (not the `.bin`) with the finer file for the allowance in gap-filled blocks.
+  It needs a NASA Earthdata login, and it reads `terrain/<id>.bin` for the fill, so
+  `build_terrain.py` has to have built the GLO-30 tile first. This tool (`build_terrain.py`)
+  does not make the `hma/` files and nothing in the web session can.
+- `terrain/index.json` points each switched peak at `hma/<id>.json` and keeps the GLO-30 file as
+  `fallback`, for example `{ "file": "hma/k2.json", "cols": 2049, "rows": 2049, "halfWidthKm":
+  16.0, "fallback": { "file": "k2.json", "cols": 1024, "rows": 1024 } }`. `build_terrain.py`
+  keeps such an entry when it rebuilds the GLO-30 tile (it only refreshes `fallback`). An index
+  file name may be a plain name or one folder of letters, digits and underscores plus a name; a
+  mask name must be a plain `.bin` name beside its JSON. The app refuses anything else
+  (`app/terrainLoader.js`).
+- Keep every `terrain/<id>.json` and `<id>.bin`: they are the fallback, and the app reads the
+  30 m `<id>.json` (not its `.bin`) with the finer file for the allowance on filled terrain.
 
-What the app does with a finer file (`core/terrain.js`, `core/hazard.js`):
+### Verification before switching (`tools/verify_hma.py`)
 
-- Wording (grid spacing, source, both credits, the vertical shift, the gap-fill share) is read
-  from the file's own JSON. The NASA citation (`citation`) and the Copernicus attribution
-  (`attribution`) are both shown.
-- Elevation allowance: the HMA JSON has no `demError`, so the same one-point rule is applied
-  to the grid by the app (grid at the summit position minus the listed height, and the highest
-  node within 1.5 km minus the listed height; the larger, rounded up). Result for Everest:
-  -18.4 m and -9.4 m, so +/-19 m, against +/-122 m for GLO-30. This is NOT a measured accuracy
-  of the HMA grid: it is one point, on data shifted by a constant. In every block of the gap map
-  that holds ANY filled node (share above zero: 752 of 2,304 blocks, about a third of the tile),
-  and within one cell of such a block, the GLO-30 figure (+/-122 m) is used instead and the
-  point, section or sight line is marked "Filled terrain". Reason: the file gives a share per
-  block, not which nodes are filled; filled patches meet the HMA data at steps of tens of
-  metres up to about 264 m between neighbouring nodes, and about one filled node in six lies in
-  a block under 5%. `GAP_SHARE_NOTABLE` (5%) is now descriptive only.
-- Lines of sight on a finer file are called blocked or not blocked only when the margin
-  exceeds the GLO-30 allowance (+/-122 m), not the one-point +/-19 m (`losAllowance` in
-  `core/terrain.js`). A cautious default for the trial; the owner decides whether to relax it
-  once the HMA grid has an independent check.
-- Hazard classes (slope band, runout, fall consequence, lee) are computed on the grid averaged
+`python3 tools/verify_hma.py [--json out.json] [id ...]` reads the files and changes nothing.
+A peak is switched only if every check passes: byte sizes; cols and rows; extent and origin
+equal to `terrain/<id>.json` and to `data/peaks.json`; registration against the 30 m grid (slope
+correlated against the 30 m data resampled to the finer nodes, measured nodes only, shifts of
+up to 6 nodes tried, parabola through the peak; the shift must be under one node, 15.6 m; the
+method is good to a few metres, not better); no zero cell and none outside 300 to 8,900 m;
+lowest and highest value equal to the JSON; no cell more than 700 m from the 30 m model; mask
+counts, `gapFilledCells`, `hmaCoverageFraction` and the share-grid counts equal to what the mask
+holds; the seam step figures equal to the JSON (to 0.36 m: the JSON's were taken before the
+grid was rounded to quarter metres). Run on 2026-12-30:
+
+| Peak | Bytes .bin / mask | Nodes a side | Extent = 30 m file | Shift E, N (total) m | Lowest / highest m | Zero or absurd cells | Highest node in the tile | High point by the `demSummit` rule | Mask counts = JSON | Measured | Vertical spread m | Result |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| everest | 10,626,050 / 5,313,025 | 2305 | yes | +6.7, -3.4 (7.5) | 3,203.8 / 8,839.5 | 0 | 8,839.5 m at 0.04 km | 8,839.50 m at 35 m, measured | yes | 98.7% | 12.56 | pass, switched |
+| lhotse | 8,396,802 / 4,198,401 | 2049 | yes | +6.6, -3.5 (7.5) | 3,628.5 / 8,839.0 | 0 | 8,839.0 m at 3.03 km | 8,499.75 m at 66 m, measured | yes | 98.8% | 12.25 | pass, switched |
+| cho-oyu | 8,396,802 / 4,198,401 | 2049 | yes | +5.1, -3.8 (6.3) | 4,526.2 / 8,188.8 | 0 | 8,188.8 m at 0.06 km | 8,188.75 m at 63 m, measured | yes | 96.7% | 2.47 | pass, switched |
+| shishapangma | 8,396,802 / 4,198,401 | 2049 | yes | -0.5, -0.8 (0.9) | 4,072.0 / 8,020.8 | 0 | 8,020.8 m at 0.08 km | 8,020.75 m at 78 m, filled (mask 4) | yes | 93.7% | 4.11 | pass, switched |
+| makalu | 8,396,802 / 4,198,401 | 2049 | yes | +8.0, -2.9 (8.5) | 3,089.8 / 8,772.5 | 0 | 8,772.5 m at 19.43 km | 8,464.00 m at 49 m, filled (mask 4) | yes | 89.6% | 25.62 | pass, switched |
+| k2 | 8,396,802 / 4,198,401 | 2049 | yes | +1.1, -0.4 (1.1) | 3,971.2 / 8,606.8 | 0 | 8,606.8 m at 0.11 km | 8,606.75 m at 109 m, measured | yes | 84.8% | 12.65 | pass, switched |
+| broad-peak | 8,396,802 / 4,198,401 | 2049 | yes | +2.9, -0.9 (3.0) | 4,156.0 / 8,607.2 | 0 | 8,607.2 m at 9.29 km | 7,994.00 m at 154 m, filled (mask 4) | yes | 80.9% | 22.94 | pass, switched |
+| gasherbrum-ii | 8,396,802 / 4,198,401 | 2049 | yes | +2.6, -1.2 (2.9) | 4,213.2 / 8,606.0 | 0 | 8,606.0 m at 18.63 km | 8,009.50 m at 99 m, filled (mask 4) | yes | 77.1% | 19.5 | pass, switched |
+| gasherbrum-i | 8,396,802 / 4,198,401 | 2049 | yes | +0.3, -2.9 (3.0) | 4,245.8 / 8,039.8 | 0 | 8,039.8 m at 15.82 km | 8,013.50 m at 113 m, filled (mask 4) | yes | 76.6% | 29.25 | pass, switched |
+| nanga-parbat | 8,396,802 / 4,198,401 | 2049 | yes | -0.1, +4.9 (4.9) | 1,692.0 / 8,116.2 | 0 | 8,116.2 m at 0.16 km | 8,116.25 m at 157 m, measured | yes | 72.4% | 18.66 | pass, switched |
+| manaslu | 8,396,802 / 4,198,401 | 2049 | yes | -2.7, -1.0 (2.9) | 1,129.8 / 8,037.2 | 0 | 8,037.2 m at 0.12 km | 8,037.25 m at 119 m, filled (mask 4) | yes | 71.4% | 7.99 | pass, switched |
+| kangchenjunga | 8,396,802 / 4,198,401 | 2049 | yes | -0.4, +0.6 (0.7) | 2,240.2 / 8,568.0 | 0 | 8,568.0 m at 0.10 km | 8,568.00 m at 99 m, filled (mask 4) (highest node within 300 m) | yes | 47.1% | 6.34 | pass, NOT switched (coverage) |
+| annapurna-i | 8,396,802 / 4,198,401 | 2049 | yes | +7.1, -3.2 (7.8) | 1,245.2 / 8,094.0 | 0 | 8,094.0 m at 0.07 km | 8,094.00 m at 66 m, measured (highest node within 300 m) | yes | 37.0% | 8.16 | pass, NOT switched (coverage) |
+
+Reading the table:
+
+- The highest node of a tile is often another mountain (Everest on the Lhotse and Makalu tiles,
+  K2 on the Broad Peak and Gasherbrum II tiles). The app never uses it as the summit.
+- Shift: the five eastern Nepal tiles (Everest, Lhotse, Cho Oyu, Makalu, Annapurna I) all sit
+  6 to 9 m east and about 3 m south of the 30 m grid; the Karakoram and the others are within
+  5 m. All are under one node, so all pass, but the eastern figure is consistent enough to be a
+  real offset between the two products and not noise. **Unverified which product is off.**
+  Horizontal error is not part of any allowance in the app.
+- Six switched peaks have a high point that is **filled terrain** (mask 4: GLO-30 shifted to
+  meet the 8 m data): Shishapangma, Makalu, Broad Peak, Gasherbrum II, Gasherbrum I, Manaslu.
+  The summit height note on those peaks says the top is 30 m data, and by how much it was
+  shifted (Makalu about +360 m, Shishapangma +236 m, Manaslu -8 m).
+
+### What the app does with a finer file (`core/terrain.js`, `core/hazard.js`)
+
+- **Wording** (grid spacing, source, both credits, the vertical shift and its spread, the fill
+  shares, the join figures, the generator's rejection rule) is read from the file's own JSON for
+  every peak. The NASA citation (`citation`) and the Copernicus attribution (`attribution`) are
+  both shown. Two sentences are recorded measurements tied to the Everest file by id and are
+  shown on Everest only (`RECORDED_CHECKS`, `SECTION_SLOPE_CHECKS`); the tests repeat both.
+- **The mask rule.** A height, a profile sample, a line-of-sight sample or a hazard cell is
+  *measured* only if every node it is worked out from has mask 0. A height is interpolated from
+  up to four nodes (one when the point is on a node, two on a grid line). A hazard cell is
+  worked out from the nodes within 91 m of it (the 60 m fall search plus one 31 m slope cell).
+  Anything else is marked "Filled terrain" and carries the 30 m model's allowance for that
+  peak. Unknown mask values count as not measured.
+- **If the mask is missing or the wrong size** the finer grid still loads and the older block
+  rule is used: every 750 m block of `gapFilledShareGrid` (667 m on the 32 km tiles) that holds
+  any filled node is treated as filled. The caption shows "Fill mask not loaded", the notes say
+  why, and the result is not cached, so the mask is asked for again the next time the peak is
+  opened.
+- **Mask against block rule, Everest:** 98.2% of the tile is treated as measured with the mask,
+  66.9% under the block rule (762 of 2,304 blocks held a filled node). South Col route line:
+  10.59 of 10.59 km measured with the mask, 9.77 km under the block rule. North Col route line:
+  22.21 of 22.24 km measured with the mask (39 m is feathered fill), 15.63 km under the block
+  rule. All eleven (share of the tile's cells, and km of each route line, treated as measured;
+  the block-rule column is what the same file gives when its mask is withheld):
+
+  | Peak | Tile, mask | Tile, block rule | Route line | Line measured, mask | Line measured, block rule |
+  |---|---|---|---|---|---|
+  | everest | 98.2% | 66.9% | everest-south-col | 10.59 of 10.59 km | 9.77 km |
+  | everest | 98.2% | 66.9% | everest-north-col | 22.21 of 22.24 km | 15.63 km |
+  | lhotse | 98.3% | 72.4% | lhotse-west-face | 9.22 of 9.22 km | 9.14 km |
+  | cho-oyu | 95.4% | 55.1% | cho-oyu-nw-ridge | 6.34 of 6.49 km | 2.10 km |
+  | shishapangma | 91.4% | 48.5% | shishapangma-north | 3.63 of 4.00 km | 0.73 km |
+  | makalu | 87.1% | 39.1% | makalu-nw-ridge | 10.74 of 11.41 km | 6.04 km |
+  | k2 | 80.5% | 14.0% | k2-abruzzi | 4.49 of 6.43 km | 2.32 km |
+  | broad-peak | 76.6% | 17.2% | broad-peak-west-face | 3.93 of 4.45 km | 1.20 km |
+  | gasherbrum-ii | 72.2% | 13.6% | gasherbrum-ii-sw-ridge | 4.65 of 7.53 km | 0.54 km |
+  | gasherbrum-i | 71.8% | 14.3% | gasherbrum-i-japanese-couloir | 6.72 of 8.94 km | 0.04 km |
+  | nanga-parbat | 65.9% | 6.6% | nanga-parbat-kinshofer | 6.11 of 6.38 km | 0.41 km |
+  | manaslu | 65.3% | 6.2% | manaslu-ne-face | 3.79 of 5.83 km | 0.00 km |
+- **Elevation allowance on measured terrain.** The HMA JSON has no `demError`, so the same
+  one-point rule as the 30 m files is applied to the grid by the app (grid at the summit position
+  minus the listed height, and the highest node within 1.5 km minus the listed height; the
+  larger, rounded up). Where the file gives `verticalOffsetBySquare.spreadM` the allowance is
+  never below that spread (rounded up). On all eleven peaks the one-point figure is the larger,
+  so the floor does not bind today. This is NOT a measured accuracy: it is one point, on data
+  shifted by a constant, and on six peaks that point is filled terrain (the notes say so).
+- **Elevation allowance on filled terrain:** the 30 m file's own `demError` figure for that
+  peak, never less than the measured-terrain figure.
+
+| Peak | Measured terrain | Filled terrain | Vertical spread between squares |
+|---|---|---|---|
+| everest | ±19 m | ±122 m | 12.56 m |
+| lhotse | ±81 m | ±169 m | 12.25 m |
+| cho-oyu | ±4 m | ±153 m | 2.47 m |
+| shishapangma | ±102 m | ±241 m | 4.11 m |
+| makalu | ±44 m | ±440 m | 25.62 m (file warns) |
+| k2 | ±60 m | ±93 m | 12.65 m |
+| broad-peak | ±131 m | ±132 m | 22.94 m (file warns) |
+| gasherbrum-ii | ±83 m | ±115 m | 19.5 m (file warns) |
+| gasherbrum-i | ±89 m | ±125 m | 29.25 m (file warns) |
+| nanga-parbat | ±129 m | ±129 m | 18.66 m (file warns) |
+| manaslu | ±140 m | ±140 m | 7.99 m |
+
+  Cho Oyu's ±4 m is what the rule gives (the grid reads 3.5 m under the listed height at the
+  summit position and 0.8 m over it at the high point; spread 2.47 m). It is far smaller than
+  any plausible error of the grid away from the summit. **Owner decision wanted:** whether a
+  floor that does not come from the files should apply.
+- **Vertical spread warning.** Five files carry `verticalOffsetBySquare.warning` (spread over
+  15 m: Gasherbrum I 29.3, Makalu 25.6, Broad Peak 22.9, Gasherbrum II 19.5, Nanga Parbat
+  18.7 m). The terrain notes of those peaks show the figure and the warning.
+- **Lines of sight.** With the mask, a result is weighed against the measured-terrain allowance
+  only when every sample on the line (every half cell, both ends included) is measured;
+  otherwise against the 30 m model's allowance. The result names the allowance it used and why.
+  Without the mask every line is weighed against the 30 m figure, as before. Consequence on
+  Everest: Camp 1 to Camp 2 (25 m under the line, every sample measured) now reads "Blocked"
+  against ±19 m; on the 30 m file and under the block rule it read "Not settled".
+- **Joins (seams).** A join is a pair of neighbouring nodes, one measured and one not. The file
+  gives the step across all joins (`seamFeather.stepAcrossSeamM`: max, 99th percentile, median),
+  and the limits text of every finer peak states those figures. The app flags a join as a step
+  that slope does not explain when its step differs from the mean of the steps one node further
+  out on each side by more than two grid spacings (31 m; `JOIN_STEP_SPACINGS`, a threshold
+  chosen for this tool, not a figure from the files). On Everest 6,457 of 51,209 joins are
+  flagged. Then, exactly: (1) a hazard sample with a flagged join within 91 m is left out of the
+  section's slope range and mean, slope-band share, runout share, fall class, drop and lee
+  share; the count left out is shown, and the cell gets no tint; (2) no runout trace is started
+  from a slope-band cell whose slope is taken across a flagged join (Everest: 4,112 of 383,984
+  such cells); (3) other points with filled nodes in reach keep their figures and are marked.
+  Not done: a runout or fall trace that starts on clean ground can still cross a flagged join
+  further down, and a join inside the threshold is kept even if it is not real. A section can
+  lose every sample (Makalu, French Couloir to summit: 26 of 26); it then shows no figures and
+  says why.
+- **Hazard classes** (slope band, runout, fall consequence, lee) are computed on the grid averaged
   to 31.25 m cells, so slope is taken over the same 30-60 m baseline as on the GLO-30 peaks.
-  Only the baseline is matched: five summit-ridge sections on the two Everest routes read 8 to
-  14 degrees steeper than on GLO-30 (table in `tests/terrain-hma.test.js`), so classes are not
-  directly comparable with the GLO-30 peaks. Profiles, lines of sight and heights use the
-  15.6 m grid.
-- The loader refuses a `.bin` whose lowest and highest values do not match `minElevM` and
-  `maxElevM` in its JSON, and does not keep a fallback result: the finer file is tried again
-  the next time the peak is opened.
-- 3D drawing: the mesh step grows with the grid (step 4 for 2305 nodes) so the triangle count
-  stays at the 1152-node figure, and the normal texture is capped at 2048 a side.
-- `data/peaks.json` `demSummit` for Everest is the finer grid's high point (8,839 m, 35 m from
-  the listed position); the GLO-30 figure is kept under `demSummit.glo30`.
+  Only the baseline is matched; classes are not directly comparable with the GLO-30 peaks.
+  Profiles, lines of sight and heights use the 15.6 m grid.
+- **Loading and cost.** Only the chosen peak's files are requested: its JSON, its `.bin`
+  (8.4 MB; Everest 10.6 MB), its mask (4.2 MB; Everest 5.3 MB) and the small 30 m JSON. The mask
+  is asked for as soon as the JSON has been read, while the grid is still downloading, and is
+  fetched once. The loader refuses a `.bin` whose lowest and highest values do not match its
+  JSON. 3D drawing: mesh step 4 for both sizes (524,288 triangles for 2,049 nodes, 663,552 for
+  2,305, the 1,152-node figure), normal texture capped at 2,048. Runout runs on the averaged
+  grid (1,025 or 1,153 cells a side).
+- `data/peaks.json` `demSummit` for each switched peak is the finer grid's highest local
+  maximum within 300 m of the stored position; the GLO-30 figure is kept under
+  `demSummit.glo30`, and `demSummit.fill` is a sentence shown in the summit note where that
+  high point is filled terrain.
 
-Known defect in the trial file: `attribution` in `terrain/hma/everest.json` has the copyright
-sign mis-encoded ("Â©"): the exporter reads `terrain/everest.json` with the PC's default
-text encoding, not UTF-8. The app repairs it for display; the exporter should open that file
-with `encoding="utf-8"` the next time it is run.
+### Correction needed in `unreal/BRIDGE.md` (not edited here: the file is off limits)
 
-What the exporter (`unreal/Tools/hma_web_export.py`, PC session) should change next time it
-is run, so the app can drop the block-wide caution above:
+Line 430 says "hazard cells are computed on the web tool's 30 m grid and are not re-derived
+from the finer terrain." It should read: **"hazard cells for a peak on a finer terrain file are
+computed on that finer grid averaged to about 31 m cells (on the 30 m grid for the three peaks
+still on GLO-30), and are not re-derived by the viewer."** Line 426 also still describes
+Everest alone as the finer-terrain case.
 
-1. Write a per-node fill mask beside the grid, for example `hma/everest.fill.bin`: one byte a
-   node, row 0 north, same cols and rows, 1 where the node was filled from GLO-30 or rejected
-   as a blunder, 0 otherwise; name it in the JSON (`"fillMask": "everest.fill.bin"`). With it
-   the app can apply +/-122 m and the mark only on and beside filled nodes, and leave seam
-   nodes out of slope, fall and runout figures.
-2. Or feather the join: blend GLO-30 into HMA over several nodes around each filled patch
-   (and say so in the JSON), so no artificial cliff or pit is left. The mask is still wanted.
-3. Write `gapFilledShareGrid` as counts, or shares to at least 4 decimals: at 3 decimals a
-   block with a single filled node reads 0.000.
-4. Record more than one vertical check: the constant leaves a regional bias (the review
-   measured -4.3 m to +9.1 m between 9 km squares), and the +/-19 m rests on the summit alone.
-5. Open `terrain/everest.json` with `encoding="utf-8"` (see the defect below).
+### For the Unreal session: what the web tool sends about routes and markers
+
+Answers section 7 of `unreal/EMBED.md`. All fields are additive, the protocol version stays 1, and
+`app/bridge.js` passes them.
+
+| Message | Field | Meaning |
+|---|---|---|
+| `route.waypoints[]` | `placed` (boolean) | True when the position is sourced or derived **and** it stands on the web tool's terrain (within 150 m of the listed height, or verified, or the main summit; see below). False for a position nobody could source, even where the page draws it as a dashed ring. It does not mean verified. |
+| | `placement` | `"sourced"`, `"derived"` or `"unverified"`. Draw anything but `"sourced"` hollow. |
+| | `positionVerified` (boolean) | Read from a citable object or page and consistent with the ground. Not surveyed. |
+| | `position` | As before: `"verified"`, `"derived"` or `"unverified"`, the page's own mark. |
+| `route` | `linePlaced` (boolean) | True only when a mapped line is sent. |
+| | `basis` | Show it: `Mapped route line, © OpenStreetMap contributors (ODbL)`, or `No mapped line for this route`. |
+| | `polyline` | The mapped line, or empty. |
+| | `lines[]` | `kind` `"mapped"` (solid) or `"derived"` (dashed: from the mapped line to a waypoint whose position was derived; no route has one today). |
+| | `notPlaced[]` | Waypoints left out, with listed altitude and reason. No position on purpose. |
+| `markers.markers[]` | `sample` (boolean) | True for the scripted sample team, false for imported fixes. |
+
+- **No straight links between camps are sent.** Only the Plan view draws them, dashed and
+  labelled. Please do not join camps with a line in the viewer.
+- **Summits.** The main summit with a cited position is always sent, even where the terrain model
+  is more than 150 m low there: Makalu (8,243 m against 8,485 m; `placed` true,
+  `positionVerified` false) and Annapurna I (7,894 m against 8,091 m). Fore-summits keep the
+  150 m rule.
+- **Makalu has two high places on the web grid.** The mapped summit is 0.19 km north of the stored
+  peak position and reads 8,243 m; the grid's high point, about 8,464 m, is beside the stored
+  position, on ground that is partly filled. Which one matches the mountain is not settled.
+- Without terrain the page sends only verified waypoints and the mapped line, with
+  `placementChecked` false.
+
+### What the exporter could still add (`unreal/Tools/hma_web_export.py`, PC session)
+
+Done in 2.0: the per-node mask, the feathered join, share-grid counts, the square-by-square
+vertical check, UTF-8 for the attribution. Still wanted:
+
+1. An independent vertical check per tile (ICESat-2 or surveyed points), so the allowance on
+   measured terrain stops resting on one summit comparison.
+2. A geoid model in place of the single constant where the spread is over 15 m (five tiles).
+3. The horizontal offset against GLO-30, measured by the exporter and written to the JSON.
+4. A Dhaulagiri file, and a decision on Kangchenjunga and Annapurna I if better coverage exists.
 
 Summit positions and the DEM (`coordsVerified`, `coordsBasis`, `demSummit` in
 `data/peaks.json`), as resolved on 2026-12-29:

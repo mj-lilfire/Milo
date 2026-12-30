@@ -67,8 +67,14 @@
     "coordsVerified": false,
     "coordsBasis": "value read at source 2026-12-29 (Wikipedia infobox); not marked verified because 8000ers.com gives the same longitude but a latitude 6 arc-seconds (about 185 m) further south, so the sources differ; lies 198 m from a GLO-30 local maximum",
     "demSummit": {
-      "elevM": 8571,
-      "offsetM": 198
+      "elevM": 8606,
+      "offsetM": 109,
+      "source": "terrain/hma/k2.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest local maximum within 300 m of the stored position, 8,606.75 m. A DEM value, not a surveyed height and not a measured accuracy.",
+      "glo30": {
+        "elevM": 8571,
+        "offsetM": 198,
+        "source": "terrain/k2.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "routes": [
       "k2-abruzzi"
@@ -113,8 +119,14 @@
     "coordsVerified": false,
     "coordsBasis": "value read at source 2026-12-29 (Wikipedia infobox, which cites 8000ers.com, a tertiary source that was not itself read); not marked verified because the checked research holds no verification of the position; lies 79 m from a GLO-30 local maximum",
     "demSummit": {
-      "elevM": 8416,
-      "offsetM": 79
+      "elevM": 8499,
+      "offsetM": 66,
+      "source": "terrain/hma/lhotse.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest local maximum within 300 m of the stored position, 8,499.75 m. A DEM value, not a surveyed height and not a measured accuracy.",
+      "glo30": {
+        "elevM": 8416,
+        "offsetM": 79,
+        "source": "terrain/lhotse.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "totals": {
       "ascents": 1660,
@@ -146,8 +158,15 @@
       "lon": 87.0886
     },
     "demSummit": {
-      "elevM": 8243,
-      "offsetM": 187
+      "elevM": 8464,
+      "offsetM": 49,
+      "source": "terrain/hma/makalu.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest local maximum within 300 m of the stored position, 8,464 m. A DEM value, not a surveyed height and not a measured accuracy. This node is filled terrain (fill mask 4), not measured 8 m data.",
+      "fill": "In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data (Copernicus GLO-30), shifted by about +360 m to meet the measured data at the edge of a gap.",
+      "glo30": {
+        "elevM": 8243,
+        "offsetM": 187,
+        "source": "terrain/makalu.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "routes": [
       "makalu-nw-ridge"
@@ -167,10 +186,18 @@
     "coordsVerified": false,
     "coordsBasis": "Matches the Wikipedia infobox coordinate 28°05′39″N 86°39′39″E (28.09417, 86.66083), read 2026-12-29; that coordinate carries no citation, so coordsVerified stays false. The single clear GLO-30 high point within 1.5 km lies 309 m away and is recorded in demSummit; it is not used as the position. The summit is a broad plateau whose highest point is described as lying towards its south-eastern side",
     "demSummit": {
-      "elevM": 8153,
-      "offsetM": 309,
-      "lat": 28.09694,
-      "lon": 86.66028
+      "elevM": 8188,
+      "offsetM": 63,
+      "lat": 28.09364,
+      "lon": 86.6608,
+      "source": "terrain/hma/cho-oyu.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest local maximum within 300 m of the stored position, 8,188.75 m. A DEM value, not a surveyed height and not a measured accuracy.",
+      "glo30": {
+        "elevM": 8153,
+        "offsetM": 309,
+        "lat": 28.09694,
+        "lon": 86.66028,
+        "source": "terrain/cho-oyu.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "routes": [
       "cho-oyu-nw-ridge"
@@ -218,10 +245,19 @@
     "coordsVerified": false,
     "coordsBasis": "checked at two sources, which do not confirm it: 8000ers.com gives 28°33'00\"N 84°33'39\"E (28.5500, 84.5608; 116 m from this point) and Wikipedia's infobox gives 28°32'58\"N 84°33'43\"E (28.5494, 84.5619; 221 m away). The two differ from each other by 125 m and lie 187 m and 312 m from the GLO-30 high point recorded in demSummit, so the position is left unchanged and unverified",
     "demSummit": {
-      "elevM": 8044,
-      "offsetM": 136,
-      "lat": 28.55083,
-      "lon": 84.55917
+      "elevM": 8037,
+      "offsetM": 119,
+      "lat": 28.55069,
+      "lon": 84.55922,
+      "source": "terrain/hma/manaslu.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest local maximum within 300 m of the stored position, 8,037.25 m. A DEM value, not a surveyed height and not a measured accuracy. This node is filled terrain (fill mask 4), not measured 8 m data.",
+      "fill": "In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data (Copernicus GLO-30), shifted by about −8 m to meet the measured data at the edge of a gap.",
+      "glo30": {
+        "elevM": 8044,
+        "offsetM": 136,
+        "lat": 28.55083,
+        "lon": 84.55917,
+        "source": "terrain/manaslu.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "routes": [
       "manaslu-ne-face"
@@ -240,8 +276,14 @@
     "coordsVerified": true,
     "coordsBasis": "read at source and re-checked 2026-12-29 (Wikipedia list of highest mountains; the Nanga Parbat article differs by one arc-second); lies 158 m from a GLO-30 local maximum",
     "demSummit": {
-      "elevM": 8104,
-      "offsetM": 158
+      "elevM": 8116,
+      "offsetM": 157,
+      "source": "terrain/hma/nanga-parbat.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest local maximum within 300 m of the stored position, 8,116.25 m. A DEM value, not a surveyed height and not a measured accuracy.",
+      "glo30": {
+        "elevM": 8104,
+        "offsetM": 158,
+        "source": "terrain/nanga-parbat.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "routes": [
       "nanga-parbat-kinshofer"
@@ -286,8 +328,15 @@
     "coordsVerified": true,
     "coordsBasis": "read at source 2026-12-29 (8000ers.com General Info table, 35°43'27\"N 76°41'48\"E; the Wikipedia Gasherbrum table gives the same, the Wikipedia infobox 35°43'28\"N 76°41'47\"E, within one arc-second); the GLO-30 ambiguity between two high points in coordsFlag is not resolved by any source",
     "demSummit": {
-      "elevM": 7994,
-      "offsetM": 172
+      "elevM": 8013,
+      "offsetM": 113,
+      "source": "terrain/hma/gasherbrum-i.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest local maximum within 300 m of the stored position, 8,013.5 m. A DEM value, not a surveyed height and not a measured accuracy. This node is filled terrain (fill mask 4), not measured 8 m data.",
+      "fill": "In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data (Copernicus GLO-30), shifted by about +52 m to meet the measured data at the edge of a gap.",
+      "glo30": {
+        "elevM": 7994,
+        "offsetM": 172,
+        "source": "terrain/gasherbrum-i.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (7994 m at 172 m, 7970 m at 78 m); the terrain cannot say which is the summit, so the stored position was not moved",
     "routes": [
@@ -312,8 +361,15 @@
       "lon": 76.5683
     },
     "demSummit": {
-      "elevM": 7979,
-      "offsetM": 161
+      "elevM": 7994,
+      "offsetM": 154,
+      "source": "terrain/hma/broad-peak.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest local maximum within 300 m of the stored position, 7,994 m. A DEM value, not a surveyed height and not a measured accuracy. This node is filled terrain (fill mask 4), not measured 8 m data.",
+      "fill": "In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data (Copernicus GLO-30), shifted by about +18 m to meet the measured data at the edge of a gap.",
+      "glo30": {
+        "elevM": 7979,
+        "offsetM": 161,
+        "source": "terrain/broad-peak.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "demHighestWithin1500M": {
       "elevM": 8051,
@@ -338,8 +394,15 @@
     "coordsVerified": false,
     "coordsBasis": "Stored value matches the Wikipedia infobox (35°45'30\"N 76°39'12\"E, citing peaklist.org), read at source. The 8000ers.com table gives 35°45'27\"N 76°39'15\"E (35.7575, 76.6542), about 120 m away, and Wikipedia's list of highest mountains gives 35°45'28\"N 76°39'12\"E. Sources disagree by about the same distance as the terrain offset, so coordsVerified stays false.",
     "demSummit": {
-      "elevM": 7961,
-      "offsetM": 114
+      "elevM": 8009,
+      "offsetM": 99,
+      "source": "terrain/hma/gasherbrum-ii.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest local maximum within 300 m of the stored position, 8,009.5 m. A DEM value, not a surveyed height and not a measured accuracy. This node is filled terrain (fill mask 4), not measured 8 m data.",
+      "fill": "In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data (Copernicus GLO-30), shifted by about +57 m to meet the measured data at the edge of a gap.",
+      "glo30": {
+        "elevM": 7961,
+        "offsetM": 114,
+        "source": "terrain/gasherbrum-ii.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (7961 m at 114 m, 7910 m at 994 m); the terrain cannot say which is the summit, so the stored position was not moved",
     "routes": [
@@ -359,8 +422,15 @@
     "coordsVerified": false,
     "coordsBasis": "The stored position (28.3525, 85.7797) has the latitude of 8000ers.com and the longitude of Wikipedia, so it matches neither source exactly; the 8000ers.com longitude, 85.7792, was supported at re-check and is pending a terrain rebuild (see pendingCoords). The sources: 8000ers.com general-info table: 28 deg 21' 09\" N, 85 deg 46' 45\" E (28.3525, 85.7792). Wikipedia (citing Peakware) gives 28 deg 21' 08\" N, 85 deg 46' 47\" E (28.3522, 85.7797), about 60 m away. Neither says which crest point it marks; terrain remains ambiguous, so coordsVerified stays false.",
     "demSummit": {
-      "elevM": 7890,
-      "offsetM": 168
+      "elevM": 8020,
+      "offsetM": 78,
+      "source": "terrain/hma/shishapangma.json (NASA High Mountain Asia 8 m DEM resampled to 15.6 m, shifted by one constant onto the GLO-30 vertical reference): highest local maximum within 300 m of the stored position, 8,020.75 m. A DEM value, not a surveyed height and not a measured accuracy. This node is filled terrain (fill mask 4), not measured 8 m data.",
+      "fill": "In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data (Copernicus GLO-30), shifted by about +236 m to meet the measured data at the edge of a gap.",
+      "glo30": {
+        "elevM": 7890,
+        "offsetM": 168,
+        "source": "terrain/shishapangma.json (Copernicus GLO-30), the fallback terrain"
+      }
     },
     "demHighestWithin1500M": {
       "elevM": 7920,

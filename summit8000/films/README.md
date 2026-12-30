@@ -62,7 +62,8 @@ Checked by the creative director on two real Unreal frames on 30 December 2026: 
 - `route`: `id` as in `camp-positions/`, `start`, `end` and `draw_seconds` in seconds. Optional: `camps` (list of ids), `max_labels` (3 at most), `colour`.
 - `title`: `text`, `start`, `end`, `reveal`, `width` (share of the frame), `foot` (height of the letters' feet, 0 top), `light` (`sunset` or `day`), and `style`: `wide` or `tall`. Without `style` every film uses `LETTERING` near the top of `overlay.py`, now `tall`.
 - The title hides behind the mountain using the terrain's own skyline. Cloud in front of the letters needs `--mattes`: a black and white frame for each camera frame, white where the sky is clear.
-- `captions`: `kind` is `height`, `note` or `credit`, with `start`, `end`, `text` and optional `y` (0 top, 1 bottom).
+- `captions`: `kind` is `height`, `note` or `credit`, with `start`, `end`, `text` and optional `y` (0 top, 1 bottom). `"y": "auto"` puts the line on the darkest, calmest strip in the lower part of the frame; it needs `--plates`. `ink` sets the text colour: use it only over bright cloud.
+- When the camera file lists the sun, the letters are slightly warmer on the sun side.
 
 ## What it refuses to do
 

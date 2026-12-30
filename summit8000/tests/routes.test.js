@@ -6,8 +6,10 @@ import { fileURLToPath } from 'node:url';
 import {
   validateRoute, validatePeaks, validateDataset, toLocalKm, routePolylineKm, routeLengthKm,
   sectionForWaypointPair, descentsOnAscent, createRouteLoader, HAZARD_TYPES, FLAGS, SUMMIT_TOLERANCE_KM,
-  routeUtcOffsetMinutes, UTC_OFFSET_MINUTES_RANGE,
+  routeUtcOffsetMinutes, UTC_OFFSET_MINUTES_RANGE, routePlacement, placementNotes, waypointStatusText, sampledLineText,
+  NOT_PLACED_LIMIT_M, NO_MAPPED_LINE,
 } from '../core/routes.js';
+import { loadIndexedTerrain } from './helpers/terrain-files.js';
 
 const DATA = fileURLToPath(new URL('../data/', import.meta.url));
 const readJson = async (rel) => JSON.parse(await readFile(DATA + rel, 'utf8'));
@@ -52,25 +54,38 @@ test('a coordinate is marked verified only where the checked research set it ver
     if (p.coordsVerified) assert.match(p.coordsBasis ?? '', /^read at source/, `${p.id}: coordsVerified without a basis`);
     else assert.match(p.coordsBasis ?? '', UNVERIFIED_BASIS, `${p.id}: basis must say why the position is not verified`);
   }
-  // Peak and route describe the same point, so they carry the same position and the same flag.
+  // The peak position is never moved (terrain tiles are centred on it). A summit waypoint is
+  // either at the peak position with the peak's flag, or it was set from a mapped summit object
+  // and says so in positionSource; such a waypoint lies within a few hundred metres of the peak.
   for (const r of routes) {
     const peak = peakById.get(r.peakId);
     const top = r.waypoints.find((w) => w.kind === 'summit');
-    assert.equal(top.positionVerified, peak.coordsVerified, `${r.id}: summit positionVerified differs from the peak's coordsVerified`);
-    assert.deepEqual([top.lat, top.lon], [peak.lat, peak.lon], `${r.id}: summit waypoint is not at the peak position`);
+    if (top.positionSource) {
+      const d = toLocalKm(top.lat, top.lon, peak.lat, peak.lon);
+      assert.ok(Math.hypot(d.x, d.y) < 0.35, `${r.id}: sourced summit waypoint is ${(Math.hypot(d.x, d.y) * 1000).toFixed(0)} m from the peak position`);
+      assert.ok(top.positionVerified === true || typeof top.positionConflict === 'string', `${r.id}: sourced summit neither verified nor in conflict`);
+    } else {
+      assert.equal(top.positionVerified, peak.coordsVerified, `${r.id}: summit positionVerified differs from the peak's coordsVerified`);
+      assert.deepEqual([top.lat, top.lon], [peak.lat, peak.lon], `${r.id}: summit waypoint is not at the peak position`);
+    }
   }
+  // The three summits the independent check said to leave where they were keep the peak position.
+  assert.deepEqual(routes.filter((r) => !r.waypoints.at(-1).positionSource).map((r) => r.id).sort(), ['annapurna-north-face', 'broad-peak-west-face', 'gasherbrum-i-japanese-couloir']);
   // No position is a terrain high point: that is recorded in demSummit, never used as lat/lon.
   for (const p of peaks) assert.doesNotMatch(p.coordsBasis, /^terrain high point/, p.id);
   for (const r of routes) {
     const peak = peakById.get(r.peakId);
-    // only a summit waypoint can be verified, and only on a peak whose position was read at source
+    // a verified waypoint names its source; without one it is a summit on a peak whose position was read at source
     for (const w of r.waypoints.filter((x) => x.positionVerified)) {
+      if (w.positionSource) continue;
       assert.equal(w.kind, 'summit', `${r.id}/${w.id}`);
       assert.equal(peak.coordsVerified, true, `${r.id}/${w.id}`);
       assert.ok(r.flags.some((f) => f.startsWith('summit-coords')), `${r.id}: verified summit without a summit-coords flag`);
     }
-    assert.equal(routeLengthKm(r, peak).positionsVerified, false, r.id);
+    assert.equal(routeLengthKm(r, peak).positionsVerified, r.waypoints.every((w) => w.positionVerified), r.id);
   }
+  // Only the two Everest routes and nothing else have every waypoint verified.
+  assert.deepEqual(routes.filter((r) => r.waypoints.every((w) => w.positionVerified)).map((r) => r.id).sort(), ['everest-north-col', 'everest-south-col']);
   // the "sourced from an extract" distinction lives in flags, not in the boolean
   for (const id of ['k2-abruzzi', 'nanga-parbat-kinshofer', 'gasherbrum-i-japanese-couloir', 'gasherbrum-ii-sw-ridge', 'broad-peak-west-face']) {
     const r = routes.find((x) => x.id === id);
@@ -86,8 +101,9 @@ test('recalled summit coordinates say how they relate to the figure in the notes
   for (const r of routes) {
     const f = r.flags.find((x) => x.startsWith('summit-coords-recall'));
     if (!f) continue;
-    // the flag describes the route's own summit waypoint; whether that matches the peak is checked with the polyline
-    const top = r.waypoints.at(-1);
+    // the flag describes the peak position, which is never moved; the summit waypoint may since
+    // have been set from a mapped summit object (its positionSource says so)
+    const top = peakById.get(r.peakId);
     assert.ok(f.includes(`${top.lat} N, ${top.lon} E`), `${r.id}: flag does not quote the stored value`);
     assert.match(f, /not the three-decimal recalled value/, r.id);
   }
@@ -104,7 +120,8 @@ test('no waypoint carries an altitude the notes do not have (Shishapangma starts
   // The Central Summit now has a sourced height but still no coordinates, so it stays out of the waypoints.
   assert.ok(r.flags.some((f) => f.startsWith('central-summit') && /8,008 m/.test(f) && /No coordinates were found/.test(f)));
   assert.ok(r.verification.notApplied.some((x) => /three new waypoints/.test(x) && /coordinates/.test(x)));
-  assert.ok(!JSON.stringify(r.waypoints).includes('5600') && !JSON.stringify(r.waypoints).includes('8008'));
+  // (checked on the altitudes themselves: a waypoint now also carries source notes and object ids)
+  assert.ok(!JSON.stringify(r.waypoints.map((w) => w.altM)).includes('5600') && !JSON.stringify(r.waypoints.map((w) => w.altM)).includes('8008'));
   // the escape hatch is explicit: without the flag the same file is rejected
   const bare = clone(r);
   bare.flags = bare.flags.filter((f) => !f.startsWith('start-above-basecamp'));
@@ -190,9 +207,14 @@ test('unsourced positions are marked unverified and every route says so', () => 
   for (const r of routes) {
     const peak = peakById.get(r.peakId);
     for (const w of r.waypoints) {
-      if (w.kind !== 'summit' || !peak.coordsVerified) assert.equal(w.positionVerified, false, `${r.id}/${w.id}`);
+      // verified needs a source, or a summit on a peak whose position was read at source
+      if (!w.positionSource && (w.kind !== 'summit' || !peak.coordsVerified)) assert.equal(w.positionVerified, false, `${r.id}/${w.id}`);
+      // every waypoint says how its position stands
+      const said = w.positionSource || w.positionDerived || w.positionStatus || w.positionCrossCheck;
+      assert.ok(said, `${r.id}/${w.id}: no positionSource, positionDerived, positionStatus or positionCrossCheck`);
     }
-    assert.ok(r.flags.some((f) => f.startsWith('positions-approximate')), `${r.id}: missing positions flag`);
+    assert.ok(!r.flags.some((f) => f.startsWith('positions-approximate')), `${r.id}: the earlier blanket flag is still there`);
+    assert.ok(r.flags.some((f) => f.startsWith('positions-2026-12-30') && /sourced/.test(f) && /not found/.test(f)), `${r.id}: missing positions flag`);
     assert.ok(r.flags.some((f) => f.startsWith('unverified-at-source')), `${r.id}: missing source-status flag`);
     assert.ok(r.sources.length > 0, `${r.id}: no sources`);
   }
@@ -228,8 +250,20 @@ test('2026-season items appear only as flags that state their source status', ()
 test('shared lower routes use identical waypoints', () => {
   const byId = new Map(routes.map((r) => [r.id, r]));
   const head = (id, n) => byId.get(id).waypoints.slice(0, n);
-  assert.deepEqual(head('lhotse-west-face', 4), head('everest-south-col', 4));
-  assert.deepEqual(head('gasherbrum-i-japanese-couloir', 2), head('gasherbrum-ii-sw-ridge', 2));
+  // Same ids, altitudes and positions. The source notes differ: Lhotse's say the match rests on
+  // the two routes sharing these camps.
+  const core = (list) => list.map((w) => ({ id: w.id, lat: w.lat, lon: w.lon, altM: w.altM, positionVerified: w.positionVerified, osmId: w.positionSource?.osmId ?? w.positionDerived?.osmId ?? null }));
+  assert.deepEqual(core(head('lhotse-west-face', 4)), core(head('everest-south-col', 4)));
+  for (const w of head('lhotse-west-face', 4)) assert.match(w.positionSource.note, /rests on the two routes sharing these camps/, w.id);
+  // The two Gasherbrum routes: base camp is the same mapped node; Camp 1 was derived on each
+  // peak's own terrain tile and the two results are about a metre apart, as researched.
+  const [g1, g2] = [head('gasherbrum-i-japanese-couloir', 2), head('gasherbrum-ii-sw-ridge', 2)];
+  assert.deepEqual(g1.map((w) => w.id), g2.map((w) => w.id));
+  for (let i = 0; i < 2; i++) {
+    const d = toLocalKm(g1[i].lat, g1[i].lon, g2[i].lat, g2[i].lon);
+    assert.ok(Math.hypot(d.x, d.y) * 1000 < 5, `${g1[i].id}: ${(Math.hypot(d.x, d.y) * 1000).toFixed(1)} m apart`);
+    assert.equal(g1[i].positionDerived.osmId, g2[i].positionDerived.osmId);
+  }
 });
 
 test('validateRoute reports schema errors', () => {
@@ -295,11 +329,12 @@ test('toLocalKm follows the project convention', () => {
 });
 
 test('routePolylineKm ends at the origin and routeLengthKm carries its uncertainty', () => {
-  // The peak position is the terrain origin, so a summit waypoint anywhere else is drawn off the summit.
+  // The peak position is the terrain origin. A summit waypoint is at it, or was set from a mapped
+  // summit object (positionSource) and then lies within 350 m of it.
   const offOrigin = routes.map((r) => {
     const end = routePolylineKm(r, peakById.get(r.peakId)).at(-1);
-    return { id: r.id, km: Math.hypot(end.x, end.y) };
-  }).filter((x) => x.km >= 1e-9).map((x) => `${x.id} summit waypoint is ${(x.km * 1000).toFixed(0)} m from the peak position in peaks.json`);
+    return { id: r.id, km: Math.hypot(end.x, end.y), sourced: Boolean(r.waypoints.at(-1).positionSource) };
+  }).filter((x) => (x.sourced ? x.km >= 0.35 : x.km >= 1e-9)).map((x) => `${x.id} summit waypoint is ${(x.km * 1000).toFixed(0)} m from the peak position in peaks.json`);
   assert.deepEqual(offOrigin, []);
   for (const r of routes) {
     const peak = peakById.get(r.peakId);
@@ -310,7 +345,7 @@ test('routePolylineKm ends at the origin and routeLengthKm carries its uncertain
     assert.ok(len.horizontalKm > 1 && len.horizontalKm < 40, `${r.id}: ${len.horizontalKm}`);
     assert.ok(len.slopeKm >= len.horizontalKm);
     assert.equal(len.isLowerBound, true);
-    assert.equal(len.positionsVerified, false);
+    assert.equal(len.positionsVerified, r.waypoints.every((w) => w.positionVerified));
     assert.ok(len.uncertainty.length > 0);
     // Base camp should sit a plausible distance from the summit.
     const d0 = Math.hypot(line[0].x, line[0].y);
@@ -384,9 +419,13 @@ for (const everestFile of ['hma/everest', 'everest']) test(`everest-north-col ri
     const w = r.waypoints.find((x) => x.id === id);
     const e = demAt(w.lat, w.lon);
     assert.ok(e !== null && e >= w.altM.min - TOL_M && e <= w.altM.max + TOL_M, `${id}: terrain ${e?.toFixed(0)} m vs altM ${w.altM.min}-${w.altM.max}`);
-    assert.equal(w.positionVerified, false);
+    // Since 2026-12-30 these are mapped OpenStreetMap objects, members of the route relation.
+    assert.equal(w.positionVerified, true);
+    assert.match(w.positionSource.osmId, /^node\/\d+$/);
   }
+  // The terrain-fit flag describes how the earlier positions were chosen; the positions flag says so.
   assert.ok(r.flags.some((f) => f.startsWith('terrain-fit')));
+  assert.ok(r.flags.some((f) => f.startsWith('positions-2026-12-30') && /terrain-fit/.test(f)));
   // every waypoint the terrain cannot support says so in a flag
   for (const w of r.waypoints) {
     const e = demAt(w.lat, w.lon);
@@ -620,4 +659,87 @@ test('Shishapangma: the basis says what the stored position is before it quotes 
   assert.match(p.coordsBasis, /matches neither source exactly/);
   assert.match(p.coordsBasis, /pending a terrain rebuild/);
   assert.match(p.coordsBasis, /coordsVerified stays false/);
+});
+
+// ---------- what is placed and what is drawn (core/routes.js routePlacement) ----------
+
+const placementOf = (id) => {
+  const r = routes.find((x) => x.id === id), p = peakById.get(r.peakId);
+  return { r, p, t: loadIndexedTerrain(p.id), pl: routePlacement(r, p, loadIndexedTerrain(p.id)) };
+};
+
+test('every peak\u2019s own summit is placed; where the terrain model is low there, the note gives both heights', () => {
+  const low = [];
+  for (const r of routes) {
+    const top = placementOf(r.id).pl.waypoints.at(-1);
+    assert.equal(top.kind, 'summit');
+    assert.equal(top.placed, true, r.id);
+    if (top.offM < -NOT_PLACED_LIMIT_M) {
+      low.push(r.id);
+      assert.match(waypointStatusText(top), /drawn from its cited position although the terrain model is low at this point \(terrain [\d,]+ m, listed [\d,\u2013]+ m\)/, r.id);
+    } else assert.equal(top.terrainLow, null, r.id);
+  }
+  assert.deepEqual(low.sort(), ['annapurna-north-face', 'makalu-nw-ridge']);
+  const mk = placementOf('makalu-nw-ridge').pl.waypoints.at(-1);
+  assert.equal(mk.mark, 'unverified', 'placed is not verified');
+  assert.match(waypointStatusText(mk), /^position sourced \(OpenStreetMap, \u00a9 OpenStreetMap contributors\) but not verified; .*\(terrain 8,243 m, listed 8,485 m\)$/);
+});
+
+test('the summit exception covers only a cited main summit, and only where the terrain is low', () => {
+  // Broad Peak's rocky fore-summit has a cited position too, and stays off the terrain; so does K2 Camp 3.
+  assert.equal(placementOf('broad-peak-west-face').pl.waypoints.find((w) => w.id === 'rocky-summit').placed, false);
+  const k2 = placementOf('k2-abruzzi').pl;
+  assert.equal(k2.waypoints.find((w) => w.id === 'c3').placed, false);
+  assert.equal(k2.waypoints.find((w) => w.id === 'c4').placed, true);
+  const { r, p, t } = placementOf('makalu-nw-ridge');
+  const top = (edit) => { const c = clone(r); edit(c.waypoints.at(-1)); return routePlacement(c, p, t).waypoints.at(-1); };
+  assert.equal(top(() => {}).placed, true);
+  assert.equal(top((w) => { delete w.positionSource; }).placed, false, 'no citation');
+  assert.equal(top((w) => { w.altM = { min: 8000, max: 8000, typical: 8000 }; }).placed, false, 'terrain above the listed height');
+});
+
+test('Makalu: the summit waypoint and the terrain high point near the peak position are different places', () => {
+  // Why the summit reads 8,243 m on a grid whose high point is about 8,464 m: the mapped summit
+  // is 0.19 km north of the stored peak position. The grid the app shows is the one used here.
+  const { p, t, pl } = placementOf('makalu-nw-ridge');
+  assert.equal(t.cols, 2049);
+  const top = pl.waypoints.at(-1);
+  assert.equal(top.terrainM, t.elevationAt(top.x, top.y));
+  assert.ok(Math.abs(top.terrainM - 8243) < 2, `${top.terrainM}`);
+  assert.ok(top.y > 0.18 && top.y < 0.2);
+  let high = { e: 0 };
+  for (let x = -0.3; x <= 0.3; x += t.cellXKm) for (let y = -0.3; y <= 0.3; y += t.cellYKm) { const e = t.elevationAt(x, y); if (e > high.e) high = { e, x, y }; }
+  assert.ok(Math.abs(high.e - p.demSummit.elevM) < 10 && Math.hypot(high.x, high.y) < 0.07, JSON.stringify(high));
+  assert.ok(Math.hypot(high.x - top.x, high.y - top.y) > 0.13);
+});
+
+test('only a mapped line is offered as the route; straight links are kept apart from it', () => {
+  for (const r of routes) {
+    const { pl } = placementOf(r.id);
+    assert.equal(pl.lines.filter((l) => l.kind === 'mapped').length, r.routeLine ? 1 : 0, r.id);
+    assert.ok(pl.lines.every((l) => l.kind === 'mapped' || l.kind === 'derived'), r.id);
+    if (!r.routeLine) {
+      assert.deepEqual(pl.lines, [], r.id);
+      assert.equal(pl.basis, NO_MAPPED_LINE);
+      assert.ok(placementNotes(pl).some((n) => n.startsWith('No mapped line for this route.')), r.id);
+    }
+    // Every straight leg between two placed waypoints is a link, and no link touches one that is not placed.
+    assert.ok(pl.straightLinks.length >= pl.legs.filter((l) => l.kind === 'chord').length, r.id);
+    for (const l of pl.straightLinks) for (const id of [l.fromId, l.toId]) if (id) assert.ok(!pl.notPlacedIds.has(id), `${r.id}/${id}`);
+    assert.ok(!placementNotes(pl).some((n) => /Dashed lines/.test(n)), r.id);
+    assert.equal(placementNotes(pl, { straightLinks: true }).some((n) => /They are not the route/.test(n)), pl.straightLinks.length > 0, r.id);
+  }
+  assert.match(sampledLineText(placementOf('nanga-parbat-kinshofer').pl), /^straight lines between placed waypoints, which are not the route$/);
+  assert.equal(sampledLineText(placementOf('everest-south-col').pl), 'the mapped route line');
+  assert.match(sampledLineText(placementOf('lhotse-west-face').pl), /^the mapped route line and, where nothing is mapped, straight lines/);
+  assert.equal(sampledLineText(placementOf('dhaulagiri-ne-ridge').pl), null);
+});
+
+test('a waypoint with a derived position off the mapped line is joined to it by a derived (dashed) stretch', () => {
+  const { r, p, t } = placementOf('manaslu-ne-face');
+  const c = clone(r);
+  c.waypoints.find((w) => w.id === 'c2').lon += 0.001; // about 0.1 km off the line
+  const pl = routePlacement(c, p, t);
+  assert.deepEqual(pl.lines.map((l) => l.kind), ['mapped', 'derived']);
+  assert.equal(pl.lines[1].points.length, 2);
 });

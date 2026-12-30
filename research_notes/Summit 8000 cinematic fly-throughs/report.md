@@ -166,6 +166,8 @@ These come from a small custom renderer using the project's 8 m Everest heights.
 
 **The owner picked out C (Tall) in the vertical Everest picture, as I read their message, and asked for much better quality.** Tall is now used in both shapes. The vertical C has wider letter spacing. The peak now sits clear of the R in both.
 
+Improved picture: `title-tall-v2-9x16.jpg`. Further quality now comes from real Unreal frames, not from the preview renderer.
+
 **K2, the second film:** `k2-title-A-wide-16x9.jpg`, `k2-title-C-tall-9x16.jpg`, and a route layout, `k2-route-16x9.jpg`.
 
 **What makes it work: light, not effects**

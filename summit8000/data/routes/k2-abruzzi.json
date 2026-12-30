@@ -13,53 +13,132 @@
       "id": "bc",
       "name": "Base Camp (Godwin-Austen Glacier)",
       "kind": "basecamp",
-      "lat": 35.8347,
-      "lon": 76.5086,
+      "lat": 35.8345446,
+      "lon": 76.509271,
       "altM": {
         "min": 5150,
         "max": 5150,
         "typical": 5150
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/4844636351",
+        "url": "https://www.openstreetmap.org/node/4844636351",
+        "osmTimestamp": "2019-05-03T14:42:09Z",
+        "osmVersion": 2,
+        "tags": {
+          "backcountry": "yes",
+          "ele": "4965",
+          "name": "K2 Base Camp",
+          "tourism": "camp_site"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM camp_site node 'K2 Base Camp', tagged ele=4965. Terrain agrees with the OSM ele tag (within 5 m) and disagrees with the route file's listed 5150 m by about 190 m: the inconsistency is in the listed altitude, not resolvable from position. 55 m from the south end of OSM path way/1578270491. Independent check: Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Only K2 base camp node in the fetched boxes; on the Godwin-Austen Glacier at the foot of the south side, 55 m from the start of the path to ABC, so it is the Abruzzi-side base camp. Status stays sourced-but-inconsistent (terrain 4961 m, OSM ele 4965, listed 5150)."
+      },
+      "positionConflict": "OpenStreetMap node/4844636351 \"K2 Base Camp\" carries ele=4965, and the 30 m terrain model reads about 4,961 m at it; the route data lists 5,150 m. Position and listed altitude disagree by about 190 m. The research put the disagreement in the listed altitude and could not resolve it from the position."
     },
     {
       "id": "c1",
       "name": "Camp 1",
       "kind": "camp",
-      "lat": 35.862,
-      "lon": 76.531,
+      "lat": 35.8660027,
+      "lon": 76.5360937,
       "altM": {
         "min": 6000,
         "max": 6100,
         "typical": 6050
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/8333608341",
+        "url": "https://www.openstreetmap.org/node/8333608341",
+        "osmTimestamp": "2023-08-10T16:37:11Z",
+        "osmVersion": 2,
+        "tags": {
+          "access": "yes",
+          "fee": "no",
+          "name": "کیمپ 1",
+          "name:de": "Camp 1",
+          "name:en": "Camp 1",
+          "name:fr": "Camp 1",
+          "name:pa": "ਕੈਂਪ 1",
+          "name:ur": "کیمپ 1",
+          "tourism": "camp_site"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM camp_site node 'Camp 1' (name:en). No ele tag. It lies 75 m from the top node of OSM way/896493445 'ABC to Camp 1', which is tagged location=estimated, so this group of objects (camp nodes and way nodes have contiguous ids, i.e. one drawing session; the location=estimated tag is on way v2 by user 4rch, the camp nodes' v2 is by a different user) should be read as 'estimated'; the three camp nodes carry the same edit timestamp as each other (2023-08-10). Independent check: Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Node is on the south-east (Abruzzi) spur, 75 m from the top node of way/896493445 \"ABC to Camp 1\" (terrain at that way end is 6098 m). No other \"Camp 1\" node exists in the boxes, so it is not a camp of another route. Caveat: the node ids 8333608341-43 are contiguous with the nodes of that way (8333608350, 8333608353), i.e. drawn in one session, and the way is tagged location=estimated: an armchair estimate, not a GPS fix. \"Sourced\" here means \"a mapper placed it\", not \"surveyed\"."
+      }
     },
     {
       "id": "c2",
       "name": "Camp 2 (above House's Chimney)",
       "kind": "camp",
-      "lat": 35.868,
-      "lon": 76.527,
+      "lat": 35.8684937,
+      "lon": 76.5329501,
       "altM": {
         "min": 6570,
         "max": 6700,
         "typical": 6700
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/8333608342",
+        "url": "https://www.openstreetmap.org/node/8333608342",
+        "osmTimestamp": "2023-08-10T16:37:11Z",
+        "osmVersion": 2,
+        "tags": {
+          "fee": "no",
+          "name": "کیمپ 2",
+          "name:de": "Camp 2",
+          "name:en": "Camp 2",
+          "name:fr": "Camp 2",
+          "name:pa": "ਕੈਂਪ 2",
+          "name:ur": "کیمپ 2",
+          "tourism": "camp_site"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM camp_site node 'Camp 2' (name:en), 395 m horizontally from the Camp 1 node. No ele tag. Terrain is 136 m below the listed minimum (inside the 150 m tolerance, but only just); 30 m DEM on a steep ridge. Same edit timestamp as the Camp 1 node; see its note on estimated accuracy. Independent check: Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Same group as Camp 1; on the Abruzzi spur line between the Camp 1 and Camp 3 nodes. Terrain 6434 m is 136 m under the listed minimum, inside the 150 m tolerance by 14 m only, and GLO-30 is poor on a ridge this steep. The three camp nodes read 6019 / 6434 / 6927 m against listed typical 6050 / 6700 / 7300 m, i.e. the shortfall grows with height (31, 266, 373 m below typical), which is the pattern of camps spaced too closely up the spur. Status kept (rule met) but treat as estimated, not verified."
+      }
     },
     {
       "id": "c3",
       "name": "Camp 3 (top of the Black Pyramid)",
       "kind": "camp",
-      "lat": 35.873,
-      "lon": 76.523,
+      "lat": 35.872406,
+      "lon": 76.5316412,
       "altM": {
         "min": 7200,
         "max": 7400,
         "typical": 7300
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/8333608343",
+        "url": "https://www.openstreetmap.org/node/8333608343",
+        "osmTimestamp": "2023-08-10T16:37:11Z",
+        "osmVersion": 2,
+        "tags": {
+          "fee": "no",
+          "name": "کیمپ 3",
+          "name:de": "Camp 3",
+          "name:en": "Camp 3",
+          "name:fr": "Camp 3",
+          "name:pa": "ਕੈਂਪ 3",
+          "name:ur": "کیمپ 3",
+          "tourism": "camp_site"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM camp_site node 'Camp 3' (name:en). No ele tag. Terrain at the node is about 270 m below the listed minimum, so either the node is placed too low on the spur or the DEM/listed altitude disagree; recorded, not adjusted. Same edit timestamp as the Camp 1 node; see its note on estimated accuracy. Independent check: Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Same group; terrain 6927 m is 273 m below the listed minimum. Stays sourced-but-inconsistent."
+      },
+      "positionConflict": "OpenStreetMap node/8333608343 \"Camp 3\" sits where the 30 m terrain model reads about 6,927 m; the route data lists 7,200 to 7,400 m, about 270 m higher. Either the node is placed too low on the spur (it is one mapper's estimate: the way it was drawn with is tagged location=estimated) or the terrain model and the listed altitude disagree. Recorded, not adjusted."
     },
     {
       "id": "c4",
@@ -72,7 +151,8 @@
         "max": 7800,
         "typical": 7800
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "bottleneck",
@@ -85,20 +165,78 @@
         "max": 8400,
         "typical": 8200
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 35.8825,
-      "lon": 76.5133,
+      "lat": 35.8816528,
+      "lon": 76.5134668,
       "altM": {
         "min": 8611,
         "max": 8611,
         "typical": 8611
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/13681846534",
+        "url": "https://www.openstreetmap.org/node/13681846534",
+        "osmTimestamp": "2026-03-26T13:50:21Z",
+        "osmVersion": 1,
+        "tags": {
+          "alt_name": "Mount Godwin-Austen;Chhogori;Lambha Pahar",
+          "alt_name:cs": "Čchokori;Lambá Pahár",
+          "alt_name:fr": "Mont Godwin-Austen;Chogori;Dapsang",
+          "alt_name:ml": "ചെ ഗാരി",
+          "alt_name:ur": "چھوغوری",
+          "ele": "8611",
+          "name": "乔戈里峰 کے ٹو",
+          "name:ar": "جبل كي 2",
+          "name:az": "K2",
+          "name:azb": "کا2",
+          "name:be": "Чагары",
+          "name:be-tarask": "Чагары",
+          "name:cs": "K2",
+          "name:de": "K2",
+          "name:el": "Κ2",
+          "name:en": "K2",
+          "name:es": "K2",
+          "name:fa": "کا2",
+          "name:fr": "K2",
+          "name:grc": "Κ2",
+          "name:he": "K2",
+          "name:hi": "के२",
+          "name:hr": "K2",
+          "name:it": "K2",
+          "name:ks": "کا 2",
+          "name:mk": "К2",
+          "name:ml": "കെ2",
+          "name:pa": "ਕੇ ਟੂ",
+          "name:pl": "Czogori",
+          "name:pt": "K2",
+          "name:sl": "K2",
+          "name:sr": "К2",
+          "name:ug": "چوگىر چوققىسى",
+          "name:uk": "К2",
+          "name:ur": "کے ٹو",
+          "name:zh": "乔戈里峰",
+          "name:zh-Hant": "喬戈里峰",
+          "name:zh-Latn-pinyin": "Qiáogēlǐ Fēng",
+          "natural": "peak",
+          "prominence": "4001",
+          "source:prominence": "8611-4610 (Kora La)",
+          "tourism": "viewpoint",
+          "westra_ref": "10001",
+          "wikidata": "Q43512",
+          "wikipedia": "ur:کے ٹو"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM natural=peak node K2, ele=8611. 95 m from the current position (which equals en.wikipedia's K2 coordinate 35.8825, 76.51333, rev 1390094551). GLO-30 node maximum near the summit is 8571.75 m at 35.88067, 76.51243, so the DEM under-reads the summit by about 40 m wherever the point is put. Independent check: Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. natural=peak, name:en=K2, ele=8611; v1 created 2026-03-26 (a recent re-creation of the peak node, not a long-standing one). en.wikipedia K2 raw text re-fetched: 35 52 57 N 76 30 48 E = 35.88250, 76.51333 = the current route-file position. Either point is within about 220 m of the GLO-30 maximum; no terrain reason to move the summit."
+      }
     }
   ],
   "sections": [
@@ -295,10 +433,11 @@
     "https://en.wikipedia.org/wiki/K2",
     "https://www.alanarnette.com/2026/07/16/k2-2026-weather-delays-small-teams-across-karakorum/",
     "https://explorersweb.com/despite-last-years-price-hikes-pakistan-remains-a-bargain-for-high-altitude-mountaineering/",
-    "https://www.alanarnette.com/2014/08/07/k2-questions/"
+    "https://www.alanarnette.com/2014/08/07/k2-questions/",
+    "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 7 waypoints: 3 sourced, 2 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 2 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: the items listed in verification.stillUnverified (base camp altitude, exact window dates, expedition length, oxygen bottle count, hoursUp above Camp 3, every hoursDown) still come from web-search extracts of operator pages (research notes routes_pakistan.md), not from full-page reads; camp and Bottleneck altitudes, the Black Pyramid time, the summit-day start and the hazard notes were read at source on 2026-12-29",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
     "summit-coords-sourced-extract: the stored summit lat/lon (35 52 57 N, 76 30 48 E) was read on Wikipedia; 8000ers.com gives 35 52 51 N at the same longitude, about 185 m further south. The two sources disagree, so positionVerified and the peak's coordsVerified stay false until checked on the terrain model",
@@ -336,6 +475,35 @@
       "K2 lifetime totals after August 2023",
       "Bottleneck figure of 27,200 ft attributed to Alan Arnette: not found on any page re-fetched",
       "Hazard severities 1-3 remain editorial, including the two new bc-to-c1 hazards"
+    ]
+  },
+  "routeLine": {
+    "source": "OpenStreetMap way/1578270491, way/896493445",
+    "osmWayIds": [
+      "way/1578270491",
+      "way/896493445"
+    ],
+    "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
+    "checkedOn": "2026-12-30",
+    "note": "Two OSM highway=path ways: way/1578270491 (untagged path, K2 Base Camp to the foot of the Abruzzi Spur, 'ABC') and way/896493445 name='ABC to Camp 1', location=estimated. Ends at Camp 1; nothing is mapped above Camp 1 except the Camp 2 and Camp 3 nodes.",
+    "points": [
+      [35.8345151, 76.5086603],
+      [35.8379594, 76.512351],
+      [35.8419254, 76.5173507],
+      [35.8447432, 76.5222645],
+      [35.8490046, 76.5311909],
+      [35.8525874, 76.5362763],
+      [35.8545179, 76.5408253],
+      [35.8581512, 76.5412435],
+      [35.8585338, 76.5416941],
+      [35.8591772, 76.5426812],
+      [35.8600946, 76.5432927],
+      [35.8615032, 76.5422413],
+      [35.8637465, 76.5398595],
+      [35.864929, 76.538336],
+      [35.8649463, 76.5377566],
+      [35.8655376, 76.5367052],
+      [35.8665983, 76.5356967]
     ]
   }
 }

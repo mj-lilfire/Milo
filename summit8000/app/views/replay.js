@@ -6,7 +6,8 @@
 // a switch; and a "what if" that runs the simulator on a different input.
 // It restates published accounts; it does not judge them and gives no verdict.
 
-import { el, fill, chip, limitsDetails } from '../ui.js';
+import { el, fill, chip, limitsDetails, waypointStatusList } from '../ui.js';
+import * as routesFallback from '../../core/routes.js';
 import * as casesFallback from '../../core/cases.js';
 import * as simulateFallback from '../../core/simulate.js';
 import * as R from './replay-logic.js';
@@ -144,7 +145,10 @@ async function start(inst) {
   inst.route = st.route;
   inst.peak = st.peak;
   // buildReplay validates the case again and throws with the list of problems.
-  inst.replay = inst.cases.buildReplay(loaded.caseData, st.route, st.peak);
+  // A waypoint that is not placed on the terrain in hand gives no position: the account's place
+  // is then listed in words with the reason, and nothing is drawn or estimated on a leg without a line.
+  inst.placement = (inst.ctx.core?.routes ?? routesFallback).routePlacement(st.route, st.peak, st.terrain ?? null);
+  inst.replay = inst.cases.buildReplay(loaded.caseData, st.route, st.peak, { placement: inst.placement });
   inst.codes = R.teamCodes(inst.replay);
   // The names file is read only while the switch is on. With it off nothing that holds a name is fetched.
   let namesData = null;
@@ -310,7 +314,10 @@ function renderShell(inst, chosen) {
     el('div', { class: 'rp__poscol rp-notplaced' }, inst.notPlacedHead, inst.notPlacedList),
     inst.inWordsCol,
     el('details', { class: 'rp__poscol rp-notstated' }, inst.notNamedHead, inst.notNamedList),
-    el('p', { class: 'rp__note rp__positions-note' }, inst.hostDraws ? 'This is how the standalone page draws its own map; in this layout the 3D host draws the picture and none of it is shown there. ' : null, honesty('positions')));
+    el('p', { class: 'rp__note rp__positions-note' }, inst.hostDraws ? 'This is how the standalone page draws its own map; in this layout the 3D host draws the picture and none of it is shown there. ' : null, honesty('positions')),
+    // Every waypoint of the route and whether it is placed on the terrain; a place the account
+    // names at a waypoint that is not placed is listed in words above, never drawn.
+    inst.placement ? waypointStatusList(inst.placement, { statusLine: (inst.ctx.core?.routes ?? routesFallback).waypointStatusLine, notes: (inst.ctx.core?.routes ?? routesFallback).placementNotes(inst.placement).slice(1) }) : null);
   inst.stage = el('section', { class: 'rp__stage', 'aria-label': 'Playback and map' }, controls, inst.nowBox, inst.pin, positions);
   const stage = inst.stage;
 

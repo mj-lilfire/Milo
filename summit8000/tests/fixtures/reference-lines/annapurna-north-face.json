@@ -1,0 +1,252 @@
+{
+  "id": "annapurna-north-face",
+  "peakId": "annapurna-i",
+  "name": "North Face (Nepal)",
+  "utcOffsetMinutes": 345,
+  "season": {
+    "main": "spring (pre-monsoon)",
+    "summitWindow": "April: commercial team summits fell between 6 and 28 April in 2021-2026 (2021: 16 Apr; 2022: 28 Apr; 2023: 15-17 Apr; 2024: 12-14 Apr; 2025: 6-7 Apr; 2026: 18-19 Apr). Small independent teams in 2016-2018 summited 30 April to 13 May. Usually the first 8000 m peak climbed in the spring season; teams reach base camp in the second half of March.",
+    "notes": "Line options on the face (French route, Dutch Rib and its variant, German route) are chosen each season by conditions; modern teams usually take the German route or the Dutch Rib. This record does not distinguish them."
+  },
+  "waypoints": [
+    {
+      "id": "bc",
+      "name": "Base Camp (north)",
+      "kind": "basecamp",
+      "lat": 28.64,
+      "lon": 83.823,
+      "altM": {
+        "min": 4000,
+        "max": 4400,
+        "typical": 4200
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c1",
+      "name": "Camp 1",
+      "kind": "camp",
+      "lat": 28.628,
+      "lon": 83.822,
+      "altM": {
+        "min": 5000,
+        "max": 5200,
+        "typical": 5100
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "c2",
+      "name": "Camp 2",
+      "kind": "camp",
+      "lat": 28.617,
+      "lon": 83.821,
+      "altM": {
+        "min": 5400,
+        "max": 5700,
+        "typical": 5500
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "high-camp",
+      "name": "Camp 4 (high camp; not placed by the agencies in spring 2025, when pushes started from Camp 3)",
+      "kind": "camp",
+      "lat": 28.602,
+      "lon": 83.82,
+      "altM": {
+        "min": 6700,
+        "max": 7300,
+        "typical": 7000
+      },
+      "positionVerified": false
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "kind": "summit",
+      "lat": 28.5961,
+      "lon": 83.8203,
+      "altM": {
+        "min": 8091,
+        "max": 8091,
+        "typical": 8091
+      },
+      "positionVerified": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "bc-to-c1",
+      "name": "Base Camp to Camp 1",
+      "from": "bc",
+      "to": "c1",
+      "hazards": [
+        {
+          "type": "rockfall",
+          "severity": 1,
+          "note": "Lower traverse below Crampon Point is exposed to rockfall; the rest is described as a safe walk, sometimes snow-free"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c1-to-c2",
+      "name": "Camp 1 to Camp 2",
+      "from": "c1",
+      "to": "c2",
+      "hazards": [
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Large crevassed glacier plateau up to the foot of the face"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "Avalanches from the face reach this ground and Camp 2 itself: a large slide between C1 and C2 flattened Camp 1 tents in 1978, and a tent at Camp 2 was swept away in April 2023"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "c2-to-high-camp",
+      "name": "Camp 2 to high camp (avalanche funnel beneath the Sickle)",
+      "from": "c2",
+      "to": "high-camp",
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Most dangerous zone (Camp 2 to Camp 3): the route crosses the bottom of a couloir that funnels avalanches from seracs above. On 7 April 2025 at about noon an avalanche at about 5,600 m between Camp 2 and Camp 3 killed two hired staff who were carrying oxygen"
+        },
+        {
+          "type": "serac",
+          "severity": 3,
+          "note": "Plateau beneath the overhanging seracs of the Sickle, then a cone-shaped couloir topped by a large serac; ice blocks fall constantly (a serac fragment injured a climber on 4 April 2025; falling ice struck Camp 3 on 16 April 2010)"
+        },
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Crevasses on the rappels between Camp 3 and Camp 2; a climber fell into one at about 6,000 m in April 2023 after rappelling on a rope that was too short (rescued alive)"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Steepest climbing of the route below Camp 3: 45-55 degree ramps with short 70 degree sections"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "Camp 3 to Camp 4: about 400 m of snow ramps with less serac exposure but slopes that release when loaded with fresh snow"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": null,
+      "fixedRope": true
+    },
+    {
+      "id": "high-camp-to-summit",
+      "name": "High camp to summit",
+      "from": "high-camp",
+      "to": "summit",
+      "hazards": [
+        {
+          "type": "altitude",
+          "severity": 3,
+          "note": "About 1,100 to 1,700 m of ascent in one push depending on whether it starts from Camp 4 (6,700-7,000 m) or Camp 3 (about 6,400 m); 2025 climbers reported a single rotation to Camp 2 and no proper acclimatisation before the push"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "A 1979 expedition leader judged there is probably no really safe route on the mountain (whole-mountain remark after an avalanche killed three members in camp on the Dutch Rib)"
+        },
+        {
+          "type": "cold",
+          "severity": 3,
+          "note": "Night-long pushes in early to mid April; frostbite recorded on summit pushes in 2023 and 2026, windchill reported near -40 C in 2026"
+        },
+        {
+          "type": "crowding",
+          "severity": 2,
+          "note": "Queues on the fixed rope: in 2026 climbers waited for hours on the last 300 m below the summit"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Fixed line can have gaps high up (unroped section near 7,700 m in 2026; ropes ended near 7,600 m late in 2025); two climbers died in falls at 7,400 m on descent in March 2015"
+        }
+      ],
+      "hoursUp": null,
+      "hoursDown": {
+        "min": 3.5,
+        "max": 7
+      },
+      "fixedRope": true
+    }
+  ],
+  "summitDay": {
+    "typicalStart": "midnight; one operator quotes summit between 7 and 10 am",
+    "hoursRoundTrip": null,
+    "turnaround": "No fixed turnaround time found on any primary page. The 10-11 am figure is single-sourced to an unread low-reliability site and is contradicted as general practice by Himalayan Database records of summits at 14:00-16:00 (2010, 2019, 2021, 2023, 2026); recorded turn-backs were individual decisions on cold, weather, pace or the length of the push."
+  },
+  "oxygen": {
+    "typicalUse": "Most clients and guides start supplementary oxygen at Camp 3 (about 6,400 m) and use it to the summit and back to Camp 3; a few start at Camp 2, others at Camp 4 or between 6,800 and 7,700 m. In 2025, 40 summiters used oxygen and 5 did not (Himalayan Database via ExplorersWeb). Flow rates not sourced."
+  },
+  "sources": [
+    "https://explorersweb.com/annapurna-a-climbers-guide/",
+    "https://explorersweb.com/the-8000m-season-is-only-10-days-away-first-up-annapurna/",
+    "https://explorersweb.com/avalanche-during-annapurna-summit-wave/",
+    "https://explorersweb.com/annapurna-two-sherpas-missing-climbers-stranded-in-camp-3/",
+    "https://explorersweb.com/climbers-reflect-on-annapurna-drama-inexperienced-crowds-and-unclear-rescue-priorities/",
+    "https://explorersweb.com/annapurna-summit-push-eight-without-o2/",
+    "https://explorersweb.com/annapurna-rescues-o2-and-illness/",
+    "https://explorersweb.com/annapurna-2010-the-highest-longline-rescue-saves-three/",
+    "https://www.himalayandatabase.com/Online/getexp.html",
+    "https://www.himalayandatabase.com/Online/getpeak.html",
+    "https://www.himalayandatabase.com/Online/peakdead.html",
+    "https://www.himalayandatabase.com/Online/peakxstat.html",
+    "https://www.himalayandatabase.com/downloads/HimalayaByNbrs%20(1950-2024).pdf",
+    "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+    "https://en.wikipedia.org/wiki/Annapurna"
+  ],
+  "flags": [
+    "positions-approximate: camp lat/lon come from general knowledge, not from a surveyed source; they must be checked against the terrain model before use. Only the summit waypoint is marked positionVerified (see summit-coords)",
+    "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, including summitDay.typicalStart and the season note on which line modern teams take",
+    "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added on 2026-12-29",
+    "summit-coords: 28.5961 N, 83.8203 E matches Wikipedia (28 35 46 N, 83 49 13 E, no citation given there). 8000ers.com gives 28 35 45 N, 83 49 15 E, about 60 m away. The summit is a ridge with several tops, so snap to the highest terrain cell before use.",
+    "camp-3-not-a-waypoint: Camp 3 sits at 6,200-6,600 m (6,400 m typical) in Himalayan Database records but is not yet a waypoint, because no page gives a position for it and none may be invented; the c2-to-high-camp section therefore spans Camp 2 to Camp 4 and should later be split into c2-to-c3, c3-to-c4 and c4-to-summit. In spring 2025 the agencies placed no Camp 4 and summit pushes started from Camp 3, about 1,700 m below the top (two no-oxygen climbers placed a private Camp 4 at 6,970 m). In 2026 four camps were used again: oxygen users started from Camp 3, no-oxygen climbers from Camp 4 at 6,750-6,900 m.",
+    "c2-altitude: Camp 2 is 5,400-5,700 m in Himalayan Database records for 2010-2026 (5,500 m most often) and 5,640 m on the 1978 Dutch Rib expedition. The 6,200 m operator figure was not found on any primary page; 6,200 m is a bivouac or Camp 3 altitude.",
+    "summit-day-length: the earlier 9-13 h round-trip range was withdrawn (hoursRoundTrip is null) because Himalayan Database records contradict it. Recorded pushes from Camp 4 took about 8 to 17.5 h to the summit and about 11.5 to 29 h for the round trip (the longest ended in frostbite and an airlift); pushes from Camp 3 are longer still. These are individual cases, not a sourced typical range.",
+    "true-summit: research published via 8000ers.com found the true summit of Annapurna I was often missed",
+    "fixed-rope: fixed ropes line the route along its entire length in recent commercial seasons, and the upper sections are fixed just ahead of the summit push, so rope above Camp 3 may not be in place early in the season; gaps high up were reported in 2025 and 2026. Camp-to-camp ascent times are not sourced",
+    "typical-start-unverified: summitDay.typicalStart (midnight; summit between 7 and 10 am) comes from an operator page that could not be read. Himalayan Database records show Camp 4 departures from 7:30 pm to 6 am and Camp 3 departures from 4 pm to midnight, with summit times from 03:30 to 20:00",
+    "fatality-measures: through Spring 2026 the Himalayan Database lists 75 deaths (55 members, 20 hired) and 613 summit successes (354 members, 259 hired) on Annapurna I, i.e. 12.2 deaths per 100 ascents. Member death rate per member above base camp is 3.67% for 1950-2024 (55 of 1,497). The often-quoted 31.9% is the deaths-to-ascents ratio for 1950 to March 2012 (61 of 191) and 13.42% is the same ratio through 2025 (75 of 559). 39 of the 75 deaths were avalanches. Never show these measures without their label and date.",
+    "camp-1-often-skipped: Camp 1 is typically used only on the first rotation; most climbers go base camp to Camp 2 direct afterwards, including on the summit push",
+    "helicopter-dependence: camps are resupplied by helicopter and airlifts from Camp 3 and Camp 4 are common, including by climbers avoiding a second passage of the Camp 3 to Camp 2 avalanche zone; this changes descent risk and should be modelled as an operator choice, not assumed",
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/annapurna.md",
+    "stillUnverified": [
+      "Lat/lon of base camp and Camps 1-4: no page states camp coordinates",
+      "Summit coordinates: two pages differ by about 60 m; neither gives a datum or survey source",
+      "Camp-to-camp ascent times for BC-C1, C1-C2, C2-C3 and C3-C4",
+      "A fixed summit-day turnaround time: none found",
+      "summitDay.typicalStart and hoursRoundTrip: proposed ranges were contradicted by other records and not applied",
+      "Oxygen flow rates and bottle counts",
+      "Total metres of fixed rope on the modern route",
+      "season.notes claim that modern teams usually take the German route or the Dutch Rib",
+      "Cited Alan Arnette post of 7 April 2025 and the AAJ 1979 article were not readable",
+      "peregrinetreks.com figures (Camp 2 at 6,200 m, summit 7-10 am): host not reachable",
+      "Hazard severity values 1-3 are editorial, including the new hazards",
+      "True-summit issue on the summit ridge: the 8000ers.com survey report was not read"
+    ]
+  }
+}

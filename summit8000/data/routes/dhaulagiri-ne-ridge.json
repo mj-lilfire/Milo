@@ -14,14 +14,30 @@
       "id": "bc",
       "name": "Base Camp",
       "kind": "basecamp",
-      "lat": 28.742,
-      "lon": 83.505,
+      "lat": 28.7471549,
+      "lon": 83.4995489,
       "altM": {
         "min": 4600,
         "max": 4800,
         "typical": 4700
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/3493062146",
+        "url": "https://www.openstreetmap.org/node/3493062146",
+        "osmTimestamp": "2015-05-02T11:52:40Z",
+        "osmVersion": 1,
+        "tags": {
+          "name": "Dhaulagari Base Camp",
+          "tourism": "camp_site"
+        },
+        "quote": "name=Dhaulagari Base Camp (sic), tourism=camp_site",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Mapped camp site on the Chhonbardan Glacier side north of the summit, at the end of the trekking paths way/803423973 and way/803495062 (Dhaulagiri circuit), which is where the normal-route base camp is. Node last edited 2015; camp ground on a moving glacier shifts from year to year, hence the uncertainty figure (my estimate). Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees.",
+        "uncertaintyM": 300
+      }
     },
     {
       "id": "c1",
@@ -34,7 +50,9 @@
         "max": 5900,
         "typical": 5900
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found",
+      "positionNote": "No camp is mapped. OpenStreetMap node/5612192646 (\"NE Col\", mountain_pass=yes, ele=5877, at 28.709735, 83.529243) marks the col, not the camp; the independent check rejected it as a camp position. It is recorded here as the nearest named feature only. © OpenStreetMap contributors (ODbL)."
     },
     {
       "id": "c2",
@@ -47,7 +65,8 @@
         "max": 6700,
         "typical": 6500
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c3",
@@ -60,20 +79,54 @@
         "max": 7400,
         "typical": 7250
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 28.6983,
-      "lon": 83.4875,
+      "lat": 28.6976088,
+      "lon": 83.4894884,
       "altM": {
         "min": 8167,
         "max": 8167,
         "typical": 8167
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/530579647",
+        "url": "https://www.openstreetmap.org/node/530579647",
+        "osmTimestamp": "2026-02-24T09:32:25Z",
+        "osmVersion": 19,
+        "tags": {
+          "alt_name:cs": "Bílá hora",
+          "ele": "8167",
+          "int_name": "Dhaulagiri",
+          "name": "Dhaulagiri",
+          "name:cs": "Dhaulágirí",
+          "name:en": "Dhaulagiri",
+          "name:it": "Dhaulagiri",
+          "name:ja": "ダウラギリ",
+          "name:ne": "धौलागिरी",
+          "name:ru": "Джаулагири",
+          "name:zh": "道拉吉利峰",
+          "natural": "peak",
+          "prominence": "3357",
+          "source:prominence": "8167-4810 (Col at the SW of lake Duolangcuoguo)",
+          "tourism": "viewpoint",
+          "westra_ref": "10005",
+          "wikidata": "Q165440",
+          "wikimedia_commons": "File:Dhaulagiri_-_view_from_aircraft.jpg",
+          "wikipedia": "en:Dhaulagiri"
+        },
+        "quote": "name:en=Dhaulagiri, natural=peak, ele=8167",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM natural=peak node. The highest DEM node within 1.5 km of the listed summit (terrain/dhaulagiri.json summit.demMaxLat/Lon 28.69806, 83.48944, 8136 m) lies about 50 m from this node, which supports it. Terrain at a summit reads low on this grid: terrain/dhaulagiri.json demError gives DEM minus surveyed height -48.6 m at the listed summit position and -31.1 m at the highest DEM node within 1.5 km. The gap to the listed altitude is of that order, so it reflects the grid, not necessarily the position. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees.",
+        "uncertaintyM": 50
+      }
     }
   ],
   "sections": [
@@ -233,10 +286,11 @@
     "https://explorersweb.com/russian-team-off-to-a-quick-start-on-dhaulagiri/",
     "https://explorersweb.com/dhaulagiri-climb-paused-but-not-finished/",
     "https://explorersweb.com/summit-push-on-dhaulagiri-imminent/",
-    "https://www.himalayandatabase.com/Online/peakdead.html"
+    "https://www.himalayandatabase.com/Online/peakdead.html",
+    "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 5 waypoints: 2 sourced, 0 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 3 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
     "summit-coords-recall: the stored summit lat/lon (28.6983 N, 83.4875 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (28.698 N, 83.487 E); the two are about 60 m apart. Two sources were read on 2026-12-29 and neither confirms the stored position (see summit-coords-conflict)",

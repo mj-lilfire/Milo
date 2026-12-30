@@ -193,15 +193,20 @@ export function cameraKey(cam) {
 }
 
 /**
- * "about 3.5% of the terrain in this 750 m block is filled from the 30 m model; ..." for a
- * point in or beside a block that holds any filled node (finer terrain files only); null
- * otherwise. The file gives a share per block, not which nodes, so any share above zero is said.
+ * What a point rests on, for a readout on a finer terrain file; null where it is measured data
+ * or the file has no gap filling. With the per-node fill mask: "filled terrain: filled from
+ * the 30 m model and shifted ..." when any node the height is interpolated from is not measured.
+ * Without it (block rule): the share of the block, as before.
  */
 export function gapShareText(terrain, xKm, yKm) {
   const gf = terrain?.gapFill;
   if (!gf || typeof terrain.gapShareAt !== 'function') return null;
+  if (gf.mode === 'mask' && typeof terrain.fillStateAt === 'function') {
+    const st = terrain.fillStateAt(xKm, yKm);
+    return st?.filled ? `filled terrain: ${st.label}` : null;
+  }
   const share = typeof terrain.gapShareNear === 'function' ? terrain.gapShareNear(xKm, yKm) : terrain.gapShareAt(xKm, yKm);
   if (!isNum(share) || !(share > 0)) return null;
   const pct = share >= 0.1 ? `${Math.round(share * 100)}%` : `${(share * 100).toFixed(1)}%`;
-  return `filled terrain: about ${pct} of this ${Math.round(gf.blockKm * 1000)} m block is filled from the 30 m model, which nodes is not recorded`;
+  return `filled terrain: about ${pct} of this ${Math.round(gf.blockKm * 1000)} m block is filled from the 30 m model; the fill mask is not in use, so which nodes is not known`;
 }
