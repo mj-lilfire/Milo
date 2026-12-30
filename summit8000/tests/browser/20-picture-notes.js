@@ -108,7 +108,10 @@ run('picture notes', async (browser) => {
   await page.click('.fly__share');
   await page.click('.fly-share [data-share="picture"]');
   let l = await light();
-  check('light: opening the panel changes nothing, and the scenario clock is shown as chosen', l.time === start.time && l.drawn === start.drawn && l.pressed.join() === 'clock' && /^05:00/.test(l.time), JSON.stringify(l));
+  check('light: opening the panel changes nothing, and the scenario clock is shown as chosen', l.time === start.time && l.drawn === start.drawn && l.pressed.join() === 'clock' && /^05:42/.test(l.time), JSON.stringify(l));
+  const set = (v) => page.evaluate((m) => { const e = document.querySelector('#v3d-time'); e.value = m; e.dispatchEvent(new Event('input')); }, v);
+  check('light: K2 opens in daylight, with nothing to say about it', await warned() === '', await warned());
+  await set(300); await settle(page, 300);
   check('light: K2 at 05:00 has the sun 1 degree up, and the panel says what that does to a picture', await warned() === 'The sun is only 1\u00b0 above the horizon at 05:00: the picture will be dim and flat.', await warned());
   const before = await canvasPixels(page);
   await page.click('.fly-share__pane:not([hidden]) [data-light="dawn"]'); await settle(page, 700);
@@ -116,13 +119,12 @@ run('picture notes', async (browser) => {
   const after = await canvasPixels(page);
   check('light: pressing one moves the one time control and lights the scene at once', l.pressed.join() === 'dawn' && l.main.join() === 'dawn' && /^05:40/.test(l.time) && after.mean > before.mean * 1.15 && await warned() === '', `${JSON.stringify(l)} brightness ${before.mean.toFixed(0)} to ${after.mean.toFixed(0)}`);
   for (const [w, h] of [[390, 844], [375, 667]]) {
-    await page.setViewportSize({ width: w, height: h }); await page.click('.fly-share__pane:not([hidden]) [data-light="clock"]'); await settle(page, 200);
+    await page.setViewportSize({ width: w, height: h }); await set(300); await settle(page, 200);
     check(`light: on ${w} x ${h} the line about the light and Save picture are both in view without scrolling`, await page.evaluate(() => ['.fly-share__light', '[data-save="picture"]'].every((q) => { const b = document.querySelector(`.fly-share__pane:not([hidden]) ${q}`).getBoundingClientRect(), p = document.querySelector('.fly-share').getBoundingClientRect(); return b.height > 20 && b.top >= p.top && b.bottom <= p.bottom; })));
     await page.click('.fly-share__pane:not([hidden]) [data-light="dawn"]');
   }
   await page.setViewportSize({ width: 1440, height: 900 }); await settle(page, 200);
   check('light: the words for the picture are the time, the zone and the day', l.drawn === 'Light drawn for 05:40 PKT, 20 Jul', l.drawn);
-  const set = (v) => page.evaluate((m) => { const e = document.querySelector('#v3d-time'); e.value = m; e.dispatchEvent(new Event('input')); }, v);
   await set(280); check('light: before sunrise it says so, in the panel too', await warned() === 'Before sunrise at 04:40: the picture will be flat and grey.', await warned());
   await set(1200); check('light: and after sunset', await warned() === 'After sunset at 20:00: the picture will be flat and grey.', await warned());
   await page.click('.fly-share__pane:not([hidden]) [data-light="sunset"]');

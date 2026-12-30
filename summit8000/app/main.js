@@ -172,6 +172,7 @@ const ctx = {
     on: (fn) => { flightListeners.add(fn); return () => flightListeners.delete(fn); },
     holds: (on) => { flightOn = on; },
   },
+  allRoutes: () => dataset?.routes ?? {}, // plan files: saving all routes, and loading a plan of another one
   covers: () => cover !== null, flatGlobe: wanted.get('globe') === 'flat',
 };
 
