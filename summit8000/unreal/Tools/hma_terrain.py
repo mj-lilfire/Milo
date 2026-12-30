@@ -135,6 +135,13 @@ def main():
         drop[near_top] = False
         print("islands dropped: %d (%d cells)" % (int(drop.sum()), int(size[drop].sum())))
         good &= ~drop[lab]
+    if os.environ.get("S8K_MASK_ONLY"):
+        # Share of real 8 m data in every 64 m block, 0 to 255, row 0 north; writes no heights.
+        d = os.path.join(HERE, "real_ground"); os.makedirs(d, exist_ok=True)
+        m = good[:4032, :4032].reshape(504, 8, 504, 8).mean((1, 3))
+        Image.fromarray(np.rint(m * 255).astype("uint8")).save(os.path.join(d, PEAK + ".png"))
+        json.dump({"peak": PEAK, "extentKm": ext, "lat0": lat0, "lon0": lon0, "size": 504, "value": "0 = all filled from 30 m data, 255 = all real 8 m data; row 0 north, column 0 west", "realPercent": round(float(m.mean()) * 100, 1)}, open(os.path.join(d, PEAK + ".json"), "w"), indent=1)
+        print("%s: %.1f%% real 8 m" % (PEAK, m.mean() * 100)); return
     # Good cells keep their full 8 m height. In gaps the 30 m surface keeps its shape but is shifted to meet
     # the nearest good 8 m height, the shift fading out over 600 m into the gap, so a summit or crest
     # recovered from 8 m data is not ringed by a step down to the (lower, smoother) 30 m surface.

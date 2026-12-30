@@ -5,9 +5,12 @@
 //                     K                   SendPick
 //                     S <lat> <az> <el> <near day>   S8KEmbedMath::SunToTime
 //                     P <id> <lat> <lon> <id> <lat> <lon>   level name and offset
+//                     H <wanted> <heard> <seconds waited> <laid 0|1> <cells off the ground> <payload json>
+//                         S8KEmbedHazards: what is said, and what the page is told
 // Out: S script | R <except widget> script | V key json | E type | N note | . (end of answer)
 #include "ue_shim.h"
 #include "S8KEmbedProtocol.h"
+#include "S8KEmbedHazards.h"
 #include "S8KEmbedMath.h"
 #include <chrono>
 #include <codecvt>
@@ -47,6 +50,16 @@ int main()
 		}
 		else if (Line[0] == 'S') { double A, B, C; int32 D, Day; double H; In >> A >> B >> C >> D; S8KEmbedMath::SunToTime(A, B, C, D, Day, H); std::cout << "V " << Day << " " << H << "\n"; }
 		else if (Line[0] == 'P') { std::string A, B; S8KEmbedMath::FPeak X, Y; In >> A >> X.LatDeg >> X.LonDeg >> B >> Y.LatDeg >> Y.LonDeg; FVector2D O = S8KEmbedMath::PeakOffsetKm(X, Y); std::cout << "V " << Utf8(S8KEmbedMath::LevelName(From(A))) << " " << O.X << " " << O.Y << "\n"; }
+		else if (Line[0] == 'H') {
+			int Wanted, Heard, Laid, Off; double Waited; std::string T; In >> Wanted >> Heard >> Waited >> Laid >> Off; std::getline(In, T);
+			TSharedPtr<FJsonObject> O; FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(From(T.substr(1))), O);
+			FS8KHazardSet Set = S8KEmbedHazards::Read(O);
+			if (Laid) { Set.Laid = Set.Cells.Num(); Set.OffGround = Off; }
+			const char* Names[] = { "nothing", "waiting", "drawing", "failed", "partly", "none" };
+			const ES8KHazardSay Said = S8KEmbedHazards::Say(Set, Wanted, Heard, Waited);
+			std::cout << "V " << Names[(int)Said] << "|" << Utf8(S8KEmbedHazards::ErrorFor(Set)) << "|" << (Set.bClasses ? "classes" : "") << "|"
+				<< Utf8(S8KEmbedHazards::UncheckedNote(Set, Said)) << "|" << Utf8(S8KEmbedHazards::NamesOf(u"Not checked", Set.NotChecked)) << "\n";
+		}
 		std::cout << "." << std::endl;
 	}
 }

@@ -1,0 +1,54 @@
+{
+ "peak": "kangchenjunga",
+ "anchors": [
+  {
+   "name": "high glacier plateau, Camp 2 height",
+   "lat": 27.685352,
+   "lon": 88.118261
+  },
+  {
+   "name": "head of the plateau below the Great Shelf, Camp 3 height",
+   "lat": 27.689594,
+   "lon": 88.131958,
+   "alt": [
+    6800,
+    7200
+   ],
+   "kind": "glacier",
+   "sure": "fair",
+   "basis": "Described as a plateau about 1.5 km long at 6,000 to 6,400 m, then the face at its end. It is the only large level area of that height on this side, and the ground steepens at its end",
+   "sources": [
+    "ExplorersWeb climbers' guide, Himalayan Database, Wikipedia on the 1955 expedition (verified/kangchenjunga.md)"
+   ]
+  },
+  {
+   "name": "upper Great Shelf",
+   "lat": 27.695731,
+   "lon": 88.140379,
+   "alt": [
+    7400,
+    7700
+   ],
+   "kind": "face",
+   "sure": "fair",
+   "basis": "The Great Shelf is described as a sloping snow shelf across the face from 7,200 to 7,800 m. One very large shelf of that height and slope lies here, and nothing else like it does",
+   "sources": [
+    "ExplorersWeb climbers' guide, Himalayan Database, Wikipedia on the 1955 expedition (verified/kangchenjunga.md)"
+   ]
+  },
+  {
+   "name": "summit",
+   "at": "summit",
+   "kind": "gully",
+   "sure": "weak",
+   "basis": "Described as the Gangway, a long traverse and the west ridge. The Gangway cannot be told apart from other gullies on our ground, so this only joins its two ends",
+   "sources": [
+    "ExplorersWeb climbers' guide, Himalayan Database, Wikipedia on the 1955 expedition (verified/kangchenjunga.md)"
+   ]
+  }
+ ],
+ "left_out": [
+  "Everything below the plateau: the guide describes a saddle with a 200 m drop beyond it, and our ground does not show that drop where the height would fit",
+  "The listed positions of Base Camp and Camps 1 to 4 have no source and are not used"
+ ]
+}

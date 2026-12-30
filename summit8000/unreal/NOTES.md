@@ -6,15 +6,18 @@ Priorities from the owner: the fly-through films, at the quality of their K2 pho
 app. The creative director session keeps the ranked list in `summit8000/direction/`.
 
 **Seen in renders and good**
-- Snow now follows the satellite: terrain may move the snow edge by about 20 m at most
-  (`edgeShift` in `Scripts/build_scene.py`). Before that the shader stripped mapped snow off steep faces.
+- Snow follows the satellite: terrain and warped noise may move the snow edge by about 40 m at most
+  (`edgeShift`; the noise is ILLUSTRATIVE and stops the 10 to 20 m satellite edge looking like round blobs close to.
+  See in `Scripts/build_scene.py`). Before that the shader stripped mapped snow off steep faces.
 - Rib and gully detail, 8 to 60 m, shading only. ILLUSTRATIVE, not data. Close views (under about 8 km)
   are still soft on near slopes with rounded snow edges; films keep their distance.
 - Own cloud material `S8K_M_Cloud` (`Scripts/s8k_clouds.py`) with looks Clear, Wisps, Collar, Sea,
   ClosedIn (`AS8KSkyController::SetCloudLook`). Only K2 and Everest have it so far.
-- K2 film preview: `Renders/movies/K2_first_titled.mp4` and `_clean.mp4`. Plates, camera and depth in
-  `Renders/films/k2_first_preview/` - KEEP, it is the source for the AI test.
-- Combined app: both layouts pass the self-test at about 138 frames a second.
+- K2 final: `Renders/movies/K2_final_titled.mp4`, 28 s, accepted. Plates, camera and depth in
+  `Renders/films/k2_final/` - KEEP, it is the source for the AI test. Delete no film folder without asking.
+- Combined app: built from 903bfee; both layouts and a run opened on the Hazards tab pass 8 of 8
+  at about 140 frames a second. `Tools/app_tests.sh` runs both and closes only its own windows. Not tested by hand:
+  clicking in open lists, the Tinted setting, keys and mouse.
 
 **Terrain corrections today**
 - `Tools/hma_terrain.py` drops small islands of 8 m data whose offset disagrees with their surroundings.
@@ -41,15 +44,25 @@ app. The creative director session keeps the ranked list in `summit8000/directio
 - The render queue drops the depth material if the main pass is off. ffmpeg clips depth to 1 if the
   pixel format is converted; read `gbrapf32le` as it is.
 - A viewer window open on a level blocks saving it; any open viewer blocks a C++ build.
-- Keep 150 GB free: a 75 GB AI model download is planned. Nothing is to be downloaded before the owner confirms.
+- `film.sh` refuses to start under 95 GB free. A film folder is about 4 GB. The planned AI model is 75 GB; nothing is to be
+  downloaded before the owner confirms.
+- Everest's satellite scene ends 1 km short of the east edge. That strip is patched from Makalu's map (26 April 2024), and
+  mirrored (invented) in the north. `Tools/check_sat_edges.py` finds this fault; no other peak has it.
+- `S8K_ANIMATE_SUN=1` follows the plan's per-frame sun; exposure stays fixed so a dawn brightens.
 
-**Queue**: Everest film (running) -> app build with the sun fix, both self-tests -> three K2 cloud tests
-(`k2_bank2`, `k2_open2`, `k2_end2`) -> K2 final (camera `k2-first`; start if summit and Camp 1 are clear
-of cloud and the bank is soft and uneven). Then: pale rubble foreground on K2, softer glacier edges,
-deeper sky, near-ground detail, the striped shading on the peak right of Everest, and rebuilding the
-other eleven levels with today's snow, terrain and cloud.
+**The job now: one film for each mountain** (owner's request; list and rules in `summit8000/direction/ROUTE-FILMS.md`).
+Every level except Everest still needs the newest snow edges; the eleven other than K2 also need today's terrain and cloud.
+Rebuild each just before its film: one still with the route drawn on (`Tools/title_still.sh`), the director approves it,
+then the full render. Order: Everest South Col final, K2 clear sky, Manaslu, K2 sunrise, Lhotse, Broad Peak, the rest,
+Everest North Col last. Scripts for the running queue are in `Generated/queueNN.sh` (not in git).
+- `Tools/trace_ridge.py` traces a ridge crest for the dashed lines: K2 and Broad Peak are in `Tools/ridges/`. FILMS ONLY,
+  never the app. K2's Camps 1 to 3 on OpenStreetMap are one mapper's estimates, so passing close to them proves little.
+  Gasherbrum II failed (wrong ridge); Gasherbrum I was not tried.
+- Hazard areas on K2 between Camp 2 and the Shoulder are NOT CHECKED, not clear: Camp 3 is not placed. The next app build
+  (41241e1 or later) says so on screen; wait for the director's word that the web side is in.
+- Still to improve: pale rubble foreground on K2, softer glacier edges, near-ground detail, specks in the live dawn cloud.
 
-**Waiting on the owner**: tall or wide title letters (tall for now), the music, when to start the AI test.
+**Waiting on the owner** (asked in the director's session): the AI download and its supporting software.
 
 **Blocked**: Khumbu lidar (host's new-account hold, up to three weeks); Manaslu and Dhaulagiri summits
 (no 8 m data).

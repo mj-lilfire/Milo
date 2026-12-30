@@ -4,6 +4,7 @@
 #include "CollisionQueryParams.h"
 #include "Containers/Ticker.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+#include "S8KEmbedHazards.h"
 #include "S8KEmbedMath.h"
 #include "S8KEmbedProtocol.h"
 #include "S8KEmbedSubsystem.generated.h"
@@ -43,43 +44,6 @@ struct FS8KMapPoint
 	bool bDerived = false;
 };
 
-/** The web tool's hazard classes and their colours: app/views/hazards-logic.js OVERLAY_CLASSES. Keep in step. */
-namespace S8KEmbedHazards
-{
-	struct FClass
-	{
-		const TCHAR* Id;
-		uint8 R, G, B;
-	};
-	static const FClass Classes[] = {
-		{ TEXT("avalanche"), 255, 122, 92 },
-		{ TEXT("runout"), 255, 209, 102 },
-		{ TEXT("fall"), 255, 156, 240 },
-		{ TEXT("lee"), 185, 168, 255 } };
-	static const int32 ClassCount = 4;
-}
-
-/** One square of the web tool's hazard grid, laid on this level's ground. */
-struct FS8KHazardCell
-{
-	FVector2D Km = FVector2D::ZeroVector;
-	/** 0 to 1: how serious the class is, not how likely. */
-	float Level = 0.0f;
-	/** Place in S8KEmbedHazards::Classes, or -1 when the page does not say. */
-	int32 Class = -1;
-	/** 2 most serious (level 0.8 and up), 1 middle (from 0.5), 0 least. */
-	int32 Band = 0;
-	/** Place in the grid, and which sides (south, east, north, west: 1, 2, 4, 8) border another band. */
-	int32 GridX = 0;
-	int32 GridY = 0;
-	int32 Edges = 0;
-	/** Corners south-west, south-east, north-east, north-west, with the steps of the grid smoothed. */
-	FVector2D CornerKm[4];
-	FVector Corner[4];
-	bool bOnGround = false;
-	bool bInSight = false;
-};
-
 /**
  * The combined app: docks web tool panels (summit8000/index.html?embed=panel) around the 3D view
  * and joins the two with the bridge protocol in unreal/BRIDGE.md.
@@ -110,12 +74,17 @@ public:
 	const TArray<FS8KMapPoint>& GetRouteLine() const { return RouteLine; }
 	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
-	const TArray<FS8KHazardCell>& GetHazards() const { return Hazards; }
-	bool HasHazardClasses() const { return bHazardClasses; }
+	const TArray<FS8KHazardCell>& GetHazards() const { return Hazards.Cells; }
+	bool HasHazardClasses() const { return Hazards.bClasses; }
 	/** The overlay layout has long lines and little room, so its notes are a size smaller. */
 	bool IsOverlay() const { return bOverlay; }
+	/** The page's own areas over the view, as fractions of it. Only once the page has said where they are. */
+	TArray<FBox2D> GetPageAreas() const { return bOverlay && bPanesKnown ? GlassAreas : TArray<FBox2D>(); }
 	/** How many of the last notes open the details when clicked. */
-	int32 GetClickableNotes() const { return AreHazardsOnShow() ? (bOverlay ? 2 : 3) : 1; }
+	int32 GetClickableNotes() const
+	{
+		return AreHazardsOnShow() ? (bOverlay ? 2 : 3) + (GetUncheckedNote().IsEmpty() ? 0 : 1) : 1;
+	}
 	bool IsLayerOn(const TCHAR* Layer) const;
 	/** Three lines in normal use; the last is the short credit. Clicking it adds the full credits above. */
 	TArray<FString> GetCaptions() const;
@@ -184,20 +153,11 @@ private:
 	bool bSampleKnown = false;
 	bool bSampleMarkers = false;
 	bool bLineNotPlaced = false;
-	TArray<FS8KHazardCell> Hazards;
-	double HazardCellKm = 0.03;
-	FString HazardBasis;
-	/** Every cell says which class it is, so colour can mean type of ground. */
-	bool bHazardClasses = false;
-	int32 HazardsLaid = 0;
-	/** Cells the last message held, and how many of them could not be read or have no ground here. */
-	int32 HazardsSent = 0;
-	int32 HazardsLost = 0;
-	/** When the last hazard message came, and since when one has been wanted. 0 when neither. */
-	double HazardMessageAt = 0.0;
-	/** working, ready or failed, as the page said while the layer was on; empty when it does not say. */
-	FString HazardStatus;
-	FString HazardReason;
+	FS8KHazardSet Hazards;
+	/** The set came since the layer was last switched on, or reports a failure. */
+	bool bHazardsHeard = false;
+	bool bHazardErrorSent = false;
+	/** Since when the layer has been on, for this peak and level. 0 when it is off. */
 	double HazardsWantedAt = 0.0;
 	int32 HazardSightCursor = 0;
 	TArray<TWeakObjectPtr<ALandscapeProxy>> Landscapes;
@@ -337,9 +297,13 @@ private:
 	 * page's Hazards tab sends its own areas whether or not the layer is on, and an empty set when
 	 * nothing is to be shown, so whatever has been sent is drawn.
 	 */
-	bool AreHazardsOnShow() const { return AreHazardsWanted() || Hazards.Num() > 0; }
+	bool AreHazardsOnShow() const { return AreHazardsWanted() || Hazards.Cells.Num() > 0; }
 	/** What to say when hazard areas are switched on and not all of them can be seen; empty when all is well. */
 	FString GetHazardProblem() const;
+	ES8KHazardSay GetHazardSay() const;
+	/** The line about sections of the route that were never checked; empty when there are none. */
+	FString GetUncheckedNote() const;
+	void TellPageAboutHazards();
 	bool LandscapeHeight(double X, double Y, double& OutZ) const;
 	bool FindGround(double X, double Y, double& OutZ) const;
 	void DrapeAll();

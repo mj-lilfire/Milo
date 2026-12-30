@@ -161,3 +161,92 @@ test('level names, and Lhotse placed in the Everest level with the web projectio
     assert.equal(names['annapurna-i'], 'AnnapurnaI');
   } finally { t.stop(); }
 });
+
+// The page's own code makes the messages where it can, so a change of format there shows here.
+test('hazard areas: sections not checked, or checked beside a guessed line, are always owned up to', async () => {
+  const t = setup(1);
+  try {
+    const ask = async (extra, { wanted = 1, laid = 1 } = {}) => {
+      const payload = { cellSizeKm: 0.03, status: 'ready', cells: [[0, 0, 8000, 1, 'avalanche']], ...extra };
+      return (await t.host.command(`H ${wanted} 1 1 ${laid} 0 ${JSON.stringify(payload)}`))[0].slice(2).split('|').slice(3);
+    };
+    const say = async (extra, how) => (await ask(extra, how))[0];
+    const END = 'This does not mean there is no hazard.';
+    const three = ['Camp 2 to Camp 3', 'Camp 3 to Camp 4', 'Camp 4 to summit'], none = { notChecked: [], estimated: [], straight: [] };
+    for (const wanted of [0, 1]) for (const laid of [0, 1]) { // the layer, and the page's Hazards tab
+      assert.equal(await say({ ...none, notChecked: three, estimated: ['a', 'b'], sections: 6 }, { wanted, laid }), `Not checked: 3 of 6 sections. Estimated line: 2. ${END}`);
+      assert.equal(await say({}, { wanted, laid }), 'Some sections may not have been checked.'); // an older page
+    }
+    assert.equal(await say({ ...none, sections: 6 }), ''); // the only case in which nothing is said
+    assert.equal(await say({ notChecked: three, estimated: ['a'], straight: ['b'], sections: 7 }), `Not checked: 3 of 7 sections. Estimated line: 1. Straight line between camps: 1. ${END}`);
+    assert.equal(await say({ ...none, estimated: ['a', 'b', 'c', 'd', 'e'], sections: 5 }), `Estimated line: 5 of 5 sections. ${END}`); // Nanga Parbat
+    assert.equal(await say({ ...none, straight: ['a'] }), `Straight line between camps: 1 section. ${END}`);
+    // Lists left out are never taken for empty ones.
+    assert.equal(await say({ notChecked: three, sections: 6 }), `Not checked: 3 of 6 sections. ${END} Some sections may follow an estimated line.`);
+    assert.equal(await say({ notChecked: [] }), 'Some sections may follow an estimated line.');
+    assert.equal(await say({ notChecked: [], estimated: [] }), 'Some sections may follow a straight line between camps.');
+    assert.equal(await say({ estimated: ['a'], straight: [] }), `Some sections may not have been checked. Estimated line: 1 section. ${END}`);
+    assert.equal(await say({ ...none, notChecked: 'none' }), 'Some sections may not have been checked.');
+    // Entries without a usable name still count; a total that cannot be true is not used.
+    assert.equal(await say({ ...none, notChecked: [7, null, ''] }), `Not checked: 3 sections. ${END}`);
+    assert.equal(await say({ ...none, notChecked: three, estimated: ['a'], sections: 3 }), `Not checked: 3 sections. Estimated line: 1. ${END}`);
+    // Beside "no ground qualifies" too: there it matters most.
+    assert.equal(await say({ ...none, cells: [], notChecked: three, sections: 6 }), `Not checked: 3 of 6 sections. ${END}`);
+    // Failed and waiting have messages of their own; switched off says nothing.
+    assert.equal(await say({ cells: [], status: 'failed', notChecked: three }), '');
+    assert.equal(await say({ cells: [], status: 'working', notChecked: three }), '');
+    assert.equal(await say({ cells: [], status: 'working' }, { wanted: 0 }), '');
+    assert.equal((await ask({ ...none, notChecked: three }))[1], 'Not checked: Camp 2 to Camp 3; Camp 3 to Camp 4; Camp 4 to summit.');
+  } finally { t.stop(); }
+});
+
+test('hazard areas: what is said when there is nothing, or not everything, to see', async () => {
+  const t = setup(1);
+  try {
+    const ask = async (payload, { wanted = 1, heard = 1, waited = 1, laid = 1, off = 0 } = {}) => {
+      const [line] = await t.host.command(`H ${wanted} ${heard} ${waited} ${laid} ${off} ${JSON.stringify(payload)}`);
+      const [say, error, classes] = line.slice(2).split('|');
+      return { say, error, classes };
+    };
+    const good = { cellSizeKm: 0.03, cells: [[0, 0, 8000, 1, 'avalanche'], [0.03, 0, 8000, 0.6, 'runout']] };
+    const empty = { cellSizeKm: 0.03, cells: [] };
+
+    assert.deepEqual(await ask(good), { say: 'nothing', error: '', classes: 'classes' });
+    assert.equal((await ask(good, { wanted: 0 })).say, 'nothing');          // from the Hazards tab
+    assert.equal((await ask(good, { laid: 0 })).say, 'drawing');
+    assert.equal((await ask({ cellSizeKm: 0.03, cells: [[0, 0, 8000, 1]] })).classes, '');
+
+    // The page's status.
+    assert.equal((await ask({ ...empty, status: 'ready' })).say, 'none');
+    assert.equal((await ask({ ...empty, status: 'working' }, { waited: 90 })).say, 'waiting');
+    assert.deepEqual(await ask({ ...empty, status: 'failed', reason: 'no terrain' }), { say: 'failed', error: '', classes: '' });
+    assert.equal((await ask({ ...empty, status: 'failed' }, { wanted: 0 })).say, 'failed'); // from the Hazards tab
+    // An answer from before the layer was switched on does not count; no status gets 20 seconds.
+    assert.equal((await ask({ ...empty, status: 'ready' }, { heard: 0 })).say, 'waiting');
+    assert.equal((await ask(empty)).say, 'waiting');
+    assert.equal((await ask(empty, { waited: 21 })).say, 'failed');
+
+    // Switched off: the page sends an empty set with status "working". Nothing is said, ever.
+    const off = { ...empty, status: 'working', reason: 'the Hazards layer is switched off' };
+    for (const waited of [0, 90]) for (const heard of [0, 1]) assert.deepEqual(await ask(off, { wanted: 0, heard, waited }), { say: 'nothing', error: '', classes: '' });
+
+    // Refused or partly read: said on screen, and the page is told in words it recognises.
+    const { createHazardRefusals } = await import('../../../app/embed.js');
+    const refused = [
+      [{ cellSizeKm: 0.03 }, 'failed'], [{ cells: good.cells }, 'failed'], [{ cellSizeKm: 5, cells: good.cells }, 'failed'],
+      [{ cellSizeKm: 0.03, cells: [['a', 0, 0, 1], 7, [0]] }, 'failed'],
+      [{ cellSizeKm: 0.03, cells: [...good.cells, ['a', 0, 0, 1]] }, 'partly'],
+    ];
+    for (const [payload, say] of refused) for (const wanted of [0, 1]) {
+      const got = await ask(payload, { wanted });
+      assert.equal(got.say, say, JSON.stringify(payload));
+      let heard = null;
+      const page = createHazardRefusals((text) => { heard = text; });
+      assert.equal(page.error({ code: 'hazard-cells', message: got.error }, 'unreal', 'viewer'), true, got.error);
+      assert.equal(heard, got.error);
+    }
+    assert.match((await ask(good, { off: 1 })).error, /1 of 2 cells have no ground/);
+    assert.equal((await ask(good, { off: 1 })).say, 'partly');
+    assert.equal((await ask(good, { off: 2 })).say, 'failed');
+  } finally { t.stop(); }
+});

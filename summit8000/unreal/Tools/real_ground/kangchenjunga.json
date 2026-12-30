@@ -1,0 +1,9 @@
+{
+ "peak": "kangchenjunga",
+ "extentKm": 32.0,
+ "lat0": 27.7025,
+ "lon0": 88.14667,
+ "size": 504,
+ "value": "0 = all filled from 30 m data, 255 = all real 8 m data; row 0 north, column 0 west",
+ "realPercent": 50.0
+}

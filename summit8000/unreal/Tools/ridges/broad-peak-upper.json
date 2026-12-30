@@ -1,0 +1,235 @@
+{
+ "name": "broad-peak-upper",
+ "route": "broad-peak-west-face",
+ "label": "Approximate, not mapped",
+ "use": "Films only. Not a climbed line; never show in the app as a route; needs checking by someone who knows the route before any planning use.",
+ "method": "least-cost crest trace on the merged 8 m terrain",
+ "passesThrough": [
+  "rocky-summit"
+ ],
+ "startsAt": "higher end of the mapped OpenStreetMap line",
+ "lengthM": 982,
+ "descentM": 121,
+ "campChecks": [
+  {
+   "id": "bc",
+   "sourceKind": "osm-node",
+   "metresFromTrace": 4491,
+   "traceAltitudeThere": 7980,
+   "groundAtPoint": 4820,
+   "listedAltitude": 4850
+  },
+  {
+   "id": "c1",
+   "sourceKind": null,
+   "metresFromTrace": 2916,
+   "traceAltitudeThere": 7980,
+   "groundAtPoint": 5485,
+   "listedAltitude": 5500
+  },
+  {
+   "id": "c2",
+   "sourceKind": null,
+   "metresFromTrace": 2259,
+   "traceAltitudeThere": 7980,
+   "groundAtPoint": 6089,
+   "listedAltitude": 6100
+  },
+  {
+   "id": "c3",
+   "sourceKind": null,
+   "metresFromTrace": 781,
+   "traceAltitudeThere": 7745,
+   "groundAtPoint": 7124,
+   "listedAltitude": 7100
+  },
+  {
+   "id": "c4",
+   "sourceKind": null,
+   "metresFromTrace": 425,
+   "traceAltitudeThere": 7745,
+   "groundAtPoint": 7419,
+   "listedAltitude": 7400
+  },
+  {
+   "id": "col",
+   "sourceKind": null,
+   "metresFromTrace": 23,
+   "traceAltitudeThere": 7865,
+   "groundAtPoint": 7842,
+   "listedAltitude": 7800
+  }
+ ],
+ "points": [
+  [
+   35.817166,
+   76.565135,
+   7745.1
+  ],
+  [
+   35.816999,
+   76.565399,
+   7790.2
+  ],
+  [
+   35.816905,
+   76.565637,
+   7831.1
+  ],
+  [
+   35.816736,
+   76.565742,
+   7852.4
+  ],
+  [
+   35.816523,
+   76.56575,
+   7865.2
+  ],
+  [
+   35.816308,
+   76.56575,
+   7875.6
+  ],
+  [
+   35.816093,
+   76.56575,
+   7887.6
+  ],
+  [
+   35.815879,
+   76.56575,
+   7906.9
+  ],
+  [
+   35.815664,
+   76.56575,
+   7933.1
+  ],
+  [
+   35.81545,
+   76.56575,
+   7947.2
+  ],
+  [
+   35.815235,
+   76.565751,
+   7950.7
+  ],
+  [
+   35.81502,
+   76.565768,
+   7957.1
+  ],
+  [
+   35.814806,
+   76.565821,
+   7975.8
+  ],
+  [
+   35.814591,
+   76.565838,
+   7990.1
+  ],
+  [
+   35.814377,
+   76.565838,
+   8004.1
+  ],
+  [
+   35.814162,
+   76.565838,
+   7991.8
+  ],
+  [
+   35.813947,
+   76.565838,
+   7976.3
+  ],
+  [
+   35.813733,
+   76.565838,
+   7971.3
+  ],
+  [
+   35.813518,
+   76.565838,
+   7977.9
+  ],
+  [
+   35.813304,
+   76.565838,
+   7987.0
+  ],
+  [
+   35.813089,
+   76.565838,
+   7987.6
+  ],
+  [
+   35.812874,
+   76.565838,
+   7984.5
+  ],
+  [
+   35.81266,
+   76.56584,
+   7981.2
+  ],
+  [
+   35.812445,
+   76.565898,
+   7979.1
+  ],
+  [
+   35.812231,
+   76.566104,
+   7979.7
+  ],
+  [
+   35.812016,
+   76.566366,
+   7970.3
+  ],
+  [
+   35.811801,
+   76.56663,
+   7964.2
+  ],
+  [
+   35.811587,
+   76.566893,
+   7970.3
+  ],
+  [
+   35.811374,
+   76.567157,
+   7975.5
+  ],
+  [
+   35.811206,
+   76.567421,
+   7966.1
+  ],
+  [
+   35.811152,
+   76.567685,
+   7957.4
+  ],
+  [
+   35.811065,
+   76.567948,
+   7947.4
+  ],
+  [
+   35.810871,
+   76.568212,
+   7926.2
+  ],
+  [
+   35.8108,
+   76.5683,
+   7918.1
+  ]
+ ]
+}

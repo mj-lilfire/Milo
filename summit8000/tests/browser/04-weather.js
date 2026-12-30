@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { check, open, boot, goView, settle, shot, run } from './lib.js';
+import { check, open, boot, goView, words, settle, shot, run } from './lib.js';
 
 const FIXTURE = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'openmeteo-multi-model.json'), 'utf8');
 const HOST = '**://api.open-meteo.com/**';
@@ -12,8 +12,9 @@ const HOST = '**://api.open-meteo.com/**';
 const windows = (page) => page.evaluate(() => ({
   items: [...document.querySelectorAll('#view .wx-windows > li')].map((li) => li.innerText.replace(/\s+/g, ' ')),
   marked: document.querySelectorAll('#view .wx-chart .band-chart__period, #view .wx-chart [class*="window"]').length,
-  text: document.querySelector('#view .wx-col').innerText,
+  text: [...document.querySelectorAll('#view .wx-main, #view .wx-windowswell')].map((e) => e.innerText).join('\n'),
 }));
+const tab = (page, id) => page.click(`#view [data-seg="${id}"]`);
 const setThreshold = async (page, v) => {
   const input = page.getByLabel('Your wind threshold (km/h)');
   await input.fill(String(v));
@@ -27,10 +28,13 @@ run('weather view', async (browser) => {
   await settle(page, 500);
 
   // ---- pressure panel on sample data ----
+  await tab(page, 'pressure');
   const stats = await page.locator('#view .wx-stats').innerText();
   const apparent = Number((stats.match(/APPARENT SUMMIT ALTITUDE\s+([\d,]+)/i) ?? [])[1]?.replace(',', ''));
   check('sample pressure gives an apparent summit altitude near the listed height, with its range',
     Math.abs(apparent - 8849) < 150 && /range [\d,]+\D[\d,]+ m/.test(stats), `${apparent} m`);
+
+  await tab(page, 'windows');
 
   // ---- threshold and candidate windows ----
   const w50 = await windows(page);
@@ -38,6 +42,8 @@ run('weather view', async (browser) => {
   check('each window states its model agreement and that agreement is not confidence',
     /agreement/i.test(w50.items[0] ?? '') && /not confidence/i.test(w50.text));
   check('the threshold is described as the user\u2019s own figure', /your own figure/i.test(w50.text) && /No authoritative threshold/i.test(w50.text));
+  check('models, issue time and height are always in view, here as synthetic and with no issue time', /Synthetic models: .*no issue time \(sample\).*free-air wind at 8,849/s.test(await page.locator('#view .wx-facts').innerText()));
+  check('a candidate window is said in view not to be advice to climb', /It is not advice to climb/.test(w50.text));
   check('the series is labelled Sample data', /sample data/i.test(await page.locator('#view .wx-source').innerText()));
 
   await setThreshold(page, 20);
@@ -62,6 +68,7 @@ run('weather view', async (browser) => {
   await setThreshold(page, 50);
 
   // ---- replay control ----
+  await tab(page, 'notes');
   const replay = page.getByRole('button', { name: 'Replay a past season' });
   check('Replay is disabled and says why in text', await replay.isDisabled() && /Unavailable/.test(await page.locator('#view .wx-replay').innerText()));
 
@@ -118,16 +125,18 @@ run('weather view', async (browser) => {
   await settle(page, 400);
   const src = await page.locator('#view .wx-source').innerText();
   const msg = await page.locator('#view .wx-loadmsg').innerText();
+  check('a live series names its models and says the service gives no issue time', /^Models: .*issue time not given by the service.*free-air wind at 8,849/s.test(await page.locator('#view .wx-facts').innerText()));
   check('a successful response replaces the series and is labelled as an Open-Meteo response', /Open-Meteo response/.test(src) && /loaded/.test(msg), src.replace(/\n/g, ' ').slice(0, 140));
   check('the loaded forecast is flagged as unverified in shape', /unverified/.test(msg));
   check('the request went to the forecast host with the peak\u2019s coordinates', requests === 4
     && /latitude=27\.98/.test(await page.evaluate(() => window.__summit.store.get().weatherSeries.meta?.url ?? '')));
   check('the top-bar Sample data chip stays: plan, team and clock are still sample', await page.locator('#sample-chip').isVisible() && /still sample/i.test(src));
   check('the chart redraws from the loaded series', await page.locator('#view .wx-chart svg').count() > 0 && await page.locator('.error-panel').count() === 0);
-  check('the weather limits list is shown with the loaded data', /Limits of the weather data/.test(await page.locator('#view').innerText()));
+  check('the weather limits list is shown with the loaded data', /Limits of the weather data/.test(await words(page)));
   await shot(page, '04-weather-live-fake.png');
 
   await page.getByRole('button', { name: 'Return to sample forecast' }).click();
+  await tab(page, 'windows');
   await settle(page, 300);
   check('Return to sample forecast restores the sample series', await page.evaluate(() => window.__summit.store.get().weatherSeries.sample === true)
     && (await windows(page)).items.join('|') === w50.items.join('|'));

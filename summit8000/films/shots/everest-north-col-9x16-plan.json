@@ -1,0 +1,52 @@
+{
+ "peak": "everest",
+ "title": {
+  "text": "EVEREST",
+  "start": 0.2,
+  "end": 5.5,
+  "reveal": 1.2,
+  "width": 0.76,
+  "foot": 0.413,
+  "light": "day"
+ },
+ "summit_label": {
+  "text": "Everest",
+  "start": 16.299999999999997,
+  "end": 24.4
+ },
+ "route": {
+  "id": "everest-north-col",
+  "start": 10.7,
+  "draw_seconds": 5.6,
+  "end": 20.9,
+  "camps": [
+   "c1",
+   "c3"
+  ]
+ },
+ "captions": [
+  {
+   "kind": "height",
+   "text": "8,849 METRES",
+   "start": 1.0,
+   "end": 5.2,
+   "y": "auto"
+  },
+  {
+   "kind": "note",
+   "start": 10.7,
+   "end": 20.7,
+   "text": "A 118 m gap in the map\nis left open.\nNot for navigation.",
+   "y": 0.6011,
+   "size": 28,
+   "x": 0.3637
+  },
+  {
+   "kind": "credit",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors.\n3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
+   "start": 20.95,
+   "end": 24.6,
+   "y": 0.5539
+  }
+ ]
+}

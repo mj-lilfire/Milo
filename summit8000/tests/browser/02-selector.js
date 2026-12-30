@@ -92,7 +92,7 @@ run('peak and route selector', async (browser) => {
     await p2.evaluate(() => window.__summit.store.get().terrain === null) && !requested.some((f) => f.startsWith('k2.')), requested.join(','));
   const px = await canvasPixels(p2);
   check('K2 (no terrain): the schematic route view is drawn', px && px.variance > 20, px ? `variance ${px.variance.toFixed(0)}` : 'no canvas');
-  check('K2 (no terrain) / 3D view: says there is no terrain for this peak', /no terrain/i.test(await p2.locator('#view').innerText()));
+  check('K2 (no terrain) / 3D view: says there is no terrain for this peak', /no terrain/i.test(await p2.locator('#view').innerText()) && /no terrain model for K2/i.test(await words(p2)));
   await shot(p2, '02-k2-view3d.png');
   for (const view of ['hazards', 'live']) {
     await goView(p2, view);

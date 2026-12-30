@@ -1,0 +1,48 @@
+"""Builds the shot and the two overlay plans for each film from one short description.   python films.py ID [ID ...]   then make_camera.py and check_text.py --fix"""
+import datetime as dt, json, os, sys
+import numpy as np
+from PIL import Image, ImageDraw
+import overlay as o, sun
+
+HON = "Fine rock and snow detail and cloud are illustrative."
+SRC = "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel."
+def F(**k): return k
+FILMS = json.load(open(os.path.join(o.HERE, "films.json"), encoding="utf-8"))
+
+def gap(name, width, shape, near=.5):
+    """x position in the frame of the letter gap nearest to `near`, for a centred title"""
+    st = o.TITLE["tall"]; f = o.font(400, file=st["file"]); d = ImageDraw.Draw(Image.new("L", (8, 8))); w = [d.textlength(c, font=f) for c in name]; tr = st["tr"] * 400; tot = sum(w) + tr * (len(name) - 1); x, g = 0, []
+    for c, q in zip(name[:-1], w): x += q; g.append(x + tr / 2); x += tr
+    g = np.array([.5 + width * (q / tot - .5) for q, c, e in zip(g, name, name[1:])]); return float(g[np.abs(g - near).argmin()])
+
+def make(i):
+    q = FILMS[i]; name = q["title"]; P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]; p = next(z for z in P if z["id"] == q["peak"]); ter = o.Terrain(q["peak"])
+    x, y = ter.local(p["lat"], p["lon"]); g = np.linspace(-.35, .35, 141); X, Y = np.meshgrid(x + g, y + g); Z = ter.at(X, Y); k = np.unravel_index(Z.argmax(), Z.shape); S = [round(ter.lat0 + Y[k] / 110.8, 6), round(ter.lon0 + X[k] / (111.32 * np.cos(np.radians(ter.lat0))), 6)]
+    if q.get("summit_at"): xx, yy = ter.local(*q["summit_at"]); S = list(q["summit_at"]); Z = np.array([float(ter.at(xx, yy))])
+    n = len(name); W = {"16x9": {2: .19}.get(n, min(.60, .068 * n)), "9x16": {2: .36}.get(n, .76)}; W.update(q.get("title_width", {})); T = q.get("seconds", 24)
+    s = dict(id=i, peak=q["peak"], route=q["route"], summit=S, summit_m=round(float(Z.max()) * 1000), fps=24, seconds=T, title_until=8, nearest_rock_km=q.get("rock", 7), least_sky=.05, test_still_seconds=q["still"], cloud=q["cloud"], light=q["light"], sun_stands_for=q["when"] + " local time")
+    if q.get("one_piece"): s["one_piece_from"] = q["one_piece"]
+    if "least_lead" in q: s["least_lead"], s["why_least_lead"] = q["least_lead"], q["why_lead"]
+    d0 = dt.datetime.fromisoformat(q["when"]); z = sun.ZONE.get(q["peak"], 5.75); s["sun"] = [dict(zip(("t", "azimuth", "height"), (t, *(round(v, 2) for v in sun.position(d0 - dt.timedelta(hours=z), ter.lat0, ter.lon0))))) for t in (0, T)]
+    s["keys"] = [dict(t=k["t"], bearing=k["b"], km=k["km"], alt=k["alt"], hfov={"16x9": k["fov"][0], "9x16": k["fov"][1]}, summit_at={sh: ([round(gap(name, W[sh], sh, q.get("near", .5)), 4), (.37, .385)[j]] if k.get("at") is None else k["at"][j]) for j, sh in enumerate(("16x9", "9x16"))}) for k in q["keys"]]
+    json.dump(s, open(os.path.join(o.HERE, "shots", i + ".json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    for sh in ("16x9", "9x16"):
+        v = sh == "9x16"; foot = .408 if not v else .413; h = f"{q.get('height', p['elevationM']):,.0f} " + ("METRES" if not (v and n == 2) else "m"); right = .5 + W[sh] / 2 + .03
+        hc = dict(kind="height", text=h, start=1.0 if v else 2.6, end=5.2 if v else 7.0); hc.update(dict(x=right, y=foot, align="left") if (n == 2 or (not v and right < .78)) else dict(y="auto"))
+        cr = SRC + "\nRoute: © OpenStreetMap contributors." + (" Dashed line: our approximation." if q["approx"] else "") + " 3D visualisation.\n" + ("Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if q.get("smoothed") else HON)
+        if v: cr = "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors." + ("\nDashed line: our approximation. 3D visualisation." if q["approx"] else "\n3D visualisation.") + ("\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative." if q.get("smoothed") else "\nFine rock and snow detail\nand cloud are illustrative.")
+        a, b = q["draw"]; end = T - 3.1; assert end - .5 - a - b >= 4 - 1e-6, (i, "the whole route must stay up four seconds")
+        pl = dict(peak=q["peak"], title=dict(text=name, start=.2 if v else 1.0, end=5.5 if v else 7.5, reveal=1.2 if v else 2.5, width=W[sh], foot=foot, light=q["tone"]), summit_label=dict(text=q["label"], start=a + b, end=T + .4),
+                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {})),
+                  captions=[hc, dict(kind="note", start=a, end=end - .2, text=q["note"][1 if v else 0], y=.6, size=28 if v else 22), dict(kind="credit", text=cr, start=end + .05, end=T + .6, **({"y": round(.645 - cr.count("\n") * 25 * 1.4 / 1920, 4)} if v else {}))])
+        json.dump(pl, open(os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    a = os.path.join(o.HERE, "approx", q["route"] + ".json"); L = [f"# {q['label']}: where the route line comes from", "", f"Film `{i}`, route `{q['route']}`. For films only, not for navigation.", ""]; pc, km, _ = o.route(q["route"], ter)
+    L += [f"- **Solid, mapped:** {km:.1f} km on the map, OpenStreetMap, as fetched for `camp-positions/`. Community-mapped, not surveyed."] if pc else ["- **Solid, mapped:** none. No open map of this route was found."]
+    if q["approx"]:
+        A = json.load(open(a, encoding="utf-8")); L += [f"- **Dashed, to {s_['to']}** (certainty: {s_['sure']}): {s_['basis']}. Sources: {'; '.join(s_['sources'])}." for s_ in A["sections"]] + [f"- **Left out:** {s_}." for s_ in A["left_out"]]
+    elif os.path.exists(a): L += [f"- **Left out:** {s_}." for s_ in json.load(open(a, encoding="utf-8"))["left_out"]]
+    L += ["", f"Sun: calculated for {q['when'].replace('T', ' ')} local time. Snow, rock detail and cloud are illustrative."]; open(os.path.join(o.HERE, "shots", i + "-sources.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    print("built", i, "sun", s["sun"][0])
+
+if __name__ == "__main__":
+    for i in sys.argv[1:]: make(i)

@@ -8,6 +8,7 @@
 
 :root {
   --bar-h: 56px;
+  --host-notes: 164px;                /* overlay: what the host's notes take from the foot, 140 px and their margin */
   --edge: 24px;                       /* floating margin */
   --top: 92px;                        /* where panels start, under the bars */
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
@@ -291,7 +292,7 @@ html[data-layout="side"] .topbar { padding: 12px; gap: 0 8px; }
 html[data-layout="side"][data-immersive="true"] .topbar { padding: calc(12px + var(--safe-t)) calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l)); }
 /* Room for the References link: the word is still read out, and it is in the title. */
 @media (max-width: 1500px) { .topbar__timeword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 1400px) {
+@media (max-width: 1500px) { /* seven tabs: below this the names of peak and route would be cut */
   .topbar__tabs .glass-tab { padding: 0 13px; }
   .topbar__brand { font-size: 13px; letter-spacing: 0.08em; padding-right: 10px; }
   .topbar__well { padding-left: 16px; }

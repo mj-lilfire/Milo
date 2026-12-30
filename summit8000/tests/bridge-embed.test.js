@@ -10,7 +10,7 @@ import { loadIndexedTerrain, loadGlo30Terrain } from './helpers/terrain-files.js
 import { createBridge, sanitizePayload, sanitizeStatePatch, readEmbedMode, LIMITS } from '../app/bridge.js';
 import {
   PANEL_PARTS, DRIVER_ORDER, sourceIdFor, isSceneDriver, toShared, createApplyShared, routeScene, markersScene,
-  hazardScene, sunForClock, openingCameraShared, cameraReadout, createScenePublisher, markerNear,
+  hazardScene, sunForClock, openingCameraShared, cameraReadout, createScenePublisher, markerNear, syncCloudLook,
   hazardStatusScene, hazardInfo, createHazardRefusals, HAZARD_OFF_REASON,
 } from '../app/embed.js';
 import { teamView } from '../app/views/live-logic.js';
@@ -296,6 +296,25 @@ test('hazard cells: geometry-derived cells with their altitude and basis, thinne
   const flat = { elevationAt: () => 7000 };
   const cell = (kind, level) => ({ x: 0, y: 0, kind, level });
   assert.deepEqual(hazardScene([cell('fall', 0.33), cell('fall', 1), cell('runout', 0.6)], { cellKm: 0.05, terrain: flat }).cells.map((c) => c[3]), [0.33, 1, 0.6]);
+});
+
+test('cloud: sent when the reader sets it, given back to a weather scenario, its height dropped with the peak', () => {
+  const store = createStore({ peak: { id: 'k2' }, weatherScenario: null, cloudLook: undefined });
+  const sent = [];
+  const stop = syncCloudLook({ store, send: (type, p) => sent.push([type, p]) });
+  store.set({ weatherScenario: 'storm' });
+  assert.deepEqual(sent, [], 'nothing before a look is set');
+  store.set({ cloudLook: { look: 'collar', amount: 0.5 } });
+  store.set({ cloudLook: { look: 'collar', amount: 0.8, baseM: 6200 } });
+  store.set({ peak: { id: 'everest' } });
+  store.set({ weatherScenario: 'clear' }); // a peer's choice
+  store.set({ cloudLook: { look: 'sea', amount: 0.5 } });
+  store.set({ weatherScenario: 'clear', cloudLook: null }); // the same scenario pressed again here
+  assert.deepEqual(sent.map(([t, p]) => [t, JSON.stringify(p)]), [
+    ['cloudLook', '{"look":"collar","amount":0.5}'], ['cloudLook', '{"look":"collar","amount":0.8,"baseM":6200}'],
+    ['cloudLook', '{"look":"collar","amount":0.8}'], ['cloudLook', '{}'], ['cloudLook', '{"look":"sea","amount":0.5}'], ['cloudLook', '{}']]);
+  assert.equal(store.get().cloudLook, null);
+  stop();
 });
 
 test('sun and camera values are protocol-valid; the camera readout gives the bearing it looks along', () => {

@@ -1,0 +1,113 @@
+{
+ "id": "lhotse",
+ "peak": "lhotse",
+ "route": "lhotse-west-face",
+ "summit": [
+  27.962106,
+  86.933809
+ ],
+ "summit_m": 8498,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "Thin high streaks well above the summits and a little mist low in the Khumbu valley.",
+ "light": "Late afternoon in May. Gold on the upper face, the Western Cwm already in blue shade.",
+ "sun_stands_for": "2025-05-18T16:40 local time",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 280.0,
+   "height": 24.88
+  },
+  {
+   "t": 24,
+   "azimuth": 280.0,
+   "height": 24.88
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 277,
+   "km": 16.4,
+   "alt": 8250,
+   "hfov": {
+    "16x9": 14,
+    "9x16": 8.2
+   },
+   "summit_at": {
+    "16x9": [
+     0.5068,
+     0.37
+    ],
+    "9x16": [
+     0.5126,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 7,
+   "bearing": 278.5,
+   "km": 16.3,
+   "alt": 8300,
+   "hfov": {
+    "16x9": 14,
+    "9x16": 8.2
+   },
+   "summit_at": {
+    "16x9": [
+     0.5068,
+     0.37
+    ],
+    "9x16": [
+     0.5126,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 285.5,
+   "km": 16.2,
+   "alt": 9000,
+   "hfov": {
+    "16x9": 36,
+    "9x16": 20
+   },
+   "summit_at": {
+    "16x9": [
+     0.56,
+     0.15
+    ],
+    "9x16": [
+     0.6,
+     0.4
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 286.5,
+   "km": 16.1,
+   "alt": 9100,
+   "hfov": {
+    "16x9": 35.5,
+    "9x16": 19.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.56,
+     0.15
+    ],
+    "9x16": [
+     0.6,
+     0.4
+    ]
+   }
+  }
+ ]
+}

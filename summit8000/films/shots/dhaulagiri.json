@@ -1,0 +1,115 @@
+{
+ "id": "dhaulagiri",
+ "peak": "dhaulagiri",
+ "route": "dhaulagiri-ne-ridge",
+ "summit": [
+  28.697894,
+  83.489548
+ ],
+ "summit_m": 8136,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "A low sea of cloud in the Kali Gandaki valley to the east, clear air above 5,000 m.",
+ "light": "Clear October morning, sun from the east-southeast raking across the north face so the Northeast Ridge separates light from shade.",
+ "sun_stands_for": "2025-10-08T07:50 local time",
+ "least_lead": 0.01,
+ "why_least_lead": "Everything near its height in the tall frame is the shoulder of Dhaulagiri itself",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 109.63,
+   "height": 20.97
+  },
+  {
+   "t": 24,
+   "azimuth": 109.63,
+   "height": 20.97
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 46,
+   "km": 21.5,
+   "alt": 8300,
+   "hfov": {
+    "16x9": 17,
+    "9x16": 9.4
+   },
+   "summit_at": {
+    "16x9": [
+     0.5237,
+     0.37
+    ],
+    "9x16": [
+     0.53,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 44.5,
+   "km": 21.4,
+   "alt": 8350,
+   "hfov": {
+    "16x9": 17,
+    "9x16": 9.4
+   },
+   "summit_at": {
+    "16x9": [
+     0.5237,
+     0.37
+    ],
+    "9x16": [
+     0.53,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 31,
+   "km": 22.5,
+   "alt": 9650,
+   "hfov": {
+    "16x9": 28,
+    "9x16": 19
+   },
+   "summit_at": {
+    "16x9": [
+     0.43,
+     0.16
+    ],
+    "9x16": [
+     0.655,
+     0.44
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 31,
+   "km": 22.7,
+   "alt": 10000,
+   "hfov": {
+    "16x9": 27.5,
+    "9x16": 19
+   },
+   "summit_at": {
+    "16x9": [
+     0.43,
+     0.16
+    ],
+    "9x16": [
+     0.655,
+     0.44
+    ]
+   }
+  }
+ ]
+}

@@ -367,7 +367,7 @@ export function routeLengthKm(route, peak) {
     positionsVerified,
     uncertainty: positionsVerified
       ? 'straight chords between waypoints; the travelled distance is longer'
-      : 'straight chords between approximate waypoint positions, not all of them verified; treat as indicative only and as a lower bound on travelled distance',
+      : 'straight chords between approximate waypoint positions, read from maps and pages and not surveyed; treat as indicative only and as a lower bound on travelled distance',
   };
 }
 

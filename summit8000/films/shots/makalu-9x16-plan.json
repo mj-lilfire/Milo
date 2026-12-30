@@ -1,0 +1,52 @@
+{
+ "peak": "makalu",
+ "title": {
+  "text": "MAKALU",
+  "start": 0.2,
+  "end": 5.5,
+  "reveal": 1.2,
+  "width": 0.76,
+  "foot": 0.413,
+  "light": "sunset"
+ },
+ "summit_label": {
+  "text": "Makalu",
+  "start": 16.299999999999997,
+  "end": 24.4
+ },
+ "route": {
+  "id": "makalu-nw-ridge",
+  "start": 10.7,
+  "draw_seconds": 5.6,
+  "end": 20.9,
+  "camps": [
+   "makalu-la"
+  ],
+  "approximate": true
+ },
+ "captions": [
+  {
+   "kind": "height",
+   "text": "8,485 METRES",
+   "start": 1.0,
+   "end": 5.2,
+   "y": "auto"
+  },
+  {
+   "kind": "note",
+   "start": 10.7,
+   "end": 20.7,
+   "text": "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation.",
+   "y": 0.3173,
+   "size": 28,
+   "x": 0.5
+  },
+  {
+   "kind": "credit",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors.\nDashed line: our approximation. 3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
+   "start": 20.95,
+   "end": 24.6,
+   "y": 0.5539
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "id": "everest-north-col",
+ "peak": "everest",
+ "route": "everest-north-col",
+ "summit": [
+  27.988059,
+  86.925127
+ ],
+ "summit_m": 8839,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "A long plume streaming east from the summit; clear below.",
+ "light": "Early sun from the east on the North Ridge, the Great Couloir still in shade.",
+ "sun_stands_for": "2025-05-20T08:00 local time",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 84.9,
+   "height": 36.48
+  },
+  {
+   "t": 24,
+   "azimuth": 84.9,
+   "height": 36.48
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 22,
+   "km": 16.5,
+   "alt": 8700,
+   "hfov": {
+    "16x9": 15,
+    "9x16": 8.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.4635,
+     0.37
+    ],
+    "9x16": [
+     0.4418,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 20.5,
+   "km": 16.5,
+   "alt": 8750,
+   "hfov": {
+    "16x9": 15,
+    "9x16": 8.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.4635,
+     0.37
+    ],
+    "9x16": [
+     0.4418,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 8,
+   "km": 16.5,
+   "alt": 9300,
+   "hfov": {
+    "16x9": 28,
+    "9x16": 16
+   },
+   "summit_at": {
+    "16x9": [
+     0.6,
+     0.16
+    ],
+    "9x16": [
+     0.66,
+     0.34
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 6.5,
+   "km": 16.5,
+   "alt": 9350,
+   "hfov": {
+    "16x9": 27.5,
+    "9x16": 15.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.6,
+     0.16
+    ],
+    "9x16": [
+     0.66,
+     0.34
+    ]
+   }
+  }
+ ]
+}

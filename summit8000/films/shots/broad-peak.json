@@ -1,0 +1,115 @@
+{
+ "id": "broad-peak",
+ "peak": "broad-peak",
+ "route": "broad-peak-west-face",
+ "summit": [
+  35.8108,
+  76.5683
+ ],
+ "summit_m": 7920,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "Broken fair-weather cumulus behind the mountain, tops about 7,000 m, none in front of the face.",
+ "light": "Late afternoon, warm low sun from the west straight onto the face. Long shadows on the Godwin-Austen Glacier.",
+ "sun_stands_for": "2025-07-28T17:10 local time",
+ "least_lead": -0.03,
+ "why_least_lead": "Every higher-looking top in frame is part of Broad Peak itself",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 278.71,
+   "height": 20.85
+  },
+  {
+   "t": 24,
+   "azimuth": 278.71,
+   "height": 20.85
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 208,
+   "km": 16.3,
+   "alt": 7500,
+   "hfov": {
+    "16x9": 25,
+    "9x16": 16
+   },
+   "summit_at": {
+    "16x9": [
+     0.5174,
+     0.37
+    ],
+    "9x16": [
+     0.522,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 209.5,
+   "km": 16.2,
+   "alt": 7600,
+   "hfov": {
+    "16x9": 25,
+    "9x16": 16
+   },
+   "summit_at": {
+    "16x9": [
+     0.5174,
+     0.37
+    ],
+    "9x16": [
+     0.522,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 224,
+   "km": 16.4,
+   "alt": 8900,
+   "hfov": {
+    "16x9": 37,
+    "9x16": 20
+   },
+   "summit_at": {
+    "16x9": [
+     0.66,
+     0.15
+    ],
+    "9x16": [
+     0.52,
+     0.33
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 226,
+   "km": 16.4,
+   "alt": 9000,
+   "hfov": {
+    "16x9": 36.5,
+    "9x16": 19.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.66,
+     0.15
+    ],
+    "9x16": [
+     0.52,
+     0.33
+    ]
+   }
+  }
+ ]
+}

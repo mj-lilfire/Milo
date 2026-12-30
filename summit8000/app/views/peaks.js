@@ -59,6 +59,8 @@ function buildList() {
     e.preventDefault();
     if (to < 0) search.focus(); else all[Math.min(to, all.length - 1)].focus();
   });
+  list.addEventListener('pointerover', (e) => s?.globe?.hover(e.target.closest('.pk-row')?.dataset.id ?? null));
+  list.addEventListener('pointerleave', () => s?.globe?.hover(null));
   // One stop for the Tab key, however long the list is.
   list.addEventListener('focusin', (e) => { for (const b of list.querySelectorAll('.pk-row[tabindex="0"]')) b.tabIndex = -1; if (e.target.classList.contains('pk-row')) e.target.tabIndex = 0; });
   return { search, range, count, list, more, find, well };
@@ -151,13 +153,14 @@ async function open() {
   skip.focus({ preventScroll: true });
   ctx.loadTerrain(row.id); // on its way while the camera is
   const flight = globe.fly(row.id);
-  let over = false, left = false;
+  let over = false, left = false, letGo;
+  const gone = new Promise((r) => { letGo = r; });
   const end = (e) => {
     if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
     e.preventDefault(); e.stopPropagation();
     if (!over) flight.skip();
   };
-  const leave = () => { left = true; flight.skip(); };
+  const leave = () => { left = true; flight.skip(); letGo(); };
   window.addEventListener('keydown', end, true);
   layer.addEventListener('pointerdown', end, true);
   skip.addEventListener('click', end); // a press by a screen reader sends no pointer event
@@ -176,9 +179,12 @@ async function open() {
   said.textContent = `Loading the terrain of ${row.name}`;
   try {
     // The last picture of the flight stays up until the Live view has drawn its first one.
-    await ctx.openRoute(routeId);
+    // Leaving for another view during the wait takes it down at once.
+    const opened = ctx.openRoute(routeId);
+    await Promise.race([opened, gone]);
+    if (left) { opened.catch((err) => console.warn('The peak could not be opened.', err)); return; }
     await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
-  } finally { finish(450); }
+  } finally { finish(left ? 0 : 450); }
   document.getElementById('view')?.focus({ preventScroll: true });
 }
 
@@ -193,7 +199,7 @@ function buildStrip() {
   const notes = el('div', { class: 'pk-notes' });
   strip.querySelector('.strip__panel').prepend(notes);
   const say = (credits) => fill(notes, [
-    ...(s?.globe ? ['The relief is drawn taller than it is so that it shows from this far away, by about 5 times over the whole region and less close up. Pale ground is ground above about 5,500 m, not observed snow. The Live view is at true vertical scale.', 'No borders are drawn. Where a peak stands on a border, both countries are named.'] : []),
+    ...(s?.globe ? ['The relief is drawn taller than it is so that it shows from this far away, by about 5 times over the whole region and less close up. Pale ground is ground above about 5,500 m, not observed snow. The colours of the ground are drawn from height and steepness, and the light is a low morning sun from the east; it is not a photograph. The Live view is at true vertical scale.', 'No borders are drawn. Where a peak stands on a border, both countries are named.'] : []),
     ...[...credits, ...(data.index.credits ?? [])].map((c) => `${c.label}: ${c.text}.`),
   ].map((t) => el('p', {}, t)));
   say([]);

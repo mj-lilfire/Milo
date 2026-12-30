@@ -9,7 +9,7 @@ import { el, clear, fill, errorPanel, fmtClock, fmtDate, fmtNum, FAR_DATE_DAYS }
 import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect, hostsReadHazardClass, hostsShowHazardNotes } from './bridge.js';
 import {
   PANEL_PARTS, sourceIdFor, isSceneDriver, toShared, createApplyShared, createScenePublisher,
-  createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear, hazardInfo, createHazardRefusals,
+  createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear, syncCloudLook, hazardInfo, createHazardRefusals,
 } from './embed.js';
 import { initReader, initLayout, bindPopover, icon } from './glass.js';
 import { observeGlassRects } from './glassRects.js';
@@ -33,8 +33,8 @@ const VIEWS = [
   // immersive: the terrain fills the window and the view's panels float over it.
   { id: 'live', title: 'Live', file: './views/live.js', immersive: true },
   { id: 'hazards', title: 'Hazards', file: './views/hazards.js', immersive: true },
-  { id: 'weather', title: 'Weather', file: './views/weather.js' },
-  { id: 'view3d', title: '3D view', file: './views/view3d.js' },
+  { id: 'weather', title: 'Weather', file: './views/weather.js', immersive: true },
+  { id: 'view3d', title: '3D view', file: './views/view3d.js', immersive: true },
   // Whole-page views: no tab in a docked panel, which shows one cut of the Live screen.
   { id: 'plan', title: 'Plan', file: './views/plan.js', page: true },
   { id: 'history', title: 'History', file: './views/history.js', page: true, immersive: true },
@@ -414,7 +414,7 @@ function startBridge() {
     store, transport,
     role: embed.mode === 'panel' ? 'panel' : 'ui',
     sourceId: sourceIdFor(embed),
-    capabilities: ['route', 'markers', 'hazardCells', ...(embed.mode === 'overlay' ? ['viewportRect', 'glassRects'] : [])],
+    capabilities: ['route', 'markers', 'hazardCells', ...(embed.mode === 'overlay' ? ['viewportRect', 'glassRects', 'cloudLook'] : [])],
     toShared,
     applyShared: createApplyShared({ dataset, selectRoute: (id, opts) => { selectRoute(id, opts).catch(reportFatal); } }),
   });
@@ -460,9 +460,13 @@ function startBridge() {
   bridge.on('problem', (p) => console.warn(`Bridge: ${p.code}: ${p.message}`));
   bridge.on('error', (p) => console.warn(`Bridge: a peer reported ${p.code}: ${p.message}`));
   for (const type of ['hello', 'ready', 'ping', 'pong']) bridge.on(type, refreshDriver);
+  // What the 3D host says it can do decides what this page offers.
+  const hostCan = (what) => bridge.peers().some((p) => p.role === 'viewer' && p.capabilities.includes(what));
+  for (const type of ['hello', 'viewer']) bridge.on(type, () => store.set({ hostClouds: hostCan('cloudLook') }));
+  syncCloudLook({ store, send: (type, payload) => bridge.send(type, payload) });
   if (embed.mode === 'overlay') {
     // The host blurs its own picture under the shells once it knows where they are.
-    const hostBlur = () => reader.setHostBlur(bridge.peers().some((p) => p.role === 'viewer' && p.capabilities.includes('glassBlur')));
+    const hostBlur = () => reader.setHostBlur(hostCan('glassBlur'));
     for (const type of ['hello', 'viewer']) bridge.on(type, hostBlur);
   }
 

@@ -1,0 +1,113 @@
+{
+ "id": "k2-clear",
+ "peak": "k2",
+ "route": "k2-abruzzi",
+ "summit": [
+  35.881372,
+  76.513134
+ ],
+ "summit_m": 8607,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "None on the mountain. A few low scraps in far valleys only, below 5,000 m.",
+ "light": "Clear, crisp morning. Hard side light from the right, deep blue sky.",
+ "sun_stands_for": "2025-07-20T07:40 local time",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 86.34,
+   "height": 31.73
+  },
+  {
+   "t": 24,
+   "azimuth": 86.34,
+   "height": 31.73
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 210,
+   "km": 14.6,
+   "alt": 7900,
+   "hfov": {
+    "16x9": 27,
+    "9x16": 15.5
+   },
+   "summit_at": {
+    "16x9": [
+     0.4981,
+     0.37
+    ],
+    "9x16": [
+     0.4965,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.8,
+   "bearing": 207.5,
+   "km": 14.6,
+   "alt": 8000,
+   "hfov": {
+    "16x9": 27,
+    "9x16": 15.5
+   },
+   "summit_at": {
+    "16x9": [
+     0.4981,
+     0.37
+    ],
+    "9x16": [
+     0.4965,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 196,
+   "km": 15.9,
+   "alt": 9150,
+   "hfov": {
+    "16x9": 39,
+    "9x16": 19.4
+   },
+   "summit_at": {
+    "16x9": [
+     0.4,
+     0.12
+    ],
+    "9x16": [
+     0.31,
+     0.39
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 191.5,
+   "km": 15.9,
+   "alt": 9250,
+   "hfov": {
+    "16x9": 38.5,
+    "9x16": 19.4
+   },
+   "summit_at": {
+    "16x9": [
+     0.4,
+     0.12
+    ],
+    "9x16": [
+     0.31,
+     0.39
+    ]
+   }
+  }
+ ]
+}

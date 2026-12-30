@@ -437,6 +437,23 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
   };
 }
 
+/**
+ * Keeps the store's cloudLook ({ look, amount, baseM? } or null) and the host's cloud together
+ * (unreal/EMBED.md, section 8a). The cloud goes back to the weather scenario ({}) when a scenario
+ * is chosen here or by a peer. A height belongs to one peak, so it is dropped with the peak.
+ * Nothing is sent before the reader has set a look. Returns a function that stops.
+ */
+export function syncCloudLook({ store, send }) {
+  return store.subscribe((st, prev) => {
+    const own = st.cloudLook ?? null, before = prev.cloudLook ?? null;
+    if (own && own === before) {
+      if (st.weatherScenario !== prev.weatherScenario) { store.set({ cloudLook: null }); return; }
+      if (st.peak !== prev.peak && own.baseM !== undefined) { store.set({ cloudLook: { look: own.look, amount: own.amount } }); return; }
+    }
+    if (own !== before) send('cloudLook', own ?? {});
+  });
+}
+
 /** The marker nearest a picked point, when one lies within maxKm of it. */
 export function markerNear(markers, xKm, yKm, maxKm = 0.2) {
   let best = null, bestD = maxKm;

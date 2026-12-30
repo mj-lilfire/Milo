@@ -1,11 +1,15 @@
 # The combined app: web panels docked in the Unreal window
 
 Status, 30 December 2026. **Both layouts work in Unreal 5.9 on the owner's PC.** Built and run by the PC
-session, latest at f22a172 (host code 69de449, with the web page from the same pull):
+session, latest at 903bfee (host code b053052, with the web page from the same pull):
 
-- Self-test: 8 passes and no failures in each layout. 1349 of 1349 hazard cells lie on the ground.
-- 144 frames a second docked and 139 with the floating glass, on average, at 1920 x 1080 (RTX 5090). Slowest
-  frame 22 and 20 ms; 17 and 24 ms with hazard areas; up to 30 ms while the cloud changes.
+- Self-test: 8 passes and no failures in each layout. Every hazard cell read and on the ground: Everest 1349,
+  K2 350, Lhotse 1320.
+- Areas from the page's Hazards tab are drawn, with both warning lines, while the Live layer is off.
+- 142 frames a second docked and 139 with the floating glass, on average, at 1920 x 1080 (RTX 5090). Slowest
+  frame 21 and 18 ms; 29 ms with hazard areas from the Hazards tab.
+- Everest's summit is clear of feature names from the starting view and sits 28% down.
+- Not seen yet: a refused hazard set, so its message is tested outside Unreal only.
 - The glass blurs the mountain with clean rounded corners. The notes are clear of the panels, camp labels on
   K2 can be read, and solid and dashed hazard outlines can be told apart at the starting distance.
 - Glass test (d5b0cd6): the page is transparent, tints are within 1 of 255, blur works. Chromium 147.
@@ -14,7 +18,8 @@ session, latest at f22a172 (host code 69de449, with the web page from the same p
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** named features hidden from afar, the hazard `status` field, and `hazardNotes`.
+**Not compiled yet:** labels that keep clear of the page's panels and of the window's edge, and the line about
+sections that were not checked (until it is in, blank ground may simply be ground nobody could check).
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -66,7 +71,21 @@ fifth entry of a cell.
 
 The host also reads an optional `status` in `hazardCells`: `working`, `ready` or `failed`, with an optional
 short `reason`. `ready` with no cells shows "No ground here meets the slope limits. This does not mean there
-is no hazard." Without `status`, an empty set counts as a failure.
+is no hazard." Without `status`, an empty set counts as a failure after 20 seconds. With the layer off, an
+empty set says nothing.
+
+Optional fields say how far the checking can be trusted. Three lists of short texts name sections of the
+route: `notChecked`, `estimated` (checked only beside an estimated line, because a camp's position has no
+source) and `straight` (checked along a straight line between camps). `sections` is how many the route has.
+With the warning lines, and never behind a click, the host then shows for example "Not checked: 3 of 6
+sections. Estimated line: 2. This does not mean there is no hazard.", with the names on a click.
+
+A list left out is never taken for an empty one: without `notChecked` the line reads "Some sections may not have
+been checked.", and with it but without `estimated` it adds "Some sections may follow an estimated line."
+Nothing is said only when all three lists are there and empty. The wording is in `S8KEmbedHazards.h`.
+
+When a set is refused, partly unreadable or partly without ground here, the host says so on screen and sends
+an `error` with the code `hazard-cells` and a message that names `hazardCells`, once per set.
 
 Named features such as Hillary Step are marked only from within 4 km, so that they do not crowd the summit.
 
@@ -163,8 +182,8 @@ instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-g
 ## 5. What was checked, and where
 
 - `node --test summit8000/unreal/Tests/embed/embed.test.mjs` compiles the real
-  `S8KEmbedProtocol.cpp` and `S8KEmbedMath.h` with stand-in Unreal types and runs them against the
-  web tool's real `bridge.js`. Six tests passed on Linux on 30 December 2026: handshake, state both
+  `S8KEmbedProtocol.cpp`, `S8KEmbedMath.h` and `S8KEmbedHazards.h` with stand-in Unreal types and runs them against the
+  web tool's real `bridge.js`. Eight tests passed on Linux on 30 December 2026: handshake, state both
   ways, two panels, page reload, bad messages, sun angles (largest error 0.2 degrees over a year at
   Everest and K2) and Lhotse's position. It needs Node and g++.
 - The same host code was run by hand against the whole web app in headless Chromium, top and right

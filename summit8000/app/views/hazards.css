@@ -204,4 +204,4 @@ html[data-layout="phone"] .hz .tv__hud { top: calc(var(--top) + 56px + var(--saf
 
 /* ---------- overlay in a 3D host: the host's notes stand at the bottom left, about 900 by 140 px ---------- */
 html[data-embed="overlay"] .hz .strip { left: auto; right: var(--edge); }
-html[data-embed="overlay"][data-layout="desk"] .hz-left { bottom: 164px; }
+html[data-embed="overlay"][data-layout="desk"] .hz-left { bottom: var(--host-notes); }

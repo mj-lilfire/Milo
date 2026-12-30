@@ -80,7 +80,7 @@ def test_every_credit_is_honest():
     import glob, json
     for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json"):
         c = " ".join(k["text"].replace("\n", " ") for k in json.load(open(f, encoding="utf-8"))["captions"] if k["kind"] == "credit")
-        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
+        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if "dhaulagiri" in f else "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
 
 def test_everest_is_named_to_the_end():
     import json, make_camera as m
@@ -98,7 +98,7 @@ def test_credits_are_readable():
     """full strength for 2.5 s inside the film, and at least 7:1 contrast even over pure white snow"""
     import glob, json, re
     lum = lambda v: float(np.dot(np.where(v / 255 <= .04045, v / 255 / 12.92, ((v / 255 + .055) / 1.055) ** 2.4), [.2126, .7152, .0722]))
-    for f in sorted(glob.glob("shots/*first*-plan.json") + glob.glob("shots/*sunrise*-plan.json")):
+    for f in sorted(glob.glob("shots/*first*-plan.json") + [f for f in glob.glob("shots/*-plan.json") if "first" not in f]):
         p = json.load(open(f, encoding="utf-8")); s = json.load(open(re.sub(r"(-clear-sky)?-plan|-16x9|-9x16", "", f))); k = next(q for q in p["captions"] if q["kind"] == "credit")
         up = min(k["end"] - .5, s["seconds"]) - (k["start"] + .5); assert up >= 2.5 - 1e-6, (f, up)
         c = cam([-12, 0, 7], [0, 0, 8.5]); c["width"], c["height"] = (1080, 1920) if "9x16" in f else (1920, 1080); v = o.Overlay(c, dict(peak=p["peak"], captions=[dict(k, start=-9, end=99)])); a = np.asarray(v.frame(0), float); b = [int(q) for q in v.boxes["credit"]]
@@ -112,6 +112,41 @@ def test_sunrise_light():
     for k, (h, m) in zip((s["sun"][0], s["sun"][-1]), ((5, 46), (6, 2))):
         a, e = sun.position(d.datetime(2025, 9, 25, h, m) - d.timedelta(hours=5), ter.lat0, ter.lon0); assert abs(a - k["azimuth"]) < .1 and abs(e - k["height"]) < .1
         b = sun.bands(ter, sun.seen(ter, (x, y), 178, 15.6, 7.2, step=.2), k["azimuth"], k["height"]); assert b[0] < .03 and b[3] > .3, b
+
+def test_dashed_line_has_its_label():
+    """approximate sections are dashed and labelled whether or not the plan mentions it; mapped ones are neither"""
+    import json, make_camera as m
+    for sh in ("16x9", "9x16"):
+        c, _ = m.build(json.load(open("shots/k2-clear.json", encoding="utf-8")), sh); p = json.load(open(f"shots/k2-clear-{sh}-plan.json", encoding="utf-8")); v = o.Overlay(dict(c, width=c["width"] // 4, height=c["height"] // 4), p); a = v.frame(18 * 24)
+        assert "approximate" in [q[0] for q in v.drawn]; assert v.solid == 1 and len(v.pieces) > 2
+        cam_ = o.Camera(c["frames"][18 * 24], "unreal", v.W, v.H); A = np.asarray(a, int); col = (A[..., 0] > 200) & (A[..., 1] > 110) & (A[..., 1] < 190) & (A[..., 2] < 110) & (A[..., 3] > 150); share = []
+        for n, (P, s) in enumerate(v.pieces):
+            x, y, _z = cam_.project(P); k = v._vis(cam_, P, s) & (x > 1) & (x < v.W - 2) & (y > 1) & (y < v.H - 2); share.append(col[y[k].astype(int), x[k].astype(int)].mean() if k.any() else np.nan)
+        assert share[0] > .8 and share[0] > np.nanmean(share[1:]) + .15 and share[-1] < .6, share
+        assert "Dashed: approximate, not mapped" in " ".join(q["text"] for q in p["captions"])
+        for q in (p, json.load(open(f"shots/manaslu-{sh}-plan.json", encoding="utf-8"))): assert bool(q["route"].get("approximate")) == (q["route"]["id"] != "manaslu-ne-face")
+
+def test_approximate_lines_stay_in_films():
+    import glob, json
+    for f in glob.glob("approx/*.json"):
+        d = json.load(open(f, encoding="utf-8"))
+        if "anchors" in d: continue
+        assert d["WARNING"].startswith("APPROXIMATE"); assert all(q["basis"] and q["sources"] and q["sure"] in ("fair", "weak") for q in d["sections"])
+        P, _ = o.approximate(d["route"], o.Terrain(d["peak"]), 0); assert all(np.hypot(*(a[0][-1, :2] - b[0][0, :2])) < .06 for a, b in zip(P, P[1:])) or d["left_out"]
+
+def test_whole_route_stays_up_in_series():
+    import glob, json
+    for f in glob.glob("shots/*-plan.json"):
+        q = json.load(open(f, encoding="utf-8")).get("route")
+        if q and "first" not in f: assert q["end"] - .5 - q["start"] - q["draw_seconds"] >= 4 - 1e-6, f
+
+def test_little_filled_ground_near_the_camera():
+    """smooth 30 m filler closer than 12 km looks melted: allow at most 6% of any frame checked"""
+    import json, make_camera as m, check_fill as f
+    for n in json.load(open("films.json", encoding="utf-8")):
+        s = json.load(open(f"shots/{n}.json", encoding="utf-8"))
+        for sh in ("16x9", "9x16"):
+            c, _ = m.build(s, sh); _r, worst, _k = f.report(c, s["peak"], (3, 17)); assert worst < .06, (n, sh, worst)
 
 if __name__ == "__main__":
     n = 0

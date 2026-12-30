@@ -185,7 +185,7 @@ button { cursor: pointer; }
 .tv-wp--feature .tv-wp__dot { width: 9px; height: 9px; margin: 0 17.5px; border-radius: 1px; transform: rotate(45deg); border-width: 2px; }
 .tv-wp__text { display: flex; flex-direction: column; margin-left: -9px; padding: 3px 8px; line-height: 1.2; white-space: nowrap;
   background: var(--scrim-label); border-radius: var(--radius); }
-/* Position not verified in the route data: a dashed ring round the dot (keyed in the caption). */
+/* Position not sourced: a dashed ring round the dot (keyed in the caption). */
 .tv-wp--unverified .tv-wp__dot { outline: 1.5px dashed #fff; outline-offset: 3px; }
 /* Verified against a mapped object or page: a solid dot. */
 .tv-wp--verified .tv-wp__dot { background: var(--accent); box-shadow: 0 0 0 1.5px var(--bg); }
@@ -295,7 +295,6 @@ html[data-embed="panel"] .credits { display: none; }
 /* Overlay: one page over the whole host window. Everything is opaque except the hole, so
    nothing that carries the hole may paint a background of its own. */
 html[data-embed="overlay"], html[data-embed="overlay"] body { background: transparent; }
-html[data-embed="overlay"] .view[data-view="weather"] { background: var(--bg); }
 html[data-embed="overlay"] .view__loading, html[data-embed="overlay"] .error-panel { background: var(--bg); }
 
 /* Below this width the caption reaches the wind readout's corner, so the readout moves up. */

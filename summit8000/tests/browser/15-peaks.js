@@ -101,7 +101,7 @@ run('peaks', async (browser) => {
     await page.mouse.move(800, 600); await page.mouse.down(); await page.mouse.move(700, 560, { steps: 4 }); await page.mouse.up();
     const b = await pose();
     check('dragging turns the globe', Math.abs(a.lon - b.lon) > 0.5, `${a.lon.toFixed(1)} to ${b.lon.toFixed(1)}`);
-    await page.mouse.wheel(0, 400); await settle(page, 200);
+    await page.mouse.wheel(0, 400); await settle(page, 600);
     check('the wheel zooms', (await pose()).distKm > b.distKm * 1.2);
     await page.focus('.globe__canvas'); await page.keyboard.press('+'); await page.keyboard.press('ArrowLeft');
     check('keys turn and zoom', (await pose()).lon < b.lon);
@@ -123,6 +123,24 @@ run('peaks', async (browser) => {
     await mounted(page, 'peaks');
     check('so does the first entry of the peak list', await page.locator('.pk').count() === 1 && await page.evaluate(() => document.getElementById('peak-select').value) === 'everest');
     check('no console errors or page errors (desktop)', errors.length === 0, errors.slice(0, 4).join(' | '));
+    await context.close();
+  }
+
+  // ================= the arc of the peaks fills the picture =================
+  for (const [w, h] of [[1280, 860], [1440, 900], [1920, 1080], [390, 844], [375, 667]]) {
+    const { page, context } = await open(browser, { width: w, height: h });
+    await start(page);
+    const f = await page.evaluate(() => {
+      const g = document.querySelector('.pk').peaksView.globe, xs = g.screenPoints(), side = document.querySelector('.pk-side.glass')?.getBoundingClientRect().right ?? 0, sheet = document.querySelector('.sheet').getBoundingClientRect();
+      const foot = sheet.height ? sheet.top : innerHeight, plates = [...document.querySelectorAll('.globe-label__plate')].map((e) => e.getBoundingClientRect());
+      const x = xs.map((p) => p.x), y = xs.map((p) => p.y);
+      return { n: xs.length, across: (Math.max(...x) - Math.min(...x)) / (innerWidth - side), l: Math.min(...x) - side, r: innerWidth - Math.max(...x), foot: foot - Math.max(...y), up: Math.min(...y), whole: plates.every((r) => r.left >= Math.max(4, side) && r.right <= innerWidth - 4 && r.bottom <= foot) };
+    });
+    check(`${w}x${h}: the arc of the fourteen fills the free part, inside it, with whole labels`, f.n === 14 && f.across > 0.5 && f.l > 20 && f.r > 20 && f.foot > 40 && f.whole, JSON.stringify(f));
+    await settle(page, 2500); // the picture fades in
+    const px = await canvasPixels(page, 'canvas.globe__canvas'), light = (gx, gy) => (px.grid[(gy * 48 + gx) * 3] + px.grid[(gy * 48 + gx) * 3 + 1] + px.grid[(gy * 48 + gx) * 3 + 2]) / 3;
+    const land = []; for (let gy = 12; gy < 20; gy++) for (let gx = 20; gx < 46; gx++) land.push(light(gx, gy));
+    check(`${w}x${h}: sunlit ground under a dark sky`, land.reduce((a, b) => a + b) / land.length > 105 && (w < 760 || Math.min(light(0, 0), light(47, 0)) < 45), `ground ${(land.reduce((a, b) => a + b) / land.length).toFixed(0)}, corners ${light(0, 0).toFixed(0)} ${light(47, 0).toFixed(0)}`);
     await context.close();
   }
 
