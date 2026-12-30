@@ -1,9 +1,5 @@
 {
  "peak": "broad-peak",
- "summit_at": [
-  35.8108,
-  76.5683
- ],
  "anchors": [
   {
    "name": "end of the mapped line",
@@ -16,11 +12,12 @@
    "kind": "trace",
    "trace": "broad-peak-upper",
    "sure": "fair",
-   "basis": "Mapped OpenStreetMap point for the Rocky Summit; the col below it is described at 7,600 to 7,900 m and the ground is within that range",
+   "basis": "Mapped OpenStreetMap point for the Rocky Summit, 8,028 m. The saddle below it is given as about 7,600 m in one place and 7,900 m in another, and the ground is within that range",
    "sources": [
     "unreal/Tools/ridges/broad-peak-upper.json (crest trace on the 8 m terrain)",
     "OpenStreetMap node (camp-positions/baltoro.json)",
-    "verified/broad-peak.md"
+    "ExplorersWeb, https://explorersweb.com/broad-peak-a-climbers-guide/",
+    "ExplorersWeb, https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/"
    ]
   },
   {
@@ -29,15 +26,15 @@
    "kind": "trace",
    "trace": "broad-peak-upper",
    "sure": "weak",
-   "basis": "Along the summit ridge to the verified main summit position. Our ground is smoothed fill here and about 130 m too low, and sources place the summits up to 330 m apart",
+   "basis": "Along the summit ridge to the mapped main summit. OpenStreetMap and Wikipedia agree on it to within 30 m. Our ground is smoothed fill here and about 40 m too low",
    "sources": [
     "unreal/Tools/ridges/broad-peak-upper.json (crest trace on the 8 m terrain)",
-    "data/peaks.json (coordsVerified)",
-    "data/routes/broad-peak-west-face.json"
+    "OpenStreetMap summit node",
+    "Wikipedia, https://en.wikipedia.org/wiki/Broad_Peak"
    ]
   }
  ],
  "left_out": [
-  "The higher-looking top 0.9 km north of the main summit in our ground data is the Central summit"
+  "The higher-looking top 0.55 km north of the main summit in our ground data is the Central summit"
  ]
 }

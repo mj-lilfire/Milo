@@ -8,10 +8,11 @@
  "sections": [
   {
    "to": "foot of the couloir, high camp height",
-   "basis": "Described as crossing the Yellow Band, then right and straight up the face to a high camp at 7,850 m below the couloir. Placed where the hollow leading to the summit crosses that height",
+   "basis": "The Lhotse route follows the Everest route to the Yellow Band above Camp 3, then goes straight up to the couloir. High camps are reported at about 7,800 m (2024) and near 7,925 m (1956). Placed where the hollow leading to the summit crosses that height",
    "sources": [
-    "verified/lhotse.md (Alan Arnette; ExplorersWeb; Wikipedia)",
-    "data/routes/lhotse-west-face.json"
+    "Wikipedia, https://en.wikipedia.org/wiki/Lhotse",
+    "ExplorersWeb, https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-lhotse/",
+    "ExplorersWeb, https://explorersweb.com/everest-lhotse-open-summit-pushes/"
    ],
    "sure": "fair",
    "points": [
@@ -351,10 +352,10 @@
   },
   {
    "to": "summit",
-   "basis": "The hollow running straight to the summit, 37 to 41 degrees on our ground; described as a couloir of 45 to 50 degrees",
+   "basis": "The hollow running straight to the summit, 37 to 41 degrees on our ground. The 1956 party found the couloir 50 to 60 degrees, so our coarse ground smooths it",
    "sources": [
-    "verified/lhotse.md",
-    "route-history/lhotse.md"
+    "ExplorersWeb, https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-lhotse/",
+    "Wikipedia, https://en.wikipedia.org/wiki/Lhotse"
    ],
    "sure": "fair",
    "points": [

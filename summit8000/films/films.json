@@ -203,6 +203,11 @@
   ],
   "hidden": {
    "strength": 0.35
+  },
+  "heights": {
+   "c1": 5500,
+   "c3": 6800,
+   "c4": 7500
   }
  },
  "broad-peak": {
@@ -223,8 +228,8 @@
    6.5
   ],
   "summit_at": [
-   35.8108,
-   76.5683
+   35.81414,
+   76.56553
   ],
   "rock": 7,
   "light": "Low evening sun from the west, across the face from the left. Every rib on the west face throws a long shadow; the glacier below is already dark.",
@@ -266,8 +271,8 @@
       0.16
      ],
      [
-      0.52,
-      0.33
+      0.56,
+      0.41
      ]
     ]
    },
@@ -285,8 +290,8 @@
       0.16
      ],
      [
-      0.52,
-      0.33
+      0.56,
+      0.41
      ]
     ]
    }
@@ -327,7 +332,11 @@
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "heights": {
+   "c2": 6100,
+   "c3": 7100
+  }
  },
  "lhotse": {
   "peak": "lhotse",
@@ -448,6 +457,10 @@
   ],
   "hidden": {
    "strength": 0.35
+  },
+  "heights": {
+   "c2": 6400,
+   "c3": null
   }
  },
  "dhaulagiri": {
@@ -787,6 +800,9 @@
   ],
   "hidden": {
    "strength": 0.35
+  },
+  "heights": {
+   "c1": 6000
   }
  },
  "gasherbrum-ii": {
@@ -907,6 +923,9 @@
   ],
   "hidden": {
    "strength": 0.35
+  },
+  "heights": {
+   "c1": 6000
   }
  },
  "shishapangma": {
@@ -929,8 +948,8 @@
   "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
   "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Upper line follows the classic ridge; many teams now cross lower down. Not for navigation.",
-   "Dashed: approximate, not mapped.\nUpper line: the classic ridge.\nMany teams now cross lower.\nNot for navigation."
+   "Dashed: approximate, not mapped. Upper line follows the classic ridge; some teams now cross lower down. Not for navigation.",
+   "Dashed: approximate, not mapped.\nUpper line: the classic ridge.\nSome teams now cross lower.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1497,6 +1516,10 @@
   ],
   "hidden": {
    "strength": 0.35
+  },
+  "heights": {
+   "c1": 5000,
+   "c2": 5700
   }
  },
  "everest-north-col": {
@@ -1607,6 +1630,10 @@
   ],
   "hidden": {
    "strength": 0.35
+  },
+  "heights": {
+   "c1": 7020,
+   "c3": 8300
   }
  },
  "everest-south-col": {
@@ -1879,6 +1906,9 @@
   ],
   "hidden": {
    "strength": 0.35
+  },
+  "heights": {
+   "c1": 6000
   }
  }
 }

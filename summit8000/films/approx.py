@@ -34,7 +34,11 @@ def way(ter, a, b, kind, via_alt=None, cell=.03):
     return r
 
 def build(rid):
-    A = json.load(open(os.path.join(HERE, "approx", rid + ".anchors.json"), encoding="utf-8")); ter = o.Terrain(A["peak"]); pieces, L, _ = o.route(rid, ter); out = []; prev = None
+    A = json.load(open(os.path.join(HERE, "approx", rid + ".anchors.json"), encoding="utf-8")); old = os.path.join(HERE, "approx", rid + ".json")
+    if os.path.exists(old):                                        # overlay.route() reads the summit from the last build: bring it up to date first
+        q = json.load(open(old, encoding="utf-8"))
+        if q.get("summit_at") != A.get("summit_at"): q.pop("summit_at", None); q.update({"summit_at": A["summit_at"]} if "summit_at" in A else {}); json.dump(q, open(old, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    ter = o.Terrain(A["peak"]); pieces, L, _ = o.route(rid, ter); out = []; prev = None
     for k in A["anchors"]:
         if k.get("at") == "line_end": p = np.array(pieces[-1][0][-1][:2])
         elif k.get("at") == "line_start": p = np.array(pieces[0][0][0][:2])
