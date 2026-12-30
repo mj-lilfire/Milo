@@ -27,6 +27,10 @@ K2's sun (113 degrees, 27 high) stands for about 08:05 Pakistan time on 25 Septe
 
 **Cloud matters for K2:** the bank has to sink below 5,100 m before the line starts at 15 s, or it hides the route.
 
+## Sunrise film and `sun.py`
+
+`sun.py PEAK DATE FROM TO` gives the real sun direction for each five minutes and how much of the visible ground it reaches at each height. `shots/k2-sunrise` (17 s, no route) uses 25 September, 05:46 to 06:02 at K2: the upper mountain is lit and the valley is still in shadow. The camera file carries the sun for every frame; if Unreal cannot animate it, use `sun_if_fixed`. Midsummer does not work from the south, because the sun rises too far north.
+
 ## AI-finished frames
 
 - The plates may be a video file. `--plate-fps` and `--plate-start` line up a clip with another frame rate or a later start. A resized clip is accepted; a changed shape is refused.

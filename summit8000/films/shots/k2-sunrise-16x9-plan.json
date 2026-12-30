@@ -1,0 +1,29 @@
+{
+ "peak": "k2",
+ "title": {
+  "text": "K2",
+  "start": 1.0,
+  "end": 7.8,
+  "reveal": 2.5,
+  "width": 0.165,
+  "foot": 0.41,
+  "light": "sunset"
+ },
+ "captions": [
+  {
+   "kind": "height",
+   "text": "FIRST LIGHT",
+   "start": 2.6,
+   "end": 7.3,
+   "x": 0.61,
+   "y": 0.41,
+   "align": "left"
+  },
+  {
+   "kind": "credit",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nMap data: © OpenStreetMap contributors. 3D visualisation. Sunrise shown faster than real time.\nFine rock and snow detail and cloud are illustrative.",
+   "start": 13.45,
+   "end": 17.6
+  }
+ ]
+}
