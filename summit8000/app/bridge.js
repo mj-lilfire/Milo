@@ -27,7 +27,7 @@ export const UE_RECEIVE_GLOBAL = 'summit8000Receive';
 export const BROADCAST_CHANNEL_NAME = 'summit8000-bridge-v1';
 
 export const MESSAGE_TYPES = Object.freeze([
-  'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect', 'glassRects',
+  'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook',
   'pick', 'cameraChanged', 'error', 'ping', 'pong',
 ]);
 export const SHARED_KEYS = Object.freeze([
@@ -37,7 +37,7 @@ export const PANELS = Object.freeze(['left', 'right', 'bottom', 'top']);
 
 // Types where only the newest message matters. The newest of each is kept and sent again to a
 // peer that joins or rejoins.
-const REPLACEABLE = new Set(['route', 'markers', 'hazardCells', 'viewportRect', 'glassRects']);
+const REPLACEABLE = new Set(['route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook']);
 
 export const LIMITS = Object.freeze({
   polylinePoints: 10000, routeLines: 200, waypoints: 500, markers: 500, hazardCells: 30000, layers: 32,
@@ -46,6 +46,7 @@ export const LIMITS = Object.freeze({
 
 export const WAYPOINT_POSITIONS = Object.freeze(['verified', 'derived', 'unverified']);
 export const WAYPOINT_PLACEMENTS = Object.freeze(['sourced', 'derived', 'unverified']);
+export const CLOUD_LOOK_NAMES = Object.freeze(['clear', 'wisps', 'collar', 'sea', 'closed-in']);
 export const ROUTE_LINE_KINDS = Object.freeze(['mapped', 'derived']);
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
@@ -281,6 +282,19 @@ const PAYLOADS = {
       if (!isObj(p.notes) || !at(p.notes.x) || !at(p.notes.y)) return INVALID;
       const inside = (v, max) => px(Math.min(Math.max(0, v), max));
       out.notes = { x: inside(p.notes.x, p.windowWidth), y: inside(p.notes.y, p.windowHeight) };
+    }
+    return out;
+  },
+  // Added (additive): the cloud the reader set (unreal/EMBED.md, section 8a). {} gives it back to
+  // the weather scenario.
+  cloudLook(p) {
+    if (p.look === undefined && p.amount === undefined && p.baseM === undefined && p.depthM === undefined) return {};
+    if (!CLOUD_LOOK_NAMES.includes(p.look) || !isNum(p.amount) || p.amount < 0 || p.amount > 1) return INVALID;
+    const out = { look: p.look, amount: roundTo(p.amount, 100) };
+    for (const [key, min, max] of [['baseM', 1000, 12000], ['depthM', 200, 6000]]) {
+      if (p[key] === undefined) continue;
+      if (!isNum(p[key]) || p[key] < min || p[key] > max) return INVALID;
+      out[key] = Math.round(p[key]);
     }
     return out;
   },
@@ -804,7 +818,7 @@ export function createBridge({
   }
 
   // Sent when a peer becomes ready. Every peer gets the state snapshot. The scene data (route,
-  // markers, hazardCells, viewportRect, glassRects) is for a 3D host only: sibling pages build their own from
+  // markers, hazardCells, viewportRect, glassRects, cloudLook) is for a 3D host only: sibling pages build their own from
   // the state, so re-sending it to each of them would only multiply large messages.
   function flush(withScene) {
     if (register.size) transmit('state', snapshotPayload());

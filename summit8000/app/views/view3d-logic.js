@@ -10,6 +10,19 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 export const EYE_HEIGHT_M = 1.7; // core/terrain.js lineOfSight default, and the shell's stand-here eye height
 
+// The cloud looks a 3D host can draw (unreal/EMBED.md, section 8a), in the order of the control.
+export const CLOUD_LOOKS = Object.freeze([
+  { id: 'clear', label: 'Clear' }, { id: 'wisps', label: 'Wisps' }, { id: 'collar', label: 'Cloud collar' },
+  { id: 'sea', label: 'Cloud sea' }, { id: 'closed-in', label: 'Closed in' },
+]);
+/** A look as it is designed: half the amount, and its heights left to the host. */
+export const pickCloudLook = (look) => ({ look, amount: 0.5 });
+/** Span of the height slider in metres above sea level, and where its handle rests until it is moved. */
+export function cloudHeightRange(summitM) {
+  const top = Math.floor((isNum(summitM) ? summitM : 8500) / 50) * 50;
+  return { min: top - 5000, max: top, start: top - 2400 };
+}
+
 const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 
 export const norm360 = (deg) => ((deg % 360) + 360) % 360;

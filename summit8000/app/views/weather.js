@@ -3,7 +3,7 @@
 // altitude from pressure. It describes model output; it gives no verdict.
 
 import {
-  el, svg, clear, fill, label, chip, sampleChip, stat, limitsDetails, bandChartGeometry,
+  el, svg, clear, fill, label, stat, limitsDetails, bandChartGeometry,
   fmtNum, fmtClock, fmtDay,
 } from '../ui.js';
 import {
@@ -12,6 +12,8 @@ import {
   hasUsableWind, fmtSpan, fmtLocal, dataAttribution,
 } from './weather-model.js';
 import { canonicalModelId } from '../../core/weather.js';
+import { segments, layout } from '../glass.js';
+import { floating, stripFor } from '../float.js';
 
 // Loaded once and awaited so the first paint is styled; a missing stylesheet must not block the view.
 const cssReady = new Promise((resolve) => {
@@ -48,6 +50,8 @@ function attributionLink(series) {
   return a ? el('a', { class: 'wx-attribution', href: a.href, target: '_blank', rel: 'noopener noreferrer' }, a.text) : null;
 }
 
+const safety = (text, title = null) => el('span', { class: 'glass-label-safety', title }, text);
+const sampleLabel = () => safety('Sample data', 'Synthetic values for rehearsal and demonstration; not observations.');
 const isSample = (series) => Boolean(series?.sample || series?.meta?.sample);
 
 function niceStep(max) {
@@ -61,7 +65,7 @@ function drawChart(host, { model, thresholdKmh, nowMs, tz, windows }) {
   clear(host);
   const W = Math.max(280, Math.floor(host.clientWidth || 800));
   const narrow = W < 560;
-  const H = narrow ? 260 : 380;
+  const H = narrow ? 230 : layout() === 'desk' ? Math.round(Math.min(400, Math.max(230, window.innerHeight - (document.documentElement.dataset.embed === 'overlay' ? 690 : 618)))) : 300;
   const m = { l: 40, r: 10, t: 26, b: 26 };
   const pw = W - m.l - m.r, ph = H - m.t - m.b;
   const { timesMs, stats } = model;
@@ -144,19 +148,16 @@ function drawChart(host, { model, thresholdKmh, nowMs, tz, windows }) {
 function windowCard(d) {
   return el('li', { class: 'wx-window' },
     el('div', { class: 'wx-window__head' },
-      el('h3', {}, d.title),
-      chip(d.agreementText)),
+      el('h3', { class: 'fl-h' }, d.title), el('span', { class: 'wx-window__agree' }, d.agreementText)),
     el('p', { class: 'wx-window__when num' }, d.when),
     el('dl', { class: 'wx-window__facts' },
-      el('div', {}, el('dt', {}, 'Length'), el('dd', {}, d.length, d.lengthNote && el('span', { class: 'muted' }, ` (${d.lengthNote})`))),
+      el('div', {}, el('dt', {}, 'Length'), el('dd', {}, d.length, d.lengthNote && el('span', { class: 'text-2' }, ` (${d.lengthNote})`))),
       el('div', {}, el('dt', {}, 'Wind'), el('dd', {}, d.wind)),
       el('div', {}, el('dt', {}, 'Headroom'), el('dd', {}, d.headroom)),
       el('div', {}, el('dt', {}, 'Spread'), el('dd', {}, `${d.spread}; ${d.models}`)),
       d.lead && el('div', {}, el('dt', {}, 'Lead'), el('dd', {}, d.lead))),
-    el('p', { class: 'wx-window__sub' }, 'Why the agreement reads this way'),
-    el('ul', { class: 'wx-window__reasons' }, d.reasons.map((r) => el('li', {}, r))),
-    el('p', { class: 'wx-window__caveat' }, d.caveat),
-    el('p', { class: 'wx-window__basis muted' }, `Basis: ${d.basis}.`));
+    el('p', { class: 'fine wx-window__caveat' }, d.caveat),
+    limitsDetails('Why the agreement reads this way', [...d.reasons, `Basis: ${d.basis}.`]));
 }
 
 function renderWind() {
@@ -173,18 +174,18 @@ function renderWind() {
   clear(s.sourceEl);
   if (!series) s.sourceEl.append(el('span', {}, 'No forecast series loaded.'));
   else if (isSample(series)) {
-    s.sourceEl.append(sampleChip(), el('span', {}, 'Synthetic multi-model series for rehearsal. It is not a forecast for any real date.'));
+    s.sourceEl.append(sampleLabel(), el('span', {}, 'Synthetic series for rehearsal, not a forecast for any real date.'));
   } else {
-    s.sourceEl.append(chip('Live forecast', { tone: 'weather' }),
+    s.sourceEl.append(el('strong', {}, 'Live forecast'),
       el('span', {}, `Open-Meteo response${series.meta?.fetchedAt ? `, fetched ${fmtClock(series.meta.fetchedAt)} UTC` : ''}. The plan, team and clock are still sample data.`),
       attributionLink(series),
-      el('button', { type: 'button', class: 'btn', onClick: () => s.store.set({ weatherSeries: st.scenario?.forecast ?? null }) }, 'Return to sample forecast'));
+      el('button', { type: 'button', class: 'glass-button', onClick: () => s.store.set({ weatherSeries: st.scenario?.forecast ?? null }) }, 'Return to sample forecast'));
   }
 
   clear(s.windowsEl); clear(s.stripEl); clear(s.seriesFlagsEl);
   if (!usable) {
     fill(s.chartEl, el('p', { class: 'wx-empty' }, 'This series has no wind that can be interpolated to summit altitude, so there is nothing to chart.'));
-    s.headLabel.textContent = 'Summit wind';
+    s.headLabel.textContent = 'No summit wind in this series';
     s.statusEl.textContent = '';
     s.model = null;
     return;
@@ -194,7 +195,12 @@ function renderWind() {
   const displays = result ? result.windows.map((w, i) => windowDisplay(w, i, { utcOffsetMinutes: tz.utcOffsetMinutes, zoneLabel: tz.label })) : [];
   s.model = { model, thresholdKmh: thr, nowMs, tz, windows: displays };
   const hours = Math.round((model.timesMs[model.timesMs.length - 1] - model.timesMs[0]) / 3.6e6);
-  s.headLabel.textContent = `Summit wind \u00b7 ${hours}\u00a0hours \u00b7 km/h \u00b7 free-air estimate at\u00a0${fmtNum(altM)}\u00a0m`;
+  // Which models, when they were issued and for what height: always in view, or said to be missing.
+  fill(s.headLabel, [
+    `${isSample(series) ? 'Synthetic models' : 'Models'}: ${model.modelNames.map(modelName).join(', ')}`,
+    isSample(series) ? 'no issue time (sample)' : 'issue time not given by the service',
+    `free-air wind at ${fmtNum(altM)}\u00a0m`, `${hours}\u00a0hours`,
+  ].map((t) => el('span', {}, t)));
   drawChart(s.chartEl, s.model);
 
   if (thr === null) {
@@ -204,10 +210,7 @@ function renderWind() {
     s.statusEl.textContent = `${n === 0 ? 'No' : n} ${s.core.weather.CANDIDATE_LABEL}${n === 1 ? '' : 's'} at or below your threshold of ${fmtNum(thr)} km/h `
       + `(every model with data at or below it).`;
     if (n) s.windowsEl.append(el('ul', { class: 'wx-windows' }, displays.map(windowCard)));
-    s.windowsEl.append(
-      el('div', { class: 'wx-caveats' },
-        el('h3', {}, 'What a candidate window is and is not'),
-        el('ul', {}, result.caveats.map((c) => el('li', {}, c)))));
+    s.windowsEl.append(limitsDetails('What a candidate window is and is not', result.caveats));
   }
   const legend = el('p', { class: 'wx-legend' },
     el('span', { class: 'wx-legend__item' }, el('span', { class: 'wx-key wx-key--median', 'aria-hidden': 'true' }), 'median of models'),
@@ -251,7 +254,7 @@ function renderWind() {
     el('ul', { class: 'wx-strip__legend' },
       Object.entries(CELL_CLASSES).filter(([k]) => k !== 'nodata' || used.has('nodata')).map(([k, v]) =>
         el('li', {}, el('span', { class: `wx-cell wx-cell--${k}`, 'aria-hidden': 'true' }, v.glyph), v.text))),
-    el('p', { class: 'wx-note' },
+    el('p', { class: 'fine' },
       'Each cell takes one model\u2019s lowest and highest summit-level value inside the cell. Rows that match show models agreeing with each other; that is not confidence that the weather will follow them.'));
 }
 
@@ -333,7 +336,7 @@ function renderProfile() {
     el('p', { class: 'wx-note' },
       `${when}, ${ap.modelCount} model${ap.modelCount === 1 ? '' : 's'}. Apparent altitude is the height at which West\u2019s model atmosphere has the forecast pressure: `
       + 'a way to express pressure as metres, not a physiological prediction.'),
-    limitsDetails('Limits of the pressure figures', [...ap.notes, 'Unverified at source.'], { open: true }));
+    limitsDetails('Limits of the pressure figures', [...ap.notes, 'Unverified at source.']));
 }
 
 // ---------- live forecast ----------
@@ -383,7 +386,7 @@ function buildLicence() {
   const s = state;
   const peak = s.store.get().peak;
   const L = s.core.weather.LICENCE_NOTES;
-  s.confirmBtn = el('button', { type: 'button', class: 'btn btn--primary', onClick: loadLive }, `Request forecast for ${peak?.name ?? 'this peak'}`);
+  s.confirmBtn = el('button', { type: 'button', class: 'glass-button-primary', onClick: loadLive }, `Request forecast for ${peak?.name ?? 'this peak'}`);
   fill(s.licenceEl,
     el('h3', { tabindex: '-1' }, 'Before the request: data licences'),
     el('p', { class: 'wx-note' },
@@ -392,7 +395,7 @@ function buildLicence() {
     el('dl', { class: 'wx-licence__list' }, licenceItems(L).map((it) => el('div', {}, el('dt', {}, it.title), el('dd', {}, it.text)))),
     el('div', { class: 'wx-licence__actions' },
       s.confirmBtn,
-      el('button', { type: 'button', class: 'btn', onClick: () => { s.licenceEl.hidden = true; s.loadBtn.setAttribute('aria-expanded', 'false'); s.loadBtn.focus(); } }, 'Cancel')));
+      el('button', { type: 'button', class: 'glass-button', onClick: () => { s.licenceEl.hidden = true; s.loadBtn.setAttribute('aria-expanded', 'false'); s.loadBtn.focus(); } }, 'Cancel')));
 }
 
 function onLoadClick() {
@@ -418,20 +421,20 @@ function mount(host, ctx) {
   const s = state = { store, core, token: ++uid, model: null, thr: parseThreshold(st.thresholdKmh) };
   const id = `wx${s.token}`;
 
-  s.headLabel = label('Summit wind');
-  s.loadBtn = el('button', { type: 'button', class: 'btn', 'aria-expanded': 'false', 'aria-controls': `${id}-licence`, onClick: onLoadClick }, 'Load live forecast');
+  s.headLabel = el('p', { class: 'fine wx-facts' });
+  s.loadBtn = el('button', { type: 'button', class: 'glass-button', 'aria-expanded': 'false', 'aria-controls': `${id}-licence`, onClick: onLoadClick }, 'Load live forecast');
   const reason = replayReason(core.weather);
-  const replayBtn = el('button', { type: 'button', class: 'btn', disabled: true, 'aria-describedby': `${id}-replay` }, 'Replay a past season');
+  const replayBtn = el('button', { type: 'button', class: 'glass-button', disabled: true, 'aria-describedby': `${id}-replay` }, 'Replay a past season');
   s.licenceEl = el('section', { class: 'wx-licence', id: `${id}-licence`, hidden: true, 'aria-label': 'Data licences' });
   s.loadMsg = el('div', { class: 'wx-loadmsg' });
   s.sourceEl = el('div', { class: 'wx-source' });
   s.statusEl = el('p', { class: 'wx-status', role: 'status' });
   s.chartEl = el('div', { class: 'wx-chart' });
-  s.windowsEl = el('div', {});
+  s.windowsEl = el('div', { class: 'wx-stack' });
   s.seriesFlagsEl = el('div', {});
-  s.stripLabel = label('Do the models agree?');
+  s.stripLabel = el('h2', { class: 'fl-h' }, 'Do the models agree?');
   s.stripEl = el('div', {});
-  s.profileLabel = label('Wind and temperature up the route');
+  s.profileLabel = el('h2', { class: 'fl-h' }, 'Wind and temperature up the route');
   s.profileEl = el('div', { class: 'wx-stack' });
   s.pressureEl = el('div', { class: 'wx-stack' });
 
@@ -447,49 +450,67 @@ function mount(host, ctx) {
   });
   const sampleThreshold = st.scenario?.sample && parseThreshold(st.thresholdKmh) === st.scenario?.thresholdKmh;
 
-  const windPanel = el('section', { class: 'panel wx-panel', 'aria-labelledby': `${id}-h` },
-    el('div', { class: 'wx-head' },
-      el('div', { class: 'wx-head__title' }, s.headLabel, el('h1', { id: `${id}-h` }, 'Summit wind and how closely the models agree')),
-      el('div', { class: 'wx-head__actions' },
-        s.loadBtn,
-        el('div', { class: 'wx-replay' }, replayBtn,
-          el('p', { class: 'wx-replay__why', id: `${id}-replay` }, `Unavailable: ${reason}.`)))),
-    s.licenceEl, s.loadMsg, s.sourceEl,
-    el('div', { class: 'wx-threshold' },
-      el('div', { class: 'field wx-threshold__field' },
-        el('label', { for: `${id}-thr` }, 'Your wind threshold (km/h)'),
-        s.thresholdInput),
-      el('p', { class: 'wx-threshold__help', id: `${id}-thr-help` },
-        'This is your own figure, set by you and your forecaster. No authoritative threshold exists and the tool does not supply one.'
-        + (sampleThreshold ? ` The ${fmtNum(st.scenario.thresholdKmh)} km/h shown at first is a sample value only.` : ''))),
-    s.statusEl, s.chartEl, s.windowsEl, s.seriesFlagsEl);
+  const well = (cls, attrs, ...children) => el('section', { ...attrs, class: ['glass-well-thick fl-well', cls] }, children);
+  const headWell = well('wx-top', { 'aria-labelledby': `${id}-h` },
+    el('div', { class: 'fl-row' }, el('h1', { class: 'ptitle', id: `${id}-h` }, 'Summit wind'), s.sourceEl),
+    s.headLabel);
+  const chartWell = well('wx-chartwell', { 'aria-label': 'Wind chart and your threshold' },
+    el('div', { class: 'wx-controls' },
+      el('div', { class: 'field wx-threshold__field' }, el('label', { for: `${id}-thr` }, 'Your wind threshold (km/h)'), s.thresholdInput),
+      el('p', { class: 'fine wx-threshold__help', id: `${id}-thr-help` },
+        'Your own figure, set by you and your forecaster. No authoritative threshold exists and the tool does not supply one.'
+        + (sampleThreshold ? ` The ${fmtNum(st.scenario.thresholdKmh)} km/h shown at first is a sample value only.` : '')),
+      s.loadBtn),
+    s.licenceEl, s.loadMsg, s.chartEl);
+  const stripWell = well('wx-stripwell', { 'aria-label': 'Model agreement strip' }, s.stripLabel, s.stripEl);
 
-  const stripPanel = el('section', { class: 'panel wx-panel', 'aria-label': 'Model agreement strip' }, s.stripLabel, s.stripEl);
-  const profilePanel = el('section', { class: 'panel wx-panel', 'aria-label': 'Conditions up the route' }, s.profileLabel, s.profileEl);
-  const pressurePanel = el('section', { class: 'panel wx-panel', 'aria-label': 'Apparent summit altitude from pressure' },
-    label('Apparent summit altitude from pressure'), s.pressureEl);
+  const pane = (name, ...children) => el('section', { class: 'fl-pane scroll', 'aria-label': name }, children);
+  const paneWindows = pane('Candidate windows', well('wx-windowswell', {}, s.statusEl,
+    el('p', { class: 'fine' }, 'Wind at or below the limit you entered, and nothing more. It is not advice to climb.'), s.windowsEl));
+  const paneRoute = pane('Conditions up the route', well(null, {}, s.profileLabel, s.profileEl));
+  const panePressure = pane('Apparent summit altitude from pressure', well(null, {}, el('h2', { class: 'fl-h' }, 'Apparent summit altitude from pressure'), s.pressureEl));
 
   const H = core.weather.AGREEMENT_HEURISTIC;
-  const wide = typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1101px)').matches;
-  const howPanel = el('section', { class: 'panel wx-panel', 'aria-labelledby': `${id}-how` },
-    label('How to read this'),
-    el('h2', { id: `${id}-how` }, 'A cross-check beside your forecaster, not a replacement.'),
-    el('p', {}, 'Read this beside a professional mountain forecaster\u2019s call. The band is the spread between models; a narrow band means the models agree with each other, not that they are right.'),
-    el('p', {}, 'Nothing here says whether to climb. It shows model values, their spread and where they sit against the threshold you entered.'),
+  const paneNotes = pane('How to read this', well('wx-how', {},
+    el('h2', { class: 'fl-h' }, 'A cross-check beside your forecaster, not a replacement.'),
+    el('p', { class: 'fine' }, 'Read this beside a professional mountain forecaster\u2019s call. The band is the spread between models; a narrow band means the models agree with each other, not that they are right.'),
+    el('p', { class: 'fine' }, 'Nothing here says whether to climb. It shows model values, their spread and where they sit against the threshold you entered.'),
     professionalSlot(store.get()),
-    limitsDetails(`Limits of the weather data (${core.weather.FLAGS.length})`, core.weather.FLAGS, { open: wide }),
+    s.seriesFlagsEl,
+    limitsDetails(`Limits of the weather data (${core.weather.FLAGS.length})`, core.weather.FLAGS),
     limitsDetails('How the model-agreement level is worked out', [
       `Source: ${H.source}. Unverified.`,
       `\u201chigher\u201d needs at least ${H.minModelsForHigher} models, spread no more than ${H.higherMaxSpreadFraction * 100} % of your threshold, a start within ${H.higherMaxLeadHours} h, and headroom of at least ${H.higherMinHeadroomFraction * 100} % of your threshold.`,
       `\u201clow\u201d applies when spread exceeds ${H.lowSpreadFraction * 100} % of your threshold, the start is more than ${H.lowLeadHours} h out, models disagree about the threshold, or only one model has data.`,
       core.weather.AGREEMENT_CAVEAT,
     ]),
-    limitsDetails('Data licences (partly unverified wording)', licenceItems(core.weather.LICENCE_NOTES).map((it) => `${it.title}: ${it.text}`)));
+    limitsDetails('Data licences (partly unverified wording)', licenceItems(core.weather.LICENCE_NOTES).map((it) => `${it.title}: ${it.text}`))),
+  well('wx-replay', {}, replayBtn, el('p', { class: 'fine wx-replay__why', id: `${id}-replay` }, `Unavailable: ${reason}.`)));
+  const seg = segments([
+    { id: 'windows', label: 'Windows', pane: paneWindows }, { id: 'route', label: 'Up the route', pane: paneRoute },
+    { id: 'pressure', label: 'Pressure', pane: panePressure }, { id: 'notes', label: 'Notes', pane: paneNotes },
+  ], { label: 'Candidate windows, conditions up the route, pressure and notes' });
+  seg.show('windows');
 
-  s.root = el('div', { class: 'wx' },
-    el('div', { class: 'wx-col' }, windPanel, stripPanel),
-    el('div', { class: 'wx-col' }, profilePanel, pressurePanel, howPanel));
+  // The scene is only a backdrop here: dimmed, with none of its labels or buttons.
+  const map = el('div', { class: 'immersive__map fl-backdrop', 'aria-hidden': 'true', inert: true });
+  s.root = el('div', { class: 'wx fl immersive' }, map, el('div', { class: 'fl-scrim' }));
   host.append(s.root);
+  try {
+    s.view = ctx.createTerrainView(map, { terrain: st.terrain, route: st.route, peak: st.peak });
+    s.view.setLayers({ route: true, camps: false, tracks: false, hazards: false, wind: false });
+  } catch (err) { console.warn('Weather: the backdrop could not start.', err); }
+  const main = el('div', { class: 'fl-shell wx-col wx-main' }), side = el('aside', { class: 'fl-shell wx-col wx-side', 'aria-label': 'Candidate windows, conditions up the route, pressure and notes' });
+  const scroller = el('div', { class: 'fl-pane scroll' }, chartWell, stripWell);
+  s.float = floating({
+    root: s.root, label: 'Weather panels', strip: stripFor(s.view, map, st.terrain, 'Terrain is drawn by the 3D host.'),
+    columns: [
+      { name: 'main', shells: [{ node: main, wells: [headWell, scroller] }] },
+      { name: 'right', shells: [{ node: side, wells: [seg.bar, paneWindows, paneRoute, panePressure, paneNotes] }] },
+    ],
+    // The charts are the view, so the sheet opens whole; the scene behind is only a backdrop.
+    sheet: { head: [headWell], body: [scroller, seg.bar, paneWindows, paneRoute, panePressure, paneNotes], start: 'full' },
+  });
 
   renderWind();
   renderProfile();
@@ -526,6 +547,8 @@ function unmount() {
   state = null;
   if (!s) return;
   s.unsubscribe?.();
+  s.float?.stop();
+  try { s.view?.dispose(); } catch { /* already gone */ }
   s.observer?.disconnect();
   s.root?.remove();
 }

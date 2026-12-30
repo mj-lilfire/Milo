@@ -211,8 +211,8 @@ run('wording and layout', async (browser) => {
     const map = await p.evaluate(() => { const r = document.querySelector('canvas.tv__canvas').getBoundingClientRect(); return { w: r.width, h: r.height }; });
     check('live view at phone width: the map fills the screen and the panels are one column in the sheet', map.w === 390 && map.h === 844 && cols.every((c) => c.inSheet && c.left <= 24 && c.width >= 340) && cols[0].top < cols[1].top && cols[1].top < cols[2].top, JSON.stringify({ map, cols }));
     await goView(p, 'weather');
-    const wxCols = await p.evaluate(() => [...document.querySelectorAll('#view .wx-col')].map((c) => Math.round(c.getBoundingClientRect().left)));
-    check('weather view is a single column at phone width', new Set(wxCols).size === 1, wxCols.join(','));
+    const wxCols = await p.evaluate(() => [...document.querySelectorAll('#view .sheet .fl-well')].filter((c) => c.getClientRects().length).map((c) => Math.round(c.getBoundingClientRect().left)));
+    check('weather view is a single column in the sheet at phone width', wxCols.length >= 4 && new Set(wxCols).size === 1, wxCols.join(','));
     const tabBoxes = await p.evaluate(() => [...document.querySelectorAll('#tabs a, #more-btn')].filter((a) => a.getClientRects().length).map((a) => { const r = a.getBoundingClientRect(); return { view: a.dataset.view ?? 'more', left: Math.round(r.left), right: Math.round(r.right) }; }));
     await p.click('#where-btn');
     check('peak and route selectors are one tap away at phone width', await p.locator('#peak-select').isVisible() && await p.locator('#route-select').isVisible());

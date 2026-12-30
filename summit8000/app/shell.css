@@ -8,6 +8,7 @@
 
 :root {
   --bar-h: 56px;
+  --host-notes: 148px;                /* overlay: what the host's notes take from the foot, 120 px and their margin */
   --edge: 24px;                       /* floating margin */
   --top: 92px;                        /* where panels start, under the bars */
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);

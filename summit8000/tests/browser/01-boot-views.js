@@ -4,8 +4,8 @@ import { APP, VIEWS, PAGE_VIEWS, check, open, boot, goView, mounted, settle, can
 const KEY = {
   live: ['.live-team .live-member__head', '.live-turn__table', ['.live-fc', '[data-seg="forecast"]'], ['.live-log', '[data-seg="log"]'], ['#live-clock', '.live__bandtoggle'], '#live-threshold', '.live__chart svg'],
   hazards: ['.hz-toggle', '.hz-list .hz-item', '.hz-conditions', ['#hz-wind', '.hz-toggle[data-class="lee"]'], ['.hz-table tbody tr', '.hz-open'], '.hz-profile svg', ['.hz-cannot', '[data-seg="limits"]'], '.hz-flags li'],
-  weather: ['.wx-chart svg', '.wx-windows', '.wx-strip__row', '.wx-prof li', '.wx-stats .stat', '.wx-caveats'],
-  view3d: ['#v3d-stand', '#v3d-time', '.v3d__readouts .v3d-ro', '.v3d-los', '.v3d__note'],
+  weather: ['.wx-chart svg', '.wx-windows', '.wx-strip__row', ['.wx-prof li', '[data-seg="route"]'], ['.wx-stats .stat', '[data-seg="pressure"]'], ['.wx-how', '[data-seg="notes"]']],
+  view3d: ['#v3d-stand', '#v3d-time', '.v3d__readouts .v3d-ro', ['.v3d-los', '[data-seg="sight"]'], ['.v3d__note', '[data-seg="notes"]']],
 };
 // A pair is a selector and the control that opens it: these are folded until asked for.
 const TERRAIN_VIEWS = ['live', 'hazards', 'view3d'];
