@@ -31,7 +31,7 @@ app. The creative director session keeps the ranked list in `summit8000/directio
    writes frames, 16-bit depth and per-frame camera to `Renders/films/<plate>/`
 4. `Tools/finish_film.sh <plate> shots/<plan>.json <output>` adds title, route, credits and music
 - Quality test, 48 samples: `mblur` steadiest on the mountain; `nfor` cleaner sky but speckle in shadow.
-  Finals: `nfor+mblur` with 96 samples (planned, not yet run). `Tools/flicker.py` measures it.
+  Finals: `mblur` with 96 samples. `nfor+mblur` at 96 still speckles in shadow and cloud (tested). `Tools/flicker.py` measures it.
 - Depth is verified: K2's summit reads 11,878 m against 11,904 m expected. It holds terrain, not cloud.
 - `Tools/preview_view.py` draws any camera from the height data in about 25 s, without Unreal.
 

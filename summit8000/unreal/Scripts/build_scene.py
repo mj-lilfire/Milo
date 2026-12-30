@@ -138,8 +138,8 @@ float edgeShift = clamp(0.25*(0.90*brk + 0.22*gully - 0.20*rib - 0.72*cliff
            + ledge - 0.14*sunny - 0.30*strip), -0.085, 0.085);
 // ILLUSTRATIVE, not data: ribs and gullies finer than the 8 m terrain and the 10 m satellite pixel.
 // Sharp-crested ribs run down the fall line at three widths, bent so they wander and join like real drainage.
-float steepR = smoothstep(0.84, 0.64, slope);                        // from about 33 to 50 degrees
-#define S8K_RDG(u,v,k) (1.0 - abs(2.0*S8K::vnoise(float3((u) + 0.9*S8K::vnoise(float3((u)*0.45,(v)*0.9,(k)+9.0)), (v), (k))) - 1.0))
+float steepR = smoothstep(0.84, 0.64, slope) * lerp(0.35, 1.0, smoothstep(0.38, 0.58, S8K::fbm(pm/430.0, 3)));   // in places strong, in places faint:                        // from about 33 to 50 degrees
+#define S8K_RDG(u,v,k) (1.0 - abs(2.0*S8K::vnoise(float3((u) + 1.7*S8K::vnoise(float3((u)*0.40,(v)*1.3,(k)+9.0)) + 0.5*S8K::vnoise(float3((u)*1.1,(v)*3.1,(k)+17.0)), (v), (k))) - 1.0))
 #define S8K_RIBH(q,w) (aw.x*S8K_RDG((q).y/(w), (q).z/((w)*5.0), 1.0) + aw.y*S8K_RDG((q).x/(w), (q).z/((w)*5.0), 2.0))
 #define S8K_RIBS(q) (9.0*S8K_RIBH(q,58.0) + 4.0*S8K_RIBH(q,23.0) + 1.6*S8K_RIBH(q,9.0))
 float ribH = S8K_RIBS(pm);                                           // metres of relief, 0 to about 14
@@ -194,12 +194,12 @@ float rough = lerp(lerp(0.90, 0.75, nFine), lerp(lerp(0.70, 0.42, slab), 0.28, i
 float3 sg;
 {
   float e = 2.0;
-  #define S8K_HS(q) ((1.0-abs(2.0*S8K::fbm(float3((q).x/70.0,(q).y/9.0,(q).z/70.0),3)-1.0)) + 1.6*steepW*(aw.x*S8K::fbm(float3((q).y/22.0,(q).z/260.0,3.0),3) + aw.y*S8K::fbm(float3((q).x/22.0,(q).z/260.0,4.0),3)))
+  #define S8K_HS(q) ((1.0-abs(2.0*S8K::fbm(float3((q).x/70.0,(q).y/9.0,(q).z/70.0),3)-1.0)) + 0.8*steepW*(aw.x*S8K::fbm(float3((q).y/22.0,(q).z/90.0,3.0),3) + aw.y*S8K::fbm(float3((q).x/22.0,(q).z/90.0,4.0),3)))
   float h0 = S8K_HS(pm);
   sg = float3(S8K_HS(pm+float3(e,0,0))-h0, S8K_HS(pm+float3(0,e,0))-h0, S8K_HS(pm+float3(0,0,e))-h0) / e;
   sg -= dot(sg,N)*N;
 }
-N = normalize(N - steepR * lerp(0.85, 0.55, snow) * ribG);                 // illustrative rib relief, lighting only
+N = normalize(N - steepR * lerp(0.85, 0.42, snow) * ribG);                 // illustrative rib relief, lighting only
 WorldN = normalize(N - snow * 1.0 * sg);
 float3 Nsnow = WorldN;
 #if S8K_MEGASCANS

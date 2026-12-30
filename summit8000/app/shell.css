@@ -347,3 +347,13 @@ html[data-embed="overlay"]:not([data-immersive="true"]) .view > *:not(.v3d) { bo
   .nodata { border: 1px dashed CanvasText; }
   .strip__line, .immersive .tv-wp__text, .immersive .tv__hud { background: Canvas; border: 1px solid CanvasText; }
 }
+
+/* Seven tabs: the peak and route names keep their full width, and the tab bar moves over instead. */
+html[data-layout="desk"] .topbar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
+@media (max-width: 1340px) {
+  html[data-layout="desk"] .topbar__tabs .glass-tab { padding: 0 8px; }
+}
+/* Narrower still: the brand is its globe alone. Its name is still read out. */
+@media (max-width: 1190px) {
+  html[data-layout="desk"] .topbar__brand { font-size: 0; gap: 0; }
+}

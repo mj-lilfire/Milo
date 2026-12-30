@@ -1,0 +1,57 @@
+{
+ "peak": "k2",
+ "anchors": [
+  {
+   "name": "end of the mapped line, near Camp 1",
+   "at": "line_end"
+  },
+  {
+   "name": "Camp 3, top of the Black Pyramid",
+   "lat": 35.872406,
+   "lon": 76.5316412,
+   "kind": "trace",
+   "trace": "k2-abruzzi",
+   "sure": "good",
+   "basis": "The crest trace passes 12 m from the mapped Camp 2 and 17 m from the mapped Camp 3 without having used either",
+   "sources": [
+    "unreal/Tools/ridges/k2-abruzzi.json (crest trace on the 8 m terrain; used no camp position)",
+    "OpenStreetMap nodes for Camp 2 and Camp 3 (camp-positions/baltoro.json)",
+    "data/routes/k2-abruzzi.json"
+   ]
+  },
+  {
+   "name": "the Shoulder",
+   "lat": 35.878709,
+   "lon": 76.524561,
+   "alt": [
+    7600,
+    7900
+   ],
+   "kind": "trace",
+   "trace": "k2-abruzzi",
+   "sure": "weak",
+   "basis": "Described as a snow shoulder at 7,600 to 7,900 m. The crest flattens to 12 to 25 degrees between 7,700 and 7,840 m, and nowhere else",
+   "sources": [
+    "unreal/Tools/ridges/k2-abruzzi.json (crest trace on the 8 m terrain; used no camp position)",
+    "data/routes/k2-abruzzi.json",
+    "verified/k2.md"
+   ]
+  },
+  {
+   "name": "summit",
+   "at": "summit",
+   "kind": "trace",
+   "trace": "k2-abruzzi",
+   "sure": "weak",
+   "basis": "Above the Shoulder the ground steepens to about 47 degrees near 8,200 m, the described height of the Bottleneck. The line to one side of the hanging ice is not resolved by the terrain",
+   "sources": [
+    "unreal/Tools/ridges/k2-abruzzi.json (crest trace on the 8 m terrain; used no camp position)",
+    "https://en.wikipedia.org/wiki/Bottleneck_(K2)",
+    "data/routes/k2-abruzzi.json"
+   ]
+  }
+ ],
+ "left_out": [
+  "The listed positions of Camp 4 and the Bottleneck have no source and are not used"
+ ]
+}

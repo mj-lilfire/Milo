@@ -1,0 +1,39 @@
+{
+ "peak": "lhotse",
+ "anchors": [
+  {
+   "name": "end of the mapped line, Camp 3",
+   "at": "line_end"
+  },
+  {
+   "name": "foot of the couloir, high camp height",
+   "lat": 27.963325,
+   "lon": 86.926588,
+   "alt": [
+    7800,
+    7900
+   ],
+   "kind": "face",
+   "sure": "fair",
+   "basis": "Described as crossing the Yellow Band, then right and straight up the face to a high camp at 7,850 m below the couloir. Placed where the hollow leading to the summit crosses that height",
+   "sources": [
+    "verified/lhotse.md (Alan Arnette; ExplorersWeb; Wikipedia)",
+    "data/routes/lhotse-west-face.json"
+   ]
+  },
+  {
+   "name": "summit",
+   "at": "summit",
+   "kind": "gully",
+   "sure": "fair",
+   "basis": "The hollow running straight to the summit, 37 to 41 degrees on our ground; described as a couloir of 45 to 50 degrees",
+   "sources": [
+    "verified/lhotse.md",
+    "route-history/lhotse.md"
+   ]
+  }
+ ],
+ "left_out": [
+  "The listed position of Camp 4 has no source and is not used"
+ ]
+}

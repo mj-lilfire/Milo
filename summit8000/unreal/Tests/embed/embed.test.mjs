@@ -38,6 +38,8 @@ test('handshake, state both ways, scene data, pick and camera', async () => {
     bridge.send('route', { routeId: 'r', polyline: [[0, 0, 8849]], waypoints: [] });
     await t.settle();
     assert.equal(bridge.hasViewer(), true);
+    const can = bridge.peers().find((p) => p.role === 'viewer').capabilities;
+    for (const c of ['glassBlur', 'hazardClass', 'hazardNotes']) assert.ok(can.includes(c), c);
     assert.equal(t.host.log.values.peakId, '"everest"');
     assert.deepEqual(t.host.log.scenes, ['route']);
     store.set({ peakId: 'k2' });
@@ -157,5 +159,57 @@ test('level names, and Lhotse placed in the Everest level with the web projectio
     assert.equal(names['nanga-parbat'], 'NangaParbat');
     assert.equal(names['gasherbrum-ii'], 'GasherbrumIi');
     assert.equal(names['annapurna-i'], 'AnnapurnaI');
+  } finally { t.stop(); }
+});
+
+// The page's own code makes the messages where it can, so a change of format there shows here.
+test('hazard areas: what is said when there is nothing, or not everything, to see', async () => {
+  const t = setup(1);
+  try {
+    const ask = async (payload, { wanted = 1, heard = 1, waited = 1, laid = 1, off = 0 } = {}) => {
+      const [line] = await t.host.command(`H ${wanted} ${heard} ${waited} ${laid} ${off} ${JSON.stringify(payload)}`);
+      const [say, error, classes] = line.slice(2).split('|');
+      return { say, error, classes };
+    };
+    const good = { cellSizeKm: 0.03, cells: [[0, 0, 8000, 1, 'avalanche'], [0.03, 0, 8000, 0.6, 'runout']] };
+    const empty = { cellSizeKm: 0.03, cells: [] };
+
+    assert.deepEqual(await ask(good), { say: 'nothing', error: '', classes: 'classes' });
+    assert.equal((await ask(good, { wanted: 0 })).say, 'nothing');          // from the Hazards tab
+    assert.equal((await ask(good, { laid: 0 })).say, 'drawing');
+    assert.equal((await ask({ cellSizeKm: 0.03, cells: [[0, 0, 8000, 1]] })).classes, '');
+
+    // The page's status.
+    assert.equal((await ask({ ...empty, status: 'ready' })).say, 'none');
+    assert.equal((await ask({ ...empty, status: 'working' }, { waited: 90 })).say, 'waiting');
+    assert.deepEqual(await ask({ ...empty, status: 'failed', reason: 'no terrain' }), { say: 'failed', error: '', classes: '' });
+    assert.equal((await ask({ ...empty, status: 'failed' }, { wanted: 0 })).say, 'failed'); // from the Hazards tab
+    // An answer from before the layer was switched on does not count; no status gets 20 seconds.
+    assert.equal((await ask({ ...empty, status: 'ready' }, { heard: 0 })).say, 'waiting');
+    assert.equal((await ask(empty)).say, 'waiting');
+    assert.equal((await ask(empty, { waited: 21 })).say, 'failed');
+
+    // Switched off: the page sends an empty set with status "working". Nothing is said, ever.
+    const off = { ...empty, status: 'working', reason: 'the Hazards layer is switched off' };
+    for (const waited of [0, 90]) for (const heard of [0, 1]) assert.deepEqual(await ask(off, { wanted: 0, heard, waited }), { say: 'nothing', error: '', classes: '' });
+
+    // Refused or partly read: said on screen, and the page is told in words it recognises.
+    const { createHazardRefusals } = await import('../../../app/embed.js');
+    const refused = [
+      [{ cellSizeKm: 0.03 }, 'failed'], [{ cells: good.cells }, 'failed'], [{ cellSizeKm: 5, cells: good.cells }, 'failed'],
+      [{ cellSizeKm: 0.03, cells: [['a', 0, 0, 1], 7, [0]] }, 'failed'],
+      [{ cellSizeKm: 0.03, cells: [...good.cells, ['a', 0, 0, 1]] }, 'partly'],
+    ];
+    for (const [payload, say] of refused) for (const wanted of [0, 1]) {
+      const got = await ask(payload, { wanted });
+      assert.equal(got.say, say, JSON.stringify(payload));
+      let heard = null;
+      const page = createHazardRefusals((text) => { heard = text; });
+      assert.equal(page.error({ code: 'hazard-cells', message: got.error }, 'unreal', 'viewer'), true, got.error);
+      assert.equal(heard, got.error);
+    }
+    assert.match((await ask(good, { off: 1 })).error, /1 of 2 cells have no ground/);
+    assert.equal((await ask(good, { off: 1 })).say, 'partly');
+    assert.equal((await ask(good, { off: 2 })).say, 'failed');
   } finally { t.stop(); }
 });

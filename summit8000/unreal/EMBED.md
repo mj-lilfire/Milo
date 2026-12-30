@@ -1,22 +1,24 @@
 # The combined app: web panels docked in the Unreal window
 
 Status, 30 December 2026. **Both layouts work in Unreal 5.9 on the owner's PC.** Built and run by the PC
-session, latest at commit 28c285b with its sun fix:
+session, latest at 903bfee (host code b053052, with the web page from the same pull):
 
-- Self-test, docked: 8 passes, no failures. The sunlight itself now follows the clock (57.8 degrees asked,
-  57.8 measured). 1349 of 1349 hazard cells and 711 of 711 Everest route points lie on the ground.
-- 153 frames a second on average at 1920 x 1080 (RTX 5090), slowest frame 15 ms; 13 ms with hazard areas
-  showing; 17 to 26 ms while the cloud changes.
-- Overlay: 8 passes, no failures.
+- Self-test: 8 passes and no failures in each layout. Every hazard cell read and on the ground: Everest 1349,
+  K2 350, Lhotse 1320.
+- Areas from the page's Hazards tab are drawn, with both warning lines, while the Live layer is off.
+- 142 frames a second docked and 139 with the floating glass, on average, at 1920 x 1080 (RTX 5090). Slowest
+  frame 21 and 18 ms; 29 ms with hazard areas from the Hazards tab.
+- Everest's summit is clear of feature names from the starting view and sits 28% down.
+- Not seen yet: a refused hazard set, so its message is tested outside Unreal only.
+- The glass blurs the mountain with clean rounded corners. The notes are clear of the panels, camp labels on
+  K2 can be read, and solid and dashed hazard outlines can be told apart at the starting distance.
 - Glass test (d5b0cd6): the page is transparent, tints are within 1 of 255, blur works. Chromium 147.
 - `Fly.bat` is unchanged: it opens with no panels, notes or warnings.
-- The overlay shows mostly solid panels until the web tool sends its glass (section 9).
 - Pictures taken before the PC session's sun fix (4e8c1b6) have the wrong light: it could not turn.
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** hazard areas drawn as outlined zones, shorter notes, labels that keep clear of
-them, the closer starting views, and blur under the web tool's glass panels.
+**Not compiled yet:** labels that keep clear of the page's panels and of the window's edge.
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -56,6 +58,8 @@ The wording is safety text shared with the web tool; change both or neither.
 - Always on screen: "Hazard areas from slope shape only. Not an avalanche forecast." and "Colour: type of
   ground. Outline: how serious, not how likely." Without classes the second is "Redder and solid outline:
   more serious ground, not more likely."
+  Both show whenever the layer is on, even with nothing to draw. The host promises this with `hazardNotes`
+  in `hello`, and the page then leaves out its own copy.
 - After a click on those lines: the method, "Outline: solid most serious, dashed middle, dotted least.",
   the names of the colours when there are classes, and the cell size.
 
@@ -63,6 +67,16 @@ Whenever the layer is on and there is nothing to draw, the screen says "Hazard a
 does not mean there is no hazard." (for the first 20 seconds, that it is waiting for the web tool). If only
 some cells can be drawn it says how many could not. The host's `hello` lists `hazardClass`: it reads the
 fifth entry of a cell.
+
+The host also reads an optional `status` in `hazardCells`: `working`, `ready` or `failed`, with an optional
+short `reason`. `ready` with no cells shows "No ground here meets the slope limits. This does not mean there
+is no hazard." Without `status`, an empty set counts as a failure after 20 seconds. With the layer off, an
+empty set says nothing.
+
+When a set is refused, partly unreadable or partly without ground here, the host says so on screen and sends
+an `error` with the code `hazard-cells` and a message that names `hazardCells`, once per set.
+
+Named features such as Hillary Step are marked only from within 4 km, so that they do not crowd the summit.
 
 Not in this version: any packaged build.
 
@@ -157,8 +171,8 @@ instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-g
 ## 5. What was checked, and where
 
 - `node --test summit8000/unreal/Tests/embed/embed.test.mjs` compiles the real
-  `S8KEmbedProtocol.cpp` and `S8KEmbedMath.h` with stand-in Unreal types and runs them against the
-  web tool's real `bridge.js`. Six tests passed on Linux on 30 December 2026: handshake, state both
+  `S8KEmbedProtocol.cpp`, `S8KEmbedMath.h` and `S8KEmbedHazards.h` with stand-in Unreal types and runs them against the
+  web tool's real `bridge.js`. Seven tests passed on Linux on 30 December 2026: handshake, state both
   ways, two panels, page reload, bad messages, sun angles (largest error 0.2 degrees over a year at
   Everest and K2) and Lhotse's position. It needs Node and g++.
 - The same host code was run by hand against the whole web app in headless Chromium, top and right
