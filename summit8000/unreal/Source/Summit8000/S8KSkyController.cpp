@@ -58,6 +58,13 @@ void AS8KSkyController::UseAppSky()
 		CloudBaseKm = FMath::Min(SeaBaseKm, (float)SummitKm.Z - 4.6f);
 		CloudDepthKm = 1.2f;
 	}
+	else if (SummitKm.Z > 8.7)
+	{
+		// Everest: a broken cloud sea filling the valleys, its tops mostly below 5.9 km so that the upper route stays clear.
+		CloudAmount = 0.9f;
+		CloudBaseKm = 4.3f;
+		CloudDepthKm = 1.6f;
+	}
 	// Tools/check_app_sky.py reads this line.
 	UE_LOG(LogTemp, Display, TEXT("App sky: material %s, amount %.3f, base %.2f km, depth %.2f km, haze %.2f"),
 		Plain ? *Plain->GetName() : TEXT("MISSING"), CloudAmount, CloudBaseKm, CloudDepthKm, Haze);
