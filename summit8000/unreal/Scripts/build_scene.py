@@ -136,19 +136,25 @@ float ledge = smoothstep(0.76, 0.92, slope) * 0.22;                  // under ab
 // cannot put snow where the scene shows none or strip a snowfield the scene shows.
 float edgeShift = clamp(0.25*(0.90*brk + 0.22*gully - 0.20*rib - 0.72*cliff
            + ledge - 0.14*sunny - 0.30*strip), -0.085, 0.085);
+// The satellite edge is 10 to 20 m data and rounds off close to: break it up at 15 to 80 m with warped noise. Illustrative;
+// together with the terms above it can move the edge by about 40 m at most.
+float3 wq = pm + 80.0*(float3(S8K::fbm(pm/95.0,3), S8K::fbm(pm/95.0+17.3,3), S8K::fbm(pm/95.0+41.9,3)) - 0.44);
+float jag = S8K::fbm(float3(wq.x/52.0, wq.y/52.0, wq.z/95.0), 5) - 0.48;
+edgeShift = clamp(edgeShift + smoothstep(0.97, 0.80, slope) * clamp(0.95*jag, -0.14, 0.14), -0.17, 0.17);
 // ILLUSTRATIVE, not data: ribs and gullies finer than the 8 m terrain and the 10 m satellite pixel.
 // Sharp-crested ribs run down the fall line at three widths, bent so they wander and join like real drainage.
-float steepR = smoothstep(0.84, 0.64, slope) * lerp(0.35, 1.0, smoothstep(0.38, 0.58, S8K::fbm(pm/430.0, 3)));   // in places strong, in places faint:                        // from about 33 to 50 degrees
+float steepR = smoothstep(0.84, 0.64, slope) * lerp(0.55, 1.0, smoothstep(0.38, 0.58, S8K::fbm(pm/430.0, 3)));   // in places strong, in places faint:                        // from about 33 to 50 degrees
 #define S8K_RDG(u,v,k) (1.0 - abs(2.0*S8K::vnoise(float3((u) + 1.7*S8K::vnoise(float3((u)*0.40,(v)*1.3,(k)+9.0)) + 0.5*S8K::vnoise(float3((u)*1.1,(v)*3.1,(k)+17.0)), (v), (k))) - 1.0))
 #define S8K_RIBH(q,w) (aw.x*S8K_RDG((q).y/(w), (q).z/((w)*5.0), 1.0) + aw.y*S8K_RDG((q).x/(w), (q).z/((w)*5.0), 2.0))
 #define S8K_RIBS(q) (9.0*S8K_RIBH(q,58.0) + 4.0*S8K_RIBH(q,23.0) + 1.6*S8K_RIBH(q,9.0))
-float ribH = S8K_RIBS(pm);                                           // metres of relief, 0 to about 14
+float3 rq = lerp(pm, wq, 0.6);                                       // bent ribs, so none runs dead straight
+float ribH = S8K_RIBS(rq);                                           // metres of relief, 0 to about 14
 float ribN = ribH / 14.6;
 float3 ribG = float3(0,0,0);
 if (steepR > 0.01)
 {
   float e = 1.5;
-  ribG = float3(S8K_RIBS(pm+float3(e,0,0))-ribH, S8K_RIBS(pm+float3(0,e,0))-ribH, S8K_RIBS(pm+float3(0,0,e))-ribH) / e;
+  ribG = float3(S8K_RIBS(rq+float3(e,0,0))-ribH, S8K_RIBS(rq+float3(0,e,0))-ribH, S8K_RIBS(rq+float3(0,0,e))-ribH) / e;
   ribG -= dot(ribG,N)*N;
 }
 float edge = 0.5 + (snowSD - 0.5) + edgeShift;
