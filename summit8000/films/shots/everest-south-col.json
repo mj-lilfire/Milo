@@ -40,7 +40,8 @@
    "base": 5200,
    "top": 8400,
    "amount": 0.72,
-   "density": 1
+   "density": 1,
+   "top_9x16": 9200
   },
   {
    "name": "left shoulder",
