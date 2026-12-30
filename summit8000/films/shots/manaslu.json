@@ -1,0 +1,113 @@
+{
+ "id": "manaslu",
+ "peak": "manaslu",
+ "route": "manaslu-ne-face",
+ "summit": [
+  28.550648,
+  84.55924
+ ],
+ "summit_m": 8037,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "Layered valley mist below 4,500 m and one long thin band across the lower face, clear of the route by 10 s.",
+ "light": "Early morning, low warm sun from the east on the whole northeast face.",
+ "sun_stands_for": "2025-09-25T07:20 local time",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 100.88,
+   "height": 17.36
+  },
+  {
+   "t": 24,
+   "azimuth": 100.88,
+   "height": 17.36
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 70,
+   "km": 16.2,
+   "alt": 6700,
+   "hfov": {
+    "16x9": 27,
+    "9x16": 16
+   },
+   "summit_at": {
+    "16x9": [
+     0.4869,
+     0.37
+    ],
+    "9x16": [
+     0.4791,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 68.5,
+   "km": 16.0,
+   "alt": 6800,
+   "hfov": {
+    "16x9": 27,
+    "9x16": 16
+   },
+   "summit_at": {
+    "16x9": [
+     0.4869,
+     0.37
+    ],
+    "9x16": [
+     0.4791,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 17,
+   "bearing": 55,
+   "km": 15.8,
+   "alt": 8600,
+   "hfov": {
+    "16x9": 40,
+    "9x16": 22.5
+   },
+   "summit_at": {
+    "16x9": [
+     0.36,
+     0.17
+    ],
+    "9x16": [
+     0.27,
+     0.345
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 52.5,
+   "km": 15.6,
+   "alt": 8700,
+   "hfov": {
+    "16x9": 39,
+    "9x16": 22.5
+   },
+   "summit_at": {
+    "16x9": [
+     0.36,
+     0.17
+    ],
+    "9x16": [
+     0.27,
+     0.345
+    ]
+   }
+  }
+ ]
+}

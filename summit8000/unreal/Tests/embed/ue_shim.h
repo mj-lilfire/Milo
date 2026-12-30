@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-using int32 = int32_t; using int64 = int64_t; using TCHAR = char16_t;
+using uint8 = uint8_t; using int32 = int32_t; using int64 = int64_t; using TCHAR = char16_t;
 #define TEXT(x) u##x
 #define UE_DOUBLE_PI 3.141592653589793238462643383279502884
 enum { INDEX_NONE = -1 };
@@ -42,6 +42,12 @@ struct FString {
 	bool operator==(const FString& O) const { return Fold() == O.Fold(); }
 	bool operator<(const FString& O) const { return Fold() < O.Fold(); }
 	FString operator+(const FString& O) const { return FString(S + O.S); }
+	// Whole numbers only (%d), which is all the tested code needs.
+	template <class... A> static FString Printf(const TCHAR* Format, A... Values) {
+		std::u16string F(Format), R; std::vector<long long> L{ (long long)Values... }; size_t N = 0;
+		for (size_t I = 0; I < F.size(); ++I) {
+			if (F[I] == u'%' && I + 1 < F.size() && F[I + 1] == u'd') { for (char C : std::to_string(L.at(N++))) R += (char16_t)C; ++I; } else R += F[I]; }
+		return FString(R); }
 };
 struct FVector { double X, Y, Z; FVector(double A, double B, double C) : X(A), Y(B), Z(C) {} };
 struct FVector2D { double X, Y; FVector2D(double A, double B) : X(A), Y(B) {} };
@@ -52,6 +58,7 @@ template <class T> struct TArray : std::vector<T> {
 	using std::vector<T>::vector;
 	int32 Num() const { return (int32)this->size(); }
 	void Add(const T& V) { this->push_back(V); }
+	void Reserve(int32 N) { this->reserve(N); }
 };
 template <class K, class V> struct TPair { K Key; V Value; };
 template <class K, class V> struct TMap {
@@ -92,6 +99,7 @@ struct FMath {
 	static double Asin(double V) { return std::asin(V); } static double Atan2(double A, double B) { return std::atan2(A, B); }
 	static double Fmod(double A, double B) { return std::fmod(A, B); } static double Abs(double V) { return std::fabs(V); }
 	static double DegreesToRadians(double V) { return V * UE_DOUBLE_PI / 180.0; } static double RadiansToDegrees(double V) { return V * 180.0 / UE_DOUBLE_PI; }
+	static int32 FloorToInt32(double V) { return (int32)std::floor(V); }
 	static int32 RoundToInt32(double V) { return (int32)std::floor(V + 0.5); }
 };
 

@@ -1,0 +1,355 @@
+{
+ "k2-clear": {
+  "peak": "k2",
+  "route": "k2-abruzzi",
+  "title": "K2",
+  "label": "K2",
+  "approx": true,
+  "tone": "day",
+  "when": "2025-07-20T07:40",
+  "still": 17,
+  "camps": [
+   "c1",
+   "c2"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "light": "Clear, crisp morning. Hard side light from the right, deep blue sky.",
+  "cloud": "None on the mountain. A few low scraps in far valleys only, below 5,000 m.",
+  "note": [
+   "The open map ends near Camp 1. Above Camp 3: least certain. Not for navigation.",
+   "Above Camp 3: least certain.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 210,
+    "km": 14.6,
+    "alt": 7900,
+    "fov": [
+     27,
+     15.5
+    ]
+   },
+   {
+    "t": 6.8,
+    "b": 207.5,
+    "km": 14.6,
+    "alt": 8000,
+    "fov": [
+     27,
+     15.5
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 196,
+    "km": 15.9,
+    "alt": 9150,
+    "fov": [
+     39,
+     19.4
+    ],
+    "at": [
+     [
+      0.4,
+      0.12
+     ],
+     [
+      0.31,
+      0.39
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 191.5,
+    "km": 15.9,
+    "alt": 9250,
+    "fov": [
+     38.5,
+     19.4
+    ],
+    "at": [
+     [
+      0.4,
+      0.12
+     ],
+     [
+      0.31,
+      0.39
+     ]
+    ]
+   }
+  ]
+ },
+ "manaslu": {
+  "peak": "manaslu",
+  "route": "manaslu-ne-face",
+  "title": "MANASLU",
+  "label": "Manaslu",
+  "approx": false,
+  "tone": "day",
+  "when": "2025-09-25T07:20",
+  "still": 17,
+  "camps": [
+   "c1",
+   "c3",
+   "c4"
+  ],
+  "draw": [
+   10.9,
+   5.4
+  ],
+  "light": "Early morning, low warm sun from the east on the whole northeast face.",
+  "cloud": "Layered valley mist below 4,500 m and one long thin band across the lower face, clear of the route by 10 s.",
+  "note": [
+   "Route: OpenStreetMap contributors. Approximate. Not for navigation.",
+   "Approximate route.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 70,
+    "km": 16.2,
+    "alt": 6700,
+    "fov": [
+     27,
+     16
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 68.5,
+    "km": 16.0,
+    "alt": 6800,
+    "fov": [
+     27,
+     16
+    ]
+   },
+   {
+    "t": 17,
+    "b": 55,
+    "km": 15.8,
+    "alt": 8600,
+    "fov": [
+     40,
+     22.5
+    ],
+    "at": [
+     [
+      0.36,
+      0.17
+     ],
+     [
+      0.27,
+      0.345
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 52.5,
+    "km": 15.6,
+    "alt": 8700,
+    "fov": [
+     39,
+     22.5
+    ],
+    "at": [
+     [
+      0.36,
+      0.17
+     ],
+     [
+      0.27,
+      0.345
+     ]
+    ]
+   }
+  ]
+ },
+ "broad-peak": {
+  "peak": "broad-peak",
+  "route": "broad-peak-west-face",
+  "title": "BROAD PEAK",
+  "label": "Broad Peak",
+  "approx": true,
+  "tone": "sunset",
+  "when": "2025-07-28T17:10",
+  "still": 17,
+  "camps": [
+   "c2",
+   "c3"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "summit_at": [
+   35.8108,
+   76.5683
+  ],
+  "rock": 7,
+  "light": "Late afternoon, warm low sun from the west straight onto the face. Long shadows on the Godwin-Austen Glacier.",
+  "cloud": "Broken fair-weather cumulus behind the mountain, tops about 7,000 m, none in front of the face.",
+  "note": [
+   "Open map ends below the summit ridge; the last part is least certain. Height is the published one. Not for navigation.",
+   "Summit ridge: least certain.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 208,
+    "km": 16.3,
+    "alt": 7500,
+    "fov": [
+     25,
+     16
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 209.5,
+    "km": 16.2,
+    "alt": 7600,
+    "fov": [
+     25,
+     16
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 224,
+    "km": 16.4,
+    "alt": 8900,
+    "fov": [
+     37,
+     20
+    ],
+    "at": [
+     [
+      0.66,
+      0.15
+     ],
+     [
+      0.68,
+      0.38
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 226,
+    "km": 16.4,
+    "alt": 9000,
+    "fov": [
+     36.5,
+     19.8
+    ],
+    "at": [
+     [
+      0.66,
+      0.15
+     ],
+     [
+      0.68,
+      0.38
+     ]
+    ]
+   }
+  ],
+  "least_lead": -0.03,
+  "why_lead": "Every higher-looking top in frame is part of Broad Peak itself"
+ },
+ "lhotse": {
+  "peak": "lhotse",
+  "route": "lhotse-west-face",
+  "title": "LHOTSE",
+  "label": "Lhotse",
+  "approx": true,
+  "tone": "sunset",
+  "when": "2025-05-18T16:40",
+  "still": 17,
+  "camps": [
+   "c2",
+   "c3"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Late afternoon in May. Gold on the upper face, the Western Cwm already in blue shade.",
+  "cloud": "Thin high streaks well above the summits and a little mist low in the Khumbu valley.",
+  "note": [
+   "The open map ends at Camp 3. Above it the line is approximate. Not for navigation.",
+   "Open map ends at Camp 3.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 277,
+    "km": 16.4,
+    "alt": 8250,
+    "fov": [
+     14,
+     8.2
+    ]
+   },
+   {
+    "t": 7,
+    "b": 278.5,
+    "km": 16.3,
+    "alt": 8300,
+    "fov": [
+     14,
+     8.2
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 285.5,
+    "km": 16.2,
+    "alt": 9000,
+    "fov": [
+     36,
+     20
+    ],
+    "at": [
+     [
+      0.56,
+      0.15
+     ],
+     [
+      0.6,
+      0.4
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 286.5,
+    "km": 16.1,
+    "alt": 9100,
+    "fov": [
+     35.5,
+     19.8
+    ],
+    "at": [
+     [
+      0.56,
+      0.15
+     ],
+     [
+      0.6,
+      0.4
+     ]
+    ]
+   }
+  ]
+ }
+}

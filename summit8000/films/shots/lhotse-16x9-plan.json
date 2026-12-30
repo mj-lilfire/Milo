@@ -1,0 +1,54 @@
+{
+ "peak": "lhotse",
+ "title": {
+  "text": "LHOTSE",
+  "start": 1.0,
+  "end": 7.5,
+  "reveal": 2.5,
+  "width": 0.40800000000000003,
+  "foot": 0.408,
+  "light": "sunset"
+ },
+ "summit_label": {
+  "text": "Lhotse",
+  "start": 16.299999999999997,
+  "end": 24.4
+ },
+ "route": {
+  "id": "lhotse-west-face",
+  "start": 10.7,
+  "draw_seconds": 5.6,
+  "end": 20.9,
+  "camps": [
+   "c2",
+   "c3"
+  ],
+  "approximate": true
+ },
+ "captions": [
+  {
+   "kind": "height",
+   "text": "8,516 METRES",
+   "start": 2.6,
+   "end": 7.0,
+   "x": 0.734,
+   "y": 0.408,
+   "align": "left"
+  },
+  {
+   "kind": "note",
+   "start": 10.7,
+   "end": 20.7,
+   "text": "The open map ends at Camp 3. Above it the line is approximate. Not for navigation.",
+   "y": 0.9288,
+   "size": 22,
+   "x": 0.6304
+  },
+  {
+   "kind": "credit",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "start": 20.95,
+   "end": 24.6
+  }
+ ]
+}

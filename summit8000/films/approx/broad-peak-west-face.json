@@ -1,0 +1,194 @@
+{
+ "WARNING": "APPROXIMATE. For films only. Not surveyed, not mapped, not for navigation. Do not copy to data/routes or the app.",
+ "route": "broad-peak-west-face",
+ "peak": "broad-peak",
+ "summit_at": [
+  35.8108,
+  76.5683
+ ],
+ "left_out": [
+  "The higher-looking top 0.9 km north of the main summit in our ground data is the Central summit"
+ ],
+ "sections": [
+  {
+   "to": "Rocky Summit",
+   "basis": "Mapped OpenStreetMap point for the Rocky Summit; the col below it is described at 7,600 to 7,900 m and the ground is within that range",
+   "sources": [
+    "unreal/Tools/ridges/broad-peak-upper.json (crest trace on the 8 m terrain)",
+    "OpenStreetMap node (camp-positions/baltoro.json)",
+    "verified/broad-peak.md"
+   ],
+   "sure": "fair",
+   "points": [
+    [
+     35.817172,
+     76.565124
+    ],
+    [
+     35.817166,
+     76.565135
+    ],
+    [
+     35.816999,
+     76.565399
+    ],
+    [
+     35.816905,
+     76.565637
+    ],
+    [
+     35.816979,
+     76.565684
+    ]
+   ]
+  },
+  {
+   "to": "main summit",
+   "basis": "Along the summit ridge to the verified main summit position. Our ground is smoothed fill here and about 130 m too low, and sources place the summits up to 330 m apart",
+   "sources": [
+    "unreal/Tools/ridges/broad-peak-upper.json (crest trace on the 8 m terrain)",
+    "data/peaks.json (coordsVerified)",
+    "data/routes/broad-peak-west-face.json"
+   ],
+   "sure": "weak",
+   "points": [
+    [
+     35.816979,
+     76.565684
+    ],
+    [
+     35.816905,
+     76.565637
+    ],
+    [
+     35.816736,
+     76.565742
+    ],
+    [
+     35.816523,
+     76.56575
+    ],
+    [
+     35.816308,
+     76.56575
+    ],
+    [
+     35.816093,
+     76.56575
+    ],
+    [
+     35.815879,
+     76.56575
+    ],
+    [
+     35.815664,
+     76.56575
+    ],
+    [
+     35.81545,
+     76.56575
+    ],
+    [
+     35.815235,
+     76.565751
+    ],
+    [
+     35.81502,
+     76.565768
+    ],
+    [
+     35.814806,
+     76.565821
+    ],
+    [
+     35.814591,
+     76.565838
+    ],
+    [
+     35.814377,
+     76.565838
+    ],
+    [
+     35.814162,
+     76.565838
+    ],
+    [
+     35.813947,
+     76.565838
+    ],
+    [
+     35.813733,
+     76.565838
+    ],
+    [
+     35.813518,
+     76.565838
+    ],
+    [
+     35.813304,
+     76.565838
+    ],
+    [
+     35.813089,
+     76.565838
+    ],
+    [
+     35.812874,
+     76.565838
+    ],
+    [
+     35.81266,
+     76.56584
+    ],
+    [
+     35.812445,
+     76.565898
+    ],
+    [
+     35.812231,
+     76.566104
+    ],
+    [
+     35.812016,
+     76.566366
+    ],
+    [
+     35.811801,
+     76.56663
+    ],
+    [
+     35.811587,
+     76.566893
+    ],
+    [
+     35.811374,
+     76.567157
+    ],
+    [
+     35.811206,
+     76.567421
+    ],
+    [
+     35.811152,
+     76.567685
+    ],
+    [
+     35.811065,
+     76.567948
+    ],
+    [
+     35.810871,
+     76.568212
+    ],
+    [
+     35.8108,
+     76.5683
+    ],
+    [
+     35.8108,
+     76.5683
+    ]
+   ]
+  }
+ ]
+}
