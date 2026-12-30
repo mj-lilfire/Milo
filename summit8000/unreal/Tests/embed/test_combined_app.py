@@ -105,7 +105,7 @@ class CombinedApp(unittest.TestCase):
                 f.write("import sys,urllib.request as u\nurl=[a for a in sys.argv if a.startswith('-S8KWebUrl=')][0].split('=',1)[1]\n"
                         "o=u.build_opener(u.ProxyHandler({}))\nopen(%r,'wb').write(' '.join(sys.argv[1:]).encode()+b'\\n'+o.open(url+'index.html').read())\n" % seen)
             command, before = app.viewer_command, app.PORTS
-            app.viewer_command = lambda args, url: [sys.executable, viewer] + command(args, url)[1:]
+            app.viewer_command = lambda *given: [sys.executable, viewer] + command(*given)[1:]
             app.PORTS = ports
             try:
                 with plain_server(old, ports[0]):
@@ -121,7 +121,7 @@ class CombinedApp(unittest.TestCase):
                 app.viewer_command, app.PORTS = command, before
             with open(seen, "rb") as f:
                 line, page = f.read().split(b"\n", 1)
-            for part in (b" K2 ", b"-S8KEmbed ", b"-S8KPanels=overlay", b"-S8KEmbedSelfTest"):
+            for part in (b" K2 ", b"-S8KEmbed ", b"-S8KPanels=overlay", b"-S8KEmbedSelfTest", b"-S8KOtherPort"):
                 self.assertIn(part, line)
             self.assertNotIn(b"old copy", page)
 
@@ -130,6 +130,7 @@ class CombinedApp(unittest.TestCase):
         self.assertIn("Everest", app.viewer_command([], "u"))
         self.assertIn("-S8KGlassTest", app.viewer_command(["Everest", "glasstest"], "u"))
         self.assertNotIn("-S8KEmbedSelfTest", app.viewer_command(["K2", "overlay"], "u"))
+        self.assertNotIn("-S8KOtherPort", app.viewer_command([], "u"))
 
 
 if __name__ == "__main__":

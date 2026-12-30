@@ -196,7 +196,8 @@ instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-g
   ways, two panels, page reload, bad messages, sun angles (largest error 0.2 degrees over a year at
   Everest and K2) and Lhotse's position. It needs Node and g++.
 - `python -m unittest summit8000/unreal/Tests/embed/test_combined_app.py`: five tests of the launcher, passed on
-  Linux with a stand-in for the viewer. Not yet run on Windows.
+  Linux and on the owner's PC. There, with 13 old servers on port 8000, it took 8001, left nothing behind after
+  closing, and two at once took two ports. That was with a stand-in for the viewer.
 - The same host code was run by hand against the whole web app in headless Chromium, top and right
   panels. A host already on K2 pulled the panels to K2; choosing Everest delivered the route, five
   markers, camera and sun; a pick appeared in the top bar.

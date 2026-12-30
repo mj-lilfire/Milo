@@ -250,6 +250,8 @@ private:
 
 	double GlassShotAt = 0.0;
 
+	/** -S8KOtherPort: the launcher could not have its usual port. Said once, when the first level is up. */
+	bool bSayOtherPort = false;
 	FString Notice;
 	double NoticeUntil = 0.0;
 

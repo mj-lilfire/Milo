@@ -134,12 +134,14 @@ def check(url):
             raise RuntimeError("the web server does not give this folder's page")
 
 
-def viewer_command(args, url):
+def viewer_command(args, url, other_port=False):
     level = args[0] if args else "Everest"
     panels = args[1] if len(args) > 1 else "right+top"
     command = [os.environ.get("S8K_EDITOR", EDITOR), os.path.join(HERE, "Summit8000.uproject"), level,
                "-game", "-windowed", "-ResX=1920", "-ResY=1080", "-ExecCmds=DisableAllScreenMessages",
                "-S8KEmbed", "-S8KPanels=" + panels, "-S8KWebUrl=" + url, "-log"]
+    if other_port:
+        command.append("-S8KOtherPort")      # the app then says that saved plans are not shown
     if panels == "glasstest":
         command.append("-S8KGlassTest")
     if len(args) > 2 and args[2] == "selftest":
@@ -160,7 +162,7 @@ def main(args):
             print("Plans and settings saved in the app belong to the port they were saved on,")
             print("so ones saved on port %d are not shown this time. They are not lost." % PORTS[0])
         print("Keep this window open. It closes by itself when you close the app.", flush=True)
-        return subprocess.call(viewer_command(args, url))
+        return subprocess.call(viewer_command(args, url, port != PORTS[0]))
     finally:
         server.shutdown()
         server.server_close()
