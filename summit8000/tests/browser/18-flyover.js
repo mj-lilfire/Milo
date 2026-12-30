@@ -127,7 +127,7 @@ run('flyover', async (browser) => {
     // Hazard areas on: refused without their words, and made with them.
     const hz = await page.evaluate(async () => {
       const C = await import(new URL('./app/capture.js', location.href).href), st = window.__summit.store.get(), tv = document.querySelector('.tv').terrainView, pl = window.__summit && tv.placement;
-      const say = (drawn) => C.captionWords({ peak: st.peak, route: st.route, terrain: st.terrain, placement: pl, drawn });
+      const say = (drawn) => C.captionWords({ peak: st.peak, route: st.route, terrain: st.terrain, placement: pl, drawn: { light: tv.drawn().light, ...drawn } });
       const plain = say({});
       tv.setHazardCells([{ xKm: 0, yKm: -1, sizeKm: 0.5, kind: 'avalanche', level: 1 }]); tv.setLayers({ hazards: true });
       const shown = tv.drawn();

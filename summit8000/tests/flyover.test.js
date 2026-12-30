@@ -10,6 +10,7 @@ import { projectToFrame } from '../app/camera.js';
 import * as F from '../app/flyover-path.js';
 import * as S from '../app/share.js';
 import * as C from '../app/capture.js';
+import { poorLight } from '../app/views/view3d-logic.js';
 import { DEFAULT_LAYERS } from '../app/store.js';
 
 const root = new URL('../', import.meta.url);
@@ -29,6 +30,9 @@ const all = peaks.flatMap((peak) => peak.routes.map((id) => { const route = read
 const of = (id) => all.find((r) => r.id === id);
 const MAPPED = ['everest-south-col', 'everest-north-col', 'lhotse-west-face', 'manaslu-ne-face', 'k2-abruzzi', 'broad-peak-west-face', 'annapurna-north-face', 'gasherbrum-i-japanese-couloir', 'gasherbrum-ii-sw-ridge'];
 const DEG = Math.PI / 180;
+const LIGHT = 'Light drawn for 05:49 PKT, 20 May';
+const captionWords = (o) => C.captionWords({ ...o, drawn: { light: LIGHT, ...o.drawn } });
+const drawFrame = (c, o) => C.drawFrame(c, { ...o, drawn: { light: LIGHT, ...o.drawn } });
 
 test('only routes with a mapped line can be followed, and each piece is its own flight', () => {
   assert.deepEqual(all.filter((r) => F.followParts(r.placement).length).map((r) => r.id).sort(), [...MAPPED].sort());
@@ -226,14 +230,14 @@ test('whether a file can be saved is told from where the page stands', () => {
 
 test('a picture says what it is, and credits its data word for word', () => {
   for (const { peak, route, terrain, placement, id } of all) {
-    const w = C.captionWords({ peak, route, terrain, placement });
+    const w = captionWords({ peak, route, terrain, placement });
     assert.deepEqual([w.notes[0], w.notes[1], w.notes.at(-1)], ['Drawn from elevation data, not a photograph', 'Snow drawn from slope, not observed', 'Not for navigation'], id);
     for (const c of terrain.credits) assert.ok(w.credits.includes(c.text), `${id}: ${c.label}`);
     assert.match(w.credits, terrain.sourceKind === 'glo30' ? /Copernicus GLO-30/ : /NASA High Mountain Asia/);
     assert.equal(w.credits.includes('Route line mapped in OpenStreetMap, \u00a9 OpenStreetMap contributors.'), Boolean(placement.mapped), id);
     assert.match(w.credits, /Positions approximate, not surveyed: \d/);
-    assert.doesNotThrow(() => C.assertSaid(w, { route: true }, placement));
-    const bare = C.captionWords({ peak, route, terrain, placement, withRoute: false });
+    assert.doesNotThrow(() => C.assertSaid(w, { light: LIGHT, route: true }, placement));
+    const bare = captionWords({ peak, route, terrain, placement, withRoute: false });
     assert.ok(!/OpenStreetMap|Positions/.test(bare.credits) && bare.route === null, 'no line, no camps: nothing of theirs to credit');
   }
 });
@@ -261,16 +265,39 @@ test('all 15 routes: a picture with the route says how far the mapped line goes,
     const m = placement.mapped, top = placement.waypoints.at(-1), end = m?.points.at(-1), text = notes[id].join(' ');
     assert.equal(/Upper route not shown/.test(text), Boolean(m) && Math.hypot(end.x - top.x, end.y - top.y) > 0.15, id);
     assert.equal(/has a gap/.test(text), (m?.pieces.length ?? 0) > 1, id);
-    const draw = (words, drawn = {}) => C.drawFrame(null, { shot: { draw() { throw new Error('drawn'); } }, cap: { u: 1 }, words, drawn, placement, w: 9, h: 9, scene: {} });
-    const words = C.captionWords({ peak, route, terrain, placement });
+    const draw = (words, drawn = {}) => drawFrame(null, { shot: { draw() { throw new Error('drawn'); } }, cap: { u: 1 }, words, drawn, placement, w: 9, h: 9, scene: {} });
+    const words = captionWords({ peak, route, terrain, placement });
     assert.throws(() => draw(words), /^Error: drawn/, id);
     for (const n of notes[id]) assert.throws(() => draw({ ...words, notes: words.notes.filter((t) => t !== n) }), /would not say/, `${id}: ${n}`);
     // A dashed line, if one is ever drawn, is said to be one.
     assert.throws(() => draw(words, { dashed: true }), /would not say .Dashed: approximate, not mapped\./, id);
-    assert.throws(() => draw(C.captionWords({ peak, route, terrain, placement, drawn: { dashed: true } }), { dashed: true }), /^Error: drawn/);
-    assert.deepEqual(C.captionWords({ peak, route, terrain, placement, withRoute: false }).notes, ['Drawn from elevation data, not a photograph', 'Snow drawn from slope, not observed', 'Not for navigation'], 'no route drawn, nothing to say of it');
+    assert.throws(() => draw(captionWords({ peak, route, terrain, placement, drawn: { dashed: true } }), { dashed: true }), /^Error: drawn/);
+    assert.deepEqual(captionWords({ peak, route, terrain, placement, withRoute: false }).notes, ['Drawn from elevation data, not a photograph', 'Snow drawn from slope, not observed', LIGHT, 'Not for navigation'], 'no route drawn, nothing to say of it');
   }
-  assert.throws(() => C.requiredNotes({ route: true }, null), /not drawn in a picture without the words/);
+  assert.throws(() => C.requiredNotes({ light: LIGHT, route: true }, null), /not drawn in a picture without the words/);
+});
+
+test('the light a picture is drawn in is always said, and no picture is made without it', () => {
+  const r = of('k2-abruzzi'), words = captionWords(r);
+  assert.ok(words.notes.includes(LIGHT));
+  assert.throws(() => C.captionWords(r), /without saying what light/);
+  const draw = (w, drawn) => C.drawFrame(null, { shot: { draw() { throw new Error('drawn'); } }, cap: { u: 1 }, words: w, drawn, placement: r.placement, w: 9, h: 9, scene: {} });
+  assert.throws(() => draw(words, {}), /without saying what light/);
+  assert.throws(() => draw({ ...words, notes: words.notes.filter((n) => n !== LIGHT) }, { light: LIGHT }), /would not say .Light drawn/);
+  assert.throws(() => draw(words, { light: 'Light drawn for 12:00 PKT, 20 May' }), /would not say/, 'words written for another light do not do');
+  assert.throws(() => draw(words, { light: LIGHT }), /^Error: drawn/);
+});
+
+test('poor light is said from the sun figure alone', () => {
+  const say = (elevationDeg, minutes, noonMin = 720) => poorLight({ elevationDeg, minutes, noonMin });
+  assert.equal(say(-4, 300), 'Before sunrise at 05:00: the picture will be flat and grey.');
+  assert.equal(say(-20, 0), 'Before sunrise at 00:00: the picture will be flat and grey.');
+  assert.equal(say(-0.1, 1150), 'After sunset at 19:10: the picture will be flat and grey.');
+  assert.equal(say(0.4, 300), 'The sun is only just above the horizon at 05:00: the picture will be dim and flat.');
+  assert.equal(say(1.2, 300), 'The sun is only 1\u00b0 above the horizon at 05:00: the picture will be dim and flat.');
+  for (const e of [3, 8, 60]) assert.equal(say(e, 340), null);
+  assert.equal(poorLight({ elevationDeg: -5 }), 'The sun is below the horizon: the picture will be flat and grey.');
+  assert.equal(poorLight({ elevationDeg: undefined, minutes: 300 }), null);
 });
 
 test('a gap between two camps is named by them', () => {
@@ -284,7 +311,7 @@ test('a gap between two camps is named by them', () => {
 
 test('sample data, a chosen cloud look and hazard areas bring their own words, or no picture is made', () => {
   const { peak, route, terrain, placement } = of('k2-abruzzi');
-  const make = (drawn) => C.captionWords({ peak, route, terrain, placement, drawn });
+  const make = (drawn) => captionWords({ peak, route, terrain, placement, drawn });
   assert.ok(make({ sample: true }).notes.includes('SAMPLE DATA'));
   const low = 'Terrain model is low at the summit: 8,032 m, listed 8,163 m';
   assert.ok(make({ warnings: [low] }).notes.includes(low), 'what the view keeps on screen about its own model goes along');
@@ -294,9 +321,9 @@ test('sample data, a chosen cloud look and hazard areas bring their own words, o
   for (const t of ['Hazard areas from slope shape only. Not an avalanche forecast.', 'Colour: type of ground. Outline: how serious, not how likely.', line]) assert.ok(hz.includes(t), t);
   // drawFrame is the only way to a picture or a video frame: it refuses before it draws.
   let drew = 0;
-  const frame = (words, drawn, pl = placement) => C.drawFrame(null, { shot: { draw() { drew += 1; throw new Error('drawn'); } }, cap: { u: 1 }, words, drawn, placement: pl, w: 10, h: 10, scene: {} });
+  const frame = (words, drawn, pl = placement) => drawFrame(null, { shot: { draw() { drew += 1; throw new Error('drawn'); } }, cap: { u: 1 }, words, drawn, placement: pl, w: 10, h: 10, scene: {} });
   for (const drawn of [{ hazards: true }, { sample: true }, { look: true }, { warnings: [low] }]) assert.throws(() => frame(make({}), drawn), /would not say/);
-  for (const t of hz.slice(2, 5)) assert.throws(() => frame({ ...make({ hazards: true }), notes: hz.filter((n) => n !== t) }, { hazards: true }), /would not say/);
+  for (const t of hz.slice(3, 6)) assert.throws(() => frame({ ...make({ hazards: true }), notes: hz.filter((n) => n !== t) }, { hazards: true }), /would not say/);
   assert.throws(() => frame(make({ hazards: true }), { hazards: true }, null), /not drawn in a picture without the words/);
   assert.throws(() => frame({ ...make({}), credits: '' }, {}), /credits/);
   assert.equal(drew, 0);
@@ -308,7 +335,7 @@ test('a size at which the words could not be read is not offered', () => {
   // A stand-in for the canvas: letters 0.55 of the type size wide.
   const ctx = { font: '', measureText(t) { return { width: t.length * parseFloat(this.font.match(/([\d.]+)px/)[1]) * 0.55 }; } };
   const { peak, route, terrain, placement } = of('k2-abruzzi');
-  const plain = C.captionWords({ peak, route, terrain, placement }), full = C.captionWords({ peak, route, terrain, placement, drawn: { hazards: true, sample: true, look: true } });
+  const plain = captionWords({ peak, route, terrain, placement }), full = captionWords({ peak, route, terrain, placement, drawn: { hazards: true, sample: true, look: true } });
   for (const shape of C.SHAPES) for (const kind of ['picture', 'video']) for (const words of [plain, full]) {
     const sizes = C.sizesFor(ctx, shape, kind, words);
     for (const [w, h] of sizes) {

@@ -648,7 +648,7 @@ run('plan view', async (browser) => {
       note: document.querySelector('#view .pl-play__embedded')?.innerText ?? '',
       bare: [document.documentElement, document.body, document.getElementById('view'), document.querySelector('#view .plan')].every((e) => /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)),
     }));
-    check('overlay layout: the Plan, History and Replay tabs are shown', info.tabs === 'live hazards weather peaks view3d plan history references replay', info.tabs);
+    check('overlay layout: the Plan, History and Replay tabs are shown, and the globe is one of the views', info.tabs === 'live hazards weather peaks view3d plan history references replay', info.tabs);
     check('overlay layout: the host\u2019s picture shows behind the panels, the page draws no terrain and says planned positions are not sent',
       info.holes === 1 && info.canvases === 0 && info.bare && /planned positions are not sent to the host/.test(info.note), JSON.stringify(info).slice(0, 200));
     await p.getByRole('button', { name: 'Play on terrain' }).click();

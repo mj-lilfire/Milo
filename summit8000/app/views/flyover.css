@@ -2,12 +2,14 @@
 
 /* ---------- the bar ---------- */
 
-.fly-dock { position: absolute; z-index: 5; left: calc(var(--edge) + var(--left-w) + 12px); right: calc(var(--edge) + var(--right-w) + 12px); bottom: max(46px, calc(var(--strip-h, 0px) + 2px)); display: flex; justify-content: center; pointer-events: none; }
+.fly-dock { position: absolute; z-index: 5; left: calc(var(--edge) + var(--left-w) + 12px); right: calc(var(--edge) + var(--right-w) + 12px); bottom: max(46px, calc(var(--strip-h, 0px) + 2px)); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.fly-track { display: flex; align-items: center; gap: 14px; padding: 5px 6px 5px 14px; pointer-events: auto; max-width: 100%; }
+.fly-track .glass-label-safety { margin: 0; padding: 0; white-space: normal; }
 .fly-dock[hidden] { display: none; }
 .fly { pointer-events: auto; max-width: 100%; }
 .fly__well { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
 .fly__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.fly [hidden], .fly-share [hidden], .fly-chips[hidden] { display: none; }
+.fly [hidden], .fly-track[hidden], .fly-share [hidden], .fly-chips[hidden] { display: none; }
 .fly__mode .glass-tab { padding: 0 14px; }
 .fly__play, .fly__share { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
 .fly__play { padding: 0 18px 0 14px; min-width: 96px; }
@@ -65,13 +67,17 @@ html[data-embed="overlay"] .fly-dock { bottom: calc(var(--host-notes) + 8px); }
 .fly-share > *, .fly-share__pane > * { flex: none; }
 .fly-share__pane { display: flex; flex-direction: column; gap: 10px; }
 .fly-share__pane > .glass-button-primary, .fly-share__pane > .glass-button { align-self: flex-start; }
+/* The one action stays in view at the foot of the panel while what is above it scrolls. */
+.fly-share__go { position: sticky; bottom: -14px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 14px; margin: -4px 0 -10px; background: var(--glass-solid); }
 .fly-share .glass-button-primary:disabled { background: none; color: var(--text-2); border: 1px dashed var(--control-line); box-shadow: none; cursor: not-allowed; }
 .fly-share .glass-tab:disabled { color: var(--text-2); cursor: not-allowed; }
 .fly-share__route { font-size: 13px; }
 .fly-share__route[aria-pressed="true"]::before { content: "\2713"; }
 .fly-share__choices { display: flex; flex-direction: column; gap: 8px; }
 .fly-share__blocked { padding: 8px 10px; border-left: 3px solid var(--accent); font-size: 13px; line-height: 1.45; color: var(--text-1); }
+.fly-share .fl-h { margin-top: 2px; }
 .fly-share__link { width: 100%; height: 44px; padding: 0 12px; font-family: var(--font-mono); font-size: 13px; color: var(--text-1); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--control-line); border-radius: var(--r-small); }
+.fly-share__gpx { width: 100%; padding: 10px 12px; font-family: var(--font-mono); font-size: 12px; line-height: 1.4; color: var(--text-1); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--control-line); border-radius: var(--r-small); resize: vertical; }
 .fly-share__out { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .fly-share__img { display: block; max-width: 100%; max-height: 420px; margin: 0 auto; border-radius: 6px; -webkit-touch-callout: default; }
 .fly-share__bar { width: 100%; height: 8px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.2); }
@@ -79,8 +85,10 @@ html[data-embed="overlay"] .fly-dock { bottom: calc(var(--host-notes) + 8px); }
 .fly-share__bar::-webkit-progress-value { background: var(--text-1); }
 .fly-share__bar::-moz-progress-bar { background: var(--text-1); }
 html[data-layout="side"] .fly-share { top: 84px; right: 12px; max-height: calc(100% - 96px); }
-html[data-layout="phone"] .fly-share { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); top: auto; bottom: calc(80px + var(--safe-b)); width: auto; max-height: min(62vh, 520px); }
+html[data-layout="phone"] .fly-share { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); top: auto; bottom: calc(80px + var(--safe-b)); width: auto; max-height: min(66vh, 560px); }
 html[data-layout="phone"] .fly-share__img { max-height: 46vh; }
+
+.fly-share__light { flex: 1 0 100%; }
 
 /* While recording: the video itself, as it will be saved, in place of the map. */
 .fly-rec { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: var(--top) calc(var(--edge) + var(--right-w) + 12px) 56px var(--edge); background: #05070A; }
