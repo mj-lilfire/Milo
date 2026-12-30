@@ -273,8 +273,9 @@ not be opened. See `EMBED.md`, section 10.
 
 ## 6. Coordinates
 
-Local kilometres, `x` = east, `y` = north, origin at the peak summit as listed in `data/peaks.json`
-(the `lat0`/`lon0` of that peak's terrain and heightmap JSON; never a terrain high point). Altitude in metres above sea
+Local kilometres, `x` = east, `y` = north. The origin is `lat`/`lon` in `data/peaks.json` (the `lat0`/`lon0` of
+that peak's terrain and heightmap JSON). It is only the origin of the ground and never moves. **It is not the
+summit**, which can be hundreds of metres away: use the `route` message's waypoint of kind `summit`, never (0, 0). Altitude in metres above sea
 level (the DEM's vertical datum), carried separately. Positions are `[xKm, yKm]` plus `altM`.
 
 Unreal converts to its own units and axes: at the default 1 unit = 1 cm, 1 km = 100,000 units and
