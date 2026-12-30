@@ -188,6 +188,12 @@ private:
 	/** Every cell says which class it is, so colour can mean type of ground. */
 	bool bHazardClasses = false;
 	int32 HazardsLaid = 0;
+	/** Cells the last message held, and how many of them could not be read or have no ground here. */
+	int32 HazardsSent = 0;
+	int32 HazardsLost = 0;
+	/** When the last hazard message came, and since when one has been wanted. 0 when neither. */
+	double HazardMessageAt = 0.0;
+	double HazardsWantedAt = 0.0;
 	int32 HazardSightCursor = 0;
 	TArray<TWeakObjectPtr<ALandscapeProxy>> Landscapes;
 	/** Meshes a terrain trace passes through. */
@@ -320,6 +326,9 @@ private:
 	void SmoothHazardEdges();
 	void ReadHazards(const TSharedPtr<FJsonObject>& Payload);
 	void UpdateHazards();
+	bool AreHazardsWanted() const;
+	/** What to say when hazard areas are switched on and not all of them can be seen; empty when all is well. */
+	FString GetHazardProblem() const;
 	bool LandscapeHeight(double X, double Y, double& OutZ) const;
 	bool FindGround(double X, double Y, double& OutZ) const;
 	void DrapeAll();

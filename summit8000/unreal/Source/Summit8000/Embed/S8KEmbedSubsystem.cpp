@@ -735,6 +735,8 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 		}
 	}
 	HazardsLaid = 0;
+	HazardsLost = HazardsSent - Hazards.Num();
+	HazardsWantedAt = 0.0;
 	SettleTicks = 5;
 	bPoseSent = false;
 }
@@ -883,6 +885,9 @@ void US8KEmbedSubsystem::ClearScene()
 	bSampleMarkers = false;
 	Hazards.Reset();
 	HazardsLaid = 0;
+	HazardsSent = 0;
+	HazardsLost = 0;
+	HazardsWantedAt = 0.0;   // a new peak: the web tool gets its time again
 }
 
 void US8KEmbedSubsystem::AddLine(const TArray<TSharedPtr<FJsonValue>>& Points, bool bSchematic)
@@ -1170,6 +1175,11 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 			Out.Add(HazardNote);
 			Out.Add(HazardKey);
 		}
+	}
+	const FString HazardProblem = GetHazardProblem();
+	if (!HazardProblem.IsEmpty())
+	{
+		Out.Add(HazardProblem);
 	}
 	FString Credit = CreditLine;
 	if (const FString* Date = SnowDates.Find(CurrentLevel))
@@ -1476,6 +1486,9 @@ void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
 	double CellKm = 0.0;
 	Hazards.Reset();
 	HazardsLaid = 0;
+	HazardsSent = 1;   // until it has been read this counts as something sent and lost
+	HazardsLost = 1;
+	HazardMessageAt = FPlatformTime::Seconds();
 	HazardBasis = ReadText(Payload, TEXT("basis"));
 	if (!ReadNumber(Payload, TEXT("cellSizeKm"), CellKm) || CellKm <= 0.0 || CellKm > 1.0 || !Payload->HasTypedField<EJson::Array>(TEXT("cells")))
 	{
@@ -1484,6 +1497,8 @@ void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
 	HazardCellKm = CellKm;
 	bHazardClasses = true;   // until a cell without one is found
 	const TArray<TSharedPtr<FJsonValue>>& Cells = Payload->GetArrayField(TEXT("cells"));
+	HazardsSent = Cells.Num();
+	HazardsLost = HazardsSent;
 	if (Cells.Num() > 30000)
 	{
 		UE_LOG(LogS8KEmbed, Warning, TEXT("%d hazard cells ignored; the limit is 30000"), Cells.Num());
@@ -1521,6 +1536,7 @@ void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
 		}
 	}
 	bHazardClasses = bHazardClasses && Hazards.Num() > 0;
+	HazardsLost = HazardsSent - Hazards.Num();
 	// Which sides of each cell are the edge of an area: ground of one class and one band.
 	auto KeyOf = [](int32 X, int32 Y) -> int64 { return (int64)X * 1000000 + Y; };
 	TMap<int64, int32> Bands;
@@ -1613,10 +1629,54 @@ void US8KEmbedSubsystem::SmoothHazardEdges()
 	}
 }
 
+bool US8KEmbedSubsystem::AreHazardsWanted() const
+{
+	const TSharedPtr<FJsonValue> Value = Protocol.GetState(TEXT("layers"));
+	return Value.IsValid() && Value->Type == EJson::Object && S8KEmbedPrivate::IsTrue(Value->AsObject(), TEXT("hazards"));
+}
+
+FString US8KEmbedSubsystem::GetHazardProblem() const
+{
+	// Ground without colour must never be taken for ground without hazard. So whenever the layer is
+	// on and there is nothing, or not everything, to see, the screen says so.
+	if (!AreHazardsWanted())
+	{
+		return FString();
+	}
+	if (Hazards.Num() == 0)
+	{
+		// The web tool needs a few seconds to work them out after the layer is switched on.
+		const bool bAnswered = HazardMessageAt > HazardsWantedAt && HazardsSent > 0;
+		const bool bEarly = HazardsWantedAt == 0.0 || FPlatformTime::Seconds() - HazardsWantedAt < 20.0;
+		return !bAnswered && bEarly
+			? FString(TEXT("Hazard areas are not shown yet: waiting for the web tool."))
+			: FString(TEXT("Hazard areas could not be shown. This does not mean there is no hazard."));
+	}
+	if (HazardsLaid < Hazards.Num())
+	{
+		return TEXT("Hazard areas are still being drawn.");
+	}
+	if (HazardsLost >= HazardsSent)
+	{
+		return TEXT("Hazard areas could not be shown. This does not mean there is no hazard.");
+	}
+	return HazardsLost > 0
+		? FString::Printf(TEXT("%d of %d hazard cells could not be shown. This does not mean there is no hazard there."), HazardsLost, HazardsSent)
+		: FString();
+}
+
 void US8KEmbedSubsystem::UpdateHazards()
 {
 	APlayerController* Player = GetPlayer();
 	UWorld* World = LastWorld.Get();
+	if (!AreHazardsWanted())
+	{
+		HazardsWantedAt = 0.0;
+	}
+	else if (HazardsWantedAt == 0.0)
+	{
+		HazardsWantedAt = FPlatformTime::Seconds();
+	}
 	if (Hazards.Num() == 0 || !Player || !World)
 	{
 		return;
@@ -1633,6 +1693,7 @@ void US8KEmbedSubsystem::UpdateHazards()
 			Cell.bOnGround = LandscapeHeight(Cell.Corner[c].X, Cell.Corner[c].Y, Z) && Cell.bOnGround;
 			Cell.Corner[c].Z = Z + 300.0;
 		}
+		HazardsLost += Cell.bOnGround ? 0 : 1;
 	}
 
 	FVector Eye;
