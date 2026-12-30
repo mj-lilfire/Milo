@@ -23,7 +23,7 @@ def check(cam, plan, every=.5):
     return bad
 
 def place(cam, plan):
-    """Move each note to the spot nearest the bottom centre that stays clear of the route and labels the whole time it is up"""
+    """Move each note to the spot as low as possible that stays clear of the route and labels the whole time it is up"""
     v = o.Overlay(dict(cam, width=cam["width"] // 4, height=cam["height"] // 4), plan); x0, y0, x1, y1 = o.safe_box(v.W, v.H)
     for k in plan["captions"]:
         if k["kind"] != "note": continue
@@ -35,7 +35,7 @@ def place(cam, plan):
         for X in np.linspace(x0, x1 - w, 25):
             for Y in np.linspace(y0, y1 - h, 40):
                 if ((pts[:, 0] > X - 5) & (pts[:, 0] < X + w + 5) & (pts[:, 1] > Y - 5) & (pts[:, 1] < Y + h + 5)).any() or any(X - 3 < q[2] and q[0] < X + w + 3 and Y - 3 < q[3] and q[1] < Y + h + 3 for q in boxes): continue
-                d = (y1 - h - Y) / v.H + .7 * abs(X + w / 2 - v.W / 2) / v.W
+                d = (y1 - h - Y) / v.H + .12 * abs(X + w / 2 - v.W / 2) / v.W
                 if best is None or d < best[0]: best = (d, X, Y)
         if best is None: print("no clear place for:", k["text"]); continue
         k.update(x=round((best[1] + w / 2) / v.W, 4), y=round((best[2] + up) / v.H, 4))

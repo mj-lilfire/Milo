@@ -13,7 +13,7 @@
   "id": "k2-abruzzi",
   "start": 15,
   "end": 25.2,
-  "draw_seconds": 6,
+  "draw_seconds": 5.5,
   "camps": [
    "c1"
   ]
@@ -30,11 +30,12 @@
   },
   {
    "kind": "note",
-   "start": 19.5,
+   "start": 20.2,
    "end": 25.0,
    "text": "The open map ends near Camp 1, so the line does too.\nLine: OpenStreetMap contributors. Position estimated. Not for navigation.",
-   "y": 0.8079,
-   "x": 0.3884
+   "y": 0.8967,
+   "size": 24,
+   "x": 0.3098
   },
   {
    "kind": "credit",

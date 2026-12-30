@@ -89,6 +89,11 @@ def test_everest_is_named_to_the_end():
         for t in (19.2, 21.5, 23.9):
             v.frame(int(t * 24)); n = [q[0] for q in v.drawn]; assert n.count("summit") == 1 and len(n) <= 3, (sh, t, n)
 
+def test_whole_route_stays_up():
+    import glob, json
+    for f in glob.glob("shots/*first*-plan.json"):
+        r = json.load(open(f, encoding="utf-8"))["route"]; full = r["end"] - .5 - r["start"] - r["draw_seconds"]; assert full >= 4, (f, full)
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):

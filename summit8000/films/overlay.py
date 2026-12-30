@@ -326,7 +326,7 @@ class Overlay:
     def _caption(self, im, k, a, S):
         """kinds: height (number + unit), note (one honest line), credit (small, several lines)"""
         d = ImageDraw.Draw(im); x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; mid = self.W * S / 2; A = int(255 * a); u = self.u * S
-        kind = k.get("kind", "note"); size = ({"height": 32, "note": 36, "credit": 25} if self.H > self.W else {"height": 28, "note": 28, "credit": 22})[kind] * u; lines = k["text"].split("\n")
+        kind = k.get("kind", "note"); size = ({"height": 32, "note": 36, "credit": 25} if self.H > self.W else {"height": 28, "note": 28, "credit": 22})[kind]; size = k.get("size", size) * u; lines = k["text"].split("\n")
         y = k["y"] * self.H * S if isinstance(k.get("y"), (int, float)) else self.quiet[id(k)] * self.H * S if id(k) in getattr(self, "quiet", {}) else y1 - size * .4 - (len(lines) - 1) * size * 1.4
         f = font(size, 700 if kind == "height" else 500, 125 if kind == "height" else 100); tr = .10 if kind == "height" else .02
         while max(sum(d.textlength(c, font=f) for c in l) + tr * f.size * len(l) for l in lines) > x1 - x0: f = font(f.size - 1, 500, 100)

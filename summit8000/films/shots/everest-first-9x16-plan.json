@@ -11,9 +11,9 @@
  },
  "route": {
   "id": "everest-south-col",
-  "start": 11,
-  "end": 20.7,
-  "draw_seconds": 7.5
+  "start": 12.5,
+  "end": 20.9,
+  "draw_seconds": 3.85
  },
  "captions": [
   {
@@ -25,14 +25,16 @@
   },
   {
    "kind": "note",
-   "start": 11.5,
-   "end": 20.4,
+   "start": 12.6,
+   "end": 20.7,
    "text": "Approximate route.\nNot for navigation.",
-   "y": 0.605
+   "y": 0.6216,
+   "size": 28,
+   "x": 0.4572
   },
   {
    "kind": "credit",
-   "start": 20.8,
+   "start": 20.95,
    "end": 24,
    "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors.\n3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
    "y": 0.51
@@ -40,7 +42,7 @@
  ],
  "summit_label": {
   "text": "Everest",
-  "start": 18.4,
+  "start": 16.2,
   "end": 24.4
  }
 }
