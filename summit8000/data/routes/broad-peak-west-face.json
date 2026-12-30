@@ -185,7 +185,7 @@
     },
     {
       "id": "summit",
-      "name": "Main Summit (true summit)",
+      "name": "Main Summit",
       "kind": "summit",
       "lat": 35.8108,
       "lon": 76.5683,
@@ -463,6 +463,26 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Single untagged OSM highway=path, 10 nodes, 4.6 km, from 208 m NE of the Broad Peak Base Camp node up the west face to terrain 7717 m beside the OSM fore-peak node. Purpose is not tagged; treated as the normal-route line because of its end points. Very coarse.",
+    "made": {
+      "words": "The line is a path on OpenStreetMap, very coarse, with 10 points in 4.6 km; it has no name or purpose there, so calling it this route is our reading of where it runs. How it was drawn is not stated.",
+      "short": "Coarse unnamed path, taken to be this route.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 9,
+          "kind": "path",
+          "flying": "An unnamed path of only 10 points, very coarse; taken to be this route.",
+          "ways": [
+            {
+              "osmId": "way/1557249695",
+              "tags": {
+                "highway": "path"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "points": [
       [35.805906, 76.5184738],
       [35.8079169, 76.5206673],

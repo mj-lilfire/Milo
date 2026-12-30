@@ -117,7 +117,7 @@
       "altM": {
         "min": 7162,
         "max": 7470,
-        "typical": 7200
+        "typical": 7162
       },
       "positionVerified": true,
       "positionCaveat": "Mapped as an Everest South Col camp; the two routes share it.",
@@ -399,6 +399,7 @@
     "cwm-heat: extreme reflected heat in the Western Cwm by mid-day; most parties leave Camp 1 at 6 am or earlier (not encoded as a hazard because the hazard list has no heat type)",
     "couloir-length: sources disagree on the couloir (a 700 m drop from the summit, a 500 ft narrow gully); the earlier \"about 600 m\" was not found on any page read",
     "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "camp-heights-2026-12-30: Camp 3 typical changed from 7,200 m, which no page read gives, to 7,162 m (https://www.alanarnette.com/everest/everestsouthroutes.php). The range 7,162-7,470 m is unchanged.",
     "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/335376854). Everything was read on 30 December 2026. OpenStreetMap: node/335376854, 27.9619855, 86.9325045. Wikipedia’s article gives no figure. Wikipedia’s list of highest mountains: 27°57′42″N 86°55′59″E, 65 m from OpenStreetMap’s point. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/lhotse.json) the ground reads 8,443 m at OpenStreetMap’s point; the highest ground within 1 km reads 8,499 m, 126 m from the first. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 84 m from the marker, and say nothing about the summit."
   ],
   "verification": {
@@ -410,7 +411,6 @@
       "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] Coordinates of Camp 1, Camp 2, Camp 3 and Lhotse Camp 4",
       "Base camp coordinates: Wikipedia point is uncited and the camp is a long strip on moving ice",
       "Lhotse Camp 4 upper bound of 8,000 m: source hosts not reachable",
-      "Camp 3 typical altitude 7,200 m: only 7,162 m and 7,470 m were read",
       "Couloir hoursUp 6-8 h from Camp 4 and whether it is one-way: source not reachable",
       "summitDay.typicalStart, hoursRoundTrip and turnaround: no typical guided values found",
       "Couloir bottom and top altitudes and its length",
@@ -422,7 +422,7 @@
     ]
   },
   "routeLine": {
-    "source": "OpenStreetMap route relation 17822898 \"Everest South Col\", truncated at the vertex nearest Camp 3S (node 5058632244)",
+    "source": "OpenStreetMap route relation 17822898 \"Everest South Col\" (v11, 2026-11-08T19:36:47Z), the part the two routes share",
     "osmRelationId": "relation/17822898",
     "osmWayIds": [
       "way/1274622141",
@@ -433,7 +433,81 @@
     ],
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
-    "note": "Only the part shared with Everest (base camp to Camp 3) is mapped. Nothing in OSM maps the Lhotse line above Camp 3 (Lhotse Camp 4, the couloir). 483 points.",
+    "note": "Only the part shared with Everest is mapped. The first 483 points run from base camp to the vertex nearest Camp 3S (node 5058632244); the stretch above it is in shared. Nothing in OSM maps the Lhotse line above that (Lhotse Camp 4, the couloir).",
+    "made": {
+      "words": "The line is on OpenStreetMap, drawn from a heatmap of walkers’ tracks, not surveyed.",
+      "short": "Line from walkers’ tracks, not surveyed.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 504,
+          "kind": "heatmap",
+          "flying": "Drawn from a heatmap of walkers’ tracks, not surveyed.",
+          "ways": [
+            {
+              "osmId": "way/1274622141",
+              "tags": {
+                "highway": "path",
+                "sac_scale": "difficult_alpine_hiking",
+                "source": "strava"
+              }
+            },
+            {
+              "osmId": "way/1380301536",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "gravel"
+              }
+            },
+            {
+              "osmId": "way/1576804925",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "ice"
+              }
+            },
+            {
+              "osmId": "way/1576804926",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "ice"
+              }
+            },
+            {
+              "osmId": "way/518618562",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "ice"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "shared": [
+      {
+        "afterPoint": 482,
+        "joined": true,
+        "from": "everest-south-col",
+        "osmId": "relation/17822898",
+        "source": "OpenStreetMap route relation 17822898 \"Everest South Col\" (v11, 2026-11-08T19:36:47Z)",
+        "words": "Above Camp 3 the line is the Everest South Col line, used here because the two routes share it up to the Yellow Band. It is drawn from a heatmap, not surveyed. No surveyed point is known for where the routes part.",
+        "reason": "Wikipedia (Lhotse): \"The Lhotse standard climbing route follows the same path as Everest's South Col route up to the Yellow Band beyond Camp 3.\" The research notes (verified/lhotse.md, \"Where the Lhotse line leaves the Everest South Col line\") hold two more statements that say the same and one that puts the Yellow Band at about 7,467 m. Two summary articles there say \"at Camp 3\" and \"at Camp 4\" instead and contradict each other; the notes take the Yellow Band as the best supported. The end is a cut 37 m past a mapped vertex and about 20 m before the vertex where the line bends to the South Col; the terrain reads about 7,493 m there.",
+        "checkedOn": "2026-12-30"
+      }
+    ],
     "points": [
       [28.0025843, 86.8552975],
       [28.0025607, 86.8555333],
@@ -917,7 +991,29 @@
       [27.9690926, 86.9177662],
       [27.9690898, 86.9178207],
       [27.9690664, 86.917866],
-      [27.9690012, 86.9179369]
+      [27.9690012, 86.9179369],
+      [27.9689697, 86.9179817],
+      [27.9689544, 86.9180199],
+      [27.9689421, 86.9180905],
+      [27.9689347, 86.9181936],
+      [27.9689371, 86.9182669],
+      [27.9689788, 86.9184097],
+      [27.9689663, 86.9185251],
+      [27.9689523, 86.9185809],
+      [27.9689117, 86.9186648],
+      [27.9688887, 86.9187409],
+      [27.9688179, 86.9188903],
+      [27.9688014, 86.9189268],
+      [27.968796, 86.9189659],
+      [27.9687981, 86.9190298],
+      [27.9684235, 86.9195745],
+      [27.9682651, 86.9203857],
+      [27.9683428, 86.9205982],
+      [27.9681282, 86.9209414],
+      [27.9677397, 86.9217896],
+      [27.9675739, 86.9222134],
+      [27.967427, 86.9231039],
+      [27.96728, 86.92344]
     ]
   }
 }

@@ -46,7 +46,7 @@
       "altM": {
         "min": 4600,
         "max": 5000,
-        "typical": 4900
+        "typical": 5000
       },
       "positionVerified": false,
       "positionStatus": "not-found"
@@ -333,6 +333,7 @@
     "accident-pattern: the 8000ers.com fatalities list (file dated 19 Jun 2023, last entry Feb 2019) has 15 deaths on the Kinshofer route excluding the 2013 base-camp attack: 7 falls, 5 disappearances, 2 in an avalanche at Camp III (1996), 1 altitude illness; 7 of the 15 are marked 'on descent'. Counts are tallied from the rows, the list prints no subtotal. Later deaths on this route: one on 3 July 2023 (altitude illness on descent) and one on 3 July 2025 (fall on a night descent)",
     "totals: 335 ascents and 68 deaths from 1950 to March 2012 (20.3%), read on Wikipedia citing 8000ers.com; 8000ers.com lists 85 deaths from 1895 to 24 Feb 2019, including 31 before the 1953 first ascent and 11 in the 2013 base-camp attack; an undated 8000ers.com routes table (file dated 25 Jun 2023) totals 420 ascents, 352 of them on the main Kinshofer line. Cutoffs differ, so no single current rate is supported; the Himalayan Database does not cover Pakistan",
     "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "camp-heights-2026-12-30: Camp 1 typical 5,000 m (was 4,900, on no page read for this route; now from https://explorersweb.com/nanga-parbat-climbers-positions-on-the-diamir-and-rupal-faces/). The range 4,600-5,000 m is unchanged; its lower end is on no page read.",
     "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/290594790). Everything was read on 30 December 2026. OpenStreetMap: node/290594790, 35.2384621, 74.5895446. Wikipedia’s article: 35°14′15″N 74°35′21″E, 112 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 35°14′14″N 74°35′21″E, 142 m from OpenStreetMap’s point and 31 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/nanga-parbat.json) the ground reads 8,107 m at OpenStreetMap’s point and 7,999 m at Wikipedia’s; the highest ground within 1 km reads 8,116 m, 23 m from the first and 124 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 143 m from the marker, and say nothing about the summit."
   ],
   "verification": {

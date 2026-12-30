@@ -35,7 +35,7 @@ const WORDING = { part: 'Partly confirmed', unread: 'Not confirmed' };
 let seq = 0;
 function creditCard(c) {
   const more = el('div', { class: 'rf-more', id: `rf-more-${++seq}`, hidden: true },
-    line('hs-body', c.usedFor), c.conditions.length > 0 && el('ul', { class: 'hs-points' }, c.conditions.map((t) => el('li', {}, t))), c.status && line('hs-note', c.status),
+    line('hs-body', c.usedFor), c.made?.length > 0 && el('ul', { class: 'hs-points', 'data-made': '' }, c.made.map((q) => el('li', {}, `${q.route}: ${q.words}`))), c.conditions.length > 0 && el('ul', { class: 'hs-points' }, c.conditions.map((t) => el('li', {}, t))), c.status && line('hs-note', c.status),
     c.links.length > 0 && el('ul', { class: 'rf-links' }, c.links.map((u) => { const s = m.data.sources.find((x) => x.url && R.addressText(x.url) === R.addressText(u)); return el('li', {}, outLink(u, 'hs-src__link', s?.label ?? R.addressText(u))); })));
   const b = el('button', { type: 'button', class: 'hs-srcbtn', 'aria-expanded': 'false', 'aria-controls': more.id, 'aria-label': `Use and conditions: ${c.name}` }, 'Use and conditions', icon('down', 14));
   b.addEventListener('click', () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); });

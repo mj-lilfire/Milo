@@ -9,6 +9,7 @@
 import {
   validateRoute, routeUtcOffsetMinutes, sectionForWaypointPair, waypointSourcing, UTC_OFFSET_MINUTES_RANGE, FLAGS as ROUTE_FLAGS,
 } from './routes.js';
+import { NO_HEIGHT, hasHeight, typicalM } from './height.js';
 import {
   FLAGS as PHYS_FLAGS, TIERS as PHYS_TIERS, CONSTANTS as PHYS,
   createAcclimatisationState, step, acclimatisationSummary, checkAscentProfile, amsRiskBand,
@@ -79,6 +80,8 @@ export const FLAGS = Object.freeze({
     'Sunrise and sunset are for the peak position with a flat, sea-level horizon. In the mountains the sun reaches or leaves a given spot earlier or later than this.',
   CAMP_POSITIONS:
     'Camp positions and altitudes are approximate. Listed altitudes are shown as ranges.',
+  NO_HEIGHT_GIVEN:
+    'No height is given for a camp in this plan, and none is assumed. A night there cannot be judged, nor can the gain to the night after it. Modelled acclimatisation, and hours above 5,500 m and 8,000 m counted from the start, are not given from the first move to or night at such a camp onwards.',
   WEATHER_OVER_PUSH:
     'Summit weather is free-air model output at the summit altitude between the push start and the stated end of the interval. Wind chill uses the sea-level index, which overstates heat loss at altitude. Overlap with a candidate window is a statement about two time intervals, nothing more.',
   NO_OFFSET_STATED:
@@ -133,7 +136,7 @@ const hhmmToMin = (s) => { const m = HHMM_RE.exec(s); return Number(m[1]) * 60 +
 const minToHhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 const range = (min, expected, max) => ({ min, expected, max });
 const span3 = (a, b, c) => range(Math.min(a, b, c), b, Math.max(a, b, c));
-const altRange = (w) => ({ min: w.altM.min, typical: w.altM.typical, max: w.altM.max });
+const altRange = (w) => (!hasHeight(w) ? null : { min: w.altM.min, typical: w.altM.typical, max: w.altM.max });
 const SCENARIOS = Object.freeze(['min', 'expected', 'max']);
 const ALT_KEY = Object.freeze({ min: 'min', expected: 'typical', max: 'max' });
 
@@ -328,7 +331,7 @@ function legBetween(route, fromIdx, toIdx, opts) {
   let hours = null;
   let source = null;
   if (raw) { hours = { min: raw.min, max: raw.max }; source = 'route'; }
-  else if (opts.rate) {
+  else if (opts.rate && hasHeight(a) && hasHeight(b)) {
     const dz = Math.abs(b.altM.typical - a.altM.typical);
     hours = { min: dz / opts.rate[direction].max, max: dz / opts.rate[direction].min };
     source = 'assumed-vertical-rate';
@@ -375,7 +378,7 @@ function buildDays(n, route) {
 
 // One chronological list of segments for a scenario. kind: 'move' | 'camp' | 'sleep'.
 function buildTimeline(n, route, days, scenario) {
-  const alt = (i) => route.waypoints[i].altM[ALT_KEY[scenario]];
+  const alt = (i) => route.waypoints[i].altM?.[ALT_KEY[scenario]] ?? null;
   const dayStart = (i) => n.startMs + i * DAY_MS;
   const moveStart = days.map((d) => (n.push && d.index === n.push.summitDay ? n.push.startMs : dayStart(d.index)));
   const segs = [];
@@ -416,8 +419,10 @@ const SPLIT_ALTS = [PHYS.EXPOSURE_ONSET_M, PHYS.HB_ONSET_M, PHYS.DETERIORATION_M
 
 // Advances a physiology state across part of a segment. A move is cut where it crosses the altitudes
 // the physiology counters switch at, so hours above 5,500 m and 8,000 m are exact for a linear climb.
+// null in, or a segment with no height at an end: the state is not known from there on.
 function advance(state, seg, tA, tB) {
   if (tB <= tA) return state;
+  if (state === null || seg.a0 === null || seg.a1 === null) return null;
   if (seg.kind !== 'move' || seg.a0 === seg.a1) return step(state, { altM: seg.a0, hours: (tB - tA) / HOUR_MS, sleeping: seg.kind === 'sleep' });
   const at = (t) => seg.a0 + (seg.a1 - seg.a0) * (t - seg.t0) / (seg.t1 - seg.t0);
   const zA = at(tA);
@@ -451,9 +456,18 @@ function statesAt(segs, initial, boundaries) {
   return out;
 }
 
+// Hours above z counted inside one stretch of time, for a day whose own heights are all given although an earlier
+// one has none. The counters of the model itself, started afresh.
+function hoursWithin(segs, tA, tB, field) {
+  let s = createAcclimatisationState({});
+  for (const seg of segs) if (seg.t1 > tA && seg.t0 < tB) s = advance(s, seg, Math.max(tA, seg.t0), Math.min(tB, seg.t1));
+  return s === null ? null : s[field];
+}
+
 function initialState(member, firstNightAltM) {
   const days = CONVENTIONS.PRIOR_ACCLIMATISATION_DAYS[member.priorAcclimatisation];
   const s = createAcclimatisationState({ residenceAltM: member.residenceAltM });
+  if (days > 0 && firstNightAltM === null) return null;
   return days > 0 ? step(s, { altM: firstNightAltM, hours: days * 24 }) : s;
 }
 
@@ -801,10 +815,17 @@ export function simulatePlan(plan, ctx = {}) {
     return lightCache.get(i);
   };
 
-  const nightAlts = days.map((d) => route.waypoints[d.sleepIdx].altM.typical);
+  const nightAlts = days.map((d) => typicalM(route.waypoints[d.sleepIdx]));
+  // What cannot be judged for want of a height, night by night. since: the first day from which the running figures are unknown.
+  const bare = (i) => !hasHeight(route.waypoints[i]);
+  const touches = (d) => bare(d.sleepIdx) || bare(d.prevIdx) || d.legs.some((l) => bare(l.fromIdx) || bare(l.toIdx));
+  const since = days.findIndex(touches);
+  if (since >= 0) reg.sim('NO_HEIGHT_GIVEN');
+  const bareNames = (d) => [...new Set([d.prevIdx, ...d.legs.flatMap((l) => [l.fromIdx, l.toIdx]), d.sleepIdx].filter(bare))].map((i) => route.waypoints[i].name);
+  const NO_STATE = since < 0 ? null : `not worked out from day ${since + 1} on: no height is given for ${bareNames(days[since]).join(' and ')}`;
 
   const memberRuns = n.team.map((member) => {
-    const init = Object.fromEntries(SCENARIOS.map((s) => [s, initialState(member, route.waypoints[days[0].sleepIdx].altM[ALT_KEY[s]])]));
+    const init = Object.fromEntries(SCENARIOS.map((s) => [s, initialState(member, route.waypoints[days[0].sleepIdx].altM?.[ALT_KEY[s]] ?? null)]));
     const states = Object.fromEntries(SCENARIOS.map((s) => [s, statesAt(timelines[s].segs, init[s], boundaries)]));
     const startIdx = member.oxygen ? n.idx.get(member.oxygen.startAtWaypointId) : null;
     const logs = member.oxygen ? Object.fromEntries(SCENARIOS.map((s) => [s, oxygenLog(timelines[s], member.oxygen, startIdx)])) : null;
@@ -814,34 +835,46 @@ export function simulatePlan(plan, ctx = {}) {
     return { member, init, states, startIdx, logs, ascent };
   });
 
+  const notJudged = (d) => {
+    if (bare(d.sleepIdx)) return `This night cannot be judged: no height is given for ${route.waypoints[d.sleepIdx].name}.`;
+    if (d.index > 0 && bare(d.prevIdx)) return `The gain this night cannot be judged: no height is given for ${route.waypoints[d.prevIdx].name}, the sleeping place of the night before.`;
+    return null;
+  };
+
   const resultDays = days.map((d) => {
     const i = d.index;
     const sleepWp = route.waypoints[d.sleepIdx];
     const highWp = route.waypoints[d.topIdx];
     const isSummitDay = d.topIdx === n.summitIdx;
     const members = memberRuns.map(({ member, init, states, startIdx, logs, ascent }) => {
-      const cum = (field) => span3(...SCENARIOS.map((s) => states[s][i][field] - init[s][field]));
+      const known = SCENARIOS.every((s) => states[s][i] !== null && init[s] !== null);
+      const cum = (field) => (!known ? null : span3(...SCENARIOS.map((s) => states[s][i][field] - init[s][field])));
       const prev = (field) => SCENARIOS.map((s) => (i === 0 ? 0 : states[s][i - 1][field] - init[s][field]));
-      const today = (field) => span3(...SCENARIOS.map((s, k) => states[s][i][field] - init[s][field] - prev(field)[k]));
-      const summary = reg.strip(acclimatisationSummary(states.expected[i]));
-      const lo = acclimatisationSummary(states.min[i]);
-      const hi = acclimatisationSummary(states.max[i]);
-      const ams = reg.strip(amsRiskBand(sleepWp.altM.typical, { gainLast24hM: ascent.nights[i].gainM, acclimatisedAltM: summary.acclimatisedAltM.mid }));
+      const today = (field) => {
+        if (known) return span3(...SCENARIOS.map((s, k) => states[s][i][field] - init[s][field] - prev(field)[k]));
+        const own = SCENARIOS.map((s) => hoursWithin(timelines[s].segs, boundaries[i] - DAY_MS, boundaries[i], field));
+        return own.some((h) => h === null) ? null : span3(...own);
+      };
+      const summary = known ? reg.strip(acclimatisationSummary(states.expected[i])) : null;
+      const lo = known ? acclimatisationSummary(states.min[i]) : null;
+      const hi = known ? acclimatisationSummary(states.max[i]) : null;
+      const ams = !hasHeight(sleepWp) ? null
+        : reg.strip(amsRiskBand(sleepWp.altM.typical, { gainLast24hM: ascent.nights[i].gainM, acclimatisedAltM: summary?.acclimatisedAltM.mid ?? null }));
       const v = (w, k) => vo2maxFraction(w.altM[k]);
-      const vo2 = (w) => ({ ...range(v(w, 'max').low, v(w, 'typical').mid, v(w, 'min').high), extrapolated: v(w, 'max').extrapolated, tier: v(w, 'max').tier, basis: 'fraction of sea-level VO2max without supplemental oxygen' });
-      reg.strip(v(highWp, 'typical'));
+      const vo2 = (w) => (!hasHeight(w) ? null : { ...range(v(w, 'max').low, v(w, 'typical').mid, v(w, 'min').high), extrapolated: v(w, 'max').extrapolated, tier: v(w, 'max').tier, basis: 'fraction of sea-level VO2max without supplemental oxygen' });
+      if (hasHeight(highWp)) reg.strip(v(highWp, 'typical'));
 
       let oxygen = null;
       if (member.oxygen) {
         const end = boundaries[i];
         const r = Object.fromEntries(SCENARIOS.map((s) => [s, oxygenRemaining(member, logs[s].events, end)]));
-        const known = SCENARIOS.every((s) => logs[s].unknownFromMs === null || logs[s].unknownFromMs >= end);
+        const known = SCENARIOS.every((s) => logs[s].unknownFromMs === null || logs[s].unknownFromMs >= end); // durations, not heights
         // The earliest depletion uses the same low supply as the low end of the litres: longest durations, less the allowance.
         const keep = 1 - r.max.uncertainty.reserveFraction.high;
         const lean = { ...member, oxygen: { ...member.oxygen, bottles: member.oxygen.bottles.map((b) => ({ litres: b.litres * keep })) } };
         const earliestDepleted = oxygenRemaining(lean, logs.max.events, end).depletedAt;
         const eff = (w, flow, activity) => {
-          if (!(flow > 0)) return null;
+          if (!(flow > 0) || !hasHeight(w)) return null;
           const e = (k) => effectiveAltitudeOnOxygen(w.altM[k], flow, { activity });
           const typical = reg.strip(e('typical'));
           return { ...range(e('min').low, null, e('max').high), expectedNote: 'no central value: calibration unresolved', withoutOxygenM: typical.withoutOxygenM, flowLpm: flow, tier: typical.tier, flagIds: typical.flagIds };
@@ -866,7 +899,10 @@ export function simulatePlan(plan, ctx = {}) {
       }
       return {
         memberId: member.id,
-        acclimatisation: {
+        acclimatisation: !known ? {
+          acclimatisedAltM: null, altitudeDeficitAtSleepM: null, summary: null, notKnownReason: NO_STATE,
+          unvalidatedAbove5500M: true, tier: TIERS.scenarioEnvelope.tier, flagIds: ['UNVALIDATED_ABOVE_5500', 'NO_HEIGHT_GIVEN'],
+        } : {
           acclimatisedAltM: range(lo.acclimatisedAltM.low, summary.acclimatisedAltM.mid, hi.acclimatisedAltM.high),
           altitudeDeficitAtSleepM: range(lo.altitudeDeficitM.low, null, hi.altitudeDeficitM.high),
           summary,
@@ -895,6 +931,8 @@ export function simulatePlan(plan, ctx = {}) {
         : n.idx.get(n.itinerary[i].highWaypointId) === d.topIdx ? 'entered' : 'previous sleeping point (higher than the entered high point)',
       positionsVerified: sleepWp.positionVerified === true && highWp.positionVerified === true,
       note: n.itinerary[i].note,
+      // null when the night can be judged; otherwise what cannot, in words.
+      notJudged: notJudged(d),
       isSummitDay,
       moves: d.legs.map(({ fromIdx, toIdx, ...rest }) => rest),
       exposureBasis: d.legs.some((l) => !l.hours) ? 'schematic split for legs with no sourced duration' : 'route durations and the day convention',
@@ -944,7 +982,11 @@ export function simulatePlan(plan, ctx = {}) {
       note: noDuration > 0 ? `includes a placeholder share of waking hours for ${noDuration} leg${noDuration === 1 ? '' : 's'} with no sourced duration; that share moves with the push start time` : null,
     },
     daylightWithheld: n.utcOffsetSource === 'assumed-utc',
-    highestSleepAltM: (({ min, typical, max }) => range(min, typical, max))(altRange(route.waypoints[highestSleep])),
+    // null when no height is given for the highest camp slept at.
+    highestSleepAltM: hasHeight(route.waypoints[highestSleep]) ? (({ min, typical, max }) => range(min, typical, max))(altRange(route.waypoints[highestSleep])) : null,
+    // The nights that cannot be judged for want of a height, and from which day the running figures are not given.
+    nightsNotJudged: resultDays.filter((d) => d.notJudged).map((d) => ({ index: d.index, date: d.date, sleepWaypointId: d.sleepWaypointId, text: d.notJudged })),
+    runningFiguresNote: NO_STATE,
     summit: summitDay ? {
       ascentHours: summitDay.ascent.totalHours, descentHours: summitDay.descent.totalHours,
       turnaroundMarginMinutes: summitDay.turnaroundMarginMinutes,
@@ -1044,6 +1086,7 @@ export function comparePlans(resultA, resultB) {
   const A = resultA.summary;
   const B = resultB.summary;
   const NONE = 'no sourced value';
+  const bare = (x) => (x.runningFiguresNote ? NO_HEIGHT : null);
   // opts.why(summary, member) names why a side has no figure; opts.single(summary) is true where the
   // figure is one listed figure with no known spread; opts.note(summary) is a qualifier for the row.
   const row = (metric, label, unit, a, b, memberId = null, opts = {}) => {
@@ -1072,7 +1115,7 @@ export function comparePlans(resultA, resultB) {
   };
   const exact = (v) => (isNum(v) ? range(v, v, v) : null);
   row('nights', 'Nights in the plan', 'nights', exact(A.nights), exact(B.nights));
-  row('highestSleepAltM', 'Highest sleeping altitude (listed range)', 'm', A.highestSleepAltM, B.highestSleepAltM);
+  row('highestSleepAltM', 'Highest sleeping altitude (listed range)', 'm', A.highestSleepAltM, B.highestSleepAltM, null, { why: () => NO_HEIGHT });
   const s = (x, k) => (x.summit ? x.summit[k] : null);
   const noPush = (x) => (x.summit ? null : 'no summit push entered');
   const sunset = (x) => noPush(x) ?? (x.daylightWithheld ? 'withheld: no UTC offset is stated' : null);
@@ -1093,10 +1136,10 @@ export function comparePlans(resultA, resultB) {
     const ma = A.members.find((m) => m.memberId === id) || null;
     const mb = B.members.find((m) => m.memberId === id) || null;
     const g = (m, k) => (m ? m[k] : null);
-    row('hoursAbove8000M', 'Hours above 8,000 m in the plan', 'h', g(ma, 'hoursAbove8000M'), g(mb, 'hoursAbove8000M'), id, { note: placeholder });
-    row('hoursAbove5500M', 'Hours above 5,500 m in the plan', 'h', g(ma, 'hoursAbove5500M'), g(mb, 'hoursAbove5500M'), id, { note: placeholder });
+    row('hoursAbove8000M', 'Hours above 8,000 m in the plan', 'h', g(ma, 'hoursAbove8000M'), g(mb, 'hoursAbove8000M'), id, { note: placeholder, why: bare });
+    row('hoursAbove5500M', 'Hours above 5,500 m in the plan', 'h', g(ma, 'hoursAbove5500M'), g(mb, 'hoursAbove5500M'), id, { note: placeholder, why: bare });
     row('ascentRuleBreachCount', 'Ascent-rule findings (prompts for review)', 'count', exact(g(ma, 'ascentRuleBreachCount')), exact(g(mb, 'ascentRuleBreachCount')), id);
-    row('acclimatisedAltAtEndM', 'Modelled acclimatised altitude at the end (unvalidated above about 5,500 m)', 'm', g(ma, 'acclimatisedAltAtEndM'), g(mb, 'acclimatisedAltAtEndM'), id);
+    row('acclimatisedAltAtEndM', 'Modelled acclimatised altitude at the end (unvalidated above about 5,500 m)', 'm', g(ma, 'acclimatisedAltAtEndM'), g(mb, 'acclimatisedAltAtEndM'), id, { why: bare });
     row('oxygenLitresRemainingAtEnd', 'Oxygen remaining at the end of the plan', 'L', g(ma, 'oxygenLitresRemainingAtEnd'), g(mb, 'oxygenLitresRemainingAtEnd'), id, { why: noOxygen });
     row('oxygenRoundTripMarginLitres', 'Oxygen at push start minus round-trip requirement', 'L', g(ma, 'oxygenRoundTripMarginLitres'), g(mb, 'oxygenRoundTripMarginLitres'), id,
       { why: (x, m) => noOxygen(x, m) ?? noPush(x) });

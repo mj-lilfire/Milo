@@ -18,7 +18,7 @@
       "altM": {
         "min": 4800,
         "max": 5100,
-        "typical": 4850
+        "typical": 4830
       },
       "positionVerified": true,
       "positionSource": {
@@ -61,7 +61,7 @@
       "altM": {
         "min": 6100,
         "max": 6300,
-        "typical": 6150
+        "typical": 6100
       },
       "positionVerified": false,
       "positionStatus": "not-found"
@@ -104,7 +104,7 @@
       "altM": {
         "min": 7600,
         "max": 7800,
-        "typical": 7650
+        "typical": 7600
       },
       "positionVerified": false,
       "positionStatus": "not-found"
@@ -384,6 +384,7 @@
     "totals: Himalayan Database Online (Spring-Summer 2026 update, read 2026-12-29): 398 expeditions, 187 successful; 976 ascents (574 member, 402 hired); 54 deaths (34 member, 20 hired), all routes. Supersedes 886 summits / 51 deaths in the research notes. Deaths by recorded cause (count of 54 rows): fall 13, AMS 12, illness 7, other 6, exposure/frostbite 3, avalanche 3, disappearance 3, exhaustion 3, falling rock/ice 2, crevasse 1, unknown 1; 14 of 54 at or above 8,000 m",
     "summit-times: Himalayan Database spring ascents 2016-2026 with a recorded time (440 of 550): median 08:35, middle half 06:30-10:20, one in ten at or after 13:00, 36 at or after 14:00, latest 17:40 (computed; includes rope-fixing teams). No source states a turnaround time",
     "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "camp-heights-2026-12-30: Base Camp typical 4,830 m (was 4,850), the ele tag of the mapped camp drawn here (https://www.openstreetmap.org/node/2679535324); the guide's 5,250 m is another place of the same name (see camp-naming). Camp 1 typical 6,100 m (was 6,150; now from https://explorersweb.com/makalu-a-climbers-guide/). Camp 4 typical 7,600 m (was 7,650), worked out from about 200 m above a Camp 3 at 7,400 m (https://explorersweb.com/summit-night-in-nepal-makalu-kangchenjunga-everest/); the guide's 7,400 m goes with a Camp 3 at 7,250 m, below the mapped pass. The earlier figures and the ranges of these three camps rest on Himalayan Database expedition records. Ranges are unchanged.",
     "summit-marker: The marker stands at the point in the infobox of Wikipedia’s article (27°53′23″N 87°05′20″E). Everything was read on 30 December 2026. OpenStreetMap: node/565159946, 27.8914385, 87.0884403. Wikipedia’s article: 27°53′23″N 87°05′20″E, 196 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 27°53′23″N 87°05′20″E, 196 m from OpenStreetMap’s point and 0 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/makalu.json) the ground reads 8,243 m at OpenStreetMap’s point and 8,442 m at Wikipedia’s; the highest ground within 1 km reads 8,464 m, 156 m from the first and 49 m from the second. A terrain model’s highest point is evidence, not proof. In the ground built for the 3D viewer, which has 8 m readings here, the highest point is 24 m from Wikipedia’s point (measured there on 30 December 2026). The lat and lon of this peak are the centre of its terrain tile, 0 m from the marker, and say nothing about the summit."
   ],
   "verification": {

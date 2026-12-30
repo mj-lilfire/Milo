@@ -1,6 +1,8 @@
 // Route and peak dataset: schema validation, local-coordinate geometry and a loader.
 // Runs unchanged in Node 22 and in a browser (no node: imports; I/O is injected).
 
+import { NO_HEIGHT, NOT_PLACED_NO_HEIGHT, hasHeight, typicalM, withoutHeight } from './height.js';
+
 export const HAZARD_TYPES = Object.freeze(['avalanche', 'serac', 'crevasse', 'rockfall', 'icefall', 'wind', 'exposure', 'cold', 'altitude', 'crowding', 'fall']);
 export const WAYPOINT_KINDS = Object.freeze(['basecamp', 'camp', 'feature', 'summit']);
 
@@ -146,6 +148,21 @@ function checkRouteLine(rl, errors) {
   if (!Array.isArray(rl.points) || rl.points.length < 2) { errors.push('routeLine.points: expected an array of at least 2 [lat, lon] pairs'); return; }
   const bad = rl.points.findIndex((p) => !(Array.isArray(p) && p.length === 2 && isNum(p[0]) && isNum(p[1]) && p[0] >= -90 && p[0] <= 90 && p[1] >= -180 && p[1] <= 180));
   if (bad >= 0) errors.push(`routeLine.points[${bad}]: expected [lat, lon] numbers in range`);
+  // How the line came about, for the reader: words for lists and files, short for pictures, and per
+  // stretch (point indices from..to) what is said while it is flown, with the tags it rests on.
+  const m = rl.made;
+  if (m !== undefined) {
+    const starts = [0, ...(rl.breaksAfter ?? []).map((i) => i + 1)], s = m?.stretches;
+    if (!isObj(m) || !isStr(m.words) || !isStr(m.short) || !Array.isArray(s) || !s.length) errors.push('routeLine.made: expected { words, short, stretches }');
+    else {
+      if (!s.every((q) => isObj(q) && Number.isInteger(q.from) && Number.isInteger(q.to) && q.to > q.from && isStr(q.kind) && isStr(q.flying) && Array.isArray(q.ways) && q.ways.length && q.ways.every((w) => OSM_ID_RULE.test(w?.osmId) && isObj(w.tags)))) errors.push('routeLine.made.stretches: expected { from, to, kind, flying, ways: [{ osmId, tags }] }');
+      else if (s[0].from !== 0 || s.at(-1).to !== rl.points.length - 1 || !s.every((q, i) => i === 0 || q.from === s[i - 1].to || (q.from === s[i - 1].to + 1 && starts.includes(q.from)))) errors.push('routeLine.made.stretches: do not cover the line from its first point to its last');
+    }
+  }
+  // Stretches taken from another route's line (tools/build_shared_lines.mjs).
+  if (rl.shared !== undefined && !(Array.isArray(rl.shared) && rl.shared.length && rl.shared.every((s) => isObj(s) && Number.isInteger(s.afterPoint) && s.afterPoint >= 0 && s.afterPoint < rl.points.length - 1 && isKebab(s.from) && isStr(s.words) && isStr(s.reason)))) {
+    errors.push('routeLine.shared: expected [{ afterPoint, from, words, reason }] when present');
+  }
   if (rl.breaksAfter !== undefined) {
     const b = rl.breaksAfter;
     // Ascending, and every piece keeps at least two points.
@@ -250,7 +267,9 @@ export function validateRoute(route) {
       if (!WAYPOINT_KINDS.includes(w.kind)) errors.push(`${path}.kind: expected one of ${WAYPOINT_KINDS.join('|')}`);
       checkLatLon(w, path, errors);
       const a = w.altM;
-      if (!isObj(a) || !isNum(a.min) || !isNum(a.max) || !isNum(a.typical)) errors.push(`${path}.altM: expected {min,max,typical} numbers`);
+      // null: no page gives a height for it (core/height.js). The summit always has one.
+      if (a === null && w.kind !== 'summit') { /* no height given */ }
+      else if (!isObj(a) || !isNum(a.min) || !isNum(a.max) || !isNum(a.typical)) errors.push(`${path}.altM: expected {min,max,typical} numbers`);
       else if (!(a.min <= a.typical && a.typical <= a.max)) errors.push(`${path}.altM: expected min <= typical <= max`);
       if (typeof w.positionVerified !== 'boolean') errors.push(`${path}.positionVerified: expected boolean`);
       checkPositionFields(w, path, errors);
@@ -360,7 +379,7 @@ export function summitKm(peak) {
 export function routePolylineKm(route, peak) {
   return route.waypoints.map((w) => {
     const { x, y } = toLocalKm(w.lat, w.lon, peak.lat, peak.lon);
-    return { id: w.id, name: w.name, kind: w.kind, x, y, altM: w.altM.typical, altMinM: w.altM.min, altMaxM: w.altM.max, positionVerified: w.positionVerified };
+    return { id: w.id, name: w.name, kind: w.kind, x, y, altM: typicalM(w), altMinM: w.altM?.min ?? null, altMaxM: w.altM?.max ?? null, positionVerified: w.positionVerified };
   });
 }
 
@@ -375,9 +394,9 @@ export function routeLengthKm(route, peak) {
   let slopeKm = 0;
   for (let i = 1; i < pts.length; i++) {
     const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-    const dz = (pts[i].altM - pts[i - 1].altM) / 1000;
     horizontalKm += d;
-    slopeKm += Math.hypot(d, dz);
+    // A waypoint without a height leaves the length along the slope unknown.
+    slopeKm = slopeKm === null || withoutHeight(pts[i]) || withoutHeight(pts[i - 1]) ? null : slopeKm + Math.hypot(d, (pts[i].altM - pts[i - 1].altM) / 1000);
   }
   const positionsVerified = route.waypoints.every((w) => w.positionVerified);
   return {
@@ -463,8 +482,9 @@ export function offListedRangeM(terrainM, altM) {
   return 0;
 }
 
-/** "6,000\u20136,100 m", or "5,150 m" when the range is a single figure. */
+/** "6,000\u20136,100 m", "5,150 m" when the range is a single figure, or "no height given". */
 export function listedRangeText(altM) {
+  if (!isObj(altM) || !isNum(altM.min) || !isNum(altM.max)) return NO_HEIGHT;
   const a = fmtM(altM.min), b = fmtM(altM.max);
   return a === b ? `${a} m` : `${a}\u2013${b} m`;
 }
@@ -518,7 +538,9 @@ function mappedLine(rl, peak) {
   return {
     points, cum, pieces, reversed, breaks: new Set(after),
     lengthKm: pieces.reduce((a, pc) => a + pc.lengthKm, 0),
-    source: rl.source, osmWayIds: rl.osmWayIds ?? [], attribution: rl.attribution ?? OSM_CREDIT, note: rl.note ?? null,
+    // How it was drawn, with the stretches in the order the points have here.
+    made: rl.made ? { words: rl.made.words, short: rl.made.short, stretches: rl.made.stretches.map((s) => ({ from: reversed ? n - 1 - s.to : s.from, to: reversed ? n - 1 - s.from : s.to, kind: s.kind, flying: s.flying })).sort((a, b) => a.from - b.from) } : null,
+    source: rl.source, osmWayIds: rl.osmWayIds ?? [], attribution: rl.attribution ?? OSM_CREDIT, note: rl.note ?? null, sharedWords: (rl.shared ?? []).map((s) => s.words),
   };
 }
 
@@ -584,7 +606,8 @@ const placementCache = new WeakMap(); // route -> { byTerrain: WeakMap, none }
  *   basis: what the drawn line is, with its credit, or NO_MAPPED_LINE.
  *   gaps: one entry per stretch of waypoints that are not placed, with a sentence.
  *
- * Without terrain nothing can be checked: every waypoint counts as placed and checked is false.
+ * Without terrain nothing can be checked: every waypoint with a height counts as placed and checked is false.
+ * A waypoint without a height (altM null, noHeight true) is never placed.
  */
 export function routePlacement(route, peak, terrain = null) {
   if (!route || !peak) return null;
@@ -642,16 +665,18 @@ function computePlacement(route, peak, terrain) {
     // The peak's own summit only: a fore-summit is kind 'feature' and keeps the 150 m rule.
     const citedSummit = w.kind === 'summit' && sourcing === 'sourced';
     const summitLow = citedSummit && offM !== null && offM <= -SUMMIT_LOW_NOTE_M;
-    const placed = !(offM !== null && Math.abs(offM) > NOT_PLACED_LIMIT_M) || summitLow;
+    // Without a height there is nothing to check the position against, so it is never placed.
+    const noHeight = !hasHeight(w);
+    const placed = !noHeight && (!(offM !== null && Math.abs(offM) > NOT_PLACED_LIMIT_M) || summitLow);
     return {
       index, id: w.id, name: w.name, kind: w.kind, lat: w.lat, lon: w.lon, x, y,
-      altM: w.altM.typical, altMinM: w.altM.min, altMaxM: w.altM.max,
+      altM: typicalM(w), altMinM: w.altM?.min ?? null, altMaxM: w.altM?.max ?? null, noHeight,
       positionVerified: w.positionVerified === true, mark: sourcing, sourcing, basisText: positionBasisText(w, peak),
       terrainLow: summitLow ? terrainLowText(terrainM, w.altM) : null,
       terrainM, offM, placed,
       outsideTerrain: Boolean(terrain) && terrainM === null,
       lineGapText: null, lineGapShort: null, // set by markOffLine
-      reason: placed ? null : notPlacedText(terrainM, w.altM),
+      reason: placed ? null : noHeight ? NOT_PLACED_NO_HEIGHT : notPlacedText(terrainM, w.altM),
       usesOsm: waypointUsesOsm(w), // needs the credit; fromOsm: the position itself is OpenStreetMap's
       fromOsm: w.positionSource ? waypointUsesOsm({ positionSource: w.positionSource }) : false,
       positionStatus: w.positionStatus ?? null,
@@ -826,7 +851,7 @@ function positionStatusText(w) {
 /** The source or basis of the position, its dates and any caveat follow the status. "Camp 3 \u00b7 listed 7,200\u20137,400 m \u00b7 not placed on the terrain: ..." for lists and tables. */
 export function waypointStatusLine(w) {
   const unsourced = !w.placed && w.sourcing === 'unverified' ? '. No source was found for its position' : '';
-  return `${shortWpName(w.name)} \u00b7 listed ${listedRangeText({ min: w.altMinM, max: w.altMaxM })} \u00b7 ${waypointStatusText(w)}${unsourced}${w.basisText ? `. ${w.basisText}` : ''}${w.conflict ? `${w.basisText ? '' : '.'} ${w.conflict}` : ''}`;
+  return `${shortWpName(w.name)} \u00b7 ${withoutHeight(w) ? NO_HEIGHT : `listed ${listedRangeText({ min: w.altMinM, max: w.altMaxM })}`} \u00b7 ${waypointStatusText(w)}${unsourced}${w.basisText ? `. ${w.basisText}` : ''}${w.conflict ? `${w.basisText ? '' : '.'} ${w.conflict}` : ''}`;
 }
 
 /** The polylines figures along the route are measured on: one per stretch without a gap. */
@@ -915,7 +940,7 @@ export function placementNotes(placement, { straightLinks = false } = {}) {
   if (placement.mapped) {
     const m = placement.mapped;
     out.push(`Route line: ${m.source}, drawn point for point as mapped. ${m.stops} Where nothing is mapped no route line is drawn.`);
-    out.push(...m.breakTexts);
+    out.push(...(m.made ? [m.made.words] : []), ...m.sharedWords, ...m.breakTexts);
     const legs = placement.legs.filter((l) => l.joinText);
     const nameOf = (id) => shortWpName(placement.waypoints.find((w) => w.id === id)?.name ?? id);
     if (legs.length) out.push(`Straight joins: some waypoints lie off the mapped line, so figures for these legs include a straight stretch that is not mapped. ${legs.map((l) => `${nameOf(l.fromId)} to ${nameOf(l.toId)} ${l.joinText}`).join('; ')}.`);
@@ -940,8 +965,12 @@ export function sectionForWaypointPair(route, fromId, toId) {
 /** Waypoint ids whose typical altitude is lower than the previous waypoint's (a descent on the way up). */
 export function descentsOnAscent(route) {
   const out = [];
-  for (let i = 1; i < route.waypoints.length; i++) {
-    if (route.waypoints[i].altM.typical < route.waypoints[i - 1].altM.typical) out.push(route.waypoints[i].id);
+  let before = null; // the last height given on the way up; a waypoint without one is passed over
+  for (const w of route.waypoints) {
+    const at = typicalM(w);
+    if (at === null) continue;
+    if (before !== null && at < before) out.push(w.id);
+    before = at;
   }
   return out;
 }

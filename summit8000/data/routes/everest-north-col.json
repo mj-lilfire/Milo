@@ -151,7 +151,7 @@
       "altM": {
         "min": 7544,
         "max": 7800,
-        "typical": 7700
+        "typical": 7550
       },
       "positionVerified": true,
       "positionSource": {
@@ -712,7 +712,6 @@
     "notes": "research_notes/8000m peaks simulator research foundation/verified/everest.md",
     "stillUnverified": [
       "North-side turnaround time: not stated on any fetched page",
-      "South Camp 3 typical 7,200 m and north Camp 2 typical 7,700 m: editorial picks inside sourced ranges, on no fetched page",
       "North Camp 3 lower figure of 8,200 m (Alpenglow 2026 trip packet, host refused); lowest value read is 8,230 m",
       "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] Coordinates with no fetched source: south Camp 1, Camp 2, Camp 3, Balcony, South Summit; north Interim Camp, ABC, Camp 2, Camp 3, First, Second and Third Steps. ABC is only described ('northwestern side moraine of the East Rongbuk Glacier, under the slopes of Changtse')",
       "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] All Wikipedia coordinates proposed (summit, both base camps, South Col, Hillary Step) are arc-second or index-level values, not surveyed camp positions; positionVerified and coordsVerified should stay false until checked against the terrain model. No sets-verified change is proposed",
@@ -732,13 +731,13 @@
     "terrain-fit: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] the North Col (c1), Camp 2, Camp 3 and the three Steps were placed on the crest line of the project terrain model (terrain/everest, Copernicus GLO-30) at the point whose model elevation is closest to the waypoint typical altitude; the col is the lowest crest point between Everest and Changtse. Model elevations there: third-step 8692 m, second-step 8570 m, first-step 8494 m, c3 8299 m, c2 7707 m, c1 6994 m. This is a fit to a 30 m model that reads about 110-130 m low at the summit, so the Steps are probably placed too close to the summit; positions stay positionVerified:false. The fit used the typical altitudes stored before the 2026-12-29 verification (c1 7,010 m, first-step 8,500 m); the typical values are now 7,020 m and 8,564 m and the positions were not refitted",
     "terrain-mismatch: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] the Rongbuk base camp position lies about 17.0 km north of the summit, outside the +-16 km Everest terrain tile, so terrain-derived values do not exist for it or for the first part of bc-to-interim",
     "interim-altitude-resolved: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] the live Arnette page gives Interim Camp as 19,000 ft / 5,800 m, not 6,190 m; this agrees with the terrain model reading of about 5,875 m at the stored position. Wikipedia places an intermediate camp higher, at about 6,100 m at the base of Changtse. The stored lat/lon is still general knowledge and unverified; the camp is optional (one or two nights on the first trip only).",
-    "unverified-at-source: partly resolved on 2026-12-29. Altitude ranges, most section times, fixed-rope values, summit-day start, oxygen and access items were read on fetched pages and independently re-checked (see verification); the c3-to-first-step and first-to-second-step hours, the Camp 2 typical altitude, remaining hazard notes and everything listed in verification.stillUnverified were not",
+    "unverified-at-source: partly resolved on 2026-12-29. Altitude ranges, most section times, fixed-rope values, summit-day start, oxygen and access items were read on fetched pages and independently re-checked (see verification); the c3-to-first-step and first-to-second-step hours, remaining hazard notes and everything listed in verification.stillUnverified were not",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
     "point-estimates: where a source gave a single figure, hours are stored with min equal to max; this does not mean the value is precise",
     "summit-coords: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] 27.98833 N, 86.92528 E as given by Wikipedia Mount Everest (27 59 18 N, 86 55 31 E), an arc-second value read on the page; not a surveyed position, so positionVerified stays false",
     "access-2026 [unverified with CTMA or government; read on ExplorersWeb 24 Feb, 2 Mar and 24 Aug 2026 and Arnette 22 Dec 2026]: the Tibet side was closed to foreign teams in spring 2026 (CTMA letter to outfitters; one Chinese team climbed, 24 summits) and no Everest permits were seen for autumn 2026; cause reported as an investigation following a fireworks display near Shigatse in September 2025. Reopening for spring 2027 was expected by outfitters but had no official confirmation as of 22 Dec 2026. No CTMA or government statement was read directly.",
     "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
-    "c2-altitude-disagreement: Camp 2 is quoted at 7,544 m, 7,550 m and 7,775 m, with tents reported from 7,600 to 7,800 m; the typical value of 7,700 m is an editorial pick within that range, on no fetched page and not the midpoint",
+    "c2-altitude-disagreement: Camp 2 is quoted at 7,544 m, 7,550 m and 7,775 m, with tents reported from 7,600 to 7,800 m; the typical value of 7,550 m is the route page’s figure, near the low end. The mapped camp stands on ground at about 7,680 m",
     "summit-day-hours: 12-16 h is the sum of two figures in the Arnette text (8 to 10 hours to summit, another 4 to 6 to return to C3). The table on the same page says \"Return to Camp 3: 7-8 hours\", so the page is internally inconsistent and 16 h may be too low a maximum",
     "c2-to-c3 hours: about 8 h without oxygen, about 4 h with (ExplorersWeb). north-col-to-c2: 3 to 5 h (Arnette), about 4 h, or 6 h without supplemental oxygen (ExplorersWeb)",
     "oxygen-rule [read on ExplorersWeb, 18 Sep 2024, quoting the CTMA document]: 'Oxygen must be used throughout the journey above 7,000m'; every foreign climber must be accompanied by a professional guide. Whether the rule is unchanged for 2027 is not known.",
@@ -750,6 +749,7 @@
     "sources-not-reached: the alpenglowexpeditions.com pages in sources could not be fetched; nothing taken from them was re-read",
     "ctma-entry-rules: foreign climbers need a prior 7,000 m ascent and a 1:1 client to high-altitude-worker ratio; guided groups only; permit US$15,800 per foreign client and US$4,500 per Nepali staff (Aug 2026 figures); helicopter rescue is not normally permitted on this side.",
     "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "camp-heights-2026-12-30: Camp 2 typical changed from 7,700 m, which no page read gives, to 7,550 m (https://www.alanarnette.com/everest/everestnorthroutes.php). The range 7,544-7,800 m is unchanged.",
     "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/164979149). Everything was read on 30 December 2026. OpenStreetMap: node/164979149, 27.9880614, 86.92521. Wikipedia’s article: 27°59′18″N 86°55′31″E, 31 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains takes its figure from Wikidata and does not write it on the page. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/everest.json) the ground reads 8,837 m at OpenStreetMap’s point and 8,831 m at Wikipedia’s; the highest ground within 1 km reads 8,839 m, 9 m from the first and 35 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 31 m from the marker, and say nothing about the summit."
   ],
   "routeLine": {
@@ -766,6 +766,103 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Base camp to summit, 1020 points. Ways tagged highway=path, sac_scale=difficult_alpine_hiking, source 2bulu / Strava heatmap. The points are in two pieces (breaksAfter): the end of way 311419001 and the start of way 1289390087 are 118 m apart near the Intermediate Camp and are not joined. The second way starts at node 11956078347, which is the first way’s fifth point from its end, so the first way runs on about 118 m past the junction; way 556603374 (alternative path near ABC) is left out. Every camp and step node above is also a member of this relation (roles camp / marker / end).",
+    "made": {
+      "words": "The line is on OpenStreetMap, drawn from tracks that walkers shared on 2bulu and, for the last part below the summit, from a heatmap of walkers’ tracks, not surveyed. How the first part above Base Camp was drawn is not stated.",
+      "short": "Line from walkers’ tracks, not surveyed.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 14,
+          "kind": "track",
+          "flying": "How this part was drawn is not stated.",
+          "ways": [
+            {
+              "osmId": "way/277770499",
+              "tags": {
+                "access": "permissive",
+                "highway": "track",
+                "note": "main path"
+              }
+            }
+          ]
+        },
+        {
+          "from": 14,
+          "to": 372,
+          "kind": "tracks",
+          "flying": "Drawn from tracks that walkers shared, not surveyed.",
+          "ways": [
+            {
+              "osmId": "way/311419001",
+              "tags": {
+                "highway": "path",
+                "note": "main path",
+                "sac_scale": "difficult_alpine_hiking",
+                "source": "2bulu",
+                "source:date": "2022-04-06",
+                "source:geometry": "Strava"
+              }
+            }
+          ]
+        },
+        {
+          "from": 373,
+          "to": 1000,
+          "kind": "tracks",
+          "flying": "Drawn from tracks that walkers shared, not surveyed.",
+          "ways": [
+            {
+              "osmId": "way/1289390087",
+              "tags": {
+                "highway": "path",
+                "note": "main path",
+                "sac_scale": "difficult_alpine_hiking",
+                "source": "2bulu",
+                "source:date": "2022-04-06"
+              }
+            },
+            {
+              "osmId": "way/815160345",
+              "tags": {
+                "highway": "path",
+                "note": "main path",
+                "sac_scale": "difficult_alpine_hiking",
+                "source": "2bulu",
+                "source:date": "2022-04-06",
+                "surface": "ice"
+              }
+            }
+          ]
+        },
+        {
+          "from": 1000,
+          "to": 1019,
+          "kind": "heatmap",
+          "flying": "Drawn from a heatmap of walkers’ tracks, not surveyed.",
+          "ways": [
+            {
+              "osmId": "way/815160344",
+              "tags": {
+                "highway": "steps",
+                "note": "Main path according to Strava heatmap",
+                "sac_scale": "difficult_alpine_hiking",
+                "source:geometry": "Strava"
+              }
+            },
+            {
+              "osmId": "way/556603351",
+              "tags": {
+                "highway": "path",
+                "note": "Main path according to Strava heatmap",
+                "sac_scale": "difficult_alpine_hiking",
+                "source:geometry": "Strava",
+                "surface": "ice"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "breaksAfter": [372],
     "points": [
       [28.1408797, 86.8510866],

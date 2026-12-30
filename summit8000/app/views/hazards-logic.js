@@ -2,6 +2,8 @@
 // grid around the route, camera poses per section and the profile chart geometry.
 // No DOM and no hazard maths of its own: classes come from core/hazard.js results.
 
+import { hasHeight } from '../../core/height.js';
+
 export const NO_SOURCED_VALUE = 'no sourced value';
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -123,10 +125,10 @@ export function severityText(n) {
   return [1, 2, 3].includes(n) ? `severity ${n} of 3` : 'severity not given';
 }
 
-/** Listed altitude span of a section from its two waypoints (route data, not terrain). */
+/** Listed altitude span of a section from its two waypoints (route data, not terrain). null when either has no height given. */
 export function sectionAltRange(route, section) {
   const byId = new Map((route?.waypoints ?? []).map((w) => [w.id, w]));
-  const ends = [byId.get(section.from), byId.get(section.to)].filter((w) => w && w.altM);
+  const ends = [byId.get(section.from), byId.get(section.to)].filter((w) => w && hasHeight(w));
   if (ends.length < 2) return null;
   return {
     min: Math.min(...ends.map((w) => w.altM.min)),
@@ -164,7 +166,7 @@ export function sectionMidpoint(polyline, section) {
       return {
         x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * t,
         y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * t,
-        altM: pts[i - 1].altM + (pts[i].altM - pts[i - 1].altM) * t,
+        altM: isNum(pts[i].altM) && isNum(pts[i - 1].altM) ? pts[i - 1].altM + (pts[i].altM - pts[i - 1].altM) * t : null,
         lengthKm: total,
       };
     }
@@ -180,7 +182,7 @@ export function sectionMidpoint(polyline, section) {
 export function sectionPose(polyline, section) {
   const span = sectionSpan(polyline, section);
   const mid = sectionMidpoint(polyline, section);
-  if (!span || !mid) return null;
+  if (!span || !mid || mid.altM === null) return null;
   const a = polyline[span.fromIndex], b = polyline[span.toIndex];
   let vx = b.x - a.x, vy = b.y - a.y;
   const len = Math.hypot(vx, vy);
@@ -460,7 +462,7 @@ export function profileGeometry({
     // [x0, x1] stretches where the slope rests on filled terrain (core profileAlong slopeFilled).
     slopeFilledSpans: slopeFilledSpans(samples, xs),
     slopePath: linePath(xs, samples.map((s) => (isNum(s.terrainSlopeDeg) ? ySlope(s.terrainSlopeDeg) : null))),
-    listedPath: linePath(listed.map((p) => x(p.distKm)), listed.map((p) => yElev(p.altM))),
+    listedPath: linePath(listed.map((p) => x(p.distKm)), listed.map((p) => (isNum(p.altM) ? yElev(p.altM) : null))),
     elevTicks: ticks(elevMin, elevMax, 4),
     distTicks: ticks(0, totalKm, width < 520 ? 4 : 8),
   };

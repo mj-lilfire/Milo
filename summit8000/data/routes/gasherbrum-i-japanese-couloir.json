@@ -19,7 +19,7 @@
       "altM": {
         "min": 5000,
         "max": 5300,
-        "typical": 5100
+        "typical": 5000
       },
       "positionVerified": false,
       "positionDerived": {
@@ -285,7 +285,7 @@
     "c3-altitude: pages read give Camp 3 at 7,000 m (top of the rock spur) or 7,100 m (shoulder) and the couloir top at 7,050 m; 7,400-7,500 m was read only as an optional Camp 4 bivouac. The 7,200/7,500 m Camp 3 figures and the ~700 m couloir height were not found at source.",
     "c2-altitude: operators give 6,400-6,500 m; the Gasherbrum La reference point is about 6,600 m, about 1 h beyond the camp",
     "elevation-variant: 8,080 m on 8000ers.com, Wikipedia and most pages read; 8,068 m on Alan Arnette's 8000ers page, one ExplorersWeb report (2021) and one Wikipedia table; 8,086 m in the title of the 2012 AAJ winter-ascent article",
-    "base-camp-altitude: 5,000 m in both ExplorersWeb climber's guides (read at source); 5,100 m in one winter 2011 report, kept as the typical value on that single report; 5,300 m is an operator figure not found at source",
+    "base-camp-altitude: 5,000 m in both ExplorersWeb climber's guides (read at source) and the typical value; 5,100 m in one winter 2011 report; 5,300 m is an operator figure not found at source",
     "gap: summit-day duration and current ascent and death totals were not found for Gasherbrum I (a proposed totals flag was rejected at re-check; see accident-pattern for the death list read)",
     "season-2026 [read at source]: sources conflict. ExplorersWeb (3 Aug 2026) reports a five-person summit on 1 August 2026 and a possible earlier two-person no-oxygen ascent; Alan Arnette's season wrap-up (22 Aug 2026) says no one summited Gasherbrum I. The ExplorersWeb report names the summiters and is the stronger page.",
     "couloir-angle-moved: the 50-55 degree figure was read at source only for the slopes above Camp 3 just below the summit ridge, not for the Japanese Couloir; no angle or vertical height for the couloir was found on any page read",
@@ -293,6 +293,7 @@
     "accident-pattern: the Wikipedia list (34 deaths, 1977 to August 2013, causes mostly uncited) breaks down as disappeared 11, avalanche 10, fall 9, crevasse fall 1, rockfall 1, illness 2. Multi-death events: avalanches on 29 July 1987 (4) and 1 August 1998 (4); three missing in winter on 9 March 2012 on a south-side route; three missing on descent after summiting on 21-22 July 2013. No death after 2013 appears on the pages read.",
     "glacier-timing: cross the Base Camp to Camp 2 glacier sections at night or early morning; late-day descents on weakened snow bridges have caused crevasse falls, and one summiter advises overnighting at Camp 2 on the way down to cross early",
     "summit-coords-variant: [superseded 2026-12-30: describes the position before that date and rests on pages that are no longer used; see summit-marker] the Wikipedia Gasherbrum table gives the same value as 8000ers.com; the Wikipedia Gasherbrum I infobox gives 35 43 28 N, 76 41 47 E, within one arc-second",
+    "camp-heights-2026-12-30: Base Camp typical 5,000 m (was 5,100; now from https://explorersweb.com/gasherbrum-i-a-climbers-guide/). The range is unchanged. The position is a junction of two mapped paths, not a height match, so it does not move.",
     "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/271971145). Everything was read on 30 December 2026. OpenStreetMap: node/271971145, 35.7246797, 76.697623. Wikipedia’s article: 35°43′28″N 76°41′47″E, 115 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 35°43′28″N 76°41′47″E, 115 m from OpenStreetMap’s point and 0 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. A table in Wikipedia’s article on the Gasherbrum group: 35°43′27″N 76°41′48″E, 99 m from OpenStreetMap’s point and 39 m from the article’s. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/gasherbrum-i.json) the ground reads 8,012 m at OpenStreetMap’s point and 7,993 m at Wikipedia’s; the highest ground within 1 km reads 8,013 m, 14 m from the first and 127 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 99 m from the marker, and say nothing about the summit."
   ],
   "verification": {
@@ -331,6 +332,26 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Single untagged OSM highway=path up the South Gasherbrum Glacier from the junction with the Concordia approach path (terrain 5040 m) to terrain 6058 m in the upper cwm. Covers base camp to Camp 1 only; shared with Gasherbrum II. Nothing is mapped on the Japanese Couloir.",
+    "made": {
+      "words": "The line is a path on OpenStreetMap, coarse, with 24 points in 8.8 km; it has no name or purpose there, so calling it this route is our reading of where it runs. How it was drawn is not stated.",
+      "short": "Coarse unnamed path, taken to be this route.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 23,
+          "kind": "path",
+          "flying": "A coarse, unnamed path; taken to be this route.",
+          "ways": [
+            {
+              "osmId": "way/1234843722",
+              "tags": {
+                "highway": "path"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "points": [
       [35.7351219, 76.6723609],
       [35.7333627, 76.6665888],

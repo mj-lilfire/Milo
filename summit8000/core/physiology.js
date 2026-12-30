@@ -378,13 +378,17 @@ export function acclimatisationSummary(state) {
 export function checkAscentProfile(nights, { lowAltitudeM = CONSTANTS.LOW_ALTITUDE_DEFAULT_M, startAltM = null } = {}) {
   if (!Array.isArray(nights)) throw new TypeError('nights must be an array');
   const C = CONSTANTS;
-  const alts = nights.map((n, i) => num(typeof n === 'number' ? n : n?.altM, `nights[${i}].altM`));
+  // null: no height is given for that sleeping place. Nothing is assumed for it.
+  const alts = nights.map((n, i) => {
+    const v = n !== null && typeof n === 'object' ? n.altM : n;
+    return v === null ? null : num(v, `nights[${i}].altM`);
+  });
   const hasStart = startAltM !== null && startAltM !== undefined;
   if (hasStart) num(startAltM, 'startAltM');
   const perNight = [];
   const breaches = [];
   const unchecked = [];
-  if (!hasStart && alts.length && alts[0] > C.WMS_FIRST_NIGHT_MAX_M) {
+  if (!hasStart && alts.length && alts[0] !== null && alts[0] > C.WMS_FIRST_NIGHT_MAX_M) {
     unchecked.push({
       index: 0, altM: alts[0],
       rules: alts[0] > C.WMS_RULE_ABOVE_M
@@ -393,21 +397,38 @@ export function checkAscentProfile(nights, { lowAltitudeM = CONSTANTS.LOW_ALTITU
     });
   }
   let maxPrior = hasStart ? startAltM : -Infinity;
-  let consecutiveGainNights = 0;
+  // Nights of gain in a row: the fewest and the most it can be. They differ only after a night without a height.
+  let runMin = 0;
+  let runMax = 0;
   let gainAbove3000 = 0;
   let nightsAbove3000 = 0;
+  let unknownBefore = false;
 
   alts.forEach((altM, index) => {
+    if (altM === null) {
+      unchecked.push({
+        index, altM: null, rules: ['low-to-above-2750-in-one-day', 'gain-over-500-above-3000', 'gain-over-400-risk-marker', 'no-rest-day-in-4-nights'],
+        reason: 'this night cannot be judged: no height is given for the sleeping place',
+      });
+      perNight.push({ index, altM: null, gainM: null, reascent: null, rules: [] });
+      runMin = 0;
+      runMax += 1;
+      unknownBefore = true;
+      return;
+    }
     const prev = index > 0 ? alts[index - 1] : hasStart ? startAltM : null;
     const gainM = prev === null ? null : altM - prev;
+    const afterUnknown = index > 0 && prev === null;
     const rules = [];
-    const reascent = altM <= maxPrior; // has already slept this high earlier in the profile
+    // Has already slept this high earlier in the profile; null when an earlier night has no height and could settle it.
+    const reascent = altM <= maxPrior ? true : unknownBefore ? null : false;
     const add = (rule, detail) => { rules.push(rule); breaches.push({ index, altM, gainM, rule, reascent, detail }); };
 
     if (prev !== null && prev < lowAltitudeM && altM > C.WMS_FIRST_NIGHT_MAX_M) {
       add('low-to-above-2750-in-one-day',
         `Sleeping at ${altM} m the night after ${prev} m${index === 0 ? ' (origin altitude)' : ''}: guideline advises against going from low altitude to above ${C.WMS_FIRST_NIGHT_MAX_M} m in one day.`);
     }
+    const open = afterUnknown && altM > C.WMS_FIRST_NIGHT_MAX_M ? ['low-to-above-2750-in-one-day'] : [];
     if (altM > C.WMS_RULE_ABOVE_M) {
       nightsAbove3000 += 1;
       if (gainM !== null && gainM > 0) gainAbove3000 += gainM;
@@ -419,13 +440,24 @@ export function checkAscentProfile(nights, { lowAltitudeM = CONSTANTS.LOW_ALTITU
         add('gain-over-400-risk-marker',
           `Sleeping altitude up ${gainM} m: above the ${C.RICHALET_GAIN_M} m/day threshold reported as a predictor of severe altitude illness (Richalet 2012). Within the WMS limit.`);
       }
-      consecutiveGainNights = gainM !== null && gainM > 0 ? consecutiveGainNights + 1 : 0;
-      if (consecutiveGainNights > C.REST_DAY_EVERY_NIGHTS) {
+      if (afterUnknown) open.push('gain-over-500-above-3000', 'gain-over-400-risk-marker');
+      const up = gainM !== null && gainM > 0;
+      runMin = up ? runMin + 1 : 0;
+      runMax = up || afterUnknown ? runMax + 1 : 0;
+      if (runMin > C.REST_DAY_EVERY_NIGHTS) {
         add('no-rest-day-in-4-nights',
-          `${consecutiveGainNights} consecutive nights of gain above ${C.WMS_RULE_ABOVE_M} m; guidance is a rest day every 3-4 days.`);
-      }
+          `${runMin} consecutive nights of gain above ${C.WMS_RULE_ABOVE_M} m; guidance is a rest day every 3-4 days.`);
+      } else if (runMax > C.REST_DAY_EVERY_NIGHTS) open.push('no-rest-day-in-4-nights');
     } else {
-      consecutiveGainNights = 0;
+      runMin = 0;
+      runMax = 0;
+    }
+    if (open.length) {
+      unchecked.push({
+        index, altM, rules: open,
+        reason: afterUnknown ? 'the gain this night cannot be judged: no height is given for the sleeping place of the night before'
+          : 'the rest-day rule cannot be judged this night: no height is given for an earlier sleeping place',
+      });
     }
     perNight.push({ index, altM, gainM, reascent, rules });
     maxPrior = Math.max(maxPrior, altM);
@@ -437,14 +469,14 @@ export function checkAscentProfile(nights, { lowAltitudeM = CONSTANTS.LOW_ALTITU
     breaches,
     // Nights a rule could not be evaluated for. Non-empty means "no breaches" is not a clean result.
     unchecked,
-    firstNightChecked: alts.length === 0 ? null : unchecked.length === 0,
+    firstNightChecked: alts.length === 0 ? null : !unchecked.some((u) => u.index === 0),
     startAltM: hasStart ? startAltM : null,
     wmsBreachCount: breaches.filter((b) => wmsRules.has(b.rule)).length,
     // Mean positive gain per night spent above 3000 m (the rule is sometimes applied as a trip average).
-    averageGainPerNightAbove3000M: nightsAbove3000 ? gainAbove3000 / nightsAbove3000 : null,
+    averageGainPerNightAbove3000M: nightsAbove3000 && !unknownBefore ? gainAbove3000 / nightsAbove3000 : null,
     lowAltitudeM,
     tier: 1, verified: false,
-    flags: flagText('WMS_RULE', 'LOW_ALTITUDE_THRESHOLD', ...(unchecked.length ? ['FIRST_NIGHT_UNCHECKED'] : []), 'NOT_A_VERDICT'),
+    flags: flagText('WMS_RULE', 'LOW_ALTITUDE_THRESHOLD', ...(unchecked.some((u) => u.index === 0 && u.altM !== null) ? ['FIRST_NIGHT_UNCHECKED'] : []), 'NOT_A_VERDICT'),
   };
 }
 

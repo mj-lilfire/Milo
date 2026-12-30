@@ -9,7 +9,8 @@ import {
   routeUtcOffsetMinutes, UTC_OFFSET_MINUTES_RANGE, routePlacement, placementNotes, waypointStatusText, waypointStatusLine, sampledLineText,
   SUMMIT_LOW_NOTE_M, NOT_PLACED_LIMIT_M, NO_MAPPED_LINE,
 } from '../core/routes.js';
-import { loadIndexedTerrain } from './helpers/terrain-files.js';
+import { loadIndexedTerrain, loadGlo30Terrain } from './helpers/terrain-files.js';
+import { deriveOnLine } from '../tools/derive_positions.mjs';
 
 const DATA = fileURLToPath(new URL('../data/', import.meta.url));
 const readJson = async (rel) => JSON.parse(await readFile(DATA + rel, 'utf8'));
@@ -311,7 +312,7 @@ test('routePolylineKm ends at the summit, near the origin, and routeLengthKm car
     assert.equal(line[0].altM, r.waypoints[0].altM.typical);
     const len = routeLengthKm(r, peak);
     assert.ok(len.horizontalKm > 1 && len.horizontalKm < 40, `${r.id}: ${len.horizontalKm}`);
-    assert.ok(len.slopeKm >= len.horizontalKm);
+    if (r.waypoints.every((w) => w.altM)) assert.ok(len.slopeKm >= len.horizontalKm); else assert.equal(len.slopeKm, null, r.id);
     assert.equal(len.isLowerBound, true);
     assert.equal(len.positionsVerified, r.waypoints.every((w) => w.positionVerified));
     assert.ok(len.uncertainty.length > 0);
@@ -666,7 +667,7 @@ test('only a mapped line is offered as the route; straight links are kept apart 
   }
   assert.match(sampledLineText(placementOf('nanga-parbat-kinshofer').pl), /^straight lines between placed waypoints, which are not the route$/);
   assert.equal(sampledLineText(placementOf('everest-south-col').pl), 'the mapped route line (with straight joins, not mapped, to waypoints off it: 0.71 km in all)');
-  assert.match(sampledLineText(placementOf('lhotse-west-face').pl), /^the mapped route line \(with straight joins, not mapped, to waypoints off it: 0\.67 km in all\) and, where nothing is mapped, straight lines/);
+  assert.match(sampledLineText(placementOf('lhotse-west-face').pl), /^the mapped route line \(with straight joins, not mapped, to waypoints off it: 1\.18 km in all\) and, where nothing is mapped, straight lines/);
   assert.equal(sampledLineText(placementOf('dhaulagiri-ne-ridge').pl), null);
 });
 
@@ -677,4 +678,15 @@ test('a waypoint with a derived position off the mapped line is joined to it by 
   const pl = routePlacement(c, p, t);
   assert.deepEqual(pl.lines.map((l) => l.kind), ['mapped', 'derived']);
   assert.equal(pl.lines[1].points.length, 2);
+});
+
+test('camps put on a mapped line by their height stand where that height is', () => {
+  for (const route of routes) {
+    const id = route.id, peak = peakById.get(route.peakId);
+    for (const w of route.waypoints) {
+      if (!/first reaches|first point/.test(w.positionDerived?.method ?? '')) continue;
+      const p = deriveOnLine(route, peak, loadGlo30Terrain(peak.id), w.altM), q = toLocalKm(p.lat, p.lon, w.lat, w.lon);
+      assert.ok(Math.hypot(q.x, q.y) < 0.02, `${id} ${w.id}: ${Math.round(Math.hypot(q.x, q.y) * 1000)} m from the point for ${w.altM.typical} m`);
+    }
+  }
 });

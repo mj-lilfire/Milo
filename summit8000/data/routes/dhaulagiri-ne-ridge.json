@@ -64,7 +64,7 @@
       "altM": {
         "min": 6400,
         "max": 6700,
-        "typical": 6500
+        "typical": 6600
       },
       "positionVerified": false,
       "positionStatus": "not-found"
@@ -78,7 +78,7 @@
       "altM": {
         "min": 7250,
         "max": 7400,
-        "typical": 7250
+        "typical": 7300
       },
       "positionVerified": false,
       "positionStatus": "not-found"
@@ -307,6 +307,7 @@
     "accident-pattern: Himalayan Database lists 92 deaths on the peak (all routes) through spring 2026: 41 avalanche, 27 fall, 6 disappearance, 4 exposure/frostbite, 3 exhaustion, 3 illness, 3 AMS, 2 crevasse, 2 falling rock/ice, 1 other; 47 in spring, 41 in autumn, 4 in winter. Avalanche deaths are almost all below 7,300 m (Base Camp, the glacier below Camp 1, Camp 2 and the ridge just above it); from 7,300 m up, 18 of 29 deaths are falls and one is an avalanche. Ten of the dead had summited",
     "summit-coords-conflict: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] 8000ers.com gives 28 41 48 N, 83 29 39 E and Wikipedia 28 41 46 N, 83 29 43 E; both lie about 0.7 km east-southeast of the stored summit position, which sits 44 m from a GLO-30 high point. Primary text places the main summit at the western end of the summit ridge. Stored position left unchanged and unverified",
     "hazard-not-encoded: route-finding on the summit section is described at source but is not one of this tool's hazard types, so it is not in the hazard list and does not enter any hazard score. Several couloirs lead up; only some reach the summit ridge (wrong couloir taken in 2019). On the ridge the Western Rocky Foresummit is often mistaken for the top; the true summit is at least 100 m further west and 1-5 m higher. A metal pole marks another false summit on the East Ridge line",
+    "camp-heights-2026-12-30: typical heights now come from the guide (https://explorersweb.com/dhaulagiri-climbing-guide/): Camp 2 6,600 m (was 6,500), Camp 3 7,300 m (was 7,250). In October 2026 Camp 3 was reported lower, at 7,000-7,100 m. The ends of the Base Camp range and the upper end of Camp 2 rest only on Himalayan Database expedition records. Ranges are unchanged.",
     "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/530579647). Everything was read on 30 December 2026. OpenStreetMap: node/530579647, 28.6976088, 83.4894884. Wikipedia’s article: 28°41′46″N 83°29′43″E, 589 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°41′48″N 83°29′35″E, 364 m from OpenStreetMap’s point and 226 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (dhaulagiri.json) the ground reads 8,124 m at OpenStreetMap’s point and 7,923 m at Wikipedia’s; the highest ground within 1 km reads 8,136 m, 31 m from the first and 590 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 209 m from the marker, and say nothing about the summit."
   ],
   "verification": {

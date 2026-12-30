@@ -98,6 +98,7 @@ test('M2: the North Col line is two pieces that nothing joins, and no distance c
 test('M2: a break with no shared point is not bridged, in either stored direction', () => {
   const { r, p, t } = placed('everest-south-col');
   const cut = clone(r);
+  delete cut.routeLine.made; // it counts the points of the whole line
   // Take twenty vertices out between Camp 1 and Camp 2.
   cut.routeLine.points.splice(140, 20);
   cut.routeLine.breaksAfter = [139];
@@ -192,7 +193,7 @@ test('minor 1: a leg with a straight join at an end says so with its length', ()
     const { r, t, pl } = placed(id);
     assert.match(pl.legs[leg].joinText, text, id);
     assert.ok(placementNotes(pl).some((n) => n.startsWith('Straight joins:') && text.test(n)), id);
-    assert.match(sampledLineText(pl), /with straight joins, not mapped, to waypoints off it: 0\.\d\d km in all/, id);
+    assert.match(sampledLineText(pl), /with straight joins, not mapped, to waypoints off it: [01]\.\d\d km in all/, id);
     const sec = hazard.hazardAlongRoute(t, pl.waypoints, { sections: r.sections, placement: pl }).sections[leg];
     assert.match(sec.lineJoins, text, id);
     assert.match(sec.uncertainty, text, id);

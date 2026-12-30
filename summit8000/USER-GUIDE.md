@@ -92,7 +92,7 @@ Live opens with an invented team. You can put your own in its place.
 
 1. Press **Team and turnaround**, then **Add a person**.
 2. Enter the name, the number on the map and what the person is doing.
-3. Enter the oxygen, if you know it: bottles, litres in a full bottle, flow, and any readings of what is left. Leave out what you do not know.
+3. Enter the oxygen, if you know it: bottles, flow, and any readings of what is left. Choose **Litres** or **Bar** first (see below). Leave out what you do not know.
 4. Press **Save this person**. **Take out all sample people** removes the invented ones.
 
 Each person is marked **Entered by you** or **Sample**. While there are some of both, the heading says it is a mix. The two are never compared.
@@ -112,6 +112,18 @@ To load a tracker file:
 1. Press **Import tracker**, above the team.
 2. Choose which person it belongs to, then choose the file. Garmin inReach files (KML) and GeoJSON files work.
 3. Press **Import fixes**.
+
+#### Oxygen in bar
+
+Choose **Bar** if you read a gauge. Nothing is filled in for you.
+
+1. Enter the number of bottles, the **bottle size** (the water volume marked on the bottle, in litres) and the **full pressure** in bar. Without the size and full pressure, no litres and no hours are shown, and the row says what is missing.
+2. Press **Add a reading**. Enter the time, what the gauge shows, and how many full bottles are left, not counting this one. A gauge shows one bottle only, so enter 0 if there are no others.
+3. If the gauge is higher than at the reading before, the tool asks whether the bottle was changed.
+
+Litres are size times pressure: 4 L × 300 bar = about 1,200 L. This is approximate. A gauge reads lower in the cold for the same oxygen, and gas at high pressure does not follow the rule exactly. The range takes off a further 5 to 10 % of all the oxygen entered, an unverified planning allowance. It does not measure the cold.
+
+Changing between **Litres** and **Bar** converts nothing. Each reading stays in the unit you entered. An expedition file with bar in it cannot be opened by an older copy of the tool; older files open in this one.
 
 ### Hazards
 

@@ -4,7 +4,7 @@
 // Two headings are always on screen: Terrain, which does not change from day to day, and
 // Conditions, which would carry dates. The tool holds no dated conditions and says so.
 
-import { el, svg, clear, fill, limitsDetails, waypointStatusList, fmtNum, fmtRange } from '../ui.js';
+import { el, svg, clear, fill, limitsDetails, waypointStatusList, fmtNum, fmtRange, NO_VALUE } from '../ui.js';
 import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import { shiftIntoClear } from '../camera.js';
 import { fromSummitText } from './view3d-logic.js';
@@ -13,6 +13,7 @@ import {
   sectionAltRange, shareText, sectionMidpoint, sectionPose, corridorPoints, classesOf, overlayCells,
   sectionMarks, listedProfile, profileGeometry, sectionPath, upperRoute, profileOverRuns, listedOnProfile, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks, classLevel, outlineFor, hazardSourcing,
 } from './hazards-logic.js';
+import { NO_HEIGHT, hasHeight } from '../../core/height.js';
 import { hazardCoverage, hazardLines, hazardLineText } from '../../core/coverage.js';
 
 const CSS_ID = 'hazards-view-css';
@@ -385,7 +386,8 @@ function renderTable() {
     const alt = sectionAltRange(route, sec);
     const selected = s.selectedId === sec.id;
     const brief = derivedBrief(entry);
-    const altText = () => (alt ? fmtRange(alt.min, alt.max, 'm') : NO_SOURCED_VALUE);
+    const bare = [sec.from, sec.to].map((id) => route.waypoints.find((w) => w.id === id)).filter((w) => w && !hasHeight(w));
+    const altText = () => (alt ? fmtRange(alt.min, alt.max, 'm') : bare.length ? NO_HEIGHT : NO_SOURCED_VALUE);
 
     // ----- the short list -----
     const item = el('button', {
@@ -409,7 +411,7 @@ function renderTable() {
     body.append(
       el('tr', { role: 'row', class: selected && 'is-selected', dataset: { section: sec.id }, onClick: () => selectSection(sec.id, { focus: 'table' }) },
         el('th', { scope: 'row', role: 'rowheader' }, btn),
-        el('td', { role: 'cell', class: 'num', 'data-label': 'Altitude, listed' }, altText()),
+        el('td', { role: 'cell', class: 'num', 'data-label': 'Altitude, listed', title: bare.length ? `No height given for ${bare.map((w) => shortName(w.name)).join(' and ')}` : null }, bare.length ? NO_VALUE : altText()),
         el('td', { role: 'cell', 'data-label': 'Documented hazards', class: ['hz-doc', !entry.documented.hazards.length && 'hz-nsv'] }, hazardBrief(entry.documented.hazards)),
         brief === null ? missing() : [
           el('td', { role: 'cell', class: 'num hz-td-derived', 'data-label': 'In slope band' }, brief === 'pending' ? '\u2026' : brief.band),
@@ -520,6 +522,7 @@ function drawProfile() {
   if (!samples.length && g.listedPath) root.append(svg('path', { d: g.listedPath, class: 'hz-pf__listedline' }));
   let lastLabelX = -Infinity;
   for (const p of listed) {
+    if (!Number.isFinite(p.altM)) continue; // no height given: named in the list of waypoints, not drawn at one
     const px = g.x(p.distKm), py = g.yElev(p.altM);
     if (p.altMaxM > p.altMinM) root.append(svg('line', { x1: px, x2: px, y1: g.yElev(p.altMaxM), y2: g.yElev(p.altMinM), class: 'hz-pf__whisker' }));
     root.append(svg('circle', { cx: px, cy: py, r: 4, class: 'hz-pf__listed' }, svg('title', {}, `${p.name}: listed ${fmtRange(p.altMinM, p.altMaxM, 'm')}`)));

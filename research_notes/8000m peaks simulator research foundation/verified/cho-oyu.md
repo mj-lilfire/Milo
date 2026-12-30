@@ -27,6 +27,11 @@ No death on Cho Oyu is recorded by HDB after spring 2019, so the 2023-onward nam
 | EW-SUMMIT | https://explorersweb.com/2017/05/09/cho-oyu-summit-where-is-it-exactly-2017-05-09-60289/ | 9 May 2017, quoting a 2004 feature |
 | ARN-CHO | https://www.alanarnette.com/alans-climbs/cho-oyu/ | first-person account of a September 1998 climb with a guided team |
 | WIKI | https://en.wikipedia.org/wiki/Cho_Oyu (raw wikitext, ?action=raw) | index; infobox coordinates; summit-plateau footnotes |
+| ALP-GUIDE | https://alpenglowexpeditions.com/blog/guide-the-northwest-ridge-on-cho-oyu | guiding company, 1 May 2024; read by the coordinating session on 30 Dec 2026: ABC 5,650 m, Camp 1 6,400 m, Camp 2 7,000 m |
+| SATORI | https://www.satoriadventuresnepal.com/trip/cho-oyu-expedition | guiding company, undated; read the same way: ABC 5,700 m, Camp 1 6,400 m, Camp 2 7,100 m, Camp 3 7,450 m in one place and 7,500 m in another |
+| HK-ROUTE | https://himalayaking.com/blogs/cho-oyu-expedition-route-explained-base-camp-to-summit | guiding company, undated; read the same way: Camp 2 7,100 m, Camp 3 7,450 m. Part of the page is copied from another mountain, so it only supports the others |
+
+On 30 Dec 2026 the listed heights of ABC and Camps 1 to 3 were set from these three pages (published plans, not measured) in place of the expedition records in the field table below.
 
 Not reachable: publications.americanalpineclub.org answers every article URL with a redirect to americanalpineclub.org, which this session's network refuses, so no American Alpine Journal page could be read. www.8000ers.com: only the front page was read; the old Cho Oyu page address returned 404 and no Cho Oyu table was found. The six pages listed in the route file's `sources` other than EW-ROUTES and EW-CLOSED (alpenglowexpeditions.com, mountainfyi.com, cs.utah.edu, ai.stanford.edu) are on refused hosts.
 

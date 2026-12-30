@@ -5,6 +5,7 @@
 import {
   atAltitude, ensembleStats, findWindows, summitPressure, LICENCE_NOTES,
 } from '../../core/weather.js';
+import { typicalM } from '../../core/height.js';
 import { windChillDetail, frostbiteTimeBand } from '../../core/physiology.js';
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -226,11 +227,12 @@ export function frostbiteSpan(chillMinC, chillMaxC) {
 /**
  * Conditions at each waypoint altitude at one time step, as ranges across models. Wind chill is
  * computed per model from that model's own wind and temperature, then the range is taken.
- * Rows come back highest first. A waypoint no model level reaches has available:false.
+ * Rows come back highest first (in route order from the top down where a height is missing). A waypoint no
+ * model level reaches has available:false; so has one with no height given, whose altM is null.
  */
 export function routeProfile(series, waypoints, index) {
   const rows = waypoints.map((wp) => {
-    const altM = wp.altM?.typical ?? wp.altM;
+    const altM = isNum(wp.altM) ? wp.altM : typicalM(wp);
     const base = { id: wp.id, name: wp.name, kind: wp.kind, altM, available: false };
     if (!isNum(altM) || index < 0) return base;
     const at = atAltitude(series, altM);
@@ -265,7 +267,7 @@ export function routeProfile(series, waypoints, index) {
       frostbite: chill ? frostbiteSpan(chill.min, chill.max) : null,
     };
   });
-  return rows.sort((a, b) => (b.altM ?? -Infinity) - (a.altM ?? -Infinity));
+  return rows.every((r) => isNum(r.altM)) ? rows.sort((a, b) => b.altM - a.altM) : rows.reverse();
 }
 
 /** Pressure and West-equivalent altitude at altM for one step, as ranges across models. */

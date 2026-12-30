@@ -18,6 +18,8 @@ const manaslu = routeOf('manaslu-ne-face');
 //   choOyuNoOffset: no utcOffsetMinutes and no utcOffsetBasis. Every shipped route now states one.
 const choOyuSingleFigure = {
   ...choOyu,
+  // Made-up heights where the route file has none, so that the running figures can be compared.
+  waypoints: choOyu.waypoints.map((w, i) => (w.altM ? w : { ...w, altM: { min: 6000 + i * 500, max: 6000 + i * 500, typical: 6000 + i * 500 } })),
   sections: choOyu.sections.map((s) => (s.id === 'c3-to-summit' ? { ...s, hoursUp: { min: 6, max: 6 } } : s)),
 };
 const choOyuNoOffset = (() => { const { utcOffsetMinutes, utcOffsetBasis, ...rest } = choOyu; return rest; })();
@@ -216,11 +218,11 @@ test('night rows group members who share a finding and keep the first night apar
   assert.equal(rows[0].unchecked[0].who, 'Climber B');
   const jump = rows[1];
   assert.equal(jump.sleepName, 'Camp 3');
-  assert.equal(jump.gainText, '+1,836 m');
+  assert.equal(jump.gainText, '+1,798 m');
   assert.equal(jump.findings.length, 1);
   assert.equal(jump.findings[0].who, 'All members');
   assert.equal(jump.findings[0].rule, 'gain-over-500-above-3000');
-  assert.match(jump.findings[0].detail, /up 1836 m to 7200 m/);
+  assert.match(jump.findings[0].detail, /up 1798 m to 7162 m/);
   assert.equal(rows[3].findings.length, 0);
   assert.equal(rows[17].isSummitDay, true);
   assert.equal(rows[17].highName, 'Summit');

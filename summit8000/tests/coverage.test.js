@@ -40,8 +40,8 @@ test('all 15 routes: the groups follow routePlacement, and the sections are thos
       sum[want]++;
     });
   }
-  // 17 straight legs with an unsourced end, and Broad Peak Camp 4 to the col on the mapped line.
-  assert.deepEqual(sum, { notChecked: 30, estimated: 18, straight: 1, mapped: 33 });
+  // 18 straight legs with an unsourced end, and Broad Peak Camp 4 to the col on the mapped line.
+  assert.deepEqual(sum, { notChecked: 28, estimated: 19, straight: 1, mapped: 34 });
 });
 
 test('all 15 routes: no section without a full check is missing from the page\'s words, and each reason is the true one', () => {
@@ -125,10 +125,13 @@ test('without terrain nothing is checked, and that is the reason given', () => {
   assert.equal(nothingCheckedFields(r.route).notChecked.length, c.total);
 });
 
-test('the mapped line is checked where a stretch cannot be measured: K2 below Camp 1 and Annapurna above Camp 2 only', () => {
+test('the mapped line is checked where a stretch cannot be measured: Annapurna above Camp 2 only, and any single section', () => {
   const found = all.flatMap((r) => gapMappedStretches(of(r).placement).map((q) => [r.id, q.where, Number(q.lengthKm.toFixed(1))]));
-  assert.deepEqual(found, [['k2-abruzzi', 'below Camp 1', 5.3], ['annapurna-north-face', 'above Camp 2', 1.1]].sort((a, b) => all.findIndex((r) => r.id === a[0]) - all.findIndex((r) => r.id === b[0])));
-  const k2 = byId('k2-abruzzi');
+  assert.deepEqual(found, [['annapurna-north-face', 'above Camp 2', 0.7]]);
+  // K2 with a made-up Base Camp height that does not fit the ground: one section of its own cannot be measured.
+  const { route, peak } = all.find((r) => r.id === 'k2-abruzzi'), wrong = structuredClone(route);
+  wrong.waypoints[0].altM = { min: 5150, max: 5150, typical: 5150 };
+  const placement = routePlacement(wrong, peak, loadIndexedTerrain('k2')), k2 = { placement, coverage: hazardCoverage(placement) };
   assert.equal(hazardLines(k2.placement).length, routeLines(k2.placement).length + 1);
   assert.match(hazardLineText(k2.placement), /and the mapped route line below Camp 1$/);
   // Only mapped vertices, apart from the join to the placed camp.
