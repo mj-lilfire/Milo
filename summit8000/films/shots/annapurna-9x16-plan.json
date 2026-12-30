@@ -7,7 +7,7 @@
   "reveal": 1.2,
   "width": 0.76,
   "foot": 0.413,
-  "light": "sunset",
+  "light": "day",
   "plume": true
  },
  "summit_label": {
@@ -49,7 +49,7 @@
    "y": 0.5807,
    "size": 28,
    "with_line": true,
-   "x": 0.6307
+   "x": 0.6144
   },
   {
    "kind": "faint",

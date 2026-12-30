@@ -7,7 +7,7 @@
   "reveal": 2.5,
   "width": 0.6,
   "foot": 0.408,
-  "light": "sunset",
+  "light": "day",
   "plume": true
  },
  "summit_label": {
@@ -56,7 +56,7 @@
    "start": 16.5,
    "end": 36.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.864,
+   "y": 0.8209,
    "x": 0.5
   },
   {
