@@ -44,7 +44,7 @@ answer in `unreal/NOTES.md`:
    them). The page does not rely on it: Unreal relays between widgets (section 4, rule 5).
 9. Whether `window.devicePixelRatio` in the widget matches Unreal's DPI scale. Needed to convert
    `viewportRect` to physical pixels.
-10. Axis orientation of the imported Landscape (which Unreal axis is north). See section 6.
+10. Answered: which way the Unreal axes point. See section 6.
 
 ## 2. Layouts and URLs
 
@@ -278,13 +278,13 @@ that peak's terrain and heightmap JSON). It is only the origin of the ground and
 summit**, which can be hundreds of metres away: use the `route` message's waypoint of kind `summit`, never (0, 0). Altitude in metres above sea
 level (the DEM's vertical datum), carried separately. Positions are `[xKm, yKm]` plus `altM`.
 
-Unreal converts to its own units and axes: at the default 1 unit = 1 cm, 1 km = 100,000 units and
-1 m of altitude = 100 units, plus the Landscape's own offset. **The axis orientation of the imported Landscape is unverified.**
-Every `terrain/unreal/<peak>_unreal.json` has `axesVerified: false` (only the Z scale convention is
-marked verified, `zScaleConventionVerified: true`). Before trusting any
-position, confirm on the PC which Unreal axis is east and which is north (Unreal is left-handed,
-so one axis is probably mirrored relative to x-east/y-north), then check with a known point: the
-summit must land at `[0, 0]`, and `pick` on a feature west of the summit must give a negative x.
+In the levels as built, 1 unit = 1 cm: **Unreal X is east, Y is south and Z is altitude**, so
+`X = xKm * 100000`, `Y = -yKm * 100000`, `Z = altM * 100`. The Y axis is mirrored because Unreal is left-handed. The
+PC session confirmed this in Unreal: Everest, Lhotse and the mapped routes land where they should. `(0, 0)` is the
+origin of the ground, not the summit. A `pick` on a feature west of the origin gives a negative x.
+
+The files `terrain/unreal/<peak>_unreal.json` still say `axesVerified: false`. That is about Unreal's own `.r16`
+importer, which has not been tried; the levels were built another way (section 9).
 
 ## 7. Steps for the Unreal side
 
@@ -429,7 +429,7 @@ layout and the standalone page have none of these limits.
 - The camera a page sends is a pose computed from the route's listed positions and altitudes, not
   from the elevation model (which an embedded page does not load), so "Stand here" stands at the
   listed altitude plus 1.7 m. The host should put the eye on its own terrain.
-- Each terrain tile is centred on its peak. Everest's is 36 km across (1152 samples a side in the
+- Each terrain tile is centred on its origin, close to the peak. Everest's is 36 km across (1152 samples a side in the
   web tile), the others 32 km; the mock host's click-to-pick box assumes 32 km.
 
 
