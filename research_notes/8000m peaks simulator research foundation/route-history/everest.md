@@ -615,3 +615,27 @@ Other mismatches to be aware of:
 - Wikipedia pages that do not exist or could not be fetched: 1982 Soviet expedition, Fantasy Ridge, White Limbo, West Ridge, Southwest Face, North Face (Everest) (429), Hillary Step (429), Mount Everest in 2019/2023/2024/2025.
 - Exact date in May 2001 of the first snowboard descent and exact September 2025 date of the no-oxygen ski descent (sources conflict; see disputes).
 - Details of 2023-2026 accidents beyond annual totals (by instruction recorded as numbers only; only the 2023 total of 18 was sourced).
+
+
+## Checker corrections
+
+Independent check on 2026-12-30. All 44 source URLs were fetched again (the 8000ers.com PDFs matched the author's copies exactly) and every quote was located on the re-fetched page by script. The original file is kept at `/tmp/claude-0/s/254526353871/scratchpad/history/chk/everest/everest.before-check.json`.
+
+**Confirmed without change:** all 21 climbed-route first ascents (date, route label and names match the 8000ers.com route table and ascent list; a second source agreed wherever one exists), the route list (all 24 route labels in the 8000ers.com ascent list map to an entry; nothing extra in Wikipedia's timeline or Arnette's route key), all winter ascents, and the absence of names in accident items from 2023 onward.
+
+**Changes made:**
+
+- Added disputed/disputeNote flags to ascent objects whose 'first' status or date is contested, so a consumer cannot show them as plain fact: summary.firstSolo (Messner 1980 v Oppurg 1978), the Oppurg entry, the 1960 Chinese ascent (summary and route first ascent), Bradey 1988. Added a note (not a dispute flag) to the 1980 first winter ascent about the winter-season objection.
+- 2025 North Face ski descent: style said 'team used supplemental oxygen'. The fetched ExplorersWeb report says only that the team 'presumably' used it and that it does not say whether the skier did; reworded to quote that. Replaced a quote that carried the person's age with an age-free quote from the same publisher.
+- First winter ascent without supplementary oxygen (22 December 1987): the entry named two people, but the source attributes the no-oxygen ascent to Ang Rita only. Removed the second name from 'people' (kept as summit partner in the style note).
+- Added 'alsoSupportedBy' second-source quotes (8000ers.com ascent-list rows, Wikipedia records list) to firsts whose single quote did not itself carry the date or every name: 1953 first ascent, 1978 no-oxygen, 1975 first woman, 2000 ski descent, 1980 winter, 1973 post-monsoon, 1965 Gombu, 1978 Oppurg, 1988 paraglider, 1988 cross-over (six names).
+- First snowboard descent: added the 8000ers.com summit date (23 May 2001) and ExplorersWeb's record of a partial snowboard descent one day earlier as further versions in the dispute; replaced two quotes that carried the person's age.
+- 1995 integral Northeast Ridge: leader and style were null although a fetched ExplorersWeb page gives them; filled (leader Tadao Kanzaki; fixed ropes, oxygen) with the quote.
+- 1982 Soviet route note put the words 'made the first night ascent' in quotation marks around name spellings that are not on the page; names now as the source spells them, with the quote added to the route sources.
+- 1979 Southeast Ridge deaths: date was the summit day and the text did not match the source sequence; corrected to the source (one death in the night bivouac, one on 3 October at about 8,350 m) with a factual quote. Removed a person from a notable item whose quote did not name him. Named the skiers in the 2025 and 2026 ski firsts (not accidents) for consistency with the summary.
+- Added three sourced notable items: October 1984 (two deaths during a recovery attempt at 8,400 m), 2024 Hillary Step cornice collapse (two deaths, numbers only), and the 2014/2015/2019 annual totals.
+- Disputes: gave the 2004 speed-claim dispute its second version (it had one); shortened two quotes that carried personal details (age, occupation) using ' [...] '; added a fifth figure (23) to the 2015 toll; added six source conflicts that were only mentioned in passing or not at all: 2004 Russian route first-summit date, 1989 Lho La avalanche date, 1991 Swedish third summit date, 1996 fast-ascent time, most summits by one person (33 v 32), Second Step ladder (2007 v 2008).
+
+**Final counts:** 23 routes (21 climbed, 2 attempted-only), 43 notable items, 23 disputes, 294 sourced entries, 0 failing validation.
+
+**Still open:** American Alpine Journal and Himalayan Database records could not be read, so eight routes still have no line description or grade, and nothing after 2010 on non-standard routes is itemised. Per-route 'notable' lines remain plain text backed by the route's 'sources' list rather than one quote each; they were checked by hand against the re-fetched pages.

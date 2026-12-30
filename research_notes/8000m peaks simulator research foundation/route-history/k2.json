@@ -1,0 +1,2035 @@
+{
+  "peakId": "k2",
+  "summary": {
+    "firstAscent": {
+      "date": "1954-07-31",
+      "season": "summer",
+      "team": "1954 Italian expedition (led by Ardito Desio)",
+      "people": [
+        {
+          "name": "Achille Compagnoni",
+          "nationalityAsGiven": "ITA"
+        },
+        {
+          "name": "Lino Lacedelli",
+          "nationalityAsGiven": "ITA"
+        }
+      ],
+      "leader": "Ardito Desio",
+      "style": "expedition style; supplemental oxygen used (ExplorersWeb: 'the expedition used supplemental oxygen')",
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "The 1954 Italian expedition finally succeeded in ascending to the summit of K2 via the Abruzzi Spur on 31 July 1954. The expedition was led by Ardito Desio, and the two climbers who reached the summit were Lino Lacedelli and Achille Compagnoni."
+    },
+    "firstWinterAscent": {
+      "date": "2021-01-16",
+      "season": "winter",
+      "team": "Three Nepali teams that merged on the mountain (ExplorersWeb); '10-person Nepalese team' (Wikipedia)",
+      "people": [
+        {
+          "name": "Mingma Gyalje Sherpa",
+          "nationalityAsGiven": "Nepal"
+        },
+        {
+          "name": "Nirmal Purja",
+          "nationalityAsGiven": "Nepal (Wikipedia: Nepalese-British)"
+        },
+        {
+          "name": "Gelje Sherpa",
+          "nationalityAsGiven": "Nepal"
+        },
+        {
+          "name": "Mingma David Sherpa",
+          "nationalityAsGiven": "Nepal"
+        },
+        {
+          "name": "Mingma Tenzi Sherpa",
+          "nationalityAsGiven": "Nepal"
+        },
+        {
+          "name": "Dawa Temba Sherpa",
+          "nationalityAsGiven": "Nepal"
+        },
+        {
+          "name": "Pem Chhiri Sherpa",
+          "nationalityAsGiven": "Nepal"
+        },
+        {
+          "name": "Kilu Pemba Sherpa",
+          "nationalityAsGiven": "Nepal"
+        },
+        {
+          "name": "Dawa Tenjing Sherpa",
+          "nationalityAsGiven": "Nepal"
+        },
+        {
+          "name": "Sona Sherpa",
+          "nationalityAsGiven": "Nepal"
+        }
+      ],
+      "leader": null,
+      "style": "Abruzzi Spur with a detour via the Cesen route below Camp 4; supplemental oxygen used by nine; Nirmal Purja reported as without supplemental oxygen",
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "Ten climbers made the first winter summit on 16 January 2021. The group summited together, and consisted of Mingma Gyalje Sherpa, Nirmal Purja, Gelje Sherpa, Mingma David Sherpa, Mingma Tenzi Sherpa, Dawa Temba Sherpa, Pem Chhiri Sherpa, Kilu Pemba Sherpa, Dawa Tenjing Sherpa, and Sona Sherpa."
+    },
+    "firstWithoutSupplementaryOxygen": {
+      "date": "1978-09-06",
+      "season": "post-monsoon (September)",
+      "team": "American expedition led by Jim Whittaker",
+      "people": [
+        {
+          "name": "Louis Reichardt",
+          "nationalityAsGiven": "USA"
+        }
+      ],
+      "leader": "Jim Whittaker",
+      "style": "no supplemental oxygen. DISPUTED between sources: Wikipedia (Louis Reichardt) names Reichardt; ExplorersWeb says either Reichardt (6 Sept 1978) or John Roskelley (7 Sept 1978). Not resolved here; see disputes.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Louis_Reichardt",
+      "quote": "New route and third ascent of peak, First summiter without supplemental oxygen.",
+      "disputed": true,
+      "alternativeClaim": {
+        "date": "1978-09-07",
+        "people": [
+          {
+            "name": "John Roskelley",
+            "nationalityAsGiven": null
+          }
+        ],
+        "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+        "quote": "Either Reichardt or Roskelley is the first person to summit K2 without bottled oxygen. Reichardt abandoned his oxygen bottle on the way up because it didn’t work. Roskelley summited after Reichardt but never had O2 with him."
+      }
+    },
+    "firstSolo": null,
+    "firstByAWoman": {
+      "date": "1986-06-23",
+      "season": "summer",
+      "team": null,
+      "people": [
+        {
+          "name": "Wanda Rutkiewicz",
+          "nationalityAsGiven": "Polish"
+        }
+      ],
+      "leader": null,
+      "style": "without bottled oxygen (Wikipedia, 1986 K2 disaster)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "The first woman to summit K2 was Polish climber Wanda Rutkiewicz on 23 June 1986."
+    },
+    "firstSkiOrSnowboardDescent": {
+      "date": "2018-07-22",
+      "season": "summer",
+      "team": null,
+      "people": [
+        {
+          "name": "Andrzej Bargiel",
+          "nationalityAsGiven": "Polish"
+        }
+      ],
+      "leader": null,
+      "style": "ascent without oxygen via the Basque/Cesen route; ski descent Abruzzi - Cesen/Basque route - Messner's variant - Polish route, with one 50 m rappel around the Bottleneck (ExplorersWeb)",
+      "sourceUrl": "https://explorersweb.com/bargiel-skis-k2/",
+      "quote": "Polish ski mountaineer Andrzej Bargiel has become the first person in history to ski down from the summit of the second highest mountain in the world."
+    },
+    "otherFirsts": [
+      {
+        "what": "Second ascent of K2; first Pakistani summiter",
+        "date": "1977-08-09",
+        "season": "summer",
+        "team": "Japanese expedition led by Ichiro Yoshizawa",
+        "people": [
+          {
+            "name": "Ashraf Aman",
+            "nationalityAsGiven": "Pakistani"
+          }
+        ],
+        "leader": "Ichiro Yoshizawa",
+        "style": "Abruzzi Spur; more than 1,500 porters",
+        "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+        "quote": "On 9 August 1977, 23 years after the Italian expedition, Ichiro Yoshizawa led the second successful ascent, with Ashraf Aman as the first native Pakistani climber."
+      },
+      {
+        "what": "Fourth ascent of K2; Abruzzi Spur climbed without bottled oxygen (8000ers.com gives 12.07.1979 its own dated line under this route; no fetched source says \"first\" in words)",
+        "date": "1979-07-12",
+        "season": "summer",
+        "team": "Italian-German-Austrian team led by Reinhold Messner",
+        "people": [
+          {
+            "name": "Reinhold Messner",
+            "nationalityAsGiven": "ITA"
+          },
+          {
+            "name": "Michael Dacher",
+            "nationalityAsGiven": "GER"
+          }
+        ],
+        "leader": "Reinhold Messner",
+        "style": "fixed ropes and high-altitude camps, no bottled oxygen",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Reinhold_Messner",
+        "quote": "The route was equipped with fixed ropes and high-altitude camps, but no hauling equipment (Hochträger) or bottled oxygen was used. On 12 July, Messner and Dacher reached the summit"
+      },
+      {
+        "what": "First climber to reach the summit of K2 twice",
+        "date": "1986-07-05",
+        "season": "summer",
+        "team": "Agostino da Polenza's international expedition",
+        "people": [
+          {
+            "name": "Josef Rakoncaj",
+            "nationalityAsGiven": "Czech"
+          }
+        ],
+        "leader": "Agostino da Polenza",
+        "style": "second summit via the Abruzzi Spur; first was the North Ridge on 31 July 1983",
+        "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+        "quote": "The first climber to reach the summit of K2 twice was Czech climber Josef Rakoncaj. Rakoncaj was a member of the 1983 Italian expedition led by Francesco Santon, which made the second successful ascent of the North Ridge (31 July 1983). Three years later, on 5 July 1986, he reached the summit via the Abruzzi Spur"
+      },
+      {
+        "what": "Only autumn summit of K2 and latest summit date on record (North Ridge)",
+        "date": "2007-10-02",
+        "season": "autumn",
+        "team": null,
+        "people": [
+          {
+            "name": "Denis Urubko",
+            "nationalityAsGiven": null
+          },
+          {
+            "name": "Sergey Samoilov",
+            "nationalityAsGiven": "Kazakhstan"
+          }
+        ],
+        "leader": null,
+        "style": "two-man team; climbed the 1982 Japanese route after abandoning a new-route plan",
+        "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+        "quote": "This was the only time that K2 was summited in autumn, and conditions were close to winterly."
+      },
+      {
+        "what": "First woman to complete all 14 eight-thousanders without supplemental oxygen, finishing on K2 by the North Ridge",
+        "date": "2011-08-23",
+        "season": "summer",
+        "team": null,
+        "people": [
+          {
+            "name": "Gerlinde Kaltenbrunner",
+            "nationalityAsGiven": "Austria"
+          },
+          {
+            "name": "Vassiliy Pivtsov",
+            "nationalityAsGiven": "Kazakhstan"
+          },
+          {
+            "name": "Maxut Zhumayev",
+            "nationalityAsGiven": "Kazakhstan"
+          },
+          {
+            "name": "Darius Zaluski",
+            "nationalityAsGiven": "Poland"
+          }
+        ],
+        "leader": null,
+        "style": "North Ridge; without supplemental oxygen",
+        "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+        "quote": "On Aug. 23, 2011, Gerlinde Kaltenbrunner of Austria became the first woman to complete the 14 8,000’ers without supplemental oxygen, after an epic climb of the North Ridge."
+      },
+      {
+        "what": "First team of Pakistani climbers to summit K2",
+        "date": "2014-07-26",
+        "season": "summer",
+        "team": "K2 60 Years Later (six Pakistani and three Italian climbers)",
+        "people": [],
+        "leader": null,
+        "style": null,
+        "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+        "quote": "On 26 July 2014, the first team of Pakistani climbers scaled K2."
+      },
+      {
+        "what": "First Nepali women to climb K2",
+        "date": "2014-07-26",
+        "season": "summer",
+        "team": null,
+        "people": [
+          {
+            "name": "Pasang Lhamu Sherpa Akita",
+            "nationalityAsGiven": "Nepali"
+          },
+          {
+            "name": "Maya Sherpa",
+            "nationalityAsGiven": "Nepali"
+          },
+          {
+            "name": "Dawa Yangzum Sherpa",
+            "nationalityAsGiven": "Nepali"
+          }
+        ],
+        "leader": null,
+        "style": null,
+        "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+        "quote": "Another team, consisting of Pasang Lhamu Sherpa Akita, Maya Sherpa, and Dawa Yangzum Sherpa, became the first Nepali women to climb K2."
+      },
+      {
+        "what": "Winter summit reported without supplemental oxygen (one source asks for a more detailed account; see disputes)",
+        "date": "2021-01-16",
+        "season": "winter",
+        "team": "Nepali winter team",
+        "people": [
+          {
+            "name": "Nirmal Purja",
+            "nationalityAsGiven": "Nepal (Wikipedia: Nepalese-British)"
+          }
+        ],
+        "leader": null,
+        "style": "reported as without supplemental oxygen",
+        "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+        "quote": "Nirmal Purja was the only one who reached the summit without the use of supplemental oxygen.",
+        "disputed": true
+      },
+      {
+        "what": "First ski descent of the Bottleneck (not from the summit)",
+        "date": "2009-08-04",
+        "season": "summer",
+        "team": null,
+        "people": [
+          {
+            "name": "Dave Watson",
+            "nationalityAsGiven": null
+          }
+        ],
+        "leader": null,
+        "style": "ski descent of the Bottleneck only",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Bottleneck_(K2)",
+        "quote": "On August 4, 2009, Dave Watson became the first person to ski down the Bottleneck."
+      }
+    ]
+  },
+  "routes": [
+    {
+      "id": "abruzzi-spur",
+      "name": "Abruzzi Spur (Southeast Ridge)",
+      "alsoKnownAs": [
+        "SE Ridge (Abruzzi Spur)",
+        "Abruzzi Ridge",
+        "Abruzzi route",
+        "South East Spur"
+      ],
+      "side": "Southeast ridge above the Godwin-Austen Glacier, Pakistani side",
+      "isNormalRoute": true,
+      "matchesProjectRouteId": "k2-abruzzi",
+      "description": "The standard route follows the peak's southeast ridge from an advanced base camp at about 5,400 m, alternating rock ribs and snow/ice fields with technical rock on House's Chimney and the Black Pyramid. Above the Black Pyramid exposed slopes lead to the Shoulder, and the last major obstacle is the Bottleneck couloir beneath an ice cliff of seracs east of the summit. Wikipedia gives the Bottleneck as about 8,200 m with a steepness of 50 to 60 degrees and calls it the most dangerous part of the route.",
+      "grade": null,
+      "firstAscent": {
+        "date": "1954-07-31",
+        "season": "summer",
+        "team": "1954 Italian expedition (led by Ardito Desio)",
+        "people": [
+          {
+            "name": "Achille Compagnoni",
+            "nationalityAsGiven": "ITA"
+          },
+          {
+            "name": "Lino Lacedelli",
+            "nationalityAsGiven": "ITA"
+          }
+        ],
+        "leader": "Ardito Desio",
+        "style": "expedition style; supplemental oxygen used (ExplorersWeb: 'the expedition used supplemental oxygen')",
+        "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+        "quote": "The 1954 Italian expedition finally succeeded in ascending to the summit of K2 via the Abruzzi Spur on 31 July 1954. The expedition was led by Ardito Desio, and the two climbers who reached the summit were Lino Lacedelli and Achille Compagnoni."
+      },
+      "firstWinterAscent": {
+        "date": "2021-01-16",
+        "season": "winter",
+        "team": "Three Nepali teams that merged on the mountain (ExplorersWeb); '10-person Nepalese team' (Wikipedia)",
+        "people": [
+          {
+            "name": "Mingma Gyalje Sherpa",
+            "nationalityAsGiven": "Nepal"
+          },
+          {
+            "name": "Nirmal Purja",
+            "nationalityAsGiven": "Nepal (Wikipedia: Nepalese-British)"
+          },
+          {
+            "name": "Gelje Sherpa",
+            "nationalityAsGiven": "Nepal"
+          },
+          {
+            "name": "Mingma David Sherpa",
+            "nationalityAsGiven": "Nepal"
+          },
+          {
+            "name": "Mingma Tenzi Sherpa",
+            "nationalityAsGiven": "Nepal"
+          },
+          {
+            "name": "Dawa Temba Sherpa",
+            "nationalityAsGiven": "Nepal"
+          },
+          {
+            "name": "Pem Chhiri Sherpa",
+            "nationalityAsGiven": "Nepal"
+          },
+          {
+            "name": "Kilu Pemba Sherpa",
+            "nationalityAsGiven": "Nepal"
+          },
+          {
+            "name": "Dawa Tenjing Sherpa",
+            "nationalityAsGiven": "Nepal"
+          },
+          {
+            "name": "Sona Sherpa",
+            "nationalityAsGiven": "Nepal"
+          }
+        ],
+        "leader": null,
+        "style": "Abruzzi Spur with a detour via the Cesen route below Camp 4; supplemental oxygen used by nine; Nirmal Purja reported as without supplemental oxygen",
+        "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+        "quote": "Ten climbers made the first winter summit on 16 January 2021. The group summited together, and consisted of Mingma Gyalje Sherpa, Nirmal Purja, Gelje Sherpa, Mingma David Sherpa, Mingma Tenzi Sherpa, Dawa Temba Sherpa, Pem Chhiri Sherpa, Kilu Pemba Sherpa, Dawa Tenjing Sherpa, and Sona Sherpa."
+      },
+      "otherSeasonFirsts": [],
+      "repeats": "Wikipedia: 'The standard route of ascent, used by 75% of all climbers'. The 8000ers.com route list (file dated 27 Aug 2010) shows the figure 181 against the 1954 entry and 114 against the 1979 entry for this route; the column headings are not present in the PDF text, so the meaning of those figures is not asserted here.",
+      "status": "climbed",
+      "notable": [
+        "1909: the Duke of the Abruzzi's expedition reached about 6,250 m on the spur (Wikipedia; ExplorersWeb says 'around 6,000m').",
+        "1938: Charles Houston's American expedition; William House first climbed the chimney now called House's Chimney; Paul Petzoldt reached 7,925 m (ExplorersWeb).",
+        "1939: Fritz Wiessner and Pasang Lama reached 8,385 m; four members died (ExplorersWeb, 8000ers.com).",
+        "1953: Houston's team was pinned at about 7,800 m for 10 days; Pete Schoening's belay held a six-man fall; Art Gilkey was lost (Wikipedia, ExplorersWeb).",
+        "1977-08-09: second ascent of K2, Japanese expedition led by Ichiro Yoshizawa, with Ashraf Aman the first Pakistani summiter (Wikipedia; ExplorersWeb gives 8-9 August and seven members).",
+        "1979-07-12: Reinhold Messner and Michael Dacher, fourth ascent of K2, without bottled oxygen (Wikipedia: Reinhold Messner; ExplorersWeb).",
+        "A serac collapse around 2001 is given by Wikipedia as part of the reason no climbers summited in 2002 and 2003.",
+        "2021-01-16: first winter ascent; above Camp 3 an impassable crevasse made the team move left 'through the Cesen route' to reach Camp 4 (ExplorersWeb).",
+        "Speed: Benoit Chamoux, 23 hours without oxygen in 1986; Chhiring Sherpa 12 h 20 min with oxygen on 2022-07-28; Benjamin Vedrines 11 hours without bottled oxygen on 2024-07-28 (ExplorersWeb).",
+        "2023: 'All of the K2 summits used the Abruzzi (SE Ridge) route' (alanarnette.com)."
+      ],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "The standard route of ascent, used by 75% of all climbers, is the Abruzzi Spur, located on the Pakistani side, first attempted by Prince Luigi Amedeo, Duke of the Abruzzi in 1909."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "The last major obstacle is a narrow couloir known as the \"Bottleneck\", which places climbers dangerously close to a wall of seracs that form an ice cliff to the east of the summit."
+        },
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "1 31. 07. 1954 SE Ridge (Abruzzi Spur) 181 COMPAGNONI Achille ITA"
+        },
+        {
+          "url": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "K2 was first ascended by Italian climbers Lino Lacedelli and Achille Compagnoni on July 31, 1954, via the Abruzzi Spur. Led by Ardito Desio, the expedition used supplemental oxygen."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Bottleneck_(K2)",
+          "quote": "this stretch is the most dangerous part of the route"
+        },
+        {
+          "url": "https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/",
+          "quote": "moved more on the left through the Cesen route and finally managed to reach Camp 4."
+        },
+        {
+          "url": "https://www.alanarnette.com/2023/08/01/k2-2023-coverage-sherpas-dominate-k2/",
+          "quote": "All of the K2 summits used the Abruzzi (SE Ridge) route."
+        }
+      ]
+    },
+    {
+      "id": "northeast-ridge",
+      "name": "Northeast Ridge (finishing by an East Face traverse to the upper Abruzzi Spur)",
+      "alsoKnownAs": [
+        "NE Ridge - Abruzzi Spur",
+        "Northeast Ridge/East Face and Abruzzi Ridge",
+        "American route 1978"
+      ],
+      "side": "Northeast ridge; Pakistani side approach per Wikipedia ('All major climbing routes are located on the Pakistani side'); ExplorersWeb's 2025 article describes it as climbed 'from China' (source conflict, not resolved here)",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "A long, corniced ridge. The top of the route traversed left across the East Face to avoid a vertical headwall and joined the uppermost part of the Abruzzi route. ExplorersWeb describes knife-edge climbing on the ridge at about 7,010 m.",
+      "grade": null,
+      "firstAscent": {
+        "date": "1978-09-06",
+        "season": "post-monsoon (September)",
+        "team": "American expedition led by Jim Whittaker",
+        "people": [
+          {
+            "name": "Louis Reichardt",
+            "nationalityAsGiven": "USA"
+          },
+          {
+            "name": "James Wickwire",
+            "nationalityAsGiven": "USA"
+          }
+        ],
+        "leader": "Jim Whittaker (James Whittaker)",
+        "style": "Reichardt without supplemental oxygen (8000ers.com marks Reichardt but not Wickwire; ExplorersWeb says 'They summited without bottled oxygen' and then qualifies it)",
+        "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+        "quote": "On September 6, 1978, Louis Reichardt and James Wickwire summited. John Roskelley and Rick Ridgeway topped out the next day. This was the third ascent of K2."
+      },
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": "ExplorersWeb (2022): 'It has never been repeated.' The 8000ers.com list (2010 file) shows the figures 4 and 2 against this route (column headings not present in the PDF text).",
+      "status": "climbed",
+      "notable": [
+        "1902: first serious attempt on K2 (Eckenstein, Crowley and others) was by the Northeast Ridge; Wikipedia gives a high point of 6,525 m, ExplorersWeb says 'only made it to 6,000m'.",
+        "1976: Polish expedition led by Janusz Kurczab was first on the ridge but did not summit because of poor weather (Wikipedia).",
+        "1978-09-07: John Roskelley and Rick Ridgeway summited the day after the first pair (ExplorersWeb).",
+        "Wickwire bivouacked about 150 m below the summit (Wikipedia).",
+        "Third ascent of K2 and, per sources, the first ascent without bottled oxygen (see disputes)."
+      ],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "The third ascent of K2 was in 1978, via a new route, the long and corniced Northeast Ridge. The top of the route traversed left across the East Face to avoid a vertical headwall and joined the uppermost part of the Abruzzi route."
+        },
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "2 06. 09. 1978 NE Ridge - Abruzzi Spur 4 2 REICHARDT Louis F. x USA"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "First crossed by a Polish expedition led by Janusz Kurczab in 1976. The team was not able to summit due to poor weather."
+        },
+        {
+          "url": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "It was the third ascent of the mountain and the first ascent without O2. It has never been repeated."
+        },
+        {
+          "url": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+          "quote": "They climbed the Northeast Ridge from China and then traversed the East Face to meet the Abruzzi Spur"
+        }
+      ]
+    },
+    {
+      "id": "west-ridge-southwest-side",
+      "name": "West Ridge / Southwest side",
+      "alsoKnownAs": [
+        "West Ridge",
+        "West Ridge/SW side",
+        "Southwest Ridge 1981",
+        "West/South West Ridge"
+      ],
+      "side": "West ridge, Pakistani side (Wikipedia says the route 'starts on the distant Negrotto Glacier')",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "From the foot of the mountain an ice headwall leads to the West Ridge proper, which is quite rocky; Wikipedia describes unpredictable bands of rock and snowfields. The 1981 first ascensionists finished up the upper section of the Magic Line pillar from 8,400 m to the summit (ExplorersWeb).",
+      "grade": null,
+      "firstAscent": {
+        "date": "1981-08-07",
+        "season": "summer",
+        "team": "Japanese expedition led by Teruo Matsuura (Wikipedia: Waseda University Expedition)",
+        "people": [
+          {
+            "name": "Eiho Otani",
+            "nationalityAsGiven": "Japanese"
+          },
+          {
+            "name": "Nazir Ahmad Sabir",
+            "nationalityAsGiven": "Pakistani"
+          }
+        ],
+        "leader": "Teruo Matsuura",
+        "style": "supplemental oxygen used to open the route",
+        "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+        "quote": "This route, on the West Face of K2, was first climbed in 1981 by a Japanese expedition under the leadership of Teruo Matsuura. It was the fifth ascent of the mountain. Japanese climber Eiho Otani and Pakistani climber Nazir Ahmad Sabir topped out on August 7 that year."
+      },
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [
+        {
+          "date": "1993-09-02",
+          "season": "post-monsoon (September)",
+          "team": null,
+          "people": [
+            {
+              "name": "Dan Mazur",
+              "nationalityAsGiven": "U.S."
+            },
+            {
+              "name": "Jonathan Pratt",
+              "nationalityAsGiven": "UK"
+            }
+          ],
+          "leader": null,
+          "style": "8000ers.com marks both climbers with the same marker it gives to no-oxygen ascents elsewhere (column heading not present in the PDF text)",
+          "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+          "quote": "Jonathan Pratt (UK) and Dan Mazur (U.S.) also succeeded at the tail end of summer. The climbers went up the West Ridge and the Southwest Side, summiting on Sept. 2, 1993."
+        }
+      ],
+      "repeats": "ExplorersWeb (2021): 'The West Ridge has been climbed in its entirety three times before, but always with extensive use of fixed ropes.' The 8000ers.com list (2010 file) has entries for 1981 and 1993 on this route and a separate 1997 'West Ridge/Face variation'.",
+      "status": "climbed",
+      "notable": [
+        "1978-06-12: Chris Bonington's British expedition, the first attempt on the line; Nick Estcourt died in an avalanche near Camp II (ExplorersWeb; 8000ers.com fatalities list).",
+        "Fifth ascent of K2 (ExplorersWeb).",
+        "2021: Ian Welsted and Graham Zimmerman attempted the ridge in alpine style and retreated (ExplorersWeb)."
+      ],
+      "sources": [
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "3 07. 08. 1981 West Ridge/SW side 4 OHTANI Eiho JAP"
+        },
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "3 02. 09. 1993 West Ridge/SW side 2 MAZUR Daniel x USA"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "First climbed in 1981 by a Japanese team. This route starts on the distant Negrotto Glacier and goes through unpredictable bands of rock and snowfields."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Nazir_Sabir",
+          "quote": "Sabir, followed by Eiho Otani, reached the summit of K2 on 7 August 1981."
+        },
+        {
+          "url": "https://explorersweb.com/k2-west-ridge/",
+          "quote": "The West Ridge has been climbed in its entirety three times before, but always with extensive use of fixed ropes."
+        },
+        {
+          "url": "https://explorersweb.com/history-k2-magic-line/",
+          "quote": "in 1981, Eiho Otani of Japan and Nazir Ahmad Sabir of Pakistan climbed the upper section of the Magic Line pillar, from 8,400m to the summit, while opening their route on the West Face of K2."
+        },
+        {
+          "url": "https://explorersweb.com/karakorum-the-summiters-the-fallen-and-the-survivors/",
+          "quote": "Ian Welsted and Graham Zimmerman have safely returned to Base Camp after retreating from the swelteringly hot West Ridge of K2."
+        }
+      ]
+    },
+    {
+      "id": "west-ridge-face-variation-1997",
+      "name": "West Ridge / West Face variation (1997)",
+      "alsoKnownAs": [
+        "West Ridge/Face variation"
+      ],
+      "side": "West side, Pakistani side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "Listed by 8000ers.com as a separate, numbered route entry ('West Ridge/Face variation') first climbed on 19 July 1997. No fetched source describes the line taken.",
+      "grade": null,
+      "firstAscent": {
+        "date": "1997-07-19",
+        "season": "summer",
+        "team": null,
+        "people": [
+          {
+            "name": "Osamu Tanabe",
+            "nationalityAsGiven": "JAP"
+          },
+          {
+            "name": "Mikio Suzuki",
+            "nationalityAsGiven": "JAP"
+          },
+          {
+            "name": "Kunihito Nakagawa",
+            "nationalityAsGiven": "JAP"
+          }
+        ],
+        "leader": null,
+        "style": null,
+        "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+        "quote": "10 19. 07. 1997 West Ridge/Face variation 11 TANABE Osamu JAP"
+      },
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": "The 8000ers.com list (2010 file) shows the figure 11 against this entry (column headings not present in the PDF text). No statement about repeats found.",
+      "status": "climbed",
+      "notable": [
+        "Only source is the 8000ers.com route list; not described on the Wikipedia K2 page or in the ExplorersWeb route survey, which counts 'nine other routes' besides the Abruzzi."
+      ],
+      "sources": [
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "10 19. 07. 1997 West Ridge/Face variation 11 TANABE Osamu JAP"
+        },
+        {
+          "url": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "Aside from the Abruzzi route, there are nine other routes on K2. Some have only been completed once."
+        }
+      ]
+    },
+    {
+      "id": "north-ridge",
+      "name": "North Ridge (Japanese route, 1982)",
+      "alsoKnownAs": [
+        "North Pillar",
+        "Japanese route",
+        "1982 Japanese route"
+      ],
+      "side": "North ridge, Chinese side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "Almost opposite the Abruzzi Spur, the route ascends a long, steep, primarily rock ridge to Camp IV, the 'Eagle's Nest' at 7,900 m, then crosses a slide-prone hanging glacier by a leftward climbing traverse to reach a snow couloir which accesses the summit. It is rarely climbed, partly because access involves crossing the Shaksgam River.",
+      "grade": null,
+      "firstAscent": {
+        "date": "1982-08-14",
+        "season": "summer",
+        "team": "Japanese expedition (Japan Mountaineering Association) led by Isao Shinkai and Masatsugu Konishi",
+        "people": [
+          {
+            "name": "Naoe Sakashita",
+            "nationalityAsGiven": "Japanese"
+          },
+          {
+            "name": "Hiroshi Yoshino",
+            "nationalityAsGiven": "Japanese"
+          },
+          {
+            "name": "Yukihiro Yanagisawa",
+            "nationalityAsGiven": "Japanese"
+          }
+        ],
+        "leader": "Isao Shinkai and Masatsugu Konishi",
+        "style": "without supplemental oxygen (ExplorersWeb)",
+        "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+        "quote": "In 1982, a Japanese team made history by opening the North Ridge route from China. Naoe Sakashita, Hiroshi Yoshino, and Yukihiro Yanagisawa summited on August 14. Yanagisawa fell to his death while descending. Four other members of the team reached the summit the next day."
+      },
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [
+        {
+          "date": "2007-10-02",
+          "season": "autumn",
+          "team": null,
+          "people": [
+            {
+              "name": "Denis Urubko",
+              "nationalityAsGiven": null
+            },
+            {
+              "name": "Sergey Samoilov",
+              "nationalityAsGiven": "Kazakhstan"
+            }
+          ],
+          "leader": null,
+          "style": "two-man team; original plan was a new route",
+          "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+          "quote": "Urubko joined regular climbing partner Sergey Samoilov of Kazakhstan, topping out on the North Ridge on the Chinese side of the mountain on Oct. 2, 2007"
+        }
+      ],
+      "repeats": "Wikipedia: 'It is rarely climbed'; 'usually at most two teams are encamped below the North Ridge.' The 8000ers.com list (2010 file) shows the figures 28 and 26 against this route (column headings not present in the PDF text).",
+      "status": "climbed",
+      "notable": [
+        "1982-08-15: Kazushige Takami, Haruichi Kawamura, Tatsuji Shigeno and Hironobu Kamuro summited the day after the first three (ExplorersWeb); sixth ascent of K2.",
+        "1982-08-15: Yukihiro Yanagisawa died in a fall on the descent (8000ers.com fatalities list dates it 15.08.1982).",
+        "1983-07-31: second ascent of the North Ridge by the Italian expedition led by Francesco Santon (Wikipedia).",
+        "1990: Greg Child, Greg Mortimer and Steve Swenson climbed it alpine style above Camp 2, using some fixed ropes already placed by a Japanese team (Wikipedia).",
+        "Winter 2002/2003: Polish-led winter expedition under Krzysztof Wielicki; Camp IV at 7,650 m was the high point (Wikipedia).",
+        "2007-10-02: Denis Urubko and Sergey Samoilov, the only autumn summit (ExplorersWeb).",
+        "2011-08-23: Gerlinde Kaltenbrunner, Vassiliy Pivtsov, Maxut Zhumayev and Darius Zaluski (ExplorersWeb)."
+      ],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "Almost opposite the Abruzzi Spur is the North Ridge, which ascends the Chinese side of the peak. It is rarely climbed, partly due to very difficult access, involving crossing the Shaksgam River, which is a hazardous undertaking."
+        },
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "4 14. 08. 1982 North Ridge 28 26 SAKASHITA Naoé x JAP"
+        },
+        {
+          "url": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "The north ridge was first climbed in 1982 by a Japanese expedition led by Isao Shinkai and Masatsugu Konishi. Between August 14 and 15, seven climbers reached the summit without supplemental oxygen."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "Besides the original Japanese ascent, a notable ascent of the North Ridge was the one in 1990 by Greg Child, Greg Mortimer, and Steve Swenson, which was done alpine style above Camp 2, though using some fixed ropes already put in place by a Japanese team."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "Rakoncaj was a member of the 1983 Italian expedition led by Francesco Santon, which made the second successful ascent of the North Ridge (31 July 1983)."
+        }
+      ]
+    },
+    {
+      "id": "south-face-polish-line",
+      "name": "South Face (Polish Line / Central Rib)",
+      "alsoKnownAs": [
+        "Polish Line",
+        "Central Rib",
+        "Kukuczka-Piotrowski route",
+        "Polish route"
+      ],
+      "side": "South face, Pakistani side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "The route starts off the first part of the Southwest Pillar, then deviates into an exposed snow-covered cliff area, through a gully known as 'the Hockey Stick', and up further exposed ground to join the Abruzzi Spur below the summit. Sources describe it as extremely exposed, full of seracs and avalanche-prone.",
+      "grade": null,
+      "firstAscent": {
+        "date": "1986-07-08",
+        "season": "summer",
+        "team": null,
+        "people": [
+          {
+            "name": "Jerzy Kukuczka",
+            "nationalityAsGiven": "Poles"
+          },
+          {
+            "name": "Tadeusz Piotrowski",
+            "nationalityAsGiven": "Poles"
+          }
+        ],
+        "leader": null,
+        "style": "no supplemental oxygen; Wikipedia (Jerzy Kukuczka) lists it as 'New Route, Partial alpine style'",
+        "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+        "quote": "This dangerous line was first climbed on July 8, 1986, by Poles Jerzy Kukuczka and Tadeusz Piotrowski. The route is full of seracs, and Piotrowski suffered a fatal fall during the descent. They did not use supplemental oxygen, and the route has never been repeated."
+      },
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": "ExplorersWeb (2022): 'the route has never been repeated'. Wikipedia: 'so far, no one has repeated Kukuczka and Piotrowski's achievement.' Its lower part was used in a 2024 link-up and in the 2018 ski descent (see separate entries/notable).",
+      "status": "climbed",
+      "notable": [
+        "1986-07-10: Tadeusz Piotrowski fell to his death while descending by the Abruzzi Spur (Wikipedia; 8000ers.com fatalities list).",
+        "Wikipedia reports that Reinhold Messner called it a suicidal route.",
+        "2018-07-22: the lower Polish route was the final section of Andrzej Bargiel's ski descent (ExplorersWeb).",
+        "2024-07-28: Jean Yves Fredriksen linked the Polish line, the Messner Traverse and the Cesen route (ExplorersWeb)."
+      ],
+      "sources": [
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "5 08. 07. 1986 South Face (Central Rib) 2 2 KUKUCZKA Jerzy x POL"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "Extremely exposed, demanding, and dangerous. In July 1986, Jerzy Kukuczka and Tadeusz Piotrowski summited on this route. Piotrowski was killed while descending on the Abruzzi Spur."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "Reinhold Messner called it a suicidal route and so far, no one has repeated Kukuczka and Piotrowski's achievement."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/1986_K2_disaster",
+          "quote": "Polish climber Tadeusz Piotrowski fell to his death after a successful summit of the central rib of the south face on 10 July."
+        }
+      ]
+    },
+    {
+      "id": "magic-line",
+      "name": "South-Southwest Pillar (Magic Line)",
+      "alsoKnownAs": [
+        "Magic Line",
+        "SSW Pillar",
+        "Southwest Pillar",
+        "SSW Ridge",
+        "south-southwest ridge"
+      ],
+      "side": "South-southwest pillar/ridge, Pakistani side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "A very technical line up K2's south-southwest ridge, named the 'Magic Line' by Reinhold Messner and regarded at the time as the most difficult challenge of the era. Wikipedia calls it 'Very technical, and the second most demanding'. The 1986 first-ascent party descended by the Abruzzi route.",
+      "grade": null,
+      "firstAscent": {
+        "date": "1986-08-03",
+        "season": "summer",
+        "team": "Polish-Slovak expedition led by Janusz Majer",
+        "people": [
+          {
+            "name": "Wojciech Wroz",
+            "nationalityAsGiven": "POL"
+          },
+          {
+            "name": "Przemyslaw Piasecki",
+            "nationalityAsGiven": "POL"
+          },
+          {
+            "name": "Peter Bozik",
+            "nationalityAsGiven": "SLK"
+          }
+        ],
+        "leader": "Janusz Majer",
+        "style": "without bottled oxygen; used ropes set by American and Italian teams on the lower route",
+        "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+        "quote": "It was first climbed by a Polish-Slovak expedition led by Janusz Majer. On August 3, 1986, Wojciech Wroz, Przemyslaw Piasecki, and Peter Bozic summited. A day later, Wroz died during the descent. The climbers went without bottled oxygen."
+      },
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": "ExplorersWeb (2022): 'Since the first ascent, there has only been one repeat of the Magic Line.' The repeat was Jordi Corominas on 18 August 2004.",
+      "status": "climbed",
+      "notable": [
+        "1979: Messner's team planned the line but switched to the Abruzzi Spur; a 15-member French team led by Bernard Mellet reached about 8,350 m (ExplorersWeb).",
+        "1986-06-21: John Smolich and Alan Pennington (American expedition) were killed by an avalanche between Camp 1 and Camp 2 (ExplorersWeb; Wikipedia).",
+        "1986-07-16: Renato Casarotto fell into a crevasse an hour from Base Camp after his third solo attempt (high point 8,300 m) and died soon after being pulled out (ExplorersWeb).",
+        "1986-08-03: Wojciech Wroz fell to his death while rappelling the Bottleneck on the descent (ExplorersWeb gives 8,100 m; 8000ers.com dates the death 03.08.1986; another ExplorersWeb article says 'A day later').",
+        "2004-08-18: Jordi Corominas made the only repeat, alone from 8,300 m and without oxygen, descending the Abruzzi Spur (ExplorersWeb)."
+      ],
+      "sources": [
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "6 03. 08. 1986 SSW Pillar (\"Magic Line\") 4 4 BOŽÍK Peter x SLK"
+        },
+        {
+          "url": "https://explorersweb.com/history-k2-magic-line/",
+          "quote": "Reinhold Messner named it the “Magic Line”, a dangerous route along K2’s south-southwest ridge that climbers regarded as the most difficult challenge of the era."
+        },
+        {
+          "url": "https://explorersweb.com/history-k2-magic-line/",
+          "quote": "In 2004, Catalan climber Jordi Corominas summited at midnight, solo. Two members of his team turned back and Corominas climbed alone in the dark from 8,300m, without O2."
+        },
+        {
+          "url": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+          "quote": "Jordi Corominas of Spain made the first repetition of the Magic Line, climbing solo from Camp 1 to the top on Aug. 18, 2004."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "Very technical, and the second most demanding. First climbed in 1986 by the Polish-Slovak trio Piasecki-Wróż-Božik."
+        }
+      ]
+    },
+    {
+      "id": "northwest-face",
+      "name": "Northwest Face (Japanese route, 1990)",
+      "alsoKnownAs": [
+        "NW Face - North Ridge/Face",
+        "Northwest Face-Northwest Ridge 1990"
+      ],
+      "side": "Northwest face, Chinese side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "A route on the Chinese side of the mountain; Wikipedia describes 'chaotic rock and snowfields all the way up to the summit'. 8000ers.com labels the line 'NW Face - North Ridge/Face', while ExplorersWeb heads it 'Northwest Face-Northwest Ridge'; no fetched source describes the line in more detail.",
+      "grade": null,
+      "firstAscent": {
+        "date": "1990-08-09",
+        "season": "summer",
+        "team": "Japanese expedition led by Tomoji Ueki",
+        "people": [
+          {
+            "name": "Hideji Nazuka",
+            "nationalityAsGiven": "Japanese"
+          },
+          {
+            "name": "Hirotaka Imamura",
+            "nationalityAsGiven": "Japanese"
+          }
+        ],
+        "leader": "Tomoji Ueki",
+        "style": "supplemental oxygen, a large number of porters, and high camps",
+        "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+        "quote": "Tomoji Ueki led this Japanese expedition. On August 9, 1990, Hideji Nazuka and Hirotaka Imamura summited. The expedition used supplemental oxygen, a large number of porters, and high camps. The route has not been repeated."
+      },
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": "ExplorersWeb (2022): 'The route has not been repeated.'",
+      "status": "climbed",
+      "notable": [
+        "Fixed ropes placed by a Japanese team in 1990 were used on the North Ridge by Greg Child, Greg Mortimer and Steve Swenson the same year (Wikipedia)."
+      ],
+      "sources": [
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "7 09. 08. 1990 NW Face - North Ridge/Face 2 IMAMURA Hirotaka JAP"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "First ascent via this route was in 1990 by a Japanese team; this route is located on the Chinese side of the mountain. This route is known for its chaotic rock and snowfields all the way up to the summit."
+        }
+      ]
+    },
+    {
+      "id": "northwest-ridge",
+      "name": "Northwest Ridge - North Ridge (French route, 1991)",
+      "alsoKnownAs": [
+        "NW Ridge - North Ridge",
+        "Northwest Ridge-North Ridge 1991"
+      ],
+      "side": "Northwest ridge, finishing on the North Ridge (Chinese side upper section)",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "The line follows the Northwest Ridge, then traverses diagonally across the Northwest Wall and finishes up the 1982 Japanese North Ridge route. ExplorersWeb notes they climbed very little new terrain and that the line has a kind of S-shape; the top section was climbed in alpine style, without fixed ropes or established camps.",
+      "grade": null,
+      "firstAscent": {
+        "date": "1991-08-15",
+        "season": "summer",
+        "team": "French team",
+        "people": [
+          {
+            "name": "Pierre Beghin",
+            "nationalityAsGiven": "Frenchmen"
+          },
+          {
+            "name": "Christophe Profit",
+            "nationalityAsGiven": "Frenchmen"
+          }
+        ],
+        "leader": null,
+        "style": "without supplemental oxygen; top section in alpine style",
+        "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+        "quote": "Frenchmen Pierre Beghin and Christophe Profit followed the Northwest Ridge, then diagonally traversed the Northwest Wall, and finally followed the Japanese North Ridge route of 1982. They reached the summit on August 15, 1991, without supplemental oxygen."
+      },
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": "ExplorersWeb (2022): 'No one has ever repeated this difficult and exhausting route.'",
+      "status": "climbed",
+      "notable": [
+        "1986: a British expedition led by Alan Rouse held a permit for the north-west ridge and did not succeed in establishing its camps (Wikipedia: 1986 K2 disaster).",
+        "1995: an American team reached 8,100 m on 2 August before turning back in deteriorating weather (Wikipedia).",
+        "ExplorersWeb calls it 'the \"cleanest\" climb of K2'.",
+        "Source conflict: an ExplorersWeb 2024 photo caption refers to 'the Japanese route on the NW Ridge, opened in 1991'; the other sources give the 1991 NW Ridge ascent to the French pair."
+      ],
+      "sources": [
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "8 15. 08. 1991 NW Ridge - North Ridge 2 2 BÉGHIN Pierre x F"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "Finishes on North Ridge. The second attempt in 1995 by an American team"
+        },
+        {
+          "url": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "Although they climbed very little new terrain, they climbed the top section of the route in alpine style, without fixed routes or established camps. It is the “cleanest” climb of K2."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/1986_K2_disaster",
+          "quote": "He obtained a permit to climb the difficult north-west ridge, instead of the conventional Abruzzi Spur."
+        },
+        {
+          "url": "https://explorersweb.com/hiraide-and-nakayima-west-face-of-k2/",
+          "quote": "In blue, the Japanese route on the NW Ridge, opened in 1991."
+        }
+      ]
+    },
+    {
+      "id": "cesen-route",
+      "name": "South-Southeast Spur (Cesen route / Basque route)",
+      "alsoKnownAs": [
+        "Cesen route",
+        "Basque route",
+        "SSE Ridge - Abruzzi Spur",
+        "SSE spur",
+        "south-southeastern spur"
+      ],
+      "side": "South-southeast spur, Pakistani side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "The spur is the pillar between the Abruzzi Spur and the Polish Route, joining the Abruzzi Spur on the Shoulder, above the Black Pyramid and below the Bottleneck. Wikipedia says that because it avoids the Black Pyramid it is considered safer; ExplorersWeb describes its lower part as steeper and more direct than the Abruzzi Spur.",
+      "grade": null,
+      "firstAscent": {
+        "date": "1994-06",
+        "season": "summer",
+        "team": "Spanish-Basque expedition led by Juan Oiarzabal",
+        "people": [
+          {
+            "name": "Juan Oiarzabal",
+            "nationalityAsGiven": "E"
+          },
+          {
+            "name": "Alberto Inurrategi",
+            "nationalityAsGiven": "E"
+          },
+          {
+            "name": "Felix Inurrategi",
+            "nationalityAsGiven": "E"
+          },
+          {
+            "name": "Enrique de Pablo",
+            "nationalityAsGiven": "E"
+          },
+          {
+            "name": "Juan Tomas",
+            "nationalityAsGiven": "E"
+          }
+        ],
+        "leader": "Juan Oiarzabal",
+        "style": "without supplemental oxygen",
+        "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+        "quote": "A Spanish-Basque expedition led by Juan Oiarzabal climbed this route for the first time in 1994. On June 23, Juan Oiarzabal, Alberto and Felix Inurrategui, Enrique de Pablos, and Juan Tomas reached the summit without supplemental oxygen.",
+        "disputed": true,
+        "dateNote": "Day disputed between sources: ExplorersWeb 23 June 1994; 8000ers.com 24.06.1994. Not resolved here; see disputes."
+      },
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": "No explicit statement of frequency found. The 8000ers.com list (2010 file) shows the figures 53 and 17 against this route (column headings not present in the PDF text), the largest after the Abruzzi Spur.",
+      "status": "climbed",
+      "notable": [
+        "1986: Tomo Cesen climbed the spur solo to where it joins the Abruzzi Spur (about 8,000 m per Wikipedia) without going to the summit; Wikipedia states 'there is evidence that he made his claimed ascent on K2'.",
+        "Winter 2017/2018: the Polish national winter expedition led by Krzysztof Wielicki first tried this spur, reaching up to 6,300 m, then switched to the Abruzzi Spur (Wikipedia).",
+        "2018-07-22: Andrzej Bargiel climbed by the Basque/Cesen route before his ski descent (ExplorersWeb).",
+        "2021-01-16: the winter first-ascent team moved onto the Cesen route below Camp 4 to pass a crevasse (ExplorersWeb)."
+      ],
+      "sources": [
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "9 24. 06. 1994 SSE Ridge - Abruzzi Spur 53 17 TOMÁS Juan x E"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "It runs the pillar between the Abruzzi Spur and the Polish Route. It connects with the Abruzzi Spur on the Shoulder, above the Black Pyramid and below the Bottleneck; since it avoids the Black Pyramid, it is considered safer."
+        },
+        {
+          "url": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "In 1986, Slovenian climber Tomo Cesen managed to reach the shoulder of K2 via this route. However, he did not top out."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tomo_%C4%8Cesen",
+          "quote": "One of the main climbing routes on K2 is named the Česen Route, after his solo ascent of the route to where it joins with the Abruzzi Spur; there is evidence that he made his claimed ascent on K2"
+        },
+        {
+          "url": "https://explorersweb.com/k2-speed-ascent-records-who-wears-the-crown/",
+          "quote": "Climbing the lower part of the Cesen route, a steeper and more direct line than the Abruzzi Spur."
+        }
+      ]
+    },
+    {
+      "id": "west-face-russian",
+      "name": "West Face (Russian route, 2007)",
+      "alsoKnownAs": [
+        "West Face",
+        "Russian route"
+      ],
+      "side": "West face, Pakistani side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "A direct line on the West Face with great technical difficulty at very high altitude; unlike the snowier sides of K2 the face is mostly bare rock and ice couloirs and very steep. The Russian team fixed ropes along the entire route but used no high-altitude porters or supplemental oxygen.",
+      "grade": null,
+      "firstAscent": {
+        "date": "2007-08-21",
+        "season": "summer",
+        "team": "Russian expedition led by Viktor Kozlov",
+        "people": [
+          {
+            "name": "Andrey Mariev",
+            "nationalityAsGiven": "RUS"
+          },
+          {
+            "name": "Vadim Popovich",
+            "nationalityAsGiven": "RUS"
+          }
+        ],
+        "leader": "Viktor Kozlov",
+        "style": "fixed ropes along the entire route; no high-altitude porters or supplemental oxygen",
+        "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+        "quote": "The wild West Face was first ascended by a Russian expedition that fixed ropes along the entire route but did not use high-altitude porters or supplemental oxygen. Eleven climbers reached the top. On August 21, 2007, Andrey Mariev and Vadim Popovich summited, followed the next day by nine more"
+      },
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": "ExplorersWeb (2022): 'The route has never been repeated.' ExplorersWeb (2024): 'To date, this has been the only successful ascent of K2's West Face.'",
+      "status": "climbed",
+      "notable": [
+        "2007-08-22: nine more members summited: Alexei Bolotov, Nikolai Totmjanin, Victor Volodin, Gennady Kirievsky, Evgeniy Vinogradsky, Vitaly Gorelik, Gleb Sokolov, Ilyas Tukhvatullin and Pavel Shabalin (ExplorersWeb).",
+        "The expedition lasted two and a half months (ExplorersWeb).",
+        "The leader is reported as saying the West Face of K2 'combines the North Faces of both Jannu and Everest' (ExplorersWeb)."
+      ],
+      "sources": [
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "11 21. 08. 2007 West Face 11 11 MARIEV Andrei x RUS"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "Technical difficulty at high altitude, first climbed by a Russian team in 2007. This route is almost entirely made up of rock crevasses and snow-covered couloirs."
+        },
+        {
+          "url": "https://explorersweb.com/hiraide-and-nakayima-west-face-of-k2/",
+          "quote": "Unlike the other, more snowy sides of K2, the West Face mostly involves bare rock and ice couloirs. It is also scarily vertical."
+        },
+        {
+          "url": "https://explorersweb.com/still-no-rescuers-for-hiraide-and-nakajima-on-the-west-face-of-k2/",
+          "quote": "To date, this has been the only successful ascent of K2’s West Face."
+        },
+        {
+          "url": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+          "quote": "The Russian team led by Viktor Kozlov that achieved the first and only ascent of the West Face of K2 needed to spend most of August working on the wall. They summited on Aug. 21-22, 2007."
+        }
+      ]
+    },
+    {
+      "id": "polish-line-messner-traverse-cesen-linkup",
+      "name": "Link-up: Polish Line - Messner Traverse - Cesen route (2024)",
+      "alsoKnownAs": [
+        "Messner Traverse link-up",
+        "Messner's variant"
+      ],
+      "side": "South face to south-southeast spur, Pakistani side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "A combination of existing routes: the lower Polish line (central rib of the South Face), the Messner Traverse, then the Cesen route (SSE spur) to the Shoulder and summit. ExplorersWeb describes the Messner Traverse as the most dangerous section because a big serac hangs above it; the climber's single camp was at 6,600 m just before the traverse.",
+      "grade": null,
+      "firstAscent": null,
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": "Only one ascent of this combination was found (28 July 2024); whether it had been climbed before is not stated in any fetched source.",
+      "status": "climbed",
+      "notable": [
+        "2024-07-28: Jean Yves Fredriksen (French) climbed this combination alone, without oxygen, in a non-stop 39-hour push and flew from the summit by paraglider (ExplorersWeb). This is the only ascent of the link-up found; the source does not call it a first ascent, so no first ascent is recorded.",
+        "2018-07-22: Andrzej Bargiel's ski descent used the same pieces in reverse: Abruzzi, Cesen/Basque route to Camp 3, Messner's variant, then the Polish route (ExplorersWeb)."
+      ],
+      "sources": [
+        {
+          "url": "https://explorersweb.com/all-four-of-us-paraglided-from-the-summit-of-k2/",
+          "quote": "He followed a combination of routes, linking the Polish line (the central rib of the South Face), the tricky Messner Traverse, and the Cesen route (SSE spur) alone during a non-stop, 39-hour push."
+        },
+        {
+          "url": "https://explorersweb.com/all-four-of-us-paraglided-from-the-summit-of-k2/",
+          "quote": "Four French climbers summited K2 without oxygen on July 28, including Benjamin Vedrines in a record 11 hours."
+        },
+        {
+          "url": "https://explorersweb.com/all-four-of-us-paraglided-from-the-summit-of-k2/",
+          "quote": "It was at 6,600m, just before the Messner Traverse. This is the most dangerous section of the route because a big serac hangs above it."
+        },
+        {
+          "url": "https://explorersweb.com/bargiel-skis-k2/",
+          "quote": "Bargiel began his descent via the Abruzzi route (purple line) and then followed the Cesen/Basque route (green line) to Camp 3. From there he traversed to the left via Messner’s variant (pink line) and finished down the Polish route (light blue line)"
+        }
+      ]
+    },
+    {
+      "id": "east-face",
+      "name": "East Face (unclimbed)",
+      "alsoKnownAs": [
+        "eastern flank"
+      ],
+      "side": "East face",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "Wikipedia states that no one has climbed the East Face because of the instability of its snow and ice formations. ExplorersWeb calls the wall 'nightmarish even in summer due to its high exposure'. The 1978 Northeast Ridge route crosses only the upper East Face to reach the Abruzzi Spur.",
+      "grade": null,
+      "firstAscent": null,
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": null,
+      "status": "attempted-only",
+      "notable": [
+        "January 2019 (winter): Alex Txikon's team went to look at the East Face as an alternative to the Abruzzi Spur and returned after seeing it up close: 'Too risky, too dangerous, impossible' (ExplorersWeb).",
+        "1989-07-28: the 8000ers.com fatalities list records one death (Hans Bärnthaler, A) under 'E face', cause 'Windslab Avalanche on nearby peak'.",
+        "Before a planned 2014/15 winter attempt Denis Urubko said he thought the eastern flank offered protection from the wind (ExplorersWeb interview); no source fetched reports that climb taking place."
+      ],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "No one has climbed the East Face of the mountain due to the instability of the snow and ice formations on that side."
+        },
+        {
+          "url": "https://explorersweb.com/winter-8000ers-update-gale-on-manaslu-east-face-of-k2-impossible/",
+          "quote": "However, all hope vanished when the climbers saw the face up close. “Too risky, too dangerous, impossible,” Txikon declared."
+        },
+        {
+          "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=179",
+          "quote": "27 BÄRNTHALER Hans A 28. 07. 1989 E face Windslab Avalanche on nearby peak"
+        },
+        {
+          "url": "https://explorersweb.com/denis-urubko-k2-north-winter-2014-12-27-83646/",
+          "quote": "In my humble opinion the eastern flank of K2 offers protection from the wind by the summit tower."
+        }
+      ]
+    },
+    {
+      "id": "southeast-face-2021-attempt",
+      "name": "Southeast Face new line (2021 attempt)",
+      "alsoKnownAs": [
+        "Southeast Face",
+        "SE Face (or East Face according to other sources)"
+      ],
+      "side": "Southeast face, Pakistani side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "A new line attempted in pure alpine style by a three-man team in July 2021. The attempt ended on 25 July 2021 when an avalanche near Camp 1 killed one of the three; the two survivors were lifted to Base Camp by helicopter long line. No fetched source describes the line itself.",
+      "grade": null,
+      "firstAscent": null,
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": null,
+      "status": "attempted-only",
+      "notable": [
+        "2021-07-25: Rick Allen was killed by an avalanche near Camp 1; Jordi Tosas and Stephan Keck survived and were airlifted (ExplorersWeb)."
+      ],
+      "sources": [
+        {
+          "url": "https://explorersweb.com/k2-update-tosas-and-keck-rescued/",
+          "quote": "Jordi Tosas and Stephan Keck have survived the avalanche that killed Rick Allen near Camp 1 today. A helicopter has airlifted both of them back to Base Camp via long line."
+        },
+        {
+          "url": "https://explorersweb.com/k2-update-tosas-and-keck-rescued/",
+          "quote": "The three climbers were attempting a new route on K2’s Southeast Face (or the East Face, according to other sources) in pure alpine style."
+        }
+      ]
+    },
+    {
+      "id": "north-face",
+      "name": "North Face (unclimbed)",
+      "alsoKnownAs": [],
+      "side": "North face, Chinese side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "Wikipedia states that, in addition to the East Face, the North Face has not yet been climbed. In 2007 a two-man team intending to climb it found their route menaced by growing avalanche danger and traversed onto the normal North Ridge route.",
+      "grade": null,
+      "firstAscent": null,
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": null,
+      "status": "attempted-only",
+      "notable": [
+        "2007: Denis Urubko and Serguey Samoilov abandoned a North Face line for the North Ridge and summited on 2 October 2007 (Wikipedia)."
+      ],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/K2",
+          "quote": "In addition to the East Face, the North Face has not yet been climbed either. In 2007, Denis Urubko and Serguey Samoilov intended to climb the K2's North Face but they were stymied by increasingly deteriorating conditions."
+        }
+      ]
+    },
+    {
+      "id": "west-face-couloir-new-line",
+      "name": "West Face couloir left of the Russian route (attempts 1987 and 2024)",
+      "alsoKnownAs": [
+        "Kurtyka-Troillet attempted line"
+      ],
+      "side": "West face, Pakistani side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "A couloir line to the left of the 2007 Russian route on the West Face. It was attempted in 1987 to 6,400 m, and observers believe a two-man alpine-style attempt in July 2024 was on the same couloir; the 2024 line is described by the source as unconfirmed.",
+      "grade": null,
+      "firstAscent": null,
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": null,
+      "status": "attempted-only",
+      "notable": [
+        "1987: Voytek Kurtyka and Jean Troillet reached 6,400 m before turning back because of heavy snowfall and avalanche danger (ExplorersWeb).",
+        "2024-07-27: two climbers attempting a new alpine-style route on the West Face fell; they were seen motionless from a helicopter and could not be reached (ExplorersWeb). Fall height is given as 7,500 m in one report and 7,000 m in another. Numbers only are recorded here because the event is from 2023 onward."
+      ],
+      "sources": [
+        {
+          "url": "https://explorersweb.com/still-no-rescuers-for-hiraide-and-nakajima-on-the-west-face-of-k2/",
+          "quote": "They agree that it was likely along the couloir to the left of the 2007 Russian route."
+        },
+        {
+          "url": "https://explorersweb.com/still-no-rescuers-for-hiraide-and-nakajima-on-the-west-face-of-k2/",
+          "quote": "Kurtyka and Troillet reached 6,400m before turning back because of heavy snowfall and avalanche danger in the couloir."
+        },
+        {
+          "url": "https://explorersweb.com/update-hiraide-and-nakajima-fell-from-7500m-on-k2/",
+          "quote": "They had begun a summit push via a new alpine-style route on the West Face."
+        },
+        {
+          "url": "https://explorersweb.com/update-hiraide-and-nakajima-fell-from-7500m-on-k2/",
+          "quote": "The two Japanese are not moving, but their condition is unknown."
+        }
+      ]
+    }
+  ],
+  "seasons": {
+    "usualSeasons": [
+      {
+        "season": "summer",
+        "months": "June-August (most summits late July into August)",
+        "note": "The only regular season. Wikipedia gives June to August; Alan Arnette says most summits come in late July and into August; ExplorersWeb says agencies plan for June-July and that August summits had not occurred between 2011 and 2025.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+        "quote": "The climbing season at K2 lasts from June to August, but in 2008 adverse weather prevented any groups from summiting during June and July."
+      },
+      {
+        "season": "summer",
+        "months": "late July - August",
+        "note": "Summit timing",
+        "sourceUrl": "https://www.alanarnette.com/2025/08/24/k2-2025-coverage-wrap-a-rocky-season/",
+        "quote": "K2 traditionally sees most summits in late July and into August."
+      },
+      {
+        "season": "summer",
+        "months": "June-July (planning window)",
+        "note": "Why later is rare",
+        "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+        "quote": "Summits on the Pakistani 8,000’ers after July are rare since increasing temperatures result in unstable slopes, harder progress, open crevasses, and slushy, slippery snow on the glaciers. Monsoon rains usually hit in August as well."
+      },
+      {
+        "season": "post-monsoon / autumn",
+        "months": "September - early October",
+        "note": "Exceptional: summits on 6-7 September 1978, 2 September 1993 and 2 October 2007 only, all on non-normal routes.",
+        "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+        "quote": "Climbers have succeeded in August, September, even October."
+      },
+      {
+        "season": "winter",
+        "months": "21 December - 20 March (calendar winter as used by ExplorersWeb); the one winter summit was in January",
+        "note": "One winter ascent, 16 January 2021.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Eight-thousander",
+        "quote": "The final eight-thousander to be climbed in winter was K2, whose summit was ascended by a 10-person Nepalese team on 16 January 2021."
+      }
+    ],
+    "winter": "Wikipedia lists the winter expeditions: 1987/88 Polish-Canadian-British expedition led by Andrzej Zawada from the Pakistani side (Camp III at 7,300 m); 2002/03 Netia K2 Polish Winter Expedition led by Krzysztof Wielicki on the North Ridge (Camp IV at 7,650 m; https://en.wikipedia.org/wiki/K2 : 'Marcin Kaczkan, Piotr Morawski and Denis Urubko established camp IV'); 2011/12 Russian expedition on the Abruzzi Spur (7,200 m; one member died of pneumonia at base camp); 2017/18 Polish national expedition led by Wielicki, first on the Cesen/Basque route to 6,300 m then the Abruzzi Spur to 7,400 m ('Denis Urubko reported that during his solo attempt he probably reached up to' 7,600 m). In January 2019 two teams worked on the Abruzzi Spur and one looked at the East Face and judged it impossible (https://explorersweb.com/winter-8000ers-update-gale-on-manaslu-east-face-of-k2-impossible/). ExplorersWeb also records a 2019 commercial winter attempt that 'didn't get much further than Camp 2' (https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/). The first winter ascent was on 16 January 2021 by ten Nepali climbers by the Abruzzi Spur (with a detour onto the Cesen route below Camp 4); K2 was the last eight-thousander climbed in winter. In the same 2020-21 winter five climbers died: one in a fall on 16 January, one further climber later in the season, and three who went missing near the Bottleneck on 5 February 2021 (https://en.wikipedia.org/wiki/2021_K2_disaster). No second winter ascent was found in the fetched sources.",
+    "notes": [
+      "No summits in 2002 and 2003 (Wikipedia, linked to a serac collapse around 2001). Wikipedia also says nobody summited in 2009 and 2010 (both flagged 'citation needed' there).",
+      "2026: no one summited K2 (alanarnette.com: 'For the first time in years, no one summited K2 or Gasherbrum I.').",
+      "2025: no July summits, all in August; about 42 summits (alanarnette.com).",
+      "Record seasons: 2018 had 62 summits; 2022 had 200 summits with 145 on 22 July 2022 (Wikipedia; alanarnette.com gives 200 for 2022 'by my count').",
+      "Latest summit date on record: 2 October 2007 (ExplorersWeb). Earliest date found in the fetched route lists: 23/24 June (1986 and 1994).",
+      "Oxygen: 'For most of its climbing history, K2 was not usually climbed with supplemental oxygen' but in 2004 '28 of 47 summiteers used oxygen' (Wikipedia). ExplorersWeb: 'most of the routes on K2, except for the normal Abruzzi Spur route, were first climbed without bottled oxygen.'"
+    ]
+  },
+  "notable": [
+    {
+      "date": "1902",
+      "kind": "other",
+      "title": "First serious attempt on K2",
+      "text": "Oscar Eckenstein's party attempted the Northeast Ridge. Wikipedia gives a high point of 6,525 m; ExplorersWeb says 6,000 m.",
+      "people": [
+        "Oscar Eckenstein",
+        "Aleister Crowley",
+        "Jules Jacot-Guillarmod",
+        "Heinrich Pfannl",
+        "Victor Wessely",
+        "Guy Knowles"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "The first serious attempt to climb K2 was undertaken in 1902 by Oscar Eckenstein, Aleister Crowley, Jules Jacot-Guillarmod, Heinrich Pfannl, Victor Wessely, and Guy Knowles via the Northeast Ridge."
+    },
+    {
+      "date": "1909",
+      "kind": "other",
+      "title": "Duke of the Abruzzi identifies the southeast spur",
+      "text": "The expedition reached about 6,250 m (Wikipedia) on the spur that now carries the Duke's name and became the standard route.",
+      "people": [
+        "Prince Luigi Amedeo, Duke of the Abruzzi"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "This would eventually become part of the standard route, but was abandoned at the time due to its steepness and difficulty."
+    },
+    {
+      "date": "1938",
+      "kind": "other",
+      "title": "First American Karakoram expedition reaches 7,925 m",
+      "text": "Reconnaissance led by Charles Houston concluded the Abruzzi Spur was the most practical route; House's Chimney first climbed.",
+      "people": [
+        "Charles Houston",
+        "William House",
+        "Paul Petzoldt"
+      ],
+      "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+      "quote": "William House, was the first to climb a vertical section of difficult rock located at 6,600m on the Abruzzi Route."
+    },
+    {
+      "date": "1939-07",
+      "kind": "accident",
+      "title": "1939 American expedition: high point 8,385 m and four deaths",
+      "text": "Fritz Wiessner and Pasang Lama reached 8,385 m on 19 July. One member left alone in a high camp and three Sherpas who went up to help him did not return (30-31 July 1939 per 8000ers.com). These were the first deaths on K2.",
+      "people": [
+        "Fritz Wiessner",
+        "Pasang Lama",
+        "Dudley Wolfe",
+        "Pasang Kikuli",
+        "Pasang Kitar",
+        "Pintso"
+      ],
+      "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+      "quote": "Three of the Sherpas who went up to rescue Wolfe never returned. These were the first deaths on K2."
+    },
+    {
+      "date": "1953-08",
+      "kind": "rescue",
+      "title": "1953 American expedition: 'The Belay' and the loss of Art Gilkey",
+      "text": "A storm pinned the team at about 7,800 m for 10 days; during the retreat with a sick member, Pete Schoening held a mass fall. One member died (10 August 1953, 'Avalanche' per 8000ers.com).",
+      "people": [
+        "Charles Houston",
+        "Pete Schoening",
+        "George Bell",
+        "Art Gilkey"
+      ],
+      "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+      "quote": "Pete Schoening quickly wrapped the rope around his shoulders and ice ax, arresting the slide just in time. Holding six people, Schoening’s feat became known in mountaineering history simply as The Belay."
+    },
+    {
+      "date": "1954-06-21",
+      "kind": "accident",
+      "title": "Death during the first-ascent expedition",
+      "text": "One member of the 1954 Italian expedition died of pneumonia at Camp II.",
+      "people": [
+        "Mario Puchoz"
+      ],
+      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=179",
+      "quote": "6 PUCHOZ Mario ITA 21. 06. 1954 SE ridge, Camp II Pneumonia"
+    },
+    {
+      "date": "1954-07-31",
+      "kind": "first",
+      "title": "First ascent of K2",
+      "text": "Achille Compagnoni and Lino Lacedelli reached the summit by the Abruzzi Spur. Walter Bonatti and Amir Mehdi carried oxygen to about 8,100 m and spent the night in the open above 8,000 m.",
+      "people": [
+        "Achille Compagnoni",
+        "Lino Lacedelli",
+        "Ardito Desio",
+        "Walter Bonatti",
+        "Amir Mehdi"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/1954_Italian_expedition_to_K2",
+      "quote": "They reached the summit on 31 July 1954."
+    },
+    {
+      "date": "1954-2007",
+      "kind": "dispute",
+      "title": "The 1954 account was contested for over fifty years",
+      "text": "The summit itself was never in doubt; the dispute concerned support high on the mountain, the forced bivouac, and oxygen use. A second official account was published in 2007.",
+      "people": [
+        "Walter Bonatti",
+        "Ardito Desio"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/1954_Italian_expedition_to_K2",
+      "quote": "After a prolonged controversy, the official 1954 account of the expedition eventually became discredited, and a second official account was published in 2007 which largely confirmed the claims another member of the expedition, Walter Bonatti, had been making for over fifty years."
+    },
+    {
+      "date": "1977-08-09",
+      "kind": "first",
+      "title": "Second ascent, 23 years after the first",
+      "text": "Japanese expedition led by Ichiro Yoshizawa by the Abruzzi Spur, with more than 1,500 porters; first Pakistani summiter.",
+      "people": [
+        "Ichiro Yoshizawa",
+        "Ashraf Aman"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "The Japanese expedition took the Abruzzi Spur and used more than 1,500 porters."
+    },
+    {
+      "date": "1978-06-12",
+      "kind": "accident",
+      "title": "Death on the first West Ridge attempt",
+      "text": "On Chris Bonington's British expedition one member died in an avalanche near Camp II on the west ridge.",
+      "people": [
+        "Nick Estcourt",
+        "Chris Bonington"
+      ],
+      "sourceUrl": "https://explorersweb.com/k2-west-ridge/",
+      "quote": "Welsted was referring to Chris Bonington’s 1978 British expedition, the first attempt on that line. Nick Estcourt perished in the avalanche."
+    },
+    {
+      "date": "1978-09-06",
+      "kind": "first",
+      "title": "Third ascent, first new route (Northeast Ridge), first summit without bottled oxygen",
+      "text": "American expedition led by Jim Whittaker. Who counts as the first no-oxygen summiter is treated differently by the sources (see disputes).",
+      "people": [
+        "Louis Reichardt",
+        "James Wickwire",
+        "John Roskelley",
+        "Rick Ridgeway",
+        "Jim Whittaker"
+      ],
+      "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+      "quote": "There is an interesting historical wrinkle on this ascent. Either Reichardt or Roskelley is the first person to summit K2 without bottled oxygen."
+    },
+    {
+      "date": "1986",
+      "kind": "accident",
+      "title": "1986 season: 13 deaths, 27 summits, three new routes",
+      "text": "Thirteen climbers died during the 1986 season, five of them between 6 and 10 August when a storm trapped descending climbers at Camp IV on the Abruzzi Spur. The same season saw the first ascents of the South Face and the Magic Line and the first ascent by a woman.",
+      "people": [
+        "Julie Tullis",
+        "Alan Rouse",
+        "Alfred Imitzer",
+        "Hannes Wieser",
+        "Dobroslawa Miodowicz-Wolf",
+        "Kurt Diemberger",
+        "Willi Bauer"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/1986_K2_disaster",
+      "quote": "The 1986 K2 disaster refers to a period from 6 August to 10 August 1986, when five mountaineers died on the eight-thousander K2, in the Karakoram during a severe storm. Eight other climbers were killed in the weeks preceding, bringing the total number of deaths that climbing season to 13."
+    },
+    {
+      "date": "1986-06-23",
+      "kind": "first",
+      "title": "First ascent by a woman",
+      "text": "Wanda Rutkiewicz summited without bottled oxygen; Liliane and Maurice Barrard, who summited 30 minutes later, disappeared on the descent (24 June 1986).",
+      "people": [
+        "Wanda Rutkiewicz",
+        "Liliane Barrard",
+        "Maurice Barrard"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/1986_K2_disaster",
+      "quote": "On 23 June, French climbers Liliane and Maurice Barrard reached the summit, just 30 minutes after their teammate Wanda Rutkiewicz became the first woman to summit K2. Both Liliane Barrard and Rutkiewicz were climbing without bottled oxygen."
+    },
+    {
+      "date": "1986-07",
+      "kind": "record",
+      "title": "23-hour ascent without bottled oxygen",
+      "text": "Benoit Chamoux climbed the Abruzzi Spur in 23 hours. ExplorersWeb dates it 5 July 1986; Wikipedia's Chamoux page gives 7 July.",
+      "people": [
+        "Benoit Chamoux"
+      ],
+      "sourceUrl": "https://explorersweb.com/k2-speed-ascent-records-who-wears-the-crown/",
+      "quote": "On July 5, 1986, just a couple of weeks after soloing Broad Peak, Chamoux ascended 8,611m K2 via the Abruzzi Spur in 23 hours from Base Camp to the summit. He climbed solo."
+    },
+    {
+      "date": "1995-08-13",
+      "kind": "accident",
+      "title": "1995: six summiters died in a storm on the descent",
+      "text": "Six climbers from different expeditions who summited on 13 August 1995 died in a violent storm while descending; a seventh climber who had turned back below the summit died on 15 August from exposure.",
+      "people": [
+        "Alison Hargreaves",
+        "Javier Olivar",
+        "Rob Slater",
+        "Javier Escartín",
+        "Lorenzo Ortíz",
+        "Bruce Grant",
+        "Jeff Lakes"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/1995_K2_disaster",
+      "quote": "All six died in a violent storm while returning from the summit."
+    },
+    {
+      "date": "2001-2003",
+      "kind": "access",
+      "title": "Serac collapse and two seasons without summits",
+      "text": "Wikipedia links the collapse of a Bottleneck serac around 2001 to there being no summits in 2002 and 2003.",
+      "people": [],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "It was partly due to the collapse of one of these seracs around 2001 that no climbers reached the summit in 2002 and 2003."
+    },
+    {
+      "date": "2004",
+      "kind": "record",
+      "title": "Oldest person to summit as of 2004 (per Wikipedia), and rise in oxygen use",
+      "text": "Carlos Soria Fontán is described by Wikipedia as having become the oldest person to summit K2. In the same season 28 of 47 summiteers used oxygen.",
+      "people": [
+        "Carlos Soria Fontán"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "In 2004, the Spanish climber Carlos Soria Fontán became the oldest person ever to summit K2"
+    },
+    {
+      "date": "2004-08-18",
+      "kind": "first",
+      "title": "First and only repeat of the Magic Line",
+      "text": "Jordi Corominas completed the route alone from 8,300 m without oxygen and descended the Abruzzi Spur.",
+      "people": [
+        "Jordi Corominas"
+      ],
+      "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+      "quote": "Jordi Corominas of Spain made the first repetition of the Magic Line, climbing solo from Camp 1 to the top on Aug. 18, 2004."
+    },
+    {
+      "date": "2006-08-13",
+      "kind": "accident",
+      "title": "2006: four climbers lost in an avalanche above the Bottleneck",
+      "text": "Four Russian climbers disappeared when a large avalanche hit them above the Bottleneck at 8,350 m (date 13 August 2006 per 8000ers.com).",
+      "people": [
+        "Arkady Kuvakin",
+        "Piotr Kuznetsov",
+        "Yuri Uteshev",
+        "Aleksandr Foigt"
+      ],
+      "sourceUrl": "https://explorersweb.com/2006-russian-tragedy-k2/",
+      "quote": "Kuvakin disappeared along with three other Russian climbers in August 2006. A huge avalanche hit the climbers above the Bottleneck at 8,350m."
+    },
+    {
+      "date": "2007-08-21",
+      "kind": "first",
+      "title": "First ascent of the West Face",
+      "text": "Russian expedition led by Viktor Kozlov; eleven members summited on 21-22 August without supplemental oxygen.",
+      "people": [
+        "Andrey Mariev",
+        "Vadim Popovich",
+        "Viktor Kozlov"
+      ],
+      "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+      "quote": "Eleven climbers reached the top."
+    },
+    {
+      "date": "2007-10-02",
+      "kind": "record",
+      "title": "Latest summit date and only autumn ascent",
+      "text": "Denis Urubko and Sergey Samoilov by the North Ridge.",
+      "people": [
+        "Denis Urubko",
+        "Sergey Samoilov"
+      ],
+      "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+      "quote": "The latest summit ever achieved on K2 was a remarkable climb by a remarkable climber."
+    },
+    {
+      "date": "2008-08-01",
+      "kind": "accident",
+      "title": "2008: 11 deaths around the Bottleneck",
+      "text": "Eleven mountaineers from international expeditions died on 1-2 August 2008 and three others were seriously injured. An ice avalanche at the Bottleneck destroyed fixed ropes; two climbers had died on the way up before it. Wikipedia calls it the worst single episode in the history of K2 mountaineering.",
+      "people": [],
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "The 2008 K2 disaster occurred on 1 August 2008, when 11 mountaineers from international expeditions died on K2, the second-highest mountain on Earth. Three others were seriously injured."
+    },
+    {
+      "date": "2010-08-06",
+      "kind": "accident",
+      "title": "Death during a ski-descent attempt",
+      "text": "A climber intending to ski from the summit fell about 1,000 m and was killed; the climber he had joined for the summit attempt abandoned her attempt.",
+      "people": [
+        "Fredrik Ericsson",
+        "Gerlinde Kaltenbrunner"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "On 6 August 2010, Fredrik Ericsson, who intended to ski from the summit, joined Gerlinde Kaltenbrunner on the way to the summit of K2."
+    },
+    {
+      "date": "2011-08-23",
+      "kind": "first",
+      "title": "North Ridge ascent completes the first female no-oxygen set of the 14 eight-thousanders",
+      "text": "Four climbers summited from the north side.",
+      "people": [
+        "Gerlinde Kaltenbrunner",
+        "Maxut Zhumayev",
+        "Vassiliy Pivtsov",
+        "Dariusz Załuski"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "On 23 August 2011, a team of four climbers reached the summit of K2 from the North side. Gerlinde Kaltenbrunner became the first woman to complete all 14 eight-thousanders without supplemental oxygen."
+    },
+    {
+      "date": "2012",
+      "kind": "record",
+      "title": "28 summits in a single day",
+      "text": "Record at the time; total 30 for the year. The year began with a Russian winter attempt in which one member died.",
+      "people": [],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "In the summer season, K2 saw a record crowd standing on its summit—28 climbers in a single day—bringing the total for the year to 30."
+    },
+    {
+      "date": "2018-07-22",
+      "kind": "first",
+      "title": "First complete ski descent",
+      "text": "Andrzej Bargiel climbed without oxygen by the Basque/Cesen route and skied summit to base camp in about seven hours via the Abruzzi, Cesen/Basque route, Messner's variant and the Polish route.",
+      "people": [
+        "Andrzej Bargiel"
+      ],
+      "sourceUrl": "https://explorersweb.com/top-expeditions-1970-2020-10-bargiel-skis-k2/",
+      "quote": "So how to contextualize? Not just a first ski descent, but alone, without oxygen, on possibly the hardest 8,000’er"
+    },
+    {
+      "date": "2018",
+      "kind": "record",
+      "title": "Record season: 62 summits",
+      "text": "Record until 2022.",
+      "people": [],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "2018 became the record year for highest number of summits in a season, at 62."
+    },
+    {
+      "date": "2019-01",
+      "kind": "other",
+      "title": "East Face inspected in winter and judged impossible",
+      "text": "A winter team looked at the East Face as an alternative to the Abruzzi Spur and turned back.",
+      "people": [
+        "Alex Txikon"
+      ],
+      "sourceUrl": "https://explorersweb.com/winter-8000ers-update-gale-on-manaslu-east-face-of-k2-impossible/",
+      "quote": "The wall is nightmarish even in summer due to its high exposure."
+    },
+    {
+      "date": "2021-01-16",
+      "kind": "first",
+      "title": "First winter ascent",
+      "text": "Ten Nepali climbers summited together; K2 was the last eight-thousander to receive a winter ascent.",
+      "people": [
+        "Mingma Gyalje Sherpa",
+        "Nirmal Purja",
+        "Gelje Sherpa",
+        "Mingma David Sherpa",
+        "Mingma Tenzi Sherpa",
+        "Dawa Temba Sherpa",
+        "Pem Chhiri Sherpa",
+        "Kilu Pemba Sherpa",
+        "Dawa Tenjing Sherpa",
+        "Sona Sherpa"
+      ],
+      "sourceUrl": "https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/",
+      "quote": "On the evening of January 16, 2021, as the sun set behind the Karakoram, 10 Nepali climbers stepped onto the summit of K2."
+    },
+    {
+      "date": "2021-01-16",
+      "kind": "accident",
+      "title": "Winter 2020-21: five deaths",
+      "text": "On the day of the winter summit one climber died on the descent from Camp III, falling between Camp I and Advanced Base Camp (Wikipedia: K2). A second climber died later in the season; three more went missing near the Bottleneck on 5 February 2021 and were found in July 2021.",
+      "people": [
+        "Sergi Mingote",
+        "Atanas Skatov",
+        "Ali Sadpara",
+        "John Snorri",
+        "Juan Pablo Mohr"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/2021_K2_disaster",
+      "quote": "On 5 February 2021, three mountaineers went missing while attempting to summit K2 without supplementary oxygen, in extreme winter conditions."
+    },
+    {
+      "date": "2021-07-25",
+      "kind": "accident",
+      "title": "Death on a new-route attempt on the Southeast Face",
+      "text": "An avalanche near Camp 1 killed one of three climbers attempting a new alpine-style line; two survivors were long-lined out by helicopter.",
+      "people": [
+        "Rick Allen",
+        "Jordi Tosas",
+        "Stephan Keck"
+      ],
+      "sourceUrl": "https://explorersweb.com/k2-update-tosas-and-keck-rescued/",
+      "quote": "Jordi Tosas and Stephan Keck have survived the avalanche that killed Rick Allen near Camp 1 today."
+    },
+    {
+      "date": "2022-07-22",
+      "kind": "record",
+      "title": "145 summits in one day; 200 in the season",
+      "text": "Single-day and season records.",
+      "people": [],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "On 22 July 2022, 145 summits on K2 were recorded in a single day, making it a record for the highest number of summits in a single day ever on K2."
+    },
+    {
+      "date": "2022-07-28",
+      "kind": "record",
+      "title": "Fastest ascent with oxygen: 12 h 20 min",
+      "text": "Base Camp to summit with supplemental oxygen from 6,700 m.",
+      "people": [
+        "Chhiring Sherpa"
+      ],
+      "sourceUrl": "https://explorersweb.com/k2-speed-ascent-records-who-wears-the-crown/",
+      "quote": "Chhiring Sherpa had summited quickest, going from Base Camp to summit in 12 hours 20 minutes, and 23 seconds."
+    },
+    {
+      "date": "2023-07-27",
+      "kind": "accident",
+      "title": "2023: about 112 summits on one weather window; one death",
+      "text": "An estimated 112+ summits, all by the Abruzzi route, on 27 July 2023. One death was reported that summer, with differing accounts of the cause. Numbers only (event from 2023 onward).",
+      "people": [],
+      "sourceUrl": "https://www.alanarnette.com/2023/08/01/k2-2023-coverage-sherpas-dominate-k2/",
+      "quote": "There was one death this summer"
+    },
+    {
+      "date": "2024-07-27",
+      "kind": "accident",
+      "title": "2024: two climbers lost on a new West Face line",
+      "text": "Two climbers attempting a new alpine-style route on the West Face fell and could not be reached. Numbers only (event from 2023 onward).",
+      "people": [],
+      "sourceUrl": "https://explorersweb.com/update-hiraide-and-nakajima-fell-from-7500m-on-k2/",
+      "quote": "The two Japanese are not moving, but their condition is unknown."
+    },
+    {
+      "date": "2024-07-28",
+      "kind": "record",
+      "title": "11-hour ascent without bottled oxygen",
+      "text": "Benjamin Vedrines climbed the normal route from Advanced Base Camp (5,303 m) to the summit in 11 hours.",
+      "people": [
+        "Benjamin Vedrines"
+      ],
+      "sourceUrl": "https://explorersweb.com/benjamin-vedrines-summits-k2-in-record-11-hours/",
+      "quote": "French climber Benjamin Vedrines has set a new speed record on K2, more than halving the previous record. His mindblowing ascent without bottled oxygen took only 11 hours."
+    },
+    {
+      "date": "2024-07-28",
+      "kind": "other",
+      "title": "Four paraglider descents from the summit",
+      "text": "Four French climbers who summited without oxygen on 28 July 2024 all flew from the summit by paraglider.",
+      "people": [
+        "Jean Yves Fredriksen",
+        "Benjamin Vedrines"
+      ],
+      "sourceUrl": "https://explorersweb.com/all-four-of-us-paraglided-from-the-summit-of-k2/",
+      "quote": "they all flew down from the summit"
+    },
+    {
+      "date": "2025-08-11",
+      "kind": "record",
+      "title": "Seventh summit by one person",
+      "text": "Reported as the highest number of K2 summits by an individual.",
+      "people": [
+        "Siddhi Bahadur Tamang"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "On 11 August 2025, Siddhi Bahadur Tamang achieved his seventh successful ascent of K2 which is the highest number of successful summits of K2 by an individual."
+    },
+    {
+      "date": "2025-08",
+      "kind": "accident",
+      "title": "2025: rockfall season, 42 summits, two deaths",
+      "text": "No July summits; all summits in August. Two people died on K2 from rockfall in the same area between Advanced Base Camp and Camp 1. Numbers only (event from 2023 onward).",
+      "people": [],
+      "sourceUrl": "https://www.alanarnette.com/2025/08/24/k2-2025-coverage-wrap-a-rocky-season/",
+      "quote": "Then two climbers died on K2 from rockfall in the same area, between ABC and Camp 1."
+    },
+    {
+      "date": "2026",
+      "kind": "other",
+      "title": "2026: no summits",
+      "text": "About 50 people attempted K2; rockfall, high winds and heavy snow; no one summited.",
+      "people": [],
+      "sourceUrl": "https://www.alanarnette.com/2026/08/22/karakorum-2026-season-wrap-up/",
+      "quote": "For the first time in years, no one summited K2 or Gasherbrum I."
+    },
+    {
+      "date": null,
+      "kind": "access",
+      "title": "North side access",
+      "text": "The Chinese-side North Ridge is rarely climbed partly because of access across the Shaksgam River.",
+      "people": [],
+      "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+      "quote": "In contrast to the crowds of climbers and trekkers at the Abruzzi basecamp, usually at most two teams are encamped below the North Ridge."
+    }
+  ],
+  "disputes": [
+    {
+      "what": "Who was the first person to summit K2 without supplemental oxygen (1978 Northeast Ridge ascent)",
+      "versions": [
+        {
+          "claim": "Louis Reichardt (summit 6 September 1978) was the first summiter without supplemental oxygen.",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Louis_Reichardt",
+          "quote": "New route and third ascent of peak, First summiter without supplemental oxygen."
+        },
+        {
+          "claim": "Either Reichardt or John Roskelley (summit 7 September 1978): Reichardt abandoned a bottle that did not work; Roskelley never carried oxygen.",
+          "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "Either Reichardt or Roskelley is the first person to summit K2 without bottled oxygen. Reichardt abandoned his oxygen bottle on the way up because it didn’t work. Roskelley summited after Reichardt but never had O2 with him."
+        },
+        {
+          "claim": "8000ers.com marks Reichardt, but not Wickwire, with the marker it also gives Messner and Dacher (1979); it lists 12 July 1979 as a separate first entry on the Abruzzi Spur.",
+          "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "1 12. 07. 1979 SE Ridge (Abruzzi Spur) 114 DACHER Michael x GER"
+        }
+      ]
+    },
+    {
+      "what": "1954 first ascent: conduct of the summit day, the Bonatti-Mehdi bivouac and whether oxygen lasted to the top (the summit itself is not disputed)",
+      "versions": [
+        {
+          "claim": "Official 1954 account by the expedition leader (Desio), later discredited according to Wikipedia.",
+          "sourceUrl": "https://en.wikipedia.org/wiki/1954_Italian_expedition_to_K2",
+          "quote": "Desio wrote the official account of the ascent in his 1954 book La Conquista del K2"
+        },
+        {
+          "claim": "Bonatti's account, largely confirmed by a second official account published in 2007.",
+          "sourceUrl": "https://en.wikipedia.org/wiki/1954_Italian_expedition_to_K2",
+          "quote": "a second official account was published in 2007 which largely confirmed the claims another member of the expedition, Walter Bonatti, had been making for over fifty years."
+        },
+        {
+          "claim": "Both summit climbers said their oxygen ran out before the summit; how long it lasted was contested.",
+          "sourceUrl": "https://en.wikipedia.org/wiki/1954_Italian_expedition_to_K2",
+          "quote": "Both climbers said their oxygen ran out (at very similar times) before they reached the summit. A good deal of the controversy over the coming years was about how long the oxygen really lasted."
+        },
+        {
+          "claim": "ExplorersWeb describes the bivouac as arising from a misunderstanding.",
+          "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "Mahdi and Bonatti even had to bivouac at 8,100m because of a misunderstanding with Lacedelli and Compagnoni."
+        }
+      ]
+    },
+    {
+      "what": "Documentation of the no-oxygen claim on the first winter ascent (2021)",
+      "versions": [
+        {
+          "claim": "Nirmal Purja summited without supplemental oxygen.",
+          "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+          "quote": "Nirmal Purja was the only one who reached the summit without the use of supplemental oxygen."
+        },
+        {
+          "claim": "ExplorersWeb does not doubt the statement but says a more detailed account is warranted.",
+          "sourceUrl": "https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/",
+          "quote": "While there is no reason to doubt his word, such a remarkable achievement, especially considering that Purja climbed at the same pace as 10 super-strong Sherpa climbers on O2, deserves a more detailed account."
+        }
+      ]
+    },
+    {
+      "what": "Tomo Cesen's 1986 solo climb of the south-southeast spur to the Shoulder (unwitnessed solo; summit not claimed)",
+      "versions": [
+        {
+          "claim": "Wikipedia: there is evidence he made the claimed ascent on K2.",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Tomo_%C4%8Cesen",
+          "quote": "there is evidence that he made his claimed ascent on K2"
+        },
+        {
+          "claim": "ExplorersWeb reports the climb to the Shoulder as fact.",
+          "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "In 1986, Slovenian climber Tomo Cesen managed to reach the shoulder of K2 via this route. However, he did not top out."
+        }
+      ]
+    },
+    {
+      "what": "Source conflict (date): first ascent of the south-southeast spur (Cesen/Basque route), 1994",
+      "versions": [
+        {
+          "claim": "23 June 1994",
+          "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "On June 23, Juan Oiarzabal, Alberto and Felix Inurrategui, Enrique de Pablos, and Juan Tomas reached the summit without supplemental oxygen."
+        },
+        {
+          "claim": "24 June 1994",
+          "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "9 24. 06. 1994 SSE Ridge - Abruzzi Spur 53 17 TOMÁS Juan x E"
+        }
+      ]
+    },
+    {
+      "what": "Source conflict (side): approach of the 1978 Northeast Ridge ascent",
+      "versions": [
+        {
+          "claim": "Climbed from China.",
+          "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+          "quote": "They climbed the Northeast Ridge from China and then traversed the East Face to meet the Abruzzi Spur"
+        },
+        {
+          "claim": "All major routes are on the Pakistani side (statement flagged 'citation needed' on Wikipedia).",
+          "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+          "quote": "All major climbing routes are located on the Pakistani side."
+        }
+      ]
+    },
+    {
+      "what": "Source conflict (date): Benoit Chamoux's 23-hour ascent, 1986",
+      "versions": [
+        {
+          "claim": "5 July 1986",
+          "sourceUrl": "https://explorersweb.com/k2-speed-ascent-records-who-wears-the-crown/",
+          "quote": "On July 5, 1986, just a couple of weeks after soloing Broad Peak, Chamoux ascended 8,611m K2 via the Abruzzi Spur in 23 hours from Base Camp to the summit."
+        },
+        {
+          "claim": "7 July 1986",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Beno%C3%AEt_Chamoux",
+          "quote": "at 23:00 on 7 July in just 23 hours of climbing."
+        }
+      ]
+    },
+    {
+      "what": "Source conflict (height): fall height in the July 2024 West Face accident",
+      "versions": [
+        {
+          "claim": "7,500 m",
+          "sourceUrl": "https://explorersweb.com/update-hiraide-and-nakajima-fell-from-7500m-on-k2/",
+          "quote": "after they reportedly fell from 7,500m"
+        },
+        {
+          "claim": "7,000 m",
+          "sourceUrl": "https://explorersweb.com/still-no-rescuers-for-hiraide-and-nakajima-on-the-west-face-of-k2/",
+          "quote": "fell an unknown distance from 7,000m on the West Face of K2"
+        }
+      ]
+    },
+    {
+      "what": "Source conflict (attribution): the 1991 Northwest Ridge route",
+      "versions": [
+        {
+          "claim": "French: Pierre Beghin and Christophe Profit, 15 August 1991.",
+          "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "8 15. 08. 1991 NW Ridge - North Ridge 2 2 BÉGHIN Pierre x F"
+        },
+        {
+          "claim": "A 2024 ExplorersWeb photo caption calls it a Japanese route.",
+          "sourceUrl": "https://explorersweb.com/hiraide-and-nakayima-west-face-of-k2/",
+          "quote": "In blue, the Japanese route on the NW Ridge, opened in 1991."
+        }
+      ]
+    },
+    {
+      "what": "Source conflict (height): high point of the 1902 attempt",
+      "versions": [
+        {
+          "claim": "6,525 m",
+          "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+          "quote": "After five serious and costly attempts, the team reached"
+        },
+        {
+          "claim": "6,000 m",
+          "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "the group tried to ascend the northeast ridge but only made it to 6,000m."
+        }
+      ]
+    }
+  ],
+  "notFound": [
+    "American Alpine Journal (publications.americanalpineclub.org): article pages redirect to americanalpineclub.org, which this session's network refuses, so no AAJ page was read by the author or the checker. Two unread leads found by web search (titles only, NOT used as evidence): 'Asia, Pakistan, Central Karakoram, K2, West Face, Variation' (articles/12199832500, AAJ 1998, the 1997 Japanese route) and 'Asia, Pakistan, K2, Attempt from the West and Ascent from the South' (articles/12199528100, AAJ 1995, the 1994 south-southeast spur ascent whose day is disputed).",
+    "Grades: no fetched source gives a technical or overall grade for any K2 route; all grade fields are null.",
+    "First solo ascent of K2: no fetched source names a 'first solo'. ExplorersWeb says Benoit Chamoux 'climbed solo' in 1986 (on a prepared route in teammates' tracks) and that Jordi Corominas summited the Magic Line solo from 8,300 m in 2004; neither is called the first solo.",
+    "First snowboard descent: not found.",
+    "Column headings of the 8000ers.com 'Routes - K2' PDF (meaning of the figures such as 181/114, 4/2, 28/26, 53/17, the 'x' marker and the totals 302/180) are not present in the extracted text; the file is dated 27 Aug 2010 so any counts stop there.",
+    "Line description and style of the 1997 Japanese 'West Ridge/Face variation' (only the 8000ers.com list entry was found).",
+    "Detailed line of the 1990 Japanese Northwest Face route, and whether it finishes by the North Ridge or the Northwest Ridge (8000ers.com and ExplorersWeb label it differently).",
+    "Which climbs make up the 'three times' the West Ridge is said to have been climbed in its entirety (ExplorersWeb gives the count only).",
+    "Any second winter ascent, or any winter ascent of a route other than the Abruzzi Spur: none found.",
+    "Up-to-date cumulative summit and death totals: ExplorersWeb (May 2022) gives 425 summiters and 92 deaths; Wikipedia's Eight-thousander table shows 800 ascents and 96 deaths under a heading that says 'From 1950 to March 2012', which is internally inconsistent; no current 8000ers.com total was read.",
+    "himalayandatabase.com was not used: it covers Nepal peaks and K2 is not in it.",
+    "The 2014/15 winter attempt from the Chinese side planned by Denis Urubko's team: only a pre-expedition interview was read; outcome not sourced.",
+    "First-ascent details of the 'Messner Traverse'/'Messner's variant' itself (who first climbed it and when): not found.",
+    "A second, independent source for the 1997 'West Ridge/Face variation' first ascent: only the 8000ers.com route list line supports the date and the three names.",
+    "Climbed variants not shown on either the 8000ers.com route list (to August 2010) or the Wikipedia route list were not searched for; none is recorded here.",
+    "First ascent of the Abruzzi Spur without bottled oxygen stated in words: 8000ers.com lists 12.07.1979 (Dacher, Messner) as a second dated line under route 1, and 02.09.1993 (Mazur, Pratt) as a second line under route 3, but the PDF has no column headings, so these are not recorded as 'first without oxygen on the route'."
+  ]
+}

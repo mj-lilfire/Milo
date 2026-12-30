@@ -1,0 +1,2524 @@
+{
+ "peakId": "manaslu",
+ "summary": {
+  "firstAscent": {
+   "date": "1956-05-09",
+   "season": "spring",
+   "team": "Japanese expedition (Japan, per Himalayan Database; \"Japanese\" per 8000ers.com)",
+   "people": [
+    {
+     "name": "Toshio Imanishi",
+     "nationalityAsGiven": "Japan"
+    },
+    {
+     "name": "Gyaltsen Norbu Sherpa (Gyalzen Norbu)",
+     "nationalityAsGiven": "India (Himalayan Database; \"Ind/Sh\" on 8000ers.com; \"Sherpa\" on Wikipedia)"
+    }
+   ],
+   "leader": "Yuko Maki (Himalayan Database); \"Maki Yūkō, also known as Aritsune Maki\" (Wikipedia)",
+   "style": "oxygen used (Himalayan Database expedition and member records flag oxygen used)",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "Toshio Imanishi (Japan) and Gyalzen Norbu (Sherpa) made the first ascent of Manaslu on May 9, 1956.",
+   "otherSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Toshio Imanishi, Gyaltsen Norbu Sherpa"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+     "quote": "MANASLU | 09.05.1956 | Japanese | Toshio Imanishi, Gyalzen Norbu (Ind/Sh)"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+     "quote": "09. 05. 1956 NE Face"
+    }
+   ],
+   "note": "Himalayan Database also records a second summit party from the same expedition on 1956-05-11 (Kiichiro Kato, Minoru Higeta), route ascent numbering \"1st,2nd\"."
+  },
+  "firstWinterAscent": {
+   "date": "1984-01-12",
+   "season": "winter",
+   "team": "Polish Manaslu Winter Expedition",
+   "people": [
+    {
+     "name": "Maciej Berbeka",
+     "nationalityAsGiven": "Poland"
+    },
+    {
+     "name": "Ryszard Gajewski",
+     "nationalityAsGiven": "Poland"
+    }
+   ],
+   "leader": "Lech Korniszewski",
+   "style": "no bottled oxygen; fixed ropes (\"2000m fixed rope entire route\")",
+   "sourceUrl": "https://explorersweb.com/december-1985-the-story-of-the-second-winter-ascent-of-manaslu/",
+   "quote": "On Jan. 12, 1984, Maciej Berbeka and Ryszard Gajewski of Poland became the first to climb Manaslu in winter. They went via the difficult South Face without bottled oxygen.",
+   "otherSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Started on 12th Jan at 2:30 am from C4 at -32 degrees C inside tent and -33 degrees outside."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "At first tried pretty much directism but had to shift to much same route as Austrians 1972."
+    }
+   ],
+   "note": "Route is disputed between sources: ExplorersWeb and the Himalayan Database give the south face (Tyrolean route); Wikipedia's Manaslu article says both that the team 'followed the Tyrolean Route' and that the ascent was 'via the normal route'. See disputes."
+  },
+  "firstWithoutSupplementaryOxygen": {
+   "date": "1972-04-25",
+   "season": "spring",
+   "team": "Tirolean Himalaya Expedition to Manaslu (Austria); 8000ers.com lists the expedition as \"Italian\"",
+   "people": [
+    {
+     "name": "Reinhold Messner",
+     "nationalityAsGiven": "Italy"
+    }
+   ],
+   "leader": "Wolfgang Nairz",
+   "style": "no oxygen; reached the summit alone after his partner turned back",
+   "sourceUrl": "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+   "quote": "MANASLU | 25.04.1972 | Italian | Reinhold Messner",
+   "otherSources": [
+    {
+     "url": "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+     "quote": "Seven of the Main-8000ers were first climbed with bottled oxygen! The first ascents information without bottled oxygen:"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Reinhold_Messner",
+     "quote": "First ascent of [[Manaslu]] without supplementary oxygen"
+    },
+    {
+     "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+     "quote": "Messner continued alone, reached the top around 2 pm, and started down in a rapidly worsening storm."
+    }
+   ],
+   "note": "The quoted 8000ers.com row is from that page's table of first ascents without bottled oxygen (heading quoted in otherSources)."
+  },
+  "firstSolo": {
+   "date": "2000-05-05",
+   "season": "spring",
+   "team": "Independent climber on Italian permit",
+   "people": [
+    {
+     "name": "Jean-Christophe Lafaille",
+     "nationalityAsGiven": "France"
+    }
+   ],
+   "leader": "Jean-Christophe Lafaille",
+   "style": "solo from Camp 2 (6600m) on a direct variation of the north-east face, having shared another team's kitchen and tents up to Camp 2; no oxygen (Himalayan Database flags)",
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+   "quote": "1st solo ascent",
+   "otherSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Italian expedition (Lafaille was on their permit) told Bishnu GC on 26 May that Lafaille shared their kitchen and tents up to C2 - he left them at C2 and soloed ascent."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "He moved alone on his own line from his second high camp at 6600 meters."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "22 Oct Huh left C3 alone with Ang Jangbu in C3."
+    }
+   ],
+   "note": "'1st solo ascent' is the Himalayan Database's label for this climb; no second source read uses the words 'first solo'. Earlier lone summit climbs exist in the same database without a solo flag: Reinhold Messner reached the top alone from Camp 4 in 1972, and in October 1983 a Korean leader went from Camp 3 to the summit alone, with no fixed rope (quote in otherSources). The database also records an earlier solo attempt ('1st solo attempt on Manaslu', winter 1990-91, to 7950m). ExplorersWeb separately says Maxut Zhumayev 'climbed Manaslu solo' in 2008."
+  },
+  "firstByAWoman": {
+   "date": "1974-05-04",
+   "season": "spring",
+   "team": "Women's Manaslu Expedition 1974 (Japan)",
+   "people": [
+    {
+     "name": "Naoko Nakaseko",
+     "nationalityAsGiven": "Japan"
+    },
+    {
+     "name": "Masako Uchida",
+     "nationalityAsGiven": "Japan"
+    },
+    {
+     "name": "Meiko Mori",
+     "nationalityAsGiven": "Japan"
+    },
+    {
+     "name": "Jangbu Sherpa",
+     "nationalityAsGiven": "Nepal"
+    }
+   ],
+   "leader": "Tsuneo Kuroishi (Himalayan Database); Kyoko Sato (Wikipedia)",
+   "style": "oxygen used by the three Japanese members; Jangbu Sherpa flagged without oxygen (Himalayan Database)",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "The first Japanese women's expedition led by Kyoko Sato was successful on May 4, 1974, when three climbers and one Sherpa reached the summit after a failed attempt from the east ridge. They thus became the first women to climb a peak higher than 8,000 metres (26,247 ft).",
+   "otherSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Mrs Uchida and Jangbu at 150m from summit waited for others: met at 4 pm."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/en/component/content/article/369-manaslu-one-year-after.html",
+     "quote": "So the women and the Sherpa pushed on and reached the true summit, confirmed with photos."
+    }
+   ]
+  },
+  "firstSkiOrSnowboardDescent": {
+   "date": "1981-05-19",
+   "season": "spring",
+   "team": "Hauser Expedition to Manaslu",
+   "people": [
+    {
+     "name": "Josef Millinger",
+     "nationalityAsGiven": "Austria"
+    },
+    {
+     "name": "Peter Woergoetter",
+     "nationalityAsGiven": "Austria"
+    }
+   ],
+   "leader": "Hans Von Kaenel, Bernd Schreckenbach",
+   "style": "ski descent from 30m (vertical) below the summit to Camp 1; no oxygen (Himalayan Database member flags)",
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+   "quote": "Millinger and Woergoetter skied down from 30m vertical below summit to C1; to C5 4:30 pm arrive 19 May and then 20 May to C1 on ski and to BC on foot. Probably 1st continuous ski descent from 8000m.",
+   "note": "Not a descent from the exact summit. Later entries: Himalayan Database 2011 \"1st Russian & British skiers from top\"; Wikipedia records a 1993 Austrian ski descent \"from 7,000 metres\"; a 2019 member note records a \"Snowboard descent from 8150m to 6200m\". No source read names a first snowboard descent."
+  },
+  "otherFirsts": [
+   {
+    "what": "First ascent in the autumn (post-monsoon) season",
+    "date": "1976-10-12",
+    "season": "autumn",
+    "team": "Iran-Japan Mt. Manaslu Joint Expedition 1976",
+    "people": [
+     {
+      "name": "Mohammad Jafar Assadi",
+      "nationalityAsGiven": "Iran"
+     },
+     {
+      "name": "Jun Kageyama",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Pasang Sherpa",
+      "nationalityAsGiven": "Nepal"
+     }
+    ],
+    "leader": "Nobuyoshi Tamura, Mohammed Khakbiz",
+    "style": "oxygen used",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "If now successful will be 1st post-moonsoon success on Manaslu.",
+    "note": "The same database memo records a later doubt about whether the Iranian member reached the summit; see disputes."
+   },
+   {
+    "what": "Second winter ascent; first winter ascent by the normal (north-east face) route",
+    "date": "1985-12-14",
+    "season": "winter",
+    "team": "Manaslu Japanese Winter Expedition",
+    "people": [
+     {
+      "name": "Noboru Yamada",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Yasuhira Saito",
+      "nationalityAsGiven": "Japan"
+     }
+    ],
+    "leader": "Noboru Yamada",
+    "style": "two-man alpine style; no bottled oxygen, no pre-established camps or ropes, no Sherpa support",
+    "sourceUrl": "https://explorersweb.com/december-1985-the-story-of-the-second-winter-ascent-of-manaslu/",
+    "quote": "They climbed the normal route without bottled oxygen, pre-established camps or ropes, or sherpa support."
+   },
+   {
+    "what": "First ascent of the East Summit (East Pinnacle)",
+    "date": "1986-11-09",
+    "season": "autumn",
+    "team": "Polish Manaslu and Annapurna Expedition",
+    "people": [
+     {
+      "name": "Jerzy Kukuczka",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Artur Hajzer",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Carlos Carsolio",
+      "nationalityAsGiven": "Mexico (nationality not stated in the quoted record; Hawley calls him \"a Mexican\")"
+     }
+    ],
+    "leader": "Jerzy Kukuczka",
+    "style": "alpine style bivouacs, no oxygen",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "1st ascent of E Summit by Carsolio, Hajzer and Kukuczka",
+    "note": "Height of the East Summit differs by source: 7992m (Himalayan Database camp list \"E.Smt(09/11,7992m)\") vs 7894 m (Wikipedia)."
+   },
+   {
+    "what": "First ascent of any 8000m peak in the month of November, according to Elizabeth Hawley's seasonal report (not confirmed in a second source)",
+    "date": "1986-11-10",
+    "season": "autumn",
+    "team": "Polish Manaslu and Annapurna Expedition",
+    "people": [
+     {
+      "name": "Jerzy Kukuczka",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Artur Hajzer",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Jerzy Kukuczka",
+    "style": "no bottled oxygen",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "Theirs was the first ascent of any 8000er during the month of November, a month that is notorious for fierce jet-stream winds."
+   },
+   {
+    "what": "First traverse of the mountain (south ridge up, north-east face down)",
+    "date": "1991-05-06",
+    "season": "spring",
+    "team": "First Ukrainian Himalaya Expedition 1991 Manaslu (USSR)",
+    "people": [
+     {
+      "name": "Alexei Makarov",
+      "nationalityAsGiven": "USSR"
+     },
+     {
+      "name": "Viktor Pastukh",
+      "nationalityAsGiven": "USSR"
+     },
+     {
+      "name": "Igor Svergun",
+      "nationalityAsGiven": "USSR"
+     }
+    ],
+    "leader": "Vladimir Shumichin",
+    "style": "alpine style, no fixed ropes, no fixed camps, no oxygen",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "1st traverse of Manaslu, 1st USSR ascent"
+   },
+   {
+    "what": "Fourteenth 8000m peak for Carlos Carsolio (fourth person to climb all fourteen)",
+    "date": "1996-05-12",
+    "season": "spring",
+    "team": "Mexican two-man team",
+    "people": [
+     {
+      "name": "Carlos Carsolio",
+      "nationalityAsGiven": "Mexico"
+     },
+     {
+      "name": "Alfredo Carsolio",
+      "nationalityAsGiven": "Mexico"
+     }
+    ],
+    "leader": "Carlos Carsolio",
+    "style": "normal north-east face route without supplementary oxygen",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "Carlos Carsolio on 12 May became the fourth person ever to scale them all",
+    "otherSources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Manaslu",
+      "quote": "For Carsolio it was his fourteenth and final eight-thousander; he became the fourth person in history and the youngest to achieve the feat."
+     }
+    ]
+   },
+   {
+    "what": "True summit reached in autumn by a traverse below the corniced ridge (the line since used by teams going to the true summit)",
+    "date": "2021-09-27",
+    "season": "autumn",
+    "team": "Imagine Nepal",
+    "people": [
+     {
+      "name": "Mingma Gyalje Sherpa (\"Mingma G\")",
+      "nationalityAsGiven": "Nepal (Himalayan Database)"
+     }
+    ],
+    "leader": "Mingma Gyalje Sherpa (\"Mingma G\")",
+    "style": null,
+    "sourceUrl": "https://explorersweb.com/mingma-g-makes-it-manaslu-true-summit-video/",
+    "quote": "Then, instead of skirting the top of the knife-edge ridge, the team traversed the west side of the slope until right below the highest point, then climbed up.",
+    "note": "The claim \"first-ever summit of Manaslu in autumn\" is the climber's own; see disputes.",
+    "otherSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "T-Smt 27/09 by Mingma Gyalje (9:38 am)"
+     },
+     {
+      "url": "https://www.8000ers.com/cms/en/component/content/article/369-manaslu-one-year-after.html",
+      "quote": "since Mingma Gyalje found a way to the true top in the post-monsoon season of 2021"
+     }
+    ]
+   },
+   {
+    "what": "Speed record, base camp to summit (2014)",
+    "date": "2014-09-25",
+    "season": "autumn",
+    "team": "Manaslu & Cho Oyu Ski Challenge 2014",
+    "people": [
+     {
+      "name": "Andrzej Bargiel",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Andrzej Bargiel",
+    "style": "no oxygen; skied down to about 6500m",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "With this ascent, Andrzej Bargiel did the fastest ascent of Manaslu in 14 hours and 6 minutes. He did the round trip in 21 hours.",
+    "note": "Wikipedia gives 14 hours 5 minutes and 21 hours 14 minutes."
+   },
+   {
+    "what": "Speed ascent record of the normal route (2019)",
+    "date": "2019-09-26",
+    "season": "autumn",
+    "team": "Italian expedition",
+    "people": [
+     {
+      "name": "Francois Cazzanelli",
+      "nationalityAsGiven": "Italy"
+     }
+    ],
+    "leader": "Francois Cazzanelli",
+    "style": "no oxygen (Himalayan Database flag)",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "Speed ascent record of normal route by Francois Cazzanelli"
+   },
+   {
+    "what": "Fastest known time, base camp to summit (2023)",
+    "date": "2023-09-27",
+    "season": "autumn",
+    "team": null,
+    "people": [
+     {
+      "name": "Pemba Gelje Sherpa",
+      "nationalityAsGiven": "Nepal"
+     }
+    ],
+    "leader": null,
+    "style": "ExplorersWeb: neither speed climber used supplementary oxygen; the Himalayan Database member record flags oxygen used",
+    "sourceUrl": "https://explorersweb.com/pemba-gelje-smashes-manaslu-fkt/",
+    "quote": "Pemba Gelje Sherpa reached the summit of Manaslu at 7 am Nepal time, 12 hours after setting off from Base Camp."
+   },
+   {
+    "what": "Fastest known time, base camp to summit (2024): 9 hours 52 minutes; 14:55 round trip",
+    "date": "2024-09-19",
+    "season": "autumn",
+    "team": null,
+    "people": [
+     {
+      "name": "Tyler Andrews",
+      "nationalityAsGiven": "USA (described as \"American\")"
+     }
+    ],
+    "leader": null,
+    "style": "no supplementary oxygen (Himalayan Database flag); ultralight",
+    "sourceUrl": "https://explorersweb.com/weekend-warm-up-9-hours-on-manaslu/",
+    "quote": "Andrews ran from Base Camp to the top of the eighth-highest mountain on Earth in 9 hours and 52 minutes, beating Pemba Gelje Sherpa's previous record.",
+    "otherSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "Round trip from BC to BC 14:55 hrs."
+     }
+    ],
+    "note": "The date is the Himalayan Database summit-date field for this climber (2024-09-19); the ExplorersWeb article quoted gives the time but not the date."
+   },
+   {
+    "what": "Oldest person to summit an 8000m peak (as reported by ExplorersWeb)",
+    "date": "2025-09-26",
+    "season": "autumn",
+    "team": null,
+    "people": [
+     {
+      "name": "Carlos Soria",
+      "nationalityAsGiven": "Spain"
+     }
+    ],
+    "leader": null,
+    "style": null,
+    "sourceUrl": "https://explorersweb.com/on-manaslu-86-year-old-carlos-soria-becomes-the-oldest-person-to-summit-an-8000m-peak/",
+    "quote": "he has become the oldest person ever to summit an 8,000m peak.",
+    "otherSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "Smt 26/09 by members and Sherpas at 5 am."
+     }
+    ]
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "ne-face-normal-route",
+   "name": "North-east Face (normal route, Japanese 1956)",
+   "alsoKnownAs": [
+    "NE Face (Himalayan Database, 8000ers.com)",
+    "normal route",
+    "Japanese route",
+    "standard north-east face route"
+   ],
+   "side": "North-east face from the Manaslu Glacier above Samagaon, Nepal",
+   "isNormalRoute": true,
+   "matchesProjectRouteId": "manaslu-ne-face",
+   "description": "From base camp above Samagaon the route climbs the Manaslu Glacier and its icefall/serac zone between Camps 1 and 2, passes below the North Col and reaches the summit plateau, which narrows to a corniced ridge leading to the highest point. Sources describe the serac section between Camp 1 and Camp 2 as the awkward part (\"like a little Khumbu icefall\" in winter 2023) and the mid-mountain camps as exposed to serac-triggered avalanches. The final ridge beyond the foresummits is sharp and corniced, and most parties before 2021 stopped short of the true top.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1956-05-09",
+    "season": "spring",
+    "team": "Japanese expedition (Japan, per Himalayan Database; \"Japanese\" per 8000ers.com)",
+    "people": [
+     {
+      "name": "Toshio Imanishi",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Gyaltsen Norbu Sherpa (Gyalzen Norbu)",
+      "nationalityAsGiven": "India (Himalayan Database; \"Ind/Sh\" on 8000ers.com; \"Sherpa\" on Wikipedia)"
+     }
+    ],
+    "leader": "Yuko Maki (Himalayan Database); \"Maki Yūkō, also known as Aritsune Maki\" (Wikipedia)",
+    "style": "oxygen used (Himalayan Database expedition and member records flag oxygen used)",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+    "quote": "Toshio Imanishi (Japan) and Gyalzen Norbu (Sherpa) made the first ascent of Manaslu on May 9, 1956.",
+    "otherSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "Toshio Imanishi, Gyaltsen Norbu Sherpa"
+     },
+     {
+      "url": "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+      "quote": "MANASLU | 09.05.1956 | Japanese | Toshio Imanishi, Gyalzen Norbu (Ind/Sh)"
+     },
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+      "quote": "09. 05. 1956 NE Face"
+     }
+    ],
+    "note": "Himalayan Database also records a second summit party from the same expedition on 1956-05-11 (Kiichiro Kato, Minoru Higeta), route ascent numbering \"1st,2nd\"."
+   },
+   "firstWinterAscent": {
+    "date": "1985-12-14",
+    "season": "winter",
+    "team": "Manaslu Japanese Winter Expedition",
+    "people": [
+     {
+      "name": "Noboru Yamada",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Yasuhira Saito",
+      "nationalityAsGiven": "Japan"
+     }
+    ],
+    "leader": "Noboru Yamada",
+    "style": "two-man alpine style, no bottled oxygen, no fixed camps or ropes, no Sherpa support",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "On 8163-meter Manaslu, two Japanese, Noboru Yamada and Yasuhira Saito, required two summit pushes to succeed in their own true alpine-style ascent in the first half of December.",
+    "note": "First winter ascent of this route according to the Himalayan Database and ExplorersWeb, which place the peak's first winter ascent (1984) on the south face. Wikipedia's Manaslu article says the 1984 ascent was 'via the normal route'; see disputes.",
+    "otherSources": [
+     {
+      "url": "https://explorersweb.com/december-1985-the-story-of-the-second-winter-ascent-of-manaslu/",
+      "quote": "They climbed the normal route without bottled oxygen, pre-established camps or ropes, or sherpa support."
+     }
+    ]
+   },
+   "otherSeasonFirsts": [
+    {
+     "date": "1976-10-12",
+     "season": "autumn (post-monsoon)",
+     "team": "Iran-Japan Mt. Manaslu Joint Expedition 1976",
+     "people": [
+      {
+       "name": "Mohammad Jafar Assadi",
+       "nationalityAsGiven": "Iran"
+      },
+      {
+       "name": "Jun Kageyama",
+       "nationalityAsGiven": "Japan"
+      },
+      {
+       "name": "Pasang Sherpa",
+       "nationalityAsGiven": "Nepal"
+      }
+     ],
+     "leader": "Nobuyoshi Tamura, Mohammed Khakbiz",
+     "style": "oxygen used",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "12 Oct, left C5 6:30 am but inside oxygen mask frozen and returned to camp. Left C5 8:30 am and reached top 3:43 pm by Assadi, Kageyama and Pasang."
+    }
+   ],
+   "repeats": "By far the most climbed line. In the Himalayan Database (version 2.75, Spring-Summer 2026 update) the 833 Manaslu expedition records contain 778 route entries labelled simply \"NE Face\", 437 of them marked successful. ExplorersWeb: \"Until the end of 2023, 775 teams have gone to Manaslu, including 568 in autumn, 182 in spring, and 24 in winter.\"",
+   "status": "climbed",
+   "notable": [
+    "1953: first attempt, by the North Col, reached 7750m (Himalayan Database: \"Abandoned at 7750m due to too much distance from summit\").",
+    "1974: first ascent by women (Japanese women's expedition), after an attempt on the east ridge to 6000m.",
+    "1992: a Polish-led international team used a \"NE Face (variation at start)\" (Himalayan Database); two members died in falls on 2 and 3 October.",
+    "2021: Mingma Gyalje Sherpa's team fixed a traverse below the corniced ridge to the true summit; 8000ers.com says over 2000 earlier summit claims stopped short.",
+    "2026-04-28: an off-season spring ascent without oxygen, Sherpa support or new fixed ropes found the route \"dry and windswept\" with \"large parts on bare ice\" and dry-tooling near the top (ExplorersWeb)."
+   ],
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "Toshio Imanishi (Japan) and Gyalzen Norbu (Sherpa) made the first ascent of Manaslu on May 9, 1956."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+     "quote": "09. 05. 1956 NE Face"
+    },
+    {
+     "url": "https://explorersweb.com/alex-txikon-manaslu-was-more-dangerous-than-i-expected/",
+     "quote": "especially between Camp 1 and Camp 2, due to extremely tricky passages among seracs, like a little Khumbu icefall"
+    },
+    {
+     "url": "https://explorersweb.com/manaslu-southwest-face/",
+     "quote": "both the Tyrolean route from the southwest and the normal route from the northeast side of Manaslu join a high plateau at 7,400m. The plateau then narrows progressively until it becomes a ridge, eventually leading to the highest point."
+    },
+    {
+     "url": "https://explorersweb.com/backgrounder-manaslus-climbing-history/",
+     "quote": "Until the end of 2023, 775 teams have gone to Manaslu, including 568 in autumn, 182 in spring, and 24 in winter."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Abandoned at 7750m due to too much distance from summit"
+    },
+    {
+     "url": "https://explorersweb.com/manaslu-to-turn-back-the-clock-go-in-the-off-season/",
+     "quote": "Dry and windswept, the route provided challenging conditions with large parts on bare ice."
+    }
+   ]
+  },
+  {
+   "id": "ne-face-direct-variation-lafaille-2000",
+   "name": "North-east Face direct variation (Lafaille, 2000)",
+   "alsoKnownAs": [
+    "direct line up the northeast face"
+   ],
+   "side": "North-east face, Nepal (variation of the normal route above Camp 2)",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A solo direct line taken from the second high camp at 6600m, left across the face and then straight up, with steep ice climbing most of the way to a small camp at 7400-7500m. It rejoins the normal route on the final summit ridge at nearly 8000m. Lafaille first tried a more direct new line but found deep, avalanching snow.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2000-05-05",
+    "season": "spring",
+    "team": "Independent climber on Italian permit",
+    "people": [
+     {
+      "name": "Jean-Christophe Lafaille",
+      "nationalityAsGiven": "France"
+     }
+    ],
+    "leader": "Jean-Christophe Lafaille",
+    "style": "solo above Camp 2; no oxygen (Himalayan Database flag)",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "He encountered steep ice climbing much of the way until he joined the normal route on the final summit ridge at nearly 8000 meters. He summited on 5 May."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "climbed",
+   "notable": [
+    "Recorded by the Himalayan Database as the \"1st solo ascent\" of Manaslu; he shared the Italian expedition's kitchen and tents up to Camp 2."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "climber on Manaslu and he took a direct line up the northeast face as a shortcut to the summit on the normal route which other teams were climbing."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "4 May started new traverse to make direct line left across face and thence up for top on variation of normal route which goes left higher up."
+    }
+   ]
+  },
+  {
+   "id": "ne-face-north-plateau-variation-norwegian-2002",
+   "name": "North-east Face - North Plateau variation (Norwegian, 2002)",
+   "alsoKnownAs": [
+    "NE Face-N Plateau-Summit Plateau",
+    "NE Face (Norwegian rte)"
+   ],
+   "side": "North-east face / north plateau, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A variation of the normal route that climbs toward the North Peak and the north plateau to avoid the icefall and avalanching seracs, with Camp 2 much higher than normal and Camp 3 on the north plateau. The team fixed 2000m of rope from Camp 1 to Camp 3 and 200m on the new section.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2002-04-21",
+    "season": "spring",
+    "team": "Manaslu 2002 Himalaya (Norway), with an independent Australian climber",
+    "people": [
+     {
+      "name": "Jon Gangdal",
+      "nationalityAsGiven": "Norway"
+     },
+     {
+      "name": "Sven Gangdal",
+      "nationalityAsGiven": "Norway"
+     },
+     {
+      "name": "Andrew Lock",
+      "nationalityAsGiven": "Australia"
+     },
+     {
+      "name": "Kili Pemba (Kilu Pemba) Sherpa",
+      "nationalityAsGiven": "Nepal"
+     },
+     {
+      "name": "Dawa Tshering (Dawa Chhiri) Sherpa",
+      "nationalityAsGiven": "Nepal"
+     }
+    ],
+    "leader": "Sven Gangdal",
+    "style": "no oxygen (Himalayan Database flags)",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "Had fixed 200m ropes in new route up to North Peak to avoid icefall and avalanching seracs; no rope up to top to save time."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "climbed",
+   "notable": [
+    "During route fixing two Sherpas fell 150m from 7300m when ice screws pulled; both survived (Himalayan Database).",
+    "A 2002 Italian-Austrian party is listed on \"NE Face-N Col\" (summit 2002-05-10)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "NE Face-N Plateau-Summit Plateau"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "NE Face (Norwegian rte)"
+    }
+   ]
+  },
+  {
+   "id": "nw-face-west-ridge-japanese-1971",
+   "name": "North-west Face - West Ridge (Japanese, 1971)",
+   "alsoKnownAs": [
+    "north-west spur (Wikipedia)",
+    "NW Ridge (Japanese 1971 route)",
+    "NW Face - W Ridge (8000ers.com)"
+   ],
+   "side": "North-west side, approached from the Marsyangdi / Dudh Khola side, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "Climbed by a Japanese expedition from the north-west with five camps above a 3500m base camp, the highest at 7360m. No description of the line or its difficulties was found in the sources that could be read.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1971-05-17",
+    "season": "spring",
+    "team": "Tokyo Metropolitan Mtn. Federation (Japan); \"an 11-man Japanese team\" (Wikipedia)",
+    "people": [
+     {
+      "name": "Kazuharu Kohara",
+      "nationalityAsGiven": "Japan"
+     },
+     {
+      "name": "Motoyoshi Tanaka",
+      "nationalityAsGiven": "Japan"
+     }
+    ],
+    "leader": "Akira Takahashi",
+    "style": "oxygen used (Himalayan Database flags)",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+    "quote": "On May 17, 1971, Kazuharu Kohara and Motoki, part of an 11-man Japanese team, reached the summit via the north-west spur.",
+    "otherSources": [
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+      "quote": "17. 05. 1971 NW Face - W Ridge"
+     },
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "NW Face-W Ridge"
+     },
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "BC(15/03,3500m),C1(21/03,4500m),C2.ABC(28/03,5500m),C3(08/04,6500m),C4(06/05,7100m),C5(16/05,7360m),TrueSmt(17/05)"
+     }
+    ],
+    "note": "Second summiter is \"Motoki\" on Wikipedia and Motoyoshi Tanaka in the Himalayan Database and on 8000ers.com; see disputes."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "No repeat found: the Himalayan Database has only this expedition on \"NW Face-W Ridge\", and the 8000ers.com route table (to end of 2007) shows the figure 2 against the route.",
+   "status": "climbed",
+   "notable": [
+    "Third ascent of the mountain and the first by a route other than the north-east face (Himalayan Database ascent number \"3rd\")."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "NW Ridge (MM 22:14 Jul 1972) (Japanese 1971 route)"
+    }
+   ]
+  },
+  {
+   "id": "south-face-tyrolean-route-1972",
+   "name": "South (South-west) Face - Tyrolean route (Austrian, 1972)",
+   "alsoKnownAs": [
+    "Tyrolean route",
+    "Messner route",
+    "S Face (Austrian 1972 rte) (Himalayan Database)",
+    "S Face (8000ers.com)",
+    "South-West Face (Wikipedia, ExplorersWeb)"
+   ],
+   "side": "South / south-west side above the Thulagi Glacier, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "From a base camp on the Thulagi Glacier the route climbs a rock pillar/wall, crosses the \"butterfly valley\" glacier basin and an ice wall to reach the summit plateau, where it joins the normal route; it keeps to the left side of the face and gains the west ridge rather than the centre. Parties report rockfall, an 800m rock wall low down needing fixed rope, and a long plateau (4-5 km) where it is easy to get lost in cloud.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1972-04-25",
+    "season": "spring",
+    "team": "Tirolean Himalaya Expedition to Manaslu (Austria)",
+    "people": [
+     {
+      "name": "Reinhold Messner",
+      "nationalityAsGiven": "Italy"
+     }
+    ],
+    "leader": "Wolfgang Nairz",
+    "style": "no oxygen; Messner reached the top alone after Franz Jaeger turned back",
+    "sourceUrl": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+    "quote": "On April 25, Messner and Jaeger left Camp 4 at 7,400m for the summit. Jaeger turned back after a few hours, saying that the long, difficult traverse without oxygen was beyond him that day. Messner continued alone, reached the top around 2 pm, and started down in a rapidly worsening storm.",
+    "otherSources": [
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+      "quote": "25. 04. 1972 S Face"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Reinhold_Messner",
+      "quote": "First ascent of the unclimbed South-West Face"
+     }
+    ]
+   },
+   "firstWinterAscent": {
+    "date": "1984-01-12",
+    "season": "winter",
+    "team": "Polish Manaslu Winter Expedition",
+    "people": [
+     {
+      "name": "Maciej Berbeka",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Ryszard Gajewski",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Lech Korniszewski",
+    "style": "no bottled oxygen; fixed ropes (\"2000m fixed rope entire route\")",
+    "sourceUrl": "https://explorersweb.com/december-1985-the-story-of-the-second-winter-ascent-of-manaslu/",
+    "quote": "On Jan. 12, 1984, Maciej Berbeka and Ryszard Gajewski of Poland became the first to climb Manaslu in winter. They went via the difficult South Face without bottled oxygen.",
+    "otherSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "Started on 12th Jan at 2:30 am from C4 at -32 degrees C inside tent and -33 degrees outside."
+     },
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "At first tried pretty much directism but had to shift to much same route as Austrians 1972."
+     }
+    ],
+    "note": "Route is disputed between sources: ExplorersWeb and the Himalayan Database give the south face (Tyrolean route); Wikipedia's Manaslu article says both that the team 'followed the Tyrolean Route' and that the ascent was 'via the normal route'. See disputes."
+   },
+   "otherSeasonFirsts": [
+    {
+     "date": "1983-10-22",
+     "season": "autumn",
+     "team": "German Manaslu Expedition (W Germany)",
+     "people": [
+      {
+       "name": "Guenther Haerter",
+       "nationalityAsGiven": "W Germany"
+      },
+      {
+       "name": "Herbert Streibel",
+       "nationalityAsGiven": "W Germany"
+      },
+      {
+       "name": "Hermann Tauber",
+       "nationalityAsGiven": "Italy"
+      },
+      {
+       "name": "Hubert Wehrs",
+       "nationalityAsGiven": "W Germany"
+      },
+      {
+       "name": "Ang Dorje Sherpa",
+       "nationalityAsGiven": "Nepal"
+      },
+      {
+       "name": "Nima Rita Sherpa",
+       "nationalityAsGiven": "Nepal"
+      }
+     ],
+     "leader": "Guenther Haerter",
+     "style": "no oxygen (Himalayan Database flags)",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Route on ridge was same Yugoslavian spring 1983 as far as Yugoslavian's high point of 7100m, then same route on face as Austrian 1972 spring.",
+     "note": "Earliest autumn success the Himalayan Database lists on this face; the team first went to 7500m on the south ridge."
+    }
+   ],
+   "repeats": "Rarely repeated. The Himalayan Database lists successful expeditions on this face in spring 1972, autumn 1983 (German), winter 1983-84 (Polish), spring 1984 (Yugoslav: Stipe Bozic, Viki Groselj), spring 1989 (Benoit Chamoux's eight-man team plus one Nepali) and autumn 1993 (Silvio Mondinelli); it was used in descent by the Russian team in October 2025. 8000ers.com (to end of 2007) shows the figure 21 against the route.",
+   "status": "climbed",
+   "notable": [
+    "1972: two expedition members (Franz Jaeger, Andi Schlick) disappeared in the storm on the summit plateau on 25-26 April.",
+    "1983 spring: a Yugoslav attempt by the south face/south ridge ended after an avalanche 100m above Camp 1 killed two members on 24 April.",
+    "1984-01-12: first winter ascent of Manaslu was made by this face in winds of 150-170 kph; one member died in a fall below Camp 1 on 11 December 1983.",
+    "Winter 1990-91: a French soloist reached about 7950m on this route."
+   ],
+   "sources": [
+    {
+     "url": "https://explorersweb.com/russians-summit-manaslu-southwest-face/",
+     "quote": "It follows a line on the left side of the face and then joins the peak's long summit ridge to the highest point. Several expeditions have repeated Messner's route (also known as the Tyrolean route) over the years, but no one has ever attempted a direct route up the center of the face."
+    },
+    {
+     "url": "https://explorersweb.com/manaslus-southwest-face/",
+     "quote": "They would do the 1972 Tyrolean route, opened by Reinhold Messner and rarely repeated."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "C1 at top of first wall (rock wall) C2 at middle of \"butterfly valley\" C3 at end of \"butterfly valley\" just before ice wall C4 at top of ice wall at summit plateau."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Same route as Austrians 1972 and Poles last winter."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "So switched to Messner route after having gone to 1st C2 3 times on col of S Ridge."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Beno%C3%AEt_Chamoux",
+     "quote": "*1989: [[Manaslu]] (8156m) via the South Face on 12 and 15 May. Everyone in the eight-man team reached the summit in four teams of two."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "forced a Frenchman to retreat from the greatest height reached by any of the season's soloists, estimated at a bit more than 7950 meters, on the seldom attempted south face of Manaslu."
+    }
+   ]
+  },
+  {
+   "id": "west-face-french-1981",
+   "name": "West Face (French, 1981)",
+   "alsoKnownAs": [
+    "SW Face (Himalayan Database)",
+    "NW Face (right part) (8000ers.com)",
+    "Beghin-Muller route",
+    "\"a variation of the west face route\" (Wikipedia)"
+   ],
+   "side": "West / south-west side, between the Japanese 1971 line and the Austrian 1972 face, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A very high (3400m) face to the right of the Japanese 1971 ridge/face route and separated by a ridge from the Austrian 1972 south face. The hardest section was Camp 1 to Camp 2, a 1000m wall of ice and bad rock with heavy stonefall, so the team climbed only between 4 and 9 am; above Camp 2 (6700m) the two summiters went alpine style, three days to the top and back without fixed ropes.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1981-10-07",
+    "season": "autumn",
+    "team": "Grenoble Expedition to Manaslu 1981 (France)",
+    "people": [
+     {
+      "name": "Pierre Beghin",
+      "nationalityAsGiven": "France"
+     },
+     {
+      "name": "Bernard Muller",
+      "nationalityAsGiven": "France"
+     }
+    ],
+    "leader": "Pierre Beghin",
+    "style": "no oxygen; fixed rope low down, alpine style above Camp 2",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "Route = West Face or SW Face. Very difficult new route; much stone fall so had to go quickly: small expedition had no accident but big expedition too dangerous.",
+    "otherSources": [
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+      "quote": "07. 10. 1981 NW Face (right part)"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Manaslu",
+      "quote": "in autumn, French mountaineers opened a new route, a variation of the west face route"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "No repeat found. In 2022 a French team planned \"the pillar left to Beghin-Muller route on the NW Face\" but did not climb it.",
+   "status": "climbed",
+   "notable": [
+    "The leader told the Himalayan Database interviewer: \"I don't recommend it to my friends, this route.\"",
+    "The three sources give this face three different names (SW Face, West Face, NW Face right part); see disputes."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Most difficult was C1 to C2: 1000m wall of ice, bad rock which difficult to fix rope, stone fall hurt rope. Very high 3400m face, very difficult and many avalanches. Climbed only between 4:00 and 9:00 am."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Route = SW Face, on right of Japanese 1971 ridge/face route. No one knows this face which is entirely different from Austria 1972 South Face (on other side of a ridge)."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "\"I don't recommend it to my friends, this route.\""
+    }
+   ]
+  },
+  {
+   "id": "south-ridge-se-face-polish-1984",
+   "name": "South Ridge - South-east Face (Polish, 1984)",
+   "alsoKnownAs": [
+    "S Ridge-SE Face (Himalayan Database, 8000ers.com)",
+    "Polish 1984 route",
+    "\"south ridge and south-east face\" (Wikipedia)"
+   ],
+   "side": "South-east side above the Pungyen (Punggen) Glacier, to the col between Peak 29 and Manaslu, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "From the Pungyen Glacier a couloir leads to the col between Peak 29 (Ngadi Chuli) and Manaslu; its last 400m of very steep ice was the crux and took 1200m of fixed rope. Above the col the route turns two rock pinnacles on the south-east face side and regains the ridge near 7400m; the climbers said they were mostly on the south-east face and followed the south ridge for only about 150m.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1984-10-20",
+    "season": "autumn",
+    "team": "Polish Manaslu Expedition 1984",
+    "people": [
+     {
+      "name": "Aleksander Lwow",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Krzysztof Wielicki",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Janusz Kulis",
+    "style": "no oxygen (Himalayan Database flags); fixed rope in the couloir",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "Reached col by couloir which gave some trouble in last 400m very steep ice and couloir, took 1200m fixed rope. Couloir very dangerous chute for any snow that fell - couloir was crux of the route.",
+    "otherSources": [
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+      "quote": "20. 10. 1984 S Ridge-SE Face"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Manaslu",
+      "quote": "During the same year, in autumn, Polish teams climbed the south ridge and south-east face."
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "1991-05-06",
+     "season": "spring",
+     "team": "First Ukrainian Himalaya Expedition 1991 Manaslu (USSR)",
+     "people": [
+      {
+       "name": "Alexei Makarov",
+       "nationalityAsGiven": "USSR"
+      },
+      {
+       "name": "Viktor Pastukh",
+       "nationalityAsGiven": "USSR"
+      },
+      {
+       "name": "Igor Svergun",
+       "nationalityAsGiven": "USSR"
+      }
+     ],
+     "leader": "Vladimir Shumichin",
+     "style": "alpine style, no oxygen; traverse",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "2nd night at Polish saddle 7000m.",
+     "note": "The 1991 party climbed via the same saddle and the south ridge; see the separate entry for their line."
+    }
+   ],
+   "repeats": "A 1986 Macedonian (Yugoslav) attempt on the \"SE Face (Polish 1984 rte)\" reached 7400m. The 1991 Ukrainian traverse went through the \"Polish saddle\". 8000ers.com (to end of 2007) shows the figure 5 against the route.",
+   "status": "climbed",
+   "notable": [
+    "Wielicki returned in 1992 and climbed the mountain again by the north-east face."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Route climbed actually followed S Ridge only about for 150m. Were mostly on SE Face, says Wielicki Aug 25, 1986."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "SE Face (Polish 1984 rte)"
+    }
+   ]
+  },
+  {
+   "id": "south-ridge-traverse-ukrainian-1991",
+   "name": "South Ridge with traverse to the north-east face (Ukrainian/Soviet, 1991)",
+   "alsoKnownAs": [
+    "S Ridge up; NE Face down (Himalayan Database)"
+   ],
+   "side": "South ridge from the Pungyen Glacier side; descent by the north-east face, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "After abandoning the east face at 7200-7300m, three climbers went alpine style from base camp to the \"Polish saddle\" at 7000m and along the south ridge, sometimes traversing below the ridge high on the east face, with bivouacs at 7400m and 7850m. The last rope-lengths to the top were very steep with dangerous avalanching snow; they carried everything over the summit and descended the normal route, completing the traverse in eight days.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1991-05-06",
+    "season": "spring",
+    "team": "First Ukrainian Himalaya Expedition 1991 Manaslu (USSR)",
+    "people": [
+     {
+      "name": "Alexei Makarov",
+      "nationalityAsGiven": "USSR"
+     },
+     {
+      "name": "Viktor Pastukh",
+      "nationalityAsGiven": "USSR"
+     },
+     {
+      "name": "Igor Svergun",
+      "nationalityAsGiven": "USSR"
+     }
+    ],
+    "leader": "Vladimir Shumichin",
+    "style": "alpine style: no fixed ropes, no fixed camps, no oxygen",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "Makarov, Viktor Pastuck and Igor Svergoun, ascended in alpine style along the south ridge, sometimes traversing below the ridge high on the east face, and descended the normal route down the northeast face.",
+    "otherSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "Now 3 men from BC climbed alpine-style with no fixed ropes, no fixed camps, no O2 to S Ridge."
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "climbed",
+   "notable": [
+    "First traverse of Manaslu and first Soviet ascent (Himalayan Database, Hawley).",
+    "The 8000ers.com route table (to end of 2007) does not list this as a separate route; how far it differs from the Polish 1984 line is not stated in the sources read."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "5th May very difficult and dangerous traverse to bivouac at 7850m. 6th May to top; left last bivouac at 6 am, on top after 10 hours (last ropes to the top very steep and dangerous snow avalanching)"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "They completed their difficult and perilous first traverse of the mountain in eight days."
+    }
+   ]
+  },
+  {
+   "id": "east-ridge-ne-face-austrian-1985",
+   "name": "East Ridge - North-east Face (Austrian, 1985)",
+   "alsoKnownAs": [
+    "E Ridge-NE Face (Himalayan Database, 8000ers.com)",
+    "E Ridge",
+    "Austrian & Swiss routes"
+   ],
+   "side": "East ridge from its north side above Samagaon, joining the north-east face, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "Base camp on the north side of the east ridge above Samagaon, two camps on the ridge and a third east of it at the foot of the north-east face; from there the 1985 party crossed under the north-east face to the summit plateau and followed the normal way to the top. Later parties report a couloir to gain the ridge, difficult knife-edged rock on the ridge and a traverse at 6000m; the Himalayan Database notes it \"joins the normal route on the NE Face above C3\".",
+   "grade": null,
+   "firstAscent": {
+    "date": "1985-05-01",
+    "season": "spring",
+    "team": "Vorarlberg-Tirol Himalayan Expedition 1985 Manaslu (Austria)",
+    "people": [
+     {
+      "name": "Wilfried Studer",
+      "nationalityAsGiven": "Austria"
+     },
+     {
+      "name": "Ang Kami Sherpa",
+      "nationalityAsGiven": "Nepal"
+     }
+    ],
+    "leader": "Wilfried Studer",
+    "style": "no oxygen (Himalayan Database flags); night climbing from Camp 3",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "From C3 climbed to summit plateau crossing under NE Face. From plateau followed normal way to summit.",
+    "otherSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "1st ascent via E Ridge"
+     },
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+      "quote": "01. 05. 1985 E Ridge-NE Face"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "date": "2016-10-07",
+     "season": "autumn",
+     "team": "Tokyo University of Agriculture Manaslu Expedition 2016 (Japan)",
+     "people": [
+      {
+       "name": "Suguru Takano",
+       "nationalityAsGiven": "Japan"
+      },
+      {
+       "name": "Hirotaka Onodera",
+       "nationalityAsGiven": "Japan"
+      }
+     ],
+     "leader": "Suguru Takano",
+     "style": "oxygen used on the summit bid",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "E Ridge route was first climbed by Wilfried Studer from Austria in 1985. It joins the normal route on the NE Face above C3."
+    }
+   ],
+   "repeats": "Repeated in spring 1988 by a Swiss team (Beda Fuster, Ursula Huber, Richard Ott, 1 May) and in autumn 2016 by a Japanese university team. The east ridge was attempted without success in 1974 (to 6000m), 1977, 1979, 1982, 1983, 1985, 1987, 1989, 1997 and 2006 according to the Himalayan Database. 8000ers.com (to end of 2007) shows the figure 5 against the route.",
+   "status": "climbed",
+   "notable": [
+    "1985: on a second summit bid a member slipped in a vertical icefall above Camp 3 and was swept away by the avalanche it started (4 May).",
+    "1979: an Argentine member was killed by an avalanche between Camps 1 and 2 on the east ridge.",
+    "2016: one of the two summiters fell to his death at the summit."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "One traverse of 150m was only difficult point; was at 6000m and ropes fixed there which made it easy"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Fixed rope in couloir to get onto ridge and on ridge itself which very difficult rock requiring 300m rope."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Parts of ridge difficult knife-edge."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Onodera slipped and fell to his death while positioning himself to video Takano on the summit."
+    }
+   ]
+  },
+  {
+   "id": "ne-face-left-east-ridge-polish-1986",
+   "name": "North-east Face (left part) - East Ridge over the East Summit (Polish, 1986)",
+   "alsoKnownAs": [
+    "NE Face (left part) - E Ridge (8000ers.com)",
+    "NE Face-E Ridge up; NE Face down (Himalayan Database)",
+    "\"new route, North East Face\" (Wikipedia, Artur Hajzer)"
+   ],
+   "side": "North-east face left of the normal route and the upper east ridge, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A new alpine-style line from the foot of the north-east face (north of the east ridge) with bivouacs at 5500m, 6300m, 7300m and 7700m, over the previously unclimbed East Summit to the summit plateau at 8000m and on to the main top, with descent by the normal route. The party reported a 40m very hard ice pitch low down, very difficult ground from 7300m to 7600m and 100m of rock with sugar snow above, and repeated avalanches.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1986-11-10",
+    "season": "autumn",
+    "team": "Polish Manaslu and Annapurna Expedition",
+    "people": [
+     {
+      "name": "Jerzy Kukuczka",
+      "nationalityAsGiven": "Poland"
+     },
+     {
+      "name": "Artur Hajzer",
+      "nationalityAsGiven": "Poland"
+     }
+    ],
+    "leader": "Jerzy Kukuczka",
+    "style": "alpine style series of bivouacs; no bottled oxygen",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "Making a series of bivouacs on a previously unclimbed route up the east ridge of Manaslu, he and fellow Pole Artur Hayzer conquered their mountain without any",
+    "otherSources": [
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+      "quote": "10. 11. 1986 NE Face (left part) - E Ridge"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Manaslu",
+      "quote": "The next day, Kukuczka and Hajzer reached the summit via a new route, ascending the east ridge and descending the north-east face."
+     }
+    ],
+    "note": "The Hawley sentence continues across a page break: \"...without any help from bottled oxygen and descended the northeast face.\""
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "No repeat found; 8000ers.com (to end of 2007) shows the figure 2 against the route.",
+   "status": "climbed",
+   "notable": [
+    "First ascent of the East Summit on 9 November 1986 by Kukuczka, Hajzer and Carlos Carsolio; Carsolio stayed at the last bivouac while the other two went to the main summit.",
+    "Summit on 10 November, described by Hawley as the first ascent of any 8000er in November (not confirmed in a second source).",
+    "Kukuczka's twelfth 8000m summit."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "BC(08/09,4400m),C1(19/09,5600m),C2(20/09/10,6400m),C3(24/10,7300m);Biv1(05/11,5500m),Biv2(06/11,6300m),Biv3(07/11,7300m),Biv4(08/11,7700m),E.Smt(09/11,7992m),Biv5(09/11,8000m),Smt(10/11)"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "stays at biv while 2 members went quickly to top and returned by normal route to BC where arrived 12 Nov."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Climbers started avalanches from C3 to 7600m very difficult and from 7600m 100m very difficult place rock with sugar snow."
+    }
+   ]
+  },
+  {
+   "id": "se-face-se-spur-ukrainian-2001",
+   "name": "South-east Face - South-east Spur (Ukrainian, 2001)",
+   "alsoKnownAs": [
+    "SE Face-SE Spur (Himalayan Database, 8000ers.com)",
+    "SE pillar",
+    "Punggen face"
+   ],
+   "side": "South-east wall above the Pungyen (Pung Gyan) Glacier, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A 2000m south-east wall of mixed ice and rock, reported as 80 degrees steep with much snow avalanching, leading onto a south-east pillar of very difficult rock under thin snow, then across the summit plateau to the top. The team placed seven camps and had snowfall on every one of their 50 days; the summiters descended the normal north-east side.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2001-05-22",
+    "season": "spring",
+    "team": "National Expedition Ukraine-Himalaya 2001",
+    "people": [
+     {
+      "name": "Sergei Kovalev",
+      "nationalityAsGiven": "Ukraine"
+     },
+     {
+      "name": "Vadim Leontiev",
+      "nationalityAsGiven": "Ukraine"
+     },
+     {
+      "name": "Vladislav Terzyul",
+      "nationalityAsGiven": "Ukraine"
+     }
+    ],
+    "leader": "Mstislav Gorbenko",
+    "style": "no oxygen; expedition style with seven camps; descent by the normal route",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "Their route was a new line up the southeast face and onto a southeast pillar; they descended by the normal northeast-face route, where",
+    "otherSources": [
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+      "quote": "22. 05. 2001 SE Face - SE Spur"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Manaslu",
+      "quote": "successfully summited Manaslu via the challenging south-east face; all climbed without oxygen support."
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "No repeat found; 8000ers.com (to end of 2007) shows the figure 3 against the route.",
+   "status": "climbed",
+   "notable": [
+    "Earlier attempts on the south-east face: Polish pair in spring 1987 (to 6800m) and a Macedonian plan in 1986 abandoned for the Polish 1984 route.",
+    "Six members went up the normal route to help the summiters down the icefall because the fixed rope there had been removed."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "SE Wall to South Pillar was 2000m high, mixed ice and rock, 80 degrees steep with much snow avalanching."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "South Pillar very difficult rock with thin covering of snow. Never had day of sun all day with daily snowfall for all 50 days team was there."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "to abandon the new route they were trying to make up Manaslu's unclimbed southeast face."
+    }
+   ]
+  },
+  {
+   "id": "ne-face-central-kazakh-2006",
+   "name": "North-east Face, central part (Kazakh, 2006)",
+   "alsoKnownAs": [
+    "NE Face (central part) (8000ers.com)",
+    "NNE Face (variation) (Himalayan Database)",
+    "\"NE face first climb\" (Wikipedia, Denis Urubko)"
+   ],
+   "side": "North-east face, well to the east of the normal route, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A two-man alpine-style line on the north-east face \"well to east of classical route\" with four bivouacs (6000m, 6500m, 7200m, 7500m). Above the last bivouac there were difficult rocks leading to a snow couloir at 7750m; they summited in the evening and came down the first-ascent route.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2006-05-08",
+    "season": "spring",
+    "team": "Manaslu Golden Jubilee Expedition (Kazakhstan)",
+    "people": [
+     {
+      "name": "Denis Urubko",
+      "nationalityAsGiven": "Kazakhstan"
+     },
+     {
+      "name": "Sergei Samoilov",
+      "nationalityAsGiven": "Kazakhstan"
+     }
+    ],
+    "leader": "Denis Urubko",
+    "style": "alpine style, four bivouacs, no oxygen (Himalayan Database flags)",
+    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "So instead made new route on NE Face well to east of classical route in 4 bivouacs: 1st biv at 6000m on 4 May, 5 May 2nd biv 6500m, 3rd biv at 7200m on 6 May, 4th biv at 7500m on 7 May and top on 8 May",
+    "otherSources": [
+     {
+      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+      "quote": "08. 05. 2006 NE Face (central part)"
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Denis_Urubko",
+      "quote": "# Manaslu (8163 m, NE face first climb, with Sergey Samoilov; 8 May 2006)"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": "No repeat found; 8000ers.com (to end of 2007) shows the figure 2 against the route.",
+   "status": "climbed",
+   "notable": [
+    "The pair had already climbed the normal route on 25 April 2006 in alpine style; the original plan for the second climb was the south-west face.",
+    "In 2016 a Spanish-Argentinian pair attempted the \"NNE Face\" to 7700m before summiting by the normal route."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "left 4th biv at 6:30 am, difficult rocks above till snow couloir where reached 3:30-4:00 pm at 7750m, at top 5:30-6:00 pm. Now down first ascent route and biv at 7600m 8:00 pm."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "NNE Face (to 7700m)"
+    }
+   ]
+  },
+  {
+   "id": "sw-face-russian-2025",
+   "name": "South-west Face (Russian, 2025)",
+   "alsoKnownAs": [
+    "SW Face-NW Ridge (up) (Himalayan Database)",
+    "new Russian route"
+   ],
+   "side": "South-west face above the Thulagi Glacier and Dona Lake, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "After crossing the icefall and the flat Thulagi Glacier, the line climbs snow and firn slopes of 30-55 degrees, a serac zone and a 60 degree snow slope, then a mixed section of short rock steps at 7500-7700m to reach the high plateau at 7730m, where it joins the Tyrolean and normal routes. The climbers said it has no single crux but is hard to protect (snow anchors only) and runs \"about 1,000m to the right of the Tyrolean route\"; they descended the Tyrolean route.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2025-10-22",
+    "season": "autumn",
+    "team": "Russian Manaslu SW Face Expedition 2025",
+    "people": [
+     {
+      "name": "Andrey Vasiliev",
+      "nationalityAsGiven": "Russia"
+     },
+     {
+      "name": "Sergey Kondrashkin",
+      "nationalityAsGiven": "Russia"
+     },
+     {
+      "name": "Vitaly Shipilov",
+      "nationalityAsGiven": "Russia"
+     },
+     {
+      "name": "Kirill Eizeman",
+      "nationalityAsGiven": "Russia"
+     },
+     {
+      "name": "Natalia Belyankina",
+      "nationalityAsGiven": "Russia"
+     }
+    ],
+    "leader": "Andrey Vasiliev",
+    "style": "alpine style, single push, on-sight; no sleeping bags; no supplemental oxygen stated for one member in her own words",
+    "sourceUrl": "https://explorersweb.com/manaslu-southwest-face/",
+    "quote": "The line they finally chose runs about 1,000m to the right of the Tyrolean route that Reinhold Messner opened in 1972. A big rocky section separates both routes. So the new Russian line goes up completely new terrain.",
+    "otherSources": [
+     {
+      "url": "https://explorersweb.com/russians-summit-manaslu-southwest-face/",
+      "quote": "The Russian team led by Andrey Vasiliev has reached the summit of Manaslu today at 1 pm local time after an exhausting alpine-style climb up the Southwest Face."
+     },
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "SW Face-NW Ridge (up), SW Face direct (down)"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "climbed",
+   "notable": [
+    "The team acclimatised by climbing the normal route to the summit (27-28 September 2025) before walking round to the south-west side.",
+    "ExplorersWeb ranked it no. 2 of its top ten expeditions of 2025; the team received the Russian version of the Piolet d'Or.",
+    "Sources differ on the summit time (1 pm, 3:53 pm, 4 pm) and on the descent line; see disputes."
+   ],
+   "sources": [
+    {
+     "url": "https://explorersweb.com/manaslu-southwest-face/",
+     "quote": "Technically, the most difficult part was a mixed section at 7,500-7,700m, consisting of short rock steps and steeper snow and firn slopes, explained Vasiliev."
+    },
+    {
+     "url": "https://explorersweb.com/manaslu-southwest-face/",
+     "quote": "October 21: We climbed the most technical section of the route, on mixed terrain, and reached a high plateau at 7,730m. Here, our line merges with the classic and Tyrolean routes."
+    },
+    {
+     "url": "https://explorersweb.com/manaslu-southwest-face/",
+     "quote": "October 24: We [found] and descended the Tyrolean route."
+    },
+    {
+     "url": "https://explorersweb.com/top-10-expeditions-of-2025-2-manaslu-southwest-face/",
+     "quote": "The five Russians climbed a new route on the rarely visited Southwest Face of Manaslu."
+    }
+   ]
+  },
+  {
+   "id": "east-face-attempts",
+   "name": "East Face (attempted 1990, 1991)",
+   "alsoKnownAs": [
+    "E Face",
+    "East Wall",
+    "\"corner of SE Face-E Face\""
+   ],
+   "side": "East face above the Pungyen Glacier, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A rock and ice wall reached from the Pungyen Glacier. A seven-man Soviet team reached about 7200m in October 1990 before three members fell to their deaths; a Ukrainian team finished that line to 7200-7300m in April 1991 and gave up because of snow and avalanching.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted-only",
+   "notable": [
+    "1990-10-07: three members fell about 200m to their deaths from about 7200m.",
+    "Hawley in spring 1991 still calls it \"the unconquered east face\"."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "Manaslu east-face climb ended abruptly when three members"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "3 members climbed part of this rock and reached 7200m from where they fell to death near site of 6th biv."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "first attempted to scale the unconquered east face, but when avalanching on this wall became too dangerous"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "E Face (to 7250m)"
+    }
+   ]
+  },
+  {
+   "id": "nw-face-nw-pillar-attempts",
+   "name": "North-west Face / North-west Pillar (attempted 1998, 2022)",
+   "alsoKnownAs": [
+    "NW Face",
+    "NW Pillar"
+   ],
+   "side": "North-west face above Bimthang, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A serac-threatened face first tried by a Japanese pair in 1998, who were hit by a serac fall at 6200m. In 2022 a French trio planned the pillar left of the Beghin-Muller route, found it \"threatened by 5 seracs\", and reached only about 5100m before moving to the normal route.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted-only",
+   "notable": [
+    "Himalayan Database: \"1st attempt of NW Face\" (1998)."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "1st attempt of NW Face"
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "\"This route dangerous, many seracs - maybe this route is not logical.\""
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "The trio intended to climb the pillar left to Beghin-Muller route on the NW Face, then to try for the summit of the mountain and down via the normal route of the NE Face."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "The short look at the pillar proved it to be prone to objective risks (threatened by 5 seracs)."
+    }
+   ]
+  },
+  {
+   "id": "sw-face-direct-attempts",
+   "name": "South-west Face, direct / central line (unclimbed)",
+   "alsoKnownAs": [
+    "direct SW Face"
+   ],
+   "side": "Centre of the south-west face above the Thulagi Glacier, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The centre of the south-west face, right of the 1972 and 2025 routes, leading to a steep rock tower. A solo attempt in 2022 stopped at 4300m, and the 2025 Russian team judged the direct line too technical and too threatened and climbed further left.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted-only",
+   "notable": [
+    "A British two-man attempt on the \"SW Face\" in autumn 1989 reached 7000m (Himalayan Database); the record does not say which line."
+   ],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "The plan was to climb the direct SW Face of Manaslu. Solo, unsupported and in alpine style."
+    },
+    {
+     "url": "https://explorersweb.com/manaslu-southwest-face/",
+     "quote": "The original goal was to attempt a direct route up the center of the Southwest Face. However, as Vasiliev explained, the right part of the wall leading to a steep rock tower would have taken too much time."
+    },
+    {
+     "url": "https://explorersweb.com/russians-summit-manaslu-southwest-face/",
+     "quote": "no one has ever attempted a direct route up the center of the face"
+    }
+   ]
+  },
+  {
+   "id": "south-ridge-direct-attempts",
+   "name": "South Ridge direct (complete ridge, unclimbed)",
+   "alsoKnownAs": [
+    "S Ridge"
+   ],
+   "side": "South ridge between Peak 29 (Ngadi Chuli) and Manaslu, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "The full crest of the south ridge. Parties in 1980 (Polish, to 6550m), 1983 (Yugoslav, to about 7000m) and 2006 (French, to 6400m on the ridge) tried it; the Himalayan Database notes that teams that have climbed the south ridge did not stay on the crest all the way.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted-only",
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Other teams had climbed the South Ridge but had not stayed on the ridge all the way, as this party intended to do."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Abandoned at 6550m due to dangerous avalanche conditions"
+    }
+   ]
+  }
+ ],
+ "seasons": {
+  "usualSeasons": [
+   {
+    "months": "September-October (permits can run to 30 November)",
+    "note": "Main season: 568 of 775 teams to the end of 2023 went in autumn, and 2,983 of 3,317 summiters summited in autumn. Commercial teams fix the route and usually finish by late September or early October.",
+    "sourceUrl": "https://explorersweb.com/backgrounder-manaslus-climbing-history/",
+    "quote": "While 2,983 people summited in autumn, only 312 have done so in spring, and a mere 22 succeeded in winter.",
+    "season": "autumn (post-monsoon)"
+   },
+   {
+    "months": "April-May",
+    "note": "The season of the first ascent and of most early expeditions; now little used. Wikipedia calls it traditionally the least hazardous for weather, snowfall and avalanches, while ExplorersWeb records roughly equal deaths in spring and autumn. In spring 2026 two climbers held the only permit.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+    "quote": "Traditionally, the \"spring\" or \"pre-monsoon\" season is the least hazardous for bad weather, snowfall, and avalanches.",
+    "season": "spring (pre-monsoon)"
+   },
+   {
+    "months": "December-February (Himalayan Database accepts meteorological or calendar winter)",
+    "note": "Rarely attempted; five successful teams.",
+    "sourceUrl": "https://explorersweb.com/winter-8000m-expeditions-in-nepal-many-try-few-succeed/",
+    "quote": "A total of 25 teams targeted Manaslu. As on Everest, only five teams — 22 people, including 16 without extra oxygen — succeeded.",
+    "season": "winter"
+   },
+   {
+    "months": "June-August",
+    "note": "Not climbed in the monsoon.",
+    "sourceUrl": "https://explorersweb.com/backgrounder-manaslus-climbing-history/",
+    "quote": "According to The Himalayan Database, no parties went there during the summer monsoon, except the 1950 reconnaissance of Bill Tilman and his partners.",
+    "season": "summer (monsoon)"
+   }
+  ],
+  "winter": "First winter attempt: Himalayan Association of Japan, winter 1982-83, normal route, to 7700m; one member died in a fall on 18 December 1982 (https://explorersweb.com/december-1985-the-story-of-the-second-winter-ascent-of-manaslu/). Second attempt: Canadian-British team, December 1983, to 6860m. First winter ascent: 12 January 1984, Maciej Berbeka and Ryszard Gajewski (Poland), south face, no bottled oxygen, in 150-170 kph winds; one member had died in a fall below Camp 1. Second: 14 December 1985, Noboru Yamada and Yasuhira Saito (Japan), normal route, alpine style without oxygen. Third: 8 December 1995, eight members of a Kazakh team by the normal route (Hawley, https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf). Fourth: 6 December 1998, a Korean leader with two Nepali climbers (Himalayan Database). Fifth: 6 January 2023, a Spanish climber with six Sherpa climbers (Wikipedia). ExplorersWeb counts 25 winter teams to the end of 2024, five successful, 22 summiters (16 without oxygen) and two winter deaths; of 24 winter expeditions seven ended early because of strong winds. Attempts in winters 2014-15, 2018-19, 2020-21, 2021-22, 2024-25 and a planned one in 2025-26 did not summit.",
+  "notes": [
+   "Winter definition: ExplorersWeb says the Himalayan Database accepts summits in either meteorological winter (1 December to end of February) or calendar winter; three of the five winter ascents (1985, 1995, 1998) were in the first half of December.",
+   "Autumn hazard pattern in the sources: heavy post-monsoon snowfall and serac-triggered slab avalanches at the mid-mountain camps (1972 at 6500m in spring; 2012 at Camp 3; 2022; 2026).",
+   "Counts differ slightly by source and date: ExplorersWeb gives 24 winter expeditions in one article and 25 teams in another; the Himalayan Database file read here (version 2.75, Spring-Summer 2026 update) has 25 winter records, 183 spring, 624 autumn and one summer (the 1950 reconnaissance)."
+  ],
+  "winterSources": [
+   {
+    "url": "https://explorersweb.com/december-1985-the-story-of-the-second-winter-ascent-of-manaslu/",
+    "quote": "The Himalayan Association of Japan Manaslu Expedition Winter 1982-1983 was led by Noboru Yamada and targeted the Northeast Face (the normal route)."
+   },
+   {
+    "url": "https://explorersweb.com/the-wind-as-spoiler-on-winter-himalayan-climbs/",
+    "quote": "Of 24 winter expeditions to Manaslu, seven ended early because of strong winds."
+   },
+   {
+    "url": "https://explorersweb.com/the-wind-as-spoiler-on-winter-himalayan-climbs/",
+    "quote": "Manaslu was also summited in the winters of 1995, 1998, and 2023."
+   },
+   {
+    "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+    "quote": "who found the route \"very easy\" and sent eight of their climbers to the top on 8 December."
+   },
+   {
+    "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+    "quote": "1st Korean to nine 8000er summits"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Manaslu",
+    "quote": "On January 6, 2023, Spanish alpinist Alex Txikon, along with six Sherpa climbers, made a winter ascent of Mount Manaslu, which had not been summited in winter in over 20 years."
+   },
+   {
+    "url": "https://explorersweb.com/winter-8000m-expeditions-in-nepal-many-try-few-succeed/",
+    "quote": "two on Manaslu"
+   }
+  ]
+ },
+ "notable": [
+  {
+   "date": "1950",
+   "kind": "other",
+   "title": "First reconnaissance",
+   "text": "A British party led by H. W. Tilman saw Manaslu from Bimtang and, later, from the Larkya La with J. O. M. Roberts, and judged that there was a direct route to the summit; they did not attempt it.",
+   "people": [
+    "H. W. Tilman",
+    "J. O. M. Roberts"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "trekked to Larkya La pass and from there saw Manaslu and its plateau and concluded that there was a direct route to the summit, although they did not make an attempt on it."
+  },
+  {
+   "date": "1953",
+   "kind": "other",
+   "title": "First attempt reaches 7750m",
+   "text": "A 15-member Japanese team attempted the mountain from Samagaon; three climbers reached 7750m before turning back.",
+   "people": [
+    "Yukio Mita"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "In this first attempt by a Japanese team to summit via the northeast face, three climbers reached a height of 7,750 metres (25,430 ft), before turning back."
+  },
+  {
+   "date": "1954",
+   "kind": "access",
+   "title": "Expedition turned back by villagers at Samagaon",
+   "text": "Villagers blamed earlier expeditions for avalanches that destroyed the Pung-gyen Monastery and killed 18 people, and the 1954 Japanese team withdrew to Ganesh Himal.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "The villagers thought that the previous expeditions had displeased the gods, causing the avalanches that destroyed the Pung-gyen Monastery and the death of 18 people."
+  },
+  {
+   "date": "1956-05-09",
+   "kind": "first",
+   "title": "First ascent",
+   "text": "Toshio Imanishi and Gyalzen Norbu reached the summit by the north-east face; the expedition was led by Yuko (Aritsune) Maki. A second pair summited on 11 May (Himalayan Database).",
+   "people": [
+    "Toshio Imanishi",
+    "Gyalzen Norbu",
+    "Yuko Maki"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "Toshio Imanishi (Japan) and Gyalzen Norbu (Sherpa) made the first ascent of Manaslu on May 9, 1956."
+  },
+  {
+   "date": "1971-05-04",
+   "kind": "accident",
+   "title": "Fatal fall at about 7600m on the north-east face",
+   "text": "One member of a South Korean expedition was blown off his feet by wind at the Camp 5 site, fell 30m down a snow slope and into a crevasse; one death.",
+   "people": [
+    "Kim Ki-Sup"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+   "quote": "but strong wind blew him off his feet and he fell 30m down snow slope and into 10-15m crevasse."
+  },
+  {
+   "date": "1972-04-10",
+   "kind": "accident",
+   "title": "Avalanche destroys Korean Camp 3 (6500m): 15 dead",
+   "text": "After heavy snowfall an avalanche struck Camp 3 on the north-east face at about 3:15 am, followed by further slides; 15 died (four Koreans, one Japanese, ten Sherpas), three survived. ExplorersWeb describes 1972 and 2012 as Manaslu's two worst avalanches.",
+   "people": [
+    "Kim Ho-Sup",
+    "Kazunari Yasuhisa"
+   ],
+   "sourceUrl": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+   "quote": "In all, 15 died: 4 Koreans, the Japanese photographer, 9 high-altitude Sherpas, and one Sherpa cook.",
+   "otherSources": [
+    {
+     "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+     "quote": "according to The Himalayan Database, the second-worst death toll in the mountain’s recorded history after 1972."
+    }
+   ]
+  },
+  {
+   "date": "1972-04-25",
+   "kind": "first",
+   "title": "First ascent of the south (south-west) face and first ascent without bottled oxygen",
+   "text": "Reinhold Messner reached the summit alone from Camp 4 (7400m). In the storm that followed two team members disappeared on the plateau.",
+   "people": [
+    "Reinhold Messner",
+    "Franz Jaeger",
+    "Andi Schlick",
+    "Horst Fankhauser",
+    "Wolfgang Nairz"
+   ],
+   "sourceUrl": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+   "quote": "Unfortunately, Schlick died of cold and exhaustion during the night. Jaeger was never found."
+  },
+  {
+   "date": "1974-05-04",
+   "kind": "first",
+   "title": "First ascent by women",
+   "text": "Three Japanese women and one Sherpa reached the summit by the north-east face. One member of the second summit party disappeared near Camp 5; sources give 4 or 5 May (see disputes).",
+   "people": [
+    "Naoko Nakaseko",
+    "Masako Uchida",
+    "Meiko Mori",
+    "Jangbu Sherpa",
+    "Teiko Suzuki"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "However, one climber died on May 5 when she fell between camps 4 and 5.",
+   "otherSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Mrs Uchida and Jangbu at 150m from summit waited for others: met at 4 pm. Then other 2 went ahead and a member reached 5:30 pm, Mrs Uchida and Jangbu at summit 10-15 minutes later and Mori reached 6 pm."
+    },
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Teiko Suzuki disappeared (fell?) near C5"
+    }
+   ]
+  },
+  {
+   "date": "1975-04-26",
+   "kind": "other",
+   "title": "First Spanish ascent of an 8000m peak",
+   "text": "Jeronimo Lopez, Gerardo Blazquez and Sonam Wolang Sherpa summited; ExplorersWeb describes 1975 as the first summit of an 8000m peak by a Spanish expedition.",
+   "people": [
+    "Jeronimo Lopez",
+    "Gerardo Blazquez",
+    "Sonam Wolang Sherpa"
+   ],
+   "sourceUrl": "https://explorersweb.com/on-manaslu-86-year-old-carlos-soria-becomes-the-oldest-person-to-summit-an-8000m-peak/",
+   "quote": "The current expedition on Manaslu was meant to celebrate the 50th anniversary of the first summit of an 8,000m peak by a Spanish expedition.",
+   "otherSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "24 April Jeronimo Lopez, Blazqeuz and Sonam to C5 to go to summit 25th, but 25th not good weather and waited in C5. 26th beautiful day and they started at 6 am for top."
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+     "quote": "26. 04. 1975 NE Face"
+    }
+   ]
+  },
+  {
+   "date": "1981-05-19",
+   "kind": "first",
+   "title": "Ski descent from 30m below the summit",
+   "text": "Two Austrian members of a large commercial (Hauser) expedition skied from 30m below the summit to Camp 1 over two days.",
+   "people": [
+    "Josef Millinger",
+    "Peter Woergoetter"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+   "quote": "Probably 1st continuous ski descent from 8000m."
+  },
+  {
+   "date": "1982-12-18",
+   "kind": "accident",
+   "title": "Fatal fall on the first winter attempt",
+   "text": "A member of the Japanese winter expedition fell 200m from 7550m while descending from a high point of 7700m; one death.",
+   "people": [
+    "Takashi Sakuma"
+   ],
+   "sourceUrl": "https://explorersweb.com/december-1985-the-story-of-the-second-winter-ascent-of-manaslu/",
+   "quote": "During their descent, Sakuma fell 200m from 7,550m on the icy face."
+  },
+  {
+   "date": "1983-04-24",
+   "kind": "accident",
+   "title": "Avalanche above Camp 1 on the south side: 2 dead",
+   "text": "An avalanche about 100m above Camp 1 hit a Yugoslav (Split) expedition attempting the south face/south ridge; two killed, one badly injured.",
+   "people": [
+    "Nejc Zaplotnik",
+    "Ante Bucan"
+   ],
+   "sourceUrl": "https://explorersweb.com/remembering-slovenian-alpinist-nejc-zaplotnik/",
+   "quote": "However, on April 24, an avalanche hit some of the climbers roughly 100m above Camp 1 on the Manaslu Glacier."
+  },
+  {
+   "date": "1984-01-12",
+   "kind": "first",
+   "title": "First winter ascent",
+   "text": "Maciej Berbeka and Ryszard Gajewski summited by the south face (route disputed by Wikipedia; see disputes) without bottled oxygen in winds of 150-170 kph. A team member had died in a fall below Camp 1 (8000ers.com: 11 December 1983).",
+   "people": [
+    "Maciej Berbeka",
+    "Ryszard Gajewski",
+    "Stanislaw Jaworski"
+   ],
+   "sourceUrl": "https://explorersweb.com/the-wind-as-spoiler-on-winter-himalayan-climbs/",
+   "quote": "When they began their summit push from Camp 4 (7,750m), it was -33°C, and they had to stop often because of the wind. Wind speeds reached between 150-170kph.",
+   "otherSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Jaworski fatal fall below C1"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=178",
+     "quote": "11. 12. 1983 S Face Fall"
+    }
+   ]
+  },
+  {
+   "date": "1985-05-04",
+   "kind": "accident",
+   "title": "Fatal fall/avalanche on the east ridge route",
+   "text": "A member of the Austrian east ridge expedition slipped in an icefall above Camp 3, starting an avalanche that swept him away; one death.",
+   "people": [
+    "Thomas Juen"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+   "quote": "Juen at 500m above C3 slipped in vertical icefall starting avalanche that swept him away"
+  },
+  {
+   "date": "1986-11-10",
+   "kind": "first",
+   "title": "New route and Kukuczka's twelfth 8000er",
+   "text": "Jerzy Kukuczka and Artur Hajzer climbed a new route over the East Summit without bottled oxygen, two months after reaching base camp.",
+   "people": [
+    "Jerzy Kukuczka",
+    "Artur Hajzer",
+    "Carlos Carsolio"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "this single-minded Pole finally got to his twelfth 8000- meter summit after long, patient waiting for snow conditions to permit a safe ascent."
+  },
+  {
+   "date": "1990-03-27",
+   "kind": "accident",
+   "title": "Avalanche low on the north-east face: 3 dead",
+   "text": "Three members of an American expedition (two members and one Sherpa) were killed by a slab avalanche at about 4700m.",
+   "people": [],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+   "quote": "3 killed in avalanche"
+  },
+  {
+   "date": "1990-10-07",
+   "kind": "accident",
+   "title": "Three fall from the east face",
+   "text": "Three members of a seven-man Soviet team fell about 200m to their deaths from about 7200m on the unclimbed east face.",
+   "people": [],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "plunged 200 meters to their deaths."
+  },
+  {
+   "date": "1991-05-10",
+   "kind": "accident",
+   "title": "Lightning death on the normal route",
+   "text": "A South Tirolean climber was killed by lightning while descending the lower slopes; 8000ers.com lists a second member of the same nationality dying in a fall the same day.",
+   "people": [
+    "Friedl Mutschlechner"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "was killed by lightning while descending the lower slopes of Manaslu"
+  },
+  {
+   "date": "1992-10-02",
+   "kind": "accident",
+   "title": "Two deaths on the normal route",
+   "text": "Two members of a Polish-led international expedition died in separate falls on 2 and 3 October; the Himalayan Database places them at about 7200m and 6800m.",
+   "people": [
+    "Sylwia Dmowska",
+    "Sven Vermeiren"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+   "quote": "Vermeiren fell to his death on descent to C2 the next day.",
+   "otherSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "found empty tent 2-3m off route and just near it Dmowska slipped, fell and died."
+    }
+   ]
+  },
+  {
+   "date": "1996-09-30",
+   "kind": "accident",
+   "title": "Summiter disappears on descent",
+   "text": "A Japanese climber summited at 5:30 pm and disappeared during the night of 30 September-1 October after stopping to bivouac on the descent, at about 7900m according to ExplorersWeb (the Himalayan Database says 7800m).",
+   "people": [
+    "Masatsugu Konishi"
+   ],
+   "sourceUrl": "https://explorersweb.com/remembering-masatsugu-konishi/",
+   "quote": "Sometime during the night of September 30-October 1, Konishi disappeared on Manaslu forever.",
+   "otherSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Disappeared night of Sept 30-Oct 1"
+    }
+   ]
+  },
+  {
+   "date": "2006-05-28",
+   "kind": "accident",
+   "title": "Crevasse fall on descent",
+   "text": "An Australian climber died after falling into a crevasse while descending from the summit.",
+   "people": [
+    "Sue Fear"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "On May 28, 2006, Australian mountaineer Sue Fear died after falling into a crevasse on her descent after summiting."
+  },
+  {
+   "date": "2012-09-23",
+   "kind": "accident",
+   "title": "Serac-triggered avalanche hits Camp 3: 11 dead",
+   "text": "At 4:30 am a serac collapsed at about 7500m and triggered a slab avalanche through Camp 3 (6700-6800m) on the normal route; the air blast flattened tents at Camp 2. Eleven climbers from several teams died and others were injured; helicopters flew multiple rescue sorties.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+   "quote": "On September 23 at 4:30 am, a serac collapsed at about 7,500m. It triggered a large slab avalanche that swept through the camp."
+  },
+  {
+   "date": "2012-09-23",
+   "kind": "rescue",
+   "title": "Helicopter evacuations after the Camp 3 avalanche",
+   "text": "Injured survivors were flown out; one man swept 300-400m into a crevasse climbed out. An experienced leader on the mountain said the avalanche followed the same path as an earlier one.",
+   "people": [
+    "Russell Brice"
+   ],
+   "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+   "quote": "He observed that the fatal avalanche path on 23 September was the same path as that of an earlier one before the teams arrived."
+  },
+  {
+   "date": "2014-09-25",
+   "kind": "record",
+   "title": "Speed ascent and ski descent",
+   "text": "Andrzej Bargiel climbed from base camp to the summit in about 14 hours and skied down to about 6500m; round trip about 21 hours.",
+   "people": [
+    "Andrzej Bargiel"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "On September 25, 2014, Polish ski-mountaineer Andrzej Bargiel set a record time from base camp to summit at 14 hours 5 minutes and also record time for base–peak–base of 21 hours 14 minutes."
+  },
+  {
+   "date": "2021-09-27",
+   "kind": "dispute",
+   "title": "True summit reached and filmed; earlier summit claims re-examined",
+   "text": "Mingma Gyalje Sherpa's team traversed below the corniced ridge to the highest point and filmed it. 8000ers.com researchers then reported that over 2000 earlier summit claims had stopped short; in autumn 2022, 55 of 161 season ascents were \"corrections\".",
+   "people": [
+    "Mingma Gyalje Sherpa"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/en/component/content/article/369-manaslu-one-year-after.html",
+   "quote": "As has now become known, there were over 2000 summit claims on Manaslu from climbers who were not actually on the summit."
+  },
+  {
+   "date": "2022-09-26",
+   "kind": "accident",
+   "title": "Avalanche below Camp 4 and a fatal fall from the summit area",
+   "text": "An avalanche below Camp 4 at about 24,000 ft caught 13 climbers, who were injured, and killed one Nepali guide. The same day an American ski mountaineer fell more than 1,800m from the summit area while skiing.",
+   "people": [
+    "Anup Rai",
+    "Hilaree Nelson"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "On the morning of September 26, 2022, an avalanche struck the route at 24,000 ft., just below Camp IV, enveloping 13 climbers, who were injured, and killing Nepali guide Anup Rai."
+  },
+  {
+   "date": "2022-10",
+   "kind": "accident",
+   "title": "Avalanche between Camps 1 and 2: 1 dead",
+   "text": "A large avalanche also hit base camp; a Nepali guide descending between Camp 2 and Camp 1 was swept away. Wikipedia dates it 1 October; the Himalayan Database expedition report says 2 October (see disputes).",
+   "people": [
+    "Dawa Chhiring Sherpa"
+   ],
+   "sourceUrl": "https://explorersweb.com/manaslu-avalanche-update-plus-hilaree-nelson-cremated-today/",
+   "quote": "The fatality occurred between Camp 1 and Camp 2. The slide swept away a Sherpa guide on his way down.",
+   "otherSources": [
+    {
+     "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Dawa Chhiri Sherpa got caught in an slab avalanche 2 Oct at approx. 6000m descending from C2 to C1."
+    }
+   ]
+  },
+  {
+   "date": "2023-01-06",
+   "kind": "first",
+   "title": "First winter ascent in over 20 years",
+   "text": "A Spanish climber and six Sherpa climbers summited by the normal route; they fixed about 100m of rope to Camp 1, 600m between Camps 1 and 2 and 900m between Camps 3 and 4.",
+   "people": [
+    "Alex Txikon"
+   ],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "On January 6, 2023, Spanish alpinist Alex Txikon, along with six Sherpa climbers, made a winter ascent of Mount Manaslu, which had not been summited in winter in over 20 years."
+  },
+  {
+   "date": "2023-09",
+   "kind": "record",
+   "title": "Record autumn season with no serious accidents",
+   "text": "Three weeks of good weather gave well over 250 summits; a new base-camp-to-summit fastest time of 12 hours was set on 27 September.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/manaslu-shuts-down/",
+   "quote": "This led to well over 250 summits, unprecedented success ratios, and no serious accidents."
+  },
+  {
+   "date": "2025",
+   "kind": "access",
+   "title": "Permit fee rise",
+   "text": "A 2025 team reported the Manaslu permit price rising from $900 to $3,000.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/manaslu-southwest-face/",
+   "quote": "\"This year, the Manalsu permit rose in price from $900 to $3,000, so we had to save money in other ways,\" Vasiliev said."
+  },
+  {
+   "date": "2025-10-22",
+   "kind": "first",
+   "title": "New route on the south-west face in alpine style",
+   "text": "Five Russian climbers climbed a new route in a single alpine-style push and descended the 1972 route; it is the first new route after 2006 among the routes found in the sources read.",
+   "people": [
+    "Andrey Vasiliev",
+    "Sergey Kondrashkin",
+    "Vitaly Shipilov",
+    "Kirill Eizeman",
+    "Natalia Belyankina"
+   ],
+   "sourceUrl": "https://explorersweb.com/top-10-expeditions-of-2025-2-manaslu-southwest-face/",
+   "quote": "Their onsight climb was a single push in unknown terrain, both on the way up and the way down.",
+   "otherSources": [
+    {
+     "url": "https://explorersweb.com/russians-summit-manaslu-southwest-face/",
+     "quote": "Vasiliev, together with Sergey Kondrashkin, Natalia Belyankina, Kirill Eizeman, and Vitaly Shipilov, reached the southwest side of Manaslu last week."
+    }
+   ]
+  },
+  {
+   "date": "2026-09-20",
+   "kind": "accident",
+   "title": "Slab avalanche buries a tent at Camp 3: 2 dead",
+   "text": "During stormy weather a slab avalanche engulfed a tent at Camp 3; two people (one client, one guide) were found dead under two metres of snow. (Numbers only: event after 2022.)",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/high-risk-on-manaslu-two-die-in-avalanche-summit-push-continues/",
+   "quote": "A Sherpa rescue team later found the climbers buried under two meters of snow, the Everest Chronicle reported."
+  },
+  {
+   "date": "2026-09-22",
+   "kind": "other",
+   "title": "Autumn 2026 season called off for avalanche risk",
+   "text": "With slopes overloaded and a cyclone approaching, outfitters cancelled the season and everyone, including the rope-fixing team, returned to base camp; more than 500 climbers and about 500 guides were on the mountain.",
+   "people": [],
+   "sourceUrl": "https://explorersweb.com/game-over-on-manaslu-outfitters-send-everyone-home/",
+   "quote": "High avalanche risk on Manaslu has prompted outfitters to abruptly cancel the season. Everyone, including rope-fixers, returned to Base Camp today."
+  },
+  {
+   "date": "2026-12",
+   "kind": "other",
+   "title": "Totals",
+   "text": "Wikipedia (citing the Himalayan Database) gives 3,904 ascents and 90 deaths as of December 2026; the database file read here has the same counts (3,623 autumn, 259 spring, 22 winter ascents). ExplorersWeb says avalanches account for nearly half of all deaths.",
+   "people": [],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+   "quote": "as of December 2026, there have been 3,904 ascents of Manaslu and 90 deaths on the mountain."
+  }
+ ],
+ "disputes": [
+  {
+   "what": "True summit: how many recorded ascents reached the highest point",
+   "versions": [
+    {
+     "claim": "8000ers.com research: over 2000 summit claims were made by climbers who stopped short of the summit.",
+     "sourceUrl": "https://www.8000ers.com/cms/en/component/content/article/369-manaslu-one-year-after.html",
+     "quote": "It is probably the largest collective error in mountaineering history"
+    },
+    {
+     "claim": "ExplorersWeb: earlier summits have not typically been disputed by the climbing community.",
+     "sourceUrl": "https://explorersweb.com/kazakh-aces-return-to-a-very-different-manaslu/",
+     "quote": "However, it is important to note that summits before this have not typically been disputed by the climbing community."
+    },
+    {
+     "claim": "ExplorersWeb backgrounder: foresummit climbs have been counted in the totals until recently.",
+     "sourceUrl": "https://explorersweb.com/backgrounder-manaslus-climbing-history/",
+     "quote": "Until recently, those foresummits have counted."
+    },
+    {
+     "claim": "Wikipedia, citing a 2021 American Alpine Journal investigation: most who claimed the summit had not stood on the true peak.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "most climbers who claimed to have summited Manaslu had not, in fact, stood on the true peak."
+    }
+   ]
+  },
+  {
+   "what": "Whether the 2021 ascent was the first true-summit ascent in autumn, and its year",
+   "versions": [
+    {
+     "claim": "Mingma Gyalje Sherpa (quoted by ExplorersWeb, 2021): first-ever summit in autumn.",
+     "sourceUrl": "https://explorersweb.com/mingma-g-makes-it-manaslu-true-summit-video/",
+     "quote": "\"This should be the first-ever summit of Manaslu in autumn,\" Mingma said"
+    },
+    {
+     "claim": "Himalayan Database marks the Polish autumn 1984 ascent as a true summit (\"TrueSmt\").",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "BC(13/09,4250m),ABC(15/09,4850m),C1(17/09,5850m),C2A(28/09,6200m),C2B(07/10,6750m),C3(19/10,7400m),TrueSmt(20/10)"
+    },
+    {
+     "claim": "ExplorersWeb (2024) dates Mingma G's true-summit climb to autumn 2019.",
+     "sourceUrl": "https://explorersweb.com/kazakh-aces-return-to-a-very-different-manaslu/",
+     "quote": "Since Mingma G reached the true summit in the fall of 2019"
+    },
+    {
+     "claim": "8000ers.com dates it to the post-monsoon season of 2021.",
+     "sourceUrl": "https://www.8000ers.com/cms/en/component/content/article/369-manaslu-one-year-after.html",
+     "quote": "since Mingma Gyalje found a way to the true top in the post-monsoon season of 2021"
+    }
+   ]
+  },
+  {
+   "what": "Route of the first winter ascent (12 January 1984)",
+   "versions": [
+    {
+     "claim": "Wikipedia: the first winter ascent was made via the normal route.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "On January 12, 1984, Maciej Berbeka and Ryszard Gajewski of that expedition made the first winter ascent via the normal route."
+    },
+    {
+     "claim": "ExplorersWeb: via the South Face.",
+     "sourceUrl": "https://explorersweb.com/the-wind-as-spoiler-on-winter-himalayan-climbs/",
+     "quote": "Maciej Berbeka and Ryszard Gajewski climbed the South Face and summited despite very strong winds."
+    },
+    {
+     "claim": "Himalayan Database: base camp on the Thulagi side, much the same route as the Austrians in 1972 (route field \"S Face\").",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "BC 1 hour before lake (which was very windy) at bottom of Thulnagi Glacier."
+    }
+   ]
+  },
+  {
+   "what": "Name of the second summiter on the 1971 north-west route",
+   "versions": [
+    {
+     "claim": "Wikipedia: \"Kazuharu Kohara and Motoki\".",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "Kazuharu Kohara and Motoki, part of an 11-man Japanese team"
+    },
+    {
+     "claim": "8000ers.com route table: KOHARA Kazuharu and TANAKA Motoyoshi.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+     "quote": "TANAKA Motoyoshi JAP"
+    },
+    {
+     "claim": "Himalayan Database member record: Motoyoshi Tanaka.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Motoyoshi"
+    }
+   ]
+  },
+  {
+   "what": "Leader of the 1974 Japanese women's expedition",
+   "versions": [
+    {
+     "claim": "Wikipedia: led by Kyoko Sato.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "The first Japanese women's expedition led by Kyoko Sato was successful on May 4, 1974"
+    },
+    {
+     "claim": "Himalayan Database: leader field Tsuneo Kuroishi.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Tsuneo Kuroishi"
+    }
+   ]
+  },
+  {
+   "what": "Whether the Iranian member reached the summit on 12 October 1976",
+   "versions": [
+    {
+     "claim": "Expedition leader's report in the Himalayan Database: three reached the top, including the Iranian member.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Left C5 8:30 am and reached top 3:43 pm by Assadi, Kageyama and Pasang."
+    },
+    {
+     "claim": "A later note in the same record: Misha Saleki (1979) does not believe it, citing the summit photographs.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Saleki does not believe that a Persian reached Manaslu's summit in 1976."
+    }
+   ]
+  },
+  {
+   "what": "Whether the Korean party of 25 September 1992 reached the highest point",
+   "versions": [
+    {
+     "claim": "The Korean expedition reported a summit by a Korean and his Sherpa on 25 September (as reported by Hawley).",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "reported summit successes via the northeast face by a Korean and his Sherpa on 25 September and one Pole and two Italians three days later."
+    },
+    {
+     "claim": "Krzysztof Wielicki (as reported by Hawley): the Koreans' tracks ended about 150 metres short.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "he and his friends saw and photographed the Koreans' trail end about 150 meters short of it."
+    }
+   ]
+  },
+  {
+   "what": "Name of the face climbed by the French in 1981",
+   "versions": [
+    {
+     "claim": "Himalayan Database route field: SW Face; memo: \"West Face or SW Face\".",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Route = West Face or SW Face."
+    },
+    {
+     "claim": "8000ers.com: NW Face (right part).",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+     "quote": "07. 10. 1981 NW Face (right part)"
+    },
+    {
+     "claim": "Wikipedia: a variation of the west face route.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "a variation of the west face route"
+    }
+   ]
+  },
+  {
+   "what": "Names of the three climbers killed on the east face on 7 October 1990",
+   "versions": [
+    {
+     "claim": "Hawley's seasonal story names Zinur Khalitov and Grigori Khrichtchatyi among the three.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "Khalitov and Grigori Khrichtchatyi, had accomplished the four-summits traverse of Kangchenjunga last year, plunged 200 meters to their deaths."
+    },
+    {
+     "claim": "8000ers.com fatalities table lists GALIEV Murat, KHALITOV Zinur and LUNYAKOV Grigory (the Himalayan Database death records give the same three names).",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=178",
+     "quote": "LUNYAKOV Grigory KAZ 07. 10. 1990 E Face Fall"
+    }
+   ]
+  },
+  {
+   "what": "Height of the East Summit (East Pinnacle)",
+   "versions": [
+    {
+     "claim": "Wikipedia: 7894 m.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "made the first climb of the east summit (7894 m) of Manaslu."
+    },
+    {
+     "claim": "Himalayan Database: 7992m.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "East Pinnacle (7992m)"
+    }
+   ]
+  },
+  {
+   "what": "2025 south-west face climb: summit time and descent line",
+   "versions": [
+    {
+     "claim": "ExplorersWeb first report: summit at 1 pm.",
+     "sourceUrl": "https://explorersweb.com/russians-summit-manaslu-southwest-face/",
+     "quote": "has reached the summit of Manaslu today at 1 pm local time"
+    },
+    {
+     "claim": "Team diary published by ExplorersWeb: summit at 3:53 pm; descent by the Tyrolean route.",
+     "sourceUrl": "https://explorersweb.com/manaslu-southwest-face/",
+     "quote": "We finally reached the summit, one by one, at 3:53 pm and then returned to our bivouac site at 6:30 to 7 pm."
+    },
+    {
+     "claim": "Himalayan Database: summit at 4 pm; route field gives the descent as \"SW Face direct (down)\".",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Smt 22/10 by all members at 4 pm"
+    }
+   ]
+  },
+  {
+   "what": "Speed records: times and oxygen",
+   "versions": [
+    {
+     "claim": "Wikipedia: Bargiel 2014 in 14 hours 5 minutes.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "set a record time from base camp to summit at 14 hours 5 minutes"
+    },
+    {
+     "claim": "Himalayan Database: Bargiel 2014 in 14 hours and 6 minutes.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "did the fastest ascent of Manaslu in 14 hours and 6 minutes"
+    },
+    {
+     "claim": "ExplorersWeb on the 2023 record: neither climber used supplementary oxygen (the Himalayan Database member record for the record holder flags oxygen used).",
+     "sourceUrl": "https://explorersweb.com/pemba-gelje-smashes-manaslu-fkt/",
+     "quote": "Neither used supplementary oxygen."
+    }
+   ]
+  },
+  {
+   "what": "Whether a third climber (Ang Kami Sherpa) reached the summit with the two French climbers on 7 October 1981",
+   "versions": [
+    {
+     "claim": "Himalayan Database: a note dated 31 March 1984 records his claim to have gone to the summit with the two French summiters; the database flags it as claimed and does not credit him.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Ang Kami [claims he] went to Manaslu summit with Beghin and Mueller."
+    },
+    {
+     "claim": "8000ers.com route table lists two first ascensionists for this route (Beghin and Muller).",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+     "quote": "07. 10. 1981 NW Face (right part)"
+    },
+    {
+     "claim": "The leader's 1981 report in the Himalayan Database describes the summit climb above Camp 2 as alpine style by the summit party, without naming a third summiter.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "50% steepness above C2 and there to summit was alpine-style: 3 days from C2 to top and back to C2 without fixed ropes."
+    }
+   ]
+  },
+  {
+   "what": "Date of the 1974 death near Camp 5 (Japanese women's expedition)",
+   "versions": [
+    {
+     "claim": "Wikipedia: died on 5 May in a fall between Camps 4 and 5.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "However, one climber died on May 5 when she fell between camps 4 and 5."
+    },
+    {
+     "claim": "8000ers.com fatalities table: 5 May 1974, cause given as disappearance.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=178",
+     "quote": "05. 05. 1974 NE Face Disappearance"
+    },
+    {
+     "claim": "Himalayan Database: the death-date field is 4 May 1974; the member interview in the same record has her missing on the morning of 6 May after going up on 5 May.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "6th May 5 am Miss Suzuki missing and Sherpas went to search for her."
+    },
+    {
+     "claim": "A Ministry note in the same Himalayan Database record says she was reported missing on 3 May.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "3rd May while going to establish C5, member Suzuki is reported missing."
+    }
+   ]
+  },
+  {
+   "what": "What happened to Andi Schlick on the summit plateau, 25-26 April 1972",
+   "versions": [
+    {
+     "claim": "ExplorersWeb: died of cold and exhaustion during the night in a snow cave.",
+     "sourceUrl": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+     "quote": "Unfortunately, Schlick died of cold and exhaustion during the night. Jaeger was never found."
+    },
+    {
+     "claim": "Himalayan Database: disappeared in the storm near Camp 4 (death dated 25 April).",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Disappeared (fall due to exhaustion?) in storm near C4"
+    },
+    {
+     "claim": "8000ers.com fatalities table: 26 April 1972, disappearance on the plateau.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=178",
+     "quote": "26. 04. 1972 S Face Disappearance on Plateau"
+    }
+   ]
+  },
+  {
+   "what": "Cause of the death on the first winter attempt, 18 December 1982",
+   "versions": [
+    {
+     "claim": "ExplorersWeb: a 200m fall from 7550m during the descent.",
+     "sourceUrl": "https://explorersweb.com/december-1985-the-story-of-the-second-winter-ascent-of-manaslu/",
+     "quote": "During their descent, Sakuma fell 200m from 7,550m on the icy face."
+    },
+    {
+     "claim": "Himalayan Database: blown off the mountain by high wind.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Blown off mountain by high wind"
+    },
+    {
+     "claim": "8000ers.com fatalities table: cold, exhaustion.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=178",
+     "quote": "18. 12. 1982 NE Face Cold, Exhaustion"
+    }
+   ]
+  },
+  {
+   "what": "Date of the avalanche death between Camps 1 and 2 in October 2022",
+   "versions": [
+    {
+     "claim": "Wikipedia: 1 October 2022.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "2022 October 1: An avalanche on the lower flanks of the mountain killed Nepali guide Dawa Chhiring Sherpa, who had been descending from Camp 2 to Camp 1."
+    },
+    {
+     "claim": "Himalayan Database expedition report: 2 October 2022.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Dawa Chhiri Sherpa got caught in an slab avalanche 2 Oct at approx. 6000m descending from C2 to C1."
+    }
+   ]
+  }
+ ],
+ "notFound": [
+  "American Alpine Journal reports (publications.americanalpineclub.org): the host was refused by the network proxy, so no AAJ article could be read. AAJ article ids seen in Wikipedia citations but not read: 12198424902 (Manaslu winter ascent and tragedy, 1984), 12198724701 (Manaslu Northeast Face, 1987), 12198323702 (Manaslu tragedy, winter 1982).",
+  "www.alanarnette.com: host refused by the network proxy; not read.",
+  "Technical grades for any Manaslu route: none given in any source read; all grade fields are null.",
+  "A description of the 1971 Japanese north-west face/west ridge line (the Himalayan Database record has camp heights only, no route memo).",
+  "An 8000ers.com route table later than the 2008 draft (statistics to 31.12.2007); the columns in that PDF have no headings, so the per-route figures are quoted as shown without interpretation. The 2025 south-west face route is therefore not in it.",
+  "A named first snowboard descent, and a confirmed first complete ski descent from the exact summit to base camp.",
+  "First woman to summit without bottled oxygen as a sourced statement: the Himalayan Database member flags make Ursula Huber (Switzerland, 1988-05-01, east ridge route) the earliest woman recorded without oxygen, but no source read says so in words.",
+  "Himalayan Database online query pages were not used; all database content comes from the downloadable database (version 2.75 with Spring-Summer 2026 update), so autumn 2026 events come only from ExplorersWeb.",
+  "Two Himalayan Database route labels look like entry anomalies and were not treated as routes: a 2018 Czech expedition labelled \"SW Ridge\" whose camps are those of the normal route, and a 2025 commercial team labelled \"NW Face\" whose report describes the normal route.",
+  "The \"North Ridge (Czech route)\" attempted to 5500m from the Syancho Glacier in May 2016 is recorded under Manaslu in the Himalayan Database, but no source read explains which Czech climb it refers to or whether it leads to the main summit; not listed as a route.",
+  "Names of the people killed in 2023 or later are not recorded here by design (numbers only).",
+  "Wikipedia raw wikitext for some related biographies (Pierre Béghin, Andrzej Bargiel, Anatoli Boukreev, Carlos Carsolio, Simone Moro and others) could not be fetched (HTTP 429) and was not retried further.",
+  "The Himalayan Database flags four later expeditions' summits as disputed (spring 2010, spring 2012, autumn 2012, autumn 2017); these are not itemised here and no second source was read for them. They are covered only by the general true-summit dispute.",
+  "A second source for 'first solo ascent' (the Himalayan Database's label for the 2000 climb) and for Hawley's statement that the 1986 ascent was the first of any 8000er in November.",
+  "Climbed routes missing from this list after comparing it with every route label in the Himalayan Database (833 Manaslu expeditions), the nine routes of the 8000ers.com route table and the Wikipedia Manaslu article: none found."
+ ],
+ "sourcesUsed": [
+  {
+   "name": "The Himalayan Database, version 2.75 with Spring-Summer 2026 update (downloadable database; expedition, member and peak records for peak id MANA)",
+   "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip"
+  },
+  {
+   "name": "Elizabeth Hawley, Seasonal Stories for the Nepalese Himalaya 1985-2014 (PDF on himalayandatabase.com)",
+   "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf"
+  },
+  {
+   "name": "8000ers.com: Routes - Manaslu (draft PDF, statistics to end of 2007), Fatalities - Manaslu (to spring 2011), General Info table, \"Manaslu One Year After\"",
+   "url": "https://www.8000ers.com/cms/en/manaslu-general-info-196.html"
+  },
+  {
+   "name": "Wikipedia: Manaslu (fetched 2026-12-30) and related biographies",
+   "url": "https://en.wikipedia.org/wiki/Manaslu"
+  },
+  {
+   "name": "ExplorersWeb articles 2021-2026",
+   "url": "https://explorersweb.com/?s=manaslu"
+  }
+ ],
+ "generated": "2026-12-30",
+ "checked": {
+  "date": "2026-12-30",
+  "by": "independent checker",
+  "method": "All 22 ExplorersWeb pages, the Wikipedia Manaslu page, the 8000ers.com pages and PDFs, the Hawley PDF and the Himalayan Database download were fetched again (the database and Hawley files are byte-identical to the author's copies); every quote was matched by script against the re-fetched text, and every ascent date, route, team and name was compared with the Himalayan Database expedition and member records.",
+  "corrections": [
+   "First winter ascent (1984): added a note on all three places it appears that its route is disputed (south face per ExplorersWeb/Himalayan Database, 'normal route' per Wikipedia); the dispute entry already existed.",
+   "First ascent without bottled oxygen: confirmed the quoted 8000ers.com row sits in the table headed 'first ascents information without bottled oxygen' and added that heading as evidence.",
+   "First solo: kept as the Himalayan Database's attributed label, added a note and quote on earlier lone summit climbs (1972, 1983) that the database does not flag as solo, and that no second source confirms 'first'.",
+   "'First 8000er ascent in November' (1986): reworded as Hawley's statement; no second source found.",
+   "2021 true-summit entry: the cited ExplorersWeb page only says 'Mingma G'; added the Himalayan Database and 8000ers.com lines that give the full name and date; nationality filled from the database.",
+   "2024 speed record: the quoted article does not give the date; noted that the date comes from the Himalayan Database record and added its line.",
+   "Oldest-summiter record (2025): removed the person's age from the entry and quote (personal detail beyond name and nationality); added the database line for the date.",
+   "1986 Polish route: removed a health detail about a named climber from a note and trimmed the quote that carried it.",
+   "2006 Kazakh route: removed the reading of the unlabelled 'x' column in the 8000ers.com table as a no-oxygen mark (the 1975 Spanish summiters carry the same mark but are flagged as oxygen users in the Himalayan Database); the style now rests on the database flags only.",
+   "1972 avalanche: replaced the unsourced wording 'still the worst single accident' with what ExplorersWeb actually says and quoted it.",
+   "1992 accident: corrected a name spelling to the Himalayan Database form (Sylwia Dmowska; 8000ers.com has 'Silwya') and the heights to the database values (7200m and 6800m).",
+   "1996 accident: removed the person's age; added the differing bivouac heights (7900m ExplorersWeb, 7800m Himalayan Database).",
+   "October 2022 avalanche death: date changed from 2022-10-01 to 2022-10 because sources give 1 October (Wikipedia) and 2 October (Himalayan Database); both versions added to disputes.",
+   "Added five disputes the author had not recorded: the 1981 third-summiter claim (Ang Kami Sherpa, flagged 'claimed' in the Himalayan Database), the date of the 1974 death, what happened to Andi Schlick in 1972, the cause of the 1982 winter death, and the date of the October 2022 avalanche death."
+  ]
+ }
+}
