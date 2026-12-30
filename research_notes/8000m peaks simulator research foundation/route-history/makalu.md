@@ -559,3 +559,64 @@ Changes made:
 Not changed, and still open: the HDB "Success Disputed or Unverified" tick on the 1980 Roskelley and 2004 Lafaille records has no stated reason; no AAJ, Himalayan Journal or Alpine Journal text was reachable; no overall route grades; no first snowboard descent found.
 
 Final counts: 16 routes (14 climbed, 2 attempted-only), 29 notable items, 11 disputes, 13 not-found entries.
+
+## American Alpine Journal pass
+
+Done on 2026-12-30. The earlier pass could not read the American Alpine Journal (AAJ); it is now reachable on americanalpineclub.org. The site search for "makalu" restricted to the AAJ returned 354 results (30 pages, all reviewed) and five narrower searches were run; 73 article pages were fetched and 58 are cited. Every AAJ quote in the JSON was matched by script against the fetched page text. Additions carry `"addedFrom": "aaj-pass"`; text appended to existing `description`, `grade` and route `notable` strings is marked `[AAJ, aaj-pass]` or `[aaj-pass]`, with the quotes in `sources`, `gradeSources` or `alsoSupportedBy`. No existing sourced entry was removed or overwritten (173 sourced entries before, all still present; 383 after).
+
+### Added
+
+Route lines and difficulties (all 16 route descriptions extended from first-ascent or later AAJ reports):
+
+- Normal route: the 1955 line above the Makalu Col from AAJ 1956 (rock spur with 1,350 ft of fixed rope, north slope, wide couloir, snow terrace, steep rock onto the northwest ridge); later reports of 45-50 degree slopes, 70 degree passages on the final ridge, the "Messner couloir" to the col and the two summit towers.
+- Southeast Ridge (1970): camp-by-camp line from AAJ 1971, the Black Gendarme, the easier load route by the northern glacier, six-mile length, 16,500 ft of rope; the eastern cwm variant used by later parties; the lower continuation over Peaks 6,260m and 6,825m.
+- West Pillar (1971): the leader's AAJ 1972 note (Twins arête, 3000 ft of steep mixed ground, the big step 24,125-25,275 ft), Roskelley's and Calhoun's descriptions of the "Terrible Traverse" and the crux.
+- Loretan-Troillet variant (1991), South Face (1975), Kukuczka line (1981, including the Baxter-Jones gully of 1980 that it follows), Korean line (1982), Polish West Face buttress (1982), Nottaris line (1984), Beghin's ramp (1989), Japanese route from Tibet (1995), Russian West Face (1997, four sections), Ukrainian route (2010), the central West Face attempts, and Lafaille's 2004 Makalu II traverse.
+
+Grades as given by the AAJ (7 routes changed from null, 2 extended; 14 backing quotes):
+
+- West Pillar: big step "UIAA V+, A2" (AAJ 1972); "a 30m rock wall of A1/2 at 7,700m" (AAJ 2011).
+- Polish 1982 route: "UIAA V +, AO" above Camp III, crux a 350 ft vertical to overhanging rock band at 24,600 ft.
+- Ukrainian 2010 route: new section "UIAA IV-V, with one pitch of A1/2".
+- Russian 1997 route: angles only (35-45, 50-55, 70-75 degrees, vertical 7400-7600m; some aid on bolts).
+- Lafaille 2004 (Makalu II section): A1, M5, M5/M6, 80 degree ice.
+- Normal route, Southeast Ridge and Kukuczka line: pitch-level remarks only (fourth-class rock, 70 degree passages; 55 degree ridge and a grade III step; 50 degree gully).
+
+Second-source confirmation: `alsoSupportedBy` added to all 14 route first ascents, to the route first winter ascent, two other-season firsts, and to the summary first ascent, first winter ascent, first ascent by a woman, first ski descent and three "other firsts" (31 entries).
+
+Other additions: 126 new route source quotes; 41 route notes (attempts, repeats and ascent numbering from the AAJ, including the 1972, 1974, 1977, 1980, 1983, 1984, 1989, 1991, 1993, 1996, 2004 and 2008 attempts); 7 top-level notable items (1972 South Face attempt to the top of the face; 1980 Scott traverse attempt and Baxter-Jones solo; 1984 retreat at 8370m; 1993 northeast-ridge variant above 8100m; 1995 first alpine-style ascent of the Southeast Ridge; 2004 Lafaille traverse; 2004 lower Southeast Ridge continued to the summit from a Tibetan base). No new route entry was needed: the variations found are recorded as notes on existing routes.
+
+### Changed to disputed
+
+Five new disputes and six extended ones (32 AAJ-pass versions in all); in each case the earlier version is kept beside the AAJ one.
+
+1. New: date of Kukuczka's 1981 solo summit. HDB and Wikipedia give 15 October; AAJ 1982 (MacIntyre, same expedition) gives 20 October within a climb of 15-21 October.
+2. New: oxygen use by the first South Face pair in 1975. HDB: one used oxygen for all but 100m, the other none; AAJ 1976 (the leader): malfunctioning apparatus forced "them" to continue without it.
+3. New: where the 1982 Nottaris-Troillet attempt joined Kukuczka's route. HDB 7100m; AAJ 1983 26,250 ft (about 8000m).
+4. New: height of the top of the last snowfield / foot of the West Face headwall. 7900m (HDB, AAJ 1982), 7800m (HDB 1991), 7600m "not 7800 meters as claimed by others" (AAJ 1994).
+5. New: smaller differences collected in one entry (Black Gendarme 18 or 17 days; Beghin's bivouac heights; height of the 1991 Spanish top camp; 1994 summit time; Yamanoi's 1996 high point; end point of the 2022 ski descent).
+6. Extended: first solo (AAJ wording for Schauer, Kukuczka and Batard); Roskelley 1980 (AAJ reports it without reservation, time 3:45 pm against HDB 3:30 pm); speed record (Batard's own times, the 1991 and 1995 "fastest ascent" statements); 1954 American expedition (AAJ: leader William E. Siri, 23,200 ft); number of 1955 summiters (AAJ names nine); 1961 oxygen (AAJ: the plan was to climb without oxygen).
+
+### Still missing
+
+- No AAJ report of the 1976 Czechoslovak South Pillar first ascent was found; that route's line and difficulties still rest on HDB.
+- No grade of any kind for the South Face (1975), the Czechoslovak pillar, the Korean line, the Nottaris line, Beghin's line, the 1995 route from Tibet or the Loretan-Troillet variant; no overall grade for any Makalu route.
+- Non-standard routes after 2010: the AAJ has only the 2010 Ukrainian route and the 2022 ski descent. Nothing found there for the later West Pillar, Southeast Ridge or West Face expeditions listed by HDB.
+- Junction height of the Loretan-Troillet variant with the West Pillar (AAJ gives none).
+- First solo of Makalu, the reason for the two HDB "disputed" flags, a first snowboard descent, repeats of the 2010 route and the "Japanese 1986" north-east ridge reference: not answered by the AAJ.
+- The AAJ 2005 report of the 2004 French northeast ridge attempt from Tibet, and full first-person AAJ articles on the 1955 and 1981 climbs, were not located.
+- Null leaders: there were none to fill; the AAJ confirms the leaders already recorded and names a separate "team leader" for 1997.
+
+Counts after this pass: 16 routes (14 climbed, 2 attempted-only), 36 notable items (7 added), 16 disputes (5 added, 6 extended), 19 not-found entries (6 added, 7 annotated), 9 of 16 routes with a grade field (was 2), 210 sourced entries tagged aaj-pass.
+
+## Checker corrections (AAJ pass)
+
+Independent check, 2026-12-30. The file was compared by script with the copy taken before the pass, and every added or changed value was read against its quote and the text around it.
+
+- Quotes: all 189 distinct AAJ quotes (58 pages) are on the cited page, in the cached copy and in a second, fresh fetch. No quote from before the pass was lost and no sourced value was overwritten.
+- Corrected: the 1980 three-man attempt was said to have climbed "the whole ridge". AAJ says that was the plan; the party left the crest below the Black Gendarme and went into the eastern cwm. Reworded in the route note and the notable item.
+- Corrected: Beghin's first solo bivouac in 1989 was given as 7600 m. The article prints no height for it, only that he was at 7600 m some time before he stopped. Reworded in the description and in the dispute on small differences. The 8100 m bivouac is supported.
+- Removed personal details: a title from one dispute claim, and a named expedition doctor from a 1997 quote (now two shorter quotes).
+- Judged supported and kept: the seven new grade fields, all labelled as pitch or section grades, with "no overall grade" stated where that applies; the Makalu II grades on the 2004 line, labelled as such; all other route notes, notable items and disputes.
+
+Counts after the check: 16 routes, 36 notable items, 16 disputes, 19 not-found items.

@@ -111,6 +111,30 @@ def main():
     gyh, gxh = np.gradient(hfill, ext * 1000.0 / (N_OUT - 1))
     wall = ndi.binary_dilation(np.hypot(gxh, gyh) > 6.0, iterations=2)
     good &= ~(ndi.binary_dilation(spike, iterations=1) | ((diff >= 250.0) & wall))
+    # Small islands of 8 m data inside a gap: the fill round them is pulled to meet them, so a few bad cells grow
+    # into a smooth tower that nothing measured (Gasherbrum I had one 120 m high at x 0.48, y -0.21 km). An island
+    # of under 400 cells (0.03 km2) is dropped when its offset from the 30 m surface is more than 50 m away from
+    # that of the nearest large body of data. The summit itself (300 m round the highest 8 m cell near the centre)
+    # is exempt: there the 30 m surface is known to read low.
+    lab, nlab = ndi.label(good)
+    size = np.bincount(lab.ravel()); size[0] = 0
+    big = (size >= 400)[lab]
+    small = good & ~big
+    if small.any() and big.any():
+        bi = ndi.distance_transform_edt(~big, return_distances=False, return_indices=True)
+        ref = ndi.uniform_filter(np.where(big, diff, 0.0).astype(np.float32), 9) / np.maximum(ndi.uniform_filter(big.astype(np.float32), 9), 1e-3)
+        dev = np.abs(np.where(small, diff, 0.0) - ref[bi[0], bi[1]])
+        ids = np.arange(nlab + 1)
+        med = ndi.median(np.where(small, dev, 0.0), lab, ids)
+        k0, m0 = 190, N_OUT // 2
+        win = np.where(good, hma + offset, -1.0)[m0 - k0:m0 + k0 + 1, m0 - k0:m0 + k0 + 1]
+        pk = np.unravel_index(np.argmax(win), win.shape); pr, pc = m0 - k0 + pk[0], m0 - k0 + pk[1]
+        rr, cc = np.ogrid[:N_OUT, :N_OUT]
+        near_top = np.unique(lab[(np.hypot(rr - pr, cc - pc) < 38) & good])
+        drop = (size > 0) & (size < 400) & (med > 50.0)
+        drop[near_top] = False
+        print("islands dropped: %d (%d cells)" % (int(drop.sum()), int(size[drop].sum())))
+        good &= ~drop[lab]
     # Good cells keep their full 8 m height. In gaps the 30 m surface keeps its shape but is shifted to meet
     # the nearest good 8 m height, the shift fading out over 600 m into the gap, so a summit or crest
     # recovered from 8 m data is not ringed by a step down to the (lower, smoother) 30 m surface.

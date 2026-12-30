@@ -33,7 +33,19 @@
      "quote": "09. 05. 1956 NE Face"
     }
    ],
-   "note": "Himalayan Database also records a second summit party from the same expedition on 1956-05-11 (Kiichiro Kato, Minoru Higeta), route ascent numbering \"1st,2nd\"."
+   "note": "Himalayan Database also records a second summit party from the same expedition on 1956-05-11 (Kiichiro Kato, Minoru Higeta), route ascent numbering \"1st,2nd\".",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-2/",
+     "quote": "The 1956 twelve-man expedition, under the leadership of Yuko Maki, left Katmandu March 11.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-2/",
+     "quote": "On May 8 Toshio Imanishi and Gyalzen were established in Camp VI, at 25,500 feet, with the help of Junjiro Muraki and four Sherpas. They reached the summit May 9 at 12:30. Two days later Kiichiro Kato and Minoru Higeta also climbed to the highest point.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   "firstWinterAscent": {
    "date": "1984-01-12",
@@ -63,7 +75,20 @@
      "quote": "At first tried pretty much directism but had to shift to much same route as Austrians 1972."
     }
    ],
-   "note": "Route is disputed between sources: ExplorersWeb and the Himalayan Database give the south face (Tyrolean route); Wikipedia's Manaslu article says both that the team 'followed the Tyrolean Route' and that the ascent was 'via the normal route'. See disputes."
+   "note": "Route is disputed between sources: ExplorersWeb and the Himalayan Database give the south face (Tyrolean route); Wikipedia's Manaslu article says both that the team 'followed the Tyrolean Route' and that the ascent was 'via the normal route'. See disputes.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-winter-ascent-and-tragedy-1984/",
+     "quote": "On January 11, 1984 Gajewski and Berbeka set up Camp IV at 7700 meters on the plateau.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-winter-ascent-and-tragedy-1984/",
+     "quote": "This was the first ascent of an 8000er in January and the first winter ascent of an 8000er without supplementary oxygen.",
+     "addedFrom": "aaj-pass",
+     "note": "Report by the expedition leader, Lech Korniszewski. The report prints the summit day as \"December 12\", an evident slip for 12 January."
+    }
+   ]
   },
   "firstWithoutSupplementaryOxygen": {
    "date": "1972-04-25",
@@ -123,7 +148,15 @@
      "quote": "22 Oct Huh left C3 alone with Ang Jangbu in C3."
     }
    ],
-   "note": "'1st solo ascent' is the Himalayan Database's label for this climb; no second source read uses the words 'first solo'. Earlier lone summit climbs exist in the same database without a solo flag: Reinhold Messner reached the top alone from Camp 4 in 1972, and in October 1983 a Korean leader went from Camp 3 to the summit alone, with no fixed rope (quote in otherSources). The database also records an earlier solo attempt ('1st solo attempt on Manaslu', winter 1990-91, to 7950m). ExplorersWeb separately says Maxut Zhumayev 'climbed Manaslu solo' in 2008."
+   "note": "'1st solo ascent' is the Himalayan Database's label for this climb; no second source read uses the words 'first solo'. Earlier lone summit climbs exist in the same database without a solo flag: Reinhold Messner reached the top alone from Camp 4 in 1972, and in October 1983 a Korean leader went from Camp 3 to the summit alone, with no fixed rope (quote in otherSources). The database also records an earlier solo attempt ('1st solo attempt on Manaslu', winter 1990-91, to 7950m). ExplorersWeb separately says Maxut Zhumayev 'climbed Manaslu solo' in 2008.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-western-nepal-janak-himal-manaslu-northeast-face-first-solo-ascent/",
+     "quote": "Manaslu, Northeast Face, First Solo Ascent.",
+     "addedFrom": "aaj-pass",
+     "note": "Title of the climber's own report in the American Alpine Journal 2001; the words \"first solo\" appear only in the title. The same journal reported earlier ascents as solo (1983, 1993); see disputes."
+    }
+   ]
   },
   "firstByAWoman": {
    "date": "1974-05-04",
@@ -160,6 +193,14 @@
      "url": "https://www.8000ers.com/cms/en/component/content/article/369-manaslu-one-year-after.html",
      "quote": "So the women and the Sherpa pushed on and reached the true summit, confirmed with photos."
     }
+   ],
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-womens-expedition/",
+     "quote": "On May 3 Uchida, Mori, the Sherpa Jangbu and I established Camp V at 25,100 feet; they had been supported by five Sherpas. On the 5th they attacked the summit and succeeded at 5:30 P.M.",
+     "addedFrom": "aaj-pass",
+     "note": "Report by Naoko Nakaseko. It gives the summit day as the 5th, not 4 May; see disputes."
+    }
    ]
   },
   "firstSkiOrSnowboardDescent": {
@@ -180,7 +221,20 @@
    "style": "ski descent from 30m (vertical) below the summit to Camp 1; no oxygen (Himalayan Database member flags)",
    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
    "quote": "Millinger and Woergoetter skied down from 30m vertical below summit to C1; to C5 4:30 pm arrive 19 May and then 20 May to C1 on ski and to BC on foot. Probably 1st continuous ski descent from 8000m.",
-   "note": "Not a descent from the exact summit. Later entries: Himalayan Database 2011 \"1st Russian & British skiers from top\"; Wikipedia records a 1993 Austrian ski descent \"from 7,000 metres\"; a 2019 member note records a \"Snowboard descent from 8150m to 6200m\". No source read names a first snowboard descent."
+   "note": "Not a descent from the exact summit. Later entries: Himalayan Database 2011 \"1st Russian & British skiers from top\"; Wikipedia records a 1993 Austrian ski descent \"from 7,000 metres\"; a 2019 member note records a \"Snowboard descent from 8150m to 6200m\". No source read names a first snowboard descent.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face/",
+     "quote": "Wörgötter and Millinger made the descent on skis.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-ski-descent-and-discussion-of-8000-meter-ski-descents/",
+     "quote": "K2, Kangchenjunga, Dhaulagiri, Lhotse, and Manaslu still await significant descents off their faces.",
+     "addedFrom": "aaj-pass",
+     "note": "American Alpine Journal 2003 survey of ski descents from 8000m; it names no first complete ski descent of Manaslu."
+    }
+   ]
   },
   "otherFirsts": [
    {
@@ -226,7 +280,15 @@
     "leader": "Noboru Yamada",
     "style": "two-man alpine style; no bottled oxygen, no pre-established camps or ropes, no Sherpa support",
     "sourceUrl": "https://explorersweb.com/december-1985-the-story-of-the-second-winter-ascent-of-manaslu/",
-    "quote": "They climbed the normal route without bottled oxygen, pre-established camps or ropes, or sherpa support."
+    "quote": "They climbed the normal route without bottled oxygen, pre-established camps or ropes, or sherpa support.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-ridge-in-the-winter/",
+      "quote": "We gained the summit at 11:40 A.M. There, I found a Japanese cigarette can which had been left by the first summit party in 1956.",
+      "addedFrom": "aaj-pass",
+      "note": "Report by Noboru Yamada: bivouacs at 6100m and 7050m on the second attempt; left the last bivouac at 3:20 A.M. on December 14."
+     }
+    ]
    },
    {
     "what": "First ascent of the East Summit (East Pinnacle)",
@@ -251,10 +313,22 @@
     "style": "alpine style bivouacs, no oxygen",
     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
     "quote": "1st ascent of E Summit by Carsolio, Hajzer and Kukuczka",
-    "note": "Height of the East Summit differs by source: 7992m (Himalayan Database camp list \"E.Smt(09/11,7992m)\") vs 7894 m (Wikipedia)."
+    "note": "Height of the East Summit differs by source: 7992m (Himalayan Database camp list \"E.Smt(09/11,7992m)\") vs 7894 m (Wikipedia).",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+      "quote": "There were several pitches of hard, mixed climbing between 7300 and 7500 meters and on the slopes of the virgin eastern summit (7992 meters).",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+      "quote": "made the first ascent of the East Summit (a.k.a. the East Pinnacle, 7,992m) and reached the summit plateau, where they bivouacked again at 8,000m.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    {
-    "what": "First ascent of any 8000m peak in the month of November, according to Elizabeth Hawley's seasonal report (not confirmed in a second source)",
+    "what": "First ascent of any 8000m peak in the month of November, according to Elizabeth Hawley's seasonal report (also stated in the American Alpine Journal 1987 and 2007, see alsoSupportedBy)",
     "date": "1986-11-10",
     "season": "autumn",
     "team": "Polish Manaslu and Annapurna Expedition",
@@ -271,7 +345,21 @@
     "leader": "Jerzy Kukuczka",
     "style": "no bottled oxygen",
     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
-    "quote": "Theirs was the first ascent of any 8000er during the month of November, a month that is notorious for fierce jet-stream winds."
+    "quote": "Theirs was the first ascent of any 8000er during the month of November, a month that is notorious for fierce jet-stream winds.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+      "quote": "This is the first 8000er to be climbed in November.",
+      "addedFrom": "aaj-pass",
+      "note": "Second source for the November statement (Józef Nyka, American Alpine Journal 1987)."
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+      "quote": "It was the first time an 8,000m peak had been climbed in November.",
+      "addedFrom": "aaj-pass",
+      "note": "Third source (Lindsay Griffin, American Alpine Journal 2007)."
+     }
+    ]
    },
    {
     "what": "First traverse of the mountain (south ridge up, north-east face down)",
@@ -295,7 +383,14 @@
     "leader": "Vladimir Shumichin",
     "style": "alpine style, no fixed ropes, no fixed camps, no oxygen",
     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
-    "quote": "1st traverse of Manaslu, 1st USSR ascent"
+    "quote": "1st traverse of Manaslu, 1st USSR ascent",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-traverse/",
+      "quote": "On May 1, Alexei Makarov, Viktor Pastukh and Igor Svergun started alpine-style toward the Pungen La (6700 meters), the south ridge and southeast face to the summit, which they reached on May 6. They descended the normal northeast route, which took two more bivouacs.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    {
     "what": "Fourteenth 8000m peak for Carlos Carsolio (fourth person to climb all fourteen)",
@@ -320,6 +415,13 @@
      {
       "url": "https://en.wikipedia.org/wiki/Manaslu",
       "quote": "For Carsolio it was his fourteenth and final eight-thousander; he became the fourth person in history and the youngest to achieve the feat."
+     }
+    ],
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-ascent-and-fourth-person-to-climb-all-14-8000ers/",
+      "quote": "On Manaslu, Mexican Carlos Carsolio on May 12 became the fourth person ever to scale all 14 8000ers",
+      "addedFrom": "aaj-pass"
      }
     ]
    },
@@ -443,6 +545,92 @@
       "quote": "Smt 26/09 by members and Sherpas at 5 am."
      }
     ]
+   },
+   {
+    "what": "First ascent of an 8000m peak in January and first winter ascent of an 8000m peak without supplementary oxygen (as stated by the expedition leader)",
+    "date": "1984-01-12",
+    "season": "winter",
+    "team": "Polish expedition",
+    "people": [
+     {
+      "name": "Maciej Berbeka",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Ryszard Gajewski",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": "Lech Korniszewski",
+    "style": "no supplementary oxygen; fixed rope on the lower rock face and the ramp below Camp III",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-winter-ascent-and-tragedy-1984/",
+    "quote": "This was the first ascent of an 8000er in January and the first winter ascent of an 8000er without supplementary oxygen.",
+    "addedFrom": "aaj-pass"
+   },
+   {
+    "what": "First ascent of Manaslu by Tibetans (American Alpine Journal title: \"First Tibetan Ascent\")",
+    "date": "1996-05-03 and 1996-05-04 (year from the journal volume, 1997; the report gives day and month only)",
+    "season": "spring",
+    "team": "Tibetan team",
+    "people": [],
+    "leader": "Samdruk",
+    "style": "no bottled oxygen",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-first-tibetan-ascent/",
+    "quote": "On May 3 and 4 a band of eight strong Tibetans (led by Samdruk) who spend their lives on the high Tibetan Plateau needed no artificial oxygen at all to succeed in the first attempt on Manaslu by Tibetans or any other Chinese citizens.",
+    "addedFrom": "aaj-pass"
+   },
+   {
+    "what": "First American ascent (American Alpine Journal title)",
+    "date": "1997-09-27 (year from the journal volume, 1998; the report gives day and month only)",
+    "season": "autumn",
+    "team": "Two-man team on the normal north-east face route",
+    "people": [
+     {
+      "name": "Charley Mace",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Alan McPherson Jr.",
+      "nationalityAsGiven": "British"
+     }
+    ],
+    "leader": null,
+    "style": "no radios, oxygen or Sherpas; three camps",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-first-american-ascent-and-last-8000er-to-be-climbed-by-an-american/",
+    "quote": "Manaslu, First American Ascent, and Last 8000er to be Climbed by an American.",
+    "addedFrom": "aaj-pass",
+    "otherSources": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-first-american-ascent-and-last-8000er-to-be-climbed-by-an-american/",
+      "quote": "The next day, 18 days after arriving in base camp, we left the tent at 6:30 a.m., summitted at 12:30, spent two hours on the summit",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   {
+    "what": "First Swiss woman on the summit of an 8000m peak (as stated in the expedition report)",
+    "date": "1988-05-01 (year from the journal volume, 1989, and the existing Himalayan Database entry)",
+    "season": "spring",
+    "team": "Swiss expedition on the east ridge route (Schweizer Himalaya Stiftung)",
+    "people": [
+     {
+      "name": "Ursula Huber",
+      "nationalityAsGiven": "Swiss"
+     },
+     {
+      "name": "Beda Fuster",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Richard Ott",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": null,
+    "style": "no high-altitude porters; bivouac without a tent at 7500m",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge/",
+    "quote": "Ursula Huber is the first Swiss woman to reach the summit of an 8000er!",
+    "addedFrom": "aaj-pass"
    }
   ]
  },
@@ -493,7 +681,14 @@
       "quote": "09. 05. 1956 NE Face"
      }
     ],
-    "note": "Himalayan Database also records a second summit party from the same expedition on 1956-05-11 (Kiichiro Kato, Minoru Higeta), route ascent numbering \"1st,2nd\"."
+    "note": "Himalayan Database also records a second summit party from the same expedition on 1956-05-11 (Kiichiro Kato, Minoru Higeta), route ascent numbering \"1st,2nd\".",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-2/",
+      "quote": "They advanced up the Manaslu glacier, where Camp I was established April 7 at 17,000 feet. Camp II, on Naike Col at 18,400 feet, was advanced base camp. Between Camp II and Camp III, at 20,300 feet, lay an icefall. Camp IV was at 21,300 feet, and Camp V at 24,000.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": {
     "date": "1985-12-14",
@@ -584,6 +779,137 @@
      "url": "https://explorersweb.com/manaslu-to-turn-back-the-clock-go-in-the-off-season/",
      "quote": "Dry and windswept, the route provided challenging conditions with large parts on bare ice."
     }
+   ],
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-2/",
+     "quote": "Between Camp II and Camp III, at 20,300 feet, lay an icefall. Camp IV was at 21,300 feet, and Camp V at 24,000.",
+     "addedFrom": "aaj-pass",
+     "text": "1956 first-ascent line as reported in the American Alpine Journal 1957: up the Manaslu Glacier to Camp I (17,000 ft), Camp II on Naike Col (18,400 ft, advanced base), an icefall between Camp II and Camp III (20,300 ft), Camp IV 21,300 ft, Camp V 24,000 ft, Camp VI 25,500 ft; summit at 12:30 on 9 May."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-japanese-manaslu-expedition-1953/",
+     "quote": "Camp 4 was established at Naike Col (18,373 ft.), between the North Col and Naike mountain. This col divides the Ralkia and Manaslu glaciers.",
+     "addedFrom": "aaj-pass",
+     "text": "The 1953 attempt placed a camp on Naike Col, \"between the North Col and Naike mountain\", dividing the Larkya (printed \"Ralkia\") and Manaslu glaciers, then went through the icefall to a camp on the North Col (23,294 ft) and by slopes averaging 50 degrees to the edge of the plateau."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-15/",
+     "quote": "The route above the col steepens and then crosses a 600-foot-wide open gully, which, although threatened from above by crumbling ice cliffs, only avalanched once in any proportions. The route then follows a series of four step-like bumps up to Camp II at 20,500 feet. One step involved 250 feet of steep snow-and-ice climbing",
+     "addedFrom": "aaj-pass",
+     "text": "Lower route in detail (autumn 1989 report): no real climbing to Naike Col, 3.5 to 4 hours of straightforward glacier from base camp; above the col the route steepens, crosses a 600-foot-wide gully threatened by ice cliffs, then follows four step-like bumps to Camp II at 20,500 ft, one of them 250 ft of steep snow and ice; Camp III at 23,150 ft sat between ice cliffs."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-face-2/",
+     "quote": "The next section, the icefall, where 16 Koreans had met their deaths in 1971 and 1972, was the most difficult and dangerous.",
+     "addedFrom": "aaj-pass",
+     "text": "The icefall above Naike Col is called the most difficult and dangerous section in the 1973 German report and the most dangerous part of the climb in the 1988 Catalan report."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-10/",
+     "quote": "On the 25th, we ascended the icefall between Camps II and III, the most dangerous part of the climb, and fixed 400 meters of rope.",
+     "addedFrom": "aaj-pass",
+     "text": "1988 Catalan report: Camp II on Naike Col at 5500m, 400m of rope fixed in the icefall between Camps II and III, Camp IV on the north col at 7150m."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-first-american-ascent-and-last-8000er-to-be-climbed-by-an-american/",
+     "quote": "Camp II was placed in a sheltered spot below a serac wall, just under the exposed North Col. Camp III was placed at 7500 meters, amongst some rocks on the edge of the summit “plateau” on September 26.",
+     "addedFrom": "aaj-pass",
+     "text": "1997 three-camp layout: Camp I at 5800m above the rock band south of Naike Col, Camp II at 6850m below a serac wall just under the North Col, Camp III at 7500m among rocks on the edge of the summit plateau; summit in six hours from Camp III."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-and-tragedy-3/",
+     "quote": "Camp II was placed on April 17 at 5500 meters on the lower north peak slopes and Camp III on May 1 just past the avalanche-prone traverse of the mid-height north-peak slopes.",
+     "addedFrom": "aaj-pass",
+     "text": "1989 spring report describes the lower route as crossing the lower slopes of the north peak, with an avalanche-prone traverse of its mid-height slopes before the camps above Naike Col and the edge of the summit plateau (7280m)."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-8000-er-mess/",
+     "quote": "The distance between C2, where most Manaslu climbers stop their ascent, and C4, the 8,163-meter summit, is roughly 20 meters horizontally and three to six meters vertically, depending on snow conditions.",
+     "addedFrom": "aaj-pass",
+     "text": "Final ridge: the point where most climbers stopped (C2) is about 20m horizontally and three to six metres vertically from the 8163m summit (C4); the ridge continues over an intermediate top. Cornices are larger in autumn than in spring."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-ascents-and-tragedies/",
+     "quote": "Rybansky met him 150 meters from the summit at the beginning of fixed ropes leading to the sharp ridge.",
+     "addedFrom": "aaj-pass",
+     "text": "In 1997 fixed ropes began about 150m from the summit and led to the sharp ridge, with an unroped section beyond."
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-tragedy/",
+     "quote": "A Catalan expedition from Spain attempted to climb Manaslu (8156 meters, 26,760 feet) via the standard northeast face but varying the route above 23,000 feet to follow a more direct line to the summit.",
+     "addedFrom": "aaj-pass",
+     "text": "Variations of the normal route reported in the journal: (a) 1982 Catalan attempt on \"a more direct line to the summit\" above 23,000 ft; the leader and deputy leader were lost when a slab avalanche swept Camp V (24,275 ft), probably in the night of 10-11 May.",
+     "people": [
+      "Enric Font",
+      "Pere Aymerich"
+     ],
+     "dateNote": "Year 1982 from the journal volume (1983); the report gives day and month only."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-6/",
+     "quote": "In the dangerous zone between Camps I and II we found a safer route to the right of the séracs.",
+     "addedFrom": "aaj-pass",
+     "text": "(b) Autumn 1982 (journal volume 1983): a French party found \"a safer route to the right of the séracs\" in the dangerous zone between Camps I and II; the leader and one Sherpa summited on 10 October.",
+     "people": [
+      "Louis Audoubert",
+      "Ang Tensing"
+     ]
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-10/",
+     "quote": "After changing from the Japanese route, by which the first ascent had been made in 1956, to the Korean route at 7100 meters, they bivouacked on the ridge and reached the summit on October 25.",
+     "addedFrom": "aaj-pass",
+     "text": "(c) Autumn 1988 (journal volume 1989): a Catalan pair changed \"from the Japanese route ... to the Korean route at 7100 meters\", bivouacked on the ridge and summited on 25 October. The journal does not describe the \"Korean route\" further.",
+     "people": [
+      "Joan Agulló",
+      "Ang Lhakpa Sherpa"
+     ]
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-11/",
+     "quote": "Pole Andrzej Machnik and I had permission for a direct variant of the original northeast-face route, a long ice-and-snow rib, a kilometer southeast of Naike Col, which ascends from the Manaslu Glacier directly to the snow slopes below the snow apron.",
+     "addedFrom": "aaj-pass",
+     "text": "(d) Early 1988 (journal volume 1989): a two-man attempt on a \"direct variant\" of the original route, a long ice-and-snow rib a kilometre south-east of Naike Col that rises from the Manaslu Glacier to the snow slopes below the snow apron and avoids the traverse under the north peak. They reached only the camp below the face; abandoned on 29 March after avalanches buried the camp.",
+     "people": [
+      "Andrew Evans",
+      "Andrzej Machnik"
+     ]
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-northeast-face-ascent-and-tragedy/",
+     "quote": "Between the north col and the beginning of the highest plateau, the itinerary we followed was more to the right than the original route.",
+     "addedFrom": "aaj-pass",
+     "text": "(e) Autumn 1996 (journal volume 1997): an Italian party went \"more to the right than the original route\" between the north col and the start of the highest plateau; the serac zone at about 6300m between Camps I and II was reported as extremely dangerous.",
+     "people": [
+      "Sergio Martini"
+     ]
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-ascent-and-tragedy/",
+     "quote": "On September 28, Bianchi, Kuntner and I climbed directly to the summit (8163 meters, 26,780 feet) from Camp II and descended to Camp I.",
+     "addedFrom": "aaj-pass",
+     "text": "Autumn 1992 (journal volume 1993): three members climbed directly from Camp II (6600m) to the summit on 28 September and descended to Camp I.",
+     "people": [
+      "Krzysztof Wielicki",
+      "Marco Bianchi",
+      "Christian Kuntner"
+     ]
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-2/",
+     "quote": "The first post-monsoon expedition to Manaslu was given up on October 13 after Camp II at 17,900 feet, luckily unoccupied, had been twice destroyed by heavy snow and avalanches between October 10 and 13.",
+     "addedFrom": "aaj-pass",
+     "text": "The first autumn attempt reported by the journal was a Spanish expedition that gave up on 13 October (journal volume 1974) after Camp II was twice destroyed by avalanches; the journal calls it \"the first post-monsoon expedition to Manaslu\"."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-12/",
+     "quote": "The weather for the next three weeks remained unsettled, but we set up Camps I and II at 5700 and 6650 meters, breaking trail on skis.",
+     "addedFrom": "aaj-pass",
+     "text": "Skis on the normal route: a 1993 Austrian party broke trail to Camps I and II on skis and left them at 7000m; in 1985 two Swiss summiters hoped to ski down but found blue ice above 7500m."
+    }
    ]
   },
   {
@@ -610,7 +936,19 @@
     "leader": "Jean-Christophe Lafaille",
     "style": "solo above Camp 2; no oxygen (Himalayan Database flag)",
     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
-    "quote": "He encountered steep ice climbing much of the way until he joined the normal route on the final summit ridge at nearly 8000 meters. He summited on 5 May."
+    "quote": "He encountered steep ice climbing much of the way until he joined the normal route on the final summit ridge at nearly 8000 meters. He summited on 5 May.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-western-nepal-janak-himal-manaslu-northeast-face-first-solo-ascent/",
+      "quote": "On May 4, I headed straight toward the northeast face via hills of blown snow. I relocated my cache at 7000 meters, and continued upward over increasingly steep slopes.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-western-nepal-janak-himal-manaslu-northeast-face-first-solo-ascent/",
+      "quote": "It was 8:45 a.m. I forced myself to take a few more photos, and started downward immediately, toward the bottom, toward life.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -627,6 +965,20 @@
     {
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "4 May started new traverse to make direct line left across face and thence up for top on variation of normal route which goes left higher up."
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-western-nepal-janak-himal-manaslu-northeast-face-first-solo-ascent/",
+     "quote": "I negotiated a delicate passage over bare rock, finding a few lengths of old fixed ropes. The slope leveled off, and I was on the summit plateau at ca. 7800 meters.",
+     "addedFrom": "aaj-pass",
+     "text": "Climber's own account (American Alpine Journal 2001): Camps I (about 5950m) and II (6500m) on the standard route and a cache at 7000m. The intended new route, from Camp I across the glacier to \"a superb column of ice and mixed terrain\" on the north-east face, was given up at about 5600m in deep snow on 2-3 May. On 4 May he left Camp II straight toward the north-east face, passed the 7000m cache and climbed increasingly steep slopes of alternating hard ice and blown snow, then mixed ground, to a chipped-out bivouac at about 7450m. On 5 May he left at 4:30 a.m., passed a delicate section over bare rock (with lengths of old fixed rope) beside a line of seracs, reached the summit plateau at about 7800m, where he met old tracks of the standard route, and was on top at 8:45 a.m."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-western-nepal-janak-himal-manaslu-northeast-face-first-solo-ascent/",
+     "quote": "from there, traverse the glacier to make a direct attack on the northeast face of Manaslu by a new route up a superb column of ice and mixed terrain.",
+     "addedFrom": "aaj-pass",
+     "text": "The first plan: a new route from Camp I, abandoned after 300m of progress."
     }
    ]
   },
@@ -703,8 +1055,8 @@
    "side": "North-west side, approached from the Marsyangdi / Dudh Khola side, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Climbed by a Japanese expedition from the north-west with five camps above a 3500m base camp, the highest at 7360m. No description of the line or its difficulties was found in the sources that could be read.",
-   "grade": null,
+   "description": "Climbed by a Japanese expedition from the north-west with five camps above a 3500m base camp, the highest at 7360m. The line (leader's report, American Alpine Journal 1972; see descriptionAdditions for quotes): from the Domen Khola through a crevassed icefall to a plateau, under the north peak to a snow basin, a long traverse across the avalanche-swept north-west face (about 45 degrees) on a terrace to the middle step of the west ridge, up the ice ridge and the overhanging \"Kasa-iwa\" rock wall at about 7000m (the crux, 20 days of work), then down 350 ft onto a hanging glacier on the south-west side of the ridge, up it and an ice couloir to the summit plateau, and 2.5 km across the plateau to the top.",
+   "grade": "Kasa-iwa rock wall: UIAA VI in places, generally V, A2; rock beside the hanging glacier above: UIAA IV; north-west face traverse averaging 45 degrees (leader's report, American Alpine Journal 1972). No overall grade given.",
    "firstAscent": {
     "date": "1971-05-17",
     "season": "spring",
@@ -737,7 +1089,24 @@
       "quote": "BC(15/03,3500m),C1(21/03,4500m),C2.ABC(28/03,5500m),C3(08/04,6500m),C4(06/05,7100m),C5(16/05,7360m),TrueSmt(17/05)"
      }
     ],
-    "note": "Second summiter is \"Motoki\" on Wikipedia and Motoyoshi Tanaka in the Himalayan Database and on 8000ers.com; see disputes."
+    "note": "Second summiter is \"Motoki\" on Wikipedia and Motoyoshi Tanaka in the Himalayan Database and on 8000ers.com; see disputes.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+      "quote": "Nonetheless, Kazuharu Kohara and Motoyoshi Tanaka set out from Camp V at five A.M. on May 17 and ascended the great sloping plateau of ice, snow and sastrugi, sinking at times to their knees. At 12:15 P.M., with next to no oxygen left, the two men stood on the top of Manaslu.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+      "quote": "PERSONNEL: Akira Takahashi, leader; Noboru Endo, deputy leader;",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+      "quote": "In 1971 a heavy Japanese expedition of eleven members ascended the Dudh Khola and climbed the northwest ridge, establishing five camps.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -750,6 +1119,70 @@
     {
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "NW Ridge (MM 22:14 Jul 1972) (Japanese 1971 route)"
+    }
+   ],
+   "descriptionBeforeAajPass": "Climbed by a Japanese expedition from the north-west with five camps above a 3500m base camp, the highest at 7360m. No description of the line or its difficulties was found in the sources that could be read.",
+   "gradeSource": {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+    "quote": "Kasa-iwa is UIAA VI in difficulty in places, but generally is V, A2.",
+    "addedFrom": "aaj-pass",
+    "otherQuotes": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+      "quote": "The rock here was UIAA IV, but it was very difficult because of the altitude.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+      "quote": "The northwest wall on which our traverse lies averages 45° and frequent avalanches swept down as ice blocks on the upper slopes broke off.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+     "quote": "A week later, on March 21, Camp I was established on a plateau at 14,750 feet after climbing through a badly crevassed 2600-foot-high icefall.",
+     "addedFrom": "aaj-pass",
+     "text": "Approach and lower route: 11 days from Pokhara to base camp near the tree line at 11,500 ft in the Domen Khola (a side valley of the Dudh Khola below Bimthang); Camp I at 14,750 ft on a plateau above a badly crevassed 2600 ft icefall; the route then runs directly under the north peak to Camp II (advanced base, 18,000 ft) on a broad snow basin."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+     "quote": "We decided our route should be on the northwest face in the middle of which a great traversing terrace ran to the middle step of the west ridge.",
+     "addedFrom": "aaj-pass",
+     "text": "Why the face and not the ridge: the lower half of the west ridge was a vertical ice wall, so the route crosses the north-west face on a great traversing terrace to the middle step of the west ridge (Camp III, 21,325 ft). More than 8000 ft of rope was fixed on this traverse and block avalanches repeatedly cut it."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+     "quote": "Kasa-iwa (Kasa means “umbrella” and Iwa “rock” in Japanese), which confronted us on the west ridge at 23,000 feet, was the most difficult climbing on the whole expedition.",
+     "addedFrom": "aaj-pass",
+     "text": "Crux: \"Kasa-iwa\" (umbrella rock) on the west ridge at 23,000 ft, an 800 ft overhanging wall climbed by dihedrals left of its crest after a 65 ft vertical ice wall, on expansion bolts and étriers, later equipped with a wire ladder; it took 20 days. Camp IV (23,300 ft) on a windy cornice above it."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+     "quote": "First we rappelled about 350 feet onto the south side down the 60° hard ice wall to stand on the foot of the hanging glacier.",
+     "addedFrom": "aaj-pass",
+     "text": "Upper route: the rocky crest above Camp IV was judged impossible, so the party rappelled about 350 ft down a 60 degree ice wall on the south side to the foot of a hanging glacier in the south-west wall, climbed along the bergschrund between the west ridge and the hanging glacier and up an ice couloir to the summit plateau; Camp V at 24,150 ft; from there a mile and a half and 2600 ft of ascent across the plateau to the summit, which joins the ground of the normal route."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+     "quote": "We purchased 42,650 feet of fixed rope, 200 snow-pickets, wire and duralumin ladders.",
+     "addedFrom": "aaj-pass",
+     "text": "Scale of the climb: 11 climbers, 42,650 ft of fixed rope, 200 snow pickets, 100 expansion bolts; five camps instead of the seven or eight planned."
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+     "quote": "NEW ROUTE: Manaslu, 26,760 feet, from the west, second ascent, May 17, 1971 (Kohara, M. Tanaka).",
+     "addedFrom": "aaj-pass",
+     "text": "The journal's summary calls this the \"second ascent\" of the mountain; the Himalayan Database numbers it third because it counts the two 1956 summit parties separately. See disputes."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+     "quote": "Just below the summit they found an ice piton, which had been driven in by Toshio Imanishi and Gyalzen Norbu when they had climbed Manaslu fifteen years before.",
+     "addedFrom": "aaj-pass",
+     "text": "The summiters found and brought down an ice piton left just below the summit by the 1956 first-ascent pair."
     }
    ]
   },
@@ -767,7 +1200,7 @@
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
    "description": "From a base camp on the Thulagi Glacier the route climbs a rock pillar/wall, crosses the \"butterfly valley\" glacier basin and an ice wall to reach the summit plateau, where it joins the normal route; it keeps to the left side of the face and gains the west ridge rather than the centre. Parties report rockfall, an 800m rock wall low down needing fixed rope, and a long plateau (4-5 km) where it is easy to get lost in cloud.",
-   "grade": null,
+   "grade": "Lower rock buttress: VI as climbed by the 1972 team (editorial note, American Alpine Journal 2026); the 500m rock face fixed by the 1983-84 Polish winter expedition is given as UIAA V, A2. Ice ramp between Camps III and IV \"of extreme difficulty\" (American Alpine Journal 1973). No overall grade given.",
    "firstAscent": {
     "date": "1972-04-25",
     "season": "spring",
@@ -790,6 +1223,23 @@
      {
       "url": "https://en.wikipedia.org/wiki/Reinhold_Messner",
       "quote": "First ascent of the unclimbed South-West Face"
+     }
+    ],
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face/",
+      "quote": "A Tyrolean expedition led by Wolfgang Nairz made the third ascent of 26,760-foot Manaslu by a third new route, the 10,000-foot south face, a face route of sustained difficulty.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face/",
+      "quote": "Messner continued alone up two steep snow pitches and along the final rock ridge to reach the top at two P.M.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+      "quote": "In 1972, a Tyrolean expedition led by Wolfgang Nairz completed the third ascent of Manaslu (8,163m) by a new route on the south-southwest face.",
+      "addedFrom": "aaj-pass"
      }
     ]
    },
@@ -821,7 +1271,14 @@
       "quote": "At first tried pretty much directism but had to shift to much same route as Austrians 1972."
      }
     ],
-    "note": "Route is disputed between sources: ExplorersWeb and the Himalayan Database give the south face (Tyrolean route); Wikipedia's Manaslu article says both that the team 'followed the Tyrolean Route' and that the ascent was 'via the normal route'. See disputes."
+    "note": "Route is disputed between sources: ExplorersWeb and the Himalayan Database give the south face (Tyrolean route); Wikipedia's Manaslu article says both that the team 'followed the Tyrolean Route' and that the ascent was 'via the normal route'. See disputes.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-winter-ascent-and-tragedy-1984/",
+      "quote": "We planned to make a winter ascent of the Messner route from the south. Our approach via the Marsyandi and Dona Khola valleys took eight days.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "otherSeasonFirsts": [
     {
@@ -898,6 +1355,126 @@
      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
      "quote": "forced a Frenchman to retreat from the greatest height reached by any of the season's soloists, estimated at a bit more than 7950 meters, on the seldom attempted south face of Manaslu."
     }
+   ],
+   "gradeSource": {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+    "quote": "The Tyrolean team passed it by a rock buttress on the right (VI).",
+    "addedFrom": "aaj-pass",
+    "otherQuotes": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-winter-ascent-and-tragedy-1984/",
+      "quote": "We then climbed and fixed with rope a 500-meter-high rock face of UIAA V, A2 difficulty.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face/",
+      "quote": "The ice ramp between Camps III and IV on the edge of the summit plateau at 24,275 feet was of extreme difficulty.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face/",
+     "quote": "The first problem was a 2000-foot-high, difficult rock buttress. Then followed the “Ice Labyrinth”, which led to Camp II at 19,200 feet and Camp III on the southwest shoulder at 21,650 feet.",
+     "addedFrom": "aaj-pass",
+     "text": "1972 line as reported in the American Alpine Journal 1973: approach by the Marsyandi valley and the Dona Khola to base camp at 14,100 ft; a 2000 ft difficult rock buttress; the \"Ice Labyrinth\" to Camp II (19,200 ft); Camp III on the south-west shoulder (21,650 ft); an ice ramp of extreme difficulty to Camp IV (24,275 ft) on the edge of the summit plateau; then the comparatively easy plateau, two steep snow pitches and the final rock ridge."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "Overcoming or bypassing the chaotic Thulagi icefall is considered the crux of the 1972 route. The Tyrolean team passed it by a rock buttress on the right (VI). Some later ascents have climbed through the icefall on the left side.",
+     "addedFrom": "aaj-pass",
+     "text": "Start of the route: getting past the Thulagi Glacier icefall is considered the crux; the 1972 team turned it by a rock buttress on the right, some later parties climbed the icefall on its left side, and in 2025 the Russian team started on the left and crossed to the right. Hazards low down: serac fall from the centre of the icefall and rockfall from a couloir on Thulagi."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-11/",
+     "quote": "To gain access to the glacial Butterfly Valley at the foot of the summit pyramid, we ascended a rocky, 800-meter-high buttress squeezed between two avalanche zones. Difficult walls, overhangs, chimneys made up the climbing on rock of good quality.",
+     "addedFrom": "aaj-pass",
+     "text": "1989 description of the lower route: an 800m rock buttress \"squeezed between two avalanche zones\" with difficult walls, overhangs and chimneys on good rock, fixed with ropes and ladders and an aerial tramway, then mixed ground and glacier to a camp at 5500m in the \"Butterfly Valley\"; Camp II on the Butterfly Col at 6300m and tents at 7400m."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-winter-ascent-and-tragedy-1984/",
+     "quote": "On December 11 we crossed the “Ice Labyrinth” and placed Camp II at 6400 meters in the “Butterfly Valley.” On December 21 Camp III was established at 7100 meters.",
+     "addedFrom": "aaj-pass",
+     "text": "1983-84 winter camps: advanced base 4400m on the Thulagi Glacier, Camp I 5650m above the rock face, Camp II 6400m in the \"Butterfly Valley\" beyond the \"Ice Labyrinth\", Camp III 7100m on a ramp that was fixed with rope throughout, Camp IV 7700m on the plateau."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "Late on the 23rd, we started down by the 1972 route, first descending the slopes to the west-northwest, then down the steep glacial slopes to the southwest, rappelling and downclimbing, and ultimately reached the Thulagi Glacier on October 25, nearly out of food.",
+     "addedFrom": "aaj-pass",
+     "text": "Descent of the upper route in 2025: from the plateau first down slopes to the west-north-west, then steep glacial slopes to the south-west, by rappel and downclimbing, to the Thulagi Glacier."
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face-2/",
+     "quote": "They descended to Camp II from which they would make the second ascent of Messner’s south-face route.",
+     "addedFrom": "aaj-pass",
+     "text": "Repeats as numbered by the journal: a German expedition made \"the second ascent of Messner's south-face route\" on 22 October (journal volume 1984, climb of autumn 1983), six reaching the top after an attempt on the south ridge.",
+     "people": [
+      "Günther Härter",
+      "Hubert Wehrs",
+      "Herbert Streibl",
+      "Hermann Tauber",
+      "Ang Dorje",
+      "Nima Rita"
+     ]
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-7/",
+     "quote": "A Yugoslavian expedition led by the late Aleš Kunaver had hoped to ascend the unclimbed south ridge of Manaslu, but instead they made the fourth ascent of the south face, first climbed by the Tiroleans in 1972.",
+     "addedFrom": "aaj-pass",
+     "text": "A Yugoslav expedition made \"the fourth ascent of the south face\" on 4 May (journal volume 1985, climb of spring 1984), with bivouacs at 5300, 5900, 6900, 7400 and 7800m and no fixed camps.",
+     "people": [
+      "Viktor Groselj",
+      "Stipe Božic"
+     ],
+     "leader": "Aleš Kunaver"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-11/",
+     "quote": "They were followed on May 10 by Dorotei and Rakoncaj, on May 11 by Frenchmen Yves Detry and me, and on May 12 by Italian Mauro Rossi, Briton Alan Hinkes and Tamang Tirta.",
+     "addedFrom": "aaj-pass",
+     "text": "Spring 1989 (journal volume 1990): nine members of Benoît Chamoux's expedition summited by this route between 9 and 12 May after trying the south ridge.",
+     "people": [
+      "Benoît Chamoux",
+      "Pierre Royer",
+      "Soro Dorotei",
+      "Josef Rakoncaj",
+      "Yves Detry",
+      "Frédéric Valet",
+      "Mauro Rossi",
+      "Alan Hinkes",
+      "Tirta"
+     ],
+     "leader": "Benoît Chamoux"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-ascents-tragedy-and-attempts/",
+     "quote": "An expedition of 11 Italians led by Paolo Paglino managed to put Silvio Modinelli on the summit via the south face on October 13.",
+     "addedFrom": "aaj-pass",
+     "text": "Autumn 1993 (journal volume 1994): one member of an Italian expedition summited \"via the south face\" on 13 October (name printed as Silvio Modinelli).",
+     "leader": "Paolo Paglino"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face-attempt/",
+     "quote": "Their high point on the south face was 7800 meters, reached on October 22.",
+     "addedFrom": "aaj-pass",
+     "text": "Autumn 1991 (journal volume 1992): an American expedition reached 7800m on the south face on 22 October.",
+     "leader": "Austin Weiss"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "This route has been repeated multiple times, but before 2025, no other lines were established on this face.",
+     "addedFrom": "aaj-pass",
+     "text": "The American Alpine Journal 2026 states that the route \"has been repeated multiple times\" and that no other line existed on this face before 2025."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-solo-winter-attempt-1991/",
+     "quote": "Frenchman Eric Monier attempted to climb the normal route on Manaslu in winter. He reached 7950 meters on January 6, 1991 before having to give up the attempt.",
+     "addedFrom": "aaj-pass",
+     "text": "The journal reports the winter 1990-91 French solo attempt (to 7950m on 6 January 1991) as on the normal route, not this route; see disputes."
+    }
    ]
   },
   {
@@ -941,6 +1518,18 @@
       "url": "https://en.wikipedia.org/wiki/Manaslu",
       "quote": "in autumn, French mountaineers opened a new route, a variation of the west face route"
      }
+    ],
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+      "quote": "New Route: Manaslu, 8156 meters or 26,760 feet, via the west face, September 5 to October 7, 1981 (Beghin, Muller).",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+      "quote": "Toward noon, beyond a particularly airy snow ridge, we reach Manaslu’s narrow summit.",
+      "addedFrom": "aaj-pass"
+     }
     ]
    },
    "firstWinterAscent": null,
@@ -963,6 +1552,46 @@
     {
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "\"I don't recommend it to my friends, this route.\""
+    }
+   ],
+   "difficultyAsGiven": {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+    "quote": "Starting on September 20, we undertake the most difficult part of the route: 3500 feet of climbing comparable to the hardest faces in the Alps with ice or mixed ice-and-snow steps of more than 70°.",
+    "addedFrom": "aaj-pass",
+    "text": "No grade given. Snow and ice slopes of more than 50 degrees above advanced base; the crux 3500 ft between Camps I and II is compared to the hardest faces in the Alps, with ice and mixed steps of more than 70 degrees, a nearly vertical dihedral swept by rockfall and smooth slabs under thin ice."
+   },
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+     "quote": "The face is complex, without any obvious route of ascent, with numerous sérac barriers, rock spurs that lead nowhere and icy couloirs which collect avalanches.",
+     "addedFrom": "aaj-pass",
+     "text": "Leader's account (American Alpine Journal 1982): the face rises some 13,000 ft from the moraines of the Dudh Khola to the edge of the summit plateau at 24,600 ft (7500m); it is complex, with serac barriers, rock spurs that lead nowhere and avalanche couloirs, and a serac barrier overhangs its whole width below the plateau."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+     "quote": "After six days of effort on these austere slopes, we are relieved to reach a secondary ridge which rejoins the face at 22,000 feet. This will be Camp II.",
+     "addedFrom": "aaj-pass",
+     "text": "Line and camps: base camp at 12,000 ft on a grassy slope below the face (4 September); snow and ice slopes of more than 50 degrees to Camp I at 18,700 ft on a ledge cut under a rock tower; a couloir and a huge, nearly vertical dihedral, then smooth ice-filmed slabs, to a secondary ridge that rejoins the face at 22,000 ft (Camp II); from there the summit pair climbed a steep couloir on hard snow, crossed the last serac zone onto the summit plateau and bivouacked at 24,600 ft; summit about noon on 7 October across the plateau and a narrow snow ridge."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+     "quote": "From now on, we shall climb only at night or very early in the morning.",
+     "addedFrom": "aaj-pass",
+     "text": "Hazard: avalanches swept the whole lower face and the glacier; after losing a cache under 15 ft of avalanche snow the team climbed only at night or very early in the morning, and stopped replacing fixed ropes carried away by snow slides."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+     "quote": "After crossing the last zone of séracs, we set foot on the summit plateau. Sheltered from the wind, we pitch the bivouac tent at 24,600 feet.",
+     "addedFrom": "aaj-pass",
+     "text": "Summit push: left Camp II on 6 October heavily loaded, up a steep couloir and through the last seracs to a bivouac on the plateau."
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+     "quote": "Personnel: Pierre Beghin, Gérard Bretin, Dominique Chaix, M.D., Bernard Muller.",
+     "addedFrom": "aaj-pass",
+     "text": "Four-member expedition; the report names two summiters and two Sherpas (Ang Kami and Lakpa) at Camp I during the storm of 27-28 September."
     }
    ]
   },
@@ -1005,6 +1634,23 @@
      {
       "url": "https://en.wikipedia.org/wiki/Manaslu",
       "quote": "During the same year, in autumn, Polish teams climbed the south ridge and south-east face."
+     }
+    ],
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-from-the-south/",
+      "quote": "Lwow and I started at 4:30 A.M. for the summit. We climbed steep snowfields with two vertical steps. Above 8000 meters the south ridge was again reached. Following the ridge, we arrived at 12:40 on the summit (8163 meters, 26,780 feet).",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-from-the-south/",
+      "quote": "Our climbing party was composed of Janusz Kulis, leader, Aleksander Lwow, Krzysztof Pankiewicz, Ludwik Wilczynski and me, Poles, and Andreas Müller, Swiss.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+      "quote": "the south ridge was attempted multiple times before the first ascent by a Polish team in 1984, with Aleksander Lwow and Krzysztof Wielicki making the summit.",
+      "addedFrom": "aaj-pass"
      }
     ]
    },
@@ -1049,6 +1695,35 @@
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "SE Face (Polish 1984 rte)"
     }
+   ],
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-from-the-south/",
+     "quote": "We climbed first left of the ridge and at 7300 meters we turned right, climbing on the southeast face.",
+     "addedFrom": "aaj-pass",
+     "text": "Summiter's account (American Alpine Journal 1985): base camp at 4250m on the moraine of the Pungen Glacier, advanced base 4850m, Camp I 5650m; the broad couloir to the Pungen La (the Manaslu-Peak 29 col) had pitches of sustained difficult climbing and took two weeks and 1200m of fixed rope; Camp II on the col. Above, the line goes first left of the ridge, turns right at 7300m onto the south-east face (tent at 7400m), climbs steep snowfields with two vertical steps and regains the south ridge above 8000m, following it to the top. Only two fixed camps, no porters above base, no supplementary oxygen."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-traverse/",
+     "quote": "started alpine-style toward the Pungen La (6700 meters), the south ridge and southeast face to the summit",
+     "addedFrom": "aaj-pass",
+     "text": "The Pungen La is given as 6700m in the journal's 1991 traverse report and as the \"Pungen (South) Col at 6500 meters\" in the 1989 French report from the Thulagi side."
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-from-the-south/",
+     "quote": "Our party made the first ascent of Manaslu from the Pungen Valley. The Pungen La had not been reached before.",
+     "addedFrom": "aaj-pass",
+     "text": "Claimed in the report as the first ascent of Manaslu from the Pungen valley and the first time the Pungen La was reached."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-southeast-face-attempt/",
+     "quote": "They attempted the southeast face, the route of the Poles in the autumn of 1984.",
+     "addedFrom": "aaj-pass",
+     "text": "Autumn 1986 attempt (journal volume 1987): a Macedonian expedition on \"the southeast face, the route of the Poles in the autumn of 1984\" reached 7400m on 29 October.",
+     "leader": "Jovan Poposki"
+    }
    ]
   },
   {
@@ -1089,6 +1764,18 @@
       "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
       "quote": "Now 3 men from BC climbed alpine-style with no fixed ropes, no fixed camps, no O2 to S Ridge."
      }
+    ],
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-traverse/",
+      "quote": "They decided to try the Polish route from the south, climbed in 1984 by Lwow and Wielicki. On May 1, Alexei Makarov, Viktor Pastukh and Igor Svergun started alpine-style toward the Pungen La (6700 meters), the south ridge and southeast face to the summit, which they reached on May 6.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-traverse/",
+      "quote": "A strong Soviet expedition from the Ukraine with 20 members, 16 of them climbers, was led by Dr. Vladimir Shumikhin and Sergei Bershov.",
+      "addedFrom": "aaj-pass"
+     }
     ]
    },
    "firstWinterAscent": null,
@@ -1097,7 +1784,7 @@
    "status": "climbed",
    "notable": [
     "First traverse of Manaslu and first Soviet ascent (Himalayan Database, Hawley).",
-    "The 8000ers.com route table (to end of 2007) does not list this as a separate route; how far it differs from the Polish 1984 line is not stated in the sources read."
+    "The 8000ers.com route table (to end of 2007) does not list this as a separate route; the American Alpine Journal 1992 describes the ascent line as the 1984 Polish route (see descriptionAdditions)."
    ],
    "sources": [
     {
@@ -1107,6 +1794,14 @@
     {
      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
      "quote": "They completed their difficult and perilous first traverse of the mountain in eight days."
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-traverse/",
+     "quote": "They decided to try the Polish route from the south, climbed in 1984 by Lwow and Wielicki.",
+     "addedFrom": "aaj-pass",
+     "text": "The American Alpine Journal 1992 describes the ascent line as the 1984 Polish route: alpine style from 1 May by the Pungen La (6700m), the south ridge and the south-east face to the summit on 6 May, then down the normal north-east route with two more bivouacs. This answers the earlier open point on how the line relates to the Polish route: the journal treats it as a repeat of that route combined with a traverse of the mountain."
     }
    ]
   },
@@ -1149,6 +1844,19 @@
      {
       "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
       "quote": "01. 05. 1985 E Ridge-NE Face"
+     }
+    ],
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge-and-northeast-face-and-tragedy/",
+      "quote": "A steep rock rib led us from there to the Manaslu Plateau, where we joined the northeast route at 7600 meters. There were no more technical difficulties. We reached the summit (8163 meters, 26,780 feet) in a strong wind and dense fog at three P.M.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge-and-northeast-face-and-tragedy/",
+      "quote": "Ang Kami and I bivouacked in the open at 7000 meters at 1:30 A.M. before continuing in the early morning of May 1.",
+      "addedFrom": "aaj-pass",
+      "note": "Report by Wilfried Studer, the expedition leader in the existing entry."
      }
     ]
    },
@@ -1198,6 +1906,104 @@
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "Onodera slipped and fell to his death while positioning himself to video Takano on the summit."
     }
+   ],
+   "difficultyAsGiven": {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge/",
+    "quote": "putting in 250 meters of fixed rope in the upper section of the big couloir on snow and ice of 45° to 50°.",
+    "addedFrom": "aaj-pass",
+    "text": "No grade given. 1988 Swiss repeat: big couloir of 45-50 degree snow and ice to gain the ridge, exposed climbing at 6000m, a 60 degree traverse on the south side of the ridge, then easy slopes from 6000m to 6500m. 1985: 800m of rope between Camps I and II, skis used to 7300m, a steep rock rib from 7300m to the plateau.",
+    "otherQuotes": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge/",
+      "quote": "There followed a 60° traverse on the south face of the ridge, where we fixed 150 meters of rope.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge-and-northeast-face-and-tragedy/",
+     "quote": "After initial bad weather, we started on April 11 to set up Camp I at 5500 meters and in three days also had Camp II at 6000 meters. We fixed 800 meters of rope between the camps. The way to Camp III at 6500 meters was reached easily on skis.",
+     "addedFrom": "aaj-pass",
+     "text": "1985 first ascent in the leader's words (American Alpine Journal 1986): base camp 4500m above Sama, Camp I 5500m, Camp II 6000m with 800m of fixed rope between them, Camp III 6500m reached easily on skis; from Camp III a night start, an open bivouac at 7000m, skis to 7300m, then a steep rock rib to the Manaslu plateau, joining the north-east (normal) route at 7600m with no further technical difficulty."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge/",
+     "quote": "From there they traversed to join the normal route on the northeast. They climbed to 7500 meters and bivouacked without a tent.",
+     "addedFrom": "aaj-pass",
+     "text": "1988 Swiss repeat (American Alpine Journal 1989): base camp 4500m; a big couloir (250m of rope, 45-50 degrees) to Camp I at 5900m; exposed climbing where the ridge begins at 6000m; a 60 degree traverse on the south side of the ridge (150m of rope); easy slopes to 6500m; Camp II at 6800m, from where the party traversed to join the normal route, bivouacked at 7500m without a tent and summited at 1:20 p.m. on 1 May."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-and-tragedy-2/",
+     "quote": "His death and the great difficulty of the route above 6500 meters on the big rock pinnacle led the team to decide to abandon the climb.",
+     "addedFrom": "aaj-pass",
+     "text": "Higher on the ridge proper: a 1987 Japanese attempt stopped at 6500m below \"the big rock pinnacle\"; the 1986 Polish team called the ridge to the lower plateau difficult and complicated."
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge-and-northeast-face-and-tragedy/",
+     "quote": "We had originally hoped to make a new route on Manaslu’s southwest face but in Kathmandu we were permitted by the Tourism Ministry to change to the east ridge, which had been unsuccessfully tried by seven previous expeditions.",
+     "addedFrom": "aaj-pass",
+     "text": "The 1985 report says the east ridge \"had been unsuccessfully tried by seven previous expeditions\"; the team had first planned a new route on the south-west face."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge-attempt-3/",
+     "quote": "Five Austrians led by Wilfried Studer attempted to climb the unascended east ridge of Manaslu from the north. They established three high camps. Studer and Manfred Kessler reached 24,275 feet on October 7.",
+     "addedFrom": "aaj-pass",
+     "text": "Earlier attempts in the journal: Japanese women placed a camp at 19,700 ft on the east ridge before switching to the 1956 route (volume 1975); a French expedition failed on 26 October \"at nearly 25,000 feet\" (volume 1978); an Italian expedition reached 24,600 ft after an avalanche hit Camp V at 24,100 ft on 5 May (volume 1980); an Argentine expedition reached 21,500 ft, with one death in a windslab avalanche on 8 October (volume 1980); a French party reached 20,000 ft (volume 1983); Austrians led by Wilfried Studer reached 24,275 ft on 7 October \"from the north\" (volume 1984).",
+     "otherQuotes": [
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-3/",
+       "quote": "A French expedition to the east ridge of Manaslu led by Jean Fréhel failed on October 26 at nearly 25,000 feet after Pierre Beghin and Thierry Leroy were badly frostbitten in deep snow.",
+       "addedFrom": "aaj-pass"
+      },
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-6/",
+       "quote": "An Italian expedition led by Lorenzo Massarotto attempted the east ridge of Manaslu (26,760 feet), which had unsuccessfully been tried by the French in 1977.",
+       "addedFrom": "aaj-pass"
+      },
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge-attempt/",
+       "quote": "To get Camp I established took almost two weeks and 3500 feet of fixed rope. The exposed route was subject to much rockfall.",
+       "addedFrom": "aaj-pass"
+      },
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge-attempt-2/",
+       "quote": "After establishing Camp I at 18,050 feet, we climbed to 20,000 feet but bad weather and dangerous snow conditions made us decide to abandon the east ridge.",
+       "addedFrom": "aaj-pass"
+      },
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-womens-expedition/",
+       "quote": "Camp II at 19,700 feet on the east ridge on March 26. We decided to change the route to the east face on March 31.",
+       "addedFrom": "aaj-pass"
+      }
+     ]
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-14/",
+     "quote": "A six-man Italian expedition led by Oscar Piazza got up to 7300 meters on the east ridge of Manaslu on May 1 but had to give up there.",
+     "addedFrom": "aaj-pass",
+     "text": "Later attempts in the journal: Japanese to 6250m on 9 October (volume 1986); Japanese to 6500m on 27 October (volume 1988); Italians to 7300m on 1 May (volume 1990).",
+     "otherQuotes": [
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-three-attempts/",
+       "quote": "Another Japanese expedition led by Iwao Tsushima was on the east ridge. On October 9 Hitoshi Kudo and Norimasa Nishiie got to 6250 meters, just 50 meters above their Camp III and then turned back in very deep snow.",
+       "addedFrom": "aaj-pass"
+      },
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-and-tragedy-2/",
+       "quote": "A 15-member Japanese expedition to the east ridge of Manaslu was led by Seigo Matsushima. On October 27, Shinja Furukawa, Hiroshi Kokub, Hitoshi Kudo and Ichigi Kudo reached 6500 meters and descended.",
+       "addedFrom": "aaj-pass"
+      }
+     ]
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge-and-northeast-face-and-tragedy/",
+     "quote": "At nine P.M. Juen was carried by a windslab avalanche over a 70-meter ice cliff.",
+     "addedFrom": "aaj-pass",
+     "text": "1985: the leader skied and climbed down from 7300m to base camp on the summit day; a second summit party turned back at 7300m and one member was carried by a windslab avalanche over a 70m ice cliff."
+    }
    ]
   },
   {
@@ -1241,7 +2047,29 @@
       "quote": "The next day, Kukuczka and Hajzer reached the summit via a new route, ascending the east ridge and descending the north-east face."
      }
     ],
-    "note": "The Hawley sentence continues across a page break: \"...without any help from bottled oxygen and descended the northeast face.\""
+    "note": "The Hawley sentence continues across a page break: \"...without any help from bottled oxygen and descended the northeast face.\"",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+      "quote": "From November 5 to 10 they made the first ascent of the northeast face from the Manaslu Glacier in pure alpine-style. The three men bivouacked at 5500, 6300, 7300, 7600 and 8000 meters.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+      "quote": "A light-weight expedition of six Poles and two Mexicans was led by Jerzy Kukuczka.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+      "quote": "On November 5, Carlos Carsolio, Artur Hajzer, and Kukuczka set off up the face immediately right of the lower ridge. Climbing in alpine style, they made four bivouacs, joined the upper section of the east ridge",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/artur-hajzer-1962-2013/",
+      "quote": "a new route up the northeast face of Manaslu",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1249,7 +2077,7 @@
    "status": "climbed",
    "notable": [
     "First ascent of the East Summit on 9 November 1986 by Kukuczka, Hajzer and Carlos Carsolio; Carsolio stayed at the last bivouac while the other two went to the main summit.",
-    "Summit on 10 November, described by Hawley as the first ascent of any 8000er in November (not confirmed in a second source).",
+    "Summit on 10 November, described by Hawley as the first ascent of any 8000er in November (also stated in the American Alpine Journal 1987 and 2007).",
     "Kukuczka's twelfth 8000m summit."
    ],
    "sources": [
@@ -1265,6 +2093,34 @@
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "Climbers started avalanches from C3 to 7600m very difficult and from 7600m 100m very difficult place rock with sugar snow."
     }
+   ],
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+     "quote": "From September 17 to October 26 in very bad weather they climbed the difficult and complicated east ridge to the lower plateau. They then changed their route.",
+     "addedFrom": "aaj-pass",
+     "text": "American Alpine Journal 1987 (Józef Nyka): base camp at 4400m on 8 September; from 17 September to 26 October the team climbed \"the difficult and complicated east ridge to the lower plateau\" in very bad weather, then changed route; the ascent of 5-10 November went up the north-east face from the Manaslu Glacier with bivouacs at 5500, 6300, 7300, 7600 and 8000m; several pitches of hard mixed climbing between 7300 and 7500m and on the slopes of the eastern summit (7992m)."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+     "quote": "The left side of this face had been climbed before in 1986, when a primarily Polish expedition led by Jerzy Kukuczka attempted the unclimbed east ridge.",
+     "addedFrom": "aaj-pass",
+     "text": "American Alpine Journal 2007 (Lindsay Griffin) places the line \"immediately right of the lower ridge\" (the east ridge), joining the upper section of the east ridge and crossing the East Summit to the summit plateau."
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+     "quote": "The three men bivouacked at 5500, 6300, 7300, 7600 and 8000 meters.",
+     "addedFrom": "aaj-pass",
+     "text": "The journal gives the fourth bivouac as 7600m; the existing entry (Himalayan Database) has 7700m."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+     "quote": "Poor weather and complicated terrain made it necessary to take 62 days to reach the summit.",
+     "addedFrom": "aaj-pass",
+     "text": "It took 62 days from arrival to reach the summit."
+    }
    ]
   },
   {
@@ -1279,7 +2135,7 @@
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
    "description": "A 2000m south-east wall of mixed ice and rock, reported as 80 degrees steep with much snow avalanching, leading onto a south-east pillar of very difficult rock under thin snow, then across the summit plateau to the top. The team placed seven camps and had snowfall on every one of their 50 days; the summiters descended the normal north-east side.",
-   "grade": null,
+   "grade": "Russian 6B (expedition report, American Alpine Journal 2002); average angle of the spur 55 degrees with sections of 60-80 degrees",
    "firstAscent": {
     "date": "2001-05-22",
     "season": "spring",
@@ -1311,6 +2167,14 @@
       "url": "https://en.wikipedia.org/wiki/Manaslu",
       "quote": "successfully summited Manaslu via the challenging south-east face; all climbed without oxygen support."
      }
+    ],
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-southeast-face-to-east-ridge-first-ascent/",
+      "quote": "Kovalov, Leontyev, and Terzyul left the tent at 6:00 a.m. and reached the summit of Manaslu at 11 a.m. The ascent was made without oxygen and the route as a whole graded Russian 6B.",
+      "addedFrom": "aaj-pass",
+      "note": "Report signed by Mstyslav Gorbenko. It names Valentyn Symonenko as expedition leader; see disputes."
+     }
     ]
    },
    "firstWinterAscent": null,
@@ -1334,6 +2198,56 @@
      "url": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
      "quote": "to abandon the new route they were trying to make up Manaslu's unclimbed southeast face."
     }
+   ],
+   "gradeSource": {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-southeast-face-to-east-ridge-first-ascent/",
+    "quote": "The ascent was made without oxygen and the route as a whole graded Russian 6B.",
+    "addedFrom": "aaj-pass",
+    "otherQuotes": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-southeast-face-to-east-ridge-first-ascent/",
+      "quote": "The average angle of the spur was 55 degrees, but there were more difficult sections of 60 degrees to 80 degrees, particularly between Camps 1 and 3 and between Camps 4 and 5.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-southeast-face-to-east-ridge-first-ascent/",
+     "quote": "We began work on April 8, following the line of a relatively safe spur on the right side of the face to reach the upper east ridge (this spur lies to the right of the previous attempts by Poles, Kazakhs and Ukrainians in past years).",
+     "addedFrom": "aaj-pass",
+     "text": "Expedition report (American Alpine Journal 2002, titled \"Southeast Face to East Ridge\"): base camp at 4000m (supplied by helicopter), advanced base 5000m; the line follows a relatively safe spur on the right side of the south-east face to the upper east ridge, to the right of earlier attempts by Polish, Kazakh and Ukrainian parties. Snow-cave camps at 5500, 6000, 6400 and 6800m, Camp 5 at 7300m, about 4000m of fixed rope from advanced base to Camp 5; Camp 6 at about 7500m near the top of the ridge, below the Pinnacle (East Summit)."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-southeast-face-to-east-ridge-first-ascent/",
+     "quote": "These involved consistently tricky mixed climbing on rock thinly covered with powder snow.",
+     "addedFrom": "aaj-pass",
+     "text": "Difficulties: average angle 55 degrees, harder sections of 60-80 degrees, mostly between Camps 1 and 3 and Camps 4 and 5, with consistently tricky mixed climbing on rock thinly covered with powder snow."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-southeast-face-to-east-ridge-first-ascent/",
+     "quote": "The following day Vadym Leontyev, Sergiy Kovalov Sergiy Pugachov, and Vladyslav Terzyul climbed around to the right of the Pinnacle and reached the summit plateau at ca 7500m.",
+     "addedFrom": "aaj-pass",
+     "text": "Top of the route: on 19 May the summit party reached 7650m on the ridge but could not climb over the Pinnacle or pass it on the left; on 20 May four climbers went round the right side of the Pinnacle to the summit plateau at about 7500m; after a storm day three of them went to the summit in five hours and all four descended the same day to 6300m, reaching Samagaon on the 24th."
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-10/",
+     "quote": "The enormous difficulty of the line they tried and the snow conditions forced them on May 20 to abandon the attempt after three days at 6800 meters.",
+     "addedFrom": "aaj-pass",
+     "text": "Spring 1987 attempt (journal volume 1988): a Polish pair tried a new route on the south-east face in a light alpine-style push and gave up after three days at 6800m on 20 May, judging it best done in winter when avalanche danger is least.",
+     "people": [
+      "Krzysztof Pankiewicz",
+      "Ludwik Wilczynski"
+     ]
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-southeast-face-to-east-ridge-first-ascent/",
+     "quote": "Finally, Camp 6 was placed at ca 7500m near the top of the ridge and a little distance below the Pinnacle or East Summit of Manaslu.",
+     "addedFrom": "aaj-pass",
+     "text": "The journal counts six camps above advanced base; the existing entry (Himalayan Database) counts seven."
+    }
    ]
   },
   {
@@ -1348,7 +2262,7 @@
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
    "description": "A two-man alpine-style line on the north-east face \"well to east of classical route\" with four bivouacs (6000m, 6500m, 7200m, 7500m). Above the last bivouac there were difficult rocks leading to a snow couloir at 7750m; they summited in the evening and came down the first-ascent route.",
-   "grade": null,
+   "grade": "70-75 degree ice and mixed, with 6a on rock (American Alpine Journal 2007); grade 5 cracks on the lower rocks of the East Pinnacle",
    "firstAscent": {
     "date": "2006-05-08",
     "season": "spring",
@@ -1376,6 +2290,18 @@
       "url": "https://en.wikipedia.org/wiki/Denis_Urubko",
       "quote": "# Manaslu (8163 m, NE face first climb, with Sergey Samoilov; 8 May 2006)"
      }
+    ],
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+      "quote": "Dumping their sacs, they climbed a 300m couloir and were on top by 6 p.m. That night they camped at 7,600m on the Normal Route and the next day, the 9th, were back at base camp",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+      "quote": "Samoilov and Urubko left base camp at 2 a.m. on May 4",
+      "addedFrom": "aaj-pass"
+     }
     ]
    },
    "firstWinterAscent": null,
@@ -1395,6 +2321,46 @@
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "NNE Face (to 7700m)"
     }
+   ],
+   "gradeSource": {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+    "quote": "The “Kazakh Route” had difficulties of 70-75° ice and mixed, with 6a on rock.",
+    "addedFrom": "aaj-pass",
+    "otherQuotes": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+      "quote": "Compact granite made the climbing more difficult and the crux was a rock pitch that overhung by three meters. This was thought to be 6a.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+     "quote": "They left the glacier at 4,900m and started up the face a little to the right of the Polish line.",
+     "addedFrom": "aaj-pass",
+     "text": "American Alpine Journal 2007 (Lindsay Griffin): the pair left the glacier at 4900m and started up the face \"a little to the right of the Polish line\" of 1986, through deep snow to bivouacs at 5900m and 6500m (a large bergschrund cost two hours); at that point they were quite close to the 1986 line. Above a third bivouac at 7100m they slanted right to the lower rocks of the East Pinnacle (grade 5 cracks) and bivouacked at 7450m; next day they climbed the far right flank of the East Pinnacle over difficult mixed ground on compact granite, with a crux rock pitch overhanging by three metres (6a), reached the summit plateau, and climbed a 300m couloir to the top by 6 p.m.; they camped at 7600m on the normal route."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+     "quote": "Above their third bivouac at 7,100m, the conditions improved as they slanted right and reached the lower rocks of the Pinnacle, which they climbed (grade 5 cracks) to a bivouac at 7,450m.",
+     "addedFrom": "aaj-pass",
+     "text": "Line above 7100m."
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+     "quote": "For this ascent the pair were awarded the newly inaugurated Piolet d’Or Asia at the ceremony taking place in Seoul later that year.",
+     "addedFrom": "aaj-pass",
+     "text": "Named the \"Kazakh Route\"; the pair received the first Piolet d'Or Asia for it."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+     "quote": "they made their first bivouac at 5,900m and their second at 6,500m",
+     "addedFrom": "aaj-pass",
+     "text": "Bivouac heights differ between sources: the journal gives 5900, 6500, 7100 and 7450m; the existing entry (Himalayan Database) gives 6000, 6500, 7200 and 7500m."
+    }
    ]
   },
   {
@@ -1402,13 +2368,14 @@
    "name": "South-west Face (Russian, 2025)",
    "alsoKnownAs": [
     "SW Face-NW Ridge (up) (Himalayan Database)",
-    "new Russian route"
+    "new Russian route",
+    "South-Southwest Face, New Route (American Alpine Journal 2026)"
    ],
    "side": "South-west face above the Thulagi Glacier and Dona Lake, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
    "description": "After crossing the icefall and the flat Thulagi Glacier, the line climbs snow and firn slopes of 30-55 degrees, a serac zone and a 60 degree snow slope, then a mixed section of short rock steps at 7500-7700m to reach the high plateau at 7730m, where it joins the Tyrolean and normal routes. The climbers said it has no single crux but is hard to protect (snow anchors only) and runs \"about 1,000m to the right of the Tyrolean route\"; they descended the Tyrolean route.",
-   "grade": null,
+   "grade": "M4 on the short steep mixed sections of the upper route; most of the route firn and snow of 45-60 degrees with very bad protection; about 1400m of vertical gain on the new ground (leader's report, American Alpine Journal 2026)",
    "firstAscent": {
     "date": "2025-10-22",
     "season": "autumn",
@@ -1448,6 +2415,20 @@
       "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
       "quote": "SW Face-NW Ridge (up), SW Face direct (down)"
      }
+    ],
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+      "quote": "In late afternoon, we summited in pairs—Sergei and I at 3:50 p.m., followed by Kirill and Natalia, then Vitaly.",
+      "addedFrom": "aaj-pass",
+      "note": "Report by the expedition leader, signed \"Andrey Vasilyev, Russia\". The journal spells two names differently from the existing entry: Andrey Vasilyev, Sergei Kondrashkin."
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+      "quote": "Our climb was completed in alpine style, without fixed camps, supplemental oxygen, or Sherpa support. From base camp to base camp, it took 16 days.",
+      "addedFrom": "aaj-pass",
+      "note": "Confirms no supplemental oxygen for the whole team, which the existing entry could source for one member only."
+     }
     ]
    },
    "firstWinterAscent": null,
@@ -1475,6 +2456,58 @@
     {
      "url": "https://explorersweb.com/top-10-expeditions-of-2025-2-manaslu-southwest-face/",
      "quote": "The five Russians climbed a new route on the rarely visited Southwest Face of Manaslu."
+    }
+   ],
+   "gradeSource": {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+    "quote": "Most of the route was a firn and snow slope of 45° to 60° with very bad protection; the upper route had short sections of steep mixed climbing (M4).",
+    "addedFrom": "aaj-pass",
+    "otherQuotes": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+      "quote": "The vertical gain on the new route was about 1,400 meters.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "That evening, we traversed to the right side of the icefall and bivouacked near some rocks at 5,400 meters.",
+     "addedFrom": "aaj-pass",
+     "text": "Leader's report (American Alpine Journal 2026): base camp by the lake Duna Tal (4100m) on 9 October; left on 12 October with food for 12 days; entered the Thulagi Glacier icefall on the 14th on its left side, crossed to the right side (bivouac at 5400m), then an ice step, a short rock section and snow-covered slabs with old rope fragments to the upper Thulagi Glacier; Camp 1 below the face at 6300m on 16 October."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "We chose a logical route on the left side of the steepest part of the face, more than 500 meters right of the Tyrolean route.",
+     "addedFrom": "aaj-pass",
+     "text": "The face: a line on the left side of the steepest part of the face, more than 500m right of the Tyrolean route. 17 October: 30-50 degree snow with short ice sections to a bivouac on a bulge at 6900m below a serac band. 18 October: through the seracs to the bergschrund below the steeper upper face (about 60 degrees, no bivouac sites), five ropes fixed above. 19 October: a traverse right into a snow couloir instead of a direct rock band; a ledge cut in the 60 degree slope at 7400m. 20 October: four pitches on thin firn, powder and porous ice, then steeper mixed ground with rock belays. 21 October: a narrow rocky ridge and steeper mixed ground to the plateau at 7730m, west-north-west of the summit, where the route joins the 1972 line. 22 October: summit along the sharp ridge between the foresummit and the main top."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "In another season or under different conditions, the route could be highly avalanche prone.",
+     "addedFrom": "aaj-pass",
+     "text": "Conditions and hazards: bare ice was exposed after a week without snowfall; the leader notes the route could be highly avalanche prone in another season, and that protection in snow and ice was extremely hard to find."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "The full descent from high camp took five days, from October 23 to 27.",
+     "addedFrom": "aaj-pass",
+     "text": "Descent by the 1972 route from 23 to 27 October (five days from high camp); 16 days base camp to base camp, six nights above 7000m."
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "We summited Manaslu by the normal route, without oxygen, spending two nights at 7,450 meters.",
+     "addedFrom": "aaj-pass",
+     "text": "Before the climb the team summited by the normal route without oxygen, with two nights at 7450m, basing themselves in Samagaon."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "planned a new route near the center of the face.",
+     "addedFrom": "aaj-pass",
+     "text": "The team had planned a route near the centre of the face."
     }
    ]
   },
@@ -1517,6 +2550,36 @@
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "E Face (to 7250m)"
     }
+   ],
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-face-tragedy/",
+     "quote": "On the 6th, we traversed under the hanging ice of the central icefall and then climbed to its upper part at 7000 meters. The next day we were to prepare the wall which overhung our camp.",
+     "addedFrom": "aaj-pass",
+     "text": "1990 attempt in the leader's report (American Alpine Journal 1991): base camp at 4300m on 26 September, Camp I at 5600m on 2 October, then alpine style because of the danger of the icefall on the lower wall, with bivouacs at 6000, 6500 and 6750m; from 6300 to 6750m an ice slope with little protection and nowhere to spend the night; on the 6th a traverse under the hanging ice of the central icefall and up to its upper part at 7000m; on 7 October three climbers were about 200m up the mixed wall above that camp when they fell.",
+     "leader": "Kazbek Valiev (author of the report)"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-traverse/",
+     "quote": "Depite bad conditions, three camps were placed at 5200, 6200 and 7000 meters, the last on April 8.",
+     "addedFrom": "aaj-pass",
+     "text": "1991 attempt (American Alpine Journal 1992): base camp 4200m on 21 March, camps at 5200, 6200 and 7000m (the last on 8 April); three attempts to finish the route were driven back by bad weather before the team turned to the Polish route.",
+     "leader": "Vladimir Shumikhin and Sergei Bershov"
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-traverse/",
+     "quote": "In 1987 a Polish pair climbed to 6800 meters on it and in 1990 a Soviet party got to 7200 meters but was stopped when three of them fell to their deaths.",
+     "addedFrom": "aaj-pass",
+     "text": "The 1992 journal report also counts the 1987 Polish pair's attempt (to 6800m) as on this face; the journal's 1988 report of that attempt calls it the south-east face."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-roads-we-choose-a-himalayan-season/",
+     "quote": "The Manaslu expedition had originally been planned for the fall season of 1995 and was to tackle the South Face, a very dangerous and still unclimbed route.",
+     "addedFrom": "aaj-pass",
+     "text": "Anatoli Boukreev, writing in the American Alpine Journal 1996, calls the 1990 objective the South Face; a 1995 Kazakh expedition in memory of the three first planned that face before changing to a winter ascent of the normal route."
+    }
    ]
   },
   {
@@ -1556,6 +2619,38 @@
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "The short look at the pillar proved it to be prone to objective risks (threatened by 5 seracs)."
     }
+   ],
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northwest-face-attempt/",
+     "quote": "had moved up the face to an altitude of 6200 meters with two bivouacs, when, on September 15, a large serac broke off above them and sent them rolling 100 meters down into deep snow, injuring both.",
+     "addedFrom": "aaj-pass",
+     "text": "1998 attempt (American Alpine Journal 1999): a Japanese pair took nine days to cut through bamboo forest and build two small bridges to reach base camp, climbed to 6200m with two bivouacs, and on 15 September were knocked 100m down by a large serac fall, both injured. They described the face as not technically difficult but dangerous because of its many seracs.",
+     "people": [
+      "Yasushi Yamanoi",
+      "Taeko Yamanoi"
+     ]
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northwest-face-attempt/",
+     "quote": "one pair of innovative Japanese mountaineers made the first attempt on its northwest face.",
+     "addedFrom": "aaj-pass",
+     "text": "Second source for \"first attempt on its northwest face\" (Elizabeth Hawley in the American Alpine Journal 1999)."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northwest-face-attempt/",
+     "quote": "“This route is dangerous,” Yasushi Yamanoi said succinctly later. “There are many seracs. Maybe this route is not logical.”",
+     "addedFrom": "aaj-pass",
+     "text": "Their verdict on the line."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+     "quote": "The northwest face is a 13,000-foot precipitous and dangerous wall of ice and rock which averages 40°.",
+     "addedFrom": "aaj-pass",
+     "text": "The 1971 Japanese leader describes the same north-west face as a 13,000 ft wall of ice and rock averaging 40 degrees; his team crossed it on a traversing terrace rather than climbing it direct."
+    }
    ]
   },
   {
@@ -1590,6 +2685,21 @@
      "url": "https://explorersweb.com/russians-summit-manaslu-southwest-face/",
      "quote": "no one has ever attempted a direct route up the center of the face"
     }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-16/",
+     "quote": "A six-man British team led by Mark Dixon attempted the southwest face of Manaslu. They gave up on October 20, after reaching 7000 meters.",
+     "addedFrom": "aaj-pass",
+     "text": "Autumn 1989 (journal volume 1990): the journal reports \"a six-man British team led by Mark Dixon\" on the south-west face, giving up on 20 October at 7000m. The existing entry, from the Himalayan Database, describes a two-man attempt; the journal does not say which line was tried.",
+     "leader": "Mark Dixon"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "Based on what we could see, the main uncertainties appeared to be the passage through a serac zone low on the face and the steep upper section, where no potential bivouac sites could be seen.",
+     "addedFrom": "aaj-pass",
+     "text": "The 2025 Russian team first planned a route near the centre of the face and chose the left side of the steepest part after seeing it from the upper Thulagi Glacier."
+    }
    ]
   },
   {
@@ -1618,7 +2728,114 @@
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "Abandoned at 6550m due to dangerous avalanche conditions"
     }
+   ],
+   "descriptionAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-from-the-south/",
+     "quote": "The south ridge had been unsuccessfully attempted by three previous expeditions: Polish in spring 1980 to 6300 meters, Yugoslav in spring 1983 to 7100 meters and German in autumn 1983. Only the 1980 Polish attempt was from the Pungen Glacier.",
+     "addedFrom": "aaj-pass",
+     "text": "Summary by Krzysztof Wielicki (American Alpine Journal 1985): three expeditions tried the south ridge before 1984: Polish in spring 1980 to 6300m, Yugoslav in spring 1983 to 7100m and German in autumn 1983; only the 1980 attempt was from the Pungen Glacier."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-ridge-attempt/",
+     "quote": "On April 29 they reached their highest point at 6550 meters (21,490 feet). Although the route was not technically difficult, deep snow and constant avalanching finally drove even these stubborn Poles to give up on May 17.",
+     "addedFrom": "aaj-pass",
+     "text": "1980 Polish attempt (journal volume 1981): from the Pungen Glacier toward the col between Peak 29 and Manaslu; two camps above base, high point 6550m on 29 April; \"not technically difficult\" but stopped by deep snow and constant avalanching on 17 May. (The report prints \"Makalu\" for Manaslu in its first sentence.)",
+     "leader": "Janusz Ferenski"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-tragedy-3/",
+     "quote": "The team was hoping to make a new route, via the dangerous south face and then the south ridge. They already had established four high camps and had reached a high point of 23,300 feet.",
+     "addedFrom": "aaj-pass",
+     "text": "1983 Yugoslav attempt (journal volume 1984): a new route \"via the dangerous south face and then the south ridge\"; four high camps and a high point of 23,300 ft before the avalanche of 24 April ended it.",
+     "leader": "Vinko Marevec"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face-2/",
+     "quote": "They continued up the south ridge, placing Camps III and IV at 21,650 and 24,275 feet.",
+     "addedFrom": "aaj-pass",
+     "text": "1983 German attempt (journal volume 1984): left the 1972 south-face route at Camp II (18,700 ft) and continued up the south ridge with camps at 21,650 and 24,275 ft; gave up at 24,600 ft on 18 October short of equipment for \"the very difficult climbing above\".",
+     "leader": "Günther Härter"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-11/",
+     "quote": "On May 2, after several unsuccessful tries to move up the south ridge beyond 7000 meters, we changed our strategy and route, heading for the west ridge, the route pioneered by Messner in 1972.",
+     "addedFrom": "aaj-pass",
+     "text": "1989 French-led attempt (journal volume 1990): tents in the bergschrund of the Pungen (South) Col at 6500m on 23 April, reached from the Butterfly Valley on the Thulagi side; several tries to get beyond 7000m on the south ridge failed in gale winds and windslab, and the team switched to the 1972 route on 2 May.",
+     "leader": "Benoît Chamoux"
+    }
+   ],
+   "notableAdditions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-11/",
+     "quote": "The gale winds and windslabs gave us no hope to complete the still unclimbed ridge.",
+     "addedFrom": "aaj-pass",
+     "text": "In the 1989 report the ridge is still called unclimbed, five years after the Polish ascent that used part of it."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-from-the-south/",
+     "quote": "followed the route of the Polish expedition of 1980, which reached 6300 meters.",
+     "addedFrom": "aaj-pass",
+     "text": "High points differ between sources: the 1980 attempt is 6550m in its own report and 6300m in Wielicki's summary; the 1983 Yugoslav attempt is 23,300 ft (about 7100m) in the journal and about 7000m in the existing entry."
+    }
    ]
+  },
+  {
+   "id": "ne-face-hourglass-variation-de-stefani-1990",
+   "name": "North-east Face - \"Hourglass\" direct variation (Italian, 1990)",
+   "alsoKnownAs": [
+    "Hourglass Route (American Alpine Journal 1991)",
+    "\"direct route, not normal route\" (Himalayan Database memo)"
+   ],
+   "side": "North-east face, left of the normal route above about 7200m, Nepal",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A more direct line on the upper north-east face, to the left of the normal route, taken from a camp at 7200m by a two-man party after the rest of the expedition had gone home. They went from base camp (3850m) by camps at 5000m, 6500m and 7200m on three successive days without reoccupying the Naike Col camp, bivouacked at 7650m, and one of them reached the summit next morning; the other stopped 130m below the top. They bivouacked again at 7200m on the way down. The report gives no description of the features of the \"Hourglass\" itself and no grade.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1990-04-26",
+    "season": "spring",
+    "team": "Italian expedition (three climbing members; one left before the ascent)",
+    "people": [
+     {
+      "name": "Fausto De Stefani",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": "Fausto De Stefani",
+    "style": "two-man push from base camp with one bivouac above the top camp; oxygen not mentioned in the report",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-hourglass-route/",
+    "quote": "From Camp IV we climbed a more direct route on the northeast face to the left of the normal route, which we call the “Hourglass” route. Because Visentin had altitude problems and was climbing slowly, we bivouacked at 7650 meters the next day. On April 26, I got to the summit at 11:10 A.M., but Visentin had to quit 130 meters below the top.",
+    "addedFrom": "aaj-pass",
+    "otherSources": [
+     {
+      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+      "quote": "4th attempt by De Stefani and De Leo to C1 21st April, 22nd to C3 on direct route, not normal route.",
+      "addedFrom": "aaj-pass"
+     }
+    ],
+    "note": "The journal report gives day and month only; the year 1990 is from the Himalayan Database record of the same expedition (summit date 1990-04-26, leader Fausto De Stefani), read from the copy cached by the earlier pass. The journal names the second climber Luigi Visentin; the Himalayan Database memo calls him De Leo; see disputes. The leader is taken from the Himalayan Database; the journal report is written by De Stefani and does not use the word leader."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "climbed",
+   "notable": [
+    "The route name is the climbers' own (\"which we call the Hourglass route\")."
+   ],
+   "sources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-hourglass-route/",
+     "quote": "We established Camps I, III and IV on April 22, 23 and 24 at 5000, 6500 and 7200 meters. (We did not reoccupy Camp II at 5600 meters on Naike Col.)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-hourglass-route/",
+     "quote": "We bivouacked again at 7200 meters on the descent and made a long descent to Base Camp the day after.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
   }
  ],
  "seasons": {
@@ -1687,6 +2904,76 @@
     "url": "https://explorersweb.com/winter-8000m-expeditions-in-nepal-many-try-few-succeed/",
     "quote": "two on Manaslu"
    }
+  ],
+  "winterAdditions": [
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-tragedy-2/",
+    "quote": "Sakuma, Fuji Tsunoda and Hiroshi Aota had left Camp III at 23,450 feet on December 18 and had reached 25,100 feet before being turned back by high winds and cold. Sakuma slipped during the descent.",
+    "addedFrom": "aaj-pass",
+    "text": "First winter attempt, December 1982 (journal volume 1983): three members left Camp III at 23,450 ft on 18 December and reached 25,100 ft before turning back in wind and cold; one slipped on the descent and fell some 650 ft from 24,600 ft."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-attempt-in-winter/",
+    "quote": "At 23,300 feet we too realized that placing a final camp would have to wait for a calmer day.",
+    "addedFrom": "aaj-pass",
+    "text": "December 1983 attempt on the north-east side (journal volume 1984): the report gives the high point as 23,300 ft on 22 December in winds of more than 80 mph, with ice-cave camps at 18,300 and 21,500 ft. The existing entry gives 6860m for this attempt. (The report prints \"Makalu\" for Manaslu in one sentence.)"
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-winter-ascent-and-tragedy-1984/",
+    "quote": "On the descent they had to buck hurricane winds directly in their faces and sometimes had to crawl downward.",
+    "addedFrom": "aaj-pass",
+    "text": "First winter ascent, 12 January 1984: leader's report, with Camp IV at 7700m on the plateau, minus 32 C inside the tent, summit at eleven o'clock and hurricane winds on the descent."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-ridge-in-the-winter/",
+    "quote": "The winds were so strong that when we reached the summit ridge, we had to rope together to keep from being blown away.",
+    "addedFrom": "aaj-pass",
+    "text": "Second winter ascent, 14 December 1985: flown to Sama on 2 December, base camp at 4800m on 5 December; first try to 7200m on 9 December; second try with bivouacs at 6100m and 7050m; summit at 11:40 a.m., roped together on the summit ridge against the wind."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-18/",
+    "quote": "They reached a high point of 6000 meters on December 6 but had to give up in the face of bad weather.",
+    "addedFrom": "aaj-pass",
+    "text": "December 1990 (journal volume 1991): a six-member British attempt on the north-east face reached 6000m on 6 December."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-solo-winter-attempt-1991/",
+    "quote": "He reached 7950 meters on January 6, 1991 before having to give up the attempt.",
+    "addedFrom": "aaj-pass",
+    "text": "Winter 1990-91 solo attempt to 7950m on 6 January 1991: the journal places it on the normal route; see disputes."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-roads-we-choose-a-himalayan-season/",
+    "quote": "Manaslu (8163 meters) via the Japanese (North Face) Route, Winter 1995.",
+    "addedFrom": "aaj-pass",
+    "text": "Third winter ascent (December 1995): Anatoli Boukreev lists it as by the first-ascent route from the north; the Kazakh expedition had first been planned for the unclimbed face attempted in 1990."
+   }
+  ],
+  "notesAdditions": [
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-8000-er-mess/",
+    "quote": "The spring pre-monsoon conditions of April and May usually have fewer cornices, making the final narrow traverse relatively safer",
+    "addedFrom": "aaj-pass",
+    "text": "Autumn versus spring on the final ridge: deep snow and large cornices form on the summit ridge after the monsoon; spring usually has fewer cornices."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-activity-on-the-nepalese-8000-ers-in-the-post-monsoon/",
+    "quote": "Seven expeditions went to Manaslu, four to Makalu, one each to Annapurna I and Kangchenjunga, and not one of them reached their summits.",
+    "addedFrom": "aaj-pass",
+    "text": "Autumn 1998: seven expeditions went to Manaslu and none summited."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-post-monsoon-in-the-nepal-himalaya/",
+    "quote": "and for Manaslu with four parties.",
+    "addedFrom": "aaj-pass",
+    "text": "Autumn 1999: four parties on Manaslu, no summits."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-4/",
+    "quote": "During our first month on the mountain we recorded nearly twenty feet of snowfall (six feet in one 48-hour period at Camp I) and snowshoes were invaluable in moving our supplies up to Camp II.",
+    "addedFrom": "aaj-pass",
+    "text": "Late-winter and early-spring snow: a 1988 party found two feet of late winter snow at 3650m on 4 March and at least eight feet of new snow in ten days; a 1978 expedition recorded nearly twenty feet of snowfall in its first month (March-April)."
+   }
   ]
  },
  "notable": [
@@ -1744,7 +3031,14 @@
     "Kim Ki-Sup"
    ],
    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
-   "quote": "but strong wind blew him off his feet and he fell 30m down snow slope and into 10-15m crevasse."
+   "quote": "but strong wind blew him off his feet and he fell 30m down snow slope and into 10-15m crevasse.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt/",
+     "quote": "Kim Ki Sup fell 100 feet into a crevasse at 25,000 feet and was killed.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1972-04-10",
@@ -1762,6 +3056,13 @@
      "url": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
      "quote": "according to The Himalayan Database, the second-worst death toll in the mountain’s recorded history after 1972."
     }
+   ],
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-face/",
+     "quote": "Fifteen members of a South Korean expedition were killed when on April 10 avalanches overwhelmed their Camp III at 21,300 feet. The dead were four Koreans including the leader, Kim Ho Sup, one Japanese and ten Sherpas.",
+     "addedFrom": "aaj-pass"
+    }
    ]
   },
   {
@@ -1777,7 +3078,14 @@
     "Wolfgang Nairz"
    ],
    "sourceUrl": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
-   "quote": "Unfortunately, Schlick died of cold and exhaustion during the night. Jaeger was never found."
+   "quote": "Unfortunately, Schlick died of cold and exhaustion during the night. Jaeger was never found.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face/",
+     "quote": "At ten A.M. Jäger felt he might hold Messner back and started to return to Camp IV. Messner continued alone up two steep snow pitches and along the final rock ridge to reach the top at two P.M.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1974-05-04",
@@ -1802,6 +3110,14 @@
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "Teiko Suzuki disappeared (fell?) near C5"
     }
+   ],
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-womens-expedition/",
+     "quote": "On the 5th they attacked the summit and succeeded at 5:30 P.M.",
+     "addedFrom": "aaj-pass",
+     "note": "The journal report gives the 5th; see disputes."
+    }
    ]
   },
   {
@@ -1825,6 +3141,14 @@
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
      "quote": "26. 04. 1975 NE Face"
     }
+   ],
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-3/",
+     "quote": "Jerónimo López Martínez, Gererdo Blázquez García and the Sherpa Soman reached the summit of Manaslu (26,760 feet) on April 27.",
+     "addedFrom": "aaj-pass",
+     "note": "The journal gives 27 April; see disputes."
+    }
    ]
   },
   {
@@ -1837,7 +3161,14 @@
     "Peter Woergoetter"
    ],
    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
-   "quote": "Probably 1st continuous ski descent from 8000m."
+   "quote": "Probably 1st continuous ski descent from 8000m.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face/",
+     "quote": "Wörgötter and Millinger made the descent on skis.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1982-12-18",
@@ -1848,7 +3179,14 @@
     "Takashi Sakuma"
    ],
    "sourceUrl": "https://explorersweb.com/december-1985-the-story-of-the-second-winter-ascent-of-manaslu/",
-   "quote": "During their descent, Sakuma fell 200m from 7,550m on the icy face."
+   "quote": "During their descent, Sakuma fell 200m from 7,550m on the icy face.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-tragedy-2/",
+     "quote": "A Japanese expedition led by Noboru Yamada attempting a winter ascent of the normal route, the northeast face, of Manaslu was given up when Takashi Sakuma fell some 650 feet to his death from an altitude of 24,600 feet.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1983-04-24",
@@ -1860,7 +3198,14 @@
     "Ante Bucan"
    ],
    "sourceUrl": "https://explorersweb.com/remembering-slovenian-alpinist-nejc-zaplotnik/",
-   "quote": "However, on April 24, an avalanche hit some of the climbers roughly 100m above Camp 1 on the Manaslu Glacier."
+   "quote": "However, on April 24, an avalanche hit some of the climbers roughly 100m above Camp 1 on the Manaslu Glacier.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-tragedy-3/",
+     "quote": "on April 24 Nejc (Jernej) Zaplotnik and Ante Bucan were killed in an avalanche of rock and ice. Their companion, Srecko Gregov was badly injured. They were only 100 meters above Camp I at 14,450 feet",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1984-01-12",
@@ -1883,6 +3228,13 @@
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=178",
      "quote": "11. 12. 1983 S Face Fall"
     }
+   ],
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-winter-ascent-and-tragedy-1984/",
+     "quote": "On the 11th, while descending the wall from Camp I, a fixed rope, which had been cut by a stone, broke and Jaworski fell 100 meters to his death.",
+     "addedFrom": "aaj-pass"
+    }
    ]
   },
   {
@@ -1894,7 +3246,15 @@
     "Thomas Juen"
    ],
    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
-   "quote": "Juen at 500m above C3 slipped in vertical icefall starting avalanche that swept him away"
+   "quote": "Juen at 500m above C3 slipped in vertical icefall starting avalanche that swept him away",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge-and-northeast-face-and-tragedy/",
+     "quote": "A second summit attempt by Gabl, Schranz and Juen had to be given up at 7300 meters because of bad weather. At nine P.M. Juen was carried by a windslab avalanche over a 70-meter ice cliff.",
+     "addedFrom": "aaj-pass",
+     "note": "The journal report gives no date for this accident and describes a windslab avalanche carrying the climber over an ice cliff."
+    }
+   ]
   },
   {
    "date": "1986-11-10",
@@ -1907,7 +3267,14 @@
     "Carlos Carsolio"
    ],
    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
-   "quote": "this single-minded Pole finally got to his twelfth 8000- meter summit after long, patient waiting for snow conditions to permit a safe ascent."
+   "quote": "this single-minded Pole finally got to his twelfth 8000- meter summit after long, patient waiting for snow conditions to permit a safe ascent.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+     "quote": "This is the first 8000er to be climbed in November. It was Kukuczka’s 12th 8000er.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1990-03-27",
@@ -1916,7 +3283,14 @@
    "text": "Three members of an American expedition (two members and one Sherpa) were killed by a slab avalanche at about 4700m.",
    "people": [],
    "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
-   "quote": "3 killed in avalanche"
+   "quote": "3 killed in avalanche",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-tragedy-4/",
+     "quote": "While descending a low-angled bowl at 15,500 feet at nine o’clock, the Camp I team was struck by a 400-foot-wide slab avalanche.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1990-10-07",
@@ -1925,7 +3299,14 @@
    "text": "Three members of a seven-man Soviet team fell about 200m to their deaths from about 7200m on the unclimbed east face.",
    "people": [],
    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
-   "quote": "plunged 200 meters to their deaths."
+   "quote": "plunged 200 meters to their deaths.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-face-tragedy/",
+     "quote": "On October 7, Murat Galiev, Zinur Khalitov and Grigori Lunyakov climbed 150 meters of mixed going, called us to tell us that all was well and continued another 50 meters.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1991-05-10",
@@ -1936,7 +3317,14 @@
     "Friedl Mutschlechner"
    ],
    "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
-   "quote": "was killed by lightning while descending the lower slopes of Manaslu"
+   "quote": "was killed by lightning while descending the lower slopes of Manaslu",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-attempt-and-tragedy-4/",
+     "quote": "At 3:30 P.M., when still only a few meters from camp, Mutschlechner was struck by lightning and instantly killed.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1992-10-02",
@@ -1954,6 +3342,13 @@
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "found empty tent 2-3m off route and just near it Dmowska slipped, fell and died."
     }
+   ],
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-ascent-and-tragedy/",
+     "quote": "On October 2, on the way to establish it, Sylwia Dmowska slipped and fell to her death.",
+     "addedFrom": "aaj-pass"
+    }
    ]
   },
   {
@@ -1970,6 +3365,14 @@
     {
      "url": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "Disappeared night of Sept 30-Oct 1"
+    }
+   ],
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-ascent-and-tragedy-3/",
+     "quote": "Well after nightfall, after having gone down to an altitude of 7900 meters, Konishi stopped and bivouacked for a few hours, far above their highest camp at 7650 meters",
+     "addedFrom": "aaj-pass",
+     "note": "The journal agrees with the 7900m bivouac height given by ExplorersWeb."
     }
    ]
   },
@@ -2024,7 +3427,15 @@
     "Mingma Gyalje Sherpa"
    ],
    "sourceUrl": "https://www.8000ers.com/cms/en/component/content/article/369-manaslu-one-year-after.html",
-   "quote": "As has now become known, there were over 2000 summit claims on Manaslu from climbers who were not actually on the summit."
+   "quote": "As has now become known, there were over 2000 summit claims on Manaslu from climbers who were not actually on the summit.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-8000-er-mess/",
+     "quote": "For over a decade, the majority of climbers claiming a summit of Manaslu have not reached this point, either because they did not realize that C2 was not the summit or they were not capable of the further climbing to reach the summit (C4) or unwilling to risk it.",
+     "addedFrom": "aaj-pass",
+     "note": "American Alpine Journal article published 25 November 2020, before the 2021 ascent."
+    }
+   ]
   },
   {
    "date": "2022-09-26",
@@ -2131,6 +3542,98 @@
    "people": [],
    "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
    "quote": "as of December 2026, there have been 3,904 ascents of Manaslu and 90 deaths on the mountain."
+  },
+  {
+   "date": "1971-05-17",
+   "kind": "other",
+   "title": "Route from the west: leader's account read",
+   "text": "The American Alpine Journal 1972 carries the leader's full account of the north-west face and west ridge route, including its grades (UIAA VI in places, generally V, A2 on the crux rock wall).",
+   "people": [
+    "Akira Takahashi",
+    "Kazuharu Kohara",
+    "Motoyoshi Tanaka"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+   "quote": "Kasa-iwa is UIAA VI in difficulty in places, but generally is V, A2.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1982-05",
+   "kind": "accident",
+   "title": "Slab avalanche sweeps Camp V on a direct variation: 2 dead",
+   "text": "A Catalan expedition was trying a more direct line above 23,000 ft on the north-east face. The leader and deputy leader were at Camp V (24,275 ft) after turning back at 24,900 ft on 10 May; they did not answer the radio next morning and a huge slab avalanche was seen to have swept the camp site. Year from the journal volume (1983).",
+   "people": [
+    "Enric Font",
+    "Pere Aymerich"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-tragedy/",
+   "quote": "When the weather cleared on the morning of May 12, those in Camp II could see where a huge slab avalanche had come down the mountain, sweeping the site of Camp V, which had completely disappeared.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1988-05-01",
+   "kind": "first",
+   "title": "East ridge route repeated; first Swiss woman on an 8000m summit",
+   "text": "Three members of a Swiss expedition without high-altitude porters repeated the east ridge route, traversing from Camp II (6800m) to the normal route and bivouacking at 7500m without a tent. The report states that one of them was the first Swiss woman to summit an 8000m peak. Year from the journal volume (1989) and the existing Himalayan Database entry.",
+   "people": [
+    "Ursula Huber",
+    "Beda Fuster",
+    "Richard Ott"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-ridge/",
+   "quote": "On May 1, they started at five A.M. and reached the summit (8163 meters, 26,780 feet) at 1:20 P.M. Ursula Huber is the first Swiss woman to reach the summit of an 8000er!",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1990-04-26",
+   "kind": "other",
+   "title": "\"Hourglass\" direct variation on the upper north-east face",
+   "text": "One member of a two-man Italian party reached the summit by a more direct line left of the normal route from a camp at 7200m; his partner stopped 130m below the top.",
+   "people": [
+    "Fausto De Stefani"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-hourglass-route/",
+   "quote": "From Camp IV we climbed a more direct route on the northeast face to the left of the normal route, which we call the “Hourglass” route.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1996-05-03",
+   "kind": "first",
+   "title": "First Tibetan ascent",
+   "text": "Eight members of a Tibetan team led by Samdruk summited on 3 and 4 May without bottled oxygen, in what the journal calls the first attempt on Manaslu by Tibetans or any other Chinese citizens. Year from the journal volume (1997).",
+   "people": [],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-first-tibetan-ascent/",
+   "quote": "On May 3 and 4 a band of eight strong Tibetans (led by Samdruk) who spend their lives on the high Tibetan Plateau needed no artificial oxygen at all to succeed in the first attempt on Manaslu by Tibetans or any other Chinese citizens.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1997-09-27",
+   "kind": "first",
+   "title": "First American ascent",
+   "text": "A two-man team summited by the normal route with three camps and no radios, oxygen or Sherpas; the journal titles the report \"First American Ascent, and Last 8000er to be Climbed by an American\". Year from the journal volume (1998).",
+   "people": [
+    "Charley Mace",
+    "Alan McPherson Jr."
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-first-american-ascent-and-last-8000er-to-be-climbed-by-an-american/",
+   "quote": "Ours was a small team of only two climbers and one base camp cook. We traveled light and fast, with a minimum of impact. We used no radios, oxygen or Sherpas.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2025-10-22",
+   "kind": "other",
+   "title": "South-south-west face new route: leader's report in the American Alpine Journal",
+   "text": "The leader's report gives the grade (M4, 45-60 degree firn and snow, about 1400m of new ground), the summit time (3:50 p.m.) and confirms alpine style without fixed camps, supplemental oxygen or Sherpa support; descent by the 1972 route.",
+   "people": [
+    "Andrey Vasilyev",
+    "Sergei Kondrashkin",
+    "Kirill Eizeman",
+    "Natalia Belyankina",
+    "Vitaly Shipilov"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+   "quote": "Our climb was completed in alpine style, without fixed camps, supplemental oxygen, or Sherpa support.",
+   "addedFrom": "aaj-pass"
   }
  ],
  "disputes": [
@@ -2156,6 +3659,12 @@
      "claim": "Wikipedia, citing a 2021 American Alpine Journal investigation: most who claimed the summit had not stood on the true peak.",
      "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
      "quote": "most climbers who claimed to have summited Manaslu had not, in fact, stood on the true peak."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-8000-er-mess/",
+     "quote": "It has become apparent that only around half the climbers claiming a summit of Annapurna (8,091 meters) had been to the highest point, and that almost all climbers on Manaslu (8,163 meters) had not continued to the summit.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal (2020, read directly): almost all climbers on Manaslu had not continued to the summit; in recent years 250 to 300 people a year claimed a summit, most having stopped around the point C2."
     }
    ]
   },
@@ -2201,6 +3710,12 @@
      "claim": "Himalayan Database: base camp on the Thulagi side, much the same route as the Austrians in 1972 (route field \"S Face\").",
      "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "BC 1 hour before lake (which was very windy) at bottom of Thulnagi Glacier."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-winter-ascent-and-tragedy-1984/",
+     "quote": "We planned to make a winter ascent of the Messner route from the south.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1984, report by the expedition leader: the 1972 (Messner) route from the south, approached by the Marsyandi and Dona Khola valleys, with advanced base on the Thulagi Glacier."
     }
    ]
   },
@@ -2221,6 +3736,12 @@
      "claim": "Himalayan Database member record: Motoyoshi Tanaka.",
      "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "Motoyoshi"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+     "quote": "Kazuharu Kohara and Motoyoshi Tanaka set out from Camp V at five A.M. on May 17",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1972, report by the expedition leader: Kazuharu Kohara and Motoyoshi Tanaka."
     }
    ]
   },
@@ -2236,6 +3757,12 @@
      "claim": "Himalayan Database: leader field Tsuneo Kuroishi.",
      "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "Tsuneo Kuroishi"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-womens-expedition/",
+     "quote": "The Japanese Women’s Manaslu Expedition was made up of Kyoko Sato, commander, Tsune Kuroishi, leader, Masko Uchida, Michiko Sekida, Mieko Mori, Masako Itakura, Mutsumi Natashima, Teiko Suzuki, Tomako Itoh, Shizu Harata, Naoko Kuribayashi and me, acting leader.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1975, report by a summiter: Kyoko Sato \"commander\", Tsune Kuroishi \"leader\", and the author (Naoko Nakaseko) \"acting leader\"."
     }
    ]
   },
@@ -2286,6 +3813,18 @@
      "claim": "Wikipedia: a variation of the west face route.",
      "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
      "quote": "a variation of the west face route"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+     "quote": "New Route: Manaslu, 8156 meters or 26,760 feet, via the west face, September 5 to October 7, 1981 (Beghin, Muller).",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1982, article by the expedition leader: the west face."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+     "quote": "In 1971 a heavy Japanese expedition of eleven members ascended the Dudh Khola and climbed the northwest ridge, establishing five camps.",
+     "addedFrom": "aaj-pass",
+     "claim": "The same article calls the 1971 Japanese line to its left \"the northwest ridge\"."
     }
    ]
   },
@@ -2301,6 +3840,18 @@
      "claim": "8000ers.com fatalities table lists GALIEV Murat, KHALITOV Zinur and LUNYAKOV Grigory (the Himalayan Database death records give the same three names).",
      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=178",
      "quote": "LUNYAKOV Grigory KAZ 07. 10. 1990 E Face Fall"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-face-tragedy/",
+     "quote": "The next day we four, Valeri Khrishchaty, Andrei Tselishchev, Viktor Dedi and I descended to Base Camp.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1991, report by the expedition leader Kazbek Valiev: Murat Galiev, Zinur Khalitov and Grigori Lunyakov; Valeri Khrishchaty is named among the four survivors."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-roads-we-choose-a-himalayan-season/",
+     "quote": "It was in the memory of the climbers who died, Gregori Lunyakov, Zenur Haletov, and Marat Galeiev, that the 1995 expedition to Manaslu was conceived.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1996, Anatoli Boukreev: the same three, spelled Gregori Lunyakov, Zenur Haletov and Marat Galeiev."
     }
    ]
   },
@@ -2316,6 +3867,18 @@
      "claim": "Himalayan Database: 7992m.",
      "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "East Pinnacle (7992m)"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+     "quote": "the virgin eastern summit (7992 meters)",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1987: 7992 metres."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+     "quote": "the East Summit (a.k.a. the East Pinnacle, 7,992m)",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 2007: 7,992m."
     }
    ]
   },
@@ -2336,6 +3899,18 @@
      "claim": "Himalayan Database: summit at 4 pm; route field gives the descent as \"SW Face direct (down)\".",
      "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "Smt 22/10 by all members at 4 pm"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "In late afternoon, we summited in pairs—Sergei and I at 3:50 p.m., followed by Kirill and Natalia, then Vitaly.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 2026, report by the expedition leader: first pair on top at 3:50 p.m.; descent by the 1972 (Tyrolean) route."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "Late on the 23rd, we started down by the 1972 route",
+     "addedFrom": "aaj-pass",
+     "claim": "Same report, descent line."
     }
    ]
   },
@@ -2376,6 +3951,12 @@
      "claim": "The leader's 1981 report in the Himalayan Database describes the summit climb above Camp 2 as alpine style by the summit party, without naming a third summiter.",
      "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "50% steepness above C2 and there to summit was alpine-style: 3 days from C2 to top and back to C2 without fixed ropes."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslus-unknown-face/",
+     "quote": "On the 6th Bernard and I leave for the top, heavily loaded.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1982, article by the expedition leader: the summit climb is described as made by two (Beghin and Muller) and the summary credits those two; Ang Kami is mentioned at Camp I during the earlier storm."
     }
    ]
   },
@@ -2401,6 +3982,12 @@
      "claim": "A Ministry note in the same Himalayan Database record says she was reported missing on 3 May.",
      "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
      "quote": "3rd May while going to establish C5, member Suzuki is reported missing."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-womens-expedition/",
+     "quote": "That same day Suzuki, who had been climbing up to Camp V, was lost at about six P.M. A search was made for her on May 6 and her ice-axe, rucksack and wind jacket were found between Camps IV and V but there was no sign of her.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1975, report by a summiter: she had been climbing up to Camp V and was lost at about 6 p.m. on the day the summit party came down to Camp III; a search on 6 May found her ice axe, rucksack and wind jacket between Camps IV and V. The report's own dates are not fully consistent (summit on \"the 5th\", descent \"the next day\", search \"on May 6\")."
     }
    ]
   },
@@ -2421,6 +4008,12 @@
      "claim": "8000ers.com fatalities table: 26 April 1972, disappearance on the plateau.",
      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=178",
      "quote": "26. 04. 1972 S Face Disappearance on Plateau"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face/",
+     "quote": "During the night Schlick headed out, never to be seen again.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1973: after digging a snow cave with his companion during the search, he \"headed out\" in the night and was not seen again."
     }
    ]
   },
@@ -2441,6 +4034,12 @@
      "claim": "8000ers.com fatalities table: cold, exhaustion.",
      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=178",
      "quote": "18. 12. 1982 NE Face Cold, Exhaustion"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-tragedy-2/",
+     "quote": "Sakuma slipped during the descent.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1983: he slipped during the descent and fell some 650 feet from 24,600 feet, after the party had turned back at 25,100 feet."
     }
    ]
   },
@@ -2458,13 +4057,297 @@
      "quote": "Dawa Chhiri Sherpa got caught in an slab avalanche 2 Oct at approx. 6000m descending from C2 to C1."
     }
    ]
+  },
+  {
+   "what": "Date of the first ascent by women (1974): 4 May or 5 May",
+   "versions": [
+    {
+     "claim": "Wikipedia (existing entry): 4 May 1974.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Manaslu",
+     "quote": "The first Japanese women's expedition led by Kyoko Sato was successful on May 4, 1974, when three climbers and one Sherpa reached the summit after a failed attempt from the east ridge."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-womens-expedition/",
+     "quote": "On the 5th they attacked the summit and succeeded at 5:30 P.M.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1975, report by a summiter: Camp V established on 3 May, summit \"on the 5th\" at 5:30 p.m."
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Date of the 1975 Spanish summit: 26 April or 27 April",
+   "versions": [
+    {
+     "claim": "Himalayan Database (existing entry): summit on 26 April.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "26th beautiful day and they started at 6 am for top."
+    },
+    {
+     "claim": "8000ers.com route table (existing entry): 26.04.1975.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=213",
+     "quote": "26. 04. 1975 NE Face"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-3/",
+     "quote": "reached the summit of Manaslu (26,760 feet) on April 27. They had made the sixth ascent of the mountain and the third from the east.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1976: summit on April 27; also calls it the sixth ascent of the mountain and the third from the east."
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Leader of the 2001 Ukrainian south-east face expedition",
+   "versions": [
+    {
+     "claim": "Himalayan Database (existing entry): leader field Mstislav Gorbenko.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Mstislav Gorbenko"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-southeast-face-to-east-ridge-first-ascent/",
+     "quote": "The expedition, led by Valentyn Symonenko, comprised 15 members, 10 of which were the most skilful climbers in the Ukraine.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 2002, report signed by Mstyslav Gorbenko: the expedition was led by Valentyn Symonenko."
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Which ascent was the first solo ascent",
+   "versions": [
+    {
+     "claim": "Himalayan Database (existing entry): the 2000 climb is labelled the first solo ascent.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "1st solo ascent"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-western-nepal-janak-himal-manaslu-northeast-face-first-solo-ascent/",
+     "quote": "Manaslu, Northeast Face, First Solo Ascent.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 2001: the climber's own report of the 2000 climb is titled \"First Solo Ascent\"; he used the standard route with camps to 6500m and a cache at 7000m before his own line."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-solo/",
+     "quote": "On October 19 I left Base Camp all alone and got to Camp I at 21,000 feet at 3:30 P.M., taking all my stamina to get there up icefalls and over crevasses.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1984: a Korean climber's own report of his October 1983 normal-route ascent is titled \"Manaslu Solo\"; he says he left base camp all alone."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face-2/",
+     "quote": "To their amazement, they met there the Korean Huh Yong-Ho, who had climbed solo the normal route from the north.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1984, German south-face report: on the summit they met the same climber, \"who had climbed solo the normal route from the north\"."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-ascents-tragedy-and-attempts/",
+     "quote": "Austrian Josef Inhöger, leader of eight Austrians and two Germans, succeeded in getting to the summit solo on October 15 via the northeast face.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1994: an Austrian leader is reported as reaching the summit solo on 15 October (1993) by the north-east face."
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Route of the winter 1990-91 solo attempt that reached 7950m",
+   "versions": [
+    {
+     "claim": "Hawley seasonal story (existing entry): on the south face.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "forced a Frenchman to retreat from the greatest height reached by any of the season's soloists, estimated at a bit more than 7950 meters, on the seldom attempted south face of Manaslu."
+    },
+    {
+     "claim": "Himalayan Database: route field gives the south face - west ridge (1972 route), with base camp beside the Thulagi Glacier.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "S Face-W Ridge (Austrian 1972 rte)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-solo-winter-attempt-1991/",
+     "quote": "Frenchman Eric Monier attempted to climb the normal route on Manaslu in winter.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1991 (note signed Elizabeth Hawley): the normal route."
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Ascent numbering of the 1971, 1972 and 1973 climbs",
+   "versions": [
+    {
+     "claim": "Himalayan Database: the 1971 ascent is numbered 3rd (the two 1956 summit parties are counted as 1st and 2nd).",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "3rd",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+     "quote": "NEW ROUTE: Manaslu, 26,760 feet, from the west, second ascent, May 17, 1971 (Kohara, M. Tanaka).",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1972: the 1971 climb is the \"second ascent\"."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-face/",
+     "quote": "made the third ascent of 26,760-foot Manaslu by a third new route",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1973: the 1972 Tyrolean climb is the \"third ascent ... by a third new route\"."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-east-face-2/",
+     "quote": "The fourth ascent of Manaslu by a fourth route, the east face, was successfully completed by a German expedition led by Dr. Gerhard Schmatz.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1974: the 1973 German climb by the 1956 line is \"the fourth ascent of Manaslu by a fourth route, the east face\"."
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Name of the second climber on the 1990 \"Hourglass\" variation",
+   "versions": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-hourglass-route/",
+     "quote": "On April 26, I got to the summit at 11:10 A.M., but Visentin had to quit 130 meters below the top.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 1991, report by the summiter: Luigi Visentin, who stopped 130m below the top."
+    },
+    {
+     "claim": "Himalayan Database expedition memo: De Leo, who \"had problem at last 150m\".",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "26th start at 5 am, 11:10 De Stefani on top while De Leo had problem at last 150m.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Where the 2000 solo line rejoins the normal route",
+   "versions": [
+    {
+     "claim": "Hawley seasonal story (existing entry): on the final summit ridge at nearly 8000 metres.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+     "quote": "He encountered steep ice climbing much of the way until he joined the normal route on the final summit ridge at nearly 8000 meters. He summited on 5 May."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-western-nepal-janak-himal-manaslu-northeast-face-first-solo-ascent/",
+     "quote": "I noticed old tracks, telling me that I had rejoined the standard route.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 2001, the climber's own report: on the summit plateau at about 7800 metres, where he found old tracks."
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "2025 south-west face route: distance from the Tyrolean route",
+   "versions": [
+    {
+     "claim": "ExplorersWeb (existing entry): about 1,000m to the right of the Tyrolean route.",
+     "sourceUrl": "https://explorersweb.com/manaslu-southwest-face/",
+     "quote": "The line they finally chose runs about 1,000m to the right of the Tyrolean route that Reinhold Messner opened in 1972."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-south-southwest-face-new-route/",
+     "quote": "We chose a logical route on the left side of the steepest part of the face, more than 500 meters right of the Tyrolean route.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 2026, report by the expedition leader: more than 500 metres right of the Tyrolean route."
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Bivouac heights on the 2006 Kazakh route",
+   "versions": [
+    {
+     "claim": "Himalayan Database (existing entry): 6000m, 6500m, 7200m and 7500m.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "So instead made new route on NE Face well to east of classical route in 4 bivouacs: 1st biv at 6000m on 4 May, 5 May 2nd biv 6500m, 3rd biv at 7200m on 6 May, 4th biv at 7500m on 7 May and top on 8 May"
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
+     "quote": "Above their third bivouac at 7,100m, the conditions improved as they slanted right and reached the lower rocks of the Pinnacle, which they climbed (grade 5 cracks) to a bivouac at 7,450m.",
+     "addedFrom": "aaj-pass",
+     "claim": "American Alpine Journal 2007: 5900m, 6500m, 7100m and 7450m."
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Height of the fourth bivouac on the November 1986 north-east face climb",
+   "versions": [
+    {
+     "claim": "Himalayan Database (existing entry): 7700m.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "Biv4(08/11,7700m)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "American Alpine Journal 1987: 7600m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+     "quote": "The three men bivouacked at 5500, 6300, 7300, 7600 and 8000 meters.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Number of camps on the 2001 south-east face climb",
+   "versions": [
+    {
+     "claim": "Himalayan Database: seven, the seventh on the summit plateau.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "C7 at summit plateau",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "American Alpine Journal 2002: six above advanced base, the sixth at about 7500m near the top of the ridge.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-southeast-face-to-east-ridge-first-ascent/",
+     "quote": "Finally, Camp 6 was placed at ca 7500m near the top of the ridge and a little distance below the Pinnacle or East Summit of Manaslu.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "High point of the December 1983 winter attempt on the north-east side",
+   "versions": [
+    {
+     "claim": "Himalayan Database: 6860m on 22 December.",
+     "sourceUrl": "https://www.himalayandatabase.com/downloads/Himalayan%20Database.zip",
+     "quote": "6860",
+     "note": "value of the high-point field in the expedition record",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "American Alpine Journal 1984: 23,300 ft.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-attempt-in-winter/",
+     "quote": "At 23,300 feet we too realized that placing a final camp would have to wait for a calmer day.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "High point of the 1980 Polish attempt on the south ridge",
+   "versions": [
+    {
+     "claim": "American Alpine Journal 1981, note on the expedition: 6550m (the existing entry agrees).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-south-ridge-attempt/",
+     "quote": "On April 29 they reached their highest point at 6550 meters (21,490 feet).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "American Alpine Journal 1985, 1984 first-ascent report: 6300m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-from-the-south/",
+     "quote": "followed the route of the Polish expedition of 1980, which reached 6300 meters",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
   }
  ],
  "notFound": [
-  "American Alpine Journal reports (publications.americanalpineclub.org): the host was refused by the network proxy, so no AAJ article could be read. AAJ article ids seen in Wikipedia citations but not read: 12198424902 (Manaslu winter ascent and tragedy, 1984), 12198724701 (Manaslu Northeast Face, 1987), 12198323702 (Manaslu tragedy, winter 1982).",
   "www.alanarnette.com: host refused by the network proxy; not read.",
-  "Technical grades for any Manaslu route: none given in any source read; all grade fields are null.",
-  "A description of the 1971 Japanese north-west face/west ridge line (the Himalayan Database record has camp heights only, no route memo).",
+  "Technical grades for the normal route, the 2000 (Lafaille) and 2002 (Norwegian) variations, the 1984 south ridge - south-east face route, the 1986 Polish route, the 1990 Hourglass variation and the 1991 traverse: none given in the American Alpine Journal reports read or in any other source read; their grade fields stay null.",
   "An 8000ers.com route table later than the 2008 draft (statistics to 31.12.2007); the columns in that PDF have no headings, so the per-route figures are quoted as shown without interpretation. The 2025 south-west face route is therefore not in it.",
   "A named first snowboard descent, and a confirmed first complete ski descent from the exact summit to base camp.",
   "First woman to summit without bottled oxygen as a sourced statement: the Himalayan Database member flags make Ursula Huber (Switzerland, 1988-05-01, east ridge route) the earliest woman recorded without oxygen, but no source read says so in words.",
@@ -2474,8 +4357,12 @@
   "Names of the people killed in 2023 or later are not recorded here by design (numbers only).",
   "Wikipedia raw wikitext for some related biographies (Pierre Béghin, Andrzej Bargiel, Anatoli Boukreev, Carlos Carsolio, Simone Moro and others) could not be fetched (HTTP 429) and was not retried further.",
   "The Himalayan Database flags four later expeditions' summits as disputed (spring 2010, spring 2012, autumn 2012, autumn 2017); these are not itemised here and no second source was read for them. They are covered only by the general true-summit dispute.",
-  "A second source for 'first solo ascent' (the Himalayan Database's label for the 2000 climb) and for Hawley's statement that the 1986 ascent was the first of any 8000er in November.",
-  "Climbed routes missing from this list after comparing it with every route label in the Himalayan Database (833 Manaslu expeditions), the nine routes of the 8000ers.com route table and the Wikipedia Manaslu article: none found."
+  "American Alpine Journal pass: no journal report was found for the 2002 Norwegian north plateau variation, so its description, grade and first-ascent details still rest on the Himalayan Database alone.",
+  "American Alpine Journal pass: the journal search for \"manaslu\" (222 results, all listed) returned only two items after 2010 that concern Manaslu itself: the 2025 south-south-west face report and the 2020 article on summit claims. No journal report was found for other post-2010 climbs on non-standard routes (for example the 2016 east ridge repeat or the 2022 north-west pillar attempt); those entries keep their earlier sources.",
+  "American Alpine Journal pass: the journal does not describe the \"Korean route\" joined at 7100m by the 1988 Catalan party, or the features of the 1990 \"Hourglass\" variation.",
+  "American Alpine Journal pass: the journal gives no statement on the first woman to summit without bottled oxygen, and names no first complete ski descent or first snowboard descent; its 2003 survey says Manaslu still awaited a significant ski descent of its faces.",
+  "American Alpine Journal pass: most short journal notes give day and month only; where a year is shown for them here it comes from the journal volume (the volume published in year N reports climbs of year N-1 and occasionally early year N) or from the existing Himalayan Database entry, and is marked as such.",
+  "American Alpine Journal pass: www.alanarnette.com was not read in this pass (the pass was limited to the journal)."
  ],
  "sourcesUsed": [
   {
@@ -2497,6 +4384,11 @@
   {
    "name": "ExplorersWeb articles 2021-2026",
    "url": "https://explorersweb.com/?s=manaslu"
+  },
+  {
+   "name": "American Alpine Journal, read at americanalpineclub.org/publications/aaj/ (search listing of 222 results for \"manaslu\"; 107 article pages fetched and cached, 72 quoted)",
+   "url": "https://americanalpineclub.org/search?s=manaslu&content_types%5B%5D=aaj",
+   "addedFrom": "aaj-pass"
   }
  ],
  "generated": "2026-12-30",
@@ -2520,5 +4412,53 @@
    "October 2022 avalanche death: date changed from 2022-10-01 to 2022-10 because sources give 1 October (Wikipedia) and 2 October (Himalayan Database); both versions added to disputes.",
    "Added five disputes the author had not recorded: the 1981 third-summiter claim (Ang Kami Sherpa, flagged 'claimed' in the Himalayan Database), the date of the 1974 death, what happened to Andi Schlick in 1972, the cause of the 1982 winter death, and the date of the October 2022 avalanche death."
   ]
+ },
+ "notFoundAnswered": [
+  {
+   "item": "American Alpine Journal reports (publications.americanalpineclub.org): the host was refused by the network proxy, so no AAJ article could be read. AAJ article ids seen in Wikipedia citations but not read: 12198424902 (Manaslu winter ascent and tragedy, 1984), 12198724701 (Manaslu Northeast Face, 1987), 12198323702 (Manaslu tragedy, winter 1982).",
+   "status": "answered",
+   "answer": "The journal is now readable at americanalpineclub.org/publications/aaj/. 107 pages were fetched and cached, including the three reports named here: the 1984 winter ascent and tragedy, the 1987 north-east face report and the winter 1982 tragedy note.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-winter-ascent-and-tragedy-1984/",
+   "quote": "Manaslu, Winter Ascent and Tragedy, 1984.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "Technical grades for any Manaslu route: none given in any source read; all grade fields are null.",
+   "status": "partly answered",
+   "answer": "Grades as given by the journal were found for five routes: 1971 north-west face - west ridge (UIAA VI in places, generally V, A2 on the crux), 1972 Tyrolean route (rock buttress VI; UIAA V, A2 for the rock face in the 1983-84 winter report), 2001 south-east face (Russian 6B), 2006 Kazakh route (70-75 degree ice and mixed, 6a rock) and 2025 south-south-west face (M4, 45-60 degree firn and snow). Slope angles only, without a grade, were found for the 1981 west face and the 1985 east ridge route. No grade was found for the normal route, the 2000 and 2002 variations, the 1984 south ridge route, the 1986 Polish route, the 1990 Hourglass variation or the 1991 traverse.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-southeast-face-to-east-ridge-first-ascent/",
+   "quote": "The ascent was made without oxygen and the route as a whole graded Russian 6B.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "A description of the 1971 Japanese north-west face/west ridge line (the Himalayan Database record has camp heights only, no route memo).",
+   "status": "answered",
+   "answer": "The leader's article \"Manaslu from the West\" (American Alpine Journal 1972) describes the whole line; see the route's descriptionAdditions.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/manaslu-from-the-west/",
+   "quote": "We decided our route should be on the northwest face in the middle of which a great traversing terrace ran to the middle step of the west ridge.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "A second source for 'first solo ascent' (the Himalayan Database's label for the 2000 climb) and for Hawley's statement that the 1986 ascent was the first of any 8000er in November.",
+   "status": "answered, with a new dispute on the solo claim",
+   "answer": "November: two journal sources state that the 1986 ascent was the first of an 8000m peak in November. First solo: the climber's own journal report is titled \"First Solo Ascent\", but the journal also reports a 1983 normal-route ascent under the title \"Manaslu Solo\" and a 1993 summit \"solo\"; see disputes.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-northeast-face-2/",
+   "quote": "This is the first 8000er to be climbed in November.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "Climbed routes missing from this list after comparing it with every route label in the Himalayan Database (833 Manaslu expeditions), the nine routes of the 8000ers.com route table and the Wikipedia Manaslu article: none found.",
+   "status": "superseded",
+   "answer": "The journal names one climbed variation that the earlier comparison did not list: the 1990 \"Hourglass\" direct variation on the upper north-east face, which the Himalayan Database files under the plain route label \"NE Face\" with a memo reading \"direct route, not normal route\". It has been added to routes. The journal also mentions a \"Korean route\" joined at 7100m in 1988 without describing it.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-hourglass-route/",
+   "quote": "From Camp IV we climbed a more direct route on the northeast face to the left of the normal route, which we call the “Hourglass” route.",
+   "addedFrom": "aaj-pass"
+  }
+ ],
+ "aajPass": {
+  "date": "2026-12-30",
+  "addedFrom": "aaj-pass",
+  "method": "Search of the American Alpine Club site for \"manaslu\" restricted to the journal (the working query parameter is s, not q); every result page listed; article pages fetched one at a time and cached; every added quote matched by script against the cached page text (whitespace normalised).",
+  "pagesCachedAt": "/tmp/claude-0/s/254526353871/scratchpad/history-aaj/manaslu/pages/"
  }
 }

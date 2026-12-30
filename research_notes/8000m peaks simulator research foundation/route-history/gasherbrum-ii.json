@@ -26,6 +26,11 @@
    "leaderSource": {
     "url": "https://explorersweb.com/how-the-pakistans-giant-peaks-got-their-k-names/",
     "quote": "In 1956, an Austrian team led by Fritz Moravec claimed its first ascent on July 7."
+   },
+   "alsoSupportedBy": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-second-ascent-of-the-mustagh-tower-eastern-arete/",
+    "quote": "On July 7, 1956 a strong Austrian party reached the top of Gasherbrum II, 26,360 feet, the world’s thirteenth highest peak and the third 8000er to be ascended by a citizen of that country.",
+    "addedFrom": "aaj-pass"
    }
   },
   "firstWinterAscent": {
@@ -54,7 +59,19 @@
     "url": "https://en.wikipedia.org/wiki/Gasherbrum",
     "quote": "2011 by Simone Moro (Italy), Denis Urubko (Kazakhstan), Cory Richards (United States)"
    },
-   "note": "Sources differ on when the avalanche struck: Wikipedia's sentence (quoted) places it before the summit, ExplorersWeb places it on the descent. See disputes. Route not stated on the fetched pages."
+   "note": "Sources differ on when the avalanche struck: Wikipedia's sentence (quoted) places it before the summit, ExplorersWeb places it on the descent. See disputes. Route not stated on the fetched pages. AAJ pass: the AAJ 2011 report gives the route (Normal Route, southwest ridge), a three-day push with a top camp at 6,900 m, and places the avalanche on 4 February below Gasherbrum V during the walk back to base camp.",
+   "alsoSupportedBy": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-gasherbrum-ii-8035m-first-winter-ascent/",
+    "quote": "On February 2, 2011, Simone Moro (Italian) Cory Richards (American), and Denis Urubko (Kazakh) reached the summit of Gasherbrum II via the Normal Route up the southwest ridge.",
+    "addedFrom": "aaj-pass"
+   },
+   "route": "sw-ridge-east-ridge-normal",
+   "routeAddedFrom": "aaj-pass",
+   "alsoSupportedBy2": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-gasherbrum-ii-8035m-first-winter-ascent/",
+    "quote": "The following day, crossing below Gasherbrum V on the way to base camp, they were hit by an avalanche and swept ca 150m.",
+    "addedFrom": "aaj-pass"
+   }
   },
   "firstWithoutSupplementaryOxygen": null,
   "firstSolo": null,
@@ -76,7 +93,14 @@
    "style": null,
    "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
    "quote": "On August 12, 1975 Anna Okopińska and Haliną Krüger-Syrokomską became the first women to reach the summit of the mountain, they were members of another Polish expedition which was led by Wanda Rutkiewicz.",
-   "note": "Route of this ascent is not stated on the fetched pages. Name spelling in the source sentence is the Polish inflected form 'Haliną Krüger-Syrokomską'."
+   "note": "Route of this ascent is not stated on the fetched pages. Name spelling in the source sentence is the Polish inflected form 'Haliną Krüger-Syrokomską'. AAJ pass: AAJ 1976 and 1977 both give the route (the Austrian route, east ridge) and the date 12 August 1975.",
+   "alsoSupportedBy": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+    "quote": "The following day Halina Krüger Syrokomska and Anna Okopinska made the first female ascent of Gasherbrum II, repeating the Austrian route.",
+    "addedFrom": "aaj-pass"
+   },
+   "route": "sw-ridge-east-ridge-normal",
+   "routeAddedFrom": "aaj-pass"
   },
   "firstSkiOrSnowboardDescent": null,
   "otherFirsts": [
@@ -98,7 +122,13 @@
     "leader": null,
     "style": "alpine style",
     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
-    "quote": "Swiss Mountaineers Romolo Nottaris and Tiziano Zünd were the first to reach the summit in alpine style on August 3, 1981."
+    "quote": "Swiss Mountaineers Romolo Nottaris and Tiziano Zünd were the first to reach the summit in alpine style on August 3, 1981.",
+    "aajNote": {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-6/",
+     "quote": "We set out on July 28 and after six days and five bivouacs, on August 3 at eleven A.M. we got to the summit (8035 meters, 26,360 feet).",
+     "addedFrom": "aaj-pass",
+     "text": "Nottaris's own AAJ 1982 report confirms the date and the two-man push but makes no 'first alpine-style' claim; earlier AAJ reports use 'alpine-style' for a 1978-season ascent. See disputes."
+    }
    },
    {
     "what": "First traverse of two 8000 m peaks (Gasherbrum II and Gasherbrum I) without returning to base camp",
@@ -127,6 +157,12 @@
     "styleSource": {
      "url": "https://en.wikipedia.org/wiki/Gasherbrum_II",
      "quote": "In July 1984, Reinhold Messner and Hans Kammerlander reached both Gasherbrum II and Gasherbrum I without returning to base camp, in alpine style."
+    },
+    "aajDates": {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ski-descent/",
+     "quote": "From June 23 to 30 Reinhold Messner and Hans Kammerlander traversed Gasherbrum II and Hidden Peak (Gasherbrum I).",
+     "addedFrom": "aaj-pass",
+     "text": "AAJ 1985 dates the traverse 23 to 30 June 1984 (Gasherbrum II summit 25 June, Hidden Peak 28 June), not July; see disputes. The year-only date above is left as it was."
     }
    },
    {
@@ -139,7 +175,13 @@
     "style": "ski; the source does not say clearly who skied from the summit (it names two members who skied the southwest ridge from 7,500 m to Base Camp)",
     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
     "quote": "In August 1984, a French expedition led by Daniel Croisot, reached the summit and achieved the integral first descent by ski of Gasherbrum II",
-    "disputed": true
+    "disputed": true,
+    "aajDetail": {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-attempt-2/",
+     "quote": "On the 6th Bournat and Pasquier reached the summit at ten A.M. while Dock went to 7700 meters. The pair skied back to 7500 meters. On August 7 they skied down to Camp I and reached Base Camp the next day. The whole descent was done on skis, including a 10-meter rappel down a sérac.",
+     "addedFrom": "aaj-pass",
+     "text": "The expedition leader's AAJ 1985 report names who skied from the summit: Patrice Bournat and Wim Pasquier, 6-7 August 1984, by the normal route. Still listed as disputed because other sources credit 2006."
+    }
    },
    {
     "what": "First paragliding descent from the summit of any 8000 m peak",
@@ -155,7 +197,13 @@
     "leader": "Claude Jaccoux",
     "style": "climbed the standard route; flew from the summit to Camp 1 (6,000 m) in 5 minutes 45 seconds",
     "sourceUrl": "https://explorersweb.com/40th-anniversary-first-paragliding-descent-from-an-8000m-summit/",
-    "quote": "On July 11, 1985, Pierre Gevaux made the first paragliding descent from the summit of an 8,000m peak, soaring down from 8,034m Gasherbrum II."
+    "quote": "On July 11, 1985, Pierre Gevaux made the first paragliding descent from the summit of an 8,000m peak, soaring down from 8,034m Gasherbrum II.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-8/",
+     "quote": "Gévaux descended in five minutes by parachute to Camp I at 6000 meters.",
+     "addedFrom": "aaj-pass",
+     "note": "The AAJ 1986 notes call the craft a parachute; they confirm Claude Jaccoux's expedition and the date 11 July."
+    }
    },
    {
     "what": "Hang-glider launch from the summit (altitude record for a hang glider at the time)",
@@ -175,6 +223,11 @@
     "nationalitySource": {
      "url": "https://en.wikipedia.org/wiki/Jean-Marc_Boivin",
      "quote": "was a French mountaineer, extreme skier, hang glider and paraglider pilot"
+    },
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-parachuting-and-hang-gliding/",
+     "quote": "On July 14, Jean-Marc Boivin made the first descent of an 8000er by hang-glider.",
+     "addedFrom": "aaj-pass"
     }
    },
    {
@@ -297,17 +350,111 @@
     "style": "broke trail and fixed ropes between Camp 3 and the summit",
     "sourceUrl": "https://explorersweb.com/gasherbrum-ii-summits/",
     "quote": "By reaching the top, Sanu Sherpa has become the first person to summit all the 8,000’ers twice (at least according to the statistics pre-Jurgalski)."
+   },
+   {
+    "what": "First all-female ascent of an 8000 m peak (as stated by the AAJ)",
+    "date": "1975-08-12",
+    "season": "summer",
+    "team": "Polish expedition led by Wanda Rutkiewicz",
+    "people": [
+     {
+      "name": "Halina Krüger-Syrokomska",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Anna Okopinska",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": "Wanda Rutkiewicz",
+    "style": "by the Austrian route",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+    "quote": "Theirs was also the first all-female climb of an 8000er, the Japanese on Makalu and Everest and the Chinese on Everest having been made in the company of men.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-iii-1975/",
+     "quote": "by the east ridge, the first ascent of an 8000-meter peak by women alone, August 12 (Halina Krüger-Syrokomska, Anna Okopinska)",
+     "addedFrom": "aaj-pass"
+    },
+    "addedFrom": "aaj-pass"
+   },
+   {
+    "what": "First north-south crossing of the mountain (as titled by the AAJ)",
+    "date": "2007-07-20/2007-07-21",
+    "season": "summer",
+    "team": "Italian team",
+    "people": [
+     {
+      "name": "Daniele Bernasconi",
+      "nationalityAsGiven": "Italy"
+     },
+     {
+      "name": "Karl Unterkircher",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": null,
+    "style": "alpine style; up the north spur from China, down the Pakistani side",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+    "quote": "Gasherbrum II, north face, first north-south crossing of the mountain, alpine style.",
+    "addedFrom": "aaj-pass"
+   },
+   {
+    "what": "First ski descent of the French Spur (as titled by the AAJ)",
+    "date": "2021-07-11/2021-07-12",
+    "season": "summer",
+    "team": null,
+    "people": [
+     {
+      "name": "Tiphaine Duperier",
+      "nationalityAsGiven": "France"
+     },
+     {
+      "name": "Boris Langenstein",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Aurélia Lanoé",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Guillaume Pierrel",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": null,
+    "style": "climbed the spur with three camps, skied from the summit with one 30 m rappel into the exit couloir, a night at 6,949 m, base camp next day",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+    "quote": "Gasherbrum II, First Ski Descent of French Spur; Gasherbrum I, Ski Attempt",
+    "addedFrom": "aaj-pass"
    }
   ],
   "firstWithoutSupplementaryOxygenNote": {
    "text": "Not sourced, left empty. No fetched page states whether the 1956 first ascent used bottled oxygen. Lead only: 8000ers.com lists seven main 8000ers as first climbed with bottled oxygen (Everest, K2, Kangchenjunga, Lhotse, Makalu, Manaslu, Gasherbrum I) and Gasherbrum II is not in that list; that is an implication, not a statement, so no date or names are given here.",
    "sourceUrl": "https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html",
-   "quote": "Seven of the Main-8000ers were first climbed with bottled oxygen!"
+   "quote": "Seven of the Main-8000ers were first climbed with bottled oxygen!",
+   "aajPass": {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-south-spur/",
+    "quote": "We used neither high- altitude porters nor oxygen.",
+    "addedFrom": "aaj-pass",
+    "text": "Still not sourced for 1956: the AAJ 1957 note on the first ascent does not mention oxygen. Earliest explicit no-oxygen statements found: the 1975 French first ascent of the south spur (quoted) and Brosig's AAJ 1979 report ('No supplementary oxygen was used'). Neither is called a first."
+   }
   },
   "firstSkiOrSnowboardDescentNote": {
    "text": "DISPUTED, left empty: sources credit different descents as the first (1984 French expedition; 2006 German party) and none is resolved here. See disputes and the two 'claimed' entries in otherFirsts.",
    "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
-   "quote": "In August 1984, a French expedition led by Daniel Croisot, reached the summit and achieved the integral first descent by ski of Gasherbrum II"
+   "quote": "In August 1984, a French expedition led by Daniel Croisot, reached the summit and achieved the integral first descent by ski of Gasherbrum II",
+   "aajPass": {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+    "quote": "The first ski descent of Gasherbrum II took place in August 1984, when Patrice Bournat (France) and Wim Pasquier (Switzerland) descended the complete Normal (Austrian) Route on the southwest ridge.",
+    "addedFrom": "aaj-pass",
+    "text": "AAJ 2022 editor's note credits the first ski descent to Bournat and Pasquier, August 1984. The headline field is still left empty because Wikipedia's Stitzinger article credits 2006; the owner may now prefer the 1984 version, which has two AAJ sources."
+   }
+  },
+  "firstSoloNote": {
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-gasherbrum-ii-enchainment/",
+   "quote": "On July 28 he soloed Gasherbrum II (8035 m) by the standard route in the very short time of 11 hours 20 minutes.",
+   "addedFrom": "aaj-pass",
+   "text": "Still empty: no AAJ page read names a first solo. Solo climbs it does report: Brosig alone from 24,300 feet to the summit (AAJ 1979); Boivin 'climbing solo to the summit' from Camp IV on 14 July 1985 (AAJ 1986); Jackie Peche 'from Camp II solo' on 23 June 1988 (AAJ 1989); Lafaille 1996 (quoted)."
   }
  },
  "routes": [
@@ -324,9 +471,9 @@
    "side": "south-west side from the South Gasherbrum Glacier, Pakistan",
    "isNormalRoute": true,
    "matchesProjectRouteId": "gasherbrum-ii-sw-ridge",
-   "description": "From base camp on the Abruzzi Glacier moraine the route crosses the broken South Gasherbrum Glacier icefall to Camp 1 (about 6,000 m, shared with Gasherbrum I), then climbs the curved snow ridge called the Banana Ridge (steep, exposed, icy sections needing ice screws when not fixed) to Camp 2 (about 6,400 m), goes up the face to Camp 3 (about 7,000 m) and along a rocky spur to an optional Camp 4 (about 7,400 m). The normal line then traverses horizontally under the base of the summit pyramid (avalanche-prone, long, partly steep) to a small saddle and turns up exposed ice and snow to a knife-edge summit ridge about 70 m long. The guide quoted by ExplorersWeb calls the glacier below Camp 1 potentially 'as dangerous as Everest's Khumbu Icefall' and notes a more direct line up the pyramid exists but teams keep to the traverse.",
+   "description": "From base camp on the Abruzzi Glacier moraine the route crosses the broken South Gasherbrum Glacier icefall to Camp 1 (about 6,000 m, shared with Gasherbrum I), then climbs the curved snow ridge called the Banana Ridge (steep, exposed, icy sections needing ice screws when not fixed) to Camp 2 (about 6,400 m), goes up the face to Camp 3 (about 7,000 m) and along a rocky spur to an optional Camp 4 (about 7,400 m). The normal line then traverses horizontally under the base of the summit pyramid (avalanche-prone, long, partly steep) to a small saddle and turns up exposed ice and snow to a knife-edge summit ridge about 70 m long. The guide quoted by ExplorersWeb calls the glacier below Camp 1 potentially 'as dangerous as Everest's Khumbu Icefall' and notes a more direct line up the pyramid exists but teams keep to the traverse. American Alpine Journal reports add: the 1956 party placed Camps II and III at 22,000 and 23,300 feet and found the ice slopes above Camp III too steep for porters (AAJ 1957); a 1982 party describes a contorted icefall to 17,725 feet, then at 19,700 feet a 55 to 60 degree snow slope, a more moderate snow ridge to 21,650 feet and three serac barriers at 22,300 feet (AAJ 1983); a 1985 party found the steepest part between Camps I and II (AAJ 1986); teams in the 1990s used camps at about 5,900, 6,400, 6,900 and 7,400 m (AAJ 1997). A 2020 AAJ photo caption sums the line up as the spur facing south, a traverse right under the rocky summit pyramid, and a climb back left to the top.",
    "grade": null,
-   "gradeNote": "Wikipedia infobox gives only 'easiest_route = Snow/ice climb'; no numerical or alpine grade on the fetched pages.",
+   "gradeNote": "Wikipedia infobox gives only 'easiest_route = Snow/ice climb'; no numerical or alpine grade on the fetched pages. AAJ pass: no overall grade is printed in any AAJ report read; steepness figures only (55 to 60 degree snow slope low on the ridge, AAJ 1983; 45 to 50 degree slopes where rope was fixed, AAJ 1981).",
    "firstAscent": {
     "date": "1956-07-07",
     "season": "summer",
@@ -352,10 +499,39 @@
     "leaderSource": {
      "url": "https://explorersweb.com/how-the-pakistans-giant-peaks-got-their-k-names/",
      "quote": "In 1956, an Austrian team led by Fritz Moravec claimed its first ascent on July 7."
+    },
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-second-ascent-of-the-mustagh-tower-eastern-arete/",
+     "quote": "On July 7 the leader, Fritz Moravec, with Josef Larch and Hans Willen- part, left Camp III and started up the ice slopes above, which they felt were too steep for porters.",
+     "addedFrom": "aaj-pass",
+     "note": "AAJ 1957; also confirms Moravec as leader. The page prints the surname hyphenated across a line break ('Willen- part')."
     }
    },
-   "firstWinterAscent": null,
-   "firstWinterAscentNote": "The peak's first (and only sourced) winter ascent was on 2011-02-02 by Moro, Urubko and Richards (see summary.firstWinterAscent); none of the fetched pages states which route they climbed, so it is not attached to this route.",
+   "firstWinterAscent": {
+    "date": "2011-02-02",
+    "season": "winter",
+    "team": null,
+    "people": [
+     {
+      "name": "Simone Moro",
+      "nationalityAsGiven": "Italian"
+     },
+     {
+      "name": "Cory Richards",
+      "nationalityAsGiven": "American"
+     },
+     {
+      "name": "Denis Urubko",
+      "nationalityAsGiven": "Kazakh"
+     }
+    ],
+    "leader": null,
+    "style": "three-day summit push; Camp 1 at 5,900 m, Camp 2 at 6,500 m, top camp at 6,900 m; helicoptered to base camp 22 days earlier",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-gasherbrum-ii-8035m-first-winter-ascent/",
+    "quote": "On February 2, 2011, Simone Moro (Italian) Cory Richards (American), and Denis Urubko (Kazakh) reached the summit of Gasherbrum II via the Normal Route up the southwest ridge.",
+    "addedFrom": "aaj-pass"
+   },
+   "firstWinterAscentNote": "The peak's first (and only sourced) winter ascent was on 2011-02-02 by Moro, Urubko and Richards (see summary.firstWinterAscent); none of the fetched pages states which route they climbed, so it is not attached to this route. AAJ pass: the AAJ 2011 report states the route (Normal Route up the southwest ridge), so the winter ascent is now attached to this route.",
    "otherSeasonFirsts": [],
    "repeats": "By far the most climbed line: 8000ers.com counts 857 of the 872 ascents of the main summit to 31 Dec 2009 on 'SW Ridge - E Ridge'. ExplorersWeb (2021): 'There are several routes and variations up GII, but most expeditions take the SW ridge.'",
    "status": "climbed",
@@ -403,6 +579,119 @@
     {
      "url": "https://en.wikipedia.org/wiki/Gasherbrum_II",
      "quote": "easiest_route = Snow/ice climb"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-second-ascent-of-the-mustagh-tower-eastern-arete/",
+     "quote": "On July 7, 1956 a strong Austrian party reached the top of Gasherbrum II, 26,360 feet",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-gasherbrum-ii-8035m-first-winter-ascent/",
+     "quote": "reached the summit of Gasherbrum II via the Normal Route up the southwest ridge",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAddedFrom": "aaj-pass",
+   "descriptionSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-second-ascent-of-the-mustagh-tower-eastern-arete/",
+     "quote": "Camps II and III were carried to 22,000 and 23,300 feet, respectively.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-second-ascent-of-the-mustagh-tower-eastern-arete/",
+     "quote": "started up the ice slopes above, which they felt were too steep for porters",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-husband-and-wife-ascent/",
+     "quote": "At 19,700 feet one starts up a 55° to 60° snow slope and then follows a more moderate snow ridge to 21,650 feet. At 22,300 feet there are three sérac barriers.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-9/",
+     "quote": "The steepest part of the route was between Camps I and II.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-attempt-6/",
+     "quote": "camps at the traditional heights of 5900 meters (Camp I), 6400 meters (Camp II), 6900 meters (Camp III), and 7400 meters (Camp IV)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-complete-southwest-face/",
+     "quote": "The normal route up the peak follows the spur coming directly toward the camera, traverses right under the rocky summit pyramid, and climbs back left to the top.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeNoteSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-3/",
+     "quote": "We fixed rope on the 45° to 50° slopes of the ridge to reach Camp III at 21,325 feet.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "repeatsAaj": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+     "quote": "The next ascent of Gasherbrum II was made on August 9 also by men, Janas, Lapinski and Wozniak. They ascended the Austrian first-ascent route, the east ridge.",
+     "addedFrom": "aaj-pass",
+     "text": "1975-08-09: Marek Janas, Andrzej Lapinski and Wozniak (Polish expedition) by the Austrian first-ascent route; on 12 August the two women of the same expedition repeated it."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-gasherbrum-ii-chilean-expedition/",
+     "quote": "Lucero and I pressed on and reached the summit (26,362 feet), exhausted, at six P.M.",
+     "addedFrom": "aaj-pass",
+     "text": "1979-06-09: Chilean expedition (leader Gastón Oyarzún) by 'the spur climbed by the Austrians in the first ascent in 1956'; Claudio Lucero and Oyarzún reached the top at 6 pm."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview/",
+     "quote": "Eighteen out of 21 expeditions attempting Gasherbrum II in the year of its golden jubilee were successful, with 126 climbers reaching the summit.",
+     "addedFrom": "aaj-pass",
+     "text": "Season totals in AAJ Pakistan overviews: 2006, 126 summiters from 18 of 21 expeditions; 2007, one of 14 expeditions; 2008, 38 climbers from 11 teams; 2009, 11 of 98 climbers from four of nine expeditions.",
+     "moreSources": [
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview-2/",
+       "quote": "it was an unsuccessful year on Gasherbrum II, as only one out of 14 expeditions reached the summit",
+       "addedFrom": "aaj-pass"
+      },
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview-3/",
+       "quote": "On Gasherbrum II, 38 climbers from 11 teams reached the top, for a success rate of about 25 percent.",
+       "addedFrom": "aaj-pass"
+      },
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview-4/",
+       "quote": "Four out of nine expeditions launched on Gasherbrum II were successful, putting 11 out of 98 climbers on the summit.",
+       "addedFrom": "aaj-pass"
+      }
+     ]
+    }
+   ],
+   "notableAaj": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-husband-and-wife-ascent/",
+     "quote": "We had hoped to make a new variant by following straight up the whole southeast ridge from 23,950 feet, rather than by traversing right, but there was too much snow on mediocre rocks.",
+     "addedFrom": "aaj-pass",
+     "text": "1982: Maurice and Liliane Barrard and Alain Bontemps summited on 12 June by the Austrian route; the Barrards then made two more attempts on a direct finish straight up from 23,950 feet instead of the traverse, reaching 24,600 feet."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ski-descent/",
+     "quote": "They ascended Gasherbrum II by the normal route with bivouacs at 6500 and 7450 meters, reaching the summit on June 25.",
+     "addedFrom": "aaj-pass",
+     "text": "1984-06-25: Messner and Kammerlander climbed the normal route at the start of their Gasherbrum II - Hidden Peak traverse, then went down the south side of the east ridge to the Gasherbrum La."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-broad-peak-gasherbrum-ii-and-southeast-face-of-k2/",
+     "quote": "They made the round-trip from a different Base Camp in 32 hours. From a bivouac on the plateau, they reached the summit in 14 hours on August 4.",
+     "addedFrom": "aaj-pass",
+     "text": "1986-08-04: Bogdan Biscak, Viktor Groselj, Pavle Kozjek and Andrej Stremfelj (Yugoslav expedition), alpine style, 32-hour round trip (names as printed in AAJ 1987)."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-gasherbrum-ii-enchainment/",
+     "quote": "On July 28 he soloed Gasherbrum II (8035 m) by the standard route in the very short time of 11 hours 20 minutes.",
+     "addedFrom": "aaj-pass",
+     "text": "1996-07-28: Jean-Christophe Lafaille soloed the standard route in 11 h 20 min, then climbed Gasherbrum I on 31 July without returning to Base Camp."
     }
    ]
   },
@@ -412,15 +701,15 @@
    "alsoKnownAs": [
     "S Ridge-E Ridge"
    ],
-   "side": "south side, Pakistan; finish by the East Ridge (from the 8000ers.com route name only)",
+   "side": "south side, Pakistan; finish by the East Ridge (from the 8000ers.com route name only) AAJ pass: the AAJ reports call it the south spur / central spur on the south face, starting from the plateau at the foot of the south face.",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Listed by 8000ers.com as a separate route, 'S Ridge-E Ridge', first climbed on 18 June 1975 by two members of a French expedition. No line description, camps or difficulties are given on any page that could be fetched (the American Alpine Journal report could not be read), so the character of the route is not described here.",
+   "description": "The south spur (AAJ 1976 title 'South Spur'; AAJ 2022: 'the central spur on the south face'). From Camp I on the plateau below the south face the 1975 French expedition fixed about 5,000 feet of rope the length of the spur, from 20,000 to 23,625 feet, with Camp II on the spur at 22,000 feet. From the top of the spur two climbers went on to a bivouac at 25,100 feet near a col on the southeast ridge and reached the summit in three hours the next morning. A 1985 repeat calls it 'both mixed and on ice with a maximum of 60°'. The 2021 party found deep snow and technical ground on the spur, with a plateau at 7,200 m above it; the exit from the top of the spur was a 50 degree couloir of thin snow over ice and a rotten rock ridge, which they call the technical crux of their ski descent. An Italian report (AAJ 1986) calls the same line 'the 1975 French route up the southeast ridge'; 8000ers.com lists it as 'S Ridge-E Ridge'.",
    "grade": null,
    "firstAscent": {
     "date": "1975-06-18",
     "season": "summer",
-    "team": "French expedition (Wikipedia: 'Jean-Pierre Fresafond's French expedition')",
+    "team": "French expedition (Wikipedia: 'Jean-Pierre Fresafond's French expedition'); AAJ 1976: 'The French Lyon Expedition'",
     "people": [
      {
       "name": "Marc Batard",
@@ -432,12 +721,28 @@
      }
     ],
     "leader": "Jean-Pierre Fresafond",
-    "style": null,
+    "style": "no high-altitude porters and no oxygen; two high camps plus a bivouac at 25,100 feet; 5,000 feet of fixed rope on the spur; 19 days from Base Camp to the summit (AAJ 1976)",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
     "quote": "2 18. 06. 1975 S Ridge-E Ridge 3 8034 BATARD Marc F",
     "leaderSource": {
      "url": "https://en.wikipedia.org/wiki/Gasherbrum_II",
      "quote": "In 1975, four expeditions successfully climbed Gasherbrum II, including Jean-Pierre Fresafond's French expedition, a Polish group under Janusz Onyszkiewicz."
+    },
+    "styleSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-south-spur/",
+     "quote": "We had only two high camps. We used neither high- altitude porters nor oxygen.",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-south-spur/",
+     "quote": "Next morning, June 18, at six, we left for the summit, which we reached at nine A.M.",
+     "addedFrom": "aaj-pass",
+     "note": "First-person report by Yannick Seigneur; 'Batard and I'. The same report confirms the leader: 'Jean-Pierre Frésafond, leader'."
+    },
+    "leaderAlsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-south-spur/",
+     "quote": "The French Lyon Expedition was composed of Jean-Pierre Frésafond, leader",
+     "addedFrom": "aaj-pass"
     }
    },
    "firstWinterAscent": null,
@@ -464,6 +769,96 @@
     {
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=189",
      "quote": "2 FRANCE 87 2 85 18.06.1975"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-south-spur/",
+     "quote": "We decided on the unclimbed south spur",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+     "quote": "Our plan was to ascend and then ski the rarely climbed French (central) spur on the south face of Gasherbrum II (8,035m).",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionBeforeAajPass": "Listed by 8000ers.com as a separate route, 'S Ridge-E Ridge', first climbed on 18 June 1975 by two members of a French expedition. No line description, camps or difficulties are given on any page that could be fetched (the American Alpine Journal report could not be read), so the character of the route is not described here.",
+   "descriptionSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-south-spur/",
+     "quote": "We decided on the unclimbed south spur, which involved fixing 5000 feet of rope, starting at 20,000 and ending at 23,625 feet, the length of the spur.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-south-spur/",
+     "quote": "Camp II (22,000 feet) was established on the spur on June 9.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-south-spur/",
+     "quote": "In the evening I reconnoitered to a 25,100-foot col on the southeast ridge. Next morning, June 18, at six, we left for the summit, which we reached at nine A.M.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-ii-and-k2/",
+     "quote": "This was both mixed and on ice with a maximum of 60°.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+     "quote": "the exit from the top of the spur was a 50° couloir of thin snow over ice, and a rotten rock ridge",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+     "quote": "In 1975 a 14-member French expedition climbed the central spur on the south face, with Marc Batard and Yannick Seigneur first to reach the top.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-ii/",
+     "quote": "by the 1975 French route up the southeast ridge",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAddedFrom": "aaj-pass",
+   "gradeNote": "No grade is printed in the AAJ reports read. Steepness as given: 'mixed and on ice with a maximum of 60°' (1985 repeat, AAJ 1986); '50° couloir of thin snow over ice' at the exit of the spur (2021, AAJ 2022).",
+   "repeatsAaj": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-ii/",
+     "quote": "On June 6 Calcagno, Scanabessi and Vidoni completed a two-day ascent of Gasherbrum II by the 1975 French route up the southeast ridge. They descended in one day.",
+     "addedFrom": "aaj-pass",
+     "text": "1985-06-06: Gianni Calcagno, Giambatista Scanabessi and Tulio Vidoni (Quota 8000 expedition led by Agostino Da Polenza), two-day ascent. Date is in the AAJ 1986 volume; the year is taken from the volume, the page prints day and month only."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-ii-and-k2/",
+     "quote": "On June 15 Benoît Chamoux and I arrived at the summit of Gasherbrum II, which we had climbed unroped from a bivouac at 7200 meters by the 1975 French route.",
+     "addedFrom": "aaj-pass",
+     "text": "1985-06-15: Eric Escoffier and Benoît Chamoux, unroped from a bivouac at 7,200 m (AAJ 1986; day and month only on the page)."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+     "quote": "Breaking trail through deep snow, we reached the summit at 11:30 a.m. and spent two hours there before starting our ski descent.",
+     "addedFrom": "aaj-pass",
+     "text": "2021-07-11: Boris Langenstein, Aurélia Lanoé, Guillaume Pierrel and Tiphaine Duperier climbed the 'rarely climbed French (central) spur' with camps at 6,560 m, 6,949 m and 7,321 m and skied it; the AAJ titles this the first ski descent of the French Spur."
+    }
+   ],
+   "notableAaj": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+     "quote": "This was the second ascent of Gasherbrum II.",
+     "addedFrom": "aaj-pass",
+     "text": "AAJ 2022 editor's note states that the 1975 French climb was the second ascent of the mountain."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-south-spur/",
+     "quote": "We could not recover Villaret’s body.",
+     "addedFrom": "aaj-pass",
+     "text": "The death recorded on this route in June 1975 followed a second summit attempt from the high bivouac that was driven back by a storm lasting eight days (AAJ 1976)."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-gasherbrum-ii/",
+     "quote": "We could not therefore attempt the south buttress, which had been our objective.",
+     "addedFrom": "aaj-pass",
+     "text": "A combined expedition led by Hanns Schell (AAJ 1980) had 'the south buttress' as its objective but climbed the peak otherwise because of weather and snow; the page does not say whether this is the same feature as the French spur."
     }
    ]
   },
@@ -476,7 +871,7 @@
    "side": "south-west ridge then north-west face, Pakistan (from the 8000ers.com route name only)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Listed by 8000ers.com as a separate route, 'SW Ridge-NW Face', first climbed on 1 August 1975 by three members of the Polish Gasherbrum expedition. The fetched pages give no description of the line or its difficulties; the expedition's own account is in the American Alpine Journal (1977, 'Gasherbrum II and III, 1975'), which could not be read.",
+   "description": "Above Camp I (19,700 feet) on the South Gasherbrum Glacier the 1975 Polish expedition followed the southwest ridge 'rather to the left of the route taken by Moravec in 1956', placing Camp II at 21,325 feet and Camp III at 24,125 feet and fixing about a mile (5,250 feet) of rope on snow and ice of 40 to 50 degrees with a few places of 60 to 70 degrees. From Camp III the summit party went up to the col between Gasherbrum II and III ('the great boulder-strewn embrasure overlooking China'), judged the west ridge of Gasherbrum II impossible, traversed round onto the northwest face and climbed it unroped in about five hours: almost entirely snow and ice apart from an awkward chimney, steep and exposed, with bands of deep soft snow; the AAJ 1976 note gives 1,650 feet of difficult snow and ice climbing. They roped up to descend the east ridge (the Austrian route).",
    "grade": null,
    "firstAscent": {
     "date": "1975-08-01",
@@ -496,11 +891,32 @@
       "nationalityAsGiven": "POL (8000ers.com code)"
      }
     ],
-    "leader": null,
-    "style": null,
+    "leader": "Wanda Rutkiewicz (expedition leader; Janusz Onyszkiewicz, a member of the summit party, is listed as deputy leader)",
+    "style": "from Camp III (24,125 feet) in a day; northwest face climbed unroped, taking turns to kick steps; descent roped by the east ridge (AAJ 1977)",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
     "quote": "3 01. 08. 1975 SW Ridge-NW Face 3 8034 CICHY Leszek POL",
-    "leaderNote": "Wikipedia names Wanda Rutkiewicz as leader of the (originally women's) expedition and Janusz Onyszkiewicz as head of the men's group; no single leader of this summit party is stated."
+    "leaderNote": "Wikipedia names Wanda Rutkiewicz as leader of the (originally women's) expedition and Janusz Onyszkiewicz as head of the men's group; no single leader of this summit party is stated. AAJ pass: AAJ 1976 states the expedition leader and deputy leader; the leader field is now filled from it.",
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+     "quote": "the Polish Ladies Expedition was organized under the leadership of Mrs. Wanda Rutkiewicz",
+     "addedFrom": "aaj-pass"
+    },
+    "leaderSource2": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+     "quote": "Janusz Onyszkiewiecz, deputy leader",
+     "addedFrom": "aaj-pass"
+    },
+    "leaderAddedFrom": "aaj-pass",
+    "styleSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-iii-1975/",
+     "quote": "The northwest face looked reasonable and at eleven A.M. they started up, unroped and taking turns to kick steps.",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-iii-1975/",
+     "quote": "Ascents: Gasherbrum II, 26,360 feet, by a new route, the northwest face, August 1, 1975 (Leszek Cichy, Janusz Onyszkiewicz, Krzysztof Zdzitowiecki)",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -526,6 +942,74 @@
     {
      "url": "https://en.wikipedia.org/wiki/Alison_Chadwick-Onyszkiewicz",
      "quote": "It was initially designed as a women's only expedition to Gasherbrum III led by Wanda Rutkiewicz, but a simultaneous men's expedition to Gasherbrum II was refused a permit and the two merged."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-iii-1975/",
+     "quote": "The much publicized Ladies’ Expedition to Gasherbrum III had succeeded in putting three men on the summit of Gasherbrum II!",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionBeforeAajPass": "Listed by 8000ers.com as a separate route, 'SW Ridge-NW Face', first climbed on 1 August 1975 by three members of the Polish Gasherbrum expedition. The fetched pages give no description of the line or its difficulties; the expedition's own account is in the American Alpine Journal (1977, 'Gasherbrum II and III, 1975'), which could not be read.",
+   "descriptionSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-iii-1975/",
+     "quote": "The route above Camp I at 19,700 feet on the Gasherbrum South Glacier followed the southwest ridge, rather to the left of the route taken by Moravec in 1956.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+     "quote": "Up to this point the route was on snow and ice of 40° to 50° with a few places of 60° to 70°; it required 5250 feet of fixed rope.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-iii-1975/",
+     "quote": "Disappointed by the obvious impossibility of the west ridge, the three men continued to traverse around Gasherbrum II in the hope that the northwest face might prove feasible.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-iii-1975/",
+     "quote": "Apart from an awkward chimney, the route was almost entirely on snow and ice. It was steep and exposed and offered no escape from the bitter wind.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+     "quote": "There were 1650 feet of difficult snow and ice climbing.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-iii-1975/",
+     "quote": "They roped up to descend the easier east ridge, Moravec and the Austrians’ route.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAddedFrom": "aaj-pass",
+   "gradeNote": "No grade is printed in the AAJ reports read. As given: snow and ice of 40 to 50 degrees with a few places of 60 to 70 degrees up to Camp III; 1,650 feet of 'difficult snow and ice climbing' on the northwest face (AAJ 1976).",
+   "repeatsAaj": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii/",
+     "quote": "We had followed the Polish route in the bottom part and found some of their snow pickets in the middle of the face.",
+     "addedFrom": "aaj-pass",
+     "text": "AAJ 1979: Georg Brosig (with Adi Fischer to 24,300 feet) followed the Polish route in the bottom part, alpine style, then crossed to the Moravec route under the summit cone and reached the top alone; 'No supplementary oxygen was used'. Not a repeat of the northwest face finish."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-16/",
+     "quote": "establishing what was either a new route from Camp III in the center of the northwest side of the summit cone or a repeat of the Onyszkiewicz route",
+     "addedFrom": "aaj-pass",
+     "text": "1990-07-18: Georg Rüdiger Lang may have repeated the Polish finish, or climbed a new line (see the separate 1990 entry)."
+    }
+   ],
+   "notableAaj": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+     "quote": "On August 1 the men, Cichy, Onyszkiewicz and Zdzitowiecki, climbed Gasherbrum II (26,360 feet), the third ascent by a new route, the northwest face.",
+     "addedFrom": "aaj-pass",
+     "text": "AAJ 1976 calls this the third ascent of the mountain."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+     "quote": "The following day Halina Krüger Syrokomska and Anna Okopinska made the first female ascent of Gasherbrum II, repeating the Austrian route.",
+     "addedFrom": "aaj-pass",
+     "text": "The women's ascent of 12 August 1975 was by the Austrian route, not this one; the AAJ adds that it was 'the first all-female climb of an 8000er'."
     }
    ]
   },
@@ -540,7 +1024,7 @@
    "side": "south-east side, Pakistan; over Gasherbrum II East (7,758 m) and along the East Ridge on the Pakistan-China crest",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A new route climbed in alpine style by two Polish climbers: the whole Southeast Ridge (Wikipedia: 'South-East Spur') to the then-unclimbed Gasherbrum II East (7,758 m), then a traverse along the East Ridge to the main summit. 8000ers.com dates the first ascent of Gasherbrum II East to 24 June 1983 and the main summit by this route to 1 July 1983. No pitch-by-pitch description or grade is given on the fetched pages.",
+   "description": "From Base Camp on the Abruzzi Glacier through the Gasherbrum icefall and the southern cwm to the Gasherbrum La (6,500 m), then the whole southeast ridge: past a distinctive snow pyramid at 7,200 m to the then unclimbed subsidiary top P 7772 (Gasherbrum II East), over it and along the connecting ridge to the base of the summit cone at 25,250 feet, where the line joins the original (normal) route; then the short summit ridge, finishing on its western side. The pair reconnoitred the ridge on two acclimatization trips (the second ending with a night on the summit of P 7772) and made the final climb in three days from Base Camp, 29 June to 1 July 1983, reaching the top in a hurricane wind. They descended the original route, unknown to them, in a blizzard in ten hours. No grade or pitch-by-pitch detail for the Gasherbrum II ridge is given. 8000ers.com dates the first ascent of Gasherbrum II East to 24 June 1983.",
    "grade": null,
    "firstAscent": {
     "date": "1983-07-01",
@@ -557,12 +1041,28 @@
      }
     ],
     "leader": null,
-    "style": "new route, alpine style",
+    "style": "new route, alpine style 'though on partly reconnoitered terrain'; three days from Base Camp (29 June to 1 July); descent by the original route (AAJ 1984)",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
     "quote": "4 01. 07. 1983 SE Ridge complete-E Ridge 2 8034 KUKUCZKA Jerzy POL",
     "styleSource": {
      "url": "https://en.wikipedia.org/wiki/Jerzy_Kukuczka",
      "quote": "|1983||Pakistan||Gasherbrum II||South-East Spur||New Route, Alpine style"
+    },
+    "styleAlsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "This assault, though on partly reconnoitered terrain, was alpine-style.",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "New Routes: Gasherbrum II, 8035 meters, 26,360 feet, via Southeast Ridge over P 7772, summit reached on July 1, 1983 (Jerzy Kukuczka, Wojciech Kurtyka).",
+     "addedFrom": "aaj-pass"
+    },
+    "leaderNote": "AAJ pass: the AAJ 1984 article (written by Kurtyka) describes a two-member expedition and names no leader, so the field stays empty.",
+    "leaderNoteSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "left only Jerzy Kukuczka and me for the 1983 expedition",
+     "addedFrom": "aaj-pass"
     }
    },
    "firstWinterAscent": null,
@@ -585,6 +1085,49 @@
     {
      "url": "https://en.wikipedia.org/wiki/Wojciech_Kurtyka",
      "quote": "1983 – Gasherbrum I, Gasherbrum II - two new routes, alpine style, with Jerzy Kukuczka (Polish Alex MacIntyre Memorial Expedition)"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "ORIGINALLY THE ALEX MACINTYRE Memorial Expedition was to have had three members.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionBeforeAajPass": "A new route climbed in alpine style by two Polish climbers: the whole Southeast Ridge (Wikipedia: 'South-East Spur') to the then-unclimbed Gasherbrum II East (7,758 m), then a traverse along the East Ridge to the main summit. 8000ers.com dates the first ascent of Gasherbrum II East to 24 June 1983 and the main summit by this route to 1 July 1983. No pitch-by-pitch description or grade is given on the fetched pages.",
+   "descriptionSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "Our first acclimatization trip took us through the Gasherbrum icefall and the southern cwm to the Gasherbrum La (6500 meters, 21,325 feet) and up the southeast ridge to the distinctive snow pyramid of 7200 meters (23,622 feet)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "continued along the southeast ridge to the prominent unclimbed P 7772 (25,500 feet), clearly visible from Base Camp to the right of Gasher-brum II",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "we traversed over P 7772 and after climbing the connecting ridge, we reached the base of the summit cone of Gasherbrum II at 25,250 feet, the junction point with the original (normal) route",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "The next morning we started down the original route, totally unknown to us.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAddedFrom": "aaj-pass",
+   "notableAaj": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "The night spent on its summit gave us good acclimatization before the final attempt.",
+     "addedFrom": "aaj-pass",
+     "text": "The first ascent of P 7772 (Gasherbrum II East) was made on the second acclimatization trip, with a night on its summit; the AAJ article gives no date for it (8000ers.com: 24 June 1983)."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-16/",
+     "quote": "They had planned to climb a partially new route from the Gasherbrum La but found the conditions so dangerous that they had to switch to the normal Austrian route.",
+     "addedFrom": "aaj-pass",
+     "text": "1990: an international expedition led by Marek Grochowski planned a partially new route from the Gasherbrum La but switched to the normal route."
     }
    ]
   },
@@ -597,12 +1140,12 @@
    "side": "south and south-east side, Pakistan; finish by the East Ridge (from the 8000ers.com route name only)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Listed by 8000ers.com as a separate route, 'S Ridge-SE Face-E Ridge', first climbed on 25 June 1988 by four climbers carrying the code NL (Netherlands). No description of the line or its difficulties is given on any fetched page.",
+   "description": "A 'partially new route on the southeast ridge', climbed alpine style from Camp I at 6,000 m on the glacier plateau at the foot of the south face. The party followed the southeast ridge to the first pinnacles at 6,600 m (first bivouac), then made 'a new variant on the glaciated southeast side east of the southeast ridge' (second bivouac), and continued to the foot of the final pyramid (third bivouac) before the summit. Descent by the normal route. No grade or difficulty is given in the report. 8000ers.com lists the line as 'S Ridge-SE Face-E Ridge'.",
    "grade": null,
    "firstAscent": {
     "date": "1988-06-25",
     "season": "summer",
-    "team": null,
+    "team": "Netherlands Gasherbrum II expedition (AAJ 1990 title: 'Netherlands Gasherbrum II Ascent, 1988')",
     "people": [
      {
       "name": "René de Bos",
@@ -621,10 +1164,29 @@
       "nationalityAsGiven": "NL (8000ers.com code)"
      }
     ],
-    "leader": null,
-    "style": null,
+    "leader": "Ronald Naar (named as leader in the AAJ 1990 report; evacuated two weeks after leaving the Netherlands, before the climb)",
+    "style": "alpine style from Camp I (6,000 m) with three bivouacs; descent by the normal route (AAJ 1990)",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
-    "quote": "5 25. 06. 1988 S Ridge-SE Face-E Ridge 4 8034 DE BOS René NL"
+    "quote": "5 25. 06. 1988 S Ridge-SE Face-E Ridge 4 8034 DE BOS René NL",
+    "teamAddedFrom": "aaj-pass",
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+     "quote": "We lost our leader, Ronald Naar, two weeks after leaving the Netherlands.",
+     "addedFrom": "aaj-pass"
+    },
+    "leaderAddedFrom": "aaj-pass",
+    "styleAddedFrom": "aaj-pass",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+     "quote": "On June 25, 1988, Arjan van Waardenburg, Rene de Bos, Hans van der Meulen and I reached the summit of Gasherbrum II.",
+     "addedFrom": "aaj-pass",
+     "note": "First-person report signed 'Jeroen Jacobse, Koninklijke Nederlandse Alpen Vereniging'. A second AAJ note (1989) has the same four names and date."
+    },
+    "alsoSupportedBy2": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-ii-2/",
+     "quote": "On June 25, Netherlanders Grjan van Waardenburg, Rene de Bos, Hans van der Meulen and Jeroen Jacobse completed the ascent of Gasherbrum II.",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -653,8 +1215,32 @@
     {
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=189",
      "quote": "20 NETHERLANDS 8 8 25.06.1988"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+     "quote": "making a partially new route on the southeast ridge",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "descriptionBeforeAajPass": "Listed by 8000ers.com as a separate route, 'S Ridge-SE Face-E Ridge', first climbed on 25 June 1988 by four climbers carrying the code NL (Netherlands). No description of the line or its difficulties is given on any fetched page.",
+   "descriptionSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+     "quote": "From Camp I at 6000 meters on the glacier plateau at the foot of the south face, we climbed alpine-style, making a partially new route on the southeast ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+     "quote": "Up to 6600 meters, where we had the first pinnacles and our first bivouac, we climbed the southeast ridge. From there we made a new variant on the glaciated southeast side east of the southeast ridge with a second bivouac. We then continued to the foot of the final pyramid and a third bivouac.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+     "quote": "After reaching the summit, we descended the normal route",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAddedFrom": "aaj-pass"
   },
   {
    "id": "sw-ridge-west-ridge-carsolio-1995",
@@ -665,12 +1251,12 @@
    "side": "south-west and west side, Pakistan (from the 8000ers.com route name only)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Listed by 8000ers.com as a separate route, 'SW Ridge-W Ridge', with a single ascensionist on 4 July 1995. No description of the line, style or difficulties is given on the fetched pages; Wikipedia's article on the climber records only the date of his Gasherbrum II ascent.",
+   "description": "Carlos Carsolio left the Normal Route to climb 'the unclimbed west-southwest face to the west ridge' on 4 July 1995 (AAJ 1996, citing High Mountain Sports 157). The AAJ 2019 report on the 2018 climb places it on the southwest face that lies above the traverse toward the Gasherbrum III-II col, and words it as 'the right-hand ridge (southwest spur)' of that face, 'climbed directly to the summit'. No camps, difficulties or grade are given in either note.",
    "grade": null,
    "firstAscent": {
     "date": "1995-07-04",
     "season": "summer",
-    "team": null,
+    "team": "one of 'a group of non-Tibetans attached to the permits of the Samdruk-led expedition' (AAJ 1996)",
     "people": [
      {
       "name": "Carlos Carsolio",
@@ -680,7 +1266,19 @@
     "leader": null,
     "style": "single name listed for the route (8000ers.com); the word 'solo' is not used on the fetched pages",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
-    "quote": "6 04. 07. 1995 SW Ridge-W Ridge 1 8034 CARSOLIO Carlos MEX"
+    "quote": "6 04. 07. 1995 SW Ridge-W Ridge 1 8034 CARSOLIO Carlos MEX",
+    "teamSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-21/",
+     "quote": "A group of non-Tibetans attached to the permits of the Samdruk-led expedition (see above), including Kryzysztof Wielicki from Poland, Ed Viesturs from the U.S., and Carlos Carsolio from Mexico, reached the summit of Gasherbrum I and II.",
+     "addedFrom": "aaj-pass"
+    },
+    "teamAddedFrom": "aaj-pass",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-21/",
+     "quote": "Carsolio deviated from the Normal Route on Gasherbrum II to ascend via the unclimbed west-southwest face to the west ridge on July 4.",
+     "addedFrom": "aaj-pass"
+    },
+    "leaderNote": "AAJ pass: no leader for Carsolio's climb is named in the AAJ notes read; 'Samdruk-led expedition' refers to the permit holder."
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -697,8 +1295,27 @@
     {
      "url": "https://en.wikipedia.org/wiki/Carlos_Carsolio",
      "quote": "He conquered Annapurna on 25 April, Dhaulagiri on 15 May, Gasherbrum II on 4 July and Gasherbrum I on 15 July."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "Carlos Carsolio (Mexico)",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "descriptionBeforeAajPass": "Listed by 8000ers.com as a separate route, 'SW Ridge-W Ridge', with a single ascensionist on 4 July 1995. No description of the line, style or difficulties is given on the fetched pages; Wikipedia's article on the climber records only the date of his Gasherbrum II ascent.",
+   "descriptionSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-21/",
+     "quote": "Carsolio deviated from the Normal Route on Gasherbrum II to ascend via the unclimbed west-southwest face to the west ridge on July 4. (High Mountain Sports 157)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "The right-hand ridge (southwest spur) was climbed directly to the summitin 1995 by Carlos Carsolio (Mexico)",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAddedFrom": "aaj-pass"
   },
   {
    "id": "ne-face-north-ridge-italian-2007",
@@ -711,8 +1328,8 @@
    "side": "north side, China (Xinjiang)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "The only route to the main summit from the Chinese side: the north-east face to the north ridge, climbed in 2007 by an Italian team that reached the top at about 8 pm on 20 July after a bivouac and descended by what Wikipedia calls 'the normal, northwest route'. Wikipedia says the line had been tried a year earlier by a German-Swiss team who gave up after an avalanche; a third Italian turned back about 150 m below the top. No grade is given on the fetched pages.",
-   "grade": null,
+   "description": "From an advanced base on the Gasherbrum North Glacier side (China), the Italians chose 'the northern spur that rises vertically to GII's summit'. The spur starts from an icy plateau at about 5,800 m, reached by a 1,000 m rock pillar (UIAA 5+, 6) beside collapsing overhanging seracs; this pillar was the only place they fixed rope and they counted it as approach. From an advanced camp on the plateau they climbed the spur in alpine style: over 12 hours to a bivouac tent at about 6,900 m on exposed mixed ground, mostly ice slopes of 50 to 70 degrees, under serac and avalanche threat; above, steeper but less exposed to the seracs. They left the spur at about 7,500 m and two of them reached the summit at 8 pm on 20 July. Judging the ascent line too dangerous to reverse, they went down the Pakistani side: from the west ridge to about 7,500 m near the Gasherbrum II-III col, across the south face in deep snow, a bivouac without tents at about 7,000 m, then rappels and traverses to the normal route and Camp 3. 8000ers.com lists the line as 'NE Face-N Ridge'. Wikipedia says the line had been tried a year earlier by a German-Swiss team who gave up after an avalanche (see disputes).",
+   "grade": "No overall grade given. As printed: UIAA 5+, 6 on the 1,000 m approach rock pillar; ice slopes of 50° to 70° on the spur (AAJ 2008).",
    "firstAscent": {
     "date": "2007-07-20",
     "season": "summer",
@@ -730,7 +1347,14 @@
     "leader": null,
     "style": "alpine style (as given by Wikipedia); summit about 8:00 pm after a night in a bivouac shelter; descent by the normal route",
     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
-    "quote": "Karl Unterkircher and Daniele Bernasconi, two Italians, climbed Gasherbrum II in 2007 in alpine style. They were the first to use the North Face through China."
+    "quote": "Karl Unterkircher and Daniele Bernasconi, two Italians, climbed Gasherbrum II in 2007 in alpine style. They were the first to use the North Face through China.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "Then Karl and I headed toward the top while Michele followed more slowly. From this point the snow was harder, and the wind finally eased. At 8 p.m. we arrived on top—8,035m.",
+     "addedFrom": "aaj-pass",
+     "note": "First-person report signed 'Daniele Bernasconi, Italy'; the page title adds 'First North-South Crossing of the Mountain, Alpine-style'."
+    },
+    "leaderNote": "AAJ pass: the AAJ 2008 report names no leader."
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -765,6 +1389,66 @@
     {
      "url": "https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191.html",
      "quote": "In 2006 three Swiss climbers climbed Gasherbrum II East and in 2007 three Italians climbed the Main-Peak."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "Gasherbrum II, north face, first north-south crossing of the mountain, alpine style.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionBeforeAajPass": "The only route to the main summit from the Chinese side: the north-east face to the north ridge, climbed in 2007 by an Italian team that reached the top at about 8 pm on 20 July after a bivouac and descended by what Wikipedia calls 'the normal, northwest route'. Wikipedia says the line had been tried a year earlier by a German-Swiss team who gave up after an avalanche; a third Italian turned back about 150 m below the top. No grade is given on the fetched pages.",
+   "descriptionSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "we decided to try the northern spur that rises vertically to GII’s summit: an absolutely elegant line noted in 1983 by Agostino Da Polenza and Kurt Diemberger",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "To reach the spur, which rises above an icy plateau at about 5,800m, we climbed a 1,000m rock pillar (UIAA 5+, 6) next to huge collapsing overhanging seracs.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "The route so far had been exposed and mixed, predominantly on ice slopes of 50° to 70°.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "So we didn’t take the normal route, but descended from the west ridge to about 7,500m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "In the morning, with a series of rappels and traverses, we reached the normal route and then Camp 3, strangely deserted.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAddedFrom": "aaj-pass",
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+    "quote": "we climbed a 1,000m rock pillar (UIAA 5+, 6)",
+    "addedFrom": "aaj-pass"
+   },
+   "gradeAddedFrom": "aaj-pass",
+   "notableAaj": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-mustagh-ata-gasherbrum-ii-and-other-activity-in-the-chinese-karakoram/",
+     "quote": "On September 1, our team began the first attempt of the 8036-meter Gasherbrum II via its unclimbed north face.",
+     "addedFrom": "aaj-pass",
+     "text": "1998: an expedition co-led by Daniel Mazur and Jonathan Otto made what it calls the first attempt on the north face, in September and early October, reaching 6,400 m."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "He had reached 7,850m, but it was late, and we decided to meet him on the col between GII and GIII.",
+     "addedFrom": "aaj-pass",
+     "text": "The third climber, Michele, reached 7,850 m (AAJ 2008)."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "Later we learned that the mountain had been abandoned because of an avalanche that a few days earlier had claimed victims near Camp 2.",
+     "addedFrom": "aaj-pass",
+     "text": "The normal route was deserted when they came down it; other teams had left after an avalanche near Camp 2."
     }
    ]
   },
@@ -777,7 +1461,7 @@
    "side": "north side, China (Xinjiang); ends on the subsidiary summit Gasherbrum II East, not the main summit",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A route from the Chinese side up the north-east face and north-east ridge of Gasherbrum II East (7,758 m), climbed on 10 July 2006 by three climbers. It reached the subsidiary East summit only; it is the second recorded ascent of Gasherbrum II East and the first ascent of the massif from the north. No line description or grade is given on the fetched pages.",
+   "description": "From a base camp at 4,300 m and an advanced base at 4,800 m on the East Nakpo Glacier (China), the 2006 team gave up its original aim, the northeast pillar leading straight to the main summit (which they called the 'Magic Line'), because of ice avalanches, and took 'an objectively safer spur on the left side of the face, leading to the crest of the east-southeast ridge'. They placed two camps (Camp 2 at 6,800 m) and fixed the difficult passages: a snow mushroom bypassed by rappel, a tricky traverse, a huge bergschrund, a very loose rock barrier of 65 m ('delicate mixed climbing on \"vertical\" scree'), then poor snow to Camp 2. On the summit push three climbers left Camp 2 at night, broke trail in waist-deep snow with passages of 50 degrees to the main ridge, followed the summit ridge and climbed a last couloir of 60 degree ice and névé to the east top at 7 am on 10 July. They did not continue to the main summit (a 300 m descent and 500 m ascent) because the sun was already on avalanche-prone slopes. No grade is given. By 8000ers.com's list this is the second recorded ascent of Gasherbrum II East (7,758 m there), and the first of the massif from the north.",
    "grade": null,
    "firstAscent": {
     "date": "2006-07-10",
@@ -797,11 +1481,28 @@
       "nationalityAsGiven": "CH (8000ers.com code)"
      }
     ],
-    "leader": null,
-    "style": null,
+    "leader": "Kari Kobler (as named in the AAJ 2008 report: 'Kari Kobler's 2006 Swiss expedition'); the AAJ 2007 report itself names no leader",
+    "style": "two camps and fixed rope on the difficult passages; summit push from Camp 2 (6,800 m) overnight, packs left behind; summit at 7 am (AAJ 2007)",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
     "quote": "2 10. 07. 2006 NE Face of GII East-NE Ridge 3 7758 HÄHLEN Cedric CH",
-    "summitReached": "Gasherbrum II East (7,758 m), not the 8,034/8,035 m main summit"
+    "summitReached": "Gasherbrum II East (7,758 m), not the 8,034/8,035 m main summit",
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "Kari Kobler’s 2006 Swiss expedition along the east ridge",
+     "addedFrom": "aaj-pass"
+    },
+    "leaderAddedFrom": "aaj-pass",
+    "styleSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "so we established a second camp and fixed difficult passages",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "at 7 a.m. on July 10 take the last steps with us to the 7,772m summit",
+     "addedFrom": "aaj-pass",
+     "note": "First-person report signed 'Hans Mitterer, Germany'; summit party 'Ueli, Cedric, and I'. The AAJ gives the East summit as 7,772 m (8000ers.com: 7,758 m) and the author's country as Germany (8000ers.com code: CH) - see disputes."
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -827,6 +1528,60 @@
     {
      "url": "https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191.html",
      "quote": "During the last two years there were the first ascents of the Gasherbrum II Massif from the North!"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "Gasherbrum II East, first ascent from China.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionBeforeAajPass": "A route from the Chinese side up the north-east face and north-east ridge of Gasherbrum II East (7,758 m), climbed on 10 July 2006 by three climbers. It reached the subsidiary East summit only; it is the second recorded ascent of Gasherbrum II East and the first ascent of the massif from the north. No line description or grade is given on the fetched pages.",
+   "descriptionSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "Our aim was the “Magic Line,” the northeast pillar leading directly to the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "We opted for an objectively safer spur on the left side of the face, leading to the crest of the east-southeast ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "an extremely loose rock barrier: delicate mixed climbing on “vertical” scree for 65m",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "Some of the 50° passages required huge motivation.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "A second ice axe would have helped to calm our nerves on the 60° ice and névé",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "we forewent the 300m descent and 500m ascent to Gasherbrum II",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAddedFrom": "aaj-pass",
+   "gradeNote": "No grade is printed in the AAJ 2007 report. As given: 65 m of loose 'vertical' mixed ground low down, snow passages of 50 degrees, a final couloir of 60 degree ice and névé.",
+   "notableAaj": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-gasherbrum-ii-northeast-ridge-attempt/",
+     "quote": "On July 28, Ajisaka ordered the retreat, and they started the descent, having reached a high point of 6780 meters.",
+     "addedFrom": "aaj-pass",
+     "text": "1999: a Japanese (Rikkyo University) expedition led by Seisei Ajisaka approached by the East Nakpo Glacier to the Nakpo-Sagan col and attempted the northeast ridge, retreating at 6,780 m after avalanches (see the separate attempted-line entry)."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "The Spaniards wanted to retrace and complete the path of Kari Kobler’s 2006 Swiss expedition along the east ridge",
+     "addedFrom": "aaj-pass",
+     "text": "2007: a Spanish team set out to retrace this line and complete it to the main summit; the AAJ 2008 report says they failed on the northeast ridge."
     }
    ]
   },
@@ -834,12 +1589,13 @@
    "id": "west-face-berg-bielecki-2018",
    "name": "West Face (Berg-Bielecki, 2018)",
    "alsoKnownAs": [
-    "west face"
+    "west face",
+    "Southwest Face (AAJ 2019 title)"
    ],
    "side": "west face, Pakistan",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Climbed on 16 July 2018 by a German-Polish pair 'in tricky conditions via the west face', without supplementary oxygen; two companions turned back at 7,500 m and 7,800 m. ExplorersWeb reported at the time that 'early indications suggest that their route may have been unique', and Wikipedia calls it 'arguably the first ascent of the true West Face'. No description of the line, grade or camps is given on the fetched pages.",
+   "description": "Described by the AAJ (2019) as 'a partial new route'. The pair followed the normal route up the southwest ridge to about 7,300 m, where it starts to veer right, and instead moved left along a traverse leading toward the Gasherbrum III-II col. Above that traverse lies the southwest face; they climbed the middle of it, finishing toward the west spur, on 'delicate climbing over fragile rock slabs', roped but with few meaningful belays. They crossed the summit and descended the normal route. It was the only ascent of the mountain that season and no fixed ropes were in place on the upper mountain. The AAJ titles the report 'Southwest Face'; ExplorersWeb and Wikipedia call it the west face. No grade is given. Earlier sources add that it was climbed without supplementary oxygen and that two companions turned back at 7,500 m and 7,800 m; Wikipedia calls it 'arguably the first ascent of the true West Face' (see disputes).",
    "grade": null,
    "firstAscent": {
     "date": "2018-07-16",
@@ -872,7 +1628,13 @@
       "url": "https://en.wikipedia.org/wiki/Adam_Bielecki",
       "quote": "is a Polish alpine and high-altitude climber"
      }
-    ]
+    ],
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "On July 16, Felix Berg (German) and Adam Bielecki (Poland) climbed a partial new route on Gasherbrum II (8,034m).",
+     "addedFrom": "aaj-pass"
+    },
+    "leaderNote": "AAJ pass: no leader or expedition name is given in the AAJ 2019 report."
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -891,6 +1653,43 @@
     {
      "url": "https://en.wikipedia.org/wiki/Gasherbrum_II",
      "quote": "On July 16, 2018, Felix Berg and Adam Bielecki summited Gasherbrum II making what is arguably the first ascent of the true West Face."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "Lindsay Griffin, with information from Felix Berg, Germany",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionBeforeAajPass": "Climbed on 16 July 2018 by a German-Polish pair 'in tricky conditions via the west face', without supplementary oxygen; two companions turned back at 7,500 m and 7,800 m. ExplorersWeb reported at the time that 'early indications suggest that their route may have been unique', and Wikipedia calls it 'arguably the first ascent of the true West Face'. No description of the line, grade or camps is given on the fetched pages.",
+   "descriptionSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "On July 16, Felix Berg (German) and Adam Bielecki (Poland) climbed a partial new route on Gasherbrum II (8,034m).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "Here they moved left along a traverse leading toward the Gasherbrum III–II col. Above this lies the southwest face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "Berg and Bielecki climbed the middle of the southwest face, finishing toward the west spur and encountering delicate climbing over fragile rock slabs. The two were roped but unable to find much in the way of meaningful belays.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "The pair crossed over the summit and descended the normal route.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAddedFrom": "aaj-pass",
+   "notableAaj": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "This was the only ascent of Gasherbrum II during the season, and no fixed ropes had beenplaced on the upper mountain.",
+     "addedFrom": "aaj-pass",
+     "text": "Only ascent of Gasherbrum II in 2018 according to the AAJ."
     }
    ]
   },
@@ -901,13 +1700,15 @@
     "Honeymoon",
     "Honey Moon",
     "Urubko's 2019 line",
-    "direttissima (ExplorersWeb: 'diretissima line from bottom to top')"
+    "direttissima (ExplorersWeb: 'diretissima line from bottom to top')",
+    "Honeymoon (AAJ 2020 spelling)",
+    "Complete Southwest Face (AAJ 2020 title)"
    ],
    "side": "south-west side above Camp 1 (South Gasherbrum Glacier), Pakistan; 'the center of the pyramid'",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A direct line up the centre of the face above Camp 1, climbed solo in a single push: over a small bergschrund at 6,050 m at the foot of the wall, then ice and firn past seracs and avalanche-prone slopes, a rocky outcrop of about 100 m and a traverse left under a large serac to a broad plateau, with the summit reached at 20:40. The climber left Camp 1 at 7 pm on 31 July and was back there 42 hours later; conditions were unusually warm with no overnight freeze and other teams had abandoned the normal route.",
-   "grade": null,
+   "description": "A direct line up the centre of the face above Camp 1, climbed solo in a single push: over a small bergschrund at 6,050 m at the foot of the wall, then ice and firn past seracs and avalanche-prone slopes, a rocky outcrop of about 100 m and a traverse left under a large serac to a broad plateau, with the summit reached at 20:40. The climber left Camp 1 at 7 pm on 31 July and was back there 42 hours later; conditions were unusually warm with no overnight freeze and other teams had abandoned the normal route. AAJ 2020 (the climber's own report, titled 'Complete Southwest Face') adds: the line takes a snow and ice couloir, with a rock buttress to its left that he had first planned to climb; he crossed the bergschrund below the couloir (given there as 6,100 m) at 8:40 pm, reached the rock barrier below the seracs about 4:30 am, was on the plateau below the upper triangular face at 11 am and then climbed 'more or less directly' to the summit. The difficulties were sustained front-pointing on ice slopes and the rock barrier, 120 m climbed unroped; above 7,000 m there was deep new snow and real avalanche risk. Length 1,935 m from the bergschrund. Descent by the normal route through the night.",
+   "grade": "TD WI3 M6 (1,935 m from the bergschrund)",
    "firstAscent": {
     "date": "2019-08-01",
     "season": "summer",
@@ -933,6 +1734,12 @@
     "nameSource": {
      "url": "https://explorersweb.com/update-how-urubko-nailed-his-new-route-on-gasherbrum-ii/",
      "quote": "“I’m happy with gorgeous new line I’ve called Honey Moon,” Denis Urubko told Anna Piunova"
+    },
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-complete-southwest-face/",
+     "quote": "I was on the plateau below the upper triangular face at 11 a.m., then climbed more or less directly to reach the 8,034m summit at 8:40 p.m.",
+     "addedFrom": "aaj-pass",
+     "note": "First-person report signed 'Denis Urubko, Russia-Poland'."
     }
    },
    "firstWinterAscent": null,
@@ -964,8 +1771,214 @@
     {
      "url": "https://explorersweb.com/update-how-urubko-nailed-his-new-route-on-gasherbrum-ii/",
      "quote": "while Urubko prepared for his new line by summiting the mountain via its normal route on July 18"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-complete-southwest-face/",
+     "quote": "I called the route Honeymoon (1,935m from the bergschrund, TD WI3 M6).",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "descriptionAddedFrom": "aaj-pass",
+   "descriptionSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-complete-southwest-face/",
+     "quote": "I left Camp 1 (ca 5,900m) at 7 p.m. on July 31 and crossed the bergschrund (6,100m) below the couloir at 8:40 p.m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-complete-southwest-face/",
+     "quote": "I was on the plateau below the upper triangular face at 11 a.m., then climbed more or less directly to reach the 8,034m summit at 8:40 p.m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-complete-southwest-face/",
+     "quote": "The difficulties on this line centered around the sustained frontpointing on ice slopes and passing the rock barrier—120m of unroped climbing that I felt to be quite risky.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-complete-southwest-face/",
+    "quote": "I called the route Honeymoon (1,935m from the bergschrund, TD WI3 M6).",
+    "addedFrom": "aaj-pass"
+   },
+   "gradeAddedFrom": "aaj-pass"
+  },
+  {
+   "id": "nw-side-summit-cone-lang-1990",
+   "name": "Northwest side of the summit cone / west spur (Lang, 1990; unconfirmed line)",
+   "alsoKnownAs": [
+    "west spur (AAJ 2019, \"possibly\")"
+   ],
+   "side": "from Camp III on the normal route to the northwest side of the summit cone, Pakistan",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "On 18 July 1990 a member of a 12-member international expedition led by Marek Grochowski reached the summit from Camp III by a line the AAJ could not pin down: 'either a new route from Camp III in the center of the northwest side of the summit cone or a repeat of the Onyszkiewicz route' (AAJ 1991). The AAJ 2019 report says the left-hand ridge (west spur) of the southwest face 'was possibly climbed in 1990' by the same climber and repeats that it is not clear which line he took. No description or grade.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1990-07-18",
+    "season": "summer",
+    "team": "12-member international expedition led by Marek Grochowski",
+    "people": [
+     {
+      "name": "Georg Rüdiger Lang",
+      "nationalityAsGiven": "German"
+     }
+    ],
+    "leader": "Marek Grochowski",
+    "style": null,
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-16/",
+    "quote": "On July 18, German Georg Rüdiger Lang made it to the top, establishing what was either a new route from Camp III in the center of the northwest side of the summit cone or a repeat of the Onyszkiewicz route.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "the left-hand ridge (west spur) was possibly climbed in 1990 by Georg Rudiger Lang, a German climber who was part of a 12-member international expedition",
+     "addedFrom": "aaj-pass"
+    },
+    "note": "Not a confirmed first ascent: the source itself leaves open whether this was a new line."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "unconfirmed (either a new line or a repeat of the 1975 Polish northwest face, per the AAJ)",
+   "notable": [
+    "Not in the 8000ers.com route table (which runs to 2009)."
+   ],
+   "sources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-16/",
+     "quote": "A 12-member international expedition was led by Pole Marek Grochowski.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "(It is not clear whether Lang climbed this line or the northwest face, a mixed snow and rock wall first ascended in 1975 by Polish climbers.)",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "id": "south-face-ski-line-renard-1985",
+   "name": "South face, west of the central spur (ski descent line, Renard 1985; descent only)",
+   "alsoKnownAs": [],
+   "side": "south face, Pakistan; from the summit to the foot of the face at 5,900 m",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A descent line, not a climbing route. After summiting by the normal route on 31 July 1985, Thierry Renard skied from the top, bivouacked at Camp IV (7,500 m) and next day skied the south face through a serac barrier to the foot of the face at 5,900 m; Michel Metzger skied with him from 7,700 m and survived a 200 m fall on ice. Renard wrote that 'the south face had never before been ascended or descended'; the AAJ 2022 editor's note places the line 'west of the central spur'.",
+   "grade": null,
+   "firstAscent": null,
+   "firstDescent": {
+    "date": "1985-08-01",
+    "season": "summer",
+    "team": null,
+    "people": [
+     {
+      "name": "Thierry Renard",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Michel Metzger",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": null,
+    "style": "ski descent over two days (31 July summit to 7,500 m; 1 August south face)",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ski-descent-of-south-face/",
+    "quote": "From the foot of the face at 5900 meters, we regained Camp I at 5400 meters. The south face had never before been ascended or descended.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+     "quote": "The following year Thierry Renard skied the south face from the summit, west of the central spur.",
+     "addedFrom": "aaj-pass"
+    },
+    "note": "The 1986 page prints the author's name as 'Tierry Renard'; nationality is not stated for either skier beyond 'Club Alpin Français' and 'the other French group'."
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "skied once (descent only); no ascent of this line found",
+   "notable": [
+    "A second AAJ 1986 note dates the south face descent to 1 August: 'On August 1 Metzger accompanied Tierry Renard in a ski descent of the south face'."
+   ],
+   "sources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ski-descent-of-south-face/",
+     "quote": "An hour later I put on my skis and began the descent.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-10/",
+     "quote": "On August 1 Metzger accompanied Tierry Renard in a ski descent of the south face",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "id": "ne-ridge-and-north-side-attempts-china",
+   "name": "Northeast Ridge and other north-side lines from China (attempted, not completed to the main summit)",
+   "alsoKnownAs": [
+    "northeast pillar \"Magic Line\" (2006 team's name for its unclimbed original aim)"
+   ],
+   "side": "north and north-east side, China (Shaksgam, North Gasherbrum and East Nakpo glaciers)",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "Lines tried from the Chinese side other than the 2007 Italian spur. 1998 (September-October): an expedition co-led by Daniel Mazur and Jonathan Otto fixed 700 m of rope on a 30 to 60 degree headwall, placed Camp I at 5,750 m and reached 6,400 m on the north face. 1999: a Japanese expedition led by Seisei Ajisaka, after reconnaissances judged the east ridge too long and the north ridge 'hopeless' for avalanches, approached by the East Nakpo Glacier, fixed 700 m of rope on a 500 m snow wall to the Nakpo-Sagan col (Camp III, 5,900 m) and reached 6,780 m on the northeast ridge before avalanches cut the route. 2006: the Swiss expedition that reached Gasherbrum II East had first aimed at the northeast pillar leading directly to the summit and left it because of ice avalanches. 2007: a Spanish team tried to complete the 2006 line to the main summit and failed on the northeast ridge.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted; no ascent to the main summit by these lines found in the AAJ reports read (to AAJ 2008)",
+   "attempts": [
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-mustagh-ata-gasherbrum-ii-and-other-activity-in-the-chinese-karakoram/",
+     "quote": "Our route of ascent was the “Wallis Traverse;” we reached a high point of 6400 meters.",
+     "addedFrom": "aaj-pass",
+     "date": "1998-09/1998-10",
+     "text": "Mazur-Otto expedition, north face, high point 6,400 m; turned back 3 October in high winds."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-gasherbrum-ii-northeast-ridge-attempt/",
+     "quote": "In 1998, a reconnaissance party reported the north ridge of GII was hopeless due to the heavy concentration of avalanches. Instead, they suggested the northeast ridge.",
+     "addedFrom": "aaj-pass",
+     "date": "1998",
+     "text": "Japanese reconnaissance."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-gasherbrum-ii-northeast-ridge-attempt/",
+     "quote": "On July 28, Ajisaka ordered the retreat, and they started the descent, having reached a high point of 6780 meters.",
+     "addedFrom": "aaj-pass",
+     "date": "1999-06/1999-07",
+     "text": "Rikkyo University expedition (leader Seisei Ajisaka; seven members, five Sherpas), northeast ridge, high point 6,780 m."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "However, after watching gigantic ice avalanches, emanating from large serac barriers on the right and left flanks of the pillar and sweeping the approach regularly, we looked elsewhere.",
+     "addedFrom": "aaj-pass",
+     "date": "2006",
+     "text": "Northeast pillar given up before an attempt."
+    },
+    {
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "where the Spaniards had returned after failing on the northeast ridge",
+     "addedFrom": "aaj-pass",
+     "date": "2007-07",
+     "text": "Spanish team (Mikel Zabalza, Josu Bereziartua, Juan Vallejo) failed on the northeast ridge."
+    }
+   ],
+   "notable": [],
+   "sources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-gasherbrum-ii-northeast-ridge-attempt/",
+     "quote": "Initially the main target of the expedition was the east ridge of GII, which was partially reconned by the 1989 Miyagi prefecture Federation of Mountaineering Expedition.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-mustagh-ata-gasherbrum-ii-and-other-activity-in-the-chinese-karakoram/",
+     "quote": "On September 1, our team began the first attempt of the 8036-meter Gasherbrum II via its unclimbed north face.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
   }
  ],
  "seasons": {
@@ -1008,6 +2021,32 @@
    "No spring (pre-monsoon, April-May) or autumn ascent of Gasherbrum II is recorded on the fetched pages; the latest dated ascent found is 20 August 2001 (Denis Urubko speed ascent, Wikipedia) and the 8000ers.com nations table has a first Russian ascent on 18.08.2001.",
    "Heat is a recurring summer hazard on the approach glacier: 'By 9 am, it can get very hot on the glacier, and the snow bridges start melting' (ExplorersWeb guide); in 2019 there was 'no night freezing to firm up the terrain' and in July 2026 a summit push was abandoned in chest-deep unsettled snow.",
    "Some seasons see very few or late summits: in 2024 the first summits were on 21 July; in 2026 a first push failed on 17-18 July and teams summited on 21 July (ExplorersWeb)."
+  ],
+  "aajNotes": [
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-14/",
+    "quote": "On May 30, all four of us reached the summit at four P.M.",
+    "addedFrom": "aaj-pass",
+    "text": "Earliest summit date found in the AAJ reports read: 30 May (1989 season, report signed for the Schweizer Alpen Club)."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-hidden-peak-from-southwest-and-gasherbrum-ii-attempt/",
+    "quote": "The weather was bad on September 2 but we started higher. It got steadily worse and we had to give up at 25,250 feet.",
+    "addedFrom": "aaj-pass",
+    "text": "Late-season attempts are recorded but none succeeded in the reports read: a Spanish party reached 25,250 feet on 2 September (AAJ 1984); a Valencia team failed at the end of September (AAJ 1993); the 1998 north-face attempt ran from 1 September to 3 October."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ascents-and-attempts/",
+    "quote": "suffered bad weather and failed at the end of September",
+    "addedFrom": "aaj-pass",
+    "text": "AAJ 1993."
+   },
+   {
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-gasherbrum-ii-8035m-first-winter-ascent/",
+    "quote": "This was the first winter ascent of any of the main 8,000m peaks in Pakistan.",
+    "addedFrom": "aaj-pass",
+    "text": "Winter: AAJ 2011 confirms the single winter ascent and gives its route."
+   }
   ]
  },
  "notable": [
@@ -1497,6 +2536,415 @@
    "people": [],
    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
    "quote": "As of November 2025, It is one of the safest 8000ers with only 25 deaths."
+  },
+  {
+   "date": "1956-07-07",
+   "kind": "first",
+   "title": "First ascent: AAJ 1957 account",
+   "text": "Base Camp at 17,425 feet on 23 May; a ten-day storm at Camp I (19,700 feet), where an avalanche carried away a supply dump with seven tents; high camps cut from five to three; Camps II and III at 22,000 and 23,300 feet; a planned bivouac about 1,500 feet below the top and about seven hours to the summit.",
+   "people": [
+    "Fritz Moravec",
+    "Josef Larch",
+    "Hans Willenpart"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-second-ascent-of-the-mustagh-tower-eastern-arete/",
+   "quote": "They spent a planned but frigid bivouac about 1500 feet from the summit.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1975-06-18",
+   "kind": "first",
+   "title": "Second ascent of the mountain (as stated by the AAJ), by the south spur",
+   "text": "Marc Batard and Yannick Seigneur of a 14-member French expedition; no high-altitude porters and no oxygen.",
+   "people": [
+    "Marc Batard",
+    "Yannick Seigneur"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+   "quote": "This was the second ascent of Gasherbrum II.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1975-08-01",
+   "kind": "first",
+   "title": "Third ascent, by the northwest face (new route)",
+   "text": "Leszek Cichy, Janusz Onyszkiewicz and Krzysztof Zdzitowiecki from Camp III via the Gasherbrum II-III col; descent by the east ridge. A second party repeated the Austrian route on 9 August.",
+   "people": [
+    "Leszek Cichy",
+    "Janusz Onyszkiewicz",
+    "Krzysztof Zdzitowiecki"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+   "quote": "climbed Gasherbrum II (26,360 feet), the third ascent by a new route, the northwest face",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1975-08-12",
+   "kind": "first",
+   "title": "First all-female ascent of an 8000 m peak (AAJ)",
+   "text": "Halina Krüger-Syrokomska and Anna Okopinska by the Austrian route; a third woman turned back from the traverse to accompany the liaison officer down.",
+   "people": [
+    "Halina Krüger-Syrokomska",
+    "Anna Okopinska"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-iii-1975/",
+   "quote": "Halina and Anka continued on to the summit.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1978 (AAJ 1979 issue)",
+   "kind": "other",
+   "title": "Variation: Polish line low down, Moravec finish; no oxygen",
+   "text": "Georg Brosig and Adi Fischer went alpine style up the lower part of the Polish route on 60 degree bare ice; Brosig continued alone from 24,300 feet across to the Moravec route and summited at 7 pm. The page prints days and months only (August); the year is taken from the journal issue.",
+   "people": [
+    "Georg Brosig",
+    "Adi Fischer"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii/",
+   "quote": "Adi Fischer and I, Germans, went on alpine-style and bivouacked on August 7, at 21,325 feet.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1979-06-09",
+   "kind": "other",
+   "title": "Chilean ascent: the leader's own report",
+   "text": "Gastón Oyarzún (leader) and Claudio Lucero reached the summit at 6 pm from a bivouac at 24,950 feet, by the spur of the 1956 first ascent; two companions turned back at 25,600 feet.",
+   "people": [
+    "Gastón Oyarzún",
+    "Claudio Lucero"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-gasherbrum-ii-chilean-expedition/",
+   "quote": "Lucero and I pressed on and reached the summit (26,362 feet), exhausted, at six P.M.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1981-08-03",
+   "kind": "other",
+   "title": "Two-man six-day push (Nottaris and Zünd)",
+   "text": "After two earlier tries, the pair left on 28 July and summited on 3 August at 11 am after five bivouacs.",
+   "people": [
+    "Romolo Nottaris",
+    "Tiziano Zünd"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-6/",
+   "quote": "We set out on July 28 and after six days and five bivouacs, on August 3 at eleven A.M. we got to the summit (8035 meters, 26,360 feet).",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1982-07-02",
+   "kind": "accident",
+   "title": "Avalanche on the southwest ridge at 23,500 feet",
+   "text": "Three climbers of an American expedition, unroped, were caught when the slope beside the ridge avalanched below the rock section; one was not found.",
+   "people": [
+    "Glenn Brindeiro"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-tragedy/",
+   "quote": "While they discussed the snow conditions, the snow slope to their right avalanched.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1982-07-10",
+   "kind": "accident",
+   "title": "Two climbers lost high on the mountain",
+   "text": "Two members of one expedition were last seen climbing at 25,200 feet on 10 July; one was later found at 25,600 feet by Messner's party, the other was not found.",
+   "people": [
+    "Gerd Brunner",
+    "Norbert Wolf"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-deaths-on-broad-peak-and-gasherbrum-ii/",
+   "quote": "On July 10 West German Dr. Gerd Brunner and Austrian Dr. Norbert Wolf were last seen from far below as they were climbing at 25,200 feet on Gasherbrum II.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1983-07-01",
+   "kind": "first",
+   "title": "New route: complete southeast ridge over P 7772",
+   "text": "Jerzy Kukuczka and Wojciech Kurtyka, alpine style in three days from Base Camp, joining the normal route at the base of the summit cone; descent by the normal route in a blizzard.",
+   "people": [
+    "Jerzy Kukuczka",
+    "Wojciech Kurtyka"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+   "quote": "New Routes: Gasherbrum II, 8035 meters, 26,360 feet, via Southeast Ridge over P 7772, summit reached on July 1, 1983 (Jerzy Kukuczka, Wojciech Kurtyka).",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1984-06-25",
+   "kind": "first",
+   "title": "Messner-Kammerlander traverse: AAJ dates",
+   "text": "AAJ 1985 dates the Gasherbrum II - Hidden Peak traverse 23 to 30 June 1984: Gasherbrum II by the normal route on 25 June, descent of the south side of the east ridge to the Gasherbrum La, Hidden Peak on 28 June in a storm.",
+   "people": [
+    "Reinhold Messner",
+    "Hans Kammerlander"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ski-descent/",
+   "quote": "From June 23 to 30 Reinhold Messner and Hans Kammerlander traversed Gasherbrum II and Hidden Peak (Gasherbrum I).",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1984-08-06/1984-08-07",
+   "kind": "first",
+   "title": "Ski descent of the normal route from the summit",
+   "text": "Patrice Bournat and Wim Pasquier summited at 10 am on 6 August and skied to 7,500 m, then to Camp I next day, with one 10 m rappel down a serac. AAJ 2022 calls this the first ski descent of the mountain.",
+   "people": [
+    "Patrice Bournat",
+    "Wim Pasquier"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-attempt-2/",
+   "quote": "The whole descent was done on skis, including a 10-meter rappel down a sérac.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1985-06",
+   "kind": "other",
+   "title": "Two early repeats of the French route",
+   "text": "Calcagno, Scanabessi and Vidoni on 6 June (two-day ascent) and Escoffier and Chamoux on 15 June (unroped from 7,200 m). Year from the AAJ 1986 volume.",
+   "people": [
+    "Gianni Calcagno",
+    "Giambatista Scanabessi",
+    "Tulio Vidoni",
+    "Eric Escoffier",
+    "Benoît Chamoux"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-ii/",
+   "quote": "On June 6 Calcagno, Scanabessi and Vidoni completed a two-day ascent of Gasherbrum II by the 1975 French route up the southeast ridge.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1985-07-14",
+   "kind": "first",
+   "title": "First descent of an 8000er by hang-glider (AAJ wording)",
+   "text": "Jean-Marc Boivin reached the summit in 16 hours from Base Camp, spent four hours freeing the glider from fresh snow and flew down in 20 to 25 minutes. A second AAJ report gives a different start and landing place - see disputes.",
+   "people": [
+    "Jean-Marc Boivin"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-parachuting-and-hang-gliding/",
+   "quote": "On July 14, Jean-Marc Boivin made the first descent of an 8000er by hang-glider.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1985-07-31/1985-08-01",
+   "kind": "first",
+   "title": "Ski descent of the south face",
+   "text": "Thierry Renard skied from the summit and, next day, down the south face with Michel Metzger, who survived a fall of some 200 m.",
+   "people": [
+    "Thierry Renard",
+    "Michel Metzger"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ski-descent-of-south-face/",
+   "quote": "The south face had never before been ascended or descended.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1988-06-25",
+   "kind": "first",
+   "title": "Dutch partial new route on the southeast ridge",
+   "text": "Four climbers, alpine style from Camp I with three bivouacs; their leader had been evacuated before the climb.",
+   "people": [
+    "Arjan van Waardenburg",
+    "Rene de Bos",
+    "Hans van der Meulen",
+    "Jeroen Jacobse"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+   "quote": "we climbed alpine-style, making a partially new route on the southeast ridge",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1988-08-08",
+   "kind": "other",
+   "title": "Five women on the summit together",
+   "text": "A Japanese women's expedition put its leader, four other women and a high-altitude porter on top from Camp III at 7,450 m; the AAJ calls it the first time five women had climbed an 8000er together.",
+   "people": [
+    "Shiori Hashimoto"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-ii-2/",
+   "quote": "This was the first time that five women had climbed an 8000er together.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1989-05-30",
+   "kind": "other",
+   "title": "Very early-season ascent",
+   "text": "Four climbers (report signed for the Schweizer Alpen Club), the first expedition of the year, summited on 30 May after one night at Camp I and a bivouac at 6,800 m.",
+   "people": [
+    "Chris Forster",
+    "Toni Fullin",
+    "Tito Planzer",
+    "Peter Stadler"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-14/",
+   "quote": "On May 30, all four of us reached the summit at four P.M.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1990-07-18",
+   "kind": "other",
+   "title": "Possible new line on the northwest side of the summit cone",
+   "text": "Georg Rüdiger Lang summited by either a new line from Camp III or a repeat of the 1975 Polish route; the AAJ could not say which. Earlier, six members of the same expedition stopped about 20 m below the top at a dangerous cornice.",
+   "people": [
+    "Georg Rüdiger Lang"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-16/",
+   "quote": "On July 18, German Georg Rüdiger Lang made it to the top, establishing what was either a new route from Camp III in the center of the northwest side of the summit cone or a repeat of the Onyszkiewicz route.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1995-07-04",
+   "kind": "first",
+   "title": "Carsolio: west-southwest face to the west ridge",
+   "text": "Carlos Carsolio left the Normal Route to climb the then unclimbed west-southwest face to the west ridge.",
+   "people": [
+    "Carlos Carsolio"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-21/",
+   "quote": "Carsolio deviated from the Normal Route on Gasherbrum II to ascend via the unclimbed west-southwest face to the west ridge on July 4.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1996-07-28/1996-07-31",
+   "kind": "record",
+   "title": "Lafaille enchainment: AAJ details",
+   "text": "Gasherbrum II solo by the standard route in 11 h 20 min on 28 July, Gasherbrum I on 31 July, the round trip in somewhat less than four days without returning to Base Camp.",
+   "people": [
+    "Jean-Christophe Lafaille"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-gasherbrum-ii-enchainment/",
+   "quote": "The two-summit round trip was covered in somewhat less than four days.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1998-09/1998-10",
+   "kind": "other",
+   "title": "First attempt on the north face (China), autumn",
+   "text": "An expedition co-led by Daniel Mazur and Jonathan Otto reached 6,400 m and turned back on 3 October.",
+   "people": [
+    "Daniel Mazur",
+    "Jonathan Otto"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-mustagh-ata-gasherbrum-ii-and-other-activity-in-the-chinese-karakoram/",
+   "quote": "On October 3, we turned back in raging winds",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1999-07",
+   "kind": "other",
+   "title": "Japanese attempt on the northeast ridge from China",
+   "text": "High point 6,780 m; several avalanches hit the route and swept away fixed rope.",
+   "people": [
+    "Seisei Ajisaka"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-gasherbrum-ii-northeast-ridge-attempt/",
+   "quote": "having reached a high point of 6780 meters",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2006-07-10",
+   "kind": "first",
+   "title": "Gasherbrum II East from China: AAJ account",
+   "text": "Ueli Steck, Cedric Hählen and Hans Mitterer reached the east top (7,772 m in the AAJ) at 7 am by a spur on the left of the north face and the main ridge; they did not go on to the main summit.",
+   "people": [
+    "Ueli Steck",
+    "Cedric Hählen",
+    "Hans Mitterer"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+   "quote": "at 7 a.m. on July 10 take the last steps with us to the 7,772m summit",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2006 to 2009",
+   "kind": "other",
+   "title": "Season results on the normal route (AAJ Pakistan overviews)",
+   "text": "2006: 126 summiters, 18 of 21 expeditions. 2007: one of 14 expeditions. 2008: 38 climbers from 11 teams. 2009: 11 of 98 climbers, four of nine expeditions.",
+   "people": [],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview/",
+   "quote": "Eighteen out of 21 expeditions attempting Gasherbrum II in the year of its golden jubilee were successful, with 126 climbers reaching the summit.",
+   "addedFrom": "aaj-pass",
+   "moreSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview-2/",
+     "quote": "it was an unsuccessful year on Gasherbrum II, as only one out of 14 expeditions reached the summit",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview-3/",
+     "quote": "On Gasherbrum II, 38 climbers from 11 teams reached the top, for a success rate of about 25 percent.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview-4/",
+     "quote": "Four out of nine expeditions launched on Gasherbrum II were successful, putting 11 out of 98 climbers on the summit.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "date": "2007-07-20/2007-07-21",
+   "kind": "first",
+   "title": "North spur from China and descent to Pakistan: AAJ account",
+   "text": "Daniele Bernasconi and Karl Unterkircher topped out at 8 pm; with the third climber (who reached 7,850 m) they descended the Pakistani side with a bivouac at about 7,000 m.",
+   "people": [
+    "Daniele Bernasconi",
+    "Karl Unterkircher"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+   "quote": "At 8 p.m. we arrived on top—8,035m.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2011-02-02",
+   "kind": "first",
+   "title": "First winter ascent: route and timing (AAJ)",
+   "text": "By the Normal Route up the southwest ridge in a three-day push; top camp 6,900 m. Storm on the descent on 3 February; on 4 February an avalanche below Gasherbrum V swept all three about 150 m.",
+   "people": [
+    "Simone Moro",
+    "Cory Richards",
+    "Denis Urubko"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-gasherbrum-ii-8035m-first-winter-ascent/",
+   "quote": "The following day, crossing below Gasherbrum V on the way to base camp, they were hit by an avalanche and swept ca 150m.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2018-07-16",
+   "kind": "first",
+   "title": "Partial new route on the southwest face (AAJ account)",
+   "text": "Felix Berg and Adam Bielecki left the normal route at about 7,300 m, traversed left and climbed the middle of the southwest face, finishing toward the west spur; only ascent of the season.",
+   "people": [
+    "Felix Berg",
+    "Adam Bielecki"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+   "quote": "Berg and Bielecki climbed the middle of the southwest face, finishing toward the west spur and encountering delicate climbing over fragile rock slabs.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2019-08-01",
+   "kind": "first",
+   "title": "Honeymoon graded TD WI3 M6 (AAJ account)",
+   "text": "Denis Urubko's own report gives 1,935 m of climbing from the bergschrund and the grade TD WI3 M6.",
+   "people": [
+    "Denis Urubko"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-complete-southwest-face/",
+   "quote": "I called the route Honeymoon (1,935m from the bergschrund, TD WI3 M6).",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2021-07-11/2021-07-12",
+   "kind": "first",
+   "title": "French spur climbed and skied",
+   "text": "Four skiers climbed the French (central) spur and skied it from the summit, with one 30 m rappel into the exit couloir and a night at 6,949 m; the AAJ titles it the first ski descent of the spur.",
+   "people": [
+    "Tiphaine Duperier",
+    "Boris Langenstein",
+    "Aurélia Lanoé",
+    "Guillaume Pierrel"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+   "quote": "We returned to our 6,949m site, camped for the night, and the following day were able to ski all the way to base camp.",
+   "addedFrom": "aaj-pass"
   }
  ],
  "disputes": [
@@ -1532,6 +2980,30 @@
      "claim": "2023: Andrzej Bargiel skied from the summit to Base Camp, 'a complete descent'; Wikipedia calls it 'the highest descent from Gasherbrum II on skis'.",
      "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
      "quote": "On July 19, 2023, Andrzej Bargiel made the highest descent from Gasherbrum II on skis."
+    },
+    {
+     "claim": "AAJ 1985 (expedition leader Daniel Croisot): Bournat and Pasquier skied from the summit on 6 August 1984 to 7,500 m and on to Camp I on 7 August, 'the whole descent' on skis with one 10 m rappel.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-attempt-2/",
+     "quote": "The whole descent was done on skis, including a 10-meter rappel down a sérac.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 2022 editor's note: the first ski descent was in August 1984 by Bournat and Pasquier.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+     "quote": "The first ski descent of Gasherbrum II took place in August 1984, when Patrice Bournat (France) and Wim Pasquier (Switzerland) descended the complete Normal (Austrian) Route on the southwest ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1986: Renard skied from the summit on 31 July 1985 and down the south face next day (a different line).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ski-descent-of-south-face/",
+     "quote": "The south face had never before been ascended or descended.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 2022 on the 2021 French descent: it was by the French spur (not the normal route), with a 30 m rappel and a night at 6,949 m before skiing to base camp; ExplorersWeb had reported it as a full ski descent to Camp 1.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+     "quote": "There was barely any snow on the top section, and we had to make a 30m rappel to access it.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1552,6 +3024,18 @@
      "claim": "8000ers.com (to 2009) already lists a 1995 route on the west side, 'SW Ridge-W Ridge' (Carsolio), and a 1975 'SW Ridge-NW Face' route.",
      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
      "quote": "6 04. 07. 1995 SW Ridge-W Ridge 1 8034 CARSOLIO Carlos MEX"
+    },
+    {
+     "claim": "AAJ 2019: 'a partial new route', on what it calls the southwest face, between Carsolio's 1995 southwest spur on the right and the west spur on the left.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "On July 16, Felix Berg (German) and Adam Bielecki (Poland) climbed a partial new route on Gasherbrum II (8,034m).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 2019: the west spur was possibly climbed in 1990; the northwest face beyond it was climbed in 1975.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "the left-hand ridge (west spur) was possibly climbed in 1990 by Georg Rudiger Lang",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1597,6 +3081,12 @@
      "claim": "8000ers.com route table lists two first ascenders and 2 ascents on the route.",
      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
      "quote": "7 20. 07. 2007 NE Face-N Ridge 2 8034 BERNASCONI Daniele ITA"
+    },
+    {
+     "claim": "AAJ 2008 (Bernasconi's own report): two reached the summit at 8 pm; the third reached 7,850 m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "He had reached 7,850m, but it was late, and we decided to meet him on the col between GII and GIII.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1612,6 +3102,12 @@
      "claim": "8000ers.com nations table counts 6 Chilean ascents with the first on 09.06.1979.",
      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=189",
      "quote": "22 CHILE 6 6 09.06.1979"
+    },
+    {
+     "claim": "AAJ 1980 prints the expedition leader's first-person report of the summit on 9 June 1979 without any reservation.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-gasherbrum-ii-chilean-expedition/",
+     "quote": "Lucero and I pressed on and reached the summit (26,362 feet), exhausted, at six P.M.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1627,6 +3123,12 @@
      "claim": "8,035 m (Wikipedia infobox; the same article also uses 8,034 m in its Geography section)",
      "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
      "quote": "elevation_m = 8035"
+    },
+    {
+     "claim": "AAJ reports use 8,035 m (most years) and 8,034 m (2019, 2020 reports).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "summit (8035 meters, 26,360 feet)",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1642,6 +3144,30 @@
      "claim": "25 June 1988: 'Fall on snowboard'; disappearance dated 21 July 2009; 2015 death 'Avalanche (presumed)' where the climber's own Wikipedia article says 'possibly due to falling in a crevasse'.",
      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
      "quote": "Fall on snowboard"
+    },
+    {
+     "claim": "AAJ 1989: the 25 June 1988 fall was on a monoski, on the first turn after a second night at Camp III; a fall of 1,200 m (first name printed 'Henry').",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ascent-and-tragedy-2/",
+     "quote": "During his first turn, Albet slipped on the ice and fell 1200 meters to his death at the base of the glacier not far from Camp I.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1989 dates the second French death of 1988 to 16 July (the existing notable entry gives 6 July).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-ii-2/",
+     "quote": "French under the leadership of Jean Pierre Fedèle failed on Gasherbrum II; Michel Basson died of pulmonary edema on July 16.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1990 (Nyka) dates the American death to 9 June 1988; the AAJ 1989 report by his partner has the collapse on 9 July, as 8000ers.com does.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasjerbrum-ii-all-womens-ascent/",
+     "quote": "where he collapsed on June 9, 1988",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1989 (partner's report): 9 July 1988.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-attempt-and-tragedy/",
+     "quote": "When the storm temporarily abated on July 9, the pair began their descent. Gary collapsed at the level shoulder at 23,000 feet.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1662,6 +3188,12 @@
      "claim": "On the descent, from Gasherbrum V (on the glacier section below Camp 1).",
      "sourceUrl": "https://explorersweb.com/gasherbrum-ii-a-climbers-guide/",
      "quote": "An avalanche from Gasherbrum V almost killed Denis Urubko, Simone Moro, and Cory Richards on their descent from the first winter climb of GII, Gavan recalls."
+    },
+    {
+     "claim": "AAJ 2011: on 4 February, two days after the summit, below Gasherbrum V on the way to base camp.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-gasherbrum-ii-8035m-first-winter-ascent/",
+     "quote": "The following day, crossing below Gasherbrum V on the way to base camp, they were hit by an avalanche and swept ca 150m.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1697,34 +3229,385 @@
      "claim": "Year and 'summer' only; no month.",
      "sourceUrl": "https://explorersweb.com/moro-and-lunger-aim-for-gasherbrum-traverse/",
      "quote": "In 1984, one of the most powerful teams in Himalayan history, Reinhold Messner and Hans Kammerlander, did this double-header in summer."
+    },
+    {
+     "claim": "AAJ 1985 (information from Messner): 23 to 30 June 1984; Gasherbrum II on 25 June, Hidden Peak on 28 June. This contradicts Wikipedia's July.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ski-descent/",
+     "quote": "They ascended Gasherbrum II by the normal route with bivouacs at 6500 and 7450 meters, reaching the summit on June 25.",
+     "addedFrom": "aaj-pass"
     }
    ],
-   "note": "Not a conflict between the fetched pages, but the month rests on one uncited Wikipedia sentence; the American Alpine Journal report (unreadable here) should be checked before a month is displayed."
+   "note": "Not a conflict between the fetched pages, but the month rests on one uncited Wikipedia sentence; the American Alpine Journal report (unreadable here) should be checked before a month is displayed. AAJ pass: the AAJ report has now been read and gives June, not July; both versions are kept."
+  },
+  {
+   "what": "Height of Gasherbrum II East",
+   "versions": [
+    {
+     "claim": "7,758 m (8000ers.com).",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
+     "quote": "2 10. 07. 2006 NE Face of GII East-NE Ridge 3 7758 HÄHLEN Cedric CH"
+    },
+    {
+     "claim": "7,772 m (AAJ 2007).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "at 7 a.m. on July 10 take the last steps with us to the 7,772m summit",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "P 7772 (AAJ 1984, Kurtyka).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-hidden-peak-new-routes/",
+     "quote": "the prominent unclimbed P 7772 (25,500 feet)",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Nationality of the 2006 Gasherbrum II East party",
+   "versions": [
+    {
+     "claim": "8000ers.com gives the code CH for all three (as recorded by the earlier pass).",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
+     "quote": "2 10. 07. 2006 NE Face of GII East-NE Ridge 3 7758 HÄHLEN Cedric CH"
+    },
+    {
+     "claim": "The AAJ 2007 report is signed with Germany for Mitterer; AAJ 2008 calls the expedition Swiss.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "Hans Mitterer, Germany",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Whether the 2007 Italian north-side line had been tried in 2006",
+   "versions": [
+    {
+     "claim": "Wikipedia: the 2007 route had been attempted a year earlier by a German-Swiss team who abandoned it after an avalanche.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
+     "quote": "The route had been attempted a year earlier by a German–Swiss team, but they abandoned it after an avalanche."
+    },
+    {
+     "claim": "AAJ 2008: the 2006 expedition's path (to the east ridge) and the 2007 Italian northern spur are described as two different lines.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "The Spaniards wanted to retrace and complete the path of Kari Kobler’s 2006 Swiss expedition along the east ridge, while we decided to try the northern spur that rises vertically to GII’s summit",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 2007: the 2006 team looked at the northeast pillar, did not try it because of ice avalanches, and climbed a spur on the left to Gasherbrum II East.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-east-first-ascent-from-china/",
+     "quote": "We opted for an objectively safer spur on the left side of the face, leading to the crest of the east-southeast ridge.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Deaths on the normal route in July 2007",
+   "versions": [
+    {
+     "claim": "8000ers.com: two German climbers died in an avalanche on 18 July 2007.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=176",
+     "quote": "18 ZAUNER Ernst-Robert GER 18. 07. 2007 SW Ridge - E Ridge Avalanche"
+    },
+    {
+     "claim": "AAJ 2008 overview: one casualty in 2007, a member of a Czech expedition, in an avalanche.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview-2/",
+     "quote": "There was one casualty on this peak, Jiri Danek, a member of the Czech expedition, who died after being hit by an avalanche.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 2008 (Bernasconi): an avalanche a few days before 21 July had claimed victims near Camp 2 (number not given).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-gasherbrum-ii-north-face-first-north-south-crossing-of-the-mountain-alpine-style/",
+     "quote": "an avalanche that a few days earlier had claimed victims near Camp 2",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "How many ascents the 1975 French route has had",
+   "versions": [
+    {
+     "claim": "8000ers.com counts 3 ascents on the route to 31 Dec 2009.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
+     "quote": "2 18. 06. 1975 S Ridge-E Ridge 3 8034 BATARD Marc F"
+    },
+    {
+     "claim": "AAJ 1986: three Italians repeated it on 6 June (1985 season).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-ii/",
+     "quote": "On June 6 Calcagno, Scanabessi and Vidoni completed a two-day ascent of Gasherbrum II by the 1975 French route up the southeast ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1986: two French climbers repeated it on 15 June (1985 season). With the two first ascensionists that makes seven ascents by 1985 in the AAJ.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-ii-and-k2/",
+     "quote": "On June 15 Benoît Chamoux and I arrived at the summit of Gasherbrum II, which we had climbed unroped from a bivouac at 7200 meters by the 1975 French route.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Spelling of a 1988 Dutch summiter's first name",
+   "versions": [
+    {
+     "claim": "8000ers.com prints Grjan.",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
+     "quote": "8034 VAN WAARDENBURG Grjan NL"
+    },
+    {
+     "claim": "AAJ 1989 also prints Grjan.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-ii-2/",
+     "quote": "Netherlanders Grjan van Waardenburg",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1990, the report written by a member of the party, prints Arjan.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+     "quote": "Arjan van Waardenburg",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "1986 Slovene (Yugoslav) fast ascent: what the 32 hours covers",
+   "versions": [
+    {
+     "claim": "Wikipedia: 32 hours from base to summit.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
+     "quote": "In August 1986, Gasherbrum II was successfully ascended by a Slovene expedition in only 32 hours from the base to the peak"
+    },
+    {
+     "claim": "AAJ 1987 (Tomo Cesen): a 32-hour round trip; 14 hours from a bivouac on the plateau to the summit on 4 August 1986.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-broad-peak-gasherbrum-ii-and-southeast-face-of-k2/",
+     "quote": "They made the round-trip from a different Base Camp in 32 hours. From a bivouac on the plateau, they reached the summit in 14 hours on August 4.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "First alpine-style ascent",
+   "versions": [
+    {
+     "claim": "Wikipedia: Nottaris and Zünd, 3 August 1981, were the first in alpine style.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
+     "quote": "Swiss Mountaineers Romolo Nottaris and Tiziano Zünd were the first to reach the summit in alpine style on August 3, 1981."
+    },
+    {
+     "claim": "AAJ 1979 issue: a German pair climbed alpine style from 20,000 feet; one of them reached the summit alone.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii/",
+     "quote": "Adi Fischer and I, Germans, went on alpine-style and bivouacked on August 7, at 21,325 feet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1982: Nottaris's own report gives the date and the six-day push and makes no 'first' claim.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-6/",
+     "quote": "We set out on July 28 and after six days and five bivouacs, on August 3 at eleven A.M. we got to the summit (8035 meters, 26,360 feet).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1982: a French party also set out alpine style on 1 August 1981, summiting on 6 August.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-5/",
+     "quote": "After much bad weather, we set out on August 1 alpine-style for the summit.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass",
+   "note": "No AAJ page read calls any of these the first alpine-style ascent."
+  },
+  {
+   "what": "1956: day the summit party left Camp III",
+   "versions": [
+    {
+     "claim": "Wikipedia: they left Camp III on 6 July, bivouacked and summited at 11:30 am on 7 July.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Gasherbrum_II",
+     "quote": "After opening up a route, they left Camp III on July 6. The group spent the night in a bivouac sack and reached the top at 11:30 am the next day."
+    },
+    {
+     "claim": "AAJ 1957 prints 7 July both for leaving Camp III and for the summit, with a bivouac in between; the two dates cannot both be right as printed.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-second-ascent-of-the-mustagh-tower-eastern-arete/",
+     "quote": "On July 7 the leader, Fritz Moravec, with Josef Larch and Hans Willen- part, left Camp III and started up the ice slopes above",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Honeymoon (2019): figures that differ between reports",
+   "versions": [
+    {
+     "claim": "ExplorersWeb (earlier pass): bergschrund at 6,050 m; the earlier pass also recorded a rock outcrop of about 100 m, a return to Camp 1 42 hours after leaving, and the route name written Honey Moon.",
+     "sourceUrl": "https://explorersweb.com/urubko-on-his-honeymoon/",
+     "quote": "I crossed the first small bergschrund (6,050 m) at the foot of the wall, then moved up ice and firn, past seracs and avalanche-prone slopes."
+    },
+    {
+     "claim": "AAJ 2020 (his own report): bergschrund at 6,100 m; rock barrier 120 m; back at Camp 1 around 9 am on 2 August; route name written Honeymoon.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-complete-southwest-face/",
+     "quote": "I left Camp 1 (ca 5,900m) at 7 p.m. on July 31 and crossed the bergschrund (6,100m) below the couloir at 8:40 p.m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 2020: return time.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-complete-southwest-face/",
+     "quote": "I descended the normal route through the night, arriving back at Camp 1 at around 9 a.m. on the August 2.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "How the 1975 French, 1988 Dutch and 1995 routes are named",
+   "versions": [
+    {
+     "claim": "8000ers.com: 'S Ridge-E Ridge' (1975), 'S Ridge-SE Face-E Ridge' (1988), 'SW Ridge-W Ridge' (1995).",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=208",
+     "quote": "2 18. 06. 1975 S Ridge-E Ridge 3 8034 BATARD Marc F"
+    },
+    {
+     "claim": "AAJ 1976: south spur.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-south-spur/",
+     "quote": "We decided on the unclimbed south spur",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1986: the French route is on the southeast ridge.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-and-ii/",
+     "quote": "by the 1975 French route up the southeast ridge",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1990: the Dutch line is a partially new route on the southeast ridge with a variant east of it.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+     "quote": "making a partially new route on the southeast ridge",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1996: Carsolio climbed the west-southwest face to the west ridge.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-21/",
+     "quote": "via the unclimbed west-southwest face to the west ridge",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 2019: Carsolio climbed the southwest spur directly to the summit.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-southwest-face/",
+     "quote": "The right-hand ridge (southwest spur) was climbed directly to the summitin 1995 by Carlos Carsolio (Mexico)",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass",
+   "note": "Naming differences only; whether the 1988 Dutch line shares its lower part with the 1975 French spur is not stated on any page read."
+  },
+  {
+   "what": "Boivin's hang-glider flight, July 1985: where the climb started and where he landed",
+   "addedFrom": "aaj-pass-checker",
+   "versions": [
+    {
+     "claim": "AAJ 1986 (Nyka): 16 hours from Base Camp to the summit, and a flight to Base Camp.",
+     "quote": "Six days later Boivin again reached the summit—in 16 hours from Base Camp! On the top he had to spend four hours to free the hang-glider from fresh snow and to start when there was no wind. The flight to Base Camp took 20 or 25 minutes.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-parachuting-and-hang-gliding/"
+    },
+    {
+     "claim": "AAJ 1986 (Jaccoux): set out from Camp I on 13 July, Camp IV that day, summit on 14 July, landing at Camp I.",
+     "quote": "On July 13 Boivin set out from Camp I with porter Ghulam Hassan and climbed to Camp IV at 7400 meters. After climbing solo to the summit on July 14, he descended to Camp I in the hang-glider.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-8/"
+    }
+   ]
   }
  ],
  "notFound": [
-  "American Alpine Journal: every publications.americanalpineclub.org article URL answers with a 301 redirect to americanalpineclub.org, a host this session's network refuses, so NO AAJ page was read. Unread leads cited by Wikipedia: /articles/12197703600 (Gasherbrum II and III, 1975), /articles/12197654000 (Gasherbrum II and III, 1976 volume), /articles/12198531101 and /articles/12198531102 (1984 traverse; 1984 French ski descent), /articles/12198727902 (1986), /articles/12199732902 (1996 enchainment).",
-  "Line descriptions, camps, grades and difficulties for the 1975 French (S Ridge-E Ridge), 1975 Polish (SW Ridge-NW Face), 1983 Kukuczka-Kurtyka (SE Ridge), 1988 Dutch (S Ridge-SE Face-E Ridge), 1995 Carsolio (SW Ridge-W Ridge), 2006 Swiss (GII East NE Face) and 2018 West Face routes: only the route names, dates and names in the 8000ers.com table and one-line mentions on Wikipedia/ExplorersWeb were found.",
-  "Any grade for any route (only Wikipedia's 'Snow/ice climb' for the easiest route).",
-  "First solo ascent: no fetched page names a first solo. Leads only: 8000ers.com lists a single name for the 1995 SW Ridge-W Ridge route (Carsolio); Wikipedia records a 1997 'solo speed ascent' by Boukreev and Urubko's 2019 solo new route.",
-  "An explicit statement that the 1956 first ascent was made without bottled oxygen (only the implication from the 8000ers.com list of seven peaks first climbed with oxygen).",
-  "Which route the 2011 winter ascent followed, and any earlier winter attempts on Gasherbrum II.",
-  "Which route the first women's ascent (12 August 1975) followed; an English Wikipedia article for either climber (404).",
+  "Grades: after the AAJ pass only Honeymoon (2019) has an overall grade (TD WI3 M6) and the 2007 north spur has a rock grade for its approach pillar (UIAA 5+, 6). No AAJ report read prints a grade for the normal route, the 1975 French, 1975 Polish, 1983, 1988, 1995, 2006 or 2018 lines; only slope angles are given.",
+  "First solo ascent: still not named by any page read, AAJ included. Solo climbs reported by the AAJ are listed in summary.firstSoloNote (1978-season Brosig from 24,300 feet, Boivin 1985, Peche 1988, Lafaille 1996); none is called a first.",
+  "An explicit statement that the 1956 first ascent was made without bottled oxygen: still not found; the AAJ 1957 note does not mention oxygen.",
   "A complete list of ascents: 8000ers.com offers no 'all ascents' list for Gasherbrum II on its peak page (route, nation and fatality tables only, to 31 Dec 2009). Ascent counts per route after 2009 were not found.",
   "The Himalayan Database does not cover Pakistan peaks; www.alanarnette.com was not requested because sibling jobs in this session found the host refused.",
-  "Second ascents/repeats of the non-normal routes: 8000ers.com counts to 2009 show none beyond the first parties except the 1975 French route (3 ascents, two names printed).",
-  "Significant unclimbed or attempted-only lines: no fetched source highlights one for Gasherbrum II (Wikipedia notes only that Messner in 1982 'could not use the new routes as planned').",
   "Accidents from 2023 onward specific to Gasherbrum II: none found on the fetched pages.",
-  "Members and leader of the 1988 Dutch party beyond the four summit names; expedition names for the 1988, 1995 and 2018 climbs.",
-  "Month and exact dates of the 1984 Messner-Kammerlander traverse: only Wikipedia's 'In July 1984' (uncited); recorded as year only.",
-  "Who skied from the summit in August 1984 (French expedition): not stated clearly on the fetched pages; summary.firstSkiOrSnowboardDescent is therefore null.",
-  "A statement that the 18 June 1975 French ascent was the second ascent of the mountain: implied by the 8000ers.com tables only, so not asserted."
+  "AAJ pass: leaders for the 1983 (two-man expedition, none named), 1995, 2007 and 2018 first ascents are not named in the AAJ reports read.",
+  "AAJ pass: the 'see above' report on the Samdruk-led expedition (AAJ 1996) to which Carsolio's 1995 climb was attached was not located; nor was High Mountain Sports 157, which the AAJ cites for it.",
+  "AAJ pass: no AAJ report was found for the 2006 Haag-Böhm-Stitzinger speed and ski ascents, for the 1997 Boukreev or 2001 Urubko speed ascents, or for any new route, first repeat or significant non-standard attempt on Gasherbrum II after 2021 (search of 331 AAJ results for 'Gasherbrum II').",
+  "AAJ pass: the year of the Brosig ascent is not printed on its page (AAJ 1979 issue; days in August only), and the 1985 repeats of the French route are dated by day and month in the AAJ 1986 volume.",
+  "AAJ pass: Urubko's photo-topo of Honeymoon is linked from the AAJ 2020 page but was not downloaded."
  ],
  "sourceNotes": [
   "8000ers.com (Eberhard Jurgalski): Gasherbrum II peak page and its three PDF tables (Routes, Nations, Fatalities), 'Statistics to 31.12.2009'; General Info page (first-ascents tables). The route table is the index for routes 1-8 here. The site forbids copying its lists; only short row quotes are used as evidence.",
   "English Wikipedia (wikitext read 2026-12-30): Gasherbrum II, Gasherbrum, Gasherbrum III, Eight-thousander, List of deaths on eight-thousanders, and the articles on Fritz Moravec, Jerzy Kukuczka, Wojciech Kurtyka, Carlos Carsolio, Karl Unterkircher, Adam Bielecki, Denis Urubko, Simone Moro, Cory Richards, Reinhold Messner, Luis Stitzinger, Benedikt Böhm, Jean-Marc Boivin, Anatoli Boukreev, Alison Chadwick-Onyszkiewicz, Leila Esfandyari, Aleksander Ostrowski, Tamara Lunger, Romolo Nottaris. Quotes are given with wiki markup and reference tags removed.",
   "ExplorersWeb articles 2018-2026 (climber's guide, season recaps, Urubko 2019 reports, ski and paragliding pieces).",
   "Not readable: American Alpine Journal (redirects to a refused host). Not applicable: Himalayan Database (Nepal only).",
-  "Checker pass (2026-12-30): every cited page was re-fetched live (8000ers.com peak page, General Info page and the three PDF tables; all cited Wikipedia articles as raw wikitext; all cited ExplorersWeb articles) and every url+quote pair re-tested against the fresh text. The 8000ers.com site footer states that no text, list or table may be copied or republished without written permission; only short evidence rows are quoted here, and the owner should decide whether to show them verbatim."
+  "Checker pass (2026-12-30): every cited page was re-fetched live (8000ers.com peak page, General Info page and the three PDF tables; all cited Wikipedia articles as raw wikitext; all cited ExplorersWeb articles) and every url+quote pair re-tested against the fresh text. The 8000ers.com site footer states that no text, list or table may be copied or republished without written permission; only short evidence rows are quoted here, and the owner should decide whether to show them verbatim.",
+  "American Alpine Journal pass (2026-12-30): americanalpineclub.org was reachable. Search used https://americanalpineclub.org/search?s=Gasherbrum+II&content_types[]=aaj (the form field is 's'; 'q' returns no results); all 28 result pages (331 results) were listed and 83 article pages fetched from https://americanalpineclub.org/publications/aaj/<slug>/ and cached. Every AAJ quote in this file was tested by script against the cached page text. Additions carry addedFrom: 'aaj-pass'. AAJ volume years are taken from each page's metadata; several older pages print day and month only."
+ ],
+ "notFoundResolved": [
+  {
+   "item": "American Alpine Journal: every publications.americanalpineclub.org article URL answers with a 301 redirect to americanalpineclub.org, a host this session's network refuses, so NO AAJ page was read. Unread leads cited by Wikipedia: /articles/12197703600 (Gasherbrum II and III, 1975), /articles/12197654000 (Gasherbrum II and III, 1976 volume), /articles/12198531101 and /articles/12198531102 (1984 traverse; 1984 French ski descent), /articles/12198727902 (1986), /articles/12199732902 (1996 enchainment).",
+   "answer": "Read in this pass: americanalpineclub.org now answers. The six leads were all read (1975 Polish article and note, 1983 new routes, 1984 traverse, 1984 ski descent, 1985/86 reports, 1996 enchainment) along with the other AAJ pages listed in sourceNotes.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-and-iii-1975/",
+   "quote": "Gasherbrum II and III, 1975",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "Which route the 2011 winter ascent followed, and any earlier winter attempts on Gasherbrum II.",
+   "answer": "Normal Route up the southwest ridge (AAJ 2011). Earlier winter attempts on Gasherbrum II: still not found.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-gasherbrum-ii-8035m-first-winter-ascent/",
+   "quote": "reached the summit of Gasherbrum II via the Normal Route up the southwest ridge",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "Which route the first women's ascent (12 August 1975) followed; an English Wikipedia article for either climber (404).",
+   "answer": "The Austrian (normal) route, east ridge finish (AAJ 1976 and 1977). English Wikipedia articles for the two climbers: still not found.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-and-iii/",
+   "quote": "made the first female ascent of Gasherbrum II, repeating the Austrian route",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "Members and leader of the 1988 Dutch party beyond the four summit names; expedition names for the 1988, 1995 and 2018 climbs.",
+   "answer": "Leader Ronald Naar, evacuated before the climb; the summit four are the only climbing members named. The AAJ title is Netherlands Gasherbrum II Ascent, 1988. Expedition names for 1995 and 2018: still not found (1995: permit of a Samdruk-led expedition).",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+   "quote": "We lost our leader, Ronald Naar, two weeks after leaving the Netherlands.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "Month and exact dates of the 1984 Messner-Kammerlander traverse: only Wikipedia's 'In July 1984' (uncited); recorded as year only.",
+   "answer": "23 to 30 June 1984; Gasherbrum II summit 25 June (AAJ 1985). Conflicts with Wikipedia's July; see disputes.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-ski-descent/",
+   "quote": "From June 23 to 30 Reinhold Messner and Hans Kammerlander traversed Gasherbrum II and Hidden Peak (Gasherbrum I).",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "Who skied from the summit in August 1984 (French expedition): not stated clearly on the fetched pages; summary.firstSkiOrSnowboardDescent is therefore null.",
+   "answer": "Patrice Bournat and Wim Pasquier, 6-7 August 1984 (AAJ 1985; AAJ 2022 calls it the first ski descent). summary.firstSkiOrSnowboardDescent is still null because the first is disputed with 2006.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-ii-attempt-2/",
+   "quote": "On the 6th Bournat and Pasquier reached the summit at ten A.M. while Dock went to 7700 meters. The pair skied back to 7500 meters.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "A statement that the 18 June 1975 French ascent was the second ascent of the mountain: implied by the 8000ers.com tables only, so not asserted.",
+   "answer": "Stated by the AAJ 2022 editor's note.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/gasherbrum-ii-first-ski-descent-of-french-spur-gasherbrum-i-ski-attempt/",
+   "quote": "This was the second ascent of Gasherbrum II.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "Second ascents/repeats of the non-normal routes: 8000ers.com counts to 2009 show none beyond the first parties except the 1975 French route (3 ascents, two names printed).",
+   "answer": "French route repeated twice in June 1985 (five climbers) and climbed and skied in 2021; a partial repeat of the lower Polish line (AAJ 1979); possible repeat of the Polish finish in 1990. No repeat found for the 1983, 1988, 1995, 2007, 2018 or 2019 lines.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-ii-and-k2/",
+   "quote": "by the 1975 French route",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "Significant unclimbed or attempted-only lines: no fetched source highlights one for Gasherbrum II (Wikipedia notes only that Messner in 1982 'could not use the new routes as planned').",
+   "answer": "Attempted lines from China (north face 1998, northeast ridge 1999 and 2007, northeast pillar looked at in 2006), a direct southeast ridge finish tried in 1982, and a planned line from the Gasherbrum La in 1990 are now recorded.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-gasherbrum-ii-northeast-ridge-attempt/",
+   "quote": "having reached a high point of 6780 meters",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "item": "Line descriptions, camps, grades and difficulties for the 1975 French (S Ridge-E Ridge), 1975 Polish (SW Ridge-NW Face), 1983 Kukuczka-Kurtyka (SE Ridge), 1988 Dutch (S Ridge-SE Face-E Ridge), 1995 Carsolio (SW Ridge-W Ridge), 2006 Swiss (GII East NE Face) and 2018 West Face routes: only the route names, dates and names in the 8000ers.com table and one-line mentions on Wikipedia/ExplorersWeb were found.",
+   "answer": "Line descriptions are now sourced for all seven routes (1975 French, 1975 Polish, 1983, 1988, 1995, 2006, 2018). Grades were not printed for any of them; see the remaining item.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-netherlands-gasherbrum-ii-ascent-1988/",
+   "quote": "From there we made a new variant on the glaciated southeast side east of the southeast ridge with a second bivouac.",
+   "addedFrom": "aaj-pass"
+  }
  ]
 }

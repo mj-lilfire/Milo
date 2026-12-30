@@ -68,7 +68,10 @@ public:
 	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
 	bool IsLayerOn(const TCHAR* Layer) const;
+	/** Three lines in normal use; the last is the short credit. Clicking it adds the full credits above. */
 	TArray<FString> GetCaptions() const;
+	/** The overlay says where it drew the credit line, in window pixels, so that a click on it can be told from a pick. */
+	void SetCreditArea(const FBox2D& Area) const { CreditArea = Area; }
 	/** False for straight links between waypoints, which must not look like a route. */
 	bool IsLineMapped() const { return !bLineNotPlaced; }
 	/** Where the notes start, as a fraction of the 3D view: their bottom left corner. */
@@ -121,9 +124,11 @@ private:
 	TArray<FS8KMapPoint> Markers;
 	FString RouteBasis;
 	/** Credits the terrain and imagery need wherever they are shown: unreal/embed-credits.json. */
+	FString CreditLine;
 	TArray<FString> Credits;
+	bool bCreditsOpen = false;
+	mutable FBox2D CreditArea = FBox2D(FVector2D::ZeroVector, FVector2D::ZeroVector);
 	TMap<FString, FString> SnowDates;
-	int32 UnverifiedCount = 0;
 	bool bRouteKnown = false;
 	int32 NotPlacedCount = 0;
 	int32 CampsNotPlaced = 0;

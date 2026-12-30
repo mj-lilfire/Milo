@@ -51,7 +51,7 @@ def dress(clean):
         if lb.startswith("S8K_Plume"):
             a.set_actor_hidden_in_game(clean and os.environ.get("S8K_SHOW_PLUME") != "1")
         elif lb.startswith("S8K_Route"):
-            a.set_actor_hidden_in_game(clean and os.environ.get("S8K_ROUTE") != "1")
+            a.set_actor_hidden_in_game(clean and (os.environ.get("S8K_ROUTE") != "1" or os.environ.get("S8K_CLEAN") == "1"))
 
 
 state = {"handle": None, "executor": None, "out": None, "log": [], "started": False, "ticks": 0}
@@ -299,13 +299,20 @@ def main():
             assert les.save_current_level(), "save failed"
             for shot, cam in cams:
                 add_job(queue, shot, make_sequence(shot, cam), state["out"])
+        if not FLY:                                                  # camera of every still, for the overlay script
+            for sname, cp, tp, focal in SHOTS:
+                loc = c.km_to_world(*cp); rot = look_at(loc, c.km_to_world(*tp))
+                with open(os.path.join(state["out"], sname + "_camera.json"), "w") as f:
+                    json.dump({"width": RES[0], "height": RES[1], "fps": 24, "space": "unreal", "frames": [
+                        {"pos": [loc.x, loc.y, loc.z], "yaw": rot.yaw, "pitch": rot.pitch, "roll": 0.0,
+                         "hfov": 2.0 * math.degrees(math.atan(18.0 / focal))}]}, f, indent=1)
         with open(os.path.join(state["out"], "manifest.json"), "w") as f:
             json.dump({"date": datetime.datetime.now().isoformat(timespec="seconds"),
                        "method": ("Movie Render Queue, path tracer, %d samples" if os.environ.get("S8K_PATHTRACE") else "Movie Render Queue, deferred, %d temporal samples, AA off") % TEMPORAL_SAMPLES,
                        "lighting": "day %s, solar time %s h (S8K_DAY / S8K_TIME; blank = the level's saved sun)" % (os.environ.get("S8K_DAY", ""), os.environ.get("S8K_TIME", "")),
                        "resolution": RES,
                        "shots": [{"id": s[0], "cameraKmAltM": s[1], "targetKmAltM": s[2], "focalMm": s[3]} for s in SHOTS],
-                       "credit": json.load(open(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_detail.json")))["note"] + " Colour: Contains modified Copernicus Sentinel data. Glacier outlines: (c) OpenStreetMap contributors. Rock units from research/geology_units.json. Ice shading and the summit plume are illustrative." + ("" if os.environ.get("S8K_NO_ICEFALL") or c.PEAK != "everest" else " The Khumbu Icefall mesh is generated (illustrative, not surveyed).") + (" Route line and camp positions (c) OpenStreetMap contributors, ODbL; approximate, not for navigation." if os.environ.get("S8K_ROUTE") == "1" else "")},
+                       "credit": json.load(open(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_detail.json")))["note"] + " Colour: Contains modified Copernicus Sentinel data. Glacier outlines: (c) OpenStreetMap contributors. Rock units from research/geology_units.json. Ice shading and the summit plume are illustrative." + ("" if os.environ.get("S8K_NO_ICEFALL") or c.PEAK != "everest" else " The Khumbu Icefall mesh is generated (illustrative, not surveyed).") + (" Route line and camp positions (c) OpenStreetMap contributors, ODbL; approximate, not for navigation." if os.environ.get("S8K_ROUTE") == "1" and os.environ.get("S8K_CLEAN") != "1" else "")},
                       f, indent=1)
         log("queued %d jobs to %s" % (len(SHOTS), state["out"]))
         state["handle"] = unreal.register_slate_post_tick_callback(tick)

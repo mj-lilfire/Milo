@@ -18,7 +18,14 @@
    "leader": "Jean Franco",
    "style": "oxygen used (climbing and sleeping); 9 summiters in three parties 15-17 May",
    "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
-   "quote": "MAKA Jean Couzy 1955 Spr May 15 France"
+   "quote": "MAKA Jean Couzy 1955 Spr May 15 France",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu/",
+     "quote": "On May 15 Lionel Terray and Jean Couzy, the first summit party, climbed the first 1,000 feet above this high camp up the right side of a snow terrace on wind-etched snow in an hour!",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   "firstWinterAscent": {
    "date": "2009-02-09",
@@ -37,7 +44,14 @@
    "leader": "Simone Moro",
    "style": "no oxygen; two-man team; normal route with a direct couloir to the Makalu La",
    "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
-   "quote": "MAKA Simone Moro 2008 Win Feb 09 13:53 Italy"
+   "quote": "MAKA Simone Moro 2008 Win Feb 09 13:53 Italy",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/roar-of-the-wind-the-first-winter-ascent-of-makalu/",
+     "quote": "Ascent: First winter ascent of Makalu (8,485m) by Simone Moro (Italy) and Denis Urubko (Kazakhstan).",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   "firstWithoutSupplementaryOxygen": {
    "date": "1975-10-06",
@@ -68,7 +82,14 @@
    "leader": "Catherine (Kitty) Calhoun",
    "style": "no oxygen, via the West Pillar; summited with John Schutt (USA)",
    "sourceUrl": "https://www.himalayandatabase.com/scripts/peaksmtr.php",
-   "quote": "MAKA Catherine Howell (Kitty) Calhoun 1990 Spr May 18 11:45 USA"
+   "quote": "MAKA Catherine Howell (Kitty) Calhoun 1990 Spr May 18 11:45 USA",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/a-himalayan-classic-makalus-west-pillar/",
+     "quote": "Ascent: Makalu, 8463 meters, 27,766 feet, Fourth Ascent of West Pillar, First Female Ascent of Makalu by any route, May 18, 1990 (K. Grissom, Schutt).",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   "firstSkiOrSnowboardDescent": {
    "date": "2022-05-09",
@@ -83,7 +104,19 @@
    "leader": "Adrian Ballinger",
    "style": "oxygen used from 7500m to summit; skied from about 15m below the true summit to crampon point at 5800m, with one 60m rappel in the French Couloir",
    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-221-02",
-   "quote": "I downclimbed from true Summit approx 15m (passing climbers coming up). Then put on my skis to descend. I took skis off one more time to make a 60m rappel on rock in the middle of French Couloir."
+   "quote": "I downclimbed from true Summit approx 15m (passing climbers coming up). Then put on my skis to descend. I took skis off one more time to make a 60m rappel on rock in the middle of French Couloir.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-first-ski-descent/",
+     "quote": "On May 9, Adrian Ballinger (USA) made a ski descent of Makalu (8,463m).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-first-ski-descent/",
+     "quote": "From the top, he downclimbed about 15m of technical ridge to avoid climbers making their way to the summit, then put on his skis.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   "otherFirsts": [
    {
@@ -100,7 +133,14 @@
     "style": "no oxygen, normal route",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-781-01",
     "quote": "Ang Chepal from bottom to top no oxygen.",
-    "what": "First ascent of the normal route (Makalu La-NW Ridge) without oxygen as marked in the 8000ers.com routes table, and the first success on that route in the HDB expedition list since 1955 (derived from the list order)"
+    "what": "First ascent of the normal route (Makalu La-NW Ridge) without oxygen as marked in the 8000ers.com routes table, and the first success on that route in the HDB expedition list since 1955 (derived from the list order)",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-3/",
+      "quote": "Already on May 1 our first rope reached the summit: Herman Warth, leader, and Ang Chepal, sirdar. The latter did not use oxygen and did not have his blood thinned.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    {
     "date": "1981-04-25",
@@ -116,7 +156,14 @@
     "style": "unaccompanied summit push from Camp 3 on the normal route after Sherpas descended; no oxygen; camps placed with team and Sherpas",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-811-02",
     "quote": "Robert Schauer made an unaccompanied ascent of Makalu on 25 April.",
-    "what": "Earliest summit reached alone that the sources record (unaccompanied summit push from Camp 3 on an expedition with camps and Sherpas). No fetched source calls it the first solo of Makalu; which ascent counts as the first solo is unresolved, see disputes[]"
+    "what": "Earliest summit reached alone that the sources record (unaccompanied summit push from Camp 3 on an expedition with camps and Sherpas). No fetched source calls it the first solo of Makalu; which ascent counts as the first solo is unresolved, see disputes[]",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-solo-and-without-oxygen/",
+      "quote": "It was hard to believe that in only 16 days from arrival in Base Camp I had reached the summit solo and without artificial oxygen.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    {
     "date": "1981-10-15",
@@ -148,7 +195,14 @@
     "style": "no oxygen; alone on the summit push; up West Pillar (ropes fixed beforehand with four Nepalis), down the normal route",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-881-01",
     "quote": "He descended the normal route in the first traverse of Makalu",
-    "what": "First traverse of Makalu (up West Pillar, down NW Ridge)"
+    "what": "First traverse of Makalu (up West Pillar, down NW Ridge)",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-buttress-one-day-solo-ascent/",
+      "quote": "I got to the summit at 9:45 A.M. on April 27.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    {
     "date": "1995-05-21",
@@ -214,8 +268,8 @@
    "side": "north-west side from the Barun/Chago glaciers, Nepal (upper part on the north face above the Makalu La, on the Nepal-China border)",
    "isNormalRoute": true,
    "matchesProjectRouteId": "makalu-nw-ridge",
-   "description": "From base camp on the Barun Glacier moraine the route climbs the Chago Glacier side to the Makalu La (about 7400m), the col between Makalu and Kangchungtse (Makalu II), crosses a wind-exposed plateau to a last camp and climbs the French Couloir (about 8200m, mixed rock and ice) to the summit ridge and over a foresummit to the top. The guide quoted by ExplorersWeb calls the couloir the most complicated section and warns of mistaking the foresummit for the summit. Wind on and above the Makalu La is the recurring difficulty in every season.",
-   "grade": null,
+   "description": "From base camp on the Barun Glacier moraine the route climbs the Chago Glacier side to the Makalu La (about 7400m), the col between Makalu and Kangchungtse (Makalu II), crosses a wind-exposed plateau to a last camp and climbs the French Couloir (about 8200m, mixed rock and ice) to the summit ridge and over a foresummit to the top. The guide quoted by ExplorersWeb calls the couloir the most complicated section and warns of mistaking the foresummit for the summit. Wind on and above the Makalu La is the recurring difficulty in every season. [AAJ, aaj-pass] First-ascent report (AAJ 1956): a rock spur with 1,350 ft of fixed rope between Camps 4 and 5 leads to Camp 5 on the Makalu Col (24,442 ft); from there the route crosses the north slope almost on the level, climbs a wide couloir through seracs to Camp 6 (25,600 ft), follows the right side of a snow terrace and finishes by a steep rock climb onto the northwest ridge on the left of the cirque at the head of the terrace; the top was a small one-man snow spire. Later reports: 45-50 degree slopes below the summit couloir and 70 degree passages on the final ridge (1978 party, AAJ 1979); the couloir to the col climbed in 1987 ('Messner couloir') is over 2000 vertical feet at nearly 45 degrees, and that party named the crux as two towers on the summit ridge, a nearly vertical 250 ft false summit and the summit pyramid, joined by a 300 ft knife-edged ridge (AAJ 1988).",
+   "grade": "No overall grade given in the AAJ. AAJ 1988 (Porzak): \"fourth-class rock powdered with snow\" on the buttress left of the summit couloir; AAJ 1979 (Diemberger): 45-50 degree slopes below the couloir and \"70° passages\" on the final summit ridge (as given)",
    "firstAscent": {
     "date": "1955-05-15",
     "season": "spring",
@@ -233,7 +287,19 @@
     "leader": "Jean Franco",
     "style": "oxygen used (climbing and sleeping); 9 summiters in three parties 15-17 May",
     "sourceUrl": "https://en.wikipedia.org/wiki/Makalu",
-    "quote": "first summited on May 15, 1955, by Lionel Terray and Jean Couzy of a French expedition led by Jean Franco"
+    "quote": "first summited on May 15, 1955, by Lionel Terray and Jean Couzy of a French expedition led by Jean Franco",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu/",
+      "quote": "On May 15 Lionel Terray and Jean Couzy, the first summit party, climbed the first 1,000 feet above this high camp up the right side of a snow terrace on wind-etched snow in an hour!",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu/",
+      "quote": "The French expedition to Makalu led by Jean Franco deserves high praise.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": {
     "date": "2009-02-09",
@@ -252,7 +318,14 @@
     "leader": "Simone Moro",
     "style": "no oxygen; two-man team; normal route with a direct couloir to the Makalu La",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-084-01",
-    "quote": "1st winter ascent of Makalu"
+    "quote": "1st winter ascent of Makalu",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/roar-of-the-wind-the-first-winter-ascent-of-makalu/",
+      "quote": "Ascent: First winter ascent of Makalu (8,485m) by Simone Moro (Italy) and Denis Urubko (Kazakhstan). The two men climbed the northwest ridge after acclimatization trips as high as 7,350m. Starting from advanced base camp on February 7, they bivouacked at 6,900m and 7,650m before reaching the summit on February 9, 2009.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "otherSeasonFirsts": [
     {
@@ -277,7 +350,14 @@
      "style": "no oxygen; a more direct variation to the North (NNW) Ridge not passing the Makalu La",
      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-823-02",
      "quote": "North Ridge, not to Makalu La, new variation.",
-     "note": "Derived by the compilers from the order of the HDB Peak Expeditions Report, not stated outright by any source: this is the earliest autumn success listed under Makalu La-NW Ridge, but the party used a more direct variation that did not pass the Makalu La. The next autumn success listed on the route is 1985 (Italy, Spain; 5 summiters). Kukuczka (1981-10-15) had already finished up this side in autumn by his own route."
+     "note": "Derived by the compilers from the order of the HDB Peak Expeditions Report, not stated outright by any source: this is the earliest autumn success listed under Makalu La-NW Ridge, but the party used a more direct variation that did not pass the Makalu La. The next autumn success listed on the route is 1985 (Italy, Spain; 5 summiters). Kukuczka (1981-10-15) had already finished up this side in autumn by his own route.",
+     "alsoSupportedBy": [
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-4/",
+       "quote": "On September 30 leader Kazuo Yuda, Makoto Ishibashi and Dr. Yukihiro Michi- kawa climbed to the summit without artificial oxygen.",
+       "addedFrom": "aaj-pass"
+      }
+     ]
     }
    ],
    "repeats": "By far the most climbed route. 8000ers.com counts 263 of 323 ascents to 31.12.2009 on Makalu La-NW Ridge (159 of them without oxygen). The Himalayan Database lists 976 ascents of Makalu to spring 2026, nearly all recent expeditions on this route.",
@@ -290,7 +370,12 @@
     "1994-05-15: Anatoli Boukreev and Neal Beidleman summited without oxygen in a fast push from base camp (left BC 13 May 6:30 pm, summit 15 May 4:15 pm) (HDB MAKA-941-01).",
     "2009 winter: Moro and Urubko used a direct couloir to the Makalu La, out of the sun but sheltered from wind; the lines diverge at 7000m (HDB MAKA-084-01).",
     "2022-05-09: first ski descent (Adrian Ballinger) and 17h 18min ABC-to-summit ascent (Egloff, Miranda) on the same day (HDB MAKA-221-02).",
-    "Winter attempts on this route before 2009: 1981-82 (UK), 1985-86 (Japan; Messner), 1987-88 (Poland), 1990-91 (Wielicki, to 7400m), 1996-97 (Spain), 2005-06 (Lafaille, disappeared), 2007-08 (Italy; Kazakhstan) (HDB Peak Expeditions Report)."
+    "Winter attempts on this route before 2009: 1981-82 (UK), 1985-86 (Japan; Messner), 1987-88 (Poland), 1990-91 (Wielicki, to 7400m), 1996-97 (Spain), 2005-06 (Lafaille, disappeared), 2007-08 (Italy; Kazakhstan) (HDB Peak Expeditions Report).",
+    "1982-09-30 (AAJ 1983): the Japanese autumn ascent used four high camps on a line 'more direct to the northwest ridge than the standard route'; AAJ spells the third summiter 'Michikawa' (HDB: Michiwaki). [aaj-pass]",
+    "1985-05-16 (AAJ 1986): two Spanish climbers (Mari Abrego, Enrique 'Kiko' de Pablo) reached the summit in a six-day push with bivouacs, passing below the southwest face of Kangchungtse to the Makalu Col and then the corridor between the northwest ridge and the north-face seracs. [aaj-pass]",
+    "1987 (AAJ 1988): an American party fixed thirteen rope lengths in the 'Messner couloir' to the Makalu Col; summits 12 and 16 May 1987. [aaj-pass]",
+    "1993-05-22 (AAJ 1994): six members of an Italian-led party climbed alpine style after a West Face attempt and took 'a new variant on the northeast ridge' from 8100m to the summit. [aaj-pass]",
+    "1995-05-18 (AAJ 1996): Ed Viesturs, Rob Hall and Veikka Gustafsson made what the AAJ called 'the fastest ascent yet achieved on Makalu', without Sherpa support or bottled oxygen (no time given). [aaj-pass]"
    ],
    "sources": [
     {
@@ -328,6 +413,78 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-551-01",
      "quote": "BC(04/04,4700m),C1(5300m),C2.ABC(5800m),C3(07/05,6400m),C4(08/05,7000m),C5(09/05,7410m),C6(14/05,7800m),Smt(15-17/05)"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu/",
+     "quote": "The rock spur between Camps 4 and 5 necessitated 1,350 feet of fixed rope.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu/",
+     "quote": "From Camp 5 the route lay comparatively flat across the north slope and then up a wide couloir, luckily covered with excellent firm snow.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu/",
+     "quote": "There they rejected the corniced ridge on the right in favor of a steep rock climb onto the northwest ridge on the left of the cirque at the head of the terrace.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-3/",
+     "quote": "On May 1 Warth and Ang Chepal encountered deep snow up the 45° to 50° slopes leading to the couloir.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-2/",
+     "quote": "That, in turn, required climbing and fixing the so-called Messner couloir, a snow-rock-and-ice gully which extended over 2000 vertical feet at an average angle of nearly 45°.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-2/",
+     "quote": "Then came the crux of the climb, the twin towers. The first, the false summit, was a 250-foot nearly vertical gendarme which provided access to the final summit pyramid. Separating the two was a 300-foot knife-edged ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-4/",
+     "quote": "The route was more direct to the northwest ridge than the standard route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-by-west-face-and-ascent-by-normal-route/",
+     "quote": "On the last part, from 8100 meters to the summit, they did not follow the normal route but took a new variant on the northeast ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-5/",
+     "quote": "On May 16 we left our bivouac at one A.M. and ascended the corridor between the northwest ridge and the séracs of the north face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-21/",
+     "quote": "The following morning, October 17, we began up the 3000-foot-high couloir and arrived at Bivouac III at 7400 meters with very strong winds.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-ascents-and-tragedy/",
+     "quote": "On May 18, an international trio consisting of Ed Viesters (US), Rob Hall (NZ) and Veikka Gustafsson (FIN) made the fastest ascent yet achieved on Makalu, and did so without Sherpa support or bottled oxygen.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-2/",
+     "quote": "Ascent: Makalu, 8481 meters, 27,825 feet, via the northwest ridge, on May 12, 1987 (Porzak, Pizzo, Lhakpa Nuru) and on May 16, 1987 (Neptune, Dawa Nuru, Motilal).",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-2/",
+     "quote": "It was fourth-class rock powdered with snow and an occasional section of ice.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-3/",
+     "quote": "The final summit ridge required careful belaying with 70° passages.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -342,8 +499,8 @@
    "side": "south-east ridge from the Barun valley via the South Col, Nepal (the ridge is the Nepal-China border higher up)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A very long ridge climbed over the South Col and the Black Gendarme, then by the eastern cwm to the top. The 1970 Japanese team reported that the Black Gendarme was the hardest part and took 18 days to pass; later parties (1995, 2004) camped or bivouacked in the eastern cwm and found steep, exposed ground above 8100m.",
-   "grade": null,
+   "description": "A very long ridge climbed over the South Col and the Black Gendarme, then by the eastern cwm to the top. The 1970 Japanese team reported that the Black Gendarme was the hardest part and took 18 days to pass; later parties (1995, 2004) camped or bivouacked in the eastern cwm and found steep, exposed ground above 8100m. [AAJ, aaj-pass] First-ascent report (AAJ 1971): base camp at 15,400 ft on the Barun Glacier; through the icefall (Camp I 17,400 ft, Camp II 19,350 ft) to Camp III (21,325 ft) right under the south col; a leftward traverse and a snow wall gain the ridge and the dome (Camp IV, 23,300 ft, the only flat place on the ridge big enough for ten tents); an easy snow ridge runs into a knife-edge and then the rock wall of the Black Gendarme (17 days to pass), with Camp V in a rock cave at 24,600 ft; over a 26,250 ft peak to the saddle and Camp VI (25,750 ft); then a rock wall to about 27,225 ft and the summit ridge. Loads went by an easier way down to the northern glacier (Camp V', 24,000 ft) and up to the saddle. The report gives the ridge as some six miles long and 16,500 ft of rope fixed. Later parties (1980, 1984, 1995, 2004) left the crest below the Black Gendarme, descended into the eastern cwm and climbed the headwall at its back. The lower continuation of the ridge from the Barun side, over Peak 6,260m and Peak 6,825m to the South Col, was pioneered by Doug Scott's parties in the early 1980s (AAJ 2005).",
+   "grade": "No overall grade given in the AAJ. AAJ 2005 (Wagnon): ridge above Camp 3 \"(ca 55° with a final mixed pitch)\"; a \"30m rock step (about III)\" on the summit ridge above the eastern cwm headwall (as given)",
    "firstAscent": {
     "date": "1970-05-23",
     "season": "spring",
@@ -361,7 +518,19 @@
     "leader": "Masao Kumazawa, Yohei Ito",
     "style": "oxygen used (climbing); expedition style with six high camps; summit at 19:10",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-701-01",
-    "quote": "23rd Ozaki and Tanaka left C6 2:30 am; reached summit 7:10 pm."
+    "quote": "23rd Ozaki and Tanaka left C6 2:30 am; reached summit 7:10 pm.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+      "quote": "NEW ROUTE: Makalu 27,825 feet, by the Southeast Ridge, May 23, 1970 (Tanaka, Ozaki).",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+      "quote": "PERSONNEL: Masao Kumazawa, commander general; Yohei Itoh, leader; Makoto Hara, mountaineering leader",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [
@@ -403,7 +572,15 @@
     "1980 autumn and 1984 spring: Doug Scott's teams reached 8075m and 8370m on the ridge (HDB Peak Expeditions Report).",
     "Winter: 1980-81 Italian-Swiss attempt reached 7350m (leader Renato Casarotto); 1986 Japanese attempt (Noboru Yamada) abandoned in bad weather (HDB MAKA-804-01, MAKA-864-01).",
     "2004-05-29: Yannick Marcel Graziani (France) summited alone from a three-man team that had started on the East Ridge in Tibet and crossed the South Col (5600m) into Nepal to join the SE Ridge (HDB MAKA-041-07).",
-    "1970 first ascent: the second summiter is \"Hajime Tanaka\" in HDB and 8000ers.com, \"A. Tanaka\" in Wikipedia."
+    "1970 first ascent: the second summiter is \"Hajime Tanaka\" in HDB and 8000ers.com, \"A. Tanaka\" in Wikipedia.",
+    "1970 (AAJ 1971): a first pair (Kawaguchi, Goto) turned back on 21 May above 27,550 ft within about 300 yards of the summit and bivouacked at 27,225 ft; Tanaka and Ozaki reached the top at 7:10 pm on 23 May after their oxygen ran out near 27,225 ft. Sixteen climbers, 25 Sherpas, 100 oxygen bottles (mainly for sleeping). [aaj-pass]",
+    "1980-10 (AAJ 1981): Doug Scott, Roger Baxter-Jones and Georges Bettembourg, attempting a traverse, followed the ridge from base camp over P 6260 and P 6825, dropped into the eastern cwm below the Black Gendarme and camped at 26,500 ft before retreating in high wind. [aaj-pass]",
+    "1983 spring (AAJ 1984): American party (leader Ronald Matous), no oxygen or high-altitude porters, to 25,400 ft via the eastern cwm. [aaj-pass]",
+    "1984-05-29 (AAJ 1985): Scott, Jean Afanassieff and Stephen Sustad reached 8370m at the top of the eastern cwm headwall, about 300 ft below the summit, and retreated the same way. [aaj-pass]",
+    "1986-12 (AAJ 1987): two-man Japanese winter attempt (Noboru Yamada, Yasuhira Saito), alpine style, to 7500m on 9 and 11 December. [aaj-pass]",
+    "1995-10-09 (AAJ 1996): Daniel Mazur, Jonathon Pratt, Alex Nikifarov and Andy Collins: 'first alpine-style ascent of the southeast ridge' (push 4-9 October, no fixed ropes, oxygen, Sherpas or established camps; via the eastern cwm). [aaj-pass]",
+    "2004 spring (AAJ 2005): a 14-member British Services expedition attempting the 'southeast ridge integral' by the lower continuation over Peaks 6,260m and 6,825m reached about 7,500m. [aaj-pass]",
+    "2004-05-29 (AAJ 2005): Yannick Graziani reached the summit alone from the eastern cwm (partners turned back at 8,050m and about 8,250m) after the French trio came over a col from their Tibetan base and joined the British ropes; AAJ: 'This would appear to be the first time the lower south east ridge has been continued to the summit'. [aaj-pass]"
    ],
    "sources": [
     {
@@ -433,6 +610,113 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-701-01",
      "quote": "SE Ridge very long and had very difficult place where black gendarme was more difficult then we expected; took 18 days to push way up this and move above it."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+     "quote": "On April 1 Camp III (Advanced Base Camp) was established at 21,325 feet right under the south col.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+     "quote": "The snow ridge upwards from Camp IV starts with an easy, smooth slope and then runs into a difficult knife-edged ridge and finally into the rock wall of the Black Gendarme, the worst obstacle we had ever encountered.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+     "quote": "actually we barely made it over this obstacle after 17 full days of desperate attack in strong gusts of wind",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+     "quote": "Aside from the difficulty, the southeast ridge was some six miles long.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+     "quote": "We fixed some 16,500 feet of rope.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+     "quote": "Editor’s Note: This route was attempted by the California Himalayan Expedition in 1954, which reached 23,200 feet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-makalu-ii-ascent/",
+     "quote": "We therefore dropped down the northern side and into Makalu’s isolated eastern cwm.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-makalu-ii-ascent/",
+     "quote": "We pitched camp at 26,500 feet in very high winds.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-almost/",
+     "quote": "Makalu, 8463 metres, 27,766 feet, attempt via southeast ridge and eastern cwm, high point of 8370 meters, c. 27,500 feet, reached on May 29, 1984 (Afanassieff, D. Scott, Sustad).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-southeast-ridge-attempt/",
+     "quote": "Because of poor visibility and knee-deep snow they gave up at 25,400 feet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-winter-ascent/",
+     "quote": "Their alpine-style ascent came to a halt at 7500 meters when they twice reached that point from a bivouac at 7400 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-southeast-face/",
+     "quote": "In October, Dan Mazur, Jonathon Pratt, Alex Nikifarov and Andy Collins completed the first alpine-style ascent of the southeast ridge of Makalu (8481 meters).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-end-of-a-dream-an-alpine-style-ascent-of-the-southeast-ridge-of-makalu/",
+     "quote": "At 7700 meters, we finally arrived at the 100-meter couloir that we would downclimb into the eastern cwm.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-khumbu-region-mahalangur-east-makalu-section-makalu-southeast-ridge-integral-attempt/",
+     "quote": "This was first pioneered by Doug Scott on his three major attempts at an Alpine style traverse of Makalu in the early 1980s and involves crossing Peak 6,260m and then Peak 6,825m before a long and almost horizontal snow arete leads to the South Col.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-khumbu-region-mahalangur-east-makalu-section-makalu-southeast-ridge-integral-attempt/",
+     "quote": "the team members made the decision to abandon the route on the 24th, having reached a high point of ca 7,500m",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-khumbu-region-mahalangur-east-makalu-section-makalu-southeast-ridge-ascent/",
+     "quote": "This would appear to be the first time the lower south east ridge has been continued to the summit but the entire crest, super-integral, has yet to have an ascent.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+     "quote": "They stopped well over 27,550 feet and, in fact, what they saw ahead was the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+     "quote": "They kept on climbing without and stood on the summit of Makalu at 7:10.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-end-of-a-dream-an-alpine-style-ascent-of-the-southeast-ridge-of-makalu/",
+     "quote": "ASCENT: Makalu (8481 meters) via the southeast ridge, October 4-9, 1995 (Daniel Mazur, Jonathon Pratt, Alex Nikifarov, Andy Collins).",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-khumbu-region-mahalangur-east-makalu-section-makalu-southeast-ridge-ascent/",
+     "quote": "On the 28th they moved up the ridge (ca 55° with a final mixed pitch) to 7,600m, where a descent can be made to the Eastern Cwm.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-khumbu-region-mahalangur-east-makalu-section-makalu-southeast-ridge-ascent/",
+     "quote": "Graziani reached the ridge, then overcoming a 30m rock step (about III), continued up the corniced arete to arrive at the highest point around 4:30 p.m.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -448,8 +732,8 @@
    "side": "west pillar between the West Face and the South-West/South Face, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "The prominent pillar on the west side: snow ridge to the foot of the pillar, steep granite walls on the pillar proper (main difficulties end at about 7750m), a 50m rock step at about 8000m and easier ground to the summit. Roskelley described vertical pitches of \"class 6\" at altitude; ExplorersWeb calls it very exposed, technically very difficult, and especially so in Makalu's winds.",
-   "grade": "HDB note from Roskelley: \"some verticals pitches of class 6\"; Batard on the 8000m step: \"4 degree difficulty\" (as given, systems not specified)",
+   "description": "The prominent pillar on the west side: snow ridge to the foot of the pillar, steep granite walls on the pillar proper (main difficulties end at about 7750m), a 50m rock step at about 8000m and easier ground to the summit. Roskelley described vertical pitches of \"class 6\" at altitude; ExplorersWeb calls it very exposed, technically very difficult, and especially so in Makalu's winds. [AAJ, aaj-pass] First-ascent leader's report (AAJ 1972): base camp 16,000 ft; Camp II (17,400 ft) as advanced base at the start of the 'Twins arête', which leads to the foot of the west ridge and Camp III (21,500 ft); a severe, very steep mixed climb of 3000 ft to the base of the big step (Camp IV); the step, the key to the route, is a vertical barrier from 24,125 to 25,275 ft (UIAA V+, A2) with Camp V on a shelf at 25,100 ft and Camp VI at 25,275 ft above it; oxygen was used only from there. Roskelley (AAJ 1981) describes the 'Terrible Traverse' out onto the south face below Camp III (24,200 ft), vertical gullies and corners with old cable ladders on the step, and the pillar butting into the southeast ridge at 27,000 ft below a rock buttress. AAJ 2011 places the crux as a 30m rock wall of A1/2 at 7,700m.",
+   "grade": "HDB note from Roskelley: \"some verticals pitches of class 6\"; Batard on the 8000m step: \"4 degree difficulty\" (as given, systems not specified); AAJ 1972 (Paragot, leader of the first ascent): the big step from 24,125 to 25,275 feet \"(UIAA V+, A2)\"; AAJ 2011 (report of the 2010 Ukrainian ascent): \"a 30m rock wall of A1/2 at 7,700m\"",
    "firstAscent": {
     "date": "1971-05-23",
     "season": "spring",
@@ -467,7 +751,19 @@
     "leader": "Robert Paragot",
     "style": "oxygen used (climbing); expedition style, six high camps; summit at 16:15",
     "sourceUrl": "https://explorersweb.com/the-west-pillar-of-makalu-and-why-batards-speed-ascent-is-still-the-fastest/",
-    "quote": "Two French climbers, Bernard Mellet and Yannick Seigneur, made the first ascent of the West Pillar on May 23, 1971. They were members of a team led by Robert Paragot."
+    "quote": "Two French climbers, Bernard Mellet and Yannick Seigneur, made the first ascent of the West Pillar on May 23, 1971. They were members of a team led by Robert Paragot.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-ridge/",
+      "quote": "On May 23, in beautiful weather at last, Seigneur and Mellet left Camp VI at two A.M. and reached the 27,825-foot summit at 4:15 P.M.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-ridge/",
+      "quote": "It was composed of Lucien Bérardini, François Guillot, Robert Jacob, Claude Jager, Bernard Mellet, Jean-Claude Mosca, Jean-Paul Paris, Georges Payot, Yannick Seigneur, Dr. Jacques Marchal and I as leader.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [
@@ -489,7 +785,14 @@
      "style": "no oxygen; summits at 11:30 and 12:00; Badiola died in a fall on the descent",
      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-913-01",
      "quote": "The day 2 of October we climb the summit of Makalu from West Pillar.",
-     "note": "Derived by the compilers from the order of the HDB Peak Expeditions Report, not stated outright by any source. Loretan and Troillet reached the summit earlier the same morning (10:00, 10:30) by their variant, having joined the pillar at about 6500m (see west-pillar-loretan-troillet-variant); HDB numbers both parties as the same ascent (\"37th w/Swz\", \"37th w/Spa\")."
+     "note": "Derived by the compilers from the order of the HDB Peak Expeditions Report, not stated outright by any source. Loretan and Troillet reached the summit earlier the same morning (10:00, 10:30) by their variant, having joined the pillar at about 6500m (see west-pillar-loretan-troillet-variant); HDB numbers both parties as the same ascent (\"37th w/Swz\", \"37th w/Spa\").",
+     "alsoSupportedBy": [
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-ascent-of-the-west-pillar-and-tragedy/",
+       "quote": "During a period of 50 days, the group worked its way up the very difficult west pillar.",
+       "addedFrom": "aaj-pass"
+      }
+     ]
     }
    ],
    "repeats": "ExplorersWeb (2022): thirteen expeditions attempted the entire West Pillar and seven succeeded. 8000ers.com counts 12 ascents (10 without oxygen) to 31.12.2009 plus 2 on the 1991 variant. HDB successes: 1971, 1980, 1988, 1990, 1991 (two teams), 2004; later HDB entries on the pillar (2005, 2009, 2025) are unsuccessful.",
@@ -501,7 +804,13 @@
     "1991-10-02: Manu Badiola (Spain) fell from about 8300m on the descent after summiting (HDB MAKA-913-01).",
     "2004: four members of a Kazakh-led expedition summited (17 and 20 May); Vladislav Terzyul (Ukraine) and Jay Sieger (USA) did not return from the 17 May ascent (HDB MAKA-041-01).",
     "Winter attempts: Ivan Ghirardini solo to 7000m (January 1982); Krzysztof Wielicki solo to about 7300m (January 1991) (HDB MAKA-814-02, MAKA-904-01).",
-    "1983 autumn: two members of a New Zealand-Australian expedition died on the pillar (avalanche 3 Oct, fall 15 Oct) (HDB Peak Deaths Report)."
+    "1983 autumn: two members of a New Zealand-Australian expedition died on the pillar (avalanche 3 Oct, fall 15 Oct) (HDB Peak Deaths Report).",
+    "AAJ ascent count: 1990 Calhoun/Schutt 'Fourth Ascent of West Pillar' (AAJ 1991); 2 October 1991 Loretan/Troillet 'fifth ascent' and Vallès/Badiola 'sixth ascent' (AAJ 1992). AAJ 2011 says the last ascent before 2010 was in 2004. [aaj-pass]",
+    "1982 autumn (AAJ 1983): Romolo Nottaris, Jean Troillet and Yves Rausis, alpine style, to 24,275 ft 'where the greatest difficulties begin'. [aaj-pass]",
+    "1988-04-26/27 (AAJ 1989, Batard's own note): rope fixed to 7750m with two Nepali companions 8-25 April; left base camp (4950m) at 2 pm on 26 April, left the 5800m dump at 7 pm, slept two hours at the 7300m snow cave, summit 9:45 am on 27 April; descent by the standard route. [aaj-pass]",
+    "1989 spring (AAJ 1990): four-member Basque party (leader José Luis Zuloaga) passed the 7700m wall and the top of the buttress (7800m) and gave up at 8350m on the southeast ridge. [aaj-pass]",
+    "1993 spring (AAJ 1994): Catherine Destivelle and Erik Decamp to 7650m (14 May). [aaj-pass]",
+    "1990 (AAJ 1991): the crux at about 25,000 ft was climbed by an overhanging off-width crack left of the smooth wall with the broken 1971 ladder. [aaj-pass]"
    ],
    "sources": [
     {
@@ -535,6 +844,98 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
      "quote": "1971 Spr Nepal France Robert Paragot W Pillar Success 2 MAKA-711-01"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-ridge/",
+     "quote": "It was at the start of the magnificent Twins arête, which led to the foot of the west ridge, where we placed Camp III (21,500 feet).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-ridge/",
+     "quote": "The beginning of the ridge was a severe mixed climb, very steep, rising 3000 feet to the base of the big step, where we established Camp IV.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-ridge/",
+     "quote": "Oxygen was used only from there on.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/four-against-makalu/",
+     "quote": "Heavy snow and driving winds hampered our efforts to push further the next day, although we managed to stretch the rope across a section that the French had aptly named the “Terrible Traverse.”",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/four-against-makalu/",
+     "quote": "The West Pillar butted into the southeast ridge at 27,000 feet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/1980-makalu-west-pillar/",
+     "quote": "Roskelley’s team fixed 1,200 feet of rope to Camp 4 at 25,000 feet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/a-himalayan-classic-makalus-west-pillar/",
+     "quote": "To our left was an overhanging off-width crack and to the right, a smooth vertical wall with a useless, broken ladder at its base.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/a-himalayan-classic-makalus-west-pillar/",
+     "quote": "Ascent: Makalu, 8463 meters, 27,766 feet, Fourth Ascent of West Pillar, First Female Ascent of Makalu by any route, May 18, 1990 (K. Grissom, Schutt).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-buttress-one-day-solo-ascent/",
+     "quote": "I spent from April 8 to 25 with Iman Gurung and Onggel Sherpa fixing rope on the west buttress of Makalu up to 7750 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-ascent-of-the-west-pillar-and-tragedy/",
+     "quote": "Some time after the Swiss, the Spaniards completed the sixth ascent of the route; for Vallès, this was his fifth 8000er.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-buttress-attempt/",
+     "quote": "A bit later, at 8350 meters, the dangerous conditions and the lack of technical gear forced us to give up our attempt.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempts/",
+     "quote": "They had reached 7650 meters on May 14 before descending to rest and then unsuccessfully making what they hoped would be their final push to the top.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-and-baruntse/",
+     "quote": "We worked our route on Makalu’s west buttress up to 24,275 feet, where the greatest difficulties begin.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+     "quote": "The French (west) pillar has still received few ascents. On the last, in 2004, American Jay Sieger and Ukrainian Vladimir Terzyul reached the summit but were killed on the descent.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-buttress-one-day-solo-ascent/",
+     "quote": "I left Camp II at 2:30 A.M. by the light of my headlamp; it failed just before dawn.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-buttress-attempt/",
+     "quote": "It took us three hours to surmount a difficult wall at 7700 meters and at sundown we got to the top of the buttress at 7800 meters, where we rested for several hours.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-ridge/",
+     "quote": "The step, the key to our route, was a vertical barrier from 24,125 to 25,275 feet (UIAA V+, A2).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+     "quote": "The crux of the French Route is a 30m rock wall of A1/2 at 7,700m.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -548,7 +949,7 @@
    "side": "west side: West Face snow slopes to the West Pillar, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "After abandoning a West Face attempt at 7800m, the two Swiss gained the West Pillar part-way up from the West Face side and followed the pillar to the summit in a single lightweight push from base camp with no fixed camps. HDB puts the junction at 6500m, ExplorersWeb at 6,700m.",
+   "description": "After abandoning a West Face attempt at 7800m, the two Swiss gained the West Pillar part-way up from the West Face side and followed the pillar to the summit in a single lightweight push from base camp with no fixed camps. HDB puts the junction at 6500m, ExplorersWeb at 6,700m. [AAJ, aaj-pass] AAJ 1992 (Braham, from information given by Loretan): base camp at 5300m at the foot of the West Face; on 1 October the pair left at 1 am with light sacks and a 50m rope, started up the lower part of the West Face, traversed out onto the West Pillar and reached 7400m by 10 am; they left again at 5 pm, reached the top Spanish camp (8000m in the AAJ) and set out at midnight with the two Spaniards; a difficult rock section at 8200m lies beyond where the pillar merges into the southwest face; summit at 10 am on 2 October, and base camp nine hours after leaving the top. The AAJ does not give the height at which they gained the pillar.",
    "grade": null,
    "firstAscent": {
     "date": "1991-10-02",
@@ -567,7 +968,14 @@
     "leader": "Erhard Loretan",
     "style": "no oxygen; lightweight, no fixed camps; summits at 10:00 and 10:30",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-913-04",
-    "quote": "Changed route and reached W Pillar at 6500m; started up 1 Oct at 1 am from BC and joining 2 Spaniards at 7900m at 9 pm at small biv."
+    "quote": "Changed route and reached W Pillar at 6500m; started up 1 Oct at 1 am from BC and joining 2 Spaniards at 7900m at 9 pm at small biv.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+      "quote": "By now they had moved well ahead of the Spanish pair and reached the summit at ten A.M. on October 2.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -584,6 +992,26 @@
     {
      "url": "https://explorersweb.com/the-west-pillar-of-makalu-and-why-batards-speed-ascent-is-still-the-fastest/",
      "quote": "Also in 1991, Erhard Loretan and Jean Troillet of Switzerland managed to climb a variant of the West Pillar, accessing it at 6,700m from the West Face, about one-third the way up, which is why it is a variant."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "Starting up the lower part of the west face, they traversed out onto the west pillar and continued up it, reaching 7400 meters by ten A.M.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "At 8200 meters, beyond where the west pillar merges into the southwest face, they encountered a difficult rock section.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "Returning the way they had come, Loretan and Troillet completed the descent to Base Camp in the amazing time of nine hours.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "This was the fifth ascent of the difficult west pillar and establishes a record as the fastest ascent of the mountain.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -596,7 +1024,7 @@
    "side": "south face above the Barun valley, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A big-face route climbed in expedition style with five camps to about 8050m; the first team reached the top of the South Face four hours before the summit. The leader reported falling ice as a serious problem on the face; Beghin in 1989 called the 8000-8150m section of this route its most difficult part.",
+   "description": "A big-face route climbed in expedition style with five camps to about 8050m; the first team reached the top of the South Face four hours before the summit. The leader reported falling ice as a serious problem on the face; Beghin in 1989 called the 8000-8150m section of this route its most difficult part. [AAJ, aaj-pass] Leader's report (AAJ 1976): base camp 16,250 ft; Camp I 19,200 ft; Camp II 20,675 ft at the foot of the face (snow caves because of avalanche danger); a bivouac at 21,650 ft; Camp III 23,000 ft; Camp IV 24,600 ft (once destroyed by avalanches); Camp V 26,400 ft; ropes were fixed and the rock climbing completed to the top of the face, which the first pair reached at 11:15 before following the summit ridge to the top at 4 pm. The 1972 Yugoslav attempt had already reached the top of the face at 26,575 ft. The 1974 international party reported vertical rock above 23,000 ft and no place on the face to stand with a whole foot. AAJ 2011: above 6,600m the route slants right on a rocky rib toward the centre of the face.",
    "grade": null,
    "firstAscent": {
     "date": "1975-10-06",
@@ -615,7 +1043,14 @@
     "leader": "Ales Kunaver",
     "style": "Belak with oxygen (all but the last 100m), Manfreda without; 7 summiters between 6 and 11 October",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-753-01",
-    "quote": "at 12:40 pm 1st ascent team of 4 reached top of South Face and at 16:40 reached top of mountain - started from C5."
+    "quote": "at 12:40 pm 1st ascent team of 4 reached top of South Face and at 16:40 reached top of mountain - started from C5.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-south-face/",
+      "quote": "Stane Belak and Marjan Manfreda reached the top of the south face at 11:15 and proceeded along the summit ridge to reach the top at four P.M.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -624,7 +1059,10 @@
    "notable": [
     "Earlier attempts on the South Face: Yugoslavia autumn 1972 (leader Ales Kunaver), Austria spring 1974, international expedition autumn 1974 (HDB Peak Expeditions Report).",
     "First ascent of Makalu without oxygen (Marjan Manfreda) (HDB MAKA-753-01; 8000ers.com general info).",
-    "Wikipedia: \"the third ascent of an eight-thousand meter peak by a great mountain face\"."
+    "Wikipedia: \"the third ascent of an eight-thousand meter peak by a great mountain face\".",
+    "1972 autumn (AAJ 1973): the first Yugoslav attempt (leader Aleš Kunaver) placed Camp V at 25,750 ft and two climbers reached the top of the face at 26,575 ft without going to the summit. [aaj-pass]",
+    "1974 spring (AAJ 1975): Austrian attempt (leader Wolfgang Nairz) to 24,600 ft; 1974 autumn: international attempt (leader Fritz Stammberger), highest rope at 25,600 ft on 21 October. [aaj-pass]",
+    "1975 (AAJ 1976): after the first pair on 6 October, further summit parties followed on 8 October (2), 10 October (2) and 11 October (1; a second climber stopped within 35 ft of the top and spent a night out). [aaj-pass]"
    ],
    "sources": [
     {
@@ -646,6 +1084,61 @@
     {
      "url": "https://www.8000ers.com/cms/en/makalu-general-info-195/74.html",
      "quote": "MAKALU 06.10.1975 Slovenian Marjan Manfreda"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-south-face/",
+     "quote": "On the 9th we placed Camp II at 20,675 feet at the foot of the south face, first with tents and then, due to avalanche danger, in snow caves.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-south-face/",
+     "quote": "More rope was fixed and on the 4th Camp V was reached at 26,400 feet; the assault team had enough material to fix ropes to the top of the face and to proceed to the top.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-south-face/",
+     "quote": "Nejo Zaplotnik and Janko Ažman reached the top.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-south-face/",
+     "quote": "His companions, Ivc Kotnik and Viki Grošelj proceeded to the summit on October 10 in strong wind and snow.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-south-face/",
+     "quote": "Dovžan reached the summit and returned safely, but Breslin had troubles and got only to within 35 feet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-2/",
+     "quote": "In early November Miya Malezie and Janko Azman reached the top of the south face at 26,575 feet but could not get to the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-south-face-attempt/",
+     "quote": "Ip early May Messner and Markl were continuing to push the route higher and reached 24,600 feet on May 9, but persistent unsettled weather and difficulties counselled abandoning the expedition.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-international-makalu-expedition/",
+     "quote": "There is not one spot on the entire face where one can plant the whole foot.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-international-makalu-expedition/",
+     "quote": "On October 21, Malezic tied the highest rope at 25,600 feet",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+     "quote": "At this point the Slovenians had slanted right on a rocky rib toward the center of the face, whereas the Ukrainians now worked up left through snow fields and mixed ground",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cold-sweat-on-makalu/",
+     "quote": "In 1975, fifteen Yugoslavs—among them the best climbers of that day—were needed to climb the only other route on the face. Six high camps, much fixed rope and a huge degree of obstinacy.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -662,7 +1155,7 @@
    "side": "south pillar between the Yugoslav South Face route and the Japanese SE Ridge, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A pillar line between the Yugoslav and Japanese routes that leads to Makalu South (the SE summit) and then joins the Southeast Ridge to the main summit. The 1973 attempt stopped at 8010m after a fatal fall; the 1976 expedition placed its top camp on the saddle below the summit at 7950m and descended by the Spanish (SE Ridge) route.",
+   "description": "A pillar line between the Yugoslav and Japanese routes that leads to Makalu South (the SE summit) and then joins the Southeast Ridge to the main summit. The 1973 attempt stopped at 8010m after a fatal fall; the 1976 expedition placed its top camp on the saddle below the summit at 7950m and descended by the Spanish (SE Ridge) route. [AAJ, aaj-pass] The AAJ has no first-ascent report for 1976 that this pass could find. AAJ 1974 on the 1973 attempt: a new route 'on the southwest ridge between the French and Japanese routes', Camp V at 25,750 ft, the fall occurring at 26,300 ft while the assault team was climbing to establish Camp VI. AAJ 1985 calls the line 'the Czechoslovakian route up the southeast buttress'.",
    "grade": null,
    "firstAscent": {
     "date": "1976-05-24",
@@ -681,7 +1174,14 @@
     "leader": "Ivan Galfy",
     "style": "oxygen used (climbing); summit at 16:30 together with one Spanish climber from the SE Ridge; Schubert died on the descent",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-761-01",
-    "quote": "24 May 16:30 Czechs Krissak and Schubert on summit; together with them on top was Camprubi (Spain) from C6 7950m."
+    "quote": "24 May 16:30 Czechs Krissak and Schubert on summit; together with them on top was Camprubi (Spain) from C6 7950m.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/makalu-almost/",
+      "quote": "Karel Schubert in 1976 became separated from Milan Kriššak, a fellow Czech, and Jordi Camprudi, Spanish, during the descent after making the fifth ascent of Makalu.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -691,7 +1191,9 @@
     "1973-05-21: Jan Kounicky slipped at about 8010m, fell 80-100m and died on 26 May at Camp 5 (7850m) after team-mates tried for days to bring him down (HDB MAKA-731-01).",
     "1976: Karel Schubert was forced to spend the night at about 8300m on the descent and was missing from 25 May; HDB notes his body was found by a Spanish party in spring 1989 (HDB MAKA-761-01).",
     "HDB records the 1976 climb as the \"2nd ascent of Makalu SE Summit\"; Wikipedia says Makalu South was climbed by 11 expedition members (unsourced there).",
-    "Winter 2000-01: Wielicki's team reached 6400m on the \"S Pillar-S Col\" line before wind destroyed the camp (HDB MAKA-004-01)."
+    "Winter 2000-01: Wielicki's team reached 6400m on the \"S Pillar-S Col\" line before wind destroyed the camp (HDB MAKA-004-01).",
+    "AAJ 1985 footnote: the 1976 summit was 'the fifth ascent of Makalu', made by the two Czechoslovaks with a Spanish climber whom the AAJ names as 'Jordi Camprudi' [as printed]. [aaj-pass]",
+    "1984 and 1989 (AAJ 1985, 1990): parties high on the southeast side (8370m and 8350m) reported coming across the body of the 1976 summiter who did not return. [aaj-pass]"
    ],
    "sources": [
     {
@@ -713,6 +1215,31 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-761-01",
      "quote": "Czechs descended via Spaniards route, much quicker."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt/",
+     "quote": "A Czech expedition led by Ivan Gálfy attempted to make a new route on Makalu on the southwest ridge between the French and Japanese routes.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt/",
+     "quote": "While on May 21 the assault team was climbing from Camp V at 25,750 feet to establish Camp VI, Jan Kounický’s oxygen failed at 26,300 feet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-7/",
+     "quote": "They first wanted to repeat the Czechoslovakian route up the southeast buttress and reached 6800 meters on September 19.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-end-of-a-dream-an-alpine-style-ascent-of-the-southeast-ridge-of-makalu/",
+     "quote": "The southeast ridge was successfully climbed three times, in 1970, 1976, and 1982, by Japanese, Czechs, and Koreans.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-buttress-attempt/",
+     "quote": "We came across the body of the Czech climber, Karel Schubert, who died in 1976.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -728,8 +1255,8 @@
    "side": "left (north) side of the West Face to the NW/North Ridge, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A spur on the left side of the West Face, gained by the Roger Baxter-Jones couloir line to 7000m, reaching the ridge at about 7500m and following the previously unclimbed ridge to about 8000m, then the upper normal route. Kurtyka described it as a spur short-cutting the ascent to the normal route's Camp 3; a 1982 party retreating down it reported mostly hard ice of 60-65 degrees with some rock.",
-   "grade": null,
+   "description": "A spur on the left side of the West Face, gained by the Roger Baxter-Jones couloir line to 7000m, reaching the ridge at about 7500m and following the previously unclimbed ridge to about 8000m, then the upper normal route. Kurtyka described it as a spur short-cutting the ascent to the normal route's Camp 3; a 1982 party retreating down it reported mostly hard ice of 60-65 degrees with some rock. [AAJ, aaj-pass] AAJ 1982 (MacIntyre): Kukuczka 'followed the Roger Baxter-Jones route from the Chago Glacier to the shoulder', then the normal route to the Makalu La, then climbed the north ridge to the summit. Baxter-Jones's solo line of October 1980 (AAJ 1981): a rib to a bivouac at the foot of a prominent gully that bounds the left side of the West Face, then the 50 degree gully to the northwest ridge 500 ft above the Makalu La. AAJ 1992 summarises the route as following the left edge of the face and finishing by the northwest ridge.",
+   "grade": "No overall grade given in the AAJ. AAJ 1981 (Scott) on the Baxter-Jones gully used for the lower part: \"the 50° gully\" (as given)",
    "firstAscent": {
     "date": "1981-10-15",
     "season": "autumn",
@@ -743,7 +1270,14 @@
     "leader": "Voytek Kurtyka",
     "style": "solo, alpine style, no oxygen; left BC 12 Oct, summit 15 Oct at 16:30, back in BC 16 Oct",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-813-01",
-    "quote": "Kukuczka climbed to summit on 15 Oct after making variation in route. On face 7000m and to summit along a ridge on the northwest also not climbed before."
+    "quote": "Kukuczka climbed to summit on 15 Oct after making variation in route. On face 7000m and to summit along a ridge on the northwest also not climbed before.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempts-pre-and-postmonsoon-makalu-ii-kanghungtse-and-makalu-solo/",
+      "quote": "From October 15 to 21 Kukuczka soloed Makalu.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -751,7 +1285,10 @@
    "status": "climbed",
    "notable": [
     "The Nepalese ministry at first \"disregarded\" the solo claim; in May 1982 the next summiters found the toy Kukuczka said he had left near the top (HDB MAKA-813-01, MAKA-821-01). See disputes[].",
-    "The ascent followed the trio's attempt on the West Face proper, which reached about 7900m (see west-face-direct-attempts)."
+    "The ascent followed the trio's attempt on the West Face proper, which reached about 7900m (see west-face-direct-attempts).",
+    "AAJ 1982 gives the summit day as 20 October 1981, within a solo climb of 15-21 October; HDB gives 15 October. See disputes[]. [aaj-pass]",
+    "1980-10-26/31 (AAJ 1981): Roger Baxter-Jones, solo, climbed the lower part of this line (rib and 50 degree gully) to the northwest ridge 500 ft above the Makalu La and retreated in wind. [aaj-pass]",
+    "Repeats reported in the AAJ: 1 October 1985, an Italian-Spanish party (leader Sergio Martini) reached the summit from a Camp IV at 7850m 'having followed a part of the Polish Kukuczka route'; 3 October 1990, three of a Spanish expedition (leader Joaquim Prunés); 1991, two Spanish expeditions (summits 24 and 30 September; 30 September). 1993 autumn: Czech-Italian attempt to 8250m. [aaj-pass]"
    ],
    "sources": [
     {
@@ -781,6 +1318,48 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-823-03",
      "quote": "retreated 1500m down K route - mostly hard ice, 60-65 degrees, some rock."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempts-pre-and-postmonsoon-makalu-ii-kanghungtse-and-makalu-solo/",
+     "quote": "He followed the Roger Baxter-Jones route from the Chago Glacier to the shoulder, where he followed the normal route to the Makalu La and then he climbed the north ridge to the summit on a calm day after a wind-battered climb, on October 20.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-makalu-ii-ascent/",
+     "quote": "From High Base Camp he hiked to the moraine camp and the next day ascended a rib to bivouac at the foot of a prominent gully that bounds the left side of the west face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "The route followed the left edge of the face and finished via the northwest ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-6/",
+     "quote": "We set up Camp IV at 7850 meters on the 30th, having followed a part of the Polish Kukuczka route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-9/",
+     "quote": "They climbed the Kukuczka route to the northwest ridge. On October 3, Anglès, Bros and Lhakpa Sherpa reached the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-post-monsoon/",
+     "quote": "There were two successful Spanish expeditions on the Kukuczka ridge of Makalu in the post-monsoon season.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-post-monsoon-attempts-2/",
+     "quote": "Italian Rolando Nicco got to 8250 meters on October 10 and Simone Moro to about the same altitude the next day, but both were turned back by high winds and deep snow.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-makalu-ii-ascent/",
+     "quote": "On the 28th he climbed the 50° gully and reached the northwest ridge 500 feet above the Makalu La.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -794,7 +1373,7 @@
    "side": "south-east ridge then east face (the east face lies on the Tibet/China side of the ridge); approached from Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "The Korean team used a new lower start that rejoins the Southeast Ridge near the South Col (Camp 3, about 6600m), followed the ridge past the Black Gendarme to Camp 5, then left it for a more direct line up the East Face to the summit. Strong winds held the team for almost two weeks between Camps 4 and 5.",
+   "description": "The Korean team used a new lower start that rejoins the Southeast Ridge near the South Col (Camp 3, about 6600m), followed the ridge past the Black Gendarme to Camp 5, then left it for a more direct line up the East Face to the summit. Strong winds held the team for almost two weeks between Camps 4 and 5. [AAJ, aaj-pass] AAJ 1983 (Seung Mo Shin): Camp I 17,725 ft above the icefall, Camp II 19,350 ft, Camp III 21,925 ft, Camp IV 23,625 ft, Camp V 24,275 ft on a steep avalanche-prone slope just below the Black Gendarme, where the party left the Japanese route for the East Face; Camp VI at 25,250 ft was chiselled out of steep ice on the upper part of the east glacier. The summit day climbed the very steep East Face directly toward the summit onto mixed terrain and then the sharp rocky east ridge, with a needle-like summit before the real one. The report calls it 'a new route variation', shorter and quicker than the Japanese route.",
    "grade": null,
    "firstAscent": {
     "date": "1982-05-20",
@@ -817,14 +1396,22 @@
     "leader": "Hahm Tak-Young",
     "style": "oxygen used (climbing); HDB ascent list marks Pasang Norbu without oxygen; summit at 14:00 from Camp 6",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-821-01",
-    "quote": "When reached C5, changed to E Face. 1st climbed to get this face to top - more direct route - E Face to be known as Korean face."
+    "quote": "When reached C5, changed to E Face. 1st climbed to get this face to top - more direct route - E Face to be known as Korean face.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-southeast-ridge-to-east-face/",
+      "quote": "Young Ho-Huh and Sherpas Pasang Norbu and Ang Phurba set out at 4:30 A.M. on May 20 and reached the summit (8481 meters, 27,825 feet) at two P.M.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com counts 3 ascents (the first-ascent party) to 31.12.2009. HDB lists one later attempt on \"SE Ridge (S Korean 1982 rte)\" (USA/UK, spring 1983, unsuccessful).",
    "status": "climbed",
    "notable": [
-    "The summit party found near the top the toy left by Kukuczka the previous October (HDB MAKA-821-01)."
+    "The summit party found near the top the toy left by Kukuczka the previous October (HDB MAKA-821-01).",
+    "AAJ 1983: two of the three summiters used oxygen, on the ascent only; on the descent one slipped and all three fell 350 ft without injury. A second summit attempt was called off in bad weather. [aaj-pass]"
    ],
    "sources": [
     {
@@ -838,6 +1425,31 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-821-01",
      "quote": "A route is new = Korean route join again at C3 near South Col at 6600m"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-southeast-ridge-to-east-face/",
+     "quote": "Just below the Black Gendarme was a steep, avalanche-prone slope but we managed to set up Camp V at 24,275 feet there. We left the Japanese route there and went out onto the east face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-southeast-ridge-to-east-face/",
+     "quote": "They had climbed the very steep east face directly toward the summit onto mixed terrain and then onto the sharp rocky east ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-southeast-ridge-to-east-face/",
+     "quote": "Our route was shorter and quicker than the Japanese route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-southeast-ridge-to-east-face/",
+     "quote": "Our sixteen-member expedition, which included scientists and three reporters, made a new route variation on Makalu. The leader was Ham Tak-Young.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-southeast-ridge-to-east-face/",
+     "quote": "On the descent one of the Sherpas slipped and they all fell 350 feet but fortunately no one was injured.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -852,8 +1464,8 @@
    "side": "West Face left of centre to the NW Ridge at about 8000m, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A line on the West Face well to the right of Kukuczka's spur and more direct toward the summit, reaching the Northwest Ridge at Camp 4 (8000m) and finishing up the ridge. The team reported the hardest ground above Camp 3 to the ridge and a nearly vertical 100m of ice above Camp 2.",
-   "grade": null,
+   "description": "A line on the West Face well to the right of Kukuczka's spur and more direct toward the summit, reaching the Northwest Ridge at Camp 4 (8000m) and finishing up the ridge. The team reported the hardest ground above Camp 3 to the ridge and a nearly vertical 100m of ice above Camp 2. [AAJ, aaj-pass] AAJ 1983 (Nyka): the team 'climbed the prominent left buttress of the face, which was difficult but free from rockfall and avalanches'. Base camp 17,700 ft; Camp I 19,700 ft above a dangerous icefall, where the steep mixed face begins; Camps II and III on the buttress at 21,650 and 23,300 ft; the section above Camp III very hard (UIAA V+, A0) and the crux at 24,600 ft, a vertical and in places overhanging rock band of some 350 ft; Camp IV at 26,250 ft on the north ridge, then Kukuczka's north-ridge route to the summit (12:45 pm). The AAJ gives the face as 8000 ft high.",
+   "grade": "AAJ 1983 (Nyka): section above Camp III \"very hard (UIAA V +, AO)\" [as printed]; crux at 24,600 ft, \"a vertical, and in places overhanging, rock band of some 350 feet\"",
    "firstAscent": {
     "date": "1982-10-10",
     "season": "autumn",
@@ -867,14 +1479,27 @@
     "leader": "Adam Bilczewski",
     "style": "expedition style with four camps; Czok alone to the summit at 12:45 after two further nights at Camp 4 without oxygen (HDB: oxygen used for sleeping on the first night; HDB ascent list marks oxygen \"Y\")",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-823-01",
-    "quote": "Czok alone to top on 10 Oct; had reached C4 with 2 others [Skorek and Machnik] in evening of 7 Oct."
+    "quote": "Czok alone to top on 10 Oct; had reached C4 with 2 others [Skorek and Machnik] in evening of 7 Oct.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face/",
+      "quote": "On October 10 the weather was suitable and Czok set out alone and, without oxygen, followed Kukuczka’s north ridge route. At 12:45 P.M. he reached the highest point of Makalu (8481 meters, 27,825 feet).",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face/",
+      "quote": "The team, led by Adam Bilczewski, consisted of 17 Poles and three Brazilians.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com counts 1 ascent to 31.12.2009.",
    "status": "climbed",
    "notable": [
-    "Tadeusz Szulc died on 26 September 1982 while fixing ropes (HDB: probable heart attack, 6800m)."
+    "Tadeusz Szulc died on 26 September 1982 while fixing ropes (HDB: probable heart attack, 6800m).",
+    "AAJ 1983: a member died of a heart attack while fixing ropes on the crux; the leader allowed no further summit attempts after Czok's because of the difficulty of the route. AAJ counts it the 19th ascent of Makalu. [aaj-pass]"
    ],
    "sources": [
     {
@@ -896,6 +1521,38 @@
     {
      "url": "https://explorersweb.com/the-lone-wolves-of-makalu/",
      "quote": "In October 1982, Polish mountaineer Andrzej Czok climbed to 8,000m via a new route up the centre of the West Face."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face/",
+     "quote": "The team climbed the prominent left buttress of the face, which was difficult but free from rockfall and avalanches.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face/",
+     "quote": "On October 7 Janusz Skorek and Andrzej Czok reached the north ridge, on which the Polish route had been pioneered in 1981 by Jerzy Kukuczka solo. Camp IV at 26,250 feet was established.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face/",
+     "quote": "The west face direttissima, pioneered by Kurtyka and MacIntyre remains for future expeditions, but the Polish climbers consider the route possible.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face/",
+     "quote": "Tragedy struck when Tadeusz Szulz was fixing ropes and suddenly died of a heart attack.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face/",
+     "quote": "This was the 19th ascent of Makalu and the second Polish one.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face/",
+     "quote": "The section above Camp III was very hard (UIAA V +, AO), but the crux of the route was at 24,600 feet. A vertical, and in places overhanging, rock band of some 350 feet was most difficult.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -909,7 +1566,7 @@
    "side": "West Face between the Kukuczka (1981) and Polish (1982) lines, to the NW Ridge, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A line on the West Face to the right of the Kukuczka route, first tried by Nottaris and Troillet in 1982 (to 8200m after joining Kukuczka's route at 7100m). In 1984 Nottaris climbed alone from 6850m, bivouacked at 7800m and reached the summit at 7 pm; the hardest section was 60-degree ice and rock between 6400m and 6900m.",
+   "description": "A line on the West Face to the right of the Kukuczka route, first tried by Nottaris and Troillet in 1982 (to 8200m after joining Kukuczka's route at 7100m). In 1984 Nottaris climbed alone from 6850m, bivouacked at 7800m and reached the summit at 7 pm; the hardest section was 60-degree ice and rock between 6400m and 6900m. [AAJ, aaj-pass] Nottaris's own note (AAJ 1985): 'the route we had started in 1982 on the left edge of the west face, to the left of the Polish route'. North base camp under the West Face at 5350m; Camp I 6100m; Camp II 6400m; 250m of rope fixed up to 6850m on the most difficult parts of the buttress; from Camp II on 28 September he reached 7800m under the final rock band at 5 pm, gained the summit ridge at 2:30 pm on the 29th, the last step at 6:30 and the summit at 7 pm, then descended by headlamp to a bivouac at 7500m. AAJ 1992 describes the line as 'slightly to the right of the 1981 route'. On the 1982 attempt (AAJ 1983) the pair made three bivouacs to the north ridge, a fourth at 25,425 ft, and joined Kukuczka's route at 26,250 ft; Nottaris went on alone to 26,900 ft.",
    "grade": null,
    "firstAscent": {
     "date": "1984-09-29",
@@ -924,7 +1581,14 @@
     "leader": "Romolo Nottaris",
     "style": "no oxygen; alone above the fixed ropes (250m fixed to 6850m by the three-man team); summit at 19:00",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-843-02",
-    "quote": "Nottaris climbed alone to summit leaving C2 at 3 am of 28 Sept. Reached summit on 29 Sept at 7 pm."
+    "quote": "Nottaris climbed alone to summit leaving C2 at 3 am of 28 Sept. Reached summit on 29 Sept at 7 pm.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-2/",
+      "quote": "I reached the summit ridge at 2:30, the last step at 6:30 and was on the summit at seven P.M.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -955,6 +1619,26 @@
     {
      "url": "https://explorersweb.com/the-lone-wolves-of-makalu/",
      "quote": "Two years later, in September 1984, Swiss climber Romolo Nottaris ascended slightly to the right of the 1981 route."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-2/",
+     "quote": "We planned to climb the route we had started in 1982 on the left edge of the west face, to the left of the Polish route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-2/",
+     "quote": "We prepared the route on September 23 and 24, fixing 250 meters of rope up to 6850 meters on the most difficult parts of the buttress.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "In September 1984, Swiss Romolo Nottaris achieved an ascent along a route slightly to the right of the 1981 route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-and-baruntse/",
+     "quote": "On the 17th we continued along the north ridge in bad weather to 26,250 feet, where we joined Kukuczka’s route. Troillet waited there while I kept on alone to 26,900 feet, some 900 feet below the summit.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -969,7 +1653,7 @@
    "side": "south face, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A new start on the South Face that joins the 1975 Yugoslav route high on the face. Beghin climbed alone from 7100m with bivouacs at 7700m and 8200m; he reported a 25m section of loose rock at 7300m as the most dangerous part and the 8000-8150m section of the Yugoslav route (powder snow on rock and ice) as the hardest, and could not have descended the route above 7600m.",
+   "description": "A new start on the South Face that joins the 1975 Yugoslav route high on the face. Beghin climbed alone from 7100m with bivouacs at 7700m and 8200m; he reported a 25m section of loose rock at 7300m as the most dangerous part and the 8000-8150m section of the Yugoslav route (powder snow on rock and ice) as the hardest, and could not have descended the route above 7600m. [AAJ, aaj-pass] Beghin's article (AAJ 1990): the rock wall forming the bottom half of the face is cut from right to left by a very steep ramp that ends near the Yugoslav route at 7300m: 1100m of gullies, rock walls, snow funnels and steep ridges exposed to falling ice. Camp I at 5800m; a three-man bivouac at 7100m, from which he went on alone; a 25m loose rock step at 7300m (three hours, self-belayed) leads off the ramp to the Yugoslav route; slabs under thin snow and a long rising traverse right to 7600m and, somewhat beyond, a bivouac (its height is not printed); near 8000m steep verglassed walls and a horizontal traverse to the west ridge, bivouac at 8100m; the ridge with a 20m vertical rock wall at nearly 8400m; summit 2:45 pm on 6 October; descent by the normal route. The AAJ statistics call it 'Direct South Face'; the AAJ's short note in the same volume refers to it as the West Face.",
    "grade": null,
    "firstAscent": {
     "date": "1989-10-06",
@@ -984,7 +1668,14 @@
     "leader": "Pierre Beghin",
     "style": "no oxygen; solo from 7100m; summit at 14:45; descended the NW Ridge (traverse)",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-893-04",
-    "quote": "5th Oct Beghin climbed most difficult part of Yugoslavian route at 8000m-8150m where was powder snow on rock and ice, quite unsafe."
+    "quote": "5th Oct Beghin climbed most difficult part of Yugoslavian route at 8000m-8150m where was powder snow on rock and ice, quite unsafe.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/cold-sweat-on-makalu/",
+      "quote": "New Route: Makalu, 8463 meters, 27,766 feet, Direct South Face, Summit reached on October 6, 1989 (Beghin).",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1013,6 +1704,36 @@
     {
      "url": "https://explorersweb.com/the-lone-wolves-of-makalu/",
      "quote": "During the descent, he was hit by two avalanches. The first took one ice ax and the second took his second ax and also his gloves."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cold-sweat-on-makalu/",
+     "quote": "The rock wall which makes up the bottom half of the face is cut from right to left by a very steep ramp that ends near the Yugoslav route at 7300 meters: 1100 meters of gullies, rock walls, ice bombardments, snow funnels and precipitous ridges.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cold-sweat-on-makalu/",
+     "quote": "At 7300 meters, in order to escape from the ramp, there is only a 25- meter-high rock step covered with unconsolidated snow.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cold-sweat-on-makalu/",
+     "quote": "At midday I join the Yugoslav route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cold-sweat-on-makalu/",
+     "quote": "A horizontal traverse takes me to the west ridge. It is too late to get to the summit before nightfall and the last passages have exhausted me nervously and physically. I bivouac at 8100 meters, higher than I ever have before.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cold-sweat-on-makalu/",
+     "quote": "At nearly 8400 meters, a 20-meter-high vertical rock wall bars the whole ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cold-sweat-on-makalu/",
+     "quote": "Climbing Personnel: Pierre Beghin, leader, Michel Cadot, Alain Ghersen.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1027,7 +1748,7 @@
    "side": "east/north-east side from Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "From a base camp in Tibet the team climbed the south side of the East Ridge to gain the ridge (Camps 4 and 5), crossed a 7300m junction peak to the plateau east of the Makalu La and finished up the normal route's Northwest Ridge. 5600m of rope was fixed; the hardest part was a very sharp corniced snow and ice ridge between Camps 3 and 5.",
+   "description": "From a base camp in Tibet the team climbed the south side of the East Ridge to gain the ridge (Camps 4 and 5), crossed a 7300m junction peak to the plateau east of the Makalu La and finished up the normal route's Northwest Ridge. 5600m of rope was fixed; the hardest part was a very sharp corniced snow and ice ridge between Camps 3 and 5. [AAJ, aaj-pass] AAJ 1996 (Hawley), under the title 'New Route on Northeast Face': the plan was the northeast ridge from its beginning, estimated at 10 km of difficult climbing; base camp at 3920m (30 March); the route ran along the southwest face of the ridge, up onto the ridge and briefly southwestward along it, then northwest off the ridge onto the main Sakyetan Glacier and, without going to the Makalu La, joined the standard route up the northwest ridge. All of the knife-edged section with rock towers and cornices was fixed (mid-April to mid-May); Camp 5 at the southwest end of the ridge, the plateau at 7350m, Camp 7 at 7650m.",
    "grade": null,
    "firstAscent": {
     "date": "1995-05-21",
@@ -1054,7 +1775,14 @@
     "leader": "Tsuneo Shigehiro",
     "style": "oxygen used (climbing and sleeping); expedition style, 5600m of fixed rope; four more members summited on 22 May",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-951-01",
-    "quote": "On 21 May summit party left C7 at 4 am and on top 12:45 pm"
+    "quote": "On 21 May summit party left C7 at 4 am and on top 12:45 pm",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-makalu-new-route-on-northeast-face/",
+      "quote": "Osamu Tanabe, Atsushi Yamamoto, Toshihiko Arai, and Masayuki Matsubara’s summit success was followed on the 22nd by their climbing leader, Munehiko Yamamoto, along with Taro Tanigawa, Takeshi Ono, and Hirotaka Takeuchi.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1062,7 +1790,9 @@
    "status": "climbed",
    "notable": [
     "HDB: \"1st attempt and 1st ascent from Tibet\".",
-    "A 1996 HDB entry (Chinese team, \"NE Ridge (Japanese 1986 rte)\") gives a different year for a Japanese north-east ridge line; not reconciled here."
+    "A 1996 HDB entry (Chinese team, \"NE Ridge (Japanese 1986 rte)\") gives a different year for a Japanese north-east ridge line; not reconciled here.",
+    "AAJ 1996: 11 climbers and 12 Sherpas; a second party of four reached the summit on 22 May 1995 (Munehiko Yamamoto, Taro Tanigawa, Takeshi Ono, Hirotaka Takeuchi). An ice avalanche struck two Sherpas on the ridge without serious injury. [aaj-pass]",
+    "2004 spring (AAJ 2005): a French trio abandoned an attempt on the northeast ridge from Tibet before crossing to the southeast ridge (the AAJ report of that attempt was not located). [aaj-pass]"
    ],
    "sources": [
     {
@@ -1080,6 +1810,26 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-951-01",
      "quote": "E Ridge originally intended route but decided at BC this ridge had too many small rock peaks and would take much time to follow it, so went from BC to C3 on south side of ridge and then from C3 to ridge"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-makalu-new-route-on-northeast-face/",
+     "quote": "They forged a route along the southwest face of the ridge, then went up onto the ridge and continued southwestward on it briefly. Then they moved northwest from the ridge onto the main Sakyetan Glacier, and without going to the Makalu La, joined the standard route up the northwest ridge to the summit on May 21.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-makalu-new-route-on-northeast-face/",
+     "quote": "They spent mid-April to mid-May making the route, fixing all of it along the segment of knife-edged ridge, rock towers, and cornices.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-makalu-new-route-on-northeast-face/",
+     "quote": "On May 20, they established Camp 7 at 7650 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-khumbu-region-mahalangur-east-makalu-section-makalu-southeast-ridge-ascent/",
+     "quote": "After they had abandoned their attempt on the northeast ridge from Tibet, reported elsewhere, Frenchmen Yannick Graziani, Christian Trommsdorff, and Patrick Wagnon decided to try the southeast ridge.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1093,8 +1843,8 @@
    "side": "West Face just left of the West Pillar, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "The wall starts at about 5800m; the line runs on the West Face just left of the West Pillar, with 50-degree avalanche-prone ice and eight rope-lengths of vertical rock and ice, joins the top of the West Pillar at 8000m and finishes by the West Pillar route. The summit push took bivouacs at 7600m, 7670m, 7750m, 8000m and 8150m.",
-   "grade": null,
+   "description": "The wall starts at about 5800m; the line runs on the West Face just left of the West Pillar, with 50-degree avalanche-prone ice and eight rope-lengths of vertical rock and ice, joins the top of the West Pillar at 8000m and finishes by the West Pillar route. The summit push took bivouacs at 7600m, 7670m, 7750m, 8000m and 8150m. [AAJ, aaj-pass] Efimov's article (AAJ 1998) divides the route into four parts: from 5800m to 6100m, gaining the top of the steep-to-overhanging glacier along the rock wall right of the icefall; 35-45 degree icefields to a bergschrund at 6500m (Camp III); a mixed section of 50-55 degree rock and ice to 7400m, following icy gullies through polished slabs of the first rock belt at 6700-6800m; and a rock buttress of 70-75 degrees, vertical from 7400m to 7600m, which joins the 1971 French West Pillar route at 8000m. Camps: I 5700m, II 6100m, III 6500m, IV 6900m, V 7300m; the top of the buttress (7600m) was reached on 14 May and the snowfield under the pillar at 7900m on 19 May. Above the buttress only 100-150m a day were gained. The AAJ gives the face as 3163m high. Hawley's note: the ascent 'followed the right-hand ice faces to the great headwall, then joined the French West Pillar route by climbing a rock buttress'.",
+   "grade": "No overall grade given in the AAJ. AAJ 1998 (Efimov): icefields 35-45°, mixed ground 50-55°, rock buttress \"70-75°\" and vertical from 7400 to 7600m; part of the buttress climbed \"Only by aiding on bolts\" (as given)",
    "firstAscent": {
     "date": "1997-05-21",
     "season": "spring",
@@ -1124,7 +1874,19 @@
     "leader": "Sergei Efimov",
     "style": "HDB: oxygen for medical use only on the expedition record; the HDB ascent list marks four summiters without oxygen and one with",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-971-01",
-    "quote": "At 8000m joined top of West Pillar and summited by West Pillar route up South Ridge."
+    "quote": "At 8000m joined top of West Pillar and summited by West Pillar route up South Ridge.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/the-west-face-of-makalu/",
+      "quote": "NEW ROUTE: The West Face (3163m) of Makalu (8463m), March 23-May 28, 1997",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-ascent-and-tragedy/",
+      "quote": "A team of climbers from Ekaterinburg, Russia, led by Sergei Efimov, made an ascent of Makalu’s west face in the pre-monsoon season.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1133,7 +1895,9 @@
    "notable": [
     "Two members died: Salavat Khabibulin on 21 May at about 8200m on the summit attempt (exhaustion) and Igor Bougatshevski on 24 May, hit by falling rock on the descent after summiting (HDB MAKA-971-01).",
     "Wikipedia: the ascent came \"After seven failed attempts between 1977 and 1996\" and won the 1998 Piolet d'Or.",
-    "HDB: \"1st ascent by W Face\"."
+    "HDB: \"1st ascent by W Face\".",
+    "AAJ 1998: Efimov names Salavat Habibulin as 'the team leader' and himself as 'head of the expedition'; Hawley's AAJ note says the team was 'led by Sergei Efimov'. [aaj-pass]",
+    "AAJ 1998: the 1997 Camp IV was first placed on remains of platforms at the high point of 'a 1992 British expedition' [as printed]; ropes were fixed to 7100m by 23 April. [aaj-pass]"
    ],
    "sources": [
     {
@@ -1155,6 +1919,53 @@
     {
      "url": "https://en.wikipedia.org/wiki/Makalu",
      "quote": "This ascent won the 1998 Piolet d'Or"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-west-face-of-makalu/",
+     "quote": "The route could be divided into four parts. The first part, from 5800 meters to 6100 meters, entailed reaching the top of the steep-to-overhanging glacier by going along the rock wall right of the icefall. The next stage climbed through 35-45° ice fields, reaching a bergschrund at 6500 meters. From there, a mixed section of 50-55° rock and ice leading to 7400 meters would have to be negotiated. Finally, a rock buttress connected the route to the 1971 French West Pillar route at 8000 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-west-face-of-makalu/",
+     "quote": "This wall was vertical from 7400 meters to 7600 meters, then continued up to 8000 meters, where it reached the West Pillar.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-west-face-of-makalu/",
+     "quote": "On May 19, at 11 a.m., Alexei radioed that he had reached a snow field under the 7900- meter pillar, and that they could begin climbing unroped.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-ascent-and-tragedy/",
+     "quote": "Their ascent followed the right-hand ice faces to the great headwall, then joined the French West Pillar route by climbing a rock buttress.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-west-face-of-makalu/",
+     "quote": "On March 15, nine mountaineers from Ekaterinburg, Russia—Salavat Habibulin (the team leader), Alexei Bolotov, Nikolai Zhilin, Yuri Ermachek, Dmitri Pavlenko, Igor Bugachevski, Andrei Klepikov",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-west-face-of-makalu/",
+     "quote": "Sergei Efimov (head of the expedition)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-west-face-of-makalu/",
+     "quote": "In the evening, they radioed that they had used pieces of platforms found on the rocks (the highest point reached by a 1992 British expedition) to establish the camp.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-west-face-of-makalu/",
+     "quote": "The 70-75° rock on this last part of the climb would be the most challenging part of the ascent.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-west-face-of-makalu/",
+     "quote": "Only by aiding on bolts could we do it.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1168,8 +1979,8 @@
    "side": "south-west face right of the West Pillar, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A new route on the south-west face joining the West Pillar line, climbed in expedition style with five camps. The three summiters reached the top between 18:15 and 20:00, could not reverse their route and descended the normal route, where another climber helped them down.",
-   "grade": null,
+   "description": "A new route on the south-west face joining the West Pillar line, climbed in expedition style with five camps. The three summiters reached the top between 18:15 and 20:00, could not reverse their route and descended the normal route, where another climber helped them down. [AAJ, aaj-pass] AAJ 2011, titled 'Partial New Route, Southwest Face and West Pillar': base camp at the Hillary site (4,850m), advanced base 5,850m; up to Camp 2 at 6,600m the team followed the 1975 Slovenian (Yugoslav) South Face route; where that route slants right, the Ukrainians worked up left through snowfields and mixed ground to Camp 3 (7,000m, a tiny shelf) and Camp 4 (7,500m) close to the crest of the West Pillar; from there to the summit they followed the 1971 French route, with Camp 5 at 7,750m above the pillar crux. The new ground between Camps 2 and 4 was slabby, polished rock with little protection. 3,000m of rope was fixed between 6,000m and 7,800m; no bottled oxygen and no high-altitude Sherpa support.",
+   "grade": "AAJ 2011: new section between Camps 2 and 4 \"UIAA IV-V, with one pitch of A1/2\"; the crux of the French route above, \"a 30m rock wall of A1/2 at 7,700m\"",
    "firstAscent": {
     "date": "2010-05-23",
     "season": "spring",
@@ -1191,7 +2002,19 @@
     "leader": "Mstislav Gorbenko",
     "style": "no oxygen (taken, not used); expedition style, five high camps; descent by the normal route",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-101-11",
-    "quote": "The three-member summit team left C5 at 00:30 hrs of 23 May. Bublyk reached summit at 18:15 hrs."
+    "quote": "The three-member summit team left C5 at 00:30 hrs of 23 May. Bublyk reached summit at 18:15 hrs.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+      "quote": "Sergey Bublik, Vladimir Roshko, and Dmitry Venslavovsky reached the top on May 23, after a total of 3,000m of rope had been fixed from 6,000-7,800m.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+      "quote": "Led by Mstislav Gorbenko, the team divided into three groups to work on the route in shifts of five-seven days.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1199,7 +2022,8 @@
    "status": "climbed",
    "notable": [
     "Not in the 8000ers.com route list, whose statistics end on 31.12.2009.",
-    "Rescue: on 24 May Marty Schmidt, climbing the normal route, met the three descending Ukrainians, gave water and gloves and short-roped the third down 300m (dispatch quoted in HDB MAKA-101-11)."
+    "Rescue: on 24 May Marty Schmidt, climbing the normal route, met the three descending Ukrainians, gave water and gloves and short-roped the third down 300m (dispatch quoted in HDB MAKA-101-11).",
+    "AAJ 2011: winds up to 140 km/h on 1 May confined the team to base camp for 11 days and destroyed or damaged most high camps; only one bolt was placed, at Camp 3. [aaj-pass]"
    ],
    "sources": [
     {
@@ -1209,6 +2033,43 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-101-11",
      "quote": "who summited their new route on the South Face/West Pillar the night before; they reached the top at night and could not reverse their route so decided to descend the North Face"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+     "quote": "Up to Camp 2 at 6,600m the team followed the 1975 Slovenian Route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+     "quote": "Camp 4 (7,500m), close to the crest of the west pillar, was established on the 30th. From here to the summit they followed the 1971 French route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+     "quote": "The rock above 6,600m was slabby, polished, and generally offered little in the way of protection.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+     "quote": "A large expedition from Ukraine, using fixed rope but no bottled oxygen and no high-altitude Sherpa support, climbed new ground on the left side of Makalu’s southwest face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+     "quote": "On May 1, having reached 7,600m on the crest of the pillar, the climbers were forced down by high winds (up to 140 km/ hour), which confined everyone to base camp for 11 days.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+     "quote": "Only one bolt was placed, and this at the site of Camp 3.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/makalu-partial-new-route-southwest-face-and-west-pillar/",
+     "quote": "The average standard of this section was UIAA IV-V, with one pitch of A1/2.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1223,7 +2084,7 @@
    "side": "West Face, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "The central West Face: three icefields and three rock bands to the foot of a final headwall at about 7900m, which no party recorded here has climbed directly; the 1997 Russian route lies further right beside the West Pillar. In 1981 the three-man team climbed one 40m pitch in six hours (\"alpine grade 6\") before retreating.",
+   "description": "The central West Face: three icefields and three rock bands to the foot of a final headwall at about 7900m, which no party recorded here has climbed directly; the 1997 Russian route lies further right beside the West Pillar. In 1981 the three-man team climbed one 40m pitch in six hours (\"alpine grade 6\") before retreating. [AAJ, aaj-pass] AAJ 1978 (Childs, 1977 attempt): 'a polished, white granite monolith, splashed with consecutive fields of livid blue ice', its base defended by a complex glacier and, higher, a hanging glacier split by a 20 ft crevasse; West Face base at 18,400 ft, Camp I 21,000 ft, Camp II 22,200 ft at the base of the first icefield, highest ropes at 22,800 ft; persistent rockfall at Camp II. AAJ 1982 (MacIntyre, autumn 1981): all bivouacs sitting on platforms cut in ice; retreat at 7900m after six hours yielded about 40m on the headwall that bars exit from the wall. AAJ 1994 (Forno, 1993): the top of the last snowfield is at 7600m, and the first part of the rock above was very difficult and unsafe. AAJ 2009 (Anderson, 2008): several possible lines through the headwall; rockfall from it onto the lower icefields in either season.",
    "grade": "MacIntyre, quoted in HDB: \"(alpine grade 6)\" for one 40m ice gully pitch",
    "firstAscent": null,
    "firstWinterAscent": null,
@@ -1237,7 +2098,13 @@
     "1991 autumn: Loretan and Troillet to 7800m below the rock wall before switching to the West Pillar (HDB MAKA-913-04).",
     "1993 spring: Jeff Lowe to 7000m; 1996 autumn: Yasushi Yamanoi solo to 7400m, hit by falling rock (ExplorersWeb; HDB Peak Expeditions Report).",
     "2008 autumn (Steve House, to 6550m), 2009, 2011 and 2024 autumn (Ukraine): further HDB entries listing the West Face, none successful.",
-    "Wikipedia counts \"seven failed attempts between 1977 and 1996\" on the West Face before the Russian ascent."
+    "Wikipedia counts \"seven failed attempts between 1977 and 1996\" on the West Face before the Russian ascent.",
+    "1977 spring (AAJ 1978): five Americans, one Briton and two Yugoslavs plus support; highest ropes at 22,800 ft; Camp I burned down and Camp II was swept away by an avalanche; all fixed rope was removed afterwards. [aaj-pass]",
+    "1991 spring (AAJ 1992): the Italian line (leader Casimiro Ferrari) lay halfway between the 1981 attempt line and Kukuczka's route; high point 7300m on 7 May. [aaj-pass]",
+    "1991 autumn (AAJ 1992): Loretan and Troillet's intended line was the untried right section of the face; they reached 7800m twice (lost their 6500m bivouac tent to an avalanche; a broken crampon on 26 September). [aaj-pass]",
+    "1993 spring (AAJ 1994): an Italian-led team (leader Oreste Forno) reached the top of the last snowfield, which it measured at 7600m, and could not climb the first part of the rock above; Jeff Lowe, solo on a line to the right of theirs, reached 7000m on 23 May. [aaj-pass]",
+    "1996 (AAJ 1997): a Russian team's planned alpine-style attempt was abandoned at the foot of the face in early June; in the autumn Yasushi Yamanoi, solo, reached 7300m by his own account. [aaj-pass]",
+    "2008 autumn (AAJ 2009): Vince Anderson and Marko Prezelj stopped at the 6,300m bergschrund when ice fell through their tent; Steve House, alone, reached a higher bergschrund at 6,600m. [aaj-pass]"
    ],
    "sources": [
     {
@@ -1263,6 +2130,71 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/peakexp.php",
      "quote": "2024 Aut Nepal Ukraine Nikita Balabanov W Face / Makalu La-NW Ridge Bad Weather MAKA-243-01"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt/",
+     "quote": "The west face is astoundingly beautiful: a polished, white granite monolith, splashed with consecutive fields of livid blue ice.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt/",
+     "quote": "Maležic and Krivic placed the highest ropes to 22,800 feet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempts-pre-and-postmonsoon-makalu-ii-kanghungtse-and-makalu-solo/",
+     "quote": "We abandoned the attempt at 7900 meters (25,920 feet) after six hours of sustained effort had yielded little more than 40 meters of progress on the headwall which bars exit from the wall.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempts-pre-and-postmonsoon-makalu-ii-kanghungtse-and-makalu-solo/",
+     "quote": "Kurtyka and I then attempted the west face but failed at about 6800 meters (22,300 feet) in the face of unfavorable weather conditions and inadequate progress on the quite awkward ground in this area.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-2/",
+     "quote": "A team of Italians attempted a line halfway between the one followed in the autumn of 1981 to 7900 meters by Poles Jerzy Kukuczka and Wojciech Kurtyka and Briton Alex MacIntyre and another which Kukuczka soloed after his two teammates had left the mountain.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "The Loretan-Troillet route follows the untried right section of the west face, starting with steep snow and ice and continuing above 7000 meters with difficult, in some places overhanging, rock directly to the steep summit headwall.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempts/",
+     "quote": "He gained a high point of 7000 meters on May 23, but during the night of May 24 it snowed.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-by-west-face-and-ascent-by-normal-route/",
+     "quote": "From April 5 to May 17, we attempted the west face of Makalu, where we reached the top of the last snowfield at 7600 meters (not 7800 meters as claimed by others who had climbed to that point before us.)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-ascent-and-tragedy/",
+     "quote": "After waiting for five days the climbers decided that the monsoon had come and it was not possible to tackle the route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-3/",
+     "quote": "When I reached 7300 meters on September 25, a falling stone hit my helmet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-mahalangur-himal-makalu-section-makalu-8485m-west-face-attempt-makalu-ii-7678m-west-face-new-route/",
+     "quote": "The first, by Marko Prezelj and me (Steve House was ill), ended at the bergschrund below the start of the climbing at 6,300m. A later attempt, by Steve alone, reached a higher bergschrund at 6,600m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-mahalangur-himal-makalu-section-makalu-8485m-west-face-attempt-makalu-ii-7678m-west-face-new-route/",
+     "quote": "We saw several possibilities through the immense rock headwall.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "On September 26, they climbed to 7800 meters, but had to return when Troillet broke a crampon.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1275,8 +2207,8 @@
    "side": "north side from the Kangshung/Chomo Lonzo glaciers, Tibet (China), joining the normal route at the Makalu La",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A solo line from Tibet up the NW Ridge and North Face of Kangchungtse (Makalu II), over its summit to the Makalu La plateau, then the normal route. Lafaille reached 7700m on the normal route above the La before turning back exhausted and descended the Nepal side.",
-   "grade": null,
+   "description": "A solo line from Tibet up the NW Ridge and North Face of Kangchungtse (Makalu II), over its summit to the Makalu La plateau, then the normal route. Lafaille reached 7700m on the normal route above the La before turning back exhausted and descended the Nepal side. [AAJ, aaj-pass] AAJ 2005 (Griffin): base camp at 4,950m on the Kangshung Glacier (21 April), advanced base at 5,750m below the north face of Makalu II after a long approach up the Chomo Lonzo Glacier. The line takes a prominent north-facing spur to the northwest ridge of Makalu II at about 7,100m: a snow/ice ramp of 50-55 degrees to the crest, the 'Yellow Tower' (a 60m icy granite step, two hours), upper spur 45-50 degrees, a camp at 6,600m and some fixed sections. On the northwest ridge (climbed from the Chago La by a Japanese party in 1976): a vertical black wall (A1 and M5), a tube of detached snow, an exposed crest, then the left flank with hard mixed ground (M5/M6) to a camp above 7,400m; on 16 May 120m of mixed ground, a step of M5 and an 80 degree icy ramp to the summit of Makalu II at 2 pm. He camped about 100m below on the south side, reached the Makalu La next morning, started for Makalu the following morning but turned back tired and with a chest infection, descended the normal route and returned to Tibet over the col northwest of Peak 3.",
+   "grade": "AAJ 2005 (Griffin), for the Makalu II (Kangchungtse) part of the line: \"A1 and M5\", \"an estimated M5/M6\", \"another steep step at M5 and then an 80° icy ramp\"; spur 50°-55° and 45°-50° (as given)",
    "firstAscent": null,
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1284,7 +2216,8 @@
    "status": "attempted-only",
    "notable": [
     "Lafaille called the Kangchungtse section the \"most difficult solo climb he was ever made\" (HDB wording) and technically harder than the Bonington route on Annapurna South Face.",
-    "The HDB record has its \"Success Disputed or Unverified\" box ticked; the record does not say what is disputed (no Makalu summit was claimed)."
+    "The HDB record has its \"Success Disputed or Unverified\" box ticked; the record does not say what is disputed (no Makalu summit was claimed).",
+    "AAJ 2005 does not give Lafaille's high point on Makalu itself (HDB: 7700m); it reports that he abandoned the plan on the 19th and re-crossed to Tibet, seven days after leaving his base camp. [aaj-pass]"
    ],
    "sources": [
     {
@@ -1294,6 +2227,38 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-041-08",
      "quote": "At midnight started normal route for top but too tired so stopped at 7700m at 2:00 am of 18th, fingers and toes cold; so returned to biv at La."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-mahalangur-himal-makalu-ii-7678-new-route-and-first-ascent-from-tibet/",
+     "quote": "Jean Christophe Lafaille’s ambitious and committing plan was a solo expedition to make the first ascent of Makalu II (aka Kangchungtse) from Tibet, traverse the summit to the Makalu La at 7,400m and continue up the Normal Route to the top of Makalu, so completing his 12th 8,000m summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-mahalangur-himal-makalu-ii-7678-new-route-and-first-ascent-from-tibet/",
+     "quote": "The logical line was a prominent north-facing spur, leading directly to the northwest ridge at a point approximately 7,100m in altitude.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-mahalangur-himal-makalu-ii-7678-new-route-and-first-ascent-from-tibet/",
+     "quote": "Starting out next morning he realized he was tired and appeared to have a worrying chest infection. He returned to his tent and opted to descend the Normal Route to Makalu Base Camp, then attempt Makalu after a few days’ rest.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-mahalangur-himal-makalu-ii-7678-new-route-and-first-ascent-from-tibet/",
+     "quote": "Shortly above lay a vertical black wall, which he overcame at A1 and M5.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-mahalangur-himal-makalu-ii-7678-new-route-and-first-ascent-from-tibet/",
+     "quote": "Hard mixed and dry-tooling on sound red granite at an estimated M5/M6 led to a small platform above 7,400m and a campsite for the night.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-mahalangur-himal-makalu-ii-7678-new-route-and-first-ascent-from-tibet/",
+     "quote": "On the 16th, in continuing good weather, Lafaille climbed 120m of mixed terrain, another steep step at M5 and then an 80° icy ramp before reaching the summit at 2:00 p.m.",
+     "addedFrom": "aaj-pass"
     }
    ]
   }
@@ -1670,6 +2635,99 @@
    "people": [],
    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
    "quote": "As of December 2024, there had been 800 successful summits of Makalu and 50 deaths on the mountain."
+  },
+  {
+   "date": "1972-11",
+   "kind": "other",
+   "title": "First South Face attempt reaches the top of the face",
+   "text": "The 1972 Yugoslav expedition placed Camp V at 25,750 ft and two climbers reached the top of the South Face at 26,575 ft in early November without continuing to the summit.",
+   "people": [
+    "Aleš Kunaver"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-2/",
+   "quote": "In early November Miya Malezie and Janko Azman reached the top of the south face at 26,575 feet but could not get to the summit.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1980-10",
+   "kind": "other",
+   "title": "Alpine-style traverse attempt by the Southeast Ridge; solo foray on the west side",
+   "text": "A three-man party followed the Southeast Ridge from base camp to a point below the Black Gendarme, dropped into the eastern cwm and camped at 26,500 ft before retreating in high wind (14-22 October). Afterwards one of them soloed a rib and a 50 degree gully on the left edge of the West Face to the northwest ridge above the Makalu La, the line Kukuczka used a year later.",
+   "people": [
+    "Douglas Scott",
+    "Roger Baxter-Jones",
+    "Georges Bettembourg"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-makalu-ii-ascent/",
+   "quote": "We decided on attempting a traverse of Makalu up the southeast ridge and down the French (northwest) ridge.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1984-05-29",
+   "kind": "other",
+   "title": "Southeast Ridge and eastern cwm: retreat about 300 ft below the summit",
+   "text": "A three-man alpine-style party reached 8370m at the top of the eastern cwm headwall after three nights on the headwall and descended the same way.",
+   "people": [
+    "Douglas Scott",
+    "Jean Afanassieff",
+    "Stephen Sustad"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/makalu-almost/",
+   "quote": "Makalu, 8463 metres, 27,766 feet, attempt via southeast ridge and eastern cwm, high point of 8370 meters, c. 27,500 feet, reached on May 29, 1984 (Afanassieff, D. Scott, Sustad).",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1993-05-22",
+   "kind": "other",
+   "title": "Variant on the northeast ridge above 8100m",
+   "text": "After a West Face attempt, six members of an Italian-led expedition climbed alpine style by the normal route and finished by a new variant on the northeast ridge from 8100m.",
+   "people": [
+    "Oreste Forno"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-by-west-face-and-ascent-by-normal-route/",
+   "quote": "On the last part, from 8100 meters to the summit, they did not follow the normal route but took a new variant on the northeast ridge.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1995-10-09",
+   "kind": "first",
+   "title": "First alpine-style ascent of the Southeast Ridge (as described by the AAJ)",
+   "text": "Four climbers reached the summit on 9 October 1995 after a push of 4-9 October without fixed ropes, bottled oxygen, climbing Sherpas or established camps, using the eastern cwm.",
+   "people": [
+    "Daniel Mazur",
+    "Jonathon Pratt",
+    "Alex Nikifarov",
+    "Andy Collins"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-southeast-face/",
+   "quote": "In October, Dan Mazur, Jonathon Pratt, Alex Nikifarov and Andy Collins completed the first alpine-style ascent of the southeast ridge of Makalu (8481 meters).",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2004-05-16",
+   "kind": "other",
+   "title": "Solo new route on Makalu II from Tibet and traverse to the Makalu La",
+   "text": "A solo climber made a new route on Makalu II (Kangchungtse) from the Tibetan side, traversed its summit to the Makalu La, gave up the continuation to Makalu and descended the Nepalese normal route.",
+   "people": [
+    "Jean-Christophe Lafaille"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-mahalangur-himal-makalu-ii-7678-new-route-and-first-ascent-from-tibet/",
+   "quote": "Despite not completing his 12th 8,000m peak, the Frenchman had pulled off one of the most audacious traverses of the year.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2004-05-29",
+   "kind": "first",
+   "title": "Lower Southeast Ridge continued to the summit, from a base in Tibet",
+   "text": "Three French climbers crossed a col of about 5,500m from their Tibetan base to the lower continuation of the Southeast Ridge, shared fixed ropes with a British party to 7,300m, and went on by the eastern cwm; one reached the summit at about 4:30 pm. The AAJ notes that the entire crest ('super-integral') remained unclimbed.",
+   "people": [
+    "Yannick Graziani",
+    "Christian Trommsdorff",
+    "Patrick Wagnon"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-khumbu-region-mahalangur-east-makalu-section-makalu-southeast-ridge-ascent/",
+   "quote": "This would appear to be the first time the lower south east ridge has been continued to the summit but the entire crest, super-integral, has yet to have an ascent.",
+   "addedFrom": "aaj-pass"
   }
  ],
  "disputes": [
@@ -1725,6 +2783,24 @@
      "claim": "ExplorersWeb on Batard: first solo climb of the West Pillar, though some dispute the solo label.",
      "sourceUrl": "https://explorersweb.com/the-lone-wolves-of-makalu/",
      "quote": "Some have suggested this should not be classified as a solo climb."
+    },
+    {
+     "claim": "AAJ 1982: Schauer's own note is titled 'Makalu, Solo and Without Oxygen'; Sherpas carried with him to Camp III on the Makalu La and descended, and he went on alone with a camp on his back.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-solo-and-without-oxygen/",
+     "quote": "It was hard to believe that in only 16 days from arrival in Base Camp I had reached the summit solo and without artificial oxygen.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1982 (MacIntyre): 'Kukuczka soloed Makalu'; AAJ 1992 (Braham) says the West Face was 'first climbed solo' by him.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "The west face of Makalu was first attempted in 1977 and first climbed solo by Jerzy Kukuczka in October 1981.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1989: Batard's note is titled 'One-Day Solo Ascent'; it states that he fixed rope to 7750m with two Nepali companions beforehand and that one accompanied him to the 5800m dump.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-buttress-one-day-solo-ascent/",
+     "quote": "Onggel Sherpa accompanied me to the dump at 5800 meters, where he waited in case I should return by the same route.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1740,6 +2816,18 @@
      "claim": "8000ers.com, Wikipedia and ExplorersWeb list it as the second ascent of the West Pillar without qualification.",
      "sourceUrl": "https://explorersweb.com/the-west-pillar-of-makalu-and-why-batards-speed-ascent-is-still-the-fastest/",
      "quote": "In 1980, John Roskelley made the West Pillar’s second ascent and its first without O2."
+    },
+    {
+     "claim": "AAJ 1981 (Roskelley's own article) and AAJ 2002 (Mazur) record the ascent without reservation; the AAJ gives the summit time as 3:45 pm (HDB: 3:30 pm).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/1980-makalu-west-pillar/",
+     "quote": "On May 15, at 3:45 p.m., a small bold team from Spokane, Washington completed the first American ascent of Makalu and the first lightweight ascent of its difficult west pillar.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "Roskelley's description of the summit (AAJ 1981).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/four-against-makalu/",
+     "quote": "Three oxygen bottles, a bamboo wand and a package of rye crisp crackers were the only mementos of man that crowded the summit.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1755,6 +2843,24 @@
      "claim": "ExplorersWeb analysis: from a comparable altitude (5800m) Batard took 14h 45min on the West Pillar; the routes are not comparable.",
      "sourceUrl": "https://explorersweb.com/the-west-pillar-of-makalu-and-why-batards-speed-ascent-is-still-the-fastest/",
      "quote": "Batard, meanwhile, climbed from 5,800m to the summit in 14 hours 45 minutes — considerably faster."
+    },
+    {
+     "claim": "AAJ 1989, Batard's own times: left base camp (4950m) at 2 pm on 26 April, at the 5800m dump from 6 to 7 pm, summit 9:45 am on 27 April (19h 45min from base camp; 14h 45min from leaving the dump).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-buttress-one-day-solo-ascent/",
+     "quote": "I left my Base Camp at 4950 meters at two P.M. on April 26 for the final climb.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1992: Loretan and Troillet's October 1991 climb 'establishes a record as the fastest ascent of the mountain' (left base camp 1 am on 1 October, summit 10 am on 2 October).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "This was the fifth ascent of the difficult west pillar and establishes a record as the fastest ascent of the mountain.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1996: the 18 May 1995 ascent by Viesturs, Hall and Gustafsson called 'the fastest ascent yet achieved on Makalu' (no time given).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-ascents-and-tragedy/",
+     "quote": "On May 18, an international trio consisting of Ed Viesters (US), Rob Hall (NZ) and Veikka Gustafsson (FIN) made the fastest ascent yet achieved on Makalu, and did so without Sherpa support or bottled oxygen.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1835,6 +2941,18 @@
      "claim": "Wikipedia: an American team \"led by Riley Keegan\", turned back at 7,100m.",
      "sourceUrl": "https://en.wikipedia.org/wiki/Makalu",
      "quote": "The first climb on Makalu was made by an American team led by Riley Keegan in the spring of 1954."
+    },
+    {
+     "claim": "AAJ 1955 (the expedition's own report): leader William E. Siri; height reached 23,200 ft (about 7070m).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/makalu-1954-california-himalayan-expedition/",
+     "quote": "Height Reached: 23,200 ft.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1955 personnel list.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/makalu-1954-california-himalayan-expedition/",
+     "quote": "Personnel: Leader, Dr. William E. Siri; Deputy-Leader, Dr. Nello Pace",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1850,6 +2968,12 @@
      "claim": "ExplorersWeb (2026): the first two \"followed by six more over the next two days\", i.e. eight.",
      "sourceUrl": "https://explorersweb.com/wind-wind-wind-cold-the-winter-climbing-history-of-makalu/",
      "quote": "first summited it on May 15, 1955, followed by six more over the next two days."
+    },
+    {
+     "claim": "AAJ 1956: every one of the Frenchmen and one Sherpa; it names two on 15 May, three on 16 May and four on 17 May (nine).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu/",
+     "quote": "The next day Jean Franco, Guido Magnone and the sirdar Gyalzen, followed in their steps, and on the day after, May 17, the remaining Frenchmen, Jean Bouvier, Pierre Leroux, Serge Coupé and André Vialatte climbed to the summit.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1865,6 +2989,12 @@
      "claim": "HDB record MAKA-611-01 has oxygen ticked as used (climbing and medical); high point 8350m.",
      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-611-01",
      "quote": "Abandoned at 8350m due to alititude sickness"
+    },
+    {
+     "claim": "AAJ 1961 preliminary report, written before the attempt: the plan was to climb Makalu without using oxygen.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-the-1960-61-himalayan-scientific-and-mountaineering-expedition-mount-everest-and-makalu-region-preliminary-report/",
+     "quote": "Although an attempt will be made to climb Makalu this spring (1961) without using oxygen, the primary objective is scientific research in high altitude physiology, meteorology and glaciology.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1882,28 +3012,186 @@
      "quote": "COLLINS Andrew x USA MAZUR Daniel (Dan) x UK"
     }
    ]
+  },
+  {
+   "what": "Date of Kukuczka's solo summit in October 1981",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "HDB: summit on 15 October (left base camp 12 October, back 16 October).",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-813-01",
+     "quote": "Kukuczka climbed to summit on 15 Oct after making variation in route. On face 7000m and to summit along a ridge on the northwest also not climbed before.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "Wikipedia: 15 October.",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Makalu",
+     "quote": "On 15 October renowned Polish climber Jerzy Kukuczka ascended Makalu via a new route up the north-western side and north crest.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1982 (MacIntyre, a member of the same expedition): the solo climb lasted from 15 to 21 October and the summit was reached on 20 October.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempts-pre-and-postmonsoon-makalu-ii-kanghungtse-and-makalu-solo/",
+     "quote": "From October 15 to 21 Kukuczka soloed Makalu. He followed the Roger Baxter-Jones route from the Chago Glacier to the shoulder, where he followed the normal route to the Makalu La and then he climbed the north ridge to the summit on a calm day after a wind-battered climb, on October 20.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "what": "Oxygen use by the first South Face summit pair, 6 October 1975",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "HDB: Belak used oxygen for all but the last 100m, Manfreda none.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-753-01",
+     "quote": "Belak used oxygen all but 100m and Manfreda not at all.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1976 (Kunaver, expedition leader): malfunctioning apparatus forced the assault team to continue without oxygen; the note does not distinguish between the two climbers.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-south-face/",
+     "quote": "Malfunctioning oxygen apparatus forced them to continue without it.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "what": "1982 Nottaris-Troillet attempt: where it joined Kukuczka's route",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "HDB: joined Kukuczka's route at 7100m.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-823-03",
+     "quote": "discussed route on West Face to right of Kukuzcka route and joined K's route 7100m where had 2nd biv.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1983 (Nottaris): reached the north ridge after three bivouacs, bivouacked at 25,425 ft (about 7750m) and joined Kukuczka's route at 26,250 ft (about 8000m).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-and-baruntse/",
+     "quote": "On the 17th we continued along the north ridge in bad weather to 26,250 feet, where we joined Kukuczka’s route.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "what": "Height of the top of the last snowfield / foot of the headwall on the West Face",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "HDB (1981 autumn attempt): climbed to 7900m, to the foot of the final rock band.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-813-01",
+     "quote": "On about 5-8 Oct climbed to 7900m on face: 3 ice fields and 3 rock bands to foot of final rock band/head wall.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1982 (MacIntyre): attempt abandoned at 7900m after about 40m of progress on the headwall.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempts-pre-and-postmonsoon-makalu-ii-kanghungtse-and-makalu-solo/",
+     "quote": "We abandoned the attempt at 7900 meters (25,920 feet) after six hours of sustained effort had yielded little more than 40 meters of progress on the headwall which bars exit from the wall.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "HDB (1991 Loretan-Troillet): wall above 7800m.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-913-04",
+     "quote": "Snow face is 50 degrees but wall above 7800m fine rock mixed with ice at 90 degrees.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1994 (Forno, 1993 attempt): the top of the last snowfield is at 7600m, 'not 7800 meters as claimed by others'.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-attempt-by-west-face-and-ascent-by-normal-route/",
+     "quote": "From April 5 to May 17, we attempted the west face of Makalu, where we reached the top of the last snowfield at 7600 meters (not 7800 meters as claimed by others who had climbed to that point before us.)",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "what": "Smaller differences of heights, times and counts between the AAJ and entries already in this file",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "1970 Southeast Ridge, Black Gendarme: HDB 18 days.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-701-01",
+     "quote": "SE Ridge very long and had very difficult place where black gendarme was more difficult then we expected; took 18 days to push way up this and move above it.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "1970 Southeast Ridge, Black Gendarme: AAJ 1971 17 days.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/makalus-south-ridge/",
+     "quote": "actually we barely made it over this obstacle after 17 full days of desperate attack in strong gusts of wind",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "1989 Beghin: AAJ 1990 puts his second solo bivouac at 8100m; for the first it prints no height, only that he was at 7600m shortly before stopping (this file, from HDB: 7700m and 8200m).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cold-sweat-on-makalu/",
+     "quote": "Finally at 7600 meters, some thin bands of ice lead me to the left.",
+     "addedFrom": "aaj-pass",
+     "alsoQuoted": "I bivouac at 8100 meters, higher than I ever have before."
+    },
+    {
+     "claim": "1991 Loretan-Troillet: HDB has them joining the Spaniards at a bivouac at 7900m.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#MAKA-913-04",
+     "quote": "Changed route and reached W Pillar at 6500m; started up 1 Oct at 1 am from BC and joining 2 Spaniards at 7900m at 9 pm at small biv.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "1991 Loretan-Troillet: AAJ 1992 puts the top Spanish camp at 8000m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-and-rapid-west-buttress-ascent/",
+     "quote": "After a rest, they left at five P.M. and reached the top Spanish Camp at 8000 meters, from which they set out at midnight, joined by two Spaniards Carles Vallès and Manu Badiola.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "1994 Boukreev-Beidleman: AAJ 1995 gives the summit time as 4:30 pm on 15 May (this file, from HDB: 4:15 pm).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-kangchungtse-and-chomo-lonzo/",
+     "quote": "They managed to overcome the final difficulties and stood on the true summit (8463 meters, 27,766 feet) at 4:30 P.M. on May 15, claiming the first Russian and the seventh American ascent.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "1996 Yamanoi West Face solo attempt: ExplorersWeb 7,400m.",
+     "sourceUrl": "https://explorersweb.com/the-lone-wolves-of-makalu/",
+     "quote": "In the fall of 1996, Yasushi Yamanoi also made a solo attempt on the West Face. But at 7,400m, he was hit by falling rocks.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "1996 Yamanoi: his own AAJ 1997 note gives 7300m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-makalu-west-face-attempt-3/",
+     "quote": "When I reached 7300 meters on September 25, a falling stone hit my helmet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "2022 ski descent: AAJ 2023 ends the descent at the snow line at about 5,900m and gives one 60m rappel plus short rappels near 6,800m (this file, from HDB: crampon point at 5800m).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/makalu-first-ski-descent/",
+     "quote": "Ballinger ended his descent at the snow line at about 5,900m, for a total descent of 2,570m.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   }
  ],
  "notFound": [
-  "American Alpine Journal reports (publications.americanalpineclub.org): every article URL redirects to americanalpineclub.org, which this session cannot reach, so no AAJ text was read. AAJ detail for the 1970 SE Ridge, 1971 West Pillar, 1982 West Face, 1988 Batard, 1989 Beghin, 1997 West Face, 2009 winter and 2022 ski descent articles is therefore missing; the ids are cited by Wikipedia (12197123400, 12198322000, 12198918803, 12199000100, 12199801100, 12200907200, 13201216379).",
+  "American Alpine Journal reports (publications.americanalpineclub.org): every article URL redirects to americanalpineclub.org, which this session cannot reach, so no AAJ text was read. AAJ detail for the 1970 SE Ridge, 1971 West Pillar, 1982 West Face, 1988 Batard, 1989 Beghin, 1997 West Face, 2009 winter and 2022 ski descent articles is therefore missing; the ids are cited by Wikipedia (12197123400, 12198322000, 12198918803, 12199000100, 12199801100, 12200907200, 13201216379). [aaj-pass, 2026-12-30: no longer true. The AAJ was read on americanalpineclub.org (search for \"makalu\", 354 results reviewed, 73 article pages fetched); AAJ reports for the 1970, 1971, 1982, 1988, 1989, 1997, 2009, 2010 and 2022 climbs are now cited in the route entries.]",
   "Himalayan Journal (himalayanclub.org) and Alpine Journal (alpinejournal.org.uk) citations from Wikipedia: hosts not reachable, not read.",
-  "Technical grades for the routes: no fetched source gives an overall grade for any Makalu route; only the pitch-level remarks quoted in the grade fields.",
-  "First snowboard descent: not found in any fetched source.",
+  "Technical grades for the routes: no fetched source gives an overall grade for any Makalu route; only the pitch-level remarks quoted in the grade fields. [aaj-pass: partly answered. The AAJ gives section grades, not overall grades: West Pillar step UIAA V+, A2 (1971) and a 30m A1/2 wall at 7,700m; Polish 1982 route UIAA V+, A0 above Camp III; Ukrainian 2010 new section UIAA IV-V with one pitch of A1/2; angles for the 1997 Russian route; M5/M6 and A1 on Lafaille's Makalu II line. See grade and gradeSources on those routes.]",
+  "First snowboard descent: not found in any fetched source. [aaj-pass: none in the AAJ either; AAJ 2023 reports only the 2022 ski descent.]",
   "A first autumn or winter ascent for most non-normal routes: none exists in the HDB list beyond those recorded here; no winter ascent of any route other than the normal route was found.",
-  "Reason for the Himalayan Database \"Success Disputed or Unverified\" flags on MAKA-801-01 (1980) and MAKA-041-08 (2004): not stated in the records read.",
-  "Number of repeats of the 2010 Ukrainian south-west face route: not stated; the HDB Peak Expeditions Report lists no later expedition on that line.",
+  "Reason for the Himalayan Database \"Success Disputed or Unverified\" flags on MAKA-801-01 (1980) and MAKA-041-08 (2004): not stated in the records read. [aaj-pass: not answered by the AAJ; its 1981 and 2002 articles report Roskelley's ascent without reservation, and no AAJ page read discusses the 2004 flag.]",
+  "Number of repeats of the 2010 Ukrainian south-west face route: not stated; the HDB Peak Expeditions Report lists no later expedition on that line. [aaj-pass: AAJ 2011 does not say; no later AAJ report on this line was found.]",
   "8000ers.com route and fatality tables stop at 31.12.2009; no later 8000ers.com route list for Makalu was found on the site.",
   "Names of the 11 members said by Wikipedia to have reached Makalu South in 1976, and the Wikipedia statement itself, are unsourced there (\"citation needed\").",
-  "The \"Japanese 1986\" north-east ridge route mentioned in the HDB 1996 Chinese entry: no 1986 Japanese expedition on that ridge appears in the HDB Makalu list read.",
+  "The \"Japanese 1986\" north-east ridge route mentioned in the HDB 1996 Chinese entry: no 1986 Japanese expedition on that ridge appears in the HDB Makalu list read. [aaj-pass: not answered; the only 1986 Japanese entry found in the AAJ is the December 1986 two-man winter attempt on the Southeast Ridge.]",
   "Wikipedia pages for individual climbers were mostly rate-limited (HTTP 429) and were not needed for any entry; only the Makalu article, the 1955 expedition article and the list of deaths were used.",
-  "First solo ascent of Makalu: no fetched source states it outright; candidates (Schauer April 1981, Kukuczka October 1981, Batard 1988) are in disputes[] and summary.firstSolo is null.",
-  "Second winter ascent: the 15 January 2026 summit is recorded by HDB but described as \"claimed\" by ExplorersWeb, with no evidence published as of late January 2026; not entered as a first."
+  "First solo ascent of Makalu: no fetched source states it outright; candidates (Schauer April 1981, Kukuczka October 1981, Batard 1988) are in disputes[] and summary.firstSolo is null. [aaj-pass: the AAJ titles Schauer's April 1981 note 'Solo and Without Oxygen' and says Kukuczka 'soloed Makalu' in October 1981, but no AAJ page read states which was the first solo; versions added to disputes[].]",
+  "Second winter ascent: the 15 January 2026 summit is recorded by HDB but described as \"claimed\" by ExplorersWeb, with no evidence published as of late January 2026; not entered as a first.",
+  "AAJ pass: no AAJ report of the 1976 Czechoslovak South Pillar first ascent was found (searches: makalu; makalu schubert; makalu galfy; makalu buttress 1976; makalu south buttress czechoslovak). The route's line, difficulties and grade still rest on HDB; the AAJ supplies only the 1973 attempt note and a 1985 footnote.",
+  "AAJ pass: no grade of any kind in the AAJ pages read for the South Face (Yugoslav 1975), the Czechoslovak South Pillar, the Korean 1982 line, the Nottaris 1984 line, Beghin's 1989 line, the 1995 Japanese route from Tibet or the Loretan-Troillet variant; no overall (whole-route) grade for any Makalu route.",
+  "AAJ pass: notable ascents or attempts on non-standard routes after 2010. The AAJ search returned only two Makalu reports dated after 2010 (the 2010 Ukrainian route, AAJ 2011, and the 2022 ski descent, AAJ 2023); no AAJ report was found for the later West Pillar, Southeast Ridge or West Face expeditions listed by HDB (2011, 2014, 2024 and others).",
+  "AAJ pass: the AAJ 2005 report of the 2004 French attempt on the northeast ridge from Tibet ('reported elsewhere') was not located; the AAJ full articles on the 1955 first ascent and on Kukuczka's 1981 climb by the climbers themselves were not found (only notes).",
+  "AAJ pass: junction height of the Loretan-Troillet variant with the West Pillar is not given in the AAJ (HDB 6500m, ExplorersWeb 6,700m remain the only figures).",
+  "AAJ pass: expedition leaders. No route in this file had a null leader; the AAJ confirms the leaders of the 1955, 1970, 1971, 1975 (by authorship), 1982 Korean, 1982 Polish, 1989, 1997 and 2010 expeditions, and names a separate 'team leader' (Salavat Habibulin) for 1997."
  ],
  "sourceNotes": [
   "Himalayan Database (HDB) online reports are POST form results. peakexp.php, peaksmtr.php, peakdead.php and peakxstat.php were queried with Peak_ID=MAKA, years 1950-2026; expedition records come from getexprecrd.php with the expedition id shown after \"#\" in sourceUrl (entry forms: https://www.himalayandatabase.com/online.html). HDB data read on 2026-12-30 cover expeditions through spring 2026.",
   "8000ers.com tables (Routes, Fatalities, Nations PDFs linked from https://www.8000ers.com/cms/en/makalu-general-info-195.html) carry \"Statistics to 31.12.2009!\". Quotes from them are whitespace-normalised table rows.",
   "Nationalities are as given by the source quoted for that ascent (HDB uses the state at the time, e.g. Yugoslavia, Czechoslovakia, W Germany; 8000ers.com uses SLO, CZE, SLK).",
   "Events from 2023 onward are given as numbers only; quotes for those events are statistics rows or trimmed so that they carry no personal name. The HDB expedition record MAKA-254-01 and the ExplorersWeb pages cited for the January 2026 event do name people on the source pages themselves.",
-  "Checked independently on 2026-12-30: every sourceUrl was re-fetched (HDB reports and all 50 expedition records, 8000ers.com tables, Wikipedia, ExplorersWeb) and each quote re-matched against the fresh copy. summary.firstSolo is null because no fetched source states a first solo of Makalu and the candidates differ; see disputes[]."
+  "Checked independently on 2026-12-30: every sourceUrl was re-fetched (HDB reports and all 50 expedition records, 8000ers.com tables, Wikipedia, ExplorersWeb) and each quote re-matched against the fresh copy. summary.firstSolo is null because no fetched source states a first solo of Makalu and the candidates differ; see disputes[].",
+  "American Alpine Journal pass, 2026-12-30: AAJ pages were fetched from https://americanalpineclub.org/publications/aaj/<slug>/ (search: https://americanalpineclub.org/search?s=makalu&content_types[]=aaj, 30 result pages). Every AAJ quote was matched against the fetched page text (whitespace-normalised; hyphenation and misprints of the scanned text kept as printed, e.g. 'Michi- kawa', 'AO', 'Ip early May'). Additions carry \"addedFrom\": \"aaj-pass\"; additions to description, grade and notable strings are marked '[AAJ, aaj-pass]' or '[aaj-pass]' in the text, with their quotes in sources[], gradeSources[] or alsoSupportedBy[]. AAJ years are publication years (the 'May 1, YYYY' date shown by the site). Heights in feet are as printed."
  ]
 }
