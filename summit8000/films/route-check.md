@@ -98,6 +98,8 @@ Points on the map:
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
+| Is Camp 2 on the flat shelf where our line starts, at about 6,600 m? | | | |
+| Below it, does the route cross the ice wall at about 27.908 N, 87.052 E, with Camp 1 on the flat ground above? We have not drawn that part. | | | |
 | Does the route reach Makalu La from this side and by this slope? | | | |
 | From the pass, does it cross to point 2 on the correct side of the ridge? | | | |
 | Is the French Couloir close to the last part of the line? | | | |

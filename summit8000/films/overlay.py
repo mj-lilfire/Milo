@@ -95,7 +95,7 @@ def route(route_id, ter):
             P = np.concatenate([p for p, _ in route(A["follow_map"]["route"], ter)[0]]); e = pieces[-1][0][-1]; to = np.array([float(v) for v in ter.local(*A["follow_map"]["to"])]); i, j = (int(np.hypot(*(P[:, :2] - v[:2]).T).argmin()) for v in (e, to)); assert j > i and np.hypot(*(P[i, :2] - e[:2])) < .03, route_id
             Q = np.r_[pieces[-1][0], P[i + 1:j + 1]]; s0 = pieces[-1][1][0]; q_ = s0 + np.r_[0, np.cumsum(np.hypot(*np.diff(Q[:, :2], axis=0).T))]; pieces[-1] = (Q, q_); start = float(q_[-1])
         for m in A.get("marks", []):                               # named passes that OpenStreetMap does map: may be labelled, never as a camp
-            x, y = ter.local(m["lat"], m["lon"]); camps.append(dict(id=m["id"], name=m["name"], alt=None, estimated=False, p=np.array([float(x), float(y), float(ter.at(x, y))])))
+            x, y = ter.local(m["lat"], m["lon"]); camps.append(dict(id=m["id"], name=m["name"], alt=None, estimated=bool(m.get("say")), say=m.get("say"), p=np.array([float(x), float(y), float(ter.at(x, y))])))
         if q and not any(c["id"] == "summit" for c in camps):
             w = next(w for w in d["waypoints"] if w["id"] == "summit"); camps.append(dict(id="summit", name=w["name"], alt=(w.get("listedAltM") or {}).get("typical"), estimated=False, p=np.zeros(3)))
         for c in camps:
@@ -431,7 +431,8 @@ class Overlay:
 
         for s, cp, x, y in cand[-max(1, min(MAX_LABELS["wide" if self.W > self.H else "tall"], r.get("max_labels", 9)) - len(self.held) + self.extra):][::-1]:   # newest first: it wins the space
             alt = f"{cp['alt']:,.0f} m" if cp["alt"] and (cp["id"] == "summit" or s <= self.mapped + 1e-6) else ""     # beside a dashed line: name only
-            if cp["estimated"]: alt = (alt + "  estimated").strip()
+            if cp.get("say"): alt = cp["say"]                       # a described camp on our own dashed line: "about", and a hollow ring
+            elif cp["estimated"]: alt = (alt + "  estimated").strip()
             w = max(d.textlength(cp["name"], font=f1), d.textlength(alt, font=f2)); h = (74 if alt else 46) * self.u * S; g = 46 * self.u * S     # one line when there is no height to show
             order = [1, -1] if self.side.get(cp["id"], 1) == 1 else [-1, 1]
             best = None                                          # fewest covered points of the line, then nearest, then same side as before
