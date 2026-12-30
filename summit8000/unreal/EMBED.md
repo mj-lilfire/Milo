@@ -375,10 +375,10 @@ place; the page does so by itself without WebGL or when the browser takes the We
 |---|---|
 | `glassRects` | one rectangle, the whole window, `blur: false` |
 | `viewportRect` | `visible: false` |
-| `route` | `routeId: null`, no line, no waypoints: this is what clears the host's route and camps |
+| `route` | `routeId: null`, no line, no waypoints: this also clears a host from before `routeId: null` was read |
 | `markers` | none |
 | `hazardCells` | none, `status: "working"`, the reason that the layer is switched off, and `notChecked` |
-| `state` | `routeId: null`, which the host does not act on and no page takes for a choice, and `layers` with `hazards: false`. The user's own setting of the layer comes back on leaving |
+| `state` | `routeId: null`: the host draws no line and no camps, and no page takes it for a choice, and `layers` with `hazards: false`. The user's own setting of the layer comes back on leaving |
 
 **What does not close it.** The first `peakId` a host sends, every `state` with `"snapshot": true`, and the same
 peak again, however late. **What does:** a `state` without `snapshot`, newer than what the page holds, with
@@ -390,21 +390,13 @@ stands on that peak. Then it sends its camera, and becomes see-through once the 
 seconds it says what is wrong and offers Live over an opaque ground; the picture comes through by itself if the
 level arrives later. With more than one host it waits for all of them.
 
-How the page knows, with the host as it is: it sends a `ping` after the choice. Once that is answered the host
+How the page knows, with a host that does not list `level`: it sends a `ping` after the choice. Once that is answered the host
 has read the choice, and it sends no `cameraChanged` while a level loads, so the next one comes from the new
 level. Lhotse and Everest share a level, so for them the answer to the `ping` is enough. **Keep both true:**
 messages are answered in order, and `cameraChanged` is sent once a new level has settled unless a page's camera
 was applied to it.
 
-**Asked of the host: a message `level`** (additive, protocol version stays 1). The rule above cannot tell a peak
-without a built level from a slow one, and would be misled if such a host sent a `cameraChanged` meanwhile.
-
-```json
-{ "peakId": "k2", "status": "opening" }
-```
-
-- `status`: `opening` when a level starts to load, `ready` when it is in place and the camera is set, `failed`
-  when it cannot be opened, with a short `reason` ("no 3D level has been built for it on this computer").
-- Send it at each change, and after `ready` in the handshake for the level that is open. A choice within the open
-  level (Lhotse from Everest) is answered with `ready` too.
-- List `level` in `hello`. The page then goes by this message alone.
+**A host that lists `level` in its `hello`** (section 1 describes the message) is taken at its word instead, and
+the ping is not used to judge it. Only `ready` for the peak chosen on the globe uncovers the picture: the `ready`
+for the level that is open at the start, or for any other mountain, does nothing. On `failed` the page stays
+covered and shows the `reason`.

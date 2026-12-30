@@ -159,9 +159,29 @@ run('globe in the overlay', async (browser) => {
     await context.close();
   }
   {
+    // Unreal as it is since it lists `level`: "ready" for the level open at the start, before anything was chosen.
+    const { page, context, app } = await start(browser, '&says=level&load=9000', { reducedMotion: 'reduce' });
+    const ready = (id) => page.evaluate((peakId) => { window.__mockHost.post('level', { peakId, status: 'ready' }); }, id);
+    await ready('everest'); await ready('everest');
+    await settle(page, 800);
+    check('"ready" for the level that is open at the start does not lift the globe', (await at(app)).hash === '#/peaks' && (await at(app)).cover === 'globe', JSON.stringify(await at(app)));
+    await app.evaluate(() => window.__summit.cover.setLimit(1500));
+    await guard(page, 'k2');
+    await pick(app, 'k2');
+    await until(async () => (await at(app)).cover === 'wait' && /Opening K2/.test((await at(app)).says ?? ''), 5000);
+    check('a host that says it is still opening is called slow, not missing', await until(async () => /^K2 is still opening in the 3D view after 2 seconds\. It will show here by itself/.test((await at(app)).says ?? ''), 4000), (await at(app)).says);
+    await ready('everest'); await ready('makalu');
+    await settle(page, 700);
+    check('nor does "ready" for a mountain that was not chosen, while K2 opens', (await at(app)).cover === 'wait', JSON.stringify(await at(app)));
+    check('"ready" for K2 lifts it', await until(async () => (await at(app)).cover === null && (await host(page)).on === 'k2') && (await guarded(page)).length === 0, JSON.stringify(await at(app)));
+    await context.close();
+  }
+  {
     const { page, context, app } = await start(browser, '&missing=k2&says=level', { reducedMotion: 'reduce' });
     await pick(app, 'k2');
     check('a host that says it cannot: the reason is given at once', await until(async () => /could not open K2: no 3D level has been built for it on this computer\./.test((await at(app)).says ?? ''), 5000), (await at(app)).says);
+    await settle(page, 2500);
+    check('and it stays covered with that reason, a picture of its own behind it', (await at(app)).cover === 'wait' && /no 3D level has been built/.test((await at(app)).says ?? '') && await app.evaluate(() => Boolean(document.querySelector('.flight'))), JSON.stringify(await at(app)));
     await app.getByRole('button', { name: 'Back to all peaks' }).click();
     await globeUp(app);
     check('back to the globe from there', (await at(app)).hash === '#/peaks' && (await at(app)).cover === 'globe' && nothing(await until(async () => { const h = await host(page); return nothing(h) && h; }) || {}));
@@ -171,7 +191,7 @@ run('globe in the overlay', async (browser) => {
     await context.close();
   }
   {
-    const { page, context, app } = await start(browser, '&late=6000&load=800', { reducedMotion: 'reduce', ready: false });
+    const { page, context, app } = await start(browser, '&late=14000&load=800', { reducedMotion: 'reduce', ready: false });
     await globeUp(app);
     await app.evaluate(() => window.__summit.cover.setLimit(1000));
     await pick(app, 'k2');

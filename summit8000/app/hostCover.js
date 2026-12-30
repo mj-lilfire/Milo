@@ -78,6 +78,8 @@ export function createHostWatch() {
     },
     /** What a host said went wrong with the peak, or null. */
     failed(peakId) { const h = [...hosts.values()].find((q) => q.level?.status === 'failed' && levelOf(q.level.peakId) === levelOf(peakId)); return h ? h.reason || 'no reason given' : null; },
+    /** A host says it is still opening the peak: slow, but not missing. */
+    opening(peakId) { return [...hosts.values()].some((q) => q.level?.status === 'opening' && levelOf(q.level.peakId) === levelOf(peakId)); },
     /** Another mountain a host was last known to stand on, or null. */
     other(peakId) { return [...hosts.values()].map((h) => h.peakId).find((id) => id && levelOf(id) !== levelOf(peakId)) ?? null; },
   };
@@ -125,7 +127,8 @@ export function createHostCover({ bridge, nameOf, onCover, sendCamera, onHostLev
     const kept = other ? ` The picture of ${nameOf(other)} stays covered.` : ' Its picture stays covered.';
     said.textContent = why !== null ? `The 3D view could not open ${name}: ${why}.${kept}`
       : !watch.count() ? `The 3D view is not answering, so ${name} is not open in it yet.`
-        : `${name} has not opened in the 3D view after ${Math.round(limit / 1000)} seconds. It may still be loading, or its 3D level may not be built on this computer.${kept}`;
+        : watch.opening(peakId) ? `${name} is still opening in the 3D view after ${Math.round(limit / 1000)} seconds. It will show here by itself when it is ready.${kept}`
+          : `${name} has not opened in the 3D view after ${Math.round(limit / 1000)} seconds. It may still be loading, or its 3D level may not be built on this computer.${kept}`;
     if (mode === 'behind') { fill(choices); return; }
     if (choices.childElementCount) return;
     fill(choices,

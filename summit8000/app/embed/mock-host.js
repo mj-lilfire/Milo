@@ -24,7 +24,7 @@ const STATE_KEYS = ['peakId', 'routeId', 'now', 'selectedMemberId', 'layers', 'c
  *   level                     the peak whose level it has open at the start, as Unreal always has one; null
  *                             for a bare protocol peer that never says where it stands
  *   loadMs, missing           how long a level takes to open, during which nothing is read or sent; peaks with no level
- *   saysLevel                 list `level` and send it (what Unreal does not do yet)
+ *   saysLevel                 list `level` and send it, as Unreal does; without it, as an older host
  *   refuseHazards             answer every hazardCells message with an `error`, and keep none
  */
 export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass', 'hazardNotes', 'cloudLook'];
@@ -107,7 +107,7 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
         if (payload.reply !== true) {
           peer.ready = false;
           post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: true, app: 'mock-host' });
-          post('ready', {});
+          post('ready', {}); if (!loading) sayLevel(standing, 'ready');
           if (stamps.size) post('state', { patch: { ...model.state }, stamps: Object.fromEntries(stamps), snapshot: true });
           if (standing) sayLevel(loading ?? standing, loading ? 'opening' : 'ready');
         }
@@ -172,7 +172,7 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
     receive,
     post,
     /** Announce the host. Pages answer with hello and ready. */
-    start() { post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); },
+    start() { post('hello', { role: 'viewer', capabilities: caps, protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); if (!loading) sayLevel(standing, 'ready'); },
     sendPick(xKm, yKm, altM) { post('pick', { positionKm: [xKm, yKm], altM, button: 0 }); },
     sendCameraChanged(camera, moving = false) {
       post('cameraChanged', { ...camera, moving });
