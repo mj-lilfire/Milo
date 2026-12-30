@@ -224,6 +224,14 @@
   "summit_shape": "Summit shape from 30 m data.",
   "on_line": [
    "c3"
+  ],
+  "neighbours": [
+   {
+    "name": "Ngadi Chuli",
+    "lat": 28.50452,
+    "lon": 84.56658,
+    "source": "https://en.wikipedia.org/wiki/Ngadi_Chuli gives 28 30 12 N, 84 34 07 E, 7,871 m; placed on the top of our ground beside it"
+   }
   ]
  },
  "broad-peak": {
@@ -1309,7 +1317,7 @@
   "label": "Kangchenjunga",
   "approx": true,
   "tone": "day",
-  "when": "2025-05-16T16:50",
+  "when": "2025-05-16T17:05",
   "still": 26,
   "camps": [],
   "draw": [
@@ -1387,7 +1395,7 @@
    247,
    209
   ],
-  "when_end": "2025-05-16T17:20",
+  "when_end": "2025-05-16T17:35",
   "seconds": 36,
   "stills": [
    4,
@@ -1441,7 +1449,7 @@
   ],
   "rock": 7,
   "light": "A clear winter afternoon, the sun about 30 degrees high and sinking, from the southwest: off to the right at the title and fully side-on by the end, so the ribs keep their shadows and the mapped line stays in sun. Warm white, not orange. If the stills fail, the fallback is the June evening plan in commit 35a274d.",
-  "cloud": "Cold, clear winter air. Low broken cloud in the valleys, with gaps and deep blue shadow between the banks, tops catching the light; a clean dark blue sky above, no high veil or haze; and a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "cloud": "Cold, clear winter air. Low broken cloud in the valleys, with gaps and deep blue shadow between the banks, tops catching the light; a clean dark blue sky above, no high veil or haze; and a short, thin plume off the summit from a westerly wind, blowing toward 95 degrees, no longer than about 500 m so that it stays clear of the letters. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Solid: from OpenStreetMap, matched by us. Dashed: approximate, not mapped. Gap: not certain. Not for navigation.",
    "Solid: OpenStreetMap, our match.\nDashed: approximate, not mapped.\nGap: position not certain.\nNot for navigation."
@@ -1553,7 +1561,8 @@
   "note_without_dashes": [
    "Solid: from OpenStreetMap, matched by us. Upper route not shown: position not certain. Not for navigation.",
    "Solid: OpenStreetMap, our match.\nUpper route not shown:\nposition not certain.\nNot for navigation."
-  ]
+  ],
+  "plume_length": 500
  },
  "everest-north-col": {
   "peak": "everest",
@@ -1574,7 +1583,7 @@
   ],
   "rock": 7,
   "light": "Sunrise from the east-northeast. The Northeast Ridge catches fire first, then the light spills down the North Ridge as the camera turns toward it; the Great Couloir stays blue.",
-  "cloud": "A long summit plume from a westerly wind, blowing toward 110 degrees, east-southeast: across the picture to the left, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "cloud": "A short, thin summit plume from a westerly wind, blowing toward 110 degrees, no longer than about 500 m: a longer one would run across the left half of the title, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Route: OpenStreetMap. A 118 m gap is left open. Not for navigation.",
    "A 118 m gap in the map\nis left open.\nNot for navigation."
@@ -1669,7 +1678,8 @@
    "c3": 8300
   },
   "title_plume": true,
-  "plume_toward": 110
+  "plume_toward": 110,
+  "plume_length": 500
  },
  "everest-south-col": {
   "peak": "everest",

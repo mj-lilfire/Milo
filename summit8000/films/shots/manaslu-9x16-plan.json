@@ -70,5 +70,13 @@
    "end": 36.6,
    "y": 0.5356
   }
+ ],
+ "neighbours": [
+  {
+   "name": "Ngadi Chuli",
+   "lat": 28.50452,
+   "lon": 84.56658,
+   "source": "https://en.wikipedia.org/wiki/Ngadi_Chuli gives 28 30 12 N, 84 34 07 E, 7,871 m; placed on the top of our ground beside it"
+  }
  ]
 }

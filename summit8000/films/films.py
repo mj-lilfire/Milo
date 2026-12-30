@@ -52,6 +52,7 @@ def make(i):
     if "when_end" in q: s["sun_stands_for"] += f", moving on to {q['when_end'][11:]} by the end"
     if q.get("on_hold"): s = dict(on_hold=q["on_hold"], **s)
     if q.get("plume"): s["plume"] = q["plume"]
+    if "plume_length" in q: s["plume_length_m"] = q["plume_length"]
     if "plume_toward" in q: s["plume_toward_degrees"] = q["plume_toward"]          # where the snow blows to, not where the wind comes from
     if q.get("cloud_layers"): s["cloud_layers"] = q["cloud_layers"]
     if "arc" in q: s["arc"] = dict(zip(("from", "to"), q["arc"])); s["test_stills_seconds"] = q["stills"]
