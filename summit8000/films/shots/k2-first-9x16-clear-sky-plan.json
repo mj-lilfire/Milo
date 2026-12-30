@@ -6,7 +6,7 @@
   "end": 5.5,
   "reveal": 1.2,
   "width": 0.36,
-  "foot": 0.418,
+  "foot": 0.415,
   "light": "day"
  },
  "route": {
@@ -24,7 +24,7 @@
    "text": "8,611 METRES",
    "start": 1.0,
    "end": 5.2,
-   "y": 0.63
+   "y": "auto"
   },
   {
    "kind": "note",
