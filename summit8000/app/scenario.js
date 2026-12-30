@@ -224,7 +224,7 @@ export function buildSampleScenario(route, peak) {
     { id: 'climber-a', number: 2, name: 'Climber A', role: 'climber', status: 'climbing', pace: 1.01, oxygen: oxygen(2.5) },
     { id: 'climber-b', number: 3, name: 'Climber B', role: 'climber', status: 'climbing', pace: 0.82, oxygen: oxygen(3.5) },
     { id: 'support', number: 4, name: 'Sherpa support', role: 'support', status: 'holding', holdingAt: highCamp.id, note: 'reserve oxygen', oxygen: oxygen(2) },
-    { id: 'base', number: 5, name: 'Base camp manager', role: 'coordination', status: 'holding', holdingAt: lowCamp.id, note: 'radio relay', oxygen: null },
+    { id: 'base', number: 5, name: 'Radio relay', role: 'coordination', status: 'holding', holdingAt: lowCamp.id, note: 'holding at a low camp', oxygen: null },
   ];
 
   const plan = Object.freeze({

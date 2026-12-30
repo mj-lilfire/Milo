@@ -20,7 +20,8 @@
         "max": 5400,
         "typical": 5364
       },
-      "positionVerified": true,
+      "positionVerified": false,
+      "positionCaveat": "Nominal point: a Wikipedia coordinate given to the nearest arc-second. The camp is about 1.5 km long, and this point is 617 m from the start of the mapped line.",
       "positionSource": {
         "kind": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Everest_base_camps",
@@ -44,6 +45,7 @@
         "typical": 6065
       },
       "positionVerified": true,
+      "positionCaveat": "Mapped as an Everest South Col camp; the two routes share it.",
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/4880806686",
@@ -80,6 +82,7 @@
         "typical": 6400
       },
       "positionVerified": true,
+      "positionCaveat": "Mapped as an Everest South Col camp; the two routes share it.",
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/4880806685",
@@ -117,6 +120,7 @@
         "typical": 7200
       },
       "positionVerified": true,
+      "positionCaveat": "Mapped as an Everest South Col camp; the two routes share it.",
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/5058632244",
@@ -373,10 +377,10 @@
     "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 6 waypoints: 5 sourced, 0 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 1 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 6 waypoints: 5 sourced, 0 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 1 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL). A review later the same day set positionVerified false on the south Base Camp: still sourced, but the independent check did not call the position verified (see positionCaveat).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, including the couloir hoursUp, the 8,000 m Camp 4 upper bound and all descent times; issuu.com, mountainfyi.com and inalto.org could not be fetched",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added on 2026-12-29",
-    "summit-coords: the stored summit lat/lon (27.9617 N, 86.9333 E) matches the Wikipedia infobox (27°57′42″N 86°56′00″E), read 2026-12-29; the infobox cites 8000ers.com, which was not itself read, so it still needs checking against the terrain model",
+    "summit-coords: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] the stored summit lat/lon (27.9617 N, 86.9333 E) matches the Wikipedia infobox (27°57′42″N 86°56′00″E), read 2026-12-29; the infobox cites 8000ers.com, which was not itself read, so it still needs checking against the terrain model",
     "bc-altitude: 5,364 m read on Wikipedia (Everest base camps); other fetched pages give 5,334 m (Arnette) and 5,400 m (ExplorersWeb); the camp is a long strip on moving ice",
     "season-2026 [unverified, search extracts only]: a blocking serac reportedly delayed the Khumbu Icefall route by about 19 days, opening around 28-29 April 2026, with continuing risk reported in the serac section; icefall geometry changes every season",
     "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
@@ -401,7 +405,7 @@
     "notes": "research_notes/8000m peaks simulator research foundation/verified/lhotse.md",
     "stillUnverified": [
       "Summit coordinates: Wikipedia value only; 8000ers.com not reached; not checked against the terrain model",
-      "Coordinates of Camp 1, Camp 2, Camp 3 and Lhotse Camp 4",
+      "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] Coordinates of Camp 1, Camp 2, Camp 3 and Lhotse Camp 4",
       "Base camp coordinates: Wikipedia point is uncited and the camp is a long strip on moving ice",
       "Lhotse Camp 4 upper bound of 8,000 m: source hosts not reachable",
       "Camp 3 typical altitude 7,200 m: only 7,162 m and 7,470 m were read",

@@ -124,6 +124,7 @@ export function createTerrainLoader({ fetch, baseUrl, createTerrain, index, peak
   // Resolves to { terrain, fellBack }.
   async function loadEntry(peakId, entry) {
     const trueSummitElevM = peakById(peakId)?.elevationM;
+    const terrainCheck = peakById(peakId)?.terrainCheck ?? null; // how far the two models differ on measured ground
     const fb = entry.fallback && typeof entry.fallback === 'object' ? entry.fallback : null;
     const fbPaths = fb ? terrainFilePaths(fb.file) : null;
     try {
@@ -133,14 +134,14 @@ export function createTerrainLoader({ fetch, baseUrl, createTerrain, index, peak
       const gapFillMetaP = fbPaths
         ? fetchJson(fbPaths.json).catch((err) => { warn(`Terrain for ${peakId}: the 30 m file's description could not be read; gap-filled blocks use a default allowance.`, err); return null; })
         : Promise.resolve(null);
-      const t = await loadFile(peakId, entry.file, async () => ({ trueSummitElevM, gapFillMeta: await gapFillMetaP }));
+      const t = await loadFile(peakId, entry.file, async () => ({ trueSummitElevM, terrainCheck, gapFillMeta: await gapFillMetaP }));
       t.loadNote = null;
       // A finer grid without its mask is shown, but not kept: the mask is asked for again next time.
       return { terrain: t, fellBack: t.maskMissing };
     } catch (err) {
       if (!fbPaths) throw err;
       warn(`Terrain for ${peakId}: ${entry.file} could not be loaded; using ${fb.file} instead.`, err);
-      const t = await loadFile(peakId, fb.file, { trueSummitElevM });
+      const t = await loadFile(peakId, fb.file, { trueSummitElevM, terrainCheck });
       t.loadNote = `The finer terrain file for this peak could not be loaded, so the ${t.nominalM} m model (${t.sourceLabel}) is shown instead. Heights, slopes and hazard classes on this page come from that model. The finer file is tried again the next time this peak is opened.`;
       return { terrain: t, fellBack: true };
     }

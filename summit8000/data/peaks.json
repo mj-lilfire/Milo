@@ -51,7 +51,31 @@
     "routes": [
       "everest-south-col",
       "everest-north-col"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 109.3,
+      "medianM": 8.1,
+      "nodes": 306727,
+      "radiusKm": 5,
+      "tileP95M": 53.3,
+      "tileNodes": 5242683,
+      "bySlope": {
+        "under10": {
+          "p95M": 7.3,
+          "nodes": 30996
+        },
+        "10to40": {
+          "p95M": 93.2,
+          "nodes": 120153
+        },
+        "over40": {
+          "p95M": 128,
+          "nodes": 155578
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/everest.bin against terrain/everest.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "k2",
@@ -78,7 +102,31 @@
     },
     "routes": [
       "k2-abruzzi"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 79.1,
+      "medianM": 6.1,
+      "nodes": 295628,
+      "radiusKm": 5,
+      "tileP95M": 40,
+      "tileNodes": 3560587,
+      "bySlope": {
+        "under10": {
+          "p95M": 14.2,
+          "nodes": 66337
+        },
+        "10to40": {
+          "p95M": 72.1,
+          "nodes": 104832
+        },
+        "over40": {
+          "p95M": 107.2,
+          "nodes": 124459
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/k2.bin against terrain/k2.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "kangchenjunga",
@@ -103,7 +151,31 @@
     },
     "routes": [
       "kangchenjunga-sw-face"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 73.4,
+      "medianM": 4.7,
+      "nodes": 129631,
+      "radiusKm": 5,
+      "tileP95M": 32.9,
+      "tileNodes": 1975583,
+      "bySlope": {
+        "under10": {
+          "p95M": 11.2,
+          "nodes": 13050
+        },
+        "10to40": {
+          "p95M": 42.6,
+          "nodes": 71406
+        },
+        "over40": {
+          "p95M": 98.2,
+          "nodes": 45175
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/kangchenjunga.bin against terrain/kangchenjunga.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "lhotse",
@@ -138,7 +210,31 @@
     },
     "routes": [
       "lhotse-west-face"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 104.3,
+      "medianM": 9.5,
+      "nodes": 305779,
+      "radiusKm": 5,
+      "tileP95M": 55.2,
+      "tileNodes": 4147721,
+      "bySlope": {
+        "under10": {
+          "p95M": 14,
+          "nodes": 28659
+        },
+        "10to40": {
+          "p95M": 87.2,
+          "nodes": 130764
+        },
+        "over40": {
+          "p95M": 122.8,
+          "nodes": 146356
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/lhotse.bin against terrain/lhotse.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "makalu",
@@ -170,7 +266,31 @@
     },
     "routes": [
       "makalu-nw-ridge"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 86.3,
+      "medianM": 12.9,
+      "nodes": 291526,
+      "radiusKm": 5,
+      "tileP95M": 60.2,
+      "tileNodes": 3762499,
+      "bySlope": {
+        "under10": {
+          "p95M": 35.5,
+          "nodes": 25129
+        },
+        "10to40": {
+          "p95M": 54.3,
+          "nodes": 158861
+        },
+        "over40": {
+          "p95M": 116.6,
+          "nodes": 107536
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/makalu.bin against terrain/makalu.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "cho-oyu",
@@ -201,7 +321,31 @@
     },
     "routes": [
       "cho-oyu-nw-ridge"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 82.8,
+      "medianM": 3.2,
+      "nodes": 307581,
+      "radiusKm": 5,
+      "tileP95M": 38.2,
+      "tileNodes": 4060939,
+      "bySlope": {
+        "under10": {
+          "p95M": 4.6,
+          "nodes": 44595
+        },
+        "10to40": {
+          "p95M": 65.5,
+          "nodes": 146214
+        },
+        "over40": {
+          "p95M": 102.4,
+          "nodes": 116772
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/cho-oyu.bin against terrain/cho-oyu.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "dhaulagiri",
@@ -261,7 +405,31 @@
     },
     "routes": [
       "manaslu-ne-face"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 50,
+      "medianM": 5,
+      "nodes": 223559,
+      "radiusKm": 5,
+      "tileP95M": 42.9,
+      "tileNodes": 2998419,
+      "bySlope": {
+        "under10": {
+          "p95M": 10.5,
+          "nodes": 15254
+        },
+        "10to40": {
+          "p95M": 29.4,
+          "nodes": 146295
+        },
+        "over40": {
+          "p95M": 80.9,
+          "nodes": 62010
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/manaslu.bin against terrain/manaslu.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "nanga-parbat",
@@ -287,7 +455,31 @@
     },
     "routes": [
       "nanga-parbat-kinshofer"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 30.5,
+      "medianM": 8.2,
+      "nodes": 216887,
+      "radiusKm": 5,
+      "tileP95M": 27,
+      "tileNodes": 3041493,
+      "bySlope": {
+        "under10": {
+          "p95M": 16.4,
+          "nodes": 12506
+        },
+        "10to40": {
+          "p95M": 22,
+          "nodes": 103487
+        },
+        "over40": {
+          "p95M": 37.5,
+          "nodes": 100894
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/nanga-parbat.bin against terrain/nanga-parbat.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "annapurna-i",
@@ -312,7 +504,31 @@
     "coordsFlag": "the highest GLO-30 cell within 1.5 km (7961 m) is 649 m from this position, further than the local maximum beside it (7919 m at 84 m); GLO-30 reads sharp summits 100 to 250 m low, so this may be a subsidiary summit or a DEM artefact and is not resolved",
     "routes": [
       "annapurna-north-face"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 113.9,
+      "medianM": 12.2,
+      "nodes": 248435,
+      "radiusKm": 5,
+      "tileP95M": 70.4,
+      "tileNodes": 1554473,
+      "bySlope": {
+        "under10": {
+          "p95M": 74.8,
+          "nodes": 6619
+        },
+        "10to40": {
+          "p95M": 81.1,
+          "nodes": 143748
+        },
+        "over40": {
+          "p95M": 144.5,
+          "nodes": 98068
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/annapurna-i.bin against terrain/annapurna-i.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "gasherbrum-i",
@@ -341,7 +557,31 @@
     "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (7994 m at 172 m, 7970 m at 78 m); the terrain cannot say which is the summit, so the stored position was not moved",
     "routes": [
       "gasherbrum-i-japanese-couloir"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 40.6,
+      "medianM": 4.7,
+      "nodes": 215512,
+      "radiusKm": 5,
+      "tileP95M": 34.1,
+      "tileNodes": 3215758,
+      "bySlope": {
+        "under10": {
+          "p95M": 12.4,
+          "nodes": 54854
+        },
+        "10to40": {
+          "p95M": 29.3,
+          "nodes": 91408
+        },
+        "over40": {
+          "p95M": 61,
+          "nodes": 69250
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/gasherbrum-i.bin against terrain/gasherbrum-i.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "broad-peak",
@@ -378,7 +618,31 @@
     "coordsFlag": "the highest GLO-30 cell within 1.5 km (8051 m) is 1137 m from this position, further than the local maximum beside it (7979 m at 161 m); GLO-30 reads sharp summits 100 to 250 m low, so this may be a subsidiary summit or a DEM artefact and is not resolved",
     "routes": [
       "broad-peak-west-face"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 55.4,
+      "medianM": 9.1,
+      "nodes": 291401,
+      "radiusKm": 5,
+      "tileP95M": 39.7,
+      "tileNodes": 3396802,
+      "bySlope": {
+        "under10": {
+          "p95M": 24.1,
+          "nodes": 45249
+        },
+        "10to40": {
+          "p95M": 41.3,
+          "nodes": 119801
+        },
+        "over40": {
+          "p95M": 75.9,
+          "nodes": 126351
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/broad-peak.bin against terrain/broad-peak.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "gasherbrum-ii",
@@ -407,7 +671,31 @@
     "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (7961 m at 114 m, 7910 m at 994 m); the terrain cannot say which is the summit, so the stored position was not moved",
     "routes": [
       "gasherbrum-ii-sw-ridge"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 45.3,
+      "medianM": 9.5,
+      "nodes": 210307,
+      "radiusKm": 5,
+      "tileP95M": 35.3,
+      "tileNodes": 3239125,
+      "bySlope": {
+        "under10": {
+          "p95M": 22.5,
+          "nodes": 47861
+        },
+        "10to40": {
+          "p95M": 32.1,
+          "nodes": 90090
+        },
+        "over40": {
+          "p95M": 66.6,
+          "nodes": 72356
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/gasherbrum-ii.bin against terrain/gasherbrum-ii.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   },
   {
     "id": "shishapangma",
@@ -445,6 +733,30 @@
     },
     "routes": [
       "shishapangma-north"
-    ]
+    ],
+    "terrainCheck": {
+      "p95M": 58.3,
+      "medianM": 3.1,
+      "nodes": 280557,
+      "radiusKm": 5,
+      "tileP95M": 31.9,
+      "tileNodes": 3932014,
+      "bySlope": {
+        "under10": {
+          "p95M": 6.7,
+          "nodes": 58886
+        },
+        "10to40": {
+          "p95M": 30.4,
+          "nodes": 146132
+        },
+        "over40": {
+          "p95M": 96.7,
+          "nodes": 75539
+        }
+      },
+      "basis": "95th percentile of |finer - 30 m| over every measured node (fill mask 0) of terrain/hma/shishapangma.bin against terrain/shishapangma.bin within 5 km of the listed summit (tileP95M: the same over the whole tile); slope classes by the slope of the 30 m model, in degrees. Two terrain models compared with each other: not a measured accuracy. Made by tools/terrain_disagreement.mjs.",
+      "checkedOn": "2026-12-30"
+    }
   }
 ]

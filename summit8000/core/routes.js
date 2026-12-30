@@ -14,9 +14,9 @@ export const SUMMIT_TOLERANCE_KM = 1.5;
 // Dataset-wide caveats. UI and report code should surface these wherever route data is shown.
 export const FLAGS = Object.freeze([
   'Route figures come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md and routes_pakistan.md) and were not checked at source, except on a route that carries a "verification" object: that object gives the date and method of the re-check and lists what is still unverified.',
-  'Waypoint positions: positionVerified:true means the position was read from a citable mapped object or page (positionSource says which; where there is none, the summit was read on the page named in the peak\'s coordsBasis). It does not mean surveyed. positionDerived means the position was worked out on a mapped line and is not verified. positionConflict records a position that disagrees with the listed altitude or with another source. positionStatus "not-found" means no source was found and the earlier general-knowledge position is kept. A straight line between waypoints is a schematic line, not a surveyed track.',
-  'Placing on the terrain: the terrain height at each waypoint is compared with its listed altitude range every time a route is shown. A waypoint whose terrain height is more than 150 m outside that range, and whose position is not verified, is "not placed": it is not drawn, no line runs to or from it, and no profile, hazard figure, line of sight, tracker progress or playback position uses its position. It stays in every list with its listed altitude. The 150 m limit is a tool convention, not a sourced value.',
-  'routeLine, where a route has one, is a line mapped in OpenStreetMap, stored point for point without resampling. It is community-mapped (from heat maps, estimates or GPS tracks, as its source says), not surveyed, and it can stop short of the summit. Positions and lines from OpenStreetMap are \u00a9 OpenStreetMap contributors and are under the Open Database Licence (ODbL); see data/ROUTES-LICENCE-NOTE.md.',
+  'Waypoint positions carry one of three marks. "Sourced" means the position was read from a named map object or page (positionSource says which; where there is none, the summit was read on the page named in the peak\'s coordsBasis). It does not mean surveyed. "Derived" means it was worked out on a mapped line (positionDerived) and is an estimate. "Unverified" means no source was found (positionStatus "not-found") and the earlier general-knowledge position is kept. positionVerified:false on a sourced position means the independent check would not call it verified; positionCaveat or positionConflict says why. A straight line between waypoints is a schematic line, not a surveyed track.',
+  'Placing on the terrain: the terrain height at each waypoint is compared with its listed altitude range every time a route is shown. A waypoint whose terrain height is more than 150 m outside that range is "not placed", even when its position is sourced (the main summit with a cited position is the one exception): it is not drawn, no line runs to or from it, and no profile, hazard figure, line of sight, tracker progress or playback position uses its position. It stays in every list with its listed altitude. The 150 m limit is a tool convention, not a sourced value.',
+  'routeLine, where a route has one, is a line mapped in OpenStreetMap, stored point for point without resampling. It is community-mapped (from heat maps, estimates or GPS tracks, as its source says), not surveyed, and it can stop short of the summit. Where it is stored in pieces (breaksAfter) the pieces are never joined and the jump between them is counted in no distance. Positions and lines from OpenStreetMap are \u00a9 OpenStreetMap contributors and are under the Open Database Licence (ODbL); see data/ROUTES-LICENCE-NOTE.md.',
   'A summit position counts as checked only where the peak has coordsVerified:true; its coordsBasis then says which page it was read on, previousCoords (where present) keeps the value a supported correction replaced and demSummit records how far the terrain model\'s nearest high point lies from it. Where coordsVerified is false the position is a recalled value, a search extract, or a value read on one page that the checked research did not set verified, as coordsBasis states; a terrain high point is recorded in demSummit and never used as the position. A summit waypoint may sit a short way from the peak position where a mapped summit object was used for it; the peak position itself is never moved, because the terrain tiles are centred on it.',
   'utcOffsetMinutes on a route is the civil time offset used to display local times for that route. It is a fixed offset, not a time-zone rule; a route without it has no stated offset and callers must say which offset they assumed.',
   'The first waypoint is the base camp unless the route carries a flag starting "start-above-basecamp:<waypointId>", used where no base-camp altitude is sourced: no waypoint may carry an invented altitude.',
@@ -86,15 +86,16 @@ function checkSourceObject(v, path, errors) {
 }
 
 // Optional provenance of a waypoint position. The combinations allowed:
-//   positionSource                      -> positionVerified true, or false with a positionConflict
+//   positionSource                      -> positionVerified true, or false with a positionConflict or positionCaveat
 //   positionDerived                     -> positionVerified false, no positionSource
 //   positionStatus "not-found"          -> positionVerified false, no positionSource or positionDerived
+//   positionCaveat: one short sentence shown beside the source of a sourced position
 //   positionConflict, positionCrossCheck, positionNote: free-standing notes
 function checkPositionFields(w, path, errors) {
   const has = (k) => w[k] !== undefined;
   if (has('positionSource')) {
     checkSourceObject(w.positionSource, `${path}.positionSource`, errors);
-    if (w.positionVerified !== true && !has('positionConflict')) errors.push(`${path}: a positionSource with positionVerified false needs a positionConflict saying why`);
+    if (w.positionVerified !== true && !has('positionConflict') && !has('positionCaveat')) errors.push(`${path}: a positionSource with positionVerified false needs a positionConflict or positionCaveat saying why`);
   }
   if (has('positionCrossCheck')) {
     const c = w.positionCrossCheck;
@@ -125,12 +126,13 @@ function checkPositionFields(w, path, errors) {
     if (w.positionVerified !== false) errors.push(`${path}: positionStatus "not-found" needs positionVerified false`);
     if (has('positionSource') || has('positionDerived')) errors.push(`${path}: positionStatus "not-found" cannot stand beside a positionSource or positionDerived`);
   }
-  for (const k of ['positionConflict', 'positionNote']) {
+  for (const k of ['positionConflict', 'positionCaveat', 'positionNote']) {
     if (has(k) && !isStr(w[k])) errors.push(`${path}.${k}: expected non-empty string when present`);
   }
 }
 
 // Optional mapped line of the route: { source, osmWayIds, points: [[lat, lon], ...], attribution }.
+// breaksAfter (optional): indices i where points[i] and points[i + 1] are not joined on the map.
 function checkRouteLine(rl, errors) {
   if (rl === undefined) return;
   if (!isObj(rl)) { errors.push('routeLine: expected an object when present'); return; }
@@ -143,6 +145,14 @@ function checkRouteLine(rl, errors) {
   if (!Array.isArray(rl.points) || rl.points.length < 2) { errors.push('routeLine.points: expected an array of at least 2 [lat, lon] pairs'); return; }
   const bad = rl.points.findIndex((p) => !(Array.isArray(p) && p.length === 2 && isNum(p[0]) && isNum(p[1]) && p[0] >= -90 && p[0] <= 90 && p[1] >= -180 && p[1] <= 180));
   if (bad >= 0) errors.push(`routeLine.points[${bad}]: expected [lat, lon] numbers in range`);
+  if (rl.breaksAfter !== undefined) {
+    const b = rl.breaksAfter;
+    // Ascending, and every piece keeps at least two points.
+    const ends = Array.isArray(b) ? [-1, ...b, rl.points.length - 1] : [];
+    if (!Array.isArray(b) || b.length === 0 || !b.every(Number.isInteger) || !ends.every((v, k) => k === 0 || v - ends[k - 1] >= 2)) {
+      errors.push('routeLine.breaksAfter: expected ascending point indices that leave at least 2 points in every piece');
+    }
+  }
 }
 
 /** Returns a list of schema errors for peaks.json content (empty list = valid). */
@@ -168,6 +178,17 @@ export function validatePeaks(peaks) {
     if (p.previousCoords !== undefined) {
       if (!isObj(p.previousCoords)) errors.push(`${path}.previousCoords: expected {lat,lon} when present`);
       else checkLatLon(p.previousCoords, `${path}.previousCoords`, errors);
+    }
+    // How far the finer and the 30 m terrain model differ on measured nodes near the summit (tools/terrain_disagreement.mjs).
+    if (p.terrainCheck !== undefined) {
+      const c = p.terrainCheck;
+      if (!isObj(c)) errors.push(`${path}.terrainCheck: expected an object when present`);
+      else {
+        for (const k of ['p95M', 'medianM', 'tileP95M']) if (!isNum(c[k]) || c[k] < 0) errors.push(`${path}.terrainCheck.${k}: expected number >= 0`);
+        if (!Number.isInteger(c.nodes) || c.nodes < 1) errors.push(`${path}.terrainCheck.nodes: expected integer >= 1`);
+        if (!isObj(c.bySlope) || !Object.values(c.bySlope).every((q) => isObj(q) && isNum(q.p95M) && q.p95M >= 0 && Number.isInteger(q.nodes))) errors.push(`${path}.terrainCheck.bySlope: expected { <class>: { p95M, nodes } }`);
+        if (!isStr(c.basis)) errors.push(`${path}.terrainCheck.basis: expected non-empty string`);
+      }
     }
     if (p.demSummit !== undefined) {
       const d = p.demSummit;
@@ -346,14 +367,16 @@ export function routeLengthKm(route, peak) {
     positionsVerified,
     uncertainty: positionsVerified
       ? 'straight chords between waypoints; the travelled distance is longer'
-      : 'straight chords between approximate, unverified waypoint positions; treat as indicative only and as a lower bound on travelled distance',
+      : 'straight chords between approximate waypoint positions, not all of them verified; treat as indicative only and as a lower bound on travelled distance',
   };
 }
 
 // ---------- placing waypoints on the terrain ----------
 
-/** A waypoint whose terrain height is further than this outside its listed range, and is not verified, is not placed. */
+/** A waypoint whose terrain height is further than this outside its listed range is not placed (main summits with a cited position excepted). */
 export const NOT_PLACED_LIMIT_M = 150;
+/** A main summit drawn where the terrain model reads this much or more below its listed height says so. */
+export const SUMMIT_LOW_NOTE_M = 50;
 /** A waypoint further than this from a mapped line is not joined to it. A tool convention. */
 export const MAPPED_JOIN_MAX_KM = 1;
 /** A waypoint closer than this to the mapped line needs no join. A tool convention. */
@@ -366,21 +389,42 @@ export const OSM_CREDIT_FULL = '\u00a9 OpenStreetMap contributors. Positions and
 const fmtM = (v) => Math.round(v).toLocaleString('en-GB');
 const shortWpName = (name) => String(name ?? '').replace(/\s*\(.*\)\s*$/, '');
 
-/** 'verified' | 'derived' | 'unverified': how a waypoint's position is marked when it is drawn. */
-export function waypointMark(w) {
-  if (w?.positionVerified === true) return 'verified';
-  if (isObj(w?.positionDerived)) return 'derived';
-  return 'unverified';
-}
-
 /**
- * 'sourced' | 'derived' | 'unverified': where a waypoint's position comes from. 'sourced' is a
- * position read from a cited object or page, whether or not it also agreed with the ground;
- * it does not mean verified (positionVerified says that).
+ * 'sourced' | 'derived' | 'unverified': where a waypoint's position comes from, and how it is
+ * marked. 'sourced' is a position read from a named map object or page. It does not mean surveyed,
+ * and positionVerified can be false on it.
  */
 export function waypointSourcing(w) {
   if (w?.positionVerified === true || isObj(w?.positionSource)) return 'sourced';
   return isObj(w?.positionDerived) ? 'derived' : 'unverified';
+}
+
+/** What "sourced" means, for any text that uses the word. */
+export const SOURCED_MEANS = '\u201cSourced\u201d means read from a named map object or page; not surveyed.';
+
+const dayOf = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
+const withStop = (v) => (/[.!?]$/.test(v) ? v : `${v}.`);
+
+/**
+ * What a waypoint's position rests on, for the waypoint list: the object or page, the dates and
+ * any short caveat. "" for a position nobody could source. w is the waypoint of the route file.
+ */
+export function positionBasisText(w, peak = null) {
+  const src = w?.positionSource, d = w?.positionDerived;
+  const page = (url) => String(url).replace(/^https?:\/\/(www\.)?/, '');
+  const out = [];
+  if (isObj(src)) {
+    const dates = [dayOf(src.osmTimestamp) && `last edited ${dayOf(src.osmTimestamp)}`, dayOf(src.checkedOn) && `read ${dayOf(src.checkedOn)}`].filter(Boolean).join(', ');
+    out.push(`Source: ${src.osmId ? `OpenStreetMap ${src.osmId}` : `the page ${page(src.url)}`}${dates ? `, ${dates}` : ''}${isNum(src.uncertaintyM) ? `, within about ${fmtM(src.uncertaintyM)} m (the researcher\u2019s estimate)` : ''}.`);
+  } else if (isObj(d)) {
+    out.push(`Basis: worked out on ${d.osmId ? `the line OpenStreetMap ${d.osmId}` : 'a mapped line'}${dayOf(d.checkedOn) ? `, read ${dayOf(d.checkedOn)}` : ''}. A mapped line, not a mapped camp: at least \u00b1${fmtM(d.uncertaintyM)} m along the line, and the sideways error is not known.`);
+  } else if (w?.positionVerified === true && w.kind === 'summit' && isStr(peak?.coordsBasis)) {
+    // The first clause names the page; the rest is discussion kept in peaks.json.
+    const first = peak.coordsBasis.split(';')[0];
+    out.push(withStop(`Source: the peak position, ${first}${first.split('(').length > first.split(')').length ? ')' : ''}`));
+  }
+  if (isStr(w?.positionCaveat)) out.push(withStop(w.positionCaveat));
+  return out.join(' ');
 }
 
 /** True when the waypoint's position, or the object it is checked against, comes from OpenStreetMap. */
@@ -413,10 +457,71 @@ export function terrainLowText(terrainM, altM) {
   return `drawn from its cited position although the terrain model is low at this point (terrain ${fmtM(terrainM)} m, listed ${listedRangeText(altM)})`;
 }
 
+// Two mapped vertices closer than this are one point of the map.
+const SAME_POINT_KM = 0.001;
+
+// The stored mapped line in the local frame, lowest end first, cut at its breaks. cum is the
+// distance along the line at each point; the jump over a break is never in it. Two pieces of an
+// OpenStreetMap line can share a point although the end of one is not the start of the other (one
+// way runs on past the junction). junction then says where to leave the first piece and enter the
+// second, so a leg can follow both without a jump; without one, nothing connects them.
+function mappedLine(rl, peak) {
+  let points = rl.points.map(([lat, lon]) => toLocalKm(lat, lon, peak.lat, peak.lon));
+  let after = Array.isArray(rl.breaksAfter) ? rl.breaksAfter : [];
+  const n = points.length;
+  const reversed = Math.hypot(points[0].x, points[0].y) < Math.hypot(points[n - 1].x, points[n - 1].y);
+  if (reversed) { points = points.slice().reverse(); after = after.map((i) => n - 2 - i).reverse(); }
+  const dist = (a, b) => Math.hypot(points[a].x - points[b].x, points[a].y - points[b].y);
+  const cuts = [-1, ...after, n - 1];
+  const pieces = cuts.slice(1).map((to, k) => ({ from: cuts[k] + 1, to, lengthKm: 0 }));
+  const cum = new Array(n).fill(0);
+  pieces.forEach((pc, k) => {
+    for (let i = pc.from + 1; i <= pc.to; i++) pc.lengthKm += dist(i - 1, i);
+    pc.junction = null;
+    let start = 0;
+    if (k > 0) {
+      const prev = pieces[k - 1];
+      for (let i = prev.to; i > prev.from && !pc.junction; i--) if (dist(i, pc.from) < SAME_POINT_KM) pc.junction = { leaveAt: i, enterAt: pc.from };
+      for (let i = pc.from; i < pc.to && !pc.junction; i++) if (dist(prev.to, i) < SAME_POINT_KM) pc.junction = { leaveAt: prev.to, enterAt: i };
+      start = cum[prev.to];
+      if (pc.junction) {
+        start = cum[pc.junction.leaveAt];
+        for (let i = pc.from + 1; i <= pc.junction.enterAt; i++) start -= dist(i - 1, i);
+      }
+    }
+    cum[pc.from] = start;
+    for (let i = pc.from + 1; i <= pc.to; i++) cum[i] = cum[i - 1] + dist(i - 1, i);
+  });
+  return {
+    points, cum, pieces, reversed, breaks: new Set(after),
+    lengthKm: pieces.reduce((a, pc) => a + pc.lengthKm, 0),
+    source: rl.source, osmWayIds: rl.osmWayIds ?? [], attribution: rl.attribution ?? OSM_CREDIT, note: rl.note ?? null,
+  };
+}
+
+// Mapped vertices strictly between two nearest points, following shared points from piece to
+// piece; null when a break with no shared point lies between them.
+function verticesBetween(m, pa, pb) {
+  const pieceOf = (seg) => m.pieces.findIndex((pc) => seg >= pc.from && seg < pc.to);
+  const kb = pieceOf(pb.seg);
+  const out = [];
+  let i = pa.seg + 1;
+  for (let k = pieceOf(pa.seg); k < kb; k++) {
+    const j = m.pieces[k + 1].junction;
+    if (!j || i > j.leaveAt) return null;
+    for (; i <= j.leaveAt; i++) out.push(m.points[i]);
+    i = j.enterAt + 1;
+  }
+  if (i > pb.seg + 1) return null;
+  for (; i <= pb.seg; i++) out.push(m.points[i]);
+  return out;
+}
+
 // Nearest point of a polyline [{x, y}] to p: along-line distance s, offset d, and the point.
-function nearestOnLine(line, cum, p) {
+function nearestOnLine(line, cum, p, breaks) {
   let best = null;
   for (let i = 0; i < line.length - 1; i++) {
+    if (breaks.has(i)) continue; // nothing is mapped between two pieces
     const a = line[i], b = line[i + 1];
     const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
     const t = len2 > 0 ? Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0;
@@ -433,19 +538,21 @@ const placementCache = new WeakMap(); // route -> { byTerrain: WeakMap, none }
  * Where each waypoint of a route stands against the terrain in hand, and the line that may be
  * drawn. Recomputed from the terrain every time (cached per route and terrain object).
  *
- *   waypoints[i]: the routePolylineKm fields plus mark ('verified' | 'derived' | 'unverified'),
+ *   waypoints[i]: the routePolylineKm fields plus mark ('sourced' | 'derived' | 'unverified'; the same as sourcing),
  *     terrainM (null without terrain or outside it), offM, placed, reason (the "not placed"
- *     words, or null), sourcing ('sourced' | 'derived' | 'unverified'), usesOsm. A summit with a
- *     cited position is placed even where the terrain model reads more than NOT_PLACED_LIMIT_M
- *     low (the model cuts sharp summits); terrainLow then holds the words that say so.
+ *     words, or null), basisText (positionBasisText), usesOsm. A main summit with a cited
+ *     position is placed even where the terrain model reads more than NOT_PLACED_LIMIT_M low (the
+ *     model cuts sharp summits); from SUMMIT_LOW_NOTE_M low, terrainLow holds the words that say so.
  *   legs[i] joins waypoint i and i + 1: kind 'gap' (an end is not placed; path null),
  *     'mapped' (follows the stored routeLine between the two waypoints) or 'chord' (a straight
  *     segment). Legs are what figures are measured along; they are not what is drawn. path is [{ x, y, altM, id? }] with the two waypoints at its ends.
  *   runs: maximal stretches of legs without a gap, as one polyline each; a waypoint point
  *     carries its id and index, a mapped vertex does not.
+ *     A mapped leg that starts or ends off the line has straightJoins, [{ id, name, km }], and
+ *     joinText, the words that say so.
  *   mapped: the stored routeLine in the local frame, lowest end first, with where it starts and
- *     stops in words; null when the route has none.
- *   lines: what may be drawn as the route: { kind: 'mapped', points } (solid) and
+ *     stops and where it breaks in words; null when the route has none. pieces are its unbroken parts.
+ *   lines: what may be drawn as the route: { kind: 'mapped', points } (solid, one per unbroken piece) and
  *     { kind: 'derived', points } (dashed: the short stretch from the mapped line to a waypoint
  *     whose position was derived). Empty when no line is mapped.
  *   straightLinks: { fromId, toId, points, lengthKm }: straight segments between placed
@@ -476,15 +583,15 @@ function computePlacement(route, peak, terrain) {
     const { x, y } = toLocalKm(w.lat, w.lon, peak.lat, peak.lon);
     const terrainM = ground(x, y);
     const offM = offListedRangeM(terrainM, w.altM);
-    const mark = waypointMark(w);
     const sourcing = waypointSourcing(w);
     // The peak's own summit only: a fore-summit is kind 'feature' and keeps the 150 m rule.
-    const summitLow = w.kind === 'summit' && sourcing === 'sourced' && offM !== null && offM < -NOT_PLACED_LIMIT_M;
-    const placed = !(offM !== null && Math.abs(offM) > NOT_PLACED_LIMIT_M && w.positionVerified !== true) || summitLow;
+    const citedSummit = w.kind === 'summit' && sourcing === 'sourced';
+    const summitLow = citedSummit && offM !== null && offM <= -SUMMIT_LOW_NOTE_M;
+    const placed = !(offM !== null && Math.abs(offM) > NOT_PLACED_LIMIT_M) || summitLow;
     return {
       index, id: w.id, name: w.name, kind: w.kind, lat: w.lat, lon: w.lon, x, y,
       altM: w.altM.typical, altMinM: w.altM.min, altMaxM: w.altM.max,
-      positionVerified: w.positionVerified === true, mark, sourcing,
+      positionVerified: w.positionVerified === true, mark: sourcing, sourcing, basisText: positionBasisText(w, peak),
       terrainLow: summitLow ? terrainLowText(terrainM, w.altM) : null,
       terrainM, offM, placed,
       outsideTerrain: Boolean(terrain) && terrainM === null,
@@ -501,15 +608,9 @@ function computePlacement(route, peak, terrain) {
   let mapped = null;
   const rl = route.routeLine;
   if (isObj(rl) && Array.isArray(rl.points) && rl.points.length >= 2) {
-    let pts = rl.points.map(([lat, lon]) => toLocalKm(lat, lon, peak.lat, peak.lon));
-    const r0 = Math.hypot(pts[0].x, pts[0].y), r1 = Math.hypot(pts[pts.length - 1].x, pts[pts.length - 1].y);
-    const reversed = r0 < r1;
-    if (reversed) pts = pts.slice().reverse();
-    const cum = [0];
-    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-    mapped = { points: pts, cum, lengthKm: cum[cum.length - 1], reversed, source: rl.source, osmWayIds: rl.osmWayIds ?? [], attribution: rl.attribution ?? OSM_CREDIT, note: rl.note ?? null };
+    mapped = mappedLine(rl, peak);
   }
-  const onLine = mapped ? waypoints.map((w) => (w.placed ? nearestOnLine(mapped.points, mapped.cum, w) : null)) : [];
+  const onLine = mapped ? waypoints.map((w) => (w.placed ? nearestOnLine(mapped.points, mapped.cum, w, mapped.breaks) : null)) : [];
 
   const legs = [];
   for (let i = 0; i < n - 1; i++) {
@@ -519,14 +620,20 @@ function computePlacement(route, peak, terrain) {
       const chordKm = Math.hypot(b.x - a.x, b.y - a.y);
       const pa = onLine[i], pb = onLine[i + 1];
       // The line serves a leg when both ends lie near it and it advances with the leg.
-      const follows = mapped && pa && pb && pa.d <= MAPPED_JOIN_MAX_KM && pb.d <= MAPPED_JOIN_MAX_KM && pb.s - pa.s >= 0.5 * chordKm && pb.s > pa.s;
+      const near = mapped && pa && pb && pa.d <= MAPPED_JOIN_MAX_KM && pb.d <= MAPPED_JOIN_MAX_KM && pb.s - pa.s >= 0.5 * chordKm && pb.s > pa.s;
+      // No line runs across a break: a leg that would have to is measured straight instead.
+      const between = near ? verticesBetween(mapped, pa, pb) : null;
       const xy = [{ x: a.x, y: a.y }];
-      if (follows) {
+      if (between) {
         if (pa.d > 1e-4) xy.push({ x: pa.x, y: pa.y });
-        for (let k = pa.seg + 1; k <= pb.seg; k++) xy.push(mapped.points[k]);
+        xy.push(...between);
         if (pb.d > 1e-4) xy.push({ x: pb.x, y: pb.y });
         leg.kind = 'mapped';
         leg.joinKm = { from: pa.d, to: pb.d };
+        // The ends of this leg that are straight lines to the mapped line, not part of it.
+        leg.straightJoins = [[a, pa.d], [b, pb.d]].filter(([, km]) => km >= JOIN_MIN_KM).map(([w, km]) => ({ id: w.id, name: shortWpName(w.name), km }));
+        leg.joinText = leg.straightJoins.length
+          ? `includes a straight join, not mapped, of ${leg.straightJoins.map((q) => `${q.km.toFixed(2)} km at ${q.name}`).join(' and ')}` : null;
       } else leg.kind = 'chord';
       xy.push({ x: b.x, y: b.y });
       // Listed altitude between the two waypoints, spread by distance along the path.
@@ -553,8 +660,9 @@ function computePlacement(route, peak, terrain) {
     run.toIndex = leg.index + 1;
   }
 
-  // What is drawn. The mapped line is one piece, as stored; nothing straight stands in for it.
-  const lines = mapped ? [{ kind: 'mapped', points: mapped.points }] : [];
+  // What is drawn. The mapped line as stored, one line per unbroken piece; nothing straight
+  // stands in for it and nothing joins two pieces.
+  const lines = mapped ? mapped.pieces.map((pc) => ({ kind: 'mapped', points: mapped.points.slice(pc.from, pc.to + 1) })) : [];
   const straightLinks = [];
   const joined = new Set();
   for (const leg of legs) {
@@ -606,17 +714,26 @@ function computePlacement(route, peak, terrain) {
     mapped.reachesTop = reachesTop;
     mapped.followed = legs.filter((l) => l.kind === 'mapped').length;
     mapped.endTerrainM = hiGround;
-    mapped.stops = `The mapped line is ${mapped.lengthKm.toFixed(1)} km long. It starts ${near(lo)} and ${reachesTop
+    const count = mapped.pieces.length;
+    mapped.stops = `The mapped line is ${mapped.lengthKm.toFixed(1)} km long${count > 1 ? `, in ${count} pieces` : ''}. It starts ${near(lo)} and ${reachesTop
       ? `runs to ${shortWpName(top.name)}`
       : `stops ${near(hi)}${hiGround !== null ? `, where the terrain reads about ${fmtM(hiGround)} m` : ''}; nothing is mapped above that`}.`;
+    mapped.breakTexts = mapped.pieces.slice(1).map((pc) => {
+      const a = mapped.points[pc.from - 1], b = mapped.points[pc.from];
+      const gap = `${fmtM(Math.hypot(b.x - a.x, b.y - a.y) * 1000)} m`;
+      const at = near(a).replace(/^at /, 'by ');
+      return pc.junction
+        ? `Break in the mapped line, ${at}: the end of one piece and the start of the next are ${gap} apart. The pieces share a point on the map and one runs on past it, so distances follow the line through that point. No line is drawn across the break and it is not counted.`
+        : `Break in the mapped line, ${at}: nothing is mapped for ${gap} between one piece and the next. No line is drawn across the break and it is not counted as mapped.`;
+    });
     const joins = legs.filter((l) => l.kind === 'mapped').flatMap((l) => [l.joinKm.from, l.joinKm.to]);
     mapped.longestJoinM = joins.length ? Math.max(...joins) * 1000 : 0;
   }
 
-  const counts = { verified: 0, derived: 0, unverifiedDrawn: 0, notPlaced: 0, total: n };
+  const counts = { sourced: 0, derived: 0, unverifiedDrawn: 0, notPlaced: 0, total: n };
   for (const w of waypoints) {
     if (!w.placed) counts.notPlaced++;
-    else if (w.mark === 'verified') counts.verified++;
+    else if (w.mark === 'sourced') counts.sourced++;
     else if (w.mark === 'derived') counts.derived++;
     else counts.unverifiedDrawn++;
   }
@@ -626,7 +743,7 @@ function computePlacement(route, peak, terrain) {
     waypoints, placed: waypoints.filter((w) => w.placed), notPlaced,
     notPlacedIds: new Set(notPlaced.map((w) => w.id)),
     counts, legs, runs, gaps, mapped, lines, straightLinks,
-    basis: mapped ? `Mapped route line, ${OSM_CREDIT} (ODbL)` : NO_MAPPED_LINE,
+    basis: mapped ? `Mapped route line${mapped.pieces.length > 1 ? ` in ${mapped.pieces.length} pieces that are not joined` : ''}, ${OSM_CREDIT} (ODbL)` : NO_MAPPED_LINE,
     hasGaps: gaps.length > 0,
     usesOsm: Boolean(mapped) || waypoints.some((w) => w.usesOsm),
   };
@@ -636,17 +753,17 @@ function computePlacement(route, peak, terrain) {
 export function waypointStatusText(w) {
   if (!w.placed) return w.reason;
   const low = w.terrainLow ? `; ${w.terrainLow}` : '';
-  if (w.mark === 'verified') return `position verified${w.usesOsm ? ` (OpenStreetMap, ${OSM_CREDIT})` : ''}${low}`;
-  if (w.mark === 'derived') return `derived position, not verified${w.usesOsm ? ` (on an OpenStreetMap line, ${OSM_CREDIT})` : ''}`;
-  if (low) return `position sourced${w.usesOsm ? ` (OpenStreetMap, ${OSM_CREDIT})` : ''} but not verified${low}`;
+  if (w.mark === 'sourced') return `position sourced${w.usesOsm ? ` (OpenStreetMap, ${OSM_CREDIT})` : ''}${low}`;
+  if (w.mark === 'derived') return `derived position, an estimate${w.usesOsm ? ` (on an OpenStreetMap line, ${OSM_CREDIT})` : ''}`;
   return w.positionStatus === 'not-found'
     ? 'position unverified: no source found for it; drawn because the ground there is within 150 m of the listed height'
     : 'position unverified; drawn because the ground there is within 150 m of the listed height';
 }
 
-/** "Camp 3 \u00b7 listed 7,200\u20137,400 m \u00b7 not placed on the terrain: ..." for lists and tables. */
+/** The source or basis of the position, its dates and any caveat follow the status. "Camp 3 \u00b7 listed 7,200\u20137,400 m \u00b7 not placed on the terrain: ..." for lists and tables. */
 export function waypointStatusLine(w) {
-  return `${shortWpName(w.name)} \u00b7 listed ${listedRangeText({ min: w.altMinM, max: w.altMaxM })} \u00b7 ${waypointStatusText(w)}${w.conflict ? `. ${w.conflict}` : ''}`;
+  const unsourced = !w.placed && w.sourcing === 'unverified' ? '. No source was found for its position' : '';
+  return `${shortWpName(w.name)} \u00b7 listed ${listedRangeText({ min: w.altMinM, max: w.altMaxM })} \u00b7 ${waypointStatusText(w)}${unsourced}${w.basisText ? `. ${w.basisText}` : ''}${w.conflict ? `${w.basisText ? '' : '.'} ${w.conflict}` : ''}`;
 }
 
 /** The polylines figures along the route are measured on: one per stretch without a gap. */
@@ -660,8 +777,11 @@ export function routeLines(placement) {
  */
 export function sampledLineText(placement) {
   const kinds = new Set((placement?.legs ?? []).map((l) => l.kind));
-  if (kinds.has('mapped') && kinds.has('chord')) return 'the mapped route line and, where nothing is mapped, straight lines between placed waypoints, which are not the route';
-  if (kinds.has('mapped')) return 'the mapped route line';
+  const joined = new Map((placement?.legs ?? []).flatMap((l) => l.straightJoins ?? []).map((q) => [q.id, q.km]));
+  const total = [...joined.values()].reduce((a, b) => a + b, 0);
+  const line = `the mapped route line${total > 0 ? ` (with straight joins, not mapped, to waypoints off it: ${total.toFixed(2)} km in all)` : ''}`;
+  if (kinds.has('mapped') && kinds.has('chord')) return `${line} and, where nothing is mapped, straight lines between placed waypoints, which are not the route`;
+  if (kinds.has('mapped')) return line;
   if (kinds.has('chord')) return 'straight lines between placed waypoints, which are not the route';
   return null;
 }
@@ -692,14 +812,18 @@ export function placementNotes(placement, { straightLinks = false } = {}) {
   if (!placement) return [];
   const c = placement.counts, out = [];
   const bits = [];
-  if (c.verified) bits.push(`${c.verified} verified (solid dot)`);
+  if (c.sourced) bits.push(`${c.sourced} sourced (solid dot)`);
   if (c.derived) bits.push(`${c.derived} derived on a mapped line (square dot, marked \u201cderived\u201d)`);
   if (c.unverifiedDrawn) bits.push(`${c.unverifiedDrawn} unverified (dashed ring)`);
   if (c.notPlaced) bits.push(`${c.notPlaced} not placed on the terrain`);
-  out.push(`Waypoints: ${bits.join(', ')}${placement.checked ? '' : ' (no terrain model, so positions are not checked against the ground)'}. \u201cVerified\u201d means read from a citable mapped object or page, not surveyed.`);
+  out.push(`Waypoints: ${bits.join(', ')}${placement.checked ? '' : ' (no terrain model, so positions are not checked against the ground)'}. ${SOURCED_MEANS} \u201cDerived\u201d is an estimate worked out on a mapped line. \u201cUnverified\u201d means no source was found.`);
   if (placement.mapped) {
     const m = placement.mapped;
-    out.push(`Route line: ${m.source}, drawn point for point as mapped. ${m.stops} Where nothing is mapped no route line is drawn.${m.longestJoinM >= JOIN_MIN_KM * 1000 ? ` Some waypoints lie off the mapped line (the furthest is ${fmtM(Math.round(m.longestJoinM / 10) * 10)} m).` : ''}`);
+    out.push(`Route line: ${m.source}, drawn point for point as mapped. ${m.stops} Where nothing is mapped no route line is drawn.`);
+    out.push(...m.breakTexts);
+    const legs = placement.legs.filter((l) => l.joinText);
+    const nameOf = (id) => shortWpName(placement.waypoints.find((w) => w.id === id)?.name ?? id);
+    if (legs.length) out.push(`Straight joins: some waypoints lie off the mapped line, so figures for these legs include a straight stretch that is not mapped. ${legs.map((l) => `${nameOf(l.fromId)} to ${nameOf(l.toId)} ${l.joinText}`).join('; ')}.`);
   } else {
     out.push(`${NO_MAPPED_LINE}. Its placed waypoints are shown and no route line is drawn.`);
   }

@@ -21,6 +21,7 @@
         "typical": 4200
       },
       "positionVerified": true,
+      "positionCaveat": "Mapped as the trekking base camp; expedition tents may stand up to about 1 km away.",
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/14047993101",
@@ -316,7 +317,7 @@
     "method": "values read on fetched primary pages and independently re-checked",
     "notes": "research_notes/8000m peaks simulator research foundation/verified/annapurna.md",
     "stillUnverified": [
-      "Lat/lon of base camp and Camps 1-4: no page states camp coordinates",
+      "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] Lat/lon of base camp and Camps 1-4: no page states camp coordinates",
       "Summit coordinates: two pages differ by about 60 m; neither gives a datum or survey source",
       "Camp-to-camp ascent times for BC-C1, C1-C2, C2-C3 and C3-C4",
       "A fixed summit-day turnaround time: none found",

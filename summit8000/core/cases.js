@@ -58,7 +58,7 @@
 //                                      "factorsCitedBySources" | "lessonsCitedBySources" | "disputed";
 //                                      phrase is an exact part of one of that item's text fields
 
-import { routePolylineKm, pointOnLeg, KM_PER_DEG_LON_EQ, KM_PER_DEG_LAT } from './routes.js';
+import { routePolylineKm, pointOnLeg, waypointSourcing, KM_PER_DEG_LON_EQ, KM_PER_DEG_LAT } from './routes.js';
 
 export const TIME_CERTAINTIES = Object.freeze(['reported', 'approximate', 'disputed']);
 export const ENTRY_KINDS = Object.freeze(['movement', 'decision', 'incident', 'weather', 'rescue', 'outcome']);
@@ -570,6 +570,7 @@ function resolvePlace(place, line, route) {
         positionBasis: POSITION_BASIS.waypoint,
         approximate: w.positionVerified !== true,
         positionVerified: w.positionVerified === true,
+        positionSourcing: waypointSourcing(w), // 'sourced' | 'derived' | 'unverified'
       },
       positionBasis: POSITION_BASIS.waypoint,
       noPositionReason: null,

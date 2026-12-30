@@ -173,6 +173,12 @@ function row(k, v, note) {
   return el('div', { class: 'hz-kv' }, el('dt', {}, k), el('dd', {}, v, note && el('span', { class: 'hz-kv__note' }, note)));
 }
 
+// What the range beside one measured height is; filled ground says its own in the next row.
+function heightWhy(h) {
+  const why = h.gapFill?.mode === 'mask' && !h.gapFill.heightFilled ? s.core.terrain.terrainWording(s.terrain).heightNote : null;
+  return why ? ` \u00b7 ${why}` : '';
+}
+
 function renderInspector(h, title) {
   const box = clear(s.dom.inspector);
   if (!h) {
@@ -184,7 +190,7 @@ function renderInspector(h, title) {
   box.append(
     el('p', { class: 'hz-inspect__title' }, title),
     el('dl', { class: 'hz-dl' },
-      row('Elevation (DEM)', `${fmtNum(h.elevM)} m`, h.elevRangeM && `range ${fmtRange(h.elevRangeM.min, h.elevRangeM.max, 'm')}`),
+      row('Elevation (DEM)', `${fmtNum(h.elevM)} m`, h.elevRangeM && `range ${fmtRange(h.elevRangeM.min, h.elevRangeM.max, 'm')}${heightWhy(h)}`),
       // Finer terrain only. With the fill mask: what the nodes within reach of this point are.
       // Without it: a block at or beside the point holds nodes filled from the 30 m model.
       h.gapFill?.mode === 'mask' && h.gapFill.heightFilled && row('Height here', 'filled terrain', h.gapFill.heightLabel),
@@ -261,7 +267,7 @@ function derivedCell(entry) {
         ? 'highest class on the line; nothing steep found nearby, not a statement that a fall is harmless'
         : `highest class on the line \u00b7 drop below ${fmtRange(fc.largestDropBelowM.min, fc.largestDropBelowM.max, 'm')}${fc.dropTruncated ? ' (trace cut short)' : ''}`),
     row(`Lee to wind from ${deg(wl.windFromDeg)}`, shareText(wl.fractionLee), `cross ${shareText(wl.fractionCross)} \u00b7 windward ${shareText(wl.fractionWindward)}`),
-    row('Sampled along', LINE_WORDS[d.line] ?? LINE_WORDS.straight),
+    row('Sampled along', LINE_WORDS[d.line] ?? LINE_WORDS.straight, d.lineJoins),
     fillRow,
     blind.length > 0 && row('Not visible to this layer', blind.join(', ')));
 }
@@ -412,6 +418,8 @@ function drawProfile() {
     }
     root.append(
       svg('path', { d: g.slopePath, class: 'hz-pf__slope' }),
+      // A bar along the foot of the chart where the slope is worked out with filled terrain.
+      ...g.slopeFilledSpans.map(([a, b]) => svg('rect', { x: a, y: g.ySlope(0) - 3, width: b - a, height: 3, fill: '#FFD166', 'data-slope-filled': '' })),
       svg('text', { x: g.padL + 6, y: y0 + 12, class: 'hz-pf__text hz-pf__reltext' }, `${P.releaseMinDeg}\u2013${P.releaseMaxDeg}\u00b0 band`));
   }
   for (const v of g.distTicks) {
@@ -429,7 +437,7 @@ function buildProfilePanel() {
   const legend = el('ul', { class: 'hz-legend' },
     terrain && el('li', {}, el('span', { class: 'hz-key hz-key--elev', 'aria-hidden': 'true' }), 'DEM elevation, shaded band = its allowance'),
     el('li', {}, el('span', { class: 'hz-key hz-key--listed', 'aria-hidden': 'true' }), 'Listed waypoint altitude (route data), bar = sourced spread'),
-    terrain && el('li', {}, el('span', { class: 'hz-key hz-key--slope', 'aria-hidden': 'true' }), `Ground slope, averaged over ${core.terrain.terrainWording(terrain).slopeBaseline}`),
+    terrain && el('li', {}, el('span', { class: 'hz-key hz-key--slope', 'aria-hidden': 'true' }), `Ground slope, averaged over ${core.terrain.terrainWording(terrain).slopeBaseline}${terrain.gapFill?.mode === 'mask' ? '; a yellow bar under it marks slope worked out with filled terrain' : ''}`),
     el('li', {}, el('span', { class: 'hz-key hz-key--sec', 'aria-hidden': 'true' }, '1'), 'Section numbers match the table'));
   return el('section', { class: 'panel hz-panel', 'aria-labelledby': 'hz-profile-h' },
     el('div', { class: 'hz-panel__head' },
@@ -480,6 +488,7 @@ function renderProfileFacts() {
         ? `. ${fmtNum(p.gapFill.filledKm, 2)} km of the line is on terrain that is not measured 8 m data (filled from the 30 m model, or altered); the allowance there is \u00b1${fmtNum(p.elevAllowanceMaxM)} m. The other ${fmtNum(p.gapFill.measuredKm, 2)} km is measured`
         : `. ${fmtNum(p.gapFill.filledKm, 2)} km of the line is in blocks that hold terrain filled from the 30 m model, where the finer data has gaps (the most filled block on the line is ${sharePct(p.gapFill.maxShare)} filled${p.gapFill.crossesNotable ? `; ${fmtNum(p.gapFill.notableKm, 2)} km is in blocks at or above ${Math.round(terrain.gapFill.notableShare * 100)}%` : ''}). The fill mask is not in use, so which nodes are filled is not known and the allowance there is \u00b1${fmtNum(p.elevAllowanceMaxM)} m`)
       : (p.gapFill ? (p.gapFill.mode === 'mask' ? '. Every sample of the line is on measured 8 m data' : '. No part of the line is in a block that holds terrain filled from the 30 m model') : ''),
+    p.gapFill?.slopeFilledSamples ? `. The slope at ${fmtNum(p.gapFill.slopeFilledSamples)} of ${fmtNum(p.samples.filter((q) => q.elevM !== null).length)} samples is worked out with filled terrain beside the sample` : '',
     // Ranges from core/terrain, never the single sums: the sums move with DEM noise and step size.
     p.ascentRangeM && p.descentRangeM
       ? `. Ascent along what was sampled ${fmtRange(p.ascentRangeM.min, p.ascentRangeM.max, 'm')}, descent ${fmtRange(p.descentRangeM.min, p.descentRangeM.max, 'm')}: the spread the elevation allowance gives, indicative and not a confidence bound`

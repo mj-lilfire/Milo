@@ -152,10 +152,10 @@
         },
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
-        "note": "Main summit peak node. It coincides with the grid maximum (8243 m, terrain meta demMax 27.89139,87.08861), so the 243 m shortfall against 8485 m is the DEM failing on the sharp summit pyramid (terrain meta demError.demMaxMinusTrueM = -242), not evidence of a wrong position. Recorded as sourced-but-inconsistent because the rule is terrain more than 150 m outside the listed range. osmTags is a subset of the tags on the object.",
+        "note": "Main summit peak node. On the 30 m model (GLO-30) it is about 44 m from the grid maximum (8243 m, terrain meta demMax 27.89139,87.08861), so the 243 m shortfall against 8485 m is the DEM failing on the sharp summit pyramid (terrain meta demError.demMaxMinusTrueM = -242), not evidence of a wrong position. Recorded as sourced-but-inconsistent because the rule is terrain more than 150 m outside the listed range. osmTags is a subset of the tags on the object. The finer grid in use since then has its highest point elsewhere: see positionConflict.",
         "uncertaintyM": 60
       },
-      "positionConflict": "OpenStreetMap node/565159946 (natural=peak, ele=8485) is the main summit and coincides with the highest point of the 30 m terrain model, which reads about 8,242 m there against the listed 8,485 m. The terrain model is simply low on this sharp summit (its own record gives 242 m under the surveyed height at its highest point); this is not evidence of a wrong position."
+      "positionConflict": "OpenStreetMap node/565159946 (natural=peak, ele=8485) marks the main summit, and the summit is drawn there. On the 30 m model (Copernicus GLO-30) that place is about 44 m from the model’s highest point, and both read about 8,242 m against the listed 8,485 m. On the finer grid (NASA 8 m data at 16 m spacing) it reads about 8,243 m too, but that grid’s highest point, about 8,464 m, is about 156 m away, on ground filled from the 30 m model and shifted. Which of the two places is the true summit is not settled."
     }
   ],
   "sections": [
@@ -361,7 +361,7 @@
     "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 8 waypoints: 1 sourced, 1 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 6 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked. Two listed sources were not read because their hosts were not reachable: the alpenglowexpeditions.com 2026 trip packet and jmilne.org; the Himalayan Database records used are MAKA-161-01 and MAKA-221-02",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added on 2026-12-29",
-    "summit-coords: the stored summit lat/lon (27.88972 N, 87.08889 E) is the Wikipedia infobox value read 2026-12-29, which is uncited there; no survey source was reached and it has not been checked against the terrain model, so positionVerified stays false",
+    "summit-coords: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] the stored summit lat/lon (27.88972 N, 87.08889 E) is the Wikipedia infobox value read 2026-12-29, which is uncited there; no survey source was reached and it has not been checked against the terrain model, so positionVerified stays false",
     "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
     "couloir-altitude-disagreement: the foot of the French Couloir is put at 7,900 m by one Himalayan Database team note and at about 8,200 m by the ExplorersWeb guide (a recorded 8,250 m high point is described as at the couloir). Typical is 8,200 m as the better-supported figure, not a settled one",
     "fixed-rope: the guide confirms fixed lines from ABC to Camp 1. One operator states fixed ropes 'throughout' (page not read), which is why c1-to-c2, c2-to-c3 and c4-to-couloir are still true. c3-to-c4 is null because parts have only bamboo wands and a 2026 account has the lines ending at 7,600 m. A 2022 expedition record says the rope ended before the top of the French Couloir, so that section is null",
@@ -382,7 +382,7 @@
     "notes": "research_notes/8000m peaks simulator research foundation/verified/makalu.md",
     "stillUnverified": [
       "Summit lat/lon: only the uncited Wikipedia infobox value was readable",
-      "Lat/lon of every camp and of the French Couloir foot",
+      "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] Lat/lon of every camp and of the French Couloir foot",
       "Foot of the French Couloir altitude: 7,900 m versus about 8,200 m",
       "Turnaround time: none stated on any page read",
       "Operator claims from the 2026 trip packet (35-day itinerary, oxygen plan, ropes throughout): host not reachable",

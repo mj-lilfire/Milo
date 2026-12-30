@@ -259,6 +259,9 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
       uncertaintyKm: useEstimate ? est.uncertaintyKm : null,
       capped: Boolean(useEstimate && est.capped),
       extrapolationMinutes: useEstimate ? est.extrapolationMinutes : 0,
+      // A sample fix generated from the position of a waypoint nobody could source. The host is
+      // sent it as estimated (app/embed.js markersScene).
+      restsOnUnverified: restsOnUnverified(seen, progress.lastFixTime, placement),
     };
     out.crossTrackKm = progress.crossTrackKm;
 
@@ -328,6 +331,13 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     };
   }
   return out;
+}
+
+// True when the fix a member is drawn at is a sample one made from an unverified waypoint.
+function restsOnUnverified(fixes, lastFixTime, placement) {
+  const at = safeMs(lastFixTime);
+  const bad = new Set((placement?.waypoints ?? []).filter((w) => w.sourcing === 'unverified').map((w) => w.id));
+  return fixes.some((f) => f.sample === true && safeMs(f.time) === at && (f.basisWaypointIds ?? []).some((id) => bad.has(id)));
 }
 
 /**

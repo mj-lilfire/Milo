@@ -907,7 +907,7 @@ function mount(host, ctx) {
         r.isTemplate && chip('Template itinerary, unedited', { tone: 'sample' }),
         el('span', { class: 'chip chip--alert pl-stale', hidden: !v.stale }, 'Entries changed since this run'),
         chip(r.route.sourceVerified ? 'Route figures: checked at source in part' : 'Route figures: not checked at source'),
-        !r.route.allWaypointPositionsVerified && chip('Some camp positions unverified'),
+        !r.route.allWaypointPositionsSourced && chip('Some camp positions not sourced'),
         r.utcOffsetSource === 'assumed-utc' && chip('No UTC offset: clock times are UTC, not local', { tone: 'alert' })),
       el('p', {}, r.label),
       el('p', { class: 'pl-sub' }, `${sentence(r.route.sourceNote)} ${r.limits[3] ?? ''}`),

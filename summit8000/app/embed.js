@@ -102,16 +102,18 @@ export function createApplyShared({ dataset, selectRoute }) {
 /**
  * `route` message for the selected route, in local kilometres. Only what is on the page's own
  * terrain is sent (core/routes.js routePlacement):
- *   waypoints: each with
- *     placed: true when its position is sourced or derived and it stands on the terrain here. An
- *       unverified position is false, even where the page draws it as a dashed ring.
- *     placement: 'sourced' | 'derived' | 'unverified'. Sourced does not mean verified.
- *     positionVerified, and position ('verified' | 'derived' | 'unverified'), the page's own mark.
- *   lines: { kind: 'mapped' | 'derived', points }: the mapped line, and any stretch worked out
- *     from a derived position (to be dashed). Straight links between camps are never sent.
- *   polyline: the mapped line, for a host that reads only this field; empty when there is none.
+ *   waypoints: the sourced and derived ones that stand on the terrain here, each with
+ *     placed: true. placement: 'sourced' | 'derived'. Sourced does not mean surveyed or verified.
+ *     positionVerified, and position ('verified' | 'derived' | 'unverified'; a sourced position
+ *     the independent check would not call verified is 'unverified').
+ *   lines: { kind: 'mapped' | 'derived', points }: one 'mapped' line per unbroken piece of the
+ *     mapped line, and any stretch worked out from a derived position (to be dashed). Two pieces
+ *     are never joined, and straight links between camps are never sent.
+ *   polyline: the longest unbroken piece, for a host that reads only this field; empty when none.
  *   linePlaced: true only when a mapped line is sent. basis: what the line is and its credit.
- *   notPlaced: the waypoints left out, with their listed altitude and the reason. No position.
+ *   notPlaced: every other waypoint, with its listed altitude and the reason and no position: those
+ *     off the ground, and those whose position nobody could source ("position not sourced"), even
+ *     where the page itself draws them as a dashed ring.
  * terrain (optional) gives the mapped line its heights and decides what is placed. Without a
  * placement checked against terrain only verified waypoints and the mapped line are sent, and
  * placementChecked is false.
@@ -122,17 +124,20 @@ export function routeScene(route, peak, { placement = null, terrain = null } = {
   const checked = pl.checked === true;
   const lowest = Math.min(...pl.waypoints.map((w) => w.altMinM));
   const ground = (p) => { const g = terrain ? terrain.elevationAt(p.x, p.y) : NaN; return isNum(g) ? g : (isNum(p.altM) ? p.altM : lowest); };
-  const sent = pl.waypoints.filter((w) => (checked ? w.placed : w.mark === 'verified'));
+  const sent = pl.waypoints.filter((w) => (checked ? w.placed && w.sourcing !== 'unverified' : w.positionVerified));
   const lines = pl.lines.filter((l) => checked || l.kind === 'mapped')
     .map((l) => ({ kind: l.kind, points: l.points.map((p) => [round(p.x, 4), round(p.y, 4), Math.round(ground(p))]) }));
-  const mapped = lines.find((l) => l.kind === 'mapped') ?? null;
+  // Longest by distance, not by point count.
+  const km = (l) => l.points.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - l.points[i - 1][0], p[1] - l.points[i - 1][1]) : 0), 0);
+  const mapped = lines.filter((l) => l.kind === 'mapped').sort((a, b) => km(b) - km(a))[0] ?? null;
   const notSent = pl.waypoints.filter((w) => !sent.includes(w));
   return {
     routeId: route.id, peakId: peak.id, name: route.name,
     polyline: mapped ? mapped.points : [],
     waypoints: sent.map((p) => ({
-      id: p.id, name: p.name, kind: p.kind, positionKm: [round(p.x, 4), round(p.y, 4)], altM: Math.round(p.altM), position: p.mark,
-      placed: p.sourcing !== 'unverified', positionVerified: p.positionVerified, placement: p.sourcing,
+      id: p.id, name: p.name, kind: p.kind, positionKm: [round(p.x, 4), round(p.y, 4)], altM: Math.round(p.altM),
+      position: p.positionVerified ? 'verified' : p.sourcing === 'derived' ? 'derived' : 'unverified',
+      placed: true, positionVerified: p.positionVerified, placement: p.sourcing,
     })),
     lines,
     linePlaced: mapped !== null,
@@ -142,14 +147,16 @@ export function routeScene(route, peak, { placement = null, terrain = null } = {
     placementChecked: checked,
     notPlaced: notSent.map((w) => ({
       id: w.id, name: w.name, kind: w.kind, altM: Math.round(w.altM),
-      reason: (w.placed ? 'not sent: this page could not check its position against the terrain' : w.reason).slice(0, 300),
+      reason: [w.sourcing === 'unverified' && 'position not sourced',
+        !w.placed ? w.reason : w.sourcing !== 'unverified' && 'not sent: this page could not check its position against the terrain'].filter(Boolean).join('; ').slice(0, 300),
     })),
   };
 }
 
 /**
  * `markers` message from the Live view's member rows (live-logic teamView). A marker is sent
- * as measured only when it is drawn at a reported fix; dead-reckoned ones are estimated.
+ * as measured only when it is drawn at a reported fix; dead-reckoned ones are estimated, and so
+ * is a sample one that rests on a waypoint whose position nobody could source.
  * sample is true for the scripted sample team and false for imported fixes.
  */
 export function markersScene(team, { now, selectedMemberId = null } = {}) {
@@ -159,7 +166,7 @@ export function markersScene(team, { now, selectedMemberId = null } = {}) {
     markers.push({
       id: m.id, label: String(m.name ?? m.id).slice(0, 64),
       positionKm: [round(m.position.xKm, 4), round(m.position.yKm, 4)], altM: Math.round(m.position.altM),
-      estimated: m.position.estimated === true,
+      estimated: m.position.estimated === true || m.position.restsOnUnverified === true,
       sample: m.sample === true, // the scripted sample team; false for imported fixes
       ...(m.progress?.lastFixTime ? { fixTime: m.progress.lastFixTime } : {}),
       selected: m.id === selectedMemberId,
@@ -389,7 +396,7 @@ export function createEmbeddedView(container, { terrain = null, route = null, pe
     if (!route || !peak) return [];
     const sp = store.get().scenePlacement;
     const pl = sp && sp.routeId === route.id ? sp : routePlacement(route, peak, terrain);
-    return pl.checked ? pl.placed : pl.waypoints.filter((w) => w.mark === 'verified');
+    return pl.checked ? pl.placed : pl.waypoints.filter((w) => w.positionVerified);
   };
   const pickListeners = new Set();
   let standing = null; // the camera value last set by "stand here", while the store still holds it
