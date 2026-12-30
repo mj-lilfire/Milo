@@ -16,7 +16,7 @@ session, latest at commit 28c285b with its sun fix:
   flying feels.
 
 **Not compiled yet:** hazard areas drawn as outlined zones, shorter notes, labels that keep clear of
-them, and the closer starting views.
+them, the closer starting views, and blur under the web tool's glass panels.
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -44,10 +44,20 @@ low enough to see cloud layers. Other peaks start at the panel's overview of the
 that file to change its starting view; no compiling is needed. `fov` is the lens: it opens to the
 normal 90 degrees over the first 3 km flown.
 
-Hazard areas are drawn as lightly coloured ground when the Hazards layer is on. "Ground shape only, not an
-avalanche forecast" is always on screen with them; a click on that line opens what they are worked out
-from. Class is shown by outline as well as colour: solid for level 0.8 and up, dashed from 0.5, dotted
-below. The steps of the grid are smoothed for drawing, by at most a quarter of a cell. (Line patterns were tried first and turned to mush at normal distances.) Areas behind a ridge are left out.
+Hazard areas are drawn as lightly coloured ground when the Hazards layer is on. How serious the ground is
+shows in the outline (solid for level 0.8 and up, dashed from 0.5, dotted below) and in the strength of the
+fill. Colour is the class of ground, as in the web tool, once each cell in `hazardCells` carries its class
+as a fifth entry: `[x, y, alt, level, "avalanche"]`, or `runout`, `fall`, `lee`. If any cell lacks one, all
+are drawn on a scale from yellow to red. Areas behind a ridge are left out. Grid steps are smoothed for
+drawing by at most a quarter of a cell.
+
+The wording is safety text shared with the web tool; change both or neither.
+
+- Always on screen: "Hazard areas from slope shape only. Not an avalanche forecast." and "Outline: solid
+  most serious, dashed middle, dotted least."
+- After a click on those lines, with classes: "Colour: type of ground. Outline: how serious. Neither means a
+  slide is more likely." Without: "Redder marks a more serious type of ground. It does not mean a slide is
+  more likely." The method and the cell size follow.
 
 Not in this version: any packaged build.
 
@@ -265,7 +275,7 @@ note "Cloud and weather look are illustrative, not a forecast" is always on scre
 - **Until the page sends rectangles**, the host uses `viewportRect`: everything outside the clear area
   is clickable, nothing is blurred.
 
-### Proposed message `glassRects` (page to host), for the web tool session to review
+### Message `glassRects` (page to host), sent by the web tool since 30 December 2026
 
 Additive, protocol version stays 1. A host that does not know it ignores it. Sent when the page
 becomes ready and whenever a shell appears, moves, resizes or goes away; it replaces the last one. The
