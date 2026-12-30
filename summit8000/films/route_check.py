@@ -17,6 +17,12 @@ Q = {  # route: (what is least certain, questions with a yes or no answer)
  "shishapangma-north": ("The snow slopes between points 1 and 2. We draw the classic ridge; many teams now cross lower down.", ["Does the route use this glacier from Advance Base Camp?", "Does the classic route pass the saddle at point 3?", "Is it fair to say some teams now cross lower than the ridge?"]),
  "annapurna-north-face": ("Whether the mapped line belongs to this route at all. Nothing is drawn above about 5,900 m.", ["Is the mapped line part of today's normal route?", "Does it end a little above Camp 2, at about 5,700 m?", "Could you mark which rib is the Dutch Rib on this map?"])}
 
+def plain(x):
+    """source lines in plain words: a guide has no use for our file names"""
+    if "Tools/ridges" in x: return "crest traced by us from ground data"
+    for a, b in ((" (camp-positions/baltoro.json)", ""), ("OpenStreetMap node/", "OpenStreetMap point "), ("node/3493062146 and node/", "points 3493062146 and "), ("OpenStreetMap node", "OpenStreetMap point for the Rocky Summit"), ("OpenStreetMap summit node", "OpenStreetMap point for the summit")): x = x.replace(a, b)
+    return x
+
 def picture(rid, d, out, W=900):
     t = o.Terrain(d["peak"]); solid = [p for p, _ in o.route(rid, t)[0]]; ap = [p for p, _ in o.approximate(rid, t, 0)[0]] if d["sections"] else []; top = next(c["p"] for c in o.route(rid, t)[2] if c["id"] == "summit")
     P = np.concatenate(ap + [top[None]] + [s[np.hypot(*(s - (ap[0][0] if ap else s[0]))[:, :2].T) < (2 if ap else 9)] for s in solid]); lo, hi = P[:, :2].min(0) - .7, P[:, :2].max(0) + .7; side = max(hi - lo); mid = (lo + hi) / 2; lo = mid - side / 2; k = W / side
@@ -40,8 +46,8 @@ if __name__ == "__main__":
     F = json.load(open(os.path.join(o.HERE, "films.json"), encoding="utf-8")); label = {q["route"]: q["label"] for q in F.values()}; os.makedirs(os.path.join(o.HERE, "route-check"), exist_ok=True)
     L = ["# Route check for a climber or guide", "", "We drew these lines for short films. **Solid** is a line mapped by volunteers on OpenStreetMap. **Dashed** is our own estimate from published descriptions and the shape of the ground. Nobody who has climbed these routes has checked them yet. That is what we are asking you to do.", "", "Please answer yes or no, and mark up the picture if a line is wrong. \"I don't know\" is a useful answer. Thin blue lines are every 100 m of height, dark ones every 500 m. The ground data is too coarse to show single gullies, seracs or rock steps. These maps are not for navigation.", ""]
     for r, (weak, qs) in Q.items():
-        SRC = {"k2-abruzzi": ["our own crest trace on the ground data", "OpenStreetMap nodes for Camp 2 and Camp 3", "Wikipedia, https://en.wikipedia.org/wiki/Bottleneck_(K2)"]}.get(r)
+        SRC = {"k2-abruzzi": ["crest traced by us from ground data", "OpenStreetMap points for Camp 2 and Camp 3", "Wikipedia, https://en.wikipedia.org/wiki/Bottleneck_(K2)"]}.get(r)
         d = json.load(open(os.path.join(o.HERE, "approx", r + ".json"), encoding="utf-8")); picture(r, d, os.path.join(o.HERE, "route-check", r + ".jpg")); L += [f"## {label[r]}", "", f"![{label[r]}](route-check/{r}.jpg)", ""]
         if d["sections"]: L += ["Points on the map:", ""] + [f"{n}. {s['to']}" for n, s in enumerate(d["sections"], 1)] + [""]
-        L += [f"**Least certain:** {weak}", "", "| Question | Yes | No | Don't know |", "|---|---|---|---|"] + [f"| {q} | | | |" for q in qs] + ["", "**Sources:** " + ("; ".join(SRC or dict.fromkeys(x for s in d["sections"] for x in s["sources"])) or "OpenStreetMap; ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/") + ".", ""]
+        L += [f"**Least certain:** {weak}", "", "| Question | Yes | No | Don't know |", "|---|---|---|---|"] + [f"| {q} | | | |" for q in qs] + ["", "**Sources:** " + ("; ".join(dict.fromkeys(map(plain, SRC or [x for s in d["sections"] for x in s["sources"]]))) or "OpenStreetMap; ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/") + ".", ""]
     L += ["## Not on this list", "", "Cho Oyu is held back while its sources are checked.", "", "Everest (both sides) and Manaslu are drawn only from mapped lines, with one 118 m gap left open on Everest's north side.", ""]; open(os.path.join(o.HERE, "route-check.md"), "w", encoding="utf-8").write("\n".join(L).replace("Alan Arnette", "a climbing news blog"))     # no names of people on the sheet; print("wrote", len(Q), "routes")
