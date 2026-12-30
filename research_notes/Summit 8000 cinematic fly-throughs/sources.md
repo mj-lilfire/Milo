@@ -17,7 +17,7 @@ Render times, plugins enabled, plume and cloud faults, working distances, music 
 - Route lengths, gaps to summit and camp status: from `camp-positions/*.json`.
 - Visibility: 15.6 m terrain, line resampled every 100 m and raised 15 m, 220 steps per sight line, bearings every 15 degrees. The North Col line starts just outside or near the edge of the square; only the part inside was tested. No cloud, no Earth curvature.
 - Pixel sizes: 36 mm wide filmback, 3840 pixels.
-- Mock-ups: same terrain, simple sun shading, invented snow rule. Data: Shean (2017), doi:10.5067/KXOVQ9L172S2; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Mock-ups and openings: same terrain with custom sun, haze and cloud shading. Snow, rock detail and cloud are invented, not mapped. Data: Shean (2017), doi:10.5067/KXOVQ9L172S2; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
 ## Search only
 

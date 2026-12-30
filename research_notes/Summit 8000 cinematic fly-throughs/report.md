@@ -19,7 +19,7 @@ Only Epic's documentation and the npm font packages could be opened from this en
 1. **Make the whole pilot in Unreal first, with nothing bought.** The look depends more on light, camera distance and cloud than on plugins. The first purchase worth considering is Ultra Dynamic Sky ($49.99 [S]), and only after the free cloud settings in section 2 have been tried.
 2. **Keep the camera 4 km or more from what it is looking at, 8 to 10 km where possible.** Terrain holds from 8 to 10 km, is acceptable at 4 to 6 km on 8 m data, and goes soft under 2 to 3 km [P]. No plugin fixes this: the missing detail is not in the data. Hide near ground with cloud.
 3. **Build the plume as real volume inside the engine's cloud material**, not as planes. Reasons in section 2.
-4. **Set the hero title in Anton (free, SIL Open Font License), standing in the sky behind the summit**, with the height on the face below. Mock-ups on Everest's real terrain are in `mockups/`.
+4. **Open each film with the name standing in the sky behind the summit**, in Anton (free, SIL Open Font License), with the height below. It appears once, in the first 9 seconds, then the flight continues clean. Animated examples are in `mockups/`.
 5. **Draw full base-camp-to-summit routes for three routes only:** Everest South Col, Everest North Col, and Manaslu. Those are the only mapped lines that reach a summit (section 6). The other films should be made without a complete route.
 6. **Music: use Scott Buckley's CC BY tracks for the pilot (free), and move to one paid library for the series.** Epidemic Sound or Artlist both fit; compare their current business terms first.
 7. **Do not generate climbers inside route shots.** At the distances where the terrain looks real, a climber is 1 to 4 pixels tall in 4K [M]. Use a line of head torches at dawn, made in Unreal and labelled illustrative. For close human shots, license real Everest footage (about $69 to $89 a clip [S]) before trying Higgsfield.
@@ -123,7 +123,7 @@ Existing Everest route videos to compare: [South Col animated map](https://www.y
 
 **Do not use Google Earth Studio footage.** Google says it does not license the imagery for commercial applications, although monetised entertainment or educational YouTube videos with credit appear to be allowed [S]. Our own terrain avoids the question.
 
-**Shot pattern to follow [J]:** reveal through cloud; title; slow orbit; route draws; rise to the summit; pull away. Three to six long shots, no fast cuts.
+**Shot pattern to follow [J]:** title over cloud; slow orbit; route draws; rise to the summit; pull away. Three to six long shots, no fast cuts.
 
 ---
 
@@ -144,25 +144,39 @@ All platform figures are [S]. Three points matter:
 
 **Safe area for vertical.** Published numbers conflict. The box that satisfies both Google's reported overlay (840x960, centred) and Meta's reported ad margins (14% top, 35% bottom, 6% sides) is **x 120 to 960, y 480 to 1248** on a 1080x1920 frame. Keep all text inside it. The vertical mock-up does.
 
-**One flight, two formats.** Do not crop. Use one flight path and one timing with two cameras: horizontal filmback 36 x 20.25 mm, vertical 20.25 x 36 mm, each with its own lens and aim. The PC session confirms the filmback must be swapped with the output size [P]. The mock-ups use horizontal angles of view of 31 and 22 degrees from the same position.
+**One flight, two formats.** Do not crop. Use one flight path and one timing with two cameras: horizontal filmback 36 x 20.25 mm, vertical 20.25 x 36 mm, each with its own lens and aim. The PC session confirms the filmback must be swapped with the output size [P]. The openings use horizontal angles of view of 33 and 20.5 degrees from the same moving position.
 
 **Export.** H.264 High, BT.709, 4:2:0, AAC stereo 384 kbps. YouTube's listed 4K rate at 24 fps is 35 to 45 Mbps [S]; upload higher, about 60 to 80 Mbps, because it is re-encoded. The project's existing `libx264 -crf 17` is fine if bitrate lands there.
 
 ---
 
-## 5. The hero title
+## 5. The opening title
 
-![Horizontal mock-up](mockups/title-16x9.jpg)
+![Horizontal opening](mockups/title-16x9.jpg)
 
-These are layout sketches from the project's 8 m Everest data with a simple shader. They are **not** Unreal renders.
+Revised after the owner's feedback on the first flat sketch: the title should feel like film, and appear **only in the opening**. Animated versions: `mockups/opening-16x9.mp4` and `mockups/opening-9x16.mp4` (rendering on 30 December; until they are added, the image above is the earlier flat sketch).
 
-**What the mock-ups showed**
+These were drawn with a small custom renderer from the project's 8 m Everest heights. They show design, light and timing. They are **not** Unreal renders; their snow, rock detail and cloud are invented. Unreal should look better. The look follows the project's notes on the Mt Taranaki film: low warm sun, layered haze, cloud passing in front.
 
-- The name works *behind* the summit, so the mountain cuts into the letters. It looks as if it stands in the air. Do not cover more than about a third of any letter.
-- From this western viewpoint a wide frame puts **Nuptse higher in the picture than Everest**. The first attempt put the word EVEREST between the two. Frame tightly enough that the named peak is clearly the highest thing in shot. Check every peak for this.
-- The height reads best on the shadowed face, not on snow.
+**The sequence (9 seconds)**
 
-**Layout.** Capitals for the name, tracking about 3%. Height at about 30% of the name's size, tracking 18%, written "8,849 m" with a lower-case m. Width: 60% of frame horizontally, 77% vertically. Hold for 3 seconds. Fade up over 1 second as haze clears; no flying letters.
+| Time | What happens |
+|---|---|
+| 0 to 1.3 s | Mountain only. The camera drifts forward and up from the cloud tops |
+| 1.3 to 3.9 s | EVEREST rises slowly from behind the summit, through haze |
+| 2.9 to 3.8 s | "8,849 METRES" fades in below, sharp and small |
+| to 6.8 s | Hold. Cloud drifts across the scene and the letters |
+| 6.8 to 8.1 s | Both dissolve. The same shot flies on with no text |
+
+**Design rules**
+
+- The name is an object in the scene, about 5 km behind the summit. The mountain hides part of it, cloud passes in front, and it brightens and dims with the haze.
+- The peak sits **between two letters** and hides only their feet. An early version covered the leg of the R, which then read as a B.
+- Two typefaces only: the name in Anton, tracking 7.5%; the height in Archivo Expanded, tracking 10%, with METRES at about half the size of the number.
+- Warm off-white, not pure white. A faint glow only: more looks like neon.
+- No counting numbers: a counter briefly shows wrong heights.
+- From the west, a wide frame puts **Nuptse higher in the picture than Everest**. Keep the named peak clearly highest. Check this for every mountain.
+- Nothing else is on screen during the title. No subtitle, logo or credit.
 
 **Typefaces**
 
@@ -170,9 +184,9 @@ These are layout sketches from the project's 8 m Everest data with a simple shad
 |---|---|---|
 | **Anton** (recommended) | SIL OFL 1.1 [R, licence file] | Heaviest and most legible on a phone; long names such as KANGCHENJUNGA still fit |
 | Big Shoulders 900 | SIL OFL 1.1 [R] | More character; second choice |
-| Barlow Condensed | SIL OFL 1.1 [R] | **Use for route labels and heights** |
+| Barlow Condensed | SIL OFL 1.1 [R] | **Use for route labels** |
 | Oswald 700 | SIL OFL 1.1 [R] | Neutral |
-| Archivo 900 | SIL OFL 1.1 [R] | Wide, good for short names such as K2 |
+| **Archivo Expanded** (for the height) | SIL OFL 1.1 [R] | Wide and calm; contrasts with Anton |
 | Bebas Neue | SIL OFL 1.1 [R] | Overused, and has no lower-case m |
 | Druk Wide (paid) | $200 family, about $50 a style; the standard licence is reported to cover film titles and social posts [S] | The premium option |
 
@@ -329,15 +343,15 @@ Never show a generated climber or tent at a real accident site, in a named team'
 
 ## 9. Pipeline and pilot plan
 
-**Pipeline:** Unreal plate (Movie Render Queue, EXR) → overlay script for route and labels → Resolve for grade, titles, music and credits → two exports.
+**Pipeline:** Unreal plate (Movie Render Queue, EXR) → overlay script for route and labels → Resolve for grade, height line, music and credits → two exports.
 
 ### Film A: vertical, 30 seconds
 
 | Time | Shot |
 |---|---|
-| 0 to 4 s | Above a cloud sea at dawn; Everest breaks through. 10 km or more away |
-| 4 to 10 s | Slow push from the west; **EVEREST / 8,849 m**; music swell |
-| 10 to 23 s | High west-south-west view; South Col line draws; five camp labels, one at a time |
+| 0 to 9 s | Opening title over the cloud tops, one continuous move from the west; music swell as the name rises |
+| 9 to 10 s | Text gone; the camera keeps climbing |
+| 10 to 23 s | High west-south-west view; South Col line draws; camp labels small and brief, one at a time |
 | 23 to 27 s | Line reaches the summit; plume in low sun |
 | 27 to 30 s | Pull away; "Full film on YouTube"; short credit |
 
@@ -345,8 +359,8 @@ Never show a generated climber or tent at a real accident site, in a named team'
 
 | Time | Shot | Camera |
 |---|---|---|
-| 0 to 9 s | Cloud sea, first light on the highest summits | 14 km west, 9,000 m, 35 mm |
-| 9 to 18 s | Title reveal | 10.2 km west, 6,100 m, about 65 mm, as mock-up |
+| 0 to 9 s | Opening title | From 12.3 to 11.1 km west, rising 6,600 to 7,100 m, about 61 mm |
+| 9 to 18 s | Same move continues, no text; first light on the face | Climbing to about 8,500 m |
 | 18 to 30 s | Slow arc across the south-west face | 9 to 10 km |
 | 30 to 52 s | Route draws from base camp to summit | 8 km, bearing 255 degrees, 10,500 m; drift only |
 | 52 to 60 s | Before dawn: head torches above Camp 4, labelled illustrative | 100 to 200 mm, 6 km or more |
