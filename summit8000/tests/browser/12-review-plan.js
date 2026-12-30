@@ -9,9 +9,26 @@ const simulate = async (page) => {
   await page.waitForSelector('#view .pl-reshead');
   await settle(page, 300);
 };
-const results = (page) => page.locator('#view .pl-results').innerText();
-const setDate = async (page, iso) => { await page.fill('#view .pl-date input[type="date"]', iso); await page.locator('#view .pl-date input[type="date"]').dispatchEvent('change'); };
-const setTime = async (page, label, value) => { const f = page.getByLabel(label, { exact: false }).first(); await f.fill(value); await f.dispatchEvent('change'); };
+// The words of the results, those behind tabs and folds included.
+const wordsOf = (page, sel) => page.evaluate((q) => {
+  const copy = document.querySelector(q).cloneNode(true);
+  for (const n of copy.querySelectorAll('[hidden]')) n.hidden = false;
+  const home = document.createElement('div');
+  home.className = 'plan'; home.style.cssText = 'position:absolute;left:-9999px;top:0;width:500px';
+  home.append(copy);
+  document.getElementById('view').append(home);
+  const text = copy.innerText;
+  home.remove();
+  return text;
+}, sel);
+const results = (page) => wordsOf(page, '#view .pl-results');
+const part = (page, id) => page.click(`#view .pl-editbar [data-seg="${id}"]`);
+const result = (page, id) => page.click(`#view .pl-restabs [data-seg="r-${id}"]`);
+const card = async (page) => { await result(page, 'team'); return page.locator('#view .pl-card').first().innerText(); };
+/** The start date and the UTC offset stand behind the line that states them. */
+const openStart = async (page) => { await part(page, 'nights'); const b = page.locator('#view .foldbtn', { hasText: /^Starts/ }); if (await b.getAttribute('aria-expanded') !== 'true') await b.click(); };
+const setDate = async (page, iso) => { await openStart(page); await page.fill('#view .pl-date input[type="date"]', iso); await page.locator('#view .pl-date input[type="date"]').dispatchEvent('change'); };
+const setTime = async (page, label, value) => { await part(page, 'push'); const f = page.getByLabel(label, { exact: false }).first(); await f.fill(value); await f.dispatchEvent('change'); };
 // "5 h 32 min before sunset to 5 h 32 min before sunset", "6.0–6.0": the same figure at both ends.
 const SAME_ENDS = /(\d+ h \d\d min (?:before|after)[a-z ]*?) to \1(?![\d])|\b(\d[\d,.]*)\u2013\2\b/;
 
@@ -39,7 +56,7 @@ const zoneOf = (page) => page.evaluate(() => ({
 }));
 // A full reload, so route files are asked for again (the loader keeps what it has already read).
 const reload = async (page) => { await page.reload(); await page.evaluate(() => window.__summit.ready); await mounted(page, 'plan'); };
-const clearOffset = async (page) => { await page.fill('#view .pl-offset', ''); await page.locator('#view .pl-offset').dispatchEvent('change'); };
+const clearOffset = async (page) => { await openStart(page); await page.fill('#view .pl-offset', ''); await page.locator('#view .pl-offset').dispatchEvent('change'); };
 
 run('review: plan and shell', async (browser) => {
   const { page, errors } = await open(browser, { width: 1440, height: 900 });
@@ -70,7 +87,7 @@ run('review: plan and shell', async (browser) => {
       // so no descent is implied from it for a push from Camp 3. It showed "2.0-8.5 h" before.
       check('cho-oyu-nw-ridge (shipped file): no descent is implied from a round-trip figure, and none is shown as the route\u2019s round trip',
         !/Descent implied by the route.s round-trip figure/i.test(shipped) && !/Round trip in the route data/i.test(shipped) && !/2\.0\u20138\.5 h/.test(shipped), shipped.match(/.{0,40}round.trip.{0,60}/i)?.[0] ?? '');
-      const notes = await page.locator('.pl-help:has(.pl-routeclock)').innerText();
+      const notes = await page.locator('.pl-help:has(.pl-routeclock)').textContent();
       check('cho-oyu-nw-ridge (shipped file): the route notes quote clock times and say they may not be on the plan\u2019s clock',
         /00:00-02:00/.test(notes) && /turnaround: noon/.test(notes) && /Clock times in these notes are on whatever clock the source used.*may not be this plan\u2019s clock/.test(notes), notes.slice(-170));
     }
@@ -91,23 +108,24 @@ run('review: plan and shell', async (browser) => {
   await setTime(page, 'Turnaround (local time)', '05:00');
   await simulate(page);
   let text = await results(page);
+  await result(page, 'summit');
   const legs = await page.locator('#view table.pl-legs').innerText();
   check('a single listed duration is shown once and marked "spread not known", not as three equal columns',
-    await page.locator('#view table.pl-legs td[data-single]').count() >= 2 && /6\.0\s*single listed figure; spread not known/.test(legs) && !/6\.0\s+6\.0\s+6\.0/.test(legs), legs.slice(0, 200).replace(/\n/g, ' / '));
+    await page.locator('#view table.pl-legs td[data-single]').count() >= 2 && /6\.0 h\s*single listed figure; spread not known/.test(legs) && !/6\.0 h\s+6\.0 h\s+6\.0 h/.test(legs), legs.slice(0, 200).replace(/\n/g, ' / '));
   check('margins that rest on one figure are one figure: no "X to X" anywhere in the results', !SAME_ENDS.test(text), (SAME_ENDS.exec(text) ?? [''])[0]);
   check('the turnaround margin says it is one figure and that the spread is not known',
     /Summit arrival 1 h 00 min after the turnaround time\s*single listed figure; spread not known/.test(text) && /one figure and not a range/.test(text));
   check('the summit-day qualifiers name the single-figure leg and carry the single-figure assumption',
     /One listed figure, spread not known: Camp 3 to Summit/.test(text) && /Where the route data lists one figure for a leg/.test(text));
   check('hours above 8,000 m show the placeholder beside the figure, in the member card',
-    /Hours above 8,000 m in the plan[\s\S]{0,120}placeholder share of waking hours for \d+ legs? with no sourced duration; that share moves with the push start time/i.test(await page.locator('#view .pl-card').first().innerText()));
-  check('the placeholder assumption is in the visible qualifiers of the member section, not only in a collapsed list',
-    await page.evaluate(() => [...document.querySelectorAll('#view .pl-section')].some((s) => /by member/.test(s.querySelector('h2')?.textContent ?? '') && [...s.querySelectorAll('.pl-q__flags li')].some((li) => /share the remaining waking hours/.test(li.textContent)))));
+    /Hours above 8,000 m in the plan[\s\S]{0,120}placeholder share of waking hours for \d+ legs? with no sourced duration; that share moves with the push start time/i.test(await card(page)));
+  check('the placeholder assumption is in the visible qualifiers of the member section, not only behind a fold',
+    await page.evaluate(() => [...document.querySelectorAll('#view .pl-section')].some((s) => /by member/.test(s.querySelector('h2')?.textContent ?? '') && [...s.querySelectorAll('.pl-q > .pl-q__seen li')].some((li) => /share the remaining waking hours/.test(li.textContent)))));
   const sun = /Sunrise and sunset\s+(\d\d):(\d\d) and (\d\d):(\d\d)/i.exec(text);
   check('sunrise and sunset are local times on the plan\u2019s offset (January, 28 N)', sun && Number(sun[1]) >= 7 && Number(sun[1]) <= 9 && Number(sun[3]) >= 17 && Number(sun[3]) <= 19 && /flat sea-level horizon, UTC\+08:00/.test(text), sun ? sun[0] : 'no sunrise line');
   // Playback: one marker, and the plan clock agrees with the top bar.
   await page.getByRole('button', { name: 'Play on terrain' }).click();
-  await page.waitForFunction(() => Number(document.querySelector('#view .pl-play__time input').value) >= 3);
+  await page.waitForFunction(() => Number(document.querySelector('#view input.range').value) >= 3);
   await page.getByRole('button', { name: 'Pause' }).click();
   const pb = await page.evaluate(() => ({ items: document.querySelectorAll('#view .pl-play__list li[data-run]').length, list: document.querySelector('#view .pl-play__list').innerText, out: document.querySelector('#view .pl-play__out').textContent, top: document.getElementById('clock').textContent, markers: document.querySelectorAll('#view .pl-terrain .tv-mk--planned').length, fallback: Boolean(document.querySelector('#view .pl-terrain .tv--fallback')) }));
   check('single figures play as one planned position, said to be one figure, not three markers on one spot',
@@ -116,8 +134,10 @@ run('review: plan and shell', async (browser) => {
   await page.getByRole('button', { name: 'Stop and put the clock back' }).click();
 
   // Compare: a duplicate with only the turnaround changed.
+  await page.click('#view .pl-variantwell .foldbtn');
   await page.getByRole('button', { name: 'Duplicate' }).click();
   await setTime(page, 'Turnaround (local time)', '03:00');
+  await page.getByRole('button', { name: 'Compare two variants' }).click();
   await page.getByRole('button', { name: 'Compare side by side' }).click();
   await page.waitForSelector('#view table.pl-cmp');
   const cmp = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#view table.pl-cmp tbody tr')].map((tr) => [`${tr.dataset.metric}`, [...tr.children].map((c) => c.innerText.replace(/\s+/g, ' ').trim())])));
@@ -157,6 +177,7 @@ run('review: plan and shell', async (browser) => {
     /No UTC offset: clock times are UTC, not local/i.test(text) && /UTC\+00:00, which is UTC and not local time/.test(text));
   await page.click('[data-key="offset-convention"]');
   check('the convention button puts the offset back', await page.inputValue('#view .pl-offset') === '+05:45');
+  await openStart(page);
   await page.fill('#view .pl-offset', 'nonsense');
   await page.locator('#view .pl-offset').dispatchEvent('change');
   check('an offset that cannot be read is refused and the earlier one kept', await page.inputValue('#view .pl-offset') === '+05:45' && /UTC offset needs a form like/.test(await page.locator('#view .pl-status').innerText()));
@@ -170,20 +191,22 @@ run('review: plan and shell', async (browser) => {
   // ---------- Everest: oxygen with a leg of unknown length, whatever the start time ----------
   await selectRoute(page, 'everest', 'everest-south-col');
   await page.waitForSelector('#view .plan');
+  await part(page, 'team');
   await page.getByRole('button', { name: 'Uses supplemental oxygen' }).click();
   for (const [label, v] of [['Flow while climbing (L/min)', '2'], ['Flow while sleeping (L/min)', '0.5']]) { const f = page.getByLabel(label); await f.fill(v); await f.dispatchEvent('change'); }
   for (const start of ['00:00', '12:00']) {
     await setTime(page, 'Push start (local time)', start);
     await simulate(page);
-    const c = await page.locator('#view .pl-card').first().innerText();
+    const c = await card(page);
     check(`push start ${start}: oxygen at the end is an upper bound only, because a leg on oxygen has no duration`,
       /Oxygen remaining at the end\s+at most [\d,]+ L \(upper bound only\)/i.test(c) && /a leg on oxygen has no sourced duration/.test(c), c.slice(c.search(/Oxygen remaining/i), c.search(/Oxygen remaining/i) + 120).replace(/\n/g, ' / '));
   }
   // The supply runs out between two times that follow from the low and the high supply.
+  await part(page, 'team');
   await page.getByLabel('Oxygen used from').selectOption('c2');
   for (const [label, v] of [['Flow while sleeping (L/min)', '2']]) { const f = page.getByLabel(label); await f.fill(v); await f.dispatchEvent('change'); }
   await simulate(page);
-  const out = /Supply runs out\s+([^\n]+)/i.exec(await page.locator('#view .pl-card').first().innerText());
+  const out = /Supply runs out\s+([^\n]+)/i.exec(await card(page));
   check('"Supply runs out" is a range between two different times, or one time said to be one',
     out && (/^(\d\d:\d\d on \d+ \w+) to (\d\d:\d\d on \d+ \w+)$/.test(out[1].trim()) ? RegExp.$1 !== RegExp.$2 : /one time|in some runs only/.test(out[1])), out ? out[1] : 'no depletion line');
 
@@ -203,6 +226,7 @@ run('review: plan and shell', async (browser) => {
   await page.reload();
   await page.evaluate(() => window.__summit.ready);
   await mounted(page, 'plan');
+  await page.getByRole('button', { name: 'Compare two variants' }).click();
   await page.getByRole('button', { name: 'Compare side by side' }).click();
   await page.waitForSelector('#view table.pl-cmp');
   const rows = await page.evaluate(() => [...document.querySelectorAll('#view table.pl-cmp tbody tr')].map((tr) => [...tr.children].map((c) => c.innerText.replace(/\s+/g, ' ').trim()).join(' || ')));
@@ -217,9 +241,9 @@ run('review: plan and shell', async (browser) => {
   await page.reload();
   await page.evaluate(() => window.__summit.ready);
   await mounted(page, 'plan');
-  check('an empty stored itinerary shows "Add a first night"', await page.locator('#view table.pl-it tbody tr').count() === 0 && await page.locator('[data-key="first-night"]').isVisible());
+  check('an empty stored itinerary shows "Add a first night"', await page.locator('#view .pl-night').count() === 0 && await page.locator('[data-key="first-night"]').isVisible());
   await page.click('[data-key="first-night"]');
-  check('the button adds night 1 and then goes away', await page.locator('#view table.pl-it tbody tr').count() === 1 && await page.locator('[data-key="first-night"]').isHidden());
+  check('the button adds night 1 and then goes away', await page.locator('#view .pl-night').count() === 1 && await page.locator('[data-key="first-night"]').isHidden());
   await page.evaluate(() => localStorage.removeItem('summit8000.plans.v1'));
   const stray = await strayValues(page);
   check('no stray values written out', stray.length === 0, stray.slice(0, 3).join(' | '));

@@ -36,7 +36,7 @@ const VIEWS = [
   { id: 'weather', title: 'Weather', file: './views/weather.js', immersive: true },
   { id: 'view3d', title: '3D view', file: './views/view3d.js', immersive: true },
   // Whole-page views: no tab in a docked panel, which shows one cut of the Live screen.
-  { id: 'plan', title: 'Plan', file: './views/plan.js', page: true },
+  { id: 'plan', title: 'Plan', file: './views/plan.js', page: true, immersive: true },
   { id: 'history', title: 'History', file: './views/history.js', page: true, immersive: true },
   { id: 'replay', title: 'Replay', file: './views/replay.js', page: true, immersive: true },
   // No pill in the bar: reached from Sources, from the small link beside the clock and, on a phone, from More.
