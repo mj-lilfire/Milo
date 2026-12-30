@@ -12,6 +12,7 @@ import {
   createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear,
 } from './embed.js';
 import { initReader, initLayout, bindPopover, icon } from './glass.js';
+import { observeGlassRects } from './glassRects.js';
 import { createTerrainLoader } from './terrainLoader.js';
 import { teamView } from './views/live-logic.js';
 import { routeHazardCells } from './views/hazards-logic.js';
@@ -35,6 +36,7 @@ const VIEWS = [
   { id: 'view3d', title: '3D view', file: './views/view3d.js' },
   // Whole-page views: no tab in a docked panel, which shows one cut of the Live screen.
   { id: 'plan', title: 'Plan', file: './views/plan.js', page: true },
+  { id: 'history', title: 'History', file: './views/history.js', page: true, immersive: true },
   { id: 'replay', title: 'Replay', file: './views/replay.js', page: true },
   // The opening view: the globe. It is reached from the brand, the peak list and "More", not by a
   // tab of its own, needs no route, and is not part of a 3D host's layouts.
@@ -53,7 +55,7 @@ const panelPart = embed.mode === 'panel' ? PANEL_PARTS[embed.panel].part : null;
 const START = embed.embedded ? LIVE : VIEWS.find((v) => v.start);
 
 initLayout(embed.mode);
-initReader(embed.mode);
+const reader = initReader(embed.mode);
 
 const $ = (id) => document.getElementById(id);
 const viewEl = $('view');
@@ -242,9 +244,9 @@ function fillSelectors() {
 let menus = [];
 function closeMenus() { for (const m of menus) m.close(); }
 
-// The tab bar. On a phone it holds four views and "More", which opens the other two and the
-// panel style; at every other width all six are in the bar and "More" is not shown.
-const PHONE_MORE = ['peaks', 'view3d', 'plan'];
+// The tab bar. On a phone it holds four views and "More", which opens the others and the
+// panel style; at every other width all of them are in the bar and "More" is not shown.
+const PHONE_MORE = ['peaks', 'view3d', 'plan', 'history'];
 function buildTabs() {
   const link = (v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: 'topbar__tab glass-tab' }, icon(v.id), el('span', {}, v.title));
   const shown = VIEWS.filter((v) => !(v.page && embed.mode === 'panel') && !v.start);
@@ -272,14 +274,15 @@ function updateStatus() {
   const clock = $('clock');
   // The Replay view shows a published case, not the scenario: the sample chip and the scenario
   // clock would read as statements about the case, so they give way to a plain label there.
-  const onCase = viewEl.dataset.view === 'replay';
+  // The History view shows what published sources record, for which the same holds.
+  const onHistory = viewEl.dataset.view === 'history', onCase = viewEl.dataset.view === 'replay' || onHistory;
   $('sample-chip').hidden = !st.sampleData || onCase;
   clock.classList.toggle('topbar__clock--note', onCase);
   const label = $('clock-label');
   label.textContent = '';
   if (onCase) {
-    clock.textContent = 'Published case \u00b7 not live data';
-    clock.title = 'The Replay view shows a reconstruction from published accounts. The scenario clock and the sample data of the other views do not apply to it.';
+    clock.textContent = `Published ${onHistory ? 'history' : 'case'} \u00b7 not live data`;
+    clock.title = onHistory ? 'The History view lists what published sources record. The scenario clock and the sample data of the other views do not apply to it.' : 'The Replay view shows a reconstruction from published accounts. The scenario clock and the sample data of the other views do not apply to it.';
     return;
   }
   if (!st.now || !st.route) { clock.textContent = ''; return; }
@@ -403,7 +406,7 @@ function startBridge() {
     store, transport,
     role: embed.mode === 'panel' ? 'panel' : 'ui',
     sourceId: sourceIdFor(embed),
-    capabilities: ['route', 'markers', 'hazardCells', ...(embed.mode === 'overlay' ? ['viewportRect'] : [])],
+    capabilities: ['route', 'markers', 'hazardCells', ...(embed.mode === 'overlay' ? ['viewportRect', 'glassRects'] : [])],
     toShared,
     applyShared: createApplyShared({ dataset, selectRoute: (id, opts) => { selectRoute(id, opts).catch(reportFatal); } }),
   });
@@ -435,6 +438,11 @@ function startBridge() {
   bridge.on('problem', (p) => console.warn(`Bridge: ${p.code}: ${p.message}`));
   bridge.on('error', (p) => console.warn(`Bridge: a peer reported ${p.code}: ${p.message}`));
   for (const type of ['hello', 'ready', 'ping', 'pong']) bridge.on(type, refreshDriver);
+  if (embed.mode === 'overlay') {
+    // The host blurs its own picture under the shells once it knows where they are.
+    const hostBlur = () => reader.setHostBlur(bridge.peers().some((p) => p.role === 'viewer' && p.capabilities.includes('glassBlur')));
+    for (const type of ['hello', 'viewer']) bridge.on(type, hostBlur);
+  }
 
   store.subscribe((st, prev) => {
     deriveShared(st, prev);
@@ -452,6 +460,7 @@ function startBridge() {
     refreshDriver();
   }
   watchHole();
+  if (embed.mode === 'overlay') observeGlassRects((rects) => bridge.send('glassRects', rects), { hole: () => holeEl });
   updateHostStatus();
 }
 

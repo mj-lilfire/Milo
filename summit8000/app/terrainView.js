@@ -42,6 +42,7 @@ uniform sampler2D uNormalMap;
 uniform sampler2D uShadow;
 uniform sampler2D uHazard;
 uniform float uHazardOn;
+uniform float uPx; // device pixels per CSS pixel
 uniform vec2 uNormalTexel; // (size - 1) / size and 0.5 / size: grid nodes sit on texel centres
 uniform vec3 uSunDir;
 uniform vec3 uSunCol;
@@ -61,6 +62,22 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) {
   return 0.5 * noise(p) + 0.25 * noise(p * 2.03 + 7.1) + 0.125 * noise(p * 4.01 + 3.7) + 0.0625 * noise(p * 8.1 + 1.3);
+}
+
+// Hazard cells: colour, and in alpha how serious the type of ground is (0 = no cell). The outline
+// has the limits the Unreal viewer uses: solid from 0.8, dashed from 0.5, dotted below.
+const float HAZARD_CELLS = ${HAZARD_SIZE}.0;
+float hazardBand(float level) { return level <= 0.0 ? -1.0 : level > 0.798 ? 2.0 : level > 0.498 ? 1.0 : 0.0; }
+// One side of a cell. px: distance to it; along: position along it in cells; perPx: cells per pixel along it.
+float hazardEdge(vec2 next, float band, float px, float along, float perPx) {
+  if (hazardBand(texture2D(uHazard, (next + 0.5) / HAZARD_CELLS).a) == band) return 0.0;
+  float on = 1.0;
+  if (band < 1.5) {
+    // The step doubles or halves with distance, so marks keep their size and do not swim.
+    float period = exp2(floor(log2((band > 0.5 ? 13.0 : 5.5) * perPx) + 0.5));
+    on = step(fract(along / period), band > 0.5 ? 0.62 : 0.5);
+  }
+  return on * (1.0 - smoothstep(1.3, 2.3, px));
 }
 
 void main() {
@@ -91,9 +108,17 @@ void main() {
 
   if (uHazardOn > 0.5) {
     vec4 hz = texture2D(uHazard, vUv);
-    // diagonal hatch so the overlay does not rely on colour alone
-    float stripe = step(0.5, fract((vPos.x + vPos.z) * 22.0));
-    col = mix(col, hz.rgb * hz.rgb, hz.a * mix(0.45, 0.82, stripe));
+    vec2 q = vUv * HAZARD_CELLS, cell = floor(q), f = q - cell;
+    vec2 perPx = max(vec2(length(vec2(dFdx(q.x), dFdy(q.x))), length(vec2(dFdx(q.y), dFdy(q.y)))) * uPx, vec2(1e-5));
+    if (hz.a > 0.0) {
+      // A flat fill, and an outline so that the class does not rest on colour alone.
+      float band = hazardBand(hz.a), line = 0.0;
+      line = max(line, hazardEdge(cell - vec2(1.0, 0.0), band, f.x / perPx.x, q.y, perPx.y));
+      line = max(line, hazardEdge(cell + vec2(1.0, 0.0), band, (1.0 - f.x) / perPx.x, q.y, perPx.y));
+      line = max(line, hazardEdge(cell - vec2(0.0, 1.0), band, f.y / perPx.y, q.x, perPx.x));
+      line = max(line, hazardEdge(cell + vec2(0.0, 1.0), band, (1.0 - f.y) / perPx.y, q.x, perPx.x));
+      col = mix(col, hz.rgb * hz.rgb, max(0.34, line));
+    }
   }
 
   float d = distance(vPos, uCam);
@@ -285,11 +310,11 @@ function hazardColour(cell) {
   return parseColour(COLOURS.alert);
 }
 
-function hazardAlpha(cell) {
-  if (Number.isFinite(cell.opacity)) return Math.min(1, Math.max(0, cell.opacity));
-  const v = cell.value ?? cell.severity ?? cell.level;
+// How serious the type of ground is, 0 to 1; it decides the outline.
+function hazardLevel(cell) {
+  const v = cell.level ?? cell.value ?? cell.severity;
   if (!Number.isFinite(v)) return 0.8;
-  return Math.min(1, Math.max(0.25, v > 1 ? v / 3 : v)); // 1..3 ordinal or 0..1 share
+  return Math.min(1, Math.max(0, v > 1 ? v / 3 : v)); // 1..3 ordinal or 0..1 share
 }
 
 function makeLine(points, { color, width, opacity, depthTest, order, bias = 0.004 }) {
@@ -500,7 +525,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     terrainMat = new THREE.ShaderMaterial({
       vertexShader: TERRAIN_VERT, fragmentShader: TERRAIN_FRAG,
       uniforms: {
-        uNormalMap: { value: normalTex }, uShadow: { value: shadowTex }, uHazard: { value: hazardTex }, uHazardOn: { value: 0 },
+        uNormalMap: { value: normalTex }, uShadow: { value: shadowTex }, uHazard: { value: hazardTex }, uHazardOn: { value: 0 }, uPx: { value: pixelRatio },
         uNormalTexel: { value: new THREE.Vector2((normalSize - 1) / normalSize, 0.5 / normalSize) }, // tiles are square, of any size
         uSunDir: { value: sunDir }, uSunCol: { value: new THREE.Color() }, uSkyCol: { value: new THREE.Color() },
         uFogCol: { value: new THREE.Color() }, uFogDensity: { value: 0.016 }, uCam: { value: camera.position },
@@ -945,7 +970,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       const j0 = Math.max(0, Math.floor((y - half - terrain.y0Km) / hKm * HAZARD_SIZE));
       const j1 = Math.min(HAZARD_SIZE - 1, Math.ceil((y + half - terrain.y0Km) / hKm * HAZARD_SIZE) - 1);
       const [r, g, b] = hazardColour(cell);
-      const a = Math.round(hazardAlpha(cell) * 255);
+      const a = Math.max(1, Math.round(hazardLevel(cell) * 255));
       for (let j = j0; j <= Math.max(j0, j1); j++) {
         for (let i = i0; i <= Math.max(i0, i1); i++) {
           const k = (j * HAZARD_SIZE + i) * 4;

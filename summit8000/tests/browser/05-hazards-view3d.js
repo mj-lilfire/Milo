@@ -26,8 +26,8 @@ run('hazards and 3D view', async (browser) => {
   check('each class that is on gives its cell count in text', Object.values(c0).filter((c) => c.pressed === 'true').every((c) => /\d of [\d,]+ sampled cells/.test(c.text)));
   const side = await words(page, '#view .hz-side');
   const seenNow = await page.locator('#view .hz-side').innerText();
-  check('without opening anything the panel says geometry only, not a forecast, what it cannot see, and that no dated conditions are loaded',
-    /Geometry only, not an avalanche forecast/.test(seenNow) && /Cannot see crevasses, seracs, snowpack, cornices/.test(seenNow) && /Terrain/.test(seenNow) && /does not change daily/.test(seenNow) && /Conditions/.test(seenNow) && /No dated conditions are loaded\./.test(seenNow), seenNow.replace(/\s+/g, ' ').slice(0, 200));
+  check('without opening anything the panel says slope shape only, not a forecast, how the outlines read, what it cannot see, and that no dated conditions are loaded',
+    /Hazard areas from slope shape only\. Not an avalanche forecast\. Colour: type of ground\. Outline: how serious, not how likely\./.test(seenNow) && /Outline:\s*solid most serious,\s*dashed middle,\s*dotted least\./.test(seenNow) && /Cannot see crevasses, seracs, snowpack, cornices/.test(seenNow) && /Terrain/.test(seenNow) && /does not change daily/.test(seenNow) && /Conditions/.test(seenNow) && /No dated conditions are loaded\./.test(seenNow), seenNow.replace(/\s+/g, ' ').slice(0, 200));
   check('the overlay is described as geometry-only, not an avalanche forecast', /Geometry-only/i.test(side) && /not an avalanche forecast/i.test(side) && /Cannot see/i.test(side));
 
   const base = await canvasPixels(page);

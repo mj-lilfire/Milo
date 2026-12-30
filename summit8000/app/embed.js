@@ -10,7 +10,8 @@ import { routePlacement, OSM_CREDIT } from '../core/routes.js';
 import { BASIS as HAZARD_BASIS, basisFor } from '../core/hazard.js';
 import { solarPosition } from './solar.js';
 import { openingCamera, standingCamera } from './camera.js';
-import { LIMITS, PANELS } from './bridge.js';
+import { HAZARD_CLASSES, LIMITS, PANELS } from './bridge.js';
+import { classLevel } from './views/hazards-logic.js';
 
 const DEG = Math.PI / 180;
 const isNum = Number.isFinite;
@@ -181,9 +182,6 @@ export function markersScene(team, { now, selectedMemberId = null } = {}) {
   return { time: typeof now === 'string' ? now : new Date(now).toISOString(), markers, ...(notShown.length ? { notShown } : {}) };
 }
 
-// Level sent for each overlay class: the host draws one scale, so the classes are ranked.
-const HAZARD_LEVEL = { avalanche: 1, runout: 0.6, lee: 0.4 };
-
 /**
  * `hazardCells` message from overlay cells (hazards-logic overlayCells). More cells than one
  * message may carry are thinned evenly and the basis text says so.
@@ -196,8 +194,9 @@ export function hazardScene(cells, { cellKm, terrain = null } = {}) {
     const c = list[i];
     const elev = terrain ? terrain.elevationAt(c.x, c.y) : NaN;
     if (!isNum(c.x) || !isNum(c.y) || !isNum(elev)) continue;
-    const level = c.kind === 'fall' ? Math.min(1, Math.max(0, (c.opacity - 0.3) / 0.6)) : (HAZARD_LEVEL[c.kind] ?? 0.5);
-    out.push([c.x, c.y, elev, level]);
+    // The level decides the outline at the host; the class, the fifth entry, decides the colour.
+    const level = isNum(c.level) ? Math.min(1, Math.max(0, c.level)) : classLevel(c.kind);
+    out.push(HAZARD_CLASSES.includes(c.kind) ? [c.x, c.y, elev, level, c.kind] : [c.x, c.y, elev, level]);
   }
   return {
     kind: 'terrain-geometry', cellSizeKm: isNum(cellKm) && cellKm > 0 ? cellKm : 0.0625,

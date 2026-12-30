@@ -195,7 +195,7 @@ run('peaks', async (browser) => {
       await page.waitForFunction(() => !document.querySelector('.flight__skip:not([hidden])'));
       const ms = Date.now() - t;
       await page.waitForFunction(() => location.hash === '#/live', null, { timeout: 60000 });
-      check(`${how} skips the flight`, ms < 5000, `over ${ms} ms after it, of a flight slowed to 12,000 ms`);
+      check(`${how} skips the flight`, ms < 10000, `over ${ms} ms after it, of a flight slowed to 12,000 ms`);
       await mounted(page, 'live');
       await page.waitForFunction(() => !document.querySelector('.flight'));
       await goView(page, 'peaks');

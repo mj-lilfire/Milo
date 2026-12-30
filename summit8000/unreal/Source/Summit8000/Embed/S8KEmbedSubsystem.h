@@ -41,12 +41,38 @@ struct FS8KMapPoint
 	bool bDerived = false;
 };
 
+/** The web tool's hazard classes and their colours: app/views/hazards-logic.js OVERLAY_CLASSES. Keep in step. */
+namespace S8KEmbedHazards
+{
+	struct FClass
+	{
+		const TCHAR* Id;
+		uint8 R, G, B;
+	};
+	static const FClass Classes[] = {
+		{ TEXT("avalanche"), 255, 122, 92 },
+		{ TEXT("runout"), 255, 209, 102 },
+		{ TEXT("fall"), 255, 156, 240 },
+		{ TEXT("lee"), 185, 168, 255 } };
+	static const int32 ClassCount = 4;
+}
+
 /** One square of the web tool's hazard grid, laid on this level's ground. */
 struct FS8KHazardCell
 {
 	FVector2D Km = FVector2D::ZeroVector;
 	/** 0 to 1: how serious the class is, not how likely. */
 	float Level = 0.0f;
+	/** Place in S8KEmbedHazards::Classes, or -1 when the page does not say. */
+	int32 Class = -1;
+	/** 2 most serious (level 0.8 and up), 1 middle (from 0.5), 0 least. */
+	int32 Band = 0;
+	/** Place in the grid, and which sides (south, east, north, west: 1, 2, 4, 8) border another band. */
+	int32 GridX = 0;
+	int32 GridY = 0;
+	int32 Edges = 0;
+	/** Corners south-west, south-east, north-east, north-west, with the steps of the grid smoothed. */
+	FVector2D CornerKm[4];
 	FVector Corner[4];
 	bool bOnGround = false;
 	bool bInSight = false;
@@ -83,7 +109,11 @@ public:
 	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
 	const TArray<FS8KHazardCell>& GetHazards() const { return Hazards; }
-	double GetHazardCellKm() const { return HazardCellKm; }
+	bool HasHazardClasses() const { return bHazardClasses; }
+	/** The overlay layout has long lines and little room, so its notes are a size smaller. */
+	bool IsOverlay() const { return bOverlay; }
+	/** How many of the last notes open the details when clicked. */
+	int32 GetClickableNotes() const { return Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")) ? (bOverlay ? 2 : 3) : 1; }
 	bool IsLayerOn(const TCHAR* Layer) const;
 	/** Three lines in normal use; the last is the short credit. Clicking it adds the full credits above. */
 	TArray<FString> GetCaptions() const;
@@ -155,7 +185,15 @@ private:
 	TArray<FS8KHazardCell> Hazards;
 	double HazardCellKm = 0.03;
 	FString HazardBasis;
+	/** Every cell says which class it is, so colour can mean type of ground. */
+	bool bHazardClasses = false;
 	int32 HazardsLaid = 0;
+	/** Cells the last message held, and how many of them could not be read or have no ground here. */
+	int32 HazardsSent = 0;
+	int32 HazardsLost = 0;
+	/** When the last hazard message came, and since when one has been wanted. 0 when neither. */
+	double HazardMessageAt = 0.0;
+	double HazardsWantedAt = 0.0;
 	int32 HazardSightCursor = 0;
 	TArray<TWeakObjectPtr<ALandscapeProxy>> Landscapes;
 	/** Meshes a terrain trace passes through. */
@@ -174,11 +212,15 @@ private:
 	{
 		FVector Eye = FVector::ZeroVector;
 		FRotator Look = FRotator::ZeroRotator;
+		double Fov = 90.0;
 	};
 	TMap<FString, FViewpoint> Viewpoints;
 	/** True from choosing a peak until its starting view is settled: the page's own overview is then set aside. */
 	bool bOpening = true;
 	double OpeningUntil = 0.0;
+	/** The narrow lens of the starting view, and where it was taken from. 90 when it is not in use. */
+	double LensFov = 90.0;
+	FVector LensEye = FVector::ZeroVector;
 	bool bPressed = false;
 	FVector2D PressAt = FVector2D::ZeroVector;
 	double PressTime = 0.0;
@@ -280,8 +322,13 @@ private:
 	void ApplyCamera();
 	FCollisionQueryParams TerrainQuery() const;
 	bool GoToViewpoint();
+	void UpdateLens();
+	void SmoothHazardEdges();
 	void ReadHazards(const TSharedPtr<FJsonObject>& Payload);
 	void UpdateHazards();
+	bool AreHazardsWanted() const;
+	/** What to say when hazard areas are switched on and not all of them can be seen; empty when all is well. */
+	FString GetHazardProblem() const;
 	bool LandscapeHeight(double X, double Y, double& OutZ) const;
 	bool FindGround(double X, double Y, double& OutZ) const;
 	void DrapeAll();

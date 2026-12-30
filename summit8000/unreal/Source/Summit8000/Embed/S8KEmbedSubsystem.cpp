@@ -6,6 +6,7 @@
 #include "SS8KMapOverlay.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/StaticMesh.h"
@@ -469,6 +470,8 @@ void US8KEmbedSubsystem::LoadPeaks()
 				FViewpoint Viewpoint;
 				Viewpoint.Eye = FVector(X, Y, Z);
 				Viewpoint.Look = FRotator(Pitch, Yaw, 0.0);
+				S8KEmbedPrivate::ReadNumber(View, TEXT("fov"), Viewpoint.Fov);
+				Viewpoint.Fov = FMath::Clamp(Viewpoint.Fov, 15.0, 90.0);
 				Viewpoints.Add(Peak.Id, Viewpoint);
 			}
 		}
@@ -645,6 +648,7 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 	}
 	bOpening = bOpening && Now < OpeningUntil;
 	UpdateCloud(DeltaSeconds);
+	UpdateLens();
 	UpdateHazards();
 	UpdateSight();
 	UpdatePick(Now);
@@ -731,6 +735,8 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 		}
 	}
 	HazardsLaid = 0;
+	HazardsLost = HazardsSent - Hazards.Num();
+	HazardsWantedAt = 0.0;
 	SettleTicks = 5;
 	bPoseSent = false;
 }
@@ -879,6 +885,9 @@ void US8KEmbedSubsystem::ClearScene()
 	bSampleMarkers = false;
 	Hazards.Reset();
 	HazardsLaid = 0;
+	HazardsSent = 0;
+	HazardsLost = 0;
+	HazardsWantedAt = 0.0;   // a new peak: the web tool gets its time again
 }
 
 void US8KEmbedSubsystem::AddLine(const TArray<TSharedPtr<FJsonValue>>& Points, bool bSchematic)
@@ -1099,6 +1108,16 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	TArray<FString> Out;
 	if (bCreditsOpen)
 	{
+		if (Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")))
+		{
+			S8KEmbedPrivate::AddWrapped(Out, FString(TEXT("Hazard areas, worked out from: ")) + (HazardBasis.IsEmpty() ? FString(TEXT("not stated by the web tool")) : HazardBasis) + TEXT("."));
+			Out.Add(TEXT("Outline: solid most serious, dashed middle, dotted least."));
+			if (bHazardClasses)
+			{
+				Out.Add(TEXT("Orange-red: avalanche slope band. Yellow: runout exposure. Pink: fall consequence. Violet: lee loading."));
+			}
+			Out.Add(FString::Printf(TEXT("Hazard cells are %d m across; the web tool works them out near the route only."), FMath::RoundToInt32(HazardCellKm * 1000.0)));
+		}
 		for (const FString& Line : Credits)
 		{
 			S8KEmbedPrivate::AddWrapped(Out, Line);
@@ -1112,7 +1131,13 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 			Out.Add(FString(TEXT("Route and camps: ")) + RouteAttribution);
 		}
 	}
-	Out.Add(TEXT("Illustrative cloud, not a forecast. Routes and camps approximate, not for navigation."));
+	// Without the page's glassRects the overlay's clear area is short, so notes share a line there.
+	const bool bShort = bOverlay && !bPanesKnown;
+	const FString Caution = TEXT("Illustrative cloud, not a forecast. Routes and camps approximate, not for navigation.");
+	if (Items.Num() == 0)
+	{
+		Out.Add(Caution);
+	}
 	if (Items.Num() > 0)
 	{
 		FString Line = Items[0];
@@ -1121,13 +1146,40 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 			Line += TEXT("  |  ");
 			Line += *Items[i];
 		}
-		Out.Add(Line);
+		// What applies now goes first: sample data must be seen.
+		if (bShort)
+		{
+			Out.Add(Line + TEXT("  |  ") + Caution);
+		}
+		else
+		{
+			Out.Add(Line);
+			Out.Add(Caution);
+		}
 	}
 	if (Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")))
 	{
-		// Wherever the cells are shown, so is what they are worked out from. Never dropped.
-		S8KEmbedPrivate::AddWrapped(Out, FString(TEXT("Hazard areas: ")) + (HazardBasis.IsEmpty() ? FString(TEXT("basis not stated, not a forecast")) : HazardBasis)
-			+ TEXT(". Redder marks a more serious type of ground. It does not mean a slide is more likely. Crossed lines: most serious. Stripes: middle. Plain: least."));
+		// Never dropped while the cells are shown. The full basis is one click away.
+		const FString HazardNote = TEXT("Hazard areas from slope shape only. Not an avalanche forecast.");
+		// The line that stops the areas being misread stays in sight; what each outline and colour is
+		// called is one click away.
+		const FString HazardKey = bHazardClasses
+			? FString(TEXT("Colour: type of ground. Outline: how serious, not how likely."))
+			: FString(TEXT("Redder and solid outline: more serious ground, not more likely."));
+		if (bOverlay)
+		{
+			Out.Add(HazardNote + TEXT(" ") + HazardKey);
+		}
+		else
+		{
+			Out.Add(HazardNote);
+			Out.Add(HazardKey);
+		}
+	}
+	const FString HazardProblem = GetHazardProblem();
+	if (!HazardProblem.IsEmpty())
+	{
+		Out.Add(HazardProblem);
 	}
 	FString Credit = CreditLine;
 	if (const FString* Date = SnowDates.Find(CurrentLevel))
@@ -1412,7 +1464,7 @@ void US8KEmbedSubsystem::DrapeAll()
 			Point.World = S8KEmbedMath::KmToWorld(Point.Km.X + OffsetKm.X, Point.Km.Y + OffsetKm.Y, 0.0);
 			double Z = 0.0;
 			Point.bOnGround = FindGround(Point.World.X, Point.World.Y, Z);
-			Point.World.Z = Z + 300.0;   // 3 m clear of the ground
+			Point.World.Z = Z + 800.0;   // 8 m clear of the ground, so that small dips do not swallow the line
 			Missing += Point.bOnGround ? 0 : 1;
 		}
 	}
@@ -1434,13 +1486,19 @@ void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
 	double CellKm = 0.0;
 	Hazards.Reset();
 	HazardsLaid = 0;
+	HazardsSent = 1;   // until it has been read this counts as something sent and lost
+	HazardsLost = 1;
+	HazardMessageAt = FPlatformTime::Seconds();
 	HazardBasis = ReadText(Payload, TEXT("basis"));
 	if (!ReadNumber(Payload, TEXT("cellSizeKm"), CellKm) || CellKm <= 0.0 || CellKm > 1.0 || !Payload->HasTypedField<EJson::Array>(TEXT("cells")))
 	{
 		return;
 	}
 	HazardCellKm = CellKm;
+	bHazardClasses = true;   // until a cell without one is found
 	const TArray<TSharedPtr<FJsonValue>>& Cells = Payload->GetArrayField(TEXT("cells"));
+	HazardsSent = Cells.Num();
+	HazardsLost = HazardsSent;
 	if (Cells.Num() > 30000)
 	{
 		UE_LOG(LogS8KEmbed, Warning, TEXT("%d hazard cells ignored; the limit is 30000"), Cells.Num());
@@ -1454,40 +1512,188 @@ void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
 			continue;
 		}
 		const TArray<TSharedPtr<FJsonValue>>& N = Entry->AsArray();
-		if (N.Num() == 4 && N[0]->Type == EJson::Number && N[1]->Type == EJson::Number && N[3]->Type == EJson::Number)
+		if (N.Num() >= 4 && N[0]->Type == EJson::Number && N[1]->Type == EJson::Number && N[3]->Type == EJson::Number)
 		{
 			FS8KHazardCell Cell;
 			Cell.Km = FVector2D(N[0]->AsNumber(), N[1]->AsNumber());
 			Cell.Level = (float)FMath::Clamp(N[3]->AsNumber(), 0.0, 1.0);
+			Cell.Band = Cell.Level >= 0.8f ? 2 : (Cell.Level >= 0.5f ? 1 : 0);
+			Cell.GridX = FMath::FloorToInt32(Cell.Km.X / CellKm + 0.25);
+			Cell.GridY = FMath::FloorToInt32(Cell.Km.Y / CellKm + 0.25);
+			// The class, when the page sends it, is the fifth entry of the cell.
+			if (N.Num() > 4 && N[4]->Type == EJson::String)
+			{
+				for (int32 c = 0; c < S8KEmbedHazards::ClassCount; ++c)
+				{
+					if (N[4]->AsString() == S8KEmbedHazards::Classes[c].Id)
+					{
+						Cell.Class = c;
+					}
+				}
+			}
+			bHazardClasses = bHazardClasses && Cell.Class >= 0;
 			Hazards.Add(Cell);
 		}
 	}
+	bHazardClasses = bHazardClasses && Hazards.Num() > 0;
+	HazardsLost = HazardsSent - Hazards.Num();
+	// Which sides of each cell are the edge of an area: ground of one class and one band.
+	auto KeyOf = [](int32 X, int32 Y) -> int64 { return (int64)X * 1000000 + Y; };
+	TMap<int64, int32> Bands;
+	for (const FS8KHazardCell& Cell : Hazards)
+	{
+		Bands.Add(KeyOf(Cell.GridX, Cell.GridY), Cell.Class * 10 + Cell.Band);
+	}
+	for (FS8KHazardCell& Cell : Hazards)
+	{
+		const int32 StepX[4] = { 0, 1, 0, -1 };
+		const int32 StepY[4] = { -1, 0, 1, 0 };
+		for (int32 Side = 0; Side < 4; ++Side)
+		{
+			const int32* Next = Bands.Find(KeyOf(Cell.GridX + StepX[Side], Cell.GridY + StepY[Side]));
+			Cell.Edges |= (!Next || *Next != Cell.Class * 10 + Cell.Band) ? (1 << Side) : 0;
+		}
+	}
+	SmoothHazardEdges();
 	UE_LOG(LogS8KEmbed, Display, TEXT("%d hazard cells of %.0f m"), Hazards.Num(), CellKm * 1000.0);
+}
+
+void US8KEmbedSubsystem::SmoothHazardEdges()
+{
+	// Every grid corner that lies on the edge of an area is drawn towards its two neighbours along
+	// that edge, three times over. That turns steps into slopes. Corners are shared between cells,
+	// so no gaps open. No corner may move more than a quarter of a cell: without that limit a
+	// single cell standing alone would shrink to a dot, and small areas matter as much as large.
+	struct FCorner
+	{
+		FVector2D Start = FVector2D::ZeroVector;
+		FVector2D Km = FVector2D::ZeroVector;
+		TArray<int64> Along;
+	};
+	TMap<int64, FCorner> Corners;
+	const int32 AddX[4] = { 0, 1, 1, 0 };
+	const int32 AddY[4] = { 0, 0, 1, 1 };
+	auto KeyOf = [&](const FS8KHazardCell& Cell, int32 c) -> int64
+	{
+		return (int64)(Cell.GridX + AddX[c]) * 1000000 + (Cell.GridY + AddY[c]);
+	};
+	const double Half = HazardCellKm * 0.5;
+	for (const FS8KHazardCell& Cell : Hazards)
+	{
+		for (int32 c = 0; c < 4; ++c)
+		{
+			FCorner& Corner = Corners.FindOrAdd(KeyOf(Cell, c));
+			Corner.Start = Cell.Km + FVector2D(AddX[c] ? Half : -Half, AddY[c] ? Half : -Half);
+			Corner.Km = Corner.Start;
+		}
+	}
+	for (const FS8KHazardCell& Cell : Hazards)
+	{
+		for (int32 Side = 0; Side < 4; ++Side)
+		{
+			if (Cell.Edges & (1 << Side))
+			{
+				const int64 A = KeyOf(Cell, Side);
+				const int64 B = KeyOf(Cell, (Side + 1) % 4);
+				Corners.FindOrAdd(A).Along.AddUnique(B);
+				Corners.FindOrAdd(B).Along.AddUnique(A);
+			}
+		}
+	}
+	for (int32 Pass = 0; Pass < 3; ++Pass)
+	{
+		TMap<int64, FVector2D> Moved;
+		for (const TPair<int64, FCorner>& Pair : Corners)
+		{
+			// Where more than two edges meet the corner stays, so that areas keep touching there.
+			if (Pair.Value.Along.Num() == 2)
+			{
+				const FVector2D Middle = (Corners.FindChecked(Pair.Value.Along[0]).Km + Corners.FindChecked(Pair.Value.Along[1]).Km) * 0.5;
+				const FVector2D Shift = (Pair.Value.Km + Middle) * 0.5 - Pair.Value.Start;
+				const double Far = FVector2D::Distance(Shift, FVector2D::ZeroVector);
+				const double Most = HazardCellKm * 0.25;
+				Moved.Add(Pair.Key, Pair.Value.Start + (Far > Most ? Shift * (Most / Far) : Shift));
+			}
+		}
+		for (const TPair<int64, FVector2D>& Pair : Moved)
+		{
+			Corners.FindChecked(Pair.Key).Km = Pair.Value;
+		}
+	}
+	for (FS8KHazardCell& Cell : Hazards)
+	{
+		for (int32 c = 0; c < 4; ++c)
+		{
+			Cell.CornerKm[c] = Corners.FindChecked(KeyOf(Cell, c)).Km;
+		}
+	}
+}
+
+bool US8KEmbedSubsystem::AreHazardsWanted() const
+{
+	const TSharedPtr<FJsonValue> Value = Protocol.GetState(TEXT("layers"));
+	return Value.IsValid() && Value->Type == EJson::Object && S8KEmbedPrivate::IsTrue(Value->AsObject(), TEXT("hazards"));
+}
+
+FString US8KEmbedSubsystem::GetHazardProblem() const
+{
+	// Ground without colour must never be taken for ground without hazard. So whenever the layer is
+	// on and there is nothing, or not everything, to see, the screen says so.
+	if (!AreHazardsWanted())
+	{
+		return FString();
+	}
+	if (Hazards.Num() == 0)
+	{
+		// The web tool needs a few seconds to work them out after the layer is switched on.
+		const bool bAnswered = HazardMessageAt > HazardsWantedAt && HazardsSent > 0;
+		const bool bEarly = HazardsWantedAt == 0.0 || FPlatformTime::Seconds() - HazardsWantedAt < 20.0;
+		return !bAnswered && bEarly
+			? FString(TEXT("Hazard areas are not shown yet: waiting for the web tool."))
+			: FString(TEXT("Hazard areas could not be shown. This does not mean there is no hazard."));
+	}
+	if (HazardsLaid < Hazards.Num())
+	{
+		return TEXT("Hazard areas are still being drawn.");
+	}
+	if (HazardsLost >= HazardsSent)
+	{
+		return TEXT("Hazard areas could not be shown. This does not mean there is no hazard.");
+	}
+	return HazardsLost > 0
+		? FString::Printf(TEXT("%d of %d hazard cells could not be shown. This does not mean there is no hazard there."), HazardsLost, HazardsSent)
+		: FString();
 }
 
 void US8KEmbedSubsystem::UpdateHazards()
 {
 	APlayerController* Player = GetPlayer();
 	UWorld* World = LastWorld.Get();
+	if (!AreHazardsWanted())
+	{
+		HazardsWantedAt = 0.0;
+	}
+	else if (HazardsWantedAt == 0.0)
+	{
+		HazardsWantedAt = FPlatformTime::Seconds();
+	}
 	if (Hazards.Num() == 0 || !Player || !World)
 	{
 		return;
 	}
 	// Lay them on the ground a share at a time, so that a large set does not stop the picture.
-	const double Half = HazardCellKm * 0.5;
 	for (int32 Done = 0; Done < 300 && HazardsLaid < Hazards.Num(); ++Done, ++HazardsLaid)
 	{
 		FS8KHazardCell& Cell = Hazards[HazardsLaid];
 		Cell.bOnGround = true;
 		for (int32 c = 0; c < 4; ++c)
 		{
-			const double DX = (c == 1 || c == 2) ? Half : -Half;
-			const double DY = c >= 2 ? Half : -Half;
-			Cell.Corner[c] = S8KEmbedMath::KmToWorld(Cell.Km.X + OffsetKm.X + DX, Cell.Km.Y + OffsetKm.Y + DY, 0.0);
+			Cell.Corner[c] = S8KEmbedMath::KmToWorld(Cell.CornerKm[c].X + OffsetKm.X, Cell.CornerKm[c].Y + OffsetKm.Y, 0.0);
 			double Z = 0.0;
 			Cell.bOnGround = LandscapeHeight(Cell.Corner[c].X, Cell.Corner[c].Y, Z) && Cell.bOnGround;
 			Cell.Corner[c].Z = Z + 300.0;
 		}
+		HazardsLost += Cell.bOnGround ? 0 : 1;
 	}
 
 	FVector Eye;
@@ -1542,7 +1748,7 @@ void US8KEmbedSubsystem::UpdateSight()
 			// Stop short of the point, so that the slope it stands on does not count as in the way.
 			const FVector ToEye = (Eye - Point->World).GetSafeNormal();
 			FHitResult Hit;
-			Point->bInSight = !World->LineTraceSingleByChannel(Hit, Eye, Point->World + ToEye * 3000.0, ECC_Visibility, Query);
+			Point->bInSight = !World->LineTraceSingleByChannel(Hit, Eye, Point->World + ToEye * 3000.0 + FVector(0.0, 0.0, 1000.0), ECC_Visibility, Query);
 		}
 	}
 }
@@ -1687,8 +1893,31 @@ bool US8KEmbedSubsystem::GoToViewpoint()
 	}
 	Pawn->SetActorLocation(View->Eye, false, nullptr, ETeleportType::TeleportPhysics);
 	Player->SetControlRotation(View->Look);
+	LensFov = View->Fov;
+	LensEye = View->Eye;
+	UpdateLens();
 	bPoseSent = false;   // this view is ours, so the panels need to be told
 	return true;
+}
+
+void US8KEmbedSubsystem::UpdateLens()
+{
+	APlayerController* Player = GetPlayer();
+	if (!Player || !Player->PlayerCameraManager || LensFov >= 90.0)
+	{
+		return;
+	}
+	// A narrow lens is right for the starting view but hard to fly with, so it opens over the first
+	// 3 km of travel. Coming back does not close it again.
+	FVector Eye;
+	FRotator Look;
+	Player->GetPlayerViewPoint(Eye, Look);
+	const double Share = FMath::Clamp(FVector::Dist(Eye, LensEye) / 300000.0, 0.0, 1.0);
+	Player->PlayerCameraManager->SetFOV((float)FMath::Lerp(LensFov, 90.0, Share));
+	if (Share >= 1.0)
+	{
+		LensFov = 90.0;
+	}
 }
 
 void US8KEmbedSubsystem::ApplyCamera()
@@ -1730,6 +1959,11 @@ void US8KEmbedSubsystem::ApplyCamera()
 		Eye.Z = FMath::Max(Eye.Z, GroundZ + 300.0);   // the fly camera is a 2 m sphere
 	}
 	Pawn->SetActorLocation(Eye, false, nullptr, ETeleportType::TeleportPhysics);
+	LensFov = 90.0;
+	if (Player->PlayerCameraManager)
+	{
+		Player->PlayerCameraManager->SetFOV(90.0f);   // the page's views are worked out for the normal lens
+	}
 	Player->SetControlRotation((Target - Eye).Rotation());
 	// The page set this view, so there is nothing to tell it until the user moves.
 	SentLocation = Eye;
@@ -2256,7 +2490,9 @@ void US8KEmbedSubsystem::ReadGlassRects(const TSharedPtr<FJsonObject>& Payload)
 		&& ReadNumber(Payload->GetObjectField(TEXT("notes")), TEXT("x"), NotesX)
 		&& ReadNumber(Payload->GetObjectField(TEXT("notes")), TEXT("y"), NotesY))
 	{
-		NotesCorner = FVector2D(FMath::Clamp(NotesX / Width, 0.0, 1.0), FMath::Clamp(NotesY / Height, 0.0, 1.0));
+		// The overlay keeps a margin of 10 of its own round the notes; the page has already allowed for
+		// one, so take it off again.
+		NotesCorner = FVector2D(FMath::Clamp((NotesX - 10.0) / Width, 0.0, 1.0), FMath::Clamp((NotesY + 10.0) / Height, 0.0, 1.0));
 	}
 	bPanesKnown = true;
 	bPanesChanged = true;
@@ -2293,8 +2529,7 @@ void US8KEmbedSubsystem::ReadViewportRect(const TSharedPtr<FJsonObject>& Payload
 	GlassAreas.Add(FBox2D(FVector2D(0.0, B), FVector2D(1.0, 1.0)));
 	GlassAreas.Add(FBox2D(FVector2D(0.0, T), FVector2D(L, B)));
 	GlassAreas.Add(FBox2D(FVector2D(R, T), FVector2D(1.0, B)));
-	// The page writes a line of its own in the bottom corner of its clear area; stay above it.
-	NotesCorner = FVector2D(L, FMath::Max(T, B - 44.0 / Height));
+	NotesCorner = FVector2D(L, B);
 }
 
 void US8KEmbedSubsystem::DrawBlur(const FVector2D& Size)
@@ -2317,7 +2552,7 @@ void US8KEmbedSubsystem::DrawBlur(const FVector2D& Size)
 			.Position(FVector2D(Pane.Area.Min.X * Size.X, Pane.Area.Min.Y * Size.Y))
 			.Size(FVector2D((Pane.Area.Max.X - Pane.Area.Min.X) * Size.X, (Pane.Area.Max.Y - Pane.Area.Min.Y) * Size.Y))
 			[
-				SNew(SBackgroundBlur).BlurStrength(20.0f).CornerRadius(FVector4(Radius, Radius, Radius, Radius))
+				SNew(SBackgroundBlur).BlurStrength(24.0f).CornerRadius(FVector4(Radius, Radius, Radius, Radius))
 			];
 	}
 }

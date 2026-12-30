@@ -284,13 +284,17 @@ test('hazard cells: geometry-derived cells with their altitude and basis, thinne
   assert.equal(hazardScene(out.cells, { cellKm: out.cellKm, terrain: loadIndexedTerrain('dhaulagiri') }).basis, 'geometry-only, 30 m terrain, not an avalanche forecast');
   for (const c of clean.payload.cells) assert.ok(c[2] > 4000 && c[2] < 9000 && c[3] > 0 && c[3] <= 1);
   // More cells than one message carries: every nth is sent and the basis says so.
-  const many = Array.from({ length: LIMITS.hazardCells * 2 + 10 }, (_, i) => ({ x: (i % 500) * 0.01 - 2, y: Math.floor(i / 500) * 0.01 - 2, kind: 'avalanche', opacity: 0.75 }));
+  const many = Array.from({ length: LIMITS.hazardCells * 2 + 10 }, (_, i) => ({ x: (i % 500) * 0.01 - 2, y: Math.floor(i / 500) * 0.01 - 2, kind: 'avalanche', level: 1 }));
   const thinned = hazardScene(many, { cellKm: 0.01, terrain });
   assert.ok(thinned.cells.length <= LIMITS.hazardCells && thinned.cells.length > LIMITS.hazardCells / 2);
   assert.match(thinned.basis, /every 3th cell sent|every 3rd cell sent/);
   assert.equal(sanitizePayload('hazardCells', thinned).ok, true);
   // No cells (layer off): an empty set that still validates, so the host clears the old one.
   assert.equal(sanitizePayload('hazardCells', hazardScene([], {})).ok, true);
+  // The level is the class's own, fall in its three steps; it decides the outline at the host.
+  const flat = { elevationAt: () => 7000 };
+  const cell = (kind, level) => ({ x: 0, y: 0, kind, level });
+  assert.deepEqual(hazardScene([cell('fall', 0.33), cell('fall', 1), cell('runout', 0.6)], { cellKm: 0.05, terrain: flat }).cells.map((c) => c[3]), [0.33, 1, 0.6]);
 });
 
 test('sun and camera values are protocol-valid; the camera readout gives the bearing it looks along', () => {
@@ -368,7 +372,7 @@ test('the scene publisher sends only while this page has the job, and only what 
   const terrainAsked = [];
   const pub = createScenePublisher({
     store, isDriver: () => driver, send: (type, payload) => { sent.push([type, payload]); return true; },
-    teamView, hazardCellsFor: () => ({ cells: [{ x: 0.1, y: 0.1, kind: 'avalanche', opacity: 0.75 }], counts: { avalanche: 1, runout: 0 }, cellKm: 0.07 }),
+    teamView, hazardCellsFor: () => ({ cells: [{ x: 0.1, y: 0.1, kind: 'avalanche', level: 1 }], counts: { avalanche: 1, runout: 0 }, cellKm: 0.07 }),
     // Reads each sourced waypoint's own listed height at its position, and 7,000 m everywhere else.
     loadTerrain: async (id) => {
       terrainAsked.push(id);
@@ -409,13 +413,13 @@ test('the scene publisher sends only while this page has the job, and only what 
   store.set({ layers: { ...store.get().layers, hazards: true } });
   await settle();
   assert.deepEqual(sent.map(([t]) => t), ['hazardCells']);
-  assert.deepEqual(sent[0][1].cells, [[0.1, 0.1, 7000, 1]]);
+  assert.deepEqual(sent[0][1].cells, [[0.1, 0.1, 7000, 1, 'avalanche']]);
   assert.deepEqual(terrainAsked, ['everest', 'everest']);
   assert.equal(store.get().hazardScene.sent, 1);
 
   // A view's own cells stand in for the layer's until the view closes.
   sent.length = 0;
-  pub.setViewCells([{ x: 0.2, y: 0.2, sizeKm: 0.05, kind: 'fall', opacity: 0.9 }], { elevationAt: () => 6500 });
+  pub.setViewCells([{ x: 0.2, y: 0.2, sizeKm: 0.05, kind: 'fall', level: 1 }], { elevationAt: () => 6500 });
   assert.deepEqual(sent.map(([t, p]) => [t, p.cells.length, p.cellSizeKm]), [['hazardCells', 1, 0.05]]);
   sent.length = 0;
   pub.setViewCells(null);

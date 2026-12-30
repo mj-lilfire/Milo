@@ -26,6 +26,45 @@ const until = async (fn, ms = 8000) => {
   }
 };
 
+// The page's shells and clickable areas against the rectangles the host was sent.
+async function glassFit(page, app, more = () => true) {
+  const read = async () => {
+    const msg = await page.evaluate(() => window.__mockHost.model.glassRects);
+    if (!msg) return { ok: false, why: 'no message' };
+    return app.evaluate((m) => {
+      const depth = (r, x, y) => { // how far inside the rounded rectangle, in px; below 0 outside
+        const dx = Math.abs(x - r.x - r.width / 2) - r.width / 2 + r.radius, dy = Math.abs(y - r.y - r.height / 2) - r.height / 2 + r.radius;
+        return r.radius - Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) - Math.min(Math.max(dx, dy), 0);
+      };
+      const near = (a, b) => Math.abs(a - b) <= 1;
+      const shells = [...document.querySelectorAll('.glass')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height > 0);
+      const off = shells.filter((e) => { const b = e.getBoundingClientRect(), rad = Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius), b.width / 2, b.height / 2);
+        return !m.rects.some((r) => r.blur && near(r.x, b.left) && near(r.y, b.top) && near(r.width, b.width) && near(r.height, b.height) && near(r.radius, rad)); }).map((e) => e.className);
+      const PRESS = '.glass, .glass-plate, .glass-chip, .strip summary, .strip__panel, .topbar__select, .topbar__more, .credits, .v3d__controls, .v3d__side > *, button, a, input, select, textarea, summary, label';
+      const immersive = document.documentElement.dataset.immersive === 'true', hole = document.querySelector('[data-viewport-hole]');
+      const within = (e, x, y) => { const b = e?.getBoundingClientRect(); return Boolean(b) && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; };
+      let clear = 0; const wrong = [];
+      for (let y = 3; y < innerHeight; y += 13) for (let x = 3; x < innerWidth; x += 13) {
+        const top = document.elementFromPoint(x, y);
+        const page = top && (top.closest(PRESS) || (!immersive && within(document.getElementById('view'), x, y) && !within(hole, x, y)));
+        const deep = m.rects.map((r) => depth(r, x, y)), sent = deep.some((d) => d >= 0);
+        if (!page) clear += 1;
+        // A pixel on an edge may fall either way.
+        if (Boolean(page) !== sent) {
+          if (!deep.some((d) => Math.abs(d) <= 1.5)) wrong.push(`${x},${y} ${sent ? 'sent but clear' : `not sent: ${top.tagName}.${String(top.className).split(' ')[0]}`}`);
+        }
+      }
+      const n = m.notes, covered = m.rects.filter((r) => r.x < n.x + 360 && r.x + r.width > n.x && r.y < n.y && r.y + r.height > n.y - 91).length;
+      const blurs = m.rects.filter((r) => r.blur).length;
+      return { ok: off.length === 0 && wrong.length === 0 && blurs === shells.length && m.rects.length <= 32 && m.windowWidth === innerWidth && m.windowHeight === innerHeight,
+        shells: shells.length, rects: m.rects.length, clear, off, wrong: wrong.slice(0, 4), bad: wrong.length, notes: n, notesCovered: covered };
+    }, msg);
+  };
+  let r = null;
+  await until(async () => { r = await read(); return r.ok && more(r); }, 4000);
+  return r;
+}
+
 // Every message the pages send, by reading the mock host's log rows as they are written.
 async function watchMessages(page) {
   await page.evaluate(() => {
@@ -137,7 +176,7 @@ run('embedded layouts', async (browser) => {
     // Each peak shown is on a finer file: one grid and one fill mask, fetched once each, by the scene page alone.
     const files = binsOf().map((b) => b.url.replace(/^.*\/terrain\//, '')).sort();
     check('panels: only the scene page loads terrain, the two peaks\u2019 grids and fill masks once each, and nothing more for the layer', binsOf().every((b) => b.from === 'left') && JSON.stringify(files) === JSON.stringify(['hma/everest.bin', 'hma/everest.fill.bin', 'hma/k2.bin', 'hma/k2.fill.bin']), files.join(','));
-    check('panels: the band says what the layer is and what it cannot see', /terrain geometry only|geometry-derived/.test(await panels.bottom.locator('.live__hazard-note').innerText()) && /cannot see/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
+    check('panels: the band says what the layer is and what it cannot see', /from slope shape only\. Not an avalanche forecast\. Colour: type of ground\. Outline: how serious, not how likely\. Outline: solid most serious/.test(await panels.bottom.locator('.live__hazard-note').innerText()) && /cannot see/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
     await panels.bottom.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
     check('panels: switching it off clears the cells at the host', await until(async () => (await model(page)).hazardCells.n === 0));
     check('panels: still no canvas on any page', (await Promise.all(Object.values(panels).map((f) => st(f, () => document.querySelectorAll('canvas').length)))).every((n) => n === 0));
@@ -181,7 +220,7 @@ run('embedded layouts', async (browser) => {
     await app.evaluate(() => { location.hash = '#/view3d'; });
     await app.waitForFunction(() => document.getElementById('view').dataset.view === 'view3d' && document.querySelector('#view .v3d'));
     await settle(page, 500);
-    check('overlay / 3D view: the host\u2019s credit corner is clear: no note of ours, and Sources is a plate at the right', await app.locator('.tv__hole-note').isHidden() && await st(app, () => { const r = document.querySelector('.credits').getBoundingClientRect(); return getComputedStyle(document.querySelector('.credits')).position === 'fixed' && r.left > innerWidth / 2 && ![...document.querySelectorAll('.v3d__controls, .v3d__side > *')].some((e) => { const b = e.getBoundingClientRect(); return b.left < 900 && b.bottom > innerHeight - 100; }); }));
+    check('overlay / 3D view: the host\u2019s credit corner is clear: no note of ours, and Sources is a plate at the right', await app.locator('.tv__hole-note').isHidden() && await st(app, () => { const r = document.querySelector('.credits').getBoundingClientRect(); return getComputedStyle(document.querySelector('.credits')).position === 'fixed' && r.left > innerWidth / 2 && ![...document.querySelectorAll('.v3d__controls, .v3d__side > *')].some((e) => { const b = e.getBoundingClientRect(); return b.left < 900 && b.bottom > innerHeight - 120; }); }));
     check('overlay / 3D view: mounts without a canvas and says the host draws the terrain', await st(app, () => document.querySelectorAll('canvas').length) === 0 && /The 3D host draws the terrain/.test(await app.locator('#view .v3d__note').innerText()));
     const vr2 = (await until(async () => { const m = await model(page); return m.viewportRect.visible && m.viewportRect.y > 40 && m.viewportRect.height < hole.height ? m : null; }))?.viewportRect;
     check('overlay / 3D view: the hole is now the view under the bar and viewportRect follows', vr2 && vr2.visible && vr2.height > 600, JSON.stringify(vr2));
@@ -225,6 +264,109 @@ run('embedded layouts', async (browser) => {
     const strayOverlay = await strayValues(app);
     check('overlay: the Live screen writes out no "null", "undefined" or "NaN"', strayOverlay.length === 0, strayOverlay.slice(0, 4).join('; '));
     check('overlay: no console errors or page errors', errors.length === 0, errors.slice(0, 4).join(' | '));
+    await page.context().close();
+  }
+
+  // ======================= overlay: where the glass is =======================
+  {
+    const { page, errors } = await open(browser, { width: 2300, height: 1140 });
+    await page.goto(`${HOST}?layout=overlay`);
+    await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
+    await page.evaluate(() => { const h = window.__mockHost, was = h.receive; window.__glassAt = []; h.receive = (t, w) => { if (/"type":"glassRects"/.test(t)) window.__glassAt.push(performance.now()); was(t, w); }; });
+    const app = frameOf(page, 'embed=overlay');
+    await app.evaluate(() => window.__summit.ready);
+    await until(() => page.evaluate(() => window.__mockHost.model.route && window.__mockHost.model.markers));
+    const fits = async (what, more = () => true) => { const r = await glassFit(page, app, more); check(`glass rects, ${what}: every shell within 1 px with its radius, every clickable point in a rectangle, no clear point in one`, r.ok && r.clear > 0 && more(r), JSON.stringify(r)); return r; };
+    const wide = await fits('Live', (r) => r.shells === 6);
+    check('glass rects, Live: the host\u2019s notes get the bottom left corner with nothing of ours above it', wide.notes.x === 24 && wide.notes.y === await st(app, () => innerHeight) - 24 && wide.notesCovered === 0, JSON.stringify(wide.notes));
+    check('a host that blurs gets the clear glass, and the page itself draws no blur', await st(app, () => document.documentElement.dataset.glass === 'full' && getComputedStyle(document.querySelector('.glass')).backdropFilter === 'none'));
+    await settle(page, 300);
+    await page.screenshot({ path: path.join(FINAL, 'mock-host-glass.png') });
+
+    await app.click('#reader-btn');
+    const menu = await fits('panel-style menu open', (r) => r.rects === wide.rects + 1);
+    check('glass rects: an open menu is sent without blur', await page.evaluate(() => window.__mockHost.model.glassRects.rects.filter((r) => !r.blur && r.width === 300).length) === 1, `${menu.rects} rectangles`);
+    check('the panel-style menu offers Clear when the host blurs', await app.locator('[data-reader="clear"]').isVisible());
+    await app.press('#reader-btn', 'Escape');
+    await fits('menu closed again', (r) => r.rects === wide.rects);
+    await app.click('.live__bandtoggle');
+    await fits('wind panel opened');
+    await app.click('.live__bandtoggle');
+    await fits('wind panel folded', (r) => r.rects === wide.rects);
+    await app.locator('.strip summary').click();
+    await fits('Sources open');
+    await app.locator('.strip summary').click();
+    await app.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+    await fits('hazard note shown');
+    await page.setViewportSize({ width: 2000, height: 1000 });
+    await fits('after a resize');
+    await app.evaluate(() => { location.hash = '#/hazards'; });
+    await app.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz')?.textContent ?? ''), null, { timeout: 30000 });
+    const hz = await fits('Hazards');
+    check('glass rects, Hazards: the notes corner is clear', hz.notesCovered === 0, JSON.stringify(hz.notes));
+    await app.click('.hz-open');
+    await fits('section table open');
+    for (const id of ['view3d', 'replay']) {
+      await app.evaluate((v) => { location.hash = `#/${v}`; }, id);
+      await app.waitForFunction((v) => document.getElementById('view').dataset.view === v && document.querySelector('#view [data-viewport-hole]'), id);
+      await settle(page, 500);
+      await fits(id === 'view3d' ? '3D view' : 'Replay');
+    }
+    await app.evaluate(() => { location.hash = '#/weather'; });
+    await app.waitForFunction(() => document.querySelector('#view .wx-chart svg'));
+    const wx = await glassFit(page, app);
+    check('glass rects, Weather: a view with no hole is clickable all over', wx.ok, JSON.stringify(wx));
+
+    // Small windows: the sheet beside or over the map.
+    await app.evaluate(() => { location.hash = '#/live'; });
+    for (const [w, h, what] of [[1380, 860, 'sheet at the side'], [790, 860, 'phone width']]) {
+      await page.setViewportSize({ width: w, height: h });
+      await settle(page, 400);
+      const r = await fits(what);
+      check(`glass rects, ${what}: the notes corner is clear`, r.notesCovered === 0, JSON.stringify(r.notes));
+    }
+    await app.getByRole('button', { name: 'Raise the panel' }).click();
+    await fits('sheet raised');
+    await app.click('#more-btn');
+    await fits('phone menu open');
+    await app.press('#more-btn', 'Escape');
+
+    // A panel moving every frame for a second and a half.
+    await page.evaluate(() => { window.__glassAt.length = 0; });
+    await app.evaluate(() => new Promise((done) => { const s = document.querySelector('.sheet'), t0 = performance.now(); const step = (t) => { s.style.height = `${300 + (t - t0) / 10}px`; if (t - t0 < 1500) requestAnimationFrame(step); else { s.style.height = ''; done(); } }; requestAnimationFrame(step); }));
+    const at = await page.evaluate(() => window.__glassAt.slice());
+    const most = Math.max(...at.map((t) => at.filter((u) => u >= t && u < t + 1000).length));
+    check('glass rects: while a panel moves they are sent, and at most ten times in any second', at.length >= 3 && most <= 10, `${at.length} sent, ${most} in the busiest second`);
+    await fits('after the movement');
+
+    // A host that restarts gets them again without anything on the page changing.
+    await page.evaluate(() => { window.__mockHost.model.glassRects = null; window.__mockHost.start(); });
+    check('glass rects: a host that joins again is sent the last ones', await until(() => page.evaluate(() => window.__mockHost.model.glassRects?.rects.length > 0)));
+
+    // The reader's choice stands over what the host can do, and is kept.
+    await page.setViewportSize({ width: 2000, height: 1000 });
+    await app.click('#reader-btn');
+    await app.locator('[data-reader="tinted"]').click();
+    await page.evaluate(() => window.__mockHost.start());
+    await settle(page, 300);
+    check('the reader\u2019s Tinted stands with a host that blurs', await st(app, () => document.documentElement.dataset.glass) === 'lite');
+    await page.reload();
+    await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
+    const again = frameOf(page, 'embed=overlay');
+    await again.evaluate(() => window.__summit.ready);
+    await until(() => page.evaluate(() => window.__mockHost.model.glassRects));
+    check('and still does after a reload', await st(again, () => document.documentElement.dataset.glass) === 'lite');
+    check('glass rects: no console errors or page errors', errors.length === 0, errors.slice(0, 4).join(' | '));
+    await page.context().close();
+  }
+  {
+    const { page } = await open(browser, { width: 1700, height: 1000 });
+    await page.goto(`${HOST}?layout=overlay&blur=0`);
+    await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
+    const app = frameOf(page, 'embed=overlay');
+    await app.evaluate(() => window.__summit.ready);
+    await until(() => page.evaluate(() => window.__mockHost.model.glassRects));
+    check('a host that does not blur gets the tinted glass and no Clear to choose', await st(app, () => document.documentElement.dataset.glass === 'lite' && document.querySelector('[data-reader="clear"]').hidden));
     await page.context().close();
   }
 
@@ -306,7 +448,7 @@ run('embedded layouts', async (browser) => {
       importBox: document.querySelectorAll('.live-import').length, bodyBg: getComputedStyle(document.body).backgroundColor,
     }));
     check('standalone: no bridge is created and nothing about a host is shown', info.mode === 'standalone' && info.embed === 'standalone' && info.bridge === null && info.hostChip && info.hostReadout, JSON.stringify(info));
-    check('standalone: the three.js terrain view, the terrain and the tracker import are there as before', info.canvases === 1 && info.hole === 0 && info.terrain && info.tabs === 7 && info.importBox === 1 && requests.some((u) => /three/.test(u)) && requests.some((u) => /everest\.bin$/.test(u)));
+    check('standalone: the three.js terrain view, the terrain and the tracker import are there as before', info.canvases === 1 && info.hole === 0 && info.terrain && info.tabs === 8 && info.importBox === 1 && requests.some((u) => /three/.test(u)) && requests.some((u) => /everest\.bin$/.test(u)));
     check('standalone: the page keeps its opaque background', info.bodyBg === 'rgb(10, 13, 16)', info.bodyBg);
     const px = await canvasPixels(page);
     check('standalone: the terrain canvas is drawn', px && px.variance > 200, px ? `variance ${px.variance.toFixed(0)}` : 'no canvas');

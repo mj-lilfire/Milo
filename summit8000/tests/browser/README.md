@@ -61,3 +61,8 @@ the 30 m file with a visible note, and an index entry cannot reach outside `terr
 prints a `TIMINGS` line and, with `HMA_SHOTS=<folder>`, writes `everest-live.png`,
 `everest-hazards.png` and `everest-view3d.png` there. A machine without a GPU draws every tile
 coarser (software WebGL); the script expects the matching figures in either case.
+
+`16-history.js` checks the History view (`#/history`): the counts shown against `data/history`, filters,
+an open route, sources, the link to Live, the names switch (nothing that holds a name is fetched or in
+the page when it is off, and Replay follows), phone sizes, control size, keyboard, and text contrast
+measured from the drawn pixels. The data is built by `node tools/build_history.mjs`.
