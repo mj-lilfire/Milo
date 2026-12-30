@@ -127,6 +127,8 @@ function mount(host, ctx) {
   routeBtn.disabled = !canStand || !placement.mapped;
   if (!placement.mapped) { routeBtn.setAttribute('aria-pressed', 'false'); routeBtn.title = core.routes.NO_MAPPED_LINE; }
 
+  let fly = null; // the flyover, and the panel to save or share: made last
+
   // ---------- time of day ----------
   const dateText = el('span', { class: 'v3d__date' });
   const dateChip = el('span', { class: 'glass-label-safety', title: 'Synthetic values for rehearsal and demonstration; not observations.' }, 'Sample data');
@@ -135,6 +137,21 @@ function mount(host, ctx) {
   const timeOut = el('output', { class: 'v3d__timeout', for: 'v3d-time' });
   const sunTimes = el('p', { class: 'fine v3d__suntimes' });
   const presetBtns = new Map();
+  // The same choices beside "Save picture" and "Record video": they press this control, and show what it shows.
+  const LIGHTS = ['dawn', 'midday', 'sunset', 'clock'];
+  const lightRows = [];
+  let sunSetElsewhere = false;
+  const choose = (p) => { state.followClock = p.id === 'clock'; setMinutes(p.minutes); };
+  const showLights = () => {
+    for (const row of lightRows) for (const b of row.children) b.setAttribute('aria-pressed', String(!sunSetElsewhere && state.presets.find((p) => p.id === b.dataset.light)?.minutes === state.minutes));
+    fly?.lightChanged();
+  };
+  const fillLights = (row) => fill(row, ...LIGHTS.map((id) => state.presets.find((p) => p.id === id)).filter(Boolean).map((p) => option(p.label, p.minutes === null ? 'not this day' : L.clockFromMinutes(p.minutes),
+    { disabled: p.minutes === null, 'data-light': p.id, onClick: () => choose(p) })));
+  const light = {
+    row() { const row = el('div', { class: 'opts', role: 'group', 'aria-label': 'Light' }); lightRows.push(row); fillLights(row); showLights(); return row; },
+    warning: () => L.poorLight({ elevationDeg: view.getCamera?.()?.sun?.elevationDeg, ...(sunSetElsewhere ? {} : { minutes: state.minutes, noonMin: state.landmarks?.noonMin }) }),
+  };
 
   function buildDay() {
     const nowMs = Date.parse(store.get().now);
@@ -148,10 +165,11 @@ function mount(host, ctx) {
     fill(presetRow, ...state.presets.map((p) => {
       const b = option(p.label, p.minutes === null ? 'not this day' : L.clockFromMinutes(p.minutes),
         { class: 'v3d-btn', disabled: p.minutes === null, title: `${p.label}: ${p.basis}`, 'data-preset': p.id });
-      b.addEventListener('click', () => { state.followClock = p.id === 'clock'; setMinutes(p.minutes); });
+      b.addEventListener('click', () => choose(p));
       presetBtns.set(p.id, b);
       return b;
     }));
+    lightRows.forEach(fillLights);
     const { sunriseMin, sunsetMin } = landmarks;
     sunTimes.textContent = sunriseMin !== null && sunsetMin !== null
       ? `Sunrise ${L.clockFromMinutes(sunriseMin)}, sunset ${L.clockFromMinutes(sunsetMin)} ${tz.label} on a flat horizon. Terrain is not counted. The two low-sun buttons are the times with the ${presets[0].basis.replace(/, rising$/, '')}, not sunrise and sunset.`
@@ -166,12 +184,14 @@ function mount(host, ctx) {
     // The sun shown here is the shared one: an embedded page sends it to the host. While this
     // control is off the scenario clock, the shell does not move the sun with the clock.
     state.ownSun = { azimuthDeg: Math.round(sun.azimuthDeg * 100) / 100, elevationDeg: Math.round(sun.elevationDeg * 100) / 100 };
-    view.setSun({ azimuthDeg: sun.azimuthDeg, elevationDeg: sun.elevationDeg });
+    sunSetElsewhere = false;
+    view.setSun({ azimuthDeg: sun.azimuthDeg, elevationDeg: sun.elevationDeg, label: `${L.clockFromMinutes(state.minutes)} ${tz.label}, ${L.localDateText(state.dayStartMs, tz.utcOffsetMinutes).replace(/ \d{4}$/, '')}` });
     store.set({ ...(embedded ? {} : { sun: state.ownSun }), sunFollowsClock: state.followClock });
     const clock = `${L.clockFromMinutes(state.minutes)} ${tz.label}`;
     timeOut.textContent = clock;
     slider.setAttribute('aria-valuetext', `${clock}, sun ${L.sunText(sun.elevationDeg)}`);
     for (const p of state.presets) presetBtns.get(p.id)?.setAttribute('aria-pressed', String(p.minutes === state.minutes));
+    showLights();
     ro.sun.value.textContent = L.sunText(sun.elevationDeg);
     ro.sun.sub.textContent = `\u00b11\u00b0 \u00b7 in the ${L.compassWord(sun.azimuthDeg)} at ${fmtNum(sun.azimuthDeg)}\u00b0`;
   }
@@ -406,7 +426,6 @@ function mount(host, ctx) {
 
   const left = el('aside', { class: 'fl-shell v3d__left', 'aria-label': 'Viewpoint and readouts' });
   const right = el('aside', { class: 'fl-shell v3d__right', 'aria-label': 'Light, weather, sight line and notes' });
-  let fly = null;
   const strip = stripFor(view, terrainHost, terrain, 'Terrain is drawn by the 3D host. This page sends it the viewpoint, the sun, the cloud and the route.');
   const float = floating({
     root, label: '3D view panels', strip,
@@ -416,7 +435,7 @@ function mount(host, ctx) {
     ],
     sheet: { headScrolls: true, head: [headWell], body: [viewWell, seg.bar, paneLight, paneWeather, paneSight, paneNotes] },
     // While the panels are folded away for a flyover the camera is the flyover's.
-    onFrame: (over) => { if (!root.classList.contains('is-flying')) view.setFurniture?.([...over, ...(fly ? [fly.bar, fly.chips] : [])]); },
+    onFrame: (over) => { if (!root.classList.contains('is-flying')) view.setFurniture?.([...over, ...(fly ? [fly.bar, fly.chips, fly.trackNote] : [])]); },
   });
   disposers.push(() => float.stop());
   // A strip of two lines or more pushes what stands over it up by as much.
@@ -430,11 +449,12 @@ function mount(host, ctx) {
 
   // ---------- flyover, picture, video, link ----------
   fly = createFlyover({
-    root, view, store, peak, route, terrain, placement, embedded,
+    root, view, store, peak, route, terrain, placement, embedded, light,
     loadTerrain: () => ctx.loadTerrain(peak.id), placementFor: (t) => core.routes.routePlacement(route, peak, t),
     overRow: () => float.sheet.over,
     getMinutes: () => state.minutes, getStandId: () => state.standId, getRouteLine: () => state.routeLine && Boolean(placement.mapped),
     onOpen: (open) => { if (!open) updateCamera(true); },
+    reframe: () => { if (fly) float.frame(); },
   });
   disposers.push(() => fly.stop());
   root.flyover = fly; // for the browser checks
@@ -557,6 +577,8 @@ function mount(host, ctx) {
       ro.sun.sub.textContent = `set outside this page \u00b7 in the ${L.compassWord(sun.azimuthDeg)} at ${fmtNum(sun.azimuthDeg)}\u00b0`;
       for (const b of presetBtns.values()) b.setAttribute('aria-pressed', 'false');
       if (!embedded) view.setSun(sun);
+      sunSetElsewhere = true;
+      showLights();
     }
     if (next.sampleData !== prev.sampleData) dateChip.hidden = !next.sampleData;
   }));

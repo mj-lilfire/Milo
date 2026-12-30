@@ -9,6 +9,7 @@ import { OSM_CREDIT } from '../core/routes.js';
 import { terrainWording } from '../core/terrain.js';
 import { hazardCoverage } from '../core/coverage.js';
 import { routeNotes } from './flyover-path.js';
+import { IMPORT_LABEL } from './gpx.js';
 import { HAZARD_NOTE, HAZARD_COLOUR } from './views/hazards-logic.js';
 
 export const SHAPES = Object.freeze([
@@ -23,6 +24,7 @@ export const SNOW_NOTE = 'Snow drawn from slope, not observed';
 export const NOT_FOR_NAVIGATION = 'Not for navigation';
 export const SAMPLE_NOTE = 'SAMPLE DATA';
 export const LOOK_NOTE = 'Cloud and weather illustrative, not a forecast';
+export const IMPORT_NOTE = `${IMPORT_LABEL} (white dashes)`;
 export const MIN_TEXT_PX = 12, MAX_BAND_SHARE = 0.46; // a size whose words would be smaller, or fill more of it, is not offered
 
 const FONT = { head: '"Space Grotesk", Inter, "Segoe UI", system-ui, sans-serif', text: 'Inter, "Segoe UI", system-ui, sans-serif', mono: '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace' };
@@ -32,18 +34,21 @@ const INK = '10, 14, 20', LIGHT = '#F4F7FA', SOFT = '#CDD6DF', AMBER = '#FFA23A'
 
 /**
  * The notes a picture must carry for what is drawn in it.
- *   drawn: { route, dashed, hazards, sample, look, warnings }: the route line and the camps, and so how far the
- *   mapped line goes; a dashed line among them; hazard areas; anything sample (climbers, a sample forecast or its
+ *   drawn: { light, route, dashed, imported, hazards, sample, look, warnings }: the light, in words; the route line and the camps, and so how far the
+ *   mapped line goes; a dashed line among them; a track from a file; hazard areas; anything sample (climbers, a sample forecast or its
  *   cloud); a chosen cloud or weather look; warnings: what the terrain view keeps on screen about its
  *   own model (low at the summit, a finer file that did not load).  placement: the route's, for how much of it was checked
  */
 export function requiredNotes(drawn = {}, placement = null) {
+  if (!drawn.light) throw new Error('No picture is made without saying what light is drawn.');
   if (drawn.hazards && !placement) throw new Error('Hazard areas are not drawn in a picture without the words that belong to them.');
   if (drawn.route && !placement) throw new Error('The route is not drawn in a picture without the words that belong to it.');
   return [
     ...(drawn.sample ? [SAMPLE_NOTE] : []),
     NOT_A_PHOTO, SNOW_NOTE,
+    drawn.light,
     ...(drawn.route ? routeNotes(placement, { dashed: drawn.dashed }) : []),
+    ...(drawn.imported ? [IMPORT_NOTE] : []),
     ...(drawn.warnings ?? []),
     ...(drawn.look ? [LOOK_NOTE] : []),
     ...(drawn.hazards ? [HAZARD_NOTE, HAZARD_COLOUR, hazardCoverage(placement).count].filter(Boolean) : []),
@@ -73,7 +78,7 @@ export function captionWords({ peak, route = null, terrain, placement = null, wi
     height: `${Math.round(peak.elevationM).toLocaleString('en-GB')} m`,
     route: withRoute && route ? String(route.name).replace(/\s*\(.*\)\s*$/, '') : null,
     notes: requiredNotes({ ...drawn, route: withRoute }, placement),
-    routeNotes: withRoute ? routeNotes(placement, { dashed: drawn.dashed }) : [],
+    plain: [NOT_A_PHOTO, SNOW_NOTE, drawn.light, ...(withRoute ? routeNotes(placement, { dashed: drawn.dashed }) : [])], // said in white; the rest are warnings
     credits: [
       `Terrain ${terrain.sourceKind === 'glo30' ? 'Copernicus GLO-30' : 'NASA High Mountain Asia'}, ${terrainWording(terrain).grid} grid.`,
       ...terrain.credits.map((c) => `${c.label}: ${c.text}.`),
@@ -110,16 +115,18 @@ export function layoutCaption(ctx, w, h, words) {
   // The notes, side by side where they fit; a long one is broken over lines of its own.
   const strongFont = noteFont.replace('600', '700'); // "not a photograph" stands first and strongest
   const gap = 34 * u, rows = [[]];
-  let x = 0;
   for (const n of words.notes) {
-    const color = n === NOT_A_PHOTO || n === SNOW_NOTE || words.routeNotes?.includes(n) ? LIGHT : AMBER, font = n === NOT_A_PHOTO ? strongFont : noteFont;
+    const color = words.plain.includes(n) ? LIGHT : AMBER, font = n === NOT_A_PHOTO ? strongFont : noteFont;
     ctx.font = font;
-    for (const part of wrap(ctx, n, colW)) {
+    const lines = wrap(ctx, n, colW);
+    for (const part of lines) {
       const tw = ctx.measureText(part).width;
-      if (x > 0 && x + gap + tw > colW) { rows.push([]); x = 0; }
-      if (x > 0) x += gap;
-      rows.at(-1).push({ n: part, x, color, font });
-      x += tw;
+      // A short note goes into the first line with room for it; the parts of a long one stay together.
+      let row = lines.length > 1 ? null : rows.find((r) => !r.long && (r.end ? r.end + gap : 0) + tw <= colW);
+      if (!row) { row = rows.at(-1).length ? [] : rows.pop(); rows.push(row); row.long = lines.length > 1; }
+      const x = row.end ? row.end + gap : 0;
+      row.push({ n: part, x, color, font });
+      row.end = x + tw;
     }
   }
   ctx.font = creditFont;
