@@ -123,13 +123,14 @@ through it to the 3D view.
 
 ## 7. Requests to the other sessions
 
-To the PC session:
+To the PC session (its answers of 30 December 2026 are built in):
 
-1. Give the route actors saved by `build_route.py` the actor tag `S8K_Route`. The combined app hides
-   actors with that tag so that the route is not drawn twice.
-2. Say whether the icefall mesh has collision. If the Landscape is lowered under it and the mesh has
-   none, points in the icefall will be drawn at the lowered ground.
-3. Say whether the summit plume or the outer ring has collision; either could block picks.
+1. Route actors are tagged `S8KRoute` and `S8KRouteLabel`; the combined app hides both when a level
+   opens. The fly camera's R and T keys can bring them back, which would draw the route twice.
+2. The Landscape is up to about 40 m low under the icefall mesh, so points there rely on tracing the
+   mesh. Whether it can be traced is not tested: check that a point in the icefall sits on the ice.
+3. Traces pass through every static mesh except the icefall, so the plume and the outer ring cannot
+   block a pick whatever collision they have.
 
 To the web tool session, all additive, protocol version stays 1:
 

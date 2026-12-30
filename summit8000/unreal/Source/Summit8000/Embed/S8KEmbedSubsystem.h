@@ -1,12 +1,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "CollisionQueryParams.h"
 #include "Containers/Ticker.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "S8KEmbedMath.h"
 #include "S8KEmbedProtocol.h"
 #include "S8KEmbedSubsystem.generated.h"
 
+class AActor;
 class ALandscapeProxy;
 class APlayerController;
 class IConsoleObject;
@@ -110,6 +112,8 @@ private:
 	bool bLineNotPlaced = false;
 	int32 HazardCellCount = 0;
 	TArray<TWeakObjectPtr<ALandscapeProxy>> Landscapes;
+	/** Meshes a terrain trace passes through. */
+	TArray<TWeakObjectPtr<AActor>> Scenery;
 	int32 DrapeRetries = 0;
 	double NextDrapeAt = 0.0;
 	int32 SightCursor = 0;
@@ -156,6 +160,7 @@ private:
 	void ApplySun();
 	void ApplyWeather();
 	void ApplyCamera();
+	FCollisionQueryParams TerrainQuery() const;
 	bool FindGround(double X, double Y, double& OutZ) const;
 	void DrapeAll();
 	void UpdateViewRect();

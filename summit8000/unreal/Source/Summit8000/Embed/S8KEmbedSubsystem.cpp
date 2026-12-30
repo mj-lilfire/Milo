@@ -8,6 +8,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/ViewportSplitScreen.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -509,11 +510,22 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 	{
 		Landscapes.Add(*It);
 	}
+	// The plume, the far ring and any saved route are meshes that could stop a trace before the
+	// terrain does. The icefall is the one mesh that is ground.
+	Scenery.Reset();
+	for (TActorIterator<AStaticMeshActor> It(World); It; ++It)
+	{
+		const UStaticMeshComponent* Mesh = It->GetStaticMeshComponent();
+		if (!Mesh || !Mesh->GetStaticMesh() || !Mesh->GetStaticMesh()->GetName().Contains(TEXT("Icefall")))
+		{
+			Scenery.Add(*It);
+		}
+	}
 	// A route overlay saved in the level would be drawn as well as the panel's.
 	int32 Hidden = 0;
 	for (TActorIterator<AActor> It(World); It; ++It)
 	{
-		if (It->ActorHasTag(TEXT("S8K_Route")))
+		if (It->ActorHasTag(TEXT("S8KRoute")) || It->ActorHasTag(TEXT("S8KRouteLabel")))
 		{
 			It->SetActorHiddenInGame(true);
 			++Hidden;
@@ -908,6 +920,25 @@ void US8KEmbedSubsystem::ApplyWeather()
 // ---------------------------------------------------------------------------------------------
 // Ground
 
+FCollisionQueryParams US8KEmbedSubsystem::TerrainQuery() const
+{
+	FCollisionQueryParams Query;
+	// Triangle by triangle: an imported mesh may have no simple collision shape.
+	Query.bTraceComplex = true;
+	for (const TWeakObjectPtr<AActor>& Item : Scenery)
+	{
+		if (Item.Get())
+		{
+			Query.AddIgnoredActor(Item.Get());
+		}
+	}
+	if (const APlayerController* Player = GetPlayer())
+	{
+		Query.AddIgnoredActor(Player->GetPawn());
+	}
+	return Query;
+}
+
 bool US8KEmbedSubsystem::FindGround(double X, double Y, double& OutZ) const
 {
 	bool bFound = false;
@@ -929,7 +960,7 @@ bool US8KEmbedSubsystem::FindGround(double X, double Y, double& OutZ) const
 	{
 		// The icefall is a separate mesh above a lowered landscape. Use its top where it has collision.
 		FHitResult Hit;
-		if (World->LineTraceSingleByChannel(Hit, FVector(X, Y, OutZ + 20000.0), FVector(X, Y, OutZ + 10.0), ECC_Visibility))
+		if (World->LineTraceSingleByChannel(Hit, FVector(X, Y, OutZ + 20000.0), FVector(X, Y, OutZ + 10.0), ECC_Visibility, TerrainQuery()))
 		{
 			const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Hit.GetComponent());
 			if (Mesh && Mesh->GetStaticMesh() && Mesh->GetStaticMesh()->GetName().Contains(TEXT("Icefall")))
@@ -983,8 +1014,7 @@ void US8KEmbedSubsystem::UpdateSight()
 	FVector Eye;
 	FRotator Look;
 	Player->GetPlayerViewPoint(Eye, Look);
-	FCollisionQueryParams Query;
-	Query.AddIgnoredActor(Player->GetPawn());
+	const FCollisionQueryParams Query = TerrainQuery();
 	// A share of the points each frame; labels and markers come round as often as the line.
 	const int32 Count = FMath::Min(Total, 60);
 	for (int32 i = 0; i < Count; ++i)
@@ -1099,14 +1129,13 @@ void US8KEmbedSubsystem::UpdatePick(double Now)
 	{
 		return;
 	}
-	FCollisionQueryParams Query;
-	Query.bTraceComplex = true;
-	Query.AddIgnoredActor(Player->GetPawn());
+	const FCollisionQueryParams Query = TerrainQuery();
 	FHitResult Hit;
 	double GroundZ = 0.0;
 	if (!World->LineTraceSingleByChannel(Hit, Start, Start + Direction * 20000000.0, ECC_Visibility, Query))
 	{
-		return;   // sky
+		ShowNotice(TEXT("No built terrain there. The far mountains are scenery and cannot be picked."));
+		return;
 	}
 	if (!FindGround(Hit.ImpactPoint.X, Hit.ImpactPoint.Y, GroundZ) || FMath::Abs(GroundZ - Hit.ImpactPoint.Z) > 10000.0)
 	{
@@ -1187,8 +1216,7 @@ void US8KEmbedSubsystem::UpdateCamera(double Now)
 	// The target is what the middle of the view rests on, or a point 5 km out when that is sky.
 	const FVector Forward = Look.Vector();
 	FVector Target = Eye + Forward * 500000.0;
-	FCollisionQueryParams Query;
-	Query.AddIgnoredActor(Player->GetPawn());
+	const FCollisionQueryParams Query = TerrainQuery();
 	FHitResult Hit;
 	if (World->LineTraceSingleByChannel(Hit, Eye, Eye + Forward * 6000000.0, ECC_Visibility, Query))
 	{
