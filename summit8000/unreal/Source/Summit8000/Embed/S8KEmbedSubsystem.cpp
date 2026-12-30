@@ -429,9 +429,10 @@ void US8KEmbedSubsystem::LoadPeaks()
 		UE_LOG(LogS8KEmbed, Error, TEXT("Could not read %s: the terrain credits are missing from the screen."), *CreditFile);
 		return;
 	}
-	if (CreditObject->HasTypedField<EJson::Array>(TEXT("always")))
+	CreditLine = CreditObject->HasTypedField<EJson::String>(TEXT("short")) ? CreditObject->GetStringField(TEXT("short")) : FString();
+	if (CreditObject->HasTypedField<EJson::Array>(TEXT("full")))
 	{
-		for (const TSharedPtr<FJsonValue>& Line : CreditObject->GetArrayField(TEXT("always")))
+		for (const TSharedPtr<FJsonValue>& Line : CreditObject->GetArrayField(TEXT("full")))
 		{
 			Credits.Add(Line->AsString());
 		}
@@ -806,7 +807,6 @@ void US8KEmbedSubsystem::ClearScene()
 	bRouteKnown = false;
 	NotPlacedCount = 0;
 	CampsNotPlaced = 0;
-	UnverifiedCount = 0;
 	bLineNotPlaced = false;
 	bSampleKnown = false;
 	bSampleMarkers = false;
@@ -826,7 +826,6 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 	bRouteKnown = Payload->HasTypedField<EJson::String>(TEXT("routeId"));
 	NotPlacedCount = 0;
 	CampsNotPlaced = 0;
-	UnverifiedCount = 0;
 	bLineNotPlaced = false;
 	RouteBasis = ReadText(Payload, TEXT("basis"));
 	const bool bDrawAll = CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0;
@@ -861,10 +860,8 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 			{
 				Point.Label += TEXT(" (not placed, test only)");
 			}
-			else if (!IsTrue(Object, TEXT("positionVerified")))
-			{
-				++UnverifiedCount;   // said once, in the notes
-			}
+			// Whether a placed position is also verified is not said here: the first note always
+			// calls routes and camps approximate.
 			Waypoints.Add(Point);
 		}
 	}
@@ -948,62 +945,78 @@ void US8KEmbedSubsystem::ReadMarkers(const TSharedPtr<FJsonObject>& Payload)
 
 TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 {
-	TArray<FString> Out;
 	const double Now = FPlatformTime::Seconds();
+
+	// The middle line: what applies at this moment, most important first. Sample data is always
+	// first and never left out; after it there is room for two more.
+	TArray<FString> Items;
+	const bool bHollow = Markers.ContainsByPredicate([](const FS8KMapPoint& Point) { return Point.bEstimated; });
+	if (Markers.Num() > 0 && (bSampleMarkers || !bSampleKnown))
+	{
+		Items.Add(FString(bSampleMarkers ? TEXT("SAMPLE DATA: team positions are invented examples") : TEXT("Team positions may be SAMPLE DATA"))
+			+ (bHollow ? TEXT(", hollow = estimated") : TEXT("")));
+	}
+	else if (bHollow)
+	{
+		Items.Add(TEXT("Hollow marker: estimated position"));
+	}
 	if (Now < NoticeUntil)
 	{
-		Out.Add(Notice);
+		Items.Add(Notice);
 	}
-	if (!Protocol.HasLivePage(Now))
+	else if (!Protocol.HasLivePage(Now))
 	{
-		Out.Add(TEXT("Waiting for the web panels."));
+		Items.Add(TEXT("Waiting for the web panels"));
 	}
-	if (Markers.Num() > 0)
+	if (RouteLine.Num() > 0 && bLineNotPlaced)
 	{
-		if (bSampleMarkers)
-		{
-			Out.Add(TEXT("SAMPLE DATA: team positions are invented examples"));
-		}
-		else if (!bSampleKnown)
-		{
-			Out.Add(TEXT("Team positions may be SAMPLE DATA: see the label in the top panel"));
-		}
-		if (Markers.ContainsByPredicate([](const FS8KMapPoint& Point) { return Point.bEstimated; }))
-		{
-			Out.Add(TEXT("Hollow marker: estimated position"));
-		}
-	}
-	if (RouteLine.Num() > 0 && !bLineNotPlaced)
-	{
-		Out.Add(FString(TEXT("Route: ")) + (RouteBasis.IsEmpty() ? FString(TEXT("source not stated")) : RouteBasis) + TEXT(". Approximate. Not for navigation."));
-	}
-	else if (RouteLine.Num() > 0)
-	{
-		Out.Add(TEXT("Schematic link, not the climbed line"));
-	}
-	else if (bRouteKnown)
-	{
-		Out.Add(TEXT("No mapped route for this peak"));
-	}
-	if (CampsNotPlaced > 0)
-	{
-		Out.Add(FString::Printf(TEXT("%d camps %s: position unconfirmed"), CampsNotPlaced,
-			CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0 ? TEXT("drawn for testing only") : TEXT("not shown")));
-	}
-	if (UnverifiedCount > 0)
-	{
-		Out.Add(TEXT("Camp positions are approximate and unverified. Hollow camp: position worked out, not sourced"));
+		Items.Add(TEXT("Schematic link, not the climbed line"));
 	}
 	if (HazardCellCount > 0 && IsLayerOn(TEXT("hazards")))
 	{
-		Out.Add(FString::Printf(TEXT("%d hazard cells received, not drawn in this version"), HazardCellCount));
+		Items.Add(TEXT("Hazard cells are not drawn in this version"));
 	}
-	Out.Add(TEXT("Cloud and weather look are illustrative, not a forecast"));
+	if (CampsNotPlaced > 0)
+	{
+		Items.Add(FString::Printf(TEXT("%d camps %s: position unconfirmed"), CampsNotPlaced,
+			CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0 ? TEXT("drawn for testing only") : TEXT("not shown")));
+	}
+	if (bRouteKnown && RouteLine.Num() == 0)
+	{
+		Items.Add(TEXT("No mapped route to show"));
+	}
+	if (Waypoints.ContainsByPredicate([](const FS8KMapPoint& Point) { return Point.bDerived; }))
+	{
+		Items.Add(TEXT("Hollow camp: position worked out, not sourced"));
+	}
+
+	TArray<FString> Out;
+	if (bCreditsOpen)
+	{
+		Out.Append(Credits);
+		if (!RouteBasis.IsEmpty() && RouteLine.Num() > 0)
+		{
+			Out.Add(FString(TEXT("Route: ")) + RouteBasis);
+		}
+	}
+	Out.Add(TEXT("Illustrative cloud, not a forecast. Routes and camps approximate, not for navigation."));
+	if (Items.Num() > 0)
+	{
+		FString Line = Items[0];
+		for (int32 i = 1; i < FMath::Min(Items.Num(), 3); ++i)
+		{
+			Line += TEXT("  |  ");
+			Line += *Items[i];
+		}
+		Out.Add(Line);
+	}
+	FString Credit = CreditLine;
 	if (const FString* Date = SnowDates.Find(CurrentLevel))
 	{
-		Out.Add(FString::Printf(TEXT("Snow as on %s: contains modified Copernicus Sentinel data %s"), **Date, *Date->Right(4)));
+		// The wording Copernicus asks for, with the year of the scene.
+		Credit += FString::Printf(TEXT(" Contains modified Copernicus Sentinel data %s (snow on %s)."), *Date->Right(4), **Date);
 	}
-	Out.Append(Credits);
+	Out.Add(Credit + (bCreditsOpen ? TEXT(" Click to close.") : TEXT(" Click for full credits.")));
 	return Out;
 }
 
@@ -1413,6 +1426,11 @@ void US8KEmbedSubsystem::UpdatePick(double Now)
 		return;
 	}
 
+	if (CreditArea.IsInside(PressAt))
+	{
+		bCreditsOpen = !bCreditsOpen;
+		return;
+	}
 	PickAt(PressAt);
 }
 

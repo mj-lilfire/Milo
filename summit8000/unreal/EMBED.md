@@ -267,8 +267,10 @@ page keeps the newest and sends it again to a host that joins, as it does for `v
 - `rects` must include **every** area that should take clicks, open menus and dialogs included. Use
   `blur: false` for areas without glass, such as plates.
 - `radius` is the shell's corner radius. The page's own tint and edges are drawn by the page.
-- `notes` is where the bottom left corner of the host's notes goes. Keep a clear column above it,
-  about 200 px high: the notes must never be covered.
+- `notes` is where the bottom left corner of the host's notes goes. Keep the area above it clear, about
+  100 px high and 900 px wide: the notes must never be covered. There are three lines: the standing
+  caution, what applies now (sample data always first), and the credits. Clicking the credits opens
+  the full text above them for as long as the user wants it.
 - The host's `hello` lists the capability `glassBlur`. The page can switch to `data-glass="full"` when
   it sees that, and stay on `lite` otherwise.
 - Please do not send during an animation at full rate; ten a second is enough.

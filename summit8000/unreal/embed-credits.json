@@ -1,7 +1,11 @@
 {
-  "about": "Credits shown in the combined app. Snow dates are from the per-peak table in NOTES.md; keep them in step when a level is rebuilt from another scene.",
-  "always": [
-    "Terrain: NASA High Mountain Asia 8 m DEM (Shean 2017, doi:10.5067/KXOVQ9L172S2); Copernicus DEM in the gaps and far ground"
+  "about": "Credits shown in the combined app: 'short' is always on screen, 'full' opens when it is clicked. Do not shorten wording a licence requires. The Copernicus DEM wording is copied from terrain/everest.json, and HANDOFF.md says it is partly from memory: check it before the app is given to anyone else. Snow dates are from the per-peak table in NOTES.md; keep them in step when a level is rebuilt from another scene.",
+  "short": "Terrain: NASA HMA 8 m, Copernicus DEM. © OpenStreetMap contributors.",
+  "full": [
+    "NASA High Mountain Asia: Shean, D. (2017). High Mountain Asia 8-meter DEM Mosaics Derived from Optical Imagery, Version 1. NASA NSIDC DAAC. doi:10.5067/KXOVQ9L172S2",
+    "Gaps in that terrain: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "Far ground: Copernicus DEM GLO-90, same terms. Scenery only.",
+    "Glacier outlines: © OpenStreetMap contributors, Open Database Licence, openstreetmap.org/copyright"
   ],
   "snow": {
     "Everest": "2 March 2025",
