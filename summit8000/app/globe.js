@@ -358,6 +358,7 @@ export function createGlobe(container, { rows = [], home, onPick = () => {}, onR
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) ground[i] = Math.max(ground[i], at(clamp(u + a / w, 0, 1), clamp(v + b / h, 0, 1)));
     });
     isReady = true;
+    if (document.visibilityState !== 'visible') root.classList.add('is-instant'); // a hidden page pauses the fade part way
     root.classList.add('is-ready');
     apply();
     onReady();
