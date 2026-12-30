@@ -19,7 +19,7 @@ Only Epic's documentation and the npm font packages could be opened from this en
 1. **Make the whole pilot in Unreal first, with nothing bought.** The look depends more on light, camera distance and cloud than on plugins. The first purchase worth considering is Ultra Dynamic Sky ($49.99 [S]), and only after the free cloud settings in section 2 have been tried.
 2. **Keep the camera 4 km or more from what it is looking at, 8 to 10 km where possible.** Terrain holds from 8 to 10 km, is acceptable at 4 to 6 km on 8 m data, and goes soft under 2 to 3 km [P]. No plugin fixes this: the missing detail is not in the data. Hide near ground with cloud.
 3. **Build the plume as real volume inside the engine's cloud material**, not as planes. Reasons in section 2.
-4. **Open each film with the name standing in the sky behind the summit, lit by the same low sun**, with the height below. It appears once, in the first 8 seconds. Three lettering options are in `mockups/`; the owner has still to choose.
+4. **Open each film with the name standing in the sky behind the summit, lit by the same low sun**, with the height below. It appears once, in the first 8 seconds. The owner chose the tall lettering on 30 December.
 5. **Draw full base-camp-to-summit routes for three routes only:** Everest South Col, Everest North Col, and Manaslu. Those are the only mapped lines that reach a summit (section 6). The other films should be made without a complete route.
 6. **Music: use Scott Buckley's CC BY tracks for the pilot (free), and move to one paid library for the series.** Epidemic Sound or Artlist both fit; compare their current business terms first.
 7. **Do not generate climbers inside route shots.** At the distances where the terrain looks real, a climber is 1 to 4 pixels tall in 4K [M]. Use a line of head torches at dawn, made in Unreal and labelled illustrative. For close human shots, license real Everest footage (about $69 to $89 a clip [S]) before trying Higgsfield.
@@ -152,7 +152,7 @@ All platform figures are [S]. Three points matter:
 
 ## 5. The opening title
 
-Third version, after the owner twice asked for much better lettering and after the creative director's critique. **The typeface is not chosen yet.**
+Third version, after the owner twice asked for much better lettering and after the creative director's critique. **The owner has chosen Tall (Anton) for all films, and to keep the project's own music.**
 
 | | Look | Files in `mockups/` |
 |---|---|---|
@@ -185,6 +185,7 @@ Improved picture: `title-tall-v2-9x16.jpg`. Further quality now comes from real 
 |---|---|---|---|---|
 | Everest | 239.8° | 5.5° | About 16:33 Nepal time, 21 December | 11.8 km west and 0.75 km south of the summit, 6,900 m |
 | K2 film | 113° | 27° | About 08:05 Pakistan time, 25 September | From the south, 13.4 km closing to 12.2 km, about 7,200 m |
+| K2 sunrise | 90.8° to 93.1° | -0.5° to 2.8° | 05:46 to 06:02 Pakistan time, 25 September | From the south, about 15.6 km, drifting from bearing 176° to 180.5°, 7,100 to 7,250 m |
 
 - Dates and times are calculated from the sun's position, to within a few minutes.
 - The first sunset stills used 233°, a direction the sun never has at that height there. Options B and C 16:9 still show it; the difference is small.
