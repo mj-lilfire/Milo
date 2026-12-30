@@ -134,7 +134,7 @@ To the PC session:
 To the web tool session, all additive, protocol version stays 1:
 
 1. `route` waypoints: `placed` and `positionVerified` (booleans). Please also say what "placed" is to
-   mean. If it means `positionVerified`, only three or so summits and no camps would be drawn.
+   mean. If it means `positionVerified`, only four summits and no camps would be drawn.
 2. `route`: `linePlaced` (boolean) and `basis` (short text: what the line is, and any credit it
    needs, such as OpenStreetMap's). `app/bridge.js` strips fields it does not know, so they are
    needed there as well as in `routeScene`.
