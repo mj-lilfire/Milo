@@ -258,7 +258,7 @@ class Overlay:
                 if k.sum() < 2: continue
                 Q = P[k]; x, y, front = c.project(Q + [0, 0, .012])
                 vis = self._vis(c, P, s)[k] & front; seen = vis[-1]
-                if layer == -1: gone = ~self._vis(c, P, s)[k]; vis = np.convolve(gone, [1, 1, 1], "same").astype(bool) & front     # one step into the visible part, so the two meet
+                if layer == -1: gone = ~self._vis(c, P, s)[k]; vis = (gone | np.r_[gone[1:], False] | np.r_[False, gone[:-1]]) & front     # one step into the visible part, so the two meet
                 if layer != -1 and seen: head = (x[-1] * S, y[-1] * S)
                 if dash:                                         # evenly spaced on screen as the line finishes drawing, then fixed to the ground so they never crawl
                     weak = self.sure[n - self.solid] == "weak"; u = self._even(n)[k] / (self.u / self.W); vis = vis & ((u / (40 if weak else 34) % 1) < (.42 if weak else .6))     # least certain: shorter dashes, wider gaps
@@ -281,16 +281,16 @@ class Overlay:
         h = h if isinstance(h, dict) else {}; return h.get("strength", .3) * min(max(t - h.get("start", 0), 0) / 1.2, 1)
 
     def faint_window(self):
-        """(first, last) second at which a hidden part of at least 1% of the frame is on screen, or None"""
+        """(first, last) second at which a hidden part of at least 0.2% of the frame is on screen: the caption stays up from the first such moment to the last, or None"""
         if not hasattr(self, "_fw"):
             r = self.plan["route"]; T = []
-            for t in np.arange(r["start"], r["end"], .5):
+            for t in np.arange(r["start"], r["end"], .25):
                 if self._faint(t) <= 0: continue
                 c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), 1000, 1000 * self.H / self.W); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); up = f * f * (3 - 2 * f) * self.total; long = 0
                 for P, s in self.pieces:
                     x, y, ok = c.project(P); g = ~self._bridge(c.visible(P, self.ter), s) & ok & (s <= up) & (x > 0) & (x < 1000) & (y > 0) & (y < c.H); long += (np.hypot(np.diff(x), np.diff(y)) * (g[1:] & g[:-1])).sum()
-                if long > 10: T.append(t)
-            self._fw = (T[0], T[-1] + .5) if T else None
+                if long > 2: T.append(t)
+            self._fw = (max(T[0] - .4, r["start"]), T[-1] + .6) if T else None
         return self._fw
 
     def _approx_label(self, d, c, a, upto, S):

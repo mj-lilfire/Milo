@@ -184,6 +184,11 @@ def test_hidden_parts_are_faint_solid_and_optional():
 def test_hidden_and_not_mapped_is_faint_and_dashed():
     v, c = _hidden("shishapangma", True); h, _s = _look(v, c, 30, v.pieces[v.solid:]); on = ((h[:, 3] > 50) & (h[:, 3] < 110) & (h[:, 0] > 200) & (h[:, 2] < 90)).mean(); assert .15 < on < .75, on; assert "approximate" in [q[0] for q in v.drawn]
 
+def test_every_frame_of_the_drawing_can_be_drawn():
+    """the first frames hold only two or three points of the line"""
+    v, c = _hidden("everest-south-col", True); a = int(v.plan["route"]["start"] * 24)
+    for i in range(a, a + 40): v.frame(i)
+
 def test_hidden_parts_need_their_caption():
     import json
     v, c = _hidden("everest-south-col", True); p = json.loads(json.dumps(v.plan)); p["captions"] = [k for k in p["captions"] if k["kind"] != "faint"]
