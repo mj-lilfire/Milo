@@ -1,0 +1,1203 @@
+#include "S8KEmbedSubsystem.h"
+
+#include "../S8KSkyController.h"
+#include "S8KEmbedBridge.h"
+#include "SS8KMapOverlay.h"
+
+#include "Components/StaticMeshComponent.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/ViewportSplitScreen.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
+#include "IWebBrowserWindow.h"
+#include "InputCoreTypes.h"
+#include "Kismet/GameplayStatics.h"
+#include "LandscapeHeightfieldCollisionComponent.h"
+#include "LandscapeProxy.h"
+#include "Misc/CommandLine.h"
+#include "Misc/DateTime.h"
+#include "Misc/FileHelper.h"
+#include "Misc/PackageName.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "SWebBrowser.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "WebBrowserModule.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SBoxPanel.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogS8KEmbed, Log, All);
+
+static TAutoConsoleVariable<int32> CVarS8KEmbedDrawUnplaced(
+	TEXT("s8k.Embed.DrawUnplaced"), 0,
+	TEXT("1 also draws route points the web tool has not marked as placed, labelled as such. For testing only."));
+
+static TAutoConsoleVariable<int32> CVarS8KEmbedShrinkView(
+	TEXT("s8k.Embed.ShrinkView"), 1,
+	TEXT("1 fits the 3D view into the space the panels leave. 0 leaves it full size behind them."));
+
+namespace S8KEmbedPrivate
+{
+	/** Page start-up sizes in Slate units: BRIDGE.md section 8. */
+	static double PanelSize(const FString& Edge)
+	{
+		if (Edge == TEXT("top"))
+		{
+			return 64.0;
+		}
+		if (Edge == TEXT("bottom"))
+		{
+			return 300.0;
+		}
+		return Edge == TEXT("right") ? 360.0 : 320.0;
+	}
+
+	static bool ReadPair(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, FVector2D& Out)
+	{
+		if (!Object.IsValid() || !Object->HasTypedField<EJson::Array>(Field))
+		{
+			return false;
+		}
+		const TArray<TSharedPtr<FJsonValue>>& Pair = Object->GetArrayField(Field);
+		if (Pair.Num() != 2 || Pair[0]->Type != EJson::Number || Pair[1]->Type != EJson::Number)
+		{
+			return false;
+		}
+		Out = FVector2D(Pair[0]->AsNumber(), Pair[1]->AsNumber());
+		return true;
+	}
+
+	static bool ReadNumber(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, double& Out)
+	{
+		if (!Object.IsValid() || !Object->HasTypedField<EJson::Number>(Field))
+		{
+			return false;
+		}
+		Out = Object->GetNumberField(Field);
+		return true;
+	}
+
+	/** True only when the field is there and is true. */
+	static bool IsTrue(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field)
+	{
+		return Object.IsValid() && Object->HasTypedField<EJson::Boolean>(Field) && Object->GetBoolField(Field);
+	}
+
+	static FString ReadText(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field)
+	{
+		return Object.IsValid() && Object->HasTypedField<EJson::String>(Field) ? Object->GetStringField(Field).Left(120) : FString();
+	}
+
+	static TArray<TSharedPtr<FJsonValue>> MakePair(double A, double B)
+	{
+		TArray<TSharedPtr<FJsonValue>> Out;
+		Out.Add(MakeShared<FJsonValueNumber>(A));
+		Out.Add(MakeShared<FJsonValueNumber>(B));
+		return Out;
+	}
+
+	static FString Metres(double AltM)
+	{
+		return FString::Printf(TEXT("about %d m"), FMath::RoundToInt32(AltM));
+	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// Start and stop
+
+void US8KEmbedSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	bWanted = FParse::Param(FCommandLine::Get(), TEXT("S8KEmbed"));
+
+	Protocol.NowMs = []() { return (FDateTime::UtcNow() - FDateTime(1970, 1, 1)).GetTicks() / ETimespan::TicksPerMillisecond; };
+	Protocol.OnSend = [this](const FString& Text) { SendToPanels(Text, INDEX_NONE); };
+	Protocol.OnRelay = [this](const FString& Text, int32 From) { SendToPanels(Text, From); };
+	Protocol.OnStateChanged = [this](const TArray<FString>& Keys) { OnStateChanged(Keys); };
+	Protocol.OnScene = [this](const FString& Type, const TSharedPtr<FJsonObject>& Payload) { OnScene(Type, Payload); };
+	Protocol.OnNote = [](const FString& Text) { UE_LOG(LogS8KEmbed, Warning, TEXT("%s"), *Text); };
+
+	IConsoleManager& Console = IConsoleManager::Get();
+	ConsoleCommands.Add(Console.RegisterConsoleCommand(TEXT("s8k.Embed.Open"), TEXT("Dock the web tool panels."),
+		FConsoleCommandDelegate::CreateUObject(this, &US8KEmbedSubsystem::OpenPanels)));
+	ConsoleCommands.Add(Console.RegisterConsoleCommand(TEXT("s8k.Embed.Close"), TEXT("Remove the web tool panels."),
+		FConsoleCommandDelegate::CreateUObject(this, &US8KEmbedSubsystem::ClosePanels)));
+	ConsoleCommands.Add(Console.RegisterConsoleCommand(TEXT("s8k.Embed.Reload"), TEXT("Reload the web tool panels."),
+		FConsoleCommandDelegate::CreateUObject(this, &US8KEmbedSubsystem::ReloadPanels)));
+
+	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &US8KEmbedSubsystem::Tick), 0.0f);
+}
+
+void US8KEmbedSubsystem::Deinitialize()
+{
+	FTSTicker::GetCoreTicker().RemoveTicker(TickHandle);
+	for (IConsoleObject* Command : ConsoleCommands)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(Command);
+	}
+	ConsoleCommands.Reset();
+	ClosePanels();
+	Super::Deinitialize();
+}
+
+void US8KEmbedSubsystem::OpenPanels()
+{
+	bWanted = true;
+	UGameViewportClient* Viewport = GetGameInstance()->GetGameViewportClient();
+	if (bOpen || !Viewport)
+	{
+		return;   // Tick tries again once there is a window
+	}
+	if (!IWebBrowserModule::Get().IsWebModuleAvailable())
+	{
+		UE_LOG(LogS8KEmbed, Error, TEXT("Unreal's web browser module is not available, so no panels can be shown."));
+		bWanted = false;
+		return;
+	}
+	LoadPeaks();
+
+	FString BaseUrl = TEXT("http://127.0.0.1:8000/summit8000/");
+	FParse::Value(FCommandLine::Get(), TEXT("S8KWebUrl="), BaseUrl);
+	if (!BaseUrl.EndsWith(TEXT("/")))
+	{
+		BaseUrl += TEXT("/");
+	}
+	FString EdgeList = TEXT("right+top");
+	FParse::Value(FCommandLine::Get(), TEXT("S8KPanels="), EdgeList);
+	TArray<FString> Asked;
+	EdgeList.ToLower().ParseIntoArray(Asked, TEXT("+"));
+
+	Panels.Reset();
+	Bridges.Reset();
+	for (const TCHAR* EdgeText : { TEXT("top"), TEXT("left"), TEXT("right"), TEXT("bottom") })
+	{
+		const FString Edge(EdgeText);
+		if (!Asked.Contains(Edge))
+		{
+			continue;
+		}
+		const int32 Index = Panels.AddDefaulted();
+		FPanel& Panel = Panels[Index];
+		Panel.Edge = Edge;
+		Panel.Url = BaseUrl + TEXT("index.html?embed=panel&panel=") + Edge;
+
+		US8KEmbedBridge* Bridge = NewObject<US8KEmbedBridge>(this);
+		Bridge->WidgetIndex = Index;
+		// Handled in Tick, not here: the page is still inside its own call at this point.
+		Bridge->OnMessage = [this](const FString& Text, int32 From) { Inbox.Emplace(Text, From); };
+		Bridges.Add(Bridge);
+
+		Panel.Browser = SNew(SWebBrowser)
+			.InitialURL(Panel.Url)
+			.ShowControls(false)
+			.ShowAddressBar(false)
+			.ShowErrorMessage(false)
+			.SupportsTransparency(false)
+			.BrowserFrameRate(30)
+			.BackgroundColor(FColor(11, 16, 22))
+			.OnLoadError(FSimpleDelegate::CreateUObject(this, &US8KEmbedSubsystem::OnPageLoadFailed, Index))
+			.OnLoadCompleted(FSimpleDelegate::CreateUObject(this, &US8KEmbedSubsystem::OnPageLoaded, Index))
+			.OnConsoleMessage_Lambda([Edge](const FString& Message, const FString& Source, int32 Line, EWebBrowserConsoleLogSeverity Severity)
+			{
+				if (Severity == EWebBrowserConsoleLogSeverity::Error || Severity == EWebBrowserConsoleLogSeverity::Fatal)
+				{
+					UE_LOG(LogS8KEmbed, Error, TEXT("[%s page] %s (%s:%d)"), *Edge, *Message, *Source, Line);
+				}
+				else
+				{
+					UE_LOG(LogS8KEmbed, Log, TEXT("[%s page] %s"), *Edge, *Message);
+				}
+			});
+		// Page side: window.ue.summit8000.postmessage(text)
+		Panel.Browser->BindUObject(TEXT("summit8000"), Bridge, true);
+		UE_LOG(LogS8KEmbed, Display, TEXT("Panel %s: %s"), *Edge, *Panel.Url);
+	}
+	if (Panels.Num() == 0)
+	{
+		UE_LOG(LogS8KEmbed, Error, TEXT("-S8KPanels= names no edge. Use left, right, top, bottom joined with +."));
+		bWanted = false;
+		return;
+	}
+
+	auto PanelBox = [this](const TCHAR* Edge) -> TSharedPtr<SWidget>
+	{
+		for (const FPanel& Panel : Panels)
+		{
+			if (Panel.Edge == Edge)
+			{
+				const float Size = (float)S8KEmbedPrivate::PanelSize(Panel.Edge);
+				const bool bRow = Panel.Edge == TEXT("top") || Panel.Edge == TEXT("bottom");
+				TSharedRef<SBox> Box = SNew(SBox)[Panel.Browser.ToSharedRef()];
+				if (bRow)
+				{
+					Box->SetHeightOverride(Size);
+				}
+				else
+				{
+					Box->SetWidthOverride(Size);
+				}
+				return Box;
+			}
+		}
+		return nullptr;
+	};
+
+	TSharedRef<SS8KMapOverlay> Overlay = SNew(SS8KMapOverlay, this);
+	TSharedRef<SHorizontalBox> Middle = SNew(SHorizontalBox);
+	Middle->SetVisibility(EVisibility::SelfHitTestInvisible);
+	if (TSharedPtr<SWidget> Left = PanelBox(TEXT("left")))
+	{
+		Middle->AddSlot().AutoWidth()[Left.ToSharedRef()];
+	}
+	Middle->AddSlot().FillWidth(1.0f)[Overlay];
+	if (TSharedPtr<SWidget> Right = PanelBox(TEXT("right")))
+	{
+		Middle->AddSlot().AutoWidth()[Right.ToSharedRef()];
+	}
+	TSharedRef<SVerticalBox> Whole = SNew(SVerticalBox);
+	Whole->SetVisibility(EVisibility::SelfHitTestInvisible);
+	if (TSharedPtr<SWidget> Top = PanelBox(TEXT("top")))
+	{
+		Whole->AddSlot().AutoHeight()[Top.ToSharedRef()];
+	}
+	Whole->AddSlot().FillHeight(1.0f)[Middle];
+	if (TSharedPtr<SWidget> Bottom = PanelBox(TEXT("bottom")))
+	{
+		Whole->AddSlot().AutoHeight()[Bottom.ToSharedRef()];
+	}
+
+	Root = Whole;
+	Centre = Overlay;
+	Viewport->AddViewportWidgetContent(Whole, 10);
+	bOpen = true;
+	LastWorld.Reset();     // makes Tick look at the level that is open now
+	InputSetFor.Reset();
+}
+
+void US8KEmbedSubsystem::ClosePanels()
+{
+	bWanted = false;
+	if (!bOpen)
+	{
+		return;
+	}
+	bOpen = false;
+	UGameInstance* Instance = GetGameInstance();
+	UGameViewportClient* Viewport = Instance ? Instance->GetGameViewportClient() : nullptr;
+	if (Viewport)
+	{
+		if (Root.IsValid())
+		{
+			Viewport->RemoveViewportWidgetContent(Root.ToSharedRef());
+		}
+		ViewOrigin = FVector2D::ZeroVector;
+		ViewSize = FVector2D(1.0, 1.0);
+		if (Viewport->SplitscreenInfo.Num() > 0 && Viewport->SplitscreenInfo[ESplitScreenType::None].PlayerData.Num() > 0)
+		{
+			Viewport->SplitscreenInfo[ESplitScreenType::None].PlayerData[0] = FPerPlayerSplitscreenData(1.0f, 1.0f, 0.0f, 0.0f);
+		}
+	}
+	for (int32 i = 0; i < Panels.Num(); ++i)
+	{
+		if (Panels[i].Browser.IsValid() && Bridges.IsValidIndex(i))
+		{
+			Panels[i].Browser->UnbindUObject(TEXT("summit8000"), Bridges[i], true);
+		}
+	}
+	Root.Reset();
+	Centre.Reset();
+	Panels.Reset();
+	Bridges.Reset();
+	Inbox.Reset();
+	ClearScene();
+	if (APlayerController* Player = GetPlayer())
+	{
+		Player->SetShowMouseCursor(false);
+		Player->SetInputMode(FInputModeGameOnly());
+	}
+}
+
+void US8KEmbedSubsystem::ReloadPanels()
+{
+	for (FPanel& Panel : Panels)
+	{
+		Panel.Browser->LoadURL(Panel.Url);
+	}
+}
+
+void US8KEmbedSubsystem::LoadPeaks()
+{
+	Peaks.Reset();
+	const FString File = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("../data/peaks.json")));
+	FString Text;
+	TArray<TSharedPtr<FJsonValue>> List;
+	if (!FFileHelper::LoadFileToString(Text, *File) || !FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(Text), List))
+	{
+		UE_LOG(LogS8KEmbed, Error, TEXT("Could not read %s, so peaks cannot be opened from the panels."), *File);
+		return;
+	}
+	for (const TSharedPtr<FJsonValue>& Entry : List)
+	{
+		if (Entry->Type != EJson::Object)
+		{
+			continue;
+		}
+		const TSharedPtr<FJsonObject> Object = Entry->AsObject();
+		S8KEmbedMath::FPeak Peak;
+		Peak.Id = S8KEmbedPrivate::ReadText(Object, TEXT("id"));
+		Peak.Name = S8KEmbedPrivate::ReadText(Object, TEXT("name"));
+		if (!Peak.Id.IsEmpty() && S8KEmbedPrivate::ReadNumber(Object, TEXT("lat"), Peak.LatDeg)
+			&& S8KEmbedPrivate::ReadNumber(Object, TEXT("lon"), Peak.LonDeg))
+		{
+			Peaks.Add(Peak);
+		}
+	}
+	UE_LOG(LogS8KEmbed, Display, TEXT("Read %d peaks from %s"), Peaks.Num(), *File);
+}
+
+const S8KEmbedMath::FPeak* US8KEmbedSubsystem::FindPeak(const FString& Id) const
+{
+	return Peaks.FindByPredicate([&Id](const S8KEmbedMath::FPeak& Peak) { return Peak.Id == Id; });
+}
+
+APlayerController* US8KEmbedSubsystem::GetPlayer() const
+{
+	UGameInstance* Instance = GetGameInstance();
+	return Instance ? Instance->GetFirstLocalPlayerController() : nullptr;
+}
+
+void US8KEmbedSubsystem::ShowNotice(const FString& Text, double Seconds)
+{
+	Notice = Text;
+	NoticeUntil = FPlatformTime::Seconds() + Seconds;
+	UE_LOG(LogS8KEmbed, Display, TEXT("%s"), *Text);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pages
+
+void US8KEmbedSubsystem::SendToPanels(const FString& JsonText, int32 ExceptPanel)
+{
+	// The page takes the message as a JSON string and parses it, so nothing in it can run as script.
+	const FString Script = FString(TEXT("window.summit8000Receive&&window.summit8000Receive("))
+		+ FS8KEmbedProtocol::ToJavaScriptString(JsonText) + TEXT(");");
+	for (int32 i = 0; i < Panels.Num(); ++i)
+	{
+		if (i != ExceptPanel && Panels[i].Browser.IsValid())
+		{
+			Panels[i].Browser->ExecuteJavascript(Script);
+		}
+	}
+}
+
+void US8KEmbedSubsystem::OnPageLoadFailed(int32 Index)
+{
+	if (Panels.IsValidIndex(Index))
+	{
+		Panels[Index].RetryAt = FPlatformTime::Seconds() + 3.0;
+		ShowNotice(FString::Printf(TEXT("Web tool not reached at %s. Is its server running? Trying again."), *Panels[Index].Url));
+	}
+}
+
+void US8KEmbedSubsystem::OnPageLoaded(int32 Index)
+{
+	UE_LOG(LogS8KEmbed, Display, TEXT("Panel %d has loaded its page"), Index);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Every frame
+
+bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
+{
+	if (!bOpen)
+	{
+		if (bWanted && GetPlayer())
+		{
+			OpenPanels();
+		}
+		return true;
+	}
+	UGameInstance* Instance = GetGameInstance();
+	UGameViewportClient* Viewport = Instance ? Instance->GetGameViewportClient() : nullptr;
+	UWorld* World = Instance ? Instance->GetWorld() : nullptr;
+	APlayerController* Player = GetPlayer();
+	if (!Viewport || !World || !Player)
+	{
+		return true;   // between levels
+	}
+	const double Now = FPlatformTime::Seconds();
+
+	if (World != LastWorld.Get())
+	{
+		OnNewWorld(World);
+	}
+	if (Root.IsValid() && !Root->IsParentValid())
+	{
+		Viewport->AddViewportWidgetContent(Root.ToSharedRef(), 10);
+	}
+
+	const TArray<TPair<FString, int32>> Messages = MoveTemp(Inbox);
+	Inbox.Reset();
+	for (const TPair<FString, int32>& Message : Messages)
+	{
+		Protocol.Receive(Message.Key, Message.Value, Now);
+	}
+
+	for (FPanel& Panel : Panels)
+	{
+		if (Panel.RetryAt > 0.0 && Now >= Panel.RetryAt)
+		{
+			Panel.RetryAt = 0.0;
+			Panel.Browser->LoadURL(Panel.Url);
+		}
+	}
+
+	UpdateInputMode();
+	UpdateViewRect();
+
+	if (!PendingLevel.IsEmpty())
+	{
+		// A few frames' wait lets the notice appear before loading stops the picture.
+		if (--PendingLevelTicks <= 0)
+		{
+			const FString Level = PendingLevel;
+			PendingLevel.Reset();
+			UE_LOG(LogS8KEmbed, Display, TEXT("Opening level %s"), *Level);
+			UGameplayStatics::OpenLevel(World, FName(*Level));
+		}
+		return true;
+	}
+	if (SettleTicks > 0)
+	{
+		if (--SettleTicks == 0)
+		{
+			ApplySun();
+			ApplyWeather();
+			DrapeRetries = 10;
+			NextDrapeAt = 0.0;
+			if (bCameraWaiting)
+			{
+				ApplyCamera();
+			}
+		}
+		return true;
+	}
+	if (DrapeRetries > 0 && Now >= NextDrapeAt)
+	{
+		DrapeAll();
+		NextDrapeAt = Now + 1.0;
+	}
+	UpdateSight();
+	UpdatePick(Now);
+	UpdateCamera(Now);
+	return true;
+}
+
+void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
+{
+	LastWorld = World;
+	CurrentLevel = UWorld::RemovePIEPrefix(FPackageName::GetShortName(World->GetOutermost()->GetName()));
+	Landscapes.Reset();
+	for (TActorIterator<ALandscapeProxy> It(World); It; ++It)
+	{
+		Landscapes.Add(*It);
+	}
+	// A route overlay saved in the level would be drawn as well as the panel's.
+	int32 Hidden = 0;
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		if (It->ActorHasTag(TEXT("S8K_Route")))
+		{
+			It->SetActorHiddenInGame(true);
+			++Hidden;
+		}
+	}
+	UE_LOG(LogS8KEmbed, Display, TEXT("Level %s: %d landscape actors, %d saved route actors hidden"), *CurrentLevel, Landscapes.Num(), Hidden);
+
+	const FString Chosen = StateText(TEXT("peakId"));
+	if (Chosen.IsEmpty() || S8KEmbedMath::LevelName(Chosen) != CurrentLevel)
+	{
+		// The level was opened from Unreal, not from a panel: the panels follow it.
+		for (const S8KEmbedMath::FPeak& Peak : Peaks)
+		{
+			if (Peak.Id == S8KEmbedMath::HostPeakId(Peak.Id) && S8KEmbedMath::LevelName(Peak.Id) == CurrentLevel)
+			{
+				ClearScene();
+				bCameraWaiting = false;
+				ShownPeakId = Peak.Id;
+				Protocol.SetLocalState(TEXT("peakId"), MakeShared<FJsonValueString>(Peak.Id), true);
+				break;
+			}
+		}
+	}
+	UpdateOffset(StateText(TEXT("peakId")));
+	for (TArray<FS8KMapPoint>* List : { &RouteLine, &Waypoints, &Markers })
+	{
+		for (FS8KMapPoint& Point : *List)
+		{
+			Point.bOnGround = false;   // it may have been placed on the level before this one
+		}
+	}
+	SettleTicks = 5;
+	bPoseSent = false;
+}
+
+FString US8KEmbedSubsystem::StateText(const TCHAR* Key) const
+{
+	const TSharedPtr<FJsonValue> Value = Protocol.GetState(Key);
+	return Value.IsValid() && Value->Type == EJson::String ? Value->AsString() : FString();
+}
+
+bool US8KEmbedSubsystem::IsLayerOn(const TCHAR* Layer) const
+{
+	const TSharedPtr<FJsonValue> Value = Protocol.GetState(TEXT("layers"));
+	if (!Value.IsValid() || Value->Type != EJson::Object)
+	{
+		return true;
+	}
+	const TSharedPtr<FJsonObject> Layers = Value->AsObject();
+	return !Layers->HasTypedField<EJson::Boolean>(Layer) || Layers->GetBoolField(Layer);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Messages
+
+void US8KEmbedSubsystem::OnStateChanged(const TArray<FString>& Keys)
+{
+	// The peak comes first in Keys, so a camera sent with it is held for the new level.
+	for (const FString& Key : Keys)
+	{
+		if (Key == TEXT("peakId"))
+		{
+			OnPeakChosen(StateText(TEXT("peakId")));
+		}
+		else if (Key == TEXT("camera"))
+		{
+			bCameraWaiting = true;
+			if (PendingLevel.IsEmpty() && SettleTicks == 0)
+			{
+				ApplyCamera();
+			}
+		}
+		else if (Key == TEXT("sun") && PendingLevel.IsEmpty())
+		{
+			ApplySun();
+		}
+		else if (Key == TEXT("weatherScenario") && PendingLevel.IsEmpty())
+		{
+			ApplyWeather();
+		}
+	}
+}
+
+void US8KEmbedSubsystem::OnPeakChosen(const FString& PeakId)
+{
+	if (PeakId == ShownPeakId)
+	{
+		return;   // the same choice again: the page will not send its route a second time
+	}
+	ShownPeakId = PeakId;
+	ClearScene();
+	bCameraWaiting = false;
+	const S8KEmbedMath::FPeak* Peak = FindPeak(PeakId);
+	if (!Peak)
+	{
+		// Only peaks in peaks.json are opened: the id comes from a page and becomes a level name.
+		ShowNotice(TEXT("The panel chose a peak this viewer does not know."));
+		return;
+	}
+	UpdateOffset(PeakId);
+	const FString Level = S8KEmbedMath::LevelName(PeakId);
+	if (Level == CurrentLevel)
+	{
+		PendingLevel.Reset();
+		return;
+	}
+	const FString Package = FString(TEXT("/Game/Maps/")) + Level;
+	if (!FPackageName::DoesPackageExist(Package))
+	{
+		PendingLevel.Reset();
+		ShowNotice(FString::Printf(TEXT("No 3D level has been built for %s on this computer. The 3D view still shows %s."), *Peak->Name, *CurrentLevel), 20.0);
+		return;
+	}
+	PendingLevel = Package;
+	PendingLevelTicks = 4;
+	ShowNotice(FString::Printf(TEXT("Opening %s. The picture stops while it loads."), *Peak->Name), 60.0);
+}
+
+void US8KEmbedSubsystem::UpdateOffset(const FString& PeakId)
+{
+	OffsetKm = FVector2D::ZeroVector;
+	const S8KEmbedMath::FPeak* Peak = FindPeak(PeakId);
+	const S8KEmbedMath::FPeak* Host = FindPeak(S8KEmbedMath::HostPeakId(PeakId));
+	if (Peak && Host && Peak != Host)
+	{
+		OffsetKm = S8KEmbedMath::PeakOffsetKm(*Peak, *Host);
+	}
+}
+
+void US8KEmbedSubsystem::OnScene(const FString& Type, const TSharedPtr<FJsonObject>& Payload)
+{
+	if (Type == TEXT("route"))
+	{
+		ReadRoute(Payload);
+	}
+	else if (Type == TEXT("markers"))
+	{
+		ReadMarkers(Payload);
+	}
+	else if (Type == TEXT("hazardCells"))
+	{
+		// Not drawn in this version; the caption says so.
+		HazardCellCount = Payload->HasTypedField<EJson::Array>(TEXT("cells")) ? Payload->GetArrayField(TEXT("cells")).Num() : 0;
+	}
+	// viewportRect belongs to the overlay layout, which this version does not have.
+}
+
+void US8KEmbedSubsystem::ClearScene()
+{
+	RouteLine.Reset();
+	Waypoints.Reset();
+	Markers.Reset();
+	RouteBasis.Reset();
+	NotPlacedCount = 0;
+	bLineNotPlaced = false;
+	HazardCellCount = 0;
+}
+
+void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
+{
+	using namespace S8KEmbedPrivate;
+	const FString RoutePeak = ReadText(Payload, TEXT("peakId"));
+	if (!RoutePeak.IsEmpty() && RoutePeak != StateText(TEXT("peakId")))
+	{
+		return;   // left over from the peak before; the right one follows
+	}
+	RouteLine.Reset();
+	Waypoints.Reset();
+	NotPlacedCount = 0;
+	bLineNotPlaced = false;
+	RouteBasis = ReadText(Payload, TEXT("basis"));
+	const bool bDrawAll = CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0;
+
+	if (Payload->HasTypedField<EJson::Array>(TEXT("waypoints")))
+	{
+		for (const TSharedPtr<FJsonValue>& Entry : Payload->GetArrayField(TEXT("waypoints")))
+		{
+			const TSharedPtr<FJsonObject> Object = Entry->Type == EJson::Object ? Entry->AsObject() : nullptr;
+			FS8KMapPoint Point;
+			double AltM = 0.0;
+			if (!ReadPair(Object, TEXT("positionKm"), Point.Km) || !ReadNumber(Object, TEXT("altM"), AltM))
+			{
+				continue;
+			}
+			const bool bPlaced = IsTrue(Object, TEXT("placed"));
+			if (!bPlaced)
+			{
+				++NotPlacedCount;
+				if (!bDrawAll)
+				{
+					continue;
+				}
+			}
+			Point.Label = ReadText(Object, TEXT("name")) + TEXT(", ") + Metres(AltM);
+			if (!bPlaced)
+			{
+				Point.Label += TEXT(" (NOT PLACED, test only)");
+			}
+			else if (!IsTrue(Object, TEXT("positionVerified")))
+			{
+				Point.Label += TEXT(" (position unverified)");
+			}
+			Waypoints.Add(Point);
+		}
+	}
+
+	if (Payload->HasTypedField<EJson::Array>(TEXT("polyline")))
+	{
+		TArray<FVector2D> Corners;
+		for (const TSharedPtr<FJsonValue>& Entry : Payload->GetArrayField(TEXT("polyline")))
+		{
+			if (Entry->Type != EJson::Array)
+			{
+				continue;
+			}
+			const TArray<TSharedPtr<FJsonValue>>& Numbers = Entry->AsArray();
+			if (Numbers.Num() == 3 && Numbers[0]->Type == EJson::Number && Numbers[1]->Type == EJson::Number)
+			{
+				Corners.Add(FVector2D(Numbers[0]->AsNumber(), Numbers[1]->AsNumber()));
+			}
+		}
+		bLineNotPlaced = Corners.Num() > 1 && !IsTrue(Payload, TEXT("linePlaced"));
+		if (Corners.Num() > 1 && (!bLineNotPlaced || bDrawAll))
+		{
+			// Points along each leg, so the line follows the ground: every 40 m, or further apart
+			// on a route so long that this would make more than about 1,500.
+			double LengthKm = 0.0;
+			for (int32 i = 1; i < Corners.Num(); ++i)
+			{
+				LengthKm += FVector2D::Distance(Corners[i - 1], Corners[i]);
+			}
+			const double StepKm = FMath::Max(0.04, LengthKm / 1500.0);
+			for (int32 i = 0; i < Corners.Num(); ++i)
+			{
+				const FVector2D From = Corners[FMath::Max(0, i - 1)];
+				const int32 Steps = FMath::Max(1, FMath::CeilToInt32(FVector2D::Distance(From, Corners[i]) / StepKm));
+				for (int32 s = (i == 0 ? Steps : 1); s <= Steps; ++s)
+				{
+					FS8KMapPoint Point;
+					Point.Km = FMath::Lerp(From, Corners[i], (double)s / Steps);
+					RouteLine.Add(Point);
+				}
+			}
+		}
+	}
+	UE_LOG(LogS8KEmbed, Display, TEXT("Route %s: %d line points, %d waypoints drawn, %d not marked as placed"),
+		*ReadText(Payload, TEXT("routeId")), RouteLine.Num(), Waypoints.Num(), NotPlacedCount);
+	DrapeRetries = 10;
+	NextDrapeAt = 0.0;
+}
+
+void US8KEmbedSubsystem::ReadMarkers(const TSharedPtr<FJsonObject>& Payload)
+{
+	using namespace S8KEmbedPrivate;
+	if (!Payload->HasTypedField<EJson::Array>(TEXT("markers")))
+	{
+		return;
+	}
+	Markers.Reset();
+	for (const TSharedPtr<FJsonValue>& Entry : Payload->GetArrayField(TEXT("markers")))
+	{
+		const TSharedPtr<FJsonObject> Object = Entry->Type == EJson::Object ? Entry->AsObject() : nullptr;
+		FS8KMapPoint Point;
+		double AltM = 0.0;
+		if (!ReadPair(Object, TEXT("positionKm"), Point.Km) || !ReadNumber(Object, TEXT("altM"), AltM))
+		{
+			continue;
+		}
+		Point.bMarker = true;
+		// Measured only when the page says so.
+		Point.bEstimated = !(Object->HasTypedField<EJson::Boolean>(TEXT("estimated")) && !Object->GetBoolField(TEXT("estimated")));
+		Point.bSelected = IsTrue(Object, TEXT("selected"));
+		Point.Label = ReadText(Object, TEXT("label")) + TEXT(", ") + Metres(AltM)
+			+ (Point.bEstimated ? TEXT(" (estimated)") : TEXT(" (reported fix)"));
+		Markers.Add(Point);
+	}
+	DrapeRetries = FMath::Max(DrapeRetries, 1);
+	NextDrapeAt = 0.0;
+}
+
+TArray<FString> US8KEmbedSubsystem::GetCaptions() const
+{
+	TArray<FString> Out;
+	const double Now = FPlatformTime::Seconds();
+	if (Now < NoticeUntil)
+	{
+		Out.Add(Notice);
+	}
+	if (!Protocol.HasLivePage(Now))
+	{
+		Out.Add(TEXT("Waiting for the web panels."));
+	}
+	if (NotPlacedCount > 0)
+	{
+		Out.Add(FString::Printf(TEXT("%d route points are not marked as placed%s."), NotPlacedCount,
+			CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0 ? TEXT(" and are drawn for testing only") : TEXT(" and are not drawn")));
+	}
+	if (bLineNotPlaced)
+	{
+		Out.Add(TEXT("The route line is not marked as placed."));
+	}
+	if (RouteLine.Num() > 0)
+	{
+		Out.Add(FString(TEXT("Route line: ")) + (RouteBasis.IsEmpty() ? FString(TEXT("schematic, not the climbed line")) : RouteBasis) + TEXT(". Faint where behind terrain."));
+	}
+	if (Markers.Num() > 0)
+	{
+		Out.Add(TEXT("Team markers come from the web panels; check there whether they are sample data. Hollow means estimated."));
+	}
+	if (HazardCellCount > 0 && IsLayerOn(TEXT("hazards")))
+	{
+		Out.Add(FString::Printf(TEXT("%d hazard cells received. This version does not draw them."), HazardCellCount));
+	}
+	return Out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Sky
+
+void US8KEmbedSubsystem::ApplySun()
+{
+	const TSharedPtr<FJsonValue> Value = Protocol.GetState(TEXT("sun"));
+	UWorld* World = LastWorld.Get();
+	double Azimuth = 0.0;
+	double Elevation = 0.0;
+	if (!World || !Value.IsValid() || Value->Type != EJson::Object
+		|| !S8KEmbedPrivate::ReadNumber(Value->AsObject(), TEXT("azimuthDeg"), Azimuth)
+		|| !S8KEmbedPrivate::ReadNumber(Value->AsObject(), TEXT("elevationDeg"), Elevation)
+		|| Elevation < -90.0 || Elevation > 90.0)
+	{
+		return;
+	}
+	for (TActorIterator<AS8KSkyController> It(World); It; ++It)
+	{
+		if (const S8KEmbedMath::FPeak* Peak = FindPeak(StateText(TEXT("peakId"))))
+		{
+			It->LatitudeDeg = (float)Peak->LatDeg;
+		}
+		int32 NearDay = It->DayOfYear;
+		FDateTime Clock;
+		if (FDateTime::ParseIso8601(*StateText(TEXT("now")), Clock))
+		{
+			NearDay = Clock.GetDayOfYear();
+		}
+		int32 Day = 1;
+		double Hours = 12.0;
+		S8KEmbedMath::SunToTime(It->LatitudeDeg, Azimuth, Elevation, NearDay, Day, Hours);
+		It->HoursPerSecond = 0.0f;
+		It->SetTime(Day, (float)Hours);
+		UE_LOG(LogS8KEmbed, Verbose, TEXT("Sun asked %.2f / %.2f, set %.2f / %.2f"), Azimuth, Elevation, It->SunAzimuthDeg, It->SunElevationDeg);
+		return;
+	}
+	ShowNotice(TEXT("This level has no sky controller, so the panel's clock does not move the sun."));
+}
+
+void US8KEmbedSubsystem::ApplyWeather()
+{
+	// Illustrative looks for the four named scenarios, not a forecast.
+	const FString Scenario = StateText(TEXT("weatherScenario"));
+	float Cloud = 0.0f;
+	float Haze = 0.0f;
+	if (Scenario == TEXT("clear"))
+	{
+		Cloud = 0.05f; Haze = 0.15f;
+	}
+	else if (Scenario == TEXT("valley-cloud"))
+	{
+		Cloud = 0.75f; Haze = 0.3f;
+	}
+	else if (Scenario == TEXT("jet-wind"))
+	{
+		Cloud = 0.25f; Haze = 0.2f;
+	}
+	else if (Scenario == TEXT("storm"))
+	{
+		Cloud = 1.0f; Haze = 0.9f;
+	}
+	else
+	{
+		return;   // none chosen: leave the level as it was built
+	}
+	if (UWorld* World = LastWorld.Get())
+	{
+		for (TActorIterator<AS8KSkyController> It(World); It; ++It)
+		{
+			It->SetWeather(Cloud, Haze);
+			return;
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ground
+
+bool US8KEmbedSubsystem::FindGround(double X, double Y, double& OutZ) const
+{
+	bool bFound = false;
+	for (const TWeakObjectPtr<ALandscapeProxy>& Landscape : Landscapes)
+	{
+		if (const ALandscapeProxy* Proxy = Landscape.Get())
+		{
+			const TOptional<float> Height = Proxy->GetHeightAtLocation(FVector(X, Y, 0.0), EHeightfieldSource::Complex);
+			if (Height.IsSet())
+			{
+				OutZ = Height.GetValue();
+				bFound = true;
+				break;
+			}
+		}
+	}
+	UWorld* World = LastWorld.Get();
+	if (bFound && World)
+	{
+		// The icefall is a separate mesh above a lowered landscape. Use its top where it has collision.
+		FHitResult Hit;
+		if (World->LineTraceSingleByChannel(Hit, FVector(X, Y, OutZ + 20000.0), FVector(X, Y, OutZ + 10.0), ECC_Visibility))
+		{
+			const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Hit.GetComponent());
+			if (Mesh && Mesh->GetStaticMesh() && Mesh->GetStaticMesh()->GetName().Contains(TEXT("Icefall")))
+			{
+				OutZ = Hit.ImpactPoint.Z;
+			}
+		}
+	}
+	return bFound;
+}
+
+void US8KEmbedSubsystem::DrapeAll()
+{
+	int32 Missing = 0;
+	for (TArray<FS8KMapPoint>* List : { &RouteLine, &Waypoints, &Markers })
+	{
+		for (FS8KMapPoint& Point : *List)
+		{
+			if (Point.bOnGround)
+			{
+				continue;
+			}
+			Point.World = S8KEmbedMath::KmToWorld(Point.Km.X + OffsetKm.X, Point.Km.Y + OffsetKm.Y, 0.0);
+			double Z = 0.0;
+			Point.bOnGround = FindGround(Point.World.X, Point.World.Y, Z);
+			Point.World.Z = Z + 300.0;   // 3 m clear of the ground
+			Missing += Point.bOnGround ? 0 : 1;
+		}
+	}
+	--DrapeRetries;
+	if (Missing == 0)
+	{
+		DrapeRetries = 0;
+	}
+	else if (DrapeRetries <= 0)
+	{
+		DrapeRetries = 0;
+		UE_LOG(LogS8KEmbed, Warning, TEXT("%d points have no ground under them in this level and are not drawn"), Missing);
+	}
+}
+
+void US8KEmbedSubsystem::UpdateSight()
+{
+	APlayerController* Player = GetPlayer();
+	UWorld* World = LastWorld.Get();
+	const int32 Total = RouteLine.Num() + Waypoints.Num() + Markers.Num();
+	if (!Player || !World || Total == 0)
+	{
+		return;
+	}
+	FVector Eye;
+	FRotator Look;
+	Player->GetPlayerViewPoint(Eye, Look);
+	FCollisionQueryParams Query;
+	Query.AddIgnoredActor(Player->GetPawn());
+	// A share of the points each frame; labels and markers come round as often as the line.
+	const int32 Count = FMath::Min(Total, 60);
+	for (int32 i = 0; i < Count; ++i)
+	{
+		SightCursor = (SightCursor + 1) % Total;
+		int32 Index = SightCursor;
+		FS8KMapPoint* Point = nullptr;
+		for (TArray<FS8KMapPoint>* List : { &RouteLine, &Waypoints, &Markers })
+		{
+			if (Index < List->Num())
+			{
+				Point = &(*List)[Index];
+				break;
+			}
+			Index -= List->Num();
+		}
+		if (Point && Point->bOnGround)
+		{
+			// Stop short of the point, so that the slope it stands on does not count as in the way.
+			const FVector ToEye = (Eye - Point->World).GetSafeNormal();
+			FHitResult Hit;
+			Point->bInSight = !World->LineTraceSingleByChannel(Hit, Eye, Point->World + ToEye * 3000.0, ECC_Visibility, Query);
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// View, mouse and camera
+
+void US8KEmbedSubsystem::UpdateViewRect()
+{
+	UGameViewportClient* Viewport = GetGameInstance()->GetGameViewportClient();
+	if (!Root.IsValid() || !Centre.IsValid() || Viewport->SplitscreenInfo.Num() == 0
+		|| Viewport->SplitscreenInfo[ESplitScreenType::None].PlayerData.Num() == 0)
+	{
+		return;
+	}
+	const FGeometry& Outer = Root->GetTickSpaceGeometry();
+	const FGeometry& Inner = Centre->GetTickSpaceGeometry();
+	const FVector2D OuterSize(Outer.GetAbsoluteSize());
+	const FVector2D InnerSize(Inner.GetAbsoluteSize());
+	if (OuterSize.X < 1.0 || OuterSize.Y < 1.0 || InnerSize.X < 1.0 || InnerSize.Y < 1.0)
+	{
+		return;   // not laid out yet
+	}
+	const FVector2D Corner = FVector2D(Inner.GetAbsolutePosition()) - FVector2D(Outer.GetAbsolutePosition());
+	ViewOrigin = FVector2D(Corner.X / OuterSize.X, Corner.Y / OuterSize.Y);
+	ViewSize = FVector2D(InnerSize.X / OuterSize.X, InnerSize.Y / OuterSize.Y);
+
+	// The engine reads this table every frame to decide where the (only) player's view goes.
+	const bool bShrink = CVarS8KEmbedShrinkView.GetValueOnGameThread() != 0;
+	Viewport->SplitscreenInfo[ESplitScreenType::None].PlayerData[0] = bShrink
+		? FPerPlayerSplitscreenData((float)ViewSize.X, (float)ViewSize.Y, (float)ViewOrigin.X, (float)ViewOrigin.Y)
+		: FPerPlayerSplitscreenData(1.0f, 1.0f, 0.0f, 0.0f);
+}
+
+void US8KEmbedSubsystem::UpdateInputMode()
+{
+	APlayerController* Player = GetPlayer();
+	if (Player == InputSetFor.Get())
+	{
+		return;
+	}
+	InputSetFor = Player;
+	// The cursor stays visible for the panels. Hold a mouse button over the 3D view to look round.
+	Player->SetShowMouseCursor(true);
+	FInputModeGameAndUI Mode;
+	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	Mode.SetHideCursorDuringCapture(true);
+	Player->SetInputMode(Mode);
+}
+
+void US8KEmbedSubsystem::UpdatePick(double Now)
+{
+	APlayerController* Player = GetPlayer();
+	UWorld* World = LastWorld.Get();
+	if (!Player || !World)
+	{
+		return;
+	}
+	if (Player->WasInputKeyJustPressed(EKeys::LeftMouseButton))
+	{
+		double X = 0.0;
+		double Y = 0.0;
+		bPressed = Player->GetMousePosition(X, Y);
+		PressAt = FVector2D(X, Y);
+		PressTime = Now;
+		PressMoved = 0.0;
+	}
+	if (!bPressed)
+	{
+		return;
+	}
+	double DX = 0.0;
+	double DY = 0.0;
+	Player->GetInputMouseDelta(DX, DY);
+	PressMoved += FMath::Abs(DX) + FMath::Abs(DY);
+	if (Player->IsInputKeyDown(EKeys::LeftMouseButton) && !Player->WasInputKeyJustReleased(EKeys::LeftMouseButton))
+	{
+		return;
+	}
+	bPressed = false;
+	// A short press that hardly moved is a pick; anything else was looking round.
+	if (Now - PressTime > 0.4 || PressMoved > 0.5)
+	{
+		return;
+	}
+
+	FVector Start;
+	FVector Direction;
+	if (!Player->DeprojectScreenPositionToWorld((float)PressAt.X, (float)PressAt.Y, Start, Direction))
+	{
+		return;
+	}
+	FCollisionQueryParams Query;
+	Query.bTraceComplex = true;
+	Query.AddIgnoredActor(Player->GetPawn());
+	FHitResult Hit;
+	double GroundZ = 0.0;
+	if (!World->LineTraceSingleByChannel(Hit, Start, Start + Direction * 20000000.0, ECC_Visibility, Query))
+	{
+		return;   // sky
+	}
+	if (!FindGround(Hit.ImpactPoint.X, Hit.ImpactPoint.Y, GroundZ) || FMath::Abs(GroundZ - Hit.ImpactPoint.Z) > 10000.0)
+	{
+		ShowNotice(TEXT("That is background scenery, not the built terrain, so it cannot be picked."));
+		return;
+	}
+	const double XKm = Hit.ImpactPoint.X / 100000.0 - OffsetKm.X;
+	const double YKm = -Hit.ImpactPoint.Y / 100000.0 - OffsetKm.Y;
+	const double AltM = Hit.ImpactPoint.Z / 100.0;
+	TSharedPtr<FJsonObject> Payload = MakeShared<FJsonObject>();
+	Payload->SetArrayField(TEXT("positionKm"), S8KEmbedPrivate::MakePair(XKm, YKm));
+	Payload->SetNumberField(TEXT("altM"), FMath::RoundToDouble(AltM));
+	Payload->SetNumberField(TEXT("button"), 0);
+	Protocol.Post(TEXT("pick"), Payload);
+	ShowNotice(FString::Printf(TEXT("Picked %.2f km east, %.2f km north, %d m on this viewer's terrain."), XKm, YKm, FMath::RoundToInt32(AltM)));
+}
+
+void US8KEmbedSubsystem::ApplyCamera()
+{
+	using namespace S8KEmbedPrivate;
+	bCameraWaiting = false;
+	const TSharedPtr<FJsonValue> Value = Protocol.GetState(TEXT("camera"));
+	APlayerController* Player = GetPlayer();
+	APawn* Pawn = Player ? Player->GetPawn() : nullptr;
+	if (!Pawn || !Value.IsValid() || Value->Type != EJson::Object)
+	{
+		return;
+	}
+	const TSharedPtr<FJsonObject> Camera = Value->AsObject();
+	FVector2D EyeKm;
+	FVector2D TargetKm;
+	double EyeAltM = 0.0;
+	double TargetAltM = 0.0;
+	if (!ReadPair(Camera, TEXT("positionKm"), EyeKm) || !ReadPair(Camera, TEXT("targetKm"), TargetKm)
+		|| !ReadNumber(Camera, TEXT("altM"), EyeAltM) || !ReadNumber(Camera, TEXT("targetAltM"), TargetAltM))
+	{
+		return;
+	}
+	FVector Eye = S8KEmbedMath::KmToWorld(EyeKm.X + OffsetKm.X, EyeKm.Y + OffsetKm.Y, EyeAltM);
+	const FVector Target = S8KEmbedMath::KmToWorld(TargetKm.X + OffsetKm.X, TargetKm.Y + OffsetKm.Y, TargetAltM);
+	double GroundZ = 0.0;
+	if (FindGround(Eye.X, Eye.Y, GroundZ))
+	{
+		Eye.Z = FMath::Max(Eye.Z, GroundZ + 300.0);   // the fly camera is a 2 m sphere
+	}
+	Pawn->SetActorLocation(Eye, false, nullptr, ETeleportType::TeleportPhysics);
+	Player->SetControlRotation((Target - Eye).Rotation());
+	// The page set this view, so there is nothing to tell it until the user moves.
+	SentLocation = Eye;
+	SentRotation = (Target - Eye).Rotation();
+	bPoseSent = true;
+	bCameraMoving = false;
+	NextCameraAt = FPlatformTime::Seconds() + 0.3;
+}
+
+void US8KEmbedSubsystem::UpdateCamera(double Now)
+{
+	APlayerController* Player = GetPlayer();
+	UWorld* World = LastWorld.Get();
+	if (!Player || !World || Now < NextCameraAt || !Protocol.HasLivePage(Now))
+	{
+		return;
+	}
+	NextCameraAt = Now + 0.1;
+	FVector Eye;
+	FRotator Look;
+	Player->GetPlayerViewPoint(Eye, Look);
+	const bool bMoved = !bPoseSent || FVector::Dist(Eye, SentLocation) > 100.0 || !Look.Equals(SentRotation, 0.05);
+	if (!bMoved && !bCameraMoving)
+	{
+		return;
+	}
+	bCameraMoving = bMoved;
+	bPoseSent = true;
+	SentLocation = Eye;
+	SentRotation = Look;
+
+	// The target is what the middle of the view rests on, or a point 5 km out when that is sky.
+	const FVector Forward = Look.Vector();
+	FVector Target = Eye + Forward * 500000.0;
+	FCollisionQueryParams Query;
+	Query.AddIgnoredActor(Player->GetPawn());
+	FHitResult Hit;
+	if (World->LineTraceSingleByChannel(Hit, Eye, Eye + Forward * 6000000.0, ECC_Visibility, Query))
+	{
+		Target = Hit.ImpactPoint;
+	}
+	TSharedPtr<FJsonObject> Camera = MakeShared<FJsonObject>();
+	Camera->SetArrayField(TEXT("positionKm"), S8KEmbedPrivate::MakePair(Eye.X / 100000.0 - OffsetKm.X, -Eye.Y / 100000.0 - OffsetKm.Y));
+	Camera->SetNumberField(TEXT("altM"), Eye.Z / 100.0);
+	Camera->SetArrayField(TEXT("targetKm"), S8KEmbedPrivate::MakePair(Target.X / 100000.0 - OffsetKm.X, -Target.Y / 100000.0 - OffsetKm.Y));
+	Camera->SetNumberField(TEXT("targetAltM"), Target.Z / 100.0);
+	Protocol.SendCameraChanged(Camera, bMoved);
+}
