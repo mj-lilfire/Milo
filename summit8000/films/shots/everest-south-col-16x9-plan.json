@@ -23,7 +23,10 @@
    "c2",
    "c3",
    "c4"
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "captions": [
   {
@@ -42,7 +45,15 @@
    "text": "Route: OpenStreetMap contributors. Approximate. Not for navigation.",
    "y": 0.713,
    "size": 22,
-   "x": 0.3284
+   "x": 0.2855
+  },
+  {
+   "kind": "faint",
+   "start": 14.5,
+   "end": 36.699999999999996,
+   "text": "Faint line: behind the mountain",
+   "y": 0.9288,
+   "x": 0.1388
   },
   {
    "kind": "credit",

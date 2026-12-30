@@ -23,7 +23,10 @@
    "c1",
    "c3",
    "c4"
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "captions": [
   {
@@ -41,6 +44,14 @@
    "y": 0.6216,
    "size": 28,
    "x": 0.5
+  },
+  {
+   "kind": "faint",
+   "start": 14.5,
+   "end": 32.699999999999996,
+   "text": "Faint line: behind the mountain",
+   "y": 0.5178,
+   "x": 0.3909
   },
   {
    "kind": "credit",

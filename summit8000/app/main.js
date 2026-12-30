@@ -12,6 +12,7 @@ import {
   createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear, syncCloudLook, hazardInfo, createHazardRefusals,
 } from './embed.js';
 import { initReader, initLayout, bindPopover, icon } from './glass.js';
+import { createHostCover } from './hostCover.js';
 import { observeGlassRects } from './glassRects.js';
 import { createTerrainLoader } from './terrainLoader.js';
 import { teamView } from './views/live-logic.js';
@@ -43,7 +44,7 @@ const VIEWS = [
   // No pill in the bar: reached from Sources, from the small link beside the clock and, on a phone, from More.
   { id: 'references', title: 'References', file: './views/references.js', page: true, immersive: true, small: true },
   // The opening view: the globe. It is reached from the brand, the peak list and "More", not by a
-  // tab of its own, needs no route, and is not part of a 3D host's layouts.
+  // tab of its own, needs no route, and is not part of a 3D host's docked panels.
   { id: 'peaks', title: 'Peaks', file: './views/peaks.js', immersive: true, start: true },
 ];
 const LIVE = VIEWS[0];
@@ -56,7 +57,12 @@ if (embed.panel) document.documentElement.dataset.panel = embed.panel;
 // A docked panel is one cut of the Live screen; the top panel is the top bar alone.
 const panelPart = embed.mode === 'panel' ? PANEL_PARTS[embed.panel].part : null;
 
-const START = embed.embedded ? LIVE : VIEWS.find((v) => v.start);
+const GLOBE = embed.mode === 'panel' ? null : VIEWS.find((v) => v.start);
+// ?route=<id> or ?peak=<id> asks for a mountain, and start=live for the one the host has open: no globe then.
+// globe=flat draws the flat map in the globe's place.
+const wanted = new URLSearchParams(window.location.search);
+const wantsRoute = wanted.get('route') ?? '', wantsPeak = wanted.get('peak') ?? '';
+const START = !GLOBE || wanted.get('start') === 'live' || wantsRoute || wantsPeak ? LIVE : GLOBE;
 
 initLayout(embed.mode);
 const reader = initReader(embed.mode);
@@ -73,6 +79,7 @@ let navToken = 0;
 let selectToken = 0;
 
 let bridge = null;
+let cover = null; // overlay only: keeps the host's picture covered while the globe is up (hostCover.js)
 let publisher = null;
 let driver = false; // this page sends scene data and derives camera and sun
 let holeEl = null; // the viewport hole of the mounted view, in an embedded page
@@ -117,7 +124,7 @@ const viewNeedsTerrain = (def) => (embed.embedded ? def?.id === 'hazards' : !def
 function viewFromHash() {
   if (panelPart) return panelPart === 'topbar' ? null : LIVE;
   const id = viewIdOf(location.hash, VIEWS.map((v) => v.id)); // also of a link to a view (share.js)
-  return VIEWS.find((v) => v.id === id && !(v.start && embed.embedded)) ?? null;
+  return VIEWS.find((v) => v.id === id && !(v.start && !GLOBE)) ?? null;
 }
 
 function unmountActive() {
@@ -156,13 +163,24 @@ const ctx = {
   store, core, embed, createTerrainView: (container, opts) => terrainViewFactory(container, opts),
   loadTerrain: (peakId) => ready.then(() => loadTerrain(peakId)),
   openRoute: (routeId) => openRoute(routeId),
+  covers: () => cover !== null, flatGlobe: wanted.get('globe') === 'flat',
 };
 
+let chosenRoute = null;
 /** Opens a route in the Live view. The view on screen stays until the terrain is there. */
 async function openRoute(routeId) {
   const token = navToken;
   await ready;
   if (!dataset?.routes[routeId]) throw new RangeError(`unknown route "${routeId}"`);
+  if (cover) {
+    // Inside a 3D host: the cover stays up until the host stands on this mountain.
+    if (token !== navToken) return null;
+    chosenRoute = routeId;
+    cover.choose(dataset.routes[routeId].peakId);
+    history.pushState(null, '', `#/${LIVE.id}`);
+    await selectRoute(routeId);
+    return cover.asked();
+  }
   await loadTerrain(dataset.routes[routeId].peakId);
   if (token !== navToken) return; // the user has gone elsewhere meanwhile
   history.pushState(null, '', `#/${LIVE.id}`);
@@ -172,7 +190,8 @@ async function openRoute(routeId) {
 // Views of what happened to real people: the sample team is taken off a 3D host's picture meanwhile.
 const PAST_VIEWS = new Set(['replay', 'history']);
 // So are today's hazard areas, which beside an old accident read as an account of it. The layer itself
-// is switched off, so the host says nothing about it either, and it comes back on leaving.
+// is switched off, so the host says nothing about it either, and it comes back on leaving. The same
+// while the globe is open over the host's picture.
 let hazardsHeld = false;
 function holdHazards(past) {
   const { layers } = store.get();
@@ -181,10 +200,17 @@ function holdHazards(past) {
 }
 async function showView(def, { focus = false } = {}) {
   const token = ++navToken;
-  if (embed.embedded) holdHazards(PAST_VIEWS.has(def.id));
+  if (embed.embedded) holdHazards(PAST_VIEWS.has(def.id) || def === GLOBE);
   unmountActive();
   viewEl.dataset.view = def.id;
   publisher?.hideTeam(PAST_VIEWS.has(def.id));
+  if (cover) {
+    const open = def === GLOBE, leaving = !open && cover.onGlobe();
+    if (open) cover.globe(); else cover.leave(store.get().peak?.id);
+    store.set({ globeOpen: open }); // the shared state first: a host takes a route only for the peak it knows
+    if (leaving) cover.asked();
+    publisher.cover(open);
+  }
   document.documentElement.dataset.view = def.id;
   document.documentElement.dataset.immersive = String(def.immersive === true && !panelPart);
   closeMenus();
@@ -246,7 +272,7 @@ function fillSelectors() {
   const st = store.get();
   const peakSel = $('peak-select'), routeSel = $('route-select');
   if (!peakSel.options.length) {
-    if (!embed.embedded) peakSel.append(el('option', { value: ALL_PEAKS }, 'All peaks on the globe'));
+    if (GLOBE) peakSel.append(el('option', { value: ALL_PEAKS }, 'All peaks on the globe'));
     peakSel.append(...st.peaks.map((p) => el('option', { value: p.id }, `${p.name} \u00b7 ${Math.round(p.elevationM).toLocaleString('en-GB')} m`)));
     peakSel.disabled = false;
     routeSel.disabled = false;
@@ -275,7 +301,7 @@ function buildTabs() {
   const link = (v) => el('a', { href: `#/${v.id}`, 'data-view': v.id, class: ['topbar__tab glass-tab', v.small && 'topbar__tab--more'] }, icon(v.id), el('span', {}, v.title));
   const shown = VIEWS.filter((v) => !(v.page && embed.mode === 'panel') && !v.start);
   // The globe is in "More" on a phone; elsewhere the brand leads to it.
-  const inMore = [...(START.start ? [START] : []), ...shown.filter((v) => PHONE_MORE.includes(v.id))];
+  const inMore = [...(GLOBE ? [GLOBE] : []), ...shown.filter((v) => PHONE_MORE.includes(v.id))];
   const more = el('div', { class: 'topbar__more', id: 'tabs-more', 'aria-label': 'More' }, inMore.map(link),
     el('button', { type: 'button', class: 'topbar__morereader', id: 'reader-btn-phone', 'aria-controls': 'reader-pop' }, icon('panels'), 'Panel style'));
   const moreBtn = el('button', { type: 'button', class: 'topbar__tab topbar__morebtn glass-tab', id: 'more-btn', 'aria-controls': 'tabs-more' }, icon('more'), el('span', {}, 'More'));
@@ -393,7 +419,7 @@ function watchHole() {
   if (!bridge || embed.mode !== 'overlay') return;
   stopHole?.();
   stopHole = null;
-  if (holeEl) {
+  if (holeEl && !cover?.covering()) {
     stopHole = observeViewportRect(holeEl, (rect) => bridge.send('viewportRect', rect));
   } else {
     bridge.send('viewportRect', {
@@ -406,11 +432,11 @@ function watchHole() {
 // Camera and sun that follow from the route and the clock. Written by one page only (the
 // scene driver), so docked panels do not all send the same values.
 function deriveShared(st, prev) {
-  if (!driver || !st.route || !st.peak) return;
+  if (!driver || !st.route || !st.peak || st.globeOpen) return;
   const patch = {};
-  if (st.route !== prev?.route || !st.camera) patch.camera = openingCameraShared(st.route, st.peak, null);
+  if ((st.route !== prev?.route || !st.camera) && !cover?.waiting()) patch.camera = openingCameraShared(st.route, st.peak, null);
   // While the 3D view is open its time-of-day control is the one that sets the sun.
-  if (active?.def.id !== 'view3d' && st.sunFollowsClock !== false && (st.now !== prev?.now || st.peak !== prev?.peak || !st.sun || st.sunFollowsClock !== prev?.sunFollowsClock)) {
+  if (active?.def.id !== 'view3d' && st.sunFollowsClock !== false && (prev?.globeOpen || st.now !== prev?.now || st.peak !== prev?.peak || !st.sun || st.sunFollowsClock !== prev?.sunFollowsClock)) {
     const sun = sunForClock(st.now, st.peak);
     if (sun && (sun.azimuthDeg !== st.sun?.azimuthDeg || sun.elevationDeg !== st.sun?.elevationDeg)) patch.sun = sun;
   }
@@ -435,7 +461,9 @@ function startBridge() {
     role: embed.mode === 'panel' ? 'panel' : 'ui',
     sourceId: sourceIdFor(embed),
     capabilities: ['route', 'markers', 'hazardCells', ...(embed.mode === 'overlay' ? ['viewportRect', 'glassRects', 'cloudLook'] : [])],
-    toShared,
+    // With the globe open no route is shown, and what the page holds is no choice of a peak yet.
+    // While the host opens a level its silence about the camera is what tells the page when it is done: no camera from here.
+    toShared: (st) => { if (st.globeOpen) return { routeId: null, layers: { ...st.layers, hazards: false } }; const all = toShared(st); if (cover?.waiting()) delete all.camera; return all; },
     applyShared: createApplyShared({ dataset, selectRoute: (id, opts) => { selectRoute(id, opts).catch(reportFatal); } }),
   });
   // What a 3D host answers to the hazard cells. Kept in the store for the views (hazardRefused).
@@ -449,6 +477,17 @@ function startBridge() {
     loadTerrain,
   });
   publisher.hideTeam(PAST_VIEWS.has(viewEl.dataset.view));
+  if (embed.mode === 'overlay') {
+    cover = createHostCover({
+      bridge, nameOf: (id) => dataset.peaks.find((p) => p.id === id)?.name ?? id,
+      onCover: () => watchHole(),
+      sendCamera: () => { const st = store.get(); store.set({ camera: openingCameraShared(st.route, st.peak, null) }); },
+      onHostLevel: () => { location.hash = `#/${LIVE.id}`; },
+      askAgain: () => { selectRoute(chosenRoute).catch(reportFatal); },
+      onGlobe: () => { location.hash = `#/${GLOBE.id}`; },
+    });
+    if (viewEl.dataset.view === GLOBE.id) { cover.globe(); store.set({ globeOpen: true }); publisher.cover(true); }
+  }
   if (viewCells?.[0]) publisher.setViewCells(viewCells[0], store.get().terrain, viewCells[1]);
 
   // Docked panels: the scene page's hazard message reaches its siblings too, and is all they know of it.
@@ -515,16 +554,16 @@ function startBridge() {
 
 async function init() {
   buildTabs();
-  if (START.start) { const b = $('brand'); b.href = `#/${START.id}`; b.setAttribute('aria-label', 'Summit 8000: all peaks on the globe'); b.title = 'All peaks on the globe'; b.prepend(icon('peaks', 17)); }
+  if (GLOBE) { const b = $('brand'); b.href = `#/${GLOBE.id}`; b.setAttribute('aria-label', 'Summit 8000: all peaks on the globe'); b.title = 'All peaks on the globe'; b.prepend(icon('peaks', 17)); }
   if (!panelPart && !viewFromHash()) history.replaceState(null, '', `#/${START.id}`);
   // The globe is shown at once; the routes load behind it.
-  if (viewFromHash()?.start) showView(START);
+  if (viewFromHash()?.start) showView(GLOBE);
   window.addEventListener('hashchange', onHashChange);
   store.subscribe((st, prev) => {
     if (st.now !== prev.now || st.sampleData !== prev.sampleData || st.scenario !== prev.scenario) updateStatus();
   });
   $('peak-select').addEventListener('change', (e) => {
-    if (e.target.value === ALL_PEAKS) { e.target.value = store.get().peak.id; closeMenus(); location.hash = `#/${START.id}`; return; }
+    if (e.target.value === ALL_PEAKS) { e.target.value = store.get().peak.id; closeMenus(); location.hash = `#/${GLOBE.id}`; return; }
     const peak = dataset.peaks.find((p) => p.id === e.target.value);
     if (peak) { dropLink(); selectRoute(peak.routes[0]).catch(reportFatal); }
   });
@@ -537,9 +576,14 @@ async function init() {
   store.set({ peaks: dataset.peaks, layers: { ...DEFAULT_LAYERS }, terrainPeaks: Object.keys(terrainIndex.peaks) });
   const shared = sharedLink();
   await selectRoute(shared?.routeId ?? dataset.peaks[0].routes[0], shared ? { extra: sharePatch(shared) } : {});
+  const byQuery = Object.hasOwn(dataset.routes, wantsRoute) ? wantsRoute : dataset.peaks.find((p) => p.id === wantsPeak)?.routes[0];
+  if ((wantsRoute || wantsPeak) && !byQuery) console.warn('The address asks for a peak or route this tool does not have; Everest is shown.');
+  // A link to a view names its mountain as well, so inside a 3D host it is a choice like the others.
+  const asked = (embed.embedded && shared?.routeId) || byQuery;
   updateStatus();
   // The bridge starts once there is a route to share: its start values are then real ones.
   startBridge();
+  if (asked) await selectRoute(asked, shared?.routeId === asked ? { extra: sharePatch(shared) } : {}); // after the bridge, so that a host takes it for a choice
 }
 
 function reportFatal(err) {
@@ -555,5 +599,6 @@ window.__summit = {
   store, ready, selectRoute, embed,
   views: VIEWS.map(({ id, title }) => ({ id, title })),
   get bridge() { return bridge; },
+  get cover() { return cover; },
   get sceneDriver() { return driver; },
 };

@@ -255,10 +255,20 @@ run('peaks', async (browser) => {
     const { page, context, errors } = await open(browser, { width: w, height: h, init: () => { HTMLCanvasElement.prototype.getContext = (function (real) { return function (kind, ...a) { return /webgl/.test(kind) ? null : real.call(this, kind, ...a); }; }(HTMLCanvasElement.prototype.getContext)); } });
     await page.goto(APP);
     await page.evaluate(() => window.__summit.ready);
-    await page.waitForSelector('.pk-row');
-    check(`no WebGL at ${w} px: the list stands alone with all fourteen`, await page.locator('.globe').count() === 0 && await page.locator('.pk-row').count() === 14 && await page.locator('.pk-row').first().isVisible());
-    await page.click('.pk-row[data-id="k2"]');
-    await settle(page, 200);
+    await page.waitForSelector('.pk-row', { state: 'attached' }); // on a phone the list is below the map
+    await ready(page);
+    await settle(page, 700);
+    const flat = await labelled(page), px = await canvasPixels(page, 'canvas.globe__canvas');
+    check(`no WebGL at ${w} px: the flat map stands in, drawn, with every peak named or a dot, and the list has all fourteen`, await page.locator('.globe--flat').count() === 1 && new Set([...flat.shown, ...flat.rest]).size === 14 && flat.names.some((n) => /^Everest/.test(n)) && px.variance > 200 && await page.locator('.pk-row').count() === 14, `${flat.names.join(', ')}; variance ${px.variance.toFixed(0)}`);
+    check(`no WebGL at ${w} px: no labels overlap`, (await overlaps(page)).length === 0, (await overlaps(page)).join(' | '));
+    const x0 = await page.evaluate(() => document.querySelector('.pk').peaksView.globe.state.pose);
+    await page.focus('.globe__canvas'); await page.keyboard.press('+'); await page.keyboard.press('ArrowLeft'); await settle(page, 200);
+    const x1 = await page.evaluate(() => document.querySelector('.pk').peaksView.globe.state.pose);
+    check(`no WebGL at ${w} px: the map moves and zooms`, x1.km < x0.km && x1.lon < x0.lon);
+    await page.keyboard.press('Home'); await settle(page, 200); await ready(page);
+    await choose(page, 'k2');
+    const near = await labelled(page);
+    check(`no WebGL at ${w} px: a chosen peak is named and its neighbours are told apart`, near.names.some((n) => /^K2/.test(n)) && (w < 760 || ['Broad Peak', 'Gasherbrum I', 'Gasherbrum II'].every((q) => near.names.some((n) => n.startsWith(q)))), near.names.join(', '));
     await shot(page, `15-peaks-no-webgl-${w}.png`);
     await page.click('.pk-open');
     await page.waitForFunction(() => location.hash === '#/live');

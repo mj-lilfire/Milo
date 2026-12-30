@@ -11,18 +11,21 @@
  },
  "summit_label": {
   "text": "Dhaulagiri",
-  "start": 21.0,
+  "start": 22.5,
   "end": 36.4
  },
  "route": {
   "id": "dhaulagiri-ne-ridge",
-  "start": 14.5,
+  "start": 16,
   "draw_seconds": 6.5,
   "end": 32.9,
   "camps": [
    "ne-col"
   ],
-  "approximate": true
+  "approximate": true,
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "captions": [
   {
@@ -34,12 +37,20 @@
   },
   {
    "kind": "note",
-   "start": 14.5,
+   "start": 16,
    "end": 32.699999999999996,
    "text": "Dashed: approximate, not mapped.\nUpper line: the 1960 ridge.\nTeams now climb just below it.\nNot for navigation.",
-   "y": 0.3333,
+   "y": 0.3572,
    "size": 28,
-   "x": 0.5
+   "x": 0.3398
+  },
+  {
+   "kind": "faint",
+   "start": 16,
+   "end": 32.699999999999996,
+   "text": "Faint line: behind the mountain",
+   "y": 0.47,
+   "x": 0.3129
   },
   {
    "kind": "credit",

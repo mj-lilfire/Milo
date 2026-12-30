@@ -18,8 +18,9 @@ session, latest at 903bfee (host code b053052, with the web page from the same p
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** labels that keep clear of the page's panels and of the window's edge, and the line about
-sections that were not checked (until it is in, blank ground may simply be ground nobody could check).
+**Not compiled yet:** the cover while a mountain loads, the `level` message, `routeId` and `peakId` null, the hazard
+key when nothing is drawn, and the night light note, flyovers (section 11), and the page's own
+views seen through its lens.
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -88,7 +89,18 @@ Nothing is said only when all three lists are there and empty. The wording is in
 When a set is refused, partly unreadable or partly without ground here, the host says so on screen and sends
 an `error` with the code `hazard-cells` and a message that names `hazardCells`, once per set.
 
-While another mountain loads, the old picture is covered with "Opening Nanga Parbat" in large letters. While the
+While another mountain loads, the old picture is covered with "Opening Nanga Parbat" in large letters, until the
+new one is drawn. If it cannot be shown, the cover stays and says "No 3D view of ..." and why: the picture under
+it is of another mountain, and its camps and hazards would be drawn in the wrong place.
+
+The host tells the page in a message `level`: `{ "peakId", "status": "opening" | "ready" | "failed", "reason" }`,
+`reason` only with `failed`. It is listed in `hello`, and sent on every change, again to a page that connects,
+and again when the same peak is chosen once more. `ready` means drawn: a run of 20 quick frames with nothing left
+to compile, or 20 seconds at most. The cover goes before `ready` is sent, so a page that lifts its own screen on
+`ready` never uncovers it. When `routeId` is null no line and no camps are drawn; when `peakId` is null nothing is
+opened and the page is left where it is.
+
+While the
 sky controller's night light is on (`bNightLightOn`), the standing note begins "Illustrative cloud and night
 light, not a forecast."
 
@@ -348,3 +360,79 @@ page keeps the newest and sends it again to a host that joins, as it does for `v
 - The host's `hello` lists the capability `glassBlur`. The page can switch to `data-glass="full"` when
   it sees that, and stay on `lite` otherwise.
 - Please do not send during an animation at full rate; ten a second is enough.
+
+## 10. The globe in the floating glass layout
+
+Overlay only; docked panels still open on Live. Written against the mock host, not yet run in Unreal.
+The code is `app/hostCover.js`; `tests/browser/19-overlay-globe.js` plays every case below.
+
+**When it opens.** `?embed=overlay` alone opens on the globe. `&start=live`, `&route=<id>`, `&peak=<id>` or an
+address with a view (`#/hazards`) opens on the mountain instead. `&globe=flat` draws a flat map in the globe's
+place; the page does so by itself without WebGL or when the browser takes the WebGL context away.
+
+**What the host sees while it is open.** The page is opaque and wants every click.
+
+| Message | Content |
+|---|---|
+| `glassRects` | one rectangle, the whole window, `blur: false` |
+| `viewportRect` | `visible: false` |
+| `route` | `routeId: null`, no line, no waypoints: this also clears a host from before `routeId: null` was read |
+| `markers` | none |
+| `hazardCells` | none, `status: "working"`, the reason that the layer is switched off, and `notChecked` |
+| `state` | `routeId: null`: the host draws no line and no camps, and no page takes it for a choice, and `layers` with `hazards: false`. The user's own setting of the layer comes back on leaving |
+
+**What does not close it.** The first `peakId` a host sends, every `state` with `"snapshot": true`, and the same
+peak again, however late. **What does:** a `state` without `snapshot`, newer than what the page holds, with
+another peak than this host named before. That is what `OnNewWorld` sends when a level is opened in Unreal.
+
+**When a peak is chosen on it.** After the flight the page sends the new `peakId`, `routeId` and `now`, but not
+its `camera`, then the route, the camps and the team. It stays opaque, saying "Opening K2...", until the host
+stands on that peak. Then it sends its camera, and becomes see-through once the host has read that. After 30
+seconds it says what is wrong and offers Live over an opaque ground; the picture comes through by itself if the
+level arrives later. With more than one host it waits for all of them.
+
+How the page knows, with a host that does not list `level`: it sends a `ping` after the choice. Once that is answered the host
+has read the choice, and it sends no `cameraChanged` while a level loads, so the next one comes from the new
+level. Lhotse and Everest share a level, so for them the answer to the `ping` is enough. **Keep both true:**
+messages are answered in order, and `cameraChanged` is sent once a new level has settled unless a page's camera
+was applied to it.
+
+**A host that lists `level` in its `hello`** (section 1 describes the message) is taken at its word instead, and
+the ping is not used to judge it. Only `ready` for the peak chosen on the globe uncovers the picture: the `ready`
+for the level that is open at the start, or for any other mountain, does nothing. On `failed` the page stays
+covered and shows the `reason`.
+
+## 11. Flyovers
+
+Agreed with the web tool session on its proposal of 30 December 2026. Written, not compiled. The example is
+`app/embed/flight-example.json`. Additive, protocol version stays 1; `flight` is listed in `hello`.
+
+`flight` (page to host):
+
+```json
+{ "id": "follow-everest-south-col-1", "peakId": "everest", "action": "play", "closed": false, "speed": 1,
+  "fov": 38, "poses": [{ "t": 0, "positionKm": [-11.943, 1.7964], "altM": 6886.5, "targetKm": [-6.7623, 1.5222], "targetAltM": 5300.4 }] }
+```
+
+- `action` is `play`, `pause` or `stop`. `poses` come with a new `id` only: 2 to 400, `t` in seconds at speed 1,
+  rising from 0, an hour at most. A bad list is refused whole.
+- The same `id` without poses changes the running flight: `action`, `speed` (0.1 to 10) and `fromT`. `play` after the
+  end starts again from the beginning.
+- `closed` flights go round until they are stopped. If the last pose is not the same as the first, the way back
+  takes one average step.
+- `fov` (added by the host side, optional) is the lens up and down the view in degrees, 10 to 90. Without it 38 is
+  used, which is what the page's own view has.
+- The camera follows a smooth curve through the poses. The times carry the easing; none is added.
+
+`flightAt` (host to page), four times a second while it plays and at every change:
+`{ "id", "t", "state": "playing" | "paused" | "ended" | "stopped", "reason" }`. Reasons with `stopped`: `user` (the
+mountain was clicked or a flying key pressed), `page`, or plain words, such as "its mountain is not open".
+
+What the host adds:
+
+- **Ground.** Before the start the whole path is checked against this viewer's own, finer terrain. Where it comes
+  within 100 m the path is lifted, gently and ahead of time.
+- **Start.** From within 3 km the camera glides onto the path in 1.5 seconds; from further away it cuts.
+- **Notes.** The standing notes are drawn whatever the camera does, and stay all through a flight. Mountains can
+  only be flown once their level is `ready`. Another view or mountain chosen during a flight stops it.
+- `cameraChanged` goes on as usual during a flight.

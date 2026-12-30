@@ -11,19 +11,22 @@
  },
  "summit_label": {
   "text": "Lhotse",
-  "start": 21.0,
+  "start": 25,
   "end": 40.4
  },
  "route": {
   "id": "lhotse-west-face",
-  "start": 14.5,
-  "draw_seconds": 6.5,
+  "start": 18,
+  "draw_seconds": 7,
   "end": 36.9,
   "camps": [
    "c2",
    "c3"
   ],
-  "approximate": true
+  "approximate": true,
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "captions": [
   {
@@ -35,12 +38,20 @@
   },
   {
    "kind": "note",
-   "start": 14.5,
+   "start": 18,
    "end": 36.699999999999996,
    "text": "Dashed: approximate, not mapped.\nOpen map ends at Camp 3.\nNot for navigation.",
-   "y": 0.3374,
+   "y": 0.363,
    "size": 28,
-   "x": 0.3932
+   "x": 0.3398
+  },
+  {
+   "kind": "faint",
+   "start": 18,
+   "end": 36.699999999999996,
+   "text": "Faint line: behind the mountain",
+   "y": 0.4796,
+   "x": 0.3129
   },
   {
    "kind": "credit",

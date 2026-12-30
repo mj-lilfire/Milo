@@ -4,7 +4,9 @@
 #include "CollisionQueryParams.h"
 #include "Containers/Ticker.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+#include "S8KEmbedFlight.h"
 #include "S8KEmbedHazards.h"
+#include "S8KEmbedLevel.h"
 #include "S8KEmbedMath.h"
 #include "S8KEmbedProtocol.h"
 #include "S8KEmbedSubsystem.generated.h"
@@ -72,7 +74,9 @@ public:
 	void ReloadPanels();
 
 	// Read by the map overlay when it paints.
-	const FString& GetOpeningName() const { return OpeningName; }
+	const FS8KLevelWatch& GetLevel() const { return LevelWatch; }
+	/** The page has said that no route is chosen: no line and no camps. */
+	bool IsRouteOff() const { return IsNoneChosen(TEXT("routeId")); }
 	const TArray<FS8KMapPoint>& GetRouteLine() const { return RouteLine; }
 	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
@@ -131,10 +135,8 @@ private:
 	/** The peak whose route and markers are held below. */
 	FString ShownPeakId;
 	FString PendingLevel;
-	/** The peak whose level is being opened. While it is set the old picture is covered. */
-	FString OpeningName;
-	/** Frames since the level was asked for, in case it never comes. 0 until then. */
-	int32 OpeningFrames = 0;
+	FS8KLevelWatch LevelWatch;
+	double LastFrameAt = 0.0;
 	int32 PendingLevelTicks = 0;
 	int32 SettleTicks = 0;
 	/** Add to a message's kilometres to get this level's. Not zero only for Lhotse in Everest's level. */
@@ -192,6 +194,17 @@ private:
 	/** The narrow lens of the starting view, and where it was taken from. 90 when it is not in use. */
 	double LensFov = 90.0;
 	FVector LensEye = FVector::ZeroVector;
+
+	// A flyover sent by the page
+	FS8KFlight Flight;
+	/** Metres to lift the path, every quarter of a second along it, to clear this level's own ground. */
+	TArray<double> FlightLift;
+	/** Seconds since it took the camera, and what the camera was doing then. */
+	double FlightHeld = 0.0;
+	FVector FlightFromEye = FVector::ZeroVector;
+	FRotator FlightFromLook = FRotator::ZeroRotator;
+	double FlightFromFov = 90.0;
+	double TestLowest = 0.0;
 	bool bPressed = false;
 	FVector2D PressAt = FVector2D::ZeroVector;
 	double PressTime = 0.0;
@@ -297,6 +310,12 @@ private:
 	FCollisionQueryParams TerrainQuery() const;
 	bool GoToViewpoint();
 	void UpdateLens();
+	/** The page's views and flights are made for a lens of 38 degrees up and down. */
+	double PageFov(double UpDownDeg) const;
+	void ReadFlight(const TSharedPtr<FJsonObject>& Payload);
+	void PrepareFlight();
+	void UpdateFlight(double DeltaSeconds);
+	bool IsViewTouched() const;
 	void SmoothHazardEdges();
 	void ReadHazards(const TSharedPtr<FJsonObject>& Payload);
 	void UpdateHazards();
@@ -331,4 +350,7 @@ private:
 	void SaveWindow(const TCHAR* Name) const;
 	void UpdateCamera(double Now);
 	FString StateText(const TCHAR* Key) const;
+	/** The page has set this shared value to null, which is not the same as not having spoken yet. */
+	bool IsNoneChosen(const TCHAR* Key) const;
+	void TellPageAboutLevel();
 };

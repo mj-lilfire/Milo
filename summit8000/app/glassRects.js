@@ -83,6 +83,11 @@ export function measureGlass(doc, hole = null) {
     if (b.width < 1 || b.height < 1 || !meets(b, page) || win.getComputedStyle(n).visibility === 'hidden') return null;
     return n.closest('details:not([open])') && !n.closest('summary') ? null : b;
   };
+  // The globe, or the wait for a peak chosen on it: the page is opaque all over. Nothing to blur, and every click is the page's.
+  if (doc.documentElement.dataset.cover) {
+    const all = [{ ...page, radius: 0, blur: false }];
+    return { windowWidth: page.width, windowHeight: page.height, rects: all, notes: notesCorner([], page) };
+  }
   const rects = [];
   const add = (n, box, blur) => rects.push({ ...box, radius: radiusPx(win.getComputedStyle(n).borderTopLeftRadius, box.width, box.height), blur });
   for (const n of doc.querySelectorAll(SHELLS)) { const b = shown(n); if (b) add(n, b, true); }
@@ -130,7 +135,7 @@ export function observeGlassRects(send, { hole = () => null, document: doc = doc
   };
   const soon = () => { timer ??= win.setTimeout(measure, Math.max(16, lastAt + INTERVAL_MS - win.performance.now())); };
   const watch = new win.MutationObserver(soon);
-  watch.observe(doc.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'data-layout', 'data-height', 'data-table', 'data-view'] });
+  watch.observe(doc.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'data-layout', 'data-height', 'data-table', 'data-view', 'data-cover'] });
   win.addEventListener('resize', soon);
   doc.addEventListener('scroll', soon, true);
   const poll = win.setInterval(soon, POLL_MS);

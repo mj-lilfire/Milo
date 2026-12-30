@@ -1,5 +1,18 @@
 # Everest South Col: what each kind of cloud would do from this camera
 
+## Chosen
+
+30 December: the creative director reports that the owner approved any of the drafts, and chose the **bank behind the mountain and round the left shoulder, with low warm mist between the near ridges and a summit plume**. The numbers are in `cloud_layers` in the plan, and match the PC session's final settings in `unreal/Tools/everest_cloud_looks.json` (look B without its right shoulder, plus look C's mist). The final stills may still change the choice.
+
+Checked every 4 s through the shot, both shapes, on plain ground data:
+
+- **Route and summit:** the banks never cover the drawn route. At most their highest billows touch 1% of the summit pyramid.
+- **Mist:** up to about three quarters of the visible route is seen through it late in the shot. It is thin (density 0.05), so keep it that thin.
+- **4 s, title:** no bank reaches the sky behind the letters. The **plume does**: blowing to 148 degrees it runs right from the summit and widens until, by about 1.5 km out, it is as tall as the letters. Unless it is thin by then it could hide much of the right half of the word, even with a perfect matte. The title is placed from the shape of the ground, so the letters would be painted over the plume. Either give overlay.py a sky matte that treats the plume as "not sky" (`--mattes`), or keep the plume faint until the title has gone at 7.5 s (5.5 s on the phone version).
+- **4 s, phone:** the bank fills only about 2% of the tall frame. **Agreed:** the phone render uses a top of 9,200 m (`top_9x16` in the plan), which gives about 5% at an average billow, still off the route.
+- **20 s:** clear. The bank fills the sky behind the mountain, and mist crosses only the lower ground.
+- **33 s and later:** at 148 degrees the plume still reads well, about a fifth of the frame wide in the wide version.
+
 Film `everest-south-col`, 40 s, stills at 4, 20 and 33 s. Percentages are the share of the picture where that cloud would show, measured on plain ground data with flat-topped cloud. In Unreal a layer's "top" is its highest billow and most tops are lower, about 82% of the depth on average. To get the flat top named here, set the layer higher: for the bank behind, base 5,200 and top 8,400 m gives about 7,800 m.
 
 | Cloud | In frame, wide: start / middle / end | In frame, phone | Route hidden at 33 s |

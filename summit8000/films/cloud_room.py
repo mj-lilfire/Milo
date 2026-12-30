@@ -23,7 +23,9 @@ def covered(r, a): return float(meets(r["q"], r["qpol"], a).any(1).mean()) if le
 def scene(film):
     s = json.load(open(os.path.join(HERE, "shots", film + ".json"), encoding="utf-8")); ter = o.Terrain(s["peak"]); S = np.array([float(q) for q in ter.local(*s["summit"])]); L = [p for p, _ in o.route(s["route"], ter)[0]]; f = os.path.join(HERE, "approx", s["route"] + ".json")
     if os.path.exists(f): L += [p for p, _ in o.approximate(s["route"], ter, 0)[0]]
-    L = np.concatenate(L)[::6]; return s, {(sh, t): rays(m.build(s, sh)[0], ter, S, t, L) for sh in ("16x9", "9x16") for t in s["test_stills_seconds"]}
+    L = np.concatenate(L); far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L[:, :2], axis=0), axis=1))]; far /= far[-1]; d = json.load(open(os.path.join(HERE, "shots", film + "-16x9-plan.json"), encoding="utf-8"))["route"]
+    def drawn(t): q = min(max((t - d["start"]) / d["draw_seconds"], 0), 1); return L[far <= q * q * (3 - 2 * q) + 1e-6][::6] if t > d["start"] else L[:1] - [0, 0, 9]     # only what is on screen by then can be hidden
+    return s, {(sh, t): rays(m.build(s, sh)[0], ter, S, t, drawn(t)) for sh in ("16x9", "9x16") for t in s["test_stills_seconds"]}
 
 def tune(film):
     s, R = scene(film); a, b = s["arc"]["from"], s["arc"]["to"]; lo, hi = min(a, b), max(a, b); out = []; km = min(k["km"] for k in s["keys"])
@@ -40,11 +42,15 @@ def tune(film):
         if max(v) <= .16 and max(covered(r, z) for r in R.values()) <= .02: out += [z] if max(v) > .01 else []; break
     return out
 
-BILLOW = .82                                                      # Unreal's tops reach 65 to 100% of a layer's depth: what shows is judged at the middle of that, what it hides at the full height
+BILLOW = .82                                                      # Unreal's tops reach 65 to 100% of a layer's depth: what shows is judged at the middle of that, what it hides at the full height. Thin mist (density 0.1 or less) does not hide the route
 
 def check(film, layers=None):
-    s, R = scene(film); L = layers or s.get("cloud_layers", []); M = [dict(a, top=a["base"] + BILLOW * (a["top"] - a["base"])) for a in L]
-    return {k: (round(100 * float(np.any([(meets(r["P"], r["pol"], a) & r["live"]).any(1) for a in M], 0).mean()), 1) if L else 0., round(100 * max([covered(r, a) for a in L] or [0]), 1)) for k, r in R.items()}
+    s, R = scene(film); L = layers or s.get("cloud_layers", []); out = {}
+    for k, r in R.items():
+        Q = [dict(a, top=a.get("top_9x16", a["top"])) if k[0] == "9x16" else a for a in L]          # the phone render may have its own top
+        M = [dict(a, top=a["base"] + BILLOW * (a["top"] - a["base"])) for a in Q]
+        out[k] = (round(100 * float(np.any([(meets(r["P"], r["pol"], a) & r["live"]).any(1) for a in M], 0).mean()), 1) if L else 0., round(100 * max([covered(r, a) for a in Q if a.get("density", 1) > .1] or [0]), 1))
+    return out
 
 if __name__ == "__main__":
     F = [a for a in sys.argv[1:] if a[0] != "-" and not os.path.isdir(a)]

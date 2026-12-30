@@ -20,7 +20,10 @@
   "draw_seconds": 6.5,
   "end": 32.9,
   "camps": [],
-  "approximate": true
+  "approximate": true,
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "captions": [
   {
@@ -38,6 +41,14 @@
    "y": 0.3093,
    "size": 28,
    "x": 0.5
+  },
+  {
+   "kind": "faint",
+   "start": 14.5,
+   "end": 32.699999999999996,
+   "text": "Faint line: behind the mountain",
+   "y": 0.642,
+   "x": 0.3597
   },
   {
    "kind": "credit",

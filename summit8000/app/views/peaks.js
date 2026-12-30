@@ -1,6 +1,7 @@
 // The opening view: a globe with every mountain and a list beside it. Choosing one opens its
 // card; "Open" flies down to it and hands over to the Live view. The list works without the
-// globe. Rows, search and readiness are in peaks-logic.js; the globe is in ../globe.js.
+// globe. Rows, search and readiness are in peaks-logic.js; the globe is in ../globe.js,
+// and ../flatMap.js stands in for it without WebGL.
 
 import { el, fill, errorPanel } from '../ui.js';
 import { icon, layout, onLayout, createSheet, creditStrip } from '../glass.js';
@@ -134,15 +135,16 @@ async function open() {
   if (!s?.id || s.busy || !s.dom.openBtn) return;
   const mine = s, row = data.rows.find((r) => r.id === s.id), routeId = s.routeId;
   s.busy = true;
-  if (!s.globe?.state.ready || still()) {
+  // Inside a 3D host the picture stays up while the host opens the mountain, also without a flight.
+  if (!s.globe?.state.ready || (still() && !s.ctx.covers())) {
     s.dom.openBtn.textContent = `Opening ${row.name}\u2026`;
     s.dom.openBtn.setAttribute('aria-disabled', 'true');
     try { await s.ctx.openRoute(routeId); } finally { mine.busy = false; }
     return;
   }
-  const { globe, ctx } = s;
+  const { globe, ctx } = s, quiet = still();
   const doc = document.documentElement;
-  const said = el('span', { class: 'flight__said', role: 'status' }, `Flying to ${row.name}`);
+  const said = el('span', { class: 'flight__said', role: 'status' }, quiet ? `Opening ${row.name}\u2026` : `Flying to ${row.name}`);
   const skip = el('button', { type: 'button', class: 'glass-chip flight__skip' }, 'Skip');
   const layer = el('div', { class: 'flight' }, el('div', { class: 'flight__foot' },
     el('p', { class: 'flight__plate glass-plate' }, el('span', { class: 'flight__name' }, row.name), el('span', { class: 'flight__m' }, P.heightText(row.heightM)), said), skip));
@@ -152,7 +154,7 @@ async function open() {
   doc.dataset.flight = 'on';
   skip.focus({ preventScroll: true });
   ctx.loadTerrain(row.id); // on its way while the camera is
-  const flight = globe.fly(row.id);
+  const flight = quiet ? { over: Promise.resolve(true), skip() {} } : globe.fly(row.id);
   let over = false, left = false, letGo;
   const gone = new Promise((r) => { letGo = r; });
   const end = (e) => {
@@ -174,6 +176,7 @@ async function open() {
   };
   await flight.over;
   over = true;
+  window.removeEventListener('keydown', end, true); // what follows may have buttons of its own
   if (left) { finish(0); return; }
   skip.hidden = true;
   said.textContent = `Loading the terrain of ${row.name}`;
@@ -182,7 +185,7 @@ async function open() {
     // Leaving for another view during the wait takes it down at once.
     const opened = ctx.openRoute(routeId);
     await Promise.race([opened, gone]);
-    if (left) { opened.catch((err) => console.warn('The peak could not be opened.', err)); return; }
+    if (left) { opened?.catch((err) => console.warn('The peak could not be opened.', err)); return; }
     await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
   } finally { finish(left ? 0 : 450); }
   document.getElementById('view')?.focus({ preventScroll: true });
@@ -192,14 +195,15 @@ async function open() {
 
 function buildStrip() {
   const strip = creditStrip(null, null);
-  const parts = s.globe
+  const parts = s.globe?.flat ? ['Map made with Natural Earth', 'High Asia from Copernicus GLO-90', 'Snow drawn from height, not observed']
+    : s.globe
     ? ['Globe made with Natural Earth', 'High Asia from Copernicus GLO-90', 'Heights drawn taller than they are', 'Snow drawn from height, not observed']
     : ['Heights and positions as listed in the route data'];
   strip.querySelector('.strip__line').prepend(...parts.map((t) => el('span', { class: 'strip__part' }, t)));
   const notes = el('div', { class: 'pk-notes' });
   strip.querySelector('.strip__panel').prepend(notes);
   const say = (credits) => fill(notes, [
-    ...(s?.globe ? ['The relief is drawn taller than it is so that it shows from this far away, by about 5 times over the whole region and less close up. Pale ground is ground above about 5,500 m, not observed snow. The colours of the ground are drawn from height and steepness, and the light is a low morning sun from the east; it is not a photograph. The Live view is at true vertical scale.', 'No borders are drawn. Where a peak stands on a border, both countries are named.'] : []),
+    ...(s?.globe?.flat ? ['A flat map in place of the globe. Pale ground is ground above about 5,500 m, not observed snow. The colours are drawn from height and steepness, and the light is a low morning sun from the east; it is not a photograph.', 'No borders are drawn. Where a peak stands on a border, both countries are named.'] : s?.globe ? ['The relief is drawn taller than it is so that it shows from this far away, by about 5 times over the whole region and less close up. Pale ground is ground above about 5,500 m, not observed snow. The colours of the ground are drawn from height and steepness, and the light is a low morning sun from the east; it is not a photograph. The Live view is at true vertical scale.', 'No borders are drawn. Where a peak stands on a border, both countries are named.'] : []),
     ...[...credits, ...(data.index.credits ?? [])].map((c) => `${c.label}: ${c.text}.`),
   ].map((t) => el('p', {}, t)));
   say([]);
@@ -247,7 +251,7 @@ async function mount(container, ctx) {
   root.append(mapHost, wait);
   let globeModule = null;
   try {
-    [data, globeModule] = await Promise.all([data ?? loadData(), import('../globe.js').catch((err) => { console.warn('The globe could not be loaded; the list stands alone.', err); return null; })]);
+    [data, globeModule] = await Promise.all([data ?? loadData(), ctx.flatGlobe ? null : import('../globe.js').catch((err) => { console.warn('The globe could not be loaded; the list stands alone.', err); return null; })]);
   } catch (err) {
     if (s !== mine) return;
     fill(root, errorPanel('The list of mountains could not be loaded', `${err?.message ?? err}. The other views are not affected.`));
@@ -259,23 +263,46 @@ async function mount(container, ctx) {
   s.dom = { ...buildList(), side: el('aside', { class: 'pk-side', 'aria-label': 'List of mountains' }), card: el('aside', { class: 'pk-card', 'aria-label': 'Chosen mountain', hidden: true }), said: el('p', { class: 'sr', role: 'status' }) };
   s.sheet = createSheet({ label: 'Mountains', onHeight: () => frame() });
   root.append(s.dom.said, s.sheet.root);
-  const lost = (err) => { // the globe failed after it had started: the list takes over
-    console.warn('The globe could not be drawn; the list stands alone.', err);
-    if (s !== mine || !s.globe) return;
+  const bare = () => { root.dataset.globe = 'none'; s.dom.hud?.remove(); s.strip?.remove(); s.strip = buildStrip(); arrange(); if (layout() === 'phone') s.sheet.set('full'); };
+  const failed = (err) => { // not even the pictures: the list takes over
+    console.warn('The map could not be drawn; the list stands alone.', err);
+    if (s !== mine || !s.globe || s.flying) return;
     s.globe.dispose();
     s.globe = null;
     bare();
   };
-  const bare = () => { root.dataset.globe = 'none'; s.dom.hud?.remove(); s.strip?.remove(); s.strip = buildStrip(); arrange(); if (layout() === 'phone') s.sheet.set('full'); };
-  try {
-    s.globe = globeModule?.createGlobe(mapHost, { rows: data.rows, home: globeModule.highAsia, onPick: (id) => choose(id), reducedMotion: still }) ?? null;
-  } catch (err) { console.warn('The globe could not start; the list stands alone.', err); }
+  const opts = { rows: data.rows, onPick: (id) => choose(id), reducedMotion: still };
+  const goFlat = async () => {
+    try {
+      const { createFlatMap } = await import('../flatMap.js');
+      if (s !== mine || s.flying) return;
+      s.globe = createFlatMap(mapHost, opts);
+      root.dataset.globe = 'flat';
+      s.globe.ready.catch(failed);
+    } catch (err) { console.warn('The flat map could not start; the list stands alone.', err); }
+  };
+  const lost = async (err) => { // WebGL went away after it had started
+    console.warn('The globe was lost; the flat map takes its place.', err);
+    if (s !== mine || !s.globe || s.flying) return;
+    s.globe.dispose();
+    s.globe = null;
+    await goFlat();
+    if (s !== mine) return;
+    s.strip?.remove(); s.strip = buildStrip();
+    if (!s.globe) { bare(); return; }
+    arrange(); frame(); kinds();
+    if (s.id) s.globe.select(s.id);
+  };
+  if (!ctx.flatGlobe) try {
+    s.globe = globeModule?.createGlobe(mapHost, { ...opts, home: globeModule.highAsia, onLost: lost }) ?? null;
+    if (s.globe) { root.dataset.globe = 'on'; s.globe.ready.catch(failed); }
+  } catch (err) { console.warn('The globe could not start; the flat map takes its place.', err); mapHost.replaceChildren(); }
+  if (!s.globe) await goFlat();
+  if (s !== mine) return;
   if (s.globe) {
-    root.dataset.globe = 'on';
     const btn = (label, text, fn) => el('button', { type: 'button', class: 'tv__btn', 'aria-label': label, title: label, onClick: fn }, text);
     s.dom.hud = el('div', { class: 'tv__hud pk-hud' }, btn('Zoom in', '+', () => s.globe.zoom(0.7)), btn('Zoom out', '\u2212', () => s.globe.zoom(1.4)), btn('Back to High Asia', '\u2302', () => s.globe.reset()));
     root.append(s.dom.hud);
-    s.globe.ready.catch(lost);
     s.strip = buildStrip();
   }
   drawList();

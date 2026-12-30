@@ -180,3 +180,82 @@ test('a sourced waypoint well off the end of its mapped line says so, on every r
   const e = R.routePlacement(routes['everest-south-col'], ps.find((p) => p.id === 'everest'), null).waypoints[0];
   assert.equal(e.lineGapText, 'The route line starts about 660 m from this marker, 620 m at its nearest: the two come from different sources.');
 });
+
+// ---------- inside a 3D host ----------
+
+test('createHostWatch: a first word, a late copy and a snapshot are no choice; another level is', async () => {
+  const { createHostWatch } = await import('../app/hostCover.js');
+  const w = createHostWatch(), says = (peakId, extra = {}) => ({ patch: { peakId }, accepted: { peakId }, snapshot: false, ...extra });
+  w.present([{ source: 'u', capabilities: [] }]);
+  assert.equal(w.on('everest'), false, 'not known yet');
+  assert.equal(w.state('u', says('everest', { snapshot: true })), null);
+  assert.equal(w.on('everest'), true);
+  assert.equal(w.on('lhotse'), true, 'Lhotse is in the Everest level');
+  assert.equal(w.state('u', says('everest')), null, 'repeated');
+  assert.equal(w.state('u', says('everest', { accepted: {} })), null, 'late');
+  assert.equal(w.state('u', says('k2', { accepted: {} })), null, 'older than what this page holds');
+  assert.equal(w.state('u', { patch: { now: 'x' }, accepted: {} }), null);
+  assert.equal(w.state('u', says('k2')), 'k2', 'its user opened another level');
+  assert.equal(w.on('k2'), false, 'still opening');
+  w.camera('u');
+  assert.equal(w.on('k2'), true);
+  const late = createHostWatch();
+  late.present([{ source: 'u', capabilities: [] }]);
+  assert.equal(late.state('u', says('everest')), null, 'a first word that is not a snapshot');
+});
+
+test('createHostWatch: a chosen peak counts as open only after the host has read it and spoken again', async () => {
+  const { createHostWatch } = await import('../app/hostCover.js');
+  const w = createHostWatch(), snap = { patch: { peakId: 'everest' }, accepted: {}, snapshot: true };
+  w.present([{ source: 'a', capabilities: [] }, { source: 'b', capabilities: ['level'] }]);
+  w.state('a', snap); w.state('b', snap);
+  w.asked('k2', 7);
+  w.camera('a');
+  assert.equal(w.on('k2'), false, 'a camera from before it read the choice');
+  w.pong('a', 6); w.camera('a');
+  assert.equal(w.on('k2'), false, 'an answer to an older ping');
+  w.pong('a', 7);
+  assert.equal(w.on('k2'), false);
+  w.camera('a');
+  assert.equal(w.on('k2'), false, 'the second host is not there yet');
+  assert.equal(w.other('k2'), 'everest');
+  w.level('b', { peakId: 'k2', status: 'opening' });
+  assert.equal(w.on('k2'), false);
+  w.level('b', { peakId: 'k2', status: 'failed', reason: 'not built' });
+  assert.equal(w.failed('k2'), 'not built');
+  w.level('b', { peakId: 'k2', status: 'ready' });
+  assert.equal(w.on('k2'), true);
+  w.asked('k2', 8);
+  assert.equal(w.on('everest'), false);
+});
+
+test('under the globe the host gets an empty route, no team and the cells of a layer that is off', async () => {
+  const { createScenePublisher, createApplyShared, HAZARD_OFF_REASON } = await import('../app/embed.js');
+  const { sanitizePayload } = await import('../app/bridge.js');
+  const { createStore } = await import('../app/store.js');
+  const peak = peaks[0], route = read(`data/routes/${peak.routes[0]}.json`), sent = [];
+  let loads = 0;
+  const store = createStore({ route, peak, scenario: {}, now: '2027-05-20T00:00:00Z', layers: { hazards: true } });
+  const pub = createScenePublisher({ store, isDriver: () => true, send: (type, payload) => { const r = sanitizePayload(type, payload); assert.ok(r.ok, type); sent.push([type, r.payload]); return true; },
+    teamView: () => [{ id: 'a', name: 'A', position: { xKm: 0, yKm: 0, altM: 8000 }, sample: true }], hazardCellsFor: () => ({ cells: [], sampled: 0 }), loadTerrain: async () => { loads += 1; return null; }, defer: (f) => f() });
+  pub.cover(true);
+  await new Promise((r) => { setTimeout(r, 20); });
+  const last = (t) => sent.filter(([k]) => k === t).at(-1)?.[1];
+  assert.deepEqual([last('route').routeId, last('route').waypoints.length, last('route').polyline.length], [null, 0, 0]);
+  assert.equal(last('markers').markers.length, 0);
+  assert.equal(last('hazardCells').status, 'working');
+  assert.equal(last('hazardCells').reason, HAZARD_OFF_REASON);
+  assert.ok(last('hazardCells').notChecked.length > 0);
+  assert.equal(loads, 0, 'nothing is loaded for it');
+  pub.cover(false);
+  await new Promise((r) => { setTimeout(r, 20); });
+  assert.equal(last('route').routeId, route.id);
+  assert.equal(last('markers').markers.length, 1);
+  pub.stop();
+  // null in the shared state is no choice of a route, and does not hide the peak that came with it.
+  const chosen = [], apply = createApplyShared({ dataset: { peaks, routes: { 'k2-abruzzi': {} } }, selectRoute: (id) => chosen.push(id) });
+  apply({ routeId: null }, store);
+  assert.deepEqual(chosen, []);
+  apply({ routeId: null, peakId: 'k2' }, store);
+  assert.deepEqual(chosen, ['k2-abruzzi']);
+});

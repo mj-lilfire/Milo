@@ -41,11 +41,15 @@ Breaks in any line shorter than 160 m are closed: they are bumps in the ground, 
 
 `check_fill.py CAMERA.json` reports how much of each frame is filler (no 8 m survey, only the smooth 30 m model) and how near it is. Filler nearer than about 12 km looks melted. The films keep it under 6% of the frame; a longer lens from further away is usually the answer.
 
+### Parts of the route behind the mountain
+
+By default they are not drawn. With `"hidden": {"strength": 0.35}` in a plan's `route`, they are drawn as a faint line in the same colour with no dark edge, and the plan must carry a caption of kind `faint`, "Faint line: behind the mountain", which shows only while there are any. Solid still means mapped and dashed still means not mapped, so a hidden, unmapped part is faint and dashed. Optional `start` delays the faint parts. In `films.json` it is the film's `hidden` field. Off for K2.
+
 ### Turning shots
 
 `"arc": [from, to]` in `films.json` turns the camera about the summit between two bearings in one sweep that starts at half speed, so it is felt at once, and settles at the end. `arcs.py FILM` measures every bearing around the mountain to find sweeps that stay clean. `make_camera.py` reports the turn and how fast the near ground glides (limit 9% of the picture a second; the finished K2 film is about 6%). `test_stills_seconds` names the start, middle and end stills. `when_end` moves the sun during the shot.
 
-`cloud_layers` places the cloud: a wedge about the summit with compass bearings `from`/`to`, `inner`/`outer` distance in km, `base` and `top` in metres, `amount` (0 to 1) and `density` (1 solid, about 0.04 mist). `top` is the highest billow: most tops reach 65 to 100% of the depth. `cloud_room.py FILM` checks that it is in the picture at all three stills and not over the route.
+`cloud_layers` places the cloud: a wedge about the summit with compass bearings `from`/`to`, `inner`/`outer` distance in km, `base` and `top` in metres, an optional `top_9x16` for the phone render only, `amount` (0 to 1) and `density` (1 solid, about 0.04 mist). `top` is the highest billow: most tops reach 65 to 100% of the depth. `cloud_room.py FILM` checks that it is in the picture at all three stills and not over the route.
 
 ## Sunrise film and `sun.py`
 
