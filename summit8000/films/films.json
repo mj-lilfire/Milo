@@ -986,8 +986,8 @@
   "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
   "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Gap: not certain. Upper line: the classic ridge. Not for navigation.",
-   "Dashed: approximate, not mapped.\nGap: position not certain.\nUpper line: the classic ridge.\nNot for navigation."
+   "Dashed: approximate, not mapped. Gap: middle part not shown, position not certain. Not for navigation.",
+   "Dashed: approximate, not mapped.\nGap: middle part not shown,\nposition not certain.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1232,8 +1232,8 @@
   "light": "Sunset on the Diamir Face from the right: orange with long shadows at the start, deep red at the end.",
   "cloud": "Ragged evening cloud boiling up behind the summit ridge from the Rupal side, never crossing it. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Gap, and route above 7,200 m: position not certain. Not for navigation.",
-   "Dashed: approximate, not mapped.\nGap, and route above 7,200 m:\nposition not certain.\nNot for navigation."
+   "Dashed: approximate, not mapped. In the gullies and near the summit\nthe real way may be some 450 m to one side. Not for navigation.",
+   "Dashed: approximate, not mapped.\nIn places the real way may be\nsome 450 m to one side.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1341,8 +1341,8 @@
   "light": "Heavy pre-monsoon light: a warm shaft of afternoon sun from the west on the southwest face, with the Great Shelf shining and the rest dimmed.",
   "cloud": "Towering cumulus to the south and east, lit cream on one side and slate on the other; a bank of cloud filling the Yalung valley below 5,000 m. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation."
+   "Dashed: approximate, not mapped. Lower route not shown. Above about 7,600 m\nthe real way may be some 500 m to one side. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLower route not shown. Above 7,600 m\nit may be some 500 m to one side.\nNot for navigation."
   ],
   "keys": [
    {

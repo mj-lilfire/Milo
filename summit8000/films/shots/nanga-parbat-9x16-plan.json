@@ -40,19 +40,19 @@
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
-   "text": "Dashed: approximate, not mapped.\nGap, and route above 7,200 m:\nposition not certain.\nNot for navigation.",
-   "y": 0.445,
+   "text": "Dashed: approximate, not mapped.\nIn places the real way may be\nsome 450 m to one side.\nNot for navigation.",
+   "y": 0.3173,
    "size": 28,
    "with_line": true,
-   "x": 0.4199
+   "x": 0.5
   },
   {
    "kind": "faint",
    "start": 14.5,
    "end": 32.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.4127,
-   "x": 0.4376
+   "y": 0.642,
+   "x": 0.4064
   },
   {
    "kind": "credit",

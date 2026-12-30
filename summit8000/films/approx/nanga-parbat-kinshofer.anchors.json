@@ -36,7 +36,18 @@
    "name": "above the Kinshofer Wall, Camp 2 height",
    "lat": 35.252994,
    "lon": 74.560384,
-   "gap_before": true
+   "alt": [
+    6000,
+    6200
+   ],
+   "kind": "gully",
+   "sure": "weak",
+   "basis": "Described as a gully full of hard ice leading to the Kinshofer Wall, a rock wall that makes up the last 150 m or so to Camp 2, at 6,000 to 6,100 m. Several gullies run side by side here and our ground does not show which one, or the wall. On our ground another way as easy runs up to about 290 m from ours; the two part near 5,140 m and meet near 5,960 m",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-first-summit-push-unsuccessful-next-try-and-attempts-to-reach-c2-on-kinshofer-route-2016-07-11-6345/",
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-climbers-positions-on-the-diamir-and-rupal-faces/",
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/"
+   ]
   },
   {
    "name": "edge of the Bazhin Basin, Camp 4 height",
@@ -54,13 +65,36 @@
     "Wikipedia, https://en.wikipedia.org/wiki/Nanga_Parbat",
     "ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/"
    ]
+  },
+  {
+   "name": "across the Bazhin Basin",
+   "lat": 35.246225,
+   "lon": 74.582381,
+   "alt": [
+    7200,
+    7600
+   ],
+   "kind": "face",
+   "sure": "weak",
+   "basis": "Described as crossing the basin to the summit block. The crossing line is not known",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/"
+   ]
+  },
+  {
+   "name": "summit",
+   "at": "summit",
+   "kind": "gully",
+   "sure": "weak",
+   "basis": "Described as a gully from the basin, then the summit block. One party could not find the right gully in fog, and our ground cannot settle it. Another way as easy runs up to about 440 m from ours; the two part in the basin near 7,340 m and meet near 8,000 m",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/bad-weather-thwarts-k2-summit-attempt-bulgarians-on-nanga-parbat-summit-push-2016-07-13-64641/",
+    "ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/"
+   ]
   }
  ],
  "left_out": [
-  "The stretch from about 5,000 to 6,100 m. It goes up one particular gully to the Kinshofer Wall. Several gullies run side by side, another way about 330 m off is as easy on our ground, and no source we may use says which it is. A gap is left",
-  "Everything above about 7,240 m. The route crosses the Bazhin Basin to one particular gully in the summit block. Two ways about 360 m apart fit equally well, and one party could not find the right one in fog",
   "The listed positions of Camps 1 to 4 have no source and are not used",
   "A Wikiloc track of this route was not used: its author says it was drawn by hand"
- ],
- "ends_below_summit": true
+ ]
 }
