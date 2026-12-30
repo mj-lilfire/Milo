@@ -1,7 +1,7 @@
 # The combined app: web panels docked in the Unreal window
 
-Status, 30 December 2026: **compiled and started in Unreal 5.9 by the PC session; not yet looked at
-or used by a person.** Results so far:
+Status, 30 December 2026: **compiled and started in Unreal 5.9 by the PC session; not yet
+used by a person.** Results so far:
 
 - Compiled first time at commit 4825125 with only the `Build.cs` line in section 2. No `.uproject`
   change was needed.
@@ -10,7 +10,12 @@ or used by a person.** Results so far:
 - Messages pass both ways (read from the log, not from the screen): the page sent its route, which it
   does only after receiving the host's `ready`. All 9 route points were left out for want of a
   `placed` mark, as designed.
-- Not yet checked: how it looks, choosing a peak, the sun, picks, flying, frame rate, `Fly.bat`.
+- Seen in a window capture (Everest, right and top): both panels draw cleanly, the 3D view fills the
+  rest undistorted, the top panel says "3D HOST CONNECTED", and three sample team markers and the
+  captions are drawn. Checklist items 1, 3 and 4 pass.
+- While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
+  before rebuilding the same peak.
+- Not yet checked: choosing a peak, the sun, picks, flying, frame rate, `Fly.bat`.
 - From Git Bash, `cmd /c Combined.bat` fails. Double-click it or use PowerShell.
 
 The code was written by the integration session, which has no access to Unreal. Section 5 says what
