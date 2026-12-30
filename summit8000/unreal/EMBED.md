@@ -59,6 +59,11 @@ The wording is safety text shared with the web tool; change both or neither.
 - After a click on those lines: the method, "Outline: solid most serious, dashed middle, dotted least.",
   the names of the colours when there are classes, and the cell size.
 
+Whenever the layer is on and there is nothing to draw, the screen says "Hazard areas could not be shown. This
+does not mean there is no hazard." (for the first 20 seconds, that it is waiting for the web tool). If only
+some cells can be drawn it says how many could not. The host's `hello` lists `hazardClass`: it reads the
+fifth entry of a cell.
+
 Not in this version: any packaged build.
 
 Routes and camps come from the web tool. Only placed camps and mapped lines are drawn, and the notes say
