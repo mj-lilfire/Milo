@@ -81,6 +81,10 @@ run('terrain for every peak', async (browser) => {
       check(`${routeId} / 3D view: every waypoint is in the clear part of the picture, label whole, under no panel`,
         seen && seen.waypointsInFrame === seen.waypoints && shown.cut.length === 0 && shown.covered.length === 0,
         `${seen?.waypointsInFrame} of ${seen?.waypoints}; cut: ${shown.cut.join(', ') || 'none'}; covered: ${shown.covered.join(', ') || 'none'}`);
+      const top = await page.evaluate(() => { const bar = document.querySelector('.topbar__tabs').getBoundingClientRect().bottom, e = document.querySelector('#view .tv-wp[data-wp="summit"]'); return { gap: Math.min(...[...e.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width).map((r) => r.top)) - bar, off: [...document.querySelectorAll('#view .tv-wp--off')].map((b) => b.title) }; });
+      check(`${routeId} / 3D view: there is room between the top bar and the summit`, top.gap >= 20, `${Math.round(top.gap)} px`);
+      const off = { 'everest-south-col': 1, 'lhotse-west-face': 1, 'broad-peak-west-face': 1 }[routeId] ?? 0;
+      check(`${routeId} / 3D view: a camp off the start of the route line says so`, top.off.length === off && top.off.every((t) => /The route line starts about \d+ m from this marker/.test(t)), top.off.join(' | '));
       if (routeId === 'annapurna-north-face') await shot(page, `08-view3d-${routeId}.png`);
     }
   }

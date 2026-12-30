@@ -161,3 +161,22 @@ test('upperRoute keeps the top of the route, two points at least', () => {
   assert.equal(upperRoute({ placed: placed.slice(0, 2) }).length, 2);
   assert.deepEqual(upperRoute(null), []);
 });
+
+test('a sourced waypoint well off the end of its mapped line says so, on every route, and is not moved', async () => {
+  const R = await import('../core/routes.js');
+  const { peaks: ps, routes } = await R.createRouteLoader({ readFile: (p) => fs.promises.readFile(p, 'utf8'), baseUrl: new URL('../data/', import.meta.url).pathname }).loadAll();
+  const said = [];
+  for (const p of ps) for (const id of p.routes) {
+    const pl = R.routePlacement(routes[id], p, null);
+    for (const w of pl.waypoints) {
+      const legs = pl.legs.filter((l) => l.kind === 'mapped'), km = Math.max(0, ...legs.flatMap((l) => [l.fromId === w.id ? l.joinKm.from : 0, l.toId === w.id ? l.joinKm.to : 0]));
+      assert.equal(Boolean(w.lineGapText), w.mark === 'sourced' && km > R.OFF_LINE_KM, `${id} ${w.id} ${km}`);
+      const raw = routes[id].waypoints.find((q) => q.id === w.id);
+      assert.deepEqual([w.lat, w.lon], [raw.lat, raw.lon]);
+      if (w.lineGapText) { said.push(`${id}:${w.id}`); assert.ok(R.waypointStatusLine(w).includes(w.lineGapText)); assert.ok(R.waypointStatusText(w).includes('The route line')); assert.ok(!/\.\./.test(R.waypointStatusLine(w))); }
+    }
+  }
+  assert.deepEqual(said.sort(), ['broad-peak-west-face:bc', 'everest-south-col:bc', 'lhotse-west-face:bc']);
+  const e = R.routePlacement(routes['everest-south-col'], ps.find((p) => p.id === 'everest'), null).waypoints[0];
+  assert.equal(e.lineGapText, 'The route line starts about 660 m from this marker, 620 m at its nearest: the two come from different sources.');
+});

@@ -158,7 +158,7 @@ html[data-immersive="true"] .view > .error-panel, html[data-immersive="true"] .v
   background: rgba(var(--glass-ink), var(--plate-a)); border: 1px solid rgba(255, 255, 255, 0.20); border-radius: var(--r-small); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.30); }
 html[data-layout="phone"] .immersive .tv-wp__text, html[data-layout="side"] .immersive .tv-wp__text { flex-direction: column; gap: 0; padding: 4px 9px; line-height: 1.25; }
 /* The extra word makes one line too long to keep clear of the panels. */
-.immersive .tv-wp--derived .tv-wp__text { flex-direction: column; gap: 0; line-height: 1.25; }
+.immersive .tv-wp--derived .tv-wp__text, .immersive .tv-wp--off .tv-wp__text { flex-direction: column; gap: 0; line-height: 1.25; }
 .immersive .tv-wp.is-left .tv-wp__text { margin-left: 0; margin-right: -7px; }
 .immersive .tv-wp__name { font-size: 13px; }
 .immersive .tv-wp__alt { color: var(--text-2); }

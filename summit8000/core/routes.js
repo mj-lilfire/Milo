@@ -383,6 +383,8 @@ export const MAPPED_JOIN_MAX_KM = 1;
 export const JOIN_MIN_KM = 0.03;
 export const NO_MAPPED_LINE = 'No mapped line for this route';
 export const STRAIGHT_LINK_LABEL = 'straight link, not the route';
+/** Above this a sourced waypoint is said to stand off the mapped line that serves it (waypoint.lineGapText). */
+export const OFF_LINE_KM = 0.15;
 export const OSM_CREDIT = '\u00a9 OpenStreetMap contributors';
 export const OSM_CREDIT_FULL = '\u00a9 OpenStreetMap contributors. Positions and route lines taken from OpenStreetMap are available under the Open Database Licence (ODbL): openstreetmap.org/copyright';
 
@@ -574,6 +576,31 @@ export function routePlacement(route, peak, terrain = null) {
   return value;
 }
 
+/**
+ * Sourced waypoints that stand clearly off the mapped line that should reach them: the marker and
+ * the line come from different places, and neither is moved. Writes lineGapText on each, for its
+ * note and the lists, and lineGapShort for its label. No link is drawn: in a small or steep picture
+ * one cannot be told from the route. Only legs the line serves count: where it stops short of a
+ * waypoint altogether, mapped.stops says so.
+ */
+function markOffLine(waypoints, legs, mapped) {
+  const seen = new Set();
+  const served = legs.filter((l) => l.kind === 'mapped');
+  const about = (km) => `${fmtM(Math.round(km * 100) * 10)} m`;
+  for (const leg of served) for (const [end, i] of [['from', leg.index], ['to', leg.index + 1]]) {
+    const w = waypoints[i], km = leg.joinKm[end];
+    if (seen.has(w.id) || w.mark !== 'sourced' || !(km > OFF_LINE_KM)) continue;
+    seen.add(w.id);
+    const first = end === 'from' && leg === served[0], last = end === 'to' && leg === served[served.length - 1];
+    const tip = first ? mapped.points[0] : last ? mapped.points[mapped.points.length - 1] : null;
+    const tipKm = tip ? Math.hypot(tip.x - w.x, tip.y - w.y) : null;
+    const nearest = tipKm !== null && about(tipKm) !== about(km) ? `, ${about(km)} at its nearest` : '';
+    const how = tip ? `${first ? 'starts' : 'ends'} about ${about(tipKm)} from this marker${nearest}` : `passes about ${about(km)} from this marker`;
+    w.lineGapText = `The route line ${how}: ${w.usesOsm ? 'the two are separate objects on the map' : 'the two come from different sources'}.`;
+    w.lineGapShort = `route line ${tip ? `${first ? 'starts' : 'ends'} ${about(tipKm)}` : `is ${about(km)}`} away`;
+  }
+}
+
 function computePlacement(route, peak, terrain) {
   const ground = (x, y) => {
     const g = terrain ? terrain.elevationAt(x, y) : NaN;
@@ -595,6 +622,7 @@ function computePlacement(route, peak, terrain) {
       terrainLow: summitLow ? terrainLowText(terrainM, w.altM) : null,
       terrainM, offM, placed,
       outsideTerrain: Boolean(terrain) && terrainM === null,
+      lineGapText: null, lineGapShort: null, // set by markOffLine
       reason: placed ? null : notPlacedText(terrainM, w.altM),
       usesOsm: waypointUsesOsm(w),
       positionStatus: w.positionStatus ?? null,
@@ -677,6 +705,8 @@ function computePlacement(route, peak, terrain) {
     }
   }
 
+  markOffLine(waypoints, legs, mapped);
+
   const gaps = [];
   for (let i = 0; i < n; i++) {
     if (waypoints[i].placed) continue;
@@ -751,6 +781,9 @@ function computePlacement(route, peak, terrain) {
 
 /** How a waypoint's position stands, in words; for a waypoint from routePlacement().waypoints. */
 export function waypointStatusText(w) {
+  return `${positionStatusText(w)}${w.lineGapText ? `. ${w.lineGapText.replace(/\.$/, '')}` : ''}`;
+}
+function positionStatusText(w) {
   if (!w.placed) return w.reason;
   const low = w.terrainLow ? `; ${w.terrainLow}` : '';
   if (w.mark === 'sourced') return `position sourced${w.usesOsm ? ` (OpenStreetMap, ${OSM_CREDIT})` : ''}${low}`;

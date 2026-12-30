@@ -89,7 +89,7 @@ function mount(host, ctx) {
     root.remove();
   };
 
-  const view = ctx.createTerrainView(terrainHost, { terrain, route, peak });
+  const view = ctx.createTerrainView(terrainHost, { terrain, route, peak, sky: true });
   disposers.push(() => view.dispose());
   const applyLayers = () => view.setLayers({ route: state.routeLine, camps: true, tracks: true, hazards: false, wind: false });
   applyLayers();
