@@ -1,5 +1,18 @@
 # Everest South Col: what each kind of cloud would do from this camera
 
+## Chosen
+
+30 December: the owner approved any of the drafts, and the creative director chose the **bank behind the mountain and round the left shoulder, with low warm mist between the near ridges and a summit plume**. The numbers are in `cloud_layers` in the plan, taken from the PC session's draft settings.
+
+Checked every 4 s through the shot, both shapes, on plain ground data:
+
+- **Route and summit:** the banks never cover the drawn route. At most their highest billows touch 1% of the summit pyramid.
+- **Mist:** up to about three quarters of the visible route is seen through it late in the shot. It is thin (density 0.05), so keep it that thin.
+- **4 s, title:** no bank reaches the sky behind the letters. The **plume does**: blowing to about 110 degrees it runs right from the summit through the lower half of the letters to the right. The title is placed from the shape of the ground, so the letters would be painted over the plume. Either give overlay.py a sky matte that treats the plume as "not sky" (`--mattes`), or keep the plume faint until the title has gone at 7.5 s (5.5 s on the phone version).
+- **4 s, phone:** the bank fills only about 2% of the tall frame. For the phone render only, a top of 9,200 m gives about 5% at an average billow, still off the route.
+- **20 s:** clear. The bank fills the sky behind the mountain, and mist crosses only the lower ground.
+- **33 s and later:** the plume points almost straight away from the camera, so it will look short.
+
 Film `everest-south-col`, 40 s, stills at 4, 20 and 33 s. Percentages are the share of the picture where that cloud would show, measured on plain ground data with flat-topped cloud. In Unreal a layer's "top" is its highest billow and most tops are lower, about 82% of the depth on average. To get the flat top named here, set the layer higher: for the bank behind, base 5,200 and top 8,400 m gives about 7,800 m.
 
 | Cloud | In frame, wide: start / middle / end | In frame, phone | Route hidden at 33 s |

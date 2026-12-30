@@ -1598,7 +1598,7 @@
   ],
   "rock": 7,
   "light": "Sunset from the west-northwest. The Southwest Face is gold as the title shows; the sun sinks during the turn, so the near ridges and the valley fall into blue shadow while the upper pyramid goes from gold to copper.",
-  "cloud": "OPEN: the owner is choosing from four cloud stills. See everest-south-col-cloud.md for what each kind would hide.",
+  "cloud": "CHOSEN 30 December (the owner approved any of the drafts; the creative director chose): a broken bank behind the mountain and round its left shoulder, low warm mist between the near ridges, and a plume of blown snow off the summit. Route and summit clear. The numbers in cloud_layers are the PC session's draft settings as last seen; its own final settings win.",
   "note": [
    "Route: OpenStreetMap contributors. Approximate. Not for navigation.",
    "Approximate route.\nNot for navigation."
@@ -1673,7 +1673,42 @@
   ],
   "when_end": "2025-05-20T18:25",
   "least_lead": 0.01,
-  "why_lead": "In the tall frame the nearest rival height is Everest's own ridge"
+  "why_lead": "In the tall frame the nearest rival height is Everest's own ridge",
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 20,
+    "to": 150,
+    "inner": 3,
+    "outer": 20,
+    "base": 5200,
+    "top": 8400,
+    "amount": 0.72,
+    "density": 1
+   },
+   {
+    "name": "left shoulder",
+    "from": 312,
+    "to": 20,
+    "inner": 1.8,
+    "outer": 8,
+    "base": 6000,
+    "top": 7700,
+    "amount": 0.52,
+    "density": 1
+   },
+   {
+    "name": "mist",
+    "from": 0,
+    "to": 359.9,
+    "inner": 0,
+    "outer": 40,
+    "base": 4300,
+    "top": 7000,
+    "amount": 1,
+    "density": 0.05
+   }
+  ]
  },
  "gasherbrum-ii-b": {
   "peak": "gasherbrum-ii",
