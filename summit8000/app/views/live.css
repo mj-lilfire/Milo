@@ -62,6 +62,7 @@ html:not([data-layout="phone"]):not([data-layout="side"]) .live__pane { min-heig
 .live-member__cell--none { color: var(--text-2); }
 .live-member__cell.is-stale { color: var(--alert); font-weight: 600; }
 .live-member__est { display: block; font-size: 12px; line-height: 1.1; color: var(--text-2); }
+.live-member__held { flex: 1 1 100%; padding: 0 0 2px 34px; font-size: 12px; color: var(--text-2); }
 .live-member__src { flex: 1 1 100%; padding: 2px 0 4px 34px; }
 .live-member__always, .live-member__body { padding: 0 14px 10px 45px; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.45; color: var(--text-1); }
 .live-member__always + .live-member__body { margin-top: -4px; }

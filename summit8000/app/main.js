@@ -170,8 +170,17 @@ async function openRoute(routeId) {
 
 // Views of what happened to real people: the sample team is taken off a 3D host's picture meanwhile.
 const PAST_VIEWS = new Set(['replay', 'history']);
+// So are today's hazard areas, which beside an old accident read as an account of it. The layer itself
+// is switched off, so the host says nothing about it either, and it comes back on leaving.
+let hazardsHeld = false;
+function holdHazards(past) {
+  const { layers } = store.get();
+  if (past && layers?.hazards) { hazardsHeld = true; store.set({ layers: { ...layers, hazards: false } }); }
+  if (!past && hazardsHeld) { hazardsHeld = false; store.set({ layers: { ...layers, hazards: true } }); }
+}
 async function showView(def, { focus = false } = {}) {
   const token = ++navToken;
+  if (embed.embedded) holdHazards(PAST_VIEWS.has(def.id));
   unmountActive();
   viewEl.dataset.view = def.id;
   publisher?.hideTeam(PAST_VIEWS.has(def.id));

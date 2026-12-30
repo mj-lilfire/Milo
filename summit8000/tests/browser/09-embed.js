@@ -499,8 +499,14 @@ run('embedded layouts', async (browser) => {
     const app = frameOf(page, 'embed=overlay');
     await app.evaluate(() => window.__summit.ready);
     await until(async () => { const m = await model(page); return m.route && m.markers ? m : null; });
+    await app.evaluate(() => { const { store } = window.__summit; store.set({ layers: { ...store.get().layers, hazards: true } }); });
+    const drawn = await until(async () => { const m = await model(page); return m.hazardCells?.status === 'ready' && m.hazardCells.n > 100 ? m.hazardCells.n : null; }, 20000);
+    if (label === 'narrow') { await app.evaluate(() => { location.hash = '#/hazards'; }); await settle(page, 1500); }
     await app.evaluate(() => { location.hash = '#/replay'; });
     await app.waitForFunction(() => document.getElementById('view').dataset.view === 'replay' && document.querySelectorAll('.rp-entry').length > 0 && document.querySelector('[data-viewport-hole]'));
+    const past = await until(async () => { const m = await model(page); return m.hazardCells.n === 0 && m.state.layers?.hazards === false ? m : null; });
+    check(`overlay / Replay, ${label}: today's hazard areas are taken off the host's picture, and the layer is off there, not failed`,
+      drawn > 100 && past && past.hazardCells.status === 'working' && /switched off/.test(past.hazardCells.reason) && Number(past.hazardCells.counts.split(',')[1]) > 0 && await st(app, () => window.__summit.store.get().layers.hazards === false), JSON.stringify([drawn, past?.hazardCells?.status, past?.hazardCells?.reason, past?.state?.layers]));
     if (!await app.locator('#rp-case').isVisible()) await app.click('.rp__seg [data-seg="case"]');
     await app.selectOption('#rp-case', 'everest-1996-may');
     await app.waitForFunction(() => /1996/.test(document.querySelector('.rp__title')?.textContent ?? '') && document.querySelectorAll('.rp-entry').length > 50);
@@ -554,6 +560,8 @@ run('embedded layouts', async (browser) => {
     await settle(page, 400);
     check(`overlay / History, ${label}: the sample team stays off the host's picture`, (await model(page)).markers.markers.length === 0);
     await app.evaluate(() => { location.hash = '#/live'; });
+    check(`overlay / Live after Replay, ${label}: the hazard areas the reader had switched on are back`, Boolean(await until(async () => { const m = await model(page); return m.hazardCells.status === 'ready' && m.hazardCells.n === drawn && m.state.layers?.hazards === true ? m : null; }, 20000)));
+    await app.evaluate(() => { const { store } = window.__summit; store.set({ layers: { ...store.get().layers, hazards: false } }); });
     check(`overlay / Live after Replay, ${label}: the sample team is back at the host, marked as sample`,
       Boolean(await until(async () => { const m = await model(page); return m.markers.markers.length === 5 && m.markers.markers.every((k) => k.sample) ? m : null; })));
     check(`overlay / Replay, ${label}: no console errors or page errors`, errors.length === 0, errors.slice(0, 4).join(' | '));

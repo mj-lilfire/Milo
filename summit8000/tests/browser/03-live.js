@@ -38,6 +38,38 @@ run('live view', async (browser) => {
   await settle(page, 1000);
   check('at rest the wind strip is slim: the wind with its range and a sample label, the chart closed', await page.locator('.live__chart').isHidden() && /\d+.\d+ km\/h/.test(await page.locator('.live__band').innerText()) && /sample data/i.test(await page.locator('.live__band').innerText()));
   const closed = await page.locator('.live-member').first().innerText();
+  // A figure under another figure's heading is worse than none: with a value missing, each cell keeps its place.
+  const columns = () => page.evaluate(() => {
+    const right = (e) => e.getBoundingClientRect().right;
+    const heads = [...document.querySelector('.live-team__cols').children].slice(1).map(right);
+    return [...document.querySelectorAll('.live-member__head')].map((h) => {
+      const cells = ['o2', 'alt', 'age'].map((k) => h.querySelector(`.live-member__cell--${k}`));
+      return { id: h.dataset.memberId, text: cells.map((c) => c?.textContent ?? 'MISSING'), off: cells.map((c, i) => (c ? Math.round(Math.abs(right(c) - heads[i])) : 999)) };
+    });
+  });
+  await page.evaluate(() => { window.__kept = window.__summit.store.get().scenario; });
+  for (const [what, change] of [['all present', null], ['no fix', 'fix'], ['no oxygen', 'oxygen'], ['neither', 'both']]) {
+    await page.evaluate((c) => {
+      const { store } = window.__summit, sc = structuredClone(window.__kept), id = sc.team[0].id;
+      if (c === 'fix' || c === 'both') for (const k of Object.keys(sc)) if (/fix/i.test(k) && sc[k]?.[id]) sc[k][id] = [];
+      if (c === 'oxygen' || c === 'both') { sc.team[0].oxygen = null; for (const m of sc.plan?.team ?? []) if (m.id === id) m.oxygen = null; if (sc.oxygenLog?.[id]) sc.oxygenLog[id] = []; }
+      store.set({ scenario: sc });
+    }, change);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await settle(page, 400);
+      if (width === 390) await liveTab(page, 'Team').catch(() => {});
+      const rows = await columns();
+      check(`team rows, ${what}, ${width} px: oxygen, height and last fix stand under their own headings`, rows.length === 5 && rows.every((r) => r.off.every((d) => d <= 2)), JSON.stringify(rows.filter((r) => r.off.some((d) => d > 2)).concat(rows.slice(0, 1))));
+      const [o2, alt, age] = rows[0].text;
+      check(`team rows, ${what}, ${width} px: a missing figure is a dash, said in words to a screen reader`,
+        (/fix|both/.test(change ?? '') ? /^height \u2013not known$/.test(alt) && /No fix/.test(age) : /\d m$/.test(alt)) && (/oxygen|both/.test(change ?? '') ? /^oxygen left \u2013/.test(o2) : /%$/.test(o2)), JSON.stringify(rows[0].text));
+      if (width === 1440 && change === 'fix') await shot(page, '03-live-no-fix.png');
+    }
+  }
+  await page.evaluate(() => window.__summit.store.set({ scenario: window.__kept }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await settle(page, 400);
   check('a closed climber row gives name, oxygen, height and fix age, and the team is marked sample', /Lead guide/.test(closed) && /\d+.\d+%/.test(closed) && /\d,\d{3} m/.test(closed) && /\d+ min/.test(closed) && await page.locator('.live__teamhead .glass-label-safety').isVisible(), closed.replace(/\s+/g, ' '));
   await openWind(page);
 
