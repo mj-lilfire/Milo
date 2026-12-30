@@ -19,7 +19,8 @@ PY
   # Snow blowing off the summit passes in front of the title: S8K_CLOUD_PLUME as given to the render, S8K_PLUME_AT "<summit z> <km east> <km north>".
   if [ -n "$S8K_CLOUD_PLUME" ]; then
     TF=${S8K_TITLE_FRAMES:-192}; [ "$TF" -gt "$N" ] && TF=$N; rm -rf "$P/pm"; mkdir -p "$P/pm"
-    for a in $(seq 0 24 $((TF-1))); do b=$((a+24)); [ $b -gt $TF ] && b=$TF; python Tools/plume_matte.py "$CAM" "$S8K_CLOUD_PLUME" $S8K_PLUME_AT "$P/pm" $a $b "$P/matte" >/dev/null & done; wait
+    # Three at a time: each one needs several GB of memory.
+    for a in $(seq 0 24 $((TF-1))); do b=$((a+24)); [ $b -gt $TF ] && b=$TF; echo "$a $b"; done | xargs -P 3 -L 1 bash -c 'python Tools/plume_matte.py "$0" "$1" $2 "$3/pm" $4 $5 "$3/matte" >/dev/null' "$CAM" "$S8K_CLOUD_PLUME" "$S8K_PLUME_AT" "$P"
     [ "$(ls "$P"/pm/*.png | wc -l)" = "$TF" ] || { echo "STOPPED: snow mattes missing"; exit 1; }
     i=0; for f in $(ls "$P"/matte/*.png | head -$TF); do mv "$P/pm/$(printf %05d $i).png" "$f"; i=$((i+1)); done; rmdir "$P/pm"; echo "snow plume in front of the title for $TF frames"
   fi

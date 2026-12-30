@@ -105,6 +105,7 @@ run('review: plan and shell', async (browser) => {
     zone.stated === null && await page.evaluate(() => { const r = window.__summit.store.get().route; const h = r.sections.at(-1).hoursUp; return !('utcOffsetBasis' in r) && h.min === 6 && h.max === 6; }), JSON.stringify(zone));
   check('a route with no stated offset (fixture) starts on the top bar\u2019s clock convention, labelled as a convention',
     zone.value === '+08:00' && zone.source === 'plan' && zone.placeholder === 'none stated' && /The route data states no offset; UTC\+08:00 is this app\u2019s clock convention for the peak .*not a sourced figure/.test(zone.note), JSON.stringify(zone));
+  await setDate(page, '2027-01-10');
   await setTime(page, 'Turnaround (local time)', '05:00');
   await simulate(page);
   let text = await results(page);

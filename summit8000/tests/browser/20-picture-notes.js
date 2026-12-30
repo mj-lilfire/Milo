@@ -2,7 +2,7 @@
 // the pixels for K2 and Annapurna and from video frames; and Sources in the credit strip in reach at every width.
 import fs from 'node:fs';
 import path from 'node:path';
-import { SHOTS, check, open, boot, goView, selectRoute, settle, cameraStill, shot, run } from './lib.js';
+import { SHOTS, check, open, boot, goView, selectRoute, settle, cameraStill, canvasPixels, shot, run } from './lib.js';
 import { burned, checkBurned } from './burned.js';
 
 const KEEP = process.env.NOTE_SHOTS || SHOTS;
@@ -99,6 +99,59 @@ run('picture notes', async (browser) => {
     check(`${peak}: no picture is made without the note`, /would not say/.test(refused), refused);
     await page.click('.fly-share [aria-label="Close"]');
   }
+  // ================= the light =================
+  await selectRoute(page, 'k2', 'k2-abruzzi');
+  await cameraStill(page);
+  const light = () => page.evaluate(() => ({ time: document.querySelector('.v3d__timeout').textContent, sun: document.querySelector('[data-readout="sun"] .v3d-ro__value').textContent, drawn: document.querySelector('.tv').terrainView.drawn().light, pressed: [...document.querySelectorAll('.fly-share__pane:not([hidden]) [data-light][aria-pressed="true"]')].map((b) => b.dataset.light), main: [...document.querySelectorAll('.v3d__right [data-preset][aria-pressed="true"]')].map((b) => b.dataset.preset) }));
+  const warned = () => page.evaluate(() => { const n = document.querySelector('.fly-share__pane:not([hidden]) .fly-share__light'); return n.hidden ? '' : n.textContent; });
+  const start = await light();
+  await page.click('.fly__share');
+  await page.click('.fly-share [data-share="picture"]');
+  let l = await light();
+  check('light: opening the panel changes nothing, and the scenario clock is shown as chosen', l.time === start.time && l.drawn === start.drawn && l.pressed.join() === 'clock' && /^05:00/.test(l.time), JSON.stringify(l));
+  check('light: K2 at 05:00 has the sun 1 degree up, and the panel says what that does to a picture', await warned() === 'The sun is only 1\u00b0 above the horizon at 05:00: the picture will be dim and flat.', await warned());
+  const before = await canvasPixels(page);
+  await page.click('.fly-share__pane:not([hidden]) [data-light="dawn"]'); await settle(page, 700);
+  l = await light();
+  const after = await canvasPixels(page);
+  check('light: pressing one moves the one time control and lights the scene at once', l.pressed.join() === 'dawn' && l.main.join() === 'dawn' && /^05:40/.test(l.time) && after.mean > before.mean * 1.15 && await warned() === '', `${JSON.stringify(l)} brightness ${before.mean.toFixed(0)} to ${after.mean.toFixed(0)}`);
+  for (const [w, h] of [[390, 844], [375, 667]]) {
+    await page.setViewportSize({ width: w, height: h }); await page.click('.fly-share__pane:not([hidden]) [data-light="clock"]'); await settle(page, 200);
+    check(`light: on ${w} x ${h} the line about the light and Save picture are both in view without scrolling`, await page.evaluate(() => ['.fly-share__light', '[data-save="picture"]'].every((q) => { const b = document.querySelector(`.fly-share__pane:not([hidden]) ${q}`).getBoundingClientRect(), p = document.querySelector('.fly-share').getBoundingClientRect(); return b.height > 20 && b.top >= p.top && b.bottom <= p.bottom; })));
+    await page.click('.fly-share__pane:not([hidden]) [data-light="dawn"]');
+  }
+  await page.setViewportSize({ width: 1440, height: 900 }); await settle(page, 200);
+  check('light: the words for the picture are the time, the zone and the day', l.drawn === 'Light drawn for 05:40 PKT, 20 Jul', l.drawn);
+  const set = (v) => page.evaluate((m) => { const e = document.querySelector('#v3d-time'); e.value = m; e.dispatchEvent(new Event('input')); }, v);
+  await set(280); check('light: before sunrise it says so, in the panel too', await warned() === 'Before sunrise at 04:40: the picture will be flat and grey.', await warned());
+  await set(1200); check('light: and after sunset', await warned() === 'After sunset at 20:00: the picture will be flat and grey.', await warned());
+  await page.click('.fly-share__pane:not([hidden]) [data-light="sunset"]');
+  await page.click('.fly-share [data-share="video"]');
+  check('light: the video has the same choices, on the same light', (await light()).pressed.join() === 'sunset');
+  await page.click('.fly-share__pane:not([hidden]) [data-light="dawn"]');
+  await page.click('.fly-share [data-share="picture"]');
+  for (const shape of ['16x9', '1x1', '9x16']) {
+    await page.click(`.fly-share__pane:not([hidden]) [data-shape="${shape}"]`);
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), page.click('[data-save="picture"]')]);
+    const file = path.join(KEEP, `picture-k2-morning-${shape}.jpg`);
+    await d.saveAs(file);
+    const r = await burned(page, { b64: fs.readFileSync(file).toString('base64'), type: 'image/jpeg' });
+    checkBurned(`k2 in low morning sun, ${shape}`, r);
+    check(`k2 in low morning sun, ${shape}: the light is in the pixels`, r.all.includes('Light drawn for 05:40 PKT, 20 Jul'), r.all.slice(0, 200));
+  }
+  const vid = await page.evaluate(async () => {
+    const C = await import(new URL('./app/capture.js', location.href).href), f = document.querySelector('.v3d').flyover, words = f.video.wordsFor(true);
+    const rec = await C.recordVideo({ sizes: C.sizesFor(C.measurer(), C.SHAPES[0], 'video', words), seconds: 1, hold: 0.2, make: (w, h) => f.video.sceneFor(w, h, words, 1) });
+    const b = new Uint8Array(await rec.blob.arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192));
+    const stale = f.video.sceneFor(640, 360, words, 1); let refused = '';
+    document.querySelector('.fly-share__pane:not([hidden]) [data-light="midday"]').click();
+    try { stale.draw(0.5); } catch (e) { refused = e.message; } finally { stale.close(); }
+    document.querySelector('.fly-share__pane:not([hidden]) [data-light="dawn"]').click();
+    return { b64: btoa(t), type: rec.blob.type, refused };
+  });
+  const vr = await burned(page, { ...vid, at: 0.6 });
+  checkBurned('video in low morning sun', vr);
+  check('video: the light is in the frame, and a frame in another light than the words say is refused', vr.all.includes('Light drawn for 05:40 PKT, 20 Jul') && /would not say/.test(vid.refused), vid.refused);
   check('no errors', errors.length === 0, errors.join(' | '));
   await page.context().close();
 });
