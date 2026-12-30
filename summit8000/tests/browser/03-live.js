@@ -64,6 +64,7 @@ run('live view', async (browser) => {
       const [o2, alt, age] = rows[0].text;
       check(`team rows, ${what}, ${width} px: a missing figure is a dash, said in words to a screen reader`,
         (/fix|both/.test(change ?? '') ? /^height \u2013not known$/.test(alt) && /No fix/.test(age) : /\d m$/.test(alt)) && (/oxygen|both/.test(change ?? '') ? /^oxygen left \u2013/.test(o2) : /%$/.test(o2)), JSON.stringify(rows[0].text));
+      if (/fix|both/.test(change ?? '')) check(`team rows, ${what}, ${width} px: a member with no position data is not called Imported or Sample`, !/imported|sample/i.test(await page.locator('.live-member__head').first().locator('.live-member__src').textContent()));
       if (width === 1440 && change === 'fix') await shot(page, '03-live-no-fix.png');
     }
   }

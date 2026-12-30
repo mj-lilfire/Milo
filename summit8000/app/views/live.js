@@ -548,7 +548,7 @@ function memberRow(st, v, off) {
       : [figureCell('alt', 'height ', null, 'not known'), figureCell('age', 'last fix ', v.sampleWithheld ? null : 'No fix', 'sample position not shown')],
     v.sampleWithheld && !v.progress.hasFix && el('span', { class: 'live-member__held' }, 'Sample position not shown'),
     // Said on every row when the team is a mix; when every row is sample the heading says it once.
-    el('span', { class: ['live-member__src', m.allSample && 'sr'] }, v.sample ? sampleChip('Sample') : chip('Imported', { title: 'Fixes parsed from the text or file you supplied.' })));
+    el('span', { class: ['live-member__src', m.allSample && 'sr'] }, v.sample ? sampleChip('Sample') : (v.progress.hasFix || v.fixSource) && chip('Imported', { title: 'Fixes parsed from the text or file you supplied.' })));
 
   const how = []; // pace basis and the oxygen arithmetic, opened on a tap
   const always = []; // shown whether or not the row is open: trouble with the fix, and what a feed does not say
