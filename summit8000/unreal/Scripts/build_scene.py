@@ -575,6 +575,7 @@ def main(log):
     sun = spawn(unreal.DirectionalLight, "S8K_Sun",
                 rot=unreal.Rotator(roll=0.0, pitch=-preset["elevation"], yaw=preset["azimuth"] + 90.0))
     lc = sun.get_component_by_class(unreal.DirectionalLightComponent)
+    lc.set_mobility(unreal.ComponentMobility.MOVABLE)       # or it cannot turn while the viewer runs
     lc.set_editor_property("atmosphere_sun_light", True)
     lc.set_editor_property("intensity", 110000.0)          # lux above the atmosphere's lower layers
     lc.set_editor_property("dynamic_shadow_distance_movable_light", 6000000.0)

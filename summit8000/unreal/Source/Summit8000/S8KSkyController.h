@@ -75,6 +75,10 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Summit 8000|Result")
 	float SunElevationDeg = 0.0f;
 
+	/** Height of the actual sunlight in the level, read back after setting it. Should equal SunElevationDeg. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Summit 8000|Result")
+	float SunLightPitchDeg = 0.0f;
+
 	/** Sun compass bearing in degrees clockwise from north, as last computed. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Summit 8000|Result")
 	float SunAzimuthDeg = 0.0f;
