@@ -51,6 +51,22 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Interp, Category = "Summit 8000|Weather")
 	float CloudDepthKm = 1.6f;
 
+	/** 0 spreads the cloud across the whole sky; 1 gathers it in a bank round the summit with open sky elsewhere. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Interp, Category = "Summit 8000|Weather", meta = (ClampMin = "0", ClampMax = "1"))
+	float CloudCollar = 0.0f;
+
+	/** How far the bank reaches from the summit, in kilometres. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Interp, Category = "Summit 8000|Weather")
+	float CollarRadiusKm = 7.0f;
+
+	/** Built summit: kilometres east and north of the level's origin, and its altitude. Set by Scripts/apply_sky.py. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Summit 8000|Place")
+	FVector SummitKm = FVector(0.0, 0.0, 8.6);
+
+	/** Cloud base for the cloud sea on this peak, in kilometres. Set by Scripts/apply_sky.py. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Summit 8000|Place")
+	float SeaBaseKm = 3.6f;
+
 	/** 0 is very clear air, 1 is heavy haze. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Interp, Category = "Summit 8000|Weather", meta = (ClampMin = "0", ClampMax = "1"))
 	float Haze = 0.3f;
@@ -76,6 +92,13 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Summit 8000")
 	void SetWeather(float InCloudAmount, float InHaze);
+
+	/**
+	 * Named cloud looks: Clear, Wisps, Collar, Sea, ClosedIn. Heights follow this peak's summit.
+	 * Level runs 0 (least of that look) to 1 (most); 0.5 is the look as designed. False if the name is unknown.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Summit 8000")
+	bool SetCloudLook(FName Look, float Level = 0.5f);
 
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void OnConstruction(const FTransform& Transform) override;

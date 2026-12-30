@@ -34,15 +34,22 @@ def summit_km(peak=None):
     if peak not in _summit:
         import struct
         n, r = 4033, 190
+        # Broad Peak: the highest built cell within 1.5 km is on another top; the mapped summit and published
+        # coordinates sit near (-0.25, 0.37) km, so search 300 m around that instead.
+        hint = {"broad-peak": (-0.25, 0.37, 34)}.get(peak)
         half = terrain_meta(peak)["extentKm"] / 2.0
         best = (-1e9, 0, 0)
         with open(os.path.join(UNREAL_DIR, "Generated", peak + "_4033.f32"), "rb") as f:
-            for row in range(n // 2 - r, n // 2 + r + 1):
-                f.seek((row * n + n // 2 - r) * 4)
+            half0 = terrain_meta(peak)["extentKm"] / 2.0
+            cr, cc = n // 2, n // 2
+            if hint:
+                cc = int(round((hint[0] + half0) / (2.0 * half0) * (n - 1))); cr = int(round((half0 - hint[1]) / (2.0 * half0) * (n - 1))); r = hint[2]
+            for row in range(cr - r, cr + r + 1):
+                f.seek((row * n + cc - r) * 4)
                 vals = struct.unpack("<%df" % (2 * r + 1), f.read(4 * (2 * r + 1)))
                 m = max(vals)
                 if m > best[0]:
-                    best = (m, row, n // 2 - r + vals.index(m))
+                    best = (m, row, cc - r + vals.index(m))
         cell = 2.0 * half / (n - 1)
         _summit[peak] = (best[2] * cell - half, half - best[1] * cell, best[0])
     return _summit[peak]

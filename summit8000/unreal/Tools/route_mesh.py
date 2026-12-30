@@ -132,7 +132,8 @@ def main():
                         "mappedLineSource": (rr.get("routeLine") or {}).get("source"), "mappedLineNote": (rr.get("routeLine") or {}).get("note")}
         for w in d["waypoints"]:
             pr = prop.get(w["id"], {})
-            sourced = pr.get("status") == "sourced" and pr.get("lat") is not None
+            status = pr.get("status") or "no research record"
+            sourced = status in ("sourced", "derived") and pr.get("lat") is not None
             lat, lon = (pr["lat"], pr["lon"]) if sourced else (w.get("lat"), w.get("lon"))
             if lat is None or lon is None:
                 continue
@@ -143,17 +144,23 @@ def main():
             if max(abs(x), abs(y)) > HALF - 0.05:
                 rec["outsideSquare"].append(w["id"]); continue
             z = float(height(x, y))
-            agrees = listed is None or abs(z - listed) <= TOL_M
+            # Drawn only if the research found or derived the position (or it is this peak's summit, which sits on
+            # the built terrain's top) AND the terrain there is within TOL_M of the listed altitude. The height test
+            # alone passed camps whose positions the research marks inconsistent or not found.
+            own_summit = w["kind"] == "summit" and d["peakId"] == PEAK
+            agrees = (sourced or own_summit) and (listed is None or abs(z - listed) <= TOL_M)
             if agrees:
                 wps[w["id"]] = (x, y, z)
             rec["waypoints"].append({"id": w["id"], "name": w["name"], "kind": w["kind"], "xKm": round(x, 3), "yKm": round(y, 3),
                                      "listedAltM": listed, "terrainAltM": round(z, 1),
                                      "terrainMinusListedM": None if listed is None else round(z - listed, 1),
-                                     "positionSource": "OpenStreetMap node (research: sourced)" if sourced else "route record (unverified)",
+                                     "researchStatus": status,
+                                     "positionSource": ("research: " + status) if sourced else "route record (unverified)",
                                      "positionVerified": bool(w.get("positionVerified")), "drawn": agrees})
             if not agrees:
                 continue
-            marker(x, y, z, (ri + 0.5) / 8.0, 0.5 if w["kind"] == "feature" else 1.0, MARK_R * (0.6 if w["kind"] == "feature" else 1.0))
+            small = w["kind"] == "feature" or status == "derived"
+            marker(x, y, z, (ri + 0.5) / 8.0, 0.5 if small else 1.0, MARK_R * (0.6 if small else 1.0))
         if line:
             # the mapped line, split wherever the map itself has a gap (never bridged here)
             # Vertices can be hundreds of metres apart on coarsely mapped lines, so spacing does not show a gap.
@@ -202,9 +209,9 @@ def main():
     json.dump(out, open(os.path.join(GEN, PEAK + "_route.json"), "w", encoding="utf-8"), indent=1)
     for r in out["routes"]:
         bad = [(w["id"], w["terrainMinusListedM"]) for w in r["waypoints"] if not w["drawn"]]
-        print("%s: drew %d of %d waypoints (%d from OpenStreetMap nodes); mapped line %d points in %s run(s); not drawn: %s" % (
+        print("%s: drew %d of %d waypoints (%d with researched positions); mapped line %d points in %s run(s); not drawn: %s" % (
             r["id"], sum(w["drawn"] for w in r["waypoints"]), len(r["waypoints"]),
-            sum(w["positionSource"].startswith("Open") for w in r["waypoints"]), r["mappedLinePoints"], r.get("mappedLineRuns", 0), bad))
+            sum(w["researchStatus"] in ("sourced", "derived") for w in r["waypoints"]), r["mappedLinePoints"], r.get("mappedLineRuns", 0), bad))
 
 
 main()

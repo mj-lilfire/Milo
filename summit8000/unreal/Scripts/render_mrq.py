@@ -39,6 +39,21 @@ if FLY:
 _want = [x for x in os.environ.get("S8K_SHOTS", "").split(",") if x]
 SHOTS = [x for x in ALL_SHOTS if not _want or any(x[0].startswith(w) for w in _want)]
 TEMPORAL_SAMPLES = int(os.environ.get("S8K_SAMPLES", TEMPORAL_SAMPLES))
+if os.environ.get("S8K_RES"):                    # e.g. 1920x1080 for a test still
+    RES = tuple(int(v) for v in os.environ["S8K_RES"].split("x"))
+
+
+def dress(clean):
+    """Clean plates: hide the plume (unless S8K_SHOW_PLUME=1) and the route overlay (unless S8K_ROUTE=1) while
+    rendering, and always put both back afterwards so the viewer's level keeps them."""
+    for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
+        lb = a.get_actor_label()
+        if lb.startswith("S8K_Plume"):
+            a.set_actor_hidden_in_game(clean and os.environ.get("S8K_SHOW_PLUME") != "1")
+        elif lb.startswith("S8K_Route"):
+            a.set_actor_hidden_in_game(clean and os.environ.get("S8K_ROUTE") != "1")
+
+
 state = {"handle": None, "executor": None, "out": None, "log": [], "started": False, "ticks": 0}
 
 
@@ -54,6 +69,11 @@ def finish(result):
         f.write("\n".join(state["log"]))
     if state["handle"]:
         unreal.unregister_slate_post_tick_callback(state["handle"])
+    try:
+        dress(False)
+        unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
+    except Exception as e:
+        unreal.log_warning("S8K_MRQ could not restore the overlay actors: %s" % e)
     unreal.SystemLibrary.quit_editor()
 
 
@@ -143,7 +163,7 @@ def fly_path():
         b = math.radians(b1 + sweep * (1.0 - e)); d = 19.0 + (d1 - 19.0) * e
         x, y = sx + d * math.sin(b), sy + d * math.cos(b)
         z = (top + 700.0) + (z1 - (top + 700.0)) * e
-        ground = max(sv.height_m(x + dx, y + dy) for dx in (-0.4, 0.0, 0.4) for dy in (-0.4, 0.0, 0.4))
+        ground = max((sv.height_m(x + dx, y + dy) or 0.0) for dx in (-0.4, 0.0, 0.4) for dy in (-0.4, 0.0, 0.4))   # None outside the square
         pts.append([x, y, max(z, ground + 350.0)])
     zs = [p[2] for p in pts]                                          # smooth the height, never below the clearance
     for _ in range(3):
@@ -259,6 +279,7 @@ def main():
     try:
         les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
         assert les.load_level(c.MAP_PATH), "could not load level"
+        dress(True)
         state["out"] = next_version_dir()
         sub = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
         queue = sub.get_queue()
@@ -281,10 +302,10 @@ def main():
         with open(os.path.join(state["out"], "manifest.json"), "w") as f:
             json.dump({"date": datetime.datetime.now().isoformat(timespec="seconds"),
                        "method": ("Movie Render Queue, path tracer, %d samples" if os.environ.get("S8K_PATHTRACE") else "Movie Render Queue, deferred, %d temporal samples, AA off") % TEMPORAL_SAMPLES,
-                       "lighting": os.environ.get("S8K_LIGHT", "clear_afternoon"),
+                       "lighting": "day %s, solar time %s h (S8K_DAY / S8K_TIME; blank = the level's saved sun)" % (os.environ.get("S8K_DAY", ""), os.environ.get("S8K_TIME", "")),
                        "resolution": RES,
                        "shots": [{"id": s[0], "cameraKmAltM": s[1], "targetKmAltM": s[2], "focalMm": s[3]} for s in SHOTS],
-                       "credit": json.load(open(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_detail.json")))["note"] + " Colour: Contains modified Copernicus Sentinel data. Glacier outlines: (c) OpenStreetMap contributors. Rock units from research/geology_units.json. Ice shading and the summit plume are illustrative."},
+                       "credit": json.load(open(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_detail.json")))["note"] + " Colour: Contains modified Copernicus Sentinel data. Glacier outlines: (c) OpenStreetMap contributors. Rock units from research/geology_units.json. Ice shading and the summit plume are illustrative." + ("" if os.environ.get("S8K_NO_ICEFALL") or c.PEAK != "everest" else " The Khumbu Icefall mesh is generated (illustrative, not surveyed).") + (" Route line and camp positions (c) OpenStreetMap contributors, ODbL; approximate, not for navigation." if os.environ.get("S8K_ROUTE") == "1" else "")},
                       f, indent=1)
         log("queued %d jobs to %s" % (len(SHOTS), state["out"]))
         state["handle"] = unreal.register_slate_post_tick_callback(tick)
