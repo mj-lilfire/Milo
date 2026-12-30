@@ -1,6 +1,6 @@
 """Is the cloud really in the picture, and off the route?   python cloud_room.py FILM ... [--tune]
 
-A layer is a wedge of the sky about the summit: compass bearings from/to, inner and outer distance (km), base and top (m). A ray meets it if it
+A layer is a wedge of the sky about the summit: compass bearings from/to, inner and outer distance (km), base and top (m, the highest billow). A ray meets it if it
 passes through the wedge before it meets the ground. Checked at the start, middle and end stills of both shapes. --tune FOLDER picks the
 tops for the two usual layers, "behind" (a bank beyond the mountain) and "front" (mist on the near ridges), and writes them to FOLDER to copy into films.json."""
 import json, os, sys
@@ -29,8 +29,8 @@ def tune(film):
     s, R = scene(film); a, b = s["arc"]["from"], s["arc"]["to"]; lo, hi = min(a, b), max(a, b); out = []; km = min(k["km"] for k in s["keys"])
     back = dict(name="behind", **{"from": (lo + 180 - 40) % 360, "to": (hi + 180 + 40) % 360}, inner=7, outer=30, base=5200); front = dict(name="front", **{"from": (lo - 30) % 360, "to": (hi + 30) % 360}, inner=5.5, outer=round(km - 4, 1), base=3000)
     t0 = s["test_stills_seconds"][0]; pick = None
-    for top in range(4600, 9000, 100):                             # behind: the lowest bank that already shows behind the title in both shapes
-        z = dict(back, base=3500, top=top); v = {k: share(r, z) for k, r in R.items()}
+    for top in range(5600, 9400, 100):                             # behind: the lowest bank that already shows behind the title in both shapes
+        z = dict(back, top=top); v = {k: share(r, dict(z, top=5200 + BILLOW * (top - 5200))) for k, r in R.items()}
         if max(v.values()) > .38 or max(covered(r, z) for r in R.values()) > .02: break
         pick = z
         if min(v[k] for k in v if k[1] == t0) >= .05: break
@@ -40,8 +40,11 @@ def tune(film):
         if max(v) <= .16 and max(covered(r, z) for r in R.values()) <= .02: out += [z] if max(v) > .01 else []; break
     return out
 
+BILLOW = .82                                                      # Unreal's tops reach 65 to 100% of a layer's depth: what shows is judged at the middle of that, what it hides at the full height
+
 def check(film, layers=None):
-    s, R = scene(film); L = layers or s.get("cloud_layers", []); return {k: (round(100 * float(np.any([(meets(r["P"], r["pol"], a) & r["live"]).any(1) for a in L], 0).mean()), 1) if L else 0., round(100 * max([covered(r, a) for a in L] or [0]), 1)) for k, r in R.items()}
+    s, R = scene(film); L = layers or s.get("cloud_layers", []); M = [dict(a, top=a["base"] + BILLOW * (a["top"] - a["base"])) for a in L]
+    return {k: (round(100 * float(np.any([(meets(r["P"], r["pol"], a) & r["live"]).any(1) for a in M], 0).mean()), 1) if L else 0., round(100 * max([covered(r, a) for a in L] or [0]), 1)) for k, r in R.items()}
 
 if __name__ == "__main__":
     F = [a for a in sys.argv[1:] if a[0] != "-" and not os.path.isdir(a)]

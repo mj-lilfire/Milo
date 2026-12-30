@@ -1,6 +1,6 @@
 # Everest South Col: what each kind of cloud would do from this camera
 
-Film `everest-south-col`, 40 s, stills at 4, 20 and 33 s. Percentages are the share of the picture where that cloud would show, measured on plain ground data with flat-topped cloud. Real cloud is lumpy, so allow about 200 m.
+Film `everest-south-col`, 40 s, stills at 4, 20 and 33 s. Percentages are the share of the picture where that cloud would show, measured on plain ground data with flat-topped cloud. In Unreal a layer's "top" is its highest billow and most tops are lower, about 82% of the depth on average. To get the flat top named here, set the layer higher: for the bank behind, base 5,200 and top 8,400 m gives about 7,800 m.
 
 | Cloud | In frame, wide: start / middle / end | In frame, phone | Route hidden at 33 s |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Film `everest-south-col`, 40 s, stills at 4, 20 and 33 s. Percentages are the sh
 
 - **Valley sea alone is not enough.** At the start no low ground is in the picture, so it cannot show behind the title. A top at 5,300 m stays off the route but hardly shows; from 5,600 m it begins to cover the Icefall.
 - **A bank behind the mountain** is the safest way to get cloud into every still. It shows behind the title and never touches the route.
-- **A bank in front**, like K2's, hides the whole Icefall and about half of the Western Cwm. If the owner chooses it, let it clear by about 22 s, or let the line fade behind it as in the K2 film.
+- **A bank in front**, like K2's, hides the whole Icefall and about half of the Western Cwm. If the owner chooses it, let the line fade behind it as in the K2 film; Unreal cannot yet make a bank clear during a shot.
 - **The plume** shows most at the start, when little else is moving, and hides nothing.
 - **Mist on the near ridges** only shows with a top near 6,300 m, and then mostly in the phone version.
 - **Best mix for this camera:** bank behind to about 7,800 m, plume, and low mist in the Khumbu valley to 5,300 m.

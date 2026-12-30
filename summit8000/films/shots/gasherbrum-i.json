@@ -35,8 +35,10 @@
    "to": 140,
    "inner": 7,
    "outer": 30,
-   "base": 3500,
-   "top": 7200
+   "base": 5200,
+   "top": 7600,
+   "amount": 0.8,
+   "density": 1
   }
  ],
  "arc": {
