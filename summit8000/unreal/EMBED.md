@@ -1,22 +1,20 @@
 # The combined app: web panels docked in the Unreal window
 
 Status, 30 December 2026. **Both layouts work in Unreal 5.9 on the owner's PC.** Built and run by the PC
-session, latest at commit 28c285b with its sun fix:
+session, latest at f22a172 (host code 69de449, with the web page from the same pull):
 
-- Self-test, docked: 8 passes, no failures. The sunlight itself now follows the clock (57.8 degrees asked,
-  57.8 measured). 1349 of 1349 hazard cells and 711 of 711 Everest route points lie on the ground.
-- 153 frames a second on average at 1920 x 1080 (RTX 5090), slowest frame 15 ms; 13 ms with hazard areas
-  showing; 17 to 26 ms while the cloud changes.
-- Overlay: 8 passes, no failures.
+- Self-test: 8 passes and no failures in each layout. 1349 of 1349 hazard cells lie on the ground.
+- 144 frames a second docked and 139 with the floating glass, on average, at 1920 x 1080 (RTX 5090). Slowest
+  frame 22 and 20 ms; 17 and 24 ms with hazard areas; up to 30 ms while the cloud changes.
+- The glass blurs the mountain with clean rounded corners. The notes are clear of the panels, camp labels on
+  K2 can be read, and solid and dashed hazard outlines can be told apart at the starting distance.
 - Glass test (d5b0cd6): the page is transparent, tints are within 1 of 255, blur works. Chromium 147.
 - `Fly.bat` is unchanged: it opens with no panels, notes or warnings.
-- The overlay shows mostly solid panels until the web tool sends its glass (section 9).
 - Pictures taken before the PC session's sun fix (4e8c1b6) have the wrong light: it could not turn.
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** hazard areas drawn as outlined zones, shorter notes, labels that keep clear of
-them, the closer starting views, and blur under the web tool's glass panels.
+**Not compiled yet:** named features hidden from afar, and the hazard `status` field.
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -63,6 +61,12 @@ Whenever the layer is on and there is nothing to draw, the screen says "Hazard a
 does not mean there is no hazard." (for the first 20 seconds, that it is waiting for the web tool). If only
 some cells can be drawn it says how many could not. The host's `hello` lists `hazardClass`: it reads the
 fifth entry of a cell.
+
+The host also reads an optional `status` in `hazardCells`: `working`, `ready` or `failed`, with an optional
+short `reason`. `ready` with no cells shows "No ground here meets the slope limits. This does not mean there
+is no hazard." Without `status`, an empty set counts as a failure.
+
+Named features such as Hillary Step are marked only from within 4 km, so that they do not crowd the summit.
 
 Not in this version: any packaged build.
 
