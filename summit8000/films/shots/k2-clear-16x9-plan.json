@@ -20,8 +20,7 @@
   "draw_seconds": 5.6,
   "end": 20.9,
   "camps": [
-   "c1",
-   "c2"
+   "c1"
   ],
   "approximate": true
  },
@@ -39,10 +38,10 @@
    "kind": "note",
    "start": 10.7,
    "end": 20.7,
-   "text": "The open map ends near Camp 1. Above Camp 3: least certain. Not for navigation.",
+   "text": "Dashed: approximate, not mapped. Least certain above Camp 3. Not for navigation.",
    "y": 0.9288,
    "size": 22,
-   "x": 0.275
+   "x": 0.2789
   },
   {
    "kind": "credit",

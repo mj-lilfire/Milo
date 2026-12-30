@@ -8,13 +8,13 @@
  "sections": [
   {
    "to": "Camp 3, top of the Black Pyramid",
-   "basis": "The crest trace passes 12 m from the mapped Camp 2 and 17 m from the mapped Camp 3 without having used either",
+   "basis": "The steepest-sided crest above the mapped line. The two OpenStreetMap camps lie within 17 m of it, but they are one mapper's estimates, not GPS fixes, and Camp 3 may be mapped about 270 m too low, so this shows only that the mapper and the trace chose the same crest. It is not confirmation",
    "sources": [
     "unreal/Tools/ridges/k2-abruzzi.json (crest trace on the 8 m terrain; used no camp position)",
     "OpenStreetMap nodes for Camp 2 and Camp 3 (camp-positions/baltoro.json)",
     "data/routes/k2-abruzzi.json"
    ],
-   "sure": "good",
+   "sure": "fair",
    "points": [
     [
      35.866598,

@@ -123,7 +123,7 @@ def test_dashed_line_has_its_label():
         for n, (P, s) in enumerate(v.pieces):
             x, y, _z = cam_.project(P); k = v._vis(cam_, P, s) & (x > 1) & (x < v.W - 2) & (y > 1) & (y < v.H - 2); share.append(col[y[k].astype(int), x[k].astype(int)].mean() if k.any() else np.nan)
         assert share[0] > .8 and share[0] > np.nanmean(share[1:]) + .15 and share[-1] < .6, share
-        assert "Dashed line: our approximation" in " ".join(q["text"] for q in p["captions"])
+        assert "Dashed: approximate, not mapped" in " ".join(q["text"] for q in p["captions"])
         for q in (p, json.load(open(f"shots/manaslu-{sh}-plan.json", encoding="utf-8"))): assert bool(q["route"].get("approximate")) == (q["route"]["id"] != "manaslu-ne-face")
 
 def test_approximate_lines_stay_in_films():
@@ -131,7 +131,7 @@ def test_approximate_lines_stay_in_films():
     for f in glob.glob("approx/*.json"):
         d = json.load(open(f, encoding="utf-8"))
         if "anchors" in d: continue
-        assert d["WARNING"].startswith("APPROXIMATE"); assert all(q["basis"] and q["sources"] and q["sure"] in ("good", "fair", "weak") for q in d["sections"])
+        assert d["WARNING"].startswith("APPROXIMATE"); assert all(q["basis"] and q["sources"] and q["sure"] in ("fair", "weak") for q in d["sections"])
         P, _ = o.approximate(d["route"], o.Terrain(d["peak"]), 0); assert all(np.hypot(*(a[0][-1, :2] - b[0][0, :2])) < .06 for a, b in zip(P, P[1:])) or d["left_out"]
 
 def test_whole_route_stays_up_in_series():

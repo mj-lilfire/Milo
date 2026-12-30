@@ -34,7 +34,8 @@ def one(a):
 
 if __name__ == "__main__":
     peak, rid = sys.argv[1:3]; hf = float(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3][0] != "-" else 40.; N = int(sys.argv[sys.argv.index("--top") + 1]) if "--top" in sys.argv else 14
-    G = [(b, km, dz) for b in range(0, 360, 12) for km in (10, 13, 16) for dz in (-1.4, -.4, .6, 1.6)]
+    KM = [float(v) for v in sys.argv[sys.argv.index("--km") + 1].split(",")] if "--km" in sys.argv else (10, 13, 16)
+    G = [(b, km, dz) for b in range(0, 360, 12) for km in KM for dz in (-1.4, -.4, .6, 1.6)]
     tf = float(sys.argv[sys.argv.index("--title") + 1]) if "--title" in sys.argv else 28.
     with Pool(4, setup, (peak, rid, hf, tf)) as po: R = [q for q in po.map(one, G, 8) if q]
     show = lambda t, Q: (print(t), [print("  ", " ".join(f"{k} {v}" for k, v in q.items())) for q in Q])

@@ -88,7 +88,11 @@ def route(route_id, ter):
                               estimated=q["status"] == DERIVED, p=np.array([float(x), float(y), z])))
     f = os.path.join(HERE, "approx", route_id + ".json")          # where our ground is wrong at the top, the summit dot goes to the verified position instead
     if os.path.exists(f):
-        q = json.load(open(f, encoding="utf-8")).get("summit_at")
+        A = json.load(open(f, encoding="utf-8")); q = A.get("summit_at")
+        for m in A.get("marks", []):                               # named passes that OpenStreetMap does map: may be labelled, never as a camp
+            x, y = ter.local(m["lat"], m["lon"]); camps.append(dict(id=m["id"], name=m["name"], alt=None, estimated=False, p=np.array([float(x), float(y), float(ter.at(x, y))])))
+        if q and not any(c["id"] == "summit" for c in camps):
+            w = next(w for w in d["waypoints"] if w["id"] == "summit"); camps.append(dict(id="summit", name=w["name"], alt=(w.get("listedAltM") or {}).get("typical"), estimated=False, p=np.zeros(3)))
         for c in camps:
             if q and c["id"] == "summit": x, y = ter.local(*q); c["p"] = np.array([float(x), float(y), float(ter.at(x, y))])
     return pieces, start, camps
@@ -232,6 +236,15 @@ class Overlay:
             if a > 0: self._caption(im, k, a, S)
         return im.resize((W, H), Image.LANCZOS)
 
+    def _even(self, n):
+        """distance along dashed piece n as seen on screen, in frame widths, at the moment the line is complete"""
+        if not hasattr(self, "_ev"):
+            r = self.plan["route"]; i = min(int((r["start"] + r["draw_seconds"]) * self.cam.get("fps", 24)), len(self.cam["frames"]) - 1); c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), 1000, 1000 * self.cam["height"] / self.cam["width"]); self._ev = {}; at = 0.
+            for m, (P, _) in enumerate(self.pieces):
+                if m < self.solid: continue
+                x, y, _f = c.project(P); q = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))] / 1000; self._ev[m] = q + at; at += q[-1]
+        return self._ev[n]
+
     def _route(self, d, c, a, upto, S):
         rgb = tuple(self.plan["route"].get("colour", [255, 158, 44])); w = 7.5 * self.u * S; head = None
         for layer in (0, 1):                                     # dark edge first, colour on top
@@ -241,8 +254,8 @@ class Overlay:
                 Q = P[k]; x, y, front = c.project(Q + [0, 0, .012])
                 vis = self._vis(c, P, s)[k] & front
                 if vis[-1]: head = (x[-1] * S, y[-1] * S)
-                if dash:                                         # dashes are fixed to the ground, sized so that about 36 px shows 20 px of line
-                    km = 36 * self.u * np.median(np.linalg.norm(Q - c.p, axis=1)) / c.f; self.step = getattr(self, "step", None) or km; weak = self.sure[n - self.solid] == "weak"; vis = vis & (((s[k] / (self.step * (1.7 if weak else 1))) % 1) < (.34 if weak else .56))     # least certain: wider gaps
+                if dash:                                         # evenly spaced on screen as the line finishes drawing, then fixed to the ground so they never crawl
+                    weak = self.sure[n - self.solid] == "weak"; u = self._even(n)[k] / (self.u / self.W); vis = vis & ((u / (40 if weak else 34) % 1) < (.42 if weak else .6))     # least certain: shorter dashes, wider gaps
                 run = []
                 for q in range(len(Q) + 1):
                     if q < len(Q) and vis[q]: run.append((x[q] * S, y[q] * S)); continue
@@ -323,7 +336,7 @@ class Overlay:
         for s, cp, x, y in cand[-max(1, min(MAX_LABELS, r.get("max_labels", MAX_LABELS)) - len(self.held)):][::-1]:   # newest first: it wins the space
             alt = f"{cp['alt']:,.0f} m" if cp["alt"] and (cp["id"] == "summit" or s <= self.mapped + 1e-6) else ""     # beside a dashed line: name only
             if cp["estimated"]: alt = (alt + "  estimated").strip()
-            w = max(d.textlength(cp["name"], font=f1), d.textlength(alt, font=f2)); h = 74 * self.u * S; g = 46 * self.u * S
+            w = max(d.textlength(cp["name"], font=f1), d.textlength(alt, font=f2)); h = (74 if alt else 46) * self.u * S; g = 46 * self.u * S     # one line when there is no height to show
             order = [1, -1] if self.side.get(cp["id"], 1) == 1 else [-1, 1]
             best = None                                          # fewest covered points of the line, then nearest, then same side as before
             for n1, sd in enumerate(order):
@@ -344,8 +357,8 @@ class Overlay:
             q = 9 * self.u * S; ring = max(1, int(4 * self.u * S))
             if cp["estimated"]: d.ellipse([x - q, y - q, x + q, y + q], outline=(255, 255, 255, A), width=ring)
             else: d.ellipse([x - q, y - q, x + q, y + q], fill=(255, 255, 255, A), outline=(12, 16, 26, A), width=max(1, ring // 2))
-            d.text((bx, by + h * .40), cp["name"], font=f1, fill=(255, 255, 255, A), anchor="ls")
-            d.text((bx, by + h * .92), alt, font=f2, fill=(255, 222, 184, A), anchor="ls")
+            d.text((bx, by + (h if not alt else h * .98) * (.72 if not alt else .40)), cp["name"], font=f1, fill=(255, 255, 255, A), anchor="ls")
+            if alt: d.text((bx, by + h * .92), alt, font=f2, fill=(255, 222, 184, A), anchor="ls")
 
     def _title(self, im, c, k, a, i, S):
         """The name in the sky behind the mountain. The matte comes from --mattes (white = sky) when given, otherwise from the terrain."""
