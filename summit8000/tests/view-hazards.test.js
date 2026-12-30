@@ -228,3 +228,17 @@ test('hazard class colours: the table for the Unreal session is the colours the 
   const doc = fs.readFileSync(new URL('../tools/README-terrain.md', import.meta.url), 'utf8');
   for (const c of OVERLAY_CLASSES) assert.ok(doc.includes(`\`"${c.id}"\` ${c.color}`), c.id);
 });
+
+test('how far the hazards of a route were checked is what its file says, and no check never reads as one', async () => {
+  const { hazardSourcing } = await import('../app/views/hazards-logic.js');
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const dir = new URL('../data/routes/', import.meta.url);
+  const files = readdirSync(dir).map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
+  const by = Object.fromEntries(files.map((r) => [r.id, hazardSourcing(r)]));
+  assert.equal(by['everest-south-col'].label, 'Partly checked');
+  assert.match(by['everest-south-col'].text, /the remaining hazard notes were not/);
+  assert.equal(by['k2-abruzzi'].level, 'notes');
+  assert.match(by['manaslu-ne-face'].text, /take none of them as checked/);
+  for (const [id, s] of Object.entries(by)) { assert.match(s.text, /Severity 1 to 3 is an editorial reading, not a sourced figure/, id); assert.ok(s.open.length > 0, id); }
+  for (const r of [{}, { verification: null }, { verification: {}, flags: ['unverified-at-source: the hazard notes were read at source'] }]) assert.equal(hazardSourcing(r).label, 'Unverified at source');
+});

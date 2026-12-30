@@ -94,3 +94,7 @@ window sizes. `NOTE_SHOTS=<folder>` keeps the pictures. The pixel reader is in `
 `21-gpx.js` checks the GPX export (read back with the browser's own XML reader) and the import of a track: files
 that are refused, a track far away, its label on the map, in flight and in a picture, kept after a reload, gone
 after Remove, no request sent and nothing of it in the link.
+
+`22-own-team.js` checks Live with the user's own team: people, oxygen, turnaround, log and clock entered in place
+of the sample, that nothing left out is filled in, what survives a reload, clearing with its Undo and its question,
+the expedition file, the phone, and a docked panel.

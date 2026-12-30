@@ -24,21 +24,24 @@ Summit 8000 shows the fourteen 8,000 m mountains: their routes, hazards, weather
 
 ### On the PC
 
-1. Open the `C:\Milo` folder in File Explorer.
-2. Click the address bar at the top, type `cmd` and press Enter. A black window opens.
-3. Type `python -m http.server 8000` and press Enter.
-4. In Chrome or Edge, go to `http://localhost:8000/summit8000/`
+1. Open the `C:\Milo\summit8000` folder in File Explorer.
+2. Double-click **`Summit 8000 web tool.bat`**. A black window opens, and then the tool opens in your browser.
 
-Keep the black window open while you use the tool. Closing it stops the tool. If the PC says that `python` is not found, install Python from the Microsoft Store.
+Keep the black window open while you use the tool. Closing it stops the tool. Nothing outside this PC can reach it. If the window says that Python was not found, install Python from the Microsoft Store.
+
+This start file has been tested on another kind of computer, but not yet on the PC. If it does not work, use the steps for a phone below, and open `http://localhost:8000/summit8000/` on the PC.
+
+The address is the same each time, so what you save stays with it. If you open the tool twice, the second one gets another address and does not show it. Close the second one.
 
 If the tool looks older than this guide, ask the Claude session on the PC to bring the folder up to date.
 
 ### On a phone or tablet
 
-There is no public web address for the tool. The phone must be on the same Wi-Fi as the PC, and the tool must be running on the PC as above.
+There is no public web address for the tool, and the start file above works on the PC only. The phone must be on the same Wi-Fi as the PC.
 
-1. On the PC, open a second black window, type `ipconfig` and press Enter. Look for "IPv4 Address", for example `192.168.1.40`.
-2. On the phone, open `http://192.168.1.40:8000/summit8000/`, using your own number.
+1. On the PC, open the `C:\Milo` folder. Click the address bar at the top, type `cmd` and press Enter. Then type `python -m http.server 8000` and press Enter. Keep this window open.
+2. Open a second black window, type `ipconfig` and press Enter. Look for "IPv4 Address", for example `192.168.1.40`.
+3. On the phone, open `http://192.168.1.40:8000/summit8000/`, using your own number.
 
 Windows may ask whether to let Python through the firewall. Choose private networks only. While it runs, anyone on that Wi-Fi can open the folder.
 
@@ -54,7 +57,7 @@ To come back to the globe, press **SUMMIT 8000** at the top left. On a phone, pr
 
 The labels in the list say what there is for each mountain. **Route partly mapped** means the drawn line stops short of the summit. The globe draws heights taller than they are, and its snow is drawn from height, not observed.
 
-**The bar at the top** changes the mountain, the route and the screen. The clock is the tool's own clock, not the time now. The half-filled circle changes how clear the panels are: Clear, Tinted or Solid.
+**The bar at the top** changes the mountain, the route and the screen. The clock is the tool's own clock, not the time now. **References**, or a small page button where there is less room, opens the sources. The half-filled circle changes how clear the panels are: Clear, Tinted or Solid.
 
 **On a phone** the panels are in a sheet at the bottom. Drag it up or down, or press its arrows. 3D view, Plan, History and References are under **More**.
 
@@ -77,26 +80,44 @@ Finer ground, about 16 m between points, is live for eleven peaks. Kangchenjunga
 
 ### Live
 
-This rehearses a summit day with an invented team. You can put your own tracker positions in place of the invented ones. The team's names, turnaround time and oxygen are sample values, and there is no place to change them yet. Your own turnaround time and team go in Plan.
+Live opens with an invented team. You can put your own in its place.
 
-- **Team:** height, oxygen left and time of the last position for each person.
-- **Turnaround:** the sample turnaround time, and when each climber might reach the summit, as a range. This is projected from their pace, not measured.
+- **Team:** height, oxygen left and time of the last position for each person. A dash means the figure is not known.
+- **Turnaround:** the time left, and when each climber might reach the target, as a range. This is projected from their pace, not measured.
 - **Forecast:** wind and temperature at each camp.
 - **Forecaster:** a place to paste your paid forecaster's text. The tool shows it exactly and does not interpret it.
-- **Log:** write down decisions. Entries cannot be changed or removed. **They are lost when you close the page, so press Export log first.**
+- **Log:** write down decisions. Single entries cannot be changed. They are kept in this browser for this route. **Export log** saves a copy. **Clear the log** asks first.
+
+**To enter your own team:**
+
+1. Press **Team and turnaround**, then **Add a person**.
+2. Enter the name, the number on the map and what the person is doing.
+3. Enter the oxygen, if you know it: bottles, litres in a full bottle, flow, and any readings of what is left. Leave out what you do not know.
+4. Press **Save this person**. **Take out all sample people** removes the invented ones.
+
+Each person is marked **Entered by you** or **Sample**. While there are some of both, the heading says it is a mix. The two are never compared.
+
+**To enter your turnaround time:** press **Set the turnaround**. The tool never fills in a time. Once anyone in the team is yours, the sample time goes and the panel says "No turnaround time entered" until you type one.
+
+Arrival times for your own people appear only when you have entered the turnaround time, the start, the target and the planned hours, and loaded a tracker file. Without a tracker there is "No fix" and no place on the map.
+
+**Use the time now** changes the clock to the real time. It appears once something is your own. The sample forecast is for other dates, so it does not fit the real time.
+
+**Clear and go back to the sample** removes your team and turnaround. **Undo** brings them back. Your log stays.
+
+All this is kept in this browser, at this address, for this route. It is never sent anywhere. Tracker positions are not kept: load the file again after closing the page. To move or keep the team, turnaround and log, open **Team and turnaround**, then **File**, and press **Save this expedition to a file**. The file can hold names, and you can leave them out.
 
 To load a tracker file:
 
-1. Press the small **i** button at the top of the Team panel.
-2. Open **Import tracker data**.
-3. Choose which person it belongs to, then choose the file. Garmin inReach files (KML) and GeoJSON files work.
-4. Press **Import fixes**.
+1. Press **Import tracker**, above the team.
+2. Choose which person it belongs to, then choose the file. Garmin inReach files (KML) and GeoJSON files work.
+3. Press **Import fixes**.
 
 ### Hazards
 
 Two separate things are shown, and they are never added into a score.
 
-- **The list of route sections** gives documented hazards, with a listed severity from 1 to 3. The screen marks the whole list "Unverified at source": do not rely on it without checking.
+- **The list of route sections** gives documented hazards, with a listed severity from 1 to 3. A label says how far the list was checked at its sources, and the small **i** beside it gives the details. On most routes not everything was checked. The severity numbers are an editorial reading on every route, not sourced figures.
 - **The coloured areas** are worked out from the shape of the ground. Colour is the type of ground. The outline is how serious it is, not how likely: solid is most serious, dashed is middle, dotted is least.
 
 | Button | What it marks |
@@ -125,7 +146,7 @@ The tabs give more: **Windows**, **Up the route**, **Pressure** and **Notes**.
 
 - **Look round:** drag, or choose a camp and press **Stand here**. **Free orbit** goes back.
 - **Light:** choose a low sun, midday or night, or move the clock.
-- **Weather:** the browser draws clear weather only. Clouds are for the combined app.
+- **Weather:** the browser draws clear weather only, and offers nothing else. Clouds are for the combined app.
 - **Sight line:** choose two points to see whether the ground blocks the view between them. "Not settled" means the ground data is too coarse to say.
 - **Fly:** press **Circle the peak** or **Follow the route**, then **Play**. Follow the route needs a mapped line. If your device asks for less motion, you step through instead.
 
@@ -170,7 +191,7 @@ It is a **reconstruction** from published accounts, not a record made at the tim
 
 ### References
 
-Every source, credit and licence. Press the small page button at the top right, or **More**, then **References** on a phone. **Reuse** gives the conditions. **Not read** lists what could not be opened.
+Every source, credit and licence. Press **References**, or the small page button, at the top right, or **More**, then **References** on a phone. **Reuse** gives the conditions. **Not read** lists what could not be opened.
 
 ## 5. The combined app (Windows PC only)
 
@@ -200,9 +221,9 @@ To open another mountain, use its name in place of Everest: `K2`, `Kangchenjunga
 
 ### If your saved plans are missing
 
-The black window shows a **port** number, usually 8000. Plans belong to the port they were saved on. If 8000 is busy, the app takes the next free number, and your earlier plans are not shown. They are not lost.
+The black window shows a **port** number, usually 8000. Plans, teams and logs belong to the port they were saved on. If 8000 is busy, the app takes the next free number, and your earlier plans are not shown. They are not lost.
 
-To get them back: close the app, close any other window running the web tool, and start the app again. Saving your plans to a file also protects you, but saving from inside the combined app has not been tried.
+To get them back: close the app, close any black window where you typed `python -m http.server 8000`, and start the app again. The start file for the web tool uses other numbers, so it does not get in the way. Saving your plans to a file also protects you, but saving from inside the combined app has not been tried.
 
 ### Hazard notices
 
@@ -264,14 +285,14 @@ The finished film of K2 is `C:\Milo\summit8000\unreal\Renders\movies\K2_final_ti
 |---|---|
 | The browser cannot open the page | Check that the black window is still open |
 | "Python was not found" | Install Python from the Microsoft Store |
-| Your plans are missing | Use the same browser and address as before. For the combined app, see section 5 |
+| Your plans, team or log are missing | Use the same browser and address as before. For the combined app, see section 5 |
 | A file does not save | Read the message beside the button. Open the tool on your own computer |
 | No 3D picture | The browser cannot draw 3D. Try Chrome or Edge on another device |
 | A mountain does not open in Unreal | Tell the Claude session on the PC which one, and copy what the black window says |
 
 ## 8. Before you share anything
 
-- **The GitHub project is public.** Do not put real plans, team details or tracker files in it. A saved plan file can hold names.
+- **The GitHub project is public.** Do not put real plans, team details or tracker files in it. Saved plan and expedition files can hold names.
 - **8000ers.com and the Himalayan Database need written consent for reuse; it is being asked for.**
 - OpenStreetMap positions must keep their credit and be shared on the same terms. This includes GPX files.
 - The free weather service is for non-commercial use only.
