@@ -260,10 +260,11 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	}
 
 	const TArray<FString> Captions = Host->GetCaptions();
-	double Y = LocalSize.Y - 10.0 - 27.0 * Captions.Num();
+	const FVector2D Notes(Host->GetNotesCorner().X * LocalSize.X + 10.0, Host->GetNotesCorner().Y * LocalSize.Y - 10.0);
+	double Y = Notes.Y - 27.0 * Captions.Num();
 	for (const FString& Caption : Captions)
 	{
-		DrawPlate(FVector2D(10.0, Y), Caption, 1.0f);
+		DrawPlate(FVector2D(Notes.X, Y), Caption, 1.0f);
 		Y += 27.0;
 	}
 	return TextLayer;

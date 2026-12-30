@@ -1,5 +1,6 @@
 #include "S8KEmbedSubsystem.h"
 
+#include "../S8KFlyPawn.h"
 #include "../S8KSkyController.h"
 #include "S8KEmbedBridge.h"
 #include "SS8KMapOverlay.h"
@@ -38,6 +39,8 @@
 #include "Widgets/Layout/SBackgroundBlur.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SCanvas.h"
+#include "Widgets/SOverlay.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogS8KEmbed, Log, All);
 
@@ -187,9 +190,15 @@ void US8KEmbedSubsystem::OpenPanels()
 	}
 	EdgeList.ToLower().ParseIntoArray(Asked, TEXT("+"));
 
+	bOverlay = Asked.Contains(TEXT("overlay"));
+	if (bOverlay)
+	{
+		Asked.Reset();
+		Asked.Add(TEXT("overlay"));   // it covers the whole window, so there is no room for edges
+	}
 	Panels.Reset();
 	Bridges.Reset();
-	for (const TCHAR* EdgeText : { TEXT("top"), TEXT("left"), TEXT("right"), TEXT("bottom") })
+	for (const TCHAR* EdgeText : { TEXT("top"), TEXT("left"), TEXT("right"), TEXT("bottom"), TEXT("overlay") })
 	{
 		const FString Edge(EdgeText);
 		if (!Asked.Contains(Edge))
@@ -199,7 +208,7 @@ void US8KEmbedSubsystem::OpenPanels()
 		const int32 Index = Panels.AddDefaulted();
 		FPanel& Panel = Panels[Index];
 		Panel.Edge = Edge;
-		Panel.Url = BaseUrl + TEXT("index.html?embed=panel&panel=") + Edge;
+		Panel.Url = BaseUrl + (bOverlay ? FString(TEXT("index.html?embed=overlay")) : FString(TEXT("index.html?embed=panel&panel=")) + Edge);
 
 		US8KEmbedBridge* Bridge = NewObject<US8KEmbedBridge>(this);
 		Bridge->WidgetIndex = Index;
@@ -212,9 +221,10 @@ void US8KEmbedSubsystem::OpenPanels()
 			.ShowControls(false)
 			.ShowAddressBar(false)
 			.ShowErrorMessage(false)
-			.SupportsTransparency(false)
+			.ShowInitialThrobber(!bOverlay)
+			.SupportsTransparency(bOverlay)
 			.BrowserFrameRate(30)
-			.BackgroundColor(FColor(11, 16, 22))
+			.BackgroundColor(bOverlay ? FColor(0, 0, 0, 0) : FColor(11, 16, 22))
 			.OnLoadError(FSimpleDelegate::CreateUObject(this, &US8KEmbedSubsystem::OnPageLoadFailed, Index))
 			.OnLoadCompleted(FSimpleDelegate::CreateUObject(this, &US8KEmbedSubsystem::OnPageLoaded, Index))
 			.OnConsoleMessage_Lambda([Edge](const FString& Message, const FString& Source, int32 Line, EWebBrowserConsoleLogSeverity Severity)
@@ -290,6 +300,21 @@ void US8KEmbedSubsystem::OpenPanels()
 	Centre = Overlay;
 	Viewport->AddViewportWidgetContent(Whole, 10);
 	bOpen = true;
+	Panes.Reset();
+	GlassAreas.Reset();
+	bPanesKnown = false;
+	NotesCorner = FVector2D(0.0, 1.0);
+	if (bOverlay)
+	{
+		// From back to front: 3D view, marks and notes, blur, page.
+		BlurCanvas = SNew(SCanvas);
+		BlurCanvas->SetVisibility(EVisibility::HitTestInvisible);
+		Glass = Panels[0].Browser;
+		GlassBackdrop = BlurCanvas;
+		GlassAreas.Add(FBox2D(FVector2D(0.0, 0.0), FVector2D(1.0, 1.0)));   // until the page says otherwise
+		Viewport->AddViewportWidgetContent(BlurCanvas.ToSharedRef(), 11);
+		Viewport->AddViewportWidgetContent(Glass.ToSharedRef(), 12);
+	}
 	if (bGlassTest)
 	{
 		OpenGlassTest();
@@ -333,6 +358,7 @@ void US8KEmbedSubsystem::ClosePanels()
 			Panels[i].Browser->UnbindUObject(TEXT("summit8000"), Bridges[i], true);
 		}
 	}
+	BlurCanvas.Reset();
 	Glass.Reset();
 	GlassBackdrop.Reset();
 	Root.Reset();
@@ -546,7 +572,15 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 			Scenery.Add(*It);
 		}
 	}
-	// A route overlay saved in the level would be drawn as well as the panel's.
+	NoticeUntil = 0.0;   // "Opening ..." has served its purpose
+	for (TActorIterator<AS8KSkyController> It(World); It; ++It)
+	{
+		LevelCloudBaseKm = It->CloudBaseKm;
+		LevelCloudDepthKm = It->CloudDepthKm;
+		break;
+	}
+	// A route overlay saved in the level would be drawn as well as the panel's. Going through the
+	// fly camera keeps its R and T keys in step. Its help card would sit under the panels.
 	int32 Hidden = 0;
 	for (TActorIterator<AActor> It(World); It; ++It)
 	{
@@ -555,6 +589,13 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 			It->SetActorHiddenInGame(true);
 			++Hidden;
 		}
+	}
+	const APlayerController* Player = GetPlayer();
+	if (AS8KFlyPawn* Fly = Player ? Cast<AS8KFlyPawn>(Player->GetPawn()) : nullptr)
+	{
+		Fly->SetLayerVisible(TEXT("S8KRoute"), false);
+		Fly->SetLayerVisible(TEXT("S8KRouteLabel"), false);
+		Fly->bShowHelp = false;
 	}
 	UE_LOG(LogS8KEmbed, Display, TEXT("Level %s: %d landscape actors, %d saved route actors hidden"), *CurrentLevel, Landscapes.Num(), Hidden);
 
@@ -695,7 +736,14 @@ void US8KEmbedSubsystem::OnScene(const FString& Type, const TSharedPtr<FJsonObje
 		// Not drawn in this version; the caption says so.
 		HazardCellCount = Payload->HasTypedField<EJson::Array>(TEXT("cells")) ? Payload->GetArrayField(TEXT("cells")).Num() : 0;
 	}
-	// viewportRect belongs to the overlay layout, which this version does not have.
+	else if (Type == TEXT("viewportRect"))
+	{
+		ReadViewportRect(Payload);
+	}
+	else if (Type == TEXT("glassRects"))
+	{
+		ReadGlassRects(Payload);
+	}
 }
 
 void US8KEmbedSubsystem::ClearScene()
@@ -943,21 +991,24 @@ void US8KEmbedSubsystem::ApplyWeather()
 	const FString Scenario = StateText(TEXT("weatherScenario"));
 	float Cloud = 0.0f;
 	float Haze = 0.0f;
+	float BaseKm = LevelCloudBaseKm;
+	float DepthKm = LevelCloudDepthKm;
 	if (Scenario == TEXT("clear"))
 	{
-		Cloud = 0.05f; Haze = 0.15f;
+		Cloud = 0.0f; Haze = 0.05f;
 	}
 	else if (Scenario == TEXT("valley-cloud"))
 	{
-		Cloud = 0.75f; Haze = 0.3f;
+		Cloud = 0.85f; Haze = 0.3f;
 	}
 	else if (Scenario == TEXT("jet-wind"))
 	{
-		Cloud = 0.25f; Haze = 0.2f;
+		Cloud = 0.2f; Haze = 0.1f;
 	}
 	else if (Scenario == TEXT("storm"))
 	{
-		Cloud = 1.0f; Haze = 0.9f;
+		Cloud = 1.0f; Haze = 1.0f;
+		BaseKm += 1.4f; DepthKm = 3.5f;   // cloud up round the high ground, not only in the valleys
 	}
 	else
 	{
@@ -967,7 +1018,11 @@ void US8KEmbedSubsystem::ApplyWeather()
 	{
 		for (TActorIterator<AS8KSkyController> It(World); It; ++It)
 		{
+			It->CloudBaseKm = BaseKm;
+			It->CloudDepthKm = DepthKm;
 			It->SetWeather(Cloud, Haze);
+			UE_LOG(LogS8KEmbed, Display, TEXT("Weather look %s: CloudAmount %.2f, Haze %.2f, CloudBaseKm %.1f, CloudDepthKm %.1f"),
+				*Scenario, Cloud, Haze, BaseKm, DepthKm);
 			return;
 		}
 	}
@@ -1385,7 +1440,27 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 		{
 			return;
 		}
-		Report(TEXT("choosing K2 in the panel opens its level, and the panels reconnect"), bDone);
+		if (TestLook == -1)
+		{
+			Report(TEXT("choosing K2 in the panel opens its level, and the panels reconnect"), bDone);
+			TestLook = -2;
+			TestBegan = Now;
+			return;
+		}
+		if (TestLook == -2)
+		{
+			if (Now - TestBegan > 6.0)
+			{
+				SaveWindow(TEXT("k2"));
+				TestLook = -3;
+				TestBegan = Now;
+			}
+			return;
+		}
+		if (Now - TestBegan < 1.5)
+		{
+			return;
+		}
 		ChoosePeak(TEXT("lhotse"));
 		break;
 	}
@@ -1512,7 +1587,7 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 
 void US8KEmbedSubsystem::SaveWindow(const TCHAR* Name) const
 {
-	const FString File = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("S8K"))) + TEXT("/embed-") + Name + TEXT(".png");
+	const FString File = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("S8K"))) + (bOverlay ? TEXT("/overlay-") : TEXT("/embed-")) + Name + TEXT(".png");
 	FScreenshotRequest::RequestScreenshot(File, true, false);
 	UE_LOG(LogS8KEmbed, Display, TEXT("Picture asked for: %s"), *File);
 }
@@ -1613,6 +1688,16 @@ void US8KEmbedSubsystem::UpdateGlassTest(double Now)
 	const FGeometry& Sheet = Glass->GetTickSpaceGeometry();
 	const FVector2D Size(Sheet.GetLocalSize());
 	const FVector2D Cursor(Sheet.AbsoluteToLocal(FSlateApplication::Get().GetCursorPos()));
+	if (bOverlay)
+	{
+		DrawBlur(Size);
+	}
+	// While a button is held the answer stays as it was, so that a drag begun on a slider or in
+	// the 3D view is not cut off at a panel's edge.
+	if (FSlateApplication::Get().GetPressedMouseButtons().Num() > 0)
+	{
+		return;
+	}
 	bool bOver = false;
 	if (Size.X > 1.0 && Size.Y > 1.0)
 	{
@@ -1626,5 +1711,118 @@ void US8KEmbedSubsystem::UpdateGlassTest(double Now)
 	{
 		GlassShotAt = 0.0;
 		SaveWindow(TEXT("glass"));
+	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// Overlay layout: one see-through page, with blur drawn here under the glass it reports
+
+void US8KEmbedSubsystem::ReadGlassRects(const TSharedPtr<FJsonObject>& Payload)
+{
+	using namespace S8KEmbedPrivate;
+	double Width = 0.0;
+	double Height = 0.0;
+	if (!ReadNumber(Payload, TEXT("windowWidth"), Width) || !ReadNumber(Payload, TEXT("windowHeight"), Height)
+		|| Width < 1.0 || Height < 1.0 || !Payload->HasTypedField<EJson::Array>(TEXT("rects")))
+	{
+		return;
+	}
+	const TArray<TSharedPtr<FJsonValue>>& Rects = Payload->GetArrayField(TEXT("rects"));
+	if (Rects.Num() > 32)
+	{
+		UE_LOG(LogS8KEmbed, Warning, TEXT("glassRects with %d rectangles ignored; the limit is 32"), Rects.Num());
+		return;
+	}
+	Panes.Reset();
+	GlassAreas.Reset();
+	for (const TSharedPtr<FJsonValue>& Entry : Rects)
+	{
+		const TSharedPtr<FJsonObject> Rect = Entry->Type == EJson::Object ? Entry->AsObject() : nullptr;
+		double X = 0.0;
+		double Y = 0.0;
+		double W = 0.0;
+		double H = 0.0;
+		double Radius = 0.0;
+		if (!ReadNumber(Rect, TEXT("x"), X) || !ReadNumber(Rect, TEXT("y"), Y)
+			|| !ReadNumber(Rect, TEXT("width"), W) || !ReadNumber(Rect, TEXT("height"), H) || W <= 0.0 || H <= 0.0)
+		{
+			continue;
+		}
+		ReadNumber(Rect, TEXT("radius"), Radius);
+		FGlassPane Pane;
+		Pane.Area = FBox2D(FVector2D(X / Width, Y / Height), FVector2D((X + W) / Width, (Y + H) / Height));
+		Pane.Radius = FMath::Clamp(Radius, 0.0, FMath::Min(W, H) * 0.5) / Width;
+		Pane.bBlur = IsTrue(Rect, TEXT("blur"));
+		Panes.Add(Pane);
+		GlassAreas.Add(Pane.Area);
+	}
+	double NotesX = 0.0;
+	double NotesY = 0.0;
+	if (Payload->HasTypedField<EJson::Object>(TEXT("notes"))
+		&& ReadNumber(Payload->GetObjectField(TEXT("notes")), TEXT("x"), NotesX)
+		&& ReadNumber(Payload->GetObjectField(TEXT("notes")), TEXT("y"), NotesY))
+	{
+		NotesCorner = FVector2D(FMath::Clamp(NotesX / Width, 0.0, 1.0), FMath::Clamp(NotesY / Height, 0.0, 1.0));
+	}
+	bPanesKnown = true;
+	bPanesChanged = true;
+}
+
+void US8KEmbedSubsystem::ReadViewportRect(const TSharedPtr<FJsonObject>& Payload)
+{
+	using namespace S8KEmbedPrivate;
+	double X = 0.0;
+	double Y = 0.0;
+	double W = 0.0;
+	double H = 0.0;
+	double Width = 0.0;
+	double Height = 0.0;
+	// Used until the page sends glassRects: everything outside its clear area is page.
+	if (!bOverlay || bPanesKnown || !ReadNumber(Payload, TEXT("x"), X) || !ReadNumber(Payload, TEXT("y"), Y)
+		|| !ReadNumber(Payload, TEXT("width"), W) || !ReadNumber(Payload, TEXT("height"), H)
+		|| !ReadNumber(Payload, TEXT("windowWidth"), Width) || !ReadNumber(Payload, TEXT("windowHeight"), Height)
+		|| Width < 1.0 || Height < 1.0)
+	{
+		return;
+	}
+	const double L = X / Width;
+	const double T = Y / Height;
+	const double R = (X + W) / Width;
+	const double B = (Y + H) / Height;
+	GlassAreas.Reset();
+	if (!IsTrue(Payload, TEXT("visible")))
+	{
+		GlassAreas.Add(FBox2D(FVector2D(0.0, 0.0), FVector2D(1.0, 1.0)));
+		return;
+	}
+	GlassAreas.Add(FBox2D(FVector2D(0.0, 0.0), FVector2D(1.0, T)));
+	GlassAreas.Add(FBox2D(FVector2D(0.0, B), FVector2D(1.0, 1.0)));
+	GlassAreas.Add(FBox2D(FVector2D(0.0, T), FVector2D(L, B)));
+	GlassAreas.Add(FBox2D(FVector2D(R, T), FVector2D(1.0, B)));
+	NotesCorner = FVector2D(L, B);
+}
+
+void US8KEmbedSubsystem::DrawBlur(const FVector2D& Size)
+{
+	if (!BlurCanvas.IsValid() || Size.X < 1.0 || Size.Y < 1.0 || (!bPanesChanged && Size.Equals(PanesDrawnFor, 0.5)))
+	{
+		return;
+	}
+	bPanesChanged = false;
+	PanesDrawnFor = Size;
+	BlurCanvas->ClearChildren();
+	for (const FGlassPane& Pane : Panes)
+	{
+		if (!Pane.bBlur)
+		{
+			continue;
+		}
+		const double Radius = Pane.Radius * Size.X;
+		BlurCanvas->AddSlot()
+			.Position(FVector2D(Pane.Area.Min.X * Size.X, Pane.Area.Min.Y * Size.Y))
+			.Size(FVector2D((Pane.Area.Max.X - Pane.Area.Min.X) * Size.X, (Pane.Area.Max.Y - Pane.Area.Min.Y) * Size.Y))
+			[
+				SNew(SBackgroundBlur).BlurStrength(20.0f).CornerRadius(FVector4(Radius, Radius, Radius, Radius))
+			];
 	}
 }
