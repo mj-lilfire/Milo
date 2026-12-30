@@ -1106,14 +1106,10 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 		if (Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")))
 		{
 			S8KEmbedPrivate::AddWrapped(Out, FString(TEXT("Hazard areas, worked out from: ")) + (HazardBasis.IsEmpty() ? FString(TEXT("not stated by the web tool")) : HazardBasis) + TEXT("."));
+			Out.Add(TEXT("Outline: solid most serious, dashed middle, dotted least."));
 			if (bHazardClasses)
 			{
-				Out.Add(TEXT("Colour: type of ground. Outline: how serious. Neither means a slide is more likely."));
 				Out.Add(TEXT("Orange-red: avalanche slope band. Yellow: runout exposure. Pink: fall consequence. Violet: lee loading."));
-			}
-			else
-			{
-				Out.Add(TEXT("Redder marks a more serious type of ground. It does not mean a slide is more likely."));
 			}
 			Out.Add(FString::Printf(TEXT("Hazard cells are %d m across; the web tool works them out near the route only."), FMath::RoundToInt32(HazardCellKm * 1000.0)));
 		}
@@ -1160,7 +1156,11 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	{
 		// Never dropped while the cells are shown. The full basis is one click away.
 		const FString HazardNote = TEXT("Hazard areas from slope shape only. Not an avalanche forecast.");
-		const FString HazardKey = TEXT("Outline: solid most serious, dashed middle, dotted least.");
+		// The line that stops the areas being misread stays in sight; what each outline and colour is
+		// called is one click away.
+		const FString HazardKey = bHazardClasses
+			? FString(TEXT("Colour: type of ground. Outline: how serious, not how likely."))
+			: FString(TEXT("Redder and solid outline: more serious ground, not more likely."));
 		if (bOverlay)
 		{
 			Out.Add(HazardNote + TEXT(" ") + HazardKey);
