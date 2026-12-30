@@ -371,7 +371,7 @@ When each is sent:
 | Message | Sent when | Content |
 | --- | --- | --- |
 | `route` | the route changes | the mapped route line in unbroken pieces where one is mapped, the placed waypoints, and the list of waypoints left out; no straight legs. Waypoint altitudes are the route data's typical figures |
-| `markers` | the clock, the fixes or the selected member change | one marker per team member with a position at the clock; `estimated` is true for a dead-reckoned position and for a sample position resting on an unsourced waypoint, and false for one drawn at a reported fix; `selected` marks the selected member |
+| `markers` | the clock, the fixes or the selected member change, or Replay or History opens or closes: an empty set while either is open, so that the sample team is not taken for the people of a case | one marker per team member with a position at the clock; `estimated` is true for a dead-reckoned position and for a sample position resting on an unsourced waypoint, and false for one drawn at a reported fix; `selected` marks the selected member |
 | `hazardCells` | the Hazards layer is switched, the route changes, or the Hazards tab redraws its overlay | cells within 450 m of the route line: avalanche slope band (level 1) and runout exposure (level 0.6) for the layer; the classes switched on in the Hazards tab while that tab is open (fall consequence 0.33 to 1, lee loading 0.4). An empty set when there is nothing to show. `basis` always says geometry-only |
 | `viewportRect` | overlay only: the hole moves or resizes, or the view changes | the hole's rectangle; `visible: false` on the Weather tab, which has no hole |
 

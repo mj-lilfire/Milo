@@ -168,10 +168,13 @@ async function openRoute(routeId) {
   try { await selectRoute(routeId); } catch (err) { reportFatal(err); }
 }
 
+// Views of what happened to real people: the sample team is taken off a 3D host's picture meanwhile.
+const PAST_VIEWS = new Set(['replay', 'history']);
 async function showView(def, { focus = false } = {}) {
   const token = ++navToken;
   unmountActive();
   viewEl.dataset.view = def.id;
+  publisher?.hideTeam(PAST_VIEWS.has(def.id));
   document.documentElement.dataset.view = def.id;
   document.documentElement.dataset.immersive = String(def.immersive === true && !panelPart);
   closeMenus();
@@ -428,6 +431,7 @@ function startBridge() {
     hazardCellsFor: (t, route, peak) => routeHazardCells(hazard, t, hazardLines(routes.routePlacement(route, peak, t))),
     loadTerrain,
   });
+  publisher.hideTeam(PAST_VIEWS.has(viewEl.dataset.view));
   if (viewCells?.[0]) publisher.setViewCells(viewCells[0], store.get().terrain, viewCells[1]);
 
   // Docked panels: the scene page's hazard message reaches its siblings too, and is all they know of it.

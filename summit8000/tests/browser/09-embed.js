@@ -525,8 +525,8 @@ run('embedded layouts', async (browser) => {
     const vr = (await until(async () => { const m = await model(page); return m.viewportRect.visible && Math.abs(m.viewportRect.height - hole.height) < 1 && Math.abs(m.viewportRect.y - hole.y) < 1 ? m : null; }))?.viewportRect;
     check(`overlay / Replay, ${label}: viewportRect is the rectangle of the hole, and it is at least 200 px high`, vr && Math.abs(vr.x - hole.x) < 1 && Math.abs(vr.width - hole.width) < 1 && vr.height >= 200, JSON.stringify(vr ?? hole));
     check(`overlay / Replay, ${label}: the mock host's placeholder shows in the hole`, await page.locator('#placeholder').isVisible());
-    // The host is not sent the replay's markers and keeps the live scenario's; the page says so and claims no map of its own.
-    const m1 = await model(page);
+    // The host is sent no team at all: not the replay's, and the live scenario's is taken off. The page claims no map of its own.
+    const m1 = await until(async () => { const m = await model(page); return m.markers.markers.length === 0 ? m : null; }) ?? await model(page);
     const words = await st(app, () => {
       const pos = document.querySelector('.rp__positions').cloneNode(true);
       pos.querySelector('.rp__positions-note')?.remove();
@@ -539,16 +539,23 @@ run('embedded layouts', async (browser) => {
         placeLines: [...document.querySelectorAll('.rp-entry__place .rp-pc')].map((e) => e.textContent), cap: document.querySelector('.rp-cap').textContent,
         fullNote: document.querySelector('.rp__positions-note').textContent };
     });
-    check(`overlay / Replay, ${label}: the host still holds the five sample-scenario markers dated 2027, and none of the replay's`,
-      m1.markers.markers.length === 5 && /^2027-/.test(m1.markers.time) && !m1.markers.markers.some((k) => /^replay:/.test(k.id)) && words.signature === '' && words.domMarkers === 0, JSON.stringify(m1.markers.markers.map((k) => k.id)));
+    check(`overlay / Replay, ${label}: the sample team is taken off the host's picture, and none of the replay's is sent`,
+      m1.markers.markers.length === 0 && !(m1.markers.notShown ?? []).length && words.signature === '' && words.domMarkers === 0, JSON.stringify(m1.markers.markers.map((k) => k.id)));
     check(`overlay / Replay, ${label}: the page says, beside the hole, that the host picture does not show the entry's place or teams and that its markers are the live sample scenario`,
-      words.hostNoteVisible && /It is not sent the place of this entry or the teams of this case/.test(words.hostNote) && /belong to the live sample scenario, not to this case/.test(words.hostNote) && words.placeNote.startsWith(words.hostNote), words.hostNote.slice(0, 80));
+      words.hostNoteVisible && /It is not sent the place of this entry or the teams of this case/.test(words.hostNote) && /belongs to the live sample scenario, not to this case/.test(words.hostNote) && words.placeNote.startsWith(words.hostNote), words.hostNote.slice(0, 80));
     check(`overlay / Replay, ${label}: nothing says a marker or a team is drawn: places and teams are given in words`,
       !/numbered marker|Teams on the map|drawn|No marker|dashed/i.test(words.positions) && /Teams the account places at a point/i.test(words.positions) && words.placeLines.every((t) => !/drawn|dashed|marker/.test(t)) && !/drawn|dashed|marker/.test(words.cap), `${words.positions.replace(/\s+/g, ' ').slice(0, 160)} / ${words.cap}`);
     check(`overlay / Replay, ${label}: the long note on how the map is drawn is marked as describing the standalone page`, /^This is how the standalone page draws its own map; in this layout the 3D host draws the picture/.test(words.fullNote));
     const strayReplay = await strayValues(app);
     check(`overlay / Replay, ${label}: no "null", "undefined" or "NaN" written out`, strayReplay.length === 0, strayReplay.slice(0, 4).join('; '));
     await page.screenshot({ path: path.join(FINAL, `mock-host-overlay-replay-${label}.png`) });
+    await app.evaluate(() => { location.hash = '#/history'; });
+    await app.waitForFunction(() => document.getElementById('view').dataset.view === 'history');
+    await settle(page, 400);
+    check(`overlay / History, ${label}: the sample team stays off the host's picture`, (await model(page)).markers.markers.length === 0);
+    await app.evaluate(() => { location.hash = '#/live'; });
+    check(`overlay / Live after Replay, ${label}: the sample team is back at the host, marked as sample`,
+      Boolean(await until(async () => { const m = await model(page); return m.markers.markers.length === 5 && m.markers.markers.every((k) => k.sample) ? m : null; })));
     check(`overlay / Replay, ${label}: no console errors or page errors`, errors.length === 0, errors.slice(0, 4).join(' | '));
     await page.context().close();
   }
