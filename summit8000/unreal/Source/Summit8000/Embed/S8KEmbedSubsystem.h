@@ -38,6 +38,7 @@ struct FS8KMapPoint
  *
  * It does nothing unless asked: start with -S8KEmbed, or type s8k.Embed.Open in the console.
  *   -S8KPanels=right+top                            which edges get a panel (left, right, top, bottom)
+ *   -S8KEmbedSelfTest                               try the main functions and log PASS or FAIL for each
  *   -S8KWebUrl=http://127.0.0.1:8000/summit8000/    where the web tool is served
  *
  * Written without access to Unreal. See unreal/EMBED.md for what has been compiled and checked.
@@ -133,6 +134,12 @@ private:
 	bool bCameraMoving = false;
 	double NextCameraAt = 0.0;
 
+	// -S8KEmbedSelfTest: -1 is off
+	int32 TestStep = -1;
+	double TestDeadline = 0.0;
+	int32 TestFailures = 0;
+	float TestSunBefore = 0.0f;
+
 	FString Notice;
 	double NoticeUntil = 0.0;
 
@@ -167,6 +174,9 @@ private:
 	void UpdateInputMode();
 	void UpdateSight();
 	void UpdatePick(double Now);
+	/** Reports the ground under a window pixel to the panels. False when there is none. */
+	bool PickAt(const FVector2D& Pixel);
+	void UpdateSelfTest(double Now);
 	void UpdateCamera(double Now);
 	FString StateText(const TCHAR* Key) const;
 };

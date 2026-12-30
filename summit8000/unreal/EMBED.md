@@ -107,6 +107,11 @@ Do them in order; each depends on the ones before.
 13. Frame rate with and without `-S8KEmbed`, at the same camera position.
 14. Stop the web server, start the viewer, then start the server: the panels appear by themselves.
 
+**Self-test.** `Combined.bat Everest right+top selftest` does items 4, 6, 8, 9 and 11 by itself and
+writes `SELF TEST PASS` or `FAIL` for each to the log, then `SELF TEST finished`. It changes the peak
+through the page's own list and takes a few minutes. It cannot judge how anything looks, and it does
+not test item 5, 12 or 13.
+
 ## 5. What was checked, and where
 
 - `node --test summit8000/unreal/Tests/embed/embed.test.mjs` compiles the real

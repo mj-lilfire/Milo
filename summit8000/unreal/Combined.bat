@@ -8,5 +8,7 @@ set MAP=%1
 if "%MAP%"=="" set MAP=Everest
 set PANELS=%2
 if "%PANELS%"=="" set PANELS=right+top
+set TEST=
+if "%3"=="selftest" set TEST=-S8KEmbedSelfTest
 start "Summit 8000 web server" /min python -m http.server 8000 --bind 127.0.0.1 --directory "%~dp0..\.."
-start "" "C:\Users\matth\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "%~dp0Summit8000.uproject" %MAP% -game -windowed -ResX=1920 -ResY=1080 -ExecCmds="DisableAllScreenMessages" -S8KEmbed -S8KPanels=%PANELS% -log
+start "" "C:\Users\matth\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "%~dp0Summit8000.uproject" %MAP% -game -windowed -ResX=1920 -ResY=1080 -ExecCmds="DisableAllScreenMessages" -S8KEmbed -S8KPanels=%PANELS% %TEST% -log
