@@ -82,19 +82,20 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			AllottedGeometry.ToPaintGeometry(FVector2f(BoxSize), FSlateLayoutTransform(FVector2f(Corner))),
 			Brush, ESlateDrawEffect::None, Fill);
 	};
-	auto PlateSize = [&](const FString& Words) -> FVector2D
+	const FSlateFontInfo NoteFont = FCoreStyle::GetDefaultFontStyle("Regular", Host->IsOverlay() ? 10 : 12);
+	auto PlateSize = [&](const FString& Words, const FSlateFontInfo& Font) -> FVector2D
 	{
-		return FVector2D(FVector2D(Measure->Measure(Words, LabelFont)).X + 16.0, S8KMapStyle::PlateHeight);
+		return FVector2D(FVector2D(Measure->Measure(Words, Font)).X + 16.0, S8KMapStyle::PlateHeight);
 	};
-	auto DrawPlate = [&](const FVector2D& Corner, const FString& Words, float Alpha)
+	auto DrawPlate = [&](const FVector2D& Corner, const FString& Words, float Alpha, const FSlateFontInfo& Font)
 	{
-		const FVector2D BoxSize = PlateSize(Words);
+		const FVector2D BoxSize = PlateSize(Words, Font);
 		DrawBox(PlateLayer, Corner, BoxSize, &Plate, S8KMapStyle::Ink(0.88f * Alpha));
 		FLinearColor Colour = S8KMapStyle::Words();
 		Colour.A = Alpha;
 		FSlateDrawElement::MakeText(OutDrawElements, TextLayer,
 			AllottedGeometry.ToPaintGeometry(FVector2f(BoxSize), FSlateLayoutTransform(FVector2f(Corner + FVector2D(8.0, 3.0)))),
-			Words, LabelFont, ESlateDrawEffect::None, Colour);
+			Words, Font, ESlateDrawEffect::None, Colour);
 	};
 	auto DrawStroke = [&](int32 Layer, const TArray<FVector2f>& Points, const FLinearColor& Colour, float Width)
 	{
@@ -141,7 +142,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	double NotesWidth = 0.0;
 	for (const FString& Caption : Captions)
 	{
-		NotesWidth = FMath::Max(NotesWidth, PlateSize(Caption).X);
+		NotesWidth = FMath::Max(NotesWidth, PlateSize(Caption, NoteFont).X);
 	}
 	const FBox2D NotesArea(FVector2D(Notes.X - 4.0, NotesTop - 4.0), FVector2D(Notes.X + NotesWidth + 4.0, Notes.Y + 4.0));
 
@@ -205,6 +206,11 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 						continue;
 					}
 					FLinearColor Shade = FMath::Lerp(S8KMapStyle::Hex(242, 201, 76), S8KMapStyle::Hex(255, 80, 60), Cell.Level);
+					if (Host->HasHazardClasses())
+					{
+						const S8KEmbedHazards::FClass& Class = S8KEmbedHazards::Classes[Cell.Class];
+						Shade = S8KMapStyle::Hex(Class.R, Class.G, Class.B);
+					}
 					const FColor Line = Shade.ToFColor(false);
 					Shade.A = 0.25f + 0.05f * Cell.Level;   // light enough for snow and rock to show through
 					AddQuad(At, Shade.ToFColor(false));
@@ -359,7 +365,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		for (const FLabel& Label : Labels)
 		{
 			// To the right if there is room, else left, above or below. If nowhere, the mark stands alone.
-			const FVector2D Plate2D = PlateSize(Label.Point->Label);
+			const FVector2D Plate2D = PlateSize(Label.Point->Label, LabelFont);
 			const FVector2D Places[4] = {
 				FVector2D(14.0, -Plate2D.Y * 0.5), FVector2D(-14.0 - Plate2D.X, -Plate2D.Y * 0.5),
 				FVector2D(-Plate2D.X * 0.5, -14.0 - Plate2D.Y), FVector2D(-Plate2D.X * 0.5, 14.0) };
@@ -370,7 +376,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 				if (!Taken.ContainsByPredicate([&Area](const FBox2D& Other) { return Other.Intersect(Area); }))
 				{
 					Taken.Add(Area);
-					DrawPlate(Corner, Label.Point->Label, Label.Point->bInSight ? 1.0f : 0.6f);
+					DrawPlate(Corner, Label.Point->Label, Label.Point->bInSight ? 1.0f : 0.6f, LabelFont);
 					break;
 				}
 			}
@@ -381,7 +387,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	for (int32 i = 0; i < Captions.Num(); ++i)
 	{
 		const FVector2D Corner(Notes.X, Y);
-		DrawPlate(Corner, Captions[i], 1.0f);
+		DrawPlate(Corner, Captions[i], 1.0f, NoteFont);
 		if (i == Captions.Num() - 1 && LocalSize.X > 1.0 && LocalSize.Y > 1.0)
 		{
 			// The credit line can be clicked: say where it is, in window pixels.
@@ -400,7 +406,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			double Width = 0.0;
 			for (int32 n = First; n <= i; ++n)
 			{
-				Width = FMath::Max(Width, PlateSize(Captions[n]).X);
+				Width = FMath::Max(Width, PlateSize(Captions[n], NoteFont).X);
 			}
 			Host->SetCreditArea(FBox2D(ToWindow(Corner - FVector2D(0.0, 27.0 * (i - First))), ToWindow(Corner + FVector2D(Width, S8KMapStyle::PlateHeight))));
 		}

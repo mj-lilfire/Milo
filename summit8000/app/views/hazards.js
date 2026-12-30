@@ -10,7 +10,7 @@ import { shiftIntoClear } from '../camera.js';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionMidpoint, sectionPose, corridorPoints, classesOf, overlayCells,
-  sectionMarks, listedProfile, profileGeometry, sectionPath, profileOverRuns, listedOnProfile,
+  sectionMarks, listedProfile, profileGeometry, sectionPath, profileOverRuns, listedOnProfile, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, classLevel, outlineFor,
 } from './hazards-logic.js';
 
 const CSS_ID = 'hazards-view-css';
@@ -84,10 +84,18 @@ function applyOverlay() {
 
 // ---------- side panel ----------
 
+// Drawn as the area is on the map: a flat fill and the outline of its level. Fall has three.
+const swatch = (id) => el('span', { class: 'hz-swatches', 'aria-hidden': 'true' }, (id === 'fall' ? [3, 2, 1] : [1]).map((v) => el('span', { class: `hz-swatch hz-swatch--${outlineFor(classLevel(id, v))}` })));
+// HAZARD_KEY word for word, with each outline drawn before its name.
+const outlineKey = () => el('p', { class: 'fine hz-outline' }, HAZARD_KEY.split(/(?=\b(?:solid|dashed|dotted)\b)/).map((t) => {
+  const kind = t.match(/^(solid|dashed|dotted)\b/)?.[1];
+  return el('span', {}, kind && el('span', { class: `hz-swatch hz-swatch--${kind}`, 'aria-hidden': 'true' }), t);
+}));
+
 function classDescription(c, P) {
   if (c.id === 'avalanche') return `Ground slope within ${P.releaseMinDeg}\u2013${P.releaseMaxDeg}\u00b0. A slope-angle band only.`;
   if (c.id === 'runout') return `A single-path trace from a ${P.releaseMinDeg}\u2013${P.releaseMaxDeg}\u00b0 cell passes through (alpha cut-off ${P.alphaMinDeg}\u00b0).`;
-  if (c.id === 'fall') return `Steep ground at or within ${Math.round(P.fallSearchKm * 1000)} m. Three strengths of tint: moderate, high, very high.`;
+  if (c.id === 'fall') return `Steep ground at or within ${Math.round(P.fallSearchKm * 1000)} m. Outline: solid very high, dashed high, dotted moderate.`;
   return `Aspect within ${P.leeHalfWidthDeg}\u00b0 of downwind for the wind direction set below.`;
 }
 
@@ -117,14 +125,14 @@ function buildSidePanel() {
           applyOverlay();
           showWind();
         },
-      }, el('span', { class: `hz-swatch hz-swatch--${c.id}`, style: { color: c.color }, 'aria-hidden': 'true' }), el('span', { class: 'hz-toggle__label' }, c.short));
+      }, el('span', { class: 'hz-toggle__key', style: { color: c.color } }, swatch(c.id)), el('span', { class: 'hz-toggle__label' }, c.short));
       s.dom.toggles[c.id] = btn;
       fs.append(btn);
       key.append(el('div', { 'data-class': c.id }, el('dt', {}, c.label), el('dd', {}, s.dom.counts[c.id], el('span', {}, classDescription(c, H.PARAMS)))));
     }
     s.dom.classes = fs;
     how.region.append(key, el('p', {},
-      `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of ${s.core.routes.sampledLineText(s.placement) ?? 'the route (no two consecutive waypoints are placed, so nothing is sampled)'}${s.placement.hasGaps ? '; nothing is sampled next to a waypoint that is not placed' : ''}. A cell shows one tint: where several classes apply, the first one switched on in this list. The table gives every class separately.`));
+      `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of ${s.core.routes.sampledLineText(s.placement) ?? 'the route (no two consecutive waypoints are placed, so nothing is sampled)'}${s.placement.hasGaps ? '; nothing is sampled next to a waypoint that is not placed' : ''}. A cell shows one class: where several apply, the first one switched on in this list. The table gives every class separately. ${HAZARD_COLOUR}`));
     if (terrain.gapFill) {
       s.dom.filledNote = el('p', { class: 'hz-filled-note', role: 'note' }, '');
       how.region.append(s.dom.filledNote);
@@ -161,7 +169,8 @@ function buildSidePanel() {
   well.append(
     wind,
     terrain?.loadNote ? el('p', { class: 'hz-terrain-note', role: 'status' }, terrain.loadNote) : '',
-    el('p', { class: 'fine hz-basis', role: 'note' }, el('strong', {}, 'Geometry only, not an avalanche forecast.'), ` Cannot see ${H.LIMITS.cannotSee.map((c) => c.feature).join(', ')}.`),
+    terrain ? outlineKey() : '',
+    el('p', { class: 'fine hz-basis', role: 'note' }, el('strong', {}, HAZARD_NOTE), ` ${HAZARD_COLOUR} Cannot see ${H.LIMITS.cannotSee.map((c) => c.feature).join(', ')}.`),
     how.button, how.region);
 
   const conditions = el('div', { class: 'glass-well-thick hz-well hz-conditions' },

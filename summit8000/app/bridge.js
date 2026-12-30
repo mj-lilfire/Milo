@@ -27,7 +27,7 @@ export const UE_RECEIVE_GLOBAL = 'summit8000Receive';
 export const BROADCAST_CHANNEL_NAME = 'summit8000-bridge-v1';
 
 export const MESSAGE_TYPES = Object.freeze([
-  'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect',
+  'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect', 'glassRects',
   'pick', 'cameraChanged', 'error', 'ping', 'pong',
 ]);
 export const SHARED_KEYS = Object.freeze([
@@ -37,15 +37,16 @@ export const PANELS = Object.freeze(['left', 'right', 'bottom', 'top']);
 
 // Types where only the newest message matters. The newest of each is kept and sent again to a
 // peer that joins or rejoins.
-const REPLACEABLE = new Set(['route', 'markers', 'hazardCells', 'viewportRect']);
+const REPLACEABLE = new Set(['route', 'markers', 'hazardCells', 'viewportRect', 'glassRects']);
 
 export const LIMITS = Object.freeze({
-  polylinePoints: 10000, routeLines: 200, waypoints: 500, markers: 500, hazardCells: 30000, layers: 32,
-  capabilities: 32, peers: 16, recentSeqs: 256,
+  polylinePoints: 10000, routeLines: 200, waypoints: 500, markers: 500, hazardCells: 24000, layers: 32,
+  capabilities: 32, peers: 16, recentSeqs: 256, glassRects: 32, pagePx: 32768,
 });
 
 export const WAYPOINT_POSITIONS = Object.freeze(['verified', 'derived', 'unverified']);
 export const WAYPOINT_PLACEMENTS = Object.freeze(['sourced', 'derived', 'unverified']);
+export const HAZARD_CLASSES = Object.freeze(['avalanche', 'runout', 'fall', 'lee']);
 export const ROUTE_LINE_KINDS = Object.freeze(['mapped', 'derived']);
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
@@ -244,10 +245,11 @@ const PAYLOADS = {
     if (!isNum(p.cellSizeKm) || p.cellSizeKm <= 0) return INVALID;
     // Cells are rounded to 1 m horizontally, 1 m of altitude and 0.01 of level. That is finer
     // than the grid, and it bounds the text of a cell so that LIMITS.hazardCells cells always fit
-    // in one message (at most 30 characters a cell for positions within 1,000 km of the summit).
+    // in one message (at most 42 characters a cell for positions within 1,000 km of the summit).
+    // A fifth entry, added later and optional, is the class of the area.
     const cells = listOf(p.cells, LIMITS.hazardCells, (c) => (
-      Array.isArray(c) && c.length === 4 && c.every(isNum) && c[3] >= 0 && c[3] <= 1
-        ? [roundTo(c[0], 1000), roundTo(c[1], 1000), Math.round(c[2]), roundTo(c[3], 100)] : INVALID));
+      Array.isArray(c) && (c.length === 4 || (c.length === 5 && HAZARD_CLASSES.includes(c[4]))) && c.slice(0, 4).every(isNum) && c[3] >= 0 && c[3] <= 1
+        ? [roundTo(c[0], 1000), roundTo(c[1], 1000), Math.round(c[2]), roundTo(c[3], 100), ...c.slice(4)] : INVALID));
     if (cells === INVALID) return INVALID;
     const out = { cellSizeKm: p.cellSizeKm, cells };
     if (isId(p.kind)) out.kind = p.kind;
@@ -261,6 +263,27 @@ const PAYLOADS = {
     for (const f of fields) out[f] = p[f];
     out.visible = p.visible !== false;
     if (PANELS.includes(p.panel)) out.panel = p.panel;
+    return out;
+  },
+  // Added (additive): where the page's glass and other clickable areas are, in CSS pixels from its
+  // top left (unreal/EMBED.md, section 9). A list over the limit or with a bad entry is refused whole:
+  // a host acting on part of it would send clicks through a panel.
+  glassRects(p) {
+    const size = (v) => isNum(v) && v > 0 && v <= LIMITS.pagePx, at = (v) => isNum(v) && Math.abs(v) <= LIMITS.pagePx;
+    if (!size(p.windowWidth) || !size(p.windowHeight)) return INVALID;
+    const px = (v) => roundTo(v, 100);
+    const rects = listOf(p.rects, LIMITS.glassRects, (r) => {
+      if (!isObj(r) || !at(r.x) || !at(r.y) || !size(r.width) || !size(r.height)) return INVALID;
+      const radius = isNum(r.radius) ? Math.min(Math.max(0, r.radius), Math.min(r.width, r.height) / 2) : 0;
+      return { x: px(r.x), y: px(r.y), width: px(r.width), height: px(r.height), radius: px(radius), blur: r.blur === true };
+    });
+    if (rects === INVALID) return INVALID;
+    const out = { windowWidth: px(p.windowWidth), windowHeight: px(p.windowHeight), rects };
+    if (p.notes !== undefined) {
+      if (!isObj(p.notes) || !at(p.notes.x) || !at(p.notes.y)) return INVALID;
+      const inside = (v, max) => px(Math.min(Math.max(0, v), max));
+      out.notes = { x: inside(p.notes.x, p.windowWidth), y: inside(p.notes.y, p.windowHeight) };
+    }
     return out;
   },
   pick(p) {
@@ -783,7 +806,7 @@ export function createBridge({
   }
 
   // Sent when a peer becomes ready. Every peer gets the state snapshot. The scene data (route,
-  // markers, hazardCells, viewportRect) is for a 3D host only: sibling pages build their own from
+  // markers, hazardCells, viewportRect, glassRects) is for a 3D host only: sibling pages build their own from
   // the state, so re-sending it to each of them would only multiply large messages.
   function flush(withScene) {
     if (register.size) transmit('state', snapshotPayload());

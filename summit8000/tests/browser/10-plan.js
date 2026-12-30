@@ -112,7 +112,7 @@ run('plan view', async (browser) => {
 
   // ================= shell =================
   const tabs = await page.locator('#tabs a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  check('Plan and Replay follow the four existing tabs, in that order', tabs.join(' ') === '#/live #/hazards #/weather #/view3d #/plan #/replay', tabs.join(' '));
+  check('the tabs stand in their order, History between Plan and Replay', tabs.join(' ') === '#/live #/hazards #/weather #/view3d #/plan #/history #/replay', tabs.join(' '));
   check('the Plan tab is marked current and the view mounts without an error panel',
     await page.locator('#tabs a[data-view="plan"]').getAttribute('aria-current') === 'page' && await page.locator('.error-panel').count() === 0);
   check('ctx.core carries the simulator: the view shows its not-a-verdict statement', /gives no go\/no-go verdict/.test(await page.locator('#view .plan__intro').innerText()));
@@ -522,7 +522,7 @@ run('plan view', async (browser) => {
       bg: getComputedStyle(document.querySelector('#view .plan')).backgroundColor,
       note: document.querySelector('#view .pl-play__embedded')?.innerText ?? '',
     }));
-    check('overlay layout: the Plan and Replay tabs are shown', info.tabs === 'live hazards weather view3d plan replay', info.tabs);
+    check('overlay layout: the Plan, History and Replay tabs are shown', info.tabs === 'live hazards weather view3d plan history replay', info.tabs);
     check('overlay layout: the Plan view has no viewport hole, draws no terrain and paints its own background',
       info.holes === 0 && info.canvases === 0 && info.bg === 'rgb(10, 13, 16)' && /planned positions are not sent to the host/.test(info.note), JSON.stringify(info).slice(0, 160));
     await p.getByRole('button', { name: 'Play on terrain' }).click();
