@@ -84,3 +84,8 @@ Unreal does: a level is always open and named at once, nothing is read or sent w
 loads. Mock host options: `?start=live`, `?globe=flat`, `?route=`, `?view=`, `?peak=` (level at the
 start), `?load=<ms>`, `?missing=<peak>`, `?says=level`, `?late=<ms>`, `?hosts=2` (`peak2`, `load2`).
 `OVERLAY_SHOTS=<folder>` writes pictures. `09-embed.js` starts its overlay pages with `start=live`.
+
+`20-picture-notes.js` checks what a picture says about the mapped line: the words fit at full size within 46 % of
+the picture on all 15 routes in every shape, and are read back from the saved pixels for K2 and Annapurna in three
+shapes and from video frames. It also checks that Sources in the credit strip is in reach on every route at 12
+window sizes. `NOTE_SHOTS=<folder>` keeps the pictures. The pixel reader is in `burned.js`.

@@ -365,7 +365,6 @@ run('review fixes', async (browser) => {
     }
     await goView(page, 'plan');
     await page.locator('button', { hasText: /^Simulate this plan/ }).first().click();
-    await page.locator('#view .pl-playback .tv').scrollIntoViewIfNeeded();
     await settle(page, 1200);
     const plan = await seen();
     check('Makalu / Plan: the straight link between two placed waypoints is drawn and labelled as not the route', plan.links === '1' && plan.labels.join() === 'straight link, not the route' && /Dashed: straight link, not the route/.test(plan.caption), JSON.stringify(plan.labels));

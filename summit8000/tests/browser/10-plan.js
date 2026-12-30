@@ -24,14 +24,29 @@ function verdictHits(text) {
   }
   return [...new Set(hits)];
 }
+// Every word of the page, the parts behind tabs and folds included.
 const allText = (page) => page.evaluate(() => {
   for (const d of document.querySelectorAll('details')) d.open = true;
   const attrs = [...document.querySelectorAll('[aria-label],[title],[placeholder],[alt]')]
     .flatMap((e) => ['aria-label', 'title', 'placeholder', 'alt'].map((a) => e.getAttribute(a)).filter(Boolean));
   const svgText = [...document.querySelectorAll('svg text, svg title, svg desc')].map((t) => t.textContent);
   const options = [...document.querySelectorAll('option')].map((o) => o.textContent);
-  return [document.body.innerText, ...attrs, ...svgText, ...options].join('\n');
+  const copy = document.getElementById('view').cloneNode(true);
+  for (const n of copy.querySelectorAll('[hidden]')) n.hidden = false;
+  copy.style.cssText = 'position:absolute;left:-9999px;top:0;width:900px';
+  copy.removeAttribute('id');
+  document.body.append(copy);
+  const whole = copy.innerText;
+  copy.remove();
+  return [document.body.innerText, whole, ...attrs, ...svgText, ...options].join('\n');
 });
+// The view shows one part of the plan and one part of the results at a time.
+const part = (page, id) => page.click(`#view .pl-editbar [data-seg="${id}"]`);
+const result = (page, id) => page.click(`#view .pl-restabs [data-seg="r-${id}"]`);
+const night = async (page, n) => { const b = page.locator(`#view .pl-night[data-night="${n - 1}"] .pl-night__line`); if (await b.getAttribute('aria-expanded') !== 'true') await b.click(); };
+/** Opens every fold inside sel. */
+const unfold = (page, sel) => page.evaluate((q) => { for (const b of document.querySelectorAll(`${q} .foldbtn[aria-expanded="false"]`)) b.click(); }, sel);
+const openVariant = (page) => unfold(page, '#view .pl-variantwell');
 
 const overflow = (page) => page.evaluate(() => {
   const de = document.documentElement;
@@ -99,10 +114,10 @@ const simulate = async (page) => {
   await settle(page, 400);
 };
 const status = (page) => page.locator('#view .pl-status').innerText();
-const nightCount = (page) => page.locator('#view table.pl-it tbody tr').count();
-const card = (page) => page.locator('#view .pl-card').first().innerText();
+const nightCount = (page) => page.locator('#view .pl-night').count();
+const card = async (page) => { await result(page, 'team'); return page.locator('#view .pl-card').first().innerText(); };
 const storeNow = (page) => page.evaluate(() => window.__summit.store.get().now);
-const scrollTo = (page, sel) => page.locator(sel).first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
+const legs = async (page) => { await result(page, 'summit'); return (await page.locator('#view table.pl-legs').innerText()).replace(/\s+/g, ' '); };
 const RANGE = /\d[\d,.]*\u2013\d[\d,.]*/; // "4,932–5,936"
 
 run('plan view', async (browser) => {
@@ -124,24 +139,25 @@ run('plan view', async (browser) => {
     await settle(page, 300);
     const info = await page.evaluate(() => {
       const st = window.__summit.store.get();
-      const t = document.querySelector('#view table.pl-it');
+      const t = document.querySelector('#view .pl-it');
       return {
-        rows: t.querySelectorAll('tbody tr').length, isTable: t.tagName === 'TABLE' && t.querySelector('thead th[scope="col"]') !== null && t.querySelector('tbody th[scope="row"]') !== null,
-        template: document.querySelector('#view .pl-template').innerText, title: document.querySelector('#view h1').textContent,
+        rows: t.children.length, isList: t.tagName === 'OL' && [...t.children].every((li) => li.firstElementChild.tagName === 'BUTTON' && li.firstElementChild.getAttribute('aria-expanded') === 'false' && li.firstElementChild.getBoundingClientRect().height < 64),
+        inView: document.querySelector('#view .pl-template__head').innerText,
+        template: document.querySelector('#view .pl-template').textContent, title: document.querySelector('#view h1').textContent,
         camps: st.route.waypoints.filter((w, i, a) => i < a.length - 1 && (w.kind === 'camp' || w.kind === 'basecamp')).length,
-        firstSleep: t.querySelector('tbody select').value, base: st.route.waypoints[0].id,
-        summitChips: [...t.querySelectorAll('.pl-it__summit')].filter((c) => !c.hidden).length,
+        firstSleep: t.querySelector('select').value, base: st.route.waypoints[0].id,
+        summitChips: [...t.querySelectorAll('[data-summit]')].filter((c) => !c.hidden).length,
         check: document.querySelector('#view .pl-bar__check').textContent, peak: st.peak.name,
       };
     });
-    check(`${rid}: the itinerary is a real table with one row per night of the template`, info.isTable && info.rows >= minNights && info.rows >= info.camps * 2, `${info.rows} nights, ${info.camps} camps`);
+    check(`${rid}: the itinerary is a list with one line per night of the template, each a button that opens`, info.isList && info.rows >= minNights && info.rows >= info.camps * 2, `${info.rows} nights, ${info.camps} camps`);
     check(`${rid}: it is labelled a template, not a recommendation, with its placeholders listed`,
-      /TEMPLATE ITINERARY/i.test(info.template) && /not a recommendation/.test(info.template) && /form placeholder/.test(info.template) && /No turnaround time is entered/.test(info.template));
+      /TEMPLATE ITINERARY/i.test(info.inView) && /not a recommendation/.test(info.inView) && /form placeholder/.test(info.template) && /No turnaround time is entered/.test(info.template));
     check(`${rid}: the template starts at the lowest waypoint, has one summit day and passes the check`,
       info.firstSleep === info.base && info.summitChips === 1 && /can be simulated/.test(info.check) && info.title.includes(info.peak), info.check);
     await simulate(page);
     const res = await page.evaluate(() => ({
-      sections: [...document.querySelectorAll('#view .pl-results > section > h2')].map((h) => h.textContent),
+      sections: [...document.querySelectorAll('#view .pl-results .pl-section > h2')].map((h) => h.textContent),
       bars: document.querySelectorAll('#view .pl-chart .pl-chart__sleep').length,
       lines: [...document.querySelectorAll('#view .pl-chart text')].map((t) => t.textContent).filter((t) => /^(5,500|8,000) m$/.test(t)).length,
       chip: document.querySelector('#view .pl-reshead__chips').innerText,
@@ -158,76 +174,84 @@ run('plan view', async (browser) => {
   // ================= Everest: simulate shows ranges with their qualifiers beside them =================
   await selectRoute(page, 'everest', 'everest-south-col');
   await settle(page, 300);
+  await openVariant(page);
   check('coming back to a route restores its plan from this browser\u2019s storage, and says so',
     /restored from this browser/.test(await status(page)) && /local storage, on this device only/.test(await page.locator('#view .pl-storage').innerText()));
+  await page.click('#view .pl-variantwell .foldbtn');
   await shotTo(page, 'plan-editor-1440.png');
   await simulate(page);
   const card0 = await card(page);
   check('acclimatised altitude, hours above 8,000 m and hours above 5,500 m are shown as ranges',
     new RegExp(`ACCLIMATISED ALTITUDE AT THE END\\s+${RANGE.source} m \\(expected`, 'i').test(card0) && new RegExp(`HOURS ABOVE 8,000 M IN THE PLAN\\s+${RANGE.source} h`, 'i').test(card0)
     && /HOURS ABOVE 5,500 M/i.test(card0), card0.replace(/\n/g, ' ').slice(0, 220));
-  const beside = await page.evaluate(() => {
-    const out = {};
-    for (const s of document.querySelectorAll('#view .pl-results > section')) {
-      const h = s.querySelector('h2').textContent;
-      const q = s.querySelector(':scope > .pl-section__body > aside.pl-q');
-      out[h.split(' \u00b7 ')[0]] = q ? q.innerText : null;
-    }
-    const cardBox = document.querySelector('#view .pl-card').getBoundingClientRect();
-    const q = document.querySelector('#view .pl-card').closest('section').querySelector('aside.pl-q').getBoundingClientRect();
-    return { out, sideBySide: q.left >= cardBox.right - 1 && q.top < cardBox.bottom };
-  });
-  const teamQ = beside.out['Acclimatisation, time high and oxygen, by member'] ?? '';
-  check('"unvalidated above about 5,500 m" and "population-level" sit beside the acclimatisation figures, not in a footer',
-    /unvalidated above about 5,500 m/.test(teamQ) && /population-level/.test(teamQ) && beside.sideBySide);
-  check('every block of results carries its own tiers and assumptions',
+  // In view under the figures: statements and notes. The tiers and the longer assumptions open.
+  const blocks = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#view .pl-results .pl-section')].map((sec) => {
+    const q = sec.querySelector(':scope > aside.pl-q');
+    return [sec.querySelector('h2').textContent.split(' \u00b7 ')[0], q ? { seen: [...q.children].filter((c) => !c.hidden).map((c) => c.textContent).join('\n'), all: q.textContent } : null];
+  })));
+  const beside = await blocks();
+  const teamQ = beside['Acclimatisation, time high and oxygen, by member']?.seen ?? '';
+  check('"unvalidated above about 5,500 m" and "population-level" are in view under the acclimatisation figures, not behind a fold',
+    /unvalidated above about 5,500 m/.test(teamQ) && /population-level/.test(teamQ));
+  check('every block of results carries its own tiers and assumptions, and says so in view',
     ['Altitude against time', 'Nights and ascent-rule findings', 'Acclimatisation, time high and oxygen, by member', 'Summit day', 'Planned summit day on the terrain']
-      .every((h) => /TIER \d/i.test(beside.out[h] ?? '')), Object.entries(beside.out).map(([k, v]) => `${k}: ${v ? 'yes' : 'none'}`).join('; '));
+      .every((h) => /How this is worked out \u00b7 tiers? \d/.test(beside[h]?.seen ?? '') && /Tier \d\. /.test(beside[h].all)), Object.entries(beside).map(([k, v]) => `${k}: ${v ? 'yes' : 'none'}`).join('; '));
   check('the chart block says altitudes are listed ranges and the day layout is a convention',
-    /approximate/.test(beside.out['Altitude against time']) && /tool convention/.test(beside.out['Altitude against time']));
-  const legs0 = await page.locator('#view table.pl-legs').innerText();
+    /approximate/.test(beside['Altitude against time'].seen) && /tool convention/.test(beside['Altitude against time'].seen));
+  const legs0 = await legs(page);
   check('the summit day is a leg table with shortest, expected and longest durations and arrival times',
-    /SHORTEST \(H\)\s+EXPECTED \(H\)\s+LONGEST \(H\)/i.test(legs0) && /Camp 4 to Balcony\s+3\.0\s+4\.5\s+6\.0\s+03:00 on 18 Jan\s+04:30 on 18 Jan\s+06:00 on 18 Jan/.test(legs0), legs0.split('\n').slice(8, 16).join(' '));
+    /Shortest Expected Longest/i.test(legs0) && /Camp 4 to Balcony route data 3\.0 h 4\.5 h 6\.0 h 03:00 on 18 Jan 04:30 on 18 Jan 06:00 on 18 Jan/.test(legs0), legs0.slice(0, 260));
   check('a leg without a sourced duration is shown as "no sourced value", never as zero, and the total is not summed',
-    /South Summit to Hillary Step\s+no sourced value/.test(legs0) && /Ascent total\s+Camp 4 to Summit\s+no sourced value/.test(legs0));
+    /South Summit to Hillary Step\s+no sourced value/.test(legs0) && /Ascent total \u00b7 Camp 4 to Summit\s+no sourced value/.test(legs0));
   check('with no turnaround entered the margin block says so', /No margin is given: no turnaround time entered/.test(await page.locator('#view .pl-margin').innerText()));
-  await scrollTo(page, '#view .pl-results');
   await shotTo(page, 'plan-results-1440.png');
 
   // ================= editing the itinerary =================
   const n0 = await nightCount(page);
-  const row2Before = await page.locator('#view table.pl-nights tbody tr').nth(1).innerText();
+  await result(page, 'nights');
+  const nightResult = async (n) => { await result(page, 'nights'); return (await page.locator('#view .pl-nights > li').nth(n - 1).innerText()).replace(/\s+/g, ' '); };
+  const row2Before = await nightResult(2);
+  await night(page, 2);
   await page.getByLabel('Night 2 sleeping point').selectOption('c3');
   check('an edit marks the results as out of date and takes the "unedited template" label off the form',
     await page.locator('#view .pl-stale').isVisible() && /STARTED FROM A TEMPLATE/i.test(await page.locator('#view .pl-template').innerText()));
   await simulate(page);
-  const row2 = await page.locator('#view table.pl-nights tbody tr').nth(1).innerText();
+  const row2 = await nightResult(2);
   const card1 = await card(page);
   check('editing a night changes the simulation', row2 !== row2Before && /Camp 3/.test(row2) && card1 !== card0 && !(await page.locator('#view .pl-stale').isVisible()), row2.replace(/\n/g, ' ').slice(0, 120));
   check('an itinerary that breaks the ascent rule shows its finding on that night',
     /FINDING/i.test(row2) && /Sleeping altitude up 1836 m to 7200 m; guideline limit is 500 m per night above 3000 m/.test(row2) && /\+1,836 m/.test(row2));
-  check('the findings are worded as prompts for review, with the rule\u2019s source and tier beside them',
-    /prompts for review, not verdicts/.test(await page.locator('#view table.pl-nights').locator('xpath=ancestor::section[1]').locator('aside.pl-q').innerText()));
+  check('the findings are worded as prompts for review, with the rule\u2019s source and tier under them',
+    /prompts for review, not verdicts/.test(await page.locator('#view .pl-section:has(.pl-nights) .pl-lead').innerText()) && /Tier \d/.test((await blocks())['Nights and ascent-rule findings'].all));
 
+  await night(page, 3);
   await page.getByRole('button', { name: 'Add a night after night 3' }).click();
   check('Add a night adds a row after that night and moves focus to it', await nightCount(page) === n0 + 1
     && await page.evaluate(() => document.activeElement?.dataset.key) === 'night-3-sleep'
+    && await page.getByLabel('Night 4 sleeping point').isVisible() && !await page.getByLabel('Night 3 sleeping point').isVisible()
     && await page.getByLabel('Night 4 sleeping point').inputValue() === await page.getByLabel('Night 3 sleeping point').inputValue());
   check('the summit push moves with its day', /Day 19/.test(await page.getByLabel('Summit day', { exact: true }).evaluate((s) => s.selectedOptions[0].textContent)));
+  await night(page, 2);
   await page.getByRole('button', { name: 'Move night 2 later' }).click();
   check('Move later reorders the nights and keeps focus on the moved row', await page.getByLabel('Night 3 sleeping point').inputValue() === 'c3'
     && await page.evaluate(() => document.activeElement?.dataset.key) === 'night-2-down');
   await page.getByRole('button', { name: 'Move night 3 earlier' }).click();
+  await night(page, 4);
   await page.getByRole('button', { name: 'Remove night 4' }).click();
   check('Move earlier and Remove put the itinerary back', await nightCount(page) === n0 && await page.getByLabel('Night 2 sleeping point').inputValue() === 'c3');
 
   // ================= validation =================
+  await night(page, 18);
   await page.getByLabel('Night 18 high point of the day').selectOption('');
   const checks = await page.locator('#view .pl-checks').innerText();
   check('taking the summit off the summit day is reported by the plan check, with the place named', /Summit push:/.test(checks) && /night 18/.test(checks), checks.replace(/\n/g, ' ').slice(0, 160));
   await simulate(page);
   check('Simulate does not run an unusable plan and says why', /^Not simulated: 1 entry needs attention/.test(await status(page)));
+  await page.locator('#view .pl-goto').first().click();
+  check('a line of the check opens the part it is about', await page.locator('#view [data-pane="push"]').isVisible());
+  await part(page, 'nights'); await night(page, 18);
   await page.getByLabel('Night 18 high point of the day').selectOption('summit');
+  await part(page, 'team');
   await page.getByLabel('Residence altitude (m)').fill('9000');
   await page.getByLabel('Residence altitude (m)').press('Tab');
   check('an out-of-range entry is named in the check and marked on its field',
@@ -235,40 +259,46 @@ run('plan view', async (browser) => {
     && await page.getByLabel('Residence altitude (m)').getAttribute('aria-invalid') === 'true');
   await page.getByLabel('Residence altitude (m)').fill('1400');
   await page.getByLabel('Residence altitude (m)').press('Tab');
+  await part(page, 'nights'); await night(page, 2);
   await page.getByLabel('Night 2 sleeping point').selectOption('c1');
   check('with the entries put right the check passes again', /can be simulated/.test(await page.locator('#view .pl-bar__check').innerText()));
 
   // ================= summit push, optional vertical rate, oxygen, wind =================
+  await part(page, 'push');
   await page.getByRole('button', { name: 'Start the evening before' }).click();
   await page.getByLabel('Push start (local time)').fill('22:00');
   await page.getByLabel('Turnaround (local time)').fill('11:00');
   await page.getByLabel('Turnaround (local time)').press('Tab');
-  check('the push summary follows the entries', /leaves Camp 4/.test(await page.locator('#view .pl-derived').first().innerText())
-    && /22:00 on 17 Jan, the evening before the summit day\. Turnaround 11:00/.test(await page.locator('#view .pl-derived').first().innerText()));
+  check('the push summary follows the entries', /leaves Camp 4/.test(await page.locator('#view [data-pane="push"] .pl-derived').innerText())
+    && /22:00 on 17 Jan, the evening before the summit day\. Turnaround 11:00/.test(await page.locator('#view [data-pane="push"] .pl-derived').innerText()));
+  await part(page, 'options');
   await page.getByRole('button', { name: 'Fill legs without a sourced duration from a vertical rate' }).click();
   check('an optional assumption is off until its figures are entered', /Optional assumption, vertical rate/.test(await page.locator('#view .pl-checks').innerText()));
   for (const [name, v] of [['Up, slowest (m per hour)', '60'], ['Up, fastest (m per hour)', '120'], ['Down, slowest (m per hour)', '250'], ['Down, fastest (m per hour)', '500']]) {
     await page.getByLabel(name).fill(v);
     await page.getByLabel(name).press('Tab');
   }
+  await part(page, 'team');
   await page.getByRole('button', { name: 'Uses supplemental oxygen' }).click();
   await page.getByRole('button', { name: 'Add a bottle' }).click();
   await page.getByLabel('Flow while climbing (L/min)').fill('2');
   await page.getByLabel('Flow while sleeping (L/min)').fill('0.5');
   await page.getByLabel('Flow while sleeping (L/min)').press('Tab');
+  await part(page, 'wind');
   const alignBtn = page.getByRole('button', { name: /^Move the start date to .* so the summit day meets the forecast$/ });
   check('the forecast in the store is described with its span and labelled Sample data',
-    /SAMPLE DATA/i.test(await page.locator('#view .pl-derived').nth(1).innerText()) && /is outside it, so no wind is shown/.test(await page.locator('#view .pl-derived').nth(1).innerText()) && await alignBtn.isVisible());
+    /SAMPLE DATA/i.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && /is outside it, so no wind is shown/.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && await alignBtn.isVisible());
   await alignBtn.click();
-  check('moving the start date puts the summit day inside the forecast', /falls inside it/.test(await page.locator('#view .pl-derived').nth(1).innerText()) && !(await alignBtn.isVisible()));
+  check('moving the start date puts the summit day inside the forecast', /falls inside it/.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && !(await alignBtn.isVisible()));
   await simulate(page);
+  await result(page, 'summit');
   const margin = await page.locator('#view .pl-margin').innerText();
   check('the margin against the turnaround is a range with both ends stated', await page.locator('#view .pl-margin').getAttribute('data-margin') === 'range'
     && /Summit arrival \d+ h \d\d min (before|after) to \d+ h \d\d min (before|after) the turnaround time/.test(margin) && /shortest listed durations/.test(margin) && /longest listed durations/.test(margin),
     margin.replace(/\n/g, ' ').slice(0, 200));
-  const legs1 = await page.locator('#view table.pl-legs').innerText();
-  check('legs filled from the vertical rate are marked as the user\u2019s assumption', /your vertical rate \(an assumption\)/.test(legs1) && /Ascent total\s+Camp 4 to Summit\s+\d/.test(legs1) && /Descent total\s+Summit to Camp 4\s+\d/.test(legs1));
-  const sumQ = await page.locator('#view table.pl-legs').locator('xpath=ancestor::section[1]').locator('aside.pl-q').innerText();
+  const legs1 = await legs(page);
+  check('legs filled from the vertical rate are marked as the user\u2019s assumption', /your vertical rate \(an assumption\)/.test(legs1) && /Ascent total \u00b7 Camp 4 to Summit [^\d]*\d/.test(legs1) && /Descent total \u00b7 Summit to Camp 4 [^\d]*\d\d?\.\d h/.test(legs1));
+  const sumQ = (await blocks())['Summit day'].all;
   check('the summit block states the midpoint convention, the vertical-rate assumption and the turnaround convention beside it',
     /midpoint of its sourced range/.test(sumQ) && /user-entered vertical rate/i.test(sumQ) && /turnaround time is the user's own/.test(sumQ), sumQ.replace(/\n/g, ' ').slice(0, 200));
   const wx = await page.locator('#view .pl-wx').innerText();
@@ -278,12 +308,11 @@ run('plan view', async (browser) => {
   const card2 = await card(page);
   check('oxygen remaining is shown as a range with its basis', new RegExp(`OXYGEN REMAINING AT THE END\\s+(${RANGE.source} L|at most [\\d,]+ L \\(upper bound only\\))`, 'i').test(card2) && /OXYGEN CARRIED\s+2,400 L/i.test(card2),
     card2.split('\n').filter((l) => /oxygen|L\b/i.test(l)).slice(0, 4).join(' | '));
+  await result(page, 'summit');
   check('the summit day lists oxygen at push start against the round-trip need', /AT PUSH START\s+NEEDED, UP AND DOWN\s+SUPPLY MINUS NEED/i.test(await page.locator('#view table.pl-oxy').innerText()));
-  await scrollTo(page, `#view section:has(> .pl-section__body table.pl-legs)`);
   await shotTo(page, 'plan-summit-1440.png');
 
   // ================= playback on the terrain =================
-  await scrollTo(page, '#view .pl-playback');
   await settle(page, 900);
   const now0 = await storeNow(page);
   const clock0 = await page.locator('#clock').innerText();
@@ -292,16 +321,16 @@ run('plan view', async (browser) => {
   await page.waitForFunction(() => document.querySelectorAll('#view .pl-terrain .tv-mk--planned').length === 3);
   const markerState = () => page.evaluate(() => ({
     now: window.__summit.store.get().now,
-    slider: Number(document.querySelector('#view .pl-play__time input').value),
+    slider: Number(document.querySelector('#view input.range').value),
     boxes: [...document.querySelectorAll('#view .pl-terrain .tv-mk--planned')].map((b) => { const r = b.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)}`; }),
     labels: [...document.querySelectorAll('#view .pl-terrain .tv-mk--planned')].map((b) => b.getAttribute('aria-label')),
     dots: [...document.querySelectorAll('#view .pl-terrain .tv-mk--planned .tv-mk__dot')].map((d) => d.textContent),
     tag: getComputedStyle(document.querySelector('#view .pl-terrain .tv-mk--planned'), '::after').content,
     list: document.querySelector('#view .pl-play__list').innerText,
   }));
-  await page.waitForFunction(() => Number(document.querySelector('#view .pl-play__time input').value) >= 12);
+  await page.waitForFunction(() => Number(document.querySelector('#view input.range').value) >= 12);
   const m1 = await markerState();
-  await page.waitForFunction((s) => Number(document.querySelector('#view .pl-play__time input').value) >= s + 12, m1.slider);
+  await page.waitForFunction((s) => Number(document.querySelector('#view input.range').value) >= s + 12, m1.slider);
   const m2 = await markerState();
   check('Play on terrain steps the store clock through the planned summit day', m1.now !== now0 && m2.now !== m1.now && Date.parse(m2.now) > Date.parse(m1.now)
     && await page.locator('#clock').innerText() !== clock0, `${now0} -> ${m1.now} -> ${m2.now}`);
@@ -309,8 +338,8 @@ run('plan view', async (browser) => {
   check('the markers are marked as planned, not tracked: in their name, on the marker and in the list',
     m2.labels.every((l) => /^Planned position \(.*Planned, not tracked/.test(l)) && m2.dots.join(',') === 'min,mid,max' && /planned/.test(m2.tag) && /PLANNED \u00b7 MID/i.test(m2.list)
     && !(await page.locator('#view .pl-terrain .tv-mk--estimated').count()), m2.labels[1]);
-  check('the three markers are explained as the ends and middle of a range', /ends and middle of a range, not three teams/.test(await page.locator('#view .pl-playback aside.pl-q').innerText())
-    && /Planned positions, not tracked/.test(await page.locator('#view .pl-playback aside.pl-q').innerText()));
+  check('the three markers are explained as the ends and middle of a range', /ends and middle of a range, not three teams/.test((await blocks())['Planned summit day on the terrain'].seen)
+    && /Planned positions, not tracked/.test((await blocks())['Planned summit day on the terrain'].seen) && /Planned, not tracked/i.test(await page.locator('#view .pl-playback .glass-label-safety').innerText()));
   await page.getByRole('button', { name: 'Pause' }).click();
   const paused = await markerState();
   await settle(page, 900);
@@ -321,7 +350,7 @@ run('plan view', async (browser) => {
   await page.getByRole('button', { name: 'Stop and put the clock back' }).click();
   check('Stop puts the scenario clock back and takes the planned markers off', await storeNow(page) === now0 && await page.locator('#view .pl-terrain .tv-mk--planned').count() === 0
     && await page.locator('#clock').innerText() === clock0);
-  await page.locator('#view .pl-play__time input').fill('30');
+  await page.locator('#view input.range').fill('30');
   check('the slider places the planned positions without playing', await page.locator('#view .pl-terrain .tv-mk--planned').count() === 3 && await storeNow(page) !== now0);
   await page.evaluate(() => { location.hash = '#/live'; });
   await mounted(page, 'live');
@@ -331,16 +360,26 @@ run('plan view', async (browser) => {
   await settle(page, 300);
 
   // ================= variants and compare =================
+  const compare = (on) => page.getByRole('button', { name: on ? 'Compare two variants' : 'Back to the plan' }).click();
+  await compare(true);
+  check('Compare opens as a panel of its own, in place of the others', await page.locator('#view .pl-full').isVisible() && !await page.locator('#view .pl-left').isVisible() && !await page.locator('#view .pl-right').isVisible());
   check('one variant: the compare block says how to get a second', /Duplicate it/.test(await page.locator('#view .pl-compare').innerText()));
+  await compare(false);
+  check('Back to the plan brings the panels back, with focus on the button that opened it', await page.locator('#view .pl-left').isVisible() && await page.evaluate(() => document.activeElement.getAttribute('aria-label')) === 'Compare two variants');
+  await openVariant(page);
   await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
   check('Duplicate adds a named copy and opens it', await page.locator('#view .pl-variant').count() === 2 && await page.getByLabel('Name of this variant').inputValue() === 'Plan A copy'
     && await page.locator('#view .pl-variant[aria-pressed="true"]').innerText() === 'Plan A copy');
   await page.getByLabel('Name of this variant').fill('Shorter rotation');
   await page.getByLabel('Name of this variant').press('Tab');
+  await part(page, 'nights'); await night(page, 8);
   await page.getByRole('button', { name: 'Remove night 8' }).click();
+  await night(page, 4);
   await page.getByRole('button', { name: 'Remove night 4' }).click();
+  await part(page, 'push');
   await page.getByLabel('Turnaround (local time)').fill('09:30');
   await page.getByLabel('Turnaround (local time)').press('Tab');
+  await compare(true);
   await page.getByRole('button', { name: 'Compare side by side' }).click();
   await settle(page, 400);
   const cmp = await page.evaluate(() => {
@@ -359,8 +398,8 @@ run('plan view', async (browser) => {
     cmp.head.length === 4 && /ranks nothing and names no better plan/.test(cmp.aside) && /No ranking/.test(cmp.text) && !/\b(winner|wins|preferred|best|recommended)\b/i.test(cmp.text)
     && cmp.rows.every((r) => /^(ranges overlap|ranges do not overlap|not comparable: a figure is missing|not ranges: (the same count|different counts)|not comparable as ranges: .+)$/.test(r[4])));
   check('the comparison carries the unvalidated and population-level statements beside it', /unvalidated above about 5,500 m/.test(cmp.aside) && /population-level/.test(cmp.aside));
-  await scrollTo(page, '#view .pl-compare');
   await shotTo(page, 'plan-compare-1440.png');
+  await compare(false);
   await page.getByRole('button', { name: 'New from template' }).click();
   check('three variants are kept at most, and the page says so', await page.locator('#view .pl-variant').count() === 3 && await page.getByRole('button', { name: 'Duplicate', exact: true }).isDisabled()
     && await page.getByRole('button', { name: 'New from template' }).isDisabled() && /3 variants are open/.test(await page.locator('#view .pl-hint').innerText()));
@@ -409,6 +448,8 @@ run('plan view', async (browser) => {
   await page.reload();
   await page.evaluate(() => window.__summit.ready);
   await mounted(page, 'plan');
+  await openVariant(page);
+  await part(page, 'push');
   await settle(page, 300);
   check('after a reload the variants for this route come back from this browser\u2019s storage',
     await page.locator('#view .pl-variant').count() === 2 && /2 plan variants for this route were restored from this browser/.test(await status(page))
@@ -423,15 +464,16 @@ run('plan view', async (browser) => {
   check('plan: every control is at least 44 px', small.length === 0, small.slice(0, 5).join('; '));
   const low = await lowContrast(page);
   check('plan: text contrast is at least 4.5:1', low.length === 0, low.slice(0, 5).join('; '));
+  await page.locator('#view input.range').fill('20');
+  await compare(true);
   await page.getByRole('button', { name: 'Compare side by side' }).click();
-  await page.locator('#view .pl-play__time input').fill('20');
   const hitsAll = verdictHits(await allText(page));
   check('with results, playback, comparison and every list open: no verdict wording', hitsAll.length === 0, hitsAll.slice(0, 3).join(' || '));
   const strayAll = await strayValues(page);
   check('with everything open: no value written out as "null", "undefined" or "NaN"', strayAll.length === 0, strayAll.slice(0, 4).join('; '));
   const lowOpen = await lowContrast(page);
   check('plan: contrast holds with every list open', lowOpen.length === 0, lowOpen.slice(0, 5).join('; '));
-  await page.getByRole('button', { name: 'Stop and put the clock back' }).click();
+  await compare(false);
 
   // Keyboard focus is visible on the first tab stops of the view.
   await page.locator('#route-select').focus();
@@ -475,35 +517,34 @@ run('plan view', async (browser) => {
     let po = await overflow(p);
     check('plan form at 390 px: no sideways scroll', po.scrollWidth <= po.clientWidth + 1 && po.wide.length === 0, `${po.scrollWidth}/${po.clientWidth} ${po.wide.join(', ')}`);
     await shotTo(p, 'plan-editor-390.png');
-    const stacked = await p.evaluate(() => {
-      const row = document.querySelector('#view table.pl-it tbody tr');
-      const cells = [...row.children].map((c) => Math.round(c.getBoundingClientRect().top));
-      return { stacked: new Set(cells).size === cells.length, role: document.querySelector('#view table.pl-it').getAttribute('role'), cellRole: row.children[1].getAttribute('role') };
-    });
-    check('at phone width each night stacks into one column and keeps its table roles', stacked.stacked && stacked.role === 'table' && stacked.cellRole === 'cell');
+    check('at phone width the panel holds Plan, Results and Compare, and the nights are one line each', (await p.locator('#view .pl-parts button').allInnerTexts()).join() === 'Plan,Results,Compare'
+      && await p.evaluate(() => [...document.querySelectorAll('#view .pl-night__line')].every((b) => b.getBoundingClientRect().height < 64 && b.getBoundingClientRect().width > 300)));
+    await night(p, 2);
     await p.getByLabel('Night 2 sleeping point').selectOption('c2');
+    await part(p, 'team');
     await p.getByRole('button', { name: 'Uses supplemental oxygen' }).click();
     await simulate(p);
+    check('at phone width Simulate goes to the results', await p.locator('#view .pl-reshead').isVisible() && !await p.locator('#view .pl-edit').isVisible());
+    await result(p, 'team');
     await settle(p, 900);
     po = await overflow(p);
     check('plan results at 390 px: no sideways scroll', po.scrollWidth <= po.clientWidth + 1 && po.wide.length === 0, `${po.scrollWidth}/${po.clientWidth} ${po.wide.join(', ')}`);
     const smallPhone = await smallControls(p);
     check('plan at 390 px: every control is at least 44 px', smallPhone.length === 0, smallPhone.slice(0, 5).join('; '));
     check('at phone width the qualifiers follow their block in a single column', await p.evaluate(() => {
-      const s = document.querySelector('#view .pl-card').closest('section');
-      const a = s.querySelector('aside.pl-q').getBoundingClientRect(), c = s.querySelector('.pl-card').getBoundingClientRect();
-      return a.top >= c.bottom && a.left < 40;
+      const c = document.querySelector('#view .pl-card').getBoundingClientRect(), a = document.querySelector('#view .pl-section:has(.pl-card) > aside.pl-q').getBoundingClientRect();
+      return a.top >= c.bottom && Math.abs(a.left - c.left) < 2;
     }));
-    await scrollTo(p, '#view .pl-results');
     await shotTo(p, 'plan-results-390.png');
-    await p.getByRole('button', { name: 'Play on terrain' }).scrollIntoViewIfNeeded();
+    await result(p, 'play');
     await p.getByRole('button', { name: 'Play on terrain' }).click();
-    await p.waitForFunction(() => Number(document.querySelector('#view .pl-play__time input').value) >= 6);
+    await p.waitForFunction(() => Number(document.querySelector('#view input.range').value) >= 6);
     await p.getByRole('button', { name: 'Pause' }).click();
     po = await overflow(p);
     check('plan playback at 390 px: no sideways scroll', po.scrollWidth <= po.clientWidth + 1 && po.wide.length === 0, `${po.scrollWidth}/${po.clientWidth} ${po.wide.join(', ')}`);
-    await scrollTo(p, '#view .pl-playback');
+    await p.locator('.sheet__grip').focus(); await p.keyboard.press('Home');
     await settle(p, 600);
+    check('with the panel low the playback bar stands under the map, with a line for each planned position', await p.locator('#view .sheet__head .pl-playback').isVisible() && await p.locator('#view .pl-play__list li[data-run]').count() === 3);
     await shotTo(p, 'plan-playback-390.png');
     check('no console errors or page errors at phone width', e.length === 0, e.slice(0, 4).join(' | '));
     await p.context().close();
@@ -519,12 +560,12 @@ run('plan view', async (browser) => {
     const info = await p.evaluate(() => ({
       tabs: [...document.querySelectorAll('#tabs a')].map((a) => a.dataset.view).join(' '),
       holes: document.querySelectorAll('[data-viewport-hole]').length, canvases: document.querySelectorAll('canvas').length,
-      bg: getComputedStyle(document.querySelector('#view .plan')).backgroundColor,
       note: document.querySelector('#view .pl-play__embedded')?.innerText ?? '',
+      bare: [document.documentElement, document.body, document.getElementById('view'), document.querySelector('#view .plan')].every((e) => /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)),
     }));
-    check('overlay layout: the Plan, History and Replay tabs are shown', info.tabs === 'live hazards weather view3d plan history references replay', info.tabs);
-    check('overlay layout: the Plan view has no viewport hole, draws no terrain and paints its own background',
-      info.holes === 0 && info.canvases === 0 && info.bg === 'rgb(10, 13, 16)' && /planned positions are not sent to the host/.test(info.note), JSON.stringify(info).slice(0, 160));
+    check('overlay layout: the Plan, History and Replay tabs are shown, and the globe is one of the views', info.tabs === 'live hazards weather peaks view3d plan history references replay', info.tabs);
+    check('overlay layout: the host\u2019s picture shows behind the panels, the page draws no terrain and says planned positions are not sent',
+      info.holes === 1 && info.canvases === 0 && info.bare && /planned positions are not sent to the host/.test(info.note), JSON.stringify(info).slice(0, 200));
     await p.getByRole('button', { name: 'Play on terrain' }).click();
     await p.waitForFunction(() => document.querySelectorAll('#view .pl-play__list li[data-run]').length === 3);
     check('overlay layout: playback still lists the planned positions as text', /PLANNED \u00b7 MID/i.test(await p.locator('#view .pl-play__list').innerText()));

@@ -2,7 +2,7 @@
 
 /* ---------- the bar ---------- */
 
-.fly-dock { position: absolute; z-index: 5; left: calc(var(--edge) + var(--left-w) + 12px); right: calc(var(--edge) + var(--right-w) + 12px); bottom: 46px; display: flex; justify-content: center; pointer-events: none; }
+.fly-dock { position: absolute; z-index: 5; left: calc(var(--edge) + var(--left-w) + 12px); right: calc(var(--edge) + var(--right-w) + 12px); bottom: max(46px, calc(var(--strip-h, 0px) + 2px)); display: flex; justify-content: center; pointer-events: none; }
 .fly-dock[hidden] { display: none; }
 .fly { pointer-events: auto; max-width: 100%; }
 .fly__well { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }

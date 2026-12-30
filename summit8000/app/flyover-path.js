@@ -147,8 +147,31 @@ export function followParts(placement) {
     const endText = summit ? 'The mapped line ends at the summit.'
       : last ? `The mapped line ends ${hi.at}. Nothing is mapped above that.`
       : `The mapped line breaks here, ${hi.at}. The next piece starts ${metres(Math.hypot(next.x - points.at(-1).x, next.y - points.at(-1).y))} away, and nothing is drawn or flown between them.`;
-    return { index, count: m.pieces.length, points, cum, lengthKm, passes, startText, endText, reachesSummit: Boolean(summit), last };
+    // Between two camps where the ends of the gap are at different ones; else near the one both are at.
+    const over = next ? tip(next, 0).name : null, apart = next ? metres(Math.hypot(next.x - points.at(-1).x, next.y - points.at(-1).y)) : null;
+    const gap = !next ? null : hi.name && over && hi.name !== over ? `Route line has a gap: nothing is mapped between ${hi.name} and ${over}.`
+      : `Route line has a gap${hi.name ? ` near ${hi.name}` : ''}: two mapped pieces, ${apart} apart, are not joined.`;
+    return { index, count: m.pieces.length, startAt: lo.at, endAt: hi.at, gap, points, cum, lengthKm, passes, startText, endText, reachesSummit: Boolean(summit), last };
   });
+}
+
+/**
+ * What a picture with the route has to say about its line, from the data: short notes on how far the mapped
+ * line goes, where it has a gap, or that there is none. [] where it covers the whole route.
+ * dashed: a line that is not the mapped one is drawn too.
+ */
+export function routeNotes(placement, { dashed = false } = {}) {
+  const parts = followParts(placement), out = [];
+  if (!parts.length) out.push('No mapped route. Camps only.');
+  else {
+    const first = placement.waypoints[0], start = parts[0], end = parts.at(-1);
+    // Said only of a base camp that is on the terrain and that the line does not pass further on.
+    if (first?.placed && !start.passes.some((p) => p.id === first.id && p.offKm <= FLY.sayOffKm)) out.push(`Route line starts ${start.startAt}.`);
+    for (const p of parts) if (p.gap) out.push(p.gap);
+    if (!end.reachesSummit) out.push(`${end.endAt.startsWith('at ') ? `Mapped route to ${end.endAt.slice(3)} only.` : `Mapped route ends ${end.endAt}.`} Upper route not shown.`);
+  }
+  if (dashed) out.push('Dashed: approximate, not mapped.');
+  return out;
 }
 
 /** Point on a part's line at s km along it, straight between stored vertices, as it is drawn. */

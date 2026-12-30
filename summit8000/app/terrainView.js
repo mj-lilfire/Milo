@@ -1192,7 +1192,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
           // it is left out for the stretch that lies over one, so the label keeps its contrast.
           const N = 48, stops = [];
           // Nor across the other markers of the row, whose numbers it would strike through.
-          const siblings = g.map((_, j) => spot[0] + (j - (g.length - 1) / 2) * MARKER_FAN_PX).filter((sx) => sx !== fx).map((sx) => [sx - 13, fy - 13, sx + 13, fy + 13]);
+          const siblings = g.map((_, j) => spot[0] + (j - (g.length - 1) / 2) * MARKER_FAN_PX).filter((sx) => sx !== fx).map((sx) => [sx - 16, fy - 13, sx + 16, fy + 13]);
           let hiddenFrom = null;
           for (let k = 0; k <= N; k++) {
             const t = k / N, px = fx + dx * t, py = fy + dy * t;
@@ -1491,7 +1491,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     setFlight(names) { flight = names ? new Set(names) : null; requestRender(); },
     openShot,
     /** What a picture taken now would show that asks for words of its own (app/capture.js). Markers are page elements and never in one; this view draws clear weather only. */
-    drawn: () => ({ hazards: Boolean(terrainMat) && layers.hazards === true && hazardCount > 0, sample: false, look: false, warnings: [...caption.querySelectorAll('.tv__caption-fallback, .tv__caption-low')].map((n) => n.textContent) }),
+    drawn: () => ({ dashed: lineMeshes.some((m) => m.userData.dashed), hazards: Boolean(terrainMat) && layers.hazards === true && hazardCount > 0, sample: false, look: false, warnings: [...caption.querySelectorAll('.tv__caption-fallback, .tv__caption-low')].map((n) => n.textContent) }),
     /** The clear part of the picture as tangents from the camera's axis: what openShot's window takes. */
     clearWindow(more = []) {
       const tv = Math.tan(camera.fov * DEG / 2), th = tv * width / height, i = clearFrame(more).insets;
@@ -1521,7 +1521,8 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     setFurniture(elements) {
       furniture = [...(elements ?? [])].filter(Boolean);
       openingPose = null;
-      if (atOpening && state.mode === 'orbit' && !anim) { const pose = overviewPose(); setOrbitFrom(pose.position, pose.target); applyCamera(); requestRender(); }
+      if (atOpening && state.mode === 'orbit' && !anim) { const pose = overviewPose(); setOrbitFrom(pose.position, pose.target); applyCamera(); }
+      requestRender(); // the labels keep clear of the panels
     },
     /**
      * Frames part of the route instead of all of it, as the pose "Reset view" returns to, without

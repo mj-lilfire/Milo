@@ -36,7 +36,7 @@ export const textBoxes = (page) => page.evaluate(() => {
       // The bare shell between two wells hides a map label as much as a well does.
       const well = (t) => t.closest('.glass-well, .glass-well-thin, .glass-well-thick'); // tabs that stay while text scrolls under them
       const mine = (t) => Boolean(t) && !(well(t) && !well(t).contains(el)) && !(t.closest('.glass') && !t.closest('.glass').contains(el)) && (t === el || el.contains(t) || t.contains(el) || t.parentElement?.contains(el));
-      const probe = [[0.5, 0.5], [0.04, 0.15], [0.96, 0.15], [0.04, 0.85], [0.96, 0.85]].map(([fx, fy]) => document.elementFromPoint(x + w * fx, y + h * fy));
+      const probe = [[0.5, 0.5], [0.04, 0.03], [0.96, 0.03], [0.04, 0.97], [0.96, 0.97]].map(([fx, fy]) => document.elementFromPoint(x + w * fx, y + h * fy));
       if (!mine(probe[0]) || probe.some((t) => !mine(t) && !t?.closest('.tv__labels'))) continue;
       const c = parse(svgText ? cs.fill : cs.color);
       c[3] *= opacity;

@@ -1,9 +1,12 @@
 // Plan view: write an ascent plan night by night, run the simulator over it, look at what follows
 // as ranges, play the planned summit day on the terrain and put two variants side by side.
 // It rehearses a plan. It gives no verdict, ranks nothing, and every qualifier the simulator
-// attaches to a figure is shown beside that figure.
+// attaches to a figure is shown beside that figure: warnings and labels in view, the working out
+// behind "How this is worked out". The mountain with the planned line stands behind the panels.
 
-import { el, svg, fill, label, chip, sampleChip, limitsDetails, waypointStatusList, bandChart, fmtNum } from '../ui.js';
+import { el, svg, fill, chip, sampleChip, limitsDetails, waypointStatusList, bandChart, fmtNum } from '../ui.js';
+import { fold, segments, layout } from '../glass.js';
+import { floating, option, stripFor } from '../float.js';
 import * as L from './plan-logic.js';
 
 // Loaded once and awaited so the first paint is styled; a missing stylesheet must not block the view.
@@ -49,70 +52,151 @@ function mount(host, ctx) {
     compare: { a: 0, b: 1, table: null, names: null, stale: false, error: null },
     playback: { model: null, active: false, timer: 0, savedNow: null, ui: null },
     terrainView: null,
+    openNight: null,      // the night whose entries are open; one at a time
+    part: 'plan',         // in a sheet: 'plan', 'results' or 'compare'
+    comparing: false,     // on a desk: the comparison stands in place of the other panels
+    resultTab: 'altitude',
   };
   const cur = () => S.variants[S.active];
 
   // ---------- skeleton ----------
-  const variantRow = el('div', { class: 'pl-variants', role: 'group', 'aria-label': 'Plan variants' });
+  const button = (text, attrs = {}) => el('button', { type: 'button', ...attrs, class: ['glass-button', attrs.class] }, text);
+  const well = (cls, ...children) => el('div', { class: ['glass-well-thick fl-well', cls] }, children);
+  const pane = (pid, heading) => el('section', { class: 'glass-well-thick pl-pane scroll', 'data-pane': pid, 'aria-label': heading });
+
+  const variantRow = el('div', { class: 'seg seg--line pl-variants', role: 'group', 'aria-label': 'Plan variants' });
   const nameInput = el('input', { id: `${id}-name`, type: 'text', maxlength: 60, autocomplete: 'off' });
-  const dupBtn = el('button', { type: 'button', class: 'btn' }, 'Duplicate');
-  const newBtn = el('button', { type: 'button', class: 'btn' }, 'New from template');
-  const removeBtn = el('button', { type: 'button', class: 'btn' }, 'Remove');
-  const saveBtn = el('button', { type: 'button', class: 'btn' }, 'Save to file');
-  const loadBtn = el('button', { type: 'button', class: 'btn' }, 'Load from file');
+  const dupBtn = button('Duplicate');
+  const newBtn = button('New from template');
+  const removeBtn = button('Remove');
+  const saveBtn = button('Save to file');
+  const loadBtn = button('Load from file');
+  const compareBtn = button('Compare', { 'aria-label': 'Compare two variants', onClick: () => openCompare(true) });
   const fileInput = el('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Plan file to load', id: `${id}-file` });
-  const simBtn = el('button', { type: 'button', class: 'btn btn--primary' }, 'Simulate this plan');
-  const checkLine = el('span', { class: 'pl-bar__check' });
-  const statusEl = el('p', { class: 'pl-status', role: 'status' });
-  const variantHint = el('span', { class: 'pl-hint' });
+  const simBtn = el('button', { type: 'button', class: 'glass-button-primary pl-simulate' }, 'Simulate this plan');
+  const checkLine = el('span', { class: 'fine pl-bar__check' });
+  const statusEl = el('p', { class: 'fine pl-status', role: 'status' });
+  const variantHint = el('p', { class: 'pl-hint' });
 
-  const itinPanel = el('section', { class: 'panel pl-panel pl-itin', 'aria-labelledby': `${id}-itin-h` });
-  const pushPanel = el('section', { class: 'panel pl-panel', 'aria-labelledby': `${id}-push-h` });
-  const teamPanel = el('section', { class: 'panel pl-panel', 'aria-labelledby': `${id}-team-h` });
-  const windPanel = el('section', { class: 'panel pl-panel', 'aria-labelledby': `${id}-wind-h` });
-  const optPanel = el('section', { class: 'panel pl-panel', 'aria-labelledby': `${id}-opt-h` });
-  const checkPanel = el('section', { class: 'panel pl-panel pl-checks', 'aria-labelledby': `${id}-check-h`, 'aria-live': 'polite' });
-  const resultsEl = el('div', { class: 'pl-results', id: `${id}-results` });
-  const compareEl = el('section', { class: 'pl-section pl-compare', 'aria-labelledby': `${id}-cmp-h` });
-  const terrainHost = el('div', { class: 'pl-terrain' });
+  const headWell = well('plan__bar',
+    el('h1', { class: 'ptitle', id: `${id}-title` }, `Plan \u00b7 ${peak.name}`),
+    el('p', { class: 'fine plan__intro' }, core.simulate.FLAGS.NOT_A_VERDICT),
+    el('div', { class: 'pl-run' }, simBtn, checkLine),
+    statusEl);
+  const variantFold = fold('Variant',
+    el('div', { class: 'field' }, el('label', { for: `${id}-name` }, 'Name of this variant'), nameInput),
+    el('div', { class: 'pl-acts' }, dupBtn, newBtn, removeBtn),
+    variantHint,
+    el('p', { class: 'pl-storage' }, L.STORAGE_NOTE));
+  variantFold.button.setAttribute('aria-label', 'Name, copy, add or remove a variant');
+  const variantWell = well('pl-variantwell',
+    el('div', { class: 'pl-variantrow' }, variantRow, compareBtn),
+    // Files: the place in the editor's header for saving plans to a file and loading them.
+    el('div', { class: 'pl-variantrow' }, variantFold.button, el('div', { class: 'pl-files', 'data-slot': 'plan-files' }, saveBtn, loadBtn, fileInput)),
+    variantFold.region);
 
-  const root = el('section', { class: ['plan', embedded && 'plan--embedded'], 'aria-labelledby': `${id}-title` },
-    el('header', { class: 'plan__head' },
-      el('div', { class: 'label' }, 'Plan'),
-      el('h1', { id: `${id}-title` }, `${peak.name} \u00b7 ${route.name}`),
-      el('p', { class: 'plan__intro' }, core.simulate.FLAGS.NOT_A_VERDICT, ' Figures are ranges; anything assumed is marked where it is shown.')),
-    el('div', { class: 'panel plan__bar' },
-      el('div', { class: 'pl-bar__row' },
-        el('div', { class: 'pl-bar__group' }, label('Variants'), variantRow, variantHint),
-        el('div', { class: 'field pl-bar__name' }, el('label', { for: `${id}-name` }, 'Name of this variant'), nameInput),
-        el('div', { class: 'pl-bar__group pl-bar__acts' }, dupBtn, newBtn, removeBtn, saveBtn, loadBtn, fileInput),
-        el('div', { class: 'pl-bar__group pl-bar__run' }, simBtn, checkLine)),
-      el('p', { class: 'pl-storage' }, L.STORAGE_NOTE),
-      statusEl),
-    el('div', { class: 'plan__editor' },
-      itinPanel,
-      el('div', { class: 'plan__forms' }, pushPanel, teamPanel, windPanel, optPanel, checkPanel)),
-    resultsEl,
-    compareEl);
+  const itinPanel = pane('nights', 'Itinerary, night by night');
+  const pushPanel = pane('push', 'Summit push');
+  const teamPanel = pane('team', 'Team');
+  const windPanel = pane('wind', 'Wind limit and forecast');
+  const optPanel = pane('options', 'Optional assumptions');
+  const checkPanel = el('section', { class: 'glass-well-thick fl-well pl-checks scroll', 'aria-label': 'Check of the entries', 'aria-live': 'polite', hidden: true });
+  const editSeg = segments([
+    { id: 'nights', label: 'Nights', pane: itinPanel }, { id: 'push', label: 'Push', pane: pushPanel }, { id: 'team', label: 'Team', pane: teamPanel },
+    { id: 'wind', label: 'Wind', pane: windPanel }, { id: 'options', label: 'Assumptions', pane: optPanel },
+  ], { label: 'Parts of the plan' });
+  const thick = (bar, cls) => { bar.classList.replace('glass-well-thin', 'glass-well-thick'); bar.classList.add(cls); };
+  thick(editSeg.bar, 'pl-editbar');
+  editSeg.show('nights');
+  const editEl = el('div', { class: 'fl-pane pl-edit' }, checkPanel, editSeg.bar, itinPanel, pushPanel, teamPanel, windPanel, optPanel);
+  const resultsEl = el('div', { class: 'fl-pane pl-results', id: `${id}-results` });
+  const dockEl = well('pl-playback');
+  const compareEl = el('div', { class: 'fl-pane pl-compare' });
+  const terrainHost = el('div', { class: 'pl-terrain immersive__map' });
+
+  const root = el('section', { class: ['plan fl immersive', embedded && 'plan--embedded'], 'aria-labelledby': `${id}-title` }, terrainHost);
   host.append(root);
   cleanup = () => {
     for (const d of disposers.reverse()) { try { d(); } catch (err) { console.warn('Plan view: cleanup step failed', err); } }
     root.remove();
   };
 
+  // The mountain with the planned line. A leg with no mapped line is a straight link, labelled so.
+  try {
+    S.terrainView = ctx.createTerrainView(terrainHost, { terrain: store.get().terrain, route, peak, straightLinks: true });
+    S.terrainView.setLayers?.({ route: true, camps: true, tracks: true, hazards: false, wind: false });
+    disposers.push(() => { S.terrainView?.dispose(); S.terrainView = null; });
+  } catch (err) {
+    console.warn('Plan view: the terrain view could not start.', err);
+    terrainHost.append(el('p', { class: 'pl-noterrain glass-plate', role: 'status' }, `The terrain view could not start (${err?.message ?? err}). Planned positions are listed in words.`));
+  }
+  const strip = stripFor(S.terrainView, terrainHost, store.get().terrain, 'Terrain is drawn by the 3D host. Planned positions are not sent to it.');
+
+  // The three parts stand side by side on a desk and are tabs in a sheet.
+  const none = { set hidden(v) { /* placed by arrange() */ } };
+  const partSeg = segments([{ id: 'plan', label: 'Plan', pane: none }, { id: 'results', label: 'Results', pane: none }, { id: 'compare', label: 'Compare', pane: none }],
+    { label: 'Plan, results and comparison', onChange: (p) => { S.part = p; arrange(); } });
+  thick(partSeg.bar, 'pl-parts');
+  const left = el('aside', { class: 'fl-shell pl-left', 'aria-label': 'Plan entries' });
+  const right = el('aside', { class: 'fl-shell pl-right', 'aria-label': 'Results' });
+  const dock = el('section', { class: 'fl-shell pl-dock', 'aria-label': 'Playback of the planned summit day' });
+  const full = el('section', { class: 'fl-shell pl-full', 'aria-label': 'Compare two variants' });
+  let float = null, linkNote = null;
+  function arrange() {
+    const desk = layout() === 'desk';
+    const playable = Boolean(S.playback.ui);
+    root.dataset.part = desk ? (S.comparing ? 'compare' : 'desk') : S.part;
+    partSeg.bar.hidden = desk;
+    variantWell.hidden = editEl.hidden = !desk && S.part !== 'plan';
+    resultsEl.hidden = !desk && S.part !== 'results';
+    dockEl.hidden = !playable || (!desk && S.part !== 'results');
+    compareEl.hidden = !desk && S.part !== 'compare';
+    left.hidden = right.hidden = desk && S.comparing;
+    dock.hidden = desk && (S.comparing || !playable);
+    full.hidden = desk && !S.comparing;
+    placeDock();
+    float?.frame();
+  }
+  // In a sheet the playback bar is the head of the low sheet, under the map; raised, it heads the
+  // Playback results, so that the other results have the room.
+  function placeDock() {
+    if (layout() === 'desk' || !float) return;
+    const low = layout() === 'phone' && float.sheet.height === 'low';
+    const home = low ? float.sheet.head : resultsEl.querySelector('.pl-playnotes');
+    if (home && dockEl.parentElement !== home) { if (low) home.append(dockEl); else home.firstElementChild.after(dockEl); }
+  }
+  function showPart(p) {
+    if (layout() === 'desk') return;
+    partSeg.show(p);
+    if (layout() === 'phone' && float.sheet.height === 'low') float.sheet.set('half');
+    float.sheet.body.scrollTop = 0;
+  }
+  function openCompare(on) {
+    if (layout() !== 'desk') { showPart(on ? 'compare' : 'plan'); return; }
+    S.comparing = on;
+    arrange();
+    if (on) compareEl.querySelector('h2')?.focus({ preventScroll: true }); else compareBtn.focus({ preventScroll: true });
+  }
+  compareEl.addEventListener('keydown', (e) => { if (e.key === 'Escape' && layout() === 'desk') { e.stopPropagation(); openCompare(false); } });
+
   const say = (msg) => { statusEl.textContent = msg; };
-  const focusKey = (key) => { if (key) root.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: false }); };
+  const focusKey = (key) => {
+    if (!key) return;
+    const night = /^night-(\d+)-/.exec(key);
+    if (night) openNight(Number(night[1]));
+    root.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: false });
+  };
   let fieldSeq = 0;
   // A labelled control. path is the simulator's name for the entry, used to mark it when the check names it.
   function field(text, control, { path = null, help = null, cls = null } = {}) {
     const fid = `${id}-f${++fieldSeq}`;
     control.id = fid;
     if (path) control.dataset.path = path;
-    const helpEl = help ? el('span', { class: 'pl-help', id: `${fid}-h` }, help) : null;
+    const helpEl = help ? el('span', { class: 'fine pl-help', id: `${fid}-h` }, help) : null;
     if (helpEl) control.setAttribute('aria-describedby', `${fid}-h`);
     return el('div', { class: ['field', cls] }, el('label', { for: fid }, text), control, helpEl);
   }
-  const toggle = (text, pressed, onClick, attrs = {}) => el('button', { type: 'button', class: 'btn', 'aria-pressed': String(pressed), onClick, ...attrs }, text);
+  const toggle = (text, pressed, onClick, attrs = {}) => option(text, null, { ...attrs, 'aria-pressed': String(pressed), onClick });
 
   function persist() {
     if (!storage) return;
@@ -141,7 +225,7 @@ function mount(host, ctx) {
   // ---------- variants bar ----------
   function renderBar() {
     fill(variantRow, S.variants.map((v, i) => el('button', {
-      type: 'button', class: 'btn pl-variant', 'aria-pressed': String(i === S.active), 'data-key': `variant-${i}`,
+      type: 'button', class: 'glass-tab pl-variant', title: v.name, 'aria-pressed': String(i === S.active), 'data-key': `variant-${i}`,
       onClick: () => { if (i !== S.active) { S.active = i; persist(); renderAll(); focusKey(`variant-${i}`); } },
     }, v.name)));
     if (document.activeElement !== nameInput) nameInput.value = cur().name;
@@ -159,6 +243,7 @@ function mount(host, ctx) {
     if (!cur().name.trim()) cur().name = `Plan ${S.active + 1}`;
     persist();
     renderBar();
+    renderResultsTitle();
     renderCompare();
   });
   function addVariant(v, message) {
@@ -221,9 +306,9 @@ function mount(host, ctx) {
   // ---------- itinerary ----------
   const dateInput = el('input', { type: 'date', min: '2000-01-01', max: '2198-12-31' });
   const offsetInput = el('input', { type: 'text', inputmode: 'text', autocomplete: 'off', maxlength: 10, class: 'pl-offset', 'data-key': 'offset' });
-  const zoneNote = el('p', { class: 'pl-help', 'data-zone-note': '' });
-  const conventionBtn = el('button', { type: 'button', class: 'btn', hidden: true, 'data-key': 'offset-convention' });
-  const firstNightBtn = el('button', { type: 'button', class: 'btn', hidden: true, 'data-key': 'first-night',
+  const zoneNote = el('p', { class: 'fine pl-help', 'data-zone-note': '' });
+  const conventionBtn = el('button', { type: 'button', class: 'glass-button', hidden: true, 'data-key': 'offset-convention' });
+  const firstNightBtn = el('button', { type: 'button', class: 'glass-button', hidden: true, 'data-key': 'first-night',
     onClick: () => edit((p) => L.addNight(p, route, -1), { redraw: renderItinerary, focus: 'night-0-sleep' }) }, 'Add a first night');
   offsetInput.addEventListener('change', () => {
     const raw = offsetInput.value.trim();
@@ -236,7 +321,17 @@ function mount(host, ctx) {
     if (c) edit((p) => L.setOffset(p, c.minutes), { focus: 'offset' });
   });
   const templateBox = el('div', { class: 'pl-template' });
-  const itinBody = el('tbody', { role: 'rowgroup' });
+  const itinBody = el('ol', { class: 'pl-it', 'aria-label': 'Nights' });
+  const startFold = fold('Start',
+    el('div', { class: 'pl-grid' },
+      field('Start date (local date of night 1)', dateInput, { path: 'startDate', cls: 'pl-date' }),
+      field('UTC offset of local times', offsetInput, { path: 'utcOffsetMinutes', cls: 'pl-date' })),
+    el('p', {}, 'The offset has a form like +05:45. Empty uses the route data\u2019s offset where it states one.'));
+  const templateFold = fold('Placeholders');
+  startFold.button.addEventListener('click', () => syncZone());
+  let plainZone = true;
+  // A missing or assumed offset is said in view; one that is stated is said on the line above.
+  const syncZone = () => { zoneNote.hidden = plainZone && startFold.region.hidden; };
   dateInput.addEventListener('change', () => edit((p) => ({ ...p, startDate: dateInput.value })));
 
   function nightRow(e, i, n) {
@@ -254,55 +349,60 @@ function mount(host, ctx) {
     const note = el('input', { type: 'text', value: e.note ?? '', maxlength: 160, 'aria-label': `Night ${i + 1} note`, 'data-key': `night-${i}-note` });
     note.addEventListener('change', () => edit((p) => L.setNight(p, route, i, { note: note.value })));
     const act = (key, text, name, disabled, fn, focus) => el('button', {
-      type: 'button', class: 'btn pl-it__btn', 'aria-label': name, title: name, disabled, 'data-key': `night-${i}-${key}`,
+      type: 'button', class: 'glass-button pl-it__btn', 'aria-label': name, title: name, disabled, 'data-key': `night-${i}-${key}`,
       onClick: () => edit(fn, { redraw: renderItinerary, focus }),
     }, text);
-    return el('tr', { role: 'row', 'data-night': i },
-      el('th', { scope: 'row', role: 'rowheader', class: 'pl-it__night' },
-        el('span', { class: 'pl-it__num' }, `Night ${i + 1}`),
-        el('span', { class: 'pl-it__date', 'data-date': i }),
-        el('span', { class: 'chip chip--sample pl-it__summit', 'data-summit': i, hidden: true }, 'Summit day')),
-      el('td', { role: 'cell', 'data-label': 'Sleeping point' }, sleep),
-      el('td', { role: 'cell', 'data-label': 'High point of the day' }, high),
-      el('td', { role: 'cell', 'data-label': 'Note' }, note),
-      el('td', { role: 'cell', 'data-label': 'Change', class: 'pl-it__acts' },
+    const open = S.openNight === i;
+    const region = el('div', { class: 'pl-night__body', id: `${id}-night-${i}`, hidden: !open },
+      el('div', { class: 'pl-night__fields' },
+        el('div', { class: 'field pl-night__field' }, el('span', { class: 'fine', 'aria-hidden': 'true' }, 'Sleeping point'), sleep),
+        el('div', { class: 'field pl-night__field' }, el('span', { class: 'fine', 'aria-hidden': 'true' }, 'High point of the day'), high),
+        el('div', { class: 'field pl-night__field' }, el('span', { class: 'fine', 'aria-hidden': 'true' }, 'Note'), note)),
+      el('div', { class: 'pl-night__acts' },
         act('up', '\u2191', `Move night ${i + 1} earlier`, i === 0, (p) => L.moveNight(p, route, i, -1), `night-${i - 1}-up`),
         act('down', '\u2193', `Move night ${i + 1} later`, i === n - 1, (p) => L.moveNight(p, route, i, 1), `night-${i + 1}-down`),
         act('add', '+', `Add a night after night ${i + 1}`, n >= 366, (p) => L.addNight(p, route, i), `night-${i + 1}-sleep`),
         act('remove', '\u00d7', `Remove night ${i + 1}`, n <= 1, (p) => L.removeNight(p, route, i), `night-${Math.min(i, n - 2)}-remove`)));
+    return el('li', { class: ['pl-night', open && 'is-open'], 'data-night': i },
+      el('button', { type: 'button', class: 'pl-night__line', 'aria-expanded': String(open), 'aria-controls': region.id, 'data-key': `night-${i}-line`, onClick: () => openNight(S.openNight === i ? null : i) },
+        el('span', { class: 'pl-night__num' }, el('span', { class: 'pl-sr' }, 'Night '), `${i + 1}`),
+        el('span', { class: 'pl-night__date', 'data-date': i }),
+        el('span', { class: 'pl-night__place', 'data-place': i }),
+        el('span', { class: 'pl-night__flag pl-night__flag--bad', 'data-bad': i, hidden: true }, 'needs attention'),
+        el('span', { class: 'pl-night__flag', 'data-summit': i, hidden: true }, 'Summit day')),
+      region);
+  }
+
+  /** Opens the entries of one night, or none; the others close. */
+  function openNight(i) {
+    S.openNight = i;
+    for (const li of itinBody.children) {
+      const on = Number(li.dataset.night) === i;
+      li.classList.toggle('is-open', on);
+      li.firstElementChild.setAttribute('aria-expanded', String(on));
+      li.lastElementChild.hidden = !on;
+    }
   }
 
   function renderItinerary() {
     const plan = cur().plan;
+    if (S.openNight !== null && S.openNight >= plan.itinerary.length) S.openNight = null;
     fill(itinBody, plan.itinerary.map((e, i) => nightRow(e, i, plan.itinerary.length)));
   }
 
-  fill(itinPanel,
-    el('div', { class: 'pl-panel__head' },
-      el('h2', { id: `${id}-itin-h` }, 'Itinerary, night by night'),
-      field('Start date (local date of night 1)', dateInput, { path: 'startDate', cls: 'pl-date' }),
-      field('UTC offset of the plan\u2019s local times', offsetInput, { path: 'utcOffsetMinutes', cls: 'pl-date', help: 'For example +05:45. Empty uses the route data\u2019s offset where it states one.' })),
-    zoneNote,
-    conventionBtn,
-    templateBox,
-    el('div', { class: 'pl-tablewrap' },
-      el('table', { class: 't pl-it', role: 'table' },
-        el('caption', { class: 'pl-it__caption' }, 'One row per night. Each day runs local midnight to midnight and ends at the sleeping point. Set a high point where the day goes above it, and the summit as the high point of the summit day.'),
-        el('thead', { role: 'rowgroup' }, el('tr', { role: 'row' },
-          ['Night', 'Sleeping point', 'High point of the day', 'Note', 'Change'].map((h) => el('th', { scope: 'col', role: 'columnheader' }, h)))),
-        itinBody)),
-    firstNightBtn);
+  const nightsHow = fold('How the nights are read', el('p', {}, 'One line per night; press one to change it. Each day runs local midnight to midnight and ends at the sleeping point. Set a high point where the day goes above it, and the summit as the high point of the summit day.'));
+  fill(itinPanel, templateBox, startFold.button, startFold.region, zoneNote, conventionBtn, itinBody, firstNightBtn, nightsHow.button, nightsHow.region);
 
   // ---------- summit push ----------
   const daySelect = el('select', {});
   const startInput = el('input', { type: 'time' });
   const turnInput = el('input', { type: 'time' });
-  const pushDerived = el('p', { class: 'pl-derived' });
+  const pushDerived = el('p', { class: 'fine pl-derived' });
   const eveningBtn = toggle('Start the evening before', false, () => {
     const c = L.summitDayOf(cur().plan, route);
     if (c) edit((p) => L.setPush(p, route, { eveningStart: !c.eveningStart }));
   });
-  const clearTurnBtn = el('button', { type: 'button', class: 'btn', onClick: () => { turnInput.value = ''; edit((p) => L.setPush(p, route, { turnaroundTimeLocal: null })); } }, 'No turnaround time');
+  const clearTurnBtn = el('button', { type: 'button', class: 'glass-button', onClick: () => { turnInput.value = ''; edit((p) => L.setPush(p, route, { turnaroundTimeLocal: null })); } }, 'No turnaround time');
   daySelect.addEventListener('change', () => {
     const v = daySelect.value;
     if (v === 'x') return;
@@ -310,18 +410,18 @@ function mount(host, ctx) {
   });
   startInput.addEventListener('change', () => edit((p) => L.setPush(p, route, { startTimeLocal: startInput.value })));
   turnInput.addEventListener('change', () => edit((p) => L.setPush(p, route, { turnaroundTimeLocal: turnInput.value || null })));
-  fill(pushPanel,
-    el('h2', { id: `${id}-push-h` }, 'Summit push'),
-    el('div', { class: 'pl-grid' },
-      field('Summit day', daySelect, { path: 'summitPush.dayIndex', help: 'Days whose high point is the summit.' }),
-      el('div', { class: 'pl-btnfield' }, eveningBtn),
-      field('Push start (local time)', startInput, { path: 'summitPush.startTimeLocal' }),
-      field('Turnaround (local time)', turnInput, { path: 'summitPush.turnaroundTimeLocal', help: 'Your own figure. Empty means none is set.' }),
-      el('div', { class: 'pl-btnfield' }, clearTurnBtn)),
-    pushDerived,
-    el('p', { class: 'pl-help' }, 'Route notes, as text only (not applied to the plan): typical start: ', route.summitDay.typicalStart ?? L.NO_SOURCED,
+  const routeNotes = fold('What the route notes say',
+    el('p', { class: 'fine pl-help' }, 'As text only, not applied to the plan. Typical start: ', route.summitDay.typicalStart ?? L.NO_SOURCED,
       '; turnaround: ', route.summitDay.turnaround ?? L.NO_SOURCED, '.',
       (route.summitDay.typicalStart || route.summitDay.turnaround) && el('span', { class: 'pl-routeclock' }, ' Clock times in these notes are on whatever clock the source used, which the note may not name and which may not be this plan\u2019s clock. Check before copying one into the plan.')));
+  fill(pushPanel,
+    el('div', { class: 'pl-grid' },
+      field('Summit day', daySelect, { path: 'summitPush.dayIndex', cls: 'pl-wide', help: 'Days whose high point is the summit.' }),
+      field('Push start (local time)', startInput, { path: 'summitPush.startTimeLocal' }),
+      field('Turnaround (local time)', turnInput, { path: 'summitPush.turnaroundTimeLocal', help: 'Your own figure. Empty means none is set.' })),
+    el('div', { class: 'pl-acts' }, eveningBtn, clearTurnBtn),
+    pushDerived,
+    routeNotes.button, routeNotes.region);
 
   function syncPush() {
     const plan = cur().plan;
@@ -382,16 +482,16 @@ function mount(host, ctx) {
           ox.bottles.map((b, j) => el('div', { class: 'pl-bottle' },
             numField(`Bottle ${j + 1} (litres of gas)`, b.litres, `team[${i}].oxygen.bottles[${j}].litres`, (p, v) => L.setBottle(p, i, j, v)),
             el('button', {
-              type: 'button', class: 'btn pl-it__btn', 'aria-label': `Remove bottle ${j + 1} of ${m.label || `member ${i + 1}`}`, title: 'Remove this bottle',
+              type: 'button', class: 'glass-button pl-it__btn', 'aria-label': `Remove bottle ${j + 1} of ${m.label || `member ${i + 1}`}`, title: 'Remove this bottle',
               disabled: ox.bottles.length <= 1, 'data-key': `member-${i}-bottle-${j}-remove`,
               onClick: () => edit((p) => L.removeBottle(p, i, j), { redraw: renderTeam, focus: `member-${i}-addbottle` }),
             }, '\u00d7')))),
-        el('button', { type: 'button', class: 'btn', 'data-key': `member-${i}-addbottle`, onClick: () => edit((p) => L.addBottle(p, i), { redraw: renderTeam, focus: `member-${i}-addbottle` }) }, 'Add a bottle'),
+        el('button', { type: 'button', class: 'glass-button', 'data-key': `member-${i}-addbottle`, onClick: () => edit((p) => L.addBottle(p, i), { redraw: renderTeam, focus: `member-${i}-addbottle` }) }, 'Add a bottle'),
         el('div', { class: 'pl-grid' },
           numField('Flow while climbing (L/min)', ox.flowLpmClimb, `team[${i}].oxygen.flowLpmClimb`, (p, v) => L.setOxygen(p, i, { flowLpmClimb: v }, route)),
           numField('Flow while sleeping (L/min)', ox.flowLpmSleep, `team[${i}].oxygen.flowLpmSleep`, (p, v) => L.setOxygen(p, i, { flowLpmSleep: v }, route)),
           field('Oxygen used from', startSel, { path: `team[${i}].oxygen.startAtWaypointId`, help: 'Counted at and above this waypoint, on every rotation.' })),
-        el('p', { class: 'pl-help' }, 'The first values are form placeholders, not suggestions: one 1,200 L reference cylinder (an unverified figure) and flows of 0 L/min. Enter your own bottles and flows.'));
+        el('p', { class: 'fine pl-help' }, 'The first values are form placeholders, not suggestions: one 1,200 L reference cylinder (an unverified figure) and flows of 0 L/min. Enter your own bottles and flows.'));
     }
     return el('fieldset', { class: 'pl-member' },
       legend,
@@ -402,17 +502,16 @@ function mount(host, ctx) {
       el('div', { class: 'pl-member__acts' },
         toggle('Uses supplemental oxygen', Boolean(ox), () => edit((p) => L.setOxygen(p, i, ox ? null : {}, route), { redraw: renderTeam, focus: `member-${i}-oxygen` }), { 'data-key': `member-${i}-oxygen` }),
         el('button', {
-          type: 'button', class: 'btn', disabled: n <= 1, 'data-key': `member-${i}-remove`,
+          type: 'button', class: 'glass-button', disabled: n <= 1, 'data-key': `member-${i}-remove`,
           onClick: () => edit((p) => L.removeMember(p, i), { redraw: renderTeam, focus: 'member-add' }),
         }, 'Remove this member')),
       oxygenPart);
   }
   const teamBody = el('div', { class: 'pl-team' });
   fill(teamPanel,
-    el('h2', { id: `${id}-team-h` }, 'Team'),
-    el('p', { class: 'pl-help' }, 'Describe members by role. ', core.simulate.FLAGS.POPULATION_LEVEL),
+    el('p', { class: 'fine pl-help' }, 'Describe members by role. ', core.simulate.FLAGS.POPULATION_LEVEL),
     teamBody,
-    el('button', { type: 'button', class: 'btn', 'data-key': 'member-add', onClick: () => edit((p) => L.addMember(p), { redraw: renderTeam, focus: `member-${cur().plan.team.length}-name` }) }, 'Add a member'));
+    el('button', { type: 'button', class: 'glass-button', 'data-key': 'member-add', onClick: () => edit((p) => L.addMember(p), { redraw: renderTeam, focus: `member-${cur().plan.team.length}-name` }) }, 'Add a member'));
   function renderTeam() {
     const team = cur().plan.team;
     fill(teamBody, team.map((m, i) => memberBlock(m, i, team.length)));
@@ -420,9 +519,9 @@ function mount(host, ctx) {
 
   // ---------- wind limit and forecast ----------
   const windInput = el('input', { type: 'number', min: 0, step: 1, inputmode: 'decimal' });
-  const windNote = el('p', { class: 'pl-help' });
-  const forecastNote = el('p', { class: 'pl-derived' });
-  const alignBtn = el('button', { type: 'button', class: 'btn' });
+  const windNote = el('p', { class: 'fine pl-help' });
+  const forecastNote = el('p', { class: 'fine pl-derived' });
+  const alignBtn = el('button', { type: 'button', class: 'glass-button' });
   let alignTo = null;
   windInput.addEventListener('change', () => {
     const v = numOrNull(windInput.value);
@@ -431,7 +530,6 @@ function mount(host, ctx) {
   });
   alignBtn.addEventListener('click', () => { if (alignTo) edit((p) => ({ ...p, startDate: alignTo })); });
   fill(windPanel,
-    el('h2', { id: `${id}-wind-h` }, 'Wind limit and forecast'),
     field('Your wind limit (km/h)', windInput, { path: 'thresholdKmh', help: 'Your own figure, shared with the Live and Weather views. No authoritative limit exists.' }),
     windNote, forecastNote, alignBtn);
   function syncWind() {
@@ -462,8 +560,7 @@ function mount(host, ctx) {
   // ---------- optional assumptions ----------
   const optBody = el('div', { class: 'pl-opt' });
   fill(optPanel,
-    el('h2', { id: `${id}-opt-h` }, 'Optional assumptions'),
-    el('p', { class: 'pl-help' }, 'Both are off unless you turn them on. They are your own assumptions, not sourced figures, and results that use them say so.'),
+    el('p', { class: 'fine pl-help' }, 'Both are off unless you turn them on. They are your own assumptions, not sourced figures, and results that use them say so.'),
     optBody);
   function renderOptions() {
     const o = cur().plan.options ?? {};
@@ -494,7 +591,7 @@ function mount(host, ctx) {
         num('Up, fastest (m per hour)', pair(rate, 'up').max, 'options.assumedVerticalRateMPerHour.up', setRate('up', 'max')),
         num('Down, slowest (m per hour)', pair(rate, 'down').min, 'options.assumedVerticalRateMPerHour.down', setRate('down', 'min')),
         num('Down, fastest (m per hour)', pair(rate, 'down').max, 'options.assumedVerticalRateMPerHour.down', setRate('down', 'max'))),
-      rate && el('p', { class: 'pl-help' }, core.simulate.FLAGS.ASSUMED_VERTICAL_RATE),
+      rate && el('p', { class: 'fine pl-help' }, core.simulate.FLAGS.ASSUMED_VERTICAL_RATE),
       toggle('Scale leg durations by your own factors', Boolean(pace),
         () => edit((p) => L.setOption(p, 'paceScaling', pace ? null : {}), { redraw: renderOptions, focus: 'opt-pace' }),
         { 'data-key': 'opt-pace' }),
@@ -503,7 +600,19 @@ function mount(host, ctx) {
         num('Ascent factor, high', pair(pace, 'ascentFactor').max, 'options.paceScaling.ascentFactor', setPace('ascentFactor', 'max')),
         num('Descent factor, low', pair(pace, 'descentFactor').min, 'options.paceScaling.descentFactor', setPace('descentFactor', 'min')),
         num('Descent factor, high', pair(pace, 'descentFactor').max, 'options.paceScaling.descentFactor', setPace('descentFactor', 'max'))),
-      pace && el('p', { class: 'pl-help' }, core.simulate.FLAGS.PACE_SCALING));
+      pace && el('p', { class: 'fine pl-help' }, core.simulate.FLAGS.PACE_SCALING));
+  }
+
+  /** Opens the part of the form a problem is about and puts focus on the entry. */
+  function goProblem(path) {
+    const all = [...root.querySelectorAll('[data-path]')];
+    const at = all.find((n) => n.dataset.path === path) ?? all.find((n) => n.dataset.path.startsWith(path) || path.startsWith(n.dataset.path));
+    const night = /^itinerary\[(\d+)\]/.exec(path);
+    const part = at?.closest('[data-pane]')?.dataset.pane ?? (/^team/.test(path) ? 'team' : /^options/.test(path) ? 'options' : /^summitPush/.test(path) ? 'push' : 'nights');
+    editSeg.show(part);
+    if (night) openNight(Number(night[1]));
+    if (at && startFold.region.contains(at)) { startFold.region.hidden = false; startFold.button.setAttribute('aria-expanded', 'true'); syncZone(); }
+    at?.focus();
   }
 
   // ---------- derived parts of the form ----------
@@ -516,6 +625,9 @@ function mount(host, ctx) {
     offsetInput.placeholder = zone.routeStated !== null ? L.fmtOffset(zone.routeStated).replace('UTC', '') : 'none stated';
     zoneNote.textContent = zone.text;
     zoneNote.dataset.source = zone.source;
+    plainZone = zone.routeStated !== null && zone.minutes === zone.routeStated;
+    startFold.button.querySelector('span').textContent = `Starts ${L.dayDate(plan.startDate, 0) ? L.fmtDateText(plan.startDate) : 'on no date yet'} \u00b7 ${zone.source === 'none' ? 'no UTC offset' : L.fmtOffset(zone.minutes)}`;
+    syncZone();
     conventionBtn.hidden = !(zone.source === 'none' && zone.convention);
     if (zone.convention) conventionBtn.textContent = `Use ${L.fmtOffset(zone.convention.minutes)}, the top bar\u2019s clock convention for this peak (${zone.convention.label}; not a sourced figure)`;
     firstNightBtn.hidden = plan.itinerary.length > 0;
@@ -526,17 +638,21 @@ function mount(host, ctx) {
       if (d) d.textContent = date ? L.fmtDateText(date, { year: false }) : 'no date';
       const c = itinBody.querySelector(`[data-summit="${i}"]`);
       if (c) c.hidden = e.highWaypointId !== top;
+      const p = itinBody.querySelector(`[data-place="${i}"]`);
+      if (p) fill(p, wpName(e.sleepWaypointId), e.highWaypointId && e.highWaypointId !== top && e.highWaypointId !== e.sleepWaypointId && el('span', { class: 'pl-night__high' }, `, up to ${wpName(e.highWaypointId)}`), e.note && !/^template:/i.test(e.note) && el('span', { class: 'pl-night__high' }, ` \u00b7 ${e.note}`));
     });
     const open = L.openPlaceholders(plan);
     const t = plan.template;
     templateBox.hidden = !t;
     if (t) {
+      const words = t.isTemplate ? (t.label ?? 'Template itinerary. A starting point to edit, not a recommendation.').replace(/^Template itinerary\.\s*/, '') : 'The itinerary has been edited since the template was made.';
+      templateFold.button.querySelector('span').textContent = `${open.length} entr${open.length === 1 ? 'y is a placeholder' : 'ies are placeholders'}`;
+      templateFold.button.hidden = !open.length;
+      if (!open.length) { templateFold.region.hidden = true; templateFold.button.setAttribute('aria-expanded', 'false'); }
+      fill(templateFold.region, el('ul', { class: 'pl-list pl-template__list' }, open.map((x) => el('li', {}, x))), t.isTemplate && t.convention ? el('p', {}, t.convention) : null);
       fill(templateBox,
-        el('div', { class: 'pl-template__head' },
-          chip(t.isTemplate ? 'Template itinerary' : 'Started from a template', { tone: 'sample' }),
-          el('span', {}, t.isTemplate ? (t.label ?? 'Template itinerary. A starting point to edit, not a recommendation.') : 'The itinerary has been edited since the template was made.')),
-        open.length ? el('ul', { class: 'pl-template__list' }, open.map((x) => el('li', {}, x))) : null,
-        t.isTemplate && t.convention ? el('p', { class: 'pl-help' }, t.convention) : null);
+        el('p', { class: 'fine pl-template__head' }, el('span', { class: 'glass-label-safety' }, t.isTemplate ? 'Template itinerary' : 'Started from a template'), ' ', words),
+        templateFold.button, templateFold.region);
     }
     syncPush();
     syncWind();
@@ -546,41 +662,43 @@ function mount(host, ctx) {
     for (const p of problems) {
       for (const n of root.querySelectorAll('[data-path]')) if (n.dataset.path === p.path) n.setAttribute('aria-invalid', 'true');
     }
+    for (const n of itinBody.querySelectorAll('[data-bad]')) n.hidden = !problems.some((p) => p.path.startsWith(`itinerary[${n.dataset.bad}]`));
+    checkPanel.hidden = !problems.length;
     fill(checkPanel,
-      el('h2', { id: `${id}-check-h` }, 'Check of the entries'),
-      problems.length
-        ? [el('p', {}, `${problems.length} entr${problems.length === 1 ? 'y stops' : 'ies stop'} the plan from being simulated:`),
-          el('ul', { class: 'pl-problems' }, problems.map((p) => el('li', {}, el('strong', {}, `${p.where}: `), sentence(p.message))))]
-        : el('p', {}, 'The entries can be simulated. This is a check of the form only; it says nothing about the plan itself.'));
+      el('h2', { class: 'fl-h', id: `${id}-check-h` }, `${problems.length} entr${problems.length === 1 ? 'y stops' : 'ies stop'} the plan from being simulated`),
+      el('ul', { class: 'pl-problems' }, problems.map((p) => el('li', {}, el('button', { type: 'button', class: 'pl-goto', onClick: () => goProblem(p.path) }, el('strong', {}, `${p.where}: `), sentence(p.message))))));
     checkLine.textContent = problems.length
-      ? `${problems.length} entr${problems.length === 1 ? 'y needs' : 'ies need'} attention, listed under \u201cCheck of the entries\u201d.`
-      : 'The entries can be simulated.';
+      ? `${problems.length} entr${problems.length === 1 ? 'y needs' : 'ies need'} attention, listed below.`
+      : 'The entries can be simulated. Form check only.';
     renderBar();
   }
 
   // ---------- results ----------
-  const narrow = window.matchMedia('(max-width: 700px)');
-
-  /** The qualifiers of a block of figures, shown next to it: statements, tiers, assumptions. */
-  function qualifiers(result, { statements = [], tiers = [], flags = [], more = [], notes = [] } = {}) {
-    const shown = L.flagTexts(result, flags);
-    const rest = L.flagTexts(result, more.filter((x) => !flags.includes(x)));
+  /**
+   * The qualifiers of a block of figures, under it. In view: statements, notes, and the flags
+   * named in seen. The tiers and the other assumptions open with "How this is worked out".
+   */
+  function qualifiers(result, { statements = [], tiers = [], seen = [], flags = [], notes = [] } = {}) {
+    const inView = L.flagTexts(result, seen);
+    const rest = L.flagTexts(result, flags.filter((x) => !seen.includes(x)));
     const tierList = L.tierRows(result, tiers);
+    const numbers = [...new Set(tierList.map((t) => t.tier))].sort();
+    const how = tierList.length || rest.length ? fold(`How this is worked out${numbers.length ? ` \u00b7 tier${numbers.length > 1 ? 's' : ''} ${numbers.join(', ')}` : ''}`,
+      tierList.length ? el('ul', { class: 'pl-list pl-q__tiers' }, tierList.map((t) => el('li', {}, el('strong', {}, `Tier ${t.tier}. `), `${t.words.replace(/^Tier \d: /, '')}. ${sentence(t.basis)}`))) : null,
+      rest.length ? el('ul', { class: 'pl-list pl-q__flags' }, rest.map((f) => el('li', {}, f.text))) : null) : null;
     return el('aside', { class: 'pl-q', 'aria-label': 'What qualifies these figures' },
-      label('What qualifies these figures'),
       statements.map((s) => el('p', { class: 'pl-q__statement' }, s)),
       notes.map((s) => el('p', { class: 'pl-q__note' }, s)),
-      tierList.length ? el('ul', { class: 'pl-q__tiers' }, tierList.map((t) => el('li', {}, el('span', { class: 'chip' }, `Tier ${t.tier}`), el('span', {}, `${t.words.replace(/^Tier \d: /, '')}. ${sentence(t.basis)}`)))) : null,
-      shown.length ? el('ul', { class: 'pl-q__flags' }, shown.map((f) => el('li', {}, f.text))) : null,
-      rest.length ? limitsDetails(`More assumptions behind these figures (${rest.length})`, rest.map((f) => f.text)) : null);
+      inView.length ? el('ul', { class: 'pl-list pl-q__flags pl-q__seen' }, inView.map((f) => el('li', {}, f.text))) : null,
+      how?.button, how?.region);
   }
   const section = (hid, title, main, aside, cls = null) => el('section', { class: ['pl-section', cls], 'aria-labelledby': hid },
-    el('h2', { id: hid }, title),
-    el('div', { class: 'pl-section__body' }, el('div', { class: 'pl-section__main' }, main), aside));
-  const scrollTable = (name, table) => el('div', { class: 'pl-tablewrap', role: 'region', 'aria-label': name, tabindex: 0 }, table);
+    el('h2', { class: 'fl-h', id: hid }, title), main, aside);
+  const fact = (name, value, note = null) => el('div', { class: 'pl-fact' }, el('dt', {}, name),
+    el('dd', {}, el('span', { class: value === L.NO_SOURCED ? 'nodata' : 'num' }, value), note && el('span', { class: 'fine pl-sub' }, note)));
 
   function drawAltitudeChart(result) {
-    const g = L.altitudeChart(result, narrow.matches ? { width: 360, height: 280, padLeft: 44, padRight: 6 } : { width: 900, height: 340 });
+    const g = L.altitudeChart(result, { width: 340, height: 270, padLeft: 44, padRight: 6, padTop: 18 });
     const node = svg('svg', { class: 'pl-chart', viewBox: `0 0 ${g.width} ${g.height}`, role: 'img', 'aria-label': g.summary });
     for (const t of g.yTicks) {
       node.append(
@@ -605,44 +723,47 @@ function mount(host, ctx) {
     for (const l of g.lines) {
       node.append(
         svg('line', { x1: g.plot.left, x2: g.plot.right, y1: l.y, y2: l.y, class: 'pl-chart__line' }),
-        svg('text', { x: g.plot.left + 6, y: l.y - 5, class: 'pl-chart__text pl-chart__text--strong' }, l.label));
+        svg('rect', { x: g.plot.left + 3, y: l.y - 20, width: 58, height: 18, class: 'pl-chart__back' }),
+        svg('text', { x: g.plot.left + 6, y: l.y - 8, class: 'pl-chart__text pl-chart__text--strong' }, l.label));
     }
     for (const t of g.xTicks) node.append(svg('text', { x: t.x, y: g.plot.bottom + 15, 'text-anchor': 'middle', class: 'pl-chart__text' }, t.label));
     node.append(
       svg('text', { x: (g.plot.left + g.plot.right) / 2, y: g.height - 3, 'text-anchor': 'middle', class: 'pl-chart__text' }, 'Day of the plan'),
-      svg('text', { x: 4, y: g.plot.top + 2, class: 'pl-chart__text' }, 'm'));
+      svg('text', { x: g.plot.left, y: g.plot.top - 6, class: 'pl-chart__text' }, 'altitude, m'));
     return node;
   }
 
-  function nightsTable(result) {
+  /** A line per night with its listed ranges; a finding is a prompt for review and stands under its night. */
+  function nightsList(result) {
     const rows = L.nightRows(result);
-    return el('table', { class: 't pl-nights' },
-      el('thead', {}, el('tr', {}, ['Night', 'Sleeping point (listed range)', 'High point', 'Gain on the night before', 'Ascent-rule findings for review'].map((h) => el('th', { scope: 'col' }, h)))),
-      el('tbody', {}, rows.map((r) => el('tr', { 'data-night': r.index, class: r.findings.length ? 'has-finding' : null },
-        el('th', { scope: 'row' }, `${r.night}`, el('span', { class: 'pl-sub' }, L.fmtDateText(r.date, { year: false })), r.isSummitDay && el('span', { class: 'chip chip--sample' }, 'Summit day')),
-        el('td', {}, r.sleepName, el('span', { class: 'pl-sub' }, r.sleepAlt)),
-        el('td', {}, r.highName ? [r.highName, el('span', { class: 'pl-sub' }, r.highAlt)] : el('span', { class: 'pl-sub' }, 'same as the sleeping point')),
-        el('td', {}, r.gainText),
-        el('td', { class: 'pl-nights__findings' },
-          r.findings.map((f) => el('p', { class: 'pl-finding' }, el('span', { class: 'chip chip--sample' }, 'Finding'), ' ', el('strong', {}, `${f.who}: `), f.detail)),
-          r.unchecked.map((u) => el('p', { class: 'pl-finding' }, el('span', { class: 'chip' }, 'Not checked'), ' ', el('strong', {}, `${u.who}: `), sentence(u.reason))),
-          r.overruns && el('p', { class: 'pl-finding' }, r.overruns),
-          !r.findings.length && !r.unchecked.length && !r.overruns && el('span', { class: 'pl-sub' }, 'no finding from the rules checked'))))));
+    const found = rows.filter((r) => r.findings.length).length;
+    return [
+      el('p', { class: 'pl-lead' }, found ? `${found} of ${rows.length} nights ${found === 1 ? 'has a finding' : 'have findings'} from the ascent rules. Findings are prompts for review, not verdicts.`
+        : `No finding from the ascent rules on ${rows.length} nights. That is a check of the rules named here only.`),
+      el('ol', { class: 'pl-nights' }, rows.map((r) => el('li', { 'data-night': r.index, class: r.findings.length ? 'has-finding' : null },
+        el('span', { class: 'pl-nights__n' }, el('span', { class: 'pl-sr' }, 'Night '), `${r.night}`),
+        el('span', { class: 'pl-nights__date' }, L.fmtDateText(r.date, { year: false })),
+        el('span', { class: 'pl-nights__gain' }, r.gainText),
+        el('span', { class: 'pl-nights__where' }, r.sleepName, el('span', { class: 'pl-dim' }, ` ${r.sleepAlt}`),
+          r.isSummitDay && el('span', { class: 'pl-nights__summit' }, 'Summit day'),
+          r.highName && el('span', { class: 'pl-nights__high' }, `High point ${r.highName} `, el('span', { class: 'pl-dim' }, r.highAlt))),
+        r.findings.map((f) => el('p', { class: 'pl-finding' }, el('span', { class: 'glass-label-safety' }, 'Finding'), ' ', el('strong', {}, `${f.who}: `), f.detail)),
+        r.unchecked.map((u) => el('p', { class: 'pl-finding' }, el('strong', {}, `Not checked. ${u.who}: `), sentence(u.reason))),
+        r.overruns && el('p', { class: 'pl-finding' }, r.overruns))))];
   }
 
   function memberCard(m, result) {
-    const w = narrow.matches ? 340 : 560;
-    const fact = (name, value, note = null) => el('div', { class: 'pl-fact' }, el('dt', {}, name), el('dd', {}, el('span', { class: 'num' }, value), note && el('span', { class: 'pl-sub' }, note)));
+    const w = 340;
     const stamp = (iso) => (iso ? L.fmtStamp({ local: new Date(Date.parse(iso) + result.utcOffsetMinutes * 60000).toISOString() }) : null);
     const o = m.oxygen;
     return el('article', { class: 'pl-card', 'data-member': m.memberId },
-      el('h3', {}, m.label),
-      el('p', { class: 'pl-sub' }, m.priorText),
+      el('h3', { class: 'fl-h' }, m.label),
+      el('p', { class: 'fine pl-sub' }, m.priorText),
       el('dl', { class: 'pl-facts' },
         fact('Modelled acclimatised altitude at the end', L.rangeText(m.acclimatisedEnd, { unit: 'm' }), 'unvalidated above about 5,500 m'),
         fact('Hours above 8,000 m in the plan', L.rangeText(m.hoursAbove8000, { unit: 'h', digits: 1 }), `envelope of three runs, not a statistical interval${m.exposureNote ? `; ${m.exposureNote}` : ''}`),
         fact('Hours above 5,500 m in the plan', L.rangeText(m.hoursAbove5500, { unit: 'h', digits: 0 }), m.exposureNote),
-        fact('Ascent-rule findings', `${m.breachCount}`, `${m.wmsBreachCount} against the WMS rule${m.uncheckedCount ? `; ${m.uncheckedCount} night not checked` : ''}. Prompts for review, listed in the table of nights.`),
+        fact('Ascent-rule findings', `${m.breachCount}`, `${m.wmsBreachCount} against the WMS rule${m.uncheckedCount ? `; ${m.uncheckedCount} night not checked` : ''}. Prompts for review, listed under Nights.`),
         o && fact('Oxygen carried', `${fmtNum(o.litresTotal)} L`, `${o.bottles} bottle${o.bottles === 1 ? '' : 's'}; ${fmtNum(o.flowLpmClimb, 1)} L/min climbing, ${fmtNum(o.flowLpmSleep, 1)} L/min sleeping, from ${wpName(o.startAtWaypointId)}`),
         o && fact('Oxygen remaining at the end', L.rangeText(o.remainingEnd, { unit: 'L' }),
           o.upperBoundOnly ? 'An upper bound only: a leg on oxygen has no sourced duration, so its use cannot be computed.' : 'low end: longest durations less a 10 % allowance; high end: shortest durations, ideal arithmetic'),
@@ -657,14 +778,14 @@ function mount(host, ctx) {
           threshold: { value: 5500, label: '5,500 m: unvalidated above' }, yMax: 9000, width: w, height: 130, tone: 'accent',
           ariaLabel: `Modelled acclimatised altitude of ${m.label} at the end of each day, as a range. It ends at ${L.rangeText(m.acclimatisedEnd, { unit: 'm' })}.`,
         }),
-        el('figcaption', { class: 'pl-sub' }, 'Modelled acclimatised altitude at the end of each day, 0 to 9,000 m. Band: the range across the three runs and the slow and fast responder assumptions. Line: the midpoint run.')),
+        el('figcaption', { class: 'fine pl-sub' }, 'Modelled acclimatised altitude at the end of each day, 0 to 9,000 m. Band: the range across the three runs and the slow and fast responder assumptions. Line: the midpoint run.')),
       o && el('figure', { class: 'pl-fig' },
         bandChart({
           timesMs: m.series.timesMs, median: m.series.oxygen.expected, min: m.series.oxygen.min, max: m.series.oxygen.max,
           yMax: Math.max(1, o.litresTotal), width: w, height: 110, tone: 'weather',
           ariaLabel: `Oxygen remaining for ${m.label} at the end of each day, as a range. It ends at ${L.rangeText(o.remainingEnd, { unit: 'L' })}.`,
         }),
-        el('figcaption', { class: 'pl-sub' }, `Oxygen remaining at the end of each day, 0 to ${fmtNum(o.litresTotal)} L. Where the band stops, only an upper bound is known.`)));
+        el('figcaption', { class: 'fine pl-sub' }, `Oxygen remaining at the end of each day, 0 to ${fmtNum(o.litresTotal)} L. Where the band stops, only an upper bound is known.`)));
   }
 
   function weatherBlock(sm) {
@@ -675,7 +796,7 @@ function mount(host, ctx) {
     const head = el('p', { class: 'pl-wx__head' }, sampleSeries && sampleChip(), sampleSeries && ' ',
       `Model output at ${fmtNum(w.altM)} m from ${L.fmtStamp(w.interval.start)} to ${L.fmtStamp(w.interval.end)}. Interval: ${w.interval.basis}. Models: ${w.models.join(', ') || 'none'}.`);
     if (w.coverage === 'none') {
-      return [head, el('p', { class: 'pl-wx__none' }, 'The loaded forecast has no step inside that interval, so no wind is shown. The forecast and the plan\u2019s dates do not meet; the wind limit panel shows both.')];
+      return [head, el('p', { class: 'pl-wx__none' }, 'The loaded forecast has no step inside that interval, so no wind is shown. The forecast and the plan\u2019s dates do not meet; the Wind part of the plan shows both.')];
     }
     const fb = w.frostbiteTimeBand;
     const cw = w.candidateWindows;
@@ -684,21 +805,21 @@ function mount(host, ctx) {
       w.coverage === 'partial' && el('p', { class: 'pl-wx__none' }, `The forecast covers only part of the interval (${w.stepsInInterval} hourly steps inside it).`),
       el('dl', { class: 'pl-facts' },
         el('div', { class: 'pl-fact' }, el('dt', {}, 'Wind over the push, all models'), el('dd', {}, el('span', { class: 'num' }, w.windKmh ? `${fmtNum(w.windKmh.min)}\u2013${fmtNum(w.windKmh.max)} km/h` : L.NO_SOURCED),
-          w.windKmh && el('span', { class: 'pl-sub' }, `model median ${fmtNum(w.windKmh.medianMin)}\u2013${fmtNum(w.windKmh.medianMax)} km/h; free-air values, ridge gusts can be higher`))),
+          w.windKmh && el('span', { class: 'fine pl-sub' }, `model median ${fmtNum(w.windKmh.medianMin)}\u2013${fmtNum(w.windKmh.medianMax)} km/h; free-air values, ridge gusts can be higher`))),
         el('div', { class: 'pl-fact' }, el('dt', {}, 'Temperature'), el('dd', {}, el('span', { class: 'num' }, w.tempC ? `${fmtNum(w.tempC.min)} to ${fmtNum(w.tempC.max)} \u00b0C` : L.NO_SOURCED))),
         el('div', { class: 'pl-fact' }, el('dt', {}, 'Wind chill (sea-level index)'), el('dd', {}, el('span', { class: 'num' }, w.windChillC ? `${fmtNum(w.windChillC.min)} to ${fmtNum(w.windChillC.max)} \u00b0C` : L.NO_SOURCED),
-          fb && el('span', { class: 'pl-sub' }, `frostbite time band for exposed skin: ${fb.atColdest.band.replace(/-/g, ' ')} at the coldest, ${fb.atMildest.band.replace(/-/g, ' ')} at the mildest`))),
+          fb && el('span', { class: 'fine pl-sub' }, `frostbite time band for exposed skin: ${fb.atColdest.band.replace(/-/g, ' ')} at the coldest, ${fb.atMildest.band.replace(/-/g, ' ')} at the mildest`))),
         w.atExpectedArrival && el('div', { class: 'pl-fact' }, el('dt', {}, 'At the expected summit arrival'), el('dd', {},
           el('span', { class: 'num' }, w.atExpectedArrival.windKmh ? `${fmtNum(w.atExpectedArrival.windKmh.min)}\u2013${fmtNum(w.atExpectedArrival.windKmh.max)} km/h` : L.NO_SOURCED),
-          el('span', { class: 'pl-sub' }, `series step ${L.fmtStamp(w.atExpectedArrival.seriesTime)}`)))),
+          el('span', { class: 'fine pl-sub' }, `series step ${L.fmtStamp(w.atExpectedArrival.seriesTime)}`)))),
       cw ? el('div', { class: 'pl-wx__windows' },
         el('p', {}, `Your limit ${fmtNum(cw.thresholdKmh)} km/h (your own input): ${cw.windows.length} candidate window${cw.windows.length === 1 ? '' : 's'} in the series, ${cw.windows.filter((x) => x.overlapsPush).length} overlapping the push interval.`),
         cw.windows.length ? el('ul', {}, cw.windows.map((x) => el('li', {},
           `Candidate window ${L.fmtStamp(x.start)} to ${L.fmtStamp(x.end)} (${fmtNum(x.hours)} h): overlaps the push interval for ${fmtNum(x.overlapHours, 1)} h; covers the whole interval: ${yes(x.coversWholeInterval)}; contains the expected summit arrival: ${yes(x.containsExpectedSummitArrival)}.`,
           x.modelAgreement?.level ? ` Model agreement ${x.modelAgreement.level}: ${(x.modelAgreement.reasons ?? []).join('; ')}.` : ''))) : null,
-        el('p', { class: 'pl-sub' }, w.candidateWindowsNote, ' Agreement between models is not confidence that a window will occur.'),
+        el('p', { class: 'fine pl-sub' }, w.candidateWindowsNote, ' Agreement between models is not confidence that a window will occur.'),
         cw.caveats?.length ? limitsDetails(`Caveats on candidate windows (${cw.caveats.length})`, cw.caveats) : null)
-        : el('p', { class: 'pl-sub' }, w.candidateWindowsNote)];
+        : el('p', { class: 'fine pl-sub' }, w.candidateWindowsNote)];
   }
 
   function summitSection(result) {
@@ -707,19 +828,21 @@ function mount(host, ctx) {
     if (!sm) return section(hid, 'Summit day', el('p', {}, 'No summit push is entered, so the summit day is not timed.'), null);
     const sd = result.summitDay;
     const utcOnly = result.utcOffsetSource === 'assumed-utc';
+    const h1 = (v) => `${v} h`;
     const partWords = { ascent: 'Up', descent: 'Down', 'ascent-total': 'Ascent total', 'descent-total': 'Descent total' };
+    // Two rows a leg: how long, and when it would be reached. The columns are the ends and the midpoint.
     const table = el('table', { class: 't pl-legs' },
-      el('thead', {}, el('tr', {}, ['Leg', 'Shortest (h)', 'Expected (h)', 'Longest (h)', 'Arrival, earliest', 'Arrival, expected', 'Arrival, latest', 'Duration from'].map((h) => el('th', { scope: 'col' }, h)))),
-      el('tbody', {}, sm.rows.map((r) => el('tr', { class: r.part.endsWith('total') ? 'is-total' : null, 'data-leg': r.key },
-        el('th', { scope: 'row' }, el('span', { class: 'pl-sub' }, partWords[r.part]), `${r.from} to ${r.to}`),
-        !r.known ? el('td', { colspan: 3, class: 'pl-legs__none' }, L.NO_SOURCED)
-          : r.hours.single ? el('td', { colspan: 3, class: 'pl-legs__single', 'data-single': '' }, r.hours.expected, el('span', { class: 'pl-sub' }, L.SINGLE_FIGURE))
-            : [el('td', {}, r.hours.min), el('td', {}, r.hours.expected), el('td', {}, r.hours.max)],
-        r.arrival ? (r.arrival.single ? el('td', { colspan: 3, class: 'pl-legs__single', 'data-single': '' }, r.arrival.expected, el('span', { class: 'pl-sub' }, L.SINGLE_FIGURE))
-          : [el('td', {}, r.arrival.earliest), el('td', {}, r.arrival.expected), el('td', {}, r.arrival.latest)])
-          : el('td', { colspan: 3, class: 'pl-legs__none' }, r.part === 'descent' ? 'descent legs are not timed one by one' : 'no time: a duration is missing'),
-        el('td', {}, r.source)))));
-    const fact = (name, value, note = null) => el('div', { class: 'pl-fact' }, el('dt', {}, name), el('dd', {}, el('span', { class: 'num' }, value), note && el('span', { class: 'pl-sub' }, note)));
+      el('thead', {}, el('tr', {}, ['Leg, and time of arrival', 'Shortest', 'Expected', 'Longest'].map((h) => el('th', { scope: 'col' }, h)))),
+      sm.rows.map((r) => el('tbody', { class: r.part.endsWith('total') ? 'is-total' : null, 'data-leg': r.key },
+        el('tr', {},
+          el('th', { scope: 'rowgroup', rowspan: r.arrival ? 2 : 1 }, el('span', { class: 'pl-dim' }, `${partWords[r.part]} \u00b7 `), `${r.from} to ${r.to}`, r.known && el('span', { class: 'fine pl-sub' }, r.source,
+            !r.arrival && r.part === 'ascent' && '; no arrival time, a duration before it is missing')),
+          !r.known ? el('td', { colspan: 3, class: 'pl-legs__none' }, el('span', { class: 'nodata' }, L.NO_SOURCED))
+            : r.hours.single ? el('td', { colspan: 3, class: 'pl-legs__single', 'data-single': '' }, h1(r.hours.expected), el('span', { class: 'fine pl-sub' }, L.SINGLE_FIGURE))
+              : [el('td', {}, h1(r.hours.min)), el('td', {}, h1(r.hours.expected)), el('td', {}, h1(r.hours.max))]),
+        r.arrival && el('tr', { class: 'pl-legs__arr' }, r.arrival.single
+          ? el('td', { colspan: 3, class: 'pl-legs__single', 'data-single': '' }, r.arrival.expected, el('span', { class: 'fine pl-sub' }, L.SINGLE_FIGURE))
+          : [el('td', {}, r.arrival.earliest), el('td', {}, r.arrival.expected), el('td', {}, r.arrival.latest)]))));
     const oxy = sm.members.filter((m) => m.oxygen);
     const main = [
       el('dl', { class: 'pl-facts pl-facts--row' },
@@ -728,33 +851,34 @@ function mount(host, ctx) {
         fact('Sunrise and sunset', sm.daylight.none ? (sm.daylight.withheld ? 'withheld' : 'none this day') : `${sm.daylight.sunrise} and ${sm.daylight.sunset}`,
           sm.daylight.none ? `${sm.daylight.none}${sm.daylight.withheld ? '. Enter a UTC offset beside the start date to get them' : ''}`
             : `flat sea-level horizon, ${L.fmtOffset(result.utcOffsetMinutes)}${sm.daylight.startBeforeSunrise ? `; the push starts ${sm.daylight.startBeforeSunrise}` : ''}`)),
-      scrollTable('Summit day legs', table),
+      table,
+      el('p', { class: 'fine pl-sub' }, 'Descent legs are not timed one by one.'),
       el('div', { class: 'pl-margin', 'data-margin': sm.margin ? 'range' : 'none' },
-        el('h3', {}, 'Margin against the turnaround time'),
+        el('h3', { class: 'fl-h' }, 'Margin against the turnaround time'),
         sm.margin
           ? [el('p', { class: 'pl-margin__value' }, el('span', { class: 'num' }, `Summit arrival ${sm.margin.text} the turnaround time`),
-            el('span', { class: 'pl-sub' }, sm.margin.single ? ` ${L.SINGLE_FIGURE}` : ` expected ${sm.margin.expected}`)),
+            el('span', { class: 'fine pl-sub' }, sm.margin.single ? ` ${L.SINGLE_FIGURE}` : ` expected ${sm.margin.expected}`)),
             el('ul', { class: 'pl-margin__facts' }, sm.margin.facts.map((f) => el('li', {}, f))),
-            el('p', { class: 'pl-sub' }, 'A range of clock arithmetic on the listed durations. Negative margins are stated as \u201cafter\u201d; nothing here says what to do about them.')]
+            el('p', { class: 'fine pl-sub' }, 'A range of clock arithmetic on the listed durations. Negative margins are stated as \u201cafter\u201d; nothing here says what to do about them.')]
           : el('p', {}, `No margin is given: ${sm.marginNote}.`)),
       el('dl', { class: 'pl-facts' },
         fact('Summit arrival against sunset', sm.daylight.summitArrival ?? sm.daylight.noComparison ?? L.NO_SOURCED),
         fact(`Back at ${sm.returnName} against sunset`, sm.daylight.back ?? sm.daylight.noComparison ?? L.NO_SOURCED, 'no time at the summit, queues or rests are included, so return times are early-side'),
         sm.impliedDescent && fact('Descent implied by the route\u2019s round-trip figure', sm.impliedDescent, 'round trip minus ascent; wide by construction'),
         sd.routeText.hoursRoundTrip && fact('Round trip in the route data', `${fmtNum(sd.routeText.hoursRoundTrip.min)}\u2013${fmtNum(sd.routeText.hoursRoundTrip.max)} h`, 'the route data does not say which camp it starts from')),
-      oxy.length ? scrollTable('Oxygen on the summit day', el('table', { class: 't pl-oxy' },
+      oxy.length ? (el('table', { class: 't pl-oxy' },
         el('thead', {}, el('tr', {}, ['Member', 'At push start', 'Needed, up and down', 'Supply minus need'].map((h) => el('th', { scope: 'col' }, h)))),
         el('tbody', {}, oxy.map((m) => el('tr', {},
-          el('th', { scope: 'row' }, m.label, el('span', { class: 'pl-sub' }, `${fmtNum(m.oxygen.flowLpmClimb, 1)} L/min climbing`)),
-          el('td', {}, m.oxygen.atStart), el('td', {}, m.oxygen.required, m.oxygen.missing.length ? el('span', { class: 'pl-sub' }, `missing: ${m.oxygen.missing.join('; ')}`) : null),
+          el('th', { scope: 'row' }, m.label, el('span', { class: 'fine pl-sub' }, `${fmtNum(m.oxygen.flowLpmClimb, 1)} L/min climbing`)),
+          el('td', {}, m.oxygen.atStart), el('td', {}, m.oxygen.required, m.oxygen.missing.length ? el('span', { class: 'fine pl-sub' }, `missing: ${m.oxygen.missing.join('; ')}`) : null),
           el('td', {}, m.oxygen.margin)))))) : null,
-      el('div', { class: 'pl-wx' }, el('h3', {}, 'Wind over the push'), weatherBlock(sm)),
+      el('div', { class: 'pl-wx' }, el('h3', { class: 'fl-h' }, 'Wind over the push'), weatherBlock(sm)),
     ];
     return section(hid, `Summit day \u00b7 ${L.fmtDateText(sm.date)}`, main, qualifiers(result, {
       tiers: ['legHours', 'expectedValue', 'impliedDescent', 'assumedVerticalRate', 'paceScaling', 'daylight', 'summitWeather'],
       notes: sm.singleFigureLegs.length ? [`One listed figure, spread not known: ${sm.singleFigureLegs.join('; ')}.`] : [],
-      flags: ['SINGLE_FIGURE', 'NO_OFFSET_STATED', 'EXPECTED_MIDPOINT', 'NO_SOURCED_VALUE', 'NO_TIME_AT_SUMMIT', ...(sd.turnaround ? ['TURNAROUND_CONVENTION'] : []), ...(sd.weather ? ['WEATHER_OVER_PUSH'] : [])],
-      more: ['DESCENT_FROM_ROUND_TRIP', 'DAYLIGHT', 'ASSUMED_VERTICAL_RATE', 'PACE_SCALING', 'OXYGEN_USE_CONVENTION', 'OXYGEN_UNKNOWN_LEGS',
+      seen: ['SINGLE_FIGURE', 'NO_OFFSET_STATED', 'ASSUMED_VERTICAL_RATE', 'PACE_SCALING', 'NO_TIME_AT_SUMMIT'],
+      flags: ['EXPECTED_MIDPOINT', 'NO_SOURCED_VALUE', ...(sd.turnaround ? ['TURNAROUND_CONVENTION'] : []), ...(sd.weather ? ['WEATHER_OVER_PUSH'] : []), 'DESCENT_FROM_ROUND_TRIP', 'DAYLIGHT', 'OXYGEN_USE_CONVENTION', 'OXYGEN_UNKNOWN_LEGS',
         'WIND_CHILL_VALIDITY', 'FROSTBITE_BANDS', ...result.flags.filter((f) => f.source === 'weather' || f.source === 'weather series' || f.source === 'solar').map((f) => f.id)],
     }));
   }
@@ -786,7 +910,10 @@ function mount(host, ctx) {
       ui.slider.value = '0';
       ui.out.textContent = 'not playing';
       ui.slider.setAttribute('aria-valuetext', 'not playing');
-      fill(ui.list, el('li', { class: 'pl-sub' }, 'Press Play on terrain, or move the slider, to place the planned positions.'));
+      // What the markers will mean, before any is placed.
+      fill(ui.list, el('li', {}, 'Press Play on terrain, or move the slider, to place the planned positions:'),
+        m.singleFigure ? el('li', { class: 'pl-play__key' }, 'one marker: single listed figures, spread not known')
+          : [m.runs.map((run) => el('li', { class: 'pl-play__key' }, el('span', { class: 'pl-play__run' }, run.label), el('span', {}, run.words))), el('li', { class: 'pl-dim' }, 'The ends and middle of a range, not three teams.')]);
       ui.clockNote.textContent = 'Playback moves the scenario clock in the top bar through the planned summit day. Stopping puts the clock back where it was.';
       return;
     }
@@ -799,9 +926,8 @@ function mount(host, ctx) {
     const pos = L.positionsAt(m, t);
     S.terrainView?.setMarkers(L.plannedMarkers(pos));
     fill(ui.list, pos.map((p) => el('li', { 'data-run': p.run, 'data-state': p.state },
-      el('span', { class: 'chip' }, `Planned \u00b7 ${p.label}`), ' ',
-      el('strong', {}, `${sentence(p.runWords).replace(/\.$/, '')}: `),
-      `${p.words}${isNum(p.altM) && p.state !== 'beyond-sourced' ? `, about ${fmtNum(p.altM)} m` : ''}.`)));
+      el('span', { class: 'pl-play__run', title: sentence(p.runWords) }, `Planned \u00b7 ${p.label}`),
+      el('span', {}, `${m.singleFigure ? `${sentence(p.runWords).replace(/\.$/, '')}: ` : ''}${sentence(p.words).replace(/\.$/, '')}${isNum(p.altM) && p.state !== 'beyond-sourced' ? `, about ${fmtNum(p.altM)} m` : ''}.`))));
     ui.clockNote.textContent = 'The scenario clock in the top bar is on the planned summit day while this plays. Stop puts it back where it was.';
   }
 
@@ -819,21 +945,20 @@ function mount(host, ctx) {
     const placement = core.routes.routePlacement(route, peak, store.get().terrain ?? null);
     const model = L.playbackModel(result, route, peak, placement);
     S.playback.model = model;
-    S.playback.ui = null;
     S.playback.utcOnly = result.utcOffsetSource === 'assumed-utc';
     if (!model) return null;
     const hid = `${id}-play-h`;
     if (!model.playable) return section(hid, 'Planned summit day on the terrain', el('p', {}, model.reason), null);
     const steps = Math.ceil((model.endMs - model.startMs) / model.stepMs);
     const now = () => { const t = Date.parse(store.get().now); return S.playback.active && Number.isFinite(t) ? t : model.startMs; };
-    const play = el('button', { type: 'button', class: 'btn btn--primary pl-play' }, 'Play on terrain');
-    const back = el('button', { type: 'button', class: 'btn', 'aria-label': `Step back ${L.PLAYBACK_STEP_MINUTES} minutes` }, `\u2212${L.PLAYBACK_STEP_MINUTES} min`);
-    const fwd = el('button', { type: 'button', class: 'btn', 'aria-label': `Step forward ${L.PLAYBACK_STEP_MINUTES} minutes` }, `+${L.PLAYBACK_STEP_MINUTES} min`);
-    const stop = el('button', { type: 'button', class: 'btn', disabled: true }, 'Stop and put the clock back');
-    const slider = el('input', { type: 'range', id: `${id}-play-t`, min: 0, max: steps, step: 1, value: 0 });
+    const play = el('button', { type: 'button', class: 'glass-button pl-play' }, 'Play on terrain');
+    const back = el('button', { type: 'button', class: 'glass-button', 'aria-label': `Step back ${L.PLAYBACK_STEP_MINUTES} minutes` }, `\u2212${L.PLAYBACK_STEP_MINUTES} min`);
+    const fwd = el('button', { type: 'button', class: 'glass-button', 'aria-label': `Step forward ${L.PLAYBACK_STEP_MINUTES} minutes` }, `+${L.PLAYBACK_STEP_MINUTES} min`);
+    const stop = button('Stop', { disabled: true, 'aria-label': 'Stop and put the clock back', title: 'Stop and put the clock back' });
+    const slider = el('input', { type: 'range', class: 'range', id: `${id}-play-t`, min: 0, max: steps, step: 1, value: 0 });
     const out = el('output', { class: 'pl-play__out num', for: `${id}-play-t` });
     const list = el('ul', { class: 'pl-play__list', 'aria-label': 'Planned positions at the playback time' });
-    const clockNote = el('p', { class: 'pl-sub' });
+    const clockNote = el('p', { class: 'fine pl-sub' });
     S.playback.ui = { play, stop, slider, out, list, clockNote };
     const pause = () => { clearInterval(S.playback.timer); S.playback.timer = 0; };
     play.addEventListener('click', () => {
@@ -853,33 +978,35 @@ function mount(host, ctx) {
     slider.addEventListener('input', () => { pause(); setPlaybackClock(model.startMs + Number(slider.value) * model.stepMs); drawPlayback(now()); });
     stop.addEventListener('click', () => { stopPlayback(); play.focus(); });
 
-    if (!embedded && !S.terrainView) {
-      S.terrainView = ctx.createTerrainView(terrainHost, { terrain: store.get().terrain, route, peak, straightLinks: true });
-      S.terrainView.setLayers({ route: true, camps: true, tracks: true, hazards: false, wind: false });
-      disposers.push(() => { S.terrainView?.dispose(); S.terrainView = null; });
-    }
+    const lost = model.notPlaced.length > 0;
+    fill(dockEl,
+      el('div', { class: 'pl-play__controls', role: 'group', 'aria-label': 'Playback' }, back, play, fwd, stop),
+      el('div', { class: 'pl-play__time' },
+        el('label', { for: `${id}-play-t` }, 'Planned summit day'), el('span', { class: 'glass-label-safety' }, 'Planned, not tracked'), out),
+      slider,
+      list,
+      model.limit && el('p', { class: 'fine pl-play__limit' }, model.limit),
+      lost && el('p', { class: 'fine pl-play__notplaced', role: 'note' }, el('strong', {}, 'Part of this push is not shown on the terrain. '), 'The reasons are under Playback in the results.'),
+      embedded && el('p', { class: 'fine pl-play__embedded' }, 'Listed here only: planned positions are not sent to the host.'));
     const main = [
-      el('div', { class: 'pl-play__controls' }, play, back, fwd, stop,
-        el('div', { class: 'pl-play__time' }, el('label', { for: `${id}-play-t` }, 'Time on the planned summit day'), slider, out)),
       embedded
-        ? el('p', { class: 'pl-play__embedded' }, 'Inside the 3D host this page does not draw terrain, and planned positions are not sent to the host: its markers are tracked positions only. The planned positions are listed here; the standalone page shows them on the terrain.')
-        : terrainHost,
-      model.notPlaced.length ? el('p', { class: 'pl-play__notplaced', role: 'note' },
+        ? el('p', { class: 'pl-lead' }, 'Inside the 3D host this page does not draw terrain, and planned positions are not sent to the host: its markers are tracked positions only. The planned positions are listed in the playback bar; the standalone page shows them on the terrain.')
+        : el('p', { class: 'pl-lead' }, `The playback bar ${layout() === 'desk' ? 'at the foot' : 'here, and under the map when the panel is low,'} steps the planned positions over the mountain.`),
+      lost ? el('p', { class: 'fine pl-play__lost' },
         el('strong', {}, 'Part of this push is not shown on the terrain. '),
-        `${model.notPlaced.map((w) => `${w.name} is ${w.reason}`).join('. ')}. While the plan is at or on a leg to ${model.notPlaced.length > 1 ? 'one of these waypoints' : 'this waypoint'}, the planned position is listed below in words and no marker is drawn.`) : null,
-      el('h3', {}, 'Planned positions at the playback time'),
-      list, clockNote,
-      waypointStatusList(placement, { statusLine: core.routes.waypointStatusLine, notes: core.routes.placementNotes(placement, { straightLinks: !embedded }).slice(1) }),
+        `${model.notPlaced.map((w) => `${w.name} is ${w.reason}`).join('. ')}. While the plan is at or on a leg to ${model.notPlaced.length > 1 ? 'one of these waypoints' : 'this waypoint'}, the planned position is listed in the bar in words and no marker is drawn.`) : null,
+      clockNote,
     ];
     const aside = qualifiers(result, {
       notes: [L.PLANNED_NOTE, model.limit, model.singleFigure
         ? 'One marker: the route data lists one figure for each leg of this push, so there is no range to show. The spread is not known.'
         : 'Three markers: the shortest listed durations (min), the midpoints (mid) and the longest (max). They are the ends and middle of a range, not three teams.'].filter(Boolean),
       tiers: ['legHours', 'expectedValue'],
-      flags: ['SINGLE_FIGURE', 'CAMP_POSITIONS', 'NO_TIME_AT_SUMMIT', 'NO_OFFSET_STATED'],
-      more: ['DAY_MODEL', 'EXPECTED_MIDPOINT', 'NO_SOURCED_VALUE'],
+      seen: ['SINGLE_FIGURE', 'NO_TIME_AT_SUMMIT', 'NO_OFFSET_STATED'],
+      flags: ['CAMP_POSITIONS', 'DAY_MODEL', 'EXPECTED_MIDPOINT', 'NO_SOURCED_VALUE'],
     });
-    return section(hid, 'Planned summit day on the terrain', main, aside, 'pl-playback');
+    return section(hid, 'Planned summit day on the terrain', main,
+      [aside, waypointStatusList(placement, { statusLine: core.routes.waypointStatusLine, notes: core.routes.placementNotes(placement, { straightLinks: !embedded }).slice(1) })], 'pl-playnotes');
   }
 
   function showStale() {
@@ -887,33 +1014,40 @@ function mount(host, ctx) {
     if (n) n.hidden = !cur().stale;
   }
 
+  function renderResultsTitle() {
+    const n = resultsEl.querySelector('h2');
+    if (n) n.textContent = `Simulation of \u201c${cur().name}\u201d`;
+  }
+
   function renderResults() {
     stopPlayback();
+    S.playback.model = null;
+    S.playback.ui = null;
     const v = cur();
     const r = v.result;
+    const title = el('h2', { class: 'fl-h', id: `${id}-res-h`, tabindex: -1 }, `Simulation of \u201c${v.name}\u201d`);
     if (!r) {
-      S.playback.model = null;
-      S.playback.ui = null;
-      fill(resultsEl, el('section', { class: 'pl-section pl-empty', 'aria-labelledby': `${id}-res-h` },
-        el('h2', { id: `${id}-res-h`, tabindex: -1 }, `Simulation of \u201c${v.name}\u201d`),
-        el('p', {}, 'Not simulated yet. \u201cSimulate this plan\u201d plays the plan forward and shows what follows from it as ranges: altitude against time, ascent-rule findings, acclimatisation, hours above 8,000 m, oxygen and the summit day.')));
+      fill(resultsEl, well('pl-empty', title,
+        el('p', { class: 'fine' }, 'Not simulated yet. \u201cSimulate this plan\u201d plays the plan forward and shows what follows from it as ranges: altitude against time, ascent-rule findings, acclimatisation, hours above 8,000 m, oxygen and the summit day.')));
+      arrange();
       return;
     }
     const members = L.memberRows(r);
     const anyOxygen = members.some((m) => m.oxygen);
-    const header = el('section', { class: 'pl-section pl-reshead', 'aria-labelledby': `${id}-res-h` },
-      el('h2', { id: `${id}-res-h`, tabindex: -1 }, `Simulation of \u201c${v.name}\u201d`),
+    const about = fold('About this run',
+      el('p', {}, `${sentence(r.route.sourceNote)} ${r.limits[3] ?? ''}`),
+      el('p', {}, `${r.summary.nights} nights from ${L.fmtDateText(r.startDate)}. ${r.utcOffsetSource === 'assumed-utc'
+        ? 'Clock times are UTC+00:00, which is UTC and not local time: neither the plan nor the route states an offset. Sunrise and sunset are withheld.'
+        : L.offsetInfo({ utcOffsetMinutes: r.utcOffsetSource === 'plan' ? r.utcOffsetMinutes : undefined }, route, peak).text}`));
+    const header = well('pl-reshead', title,
       el('div', { class: 'pl-reshead__chips' },
-        r.isTemplate && chip('Template itinerary, unedited', { tone: 'sample' }),
         el('span', { class: 'chip chip--alert pl-stale', hidden: !v.stale }, 'Entries changed since this run'),
+        r.isTemplate && chip('Template itinerary, unedited', { tone: 'sample' }),
         chip(r.route.sourceVerified ? 'Route figures: checked at source in part' : 'Route figures: not checked at source'),
         !r.route.allWaypointPositionsSourced && chip('Some camp positions not sourced'),
         r.utcOffsetSource === 'assumed-utc' && chip('No UTC offset: clock times are UTC, not local', { tone: 'alert' })),
-      el('p', {}, r.label),
-      el('p', { class: 'pl-sub' }, `${sentence(r.route.sourceNote)} ${r.limits[3] ?? ''}`),
-      el('p', { class: 'pl-sub' }, `${r.summary.nights} nights from ${L.fmtDateText(r.startDate)}. ${r.utcOffsetSource === 'assumed-utc'
-        ? 'Clock times are UTC+00:00, which is UTC and not local time: neither the plan nor the route states an offset. Sunrise and sunset are withheld.'
-        : L.offsetInfo({ utcOffsetMinutes: r.utcOffsetSource === 'plan' ? r.utcOffsetMinutes : undefined }, route, peak).text}`));
+      el('p', { class: 'fine' }, r.label),
+      about.button, about.region);
 
     const chartSection = section(`${id}-chart-h`, 'Altitude against time',
       [el('figure', { class: 'pl-fig' }, drawAltitudeChart(r),
@@ -922,39 +1056,46 @@ function mount(host, ctx) {
           el('span', {}, el('i', { class: 'pl-key pl-key--high' }), 'High point of the day: listed range'),
           el('span', {}, el('i', { class: 'pl-key pl-key--line' }), '5,500 m and 8,000 m')))],
       qualifiers(r, {
-        notes: [`Highest sleeping altitude ${L.rangeText(r.summary.highestSleepAltM, { unit: 'm', expected: false })} as listed.`],
-        tiers: ['dayModel'], flags: ['CAMP_POSITIONS', 'DAY_MODEL'], more: ['SCHEMATIC_MOVE_HOURS', 'APPROACH_NOT_MODELLED'],
+        notes: [`Highest sleeping altitude ${L.rangeText(r.summary.highestSleepAltM, { unit: 'm', expected: false })} as listed.`, 'Altitudes are approximate listed figures; how a day is laid out is a tool convention.'],
+        tiers: ['dayModel'], flags: ['CAMP_POSITIONS', 'DAY_MODEL', 'SCHEMATIC_MOVE_HOURS', 'APPROACH_NOT_MODELLED'],
       }));
 
-    const nightsSection = section(`${id}-nights-h`, 'Nights and ascent-rule findings',
-      [scrollTable('Nights and ascent-rule findings', nightsTable(r))],
+    const nightsSection = section(`${id}-nights-h`, 'Nights and ascent-rule findings', nightsList(r),
       qualifiers(r, {
         notes: [r.team[0].ascentProfile.note, 'Gain is the change in typical listed sleeping altitude from the night before.'],
-        tiers: ['checkAscentProfile'], flags: ['ASCENT_RULE_TYPICAL', 'WMS_RULE', 'APPROACH_NOT_MODELLED'], more: ['LOW_ALTITUDE_THRESHOLD', 'FIRST_NIGHT_UNCHECKED', 'AMS_DATA_SCOPE'],
+        tiers: ['checkAscentProfile'], flags: ['ASCENT_RULE_TYPICAL', 'WMS_RULE', 'APPROACH_NOT_MODELLED', 'LOW_ALTITUDE_THRESHOLD', 'FIRST_NIGHT_UNCHECKED', 'AMS_DATA_SCOPE'],
       }));
 
     const teamSection = section(`${id}-acc-h`, 'Acclimatisation, time high and oxygen, by member',
-      [el('div', { class: 'pl-cards' }, members.map((m) => memberCard(m, r)))],
+      el('div', { class: 'pl-cards' }, members.map((m) => memberCard(m, r))),
       qualifiers(r, {
         statements: [r.statements.unvalidatedAbove5500M, r.statements.populationLevel],
         tiers: ['step', 'acclimatisationSummary', 'priorAcclimatisation', 'scenarioEnvelope', ...(anyOxygen ? ['oxygenUse', 'effectiveAltitudeOnOxygen'] : [])],
-        flags: ['SCENARIO_ENVELOPE', ...(r.summary.exposure.placeholder ? ['SCHEMATIC_MOVE_HOURS'] : []), ...(anyOxygen ? ['OXYGEN_USE_CONVENTION'] : [])],
-        more: ['PRIOR_ACCLIMATISATION', 'APPROACH_NOT_MODELLED', 'ACCLIM_DESIGN_ASSUMPTION', 'HB_MASS', 'DETERIORATION', 'VO2_LINEAR_EXTRAPOLATED', 'OXYGEN_UNKNOWN_LEGS',
+        seen: r.summary.exposure.placeholder ? ['SCHEMATIC_MOVE_HOURS'] : [],
+        flags: ['SCENARIO_ENVELOPE', ...(anyOxygen ? ['OXYGEN_USE_CONVENTION'] : []),
+          'PRIOR_ACCLIMATISATION', 'APPROACH_NOT_MODELLED', 'ACCLIM_DESIGN_ASSUMPTION', 'HB_MASS', 'DETERIORATION', 'VO2_LINEAR_EXTRAPOLATED', 'OXYGEN_UNKNOWN_LEGS',
           'OXYGEN_LARGEST_UNRESOLVED', 'OXYGEN_MASK_EFFICIENCY', 'OXYGEN_VENTILATION', ...r.flags.filter((f) => f.source === 'plan').map((f) => f.id)],
       }));
 
     const bySource = new Map();
     for (const f of r.flags) { if (!bySource.has(f.source)) bySource.set(f.source, []); bySource.get(f.source).push(f.text); }
-    const everything = el('section', { class: 'pl-section pl-all', 'aria-labelledby': `${id}-all-h` },
-      el('h2', { id: `${id}-all-h` }, 'The full list for this run'),
-      el('p', { class: 'pl-sub' }, 'Each block above carries its own qualifiers. This is the complete list the simulator returned, for reference.'),
+    const everything = section(`${id}-all-h`, 'The full list for this run', [
+      el('p', { class: 'fine pl-sub' }, 'Each block carries its own qualifiers. This is the complete list the simulator returned, for reference.'),
       limitsDetails(`Limits of the simulation (${r.limits.length})`, r.limits),
       limitsDetails(`Tiers (${r.tiers.length})`, r.tiers.map((t) => `${t.item} (${t.source}): ${(L.TIER_WORDS[t.tier] ?? `Tier ${t.tier}`)}. ${sentence(t.basis)}`)),
-      [...bySource].map(([source, texts]) => limitsDetails(`Assumptions and flags from ${source} (${texts.length})`, texts)));
+      [...bySource].map(([source, texts]) => limitsDetails(`Assumptions and flags from ${source} (${texts.length})`, texts))], null, 'pl-all');
 
-    fill(resultsEl, header, chartSection, nightsSection, teamSection, summitSection(r), playbackSection(r), everything);
-    S.terrainView?.resize?.();
+    const play = playbackSection(r);
+    const items = [['altitude', 'Altitude', chartSection], ['nights', 'Nights', nightsSection], ['team', 'Team', teamSection], ['summit', 'Summit day', summitSection(r)],
+      play && ['play', 'Playback', play], ['all', 'Full list', everything]].filter(Boolean)
+      .map(([tid, text, body]) => ({ id: `r-${tid}`, label: text, pane: el('div', { class: 'glass-well-thick pl-respane scroll', tabindex: '-1' }, body) }));
+    const tabs = segments(items, { label: 'Results', onChange: (t) => { S.resultTab = t.slice(2); } });
+    thick(tabs.bar, 'pl-restabs');
+    tabs.show(items.some((t) => t.id === `r-${S.resultTab}`) ? `r-${S.resultTab}` : 'r-altitude');
+    fill(resultsEl, header, tabs.bar, items.map((t) => t.pane));
     drawPlayback(null);
+    if (layout() !== 'desk') dockEl.remove();
+    arrange();
   }
 
   function simulate() {
@@ -964,15 +1105,16 @@ function mount(host, ctx) {
     if (!out.ok) {
       say(`Not simulated: ${out.problems.length} entr${out.problems.length === 1 ? 'y needs' : 'ies need'} attention. ${out.problems[0].where}: ${sentence(out.problems[0].message)}`);
       refresh();
+      showPart('plan');
       checkPanel.scrollIntoView({ block: 'nearest' });
       return;
     }
     v.result = out.result;
     v.stale = false;
     renderResults();
-    say(`Simulated \u201c${v.name}\u201d: ${out.result.summary.nights} nights. Results are below the form.`);
+    say(`Simulated \u201c${v.name}\u201d: ${out.result.summary.nights} nights. ${layout() === 'desk' ? 'The results are at the right.' : 'The results are under Results.'}`);
+    showPart('results');
     resultsEl.querySelector('h2')?.focus({ preventScroll: true });
-    resultsEl.scrollIntoView({ block: 'start', behavior: 'auto' });
   }
 
   // ---------- compare ----------
@@ -980,9 +1122,12 @@ function mount(host, ctx) {
     const c = S.compare;
     const n = S.variants.length;
     const hid = `${id}-cmp-h`;
+    const head = [el('div', { class: 'fl-row pl-compare__head' }, el('h2', { class: 'ptitle', id: hid, tabindex: -1 }, 'Compare two variants'),
+      button('Back to the plan', { class: 'pl-back', onClick: () => openCompare(false) }))];
     if (n < 2) {
-      fill(compareEl, el('h2', { id: hid }, 'Compare two variants'),
-        el('p', {}, 'One variant is open. Duplicate it, change the copy, and the two can be set side by side here.'));
+      fill(compareEl, well('', head,
+        el('p', { class: 'fine pl-compare__intro' }, core.simulate.FLAGS.NOT_A_VERDICT),
+        el('p', {}, 'One variant is open. Duplicate it, change the copy, and the two can be set side by side here.')));
       return;
     }
     c.a = Math.min(c.a, n - 1);
@@ -994,7 +1139,7 @@ function mount(host, ctx) {
       sel.addEventListener('change', () => { c[key] = Number(sel.value); c.table = null; c.error = null; renderCompare(); });
       return field(text, sel);
     };
-    const run = el('button', { type: 'button', class: 'btn btn--primary', disabled: c.a === c.b }, 'Compare side by side');
+    const run = el('button', { type: 'button', class: 'glass-button-primary', disabled: c.a === c.b }, 'Compare side by side');
     run.addEventListener('click', () => {
       const st = store.get();
       const results = [];
@@ -1020,21 +1165,23 @@ function mount(host, ctx) {
       say(`\u201c${c.names[0]}\u201d and \u201c${c.names[1]}\u201d were simulated and set side by side. No ranking is made.`);
     });
     const t = c.table;
+    const cell = (name, text, note) => el('td', { role: 'cell', 'data-label': name }, text === L.NO_SOURCED ? el('span', { class: 'nodata' }, text) : text, note && el('span', { class: 'fine pl-sub' }, note));
     fill(compareEl,
-      el('h2', { id: hid }, 'Compare two variants'),
-      el('div', { class: 'pl-compare__pick' }, pick('a', 'First variant'), pick('b', 'Second variant'), run),
-      c.a === c.b && el('p', { class: 'pl-sub' }, 'Choose two different variants.'),
-      c.error && el('p', { class: 'pl-compare__error', role: 'alert' }, c.error),
-      t && el('div', { class: 'pl-section__body' },
-        el('div', { class: 'pl-section__main' },
-          el('p', {}, t.label, ' ', c.stale && el('span', { class: 'chip chip--alert' }, 'Entries changed since this comparison')),
-          scrollTable('Two variants side by side', el('table', { class: 't pl-cmp' },
-            el('thead', {}, el('tr', {}, ['Figure', c.names[0], c.names[1], 'Do the ranges overlap'].map((h) => el('th', { scope: 'col' }, h)))),
-            el('tbody', {}, t.rows.map((r) => el('tr', { 'data-metric': r.metric },
-              el('th', { scope: 'row' }, r.label, r.member && el('span', { class: 'pl-sub' }, r.member)),
-              el('td', {}, r.a, r.noteA && el('span', { class: 'pl-sub' }, r.noteA)), el('td', {}, r.b, r.noteB && el('span', { class: 'pl-sub' }, r.noteB)), el('td', {}, r.overlap))))))),
-        el('aside', { class: 'pl-q', 'aria-label': 'What qualifies this comparison' },
-          label('What qualifies this comparison'),
+      well('pl-compare__top', head,
+        el('p', { class: 'fine pl-compare__intro' }, core.simulate.FLAGS.NOT_A_VERDICT, ' ', el('strong', {}, 'Nothing here is ranked.')),
+        el('div', { class: 'pl-compare__pick' }, pick('a', 'First variant'), pick('b', 'Second variant'), run),
+        c.a === c.b && el('p', { class: 'fine pl-sub' }, 'Choose two different variants.'),
+        c.error && el('p', { class: 'pl-compare__error', role: 'alert' }, c.error)),
+      t && el('div', { class: 'pl-compare__body' },
+        el('div', { class: 'glass-well-thick pl-compare__table scroll', role: 'region', 'aria-label': 'Two variants side by side', tabindex: 0 },
+          el('p', { class: 'fine' }, t.label, ' ', c.stale && el('span', { class: 'chip chip--alert' }, 'Entries changed since this comparison')),
+          el('table', { class: 't pl-cmp', role: 'table' },
+            el('thead', { role: 'rowgroup' }, el('tr', { role: 'row' }, ['Figure', c.names[0], c.names[1], 'Do the ranges overlap'].map((h) => el('th', { scope: 'col', role: 'columnheader' }, h)))),
+            el('tbody', { role: 'rowgroup' }, t.rows.map((r) => el('tr', { 'data-metric': r.metric, role: 'row' },
+              el('th', { scope: 'row', role: 'rowheader' }, r.label, r.member && el('span', { class: 'fine pl-sub' }, r.member)),
+              cell(c.names[0], r.a, r.noteA), cell(c.names[1], r.b, r.noteB), cell('Do the ranges overlap', r.overlap)))))),
+        el('aside', { class: 'glass-well-thick pl-q scroll', 'aria-label': 'What qualifies this comparison' },
+          el('h3', { class: 'fl-h' }, 'What qualifies this comparison'),
           el('p', { class: 'pl-q__statement' }, t.note),
           el('p', { class: 'pl-q__statement' }, t.statements.unvalidatedAbove5500M),
           el('p', { class: 'pl-q__statement' }, t.statements.populationLevel),
@@ -1058,9 +1205,24 @@ function mount(host, ctx) {
       refresh();
     }
   }));
-  const onNarrow = () => renderResults();
-  narrow.addEventListener('change', onNarrow);
-  disposers.push(() => narrow.removeEventListener('change', onNarrow));
+
+  float = floating({
+    root, label: 'Plan panels', strip,
+    onHeight: () => placeDock(),
+    onFrame: (over) => { if (!S.comparing) S.terrainView?.setFurniture?.([...over, linkNote]); },
+    columns: [
+      { name: 'left', shells: [{ node: left, wells: [headWell, variantWell, editEl] }] },
+      { name: 'dock', shells: [{ node: dock, wells: [dockEl] }] },
+      { name: 'right', shells: [{ node: right, wells: [resultsEl] }] },
+      { name: 'full', shells: [{ node: full, wells: [compareEl] }] },
+    ],
+    sheet: { head: [headWell, dockEl], body: [partSeg.bar, variantWell, editEl, resultsEl, compareEl], start: 'half' },
+    onArrange: () => { S.comparing = false; arrange(); },
+  });
+  linkNote = S.terrainView?.drawnLine?.straightLinks ? el('p', { class: 'glass-plate pl-linknote' }, 'Dashed: straight link, not the route') : null;
+  if (linkNote) float.sheet.over.append(linkNote);
+  disposers.push(() => float.stop());
+  partSeg.show('plan');
 
   renderAll();
   if (stored.error) say(stored.error);

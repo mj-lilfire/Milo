@@ -227,15 +227,59 @@ test('whether a file can be saved is told from where the page stands', () => {
 test('a picture says what it is, and credits its data word for word', () => {
   for (const { peak, route, terrain, placement, id } of all) {
     const w = C.captionWords({ peak, route, terrain, placement });
-    assert.deepEqual(w.notes, ['Drawn from elevation data, not a photograph', 'Snow drawn from slope, not observed', 'Not for navigation'], id);
+    assert.deepEqual([w.notes[0], w.notes[1], w.notes.at(-1)], ['Drawn from elevation data, not a photograph', 'Snow drawn from slope, not observed', 'Not for navigation'], id);
     for (const c of terrain.credits) assert.ok(w.credits.includes(c.text), `${id}: ${c.label}`);
     assert.match(w.credits, terrain.sourceKind === 'glo30' ? /Copernicus GLO-30/ : /NASA High Mountain Asia/);
     assert.equal(w.credits.includes('Route line mapped in OpenStreetMap, \u00a9 OpenStreetMap contributors.'), Boolean(placement.mapped), id);
     assert.match(w.credits, /Positions approximate, not surveyed: \d/);
-    assert.doesNotThrow(() => C.assertSaid(w, {}, placement));
+    assert.doesNotThrow(() => C.assertSaid(w, { route: true }, placement));
     const bare = C.captionWords({ peak, route, terrain, placement, withRoute: false });
     assert.ok(!/OpenStreetMap|Positions/.test(bare.credits) && bare.route === null, 'no line, no camps: nothing of theirs to credit');
   }
+});
+
+test('all 15 routes: a picture with the route says how far the mapped line goes, and is refused without it', () => {
+  const notes = Object.fromEntries(all.map((r) => [r.id, F.routeNotes(r.placement)]));
+  const none = ['No mapped route. Camps only.'], start = 'Route line starts 660 m from Everest Base Camp.';
+  assert.deepEqual(notes, {
+    'everest-south-col': [start],
+    'everest-north-col': ['Route line has a gap near Interim Camp: two mapped pieces, 120 m apart, are not joined.'],
+    'k2-abruzzi': ['Mapped route ends 80 m beyond Camp 1. Upper route not shown.'],
+    'kangchenjunga-sw-face': none,
+    'lhotse-west-face': [start, 'Mapped route to Camp 3 only. Upper route not shown.'],
+    'makalu-nw-ridge': none, 'cho-oyu-nw-ridge': none, 'dhaulagiri-ne-ridge': none,
+    'manaslu-ne-face': [],
+    'nanga-parbat-kinshofer': none,
+    'annapurna-north-face': ['Mapped route ends 1,080 m beyond Camp 2. Upper route not shown.'],
+    'gasherbrum-i-japanese-couloir': ['Mapped route ends 200 m beyond Camp 1. Upper route not shown.'],
+    'broad-peak-west-face': ['Route line starts 210 m from Base Camp.', 'Mapped route ends 80 m short of Col between the Central and Main summits. Upper route not shown.'],
+    'gasherbrum-ii-sw-ridge': ['Mapped route ends 200 m beyond Camp 1. Upper route not shown.'],
+    'shishapangma-north': none,
+  });
+  for (const { id, peak, route, terrain, placement } of all) {
+    // The same, worked out again from the stored line: whether it reaches the summit, in how many pieces.
+    const m = placement.mapped, top = placement.waypoints.at(-1), end = m?.points.at(-1), text = notes[id].join(' ');
+    assert.equal(/Upper route not shown/.test(text), Boolean(m) && Math.hypot(end.x - top.x, end.y - top.y) > 0.15, id);
+    assert.equal(/has a gap/.test(text), (m?.pieces.length ?? 0) > 1, id);
+    const draw = (words, drawn = {}) => C.drawFrame(null, { shot: { draw() { throw new Error('drawn'); } }, cap: { u: 1 }, words, drawn, placement, w: 9, h: 9, scene: {} });
+    const words = C.captionWords({ peak, route, terrain, placement });
+    assert.throws(() => draw(words), /^Error: drawn/, id);
+    for (const n of notes[id]) assert.throws(() => draw({ ...words, notes: words.notes.filter((t) => t !== n) }), /would not say/, `${id}: ${n}`);
+    // A dashed line, if one is ever drawn, is said to be one.
+    assert.throws(() => draw(words, { dashed: true }), /would not say .Dashed: approximate, not mapped\./, id);
+    assert.throws(() => draw(C.captionWords({ peak, route, terrain, placement, drawn: { dashed: true } }), { dashed: true }), /^Error: drawn/);
+    assert.deepEqual(C.captionWords({ peak, route, terrain, placement, withRoute: false }).notes, ['Drawn from elevation data, not a photograph', 'Snow drawn from slope, not observed', 'Not for navigation'], 'no route drawn, nothing to say of it');
+  }
+  assert.throws(() => C.requiredNotes({ route: true }, null), /not drawn in a picture without the words/);
+});
+
+test('a gap between two camps is named by them', () => {
+  const w = (id, name, x) => ({ id, name, x, y: 0, kind: 'camp', mark: 'sourced', placed: true, altMinM: 1, altMaxM: 1 });
+  const camps = [w('a', 'Camp 1', 0), w('b', 'Camp 2', 2), w('c', 'Summit', 4)], points = [0, 1, 1.9, 3.9, 4].map((x) => ({ x, y: 0 }));
+  points[2].x = 1.2; points[3].x = 1.9;
+  const placement = { waypoints: camps, placed: camps, mapped: { points, pieces: [{ from: 0, to: 1 }, { from: 3, to: 4 }], breaks: new Set([1]) } };
+  placement.mapped.points[1].x = 0.3;
+  assert.deepEqual(F.routeNotes(placement), ['Route line has a gap: nothing is mapped between Camp 1 and Camp 2.']);
 });
 
 test('sample data, a chosen cloud look and hazard areas bring their own words, or no picture is made', () => {

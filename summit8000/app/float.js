@@ -12,12 +12,13 @@ import { layout, onLayout, createSheet, creditStrip } from './glass.js';
  *     Every well of the columns has to be in one of the two lists. headScrolls: on a raised phone
  *     sheet the head goes with the rest instead of keeping its height.
  *   strip: the credit strip, or null.
+ *   onHeight(): the sheet has another height; before onFrame.
  *   onFrame(elements): what lies over the scene, whenever that changes.
  * Returns { sheet, frame(), stop() }.
  */
-export function floating({ root, label, columns, sheet: parts, strip = null, onFrame = () => {}, onArrange = () => {} }) {
+export function floating({ root, label, columns, sheet: parts, strip = null, onFrame = () => {}, onHeight = () => {}, onArrange = () => {} }) {
   let stopped = false;
-  const sheet = createSheet({ label, onHeight: () => frame() });
+  const sheet = createSheet({ label, onHeight: () => { onHeight(); frame(); } });
   const boxes = columns.map((c) => ({ ...c, box: el('div', { class: `fl-${c.name}` }) }));
   // Moved only when it changes sides, so nothing in it is rebuilt.
   const placeHead = () => {
