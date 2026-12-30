@@ -4,7 +4,9 @@
 // terrain model (its grid and source are read from the terrain file) or of the route data, with
 // its range; nothing here is a verdict.
 
-import { el, clear, fill, label, chip, sampleChip, limitsDetails, waypointStatusList, fmtNum, fmtRange, NO_VALUE, CONTROLS_HELP, summitHeightNote } from '../ui.js';
+import { el, fill, chip, limitsDetails, waypointStatusList, fmtNum, fmtRange, NO_VALUE, CONTROLS_HELP, summitHeightNote } from '../ui.js';
+import { segments } from '../glass.js';
+import { floating, stripFor, option } from '../float.js';
 import { LIMITS as SOLAR_LIMITS } from '../solar.js';
 import * as L from './view3d-logic.js';
 
@@ -16,7 +18,7 @@ const WEATHER = [
   { id: 'jet-wind', label: 'Jet-stream wind', enabled: false },
   { id: 'storm', label: 'Storm from forecast', enabled: false },
 ];
-const LOS_TONE = { clear: 'positive', blocked: 'alert', unsettled: 'sample', unknown: null };
+const LOS_TONE = { clear: null, blocked: 'alert', unsettled: 'sample', unknown: null }; // never green: it is geometry, not a verdict
 
 const shortName = (name) => String(name ?? '').replace(/\s*\(.*\)\s*$/, '');
 const altText = (w) => (Math.round(w.altMinM) === Math.round(w.altMaxM) ? `${fmtNum(w.altM)} m` : `${fmtRange(w.altMinM, w.altMaxM)} m`);
@@ -63,12 +65,12 @@ function mount(host, ctx) {
   };
 
   // ---------- skeleton ----------
-  const modeLabel = el('span', { class: 'v3d__mode' }, '3D view');
-  const heading = el('h1', { class: 'v3d__title', id: 'v3d-title' }, `${peak.name} \u00b7 ${route.name}`);
+  const modeLabel = el('span', { class: 'v3d__mode eyebrow' }, '3D view');
+  const heading = el('h1', { class: 'v3d__title ptitle', id: 'v3d-title' }, `${peak.name} \u00b7 ${route.name}`);
   const readout = (id, name) => {
-    const value = el('dd', { class: 'v3d-ro__value' }, NO_VALUE);
+    const value = el('dd', { class: 'v3d-ro__value num' }, NO_VALUE);
     const sub = el('dd', { class: 'v3d-ro__sub' });
-    return { id, value, sub, node: el('div', { class: 'v3d-ro', 'data-readout': id }, el('dt', { class: 'label' }, name), value, sub) };
+    return { id, value, sub, node: el('div', { class: 'v3d-ro', 'data-readout': id }, el('dt', {}, name), value, sub) };
   };
   const ro = {
     alt: readout('altitude', 'Altitude'),
@@ -77,15 +79,9 @@ function mount(host, ctx) {
     sun: readout('sun', 'Sun'),
     cursor: readout('cursor', 'Under cursor'),
   };
-  const terrainHost = el('div', { class: 'v3d__terrain' });
-  const controls = el('div', { class: 'v3d__controls' });
-  const side = el('div', { class: 'v3d__side' });
-  const root = el('section', { class: ['v3d', !terrain && !embedded && 'v3d--no-terrain', embedded && 'v3d--embedded'], 'aria-labelledby': 'v3d-title' },
-    el('div', { class: 'v3d__top' },
-      el('div', { class: 'v3d__head' }, modeLabel, heading),
-      el('dl', { class: 'v3d__readouts' }, Object.values(ro).map((r) => r.node))),
-    terrainHost,
-    el('div', { class: 'v3d__bottom' }, controls, side));
+  const well = (cls, ...children) => el('div', { class: ['glass-well-thick fl-well', cls] }, children);
+  const terrainHost = el('div', { class: 'v3d__terrain immersive__map' });
+  const root = el('section', { class: ['v3d fl immersive', embedded && 'v3d--embedded'], 'aria-labelledby': 'v3d-title' }, terrainHost);
   host.append(root);
   // Set before anything else can throw, so a failed mount still releases what it made.
   cleanup = () => {
@@ -95,23 +91,15 @@ function mount(host, ctx) {
 
   const view = ctx.createTerrainView(terrainHost, { terrain, route, peak });
   disposers.push(() => view.dispose());
-  root.classList.toggle('v3d--no-webgl', view.webgl === false);
   const applyLayers = () => view.setLayers({ route: state.routeLine, camps: true, tracks: true, hazards: false, wind: false });
   applyLayers();
 
-  // The terrain view's own caption would open underneath this view's panels, so its text is
-  // moved into the limits list here instead.
-  const caption = terrainHost.querySelector('.tv__caption');
-  const captionSummary = caption ? [...caption.querySelectorAll('.tv__caption-text > *')].map((n) => n.textContent).join(' \u00b7 ') : null;
-  const captionItems = caption ? [...caption.querySelectorAll('li')].map((li) => li.textContent) : [];
-  if (caption) caption.hidden = true;
-
   // ---------- viewpoint ----------
-  const standSelect = el('select', { id: 'v3d-stand' },
+  const standSelect = el('select', { id: 'v3d-stand', class: 'fl-select' },
     poly.map((w) => el('option', { value: w.id }, `${shortName(w.name)} \u00b7 ${altText(w)}${w.mark === 'derived' ? ' \u00b7 derived' : ''}`)),
     notPlacedOptions());
-  const standBtn = el('button', { type: 'button', class: 'btn', 'aria-pressed': 'false' }, 'Stand here');
-  const orbitBtn = el('button', { type: 'button', class: 'btn', 'aria-pressed': 'true' }, 'Free orbit');
+  const standBtn = el('button', { type: 'button', class: 'glass-tab', 'aria-pressed': 'false' }, 'Stand here');
+  const orbitBtn = el('button', { type: 'button', class: 'glass-tab', 'aria-pressed': 'true' }, 'Free orbit');
   function standAt(id) {
     const w = poly.find((p) => p.id === id);
     if (!w) return;
@@ -124,7 +112,7 @@ function mount(host, ctx) {
   standSelect.addEventListener('change', () => standAt(standSelect.value));
   standBtn.addEventListener('click', () => standAt(standSelect.value));
   orbitBtn.addEventListener('click', () => { view.setCamera({ preset: 'overview' }); updateCamera(true); });
-  const routeBtn = el('button', { type: 'button', class: 'btn', 'aria-pressed': 'true' }, 'Route line');
+  const routeBtn = el('button', { type: 'button', class: 'glass-chip v3d__routebtn', 'aria-pressed': 'true' }, 'Route line');
   function setRouteLine(on) {
     state.routeLine = on;
     routeBtn.setAttribute('aria-pressed', String(on));
@@ -139,16 +127,12 @@ function mount(host, ctx) {
 
   // ---------- time of day ----------
   const dateText = el('span', { class: 'v3d__date' });
-  const dateChip = sampleChip();
-  const presetRow = el('div', { class: 'v3d__btnrow' });
-  const slider = el('input', { type: 'range', id: 'v3d-time', min: 0, max: 1435, step: 5 });
+  const dateChip = el('span', { class: 'glass-label-safety', title: 'Synthetic values for rehearsal and demonstration; not observations.' }, 'Sample data');
+  const presetRow = el('div', { class: 'opts' });
+  const slider = el('input', { type: 'range', class: 'range', id: 'v3d-time', min: 0, max: 1435, step: 5 });
   const timeOut = el('output', { class: 'v3d__timeout', for: 'v3d-time' });
-  const sunTimes = el('p', { class: 'v3d__hint' });
+  const sunTimes = el('p', { class: 'fine v3d__suntimes' });
   const presetBtns = new Map();
-
-  function twoLine(main, sub) {
-    return [el('span', { class: 'v3d-btn__main' }, main), el('span', { class: 'v3d-btn__sub' }, sub)];
-  }
 
   function buildDay() {
     const nowMs = Date.parse(store.get().now);
@@ -160,10 +144,8 @@ function mount(host, ctx) {
     dateText.textContent = `${L.localDateText(state.dayStartMs, tz.utcOffsetMinutes)} \u00b7 scenario date`;
     presetBtns.clear();
     fill(presetRow, ...state.presets.map((p) => {
-      const b = el('button', {
-        type: 'button', class: 'btn v3d-btn', 'aria-pressed': 'false', disabled: p.minutes === null,
-        title: `${p.label}: ${p.basis}`, 'data-preset': p.id,
-      }, twoLine(p.label, p.minutes === null ? 'not this day' : L.clockFromMinutes(p.minutes)));
+      const b = option(p.label, p.minutes === null ? 'not this day' : L.clockFromMinutes(p.minutes),
+        { class: 'v3d-btn', disabled: p.minutes === null, title: `${p.label}: ${p.basis}`, 'data-preset': p.id });
       b.addEventListener('click', () => { state.followClock = p.id === 'clock'; setMinutes(p.minutes); });
       presetBtns.set(p.id, b);
       return b;
@@ -194,41 +176,83 @@ function mount(host, ctx) {
   slider.addEventListener('input', () => { state.followClock = false; setMinutes(Number(slider.value)); });
 
   // ---------- weather scenario ----------
-  // The browser preview draws clear weather only. In a 3D host the choice is sent to it.
+  // The browser preview draws clear weather only. In a 3D host the choice is sent to it, and it
+  // takes the cloud back from the cloud control.
   const weatherBtns = new Map();
   const showWeather = () => {
     const cur = store.get().weatherScenario ?? 'clear';
-    for (const [id, b] of weatherBtns) b.setAttribute('aria-pressed', String(id === cur));
+    for (const [id, b] of weatherBtns) b.setAttribute('aria-pressed', String(id === cur && !store.get().cloudLook));
   };
-  const weatherRow = el('div', { class: 'v3d__btnrow' }, WEATHER.map((w) => {
-    if (!w.enabled && !embedded) return el('button', { type: 'button', class: 'btn v3d-btn v3d-btn--off', disabled: true }, twoLine(w.label, 'in the Unreal viewer'));
-    const b = el('button', { type: 'button', class: 'btn v3d-btn', 'aria-pressed': 'false', 'data-weather': w.id }, w.label);
-    if (embedded) b.addEventListener('click', () => store.set({ weatherScenario: w.id }));
+  const weatherRow = el('div', { class: 'opts' }, WEATHER.map((w) => {
+    if (!w.enabled && !embedded) return option(w.label, 'in the Unreal viewer', { class: 'v3d-btn v3d-btn--off', disabled: true, 'aria-pressed': null });
+    const b = option(w.label, null, { class: 'v3d-btn', 'data-weather': w.id });
+    if (embedded) b.addEventListener('click', () => store.set({ weatherScenario: w.id, cloudLook: null }));
     weatherBtns.set(w.id, b);
     return b;
   }));
   showWeather();
 
-  controls.append(
-    el('div', { class: 'v3d__group' },
-      el('label', { class: 'label', for: 'v3d-stand' }, 'Viewpoint \u00b7 stand at'),
-      el('div', { class: 'v3d__btnrow' }, el('div', { class: 'v3d__field' }, standSelect), standBtn, orbitBtn, routeBtn),
-      view.webgl === false && el('p', { class: 'v3d__hint' }, 'Viewpoints need the 3D view, which could not start in this browser.')),
-    el('div', { class: 'v3d__group' },
-      el('div', { class: 'v3d__grouphead' }, label('Time of day'), dateText, dateChip),
-      presetRow,
-      el('div', { class: 'v3d__time' }, el('label', { for: 'v3d-time' }, 'Local time'), slider, timeOut),
-      sunTimes),
-    el('div', { class: 'v3d__group' }, label('Weather scenario'), weatherRow));
+  // ---------- cloud (a 3D host that lists "cloudLook"; unreal/EMBED.md, section 8a) ----------
+  const cloud = buildCloud();
+  function buildCloud() {
+    const range = L.cloudHeightRange(peak.elevationM);
+    const looks = new Map(L.CLOUD_LOOKS.map((c) => [c.id, option(c.label, null, { 'data-cloud': c.id, onClick: () => store.set({ cloudLook: L.pickCloudLook(c.id) }) })]));
+    const amount = el('input', { id: 'v3d-cloud-amount', class: 'range', type: 'range', min: 0, max: 100, step: 5 });
+    const height = el('input', { id: 'v3d-cloud-height', class: 'range', type: 'range', min: range.min, max: range.max, step: 50 });
+    const amountOut = el('output', { for: 'v3d-cloud-amount' }), heightOut = el('output', { for: 'v3d-cloud-height' });
+    const change = (patch) => { const cur = store.get().cloudLook; if (cur) store.set({ cloudLook: { ...cur, ...patch } }); };
+    amount.addEventListener('input', () => change({ amount: Number(amount.value) / 100 }));
+    height.addEventListener('input', () => change({ baseM: Number(height.value) }));
+    const says = el('p', { class: 'fine', role: 'status' });
+    const box = well('v3d__cloud',
+      el('div', { class: 'fl-row' }, el('h2', { class: 'fl-h', id: 'v3d-cloud-h' }, 'Cloud'), el('span', { class: 'glass-label-safety' }, 'Illustrative, not a forecast')),
+      el('div', { class: 'opts', role: 'group', 'aria-labelledby': 'v3d-cloud-h' }, [...looks.values()]),
+      el('div', { class: 'slide' }, el('label', { for: 'v3d-cloud-amount' }, 'Amount'), amountOut, amount),
+      el('div', { class: 'slide' }, el('label', { for: 'v3d-cloud-height' }, 'Height of the cloud base'), heightOut, height),
+      says);
+    const show = () => {
+      const st1 = store.get(), cur = st1.cloudLook ?? null;
+      box.hidden = st1.hostClouds !== true;
+      for (const [id, b] of looks) b.setAttribute('aria-pressed', String(cur?.look === id));
+      amount.disabled = height.disabled = !cur;
+      amount.value = String(Math.round((cur?.amount ?? 0.5) * 100));
+      amountOut.textContent = cur ? `${Math.round(cur.amount * 100)} %` : NO_VALUE;
+      height.value = String(cur?.baseM ?? range.start);
+      heightOut.textContent = !cur ? NO_VALUE : cur.baseM === undefined ? 'set by the look' : `${fmtNum(cur.baseM)} m`;
+      height.setAttribute('aria-valuetext', cur?.baseM === undefined ? 'set by the look' : `${fmtNum(cur.baseM)} metres above sea level`);
+      says.textContent = cur ? 'Choosing a weather scenario below hands the cloud back to it.' : 'The cloud follows the weather scenario. Choose a look to set it yourself.';
+    };
+    show();
+    return { box, show };
+  }
+
+  // ---------- the panels ----------
+  const headWell = well('v3d__head', modeLabel, heading,
+    terrain?.loadNote && el('p', { class: 'v3d__terrain-note', role: 'status' }, terrain.loadNote),
+    el('dl', { class: 'v3d__readouts' }, Object.values(ro).map((r) => r.node)));
+  const viewWell = well('v3d__viewpoint',
+    el('label', { class: 'fl-h', for: 'v3d-stand' }, 'Viewpoint'),
+    standSelect,
+    el('div', { class: 'v3d__viewrow' }, el('div', { class: 'seg seg--line', role: 'group', 'aria-label': 'Viewpoint' }, standBtn, orbitBtn), routeBtn),
+    view.webgl === false && el('p', { class: 'fine' }, 'Viewpoints need the 3D view, which could not start in this browser.'));
+  const pane = (name, ...children) => el('section', { class: 'fl-pane scroll', 'aria-label': name }, children);
+  const paneLight = pane('Time of day', well('v3d__controls',
+    el('div', { class: 'fl-row' }, el('h2', { class: 'fl-h' }, 'Time of day'), dateChip),
+    dateText, presetRow,
+    el('div', { class: 'slide' }, el('label', { for: 'v3d-time' }, 'Local time'), timeOut, slider),
+    sunTimes));
+  const paneWeather = pane('Cloud and weather', cloud.box, well(null, el('h2', { class: 'fl-h' }, 'Weather scenario'), weatherRow,
+    el('p', { class: 'fine' }, embedded ? 'How the 3D host draws the sky. Illustrative, not a forecast.' : 'This preview draws clear weather only.')));
 
   // ---------- line of sight ----------
-  const losBody = el('div', { class: 'v3d-los__body' });
-  // Closed until asked for, so the terrain stays clear; its A and B markers show only while open.
-  const losPanel = el('details', { class: 'v3d-los' }, el('summary', {}, el('span', { class: 'label' }, 'Line of sight check')), losBody);
-  losPanel.addEventListener('toggle', () => updateLos());
+  const losBody = well('v3d-los__body', el('h2', { class: 'fl-h' }, 'Line of sight check'));
+  // Its A and B markers show only while its tab is open, so the terrain stays clear.
+  const paneSight = pane('Line of sight', el('div', { class: 'v3d-los' }, losBody));
+  const paneNotes = pane('Notes and limits');
   const losResult = el('div', { class: 'v3d-los__result', role: 'status' });
   const losSelects = {};
   let pickBtn = null, pickHint = null;
+  let tab = 'light';
 
   function endpoint(end) {
     const e = state.los[end];
@@ -252,7 +276,7 @@ function mount(host, ctx) {
 
   function updateLos() {
     if (!terrain) return;
-    if (!losPanel.open) { state.arming = null; view.setMarkers([]); return; }
+    if (tab !== 'sight') { state.arming = null; view.setMarkers([]); return; }
     fillLosSelect('a');
     fillLosSelect('b');
     const A = endpoint('a'), B = endpoint('b');
@@ -309,7 +333,7 @@ function mount(host, ctx) {
 
   if (terrain) {
     for (const end of ['a', 'b']) {
-      const sel = el('select', { id: `v3d-los-${end}` });
+      const sel = el('select', { id: `v3d-los-${end}`, class: 'fl-select' });
       sel.addEventListener('change', () => {
         if (sel.value === PICK) return;
         state.los[end] = sel.value ? { wp: sel.value } : null;
@@ -317,9 +341,9 @@ function mount(host, ctx) {
       });
       losSelects[end] = sel;
     }
-    pickBtn = el('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', disabled: view.webgl === false }, 'Pick A and B on the terrain');
+    pickBtn = el('button', { type: 'button', class: 'glass-chip v3d-los__pick', 'aria-pressed': 'false', disabled: view.webgl === false }, 'Pick A and B on the terrain');
     pickBtn.addEventListener('click', () => { state.arming = state.arming ? null : 'a'; updateLos(); });
-    pickHint = el('p', { class: 'v3d__hint' });
+    pickHint = el('p', { class: 'fine' });
     losBody.append(
       el('div', { class: 'v3d-los__ends' },
         el('div', { class: 'v3d__field' }, el('label', { for: 'v3d-los-a' }, 'Point A'), losSelects.a),
@@ -355,9 +379,7 @@ function mount(host, ctx) {
     pc.notPlaced ? ` ${pc.notPlaced} of ${pc.total} waypoints are not placed on the terrain: \u201cStand here\u201d and line of sight are offered from placed waypoints only, and the list below says why each of the others is left out.` : '',
   ].join('');
   const limitItems = [
-    captionSummary,
     core.routes.SOURCED_MEANS,
-    ...captionItems,
     terrain ? core.terrain.FLAGS.find((f) => f.startsWith('lineOfSight')) ?? null : null,
     terrain ? `A line of sight is drawn between surface points on the ${words.grid} model. Rock steps, cornices and anything smaller than the grid are not in it, and a line from a waypoint is only as good as that waypoint\u2019s position (the waypoint list gives the source of each).${terrain.gapFill ? ` A result is called blocked or not blocked only when it clears \u00b1${core.terrain.losAllowance(terrain).settleM} m, even where every sample on the line is measured: the finer grid\u2019s summit check is one point and settles nothing elsewhere. Where the line crosses filled terrain, the result says so.` : ''}` : null,
     ...SOLAR_LIMITS,
@@ -367,14 +389,32 @@ function mount(host, ctx) {
     'The date and clock come from the scenario. While the Sample data chip shows, they are synthetic.',
     view.webgl === false ? null : CONTROLS_HELP,
   ].filter(Boolean);
-  side.append(
-    losPanel,
-    el('div', { class: 'v3d__note' },
-      el('p', {}, previewNote, unverifiedNote),
-      terrain?.loadNote && el('p', { class: 'v3d__terrain-note', role: 'status' }, terrain.loadNote),
-      summitHeightNote(peak, terrain) && el('p', { class: 'v3d__summit-height' }, summitHeightNote(peak, terrain)),
-      waypointStatusList(placement, { statusLine: core.routes.waypointStatusLine, notes: core.routes.placementNotes(placement).slice(1) }),
-      limitsDetails('Limits of this view', [...new Set(limitItems)])));
+  paneNotes.append(well('v3d__note',
+    el('h2', { class: 'fl-h' }, 'What this picture is'),
+    el('p', { class: 'fine' }, previewNote, unverifiedNote),
+    summitHeightNote(peak, terrain) && el('p', { class: 'fine v3d__summit-height' }, summitHeightNote(peak, terrain)),
+    waypointStatusList(placement, { statusLine: core.routes.waypointStatusLine, notes: core.routes.placementNotes(placement).slice(1) }),
+    limitsDetails('Limits of this view', [...new Set(limitItems)])));
+
+  const seg = segments([
+    { id: 'light', label: 'Light', pane: paneLight }, { id: 'weather', label: 'Weather', pane: paneWeather },
+    { id: 'sight', label: 'Sight line', pane: paneSight }, { id: 'notes', label: 'Notes', pane: paneNotes },
+  ], { label: 'Light, weather, sight line and notes', onChange: (id) => { tab = id; updateLos(); } });
+  const showCloud = () => { cloud.show(); seg.setLabel('weather', store.get().hostClouds === true ? 'Cloud' : 'Weather'); };
+
+  const left = el('aside', { class: 'fl-shell v3d__left', 'aria-label': 'Viewpoint and readouts' });
+  const right = el('aside', { class: 'fl-shell v3d__right', 'aria-label': 'Light, weather, sight line and notes' });
+  const strip = stripFor(view, terrainHost, terrain, 'Terrain is drawn by the 3D host. This page sends it the viewpoint, the sun, the cloud and the route.');
+  const float = floating({
+    root, label: '3D view panels', strip,
+    columns: [
+      { name: 'left', shells: [{ node: left, wells: [headWell, viewWell] }] },
+      { name: 'right', shells: [{ node: right, wells: [seg.bar, paneLight, paneWeather, paneSight, paneNotes] }] },
+    ],
+    sheet: { headScrolls: true, head: [headWell], body: [viewWell, seg.bar, paneLight, paneWeather, paneSight, paneNotes] },
+    onFrame: (over) => view.setFurniture?.(over),
+  });
+  disposers.push(() => float.stop());
 
   // ---------- camera readouts ----------
   function updateCamera(force = false) {
@@ -485,6 +525,7 @@ function mount(host, ctx) {
   disposers.push(store.subscribe((next, prev) => {
     if (next.now !== prev.now) buildDay();
     if (next.weatherScenario !== prev.weatherScenario) showWeather();
+    if (next.cloudLook !== prev.cloudLook || next.hostClouds !== prev.hostClouds) { showCloud(); showWeather(); }
     // A sun this control did not set came from the 3D host or another page: show it as given.
     const sun = next.sun;
     if (sun !== prev.sun && sun && (sun.azimuthDeg !== state.ownSun?.azimuthDeg || sun.elevationDeg !== state.ownSun?.elevationDeg)) {
@@ -499,12 +540,13 @@ function mount(host, ctx) {
   dateChip.hidden = !st.sampleData;
 
   buildDay();
-  updateLos();
+  seg.show('light');
+  showCloud();
   showCursor(undefined);
   // These panels lie over the terrain; the opening view is fitted to the part they leave clear.
   // The heading is written first so that its panel is measured at about its final height.
   updateCamera(true);
-  view.setFurniture?.([...root.querySelectorAll('.v3d__head, .v3d__readouts, .v3d__controls, .v3d-los, .v3d__note')]);
+  float.frame();
   updateCamera(true);
   if (view.webgl !== false) raf = requestAnimationFrame(tick);
 }

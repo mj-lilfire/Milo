@@ -142,6 +142,7 @@ test('every message type in the protocol has a payload validator', () => {
     hazardCells: { cellSizeKm: 0.03, cells: [[0, 0, 7000, 0.5]] },
     viewportRect: { x: 320, y: 56, width: 1280, height: 800, dpr: 1.5, windowWidth: 1920, windowHeight: 1080, visible: true },
     glassRects: { windowWidth: 1920, windowHeight: 1080, rects: [{ x: 24, y: 24, width: 860, height: 56, radius: 28, blur: true }], notes: { x: 24, y: 1056 } },
+    cloudLook: { look: 'collar', amount: 0.5, baseM: 6811, depthM: 1000 },
     pick: { positionKm: [1, 2], altM: 6000 },
     cameraChanged: { ...camera },
     error: { code: 'x', message: 'y' },
@@ -173,6 +174,13 @@ test('glassRects: bounded, refused whole when an entry is bad, radius held to ha
   ]) assert.equal(ok(bad).ok, false, JSON.stringify(bad));
   assert.deepEqual(ok({ notes: { x: -5, y: 5000 } }).payload.notes, { x: 0, y: 1080 });
   assert.equal('notes' in ok({ notes: undefined }).payload, false);
+});
+
+test('cloudLook: a named look with its amount, heights only in range, or nothing at all', () => {
+  const read = (p) => sanitizePayload('cloudLook', p);
+  assert.deepEqual(read({}).payload, {});
+  assert.deepEqual(read({ look: 'sea', amount: 0.333333, baseM: 6811.4, more: 1 }).payload, { look: 'sea', amount: 0.33, baseM: 6811 });
+  for (const bad of [{ look: 'fog', amount: 0.5 }, { look: 'sea' }, { look: 'sea', amount: 1.2 }, { look: 'sea', amount: '1' }, { baseM: 5000 }, { look: 'sea', amount: 1, baseM: 20 }, { look: 'sea', amount: 1, depthM: NaN }]) assert.equal(read(bad).ok, false, JSON.stringify(bad));
 });
 
 test('glassRects: the newest one is kept and sent to a host that joins later', () => {

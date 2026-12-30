@@ -80,6 +80,10 @@ run('references page', async (browser) => {
   await mounted(page, 'references'); await ready(page);
   check('the Sources panel of Live opens the page', true);
   await goView(page, 'weather');
+  await page.locator('.strip summary').first().click(); await page.locator('.strip__all a').first().click();
+  await mounted(page, 'references'); await ready(page);
+  check('so does the one of Weather', true);
+  await goView(page, 'plan');
   await page.click('#credits summary'); await page.click('#credits .credits__all a');
   await mounted(page, 'references'); await ready(page);
   check('the Sources foot of the other views opens it too', true);
@@ -102,6 +106,7 @@ run('references page', async (browser) => {
   const groups = R.groupSources(full, full.sources, {});
   check('a section for each kind of use, with its count', (await page.locator('.rf-list .hs-group__head span').allInnerTexts()).join('|') === groups.map((g) => n(g.items.length)).join('|'));
   const first = groups[0].items[0].s, row = page.locator('.rf-row').first();
+  await row.locator('a').filter({ hasText: first.label }).or(row.filter({ hasText: first.label })).first().waitFor();
   check('a row gives title, site, address, use, count and how it was read', [first.label, first.site, R.addressText(first.url), R.usesText(first, full), R.READ_WORDS[first.read].word].every((t) => (full && t)) && (await words(page, '.rf-row')).includes(first.label) && (await row.innerText()).includes(R.usesText(first, full)) && await row.locator('a').getAttribute('href') === first.url && await row.locator('a').getAttribute('rel') === 'noopener noreferrer');
   const hist = groups.find((g) => g.id === 'history');
   const took = await page.evaluate(async () => { const t = performance.now(); document.querySelector('[data-group="history"] .rf-all').click(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return performance.now() - t; });

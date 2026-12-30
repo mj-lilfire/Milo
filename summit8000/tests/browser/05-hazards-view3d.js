@@ -200,7 +200,7 @@ run('hazards and 3D view', async (browser) => {
   check('pointing at the terrain gives the height under the cursor with a range', /\d,\d{3}\s*m/.test(rCur['under cursor']) && /range|\u2013|\u00b1/.test(rCur['under cursor']), rCur['under cursor']);
 
   // ---- line of sight ----
-  await page.locator('#view .v3d-los > summary').click();
+  await page.click('#view [data-seg="sight"]');
   await page.selectOption('#v3d-los-a', 'bc');
   await page.selectOption('#v3d-los-b', 'summit');
   await settle(page, 500);
@@ -208,7 +208,7 @@ run('hazards and 3D view', async (browser) => {
   check('line of sight from Base Camp to the summit gives a result in words with terrain heights', los.length > 40 && /Terrain at A/.test(los) && /Terrain at B/.test(los), los.replace(/\n/g, ' ').slice(0, 160));
   await shot(page, '05-view3d-los.png');
 
-  check('the browser preview is described as generated, not photographed', /not photographed/i.test(await page.locator('#view .v3d__note').innerText()));
+  check('the browser preview is described as generated, not photographed', /not photographed/i.test(await words(page, '#view .v3d__note')));
   check('no console errors or page errors on the 3D view', errors.length === 0, errors.slice(0, 4).join(' | '));
   await page.context().close();
 

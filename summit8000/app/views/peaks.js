@@ -153,13 +153,14 @@ async function open() {
   skip.focus({ preventScroll: true });
   ctx.loadTerrain(row.id); // on its way while the camera is
   const flight = globe.fly(row.id);
-  let over = false, left = false;
+  let over = false, left = false, letGo;
+  const gone = new Promise((r) => { letGo = r; });
   const end = (e) => {
     if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
     e.preventDefault(); e.stopPropagation();
     if (!over) flight.skip();
   };
-  const leave = () => { left = true; flight.skip(); };
+  const leave = () => { left = true; flight.skip(); letGo(); };
   window.addEventListener('keydown', end, true);
   layer.addEventListener('pointerdown', end, true);
   skip.addEventListener('click', end); // a press by a screen reader sends no pointer event
@@ -178,9 +179,12 @@ async function open() {
   said.textContent = `Loading the terrain of ${row.name}`;
   try {
     // The last picture of the flight stays up until the Live view has drawn its first one.
-    await ctx.openRoute(routeId);
+    // Leaving for another view during the wait takes it down at once.
+    const opened = ctx.openRoute(routeId);
+    await Promise.race([opened, gone]);
+    if (left) { opened.catch((err) => console.warn('The peak could not be opened.', err)); return; }
     await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
-  } finally { finish(450); }
+  } finally { finish(left ? 0 : 450); }
   document.getElementById('view')?.focus({ preventScroll: true });
 }
 

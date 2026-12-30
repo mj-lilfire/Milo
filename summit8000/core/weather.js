@@ -49,21 +49,21 @@ export const FLAGS = Object.freeze([
   'The per-model key suffix convention (<variable>_<model>) in multi-model responses is from memory and unverified.',
   '350 hPa is not a documented level of the Open-Meteo forecast API (levels: 1000...500, 400, 300, 250...30) or of ECMWF open data; it is listed only on the GFS API page. Whether requesting an unlisted level returns nulls or an error was not tested.',
   "ECMWF models reach Open-Meteo as 3-hourly data (6-hourly after 144 h; AIFS 6-hourly throughout) and are interpolated to hourly, so short wind peaks can be smoothed. ECMWF's 06 and 18 UTC open-data runs stop at 144 h.",
-  'Values at altitude are free-air estimates interpolated between pressure levels. Ridge-crest speed-up and lee effects mean real gusts can exceed them (WS s6).',
-  'Global models at about 0.25 degree cannot represent an 8000 m summit; local wind, convection and snowfall amounts are not reliably captured (WS s6).',
-  'No authoritative go/no-go wind threshold exists (WS s4 gaps). The window threshold is a user input and windows are candidates only.',
-  'Each window carries modelAgreement: how closely the models agree with each other, from AGREEMENT_HEURISTIC (a design assumption with no source). It is not confidence that the window will occur: models that agree can all be wrong at an 8000 m summit, and a season is recorded where forecasts suggested a long window and the winds won (WS s5, s6).',
+  'Values at altitude are free-air estimates interpolated between pressure levels. Ridge-crest speed-up and lee effects mean real gusts can exceed them.',
+  'Global models at about 0.25 degree cannot represent an 8000 m summit; local wind, convection and snowfall amounts are not reliably captured.',
+  'No authoritative go/no-go wind threshold exists. The window threshold is a user input and windows are candidates only.',
+  'Each window carries modelAgreement: how closely the models agree with each other, from AGREEMENT_HEURISTIC (a design assumption with no source). It is not confidence that the window will occur: models that agree can all be wrong at an 8000 m summit, and a season is recorded where forecasts suggested a long window and the winds won.',
   'Lead time is measured from the reference time the caller supplies (the model run time or the current time), otherwise from the first timestamp of the series; the model run time is not read from the response.',
   'Units: wind and temperature are converted from the units the response declares; a missing unit is assumed to be the one buildForecastUrl requests and is flagged; an unrecognised wind or temperature unit is stored as null and flagged.',
-  'West pressure equation constants are as quoted in PM s1 (unverified at source); its inverse is marked [my calculation] there. West was fitted to low-latitude atmospheres and is not validated for the Karakoram.',
+  'West pressure equation constants are as quoted in the research notes (unverified at source); its inverse is worked out from them. West was fitted to low-latitude atmospheres and is not validated for the Karakoram.',
   'ERA5 CSV parsing is a stub: the notes do not describe the Copernicus point time-series CSV columns.',
-  'No station ground truth exists above base camp on thirteen of the fourteen peaks (WS s3); model output there is unvalidated.',
+  'No station ground truth exists above base camp on thirteen of the fourteen peaks; model output there is unvalidated.',
 ]);
 
 // Design assumption, not sourced. Exposed so a reviewer can see and change it.
 export const AGREEMENT_HEURISTIC = Object.freeze({
   verified: false,
-  source: 'design assumption (WS s6 inferences suggest spread, model agreement and lead time as the inputs; no numbers are given)',
+  source: 'design assumption (the research notes suggest spread, model agreement and lead time as the inputs; no numbers are given)',
   minModelsForHigher: 3,
   higherMaxSpreadFraction: 0.2, // max model spread as a fraction of the user threshold
   lowSpreadFraction: 0.5,
@@ -74,7 +74,7 @@ export const AGREEMENT_HEURISTIC = Object.freeze({
   higherMinHeadroomFraction: 0.2,
 });
 
-export const AGREEMENT_CAVEAT = 'Agreement between models is not confidence that the window will occur. Global models share the same blind spots at an 8000 m summit, and real ridge gusts can exceed the free-air value (WS s6).';
+export const AGREEMENT_CAVEAT = 'Agreement between models is not confidence that the window will occur. Global models share the same blind spots at an 8000 m summit, and real ridge gusts can exceed the free-air value.';
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const numOrNull = (v) => (isNum(v) ? v : null);
@@ -299,7 +299,7 @@ export function atAltitude(series, altM, { maxExtrapolationM = 300 } = {}) {
     responseElevationM: elev,
     altMinusResponseElevationM: isNum(elev) ? altM - elev : null,
     perModelMedianNearestLevelGapM: Object.fromEntries(Object.entries(out.models).map(([k, v]) => [k, v.medianNearestLevelGapM])),
-    note: 'Values are free-air estimates between pressure levels, not surface values. responseElevationM is the height the API reported for its surface fields (model grid-cell height only when downscaling is disabled); model terrain sits far below real 8000 m summits (WS s6).',
+    note: 'Values are free-air estimates between pressure levels, not surface values. responseElevationM is the height the API reported for its surface fields (model grid-cell height only when downscaling is disabled); model terrain sits far below real 8000 m summits.',
   };
   return out;
 }
@@ -370,7 +370,7 @@ function describeAgreement({ minModels, maxSpread, minAgreement, leadHours, lead
     return {
       ...base, level: null, kind: 'reanalysis',
       reasons: ['reanalysis replay: a reconstruction of past conditions, not a forecast, so no forecast agreement level applies'],
-      caveat: 'Replayed values are reanalysis reconstructions, not observations; local wind in complex terrain is not captured (WS s2, s6).',
+      caveat: 'Replayed values are reanalysis reconstructions, not observations; local wind in complex terrain is not captured.',
       basis: 'not applicable to reanalysis',
     };
   }
@@ -472,10 +472,10 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
     kind,
     windows,
     caveats: [
-      ...(kind === 'reanalysis' ? ['Reanalysis replay: periods are reconstructions of past conditions, not forecasts and not observations (WS s6).'] : []),
+      ...(kind === 'reanalysis' ? ['Reanalysis replay: periods are reconstructions of past conditions, not forecasts and not observations.'] : []),
       AGREEMENT_CAVEAT,
       'Candidate windows are periods where forecast free-air wind is at or below the threshold you entered. They are not a verdict on whether to climb.',
-      'No authoritative wind threshold exists; season reporting uses roughly 30 km/h as a good day and about 50 km/h as an upper limit (WS s4, unverified).',
+      'No authoritative wind threshold exists; season reporting uses roughly 30 km/h as a good day and about 50 km/h as an upper limit (unverified).',
       'Real ridge-crest gusts can exceed the free-air estimate; temperature, precipitation, snow conditions and route state are not considered here.',
     ],
   };
@@ -546,7 +546,7 @@ export function summitPressure(series, altM) {
     verified: false,
     notes: [
       'Range is across models only; it understates true uncertainty.',
-      'Equivalent altitude uses the inverse West equation (PM s1, unverified; not validated for the Karakoram).',
+      'Equivalent altitude uses the inverse West equation (unverified; not validated for the Karakoram).',
     ],
   };
 }
@@ -564,7 +564,7 @@ export const REPLAY_SERIES_SHAPE = Object.freeze({
   meta: '{ kind: "reanalysis", source: string, lat, lon, responseElevationM: number|null }',
   flags: 'string[]',
   units: 'wind km/h, direction degrees the wind blows from, temperature C, geopotential HEIGHT in metres (ERA5 geopotential in m2/s2 must be divided by 9.80665 first)',
-  caveat: 'Replayed values are reanalysis reconstructions, not observations (WS s6). Pressure is the most trustworthy replayed variable; ridge gusts and local snowfall the least (WS s2).',
+  caveat: 'Replayed values are reanalysis reconstructions, not observations. Pressure is the most trustworthy replayed variable; ridge gusts and local snowfall the least.',
 });
 
 // Builds a replay series from already-decoded arrays, validating lengths. levels: { <hPa>: { windKmh, windDirDeg, tempC, geopotentialM } }.
@@ -587,7 +587,7 @@ export function makeReplaySeries({ times, levels, model = 'era5', source = 'era5
     times: timesMs.map((ms) => new Date(ms).toISOString()), timesMs,
     models: { [model]: { levels: out, surface: {} } },
     meta: { kind: 'reanalysis', source, lat, lon, responseElevationM },
-    flags: ['reanalysis reconstruction, not observation; local wind in complex terrain is not captured (WS s2, s6)'],
+    flags: ['reanalysis reconstruction, not observation; local wind in complex terrain is not captured'],
   };
 }
 
