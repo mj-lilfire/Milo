@@ -61,7 +61,24 @@
      "quote": "Shishapangma was first climbed, via the Northern Route, on 2 May 1964 by a Chinese expedition led by [[Xu Jing (mountaineer)|Xǔ Jìng]]."
     }
    ],
-   "note": "Name spellings follow 8000ers.com / ExplorersWeb (Wade-Giles); Wikipedia gives the same ten in pinyin (Xu Jing, Zhang Junyan, Wang Fuzhou, Wu Zongyue, Chen San, Soinam Dorjê, Cheng Tianliang, Migmar Zhaxi, Dorjê, Yun Deng)."
+   "note": "Name spellings follow 8000ers.com / ExplorersWeb (Wade-Giles); Wikipedia gives the same ten in pinyin (Xu Jing, Zhang Junyan, Wang Fuzhou, Wu Zongyue, Chen San, Soinam Dorjê, Cheng Tianliang, Migmar Zhaxi, Dorjê, Yun Deng).",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma/",
+     "quote": "Then, early in 1964, a 195-man expedition was formed under the leadership of Hsu Ching.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma/",
+     "quote": "Ten climbers, including the leader, were said to have reached the summit on May 2.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+     "quote": "The first ascent was made in 1964 by the Chinese, who had 195 members working on the northern side.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   "firstWinterAscent": {
    "date": "2005-01-14",
@@ -95,6 +112,18 @@
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
      "quote": "MORAWSKI Piotr POL 14. 01. 2005 SW Face (Right Part) - SE Ridge"
     }
+   ],
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-first-winter-ascent/",
+     "quote": "What happened the next morning (January 14) was not a climb but a run to the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/winter-ascents-definitions-for-tibet-china-and-nepal/",
+     "quote": "The official definition of a winter ascent in China and Tibet seemed to have been resolved with the January 2005 ascent of Shishapangma by Piotr Morawski and Simone Moro. They were issued a certificate from the CTMA (China Tibet Mountaineering Association) stating they had made the peak’s first winter ascent.",
+     "addedFrom": "aaj-pass"
+    }
    ]
   },
   "firstWithoutSupplementaryOxygen": null,
@@ -120,9 +149,45 @@
      "url": "https://en.wikipedia.org/wiki/Shishapangma",
      "quote": "1981: 30 April, \"Northern Route\", (4th ascent) by [[Junko Tabei]], Rinzing Phinzo and Gyalbu Jiabu, as part of a Japanese women's expedition."
     }
+   ],
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma/",
+     "quote": "Without oxygen, I climbed to the summit (8012 meters, 26,285 feet) on April 30 along with two Chinese assistants.",
+     "addedFrom": "aaj-pass",
+     "note": "Tabei's own AAJ report; it does not use the words \"first woman\" either. She gives herself as leader of the nine-member expedition."
+    }
    ]
   },
-  "firstSkiOrSnowboardDescent": null,
+  "firstSkiOrSnowboardDescent": {
+   "date": "1985-05",
+   "season": "spring",
+   "team": "Austrian-Swiss expedition",
+   "people": [
+    {
+     "name": "Oswald Gassler",
+     "nationalityAsGiven": "Austrian"
+    }
+   ],
+   "leader": null,
+   "style": "ski descent; the expedition reports \"no high-altitude porters and no artificial oxygen\"",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-shishapangma-2/",
+   "quote": "Oswald Gassler made the first ski descent of the mountain.",
+   "addedFrom": "aaj-pass",
+   "note": "The AAJ page (Climb Year: 1985) gives summit days of 10, 12 and 19 May without saying which was Gassler's or where the ski descent began; the 8000ers.com ascents list has \"GASSLER Oswald A … 10. 05. 1985 NE Face - Chinese traverse\". Later AAJ pages record a snowboard descent from the Central Summit to base camp (Cyril Destremau, reported) and a 2000 ski descent from the Central Summit (Steve and Mike Marolt).",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shishapangma-2/",
+     "quote": "We divided into three groups and reached the summit on May 10, 12 and 19.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-southwest-face-attempt-and-tragedy/",
+     "quote": "Shishapangma has been skied via the regular route, but never by the steeper southwest side.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
   "otherFirsts": [
    {
     "what": "First ascent from the south / first route on the south-west face / first alpine-style ascent",
@@ -179,7 +244,7 @@
       "nationalityAsGiven": "GER"
      }
     ],
-    "leader": null,
+    "leader": "Manfred Abelein and Günter Sturm",
     "style": null,
     "sourceUrl": "https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/",
     "quote": "In May 1980, a six-person German expedition carried out the second ascent of the peak, via the same route.",
@@ -193,7 +258,12 @@
       "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
       "quote": "STURM Manfred GER 12. 05. 1980 NE Face - Chinese traverse"
      }
-    ]
+    ],
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-second-ascent/",
+     "quote": "An expedition of the German Alpine Club’s Mountain and Ski School was led by … Manfred Abelein and Günter Sturm",
+     "addedFrom": "aaj-pass"
+    }
    },
    {
     "what": "Solo ascent of the south-west face by a new route (earliest solo of the face found; no fetched page uses the words \"first solo\")",
@@ -361,6 +431,114 @@
       "quote": "|1987||China||[[Shishapangma]]||West Ridge||New Route, Alpine style, Ski Descent"
      }
     ]
+   },
+   {
+    "what": "First ascent of the West Peak (c. 7,966 m)",
+    "date": "1987-09-18",
+    "season": "autumn",
+    "team": "international expedition led by Jerzy Kukuczka",
+    "people": [
+     {
+      "name": "Jerzy Kukuczka",
+      "nationalityAsGiven": "Polish"
+     },
+     {
+      "name": "Artur Hajzer",
+      "nationalityAsGiven": "Polish"
+     }
+    ],
+    "leader": "Jerzy Kukuczka",
+    "style": "alpine style, three days",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-and-kukuczkas-14th-8000er/",
+    "quote": "On the way they made the first ascent of the western peak (c. 7966 meters, 26,083 feet).",
+    "addedFrom": "aaj-pass",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+      "quote": "We crossed over the west summit, which had never been reached before.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   {
+    "what": "First American ascent",
+    "date": "1983-09-30",
+    "season": "autumn",
+    "team": "American expedition",
+    "people": [
+     {
+      "name": "Mike Browning",
+      "nationalityAsGiven": "American"
+     },
+     {
+      "name": "Chris Pizzo",
+      "nationalityAsGiven": "American"
+     },
+     {
+      "name": "Glenn Porzak",
+      "nationalityAsGiven": "American"
+     }
+    ],
+    "leader": "Glenn Porzak",
+    "style": null,
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/shisha-pangma-first-american-ascent/",
+    "quote": "Ascent: Shisha Pangma, 8013 or 8046 meters*, 26,290 or 26,398 feet, via the Northeast Face, on September 30, 1983 (Browning, Pizzo, Porzak).",
+    "addedFrom": "aaj-pass",
+    "note": "\"First American Ascent\" is the AAJ article title; the text says the party was toasted \"as the first Americans to climb not only Shisha Pangma, but an 8000-meter peak via an approach through China and Tibet\".",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-first-american-ascent/",
+      "quote": "Shisha Pangma—First American Ascent",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-first-american-ascent/",
+      "quote": "Personnel: Glenn Porzak, leader; Mike Browning, John Cooley, David Graber, Brent Manning, Chris Pizzo, Ed Ramey and Marion, Sandy, Tom and Verne Read.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   {
+    "what": "First snowboard descent from the Central Summit to base camp (as reported)",
+    "date": null,
+    "season": null,
+    "team": "expedition led by Goran Kropp",
+    "people": [
+     {
+      "name": "Cyril Destremau",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": "Goran Kropp",
+    "style": "snowboard descent from the Central Summit, not the main summit",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma/",
+    "quote": "Cyril Destremau managed to make the first snowboard descent from the Central Summit all the way to base camp",
+    "addedFrom": "aaj-pass",
+    "note": "The AAJ note is second-hand (\"It was reported\", citing High Mountain Sports 180) and prints no date; it sits in AAJ vol. 40. Nationality of the snowboarder is not given on the page."
+   },
+   {
+    "what": "First solo of a new route on an 8,000 m peak in a single push and in a day (AAJ wording)",
+    "date": "1993-10-07",
+    "season": "autumn",
+    "team": "Polish-led international expedition",
+    "people": [
+     {
+      "name": "Krzysztof Wielicki",
+      "nationalityAsGiven": "Polish"
+     }
+    ],
+    "leader": "Krzysztof Wielicki",
+    "style": "solo, single push",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/alone-on-annapurna/",
+    "quote": "This was the first time a new route on an 8,000-meter peak had been soloed in a single push and in a day.",
+    "addedFrom": "aaj-pass",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-southwest-face-fast-solo-ascent-and-soloing-single-push-history/",
+      "quote": "In 1993 Wielicki soloed a new route to the right of the British route, reaching the summit in one day.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    }
   ]
  },
@@ -377,8 +555,8 @@
    "side": "north / north-east face and upper north ridge, Tibet (China)",
    "isNormalRoute": true,
    "matchesProjectRouteId": "shishapangma-north",
-   "description": "From a base camp north of the peak the 1964 party followed the 13 km Yabukangala Glacier from about 5,300 m to 6,705 m, then traversed a corridor east across the upper north ridge and continued on snow and ice slopes. ExplorersWeb describes the modern approach as straightforward glacier and snow slopes to Camp 3 (7,300 m) above a rocky band of about 250 m, after which climbers either follow the ridge over the central summit or traverse the face towards the East Ridge. The upper slope is described as avalanche-prone, especially in the post-monsoon season.",
-   "grade": null,
+   "description": "From a base camp north of the peak the 1964 party followed the 13 km Yabukangala Glacier from about 5,300 m to 6,705 m, then traversed a corridor east across the upper north ridge and continued on snow and ice slopes. ExplorersWeb describes the modern approach as straightforward glacier and snow slopes to Camp 3 (7,300 m) above a rocky band of about 250 m, after which climbers either follow the ridge over the central summit or traverse the face towards the East Ridge. The upper slope is described as avalanche-prone, especially in the post-monsoon season. AAJ pass: the 1983 American report describes the line in detail. From a 5,000 m base camp on the plain north of the massif the route follows the Nakedola River to the snout of the Yabukangala Glacier and the moraine on its west side (yaks to advance base at 5,700 m), crosses the icefall and a heavily crevassed 25 to 30 degree slope to a broad plateau (camp at 6,250 m), climbs a 30 to 40 degree headwall and turns east into a snow and ice corridor enclosed by the main peak on the right and the north peak on the left. A second, 40 to 45 degree headwall at the head of the corridor (about 6,900 to 7,300 m) gives access to the summit slopes, which are followed along the western edge of the summit block before a steep leftward traverse across the upper face; the 1983 party called a 50 degree slope after the traverse the crux. The same report notes that continuing straight up instead of traversing leads away from the main summit, and several AAJ notes place the start of the leftward \"Chinese traverse\" at about 7,700 to 7,900 m and describe it as avalanche-prone.",
+   "grade": "No formal grade given. Angles from the 1983 American report: 25-30 degree glacier slope, 30-40 degree headwall, 40-45 degree upper headwall, 45 degree slope below the traverse, 50 degree crux slope after the traverse.",
    "firstAscent": {
     "date": "1964-05-02",
     "season": "spring",
@@ -429,7 +607,19 @@
     "style": null,
     "sourceUrl": "https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/",
     "quote": "On May 2, 10 climbers (four Tibetans and six Chinese) reached the summit. The summiters were Chun-Yen Chang, San Chen, Tien-Liang Cheng, Doji, Ching Hsu, Migmar Trashi, Sodnam Doji, Fu-Zhou Wang, Tsung-Yue Wu, and Yonten.",
-    "corroboration": "Date and ten summiters agree across 8000ers.com (routes table and ascents list), ExplorersWeb and Wikipedia (name spellings differ)."
+    "corroboration": "Date and ten summiters agree across 8000ers.com (routes table and ascents list), ExplorersWeb and Wikipedia (name spellings differ).",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma/",
+      "quote": "Then, early in 1964, a 195-man expedition was formed under the leadership of Hsu Ching.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma/",
+      "quote": "Ten climbers, including the leader, were said to have reached the summit on May 2.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -438,7 +628,12 @@
    "notable": [
     "Second ascent of the mountain by the same route, 7 and 12 May 1980 (German expedition).",
     "8000ers.com states Nives Meroi and Romano Benet, long noted as Central-Peak only, \"made the Chinese traverse\".",
-    "8000ers.com fatalities table (to 2009) lists 8 deaths under \"Chinese traverse\" (1983, 1990, two in 1991, three in 1996, 2006)."
+    "8000ers.com fatalities table (to 2009) lists 8 deaths under \"Chinese traverse\" (1983, 1990, two in 1991, three in 1996, 2006).",
+    "AAJ: the 1980 German second-ascent expedition \"was led by … Manfred Abelein and Günter Sturm\"; summit parties on 7 and 12 May.",
+    "AAJ: Junko Tabei reports her 30 April 1981 ascent as made \"Without oxygen\" (the page does not call it a first).",
+    "AAJ: first American ascent on 30 September 1983 by this route (Mike Browning, Chris Pizzo, Glenn Porzak; leader Glenn Porzak).",
+    "AAJ: \"Oswald Gassler made the first ski descent of the mountain\" during the May 1985 Austrian-Swiss expedition, which reports \"no high-altitude porters and no artificial oxygen\".",
+    "AAJ (1965 note) reports the first ascent as a Chinese claim and says \"some mountaineers have received the news of summit success with skepticism\"; it gives the expedition as 195 strong."
    ],
    "sources": [
     {
@@ -464,8 +659,78 @@
     {
      "url": "https://www.8000ers.com/cms/en/shisha-pangma-general-info-198.html",
      "quote": "it was cleared, that they made the Chinese traverse"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-first-american-ascent/",
+     "quote": "The route to Camp III first traverses the benign icefall of the Yabukangala Glacier and then ascends a heavily crevassed 25° to 30° slope leading to a broad plateau.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-first-american-ascent/",
+     "quote": "This corridor, a kind of mini Everest Western Cwm, is enclosed on the south (right) by the main peak and by the north peak on the left. The steep headwall at the eastern end gives access to the summit slopes of Shisha Pangma.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-first-american-ascent/",
+     "quote": "Above this obstacle, we traversed steeply across the upper face; to continue straight up would have led us away from the peak’s main summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-central-summit/",
+     "quote": "On arriving at 7700 meters, where the Chinese route deviates to the left to traverse the northeast face, they decided against making the traverse which looked avalanche-prone.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascent-and-tragedy-2/",
+     "quote": "On May 20, we continued to follow the Chinese route up the north ridge with a traverse to the left at 7900 meters. There was much snow and avalanche danger on the traverse.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shishapangma-attempt/",
+     "quote": "Although technically easy, the route on the mountain is not free of objective danger. A large slab avalanche ran over 2000 feet of the route from Camp III to Camp IV.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-second-ascent/",
+     "quote": "An expedition of the German Alpine Club’s Mountain and Ski School was led by … Manfred Abelein and Günter Sturm",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shishapangma-2/",
+     "quote": "Oswald Gassler made the first ski descent of the mountain.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma/",
+     "quote": "Without oxygen, I climbed to the summit (8012 meters, 26,285 feet) on April 30 along with two Chinese assistants.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-first-american-ascent/",
+     "quote": "By October 12 we were back in Beijing being toasted by the Chinese as the first Americans to climb not only Shisha Pangma, but an 8000-meter peak via an approach through China and Tibet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-3/",
+     "quote": "It was the second ascent by Americans and the ninth ascent.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "grade",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   },
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-first-american-ascent/",
+    "quote": "The traverse was followed by the crux pitch, a 50° slope where we had to thrash up to our knees before finding relatively rotten ice.",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "ne-face-central-traverse-east-ridge",
@@ -477,7 +742,7 @@
    "side": "north / north-east face to upper east ridge, Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A variation from the north: from the north ridge that leads to the Central Peak the climbers traversed across a large part of the north face and finished along the upper East Ridge to the main summit. 8000ers.com notes it was a new route at the time and that two different variations of it followed many years later.",
+   "description": "A variation from the north: from the north ridge that leads to the Central Peak the climbers traversed across a large part of the north face and finished along the upper East Ridge to the main summit. 8000ers.com notes it was a new route at the time and that two different variations of it followed many years later. AAJ pass: the expedition report says the climbers followed the Chinese first-ascent route to Camp IV (23,075 ft, about 7,030 m), then on the summit slopes went farther east and climbed straight up to the ridge, which they followed to the top. The AAJ calls that ridge the northeast ridge; 8000ers.com calls it the East Ridge.",
    "grade": null,
    "firstAscent": {
     "date": "1980-10-13",
@@ -493,11 +758,28 @@
       "nationalityAsGiven": "A"
      }
     ],
-    "leader": null,
+    "leader": "Hans Mautner",
     "style": null,
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "2 a 13. 10. 1980 central traverse to E Ridge 8027 2 OBOJES Egon A",
-    "corroboration": "Date and both names agree in 8000ers.com and Wikipedia; ExplorersWeb gives October 1980 and \"two Austrian climbers\". Only 8000ers.com and ExplorersWeb name the line; Wikipedia calls it \"Northern Route\"."
+    "corroboration": "Date and both names agree in 8000ers.com and Wikipedia; ExplorersWeb gives October 1980 and \"two Austrian climbers\". Only 8000ers.com and ExplorersWeb name the line; Wikipedia calls it \"Northern Route\".",
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-second-ascent-2/",
+     "quote": "The Naturfreunde Expedition consisted of Hans Mautner, leader, … Egon Obojes, Karl Ölmüller, Kurt Pokos and Ewald Putz.",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-second-ascent-2/",
+      "quote": "On October 13 all but Pokos and Ölmüller set out from Camp IV. Putz and Obojes went ahead of the others, reaching the summit (8012 meters, 26,288 feet) at five P.M.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-second-ascent-2/",
+      "quote": "On the summit slopes they went farther east and then climbed straight to the northeast ridge, which they followed to the top.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -505,7 +787,8 @@
    "status": "climbed",
    "notable": [
     "Third ascent of the mountain. 8000ers.com: the route was published at the time \"but not mentioned in later publications\" and was cleared up only later.",
-    "Wikipedia lists this ascent simply as \"Northern Route\" (3rd ascent)."
+    "Wikipedia lists this ascent simply as \"Northern Route\" (3rd ascent).",
+    "AAJ: a third member continued alone towards the foresummit, fell on the descent in the dark and was found the next morning with serious injuries; the evacuation to base camp took four days."
    ],
    "sources": [
     {
@@ -519,8 +802,23 @@
     {
      "url": "https://en.wikipedia.org/wiki/Shishapangma",
      "quote": "1980: 13 October, \"Northern Route\", (3rd ascent) by Ewald Putz and Egon Obojes, as part of an Austrian expedition."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-second-ascent-2/",
+     "quote": "Our climbers followed the Chinese first-ascent route to Camp IV.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "firstAscent.leader",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   }
   },
   {
    "id": "ne-face-upper-traverse-west-ridge",
@@ -531,7 +829,7 @@
    "side": "north / north-east face to the summit (west) ridge, Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Listed by 8000ers.com as variation \"1 b\" of the Chinese route: an upper traverse of the north-east face finishing by the west ridge. No description of the line beyond the name was found on a fetched page.",
+   "description": "Listed by 8000ers.com as variation \"1 b\" of the Chinese route: an upper traverse of the north-east face finishing by the west ridge. AAJ pass: the AAJ gives no line description beyond saying the pair reached the summit \"by a route which lies to the right of the normal route\", and points to an article with a sketch of the northern routes in Alpin, May 1982 (not read).",
    "grade": null,
    "firstAscent": {
     "date": "1981-05-28",
@@ -551,14 +849,28 @@
     "style": null,
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "1 b 28. 05. 1981 upper traverse to W Ridge 8027 2 MESSNER Reinhold ITA",
-    "corroboration": "Date and both names agree in 8000ers.com and Wikipedia. Only 8000ers.com (and ExplorersWeb, without names) identifies it as a separate line; Wikipedia calls it \"Northern Route\"."
+    "corroboration": "Date and both names agree in 8000ers.com and Wikipedia. Only 8000ers.com (and ExplorersWeb, without names) identifies it as a separate line; Wikipedia calls it \"Northern Route\".",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-china-shishapangma-1981/",
+      "quote": "The pair got to the summit on May 27, 1981 by a route which lies to the right of the normal route.",
+      "addedFrom": "aaj-pass",
+      "note": "AAJ gives 27 May 1981; 8000ers.com gives 28 May 1981 (see disputes)."
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-2/",
+      "quote": "He and his fellow South-Tyrolean, Friedl Mutschlechner, reached the summit (8012 meters, 26,286 feet) from the Tibetan side.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com routes table (to 31.12.2009): 2 ascents (the first-ascent pair only).",
    "status": "climbed",
    "notable": [
-    "Fifth ascent of the mountain (Wikipedia, which lists it as \"Northern Route\")."
+    "Fifth ascent of the mountain (Wikipedia, which lists it as \"Northern Route\").",
+    "AAJ dates the ascent 27 May 1981; 8000ers.com and Wikipedia give 28 May 1981 (see disputes). The AAJ names no expedition leader."
    ],
    "sources": [
     {
@@ -568,8 +880,27 @@
     {
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
      "quote": "MESSNER Reinhold ITA … 28. 05. 1981 NE Face - Upper traverse to W Ridge"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-2/",
+     "quote": "Also members of the expedition were the Germans … Oswald Ölz and Gerd Baur.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shishapangma-1981/",
+     "quote": "An article with a sketch of the northern routes appears in Alpin of May 1982.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   }
   },
   {
    "id": "sw-face-british-route",
@@ -583,8 +914,8 @@
    "side": "south-west face, Tibet (China), reached from the Nyang Phu Glacier",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Climbed from the Nyang Phu Glacier up a couloir line on the south-west face, a face of mixed terrain and ice and snow couloirs that ExplorersWeb gives as 2,500 m high. The first-ascent party took three bivouacs on the way up, climbing mostly unroped until the upper sections, then descended the south-east ridge to about 7,315 m and down 45 to 55 degree couloirs. Wikipedia describes south-west face routes as more technically demanding, with 2,200 m of ascent on a 50-degree slope.",
-   "grade": null,
+   "description": "Climbed from the Nyang Phu Glacier up a couloir line on the south-west face, a face of mixed terrain and ice and snow couloirs that ExplorersWeb gives as 2,500 m high. The first-ascent party took three bivouacs on the way up, climbing mostly unroped until the upper sections, then descended the south-east ridge to about 7,315 m and down 45 to 55 degree couloirs. Wikipedia describes south-west face routes as more technically demanding, with 2,200 m of ascent on a 50-degree slope. AAJ pass (Doug Scott's own report): from Castle Camp (19,000 ft) the party traversed two miles across glaciers and under seracs to the foot of the face and climbed about 1,000 ft of easy rock and snow to a bivouac on a buttress. The line then slopes up from right to left to finish just south-east of the summit: 50 degree ice and snow (Scott took a rock rib alongside), then about 1,500 ft of mixed ground with some Grade V sections to a bivouac at 23,000 ft in the \"pea-pod\" snow couloir, the couloir climbed unroped to a bivouac at 25,000 ft, and on to the south-east ridge, which is followed for about 500 ft to the summit. Descent was by the south-east ridge to the 24,000 ft saddle with Pungpa Ri and then down 45 to 55 degree snow and ice with two rappels. Scott gives the climb as about 8,500 vertical feet. Later AAJ reports describe 50 to 70 degree neve, rock and ice (2001) and fixed ropes on the route in some seasons.",
+   "grade": "Mixed ground \"with some Grade V sections\"; 50 degree ice and snow; descent line 45-55 degrees (first-ascent report). A 2001 report gives \"50- to 70-degree neve, rock, and ice\".",
    "firstAscent": {
     "date": "1982-05-28",
     "season": "spring",
@@ -607,7 +938,25 @@
     "style": "alpine style; single push with three bivouacs on the ascent",
     "sourceUrl": "https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/",
     "quote": "On May 28, 1982, British climbers Roger Baxter-Jones, Alex MacIntyre, and Doug Scott made the sixth ascent. It was the first ascent in alpine style and the first climb via the southwest face.",
-    "corroboration": "Date and three names agree in 8000ers.com, Wikipedia and ExplorersWeb. Route name differs between sources (see disputes)."
+    "corroboration": "Date and three names agree in 8000ers.com, Wikipedia and ExplorersWeb. Route name differs between sources (see disputes).",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+      "quote": "We continued unroped up the couloir on May 28 to the southeast ridge, which we followed for 500 feet to get to the summit at two P.M.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+      "quote": "Shishapangma, 8013 or 8046 meters (26,291 or 26,398 feet), new route, the Southwest Face and traverse down the Southeast Ridge, May 27, 1982 (Baxter-Jones, MacIntyre, Scott).",
+      "addedFrom": "aaj-pass",
+      "note": "The summary line prints May 27; the narrative on the same page says May 28 (see disputes)."
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/doug-scott-1941-2020/",
+      "quote": "Another visionary climb was the 1982 first ascent of the southwest face of Shishapangma, with Alex McIntyre and Roger Baxter-Jones, discovering the most elegant direct route to any 8,000-meter summit.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [
@@ -635,7 +984,12 @@
     "Sixth ascent of the mountain; the party had not seen the face before and first climbed Pungpa Ri (7,445 m) to acclimatize.",
     "Naming conflict: the 8000ers.com routes table and Wikipedia call it the \"Right hand couloir\"; the 8000ers.com ascents list and ExplorersWeb call it the \"Central Couloir\".",
     "8000ers.com fatalities table (to 2009) lists 4 deaths under \"SW Face right hand couloir\" (2 in 1999, 1 in 2007, 1 in 2009).",
-    "ExplorersWeb: three solo ascents of the face followed, \"by Krzysztof Wielicki, Jean-Christophe Lafaille, and Ueli Steck\"."
+    "ExplorersWeb: three solo ascents of the face followed, \"by Krzysztof Wielicki, Jean-Christophe Lafaille, and Ueli Steck\".",
+    "AAJ repeats of the British line: 8 October 1991 (South Korean expedition led by Oh In-Hwan: Kim Chang-Seon, Kim Jae-Soo); 4 October 1993 (Oscar Cadiach, Manuel de la Matta, Chantal Mauduit); 11 October (Josu Bereziartua, Felix and Alberto Inurrategi; 8000ers.com year 1996 not printed on the AAJ page); 10 October 2000 (Charlie Fowler, Christine Boskoff, alpine style); 24 September 2001 (Chris Warner solo in a 34-hour round trip from ABC; Kobi Reichen and two companions the same morning).",
+    "AAJ (Warner, 2001): \"As far as I know, this ascent is the first American solo of an 8,000-meter peak\"; he and Reichen had \"the fastest times yet on that route\".",
+    "AAJ: a 1997 Slovenian expedition planning an alpine-style ascent and ski descent of the British route reached about 7,200 m before bad weather ended the attempt.",
+    "AAJ prints two dates for the 1982 summit day on the same page: 28 May in the narrative, 27 May in the summary of statistics (see disputes).",
+    "Later ascents of this line in the 8000ers.com ascents list (as \"SW Face, Central Couloir\"): 14 October 2010 (2), 8 October 2011 (2), 14 May 2014 (4). See the notable items."
    ],
    "sources": [
     {
@@ -665,8 +1019,73 @@
     {
      "url": "https://en.wikipedia.org/wiki/Shishapangma",
      "quote": "Routes on the steeper southwest face are more technically demanding and involve {{convert|2200|m|ft|-1}} of ascent on a 50-degree slope."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+     "quote": "On the 25th we climbed mostly unroped, taking a line that slopes up from right to left to just southeast of the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+     "quote": "Then after climbing down another 400 feet roped, we went down 45° to 55° snow ice unroped except for two rappels to the glacier and around to Castle Camp at seven P.M.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+     "quote": "Although the climb was somewhat easier than expected and not as long— about 8500 vertical feet—it proved to be one of the most satisfying we have done in the Himalaya, a classic line up varied terrain on a major isolated and unexplored face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-southwest-face-1991/",
+     "quote": "A South Korean expedition led by Oh In-Hwan repeated the British line on the southwest face of Shisha Pangma. The main summit was reached on October 8, 1991 by Kim Chang-Seon (his fourth 8000er) and Kim Jae-Soo (his second 8000er).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascents-of-main-and-central-summits-and-attempts-in-the-post-monsoon/",
+     "quote": "Also on the south face, but on the British route, were 2 Spaniards and 1 Frenchwoman. On October 4, Oscar Cadiach, Manuel de la Matta and Mlle Chantal Mauduit reached the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-ascent-and-tragedy/",
+     "quote": "Josu, Félix and Alberto set off on October 10 and bivouacked at 7100 meters in the same place where the English had bivied. The next day we completed the route via the main corridor, reaching the summit at 3:30 (Nepalese time) in fantastic weather",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shishapangma-ascents/",
+     "quote": "After a further day of rest and recon at the base, we climbed the British route in alpine style to the main summit, arriving on top the morning of October 10.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-southwest-face-fast-solo-ascent-and-soloing-single-push-history/",
+     "quote": "After climbing 7,000 vertical feet on 50- to 70-degree névé, rock, and ice, I reached the main summit at 9 a.m. on the 24th.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-southwest-face-fast-solo-ascent-and-soloing-single-push-history/",
+     "quote": "Reichen and I both climbed via the British route, both having the fastest times yet on that route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-attempt/",
+     "quote": "The main goal of the Slovenian Shishapangma 1997 autumn expedition was to climb the British route on the Shishapangma’s southwest face.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "grade",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   },
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+    "quote": "MacIntyre and Baxter-Jones took a line up 50° ice and snow and I went up a rock rib before the three of us joined to climb the last 1500 feet (with some Grade V sections) of mixed ground to bivouac at 23,000 feet in the obvious “pea-pod” snow couloir.",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "west-ridge",
@@ -677,7 +1096,7 @@
    "side": "west ridge over the West Peak (7966 m) and Central Peak (8008 m), Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A first ascent of the west ridge over the West Peak (7,966 m), continuing along the summit ridge over the Central Peak (8,008 m) to the main summit. No further description of the difficulties was found on a fetched page (the American Alpine Journal reports cited by Wikipedia could not be reached).",
+   "description": "A first ascent of the west ridge over the West Peak (7,966 m), continuing along the summit ridge over the Central Peak (8,008 m) to the main summit. AAJ pass: the climb was made in three days in alpine style from Camp Ia on the north side. Kukuczka describes a long, rugged ridge, at first fairly easy but in deep snow, a first difficult rock band needing pitons and nuts, then a very steep section of the crest that the pair turned by snowfields on the southern side of the ridge to a bivouac at 7,900 m. Above came steep, snow-covered rock with cornices, exposed traverses and hard mixed climbing over the previously unclimbed West Peak, then easier deep snow to the Central Peak and the connecting ridge to the main summit, where a cornice broke under Kukuczka. The AAJ note calls it the west ridge; the summary of statistics in Kukuczka's own article calls it the Northwest Ridge.",
    "grade": null,
    "firstAscent": {
     "date": "1987-09-18",
@@ -693,11 +1112,28 @@
       "nationalityAsGiven": "POL"
      }
     ],
-    "leader": null,
+    "leader": "Jerzy Kukuczka",
     "style": "alpine style; Kukuczka skied down from near the main summit",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "4 18. 09. 1987 W Ridge 8027 2 HAJZER Artur POL",
-    "corroboration": "Date and both names agree in 8000ers.com and Wikipedia (Shishapangma and Kukuczka articles). The Wikipedia Hajzer article says \"east ridge\" (see disputes)."
+    "corroboration": "Date and both names agree in 8000ers.com and Wikipedia (Shishapangma and Kukuczka articles). The Wikipedia Hajzer article says \"east ridge\" (see disputes).",
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-and-kukuczkas-14th-8000er/",
+     "quote": "The 13-member international team, which he led, established Base Camp on August 22 at 5800 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-and-kukuczkas-14th-8000er/",
+      "quote": "On September 18 at five P.M., Kukuczka and Hajzer reached the summit, having ascended the unclimbed west ridge. The climb was made in three days alpine-style, starting from Camp Ia.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+      "quote": "Shisha Pangma, 8027 meters, 26,336 feet, New Route via the Northwest Ridge over the virgin West Summit, September 18, 1987 (Hajzer, Kukuczka)",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -705,7 +1141,10 @@
    "status": "climbed",
    "notable": [
     "This was the last of Kukuczka's fourteen eight-thousanders (Wikipedia).",
-    "Conflict: the Wikipedia article on Artur Hajzer calls it \"Shishapangma's east ridge in 1987\"; the Shishapangma article, the Kukuczka article and 8000ers.com say west ridge."
+    "Conflict: the Wikipedia article on Artur Hajzer calls it \"Shishapangma's east ridge in 1987\"; the Shishapangma article, the Kukuczka article and 8000ers.com say west ridge.",
+    "AAJ: no formal grade is given; the first-ascent account mentions pitons and nuts on the first rock band and \"hard mixed climbing\" near the West Peak.",
+    "AAJ: the 1994 Lafaille line on the north face joins this ridge at 7,500 m; a 1994 Czech attempt from the south-west reached the west ridge at 7,200 m.",
+    "AAJ wording differs between pages: \"west ridge\" (Nyka note), \"Northwest Ridge\" (summary in Kukuczka's article) and \"east ridge\" (Hajzer obituary); see disputes."
    ],
    "sources": [
     {
@@ -723,8 +1162,58 @@
     {
      "url": "https://en.wikipedia.org/wiki/Shishapangma",
      "quote": "This was the last of his fourteen eight-thousanders."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "Fortunately, the tedious post-holing gave way to the first difficult rock band, where pitons and nuts had to be used.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "We did make it through the snowfields. Our bivouac was at 7900 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "We started up risky climbing, balancing between cornices, making exposed traverses, doing hard mixed climbing, crossing steep deep snow that threatened to avalanche and climbing rock slabs covered with deep snow without good bite for our crampons. We crossed over the west summit, which had never been reached before.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-and-kukuczkas-14th-8000er/",
+     "quote": "On the way they made the first ascent of the western peak (c. 7966 meters, 26,083 feet).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-and-kukuczkas-14th-8000er/",
+     "quote": "After a bivouac, Kukuczka skied down from the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "The next day I descended down the normal route on skis brought here by Rysiek Warecki.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-rescue-ascent-to-central-summit-and-new-route/",
+     "quote": "He joined the 1987 route of Jerzy Kukuczka and Artur Hayzer on the west ridge at 7500 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/artur-hajzer-1962-2013/",
+     "quote": "a new route up the northeast face of Manaslu, and a new route on the east ridge of Shishapangma",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "firstAscent.leader",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   }
   },
   {
    "id": "north-ridge-central-peak-ridge",
@@ -737,7 +1226,7 @@
    "side": "north ridge and summit ridge, Tibet (China)",
    "isNormalRoute": true,
    "matchesProjectRouteId": "shishapangma-north",
-   "description": "The north ridge is followed past a foresummit to the Central Peak (8,008 m), then a long, knife-edged and often unstable snow crest leads to the main summit. Many expeditions stop at the Central Peak rather than cross the crest. This is the ridge finish of the normal north-side route.",
+   "description": "The north ridge is followed past a foresummit to the Central Peak (8,008 m), then a long, knife-edged and often unstable snow crest leads to the main summit. Many expeditions stop at the Central Peak rather than cross the crest. This is the ridge finish of the normal north-side route. AAJ pass: AAJ notes say parties that decline the leftward Chinese traverse follow the north ridge to the Central Peak, and that the connecting ridge carries dangerous overhanging cornices; one 1994 report calls it \"the awkward knife-edged connecting ridge\" and another describes climbing the last metres to the Central Peak on all fours in wind. First-hand accounts of the length differ: the editor of the AAJ wrote in 1991 that the main summit would have needed \"another two hours\", Wielicki wrote \"about 45 minutes\", Loretan was reported as taking half an hour in 1995, and the 1987 north-face pair described \"a kilometer and a half of easy ridge walking\".",
    "grade": null,
    "firstAscent": {
     "date": "1987-09-18",
@@ -765,13 +1254,30 @@
       "nationalityAsGiven": "POL"
      }
     ],
-    "leader": null,
+    "leader": "Jerzy Kukuczka (expedition leader; he was not in this summit party)",
     "style": null,
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "5 18. 09. 1987 N Ridge, Central-Peak 8027 42 AVILA Elsa MEX f",
     "note": "Disputed first: the 8000ers.com routes table gives this party and date as first on the line, but the same site's ascents list labels an earlier ascent (Michael Leuprecht and Josef Oberauer, both A, 20.09.1986) \"N Ridge - C Peak - W Ridge\". Both versions are in disputes; not resolved here.",
     "corroboration": "CONFLICT inside 8000ers.com: routes table gives 18.09.1987, its ascents list labels a 20.09.1986 ascent with the same route. Wikipedia describes the 1987 ascent by this line but does not call it a first. See disputes.",
-    "disputed": true
+    "disputed": true,
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "Personnel: Jerzy Kukuczka, leader; Artur Hajzer, … Lech Korniszewski, Janusz Majer, Wanda Rutkiewicz, Ryszard Warecki, Polish; Elsa Avila, Carlos Carsolio, Mexicans",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+      "quote": "via the Normal Route, September 18, 1987 (Avila, Carsolio, Navarrete, Rutkiewicz, Warecki).",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-2/",
+      "quote": "Poles Wanda Rutkiewicz and Ryszard Warecki, Mexicans Elsa Avila and Carlos Carsolio and Ecuadorian Ramiro Navarrete, all members of a Polish expedition, got to the main summit.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -781,7 +1287,10 @@
     "8000ers.com counts to 31.12.2009: 751 Central-Peak-only ascents plus 46 traverses to the main summit, against 285 main-summit ascents in total.",
     "Wikipedia: the central peak \"is still almost two hours of dangerous ridge-climbing\" from the true summit.",
     "8000ers.com fatalities table (to 2009) attributes 11 deaths to \"N ridge to Central-Peak\".",
-    "Ralf Dujmovits (quoted by ExplorersWeb) recommends this ridge line over the face traverse in autumn because of slab avalanche danger."
+    "Ralf Dujmovits (quoted by ExplorersWeb) recommends this ridge line over the face traverse in autumn because of slab avalanche danger.",
+    "AAJ (Eguskitza): in 1990 eight climbers reached the main summit and 59 stopped at the Central Peak.",
+    "AAJ: Erhard Loretan was reported to have climbed solo from a camp at 5,800 m, starting 5:30 a.m. on 28 April (8000ers.com: 1995), to the Central Peak at 11:30 next morning and the main summit half an hour later.",
+    "AAJ (Hawley, spring 1994): \"the Chinese liaison officers were issuing certificates that credited all summiters with having reached the main summit\" although all but one stopped at the Central Peak."
    ],
    "sources": [
     {
@@ -803,8 +1312,58 @@
     {
      "url": "https://explorersweb.com/a-hard-lesson-from-shishapangma-leadership-needed/",
      "quote": "You need to stick to the classic route that goes up the summit ridge, across the central summit, and on the knife-sharp snow crest to the main peak."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-7/",
+     "quote": "I traversed from the west summit over the central summit to the main summit via the awkward knife-edged connecting ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-central-summit-2/",
+     "quote": "they declined to undertake the Chinese traverse toward the main summit but followed instead the north ridge that leads to the central summit",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-central-ascent-and-tragedy/",
+     "quote": "The wind on the knife-edged summit ridge forced us to climb the last few meters on all-fours.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-correction/",
+     "quote": "in 1990 only eight climbers (two in the spring and six in the autumn) managed to reach the main summit, whereas as many as 59 (40 in the spring and 19 in the autumn) ended at the more conspicuous central summit",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "On Shisha Pangma, many parties arriving from the north finish their climbs on the central summit (8008 meters, 26,274 feet), about 45 minutes short of the true top.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-8/",
+     "quote": "He reached the central summit at 11:30 the following morning and the Main Summit half an hour later.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-in-the-pre-monsoon-mostly-to-the-lower-central-summit/",
+     "quote": "However, it was reported that the Chinese liaison officers were issuing certificates that credited all summiters with having reached the main summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/the-8000-er-mess/",
+     "quote": "However, as with Xixabangma, an otherwise straightforward climb ends with a final tricky ridge",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "firstAscent.leader",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   }
   },
   {
    "id": "north-face-central-couloir",
@@ -815,8 +1374,8 @@
    "side": "north face, Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A new line up the central couloir of the north face, reaching the main summit by way of the Central Peak. No description of the difficulties was found on a fetched page.",
-   "grade": null,
+   "description": "A new line up the central couloir of the north face, reaching the summit ridge between the West and Central Peaks and continuing over the Central Peak to the main summit. AAJ pass (Steve Untch's account, quoted in Kukuczka's article): from a top tent at 6,850 m the pair climbed in two days with a bivouac in bivy sacks at 7,620 m, keeping to the extreme right of the gully to limit avalanche exposure, on knee-deep snow over rock and then 50 to 55 degree snow with short sections of hard pack. They reached the summit ridge between the West and Central Peaks at 4:30 p.m.; the crux was a narrow ridge with a section of rock traversed under a cornice before easy ground to the Central Peak and about 1.5 km of ridge to the main summit (6:15 p.m.). They descended the Chinese route. A 1994 ski attempt on the same couloir reports a 40 m front-pointing crux low in the main couloir and the top of the couloir at 7,800 m on a col west of the Central Peak.",
+   "grade": "No formal grade given; \"50° to 55° snow\" with short sections of hard pack, and a rock traverse under a cornice on the summit ridge (first-ascent account).",
    "firstAscent": {
     "date": "1987-09-19",
     "season": "autumn",
@@ -831,17 +1390,38 @@
       "nationalityAsGiven": "USA"
      }
     ],
-    "leader": null,
+    "leader": "Jerzy Kukuczka (expedition leader; he was not in this summit party)",
     "style": "two-person alpine style (Wikipedia, Alan Hinkes article)",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "6 19. 09. 1987 C Couloir of N Face, Central-Peak 8027 2 HINKES Alan UK",
-    "corroboration": "Date and both names agree in 8000ers.com, Wikipedia (Shishapangma) and Wikipedia (Alan Hinkes)."
+    "corroboration": "Date and both names agree in 8000ers.com, Wikipedia (Shishapangma) and Wikipedia (Alan Hinkes).",
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-and-kukuczkas-14th-8000er/",
+     "quote": "The 13-member international team, which he led, established Base Camp on August 22 at 5800 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-and-kukuczkas-14th-8000er/",
+      "quote": "The following day, Englishman Alan Hinkes and American Steve Untch attained the summit via another new route, the central couloir of the north face.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+      "quote": "New Route via the couloir on the North Face, September 19, 1987 (Hinkes, Untch)",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com routes table (to 31.12.2009): 2 ascents (the first-ascent pair only).",
    "status": "climbed",
-   "notable": [],
+   "notable": [
+    "AAJ: on 2 October (1994, from the companion AAJ notes in the same volume; not printed on the page) Mark Newcomb climbed the couloir to its top at 7,800 m and skied down from 7,600 m without going to the Central Peak.",
+    "AAJ: in May 1980 three members of the German second-ascent expedition \"made an attempt on the steep, difficult north face\" and reached 24,600 ft (about 7,500 m); the line is not specified.",
+    "AAJ editor's bracket in the 1994 ski report dates the first ascent of the couloir 1988; the first-ascent reports give 19 September 1987 (see disputes)."
+   ],
    "sources": [
     {
      "url": "https://en.wikipedia.org/wiki/Shishapangma",
@@ -850,8 +1430,54 @@
     {
      "url": "https://en.wikipedia.org/wiki/Alan_Hinkes",
      "quote": "Climbed new route on Central [[Couloir]] North Face, with U.S. climber Steve Untch, two person alpine-style."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "We chose to follow the extreme right of the gully to avoid the possibility of an avalanche.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "At 4:30 P.M., we arrived at the summit ridge between the west and central summits.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "The crux was a section of rock that had to be traversed under a cornice.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-attempt-on-skis/",
+     "quote": "I attempted to gain the central summit via the spectacular couloir on the north face, which tops out on a col to the west of the central summit [first climbed by Hinkes and Untch in 1988].",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-attempt-on-skis/",
+     "quote": "In the main couloir, I front-pointed a 40-meter crux section to gain the broader, less steep part of the couloir above. I left my skis at 7600 meters. I continued up to the top of the couloir at 7800 meters into a howling wind and spindrift.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-second-ascent/",
+     "quote": "Dacher, G. Sturm and Zintl made an attempt on the steep, difficult north face, but got only to 24,600 feet when they ran out of time.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "grade",
+     "firstAscent.leader",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   },
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+    "quote": "I was feeling very strong and so I led most of the day, wallowing in 50° to 55° snow and up short sections of hard pack.",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "sw-face-central-buttress",
@@ -862,8 +1488,8 @@
    "side": "south-west face, Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A buttress line on the south-west face first climbed by a two-man team in 1989. No description of the line or difficulties was found on a fetched page.",
-   "grade": null,
+   "description": "A buttress line on the south-west face first climbed by a two-man team in 1989. AAJ pass (Andrej Stremfelj's report): from advance base at 5,600 m a three-hour walk up a broken glacier reaches the face at 5,900 m. A steep gully leads to the large icefield of the lower face; the gully above the icefield was turned on the left over the first rock difficulties to a bivouac at the foot of the buttress at 7,200 m. Above, the climbing is mostly in ice gullies interrupted by rock sections and traverses; the pair left the edge of the buttress below a black tower and crossed far left to a second bivouac on a snowfield at 7,700 m, then climbed gullies and steep rock to finish very close to the main summit. Descent was to the col between Shishapangma and Pungpa Ri. The route is given as 2,150 m high.",
+   "grade": "UIAA IV to V, 50° to 65°, 2,150 m (first-ascent report)",
    "firstAscent": {
     "date": "1989-10-19",
     "season": "autumn",
@@ -878,18 +1504,42 @@
       "nationalityAsGiven": "SLO"
      }
     ],
-    "leader": null,
-    "style": null,
+    "leader": "Tone Škarja",
+    "style": "alpine style, three days, two bivouacs (7,200 m and 7,700 m)",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "7 19. 10. 1989 SW Face, Central Buttress 8027 2 KOZJEK Pavle SLO",
-    "corroboration": "Date and both names agree in 8000ers.com and Wikipedia."
+    "corroboration": "Date and both names agree in 8000ers.com and Wikipedia.",
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-from-the-southwest-and-nyang-ri/",
+     "quote": "The other members of the party were Tone Škarja, leader",
+     "addedFrom": "aaj-pass"
+    },
+    "styleSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/the-himalaya-observations-from-the-roof-of-the-world/",
+     "quote": "my first truly alpine-style ascent in 1989, when, with Pavle Kozjek, I climbed the south face of Shishapangma in three days",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-from-the-southwest-and-nyang-ri/",
+      "quote": "On October 19, we climbed gullies. The face did not give up easily and we climbed steep rock until we were 50 meters from the top. The route ended very close to the actual summit (8027 meters, 26,336 feet).",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/pavle-kozjeck-1959-2008/",
+      "quote": "In 1989, a few weeks after the expedition to Shishapangma, where you and Andrej Štremfelj made the first ascent of the 2,200-meter-high southwest wall",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com routes table (to 31.12.2009): 2 ascents (the first-ascent pair only).",
    "status": "climbed",
    "notable": [
-    "8000ers.com fatalities table lists one death on \"SW Face, Central Buttress\" (1 October 1994, avalanche)."
+    "8000ers.com fatalities table lists one death on \"SW Face, Central Buttress\" (1 October 1994, avalanche).",
+    "AAJ: on the same expedition Stane Belak and Marko Prezelj attempted \"a third line\" on the face and stopped at 6,500 m.",
+    "AAJ (Kurtyka, Hawley) refers to this line as \"the Yugoslav line\" / \"the Slovene route\" when locating the 1990 couloir to its left and the 1994 Czech attempt between the two."
    ],
    "sources": [
     {
@@ -899,8 +1549,45 @@
     {
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=183",
      "quote": "12 ŠLACHTA Zdeněk CZE 01. 10. 1994 SW Face, Central Buttress Avalanche"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-from-the-southwest-and-nyang-ri/",
+     "quote": "A steep gully led us to the large icefield of the lower face. We started up a gully above the icefield, but a stream of snow and stones forced us around the gully and to the left, where we found the first difficulties on the rock.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-from-the-southwest-and-nyang-ri/",
+     "quote": "We left the edge of the buttress at the bottom of a black tower. We crossed far to the left where we placed our second bivouac on a gently-sloping snowfield at 7700 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-from-the-southwest-and-nyang-ri/",
+     "quote": "We descended to the col between Shisha Pangma and Pungpa Ri and bivouacked there at 6750 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-from-the-southwest-and-nyang-ri/",
+     "quote": "Meanwhile, Belak and Marko Prezelj were attempting a third line, but they had to give up at 6500 meters because of illness.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "grade",
+     "firstAscent.leader",
+     "firstAscent.style",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   },
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-from-the-southwest-and-nyang-ri/",
+    "quote": "We rate the route at UIAA IV to V, 50° to 65°. It is 2150 meters high.",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "sw-face-right-part-se-ridge",
@@ -912,8 +1599,8 @@
    "side": "right-hand part of the south-west / south face to the south-east ridge, Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Climbs the right-hand part of the south-west face to gain the south-east ridge, which is followed to the summit. It is the line of the first calendar-winter ascent; ExplorersWeb explains the south face was chosen in winter as steeper and more technical but sunnier and sheltered from the wind.",
-   "grade": null,
+   "description": "Climbs the right-hand part of the south-west face to gain the south-east ridge, which is followed to the summit. It is the line of the first calendar-winter ascent; ExplorersWeb explains the south face was chosen in winter as steeper and more technical but sunnier and sheltered from the wind. AAJ pass: the first-ascent expedition report places it \"farther right\" than the central buttress, \"along the line of the 1982 British descent (with variants), to the southeast ridge\", climbed 18 to 20 October 1989. In October 1993 an Italian-Polish pair climbed \"the right side of the face, following more or less the 1989 Slovene ascent route and the 1982 British descent route\". The 2005 winter party, who called it the Yugoslav (Slovenian) route and judged it \"the longer but more accessible route on the south face\", fixed about 2,200 m of rope up to the ridge at 7,350 m with a camp at 6,500 m and one at the ridge; the last 300 m below the ridge were UIAA III and IV, with the last 700 m of the mountain still above (the report does not call this ridge length).",
+   "grade": "No overall grade given; \"UIAA grade III and IV\" on the last 300 m below the 7,350 m ridge (2005 winter report).",
    "firstAscent": {
     "date": "1989-10-20",
     "season": "autumn",
@@ -928,11 +1615,23 @@
       "nationalityAsGiven": "SLO"
      }
     ],
-    "leader": null,
+    "leader": "Tone Škarja",
     "style": null,
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "8 20. 10. 1989 SE Ridge 8027 6 BENCE Filip (Ta črn) SLO",
-    "corroboration": "1989 first ascent: 8000ers.com only (routes table and ascents list); no second fetched source names the 1989 climbers. Wikipedia names the line \"Slovenian route\" only in its 2005 winter entry."
+    "corroboration": "1989 first ascent: 8000ers.com only (routes table and ascents list); no second fetched source names the 1989 climbers. Wikipedia names the line \"Slovenian route\" only in its 2005 winter entry. AAJ pass: the AAJ expedition report now gives a second source (Bence and Grošelj, 18 to 20 October); see alsoSupportedBy.",
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-from-the-southwest-and-nyang-ri/",
+     "quote": "The other members of the party were Tone Škarja, leader",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-from-the-southwest-and-nyang-ri/",
+      "quote": "From October 18 to 20, Bence and Viki Grošelj climbed a route farther right, along the line of the 1982 British descent (with variants), to the southeast ridge.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": {
     "date": "2005-01-14",
@@ -952,7 +1651,24 @@
     "style": "no Sherpa support or supplemental oxygen (ExplorersWeb: \"Both climbs used no Sherpa support or supplemental oxygen\")",
     "sourceUrl": "https://en.wikipedia.org/wiki/Shishapangma",
     "quote": "2005: 14 January, first (calendar) winter ascent by [[Piotr Morawski]] (Poland) and [[Simone Moro]] (Italy) who climbed the south face by the \"Slovenian route\".",
-    "note": "8000ers.com ascents list also gives 14.01.2005; the 8000ers.com routes table prints 15.01.2005 (see disputes)."
+    "note": "8000ers.com ascents list also gives 14.01.2005; the 8000ers.com routes table prints 15.01.2005 (see disputes).",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-first-winter-ascent/",
+      "quote": "What happened the next morning (January 14) was not a climb but a run to the summit.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-first-winter-ascent/",
+      "quote": "It was 1:13 p.m. when, with a dry throat and my lungs irritated by the cold, I shouted and cried out with joy for being up there, far from comfort and safety, at 8,027m!",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/winter-ascents-definitions-for-tibet-china-and-nepal/",
+      "quote": "They were issued a certificate from the CTMA (China Tibet Mountaineering Association) stating they had made the peak’s first winter ascent.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com routes table (to 31.12.2009): 6 ascents; the ascents list shows the pairs of 20.10.1989, 06.10.1993 and 14.01.2005.",
@@ -960,7 +1676,10 @@
    "notable": [
     "First winter ascent of the mountain was made by this route (14 January 2005; routes table prints 15.01.2005).",
     "A winter attempt by the same pair reached about 7,700 m on 17 January 2004 (Wikipedia; ExplorersWeb gives 7,700 m).",
-    "The British 1982 party descended the south-east ridge to about 7,315 m."
+    "The British 1982 party descended the south-east ridge to about 7,315 m.",
+    "AAJ: line climbed again in October 1993 by Marco Bianchi and Piotr Pustelnik; the AAJ pages give 3 to 6 October (Wielicki) and 7 October (Hawley) for it, 8000ers.com 6 October (see disputes).",
+    "AAJ (Moro): the 2005 winter team started the approach on 21 December 2004 so that the whole climb fell in calendar winter; the summit was reached at 1:13 p.m. on 14 January.",
+    "AAJ (Morawski): the January 2004 winter attempt listed above was on the Spanish line (Corredor Girona), not on this route; see the separate entry."
    ],
    "sources": [
     {
@@ -982,8 +1701,45 @@
     {
      "url": "https://en.wikipedia.org/wiki/Shishapangma",
      "quote": "on 17 January 2004 they reached the summit plateau at 7,700m but because of the late hour they faced an unplanned [[Bivouac shelter|bivouac]] and a high likelihood of [[frostbite]] so they returned to camp"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "From October 3 to 6, Bianchi and Pustelnik climbed the right side of the face, following more or less the 1989 Slovene ascent route and the 1982 British descent route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascents-of-main-and-central-summits-and-attempts-in-the-post-monsoon/",
+     "quote": "On October 7, Pole Piotr Pusternik and Italian Marco Bianchi got to the main summit by the Slovene route and Wielicki completed a new route (see below).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-first-winter-ascent/",
+     "quote": "Instead we opted for the Yugoslav [Slovenian] route that in our eyes seemed to be the longer but more accessible route on the south face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-first-winter-ascent/",
+     "quote": "We then had to fix another thousand meters of rope made of 8mm plastic to fix the Yugoslav route up to the 7,350m ridge. We placed a camp at 6,500m and one at the end of the fixed ropes.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "grade",
+     "firstAscent.leader",
+     "firstAscent.alsoSupportedBy",
+     "firstWinterAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   },
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-first-winter-ascent/",
+    "quote": "The last 300 meters of climbing at UIAA grade III and IV before coming out onto the ridge were a true battle against the elements",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "sw-face-far-right-couloir",
@@ -995,8 +1751,8 @@
    "side": "south-west / south face, Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A couloir on the far right of the south-west face, climbed solo as a new route in 1993, reported as done in 24 hours. No further description was found on a fetched page.",
-   "grade": null,
+   "description": "A couloir on the far right of the south-west face (8000ers.com \"Far Right Couloir\"), climbed solo as a new route in 1993, reported as done in 24 hours. AAJ pass (Wielicki's own report): \"a fully independent solo route via the couloir to the right of the 1982 Doug Scott route\". He climbed the couloir, up to 50 degrees, in a few hours on 7 October; the upper part is closed by a 300 m rock and mixed wall that was harder than expected, and he reached the ridge at 1:30 p.m. before continuing to the main summit. A later AAJ article says that from 7,700 m he followed the previously climbed ridge to the summit. Base camp on the south side was about four hours from the face.",
+   "grade": "No formal grade given; couloir \"up to 50°\", closed above by \"a 300-meter-high rock and mixed wall\" (first-ascent report).",
    "firstAscent": {
     "date": "1993-10-07",
     "season": "autumn",
@@ -1007,18 +1763,37 @@
       "nationalityAsGiven": "POL"
      }
     ],
-    "leader": null,
+    "leader": "Krzysztof Wielicki",
     "style": "solo; \"in 24 hours\" (Wikipedia, Wielicki article)",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "9 07. 10. 1993 SW Face, Far Right Couloir 8027 1 WIELICKI Krzysztof POL",
-    "corroboration": "8000ers.com gives the full date; Wikipedia and ExplorersWeb confirm year, climber and solo."
+    "corroboration": "8000ers.com gives the full date; Wikipedia and ExplorersWeb confirm year, climber and solo.",
+    "leaderSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "Our expedition was composed of Italian Marco Bianchi, Portuguese João Garcia, Poles Piotr Pustelnik, Mariusz Sprutta, Zbigniew Terlikowski and me as leader.",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+      "quote": "I pioneered a fully independent solo route via the couloir to the right of the 1982 Doug Scott route.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/alone-on-annapurna/",
+      "quote": "In 1993 Polish legend Krzysztof Wielicki soloed the southwest face of Xixabangma, following a previously unclimbed 50° snow couloir to the right of the 1982 British route. From 7,700 meters he followed the previously climbed south ridge to the summit.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com routes table (to 31.12.2009): 1 ascent.",
    "status": "climbed",
    "notable": [
-    "Naming conflict inside 8000ers.com: routes table \"Far Right Couloir\", ascents list \"Right Hand Couloir\"."
+    "Naming conflict inside 8000ers.com: routes table \"Far Right Couloir\", ascents list \"Right Hand Couloir\".",
+    "AAJ (\"Alone on Annapurna\"): \"This was the first time a new route on an 8,000-meter peak had been soloed in a single push and in a day.\"",
+    "AAJ: the December 2004 Lafaille line crossed this route while slanting left from the Corredor Girona to the British route."
    ],
    "sources": [
     {
@@ -1032,8 +1807,39 @@
     {
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
      "quote": "WIELICKI Krzysztof POL 07. 10. 1993 SW Face, Right Hand Couloir"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "After a hard struggle, I reached the ridge at 1:30 P.M. and the distant highest summit of Shisha Pangma (8027 meters, 26,336 feet).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/alone-on-annapurna/",
+     "quote": "This was the first time a new route on an 8,000-meter peak had been soloed in a single push and in a day.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-notes-on-the-lafaille-ascent-and-winter-season/",
+     "quote": "having crossed the descent line used by Baxter-Jones, MacIntyre, and Scott in 1982, and the route climbed by Krzysztof Wielicki in 1993",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "grade",
+     "firstAscent.leader",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   },
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+    "quote": "On October 7,1 climbed the couloir (up to 50°) in a few hours. The upper part was enclosed by a 300-meter-high rock and mixed wall, which was more difficult than I had expected.",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "sw-face-west-central-buttress",
@@ -1070,13 +1876,21 @@
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com routes table (to 31.12.2009): 2 ascents (the first-ascent pair only).",
    "status": "climbed",
-   "notable": [],
+   "notable": [
+    "AAJ pass: no AAJ page describing this 2002 route was found by the site search (searches for the peak under its three spellings plus \"Korean\"); description, grade and leader remain unsourced."
+   ],
    "sources": [
     {
      "url": "https://en.wikipedia.org/wiki/Shishapangma",
      "quote": "2002: 5 May, \"Korean Route\" on southwest face, FA by Park-jun Hun and Kang-yeon Ryoung (both South Korean)."
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "notable"
+    ]
+   }
   },
   {
    "id": "ne-face-lowest-traverse-east-ridge",
@@ -1113,13 +1927,27 @@
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com routes table (to 31.12.2009): 2 ascents.",
    "status": "climbed",
-   "notable": [],
+   "notable": [
+    "AAJ pass: no AAJ report of the 2002 climb was found. The only related AAJ sentence (2006 note on the Ochoa de Olza variant) says a Russian team \"some years ago\" left the standard route and climbed onto the face below the summit on a line \"rather higher\" than the 2006 variant; the page does not name the team or year, so the link to this entry is an inference, and it sits oddly with the 8000ers.com label \"lowest traverse\"."
+   ],
    "sources": [
     {
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
      "quote": "BOGOMOLOV Sergei RUS 24. 05. 2002 NE Face - Lower traverse - E Ridge"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-xixabangma-new-variant-to-normal-north-side-route/",
+     "quote": "Some years ago a Russian team left the standard route and climbed out onto the face below the summit, but this was rather higher and a completely different line.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "sources",
+     "notable"
+    ]
+   }
   },
   {
    "id": "ne-face-lower-traverse-east-ridge-ochoa",
@@ -1128,13 +1956,14 @@
     "lower traverse to E Ridge",
     "Spanish variation",
     "Inaki Ochoa de Olza variation",
-    "the Spanish route followed by Edurne Pasaban"
+    "the Spanish route followed by Edurne Pasaban",
+    "Lorpen-Diario de Navarra"
    ],
    "side": "north / north-east face to east ridge, Tibet (China)",
    "isNormalRoute": true,
    "matchesProjectRouteId": "shishapangma-north",
-   "description": "Shortly after leaving Camp 3 the line turns left before the ridge, traverses under a maze of seracs and gains the East Ridge at a small col metres from the highest point (the col also reached from the South Face). It needs attention to crevasses under the seracs but is described as otherwise not difficult. ExplorersWeb says this alternative \"has become more popular with teams that really want to reach the main summit\". ExplorersWeb also reports Ralf Dujmovits' warning that the large slope above 7,300 m on the north face forms slabs that can release under a climber's weight, typically in autumn, and his advice to keep to the ridge line over the central summit in that season.",
-   "grade": null,
+   "description": "Shortly after leaving Camp 3 the line turns left before the ridge, traverses under a maze of seracs and gains the East Ridge at a small col metres from the highest point (the col also reached from the South Face). It needs attention to crevasses under the seracs but is described as otherwise not difficult. ExplorersWeb says this alternative \"has become more popular with teams that really want to reach the main summit\". ExplorersWeb also reports Ralf Dujmovits' warning that the large slope above 7,300 m on the north face forms slabs that can release under a climber's weight, typically in autumn, and his advice to keep to the ridge line over the central summit in that season. AAJ pass (Lindsay Griffin's report): the variant follows the normal route to Camp 3 (7,440 m), where the normal route climbs onto the final ridge towards the Central Peak. From there it moves down and east, descending about 150 m, and continues traversing left; it crosses a bergschrund, climbs to a rocky buttress passed on its left flank by a step of UIAA III, then goes up the north-east face at 60 degrees to reach the ridge at 7,950 m, \"more or less at the same point where the 1982 British route emerges from the southwest face\", a short distance left of the summit. The variant is given as 800 m and was named Lorpen-Diario de Navarra; the first ascent left Camp 1 (6,400 m) at 1 a.m. and reached the main summit at 2 p.m. The AAJ calls the ridge reached the southeast ridge; 8000ers.com calls it the East Ridge.",
+   "grade": "UIAA III step on the rocky buttress; 60° on the north-east face; 800 m variant (AAJ report)",
    "firstAscent": {
     "date": "2006-10-03",
     "season": "autumn",
@@ -1149,7 +1978,19 @@
     "style": "solo (ExplorersWeb: \"when he soloed the mountain in 2006\")",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "2 c 03. 10. 2006 lower traverse to E Ridge 8027 3 OCHOA DE OLZA Ignacio (Iñaki) E",
-    "corroboration": "8000ers.com gives 03.10.2006; ExplorersWeb confirms a 2006 solo by this line. The text of the Wikipedia Ochoa de Olza article says 2005 (see disputes)."
+    "corroboration": "8000ers.com gives 03.10.2006; ExplorersWeb confirms a 2006 solo by this line. The text of the Wikipedia Ochoa de Olza article says 2005 (see disputes).",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-xixabangma-new-variant-to-normal-north-side-route/",
+      "quote": "On October 3 Inaki Ochoa de Olza reached the main summit of Xixabangma (8,012m) having made what is believed to be a new variant on the north face.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-xixabangma-new-variant-to-normal-north-side-route/",
+      "quote": "Ochoa de Olza’s solo ascent was the first to the main summit of the season, despite almost 100 climbers working on the mountain from the north.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1158,7 +1999,8 @@
    "notable": [
     "Edurne Pasaban's team followed it on 17 May 2010, her last of the 14 eight-thousanders.",
     "Conflict: the Wikipedia article on Ochoa de Olza says \"In 2005, he completed a solo climb on a new route on Shishapangma\" but lists the ascent under 2006; 8000ers.com dates it 03.10.2006.",
-    "Ralf Dujmovits (via ExplorersWeb) on the slope above 7,300 m: faceted snow can collapse under a climber's weight; \"This is typical in autumn\"."
+    "Ralf Dujmovits (via ExplorersWeb) on the slope above 7,300 m: faceted snow can collapse under a climber's weight; \"This is typical in autumn\".",
+    "AAJ: it was his \"fourth attempt to climb to the highest point of Xixabangma. He reached the central summit in 1995.\""
    ],
    "sources": [
     {
@@ -1188,8 +2030,39 @@
     {
      "url": "https://explorersweb.com/a-hard-lesson-from-shishapangma-leadership-needed/",
      "quote": "“The gigantic slope above 7,300m on Shishapangma’s north face is not steep enough to regularly avalanche naturally,” Dujmovits said."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-xixabangma-new-variant-to-normal-north-side-route/",
+     "quote": "From there he moved down and east, descending 150m before continuing his leftward traverse.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-xixabangma-new-variant-to-normal-north-side-route/",
+     "quote": "He has christened his 800m variant Lorpen-Diario de Navarra.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-xixabangma-new-variant-to-normal-north-side-route/",
+     "quote": "This new line avoids some of the problems that often occur with avalanche-prone snow high on the mountain, either in following the Chinese traverse or the sharp connecting ridge from the central to main summits.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "alsoKnownAs",
+     "description",
+     "grade",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   },
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-xixabangma-new-variant-to-normal-north-side-route/",
+    "quote": "He crossed a bergschrund and climbed to a rocky buttress, which he passed on the left flank via a step of UIAA III. He then continued up the northeast face (60°) to hit the southeast ridge at 7,950m",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "north-face-left-couloir-central-peak",
@@ -1200,7 +2073,7 @@
    "side": "north face, Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A new line up a couloir on the left of the north face that ends at the Central Peak (8,008 m), not the main summit. No description of the difficulties was found on a fetched page.",
+   "description": "A new line up a couloir on the left of the north face that ends at the Central Peak (8,008 m), not the main summit. AAJ pass (Alan Hinkes's report): \"a new line left of the one Steve Untch and I did in 1987\". The party reached base camp (5,900 m) on 10 May, moved on 11 May to a camp at 7,000 m below the north face, left at 1:30 a.m. on 12 May and climbed an 800 m gully on the north face to reach the Central Peak at 1:30 p.m. No grade or angle is given.",
    "grade": null,
    "firstAscent": {
     "date": "1990-05-12",
@@ -1240,7 +2113,19 @@
     "style": null,
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "12 12. 05. 1990 N Face left couloir to Central-Peak 8008 7 CHAMOUX Benoît F",
-    "corroboration": "Date agrees in 8000ers.com and Wikipedia (Alan Hinkes); the seven names are from 8000ers.com only. Ends at the Central Peak."
+    "corroboration": "Date agrees in 8000ers.com and Wikipedia (Alan Hinkes); the seven names are from 8000ers.com only. Ends at the Central Peak.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-central-west-summit/",
+      "quote": "All seven climbers were together on the summit of Cho Oyu on April 30 and twelve days later, on May 12, were all on the top of the central (not the highest) summit of Shisha Pangma.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-central-west-summit/",
+      "quote": "Our expedition was composed of leader Benoît Chamoux, Frédéric Valet, Yves Detry, Pierre Royer, French, Mauro Rossi, Italian, Josef Rokoncaj, Czechoslovakian and me, British.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1261,21 +2146,42 @@
     {
      "url": "https://en.wikipedia.org/wiki/Alan_Hinkes",
      "quote": "French expedition leader [[Benoît Chamoux]]"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-central-west-summit/",
+     "quote": "On Shisha Pangma, we climbed a new line left of the one Steve Untch and I did in 1987.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-central-west-summit/",
+     "quote": "We climbed an 800-meter gully on the north face to reach the central (or west) summit at 1:30 P.M. [To have reached the main summit via the connecting ridge would have required another two hours. — Editor.]",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "firstAscent.alsoSupportedBy",
+     "sources"
+    ]
+   }
   },
   {
    "id": "sw-face-left-couloir-central-peak",
    "name": "SW Face, Left hand couloir to the Central Peak (1990; ends at 8008 m)",
    "alsoKnownAs": [
     "Left-hand couloir, southwest face",
-    "S face, new route (Wikipedia, Kurtyka article)"
+    "S face, new route (Wikipedia, Kurtyka article)",
+    "Swiss/Polish Route",
+    "Polish-Swiss route",
+    "Loretan route"
    ],
    "side": "south-west / south face, Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A couloir on the left of the south-west face climbed in alpine style to the Central Peak (8,008 m); it does not reach the main summit. No further description was found on a fetched page.",
-   "grade": null,
+   "description": "A couloir on the left of the south-west face climbed in alpine style to the Central Peak (8,008 m); it does not reach the main summit. AAJ pass (Wojciech Kurtyka's article): the couloir \"lies to the left of the Yugoslav line\" and \"goes directly to the central summit on snow which is usually about 45° and rarely exceeds 50°\"; Kurtyka calls it \"the shortest and quickest line to an 8000er\". The face rises about 2,000 m from its base. The first ascent started at 6 p.m. on 2 October from the foot of the face (reached in five and a half hours from a base camp at a lake at 5,400 m), carrying 30 m of 7 mm rope and four pitons and no bivouac gear; the two Swiss reached the Central Peak after 16 hours and Kurtyka, after a detour onto the rock wall to the right, at 4 p.m. A 1999 ski party described the line as direct and continuously steep with the hardest technical section near the bottom. A 1994 party on the route reached the 7,950 m col between the Central and main summits.",
+   "grade": "No formal grade given; snow \"usually about 45° and rarely exceeds 50°\" (first-ascent article).",
    "firstAscent": {
     "date": "1990-10-03",
     "season": "autumn",
@@ -1295,17 +2201,37 @@
      }
     ],
     "leader": null,
-    "style": "alpine style",
+    "style": "alpine style, single push by night without bivouac gear; 16 hours to the Central Peak for Loretan and Troillet",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "13 03. 10. 1990 SW Face Left hand couloir to C-Peak 8008 14 KURTYKA Wojciech POL",
-    "corroboration": "8000ers.com gives the full date; Wikipedia (Shishapangma, Kurtyka) confirms 1990, the three climbers and that the main summit was not reached."
+    "corroboration": "8000ers.com gives the full date; Wikipedia (Shishapangma, Kurtyka) confirms 1990, the three climbers and that the main summit was not reached.",
+    "styleSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "The two Swiss reached the central summit at ten A.M. on October 3 after 16 hours of climbing",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+      "quote": "Shisha Pangma, Central Summit, 8008 meters, 26,274 feet, via South Face to the left of the Yugoslav route, October 3, 1990 (whole party).",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+      "quote": "Personnel: Wojciech Kurtyka, Polish, Erhard Loretan and Jean Troillet, Swiss.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com routes table (to 31.12.2009): 14 ascents to the Central Peak; the Central-Peak list shows repeats on 29.09.1992, 26.09.2000 and 02.10.2000.",
    "status": "climbed",
    "notable": [
-    "Wikipedia also lists a 1994 ascent of the left-hand couloir \"(not reaching the main summit)\" by Erik Decamp and Catherine Destivelle (France)."
+    "Wikipedia also lists a 1994 ascent of the left-hand couloir \"(not reaching the main summit)\" by Erik Decamp and Catherine Destivelle (France).",
+    "AAJ: repeated to the Central Peak on 29 September (8000ers.com: 1992) by Ernest Blade, Albert Castellet, Araceli Segarra and Ferran Latorre, alpine style with a bivouac at 6,700 m.",
+    "AAJ (Eric Decamp): he and Catherine Destivelle climbed \"the Loretan route\" to the 7,950 m col between the Central and main summits on 20 September and descended because of avalanche danger; the existing Wikipedia note dates this 1994.",
+    "AAJ: the 1999 American ski expedition (leader Andrew McLean) intended a ski descent of this line; the expedition ended after the 5 October avalanche."
    ],
    "sources": [
     {
@@ -1319,8 +2245,55 @@
     {
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=165",
      "quote": "BLADÉ Ernest E … 29. 09. 1992 SW Face Left hand couloir to C-Peak"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "This couloir, which lies to the left of the Yugoslav line, is the shortest and quickest line to an 8000er.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "We took only 30 meters of 7mm rope and 4 pitons.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-central-southwest-side/",
+     "quote": "On September 29, Spaniards Ernest Bladé, Albert Castellet, Araceli Segarra and Ferrán Latorre repeated the route climbed on the southwest side of Shisha Pangma by Loretan, Troillet and Kurtyka in 1990. Like the first-ascent team, they got to the central summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-southwest-face-attempt/",
+     "quote": "On September 20, we climbed to the 7950-meter col between the central and main summits but because of avalanche danger, descended from there.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-southwest-face-attempt-and-tragedy/",
+     "quote": "The line that we were attempting, the Swiss/Polish Route, seemed to be a perfect candidate for a ski descent. It is a direct, continuously steep line with the hardest technical section being near the bottom.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-southwest-face-fast-solo-ascent-and-soloing-single-push-history/",
+     "quote": "In 2001 my hope was to climb the Polish-Swiss route, which was in bad shape (and apparently had been for a few years).",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "alsoKnownAs",
+     "description",
+     "grade",
+     "firstAscent.style",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   },
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+    "quote": "It goes directly to the central summit on snow which is usually about 45° and rarely exceeds 50°.",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "north-face-right-couloir-west-peak",
@@ -1329,8 +2302,8 @@
    "side": "north face, Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A solo new route up a couloir on the right of the north face, ending at the West Peak (7,966 m). No description of the difficulties was found on a fetched page.",
-   "grade": null,
+   "description": "A solo new route up a couloir on the right of the north face, ending at the West Peak (7,966 m). AAJ pass: Lafaille left Camp II of the normal route on 9 October, climbed the right side of the north face with technical difficulties, \"particularly an 80° couloir at 7000 meters\", and joined the 1987 west-ridge route at 7,500 m, following it to the western summit (given as 7,950 m on the page) before turning back for lack of time. He descended the same route. Two days earlier he had soloed the normal route to the Central Peak.",
+   "grade": "No formal grade given; \"technical difficulties ... particularly an 80° couloir at 7000 meters\" (AAJ note from the climber's information).",
    "firstAscent": {
     "date": "1994-10-09",
     "season": "autumn",
@@ -1345,29 +2318,65 @@
     "style": "solo",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "14 09. 10. 1994 N Face, Right hand couloir to West-Peak 7966 1 LAFAILLE Jean-Christophe F",
-    "corroboration": "8000ers.com only for the date, line and end point (West Peak); Wikipedia (Lafaille) confirms a 1994 solo new route on the north face without further detail."
+    "corroboration": "8000ers.com only for the date, line and end point (West Peak); Wikipedia (Lafaille) confirms a 1994 solo new route on the north face without further detail. AAJ pass: the AAJ note now gives a second source for the date, line and end point; see alsoSupportedBy.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-rescue-ascent-to-central-summit-and-new-route/",
+      "quote": "On October 9, he left Camp II and started up a new route on the right side of the north face.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascent-attempts-and-tragedies-in-the-post-monsoon/",
+      "quote": "Two days later, he set out alone to pioneer a new route on the right side of the north face to the west ridge, which joined the Kukuczka route of 1987 on the ridge top. He made it to western summit but turned back because he had no more time left.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com routes table (to 31.12.2009): 1 ascent.",
    "status": "climbed",
-   "notable": [],
+   "notable": [
+    "AAJ: earlier in the same expedition Lafaille and Dominique Caillat climbed from Camp II to about 7,300 m to bring down a member of another French party who had spent a night out after an avalanche."
+   ],
    "sources": [
     {
      "url": "https://en.wikipedia.org/wiki/Jean-Christophe_Lafaille",
      "quote": "in 1994 he climbed a new route, again solo, on the north face of [[Shishapangma]]."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-rescue-ascent-to-central-summit-and-new-route/",
+     "quote": "He continued on to the western summit of 7950 meters, but did not have time enough to continue further. He descended the same route.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "description",
+     "grade",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   },
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-rescue-ascent-to-central-summit-and-new-route/",
+    "quote": "He had technical difficulties to overcome, particularly an 80° couloir at 7000 meters.",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "sw-face-direct-west-peak",
    "name": "SW Face directly to the West Peak (Spanish, 2000; ends at 7966 m)",
-   "alsoKnownAs": [],
+   "alsoKnownAs": [
+    "Nyong Mong"
+   ],
    "side": "south-west face, Tibet (China)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A line on the south-west face leading directly to the West Peak (7,966 m), listed by 8000ers.com as route 15. No description was found on a fetched page.",
-   "grade": null,
+   "description": "A line on the south-west face leading directly to the West Peak (7,966 m), listed by 8000ers.com as route 15. AAJ pass (Eloi Callado's report): approached from Nepal up the Langtang valley and over Hagen's Col (one fixed rope left there). The route starts up a narrow goulotte with technical steps and spots of about 80 degrees, climbed unroped, then a big snow slope averaging 60 degrees to a bivouac at 6,700 m; the hardest part is a big wall above, passed by mixed climbing, to a second bivouac at 7,300 m, followed by a second mixed section. The top was reached at 9 a.m. on 1 November on the sixth day from base camp; the pair spent the next night at their last bivouac and then climbed down unroped to the glacier (the report does not say whether by the line of ascent). The pair named it Nyong Mong and gave it 60-80 degrees over 2,100 m.",
+   "grade": "60-80°, 2,100 m (first-ascent report); mixed climbing on the main wall",
    "firstAscent": {
     "date": "2000-11-01",
     "season": "autumn",
@@ -1383,22 +2392,73 @@
      }
     ],
     "leader": null,
-    "style": null,
+    "style": "alpine style, two-person team, climbed largely unroped; bivouacs at 6,700 m and 7,300 m",
     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
     "quote": "15 01. 11. 2000 SW Face directly to West-Peak 7966 2 CALLADO Eloi E",
-    "corroboration": "Single source: 8000ers.com routes table only."
+    "corroboration": "Single source: 8000ers.com routes table only. AAJ pass: the AAJ report by Eloi Callado now gives a second source; see alsoSupportedBy.",
+    "styleSource": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-west-summit-new-route/",
+     "quote": "In spite of the risk, we decided to try the second option and open a new route in absolutely alpine style.",
+     "addedFrom": "aaj-pass"
+    },
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-west-summit-new-route/",
+      "quote": "We reached the top of the mountain at 9 a.m. on November 1 on our sixth day of climbing from base camp.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-west-summit-new-route/",
+      "quote": "Shishapangma, West Summit, New Route. Eduard Sánchez and I left Kathmandu on October 4, headed for the Langtang Valley.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
    "repeats": "8000ers.com routes table (to 31.12.2009): 2 ascents.",
    "status": "climbed",
-   "notable": [],
+   "notable": [
+    "AAJ: the climbers wrote that the West Peak \"had only been climbed once\" before; AAJ also records the 1994 Lafaille solo to the western summit."
+   ],
    "sources": [
     {
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
      "quote": "7966 SÁNCHEZ Eduard (Edu) I E"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-west-summit-new-route/",
+     "quote": "We quit base camp with just the necessary equipment in our packs, then began up a narrow goulotte with some technical steps and spots around 80 degrees.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-west-summit-new-route/",
+     "quote": "The next day, we started to climb the most difficult part of our route: a big wall that we ultimately passed via mixed climbing. The second bivouac was at 7300 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-west-summit-new-route/",
+     "quote": "We knew that the west summit is almost 8000 meters high and had only been climbed once, by Polish mountaineer Jerzy Kukuczka.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "alsoKnownAs",
+     "description",
+     "grade",
+     "firstAscent.style",
+     "firstAscent.alsoSupportedBy",
+     "sources",
+     "notable"
+    ]
+   },
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-west-summit-new-route/",
+    "quote": "We gave our route a Tibetan name: Nyong Mong (60-80°, 2100m) which means “something that afflicts your soul.”",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "sw-face-girone-corridor-right-hand-couloir",
@@ -1434,7 +2494,8 @@
    "repeats": null,
    "status": "disputed",
    "notable": [
-    "8000ers.com ascents list marks this entry \"disputed!\"."
+    "8000ers.com ascents list marks this entry \"disputed!\".",
+    "AAJ pass: no AAJ report of the 2011 climb was found by the site search. The AAJ spells the lower line \"Corredor Girona\" (the 1995 Spanish route; see the separate entry), which a December 2004 solo also used as its start before slanting left to the British route."
    ],
    "sources": [
     {
@@ -1448,8 +2509,336 @@
     {
      "url": "https://explorersweb.com/top-expeditions-1970-2020-3-shishapangma-south-face/",
      "quote": "became the scene for three remarkable solo ascents, by Krzysztof Wielicki, Jean-Christophe Lafaille, and Ueli Steck"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-notes-on-the-lafaille-ascent-and-winter-season/",
+     "quote": "Jean Christophe Lafaille began fixing ropes up the first section of the Corredor Girona on November 20.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "aajPass": {
+    "addedFrom": "aaj-pass",
+    "fieldsChanged": [
+     "notable",
+     "sources"
+    ]
+   }
+  },
+  {
+   "id": "sw-face-corredor-girona",
+   "name": "SW Face, Corredor Girona (Spanish, 1995; first ascent stopped on the east foresummit)",
+   "alsoKnownAs": [
+    "Corredor Girona",
+    "Spanish Route",
+    "Girone Corridor (8000ers.com / ExplorersWeb spelling)"
+   ],
+   "side": "right side of the south-west face to the south-east ridge, Tibet (China)",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A couloir line on the right side of the south-west face, climbed \"more or less alpine style\" in September 1995. From a base camp at 5,700 m the first-ascent pair spent a night tied to the slope at 6,800 m, reached the top of the face on the south-east ridge at about 7,550 m, passed seracs at about 7,700 m and broke trail up the slopes above in fog to a small top directly east of the main summit, from which they saw the exit of the British route and the ridge to the main summit a few metres above them; they did not continue. They descended the south-east ridge. The January 2004 winter party fixed almost 1,500 m of rope above a camp at 6,100 m, then 200 m more to a camp at 7,150 m and about 400 m on the summit push, found no tent site until 7,150 m, and reported the last section of the couloir as very steep in parts with a rock wall a few metres high just below the ridge, which they reached at 7,600 m; a crevasse six or seven metres wide cut the ridge off from the plateau on the north flank, forcing a traverse of the ridge to gain the plateau at 7,700 m.",
+   "grade": null,
+   "firstAscent": {
+    "date": "1995-09-24",
+    "season": "autumn",
+    "team": "Spanish expedition",
+    "people": [
+     {
+      "name": "Josep Permañé",
+      "nationalityAsGiven": "Spain"
+     },
+     {
+      "name": "Carles Figueras",
+      "nationalityAsGiven": "Spain"
+     }
+    ],
+    "leader": null,
+    "style": "alpine style, without prior preparation; did not reach the main summit",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-southwest-face-new-route/",
+    "quote": "The route was climbed without prior preparation alpine-style by Josep Permañé and Carles Figueras on September 22 and 23.",
+    "addedFrom": "aaj-pass",
+    "note": "The first-ascent report on the AAJ page prints no year; 1995 is from the two later AAJ notes. The pair stopped on the top east of the main summit on 24 September. Nationality is as given by the report byline (\"Spain\") and the later notes (\"Spaniards\").",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-southwest-face-new-route/",
+      "quote": "But suddenly the fog disappeared and we understood that we were wrong — we were on the small top situated directly east of the main top.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-winter-attempt-via-the-southwest-face/",
+      "quote": "The pair decided to attempt the unrepeated Corredor Girona, a couloir on the right side of the face climbed more or less alpine style in September 1995 by Spaniards, Carles Figueras and Josep Permañé.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-attempt-in-winter-and-first-winter-ascent-of-the-southwest-face/",
+      "quote": "It has only been climbed once: in the summer of 1995 Carles Figueras and Josep Permaé climbed the face more or less in alpine style, but unfortunately were not able to reach the summit. They retreated from the final ridge at ca 7,900m.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [
+    {
+     "what": "First winter ascent of the south-west face (to the ridge at 7,600 m and the plateau at 7,700 m; summit not reached)",
+     "date": "2004-01-17",
+     "season": "winter",
+     "team": "Polish-Italian team",
+     "people": [
+      {
+       "name": "Piotr Morawski",
+       "nationalityAsGiven": "Poland"
+      },
+      {
+       "name": "Simone Moro",
+       "nationalityAsGiven": "Italy"
+      }
+     ],
+     "leader": null,
+     "style": "fixed ropes above camp 1; two camps on the face",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-attempt-in-winter-and-first-winter-ascent-of-the-southwest-face/",
+     "quote": "The Spanish route to the top of the south face had been repeated, but the summit was not reached.",
+     "addedFrom": "aaj-pass",
+     "note": "The phrase \"first winter ascent of the southwest face\" is the AAJ headline of this report: \"Shishapangma (Xixabangma), attempt in winter and first winter ascent of the southwest face\".",
+     "alsoSupportedBy": [
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-attempt-in-winter-and-first-winter-ascent-of-the-southwest-face/",
+       "quote": "At 11:30 a.m. Morawski stood on the ridge at 7,600m and a few minutes later was joined by Moro.",
+       "addedFrom": "aaj-pass"
+      },
+      {
+       "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-attempt-in-winter-and-first-winter-ascent-of-the-southwest-face/",
+       "quote": "Shishapangma (Xixabangma), attempt in winter and first winter ascent of the southwest face.",
+       "addedFrom": "aaj-pass"
+      }
+     ]
+    }
+   ],
+   "repeats": "AAJ: unrepeated until the winter of 2003-04; repeated to the top of the face on 17 January 2004 (summit not reached). A British pair attempting it earlier that season did not get above 6,500 m. Later ascents labelled with this line by 8000ers.com (2011) are recorded under the separate, disputed 2011 entry.",
+   "status": "climbed to the east foresummit (1995) and to the ridge (2004); no ascent to the main summit by this line alone was found on an AAJ page",
+   "notable": [
+    "AAJ pages differ on the 1995 high point: the expedition report says a small top directly east of the main summit; the 2004 report says the pair \"retreated from the final ridge at ca 7,900m\" (see disputes).",
+    "Winter 2003-04: Andy Parkin and Victor Saunders attempted the route in November-December and were stopped at about 6,500 m by wind; Morawski and Moro reached the ridge on 17 January 2004 at temperatures reported below -50 C.",
+    "December 2004: Jean-Christophe Lafaille fixed 300 m of rope on the first section before leaving the line leftwards (see the Lafaille 2004 entry)."
+   ],
+   "sources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-southwest-face-new-route/",
+     "quote": "The expedition was made up of Kim Bover, Ramon Estiu, Jordi Bosch “Barraca,” Xavier Robiró, Carles Figueras, Josep Permañé and Iñaki Garijo.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-southwest-face-new-route/",
+     "quote": "The following day we went up to the top side of the southeast ridge (approximately 7550 meters) where we put up a tent 50 meters below it. On September 24 we passed the seracs (approximately 7700 meters) and went up the slopes which led to the top.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-southwest-face-new-route/",
+     "quote": "On September 25 we continued the descent to Advanced Base Camp beginning from 7400 meters on the southeast edge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-attempt-in-winter-and-first-winter-ascent-of-the-southwest-face/",
+     "quote": "Parts of the final section were very steep, and just before the top there was a rocky wall a few meters in height.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-attempt-in-winter-and-first-winter-ascent-of-the-southwest-face/",
+     "quote": "The rope was too short and the plateau was cut off from the face by a crevasse some six or seven meters wide. Instead they were forced to traverse the ridge to gain the plateau at 7,700m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-winter-attempt-via-the-southwest-face/",
+     "quote": "Unfortunately, very fierce and bitterly cold winds prevented the British climbers from getting above an altitude of 6,500m, close to the bottom of the face.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "id": "sw-face-lafaille-2004-variation",
+   "name": "SW Face, Corredor Girona start - leftward traverse - British Route (Lafaille solo variation, December 2004)",
+   "alsoKnownAs": [
+    "southwest face, solo in December with new variation (AAJ headline)"
+   ],
+   "side": "south-west face, Tibet (China)",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A link-up on the south-west face. Lafaille fixed 300 m of rope on the first section of the Corredor Girona, then, once clear of the ropes, slanted left up the large snow slope between the Girona and British routes, crossing the 1982 British descent line and the 1993 Wielicki route, to reach the British route at about 7,000 m. On the summit push he left advance base (5,700 m) on 9 December, bivouacked at 7,000 m, climbed a mixed section of the British route to a bivouac at 7,200 m, and went from there to the summit on 11 December (4:30 to 11:30 a.m.). He descended by rappel and downclimbing in bad weather on 12 December.",
+   "grade": null,
+   "firstAscent": {
+    "date": "2004-12-11",
+    "season": "autumn by the calendar; climbed on a winter permit (see disputes)",
+    "team": "French",
+    "people": [
+     {
+      "name": "Jean Christophe Lafaille",
+      "nationalityAsGiven": "France"
+     }
+    ],
+    "leader": null,
+    "style": "solo, no support, without supplementary oxygen; 300 m of rope fixed at the base in November",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-main-summit-8027m-southwest-face-solo-in-december-with-new-variation/",
+    "quote": "I started climbing again at 4:30 a.m. on December 11 and reached the summit (8,027m) at 11:30, Nepalese time.",
+    "addedFrom": "aaj-pass",
+    "note": "Whether this counts as a winter ascent is disputed (see disputes); it is entered here only as a route variation.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-main-summit-8027m-southwest-face-solo-in-december-with-new-variation/",
+      "quote": "I had proven that I was capable of climbing a grand Himalayan route under winter conditions, alone, with no support, and without artificial oxygen.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-notes-on-the-lafaille-ascent-and-winter-season/",
+      "quote": "Once clear of the fixed ropes he began to slant left up the great snow slope that lies between the Girona and British Routes. He camped the night at 6,500m and on the 27th more or less reached the British Route at 7,000m",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   },
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "climbed (variation); season status disputed",
+   "notable": [
+    "AAJ (Griffin): rope fixing began on 20 November and the line to 7,100 m was prepared before the start of December.",
+    "AAJ (Lafaille): around 6,600 m on the descent his 7 mm rope stuck and was left on the route."
+   ],
+   "sources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-main-summit-8027m-southwest-face-solo-in-december-with-new-variation/",
+     "quote": "Then I rested on “stand by” mode, climbing only a mixed section of the British route of 1982 until 7,200m, where I bivouackcd.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-notes-on-the-lafaille-ascent-and-winter-season/",
+     "quote": "Only 300m of rope were fixed in total and on the following day he climbed to 6,500m and left some equipment before returning to Base.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-notes-on-the-lafaille-ascent-and-winter-season/",
+     "quote": "All this took place prior to the start of December.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "id": "sw-face-czech-attempts-1994",
+   "name": "SW Face, two Czech attempts (1994): between the Loretan and Slovene routes, and at the western end of the face to the west ridge",
+   "alsoKnownAs": [],
+   "side": "south-west face (left and far-left parts) to the west ridge, Tibet (China)",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "Two unfinished lines tried by a six-member Czech expedition in the post-monsoon season. The first, described as a new route between the Loretan (1990) and Slovene (1989) routes, was climbed to 6,900 m on 24 September. The second, to the left of it at the western end of the south-west face, reached the west ridge at 7,200 m on 30 September; the party was caught by an avalanche while descending from the ridge the next day and the expedition was abandoned.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted",
+   "notable": [
+    "AAJ: one member (Zdendek Slachta, as spelled on the page) died in the avalanche on 1 October during the descent from the west ridge."
+   ],
+   "sources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascent-attempts-and-tragedies-in-the-post-monsoon/",
+     "quote": "While descending the next day from the ridge, they were caught in an avalanche and Zdendek Slachta was killed. The expedition was immediately abandoned.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass",
+   "attempt": {
+    "date": "1994-09-30",
+    "season": "autumn",
+    "team": "Czech expedition",
+    "people": [],
+    "leader": "Leopold Suslovsky",
+    "highPoint": "6,900 m on the first line (24 September); west ridge at 7,200 m on the second line (30 September)",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascent-attempts-and-tragedies-in-the-post-monsoon/",
+    "quote": "Unsuccessful were 6 Czechs led by Leopold Suslovsky, who climbed on two lines on the southwest face.",
+    "addedFrom": "aaj-pass",
+    "note": "The AAJ page prints no year; 1994 follows from the same note reporting the Lafaille north-face solo that 8000ers.com dates 09.10.1994, and from the existing 8000ers.com fatality row of 1 October 1994.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascent-attempts-and-tragedies-in-the-post-monsoon/",
+      "quote": "They climbed a new route between the Loretan and the Slovene route to 6900 meters on September 24. On September 30, they then attempted a line to the left of this first route at the western end of the southwest face to reach the west ridge at 7200 meters.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   }
+  },
+  {
+   "id": "east-side-phola-glacier-pungpa-ri-attempt",
+   "name": "East side from the Phola Glacier via Pungpa Ri and the connecting ridge (attempt; AAJ vol. 30)",
+   "alsoKnownAs": [],
+   "side": "east / south-east: Phola Glacier, south-east face and south ridge of Pungpa Ri, then the south-east ridge of Shishapangma, Tibet (China)",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "An attempt to climb Shishapangma from the east. After a close look the party judged the main east face too dangerous and chose a circuitous line by the south-east face of Pungpa Ri: from a base camp at 4,950 m near the snout of the Phola Glacier, through a complex icefall with short fixed sections to Camp I at 5,850 m, an easier glacier to Camp II at the head of the cwm between Nyanang Ri and Pungpa Ri, and a 60 m high, rope-fixed 50 degree ice-and-mixed headwall to a snow-hole camp on the col between those two peaks. Two climbers followed the south ridge of Pungpa Ri (joining the final part of the 1982 British acclimatisation route) to its summit, traversed across the south face of Pungpa Ri to the Pungpa Ri - Shishapangma col and followed the roughly three-kilometre connecting ridge over time-consuming knife-edged bumps to 7,650 m, where they dug a snow hole; strong wind turned them back after 50 m the next morning.",
+   "grade": null,
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted",
+   "notable": [
+    "AAJ: the party made the second ascent of Pungpa Ri during the attempt; a further summit attempt was forbidden by radio message and the team was ordered down.",
+    "AAJ gives no report of a climbed line on the east face itself."
+   ],
+   "sources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-pungpa-ri-second-ascent-and-shisha-pangma-attempt/",
+     "quote": "Our expedition was a joint civilian and military operation with a 17-member climbing team led by … Henry Day",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-pungpa-ri-second-ascent-and-shisha-pangma-attempt/",
+     "quote": "Luke Hughes and I set off on October 21 with food and gear for a summit attempt.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-pungpa-ri-second-ascent-and-shisha-pangma-attempt/",
+     "quote": "After a cold night without sleeping bags, we left at dawn on the 27th but after 50 meters had to descend because of strong winds.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+     "quote": "That afternoon we descended the southeast ridge to bivouac at 24,900 feet. On May 29 we descended further to the saddle at 24,000 feet.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass",
+   "attempt": {
+    "date": null,
+    "season": "autumn (October)",
+    "team": "joint civilian and military expedition",
+    "people": [
+     {
+      "name": "Stephen Venables",
+      "nationalityAsGiven": null
+     },
+     {
+      "name": "Luke Hughes",
+      "nationalityAsGiven": null
+     }
+    ],
+    "leader": "Henry Day (climbing team)",
+    "highPoint": "7,650 m on the connecting ridge from Pungpa Ri, plus about 50 m the next morning",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-pungpa-ri-second-ascent-and-shisha-pangma-attempt/",
+    "quote": "The climbing objective was to make the first ascent of Shisha Pangma from the east, by the unexplored Phola Glacier.",
+    "addedFrom": "aaj-pass",
+    "note": "The AAJ page prints no year (it is in AAJ vol. 30, the volume carrying the 1987 Polish reports). Nationalities of the two climbers are not given on the page. The page prints \"October\" for dates that precede 17 October in sequence; day numbers are therefore not copied here.",
+    "alsoSupportedBy": [
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-pungpa-ri-second-ascent-and-shisha-pangma-attempt/",
+      "quote": "From a close look at the mountain, we decided that the main east face was too dangerous and opted for a circuitous route via the southeast face of Pungpa Ri.",
+      "addedFrom": "aaj-pass"
+     },
+     {
+      "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-pungpa-ri-second-ascent-and-shisha-pangma-attempt/",
+      "quote": "A fairly firm wind crust provided good conditions, but knife-edged bumps were time-consuming and by four P.M. we had reached only 7650 meters.",
+      "addedFrom": "aaj-pass"
+     }
+    ]
+   }
   }
  ],
  "seasons": {
@@ -1486,7 +2875,14 @@
     "Hsu Ching (Xu Jing)"
    ],
    "sourceUrl": "https://en.wikipedia.org/wiki/Shishapangma",
-   "quote": "It was the last unascended eight-thousander."
+   "quote": "It was the last unascended eight-thousander.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma/",
+     "quote": "Ten climbers, including the leader, were said to have reached the summit on May 2.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1980-05-07",
@@ -1502,7 +2898,14 @@
     "Manfred Sturm"
    ],
    "sourceUrl": "https://en.wikipedia.org/wiki/Shishapangma",
-   "quote": "1980: 7 May, \"Northern Route\", (second ascent) by [[Michael Dacher]], Wolfgang Schaffert, Gunter Sturm, Fritz Zintl"
+   "quote": "1980: 7 May, \"Northern Route\", (second ascent) by [[Michael Dacher]], Wolfgang Schaffert, Gunter Sturm, Fritz Zintl",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-second-ascent/",
+     "quote": "On May 7 Dacher, Schaffert, G. Sturm and Zintl reached the summit (8046 meters, 26,398 feet). On May 12 Hupfauer and M. Sturm climbed to the top.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1981-04-30",
@@ -1513,7 +2916,14 @@
     "Junko Tabei"
    ],
    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
-   "quote": "TABEI (b ISHIBASHI) Junko JAP f 30. 04. 1981 NE Face - Chinese traverse"
+   "quote": "TABEI (b ISHIBASHI) Junko JAP f 30. 04. 1981 NE Face - Chinese traverse",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma/",
+     "quote": "Without oxygen, I climbed to the summit (8012 meters, 26,285 feet) on April 30 along with two Chinese assistants.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1982-05-28",
@@ -1526,7 +2936,14 @@
     "Roger Baxter-Jones"
    ],
    "sourceUrl": "https://explorersweb.com/top-expeditions-1970-2020-3-shishapangma-south-face/",
-   "quote": "Never retreating, they made three bivouacs on the way up and one more while descending."
+   "quote": "Never retreating, they made three bivouacs on the way up and one more while descending.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+     "quote": "We continued unroped up the couloir on May 28 to the southeast ridge, which we followed for 500 feet to get to the summit at two P.M.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1983-04-28",
@@ -1537,7 +2954,14 @@
     "Fritz Luchsinger"
    ],
    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=183",
-   "quote": "1 LUCHSINGER Fritz CH 28. 04. 1983 Chinese traverse Altitude Edema"
+   "quote": "1 LUCHSINGER Fritz CH 28. 04. 1983 Chinese traverse Altitude Edema",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-tragedy-and-ascent/",
+     "quote": "He developed pulmonary edema. Koch and I attempted to evacuate him but he died about 500 feet above Camp III.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1987-09-18",
@@ -1549,7 +2973,14 @@
     "Artur Hajzer"
    ],
    "sourceUrl": "https://en.wikipedia.org/wiki/Shishapangma",
-   "quote": "This was the last of his fourteen eight-thousanders."
+   "quote": "This was the last of his fourteen eight-thousanders.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-and-kukuczkas-14th-8000er/",
+     "quote": "Polish climber Jerzy Kukuczka became the second person after Reinhold Messner to scale the world’s 14 highest mountains when he completed his ascent of Shisha Pangma.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1991-05-22",
@@ -1563,7 +2994,14 @@
     "Karl-Heinz Thiele"
    ],
    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=183",
-   "quote": "4 BRAUN Werner GER 22. 05. 1991 N ridge to Central-Peak Disappearance (probably avalanche)"
+   "quote": "4 BRAUN Werner GER 22. 05. 1991 N ridge to Central-Peak Disappearance (probably avalanche)",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascent-and-tragedy-2/",
+     "quote": "After that there were no more radio contacts and the four climbers disappeared, presumably engulfed by an avalanche.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1991-09-20",
@@ -1575,7 +3013,14 @@
     "Tetsuichi Miyashita"
    ],
    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=183",
-   "quote": "8 GOMI Hidekazu JAP 20. 09. 1991 Chinese traverse Avalanche"
+   "quote": "8 GOMI Hidekazu JAP 20. 09. 1991 Chinese traverse Avalanche",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-from-the-north-tragedy-ascent-and-attempts-autumn-1991/",
+     "quote": "Suddenly, an avalanche swept the face, dragging the three several hundred meters down and burying the two in the hole.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1996-10-05",
@@ -1587,7 +3032,14 @@
     "Gennadi Vasilenko"
    ],
    "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=183",
-   "quote": "14 PASTUKH Viktor UKR 05. 10. 1996 Chinese traverse Avalanche"
+   "quote": "14 PASTUKH Viktor UKR 05. 10. 1996 Chinese traverse Avalanche",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-attempt-and-tragedy/",
+     "quote": "Evidently, they were hit by an avalanche at an altitude of about 6300 meters and perished.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "1999-10-05",
@@ -1600,7 +3052,19 @@
     "Conrad Anker (survivor)"
    ],
    "sourceUrl": "https://en.wikipedia.org/wiki/Alex_Lowe_(mountaineer)",
-   "quote": "were crossing a flat glacier when a large [[serac]] broke loose {{convert|6000|ft|m}} above and tumbled downhill."
+   "quote": "were crossing a flat glacier when a large [[serac]] broke loose {{convert|6000|ft|m}} above and tumbled downhill.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-southwest-face-attempt-and-tragedy/",
+     "quote": "In a matter of seconds, the whole mountainside was in motion with Alex, David and Conrad directly below it.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-southwest-face-attempt-and-tragedy/",
+     "quote": "Team members Andrew McLean (leader), Mark Holbrook, Alex Lowe, Kris Erickson, Hans Saari, Conrad Anker, David Bridges, Michael Brown and Kent Harvey arrived in Kathmandu on September 14",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "2004-12-11",
@@ -1611,7 +3075,14 @@
     "Jean-Christophe Lafaille"
    ],
    "sourceUrl": "https://en.wikipedia.org/wiki/Jean-Christophe_Lafaille",
-   "quote": "he reached the summit on 11 December which was seen as too early to be classed as a true winter ascent."
+   "quote": "he reached the summit on 11 December which was seen as too early to be classed as a true winter ascent.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-main-summit-8027m-southwest-face-solo-in-december-with-new-variation/",
+     "quote": "I started climbing again at 4:30 a.m. on December 11 and reached the summit (8,027m) at 11:30, Nepalese time.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "2005-01-14",
@@ -1623,7 +3094,14 @@
     "Simone Moro"
    ],
    "sourceUrl": "https://explorersweb.com/shishapangma-winter-debate/",
-   "quote": "Meanwhile, Morawski and Moro stood on the summit some weeks later, on Jan. 14, and earned all the winter glory."
+   "quote": "Meanwhile, Morawski and Moro stood on the summit some weeks later, on Jan. 14, and earned all the winter glory.",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-first-winter-ascent/",
+     "quote": "What happened the next morning (January 14) was not a climb but a run to the summit.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   },
   {
    "date": "2005-05-07",
@@ -1900,6 +3378,239 @@
    "people": [],
    "sourceUrl": "https://www.8000ers.com/cms/en/shisha-pangma-general-info-198.html",
    "quote": "The table shows all ascents known today, but there must be several more."
+  },
+  {
+   "date": "1985-05",
+   "kind": "first",
+   "title": "First ski descent of the mountain (AAJ wording)",
+   "text": "During an Austrian-Swiss expedition that put climbers on the summit on 10, 12 and 19 May 1985 without high-altitude porters or bottled oxygen, one member made what the expedition report calls the first ski descent of the mountain. The page does not say where the descent started.",
+   "people": [
+    "Oswald Gassler"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-shishapangma-2/",
+   "quote": "Oswald Gassler made the first ski descent of the mountain.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1983-09-30",
+   "kind": "first",
+   "title": "First American ascent",
+   "text": "Three members of an eleven-member American expedition reached the summit by the north-east face (Chinese route) after a steep traverse of the upper face in deep snow.",
+   "people": [
+    "Mike Browning",
+    "Chris Pizzo",
+    "Glenn Porzak"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/shisha-pangma-first-american-ascent/",
+   "quote": "Twenty minutes later Chris Pizzo, Mike Browning and I stood embracing each other on the top.",
+   "addedFrom": "aaj-pass",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/shisha-pangma-first-american-ascent/",
+     "quote": "Shisha Pangma— First American Ascent",
+     "addedFrom": "aaj-pass",
+     "note": "Page title; the word \"first\" is the journal's heading."
+    }
+   ]
+  },
+  {
+   "date": "1987",
+   "kind": "other",
+   "title": "Attempt from the east by the Phola Glacier and Pungpa Ri",
+   "text": "A joint civilian and military expedition aiming at a first ascent from the east judged the main east face too dangerous and tried a line over Pungpa Ri and the connecting ridge; two climbers reached 7,650 m. The year is not printed on the AAJ page (AAJ vol. 30).",
+   "people": [
+    "Stephen Venables",
+    "Luke Hughes"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-pungpa-ri-second-ascent-and-shisha-pangma-attempt/",
+   "quote": "From a close look at the mountain, we decided that the main east face was too dangerous and opted for a circuitous route via the southeast face of Pungpa Ri.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1990-10-15",
+   "kind": "accident",
+   "title": "Death from cold and exposure after a main-summit ascent",
+   "text": "Six members of a Spanish Army expedition reached the main summit by the complete Chinese route on 13 October; on the descent they could not find Camp III in a blizzard, bivouacked at about 6,800 m, and one member had died by the morning of 15 October. The AAJ page prints no year; the same AAJ volume carries the 1990 reports.",
+   "people": [
+    "Joan Martínez"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascent-and-tragedy/",
+   "quote": "By the following morning, October 15, … Martínez had died of cold and exposure.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1993-09-29",
+   "kind": "accident",
+   "title": "Climber disappears near the Central Peak",
+   "text": "A member of a Korean expedition on the normal route disappeared on 29 September; an American party later found his pack near the Central Peak. The AAJ page prints no year (same note as the 1993 Wielicki route).",
+   "people": [
+    "Park Bueoung-Tae (spelling as on the page)"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascents-of-main-and-central-summits-and-attempts-in-the-post-monsoon/",
+   "quote": "One member, Park Bueoung-Tae, disappeared on September 29 and apparently fell to his death.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1994-09-18",
+   "kind": "accident",
+   "title": "Crevasse fall below Camp I",
+   "text": "A member of an American expedition on the normal route died in a crevasse fall below Camp I while climbing alone.",
+   "people": [
+    "Tod Gassen"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-central-ascent-and-tragedy/",
+   "quote": "Unfortunately, on September 18, Gassen was killed in a crevasse fall below Camp I, while climbing alone.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1994-09-20",
+   "kind": "rescue",
+   "title": "Avalanched climber found alive after a night out at about 7,000 m",
+   "text": "Two members of a French party were avalanched from about 7,400 to 7,800 m (the AAJ pages give both figures); one reached camp and the other was found the next morning by two French climbers from another team who brought him down.",
+   "people": [
+    "Jean-Christophe Lafaille",
+    "Dominique Caillat"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascent-attempts-and-tragedies-in-the-post-monsoon/",
+   "quote": "On September 20, Frenchmen Jean- Christophe Lafaille and Dominique Caillat climbed from Camp II to 7300 meters to rescue a French climber of another expedition who had been avalanched, saving his life.",
+   "addedFrom": "aaj-pass",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-rescue-ascent-to-central-summit-and-new-route/",
+     "quote": "In the morning Lafaille and Caillat set out in search.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "date": "1994-10-01",
+   "kind": "accident",
+   "title": "Avalanche during descent from the west ridge (south-west side)",
+   "text": "A Czech party that had reached the west ridge at 7,200 m by a new line at the western end of the south-west face was caught in an avalanche while descending; one member died and the expedition was abandoned.",
+   "people": [
+    "Zdendek Slachta (spelling as on the page)"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascent-attempts-and-tragedies-in-the-post-monsoon/",
+   "quote": "While descending the next day from the ridge, they were caught in an avalanche and Zdendek Slachta was killed.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2001-09-24",
+   "kind": "record",
+   "title": "Fast single-push ascents of the British route",
+   "text": "Two climbers made separate fast ascents of the British route on the same morning; one, climbing solo from advance base in a 34-hour round trip, reported them as the fastest times yet on that route and, as far as he knew, the first American solo of an 8,000 m peak.",
+   "people": [
+    "Chris Warner",
+    "Kobi Reichen"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-southwest-face-fast-solo-ascent-and-soloing-single-push-history/",
+   "quote": "I returned to my tent at ABC at 10 p.m., 34 hours after beginning the climb.",
+   "addedFrom": "aaj-pass",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-shishapangma-southwest-face-fast-solo-ascent-and-soloing-single-push-history/",
+     "quote": "As far as I know, this ascent is the first American solo of an 8,000-meter peak.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "date": "2004-01-17",
+   "kind": "first",
+   "title": "South-west face climbed in winter to the ridge; summit not reached",
+   "text": "A Polish-Italian pair repeated the 1995 Corredor Girona in winter to the ridge at 7,600 m and the plateau at 7,700 m, turning back at 3 p.m. The AAJ report is headed \"first winter ascent of the southwest face\".",
+   "people": [
+    "Piotr Morawski",
+    "Simone Moro"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-attempt-in-winter-and-first-winter-ascent-of-the-southwest-face/",
+   "quote": "The Spanish route to the top of the south face had been repeated, but the summit was not reached.",
+   "addedFrom": "aaj-pass",
+   "alsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-attempt-in-winter-and-first-winter-ascent-of-the-southwest-face/",
+     "quote": "Attempt in Winter and First Winter Ascent of the Southwest Face",
+     "addedFrom": "aaj-pass",
+     "note": "Page title."
+    }
+   ]
+  },
+  {
+   "date": "2010-10-14",
+   "kind": "other",
+   "title": "South-west face climbed by the British route line (South Korean pair)",
+   "text": "Two climbers are listed on the main summit. The line is listed as \"SW Face, Central Couloir\", the ascents-list name for the 1982 British route. Source is the 8000ers.com ascents list, not the AAJ.",
+   "people": [
+    "Kim Chang-Ho",
+    "Seo Sung-Ho"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
+   "quote": "KIM Chang-Ho SK 14. 10. 2010 SW Face, Central Couloir",
+   "addedFrom": "aaj-pass",
+   "alsoSupportedBy": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
+     "quote": "SEO Sung-Ho SK 14. 10. 2010 SW Face, Central Couloir",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "date": "2011-10-08",
+   "kind": "other",
+   "title": "South-west face climbed by the British route line (Kim Mi-Gon, Sanu)",
+   "text": "Two climbers are listed on the main summit. The line is listed as \"SW Face, Central Couloir\", the ascents-list name for the 1982 British route. Source is the 8000ers.com ascents list, not the AAJ.",
+   "people": [
+    "Kim Mi-Gon",
+    "Sanu"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
+   "quote": "KIM Mi-Gon SK 08. 10. 2011 SW Face, Central Couloir",
+   "addedFrom": "aaj-pass",
+   "alsoSupportedBy": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
+     "quote": "SANU NEP … 08. 10. 2011 SW Face, Central Couloir",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "date": "2014-05-14",
+   "kind": "other",
+   "title": "South-west face climbed by the British route line (four French climbers)",
+   "text": "Four climbers are listed on the main summit. The line is listed as \"SW Face, Central Couloir\", the ascents-list name for the 1982 British route. Source is the 8000ers.com ascents list, not the AAJ. Wikipedia separately records a spring 2014 south-face ascent by the French High Mountain Military Group without naming the climbers; that the two are the same ascent is not stated.",
+   "people": [
+    "Antoine Bletton",
+    "Max Bonniot",
+    "Sébastien Moatti",
+    "Sébastien Ratel"
+   ],
+   "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
+   "quote": "BLETTON Antoine F 14. 05. 2014 SW Face, Central Couloir",
+   "addedFrom": "aaj-pass",
+   "alsoSupportedBy": [
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
+     "quote": "BONNIOT Max F 14. 05. 2014 SW Face, Central Couloir",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
+     "quote": "MOATTI Sébastien F 14. 05. 2014 SW Face, Central Couloir",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
+     "quote": "RATEL Sébastien F 14. 05. 2014 SW Face, Central Couloir",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/High_Mountain_Military_Group",
+     "quote": "The next spring the Group returned to the mountain and successfully ascended the south face.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
   }
  ],
  "disputes": [
@@ -1925,6 +3636,36 @@
      "claim": "Wikipedia (Simone Moro article, ascent table) carries a note crediting Lafaille 2004.",
      "sourceUrl": "https://en.wikipedia.org/wiki/Simone_Moro",
      "quote": "Winter (first winter ascent in 2004 Lafaille)"
+    },
+    {
+     "claim": "AAJ (Lafaille's own report): describes the climb as done \"under winter conditions\"; the AAJ headline calls it a \"solo in December\", not a winter ascent.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-main-summit-8027m-southwest-face-solo-in-december-with-new-variation/",
+     "quote": "I had proven that I was capable of climbing a grand Himalayan route under winter conditions, alone, with no support, and without artificial oxygen.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ (Griffin): rope fixing and the climb to 7,100 m took place in November; he compares the case with the 1982 Japanese December ascent of Dhaulagiri, which was not counted as winter.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-notes-on-the-lafaille-ascent-and-winter-season/",
+     "quote": "Jean Christophe Lafaille began fixing ropes up the first section of the Corredor Girona on November 20.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ (commentary): the 11 December ascent was announced as the first winter ascent; the writer holds that winter begins on 21 December.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-winter-ascents-of-8000m-peaks-commentary/",
+     "quote": "Much to my surprise the information called it the first winter ascent of Shishapangma. But winter begins on December 21 in our hemisphere.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ (later note on definitions): the CTMA certified the January 2005 ascent as the first winter ascent; Lafaille had cited Nepal's regulations for his claim.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/winter-ascents-definitions-for-tibet-china-and-nepal/",
+     "quote": "This came shortly after the late Jean-Christophe Lafaille claimed a winter ascent of the same peak on December 11, 2004; the Frenchman cited Nepal’s regulations.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ (Moro): anything before 21 December \"would be in autumn\".",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-first-winter-ascent/",
+     "quote": "21 days separated us from the 21st of December, and anything that happened before would be in autumn.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1940,6 +3681,12 @@
      "claim": "15 January 2005 (8000ers.com routes table).",
      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
      "quote": "8 15. 01. 2005 First winter ascent 8027 2 MORAWSKI Piotr POL"
+    },
+    {
+     "claim": "14 January 2005 (AAJ, Simone Moro's own report).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-rolwaling-himal-shishapangma-first-winter-ascent/",
+     "quote": "What happened the next morning (January 14) was not a climb but a run to the summit.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1975,6 +3722,12 @@
      "claim": "8000ers.com includes him in the main-summit ascents list (Chinese traverse).",
      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
      "quote": "BARGIEL Andrzej POL 02. 10. 2013 NE Face - Chinese traverse"
+    },
+    {
+     "claim": "Central summit (AAJ, \"K2 on Skis\").",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+     "quote": "had climbed three other 8,000-meter peaks from 2013 to 2015: the central summit of Xixabangma (a.k.a. Shishapangma), Manaslu, and Broad Peak",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -2030,6 +3783,30 @@
      "claim": "Wikipedia (Alan Hinkes article): the expedition report itself recorded the central (west) summit.",
      "sourceUrl": "https://en.wikipedia.org/wiki/Alan_Hinkes",
      "quote": "but he notes they climbed [[Shishapangma]]'s central (west) summit (the true summit is circa two hours further on)."
+    },
+    {
+     "claim": "AAJ (Hinkes, 1990 expedition member): the party was on \"the central (not the highest) summit\"; the editor adds the main summit would have needed another two hours.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-central-west-summit/",
+     "quote": "were all on the top of the central (not the highest) summit of Shisha Pangma",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ (Hawley, spring 1994): liaison officers were reported to be issuing main-summit certificates to climbers who stopped at the Central Peak.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-in-the-pre-monsoon-mostly-to-the-lower-central-summit/",
+     "quote": "However, it was reported that the Chinese liaison officers were issuing certificates that credited all summiters with having reached the main summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ (Wielicki, 1993): parties stopping at the Central Peak \"claim these as completed successful ascents\".",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "What is more, they claim these as completed successful ascents!",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ (Eguskitza): correction of an earlier AAJ entry that had credited a 1990 party with the main summit.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-correction/",
+     "quote": "it should have stated that Jean-Pierre Bernard’s party got to the central summit of Shisha Pangma, not the main one",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -2060,6 +3837,24 @@
      "claim": "8,013 m (ExplorersWeb history article).",
      "sourceUrl": "https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/",
      "quote": "The central summit is at 8,013m, separated by a 250m knife-edged ridge."
+    },
+    {
+     "claim": "8,008 m (AAJ, several notes from 1990 on).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-correction/",
+     "quote": "in favor of the subsidiary central summit (8008 meters, 26,274 feet)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "7,999 m on the Chinese map, with the main summit at 8,012 m (AAJ, Griffin 2006).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-xixabangma-new-variant-to-normal-north-side-route/",
+     "quote": "the point where it climbs onto the final ridge leading up to the central summit (7,999m, Chinese map)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "About 19 m lower than the main summit (AAJ, Steve Untch, 1987).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "The central summit is 60 feet (19 meters) shy of the true top",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -2095,6 +3890,24 @@
      "claim": "\"east ridge\" (Wikipedia, Artur Hajzer article).",
      "sourceUrl": "https://en.wikipedia.org/wiki/Artur_Hajzer",
      "quote": "[[Shishapangma]]’s east ridge in 1987"
+    },
+    {
+     "claim": "West ridge (AAJ, Jozef Nyka's note).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-and-kukuczkas-14th-8000er/",
+     "quote": "On September 18 at five P.M., Kukuczka and Hajzer reached the summit, having ascended the unclimbed west ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "Northwest Ridge (AAJ, summary of statistics in Kukuczka's own article).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "New Route via the Northwest Ridge over the virgin West Summit, September 18, 1987 (Hajzer, Kukuczka)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "East ridge (AAJ obituary of Artur Hajzer).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/artur-hajzer-1962-2013/",
+     "quote": "a new route up the northeast face of Manaslu, and a new route on the east ridge of Shishapangma",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -2125,6 +3938,12 @@
      "claim": "\"Central Couloir\" (8000ers.com ascents list; ExplorersWeb). The ascents list uses \"Right Hand Couloir\" for the 1993 Wielicki line instead.",
      "sourceUrl": "https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/",
      "quote": "Their new route was the southwest face-central couloir route."
+    },
+    {
+     "claim": "AAJ (Kurtyka, 1990) uses \"the central couloir of the south face\" for his own 1990 line to the Central Peak, left of the Slovene route, not for the British line; AAJ reports call the 1982 line \"the British route\".",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "THE VIRGIN SOUTHWEST FACE of Cho Oyu and the central couloir of the south face of Shisha Pangma were the objectives of Swiss Jean Troillet, Erhard Loretan and me.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -2142,15 +3961,213 @@
      "quote": "22 CARVALHO Bruno POR 01. 11. 2006 Chinese traverse Fall"
     }
    ]
+  },
+  {
+   "what": "Date of the 1981 Messner / Mutschlechner ascent: 27 or 28 May",
+   "versions": [
+    {
+     "claim": "28 May 1981 (8000ers.com routes table; existing entry).",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
+     "quote": "1 b 28. 05. 1981 upper traverse to W Ridge 8027 2 MESSNER Reinhold ITA",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "27 May 1981 (AAJ).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-shishapangma-1981/",
+     "quote": "The pair got to the summit on May 27, 1981 by a route which lies to the right of the normal route.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Summit day of the 1982 British south-west face ascent: 28 or 27 May",
+   "versions": [
+    {
+     "claim": "28 May 1982 (AAJ, narrative of Doug Scott's report; also the existing ExplorersWeb-based entry).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+     "quote": "We continued unroped up the couloir on May 28 to the southeast ridge, which we followed for 500 feet to get to the summit at two P.M.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "27 May 1982 (AAJ, summary of statistics on the same page).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+     "quote": "new route, the Southwest Face and traverse down the Southeast Ridge, May 27, 1982 (Baxter-Jones, MacIntyre, Scott)",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Date of the October 1993 ascent of the Slovene right-hand route by Marco Bianchi and Piotr Pustelnik",
+   "versions": [
+    {
+     "claim": "6 October 1993 (8000ers.com ascents list).",
+     "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=164",
+     "quote": "PUSTELNIK Piotr Czeslaw (Pusty) POL 06. 10. 1993 SW Face (Right Part) - SE Ridge",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "Climbed \"from October 3 to 6\" (AAJ, expedition leader's report).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "From October 3 to 6, Bianchi and Pustelnik climbed the right side of the face, following more or less the 1989 Slovene ascent route and the 1982 British descent route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "Summit on 7 October (AAJ, Hawley).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascents-of-main-and-central-summits-and-attempts-in-the-post-monsoon/",
+     "quote": "On October 7, Pole Piotr Pusternik and Italian Marco Bianchi got to the main summit by the Slovene route and Wielicki completed a new route (see below).",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "High point of the 1995 first ascent of the Corredor Girona",
+   "versions": [
+    {
+     "claim": "A small top directly east of the main summit, reached on 24 September (AAJ, expedition report).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-southwest-face-new-route/",
+     "quote": "we were on the small top situated directly east of the main top. (We saw perfectly the exit of the English route near our feet and the ridge leading to the main summit some meters above us.)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "Retreat from the final ridge at about 7,900 m (AAJ, 2004 winter report).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-shishapangma-xixabangma-attempt-in-winter-and-first-winter-ascent-of-the-southwest-face/",
+     "quote": "They retreated from the final ridge at ca 7,900m.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Year of the first ascent of the north-face central couloir by Hinkes and Untch: 1987 or 1988",
+   "versions": [
+    {
+     "claim": "19 September 1987 (AAJ, Kukuczka's article; also 8000ers.com in the existing entry).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "New Route via the couloir on the North Face, September 19, 1987 (Hinkes, Untch)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "1988 (AAJ, editor's bracket in a 1994 ski-attempt report).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-attempt-on-skis/",
+     "quote": "[first climbed by Hinkes and Untch in 1988]",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Kukuczka's 1987 ski descent: from the summit or from below it",
+   "versions": [
+    {
+     "claim": "\"Skied down from the summit\" after a bivouac (AAJ, Nyka).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-and-kukuczkas-14th-8000er/",
+     "quote": "After a bivouac, Kukuczka skied down from the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "Kukuczka's own article says only that he descended the normal route on skis the next day (AAJ).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/shisha-pangma-my-fourteenth-8000er/",
+     "quote": "The next day I descended down the normal route on skis brought here by Rysiek Warecki.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "Existing entry: Wikipedia (Kukuczka article) lists \"Ski Descent\" for the climb; the existing style field reads \"from near the main summit\".",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Jerzy_Kukuczka",
+     "quote": "|1987||China||[[Shishapangma]]||West Ridge||New Route, Alpine style, Ski Descent",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "29 September 1993 Korean summit claim: main summit or a point near the Central Peak",
+   "versions": [
+    {
+     "claim": "The expedition claimed the summit (AAJ, Hawley).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-ascents-of-main-and-central-summits-and-attempts-in-the-post-monsoon/",
+     "quote": "They claimed that Um Hong-Gil and Min Kyoung-Tae reached the summit on September 29, but Americans (see below) said that they themselves had gained only a middle summit, as had the Koreans before them.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "An American party reported Korean flags at a point about 100 m from and 10 m below the Central Peak (AAJ).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-foresummit-and-shisha-pangma-central-summit/",
+     "quote": "At 12:15 P.M., we reached a spot marked by Korean flags, 100 meters from and 10 meters lower than the central summit, which was double corniced and could not be reached.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "29 April 1983: whether the first of the summit party reached the main summit or a western foresummit",
+   "versions": [
+    {
+     "claim": "Expedition report: summit reached at 4 p.m. (AAJ).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-tragedy-and-ascent/",
+     "quote": "Schmatz reached the summit (8046 meters, 26,400 feet) at four P.M.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ editor's note on the same page.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-shisha-pangma-tragedy-and-ascent/",
+     "quote": "(There seems to be evidence that Schmatz reached a slightly lower western foresummit, thinking he was on the highest point.—Editor.)",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "1964 first ascent: early scepticism recorded by the AAJ",
+   "versions": [
+    {
+     "claim": "AAJ (1965 note) reports the ascent as a Chinese claim and records scepticism among some mountaineers, while accepting the party got high on the mountain.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma/",
+     "quote": "There is no doubt that they reached high on the mountain, as may be seen from their photographs, but some mountaineers have received the news of summit success with skepticism.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ (Doug Scott, 1983) states the first ascent as fact.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/shishapangmas-southwest-face/",
+     "quote": "The first ascent was made in 1964 by the Chinese, who had 195 members working on the northern side.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "what": "Destivelle and Decamp on the 1990 south-west face couloir: high point and year",
+   "versions": [
+    {
+     "claim": "Turned back at the 7,950 m col between the Central and main summits on 20 September because of avalanche danger (AAJ, Decamp's own note; no year printed, AAJ vol. 69).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-shisha-pangma-southwest-face-attempt/",
+     "quote": "On September 20, we climbed to the 7950-meter col between the central and main summits but because of avalanche danger, descended from there.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "A \"successful ascent\" in 1995 (Wikipedia, Catherine Destivelle).",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Catherine_Destivelle",
+     "quote": "In 1995, she and Decamp made a successful ascent of the ''Loretan-Troillet-Kurtyka Route'' on the southwest face of [[Shishapangma]].",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "1994, not reaching the main summit (Wikipedia, Shishapangma).",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Shishapangma",
+     "quote": "1994: Left-hand couloir, southwest face (not reaching the main summit",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
   }
  ],
  "notFound": [
-  "American Alpine Journal reports: publications.americanalpineclub.org now redirects every article (301) to americanalpineclub.org, a host this session may not reach. No AAJ page was read, so AAJ detail (line descriptions, grades, team lists for 1989 Slovene, 1990, 1993, 1994, 2000 Spanish, 2002 Korean and Russian routes, 2004 and 2005 winter reports) is missing. Article ids cited by Wikipedia for later reading: 12198130703 (1980 second ascent), 12198828001 and 12198903100 (1987), 12199101400 (1990 new routes), 12199129002 (1990 central summit), 12200442303 (2004 winter attempt), 12200543600 (2005 winter), 12200543401 (Lafaille December 2004), 12198303500 (1982 south-west face), 13201215692 (2021 summit survey).",
+  "American Alpine Journal reports: publications.americanalpineclub.org now redirects every article (301) to americanalpineclub.org, a host this session may not reach. No AAJ page was read, so AAJ detail (line descriptions, grades, team lists for 1989 Slovene, 1990, 1993, 1994, 2000 Spanish, 2002 Korean and Russian routes, 2004 and 2005 winter reports) is missing. Article ids cited by Wikipedia for later reading: 12198130703 (1980 second ascent), 12198828001 and 12198903100 (1987), 12199101400 (1990 new routes), 12199129002 (1990 central summit), 12200442303 (2004 winter attempt), 12200543600 (2005 winter), 12200543401 (Lafaille December 2004), 12198303500 (1982 south-west face), 13201215692 (2021 summit survey). [AAJ pass: superseded; the journal was read at americanalpineclub.org, see the AAJ pass items below.]",
   "First ascent without supplementary oxygen: no fetched page states who first climbed Shishapangma without bottled oxygen or whether the 1964 party used it.",
   "First solo ascent of the mountain: not stated. Wielicki 1993 is the earliest solo found (solo of the south-west face); Wikipedia also lists Anatoli Boukreev solo, 9 October 1996.",
   "First ascent by a woman: no page says it in words; Junko Tabei 30 April 1981 is the earliest female-flagged row in the 8000ers.com list.",
   "First ski or snowboard descent of the mountain and any descent from the main summit on skis: no page names a first; summary field left null. Earliest found: Kukuczka 1987 (\"from near the main summit\"), Joyeusaz 1999 (central summit) and Bargiel 2013 found; no snowboard descent found.",
-  "Grades for any route: none given on the pages read.",
+  "Grades for any route: none given on the pages read. [AAJ pass: superseded in part; see the AAJ pass item on grades below.]",
   "Reason for the 8000ers.com \"disputed!\" mark on the 2011 Steck entry: not on the pages read.",
   "East face and any complete east-ridge or north-east-ridge route from the base: no climbed or highlighted attempted line found on the pages read.",
   "The 26 October 2002 ascent by Tomaz Humar and Kazakh climbers: Wikipedia gives pitch angles for a 200 m section but no route name; 8000ers.com lists it as \"N Ridge - C Peak - W Ridge\" on 25.10.2002. Not entered as a separate route.",
@@ -2160,11 +4177,29 @@
   "Checker: the 8000ers.com \"disputed!\" mark on the 2011 Steck row could not be explained from any fetched page, and no fetched page gives the other side in words; the entry is therefore shown as disputed with the row itself as the only evidence of the dispute.",
   "Checker: first names of the 2017 south-face pair (Barmasse, Gottler) and the day of their climb are not on a fetched page.",
   "Checker: Edmond Joyeusaz 1999 (ski descent from the central summit) rests on one uncited Wikipedia line; not found in the 8000ers.com lists.",
-  "Checker: the 1989 first ascent of the SW Face (right part) - SE Ridge, the 2002 lowest traverse and the 2000 line to the West Peak have no second source outside 8000ers.com."
+  "Checker: the 1989 first ascent of the SW Face (right part) - SE Ridge, the 2002 lowest traverse and the 2000 line to the West Peak have no second source outside 8000ers.com. [AAJ pass: the 1989 and 2000 lines now have a second source; the 2002 lowest traverse still does not.]",
+  "AAJ pass (2026-12-30): the American Alpine Journal was read at americanalpineclub.org (site search uses the \"s\" parameter; 114 article pages cached). Answered from it: line descriptions for 15 of the 18 existing routes; grades or stated angles for 10; expedition leaders for 8 first ascents; second sources for the 1989 SW Face (right part) - SE Ridge first ascent and the 2000 line to the West Peak; first ski descent (1985, AAJ wording); the east-side question (1987-era attempt; main east face judged too dangerous). The earlier notFound lines on these points are superseded, not deleted.",
+  "AAJ pass: still not found on any AAJ page - the 2002 Korean route (SW Face, West Central Buttress): no report, no description, grade or leader; the 2002 Russian lowest traverse: no report (one unnamed, undated Russian line is mentioned in the 2006 Ochoa note); the 26 October 2002 Humar ascent: only a bare mention in his obituary; the 2011 Steck solo and the reason for the 8000ers.com \"disputed!\" mark: no AAJ report found; the 2017 south-face climb (first names and day): no AAJ report found; Joyeusaz 1999: not found.",
+  "AAJ pass: first ascent without supplementary oxygen - no AAJ page claims a first. Earliest explicit statements found: Junko Tabei, 30 April 1981 (\"Without oxygen, I climbed to the summit\"); three of four in the 29 April 1983 summit party (\"all but Schum without supplementary oxygen\"); the May 1985 Austrian-Swiss expedition (\"no high-altitude porters and no artificial oxygen\"). Whether the 1964, 1980 or 1981 Messner parties used oxygen is not stated on a fetched page. Summary field left null.",
+  "AAJ pass: first solo ascent - no AAJ page claims a first solo of the mountain. Solo ascents found in AAJ: Reno Bernhardsgrutter to the Central Peak, 11 May 1990; Krzysztof Wielicki, new route, 7 October 1993; Nikola Kekus alone to the main summit, 4 October 1994; Erhard Loretan, 28-29 April 1995 (reported). Summary field left null.",
+  "AAJ pass: first ascent by a woman - Tabei's own AAJ report does not use the words either; still derived.",
+  "AAJ pass: formal grades are given by AAJ for only two lines (1989 Slovene central buttress: UIAA IV to V, 50-65 degrees; 2000 Nyong Mong: 60-80 degrees, 2,100 m) plus part-grades for the British route (Grade V sections), the Slovene right-hand route (UIAA III-IV below the ridge) and the 2006 Ochoa variant (UIAA III, 60 degrees). For the Chinese route, the 1987 and 1990 north-face couloirs, the 1990 and 1993 south-face couloirs and the 1994 Lafaille line only slope angles are given, and these are recorded in the grade field as angles, not grades. No grade or angle at all: 1980 Austrian variation, 1981 Messner line, 1987 west ridge, 1990 Chamoux couloir, 2002 Korean and Russian lines, 2011 Steck line, 1995 Corredor Girona.",
+  "AAJ pass: leaders still null - 1981 Messner line (AAJ names four members, no leader), 1990 Kurtyka/Loretan/Troillet (three-man party, none named leader), 1994 Lafaille (solo), 2000 Callado/Sanchez (two-man party), 2002 Korean, 2002 Russian, 2006 Ochoa de Olza (solo), 2011 Steck.",
+  "AAJ pass: years are not printed on many AAJ note pages (only day and month, with a volume number); where that is so the year in this file comes from 8000ers.com or another AAJ page and the entry says so. Non-standard-route activity after 2010: no AAJ report on Shishapangma routes later than the 2006 Ochoa variant was returned by the site search, apart from passing mentions (2014 avalanche in the Steck obituary, Bargiel's Central-summit ski descent, the Central-Peak discussion in \"The 8000-er Mess\").",
+  "AAJ pass: the Alpin (May 1982) sketch of the northern routes and the Alpine Journal (November 1964) report by the 1964 deputy leader, both cited by AAJ, were not read.",
+  "AAJ pass (finish): four further AAJ searches (Korean 2002, Steck 2011, 2017, Bogomolov) returned no unread Shishapangma page, and a search on Park Jung-Hun returned only Annapurna, Cholatse and Gasherbrum IV reports that do not mention the peak. The reports on the 2002 Korean route that Wikipedia cites are on everestnews.com and k2news.com, which this session cannot reach. For climbs after 2010, the only ones added in this pass are repeats of the British line (8000ers.com list, which ends in May 2014)."
  ],
  "checked": {
   "by": "independent checker pass",
   "date": "2026-12-30",
   "method": "all 8000ers.com PDFs, the 8000ers.com info page, 16 ExplorersWeb articles and 18 Wikipedia pages re-fetched live; every quote re-matched against the live copy; see Checker corrections in the notes file"
+ },
+ "aajPass": {
+  "addedFrom": "aaj-pass",
+  "date": "2026-12-30",
+  "method": "americanalpineclub.org site search (?s=) for Shishapangma, Shisha Pangma, Xixabangma and 16 narrower queries; 114 AAJ article pages fetched once each, cached and converted to text; every AAJ quote in this file was matched by script against the cached page text (whitespace-normalised).",
+  "beforeCopy": "/tmp/claude-0/s/254526353871/scratchpad/history-aaj/shishapangma/before.json",
+  "finish": "Additions checked and completed after an interruption: every quote re-matched by script; ranks, titles and occupations removed from AAJ quotes with \"…\"; post-2010 south-west face ascents added.",
+  "checker": "Independent check 2026-12-30: all added quotes re-matched by script, six pages re-fetched and identical to the cache; corrections listed in the .md under \"Checker corrections (AAJ pass)\"."
  }
 }

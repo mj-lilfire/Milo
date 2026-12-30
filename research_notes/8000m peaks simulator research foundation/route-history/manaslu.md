@@ -491,3 +491,120 @@ Still open after the check: no American Alpine Journal report could be read (hos
 Final counts: 17 routes (13 climbed, 4 attempted-only), 34 notable items, 17 disputes (12 from the author, 5 added), 12 other firsts.
 
 Note: the tables above were written by the author; the personal-detail, spelling and wording corrections listed here were also applied to them in place, but the five added disputes and the added evidence quotes appear only in manaslu.json.
+
+## American Alpine Journal pass
+
+Done 2026-12-30. The journal is readable at `https://americanalpineclub.org/publications/aaj/<slug>/`. The site search works with the parameter `s` (not `q`): `https://americanalpineclub.org/search?s=manaslu&content_types[]=aaj` returned 222 results over 19 pages, all listed. 107 article pages were fetched one at a time and cached; 72 are quoted. Every added quote was matched by script against the cached page text. Every addition in `manaslu.json` carries `"addedFrom": "aaj-pass"`. No existing sourced entry was removed or overwritten (240 sourced entries before, 488 after, 0 lost). The copy from before this pass is `/tmp/claude-0/s/254526353871/scratchpad/history-aaj/manaslu/before.json`.
+
+New fields used: `descriptionAdditions` and `notableAdditions` on routes (each item has text, sourceUrl, quote), `gradeSource`, `difficultyAsGiven` (slope angles where the source gives no grade), `alsoSupportedBy` (second sources: url, quote), `seasons.winterAdditions`, `seasons.notesAdditions`, `notFoundAnswered`, `aajPass`.
+
+### Added
+
+Grades as given by the journal (5 routes; all 17 were null before):
+
+| Route | Grade as given | Journal report |
+|---|---|---|
+| North-west Face - West Ridge (1971) | Crux rock wall "Kasa-iwa" UIAA VI in places, generally V, A2; UIAA IV rock above; face traverse averaging 45 degrees | "Manaslu from the West", leader's article, AAJ 1972 |
+| South Face - Tyrolean route (1972) | Lower rock buttress VI (editorial note, AAJ 2026); the rock face given as UIAA V, A2 by the 1983-84 winter team; ice ramp to the plateau "of extreme difficulty" | AAJ 2026, AAJ 1984, AAJ 1973 |
+| South-east Face (2001) | Russian 6B; spur averaging 55 degrees with sections of 60-80 degrees | AAJ 2002 |
+| North-east Face, Kazakh route (2006) | 70-75 degree ice and mixed, 6a on rock | AAJ 2007 |
+| South-west Face (2025) | M4 on short mixed sections; 45-60 degree firn and snow with very bad protection; about 1400m of new ground | AAJ 2026 |
+
+Slope angles without a grade were recorded as `difficultyAsGiven` for the 1981 west face (steps of more than 70 degrees) and the 1985 east ridge route (45-50 degree couloir, 60 degree traverse).
+
+Route descriptions (50 sourced additions on 15 routes):
+
+- 1971 north-west face - west ridge: the whole line, from the leader's article. It was the one route with no description; the `description` text was rewritten (old text kept as `descriptionBeforeAajPass`).
+- Normal route: the 1956 camps, the 1953 line to the North Col, the lower route above Naike Col in detail, three- and four-camp layouts, the final ridge (about 20m horizontally and 3-6m vertically between the usual stopping point and the summit).
+- 1972 Tyrolean route: the 1972 line (rock buttress, "Ice Labyrinth", south-west shoulder, ice ramp), the icefall start and its variants, the 1989 and winter 1983-84 camp layouts, the upper descent line used in 2025.
+- 1981 west face: line, camps (18,700 ft and 22,000 ft), plateau bivouac at 24,600 ft, avalanche hazard and night climbing.
+- 1984 south ridge - south-east face: summiter's account (couloir to the Pungen La, left of the ridge, right onto the south-east face at 7300m, ridge regained above 8000m).
+- 1985 east ridge route: the leader's account of 1985 and the 1988 Swiss repeat, with where each joins the normal route (7600m in 1985).
+- 1986 Polish route, 2000 Lafaille variation (climber's own account), 2001 south-east face, 2006 Kazakh route, 2025 south-west face (leader's report), 1991 traverse.
+- Attempt-only lines: east face (1990 and 1991 camp heights), north-west face (1998), south ridge (1980, two in 1983, 1989), south-west face.
+
+Second sources for first ascents: `alsoSupportedBy` was added to the first ascent of 12 routes (27 quotes), to 5 of the summary firsts, to 5 existing "other firsts" and to 17 existing notable items. Expedition leaders confirmed by the journal: 1956, 1971, 1972, 1984 south ridge, 1984 winter, 1986. No climbed route had a null leader.
+
+Routes and variations the earlier pass missed:
+
+- New route entry: North-east Face "Hourglass" direct variation (Italian, 26 April 1990), a more direct line left of the normal route from a camp at 7200m. The journal gives day and month; the year is from the Himalayan Database record of the same expedition. Routes: 17 to 18 (14 climbed).
+- Recorded as `notableAdditions` on the normal route: the 1982 Catalan direct line above 23,000 ft (two died when a slab avalanche swept Camp V), the 1982 French line right of the seracs between Camps I and II, the 1988 change to "the Korean route" at 7100m, the 1988 attempt on a rib a kilometre south-east of Naike Col, the 1996 line right of the original between the north col and the plateau.
+- Repeats of the Tyrolean route as the journal numbers them (second ascent in autumn 1983, fourth in spring 1984, nine summiters in 1989, one in 1993) and a 1991 attempt to 7800m.
+- East ridge attempts before 1985 and up to 1989, with high points.
+
+Notable items added (7): the 1971 leader's account, the 1982 Catalan accident, the 1988 east ridge repeat (stated to be the first Swiss woman on an 8000m summit), the 1990 Hourglass variation, the first Tibetan ascent (1996), the first American ascent (1997), and the 2025 leader's report. Four "other firsts" were added to the summary (first 8000m ascent in January and first winter 8000m ascent without oxygen, as stated by the 1984 leader; first Tibetan; first American; first Swiss woman on an 8000er).
+
+After 2010: the journal has only two items on Manaslu itself, the 2025 south-south-west face report (AAJ 2026) and the 2020 article on summit claims. Both were read and used.
+
+Not-found items the journal answers (moved to `notFoundAnswered`, 5 items):
+
+- The journal itself could not be read: answered.
+- Technical grades: partly answered (5 routes, see table).
+- Description of the 1971 line: answered.
+- Second source for "first 8000er in November" (1986): answered by two journal reports. Second source for "first solo" (2000): the climber's journal report is titled "First Solo Ascent", but see the new dispute.
+- "No climbed route missing": superseded by the Hourglass variation.
+
+### Changed to disputed
+
+Nothing was overwritten. 16 journal versions were added to 12 existing disputes (true summit, route of the first winter ascent, 1971 second summiter, 1974 leader, name of the 1981 face, names of the three killed in 1990, height of the East Summit, 2025 summit time and descent, third climber in 1981, date of the 1974 death, Andi Schlick, cause of the 1982 winter death).
+
+10 new disputes (17 to 27):
+
+1. Date of the first ascent by women: 4 May (Wikipedia) or 5 May (summiter's report, AAJ 1975).
+2. Date of the 1975 Spanish summit: 26 April (Himalayan Database, 8000ers.com) or 27 April (AAJ 1976).
+3. Leader of the 2001 Ukrainian expedition: Mstislav Gorbenko (Himalayan Database) or Valentyn Symonenko (AAJ 2002 report signed by Gorbenko).
+4. First solo ascent: the 2000 climb (Himalayan Database label; AAJ 2001 title) against a 1983 ascent reported as "Manaslu Solo" (AAJ 1984) and a 1993 summit reported as solo (AAJ 1994).
+5. Route of the winter 1990-91 solo attempt to 7950m: south face (Hawley's seasonal story, Himalayan Database) or normal route (AAJ 1991).
+6. Ascent numbering: the journal calls 1971 the second ascent, 1972 the third and 1973 the fourth; the Himalayan Database numbers 1971 third.
+7. Second climber on the 1990 Hourglass variation: Luigi Visentin (AAJ) or De Leo (Himalayan Database memo).
+8. Where the 2000 solo line rejoins the normal route: final ridge at nearly 8000m (Hawley) or summit plateau at about 7800m (climber's report).
+9. 2025 route: about 1,000m (ExplorersWeb) or more than 500m (leader's report) right of the Tyrolean route.
+10. Bivouac heights on the 2006 Kazakh route (Himalayan Database against AAJ 2007).
+
+Smaller differences noted in `notableAdditions` without a dispute entry: fourth bivouac on the 1986 route (7600m against 7700m), camp count in 2001 (six against seven), team size of the 1989 British south-west face attempt (six-man in the journal, two-man in the existing entry), high point of the December 1983 winter attempt (23,300 ft against 6860m), and high points of the 1980 and 1983 south ridge attempts.
+
+Existing wording now out of date but left in place: the "other first" for November 1986 still says "not confirmed in a second source" in its title (it now has two journal sources in `alsoSupportedBy`); the 1991 traverse route still carries the note that its relation to the Polish route is not stated (the journal calls it the Polish route; see its `descriptionAdditions`).
+
+### Still missing
+
+- Grades for the normal route, the 2000 and 2002 variations, the 1984 south ridge route, the 1986 Polish route, the 1990 Hourglass variation and the 1991 traverse: none given in the journal. Thirteen of 18 routes still have a null grade (the 1981 and 1985 routes have slope angles only, in `difficultyAsGiven`; the four attempt-only lines have no grade).
+- No journal report was found for the 2002 Norwegian north plateau variation; it still rests on the Himalayan Database alone.
+- The journal does not describe the "Korean route" of the 1988 report or the features of the Hourglass variation.
+- No journal report for post-2010 climbs on non-standard routes other than 2025 (for example the 2016 east ridge repeat, the 2016 attempt to 7700m on the north-north-east face, the 2022 north-west pillar attempt).
+- First woman without bottled oxygen, first complete ski descent, first snowboard descent: not stated in the journal. Its 2003 survey says Manaslu still awaited a significant ski descent of its faces.
+- Most short journal notes give day and month only. Years shown for them come from the journal volume or the existing Himalayan Database entry and are marked as such in the JSON.
+- www.alanarnette.com was not read in this pass.
+
+### Counts
+
+| | Before | After |
+|---|---|---|
+| Routes (climbed) | 17 (13) | 18 (14) |
+| Routes with a grade | 0 | 5 |
+| Sourced entries (url and quote pairs) | 240 | 488 |
+| Route description additions | 0 | 50 |
+| Route notable additions | 0 | 41 |
+| Route first ascents with a journal second source | 0 | 12 |
+| Top-level notable items | 34 | 41 |
+| Other firsts in summary | 12 | 16 |
+| Disputes | 17 | 27 (12 existing ones extended with 16 versions) |
+| Not-found items | 15 | 17 (5 moved to answered, 7 added) |
+
+## Checker corrections (AAJ pass)
+
+Independent check, 2026-12-30. The file was compared with the copy taken before the pass by script. 235 added quotes from the journal were matched against the cached pages, then against fresh copies of all 72 cited journal pages: none missing. No earlier value or quote was dropped (the "no description found" text of the 1971 route was replaced and the old text kept in `descriptionBeforeAajPass`; five answered not-found notes were moved to `notFoundAnswered`). Every added quote was read against the value it supports (route, year, party, main or subsidiary summit, units, scope of grade). Numbers, names and journal volume years in the added text were also compared with the cited pages by script. No accident from 2023 onward was added.
+
+Changed:
+
+- Three added notable items were marked as a "first" although the journal does not call them one (1971 leader's account, 1990 Hourglass variation, 2025 leader's report): now "other".
+- 1996 Tibetan ascent: the leader was listed as if he were a summiter. The report says only that he led the team, so the people list is now empty and he is named as leader in the text.
+- Club affiliations, an occupation and family relationships removed from five added entries.
+- The 1953 report prints "Ralkia" for Larkya: now noted.
+- Two statements that the pass itself made out of date were corrected: the November 1986 "first" now has journal sources, and the 1991 traverse is described by the journal as following the 1984 Polish route.
+- Four disagreements listed above as "noted without a dispute entry" are now in disputes, with both versions quoted: fourth bivouac in 1986 (7600m or 7700m), camps in 2001 (six or seven), high point of the December 1983 attempt (23,300 ft or 6860m), and high point of the 1980 south ridge attempt (6550m or 6300m).
+
+The Himalayan Database quotes were checked in the copy cached by the earlier pass (1990 summit date and leader, 1971 ascent number and the memo texts all agree).
+
+Removed: the affiliations and relationships named above, and one name from a people list. No added route, grade or date had to be nulled.
+
+Final counts: 18 routes (5 with a grade or angle in the grade field), 41 notable items, 31 disputes, 496 quotes, of which 251 are new since the pass began.

@@ -35,7 +35,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 ## Routes
 
-21 climbed routes or major variations and 2 highlighted unclimbed/attempted lines. The numbering in 'also known as' follows the 8000ers.com route table (1a-19a).
+21 climbed routes or major variations and 2 highlighted unclimbed/attempted lines (the journal pass added a third attempted line, the 2016 couloir, described in the journal section and the JSON). The numbering in 'also known as' follows the 8000ers.com route table (1a-19a).
 
 | # | Route | Side | First ascent | By (nationality as given) | Leader | Status | In project data |
 |---|---|---|---|---|---|---|---|
@@ -45,19 +45,19 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 | 4 | Southwest Face (1975 British / Bonington route) | Southwest Face above the Western Cwm, Nepal side | 1975-09-24 | Dougal Haston (UK), Douglas K. (Doug) Scott (UK) | Chris Bonington | climbed | - |
 | 5 | West Ridge Direct (complete West Ridge from the Lho La) | Entire West Ridge from the Lho La (Nepal/Tibet border) over the West Shoulder to the summit | 1979-05-13 | Andrej Stremfelj (Slovenia), Jernej (Nejc) Zaplotnik (Slovenia) | Tone Škarja | climbed | - |
 | 6 | North Face direct: Japanese Couloir and Hornbein Couloir | North Face from the Central Rongbuk Glacier, Tibet (China) side | 1980-05-10 | Tsuneo Shigehiro (Japan), Takashi Ozaki (Japan) | Hideki Miyashita (North Face party) | climbed | - |
-| 7 | South Pillar (1980 Polish route) | South Pillar, Nepal side | 1980-05-19 | Jerzy (Jurek) Kukuczka (Poland), Andrzej (Leszek) Czok (Poland) | - | climbed | - |
+| 7 | South Pillar (1980 Polish route) | South Pillar, Nepal side | 1980-05-19 | Jerzy (Jurek) Kukuczka (Poland), Andrzej (Leszek) Czok (Poland) | Andrzej Zawada | climbed | - |
 | 8 | North Col - North Ridge - North Face (Messner solo variation) | North Col and North Face (Norton / Great Couloir), Tibet (China) side | 1980-08-20 | Reinhold Messner (Italy) | - | climbed | - |
-| 9 | South Pillar - Southeast Ridge variation (1981 American) | South Col couloir and South Pillar to the Southeast Ridge (as named by 8000ers.com), Nepal side | 1981-10-21 | Christopher M. (Kris) Kopczynski (USA), Sungdare (Nepalese Sherpa) | - | climbed | - |
-| 10 | Southwest Face pillar / rib to the West Ridge (1982 Soviet route) | Southwest Face, left of the central gully, joining the West Ridge; Nepal side | 1982-05-04 | Vladimir (Volodya) Balyberdin (Russia), Eduard Myslovsky (Russia) | - | climbed | - |
+| 9 | South Pillar - Southeast Ridge variation (1981 American) | South Col couloir and South Pillar to the Southeast Ridge (as named by 8000ers.com), Nepal side | 1981-10-21 | Christopher M. (Kris) Kopczynski (USA), Sungdare (Nepalese Sherpa) | John B. West (expedition leader); John Evans (climbing leader) | climbed | - |
+| 10 | Southwest Face pillar / rib to the West Ridge (1982 Soviet route) | Southwest Face, left of the central gully, joining the West Ridge; Nepal side | 1982-05-04 | Vladimir (Volodya) Balyberdin (Russia), Eduard Myslovsky (Russia) | Evgeny Tamm | climbed | - |
 | 11 | Kangshung (East) Face - American Buttress to the Southeast Ridge | Kangshung (East) Face from the Kangshung Glacier, Tibet (China) side | 1983-10-08 | Carlos P. R. Buhler (USA), Kim A. Momb (USA), Louis F. (Lou) Reichardt (USA) | James D. Morrissey | climbed | - |
-| 12 | North Face - Great (Norton) Couloir direct: 'White Limbo' | North Face from the main Rongbuk Glacier, Tibet (China) side | 1984-10-03 | Timothy J. Macartney-Snape (Australia), Gregory (Greg) Mortimer (Australia) | - | climbed | - |
-| 13 | South Pillar crest to the Southeast Ridge (1984 Czechoslovak variation) | South Pillar, Nepal side | 1984-10-15 | Jozef (Juzek) Psotka (Slovakia), Zoltan Demján (Slovakia), Ang Rita (Nepalese Sherpa) | - | climbed | - |
-| 14 | North Col - North Face - Norton (Great) Couloir (1984 American) | North Col and North Face, Tibet (China) side | 1984-10-20 | Philip (Phil) Ershler (USA) | - | climbed | - |
-| 15 | West Shoulder / West Ridge from the Rongbuk (Tibet) side - Hornbein Couloir | West Shoulder from the Rongbuk Glacier (Tibet), West Ridge and Hornbein Couloir | 1986-05-20 | Sharon Wood (Canada), Dwayne Congdon (Canada) | - | climbed | - |
+| 12 | North Face - Great (Norton) Couloir direct: 'White Limbo' | North Face from the main Rongbuk Glacier, Tibet (China) side | 1984-10-03 | Timothy J. Macartney-Snape (Australia), Gregory (Greg) Mortimer (Australia) | Geoffrey Bartram (writes 'me as leader' in his AAJ report; James Wickwire's AAJ article calls Tim Macartney-Snape 'the Australian co-leader') | climbed | - |
+| 13 | South Pillar crest to the Southeast Ridge (1984 Czechoslovak variation) | South Pillar, Nepal side | 1984-10-15 | Jozef (Juzek) Psotka (Slovakia), Zoltan Demján (Slovakia), Ang Rita (Nepalese Sherpa) | František Kele (expedition leader); Michal Orolí (climbing leader, spelling as printed) | climbed | - |
+| 14 | North Col - North Face - Norton (Great) Couloir (1984 American) | North Col and North Face, Tibet (China) side | 1984-10-20 | Philip (Phil) Ershler (USA) | Louis (Lou) Whittaker | climbed | - |
+| 15 | West Shoulder / West Ridge from the Rongbuk (Tibet) side - Hornbein Couloir | West Shoulder from the Rongbuk Glacier (Tibet), West Ridge and Hornbein Couloir | 1986-05-20 | Sharon Wood (Canada), Dwayne Congdon (Canada) | Jim Elzinga | climbed | - |
 | 16 | Kangshung (East) Face - South Buttress to the South Col ('Neverest Buttress') | Kangshung (East) Face to the South Col, Tibet (China) side; finish by the Southeast Ridge | 1988-05-12 | Stephen M. W. Venables (UK) | Robert Anderson | climbed | - |
-| 17 | North Face, eastern part, to the Norton Couloir (1991 Italian-Czech) | North Face, Tibet (China) side | 1991-05-17 | Battistino (Battista) Bonali (Italy), Leopold Sulovsky (Czech Republic) | - | climbed | - |
+| 17 | North Face, eastern part, to the Norton Couloir (1991 Italian-Czech) | North Face, Tibet (China) side | 1991-05-17 | Battistino (Battista) Bonali (Italy), Leopold Sulovsky (Czech Republic) | Oreste Forno | climbed | - |
 | 18 | Complete (integral) Northeast Ridge | Full Northeast Ridge from its foot, over the Pinnacles, Tibet (China) side | 1995-05-11 | Kiyoshi Furuno (Japan), Shigeki Imoto (Japan), Dawa Tshering (Nepalese Sherpa), Lhakpa Nuru (Nepalese Sherpa), Nima Dorje (Nepalese Sherpa), Pasang Kami (Nepalese Sherpa) | - | climbed | - |
-| 19 | North-Northeast Couloir (1996 Russian) | North-northeast side, Tibet (China) | 1996-05-20 | Valeri Kokhanov (Russia), Piotr (Petr) Kuznetsov (Russia), Grigori Semikolenkov (Russia) | - | climbed | - |
+| 19 | North-Northeast Couloir (1996 Russian) | North-northeast side, Tibet (China) | 1996-05-20 | Valeri Kokhanov (Russia), Piotr (Petr) Kuznetsov (Russia), Grigori Semikolenkov (Russia) | Sergei Antipine | climbed | - |
 | 20 | Central North Face to the Northeast Ridge (2004 Russian route) | Centre of the North Face, Tibet (China) side | 2004-05-30 | Andrei Mariev (Russia), Pavel Shabalin (Russia), Ilyas Tukhvatullin (Uzbekistan) | Victor Kozlov | climbed | - |
 | 21 | Southwest Face, left part: Park's Korean Route | Left part of the Southwest Face, Nepal side | 2009-05-20 | Park Young-Seok (South Korea), Jin Jae-Chang (South Korea), Kang Ki-Seok (South Korea), Shin Dong-Min (South Korea) | Park Young-Seok | climbed | - |
 | 22 | East Ridge ('Fantasy Ridge') | Kangshung (East) side, Tibet (China) | - | - | - | attempted-only | - |
@@ -89,7 +89,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `north-col-northeast-ridge`  **Normal route:** yes  **Status:** climbed
 - **Also known as:** N Col - NE Ridge (8000ers.com route 2a); North Ridge route; Northeast Ridge standard route (Tibet); N. Ridge/N.E. Ridge - 1960 Chinese
-- **Line and character:** From the Rongbuk base camp up the East Rongbuk Glacier to the North Col, then the North Ridge and a diagonal line across the North Face to the Northeast Ridge, which is followed over the First, Second and Third Steps to the summit pyramid. Wikipedia calls the Second Step the crux; it carries a ladder first fixed by the Chinese expedition in 1975.
+- **Line and character:** From the Rongbuk base camp up the East Rongbuk Glacier to the North Col, then the North Ridge and a diagonal line across the North Face to the Northeast Ridge, which is followed over the First, Second and Third Steps to the summit pyramid. Wikipedia calls the Second Step the crux; it carries a ladder first fixed by the Chinese expedition in 1975. AAJ 1961 (taken entirely from Chinese sources): in 1960 the slope of the North Col was given as 60 to 70 degrees with a final narrow ice chimney of 70; camps at 23,000 ft on the col, 25,000 ft and 27,900 ft; the Second Step, a rock face about 30 m high, took five hours, its last ten feet by a shoulder stand. AAJ 1986 (Sors) calls the route 'technically not difficult' in 1985, with avalanche danger above 7,750 m beside the crest and on the Yellow Band and deep snow on the rock of the First and Second Steps.
 - **Grade:** Second Step final rock face: '5.7 to 5.8 (V+ in UIAA classification)' per Òscar Cadiach 1985; Conrad Anker assessed 5.10 (Wikipedia, Three Steps)
 - **First ascent:** 1960-05-25 (spring (pre-monsoon)) - Wang Fu-Chou (China), Chu Ying-Hua (China), Gongbu (Tibet); team: 1960 Chinese Mount Everest expedition; leader: Shi Zhanchun (team leader, per Wikipedia); style: oxygen ran out at 8800 m (Wikipedia); summit reached at night; ascent doubted by some, see disputes. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -111,7 +111,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `west-ridge-hornbein-couloir-from-western-cwm`  **Normal route:** no  **Status:** climbed
 - **Also known as:** W Ridge - Hornbein Couloir (from W Cwm) (8000ers.com route 3a); American West Ridge - 1963 American; West Shoulder / Hornbein Couloir
-- **Line and character:** From Camp 2 in the Western Cwm up to the West Shoulder and along the West Ridge, then a traverse onto the North Face and up the steep, narrow Hornbein Couloir through the Yellow Band to the summit. Wikipedia gives the couloir as about 47 degrees for the first 400 m and about 60 degrees for the last 100 m; the first-ascent pair could not retreat above a 60 ft cliff at the couloir's end and descended the Southeast Ridge.
+- **Line and character:** From Camp 2 in the Western Cwm up to the West Shoulder and along the West Ridge, then a traverse onto the North Face and up the steep, narrow Hornbein Couloir through the Yellow Band to the summit. Wikipedia gives the couloir as about 47 degrees for the first 400 m and about 60 degrees for the last 100 m; the first-ascent pair could not retreat above a 60 ft cliff at the couloir's end and descended the Southeast Ridge. AAJ 1964 (Unsoeld): Camp IV-W on the ridge at 25,100 ft near the steep rocks; above it the 'Diagonal Ditch', a long gully slanting up across the North Face, then slabs to the base of the couloir at about 26,000 ft; Camp V-W on a ledge in the couloir at 27,200 ft at the edge of the Yellow Band. The couloir 'proved steeper than we had expected', needing constant belays and step-cutting; above the Yellow Band the upper snowfields lead back to the West Ridge, with several rope-lengths of sound grey rock before the final snow.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1963-05-22 (spring (pre-monsoon)) - Thomas F. (Tom) Hornbein (USA), William F. (Willy) Unsoeld (USA); team: 1963 American Mount Everest expedition; leader: Norman Dyhrenfurth; style: first traverse of the mountain; bivouac high on the Southeast Ridge on descent. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -126,7 +126,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `southwest-face-british-route`  **Normal route:** no  **Status:** climbed
 - **Also known as:** SW Face (8000ers.com route 4a); Bonington Route; 'the Hard Way'; Southwest Face - 1975 British
-- **Line and character:** Straight up the face from the Western Cwm, through the Rock Band by a deep gully and ramp on its left side to the upper snowfield, then a long traverse and a couloir to the South Summit and the Southeast Ridge to the top. ExplorersWeb describes a steep 2,000 m wall of rock, ice and snow with the Rock Band at around 8,300 m as the crux, with avalanche risk.
+- **Line and character:** Straight up the face from the Western Cwm, through the Rock Band by a deep gully and ramp on its left side to the upper snowfield, then a long traverse and a couloir to the South Summit and the Southeast Ridge to the top. ExplorersWeb describes a steep 2,000 m wall of rock, ice and snow with the Rock Band at around 8,300 m as the crux, with avalanche risk. AAJ 1976 (Bonington, Scott): Camp IV at about 23,700 ft and Camp V at about 25,500 ft on the right side of the main gully; from Camp V across the great gully to the deep gash of the left-hand gully through the Rock Band, out of which 'a ramp of steep snow' leads right; Camp VI above the gully system; then fixed rope across the upper snowfield to the final couloir, steep snow up to 60 degrees, leading to the South Summit.
 - **Grade:** Rock Band pitch described by Nick Estcourt as 'Scottish Grade III' (Wikipedia); Rock Band chimneys 'rated V-VI on the UIAA scale' (ExplorersWeb, 1988 ascent article)
 - **First ascent:** 1975-09-24 (autumn (post-monsoon)) - Dougal Haston (UK), Douglas K. (Doug) Scott (UK); team: 1975 British Mount Everest Southwest Face expedition; leader: Chris Bonington; style: siege style with fixed ropes and supplementary oxygen; bivouac at the South Summit on descent. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** 1993-12-18 - Fumiaki Goto (Japan), Hideji Nazuka (Japan). [explorersweb.com](https://explorersweb.com/the-climbing-history-of-winter-everest/)
@@ -146,7 +146,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `west-ridge-direct`  **Normal route:** no  **Status:** climbed
 - **Also known as:** W Ridge Integral (8000ers.com route 5a); Yugoslavian route; Lho La-W Ridge; West Ridge Direct - 1979 Yugoslavian
-- **Line and character:** From the Khumbu Glacier up steep ground to the Lho La (about 6,006 m), over the West Shoulder and along the whole crest of the West Ridge, about 6.5 km, to the summit. Wikipedia calls it technically demanding and exposed to strong winds from Tibet; the slope between the Lho La and the West Shoulder is avalanche-prone (six died there in 1974).
+- **Line and character:** From the Khumbu Glacier up steep ground to the Lho La (about 6,006 m), over the West Shoulder and along the whole crest of the West Ridge, about 6.5 km, to the summit. Wikipedia calls it technically demanding and exposed to strong winds from Tibet; the slope between the Lho La and the West Shoulder is avalanche-prone (six died there in 1974). AAJ (Škarja): Base Camp at 17,500 ft; ropes and ladders up the rock face to Camp I at 19,850 ft on the edge of the Lho La (upper part UIAA IV and V; a winch on the last 650 ft); above the Lho La 45-55 degree ice and UIAA IV rock to Camp II at 22,200 ft; easier ground to Camp III at 23,800 ft below the top of the West Shoulder; a gentle, easy ridge for a mile and a half to Camp IV, where the 1963 American route joins from the Western Cwm and then leaves for the Hornbein Couloir; UIAA II-III to Camp V at 26,650 ft; above it a first hard pitch (UIAA V) and a second hard section (one rope-length of V and two of IV) before rejoining the American route near the top. The route avoids the Khumbu Icefall and Western Cwm entirely. In 1984 the Bulgarian party kept to 'the west ridge proper and not the Hornbein Couloir'.
 - **Grade:** 'between II and III, and on the upper 150 m as between IV and V' as assessed by the 1979 Yugoslav team (Wikipedia, Lho La)
 - **First ascent:** 1979-05-13 (spring (pre-monsoon)) - Andrej Stremfelj (Slovenia), Jernej (Nejc) Zaplotnik (Slovenia); team: 1979 Yugoslav Mount Everest expedition; leader: Tone Škarja; style: fixed ropes, five high camps; supplemental oxygen only above Camp V (Wikipedia). [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -167,7 +167,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `north-face-japanese-hornbein-couloirs`  **Normal route:** no  **Status:** climbed
 - **Also known as:** N Face (Japanese & Hornbein Couloirs) (8000ers.com route 6a); Everest Super Direct; Japanese Supercouloir - 1980 Japanese; N Face (Hornbein Couloir)
-- **Line and character:** From the head of the Central Rongbuk Glacier straight up the North Face by the couloir now called the Japanese Couloir, which leads into the Hornbein Couloir (about 8,000-8,500 m) and on to the summit. ExplorersWeb reports pitches up to 60 degrees on the lower face and repeated avalanche danger; the 1980 team fixed rope up the whole face to 8,450 m.
+- **Line and character:** From the head of the Central Rongbuk Glacier straight up the North Face by the couloir now called the Japanese Couloir, which leads into the Hornbein Couloir (about 8,000-8,500 m) and on to the summit. ExplorersWeb reports pitches up to 60 degrees on the lower face and repeated avalanche danger; the 1980 team fixed rope up the whole face to 8,450 m. AAJ (Tambe): Camp I on the Central Rongbuk Glacier at 18,500 ft, Advance Base at its head at 20,175 ft, Camp III at 22,650 ft and Camp IV at 25,250 ft on the face, Camp V at 27,000 ft near the top of the Hornbein Couloir. On the summit day the pair left the couloir, traversed the upper snowfield to its right side and finished 'along the rocks of the west ridge'. The 2025 AAJ ski report gives the two stacked couloirs as dropping about 2,600 m to the bergschrund at an average angle of more than 40 degrees, with an extended stretch of rock and mixed ground in the Hornbein; Beghin (1986) describes the lower couloir as broad and 50 degrees.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1980-05-10 (spring (pre-monsoon)) - Tsuneo Shigehiro (Japan), Takashi Ozaki (Japan); team: Japanese Alpine Club expedition (North Face party led by Hideki Miyashita, per ExplorersWeb); leader: Hideki Miyashita (North Face party); style: fixed ropes, bottled oxygen (ran out four hours below the summit); bivouac on descent. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -188,7 +188,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `south-pillar-polish`  **Normal route:** no  **Status:** climbed
 - **Also known as:** S Pillar (8000ers.com route 7a); South Pillar - 1980 Polish; 'New climbing route on the south face' (Wikipedia)
-- **Line and character:** A line up the South Pillar on the Nepal side; Arnette lists it among the Southwest Face-side routes. No fetched source describes the line or its pitches; Wikipedia records it only as a 'new climbing route on the south face'.
+- **Line and character:** A line up the South Pillar (South Buttress) on the Nepal side; Arnette lists it among the Southwest Face-side routes and Wikipedia records it as a 'new climbing route on the south face'. AAJ (Nyka): Camps I and II in the Western Cwm were the same as on the normal route; between Camps II and IV (23,625 ft Camp III; 26,400 ft Camp IV) the route was new, 'taking a line through a series of ice slopes on the right side of the South Buttress', with fixed ropes. Above Camp IV a 650-foot rock band was the hardest section; Camp V was placed above it at 27,225 ft, and the line continues directly to the South Summit, where it joins the Southeast Ridge for the last stretch. Nyka calls it 'the shortest way to the top from the south'.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1980-05-19 (spring (pre-monsoon)) - Jerzy (Jurek) Kukuczka (Poland), Andrzej (Leszek) Czok (Poland); team: Polish expedition; leader: -; style: -. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -203,7 +203,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `north-col-north-face-messner-1980`  **Normal route:** no  **Status:** climbed
 - **Also known as:** N Col - N Ridge - N Face (8000ers.com route 8a); Messner Solo Route 1980; NE Ridge-N Face-Norton Couloir
-- **Line and character:** From the North Col up the North Ridge, then a traverse across the North Face into the Norton (Great) Couloir and up it to the summit, avoiding the Northeast Ridge and its Second Step. Wikipedia describes it as roughly the line Norton followed in 1924; ExplorersWeb classes it as a variation route.
+- **Line and character:** From the North Col up the North Ridge, then a traverse across the North Face into the Norton (Great) Couloir and up it to the summit, avoiding the Northeast Ridge and its Second Step. Wikipedia describes it as roughly the line Norton followed in 1924; ExplorersWeb classes it as a variation route. AAJ: from Advanced Base at 21,325 ft to the North Col and a camp at 25,600 ft on the first day; from there he left the ridge and crossed to the Great Couloir, bivouacking some 200 ft left of it at 27,000 ft; on the third day he climbed the couloir, joined the Northeast Ridge near a vertical rock step, turned it on the left and continued to the summit.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1980-08-20 (summer (monsoon)) - Reinhold Messner (Italy); team: -; leader: -; style: solo, without supplementary oxygen, three days alone from a base camp at 6,500 m. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -217,7 +217,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `south-col-couloir-south-pillar-american-1981`  **Normal route:** no  **Status:** climbed
 - **Also known as:** S Col Couloir - S Pillar - SE Ridge (8000ers.com route 1b); S Pillar - SE Ridge
-- **Line and character:** 8000ers.com lists this as variant 'b' of the South Col route: 'S Col Couloir - S Pillar - SE Ridge', joining the normal Southeast Ridge. No fetched source describes the line in more detail.
+- **Line and character:** 8000ers.com lists this as variant 'b' of the South Col route: 'S Col Couloir - S Pillar - SE Ridge', joining the normal Southeast Ridge. AAJ (Evans): a 'route variant to the left of the Geneva Spur' from Camp II in the Western Cwm that 'totally avoided the Lhotse Face', lying between the 1980 Polish buttress route and the line of Miura's 1970 ski descent. Camp III at 23,800 ft and Camp IV at 24,500 ft; just above Camp IV it leaves the Polish route and heads right up a steep snowfield left of the Geneva Spur to meet the Southeast Ridge 200 ft above the South Col at 26,400 ft (Camp V), then follows the normal ridge to the summit. The AAJ summary calls it 'a variant of the South Col Route'.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1981-10-21 (autumn (post-monsoon)) - Christopher M. (Kris) Kopczynski (USA), Sungdare (Nepalese Sherpa); team: -; leader: -; style: -. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -233,7 +233,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `southwest-pillar-soviet-1982`  **Normal route:** no  **Status:** climbed
 - **Also known as:** SW Face rib - W Ridge (8000ers.com route 9a); SW Pillar; Russian Buttress - 1982 Soviet
-- **Line and character:** A line on the Southwest Face to the left of the Central Gully, following a rib or pillar to reach the West Ridge and the summit. Wikipedia says it 'was recognized as technically the hardest route yet climbed on Everest'.
+- **Line and character:** A line on the Southwest Face to the left of the Central Gully, following a rib or pillar to reach the West Ridge and the summit. Wikipedia says it 'was recognized as technically the hardest route yet climbed on Everest'. AAJ (USSR Sports Committee report): the line is 'on the southwest face to the left of the Bonington Couloir'. From the usual Khumbu Base Camp through the Icefall to Camp I at the foot of the face (21,325 ft), then Camps II, III and IV at 23,800, 25,750 and 27,050 ft; the hardest stretch was the approach to Camp IV. Camp V was placed at 27,900 ft, 150 ft below the West Ridge, which is then followed to the summit. Sherpas carried only to Camp II (two reached Camp III).
 - **Grade:** not given by fetched sources
 - **First ascent:** 1982-05-04 (spring (pre-monsoon)) - Vladimir (Volodya) Balyberdin (Russia), Eduard Myslovsky (Russia); team: first acknowledged Soviet expedition; leader: -; style: -. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -247,7 +247,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `east-face-american-buttress`  **Normal route:** no  **Status:** climbed
 - **Also known as:** E Face - SE Ridge (8000ers.com route 10a); American Buttress - 1983 American; Kangshung Face
-- **Line and character:** Up the steep rock buttresses at the base of the 3,350 m Kangshung Face and the hanging glaciers above to the Southeast Ridge. Wikipedia notes that the crux is near the bottom, which makes retreat harder, and that hanging glaciers and snow slopes carry a large avalanche risk; it is the most remote face with the longest approach.
+- **Line and character:** Up the steep rock buttresses at the base of the 3,350 m Kangshung Face and the hanging glaciers above to the Southeast Ridge. Wikipedia notes that the crux is near the bottom, which makes retreat harder, and that hanging glaciers and snow slopes carry a large avalanche risk; it is the most remote face with the longest approach. AAJ (Morrissey): from Base Camp at 17,000 ft on the Kangshung Glacier the route climbs a 4,000-foot buttress guarding the upper face, with Snow Camp at 19,000 ft, Pinsetter Camp at 20,000 ft and an overhanging 800-foot upper ('Lowe') headwall, then very steep ice flutes to Helmet Camp at 21,500 ft; rockfall was constant on the lower buttress and loads were winched. Above the buttress no fixed rope was needed: avalanche-prone snow slopes lead past Camp I (23,500 ft), Camp II (25,000 ft) and Camp III (25,800 ft) to the Southeast Ridge, reached at 27,800 ft, which is followed over the South Summit to the top.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1983-10-08 (autumn (post-monsoon)) - Carlos P. R. Buhler (USA), Kim A. Momb (USA), Louis F. (Lou) Reichardt (USA); team: American expedition led by James D. Morrissey; leader: James D. Morrissey; style: -. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -262,7 +262,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `north-face-great-couloir-white-limbo`  **Normal route:** no  **Status:** climbed
 - **Also known as:** N Face (Norton Couloir) (8000ers.com route 11a); The Great Couloir aka Norton Couloir (White Limbo) - 1984 Australian
-- **Line and character:** From the main Rongbuk Glacier directly onto the North Face, with a third camp at the entrance to the Great (Norton) Couloir at 7,500 m and a top camp at 8,150 m, then the couloir to the summit. Wikipedia describes the couloir as a steep gully east of the summit pyramid reaching to within 150 m of the top.
+- **Line and character:** From the main Rongbuk Glacier directly onto the North Face, with a third camp at the entrance to the Great (Norton) Couloir at 7,500 m and a top camp at 8,150 m, then the couloir to the summit. Wikipedia describes the couloir as a steep gully east of the summit pyramid reaching to within 150 m of the top. AAJ (Bartram): Base Camp at 5,200 m, Advance Base 5,500 m and Camp I 5,800 m on the Rongbuk Glacier; a direct line on the 3,000 m face chosen as the safest and fastest under extreme avalanche danger. Camp II was a snow cave at 6,900 m; ropes were fixed above it 'across vast open slabs covered by unstable snow' to 7,400 m, where the fixed rope ended. Camp III at 7,500 m at the entrance to the Great Couloir, Camp IV at 8,150 m in the couloir; on the summit day the climbers 'left the Great Couloir to the right over difficult mixed ground'. The 1991 Italian report adds that the Australians avoided the 80 m rock barrier at 8,400 m by climbing out to the right before it begins.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1984-10-03 (autumn (post-monsoon)) - Timothy J. Macartney-Snape (Australia), Gregory (Greg) Mortimer (Australia); team: Australian expedition; leader: -; style: without supplementary oxygen. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -279,7 +279,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `south-pillar-crest-czechoslovak-1984`  **Normal route:** no  **Status:** climbed
 - **Also known as:** S Pillar (crest) to SE Ridge (8000ers.com route 7b)
-- **Line and character:** 8000ers.com lists this as variant 'b' of the South Pillar: the crest of the pillar to the Southeast Ridge. Wikipedia calls it 'a new route variant over the South Pillar'; no fetched source gives pitch detail.
+- **Line and character:** 8000ers.com lists this as variant 'b' of the South Pillar: the crest of the pillar to the Southeast Ridge; Wikipedia calls it 'a new route variant over the South Pillar'. AAJ (Kele): the aim was the 'southern buttress, the Polish route'; snow conditions let the team climb 'from Camps III to V closer to the buttress itself' than the 1980 line. Camps I-V at 6,050, 6,400, 7,300, 8,050 and 8,300 m; no supplementary oxygen; the summit party descended the South Col route. No grade is given.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1984-10-15 (autumn (post-monsoon)) - Jozef (Juzek) Psotka (Slovakia), Zoltan Demján (Slovakia), Ang Rita (Nepalese Sherpa); team: Czechoslovak expedition; leader: -; style: without supplementary oxygen. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -292,7 +292,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `north-col-north-face-norton-couloir-american-1984`  **Normal route:** no  **Status:** climbed
 - **Also known as:** N Col - N Face (Norton Couloir) (8000ers.com route 12a); American Direct - 1984 American (Arnette)
-- **Line and character:** 8000ers.com lists a separate line from the North Col across the North Face into the Norton (Great) Couloir, climbed to the summit in October 1984. No fetched source describes it further; the American Alpine Journal report was located but could not be opened.
+- **Line and character:** 8000ers.com lists a separate line from the North Col across the North Face into the Norton (Great) Couloir, climbed to the summit in October 1984. AAJ (Wickwire): the standard East Rongbuk approach to the North Col (23,000 ft) and up the North Ridge to about 25,000 ft, then a traverse across the North Face to the Great Couloir, where it joins the team's 1982 line and the Australian route. On the successful attempt the traverse was started lower on the ridge, out of the wind, to an alternative Camp V at the foot of the couloir (24,800 ft); a tent was placed at 26,600 ft at the couloir's edge. The Yellow Band, which crosses the couloir for over 200 ft, was the difficult section and was climbed by a more direct line than the Australians'; above it the climbers left the couloir across steep unstable snow to a narrow snow rib parallel to it and so to the summit. Fixed rope was used only on the slope to the North Col.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1984-10-20 (autumn (post-monsoon)) - Philip (Phil) Ershler (USA); team: American expedition; leader: -; style: -. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -305,7 +305,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `west-ridge-from-tibet-hornbein-couloir`  **Normal route:** no  **Status:** climbed
 - **Also known as:** W Ridge - Hornbein Couloir (from Tibet) (8000ers.com route 13a); Canadian Variation - 1986 Canadian; Khumbutse-W Ridge-N Face (Hornbein Couloir) (1989 Polish variation)
-- **Line and character:** A route gaining the West Shoulder from the Rongbuk Glacier on the Tibetan side, following the West Ridge and finishing up the Hornbein Couloir. Wikipedia calls the 1986 line 'a new west shoulder route from the Rongbuk Glacier'; the 1989 Polish party climbed the west ridge and the Hornbein Couloir on what Wikipedia calls 'a difficult new variation' (labelled 'Khumbutse-W Ridge-N Face (Hornbein Couloir)' in Arnette's Himalayan Database table).
+- **Line and character:** A route gaining the West Shoulder from the Rongbuk Glacier on the Tibetan side, following the West Ridge and finishing up the Hornbein Couloir. Wikipedia calls the 1986 line 'a new west shoulder route from the Rongbuk Glacier'; the 1989 Polish party climbed the west ridge and the Hornbein Couloir on what Wikipedia calls 'a difficult new variation' (labelled 'Khumbutse-W Ridge-N Face (Hornbein Couloir)' in Arnette's Himalayan Database table). AAJ (Wood): Base Camp at the foot of the Rongbuk Glacier (16,800 ft); Camp II at 19,500 ft at the base of the spur leading to the West Shoulder, Camp III halfway up the spur, Camp IV at 24,000 ft, Camp V higher on the ridge. The original objective, the West Ridge Direct, was given up for a traverse out onto the North Face to the foot of the Hornbein Couloir (fixed over four days); Camp VI was placed in an alcove in the couloir at about 26,800 ft. Above: the icy couloir, rock pitches at the Yellow Band, the face of the summit pyramid and 'one final step of fifth-class climbing' to the summit ridge. The 1989 Polish variation did not climb direct to the Lho La from Nepal but went over the south summit of Khumbutse (6,408 m) and down to a camp at 6,000 m at the head of the West Rongbuk Glacier, then the West Ridge and Hornbein Couloir with five camps.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1986-05-20 (spring (pre-monsoon)) - Sharon Wood (Canada), Dwayne Congdon (Canada); team: Canadian expedition; leader: -; style: -. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -321,7 +321,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `east-face-south-col-neverest-buttress`  **Normal route:** no  **Status:** climbed
 - **Also known as:** E Face - S Col - SE Ridge (8000ers.com route 14a); East Face-S Col: Neverest Buttress - 1988 International; Neverest spur
-- **Line and character:** A route up the South Buttress of the Kangshung Face to the South Col, finishing to the summit by the standard Southeast Ridge. The 1988 party of four climbed it without oxygen and without high-altitude porters.
+- **Line and character:** A route up the South Buttress of the Kangshung Face to the South Col, finishing to the summit by the standard Southeast Ridge. The 1988 party of four climbed it without oxygen and without high-altitude porters. AAJ (Webster): a smaller buttress on the far left of the Kangshung Face, left of the 1983 'Lowe Buttress' and separated from it by the avalanche gully 'Big Al'. From an Advance Base a mile from its foot the line circles left round the bottom icefall, crosses two lower snowfields, climbs a rock headwall ('Venables Wall', 300 ft of 5.8), the narrow rock-walled 'Scottish Gully', a traverse across the left side of Big Al, steep mixed ground to the 'Terrace', then 'Paul's Ice Pitch' (300 ft at 75 degrees, overhanging for the last 15 ft; a crux) onto the crest of the sérac-topped 'Cauliflower Ridge' (Camp I), an 80-foot overhanging sérac wall and a large crevasse crossed with aid. Above the buttress easier but crevassed, avalanche-prone snow slopes lead past the 'Flying Wings' bergschrund to the South Col at about 8,000 m, where the route joins the Southeast Ridge. About 2,000 ft of rope was fixed on the buttress.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1988-05-12 (spring (pre-monsoon)) - Stephen M. W. Venables (UK); team: American/British expedition (leader Robert Anderson); leader: Robert Anderson; style: no oxygen, no high-altitude porters; summit reached alone. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -336,7 +336,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `north-face-east-part-to-norton-couloir-1991`  **Normal route:** no  **Status:** climbed
 - **Also known as:** N Face (E Part to Norton Couloir) (8000ers.com route 15a)
-- **Line and character:** 8000ers.com lists a separate line on the eastern part of the North Face joining the Norton Couloir, climbed once in May 1991 without supplementary oxygen. No fetched source describes the line.
+- **Line and character:** 8000ers.com lists a separate line on the eastern part of the North Face joining the Norton Couloir, climbed once in May 1991 without supplementary oxygen. AAJ (Forno): Advance Base on the Central Rongbuk Glacier at 5,500 m, Camps I, II and III at 6,100, 6,195 and 7,600 m; 'much of our route was to the left of the Australian one'. The line reaches the Great Couloir by climbing on the left of the big icefall, enters the couloir and follows it to a rock barrier of about 80 m at 8,400 m, which is climbed direct (the 1984 Australians turned it on the right); the last part coincides with Messner's 1980 line. The summit pair took two hours on the barrier; the only fixed rope was 70 m on it; no porters and no oxygen. Wickwire identifies it with the left-side North Face line his team tried in 1982.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1991-05-17 (spring (pre-monsoon)) - Battistino (Battista) Bonali (Italy), Leopold Sulovsky (Czech Republic); team: -; leader: -; style: without supplementary oxygen (listed in 8000ers.com no-oxygen route table). [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -347,7 +347,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `northeast-ridge-integral`  **Normal route:** no  **Status:** climbed
 - **Also known as:** NE Ridge Integral (8000ers.com route 16a); Integral N.E. Ridge - 1995 Japanese; full Northeast Ridge; East-Northeast Ridge
-- **Line and character:** The whole Northeast Ridge from low down, over three pinnacles between about 7,925 m and 8,382 m, to the point where the normal north route joins the ridge, then on to the summit. Arnette calls the Pinnacles 'highly technical and challenging': the 1995 team needed three days and 1,250 m of rope there.
+- **Line and character:** The whole Northeast Ridge from low down, over three pinnacles between about 7,925 m and 8,382 m, to the point where the normal north route joins the ridge, then on to the summit. Arnette calls the Pinnacles 'highly technical and challenging': the 1995 team needed three days and 1,250 m of rope there. AAJ (Nihon University report): Base Camp at 5,150 m on the Rongbuk Glacier; the route through the crux section of the ridge was complete by 29 April. The way over the third pinnacle was 'complicated, involving a series of ascents and descents'; the climbers then descended about 50 m and contoured to avoid the col before the fourth pinnacle (Junction Peak), placing Camp 6 at 8,350 m. From there three pitches of traverse reached old rope on the North Ridge route; Camp 7 was at 8,560 m at the base of the First Step, and the normal route over the Second Step (8,650 m, Chinese ladder re-installed) was followed to the summit.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1995-05-11 (spring (pre-monsoon)) - Kiyoshi Furuno (Japan), Shigeki Imoto (Japan), Dawa Tshering (Nepalese Sherpa), Lhakpa Nuru (Nepalese Sherpa), Nima Dorje (Nepalese Sherpa), Pasang Kami (Nepalese Sherpa); team: Nihon University expedition (Japan); leader: -; style: -. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -362,7 +362,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `north-northeast-couloir-russian-1996`  **Normal route:** no  **Status:** climbed
 - **Also known as:** NNE Couloir (8000ers.com route 17a); Russian Couloir (Arnette; year given there as 2004)
-- **Line and character:** 8000ers.com lists a couloir on the north-northeast side climbed to the summit on 20 May 1996. No fetched source describes the pitches; the American Alpine Journal report was located but could not be opened.
+- **Line and character:** 8000ers.com lists a couloir on the north-northeast side climbed to the summit on 20 May 1996. AAJ (Shataev): 'the north-northeast couloir to the left of the classical route via the North Col'. The new ground runs from Advance Base at 6,400 m to 8,250 m: a firn and ice slope, a rock wall 850 m long and an ice groove of 300 m, which joins the normal North Ridge / Northeast Ridge route; camps at 7,000, 7,450, 7,900 and 8,300 m. Hawley's AAJ season report describes it as a rock and snow couloir between the north and northeast ridges emerging on the North Ridge at 8,250 m, above which the summit party used supplementary oxygen. A later AAJ report notes that the same couloir had been tried in February 1988 by a Japanese pair to 7,700 m.
 - **Grade:** not given by fetched sources
 - **First ascent:** 1996-05-20 (spring (pre-monsoon)) - Valeri Kokhanov (Russia), Piotr (Petr) Kuznetsov (Russia), Grigori Semikolenkov (Russia); team: Russian expedition; leader: -; style: -. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -375,7 +375,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `central-north-face-russian-2004`  **Normal route:** no  **Status:** climbed
 - **Also known as:** Central N Face - NE ridge (8000ers.com route 18a); Russian Direct - 2004 Russian
-- **Line and character:** A line up the central North Face finishing by the Northeast Ridge, climbed by a 13-man Russian expedition whose members summited between late May and 1 June 2004. No fetched source describes the pitches; the American Alpine Journal reports were located but could not be opened.
+- **Line and character:** A line up the central North Face finishing by the Northeast Ridge, climbed by a Russian expedition whose members summited between late May and 1 June 2004 (team size is given differently; see disputes). AAJ (Hawley): 'a new direct line from a spot near their advance base camp at 6,200m to the 8,850m summit'. Stonefall between base camp (5,600 m) and advance base; a small, nearly vertical couloir just below Camp 1 (7,100 m); from Camp 1 to Camp 3 (7,800 m) not very steep but exposed slabs 'like slate roofing' alternating with snow; Camp 3 to Camp 4 (8,250 m) steep grey rock and then the Yellow Band; steep again for 200 m, easing to Camp 5 at 8,600 m. Above Camp 5 crumbling vertical rock stopped the direct line (50 m gained in a day), so the party traversed left 100 m and circled back above it; from there to the top 'no real difficulty'. About 5,000 m of rope was fixed from 6,300 m to 8,500 m; descent was by the standard northern route. Koshelenko (AAJ) counts 63 pitches to 7,900 m and says the line should not be considered 'an absolute direct'.
 - **Grade:** not given by fetched sources
 - **First ascent:** 2004-05-30 (spring (pre-monsoon)) - Andrei Mariev (Russia), Pavel Shabalin (Russia), Ilyas Tukhvatullin (Uzbekistan); team: 13-man Russian expedition led by Victor Kozlov; leader: Victor Kozlov; style: -. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -386,7 +386,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `southwest-face-korean-park-2009`  **Normal route:** no  **Status:** climbed
 - **Also known as:** SW Face (left part) (8000ers.com route 19a); SW Face (new line); Korean (Park) - 2009 South Korean Team
-- **Line and character:** A new line on the left part of the Southwest Face, climbed in May 2009. Arnette describes it as the last successful new route on Everest; no fetched source describes the pitches.
+- **Line and character:** A new line on the left part of the Southwest Face, left of the 1982 Soviet route, climbed in May 2009; Arnette describes it as the last successful new route on Everest. AAJ: from Camp 2 (6,500 m) in the Western Cwm up the left side of the face: 28 pitches averaging 50 degrees to Camp 3 (7,350 m), then about 60 degrees to Camp 4 (7,800 m). From Camp 4 a rightward rising traverse, partly in a couloir, crosses a huge rock band (the steepest part, averaging 60 degrees with steps of 85) to reach the West Ridge at 8,350 m, where Camp 5 stood on the site of a Soviet camp. Above 8,600 m a new five-pitch variant leads to the upper West Ridge and the summit. 68 pitches on new ground between Camps 2 and 5 and 30 from Camp 5 to the top; 3,930 m of rope fixed; descent by the Southeast Ridge.
 - **Grade:** not given by fetched sources
 - **First ascent:** 2009-05-20 (spring (pre-monsoon)) - Park Young-Seok (South Korea), Jin Jae-Chang (South Korea), Kang Ki-Seok (South Korea), Shin Dong-Min (South Korea); team: South Korean expedition; leader: Park Young-Seok; style: -. [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215)
 - **First winter ascent:** none found
@@ -399,7 +399,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 
 - **Id:** `fantasy-ridge-east-ridge`  **Normal route:** no  **Status:** attempted-only
 - **Also known as:** Fantasy Ridge; East Ridge
-- **Line and character:** A ridge line on the Kangshung side that has not been climbed. Arnette calls it extremely dangerous and avalanche-prone; ExplorersWeb's route map marks it as 'a never-climbed variation'.
+- **Line and character:** A ridge line on the Kangshung side that has not been climbed. Arnette calls it extremely dangerous and avalanche-prone; ExplorersWeb's route map marks it as 'a never-climbed variation'. AAJ (Hawley) describes it as 'the unclimbed east ridge, rising steeply from the middle of the east (Kangshung) face'. Two attempts are reported there: a 1991 Japanese expedition (high point 6,400 m) and an Indian-Nepalese expedition led by Santosh Yadav, reported in AAJ 2002 (high point 6,900 m in continuous snowfall, 12 April - 24 May). The 1991 Meiji University report locates its line as 'the ridge that borders the Kangshung Face on the northern (right) edge', with camps on Points 5,900 and 6,100 and unstable ice blocks and rockfall above.
 - **Grade:** not given by fetched sources
 - **First ascent:** none - not climbed to the summit
 - **First winter ascent:** none found
@@ -603,11 +603,11 @@ Other mismatches to be aware of:
 
 ## Gaps - looked for and not sourced
 
-- American Alpine Journal: every publications.americanalpineclub.org article URL now redirects (HTTP 301) to americanalpineclub.org, a host this session may not reach, so no AAJ page could be read. Located but unread report URLs (leads only, nothing taken from them): /articles/12198400100 (Kangshung Face 1983), /articles/12198900100 (Kangshung 1988), /articles/12198130500 (1980 Japanese NE Ridge and North Face), /articles/12198322502 (1982 Soviet SW Face), /articles/12198042900 (1979 complete West Ridge), /articles/12198105100 (two Polish ascents 1980), /articles/12198509400 and /articles/12198533800 (1984 North Face / Great Couloir), /articles/12199631200 (1995 Northeast Ridge), /articles/12199734401 (1996 NNE face new route), /articles/12200543802 and /articles/12200544000 (2004 Russian North Face), /articles/12201031502 (2009 Park's Korean Route), /articles/13201213927 (2019 NNE face attempt), /articles/13201217590 (2025 ski descents).
+- (Resolved in the journal pass below; kept for the record.) American Alpine Journal: every publications.americanalpineclub.org article URL now redirects (HTTP 301) to americanalpineclub.org, a host this session may not reach, so no AAJ page could be read. Located but unread report URLs (leads only, nothing taken from them): /articles/12198400100 (Kangshung Face 1983), /articles/12198900100 (Kangshung 1988), /articles/12198130500 (1980 Japanese NE Ridge and North Face), /articles/12198322502 (1982 Soviet SW Face), /articles/12198042900 (1979 complete West Ridge), /articles/12198105100 (two Polish ascents 1980), /articles/12198509400 and /articles/12198533800 (1984 North Face / Great Couloir), /articles/12199631200 (1995 Northeast Ridge), /articles/12199734401 (1996 NNE face new route), /articles/12200543802 and /articles/12200544000 (2004 Russian North Face), /articles/12201031502 (2009 Park's Korean Route), /articles/13201213927 (2019 NNE face attempt), /articles/13201217590 (2025 ski descents).
 - Himalayan Database: www.himalayandatabase.com serves only static pages (the data is a download); no per-route records could be read there. Himalayan Database figures are used only as relayed by Alan Arnette and ExplorersWeb.
-- Route line descriptions and grades for: South Pillar 1980, 1981 American South Pillar variation, 1984 Czechoslovak South Pillar crest, 1984 American North Col - Norton Couloir, 1991 Bonali/Sulovsky North Face, 1996 NNE Couloir, 2004 Russian Central North Face, 2009 Korean SW Face. Only names, dates and summiters were sourced (8000ers.com, Wikipedia).
-- Expedition leaders for the 1980 South Pillar, 1981, 1982 Soviet, 1984 Australian, 1984 Czechoslovak, 1984 American, 1986 Canadian, 1991 and 1996 first ascents: not given on the fetched pages (left null).
-- Team leader and full party for the 1978 first no-oxygen ascent as an expedition entry (Wikipedia's Oppurg page names Wolfgang Nairz as leader of the 1978 expedition Oppurg was on, but the fetched timeline does not tie Messner and Habeler to it).
+- (Resolved in the journal pass below as far as the journal goes.) Route line descriptions and grades for: South Pillar 1980, 1981 American South Pillar variation, 1984 Czechoslovak South Pillar crest, 1984 American North Col - Norton Couloir, 1991 Bonali/Sulovsky North Face, 1996 NNE Couloir, 2004 Russian Central North Face, 2009 Korean SW Face. Only names, dates and summiters were sourced (8000ers.com, Wikipedia).
+- (Resolved in the journal pass below as far as the journal goes.) Expedition leaders for the 1980 South Pillar, 1981, 1982 Soviet, 1984 Australian, 1984 Czechoslovak, 1984 American, 1986 Canadian, 1991 and 1996 first ascents: not given on the fetched pages (left null).
+- (Resolved in the journal pass below as far as the journal goes.) Team leader and full party for the 1978 first no-oxygen ascent as an expedition entry (Wikipedia's Oppurg page names Wolfgang Nairz as leader of the 1978 expedition Oppurg was on, but the fetched timeline does not tie Messner and Habeler to it).
 - Any ascent of a non-standard route after 2010 (8000ers.com route statistics end 31.12.2010); Arnette's 199 non-standard ascents to 2026 are not broken down by year.
 - Outcome of the October 2026 Russian West Ridge attempt and of the winter 2026-27 solo West Ridge attempt beyond 'retreated to base camp' (Arnette, 25 December 2026).
 - A winter ascent from the Tibet side, or of any route other than the South Col route and Southwest Face: none found.
@@ -639,3 +639,79 @@ Independent check on 2026-12-30. All 44 source URLs were fetched again (the 8000
 **Final counts:** 23 routes (21 climbed, 2 attempted-only), 43 notable items, 23 disputes, 294 sourced entries, 0 failing validation.
 
 **Still open:** American Alpine Journal and Himalayan Database records could not be read, so eight routes still have no line description or grade, and nothing after 2010 on non-standard routes is itemised. Per-route 'notable' lines remain plain text backed by the route's 'sources' list rather than one quote each; they were checked by hand against the re-fetched pages.
+
+## American Alpine Journal pass
+
+Done 2026-12-30. Journal pages were fetched from americanalpineclub.org/publications/aaj/ and every quote was checked by script against the cached page text (253 quotes, 60 pages cited). Additions carry `"addedFrom": "aaj-pass"`; changed text fields are logged per route in `aajAdditions` with the previous value, new value, source and quote. No earlier sourced entry was removed; descriptions were extended, or rewritten where they said no source described the line.
+
+### Added
+
+- Route descriptions: 21 routes, taken from expedition reports (camps, line, joins, main difficulties). This includes all eight that had no line description: South Pillar 1980, American variation 1981, Czechoslovak pillar 1984, North Col - Great Couloir 1984, Bonali-Sulovsky 1991, north-northeast couloir 1996, Russian Central North Face 2004, Korean Southwest Face 2009.
+- Grades and pitch grades as given by the journal (12 of 24 routes now have a grade field; 3 before):
+  - South Pillar 1980: UIAA III-IV, ice 50-55 degrees.
+  - Soviet route 1982: "5 difficulty (Soviet classification)" between Camps II and V.
+  - West Ridge Direct 1979: UIAA IV and V below the Lho La, a pitch of V and a further section of V and IV above Camp V.
+  - Bonali-Sulovsky 1991: Grade V rock barrier of about 80 m at 8,400 m.
+  - Neverest Buttress 1988: 300 ft of 5.8, a 95 degree serac wall with some aid; UIAA V+ per the 1992 party.
+  - Korean route 2009: average 50-60 degrees, steps of 85, reported 5.9 at 8,100 m.
+  - Angles or pitch remarks only: Japanese-Hornbein Couloirs, 1986 Canadian line, 1996 couloir, 2016 attempt.
+- First-ascent leaders that were null: Zawada (South Pillar 1980), West with Evans as climbing leader (1981), Tamm (1982), Bartram (Australian 1984), Kele (Czechoslovak 1984), Whittaker (American 1984), Elzinga (1986), Forno (1991), Antipine (1996). Also Yagihara (first winter ascent of the Southwest Face, 1993) and leaders of seven later ascents: Nairz 1978, Kawamura 1983, Blanch 1985, Hahm 1987, Whittaker 1990, Soria 1992, Oiarzabal 1993.
+- Second sources (`alsoSupportedBy`): 66 entries; every one of the 21 climbed routes has at least one for its first ascent, and so do all six main firsts in the summary. The journal line on the first ascent by a woman confirms the year only.
+- New route entry: right-hand couloir of the north-northeast face, attempted 31 August 2016 to about 7,600 m, no summit. The earlier pass had listed this article, unopened, as the 2019 attempt.
+- 21 route notes (including the 1988 Pinnacles crossing, the Twight-Blanchard attempt, the two Fantasy Ridge attempts, the 1997-98 North Face rib variation and the 1998 solo attempt on the North Face) and 7 top-level notable items (2016 attempt, 1992 second ascent of the Neverest Buttress, 1988 Pinnacles crossing, winter attempts of 1985 and 1988 from the north, 1988 joint traverse, 2006 traverses).
+- Non-standard routes after 2010: the journal has only the 2016 attempt and the October 2025 Hornbein-Japanese Couloir ascent with ski descent.
+
+### Changed to disputed
+
+10 new disputes, each with both versions:
+
+1. Summit date of the 1986 Loretan-Troillet North Face ascent.
+2. Leader of the 1995 Nihon University Northeast Ridge expedition.
+3. Size of the 2004 Russian Central North Face expedition and its Sherpa support.
+4. Number of Sherpas supporting the 1995 Northeast Ridge expedition.
+5. Date of the 1987 fatal fall during a solo attempt on the Japanese and Hornbein Couloirs.
+6. Date of the 1980 Polish South Pillar first ascent as printed in the AAJ 1988 table of first ascents.
+7. Summit time of the 15 October 2025 North Face ascent before the ski descent.
+8. Steepness of the 1996 Russian north-northeast couloir.
+9. Where the 1984 Czechoslovak South Pillar line ran relative to the 1980 Polish route.
+10. Who reached the summit in the 28 August 1985 Catalan ascent.
+
+11 existing disputes gained journal versions (15 in all): Whether the 1960 Chinese party reached the summit (first ascent from the north); Who made the first solo ascent; Date of the first Australian ascent by the North Face Great Couloir (1984); Date of the first snowboard descent (2001), and whether an earlier partial descent counts; Date of the first no-oxygen complete ski descent (2025); Duration of the 1986 Loretan-Troillet North Face ascent; Whether the 28 August 1985 Catalan Northeast Ridge ascent was made without supplementary oxygen; Tenzing Norgay's nationality as given; Date of the first summit on the 2004 Russian Central North Face route; Date of the May 1989 Lho La avalanche that killed members of the Polish West Ridge expedition; Date of the third summit of the May 1991 Swedish North Face (Japanese/Hornbein Couloirs) expedition.
+
+### Still missing
+
+- No overall grade for the 1963 West Ridge, the 1981 variation, either 1983-84 face route in the Great Couloir or on the American Buttress, the 1984 Czechoslovak crest, the complete Northeast Ridge, the 2004 Russian route or the South Col route: the journal gives angles, pitch remarks or nothing.
+- Leader and any journal report of the October 1989 South Korean West Ridge ascent; leader of the 1975 Chinese expedition's second ascent and of the 1992 Chilean expedition.
+- The 2019 Northeast Face attempt, the solo winter West Ridge attempts since 2019 and the October 2026 Russian West Ridge attempt: no journal report found by search.
+- The expedition's own account of the 1996 couloir, which a journal note mentions, was not located.
+- Exact years of the Santosh Yadav Fantasy Ridge attempt (AAJ 2002) and the Khamitasayev North Face rib variation (AAJ 1998) are not stated in the text; four other notes carry a year inferred from the issue and say so.
+- No winter ascent from Tibet or of any route other than the South Col route and the Southwest Face was found.
+- Not read: the 1982 article on the 1981 Kangshung attempt, the 2003 jubilee overview, individual 1980s-1990s attempt notes.
+
+Counts after this pass: 24 routes (21 climbed, 3 attempted-only), 50 notable items, 33 disputes, 21 not-found entries, 265 items tagged aaj-pass.
+
+## Checker corrections (AAJ pass)
+
+Independent check on 2026-12-30. The file was compared with the pre-pass copy by script. All 253 journal quotes on the 60 cited pages were located in the cached pages with a separately written extractor; 8 pages were fetched again and all 59 quotes citing them matched. Each added value was then read against its page for route, face, year, party, units and grade scope. No earlier sourced entry was dropped. Where the journal disagrees with an earlier entry, both versions are in disputes. No accident from 2023 onward was added.
+
+**Removed or changed:**
+
+- South Pillar 1980: removed '8,050 m' for Camp IV; the journal report prints 26,400 ft only.
+- Neverest Buttress: 'Paul's Ice Pitch' was described as near-vertical; the report gives a 300-foot 75-degree lead that overhung for the last fifteen feet (the near-vertical ice was the next lead).
+- 2004 Russian route: restored the sourced wording 'finishing by the Northeast Ridge' (8000ers.com); the journal does not support 'side'.
+- 1984 American route: 'small team' replaced by what the report says (climbing team roughly half the size of the 1982 one).
+- 1987 Czechoslovak Southwest Face attempt: year marked as inferred from the issue.
+- 1988 Pinnacles crossing (route note): year marked as inferred.
+- October 1988 spur attempt: year marked as inferred.
+- 1991 earlier attempt: '30 April - 6 May' replaced; the report gives the start and bivouacs on 4 and 5 May, and 6 May only as the hoped-for summit day.
+- 1992 Chilean second ascent (route entry and notable item): year marked as inferred.
+- 1988 Pinnacles crossing: 'British-led' removed (not in the report); leader named as printed, and year marked as inferred.
+- 1985 winter attempt: the person listed is now described as the leader; the two who reached the high point are not named by the source.
+- 1988 joint traverse: year marked as inferred.
+- Rib variation reported in AAJ 1998: note and source moved from the 2004 Russian route (a different line) to the North Col route, by which its summiters finished.
+- 2019 attempt: removed the journal title of the 2016 article from 'alsoKnownAs' (it was unsourced and names a different climb); previous value logged in aajAdditions.
+- First ascent by a woman: journal quote labelled as confirming the year only.
+- Four quotes shortened with [...] to drop professional titles and occupations (1978, 1981, 1991 and 2016 parties); the 2016 quote now also carries the third climber's name and nationality.
+- This document: route paragraphs and the leader column, which still showed the pre-journal text, now match the JSON; resolved gaps are marked.
+
+**Final counts:** 24 routes (21 climbed, 3 attempted-only), 50 notable items, 33 disputes, 21 not-found entries.

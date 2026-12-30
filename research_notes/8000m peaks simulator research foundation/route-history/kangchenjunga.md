@@ -389,3 +389,96 @@ Omissions check
 - Wikipedia's Kangchenjunga article says there are "four climbing routes" without naming more than the JSON has.
 - Not found: who first used the West Col finish; the third ascent of the Sikkim Northeast Spur (8000ers.com's fatalities list shows a death on the "NE Spur" on 16 May 1991, so a 1991 expedition was on it, outcome not read); the route of the Kangbachen second ascent; any post-2009 new route with a readable source.
 - American Alpine Journal: still unreachable. publications.americanalpineclub.org redirects to americanalpineclub.org, which this session's network refuses.
+
+## American Alpine Journal pass
+
+Done 2026-12-30. The journal is now reachable. Articles were found through `https://americanalpineclub.org/search?s=<terms>` (the form field is `s`; `q` returns an empty page) and read at `https://americanalpineclub.org/publications/aaj/<slug>/`. 93 AAJ article pages were fetched and cached; 64 are quoted in the JSON. Every AAJ quote was machine-checked as a substring of the cached page text. Everything added carries `"addedFrom": "aaj-pass"`; second sources sit in `alsoSupportedBy`. No existing sourced entry was removed or overwritten (172 quoted entries before, all still present; 446 after). "AAJ 1994" and the like mean the journal's publication year from the page metadata, not the year of the climb.
+
+Counts: routes 24 → 27; notable items 40 → 57; disputes 9 → 18 (plus 3 existing disputes extended); not-found items 14 → 11, with 10 moved or copied to `notFoundAnswered` (8 answered in full, 2 in part).
+
+### Added
+
+Descriptions (line, character, main difficulties)
+
+- All 14 routes that had no description now have one, and 9 existing descriptions were extended. Each has `descriptionSources` with the quotes; the added text is also kept apart in `descriptionAddedFromAaj`.
+- Normal route (1955): Evans's own account of the line (Hump, Plateau, Upper Icefall, Great Shelf, Gangway, the traverse right to the west ridge above the pinnacles, the avoidable 20 ft crack), plus the 1980 and 1989 descriptions of the top section.
+- 2003 line: it is a direct finish to the normal route from the foot of the Gangway at about 7,950 m, named La Luce del Nirvana.
+- 1977 Northeast Spur: the leader's account from Green Lake to the junction with the north ridge, and the 1991 party's finish by the west col.
+- 1979 north ridge, 1980 Japanese north face, 1982 Messner line (one sentence only), 1988 Buhler ascent, 1984 Japanese traverse (which did not follow the crest between the central and main summits), the 1989 Soviet traverse legs, Yalung Kang 1973, 1975, 1984 and 1985, the two 1978 Polish first ascents, the 1989 Southwest Rib (position only), the 1991 Slovene ridge and Kangbachen 1974.
+
+Grades (as given by the source)
+
+- 2003 direct finish: UIAA IV+, corners III–IV, one section possibly V above 8,400 m; gully 45–65°.
+- 1980 Japanese north face: none in the first-ascent report; the field carries a 1998 party's figures for the closely related "Czech Route" (150 m of 40° ice; 50 m of Grade 5 ice and rock to 5.9), and says so.
+- Yalung Kang South Face 1975: 45° couloir, one 50 ft vertical ice step.
+- Yalung Kang South Face direct 1984: UIAA V step at 8000 m.
+- Yalung Kang north side 1985: UIAA VI at 7500 m.
+- 1991 Slovene ridge: the climbers' own VI, A1, ice 60–90° now confirms the ExplorersWeb figure.
+
+Leaders filled
+
+- Routes: Christian Kuntner (2003), Masatsugu Konishi (1980), Katsuhiko Kano (both 1984 Japanese entries), Haruo Higuchi and Eizaburo Nishibori (Yalung Kang 1973), Siegfried Aeberli (Yalung Kang 1975), Tadeusz Karolczak (Yalung Kang 1984), Tone Škarja (Yalung Kang 1985), Piotr Mlotecki (Kangchenjunga South and Central 1978, Kangbachen 1974).
+- First winter ascent 1986: Andrzej Machnik, 17 members. Second winter ascent 1988: Jung Sang-Moo. First ascent by a woman 1998: Ginette Harrison and Gary Pfisterer, joint leaders. First female ascent of Yalung Kang 1984: Bernard Muller.
+
+Second sources
+
+- All 23 existing first-ascent objects on routes now have at least one `alsoSupportedBy` entry from AAJ, as do the summary firsts (first ascent, first winter ascent, first without oxygen, first solo, first by a woman) and 14 of the "other firsts".
+- First solo: route and date are now sourced (Southwest Face, 17 October 1983). First female ascent of Yalung Kang: 20 October 1984. Winter ascent of 2 January 1988: confirmed, with the summiter and leader.
+- 18 earlier notable items gained AAJ support, and two (the 2014 north-side ascent and the Kangbachen second ascent) gained an `aajUpdate` with the detail that was missing.
+
+Routes and variations the earlier pass missed
+
+- `north-ridge-variants-2014`: a 450 m new variant below the north ridge and three new pitches (M5) at the Castle; Denis Urubko alone to the summit on 19 May 2014 without oxygen. AAJ calls these variants, not a new route. The planned direct line on the northwest face was not tried.
+- `nw-face-warth-1983`: the German line between the British and Japanese routes, taken to 7900 m in 1983, used by the Yugoslavs for Yalung Kang in 1985 and reclimbed in part in 2014. No main-summit ascent by it was found.
+- `yalung-kang-se-ridge-attempt`: a Nihon University attempt on the southeast ridge of Yalung Kang that stopped 65 vertical feet short (AAJ 1975).
+- As notes on existing routes: the 1981 Czechoslovak ascent that "basically followed" the 1980 Japanese line; the 1985 and 1989 American lines on the wall to the north col; the 1981 Chandler couloir to the north ridge; the 1978 Spanish attempt on the central summit; repeats of the Sikkim route in 1987, 1991 and by an Indo-Ukrainian expedition.
+
+After 2010
+
+- Only the 2014 north-side report was found in AAJ for Kangchenjunga itself. Nothing was found there on new routes, first repeats or attempts on non-standard lines in 2011–2025.
+
+New notable items (17)
+
+- 1954 reconnaissance; 1977 death on the Northeast Spur; 1978 first ascents of the south and central summits; 1980 Japanese north face; 1980 German repeat of the 1955 line; 1981 main summit and Yalung Kang on the same day; 28 May 1983 ascent alone from Camp IV; 21 October 1983 ascent from the north; 1984 hang-glider descent from 7800 m; 1988 north-side ascent with camps destroyed behind the party; 1991 death near the summit on the Sikkim side; 1991 Indo-Japanese repeat; Indo-Ukrainian ascent; 1992 deaths of two Sherpas at Camp II; 1995 Loretan's fourteenth 8000er; 2003 direct finish; 2014 variants.
+
+### Changed to disputed
+
+New disputes (9). In each, the earlier version stays and the AAJ version sits beside it.
+
+- First solo: AAJ's obituary calls Beghin (17 October 1983) the first solo climber; AAJ also printed Georg Bachler's 28 May 1983 climb, alone from Camp IV, as a "Solo Ascent".
+- 2003 line: four summiters and a separate route (8000ers.com) against five summiters and a "direct finish" (AAJ).
+- Date of the 1979 ascent: 16 May in Scott's narrative and 8000ers.com, 15 May in the same article's summary line.
+- A name in the 1980 summit party: Haruichi Kawamura (8000ers.com) against Seiichi Kawamura (AAJ).
+- Number of ascents from Sikkim: three (Wikipedia) against four summit expeditions in AAJ.
+- Second 1989 traverse team's main-summit day: 1 May (8000ers.com) against 2 May (AAJ).
+- Kangchenjunga Central: Polish first ascent on 22 May 1978 (8000ers.com, AAJ 1979) against a 1985 AAJ report that calls the line "the 1978 Spanish first-ascent route".
+- Size of the 1984 Japanese expedition: Hawley's figures against the expedition's own.
+- Oxygen in 1955: above Camp 3 for the climbers (Wikipedia) against above Camp 5 for everyone (Evans).
+
+Existing disputes extended (3)
+
+- Yalung Kang, 22 April 1985: the expedition leader's report that both men reached the top at 4:30 p.m.
+- Yalung Kang winter ascent, 1989: Hawley's AAJ wording.
+- Oxygen on the 3 May 1988 ascent: Buhler's article does not state it outright.
+
+### Still missing
+
+- Expedition leaders: 1979 north ridge (four-man team, none named), 1982 Messner party, 1988 Buhler party, 2014 team.
+- Grades: none given in any source read for the 1977 Northeast Spur, 1979 north ridge, 1982 Messner line, 1988 ascent, both 1984 traverse entries, the four 1989 traverse entries, the 1989 Southwest Rib, Yalung Kang 1973, the two 1978 Polish lines, or Kangbachen. 18 routes have a null grade (22 of 24 before).
+- A real line description for the 1982 Messner route, the 1973 Yalung Kang first ascent and the 1989 Southwest Rib.
+- Who first finished the Southwest Face by the West Col (AAJ says Loretan "forged a route" there in 1995 but does not call it a first).
+- First autumn and first summer ascents (AAJ names neither), any ski or snowboard descent, the Kangchenjunga South winter ascent (2011 or 2012), and the 2019 and 2024 Kangbachen South Face attempts: no AAJ page found.
+- Years of three climbs whose pages carry none: the Indo-Ukrainian ascent from Sikkim (AAJ 1994), the Nihon University attempt on Yalung Kang (AAJ 1975) and the Loretan–Troillet southwest-ridge attempt (AAJ 1994).
+- The 1929 "East-Southeast Ridge" and Yalung Kang West: nothing in AAJ.
+
+## Checker corrections (AAJ pass)
+
+Independent check, 2026-12-30. The file was compared by script with the copy taken before the pass, and every added or changed value was read against its quote and the text around it.
+
+- Quotes: all 269 distinct AAJ quotes (64 pages) are on the cached copy of the cited page; 109 (13 pages) were also found on freshly fetched pages. No quote from before the pass was lost and no sourced value was overwritten: every changed field was empty before, or had text added at its end. Of the eight items taken out of `notFound`, all are kept in `notFoundAnswered`.
+- Removed from `summary.otherFirsts` (18 to 16 items): the 1984 hang-glider descent and the 1991 Indo-Japanese repeat. The source calls neither a first. Both stay in the notable items and route notes.
+- Corrected: the New Zealand attempt on the Japanese line was dated "1984-85". The page gives climbing dates from 27 March to 14 May and no year, so it now says a spring attempt with no year printed.
+- Removed personal details from this file's own wording: a military rank (1987 leader) and "guides" (two Swiss climbers, 1983). Ranks and titles remain only inside verbatim quotes.
+- Judged supported and kept: the grades, which are all labelled as covering a section or pitch; the figures on the 1980 line that come from a 1998 party on the closely related route, which say so; the leaders filled in; the three new route entries, none of which claims a new main-summit route; and the nine new disputes.
+
+Counts after the check: 27 routes, 57 notable items, 18 disputes, 11 not-found items, 16 other firsts.

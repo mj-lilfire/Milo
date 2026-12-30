@@ -22,7 +22,12 @@
    "leader": "Herbert Tichy",
    "style": "no oxygen (Himalayan Database oxygen box 'Not Used')",
    "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY543011954)",
-   "quote": "Austrian Cho Oyu Expedition, 1954 | Herbert Tichy | W Ridge-W Face from S (Tichy Rte) | 1st | 1954-10-19 | 15:00"
+   "quote": "Austrian Cho Oyu Expedition, 1954 | Herbert Tichy | W Ridge-W Face from S (Tichy Rte) | 1st | 1954-10-19 | 15:00",
+   "alsoSupportedBy": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-himalayas-cho-oyu/",
+    "quote": "on October 19th, climbed 26,750- foot Cho Oyu",
+    "addedFrom": "aaj-pass"
+   }
   },
   "firstWinterAscent": {
    "date": "1985-02-12",
@@ -41,7 +46,12 @@
    "leader": "Andrzej Zawada",
    "style": "no oxygen; new route (SE Pillar)",
    "sourceUrl": "https://explorersweb.com/cho-oyu-1993-the-first-female-winter-ascent-of-an-8000m-peak/",
-   "quote": "Cho Oyu was first summited in winter on February 12, 1985, by Polish mountaineers Maciej Berbeka and Maciej Pawlikowski, members of a Polish-Canadian team led by Andrzej Zawada. They climbed a new route via the Southeast Pillar from the Nepalese side, without supplemental oxygen."
+   "quote": "Cho Oyu was first summited in winter on February 12, 1985, by Polish mountaineers Maciej Berbeka and Maciej Pawlikowski, members of a Polish-Canadian team led by Andrzej Zawada. They climbed a new route via the Southeast Pillar from the Nepalese side, without supplemental oxygen.",
+   "alsoSupportedBy": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-winter-ascent/",
+    "quote": "A Polish-Canadian party led by Andrzej Zawada completed the first winter ascent of Cho Oyu (8201 meters, 26,906 feet).",
+    "addedFrom": "aaj-pass"
+   }
   },
   "firstWithoutSupplementaryOxygen": {
    "date": "1954-10-19",
@@ -81,7 +91,13 @@
    "sourceUrl": "https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/",
    "quote": "His climb marked the first winter solo of any 8,000m peak, as well as the first solo ascent of Cho Oyu.",
    "disputed": false,
-   "seeDispute": "Solo claims by Mischa Saleki (1979 and 1995)"
+   "seeDispute": "Solo claims by Mischa Saleki (1979 and 1995)",
+   "alsoSupportedBy": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-solo-winter-ascent-1988/",
+    "quote": "Until early this year, only six men had climbed an 8000er alone, none in wintertime.",
+    "addedFrom": "aaj-pass",
+    "supports": "winter solo only; the AAJ note does not call it the first solo ascent of Cho Oyu"
+   }
   },
   "firstByAWoman": {
    "date": "1984-05-13",
@@ -100,7 +116,12 @@
    "leader": "Vera Komarkova",
    "style": "oxygen used (climbing and sleeping boxes ticked in the Himalayan Database); summited with Ang Rita Sherpa and Nuru Sherpa (Himalayan Database CHOY-841-01)",
    "sourceUrl": "https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/",
-   "quote": "The first women summiters were Czechs Vera Komarkova and Margita Sterbova. They used bottled oxygen."
+   "quote": "The first women summiters were Czechs Vera Komarkova and Margita Sterbova. They used bottled oxygen.",
+   "alsoSupportedBy": {
+    "url": "https://americanalpineclub.org/publications/aaj/cho-oyu/",
+    "quote": "unfortunately there was no flag to celebrate the first women’s ascent",
+    "addedFrom": "aaj-pass"
+   }
   },
   "firstSkiOrSnowboardDescent": null,
   "otherFirsts": [
@@ -122,7 +143,12 @@
     "style": "oxygen: 'Medical' and 'Used' boxes ticked",
     "sourceUrl": "https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw",
     "quote": "*1958 Second ascent of the peak, by an [[India]]n expedition. Sherpa Pasang Dawa Lama reaches the peak for the second time. First death on Cho Oyu.",
-    "what": "Second ascent; first spring ascent; first person to climb Cho Oyu twice"
+    "what": "Second ascent; first spring ascent; first person to climb Cho Oyu twice",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/himalaya-nepal-cho-oyu/",
+     "quote": "The Indian expedition led by Keki F. Bunshaw made the second ascent of Cho Oyu on May 15",
+     "addedFrom": "aaj-pass"
+    }
    },
    {
     "date": "1978-10-27",
@@ -208,7 +234,12 @@
     "style": "no oxygen; no hired staff above base camp",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY924011992)",
     "quote": "Chapuisat first woman to climb any 8000m peak in winter",
-    "what": "First winter ascent of any 8000 m peak by a woman"
+    "what": "First winter ascent of any 8000 m peak by a woman",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-in-winter-1993/",
+     "quote": "Mlle Chapuisat was the first woman of any nationality to climb an 8000er in winter.",
+     "addedFrom": "aaj-pass"
+    }
    },
    {
     "date": "1994-09-23",
@@ -224,7 +255,12 @@
     "style": "solo; new route",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY943041994)",
     "quote": "at 8:30 pm Yamanoi began his solo climb on new route left of Loretan route of 1990 and 2 women began their ascent of Loretan Route.",
-    "what": "First solo of the South-west Face, by a new line"
+    "what": "First solo of the South-west Face, by a new line",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "The women were the first to repeat the 1990 route while Yamanoi ascended solo a totally new route to the left of it.",
+     "addedFrom": "aaj-pass"
+    }
    },
    {
     "date": "2024-06-07",
@@ -244,9 +280,20 @@
     "style": "fixed ropes, bottled oxygen",
     "sourceUrl": "https://explorersweb.com/breaking-cho-oyu-summited-from-nepal/",
     "quote": "It is also the first complete ascent of the SSW Ridge.",
-    "what": "First complete ascent of the South-Southwest Ridge (Nepal side)"
+    "what": "First complete ascent of the South-Southwest Ridge (Nepal side)",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "completing the last major logical line on the mountain: the south-southwest ridge",
+     "addedFrom": "aaj-pass"
+    }
    }
-  ]
+  ],
+  "firstSkiOrSnowboardDescentNote": {
+   "text": "Still null: no AAJ page read names a first ski or snowboard descent of Cho Oyu. The journal records summit ski descents on 24 September 2000 (called the first by an American and possibly the first by a woman from the top of any 8000 m peak) and on 30 September 2002; see the normal route's aajNotes.",
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shishapangma-ascents/",
+   "quote": "Laura became the first American* and possibly the first woman to descend from the top of an 8000-meter peak on skis.",
+   "addedFrom": "aaj-pass"
+  }
  },
  "routes": [
   {
@@ -261,7 +308,7 @@
    "side": "north-west side; on the Tibet (China) side of the border, reached from Nepal over the Nangpa La on the first ascent and from Tibet since the 1980s",
    "isNormalRoute": true,
    "matchesProjectRouteId": "cho-oyu-nw-ridge",
-   "description": "The line of the 1954 first ascent, approached that year from Nepal over the Nangpa La and now climbed from the Tibetan side. ExplorersWeb describes it as the normal route up the northwest side with three high camps; Himalayan Database records name an icefall/serac section low down and a rock band below a large summit plateau. Expedition leaders quoted in the Himalayan Database call it not difficult but long, with slab-avalanche danger after wind.",
+   "description": "The line of the 1954 first ascent, approached that year from Nepal over the Nangpa La and now climbed from the Tibetan side. ExplorersWeb describes it as the normal route up the northwest side with three high camps; Himalayan Database records name an icefall/serac section low down and a rock band below a large summit plateau. Expedition leaders quoted in the Himalayan Database call it not difficult but long, with slab-avalanche danger after wind. American Alpine Journal: the 1952 British party found 'no hope of climbing the peak from the south', turned to the west and stopped below ice barriers above a camp at 21,000 ft. A 1986 account from the Nepal approach gives the line above the Gyabrag Glacier: Camp II at 6350 m on the north-west ridge, Camp III at 6720 m at the base of the icefall (fixed lines, 'ice up to 80°'), Camp IV at 7500 m just above the base of the first rock band on the west face; the first rock band is passed bearing right to join the west ridge at 7800 m, then 'a series of moderate ice pitches' lead to a flat snow area below the second rock band, which is taken direct to exit right onto the broad summit area. A 1992 party called the route 'easy', with only the seracs between Camps I and II needing care, and said it 'crosses two rock bands by means of an evident couloir'. The true summit lies far across the plateau (see disputes). No technical grade is printed in the AAJ reports read; the 1996 season report calls it 'probably the least difficult route on any 8000er'.",
    "grade": null,
    "firstAscent": {
     "date": "1954-10-19",
@@ -284,7 +331,12 @@
     "leader": "Herbert Tichy",
     "style": "no oxygen (Himalayan Database oxygen box 'Not Used')",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY543011954)",
-    "quote": "Austrian Cho Oyu Expedition, 1954 | Herbert Tichy | W Ridge-W Face from S (Tichy Rte) | 1st | 1954-10-19 | 15:00"
+    "quote": "Austrian Cho Oyu Expedition, 1954 | Herbert Tichy | W Ridge-W Face from S (Tichy Rte) | 1st | 1954-10-19 | 15:00",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-himalayas-cho-oyu/",
+     "quote": "climbed 26,750- foot Cho Oyu, the seventh highest mountain in the world which was previously tried by Eric Shipton’s British expedition in 1951. Other members of the summit party were Sepp Jöchler and the sherpa, Pasang Dawa Lama",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": {
     "date": "1988-02-06",
@@ -404,6 +456,351 @@
     {
      "url": "https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw",
      "quote": "The mountain was first climbed on October 19, 1954, via the north-west ridge by [[Herbert Tichy]], {{ill|Joseph Jöchler|de|Sepp Jöchler}} and [[Sherpa (people)|Sherpa]] Pasang Dawa Lama of an [[Austria]]n expedition."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu/",
+     "quote": "Reconnaissance showed that there was no hope of climbing the peak from the south as they had hoped to do. They turned to the west and established a depot at 19,400 feet. Above this rose a series of ice cliffs. After the first ice cliff was surmounted, a camp for six Britishers and six Sherpas was placed at 21,000 feet. The main ice barriers above were obviously impossible and the attempt was abandoned.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-8/",
+     "quote": "On April 20 Schertz and I occupied Camp II at 6350 meters on the northwest ridge. On April 23 Hambly and Bacon occupied Camp III at 6720 meters on the ridge at the base of the icefall.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-8/",
+     "quote": "Using lines we had previously fixed in the icefall, which had ice up to 80°, we broke new ground and reached the base of the first rock band on the western face of Cho Oyu.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-8/",
+     "quote": "We bore to the right, joined the west ridge at 7800 meters and progressed up the ridge, a series of moderate ice pitches, to the flat snow area below the second rock band. We took a direct line through this, exiting on the right side into the broad, long summit area.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-post-monsoon-spanish-expeditions/",
+     "quote": "The route is easy and only the séracs between Camps I and II require much attention.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-post-monsoon-spanish-expeditions/",
+     "quote": "The route is rather direct and crosses two rock bands by means of an evident couloir.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-various-ascents-in-the-post-monsoon-season/",
+     "quote": "the standard west ridge/face route on the world’s sixth highest mountain is probably the least difficult route on any 8000er",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/8000-meters-and-more-working-out-the-moves-on-the-routes-of-the-new-millennium/",
+     "quote": "Cho Oyu is regarded as an easy 8000er, and, in fact, the technical difficulties are not greater than on the classic normal routes of 4000ers in the Alps.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-by-favor-of-the-gods/",
+     "quote": "Although the climb was short (four camps above base) and of mild technical difficulty, the story does not lack excitement.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/himalaya-nepal-cho-oyu/",
+     "quote": "The Indian expedition led by Keki F. Bunshaw made the second ascent of Cho Oyu on May 15 when Sherpas Pasang Dawa Lama and Sonam Gyalzen reached the 26,867-foot summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-from-tibet/",
+     "quote": "Nine climbers, Renquingpingchuo, Bianba, Ciren, Lawang, Danzhenduonji, Gesang, (big) Duobujie, (small) Duobujie and Wangjia, reached the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-from-tibet/",
+     "quote": "The route appears to be identical to that by which Tichy made the first ascent with Pasang Dawa Lama in 1954, which is the normal route by which the mountain has usually been climbed.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-from-tibet/",
+     "quote": "Ours was the first foreign expedition to make our entire approach from the Tibetan side.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-4/",
+     "quote": "Apparently a border re-alignment moved the border south to the Nangpa La and the natural drainage divide between the two countries. This puts the original ascent route and the Messner variation in Tibet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-in-winter/",
+     "quote": "We made what is probably the first alpine-style winter ascent of an 8000er.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-solo-winter-ascent-1988/",
+     "quote": "Spaniard Fernando Garrido took five days for his lonely ascent, beginning on February 2, 1988 from a camp at 5850 meters near the foot of Cho Oyu’s western slopes. On February 6 at six P.M., in cold and windy weather, when daylight was fading fast, he stood on the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-in-the-post-monsoon-season/",
+     "quote": "these two set out from Base Camp at 5700 meters, climbed to the summit of Cho Oyu in 21 hours, reaching the top on September 1, and were back in Base Camp 29 hours after they had started",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-attempt/",
+     "quote": "Our route differed from the standard one from 7200 meters on as we tried to gain the summit snowfield from the extreme western edge of the face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-foresummit-and-shisha-pangma-central-summit/",
+     "quote": "we decided against the long northwest traverses of the normal route and chose to climb directly from Camp II to the west ridge",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-ascent-and-paraglider-descent/",
+     "quote": "Takahashi descended in ten minutes from the summit some 2600 vertical meters to Base Camp by paraglider. It took him five tries to take off. This is the record for the highest take-off.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-3/",
+     "quote": "Stammberger started down on skis alone for help. (Skis were impractical on the top 2000 feet of the peak.)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shishapangma-ascents/",
+     "quote": "Laura became the first American* and possibly the first woman to descend from the top of an 8000-meter peak on skis.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-ski-descent-and-discussion-of-8000-meter-ski-descents/",
+     "quote": "Skiing far to the skier’s right of the ascent path I bypassed Camp III and the Yellow Band on sun-crusted snow before skiing into Camp II, where I stopped using oxygen.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-ski-descent-and-discussion-of-8000-meter-ski-descents/",
+     "quote": "was forced to rappel once over the ice cliff directly above Camp I, and finished the skiing on a great 300m section of refrozen corn before sliding into Camp I",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-various-ascents-in-the-post-monsoon/",
+     "quote": "became the first person to make four ascents of Cho Oyu",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "1952 reconnaissance and high point",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu/",
+     "quote": "Reconnaissance showed that there was no hope of climbing the peak from the south as they had hoped to do. They turned to the west and established a depot at 19,400 feet. Above this rose a series of ice cliffs. After the first ice cliff was surmounted, a camp for six Britishers and six Sherpas was placed at 21,000 feet. The main ice barriers above were obviously impossible and the attempt was abandoned.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Camps and icefall, 1986 (AAJ 1987)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-8/",
+     "quote": "On April 20 Schertz and I occupied Camp II at 6350 meters on the northwest ridge. On April 23 Hambly and Bacon occupied Camp III at 6720 meters on the ridge at the base of the icefall.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Icefall and first rock band, 1986 (AAJ 1987)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-8/",
+     "quote": "Using lines we had previously fixed in the icefall, which had ice up to 80°, we broke new ground and reached the base of the first rock band on the western face of Cho Oyu.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Upper route, 1986 (AAJ 1987)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-8/",
+     "quote": "We bore to the right, joined the west ridge at 7800 meters and progressed up the ridge, a series of moderate ice pitches, to the flat snow area below the second rock band. We took a direct line through this, exiting on the right side into the broad, long summit area.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Character, 1992 (AAJ 1993)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-post-monsoon-spanish-expeditions/",
+     "quote": "The route is easy and only the séracs between Camps I and II require much attention.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Rock bands, 1992 (AAJ 1993)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-post-monsoon-spanish-expeditions/",
+     "quote": "The route is rather direct and crosses two rock bands by means of an evident couloir.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Difficulty as characterised in the 1996 season report (AAJ 1997); not a grade",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-various-ascents-in-the-post-monsoon-season/",
+     "quote": "the standard west ridge/face route on the world’s sixth highest mountain is probably the least difficult route on any 8000er",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "aajNotes": [
+    {
+     "text": "Difficulty as characterised by a 1998 summiter (AAJ 1999); not a grade.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/8000-meters-and-more-working-out-the-moves-on-the-routes-of-the-new-millennium/",
+     "quote": "Cho Oyu is regarded as an easy 8000er, and, in fact, the technical difficulties are not greater than on the classic normal routes of 4000ers in the Alps.",
+     "addedFrom": "aaj-pass",
+     "kind": "difficulty"
+    },
+    {
+     "text": "The AAJ review of Tichy's book describes the first-ascent climb as short and of mild technical difficulty, with four camps above base.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-by-favor-of-the-gods/",
+     "quote": "Although the climb was short (four camps above base) and of mild technical difficulty, the story does not lack excitement.",
+     "addedFrom": "aaj-pass",
+     "kind": "difficulty"
+    },
+    {
+     "text": "Second ascent, 15 May 1958: the AAJ names the leader as Keki F. Bunshaw and the summit pair as Pasang Dawa Lama and Sonam Gyalzen (the existing entry, from other sources, has Keki F. Bunshah and Sonam Gyatso).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/himalaya-nepal-cho-oyu/",
+     "quote": "The Indian expedition led by Keki F. Bunshaw made the second ascent of Cho Oyu on May 15 when Sherpas Pasang Dawa Lama and Sonam Gyalzen reached the 26,867-foot summit.",
+     "addedFrom": "aaj-pass",
+     "kind": "second-source",
+     "people": [
+      {
+       "name": "Pasang Dawa Lama",
+       "nationalityAsGiven": null
+      },
+      {
+       "name": "Sonam Gyalzen",
+       "nationalityAsGiven": null
+      }
+     ]
+    },
+    {
+     "text": "First ascent from the Tibetan side, 1 May 1985 (AAJ 1986, report from the Chinese Mountaineering Association): Tibetan Mountaineering Association expedition, base camp on the Gyabrag Glacier at 4959 m, five camps (5400 to 7200 m), nine summiters named; the editor notes the route appears identical to Tichy's. Second source for the existing 1985-05-01 entry.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-from-tibet/",
+     "quote": "Nine climbers, Renquingpingchuo, Bianba, Ciren, Lawang, Danzhenduonji, Gesang, (big) Duobujie, (small) Duobujie and Wangjia, reached the summit.",
+     "addedFrom": "aaj-pass",
+     "kind": "second-source",
+     "people": [
+      {
+       "name": "Renquingpingchuo",
+       "nationalityAsGiven": null
+      },
+      {
+       "name": "Bianba",
+       "nationalityAsGiven": null
+      },
+      {
+       "name": "Ciren",
+       "nationalityAsGiven": null
+      },
+      {
+       "name": "Lawang",
+       "nationalityAsGiven": null
+      },
+      {
+       "name": "Danzhenduonji",
+       "nationalityAsGiven": null
+      },
+      {
+       "name": "Gesang",
+       "nationalityAsGiven": null
+      },
+      {
+       "name": "(big) Duobujie",
+       "nationalityAsGiven": null
+      },
+      {
+       "name": "(small) Duobujie",
+       "nationalityAsGiven": null
+      },
+      {
+       "name": "Wangjia",
+       "nationalityAsGiven": null
+      }
+     ]
+    },
+    {
+     "text": "Editor's note on the 1985 Tibetan ascent: same line as the 1954 first ascent.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-from-tibet/",
+     "quote": "The route appears to be identical to that by which Tichy made the first ascent with Pasang Dawa Lama in 1954, which is the normal route by which the mountain has usually been climbed.",
+     "addedFrom": "aaj-pass",
+     "kind": "line"
+    },
+    {
+     "text": "1987 (AAJ 1988): an international party led by Marcus Schmuck put 13 climbers on the summit between 29 April and 12 May and reports being the first foreign expedition to approach entirely from Tibet.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-from-tibet/",
+     "quote": "Ours was the first foreign expedition to make our entire approach from the Tibetan side.",
+     "addedFrom": "aaj-pass",
+     "kind": "first-as-claimed"
+    },
+    {
+     "text": "Border: a 1987 party approaching from Nepal reports that a border re-alignment placed the first-ascent route and the Messner variation in Tibet (AAJ 1988).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-4/",
+     "quote": "Apparently a border re-alignment moved the border south to the Nangpa La and the natural drainage divide between the two countries. This puts the original ascent route and the Messner variation in Tibet.",
+     "addedFrom": "aaj-pass",
+     "kind": "access"
+    },
+    {
+     "text": "Winter ascent, 5 December 1985 (AAJ 1986): the leader calls it probably the first alpine-style winter ascent of an 8000er; one glacier bivouac and three on the face from an advance base at 5600 m. Second source for the existing 1985-12-05 entry.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-in-winter/",
+     "quote": "We made what is probably the first alpine-style winter ascent of an 8000er.",
+     "addedFrom": "aaj-pass",
+     "kind": "second-source"
+    },
+    {
+     "text": "Winter solo, 6 February 1988 (AAJ 1988): five days from a camp at 5850 m; summit at 6 pm. Second source for the existing first-solo / winter entry.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-solo-winter-ascent-1988/",
+     "quote": "Spaniard Fernando Garrido took five days for his lonely ascent, beginning on February 2, 1988 from a camp at 5850 meters near the foot of Cho Oyu’s western slopes. On February 6 at six P.M., in cold and windy weather, when daylight was fading fast, he stood on the summit.",
+     "addedFrom": "aaj-pass",
+     "kind": "second-source"
+    },
+    {
+     "text": "1 September 1988 (AAJ 1989): base camp (5700 m) to summit in 21 hours and back in 29 hours, with no existing track. Second source for the existing 1988-09-01 entry.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-in-the-post-monsoon-season/",
+     "quote": "these two set out from Base Camp at 5700 meters, climbed to the summit of Cho Oyu in 21 hours, reaching the top on September 1, and were back in Base Camp 29 hours after they had started",
+     "addedFrom": "aaj-pass",
+     "kind": "second-source"
+    },
+    {
+     "text": "Variation attempt, spring 1988 (AAJ 1989): from 7200 m a two-man party left the standard line to try to gain the summit snowfield from the extreme western edge of the face; not completed.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-attempt/",
+     "quote": "Our route differed from the standard one from 7200 meters on as we tried to gain the summit snowfield from the extreme western edge of the face.",
+     "addedFrom": "aaj-pass",
+     "kind": "variation"
+    },
+    {
+     "text": "Variation, 20 September 1993 (AAJ 1994): because of avalanche risk on the long north-west traverses, a party climbed directly from Camp II (7050 m) to the west ridge at 7600 m, then narrow gullies below the ridge and a 50° slope to the plateau; the season report says the four stopped on a foresummit (see the summit dispute).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-foresummit-and-shisha-pangma-central-summit/",
+     "quote": "we decided against the long northwest traverses of the normal route and chose to climb directly from Camp II to the west ridge",
+     "addedFrom": "aaj-pass",
+     "kind": "variation"
+    },
+    {
+     "text": "Paraglider descent from the summit, 21 September (AAJ 1988 volume; the note prints no year): Kazuyuki Takahashi flew from the summit to base camp, about 2600 vertical metres, in ten minutes; the report calls it the record for the highest take-off.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-ascent-and-paraglider-descent/",
+     "quote": "Takahashi descended in ten minutes from the summit some 2600 vertical meters to Base Camp by paraglider. It took him five tries to take off. This is the record for the highest take-off.",
+     "addedFrom": "aaj-pass",
+     "kind": "descent"
+    },
+    {
+     "text": "Skis, 1964 (AAJ 1965): the German party aimed at the first ascent on skis; skis were used below the top 2000 ft.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-3/",
+     "quote": "Stammberger started down on skis alone for help. (Skis were impractical on the top 2000 feet of the peak.)",
+     "addedFrom": "aaj-pass",
+     "kind": "descent"
+    },
+    {
+     "text": "Ski descent from the summit, 24 September 2000 (AAJ 2001): Laura Bakos; the report calls her the first American and possibly the first woman to ski from the top of an 8000 m peak. It does not call this the first ski descent of Cho Oyu.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shishapangma-ascents/",
+     "quote": "Laura became the first American* and possibly the first woman to descend from the top of an 8000-meter peak on skis.",
+     "addedFrom": "aaj-pass",
+     "kind": "descent"
+    },
+    {
+     "text": "Ski descent from the summit, 30 September (AAJ 2003; the report places it 24 years after the 1978 Everest descent): Kristoffer Erickson skied from the summit to Camp II in an hour and a half, skier's right of the ascent line past Camp III and the Yellow Band, then to Camp I with one rappel over the ice cliff above Camp I. Bottled oxygen was used to Camp II.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-ski-descent-and-discussion-of-8000-meter-ski-descents/",
+     "quote": "Skiing far to the skier’s right of the ascent path I bypassed Camp III and the Yellow Band on sun-crusted snow before skiing into Camp II, where I stopped using oxygen.",
+     "addedFrom": "aaj-pass",
+     "kind": "descent"
+    },
+    {
+     "text": "Same descent, lower section.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-ski-descent-and-discussion-of-8000-meter-ski-descents/",
+     "quote": "was forced to rappel once over the ice cliff directly above Camp I, and finished the skiing on a great 300m section of refrozen corn before sliding into Camp I",
+     "addedFrom": "aaj-pass",
+     "kind": "descent"
+    },
+    {
+     "text": "13 October (AAJ 1996 volume, post-monsoon report): Ang Rita Sherpa became the first person to make four ascents of Cho Oyu.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-various-ascents-in-the-post-monsoon/",
+     "quote": "became the first person to make four ascents of Cho Oyu",
+     "addedFrom": "aaj-pass",
+     "kind": "record"
     }
    ]
   },
@@ -418,7 +815,7 @@
    "side": "south-west / west side, started from the Nepal side without crossing the Nangpa La, joining the normal route high on the west face",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A lower-section variation to the Tichy route started from a base camp on the Nepal side. The leader's note in the Himalayan Database says they 'did a ridge on the southwest side to high point part of face', 'partly technically difficult from 6400m to 7400m; steep snow and ice fields and some rock'. The 1984 Catalan party called it 'much same as Tichy except between C1 and C2'.",
+   "description": "A lower-section variation to the Tichy route started from a base camp on the Nepal side. The leader's note in the Himalayan Database says they 'did a ridge on the southwest side to high point part of face', 'partly technically difficult from 6400m to 7400m; steep snow and ice fields and some rock'. The 1984 Catalan party called it 'much same as Tichy except between C1 and C2'. American Alpine Journal: the 1983 party started from an advance base at 18,375 ft on the Nepalese side of the Nangpa La and climbed alpine style with three bivouacs, 'up the southwest ridge to the southwest face'. The autumn 1984 Catalan party gives the line: north up the glacier to Camp I (5650 m), then the moraine-covered glacier beneath the south-west face past Messner's bivouac at 6000 m, where 'the real climb began up a spur' to 6350 m; then the snow-covered south-west ridge until it ends in the west face (camps at 7050 and 7450 m). The spring 1984 women's party fixed rope on a few steep ice sections above its Camp III (6600 m) and, on summit day, turned the first prominent 30 m rock band (rock 'at least 5.7' if taken direct) by a steep narrow snow gully on the ridge to the right, then broken rock and snowfields to a small col at about 8000 m and the summit snowfield. No overall grade is printed.",
    "grade": null,
    "firstAscent": {
     "date": "1983-05-05",
@@ -441,7 +838,12 @@
     "leader": "Reinhold Messner",
     "style": "no oxygen; three bivouacs above advance base (Biv1 6000m, Biv2 6600m, Biv3 7100m)",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY831011983)",
-    "quote": "German Cho Oyu Expedition | Reinhold Messner | W Ridge-W Face (Messner 1983 rte) | 4th | 1983-05-05"
+    "quote": "German Cho Oyu Expedition | Reinhold Messner | W Ridge-W Face (Messner 1983 rte) | 4th | 1983-05-05",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-4/",
+     "quote": "Reinhold Messner, Michl Dacher and Hans Kammerlander reached the summit of Cho Oyu (8201 meters, 26,906 feet) on May 5.",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [
@@ -474,6 +876,102 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY841011984)",
      "quote": "International Women's Cho Oyu Expedition | Vera Komarkova | W Ridge-W Face (Messner 1983 rte) | 7th | 1984-05-13"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-4/",
+     "quote": "From Advance Base at 18,375 feet on the Nepalese side of the top of the Nangpa La, they began an alpine-style ascent on May 2. The new route was up the southwest ridge to the southwest face. After three bivouacs they reached the summit at 12:30 P.M. on May 5.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-5/",
+     "quote": "at 6000 meters the bivouac of Messner, it was there that the real climb began up a spur which took us to 6350 meters, where we placed Camp II on September 4. From there the route lay along the snow-covered southwest ridge until the ridge ended in the west face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu/",
+     "quote": "Above Camp III were a few sections of steep ice where we fixed rope.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu/",
+     "quote": "In the early light we reached the first very prominent, 30-meter-high rock band. We tried to climb straight up it, but it very soon became clear that serious protection would be called for because the rock was at least 5.7. Instead, we traversed to the ridge on the right and followed Ang Rita up a steep, narrow snow gully which was hidden around a comer.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu/",
+     "quote": "Ascent: Cho Oyu, 8201 meters, 26,906 feet, via a variant of Messner’s route from the southwest, May 13, 1984.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-5/",
+     "quote": "This was the third ascent of this route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-buttress/",
+     "quote": "They hoped to prepare the Messner variation for descent and established two camps on this route up to 6800 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-point-7570m-northwest-face-nil/",
+     "quote": "(4) Messner variant start (Dacher-Kammerlander- Messner, 1983).",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "First ascent line, 1983 (AAJ 1984)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-4/",
+     "quote": "From Advance Base at 18,375 feet on the Nepalese side of the top of the Nangpa La, they began an alpine-style ascent on May 2. The new route was up the southwest ridge to the southwest face. After three bivouacs they reached the summit at 12:30 P.M. on May 5.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Line, autumn 1984 (AAJ 1985)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-5/",
+     "quote": "at 6000 meters the bivouac of Messner, it was there that the real climb began up a spur which took us to 6350 meters, where we placed Camp II on September 4. From there the route lay along the snow-covered southwest ridge until the ridge ended in the west face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Fixed ice sections, spring 1984 (AAJ 1985)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu/",
+     "quote": "Above Camp III were a few sections of steep ice where we fixed rope.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "First rock band, spring 1984 (AAJ 1985)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu/",
+     "quote": "In the early light we reached the first very prominent, 30-meter-high rock band. We tried to climb straight up it, but it very soon became clear that serious protection would be called for because the rock was at least 5.7. Instead, we traversed to the ridge on the right and followed Ang Rita up a steep, narrow snow gully which was hidden around a comer.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "aajNotes": [
+    {
+     "text": "13 May 1984 (AAJ 1985 feature by the leader): the summary gives the ascent as by a variant of Messner's route from the south-west; personnel Vera Komarkova (USA, leader), Dina Sterbova (Czechoslovakia), Ang Rita Sherpa and Nuru Sherpa (Nepal). Second source for the existing first-ascent-by-women entry.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu/",
+     "quote": "Ascent: Cho Oyu, 8201 meters, 26,906 feet, via a variant of Messner’s route from the southwest, May 13, 1984.",
+     "addedFrom": "aaj-pass",
+     "kind": "second-source"
+    },
+    {
+     "text": "Autumn 1984 (AAJ 1985): summits on 20 and 21 September; the report calls it the third ascent of this route.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-5/",
+     "quote": "This was the third ascent of this route.",
+     "addedFrom": "aaj-pass",
+     "kind": "repeat"
+    },
+    {
+     "text": "Spring 1986 (AAJ 1987): the Zakopane party placed two camps on this line up to 6800 m, intending it for descent, before moving to the south-west buttress.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-buttress/",
+     "quote": "They hoped to prepare the Messner variation for descent and established two camps on this route up to 6800 meters.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "A 2012 AAJ photo caption lists this line as the 'Messner variant start' to the normal route.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-point-7570m-northwest-face-nil/",
+     "quote": "(4) Messner variant start (Dacher-Kammerlander- Messner, 1983).",
+     "addedFrom": "aaj-pass",
+     "kind": "line"
     }
    ]
   },
@@ -488,7 +986,7 @@
    "side": "south-east face, Nepal side, from the Lungsampa Glacier above Gokyo",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "From a base camp at 5000 m on the Lungsampa Glacier the party climbed an 'ice-saturated rock pillar' of about 1000 m to a plateau, crossed the three-kilometre plateau under avalanche walls, then climbed the summit wall. The expedition report in the Himalayan Database gives ice 'up to 70 degrees' in the steep wall belt and a final '60 degree steep bare ice trough'; later parties called the face very dangerous from avalanches.",
+   "description": "From a base camp at 5000 m on the Lungsampa Glacier the party climbed an 'ice-saturated rock pillar' of about 1000 m to a plateau, crossed the three-kilometre plateau under avalanche walls, then climbed the summit wall. The expedition report in the Himalayan Database gives ice 'up to 70 degrees' in the steep wall belt and a final '60 degree steep bare ice trough'; later parties called the face very dangerous from avalanches. American Alpine Journal: no first-ascent report was found in the journal; later parties describe the line. It takes the right side of the face. The winter 1982 party climbed 'the broken icefall on the right of the face' from 17,400 to 19,700 ft, placed Camp I at 20,000 ft at the top of the icefall and Camp II at 21,825 ft across a wind-swept, crevassed ice plateau, then an 'often dangerous and extremely difficult ice face' from Camp II to 24,600 ft, whose chief problem was 'a 70° to 80° ice buttress in the last 1000 feet'; above, the plateau 'would have been easy up to the final 250 feet'. The spring 1982 party reported 'long pitches of steep and sometimes vertical ice' low on the face. No grade is printed.",
    "grade": null,
    "firstAscent": {
     "date": "1978-10-27",
@@ -509,7 +1007,12 @@
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978)",
     "quote": "Summit reached on 27 Oct at about 6:00 pm, as sun was disappearing; saw Everest and everything from top",
     "disputed": true,
-    "disputeNote": "The Himalayan Database lists this as a success (3rd ascent) but ticks 'Success Disputed or Unverified' and marks both summiters '(d)'; 8000ers.com lists it as route 2 without qualification. See disputes."
+    "disputeNote": "The Himalayan Database lists this as a success (3rd ascent) but ticks 'Success Disputed or Unverified' and marks both summiters '(d)'; 8000ers.com lists it as route 2 without qualification. See disputes.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-mahalangur-himal-khumbu-section-cho-oyu-8188m-southeast-face/",
+     "quote": "In 1978 Austrians Alois Furtner and Edi Koblmuller, with only a trekking permit, made an ascent of the right side of the face, fixing some rope.",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -542,6 +1045,103 @@
     {
      "url": "https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw",
      "quote": "*1978 [[Eduard Koblmueller|Edi Koblmüller]] and Alois Furtner of [[Austria]] summit via the extremely difficult southeast face."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-winter-attempt/",
+     "quote": "From 17,400 to 19,700 feet, we climbed the broken icefall on the right of the face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-winter-attempt/",
+     "quote": "From December 10 to 18 we climbed the often dangerous and extremely difficult ice face, which rises from Camp II to 24,600 feet. The chief problem was a 70° to 80° ice buttress in the last 1000 feet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-attempt/",
+     "quote": "It was very difficult to find a more-or-less secure route and the climbing involved long pitches of steep and sometimes vertical ice.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-attempt/",
+     "quote": "On May 19 at five A.M. an ice avalanche, which originated roughly 2000 feet above the camp, buried the tent of Nairz and Karl.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-winter-attempt/",
+     "quote": "Messner, Kammerlander and Sherpa Ang Dorje on December 18 reached the top of this ice pillar. The plateau would have been easy up to the final 250 feet, but it was covered by hip- and chest-deep powder snow.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-1989/",
+     "quote": "A Japanese expedition led by Kiyoshi Ishii unsuccessfully attempted a winter ascent of the southeast face of Cho Oyu. The high point of 5700 meters was reached on January 16, 1989.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southeast-face-attempt-and-assault/",
+     "quote": "After two unsuccessful alpine-style attempts for the summit which reached 7200 meters, we gave up because of the constant threat of falling séracs sweeping the upper part of the face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-tragedy-and-assault/",
+     "quote": "An expedition of seven Koreans apparently had permission for the southwest ridge of Cho Oyu but turned instead to the southeast face. They reached 7800 meters before abandoning their effort.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Winter 1982 line (AAJ 1983)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-winter-attempt/",
+     "quote": "From 17,400 to 19,700 feet, we climbed the broken icefall on the right of the face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Winter 1982 upper face (AAJ 1983)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-winter-attempt/",
+     "quote": "From December 10 to 18 we climbed the often dangerous and extremely difficult ice face, which rises from Camp II to 24,600 feet. The chief problem was a 70° to 80° ice buttress in the last 1000 feet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Spring 1982 lower face (AAJ 1983)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-attempt/",
+     "quote": "It was very difficult to find a more-or-less secure route and the climbing involved long pitches of steep and sometimes vertical ice.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "aajNotes": [
+    {
+     "text": "Spring 1982 attempt (AAJ 1983): Austrian-German party led by Wolfgang Nairz; Camp I 19,350 ft and Camp II 21,325 ft; on 19 May an ice avalanche from about 2000 ft above buried a tent at Camp II; one death, one injured.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-attempt/",
+     "quote": "On May 19 at five A.M. an ice avalanche, which originated roughly 2000 feet above the camp, buried the tent of Nairz and Karl.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Winter attempt, December 1982 (AAJ 1983): a seven-man party with four Sherpas reached the top of the ice pillar on 18 December and was stopped on the plateau by deep powder; it found fixed ropes from 1978.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-winter-attempt/",
+     "quote": "Messner, Kammerlander and Sherpa Ang Dorje on December 18 reached the top of this ice pillar. The plateau would have been easy up to the final 250 feet, but it was covered by hip- and chest-deep powder snow.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Winter attempt, January 1989 (AAJ 1989): Japanese party, high point 5700 m on 16 January.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-1989/",
+     "quote": "A Japanese expedition led by Kiyoshi Ishii unsuccessfully attempted a winter ascent of the southeast face of Cho Oyu. The high point of 5700 meters was reached on January 16, 1989.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Winter attempt, November-December 1989 (AAJ 1990): Belgian party, camps at 5250, 6100 and 6800 m, two alpine-style attempts to 7200 m, given up because of serac fall on the upper face.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southeast-face-attempt-and-assault/",
+     "quote": "After two unsuccessful alpine-style attempts for the summit which reached 7200 meters, we gave up because of the constant threat of falling séracs sweeping the upper part of the face.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Same winter (AAJ 1990): a Korean party of seven reached 7800 m on the south-east face (the fatal fall on this expedition is the existing 1989-12-25 item).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-tragedy-and-assault/",
+     "quote": "An expedition of seven Koreans apparently had permission for the southwest ridge of Cho Oyu but turned instead to the southeast face. They reached 7800 meters before abandoning their effort.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
     }
    ]
   },
@@ -557,7 +1157,7 @@
    "side": "south-east side, Nepal; ExplorersWeb places it 'along the border between Nepal and China'",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A pillar on the Nepal side climbed in winter with five camps (C5 at 7500 m). The leader's note in the Himalayan Database says 'Most difficult part of route was 1st 1000m of ridge. All afraid of rock fall.'",
+   "description": "A pillar on the Nepal side climbed in winter with five camps (C5 at 7500 m). The leader's note in the Himalayan Database says 'Most difficult part of route was 1st 1000m of ridge. All afraid of rock fall.' American Alpine Journal: the leader's account ('Cho Oyu's Three-Kilometer-High Face') gives 2800 vertical metres of ice and rock from the Lungsampa Glacier. The line follows 'an inconspicuous rock-and-ice spur separating the southern and eastern faces'; the lower face is a 1200 m cliff whose only weakness is 'a system of ice gullies to the right', first tried by a Yugoslav party in autumn 1984. Camp I on the glacier; a moving icefall under threatening seracs to the foot of the face; a rappel into the bergschrund to gain the wall; Camp II at 5700 m on an overhanging rock; a rock band below an overhanging serac at the edge of the spur ('the most difficult section of the whole climb'); steep ice gullies to the spur and Camp III at 6700 m; a 500 m gullied ice face (the 'Organ Pipes') from about 7000 m to Camp IV at 7200 m; Camp V at 7500 m; then sunny icefields to the summit. Fixed ropes throughout; descent by rappel down the route. No grade is printed.",
    "grade": null,
    "firstAscent": {
     "date": "1985-02-12",
@@ -576,7 +1176,12 @@
     "leader": "Andrzej Zawada",
     "style": "no oxygen; new route (SE Pillar)",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY844011984)",
-    "quote": "International Winter Cho Oyu Expedition 1984-85 | Andrzej Zawada | SE Pillar | 10th,11th | 1985-02-12"
+    "quote": "International Winter Cho Oyu Expedition 1984-85 | Andrzej Zawada | SE Pillar | 10th,11th | 1985-02-12",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-winter-ascent/",
+     "quote": "A Polish-Canadian party led by Andrzej Zawada completed the first winter ascent of Cho Oyu (8201 meters, 26,906 feet). They climbed the southeast-face route. Maciej Berbeka and Maciej Pawlikowski climbed to the summit on February 12, 1985",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": {
     "date": "1985-02-12",
@@ -621,6 +1226,136 @@
     {
      "url": "https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw",
      "quote": "*1985 On February 12, [[Polish people|Poles]] [[Maciej Berbeka]] and [[Maciej Pawlikowski]] make the first winter ascent via a new route on the southeast face. It is the only winter ascent on an [[eight-thousander]] made on a new route and the first winter ascent without additional oxygen support."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "The whole climb was visible from bottom to top, 2800 vertical meters of ice and rock.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "The only chance of safe passage of the higher reaches lay in an inconspicuous rock-and-ice spur separating the southern and eastern faces. But the main problems were in the lower face, an enormous cliff, 1200 meters high. Its only possible weakness lay in a system of ice gullies to the right. This was the line chosen by the Yugoslavs.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "Chrobak and Heinrich reached the foot of a rock band above which was an overhanging sérac at the edge of the spur. It later turned out that this was the most difficult section of the whole climb.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "Camp III was finally established at 6700 meters. It had taken almost a month since Base Camp had been set up. And we had climbed only a third of the face, though the most difficult part.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "Above Camp III a deeply gullied, 500-meter-high ice face reminded us of organ pipes.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "They established Camp V at 7500 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "New Route and First Winter Ascent: Cho Oyu, 8201 meters, 26,906 feet, by the Southeast Pillar; summit reached on February 11, 1985 by Berbeka and Pawlikowski and on February 15 by Kukuczka and Heinrich.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "Finally at 5:30 P.M. they stood on the summit, near the tracks of the first team. It was February 15, the last day covered by the permit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-3/",
+     "quote": "Marjan Frešer, Franc Knez and Danilo Tic reached the expedition’s highest point at 7700 meters, the highest point so far reached on this ridge, on October 27 in a three-day alpine-style climb from Camp II at 6600 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "We spoke with great admiration of the Yugoslav climbers, who in the fall of 1984 were the first to attempt the precipice.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-mahalangur-himal-khumbu-section-cho-oyu-8188m-southeast-face/",
+     "quote": "In February 1985 a Polish team led by the great winter specialist, Andrzej Zawada, climbed the difficult central pillar, putting four climbers on the summit.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Scale and key to the line (AAJ 1986)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "The whole climb was visible from bottom to top, 2800 vertical meters of ice and rock.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "The spur (AAJ 1986)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "The only chance of safe passage of the higher reaches lay in an inconspicuous rock-and-ice spur separating the southern and eastern faces. But the main problems were in the lower face, an enormous cliff, 1200 meters high. Its only possible weakness lay in a system of ice gullies to the right. This was the line chosen by the Yugoslavs.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Crux (AAJ 1986)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "Chrobak and Heinrich reached the foot of a rock band above which was an overhanging sérac at the edge of the spur. It later turned out that this was the most difficult section of the whole climb.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Camp III (AAJ 1986)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "Camp III was finally established at 6700 meters. It had taken almost a month since Base Camp had been set up. And we had climbed only a third of the face, though the most difficult part.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Organ Pipes (AAJ 1986)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "Above Camp III a deeply gullied, 500-meter-high ice face reminded us of organ pipes.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "High camps (AAJ 1986)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "They established Camp V at 7500 meters.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "aajNotes": [
+    {
+     "text": "Summary of statistics in the leader's AAJ article: names the route the Southeast Pillar and lists personnel. It dates the first summit 11 February, while the article text and the 1985 note give 12 February (see disputes).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "New Route and First Winter Ascent: Cho Oyu, 8201 meters, 26,906 feet, by the Southeast Pillar; summit reached on February 11, 1985 by Berbeka and Pawlikowski and on February 15 by Kukuczka and Heinrich.",
+     "addedFrom": "aaj-pass",
+     "kind": "second-source"
+    },
+    {
+     "text": "Second summit pair, 15 February 1985, 5:30 pm, the last day of the permit; bivouac at 7700 m on the descent.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "Finally at 5:30 P.M. they stood on the summit, near the tracks of the first team. It was February 15, the last day covered by the permit.",
+     "addedFrom": "aaj-pass",
+     "kind": "repeat"
+    },
+    {
+     "text": "Autumn 1984 attempt (AAJ 1985): a Slovene (Yugoslav) expedition led by Matjaž Pecovnik reached 7700 m on 27 October on what the note calls the south ridge; the 1985 leader says the Yugoslavs of autumn 1984 were the first to attempt this face and chose the same line. This appears to be the Himalayan Database 'S Ridge' attempt of 1984.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-3/",
+     "quote": "Marjan Frešer, Franc Knez and Danilo Tic reached the expedition’s highest point at 7700 meters, the highest point so far reached on this ridge, on October 27 in a three-day alpine-style climb from Camp II at 6600 meters.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "The 1985 party on the 1984 attempt.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "We spoke with great admiration of the Yugoslav climbers, who in the fall of 1984 were the first to attempt the precipice.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "AAJ 2010 places it as the central pillar of the south-east face and counts four summiters.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-mahalangur-himal-khumbu-section-cho-oyu-8188m-southeast-face/",
+     "quote": "In February 1985 a Polish team led by the great winter specialist, Andrzej Zawada, climbed the difficult central pillar, putting four climbers on the summit.",
+     "addedFrom": "aaj-pass",
+     "kind": "line"
     }
    ]
   },
@@ -634,8 +1369,8 @@
    "side": "south-west side from Nepal, joining the normal route on the west face",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A pillar/buttress on the south-west side reached from the Nepal side, joining the normal route high up; in 1989 the fourth bivouac was 'where buttress joins normal route on west side' (7480 m). A 1986 leader described it to the Himalayan Database as a 'Short direct route, technically more difficult than Tichy route', 'Very safe route without objective dangers and very beautiful ice ridges'; the Polish team fixed 700 m of rope.",
-   "grade": null,
+   "description": "A pillar/buttress on the south-west side reached from the Nepal side, joining the normal route high up; in 1989 the fourth bivouac was 'where buttress joins normal route on west side' (7480 m). A 1986 leader described it to the Himalayan Database as a 'Short direct route, technically more difficult than Tichy route', 'Very safe route without objective dangers and very beautiful ice ridges'; the Polish team fixed 700 m of rope. American Alpine Journal: the first-ascent report (Nyka, AAJ 1987) places the route on 'the prominent buttress 1.5 kilometers to the right of the Messner route', nearly 2000 m high from an advance base at 6000 m. It is on ice and snow with a 150-200 m rock face at 7000 m climbed direct at UIAA III; camps at 6600, 7100 and 7600 m; 500 m of rope fixed on the steeper sections; it joins the Tichy route at 7750 m. The report calls it 'not very difficult and relatively safe'. A 1989 alpine-style repeat describes the ridge from 6150 m as 'a much exposed, knife-edged ridge mixed with short 45° to 55° slopes of snow and ice', a 200 m rock pyramid turned by 'a ramp system leading around the steep upper wall', a knife-edge to a broad shoulder at 7000 m, then an enormous snow slope ('a perfect angle for avalanches') to 7450 m.",
+   "grade": "UIAA III on the 150-200 m rock face at 7000 m; otherwise ice and snow, short 45-55° slopes on the ridge as described by a 1989 repeat party (AAJ 1987 and 1990)",
    "firstAscent": {
     "date": "1986-04-29",
     "season": "spring",
@@ -653,7 +1388,12 @@
     "leader": "Ryszard Gajewski",
     "style": "no oxygen; no hired staff above base camp",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY861011986)",
-    "quote": "Zakopane Spring 1986 Cho Oyu | Ryszard Gajewski | SW Pillar-W Face (Polish 1986) | 18th-20th | 1986-04-29"
+    "quote": "Zakopane Spring 1986 Cho Oyu | Ryszard Gajewski | SW Pillar-W Face (Polish 1986) | 18th-20th | 1986-04-29",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-buttress/",
+     "quote": "On April 29, starting from Camp III at 7600 meters, Gajewski and Maciej Pawlikowski climbed to the summit.",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [
@@ -691,6 +1431,139 @@
     {
      "url": "https://www.8000ers.com/cms/download.html?func=startdown&id=173",
      "quote": "9 STEINER Pierre-Alain CH 20. 10. 1986 SW Buttress Fall"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-buttress/",
+     "quote": "This ascends the prominent buttress 1.5 kilometers to the right of the Messner route. It is on ice and snow with a 150- to 200-meter-high rock face at 7000 meters, which they climbed directly with UIAA grade III.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-buttress/",
+     "quote": "Three camps were established above Advance Base at 6600, 7100 and 7600 meters. The steeper sections were fixed with 500 meters of rope to facilitate the descent. The new route joins the old Tichy route at 7750 meters. It is not very difficult and relatively safe.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-12/",
+     "quote": "We came up a much exposed, knife-edged ridge mixed with short 45° to 55° slopes of snow and ice.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-12/",
+     "quote": "Nevertheless, it was a spectacular 200 meters with a ramp system leading around the steep upper wall. In the last hour of light, we emerged from the rock onto a knife-edged ridge which led us to the broad shoulder at 7000 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-buttress/",
+     "quote": "On May 1 Piotr Konopka completed a solo ascent. On May 3 Marek Danielak and Andrzej Osika stood on the highest point.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-7/",
+     "quote": "Seven members reached the summit, a route which is more direct, shorter and safer than the Tichy route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-12/",
+     "quote": "Eventually we placed a tent at 5800 meters, about four hours’ walk from the foot of the west ridge, first climbed by Poles in 1986.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-tragedy/",
+     "quote": "That same day we started up a new route on the face and joined the Polish route at 7300 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+     "quote": "At about 7,800 meters, the original west ridge route joins the normal route (the northwest ridge), but the easy ground before this junction was buried beneath an abyss of snow.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "The southwest face of Cho Oyu is easily accessible from the traditional Base Camp on the Tibetan side, but it is hidden from view there by the Polish west ridge.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Line and difficulty (AAJ 1987)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-buttress/",
+     "quote": "This ascends the prominent buttress 1.5 kilometers to the right of the Messner route. It is on ice and snow with a 150- to 200-meter-high rock face at 7000 meters, which they climbed directly with UIAA grade III.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Camps, rope and junction (AAJ 1987)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-buttress/",
+     "quote": "Three camps were established above Advance Base at 6600, 7100 and 7600 meters. The steeper sections were fixed with 500 meters of rope to facilitate the descent. The new route joins the old Tichy route at 7750 meters. It is not very difficult and relatively safe.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "1989 repeat, ridge (AAJ 1990)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-12/",
+     "quote": "We came up a much exposed, knife-edged ridge mixed with short 45° to 55° slopes of snow and ice.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "1989 repeat, rock pyramid (AAJ 1990)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-12/",
+     "quote": "Nevertheless, it was a spectacular 200 meters with a ramp system leading around the steep upper wall. In the last hour of light, we emerged from the rock onto a knife-edged ridge which led us to the broad shoulder at 7000 meters.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-buttress/",
+    "quote": "a 150- to 200-meter-high rock face at 7000 meters, which they climbed directly with UIAA grade III",
+    "addedFrom": "aaj-pass"
+   },
+   "aajNotes": [
+    {
+     "text": "Later summits by the first-ascent party: one solo on 1 May and a pair on 3 May 1986.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-buttress/",
+     "quote": "On May 1 Piotr Konopka completed a solo ascent. On May 3 Marek Danielak and Andrzej Osika stood on the highest point.",
+     "addedFrom": "aaj-pass",
+     "kind": "repeat"
+    },
+    {
+     "text": "May 1986 repeat (AAJ 1987): the international party led by Stefan Wörner followed the Poles; seven summiters between 5 and 16 May, none with oxygen. The report calls the route more direct, shorter and safer than the Tichy route.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-7/",
+     "quote": "Seven members reached the summit, a route which is more direct, shorter and safer than the Tichy route.",
+     "addedFrom": "aaj-pass",
+     "kind": "repeat"
+    },
+    {
+     "text": "8 April 1989 repeat (AAJ 1990): Carlos Buhler and Martín Zabaleta, alpine style from 2 April; the account calls the line the west ridge.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-12/",
+     "quote": "Eventually we placed a tent at 5800 meters, about four hours’ walk from the foot of the west ridge, first climbed by Poles in 1986.",
+     "addedFrom": "aaj-pass",
+     "kind": "repeat"
+    },
+    {
+     "text": "October 1986 (AAJ 1987): a three-man Swiss party started a new line on the west face from an advance base at 6000 m and joined this route at 7300 m before retreating in wind; the attempt ended with a fatal fall on the descent (existing 1986-10-20 item).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-tragedy/",
+     "quote": "That same day we started up a new route on the face and joined the Polish route at 7300 meters.",
+     "addedFrom": "aaj-pass",
+     "kind": "variation"
+    },
+    {
+     "text": "The 2006 Slovenian line joins this route at about 7300 m; that account places the junction of this route with the normal route at about 7800 m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+     "quote": "At about 7,800 meters, the original west ridge route joins the normal route (the northwest ridge), but the easy ground before this junction was buried beneath an abyss of snow.",
+     "addedFrom": "aaj-pass",
+     "kind": "line"
+    },
+    {
+     "text": "Name: the 1990 south-west face account calls this the Polish west ridge, which hides the south-west face from the usual Tibetan base camp.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "The southwest face of Cho Oyu is easily accessible from the traditional Base Camp on the Tibetan side, but it is hidden from view there by the Polish west ridge.",
+     "addedFrom": "aaj-pass",
+     "kind": "line"
+    }
+   ],
+   "gradeAlsoSupportedBy": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-12/",
+     "quote": "We came up a much exposed, knife-edged ridge mixed with short 45° to 55° slopes of snow and ice.",
+     "supports": "45-55° on the ridge (1989 repeat, not the first ascent)",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -704,7 +1577,7 @@
    "side": "north face, Tibet, from the Palung Glacier",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "From a camp at the bergschrund at 6200 m on the Palung Glacier the route climbs a mostly snow and ice face, 'Some parts 55-60 degrees', to a couloir of ice-covered rock slabs from about 7800 m to 8150 m. 1700 m of rope was fixed between C2 and C3. The team graded it '5th degree average difficulty (French TD ...)'. On 5 and 9 November summit pairs avoided the couloir by a 'small traverse to Tichy route' (the 8000ers.com variant 5 b).",
+   "description": "From a camp at the bergschrund at 6200 m on the Palung Glacier the route climbs a mostly snow and ice face, 'Some parts 55-60 degrees', to a couloir of ice-covered rock slabs from about 7800 m to 8150 m. 1700 m of rope was fixed between C2 and C3. The team graded it '5th degree average difficulty (French TD ...)'. On 5 and 9 November summit pairs avoided the couloir by a 'small traverse to Tichy route' (the 8000ers.com variant 5 b). American Alpine Journal: the leader's note (AAJ 1989) describes the face as four kilometres wide and more than 2000 m high, hidden by smaller peaks in front of it, and the route as 'a fine direct route'. Camp III was at 7200 m and Camp IV at 7550 m; the hardest part was 'the exit from the last pitch of the couloir at 8140 meters'. The 5 November pair made 'a variant slightly to the right'.",
    "grade": "TD ('5th degree average difficulty (French TD - tres difficult like classical north face route in Alps)', Himalayan Database)",
    "firstAscent": {
     "date": "1988-11-02",
@@ -719,7 +1592,12 @@
     "leader": "Roman Robas",
     "style": "no oxygen; Tomazin alone from C3 to the top, descending the Tichy route (first traverse)",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883071988)",
-    "quote": "On 2 Nov Tomazin alone from C3 to top and down Tichy route in unprepared descent to 6000m where met Skarja at 2:00 am on 3 Nov."
+    "quote": "On 2 Nov Tomazin alone from C3 to top and down Tichy route in unprepared descent to 6000m where met Skarja at 2:00 am on 3 Nov.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-north-face/",
+     "quote": "On November 2, Dr. Iztok Tomazin made a solo push to the summit from Camp III at 7200 meters. He descended the normal route, completing the trip back down to Base Camp 29 hours after he had left Camp III.",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [
@@ -770,6 +1648,41 @@
     {
      "url": "https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw",
      "quote": "*1988 On November 2, a Slovenian expedition consisting of Iztok Tomazin, Roman Robas, Blaž Jereb, Rado Nadvešnik, Marko Prezelj and Jože Rozman reach the summit via the never before climbed north face."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-north-face/",
+     "quote": "Our expedition scouted the previously almost unknown north face of Cho Oyu and climbed a fine direct route. The face is impressive: four kilometers wide and more than 2000 meters high. It is hidden by smaller peaks in front of it.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-north-face/",
+     "quote": "The hardest part of this difficult route was the exit from the last pitch of the couloir at 8140 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-north-face/",
+     "quote": "From there, on November 5, Viki Grošelj and Jože Rozman made a variant slightly to the right and climbed to the summit.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Face and route (AAJ 1989)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-north-face/",
+     "quote": "Our expedition scouted the previously almost unknown north face of Cho Oyu and climbed a fine direct route. The face is impressive: four kilometers wide and more than 2000 meters high. It is hidden by smaller peaks in front of it.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Crux (AAJ 1989)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-north-face/",
+     "quote": "The hardest part of this difficult route was the exit from the last pitch of the couloir at 8140 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Variant (AAJ 1989)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-north-face/",
+     "quote": "From there, on November 5, Viki Grošelj and Jože Rozman made a variant slightly to the right and climbed to the summit.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -784,8 +1697,8 @@
    "side": "south-west face, Tibet side, reached from the normal-route advance base camp",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A couloir about 1000 m high leads up the face, steepening into mixed rock and snow, then the ridge is followed to the summit plateau. Climbed in a single push at night with no tent or sleeping bags and no fixed rope; the Himalayan Database note gives 'total of 4 sections of 20-30m that were technically difficult'. The first ascensionists warned that snowfall would make it dangerous from avalanches.",
-   "grade": null,
+   "description": "A couloir about 1000 m high leads up the face, steepening into mixed rock and snow, then the ridge is followed to the summit plateau. Climbed in a single push at night with no tent or sleeping bags and no fixed rope; the Himalayan Database note gives 'total of 4 sections of 20-30m that were technically difficult'. The first ascensionists warned that snowfall would make it dangerous from avalanches. American Alpine Journal: the first-ascent account (Kurtyka, AAJ 1991) gives a 2000 m face, three hours from a base camp at 5700 m opposite the Nangpa La. An easy lower gully climbed at night; a very steep snow-and-rock barrier 'furrowed by 60° snow gullies'; an airy knife-edge and a short rock barrier (UIAA IV); connected snowfields locked in by rock; a last rock band (UIAA IV) to a slanting snowfield that comes out on the south-west ridge 100 m below the summit. The three carried 30 m of doubled 7 mm rope, a few pitons and nuts, a stove and bivouac sacks; they bivouacked at 8150 m and descended the normal route. In 1994 the second-ascent pair took a wrong gully leading left at 6700 m, traversed right to the correct line and bivouacked at 7700 m and 8000 m.",
+   "grade": "UIAA IV rock barriers; 60° snow gullies (first-ascent account, AAJ 1991)",
    "firstAscent": {
     "date": "1990-09-21",
     "season": "autumn",
@@ -807,7 +1720,12 @@
     "leader": "Voytek Kurtyka",
     "style": "alpine style, single push, no oxygen, no hired staff; bivouac at 8150 m; descent by the normal side",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY903021990)",
-    "quote": "Swiss-Polish Cho Oyu Expedition | Voytek Kurtyka | SW Face up; W Face-W Ridge down | 72nd | 1990-09-21"
+    "quote": "Swiss-Polish Cho Oyu Expedition | Voytek Kurtyka | SW Face up; W Face-W Ridge down | 72nd | 1990-09-21",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "New Routes: Cho Oyu, 8201 meters, 26,906 feet, via Southwest Face, September 20, 1990 (whole party).",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -830,6 +1748,94 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY943041994)",
      "quote": "Achievements New route and 1st woman on Loretan route"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "Just before dawn, we got to the first serious obstacle, a very steep snow-and-rock barrier, furrowed by 60° snow gullies. In the early morning, after traversing an airy knife-edge and attacking another short rock barrier (UIAA IV), we ascended connected snow-fields, locked in by rock.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "Toward midday, we climbed the last major obstacle, a rock band (UIAA IV) that gave access to a slanting snowfield that finally emerged on the southwest ridge 100 meters below the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "At dusk, still 50 meters from the top, we decided to bivouac in a cozy nest under a boulder at 8150 meters rather than to roam in the dark around the huge summit plateau in search of the descent route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "We carried only 30 meters of double 7mm rope, a couple of pitons and nuts, and a gas stove.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "They climbed through the night of September 21/22, went to the end of a wrong gullythat led left at 6700 meters and bivouacked there. They descended several hundred meters the next morning and traversing right, found the correct line.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "The women were the first to repeat the 1990 route while Yamanoi ascended solo a totally new route to the left of it.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+     "quote": "Uroš and Aljaž had encountered bad conditions on the Kurtyka-Triolet-Loretan and traversed back to our new route.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Lower face (AAJ 1991)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "Just before dawn, we got to the first serious obstacle, a very steep snow-and-rock barrier, furrowed by 60° snow gullies. In the early morning, after traversing an airy knife-edge and attacking another short rock barrier (UIAA IV), we ascended connected snow-fields, locked in by rock.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Upper face and exit (AAJ 1991)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "Toward midday, we climbed the last major obstacle, a rock band (UIAA IV) that gave access to a slanting snowfield that finally emerged on the southwest ridge 100 meters below the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Bivouac and descent (AAJ 1991)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "At dusk, still 50 meters from the top, we decided to bivouac in a cozy nest under a boulder at 8150 meters rather than to roam in the dark around the huge summit plateau in search of the descent route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Equipment (AAJ 1991)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "We carried only 30 meters of double 7mm rope, a couple of pitons and nuts, and a gas stove.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Second ascent, 1994 (AAJ 1995)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "They climbed through the night of September 21/22, went to the end of a wrong gullythat led left at 6700 meters and bivouacked there. They descended several hundred meters the next morning and traversing right, found the correct line.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+    "quote": "a rock band (UIAA IV)",
+    "addedFrom": "aaj-pass"
+   },
+   "aajNotes": [
+    {
+     "text": "Second ascent, 25 September 1994, 1:30 pm (AAJ 1995): Taeko Nagao and Yuka Endo, alpine style with three bivouacs; the report calls them the first to repeat the 1990 route. Second source for the existing repeat.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "The women were the first to repeat the 1990 route while Yamanoi ascended solo a totally new route to the left of it.",
+     "addedFrom": "aaj-pass",
+     "kind": "repeat"
+    },
+    {
+     "text": "2 October 2006 (AAJ 2007): two Slovenians started on this route in the central part of the face, found bad conditions and traversed to the new 2006 line.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+     "quote": "Uroš and Aljaž had encountered bad conditions on the Kurtyka-Triolet-Loretan and traversed back to our new route.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
     }
    ]
   },
@@ -844,7 +1850,7 @@
    "side": "south-east ridge and east (border) ridge, Nepal side from the Gokyo valley",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A long route from the Nepal side up to the main east ridge at about 7900 m, then along the border ridge to the summit. The crux is a deep gap in the final rock ridge (the Himalayan Database note gives a gully '70m deep' passed by a traverse on the Tibetan side with 'faces 80 degrees perhaps'); a fifth camp was placed beyond the gap. About 1750 m of rope was fixed.",
+   "description": "A long route from the Nepal side up to the main east ridge at about 7900 m, then along the border ridge to the summit. The crux is a deep gap in the final rock ridge (the Himalayan Database note gives a gully '70m deep' passed by a traverse on the Tibetan side with 'faces 80 degrees perhaps'); a fifth camp was placed beyond the gap. About 1750 m of rope was fixed. American Alpine Journal: the season report (AAJ 1992) describes the east ridge as having 'a 70-meter-deep gap with 80° rock on its sides at a very high altitude', overcome 'partly by making an extremely difficult traverse on a rock ledge on the Tibetan side'. The highest fixed camp was at 6950 m; the summit party left a bivouac at 7900 m on the western side of the gap at 8 am on 20 October and the first three summited three hours later. A 2025 AAJ photo caption labels the line 'East ridge (Russian Route, 1991)'. No grade is printed.",
    "grade": null,
    "firstAscent": {
     "date": "1991-10-20",
@@ -875,7 +1881,12 @@
     "leader": "Sergei Efimov",
     "style": "no hired staff; oxygen box 'Descent' ticked (one summiter used oxygen in C3 after the summit); 8000ers.com marks four of the five as without oxygen",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY913101991)",
-    "quote": "20th Oct left C5 at 8:00 am and reached summit around 11:00 am and down 12:50 pm."
+    "quote": "20th Oct left C5 at 8:00 am and reached summit around 11:00 am and down 12:50 pm.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-east-ridge-ascent-and-tragedy/",
+     "quote": "Climbing without artificial oxygen, Ivan Plotnikov, Eugeny Vinogradsky and Alexsander Yakovenko gained the summit three hours later. Two more, Valeri Pershin and Sergei Bogomolov reached the top nearly two hours after that.",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -903,6 +1914,44 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY243012024)",
      "quote": "Russian Cho Oyu Expedition 2024 | Andrey Vasiliev | S Face-E Ridge | Abandoned at 7990m due to lack of supplies and deep snow"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-east-ridge-ascent-and-tragedy/",
+     "quote": "They succeeded in climbing Cho Oyu (8201 meters, 26,906 feet) by the formidable east ridge, which has a 70-meter-deep gap with 80° rock on its sides at a very high altitude. They overcame this great obstacle partly by making an extremely difficult traverse on a rock ledge on the Tibetan side.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-east-ridge-ascent-and-tragedy/",
+     "quote": "Their highest fixed camp was at 6950 meters. At eight A.M. on October 20, six members set out from a bivouac at 7900 meters on the western side of this obstacle.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-east-ridge-ascent-and-tragedy/",
+     "quote": "This ridge had previously been unsuccessfully attempted by Japanese, British, Polish, American and Japanese climbers.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "The gap (AAJ 1992)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-east-ridge-ascent-and-tragedy/",
+     "quote": "They succeeded in climbing Cho Oyu (8201 meters, 26,906 feet) by the formidable east ridge, which has a 70-meter-deep gap with 80° rock on its sides at a very high altitude. They overcame this great obstacle partly by making an extremely difficult traverse on a rock ledge on the Tibetan side.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Camps (AAJ 1992)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-east-ridge-ascent-and-tragedy/",
+     "quote": "Their highest fixed camp was at 6950 meters. At eight A.M. on October 20, six members set out from a bivouac at 7900 meters on the western side of this obstacle.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "aajNotes": [
+    {
+     "text": "Earlier attempts on the ridge as listed by the 1992 report.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-east-ridge-ascent-and-tragedy/",
+     "quote": "This ridge had previously been unsuccessfully attempted by Japanese, British, Polish, American and Japanese climbers.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
     }
    ]
   },
@@ -916,8 +1965,8 @@
    "side": "west / south-west side, Tibet, north of the Kurtyka-Loretan-Troillet face",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "The Himalayan Database note says the party 'Completed Polish 1986 ridge route via ridge ... running west & northwest from summit plateau' and 'north of Swiss-Kurtyka West Face'. 'Most difficult section in area of rock tower below C2 where fixed 400m total.' Two camps were used (C1 6600 m, C2 7000 m).",
-   "grade": null,
+   "description": "The Himalayan Database note says the party 'Completed Polish 1986 ridge route via ridge ... running west & northwest from summit plateau' and 'north of Swiss-Kurtyka West Face'. 'Most difficult section in area of rock tower below C2 where fixed 400m total.' Two camps were used (C1 6600 m, C2 7000 m). American Alpine Journal: the leader's note (AAJ 1994) says the party climbed 'the prominent southwest buttress, climbed half way by the Zakopane expedition of 1986', with tents at 6500 m and 200 m of fixed rope; 'Difficulties on rock were of UIAA IV'. Where the 1986 party 'turned left toward the normal route', the 1993 pairs 'followed a new direct route' and reached the summit from a bivouac at 7000 m. The summit plateau was knee-deep in snow.",
+   "grade": "UIAA IV on rock (leader's note, AAJ 1994)",
    "firstAscent": {
     "date": "1993-09-18",
     "season": "autumn",
@@ -935,7 +1984,12 @@
     "leader": "Krzysztof Wielicki",
     "style": "no oxygen; no hired staff above base camp",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY933071993)",
-    "quote": "17th Sept Wielicki and Bianchi placed C2 and started up from there at 2 am of 18th and reached top at 4 pm in deep snow and slept in C2."
+    "quote": "17th Sept Wielicki and Bianchi placed C2 and started up from there at 2 am of 18th and reached top at 4 pm in deep snow and slept in C2.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "Bianchi and I made the ascent from September 17 and 18, followed by Pustelnik and Garcia from September 21 to 24.",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -953,6 +2007,49 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY933071993)",
      "quote": "Completed Polish 1986 ridge route via ridge which is north of Nangpa Gosum ridge on Schneider map but is ridge running west & northwest from summit plateau once and north of Swiss-Kurtyka West Face; very steep South Face."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "We decided to climb the mountain via the prominent southwest buttress, climbed half way by the Zakopane expedition of 1986. We pitched a tent, and later another, at 6500 meters and fixed 200 meters of rope. Difficulties on rock were of UIAA IV.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "Despite unstable weather, two pairs made it to the summit from a 7000-meter bivouac. We followed a new direct route. (Our Polish colleagues from Zakopane had turned left toward the normal route.)",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-from-the-north-in-the-post-monsoon/",
+     "quote": "Although all the climbers of Cho Oyu, with the exception of Krzysztof Wielicki’s expedition (see above), used the standard route on Cho Oyu on its western side",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Line (AAJ 1994)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "We decided to climb the mountain via the prominent southwest buttress, climbed half way by the Zakopane expedition of 1986. We pitched a tent, and later another, at 6500 meters and fixed 200 meters of rope. Difficulties on rock were of UIAA IV.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Direct finish (AAJ 1994)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "Despite unstable weather, two pairs made it to the summit from a 7000-meter bivouac. We followed a new direct route. (Our Polish colleagues from Zakopane had turned left toward the normal route.)",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+    "quote": "Difficulties on rock were of UIAA IV.",
+    "addedFrom": "aaj-pass"
+   },
+   "aajNotes": [
+    {
+     "text": "The 1993 post-monsoon report confirms this was the only party off the standard route that season.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-from-the-north-in-the-post-monsoon/",
+     "quote": "Although all the climbers of Cho Oyu, with the exception of Krzysztof Wielicki’s expedition (see above), used the standard route on Cho Oyu on its western side",
+     "addedFrom": "aaj-pass",
+     "kind": "second-source"
     }
    ]
   },
@@ -966,8 +2063,8 @@
    "side": "south-west face, Tibet side",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A solo line on the face left of the 1990 route: a snow face with some hard ice to 7200 m, then 'couloir of rock and snow to right', one bivouac at 7600 m and very deep snow to the summit. The climber called it a 'good mixed route'. Descent was by the normal route.",
-   "grade": null,
+   "description": "A solo line on the face left of the 1990 route: a snow face with some hard ice to 7200 m, then 'couloir of rock and snow to right', one bivouac at 7600 m and very deep snow to the summit. The climber called it a 'good mixed route'. Descent was by the normal route. American Alpine Journal: the season report, checked by the expedition leader (AAJ 1995), has the three leave the normal advance base at 5600 m on 21 September and separate at the bottom of the face at 6000 m. The solo line climbs '1200 vertical meters on a 60° hard snow face with some ice', then 'a couloir of rock and snow to the right' to a bivouac at 7600 m at the top of the couloir; on the 23rd very deep snow, 'a 40-meter rock band at 8000 meters' and more deep snow to the summit at 4 pm. Descent by the normal route with a second bivouac at 7000 m. A 2025 AAJ photo caption shows it left of the 1990 route.",
+   "grade": "60° hard snow face with some ice; 40 m rock band at 8000 m (AAJ 1995; no letter grade printed)",
    "firstAscent": {
     "date": "1994-09-23",
     "season": "autumn",
@@ -981,7 +2078,12 @@
     "leader": "Taeko Nagao",
     "style": "solo; no oxygen; no hired staff; one bivouac at 7600 m",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY943041994)",
-    "quote": "at 8:30 pm Yamanoi began his solo climb on new route left of Loretan route of 1990 and 2 women began their ascent of Loretan Route."
+    "quote": "at 8:30 pm Yamanoi began his solo climb on new route left of Loretan route of 1990 and 2 women began their ascent of Loretan Route.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "Finally, more deep snow to the summit, and a two-or three-hour search for the highest point, which he reached at four P.M.",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1003,8 +2105,48 @@
     {
      "url": "https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw",
      "quote": "*1994 First solo ascent via the South West face by [[Yasushi Yamanoi]]."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "The trio left their only fixed camp at the normal Advance Base at 5600 meters on September 21 and stayed together to the bottom of the face at 6000 meters, where they separated for their two different routes.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "He climbed until four A.M. 1200 vertical meters on a 60° hard snow face with some ice. Then he stopped for three hours to rest and wait for daylight. He decided to follow a couloir of rock and snow to the right and made his first bivouac at 7600 meters at the top of the couloir at four P.M.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "resumed his climb, which was now through very deep snow, then up a 40-meter rock band at 8000 meters",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Start (AAJ 1995)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "The trio left their only fixed camp at the normal Advance Base at 5600 meters on September 21 and stayed together to the bottom of the face at 6000 meters, where they separated for their two different routes.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Face and couloir (AAJ 1995)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "He climbed until four A.M. 1200 vertical meters on a 60° hard snow face with some ice. Then he stopped for three hours to rest and wait for daylight. He decided to follow a couloir of rock and snow to the right and made his first bivouac at 7600 meters at the top of the couloir at four P.M.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Upper part (AAJ 1995)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+     "quote": "resumed his climb, which was now through very deep snow, then up a 40-meter rock band at 8000 meters",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-southwest-face/",
+    "quote": "1200 vertical meters on a 60° hard snow face with some ice",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "north-ridge-free-tibet-1996",
@@ -1016,8 +2158,8 @@
    "side": "north ridge, Tibet, from the Palung La (col c. 6500 m)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "From a camp at the Palung La at 6500 m the route follows the north ridge, 'very steep - 45-75 degrees', with a bivouac at 7500 m near point 7570 m. Climbed alpine style; descent by the normal route.",
-   "grade": null,
+   "description": "From a camp at the Palung La at 6500 m the route follows the north ridge, 'very steep - 45-75 degrees', with a bivouac at 7500 m near point 7570 m. Climbed alpine style; descent by the normal route. American Alpine Journal: the season report (AAJ 1997) has the ridge begin at the Palung La; two bivouacs, the higher at 7500 m, left at 9 am on 28 September for the summit at 6 pm; descent next day by the standard route. A 2020 AAJ historical note calls it the north-northwest ridge and says the pair 'outflanked Peak 7,570m on the right, headed up the west-northwest flank to join the normal route, and followed it to the summit'. A 2012 AAJ photo caption labels it 'North ridge over Point 7,570m'.",
+   "grade": "45 to 75 degrees (as described by the leader in AAJ 1997; no letter grade printed)",
    "firstAscent": {
     "date": "1996-09-28",
     "season": "autumn",
@@ -1035,7 +2177,12 @@
     "leader": "Oscar Cadiach",
     "style": "alpine style; no oxygen; no hired staff",
     "sourceUrl": "https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/",
-    "quote": "On Sept. 28, 1996, Catalan climber Oscar Cadiach and Austrian Sebastian Ruckensteiner opened the Free Tibet route on the previously unclimbed north ridge. They completed the steep (45° to 75°) line in alpine style from Palung La at 6,500m."
+    "quote": "On Sept. 28, 1996, Catalan climber Oscar Cadiach and Austrian Sebastian Ruckensteiner opened the Free Tibet route on the previously unclimbed north ridge. They completed the steep (45° to 75°) line in alpine style from Palung La at 6,500m.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-various-ascents-in-the-post-monsoon-season/",
+     "quote": "The successful north-ridge summiters were just Cadiach and the Austrian member, Sebastian Ruckensteiner, in a truly alpine-style ascent (no Sherpas, no artificial oxygen) from a camp at a pass called Palung La at 6500 meters.",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1057,6 +2204,131 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883031988)",
      "quote": "N Ridge route climbed to col 6517m and up Ridge to 6800m and down because new snow very soft and ridge steep and windy; avalanche danger too great."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-various-ascents-in-the-post-monsoon-season/",
+     "quote": "the two men made two bivouacs as they moved up the north ridge, which begins at the pass. They left their higher bivouac at 7500 meters at 9 a.m. on September 28, reached the 8201-meter summit at 6 p.m., and returned to their bivouac at 10 p.m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-various-ascents-in-the-post-monsoon-season/",
+     "quote": "a steep (45 to 75 degrees), “impressive” and “very nice” route, as Cadiach described it",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/historical-notes-on-palung-ri-and-the-north-northwest-ridge-of-cho-oyu/",
+     "quote": "The north-northwest ridge was first climbed to Cho Oyu’s summit in 1996 by Oscar Cadiach (Spain) and Sebastian Ruckensteiner (Austria), who also outflanked Peak 7,570m on the right, headed up the west-northwest flank to join the normal route, and followed it to the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-point-7570m-northwest-face-nil/",
+     "quote": "(1) North ridge over Point 7,570m (Cadiach-Ruckensteiner, 1996).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/historical-notes-on-palung-ri-and-the-north-northwest-ridge-of-cho-oyu/",
+     "quote": "This ridge had been attempted by Italians in 1988 and Australians in 1990, both stopping at around 6,800m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-in-the-post-monsoon-season/",
+     "quote": "Another Italian expedition first unsuccessfully tried the north ridge, getting to 6800 meters on September 12",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-4/",
+     "quote": "They then made an unsuccessful attempt on the north buttress, reaching 6800 meters on May 22.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/historical-notes-on-palung-ri-and-the-north-northwest-ridge-of-cho-oyu/",
+     "quote": "On May 8, 1992, Koblitz and Christoph Zuleger left their tent on the Palung La and climbed to a bivouac at 7,000m. Next day they outflanked rocky Peak 7,570m on the right.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-palung-peak-siguang-peak-cho-oyu-attempts-and-ascents/",
+     "quote": "On September 26 we started from the Palung La for the northwest ridge. Within the first 100 meters we were caught by two small slab avalanches.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-new-route/",
+     "quote": "below the north-northeast ridge climbed last year by Sebastian Rucksteiner and Oscar Cardiach",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Ascent (AAJ 1997)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-various-ascents-in-the-post-monsoon-season/",
+     "quote": "the two men made two bivouacs as they moved up the north ridge, which begins at the pass. They left their higher bivouac at 7500 meters at 9 a.m. on September 28, reached the 8201-meter summit at 6 p.m., and returned to their bivouac at 10 p.m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Steepness (AAJ 1997)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-various-ascents-in-the-post-monsoon-season/",
+     "quote": "a steep (45 to 75 degrees), “impressive” and “very nice” route, as Cadiach described it",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Upper line (AAJ 2020 historical note)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/historical-notes-on-palung-ri-and-the-north-northwest-ridge-of-cho-oyu/",
+     "quote": "The north-northwest ridge was first climbed to Cho Oyu’s summit in 1996 by Oscar Cadiach (Spain) and Sebastian Ruckensteiner (Austria), who also outflanked Peak 7,570m on the right, headed up the west-northwest flank to join the normal route, and followed it to the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Caption (AAJ 2012)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-point-7570m-northwest-face-nil/",
+     "quote": "(1) North ridge over Point 7,570m (Cadiach-Ruckensteiner, 1996).",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-various-ascents-in-the-post-monsoon-season/",
+    "quote": "a steep (45 to 75 degrees)",
+    "addedFrom": "aaj-pass"
+   },
+   "aajNotes": [
+    {
+     "text": "Earlier attempts (AAJ 2020): Italians in 1988 and Australians in 1990, both to about 6800 m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/historical-notes-on-palung-ri-and-the-north-northwest-ridge-of-cho-oyu/",
+     "quote": "This ridge had been attempted by Italians in 1988 and Australians in 1990, both stopping at around 6,800m.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "1988 Italian attempt in the season report (AAJ 1989): 6800 m on 12 September, then the normal route.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-in-the-post-monsoon-season/",
+     "quote": "Another Italian expedition first unsuccessfully tried the north ridge, getting to 6800 meters on September 12",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "1990 Australian attempt (AAJ 1991): called the north buttress; 6800 m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-4/",
+     "quote": "They then made an unsuccessful attempt on the north buttress, reaching 6800 meters on May 22.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "May 1992 German attempt (AAJ 2020): two climbers left the Palung La on 8 May, bivouacked at 7000 m, turned Peak 7,570 m on the right and stopped at 7300 m in bad weather. The 1993 season report gives 7300 m on 9 May on the north-west ridge.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/historical-notes-on-palung-ri-and-the-north-northwest-ridge-of-cho-oyu/",
+     "quote": "On May 8, 1992, Koblitz and Christoph Zuleger left their tent on the Palung La and climbed to a bivouac at 7,000m. Next day they outflanked rocky Peak 7,570m on the right.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "September 1995 attempt (AAJ 1996): a two-person party started from the Palung La on 26 September and turned back at 6400 m after two small slab avalanches.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-palung-peak-siguang-peak-cho-oyu-attempts-and-ascents/",
+     "quote": "On September 26 we started from the Palung La for the northwest ridge. Within the first 100 meters we were caught by two small slab avalanches.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Name: the 1998 AAJ note on the 1997 route calls this the north-northeast ridge; other AAJ pages use north ridge, north-west ridge and north-northwest ridge for the ridge above the Palung La.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-new-route/",
+     "quote": "below the north-northeast ridge climbed last year by Sebastian Rucksteiner and Oscar Cardiach",
+     "addedFrom": "aaj-pass",
+     "kind": "line"
     }
    ]
   },
@@ -1070,8 +2342,8 @@
    "side": "north side, Tibet",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "ExplorersWeb: 'They ascended by the north ridge from the west after 1,000m of new climbing on the north side of the peak.' The Himalayan Database record gives a camp at 6500 m, then bivouacs at 7100 m ('The ridge was very narrow'), 7350 m and 7550 m before the summit.",
-   "grade": null,
+   "description": "ExplorersWeb: 'They ascended by the north ridge from the west after 1,000m of new climbing on the north side of the peak.' The Himalayan Database record gives a camp at 6500 m, then bivouacs at 7100 m ('The ridge was very narrow'), 7350 m and 7550 m before the summit. American Alpine Journal: the AAJ 1998 note (credited to High Mountain Sports 181) gives: from the normal advanced base camp, Camp I on the Palung La (6500 m); Camp II at 6600 m 'on the prominent rib to the left of the ridge and forming the left edge of the triangular facet'; two more days up the rib, 'angles of up to 40° on new snow over blue ice' and a section of waist-deep snow; 'From the top of the rib they traversed across to the top camp of the standard route (7600m)' and summited on 21 May.",
+   "grade": "up to 40° on snow over blue ice (AAJ 1998; no letter grade printed)",
    "firstAscent": {
     "date": "1997-05-21",
     "season": "spring",
@@ -1089,7 +2361,12 @@
     "leader": "Andrew Broom",
     "style": "no oxygen; three bivouacs above C1",
     "sourceUrl": "https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/",
-    "quote": "On May 21, 1997, Russian Georgi Kotov and William Pierson from the U.S. summited via a new route. They ascended by the north ridge from the west after 1,000m of new climbing on the north side of the peak."
+    "quote": "On May 21, 1997, Russian Georgi Kotov and William Pierson from the U.S. summited via a new route. They ascended by the north ridge from the west after 1,000m of new climbing on the north side of the peak.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-new-route/",
+     "quote": "Russian guide George Kotov and American client Bill Pierson managed to find 1000 meters of new climbing on the north side of Cho Oyu",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1107,8 +2384,37 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY971151997)",
      "quote": "OTT (Out There Trekking) Cho Oyu Expedition - Group I | Andrew Broom | N Ridge from W | 254 | 1997-05-21"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-new-route/",
+     "quote": "Camp II was established at 6600 meters on the prominent rib to the left of the ridge and forming the left edge of the triangular facet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-new-route/",
+     "quote": "continued on the next day to the top of the rib, reporting angles of up to 40° on new snow over blue ice, with the last day involving a section of waist-deep snow. From the top of the rib they traversed across to the top camp of the standard route (7600m) and made it to the summit on the 21st.",
+     "addedFrom": "aaj-pass"
     }
-   ]
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Line (AAJ 1998)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-new-route/",
+     "quote": "Camp II was established at 6600 meters on the prominent rib to the left of the ridge and forming the left edge of the triangular facet.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Climbing and junction (AAJ 1998)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-new-route/",
+     "quote": "continued on the next day to the top of the rib, reporting angles of up to 40° on new snow over blue ice, with the last day involving a section of waist-deep snow. From the top of the rib they traversed across to the top camp of the standard route (7600m) and made it to the summit on the 21st.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-new-route/",
+    "quote": "reporting angles of up to 40° on new snow over blue ice",
+    "addedFrom": "aaj-pass"
+   }
   },
   {
    "id": "southwest-face-left-slovenian-2006",
@@ -1119,7 +2425,7 @@
    "side": "south-west face, Tibet side, left of the 1990 route",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A new line on the left side of the south-west face. The leader's email in the Himalayan Database: 'New line has difficulties 50-60 degrees with one pitch on ice WI 4+. Pavle bypassed this pitch on rock UIAA V-. We fixed no rope.' It joins the normal route high up, where four of the five bivouacked before summiting next day.",
+   "description": "A new line on the left side of the south-west face. The leader's email in the Himalayan Database: 'New line has difficulties 50-60 degrees with one pitch on ice WI 4+. Pavle bypassed this pitch on rock UIAA V-. We fixed no rope.' It joins the normal route high up, where four of the five bivouacked before summiting next day. American Alpine Journal: the line starts from an advanced base at 6200 m on the Gyabrag Lho Glacier and lies left of the Japanese and Swiss-Polish routes. Most of the 1100 m face is snow and ice at 50-60°; at about 7200 m a narrow gully ends in a steep ice step of about 10 m, turned on rock to the right (UIAA V-) by the soloist and climbed direct by the four who followed. At about 7300 m it joins the 1986 Polish route on the west ridge, followed for the remaining 900 m (junction with the normal route at about 7800 m). Single push of 14.5 hours; descent to Camp 2 (7000 m) on the normal route. The AAJ calls it a partial new route.",
    "grade": "50-60 degrees, one ice pitch WI 4+ (bypassed on rock UIAA V-), as given in the Himalayan Database",
    "firstAscent": {
     "date": "2006-10-02",
@@ -1134,7 +2440,12 @@
     "leader": "Uros Samec",
     "style": "no oxygen; no fixed rope; no hired staff; Kozjek to the summit in a day ('fourteen and a half hours')",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY063432006)",
-    "quote": "While Kozjek continued to the top the same day, completing his ascent in fourteen and a half hours (he reached base camp thirty hours after departing), the other four slept above the junction with the normal route and reached the summit next day."
+    "quote": "While Kozjek continued to the top the same day, completing his ascent in fourteen and a half hours (he reached base camp thirty hours after departing), the other four slept above the junction with the normal route and reached the summit next day.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-southwest-face-to-west-ridge-partial-new-route/",
+     "quote": "On October 2 the accomplished Slovenian mountaineer Pavle Kozjek soloed a partial new route to the summit of 8,188m Cho Oyu.",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1152,6 +2463,85 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY063432006)",
      "quote": "Pavle Kozjek, Emil Tratnik and Marjan Kovac started a new route at left side."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-southwest-face-to-west-ridge-partial-new-route/",
+     "quote": "Starting from an advanced base at 6,200m on the Gyabrag Lho Glacier, Kozjek soloed a new line on the southwest face, left of the existing Japanese and Swiss-Polish routes. Most of the 1,100m face gave snow and ice climbing at 50-60° but at ca 7,200m, near the exit, his way was barred by a steep ice fall, which the Slovenian avoided by climbing rock to the right (UIAA V-).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-southwest-face-to-west-ridge-partial-new-route/",
+     "quote": "At ca 7,300m he joined the 1986 Polish Route, up which he continued for the remaining 900m to the top, completing his ascent in a single push of 14.5 hours.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+     "quote": "The closer I got the more sheer it became: vertical ice at 7,200 meters. It wasn’t very long, some 10 meters",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+     "quote": "Four of Kozek’s teammates followed him up the same route on October 2 and reached the summit the next day, after camping on the normal route (northwest ridge).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+     "quote": "the expedition leader Uroš Samec",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-southwest-face-to-west-ridge-partial-new-route/",
+     "quote": "Kozjek’s ascent marks the first time that a new route on an 8,000m peak has been soloed in a single push and in a day.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Line and difficulties (AAJ 2007)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-southwest-face-to-west-ridge-partial-new-route/",
+     "quote": "Starting from an advanced base at 6,200m on the Gyabrag Lho Glacier, Kozjek soloed a new line on the southwest face, left of the existing Japanese and Swiss-Polish routes. Most of the 1,100m face gave snow and ice climbing at 50-60° but at ca 7,200m, near the exit, his way was barred by a steep ice fall, which the Slovenian avoided by climbing rock to the right (UIAA V-).",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Junction (AAJ 2007)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-southwest-face-to-west-ridge-partial-new-route/",
+     "quote": "At ca 7,300m he joined the 1986 Polish Route, up which he continued for the remaining 900m to the top, completing his ascent in a single push of 14.5 hours.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Ice step (first-ascent account, AAJ 2007)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+     "quote": "The closer I got the more sheer it became: vertical ice at 7,200 meters. It wasn’t very long, some 10 meters",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeAlsoGiven": {
+    "grade": "V 50°-60°, 1,100 m plus 900 m of the 1986 Polish Route (AAJ 2007 summary)",
+    "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+    "quote": "Slovenian Route, V 50°-60°, 1,100 meters plus 900 meters of the 1986 Polish Route",
+    "addedFrom": "aaj-pass"
+   },
+   "aajNotes": [
+    {
+     "text": "The four team-mates followed the same line on 2 October, camped on the normal route and summited the next day; all four climbed the ice step direct.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+     "quote": "Four of Kozek’s teammates followed him up the same route on October 2 and reached the summit the next day, after camping on the normal route (northwest ridge).",
+     "addedFrom": "aaj-pass",
+     "kind": "repeat"
+    },
+    {
+     "text": "The first-ascent account names the expedition leader. Second source for the leader field.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-contradictions-escaping-harsh-realities-on-a-single-push-new-route-in-the-himalayas/",
+     "quote": "the expedition leader Uroš Samec",
+     "addedFrom": "aaj-pass",
+     "kind": "second-source"
+    },
+    {
+     "text": "A first as stated by the AAJ note.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-southwest-face-to-west-ridge-partial-new-route/",
+     "quote": "Kozjek’s ascent marks the first time that a new route on an 8,000m peak has been soloed in a single push and in a day.",
+     "addedFrom": "aaj-pass",
+     "kind": "first-as-claimed"
     }
    ]
   },
@@ -1166,8 +2556,8 @@
    "side": "south / south-east face, Nepal, from the Lungsampa Glacier; west of the 1978 Austrian line",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "From the base of the face at 5600 m: difficult rock 'averaging 50 degrees' to 5800 m 'where the grade became 90 degrees and sometimes overhanging', an ice slope of 45-50 (sometimes 70) degrees, a rock band from 7300 m to 7500 m, then a snow couloir with frequent avalanches. Four bivouacs (6000, 6660, 7100, 7600 m); descent by the same line. ExplorersWeb says it joins the 1985 Polish route at about 8000 m.",
-   "grade": null,
+   "description": "From the base of the face at 5600 m: difficult rock 'averaging 50 degrees' to 5800 m 'where the grade became 90 degrees and sometimes overhanging', an ice slope of 45-50 (sometimes 70) degrees, a rock band from 7300 m to 7500 m, then a snow couloir with frequent avalanches. Four bivouacs (6000, 6660, 7100, 7600 m); descent by the same line. ExplorersWeb says it joins the 1985 Polish route at about 8000 m. American Alpine Journal: the first-ascent account ('Reincarnation', AAJ 2010) starts at 5600 m: six belayed pitches on slabs, up to 6b with a fair amount of 6a, to 6100 m below an overhanging bastion; a rock overhang of about 80 m, mostly on aid; icy slabs and chutes to a bivouac at 6600 m under a serac at the start of a crescent icefield; icy ridges to 6900 m and a bivouac at 7100 m in a bergschrund; small rock ridges to 7300 m, a leftward traverse under a zone of seracs and icy overhangs to a bivouac at 7600 m. From there the pair gave up a fully independent finish, traversed diagonally up right and reached the south-east ridge at about 7950 m by two simple rock walls, joining the 1985 Polish route to the summit plateau (8:10 pm, 11 May). Descent by the line of ascent in three days, by rappel. The planned descent by the 1978 Austrian route was abandoned.",
+   "grade": "6b A2/3 M6, with steep snow and ice; 2,600 m (AAJ 2010 summary)",
    "firstAscent": {
     "date": "2009-05-11",
     "season": "spring",
@@ -1185,7 +2575,12 @@
     "leader": "Denis Urubko",
     "style": "alpine style; no oxygen; no hired staff; roped together throughout",
     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY091022009)",
-    "quote": "They set out for the summit at 4:30 am of the 11th, went up through deep snow in a small couloir where snow avalanching was frequent, onto the slope covered in deep snow to the summit, where they arrived at 8:00 pm. Urubko had now summited all the 8000m mountains."
+    "quote": "They set out for the summit at 4:30 am of the 11th, went up through deep snow in a small couloir where snow avalanching was frequent, onto the slope covered in deep snow to the summit, where they arrived at 8:00 pm. Urubko had now summited all the 8000m mountains.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "Ascent: Alpine-style new route on the southeast face of Cho Oyu (8,188m), Boris Dedeshko and Denis Urubko, May 7–14, 2009 (five days up from advanced base camp and three days down, via the ascent route).",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1209,6 +2604,105 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY091022009)",
      "quote": "they climbed difficult rocks on a slope averaging 50 degrees of steepness to 5800m, where the grade became 90 degrees and sometimes overhanging."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "We belayed six pitches, up to 6b, with a fair amount of 6a on the slabs. At day’s end we were at 6,100 meters, still below the overhanging bastion.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "The rock overhang extended for about 80 meters, and we climbed most of it with aid.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "Along these we ascended to 7,300 meters, where we traversed to the left under a zone of seracs.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "Thus we decided to climb up onto the southeast rib, where we would join the Polish route (Berbebka-Heinrich-Kukuczka-Pawlikowski, February 1985) and follow it to the top. We would have to descend by the route of our ascent.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "In midmorning, via two simple rock walls, we reached the southeast ridge at about 7,950 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "And at 8:10 p.m. we reached the summit plateau of Cho Oyu.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-mahalangur-himal-khumbu-section-cho-oyu-8188m-southeast-face/",
+     "quote": "The Kazakhs climbed the face to the left of the 1985 Polish Southeast Pillar, joining it at ca 8,000m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-mahalangur-himal-khumbu-section-cho-oyu-8188m-southeast-face/",
+     "quote": "There was a difficult rock barrier low (6b A2/3) and a section of M6 high. The remainder was steep snow and ice.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Lower slabs (AAJ 2010)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "We belayed six pitches, up to 6b, with a fair amount of 6a on the slabs. At day’s end we were at 6,100 meters, still below the overhanging bastion.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Overhang (AAJ 2010)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "The rock overhang extended for about 80 meters, and we climbed most of it with aid.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Middle face (AAJ 2010)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "Along these we ascended to 7,300 meters, where we traversed to the left under a zone of seracs.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Junction with the 1985 route (AAJ 2010)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "Thus we decided to climb up onto the southeast rib, where we would join the Polish route (Berbebka-Heinrich-Kukuczka-Pawlikowski, February 1985) and follow it to the top. We would have to descend by the route of our ascent.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Height of junction (AAJ 2010)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "In midmorning, via two simple rock walls, we reached the southeast ridge at about 7,950 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Summit (AAJ 2010)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+     "quote": "And at 8:10 p.m. we reached the summit plateau of Cho Oyu.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/reincarnation/",
+    "quote": "The 2,600m route went at 6b A2/3 M6, with steep snow and ice.",
+    "addedFrom": "aaj-pass"
+   },
+   "aajNotes": [
+    {
+     "text": "AAJ 2010 Climbs and Expeditions summary: face left of the 1985 pillar, joined at about 8000 m; rock barrier low at 6b A2/3 and a section of M6 high.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-mahalangur-himal-khumbu-section-cho-oyu-8188m-southeast-face/",
+     "quote": "The Kazakhs climbed the face to the left of the 1985 Polish Southeast Pillar, joining it at ca 8,000m.",
+     "addedFrom": "aaj-pass",
+     "kind": "line"
+    },
+    {
+     "text": "Same summary, difficulties.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-mahalangur-himal-khumbu-section-cho-oyu-8188m-southeast-face/",
+     "quote": "There was a difficult rock barrier low (6b A2/3) and a section of M6 high. The remainder was steep snow and ice.",
+     "addedFrom": "aaj-pass",
+     "kind": "difficulty"
     }
    ]
   },
@@ -1223,7 +2717,7 @@
    "side": "south-south-west ridge and upper south face, Nepal, from the Thame side (base camp east of the Sumna glacier)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Himalayan Database: 'Up SW shoulder of Cho Oyu (between Cho Oyu and Nangpai Gosum) to large snowy plateau at 7000m. From there following the SW Ridge, through a tough, treacherous couloir at 7500m, a short traverse into the South Face, and through the headwall summit couloir onto the summit plateau.' The crux was the first couloir at about 7500 m ('treacherous, loose slabs; rockfall'). Climbed with four camps, at least 7000 m of fixed rope and bottled oxygen.",
+   "description": "Himalayan Database: 'Up SW shoulder of Cho Oyu (between Cho Oyu and Nangpai Gosum) to large snowy plateau at 7000m. From there following the SW Ridge, through a tough, treacherous couloir at 7500m, a short traverse into the South Face, and through the headwall summit couloir onto the summit plateau.' The crux was the first couloir at about 7500 m ('treacherous, loose slabs; rockfall'). Climbed with four camps, at least 7000 m of fixed rope and bottled oxygen. American Alpine Journal: the AAJ 2025 report (Griffin and Popier) says the 2024 team gained the plateau by 'the Nangpai Gosum I route', the face right of the south ridge of Nangpai Gosum I first used by Americans in 1987, rather than the south-southwest pillar of Lungsampa used by most earlier attempts. Camp 3 at about 7000 m on the plateau; across the kilometre-wide plateau to Camp 4 at 7200 m; first crux 'a steep couloir with loose slabs and rockfall, at 7,500m, where the route breaks out onto the south face'; second crux a final rocky headwall with a couloir of sometimes waist-deep snow; easier slopes to the summit. 'The five-kilometer-long ascent had a vertical gain of 2,500m. Above 7,400m, the difficulties were sustained on snow, ice, and mixed terrain.' Siege style, fixed rope to near the summit, oxygen reportedly from about 7100 m.",
    "grade": "AD ('Overall grading of climb: AD (Assez-Difficile)', Himalayan Database)",
    "firstAscent": {
     "date": "2024-06-07",
@@ -1262,7 +2756,12 @@
     "leader": "Alasdair McKenzie (Himalayan Database leader field); 'It was Gelje Sherpa who led the team to the summit' (ExplorersWeb)",
     "style": "fixed ropes and bottled oxygen ('modern siege style', ExplorersWeb); oxygen 'from just below C4 to the summit and down to C3' (Himalayan Database)",
     "sourceUrl": "https://explorersweb.com/gelje-sherpa-new-route-up-south-side-of-cho-oyu/",
-    "quote": "The Seven Summit Treks team summited Cho Oyu on June 7 at 8:35 pm in the dark. Summiters were Gelje Sherpa and Tenging Gyaljen Sherpa leading the rope-fixing team, followed by Alasdair McKenzie, Chhangba Sherpa, Lakpa Temba Sherpa, Lakpa Tenji Sherpa, and Ngima Ongda Sherpa."
+    "quote": "The Seven Summit Treks team summited Cho Oyu on June 7 at 8:35 pm in the dark. Summiters were Gelje Sherpa and Tenging Gyaljen Sherpa leading the rope-fixing team, followed by Alasdair McKenzie, Chhangba Sherpa, Lakpa Temba Sherpa, Lakpa Tenji Sherpa, and Ngima Ongda Sherpa.",
+    "alsoSupportedBy": {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "The successful party was Chhangba Sherpa, Gelje Sherpa, Lakpa Temba Sherpa, Lakpa Tenji Sherpa, Ngima Ongda Sherpa, Tenjing Gyaljen Sherpa",
+     "addedFrom": "aaj-pass"
+    }
    },
    "firstWinterAscent": null,
    "otherSeasonFirsts": [],
@@ -1295,6 +2794,198 @@
     {
      "url": "https://explorersweb.com/cho-oyu-russians-run-out-of-time/",
      "quote": "Andrey Vasiliev, Vitaly Shipilov, and Sergey Kondrashkin reached 7,350m on their latest foray up the SSW ridge on Oct. 25."
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "In late May 2024, another Sherpa team, from the Seven Summit Treks agency, placed a Camp 3 at around 7,000m on the plateau after climbing the Nangpai Gosum I route, then forced the route up the south-southwest ridge as far as 7,625m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "On the 7th, they left in the dark and negotiated the first crux, a steep couloir with loose slabs and rockfall, at 7,500m, where the route breaks out onto the south face. On the second crux, a final rocky headwall, they overcame sometimes waist-deep snow in a couloir, managing to complete the difficulties before exhausting all their rope.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "The five-kilometer-long ascent had a vertical gain of 2,500m. Above 7,400m, the difficulties were sustained on snow, ice, and mixed terrain.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "The ascent was carried out in siege style, with much of the route fixed to not far from the summit, and oxygen reportedly used from around 7,100m to the top and then on the descent to about 7,000m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "completing the last major logical line on the mountain: the south-southwest ridge",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "In 1981, a Japanese team tried to access the main ridge via the south-southwest pillar of Lungsampa (6,500m). After making the first ascent of this peak, they reached 7,120m on the plateau east of the main ridge.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "The same route was attempted in 1983 by Italian climbers, but they failed to get higher than 6,500m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-attempt-2/",
+     "quote": "Six Italians led by Toni Klingendrath failed to climb the south face of Cho Oyu. Two members reached 21,325 feet on October 6 and another two the same point on October 12.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-west-southwest-ridge-attempt/",
+     "quote": "Our goal was to climb a 2000-foot steep snow- and-rock arête to reach the Nangpai Gossum plateau, to follow the plateau to the upper sections of the west-southwest ridge at 23,000 feet and to climb the ridge to the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-west-southwest-ridge-attempt/",
+     "quote": "To get there, we climbed 2000 feet of ice, snow and rock up to 65°. We fixed 300 meters of rope in the upper sections.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-german-cho-oyu-attempt/",
+     "quote": "Eitel got to 7400 meters on October 23 before giving up.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempts/",
+     "quote": "They got to 6200 meters on the southwest ridge on April 28. Seven Koreans led by Chi Yoon-Soo reached 6600 meters on the same ridge on May 9 but could not complete the climb.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-southwest-ridge-attempt-1990/",
+     "quote": "Despite the shortage of time, they surmounted subsummits of 6500, 7200 and 7400 meters and established four camps.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "A strong team of Sherpas took up the challenge and, using the 1987 American line up the face right of Nangpai Gosum I, reached around 7,600m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "In the autumn, more Sherpas returned and, using the same approach, got as far as 7,300m. Autumn 2023 saw a five-member Russian team use the Lungsampa approach and reach 7,350m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "Above, easier slopes led to the summit, which they reached at 9:10 p.m.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Approach to the plateau (AAJ 2025)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "In late May 2024, another Sherpa team, from the Seven Summit Treks agency, placed a Camp 3 at around 7,000m on the plateau after climbing the Nangpai Gosum I route, then forced the route up the south-southwest ridge as far as 7,625m.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Cruxes (AAJ 2025)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "On the 7th, they left in the dark and negotiated the first crux, a steep couloir with loose slabs and rockfall, at 7,500m, where the route breaks out onto the south face. On the second crux, a final rocky headwall, they overcame sometimes waist-deep snow in a couloir, managing to complete the difficulties before exhausting all their rope.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Scale (AAJ 2025)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "The five-kilometer-long ascent had a vertical gain of 2,500m. Above 7,400m, the difficulties were sustained on snow, ice, and mixed terrain.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "Style (AAJ 2025)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "The ascent was carried out in siege style, with much of the route fixed to not far from the summit, and oxygen reportedly used from around 7,100m to the top and then on the descent to about 7,000m.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "aajNotes": [
+    {
+     "text": "AAJ 2025 calls the ridge the last major logical line on the mountain.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "completing the last major logical line on the mountain: the south-southwest ridge",
+     "addedFrom": "aaj-pass",
+     "kind": "first-as-claimed"
+    },
+    {
+     "text": "1981 Japanese attempt (AAJ 2025): via the south-southwest pillar of Lungsampa (6500 m), first ascent of that peak, then 7120 m on the plateau. This is the Himalayan Database 'S Ridge' attempt of 1981.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "In 1981, a Japanese team tried to access the main ridge via the south-southwest pillar of Lungsampa (6,500m). After making the first ascent of this peak, they reached 7,120m on the plateau east of the main ridge.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "1983 Italian attempt (AAJ 2025): same approach, not above 6500 m. The AAJ 1984 note calls it a south face attempt by six Italians, high point 21,325 ft on 6 and 12 October.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "The same route was attempted in 1983 by Italian climbers, but they failed to get higher than 6,500m.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "1983 Italian attempt as reported at the time (AAJ 1984).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-attempt-2/",
+     "quote": "Six Italians led by Toni Klingendrath failed to climb the south face of Cho Oyu. Two members reached 21,325 feet on October 6 and another two the same point on October 12.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Autumn 1987 American attempt (AAJ 1988, leader's report): base camp at 16,900 ft east of the Sumna Glacier; first a 2000 ft snow-and-rock arête toward the Nangpai Gossum plateau, abandoned at an exposed knife-edge; then the 'Sumna Spur', a 4500 ft rib just west of the arête, with 2000 ft of ice, snow and rock up to 65° to a camp at 20,400 ft; high point 22,000 ft on 17 October.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-west-southwest-ridge-attempt/",
+     "quote": "Our goal was to climb a 2000-foot steep snow- and-rock arête to reach the Nangpai Gossum plateau, to follow the plateau to the upper sections of the west-southwest ridge at 23,000 feet and to climb the ridge to the summit.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Same attempt, second line.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-west-southwest-ridge-attempt/",
+     "quote": "To get there, we climbed 2000 feet of ice, snow and rock up to 65°. We fixed 300 meters of rope in the upper sections.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Autumn 1987 solo attempt (AAJ 1988 and 2025): Hans Eitel climbed Lungsampa and reached 7400 m on the ridge on 23 October.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-german-cho-oyu-attempt/",
+     "quote": "Eitel got to 7400 meters on October 23 before giving up.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Spring 1989 attempts (AAJ 1990): a Swiss party to 6200 m on 28 April and a Korean party to 6600 m on 9 May, both on what the note calls the south-west ridge. This is the Himalayan Database 'S Buttress-SW Ridge' / 'S Ridge' pair of 1989.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempts/",
+     "quote": "They got to 6200 meters on the southwest ridge on April 28. Seven Koreans led by Chi Yoon-Soo reached 6600 meters on the same ridge on May 9 but could not complete the climb.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Autumn 1990 Soviet-Bulgarian attempt, as reported by Nyka (AAJ 1992): base camp at 5050 m on 23 October; subsummits of 6500, 7200 and 7400 m; Camp IV at 7450 m; two climbers to a bivouac at 7800 m on 14 November. The AAJ gives three different high points for this attempt (see disputes).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-southwest-ridge-attempt-1990/",
+     "quote": "Despite the shortage of time, they surmounted subsummits of 6500, 7200 and 7400 meters and established four camps.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Winter 2021-22 (AAJ 2025): a Sherpa team used the 1987 American line up the face right of Nangpai Gosum I and reached about 7600 m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "A strong team of Sherpas took up the challenge and, using the 1987 American line up the face right of Nangpai Gosum I, reached around 7,600m.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Autumn 2022 and autumn 2023 (AAJ 2025): 7300 m by the same approach; 7350 m by a five-member Russian team using the Lungsampa approach.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "In the autumn, more Sherpas returned and, using the same approach, got as far as 7,300m. Autumn 2023 saw a five-member Russian team use the Lungsampa approach and reach 7,350m.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Times (AAJ 2025): summit 9:10 pm on 7 June; Camp 4 regained at 6 am on 8 June and base camp by 10 pm.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "Above, easier slopes led to the summit, which they reached at 9:10 p.m.",
+     "addedFrom": "aaj-pass",
+     "kind": "second-source"
     }
    ]
   },
@@ -1340,7 +3031,7 @@
    "side": "east (border) ridge reached over Ngojumba Kang from the Gokyo / Lungsampa side, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Several 1980s parties tried to reach Cho Oyu along the east ridge from Ngojumba Kang. The 1984 Bristol party reached 7700 m and was stopped where a 'terrific gully system stretching down into Tibet ... was completely impossible to pass in any way'. The east ridge itself was climbed in 1991 from the south-east ridge (separate entry).",
+   "description": "Several 1980s parties tried to reach Cho Oyu along the east ridge from Ngojumba Kang. The 1984 Bristol party reached 7700 m and was stopped where a 'terrific gully system stretching down into Tibet ... was completely impossible to pass in any way'. The east ridge itself was climbed in 1991 from the south-east ridge (separate entry). American Alpine Journal: the plan of these parties was to climb the south face of Ngojumba Kang to the col just west of its summit (7746 m in the 1985 report) and follow the three-mile east ridge to Cho Oyu. In 1984 the British-led party climbed the right side of the south face, with four camps to 23,000 ft, and reached the east ridge at 25,425 ft on 16 May. In 1985 two Americans climbed 400 m of 50° ice and then 60° ice to the col, traversed two miles of the ridge and were stopped where two large gendarmes block it: dropping to the Tibetan side they found 'a 150-meter section which had no ledges that could be traversed', 'a sheer wall of rotten rock that dropped 3000 meters to Tibet'.",
    "grade": null,
    "firstAscent": null,
    "firstWinterAscent": null,
@@ -1365,6 +3056,114 @@
     {
      "url": "https://www.himalayandatabase.com/scripts/peakexp.php (POST Peak_ID=CHOY, Pk_Year1=1950, Pk_Year2=2010, Season=0, Host=0)",
      "quote": "1985 Spr | Nepal | Poland, USA | Waclaw Otreba | E Ridge via S Face of Ngojumba Kang (to 7800m) / W Ridge-W Face from S | Success | 2 | | CHOY-851-01"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-ngojumba-kang-and-cho-oyu/",
+     "quote": "They hoped to climb the south face of Ngojumba Kang to the col just west of the summit of that peak and then follow the three-mile-long east ridge to the top of Cho Oyu.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-2/",
+     "quote": "They established four camps on the face, the highest at 23,000 feet. There were three bivouacs on the summit attempt. Englishman Matthew Priestman and American Jeffrey Jackson, the team’s strongest climbers, got onto the east ridge at 25,425 feet on May 16.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-ngojumba-kang-and-cho-oyu/",
+     "quote": "After a rest day, these two climbed 400 meters of 50° ice to camp at 7320 meters. A storm pinned them there for a day, but on the next they climbed in twelve hours 60° ice to the col at 7746 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-ngojumba-kang-and-cho-oyu/",
+     "quote": "Unfortunately we were stopped by a 150-meter section which had no ledges that could be traversed. The barrier was a sheer wall of rotten rock that dropped 3000 meters to Tibet below. We were halted by only 150 meters from the easy ground leading to the summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-ngojumba-kang-attempt/",
+     "quote": "An 11-man Japanese-Nepalese expedition led by Kazumi Shigeto had hoped to climb Ngojumba Kang by its south or southeast face and then traverse to Cho Oyu by the east ridge of that mountain.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-2/",
+     "quote": "they encountered an impassable gully system, stretching down into Tibet",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-7/",
+     "quote": "Americans Mark Richey and Rick Wilcox got to about 7950 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-7/",
+     "quote": "their attempt was stopped at 6400 meters in a very dangerous chaos of séracs and crevasses",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-9/",
+     "quote": "We pitched three camps on the south face of Ngozumba Kang, hoping to climb Cho Oyu by the east ridge.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "descriptionAdditions": [
+    {
+     "text": "Plan (AAJ 1986)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-ngojumba-kang-and-cho-oyu/",
+     "quote": "They hoped to climb the south face of Ngojumba Kang to the col just west of the summit of that peak and then follow the three-mile-long east ridge to the top of Cho Oyu.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "1984 (AAJ 1985)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-2/",
+     "quote": "They established four camps on the face, the highest at 23,000 feet. There were three bivouacs on the summit attempt. Englishman Matthew Priestman and American Jeffrey Jackson, the team’s strongest climbers, got onto the east ridge at 25,425 feet on May 16.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "1985 climb to the col (AAJ 1986)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-ngojumba-kang-and-cho-oyu/",
+     "quote": "After a rest day, these two climbed 400 meters of 50° ice to camp at 7320 meters. A storm pinned them there for a day, but on the next they climbed in twelve hours 60° ice to the col at 7746 meters.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "text": "1985 stopping point (AAJ 1986)",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-ngojumba-kang-and-cho-oyu/",
+     "quote": "Unfortunately we were stopped by a 150-meter section which had no ledges that could be traversed. The barrier was a sheer wall of rotten rock that dropped 3000 meters to Tibet below. We were halted by only 150 meters from the easy ground leading to the summit.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "aajNotes": [
+    {
+     "text": "Autumn 1983 (AAJ 1984): an 11-man Japanese-Nepalese expedition planned Ngojumba Kang by its south or south-east face and a traverse to Cho Oyu; two members reached 7730 m on Ngojumba Kang on 17 October and the climb was abandoned.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-ngojumba-kang-attempt/",
+     "quote": "An 11-man Japanese-Nepalese expedition led by Kazumi Shigeto had hoped to climb Ngojumba Kang by its south or southeast face and then traverse to Cho Oyu by the east ridge of that mountain.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Spring 1984 (AAJ 1985): leader Steven Berry; stopped on 17 May, halfway or more along the ridge, by an impassable gully system.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-attempt-2/",
+     "quote": "they encountered an impassable gully system, stretching down into Tibet",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Spring 1985 (AAJ 1986): leader Waclaw Otreba; high-point pair Mark Richey and Rick Wilcox, 22 May; they then climbed Ngojumba Kang. A 1987 editor's note puts their high point at about 7950 m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-7/",
+     "quote": "Americans Mark Richey and Rick Wilcox got to about 7950 meters.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Spring 1986 (AAJ 1987): the party led by Stefan Wörner had a permit for this line and was stopped at 6400 m in seracs and crevasses before turning to the south-west pillar.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-7/",
+     "quote": "their attempt was stopped at 6400 meters in a very dangerous chaos of séracs and crevasses",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
+    },
+    {
+     "text": "Autumn 1986 (AAJ 1987): a Japanese party placed three camps on the south face of Ngozumba Kang, to 7500 m on 29 September, and gave up because of deep snow before moving to the normal route.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-9/",
+     "quote": "We pitched three camps on the south face of Ngozumba Kang, hoping to climb Cho Oyu by the east ridge.",
+     "addedFrom": "aaj-pass",
+     "kind": "attempt"
     }
    ]
   },
@@ -1398,6 +3197,56 @@
      "quote": "High winds forced Marek Holecek and Radoslav Groh of Czechia down from their attempted new route on Cho Oyu."
     }
    ]
+  },
+  {
+   "id": "point-7570-northwest-face-nil-2011",
+   "name": "Point 7,570 m, North-west Face (NIL, 2011): new line to Camp 2 of the normal route, not continued to the summit",
+   "alsoKnownAs": [
+    "NIL (AAJ 2012)",
+    "NIL to Point 7,570m and traverse east to Camp 2 on Normal Route (AAJ 2012 caption)"
+   ],
+   "side": "north-west side, Tibet; north-west face of Point 7,570 m above the Palung La / Gyabrag Chang Glacier",
+   "isNormalRoute": false,
+   "matchesProjectRouteId": null,
+   "description": "A solo night climb in 2011 from Camp 1 (6400 m) of the normal route: over the serac and onto the plateau above, a traverse under a large serac barrier to the face, then the mixed north-west face of Point 7,570 m toward its right side to the top of the point, and a traverse east to Camp 2 on the normal route, reached between 6 and 6:30 am after leaving at 8 pm. The summit of Cho Oyu was not reached afterwards, so the line 'does not finish on Cho Oyu's summit'. Point 7,570 m itself was first climbed in 1954 from the normal route.",
+   "grade": "55° snow and UIAA III rock (AAJ 2012; printed there as 'ULAA III')",
+   "gradeSource": {
+    "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-point-7570m-northwest-face-nil/",
+    "quote": "During the ascent I’d encountered 55° snow and ULAA III rock",
+    "addedFrom": "aaj-pass"
+   },
+   "firstAscent": null,
+   "firstWinterAscent": null,
+   "otherSeasonFirsts": [],
+   "repeats": null,
+   "status": "attempted-only (new line climbed to Point 7,570 m and Camp 2 of the normal route in 2011; summit not reached)",
+   "notable": [
+    "The AAJ page prints the report without a byline in the text read; no climber name is entered here.",
+    "AAJ 2012 caption: Point 7,570 m was first climbed from the normal route in 1954 by Jean Juge of Raymond Lambert's expedition."
+   ],
+   "sources": [
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-point-7570m-northwest-face-nil/",
+     "quote": "I climbed the mixed face toward the right side and reached Pt. 7,570m, from where I traversed east to Camp 2 on the Cho Oyu’s Normal Route.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-point-7570m-northwest-face-nil/",
+     "quote": "I left at 8 p.m., climbed over the serac and onto the plateau above, and traversed under a large serac barrier to reach the face.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-point-7570m-northwest-face-nil/",
+     "quote": "But we were unable to reach the top of Cho Oyu, so my new route on Pt. 7,570m does not finish on Cho Oyu’s summit.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "url": "https://americanalpineclub.org/publications/aaj/cho-oyu-point-7570m-northwest-face-nil/",
+     "quote": "(2) NIL to Point 7,570m and traverse east to Camp 2 on Normal Route. Point 7,570m was first climbed, from Cho Oyu’s Normal Route, in 1954 by Jean Juge, of Raymond Lambert’s expedition.",
+     "addedFrom": "aaj-pass"
+    }
+   ],
+   "addedFrom": "aaj-pass"
   }
  ],
  "seasons": {
@@ -1806,6 +3655,100 @@
    "people": [],
    "sourceUrl": "https://www.himalayandatabase.com/scripts/peakxstat.php (POST Peak_ID=CHOY)",
    "quote": "Totals | 1362 | 866 | 63.6 | 7607 | 7243 | 2610 | 2936 | 1366 | 42 | 10"
+  },
+  {
+   "date": "1987-05",
+   "kind": "other",
+   "title": "Attempt on a new route on the north-west face",
+   "text": "A member of the 1987 international expedition from Tibet tried a new route on the north-west face, reached 6700 m and switched to the standard route (summit 12 May). This appears to be the Himalayan Database 'NNW Face from N' attempt of 1987.",
+   "people": [
+    "Bart Vos"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-from-tibet/",
+   "quote": "Vos tried unsuccessfully to climb a new route on the northwest face and reached 6700 meters before switching to the standard route.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1987-09-20",
+   "kind": "other",
+   "title": "Alpine-style attempt on the South-east Face to 7600 m",
+   "text": "A three-man Swiss party reached 7600 m on the south-east face on 20 September 1987 after four bivouacs, and 7100 m on 1 October; stopped by deep powder and avalanche danger. The note does not say which line on the face.",
+   "people": [
+    "Norbert Joos",
+    "Peter Alig",
+    "Louis Deuber"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-swiss-cho-oyu-attempt/",
+   "quote": "They reached 7600 meters on September 20 but were forced to retreat. They had had four bivouacs in their alpine-style attempt.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1987-09-21 (AAJ 1988 volume; the note prints no year)",
+   "kind": "record",
+   "title": "Paraglider flight from the summit",
+   "text": "A member of a Japanese expedition flew from the summit to base camp, about 2600 vertical metres, in ten minutes; the report calls it the record for the highest take-off.",
+   "people": [
+    "Kazuyuki Takahashi"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-ascent-and-paraglider-descent/",
+   "quote": "Takahashi descended in ten minutes from the summit some 2600 vertical meters to Base Camp by paraglider.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1987 to 1994",
+   "kind": "access",
+   "title": "Crossing from Nepal to the Tibet-side route: enforcement",
+   "text": "AAJ reports: in 1987 a Nepal-permit party was stopped at Camp I by Chinese officials; in spring 1993 Tibetan police demanded payment from parties that had crossed from Nepal; from June 1994 a five-man team was posted just north of the Nangpa La and asked US $2000 per climber, and two expeditions gave up their plans.",
+   "people": [],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-from-tibet-in-the-post-monsoon/",
+   "quote": "Since June, a team of five has been posted just north of the Nangpa La.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "1994-04-26",
+   "kind": "record",
+   "title": "Speed ascent in 19 hours (AAJ version)",
+   "text": "The AAJ 1995 season report gives a 19-hour ascent from base camp at 5650 m, left at 3 pm on 25 April, summit at 9:57 am on 26 April, alone above 6600 m, on the standard route without oxygen. Wikipedia gives 13 May and 18 h 45 min for the same climber (see disputes).",
+   "people": [
+    "Carlos Carsolio"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-from-the-north-in-the-pre-monsoon/",
+   "quote": "He made the fastest ascent ever of Cho Oyu in just 19 hours.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2000-09-24",
+   "kind": "other",
+   "title": "Ski descent from the summit",
+   "text": "An American climber skied from the summit after an ascent of the normal route without Sherpa support or bottled oxygen; the report calls her the first American and possibly the first woman to ski from the top of an 8000 m peak.",
+   "people": [
+    "Laura Bakos"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shishapangma-ascents/",
+   "quote": "On September 24, I topped out with Laura, who dragged her skis to the summit.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2002-09-30 (AAJ 2003; year inferred from the report's 'Twenty-four years after' the 1978 Everest descent)",
+   "kind": "other",
+   "title": "Ski descent from the summit to Camp I",
+   "text": "Summit reached in six hours from Camp III (24,800 ft) with oxygen; ski descent to Camp II in an hour and a half, then to Camp I with one rappel over the ice cliff above Camp I.",
+   "people": [
+    "Kristoffer Erickson"
+   ],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-himalaya-cho-oyu-ski-descent-and-discussion-of-8000-meter-ski-descents/",
+   "quote": "Leaving Camp III (24,800′) at 3 a.m. on the night of September 30, carrying skis and using oxygen, I made a six-hour push to the summit.",
+   "addedFrom": "aaj-pass"
+  },
+  {
+   "date": "2011",
+   "kind": "other",
+   "title": "New line on the north-west face of Point 7,570 m (NIL)",
+   "text": "A solo night climb from Camp 1 of the normal route up the north-west face of Point 7,570 m (55° snow, UIAA III rock) and across to Camp 2; the summit of Cho Oyu was not reached. Entered as a route (attempted-only).",
+   "people": [],
+   "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-point-7570m-northwest-face-nil/",
+   "quote": "I climbed the mixed face toward the right side and reached Pt. 7,570m, from where I traversed east to Camp 2 on the Cho Oyu’s Normal Route.",
+   "addedFrom": "aaj-pass"
   }
  ],
  "disputes": [
@@ -1826,6 +3769,12 @@
      "claim": "Wikipedia calls it controversial for lack of proof.",
      "sourceUrl": "https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw",
      "quote": "*1964 A controversial third ascent by a German expedition as there is no proof of reaching the summit."
+    },
+    {
+     "claim": "The AAJ 1965 note reports the ascent as made: summit attempt from Camp IV (23,600 ft) on 26 April, Stammberger alone to 'the true summit' from a point 150 ft below. It gives 26 April where the existing entry has 25 April.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-3/",
+     "quote": "On April 26 Huber, Stammberger, Dr. Alois Thurmayr and the Sherpa Phu Dorje left Camp IV at 23,600 feet on a summit attempt. Stammberger and Phu Dorje reached a spot 150 feet below the top, where the Sherpa remained while Stammberger climbed on alone to the true summit.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1846,6 +3795,12 @@
      "claim": "1995: again recorded only as a claim, though an observer thought it probable.",
      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY951091995)",
      "quote": "Mischa Saleki was seen from below summit plateau, then disappeared from sight reappeared 1-2 hours later, so probably summitted."
+    },
+    {
+     "claim": "The AAJ 1981 note (from Iwa To Yuki no. 74) reports the 1979 solo as made, summit 10 October 1979, high camp at 23,300 ft on the 1954 route.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-1976/",
+     "quote": "His high camp was at 23,300 feet on the Austrian 1954 route on the west ridge. He climbed to the top (26,750 feet) on October 10, 1979.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1881,6 +3836,24 @@
      "claim": "8000ers.com lists the ascent as the first ascent of the SE Face with no qualification.",
      "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=205",
      "quote": "2 27. 10. 1978 SE Face 2 2 KOBLMÜLLER Eduard x A"
+    },
+    {
+     "claim": "AAJ 1983 (winter 1982 attempt report) treats 1978 as the first ascent of the face and reports finding the 1978 fixed ropes.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-winter-attempt/",
+     "quote": "We found fixed ropes from the Koblmüller-Furtner first ascent of the face in 1978.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1983 (spring 1982 attempt report) says the face had first been climbed by the 1978 party.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-south-face-attempt/",
+     "quote": "Our expedition intended to climb the south face of Cho Oyu (8153 meters, 26,750 feet) which had first been climbed by Koblmüller’s party in 1978.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 2010 lists it without qualification as one of the routes on the south-east face.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-mahalangur-himal-khumbu-section-cho-oyu-8188m-southeast-face/",
+     "quote": "In 1978 Austrians Alois Furtner and Edi Koblmuller, with only a trekking permit, made an ascent of the right side of the face, fixing some rope.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1901,6 +3874,12 @@
      "claim": "A later note says the summit was not reached.",
      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY893011989)",
      "quote": "Mr. Yang of the Korean Alpine Federation reported to Jurgalski that Hong and Lee told him [Yang] that they did not summit."
+    },
+    {
+     "claim": "The AAJ 1990 note reports the ascent as made on 2 September by the west ridge and west face, reached from the south, and names three summiters.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-13/",
+     "quote": "A Korean expedition led by Park Sang-Yeol crossed to the west ridge and west face of Cho Oyu from the south. On September 2, Hong Kyung-Pyo, Lee Dong-Yeon and Wangel Sherpa reached the summit.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1921,6 +3900,30 @@
      "claim": "Individual ascents have been questioned or withdrawn on this ground (examples in Himalayan Database notes for 1986 and 1987).",
      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY871021987)",
      "quote": "Hans Pree told Eberhard Jurgalski by phone in March 2006 that he stopped at the summit plateau."
+    },
+    {
+     "claim": "Wielicki (AAJ 1994): parties often stop at the edge of the summit plateau and claim the ascent.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-and-shisha-pangma-new-routes/",
+     "quote": "On Cho Oyu, teams often content themselves with reaching the edge of the summit plateau.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "A 1986 summiter (AAJ 1987) distinguishes the true summit from a lower false summit nearer the second rock band.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-8/",
+     "quote": "The true summit should not be confused with the lower false summit, which is closer to the second rock band.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "A 1989 summiter (AAJ 1990): the top is far to the south-east side of the plateau, where Everest, Lhotse and Nuptse come into view.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-12/",
+     "quote": "At the same time, I realized that the top must be far to the southeast side of this immense plateau.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "The 1993 post-monsoon report (AAJ 1994) discounts a claimed ascent that stopped on a foresummit; the party's own note says it reached the plateau's south-east edge.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-from-the-north-in-the-post-monsoon/",
+     "quote": "but all four stopped on a foresummit just below the top on the eastern edge of the plateau",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1956,6 +3959,12 @@
      "claim": "Wikipedia's timeline puts six climbers on the summit on 2 November.",
      "sourceUrl": "https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw",
      "quote": "*1988 On November 2, a Slovenian expedition consisting of Iztok Tomazin, Roman Robas, Blaž Jereb, Rado Nadvešnik, Marko Prezelj and Jože Rozman reach the summit via the never before climbed north face."
+    },
+    {
+     "claim": "The expedition leader's AAJ 1989 note: Tomazin alone on 2 November; Grošelj and Rozman on 5 November; Prezelj and Nadvešnik on 8 November; Jereb and the leader on 9 November.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-north-face/",
+     "quote": "Marko Prezelj and Rado Nadvešnik on November 8 and Blaž Jereb and I on November 9 climbed to the top.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1976,6 +3985,18 @@
      "claim": "ExplorersWeb's 2022 history gives 10 February 1992.",
      "sourceUrl": "https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/",
      "quote": "The 14 includes one woman, Marianne Chapuisat of Switzerland, who summited on February 10, 1992."
+    },
+    {
+     "claim": "The AAJ 1993 season report dates the ascent 10 February 1993 and makes the first-woman-in-winter statement.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-in-winter-1993/",
+     "quote": "On the 10th, Spaniard Luis Arbues, Argentine Miguel Angel Sánchez and Swiss Marianne Chapuisat also completed the ascent.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "Same report, the claim.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-in-winter-1993/",
+     "quote": "Mlle Chapuisat was the first woman of any nationality to climb an 8000er in winter.",
+     "addedFrom": "aaj-pass"
     }
    ]
   },
@@ -1996,6 +4017,150 @@
      "claim": "ExplorersWeb's first report speaks of an eight-member team reaching the summit, while naming seven.",
      "sourceUrl": "https://explorersweb.com/breaking-cho-oyu-summited-from-nepal/",
      "quote": "led an eight-member team, including Alasdair McKenzie of France, to the summit of Cho Oyu"
+    },
+    {
+     "claim": "AAJ 2025: 'around 9 p.m.' in the opening line and 9:10 pm in the narrative; seven summiters named (six Sherpas and the Frenchman Alasdair Mckenzie).",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "Above, easier slopes led to the summit, which they reached at 9:10 p.m.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "what": "Date of the first winter ascent (11 or 12 February 1985; conflict inside the AAJ article)",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "12 February 1985 (existing entry).",
+     "sourceUrl": "https://explorersweb.com/cho-oyu-1993-the-first-female-winter-ascent-of-an-8000m-peak/",
+     "quote": "Cho Oyu was first summited in winter on February 12, 1985, by Polish mountaineers Maciej Berbeka and Maciej Pawlikowski, members of a Polish-Canadian team led by Andrzej Zawada. They climbed a new route via the Southeast Pillar from the Nepalese side, without supplemental oxygen."
+    },
+    {
+     "claim": "The narrative of the leader's AAJ 1986 article: Camp V placed on 11 February, summit on 12 February at 2:20 pm.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "It was February 12. Fantastic weather, although even in Base Camp one could hear the gale on the ridges of Cho Oyu.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "The AAJ 1985 note: 12 February.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-winter-ascent/",
+     "quote": "Maciej Berbeka and Maciej Pawlikowski climbed to the summit on February 12, 1985 followed two or three days later by Zygmunt A. Heinrich and Jerzy Kukuczka.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "The Summary of Statistics at the end of the same AAJ 1986 article: 11 February.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyus-three-kilometer-high-face/",
+     "quote": "summit reached on February 11, 1985 by Berbeka and Pawlikowski and on February 15 by Kukuczka and Heinrich",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "what": "Summit date of the 1990 South-west Face first ascent (20 or 21 September; conflict inside the AAJ article)",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "21 September 1990 (existing entry).",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY903021990)",
+     "quote": "Swiss-Polish Cho Oyu Expedition | Voytek Kurtyka | SW Face up; W Face-W Ridge down | 72nd | 1990-09-21"
+    },
+    {
+     "claim": "The narrative of the first-ascent AAJ 1991 article: start 19 September, bivouac at 8150 m, summit at 8:30 on 21 September.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "The next morning, September 21, it took us a half an hour to reach the top at 8:30.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "The Summary of Statistics at the end of the same article: 20 September.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/new-routes-cho-oyu-and-shisha-pangma/",
+     "quote": "New Routes: Cho Oyu, 8201 meters, 26,906 feet, via Southwest Face, September 20, 1990 (whole party).",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "what": "Carsolio 1994 speed ascent: date and time (source conflict)",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "13 May 1994, 18 hours 45 minutes (Wikipedia timeline; existing entry).",
+     "sourceUrl": "https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw",
+     "quote": "*1994 On May 13 [[Carlos Carsolio]] sets a world record speed ascent from base camp to summit, ascending in 18 hours and 45 minutes."
+    },
+    {
+     "claim": "AAJ 1995 season report: 19 hours; left base camp (5650 m) at 3 pm on 25 April, summit at 9:57 am on 26 April.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-from-the-north-in-the-pre-monsoon/",
+     "quote": "He went to the summit from Base Camp at 5650 meters, which he left at three P.M. on April 25 with Loretan.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "Same report, summit time.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-from-the-north-in-the-pre-monsoon/",
+     "quote": "He was on the summit at 9:57 A.M. on April 26.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "what": "High point of the 1990 Soviet-Bulgarian attempt on the South-Southwest Ridge (source conflict)",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "7850 m (Himalayan Database; existing route source). The existing route note also cites 8,050-8,100 m from expedition documents quoted by ExplorersWeb.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY903091990)",
+     "quote": "Ask Tours & Visotnik Cho Oyu 1990 Expedition | Alexander Glushkovski | SW Ridge | Abandoned at 7850m due to weather and lack of time"
+    },
+    {
+     "claim": "AAJ 1991 season report: 7850 m on 14 November.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-autumn-ascents-and-attempt/",
+     "quote": "Soviet Alexandr Glushkovsky, nine Soviets and a Bulgarian tried the southwest ridge but could get only to 7850 meters on November 14.",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 1992 note (Nyka): bivouac at 7800 m on 14 November, retreat next day.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-southwest-ridge-attempt-1990/",
+     "quote": "the other two continued on November 14, 1990 to 7800 meters, where they bivouacked with a tent but no sleeping bags at the foot of the summit cone",
+     "addedFrom": "aaj-pass"
+    },
+    {
+     "claim": "AAJ 2025 history: five camps and 7600 m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/cho-oyu-south-southwest-ridge/",
+     "quote": "the following year a Soviet expedition established five camps and reached 7,600m before retreating in abysmal weather",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "what": "1997 Kotov-Pierson line: how it finishes (source difference)",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "ExplorersWeb: by the north ridge from the west after 1000 m of new climbing (existing entry).",
+     "sourceUrl": "https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/",
+     "quote": "On May 21, 1997, Russian Georgi Kotov and William Pierson from the U.S. summited via a new route. They ascended by the north ridge from the west after 1,000m of new climbing on the north side of the peak."
+    },
+    {
+     "claim": "AAJ 1998: a rib left of the north ridge, then a traverse from the top of the rib to the top camp of the standard route at 7600 m.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-tibet-cho-oyu-new-route/",
+     "quote": "From the top of the rib they traversed across to the top camp of the standard route (7600m) and made it to the summit on the 21st.",
+     "addedFrom": "aaj-pass"
+    }
+   ]
+  },
+  {
+   "what": "Second ascent, 15 May 1958: name of the second summiter and spelling of the leader (source difference)",
+   "addedFrom": "aaj-pass",
+   "versions": [
+    {
+     "claim": "Sonam Gyatso; leader Keki F. Bunshah (existing entry). The quote covers the leader and date; no quote held in this file prints the name Sonam Gyatso.",
+     "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY581011958)",
+     "quote": "Indian Mountaineering Federation (IMF) Expedition | Keki F. Bunshah | W Ridge-W Face | 2nd | 1958-05-15 | 15:15"
+    },
+    {
+     "claim": "AAJ 1959: Sonam Gyalzen; leader Keki F. Bunshaw.",
+     "sourceUrl": "https://americanalpineclub.org/publications/aaj/himalaya-nepal-cho-oyu/",
+     "quote": "The Indian expedition led by Keki F. Bunshaw made the second ascent of Cho Oyu on May 15 when Sherpas Pasang Dawa Lama and Sonam Gyalzen reached the 26,867-foot summit.",
+     "addedFrom": "aaj-pass"
     }
    ]
   }
@@ -2013,6 +4178,20 @@
   "Names of the nine summiters of the 1 May 1985 Tibetan expedition are in Himalayan Database CHOY-851-02 but are not reproduced; no second source was read for that ascent.",
   "Attempted lines not entered as separate routes: Himalayan Database 'S Ridge' attempts (1981 to 7120 m, 1983, 1984, 1989), 'S Buttress-SW Ridge' (South Korea, spring 1989) and 'NNW Face from N' (1987); their expedition records were not all read, and 8000ers.com uses 'S Ridge' for the 1985 Polish winter route.",
   "Checker: every sourceUrl in this file was re-fetched on 2026-12-30 (Wikipedia, 11 ExplorersWeb articles, three 8000ers.com PDFs, 45 Himalayan Database expedition records plus the expedition list, statistics and deaths reports) and every quote was found again. publications.americanalpineclub.org answered 504 and americanalpineclub.org is refused by the network, so no 'first' could be checked against the AAJ.",
-  "Wikipedia has no route list for Cho Oyu; the route index used for the omission check is the 8000ers.com route table (13 numbered routes, 15 lines with variants 1 b and 5 b), all of which are entered, plus the 2024 route which postdates that table."
+  "Wikipedia has no route list for Cho Oyu; the route index used for the omission check is the 8000ers.com route table (13 numbered routes, 15 lines with variants 1 b and 5 b), all of which are entered, plus the 2024 route which postdates that table.",
+  "[aaj-pass] American Alpine Journal now read: 109 article pages and 39 search-result pages fetched from americanalpineclub.org (list in the .md). Answers to earlier notFound items follow; items not answered are listed after them.",
+  "[aaj-pass] Answered - technical grades: the AAJ gives 6b A2/3 M6 for the 2009 Kazakh route, UIAA IV for the 1990 South-west Face and the 1993 Wielicki-Bianchi route, UIAA III for the rock face on the 1986 Polish pillar, 'V 50°-60°' for the 2006 Slovenian line, and angles only for Yamanoi 1994 (60°), the 1996 North Ridge (45-75°) and Kotov-Pierson 1997 (up to 40°). No grade is printed for the normal route, the Messner variant, the 1978 and 1985 south-east face routes, the 1988 North Face or the 1991 East Ridge.",
+  "[aaj-pass] Answered - 'S Ridge' attempts (1981, 1983, 1984, 1989) and 'S Buttress-SW Ridge' (1989): AAJ 2025 and contemporary notes place 1981 (Japanese, 7120 m), 1983 (Italian, 6500 m), 1987 and the two 1989 parties (6200 m and 6600 m) on the south-southwest ridge by way of Lungsampa; the 1984 'south ridge' attempt (Slovene, 7700 m) was on the line of the 1985 Polish pillar. Entered as aajNotes on those two routes.",
+  "[aaj-pass] Answered - 'NNW Face from N' (1987): AAJ 1988 records one member's attempt on a new route on the north-west face to 6700 m. Entered in notable.",
+  "[aaj-pass] Answered - Carsolio 1994: AAJ 1995 confirms a record speed ascent but with a different date and time (26 April, 19 hours). Entered as a dispute.",
+  "[aaj-pass] Answered - names of the nine summiters of 1 May 1985: printed in AAJ 1986 and entered in the normal route's aajNotes as a second source.",
+  "[aaj-pass] Partly answered - first ski descent: summit ski descents of 2000 and 2002 and the 1987 summit paraglider flight are recorded; no page calls any of them the first ski descent of Cho Oyu. firstSkiOrSnowboardDescent stays null.",
+  "[aaj-pass] Partly answered - non-normal-route activity after 2010: the AAJ records only the 2011 line on Point 7,570 m (not to the summit), the 2021-2023 attempts on the south-southwest ridge and its 2024 first ascent. No AAJ report was found for the 2024 autumn Russian attempt on the East Ridge or the November 2025 attempt on the South-east Face.",
+  "[aaj-pass] Still missing - a first-ascent report for the 1978 South-east Face: none found in the AAJ search (terms: Koblmuller, Furtner, 'cho oyu 1978', 'southeast face 1978'); the line is described only through the 1982 attempts.",
+  "[aaj-pass] Still missing - the 2001 Stangl north-east face attempt: no AAJ page found (search 'cho oyu stangl' returned nothing; 'cho oyu northeast face' returned no relevant page).",
+  "[aaj-pass] Still missing - 'W Corner' (Himalayan Database label 1994-1996): no AAJ page uses the term.",
+  "[aaj-pass] Still missing - Rozov 2017 BASE jump, first snowboard descent, first ascent without oxygen by route, and deaths from 2010 onward: not covered by any AAJ page read.",
+  "[aaj-pass] Not read: the AAJ search for 'cho oyu' lists 295 results; the first eight result pages and 30 narrower searches were scanned by title, and the pages opened were those whose titles name Cho Oyu, Ngojumba Kang or a route on them. Year-round 'Nepal/Tibet season summary' articles that mention Cho Oyu in passing were not opened.",
+  "[aaj-pass] Dates of AAJ notes: where a note prints no year, the year of the climb is taken as the year before the AAJ volume (the page's publication date); this is stated in the entry where it applies."
  ]
 }
