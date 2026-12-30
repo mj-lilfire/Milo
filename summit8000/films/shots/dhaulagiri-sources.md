@@ -8,4 +8,4 @@ Film `dhaulagiri`, route `dhaulagiri-ne-ridge`. For films only, not for navigati
 - **Dashed, to summit** (certainty: weak): The original Swiss route followed the ridge; the first ascent was in 1960. Recent teams cross a large icefield on the north face below it instead. That crossing cannot be placed on our ground, so the ridge is drawn. Sources: ExplorersWeb, https://explorersweb.com/dhaulagiri-climbing-guide/; Wikipedia, https://en.wikipedia.org/wiki/Dhaulagiri.
 - **Left out:** The listed positions of Camps 1 to 3 have no source and are not used.
 
-Sun: calculated for 2025-10-08 06:15 local time, moving on to 06:50 during the shot. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-10-24 06:50 local time, moving on to 07:20 during the shot. Snow, rock detail and cloud are illustrative.

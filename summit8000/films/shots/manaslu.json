@@ -14,25 +14,25 @@
  "least_sky": 0.05,
  "test_still_seconds": 26,
  "cloud": "A thick sea of cloud in the valleys to about 4,000 m, lit from the side; blue haze between the far ranges, deeper with distance. No summit plume: a westerly wind would blow it straight at the camera and across the upper route. Nothing on the northeast face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "Just after sunrise, the sun climbing from 5 to 12 degrees during the shot. It starts behind the camera, warm and full on the east face, and ends off to the left, so ridges throw long shadows across the glacier and the northeast face goes from gold to white.",
- "sun_stands_for": "2025-09-25T06:25 local time, moving on to 06:55 by the end",
+ "light": "A low, warm morning sun, 10 to 14 degrees high. It stands to the left of the camera at the title and moves right round to the side, so every ridge throws a long blue shadow across the glacier and the northeast face.",
+ "sun_stands_for": "2025-10-12T06:55 local time, moving on to 07:15 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 93.95,
-   "height": 5.4
+   "azimuth": 104.07,
+   "height": 9.79
   },
   {
    "t": 36,
-   "azimuth": 97.65,
-   "height": 11.95
+   "azimuth": 106.72,
+   "height": 14.02
   }
  ],
  "cloud_layers": [
   {
    "name": "behind",
-   "from": 182,
-   "to": 318,
+   "from": 154,
+   "to": 290,
    "inner": 7,
    "outer": 30,
    "base": 5200,
@@ -42,8 +42,8 @@
   },
   {
    "name": "front",
-   "from": 12,
-   "to": 128,
+   "from": -16,
+   "to": 100,
    "inner": 5.5,
    "outer": 13.0,
    "base": 3000,
@@ -53,8 +53,8 @@
   }
  ],
  "arc": {
-  "from": 98,
-  "to": 42
+  "from": 70,
+  "to": 14
  },
  "test_stills_seconds": [
   4,
@@ -65,7 +65,7 @@
   {
    "t": 0,
    "km": 18.4,
-   "alt": 7100,
+   "alt": 7900,
    "hfov": {
     "16x9": 25,
     "9x16": 14.5
@@ -84,7 +84,7 @@
   {
    "t": 8.5,
    "km": 18.2,
-   "alt": 7400,
+   "alt": 8000,
    "hfov": {
     "16x9": 25,
     "9x16": 14.5
@@ -102,11 +102,11 @@
   },
   {
    "t": 21,
-   "km": 17.6,
-   "alt": 8700,
+   "km": 19.1,
+   "alt": 9100,
    "hfov": {
     "16x9": 35,
-    "9x16": 21
+    "9x16": 18
    },
    "summit_at": {
     "16x9": [
@@ -121,11 +121,11 @@
   },
   {
    "t": 36,
-   "km": 17.0,
-   "alt": 9000,
+   "km": 20.0,
+   "alt": 9400,
    "hfov": {
     "16x9": 33,
-    "9x16": 20
+    "9x16": 18
    },
    "summit_at": {
     "16x9": [

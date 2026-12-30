@@ -15,20 +15,20 @@
  "least_sky": 0.05,
  "test_still_seconds": 26,
  "cloud": "A smooth veil of high cloud above the summit plateau catching pink light, and calm mist in the valleys toward the Nangpa La. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "The last hour of sun on the great white northwest side, turning from cream to rose, with soft blue in every hollow.",
- "sun_stands_for": "2025-10-02T18:20 local time, moving on to 18:50 by the end",
+ "light": "The last hour of sun on the great white northwest side, off to the left at the title, turning from cream to rose, with soft blue in every hollow.",
+ "sun_stands_for": "2025-05-20T20:05 local time, moving on to 20:35 by the end",
  "least_lead": -0.03,
  "why_least_lead": "Cho Oyu's summit is a wide plateau: everything as high in frame is Cho Oyu itself",
  "sun": [
   {
    "t": 0,
-   "azimuth": 253.81,
-   "height": 20.51
+   "azimuth": 287.36,
+   "height": 10.34
   },
   {
    "t": 38,
-   "azimuth": 257.84,
-   "height": 14.09
+   "azimuth": 290.63,
+   "height": 4.09
   }
  ],
  "cloud_layers": [

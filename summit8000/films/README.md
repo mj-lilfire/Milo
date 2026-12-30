@@ -95,6 +95,7 @@ Checked by the creative director on two real Unreal frames on 30 December 2026: 
 - `title`: `text`, `start`, `end`, `reveal`, `width` (share of the frame), `foot` (height of the letters' feet, 0 top), `light` (`sunset` or `day`), and `style`: `wide` or `tall`. Without `style` every film uses `LETTERING` near the top of `overlay.py`, now `tall`.
 - The title hides behind the mountain using the terrain's own skyline. Cloud in front of the letters needs `--mattes`: a black and white frame for each camera frame, white where the sky is clear. A plan with `"plume": true` in its title must have them, and `overlay.py` stops without them.
 - `"with_line": true` on a caption holds it back until the route line is in the picture. `"climbing_order": true` on the route makes a higher camp wait, up to 5 s, for a lower one about to come into view.
+- `neighbours`: a list of `name`, `lat`, `lon`. Names a higher or better known mountain beside the subject, small and quiet, after the title until the credits.
 - `summit_label`: `text`, `start`, `end`. Keeps the mountain's name on its summit after the route fades. Use it whenever another summit stands higher in the frame.
 - `captions`: `kind` is `height`, `note` or `credit`, with `start`, `end`, `text` and optional `y` (0 top, 1 bottom). `"y": "auto"` puts the line on the darkest, calmest strip in the lower part of the frame; it needs `--plates`. `ink` sets the text colour: use it only over bright cloud.
 - When the camera file lists the sun, the letters are slightly warmer on the sun side.

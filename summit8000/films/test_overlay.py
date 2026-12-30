@@ -254,6 +254,15 @@ def test_plumes_blow_from_the_west():
         assert bool(q.get("title_plume")) == ("plume_toward" in q), n
         if "plume_toward" in q: assert 70 <= q["plume_toward"] <= 120, n
 
+def test_title_light_comes_from_the_side():
+    """sun within 35 degrees of straight behind the camera makes the face flat and pale while the title is up"""
+    import json, make_camera as m
+    for n, q in json.load(open("films.json", encoding="utf-8")).items():
+        if q.get("summit_fixed") or q.get("on_hold"): continue
+        s = json.load(open(f"shots/{n}.json", encoding="utf-8")); c, _ = m.build(s, "16x9"); x, y = (float(a) for a in o.Terrain(q["peak"]).local(*s["summit"])); a, b = s["sun"][0], s["sun"][-1]
+        for T in (2, 4, 7.5):
+            k = c["frames"][int(T * 24)]["pos"]; cam_ = math.degrees(math.atan2(k[0] / 1e5 - x, -k[1] / 1e5 - y)); az = a["azimuth"] + T / s["seconds"] * (b["azimuth"] - a["azimuth"]); assert abs((az - cam_ + 180) % 360 - 180) >= 35, (n, T)
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):
