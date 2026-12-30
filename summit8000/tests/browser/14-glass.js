@@ -158,7 +158,7 @@ run('glass shell', async (browser) => {
     await contrastSweep(page, 'Hazards desktop, all classes and a point open');
 
     // ================= Weather and the 3D view =================
-    for (const [view, name, tabs] of [['weather', 'Weather', ['windows', 'route', 'pressure', 'notes']], ['view3d', '3D view', ['light', 'weather', 'sight', 'notes']]]) {
+    for (const [view, name, tabs] of [['replay', 'Replay', ['entry', 'case']], ['weather', 'Weather', ['windows', 'route', 'pressure', 'notes']], ['view3d', '3D view', ['light', 'weather', 'sight', 'notes']]]) {
       await goView(page, view);
       await settle(page, 1200);
       for (const tab of tabs) {
@@ -166,10 +166,11 @@ run('glass shell', async (browser) => {
         if (tab === 'notes') await page.evaluate(() => { for (const d of document.querySelectorAll('#view .fl-pane details')) d.open = true; });
         await settle(page, 300);
         // Weather is all charts and stands over a dimmed scene; the 3D view leaves the picture clear.
-        await layoutChecks(page, `${name} desktop, ${tab} tab`, { panels: view === 'weather' ? null : 0.36 });
+        await layoutChecks(page, `${name} desktop, ${tab} tab`, { panels: { weather: null, view3d: 0.36, replay: 0.51 }[view] });
         await contrastSweep(page, `${name} desktop, ${tab} tab`);
       }
-      check(`${name} desktop: Sample data is in view`, (await always(page)).sample);
+      if (view === 'replay') check('Replay desktop: "Reconstruction" is in view in place of Sample data', await page.locator('.rp-ctl .glass-label-safety').isVisible() && !(await always(page)).sample);
+      else check(`${name} desktop: Sample data is in view`, (await always(page)).sample);
       if (view === 'view3d') { const hid = await labelsHidden(page); check('3D view desktop: no waypoint is under a panel', hid.length === 0, hid.join('; ')); }
       await shot(page, `14-${view}.png`);
     }
@@ -225,7 +226,7 @@ run('glass shell', async (browser) => {
   // ---- the overlay leaves the host's own notes room ----
   {
     const { page } = await open(browser, { width: 1920, height: 1080 });
-    for (const view of ['live', 'hazards', 'weather', 'view3d']) {
+    for (const view of ['live', 'hazards', 'weather', 'view3d', 'replay']) {
       await page.goto('about:blank');
       await page.goto(`${APP}?embed=overlay#/${view}`);
       await page.evaluate(() => window.__summit.ready);
@@ -264,17 +265,18 @@ run('glass shell', async (browser) => {
         if (w === 390) await shot(page, `14-${view}-phone-${peak}.png`);
       }
     }
-    for (const [view, name] of [['weather', 'Weather'], ['view3d', '3D view']]) {
+    for (const [view, name] of [['weather', 'Weather'], ['view3d', '3D view'], ['replay', 'Replay']]) {
       await goView(page, view);
       await settle(page, 1000);
-      check(`${name} phone ${at}: ${view === 'weather' ? 'the charts are the view, so the sheet opens whole' : 'the sheet opens low, over the picture'}`, await page.locator('.sheet').getAttribute('data-height') === (view === 'weather' ? 'full' : 'low'));
+      const opens = { weather: 'full', view3d: 'low', replay: 'half' }[view];
+      check(`${name} phone ${at}: the sheet opens ${{ full: 'whole, because the charts are the view', low: 'low, over the picture', half: 'at half height, the map over the timeline' }[opens]}`, await page.locator('.sheet').getAttribute('data-height') === opens);
       for (const height of ['low', 'half', 'full']) {
         await page.locator('.sheet__grip').focus();
         await page.keyboard.press(height === 'full' ? 'End' : 'Home');
         if (height === 'half') await page.keyboard.press('ArrowUp');
         await settle(page, 500);
-        await layoutChecks(page, `${name} phone ${at}, sheet ${height}`, { panels: height === 'low' ? (h < 700 ? 0.41 : 0.38) : null }); // the bars take the same height on a short phone
-        check(`${name} phone ${at}, sheet ${height}: Sample data is in view`, (await always(page)).sample);
+        await layoutChecks(page, `${name} phone ${at}, sheet ${height}`, { panels: height === 'low' ? (view === 'replay' ? { 844: 0.42, 740: 0.49, 667: 0.56 }[h] : h < 700 ? 0.41 : 0.38) : null }); // Replay's low sheet holds the playback bar; // the bars take the same height on a short phone
+        check(`${name} phone ${at}, sheet ${height}: ${view === 'replay' ? 'Reconstruction' : 'Sample data'} is in view`, view === 'replay' ? await page.locator('.rp-ctl .glass-label-safety').isVisible() : (await always(page)).sample);
         if (w === 390) await contrastSweep(page, `${name} phone ${at}, sheet ${height}`);
       }
       // Every tab, scrolled to the end of the sheet.

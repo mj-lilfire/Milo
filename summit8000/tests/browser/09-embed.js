@@ -430,7 +430,7 @@ run('embedded layouts', async (browser) => {
 
   // ======================= overlay: the Replay view, wide and narrow =======================
   // The frame is the browser window less the mock host's own column: about 1,320 px wide at 1700 and
-  // about 1,020 px at 1400, where Replay is in its one-column layout with the map pinned.
+  // about 1,020 px at 1400, where its panels are one column at the side.
   for (const [width, height, label] of [[1700, 1000, 'wide'], [1400, 900, 'narrow']]) {
     const { page, errors } = await open(browser, { width, height });
     await page.goto(`${HOST}?layout=overlay`);
@@ -440,13 +440,16 @@ run('embedded layouts', async (browser) => {
     await until(async () => { const m = await model(page); return m.route && m.markers ? m : null; });
     await app.evaluate(() => { location.hash = '#/replay'; });
     await app.waitForFunction(() => document.getElementById('view').dataset.view === 'replay' && document.querySelectorAll('.rp-entry').length > 0 && document.querySelector('[data-viewport-hole]'));
+    if (!await app.locator('#rp-case').isVisible()) await app.click('.rp__seg [data-seg="case"]');
     await app.selectOption('#rp-case', 'everest-1996-may');
     await app.waitForFunction(() => /1996/.test(document.querySelector('.rp__title')?.textContent ?? '') && document.querySelectorAll('.rp-entry').length > 50);
     await app.fill('.rp-ctl__slider', '21');
     await settle(page, 500);
     const frameWidth = await st(app, () => window.innerWidth);
-    const pinned = await st(app, () => getComputedStyle(document.querySelector('.rp__pin')).position === 'sticky');
-    check(`overlay / Replay, ${label}: the frame is ${label === 'narrow' ? 'at most 1180 px wide, so the map is pinned' : 'wider than 1180 px, so the map sits in its column'}`, label === 'narrow' ? frameWidth <= 1180 && pinned : frameWidth > 1180 && !pinned, `${frameWidth} px`);
+    const lay = await st(app, () => document.documentElement.dataset.layout);
+    check(`overlay / Replay, ${label}: the panels ${label === 'narrow' ? 'are one column at the side' : 'float round the picture'}`, lay === (label === 'narrow' ? 'side' : 'desk'), `${frameWidth} px, ${lay}`);
+    const fit = await glassFit(page, app);
+    check(`overlay / Replay, ${label}: the host is told where the glass is, and its notes corner is clear`, fit.ok && fit.notesCovered === 0, JSON.stringify(fit));
     // Nothing opaque may lie over the hole: the host's picture has to show through it.
     const hole = await st(app, () => {
       const el = document.querySelector('[data-viewport-hole]');
@@ -470,9 +473,9 @@ run('embedded layouts', async (browser) => {
       const holder = document.createElement('div'); holder.style.cssText = 'position:absolute;left:-9999px;width:600px'; holder.append(pos); document.body.append(holder);
       const positions = holder.innerText; holder.remove();
       const vis = (el) => Boolean(el) && el.getBoundingClientRect().height > 0;
-      return { positions, placeNote: document.getElementById('rp-place-note').textContent, hostNote: document.querySelector('.rp-pin__host')?.textContent ?? '', hostNoteVisible: vis(document.querySelector('.rp-pin__host')),
+      return { positions, placeNote: document.getElementById('rp-place-note').textContent, hostNote: document.querySelector('.rp-host')?.textContent ?? '', hostNoteVisible: vis(document.querySelector('.rp-host')),
         signature: document.querySelector('.rp__map').dataset.markers, domMarkers: document.querySelectorAll('.rp__map .tv-mk').length,
-        placeLines: [...document.querySelectorAll('.rp-entry__place .rp-pc')].map((e) => e.textContent), cap: document.querySelector('.rp-pin__cap').textContent,
+        placeLines: [...document.querySelectorAll('.rp-entry__place .rp-pc')].map((e) => e.textContent), cap: document.querySelector('.rp-cap').textContent,
         fullNote: document.querySelector('.rp__positions-note').textContent };
     });
     check(`overlay / Replay, ${label}: the host still holds the five sample-scenario markers dated 2027, and none of the replay's`,

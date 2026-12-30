@@ -20,7 +20,7 @@ export const textBoxes = (page) => page.evaluate(() => {
     for (let p = el; p; p = p.parentElement) {
       const ps = getComputedStyle(p);
       opacity *= Number(ps.opacity);
-      if (p !== el && /auto|scroll|hidden/.test(ps.overflowX + ps.overflowY)) {
+      if ((p !== el || ps.textOverflow === 'ellipsis' || (ps.webkitLineClamp ?? 'none') !== 'none') && /auto|scroll|hidden/.test(ps.overflowX + ps.overflowY)) {
         const r = p.getBoundingClientRect();
         clip = { l: Math.max(clip.l, r.left), t: Math.max(clip.t, r.top), r: Math.min(clip.r, r.right), b: Math.min(clip.b, r.bottom) };
       }
@@ -34,7 +34,8 @@ export const textBoxes = (page) => page.evaluate(() => {
       // Under something else (a panel over a map label): not read, so not measured.
       // Partly under a panel counts as under it. Partly under a marker of the map does not: that is a fault to find.
       // The bare shell between two wells hides a map label as much as a well does.
-      const mine = (t) => Boolean(t) && !(t.closest('.glass') && !t.closest('.glass').contains(el)) && (t === el || el.contains(t) || t.contains(el) || t.parentElement?.contains(el));
+      const well = (t) => t.closest('.glass-well, .glass-well-thin, .glass-well-thick'); // tabs that stay while text scrolls under them
+      const mine = (t) => Boolean(t) && !(well(t) && !well(t).contains(el)) && !(t.closest('.glass') && !t.closest('.glass').contains(el)) && (t === el || el.contains(t) || t.contains(el) || t.parentElement?.contains(el));
       const probe = [[0.5, 0.5], [0.04, 0.15], [0.96, 0.15], [0.04, 0.85], [0.96, 0.85]].map(([fx, fy]) => document.elementFromPoint(x + w * fx, y + h * fy));
       if (!mine(probe[0]) || probe.some((t) => !mine(t) && !t?.closest('.tv__labels'))) continue;
       const c = parse(svgText ? cs.fill : cs.color);

@@ -6,7 +6,9 @@
 // a switch; and a "what if" that runs the simulator on a different input.
 // It restates published accounts; it does not judge them and gives no verdict.
 
-import { el, fill, chip, limitsDetails, waypointStatusList } from '../ui.js';
+import { el, fill, limitsDetails, waypointStatusList } from '../ui.js';
+import { fold, segments, layout } from '../glass.js';
+import { floating, stripFor } from '../float.js';
 import * as routesFallback from '../../core/routes.js';
 import * as casesFallback from '../../core/cases.js';
 import * as simulateFallback from '../../core/simulate.js';
@@ -36,7 +38,9 @@ function ensureCss() {
 
 // Text taken from the case file is marked, so it can be told from the tool's own wording.
 const fromCase = (tag, cls, text) => el(tag, { class: cls, 'data-from-case': '' }, text);
-const h = (level, text, ...extra) => el(`h${level}`, { class: 'label rp__h' }, text, ...extra);
+const h = (level, text, ...extra) => el(`h${level}`, { class: 'fl-h rp__h' }, text, ...extra);
+const well = (cls, ...children) => el('div', { class: ['glass-well-thick fl-well', cls] }, children);
+const reconstruction = () => el('span', { class: 'glass-label-safety', title: 'Put together from published accounts. It is not a record made at the time.' }, 'Reconstruction');
 const note = (text) => el('p', { class: 'rp__note' }, text);
 const honesty = (id) => m.replay.honesty.find((x) => x.id === id)?.text ?? '';
 
@@ -101,7 +105,7 @@ const jumpBtn = (stepIndex, text = null) => el('button', {
 
 function mount(container, ctx) {
   ensureCss();
-  const root = el('section', { class: 'rp', 'aria-label': 'Case replay' });
+  const root = el('section', { class: 'rp fl immersive', 'aria-label': 'Case replay' });
   container.append(root);
   const inst = {
     root, ctx, store: ctx.store, alive: true, view: null, timer: 0, playing: false, speed: 1,
@@ -113,7 +117,7 @@ function mount(container, ctx) {
     hostDraws: Boolean(ctx.embed?.embedded),
   };
   m = inst;
-  root.append(el('p', { class: 'rp__loading', role: 'status' }, 'Loading the case list\u2026'));
+  root.append(el('p', { class: 'rp__loading glass-plate', role: 'status' }, 'Loading the case list\u2026'));
   start(inst).catch((err) => {
     if (m !== inst) return;
     console.warn('Replay view: the cases could not be loaded.', err);
@@ -215,86 +219,110 @@ function casePicker(inst, chosen) {
   const select = el('select', { id: 'rp-case', onChange: (e) => chooseCase(e.target.value) },
     !chosen && el('option', { value: '' }, 'Choose a case'),
     inst.index.cases.map((c) => el('option', { value: c.id, selected: chosen?.id === c.id }, c.title)));
-  return el('div', { class: 'field rp__pick' },
-    el('label', { for: 'rp-case' }, 'Case \u00b7 choosing one switches peak and route'), select);
+  // The title stands whole in the box; the list itself lies over it, unseen.
+  return el('div', { class: 'rp__pick' },
+    el('label', { for: 'rp-case' }, 'Case \u00b7 choosing one switches peak and route'),
+    el('div', { class: 'rp__pickbox' }, chosen ? fromCase('h1', 'rp__title', chosen.title) : el('span', { class: 'rp__title' }, 'Choose a case'), select));
+}
+
+/** The terrain behind the panels, filling the window. */
+function makeMap(inst) {
+  inst.mapHost = el('div', { class: 'rp__map immersive__map' });
+  inst.root.append(inst.mapHost);
+  const st = inst.store.get();
+  try {
+    inst.view = inst.ctx.createTerrainView(inst.mapHost, { terrain: st.terrain, route: st.route, peak: st.peak });
+    inst.view.setLayers?.({ route: true, camps: true, tracks: true, hazards: false, wind: false }); // "tracks" is the marker layer
+  } catch (err) {
+    console.warn('Replay view: the terrain view could not start.', err);
+    inst.mapHost.append(el('p', { class: 'rp__loading glass-plate', role: 'status' }, `The terrain view could not start (${err?.message ?? err}). Places are listed in words.`));
+  }
+  inst.strip = stripFor(inst.view, inst.mapHost, st.terrain, `Terrain is drawn by the 3D host. ${R.HOST_MAP_NOTE}`);
 }
 
 function renderShell(inst, chosen) {
   const { root } = inst;
+  fill(root);
+  makeMap(inst);
+  const float = (o) => {
+    inst.float = floating({ root, label: 'Replay panels', strip: inst.strip, onFrame: (over) => inst.view?.setFurniture?.(over), ...o });
+    inst.unsub.push(() => inst.float.stop());
+  };
   if (!chosen) {
-    fill(root,
-      el('header', { class: 'rp__head' }, el('div', { class: 'rp__head-main' }, casePicker(inst, null),
-        el('p', { class: 'rp__standing' }, `No case is recorded on ${inst.store.get().route?.name ?? 'this route'}. Choose a case from the list; the app then switches to that case\u2019s peak and route.`),
-        note('Each replay is a reconstruction from published accounts, with its sources shown entry by entry.'))));
+    const only = well('rp__head', el('div', { class: 'fl-row' }, el('h1', { class: 'ptitle' }, 'Replay'), reconstruction()), casePicker(inst, null),
+      el('p', { class: 'fine rp__standing' }, `No case is recorded on ${inst.store.get().route?.name ?? 'this route'}. Choose a case from the list; the app then switches to that case\u2019s peak and route.`),
+      el('p', { class: 'fine' }, 'Each replay is a reconstruction from published accounts, with its sources shown entry by entry.'));
+    float({ columns: [{ name: 'left', shells: [{ node: el('aside', { class: 'fl-shell', 'aria-label': 'Case' }), wells: [only] }] }], sheet: { head: [only], body: [] } });
+    inst.float.frame();
     return;
   }
   const rp = inst.replay;
-  const head = el('header', { class: 'rp__head' },
-    el('div', { class: 'rp__head-main' },
-      casePicker(inst, chosen),
-      el('div', { class: 'rp__chips' },
-        chip(`Outcome class in the case file: ${R.OUTCOME_WORDS[rp.outcome] ?? rp.outcome}`),
-        chip(`${R.fmtCaseDate(rp.dateRange.from)} to ${R.fmtCaseDate(rp.dateRange.to)}`),
-        chip(`${rp.steps.length} entries \u00b7 ${rp.teams.length} teams`))),
-    el('div', { class: 'rp__head-text' },
-      fromCase('h1', 'rp__title', rp.title),
-      caseText('p', 'rp__summary', inst.names.summary.summary), besideNames(inst.names.summary)),
+
+  // ----- the case: one line each, the summary and the standing notes behind "About this case" -----
+  const about = fold('About',
+    caseText('p', 'rp__summary', inst.names.summary.summary), besideNames(inst.names.summary),
     el('div', { class: 'rp__standing', id: 'rp-standing' },
       el('p', {}, el('strong', {}, 'Reconstruction. '), honesty('reconstruction'), ' ', honesty('roles')),
       el('p', { id: 'rp-names-note' }, el('strong', {}, 'Names. '), honesty('names'),
         !inst.names.shown && ` ${R.NAMES_HIDDEN_NOTE}`,
-        inst.namesProblem && el('span', { role: 'status' }, ` The names could not be loaded (${inst.namesProblem}); the case is shown without them.`))));
-  // The switch sits with the case picker, where the other choices about what is shown are made.
-  head.querySelector('.rp__head-main').append(el('div', { class: 'rp-names-switch' },
-    el('button', { type: 'button', class: 'btn rp-switch', id: 'rp-names', role: 'switch', 'aria-checked': String(inst.showNames), 'aria-describedby': 'rp-names-note', onClick: () => setShowNames(!inst.showNames) },
-      el('span', { class: 'rp-switch__box', 'aria-hidden': 'true' }), el('span', { class: 'rp-switch__label' }, R.SHOW_NAMES_LABEL), el('span', { class: 'rp-switch__state' }, inst.showNames ? 'On' : 'Off')),
-    el('p', { class: 'rp__note' }, inst.showNames ? 'People named by public sources are shown beside their role wording; each name and its source are listed in the People panel.' : 'People are shown by role and team only.')));
+        inst.namesProblem && el('span', { role: 'status' }, ` The names could not be loaded (${inst.namesProblem}); the case is shown without them.`),
+        inst.showNames ? ' People named by public sources are shown beside their role wording; each name and its source are listed in the People panel.' : ' People are shown by role and team only.')));
+  about.button.setAttribute('aria-label', 'About this case');
+  const caseWell = well('rp__head', casePicker(inst, chosen),
+    el('p', { class: 'fine rp__chips' }, `Outcome class in the case file: ${R.OUTCOME_WORDS[rp.outcome] ?? rp.outcome} \u00b7 ${R.fmtCaseDate(rp.dateRange.from)} to ${R.fmtCaseDate(rp.dateRange.to)} \u00b7 ${rp.steps.length} entries \u00b7 ${rp.teams.length} teams`),
+    el('div', { class: 'rp__headrow' },
+      el('button', { type: 'button', class: 'glass-button rp-switch', id: 'rp-names', role: 'switch', 'aria-checked': String(inst.showNames), 'aria-describedby': 'rp-names-note', onClick: () => setShowNames(!inst.showNames) },
+        el('span', { class: 'rp-switch__box', 'aria-hidden': 'true' }), el('span', { class: 'rp-switch__label' }, R.SHOW_NAMES_LABEL), el('span', { class: 'rp-switch__state' }, inst.showNames ? 'On' : 'Off')),
+      about.button),
+    about.region);
 
-  // ----- timeline -----
+  inst.caseWell = caseWell;
+
+  // ----- timeline: a line per entry, the current one open -----
   const days = R.groupByDay(rp);
   inst.entryEls = new Map();
   const list = el('ol', { class: 'rp-days' }, days.map((day) => el('li', { class: 'rp-day' },
     el('h3', { class: 'rp-day__date' }, day.label),
     el('ol', { class: 'rp-day__entries' }, day.steps.map((s) => entryItem(inst, s))))));
-  inst.timelineBox = el('div', { class: 'rp__timeline-scroll', tabindex: '0', role: 'group', 'aria-label': 'Timeline entries' }, list);
-  // The timeline holds hundreds of controls; this link is the way past them by keyboard.
-  const skip = el('a', { class: 'rp-skip', href: '#rp-tabs', onClick: (e) => { e.preventDefault(); goRegion('panels'); } }, 'Skip the timeline, to the case panels');
-  const timeline = el('section', { class: 'rp__timeline', 'aria-label': 'Timeline' },
-    el('div', { class: 'rp__block' }, h(2, 'Timeline'), note(`${honesty('times')} ${rp.timeBasis}`), skip),
-    inst.timelineBox);
+  inst.timelineBox = el('div', { class: 'rp__timeline-scroll scroll', tabindex: '0', role: 'group', 'aria-label': 'Timeline entries' }, list);
+  // The timeline holds hundreds of controls; this link, seen when it has focus, is the way past them by keyboard.
+  const skip = el('a', { class: 'rp-skip', href: '#rp-play', onClick: (e) => { e.preventDefault(); goRegion('playback'); } }, 'Skip the timeline, to the playback controls');
+  const how = fold('Timeline \u00b7 how the times are given', el('p', {}, `${honesty('times')} ${rp.timeBasis}`));
+  inst.timeline = el('section', { class: 'glass-well-thick rp__timeline', 'aria-label': 'Timeline' },
+    el('div', { class: 'rp__timelinehead' }, skip, how.button, how.region), inst.timelineBox);
 
-  // ----- stage: controls, map, positions -----
+  // ----- playback bar -----
   inst.posOut = el('output', { class: 'rp-ctl__pos', 'aria-live': 'off' });
-  inst.playBtn = el('button', { type: 'button', class: 'btn rp-ctl__play', onClick: togglePlay }, 'Play');
-  inst.prevBtn = el('button', { type: 'button', class: 'btn', 'aria-label': 'Previous entry', onClick: () => { stopPlay(); step(-1); } }, '\u2190 Previous');
-  inst.nextBtn = el('button', { type: 'button', class: 'btn', 'aria-label': 'Next entry', onClick: () => { stopPlay(); step(1); } }, 'Next \u2192');
-  // The same two steps and the way between the three parts of the page, in the bar pinned under the
-  // map on narrow screens: there the controls, the timeline and the panels are many screens apart.
-  inst.pinPrev = el('button', { type: 'button', class: 'btn rp-pin__btn', 'aria-label': 'Previous entry, from the pinned bar', onClick: () => { stopPlay(); step(-1); } }, '\u2190');
-  inst.pinNext = el('button', { type: 'button', class: 'btn rp-pin__btn', 'aria-label': 'Next entry, from the pinned bar', onClick: () => { stopPlay(); step(1); } }, '\u2192');
+  inst.whenOut = el('span', { class: 'rp-ctl__when' });
+  inst.playBtn = el('button', { type: 'button', class: 'glass-button-primary rp-ctl__play', id: 'rp-play', onClick: togglePlay }, 'Play');
+  inst.prevBtn = el('button', { type: 'button', class: 'glass-button', 'aria-label': 'Previous entry', onClick: () => { stopPlay(); step(-1); } }, '\u2190');
+  inst.nextBtn = el('button', { type: 'button', class: 'glass-button', 'aria-label': 'Next entry', onClick: () => { stopPlay(); step(1); } }, '\u2192');
   inst.slider = el('input', {
-    type: 'range', class: 'rp-ctl__slider', min: 1, max: rp.steps.length, step: 1, 'aria-label': 'Entry number',
+    type: 'range', class: 'rp-ctl__slider range', min: 1, max: rp.steps.length, step: 1, 'aria-label': 'Entry number',
     onInput: (e) => { stopPlay(); goTo(Number(e.target.value) - 1, { scroll: true }); },
   });
-  const speed = el('select', { id: 'rp-speed', onChange: (e) => { inst.speed = Number(e.target.value); if (inst.playing) { stopPlay(); togglePlay(); } } },
-    R.SPEEDS.map((s) => el('option', { value: s, selected: s === inst.speed }, `${s}\u00d7 \u00b7 an entry every ${(R.playbackIntervalMs(s) / 1000).toFixed(1)} s`)));
-  const controls = el('div', { class: 'rp-ctl', role: 'group', 'aria-label': 'Playback' },
-    el('div', { class: 'rp-ctl__row' }, inst.prevBtn, inst.playBtn, inst.nextBtn,
-      el('label', { class: 'rp-ctl__speed', for: 'rp-speed' }, 'Speed'), speed, inst.posOut),
-    inst.slider,
-    note('Entry by entry, in the order of the account. Not a clock: many entries have no time of day.'));
+  // Marks over the slider: where entries are disputed and where the sources record a decision.
+  const share = (i) => (rp.steps.length > 1 ? i / (rp.steps.length - 1) : 0);
+  const marks = rp.steps.flatMap((s) => [s.decisionPointIndexes.length && 'decision', s.disputeAbout.length && 'disputed'].filter(Boolean)
+    .map((k) => el('span', { class: `rp-mark rp-mark--${k}`, style: { left: `calc(11px + (100% - 22px) * ${share(s.index).toFixed(4)})` } })));
+  const speed = el('select', { id: 'rp-speed', class: 'fl-select', 'aria-label': 'Playback speed', title: 'Playback speed. At 1\u00d7 an entry is shown for 2.4 seconds.', onChange: (e) => { inst.speed = Number(e.target.value); if (inst.playing) { stopPlay(); togglePlay(); } } },
+    R.SPEEDS.map((s) => el('option', { value: s, selected: s === inst.speed }, `${s}\u00d7`)));
+  inst.cap = el('p', { class: 'rp-cap' });
+  inst.ctlEvent = el('div', { class: 'rp-ctl__event', 'aria-hidden': 'true' });
+  inst.controls = well('rp-ctl',
+    fromCase('p', 'fine rp-ctl__case', rp.title), // shown in the sheet, where the case is behind a tab
+    el('div', { class: 'rp-ctl__row', role: 'group', 'aria-label': 'Playback' }, inst.prevBtn, inst.playBtn, inst.nextBtn,
+      speed),
+    el('div', { class: 'rp-ctl__text' }, inst.posOut, inst.whenOut, reconstruction()),
+    inst.ctlEvent,
+    el('div', { class: 'rp-ctl__track' }, el('div', { class: 'rp-marks', 'aria-hidden': 'true' }, marks), inst.slider),
+    el('div', { class: 'rp-ctl__foot' }, inst.cap,
+      el('p', { class: 'fine rp-ctl__key' }, el('span', { class: 'rp-mark rp-mark--disputed', 'aria-hidden': 'true' }), 'disputed ', el('span', { class: 'rp-mark rp-mark--decision', 'aria-hidden': 'true' }), 'decision point'),
+      el('p', { class: 'fine rp-ctl__note' }, 'Entry by entry, in the order of the account. Not a clock: many entries have no time of day.')),
+    inst.hostDraws && el('p', { class: 'fine rp-host', 'data-host-note': '' }, R.HOST_MAP_NOTE));
+
+  // ----- this entry: what is told, where, and which teams the account places -----
   inst.nowBox = el('div', { class: 'rp-now', 'aria-live': 'polite' });
-  inst.mapHost = el('div', { class: 'rp__map' });
-  // On narrow screens the map and this one line stay pinned at the top while the page scrolls under them.
-  inst.pinCap = el('p', { class: 'rp-pin__cap', 'aria-hidden': 'true' });
-  const pinNav = el('nav', { class: 'rp-pin__nav', 'aria-label': 'Entry steps and parts of this page' },
-    inst.pinPrev, inst.pinNext,
-    el('button', { type: 'button', class: 'btn rp-pin__btn', 'data-go': 'playback', onClick: () => goRegion('playback') }, 'Playback'),
-    el('button', { type: 'button', class: 'btn rp-pin__btn', 'data-go': 'timeline', onClick: () => goRegion('timeline') }, 'Timeline'),
-    el('button', { type: 'button', class: 'btn rp-pin__btn', 'data-go': 'panels', onClick: () => goRegion('panels') }, 'Panels'));
-  inst.pin = el('div', { class: 'rp__pin' }, inst.mapHost,
-    inst.hostDraws && el('p', { class: 'rp-pin__host', 'data-host-note': '' }, R.HOST_MAP_NOTE),
-    el('div', { class: 'rp-pin__bar' }, inst.pinCap, pinNav));
   inst.placeBox = el('div', { class: 'rp-place', 'data-place': '' });
   inst.onMapList = el('ul', { class: 'rp-pos rp-pos--onmap' });
   inst.inWordsList = el('ul', { class: 'rp-pos rp-pos--words' });
@@ -305,55 +333,79 @@ function renderShell(inst, chosen) {
   inst.onMapHead = h(3, inst.onMapWord);
   inst.inWordsHead = h(3, inst.inWordsWord);
   inst.notPlacedHead = h(3, R.NOT_PLACED_HEADING);
-  inst.notNamedHead = el('summary', { class: 'label rp__h' }, R.NOT_STATED_HEADING);
+  inst.notNamedHead = el('summary', {}, R.NOT_STATED_HEADING);
   inst.inWordsCol = el('div', { class: 'rp__poscol rp-inwords' }, inst.inWordsHead, inst.inWordsList);
-  const positions = el('div', { class: 'rp__positions' },
-    el('div', { class: 'rp__poscol rp__poscol--place' }, h(3, inst.hostDraws ? 'Place of this entry' : 'Place of this entry \u00b7 the numbered marker'), inst.placeBox,
-      el('p', { class: 'rp__note', id: 'rp-place-note' }, inst.hostDraws ? `${R.HOST_MAP_NOTE} ${R.HOST_PLACE_NOTE}` : R.PLACE_NOTE)),
-    el('div', { class: 'rp__poscol rp-onmap' }, inst.onMapHead, inst.onMapList),
-    el('div', { class: 'rp__poscol rp-notplaced' }, inst.notPlacedHead, inst.notPlacedList),
-    inst.inWordsCol,
-    el('details', { class: 'rp__poscol rp-notstated' }, inst.notNamedHead, inst.notNamedList),
-    el('p', { class: 'rp__note rp__positions-note' }, inst.hostDraws ? 'This is how the standalone page draws its own map; in this layout the 3D host draws the picture and none of it is shown there. ' : null, honesty('positions')),
+  const routesCore = inst.ctx.core?.routes ?? routesFallback;
+  const howPlaces = fold('How places are shown',
+    el('p', { id: 'rp-place-note' }, inst.hostDraws ? `${R.HOST_MAP_NOTE} ${R.HOST_PLACE_NOTE}` : R.PLACE_NOTE),
+    el('p', { class: 'rp__positions-note' }, inst.hostDraws ? 'This is how the standalone page draws its own map; in this layout the 3D host draws the picture and none of it is shown there. ' : null, honesty('positions')),
     // Every waypoint of the route and whether it is placed on the terrain; a place the account
-    // names at a waypoint that is not placed is listed in words above, never drawn.
-    inst.placement ? waypointStatusList(inst.placement, { statusLine: (inst.ctx.core?.routes ?? routesFallback).waypointStatusLine, notes: (inst.ctx.core?.routes ?? routesFallback).placementNotes(inst.placement).slice(1) }) : null);
-  inst.stage = el('section', { class: 'rp__stage', 'aria-label': 'Playback and map' }, controls, inst.nowBox, inst.pin, positions);
-  const stage = inst.stage;
+    // names at a waypoint that is not placed is listed in words, never drawn.
+    inst.placement ? waypointStatusList(inst.placement, { statusLine: routesCore.waypointStatusLine, notes: routesCore.placementNotes(inst.placement).slice(1) }) : null);
+  const entryPane = el('section', { class: 'fl-pane scroll rp__entry', 'aria-label': 'This entry' },
+    well('rp-nowwell', inst.nowBox, el('div', { class: 'fl-rule' }, h(3, inst.hostDraws ? 'Place of this entry' : 'Place of this entry \u00b7 the numbered marker'), inst.placeBox)),
+    well('rp__positions',
+      el('div', { class: 'rp__poscol rp-onmap' }, inst.onMapHead, inst.onMapList),
+      el('div', { class: 'rp__poscol rp-notplaced' }, inst.notPlacedHead, inst.notPlacedList),
+      inst.inWordsCol,
+      el('details', { class: 'limits rp-notstated' }, inst.notNamedHead, inst.notNamedList),
+      howPlaces.button, howPlaces.region));
 
-  // ----- panels -----
+  // ----- the case: what the sources dispute, cite and leave open -----
   const counts = { decisions: rp.decisionPoints.length, disputed: rp.disputed.length, factors: rp.factorsCitedBySources.length, lessons: rp.lessonsCitedBySources.length, notknown: rp.notKnown.items.length, ...(inst.names.shown ? { people: inst.names.people.length } : {}) };
   inst.tabBtns = new Map();
-  const tabBar = el('div', { class: 'rp-tabs', id: 'rp-tabs', role: 'tablist', 'aria-label': 'Case panels', onKeydown: onTabKey }, TABS.map(([id, text]) => {
+  const tabBar = el('div', { class: 'glass-well-thick rp-tabs', id: 'rp-tabs', role: 'tablist', 'aria-label': 'Case panels', onKeydown: onTabKey }, TABS.map(([id, text]) => {
     const b = el('button', { type: 'button', role: 'tab', id: `rp-tab-${id}`, class: 'rp-tab', 'aria-controls': 'rp-panel', onClick: () => showTab(id) },
       text, id in counts && el('span', { class: 'rp-tab__n' }, ` ${counts[id]}`));
     inst.tabBtns.set(id, b);
     return b;
   }));
-  inst.panel = el('div', { class: 'rp__panel', id: 'rp-panel', role: 'tabpanel', tabindex: '0' });
-  // The way back for the keyboard: the timeline lies between the panels and the playback controls.
-  const back = el('a', { class: 'rp-skip rp-back', href: '#rp-play', onClick: (e) => { e.preventDefault(); goRegion('playback'); } }, 'Back to the playback controls');
-  inst.panelsEl = el('aside', { class: 'rp__panels', 'aria-label': 'What the sources say' }, back, tabBar, inst.panel);
-  const panels = inst.panelsEl;
-  inst.controls = controls;
-  inst.playBtn.id = 'rp-play';
+  inst.panel = el('div', { class: 'glass-well-thick rp__panel scroll', id: 'rp-panel', role: 'tabpanel', tabindex: '0' });
+  const casePane = el('section', { class: 'fl-pane rp__case', 'aria-label': 'What the sources say' }, tabBar, inst.panel);
 
-  // Playback and map come first in the document, so the controls are reached before the timeline.
-  inst.body = el('div', { class: 'rp__body' }, stage, timeline, panels);
-  fill(root, head, inst.body);
+  // The timeline has a place of its own on a desk; in a sheet it is the first of the three parts.
+  const seg = segments([
+    { id: 'timeline', label: 'Timeline', pane: { set hidden(v) { inst.timelineOff = v; placeTimeline(inst); } } },
+    { id: 'entry', label: 'This entry', pane: entryPane }, { id: 'case', label: 'The case', pane: { set hidden(v) { casePane.hidden = v; inst.caseOff = v; placeTimeline(inst); } } },
+  ], { label: 'Timeline, this entry and the case', onChange: (id) => { root.dataset.part = id; inst.float?.frame(); } });
+  inst.seg = seg;
+  seg.bar.classList.add('rp__seg');
+  const left = el('aside', { class: 'fl-shell rp__left', 'aria-label': 'Case and timeline' });
+  const dock = el('section', { class: 'fl-shell rp__stage', 'aria-label': 'Playback' });
+  const right = el('aside', { class: 'fl-shell rp__panels', 'aria-label': 'This entry and the case' });
+  float({
+    columns: [
+      { name: 'left', shells: [{ node: left, wells: [caseWell, inst.timeline] }] },
+      { name: 'dock', shells: [{ node: dock, wells: [inst.controls] }] },
+      { name: 'right', shells: [{ node: right, wells: [seg.bar, entryPane, casePane] }] },
+    ],
+    sheet: { head: [inst.controls], body: [seg.bar, inst.timeline, entryPane, caseWell, casePane], start: 'half' },
+    onArrange: (desk) => {
+      seg.bar.querySelector('[data-seg="timeline"]').hidden = desk;
+      if (desk && seg.current === 'timeline') seg.show('entry');
+      placeTimeline(inst);
+    },
+  });
+  seg.show(layout() === 'desk' ? 'entry' : 'timeline');
 
-  try {
-    const st = inst.store.get();
-    inst.view = inst.ctx.createTerrainView(inst.mapHost, { terrain: st.terrain, route: inst.route, peak: inst.peak });
-    inst.view.setLayers?.({ route: true, camps: true, tracks: true, hazards: false, wind: false }); // "tracks" is the marker layer
-  } catch (err) {
-    console.warn('Replay view: the terrain view could not start.', err);
-    inst.mapHost.append(el('p', { class: 'rp__note', role: 'status' }, `The terrain view could not start (${err?.message ?? err}). Positions are listed below the map area.`));
-  }
   showTab(inst.tab, { keep: true });
-  goTo(inst.stepIndex, { scroll: true, keep: true });
+  goTo(inst.stepIndex, { scroll: inst.stepIndex > 0, keep: true });
+  inst.float.frame();
   // A rebuild made by the names switch puts focus back on the switch, which says its new state.
-  if (refocusNames) { refocusNames = false; root.querySelector('#rp-names')?.focus({ preventScroll: true }); }
+  if (refocusNames) { refocusNames = false; if (layout() !== 'desk') seg.show('case'); root.querySelector('#rp-names')?.focus({ preventScroll: true }); }
+}
+
+// On a desk the case and the timeline stand beside the panels; in a sheet each belongs to one part.
+function placeTimeline(inst) {
+  const sheet = layout() !== 'desk';
+  inst.timeline.hidden = sheet && inst.timelineOff === true;
+  inst.caseWell.hidden = sheet && inst.caseOff === true;
+}
+
+/** Brings one of the three parts of the panels up, with room to read it. */
+function openPart(id) {
+  if (layout() !== 'desk' || id !== 'timeline') m.seg.show(id);
+  if (layout() === 'phone' && m.float.sheet.height === 'low') m.float.sheet.set('half');
 }
 
 function entryItem(inst, s) {
@@ -374,7 +426,8 @@ function entryItem(inst, s) {
       about && el('span', { class: 'rp-cert rp-cert--disputed rp-entry__dispute', title: 'The case marks this entry as disputed and says what the accounts differ on. The tool does not choose between them.' }, `Disputed: ${about}`),
       el('span', { class: 'rp-entry__kind' }, R.KIND_WORDS[s.kind] ?? s.kind),
       decisions.length > 0 && el('span', { class: 'rp-entry__flag' }, 'Decision point')),
-    caseText('p', 'rp-entry__event', named.event), besideNames(named),
+    caseText('p', 'rp-entry__event', named.event),
+    el('div', { class: 'rp-entry__more', hidden: true }, besideNames(named),
     about && el('p', { class: 'rp-entry__meta rp-entry__dnote' }, el('span', { class: 'rp__k' }, `What differs (${about}): `), el('span', { 'data-from-case': '' }, s.disputeNote)),
     el('p', { class: 'rp-entry__meta' }, el('span', { class: 'rp__k' }, 'Teams: '), el('span', { 'data-from-case': '' }, teams)),
     el('p', { class: 'rp-entry__meta rp-entry__place' }, el('span', { class: 'rp__k' }, s.place.certainty === 'not-stated' ? 'Place, in the case file\u2019s own words: ' : 'Place: '), el('span', { 'data-from-case': '' }, R.placeText(s)),
@@ -382,7 +435,7 @@ function entryItem(inst, s) {
     decisions.map((d) => {
       const dn = inst.names.decisionPoints[d.index];
       return el('div', { class: 'rp-dp' },
-        el('div', { class: 'label' }, 'Decision point, as the sources record it'),
+        el('div', { class: 'rp-dp__h' }, 'Decision point, as the sources record it'),
         el('p', {}, el('span', { class: 'rp__k' }, 'Decided: '), caseText('span', null, dn.decision)),
         el('p', {}, el('span', { class: 'rp__k' }, 'Information available at the time: '), caseText('span', null, dn.informationAvailable)),
         el('p', {}, el('span', { class: 'rp__k' }, 'Alternatives in the sources: '), d.alternativesInSources ? caseText('span', null, dn.alternativesInSources) : d.alternativesNote),
@@ -393,7 +446,7 @@ function entryItem(inst, s) {
       el('span', { class: 'rp-cert rp-cert--disputed' }, 'Linked disputed point'), ' ',
       el('button', { type: 'button', class: 'rp-link', 'data-to-disputed': d.index, onClick: () => { showTab('disputed'); focusDisputed(d.index); } }, el('span', { 'data-from-case': '' }, d.point)),
       ' Linked automatically by wording; the link may be wrong.')),
-    sourceList(s.sources));
+    sourceList(s.sources)));
   inst.entryEls.set(s.index, item);
   return item;
 }
@@ -409,10 +462,8 @@ function pageScroller(node) {
   return document.scrollingElement ?? document.documentElement;
 }
 
-// Choosing an entry in the timeline never moves it on the screen (hold: true). On narrow screens
-// the map is pinned above the timeline, so the entry stays where the reader chose it and its place
-// shows in the pinned map; the lists above the timeline change height with every entry, and the
-// page is moved by exactly that much so the reader keeps their place.
+// Choosing an entry in the timeline never moves it on the screen (hold: true): the entry that was
+// open closes and the chosen one opens, and the list is moved by exactly as much as that shifts it.
 // A link that names an entry (jump: true) always brings that entry into view.
 function goTo(index, { scroll = false, keep = false, hold = false, jump = false } = {}) {
   if (!m?.replay) return;
@@ -421,27 +472,36 @@ function goTo(index, { scroll = false, keep = false, hold = false, jump = false 
   const held = hold ? m.entryEls.get(i) : null;
   const heldTop = held ? held.getBoundingClientRect().top : 0;
   const prev = m.entryEls.get(m.stepIndex);
+  const more = (node, open) => { const n = node?.querySelector('.rp-entry__more'); if (n) n.hidden = !open; };
   prev?.classList.remove('is-current');
   prev?.removeAttribute('aria-current');
+  more(prev, false);
   m.stepIndex = i;
   const s = rp.steps[i];
   const item = m.entryEls.get(i);
   item.classList.add('is-current');
   item.setAttribute('aria-current', 'step');
+  more(item, true);
+  if (jump) openPart('timeline');
   m.slider.value = String(i + 1);
   m.posOut.textContent = `Entry ${i + 1} of ${rp.steps.length}`;
   // A button that is switched off while it has focus would drop focus to the page; it goes to its pair.
   const focused = document.activeElement;
-  for (const [a, b, off] of [[m.prevBtn, m.nextBtn, i === 0], [m.nextBtn, m.prevBtn, i === rp.steps.length - 1], [m.pinPrev, m.pinNext, i === 0], [m.pinNext, m.pinPrev, i === rp.steps.length - 1]]) {
+  for (const [a, b, off] of [[m.prevBtn, m.nextBtn, i === 0], [m.nextBtn, m.prevBtn, i === rp.steps.length - 1]]) {
     if (off && focused === a) b.focus({ preventScroll: true });
     a.disabled = off;
   }
+  const event = m.names.timeline[s.timelineIndex].event, about = R.disputeText(s);
+  const when = `${R.fmtCaseDate(s.localDate, { weekday: true })} \u00b7 ${R.stepTimeText(s)}`;
+  const labels = () => [timeChip(s), about && el('span', { class: 'rp-cert rp-cert--disputed' }, `Disputed: ${about}`), s.decisionPointIndexes.length > 0 && el('span', { class: 'rp-entry__flag' }, 'Decision point')];
+  m.whenOut.textContent = when;
   fill(m.nowBox,
-    el('p', { class: 'rp-now__when' }, `${R.fmtCaseDate(s.localDate, { weekday: true })} \u00b7 ${R.stepTimeText(s)} `, timeChip(s)),
-    caseText('p', 'rp-now__event', m.names.timeline[s.timelineIndex].event));
+    el('p', { class: 'rp-now__when' }, el('span', { class: 'eyebrow' }, `Entry ${i + 1}`), ` ${when}`),
+    el('div', { class: 'rp-now__labels' }, labels()),
+    caseText('p', 'rp-now__event', event));
+  fill(m.ctlEvent, el('div', { class: 'rp-now__labels' }, el('span', { class: 'rp-ctl__when' }, `${R.fmtCaseDate(s.localDate)} \u00b7 ${R.stepTimeText(s)}`), labels()), caseText('p', 'rp-ctl__eventtext', event));
   renderPositions();
-  // After the lists above the timeline have taken their new height, so the entry ends up where it is scrolled to.
-  if (jump || scroll || m.playing) scrollEntryIntoView(item, { jump });
+  if (jump || scroll || m.playing) scrollEntryIntoView(item);
   if (held) {
     const moved = held.getBoundingClientRect().top - heldTop;
     if (Math.abs(moved) >= 1) pageScroller(held).scrollTop += moved;
@@ -449,48 +509,31 @@ function goTo(index, { scroll = false, keep = false, hold = false, jump = false 
   if (!keep) remember();
 }
 
-// True where the timeline is a box that scrolls by itself (wide screens); on narrow screens it is
-// shown whole and the page scrolls.
-const timelineScrolls = () => { const o = getComputedStyle(m.timelineBox).overflowY; return o === 'auto' || o === 'scroll'; };
-
-// Wide screens: scrolls the timeline box only; the page itself is left where it is.
-// Narrow screens: the page is what scrolls. A link that names an entry (jump) always brings it
-// into view under the pinned map. Stepping and playback follow the entry only while the reader
-// is in the timeline; at the playback controls or in the panels the page stays where it is, and
-// the pinned map and its line show the entry.
-function scrollEntryIntoView(item, { jump = false } = {}) {
-  const box = m.timelineBox;
-  if (timelineScrolls()) {
-    if (box.scrollHeight <= box.clientHeight) return;
-    const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-    box.scrollTop = Math.max(0, top - 48);
-    return;
-  }
-  if (!jump) {
-    // "In the timeline": the playback controls have scrolled away and the timeline is on screen below the pinned map.
-    const pinBottom = m.pin.getBoundingClientRect().bottom;
-    const t = box.getBoundingClientRect();
-    if (m.controls.getBoundingClientRect().bottom > 1 || t.top >= window.innerHeight || t.bottom <= pinBottom + 60) return;
-  }
-  item.scrollIntoView({ block: 'start' }); // .rp-entry has a scroll margin that clears the pinned map
+// Stepping and playback keep the current entry in view in the timeline, wherever that scrolls: in
+// its own box on a desk, with the sheet on a smaller screen. Nothing else on the page moves.
+function scrollEntryIntoView(item) {
+  if (!item.getClientRects().length) return; // the timeline is not on screen
+  // Under the heading of its day, which stays at the top, and in a sheet under the row of tabs too.
+  bringTo(item, layout() === 'desk' ? 32 : 84);
 }
 
-// The three parts of the page, for the pinned bar and the skip links. Focus goes with the scroll.
+/** Scrolls whatever holds the node so that it stands `gap` px under the top of that. */
+function bringTo(node, gap = layout() === 'desk' ? 12 : 60) {
+  const sc = pageScroller(node);
+  if (sc === document.documentElement || sc === document.scrollingElement) return;
+  sc.scrollTop += node.getBoundingClientRect().top - sc.getBoundingClientRect().top - gap;
+}
+
+// The parts of the page, for the skip links. Focus goes with the scroll.
 function goRegion(region) {
   if (!m?.replay) return;
-  const narrow = !timelineScrolls();
-  if (region === 'playback') {
-    if (narrow) m.controls.scrollIntoView({ block: 'start' });
-    m.playBtn.focus({ preventScroll: narrow });
-  } else if (region === 'timeline') {
+  if (region === 'playback') { m.playBtn.focus({ preventScroll: true }); return; }
+  openPart(region === 'timeline' ? 'timeline' : 'case');
+  if (region === 'timeline') {
     const item = m.entryEls.get(m.stepIndex);
-    if (narrow) item.scrollIntoView({ block: 'start' });
-    else scrollEntryIntoView(item);
+    scrollEntryIntoView(item);
     item.querySelector('.rp-entry__head')?.focus({ preventScroll: true });
-  } else {
-    if (narrow) m.panelsEl.scrollIntoView({ block: 'start' });
-    m.tabBtns.get(m.tab)?.focus({ preventScroll: narrow });
-  }
+  } else m.tabBtns.get(m.tab)?.focus({ preventScroll: true });
 }
 
 function step(delta) {
@@ -596,8 +639,8 @@ function renderPositions() {
     el('span', { class: 'rp-pos__where' }, t.text,
       t.lastNamed && [' Last named in ', jumpBtn(t.lastNamed.stepIndex, `entry ${t.lastNamed.stepIndex + 1}, ${t.lastNamed.when}`), '. It is not carried over to this entry.'])))
     : el('li', { class: 'rp-pos__empty' }, 'Every team is named in this entry.'));
-  // The one line in the bar pinned under the map on narrow screens.
-  m.pinCap.textContent = R.pinCaption(pos, { map });
+  // The place of the entry in one line, in the playback bar.
+  m.cap.textContent = R.pinCaption(pos, { map });
 }
 
 // ---------- panels ----------
@@ -622,18 +665,18 @@ function showTab(id, { keep = false } = {}) {
   }
   m.panel.setAttribute('aria-labelledby', `rp-tab-${id}`);
   m.panel.dataset.tab = id;
-  m.body.dataset.tab = id; // the what-if needs a wider panel for its two columns
+  const wide = m.root.dataset.tab === 'whatif' || id === 'whatif';
+  m.root.dataset.tab = id; // the what-if needs a wider panel for its two columns
   fill(m.panel, PANELS[id]());
   m.panel.scrollTop = 0;
-  if (!keep) remember();
+  if (!keep) { openPart('case'); remember(); }
+  if (wide) m.float?.frame();
 }
 
 function focusDisputed(index) {
   const node = m.panel.querySelector(`[data-disputed="${index}"]`);
   if (!node) return;
-  // The panel scrolls by itself on wide screens; on narrow ones the page does.
-  if (m.panel.scrollHeight > m.panel.clientHeight + 1) m.panel.scrollTop = Math.max(0, node.offsetTop - 12);
-  else node.scrollIntoView({ block: 'start' });
+  bringTo(node);
   node.classList.add('is-target');
   node.focus({ preventScroll: true });
 }
@@ -663,7 +706,7 @@ const PANELS = {
         return el('li', { 'data-disputed': d.index, tabindex: '-1' },
           caseText('h3', 'rp-disputed__point', dn.point),
           el('ol', { class: 'rp-versions' }, d.versions.map((v, i) => el('li', {},
-            el('div', { class: 'label' }, `Version ${i + 1} of ${d.versions.length}`),
+            el('div', { class: 'rp__k' }, `Version ${i + 1} of ${d.versions.length}`),
             caseText('p', 'rp-cited__text', dn.versions[i]), sourceList(v.sources)))),
           besideNames(dn),
           el('p', { class: 'rp__small' }, d.linkNote, d.links.map((l) => [' ', jumpBtn(l.stepIndex)])));
@@ -744,7 +787,7 @@ const PANELS = {
       return [
         h(2, 'People'),
         el('p', { class: 'rp__lead' }, 'Names are hidden.'),
-        note(`${honesty('roles')} Turn on \u201c${R.SHOW_NAMES_LABEL}\u201d at the top of the page to list the people the cited sources name, each with the source.`),
+        note(`${honesty('roles')} Turn on \u201c${R.SHOW_NAMES_LABEL}\u201d beside the case picker to list the people the cited sources name, each with the source.`),
       ];
     }
     const byTeam = [...m.replay.teams.map((t) => ({ label: t.label, code: m.codes.get(t.id), people: nm.people.filter((p) => p.teamId === t.id) })),
@@ -838,7 +881,7 @@ function renderWhatIfBody() {
   const choices = [];
   const syncChoices = () => { for (const c of choices) c.btn.setAttribute('aria-pressed', String(c.on())); o2Box.hidden = form.oxygenMode !== 'bottles'; };
   const choiceBtn = (id, text, on, set) => {
-    const btn = el('button', { type: 'button', class: 'btn', id, 'aria-pressed': String(on()), onClick: () => { set(); changed(); syncChoices(); } }, text);
+    const btn = el('button', { type: 'button', class: 'glass-button rp-choice', id, 'aria-pressed': String(on()), onClick: () => { set(); changed(); syncChoices(); } }, text);
     choices.push({ btn, on });
     return btn;
   };
@@ -905,8 +948,8 @@ function renderWhatIfBody() {
   const itinerary = el('fieldset', { class: 'rp-wi__set' }, el('legend', {}, `Itinerary \u00b7 ${form.nights.length} days from ${R.fmtCaseDate(form.nights[0].date)}`),
     el('p', { class: 'rp__small' }, `The first day is the date of this team\u2019s first entry in the case, not a stated start of the expedition. The case states the sleeping place for ${form.nights.length - unstatedSleep} of ${form.nights.length} nights.`),
     el('div', { class: 'rp-wi__bulk' },
-      bulkSleep, el('button', { type: 'button', class: 'btn', id: 'rp-wi-bulk-sleep-go', onClick: () => fillAll('sleep', bulkSleep.value) }, 'Fill empty nights'),
-      bulkHigh, el('button', { type: 'button', class: 'btn', id: 'rp-wi-bulk-high-go', onClick: () => fillAll('high', bulkHigh.value) }, 'Fill empty high points')),
+      bulkSleep, el('button', { type: 'button', class: 'glass-button', id: 'rp-wi-bulk-sleep-go', onClick: () => fillAll('sleep', bulkSleep.value) }, 'Fill empty nights'),
+      bulkHigh, el('button', { type: 'button', class: 'glass-button', id: 'rp-wi-bulk-high-go', onClick: () => fillAll('high', bulkHigh.value) }, 'Fill empty high points')),
     el('ol', { class: 'rp-nights' }, form.nights.map((n) => el('li', { class: ['rp-night', n.isSummitDay && 'rp-night--summit'] },
       el('span', { class: 'rp-night__date' }, R.fmtCaseDate(n.date, { year: false }), n.isSummitDay && ' \u00b7 summit day', n.index === form.summitDay - 1 && ' \u00b7 night before'),
       el('label', { class: 'rp-night__f' }, el('span', {}, 'High point'),
@@ -920,7 +963,7 @@ function renderWhatIfBody() {
 
   w.status = el('div', { class: 'rp-wi__status', role: 'status' });
   w.out = el('div', { class: 'rp-wi__out' });
-  const runBtn = el('button', { type: 'button', class: 'btn btn--primary', id: 'rp-wi-run', onClick: runWhatIf }, 'Run the simulator');
+  const runBtn = el('button', { type: 'button', class: 'glass-button rp-wi__run', id: 'rp-wi-run', onClick: runWhatIf }, 'Run the simulator');
   fill(w.body,
     h(3, 'Stated by the case'), statedList,
     plan.caveats.length > 0 && el('ul', { class: 'rp-list rp__small' }, plan.caveats.map((c) => el('li', {}, c))),
