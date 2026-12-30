@@ -8,6 +8,7 @@ import { el, fill, chip, limitsDetails, waypointStatusList, fmtNum, fmtRange, NO
 import { segments } from '../glass.js';
 import { floating, stripFor, option } from '../float.js';
 import { LIMITS as SOLAR_LIMITS } from '../solar.js';
+import { createFlyover } from './flyover.js';
 import * as L from './view3d-logic.js';
 
 const CSS_ID = 'view3d-css';
@@ -24,8 +25,9 @@ const shortName = (name) => String(name ?? '').replace(/\s*\(.*\)\s*$/, '');
 const altText = (w) => (Math.round(w.altMinM) === Math.round(w.altMaxM) ? `${fmtNum(w.altM)} m` : `${fmtRange(w.altMinM, w.altMaxM)} m`);
 
 function ensureCss() {
-  if (document.getElementById(CSS_ID)) return;
-  document.head.append(el('link', { id: CSS_ID, rel: 'stylesheet', href: new URL('./view3d.css', import.meta.url).href }));
+  for (const [id, file] of [[CSS_ID, './view3d.css'], ['flyover-css', './flyover.css']]) {
+    if (!document.getElementById(id)) document.head.append(el('link', { id, rel: 'stylesheet', href: new URL(file, import.meta.url).href }));
+  }
 }
 
 let cleanup = null;
@@ -404,6 +406,7 @@ function mount(host, ctx) {
 
   const left = el('aside', { class: 'fl-shell v3d__left', 'aria-label': 'Viewpoint and readouts' });
   const right = el('aside', { class: 'fl-shell v3d__right', 'aria-label': 'Light, weather, sight line and notes' });
+  let fly = null;
   const strip = stripFor(view, terrainHost, terrain, 'Terrain is drawn by the 3D host. This page sends it the viewpoint, the sun, the cloud and the route.');
   const float = floating({
     root, label: '3D view panels', strip,
@@ -412,9 +415,29 @@ function mount(host, ctx) {
       { name: 'right', shells: [{ node: right, wells: [seg.bar, paneLight, paneWeather, paneSight, paneNotes] }] },
     ],
     sheet: { headScrolls: true, head: [headWell], body: [viewWell, seg.bar, paneLight, paneWeather, paneSight, paneNotes] },
-    onFrame: (over) => view.setFurniture?.(over),
+    // While the panels are folded away for a flyover the camera is the flyover's.
+    onFrame: (over) => { if (!root.classList.contains('is-flying')) view.setFurniture?.([...over, ...(fly ? [fly.bar, fly.chips] : [])]); },
   });
   disposers.push(() => float.stop());
+  // A strip of two lines or more pushes what stands over it up by as much.
+  const stripSize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+    const line = strip.querySelector('summary').getBoundingClientRect().height;
+    root.style.setProperty('--strip-h', `${line}px`);
+    root.style.setProperty('--foot', `${Math.max(52, line + 8)}px`);
+  }) : null;
+  stripSize?.observe(strip.querySelector('summary'));
+  disposers.push(() => stripSize?.disconnect());
+
+  // ---------- flyover, picture, video, link ----------
+  fly = createFlyover({
+    root, view, store, peak, route, terrain, placement, embedded,
+    loadTerrain: () => ctx.loadTerrain(peak.id), placementFor: (t) => core.routes.routePlacement(route, peak, t),
+    overRow: () => float.sheet.over,
+    getMinutes: () => state.minutes, getStandId: () => state.standId, getRouteLine: () => state.routeLine && Boolean(placement.mapped),
+    onOpen: (open) => { if (!open) updateCamera(true); },
+  });
+  disposers.push(() => fly.stop());
+  root.flyover = fly; // for the browser checks
 
   // ---------- camera readouts ----------
   function updateCamera(force = false) {
@@ -548,7 +571,24 @@ function mount(host, ctx) {
   updateCamera(true);
   float.frame();
   updateCamera(true);
+  openShared(st.sharedView);
   if (view.webgl !== false) raf = requestAnimationFrame(tick);
+
+  // A link to a view (../share.js), taken once: where the camera was, which layers and what time of day.
+  function openShared(link) {
+    if (!link) return;
+    store.set({ sharedView: null });
+    if (link.routeId !== route.id) return;
+    if (link.layers && placement.mapped) setRouteLine(link.layers.route);
+    if (link.minutes !== null) { state.followClock = false; setMinutes(link.minutes); }
+    if (view.webgl === false) return;
+    if (link.camera) view.setCamera(link.camera);
+    else if (link.stand && poly.some((w) => w.id === link.stand.waypointId)) {
+      state.standId = standSelect.value = link.stand.waypointId;
+      view.setCamera({ preset: 'standHere', ...link.stand });
+    }
+    updateCamera(true);
+  }
 }
 
 export default {

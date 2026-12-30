@@ -135,3 +135,29 @@ html[data-view="peaks"][data-layout="side"] .topbar__brand { display: flex; }
 
 @media (prefers-reduced-motion: reduce) { .globe.is-ready .globe__canvas, .flight.is-over, .pk .pk-hud { transition: none; } }
 @media (forced-colors: active) { .globe-label__plate, .flight__plate { background: Canvas; border: 1px solid CanvasText; } .pk-tag { border: 1px solid CanvasText; } .pk-row.is-selected { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+/* ---------- inside a 3D host (overlay): the globe hides its picture and takes every click ---------- */
+
+html[data-embed="overlay"][data-view="peaks"], html[data-embed="overlay"][data-view="peaks"] body { background: #0A0D10; }
+html[data-embed="overlay"][data-view="peaks"] .view, html[data-embed="overlay"] .pk, html[data-embed="overlay"] .pk .immersive__map, html[data-embed="overlay"] .pk .pk-hud { pointer-events: auto; }
+html[data-embed="overlay"] .pk .strip { left: var(--edge); right: auto; }
+html[data-embed="overlay"] .pk .strip__open { margin-left: 12px; }
+html[data-embed="overlay"][data-view="peaks"] #host-chip, html[data-embed="overlay"][data-view="peaks"] #host-readout { display: none; }
+/* The page paints what is behind its panels here, so it may blur that itself. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-embed="overlay"][data-view="peaks"][data-glass="full"] .glass { -webkit-backdrop-filter: var(--shell-filter); backdrop-filter: var(--shell-filter); }
+}
+/* The way to the globe stays at every width: the sign alone where the name has no room. */
+@media (min-width: 761px) { html[data-embed="overlay"] a.topbar__brand[href] { display: flex; } }
+@media (min-width: 761px) and (max-width: 1500px) { html[data-embed="overlay"]:not([data-view="peaks"]) a.topbar__brand[href] { font-size: 0; gap: 0; width: 44px; padding: 0; justify-content: center; } }
+
+/* The wait for the mountain: over everything, or an opaque ground under the panels. */
+.hostwait { position: fixed; inset: 0; z-index: 61; background: #0A0D10; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px calc(48px + var(--safe-b)); }
+html[data-flight] .hostwait:not(.hostwait--behind) { background: transparent; }
+html[data-cover="wait"] .flight__foot { display: none; }
+.hostwait--behind { z-index: 0; align-items: center; padding-bottom: 0; background: radial-gradient(120% 90% at 50% 0, #1B2A3B 0, #0F161F 55%, #0A0D10 100%); }
+.hostwait__plate { max-width: 460px; padding: 14px 20px; text-align: center; }
+.hostwait--behind .hostwait__plate { max-width: 340px; }
+.hostwait__said { font-size: 15px; line-height: 1.5; }
+.hostwait__choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.hostwait__choices:empty { display: none; }

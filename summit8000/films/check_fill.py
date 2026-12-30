@@ -21,7 +21,8 @@ def look(cam, ter, mask, i, n=200):
 def peak(path):
     n = os.path.basename(path).rsplit("-", 2)[0]; return json.load(open(os.path.join(o.HERE, "shots", n + ".json"), encoding="utf-8"))["peak"]
 
-def report(cam, peak, seconds=(0, 6, 11, 14, 17, 20.5, 23.9)):
+def report(cam, peak, seconds=None):
+    T = len(cam["frames"]) / cam["fps"]; seconds = seconds or [T * q for q in (0, .15, .3, .45, .6, .8, .995)]
     ter = o.Terrain(peak); f = os.path.join(o.ROOT, "terrain", "hma", peak + ".fill.bin")
     if os.path.exists(f): m = np.fromfile(f, np.uint8); m = m.reshape((int(m.size ** .5),) * 2)
     else: m = (np.asarray(Image.open(os.path.join(o.ROOT, "unreal", "Tools", "real_ground", peak + ".png")).convert("L")) < 128).astype(np.uint8)     # coarser map made by the PC session

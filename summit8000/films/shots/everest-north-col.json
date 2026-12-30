@@ -8,32 +8,53 @@
  ],
  "summit_m": 8839,
  "fps": 24,
- "seconds": 24,
+ "seconds": 38,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "A long plume streaming east from the summit; clear below.",
- "light": "Early sun from the east on the North Ridge, the Great Couloir still in shade.",
- "sun_stands_for": "2025-05-20T08:00 local time",
+ "test_still_seconds": 26,
+ "cloud": "A long summit plume streaming away to the east-southeast, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "Sunrise from the east-northeast. The Northeast Ridge catches fire first, then the light spills down the North Ridge as the camera turns toward it; the Great Couloir stays blue.",
+ "sun_stands_for": "2025-05-20T05:30 local time, moving on to 06:00 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 84.9,
-   "height": 36.48
+   "azimuth": 69.6,
+   "height": 4.26
   },
   {
-   "t": 24,
-   "azimuth": 84.9,
-   "height": 36.48
+   "t": 38,
+   "azimuth": 72.85,
+   "height": 10.53
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 132,
+   "to": 260,
+   "inner": 7,
+   "outer": 30,
+   "base": 5200,
+   "top": 8900,
+   "amount": 0.8,
+   "density": 1
+  }
+ ],
+ "arc": {
+  "from": 352,
+  "to": 400
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 22,
-   "km": 16.5,
-   "alt": 8700,
+   "km": 18,
+   "alt": 8900,
    "hfov": {
     "16x9": 15,
     "9x16": 8.8
@@ -50,10 +71,9 @@
    }
   },
   {
-   "t": 6.5,
-   "bearing": 20.5,
-   "km": 16.5,
-   "alt": 8750,
+   "t": 8.5,
+   "km": 18,
+   "alt": 8950,
    "hfov": {
     "16x9": 15,
     "9x16": 8.8
@@ -70,42 +90,40 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 8,
-   "km": 16.5,
-   "alt": 9300,
+   "t": 21,
+   "km": 18,
+   "alt": 9400,
    "hfov": {
-    "16x9": 28,
-    "9x16": 16
+    "16x9": 30,
+    "9x16": 14.5
    },
    "summit_at": {
     "16x9": [
-     0.6,
-     0.16
+     0.45,
+     0.2
     ],
     "9x16": [
-     0.66,
-     0.34
+     0.36,
+     0.36
     ]
    }
   },
   {
-   "t": 24,
-   "bearing": 6.5,
-   "km": 16.5,
-   "alt": 9350,
+   "t": 38,
+   "km": 18,
+   "alt": 9500,
    "hfov": {
-    "16x9": 27.5,
-    "9x16": 15.8
+    "16x9": 30,
+    "9x16": 14.5
    },
    "summit_at": {
     "16x9": [
-     0.6,
-     0.16
+     0.45,
+     0.2
     ],
     "9x16": [
-     0.66,
-     0.34
+     0.36,
+     0.36
     ]
    }
   }

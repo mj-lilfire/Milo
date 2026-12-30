@@ -9,4 +9,4 @@ Film `kangchenjunga`, route `kangchenjunga-sw-face`. For films only, not for nav
 - **Left out:** Everything below the plateau: the guide describes a saddle with a 200 m drop beyond it, and our ground does not show that drop where the height would fit.
 - **Left out:** The listed positions of Base Camp and Camps 1 to 4 have no source and are not used.
 
-Sun: calculated for 2025-05-16 15:10 local time. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-05-16 16:50 local time, moving on to 17:20 during the shot. Snow, rock detail and cloud are illustrative.

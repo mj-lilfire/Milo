@@ -518,6 +518,9 @@ function paceText(v, target) {
   return d ? { text: d.text, range: d.rangeText, tone: d.tone } : { text: NO_VALUE, tone: 'muted' };
 }
 
+const figureCell = (key, label, value, missing) => el('span', { class: ['live-member__cell', `live-member__cell--${key}`, (value === null || value === 'No fix') && 'live-member__cell--none'] },
+  el('span', { class: 'sr' }, label), value ?? [el('span', { 'aria-hidden': 'true' }, '\u2013'), el('span', { class: 'sr' }, missing)]);
+
 function memberRow(st, v, off) {
   const selected = st.selectedMemberId === v.id;
   const target = L.shortName(st.route.waypoints.find((w) => w.id === st.scenario.plan.targetWaypointId)?.name ?? 'target');
@@ -537,13 +540,15 @@ function memberRow(st, v, off) {
     el('span', { class: `live-member__num live-member__num--${shape}`, 'aria-hidden': 'true' }, v.number ?? ''),
     el('span', { class: 'live-member__name' }, v.name),
     // One line: oxygen left, height and age of the last fix. The rest opens with the row.
-    o2 && el('span', { class: 'live-member__cell live-member__cell--o2' }, el('span', { class: 'sr' }, 'oxygen left '), o2),
+    // Every row has all three figures: a missing one keeps its place, or the next would stand under its heading.
+    figureCell('o2', 'oxygen left ', o2, v.oxygen && !v.oxygen.usesOxygen ? 'none entered' : 'not known'),
     v.progress.hasFix
       ? [el('span', { class: 'live-member__cell live-member__cell--alt' }, el('span', { class: 'sr' }, 'height '), Number.isFinite(v.altitudeM) ? `${fmtNum(v.altitudeM)} m` : 'no height'),
         el('span', { class: ['live-member__cell', 'live-member__cell--age', v.stale && 'is-stale'] }, el('span', { class: 'sr' }, 'last fix '), ageText(v.fixAgeMinutes), v.position?.estimated && el('span', { class: 'live-member__est' }, 'est.'))]
-      : el('span', { class: 'live-member__cell live-member__cell--none' }, v.sampleWithheld ? 'Sample position not shown' : 'No fix'),
+      : [figureCell('alt', 'height ', null, 'not known'), figureCell('age', 'last fix ', v.sampleWithheld ? null : 'No fix', 'sample position not shown')],
+    v.sampleWithheld && !v.progress.hasFix && el('span', { class: 'live-member__held' }, 'Sample position not shown'),
     // Said on every row when the team is a mix; when every row is sample the heading says it once.
-    el('span', { class: ['live-member__src', m.allSample && 'sr'] }, v.sample ? sampleChip('Sample') : chip('Imported', { title: 'Fixes parsed from the text or file you supplied.' })));
+    el('span', { class: ['live-member__src', m.allSample && 'sr'] }, v.sample ? sampleChip('Sample') : (v.progress.hasFix || v.fixSource) && chip('Imported', { title: 'Fixes parsed from the text or file you supplied.' })));
 
   const how = []; // pace basis and the oxygen arithmetic, opened on a tap
   const always = []; // shown whether or not the row is open: trouble with the fix, and what a feed does not say

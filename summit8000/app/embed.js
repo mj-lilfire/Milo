@@ -86,7 +86,8 @@ export function createApplyShared({ dataset, selectRoute }) {
     const plain = {};
     for (const key of ['selectedMemberId', 'camera', 'sun', 'weatherScenario']) if (key in patch) plain[key] = patch[key];
     if (patch.layers) plain.layers = { ...(st.layers ?? {}), ...patch.layers };
-    let routeId = 'routeId' in patch ? patch.routeId : undefined;
+    // null: a page has its globe open and shows no route. That is no choice of a route here.
+    let routeId = patch.routeId ?? undefined;
     if (routeId === undefined && 'peakId' in patch && patch.peakId !== st.peak?.id) {
       routeId = dataset.peaks.find((p) => p.id === patch.peakId)?.routes[0] ?? null;
     }
@@ -288,6 +289,8 @@ export function cameraReadout(camera) {
 export function createScenePublisher({ store, send, isDriver, teamView, hazardCellsFor, loadTerrain, defer = (fn) => setTimeout(fn, 40) }) {
   const last = { route: null, markers: null, hazards: null };
   let markers = [];
+  let covered = false; // the globe is open: no route, no team and no cells on the host's picture
+  let teamHidden = false; // Replay and History are open: the sample team must not be taken for the people of a case
   let pending = false, stopped = false, hazardToken = 0;
   let announced = null, busy = null; // hazard keys said to be in work, and being worked out
   let viewScene = null; // the message of an open view that draws its own cells; it stands in for the layer's
@@ -309,21 +312,22 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
   }
 
   function publishRoute(st, pl) {
-    const payload = routeScene(st.route, st.peak, { placement: pl.placement, terrain: pl.terrain });
+    const payload = covered ? { routeId: null, polyline: [], waypoints: [] } : routeScene(st.route, st.peak, { placement: pl.placement, terrain: pl.terrain });
     const key = JSON.stringify(payload);
     if (key !== last.route && send('route', payload)) last.route = key;
   }
 
   function publishMarkers(st, pl) {
     let team = [];
-    try { team = teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now, placement: pl.placement }); } catch (err) { console.warn('Scene: team positions could not be computed.', err); }
+    if (!teamHidden && !covered) try { team = teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now, placement: pl.placement }); } catch (err) { console.warn('Scene: team positions could not be computed.', err); }
     const payload = markersScene(team, { now: st.now, selectedMemberId: st.selectedMemberId });
     markers = payload.markers;
     const key = JSON.stringify(payload);
     if (key !== last.markers && send('markers', payload)) last.markers = key;
   }
 
-  const hazardKey = (st) => `${st.route.id}:${Boolean(st.layers?.hazards)}`;
+  const hazardKey = (st) => `${st.route.id}:${hazardsOn(st)}`;
+  const hazardsOn = (st) => Boolean(st.layers?.hazards) && !covered;
   function sendHazards(payload, key) {
     if (send('hazardCells', payload)) { last.hazards = key; return payload; }
     // Refused by our own side of the bridge (too large, or not valid): the host is told that much.
@@ -338,7 +342,7 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
     const key = hazardKey(st);
     if (viewScene || key === last.hazards || key === announced) return;
     announced = key;
-    if (!st.layers?.hazards) return;
+    if (!hazardsOn(st)) return;
     send('hazardCells', hazardStatusScene('working', '', st.route));
     store.set({ hazardScene: { status: 'working' } });
   }
@@ -360,7 +364,7 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
     // The layer is off: an empty set clears the host. Nothing has been checked and nothing has
     // failed, so it goes out as 'working', which no host can read as "no hazard".
     let payload = hazardStatusScene('working', HAZARD_OFF_REASON, st.route), counts = null;
-    if (st.layers?.hazards) {
+    if (hazardsOn(st)) {
       try {
         const terrain = await loadTerrain(st.peak.id);
         await new Promise((done) => { defer(done); }); // a paint: the page says it is working
@@ -382,7 +386,7 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
     if (!current()) return;
     const sent = sendHazards(payload, key);
     busy = null;
-    store.set({ hazardScene: st.layers?.hazards ? { ...hazardInfo(sent), counts } : null });
+    store.set({ hazardScene: hazardsOn(st) ? { ...hazardInfo(sent), counts } : null });
   }
 
   function run(force) {
@@ -392,7 +396,8 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
     if (!st.route || !st.peak || !st.scenario || !st.now) return;
     if (force) { last.route = last.markers = last.hazards = announced = busy = null; }
     announceHazards(st);
-    const ready = placed.routeId === st.route.id ? placed : null;
+    // Nothing is worked out under the cover, so no terrain is loaded for it.
+    const ready = covered ? { placement: null, terrain: null } : placed.routeId === st.route.id ? placed : null;
     const sendScene = (pl) => {
       if (!pl || stopped || !isDriver()) return;
       const now = store.get();
@@ -430,6 +435,24 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
       hazardToken += 1;
       if (cells === null) { run(false); return; }
       if (isDriver()) sendHazards(viewScene, 'view');
+    },
+    /** Takes the sample team off the host's picture (an empty set replaces the last one), or puts it back. */
+    hideTeam(hidden) {
+      if (teamHidden === Boolean(hidden)) return;
+      teamHidden = Boolean(hidden);
+      run(false);
+    },
+    /**
+     * The globe covers the host's picture: an empty route, no markers and no cells (the answer of a
+     * layer that is off) replace what was sent. Uncovered, everything goes out again.
+     */
+    cover(on) {
+      if (covered === Boolean(on)) return;
+      covered = Boolean(on);
+      placeToken += 1; // a placement on its way must not send the route under the cover
+      hazardToken += 1;
+      last.route = last.markers = last.hazards = announced = busy = null;
+      run(false);
     },
     /** The markers last computed, for matching a host pick to a member. */
     markers: () => markers,

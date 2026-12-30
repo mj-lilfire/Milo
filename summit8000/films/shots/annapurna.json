@@ -8,32 +8,64 @@
  ],
  "summit_m": 8092,
  "fps": 24,
- "seconds": 24,
+ "seconds": 40,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "A sea of cloud filling the valleys to about 4,500 m, its top catching the light; a thin plume off the summit; the north face clear.",
- "light": "The best light of the series: the last half hour of sun, deep gold to rose, raking from the west-northwest over the north face while the valleys go blue.",
- "sun_stands_for": "2025-05-24T18:10 local time",
+ "test_still_seconds": 26,
+ "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "The best light of the series: the last half hour of sun, deep gold to rose, raking over the north face while the valleys go blue.",
+ "sun_stands_for": "2025-05-24T18:15 local time, moving on to 18:45 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 288.87,
-   "height": 9.11
+   "azimuth": 289.42,
+   "height": 8.07
   },
   {
-   "t": 24,
-   "azimuth": 288.87,
-   "height": 9.11
+   "t": 40,
+   "azimuth": 292.81,
+   "height": 1.93
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 34,
+   "to": 153,
+   "inner": 7,
+   "outer": 30,
+   "base": 5200,
+   "top": 8100,
+   "amount": 0.8,
+   "density": 1
+  },
+  {
+   "name": "front",
+   "from": 224,
+   "to": 323,
+   "inner": 5.5,
+   "outer": 14.0,
+   "base": 3000,
+   "top": 5000,
+   "amount": 0.8,
+   "density": 0.3
+  }
+ ],
+ "arc": {
+  "from": 254,
+  "to": 293
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 258,
-   "km": 17,
-   "alt": 7500,
+   "km": 18.0,
+   "alt": 7900,
    "hfov": {
     "16x9": 13,
     "9x16": 7.8
@@ -50,10 +82,9 @@
    }
   },
   {
-   "t": 7,
-   "bearing": 259.5,
-   "km": 17,
-   "alt": 7600,
+   "t": 8.5,
+   "km": 18.0,
+   "alt": 7950,
    "hfov": {
     "16x9": 13,
     "9x16": 7.8
@@ -70,42 +101,40 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 272,
-   "km": 17,
+   "t": 23,
+   "km": 18.5,
    "alt": 8700,
    "hfov": {
-    "16x9": 33,
-    "9x16": 23
+    "16x9": 31,
+    "9x16": 18.5
    },
    "summit_at": {
     "16x9": [
      0.74,
-     0.17
+     0.18
     ],
     "9x16": [
-     0.84,
-     0.36
+     0.82,
+     0.44
     ]
    }
   },
   {
-   "t": 24,
-   "bearing": 273.5,
-   "km": 17,
-   "alt": 8750,
+   "t": 40,
+   "km": 18.3,
+   "alt": 8800,
    "hfov": {
-    "16x9": 33,
-    "9x16": 23
+    "16x9": 31,
+    "9x16": 18.5
    },
    "summit_at": {
     "16x9": [
-     0.74,
-     0.17
+     0.7,
+     0.18
     ],
     "9x16": [
-     0.84,
-     0.36
+     0.82,
+     0.44
     ]
    }
   }

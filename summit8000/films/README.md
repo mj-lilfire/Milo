@@ -41,6 +41,16 @@ Breaks in any line shorter than 160 m are closed: they are bumps in the ground, 
 
 `check_fill.py CAMERA.json` reports how much of each frame is filler (no 8 m survey, only the smooth 30 m model) and how near it is. Filler nearer than about 12 km looks melted. The films keep it under 6% of the frame; a longer lens from further away is usually the answer.
 
+### Parts of the route behind the mountain
+
+By default they are not drawn. With `"hidden": {"strength": 0.35}` in a plan's `route`, they are drawn as a faint line in the same colour with no dark edge, and the plan must carry a caption of kind `faint`, "Faint line: behind the mountain", which shows only while there are any. Solid still means mapped and dashed still means not mapped, so a hidden, unmapped part is faint and dashed. Optional `start` delays the faint parts. In `films.json` it is the film's `hidden` field. Off for K2.
+
+### Turning shots
+
+`"arc": [from, to]` in `films.json` turns the camera about the summit between two bearings in one sweep that starts at half speed, so it is felt at once, and settles at the end. `arcs.py FILM` measures every bearing around the mountain to find sweeps that stay clean. `make_camera.py` reports the turn and how fast the near ground glides (limit 9% of the picture a second; the finished K2 film is about 6%). `test_stills_seconds` names the start, middle and end stills. `when_end` moves the sun during the shot.
+
+`cloud_layers` places the cloud: a wedge about the summit with compass bearings `from`/`to`, `inner`/`outer` distance in km, `base` and `top` in metres, an optional `top_9x16` for the phone render only, `amount` (0 to 1) and `density` (1 solid, about 0.04 mist). `top` is the highest billow: most tops reach 65 to 100% of the depth. `cloud_room.py FILM` checks that it is in the picture at all three stills and not over the route.
+
 ## Sunrise film and `sun.py`
 
 `sun.py PEAK DATE FROM TO` gives the real sun direction for each five minutes and how much of the visible ground it reaches at each height. `shots/k2-sunrise` (17 s, no route) uses 25 September, 05:46 to 06:02 at K2: the upper mountain is lit and the valley is still in shadow. The camera file carries the sun for every frame; if Unreal cannot animate it, use `sun_if_fixed`. Midsummer does not work from the south, because the sun rises too far north.
@@ -81,7 +91,7 @@ Checked by the creative director on two real Unreal frames on 30 December 2026: 
 
 ## Plan file
 
-- `route`: `id` as in `camp-positions/`, `start`, `end` and `draw_seconds` in seconds. Optional: `camps` (list of ids), `max_labels` (3 at most), `colour`.
+- `route`: `id` as in `camp-positions/`, `start`, `end` and `draw_seconds` in seconds. Optional: `camps` (list of ids), `max_labels` (4 at most on wide films, 3 on tall), `colour`.
 - `title`: `text`, `start`, `end`, `reveal`, `width` (share of the frame), `foot` (height of the letters' feet, 0 top), `light` (`sunset` or `day`), and `style`: `wide` or `tall`. Without `style` every film uses `LETTERING` near the top of `overlay.py`, now `tall`.
 - The title hides behind the mountain using the terrain's own skyline. Cloud in front of the letters needs `--mattes`: a black and white frame for each camera frame, white where the sky is clear.
 - `summit_label`: `text`, `start`, `end`. Keeps the mountain's name on its summit after the route fades. Use it whenever another summit stands higher in the frame.
@@ -93,7 +103,7 @@ Checked by the creative director on two real Unreal frames on 30 December 2026: 
 - Draw a line where OpenStreetMap has none, or close the known 118 m gap on the North Col line.
 - Draw a camp with no confirmed position, or one that disagrees with the ground. For K2 that removes base camp, Camp 3 and Camp 4.
 - Draw parts of a route hidden behind the mountain.
-- Show more than three labels, overlap them, or leave the safe area.
+- Show more than four labels on a wide film or three on a tall one, overlap them, or leave the safe area.
 
 A camp more than 400 m from the mapped line (K2 Camp 2) appears only if named in `camps`.
 

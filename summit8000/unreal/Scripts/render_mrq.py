@@ -316,6 +316,11 @@ def add_job(queue, shot, seq_path, out_dir, depth=False):
             for k, v in (("r.RayTracing.Culling", 0.0), ("r.PathTracing.EnableReferenceAtmosphere", 1.0),
                          ("r.PathTracing.MaxBounces", 8.0)) + ((("r.PathTracing.Denoiser", 1.0), ("r.PathTracing.MaxBounces", 5.0)) if FLY else ()):
                 cv.add_or_update_console_variable(k, v)
+            # Placed cloud banks and the snow plume have finer edges than the default cloud map can see: that gave bright
+            # sparks at cloud edges and grain round the plume. A finer map, and a ceiling on single very bright paths.
+            for k, v in (("r.PathTracing.CloudAccelerationMap.Resolution", 1024.0), ("r.PathTracing.CloudAccelerationMap.NumSamples", 256.0),
+                         ("r.PathTracing.MaxPathIntensity", float(os.environ.get("S8K_MAX_PATH", "4")))):
+                cv.add_or_update_console_variable(k, v)
     except Exception as e:
         log("console variable setting skipped: %s" % e)
 

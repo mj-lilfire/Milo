@@ -11,18 +11,21 @@
  },
  "summit_label": {
   "text": "Dhaulagiri",
-  "start": 16.299999999999997,
-  "end": 24.4
+  "start": 22.5,
+  "end": 36.4
  },
  "route": {
   "id": "dhaulagiri-ne-ridge",
-  "start": 10.7,
-  "draw_seconds": 5.6,
-  "end": 20.9,
+  "start": 16,
+  "draw_seconds": 6.5,
+  "end": 32.9,
   "camps": [
    "ne-col"
   ],
-  "approximate": true
+  "approximate": true,
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "captions": [
   {
@@ -34,18 +37,26 @@
   },
   {
    "kind": "note",
-   "start": 10.7,
-   "end": 20.7,
+   "start": 16,
+   "end": 32.699999999999996,
    "text": "Dashed: approximate, not mapped. Upper line follows the 1960 ridge; teams now climb just below it. Not for navigation.",
    "y": 0.0871,
    "size": 22,
    "x": 0.5
   },
   {
+   "kind": "faint",
+   "start": 16,
+   "end": 32.699999999999996,
+   "text": "Faint line: behind the mountain",
+   "y": 0.9288,
+   "x": 0.3796
+  },
+  {
    "kind": "credit",
    "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail, smoothing of the snow surface, and cloud are illustrative.",
-   "start": 20.95,
-   "end": 24.6
+   "start": 32.949999999999996,
+   "end": 36.6
   }
  ]
 }

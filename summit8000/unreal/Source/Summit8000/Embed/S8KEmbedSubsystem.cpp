@@ -6,6 +6,7 @@
 #include "SS8KMapOverlay.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "AssetCompilingManager.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
@@ -15,6 +16,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PawnMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Framework/Application/SlateApplication.h"
 #include "HAL/IConsoleManager.h"
@@ -32,6 +34,7 @@
 #include "Misc/Paths.h"
 #include "SWebBrowser.h"
 #include "Styling/CoreStyle.h"
+#include "UObject/UnrealType.h"
 #include "UnrealClient.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -161,6 +164,7 @@ void US8KEmbedSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Protocol.OnRelay = [this](const FString& Text, int32 From) { SendToPanels(Text, From); };
 	Protocol.OnStateChanged = [this](const TArray<FString>& Keys) { OnStateChanged(Keys); };
 	Protocol.OnScene = [this](const FString& Type, const TSharedPtr<FJsonObject>& Payload) { OnScene(Type, Payload); };
+	Protocol.OnPageConnected = [this]() { LevelWatch.Repeat(); };
 	Protocol.OnNote = [](const FString& Text) { UE_LOG(LogS8KEmbed, Warning, TEXT("%s"), *Text); };
 
 	IConsoleManager& Console = IConsoleManager::Get();
@@ -243,7 +247,7 @@ void US8KEmbedSubsystem::OpenPanels()
 		const int32 Index = Panels.AddDefaulted();
 		FPanel& Panel = Panels[Index];
 		Panel.Edge = Edge;
-		Panel.Url = BaseUrl + (bOverlay ? FString(TEXT("index.html?embed=overlay")) : FString(TEXT("index.html?embed=panel&panel=")) + Edge);
+		Panel.Url = S8KEmbedMath::PageUrl(BaseUrl, Edge, FParse::Param(FCommandLine::Get(), TEXT("S8KStartLive")));
 
 		US8KEmbedBridge* Bridge = NewObject<US8KEmbedBridge>(this);
 		Bridge->WidgetIndex = Index;
@@ -612,20 +616,24 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 
 	if (!PendingLevel.IsEmpty())
 	{
-		// A few frames' wait lets the notice appear before loading stops the picture.
+		// A few frames' wait lets the cover appear before loading stops the picture.
 		if (--PendingLevelTicks <= 0)
 		{
-			const FString Level = PendingLevel;
+			const FString Package = PendingLevel;
 			PendingLevel.Reset();
-			UE_LOG(LogS8KEmbed, Display, TEXT("Opening level %s"), *Level);
-			UGameplayStatics::OpenLevel(World, FName(*Level));
+			UE_LOG(LogS8KEmbed, Display, TEXT("Opening level %s"), *Package);
+			UGameplayStatics::OpenLevel(World, FName(*Package));
+			LevelWatch.Asked();
 		}
+		TellPageAboutLevel();
 		return true;
 	}
 	if (SettleTicks > 0)
 	{
 		if (--SettleTicks == 0)
 		{
+			LevelWatch.LevelUp();
+			LastFrameAt = Now;
 			ApplySun();
 			ApplyWeather();
 			DrapeRetries = 10;
@@ -647,6 +655,9 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 		}
 		return true;
 	}
+	LevelWatch.Frame(Now - LastFrameAt, FAssetCompilingManager::Get().GetNumRemainingAssets() > 0);
+	LastFrameAt = Now;
+	TellPageAboutLevel();
 	if (DrapeRetries > 0 && Now >= NextDrapeAt)
 	{
 		DrapeAll();
@@ -654,11 +665,15 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 	}
 	bOpening = bOpening && Now < OpeningUntil;
 	UpdateCloud(DeltaSeconds);
+	UpdateFlight(DeltaSeconds);
 	UpdateLens();
 	UpdateHazards();
 	UpdateSight();
-	UpdatePick(Now);
-	UpdateCamera(Now);
+	if (!LevelWatch.bCovered)
+	{
+		UpdatePick(Now);
+		UpdateCamera(Now);
+	}
 	UpdateSelfTest(Now);
 	UpdateGlassTest(Now);
 	return true;
@@ -716,7 +731,8 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 	UE_LOG(LogS8KEmbed, Display, TEXT("Level %s: %d landscape actors, %d saved route actors hidden"), *CurrentLevel, Landscapes.Num(), Hidden);
 
 	const FString Chosen = StateText(TEXT("peakId"));
-	if (Chosen.IsEmpty() || S8KEmbedMath::LevelName(Chosen) != CurrentLevel)
+	// With "none chosen" the page is on its globe, and this must not pull it off.
+	if (!IsNoneChosen(TEXT("peakId")) && (Chosen.IsEmpty() || S8KEmbedMath::LevelName(Chosen) != CurrentLevel))
 	{
 		// The level was opened from Unreal, not from a panel: the panels follow it.
 		for (const S8KEmbedMath::FPeak& Peak : Peaks)
@@ -727,6 +743,7 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 				bCameraWaiting = false;
 				ShownPeakId = Peak.Id;
 				bOpening = true;
+				LevelWatch.Choose(Peak.Id, Peak.Name, false);
 				Protocol.SetLocalState(TEXT("peakId"), MakeShared<FJsonValueString>(Peak.Id), true);
 				break;
 			}
@@ -751,6 +768,29 @@ FString US8KEmbedSubsystem::StateText(const TCHAR* Key) const
 {
 	const TSharedPtr<FJsonValue> Value = Protocol.GetState(Key);
 	return Value.IsValid() && Value->Type == EJson::String ? Value->AsString() : FString();
+}
+
+bool US8KEmbedSubsystem::IsNoneChosen(const TCHAR* Key) const
+{
+	const TSharedPtr<FJsonValue> Value = Protocol.GetState(Key);
+	return Value.IsValid() && Value->Type == EJson::Null;
+}
+
+void US8KEmbedSubsystem::TellPageAboutLevel()
+{
+	if (!LevelWatch.TakeNews())
+	{
+		return;
+	}
+	UE_LOG(LogS8KEmbed, Display, TEXT("Level of %s: %s %s"), *LevelWatch.PeakId, LevelWatch.StatusWord(), *LevelWatch.Reason);
+	TSharedPtr<FJsonObject> Payload = MakeShared<FJsonObject>();
+	Payload->SetStringField(TEXT("peakId"), LevelWatch.PeakId);
+	Payload->SetStringField(TEXT("status"), LevelWatch.StatusWord());
+	if (!LevelWatch.Reason.IsEmpty())
+	{
+		Payload->SetStringField(TEXT("reason"), LevelWatch.Reason);
+	}
+	Protocol.Post(TEXT("level"), Payload);
 }
 
 bool US8KEmbedSubsystem::IsLayerOn(const TCHAR* Layer) const
@@ -779,6 +819,10 @@ void US8KEmbedSubsystem::OnStateChanged(const TArray<FString>& Keys)
 		else if (Key == TEXT("camera"))
 		{
 			bCameraWaiting = true;
+			if (Flight.HasCamera())
+			{
+				Flight.Stop(TEXT("another view was chosen"));
+			}
 			if (PendingLevel.IsEmpty() && SettleTicks == 0)
 			{
 				ApplyCamera();
@@ -803,6 +847,7 @@ void US8KEmbedSubsystem::OnPeakChosen(const FString& PeakId)
 {
 	if (PeakId == ShownPeakId)
 	{
+		LevelWatch.Repeat();
 		return;   // the same choice again: the page will not send its route a second time
 	}
 	ShownPeakId = PeakId;
@@ -810,30 +855,35 @@ void US8KEmbedSubsystem::OnPeakChosen(const FString& PeakId)
 	OpeningUntil = FPlatformTime::Seconds() + 10.0;
 	ClearScene();
 	bCameraWaiting = false;
+	PendingLevel.Reset();
+	if (PeakId.IsEmpty())
+	{
+		LevelWatch.Clear();   // none chosen: the page is on its globe
+		return;
+	}
 	const S8KEmbedMath::FPeak* Peak = FindPeak(PeakId);
 	if (!Peak)
 	{
 		// Only peaks in peaks.json are opened: the id comes from a page and becomes a level name.
-		ShowNotice(TEXT("The panel chose a peak this viewer does not know."));
+		LevelWatch.Fail(PeakId, TEXT("this mountain"), TEXT("this viewer does not know it"));
 		return;
 	}
 	UpdateOffset(PeakId);
-	const FString Level = S8KEmbedMath::LevelName(PeakId);
-	if (Level == CurrentLevel)
+	const FString LevelName = S8KEmbedMath::LevelName(PeakId);
+	if (LevelName == CurrentLevel)
 	{
-		PendingLevel.Reset();
+		LevelWatch.Choose(PeakId, Peak->Name, false);
 		return;
 	}
-	const FString Package = FString(TEXT("/Game/Maps/")) + Level;
+	const FString Package = FString(TEXT("/Game/Maps/")) + LevelName;
 	if (!FPackageName::DoesPackageExist(Package))
 	{
-		PendingLevel.Reset();
-		ShowNotice(FString::Printf(TEXT("No 3D level has been built for %s on this computer. The 3D view still shows %s."), *Peak->Name, *CurrentLevel), 20.0);
+		LevelWatch.Fail(PeakId, Peak->Name, TEXT("no 3D level has been built for it on this computer"));
 		return;
 	}
 	PendingLevel = Package;
 	PendingLevelTicks = 4;
-	ShowNotice(FString::Printf(TEXT("Opening %s. The picture stops while it loads."), *Peak->Name), 60.0);
+	LevelWatch.Choose(PeakId, Peak->Name, true);
 }
 
 void US8KEmbedSubsystem::UpdateOffset(const FString& PeakId)
@@ -860,6 +910,10 @@ void US8KEmbedSubsystem::OnScene(const FString& Type, const TSharedPtr<FJsonObje
 	else if (Type == TEXT("hazardCells"))
 	{
 		ReadHazards(Payload);
+	}
+	else if (Type == TEXT("flight"))
+	{
+		ReadFlight(Payload);
 	}
 	else if (Type == TEXT("cloudLook"))
 	{
@@ -1096,12 +1150,12 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	{
 		Items.Add(TEXT("Grey dashes: worked out, not mapped"));
 	}
-	if (CampsNotPlaced > 0)
+	if (CampsNotPlaced > 0 && !IsRouteOff())
 	{
 		Items.Add(FString::Printf(TEXT("%d camps %s: position unconfirmed"), CampsNotPlaced,
 			CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0 ? TEXT("drawn for testing only") : TEXT("not shown")));
 	}
-	if (bRouteKnown && RouteLine.Num() == 0)
+	if (bRouteKnown && !IsRouteOff() && RouteLine.Num() == 0)
 	{
 		Items.Add(TEXT("No mapped route to show"));
 	}
@@ -1141,7 +1195,8 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	}
 	// Without the page's glassRects the overlay's clear area is short, so notes share a line there.
 	const bool bShort = bOverlay && !bPanesKnown;
-	const FString Caution = TEXT("Illustrative cloud, not a forecast. Routes and camps approximate, not for navigation.");
+	const FString Caution = FString(IsNightLightOn() ? TEXT("Illustrative cloud and night light, not a forecast.") : TEXT("Illustrative cloud, not a forecast."))
+		+ TEXT(" Routes and camps approximate, not for navigation.");
 	if (Items.Num() == 0)
 	{
 		Out.Add(Caution);
@@ -1182,9 +1237,9 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 		const FString HazardNote = TEXT("Hazard areas from slope shape only. Not an avalanche forecast.");
 		// The line that stops the areas being misread stays in sight; what each outline and colour is
 		// called is one click away.
-		const FString HazardKey = Hazards.bClasses
-			? FString(TEXT("Colour: type of ground. Outline: how serious, not how likely."))
-			: FString(TEXT("Redder and solid outline: more serious ground, not more likely."));
+		const FString HazardKey = S8KEmbedHazards::IsColourScale(Hazards)
+			? FString(TEXT("Redder and solid outline: more serious ground, not more likely."))
+			: FString(TEXT("Colour: type of ground. Outline: how serious, not how likely."));
 		if (bOverlay)
 		{
 			Out.Add(HazardNote + TEXT(" ") + HazardKey);
@@ -1281,6 +1336,14 @@ AS8KSkyController* US8KEmbedSubsystem::FindSky() const
 		}
 	}
 	return nullptr;
+}
+
+bool US8KEmbedSubsystem::IsNightLightOn() const
+{
+	// Looked up by name, so that this builds with a sky controller from before it had the light.
+	const AS8KSkyController* Sky = FindSky();
+	const FBoolProperty* Light = Sky ? FindFProperty<FBoolProperty>(Sky->GetClass(), TEXT("bNightLightOn")) : nullptr;
+	return Light && Light->GetPropertyValue_InContainer(Sky);
 }
 
 US8KEmbedSubsystem::FCloud US8KEmbedSubsystem::ReadCloud(const AS8KSkyController* Sky)
@@ -1900,7 +1963,7 @@ bool US8KEmbedSubsystem::GoToViewpoint()
 void US8KEmbedSubsystem::UpdateLens()
 {
 	APlayerController* Player = GetPlayer();
-	if (!Player || !Player->PlayerCameraManager || LensFov >= 90.0)
+	if (!Player || !Player->PlayerCameraManager || LensFov >= 90.0 || Flight.HasCamera())
 	{
 		return;
 	}
@@ -1914,6 +1977,171 @@ void US8KEmbedSubsystem::UpdateLens()
 	if (Share >= 1.0)
 	{
 		LensFov = 90.0;
+	}
+}
+
+double US8KEmbedSubsystem::PageFov(double UpDownDeg) const
+{
+	FVector2D Window(16.0, 9.0);
+	if (const UGameViewportClient* Viewport = GetGameInstance()->GetGameViewportClient())
+	{
+		Viewport->GetViewportSize(Window);
+	}
+	const bool bShrink = CVarS8KEmbedShrinkView.GetValueOnGameThread() != 0;
+	const double Wide = Window.X * (bShrink ? ViewSize.X : 1.0);
+	const double High = Window.Y * (bShrink ? ViewSize.Y : 1.0);
+	const double Across = S8KEmbedMath::AcrossFov(UpDownDeg, High > 1.0 ? Wide / High : 16.0 / 9.0);
+	return FMath::Clamp(Across, 15.0, 120.0);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Flyovers. The notes at the bottom are drawn by the overlay whatever the camera does, so they
+// stay on screen all through a flight; nothing here may hide them.
+
+void US8KEmbedSubsystem::ReadFlight(const TSharedPtr<FJsonObject>& Payload)
+{
+	const FString Before = Flight.HasCamera() ? Flight.Id : FString();
+	Flight.Receive(Payload);
+	if (!Flight.HasCamera())
+	{
+		return;
+	}
+	if (Flight.PeakId != StateText(TEXT("peakId")) || LevelWatch.Status != ES8KLevelStatus::Ready)
+	{
+		Flight.Stop(TEXT("its mountain is not open"));
+		return;
+	}
+	if (Flight.Id == Before)
+	{
+		return;
+	}
+	bOpening = false;
+	bCameraWaiting = false;
+	PrepareFlight();
+	FlightHeld = 0.0;
+	if (APlayerController* Player = GetPlayer())
+	{
+		Player->GetPlayerViewPoint(FlightFromEye, FlightFromLook);
+		FlightFromFov = Player->PlayerCameraManager ? Player->PlayerCameraManager->GetFOVAngle() : 90.0;
+		if (APawn* Pawn = Player->GetPawn())
+		{
+			if (UPawnMovementComponent* Move = Pawn->GetMovementComponent())
+			{
+				Move->StopMovementImmediately();
+			}
+		}
+	}
+}
+
+void US8KEmbedSubsystem::PrepareFlight()
+{
+	// The page keeps its path clear of its own terrain. This viewer's is finer and in places over
+	// 100 m higher, so the whole path is checked against it before the start.
+	const double StepS = 0.25;
+	const double ClearM = 100.0;
+	const int32 Count = FMath::Clamp(FMath::CeilToInt32(Flight.Length() / StepS) + 1, 2, 14401);
+	TArray<double> Need;
+	double Most = 0.0;
+	for (int32 i = 0; i < Count; ++i)
+	{
+		const FS8KPose Pose = Flight.At(FMath::Min(i * StepS, Flight.Length()));
+		const FVector Eye = S8KEmbedMath::KmToWorld(Pose.V[0] + OffsetKm.X, Pose.V[1] + OffsetKm.Y, Pose.V[2]);
+		double GroundZ = 0.0;
+		const bool bGround = FindGround(Eye.X, Eye.Y, GroundZ);
+		Need.Add(bGround ? FMath::Max(0.0, GroundZ / 100.0 + ClearM - Pose.V[2]) : 0.0);
+		Most = FMath::Max(Most, Need.Last());
+	}
+	FlightLift = FS8KFlight::SmoothLift(Need, StepS, 4.0, Flight.bClosed);
+	UE_LOG(LogS8KEmbed, Display, TEXT("Flight %s: %.1f s, lifted by up to %.0f m to clear the ground"), *Flight.Id, Flight.Length(), Most);
+}
+
+bool US8KEmbedSubsystem::IsViewTouched() const
+{
+	const APlayerController* Player = GetPlayer();
+	if (!Player)
+	{
+		return false;
+	}
+	// The fly camera's own controls. Buttons and keys pressed over a panel go to the page.
+	for (const FKey& Key : { EKeys::LeftMouseButton, EKeys::RightMouseButton, EKeys::W, EKeys::A, EKeys::S, EKeys::D,
+		EKeys::E, EKeys::Q, EKeys::C, EKeys::SpaceBar, EKeys::MouseScrollUp, EKeys::MouseScrollDown })
+	{
+		if (Player->IsInputKeyDown(Key) || Player->WasInputKeyJustPressed(Key))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void US8KEmbedSubsystem::UpdateFlight(double DeltaSeconds)
+{
+	APlayerController* Player = GetPlayer();
+	APawn* Pawn = Player ? Player->GetPawn() : nullptr;
+	if (Flight.HasCamera() && Pawn)
+	{
+		if (Flight.PeakId != StateText(TEXT("peakId")) || LevelWatch.Status != ES8KLevelStatus::Ready)
+		{
+			Flight.Stop(TEXT("another mountain was chosen"));
+		}
+		else if (IsViewTouched())
+		{
+			Flight.Stop(TEXT("user"));
+		}
+		else
+		{
+			Flight.Advance(DeltaSeconds);
+			FlightHeld += DeltaSeconds;
+			const FS8KPose Pose = Flight.At(Flight.T);
+			const double Place = Flight.T / 0.25;
+			const int32 Last = FlightLift.Num() - 1;
+			const int32 Before = FMath::Clamp(FMath::FloorToInt32(Place), 0, Last);
+			const double LiftM = FMath::Lerp(FlightLift[Before], FlightLift[FMath::Min(Before + 1, Last)], FMath::Clamp(Place - Before, 0.0, 1.0));
+			FVector Eye = S8KEmbedMath::KmToWorld(Pose.V[0] + OffsetKm.X, Pose.V[1] + OffsetKm.Y, Pose.V[2] + LiftM);
+			const FVector Target = S8KEmbedMath::KmToWorld(Pose.V[3] + OffsetKm.X, Pose.V[4] + OffsetKm.Y, Pose.V[5]);
+			FRotator Look = (Target - Eye).Rotation();
+			double Fov = PageFov(Flight.FovDeg);
+			// From close by, glide onto the path; from far away that would be a rush through rock.
+			const double GlideS = 1.5;
+			if (FlightHeld < GlideS)
+			{
+				const double U = FlightHeld / GlideS;
+				const double Share = U * U * (3.0 - 2.0 * U);
+				Fov = FMath::Lerp(FlightFromFov, Fov, Share);
+				if (FVector::Dist(FlightFromEye, Eye) < 300000.0)
+				{
+					Look = FMath::Lerp(FlightFromLook, Look, (float)Share);
+					Eye = FMath::Lerp(FlightFromEye, Eye, Share);
+				}
+			}
+			double GroundZ = 0.0;
+			if (FindGround(Eye.X, Eye.Y, GroundZ))
+			{
+				Eye.Z = FMath::Max(Eye.Z, GroundZ + 1000.0);   // never closer than 10 m, whatever happens
+				TestLowest = FMath::Min(TestLowest, (Eye.Z - GroundZ) / 100.0);
+			}
+			Pawn->SetActorLocation(Eye, false, nullptr, ETeleportType::TeleportPhysics);
+			Player->SetControlRotation(Look);
+			if (Player->PlayerCameraManager)
+			{
+				Player->PlayerCameraManager->SetFOV((float)Fov);
+			}
+			// Where it stops, the lens stays as it is and opens as the user flies on.
+			LensFov = Fov;
+			LensEye = Eye;
+		}
+	}
+	if (Flight.TakeNews())
+	{
+		TSharedPtr<FJsonObject> Payload = MakeShared<FJsonObject>();
+		Payload->SetStringField(TEXT("id"), Flight.Id);
+		Payload->SetNumberField(TEXT("t"), FMath::RoundToDouble(Flight.T * 100.0) / 100.0);
+		Payload->SetStringField(TEXT("state"), Flight.State);
+		if (!Flight.Reason.IsEmpty())
+		{
+			Payload->SetStringField(TEXT("reason"), Flight.Reason);
+		}
+		Protocol.Post(TEXT("flightAt"), Payload);
 	}
 }
 
@@ -1956,12 +2184,17 @@ void US8KEmbedSubsystem::ApplyCamera()
 		Eye.Z = FMath::Max(Eye.Z, GroundZ + 300.0);   // the fly camera is a 2 m sphere
 	}
 	Pawn->SetActorLocation(Eye, false, nullptr, ETeleportType::TeleportPhysics);
-	LensFov = 90.0;
-	if (Player->PlayerCameraManager)
-	{
-		Player->PlayerCameraManager->SetFOV(90.0f);   // the page's views are worked out for the normal lens
-	}
 	Player->SetControlRotation((Target - Eye).Rotation());
+	LensFov = PageFov(38.0);
+	LensEye = Eye;
+	if (LensFov < 90.0)
+	{
+		UpdateLens();
+	}
+	else if (Player->PlayerCameraManager)
+	{
+		Player->PlayerCameraManager->SetFOV(90.0f);
+	}
 	// The page set this view, so there is nothing to tell it until the user moves.
 	SentLocation = Eye;
 	SentRotation = (Target - Eye).Rotation();
@@ -2094,7 +2327,7 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 	}
 	case 2:
 	{
-		const bool bDone = CurrentLevel == TEXT("K2") && bLive && bRoute && ShownPeakId == TEXT("k2");
+		const bool bDone = CurrentLevel == TEXT("K2") && LevelWatch.Status == ES8KLevelStatus::Ready && bLive && bRoute && ShownPeakId == TEXT("k2");
 		if (!bDone && !bLate)
 		{
 			return;
@@ -2126,7 +2359,7 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 	}
 	case 3:
 	{
-		const bool bDone = CurrentLevel == TEXT("Everest") && bLive && bRoute && ShownPeakId == TEXT("lhotse");
+		const bool bDone = CurrentLevel == TEXT("Everest") && LevelWatch.Status == ES8KLevelStatus::Ready && bLive && bRoute && ShownPeakId == TEXT("lhotse");
 		if (!bDone && !bLate)
 		{
 			return;
@@ -2297,6 +2530,45 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 		{
 			return;
 		}
+		TestFrames = 0;
+		break;
+	}
+	case 9:
+	{
+		// The web tool's example flyover, six times as fast.
+		if (TestFrames == 0)
+		{
+			FString Text;
+			TSharedPtr<FJsonObject> Example;
+			const FString File = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("../app/embed/flight-example.json")));
+			if (FFileHelper::LoadFileToString(Text, *File) && FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(Text), Example)
+				&& Example.IsValid() && Example->HasTypedField<EJson::Object>(TEXT("payload")))
+			{
+				const TSharedPtr<FJsonObject> Payload = Example->GetObjectField(TEXT("payload"));
+				Payload->SetNumberField(TEXT("speed"), 6.0);
+				TestLowest = 100000.0;
+				ReadFlight(Payload);
+			}
+			TestFrames = 1;
+			TestBegan = Now;
+			TestLastFrame = Now;
+			TestWorstFrame = 0.0;
+			return;
+		}
+		TestWorstFrame = FMath::Max(TestWorstFrame, Now - TestLastFrame);
+		TestLastFrame = Now;
+		if (TestFrames == 1 && Now - TestBegan > 5.0)
+		{
+			SaveWindow(TEXT("flight"));   // the notes have to be in this picture
+			TestFrames = 2;
+		}
+		if (Flight.HasCamera() && Now - TestBegan < 30.0)
+		{
+			return;
+		}
+		UE_LOG(LogS8KEmbed, Display, TEXT("Flight: %s %s, lowest %.0f m above the ground, slowest frame %.0f ms"),
+			*Flight.State, *Flight.Reason, TestLowest, TestWorstFrame * 1000.0);
+		Report(TEXT("a flyover plays to its end, clear of the ground"), Flight.State == TEXT("ended") && TestLowest > 90.0);
 		CVarS8KEmbedDrawUnplaced->Set(0, ECVF_SetByConsole);
 		ReloadPanels();   // brings the route back under the normal rule
 		UE_LOG(LogS8KEmbed, Display, TEXT("SELF TEST finished, %d failed"), TestFailures);

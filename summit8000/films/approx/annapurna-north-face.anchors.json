@@ -7,7 +7,7 @@
  "anchors": [
   {
    "name": "end of the mapped line",
-   "at": "line_start"
+   "at": "line_end"
   }
  ],
  "left_out": [

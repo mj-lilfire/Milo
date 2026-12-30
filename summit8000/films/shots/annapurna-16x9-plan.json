@@ -11,18 +11,21 @@
  },
  "summit_label": {
   "text": "Annapurna I",
-  "start": 16.299999999999997,
-  "end": 24.4
+  "start": 23.0,
+  "end": 40.4
  },
  "route": {
   "id": "annapurna-north-face",
-  "start": 10.7,
-  "draw_seconds": 5.6,
-  "end": 20.9,
+  "start": 16.5,
+  "draw_seconds": 6.5,
+  "end": 36.9,
   "camps": [
    "c1",
    "c2"
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "captions": [
   {
@@ -34,18 +37,26 @@
   },
   {
    "kind": "note",
-   "start": 10.7,
-   "end": 20.7,
+   "start": 16.5,
+   "end": 36.699999999999996,
    "text": "Matching this mapped line to the route is our inference. Upper route not shown: no reliable position found. Not for navigation.",
    "y": 0.9288,
    "size": 22,
-   "x": 0.5093
+   "x": 0.5373
+  },
+  {
+   "kind": "faint",
+   "start": 16.5,
+   "end": 36.699999999999996,
+   "text": "Faint line: behind the mountain",
+   "y": 0.864,
+   "x": 0.8612
   },
   {
    "kind": "credit",
    "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
-   "start": 20.95,
-   "end": 24.6
+   "start": 36.949999999999996,
+   "end": 40.6
   }
  ]
 }

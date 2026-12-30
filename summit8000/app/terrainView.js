@@ -436,6 +436,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     return {
       webgl: false, placement,
       setLayers: noop, setHazardCells: noop, setCamera: noop, setSun: noop, setWind: noop, flyTo: noop, resize: noop, setFurniture: noop, setFocus: noop,
+      setPose: noop, setFlight: noop, onUserMove: () => noop, drawn: () => ({}),
       setMarkers(markers) {
         members.replaceChildren(...(markers || []).map((m) => h('li', null,
           `${m.title ?? m.label ?? m.id}${Number.isFinite(m.altM) ? ` \u00b7 ${fmtM(m.altM)} m` : ''}${m.estimated ? ' (estimated position)' : ''}`)));
@@ -672,7 +673,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   compass.setAttribute('aria-hidden', 'true');
   const needle = h('span', 'tv__needle', 'N');
   compass.append(needle);
-  hud.append(compass, mkBtn('Zoom in', '+', () => zoomBy(0.8)), mkBtn('Zoom out', '\u2212', () => zoomBy(1.25)), mkBtn('Reset view', '\u2302', () => setCamera({ preset: 'overview' })));
+  hud.append(compass, mkBtn('Zoom in', '+', () => zoomBy(0.8)), mkBtn('Zoom out', '\u2212', () => zoomBy(1.25)), mkBtn('Reset view', '\u2302', () => { userMoved(); setCamera({ preset: 'overview' }); }));
   const windBox = h('div', 'tv__wind');
   windBox.hidden = true;
   const windArrow = h('span', 'tv__wind-arrow', '\u2191');
@@ -760,6 +761,10 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   let dirty = true, raf = 0, anim = null, disposed = false, width = 1, height = 1;
   let occlusionTimer = 0;
   let atOpening = false; // true until the user or a caller moves the camera off the opening pose
+  let flight = null; // while a flyover moves the camera: the ids of the waypoints whose names show
+  let shot = null; // while pictures are drawn at a size of their own the page's own frames wait
+  const moveListeners = new Set(); // told when the user, not the program, moves the camera
+  const userMoved = () => { for (const fn of [...moveListeners]) fn(); };
 
   function requestRender() {
     dirty = true;
@@ -831,10 +836,10 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   // panel of the host view is not in view, so the opening pose is fitted to what is left, with
   // room beside each waypoint for its label.
   let furniture = [];
-  function clearFrame() {
+  function clearFrame(more = []) { // more: elements over the picture besides the furniture
     const box = root.getBoundingClientRect();
     if (!(box.width > 0 && box.height > 0)) return { insets: { left: 0, right: 0, top: 0, bottom: 0 }, waypointPad: null };
-    const over = [caption, hud, windBox, ...furniture]
+    const over = [caption, hud, windBox, ...furniture, ...more]
       .filter((e) => e && e.isConnected && !e.hidden)
       .map((e) => e.getBoundingClientRect())
       .filter((r) => r.width > 0 && r.height > 0);
@@ -876,8 +881,8 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       if (top.distanceTo(base) < 0.05 && poly.length > 1) look = items.get(`wp:${poly[poly.length - 2].id}`).pos;
       const dx = look.x - base.x, dz = look.z - base.z, dy = look.y - base.y;
       state.yaw = Number.isFinite(opts.bearingDeg) ? opts.bearingDeg * DEG : Math.atan2(dx, -dz);
-      state.pitch = Math.max(-0.5, Math.min(0.6, Math.atan2(dy, Math.hypot(dx, dz)) * 0.6));
-      state.fov = 55;
+      state.pitch = Number.isFinite(opts.pitchDeg) ? opts.pitchDeg * DEG : Math.max(-0.5, Math.min(0.6, Math.atan2(dy, Math.hypot(dx, dz)) * 0.6));
+      state.fov = opts.fovDeg ?? 55;
     } else if (opts.position && opts.target) {
       setOrbitFrom(toVec(opts.position), toVec(opts.target));
     } else {
@@ -895,6 +900,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
 
   function zoomBy(f) {
     atOpening = false;
+    userMoved();
     if (state.mode === 'look') state.fov = Math.min(75, Math.max(15, state.fov * f));
     else state.dist = Math.min(70, Math.max(0.12, state.dist * f));
     cameraChanged();
@@ -902,6 +908,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
 
   function orbitBy(dAz, dPolar) {
     atOpening = false;
+    userMoved();
     if (state.mode === 'look') {
       state.yaw += dAz;
       state.pitch = Math.min(1.45, Math.max(-1.45, state.pitch + dPolar));
@@ -916,6 +923,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   function panBy(right, forward) {
     if (state.mode === 'look') return;
     atOpening = false;
+    userMoved();
     const s = Math.sin(state.az), c = Math.cos(state.az);
     state.target.x += c * right - s * forward;
     state.target.z += -s * right - c * forward;
@@ -966,10 +974,12 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   }
 
   // ---------- hazard overlay ----------
+  let hazardCount = 0;
   function setHazardCells(cells) {
     if (!terrain || !hazardPx) return;
     hazardPx.fill(0);
     const list = Array.isArray(cells) ? cells : (cells?.cells ?? []);
+    hazardCount = list.length;
     const wKm = terrain.x1Km - terrain.x0Km, hKm = terrain.y1Km - terrain.y0Km;
     for (const cell of list) {
       let x = cell.xKm ?? cell.x, y = cell.yKm ?? cell.y;
@@ -1094,9 +1104,13 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       // Above or below its own dot a label must not come to stand beside another one's.
       const nearOther = (b) => dots.some((d) => d.it !== it && overlaps(b, [d.x - 34, d.y - 12, d.x + 34, d.y + 12]));
       const inside = (s) => s.box[0] >= 4 && s.box[1] >= 4 && s.box[3] <= height - 4 && (s.up === 0 || s.box[2] <= width - 4);
-      const clear = spots.filter((s) => (s === spots[0] || inside(s)) && free(s.box) && noDots(s.box) && !(s.up && nearOther(s.plate)));
+      const quiet = flight && !flight.has(it.id); // in a flyover only the names being passed are written out
+      const clear = quiet ? [] : spots.filter((s) => (s === spots[0] || inside(s)) && free(s.box) && noDots(s.box) && !(s.up && nearOther(s.plate)));
+      // In a flyover a name keeps its side for as long as it can, so that it does not hop about.
+      const held = flight && clear.includes(spots[it.side]) ? spots[it.side] : null;
       // Not over the route line where there is another place; then not over another dot; then anywhere free.
-      const spot = clear.find((s) => !onRoute(s.plate)) ?? clear[0] ?? (free(spots[0].box) ? spots[0] : null);
+      const spot = held ?? clear.find((s) => !onRoute(s.plate)) ?? clear[0] ?? (!quiet && free(spots[0].box) ? spots[0] : null);
+      it.side = spots.indexOf(spot);
       const side = spot?.side ?? null;
       it.el.classList.toggle('is-compact', side === null);
       it.el.classList.toggle('is-left', side === 'left');
@@ -1199,30 +1213,35 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   }
 
   // Which anchors are hidden behind terrain, by the geometric line of sight in core/terrain.js.
+  function behindGround(cam, pos) {
+    const camGround = terrain ? terrain.elevationAt(cam.x, -cam.z) : NaN;
+    if (!Number.isFinite(camGround)) return false;
+    return lineOfSight(terrain, { x: cam.x, y: -cam.z }, { x: pos.x, y: -pos.z },
+      { heightAM: cam.y * 1000 - camGround, heightBM: 25, stepKm: 0.06 }).visible === false;
+  }
   function scheduleOcclusion() {
     if (!terrain) return;
+    if (flight && occlusionTimer) return; // the camera never rests in a flyover: checked at intervals instead
     clearTimeout(occlusionTimer);
     occlusionTimer = setTimeout(() => {
+      occlusionTimer = 0;
       if (disposed) return;
-      const cam = camera.position;
-      const camGround = terrain.elevationAt(cam.x, -cam.z);
-      for (const it of items.values()) {
-        let hidden = false;
-        if (Number.isFinite(camGround)) {
-          const los = lineOfSight(terrain, { x: cam.x, y: -cam.z }, { x: it.pos.x, y: -it.pos.z },
-            { heightAM: cam.y * 1000 - camGround, heightBM: 25, stepKm: 0.06 });
-          hidden = los.visible === false;
-        }
-        it.occluded = hidden;
-      }
+      for (const it of items.values()) it.occluded = behindGround(camera.position, it.pos);
       requestRender();
-    }, 140);
+    }, flight ? 240 : 140);
+  }
+
+  function castShadows() {
+    if (!shadowPending || !terrain) return;
+    shadowPending = false;
+    fillShadow(terrain, shadowPx, SHADOW_SIZE, sun.azimuthDeg, sun.elevationDeg);
+    shadowTex.needsUpdate = true;
   }
 
   // ---------- render loop (on demand) ----------
   function frame(now) {
     raf = 0;
-    if (disposed) return;
+    if (disposed || shot) return; // closing the shot asks for a frame
     if (anim) {
       const k = Math.min(1, (now - anim.t0) / anim.ms);
       const e = k * k * (3 - 2 * k);
@@ -1233,11 +1252,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       if (k >= 1) { anim = null; scheduleOcclusion(); }
       dirty = true;
     }
-    if (shadowPending && terrain) {
-      shadowPending = false;
-      fillShadow(terrain, shadowPx, SHADOW_SIZE, sun.azimuthDeg, sun.elevationDeg);
-      shadowTex.needsUpdate = true;
-    }
+    castShadows();
     if (dirty) {
       dirty = false;
       renderer.render(scene, camera);
@@ -1246,16 +1261,97 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     if (anim) raf = requestAnimationFrame(frame);
   }
 
+  function lineSize(w, h2, scale) {
+    for (const m of lineMeshes) {
+      m.material.uniforms.uRes.value.set(w, h2);
+      m.material.uniforms.uWidth.value = m.userData.widthPx * scale;
+    }
+  }
+
+  // ---------- pictures at a size of their own ----------
+  /**
+   * Draws the scene, without any of the page, onto a 2D canvas of any size: in tiles, so that a
+   * large picture needs no large buffer on the graphics card. The page's own frames wait until close().
+   *   draw(ctx, { pose, fovDeg, window, route, lineScale })
+   *     pose { position, target }: null for the camera as it stands. fovDeg: vertical field of view for a pose.
+   *     window { left, right, bottom, top }: the part of the picture plane to show, as tangents of the
+   *     angle from the camera's axis; instead of fovDeg. The same view cut to another shape needs only this.
+   *   waypoints(): where the placed waypoints fell in the last picture drawn, and which the ground hides.
+   */
+  function openShot({ width: w, height: h2, tile = 2048 }) {
+    if (shot) throw new Error('a picture is already being drawn');
+    const cols = Math.ceil(w / tile), rows = Math.ceil(h2 / tile), tw = Math.ceil(w / cols), th = Math.ceil(h2 / rows);
+    const cam = new THREE.PerspectiveCamera();
+    const gl = renderer.getContext();
+    shot = { cam };
+    renderer.setPixelRatio(1);
+    renderer.setSize(tw, th, false);
+    const usable = gl.drawingBufferWidth === tw && gl.drawingBufferHeight === th && !gl.isContextLost();
+    let win = null;
+    const close = () => {
+      if (!shot) return;
+      shot = null;
+      if (disposed) return;
+      renderer.setPixelRatio(pixelRatio);
+      if (terrainMat) terrainMat.uniforms.uCam.value = camera.position;
+      renderer.setSize(width, height, false);
+      lineSize(width * pixelRatio, height * pixelRatio, pixelRatio);
+      routeGroup.visible = layers.route !== false;
+      applyCamera();
+      resize();
+      dirty = true;
+      frame(performance.now()); // at once, so that the page never shows an empty picture
+    };
+    if (!usable) { close(); throw new Error('the graphics card did not give a drawing area of this size'); }
+    return {
+      close,
+      draw(ctx2d, { pose = null, fovDeg = 38, window: view = null, route: withRoute = true, lineScale = 1 } = {}) {
+        if (disposed || gl.isContextLost()) throw new Error('the 3D view was closed or lost its drawing area');
+        castShadows();
+        if (pose) {
+          cam.position.copy(toVec(pose.position));
+          const g = groundKm(cam.position.x, cam.position.z);
+          if (Number.isFinite(g) && cam.position.y < g + MIN_CLEARANCE_KM) cam.position.y = g + MIN_CLEARANCE_KM;
+          cam.lookAt(toVec(pose.target));
+        } else { cam.position.copy(camera.position); cam.quaternion.copy(camera.quaternion); }
+        cam.updateMatrixWorld();
+        const t = Math.tan(fovDeg * DEG / 2);
+        win = view ?? { left: -t * w / h2, right: t * w / h2, bottom: -t, top: t };
+        const g = groundKm(cam.position.x, cam.position.z);
+        const near = pose ? Math.min(0.05, Math.max(0.002, (Number.isFinite(g) ? cam.position.y - g : 1) * 0.2)) : camera.near, far = 220;
+        if (terrainMat) terrainMat.uniforms.uCam.value = cam.position;
+        sky.position.copy(cam.position);
+        routeGroup.visible = withRoute;
+        lineSize(tw, th, lineScale);
+        const px = (win.right - win.left) / w, py = (win.top - win.bottom) / h2;
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+          const l = win.left + i * tw * px, tp = win.top - j * th * py;
+          cam.projectionMatrix.makePerspective(l * near, (l + tw * px) * near, tp * near, (tp - th * py) * near, near, far);
+          cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+          renderer.render(scene, cam);
+          ctx2d.drawImage(canvas, i * tw, j * th);
+        }
+      },
+      waypoints() {
+        const inv = cam.matrixWorld.clone().invert(), v = new THREE.Vector3();
+        return poly.map((p) => {
+          const it = items.get(`wp:${p.id}`);
+          v.copy(it.pos).applyMatrix4(inv);
+          const depth = -v.z, x = (v.x / depth - win.left) / (win.right - win.left) * w, y = (win.top - v.y / depth) / (win.top - win.bottom) * h2;
+          return { id: p.id, name: shortName(p.name), altText: altText(p), kind: p.kind, mark: p.mark, gap: p.lineGapShort, index: p.index, x, y, inside: depth > 0 && x >= 0 && x <= w && y >= 0 && y <= h2, hidden: behindGround(cam.position, it.pos) };
+        });
+      },
+    };
+  }
+
   function resize() {
+    if (shot) return; // done when the shot is closed
     const w = Math.max(1, Math.round(root.clientWidth)), hh = Math.max(1, Math.round(root.clientHeight));
     if (w === width && hh === height) return;
     width = w; height = hh;
     renderer.setSize(w, hh, false);
     camera.aspect = w / hh;
-    for (const m of lineMeshes) {
-      m.material.uniforms.uRes.value.set(w * pixelRatio, hh * pixelRatio);
-      m.material.uniforms.uWidth.value = m.userData.widthPx * pixelRatio;
-    }
+    lineSize(w * pixelRatio, hh * pixelRatio, pixelRatio);
     // The opening pose is fitted to the picture's shape, so it is refitted while still untouched.
     openingPose = null;
     for (const it of items.values()) { it.textW = undefined; it.textH = undefined; } // the label style may differ at this width
@@ -1339,7 +1435,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     else if (k === 'ArrowDown') e.shiftKey ? panBy(0, -stepPan) : orbitBy(0, state.mode === 'look' ? -4 * DEG : 4 * DEG);
     else if (k === '+' || k === '=') zoomBy(0.85);
     else if (k === '-' || k === '_') zoomBy(1 / 0.85);
-    else if (k === 'Home' || k === '0') setCamera({ preset: 'overview' });
+    else if (k === 'Home' || k === '0') { userMoved(); setCamera({ preset: 'overview' }); }
     else return;
     e.preventDefault();
   };
@@ -1365,6 +1461,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     clearTimeout(occlusionTimer);
     ro?.disconnect();
     pickListeners.clear();
+    moveListeners.clear();
     for (const d of disposables) d.dispose();
     renderer.dispose();
     // Browsers cap live WebGL contexts; views are remounted often, so release this one now.
@@ -1385,6 +1482,26 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       if (typeof fn !== 'function') throw new TypeError('onPick needs a function');
       pickListeners.add(fn);
       return () => pickListeners.delete(fn);
+    },
+    /** Told whenever the user moves the camera: a drag, a pinch, the wheel, a key or a button of the map. */
+    onUserMove(fn) { moveListeners.add(fn); return () => moveListeners.delete(fn); },
+    /** Puts the camera at a pose at once, without ending a flyover: { position, target }. */
+    setPose(pose) { anim = null; atOpening = false; setOrbitFrom(toVec(pose.position), toVec(pose.target)); cameraChanged(); },
+    /** While a flyover runs: the ids of the waypoints whose names are written out. null: over. */
+    setFlight(names) { flight = names ? new Set(names) : null; requestRender(); },
+    openShot,
+    /** What a picture taken now would show that asks for words of its own (app/capture.js). Markers are page elements and never in one; this view draws clear weather only. */
+    drawn: () => ({ dashed: lineMeshes.some((m) => m.userData.dashed), hazards: Boolean(terrainMat) && layers.hazards === true && hazardCount > 0, sample: false, look: false, warnings: [...caption.querySelectorAll('.tv__caption-fallback, .tv__caption-low')].map((n) => n.textContent) }),
+    /** The clear part of the picture as tangents from the camera's axis: what openShot's window takes. */
+    clearWindow(more = []) {
+      const tv = Math.tan(camera.fov * DEG / 2), th = tv * width / height, i = clearFrame(more).insets;
+      return { left: th * (2 * i.left - 1), right: th * (1 - 2 * i.right), bottom: tv * (2 * i.bottom - 1), top: tv * (1 - 2 * i.top) };
+    },
+    /** All that is needed to come back to this view (app/share.js). */
+    getView() {
+      const at = (v) => ({ xKm: v.x, yKm: -v.z, altM: v.y * 1000 });
+      return state.mode === 'look' ? { mode: 'look', yawDeg: state.yaw / DEG, pitchDeg: state.pitch / DEG, fovDeg: state.fov }
+        : { mode: 'orbit', position: at(camera.position), target: at(state.target) };
     },
     /** Terrain point under a screen position, or null. A reading only: no pick event, no gesture. */
     pickAt(clientX, clientY) { return terrain ? pickTerrain(clientX, clientY) ?? null : null; },

@@ -9,4 +9,4 @@ Film `makalu`, route `makalu-nw-ridge`. For films only, not for navigation.
 - **Left out:** Everything below about 6,600 m: no camp there has a position and three glacier basins would fit.
 - **Left out:** The listed positions of Camps 1 to 4 and the French Couloir have no source and are not used.
 
-Sun: calculated for 2025-05-14 17:20 local time. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-05-14 17:35 local time, moving on to 18:05 during the shot. Snow, rock detail and cloud are illustrative.

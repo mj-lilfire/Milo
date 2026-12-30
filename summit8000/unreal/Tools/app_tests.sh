@@ -9,6 +9,6 @@ for m in "right+top" "overlay"; do
   powershell -NoProfile -Command "Start-Process -FilePath '$ROOT/Combined.bat' -ArgumentList '$P','$m','selftest' -WorkingDirectory '$ROOT'"
   for i in $(seq 1 100); do sleep 6; grep -aq "SELF TEST finished" Saved/Logs/Summit8000.log 2>/dev/null && break; done; sleep 3
   grep -a "LogS8KEmbed" Saved/Logs/Summit8000.log | cut -c12-300 > Generated/logs/selftest_$n.txt
-  echo "$m: $(grep -c 'SELF TEST PASS' Generated/logs/selftest_$n.txt) pass, $(grep -c 'SELF TEST FAIL' Generated/logs/selftest_$n.txt) fail"; grep "FAIL\|Frame rate" Generated/logs/selftest_$n.txt
+  echo "$m: $(grep -c 'SELF TEST PASS' Generated/logs/selftest_$n.txt) pass, $(grep -c 'SELF TEST FAIL' Generated/logs/selftest_$n.txt) fail"; grep "FAIL\|Frame rate\|Flight\|Level of" Generated/logs/selftest_$n.txt
   powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"name='UnrealEditor.exe'\" | Where-Object { \$_.CommandLine -match 'S8KEmbed' -and \$_.CommandLine -match 'selftest' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }"; sleep 4
 done

@@ -612,3 +612,22 @@ test('which sentence a page inside a 3D host shows', () => {
   // What a docked panel makes of the scene page's message.
   assert.deepEqual([hazardInfo(hazardStatusScene('failed', 'r')).status, hazardInfo({ cellSizeKm: 1, cells: [] }).status, hazardInfo({ cellSizeKm: 1, cells: [[0, 0, 0, 1]] }).status], ['failed', 'working', 'ready']);
 });
+
+test('the sample team is taken off the host while Replay or History is open, and comes back', async () => {
+  const store = createStore({ ...stateFor('everest-south-col'), terrain: null });
+  const sent = [];
+  const pub = createScenePublisher({ store, isDriver: () => true, teamView, hazardCellsFor: () => ({ cells: [], counts: {}, sampled: 1, cellKm: 0.07 }),
+    loadTerrain: async () => null, defer: (fn) => fn(), send: (type, payload) => { if (type === 'markers') { assert.equal(sanitizePayload(type, payload).ok, true); sent.push(payload.markers.length); } return true; } });
+  const settle = () => new Promise((r) => setTimeout(r, 10));
+  pub.refresh(); await settle();
+  const full = sent.at(-1);
+  assert.ok(full > 0);
+  pub.hideTeam(true); await settle();
+  assert.equal(sent.at(-1), 0);
+  assert.deepEqual(pub.markers(), [], 'a click on the host cannot select a member who is not shown');
+  store.set({ now: new Date(Date.parse(store.get().now) + 600000).toISOString() }); await settle();
+  pub.refresh(); await settle();
+  assert.equal(sent.at(-1), 0, 'the clock, or a host that joins late, does not bring it back');
+  pub.hideTeam(false); await settle();
+  assert.equal(sent.at(-1), full);
+});

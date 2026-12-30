@@ -200,6 +200,17 @@ test('hazard areas: sections not checked, or checked beside a guessed line, are 
   } finally { t.stop(); }
 });
 
+test('hazard areas: colour is called a scale only when areas without a class are drawn', async () => {
+  const t = setup(1);
+  try {
+    const scale = async (cells, extra = {}) => (await t.host.command(`H 1 1 1 1 0 ${JSON.stringify({ cellSizeKm: 0.03, cells, ...extra })}`))[0].split('|').at(-1);
+    assert.equal(await scale([[0, 0, 8000, 1, 'avalanche']]), '');
+    assert.equal(await scale([[0, 0, 8000, 1]]), 'scale');
+    assert.equal(await scale([[0, 0, 8000, 1, 'avalanche'], [0.03, 0, 8000, 1]]), 'scale'); // all are then drawn on the scale
+    for (const extra of [{}, { status: 'working' }, { status: 'ready' }, { status: 'failed' }]) assert.equal(await scale([], extra), ''); // nothing drawn
+  } finally { t.stop(); }
+});
+
 test('hazard areas: what is said when there is nothing, or not everything, to see', async () => {
   const t = setup(1);
   try {
@@ -248,5 +259,165 @@ test('hazard areas: what is said when there is nothing, or not everything, to se
     assert.match((await ask(good, { off: 1 })).error, /1 of 2 cells have no ground/);
     assert.equal((await ask(good, { off: 1 })).say, 'partly');
     assert.equal((await ask(good, { off: 2 })).say, 'failed');
+  } finally { t.stop(); }
+});
+
+test('page addresses: on the mountain when one was named, on the opening screen when not', async () => {
+  const t = setup(1);
+  try {
+    const url = async (edge, live) => (await t.host.command(`U http://127.0.0.1:8000/run-1/summit8000/ ${edge} ${live}`))[0].slice(2);
+    const base = 'http://127.0.0.1:8000/run-1/summit8000/index.html';
+    assert.equal(await url('overlay', 0), `${base}?embed=overlay`);
+    assert.equal(await url('overlay', 1), `${base}?embed=overlay&start=live`);
+    assert.equal(await url('top', 0), `${base}?embed=panel&panel=top`);
+    assert.equal(await url('top', 1), `${base}?embed=panel&panel=top&start=live`);
+    // The bridge reads the rest of the address as before.
+    const { readEmbedMode } = await import('../../../app/bridge.js');
+    for (const edge of ['overlay', 'top']) {
+      const [plain, live] = await Promise.all([url(edge, 0), url(edge, 1)]);
+      assert.deepEqual(readEmbedMode(new URL(live).search), readEmbedMode(new URL(plain).search));
+      assert.deepEqual(readEmbedMode(new URL(live).search).warnings, []);
+    }
+  } finally { t.stop(); }
+});
+
+test('level: "ready" only when the new mountain is drawn, and after the cover has gone', async () => {
+  const t = setup(1);
+  try {
+    const w = async (words) => (await t.host.command(`W ${words}`))[0].slice(2).split('|');
+    // Another level: covered at once, and through the load.
+    assert.deepEqual(await w('choose 1'), ['opening+cover', 'Opening K2', 'The picture stops while it loads.']);
+    await w('asked');
+    assert.deepEqual((await w('frames 100 0.007 0')).slice(0, 2), ['', 'Opening K2']);
+    await w('up');
+    assert.equal((await w('frames 50 0.4 0'))[1], 'Opening K2');      // slow frames: not finished
+    assert.equal((await w('up'))[0], '');
+    assert.equal((await w('frames 60 0.007 1'))[1], 'Opening K2');    // still compiling
+    assert.deepEqual((await w('frames 19 0.007 0')).slice(0, 2), ['', 'Opening K2']);
+    assert.deepEqual((await w('frames 1 0.007 0')).slice(0, 2), ['', '']); // the cover goes first ...
+    assert.equal((await w('frames 2 0.007 0'))[0], '');
+    assert.equal((await w('frames 1 0.007 0'))[0], 'ready');               // ... then the page hears
+    assert.equal((await w('frames 500 0.007 0'))[0], '');                  // once
+    assert.equal((await w('repeat'))[0], 'ready');                         // a page that connects later
+    // A picture that never gets quick is shown after 20 seconds.
+    await w('choose 1'); await w('asked'); await w('up');
+    assert.equal((await w('frames 39 0.5 0'))[0], '');
+    assert.equal((await w('frames 5 0.5 0'))[0], 'ready');
+    // The level is already open, as for Lhotse from Everest: no cover, but still an answer.
+    assert.deepEqual((await w('choose 0')).slice(0, 2), ['opening', '']);
+    assert.equal((await w('frames 8 0.007 0'))[0], 'ready');
+    // It never comes, or was never built: covered, because the picture is of another mountain.
+    await w('choose 1'); await w('asked');
+    assert.deepEqual(await w('frames 301 0.007 0'), ['failed+cover', 'No 3D view of K2', 'Because its 3D level could not be opened. Choose another mountain.']);
+    assert.deepEqual(await w('fail'), ['failed+cover', 'No 3D view of K2', 'Because it is not built. Choose another mountain.']);
+    // Back on the globe there is nothing to say.
+    assert.deepEqual((await w('clear')).slice(0, 2), ['', '']);
+    assert.equal((await w('repeat'))[0], '');
+  } finally { t.stop(); }
+});
+
+test('level: a page is told when it connects, and one that does not know the message ignores it', async () => {
+  const t = setup(1);
+  try {
+    const { bridge, seen, store } = t.page(0, { peakId: 'everest' });
+    const ignored = [];
+    bridge.on('ignored', (x) => ignored.push(x));
+    bridge.start();
+    await t.settle();
+    assert.ok(t.host.log.connected > 0);
+    assert.ok(bridge.peers().find((p) => p.role === 'viewer').capabilities.includes('level'));
+    for (const status of ['opening', 'ready', 'failed']) {
+      t.wins[0].summit8000Receive(JSON.stringify({ v: 1, type: 'level', seq: 50 + status.length, source: 'unreal', time: 1, payload: { peakId: 'k2', status, reason: 'x' } }));
+    }
+    assert.deepEqual(ignored.filter((x) => x.reason !== 'unknown-type'), []);
+    assert.equal(store.get().peakId, 'everest');
+    assert.deepEqual(seen.filter(([k]) => k === 'problem'), []);
+  } finally { t.stop(); }
+});
+
+test('none chosen: null for the peak or the route reaches the host as null', async () => {
+  const t = setup(1);
+  try {
+    const { store, bridge } = t.page(0, { peakId: 'everest', routeId: 'everest-south-col' });
+    bridge.start();
+    await t.settle();
+    store.set({ routeId: null, peakId: null });
+    await t.settle();
+    assert.deepEqual([t.host.log.values.routeId, t.host.log.values.peakId], ['null', 'null']);
+  } finally { t.stop(); }
+});
+
+test('flight: the web tool\'s own example, its controls, and what is refused', async () => {
+  const t = setup(1);
+  try {
+    const { payload } = JSON.parse(readFileSync(new URL('../../../app/embed/flight-example.json', import.meta.url), 'utf8'));
+    const f = async (words) => (await t.host.command(`F ${words}`))[0].slice(2);
+    const msg = async (extra) => (await f(`msg ${JSON.stringify(extra)}`)).split('|');
+    const at = async (time) => (await f(`at ${time}`)).trim().split(' ').map(Number);
+    const flat = (p) => [...p.positionKm, p.altM, ...p.targetKm, p.targetAltM];
+    const near = (a, b, by) => a.forEach((x, i) => assert.ok(Math.abs(x - b[i]) <= by, `${x} ${b[i]}`));
+
+    assert.deepEqual(await msg(payload), ['playing', '', '0', '1', '57']);
+    for (const p of payload.poses) near(await at(p.t), flat(p), 1e-6);          // through every pose
+    // Smooth: the speed never jumps from one tenth of a second to the next.
+    let last = null, before = null;
+    for (let i = 0; i <= 570; i += 1) {
+      const q = await at(i / 10);
+      if (last) {
+        const v = q.slice(0, 3).map((x, k) => (x - last[k]) * (k < 2 ? 1000 : 1) * 10);
+        if (before) assert.ok(Math.hypot(...v.map((x, k) => x - before[k])) < 60, `jump at ${i / 10} s`);
+        before = v;
+      }
+      last = q;
+    }
+    // Four reports a second, and one at the end.
+    let r = (await f('run 100 0.01')).split('|');
+    assert.deepEqual([r[0], Number(r[2]).toFixed(2), r[3]], ['playing', '1.00', '4']);
+    const id = payload.id;
+    assert.deepEqual((await msg({ id, action: 'pause' })).slice(0, 2), ['paused', '']);
+    assert.equal((await f('run 100 0.01')).split('|')[3], '0');                 // paused: it stays, and says nothing more
+    await msg({ id, action: 'play', speed: 2, fromT: 50 });
+    r = (await f('run 100 0.01')).split('|');
+    assert.equal(Number(r[2]).toFixed(2), '52.00');
+    r = (await f('run 400 0.01')).split('|');
+    assert.deepEqual([r[0], r[2]], ['ended', '57']);
+    assert.deepEqual((await msg({ id, action: 'play' })).slice(0, 3), ['playing', '', '0']);  // again from the start
+    assert.deepEqual((await f('stop user')).split('|').slice(0, 2), ['stopped', 'user']);
+    assert.deepEqual((await msg({ id, action: 'stop' })).slice(0, 2), ['stopped', 'page']);
+
+    const few = payload.poses.slice(0, 4), bad = async (extra) => (await msg({ ...payload, ...extra }));
+    let n = 0;
+    for (const [extra, why] of [
+      [{ poses: undefined }, /without poses/], [{ poses: few.slice(0, 1) }, /2 to 400/], [{ poses: Array(401).fill(few[0]) }, /2 to 400/],
+      [{ poses: [few[1], few[2]] }, /rise from 0/], [{ poses: [few[0], few[2], few[1]] }, /rise from 0/], [{ poses: [few[0], { t: 1 }] }, /could not be read/],
+    ]) {
+      const got = await bad({ id: `bad-${n += 1}`, ...extra });
+      assert.equal(got[0], 'stopped'); assert.match(got[1], why); assert.equal(got[3], '1');
+    }
+    assert.match((await bad({ id: undefined }))[1], /no id/);
+
+    // Closed: round and round, with an average step back to the start, or none when the ends meet.
+    assert.deepEqual((await bad({ id: 'loop', closed: true, poses: few })).slice(0, 5), ['playing', '', '0', '1', '6']);
+    near(await at(6), flat(few[0]), 1e-6);
+    r = (await f('run 700 0.01')).split('|');
+    assert.deepEqual([r[0], Number(r[2]).toFixed(2)], ['playing', '1.00']);
+    assert.equal((await bad({ id: 'ring', closed: true, poses: [...few, { ...few[0], t: 6 }] }))[4], '6');
+    near(await at(5.999), flat(few[0]), 2);
+  } finally { t.stop(); }
+});
+
+test('flight: the lift over the ground is always enough and comes on gently', async () => {
+  const t = setup(1);
+  try {
+    const lift = async (need, loop = 0) => (await t.host.command(`F lift ${loop} ${need.join(' ')}`))[0].slice(2).trim().split(' ').map(Number);
+    const need = Array(40).fill(0); need[12] = 100; need[13] = 80; need[30] = 40; need[0] = 20;
+    for (const loop of [0, 1]) {
+      const got = await lift(need, loop);
+      need.forEach((x, i) => assert.ok(got[i] >= x - 1e-9));
+      assert.ok(Math.max(...got) <= 100 + 1e-9);
+      for (let i = 1; i < got.length; i += 1) assert.ok(Math.abs(got[i] - got[i - 1]) < 45, `step at ${i}`);
+    }
+    assert.ok((await lift(need, 1)).at(-1) > 0 && (await lift(need, 0)).at(-1) === 0);
+    assert.deepEqual(await lift(Array(5).fill(0)), [0, 0, 0, 0, 0]);
   } finally { t.stop(); }
 });

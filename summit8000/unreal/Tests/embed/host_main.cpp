@@ -7,10 +7,17 @@
 //                     P <id> <lat> <lon> <id> <lat> <lon>   level name and offset
 //                     H <wanted> <heard> <seconds waited> <laid 0|1> <cells off the ground> <payload json>
 //                         S8KEmbedHazards: what is said, and what the page is told
+//                     U <base url> <edge> <0|1>   S8KEmbedMath::PageUrl
+//                     W <word> ...        FS8KLevelWatch: choose <load 0|1>, fail, clear, asked, up,
+//                                         repeat, frames <count> <seconds each> <busy 0|1>
+//                     F msg <payload json> | run <count> <seconds each> | at <t> | stop <why> | lift <loop> <need...>
+//                         FS8KFlight
 // Out: S script | R <except widget> script | V key json | E type | N note | . (end of answer)
 #include "ue_shim.h"
 #include "S8KEmbedProtocol.h"
+#include "S8KEmbedFlight.h"
 #include "S8KEmbedHazards.h"
+#include "S8KEmbedLevel.h"
 #include "S8KEmbedMath.h"
 #include <chrono>
 #include <codecvt>
@@ -34,6 +41,9 @@ int main()
 	P.OnScene = [&](const FString& T, const TSharedPtr<FJsonObject>&) { std::cout << "E " << Utf8(T) << "\n"; };
 	P.OnStateChanged = [&](const TArray<FString>& Keys) {
 		for (const FString& K : Keys) { std::u16string J; ShimWrite(*P.GetState(K), J); std::cout << "V " << Utf8(K) << " " << Convert.to_bytes(J) << "\n"; } };
+	FS8KLevelWatch Watch;
+	FS8KFlight Fly;
+	P.OnPageConnected = [] { std::cout << "C connected\n"; };
 	std::string Line;
 	while (std::getline(std::cin, Line)) {
 		std::istringstream In(Line.substr(1));
@@ -58,8 +68,32 @@ int main()
 			const char* Names[] = { "nothing", "waiting", "drawing", "failed", "partly", "none" };
 			const ES8KHazardSay Said = S8KEmbedHazards::Say(Set, Wanted, Heard, Waited);
 			std::cout << "V " << Names[(int)Said] << "|" << Utf8(S8KEmbedHazards::ErrorFor(Set)) << "|" << (Set.bClasses ? "classes" : "") << "|"
-				<< Utf8(S8KEmbedHazards::UncheckedNote(Set, Said)) << "|" << Utf8(S8KEmbedHazards::NamesOf(u"Not checked", Set.NotChecked)) << "\n";
+				<< Utf8(S8KEmbedHazards::UncheckedNote(Set, Said)) << "|" << Utf8(S8KEmbedHazards::NamesOf(u"Not checked", Set.NotChecked)) << "|" << (S8KEmbedHazards::IsColourScale(Set) ? "scale" : "") << "\n";
 		}
+		else if (Line[0] == 'W') {
+			std::string Word; int N = 0, Busy = 0; double Each = 0; std::string News; In >> Word;
+			auto Tell = [&] { if (Watch.TakeNews()) News += (News.empty() ? "" : ",") + Utf8(FString(Watch.StatusWord())) + (Watch.bCovered ? "+cover" : ""); };
+			if (Word == "choose") { In >> N; Watch.Choose(u"k2", u"K2", N != 0); }
+			if (Word == "fail") Watch.Fail(u"k2", u"K2", u"it is not built");
+			if (Word == "clear") Watch.Clear();
+			if (Word == "asked") Watch.Asked();
+			if (Word == "up") Watch.LevelUp();
+			if (Word == "repeat") Watch.Repeat();
+			if (Word == "frames") { In >> N >> Each >> Busy; for (int I = 0; I < N; ++I) { Watch.Frame(Each, Busy != 0); Tell(); } }
+			Tell();
+			std::cout << "V " << News << "|" << Utf8(Watch.CoverTitle()) << "|" << Utf8(Watch.CoverNote()) << "\n";
+		}
+		else if (Line[0] == 'F') {
+			std::string Word, Rest; In >> Word; int News = 0; std::cout.precision(12); std::cout << "V ";
+			if (Word == "msg") { std::getline(In, Rest); TSharedPtr<FJsonObject> O; FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(From(Rest.substr(1))), O); Fly.Receive(O); News += Fly.TakeNews(); }
+			if (Word == "run") { int N; double Each; In >> N >> Each; for (int I = 0; I < N; ++I) { Fly.Advance(Each); News += Fly.TakeNews(); } }
+			if (Word == "stop") { In >> Rest; Fly.Stop(From(Rest)); News += Fly.TakeNews(); }
+			if (Word == "at") { double T; In >> T; FS8KPose Q = Fly.At(T); for (double X : Q.V) std::cout << X << " "; }
+			else if (Word == "lift") { int Loop; double X; In >> Loop; TArray<double> Need; while (In >> X) Need.Add(X); for (double Y : FS8KFlight::SmoothLift(Need, 0.25, 1.0, Loop != 0)) std::cout << Y << " "; }
+			else std::cout << Utf8(Fly.State) << "|" << Utf8(Fly.Reason) << "|" << Fly.T << "|" << News << "|" << Fly.Length();
+			std::cout << "\n";
+		}
+		else if (Line[0] == 'U') { std::string B, E; int L; In >> B >> E >> L; std::cout << "V " << Utf8(S8KEmbedMath::PageUrl(From(B), From(E), L != 0)) << "\n"; }
 		std::cout << "." << std::endl;
 	}
 }
