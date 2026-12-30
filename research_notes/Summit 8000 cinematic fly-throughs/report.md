@@ -154,7 +154,7 @@ All platform figures are [S]. Three points matter:
 
 ![Horizontal opening](mockups/title-16x9.jpg)
 
-Revised after the owner's feedback on the first flat sketch: the title should feel like film, and appear **only in the opening**. Animated versions: `mockups/opening-16x9.mp4` and `mockups/opening-9x16.mp4` (rendering on 30 December; until they are added, the image above is the earlier flat sketch).
+Revised after the owner's feedback on the first flat sketch: the title should feel like film, and appear **only in the opening**. Animated versions: `mockups/opening-16x9.mp4` and `mockups/opening-9x16.mp4` (still rendering on 30 December; the stills are frames from them).
 
 These were drawn with a small custom renderer from the project's 8 m Everest heights. They show design, light and timing. They are **not** Unreal renders; their snow, rock detail and cloud are invented. Unreal should look better. The look follows the project's notes on the Mt Taranaki film: low warm sun, layered haze, cloud passing in front.
 
