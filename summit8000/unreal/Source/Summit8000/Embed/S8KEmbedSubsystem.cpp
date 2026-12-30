@@ -1106,7 +1106,11 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 		if (Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")))
 		{
 			S8KEmbedPrivate::AddWrapped(Out, FString(TEXT("Hazard areas, worked out from: ")) + (HazardBasis.IsEmpty() ? FString(TEXT("not stated by the web tool")) : HazardBasis) + TEXT("."));
-			Out.Add(TEXT("Redder marks a more serious type of ground. It does not mean a slide is more likely."));
+			Out.Add(TEXT("Outline: solid most serious, dashed middle, dotted least."));
+			if (bHazardClasses)
+			{
+				Out.Add(TEXT("Orange-red: avalanche slope band. Yellow: runout exposure. Pink: fall consequence. Violet: lee loading."));
+			}
 			Out.Add(FString::Printf(TEXT("Hazard cells are %d m across; the web tool works them out near the route only."), FMath::RoundToInt32(HazardCellKm * 1000.0)));
 		}
 		for (const FString& Line : Credits)
@@ -1122,8 +1126,10 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 			Out.Add(FString(TEXT("Route and camps: ")) + RouteAttribution);
 		}
 	}
+	// Without the page's glassRects the overlay's clear area is short, so notes share a line there.
+	const bool bShort = bOverlay && !bPanesKnown;
 	const FString Caution = TEXT("Illustrative cloud, not a forecast. Routes and camps approximate, not for navigation.");
-	if (Items.Num() == 0 || !bOverlay)
+	if (Items.Num() == 0)
 	{
 		Out.Add(Caution);
 	}
@@ -1135,15 +1141,26 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 			Line += TEXT("  |  ");
 			Line += *Items[i];
 		}
-		// The overlay's clear area is short, so there the first two notes share a line. What
-		// applies now goes first: sample data must be seen.
-		Out.Add(bOverlay ? Line + TEXT("  |  ") + Caution : Line);
+		// What applies now goes first: sample data must be seen.
+		if (bShort)
+		{
+			Out.Add(Line + TEXT("  |  ") + Caution);
+		}
+		else
+		{
+			Out.Add(Line);
+			Out.Add(Caution);
+		}
 	}
 	if (Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")))
 	{
 		// Never dropped while the cells are shown. The full basis is one click away.
 		const FString HazardNote = TEXT("Hazard areas from slope shape only. Not an avalanche forecast.");
-		const FString HazardKey = TEXT("Outline: solid most serious, dashed middle, dotted least.");
+		// The line that stops the areas being misread stays in sight; what each outline and colour is
+		// called is one click away.
+		const FString HazardKey = bHazardClasses
+			? FString(TEXT("Colour: type of ground. Outline: how serious, not how likely."))
+			: FString(TEXT("Redder and solid outline: more serious ground, not more likely."));
 		if (bOverlay)
 		{
 			Out.Add(HazardNote + TEXT(" ") + HazardKey);
@@ -1465,6 +1482,7 @@ void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
 		return;
 	}
 	HazardCellKm = CellKm;
+	bHazardClasses = true;   // until a cell without one is found
 	const TArray<TSharedPtr<FJsonValue>>& Cells = Payload->GetArrayField(TEXT("cells"));
 	if (Cells.Num() > 30000)
 	{
@@ -1479,7 +1497,7 @@ void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
 			continue;
 		}
 		const TArray<TSharedPtr<FJsonValue>>& N = Entry->AsArray();
-		if (N.Num() == 4 && N[0]->Type == EJson::Number && N[1]->Type == EJson::Number && N[3]->Type == EJson::Number)
+		if (N.Num() >= 4 && N[0]->Type == EJson::Number && N[1]->Type == EJson::Number && N[3]->Type == EJson::Number)
 		{
 			FS8KHazardCell Cell;
 			Cell.Km = FVector2D(N[0]->AsNumber(), N[1]->AsNumber());
@@ -1487,15 +1505,28 @@ void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
 			Cell.Band = Cell.Level >= 0.8f ? 2 : (Cell.Level >= 0.5f ? 1 : 0);
 			Cell.GridX = FMath::FloorToInt32(Cell.Km.X / CellKm + 0.25);
 			Cell.GridY = FMath::FloorToInt32(Cell.Km.Y / CellKm + 0.25);
+			// The class, when the page sends it, is the fifth entry of the cell.
+			if (N.Num() > 4 && N[4]->Type == EJson::String)
+			{
+				for (int32 c = 0; c < S8KEmbedHazards::ClassCount; ++c)
+				{
+					if (N[4]->AsString() == S8KEmbedHazards::Classes[c].Id)
+					{
+						Cell.Class = c;
+					}
+				}
+			}
+			bHazardClasses = bHazardClasses && Cell.Class >= 0;
 			Hazards.Add(Cell);
 		}
 	}
-	// Which sides of each cell are the edge of its band's area.
+	bHazardClasses = bHazardClasses && Hazards.Num() > 0;
+	// Which sides of each cell are the edge of an area: ground of one class and one band.
 	auto KeyOf = [](int32 X, int32 Y) -> int64 { return (int64)X * 1000000 + Y; };
 	TMap<int64, int32> Bands;
 	for (const FS8KHazardCell& Cell : Hazards)
 	{
-		Bands.Add(KeyOf(Cell.GridX, Cell.GridY), Cell.Band);
+		Bands.Add(KeyOf(Cell.GridX, Cell.GridY), Cell.Class * 10 + Cell.Band);
 	}
 	for (FS8KHazardCell& Cell : Hazards)
 	{
@@ -1504,7 +1535,7 @@ void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
 		for (int32 Side = 0; Side < 4; ++Side)
 		{
 			const int32* Next = Bands.Find(KeyOf(Cell.GridX + StepX[Side], Cell.GridY + StepY[Side]));
-			Cell.Edges |= (!Next || *Next != Cell.Band) ? (1 << Side) : 0;
+			Cell.Edges |= (!Next || *Next != Cell.Class * 10 + Cell.Band) ? (1 << Side) : 0;
 		}
 	}
 	SmoothHazardEdges();
@@ -2398,7 +2429,9 @@ void US8KEmbedSubsystem::ReadGlassRects(const TSharedPtr<FJsonObject>& Payload)
 		&& ReadNumber(Payload->GetObjectField(TEXT("notes")), TEXT("x"), NotesX)
 		&& ReadNumber(Payload->GetObjectField(TEXT("notes")), TEXT("y"), NotesY))
 	{
-		NotesCorner = FVector2D(FMath::Clamp(NotesX / Width, 0.0, 1.0), FMath::Clamp(NotesY / Height, 0.0, 1.0));
+		// The overlay keeps a margin of 10 of its own round the notes; the page has already allowed for
+		// one, so take it off again.
+		NotesCorner = FVector2D(FMath::Clamp((NotesX - 10.0) / Width, 0.0, 1.0), FMath::Clamp((NotesY + 10.0) / Height, 0.0, 1.0));
 	}
 	bPanesKnown = true;
 	bPanesChanged = true;
@@ -2435,8 +2468,7 @@ void US8KEmbedSubsystem::ReadViewportRect(const TSharedPtr<FJsonObject>& Payload
 	GlassAreas.Add(FBox2D(FVector2D(0.0, B), FVector2D(1.0, 1.0)));
 	GlassAreas.Add(FBox2D(FVector2D(0.0, T), FVector2D(L, B)));
 	GlassAreas.Add(FBox2D(FVector2D(R, T), FVector2D(1.0, B)));
-	// The page writes a line of its own in the bottom corner of its clear area; stay above it.
-	NotesCorner = FVector2D(L, FMath::Max(T, B - 44.0 / Height));
+	NotesCorner = FVector2D(L, B);
 }
 
 void US8KEmbedSubsystem::DrawBlur(const FVector2D& Size)
@@ -2459,7 +2491,7 @@ void US8KEmbedSubsystem::DrawBlur(const FVector2D& Size)
 			.Position(FVector2D(Pane.Area.Min.X * Size.X, Pane.Area.Min.Y * Size.Y))
 			.Size(FVector2D((Pane.Area.Max.X - Pane.Area.Min.X) * Size.X, (Pane.Area.Max.Y - Pane.Area.Min.Y) * Size.Y))
 			[
-				SNew(SBackgroundBlur).BlurStrength(20.0f).CornerRadius(FVector4(Radius, Radius, Radius, Radius))
+				SNew(SBackgroundBlur).BlurStrength(24.0f).CornerRadius(FVector4(Radius, Radius, Radius, Radius))
 			];
 	}
 }

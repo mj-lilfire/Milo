@@ -10,7 +10,7 @@ import { shiftIntoClear } from '../camera.js';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionMidpoint, sectionPose, corridorPoints, classesOf, overlayCells,
-  sectionMarks, listedProfile, profileGeometry, sectionPath, profileOverRuns, listedOnProfile, HAZARD_NOTE, HAZARD_KEY, classLevel, outlineFor,
+  sectionMarks, listedProfile, profileGeometry, sectionPath, profileOverRuns, listedOnProfile, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, classLevel, outlineFor,
 } from './hazards-logic.js';
 
 const CSS_ID = 'hazards-view-css';
@@ -132,7 +132,7 @@ function buildSidePanel() {
     }
     s.dom.classes = fs;
     how.region.append(key, el('p', {},
-      `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of ${s.core.routes.sampledLineText(s.placement) ?? 'the route (no two consecutive waypoints are placed, so nothing is sampled)'}${s.placement.hasGaps ? '; nothing is sampled next to a waypoint that is not placed' : ''}. A cell shows one class: where several apply, the first one switched on in this list. The table gives every class separately. The outline marks a more serious type of ground. It does not mean a slide is more likely.`));
+      `Sampled within ${Math.round(CORRIDOR_HALF_WIDTH_KM * 1000)} m of ${s.core.routes.sampledLineText(s.placement) ?? 'the route (no two consecutive waypoints are placed, so nothing is sampled)'}${s.placement.hasGaps ? '; nothing is sampled next to a waypoint that is not placed' : ''}. A cell shows one class: where several apply, the first one switched on in this list. The table gives every class separately. ${HAZARD_COLOUR}`));
     if (terrain.gapFill) {
       s.dom.filledNote = el('p', { class: 'hz-filled-note', role: 'note' }, '');
       how.region.append(s.dom.filledNote);
@@ -170,7 +170,7 @@ function buildSidePanel() {
     wind,
     terrain?.loadNote ? el('p', { class: 'hz-terrain-note', role: 'status' }, terrain.loadNote) : '',
     terrain ? outlineKey() : '',
-    el('p', { class: 'fine hz-basis', role: 'note' }, el('strong', {}, HAZARD_NOTE), ` Cannot see ${H.LIMITS.cannotSee.map((c) => c.feature).join(', ')}.`),
+    el('p', { class: 'fine hz-basis', role: 'note' }, el('strong', {}, HAZARD_NOTE), ` ${HAZARD_COLOUR} Cannot see ${H.LIMITS.cannotSee.map((c) => c.feature).join(', ')}.`),
     how.button, how.region);
 
   const conditions = el('div', { class: 'glass-well-thick hz-well hz-conditions' },

@@ -413,7 +413,7 @@ test('the scene publisher sends only while this page has the job, and only what 
   store.set({ layers: { ...store.get().layers, hazards: true } });
   await settle();
   assert.deepEqual(sent.map(([t]) => t), ['hazardCells']);
-  assert.deepEqual(sent[0][1].cells, [[0.1, 0.1, 7000, 1]]);
+  assert.deepEqual(sent[0][1].cells, [[0.1, 0.1, 7000, 1, 'avalanche']]);
   assert.deepEqual(terrainAsked, ['everest', 'everest']);
   assert.equal(store.get().hazardScene.sent, 1);
 
