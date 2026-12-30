@@ -53,11 +53,11 @@ drawing by at most a quarter of a cell.
 
 The wording is safety text shared with the web tool; change both or neither.
 
-- Always on screen: "Hazard areas from slope shape only. Not an avalanche forecast." and "Outline: solid
-  most serious, dashed middle, dotted least."
-- After a click on those lines, with classes: "Colour: type of ground. Outline: how serious. Neither means a
-  slide is more likely." Without: "Redder marks a more serious type of ground. It does not mean a slide is
-  more likely." The method and the cell size follow.
+- Always on screen: "Hazard areas from slope shape only. Not an avalanche forecast." and "Colour: type of
+  ground. Outline: how serious, not how likely." Without classes the second is "Redder and solid outline:
+  more serious ground, not more likely."
+- After a click on those lines: the method, "Outline: solid most serious, dashed middle, dotted least.",
+  the names of the colours when there are classes, and the cell size.
 
 Not in this version: any packaged build.
 
