@@ -608,3 +608,105 @@ Independent check made 2026-12-30. The tables above were regenerated from the co
 ### Final counts
 
 17 routes (10 climbed, 7 attempted-only), 43 notable items, 11 disputes, 13 not-found entries, 265 quotes.
+
+## American Alpine Journal pass
+
+Done 2026-12-30. The journal is now reachable at `americanalpineclub.org/publications/aaj/<slug>/`. The site search (`/search?s=dhaulagiri&content_types[]=aaj`, 28 result pages) was used to list articles; 67 article pages were fetched and read, and 57 are quoted. Every quote marked `"addedFrom": "aaj-pass"` in the JSON was checked by script against the cached page text. Copy of the file before this pass: `/tmp/claude-0/s/254526353871/scratchpad/history-aaj/dhaulagiri/before.json`.
+
+How additions are stored: AAJ text is appended to the end of each route's `description` and `notable` list and recorded, with its quote, under the route's new `aajAdditions`; grade evidence is under `gradeSources`; second-source support is under `alsoSupportedBy`. No existing sourced entry was removed or overwritten.
+
+### Added
+
+**Route descriptions (19 additions, all 17 existing routes)**
+
+- Northeast Ridge: the 1960 camps (21,650, 23,100, about 24,400 and a planned 25,600 ft), the rock wall just under 25,000 ft and the "narrow and exposed ridge" on the last day; the 1973 view of the spur as "more a face than a ridge" with two false summits; the present finish by a high traverse and one of two couloirs, with the Western Rocky Foresummit about 30 m west of the summit (AAJ 2020).
+- Southwest Ridge (South Pillar): "the buttress at the extreme left of the south face"; camps; the 800 ft rock bands with wire ladders and a 135 ft free-hanging rappel; the nearly vertical slab above Camp IV; the 1984 pair's account (300 m rock face, snow-mushroom ridge, overhanging step at 7,000 m passed on icy 60° slabs, two-kilometre plateau).
+- Southeast Ridge: the 1973 description of the crest ("a finely-chiselled rib of hard ice", 55° and 60° flanks, two miles long); where the 1981 South Face line met it (rock band at 23,950 ft) and the easy ground above 25,600 ft.
+- East Face (1980): approach from the Northeast Col, compact rock band, thin ice over "roof-tile" rock, no ledges, the ridge reached on the third day, and the summit-day line by the north-facing snow slope and a couloir 100 m right of the summit.
+- Lower East Face 1987 winter line: icefall, rotten rock and hanging-glacier tongue to the 5,860 m plateau, crevasse bivouac at the foot of the Northeast Ridge, tent at 6,600 m, single push to the top.
+- Pear route: lower line and camps from the 1980 report (Camp III at 21,300 ft under a triangular serac, the right side of the Pear, Camp IV at its top at 23,300 ft); the ridge joined at about 7,550 m (AAJ 2022).
+- West Face 1984: camps at 4,600, 5,600, 6,300, 6,700 and 7,600 m; Camp V on the Northwest Ridge where the line meets the Pear route; snow-cave bivouac at 7,900 m.
+- Southwest Pillar: 2,200 m buttress from the 5,100 m col with 900 m of snow above; the three sections; the 1988 bivouac heights and descent by the same line; junction with the Southwest Ridge 3 km from the summit.
+- West Face 1991: rock spur, 75° wall between 5,500 and 6,000 m, ice and 55° mixed ground to 6,800 m, rope to 7,350 m, six camps.
+- North Face direct 1993: the line through a weakness in the rock band right of the serac fall line, the mixed "7" ramp, camps at 7,600 and 7,850 m.
+- South Face 1981, 1986 and 1999 lines, the 1977 reconnaissance, the 1977 Japanese spur and the Northwest Ridge: bivouac and camp heights, features and junctions from the expedition reports.
+
+**Grades (20 `gradeSources` entries)**
+
+- Filled where null: East Face (1980 line compared with "the Swiss route on the Courtes North Face"; 1990 central-couloir line UIAA V, ice 60-65°), West Face 1984 (rock UIAA IV, ice 80°), South Face 1986 Polish line (UIAA VI-, ice 60-70° with passages of 85°, mixed UIAA V).
+- Added beside an existing grade, not replacing it: Southwest Pillar "UIAA VI, A2, 90°" (AAJ 1989) and "UIAA VI+ A2" (AAJ 2016); West Face 1991 "UIAA VI+", 75° rock; 1985 attempt on the same side of the face V to VI+, two pitches of VII, ice to 90°; Humar line "The Mobitel Route (VI 5.10d A0 M7+, ca. 4000m)" from the AAJ itself.
+- Recorded as "no grade given by the AAJ" with the nearest descriptive quote, grade left null: Southwest Ridge, Southeast Ridge, Lower East Face 1987, Pear route, North Face direct, South Face 1981, South Face complete, 1977 spur, Northwest Ridge.
+
+**Leaders**
+
+- No route first ascent had a null leader. The AAJ confirms Max Eiselin (1960), Takashi Amemiya (1978 spring), Seiko Tanaka (1978 autumn), Norio Sasaki (1982), Jiri Novak (1984), Sergei Yefimov (1993), Stane Belak (1987) and Adam Bilczewski (winter 1984-85).
+- Differences noted, not overwritten: 1988 Southwest Pillar "Igor Novák and I, co-leaders"; 1991 West Face names Yervand Ilinsky as climbing leader in a report signed by Kazbek Valiev; 1993 Rick Allen calls himself joint leader; December 1982 leader So Anma.
+- Leaders of attempts added in notes: Yves Pollet-Villard (1978) and Jean Coudray (1980) on the Southwest Pillar, Yoshito Tsukazaki (1977 Japanese spur), Gerard Malaczynski (1979 Pear route), Jiri Novak (1985 West Face).
+- Summary "speed ascent 1995": team filled ("a predominantly Georgian expedition"); leader still null.
+
+**Second-source support (54 `alsoSupportedBy` blocks)**
+
+- All ten route first ascents now have an AAJ quote beside the earlier source, as do the summary firsts (first ascent, without oxygen, winter, solo, first woman), the 1970 second ascent, the December 1982 and December 1985 winter climbs, the 1984 second ascent of the South Ridge and 26 existing notable items.
+
+**New route entry (1)**
+
+- `east-face-right-side-1985-slovenian`: East Face, right-hand line to the Northeast Ridge at 7,500 m, autumn 1985, four Slovenian climbers; face completed, 7,600 m reached, no summit. Lower 1,800 m rock-and-ice face on P 6014, ice plateau at 5,900 m, then 1,700 m of 45-65° ice and snow. Status attempted-only.
+
+**New notable items (7)**
+
+- 1973 third ascent after giving up the Southeast Ridge; 1979 first attempt on the East Face (to 20,350 ft); 1985 East Face right-hand line; 1990 solo night climb of the East Face by the central couloir to 7,800 m; October 2015 alpine-style attempt to repeat the Southwest Pillar by a variation start (to 7,100 m); 2019-2021 Northwest Ridge attempts as reported by the AAJ; AAJ 2020 on the summit ridge and the Western Rocky Foresummit.
+- 49 further route-level notes, including the 1979 Polish, 1980, 1981 and 1985 Pear-route attempts, the 1978 and 1980 French Southwest Pillar attempts, the 1985 West Face attempt, the 1996 claimed East Face solo and the 2001 East Face loss.
+
+**Not-found items answered**
+
+- AAJ pages listed by the Himalayan Database: all seven read.
+- Grades: answered for crux sections only (see above); `notFoundResolved` lists what the journal gives.
+- The 2020 Northwest Ridge trip: AAJ 2022 confirms it ended in Kathmandu.
+
+### Changed to disputed
+
+Seven new dispute entries, each with the earlier version and the AAJ version:
+
+1. Second summit day on the Southeast Ridge in 1978: 21 October (Himalayan Database ascents report) or 20 October (AAJ 1979).
+2. West Face 1989: ridge reached at about 7,600 m on 9 October (ExplorersWeb, Himalayan Database) or one climber turning back "in late September, at about 7000 meters" (AAJ 1990).
+3. West Face 1991 crux: 80° from 5,500 to 6,200 m (Himalayan Database) or 75° between 5,500 and 6,000 m (AAJ 1992).
+4. West Face 1984 position on the face: left side (existing entry, AAJ 2022 caption) or "the prominent rock buttress in the center of the face" (leader, AAJ 1985).
+5. East Face 1980 topping-out height (7,650 m or "about 7500 meters"; the AAJ summary also prints "southeast ridge" against its own text), and whether the December 1985 climb took the 1980 line or one left of it; summit time 1:24 pm or 2 pm.
+6. South Face 1999 high point: 7,900 m or "around 8000 meters" (the climber, AAJ 2000); end date 2 or 3 November.
+7. Smaller conflicts: 1978 South Pillar as the second or third Japanese attempt; Sherpa summiter of December 1982 "Wangdu" or "Wangchu".
+
+Twenty-one AAJ versions were added to nine existing disputes: first winter ascent; the 1996 East Face claim (ministry asked for photographs); 6 October 1993 (AAJ lists all three as summiters); true summit and foresummits (2005 claims rejected, 2001 false summit); whether the South Face has been climbed (AAJ 1988 "remains unclimbed", AAJ 2022 "climbed on the right side by two Slovenian routes"); March 1975 avalanche (AAJ 1976 names six, the 1978 leader says five); route names for the 1978 lines; the May 1979 deaths; and causes or dates of deaths in April and October 1978, October 1980, October 1984 and October 1989.
+
+Also noted inside entries rather than as disputes: the 1985 Czechoslovak alpine-style high point on the Southwest Pillar (6,700 m in the leader's report; the 7,250 m figure belongs to that expedition's West Face team); the 1982 Pear route top camp (26,100 ft in the AAJ, 7,750 m in the Himalayan Database); the autumn 1979 Polish attempt, filed earlier as a North Face attempt, is a Pear-route attempt in the AAJ; the 1995 speed ascent is "17 hours" in the AAJ and 17 hours 15 minutes in Wikipedia.
+
+### Still missing
+
+- Grade: null for 12 of 18 routes. The AAJ gives no grade at all for the Northeast Ridge, Southwest Ridge, Southeast Ridge, Pear route, North Face direct, the 1987 winter line, the 1981 South Face line, the 1977 spur, the 1989 West Face line or the two unclimbed objectives; the new 1985 East Face entry has angles only.
+- A full first-ascent report for the Pear route (1982) and for the Southeast Ridge (1978): the AAJ has short notes only; the second cites Iwa To Yuki.
+- West Face 1989 line: the AAJ note is four sentences and conflicts with the earlier sources; no description of the line.
+- Any second ascent of a route other than the South Ridge.
+- Post-2010 non-standard climbing beyond the 2015 Southwest Pillar attempt and the 2019-2021 Northwest Ridge attempts: the search shows no other AAJ report for Dhaulagiri I, and nothing on the 2023 ski descent or later seasons.
+- First snowboard descent; an outright "first solo" statement (AAJ 1982 says the 1981 climb "was not planned as a solo climb" and used fixed rope left by another party).
+- Leader for the 1995 speed ascent and the 2009 partial ski descent.
+- The year is not printed in the text of the 1985 East Face report or the 2015 Southwest Pillar report; both are taken from the journal volume and a second source.
+- Not opened: AAJ notes of 1954-1960 on the early Pear-route attempts, the 1962 and 1971 book notices, and most short notes on normal-route seasons (about 60 search results).
+
+### Counts after this pass
+
+18 routes (10 climbed, 8 attempted-only; 1 added), 50 notable items (7 added), 18 disputes (7 added, 21 versions added to 9 existing), 16 not-found entries plus 6 `notFoundResolved`, 68 route-level additions (19 description, 49 notable), 20 grade sources (3 grades filled from null), 54 second-source blocks, 616 quotes (265 before).
+
+## Checker corrections (AAJ pass)
+
+Independent check, 2026-12-30. The file was compared with the copy taken before the pass by script. 342 added quotes from the journal were matched against the cached pages, then against fresh copies of all 57 cited journal pages: none missing. No earlier value or quote was dropped (15 descriptions were extended, and one not-found note that is now answered was rewritten). Every added quote was read against the value it supports (route, year, party, main or subsidiary summit, units, scope of grade). Numbers, names and journal volume years in the added text were also compared with the cited pages by script. No accident from 2023 onward was added.
+
+Changed:
+
+- Three disagreements that were only in notes are now in disputes, with the versions quoted: highest camp on the 1982 Pear route (7,750 m or 26,100 ft), grade of the Southwest Pillar (Himalayan Database "grade 4 to 6" and A-2; AAJ 1989 UIAA VI, A2, 90 degrees; AAJ 2016 UIAA VI+ A2), and the 1995 speed time (17 h 15 min or 17 h).
+- "Dr." removed from two names in the added text, and the 1960 personnel quote cut before the occupations.
+- Pages read: the metadata said 57. It now says 67 read, 57 of them quoted.
+
+Not re-fetched: the Himalayan Database ascents report quoted for 21 October 1978 answered with an error (HTTP 469). The quote was confirmed in the copy cached by the earlier pass.
+
+Removed: the titles and occupations named above. No added route, grade, date or name had to be nulled.
+
+Final counts: 18 routes (6 with a grade or angle in the grade field), 50 notable items, 21 disputes, 623 quotes, of which 349 are new since the pass began.

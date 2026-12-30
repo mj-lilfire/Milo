@@ -1,4 +1,35 @@
-# Film overlays
+# Films
+
+Order of work for every film:
+
+1. `make_camera.py` turns a shot plan in `shots/` into one camera position per frame. Unreal and the overlay use the same file.
+2. Unreal renders clean frames: no route, no text.
+3. Optional AI finish. `check_ridges.py` then compares it with the clean frames. Reject anything that is not PASS.
+4. `overlay.py` adds the title, route, labels and credits, over the Unreal or the AI-finished frames. Always last.
+
+```
+python make_camera.py shots/k2-first.json --out build
+python check_ridges.py --camera build/k2-first-16x9-camera.json --peak k2 --original "clean/*.png" --finished ai.mp4 --report ridges.json --pictures marked
+python overlay.py --camera build/k2-first-16x9-camera.json --plan shots/k2-first-16x9-plan.json --plates ai.mp4 --out out --mp4 k2.mp4
+```
+
+## Shot plans
+
+`shots/k2-first` (28 s) and `shots/everest-first` (24 s) are single moves, each with ready overlay plans in both shapes. `shots/everest-final-1` to `-4` make the 80-second film; `film_starts_at` gives each shot's place in it.
+
+Each plan holds camera keys, sun direction and height, and a note for the cloud. Bearings and kilometres are from the summit; heights in metres above sea level; `look` is kilometres east and north of the summit, then metres. `--check` reports speed, height above ground, whether the summit is in frame and clearly highest, and how much of the line is visible.
+
+**Cloud matters for K2:** the bank has to sink below 5,100 m before the line starts at 15 s, or it hides the route.
+
+## AI-finished frames
+
+- The plates may be a video file. `--plate-fps` and `--plate-start` line up a clip with another frame rate or a later start. A resized clip is accepted; a changed shape is refused.
+- `check_ridges.py` allows 3 pixels of movement on a 1920-wide frame and fails a clip when more than 8% of ridge points exceed it. PASS, FAIL and CANNOT JUDGE are the only answers; too much cloud gives CANNOT JUDGE, which is not a pass.
+- It measures ridges only. It does **not** notice invented rocks, camps, people or buildings, melted textures, or flicker between checked frames. Someone still has to watch the clip.
+- Seven known cases, including a summit pushed up 10 pixels, are judged correctly (`test_check_ridges.py`). It has not been tried on a real AI clip or a real Unreal frame.
+- A film with an AI finish needs the platform's AI label and an on-screen note.
+
+# The overlay script
 
 `overlay.py` draws the route line, camp labels, captions and credits over clean film frames. It runs outside Unreal, so wording and style can change without rendering the mountain again.
 
@@ -27,6 +58,8 @@ The Unreal conversion agrees with the local one in the tests. It has **not** bee
 ## Plan file
 
 - `route`: `id` as in `camp-positions/`, `start`, `end` and `draw_seconds` in seconds. Optional: `camps` (list of ids), `max_labels` (3 at most), `colour`.
+- `title`: `text`, `start`, `end`, `reveal`, `width` (share of the frame), `foot` (height of the letters' feet, 0 top), `light` (`sunset` or `day`), and `style`: `wide` or `tall`. Without `style` it is wide in 16:9 and tall in 9:16; to change it everywhere, edit `TITLE` near the top of `overlay.py`. The owner has not chosen yet.
+- The title hides behind the mountain using the terrain's own skyline. Cloud in front of the letters needs `--mattes`: a black and white frame for each camera frame, white where the sky is clear.
 - `captions`: `kind` is `height`, `note` or `credit`, with `start`, `end`, `text` and optional `y` (0 top, 1 bottom).
 
 ## What it refuses to do
@@ -40,4 +73,4 @@ A camp more than 400 m from the mapped line (K2 Camp 2) appears only if named in
 
 ## Font
 
-Archivo, SIL Open Font License 1.1 (`fonts/Archivo-OFL.txt`), converted from the npm package `@fontsource-variable/archivo` 6.0.1.
+Archivo and Anton, both SIL Open Font License 1.1 (licence files in `fonts/`), converted from the npm packages `@fontsource-variable/archivo` 6.0.1 and `@fontsource/anton` 6.0.1.

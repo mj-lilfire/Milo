@@ -491,3 +491,107 @@ Caution: `/tmp/claude-0/s/254526353871/scratchpad/history/bp/build.py` regenerat
 - Single-source items: Broad Peak North 1983 (Wikipedia only), the two 2008 lines (8000ers.com only), the 2010 West Couloir and the 2015 Galvan variation (one ExplorersWeb caption or remark each). None could be cross-checked.
 - Quotes taken from Wikipedia tables (death-list dates) are cell text in row order, not running prose.
 - Events of July to December 2026 rest entirely on the fetched ExplorersWeb and Wikipedia pages.
+
+## American Alpine Journal pass
+
+Done 30 December 2026. The journal is now readable at `americanalpineclub.org/publications/aaj/<slug>/` (the site search uses `?s=<terms>&content_types[]=aaj`; `?q=` returns an empty page). 71 article pages and 20 search-result pages were fetched and cached; 46 article pages are cited. Every added quote was checked by script against the cached page text. All 184 source-and-quote pairs from before the pass are still in the file; 215 were added. Each addition in the JSON carries `"addedFrom": "aaj-pass"`. A copy of the file before the pass is at `/tmp/claude-0/s/254526353871/scratchpad/history-aaj/broad-peak/before.json`.
+
+New fields on routes: `descriptionSources`, `difficultyAsGiven` (angles and pitch difficulties where the source gives no overall grade), `gradeSource`, `aajNotes`, `repeatsAaj`, and inside `firstAscent`: `alsoSupportedBy`, `leaderSource`, `teamSource`, `styleSource`, `dateNote`. New top-level keys: `seasons.winterAaj` and `aajPass` (cited pages and the answered notFound items).
+
+### Added
+
+**Grades (2 routes)**
+
+| Route | Grade as given | Source |
+|---|---|---|
+| Southwest Face - South Ridge (2005) | 6b A2 M6+ 70°, 2,500 m | Urubko, AAJ 2006 |
+| West-face central buttress / "NW Face-Broad Col" (2008) | ED VI WI5 M6 90°, 3,000 m | AAJ 2009 |
+
+No other route has a formal grade in the journal. `difficultyAsGiven` was filled for six more: normal route (mixed ground averaging 45° low down; corniced, knife-edged summit ridge), 1984 traverse (ice to 60°, four very difficult belayed pitches, five abseils into the summit col), Carsolio route (80 m vertical rock band and an overhanging 8 m dihedral on the headwall), Central 1975 (two difficult rock steps), Central from China 1992 (70° ice, a 30 m vertical ice wall on aid at 7,300 m, 65-70° couloirs), North 1983 ("great difficulties on ice, rock and mixed").
+
+**Descriptions (11 routes rewritten or extended from first-hand reports)**
+
+- Normal route: the 1957 line camp by camp (AAJ 1958), plus 1982 and 1984 party descriptions of the gully, ribs, basin below the col, detour left of the seracs, and the summit ridge.
+- 1984 traverse: Kurtyka's day-by-day account; joins the original route at the 7,800 m col.
+- Carsolio 1994: both stages, lower spur to the normal route near Camp III (28/29 June-1 July) and the headwall from Camp III (8-9 July). The climb was not continuous.
+- Southwest face 2005: two rock bands at about 6,300 m and above 6,550 m, rock ribs above 7,400 m, southeast ridge joined at 7,950 m.
+- West-face buttress 2008: 100 m serac wall at about 7,000 m; forced by avalanche danger to traverse to Camp 3 (7,100 m) on the normal route about 300 m below the col.
+- 2010 West Couloir: line to the 7,350 m north-central col, south ridge to Broad Peak North, then the north ridge of Central.
+- Iranian line 2013: traverse right from Camp 3 at 7,000 m, col at 7,050 m, 7,250 m, summit late on 16 July.
+- Central 1975, Central from China 1992, North 1983, and the south / south-southeast ridge attempts.
+
+**Leaders, teams, style**
+
+- 2005: the pair were members of an Italian-Kazakh expedition led by Roberto Piantoni, who was not on the face.
+- 1992 Central from China: leader Jordi Magrinyà.
+- 1994: Carsolio was officially on Rollo Steffens's German-Austrian expedition but climbed independently.
+- 2008 buttress: style now sourced as alpine style. 2010: first names (Alberto Iñurrategi, Juan Vallejo, Mikel Zabalza), alpine style.
+- 1984 traverse and 2013 Iranian push remain leaderless two- and three-man climbs; the Iranian expedition leader (Ramin Shojaei) is confirmed by his own report.
+
+**Second-source confirmation (`alsoSupportedBy`)** on 10 route first ascents (1957, 1984 traverse, 1994, 2005, 2008 buttress, 2010, 2013 Iranian, Central 1975, Central 1992, North 1983), on the 2013 winter ascent, and on 11 summary firsts (one further summary first was added: the first "ladies-only" ascent of an 8000er, as stated by AAJ 1984). Broad Peak North's first-ascent date is refined from 1983-06 to 1983-06-28 on Casarotto's own note; the 2010 date from "2010" to 2010-07-09.
+
+**Routes and attempts the earlier pass missed**
+
+- New route entry: Broad Peak North, ridge from the Sella Pass (1974 Japanese attempt to 20,675 ft).
+- Folded into existing routes as `aajNotes`: the 1982 Casarotto solo attempt on the north buttress; the 1983 German attempt on the west approach to the north-central col (the 2010 line); the 1990 repeat of the 1984 line to Broad Peak North only; the 1991 reconnaissance from China to about 7,000 m; the 1984, 1992, 1994 and 1997 attempts on the south side; the 2009 French and Iranian climbs on the southwest rib.
+- 1995 second traverse of the three summits (Hattori, Kitamura, Todaka), and the 2010 traverse given as the third.
+
+**Notable items (18 new):** 1974 attempt on the north peak; 1977 second ascent with names; 1978 Seigneur-Bettembourg alpine-style ascent; 1980 ski descent from 25,000 ft on an attempt; 1983 loss on the west side of the north peak; 1983 British alpine-style ascents; Wielicki's 1984 timings; 1988 Korean summit claim questioned; 1990 third ascent of the north peak; 1994 Kammerlander summit marker and partial ski descent; 1994 Kropp solo in 18 h 15 min; 1995 traverse; 1997 south-southeast ridge attempts; 2008 buttress route; 2008 season figures; 2009 southwest rib; 2010 traverse; 2010-11 winter attempt listing.
+
+**Winter (`seasons.winterAaj`, 6 items):** high points for 2002-03 (6,500 m), 2006-07 (site of Camp 3), 2007-08 (7,800 m), 2008-09 (Camp 3, 7,000 m); the 2012-13 expedition counted as the seventh winter attempt; Berbeka's 1988 foresummit push.
+
+### Changed to disputed, or disputes extended
+
+New disputes (8):
+
+1. High point on 29 May 1957: the forepeak (Wikipedia) or only the col (AAJ 1958).
+2. Wielicki's 1984 time: 21.5 hours (Wikipedia) or 22 hours (his own AAJ note).
+3. Height of Broad Peak North: 7,490, 7,550, 7,587, 7,600 or 7,750 m.
+4. Start of Casarotto's 1983 climb: 21 June (Wikipedia) or 22 June (AAJ).
+5. The 2008 Afanasiev-Babanov line: "NW Face-Broad Col" (8000ers.com) or west-face central buttress left for the normal route at Camp 3 (AAJ).
+6. Time of the Iranian summit on 16 July 2013: early in the day (ExplorersWeb) or about 5 p.m. (AAJ); the bivouac heights in the earlier description (7,350, 7,450, 8,000 m) are not matched by the AAJ (7,050 and 7,250 m).
+7. Whether the 2009 Iranian climb to 6,800 m was a new route or a repeat of Carsolio's lower spur.
+8. Date of the 1995 fatal fall: 12 July (8000ers.com) or after a summit on "July 7" (AAJ 1996, which is not consistent with itself).
+
+Existing disputes given an AAJ version (9): where the 1954 attempt went (AAJ 1958 has the 1957 party using its ropes on the west rib, failed at 23,600 ft); first ascent by a woman (AAJ: Czerwinska turned back between the false and main summits, so Palmowska alone); elevations; first ski descent (AAJ: Bargiel's was the first complete descent from the summit; partial descents in 1980 and 1994); 1996 deaths (AAJ: summit 20 July); Hans Frick (AAJ: 16 May 1982); Boukreev 1997 (AAJ: foresummit); 1988 winter claim; status of the 2013 Iranian line.
+
+No existing entry was overwritten where the journal disagreed.
+
+### notFound
+
+Answered and removed (4, recorded under `aajPass.answeredNotFound`): the 1977 second ascent and 1978 French ascent; the five ascents under the 1984 traverse heading (two in 1984 plus three in 1995, an inference); first names, dates and summits of the 2010 party; Bettembourg's ski descent (from 25,000 ft on an attempt, not from the summit).
+
+Reworded with what the journal does and does not give (6): AAJ coverage; grades; Kopold and the 2008 caption; ski descent; winter attempts; Kukuczka-Kurtyka 1982.
+
+### Still missing
+
+- A grade for the normal route, the 1984 traverse, the Carsolio route, the 2010 west couloir, the 2013 Iranian line, both Central routes and the North spur: the reports give angles and pitch difficulties only.
+- Kopold's 2008 variant: the journal records the ascent (one of three 8,000 m peaks in 18 days in June 2008) but not the line.
+- Galvan's 2015 variation and the 2026 Mirza Ali line: nothing in the AAJ search.
+- Whether the "West-northwest ridge (2008)" in the AAJ 2014 caption is the Afanasiev-Babanov buttress.
+- Who first climbed the normal route "as climbed today", and what the Polish 1975, "Poles, Japanese and French" and "left (Messner)" start variants are.
+- First solo ascent of the main summit as a stated "first".
+- The Kukuczka-Kurtyka 1982 ascent; the 2010-11 and 2020-21 winter attempts; the Iranian team member reported lost on Carsolio's line.
+- Not read: the journal's photo topos and PDF scans (article text only), and Broad Peak notes for seasons not opened (most of 1986-1993 and 1999 were read; 2015 onward returned no Broad Peak reports in the searches run).
+
+Notes on the additions: years are stated in the JSON as "journal year" where an AAJ note gives only day and month (1980 ski descent, 1983 north-peak loss, 1990 north-peak ascent). No ages or other personal details were taken from the reports, and no accident after 2022 was added.
+
+## Checker corrections (AAJ pass)
+
+Independent check on 2026-12-30. The JSON was compared by script with the copy from before the pass. All added quotes were found on the cached pages, and 22 of the 46 cited pages were fetched again with their quotes found on the fresh copies. The page texts were then read against each claim. All source-and-quote pairs from before the pass are still in the file. No names appear on accidents from 2023 onward. The two formal grades (2005 and 2008) are whole-route grades in the source.
+
+Corrected or removed in `broad-peak.json`:
+
+- **Second and third traverses** removed from the summary firsts: not a first, and the entry merged two parties although only one of the 2010 three reached the main summit. Both ascents stay under notable items.
+- **"First women-only expedition to climb an 8000er"** reworded: the AAJ calls it the first "ladies-only" ascent.
+- **Which side of Casarotto's spur the 1984 line lies on**: two route descriptions each gave a different side as fact. The AAJ 1985 editor's note says left, AAJ 1991 says right. Now a dispute.
+- **South Ridge (1997 attempt)**: original name restored; aliases "South spur to the south shoulder" and "Southwestern ridge" removed, since no page says they are the same ridge.
+- **2010 route**: original name restored; the AAJ title stays as an alias.
+- **Normal route, 45 degrees**: the source gives this average only for the 4,250 ft up to about 20,000 ft, not up to 24,000 ft.
+- **8,047 m elevation**: unsupported range "from 1978 to 2014" removed.
+- **June 1983 ascents**: "British-led" removed (not stated); quote extended to cover 25 June.
+- **Kropp 1994 solo**: no longer marked as a record; the source does not call it one.
+- **Leader quotes**: the 2013 quote now supports the leader field (age elided); the 1992 quote is cut to the leader's name.
+- **6 route descriptions** had been replaced by AAJ versions. The earlier texts are kept as `descriptionBeforeAaj`.
+
+Final counts: 16 route entries, 78 notable items, 25 disputes, 17 notFound lines.

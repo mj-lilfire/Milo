@@ -589,3 +589,68 @@ Checked and left as they were: first ascent (3 July 1953, Hermann Buhl; Wikipedi
 Still open: the line and grade of the 2009 North-west Buttress route and of the 2018 winter ascent (AAJ unreachable); no overall grade for seven of the main routes; what distinguishes the numbered Kinshofer and Schell exit variants; no source states a first Pakistani ascent, a first autumn ascent or any snowboard descent; ascent totals after 10 July 2022 and deaths after February 2019.
 
 Final counts: 19 route entries (14 climbed, 4 attempted-only, 1 that reaches only the North Summit), 34 notable items, 11 disputes, 15 not-found entries.
+
+## American Alpine Journal pass
+
+Done 2026-12-30. The AAJ is now reachable. The search listing for "Nanga Parbat" (34 pages, 398 links; the working parameter is `search?s=`, not `?q=`) and 167 article pages on americanalpineclub.org were fetched one at a time, cached and read; all fourteen article ids the earlier pass had located but not read are among them. Every quote added was cut by script as a verbatim span of the cached page (324 AAJ quotes from 79 pages, all re-found by script); `[...]` marks words cut (ages, a family relationship). Each addition in the JSON carries `"addedFrom": "aaj-pass"`. Nothing sourced earlier was removed or overwritten (checked by script against the saved copy `/tmp/claude-0/s/254526353871/scratchpad/history-aaj/nanga-parbat/before.json`); three thin descriptions had an "[AAJ pass]" paragraph appended. AAJ pages print a volume, not a year, so reports are cited by climb year; a few undated short notes are dated from their volume.
+
+### Added
+
+Route lines and character (88 `descriptionAdditions`, 55 `aajNotes`, 16 notes on existing variants, 4 new variants):
+
+- **2009 North-west Buttress (Göschl-Rousseau)** - the full line from the first-ascent report: Diama Glacier, bivouac at 5,300 m, the hidden 900 m "Göschl Couloir" between the 1978 Czechoslovak route and the Diama Glacier line (150 m at 50°, 20 m of 80° ice, 200 m of 60-65° blue ice), bivouacs at 6,300 m and 6,900 m on the buttress, a col at 6,600 m between two pinnacles, then a very exposed traverse at 7,250 m to Camp 4 of the Kinshofer Route (7,100 m). 2,300 m of new ground, alpine style, five climbers of whom four summited on 11 July.
+- **January 2018 winter ascent (Mackiewicz-Revol)** - where it goes above 6,600 m: traverse right to the 2009 buttress (reached at 7,000 m), a contour right at 7,200 m up to 200 m below the 2009 traverse, crevasse camp at 7,300 m, across the plateau to the Kinshofer Route on 25 January. Lower history of the Diama Glacier/north-west face line added (1990, 1991 to 7,400 m, 2000 to 7,500 m, 2008 to 7,760 m, winter attempts 2012-2016, 2019 to 7,450 m).
+- **1978 Czechoslovak line** - leader (Marián Šajnoha), the four who stood on the north peak (Belica, Just, Juraj and Marian Zátko), the date and hour (4 July 1978, 8 a.m.), the camps and the key section (mixed ice and rock to 60°, constant rockfall). The report shows it is an independent line above Camp I, not a variation high on the Kinshofer Route.
+- **Kinshofer Route** - the 1961-62 camps and original finish over the Bazhin Col and summit ridge; the Löw Ice Couloir and Kinshofer Icefield as reported in 1978; what each "exit variant" is, from the climbers' own reports (1978 Austrians, 1981 Italians and the 1983/1986 parties who followed them, 1982 Loretan-Joos, 1984 Barrard low variant, 1988, 1990); four further variants (1982 bypass east of the Kinshofer Wall, 1988 Hupfauer-Mügge west-side finish, 1993 Pawlowski couloir, Sadpara's 2016 rock line); naming confusion with the Schell route explained.
+- **Schell Route** - line and steepness from the 2025 ascent report and from 1984 and 1990 reports (camps, the crossing to the Diamir side, the finish); Naar's 1981 line, the 1984 Catalan ascent and the 1990 Joswig-Mezger finish described; three 1990 ascents and winter attempts noted.
+- **Messner Route (Rupal)** - 1970 camps and upper line, the second 1970 pair's descent of the Merkl Gully, the 1988 attempt's description of the ground, the 2005 Korean ascent in detail.
+- **South-east Pillar** - the whole line from the 1982 report (rock spur, 6,500 ft couloir, central icefield, three icefields, south col, South Summit), Bühler's 1982 ascent to the South Summit, the 1982 Seigneur and 1991 Japanese attempts.
+- **Mazeno Ridge** - the 2004 first traverse to the Mazeno Col, the 2008 traverse, the attempts of 1979, 1992 and 1995, and the 2012 ascent day by day above the gap.
+- **Nezabudka, Tom and Martina, Central Pillar, Japanese 1995 route, Aosta Valley Express, Mummery Rib, Slovenian 2011 line, Via Karl Unterkircher, Holeček-Petreček attempt, Buhl route, Messner 1978** - line details, camps or junctions from the first-ascent or attempt reports. The Mummery Rib now has a `bestAttempt` (January 2013, about 6,400 m).
+
+Grades (10 of 13 null grades filled, each with `gradeSource`): Mazeno Ridge to the Mazeno Col **VI M4 AI3** (2004); Central Pillar also given as **VII 5.9 M5 WI4** and **ABO** (`gradeAlsoGiven`). For the Kinshofer, Messner (Rupal), Schell, South-east Pillar, 2009 buttress, 2018 line, Nezabudka, 1978 Czechoslovak line and Mummery Rib the AAJ gives no overall grade, so the field now holds the angles and pitch grades it does give, worded as such.
+
+Leaders (2 filled; the Japanese 1995 entry was removed by the checker, see below): Mazeno Ridge 2012 - Sandy Allan; 1978 Czechoslovak line - Marián Šajnoha.
+
+Second-source confirmation: `alsoSupportedBy` added to the first ascent of all 14 climbed routes, to four attempted-only high points, to five summary firsts and nine "other firsts".
+
+Missed routes and items (2 new route entries, 11 notable items, 2 new "other firsts"):
+
+- New attempted-only entries: the Rupal (east) side via Rakhiot Peak (1975, 1989, 1992) and the 1988 Italian attempt on the north face from the Diama Col side.
+- Notable: north peak 1978; South Summit 1982; Chamoux's 23 hours (1987); first Pakistani ascent (1989); winter attempt to 250 m below the top (1997); Mazeno Ridge to the col (2004); second ascent of the Messner Route (2005); Mazeno traverse and descent of the 1978 route (2008); Mummery Rib in winter (2013); ski descent from 8,080 m (2019); Cazzanelli's 20 h 20 min (2022).
+- Other firsts: first Pakistani ascent as stated by the AAJ; first ascent of the Mazeno Ridge to the Mazeno Col.
+
+Not-found items now answered (8, in `notFoundAnswered`): AAJ access; the 2009 line; the 2018 line; grades (in part); the exit variants (largely); the 1978 north-peak party and date; a stated first Pakistani ascent; the 1983-84 Barrard variant.
+
+### Changed to disputed
+
+Nothing existing was overwritten. Nineteen AAJ versions were added across all eleven existing disputes, and eight disputes are new (19 in all):
+
+- Extended: Günther Messner's death (AAJ report of 1970) and its date (29 June by the report's sequence); Naar 1981 (his own report says he reached the top at 1 p.m. on 5 August); the 18 August 1990 Schell ascent (leader's report: Todaka summited, Nakajima fell on the final rock face; Todaka's first name printed differently); Erőss 1999 (AAJ: Messner's 1978 descent line, to the summit); first ski descent (AAJ wording for 1990, 2019 and 2025); Nezabudka's independence (AAJ editor: "mostly independent"); the 1962 summit date (AAJ: 22 June); number of Schell ascents ("fewer than 10"; one AAJ-reported ascent withdrawn by its own correction); the 2018 line (AAJ: first ascent of the north-west face, sharing ground with the 2009 buttress and the Kinshofer Route); the 2006-07 winter height (AAJ: 6,800 m).
+- New: the first-ascent date printed as 3 June 1953 in two early AAJ notes (probably a misprint); which and how many Pakistani climbers summited on 13 July 1989 (AAJ names two, 8000ers.com lists three); Koblmüller's 1983 summit day (16 July in the AAJ, 17 July in 8000ers.com); the height of the Mazeno Col/Gap and of the crossing col on the Schell route (6,700 m, about 6,850 m, 6,940 m, 7,400 m, about 7,500 m); the height of the north peak and what "north summit" means in different reports (7,800 m, 7,816 m, and a point of 8,035 m near the top); Central Pillar grade and a misprinted year (2006) in the AAJ feature summary; the 1988-89 Polish winter expedition (ExplorersWeb: led by Berbeka, switched faces; AAJ report signed by Mularz: 1970 route to 6,800 m, then abandoned); whether the 1976 Schell ascent was the fifth or sixth ascent of the mountain (Wikipedia: sixth; AAJ correction: fifth).
+
+### Still missing
+
+- An overall grade for the Buhl route and the 1978 Messner route (nothing at all in the AAJ), and for the Kinshofer, Messner (Rupal), Schell and South-east Pillar routes (sections only). No grade for the Holeček-Petreček variation or the two new attempted-only entries.
+- A first-ascent report of the 1976 Schell ascent: no AAJ page for it appeared in the search listing; the ascent is confirmed only by later AAJ notes.
+- Leaders for eleven entries where the AAJ names none (two-person or leaderless parties: 1978 solo, Tom and Martina, Central Pillar, 2009 buttress, 2018 winter, Nezabudka, Aosta Valley Express, and the attempted-only lines). The 2016 winter team also has no named leader.
+- A first autumn ascent stated as such; any snowboard descent.
+- First-hand AAJ reports of the 2008 Lunger-Stitzinger traverse and of Erőss's 1999 climb (editor's summaries only).
+- Ascent totals after 2022, deaths after February 2019, and anything in the AAJ on the 2023-2026 normal-route seasons.
+
+Counts after this pass: 21 route entries (was 19), 45 notable items (was 34), 19 disputes (was 11), 16 not-found entries (was 15; one consolidated "still not found" entry added) plus 8 answered; 335 objects tagged `aaj-pass`; 516 sourced entries in the file, none without both a URL and a quote.
+
+## Checker corrections (AAJ pass)
+
+Independent check, 2026-12-30. The file was compared with its before-copy by script; every quote cited by the pass (325 source-and-quote pairs, 322 of them AAJ or other new pages found word for word and 3 found around a marked "[...]" cut) was tested against the cached page, and three pages were fetched again. All quotes are genuine. No earlier quote was lost and no earlier sourced entry was dropped. New disagreements are in the disputes list.
+
+Corrected:
+
+- Japanese 1995 route, leader: removed (now null). The AAJ report never calls Hiroshi Sakai the leader; he writes only that he chose the summit team. Kept as a note.
+- First traverse of the Mazeno Ridge to the Mazeno Col (2004), leader: removed (now null). Steve House led the wider four-person expedition and was not on this climb. Kept as a note.
+- 1978 Czechoslovak line, key section: the 4,750 vertical ft is no longer placed "between Camps II and IV". The report does not say that, and those camps are only 4,250 ft apart by its own heights. It now reads "below Camp IV".
+- First Pakistani ascent (1989): a military rank removed from one summiter's name, in three places.
+- Injury and health details removed from the text of the 1982 South Summit entry, the 1982 south-east buttress attempt and the 1997 winter attempt.
+- 1990 ski descent: a nationality field now holds only the nationality; its source sits beside it.
+
+Final counts: 21 routes, 45 notable items, 19 disputes, 16 open gaps, 8 answered. No accident from 2023 onward names anyone.

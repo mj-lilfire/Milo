@@ -534,3 +534,85 @@ Still open:
 - Carsolio 1994 and Rozov 2017 rest on Wikipedia alone.
 
 Final counts: 18 routes (15 climbed, 3 attempted only), 31 notable items, 9 disputes, 13 not-found notes.
+
+## American Alpine Journal pass
+
+Done 2026-12-30. The journal is now reachable at americanalpineclub.org (search works with `?s=`, not `?q=`). 109 article pages and 39 search-result pages were fetched and cached; 68 distinct AAJ pages are cited. Every added quote was checked by script as a verbatim substring of the cached page text. Additions carry `"addedFrom": "aaj-pass"` in the JSON. No existing entry was removed or overwritten; the copy before this pass is `/tmp/claude-0/s/254526353871/scratchpad/history-aaj/cho-oyu/before.json`.
+
+New JSON fields used by this pass: `descriptionAdditions` (sourced quotes behind the text appended to `description` after "American Alpine Journal:"), `aajNotes` (sourced notes per route: attempts, repeats, variations, second sources), `gradeSource`, `gradeAlsoGiven`, `alsoSupportedBy` on first ascents and headline firsts, and `summary.firstSkiOrSnowboardDescentNote`.
+
+### Added
+
+Route descriptions (16 of the 18 existing routes; 62 quotes):
+
+- Normal route: 1952 high point; the 1986 camp-by-camp line (icefall with ice to 80 degrees, first rock band, west ridge at 7800 m, second rock band); 1992 "evident couloir" through the two rock bands; AAJ wording on difficulty ("probably the least difficult route on any 8000er"). No grade is printed.
+- Messner 1983 variant: start from the Nepal side of the Nangpa La, spur from 6000 m to 6350 m, south-west ridge to the west face; the first rock band (rock "at least 5.7" if taken direct) turned by a gully.
+- South-east Face 1978: no first-ascent report found; line described from the two 1982 attempts (icefall on the right of the face, ice plateau, ice face to 24,600 ft with a 70-80 degree ice buttress).
+- South-east Pillar 1985: the leader's feature article (spur between the south and east faces, 1200 m lower cliff, crux rock band below a serac, "Organ Pipes" ice face, camps to 7500 m).
+- South-west Pillar 1986: buttress 1.5 km right of the Messner line, rock face at 7000 m, joins the Tichy route at 7750 m; the 1989 alpine-style repeat's account.
+- North Face 1988: size of the face, crux at the couloir exit at 8140 m, the 5 November variant.
+- South-west Face 1990: Kurtyka's account (60 degree gullies, two UIAA IV rock barriers, exit on the south-west ridge 100 m below the top, bivouac at 8150 m); the 1994 second ascent.
+- East Ridge 1991: the 70 m gap and the traverse on the Tibetan side; camps.
+- Wielicki-Bianchi 1993: lower half shared with the 1986 buttress, then a direct finish.
+- Yamanoi 1994: 1200 m of 60 degree snow, couloir to 7600 m, rock band at 8000 m.
+- North Ridge 1996: line from the Palung La, turning Peak 7,570 m on the right and joining the normal route.
+- Kotov-Pierson 1997: rib left of the north ridge, traverse to the 7600 m camp of the normal route.
+- Slovenian 2006: start at 6200 m, ice step at 7200 m, joins the 1986 Polish route at 7300 m.
+- Kazakh 2009: Urubko's account pitch by pitch; joins the 1985 route at about 7950 m; descent by the same line.
+- SSW Ridge 2024: approach by the "Nangpai Gosum I route", two cruxes, 5 km and 2500 m.
+- East Ridge via Ngojumba Kang: the 1984 and 1985 accounts of the line and the stopping point.
+
+Grades filled from the journal (7 routes that were null): South-west Pillar 1986 (UIAA III rock face), South-west Face 1990 (UIAA IV, 60 degree gullies), Wielicki-Bianchi 1993 (UIAA IV), Yamanoi 1994 (60 degrees; no letter grade), North Ridge 1996 (45-75 degrees; no letter grade), Kotov-Pierson 1997 (up to 40 degrees; no letter grade), Kazakh 2009 (6b A2/3 M6). The 2006 Slovenian line keeps its grade and gains the AAJ's "V 50-60 degrees" as `gradeAlsoGiven`.
+
+Second sources (`alsoSupportedBy`): 15 route first ascents (every climbed route) and 8 headline firsts (first ascent, first winter ascent, first solo, first by a woman, second ascent, first woman in winter on an 8000er, Yamanoi 1994, SSW Ridge 2024).
+
+Leaders: none were null. The journal confirms Zawada (1985), Gajewski (1986), Robas (1988), Yefimov (1991), Wielicki (1993), Nagao (1994), Cadiach (1996) and Samec (2006).
+
+Route notes (`aajNotes`, 70): attempts, repeats and variations, including the full attempt history of the South-Southwest Ridge (1981, 1983, 1987 twice, 1989 twice, 1990, winter 2021-22, autumn 2022, autumn 2023), the attempts on the north ridge before 1996 (1988, 1990, 1992, 1995), the 1982 to 1989 attempts on the 1978 face, the autumn 1984 attempt on the line of the 1985 pillar, the 1986 and 1989 repeats of the Polish pillar, the 1986 Swiss start that joined it at 7300 m, two variations on the normal route (1988, 1993), the 1985 Tibetan ascent with its nine named summiters, and summit ski and paraglider descents (1987, 2000, 2002).
+
+New route entry (1): `point-7570-northwest-face-nil-2011`, a 2011 solo line on the north-west face of Point 7,570 m to Camp 2 of the normal route (55 degree snow, UIAA III rock), not continued to the summit; entered as attempted-only. The text read carries no byline, so no name is entered.
+
+Notable items (8): 1987 attempt on a new north-west face route (6700 m); 1987 alpine-style attempt on the South-east Face (7600 m); 1987 paraglider flight from the summit; 1987 to 1994 enforcement at the Nangpa La crossing; the AAJ version of the 1994 speed ascent; summit ski descents of 2000 and 2002; the 2011 Point 7,570 m line.
+
+### Changed to disputed, or disputes extended
+
+New disputes (6), each with the existing version kept beside the new one:
+
+- Date of the first winter ascent: the leader's AAJ 1986 article gives 12 February in the narrative and 11 February in its Summary of Statistics; the 1985 note gives 12 February.
+- Summit date of the 1990 South-west Face ascent: 21 September in Kurtyka's narrative, 20 September in the same article's Summary of Statistics.
+- Carsolio 1994 speed ascent: Wikipedia has 13 May and 18 h 45 min; the AAJ season report has 26 April and 19 hours.
+- High point of the 1990 Soviet-Bulgarian attempt on the SSW Ridge: 7850 m, 7800 m and 7600 m in three AAJ pages, beside the existing 7850 m and 8,050-8,100 m.
+- 1997 Kotov-Pierson line: "north ridge from the west" (ExplorersWeb) against a rib left of the ridge and a traverse to the 7600 m camp of the normal route (AAJ).
+- Second ascent 1958: Sonam Gyatso and leader Bunshah (existing) against Sonam Gyalzen and Bunshaw (AAJ 1959).
+
+Existing disputes extended with AAJ versions (14 versions across 8 disputes): 1964 Stammberger (the AAJ reports the summit as reached, on 26 April); Saleki 1979 (reported as made); 1978 South-east Face (three AAJ pages treat it as the first ascent of the face); 1989 Korean ascent (reported as made by the west ridge and face); where the summit is (four AAJ statements); North Face 2 November 1988 (the leader's own dates); Chapuisat (10 February 1993); 2024 summit time (9:10 pm).
+
+### Still missing
+
+- A first-ascent report for the 1978 South-east Face: none found in the journal.
+- Stangl 2001 north-east face attempt: no AAJ page found.
+- 2024 autumn Russian attempt on the East Ridge and the November 2025 attempt on the South-east Face: no AAJ page found.
+- Grades for the normal route, the Messner variant, the 1978 and 1985 south-east face routes, the 1988 North Face (the existing TD is from the Himalayan Database) and the 1991 East Ridge: none printed in the pages read.
+- First ski descent and first snowboard descent of Cho Oyu: no page names a first; `firstSkiOrSnowboardDescent` stays null.
+- "W Corner" (Himalayan Database label 1994-1996), the Rozov 2017 BASE jump, deaths from 2010 onward: not covered.
+- The byline of the 2011 Point 7,570 m report.
+- Not opened: general season-summary articles that mention Cho Oyu in passing; search results beyond the first eight pages of "cho oyu" (295 results) were covered only through 30 narrower searches.
+- Where an AAJ note prints no year, the year of the climb is inferred from the volume year and said so in the entry (1987 paraglider flight, 2002 ski descent).
+
+Counts after this pass: 19 routes (15 climbed, 4 attempted only), 39 notable items, 15 disputes, 27 not-found notes; 342 objects tagged `aaj-pass`.
+
+## Checker corrections (AAJ pass)
+
+Independent check, 2026-12-30. The file was compared by script with the copy taken before the pass, and every added or changed value was read against its quote and the text around it.
+
+- Quotes: all 194 distinct AAJ quotes (68 pages) are on the cited page, in the cached copy and in a second, fresh fetch. No quote from before the pass was lost and no sourced value was overwritten.
+- Removed: "Tibetan expedition" from the nationality field of the nine summiters of 1 May 1985. It names the expedition, not a nationality; the field is now null.
+- Removed a personal detail: a quote on the 2011 Point 7,570 m line ended with a reference to the climber's family. It is cut to the grade.
+- Corrected: "First winter use of this route" (5 December 1985) is not what AAJ says; it now reads "Winter ascent". AAJ's own claim, probably the first alpine-style winter ascent of an 8000er, stays.
+- Corrected: the 2024 party was described as six Sherpas "and one client"; AAJ does not use that word for him, so the name is given instead.
+- South-west Pillar 1986 grade: the 45-55 degree slopes come from a 1989 repeat party, not the first ascent. The grade now says so and has its own quote.
+- First solo (1988): the AAJ quote supports a winter solo only, not the first solo of Cho Oyu. This is now noted beside it.
+- Dispute on the 1958 second summiter: the quote given for the existing version did not name him. It is replaced by the Himalayan Database line for the leader and date, already in this file. No quote in the file prints the name Sonam Gyatso, and a fresh request to the database was refused, so the name rests on the earlier entry alone.
+- Accidents from 2023 onward: none were added by this pass.
+
+Counts after the check: 19 routes (15 climbed, 4 attempted only), 39 notable items, 15 disputes, 27 not-found notes.

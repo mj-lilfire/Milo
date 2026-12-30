@@ -18,7 +18,14 @@
       "leader": "Ardito Desio",
       "style": "expedition style; supplemental oxygen used (ExplorersWeb: 'the expedition used supplemental oxygen')",
       "sourceUrl": "https://en.wikipedia.org/wiki/K2",
-      "quote": "The 1954 Italian expedition finally succeeded in ascending to the summit of K2 via the Abruzzi Spur on 31 July 1954. The expedition was led by Ardito Desio, and the two climbers who reached the summit were Lino Lacedelli and Achille Compagnoni."
+      "quote": "The 1954 Italian expedition finally succeeded in ascending to the summit of K2 via the Abruzzi Spur on 31 July 1954. The expedition was led by Ardito Desio, and the two climbers who reached the summit were Lino Lacedelli and Achille Compagnoni.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2/",
+          "quote": "On the morning of July 31st Compagnoni and Lacedelli saw the pair below them and descended to get the oxygen before starting their climb to the summit.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     "firstWinterAscent": {
       "date": "2021-01-16",
@@ -66,10 +73,22 @@
           "nationalityAsGiven": "Nepal"
         }
       ],
-      "leader": null,
+      "leader": "No single leader: AAJ describes three separate expeditions that joined forces; it captions Mingma Gyalje Sherpa as 'expedition co-leader' and says the other all-Nepalese team was 'led by Nimsdai' (Nirmal Purja).",
       "style": "Abruzzi Spur with a detour via the Cesen route below Camp 4; supplemental oxygen used by nine; Nirmal Purja reported as without supplemental oxygen",
       "sourceUrl": "https://en.wikipedia.org/wiki/K2",
-      "quote": "Ten climbers made the first winter summit on 16 January 2021. The group summited together, and consisted of Mingma Gyalje Sherpa, Nirmal Purja, Gelje Sherpa, Mingma David Sherpa, Mingma Tenzi Sherpa, Dawa Temba Sherpa, Pem Chhiri Sherpa, Kilu Pemba Sherpa, Dawa Tenjing Sherpa, and Sona Sherpa."
+      "quote": "Ten climbers made the first winter summit on 16 January 2021. The group summited together, and consisted of Mingma Gyalje Sherpa, Nirmal Purja, Gelje Sherpa, Mingma David Sherpa, Mingma Tenzi Sherpa, Dawa Temba Sherpa, Pem Chhiri Sherpa, Kilu Pemba Sherpa, Dawa Tenjing Sherpa, and Sona Sherpa.",
+      "leaderSource": {
+        "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+        "quote": "the ten were members of three separate expeditions who joined forces to complete the route.",
+        "addedFrom": "aaj-pass"
+      },
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+          "quote": "Summary: First winter ascent of K2 (8,611 meters) by Dawa Temba Sherpa, Dawa Tenjin Sherpa, Kilu (Kili) Pemba Sherpa, Gelje Sherpa, Mingma David Sherpa, Mingma Gyalje Sherpa, Mingma Tenzi Sherpa, Nirmal Purja, Pem Chhiri Sherpa, and Sona Sherpa; the ten were members of three separate expeditions who joined forces to complete the route. They followed the Abruzzi Spur (southeast ridge), with a small variation above Camp 3, using new or existing fixed ropes all the way to the top. All ten climbers went from Camp 3 (ca 7,350 meters) to the summit on January 16, 2021. Nirmal Purja reached the summit without supplementary oxygen; all other climbers used oxygen on summit day.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     "firstWithoutSupplementaryOxygen": {
       "date": "1978-09-06",
@@ -112,7 +131,14 @@
       "leader": null,
       "style": "without bottled oxygen (Wikipedia, 1986 K2 disaster)",
       "sourceUrl": "https://en.wikipedia.org/wiki/K2",
-      "quote": "The first woman to summit K2 was Polish climber Wanda Rutkiewicz on 23 June 1986."
+      "quote": "The first woman to summit K2 was Polish climber Wanda Rutkiewicz on 23 June 1986.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-womens-ascents-and-tragedy/",
+          "quote": "Wanda Rutkiewicz became the first woman to reach the summit of K2",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     "firstSkiOrSnowboardDescent": {
       "date": "2018-07-22",
@@ -127,7 +153,14 @@
       "leader": null,
       "style": "ascent without oxygen via the Basque/Cesen route; ski descent Abruzzi - Cesen/Basque route - Messner's variant - Polish route, with one 50 m rappel around the Bottleneck (ExplorersWeb)",
       "sourceUrl": "https://explorersweb.com/bargiel-skis-k2/",
-      "quote": "Polish ski mountaineer Andrzej Bargiel has become the first person in history to ski down from the summit of the second highest mountain in the world."
+      "quote": "Polish ski mountaineer Andrzej Bargiel has become the first person in history to ski down from the summit of the second highest mountain in the world.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+          "quote": "having finished the first complete ski descent of the mountain.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     "otherFirsts": [
       {
@@ -190,7 +223,12 @@
         "people": [
           {
             "name": "Denis Urubko",
-            "nationalityAsGiven": null
+            "nationalityAsGiven": "Kazakh (AAJ 2008)",
+            "nationalitySource": {
+              "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-north-face-attempt-north-ridge-ascent/",
+              "quote": "The Kazakh climbers’ rapid ascent, in difficult conditions and with no supplementary oxygen, was the latest in the year that K2 has ever been climbed.",
+              "addedFrom": "aaj-pass"
+            }
           },
           {
             "name": "Sergey Samoilov",
@@ -200,7 +238,14 @@
         "leader": null,
         "style": "two-man team; climbed the 1982 Japanese route after abandoning a new-route plan",
         "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
-        "quote": "This was the only time that K2 was summited in autumn, and conditions were close to winterly."
+        "quote": "This was the only time that K2 was summited in autumn, and conditions were close to winterly.",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-north-face-attempt-north-ridge-ascent/",
+            "quote": "Serguey Samoilov and Denis Urubko succeeded on the rarely climbed north ridge on October 2.",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       {
         "what": "First woman to complete all 14 eight-thousanders without supplemental oxygen, finishing on K2 by the North Ridge",
@@ -314,7 +359,7 @@
       "isNormalRoute": true,
       "matchesProjectRouteId": "k2-abruzzi",
       "description": "The standard route follows the peak's southeast ridge from an advanced base camp at about 5,400 m, alternating rock ribs and snow/ice fields with technical rock on House's Chimney and the Black Pyramid. Above the Black Pyramid exposed slopes lead to the Shoulder, and the last major obstacle is the Bottleneck couloir beneath an ice cliff of seracs east of the summit. Wikipedia gives the Bottleneck as about 8,200 m with a steepness of 50 to 60 degrees and calls it the most dangerous part of the route.",
-      "grade": null,
+      "grade": "No overall grade given in the AAJ reports read. Pitch/angle figures only: summit slope below the Bottleneck couloir 'about 50°' (AAJ 1978, 1977 ascent).",
       "firstAscent": {
         "date": "1954-07-31",
         "season": "summer",
@@ -332,7 +377,20 @@
         "leader": "Ardito Desio",
         "style": "expedition style; supplemental oxygen used (ExplorersWeb: 'the expedition used supplemental oxygen')",
         "sourceUrl": "https://en.wikipedia.org/wiki/K2",
-        "quote": "The 1954 Italian expedition finally succeeded in ascending to the summit of K2 via the Abruzzi Spur on 31 July 1954. The expedition was led by Ardito Desio, and the two climbers who reached the summit were Lino Lacedelli and Achille Compagnoni."
+        "quote": "The 1954 Italian expedition finally succeeded in ascending to the summit of K2 via the Abruzzi Spur on 31 July 1954. The expedition was led by Ardito Desio, and the two climbers who reached the summit were Lino Lacedelli and Achille Compagnoni.",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2/",
+            "quote": "A very strong Italian expedition under the leadership of [...] Ardito Desio and consisting of 12 climbers, 7 of them guides, and 4 scientists arrived in late May at their base camp at the foot of K2 (28,253 ft.).",
+            "addedFrom": "aaj-pass",
+            "checkerEdit": "title elided from quote"
+          },
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2/",
+            "quote": "On the morning of July 31st Compagnoni and Lacedelli saw the pair below them and descended to get the oxygen before starting their climb to the summit.",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "firstWinterAscent": {
         "date": "2021-01-16",
@@ -380,10 +438,34 @@
             "nationalityAsGiven": "Nepal"
           }
         ],
-        "leader": null,
+        "leader": "No single leader: AAJ describes three separate expeditions that joined forces; it captions Mingma Gyalje Sherpa as 'expedition co-leader' and says the other all-Nepalese team was 'led by Nimsdai' (Nirmal Purja).",
         "style": "Abruzzi Spur with a detour via the Cesen route below Camp 4; supplemental oxygen used by nine; Nirmal Purja reported as without supplemental oxygen",
         "sourceUrl": "https://en.wikipedia.org/wiki/K2",
-        "quote": "Ten climbers made the first winter summit on 16 January 2021. The group summited together, and consisted of Mingma Gyalje Sherpa, Nirmal Purja, Gelje Sherpa, Mingma David Sherpa, Mingma Tenzi Sherpa, Dawa Temba Sherpa, Pem Chhiri Sherpa, Kilu Pemba Sherpa, Dawa Tenjing Sherpa, and Sona Sherpa."
+        "quote": "Ten climbers made the first winter summit on 16 January 2021. The group summited together, and consisted of Mingma Gyalje Sherpa, Nirmal Purja, Gelje Sherpa, Mingma David Sherpa, Mingma Tenzi Sherpa, Dawa Temba Sherpa, Pem Chhiri Sherpa, Kilu Pemba Sherpa, Dawa Tenjing Sherpa, and Sona Sherpa.",
+        "leaderSource": {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+          "quote": "the ten were members of three separate expeditions who joined forces to complete the route.",
+          "addedFrom": "aaj-pass",
+          "alsoSupportedBy": [
+            {
+              "url": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+              "quote": "Expedition co-leader Mingma Gyalje Sherpa.",
+              "addedFrom": "aaj-pass"
+            },
+            {
+              "url": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+              "quote": "By then, the other all-Nepalese team, led by Nimsdai, had arrived.",
+              "addedFrom": "aaj-pass"
+            }
+          ]
+        },
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+            "quote": "Summary: First winter ascent of K2 (8,611 meters) by Dawa Temba Sherpa, Dawa Tenjin Sherpa, Kilu (Kili) Pemba Sherpa, Gelje Sherpa, Mingma David Sherpa, Mingma Gyalje Sherpa, Mingma Tenzi Sherpa, Nirmal Purja, Pem Chhiri Sherpa, and Sona Sherpa; the ten were members of three separate expeditions who joined forces to complete the route. They followed the Abruzzi Spur (southeast ridge), with a small variation above Camp 3, using new or existing fixed ropes all the way to the top. All ten climbers went from Camp 3 (ca 7,350 meters) to the summit on January 16, 2021. Nirmal Purja reached the summit without supplementary oxygen; all other climbers used oxygen on summit day.",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "otherSeasonFirsts": [],
       "repeats": "Wikipedia: 'The standard route of ascent, used by 75% of all climbers'. The 8000ers.com route list (file dated 27 Aug 2010) shows the figure 181 against the 1954 entry and 114 against the 1979 entry for this route; the column headings are not present in the PDF text, so the meaning of those figures is not asserted here.",
@@ -428,6 +510,94 @@
         {
           "url": "https://www.alanarnette.com/2023/08/01/k2-2023-coverage-sherpas-dominate-k2/",
           "quote": "All of the K2 summits used the Abruzzi (SE Ridge) route."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-second-ascent/",
+          "quote": "K2, Second Ascent. Thanks to previous expeditions, such as the Americans’ and Italians’, we were able to make the second ascent of K2 and we climbed on the strong shoulders of those predecessors.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+          "quote": "They followed the Abruzzi Spur (southeast ridge), with a small variation above Camp 3, using new or existing fixed ropes all the way to the top.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "Upper route as climbed on the 1977 second ascent: from the top camp a snow slope of about 50 degrees leads to the couloir at about 27,000 ft, followed by a leftward traverse in deep snow beneath a large hanging glacier.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-second-ascent/",
+          "quote": "The snow slope from Camp VI to the couloir above at 27,000 feet was about 50°. They traversed left in deep snow under a huge threatening hanging glacier.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "The Bottleneck as described by the AAJ in 2005: a leftward-slanting snow/ice ramp between the serac barrier and the rocks bordering the South Face; a serac fall after 2001 made its lower section harder and stopped climbers in 2002 and 2003.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-k2-various-ascents-and-records-in-the-anniversary-year/",
+          "quote": "The Bottleneck is a leftward slanting snow/ice ramp between a big serac barrier high on the Abruzzi Spur and the rocks bordering the South Face. Serac fall sometime after 2001 made the lower section of the Bottleneck much more difficult and dangerous, stopping climbers in 2002 and 2003.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "A 1980 party that climbed the spur to about 26,500 ft judged House's Chimney, below Camp II, likely the most difficult pitch in the Himalaya at the time it was first climbed.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-west-ridge-and-abruzzi-spur-attempts/",
+          "quote": "House’s Chimney in particular, below Camp II, must have been the most difficult pitch in the Himalaya when it was first climbed.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "2004: ropes were reported fixed through the Bottleneck and up the final slopes, so that the route was almost fixed from base to summit.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-k2-various-ascents-and-records-in-the-anniversary-year/",
+          "quote": "this year ropes appear to have been fixed through the Bottleneck and up the final slopes above, leading to K2 being almost fixed from base to summit",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "gradeSources": [
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-second-ascent/",
+          "quote": "The snow slope from Camp VI to the couloir above at 27,000 feet was about 50°.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "Winter 2021 variation: below Camp 4 an impassable crevasse forced the first winter ascent party to drop back to just above Camp 3 and move left, toward the Cesen route, before regaining the normal line.",
+          "date": "2021-01-15",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+          "quote": "We had to drop all the way back to just above Camp 3 and move farther left, toward the Česen Route, before we finally found a narrow spot in the crevasse, partially filled with fallen ice.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1977 second ascent: first summit party reached the top on 8 August 1977 using oxygen, a second party of four on 9 August (the existing entry, from Wikipedia, dates the second ascent 9 August; see disputes).",
+          "date": "1977-08-08",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-second-ascent/",
+          "quote": "On August 8 Shoji Nakamura and Takeyoshi Takatsuka left Camp VI at five A.M., followed 30 minutes later by Tsuneo Shigehiro.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1979: Messner and Dacher reached the summit on 12 July without oxygen; the AAJ note stresses that the team repaired, replaced or placed fixed ropes beforehand.",
+          "date": "1979-07-12",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-k2/",
+          "quote": "On July 12 they reached the summit at 4:40, having used no oxygen.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1986: two Basque climbers made a five-day alpine-style push up the spur, carrying their own tent, food and fuel, and summited on 23 June.",
+          "date": "1986-06-23",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-4/",
+          "quote": "In a period of good weather, they moved up each day, carrying their tent and all necessary food, fuel and gear. [...] In still excellent weather on June 23",
+          "addedFrom": "aaj-pass",
+          "checkerEdit": "quote replaced: the earlier one carried a remark on conduct and did not cover the date"
+        },
+        {
+          "text": "2004 anniversary season: 47 summiters by 7 August, 19 of them without oxygen; one more ascent (the Magic Line) brought the season to 48 and, by the AAJ count, the overall total to 246 ascents.",
+          "date": "2004",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-k2-various-ascents-and-records-in-the-anniversary-year/",
+          "quote": "a total of 47 climbers had summited during the season but, notably, only 19 of these climbed without oxygen",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "2024: AAJ also reports the 2024 speed ascent as just under 11 hours without oxygen, followed by a paraglider descent.",
+          "date": "2024",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/light-and-fast/",
+          "quote": "In 2024, he set a speed record on K2 (8,611m), ascending the peak in just under 11 hours, also without oxygen and paragliding back down.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -443,7 +613,7 @@
       "isNormalRoute": false,
       "matchesProjectRouteId": null,
       "description": "A long, corniced ridge. The top of the route traversed left across the East Face to avoid a vertical headwall and joined the uppermost part of the Abruzzi route. ExplorersWeb describes knife-edge climbing on the ridge at about 7,010 m.",
-      "grade": null,
+      "grade": "No overall grade given. Angles only: fixed-rope traverse on '55° ice slopes'; '45° ice' above Camp IV (AAJ 1979).",
       "firstAscent": {
         "date": "1978-09-06",
         "season": "post-monsoon (September)",
@@ -461,7 +631,19 @@
         "leader": "Jim Whittaker (James Whittaker)",
         "style": "Reichardt without supplemental oxygen (8000ers.com marks Reichardt but not Wickwire; ExplorersWeb says 'They summited without bottled oxygen' and then qualifies it)",
         "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
-        "quote": "On September 6, 1978, Louis Reichardt and James Wickwire summited. John Roskelley and Rick Ridgeway topped out the next day. This was the third ascent of K2."
+        "quote": "On September 6, 1978, Louis Reichardt and James Wickwire summited. John Roskelley and Rick Ridgeway topped out the next day. This was the third ascent of K2.",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+            "quote": "New Route: K2, 28,250 feet, Third Ascent of the Mountain via a new route, the Northeast Ridge, East Face and Abruzzi Ridge, September 6, 1978 (Reichardt, Wickwire) and September 7 (Roskelley, Ridgeway).",
+            "addedFrom": "aaj-pass"
+          },
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+            "quote": "Personnel: James Whittaker, leader,",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "firstWinterAscent": null,
       "otherSeasonFirsts": [],
@@ -494,6 +676,73 @@
         {
           "url": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
           "quote": "They climbed the Northeast Ridge from China and then traversed the East Face to meet the Abruzzi Spur"
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "redirected their efforts to the northeast ridge, which had almost been climbed in 1976 by a very strong Polish team",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "Start and lower ridge (1978): Advanced Base was on the upper Godwin Austen Glacier about half a mile beyond the Abruzzi Ridge; Camp I stood at the foot of the northeast ridge, and steep ice gullies led to the ridge crest and Camp II at 20,400 ft.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "Camp I, at the foot of the northeast ridge, was occupied on July 12. Chandler, Edmunds, Ridgeway and I were chosen to lead up the steep ice gullies to the ridge crest and from there to a Camp II site at 20,400 feet.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Crux of the ridge: beyond Camp III (22,300 ft) a heavily corniced crest runs nearly horizontally for almost a mile above the glaciers of China and Pakistan; it was crossed on fixed ropes over 55-degree ice slopes.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "For almost a mile, this heavily corniced ridge crest runs horizontally, perched airily above the glaciers of China and Pakistan.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Upper section: above Camp IV (22,800 ft) the ridge broadens and merges into the face; a 1,500 ft snow dome leads to Camp V at 25,200 ft. From there the first summit pair traversed open snow slopes across the east face to the Abruzzi Ridge, camped at 25,750 ft below its crest and finished by the couloirs through the rock bands and the base of the ice cliffs.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "we traversed the vestigial remnants of the northeast ridge, now broad and shallow, as it merged into the face. Joined by Chandler, we alternated leads up a 1500-foot snow dome, reaching a Camp V site on top at three P.M.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "The AAJ statistics line names the route as Northeast Ridge, East Face and Abruzzi Ridge.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "Third Ascent of the Mountain via a new route, the Northeast Ridge, East Face and Abruzzi Ridge, September 6, 1978 (Reichardt, Wickwire) and September 7 (Roskelley, Ridgeway).",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "gradeSources": [
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "with our full weight on the ropes draped down the 55° ice slopes between anchors.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "Roskelley front-pointed up the underlying 45° ice for 300 feet to reach a final pinnacle.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1976 Polish attempt: the 1978 expedition report says the Poles almost reached the summit on 16 August 1976 and were then repeatedly driven back; the horizontal ridge section had taken them ten days of four-man teams.",
+          "date": "1976",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "In 1976, the Poles had almost reached the summit on August 16, but had been repeatedly driven back in the month after that.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1978 summit day detail: on 6 September the second pair tried the northeast face route and failed in what the report calls atrocious conditions; they then moved to the first pair's trail across the east face and summited on 7 September.",
+          "date": "1978-09-07",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "Roskelley and Ridgeway, leaving camp at three A.M. in the midst of the wind storm, dropped their unused oxygen cylinders at 27,000 feet and continued to the summit, reaching it in mid-afternoon. After taking a nap, they descended, reaching camp before dusk, the first rope team to climb K2 without supplementary oxygen or to return before dark. [...] On September 6, they had left at 1:30 A.M. to try the northeast face route. After failing because of atrocious conditions, they had been told of our summit attempt which was in progress and visible from the lower camps.",
+          "addedFrom": "aaj-pass",
+          "checkerEdit": "text aligned with the source wording; supporting sentence added to the quote"
+        },
+        {
+          "text": "1996: a German expedition that had hoped to climb the northeast ridge judged it too serious and turned to the Abruzzi.",
+          "date": "1996",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempts/",
+          "quote": "A German expedition led by Falk Liebstein had hoped to climb the northeast ridge but, upon realizing the objective was too serious, turned their attentions to the Abruzzi.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -510,7 +759,7 @@
       "isNormalRoute": false,
       "matchesProjectRouteId": null,
       "description": "From the foot of the mountain an ice headwall leads to the West Ridge proper, which is quite rocky; Wikipedia describes unpredictable bands of rock and snowfields. The 1981 first ascensionists finished up the upper section of the Magic Line pillar from 8,400 m to the summit (ExplorersWeb).",
-      "grade": null,
+      "grade": "No overall grade given. AAJ 1982 (first ascent): west side rises from Base Camp 'at an average of 45°'; a 'steep, difficult rock face, some 130 feet in height' at about 23,000 ft; 1993 party used aid on pitons at about 8,200-8,350 m.",
       "firstAscent": {
         "date": "1981-08-07",
         "season": "summer",
@@ -528,14 +777,26 @@
         "leader": "Teruo Matsuura",
         "style": "supplemental oxygen used to open the route",
         "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
-        "quote": "This route, on the West Face of K2, was first climbed in 1981 by a Japanese expedition under the leadership of Teruo Matsuura. It was the fifth ascent of the mountain. Japanese climber Eiho Otani and Pakistani climber Nazir Ahmad Sabir topped out on August 7 that year."
+        "quote": "This route, on the West Face of K2, was first climbed in 1981 by a Japanese expedition under the leadership of Teruo Matsuura. It was the fifth ascent of the mountain. Japanese climber Eiho Otani and Pakistani climber Nazir Ahmad Sabir topped out on August 7 that year.",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2s-west-face/",
+            "quote": "New Route: K2, 8611 meters or 28,250 feet, via West Face; Summit reached on August 7, 1981 (Eiho Ohtani, Nazir Ahmad Sabir).",
+            "addedFrom": "aaj-pass"
+          },
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2s-west-face/",
+            "quote": "Personnel: Teruo Matsuura, leader; Takao Yonemoto, assistant leader; Eiho Ohtani, climbing leader;",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "firstWinterAscent": null,
       "otherSeasonFirsts": [
         {
           "date": "1993-09-02",
           "season": "post-monsoon (September)",
-          "team": null,
+          "team": "International expedition (AAJ 1994)",
           "people": [
             {
               "name": "Dan Mazur",
@@ -546,10 +807,32 @@
               "nationalityAsGiven": "UK"
             }
           ],
-          "leader": null,
+          "leader": "Jonathan Pratt and Daniel Mazur (joint leaders)",
           "style": "8000ers.com marks both climbers with the same marker it gives to no-oxygen ascents elsewhere (column heading not present in the PDF text)",
           "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
-          "quote": "Jonathan Pratt (UK) and Dan Mazur (U.S.) also succeeded at the tail end of summer. The climbers went up the West Ridge and the Southwest Side, summiting on Sept. 2, 1993."
+          "quote": "Jonathan Pratt (UK) and Dan Mazur (U.S.) also succeeded at the tail end of summer. The climbers went up the West Ridge and the Southwest Side, summiting on Sept. 2, 1993.",
+          "leaderSource": {
+            "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-via-west-ridge/",
+            "quote": "Our international expedition was led by Englishman Jonathan Pratt and me from the United States.",
+            "addedFrom": "aaj-pass"
+          },
+          "teamSource": {
+            "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-via-west-ridge/",
+            "quote": "Our international expedition was led by Englishman Jonathan Pratt and me from the United States.",
+            "addedFrom": "aaj-pass"
+          },
+          "alsoSupportedBy": [
+            {
+              "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-via-west-ridge/",
+              "quote": "We made the second ascent of the west ridge, which was first climbed in 1981 by Japanese Eiho Ohtani and Pakistani Nazir Sabir of the Waseda University expedition.",
+              "addedFrom": "aaj-pass"
+            },
+            {
+              "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-via-west-ridge/",
+              "quote": "We both led on the final section to the summit, which we reached at 11:30 P.M.",
+              "addedFrom": "aaj-pass"
+            }
+          ]
         }
       ],
       "repeats": "ExplorersWeb (2021): 'The West Ridge has been climbed in its entirety three times before, but always with extensive use of fixed ropes.' The 8000ers.com list (2010 file) has entries for 1981 and 1993 on this route and a separate 1997 'West Ridge/Face variation'.",
@@ -587,6 +870,78 @@
         {
           "url": "https://explorersweb.com/karakorum-the-summiters-the-fallen-and-the-survivors/",
           "quote": "Ian Welsted and Graham Zimmerman have safely returned to Base Camp after retreating from the swelteringly hot West Ridge of K2."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2s-west-face/",
+          "quote": "We had fixed 5500 meters (18,000 feet) of rope from the start of the west ridge to 8200 meters (26,900 feet).",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "1981 line: Base Camp at 17,550 ft on the Savoia Glacier; Camp I at 19,200 ft at the foot of the climb and Camp II at 21,650 ft on the col of the west ridge. The ridge is followed on rock and snow to a vertical 1,000 ft rock face near 23,000 ft, turned by a traverse right and a steep, difficult 130 ft rock face (Camp III).",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-west-face/",
+          "quote": "On June 22 we established Camp I at 19,200 feet and on the 26th, Camp II on the col of the west ridge at 21,650 feet. Beyond Camp II we climbed up the ridge on both rock and snow without particular difficulties. At nearly 23,000 feet there was a vertical 1000-foot rock face and so we traversed to the right and then climbed a steep, difficult rock face, some 130 feet in height.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Middle section: two large snowfields separated by a rock band lead to Camp IV at 25,100 ft; the route then enters a big Y-shaped couloir in the middle of the west face by a 500 ft snow chimney, takes the right fork to the upper snow band at 26,900 ft (Camp V at 26,400 ft at the fork).",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-west-face/",
+          "quote": "Above Camp III there are two large snowfields which are separated by a rock band. We climbed one snowfield along the west ridge. Hideki Megumi found a route in the rock band. On July 17 we established Camp IV at 25,100 feet above the upper snowfield. From Camp IV our route was via a big Y-shaped couloir in the middle of the west face.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Finish: from the upper snow band of the west face the summit party traversed to the south ridge at 27,225 ft, climbed a mixed rotten-rock and snow face right of the ridge, bivouacked at 27,900 ft and reached the top the next morning. 5,500 m of rope was fixed up to 8,200 m.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-west-face/",
+          "quote": "They climbed to the upper snow band of the west face and traversed to the south ridge.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Oxygen on the first ascent: used above Camp IV for sleeping and on the first summit day up to 27,225 ft, where the cylinders were left; the summit itself was reached on the second day without oxygen.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-west-face/",
+          "quote": "From there, looking up the ridge, they thought the heavy oxygen cylinders would hamper the delicate task of climbing. So they left them there.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1993 second ascent (Mazur/Pratt): camps at 5,800, 6,500, 6,900, 7,500 and 7,800 m with 4,000 m of rope fixed between 5,700 and 7,600 m; from a bivouac at 8,200 m aid on pitons led to the Magic Line at 8,350 m, then a steep mixed section to 8,550 m and a long, flattish ridge over false summits.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-via-west-ridge/",
+          "quote": "I led first, placing and aiding on pitons to reach the “Magic Line” at 8350 meters. Pratt led from 8350 to 8550 meters on a steep, mixed section which was dangerous on the descent.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "gradeSources": [
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-west-face/",
+          "quote": "The west side of K2 rises impressively from Base Camp for 10,700 feet at an average of 45°.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-via-west-ridge/",
+          "quote": "I led first, placing and aiding on pitons to reach the “Magic Line” at 8350 meters.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1978: British expedition led by Chris Bonington, summarised by the AAJ as an attempted new route on the West Ridge to about 6,700 m.",
+          "date": "1978",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/british-k2-expedition/",
+          "quote": "Attempted New Route: West Ridge of K2 to a height of approximately 6700 meters or about 22,000 feet.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1980: a four-man British team tried the ridge in \"capsule\" style, reached 23,000 ft where a very steep rope-length crossed the first rock step, then gave up the ridge and moved to the Abruzzi Spur.",
+          "date": "1980",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-west-ridge-and-abruzzi-spur-attempts/",
+          "quote": "At 23,000 feet Tasker led a difficult and very steep rope-length diagonally across the first rock step to reach the foot of a large snowfield beside the ridge, just short of the site for Camp II.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1993-09-02: AAJ report by the summiter calls the Mazur/Pratt climb the second ascent of the west ridge; summit reached at 11:30 p.m. after a 31.5-hour summit day.",
+          "date": "1993-09-02",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-via-west-ridge/",
+          "quote": "We made the second ascent of the west ridge",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -604,7 +959,7 @@
       "firstAscent": {
         "date": "1997-07-19",
         "season": "summer",
-        "team": null,
+        "team": "Tokai Branch of the Japanese Alpine Club expedition (AAJ 1998)",
         "people": [
           {
             "name": "Osamu Tanabe",
@@ -619,10 +974,28 @@
             "nationalityAsGiven": "JAP"
           }
         ],
-        "leader": null,
+        "leader": "Osamu Tanabe (leader); Noboru Onoe (general leader)",
         "style": null,
         "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
-        "quote": "10 19. 07. 1997 West Ridge/Face variation 11 TANABE Osamu JAP"
+        "quote": "10 19. 07. 1997 West Ridge/Face variation 11 TANABE Osamu JAP",
+        "leaderSource": {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "Team members were: Noboru Onoe ( [...] general leader); Osamu Tanabe ( [...] leader);",
+          "addedFrom": "aaj-pass",
+          "checkerEdit": "ages elided from quote"
+        },
+        "teamSource": {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "In 1994, the Tokai Branch of the Japanese Alpine Club started its exploration of new routes to the summit of K2.",
+          "addedFrom": "aaj-pass"
+        },
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+            "quote": "On July 18, the first advance party, Tanabe, Suzuki, and Nakagawa, set up Camp V, and on July 19, started for the summit.",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "firstWinterAscent": null,
       "otherSeasonFirsts": [],
@@ -639,6 +1012,47 @@
         {
           "url": "https://explorersweb.com/second-seven-summits-k2/",
           "quote": "Aside from the Abruzzi route, there are nine other routes on K2. Some have only been completed once."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "K2, West Face, Variation. In 1994, the Tokai Branch of the Japanese Alpine Club started its exploration of new routes to the summit of K2.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "Line taken: the 1981 Waseda University West Ridge route to about 7,800 m (with a right-hand variant at the rock wall near 6,900 m), then left onto the west face at about 8,000 m. Camp V was on the shoulder of the West Ridge pinnacle area at 8,000 m; two pitches descend onto the snow-covered west face.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "taking the West Ridge route of the 1981 Waseda University team up to 7800 meters, then climbing up to the left, we would move onto the west face at the altitude of 8000 meters.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Upper part: leftward across unstable walls on the west face to a col on the northwest ridge at about 8,000 m, then about 200 m across a slope of loose rock to the uppermost north ridge, one more traverse pitch to the snow dome and the summit. The new section was estimated at about 800 m, from 7,800 m to the top. The party judged the west-face traverse the most dangerous leg because of avalanche risk.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "Climbing left from one unstable wall to the next on the west face, we reached a col on the northwest ridge at about 8000 meters. Fear of avalanches would have made this area the most dangerous leg of our climb if we had had bad weather, as is often the case in this region. From the col up to the uppermost point on the north ridge, we climbed about 200 meters across a slope that was covered with unstable, loose rocks. One more careful traverse pitch brought us to the round snow dome, and then to the summit.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Where it joins other routes: shares the 1981 West Ridge route below 7,800 m and finishes on the north ridge just beneath the summit.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "we would be able to reach the North Ridge, just beneath the summit, by climbing one snow wall, and then another above it.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1997-07-28: a second party of eight (surnames as given by the AAJ: Takine, Nakajima, Yamada, Kobayashi, Dawatasi, Gyarbu, Mimma and Pembadolge) reached the summit by the same route; the team included ten high-altitude porters from Nepal.",
+          "date": "1997-07-28",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "On July 28, however, eight members (Takine, Nakajima, Yamada, Kobayashi, Dawatasi, Gyarbu, Mimma, and Pembadolge) stood on the top.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "The appointed leader died in an avalanche in Japan ten days before departure; Osamu Tanabe took over.",
+          "date": "1997-05",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "It was then decided that Osamu Tanabe should take his place and become leader.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -654,7 +1068,7 @@
       "isNormalRoute": false,
       "matchesProjectRouteId": null,
       "description": "Almost opposite the Abruzzi Spur, the route ascends a long, steep, primarily rock ridge to Camp IV, the 'Eagle's Nest' at 7,900 m, then crosses a slide-prone hanging glacier by a leftward climbing traverse to reach a snow couloir which accesses the summit. It is rarely climbed, partly because access involves crossing the Shaksgam River.",
-      "grade": null,
+      "grade": "No overall grade given. Angles only: '45° to 50°' slopes between Camps I and II and from Camp IV to the top (AAJ 1984); '45° to 50° neve' in the summit couloir (AAJ 1991).",
       "firstAscent": {
         "date": "1982-08-14",
         "season": "summer",
@@ -676,7 +1090,19 @@
         "leader": "Isao Shinkai and Masatsugu Konishi",
         "style": "without supplemental oxygen (ExplorersWeb)",
         "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
-        "quote": "In 1982, a Japanese team made history by opening the North Ridge route from China. Naoe Sakashita, Hiroshi Yoshino, and Yukihiro Yanagisawa summited on August 14. Yanagisawa fell to his death while descending. Four other members of the team reached the summit the next day."
+        "quote": "In 1982, a Japanese team made history by opening the North Ridge route from China. Naoe Sakashita, Hiroshi Yoshino, and Yukihiro Yanagisawa summited on August 14. Yanagisawa fell to his death while descending. Four other members of the team reached the summit the next day.",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-china-k2-north-ridge/",
+            "quote": "K2, North Ridge. The Japanese Mountaineering Association led by Isao Shinkai and Masatsugu Konishi was composed of 14 climbers and 29 Japanese support people, since no high-altitude local porters were available.",
+            "addedFrom": "aaj-pass"
+          },
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-china-k2-north-ridge/",
+            "quote": "On August 14 Naoe Sakashita (an American Alpine Club member), Hiroshi Yoshino, Yukihiro Yanagisawa and Takashi Ozaki set out for the summit without oxygen, but Ozaki had to return from 26,900 feet.",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "firstWinterAscent": null,
       "otherSeasonFirsts": [
@@ -687,7 +1113,12 @@
           "people": [
             {
               "name": "Denis Urubko",
-              "nationalityAsGiven": null
+              "nationalityAsGiven": "Kazakh (AAJ 2008)",
+              "nationalitySource": {
+                "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-north-face-attempt-north-ridge-ascent/",
+                "quote": "The Kazakh climbers’ rapid ascent, in difficult conditions and with no supplementary oxygen, was the latest in the year that K2 has ever been climbed.",
+                "addedFrom": "aaj-pass"
+              }
             },
             {
               "name": "Sergey Samoilov",
@@ -697,7 +1128,14 @@
           "leader": null,
           "style": "two-man team; original plan was a new route",
           "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
-          "quote": "Urubko joined regular climbing partner Sergey Samoilov of Kazakhstan, topping out on the North Ridge on the Chinese side of the mountain on Oct. 2, 2007"
+          "quote": "Urubko joined regular climbing partner Sergey Samoilov of Kazakhstan, topping out on the North Ridge on the Chinese side of the mountain on Oct. 2, 2007",
+          "alsoSupportedBy": [
+            {
+              "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-north-face-attempt-north-ridge-ascent/",
+              "quote": "Serguey Samoilov and Denis Urubko succeeded on the rarely climbed north ridge on October 2.",
+              "addedFrom": "aaj-pass"
+            }
+          ]
         }
       ],
       "repeats": "Wikipedia: 'It is rarely climbed'; 'usually at most two teams are encamped below the North Ridge.' The 8000ers.com list (2010 file) shows the figures 28 and 26 against this route (column headings not present in the PDF text).",
@@ -731,6 +1169,93 @@
         {
           "url": "https://en.wikipedia.org/wiki/K2",
           "quote": "Rakoncaj was a member of the 1983 Italian expedition led by Francesco Santon, which made the second successful ascent of the North Ridge (31 July 1983)."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-china-k2-north-ridge/",
+          "quote": "They turned left and climbed the big snowfield in the upper center of the north face.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "1982 first ascent: approach from a \"Base Home\" on the Shaksgam River (12,650 ft) to Base Camp at 16,075 ft on the K2 Glacier; the route follows the north ridge at the edge of the northwest face with camps at 19,000, 21,650, 24,775 and 25,750 ft, the last on a north col; rope was fixed to 26,250 ft. Above, the summit climbers turned left and climbed the big snowfield in the upper centre of the north face.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-k2-north-ridge/",
+          "quote": "The route was on the north ridge at the edge of the northwest face. Camps II, III and IV were established at 21,650, 24,775 and 25,750 feet on July 17 and 24 and August 1 respectively. The last camp was on a north col.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Lower ridge as found on the 1983 second ascent: between Camp I (18,550 ft) and Camp II (21,650 ft) the route traverses steep 45-50 degree slopes under continuous avalanche threat; from Camp IV (25,925 ft) to the top the slopes are 45-50 degrees on varied ice and snow.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-k2-from-the-north/",
+          "quote": "Between these camps it was dangerous because of traversing steep 45° to 50° slopes with a continuous threat of avalanches.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Upper route as climbed in 1990: the ridge is crossed at 7,800 m where earlier expeditions placed their high camp; a traverse left leads onto the hanging glacier (tent at 8,000 m), then straight left across the top of the glacier and over a bergschrund into the summit couloir, 45-50 degree neve, taking the left fork to the summit ridge.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-north-ridge/",
+          "quote": "At 7800 meters we crossed the ridge where previous expeditions had placed their high camp. We continued with a traverse left onto the glacier through deep snow.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Winter 2002/03 description: steep fields of hard black ice low down, a \"Rock Barrier\" below Camp 2 (about 6,750 m), Camp 3 at 7,200 m and Camp 4 at 7,650 m near the lower tip of the hanging glacier that lies left of the crest and leads to the summit.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-k2-winter-attempt-on-the-north-ridge/",
+          "quote": "We put up the tent on little rock ridge near the lower tip of the hanging glacier, which lies left of the crest of the pillar and leads to the summit.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "gradeSources": [
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-k2-from-the-north/",
+          "quote": "From Camp IV to the top the slopes were from 45° to 50° with various kinds of ice and snow.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-north-ridge/",
+          "quote": "we proceeded unroped up the 45° to 50° neve.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1983 second ascent: Italian expedition of 22 led by Francesco Santon; summits on 31 July (two climbers, 9 p.m., bivouac at 28,050 ft on the descent) and 4 August (two climbers); no supplementary oxygen used.",
+          "date": "1983-07-31",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-k2-from-the-north/",
+          "quote": "On July 31 Agostino Da Polenza and the Czechoslovak Josef Rakoncaj reached the summit at nine P.M. They had to bivouac at 28,050 feet on the descent. On August 4 Sergio Martini and Fausto De Stefani reached the top at two P.M. No one used supplementary oxygen.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1990-08-20: Greg Child, Greg Mortimer and Steve Swenson summited by the north ridge using rope left in place by the Japanese Northwest Face team above about 7,700 m.",
+          "date": "1990-08-20",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-north-ridge/",
+          "quote": "Ascent: K2, 8611 meters, 28,250 feet, via the north ridge; summit reached on August 20, 1990 (Greg Child, Greg Mortimer, Steve Swenson).",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1994: Spanish expedition; summits on 30 July (two climbers, eleven hours up from Camp IV at the 7,950 m col) and 4 August (two climbers, 10:30 p.m., bivouac at 8,500 m); one of the second pair died at Camp II on 11 August during the descent.",
+          "date": "1994-07-30",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-north-buttress-via-the-japanese-route-ascent-and-tragedy/",
+          "quote": "On July 30, Tamayo and de la Cruz climbed to the summit from Camp IV, taking eleven hours up and five down to camp.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1996: a Polish-led international expedition (leader Krzysztof Wielicki) and a Russian expedition (leader Ivan Dusharin) shared the route; summits on 10 August (three climbers) and 14 August (five climbers); one of the 14 August summiters died above 8,000 m on the descent.",
+          "date": "1996-08-10",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-k2-north-ridge-2/",
+          "quote": "On August 10, Krzysztof Wielicki, together with two Italians [Christian Kuntner and Marco Bianchi], reached the summit at 7 p.m.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Winter 2002/03: Netia K2 expedition led by Krzysztof Wielicki reached Camp 4 at 7,650 m on 12 February 2003 and again on 25 February; the summit team decided not to use the oxygen carried.",
+          "date": "2003-02-12",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-china-karakoram-k2-winter-attempt-on-the-north-ridge/",
+          "quote": "On February 12 Denis and I established camp 4 at 7,650m.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "2007: AAJ notes that the 1982 route had seen only a handful of repeats by 2007.",
+          "date": "2007",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-north-face-attempt-north-ridge-ascent/",
+          "quote": "The north ridge of K2, first climbed by a large Japanese expedition in 1982, has seen only a handful of repeats.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -747,11 +1272,11 @@
       "isNormalRoute": false,
       "matchesProjectRouteId": null,
       "description": "The route starts off the first part of the Southwest Pillar, then deviates into an exposed snow-covered cliff area, through a gully known as 'the Hockey Stick', and up further exposed ground to join the Abruzzi Spur below the summit. Sources describe it as extremely exposed, full of seracs and avalanche-prone.",
-      "grade": null,
+      "grade": "Headwall at about 8,200 m rated 'V +' by the first ascensionist (AAJ 1987); no overall grade given.",
       "firstAscent": {
         "date": "1986-07-08",
         "season": "summer",
-        "team": null,
+        "team": "International expedition organized by Karl Maria Herrligkoffer; the route was climbed by its two Polish members (AAJ 1987)",
         "people": [
           {
             "name": "Jerzy Kukuczka",
@@ -762,10 +1287,33 @@
             "nationalityAsGiven": "Poles"
           }
         ],
-        "leader": null,
+        "leader": "Karl Maria Herrligkoffer (leader of the international expedition the pair belonged to; the two climbed the route as a pair)",
         "style": "no supplemental oxygen; Wikipedia (Jerzy Kukuczka) lists it as 'New Route, Partial alpine style'",
         "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
-        "quote": "This dangerous line was first climbed on July 8, 1986, by Poles Jerzy Kukuczka and Tadeusz Piotrowski. The route is full of seracs, and Piotrowski suffered a fatal fall during the descent. They did not use supplemental oxygen, and the route has never been repeated."
+        "quote": "This dangerous line was first climbed on July 8, 1986, by Poles Jerzy Kukuczka and Tadeusz Piotrowski. The route is full of seracs, and Piotrowski suffered a fatal fall during the descent. They did not use supplemental oxygen, and the route has never been repeated.",
+        "leaderSource": {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-broad-peak-and-k2-2/",
+          "quote": "From West Germany came the leader, [...] Karl Maria Herrligkoffer,",
+          "addedFrom": "aaj-pass",
+          "checkerEdit": "title elided from quote"
+        },
+        "teamSource": {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-south-face/",
+          "quote": "I found myself beneath K2 as a member of a large international expedition, organized by Karl Maria Herrligkoffer from Munich.",
+          "addedFrom": "aaj-pass"
+        },
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2s-south-face/",
+            "quote": "New Route: K2, 8611 meters or 28,250 feet, via South Face; summit reached on July 8, 1986 (Jerzy Kukuczka, Tadeusz Piotrowski).",
+            "addedFrom": "aaj-pass"
+          },
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2s-south-face/",
+            "quote": "just two of us, partly in alpine-style, and without supplementary oxygen.",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "firstWinterAscent": null,
       "otherSeasonFirsts": [],
@@ -793,6 +1341,74 @@
         {
           "url": "https://en.wikipedia.org/wiki/1986_K2_disaster",
           "quote": "Polish climber Tadeusz Piotrowski fell to his death after a successful summit of the central rib of the south face on 10 July."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2s-south-face/",
+          "quote": "Because of its shape, we called it “The Hockey Stick.”",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "Line as described by the first ascensionist: the centre of the south face from a base camp at 5,070 m; Camp I at 6,000 m, a sharp snowy ridge to 6,200 m, Camp II under the first serac at 6,400 m, which is turned by a steep ridge alongside it (500 m of rope fixed); then steep snow-covered icefields with bivouacs at 6,950 and 7,400 m.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-south-face/",
+          "quote": "We decided to attack the center of the south face.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Upper part: snow-covered icefields lead into an enormous couloir the pair named \"The Hockey Stick\" (bivouac 7,800 m); above it a steep headwall about 100 m high, not visible from below, with the hardest climbing in its first 30 m (bivouacs at 8,200 m). Forty metres of easier ground then reach the Abruzzi Ridge at 8,300 m.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-south-face/",
+          "quote": "On the 5th we were on snow-covered icefields which led into an enormous couloir. Because of its shape, we called it “The Hockey Stick.” After a bivouac at 7800 meters, we climbed the couloir and confronted a steep headwall, not visible from below.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Junction with other routes: joins the Abruzzi Ridge at 8,300 m; the pair descended by the Abruzzi.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-south-face/",
+          "quote": "at noon we reached the Abruzzi Ridge at 8300 meters",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Another description of the line: a rib in the south face well left of the line tried earlier by Doug Scott, passing left of the dangerous seracs in the centre of the face toward a great couloir and the summit slopes beyond the Bottleneck.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-broad-peak-and-k2-2/",
+          "quote": "The Poles were determined to follow this rib and move up to the left of dangerous séracs in the center of the face in the hope of reaching the great Sickle Couloir and the summit slopes beyond the Bottle Neck.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "gradeSources": [
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-south-face/",
+          "quote": "We rated that section as V + difficulty.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1982: the first part of the line had been tried alpine-style by Jerzy Kukuczka and Wojciech Kurtyka.",
+          "date": "1982",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-south-face/",
+          "quote": "The first part of this I already knew from a previous attempt in 1982 with Wojciech Kurtyka, when we had tried it alpine-style.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1987: an alpine-style party climbed the rib to 6,900 m in twelve hours, bivouacked under the ice cliffs that span the face and retreated in a storm.",
+          "date": "1987-08-10",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-3/",
+          "quote": "heading for the rib on the south face climbed by Kukuczka and Piotrowski in 1986. With light packs, we made rapid progress up to a technically difficult knife-edge. There we found old fixed ropes. Twelve hours after leaving camp we were at 6900 meters, bivouacking nervously under the big ice cliffs that span the south face.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1993: a Canadian party climbed the lower route to 6,000 m, met a dangerous serac barrier and traversed to the south spur (Cesen line), continuing to 8,000 m on the Shoulder.",
+          "date": "1993-07-27",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-14/",
+          "quote": "we switched to the 1986 Kukuczka-Piotrowski south-face route. After moving a cache up on July 22, on July 27 we climbed to 6000 meters. The next day, we confronted a dangerous sérac barrier and decided to climb to Cesen’s south spur via the traverse done by Afanassief and Seigneur. A half hour later, we were on the south spur.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1996: a planned three-day solo of the route, described by the AAJ as unrepeated, was abandoned for the Abruzzi Spur.",
+          "date": "1996",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-abruzzi-ridge-3/",
+          "quote": "had planned a solo ascent of the unrepeated Kukuczka-Piotrowski route on the south face in three days",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -810,7 +1426,7 @@
       "isNormalRoute": false,
       "matchesProjectRouteId": null,
       "description": "A very technical line up K2's south-southwest ridge, named the 'Magic Line' by Reinhold Messner and regarded at the time as the most difficult challenge of the era. Wikipedia calls it 'Very technical, and the second most demanding'. The 1986 first-ascent party descended by the Abruzzi route.",
-      "grade": null,
+      "grade": "Rock 'UIAA IV to V' on the pillar above the Negrotto Col; approach slope 50°-60°; '60° ice and snow' above the couloir (first-ascent report, AAJ 1987). The 1979 French attempt reported 'UIAA Grade V+ rock at 27,225 feet' (AAJ 1980). No overall grade given.",
       "firstAscent": {
         "date": "1986-08-03",
         "season": "summer",
@@ -832,7 +1448,19 @@
         "leader": "Janusz Majer",
         "style": "without bottled oxygen; used ropes set by American and Italian teams on the lower route",
         "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
-        "quote": "It was first climbed by a Polish-Slovak expedition led by Janusz Majer. On August 3, 1986, Wojciech Wroz, Przemyslaw Piasecki, and Peter Bozic summited. A day later, Wroz died during the descent. The climbers went without bottled oxygen."
+        "quote": "It was first climbed by a Polish-Slovak expedition led by Janusz Majer. On August 3, 1986, Wojciech Wroz, Przemyslaw Piasecki, and Peter Bozic summited. A day later, Wroz died during the descent. The climbers went without bottled oxygen.",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+            "quote": "New Route: K2, First complete ascent of the South-Southwest Ridge; summit reached on August 3, 1986; first traverse of the mountain (Božik, Piasecki, Wróz).",
+            "addedFrom": "aaj-pass"
+          },
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+            "quote": "Personnel: Janusz Majer, leader,",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "firstWinterAscent": null,
       "otherSeasonFirsts": [],
@@ -865,6 +1493,93 @@
         {
           "url": "https://en.wikipedia.org/wiki/K2",
           "quote": "Very technical, and the second most demanding. First climbed in 1986 by the Polish-Slovak trio Piasecki-Wróż-Božik."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+          "quote": "Our goal was the south-southwest pillar of K2, known as the “Magic Line.”",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "Line taken on the first ascent: up the De Filippi Glacier and a 50-60 degree snow-and-ice slope to the Negrotto Col (Camp I, 6,300 m); the pillar above is rocky ground of UIAA IV to V interlaced with small snowfields to a small hanging glacier at 7,400 m (Camp III); steep snow and ice with rock steps then lead to the foot of a huge couloir on the right edge of the pillar.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+          "quote": "The route ascended the De Filippi Glacier and a snow-and-ice slope of 50° to 60° to the Negrotto Col. From there it ascended the pillar on rocky terrain of UIAA IV to V difficulty, interlaced with small snowfields, up to a small hanging glacier at 7400 meters. Steep snow and ice with several rock steps led further to the bottom of a huge couloir on the right edge of the pillar.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Upper part: from the top of the couloir 60-degree ice and snow lead to mixed ground; from the top of the buttress at 8,500 m a snow ridge runs to the summit. Camps were at 6,300, 6,900 and 7,400 m with bivouacs at 8,000 and 8,400 m. The summit party descended the Abruzzi Ridge.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+          "quote": "From the top of the couloir, we climbed 60° ice and snow to mixed terrain. From the top of the buttress at 8500 meters, the route ascended a snow ridge to the summit of K2.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Relation to other routes: the 1981 West Ridge party had already climbed the upper part of the pillar from 8,400 m; the 1993 West Ridge party also joined it at 8,350 m.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+          "quote": "In 1981 Japanese Eiho Ohtani and Pakistani Nazir Sabir ascended the upper part of the pillar from 8400 meters to the summit.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "The line originally planned by Messner's 1979 team differed: Negrotto Saddle, the south buttress, then a traverse across the south face to the Abruzzi Ridge about 1,000 ft below the summit.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-k2/",
+          "quote": "This route would have climbed to the Negrotto Saddle between K2 and the Angelus, ascended the south buttress to a point where it would traverse across the south face to meet the Abruzzi Ridge some 1000 feet below the summit.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "gradeSources": [
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+          "quote": "From there it ascended the pillar on rocky terrain of UIAA IV to V difficulty, interlaced with small snowfields, up to a small hanging glacier at 7400 meters.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-k2-south-southwest-ridge-attempt/",
+          "quote": "one can climb UIAA Grade V+ rock at 27,225 feet.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1979 French attempt (leader Bernard Mellet): camps to Camp V at 26,250 ft; on 9 September two climbers left Camp VI for the summit and one continued about 350 ft further before the attempt was abandoned.",
+          "date": "1979",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-k2-south-southwest-ridge-attempt/",
+          "quote": "A strong, rather massive French expedition nearly climbed K2 by its very difficult south-southwest ridge.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1986: the American expedition fixed 1,000 m of line on the Negrotto Face to the saddle; after it withdrew, the Polish team took over its fixed line to Camp III and its Camp II.",
+          "date": "1986",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-south-southwest-ridge-attempt-and-tragedy/",
+          "quote": "The Polish expedition on our route took over our fixed line to Camp III and our tents, rope and food in Camp II.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1988: Yugoslav (Slovenian) attempt led by Tomaz Jamnik reached 8,100 m on 13 July, where an old French tent was found; six days of good weather in four weeks.",
+          "date": "1988-07-13",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-south-southwest-buttress-attempt/",
+          "quote": "On July 13, Štremfelj and Bence reached the highest point of 8100 meters, where they found an old French tent.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1993: a three-man Canadian party reached a point 400 m above the Negrotto Col on granite before switching to the south face.",
+          "date": "1993-07-06",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-14/",
+          "quote": "On July 6, we reached a point 400 meters above the col on perfect granite",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "2004 second ascent: three climbers left the last camp at 8,100 m; two turned back at 8,300 m and the third reached the summit alone, descending the Abruzzi. One of the two who turned back died at Camp 1 on the Negrotto Col on 19 August during the descent.",
+          "date": "2004-08",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-k2-magic-line-second-ascent-death/",
+          "quote": "Jordi Corominas reached the summit in a solo bid at 24:00. He descended the Abruzzi, finally stopping to rest in Camp 3 after 30 hours of continuous effort.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "AAJ assessment of the 2004 repeat.",
+          "date": "2004",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-k2-various-ascents-and-records-in-the-anniversary-year/",
+          "quote": "achieving what was undoubtedly the finest ascent on K2, or any Pakistan 8,000m peak last year, the second ascent of the Magic Line",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -897,7 +1612,19 @@
         "leader": "Tomoji Ueki",
         "style": "supplemental oxygen, a large number of porters, and high camps",
         "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
-        "quote": "Tomoji Ueki led this Japanese expedition. On August 9, 1990, Hideji Nazuka and Hirotaka Imamura summited. The expedition used supplemental oxygen, a large number of porters, and high camps. The route has not been repeated."
+        "quote": "Tomoji Ueki led this Japanese expedition. On August 9, 1990, Hideji Nazuka and Hirotaka Imamura summited. The expedition used supplemental oxygen, a large number of porters, and high camps. The route has not been repeated.",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-western-china-k2/",
+            "quote": "K2. A 12-man Japanese expedition led by Tomaji Ueki climbed the northwest face of K2.",
+            "addedFrom": "aaj-pass"
+          },
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-western-china-k2/",
+            "quote": "On August 9, Hirotaka Imamura and Hideki Nazuka left Camp V at 7950 meters and climbed to the summit.",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "firstWinterAscent": null,
       "otherSeasonFirsts": [],
@@ -914,6 +1641,34 @@
         {
           "url": "https://en.wikipedia.org/wiki/K2",
           "quote": "First ascent via this route was in 1990 by a Japanese team; this route is located on the Chinese side of the mountain. This route is known for its chaotic rock and snowfields all the way up to the summit."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-western-china-k2/",
+          "quote": "More details and route photographs appear in lwa To Yuki, N° 143.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "Line as reported by the AAJ: from a 5,000 m base camp the face below the Savoia Saddle is climbed to the line pioneered from Pakistan in 1982 by the Polish Northwest Ridge attempt, which leads diagonally up to the left (Camp IV at 7,650 m); the route then crosses onto the north face and follows the 1982 Japanese route up the snowfield to the summit (Camp V at 7,950 m).",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-western-china-k2/",
+          "quote": "They climbed the face below the Savoia Saddle and continued up the route pioneered from Pakistan in 1982 by the Poles, who did not reach the summit. This led diagonally up to the left. Camp IV was placed at 7650 meters. They then crossed into the north face and followed the 1982 Japanese route up the snowfield to the summit.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Seen from the neighbouring North Ridge party in 1990: a new route on the north face to the right of the north ridge route, crossing onto the north ridge at about 7,700 m, with rope fixed to about 8,100 m.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-north-ridge/",
+          "quote": "With our permission they had crossed onto our route on the north ridge at about 7700 meters and had fixed rope to approximately 8100 meters.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1990: an avalanche from the north face destroyed the Japanese Advanced Base Camp; two Sherpas were seriously injured and nobody was killed.",
+          "date": "1990-07",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-north-ridge/",
+          "quote": "The next morning we learned that the Japanese Advanced Base Camp had been destroyed by the slide. Fortunately no one was killed, but two Sherpas were seriously injured.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -928,7 +1683,7 @@
       "isNormalRoute": false,
       "matchesProjectRouteId": null,
       "description": "The line follows the Northwest Ridge, then traverses diagonally across the Northwest Wall and finishes up the 1982 Japanese North Ridge route. ExplorersWeb notes they climbed very little new terrain and that the line has a kind of S-shape; the top section was climbed in alpine style, without fixed ropes or established camps.",
-      "grade": null,
+      "grade": "No overall grade given. Summit couloir '50° to 55°' (first-ascent account, AAJ 1992).",
       "firstAscent": {
         "date": "1991-08-15",
         "season": "summer",
@@ -946,7 +1701,26 @@
         "leader": null,
         "style": "without supplemental oxygen; top section in alpine style",
         "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
-        "quote": "Frenchmen Pierre Beghin and Christophe Profit followed the Northwest Ridge, then diagonally traversed the Northwest Wall, and finally followed the Japanese North Ridge route of 1982. They reached the summit on August 15, 1991, without supplemental oxygen."
+        "quote": "Frenchmen Pierre Beghin and Christophe Profit followed the Northwest Ridge, then diagonally traversed the Northwest Wall, and finally followed the Japanese North Ridge route of 1982. They reached the summit on August 15, 1991, without supplemental oxygen.",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/solitude-on-k2/",
+            "quote": "Ascent: K2, 8611 meters, 28,250 feet, via the Northwest Ridge and North Face, Summit reached August 15, 1991 (Pierre Beghin, Christophe Profit).",
+            "addedFrom": "aaj-pass"
+          },
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-northwest-ridge-attempt-3/",
+            "quote": "the unrepeated Northwest Ridge, first climbed by Pierre Beghin and Christophe Profit in 1991 (AAJ 1992).",
+            "addedFrom": "aaj-pass"
+          }
+        ],
+        "leaderNote": {
+          "text": "Still null: the AAJ account names only the two climbers and no leader.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/solitude-on-k2/",
+          "quote": "Summit reached August 15, 1991 (Pierre Beghin, Christophe Profit).",
+          "addedFrom": "aaj-pass",
+          "checkerEdit": "quote naming two non-climbing companions and their occupation replaced"
+        }
       },
       "firstWinterAscent": null,
       "otherSeasonFirsts": [],
@@ -978,6 +1752,75 @@
         {
           "url": "https://explorersweb.com/hiraide-and-nakayima-west-face-of-k2/",
           "quote": "In blue, the Japanese route on the NW Ridge, opened in 1991."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/solitude-on-k2/",
+          "quote": "From there, our northwest ridge merged into the north spur of K2, the only one that is entirely in Chinese territory. This has been trodden only four times",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "1991 ascent: the pair started from a bivouac tent at 6,900 m on a hump of the northwest ridge and climbed together, mostly with the rope in the pack, on rock that was in places very rotten; near 7,800 m the climbing became harder and the northwest ridge merges into the north spur. Toward noon they reached a wind-cleared 'eagle's nest'; the next morning a 200 m traverse at 8,100 m across windslab reached the right side of the great summit couloir (50-55 degrees), which was climbed to its top (reached at 6 p.m.) and on to the summit (6:50 p.m.).",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/solitude-on-k2/",
+          "quote": "Towards 7800 meters, the climbing became harder; airier too! From there, our northwest ridge merged into the north spur of K2, the only one that is entirely in Chinese territory. [...] It was six P.M. when I emerged at his side. [...] My watch showed ten minutes to seven.",
+          "addedFrom": "aaj-pass",
+          "checkerEdit": "times separated: 6 p.m. at the top of the couloir, 6:50 p.m. on the summit; wording on rope use and the bivouac corrected"
+        },
+        {
+          "text": "Lower route (start, as described by parties on the same ridge): Advance Base on the Savoia Glacier, Camp I at about 6,000-6,100 m in the hanging valley between the northwest and west ridges, then a roughly 700 m mixed face to the ridge at 6,800-7,000 m, reaching the crest beyond the pinnacled section that stopped the 1975 American attempt.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-northwest-ridge-attempt-2/",
+          "quote": "From there we established Camp I at 6100 meters in the hanging valley that separates the northwest and west ridges. Above is a 700-meter mixed face which was fixed-roped in roughly the 1982 Polish line to Camp II at 6800 meters.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "A 1995 party on the route placed Camp IV at 7,800 m on the north ridge where the two ridges merge and called the route very long, with good climbing and safe camps.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-northwest-ridge-attempt-3/",
+          "quote": "The Northwest Ridge is a very long route, but offers some very good climbing, safe camps and is free from the crowds.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "AAJ notes describe the climb as starting on the Pakistani side and continuing up the northwest ridge and north face in China.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-5/",
+          "quote": "which began on the Pakistani side and continued up the northwest ridge and north face in China",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "gradeSources": [
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/solitude-on-k2/",
+          "quote": "I crossed the bergschrund that marks the beginning of the couloir, which rose at 50° to 55°.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1975: American expedition reached 22,000 ft on top of the first pinnacle of the ridge and concluded that the pinnacles could not be climbed or turned.",
+          "date": "1975",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-northwest-ridge-of-k2/",
+          "quote": "At 22,000 feet, perched on the narrow top of the first pinnacle, we could go no higher.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1982: Polish-Mexican expedition led by Janusz Kurczab climbed a 2,300 ft face to reach the ridge beyond the pinnacles (Camp II, 22,000 ft), traversed obliquely left, met the Japanese north-side fixed ropes at Camp IV (24,900 ft) and reached about 27,000 ft on 6 September without oxygen.",
+          "date": "1982-09-06",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-northwest-ridge-attempt/",
+          "quote": "The next day Cichy and Wróz set out for the summit without oxygen, but they were forced back by strong winds and frostbite. They had reached 27,000 feet.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1986: British expedition led by Alan Rouse fixed rope on roughly the 1982 Polish line to 7,400 m before abandoning the ridge.",
+          "date": "1986",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-northwest-ridge-attempt-2/",
+          "quote": "Porter and Rouse had fixed new rope up to 7400 meters by the third week of June.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1995: American attempt (report by John Culberson) reached 8,100 m on 3 August before turning back in deteriorating weather.",
+          "date": "1995-08-03",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-northwest-ridge-attempt-3/",
+          "quote": "They reached 8100 meters before turning back in deteriorating weather.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -995,7 +1838,7 @@
       "isNormalRoute": false,
       "matchesProjectRouteId": null,
       "description": "The spur is the pillar between the Abruzzi Spur and the Polish Route, joining the Abruzzi Spur on the Shoulder, above the Black Pyramid and below the Bottleneck. Wikipedia says that because it avoids the Black Pyramid it is considered safer; ExplorersWeb describes its lower part as steeper and more direct than the Abruzzi Spur.",
-      "grade": null,
+      "grade": "'UIAA VI-, and V+, 75°' as given by Tomo Cesen for his 1986 line to the Shoulder (AAJ 1987); lower spur 'UIAA IV and V, 60°-70° ice' (1993 Catalan attempt, AAJ 1994). No overall grade given.",
       "firstAscent": {
         "date": "1994-06",
         "season": "summer",
@@ -1027,7 +1870,19 @@
         "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
         "quote": "A Spanish-Basque expedition led by Juan Oiarzabal climbed this route for the first time in 1994. On June 23, Juan Oiarzabal, Alberto and Felix Inurrategui, Enrique de Pablos, and Juan Tomas reached the summit without supplemental oxygen.",
         "disputed": true,
-        "dateNote": "Day disputed between sources: ExplorersWeb 23 June 1994; 8000ers.com 24.06.1994. Not resolved here; see disputes."
+        "dateNote": "Day disputed between sources: ExplorersWeb 23 June 1994; 8000ers.com 24.06.1994. Not resolved here; see disputes.",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-ascents-attempts-and-tragedy/",
+            "quote": "An expedition of Spanish Basques led by Juan Oiarzabal established Base Camp at 4950 meters at the foot of the mountain. They climbed the route pioneered by Tomo Cesen to the Shoulder.",
+            "addedFrom": "aaj-pass"
+          },
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-ascents-attempts-and-tragedy/",
+            "quote": "On June 21 Oiarzabal, the brothers Alberto and Félix Iñurrategui and Kike de Pablo, joined by Joan Tomás Gutiérrez from a Catalán expedition, climbed to Camp I and to Camp II on the 22nd. On June 23, they climbed to the Shoulder at 8000 meters to bivouac there. They reached the summit at three P.M. on June 24 after 13 hours of climbing, the first ever to complete the ascent to the summit via the Cesen route.",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "firstWinterAscent": null,
       "otherSeasonFirsts": [],
@@ -1059,6 +1914,129 @@
         {
           "url": "https://explorersweb.com/k2-speed-ascent-records-who-wears-the-crown/",
           "quote": "Climbing the lower part of the Cesen route, a steeper and more direct line than the Abruzzi Spur."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-from-the-west-and-ascent-from-the-south/",
+          "quote": "We then redirected our efforts to the Cesen route which joins the Abruzzi Ridge below the Shoulder on the south side.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "Cesen's 1986 line: a solo reconnaissance climb of what he called the southeast face from 5,300 m to the Shoulder at about 8,000 m in 17 hours, following in parts the line a British party tried in 1983 and joining the Abruzzi Ridge on the Shoulder; he went about 100 m higher and descended the Abruzzi.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-broad-peak-gasherbrum-ii-and-southeast-face-of-k2/",
+          "quote": "I made a reconnaissance ascent of the southeast face of K2 from 5300 to 8000 meters. Starting on the afternoon of August 3, I reached the shoulder of K2 the next day in 17 hours. The route followed in some parts the one the British tried in 1983 and finished on the shoulder, where it joined the Abruzzi Ridge (UIAA VI-, and V+, 75°). After reaching the Abruzzi Ridge, I climbed another 100 meters but because of strong wind and snowfall I descended via the Abruzzi.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Character of the spur: the hardest climbing is low down (UIAA IV and V with 60-70 degree ice below about 6,450 m according to a 1993 party); a 1996 party found the route relatively simple above 6,500 m but in deep snow, with Camp I on a narrow rock terrace at 6,300 m and Camp II at 7,000 m.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-south-southeast-spur/",
+          "quote": "Above 6500 meters the route is relatively simple, but it is necessary to walk in deep snow.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Position: part of the south face, left of the Abruzzi Ridge, which it joins at the southeast shoulder; from there the route is common with the Abruzzi.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-spanish-version-of-the-k2-tragedy/",
+          "quote": "The South-Southeast Spur forms part of the south face, to the left of the Abruzzi Ridge, with which it connects at the southeast shoulder of the mountain. From this point the route is common with the Abruzzi Ridge.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1994 first complete ascent: Base Camp at 4,950 m, Camp I at 6,400 m, Camp II at 7,100 m, a bivouac on the Shoulder at 8,000 m, and 13 hours from there to the summit.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-ascents-attempts-and-tragedy/",
+          "quote": "On June 23, they climbed to the Shoulder at 8000 meters to bivouac there. They reached the summit at three P.M. on June 24 after 13 hours of climbing, the first ever to complete the ascent to the summit via the Cesen route.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "gradeSources": [
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-broad-peak-gasherbrum-ii-and-southeast-face-of-k2/",
+          "quote": "finished on the shoulder, where it joined the Abruzzi Ridge (UIAA VI-, and V+, 75°).",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-via-the-south-spur/",
+          "quote": "On July 20, we had overcome the most difficult part (UIAA IV and V, 60°-70° ice) and dug an ice shelf for Camp II at 6450 meters.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1981: Franco-German party (leader Yannick Seigneur) climbed from the traditional Base Camp up the south face toward the Shoulder without porters on the mountain, reaching 24,275 ft just below the Shoulder.",
+          "date": "1981",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-south-face-attempt/",
+          "quote": "Our route moved traversing slightly to the right from the traditional Base Camp up the south face to the shoulder on the Abruzzi ridge. Our first bivouac was at 21,000 feet and our second at 23,000 feet. Our high point was at 24,275 feet, just below the shoulder.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1983: a four-man party climbed the \"south ridge direct\"/\"south face direct\", left of the Abruzzi, to 24,600 ft, within 400 ft of the Shoulder, before retreating when a member fell ill.",
+          "date": "1983-07-23",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-broad-peak-ascent-and-tragedy-and-attempts-on-k2/",
+          "quote": "On July 23, despite deep snow, they fought their way to 24,600 feet, within 400 feet of the shoulder and the Abruzzi ridge.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1987: Basque expedition climbed the spur with a snow cave at 7,200 m, continued alpine-style to the Shoulder and reached 8,350 m in the Bottleneck on 23 August before a storm; one member of a Japanese-Pakistani party who joined them from the Abruzzi was lost on the descent.",
+          "date": "1987-08-23",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-south-southeast-spur-attempt/",
+          "quote": "From Camp I we continued alpine-style to the shoulder, where our route joined the Abruzzi Ridge.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1993: Catalan expedition (leader Josep Aced) on the \"south spur\" reached about 7,200 m.",
+          "date": "1993-08",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-via-the-south-spur/",
+          "quote": "Four bivouacked at Camp III and climbed toward the Shoulder but had to turn back at 7200 meters.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1994-07-09: two climbers on this route turned back at about 8,590 m, some 20 m below the summit; a climber who had come up the Abruzzi continued alone to the top.",
+          "date": "1994-07-09",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-from-the-west-and-ascent-from-the-south/",
+          "quote": "on July 9 at 4:20 P.M. Wielicki and I turned back at about 8590 meters, some 20 meters below the summit of K2 in very deep snow.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1995: a Spanish team climbed the spur to Camp 4 at 7,950 m on the Shoulder and went on to the summit; the AAJ notes the route had only been completed in 1994.",
+          "date": "1995-08",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-spanish-version-of-the-k2-tragedy/",
+          "quote": "The team set out to climb K2 by the South-Southeast Spur, a route that had only been completed in 1994, by a Basque team.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1996: a Japanese expedition put 12 members on the summit by this route (12 and 14 August) and a Chilean expedition four (13 August); the AAJ credits the Japanese with the third and fifth ascents of the route and places the Chilean ascent between them.",
+          "date": "1996-08",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-south-southeast-ridge-ascent/",
+          "quote": "A Japanese expedition led by Yamamoto Atushi [...] put 12 members on the summit of K2 and recorded the third and fifth ascents of K-2’s south-southeast ridge.",
+          "addedFrom": "aaj-pass",
+          "checkerEdit": "age elided from quote; wording of the ascent count tightened"
+        },
+        {
+          "text": "1997: Basque attempt led by Ramon Agirre reached 7,000 m; members were hit by an avalanche while establishing Camp II and survived.",
+          "date": "1997",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-south-southeast-spur-attempt/",
+          "quote": "reached 7000 meters on the south-southeast spur but were turned back by too much snow and avalanches that came down from the Shoulder (8000 meters).",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "2000: all 25 summits were reported as by the Abruzzi Ridge or this spur.",
+          "date": "2000",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-nanga-parbat-range-baltoro-muztagh-k2-various-activity/",
+          "quote": "It was reported that all ascents were made via either the Abruzzi Ridge or South-Southeast Spur routes.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "2002: snowboard descent from 6,300 m on this route after a failed attempt on the mountain.",
+          "date": "2002",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-snowboarding-attempt/",
+          "quote": "He reached 6,300m on the Cesen route (a.k.a. the south southeast spur or the Basque Route) before jumping on the board to come down.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "2011: a ski descent from about 8,050 m with about 200 m downclimbed near Camp 3 on this spur (as recalled in AAJ 2019).",
+          "date": "2011",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+          "quote": "Luis Stitzinger (Germany), who skied from around 8,050 meters in 2011. (He downclimbed about 200 meters near Camp 3 on the Cesen Spur.)",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1073,7 +2051,7 @@
       "isNormalRoute": false,
       "matchesProjectRouteId": null,
       "description": "A direct line on the West Face with great technical difficulty at very high altitude; unlike the snowier sides of K2 the face is mostly bare rock and ice couloirs and very steep. The Russian team fixed ropes along the entire route but used no high-altitude porters or supplemental oxygen.",
-      "grade": null,
+      "grade": "No technical grade given in the AAJ report or interview. AAJ: 'almost certainly the hardest route' on K2; upper snow slope 'average steepness of 45°, and in places reaching 60°' (leader interview).",
       "firstAscent": {
         "date": "2007-08-21",
         "season": "summer",
@@ -1091,7 +2069,19 @@
         "leader": "Viktor Kozlov",
         "style": "fixed ropes along the entire route; no high-altitude porters or supplemental oxygen",
         "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
-        "quote": "The wild West Face was first ascended by a Russian expedition that fixed ropes along the entire route but did not use high-altitude porters or supplemental oxygen. Eleven climbers reached the top. On August 21, 2007, Andrey Mariev and Vadim Popovich summited, followed the next day by nine more"
+        "quote": "The wild West Face was first ascended by a Russian expedition that fixed ropes along the entire route but did not use high-altitude porters or supplemental oxygen. Eleven climbers reached the top. On August 21, 2007, Andrey Mariev and Vadim Popovich summited, followed the next day by nine more",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-west-face/",
+            "quote": "On the previous day they had established a seventh camp at 8,400m, and in the morning Andrey Mariev and Vadim Popovich found better snow and took a different line to reach the summit.",
+            "addedFrom": "aaj-pass"
+          },
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2-west-face-interview/",
+            "quote": "interviewed K2 west face expedition leader Viktor Kozlov in September 2007",
+            "addedFrom": "aaj-pass"
+          }
+        ]
       },
       "firstWinterAscent": null,
       "otherSeasonFirsts": [],
@@ -1122,6 +2112,59 @@
         {
           "url": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
           "quote": "The Russian team led by Viktor Kozlov that achieved the first and only ascent of the West Face of K2 needed to spend most of August working on the wall. They summited on Aug. 21-22, 2007."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-west-face/",
+          "quote": "a Russian team made the first ascent of the west face of K2 (8,611m).",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "Line taken: from a 5,000 m base camp, a previously unattempted line left of the west ridge. Initial snow slopes above the Savoia Glacier lead to a mixed rock buttress rising from 6,500 m to 7,850 m, climbed directly up its centre (Camp 2 at its foot, Camp 6 at its top); a prominent curving couloir that skirts the buttress on the left was deliberately not used.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-west-face/",
+          "quote": "After initial snow slopes above the Savoia Glacier, the meat of the route is formed by a mixed rock buttress that rises from 6,500m to 7,850m. Although a prominent curving couloir skirts the buttress on the left, the Russians chose to tackle a direct and far more difficult line up the center.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Upper part: fixed ropes ended at 7,850 m and the climbing above was alpine style; Camp 6 at 8,150 m and a seventh camp at 8,400 m. The first summit attempt (10 August) went onto the ridge dividing the west and southwest walls and stopped at 8,500 m below a 50-70 m rock face; the summit parties instead took a snow slope averaging 45 degrees and reaching 60 degrees in places.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-west-face-interview/",
+          "quote": "Yes, but this is not a field, it’s a slope with an average steepness of 45°, and in places reaching 60°.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Character: the lowest part of the buttress was reported as hard as Jannu, with sustained difficulty above; the team descended by the same route, leaving most fixed ropes and camps in place.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-west-face/",
+          "quote": "The initial section was as hard as Jannu; above, the angle was not as extreme but the difficulties were still sustained.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "gradeSources": [
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-west-face/",
+          "quote": "an extremely strong team completed what is almost certainly the hardest route on the world’s second-highest peak.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-west-face-interview/",
+          "quote": "it’s a slope with an average steepness of 45°, and in places reaching 60°.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "2007-08-10: first summit push by three climbers stopped at 8,500 m at an unexpected vertical rock step.",
+          "date": "2007-08-10",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-west-face/",
+          "quote": "at 8,500m they hit an unexpected vertical rock step. Unable to find a way through, the exhausted trio retreated.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "Five high-altitude porters carried provisions to advanced base camp; no porters were used above it.",
+          "date": "2007",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-west-face-interview/",
+          "quote": "Early on, we decided that after advanced base camp there would be no high-altitude porters.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1162,6 +2205,48 @@
         {
           "url": "https://explorersweb.com/bargiel-skis-k2/",
           "quote": "Bargiel began his descent via the Abruzzi route (purple line) and then followed the Cesen/Basque route (green line) to Camp 3. From there he traversed to the left via Messner’s variant (pink line) and finished down the Polish route (light blue line)"
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+          "quote": "Afterward, this line was widely misreported as the “Messner Traverse,” even though Reinhold Messner never went near it nor had any intention of doing so.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "The connecting traverse as described by the AAJ: a traverse beneath the great serac barrier at around 6,800 m linking the Cesen spur and the 1986 Kukuczka-Piotrowski route. On the 2018 ski descent the skier left the Abruzzi a little before Point 7,722 m, stayed skier's right of the Cesen spur to Camp 3, crossed this traverse, followed the Kukuczka-Piotrowski line to about 6,200 m and then skied more directly to the glacier.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+          "quote": "This descending traverse beneath the great serac barrier, beginning at around 6,800 meters, was the link-up between the Cesen spur and the Kukuczka-Piotrowski Route (1986)",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "History of the traverse: the AAJ says it has been climbed at least twice on attempts, perhaps never to the summit; a 1993 Canadian party who used it attributed it to Afanassieff and Seigneur.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+          "quote": "The traverse has been ascended at least twice during attempted climbs of K2, but perhaps never to the summit.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1993: a Canadian party crossed from the Kukuczka-Piotrowski route at about 6,000 m to the Cesen spur by \"the traverse done by Afanassief and Seigneur\" and went on to 8,000 m on the Shoulder.",
+          "date": "1993-07-28",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-14/",
+          "quote": "decided to climb to Cesen’s south spur via the traverse done by Afanassief and Seigneur.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1987: an alpine-style party on the Polish rib planned to traverse rightwards on a ramp beneath the ice cliffs to the spur route but retreated in a storm before doing so.",
+          "date": "1987-08",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-3/",
+          "quote": "It was our plan to traverse rightwards across a ramp beneath the threatening cliffs to join the route the Basques were working on.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "2018-07-22 ski descent: about seven hours from summit to glacier, about 3,400 m of descent, with a rope used twice (a 50 m length above the Bottleneck and about 10 m on the traverse).",
+          "date": "2018-07-22",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+          "quote": "In this area, Bargiel used a rope for only the second time during the 3,400-meter descent, securing himself for about 10 meters.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1202,6 +2287,42 @@
         {
           "url": "https://explorersweb.com/denis-urubko-k2-north-winter-2014-12-27-83646/",
           "quote": "In my humble opinion the eastern flank of K2 offers protection from the wind by the summit tower."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempts/",
+          "quote": "planned to attempt the unclimbed east face.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "A line proposed in 1987 and abandoned as too dangerous: the prominent glaciated rib left of the American northeast ridge to a flattish plateau at 7,300 m, then either the summit pyramid by the line the Poles tried in 1976 or a traverse left to the Abruzzi Ridge at 7,900 m. Seracs obstructed the rib and large avalanches fell from ice cliffs at 7,200 m.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-3/",
+          "quote": "We had planned to follow the prominent glaciated rib left of the American northeast ridge. From the flattish plateau at 7300 meters we would either follow an independent line up the summit pyramid via the line attempted by the Poles in 1976 or traverse left toward the Abruzzi Ridge to join it at 7900 meters.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1987: a six-member party skied on the Godwin Austen Glacier below the face to 6,500 m and judged its proposed route suicidal.",
+          "date": "1987-07",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-3/",
+          "quote": "It became clear that our proposed route on the east face was suicidal.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1989: Austrian expedition led by Edi Koblmüller hoped to climb the east face; weather kept them low. (The existing 8000ers.com entry for the 28 July 1989 death on a nearby peak belongs to this expedition.)",
+          "date": "1989",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-attempt-and-tragedy/",
+          "quote": "They had hoped to climb K2 by its east face but terrible weather prevented them from getting very high.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "1996: two members of a seven-man group reached about 6,300 m on an east face line.",
+          "date": "1996",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempts/",
+          "quote": "Allen and Parkin reached ca. 6300 meters on their east face line.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1257,6 +2378,28 @@
         {
           "url": "https://en.wikipedia.org/wiki/K2",
           "quote": "In addition to the East Face, the North Face has not yet been climbed either. In 2007, Denis Urubko and Serguey Samoilov intended to climb the K2's North Face but they were stymied by increasingly deteriorating conditions."
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-north-face-attempt-north-ridge-ascent/",
+          "quote": "After abandoning their dreams of an alpine-style new route on the north face of K2 because of severe weather and poor climbing conditions",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "The 2007 objective was a direct route up a shallow spur on the north face, left of the north ridge route; poor weather loaded the face with snow and the pair traversed to the north ridge on 27-29 September.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-north-face-attempt-north-ridge-ascent/",
+          "quote": "they rested for their attempt on a direct route up a shallow spur on the north face, left of the north ridge route.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "1993: a Russian-led party originally wanted a new route up the wall left of the north ridge, then followed the 1982 route to a high point of 6,800 m.",
+          "date": "1993",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-attempt-from-the-north/",
+          "quote": "Originally, we wanted to make a new route up the wall to the left of the north ridge.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1297,7 +2440,110 @@
           "url": "https://explorersweb.com/update-hiraide-and-nakajima-fell-from-7500m-on-k2/",
           "quote": "The two Japanese are not moving, but their condition is unknown."
         }
+      ],
+      "descriptionAdditions": [
+        {
+          "text": "AAJ description of the couloir in relation to the 2007 route: a prominent curving couloir that skirts the Russian buttress (6,500-7,850 m) on its left; the Russian leader called it simpler than the buttress but more exposed to avalanches.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-west-face-interview/",
+          "quote": "Of course it may have been possible to go farther left, circumvent the extreme part via the snowy couloir, and then go up onto the wall—this is simpler, although more dangerous in terms of avalanches.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "notableAdditions": [
+        {
+          "text": "2007: three climbers who wanted to climb the left couloir in alpine style turned back in August.",
+          "date": "2007-08",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-west-face-interview/",
+          "quote": "For example, a Pole and two Slovenes, who wanted to climb the left couloir in alpine style, turned back having decided the situation was hopeless.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "West-side new-route attempts reported in the AAJ without naming the line (they may or may not be this couloir): 1989, two climbers, 42 days at Base Camp with snow on 30 of them.",
+          "date": "1989",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-9/",
+          "quote": "Swiss Jean Troillet and I made what hardly can be called an attempt on K2 from the west since the weather was so bad.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "West-side new-route attempt, line not named: 1992, two climbers reconnoitred toward the foot of the face to 6,400 m on 4 June and gave up because of avalanche danger and windslab. (The existing entry, from ExplorersWeb, gives a 6,400 m high point for a 1987 attempt by a different pair; the AAJ note read here concerns 1992.)",
+          "date": "1992-06-04",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-13/",
+          "quote": "On June 4, we reconnoitered toward the foot of the face to 6400 meters but gave up because of avalanche danger and windslab.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "West-side attempt, 1994: three climbers spent three and a half weeks on \"the Sickle\" on the west side before abandoning it as too dangerous and moving to the Cesen route.",
+          "date": "1994",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-from-the-west-and-ascent-from-the-south/",
+          "quote": "spent three and a half weeks of hard work on the Sickle on the west side of K2 before we abandoned the effort as being too dangerous.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "text": "2024: the AAJ describes the July 2024 climb as an alpine-style attempt on the west face. Numbers only: two climbers died.",
+          "date": "2024-07",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/in-memoriam-2024-contributors-and-aac-members/",
+          "quote": "died in July during an alpine-style attempt on the west face of K2.",
+          "addedFrom": "aaj-pass"
+        }
       ]
+    },
+    {
+      "id": "north-side-right-of-north-ridge-1994-attempt",
+      "name": "North side new line right of the Japanese North Ridge route (1994 attempt)",
+      "alsoKnownAs": [
+        "Northwest face new route attempt (Club Alpino Italiano report, 1994)"
+      ],
+      "side": "Northwest face above the K2 Glacier, Chinese side",
+      "isNormalRoute": false,
+      "matchesProjectRouteId": null,
+      "description": "An attempt to open a new route on the northwest face from the Chinese side. The party followed the Japanese North Ridge route to 6,200 m, then climbed to the right of it to a big crevasse (Camp II, 6,500 m) and continued alpine-style without fixed ropes or camps up a diagonal ramp, with bivouacs at 7,300, 7,600 and 7,900 m. On 31 July 1994 three climbers reached 8,400 m on 70-degree ice and hard rock but found no feasible connection to the summit cone, and retreated.",
+      "grade": "'70° ice and hard rock' on the final day (AAJ 1995); no overall grade given.",
+      "gradeSources": [
+        {
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-attempt/",
+          "quote": "overcame great difficulties on 70° ice and hard rock.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "firstAscent": null,
+      "firstWinterAscent": null,
+      "otherSeasonFirsts": [],
+      "repeats": null,
+      "status": "attempted-only",
+      "notable": [
+        "1994-07-31: Romano Benet, Nives Meroi and Filippo Sala reached 8,400 m (AAJ 1995, report signed by Arturo Bergamaschi, Club Alpino Italiano; the page does not name a leader or state the team's nationality). No summit."
+      ],
+      "notableAdditions": [
+        {
+          "text": "High point 8,400 m on 31 July 1994; no feasible way was seen from the north ridge onto the north-face snowfield or the northwest face.",
+          "date": "1994-07-31",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-attempt/",
+          "quote": "They reached 8400 meters, expecting to find a connection with the summit cone, but there seemed no feasible route from the north ridge onto the snowfield on the north face or onto the northwest face.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-attempt/",
+          "quote": "K2 Attempt. The object of our expedition was to open a new route on the northwest face of K2.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-attempt/",
+          "quote": "For the first part of the route to 6200 meters, we followed the “normal” route, first climbed by the Japanese. We then climbed to the right of that to a big crevasse, where we put Camp II.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-attempt/",
+          "quote": "On July 28, Romano Benet, Nives Meroi [...], Filippo Sala and Gian Battista Galbiati headed up a diagonal ramp to bivouac at 7300 meters",
+          "addedFrom": "aaj-pass",
+          "checkerEdit": "gender marker elided from quote"
+        }
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-attempt/",
+      "quote": "K2 Attempt. The object of our expedition was to open a new route on the northwest face of K2.",
+      "addedFrom": "aaj-pass",
+      "checkerEdit": "'expedition leader' and 'Italian' removed: the page gives only the report's signature"
     }
   ],
   "seasons": {
@@ -1346,6 +2592,63 @@
       "Record seasons: 2018 had 62 summits; 2022 had 200 summits with 145 on 22 July 2022 (Wikipedia; alanarnette.com gives 200 for 2022 'by my count').",
       "Latest summit date on record: 2 October 2007 (ExplorersWeb). Earliest date found in the fetched route lists: 23/24 June (1986 and 1994).",
       "Oxygen: 'For most of its climbing history, K2 was not usually climbed with supplemental oxygen' but in 2004 '28 of 47 summiteers used oxygen' (Wikipedia). ExplorersWeb: 'most of the routes on K2, except for the normal Abruzzi Spur route, were first climbed without bottled oxygen.'"
+    ],
+    "notesAdditions": [
+      {
+        "text": "Winter season definition used by the first winter ascent party: they waited until 21 December to start climbing to avoid dispute between the meteorological and astronomical definitions.",
+        "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+        "quote": "We didn’t want any controversy, so we chose to start our climb on the 21st of December.",
+        "addedFrom": "aaj-pass"
+      },
+      {
+        "text": "Winter attempts before 2020-21 as listed by the AAJ: 1987-88, 2002-03, 2011-12, 2017-18, 2018-19 (two expeditions) and 2019-20.",
+        "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+        "quote": "six more expeditions had attempted K2 in the “cold” season (versus strict calendar winter): 2002-’03, 2011-’12, 2017-’18, 2018-’19 (two expeditions), and 2019-’20.",
+        "addedFrom": "aaj-pass"
+      },
+      {
+        "text": "1987-88 winter attempt: led by Andrzej Zawada, reached Camp III at 7,300 m.",
+        "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-winter-attempt-1988/",
+        "quote": "A winter ascent led by Pole Andrzej Zawada with members from Poland, Britain and Canada failed at 7300 meters, Camp III.",
+        "addedFrom": "aaj-pass"
+      },
+      {
+        "text": "2009: no summits (55 climbers from six teams tried). Together with the 2010 note below this supplies a source for the 2009 and 2010 statements that Wikipedia flags as needing citation.",
+        "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview-4/",
+        "quote": "As many as 55 climbers from six teams tried to climb K2, but none succeeded",
+        "addedFrom": "aaj-pass"
+      },
+      {
+        "text": "2002 and 2003: no summits; the AAJ says K2 was not climbed between 22 July 2001 and late July 2004.",
+        "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-k2-various-ascents-and-records-in-the-anniversary-year/",
+        "quote": "K2 had not been climbed since José Garce’s ascent on July 22, 2001.",
+        "addedFrom": "aaj-pass"
+      },
+      {
+        "text": "2010: no summits.",
+        "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-peaks-above-6500m-overview/",
+        "quote": "No one climbed K2.",
+        "addedFrom": "aaj-pass"
+      },
+      {
+        "text": "1987: no summits, attributed to almost constant storm.",
+        "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-3/",
+        "quote": "No successful ascents were made, as opposed to 27 in 1986; the death toll was one, as opposed to 13 in 1986.",
+        "addedFrom": "aaj-pass"
+      },
+      {
+        "text": "Late-season precedent: the 1978 expedition was only given permission to climb after 15 July and summited on 6-7 September; the 2007 North Ridge ascent on 2 October is the latest in the year.",
+        "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-north-face-attempt-north-ridge-ascent/",
+        "quote": "Until now, the latest autumn ascent of K2 was a 1978 American team’s summits on September 6 and 7, via the northeast ridge.",
+        "addedFrom": "aaj-pass",
+        "alsoSupportedBy": [
+          {
+            "url": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+            "quote": "Whittaker would have to climb after July 15, when monsoon-generated storms often besiege the Karakoram.",
+            "addedFrom": "aaj-checker"
+          }
+        ]
+      }
     ]
   },
   "notable": [
@@ -1479,7 +2782,14 @@
         "Chris Bonington"
       ],
       "sourceUrl": "https://explorersweb.com/k2-west-ridge/",
-      "quote": "Welsted was referring to Chris Bonington’s 1978 British expedition, the first attempt on that line. Nick Estcourt perished in the avalanche."
+      "quote": "Welsted was referring to Chris Bonington’s 1978 British expedition, the first attempt on that line. Nick Estcourt perished in the avalanche.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/british-k2-expedition/",
+          "quote": "Tragically, however, caught in the middle of the avalanche, Estcourt was swept down inexorably",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "1978-09-06",
@@ -1511,7 +2821,14 @@
         "Willi Bauer"
       ],
       "sourceUrl": "https://en.wikipedia.org/wiki/1986_K2_disaster",
-      "quote": "The 1986 K2 disaster refers to a period from 6 August to 10 August 1986, when five mountaineers died on the eight-thousander K2, in the Karakoram during a severe storm. Eight other climbers were killed in the weeks preceding, bringing the total number of deaths that climbing season to 13."
+      "quote": "The 1986 K2 disaster refers to a period from 6 August to 10 August 1986, when five mountaineers died on the eight-thousander K2, in the Karakoram during a severe storm. Eight other climbers were killed in the weeks preceding, bringing the total number of deaths that climbing season to 13.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-3/",
+          "quote": "No successful ascents were made, as opposed to 27 in 1986; the death toll was one, as opposed to 13 in 1986.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "1986-06-23",
@@ -1524,7 +2841,14 @@
         "Maurice Barrard"
       ],
       "sourceUrl": "https://en.wikipedia.org/wiki/1986_K2_disaster",
-      "quote": "On 23 June, French climbers Liliane and Maurice Barrard reached the summit, just 30 minutes after their teammate Wanda Rutkiewicz became the first woman to summit K2. Both Liliane Barrard and Rutkiewicz were climbing without bottled oxygen."
+      "quote": "On 23 June, French climbers Liliane and Maurice Barrard reached the summit, just 30 minutes after their teammate Wanda Rutkiewicz became the first woman to summit K2. Both Liliane Barrard and Rutkiewicz were climbing without bottled oxygen.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-womens-ascents-and-tragedy/",
+          "quote": "Wanda Rutkiewicz became the first woman to reach the summit of K2",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "1986-07",
@@ -1561,7 +2885,14 @@
       "text": "Wikipedia links the collapse of a Bottleneck serac around 2001 to there being no summits in 2002 and 2003.",
       "people": [],
       "sourceUrl": "https://en.wikipedia.org/wiki/K2",
-      "quote": "It was partly due to the collapse of one of these seracs around 2001 that no climbers reached the summit in 2002 and 2003."
+      "quote": "It was partly due to the collapse of one of these seracs around 2001 that no climbers reached the summit in 2002 and 2003.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-k2-various-ascents-and-records-in-the-anniversary-year/",
+          "quote": "K2 had not been climbed since José Garce’s ascent on July 22, 2001.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "2004",
@@ -1583,7 +2914,14 @@
         "Jordi Corominas"
       ],
       "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
-      "quote": "Jordi Corominas of Spain made the first repetition of the Magic Line, climbing solo from Camp 1 to the top on Aug. 18, 2004."
+      "quote": "Jordi Corominas of Spain made the first repetition of the Magic Line, climbing solo from Camp 1 to the top on Aug. 18, 2004.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-k2-magic-line-second-ascent-death/",
+          "quote": "K2, Magic Line, second ascent, death.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "2006-08-13",
@@ -1610,7 +2948,14 @@
         "Viktor Kozlov"
       ],
       "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
-      "quote": "Eleven climbers reached the top."
+      "quote": "Eleven climbers reached the top.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-west-face/",
+          "quote": "a Russian team made the first ascent of the west face of K2 (8,611m).",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "2007-10-02",
@@ -1622,7 +2967,14 @@
         "Sergey Samoilov"
       ],
       "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
-      "quote": "The latest summit ever achieved on K2 was a remarkable climb by a remarkable climber."
+      "quote": "The latest summit ever achieved on K2 was a remarkable climb by a remarkable climber.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-north-face-attempt-north-ridge-ascent/",
+          "quote": "was the latest in the year that K2 has ever been climbed.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "2008-08-01",
@@ -1631,7 +2983,14 @@
       "text": "Eleven mountaineers from international expeditions died on 1-2 August 2008 and three others were seriously injured. An ice avalanche at the Bottleneck destroyed fixed ropes; two climbers had died on the way up before it. Wikipedia calls it the worst single episode in the history of K2 mountaineering.",
       "people": [],
       "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
-      "quote": "The 2008 K2 disaster occurred on 1 August 2008, when 11 mountaineers from international expeditions died on K2, the second-highest mountain on Earth. Three others were seriously injured."
+      "quote": "The 2008 K2 disaster occurred on 1 August 2008, when 11 mountaineers from international expeditions died on K2, the second-highest mountain on Earth. Three others were seriously injured.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-overview-3/",
+          "quote": "the season was marked by disaster, as 11 climbers died during or after an avalanche near the Bottleneck on August 1.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "2010-08-06",
@@ -1677,7 +3036,19 @@
         "Andrzej Bargiel"
       ],
       "sourceUrl": "https://explorersweb.com/top-expeditions-1970-2020-10-bargiel-skis-k2/",
-      "quote": "So how to contextualize? Not just a first ski descent, but alone, without oxygen, on possibly the hardest 8,000’er"
+      "quote": "So how to contextualize? Not just a first ski descent, but alone, without oxygen, on possibly the hardest 8,000’er",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+          "quote": "ON JULY 22, 2018, just before 11:30 a.m., Andrzej Bargiel from Poland reached the summit of K2 (8,611 meters).",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+          "quote": "having finished the first complete ski descent of the mountain.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "2018",
@@ -1717,7 +3088,14 @@
         "Sona Sherpa"
       ],
       "sourceUrl": "https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/",
-      "quote": "On the evening of January 16, 2021, as the sun set behind the Karakoram, 10 Nepali climbers stepped onto the summit of K2."
+      "quote": "On the evening of January 16, 2021, as the sun set behind the Karakoram, 10 Nepali climbers stepped onto the summit of K2.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+          "quote": "At 4:43 p.m., we stood on top of K2.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "2021-01-16",
@@ -1794,7 +3172,14 @@
         "Benjamin Vedrines"
       ],
       "sourceUrl": "https://explorersweb.com/benjamin-vedrines-summits-k2-in-record-11-hours/",
-      "quote": "French climber Benjamin Vedrines has set a new speed record on K2, more than halving the previous record. His mindblowing ascent without bottled oxygen took only 11 hours."
+      "quote": "French climber Benjamin Vedrines has set a new speed record on K2, more than halving the previous record. His mindblowing ascent without bottled oxygen took only 11 hours.",
+      "alsoSupportedBy": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/light-and-fast/",
+          "quote": "In 2024, he set a speed record on K2 (8,611m), ascending the peak in just under 11 hours, also without oxygen and paragliding back down.",
+          "addedFrom": "aaj-pass"
+        }
+      ]
     },
     {
       "date": "2024-07-28",
@@ -1845,6 +3230,160 @@
       "people": [],
       "sourceUrl": "https://en.wikipedia.org/wiki/K2",
       "quote": "In contrast to the crowds of climbers and trekkers at the Abruzzi basecamp, usually at most two teams are encamped below the North Ridge."
+    },
+    {
+      "date": "1975",
+      "kind": "other",
+      "title": "First attempt on the Northwest Ridge",
+      "text": "American expedition led by Jim Whittaker reached 22,000 ft on the first pinnacle of the ridge and judged the pinnacled crest impassable.",
+      "people": [
+        "Jim Whittaker"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/the-northwest-ridge-of-k2/",
+      "quote": "At 22,000 feet, perched on the narrow top of the first pinnacle, we could go no higher.",
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "date": "1982-09-06",
+      "kind": "other",
+      "title": "Polish-Mexican Northwest Ridge attempt reaches about 27,000 ft",
+      "text": "Expedition led by Janusz Kurczab opened the line later used in part by the 1990 Japanese ascent; two climbers reached about 27,000 ft without oxygen.",
+      "people": [
+        "Janusz Kurczab",
+        "Leszek Cichy",
+        "Wojciech Wróz"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-northwest-ridge-attempt/",
+      "quote": "The next day Cichy and Wróz set out for the summit without oxygen, but they were forced back by strong winds and frostbite. They had reached 27,000 feet.",
+      "addedFrom": "aaj-pass",
+      "checkerEdit": "'and 1991 French' removed: no page read says the 1991 pair followed the 1982 line"
+    },
+    {
+      "date": "1986-08-03",
+      "kind": "first",
+      "title": "First traverse of K2 (as claimed in the first-ascent statistics)",
+      "text": "The Magic Line first-ascent party went up the south-southwest ridge and down the Abruzzi Ridge; the AAJ statistics line calls this the first traverse of the mountain.",
+      "people": [
+        "Peter Bozik",
+        "Przemyslaw Piasecki",
+        "Wojciech Wroz"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+      "quote": "summit reached on August 3, 1986; first traverse of the mountain (Božik, Piasecki, Wróz).",
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "date": "1993-09-02",
+      "kind": "other",
+      "title": "Second ascent of the West Ridge",
+      "text": "International expedition jointly led by Jonathan Pratt and Daniel Mazur; summit at 11:30 p.m. on 2 September after a 31.5-hour summit day.",
+      "people": [
+        "Jonathan Pratt",
+        "Daniel Mazur"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-via-west-ridge/",
+      "quote": "We made the second ascent of the west ridge, which was first climbed in 1981 by Japanese Eiho Ohtani and Pakistani Nazir Sabir of the Waseda University expedition.",
+      "addedFrom": "aaj-pass",
+      "checkerEdit": "kind changed from 'first': a second ascent is not a first"
+    },
+    {
+      "date": "1994-07-31",
+      "kind": "other",
+      "title": "North-side new-route attempt reaches 8,400 m",
+      "text": "Expedition reported by Arturo Bergamaschi (Club Alpino Italiano) tried a new line right of the Japanese North Ridge route from China; three climbers reached 8,400 m.",
+      "people": [
+        "Arturo Bergamaschi",
+        "Romano Benet",
+        "Nives Meroi",
+        "Filippo Sala"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-attempt/",
+      "quote": "At dawn on July 31, Benet, Meroi and Sala set out in extreme cold and overcame great difficulties on 70° ice and hard rock.",
+      "addedFrom": "aaj-pass",
+      "checkerEdit": "'Italian expedition led by' replaced: the page gives only the report's signature"
+    },
+    {
+      "date": "1997-07-19",
+      "kind": "other",
+      "title": "West Face variation of the West Ridge route",
+      "text": "Tokai Branch of the Japanese Alpine Club: three climbers on 19 July and eight more on 28 July by a new 800 m finish from 7,800 m across the upper west face to the north ridge.",
+      "people": [
+        "Osamu Tanabe",
+        "Mikio Suzuki",
+        "Kunihito Nakagawa"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+      "quote": "The new route was estimated to be about 800 meters long from the 7800-meter point to the summit.",
+      "addedFrom": "aaj-pass",
+      "checkerEdit": "kind changed from 'first': the source calls it a new route but does not use the word first"
+    },
+    {
+      "date": "2002",
+      "kind": "other",
+      "title": "Snowboard descent from 6,300 m (attempt)",
+      "text": "A snowboard attempt on K2 ended at 6,300 m on the Cesen route, from where the climber rode down. No snowboard descent from the summit was found.",
+      "people": [
+        "Jordi Tosas"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-snowboarding-attempt/",
+      "quote": "Spanish extreme skier and snowboarder Jordi Tosas failed to climb K2 on account of bad weather. He reached 6,300m on the Cesen route (a.k.a. the south southeast spur or the Basque Route) before jumping on the board to come down.",
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "date": "2003-02-12",
+      "kind": "other",
+      "title": "Winter high point of 7,650 m on the North Ridge",
+      "text": "Netia K2 winter expedition led by Krzysztof Wielicki; the AAJ records that before 2021 nobody had climbed higher in winter.",
+      "people": [
+        "Krzysztof Wielicki",
+        "Piotr Morawski",
+        "Denis Urubko",
+        "Marcin Kaczkan"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+      "quote": "Prior to the 2021 success, no one had climbed above 7,650m, an altitude reached first by Piotr Morawski and Denis Urubko on the north ridge (Japanese Route) on February 12, 2003",
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "date": "2004",
+      "kind": "other",
+      "title": "Third person to climb K2 twice; season of 48 summits",
+      "text": "AAJ season report for the 50th anniversary year: 48 summits in the season, an overall total of 246 ascents by its count, and the third person to have climbed K2 twice. (The AAJ sentence dates Rakoncaj's Abruzzi ascent 1996; the existing entry and the AAJ's own 1987 report by Rakoncaj give 5 July 1986.)",
+      "people": [
+        "Juanito Oiarzabal"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-k2-various-ascents-and-records-in-the-anniversary-year/",
+      "quote": "became only the third person to climb K2 twice, the two others being Josef Raconcaj (1983 North Ridge; 1996 Abruzzi) and Shera Jangbu (2000 Basque Route/SSE Spur; 2001 Abruzzi).",
+      "addedFrom": "aaj-pass",
+      "checkerEdit": "kind changed from 'record': the source calls it the third such climb"
+    },
+    {
+      "date": "2009-2011",
+      "kind": "other",
+      "title": "Earlier ski attempts on K2",
+      "text": "Before the 2018 complete descent: a 2009 descent through the Bottleneck starting about 250 m below the summit, and a 2011 descent from about 8,050 m.",
+      "people": [
+        "Dave Watson",
+        "Luis Stitzinger"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+      "quote": "Other mountaineers who had attempted to ski K2 before Bargiel included Hans Kammerlander (Italy), Dave Watson (USA), who skied through the Bottleneck in 2009, starting about 250 meters below the summit, and Luis Stitzinger (Germany), who skied from around 8,050 meters in 2011. (He downclimbed about 200 meters near Camp 3 on the Cesen Spur.)",
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "date": "1985-06",
+      "kind": "other",
+      "title": "Alpine-style attempt on a new south face line (line not identified)",
+      "text": "A three-man party tried a new route on the south face alpine-style, reaching 6,400 m and then about 7,000 m before deep snow and avalanche danger turned them back. The AAJ note does not say which line, so it is not attached to any route entry.",
+      "people": [
+        "Erhard Loretan",
+        "Pierre Morand",
+        "Jean Troillet"
+      ],
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-2/",
+      "quote": "Pierre Morand, Jean Troillet and I worked on a new route on the south face alpine-style after acclimatization to 6400 meters on Broad Peak. [...] The next day we got to 7000 meters but encountered deep snow. Because of avalanche danger, we descended on June 7 in a snowstorm.",
+      "addedFrom": "aaj-pass",
+      "checkerEdit": "moved from the Polish South Face route entry: the source does not identify the line"
     }
   ],
   "disputes": [
@@ -1865,6 +3404,18 @@
           "claim": "8000ers.com marks Reichardt, but not Wickwire, with the marker it also gives Messner and Dacher (1979); it lists 12 July 1979 as a separate first entry on the Abruzzi Spur.",
           "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
           "quote": "1 12. 07. 1979 SE Ridge (Abruzzi Spur) 114 DACHER Michael x GER"
+        },
+        {
+          "claim": "AAJ 1979 (expedition account by Reichardt): his oxygen set leaked, he dropped his pack and continued without oxygen to the summit on 6 September 1978.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "“I’m going without the oxygen. It won’t work. It’s a gamble, but there’s no choice.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "claim": "The same account calls Roskelley and Ridgeway (7 September) the first rope team to climb K2 without supplementary oxygen.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "continued to the summit, reaching it in mid-afternoon. After taking a nap, they descended, reaching camp before dusk, the first rope team to climb K2 without supplementary oxygen or to return before dark.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1905,6 +3456,12 @@
           "claim": "ExplorersWeb does not doubt the statement but says a more detailed account is warranted.",
           "sourceUrl": "https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/",
           "quote": "While there is no reason to doubt his word, such a remarkable achievement, especially considering that Purja climbed at the same pace as 10 super-strong Sherpa climbers on O2, deserves a more detailed account."
+        },
+        {
+          "claim": "AAJ 2021 (account by co-summiter Mingma Gyalje Sherpa): he saw Purja without a mask and found him without oxygen in all his photographs from the Bottleneck to the summit.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+          "quote": "Later, I checked my pictures from the Bottleneck and above until the summit. In all the pictures, Nimsdai was without oxygen.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1920,6 +3477,18 @@
           "claim": "ExplorersWeb reports the climb to the Shoulder as fact.",
           "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
           "quote": "In 1986, Slovenian climber Tomo Cesen managed to reach the shoulder of K2 via this route. However, he did not top out."
+        },
+        {
+          "claim": "Cesen's own report in AAJ 1987: 5,300 m to the Shoulder in 17 hours starting on the afternoon of 3 August, then 100 m higher on the Abruzzi before descending it.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-broad-peak-gasherbrum-ii-and-southeast-face-of-k2/",
+          "quote": "Starting on the afternoon of August 3, I reached the shoulder of K2 the next day in 17 hours.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "claim": "A later AAJ note by another party dates the pioneering of the spur to 1987 rather than 1986.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-south-southeast-spur-attempt/",
+          "quote": "We attacked K2 by the rocky south-southeast spur (the route pioneered by Yugoslav Tomo Cesen in 1987).",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1935,6 +3504,12 @@
           "claim": "24 June 1994",
           "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
           "quote": "9 24. 06. 1994 SSE Ridge - Abruzzi Spur 53 17 TOMÁS Juan x E"
+        },
+        {
+          "claim": "AAJ 1995: bivouac on the Shoulder on 23 June, summit at 3 p.m. on 24 June 1994 (supports the 8000ers.com date).",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-ascents-attempts-and-tragedy/",
+          "quote": "On June 23, they climbed to the Shoulder at 8000 meters to bivouac there. They reached the summit at three P.M. on June 24 after 13 hours of climbing",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1950,6 +3525,12 @@
           "claim": "All major routes are on the Pakistani side (statement flagged 'citation needed' on Wikipedia).",
           "sourceUrl": "https://en.wikipedia.org/wiki/K2",
           "quote": "All major climbing routes are located on the Pakistani side."
+        },
+        {
+          "claim": "AAJ 1979 (expedition account): Base Camp on the historic site below the Abruzzi, Advanced Base on the upper Godwin Austen Glacier and Camp I at the foot of the northeast ridge, i.e. an approach from the Pakistani side; the ridge crest itself overlooks both China and Pakistan.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
+          "quote": "moved most of the expedition gear to Advanced Base Camp at 17,500 feet, roughly one-half mile beyond the Abruzzi Ridge on the Upper Godwin Austen Glacier.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1965,6 +3546,12 @@
           "claim": "7 July 1986",
           "sourceUrl": "https://en.wikipedia.org/wiki/Beno%C3%AEt_Chamoux",
           "quote": "at 23:00 on 7 July in just 23 hours of climbing."
+        },
+        {
+          "claim": "AAJ 1987 (report by a member of the same expedition): left Base Camp at 10 a.m. on 4 July and reached the top at 4:30 p.m. on 5 July 1986 (supports 5 July).",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-broad-peak-and-k2/",
+          "quote": "Chamoux left Base Camp at ten A.M. and Advance Base at six P.M. on July 4 and again using our tracks, got to the top at 4:30 P.M. on July 5.",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -1995,6 +3582,12 @@
           "claim": "A 2024 ExplorersWeb photo caption calls it a Japanese route.",
           "sourceUrl": "https://explorersweb.com/hiraide-and-nakayima-west-face-of-k2/",
           "quote": "In blue, the Japanese route on the NW Ridge, opened in 1991."
+        },
+        {
+          "claim": "AAJ 1992 (first-ascent account): French, Beghin and Profit, 15 August 1991.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/solitude-on-k2/",
+          "quote": "Ascent: K2, 8611 meters, 28,250 feet, via the Northwest Ridge and North Face, Summit reached August 15, 1991 (Pierre Beghin, Christophe Profit).",
+          "addedFrom": "aaj-pass"
         }
       ]
     },
@@ -2012,24 +3605,424 @@
           "quote": "the group tried to ascend the northeast ridge but only made it to 6,000m."
         }
       ]
+    },
+    {
+      "what": "Source conflict (date): second ascent of K2, 1977",
+      "versions": [
+        {
+          "claim": "9 August 1977 (existing entry).",
+          "sourceUrl": "https://en.wikipedia.org/wiki/K2",
+          "quote": "On 9 August 1977, 23 years after the Italian expedition, Ichiro Yoshizawa led the second successful ascent, with Ashraf Aman as the first native Pakistani climber."
+        },
+        {
+          "claim": "AAJ 1978 (report by the general leader): the first summit party of three reached the top at 6:50 p.m. on 8 August 1977; the party with Ashraf Aman summited on 9 August.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-second-ascent/",
+          "quote": "On August 8 Shoji Nakamura and Takeyoshi Takatsuka left Camp VI at five A.M., followed 30 minutes later by Tsuneo Shigehiro.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "claim": "Same report, summit time and second party.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-second-ascent/",
+          "quote": "They continued on and reached the summit at 6:50 P.M.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "claim": "Same report: Ichiro Yoshizawa was General Leader and Isao Shinkai Leader (the existing entry names only Yoshizawa as leader).",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-second-ascent/",
+          "quote": "consisted of 52 members, including me [...] as General Leader and Isao Shinkai as Leader.",
+          "addedFrom": "aaj-pass",
+          "checkerEdit": "age elided from quote"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "what": "Source conflict (date and detail): second ascent of the Magic Line, 2004",
+      "versions": [
+        {
+          "claim": "18 August 2004, solo from Camp 1 to the top (existing entry).",
+          "sourceUrl": "https://explorersweb.com/late-season-k2-summits-a-history-of-great-climbs-and-tragedies/",
+          "quote": "Jordi Corominas of Spain made the first repetition of the Magic Line, climbing solo from Camp 1 to the top on Aug. 18, 2004."
+        },
+        {
+          "claim": "AAJ 2005 (adapted from ExplorersWeb): the summit bid by three climbers started from the last camp at 8,100 m on 16 August; two turned back at 8,300 m and the third reached the summit alone at 24:00, i.e. the night of 16-17 August.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-baltoro-muztagh-k2-magic-line-second-ascent-death/",
+          "quote": "On August 16th Oscar Cadiach and Manel de la Matta joined the summit bid along with Jordi Corominas from their last Camp at 8,100m. The first two decided to turn around at 10:00, from 8,300m, due to cold and exhaustion. After a short rest in the tent at 8,100m, Oscar and Manel descended together back to Camp 3 (7,500m), on the Pulpit glacier. They reached Camp 3 at 16:00 and spent the night there. Jordi Corominas reached the summit in a solo bid at 24:00.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "what": "Source conflict (name): the 'Messner Traverse' between the Cesen spur and the Polish South Face line",
+      "versions": [
+        {
+          "claim": "ExplorersWeb calls the connecting traverse 'Messner's variant' / the Messner Traverse (existing entries).",
+          "sourceUrl": "https://explorersweb.com/bargiel-skis-k2/",
+          "quote": "Bargiel began his descent via the Abruzzi route (purple line) and then followed the Cesen/Basque route (green line) to Camp 3. From there he traversed to the left via Messner’s variant (pink line) and finished down the Polish route (light blue line)",
+          "note": "Quote reused from an existing entry of this file (not re-fetched in this pass)."
+        },
+        {
+          "claim": "ExplorersWeb (2024) uses the name Messner Traverse for the same section.",
+          "sourceUrl": "https://explorersweb.com/all-four-of-us-paraglided-from-the-summit-of-k2/",
+          "quote": "It was at 6,600m, just before the Messner Traverse. This is the most dangerous section of the route because a big serac hangs above it.",
+          "note": "Quote reused from an existing entry of this file (not re-fetched in this pass)."
+        },
+        {
+          "claim": "AAJ 2019: the name is a misreport; Messner never went near the traverse and only reached about 6,200 m in this area in 1979.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+          "quote": "Afterward, this line was widely misreported as the “Messner Traverse,” even though Reinhold Messner never went near it nor had any intention of doing so. (He briefly explored this area of the mountain in 1979, hoping to climb what eventually became the Magic Line, but only went to around 6,200 meters before switching to the Abruzzi Ridge.)",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "claim": "AAJ 1994 (Canadian party that used it in 1993) attributes the traverse to Afanassieff and Seigneur.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-14/",
+          "quote": "decided to climb to Cesen’s south spur via the traverse done by Afanassief and Seigneur.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "what": "Source conflict (line and spelling): the 1990 Japanese Northwest Face route",
+      "versions": [
+        {
+          "claim": "ExplorersWeb heads the route 'Northwest Face-Northwest Ridge' and spells the names Tomoji Ueki and Hideji Nazuka (existing entry).",
+          "sourceUrl": "https://explorersweb.com/second-seven-summits-k2/",
+          "quote": "Tomoji Ueki led this Japanese expedition. On August 9, 1990, Hideji Nazuka and Hirotaka Imamura summited."
+        },
+        {
+          "claim": "8000ers.com labels it 'NW Face - North Ridge/Face' (as recorded in the existing description; list line not re-fetched in this pass).",
+          "sourceUrl": "https://www.8000ers.com/cms/download.html?func=startdown&id=209",
+          "quote": "7 09. 08. 1990 NW Face - North Ridge/Face 2 IMAMURA Hirotaka JAP",
+          "note": "Quote reused from an existing entry of this file (not re-fetched in this pass)."
+        },
+        {
+          "claim": "AAJ 1991: the route follows the 1982 Polish Northwest Ridge line diagonally left, then crosses onto the north face and finishes by the 1982 Japanese route; names are spelled Tomaji Ueki and Hideki Nazuka.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-western-china-k2/",
+          "quote": "K2. A 12-man Japanese expedition led by Tomaji Ueki climbed the northwest face of K2. They established Base Camp at 5000 meters on June 7. They climbed the face below the Savoia Saddle and continued up the route pioneered from Pakistan in 1982 by the Poles, who did not reach the summit. This led diagonally up to the left. Camp IV was placed at 7650 meters. They then crossed into the north face and followed the 1982 Japanese route up the snowfield to the summit. On August 9, Hirotaka Imamura and Hideki Nazuka left Camp V at 7950 meters and climbed to the summit.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "claim": "AAJ 1991 (North Ridge party on the mountain at the same time) describes it as a new route on the north face right of the north ridge route.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-north-ridge/",
+          "quote": "we met a Japanese expedition attempting a new route on the north face to the right of our route on the north ridge.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "what": "Source conflict (height): high point of the 1979 French attempt on the south-southwest ridge",
+      "versions": [
+        {
+          "claim": "About 8,350 m (existing route note; ExplorersWeb page re-fetched in this pass for the quote).",
+          "sourceUrl": "https://explorersweb.com/history-k2-magic-line/",
+          "quote": "two of them had to turn back at around 8,350m because of the early arrival of winter cold.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "claim": "AAJ 1987 (Magic Line first-ascent report): 8,400 m.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+          "quote": "In 1979 it was attacked by a strong French expedition that reached 8400 meters.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "claim": "AAJ 1980 note on the attempt itself gives Camp V at 26,250 ft and one climber continuing about 350 ft above where his partner stopped on 9 September, without stating a metric high point.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-k2-south-southwest-ridge-attempt/",
+          "quote": "Monaci soon felt it hopeless and stopped but Leroy kept on for another 350 feet.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "what": "Source conflict (date): 1986 avalanche below the Negrotto Col that killed two members of the American expedition",
+      "versions": [
+        {
+          "claim": "20 June 1986 (Magic Line first-ascent report).",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+          "quote": "were tragically killed in an avalanche at the foot of the slope below the Negrotto Col on June 20.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "claim": "21 June 1986 at 5:30 a.m. (report by a member of the American expedition; agrees with the existing ExplorersWeb/Wikipedia-sourced entry).",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-south-southwest-ridge-attempt-and-tragedy/",
+          "quote": "On June 21 at 5:30 A.M. a boulder fell from the south-southwest ridge just above Camp II and started an avalanche on the Negrotto Face.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "what": "Source conflict (year/party): west-side attempt that reached 6,400 m",
+      "versions": [
+        {
+          "claim": "1987, Kurtyka and Troillet, 6,400 m in the couloir (existing entry).",
+          "sourceUrl": "https://explorersweb.com/still-no-rescuers-for-hiraide-and-nakajima-on-the-west-face-of-k2/",
+          "quote": "Kurtyka and Troillet reached 6,400m before turning back because of heavy snowfall and avalanche danger in the couloir."
+        },
+        {
+          "claim": "AAJ 1993: a 6,400 m reconnaissance toward the foot of the west side by Kurtyka and Loretan on 4 June 1992. These may be two different attempts; no AAJ note for a 1987 west-face attempt by Kurtyka and Troillet was found.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-13/",
+          "quote": "Wojciech Kurtyka and I had hoped to climb a new route on the west side of K2.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "claim": "AAJ 1990: Kurtyka and Troillet on the west side in 1989, stopped by weather.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-9/",
+          "quote": "Swiss Jean Troillet and I made what hardly can be called an attempt on K2 from the west since the weather was so bad.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "what": "Source conflict (height): Camp 6 on the 2007 West Face route",
+      "versions": [
+        {
+          "claim": "AAJ 2008 report: Camp 6 at the top of the rock buttress, whose top is given as 7,850 m.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-west-face/",
+          "quote": "the expedition battled through inclement weather to reach the top of the bastion on July 30. Here, they placed Camp 6.",
+          "addedFrom": "aaj-checker"
+        },
+        {
+          "claim": "Expedition leader's interview, AAJ 2008: sixth camp at 8,150 m; 7,850 m was the end of the fixed ropes.",
+          "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-west-face-interview/",
+          "quote": "The guys put up the sixth camp at 8,150 meters, spent the night in it, and went on toward the summit.",
+          "addedFrom": "aaj-checker"
+        }
+      ],
+      "addedFrom": "aaj-checker"
     }
   ],
   "notFound": [
-    "American Alpine Journal (publications.americanalpineclub.org): article pages redirect to americanalpineclub.org, which this session's network refuses, so no AAJ page was read by the author or the checker. Two unread leads found by web search (titles only, NOT used as evidence): 'Asia, Pakistan, Central Karakoram, K2, West Face, Variation' (articles/12199832500, AAJ 1998, the 1997 Japanese route) and 'Asia, Pakistan, K2, Attempt from the West and Ascent from the South' (articles/12199528100, AAJ 1995, the 1994 south-southeast spur ascent whose day is disputed).",
-    "Grades: no fetched source gives a technical or overall grade for any K2 route; all grade fields are null.",
+    "[Answered in the AAJ pass; see notFoundResolved] American Alpine Journal (publications.americanalpineclub.org): article pages redirect to americanalpineclub.org, which this session's network refuses, so no AAJ page was read by the author or the checker. Two unread leads found by web search (titles only, NOT used as evidence): 'Asia, Pakistan, Central Karakoram, K2, West Face, Variation' (articles/12199832500, AAJ 1998, the 1997 Japanese route) and 'Asia, Pakistan, K2, Attempt from the West and Ascent from the South' (articles/12199528100, AAJ 1995, the 1994 south-southeast spur ascent whose day is disputed).",
+    "[Partly answered in the AAJ pass; see notFoundResolved] Grades: no fetched source gives a technical or overall grade for any K2 route; all grade fields are null.",
     "First solo ascent of K2: no fetched source names a 'first solo'. ExplorersWeb says Benoit Chamoux 'climbed solo' in 1986 (on a prepared route in teammates' tracks) and that Jordi Corominas summited the Magic Line solo from 8,300 m in 2004; neither is called the first solo.",
-    "First snowboard descent: not found.",
+    "[Partly answered in the AAJ pass; see notFoundResolved] First snowboard descent: not found.",
     "Column headings of the 8000ers.com 'Routes - K2' PDF (meaning of the figures such as 181/114, 4/2, 28/26, 53/17, the 'x' marker and the totals 302/180) are not present in the extracted text; the file is dated 27 Aug 2010 so any counts stop there.",
-    "Line description and style of the 1997 Japanese 'West Ridge/Face variation' (only the 8000ers.com list entry was found).",
-    "Detailed line of the 1990 Japanese Northwest Face route, and whether it finishes by the North Ridge or the Northwest Ridge (8000ers.com and ExplorersWeb label it differently).",
-    "Which climbs make up the 'three times' the West Ridge is said to have been climbed in its entirety (ExplorersWeb gives the count only).",
+    "[Answered in the AAJ pass; see notFoundResolved] Line description and style of the 1997 Japanese 'West Ridge/Face variation' (only the 8000ers.com list entry was found).",
+    "[Answered in the AAJ pass; see notFoundResolved] Detailed line of the 1990 Japanese Northwest Face route, and whether it finishes by the North Ridge or the Northwest Ridge (8000ers.com and ExplorersWeb label it differently).",
+    "[Partly answered in the AAJ pass; see notFoundResolved] Which climbs make up the 'three times' the West Ridge is said to have been climbed in its entirety (ExplorersWeb gives the count only).",
     "Any second winter ascent, or any winter ascent of a route other than the Abruzzi Spur: none found.",
     "Up-to-date cumulative summit and death totals: ExplorersWeb (May 2022) gives 425 summiters and 92 deaths; Wikipedia's Eight-thousander table shows 800 ascents and 96 deaths under a heading that says 'From 1950 to March 2012', which is internally inconsistent; no current 8000ers.com total was read.",
     "himalayandatabase.com was not used: it covers Nepal peaks and K2 is not in it.",
     "The 2014/15 winter attempt from the Chinese side planned by Denis Urubko's team: only a pre-expedition interview was read; outcome not sourced.",
-    "First-ascent details of the 'Messner Traverse'/'Messner's variant' itself (who first climbed it and when): not found.",
-    "A second, independent source for the 1997 'West Ridge/Face variation' first ascent: only the 8000ers.com route list line supports the date and the three names.",
-    "Climbed variants not shown on either the 8000ers.com route list (to August 2010) or the Wikipedia route list were not searched for; none is recorded here.",
-    "First ascent of the Abruzzi Spur without bottled oxygen stated in words: 8000ers.com lists 12.07.1979 (Dacher, Messner) as a second dated line under route 1, and 02.09.1993 (Mazur, Pratt) as a second line under route 3, but the PDF has no column headings, so these are not recorded as 'first without oxygen on the route'."
-  ]
+    "[Partly answered in the AAJ pass; see notFoundResolved] First-ascent details of the 'Messner Traverse'/'Messner's variant' itself (who first climbed it and when): not found.",
+    "[Answered in the AAJ pass; see notFoundResolved] A second, independent source for the 1997 'West Ridge/Face variation' first ascent: only the 8000ers.com route list line supports the date and the three names.",
+    "[Partly answered in the AAJ pass; see notFoundResolved] Climbed variants not shown on either the 8000ers.com route list (to August 2010) or the Wikipedia route list were not searched for; none is recorded here.",
+    "[Partly answered in the AAJ pass; see notFoundResolved] First ascent of the Abruzzi Spur without bottled oxygen stated in words: 8000ers.com lists 12.07.1979 (Dacher, Messner) as a second dated line under route 1, and 02.09.1993 (Mazur, Pratt) as a second line under route 3, but the PDF has no column headings, so these are not recorded as 'first without oxygen on the route'.",
+    "AAJ pass: no AAJ report was found for K2 after 2021 other than passing mentions; the journal has no note on the 2011 North Pillar ascent, the 2021 West Ridge or Southeast Face attempts, or the 2024 link-up, so those entries still rest on the earlier sources.",
+    "AAJ pass: leader of the 1991 Northwest Ridge ascent remains null (two-man team; no leader named).",
+    "AAJ pass: no grade found for the 1990 Northwest Face route or the 1997 West Face variation; no overall (alpine) grade found for any K2 route.",
+    "AAJ pass: the 1976 Polish Northeast Ridge attempt has no AAJ note of its own among the pages found; it is described only in passing in the 1978 American report.",
+    "AAJ pass: year and party of the first crossing of the traverse between the Polish South Face line and the Cesen spur are not stated (only the attribution to Afanassieff and Seigneur).",
+    "AAJ pass: the Polish South Face first-ascent account in the AAJ dates the final push from \"June 3\" and \"July 7\" in consecutive paragraphs (an apparent misprint for July 3); only the summit date, 8 July 1986, is used here."
+  ],
+  "notFoundResolved": [
+    {
+      "item": "American Alpine Journal (publications.americanalpineclub.org): article pages redirect to americanalpineclub.org, which this session's network refuses, so no AAJ page was read by the author or the checker. Two unread leads found by web search (titles only, NOT used as evidence): 'Asia, Pakistan, Central Karakoram, K2, West Face, Variation' (articles/12199832500, AAJ 1998, the 1997 Japanese route) and 'Asia, Pakistan, K2, Attempt from the West and Ascent from the South' (articles/12199528100, AAJ 1995, the 1994 south-southeast spur ascent whose day is disputed).",
+      "status": "Answered",
+      "answer": "The AAJ is now reachable at americanalpineclub.org/publications/aaj/<slug>/. Both leads were read: the 1998 note describes the 1997 West Face variation; the 1995 note is the Buhler/Kurtyka/Wielicki report (attempt from the west, then the Cesen route to about 20 m below the summit on 9 July 1994), not the Basque first ascent, which is in a separate 1995 note dating the summit 24 June 1994.",
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+      "quote": "K2, West Face, Variation.",
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "K2, West Face, Variation.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-from-the-west-and-ascent-from-the-south/",
+          "quote": "K2, Attempt from the West and Ascent from the South.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "item": "Grades: no fetched source gives a technical or overall grade for any K2 route; all grade fields are null.",
+      "status": "Partly answered",
+      "answer": "The AAJ gives pitch grades or angles, never an overall grade: Magic Line UIAA IV-V (V+ reported in 1979), Polish South Face headwall V+, Cesen 1986 line UIAA VI-/V+ and 75 degrees, lower SSE spur UIAA IV-V with 60-70 degree ice, plus slope angles for the Abruzzi, Northeast Ridge, North Ridge, Northwest Ridge couloir and upper West Face. The 1997 variation and the 1990 Northwest Face still have no grade.",
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+      "quote": "rocky terrain of UIAA IV to V difficulty",
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2s-magic-line/",
+          "quote": "rocky terrain of UIAA IV to V difficulty",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-broad-peak-gasherbrum-ii-and-southeast-face-of-k2/",
+          "quote": "(UIAA VI-, and V+, 75°)",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "item": "First snowboard descent: not found.",
+      "status": "Partly answered",
+      "answer": "No snowboard descent from the summit found. The AAJ records a 2002 snowboard attempt that ended with a descent from 6,300 m on the Cesen route.",
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-snowboarding-attempt/",
+      "quote": "K2, snowboarding attempt.",
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-snowboarding-attempt/",
+          "quote": "K2, snowboarding attempt.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "item": "Line description and style of the 1997 Japanese 'West Ridge/Face variation' (only the 8000ers.com list entry was found).",
+      "status": "Answered",
+      "answer": "West Ridge (1981 route) to 7,800 m, left onto the west face at about 8,000 m, across to a col on the northwest ridge, then the uppermost north ridge to the summit; expedition style with fixed camps (Camp V at 8,000 m) and ten high-altitude porters from Nepal; summits on 19 and 28 July 1997.",
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+      "quote": "Climbing left from one unstable wall to the next on the west face, we reached a col on the northwest ridge at about 8000 meters.",
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "Climbing left from one unstable wall to the next on the west face, we reached a col on the northwest ridge at about 8000 meters.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "item": "Detailed line of the 1990 Japanese Northwest Face route, and whether it finishes by the North Ridge or the Northwest Ridge (8000ers.com and ExplorersWeb label it differently).",
+      "status": "Answered",
+      "answer": "AAJ 1991: face below the Savoia Saddle, then the 1982 Polish Northwest Ridge line diagonally left to Camp IV at 7,650 m, then across onto the north face and up the 1982 Japanese North Ridge route snowfield to the summit, i.e. it finishes by the North Ridge route, not the Northwest Ridge. The label conflict is recorded in disputes.",
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-western-china-k2/",
+      "quote": "They then crossed into the north face and followed the 1982 Japanese route up the snowfield to the summit.",
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-western-china-k2/",
+          "quote": "They then crossed into the north face and followed the 1982 Japanese route up the snowfield to the summit.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "item": "Which climbs make up the 'three times' the West Ridge is said to have been climbed in its entirety (ExplorersWeb gives the count only).",
+      "status": "Partly answered",
+      "answer": "The AAJ identifies the first ascent (1981) and calls the 1993 Mazur/Pratt climb the second ascent of the west ridge. The 1997 Japanese climb used the West Ridge route only to 7,800 m. No AAJ page read names a third complete ascent.",
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-via-west-ridge/",
+      "quote": "We made the second ascent of the west ridge",
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-via-west-ridge/",
+          "quote": "We made the second ascent of the west ridge",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "item": "First-ascent details of the 'Messner Traverse'/'Messner's variant' itself (who first climbed it and when): not found.",
+      "status": "Partly answered",
+      "answer": "AAJ 2019 says the name is a misreport and that the traverse has been ascended at least twice on attempts; a 1993 Canadian party calls it 'the traverse done by Afanassief and Seigneur'. The year of that first crossing is not stated on the pages read (a 1981 south-face attempt by a party including both is reported without mentioning the traverse).",
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+      "quote": "The traverse has been ascended at least twice during attempted climbs of K2, but perhaps never to the summit.",
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/k2-on-skis/",
+          "quote": "The traverse has been ascended at least twice during attempted climbs of K2, but perhaps never to the summit.",
+          "addedFrom": "aaj-pass"
+        },
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-k2-attempt-14/",
+          "quote": "via the traverse done by Afanassief and Seigneur",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "item": "A second, independent source for the 1997 'West Ridge/Face variation' first ascent: only the 8000ers.com route list line supports the date and the three names.",
+      "status": "Answered",
+      "answer": "AAJ 1998 report written by the expedition leader confirms 19 July 1997 and the three names.",
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+      "quote": "On July 18, the first advance party, Tanabe, Suzuki, and Nakagawa, set up Camp V, and on July 19, started for the summit.",
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-central-karakoram-k2-west-face-variation/",
+          "quote": "On July 18, the first advance party, Tanabe, Suzuki, and Nakagawa, set up Camp V, and on July 19, started for the summit.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "item": "Climbed variants not shown on either the 8000ers.com route list (to August 2010) or the Wikipedia route list were not searched for; none is recorded here.",
+      "status": "Partly answered",
+      "answer": "AAJ K2 notes from 1955 to 2021 were searched. No further completed route was found; attempted lines added are the 1994 north-side line right of the North Ridge (8,400 m), the 1981/1983 south-face-direct attempts on what became the Cesen spur, east face attempts in 1987, 1989 and 1996, and west-side attempts in 1989, 1992, 1994 and 2007.",
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-attempt/",
+      "quote": "The object of our expedition was to open a new route on the northwest face of K2.",
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-chinese-karakoram-k2-attempt/",
+          "quote": "The object of our expedition was to open a new route on the northwest face of K2.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    },
+    {
+      "item": "First ascent of the Abruzzi Spur without bottled oxygen stated in words: 8000ers.com lists 12.07.1979 (Dacher, Messner) as a second dated line under route 1, and 02.09.1993 (Mazur, Pratt) as a second line under route 3, but the PDF has no column headings, so these are not recorded as 'first without oxygen on the route'.",
+      "status": "Partly answered",
+      "answer": "AAJ 1980 states Messner and Dacher used no oxygen on 12 July 1979, and AAJ 1994 gives the 1993 West Ridge ascent, but neither page uses the word 'first' for an oxygen-free ascent of the route. For 1978 the AAJ says Roskelley and Ridgeway were the first rope team to climb K2 without supplementary oxygen (they finished by the upper Abruzzi).",
+      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-k2/",
+      "quote": "On July 12 they reached the summit at 4:40, having used no oxygen.",
+      "sources": [
+        {
+          "url": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-k2/",
+          "quote": "On July 12 they reached the summit at 4:40, having used no oxygen.",
+          "addedFrom": "aaj-pass"
+        }
+      ],
+      "addedFrom": "aaj-pass"
+    }
+  ],
+  "aajPass": {
+    "addedFrom": "aaj-pass",
+    "date": "2026-12-30",
+    "searchMethod": "americanalpineclub.org WordPress search for \"K2\" restricted to AAJ articles (559 hits, 130 with K2 in the title) plus targeted term searches; article pages fetched from https://americanalpineclub.org/publications/aaj/<slug>/ and cached.",
+    "pagesFetched": 114,
+    "conventions": "Additions carry \"addedFrom\": \"aaj-pass\". New per-route fields: descriptionAdditions[], notableAdditions[], gradeSources[], and on first-ascent objects alsoSupportedBy[], leaderSource, teamSource. Existing entries were not rewritten; conflicting AAJ statements are in disputes.",
+    "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-in-winter/",
+    "quote": "Summary: First winter ascent of K2 (8,611 meters) by",
+    "counts": {
+      "alsoSupportedBy": 42,
+      "descriptionAdditions": 46,
+      "grades": 9,
+      "leadersFilled": 5,
+      "routeNotableAdditions": 61,
+      "routeSources": 15,
+      "nationalitiesFilled": 2,
+      "newRoutes": 1,
+      "notable": 11,
+      "disputeVersionsAdded": 23,
+      "newDisputes": 8,
+      "seasonNotes": 8,
+      "notFound_Answered": 4,
+      "notFound_Partly_answered": 6,
+      "notFoundNewItems": 6
+    },
+    "checker": {
+      "addedFrom": "aaj-checker",
+      "date": "2026-12-30",
+      "method": "Scripted diff against the before-copy (131 added, 29 changed, 0 removed values); every added quote matched verbatim against the cached page; 38 AAJ pages and one ExplorersWeb page re-fetched and 223 quotes re-matched against the fresh copies; each claim read against the surrounding page text.",
+      "corrections": 19,
+      "note": "Edited items carry a checkerEdit field.",
+      "secondReadLog": [
+        "quote replaced: the earlier one carried a remark on conduct and did not cover the date",
+        "Camp 6 height on the 2007 West Face route: two AAJ figures sat side by side; now a dispute",
+        "kind changed from 'record': the source calls it the third such climb"
+      ]
+    }
+  }
 }

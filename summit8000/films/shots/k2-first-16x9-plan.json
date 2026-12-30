@@ -1,0 +1,47 @@
+{
+ "peak": "k2",
+ "title": {
+  "text": "K2",
+  "start": 1.0,
+  "end": 7.8,
+  "reveal": 2.5,
+  "width": 0.27,
+  "foot": 0.372,
+  "light": "day"
+ },
+ "route": {
+  "id": "k2-abruzzi",
+  "start": 15,
+  "end": 27.8,
+  "draw_seconds": 6,
+  "camps": [
+   "c1"
+  ]
+ },
+ "captions": [
+  {
+   "kind": "height",
+   "text": "8,611 METRES",
+   "start": 2.6,
+   "end": 7.2,
+   "y": 0.915,
+   "ink": [
+    20,
+    36,
+    70
+   ]
+  },
+  {
+   "kind": "note",
+   "start": 19.5,
+   "end": 25,
+   "text": "The open map ends at Camp 1, so the line does too.\nLine: OpenStreetMap contributors. Position estimated. Not for navigation."
+  },
+  {
+   "kind": "credit",
+   "start": 25.3,
+   "end": 28,
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. 3D visualisation."
+  }
+ ]
+}

@@ -736,3 +736,137 @@ Checked and left unchanged: first ascent 3 June 1950 (HDB, 8000ers.com, Wikipedi
 
 Still open after the check: the American Alpine Journal remains unread (host not reachable); the 23 May 2019 death date and the 1995 ski descent rest on the Himalayan Database alone; the Dutch Rib is marked as a normal-route line together with the French and German lines, which is a judgement the owner may want to review; one ExplorersWeb URL, cited by two notable entries, contains the name of a living mountaineer in its slug (the 2026 renaming-proposal article; not an accident).
 
+
+## American Alpine Journal pass
+
+Date: 2026-12-30. The journal is now reachable. Read: the 65 article pages that the Himalayan Database cites for Annapurna (each `publications.americanalpineclub.org/articles/<id>` address redirects to `americanalpineclub.org/publications/aaj/<slug>/`), plus 63 further pages found through the site search for "Annapurna" (533 hits, listed by title and filtered to Annapurna I). 128 pages fetched, 95 cited. Every quote added in this pass was checked by script to occur verbatim in the cached page. Every addition in the JSON carries `"addedFrom": "aaj-pass"`. No existing sourced entry was removed or overwritten; the file before the pass is kept at `/tmp/claude-0/s/254526353871/scratchpad/history-aaj/annapurna-i/before.json`.
+
+### Counts
+
+| What | Count |
+|---|---|
+| Route notes added (`routes[].aajNotes`: line, character, difficulties, later reports) | 141 |
+| Second-source confirmations added (`alsoSupportedBy`) on first ascents, season firsts, best attempts, summary firsts and existing notable entries | 120 |
+| Routes with a first ascent or best attempt now confirmed by AAJ | 23 of 24 existing routes (all except the 2017 Chilean variation) |
+| Null grades filled | 4 |
+| Second grade recorded beside an existing one (`gradeAlsoGiven`) | 3 |
+| Routes added | 1 |
+| Notable entries added | 6 |
+| Disputes added | 11 |
+| Versions added to existing disputes | 18 (in 6 disputes) |
+| notFound items answered or reviewed (`notFoundAajPass`) | 12 |
+
+### Added
+
+Grades (as given by the source; AAJ gives a formal grade for few of these routes):
+
+- `north-face-dutch-rib`: no formal grade given; 60 degree ice at the start of the rib face and "difficult ice climbing" on the spur (AAJ 1979, 1981)
+- `south-face-british-route`: no formal grade given; average slope 55 degrees (AAJ 1989), a 70 degree snow/ice pitch on the ice ridge (AAJ 1971), ice gullies of 55 to 60 degrees between Camps I and II (AAJ 1992)
+- `south-face-spanish-route-to-central-summit`: UIAA V+, A2 (50m crux at 7150 to 7200m); V to V+ on the final 160m rock band; lower face compared with the north face of the Droites (AAJ 1985, first-ascent report)
+- `east-ridge-north-flank-2002`: no formal grade given; 55 to 60 degrees with a rock band on the last 250 to 300m of Roc Noir; sections of 65 to 70 degree snow on the north-face traverse (AAJ 2003)
+- `south-face-steck-lafaille-line-2013`, second figure kept beside the existing grade "M4/MF, up to 85 degrees (Piolets d'Or 2014 citation as reproduced in HDB)": approaching WI5 and M5+/M6 above 7,000m, M4/M5 at about 7,500m (as reported by the French pair, AAJ 2014)
+- `south-face-polish-route-to-central-summit`, second figure kept beside the existing grade "Grade 4 sections (HDB)": UIAA Grade V on the 400 ft rock step above Camp V; direct-aid ice pitches on the snow ribs above Camp II (AAJ 1982)
+- `west-face-attempts`, second figure kept beside the existing grade "55-90 degree ice (HDB 1984)": 70 degree ice (1991 solo line, AAJ 1992); 55 to 90 degree ice (1984, AAJ 1985, agreeing with the existing HDB figure)
+
+Route descriptions (`aajNotes`, each with source and quote), by route:
+
+- `north-face-french-route`: 9 notes
+- `north-face-dutch-rib`: 15 notes
+- `north-face-german-route`: 4 notes
+- `north-ridge-of-east-summit-spanish-1974`: 8 notes
+- `south-face-british-route`: 16 notes
+- `south-face-korean-variation-1994`: 2 notes
+- `south-face-japanese-route`: 2 notes
+- `south-face-steck-lafaille-line-2013`: 12 notes
+- `south-face-polish-route-to-central-summit`: 6 notes
+- `south-face-spanish-route-to-central-summit`: 6 notes
+- `east-ridge-traverse-1984`: 7 notes
+- `east-ridge-north-flank-2002`: 5 notes
+- `east-ridge-2006`: 4 notes
+- `south-face-far-east-rib-to-east-summit-1988`: 6 notes
+- `south-face-eastern-end-humar-2007`: 4 notes
+- `northwest-face-messner-1985`: 5 notes
+- `northwest-face-czechoslovak-rib-1988`: 4 notes
+- `northwest-ridge-polish-1996`: 4 notes
+- `northwest-buttress-italian-1973`: 7 notes
+- `west-northwest-spur-to-nameless-peak`: 6 notes
+- `west-face-attempts`: 6 notes
+- `southwest-ridge-via-fang-attempts`: 3 notes
+
+Main points from the first-ascent reports:
+
+- Dutch Rib (1977): a rib left (east) of the Sickle gully, immediately right of the seracs crossed by the 1974 Spanish party; rope fixed on its whole length, 19,700 to 21,650 ft. The 1978 party found 60 degree ice at its start and judged it steeper and harder but safer than the alternative.
+- British South Face route (1970): the ice ridge above Camp III with a 70 degree pitch; the Rock Band, 2000 ft between about 23,000 and 25,000 ft; a 1000 ft ice couloir to the summit snowfield. The 1988 party gives an average slope of 55 degrees.
+- Polish route (1981): nearly vertical snow ribs with aid on ice above Camp II; a 400 ft rock step of UIAA Grade V above the top camp; 10,000 ft of fixed rope.
+- Spanish (Bohigas-Lucas) route (1984): 2300m face in seven days without fixed rope; crux 50m at UIAA V+, A2 between 7150 and 7200m; final 160m rock band V to V+, joining the Polish route at its top.
+- East Ridge (1984, 2002, 2006): camps and bivouac heights, the approach by the west side of the col between Fluted Peak and Tarke Kang, 55 to 60 degrees on Roc Noir, 65 to 70 degree snow on the north-flank traverse, the 100m ramp beyond the East summit.
+- Northwest Face (1985): start shared with the Swiss attempt of 1984, then further right, round the top of the west-northwest spur on the left; bivouacs at 7200m and 7450m.
+- Northwest Ridge (1996): 2000m of fixed rope, most of it on the cauliflower ridge above 6100m and on a rock barrier that took four days.
+- 2013 South Face line: the French pair's camps and bivouacs, the yellow rock band above 7,000m, and their grade figures (approaching WI5 and M5+/M6).
+
+Route added:
+
+- `north-face-line-east-of-usual-route-1999`: AAJ 2000 reports the 29 April 1999 ascent as a new line on the north face from 5600m to the top, left (east) of the usual route. One summiter is named; the other two and the leader are not. The existing file records the same ascent under an HDB label in the 1974 Spanish-ridge entry. Whether it is independent of the 1980 German line and the 1974 Spanish line is not stated by any source read.
+
+Notable entries added:
+
+- 1982-05-04: Main summit reached by the 1974 Spanish line and a ramp across the north face
+- 1984-10-03: First alpine-style ascent of the South Face (to the Central summit)
+- 1989-10-28: Two lost on the descent after a Bulgarian summit day
+- 1993-04-26: Tibetan team: summit from a last camp at 6700m
+- 2005-05-18: Ice blocks hit four climbers at 6300m on the north face
+- 2013-10: Journal position on the unproven solo
+
+Second sources: the first ascent (1950), first winter ascent (1987), first ascent by women (1978), first ski descent (1995, which until now rested on the Himalayan Database alone), and the first ascents of the Dutch Rib, South Face, Japanese, Polish, Spanish, East Ridge, Northwest Face and Northwest Ridge routes each have an AAJ quote. The AAJ report on 2006 titled "East Ridge, Third Ascent", cited but unread before, is now read.
+
+### Changed to disputed
+
+Nothing was overwritten. New disputes (both versions kept):
+
+- Leader of the 1988 Czechoslovak expedition on the northwest side
+- Whether the 1988 Czechoslovak climb was a new route or a repeat of the 1985 Northwest Face route
+- Grade of the 2013 South Face line
+- High point of the 1992 attempt on the direct South Face line, and height of the fatal anchor failure
+- First ascent of the main summit starting by the 1974 Spanish line
+- Route of the 11 October 1987 ascent by the Valencia party
+- Time and route of the May 1996 solo ascent
+- Details of the 1995 ski descent (where skiing began)
+- Grade of the 1981 Polish South Face route
+- High point of the 1981 Swedish attempt on the East Ridge
+- Number of avalanches in the accident of 18 May 1973
+
+Existing disputes extended with the AAJ version: the 2013 solo (the journal publishes it and its editor states there is no proof); the 1984 Korean winter claim; the 1990 solo claim (the climber's own report and the editor's note of doubt); heights of the Central and East summits (AAJ prints 8064, 8061 and 8051m for the Central summit and 8047 and 8026m for the East summit); small date differences (AAJ dates the 1975 death to 16 April); the start point of the 1979 ski descent.
+
+Points to review, recorded as notes or disputes and not applied to the existing fields:
+
+- The entry `west-northwest-spur-to-nameless-peak` is marked attempted-only. AAJ 2009 says this spur line was completed to the main summit in 1988 by the Czechoslovak expedition, which the file holds as `northwest-face-czechoslovak-rib-1988`. The two entries may describe one route.
+- The existing statement that 2002 was the first main-summit ascent starting by the 1974 Spanish line was derived, not sourced. AAJ 1983 reports a main-summit ascent by that line and a ramp on 4 May 1982.
+- The existing entry lists the 11 October 1987 Valencia ascent under the German route; the party's own AAJ report says the Dutch Rib.
+- The existing leader of the 1988 Czechoslovak expedition (two names, from HDB) differs from AAJ (one other name); held in `leaderAlsoGiven`.
+
+### Still missing
+
+- AAJ has no report on any non-standard route on Annapurna I after 2013. Its only items after 2010 are the two 2013 South Face reports and the 2020 summit-ridge article. Not found in AAJ: the 2011 South Face accident, the 2016 South Face attempt, the 2017 Chilean variation, the northwest-face attempts of 2011, 2017, 2018 and 2023, the 2012 northwest-ridge attempt, the Italian plan of 2025, and the HDB labels "SW Ridge" (2025) and "NE Face" (2023).
+- Formal grades: none found for the French route, Dutch Rib, German route, 1974 Spanish ridge, British route, Korean variation, Japanese route, the East Ridge lines, the 1985 and 1988 northwest-side routes and the 1996 northwest ridge. Slope angles are recorded where AAJ gives them; 15 of the 25 routes still have a null grade (18 of 24 before this pass).
+- Leaders: the leader of the 1999 party (new entry) is not named by AAJ. AAJ names no leader for the 1979 ski expedition, the 1981 Japanese South Face expedition, the 1984 Spanish pair or the 1988 international South Face expedition, so those existing leaders still rest on one source.
+- The 2017 Chilean variation and the line of the 2008 Russian ascent have no AAJ description (AAJ confirms the 2008 summit only).
+- An undisputed first solo ascent, a first snowboard or paraglider descent, and a source stating a first ascent by a woman without oxygen: not supplied by AAJ.
+- What the HDB labels "N Buttress-N Face" and "1984 Spanish rte" refer to: not answered. AAJ ties the name "northeast buttress" to the 1974 Spanish line in one 1983 report.
+- The 2012 avalanche: nothing in AAJ.
+- The short AAJ notes carry no year in their text. Where a year is given for them here it comes from the journal volume (the season before publication) and, where one exists, from the matching Himalayan Database entry already in the file.
+
+## Checker corrections (AAJ pass)
+
+Independent check, 2026-12-30. The file was compared with the copy taken before the pass by script. 423 added quotes from the journal were matched against the cached pages, then against fresh copies of all 95 cited journal pages: none missing. No earlier value or quote was dropped. Every added quote was read against the value it supports (route, year, party, main or subsidiary summit, units, scope of grade). Numbers, names and journal volume years in the added text were also compared with the cited pages by script. No accident from 2023 onward was added.
+
+Changed:
+
+- "The 8000-er Mess" is in AAJ 2020, not 2021: corrected in four entries, in one not-found note and in this file.
+- Notable item for 18 May 2005: details of one climber's injuries replaced by a plain statement.
+- Three disagreements that were only mentioned in notes are now in disputes, with both versions quoted: height of the 1984 top camp on the East Ridge (7425m or 7490m), last bivouac of the 2006 East Ridge climb (7300m or 7,700m), and height of the nameless peak (7700m, over 7700m or 7900m).
+
+Left as it is: the 29 April 1999 ascent appears both under the 1974 Spanish line (Himalayan Database label) and as the new entry "line east of the usual route" (AAJ title). The entry says so, and says that the sources do not settle whether they are separate routes. Do not count it twice.
+
+Removed: the injury details only. No added route, grade, date or name had to be nulled.
+
+Final counts: 25 routes (10 with a grade or angle in the grade field), 40 notable items, 22 disputes, 772 quotes, of which 429 are new since the pass began.

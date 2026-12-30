@@ -1,0 +1,108 @@
+{
+ "id": "everest-first",
+ "peak": "everest",
+ "route": "everest-south-col",
+ "summit": [
+  27.988059,
+  86.925127
+ ],
+ "summit_m": 8839,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8.0,
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 239.8,
+   "height": 5.5
+  },
+  {
+   "t": 24,
+   "azimuth": 239.8,
+   "height": 5.5
+  }
+ ],
+ "cloud": "Thin valley cloud only, top about 5,000 m. Light haze. Keep the Western Cwm clear from 10 s.",
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 266.5,
+   "km": 11.85,
+   "alt": 6900,
+   "look": [
+    0,
+    0.215,
+    8120
+   ],
+   "hfov": {
+    "16x9": 33,
+    "9x16": 21
+   },
+   "look_9x16": [
+    0,
+    0.255,
+    7700
+   ]
+  },
+  {
+   "t": 7.0,
+   "bearing": 266,
+   "km": 11.7,
+   "alt": 6980,
+   "look": [
+    0,
+    0.215,
+    8120
+   ],
+   "hfov": {
+    "16x9": 33,
+    "9x16": 21
+   },
+   "look_9x16": [
+    0,
+    0.255,
+    7700
+   ]
+  },
+  {
+   "t": 19,
+   "bearing": 256,
+   "km": 10.2,
+   "alt": 9500,
+   "look": [
+    -2.1,
+    -0.1,
+    6850
+   ],
+   "hfov": {
+    "16x9": 60,
+    "9x16": 43
+   },
+   "look_9x16": [
+    -2.3,
+    -0.3,
+    6800
+   ]
+  },
+  {
+   "t": 24,
+   "bearing": 254,
+   "km": 10.1,
+   "alt": 9650,
+   "look": [
+    -2.1,
+    -0.1,
+    6850
+   ],
+   "hfov": {
+    "16x9": 60,
+    "9x16": 43
+   },
+   "look_9x16": [
+    -2.3,
+    -0.3,
+    6800
+   ]
+  }
+ ]
+}

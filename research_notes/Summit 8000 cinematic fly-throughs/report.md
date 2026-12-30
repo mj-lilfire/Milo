@@ -370,6 +370,10 @@ Never show a generated climber or tent at a real accident site, in a named team'
 
 **Pipeline:** Unreal plate (Movie Render Queue, EXR) → overlay script for route and labels → Resolve for grade, height line, music and credits → two exports.
 
+**Current plan (30 December, after the owner's decision to finish the fly-through first and then try AI finishing):** K2 first (28 s), then Everest (24 s, later 80 s). Camera files, titles and route plans are in `summit8000/films/`, storyboards in `mockups/storyboard-first-films-*.jpg`, stories in `stories.md`. This replaces the timings in Films A and B below, which are kept for their notes.
+
+**AI finishing** (for example with Higgsfield, or open models from Hugging Face run on the PC): the AI works on clean frames only. Then `check_ridges.py` rejects any clip in which the skyline or main ridges moved, a person watches it for invented detail, and the title, route and credits go on last. Such a film needs the AI label on YouTube and Instagram and an on-screen note.
+
 ### Film A: vertical, 30 seconds
 
 | Time | Shot |
