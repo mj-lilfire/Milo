@@ -9,7 +9,18 @@ Scalar parameters (AS8KSkyController sets the first five while the level plays):
   CollarRadiusM         how far the bank reaches from the summit, metres
   SummitXM, SummitYM    summit in Unreal metres (+X east, +Y south)
   Density               extinction per metre at full density
-  DriftMps              slow drift toward the east, metres per second"""
+  DriftMps              slow drift toward the east, metres per second
+
+Placed cloud, S8K_CLOUD_LAYERS: a JSON list of banks, each a wedge about the summit, as in a film plan's "cloud_layers":
+  from, to       compass bearings, degrees clockwise (0 and 360 = all round)
+  inner, outer   distance from the summit, km
+  base, top      metres above sea level; tops billow between about 60% and 100% of the depth
+  amount         0 to 1, how completely it fills (default 0.8)
+  density        1 = solid cloud, about 0.04 = see-through mist (default 1)
+S8K_CLOUD_PLUME adds wind-blown snow off the summit as real volume (see plume()).
+These are baked into the material, added to the main cloud, and gone the next time it is built without them."""
+import json
+import os
 import unreal
 
 PATH_DIR, NAME = "/Game/Materials", "S8K_M_Cloud"
@@ -20,7 +31,9 @@ float3 p = WorldPos / 100.0;                                  // metres
 p.x -= DriftMps * T;
 float2 q = WorldPos.xy / 100.0 - float2(SummitXM, SummitYM);
 float amt = saturate((Coverage + 0.4) / 1.15);
-if (amt < 0.02) return 0.0;
+float deck = 0.0;
+//LAYERS
+if (amt < 0.02) return deck;
 float n = saturate(NormAlt);
 
 // Broad patches (about 11 km), billows (about 3 km) and fine wisps (about 600 m)
@@ -29,7 +42,7 @@ float dist = length(q);
 float reach = CollarRadiusM * lerp(0.75, 1.15, amt);
 float gather = 1.0 - smoothstep(reach * 0.45, reach * 1.15, dist + (wx - 0.5) * reach * 1.1);
 float where = lerp(1.0, gather, saturate(Collar));
-if (where < 0.01) return 0.0;
+if (where < 0.01) return deck;
 
 float s1 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(5200.0, 3900.0, 2100.0), 0).r;
 float s2 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(2100.0, 1500.0, 620.0) + 0.31, 0).r;
@@ -65,8 +78,89 @@ float wh = smoothstep(0.42, 0.55, n) * (1.0 - smoothstep(0.66, 0.84, n)) * satur
 float wn = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(3600.0, 2400.0, 700.0) + 0.57, 0).r;
 float wisp = wh * smoothstep(0.60, 0.90, wn - 0.35 * e + 0.12 * amt) * 0.09;
 float inner = lerp(0.60, 1.35, smoothstep(0.30, 0.70, s2));          // denser and thinner parts inside, for soft light and shade
-return Density * (body * body * (3.0 - 2.0 * body) * inner + wisp);             // thin edges stay see-through
+return deck + Density * (body * body * (3.0 - 2.0 * body) * inner + wisp);             // thin edges stay see-through
 """
+
+
+LAYER_HLSL = r"""
+static const int NB = %d;
+static const float4 BA[NB] = { %s };          // middle bearing, half width, inner km, outer km
+static const float4 BB[NB] = { %s };          // base m, top m, amount, density
+float alt = WorldPos.z / 100.0;
+float dk = length(q) / 1000.0;
+float brg = degrees(atan2(q.x, -q.y));
+float w1 = Texture3DSampleLevel(Shape, ShapeSampler, float3(p.xy / 9000.0, 0.13), 0).r;
+float w2 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(3300.0, 2600.0, 1500.0) + 0.23, 0).r;
+float w3 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(1100.0, 900.0, 520.0) + 0.61, 0).r;
+float de = Texture3DSampleLevel(Erosion, ErosionSampler, p / 540.0, 0).r * 0.65 + Texture3DSampleLevel(Erosion, ErosionSampler, p / 190.0 + 0.4, 0).r * 0.35;
+for (int i = 0; i < NB; i++) {
+  float4 A = BA[i]; float4 B = BB[i];
+  float m = (alt - B.x) / (B.y - B.x);
+  if (m <= 0.0 || m >= 1.0) continue;
+  float edge = max(A.z - dk, dk - A.w);                                    // km outside the ring, negative inside
+  if (A.y < 179.0) edge = max(edge, (abs(frac((brg - A.x) / 360.0 + 0.5) * 360.0 - 180.0) - A.y) * 0.01745 * dk);
+  float at = 1.0 - smoothstep(-1.2, 0.6, edge + (w1 - 0.5) * 2.4);         // ragged, soft ends
+  if (at < 0.01) continue;
+  float tp = saturate(0.38 + 0.80 * (w1 * 0.38 + w2 * 0.44 + w3 * 0.18)) * lerp(0.6, 1.0, at);
+  float bt = 0.22 * saturate(1.1 - w2 - 0.4 * w3);
+  float pr = smoothstep(bt, bt + 0.14, m) * (1.0 - smoothstep(tp * 0.72, tp, m));
+  float bd = saturate(((w1 * 0.30 + w2 * 0.42 + w3 * 0.28) + B.z * at * 1.05 - 0.80) / 0.42) * pr;
+  float rg = B.w < 0.3 ? 0.0 : 0.07 + 0.55 * (1.0 - smoothstep(0.0, 0.6, bd));     // thin cloud is torn, thick cloud keeps a little texture; mist stays smooth
+  bd = saturate((bd - de * rg) / (1.0 - rg + 1e-3));
+  deck += Density * B.w * bd * bd * (3.0 - 2.0 * bd) * lerp(0.70, 1.30, w2);
+}
+"""
+
+PLUME_HLSL = r"""
+{ // Wind-blown snow off the summit: a ragged banner that widens and thins downwind
+  float3 r = float3(q.x * %(c).5f + q.y * %(s).5f, q.y * %(c).5f - q.x * %(s).5f, WorldPos.z / 100.0 - %(z).1f);      // x runs downwind
+  r.x -= 10.0;
+  if (r.x > -40.0 && r.x < %(len).1f) {
+    float x = max(r.x, 0.0);
+    float3 d = float3((r.x - 18.0 * T) / 1500.0, r.y / 420.0, r.z / 420.0);
+    float a1 = Texture3DSampleLevel(Shape, ShapeSampler, float3(x / 2600.0, 0.21, 0.63), 0).r - 0.5;
+    float a2 = Texture3DSampleLevel(Shape, ShapeSampler, float3(x / 1900.0, 0.77, 0.18), 0).r - 0.5;
+    float rad = 55.0 + 0.17 * x;
+    float2 o = float2(r.y - 0.30 * x * a1, r.z + 8.0 - 0.05 * x - 0.34 * x * a2);
+    float body = exp(-1.7 * dot(o, o) / (rad * rad)) * smoothstep(-40.0, 40.0, r.x) * exp(-x / (%(len).1f * 0.36)) * smoothstep(1.0, 0.75, x / %(len).1f);
+    float n1 = Texture3DSampleLevel(Shape, ShapeSampler, d, 0).r;
+    float n2 = Texture3DSampleLevel(Erosion, ErosionSampler, float3(r.x / 420.0, r.y / 130.0, r.z / 130.0), 0).r;
+    deck += %(k).5f * saturate(body * 1.5 - 0.55 * n2 * (1.0 - body)) * smoothstep(0.25, 0.75, n1 + 0.45 * body);
+  }
+}
+"""
+
+
+def plume():
+    """S8K_CLOUD_PLUME = "bearing it blows toward, length m, strength" (strength about 1), or None."""
+    v = os.environ.get("S8K_CLOUD_PLUME")
+    return tuple(float(x) for x in v.split(",")) if v else None
+
+
+def plume_hlsl():
+    if not plume():
+        return ""
+    import math
+    import s8k_common as c
+    to, length, k = plume()
+    t = math.radians(to - 90.0)
+    return PLUME_HLSL % dict(c=math.cos(t), s=math.sin(t), z=c.summit_km()[2], len=length, k=0.010 * k)
+
+
+
+def layers():
+    """The placed banks asked for, or an empty list."""
+    return json.loads(os.environ.get("S8K_CLOUD_LAYERS") or "[]")
+
+
+def layers_hlsl():
+    ls = layers()
+    if not ls:
+        return ""
+    f4 = lambda v: "float4(%s)" % ", ".join("%.3f" % x for x in v)
+    A = [(l["from"] + ((l["to"] - l["from"]) % 360 or 360) / 2.0, ((l["to"] - l["from"]) % 360 or 360) / 2.0, l["inner"], l["outer"]) for l in ls]
+    B = [(l["base"], l["top"], l.get("amount", 0.8), l.get("density", 1.0)) for l in ls]
+    return LAYER_HLSL % (len(ls), ", ".join(map(f4, A)), ", ".join(map(f4, B)))
 
 
 def build_material(log):
@@ -85,7 +179,7 @@ def build_material(log):
     def ex(cls, x, y):
         return mel.create_material_expression(mat, cls, x, y)
     cu = ex(unreal.MaterialExpressionCustom, -400, 0)
-    cu.set_editor_property("code", HLSL)
+    cu.set_editor_property("code", HLSL.replace("//LAYERS", layers_hlsl() + plume_hlsl()))
     cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
     scalars = (("Coverage", "Cloud_GlobalCoverage", 0.0), ("Collar", "Collar", 0.0), ("CollarRadiusM", "CollarRadiusM", 7000.0),
                ("SummitXM", "SummitXM", 0.0), ("SummitYM", "SummitYM", 0.0), ("Density", "Density", 0.016), ("DriftMps", "DriftMps", 4.0))
@@ -124,7 +218,7 @@ def build_material(log):
             log("cloud material property %s not set: %s" % (prop, e))
     mel.recompile_material(mat)
     unreal.EditorAssetLibrary.save_asset(path)
-    log("cloud material built: " + path)
+    log("cloud material built: %s, %d placed banks" % (path, len(layers())))
     return mat
 
 
