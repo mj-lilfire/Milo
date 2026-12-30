@@ -3,17 +3,17 @@
  "peak": "lhotse",
  "route": "lhotse-west-face",
  "summit": [
-  27.962106,
-  86.933809
+  27.962121,
+  86.933776
  ],
- "summit_m": 8498,
+ "summit_m": 8500,
  "fps": 24,
  "seconds": 40,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "Cold blue mist lying in the Western Cwm and the Khumbu valley, a thin plume off the summit. Keep the upper face and the couloir clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "cloud": "Cold blue mist lying in the Western Cwm and the Khumbu valley, a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. Keep the upper face and the couloir clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
  "light": "The last sun of the day on the upper face. Gold at the start, copper by the end, while the shadow line climbs the face from the Western Cwm.",
  "sun_stands_for": "2025-05-18T17:50 local time, moving on to 18:20 by the end",
  "sun": [
@@ -28,6 +28,7 @@
    "height": 3.59
   }
  ],
+ "plume_toward_degrees": 95,
  "cloud_layers": [
   {
    "name": "behind",

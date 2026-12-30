@@ -93,7 +93,8 @@ Checked by the creative director on two real Unreal frames on 30 December 2026: 
 
 - `route`: `id` as in `camp-positions/`, `start`, `end` and `draw_seconds` in seconds. Optional: `camps` (list of ids), `max_labels` (4 at most on wide films, 3 on tall), `colour`.
 - `title`: `text`, `start`, `end`, `reveal`, `width` (share of the frame), `foot` (height of the letters' feet, 0 top), `light` (`sunset` or `day`), and `style`: `wide` or `tall`. Without `style` every film uses `LETTERING` near the top of `overlay.py`, now `tall`.
-- The title hides behind the mountain using the terrain's own skyline. Cloud in front of the letters needs `--mattes`: a black and white frame for each camera frame, white where the sky is clear.
+- The title hides behind the mountain using the terrain's own skyline. Cloud in front of the letters needs `--mattes`: a black and white frame for each camera frame, white where the sky is clear. A plan with `"plume": true` in its title must have them, and `overlay.py` stops without them.
+- `"with_line": true` on a caption holds it back until the route line is in the picture. `"climbing_order": true` on the route makes a higher camp wait, up to 5 s, for a lower one about to come into view.
 - `summit_label`: `text`, `start`, `end`. Keeps the mountain's name on its summit after the route fades. Use it whenever another summit stands higher in the frame.
 - `captions`: `kind` is `height`, `note` or `credit`, with `start`, `end`, `text` and optional `y` (0 top, 1 bottom). `"y": "auto"` puts the line on the darkest, calmest strip in the lower part of the frame; it needs `--plates`. `ink` sets the text colour: use it only over bright cloud.
 - When the camera file lists the sun, the letters are slightly warmer on the sun side.
@@ -110,3 +111,5 @@ A camp more than 400 m from the mapped line (K2 Camp 2) appears only if named in
 ## Font
 
 Archivo and Anton, both SIL Open Font License 1.1 (licence files in `fonts/`), converted from the npm packages `@fontsource-variable/archivo` 6.0.1 and `@fontsource/anton` 6.0.1.
+
+The slow tests can be split: `PART=0/4` to `PART=3/4` in four processes together cover every film.

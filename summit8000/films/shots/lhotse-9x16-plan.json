@@ -7,7 +7,8 @@
   "reveal": 1.2,
   "width": 0.76,
   "foot": 0.413,
-  "light": "sunset"
+  "light": "sunset",
+  "plume": true
  },
  "summit_label": {
   "text": "Lhotse",
@@ -30,7 +31,8 @@
   "heights": {
    "c2": 6400,
    "c3": null
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -47,6 +49,7 @@
    "text": "Dashed: approximate, not mapped.\nOpen map ends at Camp 3.\nNot for navigation.",
    "y": 0.363,
    "size": 28,
+   "with_line": true,
    "x": 0.3398
   },
   {

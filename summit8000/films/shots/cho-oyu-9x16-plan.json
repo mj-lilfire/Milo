@@ -20,7 +20,8 @@
   "draw_seconds": 6.5,
   "end": 34.9,
   "camps": [],
-  "approximate": true
+  "approximate": true,
+  "climbing_order": true
  },
  "captions": [
   {
@@ -37,6 +38,7 @@
    "text": "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation.",
    "y": 0.2854,
    "size": 28,
+   "with_line": true,
    "x": 0.3532
   },
   {

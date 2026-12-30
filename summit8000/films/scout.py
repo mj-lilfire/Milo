@@ -3,11 +3,11 @@ Columns: bearing, km, metres; share of the line in frame and visible; pieces; ne
 import json, math, os, sys
 from multiprocessing import Pool
 import numpy as np
-import overlay as o, make_camera as m
+import overlay as o, make_camera as m, films
 
 def setup(peak, rid, hf, tf=28.):
     global T, LINE, S, HF, TF
-    T = o.Terrain(peak); P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]; p = next(q for q in P if q["id"] == peak); x, y = (float(q) for q in T.local(p["lat"], p["lon"]))
+    T = o.Terrain(peak); P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]; p = next(q for q in P if q["id"] == peak); x, y = (float(q) for q in T.local(*(films.node(rid) if rid != "-" else (p["lat"], p["lon"]))))     # the mapped summit; the stored point is only the tile centre
     g = np.linspace(-.35, .35, 141); X, Y = np.meshgrid(x + g, y + g); Z = T.at(X, Y); k = np.unravel_index(Z.argmax(), Z.shape); S = np.array([X[k], Y[k], float(Z[k])]); HF = hf; TF = tf
     pc = o.route(rid, T)[0] if rid != "-" else []; f = os.path.join(o.HERE, "approx", rid + ".json"); pc = pc + (o.approximate(rid, T, 0)[0] if os.path.exists(f) else []); LINE = [np.concatenate([q[0] for q in pc])[::6]] if pc else []
 

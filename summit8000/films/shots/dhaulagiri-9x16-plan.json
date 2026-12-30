@@ -25,7 +25,8 @@
   "approximate": true,
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -42,6 +43,7 @@
    "text": "Dashed: approximate, not mapped.\nUpper line: the 1960 ridge.\nTeams now cross the face below.\nNot for navigation.",
    "y": 0.3572,
    "size": 28,
+   "with_line": true,
    "x": 0.3398
   },
   {
@@ -54,10 +56,10 @@
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors.\nDashed line: our approximation. 3D visualisation.\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors.\nDashed line: our approximation. 3D visualisation.\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative.\nSummit shape from 30 m data.",
    "start": 32.949999999999996,
    "end": 36.6,
-   "y": 0.5539
+   "y": 0.5356
   }
  ]
 }

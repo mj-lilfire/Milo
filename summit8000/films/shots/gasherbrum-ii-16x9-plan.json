@@ -28,7 +28,8 @@
   },
   "heights": {
    "c1": 6000
-  }
+  },
+  "climbing_order": true
  },
  "captions": [
   {
@@ -45,7 +46,8 @@
    "text": "Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
    "y": 0.9288,
    "size": 22,
-   "x": 0.3237
+   "with_line": true,
+   "x": 0.3433
   },
   {
    "kind": "faint",
