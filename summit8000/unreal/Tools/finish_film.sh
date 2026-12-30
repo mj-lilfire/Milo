@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Finish a film plate: sky mattes from depth, title/route/credits overlay (summit8000/films/overlay.py), music, MP4s.
+# Usage: Tools/finish_film.sh <plate name> <plan json> <output name>    Output: Renders/movies/<output>_clean.mp4 and _titled.mp4
+cd "$(dirname "$0")/.." || exit 2
+U=$(pwd -W 2>/dev/null || pwd); P=$U/Renders/films/$1; M=Generated/music/summit8000_theme.wav
+CAM=$(ls "$P"/*_camera.json | head -1); STEM=$(basename "$CAM" _camera.json); N=$(ls "$P"/$STEM.*.png | wc -l); D=$(python -c "print($N/24)")
+MAT=""
+if [ -f "$P/depth/depth.json" ]; then
+  python - "$P" <<'PY'
+import cv2, glob, os, sys
+from concurrent.futures import ThreadPoolExecutor
+p = sys.argv[1]; os.makedirs(p + "/matte", exist_ok=True)
+def one(f): cv2.imwrite(p + "/matte/" + os.path.basename(f), ((cv2.imread(f, -1) == 65535) * 255).astype("uint8"))
+with ThreadPoolExecutor(12) as e: list(e.map(one, glob.glob(p + "/depth/*.png")))
+PY
+  [ "$(ls "$P"/matte/*.png | wc -l)" = "$N" ] && MAT="--mattes $P/matte/*.png"
+fi
+mkdir -p "$P/titled" Renders/movies; rm -f "$P"/titled/*.png; K=12; STEP=$(( (N + K - 1) / K ))
+for k in $(seq 0 $((K-1))); do a=$((k*STEP)); b=$((a+STEP)); [ $b -gt $N ] && b=$N; [ $a -ge $N ] && continue
+  ( cd ../films && python overlay.py --camera "$CAM" --plan "$2" --plates "$P/$STEM.*.png" $( [ -n "$MAT" ] && printf '%s ' --mattes ) ${MAT:+"$P/matte/*.png"} --out "$P/titled/part$k" --frames $a:$b >"$P/titled/log$k.txt" 2>&1 ) & done; wait
+mv "$P"/titled/part*/*.png "$P/titled/" 2>/dev/null; rmdir "$P"/titled/part* 2>/dev/null
+echo "titled frames: $(ls "$P"/titled/*.png | wc -l) of $N; matte: ${MAT:+yes}"
+enc() { ffmpeg -y -loglevel error -framerate 24 -start_number $3 -i "$1" -i "$M" -c:v libx264 -crf ${4:-17} -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k -af "afade=t=in:d=2,afade=t=out:st=$(python -c "print(max($D-3,0))"):d=3" -t $D -movflags +faststart "$2" && echo "wrote $2"; }
+S0=$(ls "$P"/$STEM.*.png | head -1 | sed 's/.*\.\([0-9]*\)\.png/\1/' | sed 's/^0*\(.\)/\1/')
+enc "$P/$STEM.%04d.png" "Renders/movies/$3_clean.mp4" $S0 & enc "$P/titled/%05d.png" "Renders/movies/$3_titled.mp4" 0 & enc "$P/titled/%05d.png" "Renders/movies/$3_titled_small.mp4" 0 24 & wait
