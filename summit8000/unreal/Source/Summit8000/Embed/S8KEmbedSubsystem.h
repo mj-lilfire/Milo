@@ -4,6 +4,7 @@
 #include "CollisionQueryParams.h"
 #include "Containers/Ticker.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+#include "S8KEmbedFlight.h"
 #include "S8KEmbedHazards.h"
 #include "S8KEmbedLevel.h"
 #include "S8KEmbedMath.h"
@@ -193,6 +194,17 @@ private:
 	/** The narrow lens of the starting view, and where it was taken from. 90 when it is not in use. */
 	double LensFov = 90.0;
 	FVector LensEye = FVector::ZeroVector;
+
+	// A flyover sent by the page
+	FS8KFlight Flight;
+	/** Metres to lift the path, every quarter of a second along it, to clear this level's own ground. */
+	TArray<double> FlightLift;
+	/** Seconds since it took the camera, and what the camera was doing then. */
+	double FlightHeld = 0.0;
+	FVector FlightFromEye = FVector::ZeroVector;
+	FRotator FlightFromLook = FRotator::ZeroRotator;
+	double FlightFromFov = 90.0;
+	double TestLowest = 0.0;
 	bool bPressed = false;
 	FVector2D PressAt = FVector2D::ZeroVector;
 	double PressTime = 0.0;
@@ -298,6 +310,12 @@ private:
 	FCollisionQueryParams TerrainQuery() const;
 	bool GoToViewpoint();
 	void UpdateLens();
+	/** The page's views and flights are made for a lens of 38 degrees up and down. */
+	double PageFov(double UpDownDeg) const;
+	void ReadFlight(const TSharedPtr<FJsonObject>& Payload);
+	void PrepareFlight();
+	void UpdateFlight(double DeltaSeconds);
+	bool IsViewTouched() const;
 	void SmoothHazardEdges();
 	void ReadHazards(const TSharedPtr<FJsonObject>& Payload);
 	void UpdateHazards();

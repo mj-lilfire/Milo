@@ -40,6 +40,7 @@ struct FString {
 		return C == ESearchCase::CaseSensitive ? S.compare(O.S) : Fold().compare(O.Fold()); }
 	std::u16string Fold() const { std::u16string R = S; for (auto& C : R) if (C >= 'A' && C <= 'Z') C += 32; return R; }
 	bool operator==(const FString& O) const { return Fold() == O.Fold(); }
+	bool operator!=(const FString& O) const { return !(*this == O); }
 	bool operator<(const FString& O) const { return Fold() < O.Fold(); }
 	FString operator+(const FString& O) const { return FString(S + O.S); }
 	// Whole numbers only (%d), which is all the tested code needs.
@@ -59,6 +60,8 @@ template <class T> struct TArray : std::vector<T> {
 	int32 Num() const { return (int32)this->size(); }
 	void Add(const T& V) { this->push_back(V); }
 	void Reserve(int32 N) { this->reserve(N); }
+	void Reset() { this->clear(); }
+	const T& Last() const { return this->back(); }
 };
 template <class K, class V> struct TPair { K Key; V Value; };
 template <class K, class V> struct TMap {
