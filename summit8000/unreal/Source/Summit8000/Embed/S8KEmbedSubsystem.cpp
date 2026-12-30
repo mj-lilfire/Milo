@@ -1127,7 +1127,7 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	{
 		// Wherever the cells are shown, so is what they are worked out from. Never dropped.
 		S8KEmbedPrivate::AddWrapped(Out, FString(TEXT("Hazard areas: ")) + (HazardBasis.IsEmpty() ? FString(TEXT("basis not stated, not a forecast")) : HazardBasis)
-			+ TEXT(". Redder is a more serious class of ground, not more likely."));
+			+ TEXT(". Redder marks a more serious type of ground. It does not mean a slide is more likely. Crossed lines: most serious. Stripes: middle. Plain: least."));
 	}
 	FString Credit = CreditLine;
 	if (const FString* Date = SnowDates.Find(CurrentLevel))

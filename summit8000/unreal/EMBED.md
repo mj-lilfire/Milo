@@ -43,7 +43,8 @@ low enough to see cloud layers. Other peaks start at the panel's overview of the
 that file to change its starting view; no compiling is needed.
 
 Hazard areas are drawn as coloured ground when the Hazards layer is on, with what they are worked out
-from always written beside them. They show terrain shape only. Areas behind a ridge are left out.
+from always written beside them. They show terrain shape only. Class is shown by pattern as well as
+colour: crossed lines for level 0.8 and up, stripes from 0.5, plain below. Areas behind a ridge are left out.
 
 Not in this version: any packaged build.
 

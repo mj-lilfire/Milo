@@ -83,6 +83,7 @@ public:
 	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
 	const TArray<FS8KHazardCell>& GetHazards() const { return Hazards; }
+	double GetHazardCellKm() const { return HazardCellKm; }
 	bool IsLayerOn(const TCHAR* Layer) const;
 	/** Three lines in normal use; the last is the short credit. Clicking it adds the full credits above. */
 	TArray<FString> GetCaptions() const;

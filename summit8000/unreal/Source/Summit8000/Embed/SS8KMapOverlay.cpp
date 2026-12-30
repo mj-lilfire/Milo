@@ -183,6 +183,19 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 					}
 					FLinearColor Shade = FMath::Lerp(S8KMapStyle::Hex(242, 201, 76), S8KMapStyle::Hex(255, 80, 60), Cell.Level);
 					Shade.A = 0.25f + 0.25f * Cell.Level;
+					// Not by colour alone: crossed lines for the most serious ground, stripes for the
+					// middle, plain for the least. The lines are whole cells, darkened, on a grid that
+					// widens in powers of two with distance, so they stay apart when cells are tiny.
+					const double CellPx = FMath::Max3(1.0, FVector2D::Distance(At[0], At[1]), FVector2D::Distance(At[0], At[3]));
+					const int32 Period = CellPx >= 4.0 ? 4 : (CellPx >= 2.0 ? 8 : 16);
+					const int32 CellX = FMath::FloorToInt32(Cell.Km.X / Host->GetHazardCellKm() + 0.25);
+					const int32 CellY = FMath::FloorToInt32(Cell.Km.Y / Host->GetHazardCellKm() + 0.25);
+					const bool bRising = (CellX - CellY) % Period == 0;
+					const bool bFalling = (CellX + CellY) % Period == 0;
+					if ((Cell.Level >= 0.5f && bRising) || (Cell.Level >= 0.8f && bFalling))
+					{
+						Shade = S8KMapStyle::Ink(0.6f);
+					}
 					const FColor Packed = Shade.ToFColor(false);
 					const SlateIndex First = (SlateIndex)Vertices.Num();
 					for (int32 c = 0; c < 4; ++c)
