@@ -1,0 +1,43 @@
+{
+ "peak": "broad-peak",
+ "summit_at": [
+  35.8108,
+  76.5683
+ ],
+ "anchors": [
+  {
+   "name": "end of the mapped line",
+   "at": "line_end"
+  },
+  {
+   "name": "Rocky Summit",
+   "lat": 35.8169788,
+   "lon": 76.5656838,
+   "kind": "trace",
+   "trace": "broad-peak-upper",
+   "sure": "fair",
+   "basis": "Mapped OpenStreetMap point for the Rocky Summit; the col below it is described at 7,600 to 7,900 m and the ground is within that range",
+   "sources": [
+    "unreal/Tools/ridges/broad-peak-upper.json (crest trace on the 8 m terrain)",
+    "OpenStreetMap node (camp-positions/baltoro.json)",
+    "verified/broad-peak.md"
+   ]
+  },
+  {
+   "name": "main summit",
+   "at": "summit",
+   "kind": "trace",
+   "trace": "broad-peak-upper",
+   "sure": "weak",
+   "basis": "Along the summit ridge to the verified main summit position. Our ground is smoothed fill here and about 130 m too low, and sources place the summits up to 330 m apart",
+   "sources": [
+    "unreal/Tools/ridges/broad-peak-upper.json (crest trace on the 8 m terrain)",
+    "data/peaks.json (coordsVerified)",
+    "data/routes/broad-peak-west-face.json"
+   ]
+  }
+ ],
+ "left_out": [
+  "The higher-looking top 0.9 km north of the main summit in our ground data is the Central summit"
+ ]
+}

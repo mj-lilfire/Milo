@@ -1,0 +1,52 @@
+{
+ "peak": "broad-peak",
+ "title": {
+  "text": "BROAD PEAK",
+  "start": 1.0,
+  "end": 7.5,
+  "reveal": 2.5,
+  "width": 0.6,
+  "foot": 0.408,
+  "light": "sunset"
+ },
+ "summit_label": {
+  "text": "Broad Peak",
+  "start": 16.299999999999997,
+  "end": 24.4
+ },
+ "route": {
+  "id": "broad-peak-west-face",
+  "start": 10.7,
+  "draw_seconds": 5.6,
+  "end": 20.9,
+  "camps": [
+   "c2",
+   "c3"
+  ],
+  "approximate": true
+ },
+ "captions": [
+  {
+   "kind": "height",
+   "text": "8,051 METRES",
+   "start": 2.6,
+   "end": 7.0,
+   "y": "auto"
+  },
+  {
+   "kind": "note",
+   "start": 10.7,
+   "end": 20.7,
+   "text": "Open map ends below the summit ridge; the last part is least certain. Height is the published one. Not for navigation.",
+   "y": 0.9288,
+   "size": 22,
+   "x": 0.5789
+  },
+  {
+   "kind": "credit",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "start": 20.95,
+   "end": 24.6
+  }
+ ]
+}

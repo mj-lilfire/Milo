@@ -1,11 +1,15 @@
 # The combined app: web panels docked in the Unreal window
 
 Status, 30 December 2026. **Both layouts work in Unreal 5.9 on the owner's PC.** Built and run by the PC
-session, latest at f22a172 (host code 69de449, with the web page from the same pull):
+session, latest at 903bfee (host code b053052, with the web page from the same pull):
 
-- Self-test: 8 passes and no failures in each layout. 1349 of 1349 hazard cells lie on the ground.
-- 144 frames a second docked and 139 with the floating glass, on average, at 1920 x 1080 (RTX 5090). Slowest
-  frame 22 and 20 ms; 17 and 24 ms with hazard areas; up to 30 ms while the cloud changes.
+- Self-test: 8 passes and no failures in each layout. Every hazard cell read and on the ground: Everest 1349,
+  K2 350, Lhotse 1320.
+- Areas from the page's Hazards tab are drawn, with both warning lines, while the Live layer is off.
+- 142 frames a second docked and 139 with the floating glass, on average, at 1920 x 1080 (RTX 5090). Slowest
+  frame 21 and 18 ms; 29 ms with hazard areas from the Hazards tab.
+- Everest's summit is clear of feature names from the starting view and sits 28% down.
+- Not seen yet: a refused hazard set, so its message is tested outside Unreal only.
 - The glass blurs the mountain with clean rounded corners. The notes are clear of the panels, camp labels on
   K2 can be read, and solid and dashed hazard outlines can be told apart at the starting distance.
 - Glass test (d5b0cd6): the page is transparent, tints are within 1 of 255, blur works. Chromium 147.
@@ -14,8 +18,7 @@ session, latest at f22a172 (host code 69de449, with the web page from the same p
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** named features hidden from afar, areas from the page's Hazards tab (in the build above
-they are NOT drawn and nothing says so), the hazard `status` field, `hazardNotes`, and the `error` message.
+**Not compiled yet:** labels that keep clear of the page's panels and of the window's edge.
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use

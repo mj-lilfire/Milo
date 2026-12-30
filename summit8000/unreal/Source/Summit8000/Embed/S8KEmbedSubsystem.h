@@ -78,6 +78,8 @@ public:
 	bool HasHazardClasses() const { return Hazards.bClasses; }
 	/** The overlay layout has long lines and little room, so its notes are a size smaller. */
 	bool IsOverlay() const { return bOverlay; }
+	/** The page's own areas over the view, as fractions of it. Only once the page has said where they are. */
+	TArray<FBox2D> GetPageAreas() const { return bOverlay && bPanesKnown ? GlassAreas : TArray<FBox2D>(); }
 	/** How many of the last notes open the details when clicked. */
 	int32 GetClickableNotes() const { return AreHazardsOnShow() ? (bOverlay ? 2 : 3) : 1; }
 	bool IsLayerOn(const TCHAR* Layer) const;
