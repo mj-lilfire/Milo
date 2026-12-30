@@ -280,7 +280,7 @@ class Overlay:
             if best is None: continue
             _, sd, bx, by, B = best
             self.side[cp["id"]] = sd; boxes.append(B); self.held += [B] if summit is not None else []; self.drawn.append((cp["id"], tuple(v / S for v in B)))
-            A = int(255 * a); d.rounded_rectangle(B, radius=8 * self.u * S, fill=(12, 16, 26, int(118 * a)))
+            A = int(255 * a); d.rounded_rectangle(B, radius=8 * self.u * S, fill=(8, 10, 16, int(165 * a)))
             d.line([(x, y), (bx - m if sd == 1 else bx + w + m, by + h * .5)], fill=(255, 255, 255, int(190 * a)), width=max(1, int(2.2 * self.u * S)))
             q = 9 * self.u * S; ring = max(1, int(4 * self.u * S))
             if cp["estimated"]: d.ellipse([x - q, y - q, x + q, y + q], outline=(255, 255, 255, A), width=ring)
@@ -333,12 +333,12 @@ class Overlay:
         w = max(sum(d.textlength(c, font=f) for c in l) + tr * f.size * (len(l) - 1) for l in lines); p = .55 * f.size
         if "x" in k: mid = min(max(k["x"] * self.W * S + (w / 2 if k.get("align") == "left" else 0), x0 + w / 2 + p), x1 - w / 2 - p)     # x: 0 left, 1 right
         self.boxes = getattr(self, "boxes", {}); self.boxes[kind] = tuple(v / S for v in (mid - w / 2 - p, y - f.size - p * .6, mid + w / 2 + p, y + (len(lines) - 1) * f.size * 1.4 + p))
-        ink = tuple(k["ink"]) if "ink" in k else (255, 250, 242)
+        ink = tuple(k["ink"]) if "ink" in k else (255, 250, 242) if kind == "height" else (255, 255, 255)
         if kind == "height" and "ink" not in k:                  # a soft shade so white numbers read over snow
             m = Image.new("L", (im.width // 4, im.height // 4), 0); e = ImageDraw.Draw(m); e.rounded_rectangle([(mid - w / 2 - p) / 4, (y - f.size) / 4, (mid + w / 2 + p) / 4, (y + p * .5) / 4], radius=int(f.size / 8), fill=int(105 * a))
             m = m.filter(ImageFilter.GaussianBlur(f.size / 7)).resize(im.size, Image.BILINEAR); im.alpha_composite(Image.merge("RGBA", [Image.new("L", im.size, q) for q in (10, 14, 26)] + [m]))
         if kind != "height":
-            d.rounded_rectangle([mid - w / 2 - p, y - f.size - p * .6, mid + w / 2 + p, y + (len(lines) - 1) * f.size * 1.4 + p], radius=8 * u, fill=(12, 16, 26, int(130 * a)))
+            d.rounded_rectangle([mid - w / 2 - p, y - f.size - p * .6, mid + w / 2 + p, y + (len(lines) - 1) * f.size * 1.4 + p], radius=8 * u, fill=(8, 10, 16, int((180 if kind == "credit" else 160) * a)))
         for l in lines: tracked(d, (mid, y), l, f, tr, ink + (A,), "m"); y += f.size * 1.4
 
 

@@ -94,6 +94,17 @@ def test_whole_route_stays_up():
     for f in glob.glob("shots/*first*-plan.json"):
         r = json.load(open(f, encoding="utf-8"))["route"]; full = r["end"] - .5 - r["start"] - r["draw_seconds"]; assert full >= 4, (f, full)
 
+def test_credits_are_readable():
+    """full strength for 2.5 s inside the film, and at least 7:1 contrast even over pure white snow"""
+    import glob, json, re
+    lum = lambda v: float(np.dot(np.where(v / 255 <= .04045, v / 255 / 12.92, ((v / 255 + .055) / 1.055) ** 2.4), [.2126, .7152, .0722]))
+    for f in sorted(glob.glob("shots/*first*-plan.json")):
+        p = json.load(open(f, encoding="utf-8")); s = json.load(open(re.sub(r"(-clear-sky)?-plan|-16x9|-9x16", "", f))); k = next(q for q in p["captions"] if q["kind"] == "credit")
+        up = min(k["end"] - .5, s["seconds"]) - (k["start"] + .5); assert up >= 2.5 - 1e-6, (f, up)
+        c = cam([-12, 0, 7], [0, 0, 8.5]); c["width"], c["height"] = (1080, 1920) if "9x16" in f else (1920, 1080); v = o.Overlay(c, dict(peak=p["peak"], captions=[dict(k, start=-9, end=99)])); a = np.asarray(v.frame(0), float); b = [int(q) for q in v.boxes["credit"]]
+        r = a[b[1] + 4:b[3] - 4, b[0] + 8:b[2] - 8]; over = r[..., :3] * r[..., 3:] / 255 + 255 * (1 - r[..., 3:] / 255); y = over.mean(-1); back, text = np.median(over.reshape(-1, 3), 0), over.reshape(-1, 3)[y.argmax()]
+        ratio = (lum(text) + .05) / (lum(back) + .05); assert ratio >= 7, (f, ratio)
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):
