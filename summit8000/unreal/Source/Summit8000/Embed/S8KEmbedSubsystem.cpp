@@ -887,6 +887,7 @@ void US8KEmbedSubsystem::ClearScene()
 	HazardsLaid = 0;
 	HazardsSent = 0;
 	HazardsLost = 0;
+	HazardStatus.Reset();
 	HazardsWantedAt = 0.0;   // a new peak: the web tool gets its time again
 }
 
@@ -972,6 +973,7 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 				}
 			}
 			Point.bSummit = ReadText(Object, TEXT("kind")) == TEXT("summit");
+			Point.bFeature = ReadText(Object, TEXT("kind")) == TEXT("feature");
 			// Filled only when the page says the position was sourced.
 			Point.bDerived = ReadText(Object, TEXT("placement")) != TEXT("sourced");
 			Point.Label = ReadText(Object, TEXT("name")) + TEXT(", ") + Metres(AltM);
@@ -1108,7 +1110,7 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	TArray<FString> Out;
 	if (bCreditsOpen)
 	{
-		if (Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")))
+		if (AreHazardsOnShow())
 		{
 			S8KEmbedPrivate::AddWrapped(Out, FString(TEXT("Hazard areas, worked out from: ")) + (HazardBasis.IsEmpty() ? FString(TEXT("not stated by the web tool")) : HazardBasis) + TEXT("."));
 			Out.Add(TEXT("Outline: solid most serious, dashed middle, dotted least."));
@@ -1157,9 +1159,15 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 			Out.Add(Caution);
 		}
 	}
-	if (Hazards.Num() > 0 && IsLayerOn(TEXT("hazards")))
+	const FString HazardProblem = GetHazardProblem();
+	if (!HazardProblem.IsEmpty())
 	{
-		// Never dropped while the cells are shown. The full basis is one click away.
+		Out.Add(HazardProblem);
+	}
+	if (AreHazardsOnShow())
+	{
+		// Never dropped while the layer is on, whether or not there are areas to draw: the page leaves
+		// out its own warning because of the "hazardNotes" promise in hello.
 		const FString HazardNote = TEXT("Hazard areas from slope shape only. Not an avalanche forecast.");
 		// The line that stops the areas being misread stays in sight; what each outline and colour is
 		// called is one click away.
@@ -1175,11 +1183,6 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 			Out.Add(HazardNote);
 			Out.Add(HazardKey);
 		}
-	}
-	const FString HazardProblem = GetHazardProblem();
-	if (!HazardProblem.IsEmpty())
-	{
-		Out.Add(HazardProblem);
 	}
 	FString Credit = CreditLine;
 	if (const FString* Date = SnowDates.Find(CurrentLevel))
@@ -1489,6 +1492,14 @@ void US8KEmbedSubsystem::ReadHazards(const TSharedPtr<FJsonObject>& Payload)
 	HazardsSent = 1;   // until it has been read this counts as something sent and lost
 	HazardsLost = 1;
 	HazardMessageAt = FPlatformTime::Seconds();
+	// "ready" or "working" given while the layer was off says nothing about the layer being on. A
+	// failure is always worth saying: it can come from the page's Hazards tab.
+	HazardStatus = ReadText(Payload, TEXT("status"));
+	if (!AreHazardsWanted() && HazardStatus != TEXT("failed"))
+	{
+		HazardStatus.Reset();
+	}
+	HazardReason = ReadText(Payload, TEXT("reason")).Left(120);
 	HazardBasis = ReadText(Payload, TEXT("basis"));
 	if (!ReadNumber(Payload, TEXT("cellSizeKm"), CellKm) || CellKm <= 0.0 || CellKm > 1.0 || !Payload->HasTypedField<EJson::Array>(TEXT("cells")))
 	{
@@ -1639,9 +1650,22 @@ FString US8KEmbedSubsystem::GetHazardProblem() const
 {
 	// Ground without colour must never be taken for ground without hazard. So whenever the layer is
 	// on and there is nothing, or not everything, to see, the screen says so.
-	if (!AreHazardsWanted())
+	if (!AreHazardsOnShow() && HazardStatus != TEXT("failed"))
 	{
 		return FString();
+	}
+	if (Hazards.Num() == 0 && HazardsSent == 0 && HazardStatus == TEXT("ready"))
+	{
+		return TEXT("No ground here meets the slope limits. This does not mean there is no hazard.");
+	}
+	if (Hazards.Num() == 0 && HazardStatus == TEXT("working"))
+	{
+		return TEXT("Hazard areas are not shown yet: waiting for the web tool.");
+	}
+	if (Hazards.Num() == 0 && HazardStatus == TEXT("failed"))
+	{
+		return HazardReason.IsEmpty() ? FString(TEXT("Hazard areas could not be shown. This does not mean there is no hazard."))
+			: FString::Printf(TEXT("Hazard areas could not be shown: %s. This does not mean there is no hazard."), *HazardReason);
 	}
 	if (Hazards.Num() == 0)
 	{
@@ -1671,6 +1695,10 @@ void US8KEmbedSubsystem::UpdateHazards()
 	UWorld* World = LastWorld.Get();
 	if (!AreHazardsWanted())
 	{
+		if (HazardStatus != TEXT("failed"))
+		{
+			HazardStatus.Reset();
+		}
 		HazardsWantedAt = 0.0;
 	}
 	else if (HazardsWantedAt == 0.0)
@@ -2215,6 +2243,7 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 			}
 			Layers->SetBoolField(TEXT("wind"), false);
 			Protocol.SetLocalState(TEXT("layers"), MakeShared<FJsonValueObject>(Layers), true);
+			GoToViewpoint();   // the flying test left the camera high up
 			TestFrames = 100;
 			TestBegan = 0.0;
 			return;

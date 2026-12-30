@@ -22,4 +22,4 @@ mv "$P"/titled/part*/*.png "$P/titled/" 2>/dev/null; rmdir "$P"/titled/part* 2>/
 echo "titled frames: $(ls "$P"/titled/*.png | wc -l) of $N; matte: ${MAT:+yes}"
 enc() { ffmpeg -y -loglevel error -framerate 24 -start_number $3 -i "$1" -i "$M" -c:v libx264 -crf ${4:-17} -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k -af "afade=t=in:d=2,afade=t=out:st=$(python -c "print(max($D-3,0))"):d=3" -t $D -movflags +faststart "$2" && echo "wrote $2"; }
 S0=$(ls "$P"/$STEM.*.png | head -1 | sed 's/.*\.\([0-9]*\)\.png/\1/' | sed 's/^0*\(.\)/\1/')
-enc "$P/$STEM.%04d.png" "Renders/movies/$3_clean.mp4" $S0 & enc "$P/titled/%05d.png" "Renders/movies/$3_titled.mp4" 0 & enc "$P/titled/%05d.png" "Renders/movies/$3_titled_small.mp4" 0 24 & wait
+enc "$P/$STEM.%04d.png" "Renders/movies/$3_clean.mp4" $S0 & enc "$P/titled/%05d.png" "Renders/movies/$3_titled.mp4" 0 & enc "$P/titled/%05d.png" "Renders/movies/$3_titled_small.mp4" 0 19 & wait

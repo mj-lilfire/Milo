@@ -130,6 +130,9 @@ void FS8KEmbedProtocol::PostHello()
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("glassBlur")));
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("cloudLook")));
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("hazardClass")));
+	// A promise: both hazard warning lines are on screen whenever the layer is on. The page leaves
+	// out its own on the strength of it. Do not list this unless GetCaptions keeps it true.
+	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("hazardNotes")));
 	Hello->SetArrayField(TEXT("capabilities"), Capabilities);
 	Hello->SetNumberField(TEXT("protocol"), 1);
 	Hello->SetBoolField(TEXT("reply"), true);

@@ -34,6 +34,7 @@ namespace S8KMapStyle
 	static const double SelectedSize = 18.0;
 	static const double PlateHeight = 24.0;
 	static const double StemHeight = 30.0;
+	static const double FeatureRange = 400000.0;   // 4 km
 }
 
 void SS8KMapOverlay::Construct(const FArguments& InArgs, US8KEmbedSubsystem* InOwner)
@@ -173,7 +174,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			return FMath::Abs(Out.X) < 20000.0 && FMath::Abs(Out.Y) < 20000.0;
 		};
 
-		if (Host->IsLayerOn(TEXT("hazards")) && Host->GetHazards().Num() > 0)
+		if (Host->GetHazards().Num() > 0)
 		{
 			// All cells in one drawing call. What is behind a ridge is left out: a wash of colour
 			// showing through a mountain would be read as being on it.
@@ -327,6 +328,10 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 				if (!Point.bOnGround || !ToLocal(Point.World, At))
 				{
 					continue;
+				}
+				if (Point.bFeature && !Point.bSelected && FVector::Dist(Eye, Point.World) > S8KMapStyle::FeatureRange)
+				{
+					continue;   // from afar, steps and cols only crowd the summit
 				}
 				const int32 Behind = Point.bInSight ? 0 : 1;
 				const float Alpha = Point.bInSight ? 1.0f : S8KMapStyle::BehindAlpha;
