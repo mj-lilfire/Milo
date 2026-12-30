@@ -25,6 +25,12 @@ namespace S8KEmbedMath
 		return bStartLive ? Page + TEXT("&start=live") : Page;
 	}
 
+	/** The lens across the view, from the lens up and down it, for a view of this width over height. */
+	inline double AcrossFov(double UpDownDeg, double Aspect)
+	{
+		return 2.0 * FMath::RadiansToDegrees(FMath::Atan2(FMath::Tan(FMath::DegreesToRadians(UpDownDeg) * 0.5) * Aspect, 1.0));
+	}
+
 	/** Local kilometres (x east, y north) and metres above sea level to a level position in cm. */
 	inline FVector KmToWorld(double XKm, double YKm, double AltM)
 	{

@@ -10,7 +10,8 @@ Rules built in, so a film cannot break them by accident:
   * anything else is dashed, comes from approx/, and carries the label "Approximate, not mapped" by itself
   * camps whose position is missing, or disagrees with the ground, are never drawn
   * camps placed by calculation get a hollow marker and the word "estimated"
-  * parts of a line hidden by the mountain are not drawn
+  * parts of a line hidden by the mountain are not drawn, unless the plan's route has "hidden": then they are faint, without a dark edge,
+    and the caption "Faint line: behind the mountain" shows while there are any; solid still means mapped and dashed still means not mapped
   * at most four labels on wide films and three on tall ones, never overlapping; text faces the viewer and stays inside the safe area
 """
 import argparse, glob, json, math, os, re, subprocess, sys
@@ -24,6 +25,7 @@ OK, DERIVED = "sourced", "derived"
 KNOWN_GAPS = {"everest-north-col": [(372, 118)]}   # index of the point before the gap, metres; see camp-positions/everest-lhotse.md
 MAX_LABELS = {"wide": 4, "tall": 3}
 R_KM = 6371.0
+FAINT = "Faint line: behind the mountain"
 
 
 class Terrain:
@@ -219,11 +221,12 @@ class Overlay:
         self.solid = len(self.pieces); self.mapped = self.total
         if r and r.get("approximate"): q, self.total = approximate(r["id"], self.ter, self.total); self.pieces = self.pieces + q; self.sure = approximate.sure
         self.u = min(self.W, self.H) / 1080.0; self.side = {}; self.drawn = []
+        if r and r.get("hidden") and not any(k["kind"] == "faint" and k["text"].replace("\n", " ") == FAINT for k in plan.get("captions", [])): raise ValueError(f"a plan that shows hidden parts needs a caption of kind 'faint' saying '{FAINT}'")
 
     def frame(self, i):
         t = i / self.fps; S = 2; W, H, u = self.W, self.H, self.u
         c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), W, H)
-        im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn = []
+        c.t = t; im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn = []
         r = self.plan.get("route"); q = self.plan.get("summit_label"); self.held = []
         if q and q["start"] < t < q["end"]: self._labels(d, c, fade(t, q["start"], q["end"], .5, .3), self.total, S, None, summit=q["text"])
         if r:
@@ -233,6 +236,7 @@ class Overlay:
         if k and k["start"] < t < k["end"]: self._title(im, c, k, fade(t, k["start"], k["end"], k.get("reveal", 2.5), 1.3), i, S)
         for k in self.plan.get("captions", []):
             a = fade(t, k["start"], k["end"])
+            if k["kind"] == "faint": w = self.faint_window(); a = fade(t, w[0], min(w[1], r["end"])) if w and r.get("hidden") else 0
             if a > 0: self._caption(im, k, a, S)
         return im.resize((W, H), Image.LANCZOS)
 
@@ -247,20 +251,22 @@ class Overlay:
 
     def _route(self, d, c, a, upto, S):
         rgb = tuple(self.plan["route"].get("colour", [255, 158, 44])); w = 7.5 * self.u * S; head = None
-        for layer in (0, 1):                                     # dark edge first, colour on top
+        faint = self._faint(c.t) if hasattr(c, "t") else 0
+        for layer in ((-1, 0, 1) if faint else (0, 1)):          # hidden parts, then dark edge, then colour on top
             for n, (P, s) in enumerate(self.pieces):
                 dash = n >= self.solid; k = s <= upto + 1e-9
                 if k.sum() < 2: continue
                 Q = P[k]; x, y, front = c.project(Q + [0, 0, .012])
-                vis = self._vis(c, P, s)[k] & front
-                if vis[-1]: head = (x[-1] * S, y[-1] * S)
+                vis = self._vis(c, P, s)[k] & front; seen = vis[-1]
+                if layer == -1: gone = ~self._vis(c, P, s)[k]; vis = (gone | np.r_[gone[1:], False] | np.r_[False, gone[:-1]]) & front     # one step into the visible part, so the two meet
+                if layer != -1 and seen: head = (x[-1] * S, y[-1] * S)
                 if dash:                                         # evenly spaced on screen as the line finishes drawing, then fixed to the ground so they never crawl
                     weak = self.sure[n - self.solid] == "weak"; u = self._even(n)[k] / (self.u / self.W); vis = vis & ((u / (40 if weak else 34) % 1) < (.42 if weak else .6))     # least certain: shorter dashes, wider gaps
                 run = []
                 for q in range(len(Q) + 1):
                     if q < len(Q) and vis[q]: run.append((x[q] * S, y[q] * S)); continue
                     if len(run) > 1:
-                        d.line(run, fill=(12, 16, 26, int(150 * a)) if layer == 0 else rgb + (int(255 * a),), width=int(w * (1.75 if layer == 0 else 1) * (.92 if dash else 1)), joint="curve")
+                        d.line(run, fill=(12, 16, 26, int(150 * a)) if layer == 0 else rgb + (int(255 * a * (faint if layer == -1 else 1)),), width=int(w * (1.75 if layer == 0 else 1) * (.92 if dash else 1)), joint="curve")
                     run = []
         if head and upto < self.total - 1e-6:
             q = w * 1.0; d.ellipse([head[0] - q, head[1] - q, head[0] + q, head[1] + q], fill=(255, 244, 226, int(255 * a)))
@@ -268,11 +274,30 @@ class Overlay:
         if any(s[0] < upto for P, s in self.pieces[self.solid:]): self._approx_label(d, c, a, upto, S)
         self._labels(d, c, a, upto, S, rgb)
 
+    def _faint(self, t):
+        """strength of the hidden parts at time t; 0 when the plan does not ask for them. "hidden": {"strength": 0.3, "start": seconds}"""
+        h = self.plan["route"].get("hidden")
+        if not h: return 0
+        h = h if isinstance(h, dict) else {}; return h.get("strength", .3) * min(max(t - h.get("start", 0), 0) / 1.2, 1)
+
+    def faint_window(self):
+        """(first, last) second at which a hidden part of at least 0.2% of the frame is on screen: the caption stays up from the first such moment to the last, or None"""
+        if not hasattr(self, "_fw"):
+            r = self.plan["route"]; T = []
+            for t in np.arange(r["start"], r["end"], .25):
+                if self._faint(t) <= 0: continue
+                c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), 1000, 1000 * self.H / self.W); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); up = f * f * (3 - 2 * f) * self.total; long = 0
+                for P, s in self.pieces:
+                    x, y, ok = c.project(P); g = ~self._bridge(c.visible(P, self.ter), s) & ok & (s <= up) & (x > 0) & (x < 1000) & (y > 0) & (y < c.H); long += (np.hypot(np.diff(x), np.diff(y)) * (g[1:] & g[:-1])).sum()
+                if long > 2: T.append(t)
+            self._fw = (max(T[0] - .4, r["start"]), T[-1] + .6) if T else None
+        return self._fw
+
     def _approx_label(self, d, c, a, upto, S):
         """No dashed line without its label: this is drawn by the overlay itself, not by the plan"""
         x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; L = []; allp = []
         for n, (P, s) in enumerate(self.pieces):
-            x, y, ok = c.project(P); v = self._vis(c, P, s) & ok & (x * S > x0) & (x * S < x1) & (y * S > y0) & (y * S < y1); allp.append(np.c_[x, y][ok][::3] * S)
+            x, y, ok = c.project(P); v = (self._vis(c, P, s) | bool(self.plan["route"].get("hidden"))) & ok & (x * S > x0) & (x * S < x1) & (y * S > y0) & (y * S < y1); allp.append(np.c_[x, y][ok][::3] * S)
             if n >= self.solid: L.append(np.c_[x, y][v] * S)
         L = np.concatenate(L); allp = np.concatenate(allp); f = font((26 if self.W > self.H else 30) * self.u * S, 600, 100); lines = ["Approximate, not mapped"] if self.W > self.H else ["Approximate,", "not mapped"]; m = 10 * self.u * S
         if not len(L): return
@@ -396,9 +421,9 @@ class Overlay:
             if best: self.quiet[id(k)] = (best[1] - .15 * t) / h
 
     def _caption(self, im, k, a, S):
-        """kinds: height (number + unit), note (one honest line), credit (small, several lines)"""
+        """kinds: height (number + unit), note (one honest line), faint (the key for hidden parts, shown only while there are any), credit (small, several lines)"""
         d = ImageDraw.Draw(im); x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; mid = self.W * S / 2; A = int(255 * a); u = self.u * S
-        kind = k.get("kind", "note"); size = ({"height": 32, "note": 36, "credit": 25} if self.H > self.W else {"height": 28, "note": 28, "credit": 22})[kind]; size = k.get("size", size) * u; lines = k["text"].split("\n")
+        kind = k.get("kind", "note"); size = ({"height": 32, "note": 36, "faint": 28, "credit": 25} if self.H > self.W else {"height": 28, "note": 28, "faint": 22, "credit": 22})[kind]; size = k.get("size", size) * u; lines = k["text"].split("\n")
         y = k["y"] * self.H * S if isinstance(k.get("y"), (int, float)) else self.quiet[id(k)] * self.H * S if id(k) in getattr(self, "quiet", {}) else y1 - size * .4 - (len(lines) - 1) * size * 1.4
         f = font(size, 700 if kind == "height" else 500, 125 if kind == "height" else 100); tr = .10 if kind == "height" else .02
         while max(sum(d.textlength(c, font=f) for c in l) + tr * f.size * len(l) for l in lines) > x1 - x0: f = font(f.size - 1, 500, 100)

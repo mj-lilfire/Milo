@@ -36,12 +36,15 @@ def make(i):
         if v: cr = "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors." + ("\nDashed line: our approximation. 3D visualisation." if q["approx"] else "\n3D visualisation.") + ("\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative." if q.get("smoothed") else "\nFine rock and snow detail\nand cloud are illustrative.")
         a, b = q["draw"]; end = T - 3.1; assert end - .5 - a - b >= 4 - 1e-6, (i, "the whole route must stay up four seconds")
         pl = dict(peak=q["peak"], title=dict(text=name, start=.2 if v else 1.0, end=5.5 if v else 7.5, reveal=1.2 if v else 2.5, width=W[sh], foot=foot, light=q["tone"]), summit_label=dict(text=q["label"], start=a + b, end=T + .4),
-                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {})),
+                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {})),
                   captions=[hc, dict(kind="note", start=a, end=end - .2, text=q["note"][1 if v else 0], y=.6, size=28 if v else 22), dict(kind="credit", text=cr, start=end + .05, end=T + .6, **({"y": round(.645 - cr.count("\n") * 25 * 1.4 / 1920, 4)} if v else {}))])
+        if q.get("hidden"): pl["captions"].insert(2, dict(kind="faint", start=a, end=end - .2, text=o.FAINT, y=.55))
         old = os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json")          # keep where check_text.py --fix put an unchanged note
         if os.path.exists(old):
-            w = [c for c in json.load(open(old, encoding="utf-8"))["captions"] if c["kind"] == "note" and "x" in c and c["text"] == pl["captions"][1]["text"]]
-            if w: pl["captions"][1].update({k_: w[0][k_] for k_ in ("x", "y")})
+            w = [c for c in json.load(open(old, encoding="utf-8"))["captions"] if c["kind"] in ("note", "faint") and "x" in c]
+            for c in pl["captions"]:
+                for z_ in w:
+                    if (z_["kind"], z_["text"]) == (c["kind"], c["text"]): c.update({k_: z_[k_] for k_ in ("x", "y")})
         json.dump(pl, open(os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     a = os.path.join(o.HERE, "approx", q["route"] + ".json"); L = [f"# {q['label']}: where the route line comes from", "", f"Film `{i}`, route `{q['route']}`. For films only, not for navigation.", ""]; pc, km, _ = o.route(q["route"], ter)
     L += [f"- **Solid, mapped:** {km:.1f} km on the map, OpenStreetMap, as fetched for `camp-positions/`. Community-mapped, not surveyed."] if pc else ["- **Solid, mapped:** none. No open map of this route was found."]

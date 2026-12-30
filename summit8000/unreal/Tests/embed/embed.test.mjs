@@ -346,3 +346,78 @@ test('none chosen: null for the peak or the route reaches the host as null', asy
     assert.deepEqual([t.host.log.values.routeId, t.host.log.values.peakId], ['null', 'null']);
   } finally { t.stop(); }
 });
+
+test('flight: the web tool\'s own example, its controls, and what is refused', async () => {
+  const t = setup(1);
+  try {
+    const { payload } = JSON.parse(readFileSync(new URL('../../../app/embed/flight-example.json', import.meta.url), 'utf8'));
+    const f = async (words) => (await t.host.command(`F ${words}`))[0].slice(2);
+    const msg = async (extra) => (await f(`msg ${JSON.stringify(extra)}`)).split('|');
+    const at = async (time) => (await f(`at ${time}`)).trim().split(' ').map(Number);
+    const flat = (p) => [...p.positionKm, p.altM, ...p.targetKm, p.targetAltM];
+    const near = (a, b, by) => a.forEach((x, i) => assert.ok(Math.abs(x - b[i]) <= by, `${x} ${b[i]}`));
+
+    assert.deepEqual(await msg(payload), ['playing', '', '0', '1', '57']);
+    for (const p of payload.poses) near(await at(p.t), flat(p), 1e-6);          // through every pose
+    // Smooth: the speed never jumps from one tenth of a second to the next.
+    let last = null, before = null;
+    for (let i = 0; i <= 570; i += 1) {
+      const q = await at(i / 10);
+      if (last) {
+        const v = q.slice(0, 3).map((x, k) => (x - last[k]) * (k < 2 ? 1000 : 1) * 10);
+        if (before) assert.ok(Math.hypot(...v.map((x, k) => x - before[k])) < 60, `jump at ${i / 10} s`);
+        before = v;
+      }
+      last = q;
+    }
+    // Four reports a second, and one at the end.
+    let r = (await f('run 100 0.01')).split('|');
+    assert.deepEqual([r[0], Number(r[2]).toFixed(2), r[3]], ['playing', '1.00', '4']);
+    const id = payload.id;
+    assert.deepEqual((await msg({ id, action: 'pause' })).slice(0, 2), ['paused', '']);
+    assert.equal((await f('run 100 0.01')).split('|')[3], '0');                 // paused: it stays, and says nothing more
+    await msg({ id, action: 'play', speed: 2, fromT: 50 });
+    r = (await f('run 100 0.01')).split('|');
+    assert.equal(Number(r[2]).toFixed(2), '52.00');
+    r = (await f('run 400 0.01')).split('|');
+    assert.deepEqual([r[0], r[2]], ['ended', '57']);
+    assert.deepEqual((await msg({ id, action: 'play' })).slice(0, 3), ['playing', '', '0']);  // again from the start
+    assert.deepEqual((await f('stop user')).split('|').slice(0, 2), ['stopped', 'user']);
+    assert.deepEqual((await msg({ id, action: 'stop' })).slice(0, 2), ['stopped', 'page']);
+
+    const few = payload.poses.slice(0, 4), bad = async (extra) => (await msg({ ...payload, ...extra }));
+    let n = 0;
+    for (const [extra, why] of [
+      [{ poses: undefined }, /without poses/], [{ poses: few.slice(0, 1) }, /2 to 400/], [{ poses: Array(401).fill(few[0]) }, /2 to 400/],
+      [{ poses: [few[1], few[2]] }, /rise from 0/], [{ poses: [few[0], few[2], few[1]] }, /rise from 0/], [{ poses: [few[0], { t: 1 }] }, /could not be read/],
+    ]) {
+      const got = await bad({ id: `bad-${n += 1}`, ...extra });
+      assert.equal(got[0], 'stopped'); assert.match(got[1], why); assert.equal(got[3], '1');
+    }
+    assert.match((await bad({ id: undefined }))[1], /no id/);
+
+    // Closed: round and round, with an average step back to the start, or none when the ends meet.
+    assert.deepEqual((await bad({ id: 'loop', closed: true, poses: few })).slice(0, 5), ['playing', '', '0', '1', '6']);
+    near(await at(6), flat(few[0]), 1e-6);
+    r = (await f('run 700 0.01')).split('|');
+    assert.deepEqual([r[0], Number(r[2]).toFixed(2)], ['playing', '1.00']);
+    assert.equal((await bad({ id: 'ring', closed: true, poses: [...few, { ...few[0], t: 6 }] }))[4], '6');
+    near(await at(5.999), flat(few[0]), 2);
+  } finally { t.stop(); }
+});
+
+test('flight: the lift over the ground is always enough and comes on gently', async () => {
+  const t = setup(1);
+  try {
+    const lift = async (need, loop = 0) => (await t.host.command(`F lift ${loop} ${need.join(' ')}`))[0].slice(2).trim().split(' ').map(Number);
+    const need = Array(40).fill(0); need[12] = 100; need[13] = 80; need[30] = 40; need[0] = 20;
+    for (const loop of [0, 1]) {
+      const got = await lift(need, loop);
+      need.forEach((x, i) => assert.ok(got[i] >= x - 1e-9));
+      assert.ok(Math.max(...got) <= 100 + 1e-9);
+      for (let i = 1; i < got.length; i += 1) assert.ok(Math.abs(got[i] - got[i - 1]) < 45, `step at ${i}`);
+    }
+    assert.ok((await lift(need, 1)).at(-1) > 0 && (await lift(need, 0)).at(-1) === 0);
+    assert.deepEqual(await lift(Array(5).fill(0)), [0, 0, 0, 0, 0]);
+  } finally { t.stop(); }
+});
