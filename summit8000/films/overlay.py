@@ -199,7 +199,8 @@ class Overlay:
         t = i / self.fps; S = 2; W, H, u = self.W, self.H, self.u
         c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), W, H)
         im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn = []
-        r = self.plan.get("route")
+        r = self.plan.get("route"); q = self.plan.get("summit_label"); self.held = []
+        if q and q["start"] < t < q["end"]: self._labels(d, c, fade(t, q["start"], q["end"], .5, .3), self.total, S, None, summit=q["text"])
         if r:
             a = fade(t, r["start"], r["end"]); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); f = f * f * (3 - 2 * f)
             if a > 0: self._route(d, c, a, f * self.total, S)
@@ -243,11 +244,13 @@ class Overlay:
             if q[j] < .40 and (best is None or q[j] < best[0]): best = (q[j], s[j])
         return None if best is None else best[1]
 
-    def _labels(self, d, c, a, upto, S, rgb):
+    def _labels(self, d, c, a, upto, S, rgb, summit=None):
         r = self.plan["route"]; want = r.get("camps"); x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]
         cand = []
         for cp in self.camps:
-            if not (cp["id"] in want if want is not None else re.fullmatch(r"bc|abc|interim|c\d+|summit", cp["id"])): continue
+            if (cp["id"] == "summit") != (summit is not None) and (summit is not None or self.plan.get("summit_label")): continue
+            if summit is not None: cp = dict(cp, name=summit)
+            if summit is None and not (cp["id"] in want if want is not None else re.fullmatch(r"bc|abc|interim|c\d+|summit", cp["id"])): continue
             s = self._reached(cp, upto)
             if s is None:                                        # off the mapped line: only when asked for by name
                 if want is None or upto < self.total: continue
@@ -255,10 +258,10 @@ class Overlay:
             if s > upto + 1e-6 and s <= self.total: continue
             x, y, ok = c.project(cp["p"] + [0, 0, .012])
             if ok[0] and x0 < x[0] * S < x1 and y0 < y[0] * S < y1 and c.visible(cp["p"], self.ter)[0]: cand.append((s, cp, x[0] * S, y[0] * S))
-        cand.sort(key=lambda q: q[0]); boxes = []; line = [[v * S for v in c.project(P[::4])[:2]] for P, _ in self.pieces]
+        cand.sort(key=lambda q: q[0]); boxes = list(self.held); line = [[v * S for v in c.project(P[::4])[:2]] for P, _ in self.pieces]
         if cand: az, el, _ = horizon(c, self.ter, 400); hx, hy = direction_to_pixel(c, az, el); q = np.argsort(hx); hx, hy = hx[q] * S, hy[q] * S
         f1, f2 = font(33 * self.u * S, 700, 100), font(30 * self.u * S, 500, 100); m = 10 * self.u * S
-        for s, cp, x, y in cand[-min(MAX_LABELS, r.get("max_labels", MAX_LABELS)):][::-1]:   # newest first: it wins the space
+        for s, cp, x, y in cand[-(min(MAX_LABELS, r.get("max_labels", MAX_LABELS)) - len(self.held)):][::-1]:   # newest first: it wins the space
             alt = f"{cp['alt']:,.0f} m" if cp["alt"] else ""
             if cp["estimated"]: alt = (alt + "  estimated").strip()
             w = max(d.textlength(cp["name"], font=f1), d.textlength(alt, font=f2)); h = 74 * self.u * S; g = 46 * self.u * S
@@ -276,7 +279,7 @@ class Overlay:
                     if best is None or score < best[0]: best = (score, sd, bx, by, B)
             if best is None: continue
             _, sd, bx, by, B = best
-            self.side[cp["id"]] = sd; boxes.append(B); self.drawn.append((cp["id"], tuple(v / S for v in B)))
+            self.side[cp["id"]] = sd; boxes.append(B); self.held += [B] if summit is not None else []; self.drawn.append((cp["id"], tuple(v / S for v in B)))
             A = int(255 * a); d.rounded_rectangle(B, radius=8 * self.u * S, fill=(12, 16, 26, int(118 * a)))
             d.line([(x, y), (bx - m if sd == 1 else bx + w + m, by + h * .5)], fill=(255, 255, 255, int(190 * a)), width=max(1, int(2.2 * self.u * S)))
             q = 9 * self.u * S; ring = max(1, int(4 * self.u * S))

@@ -17,7 +17,7 @@ Before rendering, `check_text.py CAMERA PLAN` makes sure no caption covers the r
 
 ## Shot plans
 
-`shots/k2-first` (28 s) and `shots/everest-first` (24 s) are single moves, each with ready overlay plans in both shapes. `shots/everest-first-far` is the same film from further away, with no visible rock nearer than 8 km; use it until close Everest surfaces are good enough. `shots/everest-final-1` to `-4` (also 8 km or more) make the 80-second film; `film_starts_at` gives each shot's place in it.
+`shots/k2-first` (28 s) and `shots/everest-first` (24 s) are single moves, each with ready overlay plans in both shapes. `shots/k2-first-far` keeps 7 km from visible rock in both shapes; choose between it and `k2-first` when real frames exist. `shots/everest-first-far` is the same film from further away, with no visible rock nearer than 8 km; use it until close Everest surfaces are good enough. `shots/everest-final-1` to `-4` (also 8 km or more) make the 80-second film; `film_starts_at` gives each shot's place in it.
 
 Each plan holds camera keys, sun direction and height, and a note for the cloud. Bearings and kilometres are from the summit; heights in metres above sea level; `look` is kilometres east and north of the summit, then metres. `--check` reports speed, height above ground, whether the summit is in frame and clearly highest, how much of the line is visible, the distance to the nearest rock in frame, how much sky is left, and in how many pieces the line shows. `one_piece_from` and `least_sky` turn the last two into requirements. A plan with `nearest_rock_km` fails if anything comes closer.
 
@@ -66,6 +66,7 @@ Checked by the creative director on two real Unreal frames on 30 December 2026: 
 - `route`: `id` as in `camp-positions/`, `start`, `end` and `draw_seconds` in seconds. Optional: `camps` (list of ids), `max_labels` (3 at most), `colour`.
 - `title`: `text`, `start`, `end`, `reveal`, `width` (share of the frame), `foot` (height of the letters' feet, 0 top), `light` (`sunset` or `day`), and `style`: `wide` or `tall`. Without `style` every film uses `LETTERING` near the top of `overlay.py`, now `tall`.
 - The title hides behind the mountain using the terrain's own skyline. Cloud in front of the letters needs `--mattes`: a black and white frame for each camera frame, white where the sky is clear.
+- `summit_label`: `text`, `start`, `end`. Keeps the mountain's name on its summit after the route fades. Use it whenever another summit stands higher in the frame.
 - `captions`: `kind` is `height`, `note` or `credit`, with `start`, `end`, `text` and optional `y` (0 top, 1 bottom). `"y": "auto"` puts the line on the darkest, calmest strip in the lower part of the frame; it needs `--plates`. `ink` sets the text colour: use it only over bright cloud.
 - When the camera file lists the sun, the letters are slightly warmer on the sun side.
 

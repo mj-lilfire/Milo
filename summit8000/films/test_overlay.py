@@ -82,6 +82,13 @@ def test_every_credit_is_honest():
         c = " ".join(k["text"].replace("\n", " ") for k in json.load(open(f, encoding="utf-8"))["captions"] if k["kind"] == "credit")
         for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
 
+def test_everest_is_named_to_the_end():
+    import json, make_camera as m
+    for sh in ("16x9", "9x16"):
+        c, _ = m.build(json.load(open("shots/everest-first-far.json")), sh); v = o.Overlay(dict(c, width=c["width"] // 4, height=c["height"] // 4), json.load(open(f"shots/everest-first-far-{sh}-plan.json", encoding="utf-8")))
+        for t in (19.2, 21.5, 23.9):
+            v.frame(int(t * 24)); n = [q[0] for q in v.drawn]; assert n.count("summit") == 1 and len(n) <= 3, (sh, t, n)
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):

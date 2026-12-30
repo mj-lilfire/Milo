@@ -1,0 +1,113 @@
+{
+ "id": "k2-first-far",
+ "peak": "k2",
+ "route": "k2-abruzzi",
+ "summit": [
+  35.881372,
+  76.513134
+ ],
+ "summit_m": 8607,
+ "fps": 24,
+ "seconds": 28,
+ "title_until": 8.0,
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 113,
+   "height": 27
+  },
+  {
+   "t": 28,
+   "azimuth": 113,
+   "height": 27
+  }
+ ],
+ "cloud": "Bank top 6,600 m from 0 to 9 s, drifting slowly. It sinks and thins from 9 s and must be below 5,100 m by 15 s, before the line starts. Nothing in front of the letters or above the summit.",
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 177.5,
+   "km": 15.6,
+   "alt": 7180,
+   "look": [
+    -0.1,
+    0,
+    8105
+   ],
+   "hfov": {
+    "16x9": 27,
+    "9x16": 17.6
+   },
+   "look_9x16": [
+    -0.07,
+    0,
+    7700
+   ]
+  },
+  {
+   "t": 7.8,
+   "bearing": 178.5,
+   "km": 14.4,
+   "alt": 7320,
+   "look": [
+    -0.1,
+    0,
+    8105
+   ],
+   "hfov": {
+    "16x9": 27,
+    "9x16": 17.6
+   },
+   "look_9x16": [
+    -0.07,
+    0,
+    7700
+   ]
+  },
+  {
+   "t": 20.5,
+   "bearing": 186.5,
+   "km": 15.8,
+   "alt": 9000,
+   "look": [
+    0.45,
+    -1.75,
+    6640
+   ],
+   "hfov": {
+    "16x9": 40,
+    "9x16": 20.5
+   },
+   "look_9x16": [
+    0.62,
+    -1.75,
+    7430
+   ]
+  },
+  {
+   "t": 28,
+   "bearing": 188,
+   "km": 15.7,
+   "alt": 9150,
+   "look": [
+    0.45,
+    -1.8,
+    6640
+   ],
+   "hfov": {
+    "16x9": 40,
+    "9x16": 20.5
+   },
+   "look_9x16": [
+    0.62,
+    -1.8,
+    7520
+   ]
+  }
+ ],
+ "sun_stands_for": "about 08:05 Pakistan time on 25 September (or 08:21 on 19 March), calculated",
+ "one_piece_from": 15,
+ "nearest_rock_km": 7,
+ "least_sky": 0.03,
+ "note": "For 9:16. 16:9 already keeps 7 km in k2-first."
+}

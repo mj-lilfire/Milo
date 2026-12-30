@@ -37,5 +37,10 @@
    "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors.\n3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
    "y": 0.51
   }
- ]
+ ],
+ "summit_label": {
+  "text": "Everest",
+  "start": 18.4,
+  "end": 24.4
+ }
 }

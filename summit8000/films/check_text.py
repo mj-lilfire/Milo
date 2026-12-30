@@ -17,8 +17,8 @@ def check(cam, plan, every=.5):
                 for P, s in v.pieces:
                     k = s <= f * v.total; x, y, z = c.project(P[k]) if k.any() else (np.array([]),) * 3; hit = (x > b[0] - 3) & (x < b[2] + 3) & (y > b[1] - 3) & (y < b[3] + 3) if len(x) else np.array([False])
                     if hit.any() and (c.visible(P[k][hit], v.ter)).any(): bad.append(f"{t:.1f} s: {kind} covers the route")
-                for n, q in v.drawn:
-                    if b[0] < q[2] and q[0] < b[2] and b[1] < q[3] and q[1] < b[3]: bad.append(f"{t:.1f} s: {kind} covers label {n}")
+            for n, q in v.drawn:
+                if b[0] < q[2] and q[0] < b[2] and b[1] < q[3] and q[1] < b[3]: bad.append(f"{t:.1f} s: {kind} covers label {n}")
             if b[0] < 0 or b[1] < 0 or b[2] > v.W or b[3] > v.H: bad.append(f"{t:.1f} s: {kind} leaves the frame")
     return bad
 
