@@ -1,0 +1,47 @@
+"""Writes route-check.md and one small map per route, for a climber or guide to check.   python route_check.py"""
+import json, math, os
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+import overlay as o
+
+Q = {  # route: (what is least certain, questions with a yes or no answer)
+ "k2-abruzzi": ("Everything above Camp 3. The line past the hanging ice and up to the summit is not resolved.", ["Does the line follow the crest you would climb between Camp 1 and Camp 3?", "Is the Shoulder where point 2 is?", "Above the Shoulder, does the line pass on the correct side of the hanging ice?"]),
+ "broad-peak-west-face": ("The last part along the summit ridge. Our ground there is about 130 m too low.", ["Does the line reach the ridge at the right col?", "Is the Rocky Summit where point 1 is?", "Is point 2 the main summit, not the Central or Rocky Summit?"]),
+ "lhotse-west-face": ("Where the line leaves the Everest route and enters the couloir.", ["Do climbers turn right about here, above the Yellow Band?", "Is the high camp near point 1?", "Is this the couloir used to reach the summit?"]),
+ "dhaulagiri-ne-ridge": ("Above Camp 3. We draw the 1960 ridge line; teams now cross the face just below it.", ["Does the line pass the Eiger rock wall on the correct side?", "Does it follow the ridge correctly from the Northeast Col to Camp 3?", "Is it fair to say teams now climb just below the ridge we draw?"]),
+ "makalu-nw-ridge": ("The slope below Makalu La, and everything above point 2. The lower route is left out.", ["Does the route reach Makalu La from this side and by this slope?", "From the pass, does it cross to point 2 on the correct side of the ridge?", "Is the French Couloir close to the last part of the line?"]),
+ "gasherbrum-i-japanese-couloir": ("Which gully is the Japanese Couloir, and the slopes above it.", ["Is Camp 2 near point 1?", "Is the couloir the one we follow between points 1 and 2?", "Does the line above point 2 match the way climbers go?"]),
+ "gasherbrum-ii-sw-ridge": ("All of it. The choice of spur is a judgement. The top is left out.", ["Is this the Banana Ridge, between Camp 1 and point 1?", "Is Camp 2 near point 1?", "Are points 2 and 3 on the normal route?"]),
+ "nanga-parbat-kinshofer": ("The gullies between Camps 1 and 2, the basin crossing and the summit gully.", ["Is Camp 1 near point 1?", "Is this the gully that leads to the Kinshofer Wall?", "Does the route cross the Bazhin Basin about where we show it?"]),
+ "kangchenjunga-sw-face": ("Above the Great Shelf. The Gangway cannot be picked out on our ground. The lower route is left out.", ["Does the line start on the plateau used for Camp 2?", "Is the Great Shelf where point 2 is?", "Does the Gangway start near point 2?"]),
+ "shishapangma-north": ("The snow slopes between points 1 and 2. We draw the classic ridge; many teams now cross lower down.", ["Does the route use this glacier from Advance Base Camp?", "Does the classic route pass the saddle at point 3?", "Is it fair to say many teams now cross lower than the ridge?"]),
+ "cho-oyu-nw-ridge": ("All of it. The lower route is left out.", ["Is Camp 1 at the start of the dashed line?", "Is Camp 2 near point 1?", "Does the line cross the Yellow Band and summit plateau in the right place?"]),
+ "annapurna-north-face": ("Whether the mapped line belongs to this route at all. Nothing is drawn above about 5,900 m.", ["Is the mapped line part of today's normal route?", "Does it end near Camp 2?", "Could you mark which rib is the Dutch Rib on this map?"])}
+
+def picture(rid, d, out, W=900):
+    t = o.Terrain(d["peak"]); solid = [p for p, _ in o.route(rid, t)[0]]; ap = [p for p, _ in o.approximate(rid, t, 0)[0]] if d["sections"] else []; top = next(c["p"] for c in o.route(rid, t)[2] if c["id"] == "summit")
+    P = np.concatenate(ap + [top[None]] + [s[np.hypot(*(s - (ap[0][0] if ap else s[0]))[:, :2].T) < (2 if ap else 9)] for s in solid]); lo, hi = P[:, :2].min(0) - .7, P[:, :2].max(0) + .7; side = max(hi - lo); mid = (lo + hi) / 2; lo = mid - side / 2; k = W / side
+    X, Y = np.meshgrid(lo[0] + (np.arange(W) + .5) / k, lo[1] + side - (np.arange(W) + .5) / k); Z = t.at(X, Y) * 1000; gy, gx = np.gradient(Z, 1000 / k); gy = -gy; h = np.clip((.55 * gx - .55 * gy + .63) / np.sqrt(1 + gx ** 2 + gy ** 2), 0, 1); I = np.repeat((95 + 155 * h)[..., None], 3, 2)
+    for st, c, a in ((100, (70, 110, 200), .35), (500, (25, 40, 130), .8)):
+        q = np.floor(Z / st); m = np.zeros(Z.shape, bool); m[:-1] |= q[:-1] != q[1:]; m[:, :-1] |= q[:, :-1] != q[:, 1:]; I[m] = I[m] * (1 - a) + np.array(c) * a
+    im = Image.fromarray(I.astype("uint8")); D = ImageDraw.Draw(im); f = o.font(19, 600); xy = lambda p: ((p[0] - lo[0]) * k, (lo[1] + side - p[1]) * k)
+    for s in solid: D.line([xy(p) for p in s], fill=(20, 20, 20), width=8); D.line([xy(p) for p in s], fill=(255, 158, 44), width=5)
+    for s in ap:
+        u = np.r_[0, np.cumsum(np.hypot(*np.diff(s[:, :2], axis=0).T))] * k; q = np.arange(0, u[-1], 1.); px, py = np.interp(q, u, s[:, 0]), np.interp(q, u, s[:, 1])
+        for a in range(0, len(q), 18):
+            e = [xy((px[i], py[i])) for i in range(a, min(a + 11, len(q)))]
+            if len(e) > 1: D.line(e, fill=(20, 20, 20), width=8); D.line(e, fill=(255, 90, 40), width=5)
+    def tag(p, s): x, y = xy(p); w = D.textlength(s, font=f); D.ellipse([x - 7, y - 7, x + 7, y + 7], fill="white", outline="black", width=2); x0 = x + 12 if x + 24 + w < W else x - 20 - w; y = min(max(y, 16), W - 16); D.rectangle([x0 - 4, y - 14, x0 + w + 4, y + 14], fill=(15, 15, 20)); D.text((x0, y), s, font=f, fill="white", anchor="lm")
+    for n, s in enumerate(ap, 1): tag(s[-1], str(n))
+    if ap: tag(ap[0][0], "start")
+    if not ap or np.hypot(*(ap[-1][-1] - top)[:2]) > .15: tag(top, "summit")
+    D.line([(20, W - 22), (20 + k, W - 22)], fill="black", width=5); D.text((20, W - 32), "1 km, north is up", font=f, fill="black", anchor="ls"); im.save(out, quality=82)
+
+if __name__ == "__main__":
+    F = json.load(open(os.path.join(o.HERE, "films.json"), encoding="utf-8")); label = {q["route"]: q["label"] for q in F.values()}; os.makedirs(os.path.join(o.HERE, "route-check"), exist_ok=True)
+    L = ["# Route check for a climber or guide", "", "We drew these lines for short films. **Solid** is a line mapped by volunteers on OpenStreetMap. **Dashed** is our own estimate from published descriptions and the shape of the ground. Nobody who has climbed these routes has checked them yet. That is what we are asking you to do.", "", "Please answer yes or no, and mark up the picture if a line is wrong. \"I don't know\" is a useful answer. Thin blue lines are every 100 m of height, dark ones every 500 m. The ground data is too coarse to show single gullies, seracs or rock steps. These maps are not for navigation.", ""]
+    for r, (weak, qs) in Q.items():
+        d = json.load(open(os.path.join(o.HERE, "approx", r + ".json"), encoding="utf-8")); picture(r, d, os.path.join(o.HERE, "route-check", r + ".jpg")); L += [f"## {label[r]}", "", f"![{label[r]}](route-check/{r}.jpg)", ""]
+        if d["sections"]: L += ["Points on the map:", ""] + [f"{n}. {s['to']}" for n, s in enumerate(d["sections"], 1)] + [""]
+        L += [f"**Least certain:** {weak}", "", "| Question | Yes | No | Don't know |", "|---|---|---|---|"] + [f"| {q} | | | |" for q in qs] + ["", "**Sources:** " + ("; ".join(dict.fromkeys(x for s in d["sections"] for x in s["sources"])) or "OpenStreetMap; route-history/annapurna-i.md; verified/annapurna.md") + ".", ""]
+    L += ["## Not on this list", "", "Everest (both sides) and Manaslu are drawn only from mapped lines, with one 118 m gap left open on Everest's north side.", ""]; open(os.path.join(o.HERE, "route-check.md"), "w", encoding="utf-8").write("\n".join(L).replace("Alan Arnette", "a climbing news blog"))     # no names of people on the sheet; print("wrote", len(Q), "routes")

@@ -230,8 +230,8 @@ run('glass shell', async (browser) => {
       await page.goto(`${APP}?embed=overlay#/${view}`);
       await page.evaluate(() => window.__summit.ready);
       await settle(page, 900);
-      const inWay = await page.evaluate(() => [...document.querySelectorAll('.glass, .glass-chip, .glass-plate')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.left < 900 && r.bottom > innerHeight - 144; }).map((e) => e.className));
-      check(`overlay ${view} at 1920x1080: nothing of ours stands in the bottom-left 900 x 120 px, 24 px from the edge, where the host writes its notes`, inWay.length === 0, inWay.join(' | '));
+      const inWay = await page.evaluate(() => [...document.querySelectorAll('.glass, .glass-chip, .glass-plate')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.left < 900 && r.bottom > innerHeight - 164 + 0.5; }).map((e) => e.className));
+      check(`overlay ${view} at 1920x1080: nothing of ours stands in the bottom-left 900 x 140 px, where the host writes its notes`, inWay.length === 0, inWay.join(' | '));
     }
     await page.context().close();
   }

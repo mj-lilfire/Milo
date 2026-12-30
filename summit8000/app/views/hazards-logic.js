@@ -51,6 +51,27 @@ export function hostHazardState({ own = null, refused = null, viewer = false, la
   if (own?.status !== 'ready') return { say: 'working', why: '' };
   return { say: own.sent === 0 ? 'none' : null, why: '' };
 }
+/**
+ * Marks for stretches that were not checked, one label each, where both ends are on the map. A label with the
+ * names of its ends and no line: nothing here may be taken for the route. It stands midway between the ends.
+ */
+export function uncheckedMarks(coverage, placement, terrain = null) {
+  const out = [], q = coverage.sections, wps = placement.waypoints, name = (w) => String(w.name).replace(/\s*\(.*\)\s*$/, '');
+  for (let i = 0; i < q.length; i++) {
+    if (q[i].group !== 'notChecked') continue;
+    let j = i;
+    while (q[j + 1]?.group === 'notChecked') j++;
+    const a = wps[i], b = wps[j + 1];
+    if (a.placed && b.placed && !q[i].part) {
+      const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, ground = terrain ? terrain.elevationAt(x, y) : NaN;
+      const label = `Not checked: ${name(a)} to ${name(b)}`;
+      out.push({ id: `gap:${i}`, xKm: x, yKm: y, altM: Number.isFinite(ground) ? ground : (a.altM + b.altM) / 2, label, title: `${label}. This label is not a place on the route`, kind: 'unchecked' });
+    }
+    i = j;
+  }
+  return out;
+}
+
 /** The sentence with its reason after it. */
 export const hazardWords = ({ say, why }) => (say ? `${HAZARD_SAY[say]}${why ? ` ${why.charAt(0).toUpperCase()}${why.slice(1).replace(/\.$/, '')}.` : ''}` : '');
 

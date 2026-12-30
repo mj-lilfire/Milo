@@ -8,6 +8,7 @@
 
 import { routePlacement, OSM_CREDIT } from '../core/routes.js';
 import { BASIS as HAZARD_BASIS, basisFor } from '../core/hazard.js';
+import { hazardCoverage, coverageFields, nothingCheckedFields } from '../core/coverage.js';
 import { solarPosition } from './solar.js';
 import { openingCamera, standingCamera } from './camera.js';
 import { HAZARD_CLASSES, LIMITS, PANELS } from './bridge.js';
@@ -113,7 +114,7 @@ export function createApplyShared({ dataset, selectRoute }) {
  *   polyline: the longest unbroken piece, for a host that reads only this field; empty when none.
  *   linePlaced: true only when a mapped line is sent. basis: what the line is and its credit.
  *   notPlaced: every other waypoint, with its listed altitude and the reason and no position: those
- *     off the ground, and those whose position nobody could source ("position not sourced"), even
+ *     off the ground, and those whose position nobody could source ("position has no source"), even
  *     where the page itself draws them as a dashed ring.
  * terrain (optional) gives the mapped line its heights and decides what is placed. Without a
  * placement checked against terrain only verified waypoints and the mapped line are sent, and
@@ -148,7 +149,7 @@ export function routeScene(route, peak, { placement = null, terrain = null } = {
     placementChecked: checked,
     notPlaced: notSent.map((w) => ({
       id: w.id, name: w.name, kind: w.kind, altM: Math.round(w.altM),
-      reason: [w.sourcing === 'unverified' && 'position not sourced',
+      reason: [w.sourcing === 'unverified' && 'position has no source',
         !w.placed ? w.reason : w.sourcing !== 'unverified' && 'not sent: this page could not check its position against the terrain'].filter(Boolean).join('; ').slice(0, 300),
     })),
   };
@@ -214,12 +215,13 @@ export function hazardScene(cells, { cellKm, terrain = null } = {}) {
  * layer is off), 'failed' when there cannot be one. Never 'ready': an empty 'ready' set says that
  * the ground was checked and none of it meets the limits.
  */
-export const hazardStatusScene = (status, reason = '') => ({ ...hazardScene([], {}), status, ...(reason ? { reason: String(reason).slice(0, 200) } : {}) });
+export const hazardStatusScene = (status, reason = '', route = null) => ({ ...hazardScene([], {}), status, ...(reason ? { reason: String(reason).slice(0, 200) } : {}), ...nothingCheckedFields(route) });
 export const HAZARD_OFF_REASON = 'the Hazards layer is switched off';
 
 /** What a page keeps of a hazardCells message (its own, or the scene page's) to say what is shown. */
 export function hazardInfo(p) {
-  return { status: p.status ?? (p.cells.length ? 'ready' : 'working'), reason: p.reason ?? '', sent: p.cells.length, cellKm: p.cellSizeKm, basis: p.basis ?? '' };
+  const { sections, notChecked, estimated, straight } = p;
+  return { sections, notChecked, estimated, straight, status: p.status ?? (p.cells.length ? 'ready' : 'working'), reason: p.reason ?? '', sent: p.cells.length, cellKm: p.cellSizeKm, basis: p.basis ?? '' };
 }
 
 /**
@@ -325,7 +327,7 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
   function sendHazards(payload, key) {
     if (send('hazardCells', payload)) { last.hazards = key; return payload; }
     // Refused by our own side of the bridge (too large, or not valid): the host is told that much.
-    const failed = hazardStatusScene('failed', 'the hazard cells could not be sent');
+    const failed = hazardStatusScene('failed', 'the hazard cells could not be sent', store.get().route);
     send('hazardCells', failed);
     last.hazards = key;
     return failed;
@@ -337,7 +339,7 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
     if (viewScene || key === last.hazards || key === announced) return;
     announced = key;
     if (!st.layers?.hazards) return;
-    send('hazardCells', hazardStatusScene('working'));
+    send('hazardCells', hazardStatusScene('working', '', st.route));
     store.set({ hazardScene: { status: 'working' } });
   }
 
@@ -349,26 +351,32 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
     if (key === last.hazards || key === busy) return;
     const token = ++hazardToken;
     busy = key;
-    const current = () => !stopped && token === hazardToken && !viewScene && isDriver();
+    // The route is asked for again: a view that closes on a route change starts this for the old one.
+    const current = () => {
+      if (!stopped && token === hazardToken && !viewScene && isDriver() && hazardKey(store.get()) === key) return true;
+      if (token === hazardToken) busy = null;
+      return false;
+    };
     // The layer is off: an empty set clears the host. Nothing has been checked and nothing has
     // failed, so it goes out as 'working', which no host can read as "no hazard".
-    let payload = hazardStatusScene('working', HAZARD_OFF_REASON), counts = null;
+    let payload = hazardStatusScene('working', HAZARD_OFF_REASON, st.route), counts = null;
     if (st.layers?.hazards) {
       try {
         const terrain = await loadTerrain(st.peak.id);
         await new Promise((done) => { defer(done); }); // a paint: the page says it is working
         if (!current()) return;
-        if (!terrain) payload = hazardStatusScene('failed', `no terrain model could be loaded for ${st.peak.name}`);
+        if (!terrain) payload = hazardStatusScene('failed', `no terrain model could be loaded for ${st.peak.name}`, st.route);
         else {
           const out = hazardCellsFor(terrain, st.route, st.peak);
           counts = out.counts;
+          const coverage = hazardCoverage(routePlacement(st.route, st.peak, terrain), { peakName: st.peak.name });
           payload = out.sampled === 0
-            ? hazardStatusScene('failed', 'no two consecutive waypoints of the route are placed on the terrain, so no ground was checked')
-            : hazardScene(out.cells, { cellKm: out.cellKm, terrain });
+            ? hazardStatusScene('failed', coverage.reason ?? 'no part of the line lies on the terrain, so no ground was checked', st.route)
+            : { ...hazardScene(out.cells, { cellKm: out.cellKm, terrain }), ...coverageFields(coverage) };
         }
       } catch (err) {
         console.warn('Scene: hazard cells could not be computed.', err);
-        payload = hazardStatusScene('failed', `the cells could not be computed (${err?.message ?? err})`);
+        payload = hazardStatusScene('failed', `the cells could not be computed (${err?.message ?? err})`, st.route);
       }
     }
     if (!current()) return;
@@ -414,9 +422,10 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
      * the view has no answer to give; without it the cells are the answer, even when there are none.
      */
     setViewCells(cells, terrain = null, info = null) {
+      const { route, peak } = store.get();
       viewScene = cells === null ? null
-        : info?.status && info.status !== 'ready' ? hazardStatusScene(info.status, info.reason)
-          : hazardScene(cells, { cellKm: cells[0]?.sizeKm, terrain });
+        : info?.status && info.status !== 'ready' ? hazardStatusScene(info.status, info.reason, route)
+          : { ...hazardScene(cells, { cellKm: cells[0]?.sizeKm, terrain }), ...coverageFields(hazardCoverage(routePlacement(route, peak, terrain), { peakName: peak.name })) };
       last.hazards = announced = busy = null;
       hazardToken += 1;
       if (cells === null) { run(false); return; }

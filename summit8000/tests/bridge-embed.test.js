@@ -131,7 +131,7 @@ test('scene payloads for every route pass the bridge\'s own validation unchanged
     for (const w of clean.payload.notPlaced) {
       assert.equal(w.positionKm, undefined);
       const src = placement.waypoints.find((x) => x.id === w.id);
-      if (src.sourcing === 'unverified') assert.match(w.reason, /^position not sourced(; |$)/, `${route.id}/${w.id}`);
+      if (src.sourcing === 'unverified') assert.match(w.reason, /^position has no source(; |$)/, `${route.id}/${w.id}`);
       if (!src.placed) assert.match(w.reason, /not placed on the terrain: its listed position does not match the ground \(terrain [\d,]+ m, listed [\d,\u2013]+ m\)$/);
     }
     assert.equal(clean.payload.placementChecked, true);
@@ -179,7 +179,7 @@ test('scene payloads for every route pass the bridge\'s own validation unchanged
   assert.deepEqual(k2.lines.map((l) => l.kind), ['mapped']);
   assert.deepEqual(k2.notPlaced.map((w) => w.id), ['bc', 'c1', 'c2', 'c3', 'c4', 'bottleneck']);
   assert.match(k2.notPlaced.find((w) => w.id === 'c1').reason, /could not check its position against the terrain/);
-  assert.equal(k2.notPlaced.find((w) => w.id === 'c4').reason, 'position not sourced');
+  assert.equal(k2.notPlaced.find((w) => w.id === 'c4').reason, 'position has no source');
   // A receiver written against the first version of protocol 1 reads these three fields and nothing else.
   for (const key of ['routeId', 'polyline', 'waypoints']) assert.ok(key in k2);
   for (const w of k2.waypoints) assert.deepEqual(Object.keys(w).filter((k) => !['position', 'placed', 'positionVerified', 'placement'].includes(k)), ['id', 'name', 'kind', 'positionKm', 'altM']);
@@ -216,7 +216,7 @@ test('what the 3D host is told on K2, Makalu, Manaslu and Everest: placed marks,
   const k2 = sent('k2-abruzzi');
   assert.deepEqual(k2.marks, { c1: E, c2: E, summit: S });
   assert.deepEqual(k2.notPlaced.map((w) => w.id), ['bc', 'c3', 'c4', 'bottleneck']);
-  assert.deepEqual(k2.notPlaced.slice(2).map((w) => [w.reason, 'positionKm' in w]), [['position not sourced', false], ['position not sourced', false]]);
+  assert.deepEqual(k2.notPlaced.slice(2).map((w) => [w.reason, 'positionKm' in w]), [['position has no source', false], ['position has no source', false]]);
   assert.deepEqual([k2.linePlaced, k2.basis, k2.lines.length], [true, osm, 1]);
   assert.deepEqual(k2.polyline, k2.lines[0].points);
   // The mapped line ends below Camp 1, so nothing sent reaches higher than that.
@@ -498,7 +498,7 @@ test('hazard status: ready with cells, ready without any, and failed with its re
     ['no terrain', { terrain: async () => null }, 'failed 0', /no terrain model/],
     ['terrain load throws', { terrain: async () => { throw new Error('404'); } }, 'failed 0', /could not be computed \(404\)/],
     ['an exception', { cells: () => { throw new Error('boom'); } }, 'failed 0', /could not be computed \(boom\)/],
-    ['waypoints not placed', { cells: () => ({ ...none(), sampled: 0 }) }, 'failed 0', /no ground was checked/],
+    ['waypoints not placed', { cells: () => ({ ...none(), sampled: 0 }) }, 'failed 0', /no ground was checked|no section of this route could be checked/],
     ['no height for any cell', { terrain: async () => ({ elevationAt: () => NaN }) }, 'failed 0', /no ground height/],
     ['the message is refused by the bridge', { accept: (type, p) => type !== 'hazardCells' || p.cells.length === 0 }, 'failed 0', /could not be sent/],
   ]) {
@@ -530,6 +530,32 @@ test('hazard status: a clock tick while the cells are being worked out starts no
   pub.stop();
 });
 
+test('hazard status: a view that closes on a route change does not bring the old route\'s cells to the new mountain', async () => {
+  const asked = [];
+  let slow = null;
+  const { store, sent, pub } = hazardPublisher({
+    cells: (terrain, route) => { asked.push(route.id); return oneCell(); },
+    terrain: (id) => (id === 'k2' ? new Promise((r) => { slow = () => r(flatTerrain); }) : Promise.resolve(flatTerrain)),
+  });
+  pub.setViewCells([], flatTerrain, { status: 'working' });
+  pub.setViewCells(null); // the view closes: work starts for Everest, and at once the route is K2
+  const route = routes['k2-abruzzi'], peak = peakOf(route);
+  store.set(routePatch(store.get(), { route, peak, terrain: null, buildScenario: () => buildSampleScenario(route, peak) }));
+  await pause();
+  assert.deepEqual(asked, []);
+  assert.equal(sent.some((p) => p.status === 'ready'), false);
+  assert.equal(sent.at(-1).sections, 6, 'K2 is being worked out');
+  while (store.get().hazardScene?.status !== 'ready') { slow?.(); await pause(); }
+  assert.deepEqual(asked, ['k2-abruzzi']);
+  // Back to Everest: nothing left over blocks it.
+  const e = routes['everest-south-col'];
+  store.set(routePatch(store.get(), { route: e, peak: peakOf(e), terrain: null, buildScenario: () => buildSampleScenario(e, peakOf(e)) }));
+  await pause();
+  assert.equal(sent.at(-1).status, 'ready');
+  assert.equal(sent.at(-1).sections, 8);
+  pub.stop();
+});
+
 test('hazard status: a view that draws its own cells says working, failed or none found; closing it brings the layer back', async () => {
   const { sent, pub, said } = hazardPublisher();
   pub.setViewCells([], flatTerrain, { status: 'working' });
@@ -556,6 +582,18 @@ test('a refusal counts when a host names hazardCells, until cells are sent again
   assert.equal(r.error({ code: 'hazardCells', message: '' }, 'h2', null), true);
   r.present(['h1']);
   assert.deepEqual(said, ['hazardCells too many', null, 'hazardCells', null]);
+});
+
+test('the error the Unreal viewer sends for a set it refuses or reads in part counts as a refusal', () => {
+  const said = [];
+  const r = createHazardRefusals((t) => said.push(t));
+  for (const message of ['', '12 of 1349 cells could not be read']) {
+    const clean = sanitizePayload('error', { code: 'hazard-cells', message });
+    assert.equal(clean.payload.code, 'hazard-cells');
+    assert.equal(r.error(clean.payload, 'unreal', 'viewer'), true);
+  }
+  assert.deepEqual(said, ['hazard-cells', '12 of 1349 cells could not be read']);
+  assert.equal(hostHazardState({ own: { status: 'ready', sent: 1349 }, refused: said[1], viewer: true }).say, 'failed');
 });
 
 test('which sentence a page inside a 3D host shows', () => {
