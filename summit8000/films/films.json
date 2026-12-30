@@ -171,5 +171,185 @@
     ]
    }
   ]
+ },
+ "broad-peak": {
+  "peak": "broad-peak",
+  "route": "broad-peak-west-face",
+  "title": "BROAD PEAK",
+  "label": "Broad Peak",
+  "approx": true,
+  "tone": "sunset",
+  "when": "2025-07-28T17:10",
+  "still": 17,
+  "camps": [
+   "c2",
+   "c3"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "summit_at": [
+   35.8108,
+   76.5683
+  ],
+  "rock": 7,
+  "light": "Late afternoon, warm low sun from the west straight onto the face. Long shadows on the Godwin-Austen Glacier.",
+  "cloud": "Broken fair-weather cumulus behind the mountain, tops about 7,000 m, none in front of the face.",
+  "note": [
+   "Open map ends below the summit ridge; the last part is least certain. Height is the published one. Not for navigation.",
+   "Summit ridge: least certain.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 208,
+    "km": 16.3,
+    "alt": 7500,
+    "fov": [
+     25,
+     16
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 209.5,
+    "km": 16.2,
+    "alt": 7600,
+    "fov": [
+     25,
+     16
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 224,
+    "km": 16.4,
+    "alt": 8900,
+    "fov": [
+     37,
+     20
+    ],
+    "at": [
+     [
+      0.66,
+      0.15
+     ],
+     [
+      0.68,
+      0.38
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 226,
+    "km": 16.4,
+    "alt": 9000,
+    "fov": [
+     36.5,
+     19.8
+    ],
+    "at": [
+     [
+      0.66,
+      0.15
+     ],
+     [
+      0.68,
+      0.38
+     ]
+    ]
+   }
+  ],
+  "least_lead": -0.03,
+  "why_lead": "Every higher-looking top in frame is part of Broad Peak itself"
+ },
+ "lhotse": {
+  "peak": "lhotse",
+  "route": "lhotse-west-face",
+  "title": "LHOTSE",
+  "label": "Lhotse",
+  "approx": true,
+  "tone": "sunset",
+  "when": "2025-05-18T16:40",
+  "still": 17,
+  "camps": [
+   "c2",
+   "c3"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Late afternoon in May. Gold on the upper face, the Western Cwm already in blue shade.",
+  "cloud": "Thin high streaks well above the summits and a little mist low in the Khumbu valley.",
+  "note": [
+   "The open map ends at Camp 3. Above it the line is approximate. Not for navigation.",
+   "Open map ends at Camp 3.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 277,
+    "km": 16.4,
+    "alt": 8250,
+    "fov": [
+     14,
+     8.2
+    ]
+   },
+   {
+    "t": 7,
+    "b": 278.5,
+    "km": 16.3,
+    "alt": 8300,
+    "fov": [
+     14,
+     8.2
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 285.5,
+    "km": 16.2,
+    "alt": 9000,
+    "fov": [
+     36,
+     20
+    ],
+    "at": [
+     [
+      0.56,
+      0.15
+     ],
+     [
+      0.6,
+      0.4
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 286.5,
+    "km": 16.1,
+    "alt": 9100,
+    "fov": [
+     35.5,
+     19.8
+    ],
+    "at": [
+     [
+      0.56,
+      0.15
+     ],
+     [
+      0.6,
+      0.4
+     ]
+    ]
+   }
+  ]
  }
 }

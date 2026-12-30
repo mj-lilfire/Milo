@@ -37,6 +37,7 @@ def build(rid):
     for k in A["anchors"]:
         if k.get("at") == "line_end": p = np.array(pieces[-1][0][-1][:2])
         elif k.get("at") == "line_start": p = np.array(pieces[0][0][0][:2])
+        elif k.get("at") == "summit" and "summit_at" in A: p = np.array([float(q) for q in ter.local(*A["summit_at"])])
         elif k.get("at") == "summit": p = next(q["p"] for q in o.route(rid, ter)[2] if q["id"] == "summit")[:2]
         else: p = np.array([float(q) for q in ter.local(k["lat"], k["lon"])])
         z = float(ter.at(*p)) * 1000; lo, hi = k.get("alt", [None, None])
@@ -50,7 +51,7 @@ def build(rid):
             la, lo_ = ter.lat0 + r[:, 1] / 110.8, ter.lon0 + r[:, 0] / (111.32 * math.cos(math.radians(ter.lat0)))
             out.append(dict(to=k["name"], basis=k["basis"], sources=k["sources"], sure=k["sure"], points=[[round(float(a), 6), round(float(b), 6)] for a, b in zip(la, lo_)]))
         prev = p
-    json.dump(dict(WARNING="APPROXIMATE. For films only. Not surveyed, not mapped, not for navigation. Do not copy to data/routes or the app.", route=rid, peak=A["peak"], left_out=A.get("left_out", []), sections=out), open(os.path.join(HERE, "approx", rid + ".json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    json.dump(dict(WARNING="APPROXIMATE. For films only. Not surveyed, not mapped, not for navigation. Do not copy to data/routes or the app.", route=rid, peak=A["peak"], **({"summit_at": A["summit_at"]} if "summit_at" in A else {}), left_out=A.get("left_out", []), sections=out), open(os.path.join(HERE, "approx", rid + ".json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print("  wrote", len(out), "sections")
 
 if __name__ == "__main__":

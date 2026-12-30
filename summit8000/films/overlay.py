@@ -86,6 +86,11 @@ def route(route_id, ter):
             L = w.get("listedAltM") or {}; far = w["id"] != "summit" and L.get("typical") and not (L.get("min", L["typical"]) - 100 <= z * 1000 <= L.get("max", L["typical"]) + 100)     # our ground disagrees: name only, no height
             camps.append(dict(id=w["id"], name=w["name"].split(" (")[0], alt=None if far else L.get("typical"),
                               estimated=q["status"] == DERIVED, p=np.array([float(x), float(y), z])))
+    f = os.path.join(HERE, "approx", route_id + ".json")          # where our ground is wrong at the top, the summit dot goes to the verified position instead
+    if os.path.exists(f):
+        q = json.load(open(f, encoding="utf-8")).get("summit_at")
+        for c in camps:
+            if q and c["id"] == "summit": x, y = ter.local(*q); c["p"] = np.array([float(x), float(y), float(ter.at(x, y))])
     return pieces, start, camps
 
 

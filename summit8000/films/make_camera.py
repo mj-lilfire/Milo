@@ -70,7 +70,7 @@ def report(cam, ter, shot):
         if sky < shot.get("least_sky", 0): bad.append(f"only {sky * 100:.0f}% sky at {i / fps:.1f} s")
         out.append(f"  {i / fps:5.1f} s  summit at {x[0] / cam['width']:.2f}, {y[0] / cam['height']:.2f}  lead over other summits {lead * 100:+.0f}% of frame height  mapped line in view {vis.mean() * 100:.0f}%  sky {sky * 100:.0f}% of frame  in {pieces} piece(s)  nearest rock {near[-1]:.1f} km")
         if not (0 < x[0] < cam["width"] and 0 < y[0] < cam["height"]): bad.append(f"summit out of frame at {i / fps:.1f} s")
-        if i / fps < shot["title_until"] and lead < .02: bad.append(f"named peak is not clearly highest at {i / fps:.1f} s")
+        if i / fps < shot["title_until"] and lead < shot.get("least_lead", .02): bad.append(f"named peak is not clearly highest at {i / fps:.1f} s")
     lim = shot.get("nearest_rock_km", 0)
     if min(near) < lim: bad.append(f"rock {min(near):.1f} km away, the plan allows {lim}")
     return out, bad
