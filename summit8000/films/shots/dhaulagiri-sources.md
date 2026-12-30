@@ -8,4 +8,4 @@ Film `dhaulagiri`, route `dhaulagiri-ne-ridge`. For films only, not for navigati
 - **Dashed, to summit** (certainty: weak): The 1960 first ascent stayed on this ridge. Teams now cross the north face just below it and climb a gully to the summit ridge; that crossing cannot be placed on our ground, so the ridge is drawn. Sources: route-history/dhaulagiri.md; ExplorersWeb climbers' guide and Himalayan Database notes (verified/dhaulagiri.md).
 - **Left out:** The listed positions of Camps 1 to 3 have no source and are not used.
 
-Sun: calculated for 2025-10-08 07:50 local time. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-10-08 06:15 local time, moving on to 06:50 during the shot. Snow, rock detail and cloud are illustrative.

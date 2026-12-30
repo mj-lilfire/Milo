@@ -8,34 +8,66 @@
  ],
  "summit_m": 8567,
  "fps": 24,
- "seconds": 24,
+ "seconds": 36,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "Monsoon-edge cumulus building in the south behind the camera, one bank rolling low through the Yalung valley.",
- "light": "Mid-afternoon in May, bright light on the southwest face with the Great Shelf shining.",
- "sun_stands_for": "2025-05-16T15:10 local time",
+ "test_still_seconds": 26,
+ "cloud": "Towering cumulus to the south and east, lit cream on one side and slate on the other; a bank of cloud filling the Yalung valley below 5,000 m. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "Heavy pre-monsoon light: a warm shaft of afternoon sun from the west on the southwest face, with the Great Shelf shining and the rest dimmed.",
+ "sun_stands_for": "2025-05-16T16:50 local time, moving on to 17:20 by the end",
  "least_lead": -0.03,
  "why_least_lead": "Kangchenjunga's west, central and south summits stand within 100 m of the main one; all are Kangchenjunga",
  "sun": [
   {
    "t": 0,
-   "azimuth": 270.84,
-   "height": 43.39
+   "azimuth": 281.15,
+   "height": 21.42
   },
   {
-   "t": 24,
-   "azimuth": 270.84,
-   "height": 43.39
+   "t": 36,
+   "azimuth": 284.16,
+   "height": 14.94
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 350,
+   "to": 108,
+   "inner": 7,
+   "outer": 30,
+   "base": 5200,
+   "top": 8500,
+   "amount": 0.8,
+   "density": 1
+  },
+  {
+   "name": "front",
+   "from": 180,
+   "to": 278,
+   "inner": 5.5,
+   "outer": 13.2,
+   "base": 3000,
+   "top": 6600,
+   "amount": 0.8,
+   "density": 0.3
+  }
+ ],
+ "arc": {
+  "from": 248,
+  "to": 210
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 236,
-   "km": 17,
-   "alt": 8900,
+   "km": 17.8,
+   "alt": 9100,
    "hfov": {
     "16x9": 16,
     "9x16": 9.4
@@ -52,10 +84,9 @@
    }
   },
   {
-   "t": 6.5,
-   "bearing": 234.5,
-   "km": 17,
-   "alt": 8950,
+   "t": 8.5,
+   "km": 17.8,
+   "alt": 9150,
    "hfov": {
     "16x9": 16,
     "9x16": 9.4
@@ -72,18 +103,17 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 221,
-   "km": 17,
+   "t": 21,
+   "km": 17.5,
    "alt": 9500,
    "hfov": {
-    "16x9": 27,
-    "9x16": 15.5
+    "16x9": 26,
+    "9x16": 14
    },
    "summit_at": {
     "16x9": [
      0.55,
-     0.16
+     0.17
     ],
     "9x16": [
      0.62,
@@ -92,18 +122,17 @@
    }
   },
   {
-   "t": 24,
-   "bearing": 219.5,
-   "km": 17,
-   "alt": 9550,
+   "t": 36,
+   "km": 17.2,
+   "alt": 9600,
    "hfov": {
-    "16x9": 26.5,
-    "9x16": 15.3
+    "16x9": 25.5,
+    "9x16": 14
    },
    "summit_at": {
     "16x9": [
      0.55,
-     0.16
+     0.17
     ],
     "9x16": [
      0.62,

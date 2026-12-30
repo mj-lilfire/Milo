@@ -8,32 +8,53 @@
  ],
  "summit_m": 8013,
  "fps": 24,
- "seconds": 24,
+ "seconds": 36,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "Torn cloud drifting behind the summit from the left, clear in front of the route.",
- "light": "Early evening, warm low sun from the west-northwest on the face, long blue shadow filling the glacier basin.",
- "sun_stands_for": "2025-07-22T18:10 local time",
+ "test_still_seconds": 26,
+ "cloud": "Dark torn cloud high behind the summit and rags of mist low on the outer glaciers. The face and the basin below it stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "A storm clearing at sunset: hard red light breaking under a dark sky, straight onto the west side, with the glacier basin in deep shadow.",
+ "sun_stands_for": "2025-07-22T18:20 local time, moving on to 18:45 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 287.97,
-   "height": 9.61
+   "azimuth": 289.33,
+   "height": 7.69
   },
   {
-   "t": 24,
-   "azimuth": 287.97,
-   "height": 9.61
+   "t": 36,
+   "azimuth": 292.81,
+   "height": 2.95
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 16,
+   "to": 140,
+   "inner": 7,
+   "outer": 30,
+   "base": 5200,
+   "top": 7600,
+   "amount": 0.8,
+   "density": 1
+  }
+ ],
+ "arc": {
+  "from": 236,
+  "to": 280
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 266,
    "km": 17,
-   "alt": 7900,
+   "alt": 8300,
    "hfov": {
     "16x9": 15,
     "9x16": 6.8
@@ -50,10 +71,9 @@
    }
   },
   {
-   "t": 6.5,
-   "bearing": 267.5,
+   "t": 8.5,
    "km": 17,
-   "alt": 7950,
+   "alt": 8350,
    "hfov": {
     "16x9": 15,
     "9x16": 6.8
@@ -70,13 +90,12 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 276.5,
-   "km": 18,
-   "alt": 9150,
+   "t": 21,
+   "km": 17.8,
+   "alt": 9100,
    "hfov": {
     "16x9": 19,
-    "9x16": 9.1
+    "9x16": 9.2
    },
    "summit_at": {
     "16x9": [
@@ -90,8 +109,7 @@
    }
   },
   {
-   "t": 24,
-   "bearing": 278,
+   "t": 36,
    "km": 18,
    "alt": 9200,
    "hfov": {

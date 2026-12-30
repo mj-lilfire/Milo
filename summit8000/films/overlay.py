@@ -11,7 +11,7 @@ Rules built in, so a film cannot break them by accident:
   * camps whose position is missing, or disagrees with the ground, are never drawn
   * camps placed by calculation get a hollow marker and the word "estimated"
   * parts of a line hidden by the mountain are not drawn
-  * at most three labels, never overlapping; text faces the viewer and stays inside the safe area
+  * at most four labels on wide films and three on tall ones, never overlapping; text faces the viewer and stays inside the safe area
 """
 import argparse, glob, json, math, os, re, subprocess, sys
 import numpy as np
@@ -22,7 +22,7 @@ ROOT = os.path.dirname(HERE)
 CAMPS = os.path.join(os.path.dirname(ROOT), "research_notes", "8000m peaks simulator research foundation", "camp-positions")
 OK, DERIVED = "sourced", "derived"
 KNOWN_GAPS = {"everest-north-col": [(372, 118)]}   # index of the point before the gap, metres; see camp-positions/everest-lhotse.md
-MAX_LABELS = 3
+MAX_LABELS = {"wide": 4, "tall": 3}
 R_KM = 6371.0
 
 
@@ -333,7 +333,7 @@ class Overlay:
         if cand: az, el, _ = horizon(c, self.ter, 400); hx, hy = direction_to_pixel(c, az, el); q = np.argsort(hx); hx, hy = hx[q] * S, hy[q] * S
         f1, f2 = font(33 * self.u * S, 700, 100), font(30 * self.u * S, 500, 100); m = 10 * self.u * S
 
-        for s, cp, x, y in cand[-max(1, min(MAX_LABELS, r.get("max_labels", MAX_LABELS)) - len(self.held)):][::-1]:   # newest first: it wins the space
+        for s, cp, x, y in cand[-max(1, min(MAX_LABELS["wide" if self.W > self.H else "tall"], r.get("max_labels", 9)) - len(self.held)):][::-1]:   # newest first: it wins the space
             alt = f"{cp['alt']:,.0f} m" if cp["alt"] and (cp["id"] == "summit" or s <= self.mapped + 1e-6) else ""     # beside a dashed line: name only
             if cp["estimated"]: alt = (alt + "  estimated").strip()
             w = max(d.textlength(cp["name"], font=f1), d.textlength(alt, font=f2)); h = (74 if alt else 46) * self.u * S; g = 46 * self.u * S     # one line when there is no height to show

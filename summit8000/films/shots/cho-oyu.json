@@ -8,34 +8,66 @@
  ],
  "summit_m": 8189,
  "fps": 24,
- "seconds": 24,
+ "seconds": 38,
  "title_until": 8,
  "nearest_rock_km": 7,
  "least_sky": 0.05,
- "test_still_seconds": 17,
- "cloud": "A smooth lens of cloud standing over the summit plateau, well clear of the top; nothing below.",
- "light": "Two hours before sunset, broad warm light from the west-southwest on the whole northwest side.",
- "sun_stands_for": "2025-10-02T17:20 local time",
+ "test_still_seconds": 26,
+ "cloud": "A smooth veil of high cloud above the summit plateau catching pink light, and calm mist in the valleys toward the Nangpa La. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "The last hour of sun on the great white northwest side, turning from cream to rose, with soft blue in every hollow.",
+ "sun_stands_for": "2025-10-02T18:20 local time, moving on to 18:50 by the end",
  "least_lead": -0.03,
  "why_least_lead": "Cho Oyu's summit is a wide plateau: everything as high in frame is Cho Oyu itself",
  "sun": [
   {
    "t": 0,
-   "azimuth": 244.34,
-   "height": 32.88
+   "azimuth": 253.81,
+   "height": 20.51
   },
   {
-   "t": 24,
-   "azimuth": 244.34,
-   "height": 32.88
+   "t": 38,
+   "azimuth": 257.84,
+   "height": 14.09
   }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 13,
+   "to": 152,
+   "inner": 7,
+   "outer": 30,
+   "base": 5200,
+   "top": 8900,
+   "amount": 0.8,
+   "density": 1
+  },
+  {
+   "name": "front",
+   "from": 203,
+   "to": 322,
+   "inner": 5.5,
+   "outer": 13,
+   "base": 3000,
+   "top": 6100,
+   "amount": 0.8,
+   "density": 0.3
+  }
+ ],
+ "arc": {
+  "from": 233,
+  "to": 292
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
  ],
  "keys": [
   {
    "t": 0,
-   "bearing": 229,
-   "km": 17,
-   "alt": 7900,
+   "km": 17.5,
+   "alt": 8000,
    "hfov": {
     "16x9": 15,
     "9x16": 8.6
@@ -52,10 +84,9 @@
    }
   },
   {
-   "t": 6.5,
-   "bearing": 230.5,
-   "km": 17,
-   "alt": 7950,
+   "t": 8.5,
+   "km": 17.5,
+   "alt": 8050,
    "hfov": {
     "16x9": 15,
     "9x16": 8.6
@@ -72,29 +103,27 @@
    }
   },
   {
-   "t": 16.5,
-   "bearing": 243,
-   "km": 16.8,
-   "alt": 8900,
+   "t": 21,
+   "km": 17.2,
+   "alt": 8850,
    "hfov": {
     "16x9": 24,
     "9x16": 13.6
    },
    "summit_at": {
     "16x9": [
-     0.62,
+     0.58,
      0.17
     ],
     "9x16": [
-     0.66,
-     0.34
+     0.62,
+     0.36
     ]
    }
   },
   {
-   "t": 24,
-   "bearing": 245,
-   "km": 16.8,
+   "t": 38,
+   "km": 17,
    "alt": 8950,
    "hfov": {
     "16x9": 23.5,
@@ -102,12 +131,12 @@
    },
    "summit_at": {
     "16x9": [
-     0.62,
+     0.5,
      0.17
     ],
     "9x16": [
-     0.66,
-     0.34
+     0.55,
+     0.36
     ]
    }
   }

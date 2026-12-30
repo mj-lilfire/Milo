@@ -1,0 +1,156 @@
+{
+ "id": "everest-south-col",
+ "peak": "everest",
+ "route": "everest-south-col",
+ "summit": [
+  27.988059,
+  86.925127
+ ],
+ "summit_m": 8839,
+ "fps": 24,
+ "seconds": 40,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 26,
+ "cloud": "CREATIVE DIRECTOR'S CHOICE, 30 December, on the drafts; the final stills may still change it: a broken bank behind the mountain and round its left shoulder, low warm mist between the near ridges, and a plume of blown snow off the summit. Route and summit clear. Numbers from unreal/Tools/everest_cloud_looks.json (look B without the right shoulder, plus look C's mist).",
+ "light": "Sunset from the west-northwest. The Southwest Face is gold as the title shows; the sun sinks during the turn, so the near ridges and the valley fall into blue shadow while the upper pyramid goes from gold to copper.",
+ "sun_stands_for": "2025-05-20T18:00 local time, moving on to 18:25 by the end",
+ "least_lead": 0.01,
+ "why_least_lead": "In the tall frame the nearest rival height is Everest's own ridge",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 288.56,
+   "height": 7.99
+  },
+  {
+   "t": 40,
+   "azimuth": 291.32,
+   "height": 2.8
+  }
+ ],
+ "cloud_layers": [
+  {
+   "name": "behind",
+   "from": 20,
+   "to": 150,
+   "inner": 3,
+   "outer": 20,
+   "base": 5200,
+   "top": 8400,
+   "amount": 0.72,
+   "density": 1,
+   "top_9x16": 9200
+  },
+  {
+   "name": "left shoulder",
+   "from": 312,
+   "to": 20,
+   "inner": 1.8,
+   "outer": 8,
+   "base": 6000,
+   "top": 7700,
+   "amount": 0.52,
+   "density": 1
+  },
+  {
+   "name": "mist",
+   "from": 0,
+   "to": 359.9,
+   "inner": 0,
+   "outer": 40,
+   "base": 4300,
+   "top": 7000,
+   "amount": 1,
+   "density": 0.05
+  }
+ ],
+ "arc": {
+  "from": 236,
+  "to": 287
+ },
+ "test_stills_seconds": [
+  4,
+  20,
+  33
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "km": 17.5,
+   "alt": 8450,
+   "hfov": {
+    "16x9": 22,
+    "9x16": 12.5
+   },
+   "summit_at": {
+    "16x9": [
+     0.4635,
+     0.37
+    ],
+    "9x16": [
+     0.4418,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 8.5,
+   "km": 17.3,
+   "alt": 8600,
+   "hfov": {
+    "16x9": 22,
+    "9x16": 12.5
+   },
+   "summit_at": {
+    "16x9": [
+     0.4635,
+     0.37
+    ],
+    "9x16": [
+     0.4418,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 23,
+   "km": 17.9,
+   "alt": 9600,
+   "hfov": {
+    "16x9": 36,
+    "9x16": 18.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.5,
+     0.15
+    ],
+    "9x16": [
+     0.5,
+     0.4
+    ]
+   }
+  },
+  {
+   "t": 40,
+   "km": 17.5,
+   "alt": 9800,
+   "hfov": {
+    "16x9": 35,
+    "9x16": 18.8
+   },
+   "summit_at": {
+    "16x9": [
+     0.55,
+     0.15
+    ],
+    "9x16": [
+     0.6,
+     0.4
+    ]
+   }
+  }
+ ]
+}
