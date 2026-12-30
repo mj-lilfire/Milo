@@ -230,12 +230,12 @@ instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-g
 ## 5. What was checked, and where
 
 - `node --test summit8000/unreal/Tests/embed/embed.test.mjs` compiles the real
-  `S8KEmbedProtocol.cpp`, `S8KEmbedMath.h` and `S8KEmbedHazards.h` with stand-in Unreal types and runs them against the
-  web tool's real `bridge.js`. Eight tests passed on Linux on 30 December 2026: handshake, state both
+  `S8KEmbedProtocol.cpp` and the headers `S8KEmbedMath.h`, `Hazards`, `Level` and `Flight` with stand-in Unreal types and runs them against the
+  web tool's real `bridge.js`. Fifteen tests passed on Linux on 30 December 2026: handshake, state both
   ways, two panels, page reload, bad messages, sun angles (largest error 0.2 degrees over a year at
-  Everest and K2) and Lhotse's position. It needs Node and g++.
-- `python -m unittest summit8000/unreal/Tests/embed/test_combined_app.py`: five tests of the launcher, passed on
-  Linux and on the owner's PC. There, with 13 old servers on port 8000, it took 8001, left nothing behind after
+  Everest and K2), Lhotse's position, hazards, opening a mountain, and flyovers. It needs Node and g++.
+- `python -m unittest summit8000/unreal/Tests/embed/test_combined_app.py`: eight tests of the launcher, passed on
+  Linux. An earlier version with fewer tests also passed on the owner's PC. There, with 13 old servers on port 8000, it took 8001, left nothing behind after
   closing, and two at once took two ports. That was with a stand-in for the viewer.
 - The same host code was run by hand against the whole web app in headless Chromium, top and right
   panels. A host already on K2 pulled the panels to K2; choosing Everest delivered the route, five
