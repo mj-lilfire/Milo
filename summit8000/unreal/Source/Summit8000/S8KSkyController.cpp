@@ -49,8 +49,8 @@ bool AS8KSkyController::SetCloudLook(FName Look, float Level)
 	// BelowSummitKm is where the base sits under the summit; 0 means use this peak's cloud sea base instead.
 	static const FLook Looks[] = {
 		{ TEXT("Clear"),    0.00f, 0.00f, 0.08f, 0.0f, 1.6f, 0.0f, 7.0f },
-		{ TEXT("Wisps"),    0.30f, 0.42f, 0.52f, 1.5f, 0.8f, 1.0f, 5.0f },
-		{ TEXT("Collar"),   0.52f, 0.68f, 0.85f, 1.8f, 1.0f, 1.0f, 7.0f },
+		{ TEXT("Wisps"),    0.42f, 0.52f, 0.62f, 2.2f, 1.0f, 1.0f, 5.0f },
+		{ TEXT("Collar"),   0.66f, 0.82f, 0.98f, 2.1f, 1.15f, 1.0f, 7.5f },
 		{ TEXT("Sea"),      0.55f, 0.75f, 0.95f, 0.0f, 1.6f, 0.0f, 7.0f },
 		{ TEXT("ClosedIn"), 0.80f, 0.95f, 1.00f, 2.8f, 3.2f, 0.0f, 7.0f },
 	};
