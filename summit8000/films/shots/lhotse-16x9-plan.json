@@ -48,11 +48,11 @@
    "kind": "note",
    "start": 18,
    "end": 36.699999999999996,
-   "text": "Dashed: approximate, not mapped. The open map ends at Camp 3. Not for navigation.",
+   "text": "Dashed: approximate, not mapped. The open map ends above Camp 3. Not for navigation.",
    "y": 0.9288,
    "size": 22,
    "with_line": true,
-   "x": 0.6251
+   "x": 0.6354
   },
   {
    "kind": "faint",

@@ -272,6 +272,12 @@ def test_neighbour_name_beside_lhotse():
             v.boxes = {}; v.frame(i); e = [q for n, q in v.drawn if n == "Everest"]; assert bool(e) == (i > 150), (sh, i)
             for n, q in list(v.boxes.items()) + [k for k in v.drawn if k[0] != "Everest"]: assert not e or not (q[0] < e[0][2] and e[0][0] < q[2] and q[1] < e[0][3] and e[0][1] < q[3]), (sh, i, n)
 
+def test_shared_stretch_stops_before_the_bend():
+    """Lhotse's solid line follows Everest's mapped line past Camp 3, but no piece of it belongs to Everest alone"""
+    t = o.Terrain("lhotse"); p, _, c = o.route("lhotse-west-face", t); P = p[-1][0]; E = np.concatenate([q for q, _ in o.route("everest-south-col", t)[0]]); assert max(np.hypot(*(E[:, :2] - v[:2]).T).min() for v in P[-40:]) < .02
+    bend = np.array([float(v) for v in t.local(27.9671996, 86.9236243)]); gap = np.hypot(*(P[-1][:2] - bend)); assert .008 < gap < .04, gap
+    a = o.approximate("lhotse-west-face", t, 0)[0]; assert np.hypot(*(a[0][0][0][:2] - P[-1][:2])) < .03
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):

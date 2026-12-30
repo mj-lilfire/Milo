@@ -91,6 +91,9 @@ def route(route_id, ter):
     f = os.path.join(HERE, "approx", route_id + ".json")          # where our ground is wrong at the top, the summit dot goes to the verified position instead
     if os.path.exists(f):
         A = json.load(open(f, encoding="utf-8")); q = A.get("summit_at")
+        if A.get("follow_map") and pieces:                         # the route goes on along another mapped route for a while (Lhotse shares Everest's line to the Yellow Band)
+            P = np.concatenate([p for p, _ in route(A["follow_map"]["route"], ter)[0]]); e = pieces[-1][0][-1]; to = np.array([float(v) for v in ter.local(*A["follow_map"]["to"])]); i, j = (int(np.hypot(*(P[:, :2] - v[:2]).T).argmin()) for v in (e, to)); assert j > i and np.hypot(*(P[i, :2] - e[:2])) < .03, route_id
+            Q = np.r_[pieces[-1][0], P[i + 1:j + 1]]; s0 = pieces[-1][1][0]; q_ = s0 + np.r_[0, np.cumsum(np.hypot(*np.diff(Q[:, :2], axis=0).T))]; pieces[-1] = (Q, q_); start = float(q_[-1])
         for m in A.get("marks", []):                               # named passes that OpenStreetMap does map: may be labelled, never as a camp
             x, y = ter.local(m["lat"], m["lon"]); camps.append(dict(id=m["id"], name=m["name"], alt=None, estimated=False, p=np.array([float(x), float(y), float(ter.at(x, y))])))
         if q and not any(c["id"] == "summit" for c in camps):
