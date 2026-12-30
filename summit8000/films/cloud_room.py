@@ -40,11 +40,11 @@ def tune(film):
         if max(v) <= .16 and max(covered(r, z) for r in R.values()) <= .02: out += [z] if max(v) > .01 else []; break
     return out
 
-BILLOW = .82                                                      # Unreal's tops reach 65 to 100% of a layer's depth: what shows is judged at the middle of that, what it hides at the full height
+BILLOW = .82                                                      # Unreal's tops reach 65 to 100% of a layer's depth: what shows is judged at the middle of that, what it hides at the full height. Thin mist (density 0.1 or less) does not hide the route
 
 def check(film, layers=None):
     s, R = scene(film); L = layers or s.get("cloud_layers", []); M = [dict(a, top=a["base"] + BILLOW * (a["top"] - a["base"])) for a in L]
-    return {k: (round(100 * float(np.any([(meets(r["P"], r["pol"], a) & r["live"]).any(1) for a in M], 0).mean()), 1) if L else 0., round(100 * max([covered(r, a) for a in L] or [0]), 1)) for k, r in R.items()}
+    return {k: (round(100 * float(np.any([(meets(r["P"], r["pol"], a) & r["live"]).any(1) for a in M], 0).mean()), 1) if L else 0., round(100 * max([covered(r, a) for a in L if a.get("density", 1) > .1] or [0]), 1)) for k, r in R.items()}
 
 if __name__ == "__main__":
     F = [a for a in sys.argv[1:] if a[0] != "-" and not os.path.isdir(a)]
