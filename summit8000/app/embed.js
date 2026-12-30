@@ -288,6 +288,7 @@ export function cameraReadout(camera) {
 export function createScenePublisher({ store, send, isDriver, teamView, hazardCellsFor, loadTerrain, defer = (fn) => setTimeout(fn, 40) }) {
   const last = { route: null, markers: null, hazards: null };
   let markers = [];
+  let teamHidden = false; // Replay and History are open: the sample team must not be taken for the people of a case
   let pending = false, stopped = false, hazardToken = 0;
   let announced = null, busy = null; // hazard keys said to be in work, and being worked out
   let viewScene = null; // the message of an open view that draws its own cells; it stands in for the layer's
@@ -316,7 +317,7 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
 
   function publishMarkers(st, pl) {
     let team = [];
-    try { team = teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now, placement: pl.placement }); } catch (err) { console.warn('Scene: team positions could not be computed.', err); }
+    if (!teamHidden) try { team = teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now, placement: pl.placement }); } catch (err) { console.warn('Scene: team positions could not be computed.', err); }
     const payload = markersScene(team, { now: st.now, selectedMemberId: st.selectedMemberId });
     markers = payload.markers;
     const key = JSON.stringify(payload);
@@ -430,6 +431,12 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
       hazardToken += 1;
       if (cells === null) { run(false); return; }
       if (isDriver()) sendHazards(viewScene, 'view');
+    },
+    /** Takes the sample team off the host's picture (an empty set replaces the last one), or puts it back. */
+    hideTeam(hidden) {
+      if (teamHidden === Boolean(hidden)) return;
+      teamHidden = Boolean(hidden);
+      run(false);
     },
     /** The markers last computed, for matching a host pick to a member. */
     markers: () => markers,

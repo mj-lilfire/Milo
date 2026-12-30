@@ -3,8 +3,8 @@
 // the account gives it and teams only where that entry's account places them, disputed entries
 // say what is disputed, names are shown beside their role wording and hidden by a switch, the
 // "what if" refuses to run until the unstated fields are filled, wording stays free of verdicts
-// and blame, controls are at least 44 px and text keeps its contrast, and on a phone the map
-// stays pinned while the timeline keeps its place. Screenshots go to SHOTS as replay-*.png, and
+// and blame, controls are at least 44 px, and on a phone the map stays in view over the sheet
+// while the timeline keeps its place. Text contrast is measured from pixels in 14-glass.js. Screenshots go to SHOTS as replay-*.png, and
 // to CASE_SHOTS (when set) as replay-desktop-names-on.png, -names-off.png and replay-phone.png.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,6 +31,7 @@ function wordingHits(text) {
 
 const toolText = (page) => page.evaluate(() => {
   const root = document.querySelector('.rp').cloneNode(true);
+  for (const n of root.querySelectorAll('[hidden]')) n.hidden = false;
   for (const d of root.querySelectorAll('details')) d.open = true;
   for (const n of root.querySelectorAll('[data-from-case], [data-name], .tv')) n.remove();
   const holder = document.createElement('div');
@@ -85,12 +86,12 @@ const state = (page) => page.evaluate(() => {
     disputeNote: cur ? cur.querySelector('.rp-entry__dnote')?.textContent ?? '' : '',
     placeLine: cur ? cur.querySelector('.rp-entry__place')?.textContent ?? '' : '',
     eventText: cur ? cur.querySelector('.rp-entry__event')?.textContent ?? '' : '',
-    pinCap: document.querySelector('.rp-pin__cap')?.textContent ?? '',
+    pinCap: document.querySelector('.rp-cap')?.textContent ?? '',
     pos: document.querySelector('.rp-ctl__pos')?.textContent ?? '',
   };
 });
 
-// Control size and text contrast, as in 10-plan.js.
+// Control size, as in 10-plan.js.
 const smallControls = (page) => page.evaluate(() => [...document.querySelectorAll('#view button, #view select, #view a[href], #view summary, #view input:not([type=range]):not([type=file]):not([hidden]), #view textarea')]
   .filter((e) => {
     const r = e.getBoundingClientRect();
@@ -100,53 +101,22 @@ const smallControls = (page) => page.evaluate(() => [...document.querySelectorAl
   })
   .map((e) => { const r = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} "${(e.textContent || e.id).trim().slice(0, 18)}" ${Math.round(r.width)}x${Math.round(r.height)}`; }));
 
-const lowContrast = (page) => page.evaluate(() => {
-  const parse = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
-  const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-  const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
-  const bgOf = (el) => {
-    const stack = [];
-    for (let p = el; p; p = p.parentElement) {
-      const c = parse(getComputedStyle(p).backgroundColor);
-      if (c.a > 0) stack.push(c);
-      if (c.a === 1) break;
-    }
-    let bg = { r: 10, g: 13, b: 16, a: 1 };
-    for (const c of stack.reverse()) bg = over(c, bg);
-    return bg;
-  };
-  const out = [];
-  const walker = document.createTreeWalker(document.getElementById('view'), NodeFilter.SHOW_TEXT);
-  const seen = new Set();
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    const el = n.parentElement;
-    if (!n.textContent.trim() || seen.has(el) || el.closest('.tv, svg, script, style, noscript, option')) continue;
-    seen.add(el);
-    const cs = getComputedStyle(el);
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0 || cs.visibility === 'hidden' || cs.display === 'none') continue;
-    let opacity = 1;
-    for (let p = el; p; p = p.parentElement) opacity *= Number(getComputedStyle(p).opacity);
-    const bg = bgOf(el);
-    const fg0 = parse(cs.color);
-    const fg = over({ ...fg0, a: fg0.a * opacity }, bg);
-    const l1 = lum(fg), l2 = lum(bg);
-    const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-    if (ratio < 4.5) out.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${n.textContent.trim().slice(0, 20)}" ${ratio.toFixed(2)}:1`);
-  }
-  return [...new Set(out)];
-});
 const setDetails = (page, open) => page.evaluate((o) => { for (const d of document.querySelectorAll('.rp details')) if (!d.closest('.tv')) d.open = o; }, open);
 const openAll = (page) => setDetails(page, true);
 const TAB_IDS = ['decisions', 'disputed', 'factors', 'lessons', 'notknown', 'weather', 'people', 'whatif', 'limits'];
 
+/** One of the parts of the panels: timeline (phone only), entry or case. */
+const part = async (page, id) => { await page.click(`.rp__seg [data-seg="${id}"]`); await page.waitForTimeout(60); };
+
 async function chooseCase(page, entry) {
+  if (!await page.locator('#rp-case').isVisible()) await part(page, 'case'); // in a sheet
   await page.selectOption('#rp-case', entry.id);
   await page.waitForFunction((c) => window.__summit.store.get().route?.id === c.routeId
     && document.querySelector('.rp__title')?.textContent === c.title && document.querySelectorAll('.rp-entry').length > 0, entry);
 }
 
 const tab = async (page, id) => {
+  await part(page, 'case');
   await page.click(`#rp-tab-${id}`);
   await page.waitForFunction((t) => document.getElementById('rp-panel')?.dataset.tab === t, id);
 };
@@ -245,10 +215,15 @@ run('replay', async (browser) => {
 
     // A source list opens and its link is then visible.
     const first = page.locator('.rp-entry').first();
-    await first.locator(':scope > .rp-src summary').click();
-    check(`${id}: an opened source list shows the quote and the link`, await first.locator(':scope > .rp-src a[href^="http"]').first().isVisible() && await first.locator(':scope > .rp-src .rp-quote').first().isVisible());
+    await first.locator('.rp-entry__head').click();
+    await first.locator('.rp-entry__more > .rp-src summary').click();
+    check(`${id}: an opened source list shows the quote and the link`, await first.locator('.rp-entry__more > .rp-src a[href^="http"]').first().isVisible() && await first.locator('.rp-entry__more > .rp-src .rp-quote').first().isVisible());
+
+    check(`${id}: one entry is open at a time, and what is not sure stays on every closed one`, await page.evaluate(() => { const v = (e) => e.getClientRects().length > 0; const all = [...document.querySelectorAll('.rp-entry')]; return all.filter((e) => v(e.querySelector('.rp-entry__more'))).length === 1 && all.every((e) => v(e.querySelector('[data-time-chip]')) && (!e.dataset.dispute || v(e.querySelector('.rp-entry__dispute')))); }));
+    check(`${id}: "Reconstruction" is in view`, await page.locator('.rp-ctl .glass-label-safety', { hasText: 'Reconstruction' }).isVisible());
 
     // Stepping.
+    await part(page, 'entry');
     await page.fill('.rp-ctl__slider', '1');
     let prev = await state(page);
     check(`${id}: one entry is highlighted at the start`, prev.step === 0 && prev.currentCount === 1 && /^Entry 1 of /.test(prev.pos), JSON.stringify(prev));
@@ -309,7 +284,8 @@ run('replay', async (browser) => {
       && await page.locator('.rp-notstated summary').innerText().then((t) => t.toLowerCase().includes(NOT_STATED_HEADING.toLowerCase()))
       && await page.locator('.rp-notplaced h3').innerText().then((t) => t.toLowerCase().includes(NOT_PLACED_HEADING.toLowerCase()))
       && await page.locator('.rp-onmap h3').innerText().then((t) => t.toLowerCase().includes(ON_MAP_HEADING.toLowerCase())));
-    check(`${id}: the note on what the markers are is beside the map`, /drawn only where the account of this entry places that team/.test(await page.locator('#rp-place-note').innerText()) && /Nothing is carried over from an earlier entry/.test(await page.locator('#rp-place-note').innerText()) && await page.locator('#rp-place-note').isVisible());
+    await page.getByRole('button', { name: 'How places are shown' }).click();
+    check(`${id}: the note on what the markers are opens beside the lists`, /drawn only where the account of this entry places that team/.test(await page.locator('#rp-place-note').innerText()) && /Nothing is carried over from an earlier entry/.test(await page.locator('#rp-place-note').innerText()) && await page.locator('#rp-place-note').isVisible());
     await page.click('button[aria-label="Previous entry"]');
     check(`${id}: Previous steps back`, (await state(page)).step === prev.step - 1);
 
@@ -361,7 +337,7 @@ run('replay', async (browser) => {
           const want = [...new Set(links.filter((l) => l.phrase === phrase).map((l) => byId.get(l.personId)))];
           if (!want.length || span.textContent !== ` (${want.join(', ')})`) bad.push(`${li.dataset.entry}: "${phrase}"${span.textContent}`);
         }
-        if (!links.length && li.querySelector(':scope > .rp-entry__event [data-name], :scope > .rp-beside')) bad.push(`${li.dataset.entry}: a name with no link`);
+        if (!links.length && li.querySelector('.rp-entry__event [data-name], .rp-beside')) bad.push(`${li.dataset.entry}: a name with no link`);
       }
       return { shown, bad };
     }, { refs: nm.timelineRefs, people: nm.people });
@@ -380,13 +356,9 @@ run('replay', async (browser) => {
     await tab(page, 'people');
     const small = await smallControls(page);
     check(`${id}: every control is at least 44 px`, small.length === 0, small.slice(0, 5).join('; '));
-    const low = await lowContrast(page);
-    check(`${id}: text contrast is at least 4.5:1`, low.length === 0, low.slice(0, 5).join('; '));
     await openAll(page);
     const smallOpen = await smallControls(page);
     check(`${id}: every control is at least 44 px with every list open`, smallOpen.length === 0, smallOpen.slice(0, 5).join('; '));
-    const lowOpen = await lowContrast(page);
-    check(`${id}: contrast holds with every list open`, lowOpen.length === 0, lowOpen.slice(0, 5).join('; '));
     await setDetails(page, false);
     const o = await overflow(page);
     check(`${id}: no horizontal scroll at 1440 px`, o.scrollWidth <= o.clientWidth + 1 && o.wide.length === 0, `${o.scrollWidth}/${o.clientWidth} ${o.wide.join(', ')}`);
@@ -411,6 +383,7 @@ run('replay', async (browser) => {
   check('the current entry is kept in view in the timeline', await page.evaluate(() => { const b = document.querySelector('.rp__timeline-scroll').getBoundingClientRect(); const r = document.querySelector('.rp-entry.is-current').getBoundingClientRect(); return r.top >= b.top - 1 && r.top < b.bottom; }));
   await page.fill('.rp-ctl__slider', '27');
   await settle(page, 900);
+  await part(page, 'entry');
   await shot(page, 'replay-desktop-timeline.png');
 
   // ----- curated entries. Numbers are indexes into the case file's timeline, as in the curation notes -----
@@ -435,6 +408,7 @@ run('replay', async (browser) => {
   e = await atEntry(51);
   check('Everest 1996 entry 51 (the Balcony): one stated place, with a part of each commercial team at it and no dispute tag',
     kinds(e) === '52/event A/team-part B/team-part' && e.place === 'stated' && e.dispute === '', kinds(e));
+  await part(page, 'entry');
   e = await atEntry(53);
   check('Everest 1996 entry 53 (two places in one entry): no place marker; one team part at the Hillary Step; the other placed in words; base camp staff not placed',
     kinds(e) === 'A/team-part' && /^No marker: /.test(e.placeText) && /at Hillary Step/.test(e.markerTitles[0]) && e.inWordsTeams.join() === 'mountain-madness' && e.notPlacedTeams.join() === 'base-camp-coordination'
@@ -502,6 +476,7 @@ run('replay', async (browser) => {
   await settle(page, 400);
 
   // ----- the panel tabs by keyboard -----
+  await part(page, 'case');
   await page.focus('#rp-tab-disputed');
   const keySeq = [];
   for (const key of ['ArrowRight', 'ArrowRight', 'End', 'ArrowRight', 'ArrowLeft', 'Home']) {
@@ -519,19 +494,16 @@ run('replay', async (browser) => {
   }
   check('every panel can be opened with the keyboard alone', reach.join(' ') === TAB_IDS.join(' '), reach.join(' '));
 
-  // ----- keyboard order: the playback controls come before the timeline, and a link skips the timeline -----
-  await page.focus('#rp-case');
+  // ----- keyboard order: a link at the head of the timeline skips its hundreds of stops -----
+  await page.focus('#rp-names');
   const stops = [];
-  for (let i = 0; i < 14; i++) {
-    await page.keyboard.press('Tab');
-    stops.push(await page.evaluate(() => { const e = document.activeElement; return e.classList.contains('rp-ctl__play') ? 'play' : e.closest('.rp__timeline') ? (e.classList.contains('rp-skip') ? 'skip' : 'timeline') : e.closest('.rp__stage') ? 'stage' : 'other'; }));
-  }
-  check('from the case picker, Tab reaches Play before any timeline entry', stops.includes('play') && (stops.indexOf('timeline') === -1 || stops.indexOf('play') < stops.indexOf('timeline')), stops.join(' '));
-  await page.focus('.rp-skip');
+  for (let i = 0; i < 2; i++) { await page.keyboard.press('Tab'); stops.push(await page.evaluate(() => document.activeElement.className)); }
+  const skipSeen = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return document.activeElement.classList.contains('rp-skip') && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === document.activeElement && r.height >= 44; });
+  check('the skip link comes before the timeline and shows when it has focus', skipSeen, stops.join(' | '));
   await page.keyboard.press('Enter');
-  check('the skip link moves focus past the timeline to the panel tabs', await page.evaluate(() => document.activeElement.getAttribute('role') === 'tab' && document.activeElement.getAttribute('aria-selected') === 'true'));
+  check('it moves focus past the timeline to Play', await page.evaluate(() => document.activeElement.id === 'rp-play'));
   const cols = await page.evaluate(() => ['.rp__timeline', '.rp__stage', '.rp__panels'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().left)));
-  check('at desktop width the timeline is still left of the map and the panels right of it', cols[0] < cols[1] && cols[1] < cols[2], cols.join(','));
+  check('at desktop width the timeline is left of the playback bar and the panels right of it, and the map fills the window', cols[0] < cols[1] && cols[1] < cols[2] && await page.evaluate(() => { const m = document.querySelector('.rp__map').getBoundingClientRect(); return m.width === innerWidth && m.height === innerHeight; }), cols.join(','));
   await tab(page, 'disputed');
 
   // ----- a case on another peak keeps the chosen case after the shell remounts the view -----
@@ -676,7 +648,7 @@ run('replay', async (browser) => {
     for (const n of [3, Math.ceil(names[entry.id].timelineRefs.length / 2)]) { await page.fill('.rp-ctl__slider', String(n)); await scan(`${entry.id} entry ${n}`); }
     const st = await page.evaluate(() => ({
       nodes: document.querySelectorAll('[data-name], .rp-name').length, urls: document.querySelectorAll('.rp-src__url').length,
-      hrefs: [...document.querySelectorAll('.rp a[href^="http"]')].map((a) => a.getAttribute('href')),
+      hrefs: [...document.querySelectorAll('.rp a[href^="http"]')].filter((a) => !a.closest('.strip')).map((a) => a.getAttribute('href')),
       sites: [...document.querySelectorAll('.rp-src [data-source-site]')].map((e) => e.textContent),
     }));
     sitesSeen += st.sites.length;
@@ -693,7 +665,7 @@ run('replay', async (browser) => {
   check('names off: the K2 2021 sources whose addresses carry a name leave no trace of it, and the note beside the switch says why sources are not linked',
     !k21Off.html && /address can contain a person\u2019s name, so addresses are neither printed nor linked while names are hidden/.test(k21Off.note), k21Off.note.slice(-140));
   await chooseCase(page, index.cases.find((c) => c.id === 'k2-2022-july-22'));
-  const q15 = await page.evaluate(() => { const li = document.querySelector('.rp-entry[data-entry="14"]'); for (const d of li.querySelectorAll('details')) d.open = true; return li.innerText; });
+  const q15 = await page.evaluate(() => { const li = document.querySelector('.rp-entry[data-entry="14"]'); return li.textContent; });
   check('names off: K2 2022 entry 15 no longer prints the first name of the client in a source quote', /gave \[the client\] water/.test(q15) && !/\bAli\b/.test(q15));
   // The choice survives a reload: names stay hidden and the names file is still not read.
   await page.reload();
@@ -735,7 +707,7 @@ run('replay', async (browser) => {
   for (const [W, H] of [[390, 844], [360, 740]]) {
   const ph = await open(browser, { width: W, height: H });
   await boot(ph.page, 'replay');
-  await ph.page.waitForSelector('#rp-case');
+  await ph.page.waitForSelector('.rp__seg');
   for (const entry of [c96, index.cases.find((c) => c.id === 'manaslu-2012-september')]) {
     await chooseCase(ph.page, entry);
     await settle(ph.page, 500);
@@ -751,237 +723,104 @@ run('replay', async (browser) => {
   }
   await chooseCase(ph.page, c96);
   await settle(ph.page, 700);
-  // Choosing an entry leaves the page where it is: the entry stays in view under the pinned map,
-  // the map shows its place, and going back to reading needs no scrolling.
+  // Choosing an entry leaves it where the reader has it; the map over the sheet shows its place.
+  await part(ph.page, 'timeline');
   const tops = () => ph.page.evaluate(() => {
-    const vh = window.innerHeight;
-    const pin = document.querySelector('.rp__pin').getBoundingClientRect();
-    const map = document.querySelector('.rp__map').getBoundingClientRect();
-    const cur = document.querySelector('.rp-entry.is-current');
-    const r = cur.getBoundingClientRect();
-    const head = cur.querySelector('.rp-entry__head').getBoundingClientRect();
-    return { vh, pinTop: Math.round(pin.top), pinBottom: Math.round(pin.bottom), mapH: Math.round(map.height), entryTop: Math.round(r.top), headTop: Math.round(head.top), headBottom: Math.round(head.bottom), step: Number(cur.dataset.step),
-      scroll: Math.round(window.scrollY + document.getElementById('view').scrollTop), markers: document.querySelector('.rp__map').dataset.markers, cap: document.querySelector('.rp-pin__cap').textContent,
-      capVisible: (() => { const c = document.querySelector('.rp-pin__cap').getBoundingClientRect(); return c.height > 10 && c.top >= 0 && c.bottom <= vh; })() };
+    const cur = document.querySelector('.rp-entry.is-current'), body = document.querySelector('.sheet__body').getBoundingClientRect(), seg = document.querySelector('.rp__seg').getBoundingClientRect();
+    const head = cur.querySelector('.rp-entry__head').getBoundingClientRect(), sheet = document.querySelector('.sheet').getBoundingClientRect(), bar = document.getElementById('topbar').getBoundingClientRect();
+    return { step: Number(cur.dataset.step), top: Math.round(seg.bottom), bottom: Math.round(body.bottom), headTop: Math.round(head.top), headBottom: Math.round(head.bottom), map: Math.round(sheet.top - bar.bottom), segTop: Math.round(seg.top - body.top),
+      markers: document.querySelector('.rp__map').dataset.markers, cap: document.querySelector('.rp-cap').textContent, page: document.documentElement.scrollHeight - innerHeight };
   });
+  const inView = (g) => g.headTop >= g.top - 2 && g.headBottom <= g.bottom + 1;
   for (const N of [20, 51, 75]) {
     const head = ph.page.locator(`.rp-entry[data-step="${N}"] .rp-entry__head`);
-    // Put the entry where a reader would have it: in the open part of the screen, below the pinned map.
-    await head.evaluate((el) => { window.scrollBy(0, el.getBoundingClientRect().top - 430); });
+    await head.evaluate((el) => { const b = document.querySelector('.sheet__body'); b.scrollTop += el.getBoundingClientRect().top - b.getBoundingClientRect().top - 90; });
     await settle(ph.page, 250);
     const before = await head.evaluate((el) => Math.round(el.getBoundingClientRect().top));
     await head.click();
     await settle(ph.page, 500);
-    const t = await tops();
-    check(`at ${W} x ${H}, after choosing entry ${N + 1} the entry is still in view, below the pinned map`,
-      t.step === N && t.headTop >= t.pinBottom - 1 && t.headBottom <= t.vh, JSON.stringify(t));
-    check(`at ${W} x ${H}, entry ${N + 1}: the map is pinned at the top of the screen and shows the place of that entry`,
-      t.pinTop === 0 && t.mapH >= 150 && t.pinBottom < t.vh * 0.5 && new RegExp(`replay:entry-${N}(=|-)`).test(t.markers) && t.capVisible && new RegExp(`^Entry ${N + 1}: `).test(t.cap), `${t.markers} / ${t.cap}`);
-    check(`at ${W} x ${H}, entry ${N + 1}: the entry has not moved, so going back to reading needs no scrolling`, Math.abs(t.headTop - before) <= 2, `${before} -> ${t.headTop}`);
+    const g = await tops();
+    check(`at ${W} x ${H}, entry ${N + 1}: the entry opens where the reader has it`, g.step === N && Math.abs(g.headTop - before) <= 2 && inView(g), `${before} -> ${JSON.stringify(g)}`);
+    check(`at ${W} x ${H}, entry ${N + 1}: the map over the sheet shows its place, and the line in the bar says it`, g.map >= 150 && g.page <= 1 && new RegExp(`replay:entry-${N}(=|-)`).test(g.markers) && new RegExp(`^Entry ${N + 1}: `).test(g.cap), `${g.map} px, ${g.markers} / ${g.cap}`);
   }
-  if (W === 390) {
-    await shot(ph.page, 'replay-phone-pinned.png');
-    if (CASE_SHOTS) await ph.page.screenshot({ path: path.join(CASE_SHOTS, 'replay-phone.png') });
-  }
-  // The next entry is one tap away, with the page still where it was.
-  const y0 = (await tops()).headBottom;
-  await ph.page.locator('.rp-entry[data-step="76"] .rp-entry__head').click();
-  const next = await tops();
-  check(`at ${W} x ${H}, the entry below can be chosen straight away and is in view too`, next.step === 76 && next.headTop >= y0 - 2 && next.headBottom <= next.vh && /^Entry 77: /.test(next.cap), JSON.stringify(next));
+  await shot(ph.page, `replay-phone-timeline${W === 390 ? '' : `-${W}`}.png`);
+  if (CASE_SHOTS && W === 390) await ph.page.screenshot({ path: path.join(CASE_SHOTS, 'replay-phone.png') });
   const smallPhone = await smallControls(ph.page);
   check(`at ${W} px: every control is at least 44 px`, smallPhone.length === 0, smallPhone.slice(0, 5).join('; '));
-  const lowPhone = await lowContrast(ph.page);
-  check(`at ${W} px: text contrast is at least 4.5:1`, lowPhone.length === 0, lowPhone.slice(0, 5).join('; '));
   await openAll(ph.page);
   const smallPhoneOpen = await smallControls(ph.page);
   check(`at ${W} px: every control is at least 44 px with every list open`, smallPhoneOpen.length === 0, smallPhoneOpen.slice(0, 5).join('; '));
-  const lowPhoneOpen = await lowContrast(ph.page);
-  check(`at ${W} px: contrast holds with every list open`, lowPhoneOpen.length === 0, lowPhoneOpen.slice(0, 5).join('; '));
   let oo = await overflow(ph.page);
   check(`at ${W} px with every list open and names shown: no sideways scroll`, oo.scrollWidth <= oo.clientWidth + 1 && oo.wide.length === 0, `${oo.scrollWidth}/${oo.clientWidth} ${oo.wide.join(', ')}`);
   await setDetails(ph.page, false);
+  await part(ph.page, 'case');
+  await ph.page.evaluate(() => { document.querySelector('.sheet__body').scrollTop = 0; });
   await ph.page.click('#rp-names');
   await ph.page.waitForFunction(() => document.getElementById('rp-names')?.getAttribute('aria-checked') === 'false' && document.querySelectorAll('.rp-entry').length > 0);
   check(`at ${W} px the names switch works and is at least 44 px high`, await ph.page.evaluate(() => { const r = document.getElementById('rp-names').getBoundingClientRect(); return r.height >= 44 && document.querySelectorAll('[data-name]').length === 0; }));
+  await part(ph.page, 'case');
   await ph.page.click('#rp-names');
   await ph.page.waitForFunction(() => document.getElementById('rp-names')?.getAttribute('aria-checked') === 'true' && document.querySelectorAll('[data-name]').length > 0);
   await settle(ph.page, 500);
-  const seen = await ph.page.evaluate(() => {
-    const now = document.querySelector('.rp-now');
-    const ev = now.querySelector('.rp-now__event').getBoundingClientRect();
-    const nb = now.getBoundingClientRect();
-    const slider = document.querySelector('.rp-ctl__slider').getBoundingClientRect();
-    const pos = document.querySelector('.rp__positions');
-    const tl = document.querySelector('.rp__timeline-scroll');
-    return { eventWhole: ev.bottom <= nb.bottom + 1 && now.scrollHeight <= now.clientHeight + 1, slider: Math.round(slider.height), posCut: pos.scrollHeight > pos.clientHeight + 1, tlCut: tl.scrollHeight > tl.clientHeight + 1 };
-  });
-  check(`at ${W} px the current entry\u2019s text is shown whole, not cut inside a box`, seen.eventWhole, JSON.stringify(seen));
-  check(`at ${W} px the lists under the map and the timeline are not cut inside scroll boxes of their own`, !seen.posCut && !seen.tlCut, JSON.stringify(seen));
-  check('the entry slider is at least 44 px high', seen.slider >= 44, String(seen.slider));
-  await ph.page.fill('.rp-ctl__slider', '27');
-  await ph.page.evaluate(() => { document.getElementById('view').scrollTo(0, 0); window.scrollTo(0, 0); });
-  await settle(ph.page, 500);
-  await shot(ph.page, `replay-phone${W === 390 ? '' : `-${W}`}.png`);
-  await ph.page.locator('.rp__timeline').scrollIntoViewIfNeeded();
-  await ph.page.evaluate(() => document.querySelector('.rp__timeline').scrollIntoView());
-  await shot(ph.page, `replay-phone-timeline${W === 390 ? '' : `-${W}`}.png`);
+  await part(ph.page, 'entry');
+  const whole = await ph.page.evaluate(() => { const n = document.querySelector('.rp-now'), p = document.querySelector('.rp__positions'); return n.scrollHeight <= n.clientHeight + 1 && p.scrollHeight <= p.clientHeight + 1 && document.querySelector('.rp-ctl__slider').getBoundingClientRect().height >= 44; });
+  check(`at ${W} px the text of the entry and the lists of teams are whole, and the slider is 44 px high`, whole);
   await tab(ph.page, 'whatif');
   await fillWhatIf(ph.page);
   await ph.page.click('#rp-wi-run');
   await ph.page.waitForSelector('#rp-wi-heading');
   const o2 = await overflow(ph.page);
   check(`what-if output at ${W} px: no sideways scroll`, o2.scrollWidth <= o2.clientWidth + 1 && o2.wide.length === 0, `${o2.scrollWidth}/${o2.clientWidth} ${o2.wide.join(', ')}`);
-  await ph.page.evaluate(() => document.getElementById('rp-wi-heading').scrollIntoView());
+  await ph.page.evaluate(() => { const b = document.querySelector('.sheet__body'); b.scrollTop += document.getElementById('rp-wi-heading').getBoundingClientRect().top - b.getBoundingClientRect().top - 60; });
   await shot(ph.page, `replay-phone-whatif${W === 390 ? '' : `-${W}`}.png`);
 
-  // ----- the three parts of the page are many screens apart on a phone: links, steps and focus have to get there -----
+  // ----- links between the parts -----
   await setDetails(ph.page, false);
-  await tab(ph.page, 'disputed');
-  const geo = () => ph.page.evaluate(() => {
-    const vh = window.innerHeight;
-    const pin = document.querySelector('.rp__pin').getBoundingClientRect();
-    const rect = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
-    const a = document.activeElement;
-    return { vh, pinBottom: Math.round(pin.bottom), scrollY: Math.round(window.scrollY + document.getElementById('view').scrollTop),
-      cur: rect(document.querySelector('.rp-entry.is-current')), step: Number(document.querySelector('.rp-entry.is-current').dataset.step),
-      target: rect(document.querySelector('.rp-disputed > li.is-target')), panels: rect(document.querySelector('.rp__panels')), ctl: rect(document.querySelector('.rp-ctl')),
-      map: rect(document.querySelector('.rp__map')), tab: document.getElementById('rp-panel').dataset.tab,
-      focus: a && a !== document.body ? { ...rect(a), what: `${a.tagName.toLowerCase()}.${String(a.className).split(' ').join('.')}` } : null };
-  });
-  const below = (g, r) => Boolean(r) && r.top >= g.pinBottom - 1 && r.top < g.vh - 40;
-  // (1) A "Linked disputed point" link in a timeline entry.
+  await part(ph.page, 'timeline');
   const dLink = ph.page.locator('.rp-entry [data-to-disputed]').first();
-  await dLink.evaluate((el) => { window.scrollBy(0, el.getBoundingClientRect().top - window.innerHeight * 0.7); });
-  await settle(ph.page, 200);
-  const g0 = await geo();
+  const dStep = Number(await dLink.evaluate((el) => el.closest('.rp-entry').dataset.step));
+  await ph.page.fill('.rp-ctl__slider', String(dStep + 1));
+  await dLink.scrollIntoViewIfNeeded();
   await dLink.click();
   await settle(ph.page, 400);
-  let g = await geo();
-  check(`at ${W} x ${H}, a "Linked disputed point" link brings that point into view below the pinned map, with focus on it`,
-    g.tab === 'disputed' && below(g, g.target) && g.scrollY !== g0.scrollY && g.focus && below(g, g.focus), JSON.stringify({ before: g0.scrollY, after: g.scrollY, target: g.target, pinBottom: g.pinBottom, focus: g.focus }));
-  // (2) An "Entry N" link in the Decisions panel.
-  await tab(ph.page, 'decisions');
-  const jLink = ph.page.locator('#rp-panel [data-jump]').nth(3);
-  const wantStep = Number(await jLink.getAttribute('data-jump'));
-  await jLink.scrollIntoViewIfNeeded();
-  const g1 = await geo();
-  await jLink.click();
-  await settle(ph.page, 400);
-  g = await geo();
-  check(`at ${W} x ${H}, an "Entry N" link in the Decisions panel brings that entry into view below the pinned map`,
-    g.step === wantStep && below(g, g.cur) && g.scrollY !== g1.scrollY, JSON.stringify({ before: g1.scrollY, after: g.scrollY, cur: g.cur, pinBottom: g.pinBottom }));
-  // (3) The jump list of the Disputed panel, and "Last named in entry N" under the map.
-  await ph.page.locator('.rp-pin__nav [data-go="panels"]').click();
-  await tab(ph.page, 'disputed');
-  const jl = ph.page.locator('#rp-panel .rp-jumps [data-jump]').first();
-  const jlStep = Number(await jl.getAttribute('data-jump'));
-  await jl.scrollIntoViewIfNeeded();
-  await jl.click();
-  await settle(ph.page, 400);
-  g = await geo();
-  check(`at ${W} x ${H}, the Disputed panel's list of disputed entries jumps to the entry`, g.step === jlStep && below(g, g.cur), JSON.stringify(g.cur));
-  // (4) The bar pinned under the map: the two steps and the three parts of the page.
-  await ph.page.locator('.rp-pin__nav [data-go="panels"]').click();
-  await settle(ph.page, 300);
-  g = await geo();
-  check(`at ${W} x ${H}, "Panels" in the pinned bar brings the case panels into view and puts focus on the open tab`,
-    g.panels.top >= g.pinBottom - 1 && g.panels.top < g.vh - 60 && /rp-tab/.test(g.focus?.what ?? ''), JSON.stringify({ panels: g.panels, pinBottom: g.pinBottom, focus: g.focus }));
-  await ph.page.locator('.rp-pin__nav [data-go="timeline"]').click();
-  await settle(ph.page, 300);
-  g = await geo();
-  check(`at ${W} x ${H}, "Timeline" in the pinned bar brings the current entry into view`, below(g, g.cur) && /rp-entry__head/.test(g.focus?.what ?? ''), JSON.stringify({ cur: g.cur, pinBottom: g.pinBottom }));
-  const stepBefore = g.step;
-  await ph.page.locator('.rp-pin__nav button[aria-label^="Next entry"]').click();
-  await settle(ph.page, 300);
-  g = await geo();
-  check(`at ${W} x ${H}, Next in the pinned bar, pressed in the timeline, steps on and keeps the new entry in view`, g.step === stepBefore + 1 && below(g, g.cur), JSON.stringify({ step: g.step, cur: g.cur }));
-  await ph.page.locator('.rp-pin__nav button[aria-label^="Previous entry"]').click();
-  await settle(ph.page, 300);
-  g = await geo();
-  check(`at ${W} x ${H}, Previous in the pinned bar steps back and keeps that entry in view`, g.step === stepBefore && below(g, g.cur), JSON.stringify({ step: g.step, cur: g.cur }));
-  await ph.page.locator('.rp-pin__nav [data-go="playback"]').click();
-  await settle(ph.page, 300);
-  g = await geo();
-  check(`at ${W} x ${H}, "Playback" in the pinned bar brings the playback controls into view with focus on Play`, g.ctl.top >= -1 && g.ctl.top < g.vh / 2 && /rp-ctl__play/.test(g.focus?.what ?? ''), JSON.stringify({ ctl: g.ctl, focus: g.focus }));
-  // (5) The skip link at the top of the timeline, and the way back from the panels.
-  await ph.page.locator('.rp__timeline .rp-skip').scrollIntoViewIfNeeded();
-  await ph.page.locator('.rp__timeline .rp-skip').click();
-  await settle(ph.page, 300);
-  g = await geo();
-  check(`at ${W} x ${H}, "Skip the timeline" scrolls to the case panels`, g.panels.top >= g.pinBottom - 1 && g.panels.top < g.vh - 60, JSON.stringify(g.panels));
-  await ph.page.locator('.rp__panels .rp-back').click();
-  await settle(ph.page, 300);
-  g = await geo();
-  check(`at ${W} x ${H}, "Back to the playback controls" at the panels scrolls back to them`, g.ctl.top >= -1 && g.ctl.top < g.vh / 2, JSON.stringify(g.ctl));
-  // (6) Playback and stepping from the controls: the map stays where it is while the text of the entry changes under it.
+  const target = await ph.page.evaluate(() => { const li = document.querySelector('.rp-disputed > li.is-target'), r = li.getBoundingClientRect(), b = document.querySelector('.sheet__body').getBoundingClientRect(), s = document.querySelector('.rp__seg').getBoundingClientRect(); return { tab: document.getElementById('rp-panel').dataset.tab, focus: document.activeElement === li, top: Math.round(r.top - s.bottom), room: Math.round(b.bottom - r.top) }; });
+  check(`at ${W} x ${H}, a "Linked disputed point" link opens that point under the tabs, with focus on it`, target.tab === 'disputed' && target.focus && target.top >= -2 && target.room > 40, JSON.stringify(target));
+  for (const [tid, sel] of [['decisions', '#rp-panel [data-jump] >> nth=3'], ['disputed', '#rp-panel .rp-jumps [data-jump] >> nth=0']]) {
+    await tab(ph.page, tid);
+    const j = ph.page.locator(sel), want = Number(await j.getAttribute('data-jump'));
+    await j.scrollIntoViewIfNeeded();
+    await j.click();
+    await settle(ph.page, 400);
+    const g = await tops();
+    check(`at ${W} x ${H}, an "Entry N" link in the ${tid} panel opens the timeline at that entry`, g.step === want && inView(g), JSON.stringify(g));
+  }
+  // Stepping and playback follow in the timeline; the map and the bar stay where they are.
   await ph.page.fill('.rp-ctl__slider', '20');
-  await ph.page.locator('.rp-pin__nav [data-go="playback"]').click();
-  await settle(ph.page, 300);
-  const mapTops = [(await geo()).map.top];
-  for (let i = 0; i < 4; i++) { await ph.page.click('.rp-ctl button[aria-label="Next entry"]'); await settle(ph.page, 150); mapTops.push((await geo()).map.top); }
-  check(`at ${W} x ${H}, stepping from the playback controls does not move the map up or down`, Math.max(...mapTops) - Math.min(...mapTops) <= 1, mapTops.join(','));
+  const s0 = await tops();
+  for (let i = 0; i < 4; i++) await ph.page.click('button[aria-label="Next entry"]');
+  await settle(ph.page, 200);
+  let g = await tops();
+  check(`at ${W} x ${H}, stepping keeps the entry in view and moves neither the map nor the tabs`, g.step === 23 && inView(g) && g.map === s0.map && g.segTop === s0.segTop, JSON.stringify(g));
   await ph.page.selectOption('#rp-speed', '4');
-  const yPlay = (await geo()).scrollY;
   await ph.page.click('.rp-ctl__play');
-  const playStart = (await geo()).step;
-  await ph.page.waitForFunction((s0) => Number(document.querySelector('.rp-entry.is-current')?.dataset.step) >= s0 + 2, playStart, { timeout: 8000 });
+  await ph.page.waitForFunction(() => Number(document.querySelector('.rp-entry.is-current')?.dataset.step) >= 25, null, { timeout: 8000 });
   await ph.page.click('.rp-ctl__play');
-  g = await geo();
-  check(`at ${W} x ${H}, playback from the controls advances and pauses with the controls and the map still on screen`,
-    g.step >= playStart + 2 && Math.abs(g.scrollY - yPlay) <= 1 && Math.abs(g.map.top - mapTops[0]) <= 1 && await ph.page.locator('.rp-ctl__play').innerText() === 'Play', JSON.stringify({ step: g.step, scrollY: g.scrollY, map: g.map }));
-  // Playback started while reading the timeline follows the entries there.
-  await ph.page.locator('.rp-pin__nav [data-go="timeline"]').click();
-  await settle(ph.page, 300);
-  const follow0 = (await geo()).step;
-  await ph.page.evaluate(() => document.querySelector('.rp-ctl__play').click());
-  await ph.page.waitForFunction((s0) => Number(document.querySelector('.rp-entry.is-current')?.dataset.step) >= s0 + 2, follow0, { timeout: 8000 });
-  await ph.page.evaluate(() => document.querySelector('.rp-ctl__play').click());
-  await settle(ph.page, 300);
-  g = await geo();
-  check(`at ${W} x ${H}, playback running while the reader is in the timeline keeps the current entry in view`, g.step >= follow0 + 2 && below(g, g.cur), JSON.stringify({ step: g.step, cur: g.cur, pinBottom: g.pinBottom }));
-  // (7) Keyboard: tabbing backwards through the timeline never leaves focus under the pinned map.
-  await ph.page.fill('.rp-ctl__slider', '62');
-  await ph.page.locator('.rp-pin__nav [data-go="timeline"]').click();
-  await settle(ph.page, 300);
+  g = await tops();
+  check(`at ${W} x ${H}, playback does the same and pauses`, g.step >= 25 && inView(g) && g.map === s0.map && await ph.page.locator('.rp-ctl__play').innerText() === 'Play', JSON.stringify(g));
+  // Keyboard: no focused control is under the tabs or below the sheet.
   const hidden = [];
-  for (let i = 0; i < 25; i++) {
-    await ph.page.keyboard.press('Shift+Tab');
-    const f = await geo();
-    if (!f.focus || f.focus.top < f.pinBottom - 1 || f.focus.bottom > f.vh + 1) hidden.push(`${f.focus?.what} ${f.focus?.top}-${f.focus?.bottom} (pin ${f.pinBottom})`);
+  await ph.page.evaluate(() => document.querySelector('.rp-entry.is-current .rp-entry__head').focus());
+  for (const key of ['Shift+Tab', 'Tab']) for (let i = 0; i < 20; i++) {
+    await ph.page.keyboard.press(key);
+    const f = await ph.page.evaluate(() => { const a = document.activeElement; if (!a.closest('.rp-entry')) return null; const r = a.getBoundingClientRect(), s = document.querySelector('.rp__seg').getBoundingClientRect(), b = document.querySelector('.sheet__body').getBoundingClientRect(); return { ok: r.top >= s.bottom - 2 && r.top < b.bottom - 20, what: `${a.className} ${Math.round(r.top)}-${Math.round(r.bottom)} (${Math.round(s.bottom)}-${Math.round(b.bottom)})` }; });
+    if (f && !f.ok) hidden.push(`${key} ${f.what}`);
   }
-  check(`at ${W} x ${H}, Shift+Tab through the timeline: no focused control is under the pinned map (25 stops)`, hidden.length === 0, hidden.slice(0, 4).join(' | '));
-  const hiddenFwd = [];
-  for (let i = 0; i < 25; i++) {
-    await ph.page.keyboard.press('Tab');
-    const f = await geo();
-    if (!f.focus || f.focus.top < f.pinBottom - 1 || f.focus.bottom > f.vh + 1) hiddenFwd.push(`${f.focus?.what} ${f.focus?.top}-${f.focus?.bottom}`);
-  }
-  check(`at ${W} x ${H}, and none going forwards with Tab (25 stops)`, hiddenFwd.length === 0, hiddenFwd.slice(0, 4).join(' | '));
-  // (8) The line in the pinned bar is never cut short, and the map's own notes leave the map to the route.
-  const capProblems = [];
-  let legendShare = 0, mapMin = 1e9;
-  const total = await ph.page.evaluate(() => document.querySelectorAll('.rp-entry').length);
-  for (let n = 1; n <= total; n++) {
-    await ph.page.fill('.rp-ctl__slider', String(n));
-    const c = await ph.page.evaluate(() => {
-      const cap = document.querySelector('.rp-pin__cap');
-      const cs = getComputedStyle(cap);
-      const pin = document.querySelector('.rp__pin').getBoundingClientRect();
-      const bar = document.querySelector('.rp-pin__bar').getBoundingClientRect();
-      const map = document.querySelector('.rp__map').getBoundingClientRect();
-      const legend = document.querySelector('.rp__map .tv__caption')?.getBoundingClientRect();
-      return { text: cap.textContent, clipped: cap.scrollWidth > cap.clientWidth + 1 || cap.scrollHeight > cap.clientHeight + 1 || cs.textOverflow === 'ellipsis' || cs.whiteSpace === 'nowrap',
-        inside: bar.bottom <= pin.bottom + 1 && bar.top >= map.bottom - 1, mapH: map.height, legend: legend ? legend.height / map.height : 0 };
-    });
-    if (c.clipped || !c.inside || !new RegExp(`^Entry ${n}: `).test(c.text)) capProblems.push(`${n}: ${c.text}`);
-    legendShare = Math.max(legendShare, c.legend);
-    mapMin = Math.min(mapMin, c.mapH);
-  }
-  check(`at ${W} x ${H}, the line under the pinned map is shown whole for every one of the ${total} entries`, capProblems.length === 0, capProblems.slice(0, 3).join(' | '));
-  check(`at ${W} x ${H}, the map keeps at least 150 px of height and its closed notes take no more than a quarter of it`, mapMin >= 150 && legendShare <= 0.25, `map ${Math.round(mapMin)} px, notes ${(legendShare * 100).toFixed(0)}%`);
-  const legendOpen = await ph.page.evaluate(() => { const d = document.querySelector('.rp__map .tv__caption'); if (!d) return null; d.open = true; const t = d.querySelector('.tv__caption-text'); const cut = [...t.children].some((c) => c.scrollWidth > c.clientWidth + 1); const txt = d.innerText; d.open = false; return { cut, txt }; });
-  check(`at ${W} x ${H}, the map's notes open to their full text, still saying the route line is schematic`, legendOpen && !legendOpen.cut && /True vertical scale/.test(legendOpen.txt) && /unverified/.test(legendOpen.txt), legendOpen?.txt.slice(0, 80));
-  if (W === 360) { await ph.page.locator('.rp-pin__nav [data-go="timeline"]').click(); await settle(ph.page, 400); await shot(ph.page, 'replay-phone-360-pinned.png'); }
+  check(`at ${W} x ${H}, Tab and Shift+Tab through the timeline never put focus under the tabs or below the sheet`, hidden.length === 0, hidden.slice(0, 4).join(' | '));
+  // The low sheet still says which entry, when, how sure the time is, what happened and where.
+  await ph.page.locator('.sheet__grip').focus(); await ph.page.keyboard.press('Home'); await settle(ph.page, 400);
+  const low = await ph.page.evaluate(() => { const v = (q) => { const e = document.querySelector(q); const r = e?.getBoundingClientRect(); return Boolean(r && r.height > 8 && r.bottom <= innerHeight); }; return { pos: v('.rp-ctl__pos'), when: v('.rp-ctl__event .rp-ctl__when'), chip: v('.rp-ctl__event [data-time-chip]'), event: v('.rp-ctl__eventtext'), label: v('.rp-ctl .glass-label-safety'), map: document.querySelector('.sheet').getBoundingClientRect().top }; });
+  check(`at ${W} x ${H}, the low sheet names the entry, its time and how sure it is, the event and "Reconstruction"`, Object.values(low).every(Boolean), JSON.stringify(low));
+  await shot(ph.page, `replay-phone${W === 390 ? '' : `-${W}`}.png`);
   check(`no console errors or page errors at ${W} x ${H}`, ph.errors.length === 0, ph.errors.slice(0, 4).join(' | '));
   await ph.page.context().close();
   }

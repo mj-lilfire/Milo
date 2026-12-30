@@ -4,6 +4,9 @@
 cd "$(dirname "$0")/.." || exit 2
 U=$(pwd -W 2>/dev/null || pwd); P=$U/Renders/films/$1; M=Generated/music/summit8000_theme.wav
 CAM=$(ls "$P"/*_camera.json | head -1); STEM=$(basename "$CAM" _camera.json); N=$(ls "$P"/$STEM.*.png | wc -l); D=$(python -c "print($N/24)")
+# Lhotse is filmed in the Everest level but its plan has a map of its own: put the camera back on that map before drawing the route.
+PEAK=$(cd ../films && python -c "import json,sys;print(json.load(open(sys.argv[1],encoding='utf-8'))['peak'])" "$2") || exit 1
+if [ "$PEAK" = lhotse ]; then python Tools/scene_camera.py "$CAM" lhotse everest "$P/plan_map.json" --back || exit 1; CAM=$P/plan_map.json; fi
 MAT=""
 if [ -f "$P/depth/depth.json" ]; then
   python - "$P" <<'PY'

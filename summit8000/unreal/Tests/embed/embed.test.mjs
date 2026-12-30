@@ -200,6 +200,17 @@ test('hazard areas: sections not checked, or checked beside a guessed line, are 
   } finally { t.stop(); }
 });
 
+test('hazard areas: colour is called a scale only when areas without a class are drawn', async () => {
+  const t = setup(1);
+  try {
+    const scale = async (cells, extra = {}) => (await t.host.command(`H 1 1 1 1 0 ${JSON.stringify({ cellSizeKm: 0.03, cells, ...extra })}`))[0].split('|').at(-1);
+    assert.equal(await scale([[0, 0, 8000, 1, 'avalanche']]), '');
+    assert.equal(await scale([[0, 0, 8000, 1]]), 'scale');
+    assert.equal(await scale([[0, 0, 8000, 1, 'avalanche'], [0.03, 0, 8000, 1]]), 'scale'); // all are then drawn on the scale
+    for (const extra of [{}, { status: 'working' }, { status: 'ready' }, { status: 'failed' }]) assert.equal(await scale([], extra), ''); // nothing drawn
+  } finally { t.stop(); }
+});
+
 test('hazard areas: what is said when there is nothing, or not everything, to see', async () => {
   const t = setup(1);
   try {
@@ -248,5 +259,24 @@ test('hazard areas: what is said when there is nothing, or not everything, to se
     assert.match((await ask(good, { off: 1 })).error, /1 of 2 cells have no ground/);
     assert.equal((await ask(good, { off: 1 })).say, 'partly');
     assert.equal((await ask(good, { off: 2 })).say, 'failed');
+  } finally { t.stop(); }
+});
+
+test('page addresses: on the mountain when one was named, on the opening screen when not', async () => {
+  const t = setup(1);
+  try {
+    const url = async (edge, live) => (await t.host.command(`U http://127.0.0.1:8000/run-1/summit8000/ ${edge} ${live}`))[0].slice(2);
+    const base = 'http://127.0.0.1:8000/run-1/summit8000/index.html';
+    assert.equal(await url('overlay', 0), `${base}?embed=overlay`);
+    assert.equal(await url('overlay', 1), `${base}?embed=overlay&start=live`);
+    assert.equal(await url('top', 0), `${base}?embed=panel&panel=top`);
+    assert.equal(await url('top', 1), `${base}?embed=panel&panel=top&start=live`);
+    // The bridge reads the rest of the address as before.
+    const { readEmbedMode } = await import('../../../app/bridge.js');
+    for (const edge of ['overlay', 'top']) {
+      const [plain, live] = await Promise.all([url(edge, 0), url(edge, 1)]);
+      assert.deepEqual(readEmbedMode(new URL(live).search), readEmbedMode(new URL(plain).search));
+      assert.deepEqual(readEmbedMode(new URL(live).search).warnings, []);
+    }
   } finally { t.stop(); }
 });
