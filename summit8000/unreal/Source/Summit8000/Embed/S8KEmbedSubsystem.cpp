@@ -6,6 +6,7 @@
 #include "SS8KMapOverlay.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "AssetCompilingManager.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
@@ -162,6 +163,7 @@ void US8KEmbedSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Protocol.OnRelay = [this](const FString& Text, int32 From) { SendToPanels(Text, From); };
 	Protocol.OnStateChanged = [this](const TArray<FString>& Keys) { OnStateChanged(Keys); };
 	Protocol.OnScene = [this](const FString& Type, const TSharedPtr<FJsonObject>& Payload) { OnScene(Type, Payload); };
+	Protocol.OnPageConnected = [this]() { LevelWatch.Repeat(); };
 	Protocol.OnNote = [](const FString& Text) { UE_LOG(LogS8KEmbed, Warning, TEXT("%s"), *Text); };
 
 	IConsoleManager& Console = IConsoleManager::Get();
@@ -613,23 +615,24 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 
 	if (!PendingLevel.IsEmpty())
 	{
-		// A few frames' wait lets the notice appear before loading stops the picture.
+		// A few frames' wait lets the cover appear before loading stops the picture.
 		if (--PendingLevelTicks <= 0)
 		{
-			const FString Level = PendingLevel;
+			const FString Package = PendingLevel;
 			PendingLevel.Reset();
-			UE_LOG(LogS8KEmbed, Display, TEXT("Opening level %s"), *Level);
-			UGameplayStatics::OpenLevel(World, FName(*Level));
-			OpeningFrames = 1;
+			UE_LOG(LogS8KEmbed, Display, TEXT("Opening level %s"), *Package);
+			UGameplayStatics::OpenLevel(World, FName(*Package));
+			LevelWatch.Asked();
 		}
+		TellPageAboutLevel();
 		return true;
 	}
 	if (SettleTicks > 0)
 	{
 		if (--SettleTicks == 0)
 		{
-			OpeningName.Reset();   // the new mountain is up: uncover it
-			OpeningFrames = 0;
+			LevelWatch.LevelUp();
+			LastFrameAt = Now;
 			ApplySun();
 			ApplyWeather();
 			DrapeRetries = 10;
@@ -651,13 +654,9 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 		}
 		return true;
 	}
-	if (OpeningFrames > 0 && ++OpeningFrames > 300)
-	{
-		// Loading stops the picture, so frames passing in the old level mean that it is not coming.
-		ShowNotice(FString::Printf(TEXT("%s could not be opened. The 3D view still shows %s."), *OpeningName, *CurrentLevel), 30.0);
-		OpeningName.Reset();
-		OpeningFrames = 0;
-	}
+	LevelWatch.Frame(Now - LastFrameAt, FAssetCompilingManager::Get().GetNumRemainingAssets() > 0);
+	LastFrameAt = Now;
+	TellPageAboutLevel();
 	if (DrapeRetries > 0 && Now >= NextDrapeAt)
 	{
 		DrapeAll();
@@ -668,8 +667,11 @@ bool US8KEmbedSubsystem::Tick(float DeltaSeconds)
 	UpdateLens();
 	UpdateHazards();
 	UpdateSight();
-	UpdatePick(Now);
-	UpdateCamera(Now);
+	if (!LevelWatch.bCovered)
+	{
+		UpdatePick(Now);
+		UpdateCamera(Now);
+	}
 	UpdateSelfTest(Now);
 	UpdateGlassTest(Now);
 	return true;
@@ -727,7 +729,8 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 	UE_LOG(LogS8KEmbed, Display, TEXT("Level %s: %d landscape actors, %d saved route actors hidden"), *CurrentLevel, Landscapes.Num(), Hidden);
 
 	const FString Chosen = StateText(TEXT("peakId"));
-	if (Chosen.IsEmpty() || S8KEmbedMath::LevelName(Chosen) != CurrentLevel)
+	// With "none chosen" the page is on its globe, and this must not pull it off.
+	if (!IsNoneChosen(TEXT("peakId")) && (Chosen.IsEmpty() || S8KEmbedMath::LevelName(Chosen) != CurrentLevel))
 	{
 		// The level was opened from Unreal, not from a panel: the panels follow it.
 		for (const S8KEmbedMath::FPeak& Peak : Peaks)
@@ -738,6 +741,7 @@ void US8KEmbedSubsystem::OnNewWorld(UWorld* World)
 				bCameraWaiting = false;
 				ShownPeakId = Peak.Id;
 				bOpening = true;
+				LevelWatch.Choose(Peak.Id, Peak.Name, false);
 				Protocol.SetLocalState(TEXT("peakId"), MakeShared<FJsonValueString>(Peak.Id), true);
 				break;
 			}
@@ -762,6 +766,29 @@ FString US8KEmbedSubsystem::StateText(const TCHAR* Key) const
 {
 	const TSharedPtr<FJsonValue> Value = Protocol.GetState(Key);
 	return Value.IsValid() && Value->Type == EJson::String ? Value->AsString() : FString();
+}
+
+bool US8KEmbedSubsystem::IsNoneChosen(const TCHAR* Key) const
+{
+	const TSharedPtr<FJsonValue> Value = Protocol.GetState(Key);
+	return Value.IsValid() && Value->Type == EJson::Null;
+}
+
+void US8KEmbedSubsystem::TellPageAboutLevel()
+{
+	if (!LevelWatch.TakeNews())
+	{
+		return;
+	}
+	UE_LOG(LogS8KEmbed, Display, TEXT("Level of %s: %s %s"), *LevelWatch.PeakId, LevelWatch.StatusWord(), *LevelWatch.Reason);
+	TSharedPtr<FJsonObject> Payload = MakeShared<FJsonObject>();
+	Payload->SetStringField(TEXT("peakId"), LevelWatch.PeakId);
+	Payload->SetStringField(TEXT("status"), LevelWatch.StatusWord());
+	if (!LevelWatch.Reason.IsEmpty())
+	{
+		Payload->SetStringField(TEXT("reason"), LevelWatch.Reason);
+	}
+	Protocol.Post(TEXT("level"), Payload);
 }
 
 bool US8KEmbedSubsystem::IsLayerOn(const TCHAR* Layer) const
@@ -814,6 +841,7 @@ void US8KEmbedSubsystem::OnPeakChosen(const FString& PeakId)
 {
 	if (PeakId == ShownPeakId)
 	{
+		LevelWatch.Repeat();
 		return;   // the same choice again: the page will not send its route a second time
 	}
 	ShownPeakId = PeakId;
@@ -821,33 +849,35 @@ void US8KEmbedSubsystem::OnPeakChosen(const FString& PeakId)
 	OpeningUntil = FPlatformTime::Seconds() + 10.0;
 	ClearScene();
 	bCameraWaiting = false;
+	PendingLevel.Reset();
+	if (PeakId.IsEmpty())
+	{
+		LevelWatch.Clear();   // none chosen: the page is on its globe
+		return;
+	}
 	const S8KEmbedMath::FPeak* Peak = FindPeak(PeakId);
 	if (!Peak)
 	{
-		OpeningName.Reset();
 		// Only peaks in peaks.json are opened: the id comes from a page and becomes a level name.
-		ShowNotice(TEXT("The panel chose a peak this viewer does not know."));
+		LevelWatch.Fail(PeakId, TEXT("this mountain"), TEXT("this viewer does not know it"));
 		return;
 	}
 	UpdateOffset(PeakId);
-	OpeningName.Reset();
-	const FString Level = S8KEmbedMath::LevelName(PeakId);
-	if (Level == CurrentLevel)
+	const FString LevelName = S8KEmbedMath::LevelName(PeakId);
+	if (LevelName == CurrentLevel)
 	{
-		PendingLevel.Reset();
+		LevelWatch.Choose(PeakId, Peak->Name, false);
 		return;
 	}
-	const FString Package = FString(TEXT("/Game/Maps/")) + Level;
+	const FString Package = FString(TEXT("/Game/Maps/")) + LevelName;
 	if (!FPackageName::DoesPackageExist(Package))
 	{
-		PendingLevel.Reset();
-		ShowNotice(FString::Printf(TEXT("No 3D level has been built for %s on this computer. The 3D view still shows %s."), *Peak->Name, *CurrentLevel), 20.0);
+		LevelWatch.Fail(PeakId, Peak->Name, TEXT("no 3D level has been built for it on this computer"));
 		return;
 	}
 	PendingLevel = Package;
 	PendingLevelTicks = 4;
-	OpeningName = Peak->Name;
-	OpeningFrames = 0;
+	LevelWatch.Choose(PeakId, Peak->Name, true);
 }
 
 void US8KEmbedSubsystem::UpdateOffset(const FString& PeakId)
@@ -1110,12 +1140,12 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	{
 		Items.Add(TEXT("Grey dashes: worked out, not mapped"));
 	}
-	if (CampsNotPlaced > 0)
+	if (CampsNotPlaced > 0 && !IsRouteOff())
 	{
 		Items.Add(FString::Printf(TEXT("%d camps %s: position unconfirmed"), CampsNotPlaced,
 			CVarS8KEmbedDrawUnplaced.GetValueOnGameThread() != 0 ? TEXT("drawn for testing only") : TEXT("not shown")));
 	}
-	if (bRouteKnown && RouteLine.Num() == 0)
+	if (bRouteKnown && !IsRouteOff() && RouteLine.Num() == 0)
 	{
 		Items.Add(TEXT("No mapped route to show"));
 	}
@@ -2117,7 +2147,7 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 	}
 	case 2:
 	{
-		const bool bDone = CurrentLevel == TEXT("K2") && bLive && bRoute && ShownPeakId == TEXT("k2");
+		const bool bDone = CurrentLevel == TEXT("K2") && LevelWatch.Status == ES8KLevelStatus::Ready && bLive && bRoute && ShownPeakId == TEXT("k2");
 		if (!bDone && !bLate)
 		{
 			return;
@@ -2149,7 +2179,7 @@ void US8KEmbedSubsystem::UpdateSelfTest(double Now)
 	}
 	case 3:
 	{
-		const bool bDone = CurrentLevel == TEXT("Everest") && bLive && bRoute && ShownPeakId == TEXT("lhotse");
+		const bool bDone = CurrentLevel == TEXT("Everest") && LevelWatch.Status == ES8KLevelStatus::Ready && bLive && bRoute && ShownPeakId == TEXT("lhotse");
 		if (!bDone && !bLate)
 		{
 			return;

@@ -18,8 +18,8 @@ session, latest at 903bfee (host code b053052, with the web page from the same p
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** labels that keep clear of the page's panels and of the window's edge, and the line about
-sections that were not checked (until it is in, blank ground may simply be ground nobody could check).
+**Not compiled yet:** the cover while a mountain loads, the `level` message, `routeId` and `peakId` null, the hazard
+key when nothing is drawn, and the night light note.
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -88,7 +88,18 @@ Nothing is said only when all three lists are there and empty. The wording is in
 When a set is refused, partly unreadable or partly without ground here, the host says so on screen and sends
 an `error` with the code `hazard-cells` and a message that names `hazardCells`, once per set.
 
-While another mountain loads, the old picture is covered with "Opening Nanga Parbat" in large letters. While the
+While another mountain loads, the old picture is covered with "Opening Nanga Parbat" in large letters, until the
+new one is drawn. If it cannot be shown, the cover stays and says "No 3D view of ..." and why: the picture under
+it is of another mountain, and its camps and hazards would be drawn in the wrong place.
+
+The host tells the page in a message `level`: `{ "peakId", "status": "opening" | "ready" | "failed", "reason" }`,
+`reason` only with `failed`. It is listed in `hello`, and sent on every change, again to a page that connects,
+and again when the same peak is chosen once more. `ready` means drawn: a run of 20 quick frames with nothing left
+to compile, or 20 seconds at most. The cover goes before `ready` is sent, so a page that lifts its own screen on
+`ready` never uncovers it. When `routeId` is null no line and no camps are drawn; when `peakId` is null nothing is
+opened and the page is left where it is.
+
+While the
 sky controller's night light is on (`bNightLightOn`), the standing note begins "Illustrative cloud and night
 light, not a forecast."
 

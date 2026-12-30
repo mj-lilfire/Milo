@@ -130,6 +130,7 @@ void FS8KEmbedProtocol::PostHello()
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("glassBlur")));
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("cloudLook")));
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("hazardClass")));
+	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("level")));
 	// A promise: both hazard warning lines are on screen whenever the layer is on. The page leaves
 	// out its own on the strength of it. Do not list this unless GetCaptions keeps it true.
 	Capabilities.Add(MakeShared<FJsonValueString>(TEXT("hazardNotes")));
@@ -246,6 +247,10 @@ void FS8KEmbedProtocol::Receive(const FString& Text, int32 FromWidget, double No
 			// A page that has just loaded starts from its own defaults. This gives it the values in
 			// force, each under the stamp it already had, so it changes nothing for anyone else.
 			PostSnapshot();
+			if (OnPageConnected)
+			{
+				OnPageConnected();
+			}
 		}
 	}
 	else if (Type == TEXT("ready"))

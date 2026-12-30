@@ -34,6 +34,8 @@ public:
 	TFunction<void(const TArray<FString>& Keys)> OnStateChanged;
 	/** route, markers, hazardCells or viewportRect. */
 	TFunction<void(const FString& Type, const TSharedPtr<FJsonObject>& Payload)> OnScene;
+	/** A page has just connected and has been answered. */
+	TFunction<void()> OnPageConnected;
 	/** Something was dropped or went wrong; for the log. */
 	TFunction<void(const FString& Note)> OnNote;
 	/** Milliseconds since 1970-01-01 UTC. */

@@ -5,6 +5,7 @@
 #include "Containers/Ticker.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "S8KEmbedHazards.h"
+#include "S8KEmbedLevel.h"
 #include "S8KEmbedMath.h"
 #include "S8KEmbedProtocol.h"
 #include "S8KEmbedSubsystem.generated.h"
@@ -72,7 +73,9 @@ public:
 	void ReloadPanels();
 
 	// Read by the map overlay when it paints.
-	const FString& GetOpeningName() const { return OpeningName; }
+	const FS8KLevelWatch& GetLevel() const { return LevelWatch; }
+	/** The page has said that no route is chosen: no line and no camps. */
+	bool IsRouteOff() const { return IsNoneChosen(TEXT("routeId")); }
 	const TArray<FS8KMapPoint>& GetRouteLine() const { return RouteLine; }
 	const TArray<FS8KMapPoint>& GetWaypoints() const { return Waypoints; }
 	const TArray<FS8KMapPoint>& GetMarkers() const { return Markers; }
@@ -131,10 +134,8 @@ private:
 	/** The peak whose route and markers are held below. */
 	FString ShownPeakId;
 	FString PendingLevel;
-	/** The peak whose level is being opened. While it is set the old picture is covered. */
-	FString OpeningName;
-	/** Frames since the level was asked for, in case it never comes. 0 until then. */
-	int32 OpeningFrames = 0;
+	FS8KLevelWatch LevelWatch;
+	double LastFrameAt = 0.0;
 	int32 PendingLevelTicks = 0;
 	int32 SettleTicks = 0;
 	/** Add to a message's kilometres to get this level's. Not zero only for Lhotse in Everest's level. */
@@ -331,4 +332,7 @@ private:
 	void SaveWindow(const TCHAR* Name) const;
 	void UpdateCamera(double Now);
 	FString StateText(const TCHAR* Key) const;
+	/** The page has set this shared value to null, which is not the same as not having spoken yet. */
+	bool IsNoneChosen(const TCHAR* Key) const;
+	void TellPageAboutLevel();
 };
