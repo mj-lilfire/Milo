@@ -33,6 +33,8 @@ struct FS8KMapPoint
 	bool bEstimated = false;
 	bool bSelected = false;
 	bool bSummit = false;
+	/** Waypoint only: a named feature such as a step or a col, not a camp. Shown from close by only. */
+	bool bFeature = false;
 	/** Line only: a new piece starts here, not joined to the point before. */
 	bool bStartsPiece = false;
 	/** Line only: not a mapped line, so it must not look like the route. */
@@ -193,6 +195,9 @@ private:
 	int32 HazardsLost = 0;
 	/** When the last hazard message came, and since when one has been wanted. 0 when neither. */
 	double HazardMessageAt = 0.0;
+	/** working, ready or failed, as the page said while the layer was on; empty when it does not say. */
+	FString HazardStatus;
+	FString HazardReason;
 	double HazardsWantedAt = 0.0;
 	int32 HazardSightCursor = 0;
 	TArray<TWeakObjectPtr<ALandscapeProxy>> Landscapes;
