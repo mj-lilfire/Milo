@@ -320,7 +320,8 @@ function mount(host, ctx) {
       el('div', { class: 'pl-btnfield' }, clearTurnBtn)),
     pushDerived,
     el('p', { class: 'pl-help' }, 'Route notes, as text only (not applied to the plan): typical start: ', route.summitDay.typicalStart ?? L.NO_SOURCED,
-      '; turnaround: ', route.summitDay.turnaround ?? L.NO_SOURCED, '.'));
+      '; turnaround: ', route.summitDay.turnaround ?? L.NO_SOURCED, '.',
+      (route.summitDay.typicalStart || route.summitDay.turnaround) && el('span', { class: 'pl-routeclock' }, ' Clock times in these notes are on whatever clock the source used, which the note may not name and which may not be this plan\u2019s clock. Check before copying one into the plan.')));
 
   function syncPush() {
     const plan = cur().plan;

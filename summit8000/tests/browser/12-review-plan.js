@@ -1,5 +1,5 @@
 // Plan view and shell defects found in review: a single listed figure is not printed as a range,
-// local times on a route without a stated offset, the placeholder behind hours above 8,000 m,
+// local times on a route with and without a stated offset, the placeholder behind hours above 8,000 m,
 // why a compared figure is absent, an empty stored itinerary, oxygen with a leg of unknown
 // length, and a tab chosen while another peak's terrain is still loading.
 import { check, open, boot, mounted, selectRoute, settle, strayValues, run } from './lib.js';
@@ -15,16 +15,79 @@ const setTime = async (page, label, value) => { const f = page.getByLabel(label,
 // "5 h 32 min before sunset to 5 h 32 min before sunset", "6.0–6.0": the same figure at both ends.
 const SAME_ENDS = /(\d+ h \d\d min (?:before|after)[a-z ]*?) to \1(?![\d])|\b(\d[\d,.]*)\u2013\2\b/;
 
+// Fixture routes. Every shipped route file now states a UTC offset, and Cho Oyu's summit leg is a
+// range since its re-check, so two behaviours the app must keep have no shipped route to show them:
+// a route with no stated offset, and a leg listed as one figure. The route file the page asks for is
+// fetched as it is and changed on the way through; nothing on disk is touched.
+//   noOffset: utcOffsetMinutes and utcOffsetBasis removed.
+//   singleSummitLeg: the last section's ascent time set to one figure (6 h, min equal to max).
+const ROUTE_FILE = (routeId) => new RegExp(`data/routes/${routeId}\\.json`);
+async function serveFixture(page, routeId, { noOffset = false, singleSummitLeg = null } = {}) {
+  await page.route(ROUTE_FILE(routeId), async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    if (noOffset) { delete body.utcOffsetMinutes; delete body.utcOffsetBasis; }
+    if (singleSummitLeg !== null) body.sections.at(-1).hoursUp = { min: singleSummitLeg, max: singleSummitLeg };
+    await route.fulfill({ response, json: body });
+  });
+}
+const zoneOf = (page) => page.evaluate(() => ({
+  note: document.querySelector('[data-zone-note]').innerText, source: document.querySelector('[data-zone-note]').dataset.source,
+  value: document.querySelector('.pl-offset').value, placeholder: document.querySelector('.pl-offset').placeholder,
+  convention: document.querySelector('[data-key="offset-convention"]').hidden ? null : document.querySelector('[data-key="offset-convention"]').innerText,
+  stated: window.__summit.store.get().route.utcOffsetMinutes ?? null, clock: document.getElementById('clock').textContent,
+}));
+// A full reload, so route files are asked for again (the loader keeps what it has already read).
+const reload = async (page) => { await page.reload(); await page.evaluate(() => window.__summit.ready); await mounted(page, 'plan'); };
+const clearOffset = async (page) => { await page.fill('#view .pl-offset', ''); await page.locator('#view .pl-offset').dispatchEvent('change'); };
+
 run('review: plan and shell', async (browser) => {
   const { page, errors } = await open(browser, { width: 1440, height: 900 });
   await boot(page, 'plan');
 
-  // ---------- Cho Oyu: one listed figure for the summit leg, no stated UTC offset ----------
+  // ---------- the shipped data: Cho Oyu and Manaslu state their offset, and the Plan view says where it is from ----------
+  for (const [peakId, routeId, offset, label, sunriseHours] of [['cho-oyu', 'cho-oyu-nw-ridge', '+08:00', 'CST', [7, 9]], ['manaslu', 'manaslu-ne-face', '+05:45', 'NPT', [5, 7]]]) {
+    await selectRoute(page, peakId, routeId);
+    await page.waitForSelector('#view .plan');
+    const start = await zoneOf(page);
+    check(`${routeId} (shipped file): the route states UTC${offset} and the new plan starts on it, said to be the same as the route data`,
+      start.stated !== null && start.value === offset && start.placeholder === offset && start.source === 'plan'
+      && start.note === `Local times are UTC${offset}, as entered in the plan (the same as the route data).` && start.convention === null, JSON.stringify(start));
+    await clearOffset(page);
+    const fromRoute = await zoneOf(page);
+    check(`${routeId} (shipped file): with the plan\u2019s own field empty the offset is shown as "from the route data", and no convention is offered`,
+      fromRoute.value === '' && fromRoute.source === 'route' && fromRoute.note === `Local times are UTC${offset}, from the route data.` && fromRoute.convention === null
+      && !/convention|not a sourced figure|states no offset/.test(fromRoute.note), JSON.stringify(fromRoute));
+    check(`${routeId} (shipped file): the top bar\u2019s clock is on the same zone`, new RegExp(label).test(fromRoute.clock), fromRoute.clock);
+    await simulate(page);
+    const shipped = await results(page);
+    const rise = /Sunrise and sunset\s+(\d\d):(\d\d) and (\d\d):(\d\d)/i.exec(shipped);
+    check(`${routeId} (shipped file): on the route\u2019s offset alone, sunrise and sunset are given as local times and nothing is withheld`,
+      rise && Number(rise[1]) >= sunriseHours[0] && Number(rise[1]) <= sunriseHours[1] && new RegExp(`flat sea-level horizon, UTC\\${offset}`).test(shipped) && !/withheld/i.test(shipped) && !/No UTC offset/i.test(shipped),
+      rise ? rise[0] : shipped.slice(shipped.indexOf('Sunrise'), shipped.indexOf('Sunrise') + 100).replace(/\n/g, ' / '));
+    if (routeId === 'cho-oyu-nw-ridge') {
+      // The Camp 2 round trip (11-13 h) is not in the field the simulator reads as starting from the highest camp,
+      // so no descent is implied from it for a push from Camp 3. It showed "2.0-8.5 h" before.
+      check('cho-oyu-nw-ridge (shipped file): no descent is implied from a round-trip figure, and none is shown as the route\u2019s round trip',
+        !/Descent implied by the route.s round-trip figure/i.test(shipped) && !/Round trip in the route data/i.test(shipped) && !/2\.0\u20138\.5 h/.test(shipped), shipped.match(/.{0,40}round.trip.{0,60}/i)?.[0] ?? '');
+      const notes = await page.locator('.pl-help:has(.pl-routeclock)').innerText();
+      check('cho-oyu-nw-ridge (shipped file): the route notes quote clock times and say they may not be on the plan\u2019s clock',
+        /00:00-02:00/.test(notes) && /turnaround: noon/.test(notes) && /Clock times in these notes are on whatever clock the source used.*may not be this plan\u2019s clock/.test(notes), notes.slice(-170));
+    }
+  }
+  await page.evaluate(() => localStorage.removeItem('summit8000.plans.v1'));
+
+  // ---------- fixture: Cho Oyu with one listed figure for the summit leg and no stated UTC offset ----------
+  await serveFixture(page, 'cho-oyu-nw-ridge', { noOffset: true, singleSummitLeg: 6 });
+  await serveFixture(page, 'manaslu-ne-face', { noOffset: true });
+  await reload(page);
   await selectRoute(page, 'cho-oyu', 'cho-oyu-nw-ridge');
   await page.waitForSelector('#view .plan');
-  const zone = await page.evaluate(() => ({ note: document.querySelector('[data-zone-note]').innerText, source: document.querySelector('[data-zone-note]').dataset.source, value: document.querySelector('.pl-offset').value }));
-  check('a route with no stated offset starts on the top bar\u2019s clock convention, labelled as a convention',
-    zone.value === '+08:00' && zone.source === 'plan' && /The route data states no offset; UTC\+08:00 is this app\u2019s clock convention for the peak .*not a sourced figure/.test(zone.note), JSON.stringify(zone));
+  const zone = await zoneOf(page);
+  check('fixture is in place: the page holds a Cho Oyu route with no stated offset and a 6 h single-figure summit leg',
+    zone.stated === null && await page.evaluate(() => { const r = window.__summit.store.get().route; const h = r.sections.at(-1).hoursUp; return !('utcOffsetBasis' in r) && h.min === 6 && h.max === 6; }), JSON.stringify(zone));
+  check('a route with no stated offset (fixture) starts on the top bar\u2019s clock convention, labelled as a convention',
+    zone.value === '+08:00' && zone.source === 'plan' && zone.placeholder === 'none stated' && /The route data states no offset; UTC\+08:00 is this app\u2019s clock convention for the peak .*not a sourced figure/.test(zone.note), JSON.stringify(zone));
   await setTime(page, 'Turnaround (local time)', '05:00');
   await simulate(page);
   let text = await results(page);
@@ -66,9 +129,10 @@ run('review: plan and shell', async (browser) => {
   check('compare: a figure the route data lacks stays "no sourced value"; no forecast is named as the reason for no wind',
     cmp.summitDescentHours[1] === 'no sourced value' && /^none: (no forecast loaded|the loaded forecast has no step over the push)$/.test(cmp.windKmhOverPush[1]), `${cmp.summitDescentHours[1]} | ${cmp.windKmhOverPush[1]}`);
 
-  // ---------- Manaslu in May and September: daylight needs the offset ----------
+  // ---------- fixture: Manaslu with no stated offset, in May: daylight needs the offset ----------
   await selectRoute(page, 'manaslu', 'manaslu-ne-face');
   await page.waitForSelector('#view .plan');
+  check('fixture is in place: the page holds a Manaslu route with no stated offset', (await zoneOf(page)).stated === null);
   await setDate(page, '2027-05-01');
   await setTime(page, 'Push start (local time)', '01:00');
   await simulate(page);
@@ -77,13 +141,12 @@ run('review: plan and shell', async (browser) => {
   check('Manaslu in May: sunrise and sunset are given, in the morning and the evening of the local day',
     may && Number(may[1]) >= 4 && Number(may[1]) <= 6 && Number(may[3]) >= 18 && Number(may[3]) <= 19 && !/none on a flat horizon/.test(text), may ? may[0] : text.slice(text.indexOf('Sunrise'), text.indexOf('Sunrise') + 80));
   const top = await page.locator('#clock').innerText();
-  check('Manaslu: the plan\u2019s offset is the top bar\u2019s zone', /NPT/.test(top) && /UTC\+05:45/.test(await page.locator('[data-zone-note]').innerText()), top);
+  check('Manaslu (fixture): the plan\u2019s offset is the top bar\u2019s zone', /NPT/.test(top) && /UTC\+05:45/.test(await page.locator('[data-zone-note]').innerText()), top);
   // With the offset removed the times are UTC and said to be; daylight is withheld with the reason.
-  await page.fill('#view .pl-offset', '');
-  await page.locator('#view .pl-offset').dispatchEvent('change');
-  const bare = await page.evaluate(() => ({ note: document.querySelector('[data-zone-note]').innerText, btn: document.querySelector('[data-key="offset-convention"]').hidden ? null : document.querySelector('[data-key="offset-convention"]').innerText }));
-  check('without an offset the form says clock times are UTC, not local, and offers the convention by name',
-    /Clock times are computed as UTC\+00:00, which is not local time, and sunrise and sunset are withheld/.test(bare.note) && /Use UTC\+05:45, the top bar\u2019s clock convention for this peak \(NPT; not a sourced figure\)/.test(bare.btn ?? ''), JSON.stringify(bare));
+  await clearOffset(page);
+  const bare = await zoneOf(page);
+  check('without an offset in the route (fixture) or the plan, the form says clock times are UTC, not local, and offers the convention by name',
+    bare.source === 'none' && /Clock times are computed as UTC\+00:00, which is not local time, and sunrise and sunset are withheld/.test(bare.note) && /Use UTC\+05:45, the top bar\u2019s clock convention for this peak \(NPT; not a sourced figure\)/.test(bare.convention ?? ''), JSON.stringify(bare));
   await simulate(page);
   text = await results(page);
   check('without an offset sunrise and sunset are withheld with the reason, beside the figures',
@@ -97,6 +160,12 @@ run('review: plan and shell', async (browser) => {
   await page.fill('#view .pl-offset', 'nonsense');
   await page.locator('#view .pl-offset').dispatchEvent('change');
   check('an offset that cannot be read is refused and the earlier one kept', await page.inputValue('#view .pl-offset') === '+05:45' && /UTC offset needs a form like/.test(await page.locator('#view .pl-status').innerText()));
+
+  // The fixtures end here: the rest runs on the shipped route files.
+  await page.unroute(ROUTE_FILE('cho-oyu-nw-ridge'));
+  await page.unroute(ROUTE_FILE('manaslu-ne-face'));
+  await page.evaluate(() => localStorage.removeItem('summit8000.plans.v1'));
+  await reload(page);
 
   // ---------- Everest: oxygen with a leg of unknown length, whatever the start time ----------
   await selectRoute(page, 'everest', 'everest-south-col');

@@ -582,9 +582,11 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   const words = terrain ? terrainWording(terrain) : null;
   const unverifiedCount = poly.filter((w) => !w.positionVerified).length;
   const summary = h('summary');
-  const summaryText = h('span', 'tv__caption-text', terrain
+  // Each statement is an element of its own, so a small map can show one line of each while closed.
+  const summaryText = h('span', 'tv__caption-text');
+  summaryText.append(h('span', 'tv__caption-main', terrain
     ? `True vertical scale \u00b7 ${words.caption}`
-    : `No terrain model for ${peak?.name ?? 'this peak'} yet \u00b7 schematic route line at listed altitudes, true vertical scale`);
+    : `No terrain model for ${peak?.name ?? 'this peak'} yet \u00b7 schematic route line at listed altitudes, true vertical scale`));
   if (terrain?.loadNote) {
     // Always visible: the finer file did not load and the 30 m model stands in for it.
     summaryText.append(h('span', 'tv__caption-key tv__caption-fallback', `Finer terrain not loaded \u00b7 ${words.grid} model shown instead`));

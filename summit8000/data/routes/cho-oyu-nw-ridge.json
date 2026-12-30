@@ -3,22 +3,22 @@
   "peakId": "cho-oyu",
   "name": "Northwest Ridge / West Face (Tibet)",
   "season": {
-    "main": "autumn (post-monsoon), per the notes' calendar inference",
-    "summitWindow": null,
-    "notes": "Commercial itineraries run about 30 days. Autumn window dates are not sourced (commonly late September to early October, unverified)."
+    "main": "autumn (post-monsoon): 3,183 of 4,302 recorded ascents are in autumn and 1,091 in spring (Himalayan Database, all years to autumn 2025; counts summed from the season rows)",
+    "summitWindow": "late September to the first week of October. Himalayan Database autumn ascents 2014-2025: 739 in total, dated 23 September to 14 October apart from two later single ascents; 685 fall between 25 September and 7 October and 30 September is the commonest day (154). Yearly spans: 2014 27 Sep-6 Oct; 2016 30 Sep-7 Oct; 2018 26-29 Sep; 2019 23-25 Sep; 2023 29 Sep-7 Oct; 2024 4-9 Oct; 2025 30 Sep-1 Oct and 13-14 Oct. Counts computed from the Peak Ascents Report",
+    "notes": "Commercial itineraries run about 30 days (operator figure, not read at source)."
   },
   "utcOffsetMinutes": 480,
-  "utcOffsetBasis": "China Standard Time (UTC+08:00), the civil time of Tibet, where this route and its base camp lie. Expeditions approaching from Nepal sometimes keep Nepal time (UTC+05:45) on their own watches; that practice is not recorded here.",
+  "utcOffsetBasis": "China Standard Time (UTC+08:00), the civil time of Tibet, where this route and its base camp lie. Four Himalayan Database expedition records read at source state their times in Nepal time (UTC+05:45), 2 h 15 min behind; the other records read do not say which clock they use. The start times quoted in summitDay.typicalStart are Nepal time.",
   "waypoints": [
     {
       "id": "bc",
-      "name": "Base Camp (approach base / ABC)",
+      "name": "Advanced Base Camp (ABC)",
       "kind": "basecamp",
       "lat": 28.125,
       "lon": 86.605,
       "altM": {
         "min": 5650,
-        "max": 5700,
+        "max": 5750,
         "typical": 5700
       },
       "positionVerified": false
@@ -43,8 +43,8 @@
       "lat": 28.104,
       "lon": 86.64,
       "altM": {
-        "min": 7100,
-        "max": 7100,
+        "min": 7071,
+        "max": 7200,
         "typical": 7100
       },
       "positionVerified": false
@@ -56,7 +56,7 @@
       "lat": 28.099,
       "lon": 86.648,
       "altM": {
-        "min": 7400,
+        "min": 7350,
         "max": 7500,
         "typical": 7400
       },
@@ -82,8 +82,17 @@
       "name": "Base Camp to Camp 1",
       "from": "bc",
       "to": "c1",
-      "hazards": [],
-      "hoursUp": null,
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 1,
+          "note": "Final slope to Camp 1 is a steep hill of loose scree that moves underfoot and is icy after snowfall (one 1998 account); no fixed rope reported"
+        }
+      ],
+      "hoursUp": {
+        "min": 3,
+        "max": 6
+      },
       "hoursDown": null,
       "fixedRope": null
     },
@@ -96,7 +105,17 @@
         {
           "type": "fall",
           "severity": 2,
-          "note": "Ice cliff above Camp 1: described as a 150 m ice wall or as a steep 20-30 m climb of firm ice on fixed lines, depending on how it is measured"
+          "note": "Ice cliff above Camp 1: base at about 6,700 m, top at 6,750-6,800 m (Himalayan Database expedition records 2016, 2018), climbed on fixed lines with ascenders. Its height is given elsewhere as a 150 m ice wall or a steep 20-30 m step; neither figure could be read at source"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "Slopes between Camp 1 and Camp 2 load after heavy snowfall: about 2 m of new snow in autumn 2024 buried ropes and was recorded as a considerable avalanche hazard; one avalanche death at 6,400 m in autumn 2011"
+        },
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Crevasse deaths recorded at 6,800 m (spring 2002) and 7,200 m (29 April 2019)"
         }
       ],
       "hoursUp": null,
@@ -115,7 +134,10 @@
           "note": "Above 7,100 m"
         }
       ],
-      "hoursUp": null,
+      "hoursUp": {
+        "min": 4,
+        "max": 4
+      },
       "hoursDown": null,
       "fixedRope": null
     },
@@ -128,7 +150,7 @@
         {
           "type": "fall",
           "severity": 2,
-          "note": "Yellow Band above Camp 3 at about 7,500 m, climbed on fixed ropes"
+          "note": "Yellow Band: a limestone wall of about 30 m (100 ft) roughly one hour above Camp 3, climbed on fixed ropes (one team recorded 400 m of rope for it). Altitude is uncertain: it lies above Camp 3 (7,350-7,500 m) and one account gives 25,500 ft (about 7,770 m). It can be snow-covered, and queues form there in the cold before dawn"
         },
         {
           "type": "altitude",
@@ -137,20 +159,20 @@
         }
       ],
       "hoursUp": {
-        "min": 6,
-        "max": 6
+        "min": 4.5,
+        "max": 9
       },
       "hoursDown": null,
       "fixedRope": true
     }
   ],
   "summitDay": {
-    "typicalStart": null,
+    "typicalStart": "about 00:00-02:00 (23:20 at the earliest) from Camp 2 at 7,100-7,200 m, which most teams used as the top camp in 2018-2025; 01:00-02:00 from Camp 3 when it is used. Times in the records are Nepal time. Camp 2 to summit took 4.2-8.6 h on oxygen (commonly 6-8.5 h)",
     "hoursRoundTrip": null,
-    "turnaround": null
+    "turnaround": "noon in one guided team's 1998 account (the climber turned at the plateau edge at about 26,600 ft to keep it); no current operator or CTMA cut-off was found, so the team must set and log its own"
   },
   "oxygen": {
-    "typicalUse": null
+    "typicalUse": "Himalayan Database, autumn 2014-2025: 630 of 739 ascents used oxygen, 96 did not and 13 are unrecorded; in 2024-2025 it was 119 of 122 (counts of the Oxy column). Most guided teams start it at Camp 2 (7,100-7,200 m) and use it to the top and back to Camp 2; some members start at Camp 1 or about 6,700 m; older three-camp teams started at Camp 3. Since autumn 2024 the China-Tibet Mountaineering Association requires oxygen above 7,000 m and does not allow solo climbers"
   },
   "sources": [
     "https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/",
@@ -158,22 +180,67 @@
     "https://mountainfyi.com/expedition/cho-oyu-30-day-northwest",
     "https://www.cs.utah.edu/~thompson/cho_oyo/fixed-rope.html",
     "https://ai.stanford.edu/~latombe/mountain/photo/cho-oyu/cho-oyu-2001-02.htm",
-    "https://explorersweb.com/cho-oyu-and-shisha-pangma-closed-again/"
+    "https://explorersweb.com/cho-oyu-and-shisha-pangma-closed-again/",
+    "https://en.wikipedia.org/wiki/Cho_Oyu?action=raw",
+    "https://www.alanarnette.com/alans-climbs/cho-oyu/",
+    "https://explorersweb.com/avalanche-risk-high-on-8000m-peaks-after-heavy-snowfall/",
+    "https://www.himalayandatabase.com/scripts/peakdead.php (POST Peak_ID=CHOY)",
+    "https://www.himalayandatabase.com/scripts/peakxstat.php (POST Peak_ID=CHOY)",
+    "https://www.himalayandatabase.com/scripts/peaksmtr.php (POST Peak_ID=CHOY, Pk_Year1=2014, Pk_Year2=2025, Season=3)",
+    "https://explorersweb.com/teams-to-climb-cho-oyu-with-some-strict-rules/",
+    "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY143102014; CHOY143222014; CHOY163012016; CHOY163052016; CHOY163062016; CHOY183012018; CHOY183032018; CHOY193042019; CHOY233012023; CHOY243032024; CHOY243072024; CHOY253052025)"
   ],
   "flags": [
     "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
-    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
-    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
+    "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
+    "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
     "point-estimates: where a source gave a single figure, hours are stored with min equal to max; this does not mean the value is precise",
-    "summit-coords-recall: the stored summit lat/lon (28.0942 N, 86.6608 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (28.094 N, 86.661 E); the two are about 30 m apart and neither was checked at source",
-    "access-2026 [unverified, search extracts only]: Tibet side reported closed to foreign teams for spring and autumn 2026 with no official statement found; status has changed season by season and needs a dated check",
-    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
-    "base-camp-altitude: an approach base at 5,700 m is sourced; advanced base camp altitude (commonly 5,650-5,700 m) is not sourced, and the two are merged into one waypoint here",
-    "single-report: Camp 3 to summit in about 6 h is one climber's report from 2001-02",
-    "fixed-rope: true on the summit section refers to the Yellow Band only; extent above it is not sourced",
+    "summit-coords: the stored summit lat/lon (28.0942 N, 86.6608 E) matches the Wikipedia infobox (28°05′39″N 86°39′39″E), read 2026-12-29; that coordinate carries no citation there, so positionVerified stays false and it still needs checking against the terrain model",
+    "access-2026 [read at source]: Tibet side closed to foreign teams for spring and autumn 2026 (ExplorersWeb, 24 Aug 2026, citing a Nepali outfitter; no official CTMA statement quoted). It was open in autumn 2023, 2024 and 2025. Status changes season by season and needs a dated check",
+    "gap: no current operator or China-Tibet Mountaineering Association turnaround time was found for this route; summitDay.turnaround quotes one guided team's 1998 account only, and the turnaround must be set and logged by the team. The 1998 passage quoted does not say which clock its noon is on; the Himalayan Database records for this route that name a clock use Nepal time (UTC+05:45), 2 h 15 min behind the UTC+08:00 clock of this file",
+    "base-camp-altitude: the bc waypoint is what Himalayan Database records call Advanced Base Camp (5,650-5,750 m); the Chinese road-head base camp lies lower at 4,800-5,300 m and is not a waypoint",
+    "timing-basis: Camp 3 to summit 4.5-9 h comes from three Himalayan Database expedition records (2014, 2016); Base Camp to Camp 1 (3-6 h) and Camp 2 to Camp 3 (about 4 h) each come from one 1998 account; Camp 1 to Camp 2 is described only as most of a day",
+    "fixed-rope: true on the summit section refers to the Yellow Band only; extent above it is not sourced. Camp 1 to Camp 2 was fixed in 2024 (Himalayan Database record read at source)",
+    "hazard-localisation: the Camp 1 to Camp 2 avalanche note says more than its sources in two places. The autumn 2024 report says the new snow may have buried ropes and that guides will likely have to re-fix some areas between Camp 1 and Camp 2; a burial was not confirmed. The autumn 2011 avalanche death (6,400 m in the deaths report) was in a tent at Camp 1 buried by avalanche or snow, by two Himalayan Database expedition records, so it was at the camp and not on the slopes above it",
     "described in the notes as the most straightforward and least hazardous standard route; that is a comparative description, not a statement that it is safe",
-    "gap: oxygen practice, camp-to-camp times, summit-plateau length and accident locations not sourced",
+    "gap: Camp 1 to Camp 2 time (described only as most of a day), every hoursDown, summit-plateau length and the route of individual deaths are not sourced",
     "not-included: the Nepal-side SSW ridge (first summited June 2024, far more technical) has no sourced camp list and is not in this dataset",
-    "gap: no sourced hazard detail for section(s): bc-to-c1; an empty hazard list means not sourced, not hazard-free"
-  ]
+    "two-camp practice: most commercial teams in 2018-2025 placed two high camps and went to the summit from Camp 2 (7,100-7,200 m), skipping Camp 3; three-camp ascents still occur (2014, 2016, 2023). The Camp 3 stage in this file is optional, and summit-day figures are from Camp 2",
+    "round-trip-basis: the only round trips read at source are Camp 2 to Camp 2, 11-13 h (three Himalayan Database expedition records, 2016, 2018 and 2024, on oxygen in good conditions; one was slowed by a sick member). No Camp 3 to summit to Camp 3 round trip was found. summitDay.hoursRoundTrip is left null: the field does not say which camp it starts from, and the simulator reads it as starting from the highest camp in this file, Camp 3",
+    "accident-pattern: Himalayan Database records 52 deaths on Cho Oyu on all routes to autumn 2025 (42 members, 10 hired) against 4,302 ascents; none after 29 April 2019. By cause: fall 15, AMS 11, other illness 10, avalanche 9, exhaustion 2, crevasse 2, unknown 2, falling rock or ice 1. Twelve of the 15 falls and 13 of all deaths were at 7,000 m and 7,500 m or above respectively; 10 died after summiting. Cause and altitude counts are computed from the Peak Deaths Report, which does not give the route"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/cho-oyu.md",
+    "changesRecord": "research_notes/8000m peaks simulator research foundation/verified/remaining6-changes.json",
+    "stillUnverified": [
+      "Summit lat/lon against a survey-grade source: only Wikipedia's uncited infobox coordinate (28°05′39″N 86°39′39″E) was readable; it matches the stored value but the 309 m offset to the GLO-30 high point is unexplained, so coordsVerified should stay false",
+      "Lat/lon of ABC, Camp 1, Camp 2, Camp 3 and of the ice cliff, Yellow Band and plateau edge: no fetched page states a coordinate",
+      "Ice cliff height and angle: the '150 m' and '20-30 m' figures are on refused hosts (cs.utah.edu, alpenglowexpeditions.com); fetched pages give only base about 6,700 m and top 6,750-6,800 m",
+      "Yellow Band altitude to better than 'above Camp 3': the stored 7,500 m (24,600 ft) source was unreadable; the one fetched figure is 25,500 ft (about 7,770 m), which is probably high",
+      "Summit plateau length in metres: only crossing times were found",
+      "Camp 1 to Camp 2 time in hours: only 'most of the day' was found",
+      "Camp 3 to summit to Camp 3 round trip: only Camp 2 round trips (11-13 h) and one-way Camp 3 times were found; hoursRoundTrip is proposed on a Camp 2 basis",
+      "The original single 6 h Camp 3 to summit report (ai.stanford.edu): host refused; replaced by a 4.5-9 h range from Himalayan Database records",
+      "A current operator turnaround time or any CTMA cut-off: the only figure is noon from one guided team in 1998",
+      "Which clock the unlabelled Himalayan Database Time column uses for every row: four expedition records say Nepal time, the others do not say",
+      "China civil time UTC+08:00 for utcOffsetMinutes: not restated on a fetched page",
+      "Operator itineraries (30-day and 35-day) and the 2026 operator oxygen plan: hosts refused",
+      "American Alpine Journal: publications.americanalpineclub.org redirects every article to americanalpineclub.org, which this session cannot reach",
+      "8000ers.com Cho Oyu tables: only the front page was read; no Cho Oyu table located",
+      "Route and side (Tibet normal route versus others) of individual deaths: the deaths report has no route column",
+      "Hazard severity numbers remain editorial",
+      "c2-to-c3 hazards beyond altitude: no further text found",
+      "Extent of fixed rope above the Yellow Band"
+    ],
+    "notApplied": [
+      "sections c3-to-summit hazards[2] (summit-plateau navigation hazard): rejected at re-check; three parts of the note were not on the cited page. Not added",
+      "season.notes: the proposed replacement was rejected at re-check; the \"20 to 29 days\" expedition length does not hold in the records. The stored note is kept except its sentence saying the autumn window dates are not sourced, which the supported season.summitWindow now supersedes",
+      "utcOffsetBasis: proposed wording rejected at re-check (wrong description of the operators). The Nepal-time finding itself stands and is recorded in utcOffsetBasis from the supported summit-day change",
+      "flags lower-camps: rejected at re-check; a Camp 1.5 at 6,700 m is in no record. Not added",
+      "waypoint bc name: supported, applied in two parts. The name is \"Advanced Base Camp (ABC)\"; the rest of the supported text (\"the Chinese road-head base camp lies lower at 4,800-5,300 m\") is in the base-camp-altitude flag, because a waypoint name is drawn as a map label",
+      "summitDay.hoursRoundTrip: supported as a Camp 2 to Camp 2 round trip of 11-13 h, then withdrawn from the field at review because the Plan view subtracted the Camp 3 ascent from it. The figure is kept in the round-trip-basis flag"
+    ]
+  }
 }

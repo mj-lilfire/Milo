@@ -1,0 +1,304 @@
+{
+ "routes": {
+  "nanga-parbat-kinshofer": {
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Base Camp (Diamir)",
+     "listedAltM": {
+      "min": 4100,
+      "typical": 4200,
+      "max": 4200
+     },
+     "current": {
+      "lat": 35.262,
+      "lon": 74.527,
+      "terrainM": 4628,
+      "grid": "terrain/nanga-parbat (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 428
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 35.2588751,
+      "lon": 74.5169806,
+      "terrainM": 4221,
+      "grid": "terrain/nanga-parbat (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 21,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/6332718653",
+       "osmId": "node/6332718653",
+       "osmTags": {
+        "name": "Nanga Parbat Basecamp Diamir",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2019-03-12T09:05:41Z",
+       "osmVersion": "1",
+       "quote": null
+      },
+      "method": null,
+      "uncertaintyM": 200,
+      "note": "OSM tourism=camp_site node named for the Diamir base camp; about 975 m WSW of the current position (911 m west, 347 m south) (current point sits on ground 4628 m, +428 m off the listed range). Single mapper node, no survey/source tag; terrain agrees with the listed altitude within +21 m.",
+      "checker": "Confirmed: node/6332718653 v1 2019-03-12T09:05:41Z present in osm-cache/map_74.50_35.25_74.55_35.30.xml with tags name='Nanga Parbat Basecamp Diamir', tourism=camp_site; lat/lon copied exactly. Diamir side (about 6.6 km W of the summit), the base camp the Kinshofer route uses; the only other camp_site in the six tiles is Herrligkoffer Base Camp (node/5006126725, Rupal side), not a match. Independent terrain read 4221 m (GLO-30), +21 m over the listed range. Correction: direction/distance from current position was stated as 950 m WNW; it is about 975 m WSW."
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1 (toe of the central rock buttress)",
+     "listedAltM": {
+      "min": 4600,
+      "typical": 4900,
+      "max": 5000
+     },
+     "current": {
+      "lat": 35.257,
+      "lon": 74.55,
+      "terrainM": 5029,
+      "grid": "terrain/nanga-parbat (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 29
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No fetched source gives coordinates or a mapped feature for this camp. OSM (6 cached map tiles covering lon 74.50-74.65, lat 35.20-35.30) has no camp node and no climbing-route way on the Diamir Face; en.wikipedia Nanga Parbat has no camp coordinates; publications.americanalpineclub.org was refused by the network proxy; explorersweb/alanarnette search pages carry no coordinates. No mapped route line exists, so no derived position is allowed. The current position is kept as is; its terrain height is within 150 m of the listed range but it remains unsourced."
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2 (above the Kinshofer Wall)",
+     "listedAltM": {
+      "min": 5800,
+      "typical": 6100,
+      "max": 6100
+     },
+     "current": {
+      "lat": 35.252,
+      "lon": 74.562,
+      "terrainM": 6180,
+      "grid": "terrain/nanga-parbat (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 80
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No fetched source gives coordinates or a mapped feature for this camp. OSM (6 cached map tiles covering lon 74.50-74.65, lat 35.20-35.30) has no camp node and no climbing-route way on the Diamir Face; en.wikipedia Nanga Parbat has no camp coordinates; publications.americanalpineclub.org was refused by the network proxy; explorersweb/alanarnette search pages carry no coordinates. No mapped route line exists, so no derived position is allowed. The current position is kept as is; its terrain height is within 150 m of the listed range but it remains unsourced."
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3",
+     "listedAltM": {
+      "min": 6700,
+      "typical": 6800,
+      "max": 7000
+     },
+     "current": {
+      "lat": 35.248,
+      "lon": 74.572,
+      "terrainM": 6770,
+      "grid": "terrain/nanga-parbat (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No fetched source gives coordinates or a mapped feature for this camp. OSM (6 cached map tiles covering lon 74.50-74.65, lat 35.20-35.30) has no camp node and no climbing-route way on the Diamir Face; en.wikipedia Nanga Parbat has no camp coordinates; publications.americanalpineclub.org was refused by the network proxy; explorersweb/alanarnette search pages carry no coordinates. No mapped route line exists, so no derived position is allowed. The current position is kept as is; its terrain height is within 150 m of the listed range but it remains unsourced."
+     }
+    },
+    {
+     "id": "c4",
+     "name": "Camp 4 (edge of the Bazhin Basin; often skipped by teams on oxygen)",
+     "listedAltM": {
+      "min": 7000,
+      "typical": 7200,
+      "max": 7400
+     },
+     "current": {
+      "lat": 35.244,
+      "lon": 74.58,
+      "terrainM": 7309,
+      "grid": "terrain/nanga-parbat (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No fetched source gives coordinates or a mapped feature for this camp. OSM (6 cached map tiles covering lon 74.50-74.65, lat 35.20-35.30) has no camp node and no climbing-route way on the Diamir Face; en.wikipedia Nanga Parbat has no camp coordinates; publications.americanalpineclub.org was refused by the network proxy; explorersweb/alanarnette search pages carry no coordinates. No mapped route line exists, so no derived position is allowed. The current position is kept as is; its terrain height is within 150 m of the listed range but it remains unsourced."
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "listedAltM": {
+      "min": 8126,
+      "typical": 8126,
+      "max": 8126
+     },
+     "current": {
+      "lat": 35.2372,
+      "lon": 74.5892,
+      "terrainM": 7999,
+      "grid": "terrain/nanga-parbat (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -127
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 35.2384621,
+      "lon": 74.5895446,
+      "terrainM": 8099,
+      "grid": "terrain/nanga-parbat (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -27,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/290594790",
+       "osmId": "node/290594790",
+       "osmTags": {
+        "alt_name:de": "Diamir",
+        "alt_name:ur": "ننگا پربت",
+        "ele": "8126",
+        "name": "نانگا پربت",
+        "name:ar": "نانكا بربت",
+        "name:az": "Nanqaparbat",
+        "name:be": "Нангапарбат",
+        "name:cs": "Nanga Parbat",
+        "name:de": "Nanga Parbat",
+        "name:en": "Nanga Parbat",
+        "name:es": "Nanga Parbat",
+        "name:fr": "Nanga Parbat",
+        "name:he": "ננגה פרבט",
+        "name:hi": "नंगा पर्वत",
+        "name:hr": "Nanga Parbat",
+        "name:it": "Nanga Parbat",
+        "name:ja": "ナンガ・パルバット",
+        "name:ks": "نَنٛگہٕ پَربتھ",
+        "name:ml": "നംഗപർവ്വതം",
+        "name:ru": "Нангапарабат",
+        "name:sk": "Nanga Parbat",
+        "name:sl": "Nanga Parbat",
+        "name:sr": "Нанга Парбат",
+        "name:uk": "Нангапарбат",
+        "name:ur": "نانگا پربت",
+        "name:zh": "南迦帕尔巴特峰",
+        "natural": "peak",
+        "prominence": "4609",
+        "source:prominence": "8126-3517 (saddle beside Zoji La)",
+        "westra_ref": "10007",
+        "wikidata": "Q130736",
+        "wikipedia": "ur:نانگا پربت"
+       },
+       "osmTimestamp": "2025-07-08T23:33:40Z",
+       "osmVersion": "24",
+       "quote": null
+      },
+      "method": null,
+      "uncertaintyM": 30,
+      "note": "OSM natural=peak node, ele=8126. It lies ~143 m N (140 m north, 31 m east) of the current summit position and within ~20 m of the DEM maximum recorded in terrain/nanga-parbat.json (35.2386111, 74.5894444, 8104 m). GLO-30 reads low on sharp summits (terrain file demError: -127 m at the current position, -22 m at the DEM maximum), so the -27 m shortfall here is DEM error, not a 150 m inconsistency in position; recorded as sourced. Current position matches en.wikipedia (35 14 15 N, 74 35 21 E, arc-second rounded, no survey cited). Note the terrain file origin (lat0/lon0) is the current summit position; moving the summit would shift the local frame.",
+      "checker": "Confirmed: node/290594790 v24 2025-07-08T23:33:40Z present in cache (osm-cache/map_74.55_35.20_74.60_35.25.xml and neighbours) with natural=peak, ele=8126, name:en='Nanga Parbat', wikidata=Q130736; lat/lon copied exactly. Main summit, distinct from South Peak node/2678845870 and Northeast Peak node/2678845885. Independent terrain read 8099 m (GLO-30), 27 m below 8126, inside the 150 m tolerance; about 19 m from the DEM maximum. Correction: offset from current position is about 143 m, not 135 m."
+     }
+    }
+   ],
+   "routeLine": null,
+   "routeLineNote": "No route line found: OSM has no way tagged as a climbing route, path or sport=climbing on the Diamir side (the only highway=path ways in the tiles are on the Rupal side near Herrligkoffer Base Camp).",
+   "relatedOsmFeatures": [
+    {
+     "osmId": "node/5338705650",
+     "name": "Bazhīn Notch",
+     "tags": {
+      "name": "Bazhīn Notch",
+      "name:de": "Bazhīn Scharte",
+      "natural": "notch"
+     },
+     "lat": 35.2462763,
+     "lon": 74.5920288,
+     "terrainM": 7800,
+     "osmTimestamp": "2018-01-14T11:16:21Z",
+     "note": "Bazhin Notch (natural=notch) on the N ridge between summit and Northeast Peak; bounds the Bazhin Basin but is not a waypoint of this route file"
+    },
+    {
+     "osmId": "node/2678845885",
+     "name": "Nanga Parbat Northeast Peak",
+     "tags": {
+      "alt_name": "Nanga Parbat Nordostgipfel",
+      "ele": "7910",
+      "name": "Nanga Parbat Northeast Peak",
+      "name:de": "Nanga Parbat Vorgipfel",
+      "natural": "peak"
+     },
+     "lat": 35.248224,
+     "lon": 74.5925187,
+     "terrainM": 7873,
+     "osmTimestamp": "2014-02-18T15:36:38Z",
+     "note": "Nanga Parbat Northeast Peak / Vorgipfel"
+    },
+    {
+     "osmId": "node/2678845870",
+     "name": "Nanga Parbat South Peak",
+     "tags": {
+      "ele": "8042",
+      "name": "Nanga Parbat South Peak",
+      "name:de": "Nanga Parbat Südgipfel",
+      "natural": "peak"
+     },
+     "lat": 35.2343426,
+     "lon": 74.5858172,
+     "terrainM": 7813,
+     "osmTimestamp": "2014-02-18T15:37:49Z",
+     "note": "Nanga Parbat South Peak"
+    }
+   ]
+  }
+ },
+ "terrainReader": "little-endian Uint16 /4, row 0 north, node registration, bilinear; x=(lon-lon0)*cos(lat0)*111.32, y=(lat-lat0)*110.95 (constants confirmed in core/terrain.js)",
+ "sourcesTried": [
+  "openstreetmap.org api/0.6/map: 6 tiles 0.05x0.05 deg, lon 74.50-74.65, lat 35.20-35.30, fetched 2026-12-30",
+  "en.wikipedia.org Nanga_Parbat (raw wikitext) and geosearch 10 km around 35.25,74.56: summit coordinate only, no camps",
+  "explorersweb.com and alanarnette.com site search pages: no coordinates",
+  "publications.americanalpineclub.org: refused by network proxy (HTTP 403), not retried",
+  "www.8000ers.com: guessed page URL returned 404; not pursued"
+ ],
+ "attribution": [
+  "© OpenStreetMap contributors (ODbL 1.0): node/6332718653, node/290594790, node/5338705650, node/2678845885, node/2678845870",
+  "Wikipedia, Nanga Parbat (CC BY-SA 4.0) for the summit coordinate cross-check",
+  "Terrain heights: Copernicus DEM GLO-30 via terrain/nanga-parbat.json (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved)"
+ ],
+ "checker": {
+  "date": "2026-12-30",
+  "result": "No status changed. bc and summit confirmed as sourced; c1-c4 remain not-found (independent scan of the six cached tiles found no camp node other than the two base camps and no way on the Diamir Face; the three highway=path ways are at lat 35.19-35.22, lon 74.62-74.69, Rupal side). All eight terrain heights reproduced to the metre with an independent reader. Two distance/direction figures in notes corrected.",
+  "counts": {
+   "nanga-parbat-kinshofer": {
+    "sourced": 2,
+    "sourced-but-inconsistent": 0,
+    "derived": 0,
+    "not-found": 4
+   }
+  }
+ }
+}

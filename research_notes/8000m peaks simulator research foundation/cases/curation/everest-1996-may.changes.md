@@ -128,3 +128,12 @@ Left as found, for whoever merges
 - 70: the leader's 6 a.m. position rests on the 9 a.m. line that he had not begun the descent from the South Summit, together with the 4:45 a.m. call from it.
 - 59: two of the five options (300 m and 400 m above Camp 4) are from the next day's search, not from the evening of 10 May.
 - 9 bases contain Wikipedia unit conversions ("300 m (980 ft)"); they match the rendered page, which could not be re-fetched in rendered form on this pass (rate limit), only as wikitext.
+
+Review fixes, 2026-12-30 (after the honesty review of the Replay view)
+
+- 57, 64, 65, 67, 71: altM 7900 removed from place and from every team item. No quote or basis in these entries holds 7,900 m; the figure was worked out by the case author. The place stays "relative" and nothing is drawn.
+- 80, 84, 85: no data change. The engine no longer draws a team said to be at the place of an entry whose place is "relative" or "not-stated", so these teams are listed in words (they were drawn on South Summit and Camp 1).
+- 12: place changed from stated (c4) to not-stated. The 10 p.m. line gives no place for the decision; the description now says where the same paragraph has the climbers. Both team items already said so.
+- 76: the Camp 4 option removed from place.options. Camp 4 is where the two Sherpa were at about 4 p.m. (their team item, "elsewhere"), not a version of the disputed high point. The two high-point options remain, in words.
+- Names file: the p5 links on disputed 2 and factor 12 removed (a named person inside a conduct statement, as at timeline 12). p28 keeps its record note as sourceNote. The quote of p30, p31 and p32 has the three ranks elided with [...].
+- Left for the owner: whether to restore the p5 links; entries 46 (place given two ways, no place dispute) is now worded "given in more than one way" in the view and is unchanged in the file.

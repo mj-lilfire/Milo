@@ -15,37 +15,49 @@
       "id": "austrian-expedition",
       "label": "Austrian Alpine Club Everest expedition 1978 (members from Austria, Italy, UK, West Germany)",
       "size": 14,
-      "style": "Expedition style: five high camps, hired high-altitude workers, supplemental oxygen for climbing and sleeping"
+      "style": "Expedition style: five high camps, hired high-altitude workers, supplemental oxygen for climbing and sleeping",
+      "located": false,
+      "locatedNote": "The expedition as a whole: fourteen members and hired staff spread over Base Camp and the camps above. The accounts place it as one body only on arrival at and departure from Base Camp; the summit parties are separate teams in this file."
     },
     {
       "id": "no-oxygen-pair",
       "label": "Two members of the expedition attempting the summit without supplemental oxygen",
       "size": 2,
-      "style": "No supplemental oxygen; light alpine-style summit day from the South Col using the expedition's camps and route"
+      "style": "No supplemental oxygen; light alpine-style summit day from the South Col using the expedition's camps and route",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "first-summit-team",
       "label": "First summit team: expedition leader, two members and the sirdar",
       "size": 4,
-      "style": "Supplemental oxygen; top camp at 8500 m"
+      "style": "Supplemental oxygen; top camp at 8500 m",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "cameraman",
       "label": "British cameraman of the expedition film crew who accompanied the pair to the South Col",
       "size": 1,
-      "style": "No oxygen to the South Col; did not go higher"
+      "style": "No oxygen to the South Col; did not go higher",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "expedition-sherpas",
       "label": "Sherpas of the expedition (hired staff above Base Camp)",
       "size": 25,
-      "style": "Load carrying and camp establishment"
+      "style": "Load carrying and camp establishment",
+      "located": false,
+      "locatedNote": "All the hired staff above Base Camp (25 in the record). Each entry concerns a different, mostly uncounted group of them (one man in the icefall, three establishing Camp 4, five carrying to the top camp, those who went to the South Col on 7 May); there is no single location."
     },
     {
       "id": "later-oxygen-teams",
       "label": "Later summit teams of the expedition",
       "size": null,
-      "style": "Supplemental oxygen"
+      "style": "Supplemental oxygen",
+      "located": false,
+      "locatedNote": "Several separate summit parties (the second, third and fourth groups in the letters), at different camps on the same day; no single location."
     }
   ],
   "timeline": [
@@ -58,8 +70,21 @@
       "place": {
         "waypointId": "bc",
         "altM": 5340,
-        "description": "Base Camp, Khumbu Glacier (5340 m in the Himalayan Database record)"
+        "description": "Base Camp, Khumbu Glacier (5340 m in the Himalayan Database record)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "austrian-expedition",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bc",
+          "altM": 5340,
+          "description": "All members arrived at Base Camp; the liaison officer arrived a day later.",
+          "basis": "On March 24th all arrived BC well except the Liaison officer."
+        }
+      ],
       "kind": "movement",
       "event": "The expedition arrives at Base Camp; the liaison officer follows a day later.",
       "sources": [
@@ -71,7 +96,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "BC(24/03,5340m)"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-03-26",
@@ -82,8 +109,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Khumbu Icefall, between Base Camp and Camp 1"
+        "description": "Khumbu Icefall, between Base Camp and Camp 1",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "austrian-expedition",
+          "at": "entry-place",
+          "part": "advance group (not counted in the letter)",
+          "waypointId": null,
+          "altM": null,
+          "description": "An advance group is halfway through the icefall, with no camp or height given. The leader writes from Base Camp; where the other members were is not stated.",
+          "basis": "the advanced group did already half the way through the icefall"
+        }
+      ],
       "kind": "movement",
       "event": "The expedition leader reports from Base Camp that an advance group is already halfway through the icefall and that fixing with ropes and ladders in the upper part starts next day.",
       "sources": [
@@ -95,7 +135,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "we start tomorrow to prepare the way with fixed ropes and ladders"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-04-02",
@@ -107,8 +149,30 @@
       "place": {
         "waypointId": "c1",
         "altM": 6050,
-        "description": "Camp 1, top of the Khumbu Icefall (6050 m in the record)"
+        "description": "Camp 1, top of the Khumbu Icefall (6050 m in the record)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "austrian-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The leader's letter, written at Base Camp that day, says the camp will be established 'today' but not which members went up to do it.",
+          "basis": null
+        },
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c1",
+          "altM": 6050,
+          "description": "Stated in the letter as the plan for that night, not as a report after the fact.",
+          "basis": "will stay tonight in C1 and try to find tomorrow the way in the Western Cwm"
+        }
+      ],
       "kind": "movement",
       "event": "Camp 1 is established. The leader describes the upper icefall as very difficult and dangerous. The two members planning the no-oxygen ascent stay at Camp 1 to find the way into the Western Cwm next day.",
       "sources": [
@@ -128,7 +192,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "will stay tonight in C1 and try to find tomorrow the way in the Western Cwm"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-04-03",
@@ -139,8 +205,21 @@
       "place": {
         "waypointId": "c2",
         "altM": 6400,
-        "description": "Camp 2, Western Cwm, to be extended as advanced base camp (approx 6400-6450 m)"
+        "description": "Camp 2, Western Cwm, to be extended as advanced base camp (approx 6400-6450 m)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c2",
+          "altM": 6400,
+          "description": "The pair opened the way to Camp 2 and spent the night there; the letter gives the height as approx 6400-6450 m.",
+          "basis": "could make the way up to C2, what we will extend as advanced BC"
+        }
+      ],
       "kind": "movement",
       "event": "The no-oxygen pair open the route to Camp 2 and spend a bad night there in strong wind; the members at Camp 1 descend next day because of the wind.",
       "sources": [
@@ -152,7 +231,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "They have had a very bad night in C2, because of strong wind, also the members from C1 came all down yesterday because of the wind."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-04-13",
@@ -163,8 +244,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7200,
-        "description": "Camp 3, Lhotse Face (7200 m in the record)"
+        "description": "Camp 3, Lhotse Face (7200 m in the record)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "austrian-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The record's camp list gives only the date and height of Camp 3; it does not say who established it.",
+          "basis": null
+        }
+      ],
       "kind": "movement",
       "event": "Camp 3 is established on the Lhotse Face.",
       "sources": [
@@ -172,7 +266,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "C3(13/04,7200m)"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-04-18T13:45",
@@ -183,8 +279,21 @@
       "place": {
         "waypointId": null,
         "altM": 5800,
-        "description": "Khumbu Icefall, about 5800 m"
+        "description": "Khumbu Icefall, about 5800 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "expedition-sherpas",
+          "at": "entry-place",
+          "part": "one Sherpa (the man who died)",
+          "waypointId": null,
+          "altM": 5800,
+          "description": "The Sherpa who died; the member record gives 5800 m in the Khumbu Icefall. Who was with him is not stated.",
+          "basis": "Killed by falling ice in Khumbu Icefall"
+        }
+      ],
       "kind": "incident",
       "event": "A Sherpa of the expedition, aged 22, dies in the Khumbu Icefall during route preparation. The record gives two descriptions of the cause (see disputed).",
       "sources": [
@@ -208,7 +317,11 @@
           "url": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197816",
           "quote": "Death Class Route Preparation"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "The cause of death, not the time or place: the member record says killed by falling ice (icefall collapse), while the necrology line of the same record says a fall into a crevasse."
     },
     {
       "time": "1978-04-23",
@@ -220,8 +333,42 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Between Camp 2 and Camp 3 (as placed by the Sherpa statement)"
+        "description": "Between Camp 2 and Camp 3 (as placed by the Sherpa statement)",
+        "certainty": "span",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": {
+              "min": 6400,
+              "max": 7200
+            },
+            "description": "Somewhere between Camp 2 and Camp 3 (Western Cwm to Lhotse Face); no height is given. The range is the record's own heights for the two camps.",
+            "basis": "between C2 and C3"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": "the member who became ill and turned back",
+          "waypointId": null,
+          "altM": null,
+          "description": "The statement gives 'between C2 and C3' for a Sherpa who wanted to turn back 'also' when this member turned back; that wording is the only link between this member and the place. The same statement has the other member of the pair speaking to that Sherpa at this point.",
+          "basis": "said he wanted to turn back also between C2 and C3 because not well"
+        },
+        {
+          "teamId": "expedition-sherpas",
+          "at": "entry-place",
+          "part": "the Sherpas climbing with the pair (one who wanted to turn back, three who went on)",
+          "waypointId": null,
+          "altM": null,
+          "description": "One Sherpa wanted to turn back at this point; the statement says three Sherpas went on up.",
+          "basis": "said he wanted to turn back also between C2 and C3 because not well"
+        }
+      ],
       "kind": "movement",
       "event": "First attempt, as described in statements by Sherpas recorded in the Himalayan Database notes: one of the pair became ill and turned back, at a point the statement places between Camp 2 and Camp 3; three Sherpas went on up. The statement puts this on the day before the South Col was reached; the date is inferred from that phrase and the Camp 4 date of 24 April, and is not given in the source.",
       "sources": [
@@ -237,7 +384,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "between C2 and C3"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-04-24",
@@ -249,8 +398,30 @@
       "place": {
         "waypointId": "c4",
         "altM": 7980,
-        "description": "Camp 4, South Col (7980 m in the record)"
+        "description": "Camp 4, South Col (7980 m in the record)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "not-stated",
+          "part": "one of the pair",
+          "waypointId": null,
+          "altM": null,
+          "description": "No account says where either member of the pair was on 24 April. A dispatch of 28 April says one of them had climbed to the South Col camp (its 'camp five at 26,000 ft') and was ready to set out from the col on the Tuesday (next entry), without giving the day he arrived. The other member had turned back the day before; his position is not stated.",
+          "basis": null
+        },
+        {
+          "teamId": "expedition-sherpas",
+          "at": "entry-place",
+          "part": "three Sherpas",
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": "Three Sherpas established the camp on the col.",
+          "basis": "3 Sherpas went on up and established C4 on Col."
+        }
+      ],
       "kind": "movement",
       "event": "Camp 4 is established on the South Col; the Sherpa statement says three Sherpas went on up and established it. A dispatch of 28 April says one of the pair had climbed to the camp at 26,000 ft and was ready to set out from the South Col.",
       "sources": [
@@ -266,7 +437,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "had climbed to camp five at 26,000 ft"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-04-25",
@@ -277,8 +450,21 @@
       "place": {
         "waypointId": "c4",
         "altM": 7980,
-        "description": "South Col"
+        "description": "South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": "one of the pair",
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": "One of the pair, on the South Col and ready to set out alone when the storm struck; afterwards forced down to a lower camp that the dispatch does not name. The other member's position is not stated.",
+          "basis": "was ready to set out alone from the South Col on Tuesday"
+        }
+      ],
       "kind": "weather",
       "event": "A severe storm ends a long spell of good weather and defeats the first no-oxygen attempt. One of the pair had been ready to set out alone from the South Col on the Tuesday; tents and equipment on the col are badly damaged and he is forced down after two nights without sleep. The source is a correspondent's dispatch dated 28 April that says \"Tuesday\"; the calendar date is not given in the source.",
       "sources": [
@@ -294,7 +480,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "For two nights, I did not sleep. I am going down to recover and then I will try again."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-02",
@@ -306,8 +494,30 @@
       "place": {
         "waypointId": null,
         "altM": 8500,
-        "description": "Top camp on the Southeast Ridge, 8500 m in the record"
+        "description": "Top camp on the Southeast Ridge, 8500 m in the record",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "first-summit-team",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": 8500,
+          "description": "Started from the South Col that day and carried up to the site of the top camp at 8500 m.",
+          "basis": "It was with 5 Sherpas we carried up all the things for establishing the last [camp] in 8500m."
+        },
+        {
+          "teamId": "expedition-sherpas",
+          "at": "entry-place",
+          "part": "five Sherpas",
+          "waypointId": null,
+          "altM": 8500,
+          "description": "Five Sherpas carried to the top camp with the summit team; whether they stayed or went down is not stated.",
+          "basis": "It was with 5 Sherpas we carried up all the things for establishing the last [camp] in 8500m."
+        }
+      ],
       "kind": "movement",
       "event": "The first summit team (the expedition leader, two members and the sirdar, using oxygen) starts from the South Col and, with five Sherpas, carries everything up to establish the top camp at 8500 m.",
       "sources": [
@@ -319,7 +529,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "C5(02/05,8500m)"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-03T08:10",
@@ -329,9 +541,22 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 8500,
-        "description": "Starting point not named in the letter; top camp at 8500 m was carried up the day before"
+        "altM": null,
+        "description": "Starting point not named in the letter; top camp at 8500 m was carried up the day before",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "first-summit-team",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The letter gives the start time but not the starting point.",
+          "basis": null
+        }
+      ],
       "kind": "movement",
       "event": "The first summit team starts at 8:10, later than planned because of strong morning wind. The letter does not name the starting point; it describes carrying up the top camp at 8500 m the day before and descending to Camp 5 after the summit.",
       "sources": [
@@ -339,7 +564,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "On May 3 was in the morning strong wind, so that we started at 8:10 hours."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-03T12:50",
@@ -350,8 +577,21 @@
       "place": {
         "waypointId": "summit",
         "altM": 8848,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "first-summit-team",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "summit",
+          "altM": 8848,
+          "description": null,
+          "basis": "At 12:50 hours we reached the summit."
+        }
+      ],
       "kind": "outcome",
       "event": "The first summit team reaches the summit with oxygen, in windless and slightly cloudy conditions, and stays an hour and a half.",
       "sources": [
@@ -363,7 +603,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "It was a beautiful day without wind and only little bit cloudy, so that we could stay on the summit for 1-1/2 hours."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-03T19:00",
@@ -374,8 +616,21 @@
       "place": {
         "waypointId": "c4",
         "altM": 7980,
-        "description": "South Col"
+        "description": "South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "first-summit-team",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": "Arrived on the South Col about 7 pm, having passed Camp 5 on the way down.",
+          "basis": "than we went on to South Col, where we reached about 7 pm"
+        }
+      ],
       "kind": "movement",
       "event": "The first summit team descends to Camp 5 in 1 hour 10 minutes and continues to the South Col, arriving about 7 pm.",
       "sources": [
@@ -383,7 +638,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "On the way down to C5 we took 1 hour 10 min and than we went on to South Col, where we reached about 7 pm."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-04",
@@ -394,8 +651,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7200,
-        "description": "Camp 3, Lhotse Face"
+        "description": "Camp 3, Lhotse Face",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "later-oxygen-teams",
+          "at": "entry-place",
+          "part": "the next oxygen group (three members)",
+          "waypointId": "c3",
+          "altM": 7200,
+          "description": "The next group went up to Camp 3 and could not go on to the South Col.",
+          "basis": "went up to C3 on May 4, but a lot of fresh snow made the way to the South Col impossible"
+        }
+      ],
       "kind": "weather",
       "event": "The next oxygen group goes up to Camp 3, but a lot of fresh snow makes the way to the South Col impossible.",
       "sources": [
@@ -403,7 +673,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "went up to C3 on May 4, but a lot of fresh snow made the way to the South Col impossible"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-05",
@@ -414,8 +686,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Location not given in the source"
+        "description": "Location not given in the source",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The dispatch does not say where the request and the change of mind took place.",
+          "basis": null
+        }
+      ],
       "kind": "decision",
       "event": "One of the pair, impressed by the first summit team's descriptions of removing their oxygen masks, asks to join an oxygen party; told he would have to go to the end of the queue, he changes his mind and stays with his partner for the no-oxygen attempt. The dispatch of 8 May places this \"three days ago\".",
       "sources": [
@@ -431,7 +716,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "changed his mind and decided to stay with his original climbing partner"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-07",
@@ -444,8 +731,39 @@
       "place": {
         "waypointId": "c4",
         "altM": 7980,
-        "description": "Camp 4, South Col (7986 m in the journalist's letter)"
+        "description": "Camp 4, South Col (7986 m in the journalist's letter)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": null,
+          "basis": "reached Camp 4 (South Col, 7986m) today without oxygen and are trying to get to the summit tomorrow"
+        },
+        {
+          "teamId": "cameraman",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": "The dispatch says he accompanied the pair to the South Col; his member record gives a high point of 7980 m. A Sherpa statement has him well behind: Sherpas going down met him at the Yellow Band, still below the col. His arrival time is not given.",
+          "basis": "to the South Col filmed the start and finish of their climb"
+        },
+        {
+          "teamId": "expedition-sherpas",
+          "at": "entry-place",
+          "part": "the Sherpas who went up with the pair (not counted)",
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": "The Sherpas who went up with the pair reached the col just ahead of them and then went down the same day (see the next entry).",
+          "basis": "Sherpas reached Col 10 minutes ahead of"
+        }
+      ],
       "kind": "movement",
       "event": "After waiting more than two days above 7000 m for the weather to clear, the pair reach the South Col without oxygen, accompanied by a British cameraman and by Sherpas who then descend. A journalist's letter from Base Camp that day says they will try for the summit next day; the leader's letter says they will try \"in the next days\" if the weather allows. The same day the following oxygen group moves up to Camp 1.",
       "sources": [
@@ -477,7 +795,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197806",
           "quote": "High Pt { 7980 }"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-07",
@@ -489,8 +809,30 @@
       "place": {
         "waypointId": "c4",
         "altM": 7980,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": null,
+          "basis": "reached Camp 4 (South Col, 7986m) today without oxygen and are trying to get to the summit tomorrow"
+        },
+        {
+          "teamId": "expedition-sherpas",
+          "at": "elsewhere",
+          "part": "the Sherpas who had gone up to the South Col that day",
+          "waypointId": null,
+          "altM": null,
+          "description": "Sent down from the South Col towards Camp 2. The statement has them meeting the cameraman at the Yellow Band on the way down; their arrival at Camp 2 is not stated.",
+          "basis": "told Sherpas then to go down to C2"
+        }
+      ],
       "kind": "decision",
       "event": "No Sherpas remain at Camp 4 for the summit day. The sirdar later said they were needed for load carrying from the lower camps for the next summit attempt; Sherpa statements say they were told to go down to Camp 2.",
       "sources": [
@@ -502,7 +844,11 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "told Sherpas then to go down to C2"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "Why no Sherpas stayed at Camp 4, not when or where: the sirdar says they were needed for load carrying from the lower camps; Sherpa statements say one of the pair told them to go down, and question why none were left at Camp 4 or Camp 3."
     },
     {
       "time": "1978-05-07",
@@ -514,8 +860,30 @@
       "place": {
         "waypointId": "c4",
         "altM": 7980,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": null,
+          "basis": "They spent an uncomfortable night on the South Col in minus 35 degree and 40 kt winds."
+        },
+        {
+          "teamId": "cameraman",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": "A Sherpa statement reports him waking on the col on the summit morning to find the pair gone.",
+          "basis": "had already left Col"
+        }
+      ],
       "kind": "weather",
       "event": "Night of 7-8 May on the South Col: reported as minus 35 degrees with 40-knot winds. The pair said they had to keep moving their toes all night but felt fit.",
       "sources": [
@@ -527,7 +895,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "We had to wriggle our toes all night long but we had never felt better or more fit."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-08T06:00",
@@ -538,8 +908,21 @@
       "place": {
         "waypointId": "c4",
         "altM": 7980,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": null,
+          "basis": "started on 8 May from C4 at South Col 6:00 am"
+        }
+      ],
       "kind": "decision",
       "event": "The pair leave the South Col without oxygen for climbing, in strong wind with gusts of snow, carrying only a camera, emergency kit and a light rope. The 6:00 am start is from a Tourism Ministry official's note of 9 May.",
       "sources": [
@@ -555,7 +938,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "Carrying only a camera, emergency kit and a light rope"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-08",
@@ -564,10 +949,35 @@
         "no-oxygen-pair"
       ],
       "place": {
-        "waypointId": "south-summit",
-        "altM": 8690,
-        "description": "Southeast Ridge from the South Col to the South Summit"
+        "waypointId": null,
+        "altM": null,
+        "description": "Southeast Ridge from the South Col to the South Summit",
+        "certainty": "span",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": {
+              "min": 7980,
+              "max": 8690
+            },
+            "description": "The Southeast Ridge from the South Col up to the South Summit, with no intermediate points or times. Lower figure is the record's South Col camp height; upper figure is the route file's South Summit height (the dispatch gives no height).",
+            "basis": "They moved quickly to the South Summit keeping to outcrops of rocks and avoiding where possible the deep new snow."
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "On the ridge between the South Col and the South Summit; no intermediate position is given.",
+          "basis": "They moved quickly to the South Summit keeping to outcrops of rocks and avoiding where possible the deep new snow."
+        }
+      ],
       "kind": "movement",
       "event": "They move quickly to the South Summit, keeping to rock outcrops and avoiding deep new snow where possible. No intermediate times are given.",
       "sources": [
@@ -575,7 +985,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "They moved quickly to the South Summit keeping to outcrops of rocks and avoiding where possible the deep new snow."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-08",
@@ -586,8 +998,21 @@
       "place": {
         "waypointId": "hillary-step",
         "altM": 8770,
-        "description": "Hillary Step and summit ridge"
+        "description": "Hillary Step and summit ridge",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "hillary-step",
+          "altM": 8770,
+          "description": null,
+          "basis": "They climbed unroped to the Hillary Step just before the summit ridge."
+        }
+      ],
       "kind": "movement",
       "event": "They climb unroped to the Hillary Step. One of the pair reports that he cannot feel his arms; they still take 40 steps or more between rests.",
       "sources": [
@@ -599,7 +1024,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "complained that he could not feel his arms but they still made rapid progress, taking 40 steps or more before resting"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-08T12:00",
@@ -610,8 +1037,21 @@
       "place": {
         "waypointId": "summit",
         "altM": 8848,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "summit",
+          "altM": 8848,
+          "description": null,
+          "basis": "reached the summit at noon on May 8"
+        }
+      ],
       "kind": "outcome",
       "event": "The pair reach the summit without supplemental oxygen, the first ascent of Everest made that way. The dispatch from Base Camp and the Tourism Ministry note give noon; the Himalayan Database member records give 13:15. Wind on top is strong, with spindrift blowing from the ridge. One of them gets a frostbitten thumb from taking photographs on the summit.",
       "sources": [
@@ -643,7 +1083,12 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions",
           "quote": "the first climbers to do so without the use of supplemental oxygen"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time",
+        "outcome"
+      ],
+      "disputeNote": "Time: noon in the dispatch and the Tourism Ministry note, 13:15 in the Himalayan Database member records. Outcome: Sherpa statements of June 1978 doubted that the ascent was made without oxygen in the time claimed (not that the summit was reached); the sirdar rejected the point about missing bottles, the Tourism Ministry took no action, and the Himalayan Database records the ascent as made without oxygen and not disputed."
     },
     {
       "time": "1978-05-08",
@@ -652,10 +1097,35 @@
         "no-oxygen-pair"
       ],
       "place": {
-        "waypointId": "south-summit",
-        "altM": 8690,
-        "description": "Southeast Ridge, from below the South Summit down towards the South Col"
+        "waypointId": null,
+        "altM": null,
+        "description": "Southeast Ridge, from below the South Summit down towards the South Col",
+        "certainty": "span",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": {
+              "min": 7980,
+              "max": 8690
+            },
+            "description": "From below the South Summit down to the South Col. The dispatch gives no height for where the slide began; 8690 m is the route file's South Summit height and is an upper bound only. The Tourism Ministry note says the return passed Camp 5 (8500 m in the record).",
+            "basis": "slid on his bottom from below the South Summit of the mountain for much of the 28,000 ft to the South Col"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": "both members, descending separately (the slide is one member's)",
+          "waypointId": null,
+          "altM": null,
+          "description": "One member slid for much of the way and came out onto the col; the other followed more slowly. No intermediate position is given for either.",
+          "basis": "slid on his bottom from below the South Summit of the mountain for much of the 28,000 ft to the South Col"
+        }
+      ],
       "kind": "decision",
       "event": "Descent. One of the pair, saying he is too tired to descend any other way, slides seated from below the South Summit for much of the way to the South Col and arrives on the col, in the words of the dispatch, \"in an avalanche of snow and feathers as his down suit burst\". The Tourism Ministry note says the return was via Camp 5.",
       "sources": [
@@ -675,7 +1145,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "returned via C5 to the Col and C4"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-08T14:30",
@@ -687,8 +1159,30 @@
       "place": {
         "waypointId": "c4",
         "altM": 7980,
-        "description": "South Col; radio relay through Camp 2 to Base Camp"
+        "description": "South Col; radio relay through Camp 2 to Base Camp",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": "the first of the pair to descend",
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": "The first of the pair to come down. The second arrived one and three quarter hours later (next entry); where he was at this moment is not stated.",
+          "basis": "has just arrived at the South Col"
+        },
+        {
+          "teamId": "austrian-expedition",
+          "at": "elsewhere",
+          "part": "those at Base Camp who received the radio message",
+          "waypointId": "bc",
+          "altM": 5340,
+          "description": "Those at Base Camp heard the news by radio. The message was relayed from Camp 2 and announced by a member of the fourth summit party; the dispatch does not say where the other members were.",
+          "basis": "The news broke at BC at 2:30 pm with a radio message relayed from C2 on the mountain."
+        }
+      ],
       "kind": "outcome",
       "event": "The first of the pair is back on the South Col and the news reaches Base Camp by radio relayed from Camp 2. The dispatch and the Tourism Ministry note give 2:30 pm; a Sherpa statement gives 2:00 pm.",
       "sources": [
@@ -704,7 +1198,11 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "At 2:00 pm this next day they spoke from Col to BC that they had reached summit."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "2:30 pm in the dispatch and the Tourism Ministry note; 2:00 pm in a Sherpa statement."
     },
     {
       "time": "1978-05-08",
@@ -715,8 +1213,21 @@
       "place": {
         "waypointId": "c4",
         "altM": 7980,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": "the second of the pair to descend",
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": null,
+          "basis": "followed at a more sedate pace, arriving one and three quarters of an hour later"
+        }
+      ],
       "kind": "movement",
       "event": "The second of the pair descends more slowly and reaches the South Col one and three quarter hours after the first. No clock time is given.",
       "sources": [
@@ -724,7 +1235,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "followed at a more sedate pace, arriving one and three quarters of an hour later"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-08",
@@ -736,8 +1249,30 @@
       "place": {
         "waypointId": "c4",
         "altM": 7980,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": null,
+          "basis": "slept at C4"
+        },
+        {
+          "teamId": "cameraman",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": 7980,
+          "description": null,
+          "basis": "slept at C4"
+        }
+      ],
       "kind": "outcome",
       "event": "Condition that evening as reported from Base Camp: both in good condition; later in the evening one complains of snow blindness. The pair and the cameraman spend the night at Camp 4.",
       "sources": [
@@ -753,7 +1288,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "slept at C4"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-09",
@@ -766,8 +1303,39 @@
       "place": {
         "waypointId": "c2",
         "altM": 6400,
-        "description": "Camp 2, Western Cwm"
+        "description": "Camp 2, Western Cwm",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-oxygen-pair",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c2",
+          "altM": 6400,
+          "description": null,
+          "basis": "reached C2"
+        },
+        {
+          "teamId": "cameraman",
+          "at": "elsewhere",
+          "part": null,
+          "waypointId": "c3",
+          "altM": 7200,
+          "description": "Got only as far as Camp 3 that day (7200 m in the record).",
+          "basis": "but he only to C3 that day"
+        },
+        {
+          "teamId": "later-oxygen-teams",
+          "at": "elsewhere",
+          "part": "four members of the next summit team",
+          "waypointId": "c3",
+          "altM": 7200,
+          "description": "Four members of the next summit team moved up to Camp 3 (7200 m in the record).",
+          "basis": "Next summit team: 4 to C3 9 May."
+        }
+      ],
       "kind": "movement",
       "event": "The pair descend from the South Col to Camp 2. The cameraman, described as more seriously frostbitten, gets only as far as Camp 3. Four members of the next summit team move up to Camp 3.",
       "sources": [
@@ -783,7 +1351,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "Next summit team: 4 to C3 9 May."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-11",
@@ -794,8 +1364,21 @@
       "place": {
         "waypointId": "summit",
         "altM": 8848,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "later-oxygen-teams",
+          "at": "entry-place",
+          "part": "two members, one of them an expedition doctor",
+          "waypointId": "summit",
+          "altM": 8848,
+          "description": "Summit date from the record's camp list and the two member records; no time or other position is given.",
+          "basis": "Smt(03,08,11,14/05)"
+        }
+      ],
       "kind": "outcome",
       "event": "Two further members, one of them an expedition doctor, reach the summit; their member records have the oxygen \"Climbing\" box ticked.",
       "sources": [
@@ -815,7 +1398,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197811",
           "quote": "Status { Exp Doctor }"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-14",
@@ -826,8 +1411,21 @@
       "place": {
         "waypointId": "summit",
         "altM": 8848,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "later-oxygen-teams",
+          "at": "entry-place",
+          "part": "one member",
+          "waypointId": "summit",
+          "altM": 8848,
+          "description": "Summit date from the record's camp list and the member record; no time or other position is given.",
+          "basis": "Smt(03,08,11,14/05)"
+        }
+      ],
       "kind": "outcome",
       "event": "One further member reaches the summit, the last summit date in the record; eight members and one hired climber reach the top in all.",
       "sources": [
@@ -847,7 +1445,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "Hired Summits { 1 }"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1978-05-20",
@@ -858,8 +1458,21 @@
       "place": {
         "waypointId": "bc",
         "altM": 5340,
-        "description": "Base Camp"
+        "description": "Base Camp",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "austrian-expedition",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bc",
+          "altM": 5340,
+          "description": null,
+          "basis": "Left BC { 1978-05-20 } Total Days { 57 }"
+        }
+      ],
       "kind": "movement",
       "event": "The expedition leaves Base Camp after 57 days.",
       "sources": [
@@ -867,7 +1480,9 @@
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
           "quote": "Left BC { 1978-05-20 } Total Days { 57 }"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     }
   ],
   "decisionPoints": [

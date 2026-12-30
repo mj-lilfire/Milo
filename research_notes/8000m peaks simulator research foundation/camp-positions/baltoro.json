@@ -1,0 +1,1808 @@
+{
+ "generated": "2026-12-30",
+ "routes": {
+  "k2-abruzzi": {
+   "peakId": "k2",
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Base Camp (Godwin-Austen Glacier)",
+     "listedAltM": {
+      "min": 5150,
+      "max": 5150,
+      "typical": 5150
+     },
+     "current": {
+      "lat": 35.8347,
+      "lon": 76.5086,
+      "terrainM": 4953,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -197,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.8345446,
+      "lon": 76.509271,
+      "terrainM": 4961,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -189,
+      "status": "sourced-but-inconsistent",
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/4844636351",
+       "osmId": "node/4844636351",
+       "osmTags": {
+        "backcountry": "yes",
+        "ele": "4965",
+        "name": "K2 Base Camp",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2019-05-03T14:42:09Z",
+       "osmVersion": 2,
+       "quote": null
+      },
+      "uncertaintyM": null,
+      "note": "OSM camp_site node 'K2 Base Camp', tagged ele=4965. Terrain agrees with the OSM ele tag (within 5 m) and disagrees with the route file's listed 5150 m by about 190 m: the inconsistency is in the listed altitude, not resolvable from position. 55 m from the south end of OSM path way/1578270491.",
+      "movesFromCurrentM": 63,
+      "checker": {
+       "verdict": "confirmed",
+       "statusAfterCheck": "sourced-but-inconsistent",
+       "note": "Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Only K2 base camp node in the fetched boxes; on the Godwin-Austen Glacier at the foot of the south side, 55 m from the start of the path to ABC, so it is the Abruzzi-side base camp. Status stays sourced-but-inconsistent (terrain 4961 m, OSM ele 4965, listed 5150)."
+      }
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1",
+     "listedAltM": {
+      "min": 6000,
+      "max": 6100,
+      "typical": 6050
+     },
+     "current": {
+      "lat": 35.862,
+      "lon": 76.531,
+      "terrainM": 5720,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -280,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.8660027,
+      "lon": 76.5360937,
+      "terrainM": 6019,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "status": "sourced",
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/8333608341",
+       "osmId": "node/8333608341",
+       "osmTags": {
+        "access": "yes",
+        "fee": "no",
+        "name": "کیمپ 1",
+        "name:de": "Camp 1",
+        "name:en": "Camp 1",
+        "name:fr": "Camp 1",
+        "name:pa": "ਕੈਂਪ 1",
+        "name:ur": "کیمپ 1",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2023-08-10T16:37:11Z",
+       "osmVersion": 2,
+       "quote": null
+      },
+      "uncertaintyM": null,
+      "note": "OSM camp_site node 'Camp 1' (name:en). No ele tag. It lies 75 m from the top node of OSM way/896493445 'ABC to Camp 1', which is tagged location=estimated, so this group of objects (camp nodes and way nodes have contiguous ids, i.e. one drawing session; the location=estimated tag is on way v2 by user 4rch, the camp nodes' v2 is by a different user) should be read as 'estimated'; the three camp nodes carry the same edit timestamp as each other (2023-08-10).",
+      "movesFromCurrentM": 639,
+      "checker": {
+       "verdict": "confirmed-with-caveat",
+       "statusAfterCheck": "sourced",
+       "note": "Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Node is on the south-east (Abruzzi) spur, 75 m from the top node of way/896493445 \"ABC to Camp 1\" (terrain at that way end is 6098 m). No other \"Camp 1\" node exists in the boxes, so it is not a camp of another route. Caveat: the node ids 8333608341-43 are contiguous with the nodes of that way (8333608350, 8333608353), i.e. drawn in one session, and the way is tagged location=estimated: an armchair estimate, not a GPS fix. \"Sourced\" here means \"a mapper placed it\", not \"surveyed\"."
+      }
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2 (above House's Chimney)",
+     "listedAltM": {
+      "min": 6570,
+      "max": 6700,
+      "typical": 6700
+     },
+     "current": {
+      "lat": 35.868,
+      "lon": 76.527,
+      "terrainM": 6594,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.8684937,
+      "lon": 76.5329501,
+      "terrainM": 6434,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -136,
+      "status": "sourced",
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/8333608342",
+       "osmId": "node/8333608342",
+       "osmTags": {
+        "fee": "no",
+        "name": "کیمپ 2",
+        "name:de": "Camp 2",
+        "name:en": "Camp 2",
+        "name:fr": "Camp 2",
+        "name:pa": "ਕੈਂਪ 2",
+        "name:ur": "کیمپ 2",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2023-08-10T16:37:11Z",
+       "osmVersion": 2,
+       "quote": null
+      },
+      "uncertaintyM": null,
+      "note": "OSM camp_site node 'Camp 2' (name:en), 395 m horizontally from the Camp 1 node. No ele tag. Terrain is 136 m below the listed minimum (inside the 150 m tolerance, but only just); 30 m DEM on a steep ridge. Same edit timestamp as the Camp 1 node; see its note on estimated accuracy.",
+      "movesFromCurrentM": 540,
+      "checker": {
+       "verdict": "confirmed-with-caveat",
+       "statusAfterCheck": "sourced",
+       "note": "Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Same group as Camp 1; on the Abruzzi spur line between the Camp 1 and Camp 3 nodes. Terrain 6434 m is 136 m under the listed minimum, inside the 150 m tolerance by 14 m only, and GLO-30 is poor on a ridge this steep. The three camp nodes read 6019 / 6434 / 6927 m against listed typical 6050 / 6700 / 7300 m, i.e. the shortfall grows with height (31, 266, 373 m below typical), which is the pattern of camps spaced too closely up the spur. Status kept (rule met) but treat as estimated, not verified."
+      }
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3 (top of the Black Pyramid)",
+     "listedAltM": {
+      "min": 7200,
+      "max": 7400,
+      "typical": 7300
+     },
+     "current": {
+      "lat": 35.873,
+      "lon": 76.523,
+      "terrainM": 7422,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 22,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.872406,
+      "lon": 76.5316412,
+      "terrainM": 6927,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -273,
+      "status": "sourced-but-inconsistent",
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/8333608343",
+       "osmId": "node/8333608343",
+       "osmTags": {
+        "fee": "no",
+        "name": "کیمپ 3",
+        "name:de": "Camp 3",
+        "name:en": "Camp 3",
+        "name:fr": "Camp 3",
+        "name:pa": "ਕੈਂਪ 3",
+        "name:ur": "کیمپ 3",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2023-08-10T16:37:11Z",
+       "osmVersion": 2,
+       "quote": null
+      },
+      "uncertaintyM": null,
+      "note": "OSM camp_site node 'Camp 3' (name:en). No ele tag. Terrain at the node is about 270 m below the listed minimum, so either the node is placed too low on the spur or the DEM/listed altitude disagree; recorded, not adjusted. Same edit timestamp as the Camp 1 node; see its note on estimated accuracy.",
+      "movesFromCurrentM": 782,
+      "checker": {
+       "verdict": "confirmed",
+       "statusAfterCheck": "sourced-but-inconsistent",
+       "note": "Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Same group; terrain 6927 m is 273 m below the listed minimum. Stays sourced-but-inconsistent."
+      }
+     }
+    },
+    {
+     "id": "c4",
+     "name": "Camp 4 (the Shoulder)",
+     "listedAltM": {
+      "min": 7600,
+      "max": 7800,
+      "typical": 7800
+     },
+     "current": {
+      "lat": 35.877,
+      "lon": 76.519,
+      "terrainM": 7982,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 182,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "uncertaintyM": null,
+      "note": "No OSM object for Camp 4 / the Shoulder in the fetched boxes (lon 76.50-76.58, lat 35.83-35.89). The mapped route line (way/896493445) stops at Camp 1, so no derived position is allowed above it."
+     }
+    },
+    {
+     "id": "bottleneck",
+     "name": "The Bottleneck",
+     "listedAltM": {
+      "min": 8200,
+      "max": 8400,
+      "typical": 8200
+     },
+     "current": {
+      "lat": 35.8802,
+      "lon": 76.5155,
+      "terrainM": 8399,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "uncertaintyM": null,
+      "note": "No OSM object named Bottleneck (no cliff/couloir/serac feature) in the fetched boxes; en.wikipedia K2 article has only the summit coordinate. Mapped line stops at Camp 1."
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "listedAltM": {
+      "min": 8611,
+      "max": 8611,
+      "typical": 8611
+     },
+     "current": {
+      "lat": 35.8825,
+      "lon": 76.5133,
+      "terrainM": 8518,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -93,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.8816528,
+      "lon": 76.5134668,
+      "terrainM": 8561,
+      "grid": "terrain/k2 (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -50,
+      "status": "sourced",
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/13681846534",
+       "osmId": "node/13681846534",
+       "osmTags": {
+        "alt_name": "Mount Godwin-Austen;Chhogori;Lambha Pahar",
+        "alt_name:cs": "Čchokori;Lambá Pahár",
+        "alt_name:fr": "Mont Godwin-Austen;Chogori;Dapsang",
+        "alt_name:ml": "ചെ ഗാരി",
+        "alt_name:ur": "چھوغوری",
+        "ele": "8611",
+        "name": "乔戈里峰 کے ٹو",
+        "name:ar": "جبل كي 2",
+        "name:az": "K2",
+        "name:azb": "کا2",
+        "name:be": "Чагары",
+        "name:be-tarask": "Чагары",
+        "name:cs": "K2",
+        "name:de": "K2",
+        "name:el": "Κ2",
+        "name:en": "K2",
+        "name:es": "K2",
+        "name:fa": "کا2",
+        "name:fr": "K2",
+        "name:grc": "Κ2",
+        "name:he": "K2",
+        "name:hi": "के२",
+        "name:hr": "K2",
+        "name:it": "K2",
+        "name:ks": "کا 2",
+        "name:mk": "К2",
+        "name:ml": "കെ2",
+        "name:pa": "ਕੇ ਟੂ",
+        "name:pl": "Czogori",
+        "name:pt": "K2",
+        "name:sl": "K2",
+        "name:sr": "К2",
+        "name:ug": "چوگىر چوققىسى",
+        "name:uk": "К2",
+        "name:ur": "کے ٹو",
+        "name:zh": "乔戈里峰",
+        "name:zh-Hant": "喬戈里峰",
+        "name:zh-Latn-pinyin": "Qiáogēlǐ Fēng",
+        "natural": "peak",
+        "prominence": "4001",
+        "source:prominence": "8611-4610 (Kora La)",
+        "tourism": "viewpoint",
+        "westra_ref": "10001",
+        "wikidata": "Q43512",
+        "wikipedia": "ur:کے ٹو"
+       },
+       "osmTimestamp": "2026-03-26T13:50:21Z",
+       "osmVersion": 1,
+       "quote": null
+      },
+      "uncertaintyM": null,
+      "note": "OSM natural=peak node K2, ele=8611. 95 m from the current position (which equals en.wikipedia's K2 coordinate 35.8825, 76.51333, rev 1390094551). GLO-30 node maximum near the summit is 8571.75 m at 35.88067, 76.51243, so the DEM under-reads the summit by about 40 m wherever the point is put.",
+      "movesFromCurrentM": 95,
+      "checker": {
+       "verdict": "confirmed",
+       "statusAfterCheck": "sourced",
+       "note": "Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. natural=peak, name:en=K2, ele=8611; v1 created 2026-03-26 (a recent re-creation of the peak node, not a long-standing one). en.wikipedia K2 raw text re-fetched: 35 52 57 N 76 30 48 E = 35.88250, 76.51333 = the current route-file position. Either point is within about 220 m of the GLO-30 maximum; no terrain reason to move the summit."
+      }
+     }
+    }
+   ],
+   "routeLine": {
+    "source": "OpenStreetMap (© OpenStreetMap contributors, ODbL)",
+    "osmWayIds": [
+     "way/1578270491",
+     "way/896493445"
+    ],
+    "osmWays": [
+     {
+      "kind": "osm-way",
+      "url": "https://www.openstreetmap.org/way/1578270491",
+      "osmId": "way/1578270491",
+      "osmTags": {
+       "highway": "path"
+      },
+      "osmTimestamp": "2026-11-12T15:49:07Z",
+      "osmVersion": 1,
+      "quote": null
+     },
+     {
+      "kind": "osm-way",
+      "url": "https://www.openstreetmap.org/way/896493445",
+      "osmId": "way/896493445",
+      "osmTags": {
+       "highway": "path",
+       "location": "estimated",
+       "name": "ABC to Camp 1"
+      },
+      "osmTimestamp": "2023-12-28T08:54:19Z",
+      "osmVersion": 2,
+      "quote": null
+     }
+    ],
+    "points": [
+     [
+      35.8345151,
+      76.5086603
+     ],
+     [
+      35.8379594,
+      76.512351
+     ],
+     [
+      35.8419254,
+      76.5173507
+     ],
+     [
+      35.8447432,
+      76.5222645
+     ],
+     [
+      35.8490046,
+      76.5311909
+     ],
+     [
+      35.8525874,
+      76.5362763
+     ],
+     [
+      35.8545179,
+      76.5408253
+     ],
+     [
+      35.8581512,
+      76.5412435
+     ],
+     [
+      35.8585338,
+      76.5416941
+     ],
+     [
+      35.8591772,
+      76.5426812
+     ],
+     [
+      35.8600946,
+      76.5432927
+     ],
+     [
+      35.8615032,
+      76.5422413
+     ],
+     [
+      35.8637465,
+      76.5398595
+     ],
+     [
+      35.864929,
+      76.538336
+     ],
+     [
+      35.8649463,
+      76.5377566
+     ],
+     [
+      35.8655376,
+      76.5367052
+     ],
+     [
+      35.8665983,
+      76.5356967
+     ]
+    ],
+    "note": "Two OSM highway=path ways: way/1578270491 (untagged path, K2 Base Camp to the foot of the Abruzzi Spur, 'ABC') and way/896493445 name='ABC to Camp 1', location=estimated. Ends at Camp 1; nothing is mapped above Camp 1 except the Camp 2 and Camp 3 nodes."
+   }
+  },
+  "broad-peak-west-face": {
+   "peakId": "broad-peak",
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Base Camp (Godwin-Austen Glacier)",
+     "listedAltM": {
+      "min": 4850,
+      "max": 4900,
+      "typical": 4850
+     },
+     "current": {
+      "lat": 35.812,
+      "lon": 76.525,
+      "terrainM": 4882,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.8043896,
+      "lon": 76.5171271,
+      "terrainM": 4817,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -33,
+      "status": "sourced",
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/4844644047",
+       "osmId": "node/4844644047",
+       "osmTags": {
+        "backcountry": "yes",
+        "ele": "4823",
+        "name": "Broad Peak Base Camp",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2019-05-03T14:42:09Z",
+       "osmVersion": 2,
+       "quote": null
+      },
+      "uncertaintyM": null,
+      "note": "OSM camp_site node 'Broad Peak Base Camp', tagged ele=4823; terrain 4817. 33 m below the listed minimum 4850. 208 m from the lower end of OSM path way/1557249695.",
+      "movesFromCurrentM": 1104,
+      "checker": {
+       "verdict": "confirmed",
+       "statusAfterCheck": "sourced",
+       "note": "Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Only Broad Peak base camp node in the boxes; on the Godwin-Austen Glacier below the west face, 208 m from the foot of way/1557249695, so it is the normal-route base camp. Terrain 4817 m, OSM ele 4823, 33 m under the listed minimum."
+      }
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1",
+     "listedAltM": {
+      "min": 5500,
+      "max": 5800,
+      "typical": 5500
+     },
+     "current": {
+      "lat": 35.812,
+      "lon": 76.54,
+      "terrainM": 5919,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 119,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.8100383,
+      "lon": 76.5336949,
+      "terrainM": 5500,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "status": "derived",
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1557249695",
+       "osmId": "way/1557249695",
+       "osmTags": {
+        "highway": "path"
+       },
+       "osmTimestamp": "2026-09-08T04:45:29Z",
+       "osmVersion": 1,
+       "quote": null,
+       "osmWayIds": [
+        "way/1557249695"
+       ]
+      },
+      "method": "Sampled terrain every 5 m along the straight segments of the mapped OSM line; position = first point (going up) where terrain height equals the listed typical altitude 5500 m. Not a surveyed or mapped camp position.",
+      "uncertaintyM": 280,
+      "alongLineRangeWithinListedAltM": [
+       1508,
+       1784
+      ],
+      "alongLineM": 1505,
+      "typicalAltCrossingsAlongLineM": [
+       1505
+      ],
+      "note": "Derived, not sourced: no camp node is mapped. The line is an untagged OSM highway=path (no name, no sac_scale) of only 10 nodes over 4.6 km from beside Broad Peak Base Camp to beside the OSM fore-peak node, with the same edit timestamp as that node (2026-09-08); segments are straight chords up to 900 m long across the face, so lateral accuracy is unknown and probably hundreds of metres.",
+      "movesFromCurrentM": 609,
+      "checker": {
+       "verdict": "derived-basis-confirmed-uncertainty-understated",
+       "statusAfterCheck": "derived",
+       "note": "Checker: terrain height recomputed with an independent reader and agrees within 1 m. Way re-read: way/1557249695, tags {highway=path} only, v1, 10 nodes, 4577 m, changeset 188702086. Position re-derived independently: it lies on the line (within 0.5 m) at the single crossing of the typical altitude. So a mapped line was the basis. But uncertaintyM is ALONG-LINE ONLY and is a lower bound, not the position error: (1) the way has no name, route or climbing tag, its reading as the normal route rests on its end points only; (2) the same changeset placed the 8028 m fore-peak node on 7738 m ground and ends this line 55 m from it on 7717 m ground, so the upper end of the line is either aimed at the wrong place or stops at the col; (3) chords are up to 900 m long. Sideways 100-300 m from this point the terrain changes by: -180 to +60 m. lateralUncertaintyM is unknown (hundreds of metres). Not a verified position; do not set positionVerified."
+      },
+      "uncertaintyKind": "along-line only (lower bound); lateral uncertainty unknown",
+      "lateralUncertaintyM": null,
+      "verified": false
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2",
+     "listedAltM": {
+      "min": 6100,
+      "max": 6600,
+      "typical": 6100
+     },
+     "current": {
+      "lat": 35.812,
+      "lon": 76.548,
+      "terrainM": 6596,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.8108756,
+      "lon": 76.5409079,
+      "terrainM": 6100,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "status": "derived",
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1557249695",
+       "osmId": "way/1557249695",
+       "osmTags": {
+        "highway": "path"
+       },
+       "osmTimestamp": "2026-09-08T04:45:29Z",
+       "osmVersion": 1,
+       "quote": null,
+       "osmWayIds": [
+        "way/1557249695"
+       ]
+      },
+      "method": "Sampled terrain every 5 m along the straight segments of the mapped OSM line; position = first point (going up) where terrain height equals the listed typical altitude 6100 m. Not a surveyed or mapped camp position.",
+      "uncertaintyM": 629,
+      "alongLineRangeWithinListedAltM": [
+       2171,
+       2797
+      ],
+      "alongLineM": 2168,
+      "typicalAltCrossingsAlongLineM": [
+       2168
+      ],
+      "note": "Derived, not sourced: no camp node is mapped. The line is an untagged OSM highway=path (no name, no sac_scale) of only 10 nodes over 4.6 km from beside Broad Peak Base Camp to beside the OSM fore-peak node, with the same edit timestamp as that node (2026-09-08); segments are straight chords up to 900 m long across the face, so lateral accuracy is unknown and probably hundreds of metres.",
+      "movesFromCurrentM": 652,
+      "checker": {
+       "verdict": "derived-basis-confirmed-uncertainty-understated",
+       "statusAfterCheck": "derived",
+       "note": "Checker: terrain height recomputed with an independent reader and agrees within 1 m. Way re-read: way/1557249695, tags {highway=path} only, v1, 10 nodes, 4577 m, changeset 188702086. Position re-derived independently: it lies on the line (within 0.5 m) at the single crossing of the typical altitude. So a mapped line was the basis. But uncertaintyM is ALONG-LINE ONLY and is a lower bound, not the position error: (1) the way has no name, route or climbing tag, its reading as the normal route rests on its end points only; (2) the same changeset placed the 8028 m fore-peak node on 7738 m ground and ends this line 55 m from it on 7717 m ground, so the upper end of the line is either aimed at the wrong place or stops at the col; (3) chords are up to 900 m long. Sideways 100-300 m from this point the terrain changes by: -250 to 0 m. lateralUncertaintyM is unknown (hundreds of metres). Not a verified position; do not set positionVerified."
+      },
+      "uncertaintyKind": "along-line only (lower bound); lateral uncertainty unknown",
+      "lateralUncertaintyM": null,
+      "verified": false
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3",
+     "listedAltM": {
+      "min": 6900,
+      "max": 7200,
+      "typical": 7100
+     },
+     "current": {
+      "lat": 35.813,
+      "lon": 76.556,
+      "terrainM": 7051,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.8164504,
+      "lon": 76.5565291,
+      "terrainM": 7100,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "status": "derived",
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1557249695",
+       "osmId": "way/1557249695",
+       "osmTags": {
+        "highway": "path"
+       },
+       "osmTimestamp": "2026-09-08T04:45:29Z",
+       "osmVersion": 1,
+       "quote": null,
+       "osmWayIds": [
+        "way/1557249695"
+       ]
+      },
+      "method": "Sampled terrain every 5 m along the straight segments of the mapped OSM line; position = first point (going up) where terrain height equals the listed typical altitude 7100 m. Not a surveyed or mapped camp position.",
+      "uncertaintyM": 300,
+      "alongLineRangeWithinListedAltM": [
+       3481,
+       3944
+      ],
+      "alongLineM": 3781,
+      "typicalAltCrossingsAlongLineM": [
+       3781
+      ],
+      "note": "Derived, not sourced: no camp node is mapped. The line is an untagged OSM highway=path (no name, no sac_scale) of only 10 nodes over 4.6 km from beside Broad Peak Base Camp to beside the OSM fore-peak node, with the same edit timestamp as that node (2026-09-08); segments are straight chords up to 900 m long across the face, so lateral accuracy is unknown and probably hundreds of metres.",
+      "movesFromCurrentM": 386,
+      "checker": {
+       "verdict": "derived-basis-confirmed-uncertainty-understated",
+       "statusAfterCheck": "derived",
+       "note": "Checker: terrain height recomputed with an independent reader and agrees within 1 m. Way re-read: way/1557249695, tags {highway=path} only, v1, 10 nodes, 4577 m, changeset 188702086. Position re-derived independently: it lies on the line (within 0.5 m) at the single crossing of the typical altitude. So a mapped line was the basis. But uncertaintyM is ALONG-LINE ONLY and is a lower bound, not the position error: (1) the way has no name, route or climbing tag, its reading as the normal route rests on its end points only; (2) the same changeset placed the 8028 m fore-peak node on 7738 m ground and ends this line 55 m from it on 7717 m ground, so the upper end of the line is either aimed at the wrong place or stops at the col; (3) chords are up to 900 m long. Sideways 100-300 m from this point the terrain changes by: -20 to +15 m. lateralUncertaintyM is unknown (hundreds of metres). Not a verified position; do not set positionVerified."
+      },
+      "uncertaintyKind": "along-line only (lower bound); lateral uncertainty unknown",
+      "lateralUncertaintyM": null,
+      "verified": false
+     }
+    },
+    {
+     "id": "c4",
+     "name": "Camp 4 / summit camp (optional)",
+     "listedAltM": {
+      "min": 7400,
+      "max": 7500,
+      "typical": 7400
+     },
+     "current": {
+      "lat": 35.814,
+      "lon": 76.561,
+      "terrainM": 7441,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.8174715,
+      "lon": 76.5604372,
+      "terrainM": 7400,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "status": "derived",
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1557249695",
+       "osmId": "way/1557249695",
+       "osmTags": {
+        "highway": "path"
+       },
+       "osmTimestamp": "2026-09-08T04:45:29Z",
+       "osmVersion": 1,
+       "quote": null,
+       "osmWayIds": [
+        "way/1557249695"
+       ]
+      },
+      "method": "Sampled terrain every 5 m along the straight segments of the mapped OSM line; position = first point (going up) where terrain height equals the listed typical altitude 7400 m. Not a surveyed or mapped camp position.",
+      "uncertaintyM": 143,
+      "alongLineRangeWithinListedAltM": [
+       4155,
+       4295
+      ],
+      "alongLineM": 4153,
+      "typicalAltCrossingsAlongLineM": [
+       4153
+      ],
+      "note": "Derived, not sourced: no camp node is mapped. The line is an untagged OSM highway=path (no name, no sac_scale) of only 10 nodes over 4.6 km from beside Broad Peak Base Camp to beside the OSM fore-peak node, with the same edit timestamp as that node (2026-09-08); segments are straight chords up to 900 m long across the face, so lateral accuracy is unknown and probably hundreds of metres.",
+      "movesFromCurrentM": 388,
+      "checker": {
+       "verdict": "derived-basis-confirmed-uncertainty-understated",
+       "statusAfterCheck": "derived",
+       "note": "Checker: terrain height recomputed with an independent reader and agrees within 1 m. Way re-read: way/1557249695, tags {highway=path} only, v1, 10 nodes, 4577 m, changeset 188702086. Position re-derived independently: it lies on the line (within 0.5 m) at the single crossing of the typical altitude. So a mapped line was the basis. But uncertaintyM is ALONG-LINE ONLY and is a lower bound, not the position error: (1) the way has no name, route or climbing tag, its reading as the normal route rests on its end points only; (2) the same changeset placed the 8028 m fore-peak node on 7738 m ground and ends this line 55 m from it on 7717 m ground, so the upper end of the line is either aimed at the wrong place or stops at the col; (3) chords are up to 900 m long. Sideways 100-300 m from this point the terrain changes by: -30 to +130 m. lateralUncertaintyM is unknown (hundreds of metres). Not a verified position; do not set positionVerified."
+      },
+      "uncertaintyKind": "along-line only (lower bound); lateral uncertainty unknown",
+      "lateralUncertaintyM": null,
+      "verified": false
+     }
+    },
+    {
+     "id": "col",
+     "name": "Col between the Central and Main summits",
+     "listedAltM": {
+      "min": 7600,
+      "max": 7900,
+      "typical": 7800
+     },
+     "current": {
+      "lat": 35.8165,
+      "lon": 76.5655,
+      "terrainM": 7805,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "uncertaintyM": null,
+      "note": "No OSM saddle/col object between Broad Peak Central and the main summit in the fetched boxes. Related facts only: the mapped path way/1557249695 ends at 35.8171715, 76.5651244 (terrain 7717 m) and the OSM fore-peak node sits 55 m from that end on terrain 7738 m, i.e. both sit on ground at col height, 56 m and 82 m from the route file's current col position (terrain 7805 m, inside the listed range). A col is a terrain feature, so no altitude-on-line derivation was made."
+     }
+    },
+    {
+     "id": "rocky-summit",
+     "name": "Rocky Summit (fore-summit)",
+     "listedAltM": {
+      "min": 8028,
+      "max": 8030,
+      "typical": 8028
+     },
+     "current": {
+      "lat": 35.8125,
+      "lon": 76.5672,
+      "terrainM": 7810,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -218,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.8169788,
+      "lon": 76.5656838,
+      "terrainM": 7738,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -290,
+      "status": "sourced-but-inconsistent",
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/14161806461",
+       "osmId": "node/14161806461",
+       "osmTags": {
+        "ele": "8028",
+        "name": "布洛阿特前峰",
+        "name:zh": "布洛阿特前峰",
+        "natural": "peak"
+       },
+       "osmTimestamp": "2026-09-08T04:45:29Z",
+       "osmVersion": 1,
+       "quote": null
+      },
+      "uncertaintyM": null,
+      "note": "OSM natural=peak node named 布洛阿特前峰 ('Broad Peak fore-peak'), ele=8028, which is the Rocky Summit's quoted height. Terrain at the node is 7738 m, about 290 m below the listed height: the node sits on col-height ground between the Central and main summits. Recorded as inconsistent, not adopted and not discarded.",
+      "movesFromCurrentM": 515,
+      "checker": {
+       "verdict": "confirmed",
+       "statusAfterCheck": "sourced-but-inconsistent",
+       "note": "Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. Name means \"Broad Peak fore-peak\", ele=8028. Terrain 7738 m: the node is on col-height ground, 388 m north of the OSM main-summit node. Stays sourced-but-inconsistent. Note that it was created in the same changeset (188702086) as the path used for Camps 1-4, which is direct evidence of that mapper's positional accuracy up here (about 290 m of height, i.e. some hundreds of metres on the ground)."
+      }
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Main Summit (true summit)",
+     "listedAltM": {
+      "min": 8047,
+      "max": 8051,
+      "typical": 8051
+     },
+     "current": {
+      "lat": 35.8108,
+      "lon": 76.5683,
+      "terrainM": 7919,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -128,
+      "positionVerifiedFlagInRouteFile": true
+     },
+     "proposal": {
+      "lat": 35.8136914,
+      "lon": 76.5655569,
+      "terrainM": 7959,
+      "grid": "terrain/broad-peak (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -88,
+      "status": "sourced",
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/565159951",
+       "osmId": "node/565159951",
+       "osmTags": {
+        "ele": "8051",
+        "name": "布洛阿特峰 بروڈ پیک",
+        "name:en": "Broad Peak",
+        "name:es": "Broad Peak",
+        "name:fa": "برودپیک",
+        "name:ja": "ブロード・ピーク",
+        "name:ru": "Броуд Пик",
+        "name:ur": "بروڈ پیک",
+        "name:zh": "布洛阿特峰",
+        "natural": "peak",
+        "prominence": "1866",
+        "source:prominence": "8051-6185 (col between Broad Pk and Gasherbrum IV)",
+        "tourism": "viewpoint",
+        "wikidata": "Q180996",
+        "wikipedia": "en:Broad Peak"
+       },
+       "osmTimestamp": "2025-12-17T19:18:44Z",
+       "osmVersion": 13,
+       "quote": null
+      },
+      "uncertaintyM": null,
+      "note": "OSM natural=peak node Broad Peak, ele=8051. en.wikipedia Broad Peak (rev 1393836439, 2026-12-29) gives 35.81361, 76.56528, 27 m from this node. CONFLICT: the route file's summit (35.8108, 76.5683) is flagged positionVerified=true but is about 410 m SE of both sources. GLO-30 does not settle it: terrain is 7959 m at the OSM node and 7919 m at the current point; nearby DEM local maxima are 7981.5 m at 35.8132, 76.56535 and 7978.25 m at 35.8115, 76.56674 (and 8044.75 m at 35.82053, 76.56466 near Broad Peak Central). Needs a decision by the owner; not changed here.",
+      "secondSource": {
+       "kind": "wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Broad_Peak",
+       "revid": 1393836439,
+       "lat": 35.81361111,
+       "lon": 76.56527778
+      },
+      "movesFromCurrentM": 405,
+      "checker": {
+       "verdict": "confirmed-with-caveat",
+       "statusAfterCheck": "sourced",
+       "note": "Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. natural=peak, name:en=Broad Peak, ele=8051, v13. en.wikipedia raw text re-fetched: 35 48 49 N 76 33 55 E = 35.81361, 76.56528, with an empty coordinates_ref (uncited, arc-second precision); it may not be independent of OSM. New caution from the terrain: along the summit ridge GLO-30 shows two tops, 7968-7981 m at the OSM/Wikipedia point and 7978 m at 35.8115, 76.56674, 266 m to the south-east, with a 7941 m dip between. The Rocky Summit and the Main Summit are two tops on exactly this ridge with the Main Summit at the far (south-east) end from the col, so the OSM/Wikipedia coordinate could be marking the northern top. The grid cannot decide (3 m difference, summit under-read of 70+ m). The route file position (35.8108, 76.5683, flagged positionVerified=true) is on neither top: it is 161 m beyond the southern one on 7919 m ground. Status kept as sourced because the object is tagged as Broad Peak, but do NOT apply it over a positionVerified=true value without a third source."
+      }
+     }
+    }
+   ],
+   "routeLine": {
+    "source": "OpenStreetMap (© OpenStreetMap contributors, ODbL)",
+    "osmWayIds": [
+     "way/1557249695"
+    ],
+    "osmWays": [
+     {
+      "kind": "osm-way",
+      "url": "https://www.openstreetmap.org/way/1557249695",
+      "osmId": "way/1557249695",
+      "osmTags": {
+       "highway": "path"
+      },
+      "osmTimestamp": "2026-09-08T04:45:29Z",
+      "osmVersion": 1,
+      "quote": null
+     }
+    ],
+    "points": [
+     [
+      35.805906,
+      76.5184738
+     ],
+     [
+      35.8079169,
+      76.5206673
+     ],
+     [
+      35.8098117,
+      76.5288371
+     ],
+     [
+      35.8102758,
+      76.5387871
+     ],
+     [
+      35.8113456,
+      76.54257
+     ],
+     [
+      35.8114745,
+      76.5480536
+     ],
+     [
+      35.8136786,
+      76.5506285
+     ],
+     [
+      35.8158053,
+      76.554173
+     ],
+     [
+      35.8174808,
+      76.5602924
+     ],
+     [
+      35.8171715,
+      76.5651244
+     ]
+    ],
+    "note": "Single untagged OSM highway=path, 10 nodes, 4.6 km, from 208 m NE of the Broad Peak Base Camp node up the west face to terrain 7717 m beside the OSM fore-peak node. Purpose is not tagged; treated as the normal-route line because of its end points. Very coarse."
+   }
+  },
+  "gasherbrum-i-japanese-couloir": {
+   "peakId": "gasherbrum-i",
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Gasherbrum Base Camp (shared)",
+     "listedAltM": {
+      "min": 5000,
+      "max": 5300,
+      "typical": 5100
+     },
+     "current": {
+      "lat": 35.696,
+      "lon": 76.648,
+      "terrainM": 5371,
+      "grid": "terrain/gasherbrum-i (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 71,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.6863983,
+      "lon": 76.6506457,
+      "terrainM": 5040,
+      "grid": "terrain/gasherbrum-i (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "status": "derived",
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1234843722",
+       "osmId": "way/1234843722",
+       "osmTags": {
+        "highway": "path"
+       },
+       "osmTimestamp": "2023-12-28T08:54:19Z",
+       "osmVersion": 1,
+       "quote": null,
+       "osmWayIds": [
+        "way/1234843722"
+       ],
+       "junctionNode": "node/11462208047",
+       "otherWay": {
+        "kind": "osm-way",
+        "url": "https://www.openstreetmap.org/way/1234843723",
+        "osmId": "way/1234843723",
+        "osmTags": {
+         "highway": "path"
+        },
+        "osmTimestamp": "2023-12-28T08:54:19Z",
+        "osmVersion": 1,
+        "quote": null
+       }
+      },
+      "method": "Position = OSM node 11462208047, the shared end node of the untagged highway=path from Concordia up the Baltoro/Abruzzi glacier (way/1234843723) and the untagged highway=path up the South Gasherbrum Glacier (way/1234843722). Not an altitude match.",
+      "uncertaintyM": 1738,
+      "alongLineRangeWithinListedAltM": [
+       0,
+       1738
+      ],
+      "alongLineM": 0,
+      "typicalAltCrossingsAlongLineM": [
+       854
+      ],
+      "note": "Derived, not sourced: no Gasherbrum Base Camp node (no tourism=camp_site, no name) exists in the fetched boxes. The junction is where the approach path from Concordia stops and the glacier path starts, which is what a base camp is, but that reading is an inference; the point on the line where terrain equals the listed typical 5100 m is 35.69207, 76.65572, 854 m up the line from the junction. Listed range 5000-5300 m spans about 1.8 km of the line.",
+      "movesFromCurrentM": 1092,
+      "checker": {
+       "verdict": "derived-basis-confirmed-weak",
+       "statusAfterCheck": "derived",
+       "note": "Checker: terrain height recomputed with an independent reader and agrees within 1 m. Way re-read: way/1234843722, tags {highway=path} only, v1, 24 nodes, 8806 m, changeset 145607698 (the same changeset as K2 way/896493445 which its mapper tagged location=estimated). It runs from node 11462208047, which is also the last node of the Concordia approach way/1234843723, up the South Gasherbrum Glacier to terrain 6058 m; this is the shared GI/GII line to Camp 1. The proposal is the junction node itself (terrain 5040 m), NOT an altitude match: it is the inference \"base camp is where the trekking path ends\". Nothing in OSM says a camp is there. Stated along-line uncertainty 1.7 km is honest (listed 5000-5300 m spans that much of the line); lateral position on the moraine is not constrained at all. Not a verified position; do not set positionVerified."
+      },
+      "uncertaintyKind": "along-line only (lower bound); lateral uncertainty unknown",
+      "lateralUncertaintyM": null,
+      "verified": false
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1 (shared, upper South Gasherbrum Glacier)",
+     "listedAltM": {
+      "min": 5900,
+      "max": 6000,
+      "typical": 6000
+     },
+     "current": {
+      "lat": 35.738,
+      "lon": 76.662,
+      "terrainM": 6197,
+      "grid": "terrain/gasherbrum-i (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 197,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.7344816,
+      "lon": 76.6702602,
+      "terrainM": 6000,
+      "grid": "terrain/gasherbrum-i (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "status": "derived",
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1234843722",
+       "osmId": "way/1234843722",
+       "osmTags": {
+        "highway": "path"
+       },
+       "osmTimestamp": "2023-12-28T08:54:19Z",
+       "osmVersion": 1,
+       "quote": null,
+       "osmWayIds": [
+        "way/1234843722"
+       ]
+      },
+      "method": "Sampled terrain every 5 m along the straight segments of the mapped OSM line; position = first point (going up) where terrain height equals the listed typical altitude 6000 m. Not a surveyed or mapped camp position.",
+      "uncertaintyM": 2820,
+      "alongLineRangeWithinListedAltM": [
+       5784,
+       8601
+      ],
+      "alongLineM": 8604,
+      "typicalAltCrossingsAlongLineM": [
+       8604
+      ],
+      "note": "Derived, not sourced: no Camp 1 node is mapped. The line is an untagged OSM highway=path (24 nodes, 8.8 km) from the base-camp junction up the South Gasherbrum Glacier; its upper end (35.7351219, 76.6723609, terrain 6058 m, 58 m above the listed maximum) is presumably Camp 1 but is not tagged. The glacier is nearly flat here: terrain along the line stays between 5890 and 5960 m for about 2.5 km below this point, so the altitude match constrains the position very weakly (see alongLineRangeWithinListedAltM).",
+      "movesFromCurrentM": 842,
+      "checker": {
+       "verdict": "derived-basis-confirmed-weak",
+       "statusAfterCheck": "derived",
+       "note": "Checker: terrain height recomputed with an independent reader and agrees within 1 m. Way re-read: way/1234843722, tags {highway=path} only, v1, 24 nodes, 8806 m, changeset 145607698 (the same changeset as K2 way/896493445 which its mapper tagged location=estimated). It runs from node 11462208047, which is also the last node of the Concordia approach way/1234843723, up the South Gasherbrum Glacier to terrain 6058 m; this is the shared GI/GII line to Camp 1. Re-derived: on the line, 203 m below its upper end, at the 6000 m crossing. The glacier is flat (5890-5960 m for 2.5 km), a GLO-30 glacier surface can easily be 20-30 m off, and the listed range 5900-6000 m covers about 2.8 km of the line, so the stated 2.8 km uncertainty is honest and the altitude match adds almost nothing beyond \"somewhere in the upper cwm on this line\". Not a verified position; do not set positionVerified."
+      },
+      "uncertaintyKind": "along-line only (lower bound); lateral uncertainty unknown",
+      "lateralUncertaintyM": null,
+      "verified": false
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2 (below the Gasherbrum La, at the foot of the Japanese Couloir)",
+     "listedAltM": {
+      "min": 6400,
+      "max": 6600,
+      "typical": 6500
+     },
+     "current": {
+      "lat": 35.74,
+      "lon": 76.684,
+      "terrainM": 6424,
+      "grid": "terrain/gasherbrum-i (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "uncertaintyM": null,
+      "note": "No camp node and no route line above the upper end of way/1234843722. Related mapped feature only: OSM natural=saddle node/3529317130 'Gasherbrum La', ele=6511, at 35.7461278, 76.6942840 (terrain 6501 m), v1 2015-05-19. Camp 2 is described as below the La at the foot of the couloir, so the saddle is not the camp and is not proposed as its position."
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3 (top of the Japanese Couloir)",
+     "listedAltM": {
+      "min": 7000,
+      "max": 7100,
+      "typical": 7100
+     },
+     "current": {
+      "lat": 35.732,
+      "lon": 76.692,
+      "terrainM": 7313,
+      "grid": "terrain/gasherbrum-i (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 213,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "uncertaintyM": null,
+      "note": "No OSM object for the Japanese Couloir or Camp 3 in the fetched boxes; no route line."
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "listedAltM": {
+      "min": 8068,
+      "max": 8080,
+      "typical": 8080
+     },
+     "current": {
+      "lat": 35.7242,
+      "lon": 76.6967,
+      "terrainM": 7956,
+      "grid": "terrain/gasherbrum-i (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -112,
+      "positionVerifiedFlagInRouteFile": true
+     },
+     "proposal": {
+      "lat": 35.7246797,
+      "lon": 76.697623,
+      "terrainM": 7955,
+      "grid": "terrain/gasherbrum-i (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -113,
+      "status": "sourced",
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/271971145",
+       "osmId": "node/271971145",
+       "osmTags": {
+        "alt_name": "Hidden Peak;K5",
+        "description": "11th highest peak on Earth",
+        "ele": "8080",
+        "name": "加舒尔布鲁木第一峰 گاشر برم اول",
+        "name:az": "Gaşerbrum I",
+        "name:be": "Гашэрбрум I",
+        "name:cs": "Gašerbrum I",
+        "name:de": "Gasherbrum I",
+        "name:en": "Gasherbrum I",
+        "name:es": "Gasherbrum I",
+        "name:fa": "گاشربروم 1",
+        "name:fr": "Gasherbrum I",
+        "name:hi": "गाशरब्रुम १",
+        "name:hr": "Gasherbrum I",
+        "name:ja": "ガッシャーブルムⅠ",
+        "name:ru": "Гашербрум I",
+        "name:sl": "Gašerbrum I",
+        "name:sr": "Гашербрум I",
+        "name:uk": "Гашербрум І",
+        "name:ur": "گاشر برم اول",
+        "name:zh": "加舒尔布鲁木第一峰",
+        "name:zh-Latn-pinyin": "Jiāshūěrbùlǔmù I Fēng",
+        "natural": "peak",
+        "prominence": "2155",
+        "source:prominence": "8080-5925( Windy Gap )",
+        "tourism": "viewpoint",
+        "westra_ref": "10009",
+        "wikidata": "Q187138",
+        "wikipedia": "en:Gasherbrum"
+       },
+       "osmTimestamp": "2025-05-10T14:20:27Z",
+       "osmVersion": 22,
+       "quote": null
+      },
+      "uncertaintyM": null,
+      "note": "OSM natural=peak node Gasherbrum I, ele=8080. 99 m from the current position (flagged positionVerified=true); en.wikipedia Gasherbrum I (rev 1393850693) gives 35.72444, 76.69639, 39 m from the current position. Terrain is the same at both (7955/7956 m); GLO-30 local maximum is 7991 m at 35.7249, 76.69826. No reason in the terrain to prefer one over the other.",
+      "movesFromCurrentM": 99,
+      "checker": {
+       "verdict": "confirmed",
+       "statusAfterCheck": "sourced",
+       "note": "Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. natural=peak, name:en=Gasherbrum I, ele=8080, v22. en.wikipedia raw text re-fetched: 35 43 28 N 76 41 47 E = 35.72444, 76.69639. Terrain is the same at both points; cross-check only, no reason to move a positionVerified=true summit."
+      }
+     }
+    }
+   ],
+   "routeLine": {
+    "source": "OpenStreetMap (© OpenStreetMap contributors, ODbL)",
+    "osmWayIds": [
+     "way/1234843722"
+    ],
+    "osmWays": [
+     {
+      "kind": "osm-way",
+      "url": "https://www.openstreetmap.org/way/1234843722",
+      "osmId": "way/1234843722",
+      "osmTags": {
+       "highway": "path"
+      },
+      "osmTimestamp": "2023-12-28T08:54:19Z",
+      "osmVersion": 1,
+      "quote": null
+     }
+    ],
+    "points": [
+     [
+      35.7351219,
+      76.6723609
+     ],
+     [
+      35.7333627,
+      76.6665888
+     ],
+     [
+      35.7322305,
+      76.6624045
+     ],
+     [
+      35.7314989,
+      76.6567182
+     ],
+     [
+      35.7313247,
+      76.6510105
+     ],
+     [
+      35.7305409,
+      76.646955
+     ],
+     [
+      35.7301577,
+      76.640507
+     ],
+     [
+      35.7232769,
+      76.6404319
+     ],
+     [
+      35.7213258,
+      76.6410541
+     ],
+     [
+      35.7174409,
+      76.6461396
+     ],
+     [
+      35.7165176,
+      76.646676
+     ],
+     [
+      35.7130157,
+      76.6519117
+     ],
+     [
+      35.7087296,
+      76.6559028
+     ],
+     [
+      35.705663,
+      76.6578877
+     ],
+     [
+      35.7040164,
+      76.6595936
+     ],
+     [
+      35.700819,
+      76.6601515
+     ],
+     [
+      35.6990329,
+      76.6599584
+     ],
+     [
+      35.6979525,
+      76.6586709
+     ],
+     [
+      35.6953908,
+      76.6579521
+     ],
+     [
+      35.6933606,
+      76.6567182
+     ],
+     [
+      35.6909992,
+      76.6548943
+     ],
+     [
+      35.6890212,
+      76.6511178
+     ],
+     [
+      35.6876444,
+      76.6503668
+     ],
+     [
+      35.6863983,
+      76.6506457
+     ]
+    ],
+    "note": "Single untagged OSM highway=path up the South Gasherbrum Glacier from the junction with the Concordia approach path (terrain 5040 m) to terrain 6058 m in the upper cwm. Covers base camp to Camp 1 only; shared with Gasherbrum II. Nothing is mapped on the Japanese Couloir."
+   }
+  },
+  "gasherbrum-ii-sw-ridge": {
+   "peakId": "gasherbrum-ii",
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Gasherbrum Base Camp (shared)",
+     "listedAltM": {
+      "min": 5000,
+      "max": 5300,
+      "typical": 5100
+     },
+     "current": {
+      "lat": 35.696,
+      "lon": 76.648,
+      "terrainM": 5371,
+      "grid": "terrain/gasherbrum-ii (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 71,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.6863983,
+      "lon": 76.6506457,
+      "terrainM": 5041,
+      "grid": "terrain/gasherbrum-ii (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "status": "derived",
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1234843722",
+       "osmId": "way/1234843722",
+       "osmTags": {
+        "highway": "path"
+       },
+       "osmTimestamp": "2023-12-28T08:54:19Z",
+       "osmVersion": 1,
+       "quote": null,
+       "osmWayIds": [
+        "way/1234843722"
+       ],
+       "junctionNode": "node/11462208047",
+       "otherWay": {
+        "kind": "osm-way",
+        "url": "https://www.openstreetmap.org/way/1234843723",
+        "osmId": "way/1234843723",
+        "osmTags": {
+         "highway": "path"
+        },
+        "osmTimestamp": "2023-12-28T08:54:19Z",
+        "osmVersion": 1,
+        "quote": null
+       }
+      },
+      "method": "Position = OSM node 11462208047, the shared end node of the untagged highway=path from Concordia up the Baltoro/Abruzzi glacier (way/1234843723) and the untagged highway=path up the South Gasherbrum Glacier (way/1234843722). Not an altitude match.",
+      "uncertaintyM": 1738,
+      "alongLineRangeWithinListedAltM": [
+       0,
+       1738
+      ],
+      "alongLineM": 0,
+      "typicalAltCrossingsAlongLineM": [
+       853
+      ],
+      "note": "Derived, not sourced: no Gasherbrum Base Camp node (no tourism=camp_site, no name) exists in the fetched boxes. The junction is where the approach path from Concordia stops and the glacier path starts, which is what a base camp is, but that reading is an inference; the point on the line where terrain equals the listed typical 5100 m is 35.69206, 76.65571, 853 m up the line from the junction. Listed range 5000-5300 m spans about 1.8 km of the line.",
+      "movesFromCurrentM": 1092,
+      "checker": {
+       "verdict": "derived-basis-confirmed-weak",
+       "statusAfterCheck": "derived",
+       "note": "Checker: terrain height recomputed with an independent reader and agrees within 1 m. Way re-read: way/1234843722, tags {highway=path} only, v1, 24 nodes, 8806 m, changeset 145607698 (the same changeset as K2 way/896493445 which its mapper tagged location=estimated). It runs from node 11462208047, which is also the last node of the Concordia approach way/1234843723, up the South Gasherbrum Glacier to terrain 6058 m; this is the shared GI/GII line to Camp 1. The proposal is the junction node itself (terrain 5040 m), NOT an altitude match: it is the inference \"base camp is where the trekking path ends\". Nothing in OSM says a camp is there. Stated along-line uncertainty 1.7 km is honest (listed 5000-5300 m spans that much of the line); lateral position on the moraine is not constrained at all. Not a verified position; do not set positionVerified."
+      },
+      "uncertaintyKind": "along-line only (lower bound); lateral uncertainty unknown",
+      "lateralUncertaintyM": null,
+      "verified": false
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1 (shared, upper South Gasherbrum Glacier)",
+     "listedAltM": {
+      "min": 5900,
+      "max": 6000,
+      "typical": 6000
+     },
+     "current": {
+      "lat": 35.738,
+      "lon": 76.662,
+      "terrainM": 6197,
+      "grid": "terrain/gasherbrum-ii (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 197,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.7344781,
+      "lon": 76.6702485,
+      "terrainM": 6000,
+      "grid": "terrain/gasherbrum-ii (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "status": "derived",
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1234843722",
+       "osmId": "way/1234843722",
+       "osmTags": {
+        "highway": "path"
+       },
+       "osmTimestamp": "2023-12-28T08:54:19Z",
+       "osmVersion": 1,
+       "quote": null,
+       "osmWayIds": [
+        "way/1234843722"
+       ]
+      },
+      "method": "Sampled terrain every 5 m along the straight segments of the mapped OSM line; position = first point (going up) where terrain height equals the listed typical altitude 6000 m. Not a surveyed or mapped camp position.",
+      "uncertaintyM": 2819,
+      "alongLineRangeWithinListedAltM": [
+       5784,
+       8601
+      ],
+      "alongLineM": 8603,
+      "typicalAltCrossingsAlongLineM": [
+       8603
+      ],
+      "note": "Derived, not sourced: no Camp 1 node is mapped. The line is an untagged OSM highway=path (24 nodes, 8.8 km) from the base-camp junction up the South Gasherbrum Glacier; its upper end (35.7351219, 76.6723609, terrain 6058 m, 58 m above the listed maximum) is presumably Camp 1 but is not tagged. The glacier is nearly flat here: terrain along the line stays between 5890 and 5960 m for about 2.5 km below this point, so the altitude match constrains the position very weakly (see alongLineRangeWithinListedAltM).",
+      "movesFromCurrentM": 842,
+      "checker": {
+       "verdict": "derived-basis-confirmed-weak",
+       "statusAfterCheck": "derived",
+       "note": "Checker: terrain height recomputed with an independent reader and agrees within 1 m. Way re-read: way/1234843722, tags {highway=path} only, v1, 24 nodes, 8806 m, changeset 145607698 (the same changeset as K2 way/896493445 which its mapper tagged location=estimated). It runs from node 11462208047, which is also the last node of the Concordia approach way/1234843723, up the South Gasherbrum Glacier to terrain 6058 m; this is the shared GI/GII line to Camp 1. Re-derived: on the line, 203 m below its upper end, at the 6000 m crossing. The glacier is flat (5890-5960 m for 2.5 km), a GLO-30 glacier surface can easily be 20-30 m off, and the listed range 5900-6000 m covers about 2.8 km of the line, so the stated 2.8 km uncertainty is honest and the altitude match adds almost nothing beyond \"somewhere in the upper cwm on this line\". Not a verified position; do not set positionVerified."
+      },
+      "uncertaintyKind": "along-line only (lower bound); lateral uncertainty unknown",
+      "lateralUncertaintyM": null,
+      "verified": false
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2 (top of the Banana Ridge)",
+     "listedAltM": {
+      "min": 6400,
+      "max": 6550,
+      "typical": 6450
+     },
+     "current": {
+      "lat": 35.747,
+      "lon": 76.657,
+      "terrainM": 7000,
+      "grid": "terrain/gasherbrum-ii (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 450,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "uncertaintyM": null,
+      "note": "No OSM object for Camp 2 / Banana Ridge in the fetched boxes (lon 76.63-76.72, lat 35.73-35.78) and no route line above Camp 1."
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3",
+     "listedAltM": {
+      "min": 6900,
+      "max": 7200,
+      "typical": 7000
+     },
+     "current": {
+      "lat": 35.752,
+      "lon": 76.656,
+      "terrainM": 7388,
+      "grid": "terrain/gasherbrum-ii (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 188,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "uncertaintyM": null,
+      "note": "No OSM object for Camp 3 in the fetched boxes (lon 76.63-76.72, lat 35.73-35.78) and no route line above Camp 1."
+     }
+    },
+    {
+     "id": "c4",
+     "name": "Camp 4 (optional)",
+     "listedAltM": {
+      "min": 7300,
+      "max": 7500,
+      "typical": 7400
+     },
+     "current": {
+      "lat": 35.7555,
+      "lon": 76.657,
+      "terrainM": 7652,
+      "grid": "terrain/gasherbrum-ii (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 152,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "uncertaintyM": null,
+      "note": "No OSM object for Camp 4 in the fetched boxes (lon 76.63-76.72, lat 35.73-35.78) and no route line above Camp 1."
+     }
+    },
+    {
+     "id": "east-ridge-junction",
+     "name": "East Ridge junction",
+     "listedAltM": {
+      "min": 7750,
+      "max": 7750,
+      "typical": 7750
+     },
+     "current": {
+      "lat": 35.7578,
+      "lon": 76.6575,
+      "terrainM": 7603,
+      "grid": "terrain/gasherbrum-ii (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -147,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "uncertaintyM": null,
+      "note": "No OSM object for the East Ridge junction / traverse in the fetched boxes (lon 76.63-76.72, lat 35.73-35.78) and no route line above Camp 1."
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "listedAltM": {
+      "min": 8034,
+      "max": 8035,
+      "typical": 8035
+     },
+     "current": {
+      "lat": 35.7583,
+      "lon": 76.6533,
+      "terrainM": 7920,
+      "grid": "terrain/gasherbrum-ii (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -114,
+      "positionVerifiedFlagInRouteFile": false
+     },
+     "proposal": {
+      "lat": 35.7577323,
+      "lon": 76.6532687,
+      "terrainM": 7945,
+      "grid": "terrain/gasherbrum-ii (Copernicus GLO-30, ~30 m; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -89,
+      "status": "sourced",
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/565159952",
+       "osmId": "node/565159952",
+       "osmTags": {
+        "ele": "8034",
+        "name": "加舒尔布鲁木第二峰 گاشر برم دوم",
+        "name:cs": "Gašerbrum II",
+        "name:en": "Gasherbrum II",
+        "name:es": "Gasherbrum II",
+        "name:fa": "گاشربروم 2",
+        "name:ru": "Гашербрум",
+        "name:zh": "加舒尔布鲁木第二峰",
+        "name:zh-Latn-pinyin": "Jiāshū'ěrbùlǔmù Shān",
+        "natural": "peak",
+        "prominence": "1523",
+        "source:prominence": "8034-6511 (Gasherbrum La)",
+        "westra_ref": "10011",
+        "wikidata": "Q186853",
+        "wikipedia": "en:Gasherbrum II"
+       },
+       "osmTimestamp": "2025-12-17T19:18:44Z",
+       "osmVersion": 13,
+       "quote": null
+      },
+      "uncertaintyM": null,
+      "note": "OSM natural=peak node Gasherbrum II, ele=8034. 63 m from the current position, which equals en.wikipedia's Gasherbrum II coordinate (35.75833, 76.65333, rev 1393851948). GLO-30 local maximum is 7960.5 m at 35.7576, 76.65278, 47 m from the OSM node; the DEM under-reads the summit by about 75 m.",
+      "movesFromCurrentM": 63,
+      "checker": {
+       "verdict": "confirmed",
+       "statusAfterCheck": "sourced",
+       "note": "Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. natural=peak, name:en=Gasherbrum II, ele=8034, v13; distinct from the Gasherbrum II East (3529317128) and Gasherbrum III (271970869) nodes. Cross-check only."
+      }
+     }
+    }
+   ],
+   "routeLine": {
+    "source": "OpenStreetMap (© OpenStreetMap contributors, ODbL)",
+    "osmWayIds": [
+     "way/1234843722"
+    ],
+    "osmWays": [
+     {
+      "kind": "osm-way",
+      "url": "https://www.openstreetmap.org/way/1234843722",
+      "osmId": "way/1234843722",
+      "osmTags": {
+       "highway": "path"
+      },
+      "osmTimestamp": "2023-12-28T08:54:19Z",
+      "osmVersion": 1,
+      "quote": null
+     }
+    ],
+    "points": [
+     [
+      35.7351219,
+      76.6723609
+     ],
+     [
+      35.7333627,
+      76.6665888
+     ],
+     [
+      35.7322305,
+      76.6624045
+     ],
+     [
+      35.7314989,
+      76.6567182
+     ],
+     [
+      35.7313247,
+      76.6510105
+     ],
+     [
+      35.7305409,
+      76.646955
+     ],
+     [
+      35.7301577,
+      76.640507
+     ],
+     [
+      35.7232769,
+      76.6404319
+     ],
+     [
+      35.7213258,
+      76.6410541
+     ],
+     [
+      35.7174409,
+      76.6461396
+     ],
+     [
+      35.7165176,
+      76.646676
+     ],
+     [
+      35.7130157,
+      76.6519117
+     ],
+     [
+      35.7087296,
+      76.6559028
+     ],
+     [
+      35.705663,
+      76.6578877
+     ],
+     [
+      35.7040164,
+      76.6595936
+     ],
+     [
+      35.700819,
+      76.6601515
+     ],
+     [
+      35.6990329,
+      76.6599584
+     ],
+     [
+      35.6979525,
+      76.6586709
+     ],
+     [
+      35.6953908,
+      76.6579521
+     ],
+     [
+      35.6933606,
+      76.6567182
+     ],
+     [
+      35.6909992,
+      76.6548943
+     ],
+     [
+      35.6890212,
+      76.6511178
+     ],
+     [
+      35.6876444,
+      76.6503668
+     ],
+     [
+      35.6863983,
+      76.6506457
+     ]
+    ],
+    "note": "Single untagged OSM highway=path up the South Gasherbrum Glacier from the junction with the Concordia approach path to the upper cwm (terrain 6058 m). Covers base camp to Camp 1 only; shared with Gasherbrum I. Nothing is mapped on the southwest ridge."
+   }
+  }
+ },
+ "terrainNote": "All heights are bilinear samples of terrain/<peakId>.bin (Copernicus GLO-30). terrain/hma/ holds only everest, so no finer grid was available for these four peaks. GLO-30 under-reads sharp summits by 40-125 m here, so summit offsets of that size are expected.",
+ "attribution": [
+  "© OpenStreetMap contributors (ODbL 1.0), https://www.openstreetmap.org/copyright - nodes 4844636351, 8333608341, 8333608342, 8333608343, 13681846534, 4844644047, 14161806461, 565159951, 271971145, 565159952, 3529317130, 11462208047; ways 1578270491, 896493445, 1557249695, 1234843722, 1234843723; fetched 2026-12-30 via api/0.6/map",
+  "Wikipedia (CC BY-SA 4.0): K2 rev 1390094551, Broad Peak rev 1393836439, Gasherbrum I rev 1393850693, Gasherbrum II rev 1393851948 - coordinates only, used as cross-checks",
+  "Terrain heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+ ],
+ "osmBoxesFetched": [
+  "76.50,35.83,76.55,35.89",
+  "76.55,35.83,76.58,35.86",
+  "76.51,35.79,76.57,35.83",
+  "76.57,35.79,76.60,35.83",
+  "76.63,35.68,76.69,35.73",
+  "76.63,35.73,76.69,35.78",
+  "76.69,35.68,76.72,35.73",
+  "76.69,35.73,76.72,35.78",
+  "76.63,35.64,76.69,35.68",
+  "76.58,35.68,76.63,35.73"
+ ],
+ "checkerCorrections": {
+  "date": "2026-12-30",
+  "by": "independent checker",
+  "statusChanges": [],
+  "summary": [
+   "All 17 cited OSM objects (12 nodes: 10 node proposals plus the junction and saddle nodes; and 5 ways) exist in the cached responses; every proposed coordinate, tag set, version and timestamp was copied exactly. Terrain heights recomputed with a separate reader (struct-unpacked little-endian Uint16, bilinear, formula read from core/terrain.js) agree with the file within 1 m for all 27 current and 18 proposed positions. Current positions and listed altitudes match data/routes/*.json.",
+   "No status was changed and nothing was upgraded. Final counts are the locator counts.",
+   "Uncertainty of all 8 derived positions was under-described by the single uncertaintyM number: it is along-line only. Added uncertaintyKind, lateralUncertaintyM=null and verified=false to each, with reasons.",
+   "Broad Peak summit: added the two-tops finding (see that waypoint). Recommend no change to the route file summit until a third source is found.",
+   "K2 Camps 1-3: confirmed as Abruzzi Spur objects, but they are one mapper's estimated placements (location=estimated on the connecting way) and read progressively too low; \"sourced\" is not \"surveyed\".",
+   "Wikipedia coordinates re-fetched from article raw text for K2, Broad Peak, Gasherbrum I and Gasherbrum II (35 45 30 N 76 39 12 E = 35.75833, 76.65333); all four match what the locator recorded.",
+   "Sources still not searched by anyone: 8000ers.com, AAJ, Himalayan Database, ExplorersWeb, alanarnette.com."
+  ],
+  "finalCounts": {
+   "k2-abruzzi": {
+    "sourced-but-inconsistent": 2,
+    "sourced": 3,
+    "not-found": 2
+   },
+   "broad-peak-west-face": {
+    "sourced": 2,
+    "derived": 4,
+    "not-found": 1,
+    "sourced-but-inconsistent": 1
+   },
+   "gasherbrum-i-japanese-couloir": {
+    "derived": 2,
+    "not-found": 2,
+    "sourced": 1
+   },
+   "gasherbrum-ii-sw-ridge": {
+    "derived": 2,
+    "not-found": 4,
+    "sourced": 1
+   }
+  }
+ }
+}

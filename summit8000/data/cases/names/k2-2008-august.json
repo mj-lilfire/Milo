@@ -1,0 +1,1046 @@
+{
+  "caseId": "k2-2008-august",
+  "people": [
+    {
+      "id": "p1",
+      "name": "Alberto Zerain",
+      "nameVariants": [
+        "Alberto Zerain Berasategi"
+      ],
+      "teamId": "spanish-solo",
+      "roleLabel": "the solo Spanish climber",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "They were joined by Spanish solo climber Alberto Zerain, who climbed from Camp III during the night"
+    },
+    {
+      "id": "p2",
+      "name": "Shaheen Baig",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "the most experienced high-altitude porter",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "The most experienced HAP, Shaheen Baig"
+    },
+    {
+      "id": "p3",
+      "name": "Eric Meyer",
+      "nameVariants": [],
+      "teamId": "american",
+      "roleLabel": "one of two members of the American team who abort and return to Camp IV",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Eric Meyer and Fredrik Sträng of the American group decided to abort and return to Camp IV"
+    },
+    {
+      "id": "p4",
+      "name": "Fredrik Sträng",
+      "nameVariants": [],
+      "teamId": "american",
+      "roleLabel": "a member of the American team (one of the two who abort and return to Camp IV; later joins the party lowering the body)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Eric Meyer and Fredrik Sträng of the American group decided to abort and return to Camp IV"
+    },
+    {
+      "id": "p5",
+      "name": "Chris Klinke",
+      "nameVariants": [],
+      "teamId": "american",
+      "roleLabel": "a third member of the American team",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Chris Klinke pushed on for a few more hours before abandoning the ascent"
+    },
+    {
+      "id": "p6",
+      "name": "Jelle Staleman",
+      "nameVariants": [],
+      "teamId": "norit",
+      "roleLabel": "a member of the Norit team",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "as did Jelle Staleman of the Norit team"
+    },
+    {
+      "id": "p7",
+      "name": "Dren Mandić",
+      "nameVariants": [],
+      "teamId": "serbian",
+      "roleLabel": "a member of the Serbian team",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Dren Mandić from the Serbian team decided to unclip himself from the fixed rope"
+    },
+    {
+      "id": "p8",
+      "name": "Cecilie Skog",
+      "nameVariants": [],
+      "teamId": "norwegian",
+      "roleLabel": "a member of the Norwegian team",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "to pass Cecilie Skog of the Norwegian team"
+    },
+    {
+      "id": "p9",
+      "name": "Predrag Zagorac",
+      "nameVariants": [],
+      "teamId": "serbian",
+      "roleLabel": "one of two Serbian team members",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Serbian climbers Predrag Zagorac and Iso Planić, along with their HAP Mohammed Hussein, had already arrived"
+    },
+    {
+      "id": "p10",
+      "name": "Iso Planić",
+      "nameVariants": [],
+      "teamId": "serbian",
+      "roleLabel": "one of two Serbian team members",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Serbian climbers Predrag Zagorac and Iso Planić, along with their HAP Mohammed Hussein, had already arrived"
+    },
+    {
+      "id": "p11",
+      "name": "Mohammed Hussein",
+      "nameVariants": [],
+      "teamId": "serbian",
+      "roleLabel": "the Serbian team's high-altitude porter",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Serbian climbers Predrag Zagorac and Iso Planić, along with their HAP Mohammed Hussein, had already arrived"
+    },
+    {
+      "id": "p12",
+      "name": "Jehan Baig",
+      "nameVariants": [],
+      "teamId": "french",
+      "roleLabel": "a high-altitude porter of the French team",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "They were joined by Jehan Baig, a HAP from the French team, who had fulfilled his assisting duties and had been allowed to head down."
+    },
+    {
+      "id": "p13",
+      "name": "Nicholas Rice",
+      "nameVariants": [],
+      "teamId": "french",
+      "roleLabel": "a delayed climber with the French team",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Nicholas Rice, a climber with the French team who had been delayed, also aborted at this point."
+    },
+    {
+      "id": "p14",
+      "name": "Lars Flatø Nessa",
+      "nameVariants": [],
+      "teamId": "norwegian",
+      "roleLabel": "one of two members of the Norwegian team who reach the summit",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Members of the Norwegian group – including Lars Flatø Nessa and Skog, who had both summited two hours after Zerain"
+    },
+    {
+      "id": "p15",
+      "name": "Rolf Bae",
+      "nameVariants": [],
+      "teamId": "norwegian",
+      "roleLabel": "a third Norwegian member",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Rolf Bae, who had abandoned the ascent only 100 m (330 ft) below the summit"
+    },
+    {
+      "id": "p16",
+      "name": "Wilco van Rooijen",
+      "nameVariants": [],
+      "teamId": "norit",
+      "roleLabel": "the Norit expedition leader",
+      "sourceUrl": "https://en.wikipedia.org/?curid=18829637",
+      "quote": "Expedition leader Wilco van Rooijen"
+    },
+    {
+      "id": "p17",
+      "name": "Pemba Gyalje",
+      "nameVariants": [
+        "Pemba Gyalje Sherpa"
+      ],
+      "teamId": "norit",
+      "roleLabel": "the Sherpa climbing member of the Norit team",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "The Norit team included a full climbing member named Pemba Gyalje, a Sherpa mountaineer"
+    },
+    {
+      "id": "p18",
+      "name": "Chhiring Dorje",
+      "nameVariants": [
+        "Chhiring Dorje Sherpa"
+      ],
+      "teamId": "american",
+      "roleLabel": "a Sherpa climber (listed on a second page as a member of the American team's expedition)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Sherpa Chhiring Dorje also descended the Bottleneck with \"Little\" Pasang Lama (who had been stranded without an ice axe) secured to his harness."
+    },
+    {
+      "id": "p19",
+      "name": "Pasang Lama",
+      "nameVariants": [
+        "\"Little\" Pasang Lama"
+      ],
+      "teamId": null,
+      "roleLabel": "a second Sherpa climber",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Sherpa Chhiring Dorje also descended the Bottleneck with \"Little\" Pasang Lama (who had been stranded without an ice axe) secured to his harness."
+    },
+    {
+      "id": "p20",
+      "name": "Cas van de Gevel",
+      "nameVariants": [],
+      "teamId": "norit",
+      "roleLabel": "a Norit team member",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "team Norit's Cas van de Gevel and the French team's Hugues D'Aubarède had each decided to manoeuvre the Bottleneck in the dark"
+    },
+    {
+      "id": "p21",
+      "name": "Hugues D'Aubarède",
+      "nameVariants": [],
+      "teamId": "french",
+      "roleLabel": "a member of the French team",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "the French team's Hugues D'Aubarède had each decided to manoeuvre the Bottleneck in the dark"
+    },
+    {
+      "id": "p22",
+      "name": "Tsering Bhote",
+      "nameVariants": [
+        "Chhiring Bhote"
+      ],
+      "teamId": "korean",
+      "roleLabel": "one of the two Korean B team Sherpa (the second rescuing Sherpa)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "The group included Sherpas Tsering Bhote and \"Big\" Pasang Bhote, who had previously helped Go Mi-Young down the Bottleneck"
+    },
+    {
+      "id": "p23",
+      "name": "Pasang Bhote",
+      "nameVariants": [
+        "\"Big\" Pasang Bhote"
+      ],
+      "teamId": "korean",
+      "roleLabel": "one of the two Korean B team Sherpa (the rescuing Sherpa who radios)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "had to be helped by two Sherpas from the Korean B team, Chhiring Bhote and \"Big\" Pasang Bhote"
+    },
+    {
+      "id": "p24",
+      "name": "Marco Confortola",
+      "nameVariants": [],
+      "teamId": "italian",
+      "roleLabel": "the Italian climber",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Italian semi-soloist Marco Confortola and Norit teammates van Rooijen and Irishman Ger McDonnell bivouacked above the traverse"
+    },
+    {
+      "id": "p25",
+      "name": "Gerard McDonnell",
+      "nameVariants": [
+        "Ger McDonnell"
+      ],
+      "teamId": "norit",
+      "roleLabel": "the Irish member of the Norit team",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Italian semi-soloist Marco Confortola and Norit teammates van Rooijen and Irishman Ger McDonnell bivouacked above the traverse"
+    },
+    {
+      "id": "p26",
+      "name": "Kim Jae-soo",
+      "nameVariants": [],
+      "teamId": "korean",
+      "roleLabel": "one of two members of the South Korean expedition who get down the Bottleneck in the dark",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "Two members of the South Korean expedition, Kim Jae-soo and Go Mi-Young, also managed to navigate the Bottleneck in the dark"
+    },
+    {
+      "id": "p27",
+      "name": "Go Mi-Young",
+      "nameVariants": [],
+      "teamId": "korean",
+      "roleLabel": "the member of the South Korean expedition guided down by two Sherpa of the Korean B team",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "found Go Mi-Young stranded somewhere in the Bottleneck, unsure of which route she had to take"
+    },
+    {
+      "id": "p28",
+      "name": "Jumik Bhote",
+      "nameVariants": [],
+      "teamId": "korean",
+      "roleLabel": "a Sherpa of the Korean team (the Korean team Sherpa)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "they now went to search for their relative Jumik Bhote, who had been stranded with the remaining climbers of the Korean expedition"
+    },
+    {
+      "id": "p29",
+      "name": "Meherban Karim",
+      "nameVariants": [
+        "Karim Meherban"
+      ],
+      "teamId": "french",
+      "roleLabel": "the French climber's own high-altitude porter",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2008_K2_disaster",
+      "quote": "D'Aubarède's HAP, Meherban Karim"
+    }
+  ],
+  "timelineRefs": [
+    {
+      "index": 2,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The solo Spanish climber"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the most experienced high-altitude porter"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "Two members of the American team"
+        },
+        {
+          "personId": "p4",
+          "phrase": "Two members of the American team"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "links": [
+        {
+          "personId": "p5",
+          "phrase": "A third member of the American team"
+        },
+        {
+          "personId": "p6",
+          "phrase": "a member of the Norit team"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "A member of the Serbian team"
+        },
+        {
+          "personId": "p8",
+          "phrase": "a member of the Norwegian team"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "the fallen climber"
+        },
+        {
+          "personId": "p9",
+          "phrase": "Two Serbian team members"
+        },
+        {
+          "personId": "p10",
+          "phrase": "Two Serbian team members"
+        },
+        {
+          "personId": "p11",
+          "phrase": "their high-altitude porter"
+        },
+        {
+          "personId": "p4",
+          "phrase": "a member of the American team"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "its member"
+        },
+        {
+          "personId": "p4",
+          "phrase": "The American team member"
+        },
+        {
+          "personId": "p13",
+          "phrase": "a delayed climber with the French team"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The solo Spanish climber"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "links": [
+        {
+          "personId": "p14",
+          "phrase": "Two members of the Norwegian team"
+        },
+        {
+          "personId": "p8",
+          "phrase": "Two members of the Norwegian team"
+        },
+        {
+          "personId": "p15",
+          "phrase": "A third Norwegian member"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "links": [
+        {
+          "personId": "p15",
+          "phrase": "one of the three Norwegian climbers"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "links": [
+        {
+          "personId": "p14",
+          "phrase": "The two surviving Norwegian climbers"
+        },
+        {
+          "personId": "p8",
+          "phrase": "The two surviving Norwegian climbers"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "the Norit expedition leader"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "links": [
+        {
+          "personId": "p17",
+          "phrase": "The Sherpa climbing member of the Norit team"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "links": [
+        {
+          "personId": "p18",
+          "phrase": "A Sherpa climber"
+        },
+        {
+          "personId": "p19",
+          "phrase": "a second Sherpa climber"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "links": [
+        {
+          "personId": "p20",
+          "phrase": "a Norit team member"
+        },
+        {
+          "personId": "p22",
+          "phrase": "the two Korean B team Sherpa"
+        },
+        {
+          "personId": "p23",
+          "phrase": "the two Korean B team Sherpa"
+        },
+        {
+          "personId": "p21",
+          "phrase": "a member of the French team"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "links": [
+        {
+          "personId": "p24",
+          "phrase": "The Italian climber"
+        },
+        {
+          "personId": "p16",
+          "phrase": "two Norit members, including the expedition leader"
+        },
+        {
+          "personId": "p25",
+          "phrase": "two Norit members, including the expedition leader"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "links": [
+        {
+          "personId": "p26",
+          "phrase": "Two members of the South Korean expedition"
+        },
+        {
+          "personId": "p27",
+          "phrase": "One of them"
+        },
+        {
+          "personId": "p22",
+          "phrase": "two Sherpa of the Korean B team"
+        },
+        {
+          "personId": "p23",
+          "phrase": "two Sherpa of the Korean B team"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "links": [
+        {
+          "personId": "p22",
+          "phrase": "the two Korean B team Sherpa"
+        },
+        {
+          "personId": "p23",
+          "phrase": "the two Korean B team Sherpa"
+        },
+        {
+          "personId": "p28",
+          "phrase": "a Sherpa of the Korean team"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "the Norit expedition leader"
+        },
+        {
+          "personId": "p24",
+          "phrase": "The other two at the bivouac"
+        },
+        {
+          "personId": "p25",
+          "phrase": "The other two at the bivouac"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "the Norit expedition leader"
+        },
+        {
+          "personId": "p28",
+          "phrase": "their Sherpa"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "links": [
+        {
+          "personId": "p24",
+          "phrase": "the Italian climber"
+        },
+        {
+          "personId": "p25",
+          "phrase": "the Irish member of the Norit team"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "links": [
+        {
+          "personId": "p24",
+          "phrase": "the Italian climber"
+        },
+        {
+          "personId": "p22",
+          "phrase": "the two Korean B team Sherpa"
+        },
+        {
+          "personId": "p23",
+          "phrase": "the two Korean B team Sherpa"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "links": [
+        {
+          "personId": "p24",
+          "phrase": "The Italian climber"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "links": [
+        {
+          "personId": "p22",
+          "phrase": "the two Korean B team Sherpa"
+        },
+        {
+          "personId": "p23",
+          "phrase": "the two Korean B team Sherpa"
+        },
+        {
+          "personId": "p24",
+          "phrase": "the Italian climber"
+        },
+        {
+          "personId": "p17",
+          "phrase": "two Norit members"
+        },
+        {
+          "personId": "p20",
+          "phrase": "two Norit members"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "links": [
+        {
+          "personId": "p23",
+          "phrase": "One of the two rescuing Sherpa"
+        },
+        {
+          "personId": "p28",
+          "phrase": "the Korean team Sherpa"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "links": [
+        {
+          "personId": "p23",
+          "phrase": "the rescuing Sherpa"
+        },
+        {
+          "personId": "p28",
+          "phrase": "the Korean team Sherpa"
+        },
+        {
+          "personId": "p22",
+          "phrase": "The second rescuing Sherpa"
+        },
+        {
+          "personId": "p17",
+          "phrase": "the Norit Sherpa member"
+        },
+        {
+          "personId": "p24",
+          "phrase": "the Italian climber"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "The Norit expedition leader"
+        },
+        {
+          "personId": "p20",
+          "phrase": "Two Norit members"
+        },
+        {
+          "personId": "p17",
+          "phrase": "Two Norit members"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "links": [
+        {
+          "personId": "p20",
+          "phrase": "the two Norit members"
+        },
+        {
+          "personId": "p17",
+          "phrase": "the two Norit members"
+        },
+        {
+          "personId": "p16",
+          "phrase": "their expedition leader"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "The three Norit members"
+        },
+        {
+          "personId": "p20",
+          "phrase": "The three Norit members"
+        },
+        {
+          "personId": "p17",
+          "phrase": "The three Norit members"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "the Norit expedition leader"
+        }
+      ]
+    }
+  ],
+  "otherRefs": [
+    {
+      "section": "teams",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "Solo Spanish climber"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 7,
+      "links": [
+        {
+          "personId": "p24",
+          "phrase": "one described as a semi-soloist"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the most experienced rope fixer"
+        },
+        {
+          "personId": "p3",
+          "phrase": "Two members of the American team"
+        },
+        {
+          "personId": "p4",
+          "phrase": "Two members of the American team"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "Two members of the American team"
+        },
+        {
+          "personId": "p4",
+          "phrase": "Two members of the American team"
+        },
+        {
+          "personId": "p5",
+          "phrase": "a third member of the same team"
+        },
+        {
+          "personId": "p6",
+          "phrase": "a Norit member"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "its member"
+        },
+        {
+          "personId": "p12",
+          "phrase": "a high-altitude porter"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "The Norit expedition leader"
+        },
+        {
+          "personId": "p24",
+          "phrase": "The other two climbers at the bivouac"
+        },
+        {
+          "personId": "p25",
+          "phrase": "The other two climbers at the bivouac"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p24",
+          "phrase": "The Italian climber"
+        },
+        {
+          "personId": "p22",
+          "phrase": "the ascending rescuers"
+        },
+        {
+          "personId": "p23",
+          "phrase": "the ascending rescuers"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p22",
+          "phrase": "The two rescuing Sherpa"
+        },
+        {
+          "personId": "p23",
+          "phrase": "The two rescuing Sherpa"
+        },
+        {
+          "personId": "p24",
+          "phrase": "the Italian climber"
+        },
+        {
+          "personId": "p17",
+          "phrase": "two Norit members"
+        },
+        {
+          "personId": "p20",
+          "phrase": "two Norit members"
+        },
+        {
+          "personId": "p28",
+          "phrase": "the Korean team Sherpa"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p25",
+          "phrase": "the Irish member of the Norit team"
+        },
+        {
+          "personId": "p24",
+          "phrase": "the Italian climber"
+        },
+        {
+          "personId": "p16",
+          "phrase": "The Norit expedition leader"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p24",
+          "phrase": "The Italian climber"
+        },
+        {
+          "personId": "p25",
+          "phrase": "the Irish Norit member"
+        },
+        {
+          "personId": "p23",
+          "phrase": "The rescuing Sherpa's radio description"
+        },
+        {
+          "personId": "p29",
+          "phrase": "the French climber's own high-altitude porter"
+        },
+        {
+          "personId": "p21",
+          "phrase": "the French climber"
+        },
+        {
+          "personId": "p12",
+          "phrase": "the French team's porter who fell on 1 August"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p24",
+          "phrase": "the Italian climber"
+        },
+        {
+          "personId": "p22",
+          "phrase": "the two Korean B team Sherpa"
+        },
+        {
+          "personId": "p23",
+          "phrase": "the two Korean B team Sherpa"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p28",
+          "phrase": "the Korean team Sherpa"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p24",
+          "phrase": "The Italian climber"
+        },
+        {
+          "personId": "p25",
+          "phrase": "the Irish Norit member"
+        },
+        {
+          "personId": "p16",
+          "phrase": "The Norit expedition leader"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p29",
+          "phrase": "the French climber's own high-altitude porter"
+        },
+        {
+          "personId": "p21",
+          "phrase": "the French climber"
+        },
+        {
+          "personId": "p12",
+          "phrase": "the French team's porter who fell on 1 August"
+        },
+        {
+          "personId": "p16",
+          "phrase": "The Norit expedition leader"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 7,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "the Norit expedition leader"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 8,
+      "links": [
+        {
+          "personId": "p25",
+          "phrase": "the Irish Norit member"
+        },
+        {
+          "personId": "p29",
+          "phrase": "the French climber's own high-altitude porter"
+        },
+        {
+          "personId": "p21",
+          "phrase": "the French climber"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the most experienced high-altitude porter"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "the Norit expedition leader"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "The Norit expedition leader"
+        }
+      ]
+    }
+  ]
+}

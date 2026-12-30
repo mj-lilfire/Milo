@@ -176,15 +176,18 @@ test('local time is the route data\'s utcOffsetMinutes; the approach-side conven
   assert.equal(by('kangchenjunga-sw-face').label, 'NPT');
   for (const r of routes) {
     const tz = localTimeFor(r, peakOf(r));
-    if (Number.isInteger(r.utcOffsetMinutes)) {
-      assert.equal(tz.utcOffsetMinutes, r.utcOffsetMinutes, r.id);
-      assert.equal(tz.source, 'route-data', r.id);
-    } else assert.equal(tz.source, 'convention', r.id);
+    // Every shipped route states its offset, so the top bar never falls back to the convention on real data.
+    assert.ok(Number.isInteger(r.utcOffsetMinutes), `${r.id}: no stated offset`);
+    assert.equal(tz.utcOffsetMinutes, r.utcOffsetMinutes, r.id);
+    assert.equal(tz.source, 'route-data', r.id);
+    assert.match(tz.basis, /utcOffsetMinutes in the route data/, r.id);
     // The fallback agrees with the stated offset wherever a route states one.
     const { utcOffsetMinutes: _, ...bare } = r;
     assert.equal(localTimeFor(bare, peakOf(r)).utcOffsetMinutes, tz.utcOffsetMinutes, r.id);
     assert.equal(localTimeFor(bare, peakOf(r)).source, 'convention');
+    assert.match(localTimeFor(bare, peakOf(r)).basis, /the route data states no UTC offset/);
   }
+  assert.equal(routes.length, 15);
   // A stated offset wins even where the convention would say otherwise, and an unusual one gets a UTC label.
   const odd = localTimeFor({ ...everest, utcOffsetMinutes: -210 }, peakOf(everest));
   assert.equal(odd.utcOffsetMinutes, -210);

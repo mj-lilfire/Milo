@@ -2,12 +2,72 @@
 // cases in data/cases/. Everything here restates what the case file says; nothing
 // is judged, ranked or filled in. A position is given only where the account
 // supports one, and anything interpolated is marked estimated.
+//
+// ---- Case file schema (data/cases/<id>.json), checked by validateCase ----
+//   id, title, summary                 strings; id is kebab-case and equals the file name
+//   peakId, routeId                    ids in data/peaks.json and data/routes/
+//   dateRange { from, to }             "YYYY-MM-DD"
+//   outcome                            "success" | "accident" | "mixed" (the case file's own class)
+//   utcOffsetMinutes                   integer; every time in the file is local at this offset
+//   teams[] { id, label, size|null, style|null,
+//             located,                 false for an aggregate label that has no single position
+//             locatedNote|null }       why, in words; required when located is false
+//   timeline[] {
+//     time                             "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM"
+//     timeCertainty                    "reported" | "approximate" | "disputed"
+//     teamIds[]                        every team the entry involves (may be empty)
+//     place { waypointId|null, altM|null, description,
+//             certainty,               "stated"       one place, as the account gives it
+//                                      "span"         a stretch or several places in one entry
+//                                      "alternatives" accounts give different places
+//                                      "relative"     given only relative to another place
+//                                      "not-stated"   the account gives no place
+//             options[] }              one or more for span and alternatives, else empty; each
+//                                      { role: "from"|"to"|"alternative"|null, waypointId|null,
+//                                        altM|null, altRangeM: {min,max}|null, description, basis|null }
+//     teamPlaces[]                     exactly one per teamId, in the same order:
+//       { teamId,
+//         at,                          "entry-place" | "elsewhere" | "not-stated"
+//         part|null,                   who is meant when the account places only part of the team
+//         waypointId|null, altM|null,  the point the account gives for this team, if any. A team
+//                                      "at" the place of an entry whose place is relative or not
+//                                      stated is never drawn, whatever it carries here
+//         description|null,
+//         basis|null }                 the words of the account the placing rests on; required
+//                                      unless at is "not-stated", and absent when it is
+//     kind                             "movement" | "decision" | "incident" | "weather" | "rescue" | "outcome"
+//     event, sources[] { url, quote, note? }
+//     disputeAbout[]                   any of "time" | "place" | "event" | "outcome"; "time" is present
+//                                      whenever timeCertainty is "disputed"
+//     disputeNote|null }               what differs, in words; required when disputeAbout is not empty
+//   decisionPoints[] { timelineIndex, decision, informationAvailable, alternativesInSources|null, sources[] }
+//   weather { summary, sources[] }, factorsCitedBySources[] { factor, sources[] },
+//   lessonsCitedBySources[] { lesson, sources[] },
+//   disputed[] { point, versions[] { account, sources[] } }, notFound[], verification { method, ... }
+//   any other key ending in "Note"    { summary, sources[] }
+//
+// ---- Names file schema (data/cases/names/<id>.json), checked by validateNames ----
+// Kept apart from the case file: the role wording in the case stays the text of record.
+//   caseId
+//   people[] { id, name, nameVariants[], teamId|null, roleLabel, sourceUrl, quote,
+//              sourceNote?,            how to find the record when the address alone does not open it
+//              variantNotes? }         one per variant (string or null): where that spelling was read
+//   timelineRefs[] { index, links[] { personId, phrase } }      phrase is an exact part of that entry's event
+//   otherRefs[] { section, index|null, links[] { personId, phrase } }
+//                                      section is "summary" | "teams" | "decisionPoints" | "weather" |
+//                                      "factorsCitedBySources" | "lessonsCitedBySources" | "disputed";
+//                                      phrase is an exact part of one of that item's text fields
 
 import { routePolylineKm } from './routes.js';
 
 export const TIME_CERTAINTIES = Object.freeze(['reported', 'approximate', 'disputed']);
 export const ENTRY_KINDS = Object.freeze(['movement', 'decision', 'incident', 'weather', 'rescue', 'outcome']);
 export const OUTCOMES = Object.freeze(['success', 'accident', 'mixed']);
+export const PLACE_CERTAINTIES = Object.freeze(['stated', 'span', 'alternatives', 'relative', 'not-stated']);
+export const TEAM_PLACE_AT = Object.freeze(['entry-place', 'elsewhere', 'not-stated']);
+export const DISPUTE_ABOUT = Object.freeze(['time', 'place', 'event', 'outcome']);
+export const OPTION_ROLES = Object.freeze(['from', 'to', 'alternative']);
+export const NAME_SECTIONS = Object.freeze(['summary', 'teams', 'decisionPoints', 'weather', 'factorsCitedBySources', 'lessonsCitedBySources', 'disputed']);
 
 export const POSITION_BASIS = Object.freeze({
   waypoint: 'route waypoint',
@@ -18,23 +78,26 @@ export const POSITION_BASIS = Object.freeze({
 /** Statements a view must show wherever a replay or a "what if" run is shown. */
 export const HONESTY = Object.freeze([
   Object.freeze({ id: 'reconstruction', text: 'This replay is a reconstruction from published accounts, mostly secondary sources. It is not a record made at the time and it is not complete.' }),
-  Object.freeze({ id: 'times', text: 'Each time carries the certainty the sources give it: reported, approximate or disputed. An entry with a date but no time of day is placed by its order in the account, not by a clock time.' }),
-  Object.freeze({ id: 'disputed', text: 'Where published accounts conflict, the point is shown as disputed with each version and its source. The tool does not choose between them.' }),
+  Object.freeze({ id: 'times', text: 'Each time carries the certainty the sources give it: reported, approximate or disputed. Where the case marks a dispute about the time of an entry whose own time is reported or approximate, that is said beside the time. An entry with a date but no time of day is placed by its order in the account, not by a clock time.' }),
+  Object.freeze({ id: 'disputed', text: 'Where published accounts conflict, the point is shown as disputed with each version and its source. An entry the accounts differ on is tagged with what they differ on: its time, its place, the event itself or its outcome. The tool does not choose between them.' }),
   Object.freeze({ id: 'lessons', text: 'Lessons and contributing factors are those stated by the cited sources. They are not the tool\'s judgement.' }),
   Object.freeze({ id: 'what-if', text: 'A "what if" run is the simulator\'s output under a different input. It is not a claim about what would have happened.' }),
-  Object.freeze({ id: 'roles', text: 'People are described by role and team, never by name.' }),
-  Object.freeze({ id: 'positions', text: 'The map shows the place of the entry being read: a route waypoint (camp positions are unverified) or a point placed by altitude along a straight-chord route line. It is approximate. An entry gives the place of the event and names the teams it involves; it does not say each named team was there, so no team is drawn at it. Where an entry gives more than one place or is disputed, the point drawn is one reading and is marked as such. Where the account gives no place that can be drawn, no position is shown.' }),
+  Object.freeze({ id: 'roles', text: 'The case text describes people by role and team, never by name; that wording is the text of record.' }),
+  Object.freeze({ id: 'names', text: 'Names come from public sources, each cited with the name in the People panel; they identify who a role refers to and are not findings about anyone\'s conduct.' }),
+  Object.freeze({ id: 'names-shown', text: 'A name is shown beside a role phrase only where a cited source links the two; the role wording stays as it is. The Show names switch hides every name.' }),
+  Object.freeze({ id: 'positions', text: 'The map shows the place of the entry being read, by how the account gives it. One stated place is a solid marker: a route waypoint (camp positions are unverified) or a point placed by altitude along a straight-chord route line, which is approximate; where the case marks that place as disputed the marker is dashed. A span is drawn as its ends or parts, and a place given in more than one way as a dashed marker for each, labelled as one version where the case marks the place as disputed; the tool does not choose between them. A place given only relative to another, or not given, is said in words and not drawn, and a team said to be at such a place is not drawn either. A team is drawn only at an entry where the account places it, at the waypoint or altitude given for it, with the words of the account it rests on; where only part of a team is meant, that is said. A team the account does not place at an entry, and a team label that covers several separate parties, is listed as not placed by the account. Nothing is carried forward from an earlier entry and nothing is interpolated. Where no place can be drawn, no position is shown.' }),
 ]);
 
 export const WHAT_IF_NOTE = HONESTY.find((h) => h.id === 'what-if').text;
 
 export const FLAGS = Object.freeze([
   'Replay order: entries are ordered by local date; entries with a time of day are ordered by that time; an entry with a date only keeps the place it has in the case file among that day\'s entries (orderBasis says which applied).',
-  'Step positions: a waypoint position is the route file\'s waypoint (positionVerified is false for every camp at present); an altitude-only position is a straight-line interpolation by altitude between the two route waypoints whose typical altitudes bracket it, and is withheld when the altitude lies outside the route or fits more than one stretch.',
+  'Step positions: a step has a position only where the case marks its place as stated. A waypoint position is the route file\'s waypoint (positionVerified is false for every camp at present); an altitude-only position is a straight-line interpolation by altitude between the two route waypoints whose typical altitudes bracket it, and is withheld when the altitude lies outside the route or fits more than one stretch. The options of a span or of alternatives, and the place of each team, are placed the same way, each on its own.',
   'Altitudes in a case are the figures its sources give and can differ from the route file\'s waypoint altitudes; the step keeps the case figure and the map position uses the route waypoint.',
-  'Team tracks use only entries that list the team. An entry lists every team it involves and gives the place of the event, so a listed team was not necessarily there (a base camp radio operator listed on a call from the summit ridge, for example). A team is not a single point: its entries can describe different members in different places at the same time, so an interpolated position is a drawing aid marked estimated, never a statement of where anyone was. No interpolation is made across an entry of that team that has no position, across entries without a time of day, or backwards in time. The Replay view uses neither tracks nor interpolation for its map: it draws the place of the current entry only, because the case files give no place per team.',
-  'Links from disputed points to steps are made automatically from wording: a disputed point is tied to the entry that shares most of its distinctive words (a point about when something happened only to entries whose time is marked disputed, a point naming a day only to entries of that day). Many disputed points are left unlinked; a link can be wrong; each carries its basis. stepsWithDisputedTime lists every entry whose time the case marks disputed, linked or not.',
-  'caseToPlanInput fills only fields the case states. A summit day is read only for a team the case places on the summit, or above the top camp after a departure entry. The departure camp and time are taken only from that team\'s last camp entry before its high point, and only when that entry has a time of day and departure wording (leave, start, set off, depart); everything else is listed in leftToUser. oxygen: null in its output means "not filled", not "no supplemental oxygen".',
+  'Team places come from the case file\'s teamPlaces, set by hand for every team on every entry from the words of the account (the basis). A team is placed at an entry only when its item says "entry-place" or "elsewhere" and gives a waypoint or an altitude, and only when the case marks the team as located; a team said to be at the place of an entry is not placed where that place is given only relative to another place or not at all; an altitude without a waypoint has to be a figure in the words of the entry; a team label that covers several separate parties is never placed. An item can mean only part of a team (its "part"). Team tracks use these places only. A team is not a single point, so an interpolated position is a drawing aid marked estimated, never a statement of where anyone was. No interpolation is made across an entry of that team that has no place for it, across entries without a time of day, or backwards in time. The Replay view uses neither tracks nor interpolation for its map: it draws the current entry only.',
+  'The Disputed tag on an entry is the case file\'s disputeAbout, set by hand for that entry with a note on what differs. Links from the disputed points of the case to entries are a separate thing, made automatically from wording: a disputed point is tied to the entry that shares most of its distinctive words (a point about when something happened only to entries whose time is marked disputed, a point naming a day only to entries of that day). Many disputed points are left unlinked; a link can be wrong; each carries its basis.',
+  'caseToPlanInput fills only fields the case states. A summit day is read only for a team the case places on the summit, or above the top camp after a departure entry, by that team\'s own teamPlaces. The departure camp and time are taken only from the team\'s last camp place before its high point, and only when that entry has a time of day and departure wording (leave, start, set off, depart); everything else is listed in leftToUser. oxygen: null in its output means "not filled", not "no supplemental oxygen".',
+  'Names are kept in a separate file per case and are attached only when asked for. A name is placed in a text only after a role phrase that the names file links to that person, and only where the phrase occurs exactly once in the text concerned; where it occurs more than once the name is listed beside the text and not placed in it.',
 ]);
 
 const DAY_MS = 86400000;
@@ -136,10 +199,31 @@ export function validateCase(caseData, { route = null } = {}) {
       if (!isStr(t.label)) errors.push(`${p}.label: expected non-empty string`);
       if (t.size !== null && !(Number.isInteger(t.size) && t.size > 0)) errors.push(`${p}.size: expected positive integer or null`);
       if (t.style !== null && !isStr(t.style)) errors.push(`${p}.style: expected non-empty string or null`);
+      if (typeof t.located !== 'boolean') errors.push(`${p}.located: expected true or false`);
+      if (t.locatedNote !== null && !isStr(t.locatedNote)) errors.push(`${p}.locatedNote: expected non-empty string or null`);
+      else if (t.located === false && t.locatedNote === null) errors.push(`${p}.locatedNote: a team that is not located needs a note saying why`);
     });
   }
 
   const wpIds = route && Array.isArray(route.waypoints) ? new Set(route.waypoints.map((w) => w.id)) : null;
+  // A point as the account gives it: a route waypoint, an altitude, both or neither.
+  const checkPoint = (waypointId, altM, path, errs) => {
+    if (waypointId !== null && !isKebab(waypointId)) errs.push(`${path}.waypointId: expected kebab-case string or null`);
+    else if (waypointId !== null && wpIds && !wpIds.has(waypointId)) errs.push(`${path}.waypointId: "${waypointId}" is not a waypoint of route "${route.id}"`);
+    if (altM !== null && !(isNum(altM) && altM >= 0 && altM <= 9000)) errs.push(`${path}.altM: expected number in [0,9000] or null`);
+  };
+  // An altitude with no waypoint is drawn "at N m" and said to be the account's figure, so the
+  // figure has to be in the words of the entry: its event, a description, a basis or a source quote.
+  const figureIn = (altM, texts) => {
+    const n = Math.round(altM);
+    const forms = [String(n), n.toLocaleString('en-GB'), n.toLocaleString('en-GB').replace(',', ' ')];
+    return texts.some((t) => typeof t === 'string' && forms.some((f) => t.includes(f)));
+  };
+  const checkFigure = (pt, path, e, errs) => {
+    if (!isObj(pt) || pt.waypointId !== null || !isNum(pt.altM)) return;
+    const texts = [e.event, e.place?.description, pt.description, pt.basis, ...(Array.isArray(e.sources) ? e.sources.flatMap((s) => (isObj(s) ? [s.quote, s.note] : [])) : [])];
+    if (!figureIn(pt.altM, texts)) errs.push(`${path}.altM: ${pt.altM} m is in none of the words of this entry (event, place, description, basis, source quotes); a figure worked out by the case author is not the account's and is not drawn`);
+  };
   if (route && isKebab(c.routeId) && route.id !== c.routeId) errors.push(`routeId: case is on "${c.routeId}" but the route given is "${route.id}"`);
 
   const timelineLength = Array.isArray(c.timeline) ? c.timeline.length : 0;
@@ -158,13 +242,48 @@ export function validateCase(caseData, { route = null } = {}) {
         e.teamIds.forEach((id) => { if (!teamIds.has(id)) errors.push(`${p}.teamIds: unknown team "${id}"`); });
         if (new Set(e.teamIds).size !== e.teamIds.length) errors.push(`${p}.teamIds: duplicate team id`);
       }
-      if (!isObj(e.place)) errors.push(`${p}.place: expected {waypointId, altM, description}`);
+      if (!isObj(e.place)) errors.push(`${p}.place: expected {waypointId, altM, description, certainty, options}`);
       else {
-        const { waypointId, altM, description } = e.place;
-        if (waypointId !== null && !isKebab(waypointId)) errors.push(`${p}.place.waypointId: expected kebab-case string or null`);
-        else if (waypointId !== null && wpIds && !wpIds.has(waypointId)) errors.push(`${p}.place.waypointId: "${waypointId}" is not a waypoint of route "${route.id}"`);
-        if (altM !== null && !(isNum(altM) && altM >= 0 && altM <= 9000)) errors.push(`${p}.place.altM: expected number in [0,9000] or null`);
+        const { waypointId, altM, description, certainty, options } = e.place;
+        checkPoint(waypointId, altM, `${p}.place`, errors);
+        checkFigure(e.place, `${p}.place`, e, errors);
         if (!isStr(description)) errors.push(`${p}.place.description: expected non-empty string`);
+        if (!PLACE_CERTAINTIES.includes(certainty)) errors.push(`${p}.place.certainty: expected one of ${PLACE_CERTAINTIES.join(', ')}`);
+        const several = certainty === 'span' || certainty === 'alternatives';
+        if (!Array.isArray(options)) errors.push(`${p}.place.options: expected an array (empty unless the place is a span or alternatives)`);
+        else if (PLACE_CERTAINTIES.includes(certainty) && several !== options.length > 0) errors.push(`${p}.place.options: ${several ? `a place marked "${certainty}" needs at least one option` : `only a span or alternatives has options; this place is "${certainty}"`}`);
+        else options.forEach((o, j) => {
+          const q = `${p}.place.options[${j}]`;
+          if (!isObj(o)) { errors.push(`${q}: expected an object`); return; }
+          if (o.role !== null && !OPTION_ROLES.includes(o.role)) errors.push(`${q}.role: expected one of ${OPTION_ROLES.join(', ')} or null`);
+          checkPoint(o.waypointId, o.altM, q, errors);
+          checkFigure(o, q, e, errors);
+          if (o.altRangeM !== null && !(isObj(o.altRangeM) && isNum(o.altRangeM.min) && isNum(o.altRangeM.max) && o.altRangeM.min >= 0 && o.altRangeM.max <= 9000 && o.altRangeM.min <= o.altRangeM.max)) errors.push(`${q}.altRangeM: expected {min, max} in [0,9000] or null`);
+          if (!isStr(o.description)) errors.push(`${q}.description: expected non-empty string`);
+          if (o.basis !== null && !isStr(o.basis)) errors.push(`${q}.basis: expected non-empty string or null`);
+        });
+      }
+      if (!Array.isArray(e.teamPlaces)) errors.push(`${p}.teamPlaces: expected an array with one item per team in teamIds`);
+      else {
+        if (Array.isArray(e.teamIds) && (e.teamPlaces.length !== e.teamIds.length || e.teamPlaces.some((t, j) => !isObj(t) || t.teamId !== e.teamIds[j]))) errors.push(`${p}.teamPlaces: expected exactly one item per team in teamIds, in the same order`);
+        e.teamPlaces.forEach((t, j) => {
+          const q = `${p}.teamPlaces[${j}]`;
+          if (!isObj(t)) { errors.push(`${q}: expected an object`); return; }
+          if (!TEAM_PLACE_AT.includes(t.at)) errors.push(`${q}.at: expected one of ${TEAM_PLACE_AT.join(', ')}`);
+          if (t.part !== null && !isStr(t.part)) errors.push(`${q}.part: expected non-empty string or null`);
+          checkPoint(t.waypointId, t.altM, q, errors);
+          checkFigure(t, q, e, errors);
+          if (t.description !== null && !isStr(t.description)) errors.push(`${q}.description: expected non-empty string or null`);
+          if (t.basis !== null && !isStr(t.basis)) errors.push(`${q}.basis: expected non-empty string or null`);
+          else if (t.at === 'not-stated' && (t.basis !== null || t.waypointId !== null || t.altM !== null)) errors.push(`${q}: a team the account does not place carries no waypoint, altitude or basis`);
+          else if (TEAM_PLACE_AT.includes(t.at) && t.at !== 'not-stated' && t.basis === null) errors.push(`${q}.basis: a placed team needs the words of the account it rests on`);
+        });
+      }
+      if (!Array.isArray(e.disputeAbout) || !e.disputeAbout.every((d) => DISPUTE_ABOUT.includes(d)) || new Set(e.disputeAbout).size !== e.disputeAbout.length) errors.push(`${p}.disputeAbout: expected an array of ${DISPUTE_ABOUT.join(', ')} (may be empty)`);
+      else {
+        if (e.timeCertainty === 'disputed' && !e.disputeAbout.includes('time')) errors.push(`${p}.disputeAbout: the time is marked disputed, so "time" belongs here`);
+        if (e.disputeNote !== null && !isStr(e.disputeNote)) errors.push(`${p}.disputeNote: expected non-empty string or null`);
+        else if ((e.disputeAbout.length > 0) !== (e.disputeNote !== null)) errors.push(`${p}.disputeNote: ${e.disputeAbout.length ? 'a disputed entry needs a note on what differs' : 'a note without anything in disputeAbout'}`);
       }
       checkSources(e.sources, p, errors);
     });
@@ -216,6 +335,76 @@ export function validateCase(caseData, { route = null } = {}) {
     if (!isObj(v) || !isStr(v.summary)) errors.push(`${k}: expected {summary, sources}`);
     else checkSources(v.sources, k, errors);
   }
+  return errors;
+}
+
+// Text fields of a case that a name link can point into, by section of the names file.
+const NAME_FIELDS = Object.freeze({
+  summary: (c) => ({ summary: c.summary }),
+  teams: (c, i) => ({ label: c.teams[i]?.label, style: c.teams[i]?.style }),
+  decisionPoints: (c, i) => ({ decision: c.decisionPoints[i]?.decision, informationAvailable: c.decisionPoints[i]?.informationAvailable, alternativesInSources: c.decisionPoints[i]?.alternativesInSources }),
+  weather: (c) => ({ summary: c.weather.summary }),
+  factorsCitedBySources: (c, i) => ({ factor: c.factorsCitedBySources[i]?.factor }),
+  lessonsCitedBySources: (c, i) => ({ lesson: c.lessonsCitedBySources[i]?.lesson }),
+  disputed: (c, i) => Object.fromEntries([['point', c.disputed[i]?.point], ...(c.disputed[i]?.versions ?? []).map((v, j) => [`versions.${j}`, v.account])]),
+});
+const NAME_SECTION_SIZE = Object.freeze({
+  summary: () => null, weather: () => null, teams: (c) => c.teams.length, decisionPoints: (c) => c.decisionPoints.length,
+  factorsCitedBySources: (c) => c.factorsCitedBySources.length, lessonsCitedBySources: (c) => c.lessonsCitedBySources.length, disputed: (c) => c.disputed.length,
+});
+
+/**
+ * Schema errors for one names file against its (valid) case (empty list = valid). Every link
+ * must name a listed person and a phrase that is an exact part of the text it points into.
+ */
+export function validateNames(namesData, caseData) {
+  const n = namesData;
+  if (!isObj(n)) return ['names: expected an object'];
+  const errors = [];
+  if (n.caseId !== caseData.id) errors.push(`caseId: names file is for "${n.caseId}", the case is "${caseData.id}"`);
+  const teamIds = new Set(caseData.teams.map((t) => t.id));
+  const personIds = new Set();
+  if (!Array.isArray(n.people) || n.people.length === 0) errors.push('people: expected a non-empty array');
+  else n.people.forEach((p, i) => {
+    const q = `people[${i}]`;
+    if (!isObj(p)) { errors.push(`${q}: expected an object`); return; }
+    if (!isStr(p.id)) errors.push(`${q}.id: expected non-empty string`);
+    else if (personIds.has(p.id)) errors.push(`${q}.id: duplicate id "${p.id}"`);
+    else personIds.add(p.id);
+    for (const k of ['name', 'roleLabel', 'quote']) if (!isStr(p[k])) errors.push(`${q}.${k}: expected non-empty string`);
+    if (!isStr(p.sourceUrl) || !/^https?:\/\//.test(p.sourceUrl)) errors.push(`${q}.sourceUrl: a name needs the address of the public source it is taken from`);
+    if (!Array.isArray(p.nameVariants) || !p.nameVariants.every(isStr)) errors.push(`${q}.nameVariants: expected an array of non-empty strings (may be empty)`);
+    if (p.teamId !== null && !teamIds.has(p.teamId)) errors.push(`${q}.teamId: unknown team "${p.teamId}"`);
+    if (p.sourceNote !== undefined && !isStr(p.sourceNote)) errors.push(`${q}.sourceNote: expected non-empty string when present`);
+    if (p.variantNotes !== undefined && !(Array.isArray(p.variantNotes) && Array.isArray(p.nameVariants) && p.variantNotes.length === p.nameVariants.length && p.variantNotes.every((v) => v === null || isStr(v)))) errors.push(`${q}.variantNotes: expected one item per name variant, each a non-empty string or null`);
+    // A variant is a spelling of the name and nothing else, so that a check for names can match it.
+    if (Array.isArray(p.nameVariants) && p.nameVariants.some((v) => isStr(v) && /\((?:[^()]*(?:HDB|\.com|\.org|member list|route details)[^()]*)\)\s*$/.test(v))) errors.push(`${q}.nameVariants: a variant carries a note on where it was read; that belongs in variantNotes`);
+    const extra = Object.keys(p).filter((k) => !['id', 'name', 'nameVariants', 'variantNotes', 'teamId', 'roleLabel', 'sourceUrl', 'sourceNote', 'quote'].includes(k));
+    if (extra.length) errors.push(`${q}: unexpected field ${extra.join(', ')}; a person carries a name, its variants, a team, a role label, a source address with an optional note, and a quote only`);
+  });
+  const checkLinks = (links, path, texts) => {
+    if (!Array.isArray(links) || links.length === 0) { errors.push(`${path}.links: expected a non-empty array`); return; }
+    links.forEach((l, j) => {
+      const q = `${path}.links[${j}]`;
+      if (!isObj(l) || !isStr(l.phrase)) { errors.push(`${q}: expected {personId, phrase}`); return; }
+      if (!personIds.has(l.personId)) errors.push(`${q}.personId: unknown person "${l.personId}"`);
+      if (!texts.some((t) => typeof t === 'string' && t.includes(l.phrase))) errors.push(`${q}.phrase: "${l.phrase}" is not in the text it is linked to`);
+    });
+  };
+  if (!Array.isArray(n.timelineRefs)) errors.push('timelineRefs: expected an array');
+  else n.timelineRefs.forEach((r, i) => {
+    const q = `timelineRefs[${i}]`;
+    if (!isObj(r) || !Number.isInteger(r.index) || r.index < 0 || r.index >= caseData.timeline.length) { errors.push(`${q}.index: expected an index into timeline`); return; }
+    checkLinks(r.links, q, [caseData.timeline[r.index].event]);
+  });
+  if (!Array.isArray(n.otherRefs)) errors.push('otherRefs: expected an array');
+  else n.otherRefs.forEach((r, i) => {
+    const q = `otherRefs[${i}]`;
+    if (!isObj(r) || !NAME_SECTIONS.includes(r.section)) { errors.push(`${q}.section: expected one of ${NAME_SECTIONS.join(', ')}`); return; }
+    const size = NAME_SECTION_SIZE[r.section](caseData);
+    if (size === null ? r.index !== null : !(Number.isInteger(r.index) && r.index >= 0 && r.index < size)) { errors.push(`${q}.index: ${size === null ? 'expected null for this section' : `expected an index into ${r.section}`}`); return; }
+    checkLinks(r.links, q, Object.values(NAME_FIELDS[r.section](caseData, r.index)));
+  });
   return errors;
 }
 
@@ -276,7 +465,17 @@ export function createCaseLoader({ fetch, readFile, baseUrl = './data/' } = {}) 
     return { caseData, route, peak, errors: all };
   }
 
-  return { loadIndex, loadCase, loadCaseWithRoute };
+  /**
+   * Loads the names file of a case: { names, errors }. Called only when names are to be shown;
+   * nothing else reads data/cases/names/. Pass the case to have the links checked against it.
+   */
+  async function loadNames(caseId, caseData = null) {
+    if (!isKebab(caseId)) throw new TypeError(`loadNames: invalid case id "${caseId}"`);
+    const names = await readJson(`cases/names/${caseId}.json`);
+    return { names, errors: caseData ? validateNames(names, caseData) : [] };
+  }
+
+  return { loadIndex, loadCase, loadCaseWithRoute, loadNames };
 }
 
 // ---------- route geometry ----------
@@ -379,6 +578,59 @@ function resolvePlace(place, line, route) {
   };
 }
 
+/** Why a place that is not one stated place has no single position, by its certainty. */
+export const NO_SINGLE_PLACE = Object.freeze({
+  span: 'the account gives a stretch or several places in this entry, not one place',
+  alternatives: 'the accounts give different places for this entry',
+  relative: 'the account gives this place only relative to another place',
+  'not-stated': 'the account gives no place for this entry',
+});
+
+// One option of a span or of alternatives, placed on its own where it names a waypoint or a
+// usable altitude; an altitude range is placed by its two ends when both fit the route line.
+function resolveOption(o, index, line, route) {
+  const hasPoint = o.waypointId !== null || isNum(o.altM);
+  const placed = hasPoint ? resolvePlace({ waypointId: o.waypointId, altM: o.altM }, line, route) : { position: null, positionBasis: null, noPositionReason: 'this part is given in words only, with no waypoint or altitude' };
+  let rangePositions = null;
+  if (!placed.position && o.altRangeM) {
+    const ends = [o.altRangeM.min, o.altRangeM.max].map((altM) => resolvePlace({ waypointId: null, altM }, line, route).position);
+    if (ends[0] && ends[1]) rangePositions = ends;
+  }
+  return {
+    index, role: o.role, waypointId: o.waypointId, altM: o.altM, altRangeM: o.altRangeM, description: o.description, basis: o.basis,
+    position: placed.position, positionBasis: placed.positionBasis, rangePositions,
+    noPositionReason: placed.position || rangePositions ? null : placed.noPositionReason,
+  };
+}
+
+export const TEAM_NOT_PLACED = Object.freeze({
+  notLocated: 'this label covers several separate parties and has no single position',
+  notStated: 'the account does not say where this team was',
+  wordsOnly: 'the account gives this team\'s place in words only, with no waypoint or altitude',
+  entryRelative: 'the account gives the place of this entry only relative to another place, so the team has no point of its own',
+  entryNotStated: 'the account gives no place for this entry, so the team has no point of its own',
+});
+
+// Where the account places one team at one entry. A position is given only for a located team
+// whose item says "entry-place" or "elsewhere" and carries a waypoint or a usable altitude.
+// A team "at the place of this entry" is never drawn where that place is itself relative or not
+// stated: the map would put it on a waypoint the account only says it was near.
+function resolveTeamPlace(t, team, line, route, placeCertainty = 'stated') {
+  const base = {
+    teamId: t.teamId, label: team.label, located: team.located, locatedNote: team.locatedNote,
+    at: t.at, part: t.part, waypointId: t.waypointId, altM: t.altM, description: t.description, basis: t.basis,
+  };
+  const none = (reason) => ({ ...base, placed: false, position: null, positionBasis: null, notPlacedReason: reason });
+  if (team.located === false) return none(TEAM_NOT_PLACED.notLocated);
+  if (t.at === 'not-stated') return none(TEAM_NOT_PLACED.notStated);
+  if (t.at === 'entry-place' && placeCertainty === 'relative') return none(TEAM_NOT_PLACED.entryRelative);
+  if (t.at === 'entry-place' && placeCertainty === 'not-stated') return none(TEAM_NOT_PLACED.entryNotStated);
+  if (t.waypointId === null && !isNum(t.altM)) return none(TEAM_NOT_PLACED.wordsOnly);
+  const r = resolvePlace({ waypointId: t.waypointId, altM: t.altM }, line, route);
+  if (!r.position) return none(r.noPositionReason);
+  return { ...base, placed: true, position: r.position, positionBasis: r.positionBasis, notPlacedReason: null };
+}
+
 // ---------- replay ----------
 
 // Days in date order; inside a day, timed entries are sorted by time into the
@@ -475,15 +727,17 @@ function linkDisputed(disputed, steps) {
 function buildTracks(teams, steps) {
   return teams.map((team) => {
     const own = steps.filter((s) => s.teams.some((t) => t.id === team.id));
+    const placeOf = (s) => s.teamPlaces.find((t) => t.teamId === team.id);
     const points = [];
     const segments = [];
-    let prev = null; // previous positioned own step
-    let brokenBy = null; // own step without a position since prev
+    let prev = null; // previous own step that places the team
+    let brokenBy = null; // own step that does not place the team, since prev
     for (const s of own) {
-      if (!s.position) { brokenBy = brokenBy ?? s; continue; }
+      const tp = placeOf(s);
+      if (!tp.placed) { brokenBy = brokenBy ?? s; continue; }
       const point = {
         stepIndex: s.index, time: s.time, timeMs: s.timeMs, timePrecision: s.timePrecision, timeCertainty: s.timeCertainty,
-        position: s.position, positionBasis: s.positionBasis, estimated: false,
+        position: tp.position, positionBasis: tp.positionBasis, at: tp.at, part: tp.part, basis: tp.basis, estimated: false,
       };
       if (prev) {
         let reason = null;
@@ -508,7 +762,8 @@ function buildTracks(teams, steps) {
       membersMayBeApart: team.size !== 1,
       note: team.size === 1 ? null : 'Entries for this team can describe different members in different places; the track joins entries, not people.',
       ownStepIndexes: own.map((s) => s.index),
-      unpositionedStepIndexes: own.filter((s) => !s.position).map((s) => s.index),
+      located: team.located,
+      unpositionedStepIndexes: own.filter((s) => !placeOf(s).placed).map((s) => s.index),
       points, segments,
     };
   });
@@ -544,7 +799,9 @@ export function buildReplay(caseData, route, peak) {
     const e = caseData.timeline[i];
     stepIndexOfEntry.set(i, index);
     const timeMs = t.localMs - off * MIN_MS;
-    const placed = resolvePlace(e.place, line, route);
+    // One position only for one stated place; a span, alternatives or a relative place has none.
+    const placed = e.place.certainty === 'stated' ? resolvePlace(e.place, line, route)
+      : { position: null, positionBasis: null, noPositionReason: NO_SINGLE_PLACE[e.place.certainty] };
     return {
       index,
       timelineIndex: i,
@@ -560,10 +817,16 @@ export function buildReplay(caseData, route, peak) {
       teamIds: [...e.teamIds],
       kind: e.kind,
       event: e.event,
-      place: { waypointId: e.place.waypointId, altM: e.place.altM, description: e.place.description },
+      place: {
+        waypointId: e.place.waypointId, altM: e.place.altM, description: e.place.description, certainty: e.place.certainty,
+        options: e.place.options.map((o, k) => resolveOption(o, k, line, route)),
+      },
       position: placed.position,
       positionBasis: placed.positionBasis,
       noPositionReason: placed.noPositionReason,
+      teamPlaces: e.teamPlaces.map((t) => resolveTeamPlace(t, teamById.get(t.teamId), line, route, e.place.certainty)),
+      disputeAbout: [...e.disputeAbout],
+      disputeNote: e.disputeNote,
       sources: e.sources,
       decisionPointIndexes: decisionsByEntry.get(i) ?? [],
       disputedIndexes: [],
@@ -605,6 +868,7 @@ export function buildReplay(caseData, route, peak) {
     decisionPoints,
     disputed,
     stepsWithDisputedTime: steps.filter((s) => s.timeCertainty === 'disputed').map((s) => s.index),
+    stepsWithDispute: steps.filter((s) => s.disputeAbout.length > 0).map((s) => s.index),
     factorsCitedBySources: caseData.factorsCitedBySources,
     lessonsCitedBySources: caseData.lessonsCitedBySources,
     weather: caseData.weather,
@@ -614,6 +878,8 @@ export function buildReplay(caseData, route, peak) {
       note: 'These are gaps in the reconstruction. An absence here or in the timeline is not evidence that something did not happen.',
       items: [...caseData.notFound],
       stepsWithoutPosition: steps.filter((s) => !s.position).length,
+      stepsByPlaceCertainty: Object.fromEntries(PLACE_CERTAINTIES.map((c) => [c, steps.filter((s) => s.place.certainty === c).length])),
+      teamsNotLocated: caseData.teams.filter((t) => !t.located).map((t) => t.id),
       stepsWithoutTimeOfDay: steps.filter((s) => s.timePrecision === 'day').length,
       teamsWithoutSize: caseData.teams.filter((t) => t.size === null).map((t) => t.id),
     },
@@ -720,7 +986,8 @@ export function teamPositionAt(replay, teamId, time, { interpolate = false } = {
 
 // ---------- plan input for a "what if" ----------
 
-const NO_SUMMIT_DAY = 'the case has no entry naming this team at the summit and no timed entry saying it left a camp for the summit, so no summit day is read for it';
+const NO_SUMMIT_DAY = 'the case has no entry placing this team on the summit and no timed entry saying it left a camp for the summit, so no summit day is read for it';
+const NOT_LOCATED_NO_DAY = 'this label covers several separate parties and has no single position, so no summit day is read for it';
 const DEPARTURE_WORDING = /\b(leaves?|left|starts?|started|sets? (?:off|out)|depart(?:s|ed)?)\b/i;
 
 /**
@@ -739,7 +1006,11 @@ export function caseToPlanInput(caseData, route, peak, teamId) {
   const state = (field, value, basis, step = null) => stated.push({ field, value, basis, ...(step ? { timelineIndex: step.timelineIndex, stepIndex: step.index, timeCertainty: step.timeCertainty } : {}) });
 
   const own = replay.steps.filter((s) => s.teamIds.includes(teamId));
-  const placed = own.filter((s) => s.position && s.position.waypointId !== null);
+  // Only entries whose account places this team (or part of it) at a waypoint are read; each is
+  // taken with the team's own place, which need not be the place of the event.
+  const placed = own.map((s) => ({ s, tp: s.teamPlaces.find((t) => t.teamId === teamId) }))
+    .filter(({ tp }) => tp.placed && tp.position.waypointId !== null)
+    .map(({ s, tp }) => ({ ...s, position: tp.position, positionBasis: tp.positionBasis, teamPart: tp.part }));
   const wpIndex = new Map(route.waypoints.map((w, i) => [w.id, i]));
   const wpKind = new Map(route.waypoints.map((w) => [w.id, w.kind]));
   const summitWp = route.waypoints.find((w) => w.kind === 'summit') ?? null;
@@ -750,12 +1021,12 @@ export function caseToPlanInput(caseData, route, peak, teamId) {
   const topCampIndex = Math.max(-1, ...route.waypoints.map((w, i) => (isCamp(w.id) ? i : -1)));
   let target = summitWp ? placed.find((s) => s.position.waypointId === summitWp.id) ?? null : null;
   let summitDayBasis = null;
-  if (target) summitDayBasis = 'date of the first entry that names this team with the summit as its place';
+  if (target) summitDayBasis = 'date of the first entry whose account places this team, or part of it, on the summit';
   else if (placed.length) {
     const top = Math.max(...placed.map((s) => wpIndex.get(s.position.waypointId)));
     if (top > topCampIndex) {
       target = placed.find((s) => wpIndex.get(s.position.waypointId) === top);
-      summitDayBasis = 'no entry names this team at the summit; this is the date of the highest waypoint entry that names it, above the top camp';
+      summitDayBasis = 'no entry places this team on the summit; this is the date of the highest waypoint at which an entry places it, above the top camp';
     }
   }
 
@@ -811,16 +1082,16 @@ export function caseToPlanInput(caseData, route, peak, teamId) {
         sleepWaypointId: sleep,
         highWaypointId: high ? high.position.waypointId : null,
         note: [
-          high ? `highest waypoint in this team's entries for ${high.localDate} (timeline entry ${high.timelineIndex})` : 'the case has no placed entry for this team on this day',
+          high ? `highest waypoint at which an entry places this team on ${high.localDate} (timeline entry ${high.timelineIndex})` : 'the case has no entry placing this team on this day',
           sleep ? 'sleeping place: the day\'s last entry and the next day\'s first entry are both at this camp' : 'sleeping place not stated',
         ].join('; '),
       });
     }
-    state('itinerary', `${itinerary.length} days`, 'one row per local day from startDate to the summit day; rows are filled only from this team\'s own waypoint entries');
+    state('itinerary', `${itinerary.length} days`, 'one row per local day from startDate to the summit day; rows are filled only from entries whose account places this team at a waypoint');
     if (unknownHigh) leave('itinerary[].highWaypointId', `not stated for ${unknownHigh} of ${itinerary.length} days`);
     if (unknownSleep) leave('itinerary[].sleepWaypointId', `not stated for ${unknownSleep} of ${itinerary.length} days`);
   } else {
-    leave('itinerary', NO_SUMMIT_DAY);
+    leave('itinerary', team.located === false ? NOT_LOCATED_NO_DAY : NO_SUMMIT_DAY);
   }
 
   const summitPush = { fromWaypointId: null, startTimeLocal: null, turnaroundTimeLocal: null, dayIndex: null };
@@ -845,15 +1116,17 @@ export function caseToPlanInput(caseData, route, peak, teamId) {
       caveats.push('summitPush.dayIndex is the day of the high point; the start may have been the evening before.');
     } else leave('summitPush.dayIndex', NO_SUMMIT_DAY);
   }
-  caveats.push('A case entry lists every team it involves and gives the place of the event, which is not necessarily where every listed team was.');
-  const disputedEntry = (step) => Boolean(step) && (step.timeCertainty === 'disputed' || step.disputedIndexes.length > 0);
+  caveats.push('Only entries whose account places this team at a waypoint are read. An entry can place only part of a team, and the team\'s place need not be the place of the event.');
+  const markedDisputed = (step) => step.timeCertainty === 'disputed' || step.disputeAbout.length > 0;
+  const disputedEntry = (step) => Boolean(step) && (markedDisputed(step) || step.disputedIndexes.length > 0);
   const reached = Boolean(target && summitWp && target.position.waypointId === summitWp.id);
   // 'marked': the case file marks the entry disputed. 'linked': only an automatic wording link ties a disputed point to it.
-  const disputeBasis = (step) => (!disputedEntry(step) ? null : step.timeCertainty === 'disputed' ? 'marked' : 'linked');
-  if (reached && disputeBasis(target) === 'marked') caveats.push(`The summit entry for this team (timeline entry ${target.timelineIndex}) is marked disputed in the case: accounts differ on it, so the summit day read here is one version.`);
+  const disputeBasis = (step) => (!disputedEntry(step) ? null : markedDisputed(step) ? 'marked' : 'linked');
+  if (reached && disputeBasis(target) === 'marked') caveats.push(`The summit entry for this team (timeline entry ${target.timelineIndex}) is marked disputed in the case${target.disputeAbout.length ? ` (${target.disputeAbout.join(', ')})` : ''}: accounts differ on it, so the summit day read here is one version.`);
+  if (target?.teamPart) caveats.push(`The entry the summit day is read from places part of this team (${target.teamPart}), not the whole team.`);
   else if (reached && disputeBasis(target) === 'linked') caveats.push(`A disputed point is linked to the summit entry for this team (timeline entry ${target.timelineIndex}). The link is automatic, by wording, and may be wrong.`);
   if (team.size !== 1) caveats.push('The case entries for this team can describe different members; the simulator input describes one party.');
-  if (target && !reached) caveats.push('The case has no entry naming this team at the summit.');
+  if (target && !reached) caveats.push('The case has no entry placing this team on the summit.');
   const turnaroundMentions = {
     disputedIndexes: replay.disputed.filter((d) => /turn-?around/i.test(d.point)).map((d) => d.index),
     decisionPointIndexes: replay.decisionPoints.filter((d) => /turn-?around/i.test(`${d.decision} ${d.informationAvailable}`)).map((d) => d.index),
@@ -899,6 +1172,8 @@ export function caseToPlanInput(caseData, route, peak, teamId) {
       summitEntryDisputed: reached && disputedEntry(target),
       highPointEntryDisputed: disputedEntry(target),
       highPointEntryDisputeBasis: disputeBasis(target),
+      highPointEntryDisputeAbout: target ? [...target.disputeAbout] : [],
+      highPointTeamPart: target?.teamPart ?? null,
       departureTimeCertainty: departure ? departure.timeCertainty : null,
       highPointStepIndex: target ? target.index : null,
       departureStepIndex: departure ? departure.index : null,
@@ -909,4 +1184,124 @@ export function caseToPlanInput(caseData, route, peak, teamId) {
     whatIfNote: WHAT_IF_NOTE,
     honesty: HONESTY,
   };
+}
+
+// ---------- names ----------
+
+// Every start index of phrase in text, not overlapping.
+function occurrences(text, phrase) {
+  const out = [];
+  if (typeof text !== 'string') return out;
+  for (let i = text.indexOf(phrase); i >= 0; i = text.indexOf(phrase, i + phrase.length)) out.push(i);
+  return out;
+}
+
+// One item of a case (an entry, a decision point, a disputed point ...) with its text fields
+// and the links that point into it. A name is placed after its phrase only where that phrase
+// occurs exactly once across the item's fields and does not overlap another linked phrase;
+// otherwise the pairing goes to `beside`, to be listed next to the text and not inside it.
+function annotateItem(fields, links, nameOf) {
+  const byPhrase = new Map();
+  for (const l of links) {
+    if (!byPhrase.has(l.phrase)) byPhrase.set(l.phrase, []);
+    const name = nameOf(l.personId);
+    if (name && !byPhrase.get(l.phrase).includes(name)) byPhrase.get(l.phrase).push(name);
+  }
+  const marks = [];
+  const beside = [];
+  for (const [phrase, names] of byPhrase) {
+    if (!names.length) continue;
+    const hits = Object.entries(fields).flatMap(([key, text]) => occurrences(text, phrase).map((start) => ({ key, start, end: start + phrase.length, phrase, names })));
+    if (hits.length === 1) marks.push(hits[0]);
+    else if (hits.length > 1) beside.push({ phrase, names, reason: 'this wording occurs more than once here' });
+  }
+  // Longer phrases first; a shorter one that falls inside or across another is listed beside.
+  marks.sort((a, b) => (b.end - b.start) - (a.end - a.start));
+  const kept = [];
+  for (const mk of marks) {
+    if (kept.some((k) => k.key === mk.key && mk.start < k.end && k.start < mk.end)) beside.push({ phrase: mk.phrase, names: mk.names, reason: 'this wording is part of another linked phrase' });
+    else kept.push(mk);
+  }
+  const out = {};
+  for (const [key, text] of Object.entries(fields)) {
+    if (typeof text !== 'string') { out[key] = null; continue; }
+    const parts = [];
+    let at = 0;
+    for (const mk of kept.filter((k) => k.key === key).sort((a, b) => a.start - b.start)) {
+      if (mk.start > at) parts.push({ text: text.slice(at, mk.start) });
+      parts.push({ text: text.slice(mk.start, mk.end), names: mk.names });
+      at = mk.end;
+    }
+    if (at < text.length || parts.length === 0) parts.push({ text: text.slice(at) });
+    out[key] = parts;
+  }
+  return { ...out, beside };
+}
+
+/**
+ * The texts of a case as parts to print, with names attached where a names file links a
+ * person to a role phrase. Pure: neither argument is changed, and the role wording of the
+ * case is kept whole. Pass null as namesData for names off: every text then comes back as one
+ * plain part, `people` is empty and no name appears anywhere in the result.
+ *
+ * Returns { shown, people, timeline[], summary, weather, teams[], decisionPoints[], factors[],
+ * lessons[], disputed[] }. A text is a list of parts { text, names? }; a part with names is a
+ * linked role phrase, to be printed as "the role phrase (Name)". Each item also has `beside`:
+ * [{ phrase, names, reason }] for links that cannot be placed in the text without guessing
+ * which of several occurrences is meant.
+ */
+export function attachNames(caseData, namesData = null) {
+  const c = caseData;
+  const shown = isObj(namesData);
+  if (shown) {
+    const errors = validateNames(namesData, c);
+    if (errors.length) {
+      const err = new Error(`attachNames: invalid names file (${errors.length} problem${errors.length === 1 ? '' : 's'}): ${errors.slice(0, 3).join('; ')}`);
+      err.errors = errors;
+      throw err;
+    }
+  }
+  const personById = new Map(shown ? namesData.people.map((p) => [p.id, p]) : []);
+  const nameOf = (id) => personById.get(id)?.name ?? null;
+  const timelineLinks = new Map();
+  const otherLinks = new Map();
+  if (shown) {
+    for (const r of namesData.timelineRefs) timelineLinks.set(r.index, [...(timelineLinks.get(r.index) ?? []), ...r.links]);
+    for (const r of namesData.otherRefs) {
+      const k = `${r.section}:${r.index ?? ''}`;
+      otherLinks.set(k, [...(otherLinks.get(k) ?? []), ...r.links]);
+    }
+  }
+  const linkCounts = new Map();
+  if (shown) for (const r of [...namesData.timelineRefs, ...namesData.otherRefs]) for (const id of new Set(r.links.map((l) => l.personId))) linkCounts.set(id, (linkCounts.get(id) ?? 0) + 1);
+  const item = (section, index) => annotateItem(NAME_FIELDS[section](c, index), otherLinks.get(`${section}:${index ?? ''}`) ?? [], nameOf);
+  const teamLabel = new Map(c.teams.map((t) => [t.id, t.label]));
+  return {
+    shown,
+    people: shown ? namesData.people.map((p) => ({
+      id: p.id, name: p.name, nameVariants: [...p.nameVariants], teamId: p.teamId, teamLabel: p.teamId === null ? null : teamLabel.get(p.teamId),
+      variantNotes: p.nameVariants.map((_, i) => p.variantNotes?.[i] ?? null),
+      roleLabel: p.roleLabel, sourceUrl: p.sourceUrl, sourceNote: p.sourceNote ?? null, quote: p.quote,
+      // How many texts of the case a link ties this person to; 0 for a person listed with no link.
+      linkCount: linkCounts.get(p.id) ?? 0,
+    })) : [],
+    timeline: c.timeline.map((e, i) => annotateItem({ event: e.event }, timelineLinks.get(i) ?? [], nameOf)),
+    summary: item('summary', null),
+    weather: item('weather', null),
+    teams: c.teams.map((_, i) => item('teams', i)),
+    decisionPoints: c.decisionPoints.map((_, i) => item('decisionPoints', i)),
+    factors: c.factorsCitedBySources.map((_, i) => item('factorsCitedBySources', i)),
+    lessons: c.lessonsCitedBySources.map((_, i) => item('lessonsCitedBySources', i)),
+    disputed: c.disputed.map((d, i) => {
+      const it = item('disputed', i);
+      return { point: it.point, versions: d.versions.map((_, j) => it[`versions.${j}`]), beside: it.beside };
+    }),
+  };
+}
+
+/**
+ * Every name and name variant in a names file, longest first. For checks that a text shows no name.
+ */
+export function namesIn(namesData) {
+  return [...new Set(namesData.people.flatMap((p) => [p.name, ...p.nameVariants]))].sort((a, b) => b.length - a.length);
 }

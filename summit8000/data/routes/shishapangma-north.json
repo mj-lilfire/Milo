@@ -3,8 +3,8 @@
   "peakId": "shishapangma",
   "name": "North side: Northwest Face / North Ridge (Tibet)",
   "season": {
-    "main": "autumn (post-monsoon), per the notes' calendar inference",
-    "summitWindow": null,
+    "main": "spring (April-May) and autumn (September-October); spring is the safer season for wind slab on the upper slope",
+    "summitWindow": "No stated window found. Recent commercial summit dates: 26 April 2023 (spring); 4 and 9 October 2024 (autumn).",
     "notes": "Three camps normally. Autumn window dates are not sourced. The notes report the upper slope as particularly slab-prone after the monsoon."
   },
   "utcOffsetMinutes": 480,
@@ -18,7 +18,7 @@
       "lon": 85.762,
       "altM": {
         "min": 6350,
-        "max": 6350,
+        "max": 6400,
         "typical": 6350
       },
       "positionVerified": false
@@ -30,8 +30,8 @@
       "lat": 28.372,
       "lon": 85.77,
       "altM": {
-        "min": 6800,
-        "max": 6800,
+        "min": 6700,
+        "max": 6900,
         "typical": 6800
       },
       "positionVerified": false
@@ -44,7 +44,7 @@
       "lon": 85.775,
       "altM": {
         "min": 7100,
-        "max": 7300,
+        "max": 7500,
         "typical": 7300
       },
       "positionVerified": false
@@ -69,8 +69,27 @@
       "name": "Camp 1 to Camp 2",
       "from": "c1",
       "to": "c2",
-      "hazards": [],
-      "hoursUp": null,
+      "hazards": [
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Some big crevasses on about 40-degree snow slopes; short fixed ropes across a crevasse band in 2007"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "Climber-triggered slab after fresh snow and wind: on 5 Oct 2023 a party heading to Camp 2 triggered a big avalanche and fell 100 m, two buried, no serious injury"
+        },
+        {
+          "type": "wind",
+          "severity": 2,
+          "note": "Relentless wind and cold on the open slopes"
+        }
+      ],
+      "hoursUp": {
+        "min": 4,
+        "max": 6
+      },
       "hoursDown": null,
       "fixedRope": null
     },
@@ -79,8 +98,22 @@
       "name": "Camp 2 to Camp 3",
       "from": "c2",
       "to": "c3",
-      "hazards": [],
-      "hoursUp": null,
+      "hazards": [
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Steep rock band about 250 m high just below the usual Camp 3 (7,300 m), normally passed by a snow ramp; a rescuer fell 150 m at 7,300 m on 7 Oct 2023"
+        },
+        {
+          "type": "wind",
+          "severity": 2,
+          "note": "Very high winds stopped a team short of Camp 3 in April 2023; a tent at Camp 3 was blown away in May 2018"
+        }
+      ],
+      "hoursUp": {
+        "min": 3,
+        "max": 5
+      },
       "hoursDown": null,
       "fixedRope": null
     },
@@ -108,12 +141,17 @@
         {
           "type": "exposure",
           "severity": 3,
-          "note": "Knife-edged snow crest between the Central Summit and the Main Summit; the main summit is the point farthest from the normal route"
+          "note": "Knife-edged, often unstable snow crest about 250 m long between the Central Summit (8,008 m) and the Main Summit (8,027 m); the main summit is the point farthest from the normal route and many expeditions stop at the Central Summit"
         },
         {
           "type": "fall",
           "severity": 3,
           "note": "Knife-edged crest between the Central Summit and the Main Summit"
+        },
+        {
+          "type": "crevasse",
+          "severity": 2,
+          "note": "Crevasses under the seracs on the traverse variation towards the East Ridge; no obvious route and normally no fixed rope above Camp 3"
         }
       ],
       "hoursUp": null,
@@ -122,32 +160,92 @@
     }
   ],
   "summitDay": {
-    "typicalStart": null,
+    "typicalStart": "02:00-04:00 China time from a top camp at about 7,000 m (one team, 4 Oct 2024)",
     "hoursRoundTrip": null,
     "turnaround": null
   },
   "oxygen": {
-    "typicalUse": null
+    "typicalUse": "CTMA rule since autumn 2024: supplementary oxygen mandatory above 7,000 m (not enforced in October 2024, when several climbers summited without). Commercial teams use it from the top camp; historically the peak was usually climbed without."
   },
   "sources": [
     "https://explorersweb.com/shishapangma-a-climbers-guide/",
     "https://explorersweb.com/a-hard-lesson-from-shishapangma-leadership-needed/",
     "https://explorersweb.com/summit-push-shishapangma/",
-    "https://explorersweb.com/cho-oyu-and-shisha-pangma-closed-again/"
+    "https://explorersweb.com/cho-oyu-and-shisha-pangma-closed-again/",
+    "https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/",
+    "https://explorersweb.com/what-happened-shishapangma-climbers-speak/",
+    "https://explorersweb.com/shishpangma-avalanche-two-us-women-dead-missing/",
+    "https://explorersweb.com/high-risk-summit-push-begins-on-shisha-pangma/",
+    "https://explorersweb.com/summits-on-shisha-pangma/",
+    "https://explorersweb.com/records-on-shisha-pangma-for-guided-climbers/",
+    "https://explorersweb.com/a-look-at-ctma-rules-for-everests-north-side-shisha-pangma-and-cho-oyu/",
+    "https://explorersweb.com/climbers-return-to-shisha-pangma-after-2023-tragedy/",
+    "https://www.alanarnette.com/alans-climbs/shishapangma/",
+    "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+    "https://www.8000ers.com/cms/en/shisha-pangma-general-info-198.html",
+    "https://en.wikipedia.org/wiki/Shishapangma?action=raw",
+    "https://explorersweb.com/swift-progress-everest-shishapangma/",
+    "https://explorersweb.com/the-last-days-of-boyan-petrov-on-shishapangma/",
+    "https://explorersweb.com/shishapangma-summits-controversy/",
+    "https://www.8000ers.com/cms/download.html?func=startdown&id=216",
+    "https://www.8000ers.com/cms/download.html?func=startdown&id=184",
+    "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders?action=raw",
+    "https://explorersweb.com/summits-on-shishapangma/",
+    "https://www.8000ers.com/cms/download.html?func=startdown&id=183"
   ],
   "flags": [
     "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
-    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
-    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-recall: the stored summit lat/lon (28.3525 N, 85.7797 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (28.353 N, 85.779 E); the two are about 90 m apart and neither was checked at source",
+    "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
+    "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
+    "summit-coords: 8000ers.com gives 28 deg 21' 09\" N, 85 deg 46' 45\" E (28.3525, 85.7792); Wikipedia, citing Peakware, gives 28 deg 21' 08\" N, 85 deg 46' 47\" E (28.3522, 85.7797). The two are about 60 m apart and neither says which crest point it marks; position still needs a terrain check.",
     "access-2026 [unverified, search extracts only]: Tibet side reported closed to foreign teams for spring and autumn 2026 with no official statement found; status has changed season by season and needs a dated check",
     "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
-    "start-above-basecamp:c1 the route line starts at Camp 1 (6,350 m, sourced). Base camp and advanced base camp altitudes are a listed gap in the research notes (routes_nepal_tibet.md s1 Gaps), so neither is a waypoint; the approach below Camp 1 is not in the polyline, and a position below Camp 1 will snap to Camp 1",
-    "omitted-feature: the Central Summit lies on the crest between Camp 3 and the Main Summit; its height (commonly quoted as about 8,008 m) was not returned with a source, so it is not a waypoint and the last section runs from Camp 3 to the Main Summit",
-    "finish-variant: from Camp 3 the alternative to the ridge over the Central Summit is a traverse across the upper north-facing slope, which one experienced climber advises avoiding altogether; only the ridge line is in the waypoint list",
+    "start-above-basecamp:c1 the route line starts at Camp 1. Altitudes below it are now sourced but have no coordinates: Chinese (road-head) base camp 4,900-5,000 m; advanced (climbers') base camp 5,600-5,800 m, 17-18 km and 4-6 h from the road head; crampon depot at the penitentes about 5,900 m; ABC to Camp 1 takes 6-8 h. The approach below Camp 1 is not in the polyline.",
+    "central-summit: Central Summit height is 8,008 m per 8000ers.com (other pages print 8,012 and 8,013 m); it is separated from the 8,027 m Main Summit by a knife-edged ridge about 250 m long. Many ascents stop there: 8000ers.com counted 751 Central-Peak-only ascents against 285 main-summit ascents to 31 Dec 2009. No coordinates were found, so it has no position.",
+    "finish-variant: the reported main-summit commercial ascents of April 2023 and October 2024 did not follow the ridge over the Central Summit; they used a traverse variation (Ochoa de Olza, 2006) that leaves the ridge line shortly after Camp 3, passes under seracs and gains the East Ridge at a small col metres from the top. A direct couloir/ramp shortcut from a rock gendarme at about 7,700 m also exists. One experienced guide advises avoiding the north-facing slope altogether in autumn; the ridge itself is long, sharp and hard to fix. Only the ridge line is in the waypoint list.",
     "event-altitude-conflict: the research notes disagree on the altitude of the October 2023 avalanches",
-    "c3-altitude: Camp 3 is around 7,300 m; one team summited from tents at 7,100 m",
-    "gap: all timings, oxygen practice, fixed-rope extent and hazards below Camp 3 are unsourced for this route",
-    "gap: no sourced hazard detail for section(s): c1-to-c2, c2-to-c3; an empty hazard list means not sourced, not hazard-free"
-  ]
+    "c3-altitude: Camp 3's usual site is about 7,300 m, above a 250 m rock band (also reported at 7,400 and 7,500 m). Teams in April 2023 and on 4 and 9 October 2024 summited from a lower top camp at about 7,000-7,150 m, sometimes called Camp 2.5.",
+    "gap: every hoursDown, the Camp 3 to summit time (only a 7 h lower bound from a 2007 operator schedule, see summit-day) and summitDay.hoursRoundTrip are unsourced for this route",
+    "summit-day: Ascent about 14 h from a 7,000 m camp to the main summit by the traverse variation on 4 Oct 2024 (summit 4 pm, descending 5 pm); a spring 2023 team reported a 22 h summit push from 'Camp 2.5'; a 2007 operator schedule gives 7 h from a 7,500 m Camp 3. No round-trip figure and no turnaround time were found.",
+    "no-air-rescue: there is no helicopter rescue service in Tibet; all rescue on this route is on the ground",
+    "stats: 8000ers.com counted 274 main-summit ascents and 23 deaths (June 2008 table), 285 main-summit ascents to 31 Dec 2009 and 24 deaths to 29 Dec 2009, of which 12 were avalanche or probable avalanche; Wikipedia states 36 deaths as of November 2025. The Himalayan Database does not cover this peak, so there is no member death rate.",
+    "stats-deaths: 36 deaths as of November 2025 (Wikipedia list of deaths on eight-thousanders)",
+    "summit-coords-pending: the stored summit longitude is still 85.7797 (the Wikipedia figure). The supported correction to the 8000ers.com longitude 85.7792, about 49 m west, is not applied because the terrain tile is centred on the stored position; it is recorded in peaks.json pendingCoords",
+    "fixed-rope: the checked research gives \"partial\" for Camp 2 to Camp 3 (one party fixed only some metres of rope on the cliff below Camp 3) and \"varies\" for Camp 3 to the summit (very few ropes on 7 October 2023; ropes fixed by earlier summiters were followed on 9 October 2024). The field takes only true, false or null, so both stay null"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/shishapangma.md",
+    "changesRecord": "research_notes/8000m peaks simulator research foundation/verified/remaining6-changes.json",
+    "stillUnverified": [
+      "Turnaround time: no fetched page states a turnaround practice; the one timed commercial summit day (4 Oct 2024) summited at 4 pm after about 14 h and started down at 5 pm",
+      "summitDay.hoursRoundTrip: only ascent time (14 h from a 7,000 m camp) and an ambiguous 22 h 'summit push' are sourced; no descent time",
+      "hoursDown for every section: none found",
+      "C2-C3 (3-5 h) and C3-summit (7 h) rest on one 2007 operator schedule on alanarnette.com whose author did not climb those legs; the 7 h is from a 7,500 m camp",
+      "Lat/lon for Camp 1, Camp 2, Camp 3, base camps, depot and the Central Summit: no fetched page gives coordinates; stored camp positions remain unverified",
+      "Which crest point the published summit coordinates mark: 8000ers.com (28.3525, 85.7792) and Wikipedia/Peakware (28.3522, 85.7797) differ by about 60 m and the DEM is ambiguous; positionVerified/coordsVerified should stay false",
+      "Clock times of the two 7 Oct 2023 avalanches and the '80 m below the summit' figure in routes_nepal_tibet.md: not on any fetched page",
+      "Current total of main-summit ascents: latest read figures are 285 to end 2009 (8000ers.com) and 302 to March 2012 (Wikipedia, second-hand)",
+      "Primary source for the 36-death total (Wikipedia, as of November 2025): the Himalayan Database returns 'No Results for SHIS found' and 8000ers.com fatalities table stops at 29 Dec 2009 (24 deaths)",
+      "Central-summit to main-summit ridge time ('almost two hours'): second-hand via Wikipedia citing AAJ 2021; the AAJ host could not be reached",
+      "American Alpine Journal pages: publications.americanalpineclub.org was refused by the proxy (403), so no AAJ account (1964 first ascent, 2014 avalanche) was read",
+      "Extent of fixed rope in a normal commercial season: only 'some metres' below Camp 3 (2010), none (7 Oct 2023) and ropes on the traverse variation (Oct 2024) are sourced; the proposed fixedRope values 'partial'/'varies' are summaries and may not fit the schema's boolean",
+      "Oxygen flow rates and bottle counts: not found",
+      "A stated weather/summit window: only individual summit dates were found",
+      "Access for 2027: nothing found for Shishapangma",
+      "Hazard severity numbers in the proposed hazard entries are editorial, as in the existing file"
+    ],
+    "notApplied": [
+      "peaks.json lon and the summit waypoint lon (85.7797 to 85.7792): supported but not applied; see peaks.json pendingCoords and the summit-coords-pending flag",
+      "three new waypoints (Chinese base camp, advanced base camp, Central Summit): supported but not added, because no page read gives their coordinates; altitudes are in the start-above-basecamp:c1 and central-summit flags",
+      "section c3-to-summit hoursUp: the 7-14 h range was rejected at re-check (the 14 h is from a lower camp on a different line); the supported 7 h minimum alone cannot fill the field, which stays null",
+      "sections c2-to-c3 and c3-to-summit fixedRope (\"partial\", \"varies\"): supported but not a value the field takes; both stay null, see the fixed-rope flag",
+      "waypoint c3 altM minimum 7,000 m: rejected at re-check; the 7,000 m site is a separate lower top camp (\"Camp 2.5\"), not Camp 3. Minimum stays 7,100 m (maximum raised to 7,500 m by a separate supported change)",
+      "section c3-to-summit avalanche note: rejected at re-check; the \"30-60 minutes\" interval is on no page read. Stored note unchanged",
+      "season.notes: rejected at re-check; the six-week expedition length and 19 May end date are on no page read. Stored note unchanged",
+      "flags event-altitude-conflict: proposed replacement rejected at re-check (\"under an hour apart\" not found). Stored flag unchanged",
+      "the 2026 access flag: could not be marked verified; \"closed autumn 2025\" and \"four Nepalese operators\" are on no page read. Stored flag unchanged and still marked unverified"
+    ]
+  }
 }

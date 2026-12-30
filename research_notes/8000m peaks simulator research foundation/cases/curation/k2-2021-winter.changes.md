@@ -96,3 +96,11 @@ Checked and left as the curator had them:
 - Entry 37 option 1 altM 7000 and the altRangeM in entries 2 and 14 are heights from this file or the route file, not from the quoted account; each option's description says so.
 
 Counts after correction: place.certainty stated 28, alternatives 7, relative 5, span 4, not-stated 2. teamPlaces (64): entry-place 55, elsewhere 2, not-stated 7. disputeAbout non-empty on the same 13 entries. timeCertainty changed on 1 entry (38). Place waypointId/altM differ from the project file on 10 entries (0, 2, 4, 7, 8, 33, 36 altM only, 37, 43, 44).
+
+Review fixes, 2026-12-30 (after the honesty review of the Replay view)
+
+- 13, 15: altM 8400 and 8600 removed from place and team item. The accounts say "200m below the summit" and "around 10m before reaching the summit"; the heights were derived.
+- 25: altM 6500 removed from place and team item. No source of the entry gives a height for the lower Camp 2; the entry is one stated place with no point.
+- 9, 12: no data change; the engine no longer draws a team at a "relative" place, so the team is listed in words (it was drawn on Camp 4 and on the Bottleneck).
+- 7: unchanged; the view now words it "given in more than one way" because the case marks no place dispute there.
+- 19, 30: unchanged; the view now shows "Time: reported; part disputed" and "Time: approximate; part disputed".

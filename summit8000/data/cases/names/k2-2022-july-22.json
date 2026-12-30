@@ -1,0 +1,1094 @@
+{
+  "caseId": "k2-2022-july-22",
+  "people": [
+    {
+      "id": "p1",
+      "name": "Ali Akbar Sakhi",
+      "nameVariants": [
+        "Ali Akber Sakai"
+      ],
+      "teamId": "ke",
+      "roleLabel": "An Afghan client of the Karakorum Expeditions team",
+      "sourceUrl": "https://explorersweb.com/?p=65370",
+      "quote": "This past summer, Afghan climber Ali Akbar Sakhi died just below Camp 3 on K2."
+    },
+    {
+      "id": "p3",
+      "name": "Michael Pfeiffer",
+      "nameVariants": [],
+      "teamId": "ke",
+      "roleLabel": "A Karakorum Expeditions team member who had abandoned his push",
+      "sourceUrl": "https://explorersweb.com/?p=65370",
+      "quote": "They were accompanying Michael Pfeiffer, who had decided not to continue with his summit push."
+    },
+    {
+      "id": "p4",
+      "name": "Arshad",
+      "nameVariants": [],
+      "teamId": "ke",
+      "roleLabel": "the outfitter's senior guide",
+      "sourceUrl": "https://explorersweb.com/?p=65370",
+      "quote": "Arshad the most senior guide"
+    },
+    {
+      "id": "p5",
+      "name": "Karima Sakhi",
+      "nameVariants": [
+        "Karima Hurmat Sakhi"
+      ],
+      "teamId": null,
+      "roleLabel": "the client's widow",
+      "sourceUrl": "https://explorersweb.com/?p=65370",
+      "quote": "Using Ali Akbar Sakhi’s old email address, his widow, Karima Sakhi, reached out."
+    },
+    {
+      "id": "p6",
+      "name": "Richard Cartier",
+      "nameVariants": [],
+      "teamId": "indep3",
+      "roleLabel": "A Canadian member of the independent party, a doctor",
+      "sourceUrl": "https://explorersweb.com/?p=65370",
+      "quote": "But Kiani’s climbing group included Dr. Richard Cartier. He checked Sakhi and confirmed that there was nothing to be done."
+    },
+    {
+      "id": "p7",
+      "name": "Matthew Eakin",
+      "nameVariants": [],
+      "teamId": "indep3",
+      "roleLabel": "the Australian of the independent party",
+      "sourceUrl": "https://explorersweb.com/?p=70509",
+      "quote": "Matthew Eakin of Australia stood on the summit completely alone"
+    },
+    {
+      "id": "p8",
+      "name": "Justin Dube-Fahmy",
+      "nameVariants": [],
+      "teamId": "indep3",
+      "roleLabel": "his partner following some distance behind",
+      "sourceUrl": "https://explorersweb.com/?p=70509",
+      "quote": "Justin Dube-Fahmy, following some distance behind, didn’t notice."
+    },
+    {
+      "id": "p9",
+      "name": "Sirbaz Khan",
+      "nameVariants": [],
+      "teamId": "pak2",
+      "roleLabel": "A member of that group",
+      "sourceUrl": "https://explorersweb.com/?p=65370",
+      "quote": "According to Kiani, Sirbaz Khan and Arshad […] took charge of moving the body down the mountain"
+    },
+    {
+      "id": "p10",
+      "name": "Naila Kiani",
+      "nameVariants": [],
+      "teamId": "pak2",
+      "roleLabel": "a climber who filmed at 11:00",
+      "sourceUrl": "https://explorersweb.com/?p=65370",
+      "quote": "Kiani recorded the video at 11 am, so she estimates that Khan probably met Sakhi around 10:30 am."
+    },
+    {
+      "id": "p11",
+      "name": "Stefi Troguet",
+      "nameVariants": [],
+      "teamId": "elite",
+      "roleLabel": "the Elite Exped no-O2 client",
+      "sourceUrl": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
+      "quote": "Troguet is the only client climbing without supplementary O2 on the Elite Exped team."
+    },
+    {
+      "id": "p12",
+      "name": "Grace Tseng",
+      "nameVariants": [],
+      "teamId": "dolma",
+      "roleLabel": "a no-O2 client with two guides",
+      "sourceUrl": "https://explorersweb.com/?p=63867",
+      "quote": "Tseng climbed with Nima Gyalzen Sherpa and Ningma Dorje Tamang, who as guides, did use bottled O2."
+    },
+    {
+      "id": "p13",
+      "name": "Nima Gyalzen Sherpa",
+      "nameVariants": [
+        "Nima Gyalzen"
+      ],
+      "teamId": "dolma",
+      "roleLabel": "two guides",
+      "sourceUrl": "https://explorersweb.com/?p=63867",
+      "quote": "Tseng climbed with Nima Gyalzen Sherpa and Ningma Dorje Tamang, who as guides, did use bottled O2."
+    },
+    {
+      "id": "p14",
+      "name": "Ningma Dorje Tamang",
+      "nameVariants": [],
+      "teamId": "dolma",
+      "roleLabel": "two guides",
+      "sourceUrl": "https://explorersweb.com/?p=63867",
+      "quote": "Tseng climbed with Nima Gyalzen Sherpa and Ningma Dorje Tamang, who as guides, did use bottled O2."
+    },
+    {
+      "id": "p15",
+      "name": "Kristin Harila",
+      "nameVariants": [],
+      "teamId": "8k",
+      "roleLabel": "an 8K Expeditions record-seeking client",
+      "sourceUrl": "https://explorersweb.com/summit-push-begins-on-k2/",
+      "quote": "8K Expeditions, whose clients include record-seeker Kristin Harila"
+    },
+    {
+      "id": "p16",
+      "name": "Pasdawa Sherpa",
+      "nameVariants": [],
+      "teamId": "ropefix",
+      "roleLabel": "Five Sherpa guides of the rope-fixing team",
+      "sourceUrl": "https://explorersweb.com/breaking-first-k2-summits/",
+      "quote": "Summiters are Pasdawa Sherpa and Chhiring Namgyal of 8K Expeditions, and Siddhi Ghising, Dorjee Gyelzen Sherpa, and Rinji Sherpa of Madison Mountaineering."
+    },
+    {
+      "id": "p17",
+      "name": "Chhiring Namgyal",
+      "nameVariants": [],
+      "teamId": "ropefix",
+      "roleLabel": "Five Sherpa guides of the rope-fixing team",
+      "sourceUrl": "https://explorersweb.com/breaking-first-k2-summits/",
+      "quote": "Summiters are Pasdawa Sherpa and Chhiring Namgyal of 8K Expeditions, and Siddhi Ghising, Dorjee Gyelzen Sherpa, and Rinji Sherpa of Madison Mountaineering."
+    },
+    {
+      "id": "p18",
+      "name": "Siddhi Ghising",
+      "nameVariants": [
+        "Siddhi Bahadur Tamang"
+      ],
+      "teamId": "ropefix",
+      "roleLabel": "Five Sherpa guides of the rope-fixing team",
+      "sourceUrl": "https://explorersweb.com/breaking-first-k2-summits/",
+      "quote": "Summiters are Pasdawa Sherpa and Chhiring Namgyal of 8K Expeditions, and Siddhi Ghising, Dorjee Gyelzen Sherpa, and Rinji Sherpa of Madison Mountaineering."
+    },
+    {
+      "id": "p19",
+      "name": "Dorjee Gyelzen Sherpa",
+      "nameVariants": [
+        "Dorji Gyeljen Sherpa"
+      ],
+      "teamId": "ropefix",
+      "roleLabel": "Five Sherpa guides of the rope-fixing team",
+      "sourceUrl": "https://explorersweb.com/breaking-first-k2-summits/",
+      "quote": "Summiters are Pasdawa Sherpa and Chhiring Namgyal of 8K Expeditions, and Siddhi Ghising, Dorjee Gyelzen Sherpa, and Rinji Sherpa of Madison Mountaineering."
+    },
+    {
+      "id": "p20",
+      "name": "Rinji Sherpa",
+      "nameVariants": [],
+      "teamId": "ropefix",
+      "roleLabel": "Five Sherpa guides of the rope-fixing team",
+      "sourceUrl": "https://explorersweb.com/breaking-first-k2-summits/",
+      "quote": "Summiters are Pasdawa Sherpa and Chhiring Namgyal of 8K Expeditions, and Siddhi Ghising, Dorjee Gyelzen Sherpa, and Rinji Sherpa of Madison Mountaineering."
+    },
+    {
+      "id": "p21",
+      "name": "Mingma Gyalje",
+      "nameVariants": [
+        "Mingma G"
+      ],
+      "teamId": "imagine",
+      "roleLabel": "The Imagine Nepal leader",
+      "sourceUrl": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
+      "quote": "Most expedition leaders on K2 are typically secretive about their summit plans. But Mingma G of Imagine Nepal has declared himself ready to wait for the other teams to finish"
+    },
+    {
+      "id": "p23",
+      "name": "Vitor Baia",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "a meteorologist",
+      "sourceUrl": "https://explorersweb.com/summit-push-begins-on-k2/",
+      "quote": "Meteorologist Vitor Baia confirms good summit weather ahead, but no clear, long window."
+    },
+    {
+      "id": "p24",
+      "name": "Louis Rousseau",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "An alpinist with three K2 attempts",
+      "sourceUrl": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
+      "quote": "Louis Rousseau told ExplorersWeb. Rousseau attempted K2 in 2007, 2009, and 2019."
+    },
+    {
+      "id": "p25",
+      "name": "Lina Quesada",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "One summiter",
+      "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
+      "quote": "Lina Quesada, a Spanish climber who summited K2 with the crowds on July 22, has published an account of her descent."
+    },
+    {
+      "id": "p26",
+      "name": "Samina Baig",
+      "nameVariants": [],
+      "teamId": "ke",
+      "roleLabel": "the first Pakistani woman to summit K2",
+      "sourceUrl": "https://explorersweb.com/summit-tsunami-on-k2/",
+      "quote": "Samina Baig reached her dream summit and became the first Pakistani woman to stand atop of her country’s highest peak."
+    },
+    {
+      "id": "p27",
+      "name": "Flor Cuenca",
+      "nameVariants": [],
+      "teamId": "late",
+      "roleLabel": "an independent no-O2 climber of the second wave",
+      "sourceUrl": "https://explorersweb.com/?p=64732",
+      "quote": "Flor Cuenca of Peru doesn’t make as many headlines as record-seekers or influencers. Yet she summited K2 on July 27 without supplementary O2 or Sherpa support"
+    },
+    {
+      "id": "p28",
+      "name": "Chan Chiao-yu",
+      "nameVariants": [],
+      "teamId": "8k",
+      "roleLabel": "an 8K Expeditions pair at 08:30",
+      "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
+      "quote": "8K Expeditions announced that Taiwanese climber Chan Chiao-yu and Dawa Nuppu Sherpa summited at 8:30 am local time."
+    },
+    {
+      "id": "p29",
+      "name": "Dawa Nuppu Sherpa",
+      "nameVariants": [],
+      "teamId": "8k",
+      "roleLabel": "an 8K Expeditions pair at 08:30",
+      "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
+      "quote": "8K Expeditions announced that Taiwanese climber Chan Chiao-yu and Dawa Nuppu Sherpa summited at 8:30 am local time."
+    },
+    {
+      "id": "p30",
+      "name": "Francois Cazzanelli",
+      "nameVariants": [],
+      "teamId": "late",
+      "roleLabel": "three Italian guides without oxygen",
+      "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
+      "quote": "Three Italian climbing guides, Francois Cazzanelli, Picco Pietro, and Jerome Perruquet, summited K2 this morning without O2."
+    },
+    {
+      "id": "p31",
+      "name": "Pietro Picco",
+      "nameVariants": [
+        "Picco Pietro"
+      ],
+      "teamId": "late",
+      "roleLabel": "three Italian guides without oxygen",
+      "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
+      "quote": "Three Italian climbing guides, Francois Cazzanelli, Picco Pietro, and Jerome Perruquet, summited K2 this morning without O2."
+    },
+    {
+      "id": "p32",
+      "name": "Jerome Perruquet",
+      "nameVariants": [],
+      "teamId": "late",
+      "roleLabel": "three Italian guides without oxygen",
+      "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
+      "quote": "Three Italian climbing guides, Francois Cazzanelli, Picco Pietro, and Jerome Perruquet, summited K2 this morning without O2."
+    },
+    {
+      "id": "p33",
+      "name": "Eric Gilbertson",
+      "nameVariants": [],
+      "teamId": "late",
+      "roleLabel": "A participant's report",
+      "sourceUrl": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
+      "quote": "In it, Gilbertson addresses some of these issues."
+    },
+    {
+      "id": "p34",
+      "name": "He Jing",
+      "nameVariants": [],
+      "teamId": "sst",
+      "roleLabel": "one client reported to have summited without supplementary oxygen",
+      "sourceUrl": "https://explorersweb.com/?p=63867",
+      "quote": "He Jing of China, climbing with Seven Summit Treks, also summited without O2"
+    }
+  ],
+  "timelineRefs": [
+    {
+      "index": 4,
+      "links": [
+        {
+          "personId": "p21",
+          "phrase": "The Imagine Nepal leader"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "A three-person independent party (two Canadians and an Australian)"
+        },
+        {
+          "personId": "p7",
+          "phrase": "A three-person independent party (two Canadians and an Australian)"
+        },
+        {
+          "personId": "p8",
+          "phrase": "A three-person independent party (two Canadians and an Australian)"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "An Afghan client of the Karakorum Expeditions team"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "another"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The Afghan client"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the client"
+        },
+        {
+          "personId": "p3",
+          "phrase": "a team member"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "links": [
+        {
+          "personId": "p10",
+          "phrase": "a climber in Camp 2"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "A Karakorum Expeditions team member who had abandoned his push"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the Afghan client"
+        },
+        {
+          "personId": "p5",
+          "phrase": "the client's widow"
+        },
+        {
+          "personId": "p4",
+          "phrase": "its senior guide"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Afghan client"
+        },
+        {
+          "personId": "p6",
+          "phrase": "a doctor in that group"
+        },
+        {
+          "personId": "p9",
+          "phrase": "A member of that group"
+        },
+        {
+          "personId": "p4",
+          "phrase": "the outfitter's senior guide"
+        },
+        {
+          "personId": "p10",
+          "phrase": "a climber who filmed at 11:00"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "five Sherpa (three of Madison Mountaineering, two of 8K Expeditions)"
+        },
+        {
+          "personId": "p17",
+          "phrase": "five Sherpa (three of Madison Mountaineering, two of 8K Expeditions)"
+        },
+        {
+          "personId": "p18",
+          "phrase": "five Sherpa (three of Madison Mountaineering, two of 8K Expeditions)"
+        },
+        {
+          "personId": "p19",
+          "phrase": "five Sherpa (three of Madison Mountaineering, two of 8K Expeditions)"
+        },
+        {
+          "personId": "p20",
+          "phrase": "five Sherpa (three of Madison Mountaineering, two of 8K Expeditions)"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "the Elite Exped no-O2 client"
+        },
+        {
+          "personId": "p12",
+          "phrase": "a no-O2 client with two guides"
+        },
+        {
+          "personId": "p13",
+          "phrase": "two guides"
+        },
+        {
+          "personId": "p14",
+          "phrase": "two guides"
+        },
+        {
+          "personId": "p15",
+          "phrase": "an 8K Expeditions record-seeking client"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "Five Sherpa guides of the rope-fixing team"
+        },
+        {
+          "personId": "p17",
+          "phrase": "Five Sherpa guides of the rope-fixing team"
+        },
+        {
+          "personId": "p18",
+          "phrase": "Five Sherpa guides of the rope-fixing team"
+        },
+        {
+          "personId": "p19",
+          "phrase": "Five Sherpa guides of the rope-fixing team"
+        },
+        {
+          "personId": "p20",
+          "phrase": "Five Sherpa guides of the rope-fixing team"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "a summiter"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "links": [
+        {
+          "personId": "p15",
+          "phrase": "a record-seeking client"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "A client reported by her outfitter as climbing without supplementary oxygen"
+        },
+        {
+          "personId": "p13",
+          "phrase": "two guides using oxygen"
+        },
+        {
+          "personId": "p14",
+          "phrase": "two guides using oxygen"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "The Elite Exped client climbing without supplementary oxygen"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "One Canadian"
+        },
+        {
+          "personId": "p8",
+          "phrase": "the second"
+        },
+        {
+          "personId": "p7",
+          "phrase": "the Australian"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "links": [
+        {
+          "personId": "p25",
+          "phrase": "One summiter"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "links": [
+        {
+          "personId": "p26",
+          "phrase": "the first Pakistani woman to summit K2"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "the Australian of the independent party"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "A Canadian member of the independent party, a doctor"
+        },
+        {
+          "personId": "p8",
+          "phrase": "his partner following some distance behind"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "The Australian climber's body"
+        },
+        {
+          "personId": "p6",
+          "phrase": "The Canadian's remains"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "links": [
+        {
+          "personId": "p28",
+          "phrase": "an 8K Expeditions pair at 08:30"
+        },
+        {
+          "personId": "p29",
+          "phrase": "an 8K Expeditions pair at 08:30"
+        },
+        {
+          "personId": "p30",
+          "phrase": "three Italian guides without oxygen"
+        },
+        {
+          "personId": "p31",
+          "phrase": "three Italian guides without oxygen"
+        },
+        {
+          "personId": "p32",
+          "phrase": "three Italian guides without oxygen"
+        },
+        {
+          "personId": "p27",
+          "phrase": "one of them"
+        }
+      ]
+    }
+  ],
+  "otherRefs": [
+    {
+      "section": "summary",
+      "index": null,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "a five-Sherpa team"
+        },
+        {
+          "personId": "p17",
+          "phrase": "a five-Sherpa team"
+        },
+        {
+          "personId": "p18",
+          "phrase": "a five-Sherpa team"
+        },
+        {
+          "personId": "p19",
+          "phrase": "a five-Sherpa team"
+        },
+        {
+          "personId": "p20",
+          "phrase": "a five-Sherpa team"
+        },
+        {
+          "personId": "p1",
+          "phrase": "a client who collapsed below Camp 3 on 21 July after a night in the open"
+        },
+        {
+          "personId": "p6",
+          "phrase": "one reported to have fallen below Camp 1"
+        },
+        {
+          "personId": "p7",
+          "phrase": "the cause of the other death is given as unknown"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p23",
+          "phrase": "a meteorologist's view"
+        },
+        {
+          "personId": "p24",
+          "phrase": "An alpinist with three K2 attempts"
+        },
+        {
+          "personId": "p21",
+          "phrase": "the Imagine Nepal leader"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p23",
+          "phrase": "a meteorologist said afterwards"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p5",
+          "phrase": "the client's widow"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the missing client"
+        },
+        {
+          "personId": "p3",
+          "phrase": "a team member"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "The five-person fixing team"
+        },
+        {
+          "personId": "p17",
+          "phrase": "The five-person fixing team"
+        },
+        {
+          "personId": "p18",
+          "phrase": "The five-person fixing team"
+        },
+        {
+          "personId": "p19",
+          "phrase": "The five-person fixing team"
+        },
+        {
+          "personId": "p20",
+          "phrase": "The five-person fixing team"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 7,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "A member of the independent party"
+        },
+        {
+          "personId": "p6",
+          "phrase": "His two partners"
+        },
+        {
+          "personId": "p8",
+          "phrase": "His two partners"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "a summiter"
+        },
+        {
+          "personId": "p27",
+          "phrase": "a later participant account"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "five Sherpa from two teams"
+        },
+        {
+          "personId": "p17",
+          "phrase": "five Sherpa from two teams"
+        },
+        {
+          "personId": "p18",
+          "phrase": "five Sherpa from two teams"
+        },
+        {
+          "personId": "p19",
+          "phrase": "five Sherpa from two teams"
+        },
+        {
+          "personId": "p20",
+          "phrase": "five Sherpa from two teams"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 10,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "for one"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p24",
+          "phrase": "an alpinist with three K2 attempts"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p33",
+          "phrase": "A participant's report"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p25",
+          "phrase": "a 22 July summiter"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p5",
+          "phrase": "the widow of the client who died"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the client who died"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "Five Sherpa guides (two of 8K Expeditions, three of Madison Mountaineering)"
+        },
+        {
+          "personId": "p17",
+          "phrase": "Five Sherpa guides (two of 8K Expeditions, three of Madison Mountaineering)"
+        },
+        {
+          "personId": "p18",
+          "phrase": "Five Sherpa guides (two of 8K Expeditions, three of Madison Mountaineering)"
+        },
+        {
+          "personId": "p19",
+          "phrase": "Five Sherpa guides (two of 8K Expeditions, three of Madison Mountaineering)"
+        },
+        {
+          "personId": "p20",
+          "phrase": "Five Sherpa guides (two of 8K Expeditions, three of Madison Mountaineering)"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p23",
+          "phrase": "independent meteorologist"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Afghan client of Karakorum Expeditions"
+        },
+        {
+          "personId": "p3",
+          "phrase": "a team member"
+        },
+        {
+          "personId": "p5",
+          "phrase": "His widow"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "a team member"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "the Australian continued alone"
+        },
+        {
+          "personId": "p6",
+          "phrase": "the Canadian fell below Camp 1"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 7,
+      "links": [
+        {
+          "personId": "p8",
+          "phrase": "a party member"
+        },
+        {
+          "personId": "p6",
+          "phrase": "the party's doctor"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 8,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "the Canadian at Japanese Camp 1"
+        },
+        {
+          "personId": "p7",
+          "phrase": "the Australian at Advanced Base Camp"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "Joint rope-fixing team"
+        },
+        {
+          "personId": "p17",
+          "phrase": "Joint rope-fixing team"
+        },
+        {
+          "personId": "p18",
+          "phrase": "Joint rope-fixing team"
+        },
+        {
+          "personId": "p19",
+          "phrase": "Joint rope-fixing team"
+        },
+        {
+          "personId": "p20",
+          "phrase": "Joint rope-fixing team"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "one no-O2 client"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p34",
+          "phrase": "one client reported to have summited without supplementary oxygen"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 8,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "No-O2 client"
+        },
+        {
+          "personId": "p13",
+          "phrase": "two guides"
+        },
+        {
+          "personId": "p14",
+          "phrase": "two guides"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 9,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "an Afghan client"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 10,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "Pakistani pair"
+        },
+        {
+          "personId": "p10",
+          "phrase": "Pakistani pair"
+        },
+        {
+          "personId": "p6",
+          "phrase": "a doctor of the independent party"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 11,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "Independent three-person party (two Canadians, one Australian)"
+        },
+        {
+          "personId": "p7",
+          "phrase": "Independent three-person party (two Canadians, one Australian)"
+        },
+        {
+          "personId": "p8",
+          "phrase": "Independent three-person party (two Canadians, one Australian)"
+        }
+      ]
+    }
+  ]
+}

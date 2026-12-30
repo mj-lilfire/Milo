@@ -219,6 +219,67 @@ run('embedded layouts', async (browser) => {
     await page.context().close();
   }
 
+  // ======================= overlay: the Replay view, wide and narrow =======================
+  // The frame is the browser window less the mock host's own column: about 1,320 px wide at 1700 and
+  // about 1,020 px at 1400, where Replay is in its one-column layout with the map pinned.
+  for (const [width, height, label] of [[1700, 1000, 'wide'], [1400, 900, 'narrow']]) {
+    const { page, errors } = await open(browser, { width, height });
+    await page.goto(`${HOST}?layout=overlay`);
+    await page.waitForFunction(() => window.__mockHost && [...window.__mockHost.model.peers.values()].some((p) => p.ready));
+    const app = frameOf(page, 'embed=overlay');
+    await app.evaluate(() => window.__summit.ready);
+    await until(async () => { const m = await model(page); return m.route && m.markers ? m : null; });
+    await app.evaluate(() => { location.hash = '#/replay'; });
+    await app.waitForFunction(() => document.getElementById('view').dataset.view === 'replay' && document.querySelectorAll('.rp-entry').length > 0 && document.querySelector('[data-viewport-hole]'));
+    await app.selectOption('#rp-case', 'everest-1996-may');
+    await app.waitForFunction(() => /1996/.test(document.querySelector('.rp__title')?.textContent ?? '') && document.querySelectorAll('.rp-entry').length > 50);
+    await app.fill('.rp-ctl__slider', '21');
+    await settle(page, 500);
+    const frameWidth = await st(app, () => window.innerWidth);
+    const pinned = await st(app, () => getComputedStyle(document.querySelector('.rp__pin')).position === 'sticky');
+    check(`overlay / Replay, ${label}: the frame is ${label === 'narrow' ? 'at most 1180 px wide, so the map is pinned' : 'wider than 1180 px, so the map sits in its column'}`, label === 'narrow' ? frameWidth <= 1180 && pinned : frameWidth > 1180 && !pinned, `${frameWidth} px`);
+    // Nothing opaque may lie over the hole: the host's picture has to show through it.
+    const hole = await st(app, () => {
+      const el = document.querySelector('[data-viewport-hole]');
+      const alpha = (c) => { const mt = c.match(/[\d.]+/g).map(Number); return c === 'transparent' ? 0 : (mt[3] ?? 1); };
+      const opaque = [];
+      for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (alpha(c) > 0) opaque.push(`${p.tagName}.${String(p.className).split(' ')[0]} ${c}`); }
+      const r = el.getBoundingClientRect();
+      const top = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height * 0.4).filter((x) => !el.contains(x) && !x.contains(el)).map((x) => `${x.tagName}.${String(x.className).split(' ')[0]}`);
+      return { opaque, top, x: r.left, y: r.top, width: r.width, height: r.height };
+    });
+    check(`overlay / Replay, ${label}: no opaque background lies over the viewport hole`, hole.opaque.length === 0 && hole.top.length === 0, [...hole.opaque, ...hole.top].join(' | '));
+    const vr = (await until(async () => { const m = await model(page); return m.viewportRect.visible && Math.abs(m.viewportRect.height - hole.height) < 1 && Math.abs(m.viewportRect.y - hole.y) < 1 ? m : null; }))?.viewportRect;
+    check(`overlay / Replay, ${label}: viewportRect is the rectangle of the hole, and it is at least 200 px high`, vr && Math.abs(vr.x - hole.x) < 1 && Math.abs(vr.width - hole.width) < 1 && vr.height >= 200, JSON.stringify(vr ?? hole));
+    check(`overlay / Replay, ${label}: the mock host's placeholder shows in the hole`, await page.locator('#placeholder').isVisible());
+    // The host is not sent the replay's markers and keeps the live scenario's; the page says so and claims no map of its own.
+    const m1 = await model(page);
+    const words = await st(app, () => {
+      const pos = document.querySelector('.rp__positions').cloneNode(true);
+      pos.querySelector('.rp__positions-note')?.remove();
+      for (const d of pos.querySelectorAll('[data-from-case]')) d.remove();
+      const holder = document.createElement('div'); holder.style.cssText = 'position:absolute;left:-9999px;width:600px'; holder.append(pos); document.body.append(holder);
+      const positions = holder.innerText; holder.remove();
+      const vis = (el) => Boolean(el) && el.getBoundingClientRect().height > 0;
+      return { positions, placeNote: document.getElementById('rp-place-note').textContent, hostNote: document.querySelector('.rp-pin__host')?.textContent ?? '', hostNoteVisible: vis(document.querySelector('.rp-pin__host')),
+        signature: document.querySelector('.rp__map').dataset.markers, domMarkers: document.querySelectorAll('.rp__map .tv-mk').length,
+        placeLines: [...document.querySelectorAll('.rp-entry__place .rp-pc')].map((e) => e.textContent), cap: document.querySelector('.rp-pin__cap').textContent,
+        fullNote: document.querySelector('.rp__positions-note').textContent };
+    });
+    check(`overlay / Replay, ${label}: the host still holds the five sample-scenario markers dated 2027, and none of the replay's`,
+      m1.markers.markers.length === 5 && /^2027-/.test(m1.markers.time) && !m1.markers.markers.some((k) => /^replay:/.test(k.id)) && words.signature === '' && words.domMarkers === 0, JSON.stringify(m1.markers.markers.map((k) => k.id)));
+    check(`overlay / Replay, ${label}: the page says, beside the hole, that the host picture does not show the entry's place or teams and that its markers are the live sample scenario`,
+      words.hostNoteVisible && /It is not sent the place of this entry or the teams of this case/.test(words.hostNote) && /belong to the live sample scenario, not to this case/.test(words.hostNote) && words.placeNote.startsWith(words.hostNote), words.hostNote.slice(0, 80));
+    check(`overlay / Replay, ${label}: nothing says a marker or a team is drawn: places and teams are given in words`,
+      !/numbered marker|Teams on the map|drawn|No marker|dashed/i.test(words.positions) && /Teams the account places at a point/i.test(words.positions) && words.placeLines.every((t) => !/drawn|dashed|marker/.test(t)) && !/drawn|dashed|marker/.test(words.cap), `${words.positions.replace(/\s+/g, ' ').slice(0, 160)} / ${words.cap}`);
+    check(`overlay / Replay, ${label}: the long note on how the map is drawn is marked as describing the standalone page`, /^This is how the standalone page draws its own map; in this layout the 3D host draws the picture/.test(words.fullNote));
+    const strayReplay = await strayValues(app);
+    check(`overlay / Replay, ${label}: no "null", "undefined" or "NaN" written out`, strayReplay.length === 0, strayReplay.slice(0, 4).join('; '));
+    await page.screenshot({ path: path.join(FINAL, `mock-host-overlay-replay-${label}.png`) });
+    check(`overlay / Replay, ${label}: no console errors or page errors`, errors.length === 0, errors.slice(0, 4).join(' | '));
+    await page.context().close();
+  }
+
   // ======================= standalone is unchanged =======================
   {
     const { page, errors } = await open(browser);

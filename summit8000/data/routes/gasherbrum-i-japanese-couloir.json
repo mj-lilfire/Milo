@@ -4,8 +4,8 @@
   "name": "Japanese Couloir (Northwest Face)",
   "season": {
     "main": "summer",
-    "summitWindow": "late July to mid August (Baltoro window; no Gasherbrum I-specific dates sourced)",
-    "notes": "Three altitude camps normally needed."
+    "summitWindow": "early July to mid August: summit dates read at source are 8 July 2019, 13 July 2011, 18 July 2023, 20 July 2025, 21 July 2013, 24 July 2015, 26 July 2023, 27 July 2021, 1 August 2026, 2 August 2023 and 11-12 August 2022",
+    "notes": "Three altitude camps in the standard description (C1 6,000 m, C2 6,500 m, C3 7,000-7,100 m). Some parties add a Camp 4 bivouac at 7,400-7,500 m; others push from Camp 2. Teams commonly wait at Camp 1 for the window and, on descent, overnight at Camp 1 or 2 to cross the glacier early."
   },
   "utcOffsetMinutes": 300,
   "utcOffsetBasis": "Pakistan Standard Time (UTC+05:00), the civil time of Pakistan, from whose side this route is climbed.",
@@ -17,7 +17,7 @@
       "lat": 35.696,
       "lon": 76.648,
       "altM": {
-        "min": 5100,
+        "min": 5000,
         "max": 5300,
         "typical": 5100
       },
@@ -31,21 +31,21 @@
       "lon": 76.662,
       "altM": {
         "min": 5900,
-        "max": 5950,
-        "typical": 5900
+        "max": 6000,
+        "typical": 6000
       },
       "positionVerified": false
     },
     {
       "id": "c2",
-      "name": "Camp 2 (below the Gasherbrum La)",
+      "name": "Camp 2 (below the Gasherbrum La, at the foot of the Japanese Couloir)",
       "kind": "camp",
       "lat": 35.74,
       "lon": 76.684,
       "altM": {
         "min": 6400,
         "max": 6600,
-        "typical": 6450
+        "typical": 6500
       },
       "positionVerified": false
     },
@@ -57,7 +57,7 @@
       "lon": 76.692,
       "altM": {
         "min": 7000,
-        "max": 7500,
+        "max": 7100,
         "typical": 7100
       },
       "positionVerified": false
@@ -73,7 +73,7 @@
         "max": 8080,
         "typical": 8080
       },
-      "positionVerified": false
+      "positionVerified": true
     }
   ],
   "sections": [
@@ -86,12 +86,17 @@
         {
           "type": "icefall",
           "severity": 2,
-          "note": "Icefall outside base camp, route maintained jointly by the expeditions (described as a 'small icefall')"
+          "note": "Broken, changing icefall and glacier between Base Camp and Camp 1: a labyrinth around ice blocks and crevasses that one first-hand account says can, depending on the season, be as dangerous as the Khumbu Icefall; in 2024 teams needed many days to find a way through. Start early: by 9 am snow bridges start melting."
         },
         {
           "type": "crevasse",
           "severity": 3,
-          "note": "Crevasses in the icefall and on the glacier above it; a roped crevasse fall just above the icefall was reported in winter 2020"
+          "note": "Crevasses in the icefall and on the glacier above it, more open in warm seasons. Roped crevasse falls reported in January 2020 (about 20 m, just above the icefall), January 2024 (6-7 m at about 5,500 m, frostbite, expedition ended) and 3 July 2024 (snow bridge collapse, about 6 m, unhurt)."
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "Avalanches from neighbouring peaks, especially Gasherbrum I and Gasherbrum V, reach the route through the glacier (severity is editorial)"
         }
       ],
       "hoursUp": null,
@@ -107,7 +112,7 @@
         {
           "type": "crevasse",
           "severity": 2,
-          "note": "Crevassed glacial slopes lead to the Gasherbrum La"
+          "note": "Crevassed glacier towards the Gasherbrum La, with more crevasses in recent years, especially near the col where the glacier breaks and steepens; parties rope up and cross at night or early morning. A crevasse-fall death between Camp 1 and Camp 2 is recorded (2007 or 2008), and a 2015 summiter fell into a crevasse just before Camp 1 on a late-day descent."
         }
       ],
       "hoursUp": null,
@@ -123,12 +128,17 @@
         {
           "type": "fall",
           "severity": 3,
-          "note": "50-55 degree snow and ice with mixed sections, sustained climbing on fixed ropes; a fatal fall in the couloir after a summit attempt is recorded"
+          "note": "Steep, exposed snow and ice couloir that narrows and steepens, with several line variations; a variant to the right finishes up a rocky spur with climbing/scrambling. Fixed in some seasons, bare ice and windswept snow without ropes in others. No angle for the couloir was found at source. A fatal fall in the couloir after a summit attempt is recorded (7 July 2013)."
         },
         {
           "type": "altitude",
           "severity": 2,
           "note": "Above 6,500 m"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "The couloir can become avalanche-prone after fresh snow; a 2015 party avoided it for a line to the right for that reason (severity is editorial)"
         }
       ],
       "hoursUp": {
@@ -147,12 +157,17 @@
         {
           "type": "exposure",
           "severity": 3,
-          "note": "Summit day described as long and exposed"
+          "note": "Snow slopes steepen to 50-55 degrees just below the summit ridge; the ridge itself is knife-sharp and corniced with a drop on both sides. Deep snow makes for a very long day when there is no trail. Usually no fixed rope above Camp 3."
         },
         {
           "type": "altitude",
           "severity": 3,
           "note": "Above 7,000 m"
+        },
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "On descent the snow ramps can be icy; a fall slides into a vertical serac. Three climbers who summited on 21 July 2013 disappeared on the descent in a storm (severity is editorial)"
         }
       ],
       "hoursUp": null,
@@ -161,12 +176,12 @@
     }
   ],
   "summitDay": {
-    "typicalStart": "usually before midnight",
+    "typicalStart": "evening or night start in the reports read: 9 pm from Camp 2 (2023 no-oxygen ascent, summit 7:15 am); at night from a 7,400-7,500 m bivouac (2021); at night from Camp 3 (2022, summit next morning); no single standard time sourced",
     "hoursRoundTrip": null,
     "turnaround": null
   },
   "oxygen": {
-    "typicalUse": null
+    "typicalUse": "Traditionally climbed without supplementary oxygen; in recent commercial seasons use is mixed, with some clients on bottled oxygen and others (and many independent climbers) without. No start point, flow rate or share of ascents sourced."
   },
   "sources": [
     "https://explorersweb.com/gasherbrum-i-a-climbers-guide/",
@@ -174,21 +189,68 @@
     "https://www.gowithguide.pk/mountaineering/8000m/gasherbrum-i/",
     "https://www.expedreview.com/region/karakoram/gasherbrum-i/guide",
     "https://sevensummittreks.com/page/mt-gasherbrum-i-expedition-8080m.html",
-    "https://wikiwand.com/en/articles/List_of_highest_mountains_on_Earth"
+    "https://wikiwand.com/en/articles/List_of_highest_mountains_on_Earth",
+    "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+    "https://en.wikipedia.org/wiki/Gasherbrum_I",
+    "https://www.alanarnette.com/alans-climbs/the-8000ers/",
+    "https://explorersweb.com/winter-expeditions-gasherbrum-i/",
+    "https://explorersweb.com/gasherbrum-route-to-camp-1-open-but-risky/",
+    "https://explorersweb.com/gasherbrum-ii-a-climbers-guide/",
+    "https://explorersweb.com/urubko-frostbitten-crevasse-fall-aborts-winter-gasherbrum/",
+    "https://explorersweb.com/gasherbrums-final-thoughts/",
+    "https://explorersweb.com/bargiel-skis-gasherbrum-i/",
+    "https://explorersweb.com/summits-on-gasherbrum-i/",
+    "https://explorersweb.com/summit-updates-k2-broad-peak-gasherbrum-i/",
+    "https://explorersweb.com/summits-continue-on-gasherbrum-i/",
+    "https://explorersweb.com/gasherbrum-i-summits-confirmed/",
+    "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
-    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
-    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source, so positionVerified and the peak's coordsVerified stay false",
+    "positions-approximate: waypoint lat/lon other than the summit come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
+    "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
+    "summit-coords-verified: summit lat/lon read at source on 8000ers.com (35 43 27 N, 76 41 48 E = 35.7242, 76.6967), so the summit waypoint has positionVerified true; every other waypoint stays false. This is agreement with a published arc-second figure only: the GLO-30 ambiguity between two high points (peaks.json coordsFlag) is not resolved by any source",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
-    "shared-nodes: Base Camp, the icefall and Camp 1 are shared between the Gasherbrum I and II routes (same waypoint ids and positions in both files)",
-    "max-only-timing: the first icefall crossing is about 7 h and faster once acclimatised; no lower figure is sourced, so hoursUp is null",
-    "c3-altitude-spread: Camp 3 is quoted at 7,000, 7,100, 7,200 and 7,500 m; the quoted ~700 m couloir height is consistent only with the higher figures",
+    "shared-nodes: Base Camp, the icefall and Camp 1 are shared between the Gasherbrum I and II routes (same waypoint ids and positions in both files). The icefall hazard severity differs between the two files: 2 here and 3 in the Gasherbrum II file. The Gasherbrum II re-check supported a rewrite of the shared section with severity 3; the Gasherbrum I re-check reworded the notes and proposed no severity (it remarks that 2 looks low). Severity is editorial in both.",
+    "max-only-timing: Base Camp to Camp 1 takes several hours and up to 7 h before acclimatisation; no lower figure is sourced, so hoursUp is null",
+    "c3-altitude: pages read give Camp 3 at 7,000 m (top of the rock spur) or 7,100 m (shoulder) and the couloir top at 7,050 m; 7,400-7,500 m was read only as an optional Camp 4 bivouac. The 7,200/7,500 m Camp 3 figures and the ~700 m couloir height were not found at source.",
     "c2-altitude: operators give 6,400-6,500 m; the Gasherbrum La reference point is about 6,600 m, about 1 h beyond the camp",
-    "elevation-variant: 8,080 m in most lists; one news source gives 8,068 m",
-    "base-camp-altitude: about 5,100 m, or 5,300 m per one source",
-    "gap: oxygen practice, summit-day duration and death statistics not found for Gasherbrum I",
-    "season-2026 [unverified, search extracts only]: no Gasherbrum I summits reported all season"
-  ]
+    "elevation-variant: 8,080 m on 8000ers.com, Wikipedia and most pages read; 8,068 m on Alan Arnette's 8000ers page, one ExplorersWeb report (2021) and one Wikipedia table; 8,086 m in the title of the 2012 AAJ winter-ascent article",
+    "base-camp-altitude: 5,000 m in both ExplorersWeb climber's guides (read at source); 5,100 m in one winter 2011 report, kept as the typical value on that single report; 5,300 m is an operator figure not found at source",
+    "gap: summit-day duration and current ascent and death totals were not found for Gasherbrum I (a proposed totals flag was rejected at re-check; see accident-pattern for the death list read)",
+    "season-2026 [read at source]: sources conflict. ExplorersWeb (3 Aug 2026) reports a five-person summit on 1 August 2026 and a possible earlier two-person no-oxygen ascent; Alan Arnette's season wrap-up (22 Aug 2026) says no one summited Gasherbrum I. The ExplorersWeb report names the summiters and is the stronger page.",
+    "couloir-angle-moved: the 50-55 degree figure was read at source only for the slopes above Camp 3 just below the summit ridge, not for the Japanese Couloir; no angle or vertical height for the couloir was found on any page read",
+    "fixed-rope-varies: depending on the year the route may be entirely fixed or have no ropes; in 2015 and 2023 there was no fixed rope above Camp 3, and in 2022 the couloir was reported as bare ice and windswept snow",
+    "accident-pattern: the Wikipedia list (34 deaths, 1977 to August 2013, causes mostly uncited) breaks down as disappeared 11, avalanche 10, fall 9, crevasse fall 1, rockfall 1, illness 2. Multi-death events: avalanches on 29 July 1987 (4) and 1 August 1998 (4); three missing in winter on 9 March 2012 on a south-side route; three missing on descent after summiting on 21-22 July 2013. No death after 2013 appears on the pages read.",
+    "glacier-timing: cross the Base Camp to Camp 2 glacier sections at night or early morning; late-day descents on weakened snow bridges have caused crevasse falls, and one summiter advises overnighting at Camp 2 on the way down to cross early",
+    "summit-coords-variant: the Wikipedia Gasherbrum table gives the same value as 8000ers.com; the Wikipedia Gasherbrum I infobox gives 35 43 28 N, 76 41 47 E, within one arc-second"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/gasherbrum-i.md",
+    "changesRecord": "research_notes/8000m peaks simulator research foundation/verified/remaining6-changes.json",
+    "stillUnverified": [
+      "Gasherbrum La altitude (stored flag: about 6,600 m): not on any page read; no Wikipedia article; operator pages unreachable",
+      "Japanese Couloir angle and vertical height (~700 m): not on any page read; the 50-55 degree figure was read only for the slopes above Camp 3",
+      "Camp 1 at 5,900-5,950 m, Camp 2 at 6,400 m, Base Camp at 5,300 m, Camp 3 at 7,200 or 7,500 m: operator/SummitPost figures on unreachable hosts (waypoint min values 5900 and 6400 and bc max 5300 left as stored, unverified)",
+      "C2 to C3 hoursUp 5-6 h (Seven Summit Treks page unreachable); C1 to C2 hours; lower bound for BC to C1; all hoursDown values",
+      "summitDay.hoursRoundTrip: only single data points read (10 h 15 min Camp 2 to summit without oxygen, 2023; '8h up' from an unstated camp, 2023)",
+      "summitDay.turnaround: no page read gives a turnaround time for Gasherbrum I",
+      "'usually before midnight' as a general summit-start rule (expedreview.com unreachable); three single-season reports support an evening or night start",
+      "Oxygen start point, flow rates, bottle counts and share of ascents with oxygen",
+      "Current totals of ascents and deaths: 8000ers.com statistics files not retrievable, Himalayan Database does not cover the Karakoram; only Jurgalski figures to March 2012 and a weakly cited 34-death count were read",
+      "Causes and locations of individual deaths: read only in the Wikipedia list; its cited sources and the AAJ accident reports are on unreachable hosts",
+      "Whether any death occurred on Gasherbrum I from 2014 to 2026: none appears on the pages read, which is not proof of none",
+      "The earlier 2026 no-oxygen two-person ascent: reported second-hand by ExplorersWeb; originating site not read",
+      "Lat/lon of Base Camp, Camp 1, Camp 2 and Camp 3: no page read gives coordinates; positionVerified stays false for them",
+      "Camp 1 'exposed to avalanche and rockfall' (Alpine Journal 1999): host unreachable",
+      "'Northwest Face' as the name of the face: not on a page read (ExplorersWeb: north side, Japanese Couloir, West Spur)",
+      "'route maintained jointly by the expeditions' and 'small icefall' wording: not found on any page read",
+      "AAJ articles: publications.americanalpineclub.org redirects to a host this session cannot reach, so no AAJ text was read"
+    ],
+    "notApplied": [
+      "flags[11] (totals and summit-day duration): rejected at re-check; \"8 h up from an unstated camp (2023)\" was not found on any page fetched. Not added, so no ascent or death total is stored for this route"
+    ]
+  }
 }

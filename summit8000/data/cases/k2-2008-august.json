@@ -15,49 +15,65 @@
       "id": "norit",
       "label": "Norit K2 expedition (Dutch-led international team)",
       "size": null,
-      "style": null
+      "style": null,
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "norwegian",
       "label": "Norwegian team",
       "size": null,
-      "style": null
+      "style": null,
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "serbian",
       "label": "Serbian team with a Pakistani high-altitude porter",
       "size": null,
-      "style": null
+      "style": null,
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "korean",
       "label": "South Korean expedition with Sherpa from Nepal (the page read also names a 'Korean B team')",
       "size": null,
-      "style": null
+      "style": null,
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "american",
       "label": "American team (the 'International K2 expedition' on one page read)",
       "size": 8,
-      "style": null
+      "style": null,
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "french",
       "label": "French team with Pakistani high-altitude porters",
       "size": null,
-      "style": null
+      "style": null,
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "spanish-solo",
       "label": "Solo Spanish climber",
       "size": 1,
-      "style": "solo; climbed to the summit from Camp III"
+      "style": "solo; climbed to the summit from Camp III",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "italian",
       "label": "Italian pair (one described as a semi-soloist)",
       "size": 2,
-      "style": null
+      "style": null,
+      "located": true,
+      "locatedNote": null
     }
   ],
   "timeline": [
@@ -75,8 +91,66 @@
       "place": {
         "waypointId": "c4",
         "altM": 7800,
-        "description": "Camp IV on the Shoulder; the source gives 7,800-7,900 m"
+        "description": "Camp IV on the Shoulder; the source gives 7,800-7,900 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'several groups' arrived at Camp IV and does not list them",
+          "basis": null
+        },
+        {
+          "teamId": "norwegian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'several groups' arrived at Camp IV and does not list them",
+          "basis": null
+        },
+        {
+          "teamId": "serbian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'several groups' arrived at Camp IV and does not list them",
+          "basis": null
+        },
+        {
+          "teamId": "korean",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'several groups' arrived at Camp IV and does not list them",
+          "basis": null
+        },
+        {
+          "teamId": "american",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'several groups' arrived at Camp IV and does not list them",
+          "basis": null
+        },
+        {
+          "teamId": "french",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'several groups' arrived at Camp IV and does not list them",
+          "basis": null
+        }
+      ],
       "kind": "movement",
       "event": "Several groups arrive at Camp IV to try for the summit as soon as the weather allows. The source does not list which groups; the six teams it names as cooperating on 1 August are shown here. The solo Spanish climber came up from Camp III during the night and is not included.",
       "sources": [
@@ -88,7 +162,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "the highest of them, Camp IV, at 7,800–7,900 m (25,600–25,900 ft) above sea level"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-07-31",
@@ -102,10 +178,68 @@
         "french"
       ],
       "place": {
-        "waypointId": "c4",
-        "altM": 7800,
-        "description": "Camp IV on the Shoulder; the source gives 7,800-7,900 m"
+        "waypointId": null,
+        "altM": null,
+        "description": "Not stated; the case file had placed this at Camp IV because the teams were there on 31 July",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account names this team as party to the agreement but gives no place or date for it",
+          "basis": null
+        },
+        {
+          "teamId": "norwegian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account names this team as party to the agreement but gives no place or date for it",
+          "basis": null
+        },
+        {
+          "teamId": "serbian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account names this team as party to the agreement but gives no place or date for it",
+          "basis": null
+        },
+        {
+          "teamId": "korean",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account names this team as party to the agreement but gives no place or date for it",
+          "basis": null
+        },
+        {
+          "teamId": "american",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account names this team as party to the agreement but gives no place or date for it",
+          "basis": null
+        },
+        {
+          "teamId": "french",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account names this team as party to the agreement but gives no place or date for it",
+          "basis": null
+        }
+      ],
       "kind": "decision",
       "event": "The American, French, Norwegian, Serbian, South Korean and Norit teams, with their Sherpa and Pakistani high-altitude porters, decide to work together on the 1 August ascent. The source does not date the agreement; it is placed here because the teams were at Camp IV on 31 July.",
       "sources": [
@@ -113,7 +247,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "decided to work together on the Friday 1 August ascent"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-07-31",
@@ -130,8 +266,75 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Above Camp IV; the source gives no place for the start of rope fixing"
+        "description": "Above Camp IV; the source gives no place for the start of rope fixing",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says the teams' high-altitude porters and Sherpa started fixing lines; it does not say from which teams or where",
+          "basis": null
+        },
+        {
+          "teamId": "norwegian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says the teams' high-altitude porters and Sherpa started fixing lines; it does not say from which teams or where",
+          "basis": null
+        },
+        {
+          "teamId": "serbian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says the teams' high-altitude porters and Sherpa started fixing lines; it does not say from which teams or where",
+          "basis": null
+        },
+        {
+          "teamId": "korean",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says the teams' high-altitude porters and Sherpa started fixing lines; it does not say from which teams or where",
+          "basis": null
+        },
+        {
+          "teamId": "american",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says the teams' high-altitude porters and Sherpa started fixing lines; it does not say from which teams or where",
+          "basis": null
+        },
+        {
+          "teamId": "french",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says the teams' high-altitude porters and Sherpa started fixing lines; it does not say from which teams or where",
+          "basis": null
+        },
+        {
+          "teamId": "spanish-solo",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Came up from Camp III during the night and did not stay at Camp IV; where he joined the rope fixers is not given",
+          "basis": null
+        }
+      ],
       "kind": "movement",
       "event": "Before midnight the teams' high-altitude porters and Sherpa start preparing fixed lines; the source does not say from which teams they came. The solo Spanish climber, who had climbed from Camp III during the night, joins them and continues his summit push rather than stopping at Camp IV.",
       "sources": [
@@ -147,7 +350,9 @@
           "url": "https://en.wikipedia.org/?curid=45323183",
           "quote": "he chose to make the ascent alone while the others were still discussing their problem with fixed ropes"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -163,8 +368,66 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Above Camp IV; the source gives no place or time"
+        "description": "Above Camp IV; the source gives no place or time",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account does not say which team the porter worked for or where he turned back",
+          "basis": null
+        },
+        {
+          "teamId": "norwegian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account does not say which team the porter worked for or where he turned back",
+          "basis": null
+        },
+        {
+          "teamId": "serbian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account does not say which team the porter worked for or where he turned back",
+          "basis": null
+        },
+        {
+          "teamId": "korean",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account does not say which team the porter worked for or where he turned back",
+          "basis": null
+        },
+        {
+          "teamId": "american",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account does not say which team the porter worked for or where he turned back",
+          "basis": null
+        },
+        {
+          "teamId": "french",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account does not say which team the porter worked for or where he turned back",
+          "basis": null
+        }
+      ],
       "kind": "incident",
       "event": "During the night of 31 July to 1 August (the source gives no time, and places it between the start of rope fixing before midnight and the 3 a.m. start) the most experienced high-altitude porter, the only person in the combined teams who had summited K2 before and the unofficial leader of the rope-fixing group, goes back down with symptoms of altitude sickness. The source reports confusion afterwards and that ropes may have been left behind or placed too low. It does not say which team he worked for.",
       "sources": [
@@ -176,7 +439,11 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "Some confusion followed and ropes may have been left behind or placed too far down the slope from the Bottleneck."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "Not a dispute about time or place: the pages differ on why the ropes were short and misplaced (confusion after the lead porter went down ill, or lines not set as agreed and one team bringing half its rope)."
     },
     {
       "time": "2008-08-01T03:00",
@@ -192,8 +459,66 @@
       "place": {
         "waypointId": "c4",
         "altM": 7800,
-        "description": "Camp IV on the Shoulder; the source gives 7,800-7,900 m"
+        "description": "Camp IV on the Shoulder; the source gives 7,800-7,900 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbing groups started upward at 3 a.m.' and does not list them",
+          "basis": null
+        },
+        {
+          "teamId": "norwegian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbing groups started upward at 3 a.m.' and does not list them",
+          "basis": null
+        },
+        {
+          "teamId": "serbian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbing groups started upward at 3 a.m.' and does not list them",
+          "basis": null
+        },
+        {
+          "teamId": "korean",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbing groups started upward at 3 a.m.' and does not list them",
+          "basis": null
+        },
+        {
+          "teamId": "american",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbing groups started upward at 3 a.m.' and does not list them",
+          "basis": null
+        },
+        {
+          "teamId": "french",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbing groups started upward at 3 a.m.' and does not list them",
+          "basis": null
+        }
+      ],
       "kind": "movement",
       "event": "The climbing groups start up from Camp IV. They find fixed lines placed directly above Camp IV, where they were not needed, and no rope left for the traverse above the Bottleneck. The source does not give start times for the independent climbers (the Italian pair 'pushed for the summit in the morning').",
       "sources": [
@@ -201,7 +526,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "When the climbing groups started upward at 3 a.m., they found that the HAPs and Sherpas had started planting lines right above Camp IV, where they were not needed, up into the Bottleneck, and then had run out of rope for the traverse just above the Bottleneck."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -215,10 +542,85 @@
         "french"
       ],
       "place": {
-        "waypointId": "bottleneck",
-        "altM": 8200,
-        "description": "The Bottleneck couloir"
+        "waypointId": null,
+        "altM": null,
+        "description": "From the lower portion of the route to the section above the Bottleneck; the source gives no single place",
+        "certainty": "span",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "The lower portion of the route, from which rope was taken",
+            "basis": "take the rope from the lower portion of the route"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "The section above the Bottleneck (the traverse), where the rope was then fixed",
+            "basis": "use it to prepare the lines above the Bottleneck"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbers' moved the rope and does not say which teams or where each was",
+          "basis": null
+        },
+        {
+          "teamId": "norwegian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbers' moved the rope and does not say which teams or where each was",
+          "basis": null
+        },
+        {
+          "teamId": "serbian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbers' moved the rope and does not say which teams or where each was",
+          "basis": null
+        },
+        {
+          "teamId": "korean",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbers' moved the rope and does not say which teams or where each was",
+          "basis": null
+        },
+        {
+          "teamId": "american",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbers' moved the rope and does not say which teams or where each was",
+          "basis": null
+        },
+        {
+          "teamId": "french",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'the climbers' moved the rope and does not say which teams or where each was",
+          "basis": null
+        }
+      ],
       "kind": "decision",
       "event": "Climbers take rope from the lower part of the route and carry it up to fix the section above the Bottleneck, and the ascent continues behind schedule. The source gives no clock time for this.",
       "sources": [
@@ -226,7 +628,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "This forced the climbers to take the rope from the lower portion of the route and use it to prepare the lines above the Bottleneck, causing a dangerous unplanned delay in the climb schedule."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -237,8 +641,21 @@
       "place": {
         "waypointId": null,
         "altM": 8000,
-        "description": "Below the Bottleneck, at about 8,000 m according to one source"
+        "description": "Below the Bottleneck, at about 8,000 m according to one source",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "american",
+          "at": "entry-place",
+          "part": "two members",
+          "waypointId": null,
+          "altM": 8000,
+          "description": null,
+          "basis": "turned back at 8,000 m (26,000 ft) early in the morning of August 1"
+        }
+      ],
       "kind": "decision",
       "event": "Two members of the American team abort and return to Camp IV, concerned about summiting too late in the evening and about exposure to ice fall in the crowded Bottleneck. One source places this early in the morning at 8,000 m.",
       "sources": [
@@ -250,7 +667,9 @@
           "url": "https://en.wikipedia.org/?curid=19293116",
           "quote": "turned back at 8,000 m (26,000 ft) early in the morning of August 1 when they concluded that the conditions for safely reaching the summit were not satisfied"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -262,8 +681,30 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Between Camp IV and the Bottleneck; the source gives no place"
+        "description": "Between Camp IV and the Bottleneck; the source gives no place",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "american",
+          "at": "not-stated",
+          "part": "one member",
+          "waypointId": null,
+          "altM": null,
+          "description": "Where the third member turned back is not given",
+          "basis": null
+        },
+        {
+          "teamId": "norit",
+          "at": "not-stated",
+          "part": "one member",
+          "waypointId": null,
+          "altM": null,
+          "description": "Where this member turned back is not given",
+          "basis": null
+        }
+      ],
       "kind": "decision",
       "event": "A third member of the American team and a member of the Norit team continue for a few more hours and then abandon the ascent; the Norit member has frozen feet.",
       "sources": [
@@ -275,7 +716,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "who was also suffering frozen feet"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01T08:00",
@@ -287,8 +730,30 @@
       "place": {
         "waypointId": "bottleneck",
         "altM": 8200,
-        "description": "The Bottleneck couloir"
+        "description": "The Bottleneck couloir",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "serbian",
+          "at": "entry-place",
+          "part": "one member",
+          "waypointId": "bottleneck",
+          "altM": 8200,
+          "description": null,
+          "basis": "fell over 100 m (328 feet) down the Bottleneck"
+        },
+        {
+          "teamId": "norwegian",
+          "at": "entry-place",
+          "part": "one member",
+          "waypointId": "bottleneck",
+          "altM": 8200,
+          "description": null,
+          "basis": "She was still clipped to the rope and was knocked off her feet."
+        }
+      ],
       "kind": "incident",
       "event": "The source gives 8 a.m. as the time climbers were at last moving through the Bottleneck and describes the fall next, without a separate time. A member of the Serbian team unclips from the fixed rope to attend to his oxygen system and to pass a member of the Norwegian team, loses his balance, knocks her off her feet (she stays clipped in) and falls more than 100 m.",
       "sources": [
@@ -308,7 +773,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "fell over 100 m (328 feet) down the Bottleneck"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -320,8 +787,30 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Below the Bottleneck, where the fallen climber came to rest"
+        "description": "Below the Bottleneck, where the fallen climber came to rest",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "serbian",
+          "at": "entry-place",
+          "part": "two members and their high-altitude porter",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "had already arrived. They had found no pulse"
+        },
+        {
+          "teamId": "american",
+          "at": "entry-place",
+          "part": "one member",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "reached the body, Serbian climbers"
+        }
+      ],
       "kind": "rescue",
       "event": "Climbers at Camp IV believe the fallen climber is still moving and send a group up. Two Serbian team members and their high-altitude porter reach him first, find no pulse and pronounce him dead; a member of the American team joins them and they start lowering the body towards Camp IV.",
       "sources": [
@@ -337,7 +826,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "The Serbian climbers decided to lower the body down to Camp IV"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -350,8 +841,39 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Below the Bottleneck, during the lowering of the body"
+        "description": "Below the Bottleneck, during the lowering of the body",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "french",
+          "at": "entry-place",
+          "part": "one high-altitude porter",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "a HAP from the French team, who had fulfilled his assisting duties and had been allowed to head down"
+        },
+        {
+          "teamId": "serbian",
+          "at": "entry-place",
+          "part": "two members and their high-altitude porter",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "The Serbian climbers decided to lower the body down to Camp IV"
+        },
+        {
+          "teamId": "american",
+          "at": "entry-place",
+          "part": "one member",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "before all four climbers would be dragged down"
+        }
+      ],
       "kind": "incident",
       "event": "A high-altitude porter of the French team, released from his duties and on his way down, joins the lowering party. He loses his footing, lets go of the rope when urged to, does not arrest his slide and falls to his death. Several people later said he may have been suffering from altitude sickness.",
       "sources": [
@@ -367,7 +889,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "It is unclear why he did not try to stop his slide."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -380,8 +904,39 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Below the Bottleneck"
+        "description": "Below the Bottleneck",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "serbian",
+          "at": "entry-place",
+          "part": "two members and their high-altitude porter",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "and fastened him to the mountain, and started to descend"
+        },
+        {
+          "teamId": "american",
+          "at": "entry-place",
+          "part": "one member",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "then decided to descend without"
+        },
+        {
+          "teamId": "french",
+          "at": "not-stated",
+          "part": "one climber",
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says a delayed climber with this team 'also aborted at this point' and gives no place",
+          "basis": null
+        }
+      ],
       "kind": "decision",
       "event": "The Serbian team abandons its ascent, secures the body of its member to the mountain and descends. The American team member descends without the body, and a delayed climber with the French team also turns back.",
       "sources": [
@@ -397,7 +952,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "a climber with the French team who had been delayed, also aborted at this point"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01T15:00",
@@ -408,8 +965,21 @@
       "place": {
         "waypointId": "summit",
         "altM": 8611,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "spanish-solo",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "summit",
+          "altM": 8611,
+          "description": null,
+          "basis": "who had topped out first and alone at 3 p.m."
+        }
+      ],
       "kind": "outcome",
       "event": "The solo Spanish climber reaches the summit first and alone. He later descends through the Bottleneck without trouble, before the first serac fall.",
       "sources": [
@@ -421,7 +991,9 @@
           "url": "https://en.wikipedia.org/?curid=45323183",
           "quote": "He was the first climber to reach the summit that day."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01T17:00",
@@ -432,8 +1004,21 @@
       "place": {
         "waypointId": "summit",
         "altM": 8611,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norwegian",
+          "at": "entry-place",
+          "part": "two members",
+          "waypointId": "summit",
+          "altM": 8611,
+          "description": "A third member had stopped about 100 m below the summit to wait for them",
+          "basis": "who had both summited two hours after"
+        }
+      ],
       "kind": "outcome",
       "event": "Two members of the Norwegian team reach the summit. The source gives this as two hours after the first summit at 3 p.m.; 17:00 is derived from that. A third Norwegian member had stopped about 100 m below the summit to wait for them.",
       "sources": [
@@ -445,7 +1030,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "who had abandoned the ascent only 100 m (330 ft) below the summit"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01T20:00",
@@ -460,8 +1047,57 @@
       "place": {
         "waypointId": "summit",
         "altM": 8611,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "the Sherpa climbing member",
+          "waypointId": "summit",
+          "altM": 8611,
+          "description": "The research notes record that this member summited; the time is not given, and the account does not say which climbers summited at which time",
+          "basis": "the Norit Sherpa member summited"
+        },
+        {
+          "teamId": "korean",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The pages read do not say which members of this team summited or when",
+          "basis": null
+        },
+        {
+          "teamId": "american",
+          "at": "entry-place",
+          "part": "one Sherpa member",
+          "waypointId": "summit",
+          "altM": 8611,
+          "description": "The research notes record one summiter; the time is not given",
+          "basis": "The American-led International K2 expedition had eight members; one, a Sherpa, summited."
+        },
+        {
+          "teamId": "french",
+          "at": "entry-place",
+          "part": "one member and his own high-altitude porter",
+          "waypointId": "summit",
+          "altM": 8611,
+          "description": "The account has them returning from the summit in the later hours of 1 August; the summit time is not given",
+          "basis": "was last seen returning from the summit with"
+        },
+        {
+          "teamId": "italian",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The pages read do not say when, or which of, the pair summited",
+          "basis": null
+        }
+      ],
       "kind": "outcome",
       "event": "Most climbers reach the summit much later than planned, some as late as 8 p.m. The source counts 18 summiters in all and gives 3 to 5 p.m. as the typical summit time. It does not say which climbers or teams summited at which time; the teams shown are those with members above the Bottleneck that evening.",
       "sources": [
@@ -469,7 +1105,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "resulted in most climbers reaching the summit much later than planned, some as late as 8 p.m., well outside the typical time for summiting of 3 to 5 p.m. Altogether, 18 people summited."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01T20:30",
@@ -480,8 +1118,38 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Traverse beneath the serac, just above the Bottleneck; the source gives no altitude"
+        "description": "Traverse beneath the serac, just above the Bottleneck; the source gives no altitude",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "Near the end of the traverse leading to the Bottleneck (the narrative)",
+            "basis": "had almost navigated the traverse leading to the Bottleneck, when a serac broke off from above"
+          },
+          {
+            "role": null,
+            "waypointId": "bottleneck",
+            "altM": null,
+            "altRangeM": null,
+            "description": "'Bottleneck' (location of death in the account's fatality table for the climber killed by the first serac fall)",
+            "basis": "Bottleneck"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "norwegian",
+          "at": "entry-place",
+          "part": "members of the team, including the two summiters",
+          "waypointId": null,
+          "altM": null,
+          "description": "The third member was fatally injured by the falling ice; the fatality table gives his place of death as 'Bottleneck'",
+          "basis": "had almost navigated the traverse leading to the Bottleneck, when a serac broke off from above"
+        }
+      ],
       "kind": "incident",
       "event": "In darkness, as the Norwegian team is finishing the traverse towards the Bottleneck, a serac breaks off above. The ice cuts all the fixed lines and fatally injures one of the three Norwegian climbers. The source gives 8:30 for nightfall, not an exact time for the ice fall.",
       "sources": [
@@ -497,7 +1165,9 @@
           "url": "https://explorersweb.com/what-will-happen-on-k2-this-season/",
           "quote": "The subsequent avalanche cut the ropes and stranded several climbers on the upper sections as night fell."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -508,8 +1178,21 @@
       "place": {
         "waypointId": "c4",
         "altM": 7800,
-        "description": "Camp IV on the Shoulder; the source gives 7,800-7,900 m"
+        "description": "Camp IV on the Shoulder; the source gives 7,800-7,900 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norwegian",
+          "at": "entry-place",
+          "part": "the two surviving members",
+          "waypointId": "c4",
+          "altM": 7800,
+          "description": null,
+          "basis": "continued descending without the fixed lines, and managed to reach Camp IV during the night"
+        }
+      ],
       "kind": "movement",
       "event": "The two surviving Norwegian climbers continue down without fixed lines and reach Camp IV during the night.",
       "sources": [
@@ -517,7 +1200,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "continued descending without the fixed lines, and managed to reach Camp IV during the night"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -532,8 +1217,57 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Above the traverse, between the Bottleneck and the summit; the source gives no altitude"
+        "description": "Above the traverse, between the Bottleneck and the summit; the source gives no altitude",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "two members, including the expedition leader",
+          "waypointId": null,
+          "altM": null,
+          "description": "Other members of this team descended in the dark",
+          "basis": "bivouacked above the traverse, as they could not find the fixed ropes leading across the traverse"
+        },
+        {
+          "teamId": "korean",
+          "at": "entry-place",
+          "part": "the team's Sherpa and the remaining Korean climbers",
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says 'somewhere above the Bottleneck'; it does not say above the traverse",
+          "basis": "who had been stranded with the remaining climbers of the Korean expedition somewhere above the Bottleneck"
+        },
+        {
+          "teamId": "american",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account has one Sherpa member descending the Bottleneck at an unstated time; it does not place him among those waiting above it",
+          "basis": null
+        },
+        {
+          "teamId": "french",
+          "at": "entry-place",
+          "part": "one member",
+          "waypointId": null,
+          "altM": null,
+          "description": "The account has this member 'just above the Bottleneck' when a Norit member passed him in the dark; it does not say where he was when the lines were cut",
+          "basis": "had passed just above the Bottleneck in the dark"
+        },
+        {
+          "teamId": "italian",
+          "at": "entry-place",
+          "part": "one of the pair",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "bivouacked above the traverse, as they could not find the fixed ropes leading across the traverse"
+        }
+      ],
       "kind": "decision",
       "event": "Climbers still above the Bottleneck have no fixed lines, no spare rope and no fall protection. According to the Norit expedition leader, panic breaks out. Some start down in the dark; others decide to bivouac until morning.",
       "sources": [
@@ -549,7 +1283,9 @@
           "url": "https://explorersweb.com/sure-enough-crowds-of-rookies-on-k2/",
           "quote": "It left them with the choice of trying to descend without ropes in the dark, or waiting for help in the serac’s danger zone."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -560,8 +1296,21 @@
       "place": {
         "waypointId": "c4",
         "altM": 7800,
-        "description": "Camp IV on the Shoulder; the source gives 7,800-7,900 m"
+        "description": "Camp IV on the Shoulder; the source gives 7,800-7,900 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "the Sherpa climbing member",
+          "waypointId": "c4",
+          "altM": 7800,
+          "description": null,
+          "basis": "descended in the darkness without fixed ropes to reach Camp IV before midnight"
+        }
+      ],
       "kind": "movement",
       "event": "The Sherpa climbing member of the Norit team descends in the dark without fixed ropes and reaches Camp IV before midnight.",
       "sources": [
@@ -569,7 +1318,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "descended in the darkness without fixed ropes to reach Camp IV before midnight"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -580,8 +1331,21 @@
       "place": {
         "waypointId": "bottleneck",
         "altM": 8200,
-        "description": "The Bottleneck couloir"
+        "description": "The Bottleneck couloir",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "american",
+          "at": "entry-place",
+          "part": "one Sherpa member",
+          "waypointId": "bottleneck",
+          "altM": 8200,
+          "description": null,
+          "basis": "also descended the Bottleneck with"
+        }
+      ],
       "kind": "movement",
       "event": "A Sherpa climber descends the Bottleneck with a second Sherpa climber, who had been stranded without an ice axe, secured to his harness. The source gives no time. A second page read lists the first climber as a member of the American team's expedition and as its one summiter (matched by name across the two pages; names are not reproduced here). The pages read do not state the second climber's team.",
       "sources": [
@@ -593,7 +1357,9 @@
           "url": "https://en.wikipedia.org/?curid=19293116",
           "quote": "was the one who reached the summit"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -604,10 +1370,41 @@
         "korean"
       ],
       "place": {
-        "waypointId": "bottleneck",
+        "waypointId": null,
         "altM": null,
-        "description": "Seen from the bottom of the Bottleneck; the source's fatality table gives the place of death as 'Above the Bottleneck'"
+        "description": "Seen from the bottom of the Bottleneck; the source's fatality table gives the place of death as 'Above the Bottleneck'",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "french",
+          "at": "entry-place",
+          "part": "one member",
+          "waypointId": null,
+          "altM": null,
+          "description": "Above the Bottleneck (the fatality table's place of death for this member; the narrative says the climber who fell was 'probably' him, last passed just above the Bottleneck). The identification is not certain",
+          "basis": "had passed just above the Bottleneck in the dark"
+        },
+        {
+          "teamId": "norit",
+          "at": "elsewhere",
+          "part": "one member",
+          "waypointId": "bottleneck",
+          "altM": null,
+          "description": "Bottom of the Bottleneck, from where he saw the fall",
+          "basis": "reached the bottom of the Bottleneck, he witnessed a climber falling to his death"
+        },
+        {
+          "teamId": "korean",
+          "at": "not-stated",
+          "part": "the two Korean B team Sherpa",
+          "waypointId": null,
+          "altM": null,
+          "description": "The two Korean B team Sherpa also saw one or two objects fall; where they were at that moment is not given",
+          "basis": null
+        }
+      ],
       "kind": "incident",
       "event": "During the night a Norit team member reaching the bottom of the Bottleneck sees a climber fall to his death; the two Korean B team Sherpa also see one or two objects fall. The source says this was probably a member of the French team, who had run out of bottled oxygen hours earlier and whom the Norit member had passed just above the Bottleneck.",
       "sources": [
@@ -627,7 +1424,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "Fell in descent during the night"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-01",
@@ -639,8 +1438,30 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Above the traverse, between the Bottleneck and the summit; the source gives no altitude"
+        "description": "Above the traverse, between the Bottleneck and the summit; the source gives no altitude",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "two members, including the expedition leader",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "bivouacked above the traverse, as they could not find the fixed ropes leading across the traverse"
+        },
+        {
+          "teamId": "italian",
+          "at": "entry-place",
+          "part": "one of the pair",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "bivouacked above the traverse, as they could not find the fixed ropes leading across the traverse"
+        }
+      ],
       "kind": "decision",
       "event": "The Italian climber and two Norit members, including the expedition leader, bivouac above the traverse because they cannot find the fixed ropes across it. The Italian climber reports hearing screams and seeing a head torch disappear below after a roar from the serac field. Eight people are still above the Bottleneck.",
       "sources": [
@@ -652,7 +1473,11 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "he heard screams and saw a head torch disappear below him after a roaring sound came from the serac field. At that point, eight people were still above the Bottleneck."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "Not a dispute about time or place: the Italian climber says he and one Norit member decided to bivouac and the Norit leader joined later; the Norit leader says all three started down together and bivouacked together."
     },
     {
       "time": "2008-08-02T00:00",
@@ -663,8 +1488,21 @@
       "place": {
         "waypointId": "bottleneck",
         "altM": 8200,
-        "description": "The Bottleneck couloir"
+        "description": "The Bottleneck couloir",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "korean",
+          "at": "entry-place",
+          "part": "one expedition member and the two Korean B team Sherpa who guided her down",
+          "waypointId": "bottleneck",
+          "altM": 8200,
+          "description": "A second expedition member also got down the Bottleneck in the dark; the account says only 'somewhere in the Bottleneck'",
+          "basis": "stranded somewhere in the Bottleneck, unsure of which route she had to take"
+        }
+      ],
       "kind": "rescue",
       "event": "Two members of the South Korean expedition get down the Bottleneck in the dark. One of them, stranded and unsure of the route, is guided down by two Sherpa of the Korean B team, who had climbed up around midnight without food or oxygen.",
       "sources": [
@@ -676,7 +1514,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "stranded somewhere in the Bottleneck, unsure of which route she had to take. They guided her down safely."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-02",
@@ -687,8 +1527,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "The source says the effort 'started in the base camp'; the two Sherpa had been at the Bottleneck around midnight"
+        "description": "The source says the effort 'started in the base camp'; the two Sherpa had been at the Bottleneck around midnight",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "korean",
+          "at": "not-stated",
+          "part": "the two Korean B team Sherpa",
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says the rescue efforts 'started in the base camp' and that a group was sent upwards; it does not say where the two Korean B team Sherpa set out from. They had been in the Bottleneck around midnight",
+          "basis": null
+        }
+      ],
       "kind": "rescue",
       "event": "A group is sent up with ropes for those still stuck at the Bottleneck. It includes the two Korean B team Sherpa, who go to look for their relative, a Sherpa of the Korean team stranded with the remaining Korean climbers.",
       "sources": [
@@ -700,7 +1553,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "who had been stranded with the remaining climbers of the Korean expedition somewhere above the Bottleneck"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-02",
@@ -711,8 +1566,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Above the traverse, between the Bottleneck and the summit; the source gives no altitude"
+        "description": "Above the traverse, between the Bottleneck and the summit; the source gives no altitude",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "the expedition leader",
+          "waypointId": null,
+          "altM": null,
+          "description": "A second member of this team stayed at the bivouac with the Italian climber and did not follow at once",
+          "basis": "Early in the morning, above the traverse"
+        }
+      ],
       "kind": "decision",
       "event": "Early in the morning the Norit expedition leader gives up looking for the fixed ropes and descends alone; his sight is failing and he fears snow blindness. The other two at the bivouac do not follow at once.",
       "sources": [
@@ -720,7 +1588,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "gave up the search for the fixed ropes and descended alone. His vision was deteriorating and he feared he was going snow blind, requiring him to get off the mountain quickly."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-02",
@@ -732,8 +1602,30 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Somewhere above the Bottleneck; the source gives no exact place or altitude for the entangled climbers"
+        "description": "Somewhere above the Bottleneck; the source gives no exact place or altitude for the entangled climbers",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "the expedition leader",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "reached the remaining Korean climbers"
+        },
+        {
+          "teamId": "korean",
+          "at": "entry-place",
+          "part": "the remaining Korean climbers and the team's Sherpa",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "had clearly been hanging there throughout the night"
+        }
+      ],
       "kind": "incident",
       "event": "Descending, the Norit expedition leader reaches Korean climbers and their Sherpa tangled in ropes, where they have hung through the night, alive. He gives the Sherpa his spare gloves, cannot help further, by his own account is told a rescue is coming from Camp IV, and continues down.",
       "sources": [
@@ -749,7 +1641,11 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "informed him a rescue mission was under way from Camp IV"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "Not a dispute about time: the account leaves open how the climbers came to be entangled (a second serac fall, an avalanche or an ordinary fall) and reports differ on how many there were (two Korean members and a Sherpa, or three and a Sherpa). The place is given only as somewhere above the Bottleneck."
     },
     {
       "time": "2008-08-02",
@@ -762,8 +1658,39 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Somewhere above the Bottleneck; the source gives no exact place or altitude for the entangled climbers"
+        "description": "Somewhere above the Bottleneck; the source gives no exact place or altitude for the entangled climbers",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "italian",
+          "at": "entry-place",
+          "part": "one of the pair",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "reached the Korean group later in the morning and worked for several hours trying to free them"
+        },
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "the Irish member",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "reached the Korean group later in the morning and worked for several hours trying to free them"
+        },
+        {
+          "teamId": "korean",
+          "at": "entry-place",
+          "part": "the remaining Korean climbers and the team's Sherpa",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "reached the Korean group later in the morning and worked for several hours trying to free them"
+        }
+      ],
       "kind": "rescue",
       "event": "Later in the morning the Italian climber and the Irish member of the Norit team reach the entangled group and work for several hours to free them. What happened next is disputed (see disputed).",
       "sources": [
@@ -771,7 +1698,12 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "reached the Korean group later in the morning and worked for several hours trying to free them. It is unclear what happened next."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event",
+        "outcome"
+      ],
+      "disputeNote": "Not a dispute about time: what the Irish Norit member did next is disputed (climbed back up the mountain, by the Italian climber's account; climbed to the highest anchor to transfer the load, by the Norit leader's), and so is who freed the climbers."
     },
     {
       "time": "2008-08-02",
@@ -782,8 +1714,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Somewhere above the Bottleneck; the source gives no exact place or altitude for the entangled climbers"
+        "description": "Somewhere above the Bottleneck; the source gives no exact place or altitude for the entangled climbers",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "italian",
+          "at": "entry-place",
+          "part": "one of the pair",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "having spent at least three hours with the entangled men, was exhausted and chose to continue down"
+        }
+      ],
       "kind": "decision",
       "event": "After at least three hours with the entangled climbers the Italian climber, exhausted, continues down. He says he had reached the two Korean B team Sherpa by radio.",
       "sources": [
@@ -795,7 +1740,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "who were on their way up to rescue the men"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-02",
@@ -806,8 +1753,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Between the entangled climbers and the bottom of the Bottleneck; the source gives no place"
+        "description": "Between the entangled climbers and the bottom of the Bottleneck; the source gives no place",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "italian",
+          "at": "not-stated",
+          "part": "one of the pair",
+          "waypointId": null,
+          "altM": null,
+          "description": "By his own account the avalanche struck just feet away from him; where on the descent this was is not given",
+          "basis": null
+        }
+      ],
       "kind": "incident",
       "event": "The Italian climber states that some time after he left the entangled climbers an avalanche struck close to him, and that he saw the remains of one climber in the debris. Whose remains they were is disputed.",
       "sources": [
@@ -815,7 +1775,11 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "stated that some time after he left the three men, an avalanche struck just feet away from him. In the rubble of this avalanche, he spotted the remains of one climber."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "Not a dispute about time: whose remains the Italian climber saw in the debris is disputed (the Irish Norit member, by his conclusion; possibly the French climber's own high-altitude porter)."
     },
     {
       "time": "2008-08-02T12:00",
@@ -828,8 +1792,39 @@
       "place": {
         "waypointId": "bottleneck",
         "altM": null,
-        "description": "Bottom of the Bottleneck"
+        "description": "Bottom of the Bottleneck",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "korean",
+          "at": "entry-place",
+          "part": "the two Korean B team Sherpa",
+          "waypointId": "bottleneck",
+          "altM": null,
+          "description": null,
+          "basis": "had reached the bottom of the Bottleneck. There they found"
+        },
+        {
+          "teamId": "italian",
+          "at": "entry-place",
+          "part": "one of the pair",
+          "waypointId": "bottleneck",
+          "altM": null,
+          "description": null,
+          "basis": "crawling on his hands and knees"
+        },
+        {
+          "teamId": "norit",
+          "at": "not-stated",
+          "part": "two members",
+          "waypointId": null,
+          "altM": null,
+          "description": "Two members were radioed to come up for the Italian climber; where they were when called is not given",
+          "basis": null
+        }
+      ],
       "kind": "rescue",
       "event": "Just after noon the two Korean B team Sherpa reach the bottom of the Bottleneck and find the Italian climber crawling. They radio two Norit members to come up for him so that they can continue their search.",
       "sources": [
@@ -845,7 +1840,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "Just after noon"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-02",
@@ -856,8 +1853,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Just above the Bottleneck"
+        "description": "Just above the Bottleneck",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "korean",
+          "at": "entry-place",
+          "part": "one rescuing Korean B team Sherpa, the team's Sherpa and two expedition members",
+          "waypointId": null,
+          "altM": null,
+          "description": "The position is the first rescuing Sherpa's radio report of where he met the three; the second rescuing Sherpa is not placed there by the account",
+          "basis": "two members of the Korean expedition just above the Bottleneck"
+        }
+      ],
       "kind": "rescue",
       "event": "One of the two rescuing Sherpa radios that he has met the Korean team Sherpa and two Korean members just above the Bottleneck, and that a fourth climber descending behind them has been swept away by a serac fall.",
       "sources": [
@@ -869,7 +1879,11 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "had been swept away by a serac fall and was dead"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "Not a dispute about time or place: who the fourth climber swept away behind the group was is disputed (the suit description matched the Irish Norit member; alternatively the colour was misreported and it was the French climber's own high-altitude porter)."
     },
     {
       "time": "2008-08-02",
@@ -878,10 +1892,40 @@
         "korean"
       ],
       "place": {
-        "waypointId": "bottleneck",
-        "altM": 8200,
-        "description": "Top of the Bottleneck or just above it ('just above the Bottleneck', 'near the top of the Bottleneck')"
+        "waypointId": null,
+        "altM": null,
+        "description": "Top of the Bottleneck or just above it ('just above the Bottleneck', 'near the top of the Bottleneck')",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "Just above the Bottleneck, where the rescuer had radioed minutes earlier that he had met the group",
+            "basis": "two members of the Korean expedition just above the Bottleneck"
+          },
+          {
+            "role": null,
+            "waypointId": "bottleneck",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Near the top of the Bottleneck, descending (as seen by the second rescuer from the base of the Bottleneck)",
+            "basis": "strike the rescue party as they were descending near the top of the Bottleneck"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "korean",
+          "at": "entry-place",
+          "part": "one rescuing Korean B team Sherpa, the team's Sherpa and two expedition members",
+          "waypointId": null,
+          "altM": null,
+          "description": "The second rescuing Sherpa had not yet reached the top of the Bottleneck and survived",
+          "basis": "It swept away the four men."
+        }
+      ],
       "kind": "incident",
       "event": "Minutes after that radio call another avalanche or serac fall sweeps away the rescuing Sherpa, the Korean team Sherpa and the two Korean members. The second rescuing Sherpa, who had climbed more slowly, survives, as do the Norit Sherpa member and the Italian climber at the bottom of the Bottleneck.",
       "sources": [
@@ -901,7 +1945,11 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "strike the rescue party as they were descending near the top of the Bottleneck"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "outcome"
+      ],
+      "disputeNote": "Not a dispute about time: whether the Irish Norit member and the French climber's own high-altitude porter had died in the second or third serac fall or were still alive at this fourth one is disputed. The place is given two ways (just above the Bottleneck; near the top of the Bottleneck)."
     },
     {
       "time": "2008-08-02",
@@ -912,8 +1960,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "A line to the left of the Cesen route, bypassing Camp IV; the source gives no altitude"
+        "description": "A line to the left of the Cesen route, bypassing Camp IV; the source gives no altitude",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "the expedition leader",
+          "waypointId": null,
+          "altM": null,
+          "description": "Two other members of this team were elsewhere: they 'descended from Camp IV to Camp III' on hearing he was still on the mountain",
+          "basis": "He had climbed down a new route to the left of the Česen route, bypassing Camp IV."
+        }
+      ],
       "kind": "movement",
       "event": "The Norit expedition leader descends alone by a line left of the Cesen route, missing Camp IV, makes several satellite phone calls and spends a second night out. Two Norit members descend from Camp IV to Camp III on hearing he is still on the mountain.",
       "sources": [
@@ -929,7 +1990,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "He would spend a second bivouac out on the mountain, suffering third-degree frostbite to his feet."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-03",
@@ -940,8 +2003,30 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "On the Cesen route; the source gives no altitude"
+        "description": "On the Cesen route; the source gives no altitude",
+        "certainty": "span",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "Somewhere on the Cesen route; no camp or height is given",
+            "basis": "on the Česen route early in the morning of 3 August 2008"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "the expedition leader and two members",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "on the Česen route early in the morning of 3 August 2008"
+        }
+      ],
       "kind": "rescue",
       "event": "Early in the morning the two Norit members make contact with their expedition leader on the Cesen route.",
       "sources": [
@@ -949,7 +2034,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "on the Česen route early in the morning of 3 August 2008"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-03T22:00",
@@ -960,8 +2047,21 @@
       "place": {
         "waypointId": "bc",
         "altM": 5150,
-        "description": "Base camp; the source gives about 5,000 m"
+        "description": "Base camp; the source gives about 5,000 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "the expedition leader and two members",
+          "waypointId": "bc",
+          "altM": 5150,
+          "description": null,
+          "basis": "the three managed to get down to the base camp at 10:00 p.m."
+        }
+      ],
       "kind": "movement",
       "event": "The three Norit members reach base camp.",
       "sources": [
@@ -969,7 +2069,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "the three managed to get down to the base camp at 10:00 p.m."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2008-08-04",
@@ -980,8 +2082,21 @@
       "place": {
         "waypointId": "bc",
         "altM": 5150,
-        "description": "Base camp; the source gives about 5,000 m"
+        "description": "Base camp; the source gives about 5,000 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "norit",
+          "at": "entry-place",
+          "part": "two injured members",
+          "waypointId": "bc",
+          "altM": 5150,
+          "description": "The account says 'Dutch climbers' without naming their team; the case file attributes them to this team because the account describes its leader as Dutch",
+          "basis": "They evacuated the two injured and frostbitten Dutch climbers from the base camp"
+        }
+      ],
       "kind": "rescue",
       "event": "The Pakistani military begins a helicopter rescue operation with two helicopters and flies two injured, frostbitten Dutch climbers from base camp to Skardu. The source does not name their team in that sentence; it describes the Norit expedition leader as Dutch.",
       "sources": [
@@ -993,7 +2108,9 @@
           "url": "https://en.wikipedia.org/wiki/2008_K2_disaster",
           "quote": "from the base camp, located approximately 5,000 metres (16,400 ft) above sea level, to Skardu"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     }
   ],
   "decisionPoints": [

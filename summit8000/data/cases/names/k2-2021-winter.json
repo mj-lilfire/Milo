@@ -1,0 +1,1118 @@
+{
+  "caseId": "k2-2021-winter",
+  "people": [
+    {
+      "id": "p1",
+      "name": "Mingma Gyalje Sherpa",
+      "nameVariants": [
+        "Mingma Gyalje",
+        "Mingma G",
+        "Mingma Gyalgie Sherpa"
+      ],
+      "teamId": "nepali-a",
+      "roleLabel": "the leader of team A",
+      "sourceUrl": "https://explorersweb.com/mingma-g-answers-k2-summit-questions/",
+      "quote": "team leader Mingma Gyalje (aka Mingma G)"
+    },
+    {
+      "id": "p2",
+      "name": "Nirmal Purja",
+      "nameVariants": [
+        "Nims"
+      ],
+      "teamId": "nepali-b",
+      "roleLabel": "the leader of team B",
+      "sourceUrl": "https://explorersweb.com/k2-camp-4-reached-no-o2-climbers-in-c3-summit-push-tomorrow/",
+      "quote": "both members of Nirmal Purja’s group"
+    },
+    {
+      "id": "p3",
+      "name": "Chhang Dawa Sherpa",
+      "nameVariants": [
+        "Dawa Sherpa",
+        "Chhang Dawa"
+      ],
+      "teamId": "commercial",
+      "roleLabel": "the leader of the commercial team",
+      "sourceUrl": "https://explorersweb.com/k2-search-called-off/",
+      "quote": "Seven Summit Treks expedition leader Chhang Dawa Sherpa"
+    },
+    {
+      "id": "p4",
+      "name": "John Snorri",
+      "nameVariants": [
+        "John Snorri Sigurjónsson",
+        "Jon Snorri"
+      ],
+      "teamId": "team-d",
+      "roleLabel": "the leader of team D",
+      "sourceUrl": "https://explorersweb.com/mingma-g-answers-k2-summit-questions/",
+      "quote": "This year, John Snorri launched his own expedition and Tomaz Rotar joined the Seven Summit Treks group."
+    },
+    {
+      "id": "p5",
+      "name": "Muhammad Ali Sadpara",
+      "nameVariants": [
+        "Ali Sadpara"
+      ],
+      "teamId": "team-d",
+      "roleLabel": "the father (the older Pakistani member of team D)",
+      "sourceUrl": "https://explorersweb.com/breaking-news-on-k2-body-found-above-camp-4/",
+      "quote": "Muhammad Ali Sadpara also went missing on February 5. His son, Sajid Sadpara, is currently on the mountain"
+    },
+    {
+      "id": "p6",
+      "name": "Sajid Sadpara",
+      "nameVariants": [
+        "Sajid Ali Sadpara"
+      ],
+      "teamId": "team-d",
+      "roleLabel": "the son (the younger Pakistani member and survivor of team D)",
+      "sourceUrl": "https://explorersweb.com/breaking-sajid-speaks/",
+      "quote": "Sajid Sadpara summarized what happened the night his father Ali, along with John Snorri and JP Mohr, went missing."
+    },
+    {
+      "id": "p7",
+      "name": "Sergi Mingote",
+      "nameVariants": [],
+      "teamId": "no-o2",
+      "roleLabel": "the Spanish no-oxygen climber",
+      "sourceUrl": "https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/",
+      "quote": "one member of the group of no-oxygen climbers, Sergi Mingote of Spain"
+    },
+    {
+      "id": "p8",
+      "name": "Juan Pablo Mohr",
+      "nameVariants": [
+        "JP Mohr",
+        "Juan Mohr",
+        "Juan Pablo Mohr Prieto"
+      ],
+      "teamId": "no-o2",
+      "roleLabel": "the Chilean no-oxygen climber",
+      "sourceUrl": "https://explorersweb.com/k2-the-eyewitness-to-sergi-mingotes-fatal-fall-reveals-what-happened/",
+      "quote": "Chile’s Juan Pablo Mohr explains what he saw the day that Sergi Mingote fell to his death."
+    },
+    {
+      "id": "p9",
+      "name": "Tamara Lunger",
+      "nameVariants": [],
+      "teamId": "no-o2",
+      "roleLabel": "the Italian no-oxygen climber",
+      "sourceUrl": "https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/",
+      "quote": "Juan Pablo Mohr of Chile, and Tamara Lunger of Italy"
+    },
+    {
+      "id": "p10",
+      "name": "Atanas Skatov",
+      "nameVariants": [],
+      "teamId": "commercial",
+      "roleLabel": "the Bulgarian client",
+      "sourceUrl": "https://explorersweb.com/the-mess-on-k2-interview-with-antonios-sykaris/",
+      "quote": "the fatal fall of Bulgarian climber Atanas Skatov"
+    },
+    {
+      "id": "p11",
+      "name": "Tomaz Rotar",
+      "nameVariants": [],
+      "teamId": "commercial",
+      "roleLabel": "a Slovenian client of the commercial team",
+      "sourceUrl": "https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/",
+      "quote": "Tomaz Rotar of Slovenia told ExplorersWeb he saw no way to cross the crevasse after checking both directions."
+    },
+    {
+      "id": "p12",
+      "name": "Antonios Sykaris",
+      "nameVariants": [],
+      "teamId": "commercial",
+      "roleLabel": "a Greek client",
+      "sourceUrl": "https://explorersweb.com/the-mess-on-k2-interview-with-antonios-sykaris/",
+      "quote": "Antonios Sykaris describes 25 people in too few tents, a steep section without ropes, and the fatal fall of Bulgarian climber Atanas Skatov"
+    },
+    {
+      "id": "p13",
+      "name": "Colin O’Brady",
+      "nameVariants": [
+        "Colin O'Brady"
+      ],
+      "teamId": "commercial",
+      "roleLabel": "an American client",
+      "sourceUrl": "https://explorersweb.com/obrady-turns-back-on-k2/",
+      "quote": "American adventurer Colin O’Brady put in it a good effort but he has given up on winter K2."
+    },
+    {
+      "id": "p14",
+      "name": "Noel Hanna",
+      "nameVariants": [],
+      "teamId": "commercial",
+      "roleLabel": "a member of the commercial team who works as an Everest guide",
+      "sourceUrl": "https://explorersweb.com/noel-hanna-on-k2-camp-3-was-not-that-bad/",
+      "quote": "A guide on Everest (he has topped out nine times) and a summer K2 summiter, Noel Hanna"
+    },
+    {
+      "id": "p15",
+      "name": "Jon Kedrowski",
+      "nameVariants": [],
+      "teamId": "commercial",
+      "roleLabel": "an American member of the commercial team, writing afterwards",
+      "sourceUrl": "https://explorersweb.com/k2-an-earthquake-and-an-accusation/",
+      "quote": "Jon Kedrowski recounts yet a third version of Atanas Skatov’s tragic accident."
+    },
+    {
+      "id": "p16",
+      "name": "Temba Bhote",
+      "nameVariants": [
+        "Temba",
+        "Tempa"
+      ],
+      "teamId": "commercial",
+      "roleLabel": "one of two Sherpa of the commercial team sent to Advanced Base Camp; also the Sherpa with the Slovenian client above Camp 3",
+      "sourceUrl": "https://explorersweb.com/k2-helicopter-search-begins-sajid-sadpara-down-to-camp-1/",
+      "quote": "Chhang Dawa has sent Sherpas Temba Bhote and Phurbu Kusang to help"
+    },
+    {
+      "id": "p18",
+      "name": "Phurbu Kusang",
+      "nameVariants": [],
+      "teamId": "commercial",
+      "roleLabel": "one of two Sherpa of the commercial team sent to Advanced Base Camp",
+      "sourceUrl": "https://explorersweb.com/k2-helicopter-search-begins-sajid-sadpara-down-to-camp-1/",
+      "quote": "Chhang Dawa has sent Sherpas Temba Bhote and Phurbu Kusang to help"
+    },
+    {
+      "id": "p19",
+      "name": "Sona Sherpa",
+      "nameVariants": [],
+      "teamId": "commercial",
+      "roleLabel": "one Sherpa of the commercial team (member of the combined Nepali summit team)",
+      "sourceUrl": "https://explorersweb.com/k2-first-winter-summit/",
+      "quote": "and Sona Sherpa from Seven Summit Treks"
+    },
+    {
+      "id": "p20",
+      "name": "Gelje Sherpa",
+      "nameVariants": [
+        "Geljen Sherpa",
+        "Galje Sherpa"
+      ],
+      "teamId": "nepali-b",
+      "roleLabel": "a member of the summit team",
+      "sourceUrl": "https://explorersweb.com/k2-summiters-safe-in-camp-4/",
+      "quote": "Sona Sherpa (from SST) and Gelje Sherpa (from Nirmal Purja’s team) will continue through the night, all the way back to Base Camp"
+    },
+    {
+      "id": "p21",
+      "name": "Mingma David Sherpa",
+      "nameVariants": [
+        "Mingma Gyabu “David” Sherpa",
+        "Mingma David"
+      ],
+      "teamId": "nepali-b",
+      "roleLabel": "a team-mate (of the leader of team B)",
+      "sourceUrl": "https://explorersweb.com/k2-a-break-to-pack-to-mourn-to-decide/",
+      "quote": "Mingma Gyabu “David” Sherpa, Purja’s teammate"
+    },
+    {
+      "id": "p22",
+      "name": "Mingma Tenzi Sherpa",
+      "nameVariants": [
+        "Mingma Tenzing"
+      ],
+      "teamId": "nepali-b",
+      "roleLabel": "one of the three members of the Nepali group who reached Camp 4 on 15 January",
+      "sourceUrl": "https://explorersweb.com/k2-camp-4-reached-no-o2-climbers-in-c3-summit-push-tomorrow/",
+      "quote": "Mingma G, along with Mingma Tenzing and Mingma David, both members of Nirmal Purja’s group"
+    },
+    {
+      "id": "p23",
+      "name": "Dawa Tenjing Sherpa",
+      "nameVariants": [
+        "Dawa Tenjing",
+        "Dawa Tenzing",
+        "Dawa Tenzing Sherpa",
+        "Dawa Tensing",
+        "Dawa Tenjin Sherpa"
+      ],
+      "teamId": "nepali-a",
+      "roleLabel": "a teammate (of the leader of team A)",
+      "sourceUrl": "https://www.alanarnette.com/2021/01/20/winter-k2-update-exclusive-interview-with-mingma-g/",
+      "quote": "He tried call one of his teammate, Dawa Tenjing, on the radio but couldn’t get through so he continued."
+    },
+    {
+      "id": "p24",
+      "name": "Kilu Pemba Sherpa",
+      "nameVariants": [
+        "Kili Pemba Sherpa",
+        "Kilu Sherpa"
+      ],
+      "teamId": "nepali-a",
+      "roleLabel": "one of the ten Nepali climbers who reached the summit",
+      "sourceUrl": "https://explorersweb.com/k2-first-winter-summit/",
+      "quote": "The summit team that left Camps 3 and 4 included Mingma G, with Dawa Tenzing and Kilu Sherpa"
+    },
+    {
+      "id": "p25",
+      "name": "Dawa Temba Sherpa",
+      "nameVariants": [],
+      "teamId": "nepali-b",
+      "roleLabel": "one of the ten Nepali climbers who reached the summit",
+      "sourceUrl": "https://explorersweb.com/k2-first-winter-summit/",
+      "quote": "Nirmal Purja, with Mingma Gyabu “David” Sherpa, Dawa Temba Sherpa, Pemchhiri Sherpa, Gelje Sherpa and Mingma Tenzi Sherpa"
+    },
+    {
+      "id": "p26",
+      "name": "Pem Chhiri Sherpa",
+      "nameVariants": [
+        "Pemchhiri Sherpa",
+        "Pem Chiri Sherpa"
+      ],
+      "teamId": "nepali-b",
+      "roleLabel": "one of the ten Nepali climbers who reached the summit",
+      "sourceUrl": "https://explorersweb.com/k2-first-winter-summit/",
+      "quote": "Nirmal Purja, with Mingma Gyabu “David” Sherpa, Dawa Temba Sherpa, Pemchhiri Sherpa, Gelje Sherpa and Mingma Tenzi Sherpa"
+    },
+    {
+      "id": "p27",
+      "name": "Valentyn Sypavin",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "a guide (who found one of the bodies the following summer)",
+      "sourceUrl": "https://explorersweb.com/i-found-one-of-the-bodies-on-k2-an-exclusive-report/",
+      "quote": "Valentyn Sypavin at the site of his discovery of JP Mohr’s body."
+    },
+    {
+      "id": "p30",
+      "name": "Imtiaz",
+      "nameVariants": [
+        "Imitaz"
+      ],
+      "teamId": "search",
+      "roleLabel": "one of two volunteer Pakistani climbers",
+      "sourceUrl": "https://explorersweb.com/k2-search-called-off/",
+      "quote": "Imtiaz told Elia Saikaly. The two men, both experienced K2 climbers, had volunteered for the mission."
+    },
+    {
+      "id": "p31",
+      "name": "Akbar",
+      "nameVariants": [
+        "Akbar Sadpara"
+      ],
+      "teamId": "search",
+      "roleLabel": "one of two volunteer Pakistani climbers",
+      "sourceUrl": "https://explorersweb.com/k2-search-called-off/",
+      "quote": "Imtiaz and Akbar, the rescuers"
+    }
+  ],
+  "timelineRefs": [
+    {
+      "index": 0,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the two leaders"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the two leaders"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "links": [
+        {
+          "personId": "p19",
+          "phrase": "at least one Sherpa of the commercial team"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "Its youngest member"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "The Spanish and Chilean no-oxygen climbers"
+        },
+        {
+          "personId": "p8",
+          "phrase": "The Spanish and Chilean no-oxygen climbers"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "Three members of the Nepali group"
+        },
+        {
+          "personId": "p22",
+          "phrase": "Three members of the Nepali group"
+        },
+        {
+          "personId": "p21",
+          "phrase": "Three members of the Nepali group"
+        },
+        {
+          "personId": "p19",
+          "phrase": "A fourth climber"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the leader of team A"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The leader of team A"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "links": [
+        {
+          "personId": "p20",
+          "phrase": "A member"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "The Spanish no-oxygen climber"
+        },
+        {
+          "personId": "p8",
+          "phrase": "his partner"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "links": [
+        {
+          "personId": "p19",
+          "phrase": "Two of them"
+        },
+        {
+          "personId": "p20",
+          "phrase": "Two of them"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The leader of team B"
+        },
+        {
+          "personId": "p1",
+          "phrase": "The leader of team A"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "links": [
+        {
+          "personId": "p8",
+          "phrase": "The Chilean and Italian no-oxygen climbers"
+        },
+        {
+          "personId": "p9",
+          "phrase": "The Chilean and Italian no-oxygen climbers"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "The team leader"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "links": [
+        {
+          "personId": "p8",
+          "phrase": "The two no-oxygen climbers"
+        },
+        {
+          "personId": "p9",
+          "phrase": "The two no-oxygen climbers"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "links": [
+        {
+          "personId": "p8",
+          "phrase": "The Chilean no-oxygen climber"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "The leader of team D"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "links": [
+        {
+          "personId": "p13",
+          "phrase": "an American client"
+        },
+        {
+          "personId": "p14",
+          "phrase": "a member of the commercial team who works as an Everest guide"
+        },
+        {
+          "personId": "p9",
+          "phrase": "the Italian no-oxygen climber"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "The leader of team D"
+        },
+        {
+          "personId": "p6",
+          "phrase": "The younger Pakistani member"
+        },
+        {
+          "personId": "p5",
+          "phrase": "his father"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "a Slovenian client of the commercial team"
+        },
+        {
+          "personId": "p16",
+          "phrase": "the Sherpa with him"
+        },
+        {
+          "personId": "p4",
+          "phrase": "the leader of team D"
+        },
+        {
+          "personId": "p8",
+          "phrase": "the Chilean no-oxygen climber"
+        },
+        {
+          "personId": "p6",
+          "phrase": "the son"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "team D leader"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "its leader"
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "the son"
+        },
+        {
+          "personId": "p5",
+          "phrase": "his father"
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "links": [
+        {
+          "personId": "p10",
+          "phrase": "the Bulgarian client"
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "the descending son"
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "The son"
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "team D leader"
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "The son"
+        }
+      ]
+    },
+    {
+      "index": 43,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "the son"
+        },
+        {
+          "personId": "p16",
+          "phrase": "two Sherpa of the commercial team"
+        },
+        {
+          "personId": "p18",
+          "phrase": "two Sherpa of the commercial team"
+        },
+        {
+          "personId": "p30",
+          "phrase": "Two volunteer Pakistani climbers"
+        },
+        {
+          "personId": "p31",
+          "phrase": "Two volunteer Pakistani climbers"
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "links": [
+        {
+          "personId": "p30",
+          "phrase": "The two volunteer climbers"
+        },
+        {
+          "personId": "p31",
+          "phrase": "The two volunteer climbers"
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "a guide"
+        }
+      ]
+    }
+  ],
+  "otherRefs": [
+    {
+      "section": "summary",
+      "index": null,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "a Spanish climber"
+        },
+        {
+          "personId": "p10",
+          "phrase": "a Bulgarian climber"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "a leader"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The leader of team A"
+        },
+        {
+          "personId": "p6",
+          "phrase": "its youngest member"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "The two no-oxygen climbers at the lower Camp 3"
+        },
+        {
+          "personId": "p8",
+          "phrase": "The two no-oxygen climbers at the lower Camp 3"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the leader of team A"
+        },
+        {
+          "personId": "p23",
+          "phrase": "a teammate"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p14",
+          "phrase": "A member of the team who works as an Everest guide"
+        },
+        {
+          "personId": "p8",
+          "phrase": "the two no-oxygen climbers"
+        },
+        {
+          "personId": "p9",
+          "phrase": "the two no-oxygen climbers"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "a client"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 8,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "a descending climber"
+        },
+        {
+          "personId": "p4",
+          "phrase": "the leader of team D"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 9,
+      "links": [
+        {
+          "personId": "p5",
+          "phrase": "the father"
+        },
+        {
+          "personId": "p6",
+          "phrase": "his son"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 10,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "the survivor at Camp 3"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "Leader of team A"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "Leader of team B"
+        },
+        {
+          "personId": "p21",
+          "phrase": "a team-mate"
+        },
+        {
+          "personId": "p1",
+          "phrase": "Leader of team A"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "A client of the commercial team"
+        },
+        {
+          "personId": "p4",
+          "phrase": "the leader of team D"
+        },
+        {
+          "personId": "p1",
+          "phrase": "Leader of team A"
+        },
+        {
+          "personId": "p6",
+          "phrase": "Survivor of team D"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p8",
+          "phrase": "the partner who was ahead of him"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p19",
+          "phrase": "the two summiters who descended ahead of the others"
+        },
+        {
+          "personId": "p20",
+          "phrase": "the two summiters who descended ahead of the others"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "A Greek client"
+        },
+        {
+          "personId": "p14",
+          "phrase": "Another member of the same team, an Everest guide"
+        },
+        {
+          "personId": "p11",
+          "phrase": "A Slovenian client"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "the leader"
+        },
+        {
+          "personId": "p14",
+          "phrase": "A team member who arrived at 17:00 to 17:30"
+        },
+        {
+          "personId": "p5",
+          "phrase": "the older Pakistani member"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 7,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "the leader"
+        },
+        {
+          "personId": "p5",
+          "phrase": "the father"
+        },
+        {
+          "personId": "p6",
+          "phrase": "Survivor"
+        },
+        {
+          "personId": "p8",
+          "phrase": "The Chilean climber"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 8,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "A Slovenian client"
+        },
+        {
+          "personId": "p6",
+          "phrase": "Survivor of team D"
+        },
+        {
+          "personId": "p1",
+          "phrase": "Leader of team A"
+        },
+        {
+          "personId": "p27",
+          "phrase": "A guide the following summer"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 9,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "the survivor"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 10,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "Leader of the commercial team"
+        },
+        {
+          "personId": "p12",
+          "phrase": "A Greek client who was descending with him"
+        },
+        {
+          "personId": "p15",
+          "phrase": "An American member of the commercial team"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 11,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "Leader of team A"
+        },
+        {
+          "personId": "p6",
+          "phrase": "The survivor"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 12,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "The survivor"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p14",
+          "phrase": "a member of the commercial team who works as an Everest guide"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 11,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "the survivor"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 13,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "The survivor"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the leader of team A"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 14,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "the guide who found one of the bodies"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 15,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "a witness"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "leader of team B"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The leader of team B"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p20",
+          "phrase": "A member of the summit team"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 8,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "A client of the commercial team"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 9,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "A client of the commercial team"
+        }
+      ]
+    }
+  ]
+}

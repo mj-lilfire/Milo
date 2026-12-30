@@ -1,0 +1,809 @@
+{
+  "caseId": "everest-1978-no-oxygen",
+  "people": [
+    {
+      "id": "p1",
+      "name": "Wolfgang Nairz",
+      "nameVariants": [
+        "W. Nairz",
+        "W Nairz"
+      ],
+      "teamId": "austrian-expedition",
+      "roleLabel": "the expedition leader",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
+      "quote": "Leadership { Wolfgang Nairz }"
+    },
+    {
+      "id": "p2",
+      "name": "Reinhold Messner",
+      "nameVariants": [
+        "R. Messner"
+      ],
+      "teamId": "no-oxygen-pair",
+      "roleLabel": "one of the two members of the expedition attempting the summit without supplemental oxygen (the no-oxygen pair)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
+      "quote": "Reinhold Messner and Peter Habeler reached Camp 4 (South Col, 7986m) today without oxygen and are trying to get to the summit tomorrow"
+    },
+    {
+      "id": "p3",
+      "name": "Peter Habeler",
+      "nameVariants": [
+        "P. Habeler"
+      ],
+      "teamId": "no-oxygen-pair",
+      "roleLabel": "one of the two members of the expedition attempting the summit without supplemental oxygen (the no-oxygen pair)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
+      "quote": "Reinhold Messner and Peter Habeler reached Camp 4 (South Col, 7986m) today without oxygen and are trying to get to the summit tomorrow"
+    },
+    {
+      "id": "p4",
+      "name": "Ang Phu Sherpa",
+      "nameVariants": [
+        "Ang Phu"
+      ],
+      "teamId": "first-summit-team",
+      "roleLabel": "the sirdar",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197815",
+      "quote": "Ang Phu Sherpa EVER-781-02 Everest(8849m)"
+    },
+    {
+      "id": "p5",
+      "name": "Horst Bergmann",
+      "nameVariants": [],
+      "teamId": "first-summit-team",
+      "roleLabel": "one of the two members in the first summit team (with the expedition leader and the sirdar)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197802",
+      "quote": "Horst Bergmann EVER-781-02 Everest(8849m)"
+    },
+    {
+      "id": "p6",
+      "name": "Hans Robert Schauer",
+      "nameVariants": [],
+      "teamId": "first-summit-team",
+      "roleLabel": "one of the two members in the first summit team (with the expedition leader and the sirdar)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197813",
+      "quote": "Hans Robert Schauer EVER-781-02 Everest(8849m)"
+    },
+    {
+      "id": "p7",
+      "name": "Eric Jones",
+      "nameVariants": [],
+      "teamId": "cameraman",
+      "roleLabel": "British cameraman of the expedition film crew who accompanied the pair to the South Col",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197806",
+      "quote": "Eric Jones EVER-781-02 Everest(8849m)"
+    },
+    {
+      "id": "p8",
+      "name": "Dawa Nuru Sherpa",
+      "nameVariants": [],
+      "teamId": "expedition-sherpas",
+      "roleLabel": "A Sherpa of the expedition who died in the Khumbu Icefall on 18 April",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197816",
+      "quote": "Dawa Nuru Sherpa EVER-781-02 Everest(8849m)"
+    },
+    {
+      "id": "p9",
+      "name": "Oswald Oelz",
+      "nameVariants": [
+        "Dr. Oswald Oelz",
+        "Dr. Oelz"
+      ],
+      "teamId": "later-oxygen-teams",
+      "roleLabel": "an expedition doctor; one of the two further members who reached the summit on 11 May",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
+      "quote": "Dr. Oswald Oelz, one of the expedition's doctors believes Messner can succeed."
+    },
+    {
+      "id": "p10",
+      "name": "Reinhard Karl",
+      "nameVariants": [
+        "R. Karl"
+      ],
+      "teamId": "later-oxygen-teams",
+      "roleLabel": "one of the two further members who reached the summit on 11 May",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197807",
+      "quote": "Reinhard Karl EVER-781-02 Everest(8849m)"
+    },
+    {
+      "id": "p11",
+      "name": "Franz Oppurg",
+      "nameVariants": [
+        "F. Oppurg"
+      ],
+      "teamId": "later-oxygen-teams",
+      "roleLabel": "the one further member who reached the summit on 14 May",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197812",
+      "quote": "Franz Oppurg EVER-781-02 Everest(8849m)"
+    },
+    {
+      "id": "p12",
+      "name": "Raimund Margreiter",
+      "nameVariants": [
+        "Raimund (Manni) Margreiter",
+        "Dr Margreiter"
+      ],
+      "teamId": "later-oxygen-teams",
+      "roleLabel": "member of the next oxygen group that went up to Camp 3 on 4 May",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
+      "quote": "The next group, Dr Margreiter, H. Schell and H. Hagner went up to C3 on May 4"
+    },
+    {
+      "id": "p13",
+      "name": "Hanns Schell",
+      "nameVariants": [
+        "H. Schell"
+      ],
+      "teamId": "later-oxygen-teams",
+      "roleLabel": "member of the next oxygen group that went up to Camp 3 on 4 May",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
+      "quote": "The next group, Dr Margreiter, H. Schell and H. Hagner went up to C3 on May 4"
+    },
+    {
+      "id": "p14",
+      "name": "Helmut Hagner",
+      "nameVariants": [
+        "Helmut (Helli) Hagner",
+        "H. Hagner"
+      ],
+      "teamId": "later-oxygen-teams",
+      "roleLabel": "member of the next oxygen group that went up to Camp 3 on 4 May",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
+      "quote": "The next group, Dr Margreiter, H. Schell and H. Hagner went up to C3 on May 4"
+    },
+    {
+      "id": "p15",
+      "name": "Josef Knoll",
+      "nameVariants": [
+        "Josef (Josl) Knoll",
+        "J. Knoll"
+      ],
+      "teamId": "later-oxygen-teams",
+      "roleLabel": "member of the following oxygen group that moved up to Camp 1 on 7 May",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197808",
+      "quote": "Josef (Josl) Knoll EVER-781-02 Everest(8849m)"
+    },
+    {
+      "id": "p16",
+      "name": "Ronald Faux",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "the correspondent whose dispatches of 28 April and 8 May are recorded in the Himalayan Database notes",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
+      "quote": "Everest BC May 8 from Ronald Faux"
+    },
+    {
+      "id": "p17",
+      "name": "Werner Kopacka",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "the journalist whose letter from Base Camp of 7 May is recorded in the Himalayan Database notes",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
+      "quote": "Letter from Werner Kopacka - May 7th, 1978"
+    }
+  ],
+  "timelineRefs": [
+    {
+      "index": 1,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The expedition leader"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "The two members planning the no-oxygen ascent"
+        },
+        {
+          "personId": "p3",
+          "phrase": "The two members planning the no-oxygen ascent"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The no-oxygen pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "The no-oxygen pair"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "links": [
+        {
+          "personId": "p8",
+          "phrase": "A Sherpa of the expedition"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "one of the pair"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "One of the pair"
+        },
+        {
+          "personId": "p16",
+          "phrase": "a correspondent"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the expedition leader"
+        },
+        {
+          "personId": "p4",
+          "phrase": "the sirdar"
+        },
+        {
+          "personId": "p5",
+          "phrase": "two members"
+        },
+        {
+          "personId": "p6",
+          "phrase": "two members"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The first summit team"
+        },
+        {
+          "personId": "p4",
+          "phrase": "The first summit team"
+        },
+        {
+          "personId": "p5",
+          "phrase": "The first summit team"
+        },
+        {
+          "personId": "p6",
+          "phrase": "The first summit team"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The first summit team"
+        },
+        {
+          "personId": "p4",
+          "phrase": "The first summit team"
+        },
+        {
+          "personId": "p5",
+          "phrase": "The first summit team"
+        },
+        {
+          "personId": "p6",
+          "phrase": "The first summit team"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The first summit team"
+        },
+        {
+          "personId": "p4",
+          "phrase": "The first summit team"
+        },
+        {
+          "personId": "p5",
+          "phrase": "The first summit team"
+        },
+        {
+          "personId": "p6",
+          "phrase": "The first summit team"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "The next oxygen group"
+        },
+        {
+          "personId": "p13",
+          "phrase": "The next oxygen group"
+        },
+        {
+          "personId": "p14",
+          "phrase": "The next oxygen group"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "his partner"
+        },
+        {
+          "personId": "p3",
+          "phrase": "One of the pair"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the pair"
+        },
+        {
+          "personId": "p7",
+          "phrase": "a British cameraman"
+        },
+        {
+          "personId": "p9",
+          "phrase": "the following oxygen group"
+        },
+        {
+          "personId": "p10",
+          "phrase": "the following oxygen group"
+        },
+        {
+          "personId": "p11",
+          "phrase": "the following oxygen group"
+        },
+        {
+          "personId": "p15",
+          "phrase": "the following oxygen group"
+        },
+        {
+          "personId": "p17",
+          "phrase": "A journalist"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "The sirdar"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "The pair"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "The pair"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "They"
+        },
+        {
+          "personId": "p3",
+          "phrase": "They"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "They"
+        },
+        {
+          "personId": "p3",
+          "phrase": "They"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "The pair"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "One of the pair"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The first of the pair"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The second of the pair"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "The pair"
+        },
+        {
+          "personId": "p7",
+          "phrase": "the cameraman"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "The pair"
+        },
+        {
+          "personId": "p7",
+          "phrase": "The cameraman"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "one of them an expedition doctor"
+        },
+        {
+          "personId": "p10",
+          "phrase": "Two further members"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "One further member"
+        }
+      ]
+    }
+  ],
+  "otherRefs": [
+    {
+      "section": "summary",
+      "index": null,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "two members of an Austrian expedition"
+        },
+        {
+          "personId": "p3",
+          "phrase": "two members of an Austrian expedition"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "Two members of the expedition attempting the summit without supplemental oxygen"
+        },
+        {
+          "personId": "p3",
+          "phrase": "Two members of the expedition attempting the summit without supplemental oxygen"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "expedition leader"
+        },
+        {
+          "personId": "p4",
+          "phrase": "the sirdar"
+        },
+        {
+          "personId": "p5",
+          "phrase": "two members"
+        },
+        {
+          "personId": "p6",
+          "phrase": "two members"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the pair"
+        },
+        {
+          "personId": "p7",
+          "phrase": "British cameraman of the expedition film crew"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "One of the pair"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the pair"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "his partner"
+        },
+        {
+          "personId": "p3",
+          "phrase": "The climber"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "one of them"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the pair"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the two climbers"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the two climbers"
+        },
+        {
+          "personId": "p4",
+          "phrase": "the expedition sirdar"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "an expedition doctor"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "one of the pair"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "both climbers"
+        },
+        {
+          "personId": "p3",
+          "phrase": "both climbers"
+        },
+        {
+          "personId": "p16",
+          "phrase": "Correspondent"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "the first climber"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the pair"
+        },
+        {
+          "personId": "p4",
+          "phrase": "Expedition sirdar"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "Expedition sirdar"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the pair"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the pair"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p8",
+          "phrase": "the Sherpa"
+        }
+      ]
+    }
+  ]
+}

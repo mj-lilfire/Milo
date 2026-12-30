@@ -13,8 +13,24 @@
 .rp__chips { display: flex; flex-wrap: wrap; gap: 6px 8px; }
 .rp .chip { height: auto; min-height: 24px; padding: 2px 8px; font-size: 11px; white-space: normal; }
 .rp__summary { font-size: 13px; line-height: 1.38; }
-.rp__standing { font-size: 12.5px; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--accent); align-self: start; }
+.rp__standing { font-size: 12.5px; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--accent); align-self: start; display: flex; flex-direction: column; gap: 6px; }
+.rp__standing p { margin: 0; }
 .rp__standing strong { color: var(--text); font-weight: 600; }
+.rp__standing .rp__note { font-size: 12.5px; }
+.rp-names-switch { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.rp-names-switch .rp__note { font-size: 12.5px; }
+/* The switch says its state in words; the box only repeats it. */
+.rp-switch { gap: 10px; padding: 0 12px; }
+.rp-switch__box { flex: none; width: 30px; height: 16px; border-radius: 8px; border: 1.5px solid var(--muted); position: relative; }
+.rp-switch__box::after { content: ""; position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.rp-switch[aria-checked="true"] { border-color: var(--accent); }
+.rp-switch[aria-checked="true"] .rp-switch__box { border-color: var(--accent); }
+.rp-switch[aria-checked="true"] .rp-switch__box::after { left: 16px; background: var(--accent); }
+.rp-switch__state { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.rp-switch[aria-checked="true"] .rp-switch__state { color: var(--accent); }
+/* A name beside the role wording it is linked to. */
+.rp-name { color: var(--weather); font-weight: 500; }
+.rp-beside { margin: 0; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
 
 .rp__body {
   flex: 1; min-height: 0; display: grid;
@@ -53,8 +69,17 @@
 /* The place of an entry: a square, so it is not taken for a team or a tracked member. */
 .rp-code--event { border-radius: 3px; background: var(--accent); }
 .rp-code--reading { background: none; color: var(--accent); border: 1.5px dashed var(--accent); }
-.rp .tv-mk--event .tv-mk__dot, .rp .tv-mk--event-reading .tv-mk__dot { border-radius: 4px; background: var(--accent); min-width: 24px; width: auto; padding: 0 4px; }
-.rp .tv-mk--event-reading .tv-mk__dot { background: var(--bg); color: var(--accent); border: 2px dashed var(--accent); }
+.rp-code--part { background: none; color: var(--weather); border: 1.5px dashed var(--weather); }
+/* On the map: the place of the event is a square (solid for one stated place, dashed for a part of a
+   span or one of several versions); a team is a circle (dashed when only part of the team is meant). */
+.rp .tv-mk--event .tv-mk__dot, .rp .tv-mk--event-option .tv-mk__dot, .rp .tv-mk--event-disputed .tv-mk__dot { border-radius: 4px; background: var(--accent); min-width: 24px; width: auto; padding: 0 4px; }
+/* Dashed: a part of a span, one of several ways the place is given, or one place the case marks as disputed. */
+.rp .tv-mk--event-option .tv-mk__dot, .rp .tv-mk--event-disputed .tv-mk__dot { background: var(--bg); color: var(--accent); border: 1.5px dashed var(--accent); padding: 0 2px; }
+.rp .tv-mk--team-part .tv-mk__dot { background: var(--bg); color: var(--weather); border: 2px dashed var(--weather); }
+.rp .tv-mk--team-part::after {
+  content: "part"; position: absolute; top: 33px; padding: 0 3px; font-family: var(--font-mono); font-size: 10px; line-height: 1.3;
+  color: #fff; background: var(--scrim-label); border-radius: 2px;
+}
 
 /* ----- timeline ----- */
 .rp-days, .rp-day__entries { list-style: none; margin: 0; padding: 0; }
@@ -78,11 +103,16 @@
 .rp-entry__event { font-size: 14px; overflow-wrap: anywhere; }
 .rp-entry__meta, .rp-entry__disp { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
 .rp-entry__meta [data-from-case] { color: var(--text); }
+.rp-entry__meta [data-from-case] .rp-name { color: var(--weather); }
+.rp-pc { color: var(--muted); }
+.rp-pc--span, .rp-pc--alternatives { border-bottom: 1px dashed var(--accent); }
 
 /* Certainty is written out; the border style only repeats it. */
 .rp-cert { display: inline-block; padding: 1px 6px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); white-space: nowrap; }
 .rp-cert--approximate { border-style: dashed; border-color: var(--muted); }
 .rp-cert--disputed { border-color: var(--alert); color: var(--alert); }
+/* A time that is reported or approximate in an entry where the case also marks a dispute about the time. */
+.rp-cert--part { border-style: dashed; border-color: var(--alert); }
 
 .rp-dp { margin: 2px 0; padding: 8px 10px; border: 1px solid var(--accent-line); border-radius: var(--radius); background: var(--bg); display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; overflow-wrap: anywhere; }
 .rp-dp .label { color: var(--accent); }
@@ -98,6 +128,8 @@
 .rp-src a { align-self: flex-start; display: inline-flex; align-items: center; min-height: var(--hit); min-width: var(--hit); overflow-wrap: anywhere; }
 .rp-src__url, .rp-src__note { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
 .rp-src__url { font-family: var(--font-mono); }
+/* A source shown by its site name with no link (names hidden). */
+.rp-src__site { align-self: flex-start; min-height: 24px; display: inline-flex; align-items: center; color: var(--text); }
 
 /* ----- stage ----- */
 .rp__stage { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
@@ -112,16 +144,31 @@
 .rp-now { flex: none; padding: 6px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
 .rp-now__when { font-family: var(--font-mono); font-size: 13px; }
 .rp-now__event { font-size: 14px; overflow-wrap: anywhere; }
-.rp__map { flex: 1 1 300px; min-height: 260px; position: relative; min-width: 0; }
+.rp__pin { flex: 1 1 300px; min-height: 260px; min-width: 0; display: flex; flex-direction: column; }
+.rp__map { flex: 1 1 auto; min-height: 0; position: relative; min-width: 0; }
 .rp__map .tv { position: absolute; inset: 0; min-height: 0; height: auto; }
+/* The bar under the map exists only where the map is pinned (narrow screens). */
+.rp-pin__bar { display: none; }
+/* Embedded page: the host draws the picture, and this line says what it does not show. */
+.rp-pin__host { flex: none; margin: 0; padding: 6px 16px; font-size: 12.5px; line-height: 1.35; color: var(--text); background: var(--panel-raised); border-top: 1px solid var(--line); }
+.rp__panels > .rp-back { margin: 2px 16px 0; }
 .rp__positions {
   flex: none; max-height: 27%; overflow: auto; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--panel);
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 20px; align-content: start;
 }
 .rp__poscol { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .rp__poscol--place, .rp__positions-note { grid-column: 1 / -1; }
-.rp-place { font-size: 13.5px; overflow-wrap: anywhere; }
+.rp-place { font-size: 13.5px; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 6px; }
+.rp-place p { margin: 0; }
 .rp-place strong { font-weight: 600; }
+.rp-opts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rp-opts li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: start; }
+.rp-opts .rp-basis, .rp-pos .rp-basis { grid-column: 2; }
+.rp-opts__text { color: var(--muted); }
+.rp-opts__text [data-from-case], .rp-opts__text strong { color: var(--text); }
+.rp-pos__part { color: var(--text); font-weight: 600; }
+.rp-pos__where [data-from-case] { color: var(--text); }
+.rp-inwords[hidden] { display: none; }
 .rp-wi__doubt { font-size: 13px; }
 .rp-notstated summary { cursor: pointer; min-height: var(--hit); display: flex; align-items: center; }
 .rp-notstated summary::-webkit-details-marker { display: none; }
@@ -156,6 +203,13 @@
 .rp-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; overflow-wrap: anywhere; }
 .rp-list.rp__small { font-size: 13px; }
 .rp-teams { list-style: none; padding-left: 0; }
+.rp-people { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.rp-people__team { margin: 0; font-family: var(--font-text); font-size: 13.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.rp-people__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rp-people__list li { display: flex; flex-direction: column; gap: 1px; padding-left: 10px; border-left: 2px solid var(--line); min-width: 0; }
+.rp-people__name { font-size: 14.5px; font-weight: 600; }
+.rp-people__var, .rp-people__role { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.rp-people__role [data-from-case] { color: var(--text); }
 
 /* ----- what if ----- */
 .rp-wi, .rp-wi__form, .rp-wi__out { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -208,23 +262,64 @@
   .rp { height: auto; }
   .rp__head { grid-template-columns: minmax(0, 1fr); }
   .rp__standing { align-self: auto; }
+  /* The view keeps a chosen entry in place itself (replay.js), so the browser's own anchoring is off here. */
+  .rp { --rp-pin: clamp(280px, 44vh, 350px); overflow-anchor: none; }
   .rp__body { display: flex; flex-direction: column; }
   .rp__timeline { border-right: 0; border-top: 1px solid var(--line); }
   .rp__panels { border-left: 0; border-top: 1px solid var(--line); }
-  .rp__map { flex: none; height: 380px; }
-  /* The page scrolls here, so the lists are shown whole instead of in a box of their own. */
+  /* The stage's parts become rows of the page, so the map can stay pinned while the lists, the
+     timeline and the panels scroll under it. Choosing an entry then never moves the page: the
+     entry stays where it was chosen and its place shows in the pinned map above it. */
+  .rp__stage { display: contents; }
+  .rp-ctl, .rp-now, .rp__positions { background: var(--bg); }
+  /* The map comes straight after the controls, whose height does not change, so it does not move
+     while stepping; the text of the entry, whose height does change, comes under the map. */
+  .rp-ctl { order: -3; }
+  .rp__pin {
+    order: -2; flex: none; position: sticky; top: 0; z-index: 4; height: var(--rp-pin); min-height: 0;
+    background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 6px 10px -6px #000;
+  }
+  .rp-now { order: -1; }
+  /* The bar pinned with the map: one line on the entry (never cut short), the two steps, and the
+     way to the three parts of the page, which are many screens apart here. */
+  .rp-pin__bar { display: flex; flex-direction: column; flex: none; background: var(--panel-raised); border-top: 1px solid var(--line); }
+  .rp-pin__cap { margin: 0; padding: 4px 12px 0; font-size: 12.5px; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+  .rp-pin__nav { display: flex; gap: 6px; padding: 4px 12px 6px; }
+  .rp-pin__btn { flex: 1 1 auto; min-width: var(--hit); min-height: var(--hit); padding: 0 6px; font-size: 13px; }
+  .rp-pin__btn:disabled { opacity: 0.45; cursor: default; }
+  .rp-pin__host { font-size: 12px; padding: 4px 12px; }
+  .rp-day__date { top: var(--rp-pin); }
+  /* The page scrolls here, so the lists and the timeline are shown whole instead of in boxes of their own. */
   .rp__positions { max-height: none; overflow: visible; }
-  .rp__timeline-scroll { flex: none; max-height: 70vh; }
+  .rp__timeline-scroll { flex: none; max-height: none; overflow: visible; }
   .rp__panel { flex: none; overflow: visible; }
+  /* Anything scrolled to, by a link or by keyboard focus, stops below the pinned map and the day heading. */
+  .rp-entry, .rp-disputed > li { scroll-margin-top: calc(var(--rp-pin) + 44px); }
+  .rp__panels { scroll-margin-top: var(--rp-pin); }
+  .rp__positions :is(a, button, summary, select, input, [tabindex]),
+  .rp__timeline :is(a, button, summary, select, input, [tabindex]),
+  .rp__panels :is(a, button, summary, select, input, textarea, [tabindex]) { scroll-margin-top: calc(var(--rp-pin) + 48px); scroll-margin-bottom: 12px; }
+  /* The map's own notes take one line each while closed, so they leave the map to the route. Opened, they are whole. */
+  .rp__pin .tv__caption:not([open]) { max-width: min(420px, calc(100% - 72px)); }
+  .rp__pin .tv__caption:not([open]) .tv__caption-text { min-width: 0; }
+  .rp__pin .tv__caption:not([open]) .tv__caption-text > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp__pin .tv__caption:not([open]) .tv__caption-ring { display: inline-block; margin-right: 8px; }
 }
 @media (max-width: 760px) {
   .rp__head { padding: 12px 16px; }
   .rp__positions { grid-template-columns: minmax(0, 1fr); }
-  .rp__map { height: 320px; }
+  /* The pinned map is small on a phone: its caption keeps every word but takes less of it. */
+  .rp__pin .tv__caption { left: 8px; bottom: 8px; max-width: calc(100% - 72px); font-size: 11.5px; line-height: 1.25; }
+  .rp__pin .tv__caption summary { padding: 4px 8px; gap: 6px; }
   .rp-ctl__speed { margin-left: 0; }
   .rp-ctl__pos { margin-left: 0; flex-basis: 100%; }
   .rp-wi__bulk { grid-template-columns: minmax(0, 1fr); }
 }
+/* Embedded overlay: the host's picture shows through the map area, so nothing opaque may lie over it. */
+html[data-embed="overlay"] .rp__pin { background: transparent; box-shadow: none; }
+html[data-embed="overlay"] .rp__map { background: transparent; }
+/* The line on what the host does not show shares the map's box there, so the box is a little taller. */
+html[data-embed="overlay"] .rp__pin { min-height: 310px; }
 @media (min-width: 1181px) and (max-height: 760px) {
   .rp__positions { max-height: 24%; }
 }

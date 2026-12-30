@@ -5,7 +5,7 @@
   "season": {
     "main": "summer",
     "summitWindow": "late July to mid August (Baltoro window); one 46-day programme places the summit window on trip days 30-35",
-    "notes": "Camp 4 is optional and used to shorten summit day."
+    "notes": "Camp 4 is optional and used to shorten summit day; in 2024 and 2026 teams pushed from a Camp 3 at 7,000-7,200 m. Teams often wait for the window at Camp 1, above the glacier, and climb one camp a day (summit on day 4 from base camp, two more days down)."
   },
   "utcOffsetMinutes": 300,
   "utcOffsetBasis": "Pakistan Standard Time (UTC+05:00), the civil time of Pakistan, from whose side this route is climbed.",
@@ -17,7 +17,7 @@
       "lat": 35.696,
       "lon": 76.648,
       "altM": {
-        "min": 5100,
+        "min": 5000,
         "max": 5300,
         "typical": 5100
       },
@@ -31,8 +31,8 @@
       "lon": 76.662,
       "altM": {
         "min": 5900,
-        "max": 5950,
-        "typical": 5900
+        "max": 6000,
+        "typical": 6000
       },
       "positionVerified": false
     },
@@ -57,7 +57,7 @@
       "lon": 76.656,
       "altM": {
         "min": 6900,
-        "max": 7100,
+        "max": 7200,
         "typical": 7000
       },
       "positionVerified": false
@@ -95,7 +95,7 @@
       "lat": 35.7583,
       "lon": 76.6533,
       "altM": {
-        "min": 8032,
+        "min": 8034,
         "max": 8035,
         "typical": 8035
       },
@@ -111,13 +111,18 @@
       "hazards": [
         {
           "type": "icefall",
-          "severity": 2,
-          "note": "Icefall outside base camp, route maintained jointly by the expeditions (described as a 'small icefall')"
+          "severity": 3,
+          "note": "Broken glacier outside base camp: an ever-changing labyrinth around ice blocks and crevasses, described first-hand as, depending on the season, as dangerous as the Khumbu Icefall"
         },
         {
           "type": "crevasse",
           "severity": 3,
-          "note": "Crevasses in the icefall and on the glacier above it; a roped crevasse fall just above the icefall was reported in winter 2020"
+          "note": "Crevasses in the icefall and on the South Gasherbrum Glacier above it, more numerous in recent years; heat turns the surface to slush over hard ice and snow bridges start melting by about 9 am, so parties leave base camp in the small hours and travel roped. On 20 January 2020 a roped climber fell 20 m into a 50 cm-wide crevasse just after leaving the icefall and was held"
+        },
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "Avalanches from neighbouring peaks, especially Gasherbrum I and Gasherbrum V, reach the glacier route; one buried the first winter ascent party on its descent in February 2011 (all survived)"
         }
       ],
       "hoursUp": null,
@@ -133,7 +138,7 @@
         {
           "type": "fall",
           "severity": 2,
-          "note": "Curved snow and ice ridge, fairly steep, with icy sections needing ice screws; the line changes yearly and is reported to have crumbled in recent years"
+          "note": "Curved snow and ice ridge, fairly steep, with icy sections needing ice screws and two axes; the line changes year by year. Without fixed ropes it is a serious ice climb that allows no mistakes. Near Camp 2 a small saddle beside a rock pinnacle is crossed, then about 30 m is downclimbed to the camp plateau"
         },
         {
           "type": "exposure",
@@ -141,7 +146,10 @@
           "note": "Exposed ridge"
         }
       ],
-      "hoursUp": null,
+      "hoursUp": {
+        "min": 4,
+        "max": 6
+      },
       "hoursDown": null,
       "fixedRope": null
     },
@@ -150,7 +158,23 @@
       "name": "Camp 2 to Camp 3",
       "from": "c2",
       "to": "c3",
-      "hazards": [],
+      "hazards": [
+        {
+          "type": "avalanche",
+          "severity": 2,
+          "note": "Avalanche-prone sections, steep at times, on the face between the ridge above Camp 2 and the spur at Camp 3"
+        },
+        {
+          "type": "crevasse",
+          "severity": 1,
+          "note": "Some crevasses along the route on the face"
+        },
+        {
+          "type": "wind",
+          "severity": 2,
+          "note": "Camp 3 is wind-exposed; one party was pinned there for five days and ran out of food and gas"
+        }
+      ],
       "hoursUp": null,
       "hoursDown": null,
       "fixedRope": null
@@ -165,6 +189,11 @@
           "type": "altitude",
           "severity": 2,
           "note": "Above 7,000 m"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Hard snow ramp above Camp 3, then a rocky spur toward Camp 4; a tired climber described not trusting himself to downclimb the rock on descent"
         }
       ],
       "hoursUp": null,
@@ -178,9 +207,14 @@
       "to": "east-ridge-junction",
       "hazards": [
         {
-          "type": "exposure",
-          "severity": 2,
-          "note": "Long diagonal snow traverse beneath the summit pyramid"
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Avalanche danger on the traverse under the summit pyramid; on 17-18 July 2026 all teams turned back at about 7,400-7,500 m in waist- to chest-deep unsettled snow"
+        },
+        {
+          "type": "fall",
+          "severity": 3,
+          "note": "Long horizontal traverse beneath the base of the summit pyramid, partly on steep terrain; a fall goes all the way down toward Camp 1. Fixed ropes are sometimes sparse and of uneven quality"
         },
         {
           "type": "altitude",
@@ -199,9 +233,14 @@
       "to": "summit",
       "hazards": [
         {
+          "type": "fall",
+          "severity": 3,
+          "note": "From a tiny saddle after the traverse the route turns sharply up exposed ice and frozen snow above the Chinese side, with soft snow over ice later in the day. On 22 July 2011 a climber slipped on ice minutes after summiting and fell 300 m to her death"
+        },
+        {
           "type": "exposure",
           "severity": 2,
-          "note": "Summit ridge"
+          "note": "False summits, then a final icy knife edge about 70 m long"
         },
         {
           "type": "altitude",
@@ -215,7 +254,7 @@
     }
   ],
   "summitDay": {
-    "typicalStart": null,
+    "typicalStart": "night departure from Camp 3 at about 7,000 m (2026 reports); no clock time sourced. Recorded summit arrivals: 10:34 am (21 July 2026), 11:30 am (1956 and winter 2011)",
     "hoursRoundTrip": {
       "min": 12,
       "max": 14
@@ -231,21 +270,59 @@
     "https://www.summitpost.org/gasherbrum-ii/153264",
     "https://adventureconsultants.com/files/Trip-Notes-Himalaya/Gasherbrum-2-Trip-Notes-2027.pdf",
     "https://gbtrekandtours.com/tours/gasherbrum-ii-expedition-2025-26-46-days/",
-    "https://en.wikipedia.org/wiki/Gasherbrum_II"
+    "https://en.wikipedia.org/wiki/Gasherbrum_II",
+    "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+    "https://explorersweb.com/gasherbrum-ii-summits-2/",
+    "https://explorersweb.com/two-french-ski-teams-summit-gasherbrum-ii-and-diran-peak/",
+    "https://explorersweb.com/gasherbrum-ii-summit-push-aborted/",
+    "https://explorersweb.com/summit-push-plans-on-gasherbrums-uncertainty-on-broad-peak/",
+    "https://explorersweb.com/surprise-summit-push-on-k2-broad-peak-and-the-gasherbrums/",
+    "https://en.wikipedia.org/wiki/Eight-thousander",
+    "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders"
   ],
   "flags": [
     "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
-    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
-    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-sourced-extract: summit lat/lon is from a search-result extract of a list page (routes_pakistan.md Q1), converted from degrees-minutes-seconds; not checked at source, so positionVerified and the peak's coordsVerified stay false",
+    "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
+    "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
+    "summit-coords-sourced-extract: the stored summit lat/lon (35 45 30 N, 76 39 12 E) was read on the Wikipedia infobox, which cites peaklist.org; the 8000ers.com table gives 35 45 27 N, 76 39 15 E, about 120 m away, and Wikipedia's list of highest mountains gives 35 45 28 N, 76 39 12 E. The sources disagree, so positionVerified and the peak's coordsVerified stay false until checked on the terrain model",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
-    "shared-nodes: Base Camp, the icefall and Camp 1 are shared between the Gasherbrum I and II routes (same waypoint ids and positions in both files)",
-    "max-only-timing: the first icefall crossing is about 7 h and faster once acclimatised; no lower figure is sourced, so hoursUp is null",
+    "shared-nodes: Base Camp, the icefall and Camp 1 are shared between the Gasherbrum I and II routes (same waypoint ids and positions in both files). The icefall hazard severity differs between the two files: 3 here and 2 in the Gasherbrum I file. This file's re-check supported a rewrite of the shared section with severity 3; the Gasherbrum I re-check reworded the notes and proposed no severity. Severity is editorial in both.",
+    "max-only-timing: base camp to Camp 1 takes several hours and up to seven before acclimatisation (read at source); no lower figure is sourced, so hoursUp is null",
     "optional-camp: Camp 4 is optional; teams without it go from Camp 3 to the East Ridge in one push",
-    "elevation-variant: about 8,035 m; other sources give 8,032 m and 8,034 m",
-    "summit-day: 10 h or more up from Camp 3 or Camp 4, about 12-14 h round trip; descent from the summit to Camp 2 or lower about 6-7 h (attribution approximate)",
-    "gap: oxygen practice, upper camp-to-camp times, fixed-rope extent and death statistics not found for Gasherbrum II",
-    "season-2026 [unverified, search extracts only]: Broad Peak and Gasherbrum II reportedly had only four successes combined; extracts disagree on whether that counts summits or expeditions",
-    "gap: no sourced hazard detail for section(s): c2-to-c3; an empty hazard list means not sourced, not hazard-free"
-  ]
+    "summit-day: read at source, the ascent alone averages about 12 h from Camp 3 and about 7 h from Camp 4 without oxygen (1,000 vertical metres from Camp 3). The stored 12-14 h round trip and the 6-7 h descent figure come from operator pages that could not be read; a 12-14 h round trip is only plausible from Camp 4",
+    "gap: oxygen practice, upper camp-to-camp times and fixed-rope extent were not found for Gasherbrum II (a proposed oxygen note was rejected at re-check); death figures are in the totals and accident-pattern flags",
+    "season-2026 [read at source]: a first summit push on 17-18 July was abandoned at about 7,400-7,500 m in chest-deep unsettled snow with rope running short; three teams (two Nepali-led commercial teams and a five-member Italian-Austrian party) summited on 21 July 2026, the only summit day found. All independent no-oxygen climbers abandoned. The 'four successes combined' figure was not found on any page read",
+    "totals: 930 ascents and 21 deaths from 1950 to March 2012 (Jurgalski figures via Wikipedia's eight-thousander table, deaths 2.3% of ascents); Wikipedia's list of deaths says 25 as of November 2025 but tabulates 24. No later ascent total found; the Himalayan Database does not cover Pakistan",
+    "accident-pattern: of 24 deaths tabulated on Wikipedia (1975-2022), 10 were falls, 4 avalanche (1982, two on 18 July 2007, one presumed on 25 July 2015), 4 illness or altitude illness, 3 cold or exhaustion, 2 disappearances and 1 a slip into a glacial stream near base camp (5 July 2022; ExplorersWeb reported that one as a crevasse fall). 17 of the 24 were in July. The table gives no location on the route",
+    "elevation-conflict: 8,035 m in the Wikipedia infobox and lists; 8,034 m in the 8000ers.com table, the ExplorersWeb guide and Wikipedia's own eight-thousander table. 8,032 m was not found on any page read",
+    "avalanche-history: the first-ascent party's Camp I was buried by an avalanche in 1956; in July 2026 Camp 1 tents were found half buried and 40 cm of fresh snow lay there. No page read places an avalanche accident between Camp 1 and Camp 2; sourced avalanche hazard is on the glacier approach, the face between Camp 2 and Camp 3, and the summit traverse"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/gasherbrum-ii.md",
+    "changesRecord": "research_notes/8000m peaks simulator research foundation/verified/remaining6-changes.json",
+    "stillUnverified": [
+      "Summit lat/lon: three published values within about 120 m (Wikipedia infobox 35°45'30\"N 76°39'12\"E; 8000ers.com 35°45'27\"N 76°39'15\"E; Wikipedia list 35°45'28\"N 76°39'12\"E); none resolves the terrain ambiguity, coordsVerified should stay false",
+      "All camp and feature lat/lon: no fetched page gives any",
+      "East Ridge junction altitude 7,750 m and the 'diagonal' description of the traverse: only in operator trip notes (host refused); ExplorersWeb describes a horizontal traverse ending at 'a tiny saddle' with no altitude",
+      "Base camp 5,100 m and 5,300 m; Camp 2 6,500-6,550 m; Camp 3 6,900 m; Camp 4 7,300 and 7,500 m; summit 8,032 m: operator and SummitPost pages not reachable",
+      "Icefall 'small icefall' wording, joint route maintenance, and Banana Ridge 'crumbled in recent years': operator page not reachable",
+      "summitDay.hoursRoundTrip 12-14 h and descent summit to Camp 2 or lower in 6-7 h: not on any fetched page; conflicts with about 12 h ascent from Camp 3",
+      "summitDay.turnaround: no fetched page states a turnaround time",
+      "Clock time of summit-day start; hoursUp for BC-C1 (only an upper figure of 7 h), C2-C3, C3-C4, traverse and summit ridge; all hoursDown",
+      "fixedRope for every section: pages show only that commercial Sherpa teams fix the route in normal seasons and that rope was sparse above Camp 3 in 2019 and ran short in 2026",
+      "Oxygen use by guided clients and share of ascents with oxygen",
+      "Avalanche history specifically between Camp 1 and Camp 2: nothing found; locations of the 1982, 2007 and 2015 avalanche deaths not found (AAJ reports unreachable)",
+      "Current total ascents: only 930 to March 2012 read; 8000ers.com statistics files not retrievable; Himalayan Database does not cover Pakistan",
+      "Outcome of the 27 July 2025 summit push",
+      "46-day programme and summit window on trip days 30-35: operator page not reachable",
+      "AAJ reports (publications.americanalpineclub.org redirects to a refused host), including the 1989 item on a French monoskier's 1,200 m fall",
+      "Hazard severity numbers remain editorial"
+    ],
+    "notApplied": [
+      "season.summitWindow: rejected at re-check; the dates read would support roughly mid to late July, not an early-August end, and two of the dates were not verified. Stored text unchanged (an operator figure not found at source)",
+      "oxygen.typicalUse: rejected at re-check; no page read gives a frequency, and one 2026 report calls no-oxygen climbs unusual. Stays null"
+    ]
+  }
 }

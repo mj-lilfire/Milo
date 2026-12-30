@@ -15,37 +15,49 @@
       "id": "adventure-consultants",
       "label": "Adventure Consultants (New Zealand-led commercial expedition)",
       "size": 16,
-      "style": "Commercial guided, supplementary oxygen, fixed ropes. Size is the summit-day party per the timeline: expedition leader, 2 guides, 8 clients, 5 climbing Sherpa."
+      "style": "Commercial guided, supplementary oxygen, fixed ropes. Size is the summit-day party per the timeline: expedition leader, 2 guides, 8 clients, 5 climbing Sherpa.",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "mountain-madness",
       "label": "Mountain Madness (US-led commercial expedition)",
       "size": 16,
-      "style": "Commercial guided, supplementary oxygen for clients; lead guide and sirdar climbed without. Size is the summit-day party per the timeline: expedition leader, 2 guides, 6 clients, 7 climbing Sherpa."
+      "style": "Commercial guided, supplementary oxygen for clients; lead guide and sirdar climbed without. Size is the summit-day party per the timeline: expedition leader, 2 guides, 6 clients, 7 climbing Sherpa.",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "taiwanese-expedition",
       "label": "Taiwanese national expedition",
       "size": 3,
-      "style": "National expedition with supplementary oxygen. Size is the summit-day party: expedition leader and 2 Sherpa."
+      "style": "National expedition with supplementary oxygen. Size is the summit-day party: expedition leader and 2 Sherpa.",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "imax-expedition",
       "label": "IMAX filming expedition",
       "size": null,
-      "style": "Film expedition; at Camp 2 on 10 May, took part in the rescue and found the Adventure Consultants leader's body on 23 May."
+      "style": "Film expedition; at Camp 2 on 10 May, took part in the rescue and found the Adventure Consultants leader's body on 23 May.",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "base-camp-coordination",
       "label": "Base camp staff and coordinators of several expeditions",
       "size": null,
-      "style": null
+      "style": null,
+      "located": false,
+      "locatedNote": "An aggregate of base camp staff and radio coordinators of several expeditions, not a party moving on the route. Where an account says a call was made from base camp, that entry's teamPlaces says so; otherwise no position is recorded."
     },
     {
       "id": "other-expeditions",
       "label": "Other expeditions on the south side (Yugoslav, South African and others)",
       "size": null,
-      "style": null
+      "style": null,
+      "located": false,
+      "locatedNote": "A label for several separate expeditions (Yugoslav, South African and others) that were in different places; it has no single location. Where an account places a named part of it, that entry's teamPlaces says so."
     }
   ],
   "timeline": [
@@ -58,8 +70,21 @@
       "place": {
         "waypointId": "bc",
         "altM": null,
-        "description": "Everest Base Camp (south)"
+        "description": "Everest Base Camp (south)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": null,
+          "basis": "clients and guides arrived on foot at the Everest base camp"
+        }
+      ],
       "kind": "movement",
       "event": "Clients and guides of the Mountain Madness team arrive on foot at base camp. The Himalayan Database record dates the team's base camp to 7 April.",
       "sources": [
@@ -72,7 +97,11 @@
           "quote": "BC(07/04,5400m)",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "Arrival date: 8 April in the Wikipedia timeline, 7 April in the Himalayan Database record."
     },
     {
       "time": "1996-04-09",
@@ -83,8 +112,21 @@
       "place": {
         "waypointId": "bc",
         "altM": null,
-        "description": "Everest Base Camp (south)"
+        "description": "Everest Base Camp (south)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": null,
+          "basis": "guides and clients arrived on foot at the Everest base camp"
+        }
+      ],
       "kind": "movement",
       "event": "Guides and clients of the Adventure Consultants team arrive on foot at base camp; eleven teams and more than 300 people are in residence.",
       "sources": [
@@ -97,7 +139,9 @@
           "quote": "BC(09/04,5350m)",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-06",
@@ -108,10 +152,66 @@
         "taiwanese-expedition"
       ],
       "place": {
-        "waypointId": "c1",
+        "waypointId": null,
         "altM": null,
-        "description": "Base camp to Camp 1 through the Khumbu Icefall"
+        "description": "Base camp to Camp 1 through the Khumbu Icefall",
+        "certainty": "span",
+        "options": [
+          {
+            "role": "from",
+            "waypointId": "bc",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Base camp, start of the day's climb",
+            "basis": "clients left base camp and hiked upward over the Khumbu Icefall to Camp I"
+          },
+          {
+            "role": "to",
+            "waypointId": "c1",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Camp 1, end of the day's climb by the timeline",
+            "basis": "clients left base camp and hiked upward over the Khumbu Icefall to Camp I"
+          },
+          {
+            "role": "alternative",
+            "waypointId": "c2",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Camp 2, where the main article has the Mountain Madness team stopping",
+            "basis": "bypassing Camp I (5,944 m or 19,501 ft) and stopping at Camp II (6,500 m or 21,300 ft) for two nights"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Climbing from base camp to Camp 1 during the day.",
+          "basis": "clients left base camp and hiked upward over the Khumbu Icefall to Camp I"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Base camp to Camp 1 by the timeline; the main article instead has this team bypassing Camp 1 and stopping at Camp 2.",
+          "basis": "clients left base camp and hiked upward over the Khumbu Icefall to Camp I"
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Climbing from base camp to Camp 1 with the two commercial teams.",
+          "basis": "Climbing along with them was a Taiwanese team"
+        }
+      ],
       "kind": "movement",
       "event": "After about six weeks of acclimatisation the two commercial teams and the Taiwanese expedition start the summit push, climbing from base camp through the Khumbu Icefall to Camp 1. The main Wikipedia article instead says the Mountain Madness team bypassed Camp 1 and stopped at Camp 2 for two nights (see disputed).",
       "sources": [
@@ -127,7 +227,11 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "bypassing Camp I (5,944 m or 19,501 ft) and stopping at Camp II (6,500 m or 21,300 ft) for two nights"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "place"
+      ],
+      "disputeNote": "Where the Mountain Madness team stopped on 6 May: Camp 1 (timeline) or Camp 2, bypassing Camp 1 (main article). The date is not in dispute."
     },
     {
       "time": "1996-05-06",
@@ -138,8 +242,46 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Between Camp 1 and base camp"
+        "description": "Between Camp 1 and base camp",
+        "certainty": "span",
+        "options": [
+          {
+            "role": "from",
+            "waypointId": "c1",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Camp 1, where the timeline has the leader returning after the escort",
+            "basis": "The descent to Base Camp and the climb back up to Camp I exhausted"
+          },
+          {
+            "role": "to",
+            "waypointId": "bc",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Base camp, where the client was taken",
+            "basis": "The descent to Base Camp and the climb back up to Camp I exhausted"
+          },
+          {
+            "role": "alternative",
+            "waypointId": "c2",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Camp 2, the starting point in the main article",
+            "basis": "descended from Camp II and escorted"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "expedition leader and one sick client",
+          "waypointId": null,
+          "altM": null,
+          "description": "Down to base camp and back up; the starting camp differs between the two accounts.",
+          "basis": "The descent to Base Camp and the climb back up to Camp I exhausted"
+        }
+      ],
       "kind": "decision",
       "event": "The Mountain Madness expedition leader personally escorts a client with high-altitude cerebral oedema down to base camp rather than delegating the task, then climbs back up to Camp 1; the timeline source says the round trip exhausted him. The main article has him descending from Camp 2, the client having stopped at Camp 1.",
       "sources": [
@@ -155,7 +297,11 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "descended from Camp II and escorted"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "place"
+      ],
+      "disputeNote": "Where the escort started: the timeline has the leader going down to base camp and back up to Camp 1; the main article has him descending from Camp 2, the client having stopped at Camp 1."
     },
     {
       "time": "1996-05-07",
@@ -166,10 +312,58 @@
         "taiwanese-expedition"
       ],
       "place": {
-        "waypointId": "c2",
+        "waypointId": null,
         "altM": null,
-        "description": "Camp 1 to Camp 2, Western Cwm"
+        "description": "Camp 1 to Camp 2, Western Cwm",
+        "certainty": "span",
+        "options": [
+          {
+            "role": "from",
+            "waypointId": "c1",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Camp 1, start of the day's move",
+            "basis": "their clients, and the Taiwanese team hiked from Camp I to Camp II"
+          },
+          {
+            "role": "to",
+            "waypointId": "c2",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Camp 2, end of the day's move",
+            "basis": "their clients, and the Taiwanese team hiked from Camp I to Camp II"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Moving from Camp 1 to Camp 2 during the day.",
+          "basis": "their clients, and the Taiwanese team hiked from Camp I to Camp II"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Moving from Camp 1 to Camp 2 during the day by the timeline; the main article has this team already at Camp 2.",
+          "basis": "their clients, and the Taiwanese team hiked from Camp I to Camp II"
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Moving from Camp 1 to Camp 2 during the day.",
+          "basis": "their clients, and the Taiwanese team hiked from Camp I to Camp II"
+        }
+      ],
       "kind": "movement",
       "event": "Both commercial teams and the Taiwanese team move from Camp 1 to Camp 2.",
       "sources": [
@@ -177,7 +371,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "their clients, and the Taiwanese team hiked from Camp I to Camp II"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-08",
@@ -189,8 +385,30 @@
       "place": {
         "waypointId": "c3",
         "altM": null,
-        "description": "Camp 3 on the Lhotse Face"
+        "description": "Camp 3 on the Lhotse Face",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c3",
+          "altM": null,
+          "description": null,
+          "basis": "their clients reached Camp III at an elevation of 7,315 m"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c3",
+          "altM": null,
+          "description": null,
+          "basis": "their clients reached Camp III at an elevation of 7,315 m"
+        }
+      ],
       "kind": "movement",
       "event": "Both commercial teams climb the Lhotse Face to Camp 3.",
       "sources": [
@@ -198,7 +416,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "their clients reached Camp III at an elevation of 7,315 m"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-08",
@@ -209,8 +429,21 @@
       "place": {
         "waypointId": "c3",
         "altM": null,
-        "description": "Camp 3, descending to Camp 2"
+        "description": "Camp 3, descending to Camp 2",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "imax-expedition",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c3",
+          "altM": null,
+          "description": "At Camp 3 when the decision was made; then moved down to Camp 2.",
+          "basis": "IMAX team at Camp III saw below them a line of 55 people ascending"
+        }
+      ],
       "kind": "decision",
       "event": "The IMAX filming expedition, already at Camp 3, sees a line of 55 people coming up from Camp 2 and descends to Camp 2 to wait for better weather.",
       "sources": [
@@ -222,7 +455,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "made the opposite decision to descend because of poor weather for filming"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-08",
@@ -233,8 +468,38 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Camp 3 to Camp 4 (South Col)"
+        "description": "Camp 3 to Camp 4 (South Col)",
+        "certainty": "span",
+        "options": [
+          {
+            "role": "from",
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "Starting point of the carry: not stated by the account",
+            "basis": null
+          },
+          {
+            "role": "to",
+            "waypointId": "c4",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Camp 4, South Col, where the load was taken",
+            "basis": "up to Camp IV on the South Col carrying a satellite phone and equipment"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "climbing sirdar",
+          "waypointId": null,
+          "altM": null,
+          "description": "Carrying a load up to Camp 4; the account does not say where he started from.",
+          "basis": "up to Camp IV on the South Col carrying a satellite phone and equipment"
+        }
+      ],
       "kind": "movement",
       "event": "The Mountain Madness climbing sirdar carries a satellite phone and equipment to Camp 4 for a client; the timeline source says the extra exertion tired him.",
       "sources": [
@@ -246,7 +511,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "The extra exertion tired"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-09T09:00",
@@ -257,8 +524,21 @@
       "place": {
         "waypointId": "c3",
         "altM": null,
-        "description": "Camp 3 on the Lhotse Face"
+        "description": "Camp 3 on the Lhotse Face",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "entry-place",
+          "part": "the member who fell",
+          "waypointId": "c3",
+          "altM": null,
+          "description": "The fall was at Camp 3. He died while being escorted down; the expedition leader and two Sherpa continued to Camp 4.",
+          "basis": "at Camp III fell 70 ft (21 m) down a crevasse just outside his tent"
+        }
+      ],
       "kind": "incident",
       "event": "A member of the Taiwanese expedition falls into a crevasse just outside his tent at Camp 3; his condition worsens and he dies while being escorted down. The Taiwanese expedition leader continues to Camp 4 with two Sherpa.",
       "sources": [
@@ -270,7 +550,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "who continued his climb to Camp IV along with two Sherpas"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-09T15:00",
@@ -283,8 +565,39 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "most of the climbers reached Camp IV. A few, however, did not arrive until about 6 p.m."
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "most of the climbers reached Camp IV. A few, however, did not arrive until about 6 p.m."
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "entry-place",
+          "part": "expedition leader and two Sherpa",
+          "waypointId": "c4",
+          "altM": null,
+          "description": "The account has them continuing to Camp 4 on this day; it gives no arrival time for them.",
+          "basis": "who continued his climb to Camp IV along with two Sherpas"
+        }
+      ],
       "kind": "movement",
       "event": "Most climbers reach Camp 4 on the South Col about 3 p.m.; a few arrive about 6 p.m. Bottled oxygen is in use from Camp 3 upward.",
       "sources": [
@@ -296,7 +609,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "used bottled oxygen for the first time"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-09T15:00",
@@ -310,8 +625,48 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "A fierce gale was blowing and ice formed on the inside walls of their tents"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "A fierce gale was blowing and ice formed on the inside walls of their tents"
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "not-stated",
+          "part": "expedition leader and two Sherpa",
+          "waypointId": null,
+          "altM": null,
+          "description": "The account has the expedition leader and two Sherpa continuing to Camp 4 on this day; it does not say when they arrived or that they were there during the afternoon gale.",
+          "basis": null
+        },
+        {
+          "teamId": "other-expeditions",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Teams that tried for the summit and turned back; the account does not say where they were in the afternoon.",
+          "basis": null
+        }
+      ],
       "kind": "weather",
       "event": "A gale is blowing at the South Col through the afternoon. Teams from other expeditions that tried for the summit this day turned back in snow and high wind.",
       "sources": [
@@ -323,7 +678,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "had tried to summit Everest on this day but turned back because of snow and high wind"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-09T19:00",
@@ -334,8 +691,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "other-expeditions",
+          "at": "entry-place",
+          "part": "a Yugoslav team",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "A Yugoslav team returned to Camp IV after failing to reach the summit of Everest."
+        }
+      ],
       "kind": "movement",
       "event": "A Yugoslav team returns to Camp 4 after failing to reach the summit, citing bad weather.",
       "sources": [
@@ -343,7 +713,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "A Yugoslav team returned to Camp IV after failing to reach the summit of Everest. They blamed bad weather for their failure."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-09T22:00",
@@ -353,10 +725,32 @@
         "mountain-madness"
       ],
       "place": {
-        "waypointId": "c4",
+        "waypointId": null,
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Not stated for the decision. The same paragraph has the climbers at Camp 4 on the South Col from about 3 p.m. until they left at 11:30 p.m. and midnight",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The 10 p.m. line gives no place for the decision. The same paragraph has the climbers reaching Camp 4 at about 3 p.m. and leaving it at 11:30 p.m. and midnight, and says the two sirdars were supposed to depart Camp 4 to fix rope.",
+          "basis": null
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The 10 p.m. line gives no place for the decision. The same paragraph has the climbers reaching Camp 4 at about 3 p.m. and leaving it at 11:30 p.m. and midnight, and says the two sirdars were supposed to depart Camp 4 to fix rope.",
+          "basis": null
+        }
+      ],
       "kind": "decision",
       "event": "The weather improves and stars are visible; the two expedition leaders decide to start for the summit. The two climbing sirdars were to leave ahead of the teams to fix rope on the difficult sections; one sirdar said the other did not appear.",
       "sources": [
@@ -368,7 +762,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "were supposed to depart Camp IV to place ropes on difficult places for the safety of clients"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-09T23:30",
@@ -379,8 +775,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "summit party; two Sherpa stayed at the camp",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "eight clients, and five climbing Sherpas left Camp IV to attempt to summit Everest"
+        }
+      ],
       "kind": "movement",
       "event": "The Adventure Consultants party (expedition leader, two guides, eight clients, five climbing Sherpa) leaves Camp 4; two Sherpa stay at the camp. The leader climbs at the rear as sweep. The main Wikipedia article instead puts the start shortly after midnight.",
       "sources": [
@@ -397,7 +806,11 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "Shortly after midnight on 10 May 1996, the Adventure Consultants expedition"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "Start time: 11:30 p.m. on 9 May (timeline, Himalayan Database) or shortly after midnight (main article)."
     },
     {
       "time": "1996-05-10T00:00",
@@ -408,8 +821,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "summit party; one Sherpa stayed at the camp",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "six clients, and seven climbing Sherpas left Camp IV to attempt to summit Everest"
+        }
+      ],
       "kind": "movement",
       "event": "The Mountain Madness party (expedition leader, two guides, six clients, seven climbing Sherpa) leaves Camp 4; one Sherpa stays at the camp.",
       "sources": [
@@ -422,7 +848,9 @@
           "quote": "At midnight of 9th/10th May summit party set out from col for top",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T00:30",
@@ -433,8 +861,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "entry-place",
+          "part": "expedition leader and two Sherpa",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "began a summit attempt from Camp IV […] as well as one climber and two Sherpas in an expedition sponsored by the government of Taiwan"
+        }
+      ],
       "kind": "movement",
       "event": "The Taiwanese expedition leader leaves Camp 4 with two Sherpa.",
       "sources": [
@@ -447,7 +888,9 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "as well as one climber and two Sherpas in an expedition sponsored by the government of Taiwan"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T03:00",
@@ -458,8 +901,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Between Camp 4 and the Balcony"
+        "description": "Between Camp 4 and the Balcony",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": "one client (with one Sherpa, by the Himalayan Database record)",
+          "waypointId": null,
+          "altM": null,
+          "description": "The account does not say where he turned back, only that he returned to Camp 4.",
+          "basis": null
+        }
+      ],
       "kind": "decision",
       "event": "One Adventure Consultants client turns back to Camp 4. The timeline gives 3 a.m.; the Himalayan Database record says he and one Sherpa turned back after two hours, when he felt unwell and had a bad feeling although the weather was perfect at the time.",
       "sources": [
@@ -477,7 +933,11 @@
           "quote": "\"intuitively had a bad feeling\"",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "When he turned back: 3 a.m. (timeline) or two hours after the 11:30 p.m. start (Himalayan Database)."
     },
     {
       "time": "1996-05-10T04:00",
@@ -490,8 +950,39 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Between Camp 4 and the Balcony"
+        "description": "Between Camp 4 and the Balcony",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "On the route above Camp 4; no height or landmark is given.",
+          "basis": null
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "On the route above Camp 4; no height or landmark is given.",
+          "basis": null
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "On the route above Camp 4; no height or landmark is given.",
+          "basis": null
+        }
+      ],
       "kind": "movement",
       "event": "Guides and clients of the two commercial teams are intermingled on the route; with the Taiwanese party, 33 people are climbing toward the summit.",
       "sources": [
@@ -499,7 +990,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "a total of 33 people climbing toward the summit of Everest on this day"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T05:30",
@@ -511,8 +1004,30 @@
       "place": {
         "waypointId": "balcony",
         "altM": null,
-        "description": "Balcony, crest of the Southeast Ridge"
+        "description": "Balcony, crest of the Southeast Ridge",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "front-runners (one client and the sirdar)",
+          "waypointId": "balcony",
+          "altM": null,
+          "description": "The front-runners were on the crest: the Himalayan Database record's words are 'SE Ridge (c.8300m)', not 'Balcony'; the timeline has the team's lead Sherpa at the Balcony. The record puts them an hour and a half ahead of the expedition leader, whose position is not given.",
+          "basis": "reached SE Ridge (c.8300m) at dawn"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one guide and clients",
+          "waypointId": "balcony",
+          "altM": null,
+          "description": "At the Balcony; the guide climbed above the clients to place rope.",
+          "basis": "The ropes had not been fixed when the clients arrived."
+        }
+      ],
       "kind": "incident",
       "event": "The first climbers reach the Balcony and find no rope fixed above. A Mountain Madness guide climbs ahead to place rope while clients wait. Adventure Consultants front-runners, about an hour and a half ahead of their leader, are told to wait for the rest of the team. Sources put the delay at up to an hour and say accounts differ on its size.",
       "sources": [
@@ -533,7 +1048,11 @@
           "quote": "who told them to wait for others",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "How long the delay at the Balcony was: almost an hour (main article, one participant) or uncertain (the timeline says accounts differ)."
     },
     {
       "time": "1996-05-10",
@@ -547,8 +1066,48 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Upper mountain, observed from Camp 2"
+        "description": "Upper mountain, observed from Camp 2",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Climbers heading upward; no position is given.",
+          "basis": null
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Climbers heading upward; no position is given.",
+          "basis": null
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Climbers heading upward; no position is given.",
+          "basis": null
+        },
+        {
+          "teamId": "imax-expedition",
+          "at": "elsewhere",
+          "part": null,
+          "waypointId": "c2",
+          "altM": null,
+          "description": "Camp 2, watching by telescope.",
+          "basis": "At Camp II, the IMAX team with their telescope followed the progress of climbers heading upward."
+        }
+      ],
       "kind": "weather",
       "event": "Dawn is clear and cloudless. The IMAX team at Camp 2 follows the climbers by telescope.",
       "sources": [
@@ -556,7 +1115,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "The morning dawned without a cloud in the sky, appearing to be a perfect day."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T07:30",
@@ -567,8 +1128,21 @@
       "place": {
         "waypointId": "balcony",
         "altM": null,
-        "description": "Balcony"
+        "description": "Balcony",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one client; the expedition leader spoke to him there and continued up",
+          "waypointId": "balcony",
+          "altM": null,
+          "description": null,
+          "basis": "was having trouble with his vision at the Balcony. Unless his vision cleared up,"
+        }
+      ],
       "kind": "decision",
       "event": "An Adventure Consultants client is having trouble with his vision. The expedition leader tells him to stay at the Balcony unless it clears, and to wait there for the leader to return on the way down.",
       "sources": [
@@ -580,7 +1154,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "\"It didn't enter my mind that he might never come back.\""
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T09:58",
@@ -591,8 +1167,21 @@
       "place": {
         "waypointId": "south-summit",
         "altM": null,
-        "description": "South Summit"
+        "description": "South Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one guide; the lead guide was above him",
+          "waypointId": "south-summit",
+          "altM": null,
+          "description": null,
+          "basis": "reached the South Summit, 8,749 m (28,704 ft) in elevation. Only"
+        }
+      ],
       "kind": "movement",
       "event": "A Mountain Madness guide reaches the South Summit; only the team's lead guide is above him.",
       "sources": [
@@ -600,7 +1189,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "reached the South Summit, 8,749 m (28,704 ft) in elevation. Only"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T10:30",
@@ -612,8 +1203,30 @@
       "place": {
         "waypointId": "south-summit",
         "altM": null,
-        "description": "South Summit and the ropes below it"
+        "description": "South Summit and the ropes below it",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one guide and one client",
+          "waypointId": "south-summit",
+          "altM": null,
+          "description": null,
+          "basis": "sat there for the next hour waiting for additional climbers to arrive"
+        },
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account speaks of slower climbers on the ropes below the South Summit without saying which team they belonged to.",
+          "basis": null
+        }
+      ],
       "kind": "incident",
       "event": "A Mountain Madness client joins the guide at the South Summit and the two wait about an hour for others. The fixed ropes below are jammed with slower climbers. The guide is worried about the time and both are worried about oxygen.",
       "sources": [
@@ -629,7 +1242,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "Both climbers were worried about running out of oxygen."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T11:00",
@@ -640,8 +1255,21 @@
       "place": {
         "waypointId": "south-summit",
         "altM": null,
-        "description": "South Summit"
+        "description": "South Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one client, one guide, the sirdar and another Sherpa",
+          "waypointId": "south-summit",
+          "altM": null,
+          "description": null,
+          "basis": "made it to the South Summit"
+        }
+      ],
       "kind": "movement",
       "event": "An Adventure Consultants client and guide reach the South Summit, with the team's sirdar and another Sherpa. No rope has been fixed on the ridge above.",
       "sources": [
@@ -654,7 +1282,9 @@
           "quote": "An hour lost in delay fixing rope from S Summit up",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T11:40",
@@ -665,8 +1295,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Just below the South Summit"
+        "description": "Just below the South Summit",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "three clients",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "Just below the South Summit, their progress impeded by a log jam of climbers"
+        }
+      ],
       "kind": "decision",
       "event": "Three Adventure Consultants clients, held up in the queue just below the South Summit, turn around and start down for Camp 4.",
       "sources": [
@@ -678,7 +1321,9 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "returned towards Camp IV as they feared they would run out of supplementary oxygen due to the delays"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10",
@@ -688,10 +1333,49 @@
         "mountain-madness"
       ],
       "place": {
-        "waypointId": "hillary-step",
+        "waypointId": null,
         "altM": null,
-        "description": "South Summit to the Hillary Step"
+        "description": "South Summit to the Hillary Step",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": "hillary-step",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Hillary Step",
+            "basis": "At the Hillary Step, guide"
+          },
+          {
+            "role": null,
+            "waypointId": "south-summit",
+            "altM": null,
+            "altRangeM": null,
+            "description": "From the South Summit upward",
+            "basis": "An hour lost in delay fixing rope from S Summit up"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one guide fixing rope, and climbers waiting",
+          "waypointId": null,
+          "altM": null,
+          "description": "At the Hillary Step by the two Wikipedia articles; from the South Summit upward by the Himalayan Database record.",
+          "basis": "they were forced to wait an hour while the guides installed the ropes"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "two guides fixing rope",
+          "waypointId": null,
+          "altM": null,
+          "description": "At the Hillary Step by the two Wikipedia articles; from the South Summit upward by the Himalayan Database record.",
+          "basis": "At the Hillary Step, guide"
+        }
+      ],
       "kind": "incident",
       "event": "No rope is in place on the summit ridge and Hillary Step. The Sherpa present decline a guide's request to fix it, and three guides from the two teams fix the rope themselves. Sources put the wait at about an hour. (No clock time given; placed here by the order of the source narrative, after the 11:40 turnaround.)",
       "sources": [
@@ -708,7 +1392,11 @@
           "quote": "said not their job - had not been properly instructed",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "place"
+      ],
+      "disputeNote": "Where the second rope delay was: at the Hillary Step (both Wikipedia articles) or from the South Summit upward (Himalayan Database). No clock time is given by any source."
     },
     {
       "time": "1996-05-10T13:07",
@@ -720,8 +1408,30 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "was the first to reach the summit (8,848 m or 29,029 ft), at 13:07"
+        },
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one guide",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "summited shortly thereafter."
+        }
+      ],
       "kind": "movement",
       "event": "The Mountain Madness lead guide, climbing without supplementary oxygen, is first on the summit. An Adventure Consultants guide follows shortly after.",
       "sources": [
@@ -733,7 +1443,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "summited shortly thereafter."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T13:12",
@@ -744,8 +1456,21 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one client",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "on top, clouds coming up from below"
+        }
+      ],
       "kind": "movement",
       "event": "An Adventure Consultants client reaches the summit and stays only a few minutes. The Himalayan Database record notes wind and a plume by the time he reached the South Summit, and clouds rising from below when he was on top.",
       "sources": [
@@ -763,7 +1488,9 @@
           "quote": "clouds coming up from below",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T13:25",
@@ -774,8 +1501,21 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one guide and one client",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "1:25 p.m. […] summited. They met"
+        }
+      ],
       "kind": "movement",
       "event": "A Mountain Madness guide and a client reach the summit, passing the first Adventure Consultants summiters who are already descending.",
       "sources": [
@@ -787,7 +1527,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "who were already descending"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T13:40",
@@ -798,8 +1540,21 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one client",
+          "waypointId": "summit",
+          "altM": null,
+          "description": "The source line is the clock time, the client's name and the word 'summited'.",
+          "basis": "1:40 p.m. […] summited"
+        }
+      ],
       "kind": "movement",
       "event": "A second Mountain Madness client reaches the summit.",
       "sources": [
@@ -807,7 +1562,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "1:40 p.m."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10",
@@ -820,8 +1577,39 @@
       "place": {
         "waypointId": "hillary-step",
         "altM": null,
-        "description": "Hillary Step; observed from Camp 2"
+        "description": "Hillary Step; observed from Camp 2",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader and a group of climbers",
+          "waypointId": "hillary-step",
+          "altM": null,
+          "description": null,
+          "basis": "and a group of climbers still ascending at the Hillary Step"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one descending client",
+          "waypointId": "hillary-step",
+          "altM": null,
+          "description": null,
+          "basis": "and a group of climbers still ascending at the Hillary Step"
+        },
+        {
+          "teamId": "imax-expedition",
+          "at": "elsewhere",
+          "part": "one team member",
+          "waypointId": "c2",
+          "altM": null,
+          "description": "Camp 2, watching by telescope.",
+          "basis": "was observing the climbers from Camp II"
+        }
+      ],
       "kind": "movement",
       "event": "A descending Mountain Madness client meets the Adventure Consultants leader and a group still ascending at the Hillary Step, and reckons they have used 14 hours of an 18-hour oxygen supply. An IMAX team member watching from Camp 2 remarks on how late it is. (No clock time given; placed by narrative order, after the 13:40 summit.)",
       "sources": [
@@ -833,7 +1621,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "\"it's way too late...they're really pushing it.\""
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T14:00",
@@ -844,8 +1634,21 @@
       "place": {
         "waypointId": "balcony",
         "altM": null,
-        "description": "Balcony"
+        "description": "Balcony",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "the waiting client and the three descending clients",
+          "waypointId": "balcony",
+          "altM": null,
+          "description": null,
+          "basis": "seated at the Balcony awaiting the return of"
+        }
+      ],
       "kind": "decision",
       "event": "The three descending Adventure Consultants clients reach the client waiting at the Balcony and ask whether he wants to go down with them. He declines, having promised the leader he would wait, and says he is getting colder.",
       "sources": [
@@ -857,7 +1660,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "He mentioned he was becoming colder."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T14:00",
@@ -870,8 +1675,39 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Summit ridge"
+        "description": "Summit ridge",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says many climbers had not reached the summit; it does not place the team at this moment.",
+          "basis": null
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says many climbers had not reached the summit; it does not place the team at this moment.",
+          "basis": null
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Not placed by the account at this moment.",
+          "basis": null
+        }
+      ],
       "kind": "decision",
       "event": "The 2 p.m. turnaround time passes with many climbers still below the summit; it is not enforced. The timeline notes that some sources give the turnaround as 1 p.m., and that the Mountain Madness leader does not seem to have set a firm time.",
       "sources": [
@@ -887,7 +1723,12 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "does not seem to have established a firm turn-around time"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time",
+        "event"
+      ],
+      "disputeNote": "Which turnaround time had been set: 2 p.m. (both Wikipedia articles, ExplorersWeb) or 1 p.m. in some sources; and whether the Mountain Madness leader had set a firm one at all."
     },
     {
       "time": "1996-05-10T14:20",
@@ -898,8 +1739,21 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "two clients",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "summited, twenty minutes after the turn-around time of 2:00 p.m."
+        }
+      ],
       "kind": "movement",
       "event": "Two more Mountain Madness clients reach the summit.",
       "sources": [
@@ -907,7 +1761,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "summited, twenty minutes after the turn-around time of 2:00 p.m."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T14:30",
@@ -919,8 +1775,30 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "two clients and the sirdar",
+          "waypointId": "summit",
+          "altM": null,
+          "description": "The source line is the clock time, three names and the word 'summited'.",
+          "basis": "2:30 p.m. […] summited."
+        },
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader, one guide, one client and two Sherpa",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "and his 2 Sherpas were on summit"
+        }
+      ],
       "kind": "movement",
       "event": "Two Mountain Madness clients and the team's sirdar reach the summit; the Adventure Consultants leader, a guide and a client follow. The leader radios base camp that it is cold and windy but all is well, and that he will help one more client to the top. The Himalayan Database record has the leader and two Sherpa on the summit at 2:15 p.m.",
       "sources": [
@@ -938,7 +1816,11 @@
           "quote": "between 1:30 pm and 2:30 pm the summit of Mt Everest was reached by",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "When the Adventure Consultants leader was on the summit: soon after 2:30 p.m. (timeline) or 2:15 p.m. (Himalayan Database)."
     },
     {
       "time": "1996-05-10T14:30",
@@ -949,8 +1831,21 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "began his descent to Camp IV at 14:30, having spent nearly 1.5 hours at or near the summit helping others complete the climb"
+        }
+      ],
       "kind": "movement",
       "event": "The Mountain Madness lead guide starts down after nearly an hour and a half at or near the summit.",
       "sources": [
@@ -958,7 +1853,9 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "began his descent to Camp IV at 14:30, having spent nearly 1.5 hours at or near the summit helping others complete the climb"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T14:45",
@@ -969,8 +1866,21 @@
       "place": {
         "waypointId": "hillary-step",
         "altM": null,
-        "description": "Top of the Hillary Step"
+        "description": "Top of the Hillary Step",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide (descending) and expedition leader (ascending)",
+          "waypointId": "hillary-step",
+          "altM": null,
+          "description": null,
+          "basis": "at the top of the Hillary Step"
+        }
+      ],
       "kind": "decision",
       "event": "The descending lead guide meets the Mountain Madness leader, who is still climbing. By the guide's account they agree he should go down quickly to Camp 4 to be ready to support returning climbers. Neither sees a problem with the weather at this point.",
       "sources": [
@@ -982,7 +1892,11 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "did not observe any problem with the weather at this time"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "What was agreed: the plan for the lead guide to descend quickly is his own account, and the expedition leader did not survive; the case file's disputed list records the opposing view."
     },
     {
       "time": "1996-05-10T15:00",
@@ -995,8 +1909,39 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Summit ridge"
+        "description": "Summit ridge",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "No position is given; one account speaks only of the upper slopes.",
+          "basis": null
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "No position is given; one account speaks only of the upper slopes.",
+          "basis": null
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "No position is given; one account speaks only of the upper slopes.",
+          "basis": null
+        }
+      ],
       "kind": "weather",
       "event": "Snow begins to fall and the light fades, by one account; another has cloud covering the upper slopes by 3 p.m.",
       "sources": [
@@ -1008,7 +1953,12 @@
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
           "quote": "By 3 pm, clouds began to cover the upper slopes of Everest."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time",
+        "event"
+      ],
+      "disputeNote": "What the weather was at 3 p.m. and when snow began: snow falling at 15:00 (main article), cloud covering the upper slopes by 3 p.m. (ExplorersWeb), snowfall from 4 p.m. (Himalayan Database)."
     },
     {
       "time": "1996-05-10T15:00",
@@ -1019,8 +1969,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Above the Hillary Step"
+        "description": "Above the Hillary Step",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "sirdar and other Sherpa, the last ascending client, then the expedition leader",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "above the Hillary Step and ordered him to descend"
+        }
+      ],
       "kind": "decision",
       "event": "The Adventure Consultants Sherpa start down near 3 p.m. Above the Hillary Step the sirdar meets the last client still ascending and tells him to descend; the client points to the summit. The leader sends the Sherpa down to help other clients and stash oxygen on the route, and stays to help the client, who has run out of supplementary oxygen.",
       "sources": [
@@ -1040,7 +2003,9 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "who had run out of supplementary oxygen"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T15:00",
@@ -1051,8 +2016,21 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "entry-place",
+          "part": "expedition leader",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "left 12:30 am and on top 3:00 pm"
+        }
+      ],
       "kind": "movement",
       "event": "The Taiwanese expedition leader reaches the summit. The Himalayan Database record gives 3 p.m., before the Mountain Madness leader; the main Wikipedia article places him later than 15:45.",
       "sources": [
@@ -1065,7 +2043,11 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "reached the summit even later"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "When he reached the summit: 3 p.m. (Himalayan Database) or later than 15:45 (main article)."
     },
     {
       "time": "1996-05-10T15:10",
@@ -1076,8 +2058,21 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one guide and four clients, with the sirdar",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "at the summit to begin the descent. He was well aware that it was late in the day."
+        }
+      ],
       "kind": "decision",
       "event": "A Mountain Madness guide persuades four clients on the summit to start down. One client has finished her third oxygen bottle and is given the bottle the sirdar was carrying.",
       "sources": [
@@ -1089,7 +2084,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "had already run out of her third canister of oxygen"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T15:45",
@@ -1100,8 +2097,21 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "expedition leader and sirdar",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "radioed c. 3:15 pm - extremely tired at summit"
+        }
+      ],
       "kind": "movement",
       "event": "The Mountain Madness leader radios base camp from the summit, says he is very tired, and is told by the team doctor to get down; he starts down shortly afterwards with the sirdar. The Himalayan Database record puts the call about 3:15 p.m.",
       "sources": [
@@ -1122,7 +2132,11 @@
           "quote": "radioed c. 3:15 pm - extremely tired at summit",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "When the summit radio call was made: 3:45 p.m. (timeline; main article has the summit at 15:45) or about 3:15 p.m. (Himalayan Database)."
     },
     {
       "time": "1996-05-10",
@@ -1131,10 +2145,40 @@
         "adventure-consultants"
       ],
       "place": {
-        "waypointId": "south-summit",
+        "waypointId": null,
         "altM": null,
-        "description": "Hillary Step to South Summit"
+        "description": "Hillary Step to South Summit",
+        "certainty": "span",
+        "options": [
+          {
+            "role": "from",
+            "waypointId": "hillary-step",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Near the Hillary Step, where the client's oxygen ran out",
+            "basis": "oxygen ran out at Hillary Step"
+          },
+          {
+            "role": "to",
+            "waypointId": "south-summit",
+            "altM": null,
+            "altRangeM": null,
+            "description": "South Summit, site of the oxygen cache, where the second guide stopped",
+            "basis": "stopped his descent and remained at the South Summit"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one client and two guides",
+          "waypointId": null,
+          "altM": null,
+          "description": "Between the Hillary Step, where the client's oxygen ran out, and the South Summit, where the second guide stopped.",
+          "basis": "proceeded downward to the Southern Summit where a cache of oxygen bottles were present"
+        }
+      ],
       "kind": "incident",
       "event": "A descending Adventure Consultants client runs out of oxygen near the Hillary Step, is given a guide's bottle and collects another from the cache at the South Summit. A second Adventure Consultants guide stops at the South Summit, possibly hypoxic, and wrongly tells others that the cached bottles are empty. (No clock time given; placed by narrative order.)",
       "sources": [
@@ -1151,7 +2195,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "possibly because he was hypoxic, confused, and unable to continue"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T16:00",
@@ -1165,8 +2211,48 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Observed from Camp 2"
+        "description": "Observed from Camp 2",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "imax-expedition",
+          "at": "elsewhere",
+          "part": null,
+          "waypointId": "c2",
+          "altM": null,
+          "description": "Camp 2, the point of observation.",
+          "basis": "his team in Camp II saw clouds welling up and rolling toward them"
+        },
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Not placed by this observation.",
+          "basis": null
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Not placed by this observation.",
+          "basis": null
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Not placed by this observation.",
+          "basis": null
+        }
+      ],
       "kind": "weather",
       "event": "From Camp 2 the IMAX team sees cloud building and covering the summit. The Himalayan Database record for Mountain Madness has snowfall from 4 p.m.",
       "sources": [
@@ -1179,7 +2265,9 @@
           "quote": "Storm brewed up about 5:00 pm with snowfall at 4:00",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T16:00",
@@ -1190,8 +2278,21 @@
       "place": {
         "waypointId": "summit",
         "altM": null,
-        "description": "Summit"
+        "description": "Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader and one client",
+          "waypointId": "summit",
+          "altM": null,
+          "description": null,
+          "basis": "reached the summit of Everest assisted by"
+        }
+      ],
       "kind": "movement",
       "event": "The last Adventure Consultants client reaches the summit, helped by the expedition leader; they start down after a minute or two. Sources differ on the time (see disputed).",
       "sources": [
@@ -1199,7 +2300,11 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "After only a minute or two, they began their descent, already much too late in the day to go down safely."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "When the last client reached the summit: 4:00 p.m. (timeline); other versions in the case file's disputed list."
     },
     {
       "time": "1996-05-10T16:15",
@@ -1210,8 +2315,21 @@
       "place": {
         "waypointId": "south-summit",
         "altM": null,
-        "description": "South Summit"
+        "description": "South Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one guide and several clients",
+          "waypointId": "south-summit",
+          "altM": null,
+          "description": null,
+          "basis": "arrived at the South Summit with several clients"
+        }
+      ],
       "kind": "movement",
       "event": "A Mountain Madness guide and several clients reach the South Summit on the way down. One client is confused; she is given a dexamethasone injection and a full oxygen bottle and revives.",
       "sources": [
@@ -1223,7 +2341,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "gave her a shot of dexamethosone"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T16:30",
@@ -1235,8 +2355,47 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Above the Hillary Step"
+        "description": "Above the Hillary Step",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": "hillary-step",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Top of the Hillary Step (base camp letter, 4:15 p.m.)",
+            "basis": "was heard calling for oxygen from the top of the"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "Above the South Summit (timeline, 4:30 p.m.)",
+            "basis": "from above the South Summit and told him that their client"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader and one client",
+          "waypointId": null,
+          "altM": null,
+          "description": "Top of the Hillary Step by the base camp letter; 'above the South Summit' by the timeline. No single waypoint is set because the entry's place is recorded as alternatives (see place.options).",
+          "basis": "was heard calling for oxygen from the top of the"
+        },
+        {
+          "teamId": "base-camp-coordination",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The letter says the call was heard; it does not say where the hearers were.",
+          "basis": null
+        }
+      ],
       "kind": "incident",
       "event": "The Adventure Consultants leader radios that his client has collapsed and needs oxygen, and that he is staying with him. The team's base camp letter in the Himalayan Database times a call for oxygen from the top of the Hillary Step at 4:15 p.m.",
       "sources": [
@@ -1254,7 +2413,11 @@
           "quote": "We were unable to communicate with anyone who could bring oxygen to",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "When the call for oxygen was made: 4:30 p.m. (timeline) or 4:15 p.m. (base camp letter). The two accounts also word the place differently (see place.options), without contradicting each other."
     },
     {
       "time": "1996-05-10T16:30",
@@ -1263,10 +2426,40 @@
         "adventure-consultants"
       ],
       "place": {
-        "waypointId": "south-summit",
+        "waypointId": null,
         "altM": null,
-        "description": "South Summit toward the Hillary Step"
+        "description": "South Summit toward the Hillary Step",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": "south-summit",
+            "altM": null,
+            "altRangeM": null,
+            "description": "South Summit, setting off toward the top of the Hillary Step",
+            "basis": "carrying supplementary oxygen and water, began climbing alone from the South Summit"
+          },
+          {
+            "role": null,
+            "waypointId": "c4",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Near Camp 4 on the South Col, where early reports had him last seen",
+            "basis": "having last been seen very close to the tents at the South Col (c4) in whiteout conditions"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one guide",
+          "waypointId": null,
+          "altM": null,
+          "description": "Setting off from the South Summit by the main article; early reports in the Himalayan Database had him last seen close to the tents at the South Col (see place.options).",
+          "basis": "carrying supplementary oxygen and water, began climbing alone from the South Summit"
+        }
+      ],
       "kind": "rescue",
       "event": "The Adventure Consultants guide at the South Summit starts back up toward the leader and client with oxygen and water. The timeline attaches this to the 4:30 p.m. call; the main article gives 17:30. The timeline says he apparently fell; his body has never been found. The main article has the leader reporting the next morning that the guide had reached him and was then missing. Early reports in the Himalayan Database placed him near Camp 4 instead (see disputed).",
       "sources": [
@@ -1282,7 +2475,13 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "reached the two men, but"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time",
+        "place",
+        "outcome"
+      ],
+      "disputeNote": "Time: attached to the 4:30 p.m. call (timeline) or 17:30 (main article). Place and outcome: later accounts have him climbing back from the South Summit, reaching the leader and then going missing; early reports in the Himalayan Database had him last seen close to the tents at the South Col."
     },
     {
       "time": "1996-05-10T17:00",
@@ -1293,8 +2492,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "recorded that he reached Camp IV by 17:00"
+        }
+      ],
       "kind": "movement",
       "event": "The Mountain Madness lead guide reaches Camp 4, the first summiter back, and rests in a tent.",
       "sources": [
@@ -1306,7 +2518,9 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "recorded that he reached Camp IV by 17:00"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T17:00",
@@ -1319,8 +2533,39 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Upper mountain"
+        "description": "Upper mountain",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "No position is given.",
+          "basis": null
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "No position is given.",
+          "basis": null
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "No position is given.",
+          "basis": null
+        }
+      ],
       "kind": "weather",
       "event": "The storm arrives on the upper mountain: light snow turns to whiteout with very strong wind. Sources give the onset between 5 p.m. and 6 p.m.",
       "sources": [
@@ -1336,7 +2581,11 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "gives 18:00 as \"the onset of a blizzard\""
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "When the storm arrived: 5 p.m. (ExplorersWeb, Himalayan Database) or 18:00 (lead guide via main article; timeline)."
     },
     {
       "time": "1996-05-10T17:14",
@@ -1348,8 +2597,30 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Just above the Hillary Step"
+        "description": "Just above the Hillary Step",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader and one client",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "were just above the Hillary Step"
+        },
+        {
+          "teamId": "base-camp-coordination",
+          "at": "elsewhere",
+          "part": "one coordinator",
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Base camp, on the radio.",
+          "basis": "from Base Camp radioed Adventure Consultant's leader"
+        }
+      ],
       "kind": "movement",
       "event": "Base camp radios the Adventure Consultants leader, who says he is coming down; he and his client are just above the Hillary Step.",
       "sources": [
@@ -1361,7 +2632,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "were just above the Hillary Step"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T17:30",
@@ -1373,8 +2646,30 @@
       "place": {
         "waypointId": "balcony",
         "altM": null,
-        "description": "Balcony"
+        "description": "Balcony",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one guide and two clients",
+          "waypointId": "balcony",
+          "altM": null,
+          "description": "The Balcony by the timeline, which names it for this meeting and for the client's wait through the day; the guide's telephone report in the Himalayan Database gives a height for the meeting instead, 'about 8500m', and names no other landmark.",
+          "basis": "coming down, arrived at the Balcony where"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one guide and three clients",
+          "waypointId": "balcony",
+          "altM": null,
+          "description": null,
+          "basis": "came down shortly afterwards with"
+        }
+      ],
       "kind": "movement",
       "event": "An Adventure Consultants guide and client reach the client who has waited at the Balcony all day; a Mountain Madness guide arrives with three clients. The Adventure Consultants guide short-ropes the client with impaired vision, the Mountain Madness guide takes charge of the exhausted Adventure Consultants client, and the group continues down together.",
       "sources": [
@@ -1391,7 +2686,9 @@
           "quote": "had to short rope him down",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T17:35",
@@ -1403,8 +2700,30 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Just above the Hillary Step"
+        "description": "Just above the Hillary Step",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader and one client",
+          "waypointId": null,
+          "altM": null,
+          "description": "Unchanged from the 5:14 p.m. call, when they were just above the Hillary Step.",
+          "basis": "found that he had not descended since the earlier call"
+        },
+        {
+          "teamId": "base-camp-coordination",
+          "at": "elsewhere",
+          "part": "one coordinator",
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Base camp, on the radio.",
+          "basis": "from Base Camp radioed Adventure Consultant's leader"
+        }
+      ],
       "kind": "incident",
       "event": "Base camp radios again and finds the leader has not moved since the earlier call; his client appears unable to move.",
       "sources": [
@@ -1412,7 +2731,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "found that he had not descended since the earlier call"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T17:45",
@@ -1425,8 +2746,39 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Hillary Step (Adventure Consultants); just below the South Summit (Mountain Madness)"
+        "description": "Hillary Step (Adventure Consultants); just below the South Summit (Mountain Madness)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader and one client",
+          "waypointId": "hillary-step",
+          "altM": null,
+          "description": "On the Hillary Step by the base camp letter; the timeline's last position for them is just above it.",
+          "basis": "his last transmission was at 5:45 pm as he was […] down the Hillary Step"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "elsewhere",
+          "part": "expedition leader and sirdar",
+          "waypointId": null,
+          "altM": null,
+          "description": "Just below the South Summit.",
+          "basis": "were just below the South Summit. They were out of oxygen"
+        },
+        {
+          "teamId": "base-camp-coordination",
+          "at": "elsewhere",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Base camp, on the radio.",
+          "basis": "at Base Camp learned by radio that Mountain Madness leader"
+        }
+      ],
       "kind": "decision",
       "event": "Base camp suggests the Adventure Consultants leader may have to leave his client and descend; he does not. The team's base camp letter gives 5:45 p.m. as his last transmission that night. At the same time base camp learns that the Mountain Madness leader and sirdar are just below the South Summit, out of oxygen.",
       "sources": [
@@ -1443,7 +2795,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "were just below the South Summit. They were out of oxygen"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T18:00",
@@ -1454,8 +2808,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Just above the Balcony"
+        "description": "Just above the Balcony",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "expedition leader and sirdar",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "just above the Balcony"
+        }
+      ],
       "kind": "incident",
       "event": "The Mountain Madness sirdar reaches his leader just above the Balcony, finds him delirious and short-ropes him down until he can no longer walk.",
       "sources": [
@@ -1467,7 +2834,9 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "was unable to descend below the Balcony (8,350 m or 27,400 ft) in the storm"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T18:00",
@@ -1478,8 +2847,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "three clients",
+          "waypointId": "c4",
+          "altM": null,
+          "description": "The three clients were at Camp 4. The guide quoted on the lost climbers was higher up, at a place the account does not give.",
+          "basis": "arrived at Camp IV, having taken about six hours to descend from the South Summit"
+        }
+      ],
       "kind": "weather",
       "event": "The three Adventure Consultants clients who turned around at 11:40 reach Camp 4 after about six hours of descent, as the blizzard hits in full force. Higher up, a guide describes a dozen climbers as hopelessly lost in zero visibility.",
       "sources": [
@@ -1495,7 +2877,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "\"visibility was down to nothing\""
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T18:45",
@@ -1506,8 +2890,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one client",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "reached the South Col and Camp IV"
+        }
+      ],
       "kind": "movement",
       "event": "The first Adventure Consultants client to summit reaches Camp 4, barely conscious. The Himalayan Database record has him in camp at 6:00-6:30 p.m. in strong wind and intermittent whiteout. The main article puts darkness at about 6:45 p.m.",
       "sources": [
@@ -1524,7 +2921,11 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "before darkness which occurred about 6:45 p.m."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "When he reached Camp 4: 6:45 p.m. (timeline) or 6:00-6:30 p.m. (Himalayan Database)."
     },
     {
       "time": "1996-05-10T19:30",
@@ -1535,9 +2936,31 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 7900,
-        "description": "Eastern side of the South Col, near the Kangshung Face drop-off"
+        "altM": null,
+        "description": "Eastern side of the South Col, near the Kangshung Face drop-off",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one guide and two clients",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "made it to the relatively flat terrain of the South Col and knew they were near Camp IV, but lost"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one guide and five clients",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "made it to the relatively flat terrain of the South Col and knew they were near Camp IV, but lost"
+        }
+      ],
       "kind": "incident",
       "event": "Two guides, seven clients and two Sherpa reach the flat ground of the South Col but cannot find the tents in the whiteout. Afraid of walking off the edge, they huddle together to wait for a break.",
       "sources": [
@@ -1557,7 +2980,9 @@
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
           "quote": "a group of 11 people became lost in the whiteout"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T19:30",
@@ -1568,8 +2993,21 @@
       "place": {
         "waypointId": null,
         "altM": 8300,
-        "description": "Bivouac site on the Southeast Ridge, about 8300 m per the Himalayan Database"
+        "description": "Bivouac site on the Southeast Ridge, about 8300 m per the Himalayan Database",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "entry-place",
+          "part": "expedition leader; his two Sherpa went on down",
+          "waypointId": null,
+          "altM": 8300,
+          "description": null,
+          "basis": "Down to 8300m and bivouacked there with oxygen almost finished and alone"
+        }
+      ],
       "kind": "incident",
       "event": "The Taiwanese leader, almost out of oxygen, stops at about 8300 m; his two Sherpa continue down at 7:30 p.m.",
       "sources": [
@@ -1578,7 +3016,9 @@
           "quote": "bivouacked there with oxygen almost finished and alone while Sherpas went down 7:30 pm",
           "note": "Himalayan Database expedition record EVER-961-01 (Taiwanese expedition); reached by POST ExpList=EVER961011996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10T20:00",
@@ -1589,9 +3029,72 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 8230,
-        "description": "Southeast Ridge below the Balcony; 8,230 m by the Taiwanese leader's account"
+        "altM": null,
+        "description": "Southeast Ridge below the Balcony; 8,230 m by the Taiwanese leader's account",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": 8230,
+            "altRangeM": null,
+            "description": "8,230 m, by the Taiwanese leader's account (main article)",
+            "basis": "(at 8,230 m or 27,000 ft by"
+          },
+          {
+            "role": null,
+            "waypointId": "balcony",
+            "altM": 8350,
+            "altRangeM": null,
+            "description": "At the Balcony, 8,350 m, below which the main article says the Mountain Madness leader could not descend",
+            "basis": "was unable to descend below the Balcony (8,350 m or 27,400 ft) in the storm"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": 8300,
+            "altRangeM": null,
+            "description": "8300 m, the Taiwanese leader's bivouac height in the Himalayan Database record of his expedition",
+            "basis": "Down to 8300m and bivouacked there"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "About 300 m above Camp 4, where both were found the next day (timeline)",
+            "basis": "about 300 m (980 ft) above the camp"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "400 m above Camp 4, where the searchers believed them to be (timeline)",
+            "basis": "were believed to be 400 m (1,300 ft) above Camp IV"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "expedition leader and sirdar",
+          "waypointId": null,
+          "altM": null,
+          "description": "Where the leader stopped; the accounts give different heights (see place.options).",
+          "basis": "left him at bivouac perch after trying to warm"
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "entry-place",
+          "part": "expedition leader",
+          "waypointId": null,
+          "altM": null,
+          "description": "With the Mountain Madness leader; the accounts give different heights (see place.options).",
+          "basis": "also in poor condition, remained with"
+        }
+      ],
       "kind": "decision",
       "event": "The Taiwanese leader comes upon the Mountain Madness leader and sirdar. The leader persuades the sirdar to go down and send the lead guide up; the Taiwanese leader, also in poor condition, stays with him.",
       "sources": [
@@ -1608,7 +3111,11 @@
           "quote": "left him at bivouac perch after trying to warm",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "place"
+      ],
+      "disputeNote": "How high the two leaders were: 8,230 m, 8,300 m, the Balcony at 8,350 m, or 300-400 m above Camp 4, depending on the account. The time is approximate, not disputed."
     },
     {
       "time": "1996-05-10T20:30",
@@ -1620,8 +3127,30 @@
       "place": {
         "waypointId": "bc",
         "altM": null,
-        "description": "Base camp"
+        "description": "Base camp",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "base-camp-coordination",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": null,
+          "basis": "By 8:30 pm a combined team of Base Camp staff from NZ, British, South"
+        },
+        {
+          "teamId": "other-expeditions",
+          "at": "entry-place",
+          "part": "base camp staff of the other expeditions named in the letter",
+          "waypointId": "bc",
+          "altM": null,
+          "description": null,
+          "basis": "By 8:30 pm a combined team of Base Camp staff from NZ, British, South"
+        }
+      ],
       "kind": "rescue",
       "event": "Base camp staff of several expeditions work together to organise help; efforts through the night are blocked by blizzard, nil visibility, high wind and the exhaustion of those on the South Col.",
       "sources": [
@@ -1635,7 +3164,9 @@
           "quote": "nil visibility, high winds and exhaustion of most people of the South",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-10",
@@ -1647,8 +3178,30 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one client",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "could not find anybody willing to leave the South Col"
+        },
+        {
+          "teamId": "other-expeditions",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account says nobody at the South Col was willing; it does not say from which expeditions they were.",
+          "basis": null
+        }
+      ],
       "kind": "rescue",
       "event": "At Camp 4 an Adventure Consultants client tries to organise a search for those still out but finds no one willing to leave the South Col; the main article says the climbers were exhausted and considered a rescue effort suicidal. (No clock time given; evening of 10 May.)",
       "sources": [
@@ -1660,7 +3213,9 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "The climbers were exhausted and considered a rescue effort suicidal."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T00:00",
@@ -1670,10 +3225,49 @@
         "mountain-madness"
       ],
       "place": {
-        "waypointId": "c4",
+        "waypointId": null,
         "altM": null,
-        "description": "South Col to Camp 4"
+        "description": "South Col to Camp 4",
+        "certainty": "span",
+        "options": [
+          {
+            "role": "from",
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "The huddle on the eastern side of the South Col, where five clients stayed",
+            "basis": "five clients were stranded without guides on the eastern side of the South Col"
+          },
+          {
+            "role": "to",
+            "waypointId": "c4",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Camp 4, reached by the two guides, two clients and two Sherpa",
+            "basis": "made it to Camp IV along with clients"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one guide goes to Camp 4; two clients stay at the huddle",
+          "waypointId": null,
+          "altM": null,
+          "description": "Split between the huddle on the eastern side of the Col and Camp 4.",
+          "basis": "five clients were stranded without guides on the eastern side of the South Col"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "one guide and two clients go to Camp 4; three clients stay at the huddle",
+          "waypointId": null,
+          "altM": null,
+          "description": "Split between the huddle on the eastern side of the Col and Camp 4.",
+          "basis": "five clients were stranded without guides on the eastern side of the South Col"
+        }
+      ],
       "kind": "decision",
       "event": "The cloud lifts briefly. Both guides, two Mountain Madness clients and the two Sherpa set off for the tents to get help. Five clients remain on the Col without guides (three Mountain Madness, two Adventure Consultants); two of them stayed in order to shout for rescuers. The Adventure Consultants guide later called it a group decision. The Himalayan Database record has the clearing at 12:30-1:00 a.m. and the guide finding camp at 1 a.m.",
       "sources": [
@@ -1698,7 +3292,11 @@
           "quote": "found it 1:00 am",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "When the cloud lifted and the group set off: near midnight (both Wikipedia articles) or 12:30-1:00 a.m., with camp found at 1 a.m. (Himalayan Database)."
     },
     {
       "time": "1996-05-11T00:00",
@@ -1709,8 +3307,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "sirdar",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "returned to Camp IV at about the same time"
+        }
+      ],
       "kind": "movement",
       "event": "The Mountain Madness sirdar reaches Camp 4 and asks the lead guide to go up to the leader, whom he describes as delirious.",
       "sources": [
@@ -1718,7 +3329,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "still up the mountain, was delirious and suffering from what seemed cerebral edema"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T00:00",
@@ -1728,9 +3341,22 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 7900,
-        "description": "South Col, east of Camp 4"
+        "altM": null,
+        "description": "South Col, east of Camp 4",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide",
+          "waypointId": null,
+          "altM": null,
+          "description": "Out on the Col from Camp 4; the only position given is that it was within 30 m of the stranded clients.",
+          "basis": "found the stranded clients only 30 m (98 ft) from where he had searched before"
+        }
+      ],
       "kind": "rescue",
       "event": "The Mountain Madness lead guide goes out alone with oxygen and hot tea; no one else at Camp 4 is willing or able to go. He cannot find the stranded group.",
       "sources": [
@@ -1742,7 +3368,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "as nobody was willing or able to accompany him"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T02:00",
@@ -1753,9 +3381,31 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 7900,
-        "description": "South Col, east of Camp 4"
+        "altM": null,
+        "description": "South Col, east of Camp 4",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide and three clients",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "five clients were stranded without guides on the eastern side of the South Col"
+        },
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one client lying nearby; the other had wandered away",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "was laying nearby, unconscious"
+        }
+      ],
       "kind": "rescue",
       "event": "After returning for better directions the lead guide goes out again and finds the group about 30 m from where he had searched. Three Mountain Madness clients are huddled together; an Adventure Consultants client lies unconscious nearby and the other has wandered off. He leaves oxygen and takes one client back first.",
       "sources": [
@@ -1767,7 +3417,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "leaving a bottle of oxygen for"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T03:00",
@@ -1778,8 +3430,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide and one client",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "arrived at Camp IV with"
+        }
+      ],
       "kind": "rescue",
       "event": "The lead guide reaches Camp 4 with one client, asks again for help, and goes out alone a third time.",
       "sources": [
@@ -1787,7 +3452,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "but nobody was willing to go with him to rescue"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T04:00",
@@ -1798,9 +3465,31 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 7900,
-        "description": "South Col, east of Camp 4"
+        "altM": null,
+        "description": "South Col, east of Camp 4",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide and two clients",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "five clients were stranded without guides on the eastern side of the South Col"
+        },
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one client; accounts differ on whether the second was nearby",
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": "was two meters away, unresponsive"
+        }
+      ],
       "kind": "rescue",
       "event": "The lead guide reaches the two remaining Mountain Madness clients, somewhat revived by the oxygen, and walks them in. The Adventure Consultants client two metres away is unresponsive and is left. Accounts differ on whether the second Adventure Consultants client was still nearby.",
       "sources": [
@@ -1812,7 +3501,11 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "was nearby or had wandered away and was missing"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "place"
+      ],
+      "disputeNote": "Whether the second Adventure Consultants client was still near the group or had wandered away; the timeline says accounts differ."
     },
     {
       "time": "1996-05-11T04:45",
@@ -1823,8 +3516,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide and two clients",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "reached Camp IV safely"
+        }
+      ],
       "kind": "rescue",
       "event": "The lead guide and the last two Mountain Madness clients reach Camp 4. Those at Camp 4, the lead guide included, are too exhausted to go out again for the two Adventure Consultants clients before morning.",
       "sources": [
@@ -1840,7 +3546,9 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "then at Camp IV were too exhausted to make another attempt until the next morning"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T04:45",
@@ -1852,8 +3560,30 @@
       "place": {
         "waypointId": "south-summit",
         "altM": null,
-        "description": "South Summit"
+        "description": "South Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader",
+          "waypointId": "south-summit",
+          "altM": null,
+          "description": null,
+          "basis": "radioing from the South Summit at 4:45"
+        },
+        {
+          "teamId": "base-camp-coordination",
+          "at": "elsewhere",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Base camp, on the radio.",
+          "basis": "and others at base camp encouraged him to make his way downwards toward Camp IV"
+        }
+      ],
       "kind": "incident",
       "event": "The Adventure Consultants leader radios base camp from the South Summit, having survived the night in the open. He says the guide reached him during the night but is now missing, and that his client is gone. His oxygen regulator is iced up. Base camp urges him to start down.",
       "sources": [
@@ -1879,7 +3609,9 @@
           "quote": "was forced to bivouac in the open at 8750m, without tent or sleeping bag",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T06:00",
@@ -1891,8 +3623,30 @@
       "place": {
         "waypointId": "south-summit",
         "altM": null,
-        "description": "South Summit"
+        "description": "South Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader",
+          "waypointId": "south-summit",
+          "altM": null,
+          "description": "Placed at the South Summit by the 4:45 a.m. call and by the 9 a.m. remark that he had not begun the descent from it.",
+          "basis": "had apparently not been able to begin the descent from the South Summit"
+        },
+        {
+          "teamId": "base-camp-coordination",
+          "at": "elsewhere",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Base camp, on the radio.",
+          "basis": "Base Camp talked to"
+        }
+      ],
       "kind": "incident",
       "event": "Base camp speaks to the leader again; he is in very poor condition.",
       "sources": [
@@ -1900,7 +3654,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "It was obvious he was in very poor condition."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T07:00",
@@ -1910,9 +3666,22 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 7900,
-        "description": "South Col, east of Camp 4"
+        "altM": null,
+        "description": "South Col, east of Camp 4",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one client (a doctor) with Sherpa, and the two clients they found",
+          "waypointId": null,
+          "altM": null,
+          "description": "The base camp statement says the search was on the South Col; no account read says where on the Col the two were found or how far from camp.",
+          "basis": "a search contined for the missing climbers on the South Col"
+        }
+      ],
       "kind": "decision",
       "event": "An Adventure Consultants client who is a doctor goes out with Sherpa and finds the two Adventure Consultants clients on the Col, alive but judged too close to death to be moved. They are left and reported dead.",
       "sources": [
@@ -1929,7 +3698,9 @@
           "quote": "so near death left them",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T07:00",
@@ -1941,8 +3712,30 @@
       "place": {
         "waypointId": "c2",
         "altM": null,
-        "description": "Camp 2 and Camp 4"
+        "description": "Camp 2 and Camp 4",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "imax-expedition",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c2",
+          "altM": null,
+          "description": null,
+          "basis": "The batteries of the radios of the IMAX team down at Camp II were dead"
+        },
+        {
+          "teamId": "other-expeditions",
+          "at": "elsewhere",
+          "part": "leader of the South African team",
+          "waypointId": "c4",
+          "altM": null,
+          "description": "South Col, by the main article.",
+          "basis": "the leader of a South African team at the South Col, refused to let other groups use his radio after their batteries were depleted during the storm"
+        }
+      ],
       "kind": "incident",
       "event": "The IMAX team's radio batteries at Camp 2 are dead; its leader asks the South African team to lend a radio for the rescue and is refused.",
       "sources": [
@@ -1954,7 +3747,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "declined the request"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T08:40",
@@ -1968,8 +3763,48 @@
       "place": {
         "waypointId": "bc",
         "altM": null,
-        "description": "Base camp tally"
+        "description": "Base camp tally",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "base-camp-coordination",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": null,
+          "basis": "Every expedition team at BC is currently involved in this epic rescue"
+        },
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The count of climbers above the Col is not broken down by team.",
+          "basis": null
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The count of climbers above the Col is not broken down by team.",
+          "basis": null
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The count of climbers above the Col is not broken down by team.",
+          "basis": null
+        }
+      ],
       "kind": "outcome",
       "event": "Base camp's count of climbers still out above the South Col falls from 21 at midnight to 10.",
       "sources": [
@@ -1983,7 +3818,9 @@
           "quote": "by 8:40 this morning that number had reduced to 10",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T09:00",
@@ -1995,8 +3832,30 @@
       "place": {
         "waypointId": "south-summit",
         "altM": null,
-        "description": "South Summit"
+        "description": "South Summit",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader",
+          "waypointId": "south-summit",
+          "altM": null,
+          "description": null,
+          "basis": "had apparently not been able to begin the descent from the South Summit"
+        },
+        {
+          "teamId": "base-camp-coordination",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account does not say where the person speaking to him on the radio was at this hour.",
+          "basis": null
+        }
+      ],
       "kind": "incident",
       "event": "The Adventure Consultants leader has cleared his oxygen mask but says frostbitten hands and feet make it hard to work the fixed ropes. He has not started down.",
       "sources": [
@@ -2008,7 +3867,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "\"Just get yourself down.\""
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T09:30",
@@ -2021,8 +3882,39 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "the sirdar and one other Sherpa setting out",
+          "waypointId": "c4",
+          "altM": null,
+          "description": "The two Sherpa left from Camp 4; the leader they went for was believed to be near the South Summit.",
+          "basis": "departed from Camp IV to search for"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "elsewhere",
+          "part": "expedition leader, the object of the search",
+          "waypointId": null,
+          "altM": null,
+          "description": "Believed to be 400 m above Camp 4.",
+          "basis": "were believed to be 400 m (1,300 ft) above Camp IV"
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "elsewhere",
+          "part": "expedition leader, the object of the search",
+          "waypointId": null,
+          "altM": null,
+          "description": "Believed to be 400 m above Camp 4.",
+          "basis": "were believed to be 400 m (1,300 ft) above Camp IV"
+        }
+      ],
       "kind": "rescue",
       "event": "Five Sherpa leave Camp 4: two to try to reach the Adventure Consultants leader near the South Summit, three for the Mountain Madness and Taiwanese leaders above the camp.",
       "sources": [
@@ -2035,7 +3927,9 @@
           "quote": "rescue was mounted for him after early morning winds",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T16:00",
@@ -2046,8 +3940,38 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Southeast Ridge below the South Summit"
+        "description": "Southeast Ridge below the South Summit",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "Their high point: within 240 m of the South Summit (timeline)",
+            "basis": "They had climbed to within 240 m (790 ft) of the South Summit but had been forced by the weather to turn back."
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "Their high point: on the Southeast Ridge some 200 m below the leader (base camp statement)",
+            "basis": "on the SE ridge, some 200m below him and descended to the South Col fearing for their own lives"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "elsewhere",
+          "part": "the sirdar and one other Sherpa",
+          "waypointId": "c4",
+          "altM": null,
+          "description": "Back at Camp 4 at about 4 p.m.; the high point described by the entry was reached earlier.",
+          "basis": "returned to Camp IV. They had climbed to within 240 m (790 ft) of the South Summit"
+        }
+      ],
       "kind": "rescue",
       "event": "The two Adventure Consultants Sherpa return to Camp 4, turned back by wind and cold below the South Summit. They leave oxygen and a flask at their high point. The timeline gives 240 m below the South Summit; the base camp statement in the Himalayan Database gives about 200 m below the leader.",
       "sources": [
@@ -2060,7 +3984,11 @@
           "quote": "on the SE ridge, some 200m below him and descended to the South Col fearing for their own lives",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "place"
+      ],
+      "disputeNote": "How high the two Sherpa got: within 240 m of the South Summit (timeline) or some 200 m below the leader (base camp statement). The two are measured from different points and may not conflict."
     },
     {
       "time": "1996-05-11T16:00",
@@ -2072,8 +4000,30 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "entry-place",
+          "part": "expedition leader, brought in by three Sherpa",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "three more Sherpas returned to Camp IV"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "elsewhere",
+          "part": "expedition leader",
+          "waypointId": null,
+          "altM": null,
+          "description": "About 300 m above Camp 4, where the Sherpa had found him.",
+          "basis": "about 300 m (980 ft) above the camp"
+        }
+      ],
       "kind": "rescue",
       "event": "Three Sherpa bring the badly frostbitten Taiwanese leader into Camp 4. They found the Mountain Madness leader beside him, barely breathing and unresponsive, and could not bring both down.",
       "sources": [
@@ -2085,7 +4035,9 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "they were only able to give him palliative care before rescuing"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T16:30",
@@ -2096,8 +4048,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "one client",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "abandoned as dead, stumbled into Camp IV"
+        }
+      ],
       "kind": "outcome",
       "event": "The Adventure Consultants client left for dead on the Col walks into Camp 4 unaided, with severe frostbite to hands and face. He is given oxygen and warmed. One line of the Himalayan Database record has him arriving about 5 a.m.; its base camp statement says he had been in the open almost 20 hours.",
       "sources": [
@@ -2114,7 +4079,11 @@
           "url": "https://explorersweb.com/weekend-warmup-revisiting-1996-mount-everest-disaster/",
           "quote": "somehow made it to Camp 4 the next afternoon"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "When he walked into camp: 4:30 p.m. on 11 May (timeline; 'the next afternoon', ExplorersWeb) or about 5 a.m. in one line of the Himalayan Database record."
     },
     {
       "time": "1996-05-11T17:00",
@@ -2125,8 +4094,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col"
+        "description": "Camp 4, South Col",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "departed Camp IV"
+        }
+      ],
       "kind": "rescue",
       "event": "The Mountain Madness lead guide leaves Camp 4 to climb to his expedition leader, carrying dexamethasone.",
       "sources": [
@@ -2134,7 +4116,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "an injection of dexamethasone if he found him"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T18:20",
@@ -2146,8 +4130,30 @@
       "place": {
         "waypointId": "south-summit",
         "altM": null,
-        "description": "Near the South Summit"
+        "description": "Near the South Summit",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "expedition leader",
+          "waypointId": "south-summit",
+          "altM": null,
+          "description": null,
+          "basis": "near the South Summit into a telephone call with his pregnant wife in New Zealand"
+        },
+        {
+          "teamId": "base-camp-coordination",
+          "at": "elsewhere",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Base camp, relaying the calls.",
+          "basis": "was informed from BC that the Sherpas performing the rescue had to turn back"
+        }
+      ],
       "kind": "outcome",
       "event": "Base camp patches the Adventure Consultants leader through to his wife by satellite phone. He has been told the rescue cannot reach him until the next day. He is not heard from again and dies near the South Summit.",
       "sources": [
@@ -2165,7 +4171,9 @@
           "quote": "After a call to his wife he turned off his radio and was not heard from again.",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-11T19:05",
@@ -2175,9 +4183,47 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 8300,
-        "description": "Southeast Ridge, about 300 m above Camp 4 per the timeline; 8,300 m per the main article's fatality list"
+        "altM": null,
+        "description": "Southeast Ridge, about 300 m above Camp 4 per the timeline; 8,300 m per the main article's fatality list",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "300 m above Camp 4 (timeline)",
+            "basis": "300 m (980 ft) above Camp IV"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": 8300,
+            "altRangeM": null,
+            "description": "Southeast Ridge, 8,300 m (main article, fatality list)",
+            "basis": "Southeast Ridge, 8,300 m"
+          },
+          {
+            "role": null,
+            "waypointId": "balcony",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Southeast Ridge balcony, 350 m below the South Summit (main article, list of participants)",
+            "basis": "expedition leader; died on the Southeast ridge balcony 350 m (1,150 ft) below the South Summit"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "mountain-madness",
+          "at": "entry-place",
+          "part": "lead guide and the expedition leader's body",
+          "waypointId": null,
+          "altM": null,
+          "description": "Where the leader's body was found; the accounts give different heights (see place.options).",
+          "basis": "300 m (980 ft) above Camp IV"
+        }
+      ],
       "kind": "outcome",
       "event": "The lead guide reaches the Mountain Madness leader and finds him dead.",
       "sources": [
@@ -2189,7 +4235,11 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "frozen body at around 19:00"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "place"
+      ],
+      "disputeNote": "Where the Mountain Madness leader died: 300 m above Camp 4, at 8,300 m, or at the Balcony 350 m below the South Summit, depending on the account. The time is not disputed."
     },
     {
       "time": "1996-05-11",
@@ -2200,10 +4250,41 @@
         "taiwanese-expedition"
       ],
       "place": {
-        "waypointId": "c4",
+        "waypointId": null,
         "altM": null,
-        "description": "South Col and above"
+        "description": "South Col and above",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The report gives a wind speed for 'that evening' without a place, and does not say where the guide who gave it was.",
+          "basis": null
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Not placed by the report.",
+          "basis": null
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Not placed by the report.",
+          "basis": null
+        }
+      ],
       "kind": "weather",
       "event": "Wind strengthens again on the evening of 11 May, by the report of an Adventure Consultants guide in a telephone interview on 15 May, who put it at 80-100 km/h. (The record's words are \"that evening\", following a sentence about 11 May.)",
       "sources": [
@@ -2217,7 +4298,9 @@
           "quote": "15 May 96 (by telephone)",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-12",
@@ -2231,8 +4314,48 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Camp 4, South Col, descending"
+        "description": "Camp 4, South Col, descending",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "the frostbitten client and the other survivors at Camp 4",
+          "waypointId": "c4",
+          "altM": null,
+          "description": null,
+          "basis": "was still conscious when the survivors in Camp IV prepared to evacuate"
+        },
+        {
+          "teamId": "mountain-madness",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The accounts read do not say which Mountain Madness members were still at Camp 4 on 12 May; the timeline has one client going down to Camp 2 on 11 May.",
+          "basis": null
+        },
+        {
+          "teamId": "other-expeditions",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The base camp letter of 11 May says a rescue was being mounted by climbers then at Camps 2 and 3; where they were on 12 May is not given.",
+          "basis": null
+        },
+        {
+          "teamId": "imax-expedition",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The accounts read do not place the IMAX team on 12 May.",
+          "basis": null
+        }
+      ],
       "kind": "rescue",
       "event": "The survivors still at Camp 4 prepare to evacuate. The frostbitten Adventure Consultants client, whose tent collapsed in the night, is found still conscious and is escorted down over two days with the help of climbers from several expeditions; the base camp letter of 11 May says a rescue for those at the Col had been mounted by climbers at Camps 2 and 3. The timeline has climbers at Camp 4 being woken to prepare to descend on the morning of 11 May, so not all survivors left on 12 May.",
       "sources": [
@@ -2257,7 +4380,9 @@
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
           "quote": "to tell them to prepare to descend from Camp IV and the South Col"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-13",
@@ -2270,8 +4395,39 @@
       "place": {
         "waypointId": "c1",
         "altM": null,
-        "description": "Near Camp 1, top of the Khumbu Icefall"
+        "description": "Near Camp 1, top of the Khumbu Icefall",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "the frostbitten client",
+          "waypointId": "c1",
+          "altM": null,
+          "description": null,
+          "basis": "made a dangerous landing of a helicopter near Camp I and evacuated them to a hospital"
+        },
+        {
+          "teamId": "taiwanese-expedition",
+          "at": "entry-place",
+          "part": "expedition leader",
+          "waypointId": "c1",
+          "altM": null,
+          "description": null,
+          "basis": "made a dangerous landing of a helicopter near Camp I and evacuated them to a hospital"
+        },
+        {
+          "teamId": "other-expeditions",
+          "at": "entry-place",
+          "part": "the climbers and Sherpa who brought them down",
+          "waypointId": "c1",
+          "altM": null,
+          "description": null,
+          "basis": "led and carried them downward from Camp IV on the South Col to Camp I"
+        }
+      ],
       "kind": "rescue",
       "event": "The frostbitten Adventure Consultants client and the Taiwanese leader are flown out by a Nepalese military helicopter that lands near Camp 1, at about 6,100 m the highest helicopter landing made to that date.",
       "sources": [
@@ -2288,7 +4444,9 @@
           "quote": "from the top of the notoriously difficult and dangerous Khumbu Icefall",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "1996-05-23",
@@ -2300,8 +4458,30 @@
       "place": {
         "waypointId": "south-summit",
         "altM": null,
-        "description": "Just below the South Summit"
+        "description": "Just below the South Summit",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "imax-expedition",
+          "at": "entry-place",
+          "part": "members descending the mountain",
+          "waypointId": "south-summit",
+          "altM": null,
+          "description": null,
+          "basis": "just below the South Summit"
+        },
+        {
+          "teamId": "adventure-consultants",
+          "at": "entry-place",
+          "part": "the expedition leader's body",
+          "waypointId": "south-summit",
+          "altM": null,
+          "description": null,
+          "basis": "just below the South Summit"
+        }
+      ],
       "kind": "outcome",
       "event": "Members of the IMAX expedition, descending the mountain, find the body of the Adventure Consultants leader just below the South Summit. The bodies of the Adventure Consultants guide and client lost above the South Summit have not been found.",
       "sources": [
@@ -2313,7 +4493,9 @@
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
           "quote": "have never been found"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     }
   ],
   "decisionPoints": [

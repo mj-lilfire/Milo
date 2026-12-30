@@ -104,3 +104,8 @@ Still not settled (in addition to the list above):
 - #12, #26 use "span" for several teams' camps at different heights rather than for one continuous span; a map reading "span" as a stretch of route would be wrong for these.
 - #33 Alpine Ascents record says its leader went to 6500 m "with" the IMG leader, while the IMG record puts its leader "a few hundred meters above C2"; the IMG item carries no altitude.
 - Base camp teamPlaces carry the route's 4800 m although teams' own camp lists give 4600-5200 m.
+
+Review fixes, 2026-12-30 (after the honesty review of the Replay view)
+
+- No change to the case file. Entries 14, 15 and 22 (one stated place, with "place" in disputeAbout) are now drawn dashed and said to be disputed.
+- Names file: notes on where a spelling was read ("HDB member list", "alanarnette.com") moved out of nameVariants into variantNotes, one per variant, so a variant is a spelling only.

@@ -1,5 +1,6 @@
-// Replay view logic without the DOM: wording for certainty and outcome, grouping by day, where
-// each team is at a step, map markers, and the "what if" form, its plan and its summary rows.
+// Replay view logic without the DOM: wording for certainty and outcome, grouping by day, the place
+// of an entry and the teams its account places, map markers, source links with or without their
+// address, and the "what if" form, its plan and its summary rows.
 // Nothing here judges an event: it restates the case file and the simulator's output.
 
 const DAY_MS = 86400000;
@@ -9,13 +10,14 @@ const MINUS = '\u2212';
 
 export const WHAT_IF_HEADING = 'Simulator output for a different input';
 export const NOT_STATED_HEADING = 'Teams not named in this entry';
+export const SHOW_NAMES_LABEL = 'Show names';
 export const NO_VALUE_TEXT = 'no sourced value';
 
 /** Certainty in words; the word is always shown, colour is never the only carrier. */
 export const CERTAINTY_WORDS = Object.freeze({
   reported: Object.freeze({ word: 'Reported', title: 'The sources give this time.' }),
   approximate: Object.freeze({ word: 'Approximate', title: 'The sources give this time as approximate, or it is read from a looser statement.' }),
-  disputed: Object.freeze({ word: 'Disputed', title: 'The case marks this entry as disputed: published accounts differ on when it happened, or on whether or where it did. The tool does not choose between them.' }),
+  disputed: Object.freeze({ word: 'Disputed', title: 'Published accounts differ on when this happened. The tool does not choose between them.' }),
 });
 
 /** The case file's own outcome class, in words. */
@@ -96,73 +98,253 @@ function positionLabel(position) {
   return 'a point on the route line';
 }
 
-/** Shown with the place of an entry, wherever teams are listed beside it. */
-export const PLACE_NOTE = 'An entry gives the place of the event and names every team it involves. It does not say that each named team was at that place, so no team is drawn on the map: the marker is the place of the entry.';
+/** Said wherever a point is placed by altitude and not at a waypoint. */
+export const APPROXIMATE_POINT = 'placed by altitude along a straight route line; approximate';
+const pointLabel = (position) => (position.waypointName ? position.waypointName : `${positionLabel(position)} (${APPROXIMATE_POINT})`);
 
-// Wording by which a place description gives more than one place, a span, or a place only loosely.
-const LOOSE_PLACE = /\b(or|another|between|towards?|to|and|then|either|differ(?:s|ent)?|one (?:account|source|report)|some reports|near|above|below|beneath|descending|descent|down|observed|seen|somewhere)\b|\/|;(?!\s*the source gives\b)/i;
+/** Shown with the place of an entry, wherever teams are listed beside it. */
+export const PLACE_NOTE = 'The numbered marker is the place of the event. A lettered marker is a team, drawn only where the account of this entry places that team and gives a waypoint or an altitude for it. A team said to be at a place the account gives only relative to another place is listed in words and not drawn. Every other team is listed below as not placed. Nothing is carried over from an earlier entry.';
+
+/** Wording used in place of the map wording when a 3D host draws the picture (embedded page). */
+export const HOST_MAP_NOTE = 'In this layout the 3D host draws the picture. It is not sent the place of this entry or the teams of this case, so neither is shown in it: any team markers in the host picture belong to the live sample scenario, not to this case. The places are given here in words only.';
+export const HOST_PLACE_NOTE = 'The place of the event and the teams the account places are listed in words. Nothing is carried over from an earlier entry.';
+export const HOST_ON_MAP_HEADING = 'Teams the account places at a point';
+export const HOST_IN_WORDS_HEADING = 'Placed in words only';
+
+export const NOT_PLACED_HEADING = 'Not placed by the account';
+export const IN_WORDS_HEADING = 'Placed in words only, not drawn';
+export const ON_MAP_HEADING = 'Teams on the map';
+
+/** How the account gives the place of an entry, in words. */
+export const PLACE_CERTAINTY_WORDS = Object.freeze({
+  stated: Object.freeze({ word: 'One place', title: 'The account gives one place for this entry.' }),
+  span: Object.freeze({ word: 'A span', title: 'The account gives a stretch of the route or several places for this entry, not one place.' }),
+  alternatives: Object.freeze({ word: 'More than one way', title: 'The place of this entry is given in more than one way. Where the case marks the place as disputed the accounts differ on it. The tool does not choose between them.' }),
+  relative: Object.freeze({ word: 'Relative', title: 'The account gives the place only relative to another place, so no point is drawn.' }),
+  'not-stated': Object.freeze({ word: 'Not stated', title: 'The account gives no place for this entry.' }),
+});
+
+/** What an entry can be disputed about, as the case file marks it. */
+export const DISPUTE_WORDS = Object.freeze({ time: 'time', place: 'place', event: 'event', outcome: 'outcome' });
+
+/** "time, place and outcome" for an entry's disputeAbout; '' when nothing is marked. */
+export function disputeText(step) {
+  const w = (step.disputeAbout ?? []).map((d) => DISPUTE_WORDS[d] ?? d);
+  return w.length <= 1 ? w.join('') : `${w.slice(0, -1).join(', ')} and ${w[w.length - 1]}`;
+}
+
+const ROLE_WORDS = Object.freeze({ from: 'from', to: 'to', alternative: 'or, in another account' });
+const letter = (i) => String.fromCharCode(97 + (i % 26));
+const altText = (m) => `${Math.round(m).toLocaleString('en-GB')} m`;
 
 /**
- * Why the drawn point is only one reading of an entry's place: [] when the entry gives one place
- * and nothing about it is marked disputed. The tool does not choose between versions; it says
- * that the point drawn is one of them.
+ * The place of an entry as the map and the text beside it show it: one solid mark for one
+ * stated place, a dashed mark for each part of a span or each differing version that can be
+ * placed, and no mark for a place that is relative or not stated. Nothing is chosen between
+ * versions: every one that can be drawn is drawn.
  */
-export function placeDoubts(step) {
-  const out = [];
-  if (LOOSE_PLACE.test(step.place.description)) out.push('the entry gives more than one place, a span, or a place relative to another');
-  if (step.timeCertainty === 'disputed') out.push('the case marks this entry as disputed');
-  if (step.disputedIndexes.length) out.push('a disputed point is linked to this entry');
-  return out;
+export function placeAtStep(step) {
+  const n = step.index + 1;
+  const { certainty, options } = step.place;
+  // Whether the case itself marks the place of this entry as disputed (its disputeAbout).
+  const disputed = (step.disputeAbout ?? []).includes('place');
+  const marks = [];
+  const parts = options.map((o) => ({
+    letter: letter(o.index), role: o.role, roleWord: o.role ? ROLE_WORDS[o.role] : null, description: o.description, basis: o.basis,
+    drawn: Boolean(o.position || o.rangePositions),
+    where: o.position ? positionLabel(o.position) : o.rangePositions ? `${altText(o.altRangeM.min)} to ${altText(o.altRangeM.max)} on the route line` : null,
+    notDrawnReason: o.position || o.rangePositions ? null : o.noPositionReason,
+  }));
+  if (certainty === 'stated' && step.position) {
+    // One place in this entry, but the case marks the place as disputed: dashed, and said.
+    marks.push({ id: `replay:entry-${step.index}`, xKm: step.position.xKm, yKm: step.position.yKm, altM: step.position.altM, label: String(n), letters: [], kind: disputed ? 'event-disputed' : 'event', dashed: disputed,
+      title: `Place of entry ${n}: ${pointLabel(step.position)}.${disputed ? ' The case marks the place of this entry as disputed; this is the place the entry gives, and the tool does not choose between the accounts.' : ''}` });
+  } else if (certainty === 'span' || certainty === 'alternatives') {
+    const what = certainty === 'span' ? 'Part of the span' : disputed ? 'One version of the place' : 'One of the ways the account gives the place';
+    // Options that fall on the same point share one mark, so no version sits on top of another.
+    const groups = new Map();
+    const add = (pos, o, end = null) => {
+      const key = `${pos.xKm.toFixed(4)},${pos.yKm.toFixed(4)}`;
+      if (!groups.has(key)) groups.set(key, { pos, items: [] });
+      groups.get(key).items.push({ o, end });
+    };
+    for (const o of options) {
+      if (o.position) add(o.position, o);
+      else if (o.rangePositions) { add(o.rangePositions[0], o, 'lower end'); add(o.rangePositions[1], o, 'upper end'); }
+    }
+    for (const g of groups.values()) {
+      const letters = [...new Set(g.items.map((it) => letter(it.o.index)))];
+      // One letter for one option; "37×3" where three options share the point (the label has to stay short).
+      marks.push({ id: `replay:entry-${step.index}-${letters.join('')}${g.items[0].end ? `-${g.items[0].end.split(' ')[0]}` : ''}`, xKm: g.pos.xKm, yKm: g.pos.yKm, altM: g.pos.altM,
+        label: letters.length === 1 ? `${n}${letters[0]}` : `${n}\u00d7${letters.length}`, letters, kind: 'event-option', dashed: true,
+        title: `${what} of entry ${n}, ${g.items.map((it) => `${letter(it.o.index)}${it.o.role ? ` (${ROLE_WORDS[it.o.role]})` : ''}${it.end ? `, ${it.end}` : ''}: ${it.o.description}`).join('; ')}. ${certainty === 'span' ? 'The entry covers more than this one point.' : disputed ? 'Accounts differ; the tool does not choose between them.' : 'The case does not mark the place as disputed; the tool does not choose between them.'}` });
+    }
+  }
+  const reason = certainty === 'stated' ? step.noPositionReason
+    : marks.length ? null
+      : certainty === 'span' || certainty === 'alternatives' ? `${step.noPositionReason}, and none of them names a waypoint or an altitude that can be drawn` : step.noPositionReason;
+  return {
+    stepIndex: step.index, certainty, word: PLACE_CERTAINTY_WORDS[certainty]?.word ?? certainty,
+    description: step.place.description, drawn: marks.length > 0, marks, parts, disputed,
+    where: certainty === 'stated' && step.position ? positionLabel(step.position) : null,
+    basis: certainty === 'stated' ? step.positionBasis : null,
+    note: certainty === 'stated' && step.position ? (step.position.waypointId ? 'Route waypoint; its position is not verified.' : 'Placed by altitude along a straight route line; approximate.') : null,
+    noMarkReason: marks.length ? null : sentence(reason),
+  };
+}
+
+/** The line under an entry in the timeline saying how its place is given and whether it is drawn. */
+export function placeDrawnText(step, { map = true } = {}) {
+  const p = placeAtStep(step);
+  const k = p.parts.length;
+  const drawn = p.parts.filter((x) => x.drawn).length;
+  // Without a map of its own (a 3D host draws the picture) the line says how the place is given and no more.
+  if (!map) {
+    if (p.certainty === 'stated') return p.drawn ? `one place: ${p.basis}${p.disputed ? '; the case marks it disputed' : ''}` : `one place, with no point: ${step.noPositionReason}`;
+    if (p.certainty === 'span') return `a span in ${k} part${k === 1 ? '' : 's'}`;
+    if (p.certainty === 'alternatives') return p.disputed ? `accounts differ, ${k} version${k === 1 ? '' : 's'}` : `given in ${k} way${k === 1 ? '' : 's'}; the case does not mark the place as disputed`;
+    if (p.certainty === 'relative') return 'given only relative to another place';
+    return 'not stated by the account';
+  }
+  if (p.certainty === 'stated') return p.drawn ? `one place, drawn ${p.disputed ? 'dashed (the case marks the place as disputed) ' : ''}at ${p.basis}` : `one place, not drawn: ${step.noPositionReason}`;
+  if (p.certainty === 'span') return `a span in ${k} part${k === 1 ? '' : 's'}; ${drawn ? `${drawn} drawn dashed` : 'none can be drawn'}`;
+  if (p.certainty === 'alternatives') {
+    return p.disputed ? `accounts differ, ${k} version${k === 1 ? '' : 's'}; ${drawn ? `${drawn} drawn dashed, each as one version` : 'none can be drawn'}`
+      : `given in ${k} way${k === 1 ? '' : 's'}, not marked as disputed; ${drawn ? `${drawn} drawn dashed` : 'none can be drawn'}`;
+  }
+  if (p.certainty === 'relative') return 'given only relative to another place; not drawn';
+  return 'not stated by the account; not drawn';
+}
+
+/** The one line under the pinned map on narrow screens; kept short, it must fit two or three lines on a phone. */
+export function pinCaption(positions, { map = true } = {}) {
+  const p = positions.place;
+  const n = p.stepIndex + 1;
+  const ds = map ? ' dashed' : '';
+  const eventPart = p.certainty === 'stated' ? (p.drawn ? `${p.where}${p.disputed ? ' (place disputed)' : ''}` : 'one place, no point')
+    : p.certainty === 'span' ? (map ? `a span, ${p.marks.length}${ds} marker${p.marks.length === 1 ? '' : 's'}` : `a span, ${p.marks.length} point${p.marks.length === 1 ? '' : 's'}`)
+      : p.certainty === 'alternatives' ? `place given ${p.parts.length} ways, ${p.marks.length}${map ? ' drawn' : ' with a point'}`
+        : p.certainty === 'relative' ? `relative place${map ? ', not drawn' : ''}` : 'no place stated';
+  const teams = positions.onMap.length ? `teams${map ? '' : ' at a point'}: ${positions.onMap.map((t) => (t.part ? `${t.code} (part)` : t.code)).join(', ')}` : (map ? 'no team drawn' : 'no team at a point');
+  return `Entry ${n}: ${eventPart} \u00b7 ${teams}`;
 }
 
 /**
- * What the map and the list beside it show at one step: the place of the entry (where the account
- * gives one that can be drawn), the teams the entry names, and the teams it does not name. No
- * team is given a position: the case files hold the place of each event, not of each team.
- * Nothing is interpolated between entries and nothing is carried forward onto the map.
+ * What the map and the lists beside it show at one step: the place of the event, the teams the
+ * account of this entry places (drawn where it gives a waypoint or an altitude, listed in words
+ * where it does not), the teams it names without placing, and the teams it does not name.
+ * A team's place comes only from this entry's own teamPlaces: nothing is interpolated between
+ * entries and nothing is carried forward from an earlier one.
  */
 export function positionsAtStep(replay, stepIndex) {
   const step = replay.steps[stepIndex];
   const codes = teamCodes(replay);
-  if (!step) return { step: null, place: null, noPlaceReason: null, named: [], notNamed: [] };
+  if (!step) return { step: null, place: null, noPlaceReason: null, onMap: [], inWords: [], notPlaced: [], named: [], notNamed: [] };
   const team = (t) => ({ teamId: t.id, code: codes.get(t.id), label: t.label });
-  const doubts = placeDoubts(step);
-  const place = step.position ? {
-    stepIndex: step.index,
-    xKm: step.position.xKm, yKm: step.position.yKm, altM: step.position.altM,
-    where: positionLabel(step.position), basis: step.positionBasis,
-    oneReading: doubts.length > 0, doubts,
-    note: step.position.waypointId ? 'Route waypoint; its position is not verified.' : 'Placed by altitude along a straight route line; approximate.',
-    disputedIndexes: [...step.disputedIndexes],
-  } : null;
-  const named = replay.teams.filter((t) => step.teamIds.includes(t.id)).map((t) => ({
-    ...team(t), text: 'Named in this entry. Where this team was is not stated for it.',
-  }));
+  const place = placeAtStep(step);
+  const onMap = [];
+  const inWords = [];
+  const notPlaced = [];
+  for (const tp of step.teamPlaces) {
+    const t = replay.teams.find((x) => x.id === tp.teamId);
+    const base = { ...team(t), at: tp.at, part: tp.part, description: tp.description, basis: tp.basis };
+    if (tp.placed) {
+      // A point placed by altitude says so in the row and in the marker title, as the event marker does.
+      onMap.push({ ...base, xKm: tp.position.xKm, yKm: tp.position.yKm, altM: tp.position.altM, where: pointLabel(tp.position), approximate: !tp.position.waypointId, positionBasis: tp.positionBasis,
+        text: `${tp.at === 'elsewhere' ? 'The account puts this team away from the place of this entry' : 'The account puts this team at the place of this entry'}: ${pointLabel(tp.position)}.` });
+    } else if (tp.located && tp.at !== 'not-stated') {
+      inWords.push({ ...base, text: `${tp.at === 'elsewhere' ? 'The account puts this team away from the place of this entry' : 'The account puts this team at the place of this entry'}. Not drawn: ${tp.notPlacedReason}.` });
+    } else {
+      notPlaced.push({ ...base, basis: null, located: tp.located, locatedNote: tp.located ? null : tp.locatedNote,
+        text: tp.located ? 'Named in this entry. The account does not say where this team was.' : 'Named in this entry. Never drawn: this label covers several separate parties and has no single position.' });
+    }
+  }
   const notNamed = replay.teams.filter((t) => !step.teamIds.includes(t.id)).map((t) => {
     const last = [...replay.steps.slice(0, stepIndex)].reverse().find((x) => x.teamIds.includes(t.id)) ?? null;
     return {
       ...team(t),
       text: last ? 'Not named in this entry.' : 'Not named in this entry or in any entry before it.',
-      lastNamed: last ? { stepIndex: last.index, when: stepWhenText(last), place: last.position ? positionLabel(last.position) : null } : null,
+      lastNamed: last ? { stepIndex: last.index, when: stepWhenText(last) } : null,
     };
   });
-  return { step, place, noPlaceReason: place ? null : sentence(step.noPositionReason), named, notNamed };
+  return { step, place, noPlaceReason: place.noMarkReason, onMap, inWords, notPlaced, named: [...onMap, ...inWords, ...notPlaced], notNamed };
 }
 
-/** The one marker of a step for the shared terrain view: the place of the entry, never a team. */
+/**
+ * Markers of a step for the shared terrain view: the place of the event (solid for one stated
+ * place, dashed for each part of a span or each version), then one marker for each team the
+ * account of this entry places with a waypoint or an altitude. No other team is drawn.
+ */
 export function markersFor(positions) {
-  const { place, named } = positions ?? {};
+  const { place, onMap } = positions ?? {};
   if (!place) return [];
-  const names = named.length ? `Teams named in the entry: ${named.map((t) => `${t.code} ${t.label}`).join('; ')}. The entry does not say each of them was here.` : 'The entry names no team.';
-  return [{
-    id: `replay:entry-${place.stepIndex}`,
-    xKm: place.xKm, yKm: place.yKm, altM: place.altM,
-    label: String(place.stepIndex + 1),
-    // Drawn dashed where the point is one of several readings of the place.
-    kind: place.oneReading ? 'event-reading' : 'event',
-    oneReading: place.oneReading,
-    title: `${place.oneReading ? 'One reading of the place' : 'Place'} of entry ${place.stepIndex + 1}: ${place.where}${place.oneReading ? ` (${place.doubts.join('; ')})` : ''}. ${names}`,
-  }];
+  const teams = onMap.map((t) => ({
+    id: `replay:team-${t.teamId}`,
+    xKm: t.xKm, yKm: t.yKm, altM: t.altM,
+    // The letter only, so markers at one point can sit side by side; a part is marked by the dashed
+    // ring and the word "part" under it (replay.css), and said in the title and in the list.
+    label: t.code,
+    kind: t.part ? 'team-part' : 'team',
+    teamId: t.teamId, part: t.part, basis: t.basis,
+    title: `Team ${t.code}${t.part ? `, part of it only (${t.part})` : ''}: placed by the account ${t.at === 'elsewhere' ? 'away from the place of this entry, ' : ''}at ${t.where}. Words of the account: \u201c${t.basis}\u201d`,
+  }));
+  return [...place.marks.map(({ dashed, ...mk }) => ({ ...mk, oneReading: dashed })), ...teams];
+}
+
+/**
+ * Parts of a text for printing with names. A possessive stays with its role phrase, so the name
+ * follows it: "the son's (Name) account", not "the son (Name)'s account". The words are unchanged.
+ */
+export function nameParts(parts) {
+  const out = parts.map((p) => ({ ...p }));
+  for (let i = 0; i < out.length - 1; i++) {
+    const m = out[i].names ? /^['\u2019]s(?![A-Za-z])/.exec(out[i + 1].text) : null;
+    if (!m || out[i + 1].names) continue;
+    out[i].text += m[0];
+    out[i + 1].text = out[i + 1].text.slice(m[0].length);
+  }
+  return out.filter((p) => p.names || p.text !== '');
+}
+
+/** The site a source address belongs to, for showing a link without its address. */
+export function siteName(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'source'; }
+}
+
+/**
+ * How a source link is written. With names shown the address is printed in full under the link.
+ * With names hidden every source is shown by its site name only, with no address and no link
+ * target (href is null): an address can carry a person's name, and with names hidden the names
+ * file is not read, so the tool cannot tell which addresses do.
+ */
+export function sourceLinkText(url, { showNames }) {
+  if (!showNames) return { text: siteName(url), href: null, printedUrl: null, note: null };
+  // "#POST:ExpList=..." is this project's way of writing a record that a site serves only from a
+  // search form: the address opens the form, and the part after #POST: is what to send with it.
+  const post = /#POST:(.+)$/.exec(String(url));
+  return {
+    text: siteName(url), href: url, printedUrl: url,
+    note: post ? `This address opens the site\u2019s search form, not the record itself. The record is reached by sending the form with ${post[1]}.` : null,
+  };
+}
+
+/** Said beside the names switch while names are hidden. */
+export const NAMES_HIDDEN_NOTE = 'They are hidden now: the names file is not read, and each source is shown by its site name only. A source address can contain a person\u2019s name, so addresses are neither printed nor linked while names are hidden; turn the switch on to follow a source.';
+
+/** Where the Show names choice is kept between visits. */
+export const SHOW_NAMES_KEY = 'summit8000.replay.showNames';
+export function readShowNames(storage) {
+  try { const v = storage?.getItem(SHOW_NAMES_KEY); return v === '0' ? false : v === '1' ? true : null; } catch { return null; }
+}
+export function writeShowNames(storage, on) {
+  try { storage?.setItem(SHOW_NAMES_KEY, on ? '1' : '0'); return true; } catch { return false; }
+}
+
+/** The chip beside a time: its certainty, and a time dispute the case marks without calling the time itself disputed. */
+export function timeChipText(step) {
+  const word = (CERTAINTY_WORDS[step.timeCertainty]?.word ?? step.timeCertainty).toLowerCase();
+  const part = step.timeCertainty !== 'disputed' && (step.disputeAbout ?? []).includes('time');
+  return `Time: ${word}${part ? '; part disputed' : ''}`;
 }
 
 /** A stable text for comparing two marker sets. */
@@ -179,8 +361,9 @@ export function whatIfTeams(casesCore, caseData, route, peak) {
     const c = plan.context;
     // Said in the team picker: the day is read from an entry the case itself marks disputed.
     const what = c.reachedSummitInCase ? 'summit' : 'high-point';
+    const about = c.highPointEntryDisputeAbout?.length ? ` (${c.highPointEntryDisputeAbout.map((d) => DISPUTE_WORDS[d] ?? d).join(', ')})` : '';
     const summitDoubt = !available || !c.highPointEntryDisputed ? null
-      : c.highPointEntryDisputeBasis === 'marked' ? `${what} entry is disputed in the case`
+      : c.highPointEntryDisputeBasis === 'marked' ? `${what} entry is disputed in the case${about}`
         : `a disputed point is linked to its ${what} entry`;
     return { teamId: team.id, label: team.label, available, reason, plan, summitDoubt };
   });
@@ -290,7 +473,7 @@ export function buildPlanFromForm(planResult, form, route) {
   const summitRow = form.nights[form.summitDay];
   if (summitRow.caseHigh !== summitWp.id) {
     const wp = route.waypoints.find((w) => w.id === summitRow.caseHigh);
-    adjustments.push(`The simulator models a push to the summit, so the summit is the high point of ${fmtCaseDate(summitRow.date)}. ${wp ? `The case's highest waypoint for this team that day is ${wp.name}` : 'The case gives no waypoint for this team that day'}; it has no entry naming the team at the summit.`);
+    adjustments.push(`The simulator models a push to the summit, so the summit is the high point of ${fmtCaseDate(summitRow.date)}. ${wp ? `The case's highest waypoint for this team that day is ${wp.name}` : 'The case gives no waypoint for this team that day'}; it has no entry placing the team on the summit.`);
   }
   if (form.nights.some((n) => n.sleepBasis === 'departure')) {
     adjustments.push('The night before the summit day is set to the camp of the case\'s departure entry; the case does not state the sleeping place separately.');
@@ -457,7 +640,7 @@ export function recordedForTeam(replay, planResult) {
     certainty: dep ? dep.timeCertainty : null, stepIndex: dep ? dep.index : null,
   });
   rows.push({
-    label: context.reachedSummitInCase ? 'First entry naming the team with the summit as its place' : 'Highest waypoint entry naming the team',
+    label: context.reachedSummitInCase ? 'First entry placing the team, or part of it, on the summit' : 'Highest waypoint at which an entry places the team',
     value: high ? `${stepWhenText(high)}: ${high.event}` : 'None.',
     certainty: high ? high.timeCertainty : null, stepIndex: high ? high.index : null,
   });

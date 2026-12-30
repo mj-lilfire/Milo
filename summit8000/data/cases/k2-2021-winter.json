@@ -15,43 +15,57 @@
       "id": "nepali-summit",
       "label": "Combined Nepali summit team (members of team A, team B and one Sherpa of the commercial team)",
       "size": 10,
-      "style": "Fixed ropes placed by the team during the push from Camp 3; supplemental oxygen used by the team, with one member reported to have climbed without it"
+      "style": "Fixed ropes placed by the team during the push from Camp 3; supplemental oxygen used by the team, with one member reported to have climbed without it",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "nepali-a",
       "label": "Three-person Nepali team (team A)",
       "size": 3,
-      "style": "Small team without clients; fixed the lower route early in the season"
+      "style": "Small team without clients; fixed the lower route early in the season",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "nepali-b",
       "label": "Nepali group of a leader and five Sherpa climbing under the commercial permit (team B)",
       "size": 6,
-      "style": "Fixed ropes; one member reported climbing without supplemental oxygen"
+      "style": "Fixed ropes; one member reported climbing without supplemental oxygen",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "commercial",
       "label": "Large commercial expedition (team C), including a rope-fixing Sherpa team",
       "size": 43,
-      "style": "Fully serviced commercial expedition: fixed ropes, Sherpa support, supplemental oxygen"
+      "style": "Fully serviced commercial expedition: fixed ropes, Sherpa support, supplemental oxygen",
+      "located": true,
+      "locatedNote": "A large party that was often split between camps; each teamPlaces item says in \"part\" which members the account locates."
     },
     {
       "id": "team-d",
       "label": "Icelandic-Pakistani three-person team (team D)",
       "size": 3,
-      "style": "Independent team; oxygen use reported differently by different sources"
+      "style": "Independent team; oxygen use reported differently by different sources",
+      "located": true,
+      "locatedNote": null
     },
     {
       "id": "no-o2",
       "label": "Climbers on the commercial permit attempting without supplemental oxygen (Spanish, Chilean and Italian climbers)",
       "size": null,
-      "style": "No supplemental oxygen; carrying their own tents and loads"
+      "style": "No supplemental oxygen; carrying their own tents and loads",
+      "located": true,
+      "locatedNote": "Not one roped party: three climbers on the commercial permit who moved as changing pairs; each teamPlaces item says in \"part\" which of them the account locates."
     },
     {
       "id": "search",
       "label": "Search effort: Pakistan Army Aviation helicopters and volunteer Pakistani climbers",
       "size": null,
-      "style": null
+      "style": null,
+      "located": false,
+      "locatedNote": "An aggregate of Army Aviation helicopter crews and two volunteer climbers; the accounts give the height the search flights reached but no single position for the effort, and do not say where the volunteers were on foot."
     }
   ],
   "timeline": [
@@ -64,9 +78,48 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 7000,
-        "description": "On the Abruzzi Spur near Camp 3; one account places the meeting of the two leaders at 7,000 m, another says they talked in Camp 2"
+        "altM": null,
+        "description": "On the Abruzzi Spur near Camp 3; one account places the meeting of the two leaders at 7,000 m, another says they talked in Camp 2",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": 7000,
+            "altRangeM": null,
+            "description": "Meeting at about 7,000 m, with team A near Camp 3",
+            "basis": "up at 7,000m was a positive step"
+          },
+          {
+            "role": null,
+            "waypointId": "c2",
+            "altM": null,
+            "altRangeM": null,
+            "description": "The two leaders talked in Camp 2",
+            "basis": "The two leaders talked in Camp 2"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-a",
+          "at": "entry-place",
+          "part": "team leader and the members fixing with him",
+          "waypointId": null,
+          "altM": null,
+          "description": "Fixing toward Camp 3; the meeting of the two leaders is placed at 7,000 m in one account and in Camp 2 in another",
+          "basis": "was fixing the route to Camp 3 but ran out of rope"
+        },
+        {
+          "teamId": "nepali-b",
+          "at": "entry-place",
+          "part": "team leader and the member who delivered the rope",
+          "waypointId": null,
+          "altM": null,
+          "description": "Brought rope up to team A; the meeting of the two leaders is placed at 7,000 m in one account and in Camp 2 in another",
+          "basis": "The two leaders talked in Camp 2"
+        }
+      ],
       "kind": "decision",
       "event": "Team A ran out of rope while fixing toward Camp 3; team B brought rope up and the two leaders talked about working together. One account dates this 29 December, another 30 December.",
       "sources": [
@@ -82,7 +135,12 @@
           "url": "https://explorersweb.com/mingma-david-sherpa-on-winter-k2/",
           "quote": "It was December 30, 2020."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time",
+        "place"
+      ],
+      "disputeNote": "The date (29 or 30 December) and the place of the leaders' meeting (7,000 m near Camp 3, or Camp 2) are given differently by two accounts."
     },
     {
       "time": "2021-01-10",
@@ -93,8 +151,21 @@
       "place": {
         "waypointId": "c2",
         "altM": null,
-        "description": "Camp 2"
+        "description": "Camp 2",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-b",
+          "at": "entry-place",
+          "part": "team leader and companions",
+          "waypointId": "c2",
+          "altM": null,
+          "description": "Camp 2",
+          "basis": "hurried to Camp 2 today, only to find tents and equipment destroyed and blown away"
+        }
+      ],
       "kind": "weather",
       "event": "After a week of storm winds, team B climbed from Base Camp to Camp 2 to check its camp and found tents and equipment destroyed or blown away; it returned to Base Camp.",
       "sources": [
@@ -106,7 +177,9 @@
           "url": "https://explorersweb.com/k2-chaos-at-camp-2/",
           "quote": "winds up to 120kph in recent days"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-13",
@@ -119,10 +192,79 @@
         "commercial"
       ],
       "place": {
-        "waypointId": "bc",
+        "waypointId": null,
         "altM": null,
-        "description": "Base Camp and the lower Abruzzi Spur"
+        "description": "Base Camp and the lower Abruzzi Spur",
+        "certainty": "span",
+        "options": [
+          {
+            "role": null,
+            "waypointId": "bc",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Base Camp, which climbers left that day",
+            "basis": "a number of climbers left Base Camp on their second acclimatization round"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": {
+              "min": 5150,
+              "max": 6700
+            },
+            "description": "The lower route between Base Camp and Camp 2 (heights of the two waypoints from the route file)",
+            "basis": "while on a BC to Camp 2 and back trip"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-a",
+          "at": "entry-place",
+          "part": "team leader",
+          "waypointId": "c2",
+          "altM": null,
+          "description": "Camp 2; the report says it assumes which climber of that first name is meant",
+          "basis": "is also in C2"
+        },
+        {
+          "teamId": "nepali-b",
+          "at": "elsewhere",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "On the way to Camp 3",
+          "basis": "group, meanwhile, is on its way to Camp 3"
+        },
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c2",
+          "altM": null,
+          "description": "Arrived in Camp 2 after the rockfall",
+          "basis": "when he finally arrived safely in Camp 2"
+        },
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Spanish and Chilean climbers",
+          "waypointId": "c1",
+          "altM": null,
+          "description": "Camp 1",
+          "basis": "are in Camp 1"
+        },
+        {
+          "teamId": "commercial",
+          "at": "entry-place",
+          "part": "two American clients",
+          "waypointId": null,
+          "altM": null,
+          "description": "Between Base Camp and Camp 2, on a round trip",
+          "basis": "were both hit on their arms by rocks while on a BC to Camp 2 and back trip"
+        }
+      ],
       "kind": "decision",
       "event": "Climbing resumed. Teams A and B merged their efforts. Climbers on the lower route reported heavy rockfall between Base Camp and Camp 2.",
       "sources": [
@@ -138,7 +280,9 @@
           "url": "https://explorersweb.com/k2-dodging-rocks/",
           "quote": "lots of rocks plummeting down our heads at 100kph"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-14",
@@ -149,8 +293,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7350,
-        "description": "Camp 3 at 7,350 m, a little higher than usual; ropes fixed above to 7,600 m"
+        "description": "Camp 3 at 7,350 m, a little higher than usual; ropes fixed above to 7,600 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c3",
+          "altM": 7350,
+          "description": "Camp 3; ropes fixed above it to 7,600 m",
+          "basis": "they reached, set up, and supplied Camp 3 at 7,350m"
+        }
+      ],
       "kind": "movement",
       "event": "A group of about ten Nepali climbers from teams A and B, with at least one Sherpa of the commercial team, reached, set up and supplied Camp 3 with ropes, oxygen, food and fuel, and fixed ropes above it to 7,600 m.",
       "sources": [
@@ -158,7 +315,9 @@
           "url": "https://explorersweb.com/k2-the-nepali-force-ties-winter-altitude-record/",
           "quote": "Together, they reached, set up, and supplied Camp 3 at 7,350m (a little higher than usual) with ropes, O2, food, and fuel. They also fixed ropes above C3 to 7,600m."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-15",
@@ -167,10 +326,23 @@
         "team-d"
       ],
       "place": {
-        "waypointId": "c2",
+        "waypointId": null,
         "altM": null,
-        "description": "Camp 2, described by the source as below the Black Pyramid (the source does not say which Camp 2 site)"
+        "description": "Camp 2, described by the source as below the Black Pyramid (the source does not say which Camp 2 site)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": "team leader and the older Pakistani member all day; the youngest member after his carry",
+          "waypointId": null,
+          "altM": null,
+          "description": "Another cited report of the same day says lower Camp 2. The youngest member went up to the lower Camp 3 at about 7,000 m with gear and came back",
+          "basis": "at lower Camp 2, where they had remained all day"
+        }
+      ],
       "kind": "decision",
       "event": "Team D stayed at Camp 2 for a second day because of a pessimistic forecast and strong wind at that camp. Its youngest member carried gear to the lower Camp 3 at about 7,000 m, learned there that the Nepali climbers would leave for the summit the next day, and returned to Camp 2.",
       "sources": [
@@ -186,7 +358,9 @@
           "url": "https://explorersweb.com/k2-sajid-sadparas-story/",
           "quote": "too far away to join the push"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-15",
@@ -197,8 +371,21 @@
       "place": {
         "waypointId": null,
         "altM": 7002,
-        "description": "Lower (\"Japanese\") Camp 3 above the Black Pyramid, about 7,000 m"
+        "description": "Lower (\"Japanese\") Camp 3 above the Black Pyramid, about 7,000 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Spanish and Chilean climbers",
+          "waypointId": null,
+          "altM": 7002,
+          "description": "Lower (\"Japanese\") Camp 3 above the Black Pyramid, about 7,000 m",
+          "basis": "reached Camp 3 and pitched their tiny, one-layer tent at 7,002m, above the Black Pyramid"
+        }
+      ],
       "kind": "decision",
       "event": "The Spanish and Chilean no-oxygen climbers reached the lower Camp 3 on an acclimatisation rotation and decided not to continue toward Camp 4 and the summit.",
       "sources": [
@@ -210,7 +397,9 @@
           "url": "https://explorersweb.com/k2-camp-4-reached-no-o2-climbers-in-c3-summit-push-tomorrow/",
           "quote": "We are climbing too heavily loaded, and without supplemental O2, the wind and cold hit us harder."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-15T15:30",
@@ -221,8 +410,21 @@
       "place": {
         "waypointId": "c4",
         "altM": 7800,
-        "description": "Camp 4 on the Shoulder, 7,800 m"
+        "description": "Camp 4 on the Shoulder, 7,800 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": "three members of the group",
+          "waypointId": "c4",
+          "altM": 7800,
+          "description": "Reached Camp 4, then returned to Camp 3; the position of the rest of the group at that hour is not given",
+          "basis": "made it to Camp 4 at 7,800m (slightly slower than the usual location) at 3:30 pm"
+        }
+      ],
       "kind": "movement",
       "event": "Three members of the Nepali group reached Camp 4 after more than eight hours of rope fixing. An impassable crevasse on the usual line forced them back almost to Camp 3 and onto a line further left toward the Cesen route. A fourth climber turned back shortly before Camp 4 when he ran out of fixing rope. The three returned to Camp 3.",
       "sources": [
@@ -242,7 +444,9 @@
           "url": "https://explorersweb.com/k2-camp-4-reached-no-o2-climbers-in-c3-summit-push-tomorrow/",
           "quote": "turned back shortly before reaching it when he ran out of fixing ropes"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-15",
@@ -251,10 +455,40 @@
         "nepali-summit"
       ],
       "place": {
-        "waypointId": "c3",
-        "altM": 7350,
-        "description": "Camp 3"
+        "waypointId": null,
+        "altM": null,
+        "description": "Camp 3",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": "c3",
+            "altM": 7350,
+            "altRangeM": null,
+            "description": "Camp 3",
+            "basis": "it is not clear who will leave from Camp 3 and who from Camp 4"
+          },
+          {
+            "role": null,
+            "waypointId": "c4",
+            "altM": 7800,
+            "altRangeM": null,
+            "description": "Camp 4",
+            "basis": "will start up from Camps 3 and 4 simultaneously"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "At Camp 3 or Camp 4 on the eve of the push; the report says it is not clear who was at which",
+          "basis": "will start up from Camps 3 and 4 simultaneously"
+        }
+      ],
       "kind": "weather",
       "event": "Forecasts for 16 January agreed on a nearly perfect summit day, with wind expected to rise on Sunday 17 January.",
       "sources": [
@@ -266,7 +500,9 @@
           "url": "https://explorersweb.com/k2-summit-night-theyre-off/",
           "quote": "show that winds will pick on Sunday, though"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-16T01:00",
@@ -275,10 +511,40 @@
         "nepali-summit"
       ],
       "place": {
-        "waypointId": "c3",
-        "altM": 7350,
-        "description": "Camp 3 (some reports also name Camp 4 as a starting point)"
+        "waypointId": null,
+        "altM": null,
+        "description": "Camp 3 (some reports also name Camp 4 as a starting point)",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": "c3",
+            "altM": 7350,
+            "altRangeM": null,
+            "description": "Camp 3 (the team A leader's later account, and a later summary)",
+            "basis": "They left Camp 3 around 2:30 am on Saturday, January 16, 2021 in good weather."
+          },
+          {
+            "role": null,
+            "waypointId": "c4",
+            "altM": 7800,
+            "altRangeM": null,
+            "description": "Camp 4, for some of the ten (announcement before the start)",
+            "basis": "will start up from Camps 3 and 4 simultaneously"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Camp 3 by the later first-hand account; the announcement before the start named Camps 3 and 4",
+          "basis": "They left Camp 3 around 2:30 am on Saturday, January 16, 2021 in good weather."
+        }
+      ],
       "kind": "movement",
       "event": "The ten Nepali climbers started the summit push. The announced start was 01:00; the leader of team A later said they left Camp 3 around 02:30. The announced plan was to reach the top in about 12 hours.",
       "sources": [
@@ -294,7 +560,12 @@
           "url": "https://www.alanarnette.com/2021/01/20/winter-k2-update-exclusive-interview-with-mingma-g/",
           "quote": "They left Camp 3 around 2:30 am on Saturday, January 16, 2021 in good weather."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time",
+        "place"
+      ],
+      "disputeNote": "Start time (01:00 announced; about 02:30 by the team A leader) and starting camp (Camp 3; Camps 3 and 4 in the announcement) differ between accounts."
     },
     {
       "time": "2021-01-16T05:00",
@@ -305,8 +576,21 @@
       "place": {
         "waypointId": "c4",
         "altM": null,
-        "description": "Near the traditional Camp 4 site on the Shoulder"
+        "description": "Near the traditional Camp 4 site on the Shoulder",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c4",
+          "altM": null,
+          "description": "Approaching the traditional Camp 4 site",
+          "basis": "as they approach the location of traditional Camp 4 around 25,000-feet. They took a break at 5:00 am"
+        }
+      ],
       "kind": "decision",
       "event": "The climbers stopped to warm up near the traditional Camp 4 site. The leader of team A was extremely cold and ready to quit; team members nearly turned around because of the cold. He began using supplemental oxygen from Camp 4 and continued.",
       "sources": [
@@ -326,7 +610,9 @@
           "url": "https://www.alanarnette.com/2021/01/20/winter-k2-update-exclusive-interview-with-mingma-g/",
           "quote": "by the time he reached Camp 4 on summit day, he was extremely tired and decided to start using supplemental oxygen"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-16T07:00",
@@ -337,8 +623,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Above Camp 4, below the Bottleneck"
+        "description": "Above Camp 4, below the Bottleneck",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": null
+        }
+      ],
       "kind": "weather",
       "event": "The sun rose at about 07:00 and the climbers began to warm up and pushed higher.",
       "sources": [
@@ -346,7 +645,9 @@
           "url": "https://www.alanarnette.com/2021/01/20/winter-k2-update-exclusive-interview-with-mingma-g/",
           "quote": "After another two hours, now about 7, the sun rose"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-16T09:30",
@@ -357,8 +658,21 @@
       "place": {
         "waypointId": "bottleneck",
         "altM": 8200,
-        "description": "The Bottleneck"
+        "description": "The Bottleneck",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bottleneck",
+          "altM": 8200,
+          "description": "The Bottleneck",
+          "basis": "checked in from the Bottleneck (8,200m)"
+        }
+      ],
       "kind": "movement",
       "event": "The team checked in from the Bottleneck. A member later described 100 to 120 m of very hard blue ice there.",
       "sources": [
@@ -370,7 +684,9 @@
           "url": "https://explorersweb.com/gelje-sherpa-interview-youngest-winter-k2-summiter/",
           "quote": "Around 100 to 120m of it was so hard that my crampon teeth could barely go half an inch deep."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-16T11:00",
@@ -381,8 +697,21 @@
       "place": {
         "waypointId": "bottleneck",
         "altM": null,
-        "description": "Top of the Bottleneck, start of the traverse under the serac"
+        "description": "Top of the Bottleneck, start of the traverse under the serac",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bottleneck",
+          "altM": null,
+          "description": "Past the Bottleneck; the message gives no height",
+          "basis": "“Bottleneck crossed.”"
+        }
+      ],
       "kind": "movement",
       "event": "About ninety minutes after the Bottleneck check-in the team reported the Bottleneck crossed. Rope was fixed through the Bottleneck and across the traverse.",
       "sources": [
@@ -394,7 +723,9 @@
           "url": "https://www.alanarnette.com/2021/01/20/winter-k2-update-exclusive-interview-with-mingma-g/",
           "quote": "They had no problems fixing the rope through the Bottleneck and across the Traverse."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-16T13:00",
@@ -404,9 +735,22 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 8400,
-        "description": "Summit slopes, reported 200 m below the summit"
+        "altM": null,
+        "description": "Summit slopes, reported 200 m below the summit",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "200 m below the summit, as reported by the team",
+          "basis": "reported that the team was 200m below the summit three hours ago"
+        }
+      ],
       "kind": "movement",
       "event": "The team reported being 200 m below the summit. The lead climbers were to wait so that all ten could reach the top together.",
       "sources": [
@@ -418,7 +762,9 @@
           "url": "https://explorersweb.com/k2-an-anxious-wait-for-summit-news/",
           "quote": "reported that the team was 200m below the summit three hours ago"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-16",
@@ -429,8 +775,49 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Below Camp 1 on the Abruzzi Spur; sources differ between \"between Camp 1 and Advanced Base Camp\", \"between the higher and lower Camp 1\" and, in a later retrospective, \"between Camp 2 and Camp 1\""
+        "description": "Below Camp 1 on the Abruzzi Spur; sources differ between \"between Camp 1 and Advanced Base Camp\", \"between the higher and lower Camp 1\" and, in a later retrospective, \"between Camp 2 and Camp 1\"",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "Between Camp 1 and Advanced Base Camp (Advanced Base Camp is not a waypoint in the route file)",
+            "basis": "has suffered a fall between Camp 1 and Advanced Base Camp"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "Between the higher and lower Camp 1 sites, by the account of the partner who was ahead of him",
+            "basis": "between the higher and lower Camp 1’s"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": {
+              "min": 6000,
+              "max": 6700
+            },
+            "description": "Between Camp 2 and Camp 1, in a five-year retrospective (heights of the two waypoints from the route file)",
+            "basis": "fell to his death between Camp 2 and Camp 1 as he returned to Base Camp from an acclimatization trip"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Spanish climber, with the Chilean climber descending ahead of him",
+          "waypointId": null,
+          "altM": null,
+          "description": "Below Camp 1; accounts differ on the exact section. His partner was ahead of him, shortly before the lower Camp 1",
+          "basis": "has died from injuries sustained in a long fall somewhere below Camp 1"
+        }
+      ],
       "kind": "incident",
       "event": "The Spanish no-oxygen climber, descending to Base Camp after his night at the lower Camp 3, fell about 600 m down a steep icy ramp below Camp 1 and died of his injuries. Other climbers reached him and asked for medical help; his partner, descending ahead of him, took 40 minutes to reach the scene. The first report of the fall was published at 16:54 local time; a later retrospective places it in the morning. The cause is not known.",
       "sources": [
@@ -454,7 +841,11 @@
           "url": "https://explorersweb.com/k2-the-eyewitness-to-sergi-mingotes-fatal-fall-reveals-what-happened/",
           "quote": "He might have been hit by a rock or slipped while transitioning from one rope to the next, but the actual reason is unknown."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "place"
+      ],
+      "disputeNote": "Three accounts place the fall differently: between Camp 1 and Advanced Base Camp, between the higher and lower Camp 1 sites, and between Camp 2 and Camp 1. The clock time is also not established."
     },
     {
       "time": "2021-01-16",
@@ -464,9 +855,22 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 8600,
-        "description": "About 10 m below the summit"
+        "altM": null,
+        "description": "About 10 m below the summit",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "About 10 m below the summit",
+          "basis": "We all stopped around 10m before reaching the summit to huddle and make our final steps together as a team"
+        }
+      ],
       "kind": "decision",
       "event": "The climbers kept short gaps between one another during the day and stopped about 10 m below the top to gather, so that all ten could take the final steps together.",
       "sources": [
@@ -478,7 +882,9 @@
           "url": "https://explorersweb.com/gelje-sherpa-interview-youngest-winter-k2-summiter/",
           "quote": "we kept 10 to 12 minutes maximum between climbers, since it was not ideal to wait longer for each other and get frostbite"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-16T17:00",
@@ -489,8 +895,21 @@
       "place": {
         "waypointId": "summit",
         "altM": 8611,
-        "description": "Summit of K2"
+        "description": "Summit of K2",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "summit",
+          "altM": 8611,
+          "description": "Summit of K2",
+          "basis": "Stepping onto the summit together at 5 pm local time"
+        }
+      ],
       "kind": "outcome",
       "event": "All ten Nepali climbers stepped onto the summit together: the first winter ascent of K2. The push had taken several hours longer than planned and the descent would be in the dark.",
       "sources": [
@@ -506,7 +925,9 @@
           "url": "https://www.alanarnette.com/2021/01/16/winter-k2-update-first-winter-k2-summit/",
           "quote": "Around 5:00 pm on Saturday, January 16, 2021"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-16",
@@ -517,8 +938,21 @@
       "place": {
         "waypointId": "summit",
         "altM": 8611,
-        "description": "Summit, then descent of the fixed ropes"
+        "description": "Summit, then descent of the fixed ropes",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "summit",
+          "altM": 8611,
+          "description": "Leaving the summit to descend the fixed ropes",
+          "basis": "we got really late to the summit and winds were picking [up]"
+        }
+      ],
       "kind": "movement",
       "event": "The team left the summit without a group photograph because it was late and the wind was rising, and descended on the ropes it had fixed during the ascent.",
       "sources": [
@@ -530,7 +964,9 @@
           "url": "https://explorersweb.com/k2-nirmal-purja-speaks-about-ropes-o2-and-the-summit-plan/",
           "quote": "on the summit day we fixed everything to the summit, and that’s purely because I knew we would be descending in the night"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-16",
@@ -541,8 +977,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7350,
-        "description": "Camp 3"
+        "description": "Camp 3",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c3",
+          "altM": 7350,
+          "description": "Camp 3",
+          "basis": "All 10 climbers who summited earlier today have now passed Camp 4 and made it all the way to Camp 3."
+        }
+      ],
       "kind": "movement",
       "event": "All ten summiters passed Camp 4 and reached Camp 3 in good health (report published 22:07 local time). The descent on the fixed ropes was described as straightforward.",
       "sources": [
@@ -554,7 +1003,9 @@
           "url": "https://www.alanarnette.com/2021/01/20/winter-k2-update-exclusive-interview-with-mingma-g/",
           "quote": "The down-climb was straight forward using the fixed topes all the way to Camp 3"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-01-17",
@@ -565,8 +1016,21 @@
       "place": {
         "waypointId": "bc",
         "altM": null,
-        "description": "Base Camp"
+        "description": "Base Camp",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Base Camp",
+          "basis": "All 10 Nepali climbers are now safely back at Base Camp."
+        }
+      ],
       "kind": "outcome",
       "event": "All ten summiters returned to Base Camp. Two of them descended ahead of the other eight, who rested at Camp 3 after a push of more than 20 hours; reports differ on when the two arrived.",
       "sources": [
@@ -578,7 +1042,11 @@
           "url": "https://explorersweb.com/k2-two-summiters-safely-back-in-base-camp-others-rest-in-c3/",
           "quote": "As eight members of the successful summit team recuperated in Camp 3 today from their 20+ hour push"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "Reports differ on when the two summiters who descended ahead of the others reached Base Camp (the night after the summit, or the afternoon of 17 January). The date on which all ten were back is not in dispute, so timeCertainty is left as it was."
     },
     {
       "time": "2021-01-18",
@@ -591,8 +1059,39 @@
       "place": {
         "waypointId": "bc",
         "altM": null,
-        "description": "Base Camp"
+        "description": "Base Camp",
+        "certainty": "not-stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "nepali-summit",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": null,
+          "basis": null
+        },
+        {
+          "teamId": "nepali-b",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The leader's statement was a post on his website; the cited pages do not say where he was",
+          "basis": null
+        },
+        {
+          "teamId": "nepali-a",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The leader spoke to a commentator, who reports him heading back to Skardu; the cited pages do not say where he was",
+          "basis": null
+        }
+      ],
       "kind": "outcome",
       "event": "The leader of team B stated that he had climbed without supplemental oxygen, having decided this although he had spent only one night at Camp 2 on the earlier rotation. The leader of team A said he had used supplemental oxygen (reported 19 January).",
       "sources": [
@@ -608,7 +1107,11 @@
           "url": "https://www.alanarnette.com/2021/01/19/winter-k2-update-oxygen-update-next-chapter-in-winter-k2/",
           "quote": "when I asked him, he said he did use supplemental oxygen"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "What is disputed is the oxygen use on the first winter ascent (the no-oxygen claim of the team B leader, and who else used oxygen), not the time of the statements."
     },
     {
       "time": "2021-01-25T17:00",
@@ -619,8 +1122,21 @@
       "place": {
         "waypointId": "bc",
         "altM": null,
-        "description": "Base Camp"
+        "description": "Base Camp",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Base Camp",
+          "basis": "everyone reached Base Camp safely at 5 pm local time"
+        }
+      ],
       "kind": "outcome",
       "event": "Team D returned to Base Camp from a first summit attempt. After 17 hours of climbing from Base Camp to just below Camp 3 the wind rose sooner than expected and the team turned around the next morning; a rucksack blew away while they packed the tent and the team lost its oxygen mask.",
       "sources": [
@@ -640,7 +1156,9 @@
           "url": "https://explorersweb.com/k2-climbers-retreat-to-base-camp/",
           "quote": "but lost our summit mask"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-01",
@@ -651,8 +1169,21 @@
       "place": {
         "waypointId": "bc",
         "altM": null,
-        "description": "Base Camp"
+        "description": "Base Camp",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "commercial",
+          "at": "entry-place",
+          "part": "team leader and clients",
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Base Camp, where the plan was set and where the team leader stayed to coordinate; the eight-member Sherpa team had already set off up the route",
+          "basis": "Last night at K2 Base Camp, everyone went to bed on edge"
+        }
+      ],
       "kind": "decision",
       "event": "The commercial team set its plan for a second summit push in a window forecast for 4-5 February: one camp per day, a few hours of rest at Camp 3, then straight to the summit without a Camp 4, and back down before winds rose on 6 February. An eight-member Sherpa team left Base Camp to check equipment in the camps, repair fixed rope and deposit oxygen. At the briefing a pace rule was given: anyone not reaching Camp 1 within six hours should turn back.",
       "sources": [
@@ -672,7 +1203,9 @@
           "url": "https://explorersweb.com/tomaz-rotar-its-time-to-tell-the-truth-about-k2/",
           "quote": "Those who were unable to get to Camp 1 in six hours should turn back"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-02T05:00",
@@ -684,8 +1217,30 @@
       "place": {
         "waypointId": "bc",
         "altM": null,
-        "description": "Base Camp"
+        "description": "Base Camp",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Chilean and Italian climbers",
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Left Base Camp at 05:00; stopped at Camp 1 for the night",
+          "basis": "left Base Camp today at 5 am local time hoping to reach Camp 2"
+        },
+        {
+          "teamId": "commercial",
+          "at": "not-stated",
+          "part": "the 27 climbers and Sherpa heading up",
+          "waypointId": null,
+          "altM": null,
+          "description": "The report gives only the plan (resting at Camp 1 or at the lower Camp 1 about 100 m below), not an observed position",
+          "basis": null
+        }
+      ],
       "kind": "movement",
       "event": "The Chilean and Italian no-oxygen climbers left Base Camp aiming for Camp 2 and stopped at Camp 1 for the night. Twenty-seven climbers, including Sherpa, were heading up.",
       "sources": [
@@ -701,7 +1256,9 @@
           "url": "https://explorersweb.com/k2-away-they-go-some-already-behind-schedule/",
           "quote": "There are 27 climbers, including Sherpas, currently heading for the summit of K2"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-03T04:00",
@@ -712,8 +1269,21 @@
       "place": {
         "waypointId": "bc",
         "altM": null,
-        "description": "Base Camp"
+        "description": "Base Camp",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bc",
+          "altM": null,
+          "description": "Base Camp",
+          "basis": "They left Base Camp today at 4 am."
+        }
+      ],
       "kind": "movement",
       "event": "Team D left Base Camp on a three-day summit schedule.",
       "sources": [
@@ -721,7 +1291,9 @@
           "url": "https://explorersweb.com/k2-mohr-and-lunger-at-7000m-everyone-else-in-camp-2/",
           "quote": "They left Base Camp today at 4 am. By 1:30 pm, they reached their targeted Camp 2, at the base of House’s Chimney."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-03T13:30",
@@ -731,9 +1303,22 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 6500,
-        "description": "Lower Camp 2 at the base of House’s Chimney"
+        "altM": null,
+        "description": "Lower Camp 2 at the base of House’s Chimney",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Lower Camp 2 at the base of House’s Chimney",
+          "basis": "By 1:30 pm, they reached their targeted Camp 2, at the base of House’s Chimney."
+        }
+      ],
       "kind": "movement",
       "event": "Team D reached its lower Camp 2. The team leader had been hit on the helmet by a rock during the day and had a frostbitten fingertip.",
       "sources": [
@@ -745,7 +1330,9 @@
           "url": "https://explorersweb.com/k2-mohr-and-lunger-at-7000m-everyone-else-in-camp-2/",
           "quote": "His helmet saved him"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-03",
@@ -757,8 +1344,30 @@
       "place": {
         "waypointId": null,
         "altM": 7000,
-        "description": "Lower Camp 3 at about 7,000 m; commercial team at the two Camp 2 sites"
+        "description": "Lower Camp 3 at about 7,000 m; commercial team at the two Camp 2 sites",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Chilean and Italian climbers",
+          "waypointId": null,
+          "altM": 7000,
+          "description": "Lower Camp 3 at about 7,000 m",
+          "basis": "rocketing up from Camp 1, where they spent last night, to lower Camp 3 at 7,000m"
+        },
+        {
+          "teamId": "commercial",
+          "at": "elsewhere",
+          "part": null,
+          "waypointId": "c2",
+          "altM": null,
+          "description": "Scattered between the lower and higher Camp 2 sites; seven climbers and Sherpa turned back to Base Camp",
+          "basis": "all reached Camp 2 today, although they are scattered between the two tent-clusters known as lower and higher Camp 2"
+        }
+      ],
       "kind": "movement",
       "event": "The two no-oxygen climbers climbed from Camp 1 to the lower Camp 3. The commercial team reached Camp 2; seven of its climbers and Sherpa turned back to Base Camp. Some forecasts now showed the wind rising on Friday 5 February rather than Saturday afternoon, while another forecaster confirmed Friday as still good.",
       "sources": [
@@ -778,7 +1387,9 @@
           "url": "https://explorersweb.com/k2-update-7-climbers-give-up-return-to-base-camp/",
           "quote": "confirming that Friday is still good for a summit attempt"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-04T04:02",
@@ -789,8 +1400,21 @@
       "place": {
         "waypointId": null,
         "altM": 6967,
-        "description": "Lower Camp 3 (tracker waypoint at 6,967 m)"
+        "description": "Lower Camp 3 (tracker waypoint at 6,967 m)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Chilean climber",
+          "waypointId": null,
+          "altM": 6967,
+          "description": "Tracker record",
+          "basis": "started the summit push on February 4 at 4:02h from waypoint marked as “Lower C3” at 6,967m"
+        }
+      ],
       "kind": "movement",
       "event": "The Chilean no-oxygen climber left the lower Camp 3 for Camp 3 (tracker record).",
       "sources": [
@@ -798,7 +1422,9 @@
           "url": "https://explorersweb.com/k2-rescuers-refuse-to-quit-is-it-worth-it/",
           "quote": "started the summit push on February 4 at 4:02h from waypoint marked as “Lower C3” at 6,967m"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-04T04:29",
@@ -809,8 +1435,21 @@
       "place": {
         "waypointId": null,
         "altM": 6542,
-        "description": "Lower Camp 2 (tracker point at 6,542 m)"
+        "description": "Lower Camp 2 (tracker point at 6,542 m)",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": "team leader (the tracker was his)",
+          "waypointId": null,
+          "altM": 6542,
+          "description": "Tracker record; the tracker passed 7,298 m at 14:33",
+          "basis": "at 4:29h from 6,542m. At 14:33h, he passed by 7,298m"
+        }
+      ],
       "kind": "movement",
       "event": "The leader of team D left the lower Camp 2 for Camp 3 (tracker record); the tracker passed 7,298 m at 14:33.",
       "sources": [
@@ -818,7 +1457,9 @@
           "url": "https://explorersweb.com/k2-rescuers-refuse-to-quit-is-it-worth-it/",
           "quote": "at 4:29h from 6,542m. At 14:33h, he passed by 7,298m"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-04T15:00",
@@ -831,8 +1472,39 @@
       "place": {
         "waypointId": "c3",
         "altM": 7300,
-        "description": "Camp 3, given as 7,300 m to 7,440 m in different accounts"
+        "description": "Camp 3, given as 7,300 m to 7,440 m in different accounts",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "commercial",
+          "at": "entry-place",
+          "part": "the clients and Sherpa who continued above Camp 2",
+          "waypointId": "c3",
+          "altM": 7300,
+          "description": "Camp 3, given as 7,300 m to 7,440 m in different accounts",
+          "basis": "about 20 people reached Camp 3 between 3 pm and nearly 8 pm on February 4"
+        },
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c3",
+          "altM": 7300,
+          "description": "Camp 3, given as 7,300 m to 7,440 m in different accounts",
+          "basis": "ended up sharing their tent with at least three more people"
+        },
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Chilean and Italian climbers",
+          "waypointId": "c3",
+          "altM": 7300,
+          "description": "One of the three tents the account confirms at Camp 3 was carried up for the Chilean and Italian climbers; accounts differ on which of the two carried it",
+          "basis": "The only confirmed tents at Camp 3 that night were those carried by three climbers"
+        }
+      ],
       "kind": "incident",
       "event": "About 20 people reached Camp 3 between 15:00 and nearly 20:00. The tents expected at the camp were not found; the only confirmed tents were those carried up by three climbers, and seven or eight people crowded into each, unable to lie down, melt water or rest. Temperatures were about -40 C. The commercial team’s leader had told clients to turn back if they had not reached Camp 3 by 13:00.",
       "sources": [
@@ -856,7 +1528,11 @@
           "url": "https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/",
           "quote": "warned clients to turn back if they did not reach Camp 3 by 1 pm"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "Accounts of conditions at Camp 3 that night differ (whether anyone was left outside, and how many tents there were); the time is not what is disputed."
     },
     {
       "time": "2021-02-04T18:00",
@@ -867,8 +1543,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7300,
-        "description": "Camp 3"
+        "description": "Camp 3",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c3",
+          "altM": 7300,
+          "description": "Camp 3",
+          "basis": "reached the spot after 6 pm today, so they have made at most a couple of hours’ rest"
+        }
+      ],
       "kind": "movement",
       "event": "Team D reached Camp 3 after 18:00 according to one report and shared its tent with three other climbers, six people in all, so that none of the team could rest.",
       "sources": [
@@ -880,7 +1569,11 @@
           "url": "https://explorersweb.com/k2-complications-from-crowds-bad-ropes/",
           "quote": "because three other climbers needed shelter in their tent, so there were a total of six people in the small tent"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time"
+      ],
+      "disputeNote": "Arrival time at Camp 3: after 18:00 in a news report from the tracker; a later analysis has the leader's tracker passing 7,298 m at 14:33. timeCertainty is left as it was."
     },
     {
       "time": "2021-02-04T21:00",
@@ -891,8 +1584,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7300,
-        "description": "Camp 3"
+        "description": "Camp 3",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "commercial",
+          "at": "entry-place",
+          "part": "clients and Sherpa at Camp 3",
+          "waypointId": "c3",
+          "altM": 7300,
+          "description": "Camp 3: some clients and their Sherpa left for the summit at about 21:00; others stayed in camp",
+          "basis": "departed Camp 3 on February 4"
+        }
+      ],
       "kind": "decision",
       "event": "Clients of the commercial team and their Sherpa began leaving Camp 3 for the summit at about 21:00. Others did not go: an American client stayed at Camp 3, a decision a report attributes to the situation in camp and an intuition that something did not feel right; a member of the commercial team who works as an Everest guide, who had been considering turning around since leaving Camp 2 because of wind data sent from home, did not try to go above Camp 3; and the Italian no-oxygen climber, who had said shortly before Camp 3 that she was too cold to continue, decided that night to retreat.",
       "sources": [
@@ -920,7 +1626,9 @@
           "url": "https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/",
           "quote": "decided to retreat"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-04T23:30",
@@ -931,8 +1639,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7300,
-        "description": "Camp 3"
+        "description": "Camp 3",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c3",
+          "altM": 7300,
+          "description": "Left Camp 3 one after another: the leader at 23:30, the younger Pakistani member at midnight, the older at 02:00",
+          "basis": "who have recently set off from Camp 3 at 7,300m toward the summit"
+        }
+      ],
       "kind": "movement",
       "event": "The leader of team D left Camp 3 for the summit, later than planned and without sleep. The younger Pakistani member followed at midnight and his father at 02:00. One account says the leader and the father each carried two oxygen bottles and used them, and that the son climbed without oxygen but carried an emergency bottle.",
       "sources": [
@@ -952,7 +1673,11 @@
           "url": "https://explorersweb.com/k2-complications-from-crowds-bad-ropes/",
           "quote": "the three set off toward the summit around midnight without any sleep"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "Oxygen use by team D on this push is reported differently in different accounts; the departure times are not what is disputed."
     },
     {
       "time": "2021-02-05",
@@ -964,9 +1689,57 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 7800,
-        "description": "Crevasse above Camp 3, placed at about 7,800 m to 8,000 m in different accounts"
+        "altM": null,
+        "description": "Crevasse above Camp 3, placed at about 7,800 m to 8,000 m in different accounts",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": 7800,
+            "altRangeM": null,
+            "description": "Crevasse at around 7,800 m (survivor of team D, relaying the client's description)",
+            "basis": "unpassable crevasse 2.5m wide” at around 7,800m"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": 8000,
+            "altRangeM": null,
+            "description": "Crevasse near 8,000 m (the Slovenian client)",
+            "basis": "until we reached that huge crevasse near 8,000m. In the night, we saw no way to pass it."
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "commercial",
+          "at": "entry-place",
+          "part": "a Slovenian client and the Sherpa with him",
+          "waypointId": null,
+          "altM": null,
+          "description": "Stopped at the crevasse and turned back",
+          "basis": "until we reached that huge crevasse near 8,000m. In the night, we saw no way to pass it."
+        },
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "Crossed the crevasse",
+          "basis": "Together, they jumped the crevasse."
+        },
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Chilean climber",
+          "waypointId": null,
+          "altM": null,
+          "description": "Crossed the crevasse with team D",
+          "basis": "Together, they jumped the crevasse."
+        }
+      ],
       "kind": "decision",
       "event": "During the night a Slovenian client of the commercial team and the Sherpa with him, leading that team’s climbers, were stopped by a large crevasse and turned back; the Sherpa’s oxygen system had also failed. The client told the leader of team D there was no way across; the leader said he would try. The three members of team D and the Chilean no-oxygen climber then crossed, by the son’s account by jumping, without rope.",
       "sources": [
@@ -990,7 +1763,12 @@
           "url": "https://explorersweb.com/k2-sajid-sadparas-story/",
           "quote": "But they neither used nor fixed any ropes."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "place",
+        "event"
+      ],
+      "disputeNote": "The height of the crevasse (around 7,800 m; near 8,000 m) and what was there (whether a usable rope crossed it, and where the parties crossed) differ between accounts."
     },
     {
       "time": "2021-02-05T03:15",
@@ -1001,8 +1779,21 @@
       "place": {
         "waypointId": null,
         "altM": 7823,
-        "description": "Above Camp 3, tracker point at 7,823 m"
+        "description": "Above Camp 3, tracker point at 7,823 m",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": "team leader (the tracker was his)",
+          "waypointId": null,
+          "altM": 7823,
+          "description": "Position of the leader's tracker only",
+          "basis": "the last location point sent from his device, at 3:15h on February 5, and at 7,823m high"
+        }
+      ],
       "kind": "movement",
       "event": "Last position sent by the team D leader’s satellite tracker, which showed low battery.",
       "sources": [
@@ -1010,7 +1801,9 @@
           "url": "https://explorersweb.com/k2-rescuers-refuse-to-quit-is-it-worth-it/",
           "quote": "the last location point sent from his device, at 3:15h on February 5, and at 7,823m high"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-05",
@@ -1021,8 +1814,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7300,
-        "description": "Camp 3"
+        "description": "Camp 3",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "commercial",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "c3",
+          "altM": 7300,
+          "description": "Camp 3",
+          "basis": "the entire team safely descended back to Camp 3, several of them approached 8,000m last night"
+        }
+      ],
       "kind": "outcome",
       "event": "The commercial team abandoned its summit push; its leader reported that the whole team had descended to Camp 3 after several climbers approached 8,000 m during the night (report published 09:14 local time).",
       "sources": [
@@ -1030,7 +1836,9 @@
           "url": "https://explorersweb.com/k2-seven-summit-treks-abandons-summit-push/",
           "quote": "the entire team safely descended back to Camp 3, several of them approached 8,000m last night"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-05T10:00",
@@ -1041,9 +1849,56 @@
       ],
       "place": {
         "waypointId": "bottleneck",
-        "altM": 8200,
-        "description": "Foot of the Bottleneck, 8,200 m (8,150 m in one report)"
+        "altM": null,
+        "description": "Foot of the Bottleneck, 8,200 m (8,150 m in one report)",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": "bottleneck",
+            "altM": 8200,
+            "altRangeM": null,
+            "description": "At the Bottleneck, 8,200 m (survivor, through spokespeople)",
+            "basis": "They were at 8,200m and it was 10 am."
+          },
+          {
+            "role": null,
+            "waypointId": "bottleneck",
+            "altM": 8150,
+            "altRangeM": null,
+            "description": "8,150 m (an analyst citing the survivor)",
+            "basis": "they were at 8,150m at 10 am on February 5"
+          },
+          {
+            "role": null,
+            "waypointId": "bottleneck",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Higher up the Bottleneck (the survivor, as reported the following summer)",
+            "basis": "said that he had turned around higher up the Bottleneck, above where the bodies have reportedly turned up"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": null,
+          "waypointId": "bottleneck",
+          "altM": null,
+          "description": "At the Bottleneck; the youngest member turned back from here",
+          "basis": "They were at 8,200m and it was 10 am."
+        },
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Chilean climber",
+          "waypointId": "bottleneck",
+          "altM": null,
+          "description": "At the Bottleneck with team D",
+          "basis": "They were at 8,200m and it was 10 am."
+        }
+      ],
       "kind": "decision",
       "event": "The four climbers reached the Bottleneck in sunshine and by the son’s account were climbing well. He had a severe headache; his father told him to start using oxygen, the regulator leaked, and his father sent him back to wait at Camp 3. The other three continued. He gave the time as 10:00 in one account and said he left at about 12:00 in another.",
       "sources": [
@@ -1067,7 +1922,13 @@
           "url": "https://explorersweb.com/k2-helicopter-search-begins-sajid-sadpara-down-to-camp-1/",
           "quote": "they were at 8,150m at 10 am on February 5"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "time",
+        "place",
+        "event"
+      ],
+      "disputeNote": "Time (10:00, or leaving at about 12:00), height (8,200 m, 8,150 m, or higher up the Bottleneck) and circumstances of the turnaround differ between the survivor's accounts."
     },
     {
       "time": "2021-02-05",
@@ -1077,9 +1938,47 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 7000,
-        "description": "Steep section below Camp 3 at the top of the Black Pyramid, near the lower Camp 3"
+        "altM": null,
+        "description": "Steep section below Camp 3 at the top of the Black Pyramid, near the lower Camp 3",
+        "certainty": "alternatives",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": 7000,
+            "altRangeM": null,
+            "description": "Near the lower (\"Japanese\") Camp 3 (team leader's statement; the 7,000 m is the height this file gives that camp, not a figure in the statement)",
+            "basis": "fell near the Japanese Camp 3"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "On the steep slope at the very start of the descent from Camp 3 (a client descending at the same time)",
+            "basis": "Already at the beginning of the descent from C3, there is a rather steep slope"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "On the Black Pyramid section (a five-year retrospective)",
+            "basis": "not yet fixed to a rope, when he suddenly slipped and fell down the Black Pyramid section"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "commercial",
+          "at": "entry-place",
+          "part": "Bulgarian client and the Sherpa descending with him",
+          "waypointId": null,
+          "altM": null,
+          "description": "Fell while descending from Camp 3; accounts differ on where below the camp",
+          "basis": "has fallen while descending from Camp 3"
+        }
+      ],
       "kind": "incident",
       "event": "During the commercial team’s morning descent from Camp 3 the Bulgarian client fell from a steep section below the camp and was killed. Nobody saw exactly how the fall began; accounts of the cause differ (see disputed). The first report was published at 14:25 local time. His body was recovered by helicopter.",
       "sources": [
@@ -1103,11 +2002,16 @@
           "url": "https://explorersweb.com/k2-skatov-confirmed-dead/",
           "quote": "A rescue helicopter has taken his remains"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event",
+        "place"
+      ],
+      "disputeNote": "The cause of the fall (a snapped rope, an error changing ropes, buried ropes, not yet clipped in) and the exact spot below Camp 3 differ between accounts."
     },
     {
       "time": "2021-02-05T12:00",
-      "timeCertainty": "disputed",
+      "timeCertainty": "approximate",
       "teamIds": [
         "team-d",
         "no-o2"
@@ -1115,8 +2019,30 @@
       "place": {
         "waypointId": "bottleneck",
         "altM": null,
-        "description": "Top of the Bottleneck, start of the traverse"
+        "description": "Top of the Bottleneck, start of the traverse",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": "team leader and the older Pakistani member",
+          "waypointId": "bottleneck",
+          "altM": null,
+          "description": "Seen at the top of the Bottleneck. The descending youngest member, who reports the sighting, was below at a point the account does not give",
+          "basis": "seeing my father and the rest on top of the Bottleneck, about to start the Traverse"
+        },
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Chilean climber",
+          "waypointId": "bottleneck",
+          "altM": null,
+          "description": "Top of the Bottleneck, start of the traverse",
+          "basis": "seeing my father and the rest on top of the Bottleneck, about to start the Traverse"
+        }
+      ],
       "kind": "movement",
       "event": "Last reported sighting of the three climbers: the descending son recalled looking back at about noon and seeing them at the top of the Bottleneck about to start the traverse, but said he was not sure the memory was real.",
       "sources": [
@@ -1124,7 +2050,11 @@
           "url": "https://explorersweb.com/k2-sajid-sadparas-story/",
           "quote": "seeing my father and the rest on top of the Bottleneck, about to start the Traverse, but I am not sure anymore if that was real or if I dreamed it"
         }
-      ]
+      ],
+      "disputeAbout": [
+        "event"
+      ],
+      "disputeNote": "The witness is not sure the sighting was real (\"I am not sure anymore if that was real or if I dreamed it\"). The time, \"about noon\", comes from a single account and is approximate rather than disputed."
     },
     {
       "time": "2021-02-05T17:00",
@@ -1135,8 +2065,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7300,
-        "description": "Camp 3"
+        "description": "Camp 3",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": "the youngest member",
+          "waypointId": "c3",
+          "altM": 7300,
+          "description": "The other two members were above and not seen again",
+          "basis": "He managed to make it safely back to Camp 3 by 4 or 5 pm."
+        }
+      ],
       "kind": "movement",
       "event": "The son reached Camp 3 at 16:00 to 17:00 after re-crossing the crevasse, where he nearly fell. He contacted Base Camp and began preparing water for the others. He had no radio contact with the three above.",
       "sources": [
@@ -1152,7 +2095,9 @@
           "url": "https://explorersweb.com/breaking-sajid-speaks/",
           "quote": "The summit team had no walkie talkie."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-05T19:00",
@@ -1163,8 +2108,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7300,
-        "description": "Camp 3"
+        "description": "Camp 3",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": "the youngest member",
+          "waypointId": "c3",
+          "altM": 7300,
+          "description": "At Camp 3, where the account has him from 16:00-17:00 onward",
+          "basis": "He managed to make it safely back to Camp 3 by 4 or 5 pm."
+        }
+      ],
       "kind": "weather",
       "event": "The weather worsened at Camp 3.",
       "sources": [
@@ -1172,7 +2130,9 @@
           "url": "https://explorersweb.com/k2-sajid-sadparas-story/",
           "quote": "At 7 pm, the weather worsened."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-05T19:17",
@@ -1183,8 +2143,21 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "At about the altitude of Camp 3, toward the Cesen route (satellite phone data)"
+        "description": "At about the altitude of Camp 3, toward the Cesen route (satellite phone data)",
+        "certainty": "relative",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "not-stated",
+          "part": null,
+          "waypointId": null,
+          "altM": null,
+          "description": "The account places only an apparent call attempt from the leader's satellite phone, and says it could not be established that the call was real; it does not place any climber",
+          "basis": null
+        }
+      ],
       "kind": "incident",
       "event": "Investigators later found that the team D leader’s satellite phone had apparently tried to make a call at 19:17 from about the altitude of Camp 3; it could not be established whether this was a real call. Helicopters searched the area and found nothing.",
       "sources": [
@@ -1192,7 +2165,9 @@
           "url": "https://explorersweb.com/k2-sajid-sadparas-story/",
           "quote": "had apparently tried to make a call at 7:17 pm that day at the altitude of Camp 3"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-05T23:00",
@@ -1203,8 +2178,21 @@
       "place": {
         "waypointId": "c3",
         "altM": 7300,
-        "description": "Camp 3"
+        "description": "Camp 3",
+        "certainty": "stated",
+        "options": []
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": "the youngest member",
+          "waypointId": "c3",
+          "altM": 7300,
+          "description": "Camp 3",
+          "basis": "went outside and looked for the headlamps of his father and the others, but he saw nothing"
+        }
+      ],
       "kind": "incident",
       "event": "The son went outside at about 23:00 to look for headlamps on the upper mountain and saw nothing. He left a light on in camp and did not sleep.",
       "sources": [
@@ -1216,7 +2204,9 @@
           "url": "https://explorersweb.com/breaking-sajid-speaks/",
           "quote": "I left the light on in the camp for them"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-06",
@@ -1227,10 +2217,66 @@
         "commercial"
       ],
       "place": {
-        "waypointId": "c3",
-        "altM": 7300,
-        "description": "Camp 3 down to Camp 1; helicopter search to 7,000 m"
+        "waypointId": null,
+        "altM": null,
+        "description": "Camp 3 down to Camp 1; helicopter search to 7,000 m",
+        "certainty": "span",
+        "options": [
+          {
+            "role": null,
+            "waypointId": "c3",
+            "altM": 7300,
+            "altRangeM": null,
+            "description": "Camp 3, where the survivor started down",
+            "basis": "has started descending from Camp 3"
+          },
+          {
+            "role": null,
+            "waypointId": "c1",
+            "altM": null,
+            "altRangeM": null,
+            "description": "Camp 1, where the survivor was reported later in the day",
+            "basis": "has arrived at Camp 1"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": 7000,
+            "altRangeM": null,
+            "description": "Helicopter search flight, up to 7,000 m on the Abruzzi Spur",
+            "basis": "have completed a search flight up to 7,000m along the Abruzzi Spur route"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": "the youngest member",
+          "waypointId": "c1",
+          "altM": null,
+          "description": "Started down from Camp 3 in the morning and was reported at Camp 1, heading for Advanced Base Camp",
+          "basis": "has arrived at Camp 1"
+        },
+        {
+          "teamId": "search",
+          "at": "entry-place",
+          "part": "helicopters",
+          "waypointId": null,
+          "altM": null,
+          "description": "Helicopter search flight up to 7,000 m, the top of a sweep and not a position; where the two volunteer climbers were set down is not stated",
+          "basis": "have completed a search flight up to 7,000m along the Abruzzi Spur route"
+        },
+        {
+          "teamId": "commercial",
+          "at": "not-stated",
+          "part": "two Sherpa of the team",
+          "waypointId": null,
+          "altM": null,
+          "description": "Two Sherpa of the team were reported as sent toward Advanced Base Camp to help the descending survivor; no cited page says where they or the rest of the team were",
+          "basis": null
+        }
+      ],
       "kind": "rescue",
       "event": "In the morning Base Camp told the son not to go back up because of the weather and his fatigue, and to descend; he started down from Camp 3 and was reported at Camp 1, with two Sherpa of the commercial team sent to Advanced Base Camp to help him. Army helicopters flew a search to 7,000 m along the Abruzzi Spur and did not spot the missing climbers. Two volunteer Pakistani climbers were aboard one of the helicopters, intending to climb as high as possible although not acclimatised. Winds were increasing.",
       "sources": [
@@ -1258,7 +2304,9 @@
           "url": "https://explorersweb.com/k2-rescue-operation-ongoing/",
           "quote": "Winds are increasing."
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-02-08",
@@ -1268,9 +2316,31 @@
       ],
       "place": {
         "waypointId": null,
-        "altM": 7000,
-        "description": "Abruzzi Spur, helicopter search to about 7,000 m"
+        "altM": null,
+        "description": "Abruzzi Spur, helicopter search to about 7,000 m",
+        "certainty": "span",
+        "options": [
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": 7000,
+            "altRangeM": null,
+            "description": "Top of the helicopter search sweep, about 7,000 m on the Abruzzi Spur; the lower end of the sweep is not given",
+            "basis": "The search party reached about 7,000m and focused on several areas"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "search",
+          "at": "entry-place",
+          "part": "helicopter search party",
+          "waypointId": null,
+          "altM": null,
+          "description": "The helicopter search party reached about 7,000 m, the top of a sweep and not a position; how high the two volunteers got on foot is not stated",
+          "basis": "The search party reached about 7,000m and focused on several areas"
+        }
+      ],
       "kind": "rescue",
       "event": "A third day of helicopter searching reached about 7,000 m in poor visibility and found nothing; no further flights were expected until the weather improved. The two volunteer climbers, who set out that morning to continue on foot, were turned back by the weather.",
       "sources": [
@@ -1290,7 +2360,9 @@
           "url": "https://explorersweb.com/k2-search-called-off/",
           "quote": "the helicopters are not expected to fly again, at least until weather conditions improve"
         }
-      ]
+      ],
+      "disputeAbout": [],
+      "disputeNote": null
     },
     {
       "time": "2021-07-26",
@@ -1302,8 +2374,63 @@
       "place": {
         "waypointId": null,
         "altM": null,
-        "description": "Above Camp 4: one body near Camp 4, two on the fixed ropes above the Bottleneck, the highest just beneath 8,300 m"
+        "description": "Above Camp 4: one body near Camp 4, two on the fixed ropes above the Bottleneck, the highest just beneath 8,300 m",
+        "certainty": "span",
+        "options": [
+          {
+            "role": null,
+            "waypointId": "c4",
+            "altM": null,
+            "altRangeM": null,
+            "description": "One body near Camp 4",
+            "basis": "a significant distance away near Camp 4"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "One body a few rope lengths below the highest",
+            "basis": "was a few rope lengths below"
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": 8300,
+            "altRangeM": null,
+            "description": "The highest body, just beneath 8,300 m, attached to the fixed line",
+            "basis": "It was an incredibly dangerous search just beneath 8,300m."
+          },
+          {
+            "role": null,
+            "waypointId": null,
+            "altM": null,
+            "altRangeM": null,
+            "description": "First report: a body roughly 400 m above Camp 4",
+            "basis": "The body was found roughly 400m above Camp 4"
+          }
+        ]
       },
+      "teamPlaces": [
+        {
+          "teamId": "team-d",
+          "at": "entry-place",
+          "part": "team leader and the older Pakistani member",
+          "waypointId": null,
+          "altM": null,
+          "description": "Bodies of the leader (the highest, just beneath 8,300 m) and of the older Pakistani member (a few rope lengths below)",
+          "basis": "It was an incredibly dangerous search just beneath 8,300m."
+        },
+        {
+          "teamId": "no-o2",
+          "at": "entry-place",
+          "part": "Chilean climber",
+          "waypointId": "c4",
+          "altM": null,
+          "description": "Body found near Camp 4",
+          "basis": "was found near Camp 4 and buried in the snow as well"
+        }
+      ],
       "kind": "outcome",
       "event": "During the following summer season a Sherpa rope-fixing team and a guide found the three bodies above Camp 4. The two higher climbers were attached to the fixed ropes installed in January; those who examined them concluded all three had been descending. Whether they had reached the summit was not established.",
       "sources": [
@@ -1323,7 +2450,11 @@
           "url": "https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/",
           "quote": "The ropes they were tied to suggested the three had died of exposure while descending, but it was not clear whether they were back from the summit or had retreated at some point."
         }
-      ]
+      ],
+      "disputeAbout": [
+        "outcome"
+      ],
+      "disputeNote": "Whether the three reached the summit before they died was not established; the date of the finds is not disputed."
     }
   ],
   "decisionPoints": [

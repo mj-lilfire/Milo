@@ -1,0 +1,1092 @@
+{
+  "caseId": "manaslu-2012-september",
+  "people": [
+    {
+      "id": "p1",
+      "name": "Robert Hochreiter",
+      "nameVariants": [],
+      "teamId": "amical",
+      "roleLabel": "the leader (of the Amical team)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+      "quote": "The leader, Robert Hochreiter, was in his tent which was buried, but he was freed alive and unharmed by cutting open his tent."
+    },
+    {
+      "id": "p2",
+      "name": "Christian Mittermeyer",
+      "nameVariants": [
+        "Cristine Mittermeyer"
+      ],
+      "teamId": "amical",
+      "roleLabel": "One member (of the Amical team, killed)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123022012",
+      "quote": "they were hit buy a large avalanche that killed one member. [...] Christian Mittermeyer was killed by it.",
+      "variantNotes": [
+        "alanarnette.com, relaying a newspaper list"
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "Fabrice Priez",
+      "nameVariants": [],
+      "teamId": "expes",
+      "roleLabel": "Five members of the French-led team (killed at Camp 3)",
+      "sourceUrl": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+      "quote": "The avalanche killed expedition leader Fabrice Priez, Catherine Ricard, Philippe Bos, Dominique Ouimet, and Challeat."
+    },
+    {
+      "id": "p4",
+      "name": "Ludovic Challeat",
+      "nameVariants": [
+        "Ludovic Paul Nicolas Challeat",
+        "Ludo Challeat"
+      ],
+      "teamId": "expes",
+      "roleLabel": "Five members of the French-led team (killed at Camp 3); one of the two further members who climbed from base camp to Camp 3 on 22 September and slept there",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+      "quote": "22 Sept - Ludo Challeat and Thomas Grenier went from base camp to C3 and slept there that night. [...] 02 Ludovic Paul Nicolas Challeat (D)",
+      "variantNotes": [
+        "HDB member list",
+        "HDB route details; alanarnette.com"
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "Philippe Bos",
+      "nameVariants": [
+        "Philippe Lucien Bos"
+      ],
+      "teamId": "expes",
+      "roleLabel": "Five members of the French-led team (killed at Camp 3)",
+      "sourceUrl": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+      "quote": "The avalanche killed expedition leader Fabrice Priez, Catherine Ricard, Philippe Bos, Dominique Ouimet, and Challeat.",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "Dominique Ouimet",
+      "nameVariants": [
+        "Domique Ouimet"
+      ],
+      "teamId": "expes",
+      "roleLabel": "Five members of the French-led team (killed at Camp 3)",
+      "sourceUrl": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+      "quote": "The avalanche killed expedition leader Fabrice Priez, Catherine Ricard, Philippe Bos, Dominique Ouimet, and Challeat.",
+      "variantNotes": [
+        "alanarnette.com"
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "Catherine Ricard",
+      "nameVariants": [
+        "Catherine Marie Andree Ricard",
+        "Cathrine Ricard"
+      ],
+      "teamId": "expes",
+      "roleLabel": "Five members of the French-led team (killed at Camp 3)",
+      "sourceUrl": "https://explorersweb.com/revisiting-manaslus-two-worst-avalanches-1972-and-2012/",
+      "quote": "The avalanche killed expedition leader Fabrice Priez, Catherine Ricard, Philippe Bos, Dominique Ouimet, and Challeat.",
+      "variantNotes": [
+        "HDB member list",
+        "alanarnette.com"
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "Thomas Grenier",
+      "nameVariants": [
+        "Thomas Georges Louis Grenier"
+      ],
+      "teamId": "expes",
+      "roleLabel": "one of the two further members who climbed from base camp to Camp 3 on 22 September and slept there",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123172012",
+      "quote": "22 Sept - Ludo Challeat and Thomas Grenier went from base camp to C3 and slept there that night.",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p9",
+      "name": "Marti Gasull Roig",
+      "nameVariants": [
+        "Marti Gasull",
+        "Gasull"
+      ],
+      "teamId": "spanish",
+      "roleLabel": "the Spanish team's single member",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123282012",
+      "quote": "Fatal avalanche swept tent and Gasull and Karma were sleeping in it; it carried them down to 6000m killing Gasull [...] 01 Marti Gasull Roig (L)(D)",
+      "variantNotes": [
+        "alanarnette.com; explorersweb.com",
+        null
+      ]
+    },
+    {
+      "id": "p10",
+      "name": "Karma Sherpa",
+      "nameVariants": [],
+      "teamId": "spanish",
+      "roleLabel": "his Sherpa (the Spanish team's Sherpa)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123282012",
+      "quote": "Karma Sherpa was also sleeping at C3 and got swept to C2, but survived and was not injured."
+    },
+    {
+      "id": "p11",
+      "name": "Alberto Magliano",
+      "nameVariants": [],
+      "teamId": "italian",
+      "roleLabel": "A member of the Italian team (buried with a Sherpa in one tent)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+      "quote": "Magliano and Dawa Dorje were occupying one tent, and the avalanche set off by the serac buried them 1.5 meters under snow. [...] 01 Alberto Magliano (L)(D)"
+    },
+    {
+      "id": "p12",
+      "name": "Dawa Dorje Sherpa",
+      "nameVariants": [
+        "Dawa Dorje",
+        "Dawa Sherpa"
+      ],
+      "teamId": "italian",
+      "roleLabel": "a Sherpa of the Italian team (buried with a member in one tent)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+      "quote": "Magliano and Dawa Dorje were occupying one tent, and the avalanche set off by the serac buried them 1.5 meters under snow. [...] 05 Dawa Dorje Sherpa (D)",
+      "variantNotes": [
+        "HDB route details",
+        "alanarnette.com"
+      ]
+    },
+    {
+      "id": "p13",
+      "name": "Christian Gobbi",
+      "nameVariants": [],
+      "teamId": "italian",
+      "roleLabel": "one of the three members of the Italian team who established Camp 3; one of the two other members at Camp 3 who survived",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+      "quote": "Three members of the team, Gobbi, Magliano and Mondinelli, established their C3 at 6700m on 22 September. [...] So the surviving members were Gobbi and Mondinelli. [...] 03 Christian Gobbi"
+    },
+    {
+      "id": "p14",
+      "name": "Silvio Mondinelli",
+      "nameVariants": [],
+      "teamId": "italian",
+      "roleLabel": "one of the three members of the Italian team who established Camp 3; one of the two other members at Camp 3 who survived",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123412012",
+      "quote": "Three members of the team, Gobbi, Magliano and Mondinelli, established their C3 at 6700m on 22 September. [...] So the surviving members were Gobbi and Mondinelli. [...] 04 Silvio Mondinelli"
+    },
+    {
+      "id": "p15",
+      "name": "Remy Lecluse",
+      "nameVariants": [
+        "Remy George Lecluse",
+        "Rémy",
+        "Remi Lecluse",
+        "Reme LeCluse"
+      ],
+      "teamId": "ski",
+      "roleLabel": "the member in the second tent (of the ski team); one of the three climbing members of the ski team",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+      "quote": "Lecluse, his separated tent and all its contents including Lecluse, had also vanished. [...] 01 Remy George Lecluse (L)(D)",
+      "variantNotes": [
+        "HDB member list",
+        "alanarnette.com",
+        "HDB MANA-123-37",
+        "HDB MANA-123-08"
+      ]
+    },
+    {
+      "id": "p16",
+      "name": "Gregory Costa",
+      "nameVariants": [
+        "Gregory Ugo Costa",
+        "Greg Costa"
+      ],
+      "teamId": "ski",
+      "roleLabel": "his tent-mate (the surviving ski-team member's tent-mate)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+      "quote": "Costa and Plake were in one tent, Lecluse in another. [...] Costa who shared the same tent, had \"totally disappeared,\" said Plake. [...] 02 Gregory Ugo Costa (D)",
+      "variantNotes": [
+        "HDB member list",
+        "explorersweb.com"
+      ]
+    },
+    {
+      "id": "p17",
+      "name": "Glen Plake",
+      "nameVariants": [
+        "Glen Robert Plake"
+      ],
+      "teamId": "ski",
+      "roleLabel": "The surviving ski-team member",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+      "quote": "Costa and Plake were in one tent, Lecluse in another. Plake was the only survivor",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p18",
+      "name": "Dorje Gyalzen Sherpa",
+      "nameVariants": [
+        "Dorje Gyalzen"
+      ],
+      "teamId": "ski",
+      "roleLabel": "one of the ski team's two Sherpa",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+      "quote": "The expedition's high point was C3, which had been pitched at 6800m on 22 September by their two Sherpas, Dorje Gyalzen and Lhakpa Wangchu.",
+      "variantNotes": [
+        "HDB route details"
+      ]
+    },
+    {
+      "id": "p19",
+      "name": "Lhakpa Wangchu Sherpa",
+      "nameVariants": [
+        "Lhakpa Wangchu"
+      ],
+      "teamId": "ski",
+      "roleLabel": "one of the ski team's two Sherpa",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123422012",
+      "quote": "The expedition's high point was C3, which had been pitched at 6800m on 22 September by their two Sherpas, Dorje Gyalzen and Lhakpa Wangchu.",
+      "variantNotes": [
+        "HDB route details"
+      ]
+    },
+    {
+      "id": "p20",
+      "name": "Russell Brice",
+      "nameVariants": [
+        "Russell Reginald Brice"
+      ],
+      "teamId": "himex",
+      "roleLabel": "The Himex leader",
+      "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
+      "quote": "Russell Brice, who was leading a team on Manaslu at the time, believes that this mayhem could have been avoided or at least minimized.",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p21",
+      "name": "Phil Crampton",
+      "nameVariants": [
+        "Philip James (Phil) Crampton"
+      ],
+      "teamId": "junkies",
+      "roleLabel": "The team leader (of Altitude Junkies)",
+      "sourceUrl": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+      "quote": "Phil Crampton of Altitude Junkies has posted a first person report from Camp 2 where he and his team were hit by the avalanche blast.",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p22",
+      "name": "Garrett Madison",
+      "nameVariants": [
+        "Garrett Christian Madison"
+      ],
+      "teamId": "aai",
+      "roleLabel": "The Alpine Ascents leader",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123052012",
+      "quote": "Madison went to 6500m on 23 September with IMG's Mike Hamill and Madison's sirdar Lhakpa Rita to help rescue people hit by avalanche that morning. [...] 01 Garrett Christian Madison (L)",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p23",
+      "name": "Mike Hamill",
+      "nameVariants": [
+        "Michael Aaron Hamill"
+      ],
+      "teamId": "img",
+      "roleLabel": "the IMG leader",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123042012",
+      "quote": "Hamill climbed a few hundred meters above C2 on the 23rd to have a good look at the area and to volunteer to help rescue victims [...] 01 Michael Aaron Hamill (L)",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p24",
+      "name": "Lhakpa Rita Sherpa",
+      "nameVariants": [
+        "Lhakpa Rita"
+      ],
+      "teamId": "aai",
+      "roleLabel": "a sirdar (the Alpine Ascents sirdar who went to 6500 m with the two leaders)",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123052012",
+      "quote": "Madison went to 6500m on 23 September with IMG's Mike Hamill and Madison's sirdar Lhakpa Rita to help rescue people hit by avalanche that morning.",
+      "variantNotes": [
+        "HDB route details"
+      ]
+    },
+    {
+      "id": "p25",
+      "name": "Martin Boiteau",
+      "nameVariants": [],
+      "teamId": "canada",
+      "roleLabel": "one of the two Canadians who had slept at Camp 1",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123112012",
+      "quote": "Martin and Phillipe who slept at C1 went up to C2 and helped for the rescue [...] 01 Martin Boiteau (L)"
+    },
+    {
+      "id": "p26",
+      "name": "Philippe Blanchette Nagy",
+      "nameVariants": [
+        "Phillipe"
+      ],
+      "teamId": "canada",
+      "roleLabel": "one of the two Canadians who had slept at Camp 1",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123112012",
+      "quote": "Martin and Phillipe who slept at C1 went up to C2 and helped for the rescue [...] 02 Philippe Blanchette Nagy",
+      "variantNotes": [
+        "HDB route details"
+      ]
+    },
+    {
+      "id": "p27",
+      "name": "Jacek Jawien",
+      "nameVariants": [
+        "Jacek Piotr Jawien",
+        "Jecek Jawien"
+      ],
+      "teamId": "poles",
+      "roleLabel": "the leader of the Polish team",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123222012",
+      "quote": "Jacek Jawien: Manaslu Avalanche 09/23/2012 [...] 01 Jacek Piotr Jawien (L)",
+      "variantNotes": [
+        "HDB member list",
+        "HDB route details"
+      ]
+    },
+    {
+      "id": "p28",
+      "name": "Olivier Rozier",
+      "nameVariants": [
+        "Olivier Max Rozier"
+      ],
+      "teamId": "obj8000",
+      "roleLabel": "A French team leader; leader of a French team at Camp 1; one of the three climbers of a French team",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+      "quote": "What's happened .. according to Olivier Rozier The night of the avalanche, Olivier heard many avalanches noises [...] 01 Olivier Max Rozier (L)",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p29",
+      "name": "Jean-Christophe Audis",
+      "nameVariants": [],
+      "teamId": "obj8000",
+      "roleLabel": "one of the three climbers of a French team",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+      "quote": "started from C1 at 6 am, reaching destroyed C2 in 3 hours around 9 am. Olivier back at BC. Two others slept at C1. [...] 02 Jean-Christophe Audis"
+    },
+    {
+      "id": "p30",
+      "name": "Cedric Loustaunau",
+      "nameVariants": [
+        "Cedric Jean Marie (Loulou) Loustaunau"
+      ],
+      "teamId": "obj8000",
+      "roleLabel": "one of the three climbers of a French team",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123082012",
+      "quote": "started from C1 at 6 am, reaching destroyed C2 in 3 hours around 9 am. Olivier back at BC. Two others slept at C1. [...] 03 Cedric Jean Marie (Loulou) Loustaunau",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p31",
+      "name": "Ravichandran Tharumalingam",
+      "nameVariants": [],
+      "teamId": "malaysian",
+      "roleLabel": "a Malaysian climber",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123062012",
+      "quote": "Snow and wind from the fatal avalanche on 23 September hit Tharumalingam's tent at C2, and the tent with him in it rolled over four times. [...] 01 Ravichandran Tharumalingam (L)"
+    },
+    {
+      "id": "p32",
+      "name": "Torbjorn Hallstrom",
+      "nameVariants": [
+        "Claes Torbjorn Hallstrom"
+      ],
+      "teamId": "swedish",
+      "roleLabel": "A Swedish climber",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123132012",
+      "quote": "he climbed up for C2 and slept here with Pemba Rita Sherpa and another Sherpa (Hallstrom cannot remember his name) - On 23rd, they were hit by the breath of the avalanche whilst having breakfast. [...] 01 Claes Torbjorn Hallstrom (L)",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p33",
+      "name": "Al Hancock",
+      "nameVariants": [
+        "Adolphus Gordon (Al) Hancock"
+      ],
+      "teamId": "can52",
+      "roleLabel": "A member of a Canadian team",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123522012",
+      "quote": "On 22 Sept he did a carry to C3 and left his high-altitude gear in a tent. [...] 01 Adolphus Gordon (Al) Hancock (L)(S)",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p34",
+      "name": "Serge Bazin",
+      "nameVariants": [
+        "Serge Bernard Bazin"
+      ],
+      "teamId": "frguide",
+      "roleLabel": "The guide of a small French team; A French guide",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123372012",
+      "quote": "Bazin and his customer just went to C1 to try, but then were back directly to BC. [...] During the day 23 and 24th, he spent his time searcing for the dead bodies. [...] 01 Serge Bernard Bazin (L)",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p35",
+      "name": "Oswaldo Freire",
+      "nameVariants": [
+        "Oswaldo Aurielo Freire Cartagena"
+      ],
+      "teamId": "ecuador",
+      "roleLabel": "one of the three climbers of the Ecuadorian team",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123142012",
+      "quote": "All of the team's climbing was done by Freire, Esteban and Perez. [...] The three climbers left C4 for the top at 2:30 am on 30 September. [...] 01 Oswaldo Aurielo Freire Cartagena (L)(S)",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p36",
+      "name": "Esteban Mena",
+      "nameVariants": [
+        "Esteban Patricio (Topo) Mena Yanez",
+        "Esteban"
+      ],
+      "teamId": "ecuador",
+      "roleLabel": "one of the three climbers of the Ecuadorian team",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123142012",
+      "quote": "All of the team's climbing was done by Freire, Esteban and Perez. [...] The three climbers left C4 for the top at 2:30 am on 30 September. [...] 02 Esteban Patricio (Topo) Mena Yanez (S)",
+      "variantNotes": [
+        "HDB member list",
+        "HDB route details"
+      ]
+    },
+    {
+      "id": "p37",
+      "name": "Carla Perez",
+      "nameVariants": [
+        "Carla Patricia Perez Ruales"
+      ],
+      "teamId": "ecuador",
+      "roleLabel": "one of the three climbers of the Ecuadorian team",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=MANA123142012",
+      "quote": "All of the team's climbing was done by Freire, Esteban and Perez. [...] The three climbers left C4 for the top at 2:30 am on 30 September. [...] 03 Ms. Carla Patricia Perez Ruales (S)",
+      "variantNotes": [
+        "HDB member list"
+      ]
+    },
+    {
+      "id": "p38",
+      "name": "Alan Arnette",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "The blog author covering the event",
+      "sourceUrl": "https://www.alanarnette.com/2012/09/23/avalanche-kills-many-on-nepals-manaslu/",
+      "quote": "Alan Arnette says: September 23, 2012 at 3:44 pm Manaslu avalanche update: details emerging, appears slide triggered by serac fall. Sadly a risk of climbing, not crowds, neglect. [...] Climb On! Alan"
+    }
+  ],
+  "timelineRefs": [
+    {
+      "index": 12,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "Three members of the Italian team"
+        },
+        {
+          "personId": "p13",
+          "phrase": "Three members of the Italian team"
+        },
+        {
+          "personId": "p14",
+          "phrase": "Three members of the Italian team"
+        },
+        {
+          "personId": "p18",
+          "phrase": "the ski team's two Sherpa"
+        },
+        {
+          "personId": "p19",
+          "phrase": "the ski team's two Sherpa"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "links": [
+        {
+          "personId": "p18",
+          "phrase": "The ski team's two Sherpa"
+        },
+        {
+          "personId": "p19",
+          "phrase": "The ski team's two Sherpa"
+        },
+        {
+          "personId": "p15",
+          "phrase": "the three climbing members"
+        },
+        {
+          "personId": "p16",
+          "phrase": "the three climbing members"
+        },
+        {
+          "personId": "p17",
+          "phrase": "the three climbing members"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "two further members"
+        },
+        {
+          "personId": "p8",
+          "phrase": "two further members"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "links": [
+        {
+          "personId": "p33",
+          "phrase": "A member of a Canadian team"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "links": [
+        {
+          "personId": "p15",
+          "phrase": "The ski team members"
+        },
+        {
+          "personId": "p16",
+          "phrase": "The ski team members"
+        },
+        {
+          "personId": "p17",
+          "phrase": "The ski team members"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "links": [
+        {
+          "personId": "p17",
+          "phrase": "A survivor"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "One member"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "Five members of the French-led team"
+        },
+        {
+          "personId": "p4",
+          "phrase": "Five members of the French-led team"
+        },
+        {
+          "personId": "p5",
+          "phrase": "Five members of the French-led team"
+        },
+        {
+          "personId": "p6",
+          "phrase": "Five members of the French-led team"
+        },
+        {
+          "personId": "p7",
+          "phrase": "Five members of the French-led team"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "the Spanish team's single member"
+        },
+        {
+          "personId": "p10",
+          "phrase": "his Sherpa"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "A member"
+        },
+        {
+          "personId": "p12",
+          "phrase": "a Sherpa of the Italian team"
+        },
+        {
+          "personId": "p13",
+          "phrase": "the two other members at Camp 3"
+        },
+        {
+          "personId": "p14",
+          "phrase": "the two other members at Camp 3"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "links": [
+        {
+          "personId": "p21",
+          "phrase": "The team leader"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "links": [
+        {
+          "personId": "p31",
+          "phrase": "a Malaysian climber"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "links": [
+        {
+          "personId": "p16",
+          "phrase": "his tent-mate"
+        },
+        {
+          "personId": "p15",
+          "phrase": "the member in the second tent"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "links": [
+        {
+          "personId": "p32",
+          "phrase": "A Swedish climber"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "links": [
+        {
+          "personId": "p17",
+          "phrase": "The surviving ski-team member"
+        },
+        {
+          "personId": "p16",
+          "phrase": "his tent-mate"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "the leader of the Polish team"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "links": [
+        {
+          "personId": "p20",
+          "phrase": "The Himex leader"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "links": [
+        {
+          "personId": "p22",
+          "phrase": "The Alpine Ascents leader"
+        },
+        {
+          "personId": "p23",
+          "phrase": "the IMG leader"
+        },
+        {
+          "personId": "p24",
+          "phrase": "a sirdar"
+        },
+        {
+          "personId": "p25",
+          "phrase": "two Canadians who had slept at Camp 1"
+        },
+        {
+          "personId": "p26",
+          "phrase": "two Canadians who had slept at Camp 1"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "The two buried members of the Italian team"
+        },
+        {
+          "personId": "p12",
+          "phrase": "The two buried members of the Italian team"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "links": [
+        {
+          "personId": "p28",
+          "phrase": "Three climbers of a French team"
+        },
+        {
+          "personId": "p29",
+          "phrase": "Three climbers of a French team"
+        },
+        {
+          "personId": "p30",
+          "phrase": "Three climbers of a French team"
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "links": [
+        {
+          "personId": "p28",
+          "phrase": "The three"
+        },
+        {
+          "personId": "p29",
+          "phrase": "The three"
+        },
+        {
+          "personId": "p30",
+          "phrase": "The three"
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "links": [
+        {
+          "personId": "p21",
+          "phrase": "The team leader"
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "the Polish team leader"
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "links": [
+        {
+          "personId": "p17",
+          "phrase": "The surviving ski-team member"
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "links": [
+        {
+          "personId": "p34",
+          "phrase": "The guide of a small French team"
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "links": [
+        {
+          "personId": "p17",
+          "phrase": "The surviving ski-team member"
+        }
+      ]
+    },
+    {
+      "index": 50,
+      "links": [
+        {
+          "personId": "p35",
+          "phrase": "Three climbers of the Ecuadorian team"
+        },
+        {
+          "personId": "p36",
+          "phrase": "Three climbers of the Ecuadorian team"
+        },
+        {
+          "personId": "p37",
+          "phrase": "Three climbers of the Ecuadorian team"
+        }
+      ]
+    }
+  ],
+  "otherRefs": [
+    {
+      "section": "decisionPoints",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p20",
+          "phrase": "the Himex leader"
+        },
+        {
+          "personId": "p27",
+          "phrase": "the leader of the Polish team"
+        },
+        {
+          "personId": "p28",
+          "phrase": "A French team leader"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p33",
+          "phrase": "A member of a Canadian team"
+        }
+      ]
+    },
+    {
+      "section": "weather",
+      "index": null,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "The leader of the Polish team"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p20",
+          "phrase": "the Himex leader"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "the leader of the Polish team"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "the leader of the Polish team"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 7,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "the leader of the Polish team"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p20",
+          "phrase": "the Himex expedition leader"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "The leader of the Polish team"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p34",
+          "phrase": "A French guide"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p21",
+          "phrase": "leader of Altitude Junkies at Camp 2"
+        },
+        {
+          "personId": "p17",
+          "phrase": "surviving member of the ski team at Camp 3"
+        },
+        {
+          "personId": "p27",
+          "phrase": "leader of the Polish team"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "leader of the Polish team"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p20",
+          "phrase": "The Himex leader"
+        },
+        {
+          "personId": "p38",
+          "phrase": "The blog author covering the event"
+        },
+        {
+          "personId": "p27",
+          "phrase": "The leader of the Polish team"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "leader of the Polish team"
+        },
+        {
+          "personId": "p28",
+          "phrase": "leader of a French team at Camp 1"
+        },
+        {
+          "personId": "p20",
+          "phrase": "Himex leader"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 8,
+      "links": [
+        {
+          "personId": "p17",
+          "phrase": "surviving ski-team member"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 9,
+      "links": [
+        {
+          "personId": "p21",
+          "phrase": "Team leader"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "one member"
+        },
+        {
+          "personId": "p10",
+          "phrase": "one Sherpa"
+        }
+      ]
+    }
+  ]
+}

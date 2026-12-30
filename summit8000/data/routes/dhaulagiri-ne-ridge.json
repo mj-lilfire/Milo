@@ -3,8 +3,8 @@
   "peakId": "dhaulagiri",
   "name": "Northeast Ridge (Nepal)",
   "season": {
-    "main": "spring (pre-monsoon)",
-    "summitWindow": "May (from the notes' cross-peak calendar inference; no dated window sourced)",
+    "main": "spring (pre-monsoon) and autumn (post-monsoon); of 773 recorded ascents 480 were in spring and 279 in autumn (count over the Himalayan Database ascents report, through spring 2026)",
+    "summitWindow": "Spring: ascents in 2010-2026 fell between 9 April and 29 May, median 14 May, with 108 of 235 on 11-20 May; early pushes on 9-18 April happened in 2022 and 2026. Autumn: 26 September to 15 October, median 1 October, 117 of 121 between 26 September and 10 October. Summit days 2021-2026: 1, 7, 8, 15 Oct 2021; 9, 11 Apr and 8-9 May 2022; 14, 17, 18, 29 May and 29 Sep 2023; 5 Oct 2024; 10 May and 26 Sep-1 Oct 2025; 18 and 24 Apr 2026 (counts over the Himalayan Database ascents report). No summits in autumn 2022, spring 2024 or autumn 2026.",
     "notes": "3-4 high camps are used; this dataset carries the three with sourced altitudes."
   },
   "utcOffsetMinutes": 345,
@@ -17,15 +17,15 @@
       "lat": 28.742,
       "lon": 83.505,
       "altM": {
-        "min": 4700,
-        "max": 4750,
+        "min": 4600,
+        "max": 4800,
         "typical": 4700
       },
       "positionVerified": false
     },
     {
       "id": "c1",
-      "name": "Camp 1 (near the Northeast Col)",
+      "name": "Camp 1 (at or just above the Northeast Col)",
       "kind": "camp",
       "lat": 28.724,
       "lon": 83.527,
@@ -43,8 +43,8 @@
       "lat": 28.715,
       "lon": 83.515,
       "altM": {
-        "min": 6500,
-        "max": 6500,
+        "min": 6400,
+        "max": 6700,
         "typical": 6500
       },
       "positionVerified": false
@@ -86,17 +86,28 @@
         {
           "type": "crevasse",
           "severity": 2,
-          "note": "Open crevasses"
+          "note": "Glacier below the north face with open crevasses, worst in autumn; crevasse deaths at 5,500 m (2009) and 5,700 m (1959), a near-burial at about 5,000 m in 2018"
         },
         {
           "type": "fall",
           "severity": 2,
-          "note": "Technical passages with rock sections"
+          "note": "Rock step above Base Camp (fixed about 4,650-4,900 m in 2024) and the steeper Dhaulagiri Icefall below the col; easy snow in spring, more rock climbing in autumn"
+        },
+        {
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Route passes right beneath the 'Eiger' rock face; avalanches from it cross the icefall section between Camp 1 and Base Camp. Three killed by an avalanche at 5,200-5,400 m below Camp 1 on 28 Sep 2010; slides hit Camp 1 tents in Oct 2025; five killed by an avalanche at Base Camp (4,750 m) on 14 Oct 2014"
         }
       ],
-      "hoursUp": null,
-      "hoursDown": null,
-      "fixedRope": null
+      "hoursUp": {
+        "min": 6,
+        "max": 12
+      },
+      "hoursDown": {
+        "min": 2.5,
+        "max": 2.5
+      },
+      "fixedRope": true
     },
     {
       "id": "c1-to-c2",
@@ -106,13 +117,26 @@
       "hazards": [
         {
           "type": "avalanche",
+          "severity": 3,
+          "note": "Camp 2 siting: tents placed off the crest on the east side sit under wind-loaded slabs (guide reports at least four expeditions with deadly accidents there). Two died in a tent at Camp 2 (6,550 m) about 11 May 1998, cause disputed between avalanche, falling ice and snow burial; two were killed in a tent at Camp 2 (6,700 m) by a small slab on 13 May 2007; an avalanche swept Camp 2 in April 2026 without casualties"
+        },
+        {
+          "type": "fall",
           "severity": 2,
-          "note": "A tent on the Northeast Ridge was hit by a fatal avalanche in 1998; the notes give no camp or altitude for it"
+          "note": "Ridge steepens from a broad rounded edge to a sharp crest; one climber slid from the track just below Camp 2 (about 6,680 m) and died on 14 Oct 2023"
+        },
+        {
+          "type": "crevasse",
+          "severity": 1,
+          "note": "Crevasses below and around Camp 2; a climber broke a leg in one below Camp 2 in April 2018"
         }
       ],
-      "hoursUp": null,
+      "hoursUp": {
+        "min": 4,
+        "max": 6
+      },
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c2-to-c3",
@@ -123,17 +147,30 @@
         {
           "type": "avalanche",
           "severity": 3,
-          "note": "Avalanche hazard is highest above Camp 2"
+          "note": "Slab avalanches on the ridge just above Camp 2, 6,600-6,900 m: two killed at about 6,750 m less than an hour above Camp 2 on 24 Oct 1999; a rope fixer killed at 6,600 m on 19 Sep 2018; earlier deaths at 6,700 m (1990) and 6,900 m (1989)"
+        },
+        {
+          "type": "wind",
+          "severity": 2,
+          "note": "Exposed ridge; a climber died on 29 Apr 2018 when wind carried his tent away at about 6,980 m; gusts regularly stop parties reaching Camp 3"
+        },
+        {
+          "type": "fall",
+          "severity": 2,
+          "note": "Ridge becomes increasingly steep and sharp up to the Camp 3 ledges; Camp 3 site is a steep slope of just under 40 degrees"
         },
         {
           "type": "altitude",
           "severity": 2,
-          "note": "Above 6,500 m"
+          "note": "About 6,400 to 7,450 m"
         }
       ],
-      "hoursUp": null,
+      "hoursUp": {
+        "min": 5,
+        "max": 6
+      },
       "hoursDown": null,
-      "fixedRope": null
+      "fixedRope": true
     },
     {
       "id": "c3-to-summit",
@@ -142,52 +179,110 @@
       "to": "summit",
       "hazards": [
         {
-          "type": "avalanche",
+          "type": "fall",
           "severity": 3,
-          "note": "Long traverse on a steep face below the summit area (icefield about 500-600 m long); avalanche hazard is highest here and above Camp 2"
+          "note": "Long ascending traverse on a steep face from about 7,500-7,600 m, then a 45 degree couloir to the summit ridge. Most recorded deaths above 7,300 m are falls, mainly on descent: five climbers fell from about 7,600 m on 6 Oct 2024 (slab or roped slip not established); two fatal falls at 7,400 m on 13 May 2010; a slip on the fixed line at 7,700 m dragged four people in May 2023"
         },
         {
-          "type": "fall",
+          "type": "avalanche",
+          "severity": 3,
+          "note": "Icefield traverse about 500-600 m long below the summit area is slab-prone, especially on the afternoon return to Camp 3 and after wind loading; pushes were called off for this in Oct 2026"
+        },
+        {
+          "type": "cold",
           "severity": 2,
-          "note": "About 45 degree couloir up to the summit ridge"
+          "note": "Night-long pushes of 7-17 hours; exposure and exhaustion deaths at 7,400-8,150 m after summits (1995, 2010, 2017, 2022); frostbite cases in 2010, 2017 and 2022"
         },
         {
           "type": "altitude",
           "severity": 3,
-          "note": "Above 7,400 m"
+          "note": "About 720-970 m of ascent from Camp 3 (7,200-7,450 m) with a long horizontal component; no camp above Camp 3 on most expeditions"
         }
       ],
-      "hoursUp": null,
-      "hoursDown": null,
+      "hoursUp": {
+        "min": 7,
+        "max": 17
+      },
+      "hoursDown": {
+        "min": 4,
+        "max": 8
+      },
       "fixedRope": null
     }
   ],
   "summitDay": {
-    "typicalStart": "midnight",
+    "typicalStart": "8 pm to midnight from Camp 3 (recorded starts range from 7 pm to 1:30 am)",
     "hoursRoundTrip": {
-      "min": 7,
-      "max": 14
+      "min": 13,
+      "max": 26
     },
-    "turnaround": null
+    "turnaround": "No fixed turnaround time found on any primary page. Recorded summit times (Himalayan Database, 604 timed ascents) have a median of 12:30 with a quarter after 14:30; in 2021-2026 the median is 09:30 and 10 of 146 timed ascents were at 15:00 or later. Recorded turn-backs were individual decisions: a party judged 7 am too late to start after a wind delay, a member of the October 2024 party turned back to avoid descending the traverse at night, and parties turned at the end of the fixed rope near 7,600 m. Fatal descents followed summits at 12:30 in a storm (2010), 14:00 (1995) and 17:30 (2017)."
   },
   "oxygen": {
-    "typicalUse": null
+    "typicalUse": "Supplementary oxygen is now usual: 187 of 214 recorded ascents in 2021-2026 used it (87%), against 19 of 118 in 2000-2009 (count over the Himalayan Database ascents report). Typical use is from Camp 3 to the summit and back to Camp 3 or Camp 2; some clients start at Camp 2 or about 7,100 m; Sherpas usually start at Camp 3. Bottles are often delivered by helicopter. No-oxygen ascents continue every season among independent climbers. Flow rates not sourced."
   },
   "sources": [
     "https://explorersweb.com/dhaulagiri-climbing-guide/",
     "https://8kexpeditions.com/package/dhaulagiri-expedition-8167-m-7th-highest-mountain",
     "https://adventureconsultants.com/files/Trip-Notes-Himalaya/Dhaulagiri-Trip-Notes.pdf",
-    "https://himalayan-database.climbing-history.org/expedition/DHA199306/1999"
+    "https://himalayan-database.climbing-history.org/expedition/DHA199306/1999",
+    "https://www.himalayandatabase.com/Online/getpeak.html",
+    "https://www.himalayandatabase.com/Online/peaksmtr.html",
+    "https://www.himalayandatabase.com/Online/getexp.html",
+    "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+    "https://explorersweb.com/russian-team-off-to-a-quick-start-on-dhaulagiri/",
+    "https://explorersweb.com/dhaulagiri-climb-paused-but-not-finished/",
+    "https://explorersweb.com/summit-push-on-dhaulagiri-imminent/",
+    "https://www.himalayandatabase.com/Online/peakdead.html"
   ],
   "flags": [
     "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
-    "unverified-at-source: altitudes, timings, season and hazard notes come from web-search extracts of the cited pages (research notes routes_nepal_tibet.md / routes_pakistan.md), not from full-page reads",
-    "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
-    "summit-coords-recall: the stored summit lat/lon (28.6983 N, 83.4875 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (28.698 N, 83.487 E); the two are about 60 m apart and neither was checked at source",
-    "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
-    "ambiguous-timing: summit day 'from high camp' is 7-10 h in favourable conditions per one operator and 8-14 h per another; the extracts do not say whether these are ascent-only or round trip, and the two are merged into one range here",
-    "true-summit: research published via 8000ers.com found the true summit of Dhaulagiri I was often missed; older tracks may end short",
-    "gap: oxygen practice, camp-to-camp times, fixed-rope extent and lower-route feature altitudes not sourced",
-    "hazard-localisation: the 1998 avalanche is reported only as on the Northeast Ridge, with no camp or altitude; placing it on c1-to-c2 is an editorial placement"
-  ]
+    "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
+    "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
+    "summit-coords-recall: the stored summit lat/lon (28.6983 N, 83.4875 E) is a four-decimal figure from general knowledge. It is not the three-decimal recalled value listed in routes_nepal_tibet.md s1 Gaps (28.698 N, 83.487 E); the two are about 60 m apart. Two sources were read on 2026-12-29 and neither confirms the stored position (see summit-coords-conflict)",
+    "gap: no fixed turnaround time was found on any page read; summitDay.turnaround describes recorded summit times and individual turn-backs only, and the turnaround must be set and logged by the team",
+    "summit-day-length: the earlier 7-14 h figure came from operator pages that were not read at source. The ascent alone is recorded at 7-17 h in Himalayan Database records (the c3-to-summit hoursUp); summitDay.hoursRoundTrip now carries recorded Camp 3 round trips of 13 to 26 h. The 13 h minimum is a single oxygen-assisted case; typical no-oxygen round trips are 21-26 h",
+    "true-summit: the main summit lies at the western end of the summit ridge. The Western Rocky Foresummit, where the usual couloir exits, is often treated as the top; the true summit is at least 100 m further and 1-5 m higher, about 10 minutes away. A metal pole on the East Ridge line marks another false summit. 8000ers.com published its summit study in 2017 and proposes a tolerance zone for earlier foresummit claims; older tracks may end short",
+    "gap: altitudes of the lower-route features (the 'Eiger' face, the Dhaulagiri Icefall) are not sourced. fixedRope on c3-to-summit stays null: rope there was partial or absent in every season read (see fixed-rope-gaps)",
+    "hazard-localisation: the 1998 deaths were in a tent at Camp 2 at 6,550 m (Himalayan Database). The database classes the cause as falling rock/ice and its expedition record holds conflicting accounts (avalanche over a rock band, an ice block, snow burial, stove gas), so 'avalanche' is one reading, not an established cause",
+    "c3-altitude-in-notes: two hazard notes quote Camp 3 at 7,200-7,450 m (c2-to-c3 \"About 6,400 to 7,450 m\"; c3-to-summit \"About 720-970 m of ascent from Camp 3\"). The Camp 3 waypoint in this file is stored at 7,250-7,400 m, because the proposed change to it was rejected at re-check (records give Camp 3 from 7,000 m to 7,500 m). From the stored range the ascent to the 8,167 m summit is 767-917 m",
+    "fixed-rope-gaps: ropes above Camp 3 are placed each season by a joint Sherpa team and often stop short of the summit: none above high camp in autumn 2019 and autumn 2024, to about 7,600 m in spring 2018, half-way along the traverse in May 2023, to 8,050 m in May 2025, to 7,800-7,850 m in April 2026; in October 2026 fixing stopped about 400 m above Camp 3 and no one summited",
+    "named-features: the 'Eiger' (rock face above the lower glacier, route passes beneath it) and the Dhaulagiri Icefall (steeper glacier below the col) are named on primary pages without altitudes; the col is given as a saddle at 5,600 m between Dhaulagiri and Tukuche; the summit traverse starts about 7,500-7,600 m and the couloirs about 7,700-7,850 m (reports differ). None of these is a waypoint in this file",
+    "accident-pattern: Himalayan Database lists 92 deaths on the peak (all routes) through spring 2026: 41 avalanche, 27 fall, 6 disappearance, 4 exposure/frostbite, 3 exhaustion, 3 illness, 3 AMS, 2 crevasse, 2 falling rock/ice, 1 other; 47 in spring, 41 in autumn, 4 in winter. Avalanche deaths are almost all below 7,300 m (Base Camp, the glacier below Camp 1, Camp 2 and the ridge just above it); from 7,300 m up, 18 of 29 deaths are falls and one is an avalanche. Ten of the dead had summited",
+    "summit-coords-conflict: 8000ers.com gives 28 41 48 N, 83 29 39 E and Wikipedia 28 41 46 N, 83 29 43 E; both lie about 0.7 km east-southeast of the stored summit position, which sits 44 m from a GLO-30 high point. Primary text places the main summit at the western end of the summit ridge. Stored position left unchanged and unverified",
+    "hazard-not-encoded: route-finding on the summit section is described at source but is not one of this tool's hazard types, so it is not in the hazard list and does not enter any hazard score. Several couloirs lead up; only some reach the summit ridge (wrong couloir taken in 2019). On the ridge the Western Rocky Foresummit is often mistaken for the top; the true summit is at least 100 m further west and 1-5 m higher. A metal pole marks another false summit on the East Ridge line"
+  ],
+  "verification": {
+    "date": "2026-12-29",
+    "method": "values read on fetched primary pages and independently re-checked",
+    "notes": "research_notes/8000m peaks simulator research foundation/verified/dhaulagiri.md",
+    "changesRecord": "research_notes/8000m peaks simulator research foundation/verified/remaining6-changes.json",
+    "stillUnverified": [
+      "Summit lat/lon: 8000ers.com (28 41 48 N, 83 29 39 E) and Wikipedia (28 41 46 N, 83 29 43 E) disagree with each other by about 125 m and with the stored, terrain-supported position by about 0.7 km; no change proposed",
+      "Lat/lon of Base Camp and Camps 1-3: no fetched page states camp coordinates",
+      "Altitudes of the 'Eiger' face and the Dhaulagiri Icefall: named on ExplorersWeb and in Himalayan Database records but no figures given",
+      "Northeast Col altitude: one page gives a saddle at 5,600 m (and calls it NW then NE), another puts Camp 1 on the col at 5,900 m",
+      "Camp 1 typical altitude: ExplorersWeb says 5,900 m, the modal Himalayan Database record says 5,700 m; stored value left unchanged (the proposed wider range was rejected at re-check)",
+      "The sentence attributing 'avalanche hazard highest above Camp 2 and on the traverse' to Dujmovits is not in the guide text as fetched; only a later ExplorersWeb paraphrase was read (the death record supports the substance)",
+      "8000ers.com 2017 Dhaulagiri summit-area report (foresummit and metal-pole positions, tolerance zone geometry): not found on the site's download pages; only the ExplorersWeb summary was read",
+      "A fixed summit-day turnaround time: none found on any page",
+      "Camp-to-camp times rest on one to three timed climbs each; BC-to-C1 descent (2.5 h) is a single data point",
+      "Oxygen flow rates and bottle counts",
+      "Total metres of fixed rope on the route (Himalayan Database field is 0 or blank in most recent records)",
+      "Whether the 6 Oct 2024 fall was triggered by a slab avalanche or a roped slip: sources differ and none is conclusive",
+      "Cause of the 1998 Camp 2 deaths: disputed inside the Himalayan Database record itself",
+      "Operator figures in the route file (Adventure Consultants 7-10 h, 8K Expeditions 8-14 h, midnight start): hosts not reachable",
+      "Guinness (707/92) and climbing-history mirror (706/92) totals in the research notes: hosts not reachable; superseded by the Himalayan Database 773/92",
+      "American Alpine Journal articles and Alan Arnette pages: not readable in this session",
+      "utcOffsetMinutes: not checked on a fetched page",
+      "Hazard severity values 1-3 and the new hazard type names (wind, routefinding, cold) are editorial",
+      "Death-by-altitude and death-by-cause counts cover all routes on the peak, not only the Northeast Ridge"
+    ],
+    "notApplied": [
+      "season.notes: rejected at re-check; \"a lower Camp 2 at about 6,150-6,200 m is often used\" is not supported. Stored note unchanged",
+      "waypoint c1 altM: rejected at re-check; records give Camp 1 as low as 5,600 m and most often 5,700 m, against the guide's 5,900 m. Stored 5,900 m unchanged; the typical value is disputed",
+      "waypoint c3 altM: rejected at re-check; records give Camp 3 from 7,000 m to 7,500 m. Stored 7,250-7,400 m unchanged, so the applied hazard notes that quote 7,200-7,450 m do not match the stored waypoint range",
+      "section c3-to-summit fixedRope: rejected at re-check; rope was partial or absent in every season read. Stays null"
+    ]
+  }
 }

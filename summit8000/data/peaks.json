@@ -165,7 +165,7 @@
       "China"
     ],
     "coordsVerified": false,
-    "coordsBasis": "not checked at source: a four-decimal figure from general knowledge. The single clear GLO-30 high point within 1.5 km lies 309 m away and is recorded in demSummit; it is not used as the position",
+    "coordsBasis": "Matches the Wikipedia infobox coordinate 28°05′39″N 86°39′39″E (28.09417, 86.66083), read 2026-12-29; that coordinate carries no citation, so coordsVerified stays false. The single clear GLO-30 high point within 1.5 km lies 309 m away and is recorded in demSummit; it is not used as the position. The summit is a broad plateau whose highest point is described as lying towards its south-eastern side",
     "demSummit": {
       "elevM": 8153,
       "offsetM": 309,
@@ -187,12 +187,20 @@
       "Nepal"
     ],
     "coordsVerified": false,
-    "coordsBasis": "not checked at source; left as stored because the terrain is ambiguous",
+    "coordsBasis": "checked at two sources, which do not confirm it: 8000ers.com gives 28 41 48 N, 83 29 39 E and Wikipedia 28 41 46 N, 83 29 43 E; both lie about 0.7 km east-southeast of the stored position. The terrain is ambiguous (see coordsFlag), so the position is left unchanged and unverified",
     "demSummit": {
       "elevM": 8136,
       "offsetM": 192
     },
     "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (8136 m at 192 m, 8128 m at 44 m); the terrain cannot say which is the summit, so the stored position was not moved",
+    "totals": {
+      "ascents": 773,
+      "deaths": 92,
+      "through": "Spring-Summer 2026",
+      "source": "The Himalayan Database online, Peak Ascents Report and Peak Deaths Report, Peak ID DHA1",
+      "fetched": "2026-12-29",
+      "note": "all routes; 539 member + 234 hired ascents; 70 member + 22 hired deaths; 429 expeditions, 188 successful; database is not open-licensed"
+    },
     "routes": [
       "dhaulagiri-ne-ridge"
     ]
@@ -208,7 +216,7 @@
       "Nepal"
     ],
     "coordsVerified": false,
-    "coordsBasis": "not checked at source: a four-decimal figure from general knowledge. The single clear GLO-30 high point within 1.5 km lies 136 m away and is recorded in demSummit; it is not used as the position",
+    "coordsBasis": "checked at two sources, which do not confirm it: 8000ers.com gives 28°33'00\"N 84°33'39\"E (28.5500, 84.5608; 116 m from this point) and Wikipedia's infobox gives 28°32'58\"N 84°33'43\"E (28.5494, 84.5619; 221 m away). The two differ from each other by 125 m and lie 187 m and 312 m from the GLO-30 high point recorded in demSummit, so the position is left unchanged and unverified",
     "demSummit": {
       "elevM": 8044,
       "offsetM": 136,
@@ -275,8 +283,8 @@
       "Pakistan",
       "China"
     ],
-    "coordsVerified": false,
-    "coordsBasis": "not checked at source; left as stored because the terrain is ambiguous",
+    "coordsVerified": true,
+    "coordsBasis": "read at source 2026-12-29 (8000ers.com General Info table, 35°43'27\"N 76°41'48\"E; the Wikipedia Gasherbrum table gives the same, the Wikipedia infobox 35°43'28\"N 76°41'47\"E, within one arc-second); the GLO-30 ambiguity between two high points in coordsFlag is not resolved by any source",
     "demSummit": {
       "elevM": 7994,
       "offsetM": 172
@@ -328,7 +336,7 @@
       "China"
     ],
     "coordsVerified": false,
-    "coordsBasis": "not checked at source; left as stored because the terrain is ambiguous",
+    "coordsBasis": "Stored value matches the Wikipedia infobox (35°45'30\"N 76°39'12\"E, citing peaklist.org), read at source. The 8000ers.com table gives 35°45'27\"N 76°39'15\"E (35.7575, 76.6542), about 120 m away, and Wikipedia's list of highest mountains gives 35°45'28\"N 76°39'12\"E. Sources disagree by about the same distance as the terrain offset, so coordsVerified stays false.",
     "demSummit": {
       "elevM": 7961,
       "offsetM": 114
@@ -349,7 +357,7 @@
       "China"
     ],
     "coordsVerified": false,
-    "coordsBasis": "not checked at source; left as stored because the terrain is ambiguous",
+    "coordsBasis": "The stored position (28.3525, 85.7797) has the latitude of 8000ers.com and the longitude of Wikipedia, so it matches neither source exactly; the 8000ers.com longitude, 85.7792, was supported at re-check and is pending a terrain rebuild (see pendingCoords). The sources: 8000ers.com general-info table: 28 deg 21' 09\" N, 85 deg 46' 45\" E (28.3525, 85.7792). Wikipedia (citing Peakware) gives 28 deg 21' 08\" N, 85 deg 46' 47\" E (28.3522, 85.7797), about 60 m away. Neither says which crest point it marks; terrain remains ambiguous, so coordsVerified stays false.",
     "demSummit": {
       "elevM": 7890,
       "offsetM": 168
@@ -359,6 +367,12 @@
       "offsetM": 388
     },
     "coordsFlag": "GLO-30 shows 2 high points within 1.5 km whose heights differ by less than 100 m (7920 m at 388 m, 7890 m at 168 m); the terrain cannot say which is the summit, so the stored position was not moved",
+    "pendingCoords": {
+      "lat": 28.3525,
+      "lon": 85.7792,
+      "source": "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
+      "note": "Supported at re-check 2026-12-29 but not applied: the stored position (28.3525, 85.7797) is the terrain tile origin, and moving it needs the terrain rebuilt. The two values are about 49 m apart; the stored pair has the latitude of 8000ers.com and the longitude of Wikipedia"
+    },
     "routes": [
       "shishapangma-north"
     ]

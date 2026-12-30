@@ -1,0 +1,676 @@
+{
+ "routes": {
+  "kangchenjunga-sw-face": {
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Base Camp (Yalung Glacier)",
+     "listedAltM": {
+      "min": 5200,
+      "typical": 5500,
+      "max": 5500
+     },
+     "current": {
+      "lat": 27.655,
+      "lon": 88.105,
+      "terrainM": 5874.6,
+      "grid": "terrain/kangchenjunga.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 375
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No camp_site, named camp node or climbing-route way is mapped on the Yalung (SW) side above Oktang in the nine 0.06-degree OSM boxes covering 27.60-27.78 N, 88.04-88.22 E. The highest mapped path (way 1596598558) ends at 27.6134 N, 88.0594 E, about 6 km short of the currently listed (unverified) base camp position. Wikipedia \"Kangchenjunga\" gives coordinates for summits only."
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1",
+     "listedAltM": {
+      "min": 6000,
+      "typical": 6200,
+      "max": 6240
+     },
+     "current": {
+      "lat": 27.672,
+      "lon": 88.118,
+      "terrainM": 5517.0,
+      "grid": "terrain/kangchenjunga.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -483
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No camp_site, named camp node or climbing-route way is mapped on the Yalung (SW) side above Oktang in the nine 0.06-degree OSM boxes covering 27.60-27.78 N, 88.04-88.22 E. The highest mapped path (way 1596598558) ends at 27.6134 N, 88.0594 E, about 6 km short of the currently listed (unverified) base camp position. Wikipedia \"Kangchenjunga\" gives coordinates for summits only."
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2 (no fixed site)",
+     "listedAltM": {
+      "min": 6000,
+      "typical": 6220,
+      "max": 6400
+     },
+     "current": {
+      "lat": 27.681,
+      "lon": 88.127,
+      "terrainM": 6028.4,
+      "grid": "terrain/kangchenjunga.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No camp_site, named camp node or climbing-route way is mapped on the Yalung (SW) side above Oktang in the nine 0.06-degree OSM boxes covering 27.60-27.78 N, 88.04-88.22 E. The highest mapped path (way 1596598558) ends at 27.6134 N, 88.0594 E, about 6 km short of the currently listed (unverified) base camp position. Wikipedia \"Kangchenjunga\" gives coordinates for summits only."
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3",
+     "listedAltM": {
+      "min": 6800,
+      "typical": 6850,
+      "max": 7200
+     },
+     "current": {
+      "lat": 27.69,
+      "lon": 88.135,
+      "terrainM": 7140.3,
+      "grid": "terrain/kangchenjunga.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No camp_site, named camp node or climbing-route way is mapped on the Yalung (SW) side above Oktang in the nine 0.06-degree OSM boxes covering 27.60-27.78 N, 88.04-88.22 E. The highest mapped path (way 1596598558) ends at 27.6134 N, 88.0594 E, about 6 km short of the currently listed (unverified) base camp position. Wikipedia \"Kangchenjunga\" gives coordinates for summits only."
+     }
+    },
+    {
+     "id": "c4",
+     "name": "Camp 4",
+     "listedAltM": {
+      "min": 7200,
+      "typical": 7350,
+      "max": 7600
+     },
+     "current": {
+      "lat": 27.697,
+      "lon": 88.141,
+      "terrainM": 7675.5,
+      "grid": "terrain/kangchenjunga.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 75
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No camp_site, named camp node or climbing-route way is mapped on the Yalung (SW) side above Oktang in the nine 0.06-degree OSM boxes covering 27.60-27.78 N, 88.04-88.22 E. The highest mapped path (way 1596598558) ends at 27.6134 N, 88.0594 E, about 6 km short of the currently listed (unverified) base camp position. Wikipedia \"Kangchenjunga\" gives coordinates for summits only."
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "listedAltM": {
+      "min": 8586,
+      "typical": 8586,
+      "max": 8586
+     },
+     "current": {
+      "lat": 27.7025,
+      "lon": 88.14667,
+      "terrainM": 8482.9,
+      "grid": "terrain/kangchenjunga.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -103
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 27.7030109,
+      "lon": 88.1474775,
+      "terrainM": 8551.7,
+      "grid": "terrain/kangchenjunga.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -34,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/4462458037",
+       "osmId": "node/4462458037",
+       "osmTags": {
+        "ele": "8586",
+        "name": "Kangchenjunga",
+        "name:en": "Kangchenjunga",
+        "natural": "peak",
+        "tourism": "viewpoint",
+        "wikidata": "Q82019"
+       },
+       "osmVersion": 10,
+       "osmTimestamp": "2026-12-26T20:08:05Z",
+       "quote": null
+      },
+      "method": null,
+      "uncertaintyM": 60,
+      "movedFromCurrentM": 98,
+      "note": "Main summit peak node. The grid maximum (8564 m per terrain meta) lies about 30 m from this node; the 30 m DEM smooths the summit, hence the shortfall against 8586 m. osmTags is a subset of the tags on the object."
+     }
+    }
+   ],
+   "routeLine": null,
+   "routeLineNote": "No way or relation for this climbing route is mapped in the fetched OSM data, so no position could be derived along a line.",
+   "countsByStatus": {
+    "not-found": 5,
+    "sourced": 1
+   }
+  },
+  "makalu-nw-ridge": {
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Base Camp",
+     "listedAltM": {
+      "min": 4800,
+      "typical": 4850,
+      "max": 5100
+     },
+     "current": {
+      "lat": 27.835,
+      "lon": 87.085,
+      "terrainM": 5057.5,
+      "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 27.8353373,
+      "lon": 87.0760664,
+      "terrainM": 4815.4,
+      "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/2679535324",
+       "osmId": "node/2679535324",
+       "osmTags": {
+        "ele": "4830",
+        "name": "Makalu Base Camp",
+        "tourism": "camp_site"
+       },
+       "osmVersion": 5,
+       "osmTimestamp": "2023-09-19T13:29:10Z",
+       "quote": null
+      },
+      "method": null,
+      "uncertaintyM": 100,
+      "movedFromCurrentM": 880,
+      "note": "Mapped camp_site named \"Makalu Base Camp\" (tag ele=4830) at the head of the Barun trekking path, which matches the listed 4800-5100 m base camp (identifying it as the lower \"Hillary\" base camp is my reading, not a tag). The node marks one point of a camp area spread over a few hundred metres. osmTags is a subset of the tags on the object."
+     }
+    },
+    {
+     "id": "abc",
+     "name": "Advanced Base Camp",
+     "listedAltM": {
+      "min": 5650,
+      "typical": 5700,
+      "max": 5700
+     },
+     "current": {
+      "lat": 27.877,
+      "lon": 87.052,
+      "terrainM": 5933.6,
+      "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 234
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No object for this waypoint is mapped in the nine OSM boxes covering 27.80-27.98 N, 87.00-87.18 E, and no climbing-route way exists above base camp. Wikipedia \"Makalu\" gives summit coordinates only. A camp_site node \"Swiss Base Camp\" (node 8365456320, 27.85561 N, 87.05978 E, terrain 5145 m, v1 2021-01-26) is mapped on the Barun moraine, but it is a different, lower camp (about 500 m below the listed 5650-5700 m) and was not used."
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1",
+     "listedAltM": {
+      "min": 6100,
+      "typical": 6150,
+      "max": 6300
+     },
+     "current": {
+      "lat": 27.888,
+      "lon": 87.062,
+      "terrainM": 5811.1,
+      "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -289
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No object for this waypoint is mapped in the nine OSM boxes covering 27.80-27.98 N, 87.00-87.18 E, and no climbing-route way exists above base camp. Wikipedia \"Makalu\" gives summit coordinates only."
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2",
+     "listedAltM": {
+      "min": 6500,
+      "typical": 6600,
+      "max": 6800
+     },
+     "current": {
+      "lat": 27.897,
+      "lon": 87.068,
+      "terrainM": 6295.6,
+      "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -204
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No object for this waypoint is mapped in the nine OSM boxes covering 27.80-27.98 N, 87.00-87.18 E, and no climbing-route way exists above base camp. Wikipedia \"Makalu\" gives summit coordinates only."
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3 (Makalu La)",
+     "listedAltM": {
+      "min": 7400,
+      "typical": 7400,
+      "max": 7500
+     },
+     "current": {
+      "lat": 27.903,
+      "lon": 87.073,
+      "terrainM": 7051.7,
+      "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -348
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "Checker downgrade from sourced. No camp is mapped at the Makalu La. The only related object is the saddle node 9859714920 (name:en 'Makalu La', ele=7427, v4 2026-11-09, 27.9106692 N 87.0779267 E, GLO-30 terrain 7424 m, 979 m from the current position). It locates the pass, not the tents: within 300 m of the node the grid ranges from about 7230 m (west slope) to 7570 m (north), and level ground at 7390-7440 m extends more than 500 m east and south-east, so the camp could be anywhere on that shelf. Kept in rejectedCandidate as the best available approximate location; it is not a verified camp position. © OpenStreetMap contributors.",
+      "rejectedCandidate": {
+       "lat": 27.9106692,
+       "lon": 87.0779267,
+       "terrainM": 7424.0,
+       "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+       "offListedRangeM": 0,
+       "source": {
+        "kind": "osm-node",
+        "url": "https://www.openstreetmap.org/node/9859714920",
+        "osmId": "node/9859714920",
+        "osmTags": {
+         "ele": "7427",
+         "name": "马卡鲁拉",
+         "name:en": "Makalu La",
+         "natural": "saddle"
+        },
+        "osmVersion": 4,
+        "osmTimestamp": "2026-11-09T05:43:22Z",
+        "quote": null
+       },
+       "uncertaintyM": 300,
+       "movedFromCurrentM": 979,
+       "reason": "The object is natural=saddle (the pass), not a camp: no tag names a camp, and no fetched source gives Camp 3's coordinates. Placing the camp at the saddle point is an inference, and no mapped route line exists to derive from."
+      }
+     }
+    },
+    {
+     "id": "c4",
+     "name": "Camp 4",
+     "listedAltM": {
+      "min": 7600,
+      "typical": 7650,
+      "max": 7800
+     },
+     "current": {
+      "lat": 27.9,
+      "lon": 87.079,
+      "terrainM": 7443.7,
+      "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -156
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No object for this waypoint is mapped in the nine OSM boxes covering 27.80-27.98 N, 87.00-87.18 E, and no climbing-route way exists above base camp. Wikipedia \"Makalu\" gives summit coordinates only."
+     }
+    },
+    {
+     "id": "french-couloir",
+     "name": "Foot of the French Couloir",
+     "listedAltM": {
+      "min": 7900,
+      "typical": 8200,
+      "max": 8200
+     },
+     "current": {
+      "lat": 27.895,
+      "lon": 87.084,
+      "terrainM": 7889.2,
+      "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -11
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No object for this waypoint is mapped in the nine OSM boxes covering 27.80-27.98 N, 87.00-87.18 E, and no climbing-route way exists above base camp. Wikipedia \"Makalu\" gives summit coordinates only."
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "listedAltM": {
+      "min": 8485,
+      "typical": 8485,
+      "max": 8485
+     },
+     "current": {
+      "lat": 27.88972,
+      "lon": 87.08889,
+      "terrainM": 8045.5,
+      "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -440
+     },
+     "proposal": {
+      "status": "sourced-but-inconsistent",
+      "lat": 27.8914385,
+      "lon": 87.0884403,
+      "terrainM": 8241.6,
+      "grid": "terrain/makalu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -243,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/565159946",
+       "osmId": "node/565159946",
+       "osmTags": {
+        "alt_name": "Makalu",
+        "ele": "8485",
+        "name": "मकालु 马卡鲁峰",
+        "name:en": "Mount Makalu",
+        "natural": "peak",
+        "tourism": "viewpoint",
+        "wikidata": "Q169986"
+       },
+       "osmVersion": 17,
+       "osmTimestamp": "2026-12-26T20:08:05Z",
+       "quote": null
+      },
+      "method": null,
+      "uncertaintyM": 60,
+      "movedFromCurrentM": 196,
+      "note": "Main summit peak node. It coincides with the grid maximum (8243 m, terrain meta demMax 27.89139,87.08861), so the 243 m shortfall against 8485 m is the DEM failing on the sharp summit pyramid (terrain meta demError.demMaxMinusTrueM = -242), not evidence of a wrong position. Recorded as sourced-but-inconsistent because the rule is terrain more than 150 m outside the listed range. osmTags is a subset of the tags on the object."
+     }
+    }
+   ],
+   "routeLine": null,
+   "routeLineNote": "No way or relation for this climbing route is mapped in the fetched OSM data, so no position could be derived along a line.",
+   "countsByStatus": {
+    "sourced": 1,
+    "not-found": 6,
+    "sourced-but-inconsistent": 1
+   }
+  },
+  "cho-oyu-nw-ridge": {
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Advanced Base Camp (ABC)",
+     "listedAltM": {
+      "min": 5650,
+      "typical": 5700,
+      "max": 5750
+     },
+     "current": {
+      "lat": 28.125,
+      "lon": 86.605,
+      "terrainM": 6075.0,
+      "grid": "terrain/cho-oyu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 325
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No camp_site, named camp node or climbing-route way is mapped on the Tibetan (NW) side in the nine OSM boxes covering 28.04-28.22 N, 86.56-86.74 E. Wikipedia \"Cho Oyu\" gives summit coordinates only. The mapped Nangpa La path (way 202707344, highway=path) crosses ground of 5650-5705 m between 28.101 N, 86.585 E and 28.113 N, 86.595 E, but it is a trade path over the pass, not this climbing route, and no camp is mapped on it, so no position was derived from it."
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1",
+     "listedAltM": {
+      "min": 6400,
+      "typical": 6400,
+      "max": 6400
+     },
+     "current": {
+      "lat": 28.113,
+      "lon": 86.628,
+      "terrainM": 6098.6,
+      "grid": "terrain/cho-oyu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -301
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No camp_site, named camp node or climbing-route way is mapped on the Tibetan (NW) side in the nine OSM boxes covering 28.04-28.22 N, 86.56-86.74 E. Wikipedia \"Cho Oyu\" gives summit coordinates only."
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2",
+     "listedAltM": {
+      "min": 7071,
+      "typical": 7100,
+      "max": 7200
+     },
+     "current": {
+      "lat": 28.104,
+      "lon": 86.64,
+      "terrainM": 6916.4,
+      "grid": "terrain/cho-oyu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -155
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No camp_site, named camp node or climbing-route way is mapped on the Tibetan (NW) side in the nine OSM boxes covering 28.04-28.22 N, 86.56-86.74 E. Wikipedia \"Cho Oyu\" gives summit coordinates only."
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3",
+     "listedAltM": {
+      "min": 7350,
+      "typical": 7400,
+      "max": 7500
+     },
+     "current": {
+      "lat": 28.099,
+      "lon": 86.648,
+      "terrainM": 7426.3,
+      "grid": "terrain/cho-oyu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0
+     },
+     "proposal": {
+      "status": "not-found",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "method": null,
+      "uncertaintyM": null,
+      "note": "No camp_site, named camp node or climbing-route way is mapped on the Tibetan (NW) side in the nine OSM boxes covering 28.04-28.22 N, 86.56-86.74 E. Wikipedia \"Cho Oyu\" gives summit coordinates only."
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "listedAltM": {
+      "min": 8188,
+      "typical": 8188,
+      "max": 8188
+     },
+     "current": {
+      "lat": 28.0942,
+      "lon": 86.6608,
+      "terrainM": 8035.6,
+      "grid": "terrain/cho-oyu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -152
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 28.0967465,
+      "lon": 86.659634,
+      "terrainM": 8147.3,
+      "grid": "terrain/cho-oyu.json (Copernicus GLO-30, ~31 m posting; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -41,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/288180659",
+       "osmId": "node/288180659",
+       "osmTags": {
+        "ele": "8201",
+        "name": "चोयु 卓奥友峰 ཇོ་བོ་དབུ་ཡ",
+        "name:en": "Cho Oyu",
+        "natural": "peak",
+        "wikidata": "Q170089"
+       },
+       "osmVersion": 29,
+       "osmTimestamp": "2026-12-26T20:08:05Z",
+       "quote": null
+      },
+      "method": null,
+      "uncertaintyM": 150,
+      "movedFromCurrentM": 305,
+      "note": "Summit peak node (tag ele=8201). Cho Oyu has a wide summit plateau; the grid maximum (8153 m at 28.09694,86.66028) is about 65 m east of this node. osmTags is a subset of the tags on the object."
+     }
+    }
+   ],
+   "routeLine": null,
+   "routeLineNote": "No way or relation for this climbing route is mapped in the fetched OSM data, so no position could be derived along a line.",
+   "countsByStatus": {
+    "not-found": 4,
+    "sourced": 1
+   }
+  }
+ },
+ "attribution": [
+  "Positions marked osm-node: © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). Fetched 2026-12-30 from https://www.openstreetmap.org/api/0.6/map; object ids are given per waypoint.",
+  "Terrain heights: Copernicus DEM GLO-30, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved (as recorded in terrain/<peakId>.json).",
+  "Wikipedia articles Kangchenjunga, Makalu and Cho Oyu (CC BY-SA 4.0) were read for coordinates; none were used for a position."
+ ],
+ "countsByStatus": {
+  "kangchenjunga-sw-face": {
+   "not-found": 5,
+   "sourced": 1
+  },
+  "makalu-nw-ridge": {
+   "sourced": 1,
+   "not-found": 6,
+   "sourced-but-inconsistent": 1
+  },
+  "cho-oyu-nw-ridge": {
+   "not-found": 4,
+   "sourced": 1
+  }
+ },
+ "checker": {
+  "date": "2026-12-30",
+  "summary": "All 5 non-not-found proposals re-read in the cached OSM responses; ids, tags, versions, timestamps and coordinates match exactly. All 19 current and 5 proposed terrain heights reproduced to 0.1 m with an independent reader (terrain/<peak>.bin, GLO-30). One downgrade: makalu-nw-ridge c3 sourced -> not-found (saddle node is not a camp)."
+ }
+}

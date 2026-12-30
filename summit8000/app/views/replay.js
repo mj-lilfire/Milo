@@ -1,7 +1,9 @@
 // Replay view: a teaching case stepped through entry by entry. Timeline with the certainty of
-// each time in words and the sources of each entry, the place of the current entry on the shared
-// terrain view (never a team: the case files give the place of an event, not of each team), panels for what the sources dispute, cite as factors and
-// lessons, and what was not found, and a "what if" that runs the simulator on a different input.
+// each time in words, what is disputed and the sources of each entry; the place of the current
+// entry on the shared terrain view as the account gives it (one place, a span, differing versions,
+// or none), with the teams that entry's account places and no others; panels for what the sources
+// dispute, cite as factors and lessons, and what was not found; the people the sources name, behind
+// a switch; and a "what if" that runs the simulator on a different input.
 // It restates published accounts; it does not judge them and gives no verdict.
 
 import { el, fill, chip, limitsDetails } from '../ui.js';
@@ -10,17 +12,20 @@ import * as simulateFallback from '../../core/simulate.js';
 import * as R from './replay-logic.js';
 
 const CSS_ID = 'replay-view-css';
-const NARROW = window.matchMedia('(max-width: 1180px)');
 const DATA_URL = new URL('../../data/', import.meta.url).href;
 const TABS = [
   ['decisions', 'Decisions'], ['disputed', 'Disputed'], ['factors', 'Factors'], ['lessons', 'Lessons'],
-  ['notknown', 'What is not known'], ['weather', 'Weather'], ['whatif', 'What if'], ['limits', 'Limits'],
+  ['notknown', 'What is not known'], ['weather', 'Weather'], ['people', 'People'], ['whatif', 'What if'], ['limits', 'Limits'],
 ];
 
 // Case files do not change while the page is open; kept across remounts (the shell remounts
 // the view when a case on another peak is chosen).
 let indexPromise = null;
 const caseCache = new Map();
+const namesCache = new Map(); // filled only while "Show names" is on
+let carried = null; // the what-if form, kept when the view is rebuilt for the names switch
+let refocusNames = false; // the rebuild came from the names switch: focus goes back to it
+const storage = () => { try { return window.localStorage; } catch { return null; } };
 let m = null; // everything belonging to the mounted instance
 
 function ensureCss() {
@@ -34,13 +39,35 @@ const h = (level, text, ...extra) => el(`h${level}`, { class: 'label rp__h' }, t
 const note = (text) => el('p', { class: 'rp__note' }, text);
 const honesty = (id) => m.replay.honesty.find((x) => x.id === id)?.text ?? '';
 
-function host(url) {
-  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'source'; }
+// A text of the case as parts: plain wording, and role phrases the names file links to a person,
+// printed as "the role phrase (Name)". With names off every text is one plain part.
+function caseText(tag, cls, parts, fallback = '') {
+  if (!parts) return fromCase(tag, cls, fallback);
+  return el(tag, { class: cls, 'data-from-case': '' }, R.nameParts(parts).map((p) => (p.names
+    ? [p.text, el('span', { class: 'rp-name', 'data-name': '' }, ` (${p.names.join(', ')})`)]
+    : p.text)));
+}
+
+// Links whose phrase occurs more than once in the text: listed beside it, never placed by guessing.
+function besideNames(item) {
+  if (!item?.beside?.length) return null;
+  return el('p', { class: 'rp-beside', 'data-name': '' }, 'Named by the sources for this text: ',
+    item.beside.map((b, i) => [i > 0 && '; ', '\u201c', el('span', { 'data-from-case': '' }, b.phrase), '\u201d is ', el('span', { class: 'rp-name' }, b.names.join(' and '))]),
+    '. The wording occurs more than once here, so the name is not placed in the text.');
 }
 
 function certaintyTag(certainty) {
   const c = R.CERTAINTY_WORDS[certainty];
   return el('span', { class: ['rp-cert', `rp-cert--${certainty}`], title: c?.title }, `Time: ${(c?.word ?? certainty).toLowerCase()}`);
+}
+
+// The chip of an entry: its time certainty, and "part disputed" where the case marks a dispute
+// about the time without calling the entry's own time disputed.
+function timeChip(step) {
+  const c = R.CERTAINTY_WORDS[step.timeCertainty];
+  const part = step.timeCertainty !== 'disputed' && step.disputeAbout.includes('time');
+  return el('span', { class: ['rp-cert', `rp-cert--${step.timeCertainty}`, part && 'rp-cert--part'], 'data-time-chip': '',
+    title: part ? `${c?.title ?? ''} The case also marks a dispute about the time of this entry; what differs is written under the entry.` : c?.title }, R.timeChipText(step));
 }
 
 function sourceList(sources, summary = null) {
@@ -49,12 +76,24 @@ function sourceList(sources, summary = null) {
     el('ul', {}, sources.map((s) => el('li', {},
       fromCase('blockquote', 'rp-quote', `\u201c${s.quote}\u201d`),
       s.note && fromCase('p', 'rp-src__note', s.note),
-      el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', 'data-from-case': '' }, host(s.url)),
-      el('span', { class: 'rp-src__url', 'data-from-case': '' }, s.url)))));
+      sourceLink(s.url)))));
+}
+
+// With names hidden a source is shown by its site name alone: no address is printed and none is
+// kept in a link target, because an address can carry a person's name.
+function sourceLink(url, sourceNote = null) {
+  const l = R.sourceLinkText(url, { showNames: m.names.shown });
+  return [
+    l.href ? el('a', { href: l.href, target: '_blank', rel: 'noopener noreferrer', 'data-from-case': '' }, l.text)
+      : el('span', { class: 'rp-src__site', 'data-from-case': '', 'data-source-site': '' }, l.text),
+    l.printedUrl && el('span', { class: 'rp-src__url', 'data-from-case': '' }, l.printedUrl),
+    l.note && el('span', { class: 'rp-src__note', 'data-source-how': '' }, l.note),
+    sourceNote && el('span', { class: 'rp-src__note', 'data-source-note': '' }, sourceNote),
+  ];
 }
 
 const jumpBtn = (stepIndex, text = null) => el('button', {
-  type: 'button', class: 'rp-link', onClick: () => goTo(stepIndex, { scroll: true }),
+  type: 'button', class: 'rp-link', 'data-jump': stepIndex, onClick: () => goTo(stepIndex, { jump: true }),
 }, text ?? `Entry ${stepIndex + 1}, ${R.stepWhenText(m.replay.steps[stepIndex])}`);
 
 // ---------- mount ----------
@@ -67,6 +106,10 @@ function mount(container, ctx) {
     root, ctx, store: ctx.store, alive: true, view: null, timer: 0, playing: false, speed: 1,
     cases: ctx.core?.cases ?? casesFallback, simulate: ctx.core?.simulate ?? simulateFallback,
     replay: null, caseData: null, stepIndex: 0, tab: 'disputed', whatIf: null, unsub: [],
+    // The choice made in this visit, else the one kept from an earlier visit, else names shown.
+    showNames: ctx.store.get().replay?.showNames ?? R.readShowNames(storage()) ?? true, names: null, namesProblem: null,
+    // An embedded page has no map of its own: a 3D host draws the picture and is not sent the replay's markers.
+    hostDraws: Boolean(ctx.embed?.embedded),
   };
   m = inst;
   root.append(el('p', { class: 'rp__loading', role: 'status' }, 'Loading the case list\u2026'));
@@ -103,6 +146,24 @@ async function start(inst) {
   // buildReplay validates the case again and throws with the list of problems.
   inst.replay = inst.cases.buildReplay(loaded.caseData, st.route, st.peak);
   inst.codes = R.teamCodes(inst.replay);
+  // The names file is read only while the switch is on. With it off nothing that holds a name is fetched.
+  let namesData = null;
+  if (inst.showNames) {
+    try {
+      if (!namesCache.has(chosen.id)) namesCache.set(chosen.id, loader(inst).loadNames(chosen.id));
+      namesData = (await namesCache.get(chosen.id)).names;
+      if (m !== inst) return;
+      inst.names = inst.cases.attachNames(loaded.caseData, namesData);
+    } catch (err) {
+      namesCache.delete(chosen.id);
+      if (m !== inst) return;
+      console.warn('Replay view: the names could not be loaded; the case is shown without them.', err);
+      inst.namesProblem = `${err?.message ?? err}`;
+    }
+  }
+  inst.names ??= inst.cases.attachNames(loaded.caseData, null);
+  if (carried && carried.caseId === chosen.id) inst.whatIf = carried.whatIf;
+  carried = null;
   const savedStep = saved?.caseId === chosen.id && Number.isInteger(saved.stepIndex) ? saved.stepIndex : 0;
   inst.stepIndex = Math.min(Math.max(savedStep, 0), inst.replay.steps.length - 1);
   if (saved?.caseId === chosen.id && TABS.some(([id]) => id === saved.tab)) inst.tab = saved.tab;
@@ -110,14 +171,28 @@ async function start(inst) {
 }
 
 function remember() {
-  m.store.set({ replay: { caseId: m.replay.caseId, stepIndex: m.stepIndex, tab: m.tab } });
+  m.store.set({ replay: { caseId: m.replay.caseId, stepIndex: m.stepIndex, tab: m.tab, showNames: m.showNames } });
+}
+
+// The view is rebuilt from the case file, so that with names off no node, title or label keeps one.
+function setShowNames(on) {
+  if (!m?.replay || on === m.showNames) return;
+  stopPlay();
+  m.showNames = on;
+  remember();
+  R.writeShowNames(storage(), on); // kept across a reload, so hidden names stay hidden
+  refocusNames = true;
+  carried = { caseId: m.replay.caseId, whatIf: m.whatIf };
+  const { container, ctx } = { container: m.root.parentElement, ctx: m.ctx };
+  unmount();
+  mount(container, ctx);
 }
 
 function chooseCase(id) {
   const entry = m.index.cases.find((c) => c.id === id);
   if (!entry) return;
   stopPlay();
-  m.store.set({ replay: { caseId: id, stepIndex: 0, tab: m.tab } });
+  m.store.set({ replay: { caseId: id, stepIndex: 0, tab: m.tab, showNames: m.showNames } });
   const st = m.store.get();
   const selectRoute = m.ctx.selectRoute ?? window.__summit?.selectRoute;
   if (entry.routeId !== st.route?.id && typeof selectRoute === 'function') {
@@ -159,8 +234,17 @@ function renderShell(inst, chosen) {
         chip(`${rp.steps.length} entries \u00b7 ${rp.teams.length} teams`))),
     el('div', { class: 'rp__head-text' },
       fromCase('h1', 'rp__title', rp.title),
-      fromCase('p', 'rp__summary', rp.summary)),
-    el('p', { class: 'rp__standing', id: 'rp-standing' }, el('strong', {}, 'Reconstruction. '), honesty('reconstruction'), ' ', honesty('roles')));
+      caseText('p', 'rp__summary', inst.names.summary.summary), besideNames(inst.names.summary)),
+    el('div', { class: 'rp__standing', id: 'rp-standing' },
+      el('p', {}, el('strong', {}, 'Reconstruction. '), honesty('reconstruction'), ' ', honesty('roles')),
+      el('p', { id: 'rp-names-note' }, el('strong', {}, 'Names. '), honesty('names'),
+        !inst.names.shown && ` ${R.NAMES_HIDDEN_NOTE}`,
+        inst.namesProblem && el('span', { role: 'status' }, ` The names could not be loaded (${inst.namesProblem}); the case is shown without them.`))));
+  // The switch sits with the case picker, where the other choices about what is shown are made.
+  head.querySelector('.rp__head-main').append(el('div', { class: 'rp-names-switch' },
+    el('button', { type: 'button', class: 'btn rp-switch', id: 'rp-names', role: 'switch', 'aria-checked': String(inst.showNames), 'aria-describedby': 'rp-names-note', onClick: () => setShowNames(!inst.showNames) },
+      el('span', { class: 'rp-switch__box', 'aria-hidden': 'true' }), el('span', { class: 'rp-switch__label' }, R.SHOW_NAMES_LABEL), el('span', { class: 'rp-switch__state' }, inst.showNames ? 'On' : 'Off')),
+    el('p', { class: 'rp__note' }, inst.showNames ? 'People named by public sources are shown beside their role wording; each name and its source are listed in the People panel.' : 'People are shown by role and team only.')));
 
   // ----- timeline -----
   const days = R.groupByDay(rp);
@@ -170,7 +254,7 @@ function renderShell(inst, chosen) {
     el('ol', { class: 'rp-day__entries' }, day.steps.map((s) => entryItem(inst, s))))));
   inst.timelineBox = el('div', { class: 'rp__timeline-scroll', tabindex: '0', role: 'group', 'aria-label': 'Timeline entries' }, list);
   // The timeline holds hundreds of controls; this link is the way past them by keyboard.
-  const skip = el('a', { class: 'rp-skip', href: '#rp-tabs', onClick: (e) => { e.preventDefault(); inst.tabBtns.get(inst.tab)?.focus(); } }, 'Skip the timeline, to the case panels');
+  const skip = el('a', { class: 'rp-skip', href: '#rp-tabs', onClick: (e) => { e.preventDefault(); goRegion('panels'); } }, 'Skip the timeline, to the case panels');
   const timeline = el('section', { class: 'rp__timeline', 'aria-label': 'Timeline' },
     el('div', { class: 'rp__block' }, h(2, 'Timeline'), note(`${honesty('times')} ${rp.timeBasis}`), skip),
     inst.timelineBox);
@@ -180,6 +264,10 @@ function renderShell(inst, chosen) {
   inst.playBtn = el('button', { type: 'button', class: 'btn rp-ctl__play', onClick: togglePlay }, 'Play');
   inst.prevBtn = el('button', { type: 'button', class: 'btn', 'aria-label': 'Previous entry', onClick: () => { stopPlay(); step(-1); } }, '\u2190 Previous');
   inst.nextBtn = el('button', { type: 'button', class: 'btn', 'aria-label': 'Next entry', onClick: () => { stopPlay(); step(1); } }, 'Next \u2192');
+  // The same two steps and the way between the three parts of the page, in the bar pinned under the
+  // map on narrow screens: there the controls, the timeline and the panels are many screens apart.
+  inst.pinPrev = el('button', { type: 'button', class: 'btn rp-pin__btn', 'aria-label': 'Previous entry, from the pinned bar', onClick: () => { stopPlay(); step(-1); } }, '\u2190');
+  inst.pinNext = el('button', { type: 'button', class: 'btn rp-pin__btn', 'aria-label': 'Next entry, from the pinned bar', onClick: () => { stopPlay(); step(1); } }, '\u2192');
   inst.slider = el('input', {
     type: 'range', class: 'rp-ctl__slider', min: 1, max: rp.steps.length, step: 1, 'aria-label': 'Entry number',
     onInput: (e) => { stopPlay(); goTo(Number(e.target.value) - 1, { scroll: true }); },
@@ -193,22 +281,41 @@ function renderShell(inst, chosen) {
     note('Entry by entry, in the order of the account. Not a clock: many entries have no time of day.'));
   inst.nowBox = el('div', { class: 'rp-now', 'aria-live': 'polite' });
   inst.mapHost = el('div', { class: 'rp__map' });
-  inst.placeBox = el('p', { class: 'rp-place', 'data-place': '' });
-  inst.namedList = el('ul', { class: 'rp-pos' });
+  // On narrow screens the map and this one line stay pinned at the top while the page scrolls under them.
+  inst.pinCap = el('p', { class: 'rp-pin__cap', 'aria-hidden': 'true' });
+  const pinNav = el('nav', { class: 'rp-pin__nav', 'aria-label': 'Entry steps and parts of this page' },
+    inst.pinPrev, inst.pinNext,
+    el('button', { type: 'button', class: 'btn rp-pin__btn', 'data-go': 'playback', onClick: () => goRegion('playback') }, 'Playback'),
+    el('button', { type: 'button', class: 'btn rp-pin__btn', 'data-go': 'timeline', onClick: () => goRegion('timeline') }, 'Timeline'),
+    el('button', { type: 'button', class: 'btn rp-pin__btn', 'data-go': 'panels', onClick: () => goRegion('panels') }, 'Panels'));
+  inst.pin = el('div', { class: 'rp__pin' }, inst.mapHost,
+    inst.hostDraws && el('p', { class: 'rp-pin__host', 'data-host-note': '' }, R.HOST_MAP_NOTE),
+    el('div', { class: 'rp-pin__bar' }, inst.pinCap, pinNav));
+  inst.placeBox = el('div', { class: 'rp-place', 'data-place': '' });
+  inst.onMapList = el('ul', { class: 'rp-pos rp-pos--onmap' });
+  inst.inWordsList = el('ul', { class: 'rp-pos rp-pos--words' });
+  inst.notPlacedList = el('ul', { class: 'rp-pos rp-pos--none' });
   inst.notNamedList = el('ul', { class: 'rp-pos rp-pos--none' });
-  inst.namedHead = h(3, 'Teams named in this entry');
+  inst.onMapWord = inst.hostDraws ? R.HOST_ON_MAP_HEADING : R.ON_MAP_HEADING;
+  inst.inWordsWord = inst.hostDraws ? R.HOST_IN_WORDS_HEADING : R.IN_WORDS_HEADING;
+  inst.onMapHead = h(3, inst.onMapWord);
+  inst.inWordsHead = h(3, inst.inWordsWord);
+  inst.notPlacedHead = h(3, R.NOT_PLACED_HEADING);
   inst.notNamedHead = el('summary', { class: 'label rp__h' }, R.NOT_STATED_HEADING);
+  inst.inWordsCol = el('div', { class: 'rp__poscol rp-inwords' }, inst.inWordsHead, inst.inWordsList);
   const positions = el('div', { class: 'rp__positions' },
-    el('div', { class: 'rp__poscol rp__poscol--place' }, h(3, 'Place of this entry \u00b7 the marker on the map'), inst.placeBox,
-      el('p', { class: 'rp__note', id: 'rp-place-note' }, R.PLACE_NOTE)),
-    el('div', { class: 'rp__poscol rp-named' }, inst.namedHead, inst.namedList),
-    el('details', { class: 'rp__poscol rp-notstated', open: true }, inst.notNamedHead, inst.notNamedList),
-    el('p', { class: 'rp__note rp__positions-note' }, honesty('positions')));
-  inst.stage = el('section', { class: 'rp__stage', 'aria-label': 'Playback and map' }, controls, inst.nowBox, inst.mapHost, positions);
+    el('div', { class: 'rp__poscol rp__poscol--place' }, h(3, inst.hostDraws ? 'Place of this entry' : 'Place of this entry \u00b7 the numbered marker'), inst.placeBox,
+      el('p', { class: 'rp__note', id: 'rp-place-note' }, inst.hostDraws ? `${R.HOST_MAP_NOTE} ${R.HOST_PLACE_NOTE}` : R.PLACE_NOTE)),
+    el('div', { class: 'rp__poscol rp-onmap' }, inst.onMapHead, inst.onMapList),
+    el('div', { class: 'rp__poscol rp-notplaced' }, inst.notPlacedHead, inst.notPlacedList),
+    inst.inWordsCol,
+    el('details', { class: 'rp__poscol rp-notstated' }, inst.notNamedHead, inst.notNamedList),
+    el('p', { class: 'rp__note rp__positions-note' }, inst.hostDraws ? 'This is how the standalone page draws its own map; in this layout the 3D host draws the picture and none of it is shown there. ' : null, honesty('positions')));
+  inst.stage = el('section', { class: 'rp__stage', 'aria-label': 'Playback and map' }, controls, inst.nowBox, inst.pin, positions);
   const stage = inst.stage;
 
   // ----- panels -----
-  const counts = { decisions: rp.decisionPoints.length, disputed: rp.disputed.length, factors: rp.factorsCitedBySources.length, lessons: rp.lessonsCitedBySources.length, notknown: rp.notKnown.items.length };
+  const counts = { decisions: rp.decisionPoints.length, disputed: rp.disputed.length, factors: rp.factorsCitedBySources.length, lessons: rp.lessonsCitedBySources.length, notknown: rp.notKnown.items.length, ...(inst.names.shown ? { people: inst.names.people.length } : {}) };
   inst.tabBtns = new Map();
   const tabBar = el('div', { class: 'rp-tabs', id: 'rp-tabs', role: 'tablist', 'aria-label': 'Case panels', onKeydown: onTabKey }, TABS.map(([id, text]) => {
     const b = el('button', { type: 'button', role: 'tab', id: `rp-tab-${id}`, class: 'rp-tab', 'aria-controls': 'rp-panel', onClick: () => showTab(id) },
@@ -217,7 +324,12 @@ function renderShell(inst, chosen) {
     return b;
   }));
   inst.panel = el('div', { class: 'rp__panel', id: 'rp-panel', role: 'tabpanel', tabindex: '0' });
-  const panels = el('aside', { class: 'rp__panels', 'aria-label': 'What the sources say' }, tabBar, inst.panel);
+  // The way back for the keyboard: the timeline lies between the panels and the playback controls.
+  const back = el('a', { class: 'rp-skip rp-back', href: '#rp-play', onClick: (e) => { e.preventDefault(); goRegion('playback'); } }, 'Back to the playback controls');
+  inst.panelsEl = el('aside', { class: 'rp__panels', 'aria-label': 'What the sources say' }, back, tabBar, inst.panel);
+  const panels = inst.panelsEl;
+  inst.controls = controls;
+  inst.playBtn.id = 'rp-play';
 
   // Playback and map come first in the document, so the controls are reached before the timeline.
   inst.body = el('div', { class: 'rp__body' }, stage, timeline, panels);
@@ -233,6 +345,8 @@ function renderShell(inst, chosen) {
   }
   showTab(inst.tab, { keep: true });
   goTo(inst.stepIndex, { scroll: true, keep: true });
+  // A rebuild made by the names switch puts focus back on the switch, which says its new state.
+  if (refocusNames) { refocusNames = false; root.querySelector('#rp-names')?.focus({ preventScroll: true }); }
 }
 
 function entryItem(inst, s) {
@@ -242,26 +356,35 @@ function entryItem(inst, s) {
     : 'No single team: an entry about the mountain or the season';
   const decisions = s.decisionPointIndexes.map((i) => rp.decisionPoints[i]);
   const disputed = s.disputedIndexes.map((i) => rp.disputed[i]);
-  const item = el('li', { class: ['rp-entry', decisions.length && 'rp-entry--decision'], 'data-step': s.index, 'data-certainty': s.timeCertainty },
-    el('button', { type: 'button', class: 'rp-entry__head', 'aria-label': `Go to entry ${s.index + 1}`, onClick: () => { stopPlay(); goTo(s.index, { reveal: true }); } },
+  const named = inst.names.timeline[s.timelineIndex];
+  const about = R.disputeText(s);
+  const pc = R.PLACE_CERTAINTY_WORDS[s.place.certainty];
+  const item = el('li', { class: ['rp-entry', decisions.length && 'rp-entry--decision'], 'data-step': s.index, 'data-entry': s.timelineIndex, 'data-certainty': s.timeCertainty, 'data-place-certainty': s.place.certainty, 'data-dispute': s.disputeAbout.join(' ') },
+    el('button', { type: 'button', class: 'rp-entry__head', 'aria-label': `Go to entry ${s.index + 1}`, onClick: () => { stopPlay(); goTo(s.index, { hold: true }); } },
       el('span', { class: 'rp-entry__n' }, `${s.index + 1}`),
       el('span', { class: ['rp-entry__time', s.timePrecision !== 'minute' && 'rp-entry__time--none'] }, R.stepTimeText(s)),
-      certaintyTag(s.timeCertainty),
+      timeChip(s),
+      about && el('span', { class: 'rp-cert rp-cert--disputed rp-entry__dispute', title: 'The case marks this entry as disputed and says what the accounts differ on. The tool does not choose between them.' }, `Disputed: ${about}`),
       el('span', { class: 'rp-entry__kind' }, R.KIND_WORDS[s.kind] ?? s.kind),
       decisions.length > 0 && el('span', { class: 'rp-entry__flag' }, 'Decision point')),
-    fromCase('p', 'rp-entry__event', s.event),
+    caseText('p', 'rp-entry__event', named.event), besideNames(named),
+    about && el('p', { class: 'rp-entry__meta rp-entry__dnote' }, el('span', { class: 'rp__k' }, `What differs (${about}): `), el('span', { 'data-from-case': '' }, s.disputeNote)),
     el('p', { class: 'rp-entry__meta' }, el('span', { class: 'rp__k' }, 'Teams: '), el('span', { 'data-from-case': '' }, teams)),
-    el('p', { class: 'rp-entry__meta' }, el('span', { class: 'rp__k' }, 'Place: '), el('span', { 'data-from-case': '' }, R.placeText(s)),
-      s.position ? ` \u00b7 drawn at ${s.positionBasis}${R.placeDoubts(s).length ? ', as one reading of the place' : ''}` : ` \u00b7 not drawn: ${s.noPositionReason}`),
-    decisions.map((d) => el('div', { class: 'rp-dp' },
-      el('div', { class: 'label' }, 'Decision point, as the sources record it'),
-      el('p', {}, el('span', { class: 'rp__k' }, 'Decided: '), el('span', { 'data-from-case': '' }, d.decision)),
-      el('p', {}, el('span', { class: 'rp__k' }, 'Information available at the time: '), el('span', { 'data-from-case': '' }, d.informationAvailable)),
-      el('p', {}, el('span', { class: 'rp__k' }, 'Alternatives in the sources: '), d.alternativesInSources ? el('span', { 'data-from-case': '' }, d.alternativesInSources) : d.alternativesNote),
-      sourceList(d.sources, `Sources for this decision point (${d.sources.length})`))),
+    el('p', { class: 'rp-entry__meta rp-entry__place' }, el('span', { class: 'rp__k' }, s.place.certainty === 'not-stated' ? 'Place, in the case file\u2019s own words: ' : 'Place: '), el('span', { 'data-from-case': '' }, R.placeText(s)),
+      ' \u00b7 ', el('span', { class: ['rp-pc', `rp-pc--${s.place.certainty}`], title: pc?.title }, R.placeDrawnText(s, { map: !inst.hostDraws }))),
+    decisions.map((d) => {
+      const dn = inst.names.decisionPoints[d.index];
+      return el('div', { class: 'rp-dp' },
+        el('div', { class: 'label' }, 'Decision point, as the sources record it'),
+        el('p', {}, el('span', { class: 'rp__k' }, 'Decided: '), caseText('span', null, dn.decision)),
+        el('p', {}, el('span', { class: 'rp__k' }, 'Information available at the time: '), caseText('span', null, dn.informationAvailable)),
+        el('p', {}, el('span', { class: 'rp__k' }, 'Alternatives in the sources: '), d.alternativesInSources ? caseText('span', null, dn.alternativesInSources) : d.alternativesNote),
+        besideNames(dn),
+        sourceList(d.sources, `Sources for this decision point (${d.sources.length})`));
+    }),
     disputed.map((d) => el('p', { class: 'rp-entry__disp' },
-      el('span', { class: 'rp-cert rp-cert--disputed' }, 'Disputed point'), ' ',
-      el('button', { type: 'button', class: 'rp-link', onClick: () => { showTab('disputed'); focusDisputed(d.index); } }, el('span', { 'data-from-case': '' }, d.point)),
+      el('span', { class: 'rp-cert rp-cert--disputed' }, 'Linked disputed point'), ' ',
+      el('button', { type: 'button', class: 'rp-link', 'data-to-disputed': d.index, onClick: () => { showTab('disputed'); focusDisputed(d.index); } }, el('span', { 'data-from-case': '' }, d.point)),
       ' Linked automatically by wording; the link may be wrong.')),
     sourceList(s.sources));
   inst.entryEls.set(s.index, item);
@@ -270,10 +393,26 @@ function entryItem(inst, s) {
 
 // ---------- stepping ----------
 
-function goTo(index, { scroll = false, keep = false, reveal = false } = {}) {
+// The element whose scrolling moves the page here: the view on wide screens, the document on a phone.
+function pageScroller(node) {
+  for (let p = node.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p;
+  }
+  return document.scrollingElement ?? document.documentElement;
+}
+
+// Choosing an entry in the timeline never moves it on the screen (hold: true). On narrow screens
+// the map is pinned above the timeline, so the entry stays where the reader chose it and its place
+// shows in the pinned map; the lists above the timeline change height with every entry, and the
+// page is moved by exactly that much so the reader keeps their place.
+// A link that names an entry (jump: true) always brings that entry into view.
+function goTo(index, { scroll = false, keep = false, hold = false, jump = false } = {}) {
   if (!m?.replay) return;
   const rp = m.replay;
   const i = Math.min(Math.max(index, 0), rp.steps.length - 1);
+  const held = hold ? m.entryEls.get(i) : null;
+  const heldTop = held ? held.getBoundingClientRect().top : 0;
   const prev = m.entryEls.get(m.stepIndex);
   prev?.classList.remove('is-current');
   prev?.removeAttribute('aria-current');
@@ -282,26 +421,69 @@ function goTo(index, { scroll = false, keep = false, reveal = false } = {}) {
   const item = m.entryEls.get(i);
   item.classList.add('is-current');
   item.setAttribute('aria-current', 'step');
-  if (scroll || m.playing) scrollEntryIntoView(item);
   m.slider.value = String(i + 1);
   m.posOut.textContent = `Entry ${i + 1} of ${rp.steps.length}`;
-  m.prevBtn.disabled = i === 0;
-  m.nextBtn.disabled = i === rp.steps.length - 1;
+  // A button that is switched off while it has focus would drop focus to the page; it goes to its pair.
+  const focused = document.activeElement;
+  for (const [a, b, off] of [[m.prevBtn, m.nextBtn, i === 0], [m.nextBtn, m.prevBtn, i === rp.steps.length - 1], [m.pinPrev, m.pinNext, i === 0], [m.pinNext, m.pinPrev, i === rp.steps.length - 1]]) {
+    if (off && focused === a) b.focus({ preventScroll: true });
+    a.disabled = off;
+  }
   fill(m.nowBox,
-    el('p', { class: 'rp-now__when' }, `${R.fmtCaseDate(s.localDate, { weekday: true })} \u00b7 ${R.stepTimeText(s)} `, certaintyTag(s.timeCertainty)),
-    fromCase('p', 'rp-now__event', s.event));
+    el('p', { class: 'rp-now__when' }, `${R.fmtCaseDate(s.localDate, { weekday: true })} \u00b7 ${R.stepTimeText(s)} `, timeChip(s)),
+    caseText('p', 'rp-now__event', m.names.timeline[s.timelineIndex].event));
   renderPositions();
-  // In the one-column layout the map sits above the timeline: bring it back beside the chosen entry.
-  if (reveal && NARROW.matches) m.stage.scrollIntoView({ block: 'start' });
+  // After the lists above the timeline have taken their new height, so the entry ends up where it is scrolled to.
+  if (jump || scroll || m.playing) scrollEntryIntoView(item, { jump });
+  if (held) {
+    const moved = held.getBoundingClientRect().top - heldTop;
+    if (Math.abs(moved) >= 1) pageScroller(held).scrollTop += moved;
+  }
   if (!keep) remember();
 }
 
-// Scrolls the timeline box only; the page itself is left where it is.
-function scrollEntryIntoView(item) {
+// True where the timeline is a box that scrolls by itself (wide screens); on narrow screens it is
+// shown whole and the page scrolls.
+const timelineScrolls = () => { const o = getComputedStyle(m.timelineBox).overflowY; return o === 'auto' || o === 'scroll'; };
+
+// Wide screens: scrolls the timeline box only; the page itself is left where it is.
+// Narrow screens: the page is what scrolls. A link that names an entry (jump) always brings it
+// into view under the pinned map. Stepping and playback follow the entry only while the reader
+// is in the timeline; at the playback controls or in the panels the page stays where it is, and
+// the pinned map and its line show the entry.
+function scrollEntryIntoView(item, { jump = false } = {}) {
   const box = m.timelineBox;
-  if (box.scrollHeight <= box.clientHeight) return;
-  const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-  box.scrollTop = Math.max(0, top - 48);
+  if (timelineScrolls()) {
+    if (box.scrollHeight <= box.clientHeight) return;
+    const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    box.scrollTop = Math.max(0, top - 48);
+    return;
+  }
+  if (!jump) {
+    // "In the timeline": the playback controls have scrolled away and the timeline is on screen below the pinned map.
+    const pinBottom = m.pin.getBoundingClientRect().bottom;
+    const t = box.getBoundingClientRect();
+    if (m.controls.getBoundingClientRect().bottom > 1 || t.top >= window.innerHeight || t.bottom <= pinBottom + 60) return;
+  }
+  item.scrollIntoView({ block: 'start' }); // .rp-entry has a scroll margin that clears the pinned map
+}
+
+// The three parts of the page, for the pinned bar and the skip links. Focus goes with the scroll.
+function goRegion(region) {
+  if (!m?.replay) return;
+  const narrow = !timelineScrolls();
+  if (region === 'playback') {
+    if (narrow) m.controls.scrollIntoView({ block: 'start' });
+    m.playBtn.focus({ preventScroll: narrow });
+  } else if (region === 'timeline') {
+    const item = m.entryEls.get(m.stepIndex);
+    if (narrow) item.scrollIntoView({ block: 'start' });
+    else scrollEntryIntoView(item);
+    item.querySelector('.rp-entry__head')?.focus({ preventScroll: true });
+  } else {
+    if (narrow) m.panelsEl.scrollIntoView({ block: 'start' });
+    m.tabBtns.get(m.tab)?.focus({ preventScroll: narrow });
+  }
 }
 
 function step(delta) {
@@ -333,31 +515,82 @@ function stopPlay() {
   if (m.playBtn) m.playBtn.textContent = 'Play';
 }
 
+// The words of the account a placing rests on, opened on demand.
+function basisDetails(basis) {
+  return basis && el('details', { class: 'rp-src rp-basis' },
+    el('summary', {}, 'Words of the account this rests on'),
+    fromCase('blockquote', 'rp-quote', `\u201c${basis}\u201d`));
+}
+
+function teamRow(t, codeClass) {
+  return el('li', { 'data-team': t.teamId },
+    el('span', { class: ['rp-code', codeClass] }, t.code), el('span', { class: 'rp-pos__team', 'data-from-case': '' }, t.label),
+    el('span', { class: 'rp-pos__where' },
+      t.part && [el('strong', { class: 'rp-pos__part' }, 'Part of the team only: '), el('span', { 'data-from-case': '' }, t.part), '. '],
+      t.text,
+      t.description && [' In the case file: ', el('span', { 'data-from-case': '' }, t.description), /[.!?]$/.test(t.description) ? '' : '.'],
+      t.locatedNote && [' ', el('span', { 'data-from-case': '' }, t.locatedNote)]),
+    basisDetails(t.basis));
+}
+
 function renderPositions() {
   const pos = R.positionsAtStep(m.replay, m.stepIndex);
   const markers = R.markersFor(pos);
+  const map = !m.hostDraws; // false: a 3D host draws the picture and is not sent these markers
   m.view?.setMarkers(markers);
-  m.mapHost.dataset.markers = R.markerSignature(markers);
+  // What the map of this page shows; empty where the host draws the picture, since nothing is sent to it.
+  m.mapHost.dataset.markers = map ? R.markerSignature(markers) : '';
+  const step = m.replay.steps[m.stepIndex];
   const p = pos.place;
-  m.placeBox.dataset.place = p ? (p.oneReading ? 'one-reading' : 'given') : 'none';
-  fill(m.placeBox, p
-    ? [el('span', { class: ['rp-code', 'rp-code--event', p.oneReading && 'rp-code--reading'] }, `${p.stepIndex + 1}`), ' ',
-      p.oneReading ? el('strong', {}, 'One reading of the place: ') : 'Place of the entry: ', p.where, '. ', p.note,
-      p.oneReading && [' The point drawn is one reading only: ', p.doubts.join('; '), '. The tool does not choose between versions.',
-        p.disputedIndexes.length > 0 && [' ', el('button', { type: 'button', class: 'rp-link', onClick: () => { showTab('disputed'); focusDisputed(p.disputedIndexes[0]); } }, 'See Disputed'), '.']]]
-    : ['No marker: ', pos.noPlaceReason, '.']);
-  m.namedHead.textContent = `Teams named in this entry \u00b7 ${pos.named.length} of ${m.replay.teams.length}`;
+  const n = p.stepIndex + 1;
+  m.placeBox.dataset.place = p.certainty;
+  m.placeBox.dataset.drawn = String(map ? p.marks.length : 0);
+  m.placeBox.dataset.placeDisputed = String(p.disputed);
+  const optionList = p.parts.length > 0 && el('ol', { class: 'rp-opts' }, p.parts.map((o) => el('li', { 'data-drawn': String(map && o.drawn) },
+    el('span', { class: ['rp-code', 'rp-code--event', 'rp-code--reading'] }, `${n}${o.letter}`), ' ',
+    el('span', { class: 'rp-opts__text' },
+      o.roleWord && el('strong', {}, `${o.roleWord}: `), el('span', { 'data-from-case': '' }, o.description),
+      o.drawn ? (map ? ` \u00b7 drawn dashed at ${o.where}` : ` \u00b7 ${o.where}`) : (map ? ` \u00b7 not drawn: ${o.notDrawnReason}` : ` \u00b7 no point: ${o.notDrawnReason}`)),
+    basisDetails(o.basis))));
+  const inWordsOnly = [' In the words of the case file: ', el('span', { 'data-from-case': '' }, p.description), '.'];
+  const none = map ? 'No marker: ' : 'No point: ';
+  const k = p.parts.length;
+  fill(m.placeBox,
+    p.certainty === 'stated' && (p.drawn
+      ? el('p', {}, el('span', { class: ['rp-code', 'rp-code--event', p.disputed && 'rp-code--reading'] }, `${n}`),
+        p.disputed ? ' The place as this entry gives it: ' : ' One place, as the account gives it: ', p.where, '. ', p.note,
+        p.disputed && (map ? ' The case marks the place of this entry as disputed, so the marker is dashed; what differs is written below.' : ' The case marks the place of this entry as disputed; what differs is written below.'))
+      : el('p', {}, none, pos.noPlaceReason, '.', inWordsOnly)),
+    p.certainty === 'span' && el('p', {}, el('strong', {}, 'A span, not one place. '), `The entry covers ${k === 1 ? 'a stretch of the route' : `${k} places or a stretch between them`}${map ? `; ${p.drawn ? 'each part that can be placed is drawn as a dashed marker' : 'no part of it can be drawn'}` : ''}.`),
+    p.certainty === 'alternatives' && (p.disputed
+      ? el('p', {}, el('strong', {}, 'Accounts differ on the place. '), `${k} version${k === 1 ? '' : 's'}${map ? `; ${p.drawn ? 'each one that can be placed is drawn as a dashed marker and labelled as one version' : 'none can be drawn'}` : ''}. The tool does not choose between them.`)
+      : el('p', {}, el('strong', {}, 'The place is given in more than one way. '), `${k} wording${k === 1 ? '' : 's'}; the case does not mark the place of this entry as disputed${map ? `, and ${p.drawn ? 'each one that can be placed is drawn as a dashed marker' : 'none can be drawn'}` : ''}. The tool does not choose between them.`)),
+    map && p.marks.some((mk) => mk.letters.length > 1) && el('p', { class: 'rp__note' }, `Where several of them fall on the same point of the map they share one marker, labelled with the entry number and how many it stands for (${p.marks.filter((mk) => mk.letters.length > 1).map((mk) => `${mk.label} for ${mk.letters.map((l) => `${n}${l}`).join(', ')}`).join('; ')}).`),
+    p.certainty === 'relative' && el('p', {}, none, 'the account gives this place only relative to another place.', inWordsOnly),
+    p.certainty === 'not-stated' && el('p', {}, none, 'the account gives no place for this entry.', inWordsOnly),
+    optionList,
+    // The note is the case's one note for everything it marks as disputed in this entry, so it is
+    // labelled with all of it and not as a note on the place alone.
+    p.disputed && el('p', { class: 'rp-place__disp' }, el('span', { class: 'rp-cert rp-cert--disputed' }, `Disputed: ${R.disputeText(step)}`), ' ',
+      step.disputeAbout.length > 1 && 'The case gives one note for all of it: ', el('span', { 'data-from-case': '' }, step.disputeNote)));
+  const count = (c) => `${c} of ${m.replay.teams.length}`;
+  m.onMapHead.textContent = `${m.onMapWord} \u00b7 ${count(pos.onMap.length)}`;
+  m.notPlacedHead.textContent = `${R.NOT_PLACED_HEADING} \u00b7 ${pos.notPlaced.length}`;
+  m.inWordsHead.textContent = `${m.inWordsWord} \u00b7 ${pos.inWords.length}`;
+  m.inWordsCol.hidden = pos.inWords.length === 0;
   m.notNamedHead.textContent = `${R.NOT_STATED_HEADING} \u00b7 ${pos.notNamed.length}`;
-  fill(m.namedList, pos.named.length ? pos.named.map((t) => el('li', {},
-    el('span', { class: 'rp-code rp-code--none' }, t.code), el('span', { class: 'rp-pos__team', 'data-from-case': '' }, t.label),
-    el('span', { class: 'rp-pos__where' }, t.text)))
-    : el('li', { class: 'rp-pos__empty' }, 'This entry names no team.'));
-  fill(m.notNamedList, pos.notNamed.length ? pos.notNamed.map((t) => el('li', {},
+  fill(m.onMapList, pos.onMap.length ? pos.onMap.map((t) => teamRow(t, t.part ? 'rp-code--part' : null))
+    : el('li', { class: 'rp-pos__empty' }, pos.named.length ? (map ? 'No team is drawn: the account of this entry gives no team a waypoint or an altitude it can be drawn at.' : 'The account of this entry gives no team a waypoint or an altitude.') : 'This entry names no team.'));
+  fill(m.inWordsList, pos.inWords.map((t) => teamRow(map ? t : { ...t, text: t.text.replace('. Not drawn: ', '. No point: ') }, 'rp-code--none')));
+  fill(m.notPlacedList, pos.notPlaced.length ? pos.notPlaced.map((t) => teamRow(map ? t : { ...t, text: t.text.replace('Never drawn: ', 'No point: ') }, 'rp-code--none'))
+    : el('li', { class: 'rp-pos__empty' }, pos.named.length ? 'Every team this entry names is placed by its account.' : 'This entry names no team.'));
+  fill(m.notNamedList, pos.notNamed.length ? pos.notNamed.map((t) => el('li', { 'data-team': t.teamId },
     el('span', { class: 'rp-code rp-code--none' }, t.code), el('span', { class: 'rp-pos__team', 'data-from-case': '' }, t.label),
     el('span', { class: 'rp-pos__where' }, t.text,
-      t.lastNamed && [' Last named in ', jumpBtn(t.lastNamed.stepIndex, `entry ${t.lastNamed.stepIndex + 1}, ${t.lastNamed.when}`),
-        t.lastNamed.place ? [', an entry whose place is ', t.lastNamed.place] : ', an entry with no place that can be drawn', '.'])))
+      t.lastNamed && [' Last named in ', jumpBtn(t.lastNamed.stepIndex, `entry ${t.lastNamed.stepIndex + 1}, ${t.lastNamed.when}`), '. It is not carried over to this entry.'])))
     : el('li', { class: 'rp-pos__empty' }, 'Every team is named in this entry.'));
+  // The one line in the bar pinned under the map on narrow screens.
+  m.pinCap.textContent = R.pinCaption(pos, { map });
 }
 
 // ---------- panels ----------
@@ -391,13 +624,15 @@ function showTab(id, { keep = false } = {}) {
 function focusDisputed(index) {
   const node = m.panel.querySelector(`[data-disputed="${index}"]`);
   if (!node) return;
-  m.panel.scrollTop = Math.max(0, node.offsetTop - 12);
+  // The panel scrolls by itself on wide screens; on narrow ones the page does.
+  if (m.panel.scrollHeight > m.panel.clientHeight + 1) m.panel.scrollTop = Math.max(0, node.offsetTop - 12);
+  else node.scrollIntoView({ block: 'start' });
   node.classList.add('is-target');
   node.focus({ preventScroll: true });
 }
 
-function citedList(items, key) {
-  return el('ol', { class: 'rp-cited' }, items.map((it) => el('li', {}, fromCase('p', 'rp-cited__text', it[key]), sourceList(it.sources))));
+function citedList(items, key, named) {
+  return el('ol', { class: 'rp-cited' }, items.map((it, i) => el('li', {}, caseText('p', 'rp-cited__text', named[i][key]), besideNames(named[i]), sourceList(it.sources))));
 }
 
 const PANELS = {
@@ -407,7 +642,7 @@ const PANELS = {
       h(2, 'Decision points'),
       note('Each is shown in the timeline at its entry, with what was decided and the information available at the time as the sources record it. Nothing here says what else could have been decided unless a source does.'),
       rp.decisionPoints.length ? el('ol', { class: 'rp-cited' }, rp.decisionPoints.map((d) => el('li', {},
-        fromCase('p', 'rp-cited__text', d.decision), el('p', { class: 'rp__small' }, jumpBtn(d.stepIndex)))))
+        caseText('p', 'rp-cited__text', m.names.decisionPoints[d.index].decision), el('p', { class: 'rp__small' }, jumpBtn(d.stepIndex)))))
         : note('The case file lists no decision points.'),
     ];
   },
@@ -416,30 +651,35 @@ const PANELS = {
     return [
       h(2, 'Disputed'),
       note(honesty('disputed')),
-      rp.disputed.length ? el('ol', { class: 'rp-disputed' }, rp.disputed.map((d) => el('li', { 'data-disputed': d.index, tabindex: '-1' },
-        fromCase('h3', 'rp-disputed__point', d.point),
-        el('ol', { class: 'rp-versions' }, d.versions.map((v, i) => el('li', {},
-          el('div', { class: 'label' }, `Version ${i + 1} of ${d.versions.length}`),
-          fromCase('p', 'rp-cited__text', v.account), sourceList(v.sources)))),
-        el('p', { class: 'rp__small' }, d.linkNote, d.links.map((l) => [' ', jumpBtn(l.stepIndex)])))))
+      rp.disputed.length ? el('ol', { class: 'rp-disputed' }, rp.disputed.map((d) => {
+        const dn = m.names.disputed[d.index];
+        return el('li', { 'data-disputed': d.index, tabindex: '-1' },
+          caseText('h3', 'rp-disputed__point', dn.point),
+          el('ol', { class: 'rp-versions' }, d.versions.map((v, i) => el('li', {},
+            el('div', { class: 'label' }, `Version ${i + 1} of ${d.versions.length}`),
+            caseText('p', 'rp-cited__text', dn.versions[i]), sourceList(v.sources)))),
+          besideNames(dn),
+          el('p', { class: 'rp__small' }, d.linkNote, d.links.map((l) => [' ', jumpBtn(l.stepIndex)])));
+      }))
         : note('The case file lists no disputed points.'),
-      rp.stepsWithDisputedTime.length > 0 && el('div', { class: 'rp__block' },
-        h(3, `Entries the case marks disputed \u00b7 ${rp.stepsWithDisputedTime.length}`),
-        el('ul', { class: 'rp-jumps' }, rp.stepsWithDisputedTime.map((i) => el('li', {}, jumpBtn(i))))),
+      rp.stepsWithDispute.length > 0 && el('div', { class: 'rp__block' },
+        h(3, `Entries the case marks disputed, and what about \u00b7 ${rp.stepsWithDispute.length}`),
+        el('ul', { class: 'rp-jumps' }, rp.stepsWithDispute.map((i) => el('li', { 'data-dispute': rp.steps[i].disputeAbout.join(' ') },
+          el('span', { class: 'rp-cert rp-cert--disputed' }, `Disputed: ${R.disputeText(rp.steps[i])}`), ' ', jumpBtn(i))))),
     ];
   },
   factors() {
     return [
       h(2, 'Factors, as the sources state them'),
       note(`These are what the cited sources say contributed. ${honesty('lessons')}`),
-      citedList(m.replay.factorsCitedBySources, 'factor'),
+      citedList(m.replay.factorsCitedBySources, 'factor', m.names.factors),
     ];
   },
   lessons() {
     return [
       h(2, 'Lessons, as the sources state them'),
       note(`These are what the cited sources say was learned. ${honesty('lessons')}`),
-      citedList(m.replay.lessonsCitedBySources, 'lesson'),
+      citedList(m.replay.lessonsCitedBySources, 'lesson', m.names.lessons),
     ];
   },
   notknown() {
@@ -453,7 +693,9 @@ const PANELS = {
       nk.items.length ? el('ul', { class: 'rp-list' }, nk.items.map((t) => fromCase('li', null, t))) : note('The case file lists nothing under this heading.'),
       h(3, 'Gaps in the timeline itself'),
       el('ul', { class: 'rp-list' },
-        el('li', {}, `${nk.stepsWithoutPosition} of ${rp.steps.length} entries have no position that can be drawn.`),
+        el('li', {}, `${nk.stepsWithoutPosition} of ${rp.steps.length} entries have no single stated place that can be drawn.`),
+        el('li', {}, `How the accounts give the place: one place in ${nk.stepsByPlaceCertainty.stated} entries, a span in ${nk.stepsByPlaceCertainty.span}, in more than one way in ${nk.stepsByPlaceCertainty.alternatives}, relative to another place in ${nk.stepsByPlaceCertainty.relative}, not stated in ${nk.stepsByPlaceCertainty['not-stated']}.`),
+        nk.teamsNotLocated.length > 0 && el('li', {}, 'Never drawn, because the label covers several separate parties: ', el('span', { 'data-from-case': '' }, nk.teamsNotLocated.map((id) => rp.teams.find((t) => t.id === id)?.label ?? id).join('; ')), '.'),
         el('li', {}, `${nk.stepsWithoutTimeOfDay} of ${rp.steps.length} entries have a date but no time of day.`),
         el('li', {}, sizes.length ? ['Team size is not stated in the sources read for: ', el('span', { 'data-from-case': '' }, sizes.join('; ')), '.'] : 'Every team has a stated size.')),
     ];
@@ -463,7 +705,7 @@ const PANELS = {
     return [
       h(2, 'Weather, as the sources describe it'),
       note('A prose summary from the cited sources. The case holds no numeric weather series.'),
-      fromCase('p', 'rp-cited__text', rp.weather.summary), sourceList(rp.weather.sources),
+      caseText('p', 'rp-cited__text', m.names.weather.summary), besideNames(m.names.weather), sourceList(rp.weather.sources),
       rp.additionalNotes.map((n) => el('div', { class: 'rp__block' },
         h(3, 'Further note in the case file'), fromCase('p', 'rp-cited__text', n.summary), sourceList(n.sources))),
     ];
@@ -481,10 +723,41 @@ const PANELS = {
         typeof v.checkSummary?.caveat === 'string' && el('li', {}, 'Caveat: ', el('span', { 'data-from-case': '' }, v.checkSummary.caveat))),
       limitsDetails('How the replay is built', rp.flags, { open: true }),
       h(3, 'Teams'),
-      el('ul', { class: 'rp-list rp-teams' }, rp.teams.map((t) => el('li', {},
-        el('span', { class: 'rp-code' }, m.codes.get(t.id)), ' ', el('span', { 'data-from-case': '' }, t.label),
+      el('ul', { class: 'rp-list rp-teams' }, rp.teams.map((t, i) => el('li', {},
+        el('span', { class: 'rp-code' }, m.codes.get(t.id)), ' ', caseText('span', null, m.names.teams[i].label),
         ` \u00b7 ${t.size === null ? t.sizeNote : `${t.size} ${t.size === 1 ? 'person' : 'people'} in the sources`}`,
-        t.style && [' \u00b7 ', el('span', { 'data-from-case': '' }, t.style)]))),
+        t.style && [' \u00b7 ', caseText('span', null, m.names.teams[i].style)],
+        !t.located && [' \u00b7 Never drawn on the map: ', el('span', { 'data-from-case': '' }, t.locatedNote)],
+        besideNames(m.names.teams[i])))),
+    ];
+  },
+  people() {
+    const nm = m.names;
+    if (!nm.shown) {
+      return [
+        h(2, 'People'),
+        el('p', { class: 'rp__lead' }, 'Names are hidden.'),
+        note(`${honesty('roles')} Turn on \u201c${R.SHOW_NAMES_LABEL}\u201d at the top of the page to list the people the cited sources name, each with the source.`),
+      ];
+    }
+    const byTeam = [...m.replay.teams.map((t) => ({ label: t.label, code: m.codes.get(t.id), people: nm.people.filter((p) => p.teamId === t.id) })),
+      { label: 'Not a member of a team in this case', code: null, people: nm.people.filter((p) => p.teamId === null) }].filter((g) => g.people.length);
+    return [
+      h(2, `People named by the sources \u00b7 ${nm.people.length}`),
+      el('p', { class: 'rp__lead' }, honesty('names')),
+      note(honesty('names-shown')),
+      note('Each name is listed with a short description of the role, the team, and the public source the name was read on. That source is the names file\u2019s own and is not always one of the sources cited in the timeline. The list is not complete: a role is left unnamed where no page read names the person.'),
+      byTeam.map((g) => el('section', { class: 'rp-people', 'aria-label': g.label },
+        el('h3', { class: 'rp-people__team' }, g.code && [el('span', { class: 'rp-code' }, g.code), ' '], el('span', { 'data-from-case': '' }, g.label)),
+        el('ul', { class: 'rp-people__list' }, g.people.map((p) => el('li', { 'data-person': p.id },
+          el('span', { class: 'rp-people__name rp-name', 'data-name': '' }, p.name),
+          p.nameVariants.length > 0 && el('span', { class: 'rp-people__var', 'data-name': '' }, `Also written: ${p.nameVariants.map((v, i) => (p.variantNotes[i] ? `${v} (${p.variantNotes[i]})` : v)).join('; ')}`),
+          // The label is written by the names file to say who is meant; it is not a quotation of the case text.
+          el('span', { class: 'rp-people__role' }, 'Role, as the names file describes it: ', el('span', { class: 'rp-people__rolelabel', 'data-role-label': '' }, p.roleLabel)),
+          p.linkCount === 0 && el('span', { class: 'rp-people__role', 'data-unlinked': '' }, 'Listed by the names file only: no wording in the case text is linked to this name, so it appears nowhere else in the replay.'),
+          el('details', { class: 'rp-src' },
+            el('summary', {}, 'Source for this name'),
+            el('ul', {}, el('li', {}, el('blockquote', { class: 'rp-quote', 'data-name': '' }, `\u201c${p.quote}\u201d`), sourceLink(p.sourceUrl, p.sourceNote))))))))),
     ];
   },
   whatif: whatIfPanel,
@@ -514,7 +787,7 @@ function whatIfPanel() {
       el('p', { class: 'rp__small' }, 'A summit day is read from the first entry that names the team at the summit, or at its highest waypoint above the top camp after a departure entry. Such an entry gives the place of the event; the reading is the tool\u2019s, not a statement in the case.'),
       chosen?.summitDoubt && el('p', { class: 'rp-wi__doubt', id: 'rp-wi-doubt' }, el('span', { class: 'rp-cert rp-cert--disputed' }, 'Disputed'), ' ',
         `Note for this team: ${chosen.summitDoubt}. The day read here is one version. `,
-        el('button', { type: 'button', class: 'rp-link', onClick: () => goTo(chosen.plan.context.highPointStepIndex, { scroll: true, reveal: true }) }, `See entry ${chosen.plan.context.highPointStepIndex + 1}`), '.')),
+        el('button', { type: 'button', class: 'rp-link', onClick: () => goTo(chosen.plan.context.highPointStepIndex, { scroll: true }) }, `See entry ${chosen.plan.context.highPointStepIndex + 1}`), '.')),
     others.length > 0 && el('details', { class: 'limits' },
       el('summary', {}, `Teams with no summit day read from the case (${others.length})`),
       el('ul', {}, others.map((t) => el('li', {}, el('span', { 'data-from-case': '' }, t.label), `: ${t.reason}.`)))),

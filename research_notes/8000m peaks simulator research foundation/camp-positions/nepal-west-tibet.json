@@ -1,0 +1,1377 @@
+{
+ "routes": {
+  "annapurna-north-face": {
+   "peakId": "annapurna-i",
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Base Camp (north)",
+     "kind": "basecamp",
+     "listedAltM": {
+      "min": 4000,
+      "max": 4400,
+      "typical": 4200
+     },
+     "current": {
+      "lat": 28.64,
+      "lon": 83.823,
+      "terrainM": 4943.1,
+      "grid": "glo30 (terrain/annapurna-i.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 543
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 28.6433868,
+      "lon": 83.7853327,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/14047993101",
+       "osmId": "node/14047993101",
+       "osmTags": {
+        "alt_name": "ABC North Trek",
+        "name": "Annapurna I Base Camp",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2026-08-23T09:20:44Z",
+       "osmVersion": "3",
+       "quote": "name=Annapurna I Base Camp, tourism=camp_site"
+      },
+      "uncertaintyM": 1000,
+      "note": "Mapped camp site named \"Annapurna I Base Camp\" beside Pancha Kunda lake in the Miristi Khola basin north-west of the summit, the side the north-face route starts from. The node does not say whether it marks the expedition base camp or the trekking \"north base camp\" ground; the Strava-derived path way/1236051881 passes about 1 km east of it at 4200-4250 m, so expedition tents may sit anywhere on that stretch. Uncertainty figure is my estimate for that reason.",
+      "terrainM": 4058.0,
+      "grid": "glo30 (terrain/annapurna-i.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "movedFromCurrentM": 3701,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as sourced, uncertainty raised from 500 to 1000 m: the node carries alt_name=\"ABC North Trek\", so it marks the trekking base camp beside Pancha Kunda Lake (OSM way/951369913, 260 m away) at terrain 4058 m. The listed typical altitude is 4200 m; the path way/1236051881 reaches 4190-4200 m about 0.9-1.0 km east-north-east of the node (near 28.6464, 83.794-83.796), so the expedition tents may be that far up-valley. No source read says which."
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 5000,
+      "max": 5200,
+      "typical": 5100
+     },
+     "current": {
+      "lat": 28.628,
+      "lon": 83.822,
+      "terrainM": 5493.5,
+      "grid": "glo30 (terrain/annapurna-i.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 293
+     },
+     "proposal": {
+      "status": "derived",
+      "lat": 28.634904,
+      "lon": 83.828546,
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1236051881",
+       "osmId": "way/1236051881",
+       "osmTags": {
+        "highway": "path",
+        "source": "Strava Heatmap"
+       },
+       "osmTimestamp": "2024-01-01T14:15:54Z",
+       "osmVersion": "1",
+       "quote": "highway=path, source=Strava Heatmap"
+      },
+      "method": "Point on OSM way/1236051881 (walked uphill from the base camp area, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 5100 m. Uncertainty is half the along-line length (1382 m) of the continuous stretch around that point whose terrain lies inside the listed range 5000-5200 m; stretch ends [[28.643312, 83.829128], [28.633013, 83.826891]].",
+      "uncertaintyM": 1121,
+      "alongLineStretch": [
+       [
+        28.643312,
+        83.829128
+       ],
+       [
+        28.633013,
+        83.826891
+       ]
+      ],
+      "note": "Derived, not sourced. The way is an unnamed highway=path traced from the Strava heatmap, with no tag calling it a climbing route; that it is the north-face route line is my inference from where it goes (from Pancha Kunda up the North Annapurna Glacier side to a dead end at about 5915 m, ground only climbers reach). No camp is mapped on it. The height fits by construction, so the height is no check on this position. Vertical error of the grid on steep ground adds to the along-line uncertainty.",
+      "terrainM": 5100.2,
+      "grid": "glo30 (terrain/annapurna-i.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "movedFromCurrentM": 998,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as derived. Line identity is an inference, not a tag: way/1236051881 is an unnamed highway=path, source=Strava Heatmap. Support found: it passes 130 m from the mapped base camp node and its upper part runs along the mapped North Annapurna Glacier (way/347899490) to a dead end at 5915 m about 2.5 km north of the summit. Uncertainty raised from 691 to 1121 m: the point sits near the upper end of the in-range stretch (266 m from the 5200 m end, 1121 m along the line from the 5000 m end), so half the stretch length understated it. The stretch below the point is a plateau at 5059-5097 m about 1 km long; the camp could be anywhere on it."
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 5400,
+      "max": 5700,
+      "typical": 5500
+     },
+     "current": {
+      "lat": 28.617,
+      "lon": 83.821,
+      "terrainM": 5988.9,
+      "grid": "glo30 (terrain/annapurna-i.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 289
+     },
+     "proposal": {
+      "status": "derived",
+      "lat": 28.627963,
+      "lon": 83.825962,
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1236051881",
+       "osmId": "way/1236051881",
+       "osmTags": {
+        "highway": "path",
+        "source": "Strava Heatmap"
+       },
+       "osmTimestamp": "2024-01-01T14:15:54Z",
+       "osmVersion": "1",
+       "quote": "highway=path, source=Strava Heatmap"
+      },
+      "method": "Point on OSM way/1236051881 (walked uphill from the base camp area, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 5500 m. Uncertainty is half the along-line length (661 m) of the continuous stretch around that point whose terrain lies inside the listed range 5400-5700 m; stretch ends [[28.629849, 83.826231], [28.624002, 83.825626]].",
+      "uncertaintyM": 455,
+      "alongLineStretch": [
+       [
+        28.629849,
+        83.826231
+       ],
+       [
+        28.624002,
+        83.825626
+       ]
+      ],
+      "note": "Derived, not sourced. The way is an unnamed highway=path traced from the Strava heatmap, with no tag calling it a climbing route; that it is the north-face route line is my inference from where it goes (from Pancha Kunda up the North Annapurna Glacier side to a dead end at about 5915 m, ground only climbers reach). No camp is mapped on it. The height fits by construction, so the height is no check on this position. Vertical error of the grid on steep ground adds to the along-line uncertainty.",
+      "terrainM": 5503.8,
+      "grid": "glo30 (terrain/annapurna-i.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "movedFromCurrentM": 1309,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as derived, with the same untagged-line caveat as Camp 1. Uncertainty raised from 331 to 455 m (distance along the line from the point to the far end of the in-range stretch; the near end is 216 m away). The point lies on a 560 m straight segment between two digitised nodes, so sideways error of the line is unknown there."
+     }
+    },
+    {
+     "id": "high-camp",
+     "name": "Camp 4 (high camp; not placed by the agencies in spring 2025, when pushes started from Camp 3)",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 6700,
+      "max": 7300,
+      "typical": 7000
+     },
+     "current": {
+      "lat": 28.602,
+      "lon": 83.82,
+      "terrainM": 7538.1,
+      "grid": "glo30 (terrain/annapurna-i.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 238
+     },
+     "proposal": {
+      "status": "not-found",
+      "note": "No camp node and no mapped line above about 5915 m on the north side in the OSM boxes fetched (83.77-83.87 E, 28.58-28.68 N). The Strava-derived path way/1236051881 ends at 28.6183, 83.8277 (terrain 5915 m). No coordinates found in the other sources reached.",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "kind": "summit",
+     "listedAltM": {
+      "min": 8091,
+      "max": 8091,
+      "typical": 8091
+     },
+     "current": {
+      "lat": 28.5961,
+      "lon": 83.8203,
+      "terrainM": 7893.7,
+      "grid": "glo30 (terrain/annapurna-i.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -197
+     },
+     "proposal": {
+      "status": "sourced-but-inconsistent",
+      "lat": 28.5958063,
+      "lon": 83.8199199,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/289923681",
+       "osmId": "node/289923681",
+       "osmTags": {
+        "ele": "8091",
+        "int_name": "Annapurna I",
+        "name": "अन्नपूर्ण",
+        "name:cs": "Annapurna",
+        "name:de": "Annapurna I",
+        "name:en": "Annapurna I",
+        "name:fa": "آناپورنا",
+        "name:it": "Annapurna I",
+        "name:ja": "アンナプルナⅠ",
+        "name:ml": "അന്നപൂർണ I",
+        "name:ne": "अन्नपूर्णा I",
+        "name:pt": "Annapurna I",
+        "name:ru": "Аннапурна I",
+        "name:zh": "安娜普納I峰",
+        "natural": "peak",
+        "note": "This is Annapurna's Main summit according to recent discussion. https://explorersweb.com/annapurna-shishapangma-trackers/",
+        "prominence": "2984",
+        "source": "GEOnet_Names_Server",
+        "source:prominence": "8091-5107 (saddle close to Yakrushong La)",
+        "wikidata": "Q159621",
+        "wikipedia": "en:Annapurna"
+       },
+       "osmTimestamp": "2026-02-02T03:25:28Z",
+       "osmVersion": "27",
+       "quote": "This is Annapurna's Main summit according to recent discussion. https://explorersweb.com/annapurna-shishapangma-trackers/"
+      },
+      "uncertaintyM": 50,
+      "note": "OSM natural=peak node for Annapurna I; its note tag says the position was set to the main summit after the ExplorersWeb tracker discussion (https://explorersweb.com/annapurna-shishapangma-trackers/, fetched: it reports 8000ers.com saying the older map triangle marked the central summit). The route file already lists the summit as positionVerified true at a point about 49 m from this node. Terrain at a summit reads low on this grid: terrain/annapurna-i.json demError gives DEM minus surveyed height -197.3 m at the listed summit position and -129.5 m at the highest DEM node within 1.5 km. The gap to the listed altitude is of that order, so it reflects the grid, not necessarily the position.",
+      "terrainM": 7906.3,
+      "grid": "glo30 (terrain/annapurna-i.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -185,
+      "movedFromCurrentM": 49,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Status sourced-but-inconsistent confirmed (terrain 7906 m, 185 m under the listed 8091 m). The highest grid value within 1.6 km (7956 m) is at Annapurna Middle Peak, 686 m east, not here; the grid is no help in choosing between the tops."
+     }
+    }
+   ],
+   "routeLine": {
+    "source": "OpenStreetMap way/1236051881 (highway=path, source=Strava Heatmap, version 1, 2024-01-01T14:15:54Z)",
+    "osmWayIds": [
+     1236051881
+    ],
+    "points": [
+     [
+      28.6409626,
+      83.7809604
+     ],
+     [
+      28.6421632,
+      83.7834442
+     ],
+     [
+      28.6430906,
+      83.7840235
+     ],
+     [
+      28.6448279,
+      83.7879074
+     ],
+     [
+      28.6457506,
+      83.7890983
+     ],
+     [
+      28.6462261,
+      83.790493
+     ],
+     [
+      28.6463579,
+      83.7912869
+     ],
+     [
+      28.6464191,
+      83.7942052
+     ],
+     [
+      28.6464144,
+      83.7956321
+     ],
+     [
+      28.64576,
+      83.7969598
+     ],
+     [
+      28.6450844,
+      83.7978047
+     ],
+     [
+      28.6447055,
+      83.7985933
+     ],
+     [
+      28.6448467,
+      83.7991351
+     ],
+     [
+      28.6446866,
+      83.8002026
+     ],
+     [
+      28.6445831,
+      83.8022518
+     ],
+     [
+      28.6455905,
+      83.8034105
+     ],
+     [
+      28.6455811,
+      83.8045156
+     ],
+     [
+      28.6452892,
+      83.8059533
+     ],
+     [
+      28.6462873,
+      83.8077128
+     ],
+     [
+      28.6475725,
+      83.8091183
+     ],
+     [
+      28.6498934,
+      83.8134956
+     ],
+     [
+      28.6496768,
+      83.8154054
+     ],
+     [
+      28.6472665,
+      83.8173044
+     ],
+     [
+      28.6457883,
+      83.821671
+     ],
+     [
+      28.6467628,
+      83.8228351
+     ],
+     [
+      28.6471159,
+      83.8247395
+     ],
+     [
+      28.6441452,
+      83.8278884
+     ],
+     [
+      28.6424786,
+      83.8303667
+     ],
+     [
+      28.6411086,
+      83.8317132
+     ],
+     [
+      28.6407037,
+      83.8316703
+     ],
+     [
+      28.6370408,
+      83.8293207
+     ],
+     [
+      28.6351198,
+      83.8287413
+     ],
+     [
+      28.6331046,
+      83.8269174
+     ],
+     [
+      28.631645,
+      83.8264882
+     ],
+     [
+      28.6266163,
+      83.8257694
+     ],
+     [
+      28.6254109,
+      83.8260805
+     ],
+     [
+      28.6236498,
+      83.8255119
+     ],
+     [
+      28.6183193,
+      83.8276899
+     ]
+    ],
+    "note": "Unnamed path, not tagged as a climbing route; identification with the north-face route is an inference. Only the part east of 83.78 E is given (the way continues west down the Miristi Khola approach, outside the boxes fetched). Covers base camp area to about 5915 m only; nothing mapped from there to the summit."
+   }
+  },
+  "dhaulagiri-ne-ridge": {
+   "peakId": "dhaulagiri",
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Base Camp",
+     "kind": "basecamp",
+     "listedAltM": {
+      "min": 4600,
+      "max": 4800,
+      "typical": 4700
+     },
+     "current": {
+      "lat": 28.742,
+      "lon": 83.505,
+      "terrainM": 4726.2,
+      "grid": "glo30 (terrain/dhaulagiri.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 28.7471549,
+      "lon": 83.4995489,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/3493062146",
+       "osmId": "node/3493062146",
+       "osmTags": {
+        "name": "Dhaulagari Base Camp",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2015-05-02T11:52:40Z",
+       "osmVersion": "1",
+       "quote": "name=Dhaulagari Base Camp (sic), tourism=camp_site"
+      },
+      "uncertaintyM": 300,
+      "note": "Mapped camp site on the Chhonbardan Glacier side north of the summit, at the end of the trekking paths way/803423973 and way/803495062 (Dhaulagiri circuit), which is where the normal-route base camp is. Node last edited 2015; camp ground on a moving glacier shifts from year to year, hence the uncertainty figure (my estimate).",
+      "terrainM": 4636.2,
+      "grid": "glo30 (terrain/dhaulagiri.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "movedFromCurrentM": 781,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees."
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1 (at or just above the Northeast Col)",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 5900,
+      "max": 5900,
+      "typical": 5900
+     },
+     "current": {
+      "lat": 28.724,
+      "lon": 83.527,
+      "terrainM": 5611.8,
+      "grid": "glo30 (terrain/dhaulagiri.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -288
+     },
+     "proposal": {
+      "status": "not-found",
+      "note": "Downgraded by the checker from sourced. The cited object node/5612192646 is the pass \"NE Col\" (mountain_pass=yes, ele=5877), not a camp. No fetched source maps or gives coordinates for Camp 1. The route file places the camp \"at or just above\" the col and lists 5900 m; terrain at the node is 5849 m and the ground rises to 5890-5950 m 150-300 m west along the ridge, so the tents are probably not at the node. The col position itself checks out: it is a true saddle on the grid (higher to west and east, lower to north and south). The col coordinates are kept under \"rejected\" as the position of the named feature, should the owner want to use the col as a stand-in. Locator note: The mapped object is the Northeast Col itself, not a camp. The route file describes Camp 1 as \"at or just above the Northeast Col\", so the col is the named feature for this waypoint, but no source gives the tent position; a camp \"just above\" the col would be up to a few hundred metres west-south-west along the ridge. Terrain at the node is a broad snow saddle (5800-5870 m over several hundred metres), consistent with the tag ele=5877. If only a mapped camp counts, treat this one as not-found.",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null,
+      "rejected": {
+       "lat": 28.709735,
+       "lon": 83.529243,
+       "source": {
+        "kind": "osm-node",
+        "url": "https://www.openstreetmap.org/node/5612192646",
+        "osmId": "node/5612192646",
+        "osmTags": {
+         "ele": "5877",
+         "mountain_pass": "yes",
+         "name": "NE Col",
+         "westra_ref": "10544"
+        },
+        "osmTimestamp": "2018-05-11T19:01:04Z",
+        "osmVersion": "1",
+        "quote": "name=NE Col, mountain_pass=yes, ele=5877"
+       },
+       "uncertaintyM": 400,
+       "terrainM": 5849.2,
+       "grid": "glo30 (terrain/dhaulagiri.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+       "offListedRangeM": -51,
+       "movedFromCurrentM": 1598,
+       "claimedStatus": "sourced",
+       "reason": "The cited object node/5612192646 is the pass \"NE Col\" (mountain_pass=yes, ele=5877), not a camp. No fetched source maps or gives coordinates for Camp 1. The route file places the camp \"at or just above\" the col and lists 5900 m; terrain at the node is 5849 m and the ground rises to 5890-5950 m 150-300 m west along the ridge, so the tents are probably not at the node. The col position itself checks out: it is a true saddle on the grid (higher to west and east, lower to north and south)."
+      }
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 6400,
+      "max": 6700,
+      "typical": 6500
+     },
+     "current": {
+      "lat": 28.715,
+      "lon": 83.515,
+      "terrainM": 5844.4,
+      "grid": "glo30 (terrain/dhaulagiri.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -556
+     },
+     "proposal": {
+      "status": "not-found",
+      "note": "No camp node and no route line mapped on the NE ridge above the col in the OSM boxes fetched (83.46-83.56 E, 28.68-28.78 N): only natural=ridge and glacier outlines. No coordinates found in the other sources reached. A point on the ridge at the listed height would be my own construction, so none is given.",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3 (junction of NE and East ridges)",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 7250,
+      "max": 7400,
+      "typical": 7250
+     },
+     "current": {
+      "lat": 28.706,
+      "lon": 83.502,
+      "terrainM": 6983.7,
+      "grid": "glo30 (terrain/dhaulagiri.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -266
+     },
+     "proposal": {
+      "status": "not-found",
+      "note": "No camp node and no route line mapped on the NE ridge above the col in the OSM boxes fetched (83.46-83.56 E, 28.68-28.78 N): only natural=ridge and glacier outlines. No coordinates found in the other sources reached. A point on the ridge at the listed height would be my own construction, so none is given.",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "kind": "summit",
+     "listedAltM": {
+      "min": 8167,
+      "max": 8167,
+      "typical": 8167
+     },
+     "current": {
+      "lat": 28.6983,
+      "lon": 83.4875,
+      "terrainM": 8118.4,
+      "grid": "glo30 (terrain/dhaulagiri.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -49
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 28.6976088,
+      "lon": 83.4894884,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/530579647",
+       "osmId": "node/530579647",
+       "osmTags": {
+        "alt_name:cs": "Bílá hora",
+        "ele": "8167",
+        "int_name": "Dhaulagiri",
+        "name": "Dhaulagiri",
+        "name:cs": "Dhaulágirí",
+        "name:en": "Dhaulagiri",
+        "name:it": "Dhaulagiri",
+        "name:ja": "ダウラギリ",
+        "name:ne": "धौलागिरी",
+        "name:ru": "Джаулагири",
+        "name:zh": "道拉吉利峰",
+        "natural": "peak",
+        "prominence": "3357",
+        "source:prominence": "8167-4810 (Col at the SW of lake Duolangcuoguo)",
+        "tourism": "viewpoint",
+        "westra_ref": "10005",
+        "wikidata": "Q165440",
+        "wikimedia_commons": "File:Dhaulagiri_-_view_from_aircraft.jpg",
+        "wikipedia": "en:Dhaulagiri"
+       },
+       "osmTimestamp": "2026-02-24T09:32:25Z",
+       "osmVersion": "19",
+       "quote": "name:en=Dhaulagiri, natural=peak, ele=8167"
+      },
+      "uncertaintyM": 50,
+      "note": "OSM natural=peak node. The highest DEM node within 1.5 km of the listed summit (terrain/dhaulagiri.json summit.demMaxLat/Lon 28.69806, 83.48944, 8136 m) lies about 50 m from this node, which supports it. Terrain at a summit reads low on this grid: terrain/dhaulagiri.json demError gives DEM minus surveyed height -48.6 m at the listed summit position and -31.1 m at the highest DEM node within 1.5 km. The gap to the listed altitude is of that order, so it reflects the grid, not necessarily the position.",
+      "terrainM": 8123.8,
+      "grid": "glo30 (terrain/dhaulagiri.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -43,
+      "movedFromCurrentM": 209,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees."
+     }
+    }
+   ],
+   "routeLine": null
+  },
+  "manaslu-ne-face": {
+   "peakId": "manaslu",
+   "waypoints": [
+    {
+     "id": "bc",
+     "name": "Base Camp",
+     "kind": "basecamp",
+     "listedAltM": {
+      "min": 4800,
+      "max": 4800,
+      "typical": 4800
+     },
+     "current": {
+      "lat": 28.5836,
+      "lon": 84.6011,
+      "terrainM": 4877.5,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 77
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 28.5940526,
+      "lon": 84.6001815,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/5255108622",
+       "osmId": "node/5255108622",
+       "osmTags": {
+        "backcountry": "yes",
+        "ele": "4800",
+        "name": "Manaslu Base Camp",
+        "name:en": "Manaslu Base Camp",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2020-09-03T10:18:16Z",
+       "osmVersion": "2",
+       "quote": "name=Manaslu Base Camp, tourism=camp_site, ele=4800"
+      },
+      "uncertaintyM": 200,
+      "note": "Mapped camp site; it is also the end node of the trekking path way/416098900 from Samagaon and the lower end of the climbing line way/1221352571. Base camp tents spread up the moraine rib; uncertainty figure is my estimate.",
+      "terrainM": 4843.3,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 43,
+      "movedFromCurrentM": 1163,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees."
+     }
+    },
+    {
+     "id": "c1",
+     "name": "Camp 1",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 5500,
+      "max": 5900,
+      "typical": 5700
+     },
+     "current": {
+      "lat": 28.578,
+      "lon": 84.585,
+      "terrainM": 5330.0,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -170
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 28.5884728,
+      "lon": 84.5691639,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/8086699617",
+       "osmId": "node/8086699617",
+       "osmTags": {
+        "name:en": "Camp 1",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2020-11-06T03:44:35Z",
+       "osmVersion": "1",
+       "quote": "name:en=Camp 1, tourism=camp_site"
+      },
+      "uncertaintyM": 150,
+      "alternate": {
+       "lat": 28.5850114,
+       "lon": 84.5631925,
+       "terrainM": 5766.8,
+       "offListedRangeM": 0,
+       "source": {
+        "kind": "osm-node",
+        "url": "https://www.openstreetmap.org/node/8086699318",
+        "osmId": "node/8086699318",
+        "osmTags": {
+         "name:en": "Camp 1 upper",
+         "tourism": "camp_site"
+        },
+        "osmTimestamp": "2020-11-06T03:44:37Z",
+        "osmVersion": "1",
+        "quote": "name:en=Camp 1 upper, tourism=camp_site"
+       },
+       "distanceFromLineM": 21
+      },
+      "note": "Two camp sites are mapped: \"Camp 1\" (this proposal, terrain about 5504 m, near Naike Col, 1 m from the mapped climbing line) and \"Camp 1 upper\" (alternate, terrain about 5767 m, 21 m from the line). Both lie inside the listed range 5500-5900 m; the listed typical 5700 m is closer to the upper site. I have taken the node named plainly \"Camp 1\"; the owner should choose which site the route means. No ele tag on either node.",
+      "terrainM": 5504.2,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "movedFromCurrentM": 1936,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Both Camp 1 nodes confirmed (same mapper, same day). The chosen lower node reads 5504 m, 4 m inside the listed minimum of 5500 m; grid error alone could put it outside. The owner still has to choose between the two sites."
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 6250,
+      "max": 6400,
+      "typical": 6300
+     },
+     "current": {
+      "lat": 28.572,
+      "lon": 84.575,
+      "terrainM": 5825.9,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -424
+     },
+     "proposal": {
+      "status": "derived",
+      "lat": 28.576919,
+      "lon": 84.557456,
+      "source": {
+       "kind": "osm-way",
+       "url": "https://www.openstreetmap.org/way/1221352571",
+       "osmId": "way/1221352571",
+       "osmTags": {
+        "highway": "alpine_tour",
+        "note": "For a description of the climb, see https://thecloudocean.com/2024/04/02/manaslureport/#day-by-day-climbing-schedule-and-route. Fixed ropes, jumar and rappel techniques: clearly beyond what can be expressed in sac_scale",
+        "trail_visibility": "no"
+       },
+       "osmTimestamp": "2026-01-15T12:15:17Z",
+       "osmVersion": "4",
+       "quote": "For a description of the climb, see https://thecloudocean.com/2024/04/02/manaslureport/#day-by-day-climbing-schedule-and-route. Fixed ropes, jumar and rappel techniques: clearly beyond what can be expressed in sac_scale"
+      },
+      "method": "Point on OSM way/1221352571 (highway=alpine_tour, the mapped climbing line from base camp to the summit; walked uphill, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 6300 m. Uncertainty is half the along-line length (356 m) of the continuous stretch around that point whose terrain lies inside the listed range 6250-6400 m; stretch ends [[28.578081, 84.558014], [28.575613, 84.555856]].",
+      "uncertaintyM": 220,
+      "alongLineStretch": [
+       [
+        28.578081,
+        84.558014
+       ],
+       [
+        28.575613,
+        84.555856
+       ]
+      ],
+      "note": "Derived, not sourced: Camp 2 is not mapped (the mapper added Camp 1, Camp 1 upper, Camp 3 and Camp4 only). The height fits by construction, so it is no check. The line itself has trail_visibility=no and is drawn with nodes 150-250 m apart, so its own sideways error on the icefall section is likely 100 m or more, on top of the along-line figure.",
+      "terrainM": 6301.9,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "movedFromCurrentM": 1800,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as derived: way/1221352571 is tagged highway=alpine_tour and its note tag describes the climb, and it runs from the base camp node to the summit node past the mapped camps. Uncertainty raised from 178 to 220 m (distance along the line to the far end of the in-range stretch)."
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 6700,
+      "max": 6800,
+      "typical": 6800
+     },
+     "current": {
+      "lat": 28.566,
+      "lon": 84.568,
+      "terrainM": 6557.3,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -143
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 28.5714976,
+      "lon": 84.5518901,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/8086699618",
+       "osmId": "node/8086699618",
+       "osmTags": {
+        "name:en": "Camp 3",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2020-11-06T03:44:38Z",
+       "osmVersion": "1",
+       "quote": "name:en=Camp 3, tourism=camp_site"
+      },
+      "uncertaintyM": 150,
+      "note": "Mapped camp site, 103 m from the mapped climbing line way/1221352571, below the North Col (OSM saddle node/7872060430). No ele tag; uncertainty figure is my estimate.",
+      "terrainM": 6709.3,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "movedFromCurrentM": 1689,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees."
+     }
+    },
+    {
+     "id": "c4",
+     "name": "Camp 4 (shoulder below the summit ridge)",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 7400,
+      "max": 7500,
+      "typical": 7450
+     },
+     "current": {
+      "lat": 28.557,
+      "lon": 84.562,
+      "terrainM": 7559.7,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 60
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 28.5618633,
+      "lon": 84.5470376,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/8086699319",
+       "osmId": "node/8086699319",
+       "osmTags": {
+        "name:en": "Camp4",
+        "tourism": "camp_site"
+       },
+       "osmTimestamp": "2020-11-06T03:44:40Z",
+       "osmVersion": "1",
+       "quote": "name:en=Camp4, tourism=camp_site"
+      },
+      "uncertaintyM": 150,
+      "note": "Mapped camp site, 10 m from the mapped climbing line way/1221352571. No ele tag; uncertainty figure is my estimate.",
+      "terrainM": 7424.8,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0,
+      "movedFromCurrentM": 1559,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees."
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Summit (true summit)",
+     "kind": "summit",
+     "listedAltM": {
+      "min": 8156,
+      "max": 8163,
+      "typical": 8163
+     },
+     "current": {
+      "lat": 28.5497,
+      "lon": 84.5597,
+      "terrainM": 8025.8,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -130
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 28.5499829,
+      "lon": 84.5597284,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/565159949",
+       "osmId": "node/565159949",
+       "osmTags": {
+        "alt_name": "Pung Gyen;Kutang",
+        "ele": "8163",
+        "int_name": "Manaslu",
+        "name": "मनास्लु",
+        "name:cs": "Manáslu",
+        "name:en": "Manaslu",
+        "name:ja": "マナスル",
+        "name:ne": "मनास्लु",
+        "name:ru": "Манаслу",
+        "name:zh": "馬那斯鹿峰",
+        "natural": "peak",
+        "prominence": "3092",
+        "source:prominence": "8163-5071 (saddle close to Larkya La)",
+        "westra_ref": "10006",
+        "wikidata": "Q170070",
+        "wikipedia": "en:Manaslu"
+       },
+       "osmTimestamp": "2026-02-24T09:32:25Z",
+       "osmVersion": "17",
+       "quote": "name:en=Manaslu, natural=peak, ele=8163"
+      },
+      "uncertaintyM": 50,
+      "note": "OSM natural=peak node; the climbing line way/1221352571 starts within a few metres of it. The node does not say whether it marks the true summit or the fore-summit most parties stopped at before 2021, and the two are only tens of metres apart, below what this grid can separate. Terrain at a summit reads low on this grid: terrain/manaslu.json demError gives DEM minus surveyed height -137.2 m at the listed summit position and -119.2 m at the highest DEM node within 1.5 km. The gap to the listed altitude is of that order, so it reflects the grid, not necessarily the position.",
+      "terrainM": 8034.6,
+      "grid": "glo30 (terrain/manaslu.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -121,
+      "movedFromCurrentM": 32,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees."
+     }
+    }
+   ],
+   "routeLine": {
+    "source": "OpenStreetMap way/1221352571 (highway=alpine_tour, trail_visibility=no, version 4, 2026-01-15T12:15:17Z)",
+    "osmWayIds": [
+     1221352571
+    ],
+    "points": [
+     [
+      28.5940526,
+      84.6001815
+     ],
+     [
+      28.5936787,
+      84.5994151
+     ],
+     [
+      28.5934243,
+      84.5985138
+     ],
+     [
+      28.5934667,
+      84.5975804
+     ],
+     [
+      28.5931628,
+      84.5967289
+     ],
+     [
+      28.5933773,
+      84.5960413
+     ],
+     [
+      28.5932591,
+      84.5940431
+     ],
+     [
+      28.5927744,
+      84.5907581
+     ],
+     [
+      28.5925165,
+      84.5903632
+     ],
+     [
+      28.5921145,
+      84.5900667
+     ],
+     [
+      28.5920018,
+      84.5892441
+     ],
+     [
+      28.591446,
+      84.5857465
+     ],
+     [
+      28.5907395,
+      84.5822918
+     ],
+     [
+      28.5900895,
+      84.5791268
+     ],
+     [
+      28.5884503,
+      84.5753932
+     ],
+     [
+      28.5885822,
+      84.5697713
+     ],
+     [
+      28.5881771,
+      84.5676041
+     ],
+     [
+      28.5875576,
+      84.5649996
+     ],
+     [
+      28.5871855,
+      84.5635727
+     ],
+     [
+      28.586307,
+      84.5632106
+     ],
+     [
+      28.5854026,
+      84.5631489
+     ],
+     [
+      28.5851576,
+      84.5635217
+     ],
+     [
+      28.5846254,
+      84.5632052
+     ],
+     [
+      28.5838999,
+      84.5614189
+     ],
+     [
+      28.5825079,
+      84.560971
+     ],
+     [
+      28.5813774,
+      84.5600188
+     ],
+     [
+      28.5807249,
+      84.5603755
+     ],
+     [
+      28.5793847,
+      84.5604855
+     ],
+     [
+      28.5782282,
+      84.55989
+     ],
+     [
+      28.5785863,
+      84.5582378
+     ],
+     [
+      28.5769846,
+      84.5575297
+     ],
+     [
+      28.5757315,
+      84.5561349
+     ],
+     [
+      28.5747798,
+      84.5539033
+     ],
+     [
+      28.5740167,
+      84.5526159
+     ],
+     [
+      28.5728907,
+      84.5523503
+     ],
+     [
+      28.5719014,
+      84.5529512
+     ],
+     [
+      28.5704268,
+      84.5529056
+     ],
+     [
+      28.5685988,
+      84.5515966
+     ],
+     [
+      28.565282,
+      84.5506632
+     ],
+     [
+      28.5624457,
+      84.5509207
+     ],
+     [
+      28.5617296,
+      84.5497298
+     ],
+     [
+      28.5614186,
+      84.548893
+     ],
+     [
+      28.5618049,
+      84.5475545
+     ],
+     [
+      28.5617814,
+      84.5470691
+     ],
+     [
+      28.5615196,
+      84.547721
+     ],
+     [
+      28.5608487,
+      84.5477582
+     ],
+     [
+      28.560197,
+      84.5482334
+     ],
+     [
+      28.5593826,
+      84.5491232
+     ],
+     [
+      28.5586363,
+      84.5500232
+     ],
+     [
+      28.5578078,
+      84.5513051
+     ],
+     [
+      28.5557245,
+      84.5522377
+     ],
+     [
+      28.5542803,
+      84.5535198
+     ],
+     [
+      28.5539976,
+      84.5547241
+     ],
+     [
+      28.5528714,
+      84.5559177
+     ],
+     [
+      28.5517806,
+      84.557527
+     ],
+     [
+      28.5510644,
+      84.5580071
+     ],
+     [
+      28.5505578,
+      84.5590371
+     ],
+     [
+      28.5500136,
+      84.5596728
+     ]
+    ],
+    "note": "Points are given base camp to summit (the way is stored summit to base camp). The way note cites a trip report at thecloudocean.com (not fetched; host not on the allowed list) as the description of the climb."
+   }
+  },
+  "shishapangma-north": {
+   "peakId": "shishapangma",
+   "waypoints": [
+    {
+     "id": "c1",
+     "name": "Camp 1",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 6350,
+      "max": 6400,
+      "typical": 6350
+     },
+     "current": {
+      "lat": 28.385,
+      "lon": 85.762,
+      "terrainM": 6139.1,
+      "grid": "glo30 (terrain/shishapangma.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -211
+     },
+     "proposal": {
+      "status": "not-found",
+      "note": "No camp node and no route line mapped above advance base camp in the OSM boxes fetched (85.72-85.82 E, 28.34-28.49 N). The only mapped camp is the advance base camp, node/11345538457 \"前进营地 / advance base camp\" at 28.4411293, 85.775874 (terrain 5623 m, version 1, 2023-11-13T02:03:15Z), which is not a waypoint of this route file. Unnamed saddle node/3355624210 (28.3683222, 85.7801222, terrain 7127 m) and locality node/13191977839 \"达索普\" (28.3675399, 85.7635424, terrain 6956 m) are mapped near the upper route but neither is tagged as a camp, so neither is used. No coordinates found in the other sources reached.",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Camp 2",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 6700,
+      "max": 6900,
+      "typical": 6800
+     },
+     "current": {
+      "lat": 28.372,
+      "lon": 85.77,
+      "terrainM": 7089.2,
+      "grid": "glo30 (terrain/shishapangma.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 189
+     },
+     "proposal": {
+      "status": "not-found",
+      "note": "No camp node and no route line mapped above advance base camp in the OSM boxes fetched (85.72-85.82 E, 28.34-28.49 N). The only mapped camp is the advance base camp, node/11345538457 \"前进营地 / advance base camp\" at 28.4411293, 85.775874 (terrain 5623 m, version 1, 2023-11-13T02:03:15Z), which is not a waypoint of this route file. Unnamed saddle node/3355624210 (28.3683222, 85.7801222, terrain 7127 m) and locality node/13191977839 \"达索普\" (28.3675399, 85.7635424, terrain 6956 m) are mapped near the upper route but neither is tagged as a camp, so neither is used. No coordinates found in the other sources reached.",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Camp 3 (decision point for the finish)",
+     "kind": "camp",
+     "listedAltM": {
+      "min": 7100,
+      "max": 7500,
+      "typical": 7300
+     },
+     "current": {
+      "lat": 28.362,
+      "lon": 85.775,
+      "terrainM": 7222.3,
+      "grid": "glo30 (terrain/shishapangma.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": 0
+     },
+     "proposal": {
+      "status": "not-found",
+      "note": "No camp node and no route line mapped above advance base camp in the OSM boxes fetched (85.72-85.82 E, 28.34-28.49 N). The only mapped camp is the advance base camp, node/11345538457 \"前进营地 / advance base camp\" at 28.4411293, 85.775874 (terrain 5623 m, version 1, 2023-11-13T02:03:15Z), which is not a waypoint of this route file. Unnamed saddle node/3355624210 (28.3683222, 85.7801222, terrain 7127 m) and locality node/13191977839 \"达索普\" (28.3675399, 85.7635424, terrain 6956 m) are mapped near the upper route but neither is tagged as a camp, so neither is used. No coordinates found in the other sources reached.",
+      "lat": null,
+      "lon": null,
+      "terrainM": null,
+      "grid": null,
+      "offListedRangeM": null,
+      "source": null
+     }
+    },
+    {
+     "id": "summit",
+     "name": "Main Summit",
+     "kind": "summit",
+     "listedAltM": {
+      "min": 8027,
+      "max": 8027,
+      "typical": 8027
+     },
+     "current": {
+      "lat": 28.3525,
+      "lon": 85.7797,
+      "terrainM": 7786.5,
+      "grid": "glo30 (terrain/shishapangma.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -240
+     },
+     "proposal": {
+      "status": "sourced",
+      "lat": 28.3517601,
+      "lon": 85.7820697,
+      "source": {
+       "kind": "osm-node",
+       "url": "https://www.openstreetmap.org/node/288179924",
+       "osmId": "node/288179924",
+       "osmTags": {
+        "alt_name": "Gosainthān",
+        "alt_name:en": "Gosainthān",
+        "ele": "8027",
+        "int_name": "Shishapangma",
+        "loc_name": "Xixiabangma",
+        "loc_name:en": "Xixiabangma",
+        "name": "希夏邦马峰",
+        "name:bo": "ཤིས་ས་སྤང་མ།",
+        "name:cs": "Šiša Pangma",
+        "name:de": "Shisha Pangma",
+        "name:en": "Shishapangma",
+        "name:fr": "Shishapangma",
+        "name:it": "Shisha Pangma",
+        "name:ne": "शिशापाङ्मा",
+        "name:ru": "Шиша-Пангма",
+        "name:uk": "Шишапангма",
+        "name:zh": "希夏邦马峰",
+        "name:zh-Hans": "希夏邦马峰",
+        "name:zh-Hant": "希夏邦馬峰",
+        "name:zh-Latn-pinyin": "Xīxiàbāngmǎ Fēng",
+        "natural": "peak",
+        "prominence": "2907",
+        "reg_name": "Xixabangma",
+        "reg_name:en": "Xixabangma",
+        "source:prominence": "8027-5120 (saddle close to Mesokantu La)",
+        "westra_ref": "10012",
+        "wikidata": "Q105124",
+        "wikipedia": "en:Shishapangma"
+       },
+       "osmTimestamp": "2026-08-30T08:48:00Z",
+       "osmVersion": "26",
+       "quote": "name:en=Shishapangma, natural=peak, ele=8027"
+      },
+      "uncertaintyM": 50,
+      "note": "OSM natural=peak node for the main summit (8027 m); the central summit is a separate node, node/11779974068 \"Shishapangma Central\" ele=8008 at 28.3555094, 85.7778761. Terrain at a summit reads low on this grid: terrain/shishapangma.json demError gives DEM minus surveyed height -240.5 m at the listed summit position and -106.7 m at the highest DEM node within 1.5 km. The gap to the listed altitude is of that order, so it reflects the grid, not necessarily the position.",
+      "terrainM": 7887.3,
+      "grid": "glo30 (terrain/shishapangma.bin, Copernicus GLO-30; no terrain/hma grid exists for this peak)",
+      "offListedRangeM": -140,
+      "movedFromCurrentM": 246,
+      "checker": "Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as sourced, but only 10 m inside the 150 m limit (terrain 7887 m against 8027 m). The grid shows no separate top at the node: the crest runs on north-west to 7916-7919 m at the mapped Central summit (node/11779974068, 580 m away), which the grid reads higher than the main summit. The grid cannot confirm which top is which here."
+     }
+    }
+   ],
+   "routeLine": null
+  }
+ },
+ "attribution": [
+  "© OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). Objects used: node/14047993101, way/1236051881, node/289923681 (Annapurna); node/3493062146, node/5612192646, node/530579647 (Dhaulagiri); node/5255108622, node/8086699617, node/8086699318, node/8086699618, node/8086699319, node/565159949, way/1221352571 and its nodes (Manaslu); node/288179924, node/11345538457, node/3355624210, node/13191977839, node/11779974068 (Shishapangma). Fetched 2026-12-30 from https://www.openstreetmap.org/api/0.6/map. Also read by the checker: way/951369913 (Pancha Kunda Lake), way/347899490 (North Annapurna Glacier).",
+  "Terrain heights: Copernicus DEM GLO-30 as built in terrain/<peakId>.bin (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved).",
+  "ExplorersWeb, \"Annapurna and Shishapangma trackers\" (https://explorersweb.com/annapurna-shishapangma-trackers/), read for the Annapurna summit position discussion only; no coordinates taken from it."
+ ],
+ "searched": {
+  "osmBoxes": {
+   "annapurna-i": {
+    "minLon": 83.77,
+    "minLat": 28.58,
+    "maxLon": 83.87,
+    "maxLat": 28.68
+   },
+   "dhaulagiri": {
+    "minLon": 83.46,
+    "minLat": 28.68,
+    "maxLon": 83.56,
+    "maxLat": 28.78
+   },
+   "manaslu": {
+    "minLon": 84.54,
+    "minLat": 28.53,
+    "maxLon": 84.64,
+    "maxLat": 28.63
+   },
+   "shishapangma": {
+    "minLon": 85.72,
+    "minLat": 28.34,
+    "maxLon": 85.82,
+    "maxLat": 28.49
+   }
+  },
+  "notReached": [
+   "en.wikipedia.org API returned HTTP 429 on both attempts (not retried further)",
+   "www.8000ers.com, publications.americanalpineclub.org, www.himalayandatabase.com, www.alanarnette.com: not queried; I know of no page on them that gives camp coordinates for these routes, and did not go looking page by page"
+  ],
+  "gridNote": "terrain/hma/ holds only everest, so every height here is from the GLO-30 grid."
+ },
+ "countsByStatus": {
+  "annapurna-north-face": {
+   "sourced": 1,
+   "derived": 2,
+   "not-found": 1,
+   "sourced-but-inconsistent": 1
+  },
+  "dhaulagiri-ne-ridge": {
+   "sourced": 2,
+   "not-found": 3
+  },
+  "manaslu-ne-face": {
+   "sourced": 5,
+   "derived": 1
+  },
+  "shishapangma-north": {
+   "not-found": 3,
+   "sourced": 1
+  }
+ },
+ "checkerCorrections": {
+  "date": "2026-12-30",
+  "summary": [
+   "dhaulagiri-ne-ridge c1: sourced -> not-found (cited object is the NE Col pass, not a camp); col coordinates kept under proposal.rejected.",
+   "annapurna-north-face bc: uncertainty 500 -> 1000 m (node is the trekking camp by the lake, alt_name \"ABC North Trek\").",
+   "annapurna-north-face c1, c2 and manaslu-ne-face c2: along-line uncertainty raised to the distance to the far end of the in-range stretch (1121, 455, 220 m).",
+   "All other sourced, sourced-but-inconsistent and derived entries confirmed: 13 cited OSM objects re-read from the cache, coordinates, tags, versions and timestamps exact; all terrain heights reproduced to 0.1 m with an independent reader.",
+   "Nothing was upgraded."
+  ],
+  "scripts": "/tmp/claude-0/s/254526353871/scratchpad/camps/nwt-check/"
+ }
+}

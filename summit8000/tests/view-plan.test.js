@@ -10,6 +10,17 @@ const peaks = read('../data/peaks.json');
 const routeOf = (id) => read(`../data/routes/${id}.json`);
 const everest = routeOf('everest-south-col');
 const choOyu = routeOf('cho-oyu-nw-ridge');
+const manaslu = routeOf('manaslu-ne-face');
+// Test fixtures, not route data. Each is a real route file with one thing changed, so the behaviour
+// it exercises does not depend on which shipped route happens to have that property.
+//   choOyuSingleFigure: the summit leg as one listed figure (min equal to max). The shipped file had
+//     6 h here from one report until the re-check replaced it with a 4.5-9 h range.
+//   choOyuNoOffset: no utcOffsetMinutes and no utcOffsetBasis. Every shipped route now states one.
+const choOyuSingleFigure = {
+  ...choOyu,
+  sections: choOyu.sections.map((s) => (s.id === 'c3-to-summit' ? { ...s, hoursUp: { min: 6, max: 6 } } : s)),
+};
+const choOyuNoOffset = (() => { const { utcOffsetMinutes, utcOffsetBasis, ...rest } = choOyu; return rest; })();
 const peakOf = (r) => peaks.find((p) => p.id === r.peakId);
 const ok = (plan, route) => assert.deepEqual(validatePlan(plan, route), []);
 const memoryStorage = () => {
@@ -320,15 +331,16 @@ test('a push whose first leg has no duration cannot be played and says why', () 
 
 test('compareRows shows both ranges and an overlap fact, and names no winner', () => {
   const peak = peakOf(choOyu);
-  const a = L.setPush(L.newPlan(choOyu, peak), choOyu, { turnaroundTimeLocal: '10:00' });
-  const b = L.setPush(L.removeNight(a, choOyu, 3), choOyu, { turnaroundTimeLocal: '05:00' });
-  const ra = simulatePlan(a, { route: choOyu, peak });
-  const rb = simulatePlan(b, { route: choOyu, peak });
+  const route = choOyuSingleFigure; // fixture: one listed figure on the summit leg
+  const a = L.setPush(L.newPlan(route, peak), route, { turnaroundTimeLocal: '10:00' });
+  const b = L.setPush(L.removeNight(a, route, 3), route, { turnaroundTimeLocal: '05:00' });
+  const ra = simulatePlan(a, { route, peak });
+  const rb = simulatePlan(b, { route, peak });
   const c = L.compareRows(ra, rb);
   const row = (metric) => c.rows.find((r) => r.metric === metric);
   assert.equal(row('nights').a, '13');
   assert.equal(row('nights').b, '12');
-  // A count is not a range, and Cho Oyu's summit leg is one listed figure: neither gets an overlap claim.
+  // A count is not a range, and the fixture's summit leg is one listed figure: neither gets an overlap claim.
   assert.equal(row('nights').overlap, 'not ranges: different counts');
   assert.equal(row('turnaroundMarginMinutes').a, `4 h 00 min before (${L.SINGLE_FIGURE})`);
   assert.equal(row('turnaroundMarginMinutes').b, `1 h 00 min after (${L.SINGLE_FIGURE})`);
@@ -347,9 +359,10 @@ test('compareRows shows both ranges and an overlap fact, and names no winner', (
 
 test('a single listed figure is shown once and marked, never as "X to X"', () => {
   const peak = peakOf(choOyu);
-  const plan = L.setPush(L.newPlan(choOyu, peak), choOyu, { turnaroundTimeLocal: '05:00' });
-  const result = simulatePlan(plan, { route: choOyu, peak });
-  const sm = L.summitModel(result, choOyu);
+  const route = choOyuSingleFigure; // fixture: one listed figure on the summit leg
+  const plan = L.setPush(L.newPlan(route, peak), route, { turnaroundTimeLocal: '05:00' });
+  const result = simulatePlan(plan, { route, peak });
+  const sm = L.summitModel(result, route);
   const up = sm.rows.find((r) => r.part === 'ascent');
   assert.equal(up.hours.single, true);
   assert.equal(up.arrival.single, true);
@@ -361,7 +374,7 @@ test('a single listed figure is shown once and marked, never as "X to X"', () =>
   assert.match(sm.daylight.summitArrival, /^\d+ h \d\d min (before|after) sunset \(single listed figure; spread not known\)$/);
   assert.equal(sm.singleFigureLegs.length, 1);
   // Playback: one timeline, not three markers on one spot.
-  const pb = L.playbackModel(result, choOyu, peak);
+  const pb = L.playbackModel(result, route, peak);
   assert.equal(pb.singleFigure, true);
   assert.equal(pb.runs.length, 1);
   assert.match(pb.runs[0].words, /single listed figures, spread not known/);
@@ -373,21 +386,24 @@ test('a single listed figure is shown once and marked, never as "X to X"', () =>
 
 test('a route without a stated offset starts on the top-bar convention, said to be one; without any offset daylight is withheld', () => {
   const peak = peakOf(choOyu);
-  const plan = L.newPlan(choOyu, peak);
+  const route = choOyuNoOffset; // fixture: a real route file with its offset fields removed
+  assert.equal('utcOffsetMinutes' in route || 'utcOffsetBasis' in route, false);
+  const plan = L.newPlan(route, peak);
   assert.equal(plan.utcOffsetMinutes, 480);
-  const info = L.offsetInfo(plan, choOyu, peak);
+  const info = L.offsetInfo(plan, route, peak);
   assert.equal(info.source, 'plan');
   assert.equal(info.routeStated, null);
+  assert.deepEqual(info.convention, { minutes: 480, label: 'CST', name: 'China Standard Time (UTC+8)' });
   assert.match(info.text, /UTC\+08:00, as entered in the plan\. The route data states no offset; UTC\+08:00 is this app\u2019s clock convention.*not a sourced figure/);
-  const sm = L.summitModel(simulatePlan({ ...plan, startDate: '2027-05-01' }, { route: choOyu, peak }), choOyu);
+  const sm = L.summitModel(simulatePlan({ ...plan, startDate: '2027-05-01' }, { route, peak }), route);
   assert.match(sm.daylight.sunrise, /^0[5-7]:\d\d$/); // 28 N, 86.7 E at UTC+8 in May
   assert.equal(sm.daylight.none, null);
   // The same plan with the offset removed: no sunrise, and the reason in place of a figure.
   const bare = L.setOffset({ ...plan, startDate: '2027-05-01' }, null);
   assert.equal('utcOffsetMinutes' in bare, false);
-  assert.equal(L.offsetInfo(bare, choOyu, peak).source, 'none');
-  assert.match(L.offsetInfo(bare, choOyu, peak).text, /not local time.*withheld/);
-  const sm0 = L.summitModel(simulatePlan(bare, { route: choOyu, peak }), choOyu);
+  assert.equal(L.offsetInfo(bare, route, peak).source, 'none');
+  assert.match(L.offsetInfo(bare, route, peak).text, /not local time.*withheld/);
+  const sm0 = L.summitModel(simulatePlan(bare, { route, peak }), route);
   assert.equal(sm0.daylight.withheld, true);
   assert.match(sm0.daylight.none, /^withheld: .*UTC offset/);
   assert.match(sm0.daylight.noComparison, /^withheld/);
@@ -412,6 +428,46 @@ test('compareRows names why a side has no figure instead of "no sourced value"',
   assert.equal(row('oxygenLitresRemainingAtEnd', 'Other person').b, 'none: no oxygen entered for this member');
   assert.equal(row('oxygenLitresRemainingAtEnd', 'Other person').a, 'none: this member is not in this variant');
   assert.equal(row('windKmhOverPush').a, 'none: no forecast loaded');
+});
+
+test('every shipped route states its offset: the Plan view reads it "from the route data" and offers no convention', () => {
+  const files = fs.readdirSync(new URL('../data/routes/', import.meta.url)).filter((f) => f.endsWith('.json'));
+  assert.equal(files.length, 15);
+  for (const file of files) {
+    const route = routeOf(file.replace(/\.json$/, ''));
+    const peak = peakOf(route);
+    assert.ok(Number.isInteger(route.utcOffsetMinutes), route.id);
+    // The template starts with the route's own figure in the plan's offset field, and says it is the same.
+    const plan = L.newPlan(route, peak);
+    assert.equal(plan.utcOffsetMinutes, route.utcOffsetMinutes, route.id);
+    const filled = L.offsetInfo(plan, route, peak);
+    assert.equal(filled.source, 'plan', route.id);
+    assert.match(filled.text, /^Local times are UTC[+\u2212]\d\d:\d\d, as entered in the plan \(the same as the route data\)\.$/, route.id);
+    // With the plan's field empty the route's stated offset is used and named as the source.
+    const info = L.offsetInfo(L.setOffset(plan, null), route, peak);
+    assert.equal(info.source, 'route', route.id);
+    assert.equal(info.minutes, route.utcOffsetMinutes, route.id);
+    assert.equal(info.routeStated, route.utcOffsetMinutes, route.id);
+    assert.equal(info.convention, null, `${route.id}: the convention is only offered when the route states nothing`);
+    assert.match(info.text, /^Local times are UTC[+\u2212]\d\d:\d\d, from the route data\.$/, route.id);
+    assert.doesNotMatch(`${filled.text} ${info.text}`, /convention|not a sourced figure|states no offset/, route.id);
+  }
+  // The two routes that had no offset before: Tibet side on China time, Nepal side on Nepal time.
+  const fromRoute = (route) => L.offsetInfo(L.setOffset(L.newPlan(route, peakOf(route)), null), route, peakOf(route)).text;
+  assert.equal(fromRoute(choOyu), 'Local times are UTC+08:00, from the route data.');
+  assert.equal(fromRoute(manaslu), 'Local times are UTC+05:45, from the route data.');
+  // On the route's offset alone, daylight is given, not withheld.
+  for (const route of [choOyu, manaslu]) {
+    const peak = peakOf(route);
+    const result = simulatePlan({ ...L.setOffset(L.newPlan(route, peak), null), startDate: '2027-05-01' }, { route, peak });
+    assert.equal(result.utcOffsetSource, 'route', route.id);
+    const sm = L.summitModel(result, route);
+    assert.match(sm.daylight.sunrise, /^0[4-7]:\d\d$/, route.id);
+    assert.notEqual(sm.daylight.withheld, true, route.id);
+  }
+  // A plan that enters a different offset says so and names the route's figure beside it.
+  const own = L.setOffset(L.newPlan(choOyu, peakOf(choOyu)), 345);
+  assert.equal(L.offsetInfo(own, choOyu, peakOf(choOyu)).text, 'Local times are UTC+05:45, as entered in the plan; the route data states UTC+08:00.');
 });
 
 test('the member rows carry the placeholder note beside the hours above 8,000 m', () => {

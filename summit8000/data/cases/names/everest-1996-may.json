@@ -1,0 +1,2105 @@
+{
+  "caseId": "everest-1996-may",
+  "people": [
+    {
+      "id": "p1",
+      "name": "Rob Hall",
+      "nameVariants": [
+        "Robert Edwin (Rob) Hall"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "the Adventure Consultants leader (expedition leader of Adventure Consultants)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "the Adventure Consultants team, led by Rob Hall"
+    },
+    {
+      "id": "p2",
+      "name": "Scott Fischer",
+      "nameVariants": [
+        "Scott Eugene Fischer",
+        "Scott Fisher"
+      ],
+      "teamId": "mountain-madness",
+      "roleLabel": "the Mountain Madness leader (expedition leader of Mountain Madness)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "the Mountain Madness team, led by Scott Fischer"
+    },
+    {
+      "id": "p3",
+      "name": "Anatoli Boukreev",
+      "nameVariants": [
+        "Bukreev",
+        "Bourkeev",
+        "Bourkreev"
+      ],
+      "teamId": "mountain-madness",
+      "roleLabel": "the Mountain Madness lead guide",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "Boukreev had been hired by Fischer as the lead guide."
+    },
+    {
+      "id": "p4",
+      "name": "Neal Beidleman",
+      "nameVariants": [
+        "Neal Jay Beidleman",
+        "Neil Beidleman"
+      ],
+      "teamId": "mountain-madness",
+      "roleLabel": "a Mountain Madness guide (the second Mountain Madness guide)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "Neal Beidleman, a guide for Fischer"
+    },
+    {
+      "id": "p5",
+      "name": "Lobsang Jangbu Sherpa",
+      "nameVariants": [
+        "Lopsang Jangbu Sherpa",
+        "Lopsang",
+        "Lobsang Jangbu",
+        "Lobsong"
+      ],
+      "teamId": "mountain-madness",
+      "roleLabel": "the Mountain Madness sirdar (climbing sirdar)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "On Fischer's team only Fischer and Sherpa sardar (leader) Lopsang Jangbu Sherpa carried radios."
+    },
+    {
+      "id": "p6",
+      "name": "Michael Groom",
+      "nameVariants": [
+        "Michael Graeme Groom",
+        "Mike Groom"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "an Adventure Consultants guide",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "his two guides, Michael Groom and Andy Harris"
+    },
+    {
+      "id": "p7",
+      "name": "Andy Harris",
+      "nameVariants": [
+        "Andrew Michael (Andy) Harris",
+        "Andrew Harris",
+        "Andrew \"Harold\" Harris"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "an Adventure Consultants guide (the Adventure Consultants guide at the South Summit)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "his two guides, Michael Groom and Andy Harris"
+    },
+    {
+      "id": "p8",
+      "name": "Ang Dorje Sherpa",
+      "nameVariants": [
+        "Chuldim Dorje (Ang Dorje) Sherpa",
+        "Ang Dorje",
+        "Chuldin Dorje"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "the Adventure Consultants sirdar (the team's sirdar)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "Hall's Sirdar, Ang Dorje Sherpa"
+    },
+    {
+      "id": "p9",
+      "name": "Makalu Gau",
+      "nameVariants": [
+        "Ming-Ho (Makalu) Gau",
+        "Gau Ming-ho",
+        "Gau Ming-Ho",
+        "Makalu Gao"
+      ],
+      "teamId": "taiwanese-expedition",
+      "roleLabel": "the Taiwanese expedition leader",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "a Taiwanese team headed by Makalu Gau"
+    },
+    {
+      "id": "p10",
+      "name": "Yu-Nan Chen",
+      "nameVariants": [
+        "Chen Yu-Nan"
+      ],
+      "teamId": "taiwanese-expedition",
+      "roleLabel": "a member of the Taiwanese expedition",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "A Taiwanese climber named Chen Yu-Nan at Camp III fell 70 ft (21 m) down a crevasse just outside his tent."
+    },
+    {
+      "id": "p11",
+      "name": "Frank Fischbeck",
+      "nameVariants": [
+        "Frank Brian Dieter Fischbeck"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "an Adventure Consultants client (the client who turned back to Camp 4 early on 10 May)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "One of Rob Hall's clients, Frank Fischbeck, gave up on the ascent and returned to Camp IV."
+    },
+    {
+      "id": "p12",
+      "name": "Beck Weathers",
+      "nameVariants": [
+        "Seaborn (Beck) Weathers"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "an Adventure Consultants client (the client who waited at the Balcony)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "clients Kasikschke, Hutchison, and Taske found Beck Weathers seated at the Balcony awaiting the return of Rob Hall"
+    },
+    {
+      "id": "p13",
+      "name": "Jon Krakauer",
+      "nameVariants": [
+        "Jonathan Roblee (Jon) Krakauer",
+        "Jan Krakauser"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "an Adventure Consultants client (the first Adventure Consultants client to summit; a participant-author)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "Journalist Jon Krakauer, on assignment from Outside magazine and on the Adventure Consultants team"
+    },
+    {
+      "id": "p14",
+      "name": "Lou Kasischke",
+      "nameVariants": [
+        "Louis W. Kasischke",
+        "Kasikschke"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "an Adventure Consultants client (one of the three clients who turned around at 11:40)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "clients Lou Kasischke, Stuart Hutchison, and John Taske turned around and headed back toward Camp IV"
+    },
+    {
+      "id": "p15",
+      "name": "Stuart Hutchison",
+      "nameVariants": [
+        "Stuart Hutchinson"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "an Adventure Consultants client (one of the three clients who turned around at 11:40; the client who is a doctor)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "clients Lou Kasischke, Stuart Hutchison, and John Taske turned around and headed back toward Camp IV"
+    },
+    {
+      "id": "p16",
+      "name": "John Taske",
+      "nameVariants": [
+        "John Edward Taske"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "an Adventure Consultants client (one of the three clients who turned around at 11:40)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "clients Lou Kasischke, Stuart Hutchison, and John Taske turned around and headed back toward Camp IV"
+    },
+    {
+      "id": "p17",
+      "name": "Doug Hansen",
+      "nameVariants": [
+        "Douglas (Doug) Hansen",
+        "Doug Hanson"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "the last Adventure Consultants client",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "Ang Dorje encountered client Doug Hansen above the Hillary Step and ordered him to descend."
+    },
+    {
+      "id": "p18",
+      "name": "Yasuko Namba",
+      "nameVariants": [
+        "Yasuka Namba"
+      ],
+      "teamId": "adventure-consultants",
+      "roleLabel": "an Adventure Consultants client",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "Adventure Consultants guide Mike Groom and clients Beck Weathers and Yasuko Namba"
+    },
+    {
+      "id": "p19",
+      "name": "Martin Adams",
+      "nameVariants": [],
+      "teamId": "mountain-madness",
+      "roleLabel": "a Mountain Madness client",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "Fischer's client Martin Adams made it to the South Summit."
+    },
+    {
+      "id": "p20",
+      "name": "Klev Schoening",
+      "nameVariants": [
+        "Klev W. Schoening"
+      ],
+      "teamId": "mountain-madness",
+      "roleLabel": "a Mountain Madness client",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "Mountain Madness clients Martin Adams and Klev Schoening had reached the summit"
+    },
+    {
+      "id": "p21",
+      "name": "Charlotte Fox",
+      "nameVariants": [
+        "Charlotte Conant Fox"
+      ],
+      "teamId": "mountain-madness",
+      "roleLabel": "a Mountain Madness client",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "2:20 p.m. Charlotte Fox and Tim Madsen summited"
+    },
+    {
+      "id": "p22",
+      "name": "Tim Madsen",
+      "nameVariants": [
+        "Timothy Todd (Tim) Madsen"
+      ],
+      "teamId": "mountain-madness",
+      "roleLabel": "a Mountain Madness client",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "2:20 p.m. Charlotte Fox and Tim Madsen summited"
+    },
+    {
+      "id": "p23",
+      "name": "Sandy Hill Pittman",
+      "nameVariants": [
+        "Sandra Hill (Sandy) Pittman",
+        "Sandy Pittman"
+      ],
+      "teamId": "mountain-madness",
+      "roleLabel": "a Mountain Madness client",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "two journalists were on their teams, Jon Krakauer with Hall and Sandy Hill Pittman with Fischer"
+    },
+    {
+      "id": "p24",
+      "name": "Lene Gammelgaard",
+      "nameVariants": [
+        "Lene Gammelgaard Nielsen",
+        "Gamelgaard"
+      ],
+      "teamId": "mountain-madness",
+      "roleLabel": "a Mountain Madness client",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "Lene Gammelgaard, of Fischer's expedition"
+    },
+    {
+      "id": "p26",
+      "name": "David Breashears",
+      "nameVariants": [],
+      "teamId": "imax-expedition",
+      "roleLabel": "the IMAX expedition leader",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "David Breashears, the leader of the Everest IMAX Filming Expedition"
+    },
+    {
+      "id": "p27",
+      "name": "Ed Viesturs",
+      "nameVariants": [],
+      "teamId": "imax-expedition",
+      "roleLabel": "an IMAX team member",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
+      "quote": "IMAX team member, Ed Viesturs"
+    },
+    {
+      "id": "p28",
+      "name": "Guy Cotter",
+      "nameVariants": [],
+      "teamId": "base-camp-coordination",
+      "roleLabel": "a New Zealand guide who was at base camp during the events",
+      "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
+      "quote": "From Guy Cotter (NZ guide) at Everest Base Camp - 13 May 1996.",
+      "sourceNote": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996"
+    },
+    {
+      "id": "p29",
+      "name": "Graham Ratcliffe",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "one author (who documented that storm forecasts reached the expedition leaders)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "Graham Ratcliffe, who climbed to the South Col of Everest on 10 May, noted in A Day to Die For (2011) that weather reports forecasting a major storm developing after 8 May and peaking in intensity on 11 May were delivered to expedition leaders."
+    },
+    {
+      "id": "p30",
+      "name": "Tsewang Smanla",
+      "nameVariants": [
+        "Tsewang Samanla"
+      ],
+      "teamId": null,
+      "roleLabel": "one of the three climbers of the Indo-Tibetan Border Police expedition (north side)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "Half of the climbing team from the Indo-Tibetan Border Police North Col expedition from India ([…] Tsewang Samanla, […] Dorje Morup, and […] Tsewang Paljor) died on the Northeast Ridge."
+    },
+    {
+      "id": "p31",
+      "name": "Dorje Morup",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "one of the three climbers of the Indo-Tibetan Border Police expedition (north side)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "Half of the climbing team from the Indo-Tibetan Border Police North Col expedition from India ([…] Tsewang Samanla, […] Dorje Morup, and […] Tsewang Paljor) died on the Northeast Ridge."
+    },
+    {
+      "id": "p32",
+      "name": "Tsewang Paljor",
+      "nameVariants": [],
+      "teamId": null,
+      "roleLabel": "one of the three climbers of the Indo-Tibetan Border Police expedition (north side)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
+      "quote": "Half of the climbing team from the Indo-Tibetan Border Police North Col expedition from India ([…] Tsewang Samanla, […] Dorje Morup, and […] Tsewang Paljor) died on the Northeast Ridge."
+    }
+  ],
+  "timelineRefs": [
+    {
+      "index": 3,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The Mountain Madness expedition leader"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "links": [
+        {
+          "personId": "p5",
+          "phrase": "The Mountain Madness climbing sirdar"
+        },
+        {
+          "personId": "p23",
+          "phrase": "a client"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "links": [
+        {
+          "personId": "p10",
+          "phrase": "A member of the Taiwanese expedition"
+        },
+        {
+          "personId": "p9",
+          "phrase": "The Taiwanese expedition leader"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the two expedition leaders"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the two expedition leaders"
+        },
+        {
+          "personId": "p8",
+          "phrase": "The two climbing sirdars"
+        },
+        {
+          "personId": "p5",
+          "phrase": "The two climbing sirdars"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The leader"
+        },
+        {
+          "personId": "p1",
+          "phrase": "expedition leader"
+        },
+        {
+          "personId": "p6",
+          "phrase": "two guides"
+        },
+        {
+          "personId": "p7",
+          "phrase": "two guides"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "expedition leader"
+        },
+        {
+          "personId": "p3",
+          "phrase": "two guides"
+        },
+        {
+          "personId": "p4",
+          "phrase": "two guides"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "The Taiwanese expedition leader"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "One Adventure Consultants client"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "A Mountain Madness guide"
+        },
+        {
+          "personId": "p1",
+          "phrase": "their leader"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "An Adventure Consultants client"
+        },
+        {
+          "personId": "p1",
+          "phrase": "The expedition leader"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "A Mountain Madness guide"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the team's lead guide"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "links": [
+        {
+          "personId": "p19",
+          "phrase": "A Mountain Madness client"
+        },
+        {
+          "personId": "p4",
+          "phrase": "the guide"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "links": [
+        {
+          "personId": "p13",
+          "phrase": "An Adventure Consultants client and guide"
+        },
+        {
+          "personId": "p7",
+          "phrase": "An Adventure Consultants client and guide"
+        },
+        {
+          "personId": "p8",
+          "phrase": "the team's sirdar"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "links": [
+        {
+          "personId": "p14",
+          "phrase": "Three Adventure Consultants clients"
+        },
+        {
+          "personId": "p15",
+          "phrase": "Three Adventure Consultants clients"
+        },
+        {
+          "personId": "p16",
+          "phrase": "Three Adventure Consultants clients"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "a guide's request"
+        },
+        {
+          "personId": "p4",
+          "phrase": "three guides from the two teams"
+        },
+        {
+          "personId": "p7",
+          "phrase": "three guides from the two teams"
+        },
+        {
+          "personId": "p3",
+          "phrase": "three guides from the two teams"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The Mountain Madness lead guide"
+        },
+        {
+          "personId": "p7",
+          "phrase": "An Adventure Consultants guide"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "links": [
+        {
+          "personId": "p13",
+          "phrase": "An Adventure Consultants client"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "A Mountain Madness guide"
+        },
+        {
+          "personId": "p19",
+          "phrase": "a client"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "links": [
+        {
+          "personId": "p20",
+          "phrase": "A second Mountain Madness client"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "links": [
+        {
+          "personId": "p19",
+          "phrase": "A descending Mountain Madness client"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p27",
+          "phrase": "An IMAX team member"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "links": [
+        {
+          "personId": "p14",
+          "phrase": "The three descending Adventure Consultants clients"
+        },
+        {
+          "personId": "p15",
+          "phrase": "The three descending Adventure Consultants clients"
+        },
+        {
+          "personId": "p16",
+          "phrase": "The three descending Adventure Consultants clients"
+        },
+        {
+          "personId": "p12",
+          "phrase": "the client waiting at the Balcony"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "links": [
+        {
+          "personId": "p21",
+          "phrase": "Two more Mountain Madness clients"
+        },
+        {
+          "personId": "p22",
+          "phrase": "Two more Mountain Madness clients"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "links": [
+        {
+          "personId": "p23",
+          "phrase": "Two Mountain Madness clients"
+        },
+        {
+          "personId": "p24",
+          "phrase": "Two Mountain Madness clients"
+        },
+        {
+          "personId": "p5",
+          "phrase": "the team's sirdar"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p6",
+          "phrase": "a guide"
+        },
+        {
+          "personId": "p18",
+          "phrase": "a client"
+        },
+        {
+          "personId": "p17",
+          "phrase": "one more client"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The Mountain Madness lead guide"
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The descending lead guide"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader"
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "links": [
+        {
+          "personId": "p8",
+          "phrase": "the sirdar"
+        },
+        {
+          "personId": "p17",
+          "phrase": "the last client still ascending"
+        },
+        {
+          "personId": "p1",
+          "phrase": "The leader"
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "The Taiwanese expedition leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader"
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "A Mountain Madness guide"
+        },
+        {
+          "personId": "p23",
+          "phrase": "One client"
+        },
+        {
+          "personId": "p23",
+          "phrase": "four clients"
+        },
+        {
+          "personId": "p24",
+          "phrase": "four clients"
+        },
+        {
+          "personId": "p21",
+          "phrase": "four clients"
+        },
+        {
+          "personId": "p22",
+          "phrase": "four clients"
+        },
+        {
+          "personId": "p5",
+          "phrase": "the sirdar"
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "The Mountain Madness leader"
+        },
+        {
+          "personId": "p5",
+          "phrase": "the sirdar"
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "links": [
+        {
+          "personId": "p13",
+          "phrase": "A descending Adventure Consultants client"
+        },
+        {
+          "personId": "p6",
+          "phrase": "a guide's bottle"
+        },
+        {
+          "personId": "p7",
+          "phrase": "A second Adventure Consultants guide"
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "links": [
+        {
+          "personId": "p17",
+          "phrase": "The last Adventure Consultants client"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the expedition leader"
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "A Mountain Madness guide"
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The Adventure Consultants leader"
+        },
+        {
+          "personId": "p17",
+          "phrase": "his client"
+        }
+      ]
+    },
+    {
+      "index": 47,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "The Adventure Consultants guide at the South Summit"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        },
+        {
+          "personId": "p17",
+          "phrase": "the leader and client"
+        }
+      ]
+    },
+    {
+      "index": 48,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The Mountain Madness lead guide"
+        }
+      ]
+    },
+    {
+      "index": 50,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p17",
+          "phrase": "his client"
+        }
+      ]
+    },
+    {
+      "index": 51,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "An Adventure Consultants guide and client"
+        },
+        {
+          "personId": "p6",
+          "phrase": "The Adventure Consultants guide"
+        },
+        {
+          "personId": "p18",
+          "phrase": "An Adventure Consultants guide and client"
+        },
+        {
+          "personId": "p18",
+          "phrase": "the exhausted Adventure Consultants client"
+        },
+        {
+          "personId": "p12",
+          "phrase": "the client who has waited at the Balcony all day"
+        },
+        {
+          "personId": "p12",
+          "phrase": "the client with impaired vision"
+        },
+        {
+          "personId": "p4",
+          "phrase": "a Mountain Madness guide"
+        },
+        {
+          "personId": "p4",
+          "phrase": "the Mountain Madness guide"
+        },
+        {
+          "personId": "p23",
+          "phrase": "three clients"
+        },
+        {
+          "personId": "p22",
+          "phrase": "three clients"
+        },
+        {
+          "personId": "p21",
+          "phrase": "three clients"
+        }
+      ]
+    },
+    {
+      "index": 52,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        },
+        {
+          "personId": "p17",
+          "phrase": "his client"
+        }
+      ]
+    },
+    {
+      "index": 53,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p17",
+          "phrase": "his client"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader and sirdar"
+        },
+        {
+          "personId": "p5",
+          "phrase": "the Mountain Madness leader and sirdar"
+        }
+      ]
+    },
+    {
+      "index": 54,
+      "links": [
+        {
+          "personId": "p5",
+          "phrase": "The Mountain Madness sirdar"
+        },
+        {
+          "personId": "p2",
+          "phrase": "his leader"
+        }
+      ]
+    },
+    {
+      "index": 55,
+      "links": [
+        {
+          "personId": "p14",
+          "phrase": "The three Adventure Consultants clients who turned around at 11:40"
+        },
+        {
+          "personId": "p15",
+          "phrase": "The three Adventure Consultants clients who turned around at 11:40"
+        },
+        {
+          "personId": "p16",
+          "phrase": "The three Adventure Consultants clients who turned around at 11:40"
+        },
+        {
+          "personId": "p6",
+          "phrase": "a guide"
+        }
+      ]
+    },
+    {
+      "index": 56,
+      "links": [
+        {
+          "personId": "p13",
+          "phrase": "The first Adventure Consultants client to summit"
+        }
+      ]
+    },
+    {
+      "index": 57,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "Two guides"
+        },
+        {
+          "personId": "p6",
+          "phrase": "Two guides"
+        },
+        {
+          "personId": "p23",
+          "phrase": "seven clients"
+        },
+        {
+          "personId": "p12",
+          "phrase": "seven clients"
+        },
+        {
+          "personId": "p18",
+          "phrase": "seven clients"
+        },
+        {
+          "personId": "p21",
+          "phrase": "seven clients"
+        },
+        {
+          "personId": "p20",
+          "phrase": "seven clients"
+        },
+        {
+          "personId": "p24",
+          "phrase": "seven clients"
+        },
+        {
+          "personId": "p22",
+          "phrase": "seven clients"
+        }
+      ]
+    },
+    {
+      "index": 58,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "The Taiwanese leader"
+        }
+      ]
+    },
+    {
+      "index": 59,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "The Taiwanese leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader and sirdar"
+        },
+        {
+          "personId": "p5",
+          "phrase": "the Mountain Madness leader and sirdar"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the lead guide"
+        }
+      ]
+    },
+    {
+      "index": 61,
+      "links": [
+        {
+          "personId": "p15",
+          "phrase": "an Adventure Consultants client"
+        }
+      ]
+    },
+    {
+      "index": 62,
+      "links": [
+        {
+          "personId": "p4",
+          "phrase": "Both guides"
+        },
+        {
+          "personId": "p6",
+          "phrase": "Both guides"
+        },
+        {
+          "personId": "p6",
+          "phrase": "The Adventure Consultants guide"
+        },
+        {
+          "personId": "p24",
+          "phrase": "two Mountain Madness clients"
+        },
+        {
+          "personId": "p20",
+          "phrase": "two Mountain Madness clients"
+        },
+        {
+          "personId": "p23",
+          "phrase": "Five clients"
+        },
+        {
+          "personId": "p12",
+          "phrase": "Five clients"
+        },
+        {
+          "personId": "p18",
+          "phrase": "Five clients"
+        },
+        {
+          "personId": "p21",
+          "phrase": "Five clients"
+        },
+        {
+          "personId": "p21",
+          "phrase": "two of them"
+        },
+        {
+          "personId": "p22",
+          "phrase": "Five clients"
+        },
+        {
+          "personId": "p22",
+          "phrase": "two of them"
+        }
+      ]
+    },
+    {
+      "index": 63,
+      "links": [
+        {
+          "personId": "p5",
+          "phrase": "The Mountain Madness sirdar"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the lead guide"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the leader"
+        }
+      ]
+    },
+    {
+      "index": 64,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The Mountain Madness lead guide"
+        }
+      ]
+    },
+    {
+      "index": 65,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "the lead guide"
+        },
+        {
+          "personId": "p22",
+          "phrase": "Three Mountain Madness clients"
+        },
+        {
+          "personId": "p23",
+          "phrase": "Three Mountain Madness clients"
+        },
+        {
+          "personId": "p21",
+          "phrase": "Three Mountain Madness clients"
+        },
+        {
+          "personId": "p21",
+          "phrase": "one client"
+        },
+        {
+          "personId": "p18",
+          "phrase": "an Adventure Consultants client"
+        },
+        {
+          "personId": "p12",
+          "phrase": "the other"
+        }
+      ]
+    },
+    {
+      "index": 66,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The lead guide"
+        },
+        {
+          "personId": "p21",
+          "phrase": "one client"
+        }
+      ]
+    },
+    {
+      "index": 67,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The lead guide"
+        },
+        {
+          "personId": "p22",
+          "phrase": "the two remaining Mountain Madness clients"
+        },
+        {
+          "personId": "p23",
+          "phrase": "the two remaining Mountain Madness clients"
+        },
+        {
+          "personId": "p18",
+          "phrase": "The Adventure Consultants client two metres away"
+        },
+        {
+          "personId": "p12",
+          "phrase": "the second Adventure Consultants client"
+        }
+      ]
+    },
+    {
+      "index": 68,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The lead guide"
+        },
+        {
+          "personId": "p22",
+          "phrase": "the last two Mountain Madness clients"
+        },
+        {
+          "personId": "p23",
+          "phrase": "the last two Mountain Madness clients"
+        },
+        {
+          "personId": "p18",
+          "phrase": "the two Adventure Consultants clients"
+        },
+        {
+          "personId": "p12",
+          "phrase": "the two Adventure Consultants clients"
+        }
+      ]
+    },
+    {
+      "index": 69,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The Adventure Consultants leader"
+        },
+        {
+          "personId": "p7",
+          "phrase": "the guide"
+        },
+        {
+          "personId": "p17",
+          "phrase": "his client"
+        }
+      ]
+    },
+    {
+      "index": 70,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        }
+      ]
+    },
+    {
+      "index": 71,
+      "links": [
+        {
+          "personId": "p15",
+          "phrase": "An Adventure Consultants client who is a doctor"
+        },
+        {
+          "personId": "p12",
+          "phrase": "the two Adventure Consultants clients"
+        },
+        {
+          "personId": "p18",
+          "phrase": "the two Adventure Consultants clients"
+        }
+      ]
+    },
+    {
+      "index": 72,
+      "links": [
+        {
+          "personId": "p26",
+          "phrase": "its leader"
+        }
+      ]
+    },
+    {
+      "index": 74,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The Adventure Consultants leader"
+        }
+      ]
+    },
+    {
+      "index": 75,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness and Taiwanese leaders"
+        },
+        {
+          "personId": "p9",
+          "phrase": "the Mountain Madness and Taiwanese leaders"
+        }
+      ]
+    },
+    {
+      "index": 76,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        }
+      ]
+    },
+    {
+      "index": 77,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "the badly frostbitten Taiwanese leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader"
+        }
+      ]
+    },
+    {
+      "index": 78,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "The Adventure Consultants client left for dead on the Col"
+        }
+      ]
+    },
+    {
+      "index": 79,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The Mountain Madness lead guide"
+        },
+        {
+          "personId": "p2",
+          "phrase": "his expedition leader"
+        }
+      ]
+    },
+    {
+      "index": 80,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        }
+      ]
+    },
+    {
+      "index": 81,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The lead guide"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader"
+        }
+      ]
+    },
+    {
+      "index": 82,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "an Adventure Consultants guide"
+        }
+      ]
+    },
+    {
+      "index": 83,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "The frostbitten Adventure Consultants client"
+        }
+      ]
+    },
+    {
+      "index": 84,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "The frostbitten Adventure Consultants client"
+        },
+        {
+          "personId": "p9",
+          "phrase": "the Taiwanese leader"
+        }
+      ]
+    },
+    {
+      "index": 85,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p7",
+          "phrase": "the Adventure Consultants guide and client lost above the South Summit"
+        },
+        {
+          "personId": "p17",
+          "phrase": "the Adventure Consultants guide and client lost above the South Summit"
+        }
+      ]
+    }
+  ],
+  "otherRefs": [
+    {
+      "section": "summary",
+      "index": null,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "both expedition leaders"
+        },
+        {
+          "personId": "p2",
+          "phrase": "both expedition leaders"
+        },
+        {
+          "personId": "p7",
+          "phrase": "a guide"
+        },
+        {
+          "personId": "p17",
+          "phrase": "two clients"
+        },
+        {
+          "personId": "p18",
+          "phrase": "two clients"
+        },
+        {
+          "personId": "p30",
+          "phrase": "three climbers of an Indian expedition"
+        },
+        {
+          "personId": "p31",
+          "phrase": "three climbers of an Indian expedition"
+        },
+        {
+          "personId": "p32",
+          "phrase": "three climbers of an Indian expedition"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "expedition leader"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "expedition leader"
+        },
+        {
+          "personId": "p3",
+          "phrase": "lead guide and sirdar"
+        },
+        {
+          "personId": "p5",
+          "phrase": "lead guide and sirdar"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "expedition leader"
+        }
+      ]
+    },
+    {
+      "section": "teams",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "Both expedition leaders"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "Both expedition leaders"
+        },
+        {
+          "personId": "p29",
+          "phrase": "One author"
+        },
+        {
+          "personId": "p27",
+          "phrase": "An IMAX team member"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The Adventure Consultants leader"
+        },
+        {
+          "personId": "p12",
+          "phrase": "a client with failing vision"
+        },
+        {
+          "personId": "p14",
+          "phrase": "three teammates"
+        },
+        {
+          "personId": "p15",
+          "phrase": "three teammates"
+        },
+        {
+          "personId": "p16",
+          "phrase": "three teammates"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p14",
+          "phrase": "Three Adventure Consultants clients"
+        },
+        {
+          "personId": "p15",
+          "phrase": "Three Adventure Consultants clients"
+        },
+        {
+          "personId": "p16",
+          "phrase": "Three Adventure Consultants clients"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 3,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "Neither expedition leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "Neither expedition leader"
+        },
+        {
+          "personId": "p28",
+          "phrase": "A New Zealand guide who was at base camp during the events"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "The Mountain Madness lead guide"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the expedition leader"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p17",
+          "phrase": "the last client"
+        },
+        {
+          "personId": "p8",
+          "phrase": "the sirdar"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "The Adventure Consultants leader"
+        },
+        {
+          "personId": "p17",
+          "phrase": "his collapsed client"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 7,
+      "links": [
+        {
+          "personId": "p5",
+          "phrase": "The Mountain Madness sirdar"
+        },
+        {
+          "personId": "p2",
+          "phrase": "his expedition leader"
+        },
+        {
+          "personId": "p3",
+          "phrase": "the lead guide"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 8,
+      "links": [
+        {
+          "personId": "p23",
+          "phrase": "Five clients"
+        },
+        {
+          "personId": "p12",
+          "phrase": "Five clients"
+        },
+        {
+          "personId": "p21",
+          "phrase": "Five clients"
+        },
+        {
+          "personId": "p18",
+          "phrase": "Five clients"
+        },
+        {
+          "personId": "p22",
+          "phrase": "Five clients"
+        }
+      ]
+    },
+    {
+      "section": "decisionPoints",
+      "index": 9,
+      "links": [
+        {
+          "personId": "p12",
+          "phrase": "the two Adventure Consultants clients found on the Col"
+        },
+        {
+          "personId": "p12",
+          "phrase": "One of the two"
+        },
+        {
+          "personId": "p18",
+          "phrase": "the two Adventure Consultants clients found on the Col"
+        },
+        {
+          "personId": "p6",
+          "phrase": "the Adventure Consultants guide's interview"
+        },
+        {
+          "personId": "p15",
+          "phrase": "the doctor-client"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 0,
+      "links": [
+        {
+          "personId": "p3",
+          "phrase": "the Mountain Madness lead guide"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the expedition leader"
+        },
+        {
+          "personId": "p13",
+          "phrase": "A participant-author"
+        },
+        {
+          "personId": "p4",
+          "phrase": "The second Mountain Madness guide"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 1,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "The Mountain Madness leader"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 2,
+      "links": [
+        {
+          "personId": "p13",
+          "phrase": "one participant"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 4,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p17",
+          "phrase": "the last client"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 5,
+      "links": [
+        {
+          "personId": "p17",
+          "phrase": "the last Adventure Consultants client"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader"
+        },
+        {
+          "personId": "p4",
+          "phrase": "The other Mountain Madness guide"
+        },
+        {
+          "personId": "p5",
+          "phrase": "his team's sirdar"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 7,
+      "links": [
+        {
+          "personId": "p9",
+          "phrase": "the Taiwanese leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 10,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "the Adventure Consultants guide lost near the South Summit"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        },
+        {
+          "personId": "p17",
+          "phrase": "the leader and client"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 11,
+      "links": [
+        {
+          "personId": "p17",
+          "phrase": "the last Adventure Consultants client"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 12,
+      "links": [
+        {
+          "personId": "p6",
+          "phrase": "the Adventure Consultants guide"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 14,
+      "links": [
+        {
+          "personId": "p11",
+          "phrase": "First Adventure Consultants client to turn back"
+        },
+        {
+          "personId": "p13",
+          "phrase": "First Adventure Consultants client back at Camp 4"
+        },
+        {
+          "personId": "p12",
+          "phrase": "the frostbitten client"
+        },
+        {
+          "personId": "p9",
+          "phrase": "the Taiwanese leader"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader"
+        },
+        {
+          "personId": "p5",
+          "phrase": "The Mountain Madness sirdar's radio"
+        },
+        {
+          "personId": "p23",
+          "phrase": "a small one owned by a client"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 15,
+      "links": [
+        {
+          "personId": "p30",
+          "phrase": "the three Indo-Tibetan Border Police climbers"
+        },
+        {
+          "personId": "p31",
+          "phrase": "the three Indo-Tibetan Border Police climbers"
+        },
+        {
+          "personId": "p32",
+          "phrase": "the three Indo-Tibetan Border Police climbers"
+        },
+        {
+          "personId": "p13",
+          "phrase": "a south-side participant-author"
+        }
+      ]
+    },
+    {
+      "section": "disputed",
+      "index": 16,
+      "links": [
+        {
+          "personId": "p13",
+          "phrase": "a south-side participant-author"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p1",
+          "phrase": "the two expedition leaders"
+        },
+        {
+          "personId": "p2",
+          "phrase": "the two expedition leaders"
+        },
+        {
+          "personId": "p13",
+          "phrase": "journalists on both teams"
+        },
+        {
+          "personId": "p23",
+          "phrase": "journalists on both teams"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 7,
+      "links": [
+        {
+          "personId": "p27",
+          "phrase": "an IMAX team member"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 8,
+      "links": [
+        {
+          "personId": "p14",
+          "phrase": "one client's account"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the Adventure Consultants leader"
+        },
+        {
+          "personId": "p6",
+          "phrase": "the two guides near the front"
+        },
+        {
+          "personId": "p7",
+          "phrase": "the two guides near the front"
+        },
+        {
+          "personId": "p19",
+          "phrase": "a Mountain Madness client"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 11,
+      "links": [
+        {
+          "personId": "p2",
+          "phrase": "the Mountain Madness leader"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 14,
+      "links": [
+        {
+          "personId": "p7",
+          "phrase": "an Adventure Consultants guide at the South Summit"
+        },
+        {
+          "personId": "p13",
+          "phrase": "a participant-author"
+        }
+      ]
+    },
+    {
+      "section": "factorsCitedBySources",
+      "index": 16,
+      "links": [
+        {
+          "personId": "p13",
+          "phrase": "one participant-author"
+        }
+      ]
+    },
+    {
+      "section": "lessonsCitedBySources",
+      "index": 6,
+      "links": [
+        {
+          "personId": "p28",
+          "phrase": "a New Zealand guide who was at base camp during the events"
+        },
+        {
+          "personId": "p14",
+          "phrase": "one client's account"
+        },
+        {
+          "personId": "p1",
+          "phrase": "the leader"
+        },
+        {
+          "personId": "p6",
+          "phrase": "the guides near the front"
+        },
+        {
+          "personId": "p7",
+          "phrase": "the guides near the front"
+        }
+      ]
+    }
+  ]
+}
