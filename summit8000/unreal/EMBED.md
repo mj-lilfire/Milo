@@ -74,11 +74,15 @@ short `reason`. `ready` with no cells shows "No ground here meets the slope limi
 is no hazard." Without `status`, an empty set counts as a failure after 20 seconds. With the layer off, an
 empty set says nothing.
 
-Two optional fields say what was never looked at: `notChecked`, a list of short texts naming sections of the
-route, and `sections`, how many the route has. The host then always shows "Not checked: 3 of 6 sections. This
-does not mean there is no hazard." with the warning lines, and the names on a click. Without `sections` the
-total is left out. An empty list means every section was checked. Without `notChecked` it says "Some sections
-may not have been checked."
+Optional fields say how far the checking can be trusted. Three lists of short texts name sections of the
+route: `notChecked`, `estimated` (checked only beside an estimated line, because a camp's position has no
+source) and `straight` (checked along a straight line between camps). `sections` is how many the route has.
+With the warning lines, and never behind a click, the host then shows for example "Not checked: 3 of 6
+sections. Estimated line: 2. This does not mean there is no hazard.", with the names on a click.
+
+A list left out is never taken for an empty one: without `notChecked` the line reads "Some sections may not have
+been checked.", and with it but without `estimated` it adds "Some sections may follow an estimated line."
+Nothing is said only when all three lists are there and empty. The wording is in `S8KEmbedHazards.h`.
 
 When a set is refused, partly unreadable or partly without ground here, the host says so on screen and sends
 an `error` with the code `hazard-cells` and a message that names `hazardCells`, once per set.

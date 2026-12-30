@@ -57,9 +57,8 @@ int main()
 			if (Laid) { Set.Laid = Set.Cells.Num(); Set.OffGround = Off; }
 			const char* Names[] = { "nothing", "waiting", "drawing", "failed", "partly", "none" };
 			const ES8KHazardSay Said = S8KEmbedHazards::Say(Set, Wanted, Heard, Waited);
-			const ES8KUnchecked Unchecked = S8KEmbedHazards::Unchecked(Set, Said);
 			std::cout << "V " << Names[(int)Said] << "|" << Utf8(S8KEmbedHazards::ErrorFor(Set)) << "|" << (Set.bClasses ? "classes" : "") << "|"
-				<< (Unchecked == ES8KUnchecked::Unknown ? "unknown" : Unchecked == ES8KUnchecked::Some ? std::to_string(Set.NotChecked.Num()) + "/" + std::to_string(Set.Sections) : "") << "\n";
+				<< Utf8(S8KEmbedHazards::UncheckedNote(Set, Said)) << "|" << Utf8(S8KEmbedHazards::NamesOf(u"Not checked", Set.NotChecked)) << "\n";
 		}
 		std::cout << "." << std::endl;
 	}
