@@ -9,7 +9,7 @@ import {
 } from '../ui.js';
 import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import * as L from './live-logic.js';
-import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER } from './hazards-logic.js';
+import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_KEY } from './hazards-logic.js';
 
 const MIN_MS = 60000;
 const HOUR_MS = 3600000;
@@ -343,8 +343,8 @@ function renderHazardLayer(st) {
     const info = st.hazardScene;
     const tail = 'It cannot see seracs, crevasses, snowpack or current conditions. Classes and limits are on the Hazards tab of the full page.';
     m.hazardNote.textContent = info?.error ? `Hazards layer: ${info.error}`
-      : info?.counts ? `Hazards layer, from terrain geometry only: ${fmtNum(info.sent)} cells sent to the 3D host (avalanche slope band ${fmtNum(info.counts.avalanche)}, runout exposure ${fmtNum(info.counts.runout)}) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of ${sampledWords(st)}. ${tail}`
-        : `Hazards layer: geometry-derived cells are computed and sent to the 3D host by the page that sends scene data. ${tail}`;
+      : info?.counts ? `${HAZARD_NOTE} ${HAZARD_KEY} ${fmtNum(info.sent)} cells sent to the 3D host (avalanche slope band, solid, ${fmtNum(info.counts.avalanche)}; runout exposure, dashed, ${fmtNum(info.counts.runout)}) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of ${sampledWords(st)}. ${tail}`
+        : `${HAZARD_NOTE} ${HAZARD_KEY} The cells are computed and sent to the 3D host by the page that sends scene data. ${tail}`;
     return;
   }
   if (!st.terrain || !m.view) {
@@ -363,7 +363,7 @@ function renderHazardLayer(st) {
     }
   }
   const c = m.hazardCells.counts;
-  m.hazardNote.textContent = `Hazards layer, from terrain geometry only: avalanche slope band (red, ${fmtNum(c.avalanche)} cells) and runout exposure (yellow, ${fmtNum(c.runout)} cells) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of ${sampledWords(st)}. It cannot see seracs, crevasses, snowpack or current conditions. Classes, limits and documented hazards are on the Hazards tab.`;
+  m.hazardNote.textContent = `${HAZARD_NOTE} ${HAZARD_KEY} Avalanche slope band (red, solid, ${fmtNum(c.avalanche)} cells) and runout exposure (yellow, dashed, ${fmtNum(c.runout)} cells) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of ${sampledWords(st)}. It cannot see seracs, crevasses, snowpack or current conditions. Classes, limits and documented hazards are on the Hazards tab.`;
 }
 
 // What the Hazards layer is sampled along, in words.

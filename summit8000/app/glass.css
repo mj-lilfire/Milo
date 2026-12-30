@@ -6,10 +6,11 @@
      WELL   .glass-well[-thin|-thick]   a darker recess inside a shell. Every word, figure, icon and chart sits in a well.
    A third surface, .glass-plate, is for labels and controls placed straight on the terrain (never inside a shell).
 
-   The well is the legibility guarantee and it is the same in every mode. Nothing here relies on the browser
-   or the engine dimming the scene: blur is decoration only.
+   The well is the legibility guarantee. It has two sets of tints: one for Tinted and Solid, and a lighter one for
+   Clear ("full"), set further down under "clear". Nothing here relies on the browser or the engine dimming the
+   scene: blur is decoration only, and both sets pass without it.
 
-   Tint behind text = well over shell = 1 - (1 - well) * (1 - shell). With the lightest shell (0.28):
+   Tinted and Solid. Tint behind text = well over shell = 1 - (1 - well) * (1 - shell). With the lightest shell (0.28):
        thin 0.67    regular 0.76    thick 0.86    plate 0.88
    WCAG 2 contrast over pure white, no blur (the worst case; blurred white is still white):
                      thin   regular  thick  plate
@@ -104,7 +105,7 @@
 }
 .glass-bar { border-radius: var(--r-pill); padding: 6px; gap: 0; }     /* pill navigation, capsules */
 
-/* ---------- wells: the only place text may sit inside a shell. Identical in every mode. ---------- */
+/* ---------- wells: the only place text may sit inside a shell. ---------- */
 
 .glass-well,
 .glass-well-thin,
@@ -221,7 +222,16 @@
 
 /* ---------- enhancement: real frost, only when the page says the scene is being blurred ---------- */
 
-/* The host (Unreal) draws the blur; the page only drops the shell tint. Safe everywhere: the wells do not change. */
+/* Clear: lighter wells, so the scene shows softly through the panels and not only at their rims.
+   Measured in tests/browser/14-glass.js over pure white, terrain and near-black, blur on and off: the lowest is 4.89.
+   Alert text is a step lighter here, because it has the least to spare. Small grey text stays on thick wells. */
+[data-glass="full"] {
+  --well-thin-a: 0.50;   --well-a: 0.61;   --well-thick-a: 0.71;
+  --alert: #FFA38C;
+  --shell-filter: blur(24px) saturate(170%);   /* a wide blur evens the mountain out to one grey; this keeps its shapes */
+}
+
+/* The host (Unreal) draws the blur; the page only drops the shell tint. */
 [data-glass="full"] .glass { background-color: rgba(var(--glass-ink), var(--shell-a)); }
 
 /* Standalone page: the browser draws the blur. Never in the overlay embed. */

@@ -239,6 +239,9 @@ run('glass shell', async (browser) => {
     const { page, errors } = await open(browser, { width: 1440, height: 900 });
     await boot(page, 'live');
     check('the page starts with clear glass and one source of tokens is loaded', await page.evaluate(() => document.documentElement.dataset.glass === 'full' && getComputedStyle(document.documentElement).getPropertyValue('--shell-a').trim() === '0.28'));
+    const tints = async (reader) => { await setReader(page, reader); return page.evaluate(() => ['thin', '', 'thick'].map((k) => Number(getComputedStyle(document.documentElement).getPropertyValue(`--well${k ? `-${k}` : ''}-a`)))); };
+    const wells = { solid: await tints('solid'), tinted: await tints('tinted'), clear: await tints('clear') };
+    check('Clear has lighter wells than Tinted and Solid, whose tints are as approved, and thick wells stay the darkest', [wells.solid, wells.tinted].every((w) => w.join() === '0.542,0.667,0.806') && wells.clear.every((a, i) => a < wells.tinted[i]) && wells.clear[0] < wells.clear[1] && wells.clear[1] < wells.clear[2], JSON.stringify(wells));
     for (const [peak, route] of [['everest', 'everest-south-col'], ['k2', 'k2-abruzzi']]) {
       await selectRoute(page, peak, route);
       await goView(page, 'live');

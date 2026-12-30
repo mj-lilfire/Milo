@@ -47,12 +47,12 @@ topH *= lerp(1.0, lerp(1.0, 0.25, smoothstep(0.0, 7000.0, dist)), saturate(Colla
 float windward = saturate(0.5 - q.x / 9000.0);                    // 1 to the west, 0 to the east
 float swell = Texture3DSampleLevel(Shape, ShapeSampler, float3(p.xy / 7300.0, 0.71), 0).r;
 float gathered = saturate(Collar);
-topH *= lerp(1.0, 0.70 * lerp(0.72, 1.22, windward) * lerp(0.62, 1.32, swell), gathered);
-cloudSide = lerp(1.0, lerp(0.86, 1.10, windward), gathered);
+topH *= lerp(1.0, 0.76 * lerp(0.90, 1.25, windward) * lerp(0.80, 1.35, swell), gathered);
+cloudSide = lerp(1.0, lerp(0.98, 1.10, windward), gathered);
 botH = min(botH, topH * 0.45);
 // East and south-east of the summit the base stays about 150 m higher, clear of the lower camps on K2's Abruzzi side.
 botH = max(botH, 0.075 * smoothstep(-1200.0, 800.0, q.x) * saturate(Collar));
-float profile = smoothstep(botH, botH + lerp(0.26, 0.40, saturate(Collar)), n) * (1.0 - smoothstep(topH * 0.62, topH, n));
+float profile = smoothstep(botH, botH + lerp(0.26, 0.21, saturate(Collar)), n) * (1.0 - smoothstep(topH * 0.62, topH, n));
 
 float cover = amt * where * lerp(0.75, 1.15, wx);
 cover *= cloudSide;
@@ -61,10 +61,10 @@ float e = Texture3DSampleLevel(Erosion, ErosionSampler, p / 610.0, 0).r;
 float ragged = 0.72 * (1.0 - smoothstep(0.0, 0.75, body));     // thin cloud is torn, thick cloud stays smooth
 body = saturate((body - e * ragged) / (1.0 - ragged + 1e-3));
 // Loose wisps, thin and torn, near the mountain above the bank
-float wh = smoothstep(0.45, 0.60, n) * (1.0 - smoothstep(0.80, 1.0, n)) * saturate(1.0 - dist / 4200.0) * saturate(Collar);
+float wh = smoothstep(0.42, 0.55, n) * (1.0 - smoothstep(0.66, 0.84, n)) * saturate(1.0 - dist / 3000.0) * saturate(Collar);
 float wn = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(3600.0, 2400.0, 700.0) + 0.57, 0).r;
-float wisp = wh * smoothstep(0.52, 0.80, wn - 0.35 * e + 0.12 * amt) * 0.22;
-float inner = lerp(0.45, 1.35, smoothstep(0.30, 0.70, s2));          // denser and thinner parts inside, for soft light and shade
+float wisp = wh * smoothstep(0.60, 0.90, wn - 0.35 * e + 0.12 * amt) * 0.09;
+float inner = lerp(0.60, 1.35, smoothstep(0.30, 0.70, s2));          // denser and thinner parts inside, for soft light and shade
 return Density * (body * body * (3.0 - 2.0 * body) * inner + wisp);             // thin edges stay see-through
 """
 

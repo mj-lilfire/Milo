@@ -120,7 +120,7 @@ run('review fixes', async (browser) => {
     const hz = await canvasPixels(page);
     const note = await page.locator('.live__hazard-note').innerText();
     check('the Live map has a Hazards layer that draws the geometry-derived overlay', gridDiff(before, hz) > 0.001 && await store(page, () => window.__summit.store.get().layers.hazards) === true, `changed cells ${(gridDiff(before, hz) * 100).toFixed(2)} %`);
-    check('the Hazards layer states its basis and what it cannot see, in text', /terrain geometry only/.test(note) && /cannot see/.test(note));
+    check('the Hazards layer states its basis and what it cannot see, in text', /from slope shape only\. Not an avalanche forecast\. Outline: solid most serious, dashed middle, dotted least\./.test(note) && /cannot see/.test(note));
     await page.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
 
     // ---- off-route fixes ----

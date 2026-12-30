@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  PROTOCOL_VERSION, SHARED_KEYS, UE_RECEIVE_GLOBAL, LIMITS, DEFAULT_MAX_BYTES, ENVELOPE_RESERVE, MAX_SEQ, MAX_SEQ_JUMP,
+  PROTOCOL_VERSION, MESSAGE_TYPES, SHARED_KEYS, UE_RECEIVE_GLOBAL, LIMITS, DEFAULT_MAX_BYTES, ENVELOPE_RESERVE, MAX_SEQ, MAX_SEQ_JUMP,
   createBridge, encodeMessage, decodeMessage, sanitizeStatePatch, sanitizePayload,
   createUeTransport, createBroadcastTransport, createWebSocketTransport, createMultiTransport,
   createAutoTransport, hasUeBinding, backoffDelay, readEmbedMode, observeViewportRect,
@@ -141,17 +141,49 @@ test('every message type in the protocol has a payload validator', () => {
     markers: { markers: [{ id: 'm1', label: 'A', positionKm: [0.5, 0.5], altM: 7000, estimated: true }] },
     hazardCells: { cellSizeKm: 0.03, cells: [[0, 0, 7000, 0.5]] },
     viewportRect: { x: 320, y: 56, width: 1280, height: 800, dpr: 1.5, windowWidth: 1920, windowHeight: 1080, visible: true },
+    glassRects: { windowWidth: 1920, windowHeight: 1080, rects: [{ x: 24, y: 24, width: 860, height: 56, radius: 28, blur: true }], notes: { x: 24, y: 1056 } },
     pick: { positionKm: [1, 2], altM: 6000 },
     cameraChanged: { ...camera },
     error: { code: 'x', message: 'y' },
     ping: { id: 1 },
     pong: { id: 1 },
   };
+  assert.deepEqual(Object.keys(samples).sort(), [...MESSAGE_TYPES].sort());
   for (const [type, payload] of Object.entries(samples)) assert.equal(sanitizePayload(type, payload).ok, true, type);
   assert.equal(sanitizePayload('nope', {}).code, 'unknown-type');
   assert.equal(sanitizePayload('pick', { positionKm: [1, 'x'], altM: 1 }).ok, false);
   assert.equal(sanitizePayload('route', { routeId: 'r', polyline: [[0, 0]], waypoints: [] }).ok, false);
   assert.equal(sanitizePayload('hazardCells', { cellSizeKm: 0.03, cells: [[0, 0, 7000, 2]] }).ok, false);
+});
+
+test('glassRects: bounded, refused whole when an entry is bad, radius held to half the shorter side', () => {
+  const rect = { x: 24, y: 24, width: 860, height: 56, radius: 999, blur: true };
+  const base = { windowWidth: 1920, windowHeight: 1080, rects: [rect], notes: { x: 24, y: 1056 } };
+  const ok = (patch) => sanitizePayload('glassRects', { ...base, ...patch });
+  assert.deepEqual(ok({ extra: 1 }).payload, { ...base, rects: [{ ...rect, radius: 28 }] });
+  assert.equal(ok({ rects: [{ ...rect, blur: 'yes' }] }).payload.rects[0].blur, false);
+  assert.equal(ok({ rects: Array(32).fill(rect) }).ok, true);
+  assert.equal(ok({ rects: [] }).ok, true);
+  for (const bad of [
+    { rects: Array(33).fill(rect) }, { rects: null }, { rects: [null] }, { rects: [{ ...rect, width: 0 }] }, { rects: [{ ...rect, height: -4 }] },
+    { rects: [{ ...rect, x: NaN }] }, { rects: [{ ...rect, x: 1e9 }] }, { rects: [rect, { ...rect, y: '2' }] },
+    { windowWidth: 0 }, { windowHeight: Infinity }, { notes: 'left' }, { notes: { x: 1 } },
+  ]) assert.equal(ok(bad).ok, false, JSON.stringify(bad));
+  assert.deepEqual(ok({ notes: { x: -5, y: 5000 } }).payload.notes, { x: 0, y: 1080 });
+  assert.equal('notes' in ok({ notes: undefined }).payload, false);
+});
+
+test('glassRects: the newest one is kept and sent to a host that joins later', () => {
+  const t = manualTransport();
+  const bridge = createBridge({ store: createStore(START), transport: t, sourceId: 'ui-a', timers: fakeTimers() }).start();
+  const at = (x) => ({ windowWidth: 800, windowHeight: 600, rects: [{ x, y: 0, width: 10, height: 10, radius: 0, blur: true }] });
+  bridge.send('glassRects', at(1));
+  bridge.send('glassRects', at(2));
+  assert.equal(t.types().includes('glassRects'), false);
+  t.receiveMsg('hello', { role: 'viewer', protocol: 1 }, { seq: 1 });
+  t.receiveMsg('ready', {}, { seq: 2 });
+  assert.deepEqual(t.sent.filter((m) => m.type === 'glassRects').map((m) => m.payload.rects[0].x), [2]);
+  bridge.stop();
 });
 
 test('a marker is treated as estimated unless the sender says it is measured', () => {

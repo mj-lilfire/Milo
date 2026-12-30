@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionSpan, sectionMidpoint, sectionPose, corridorPoints, classesOf,
-  overlayCells, sectionMarks, listedProfile, ticks, profileGeometry,
+  overlayCells, HAZARD_NOTE, HAZARD_KEY, OUTLINE_LEVELS, outlineFor, classLevel, sectionMarks, listedProfile, ticks, profileGeometry,
 } from '../app/views/hazards-logic.js';
 import { profileAlong } from '../core/terrain.js';
 import { mergeWithRouteHazards } from '../core/hazard.js';
@@ -131,8 +132,20 @@ test('overlay cells: one cell per point, enabled classes only, counts kept per c
   assert.equal(fallOnly.cells[0].color, OVERLAY_CLASSES.find((c) => c.id === 'fall').color);
   assert.equal(fallOnly.cells[0].sizeKm, 0.06);
   assert.equal(overlayCells(samples, {}, 0.06).cells.length, 0);
-  // no field on a cell is a combined score
-  for (const c of all.cells) assert.deepEqual(Object.keys(c).sort(), ['color', 'kind', 'opacity', 'sizeKm', 'x', 'y']);
+  // No field on a cell is a combined score: the level is that of the one class it is drawn as.
+  for (const c of all.cells) assert.deepEqual(Object.keys(c).sort(), ['color', 'kind', 'level', 'sizeKm', 'x', 'y']);
+  assert.deepEqual(all.cells.map((c) => c.level), [1, 0.6]);
+  assert.equal(fallOnly.cells[0].level, 0.67);
+});
+
+test('hazard areas: the outlines and the words are the ones the Unreal viewer uses', () => {
+  const cpp = fs.readFileSync(new URL('../unreal/Source/Summit8000/Embed/S8KEmbedSubsystem.cpp', import.meta.url), 'utf8');
+  assert.ok(cpp.includes(`TEXT("${HAZARD_NOTE}")`), HAZARD_NOTE);
+  assert.ok(cpp.includes(`TEXT("${HAZARD_KEY}")`), HAZARD_KEY);
+  const band = cpp.match(/Cell\.Level >= ([\d.]+)f \? 2 : \(Cell\.Level >= ([\d.]+)f \? 1 : 0\)/);
+  assert.deepEqual([Number(band[1]), Number(band[2])], [OUTLINE_LEVELS.solid, OUTLINE_LEVELS.dashed]);
+  assert.deepEqual(['avalanche', 'runout', 'lee'].map((c) => outlineFor(classLevel(c))), ['solid', 'dashed', 'dotted']);
+  assert.deepEqual([3, 2, 1].map((v) => outlineFor(classLevel('fall', v))), ['solid', 'dashed', 'dotted']);
 });
 
 // Tilted plane rising 100 m per km north of y = 0.

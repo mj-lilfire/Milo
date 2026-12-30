@@ -45,24 +45,33 @@ function writeStored(key, v) { try { window.localStorage.setItem(key, v); return
 export function initReader(mode) {
   const root = document.documentElement;
   const key = readerKey(mode);
-  // In the overlay the page cannot blur the host's picture, so "Clear" is not offered there.
-  const options = Object.keys(READER).filter((k) => !(mode === 'overlay' && k === 'clear'));
-  const valid = (v) => (options.includes(v) ? v : defaultReader(mode));
-  let current = valid(readStored(key));
+  // In the overlay the page cannot blur the host's picture, so "Clear" is not offered there,
+  // unless the host says it draws the blur itself (setHostBlur).
+  let hostBlur = false;
+  const options = Object.keys(READER);
+  const offered = (k) => options.includes(k) && !(mode === 'overlay' && k === 'clear' && !hostBlur);
+  const valid = (v) => (offered(v) ? v : offered('clear') && mode === 'overlay' ? 'clear' : defaultReader(mode));
+  let chosen = readStored(key); // what the reader picked, or null: a host never overrides it
+  let current = valid(chosen);
   const note = el('p', { class: 'reader__note', role: 'status' });
   const buttons = options.map((k) => el('button', { type: 'button', class: 'glass-tab', 'data-reader': k, onClick: () => set(k, true) }, READER[k].label));
   function set(k, save) {
     current = k;
     root.dataset.glass = READER[k].glass;
-    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.reader === k));
+    for (const b of buttons) { b.setAttribute('aria-pressed', String(b.dataset.reader === k)); b.hidden = !offered(b.dataset.reader); }
+    if (save) chosen = k;
     const saved = save ? writeStored(key, k) : true;
     note.textContent = `${READER[k].note}${saved ? '' : ' This browser does not allow saving, so the choice lasts until the page closes.'}`;
   }
   const pop = document.getElementById('reader-pop');
   if (pop) fill(pop, el('p', { class: 'pop__title', id: 'reader-title' }, 'Panels'), el('div', { class: 'seg seg--line', role: 'group', 'aria-labelledby': 'reader-title' }, buttons), note);
   set(current, false);
-  window.addEventListener('storage', (e) => { if (e.key === key) set(valid(e.newValue), false); });
-  return { get: () => current };
+  window.addEventListener('storage', (e) => { if (e.key === key) { chosen = e.newValue; set(valid(chosen), false); } });
+  return {
+    get: () => current,
+    /** The 3D host blurs its picture under the shells (its capability "glassBlur"), or no longer does. */
+    setHostBlur(on) { if (hostBlur === on) return; hostBlur = on; set(valid(chosen), false); },
+  };
 }
 
 // ---------- popovers ----------

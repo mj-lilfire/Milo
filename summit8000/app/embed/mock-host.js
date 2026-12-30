@@ -19,14 +19,16 @@ const STATE_KEYS = ['peakId', 'routeId', 'now', 'selectedMemberId', 'layers', 'c
  *   relay(text, fromWidget)   hub duty: pass a page's message on, unchanged, to the other pages
  *   onEvent({ dir: 'in'|'out'|'note', text, message })  for the log
  *   onChange(model)           something the placeholder draws has changed
+ *   capabilities              what the host says it can do
  */
-export function createMockHost({ send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
+export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur'];
+export function createMockHost({ capabilities = MOCK_CAPABILITIES, send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
   let seq = 0;
   // Names that arrive in messages (sources, state keys) are data. They are only ever used as Map
   // keys or checked against a fixed list, never as property names on an ordinary object: a source
   // called "__proto__" must not be able to reach Object.prototype.
   const stamps = new Map(); // state key -> [seq, source]: last writer wins
-  const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, peers: new Map() };
+  const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, glassRects: null, peers: new Map() };
 
   function post(type, payload = {}) {
     seq += 1; // every message we send gets the next number, above everything seen so far
@@ -71,7 +73,7 @@ export function createMockHost({ send, relay = () => {}, now = Date.now, sourceI
         peer.role = typeof payload.role === 'string' ? payload.role : null;
         if (payload.reply !== true) {
           peer.ready = false;
-          post('hello', { role: 'viewer', capabilities: ['pick', 'cameraChanged', 'viewportRect'], protocol: 1, reply: true, app: 'mock-host' });
+          post('hello', { role: 'viewer', capabilities: [...capabilities], protocol: 1, reply: true, app: 'mock-host' });
           post('ready', {});
         }
         break;
@@ -92,7 +94,7 @@ export function createMockHost({ send, relay = () => {}, now = Date.now, sourceI
         }
         break;
       }
-      case 'route': case 'markers': case 'hazardCells': case 'viewportRect':
+      case 'route': case 'markers': case 'hazardCells': case 'viewportRect': case 'glassRects':
         model[m.type] = payload;
         break;
       default:
@@ -107,7 +109,7 @@ export function createMockHost({ send, relay = () => {}, now = Date.now, sourceI
     receive,
     post,
     /** Announce the host. Pages answer with hello and ready. */
-    start() { post('hello', { role: 'viewer', capabilities: ['pick', 'cameraChanged', 'viewportRect'], protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); },
+    start() { post('hello', { role: 'viewer', capabilities: [...capabilities], protocol: 1, reply: false, app: 'mock-host' }); post('ready', {}); },
     sendPick(xKm, yKm, altM) { post('pick', { positionKm: [xKm, yKm], altM, button: 0 }); },
     sendCameraChanged(camera, moving = false) {
       post('cameraChanged', { ...camera, moving });
@@ -140,6 +142,7 @@ function boot(doc, win) {
   const widgets = new Map(); // name -> iframe
   let channel = null;
   let lines = 0;
+  let drawnGlass = null;
 
   function log(dir, text) {
     const row = doc.createElement('div');
@@ -165,7 +168,9 @@ function boot(doc, win) {
     }
   }
 
+  // ?blur=0: a host that knows where the glass is but cannot blur behind it.
   const host = createMockHost({
+    capabilities: params.get('blur') === '0' ? MOCK_CAPABILITIES.filter((c) => c !== 'glassBlur') : MOCK_CAPABILITIES,
     send: (text) => deliver(text),
     relay: (text, from) => { if (transport === 'ue') deliver(text, from); },
     onEvent: (e) => log(e.dir, e.text),
@@ -181,10 +186,12 @@ function boot(doc, win) {
         Object.assign(placeholder.style, { display: 'flex', left: `${r.x}px`, top: `${r.y}px`, width: `${r.width}px`, height: `${r.height}px` });
       } else placeholder.style.display = 'none';
     }
+    if (layout === 'overlay') drawGlass(model.glassRects);
     const s = model.state;
     const info = [
       'UNREAL VIEWPORT (placeholder)',
       r ? `rect ${r.x}, ${r.y}  ${r.width} x ${r.height} CSS px  dpr ${r.dpr}` : (layout === 'overlay' ? 'no viewportRect received' : 'docked panels: no viewportRect needed'),
+      `glass rects ${model.glassRects?.rects.length ?? '-'}  notes ${model.glassRects?.notes ? `${model.glassRects.notes.x}, ${model.glassRects.notes.y}` : '-'}`,
       `peak ${s.peakId ?? '-'}  route ${s.routeId ?? '-'}  now ${s.now ?? '-'}`,
       `selected ${s.selectedMemberId ?? '-'}  weather ${s.weatherScenario ?? '-'}`,
       `layers ${s.layers ? Object.keys(s.layers).filter((k) => s.layers[k]).join(' ') || 'none' : '-'}`,
@@ -196,6 +203,26 @@ function boot(doc, win) {
         : 'Click here to send a pick (the box is treated as a 32 km map, north up).',
     ];
     $('placeholder-text').textContent = info.join('\n');
+  }
+
+  // What the host does with glassRects: blur behind each shell, and its notes in the corner given.
+  // Plates and other clickable areas are outlined. All of it lies under the page.
+  function drawGlass(message) {
+    const layer = $('glass');
+    if (!layer || message === drawnGlass) return;
+    drawnGlass = message;
+    layer.replaceChildren(...(message?.rects ?? []).map((r) => {
+      const box = doc.createElement('div');
+      box.className = `rect${r.blur ? ' rect--blur' : ''}`;
+      Object.assign(box.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: `${r.radius}px` });
+      return box;
+    }));
+    if (!message?.notes) return;
+    const notes = doc.createElement('p');
+    notes.className = 'host-notes';
+    notes.textContent = 'Host notes stand here (placeholder)\nabout 100 px high';
+    Object.assign(notes.style, { left: `${message.notes.x}px`, bottom: `${message.windowHeight - message.notes.y}px` });
+    layer.append(notes);
   }
 
   function addWidget(name, url) {
