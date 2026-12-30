@@ -114,7 +114,7 @@ def make_camera(shot):
     comp = cam.get_cine_camera_component()
     fb = comp.get_editor_property("filmback")
     fb.set_editor_property("sensor_width", 36.0)
-    fb.set_editor_property("sensor_height", 20.25)      # 16:9 crop of full frame
+    fb.set_editor_property("sensor_height", 36.0 * RES[1] / RES[0])      # the picture's own shape: 20.25 (16:9 crop of full frame) or tall for phones; the width sets the view angle
     comp.set_editor_property("filmback", fb)
     comp.set_editor_property("current_focal_length", focal)
     comp.set_editor_property("current_aperture", 8.0)
