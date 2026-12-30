@@ -17,7 +17,7 @@ Steps: planned → test still → rendered → accepted → sent.
 | Dhaulagiri | `shots/dhaulagiri.json` | planned | planned |
 | Makalu | `shots/makalu.json` | planned | planned |
 | Gasherbrum I | `shots/gasherbrum-i.json` | planned | planned |
-| Gasherbrum II | `shots/gasherbrum-ii.json` | planned | planned |
+| Gasherbrum II | `shots/gasherbrum-ii.json`, or `gasherbrum-ii-b.json` with more sun | planned | planned |
 | Shishapangma | `shots/shishapangma.json` | planned | planned |
 | Cho Oyu | `shots/cho-oyu.json` | planned | planned |
 | Nanga Parbat | `shots/nanga-parbat.json` | planned | planned |
