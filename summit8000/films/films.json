@@ -1709,7 +1709,10 @@
     "amount": 1,
     "density": 0.05
    }
-  ]
+  ],
+  "hidden": {
+   "strength": 0.35
+  }
  },
  "gasherbrum-ii-b": {
   "peak": "gasherbrum-ii",
