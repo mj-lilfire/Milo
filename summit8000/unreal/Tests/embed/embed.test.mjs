@@ -280,3 +280,69 @@ test('page addresses: on the mountain when one was named, on the opening screen 
     }
   } finally { t.stop(); }
 });
+
+test('level: "ready" only when the new mountain is drawn, and after the cover has gone', async () => {
+  const t = setup(1);
+  try {
+    const w = async (words) => (await t.host.command(`W ${words}`))[0].slice(2).split('|');
+    // Another level: covered at once, and through the load.
+    assert.deepEqual(await w('choose 1'), ['opening+cover', 'Opening K2', 'The picture stops while it loads.']);
+    await w('asked');
+    assert.deepEqual((await w('frames 100 0.007 0')).slice(0, 2), ['', 'Opening K2']);
+    await w('up');
+    assert.equal((await w('frames 50 0.4 0'))[1], 'Opening K2');      // slow frames: not finished
+    assert.equal((await w('up'))[0], '');
+    assert.equal((await w('frames 60 0.007 1'))[1], 'Opening K2');    // still compiling
+    assert.deepEqual((await w('frames 19 0.007 0')).slice(0, 2), ['', 'Opening K2']);
+    assert.deepEqual((await w('frames 1 0.007 0')).slice(0, 2), ['', '']); // the cover goes first ...
+    assert.equal((await w('frames 2 0.007 0'))[0], '');
+    assert.equal((await w('frames 1 0.007 0'))[0], 'ready');               // ... then the page hears
+    assert.equal((await w('frames 500 0.007 0'))[0], '');                  // once
+    assert.equal((await w('repeat'))[0], 'ready');                         // a page that connects later
+    // A picture that never gets quick is shown after 20 seconds.
+    await w('choose 1'); await w('asked'); await w('up');
+    assert.equal((await w('frames 39 0.5 0'))[0], '');
+    assert.equal((await w('frames 5 0.5 0'))[0], 'ready');
+    // The level is already open, as for Lhotse from Everest: no cover, but still an answer.
+    assert.deepEqual((await w('choose 0')).slice(0, 2), ['opening', '']);
+    assert.equal((await w('frames 8 0.007 0'))[0], 'ready');
+    // It never comes, or was never built: covered, because the picture is of another mountain.
+    await w('choose 1'); await w('asked');
+    assert.deepEqual(await w('frames 301 0.007 0'), ['failed+cover', 'No 3D view of K2', 'Because its 3D level could not be opened. Choose another mountain.']);
+    assert.deepEqual(await w('fail'), ['failed+cover', 'No 3D view of K2', 'Because it is not built. Choose another mountain.']);
+    // Back on the globe there is nothing to say.
+    assert.deepEqual((await w('clear')).slice(0, 2), ['', '']);
+    assert.equal((await w('repeat'))[0], '');
+  } finally { t.stop(); }
+});
+
+test('level: a page is told when it connects, and one that does not know the message ignores it', async () => {
+  const t = setup(1);
+  try {
+    const { bridge, seen, store } = t.page(0, { peakId: 'everest' });
+    const ignored = [];
+    bridge.on('ignored', (x) => ignored.push(x));
+    bridge.start();
+    await t.settle();
+    assert.ok(t.host.log.connected > 0);
+    assert.ok(bridge.peers().find((p) => p.role === 'viewer').capabilities.includes('level'));
+    for (const status of ['opening', 'ready', 'failed']) {
+      t.wins[0].summit8000Receive(JSON.stringify({ v: 1, type: 'level', seq: 50 + status.length, source: 'unreal', time: 1, payload: { peakId: 'k2', status, reason: 'x' } }));
+    }
+    assert.deepEqual(ignored.filter((x) => x.reason !== 'unknown-type'), []);
+    assert.equal(store.get().peakId, 'everest');
+    assert.deepEqual(seen.filter(([k]) => k === 'problem'), []);
+  } finally { t.stop(); }
+});
+
+test('none chosen: null for the peak or the route reaches the host as null', async () => {
+  const t = setup(1);
+  try {
+    const { store, bridge } = t.page(0, { peakId: 'everest', routeId: 'everest-south-col' });
+    bridge.start();
+    await t.settle();
+    store.set({ routeId: null, peakId: null });
+    await t.settle();
+    assert.deepEqual([t.host.log.values.routeId, t.host.log.values.peakId], ['null', 'null']);
+  } finally { t.stop(); }
+});

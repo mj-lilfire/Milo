@@ -154,15 +154,15 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	APlayerController* Player = Host->GetPlayer();
 	ULocalPlayer* LocalPlayer = Player ? Player->GetLocalPlayer() : nullptr;
 	FSceneViewProjectionData Projection;
-	const FString& Opening = Host->GetOpeningName();
-	if (!Opening.IsEmpty())
+	const FS8KLevelWatch& Level = Host->GetLevel();
+	if (Level.bCovered)
 	{
 		// The page already names the new mountain while the old one is still in the picture, and the
 		// picture stops while the level loads. So the old one is covered, not left under a wrong name.
 		DrawBox(HazardLayer, FVector2D(0.0, 0.0), LocalSize, FCoreStyle::Get().GetBrush("GenericWhiteBox"), S8KMapStyle::Ink(0.97f));
 		const FSlateFontInfo BigFont = FCoreStyle::GetDefaultFontStyle("Bold", 40);
-		const FString BigWords = FString(TEXT("Opening ")) + Opening;
-		const FString SmallWords = TEXT("The picture stops while it loads.");
+		const FString BigWords = Level.CoverTitle();
+		const FString SmallWords = Level.CoverNote();
 		auto DrawMiddle = [&](const FString& Words, const FSlateFontInfo& Font, double Y, const FLinearColor& Colour)
 		{
 			const FVector2D WordSize(Measure->Measure(Words, Font));
@@ -277,7 +277,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			}
 		}
 
-		if (Host->IsLayerOn(TEXT("route")))
+		if (Host->IsLayerOn(TEXT("route")) && !Host->IsRouteOff())
 		{
 			// In runs of equal visibility: solid with a dark edge in sight, dashed and faint behind a ridge.
 			bool bRunSchematic = false;
@@ -378,7 +378,7 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 				Labels.Add(FLabel{ &Point, At, Point.bSummit ? 0 : (Point.bSelected ? 1 : 2), FVector::Dist(Eye, Point.World) });
 			}
 		};
-		if (Host->IsLayerOn(TEXT("camps")))
+		if (Host->IsLayerOn(TEXT("camps")) && !Host->IsRouteOff())
 		{
 			DrawPoints(Host->GetWaypoints());
 		}
