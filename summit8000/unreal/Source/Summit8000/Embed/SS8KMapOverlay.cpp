@@ -2,17 +2,47 @@
 
 #include "S8KEmbedSubsystem.h"
 
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
+#include "Fonts/FontMeasure.h"
 #include "Fonts/SlateFontInfo.h"
+#include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "Rendering/DrawElements.h"
 #include "SceneView.h"
 #include "Styling/CoreStyle.h"
 
+// Colours and sizes: design/glass/tokens.css and the creative director's notes of 30 December 2026.
+namespace S8KMapStyle
+{
+	static FLinearColor Hex(uint8 R, uint8 G, uint8 B, float Alpha = 1.0f)
+	{
+		FLinearColor Colour = FLinearColor::FromSRGBColor(FColor(R, G, B));
+		Colour.A = Alpha;
+		return Colour;
+	}
+	static FLinearColor Ink(float Alpha) { return Hex(10, 14, 20, Alpha); }
+	static FLinearColor Amber(float Alpha = 1.0f) { return Hex(255, 162, 58, Alpha); }
+	static FLinearColor People(float Alpha = 1.0f) { return Hex(127, 214, 255, Alpha); }
+	static FLinearColor Words() { return Hex(244, 247, 250); }
+	static FLinearColor Grey() { return Hex(174, 186, 199); }
+	static const float BehindAlpha = 0.35f;
+	static const double MarkSize = 13.0;
+	static const double SelectedSize = 18.0;
+	static const double PlateHeight = 24.0;
+}
+
 void SS8KMapOverlay::Construct(const FArguments& InArgs, US8KEmbedSubsystem* InOwner)
 {
 	Owner = InOwner;
+	Plate = FSlateRoundedBoxBrush(FLinearColor::White, 10.0f);
+	for (int32 i = 0; i < 2; ++i)
+	{
+		const float Alpha = i == 0 ? 1.0f : S8KMapStyle::BehindAlpha;
+		PersonMark[i] = FSlateRoundedBoxBrush(FLinearColor::White, 20.0f, S8KMapStyle::People(Alpha), 2.5f);
+		CampMark[i] = FSlateRoundedBoxBrush(FLinearColor::White, 1.0f, S8KMapStyle::Amber(Alpha), 2.5f);
+	}
 	SetVisibility(EVisibility::HitTestInvisible);
 	SetClipping(EWidgetClipping::ClipToBounds);
 	// It follows the camera, so it has to be painted again every frame.
@@ -33,24 +63,70 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		return LayerId;
 	}
 	const FVector2D LocalSize(AllottedGeometry.GetLocalSize());
-	const FSlateBrush* White = FCoreStyle::Get().GetBrush("GenericWhiteBox");
-	const FSlateFontInfo LabelFont = FCoreStyle::GetDefaultFontStyle("Regular", 10, FFontOutlineSettings(1, FLinearColor::Black));
-	const int32 LineLayer = LayerId + 1;
-	const int32 DotLayer = LayerId + 2;
-	const int32 TextLayer = LayerId + 3;
+	const FSlateFontInfo LabelFont = FCoreStyle::GetDefaultFontStyle("Regular", 12);
+	const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+	const int32 EdgeLayer = LayerId + 1;
+	const int32 LineLayer = LayerId + 2;
+	const int32 MarkLayer = LayerId + 3;
+	const int32 PlateLayer = LayerId + 4;
+	const int32 TextLayer = LayerId + 5;
 
-	auto DrawBox = [&](const FVector2D& Middle, double Size, const FLinearColor& Colour)
+	auto DrawBox = [&](int32 Layer, const FVector2D& Corner, const FVector2D& BoxSize, const FSlateBrush* Brush, const FLinearColor& Fill)
 	{
-		const FVector2D Corner = Middle - FVector2D(Size * 0.5, Size * 0.5);
-		FSlateDrawElement::MakeBox(OutDrawElements, DotLayer,
-			AllottedGeometry.ToPaintGeometry(FVector2f((float)Size, (float)Size), FSlateLayoutTransform(FVector2f(Corner))),
-			White, ESlateDrawEffect::None, Colour);
+		FSlateDrawElement::MakeBox(OutDrawElements, Layer,
+			AllottedGeometry.ToPaintGeometry(FVector2f(BoxSize), FSlateLayoutTransform(FVector2f(Corner))),
+			Brush, ESlateDrawEffect::None, Fill);
 	};
-	auto DrawWords = [&](const FVector2D& At, const FString& Words, const FLinearColor& Colour)
+	auto PlateSize = [&](const FString& Words) -> FVector2D
 	{
+		return FVector2D(FVector2D(Measure->Measure(Words, LabelFont)).X + 16.0, S8KMapStyle::PlateHeight);
+	};
+	auto DrawPlate = [&](const FVector2D& Corner, const FString& Words, float Alpha)
+	{
+		const FVector2D BoxSize = PlateSize(Words);
+		DrawBox(PlateLayer, Corner, BoxSize, &Plate, S8KMapStyle::Ink(0.88f * Alpha));
+		FLinearColor Colour = S8KMapStyle::Words();
+		Colour.A = Alpha;
 		FSlateDrawElement::MakeText(OutDrawElements, TextLayer,
-			AllottedGeometry.ToPaintGeometry(FVector2f(600.0f, 18.0f), FSlateLayoutTransform(FVector2f(At))),
+			AllottedGeometry.ToPaintGeometry(FVector2f(BoxSize), FSlateLayoutTransform(FVector2f(Corner + FVector2D(8.0, 3.0)))),
 			Words, LabelFont, ESlateDrawEffect::None, Colour);
+	};
+	auto DrawStroke = [&](int32 Layer, const TArray<FVector2f>& Points, const FLinearColor& Colour, float Width)
+	{
+		FSlateDrawElement::MakeLines(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(), Points, ESlateDrawEffect::None, Colour, true, Width);
+	};
+	auto DrawDashes = [&](const TArray<FVector2f>& Points, const FLinearColor& Colour, float Width)
+	{
+		const double On = 9.0;
+		const double Off = 7.0;
+		double Along = 0.0;
+		for (int32 i = 1; i < Points.Num(); ++i)
+		{
+			const FVector2D From(Points[i - 1]);
+			const FVector2D To(Points[i]);
+			const double Length = FVector2D::Distance(From, To);
+			// A leg this long reaches far outside the view; dashing it all would cost more than it shows.
+			if (Length < 0.01 || Length > 4000.0)
+			{
+				continue;
+			}
+			double At = 0.0;
+			while (At < Length)
+			{
+				const double Phase = FMath::Fmod(Along + At, On + Off);
+				const bool bInk = Phase < On;
+				const double Next = FMath::Min(Length, At + FMath::Max(0.5, (bInk ? On : On + Off) - Phase));
+				if (bInk)
+				{
+					TArray<FVector2f> Dash;
+					Dash.Add(FVector2f(FMath::Lerp(From, To, At / Length)));
+					Dash.Add(FVector2f(FMath::Lerp(From, To, Next / Length)));
+					DrawStroke(LineLayer, Dash, Colour, Width);
+				}
+				At = Next;
+			}
+			Along += Length;
+		}
 	};
 
 	// World to window pixels, with the camera of this frame.
@@ -82,17 +158,27 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 
 		if (Host->IsLayerOn(TEXT("route")))
 		{
-			// The line in runs of equal visibility: solid in sight, faint behind terrain.
-			const FLinearColor InSight(1.0f, 0.55f, 0.1f, 1.0f);
-			const FLinearColor Hidden(1.0f, 0.55f, 0.1f, 0.25f);
+			// In runs of equal visibility: solid with a dark edge in sight, dashed and faint behind a ridge.
+			const bool bMapped = Host->IsLineMapped();
 			TArray<FVector2f> Run;
 			bool bRunInSight = true;
 			auto Flush = [&]()
 			{
 				if (Run.Num() > 1)
 				{
-					FSlateDrawElement::MakeLines(OutDrawElements, LineLayer, AllottedGeometry.ToPaintGeometry(),
-						Run, ESlateDrawEffect::None, bRunInSight ? InSight : Hidden, true, 2.5f);
+					if (!bMapped)
+					{
+						DrawDashes(Run, S8KMapStyle::Grey(), 1.5f);
+					}
+					else if (bRunInSight)
+					{
+						DrawStroke(EdgeLayer, Run, S8KMapStyle::Ink(0.7f), 6.0f);
+						DrawStroke(LineLayer, Run, S8KMapStyle::Amber(), 3.0f);
+					}
+					else
+					{
+						DrawDashes(Run, S8KMapStyle::Amber(S8KMapStyle::BehindAlpha), 3.0f);
+					}
 				}
 				Run.Reset();
 			};
@@ -118,55 +204,67 @@ int32 SS8KMapOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			Flush();
 		}
 
-		TArray<FVector2D> LabelsAt;
-		auto DrawPoint = [&](const FS8KMapPoint& Point, const FLinearColor& Colour)
+		// Marks first, then the labels in order of importance: summit, selected, nearest.
+		struct FLabel
 		{
+			const FS8KMapPoint* Point;
 			FVector2D At;
-			if (!Point.bOnGround || !ToLocal(Point.World, At))
-			{
-				return;
-			}
-			FLinearColor Shade = Colour;
-			Shade.A = Point.bInSight ? 1.0f : 0.35f;
-			const double DotSize = Point.bSelected ? 13.0 : 9.0;
-			DrawBox(At, DotSize + 3.0, FLinearColor(0.0f, 0.0f, 0.0f, Shade.A));
-			DrawBox(At, DotSize, Shade);
-			if (Point.bEstimated)
-			{
-				DrawBox(At, DotSize - 4.0, FLinearColor(0.0f, 0.0f, 0.0f, Shade.A));   // hollow: not a fix
-			}
-			for (const FVector2D& Other : LabelsAt)
-			{
-				if (FMath::Abs(Other.X - At.X) < 150.0 && FMath::Abs(Other.Y - At.Y) < 15.0 && !Point.bSelected)
-				{
-					return;   // the label would land on another one; the dot is still drawn
-				}
-			}
-			LabelsAt.Add(At);
-			DrawWords(At + FVector2D(11.0, -9.0), Point.Label, FLinearColor(1.0f, 1.0f, 1.0f, Shade.A));
+			int32 Rank;
+			double Distance;
 		};
-		if (Host->IsLayerOn(TEXT("tracks")))
+		TArray<FLabel> Labels;
+		FVector Eye;
+		FRotator Look;
+		Player->GetPlayerViewPoint(Eye, Look);
+		auto DrawPoints = [&](const TArray<FS8KMapPoint>& Points)
 		{
-			for (const FS8KMapPoint& Point : Host->GetMarkers())
+			for (const FS8KMapPoint& Point : Points)
 			{
-				DrawPoint(Point, Point.bSelected ? FLinearColor(0.3f, 0.9f, 1.0f) : FLinearColor(0.1f, 0.6f, 0.9f));
+				FVector2D At;
+				if (!Point.bOnGround || !ToLocal(Point.World, At))
+				{
+					continue;
+				}
+				const int32 Behind = Point.bInSight ? 0 : 1;
+				const float Alpha = Point.bInSight ? 1.0f : S8KMapStyle::BehindAlpha;
+				const bool bHollow = Point.bMarker ? Point.bEstimated : Point.bDerived;
+				const double MarkPx = Point.bSelected ? S8KMapStyle::SelectedSize : S8KMapStyle::MarkSize;
+				const FLinearColor Fill = bHollow ? S8KMapStyle::Ink(0.7f * Alpha)
+					: (Point.bMarker ? S8KMapStyle::People(Alpha) : S8KMapStyle::Amber(Alpha));
+				DrawBox(MarkLayer, At - FVector2D(MarkPx * 0.5, MarkPx * 0.5), FVector2D(MarkPx, MarkPx),
+					Point.bMarker ? &PersonMark[Behind] : &CampMark[Behind], Fill);
+				Labels.Add(FLabel{ &Point, At, Point.bSummit ? 0 : (Point.bSelected ? 1 : 2), FVector::Dist(Eye, Point.World) });
 			}
-		}
+		};
 		if (Host->IsLayerOn(TEXT("camps")))
 		{
-			for (const FS8KMapPoint& Point : Host->GetWaypoints())
+			DrawPoints(Host->GetWaypoints());
+		}
+		if (Host->IsLayerOn(TEXT("tracks")))
+		{
+			DrawPoints(Host->GetMarkers());
+		}
+		Labels.Sort([](const FLabel& A, const FLabel& B) { return A.Rank != B.Rank ? A.Rank < B.Rank : A.Distance < B.Distance; });
+		TArray<FBox2D> Taken;
+		for (const FLabel& Label : Labels)
+		{
+			const FVector2D Corner = Label.At + FVector2D(14.0, -S8KMapStyle::PlateHeight * 0.5);
+			const FBox2D Area(Corner, Corner + PlateSize(Label.Point->Label));
+			if (Taken.ContainsByPredicate([&Area](const FBox2D& Other) { return Other.Intersect(Area); }))
 			{
-				DrawPoint(Point, FLinearColor(1.0f, 0.75f, 0.2f));
+				continue;   // the mark is still there
 			}
+			Taken.Add(Area);
+			DrawPlate(Corner, Label.Point->Label, Label.Point->bInSight ? 1.0f : 0.6f);
 		}
 	}
 
 	const TArray<FString> Captions = Host->GetCaptions();
-	double Y = LocalSize.Y - 8.0 - 16.0 * Captions.Num();
+	double Y = LocalSize.Y - 10.0 - 27.0 * Captions.Num();
 	for (const FString& Caption : Captions)
 	{
-		DrawWords(FVector2D(10.0, Y), Caption, FLinearColor(1.0f, 1.0f, 1.0f, 0.9f));
-		Y += 16.0;
+		DrawPlate(FVector2D(10.0, Y), Caption, 1.0f);
+		Y += 27.0;
 	}
 	return TextLayer;
 }

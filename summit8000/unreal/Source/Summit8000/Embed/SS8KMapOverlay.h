@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Styling/SlateBrush.h"
 #include "Widgets/DeclarativeSyntaxSupport.h"
 #include "Widgets/SLeafWidget.h"
 
@@ -25,4 +26,10 @@ public:
 
 private:
 	TWeakObjectPtr<US8KEmbedSubsystem> Owner;
+
+	/** The dark plate behind every word: 10 px corners. */
+	FSlateBrush Plate;
+	/** Marks have a coloured rim; [0] in sight, [1] behind terrain. */
+	FSlateBrush PersonMark[2];
+	FSlateBrush CampMark[2];
 };

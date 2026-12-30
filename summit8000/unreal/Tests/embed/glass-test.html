@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Glass test</title>
+<!-- Transparency test for the Unreal browser widget. Shown by Combined.bat Everest glasstest.
+     Everything outside the panels must be see-through. The host puts white, black and clear
+     thirds behind each panel, and a blur behind the second row (S8KEmbedSubsystem OpenGlassTest). -->
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font: 14px "Segoe UI", system-ui, sans-serif; color: #F4F7FA; }
+  .area { position: absolute; box-sizing: border-box; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .plate { background: #0E131B; }
+  button { font: inherit; min-height: 36px; }
+</style>
+<body><script>
+const INK = [10, 14, 20], areas = [];
+const hex = (rgb) => '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+const over = (back, a) => hex(INK.map((c) => c * a + back * (1 - a)));
+function add(x, y, w, h, style, text) {
+  const el = document.createElement('div');
+  el.className = 'area'; el.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%;${style}`;
+  const p = document.createElement('div'); p.textContent = text; el.append(p);
+  document.body.append(el); areas.push([x, y, w, h]);
+  return el;
+}
+const expected = {};
+for (const [row, y] of [['plain', 0.2], ['blur', 0.5]]) [0.6, 0.72, 0.84, 0.92].forEach((a, i) => {
+  const name = `${Math.round(a * 100)}% ${row}`;
+  expected[name] = { overWhite: over(255, a), overBlack: over(0, a) };
+  add(0.05 + i * 0.23, y, 0.2, 0.18, `background:rgba(${INK},${a})`, `${name}: white ${over(255, a)}, black ${over(0, a)}`);
+});
+const box = add(0.05, 0.8, 0.5, 0.12, 'background:#0E131B', '');
+const out = box.firstChild, button = document.createElement('button');
+let clicks = 0;
+const show = () => { out.textContent = `Clicks on this page: ${clicks}. ${(navigator.userAgent.match(/Chrome\/[\d.]+/) ?? ['unknown browser'])[0]}, pixel ratio ${devicePixelRatio}.`; };
+button.textContent = 'Click me'; box.append(button); show();
+addEventListener('click', () => { clicks += 1; show(); console.log(`page click ${clicks}`); });
+const send = () => {
+  const fn = window.ue?.summit8000?.postmessage;
+  if (!fn) { setTimeout(send, 250); return; }
+  window.ue.summit8000.postmessage(JSON.stringify({ areas, agent: navigator.userAgent, dpr: devicePixelRatio, width: innerWidth, height: innerHeight, expected }));
+};
+send();
+</script></body></html>
