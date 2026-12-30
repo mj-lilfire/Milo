@@ -1,0 +1,96 @@
+/* The flyover bar of the 3D view, and its panel to save or share. Material: ../glass.css. */
+
+/* ---------- the bar ---------- */
+
+.fly-dock { position: absolute; z-index: 5; left: calc(var(--edge) + var(--left-w) + 12px); right: calc(var(--edge) + var(--right-w) + 12px); bottom: 46px; display: flex; justify-content: center; pointer-events: none; }
+.fly-dock[hidden] { display: none; }
+.fly { pointer-events: auto; max-width: 100%; }
+.fly__well { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
+.fly__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fly [hidden], .fly-share [hidden], .fly-chips[hidden] { display: none; }
+.fly__mode .glass-tab { padding: 0 14px; }
+.fly__play, .fly__share { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+.fly__play { padding: 0 18px 0 14px; min-width: 96px; }
+.fly__shareshort { display: none; }
+html[data-layout="phone"] .fly__sharelong { display: none; }
+html[data-layout="phone"] .fly__shareshort { display: inline; }
+@media (max-width: 1400px) { .v3d:not(.is-flying) .fly__sharelong { display: none; } .v3d:not(.is-flying) .fly__shareshort { display: inline; } } /* one row between the panels */
+.fly__speed .glass-tab { min-width: 44px; }
+.fly__step { padding: 0; width: 56px; display: inline-flex; align-items: center; justify-content: center; }
+.fly .glass-button:disabled { color: var(--text-2); border-style: dashed; cursor: not-allowed; }
+.fly .glass-tab:disabled { color: var(--text-2); cursor: not-allowed; }
+.fly__scrub { flex: 1 1 120px; width: auto; min-width: 0; }
+.fly__time { flex: none; min-width: 88px; text-align: right; font-size: 13px; }
+.fly__say { font-size: 14px; font-weight: 500; line-height: 1.4; min-height: 1.4em; }
+.fly__piece.is-next { background: var(--selected); color: var(--selected-ink); font-weight: 600; }
+
+/* At rest: one row, everything on it. */
+.v3d:not(.is-flying) .fly__well { padding: 7px 8px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; }
+.v3d:not(.is-flying) .fly .fly__row { display: contents; }
+.v3d:not(.is-flying) .fly__mode { order: 0; }
+.v3d:not(.is-flying) .fly__play { order: 1; }
+.v3d:not(.is-flying) .fly__share { order: 2; }
+.v3d:not(.is-flying) .fly__why { order: 3; flex: 1 0 100%; text-align: center; }
+
+/* Flying: the panels are away, the bar holds the controls and the notes. */
+.is-flying .fl-left, .is-flying .fl-right, .is-flying .sheet, .is-flying .tv__hud, .is-sharing .fl-right, html:not([data-layout="desk"]) .is-sharing .sheet { visibility: hidden; display: none !important; }
+.is-flying .fly-dock { left: var(--edge); right: var(--edge); }
+html[data-layout="desk"] .is-flying.is-sharing .fly-dock { right: calc(var(--edge) + var(--right-w) + 12px); }
+.is-flying .fly { width: 760px; }
+.is-flying .fly__row--top { justify-content: flex-start; }
+.is-flying .fly__done { margin-left: auto; }
+.is-sharing .fly__play { background: var(--fill); color: var(--text-1); border-color: var(--control-line); box-shadow: none; } /* one amber action at a time */
+
+html:not([data-layout="desk"]) .v3d:not(.is-flying) .fly-dock { display: none; }
+.fly-chips { display: flex; gap: 8px; margin-left: auto; }
+.fly-chip { padding: 0 14px 0 11px; gap: 6px; font-size: 13px; }
+html[data-layout="phone"] .is-flying .fly-dock { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(80px + var(--safe-b)); }
+html[data-layout="side"] .is-flying .fly-dock { bottom: 12px; }
+html[data-layout="phone"] .fly { width: 100%; }
+html[data-layout="phone"] .fly__well { padding: 8px; gap: 6px; }
+html[data-layout="phone"] .fly__mode { flex: 1 0 100%; }
+html[data-layout="phone"] .fly__share { padding: 0 12px; }
+html[data-layout="phone"] .fly__time { min-width: 0; }
+html[data-layout="phone"] .fly__say { font-size: 13px; }
+html[data-layout="phone"] .fly__notes { font-size: 12px; line-height: 1.35; }
+html[data-layout="phone"] .is-sharing .fly-dock { display: none; }
+/* In the overlay the host's own notes stand at the foot. */
+html[data-embed="overlay"] .fly-dock { bottom: calc(var(--host-notes) + 8px); }
+
+/* ---------- save or share ---------- */
+
+.fly-share { position: absolute; z-index: 12; right: var(--edge); top: var(--top); width: var(--right-w); max-height: calc(100% - var(--top) - var(--foot)); padding: 8px 14px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--glass-solid); }
+.fly-share__head { display: flex; align-items: center; justify-content: space-between; margin-right: -8px; }
+.fly-share .seg .glass-tab { padding: 0 6px; }
+.fly-share > *, .fly-share__pane > * { flex: none; }
+.fly-share__pane { display: flex; flex-direction: column; gap: 10px; }
+.fly-share__pane > .glass-button-primary, .fly-share__pane > .glass-button { align-self: flex-start; }
+.fly-share .glass-button-primary:disabled { background: none; color: var(--text-2); border: 1px dashed var(--control-line); box-shadow: none; cursor: not-allowed; }
+.fly-share .glass-tab:disabled { color: var(--text-2); cursor: not-allowed; }
+.fly-share__route { font-size: 13px; }
+.fly-share__route[aria-pressed="true"]::before { content: "\2713"; }
+.fly-share__choices { display: flex; flex-direction: column; gap: 8px; }
+.fly-share__blocked { padding: 8px 10px; border-left: 3px solid var(--accent); font-size: 13px; line-height: 1.45; color: var(--text-1); }
+.fly-share__link { width: 100%; height: 44px; padding: 0 12px; font-family: var(--font-mono); font-size: 13px; color: var(--text-1); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--control-line); border-radius: var(--r-small); }
+.fly-share__out { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.fly-share__img { display: block; max-width: 100%; max-height: 420px; margin: 0 auto; border-radius: 6px; -webkit-touch-callout: default; }
+.fly-share__bar { width: 100%; height: 8px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.2); }
+.fly-share__bar::-webkit-progress-bar { background: rgba(255, 255, 255, 0.2); }
+.fly-share__bar::-webkit-progress-value { background: var(--text-1); }
+.fly-share__bar::-moz-progress-bar { background: var(--text-1); }
+html[data-layout="side"] .fly-share { top: 84px; right: 12px; max-height: calc(100% - 96px); }
+html[data-layout="phone"] .fly-share { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); top: auto; bottom: calc(80px + var(--safe-b)); width: auto; max-height: min(62vh, 520px); }
+html[data-layout="phone"] .fly-share__img { max-height: 46vh; }
+
+/* While recording: the video itself, as it will be saved, in place of the map. */
+.fly-rec { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: var(--top) calc(var(--edge) + var(--right-w) + 12px) 56px var(--edge); background: #05070A; }
+.fly-rec canvas { max-width: 100%; max-height: 100%; border-radius: 6px; }
+.fly-rec__quiet { max-width: 420px; color: var(--text-1); }
+html[data-layout="phone"] .fly-rec { align-items: flex-start; padding: calc(76px + var(--safe-t)) 8px 8px; }
+html[data-layout="phone"] .fly-rec canvas { max-height: calc(38vh - 84px); }
+html[data-layout="side"] .fly-rec { padding: 84px 396px 12px 12px; }
+.is-recording .fly-dock, .is-recording .fl-left { display: none; }
+
+@media (forced-colors: active) {
+  .fly-share__bar { border: 1px solid CanvasText; }
+}

@@ -16,6 +16,7 @@ import { createHostCover } from './hostCover.js';
 import { observeGlassRects } from './glassRects.js';
 import { createTerrainLoader } from './terrainLoader.js';
 import { teamView } from './views/live-logic.js';
+import { viewIdOf, readShare, sharePatch } from './share.js';
 import { routeHazardCells } from './views/hazards-logic.js';
 import * as routes from '../core/routes.js';
 import * as terrain from '../core/terrain.js';
@@ -122,7 +123,7 @@ const viewNeedsTerrain = (def) => (embed.embedded ? def?.id === 'hazards' : !def
 
 function viewFromHash() {
   if (panelPart) return panelPart === 'topbar' ? null : LIVE;
-  const id = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
+  const id = viewIdOf(location.hash, VIEWS.map((v) => v.id)); // also of a link to a view (share.js)
   return VIEWS.find((v) => v.id === id && !(v.start && !GLOBE)) ?? null;
 }
 
@@ -249,11 +250,18 @@ async function showView(def, { focus = false } = {}) {
   if (focus) viewEl.focus({ preventScroll: true });
 }
 
+// The link to a view in the address, if that is what the address is (share.js), checked against the data.
+const sharedLink = () => (dataset ? readShare(location.hash, { peaks: dataset.peaks, viewIds: VIEWS.filter((v) => !v.start).map((v) => v.id) }) : null);
+// Once another peak or route is chosen the address must not go on naming the old one.
+function dropLink() { if (sharedLink()) history.replaceState(null, '', `#/${viewFromHash().id}`); }
+
 function onHashChange() {
   if (panelPart) return; // a docked panel shows its own part whatever the hash says
   const def = viewFromHash();
   if (!def) { location.replace(`#/${START.id}`); return; }
   if (!store.get().route && !def.start) return; // data still loading; ready() shows the view
+  const shared = sharedLink();
+  if (shared) { selectRoute(shared.routeId, { extra: sharePatch(shared) }).catch(reportFatal); return; }
   showView(def, { focus: true });
 }
 
@@ -557,23 +565,25 @@ async function init() {
   $('peak-select').addEventListener('change', (e) => {
     if (e.target.value === ALL_PEAKS) { e.target.value = store.get().peak.id; closeMenus(); location.hash = `#/${GLOBE.id}`; return; }
     const peak = dataset.peaks.find((p) => p.id === e.target.value);
-    if (peak) selectRoute(peak.routes[0]).catch(reportFatal);
+    if (peak) { dropLink(); selectRoute(peak.routes[0]).catch(reportFatal); }
   });
-  $('route-select').addEventListener('change', (e) => { closeMenus(); selectRoute(e.target.value).catch(reportFatal); });
+  $('route-select').addEventListener('change', (e) => { closeMenus(); dropLink(); selectRoute(e.target.value).catch(reportFatal); });
   $('selector').addEventListener('submit', (e) => e.preventDefault());
 
   const loader = routes.createRouteLoader({ fetch: window.fetch.bind(window), baseUrl: dataUrl });
   [dataset, terrainIndex] = await Promise.all([loader.loadAll(), loadTerrainIndex()]);
   if (dataset.errors.length) console.warn('Route dataset validation problems:', dataset.errors);
   store.set({ peaks: dataset.peaks, layers: { ...DEFAULT_LAYERS }, terrainPeaks: Object.keys(terrainIndex.peaks) });
-  const firstPeak = dataset.peaks[0];
-  await selectRoute(firstPeak.routes[0]);
-  const asked = Object.hasOwn(dataset.routes, wantsRoute) ? wantsRoute : dataset.peaks.find((p) => p.id === wantsPeak)?.routes[0];
-  if ((wantsRoute || wantsPeak) && !asked) console.warn('The address asks for a peak or route this tool does not have; Everest is shown.');
+  const shared = sharedLink();
+  await selectRoute(shared?.routeId ?? dataset.peaks[0].routes[0], shared ? { extra: sharePatch(shared) } : {});
+  const byQuery = Object.hasOwn(dataset.routes, wantsRoute) ? wantsRoute : dataset.peaks.find((p) => p.id === wantsPeak)?.routes[0];
+  if ((wantsRoute || wantsPeak) && !byQuery) console.warn('The address asks for a peak or route this tool does not have; Everest is shown.');
+  // A link to a view names its mountain as well, so inside a 3D host it is a choice like the others.
+  const asked = (embed.embedded && shared?.routeId) || byQuery;
   updateStatus();
   // The bridge starts once there is a route to share: its start values are then real ones.
   startBridge();
-  if (asked) await selectRoute(asked); // after the bridge, so that a host takes it for a choice
+  if (asked) await selectRoute(asked, shared?.routeId === asked ? { extra: sharePatch(shared) } : {}); // after the bridge, so that a host takes it for a choice
 }
 
 function reportFatal(err) {

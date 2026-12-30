@@ -142,6 +142,19 @@ run('globe in the overlay', async (browser) => {
     await context.close();
   }
 
+  {
+    const { page, context, app } = await start(browser, '&view=view3d-k2-abruzzi', { ready: false });
+    check('a link to a view opens that view, and the host is asked for its mountain', await until(async () => (await at(app)).route === 'k2-abruzzi' && (await host(page)).on === 'k2') && await app.evaluate(() => document.getElementById('view').dataset.view) === 'view3d', JSON.stringify(await at(app)));
+    await context.close();
+  }
+  {
+    const { page, context, app } = await start(browser, '&load=800', { reducedMotion: 'reduce' });
+    await guard(page, 'k2');
+    await app.evaluate(() => { location.hash = '#view3d-k2-abruzzi'; });
+    check('a link followed while the globe is up leaves it, and K2 is uncovered only when the host is there', await until(async () => (await at(app)).cover === null && (await host(page)).on === 'k2') && (await at(app)).route === 'k2-abruzzi' && (await guarded(page)).length === 0, JSON.stringify([await at(app), await page.evaluate(() => window.__wrong)]));
+    await context.close();
+  }
+
   // ================= slow, missing, failing, late, two of them =================
   {
     const { page, context, app } = await start(browser, '&load=6000', { reducedMotion: 'reduce' });
