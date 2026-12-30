@@ -24,7 +24,7 @@ export function buildHost() {
 export function startHost(exe, widgets) {
   const child = spawn(exe, { stdio: ['pipe', 'pipe', 'inherit'] });
   const waiting = [];
-  const log = { values: {}, scenes: [], notes: [], scripts: [], relays: [] };
+  const log = { values: {}, scenes: [], connected: 0, notes: [], scripts: [], relays: [] };
   let buffer = '', answer = [];
   child.stdout.setEncoding('utf8');
   child.stdout.on('data', (chunk) => {
@@ -37,6 +37,7 @@ export function startHost(exe, widgets) {
       if (line[0] === 'S') { log.scripts.push(rest); for (const w of widgets) w.run(rest); }
       else if (line[0] === 'R') { const [, from, script] = /^(-?\d+) (.*)$/s.exec(rest); log.relays.push(script); widgets.forEach((w, n) => { if (n !== Number(from)) w.run(script); }); }
       else if (line[0] === 'E') log.scenes.push(rest);
+      else if (line[0] === 'C') log.connected += 1;
       else if (line[0] === 'N') log.notes.push(rest);
       else if (line[0] === 'V') { const k = rest.split(' ', 1)[0]; log.values[k] = rest.slice(k.length + 1); }
     }

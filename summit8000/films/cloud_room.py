@@ -43,8 +43,12 @@ def tune(film):
 BILLOW = .82                                                      # Unreal's tops reach 65 to 100% of a layer's depth: what shows is judged at the middle of that, what it hides at the full height. Thin mist (density 0.1 or less) does not hide the route
 
 def check(film, layers=None):
-    s, R = scene(film); L = layers or s.get("cloud_layers", []); M = [dict(a, top=a["base"] + BILLOW * (a["top"] - a["base"])) for a in L]
-    return {k: (round(100 * float(np.any([(meets(r["P"], r["pol"], a) & r["live"]).any(1) for a in M], 0).mean()), 1) if L else 0., round(100 * max([covered(r, a) for a in L if a.get("density", 1) > .1] or [0]), 1)) for k, r in R.items()}
+    s, R = scene(film); L = layers or s.get("cloud_layers", []); out = {}
+    for k, r in R.items():
+        Q = [dict(a, top=a.get("top_9x16", a["top"])) if k[0] == "9x16" else a for a in L]          # the phone render may have its own top
+        M = [dict(a, top=a["base"] + BILLOW * (a["top"] - a["base"])) for a in Q]
+        out[k] = (round(100 * float(np.any([(meets(r["P"], r["pol"], a) & r["live"]).any(1) for a in M], 0).mean()), 1) if L else 0., round(100 * max([covered(r, a) for a in Q if a.get("density", 1) > .1] or [0]), 1))
+    return out
 
 if __name__ == "__main__":
     F = [a for a in sys.argv[1:] if a[0] != "-" and not os.path.isdir(a)]

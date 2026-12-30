@@ -13,7 +13,7 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "CHOSEN 30 December (the owner approved any of the drafts; the creative director chose): a broken bank behind the mountain and round its left shoulder, low warm mist between the near ridges, and a plume of blown snow off the summit. Route and summit clear. The numbers in cloud_layers are the PC session's draft settings as last seen; its own final settings win.",
+ "cloud": "CREATIVE DIRECTOR'S CHOICE, 30 December, on the drafts; the final stills may still change it: a broken bank behind the mountain and round its left shoulder, low warm mist between the near ridges, and a plume of blown snow off the summit. Route and summit clear. Numbers from unreal/Tools/everest_cloud_looks.json (look B without the right shoulder, plus look C's mist).",
  "light": "Sunset from the west-northwest. The Southwest Face is gold as the title shows; the sun sinks during the turn, so the near ridges and the valley fall into blue shadow while the upper pyramid goes from gold to copper.",
  "sun_stands_for": "2025-05-20T18:00 local time, moving on to 18:25 by the end",
  "least_lead": 0.01,
@@ -40,7 +40,8 @@
    "base": 5200,
    "top": 8400,
    "amount": 0.72,
-   "density": 1
+   "density": 1,
+   "top_9x16": 9200
   },
   {
    "name": "left shoulder",
