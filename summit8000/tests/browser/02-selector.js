@@ -38,6 +38,9 @@ run('peak and route selector', async (browser) => {
             error: document.querySelector('.error-panel')?.innerText ?? null,
             text: v.innerText,
             wp: v.querySelectorAll('.tv-wp').length,
+            // What core says is placed on this terrain, and what the page lists as not placed.
+            placement: (() => { const p = v.querySelector('.tv')?.terrainView?.placement; return p ? { placed: p.placed.length, total: p.counts.total, notPlaced: p.counts.notPlaced } : null; })(),
+            listed: v.querySelectorAll('.wp-status__list li').length, listedNot: v.querySelectorAll('.wp-status__list li[data-state="not-placed"]').length,
             canvas: Boolean(v.querySelector('canvas.tv__canvas')),
           };
         });
@@ -46,14 +49,18 @@ run('peak and route selector', async (browser) => {
           check(`${tag} / weather: summit wind chart and route rows are shown`,
             await page.locator('#view .wx-chart svg').count() > 0 && await page.locator('#view .wx-prof li').count() >= 3);
         } else {
-          check(`${tag} / ${view}: route waypoints are shown on the map`, info.canvas && info.wp === st.waypoints, `${info.wp} of ${st.waypoints} waypoints`);
+          check(`${tag} / ${view}: every placed waypoint is on the map, and the others are listed as not placed`, info.canvas && info.placement && info.placement.total === st.waypoints && info.wp === info.placement.placed && info.wp >= 2
+            && info.listed === st.waypoints && info.listedNot === info.placement.notPlaced, `${info.wp} of ${st.waypoints} waypoints drawn, ${info.listedNot} listed as not placed`);
           if (!st.terrain) {
             check(`${tag} / ${view}: says there is no terrain for this peak`, /no terrain/i.test(info.text), '');
           }
         }
         if (view === 'live') {
-          check(`${tag} / live: five team members and a turnaround table`,
-            await page.locator('#view .live-member__head').count() === 5 && await page.locator('#view .live-turn__table tbody tr').count() >= 1);
+          // Where every climber's sample position rests on a waypoint that is not placed there is no
+          // table; the panel says so and each such member says why.
+          const rows = await page.locator('#view .live-turn__table tbody tr').count(), withheld = await page.locator('#view .live-member [data-withheld]').count();
+          check(`${tag} / live: five team members, and a turnaround table or the reason there is none`,
+            await page.locator('#view .live-member__head').count() === 5 && (rows >= 1 || (withheld >= 3 && /No climbing member has a position fix/.test(info.text))), `${rows} rows, ${withheld} withheld`);
         }
         if (view === 'hazards') {
           const rows = await page.locator('#view .hz-table tbody tr').count();

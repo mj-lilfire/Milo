@@ -58,7 +58,7 @@
 //                                      "factorsCitedBySources" | "lessonsCitedBySources" | "disputed";
 //                                      phrase is an exact part of one of that item's text fields
 
-import { routePolylineKm } from './routes.js';
+import { routePolylineKm, pointOnLeg, KM_PER_DEG_LON_EQ, KM_PER_DEG_LAT } from './routes.js';
 
 export const TIME_CERTAINTIES = Object.freeze(['reported', 'approximate', 'disputed']);
 export const ENTRY_KINDS = Object.freeze(['movement', 'decision', 'incident', 'weather', 'rescue', 'outcome']);
@@ -85,14 +85,14 @@ export const HONESTY = Object.freeze([
   Object.freeze({ id: 'roles', text: 'The case text describes people by role and team, never by name; that wording is the text of record.' }),
   Object.freeze({ id: 'names', text: 'Names come from public sources, each cited with the name in the People panel; they identify who a role refers to and are not findings about anyone\'s conduct.' }),
   Object.freeze({ id: 'names-shown', text: 'A name is shown beside a role phrase only where a cited source links the two; the role wording stays as it is. The Show names switch hides every name.' }),
-  Object.freeze({ id: 'positions', text: 'The map shows the place of the entry being read, by how the account gives it. One stated place is a solid marker: a route waypoint (camp positions are unverified) or a point placed by altitude along a straight-chord route line, which is approximate; where the case marks that place as disputed the marker is dashed. A span is drawn as its ends or parts, and a place given in more than one way as a dashed marker for each, labelled as one version where the case marks the place as disputed; the tool does not choose between them. A place given only relative to another, or not given, is said in words and not drawn, and a team said to be at such a place is not drawn either. A team is drawn only at an entry where the account places it, at the waypoint or altitude given for it, with the words of the account it rests on; where only part of a team is meant, that is said. A team the account does not place at an entry, and a team label that covers several separate parties, is listed as not placed by the account. Nothing is carried forward from an earlier entry and nothing is interpolated. Where no place can be drawn, no position is shown.' }),
+  Object.freeze({ id: 'positions', text: 'The map shows the place of the entry being read, by how the account gives it. One stated place is a solid marker: a route waypoint (some camp positions are unverified; the list of waypoints says which) or a point placed by altitude between two waypoints, which is approximate; where the case marks that place as disputed the marker is dashed. A span is drawn as its ends or parts, and a place given in more than one way as a dashed marker for each, labelled as one version where the case marks the place as disputed; the tool does not choose between them. A place given only relative to another, or not given, is said in words and not drawn, and a team said to be at such a place is not drawn either. A team is drawn only at an entry where the account places it, at the waypoint or altitude given for it, with the words of the account it rests on; where only part of a team is meant, that is said. A team the account does not place at an entry, and a team label that covers several separate parties, is listed as not placed by the account. Nothing is carried forward from an earlier entry and nothing is interpolated. Where no place can be drawn, no position is shown.' }),
 ]);
 
 export const WHAT_IF_NOTE = HONESTY.find((h) => h.id === 'what-if').text;
 
 export const FLAGS = Object.freeze([
   'Replay order: entries are ordered by local date; entries with a time of day are ordered by that time; an entry with a date only keeps the place it has in the case file among that day\'s entries (orderBasis says which applied).',
-  'Step positions: a step has a position only where the case marks its place as stated. A waypoint position is the route file\'s waypoint (positionVerified is false for every camp at present); an altitude-only position is a straight-line interpolation by altitude between the two route waypoints whose typical altitudes bracket it, and is withheld when the altitude lies outside the route or fits more than one stretch. The options of a span or of alternatives, and the place of each team, are placed the same way, each on its own.',
+  'Step positions: a step has a position only where the case marks its place as stated. A waypoint position is the route file\'s waypoint (its positionVerified flag is carried; with a placement, a waypoint that is not placed on the terrain gives no position and nothing is placed on a leg without a line); an altitude-only position is a straight-line interpolation by altitude between the two route waypoints whose typical altitudes bracket it, and is withheld when the altitude lies outside the route or fits more than one stretch. The options of a span or of alternatives, and the place of each team, are placed the same way, each on its own.',
   'Altitudes in a case are the figures its sources give and can differ from the route file\'s waypoint altitudes; the step keeps the case figure and the map position uses the route waypoint.',
   'Team places come from the case file\'s teamPlaces, set by hand for every team on every entry from the words of the account (the basis). A team is placed at an entry only when its item says "entry-place" or "elsewhere" and gives a waypoint or an altitude, and only when the case marks the team as located; a team said to be at the place of an entry is not placed where that place is given only relative to another place or not at all; an altitude without a waypoint has to be a figure in the words of the entry; a team label that covers several separate parties is never placed. An item can mean only part of a team (its "part"). Team tracks use these places only. A team is not a single point, so an interpolated position is a drawing aid marked estimated, never a statement of where anyone was. No interpolation is made across an entry of that team that has no place for it, across entries without a time of day, or backwards in time. The Replay view uses neither tracks nor interpolation for its map: it draws the current entry only.',
   'The Disputed tag on an entry is the case file\'s disputeAbout, set by hand for that entry with a note on what differs. Links from the disputed points of the case to entries are a separate thing, made automatically from wording: a disputed point is tied to the entry that shares most of its distinctive words (a point about when something happened only to entries whose time is marked disputed, a point naming a day only to entries of that day). Many disputed points are left unlinked; a link can be wrong; each carries its basis.',
@@ -480,12 +480,22 @@ export function createCaseLoader({ fetch, readFile, baseUrl = './data/' } = {}) 
 
 // ---------- route geometry ----------
 
-function routeLine(route, peak) {
+// placement (core/routes.js routePlacement, optional): which waypoints are placed on the terrain
+// in hand, and the line between them. With it, a waypoint that is not placed gives no position,
+// nothing is placed on a leg that has no line, and a leg that follows a mapped line is followed.
+function routeLine(route, peak, placement = null) {
   const pts = routePolylineKm(route, peak);
   const cumKm = [0];
   for (let i = 1; i < pts.length; i++) cumKm.push(cumKm[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-  return { pts, cumKm, wps: route.waypoints };
+  const usable = placement && placement.waypoints?.length === pts.length ? placement : null;
+  return { pts, cumKm, wps: route.waypoints, placement: usable, peak };
 }
+
+const legHasLine = (line, i) => !line.placement || line.placement.legs[i]?.kind !== 'gap';
+const notPlacedReason = (line, i) => {
+  const w = line.placement?.waypoints[i];
+  return w && !w.placed ? `${w.name} is ${w.reason}` : null;
+};
 
 // Point at route parameter s = waypoint index + fraction of the chord to the next waypoint.
 function pointAtParam(line, s) {
@@ -496,6 +506,20 @@ function pointAtParam(line, s) {
   const b = line.wps[Math.min(i + 1, last)];
   const pa = line.pts[i];
   const pb = line.pts[Math.min(i + 1, last)];
+  if (line.placement) {
+    // No point on a leg without a line; on a mapped leg, the point on the mapped line.
+    const on = last === 0 ? null : pointOnLeg(line.placement, i, f);
+    if (!on) return null;
+    return {
+      lat: line.peak.lat + on.y / KM_PER_DEG_LAT,
+      lon: line.peak.lon + on.x / (Math.cos((line.peak.lat * Math.PI) / 180) * KM_PER_DEG_LON_EQ),
+      xKm: on.x, yKm: on.y,
+      routeAltM: pa.altM + (pb.altM - pa.altM) * f,
+      routeKm: line.cumKm[i] + (line.cumKm[Math.min(i + 1, last)] - line.cumKm[i]) * f,
+      fromWaypointId: a.id,
+      toWaypointId: b.id,
+    };
+  }
   return {
     lat: a.lat + (b.lat - a.lat) * f,
     lon: a.lon + (b.lon - a.lon) * f,
@@ -522,8 +546,8 @@ function paramAtRouteKm(line, km) {
  * position is null unless the place names a route waypoint or gives an altitude
  * that fits exactly one stretch of the route line.
  */
-export function positionForPlace(place, route, peak) {
-  return resolvePlace(place, routeLine(route, peak), route);
+export function positionForPlace(place, route, peak, placement = null) {
+  return resolvePlace(place, routeLine(route, peak, placement), route);
 }
 
 function resolvePlace(place, line, route) {
@@ -533,6 +557,8 @@ function resolvePlace(place, line, route) {
     const i = line.wps.findIndex((w) => w.id === place.waypointId);
     if (i < 0) return none(`waypoint "${place.waypointId}" is not on route "${route.id}"`);
     const w = line.wps[i];
+    // Named, but its listed position does not match the ground: said in words, never drawn.
+    if (notPlacedReason(line, i)) return none(notPlacedReason(line, i));
     return {
       position: {
         lat: w.lat, lon: w.lon, xKm: line.pts[i].x, yKm: line.pts[i].y,
@@ -551,17 +577,22 @@ function resolvePlace(place, line, route) {
   }
   if (!isNum(place.altM)) return none('the account names no route waypoint and gives no altitude');
   const params = [];
+  let onMissingStretch = false;
   for (let i = 0; i < line.pts.length - 1; i++) {
     const a = line.pts[i].altM;
     const b = line.pts[i + 1].altM;
     if (!isNum(a) || !isNum(b)) continue;
     if (place.altM < Math.min(a, b) || place.altM > Math.max(a, b)) continue;
+    // The altitude fits this leg, but the leg has no line on the terrain to put a point on.
+    if (!legHasLine(line, i)) { onMissingStretch = true; continue; }
     const s = i + (a === b ? 0 : (place.altM - a) / (b - a));
     if (!params.some((p) => Math.abs(p - s) < 1e-9)) params.push(s);
   }
+  if (params.length === 0 && onMissingStretch) return none(`altitude ${place.altM} m lies on a stretch of the route with no line placed on the terrain (a waypoint there is not placed)`);
   if (params.length === 0) return none(`altitude ${place.altM} m lies outside the altitudes of the route waypoints`);
   if (params.length > 1) return none(`altitude ${place.altM} m fits more than one stretch of the route line`);
   const pt = pointAtParam(line, params[0]);
+  if (!pt) return none(`altitude ${place.altM} m lies on a stretch of the route with no line placed on the terrain`);
   return {
     position: {
       lat: pt.lat, lon: pt.lon, xKm: pt.xKm, yKm: pt.yKm,
@@ -775,7 +806,7 @@ function buildTracks(teams, steps) {
  * lessons, weather, notKnown, honesty, flags }. Throws when the case is invalid
  * or the route/peak do not belong to it.
  */
-export function buildReplay(caseData, route, peak) {
+export function buildReplay(caseData, route, peak, { placement = null } = {}) {
   const errors = validateCase(caseData);
   if (errors.length) {
     const err = new Error(`buildReplay: invalid case (${errors.length} problem${errors.length === 1 ? '' : 's'}): ${errors.slice(0, 3).join('; ')}`);
@@ -786,7 +817,7 @@ export function buildReplay(caseData, route, peak) {
   if (!isObj(peak) || peak.id !== caseData.peakId) throw new Error(`buildReplay: case "${caseData.id}" is on peak "${caseData.peakId}", got "${peak?.id}"`);
 
   const off = caseData.utcOffsetMinutes;
-  const line = routeLine(route, peak);
+  const line = routeLine(route, peak, placement);
   const teamById = new Map(caseData.teams.map((t) => [t.id, t]));
   const decisionsByEntry = new Map();
   caseData.decisionPoints.forEach((d, i) => {
@@ -966,8 +997,14 @@ export function teamPositionAt(replay, teamId, time, { interpolate = false } = {
       const f = (ms - seg.fromTimeMs) / (seg.toTimeMs - seg.fromTimeMs);
       const km = last.position.routeKm + (next.position.routeKm - last.position.routeKm) * f;
       const line = replay.routeLine;
-      const pt = pointAtParam(line, paramAtRouteKm(line, km));
-      estimated = {
+      const sNow = paramAtRouteKm(line, km);
+      // Every leg between the two entries must have a line; otherwise nothing is estimated.
+      const s0 = Math.min(last.position.routeParam, next.position.routeParam), s1 = Math.max(last.position.routeParam, next.position.routeParam);
+      let unbroken = true;
+      for (let i = Math.floor(s0); i < Math.ceil(s1) && i < line.pts.length - 1; i++) if (!legHasLine(line, i)) unbroken = false;
+      const pt = unbroken ? pointAtParam(line, sNow) : null;
+      if (!pt) noEstimateReason = 'the route between these two entries has a stretch with no line placed on the terrain (a waypoint there is not placed)';
+      else estimated = {
         lat: pt.lat, lon: pt.lon, xKm: pt.xKm, yKm: pt.yKm, routeKm: pt.routeKm,
         altM: null, // the account gives no altitude here
         routeAltM: pt.routeAltM,
@@ -975,7 +1012,7 @@ export function teamPositionAt(replay, teamId, time, { interpolate = false } = {
         positionBasis: POSITION_BASIS.interpolated,
         betweenStepIndexes: [seg.fromStepIndex, seg.toStepIndex],
         timeCertaintyOfEnds: seg.timeCertaintyOfEnds,
-        note: 'Even pace along a straight-chord route line is assumed between the two entries. The account does not say where the team was in between, and its members may have been apart.',
+        note: 'Even pace along the mapped line, or a straight line between waypoints where none is mapped, is assumed between the two entries. The account does not say where the team was in between, and its members may have been apart.',
       };
     } else noEstimateReason = 'interpolation not requested';
   } else if (!stated) {

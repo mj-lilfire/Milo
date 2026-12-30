@@ -1,0 +1,180 @@
+{
+ "note": "Recorded 2026-12-30 with the code as it was at the last commit before eleven peaks were moved to the finer terrain files (git archive of HEAD; the same snapshot reproduced the K2 fixture). Regenerate only for a deliberate change to GLO-30 results.",
+ "peakId": "kangchenjunga",
+ "routeId": "kangchenjunga-sw-face",
+ "file": "kangchenjunga",
+ "elevPlusMinusM": 104,
+ "profile": {
+  "samples": 217,
+  "stepKm": 0.031281,
+  "ascentM": 3105.132447,
+  "descentM": 496.817111,
+  "ascentRangeM": {
+   "min": 2832.982742,
+   "max": 3313.132447
+  },
+  "totalDistKm": 6.691753
+ },
+ "runout": {
+  "releaseCells": 331191,
+  "pathCountSha": "c3189af855bf2a562c6a8b211289e9d45d4be5f4c7cb7605acfbcacd1fc79485"
+ },
+ "sections": [
+  {
+   "id": "bc-to-c1",
+   "samples": 74,
+   "slopeDeg": {
+    "min": 6.864212,
+    "max": 53.881322,
+    "mean": 30.096718
+   },
+   "band": 0.418919,
+   "runout": 0.608108,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 27,
+    "moderate": 11,
+    "high": 26,
+    "very-high": 10
+   },
+   "drop": {
+    "min": 243.908262,
+    "max": 493.99862
+   },
+   "lee": 0,
+   "ascentM": 128.895718
+  },
+  {
+   "id": "c1-to-c2",
+   "samples": 44,
+   "slopeDeg": {
+    "min": 8.168,
+    "max": 53.756739,
+    "mean": 29.531091
+   },
+   "band": 0.136364,
+   "runout": 0.818182,
+   "fall": "high",
+   "classCounts": {
+    "not-indicated": 11,
+    "moderate": 19,
+    "high": 14,
+    "very-high": 0
+   },
+   "drop": {
+    "min": 259.77164,
+    "max": 276.777869
+   },
+   "lee": 0.045455,
+   "ascentM": 519.286532
+  },
+  {
+   "id": "c2-to-c3",
+   "samples": 42,
+   "slopeDeg": {
+    "min": 15.628907,
+    "max": 65.972169,
+    "mean": 48.223524
+   },
+   "band": 0.190476,
+   "runout": 0.428571,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 2,
+    "moderate": 1,
+    "high": 9,
+    "very-high": 30
+   },
+   "drop": {
+    "min": 760.769457,
+    "max": 1086.316789
+   },
+   "lee": 0.02381,
+   "ascentM": 1114.399179
+  },
+  {
+   "id": "c3-to-c4",
+   "samples": 33,
+   "slopeDeg": {
+    "min": 13.651761,
+    "max": 50.183628,
+    "mean": 31.848713
+   },
+   "band": 0.424242,
+   "runout": 0.636364,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 4,
+    "moderate": 10,
+    "high": 17,
+    "very-high": 2
+   },
+   "drop": {
+    "min": 297.294162,
+    "max": 313.811075
+   },
+   "lee": 0,
+   "ascentM": 535.168143
+  },
+  {
+   "id": "summit-day",
+   "samples": 28,
+   "slopeDeg": {
+    "min": 27.95795,
+    "max": 54.072678,
+    "mean": 44.003588
+   },
+   "band": 0.464286,
+   "runout": 0.785714,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 0,
+    "moderate": 2,
+    "high": 17,
+    "very-high": 9
+   },
+   "drop": {
+    "min": 402.546289,
+    "max": 606.819145
+   },
+   "lee": 0,
+   "ascentM": 807.382875
+  }
+ ],
+ "point": {
+  "x": -1.150192,
+  "y": -1.386875,
+  "elevM": 7140.323982,
+  "slopeDeg": 26.207705,
+  "aspectDeg": 238.053373,
+  "avalanche": "below-band",
+  "runoutTraces": 1,
+  "fall": "moderate",
+  "fallSlopeDeg": 26.207705,
+  "wind": "windward",
+  "basis": "geometry-only, 30 m terrain, not an avalanche forecast"
+ },
+ "cells": {
+  "count": 1242,
+  "sampled": 1704,
+  "counts": {
+   "avalanche": 678,
+   "runout": 1059,
+   "fall": 0,
+   "lee": 0
+  },
+  "cellKm": 0.0625
+ },
+ "mesh": {
+  "cols": 513,
+  "rows": 513,
+  "triangles": 524288,
+  "positionsSha": "5d80a159c7942d0f0d01b23bc6a3c8b8495478a128a540b1099bf63c2766d048"
+ },
+ "lineOfSight": {
+  "visible": true,
+  "minClearanceM": 6.884213,
+  "distKm": 6.681433,
+  "basis": "geometric, about 30 m terrain surface, no refraction or diffraction"
+ }
+}

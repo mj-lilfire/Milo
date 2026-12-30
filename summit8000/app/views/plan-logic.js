@@ -5,7 +5,7 @@
 import {
   templatePlan, validatePlan, simulatePlan, comparePlans, PRIOR_ACCLIMATISATION, TEMPLATE_PLACEHOLDER_START_DATE,
 } from '../../core/simulate.js';
-import { routePolylineKm, routeUtcOffsetMinutes } from '../../core/routes.js';
+import { routePolylineKm, routeUtcOffsetMinutes, pointOnLeg } from '../../core/routes.js';
 import { REFERENCE_CYLINDER_LITRES } from '../../core/plan.js';
 import { localTimeFor } from '../scenario.js';
 import { fmtNum, DASH } from '../ui.js';
@@ -17,7 +17,7 @@ export const FILE_VERSION = 1;
 export const NO_SOURCED = 'no sourced value';
 export const SINGLE_FIGURE = 'single listed figure; spread not known';
 export const STORAGE_NOTE = 'Plans on this screen are kept in this browser\u2019s local storage, on this device only. They are not sent anywhere and are not shared with other browsers or people. Save a plan to a file to keep or pass it on.';
-export const PLANNED_NOTE = 'Planned positions, not tracked: each marker is where the plan\u2019s listed durations put the team at the clock time, placed on straight lines between unverified waypoint positions.';
+export const PLANNED_NOTE = 'Planned positions, not tracked: each marker is where the plan\u2019s listed durations put the team at the clock time, placed on the mapped route line where there is one and otherwise on a straight link between two waypoints, which is not the route.';
 export const PRIOR_LABELS = Object.freeze({
   none: 'None: arrives from the residence altitude',
   partial: 'Partial: counted as 7 days already at the first night\u2019s altitude',
@@ -871,11 +871,14 @@ const RUNS = Object.freeze([
  * midpoints. A leg without a duration ends the timeline: nothing is placed beyond it.
  * Returns null when no push is entered.
  */
-export function playbackModel(result, route, peak) {
+export function playbackModel(result, route, peak, placement = null) {
   const sd = result.summitDay;
   if (!sd) return null;
   const poly = routePolylineKm(route, peak);
-  const at = new Map(poly.map((p) => [p.id, p]));
+  // placement (core/routes.js routePlacement): a waypoint that is not placed on the terrain
+  // gives no planned position, and nothing is placed on a leg that has no line.
+  const usable = placement && placement.waypoints?.length === poly.length ? placement : null;
+  const at = new Map(poly.map((p, index) => [p.id, { ...p, index, placed: usable ? usable.waypoints[index].placed : true, reason: usable ? usable.waypoints[index].reason : null }]));
   const startMs = Date.parse(sd.start.utc);
   const legs = [...sd.ascent.legs, ...sd.descent.legs];
   const runFor = (run) => {
@@ -904,7 +907,9 @@ export function playbackModel(result, route, peak) {
     complete: runs.every((r) => r.complete),
     reason: endMs > startMs ? null : `The first leg of the push (${name(legs[0]?.fromWaypointId)} to ${name(legs[0]?.toWaypointId)}) has no sourced duration, so no planned position can be placed after the start.`,
     limit: stopped ? `Placed as far as ${name(stopped.fromWaypointId)}: the leg ${name(stopped.fromWaypointId)} to ${name(stopped.toWaypointId)} has no sourced duration, and nothing is assumed for it.` : null,
-    runs, waypoints: at,
+    runs, waypoints: at, placement: usable,
+    // Said beside the playback when part of the push cannot be placed.
+    notPlaced: usable ? [...new Set(legs.flatMap((l) => [l.fromWaypointId, l.toWaypointId]))].map((id) => at.get(id)).filter((w) => w && !w.placed).map((w) => ({ id: w.id, name: shortName(w.name), reason: w.reason })) : [],
   };
 }
 
@@ -917,6 +922,9 @@ export function positionsAt(model, tMs) {
     const base = { run: run.id, label: run.label, runWords: run.words };
     const place = (id, state, words) => {
       const p = model.waypoints.get(id);
+      if (p && p.placed === false) {
+        return { ...base, state, words: `${words}. Not shown on the terrain: ${name(id)} is not placed on it`, xKm: null, yKm: null, altM: p.altM ?? null, atWaypointId: id, notShown: true };
+      }
       return { ...base, state, words, xKm: p?.x ?? null, yKm: p?.y ?? null, altM: p?.altM ?? null, atWaypointId: id };
     };
     if (tMs <= k[0].tMs) return place(k[0].id, 'before-start', `at ${name(k[0].id)}, before the push starts`);
@@ -932,9 +940,22 @@ export function positionsAt(model, tMs) {
     const pa = model.waypoints.get(a.id);
     const pb = model.waypoints.get(b.id);
     const mix = (u, v) => (isNum(u) && isNum(v) ? u + (v - u) * f : null);
+    const state = b.direction === 'down' ? 'descending' : 'climbing';
+    const words = `${state} between ${name(a.id)} and ${name(b.id)}, ${Math.round(f * 100)} % of the leg by time`;
+    if (model.placement && pa && pb) {
+      const missing = [pa, pb].filter((w) => w.placed === false).map((w) => shortName(w.name));
+      if (missing.length) {
+        return { ...base, state, words: `${words}. Not shown on the terrain: ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} not placed on it, so there is nothing to place it along`, xKm: null, yKm: null, altM: mix(pa.altM, pb.altM), atWaypointId: null, notShown: true };
+      }
+      // Along the leg: the mapped line where the route has one, a straight link otherwise, by the share of time.
+      if (Math.abs(pa.index - pb.index) === 1) {
+        const up = pb.index > pa.index;
+        const on = pointOnLeg(model.placement, Math.min(pa.index, pb.index), up ? f : 1 - f);
+        if (on) return { ...base, state, words, xKm: on.x, yKm: on.y, altM: mix(pa.altM, pb.altM), atWaypointId: null };
+      }
+    }
     return {
-      ...base, state: b.direction === 'down' ? 'descending' : 'climbing',
-      words: `${b.direction === 'down' ? 'descending' : 'climbing'} between ${name(a.id)} and ${name(b.id)}, ${Math.round(f * 100)} % of the leg by time`,
+      ...base, state, words,
       xKm: mix(pa?.x, pb?.x), yKm: mix(pa?.y, pb?.y), altM: mix(pa?.altM, pb?.altM), atWaypointId: null,
     };
   });

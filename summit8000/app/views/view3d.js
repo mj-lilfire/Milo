@@ -4,7 +4,7 @@
 // terrain model (its grid and source are read from the terrain file) or of the route data, with
 // its range; nothing here is a verdict.
 
-import { el, clear, fill, label, chip, sampleChip, limitsDetails, fmtNum, fmtRange, NO_VALUE, CONTROLS_HELP, summitHeightNote } from '../ui.js';
+import { el, clear, fill, label, chip, sampleChip, limitsDetails, waypointStatusList, fmtNum, fmtRange, NO_VALUE, CONTROLS_HELP, summitHeightNote } from '../ui.js';
 import { LIMITS as SOLAR_LIMITS } from '../solar.js';
 import * as L from './view3d-logic.js';
 
@@ -35,8 +35,13 @@ function mount(host, ctx) {
   const { route, peak, terrain, scenario } = st;
   if (!route || !peak) throw new Error('no route is selected');
 
-  const poly = core.routes.routePolylineKm(route, peak);
-  const summit = poly.at(-1);
+  // Only waypoints placed on the terrain can be stood at or sighted from; the others are
+  // listed, greyed in the menus, and their listed positions are never used.
+  const placement = core.routes.routePlacement(route, peak, terrain ?? null);
+  const poly = placement.placed;
+  const summitWp = placement.waypoints.at(-1);
+  const summit = summitWp?.placed ? summitWp : null;
+  const notPlacedOptions = () => placement.notPlaced.map((w) => el('option', { value: `x:${w.id}`, disabled: true }, `${shortName(w.name)} \u00b7 not placed on the terrain`));
   const tz = scenario?.localTime ?? { utcOffsetMinutes: 0, label: 'UTC' };
   const elevPm = terrain?.elevUncertainty?.plusMinusM ?? null;
   // Words for the terrain in hand: its grid spacing and source, read from the file's metadata.
@@ -51,7 +56,7 @@ function mount(host, ctx) {
   const state = {
     standId: poly[0]?.id ?? null,
     dayStartMs: 0, minutes: 0, followClock: true, presets: [], landmarks: null,
-    los: { a: poly[0] ? { wp: poly[0].id } : null, b: summit && poly.length > 1 ? { wp: summit.id } : null },
+    los: { a: poly[0] ? { wp: poly[0].id } : null, b: poly.length > 1 ? { wp: poly.at(-1).id } : null },
     ownSun: null, // the sun this view's time control last set
     arming: null, // null | 'a' | 'b': which end the next pick on the terrain sets
     camKey: '', camMode: null, routeLine: true,
@@ -97,13 +102,14 @@ function mount(host, ctx) {
   // The terrain view's own caption would open underneath this view's panels, so its text is
   // moved into the limits list here instead.
   const caption = terrainHost.querySelector('.tv__caption');
-  const captionSummary = caption?.querySelector('summary')?.textContent ?? null;
+  const captionSummary = caption ? [...caption.querySelectorAll('.tv__caption-text > *')].map((n) => n.textContent).join(' \u00b7 ') : null;
   const captionItems = caption ? [...caption.querySelectorAll('li')].map((li) => li.textContent) : [];
   if (caption) caption.hidden = true;
 
   // ---------- viewpoint ----------
   const standSelect = el('select', { id: 'v3d-stand' },
-    poly.map((w) => el('option', { value: w.id }, `${shortName(w.name)} \u00b7 ${altText(w)}`)));
+    poly.map((w) => el('option', { value: w.id }, `${shortName(w.name)} \u00b7 ${altText(w)}${w.mark === 'derived' ? ' \u00b7 derived' : ''}`)),
+    notPlacedOptions());
   const standBtn = el('button', { type: 'button', class: 'btn', 'aria-pressed': 'false' }, 'Stand here');
   const orbitBtn = el('button', { type: 'button', class: 'btn', 'aria-pressed': 'true' }, 'Free orbit');
   function standAt(id) {
@@ -126,7 +132,10 @@ function mount(host, ctx) {
   }
   routeBtn.addEventListener('click', () => setRouteLine(!state.routeLine));
   const canStand = view.webgl !== false && poly.length > 0;
-  standSelect.disabled = standBtn.disabled = orbitBtn.disabled = routeBtn.disabled = !canStand;
+  standSelect.disabled = standBtn.disabled = orbitBtn.disabled = !canStand;
+  // With no mapped line there is nothing for this switch to show.
+  routeBtn.disabled = !canStand || !placement.mapped;
+  if (!placement.mapped) { routeBtn.setAttribute('aria-pressed', 'false'); routeBtn.title = core.routes.NO_MAPPED_LINE; }
 
   // ---------- time of day ----------
   const dateText = el('span', { class: 'v3d__date' });
@@ -235,7 +244,8 @@ function mount(host, ctx) {
     const sel = losSelects[end], e = state.los[end];
     fill(sel,
       el('option', { value: '' }, 'Choose a point'),
-      ...poly.map((w) => el('option', { value: w.id }, shortName(w.name))),
+      ...poly.map((w) => el('option', { value: w.id }, `${shortName(w.name)}${w.mark === 'derived' ? ' \u00b7 derived' : ''}`)),
+      ...notPlacedOptions(),
       e && !e.wp ? el('option', { value: PICK }, 'Picked point') : null);
     sel.value = e ? (e.wp ?? PICK) : '';
   }
@@ -256,11 +266,15 @@ function mount(host, ctx) {
     view.setMarkers(markers);
 
     // What the result is weighed against (core losAllowance): the terrain's own allowance on a
-    // 30 m file; the 30 m model's on the finer grid, whose own figure rests on one summit check,
-    // and wherever the line crosses blocks that hold filled terrain.
+    // 30 m file. On a finer file, its own allowance only when every sample on the line is
+    // measured data; the 30 m model's as soon as any sample is filled or altered terrain.
     const la = core.terrain.losAllowance(terrain, los);
     const sum = L.losSummary(los, la.settleM, { allowanceNote: la.note });
     const facts = [...sum.facts];
+    if (los && Number.isFinite(los.minClearanceM) && la.applied !== 'own' && la.note) {
+      // Said on its own line whatever the result: which allowance settled it, and why.
+      facts.push({ label: 'Allowance used', value: `\u00b1${fmtNum(la.settleM)} m`, note: la.applied === 'measured' ? 'every sample on the line is measured 8 m data' : 'the 30 m model\u2019s allowance: part of the line is filled terrain, or the line could not be shown to be all measured' });
+    }
     if (los?.gapFill?.crossesFilled) {
       facts.push({
         label: 'Filled terrain on the line',
@@ -315,7 +329,7 @@ function mount(host, ctx) {
   } else {
     losBody.append(el('p', { class: 'v3d-los__none' }, embedded
       ? 'Line of sight is computed from the elevation model, which a page inside the 3D host does not load. Open the standalone page for it.'
-      : `Line of sight and the height under the cursor need a terrain model. There is none for ${peak.name} yet, so this view shows the route line at its listed altitudes only.`));
+      : `Line of sight and the height under the cursor need a terrain model. There is none for ${peak.name} yet, so this view shows the route\u2019s waypoints at their listed altitudes only.`));
   }
 
   function setLosEnd(point) {
@@ -331,17 +345,27 @@ function mount(host, ctx) {
     ? 'The 3D host draws the terrain. This page sends it the viewpoint, the sun and the weather scenario, and shows the camera and picked points the host reports.'
     : terrain
     ? `Browser preview built from ${words.grid} elevation data${words.sourceShort ? ` (${words.sourceShort}${terrain.gapFill ? ', gaps filled from the 30 m model' : ''})` : ''}. Rock and snow are generated from slope and altitude, not photographed. The photoreal viewer is the Unreal build.`
-    : `Browser preview. There is no terrain model for ${peak.name} yet, so the route is drawn as a schematic line at listed altitudes. The photoreal viewer is the Unreal build.`;
+    : `Browser preview. There is no terrain model for ${peak.name} yet, so the route\u2019s waypoints are drawn at listed altitudes. The photoreal viewer is the Unreal build.`;
   // Said in the always-visible note, not only inside the closed limits list.
-  const unverifiedNote = route.waypoints.every((w) => w.positionVerified) ? ''
-    : ' Route line schematic: waypoint positions are unverified in the route data (dashed ring).';
+  const pc = placement.counts;
+  const unverifiedNote = [
+    placement.mapped ? ` Route line mapped in OpenStreetMap (${core.routes.OSM_CREDIT}).` : ` ${core.routes.NO_MAPPED_LINE}; only its placed waypoints are drawn.`,
+    !placement.mapped && placement.usesOsm ? ` Some waypoint positions are from OpenStreetMap (${core.routes.OSM_CREDIT}).` : '',
+    ` Waypoint positions: ${[pc.verified && `${pc.verified} verified`, pc.derived && `${pc.derived} derived`, pc.unverifiedDrawn && `${pc.unverifiedDrawn} unverified (dashed ring)`, pc.notPlaced && `${pc.notPlaced} not placed`].filter(Boolean).join(', ')}.`,
+    summitWp?.terrainLow ? ` The summit is ${summitWp.terrainLow}.` : '',
+    pc.notPlaced ? ` ${pc.notPlaced} of ${pc.total} waypoints are not placed on the terrain: \u201cStand here\u201d and line of sight are offered from placed waypoints only, and the list below says why each of the others is left out.` : '',
+  ].join('');
   const limitItems = [
     captionSummary,
     ...captionItems,
     terrain ? core.terrain.FLAGS.find((f) => f.startsWith('lineOfSight')) ?? null : null,
-    terrain ? `A line of sight is drawn between surface points on the ${words.grid} model. Rock steps, cornices and anything smaller than the grid are not in it, and waypoint positions are unverified.${terrain.gapFill ? ` A result is called blocked or not blocked only when it clears \u00b1${core.terrain.losAllowance(terrain).settleM} m, the 30 m model\u2019s allowance: the finer grid\u2019s own figure rests on one summit comparison. Where the line crosses blocks that hold terrain filled from the 30 m model, the result says so.` : ''}` : null,
+    terrain ? `A line of sight is drawn between surface points on the ${words.grid} model. Rock steps, cornices and anything smaller than the grid are not in it, and a line from a waypoint is only as good as that waypoint\u2019s position (the waypoint list says which are verified).${terrain.gapFill ? (terrain.gapFill.mode === 'mask'
+      ? ` A result is weighed against \u00b1${core.terrain.losAllowance(terrain).heightsM} m only when every sample on the line is measured 8 m data; if any sample is filled or altered terrain it is weighed against \u00b1${core.terrain.losAllowance(terrain).settleM} m, the 30 m model\u2019s allowance. The result says which was used.`
+      : ` A result is called blocked or not blocked only when it clears \u00b1${core.terrain.losAllowance(terrain).settleM} m, the 30 m model\u2019s allowance: the finer grid\u2019s own figure rests on one summit comparison. Where the line crosses blocks that hold terrain filled from the 30 m model, the result says so.`) : ''}` : null,
     ...SOLAR_LIMITS,
-    'Distance to the summit is a straight line from the camera to the summit waypoint. Its range covers the elevation allowance only; horizontal position error is not known.',
+    summit
+      ? 'Distance to the summit is a straight line from the camera to the summit waypoint. Its range covers the elevation allowance only; horizontal position error is not known.'
+      : 'Distance to the summit is not given: the summit waypoint is not placed on the terrain, so its listed position is not used.',
     'The date and clock come from the scenario. While the Sample data chip shows, they are synthetic.',
     view.webgl === false ? null : CONTROLS_HELP,
   ].filter(Boolean);
@@ -351,6 +375,7 @@ function mount(host, ctx) {
       el('p', {}, previewNote, unverifiedNote),
       terrain?.loadNote && el('p', { class: 'v3d__terrain-note', role: 'status' }, terrain.loadNote),
       summitHeightNote(peak, terrain) && el('p', { class: 'v3d__summit-height' }, summitHeightNote(peak, terrain)),
+      waypointStatusList(placement, { statusLine: core.routes.waypointStatusLine, notes: core.routes.placementNotes(placement).slice(1) }),
       limitsDetails('Limits of this view', [...new Set(limitItems)])));
 
   // ---------- camera readouts ----------
@@ -389,10 +414,10 @@ function mount(host, ctx) {
     }
     ro.bearing.value.textContent = `${fmtNum(cam.bearingDeg)}\u00b0`;
     ro.bearing.sub.textContent = `${word}, from true north`;
-    const d = L.distanceToSummit(cam, summit, Math.max(pmAt(cam.xKm, cam.yKm), pmAt(summit.x, summit.y)));
+    const d = summit ? L.distanceToSummit(cam, summit, Math.max(pmAt(cam.xKm, cam.yKm), pmAt(summit.x, summit.y))) : null;
     ro.summit.value.textContent = d ? `${d.km.toFixed(1)} km` : NO_VALUE;
     // Without terrain there is no elevation allowance to spread the figure over.
-    ro.summit.sub.textContent = !d ? '' : (elevPm ? `range ${fmtRange(d.minKm, d.maxKm, 'km', 2)} \u00b7 straight line` : 'straight line; range not known');
+    ro.summit.sub.textContent = !summit ? 'summit waypoint not placed on the terrain' : !d ? '' : (elevPm ? `range ${fmtRange(d.minKm, d.maxKm, 'km', 2)} \u00b7 straight line` : 'straight line; range not known');
   }
 
   // ---------- height under the cursor ----------

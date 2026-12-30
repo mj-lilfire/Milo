@@ -1,0 +1,156 @@
+{
+ "note": "Recorded 2026-12-30 with the code as it was at the last commit before eleven peaks were moved to the finer terrain files (git archive of HEAD; the same snapshot reproduced the K2 fixture). Regenerate only for a deliberate change to GLO-30 results.",
+ "peakId": "dhaulagiri",
+ "routeId": "dhaulagiri-ne-ridge",
+ "file": "dhaulagiri",
+ "elevPlusMinusM": 49,
+ "profile": {
+  "samples": 250,
+  "stepKm": 0.031281,
+  "ascentM": 3574.333028,
+  "descentM": 182.159921,
+  "ascentRangeM": {
+   "min": 3345.696112,
+   "max": 3770.333028
+  },
+  "totalDistKm": 7.741335
+ },
+ "runout": {
+  "releaseCells": 437067,
+  "pathCountSha": "bce553e0134219be5bd155c615655df2224011543794dc5768f763aa9b8b0ea3"
+ },
+ "sections": [
+  {
+   "id": "bc-to-c1",
+   "samples": 95,
+   "slopeDeg": {
+    "min": 9.372926,
+    "max": 54.285016,
+    "mean": 28.52597
+   },
+   "band": 0.368421,
+   "runout": 0.6,
+   "fall": "high",
+   "classCounts": {
+    "not-indicated": 28,
+    "moderate": 33,
+    "high": 34,
+    "very-high": 0
+   },
+   "drop": {
+    "min": 104.134358,
+    "max": 246.051056
+   },
+   "lee": 0,
+   "ascentM": 893.343804
+  },
+  {
+   "id": "c1-to-c2",
+   "samples": 51,
+   "slopeDeg": {
+    "min": 10.298787,
+    "max": 50.206379,
+    "mean": 27.788179
+   },
+   "band": 0.45098,
+   "runout": 0.686275,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 19,
+    "moderate": 8,
+    "high": 22,
+    "very-high": 2
+   },
+   "drop": {
+    "min": 217.561921,
+    "max": 342.934809
+   },
+   "lee": 0,
+   "ascentM": 400.711367
+  },
+  {
+   "id": "c2-to-c3",
+   "samples": 53,
+   "slopeDeg": {
+    "min": 18.073214,
+    "max": 49.11956,
+    "mean": 37.117157
+   },
+   "band": 0.641509,
+   "runout": 0.773585,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 5,
+    "moderate": 7,
+    "high": 10,
+    "very-high": 31
+   },
+   "drop": {
+    "min": 290.927366,
+    "max": 984.282729
+   },
+   "lee": 0.037736,
+   "ascentM": 1139.27978
+  },
+  {
+   "id": "c3-to-summit",
+   "samples": 54,
+   "slopeDeg": {
+    "min": 7.605731,
+    "max": 62.256925,
+    "mean": 36.051209
+   },
+   "band": 0.537037,
+   "runout": 0.537037,
+   "fall": "very-high",
+   "classCounts": {
+    "not-indicated": 4,
+    "moderate": 10,
+    "high": 26,
+    "very-high": 14
+   },
+   "drop": {
+    "min": 453.745382,
+    "max": 1538.576636
+   },
+   "lee": 0.277778,
+   "ascentM": 1140.998076
+  }
+ ],
+ "point": {
+  "x": 2.685251,
+  "y": 1.852865,
+  "elevM": 5844.403968,
+  "slopeDeg": 36.618742,
+  "aspectDeg": 37.16201,
+  "avalanche": "in-release-band",
+  "runoutTraces": 207,
+  "fall": "very-high",
+  "fallSlopeDeg": 38.418074,
+  "wind": "cross",
+  "basis": "geometry-only, 30 m terrain, not an avalanche forecast"
+ },
+ "cells": {
+  "count": 1415,
+  "sampled": 1939,
+  "counts": {
+   "avalanche": 843,
+   "runout": 1246,
+   "fall": 0,
+   "lee": 0
+  },
+  "cellKm": 0.0625
+ },
+ "mesh": {
+  "cols": 513,
+  "rows": 513,
+  "triangles": 524288,
+  "positionsSha": "eb3515054bc7545bb37255c100cc46beb75b41d3f0af185eff41d0aa22baa2d1"
+ },
+ "lineOfSight": {
+  "visible": false,
+  "minClearanceM": -309.397485,
+  "distKm": 5.140825,
+  "basis": "geometric, about 30 m terrain surface, no refraction or diffraction"
+ }
+}

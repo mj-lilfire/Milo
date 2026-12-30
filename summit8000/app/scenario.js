@@ -26,7 +26,7 @@ export const SAMPLE_ASSUMPTIONS = Object.freeze({
 export const SAMPLE_FLAGS = Object.freeze([
   'Sample data: the plan, team, tracker fixes, oxygen figures, decision log and forecast are synthetic and deterministic. They are not observations and not a forecast.',
   'Sample leg times use the route\'s sourced hoursUp midpoint where one exists; elsewhere an invented climb rate of 110 m per hour.',
-  'Sample tracker fixes are placed on straight chords between unverified waypoint positions.',
+  'Sample tracker fixes are placed on straight lines between listed waypoint positions, not on the mapped route line; some of those positions are unverified.',
   'The local time zone is the route data\'s utcOffsetMinutes (standard civil time for the country of the route\'s base camp). A route without that field falls back to a tool convention from the approach side.',
   'The 50 km/h wind threshold is a starting value for the sample only. The threshold is the user\'s own input; no authoritative value exists.',
 ]);
@@ -126,7 +126,7 @@ function positionAt(route, legs, hours) {
         lat: a.lat + (b.lat - a.lat) * t,
         lon: a.lon + (b.lon - a.lon) * t,
         elevM: a.altM.typical + (b.altM.typical - a.altM.typical) * t,
-        legIndex: i, t,
+        legIndex: i, t, basis: [a.id, b.id],
       };
     }
     left -= leg.plannedHours;
@@ -255,7 +255,7 @@ export function buildSampleScenario(route, peak) {
     fixes[m.id] = fixTimes.map((t) => {
       // Never past 97 % of the plan, so nobody in the sample has reached the top.
       const p = held
-        ? { lat: held.lat, lon: held.lon, elevM: held.altM.typical }
+        ? { lat: held.lat, lon: held.lon, elevM: held.altM.typical, basis: [held.id] }
         : positionAt(route, legs, Math.min(totalHours * 0.97, (t - startMs) / HOUR_MS * m.pace));
       return {
         time: new Date(t).toISOString(),
@@ -265,6 +265,9 @@ export function buildSampleScenario(route, peak) {
         velocityKmh: null, courseDeg: null, event: null, text: null,
         validGpsFix: true, inEmergency: false,
         source: 'sample', sample: true,
+        // The waypoints whose listed positions this fix was generated from. A view that does
+        // not place one of them on the terrain leaves the fix out (live-logic withholdSampleFixes).
+        basisWaypointIds: p.basis,
       };
     });
     oxygenLog[m.id] = m.oxygen && m.status === 'climbing'

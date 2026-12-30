@@ -21,7 +21,8 @@
         "max": 5750,
         "typical": 5700
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c1",
@@ -34,7 +35,8 @@
         "max": 6400,
         "typical": 6400
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c2",
@@ -47,7 +49,8 @@
         "max": 7200,
         "typical": 7100
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c3",
@@ -60,20 +63,39 @@
         "max": 7500,
         "typical": 7400
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 28.0942,
-      "lon": 86.6608,
+      "lat": 28.0967465,
+      "lon": 86.659634,
       "altM": {
         "min": 8188,
         "max": 8188,
         "typical": 8188
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/288180659",
+        "url": "https://www.openstreetmap.org/node/288180659",
+        "osmTimestamp": "2026-12-26T20:08:05Z",
+        "osmVersion": 29,
+        "tags": {
+          "ele": "8201",
+          "name": "चोयु 卓奥友峰 ཇོ་བོ་དབུ་ཡ",
+          "name:en": "Cho Oyu",
+          "natural": "peak",
+          "wikidata": "Q170089"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Summit peak node (tag ele=8201). Cho Oyu has a wide summit plateau; the grid maximum (8153 m at 28.09694,86.66028) is about 65 m east of this node. osmTags is a subset of the tags on the object.",
+        "uncertaintyM": 150
+      }
     }
   ],
   "sections": [
@@ -188,10 +210,11 @@
     "https://www.himalayandatabase.com/scripts/peakxstat.php (POST Peak_ID=CHOY)",
     "https://www.himalayandatabase.com/scripts/peaksmtr.php (POST Peak_ID=CHOY, Pk_Year1=2014, Pk_Year2=2025, Season=3)",
     "https://explorersweb.com/teams-to-climb-cho-oyu-with-some-strict-rules/",
-    "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY143102014; CHOY143222014; CHOY163012016; CHOY163052016; CHOY163062016; CHOY183012018; CHOY183032018; CHOY193042019; CHOY233012023; CHOY243032024; CHOY243072024; CHOY253052025)"
+    "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY143102014; CHOY143222014; CHOY163012016; CHOY163052016; CHOY163062016; CHOY183012018; CHOY183032018; CHOY193042019; CHOY233012023; CHOY243032024; CHOY243072024; CHOY253052025)",
+    "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 5 waypoints: 1 sourced, 0 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 4 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
     "point-estimates: where a source gave a single figure, hours are stored with min equal to max; this does not mean the value is precise",

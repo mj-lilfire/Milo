@@ -545,7 +545,7 @@ test('a team at a relative place is listed in words, never drawn, and no row say
       assert.deepEqual(marksOf(c, tl).filter((mk) => /^team/.test(mk.kind) && p.step.teamPlaces.find((t) => t.teamId === mk.teamId).at === 'entry-place'), [], `${c.caseData.id} ${tl}`);
       for (const t of p.inWords.filter((x) => x.at === 'entry-place')) {
         assert.match(t.text, /^The account puts this team at the place of this entry\. Not drawn: the account gives the place of this entry only relative to another place/);
-        assert.doesNotMatch(t.text, /South Summit|Bottleneck|Camp \d| m on the route line/);
+        assert.doesNotMatch(t.text, /South Summit|Bottleneck|Camp \d| m along the route/);
       }
     }
   }
@@ -597,8 +597,8 @@ test('a point placed by altitude says it is approximate, in the team row and in 
   };
   const rp = C.buildReplay(caseData, route, { id: 'p', name: 'P', lat: 27.98, lon: 87 });
   const pos = L.positionsAtStep(rp, 0);
-  assert.equal(pos.onMap[0].text, `The account puts this team at the place of this entry: 6,500 m on the route line (${L.APPROXIMATE_POINT}).`);
-  assert.match(L.markersFor(pos).find((mk) => mk.teamId === 'a').title, /placed by the account at 6,500 m on the route line \(placed by altitude along a straight route line; approximate\)/);
+  assert.equal(pos.onMap[0].text, `The account puts this team at the place of this entry: 6,500 m along the route (${L.APPROXIMATE_POINT}).`);
+  assert.match(L.markersFor(pos).find((mk) => mk.teamId === 'a').title, /placed by the account at 6,500 m along the route \(placed by altitude on the line joining two waypoints; approximate\)/);
   assert.ok(seen >= 0);
 });
 

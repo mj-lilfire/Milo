@@ -14,79 +14,188 @@
       "id": "bc",
       "name": "Base Camp",
       "kind": "basecamp",
-      "lat": 28.5836,
-      "lon": 84.6011,
+      "lat": 28.5940526,
+      "lon": 84.6001815,
       "altM": {
         "min": 4800,
         "max": 4800,
         "typical": 4800
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/5255108622",
+        "url": "https://www.openstreetmap.org/node/5255108622",
+        "osmTimestamp": "2020-09-03T10:18:16Z",
+        "osmVersion": 2,
+        "tags": {
+          "backcountry": "yes",
+          "ele": "4800",
+          "name": "Manaslu Base Camp",
+          "name:en": "Manaslu Base Camp",
+          "tourism": "camp_site"
+        },
+        "quote": "name=Manaslu Base Camp, tourism=camp_site, ele=4800",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Mapped camp site; it is also the end node of the trekking path way/416098900 from Samagaon and the lower end of the climbing line way/1221352571. Base camp tents spread up the moraine rib; uncertainty figure is my estimate. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees.",
+        "uncertaintyM": 200
+      }
     },
     {
       "id": "c1",
       "name": "Camp 1",
       "kind": "camp",
-      "lat": 28.578,
-      "lon": 84.585,
+      "lat": 28.5884728,
+      "lon": 84.5691639,
       "altM": {
         "min": 5500,
         "max": 5900,
         "typical": 5700
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/8086699617",
+        "url": "https://www.openstreetmap.org/node/8086699617",
+        "osmTimestamp": "2020-11-06T03:44:35Z",
+        "osmVersion": 1,
+        "tags": {
+          "name:en": "Camp 1",
+          "tourism": "camp_site"
+        },
+        "quote": "name:en=Camp 1, tourism=camp_site",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Two camp sites are mapped: \"Camp 1\" (this proposal, terrain about 5504 m, near Naike Col, 1 m from the mapped climbing line) and \"Camp 1 upper\" (alternate, terrain about 5767 m, 21 m from the line). Both lie inside the listed range 5500-5900 m; the listed typical 5700 m is closer to the upper site. I have taken the node named plainly \"Camp 1\"; the owner should choose which site the route means. No ele tag on either node. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Both Camp 1 nodes confirmed (same mapper, same day). The chosen lower node reads 5504 m, 4 m inside the listed minimum of 5500 m; grid error alone could put it outside. The owner still has to choose between the two sites.",
+        "uncertaintyM": 150
+      }
     },
     {
       "id": "c2",
       "name": "Camp 2",
       "kind": "camp",
-      "lat": 28.572,
-      "lon": 84.575,
+      "lat": 28.576919,
+      "lon": 84.557456,
       "altM": {
         "min": 6250,
         "max": 6400,
         "typical": 6300
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionDerived": {
+        "method": "Point on OSM way/1221352571 (highway=alpine_tour, the mapped climbing line from base camp to the summit; walked uphill, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 6300 m. Uncertainty is half the along-line length (356 m) of the continuous stretch around that point whose terrain lies inside the listed range 6250-6400 m; stretch ends [[28.578081, 84.558014], [28.575613, 84.555856]].",
+        "uncertaintyM": 220,
+        "uncertaintyKind": "along the mapped line only; sideways error is not known",
+        "basis": "OpenStreetMap way/1221352571 (highway=alpine_tour, note=For a description of the climb, see https://thecloudocean.com/2024/04/02/manaslureport/#day-by-day-climbing-schedule-and-route. Fixed ropes, jumar and rappel techniques: clearly beyond what can be expressed in sac_scale, trail_visibility=no; version 4, 2026-01-15T12:15:17Z). A mapped line, not a mapped camp.",
+        "osmId": "way/1221352571",
+        "url": "https://www.openstreetmap.org/way/1221352571",
+        "osmTimestamp": "2026-01-15T12:15:17Z",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Derived, not sourced: Camp 2 is not mapped (the mapper added Camp 1, Camp 1 upper, Camp 3 and Camp4 only). The height fits by construction, so it is no check. The line itself has trail_visibility=no and is drawn with nodes 150-250 m apart, so its own sideways error on the icefall section is likely 100 m or more, on top of the along-line figure. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as derived: way/1221352571 is tagged highway=alpine_tour and its note tag describes the climb, and it runs from the base camp node to the summit node past the mapped camps. Uncertainty raised from 178 to 220 m (distance along the line to the far end of the in-range stretch)."
+      }
     },
     {
       "id": "c3",
       "name": "Camp 3",
       "kind": "camp",
-      "lat": 28.566,
-      "lon": 84.568,
+      "lat": 28.5714976,
+      "lon": 84.5518901,
       "altM": {
         "min": 6700,
         "max": 6800,
         "typical": 6800
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/8086699618",
+        "url": "https://www.openstreetmap.org/node/8086699618",
+        "osmTimestamp": "2020-11-06T03:44:38Z",
+        "osmVersion": 1,
+        "tags": {
+          "name:en": "Camp 3",
+          "tourism": "camp_site"
+        },
+        "quote": "name:en=Camp 3, tourism=camp_site",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Mapped camp site, 103 m from the mapped climbing line way/1221352571, below the North Col (OSM saddle node/7872060430). No ele tag; uncertainty figure is my estimate. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees.",
+        "uncertaintyM": 150
+      }
     },
     {
       "id": "c4",
       "name": "Camp 4 (shoulder below the summit ridge)",
       "kind": "camp",
-      "lat": 28.557,
-      "lon": 84.562,
+      "lat": 28.5618633,
+      "lon": 84.5470376,
       "altM": {
         "min": 7400,
         "max": 7500,
         "typical": 7450
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/8086699319",
+        "url": "https://www.openstreetmap.org/node/8086699319",
+        "osmTimestamp": "2020-11-06T03:44:40Z",
+        "osmVersion": 1,
+        "tags": {
+          "name:en": "Camp4",
+          "tourism": "camp_site"
+        },
+        "quote": "name:en=Camp4, tourism=camp_site",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Mapped camp site, 10 m from the mapped climbing line way/1221352571. No ele tag; uncertainty figure is my estimate. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees.",
+        "uncertaintyM": 150
+      }
     },
     {
       "id": "summit",
       "name": "Summit (true summit)",
       "kind": "summit",
-      "lat": 28.5497,
-      "lon": 84.5597,
+      "lat": 28.5499829,
+      "lon": 84.5597284,
       "altM": {
         "min": 8156,
         "max": 8163,
         "typical": 8163
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/565159949",
+        "url": "https://www.openstreetmap.org/node/565159949",
+        "osmTimestamp": "2026-02-24T09:32:25Z",
+        "osmVersion": 17,
+        "tags": {
+          "alt_name": "Pung Gyen;Kutang",
+          "ele": "8163",
+          "int_name": "Manaslu",
+          "name": "मनास्लु",
+          "name:cs": "Manáslu",
+          "name:en": "Manaslu",
+          "name:ja": "マナスル",
+          "name:ne": "मनास्लु",
+          "name:ru": "Манаслу",
+          "name:zh": "馬那斯鹿峰",
+          "natural": "peak",
+          "prominence": "3092",
+          "source:prominence": "8163-5071 (saddle close to Larkya La)",
+          "westra_ref": "10006",
+          "wikidata": "Q170070",
+          "wikipedia": "en:Manaslu"
+        },
+        "quote": "name:en=Manaslu, natural=peak, ele=8163",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM natural=peak node; the climbing line way/1221352571 starts within a few metres of it. The node does not say whether it marks the true summit or the fore-summit most parties stopped at before 2021, and the two are only tens of metres apart, below what this grid can separate. Terrain at a summit reads low on this grid: terrain/manaslu.json demError gives DEM minus surveyed height -137.2 m at the listed summit position and -119.2 m at the highest DEM node within 1.5 km. The gap to the listed altitude is of that order, so it reflects the grid, not necessarily the position. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees.",
+        "uncertaintyM": 50
+      }
     }
   ],
   "sections": [
@@ -260,10 +369,11 @@
     "https://explorersweb.com/fall-season-starts-on-manaslu/",
     "https://explorersweb.com/approaching-cyclone-triggers-rush-to-summit-on-manaslu/",
     "https://www.himalayandatabase.com/scripts/peakxstat.php",
-    "https://explorersweb.com/record-number-of-climbers-wait-out-bad-weather-on-manaslu/"
+    "https://explorersweb.com/record-number-of-climbers-wait-out-bad-weather-on-manaslu/",
+    "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 6 waypoints: 5 sourced, 0 sourced but inconsistent with the listed altitude, 1 derived on a mapped line, 0 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
     "gap: no sourced turnaround time for this route (research notes list this as a gap); turnaround must be set and logged by the team",
@@ -307,6 +417,75 @@
       "season.summitWindow: rejected at re-check; the 2025 date span omits six ascents on 22 and 26 October. Stays null",
       "oxygen.typicalUse: rejected at re-check; the computed share is about 96%, not 94%. Stored text unchanged",
       "flags true-summit: rejected at re-check; \"8000ers.com counts over 2,000 such claims\" is on no page read. Stored flag unchanged"
+    ]
+  },
+  "routeLine": {
+    "source": "OpenStreetMap way/1221352571 (highway=alpine_tour, trail_visibility=no, version 4, 2026-01-15T12:15:17Z)",
+    "osmWayIds": [
+      "way/1221352571"
+    ],
+    "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
+    "checkedOn": "2026-12-30",
+    "note": "Points are given base camp to summit (the way is stored summit to base camp). The way note cites a trip report at thecloudocean.com (not fetched; host not on the allowed list) as the description of the climb.",
+    "points": [
+      [28.5940526, 84.6001815],
+      [28.5936787, 84.5994151],
+      [28.5934243, 84.5985138],
+      [28.5934667, 84.5975804],
+      [28.5931628, 84.5967289],
+      [28.5933773, 84.5960413],
+      [28.5932591, 84.5940431],
+      [28.5927744, 84.5907581],
+      [28.5925165, 84.5903632],
+      [28.5921145, 84.5900667],
+      [28.5920018, 84.5892441],
+      [28.591446, 84.5857465],
+      [28.5907395, 84.5822918],
+      [28.5900895, 84.5791268],
+      [28.5884503, 84.5753932],
+      [28.5885822, 84.5697713],
+      [28.5881771, 84.5676041],
+      [28.5875576, 84.5649996],
+      [28.5871855, 84.5635727],
+      [28.586307, 84.5632106],
+      [28.5854026, 84.5631489],
+      [28.5851576, 84.5635217],
+      [28.5846254, 84.5632052],
+      [28.5838999, 84.5614189],
+      [28.5825079, 84.560971],
+      [28.5813774, 84.5600188],
+      [28.5807249, 84.5603755],
+      [28.5793847, 84.5604855],
+      [28.5782282, 84.55989],
+      [28.5785863, 84.5582378],
+      [28.5769846, 84.5575297],
+      [28.5757315, 84.5561349],
+      [28.5747798, 84.5539033],
+      [28.5740167, 84.5526159],
+      [28.5728907, 84.5523503],
+      [28.5719014, 84.5529512],
+      [28.5704268, 84.5529056],
+      [28.5685988, 84.5515966],
+      [28.565282, 84.5506632],
+      [28.5624457, 84.5509207],
+      [28.5617296, 84.5497298],
+      [28.5614186, 84.548893],
+      [28.5618049, 84.5475545],
+      [28.5617814, 84.5470691],
+      [28.5615196, 84.547721],
+      [28.5608487, 84.5477582],
+      [28.560197, 84.5482334],
+      [28.5593826, 84.5491232],
+      [28.5586363, 84.5500232],
+      [28.5578078, 84.5513051],
+      [28.5557245, 84.5522377],
+      [28.5542803, 84.5535198],
+      [28.5539976, 84.5547241],
+      [28.5528714, 84.5559177],
+      [28.5517806, 84.557527],
+      [28.5510644, 84.5580071],
+      [28.5505578, 84.5590371],
+      [28.5500136, 84.5596728]
     ]
   }
 }

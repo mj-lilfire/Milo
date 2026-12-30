@@ -13,40 +13,81 @@
       "id": "bc",
       "name": "Base Camp (north)",
       "kind": "basecamp",
-      "lat": 28.64,
-      "lon": 83.823,
+      "lat": 28.6433868,
+      "lon": 83.7853327,
       "altM": {
         "min": 4000,
         "max": 4400,
         "typical": 4200
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/14047993101",
+        "url": "https://www.openstreetmap.org/node/14047993101",
+        "osmTimestamp": "2026-08-23T09:20:44Z",
+        "osmVersion": 3,
+        "tags": {
+          "alt_name": "ABC North Trek",
+          "name": "Annapurna I Base Camp",
+          "tourism": "camp_site"
+        },
+        "quote": "name=Annapurna I Base Camp, tourism=camp_site",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Mapped camp site named \"Annapurna I Base Camp\" beside Pancha Kunda lake in the Miristi Khola basin north-west of the summit, the side the north-face route starts from. The node does not say whether it marks the expedition base camp or the trekking \"north base camp\" ground; the Strava-derived path way/1236051881 passes about 1 km east of it at 4200-4250 m, so expedition tents may sit anywhere on that stretch. Uncertainty figure is my estimate for that reason. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as sourced, uncertainty raised from 500 to 1000 m: the node carries alt_name=\"ABC North Trek\", so it marks the trekking base camp beside Pancha Kunda Lake (OSM way/951369913, 260 m away) at terrain 4058 m. The listed typical altitude is 4200 m; the path way/1236051881 reaches 4190-4200 m about 0.9-1.0 km east-north-east of the node (near 28.6464, 83.794-83.796), so the expedition tents may be that far up-valley. No source read says which.",
+        "uncertaintyM": 1000
+      }
     },
     {
       "id": "c1",
       "name": "Camp 1",
       "kind": "camp",
-      "lat": 28.628,
-      "lon": 83.822,
+      "lat": 28.634904,
+      "lon": 83.828546,
       "altM": {
         "min": 5000,
         "max": 5200,
         "typical": 5100
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionDerived": {
+        "method": "Point on OSM way/1236051881 (walked uphill from the base camp area, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 5100 m. Uncertainty is half the along-line length (1382 m) of the continuous stretch around that point whose terrain lies inside the listed range 5000-5200 m; stretch ends [[28.643312, 83.829128], [28.633013, 83.826891]].",
+        "uncertaintyM": 1121,
+        "uncertaintyKind": "along the mapped line only; sideways error is not known",
+        "basis": "OpenStreetMap way/1236051881 (highway=path, source=Strava Heatmap; version 1, 2024-01-01T14:15:54Z). A mapped line, not a mapped camp.",
+        "osmId": "way/1236051881",
+        "url": "https://www.openstreetmap.org/way/1236051881",
+        "osmTimestamp": "2024-01-01T14:15:54Z",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Derived, not sourced. The way is an unnamed highway=path traced from the Strava heatmap, with no tag calling it a climbing route; that it is the north-face route line is my inference from where it goes (from Pancha Kunda up the North Annapurna Glacier side to a dead end at about 5915 m, ground only climbers reach). No camp is mapped on it. The height fits by construction, so the height is no check on this position. Vertical error of the grid on steep ground adds to the along-line uncertainty. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as derived. Line identity is an inference, not a tag: way/1236051881 is an unnamed highway=path, source=Strava Heatmap. Support found: it passes 130 m from the mapped base camp node and its upper part runs along the mapped North Annapurna Glacier (way/347899490) to a dead end at 5915 m about 2.5 km north of the summit. Uncertainty raised from 691 to 1121 m: the point sits near the upper end of the in-range stretch (266 m from the 5200 m end, 1121 m along the line from the 5000 m end), so half the stretch length understated it. The stretch below the point is a plateau at 5059-5097 m about 1 km long; the camp could be anywhere on it."
+      }
     },
     {
       "id": "c2",
       "name": "Camp 2",
       "kind": "camp",
-      "lat": 28.617,
-      "lon": 83.821,
+      "lat": 28.627963,
+      "lon": 83.825962,
       "altM": {
         "min": 5400,
         "max": 5700,
         "typical": 5500
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionDerived": {
+        "method": "Point on OSM way/1236051881 (walked uphill from the base camp area, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 5500 m. Uncertainty is half the along-line length (661 m) of the continuous stretch around that point whose terrain lies inside the listed range 5400-5700 m; stretch ends [[28.629849, 83.826231], [28.624002, 83.825626]].",
+        "uncertaintyM": 455,
+        "uncertaintyKind": "along the mapped line only; sideways error is not known",
+        "basis": "OpenStreetMap way/1236051881 (highway=path, source=Strava Heatmap; version 1, 2024-01-01T14:15:54Z). A mapped line, not a mapped camp.",
+        "osmId": "way/1236051881",
+        "url": "https://www.openstreetmap.org/way/1236051881",
+        "osmTimestamp": "2024-01-01T14:15:54Z",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Derived, not sourced. The way is an unnamed highway=path traced from the Strava heatmap, with no tag calling it a climbing route; that it is the north-face route line is my inference from where it goes (from Pancha Kunda up the North Annapurna Glacier side to a dead end at about 5915 m, ground only climbers reach). No camp is mapped on it. The height fits by construction, so the height is no check on this position. Vertical error of the grid on steep ground adds to the along-line uncertainty. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as derived, with the same untagged-line caveat as Camp 1. Uncertainty raised from 331 to 455 m (distance along the line from the point to the far end of the in-range stretch; the near end is 216 m away). The point lies on a 560 m straight segment between two digitised nodes, so sideways error of the line is unknown there."
+      }
     },
     {
       "id": "high-camp",
@@ -59,7 +100,8 @@
         "max": 7300,
         "typical": 7000
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "summit",
@@ -72,7 +114,45 @@
         "max": 8091,
         "typical": 8091
       },
-      "positionVerified": true
+      "positionVerified": true,
+      "positionCrossCheck": {
+        "kind": "osm-node",
+        "osmId": "node/289923681",
+        "url": "https://www.openstreetmap.org/node/289923681",
+        "osmTimestamp": "2026-02-02T03:25:28Z",
+        "osmVersion": 27,
+        "tags": {
+          "ele": "8091",
+          "int_name": "Annapurna I",
+          "name": "अन्नपूर्ण",
+          "name:cs": "Annapurna",
+          "name:de": "Annapurna I",
+          "name:en": "Annapurna I",
+          "name:fa": "آناپورنا",
+          "name:it": "Annapurna I",
+          "name:ja": "アンナプルナⅠ",
+          "name:ml": "അന്നപൂർണ I",
+          "name:ne": "अन्नपूर्णा I",
+          "name:pt": "Annapurna I",
+          "name:ru": "Аннапурна I",
+          "name:zh": "安娜普納I峰",
+          "natural": "peak",
+          "note": "This is Annapurna's Main summit according to recent discussion. https://explorersweb.com/annapurna-shishapangma-trackers/",
+          "prominence": "2984",
+          "source": "GEOnet_Names_Server",
+          "source:prominence": "8091-5107 (saddle close to Yakrushong La)",
+          "wikidata": "Q159621",
+          "wikipedia": "en:Annapurna"
+        },
+        "quote": "This is Annapurna's Main summit according to recent discussion. https://explorersweb.com/annapurna-shishapangma-trackers/",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "lat": 28.5958063,
+        "lon": 83.8199199,
+        "distanceM": 49,
+        "note": "Research status \"sourced-but-inconsistent\". The route position was already marked verified and is kept; this object is recorded as a cross-check only. Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Status sourced-but-inconsistent confirmed (terrain 7906 m, 185 m under the listed 8091 m). The highest grid value within 1.6 km (7956 m) is at Annapurna Middle Peak, 686 m east, not here; the grid is no help in choosing between the tops."
+      },
+      "positionConflict": "The route position (read on a checked page) and OpenStreetMap node/289923681 (natural=peak, ele=8091), 49 m away, agree. The 30 m terrain model reads about 7,893 m at the route position and 7,906 m at the node against the listed 8,091 m. The terrain model is simply low on this summit (its own record gives 197 m under the surveyed height at the listed position); this is not evidence of a wrong position. Position kept."
     }
   ],
   "sections": [
@@ -212,10 +292,11 @@
     "https://www.himalayandatabase.com/Online/peakxstat.html",
     "https://www.himalayandatabase.com/downloads/HimalayaByNbrs%20(1950-2024).pdf",
     "https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html",
-    "https://en.wikipedia.org/wiki/Annapurna"
+    "https://en.wikipedia.org/wiki/Annapurna",
+    "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-approximate: camp lat/lon come from general knowledge, not from a surveyed source; they must be checked against the terrain model before use. Only the summit waypoint is marked positionVerified (see summit-coords)",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 5 waypoints: 1 sourced, 1 sourced but inconsistent with the listed altitude, 2 derived on a mapped line, 1 not found (1 of these already marked verified and kept where they were, with the mapped object recorded as a cross-check). Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, including summitDay.typicalStart and the season note on which line modern teams take",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added on 2026-12-29",
     "summit-coords: 28.5961 N, 83.8203 E matches Wikipedia (28 35 46 N, 83 49 13 E, no citation given there). 8000ers.com gives 28 35 45 N, 83 49 15 E, about 60 m away. The summit is a ridge with several tops, so snap to the highest terrain cell before use.",
@@ -247,6 +328,55 @@
       "peregrinetreks.com figures (Camp 2 at 6,200 m, summit 7-10 am): host not reachable",
       "Hazard severity values 1-3 are editorial, including the new hazards",
       "True-summit issue on the summit ridge: the 8000ers.com survey report was not read"
+    ]
+  },
+  "routeLine": {
+    "source": "OpenStreetMap way/1236051881 (highway=path, source=Strava Heatmap, version 1, 2024-01-01T14:15:54Z)",
+    "osmWayIds": [
+      "way/1236051881"
+    ],
+    "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
+    "checkedOn": "2026-12-30",
+    "note": "Unnamed path, not tagged as a climbing route; identification with the north-face route is an inference. Only the part east of 83.78 E is given (the way continues west down the Miristi Khola approach, outside the boxes fetched). Covers base camp area to about 5915 m only; nothing mapped from there to the summit.",
+    "points": [
+      [28.6409626, 83.7809604],
+      [28.6421632, 83.7834442],
+      [28.6430906, 83.7840235],
+      [28.6448279, 83.7879074],
+      [28.6457506, 83.7890983],
+      [28.6462261, 83.790493],
+      [28.6463579, 83.7912869],
+      [28.6464191, 83.7942052],
+      [28.6464144, 83.7956321],
+      [28.64576, 83.7969598],
+      [28.6450844, 83.7978047],
+      [28.6447055, 83.7985933],
+      [28.6448467, 83.7991351],
+      [28.6446866, 83.8002026],
+      [28.6445831, 83.8022518],
+      [28.6455905, 83.8034105],
+      [28.6455811, 83.8045156],
+      [28.6452892, 83.8059533],
+      [28.6462873, 83.8077128],
+      [28.6475725, 83.8091183],
+      [28.6498934, 83.8134956],
+      [28.6496768, 83.8154054],
+      [28.6472665, 83.8173044],
+      [28.6457883, 83.821671],
+      [28.6467628, 83.8228351],
+      [28.6471159, 83.8247395],
+      [28.6441452, 83.8278884],
+      [28.6424786, 83.8303667],
+      [28.6411086, 83.8317132],
+      [28.6407037, 83.8316703],
+      [28.6370408, 83.8293207],
+      [28.6351198, 83.8287413],
+      [28.6331046, 83.8269174],
+      [28.631645, 83.8264882],
+      [28.6266163, 83.8257694],
+      [28.6254109, 83.8260805],
+      [28.6236498, 83.8255119],
+      [28.6183193, 83.8276899]
     ]
   }
 }

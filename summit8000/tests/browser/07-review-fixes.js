@@ -76,9 +76,9 @@ run('review fixes', async (browser) => {
 
     // ---- unverified positions are visible without opening anything ----
     const liveText = await page.locator('#view').innerText();
-    check('Live: the terrain caption says in view that waypoint positions are unverified and the line schematic',
-      /Route line schematic/i.test(liveText) && /waypoint positions unverified/i.test(liveText) && await page.locator('.tv__caption').getAttribute('open') === null);
-    check('unverified waypoints carry a visible mark', await page.locator('.tv-wp--unverified').count() >= 1 && await page.locator('.tv__caption-ring').isVisible());
+    check('Live: the terrain caption says in view, unopened, that the Everest line is mapped and by whom, and how sure the positions are',
+      /Route line mapped in OpenStreetMap \u00b7 \u00a9 OpenStreetMap contributors/.test(liveText) && /Waypoint positions: 9 verified/.test(liveText) && await page.locator('.tv__caption').getAttribute('open') === null
+        && await page.locator('.tv__caption-positions').isVisible() && await page.locator('.tv-wp--verified').count() === 9);
 
     // ---- label contrast over the terrain ----
     const boxes = await page.evaluate(() => [...document.querySelectorAll('.tv-wp:not(.is-compact) .tv-wp__text')].filter((t) => t.offsetWidth).map((t) => {
@@ -249,7 +249,7 @@ run('review fixes', async (browser) => {
     await boot(page, 'view3d');
     await settle(page, 800);
     const text = await page.locator('#view').innerText();
-    check('3D view: the caption says in view that waypoint positions are unverified', /Route line schematic/i.test(text) && /waypoint positions are unverified/i.test(text));
+    check('3D view: the note says in view what the line is and how sure the waypoint positions are', /Route line mapped in OpenStreetMap \(\u00a9 OpenStreetMap contributors\)/.test(text) && /Waypoint positions: 9 verified\./.test(text));
     check('3D view: time buttons are not called Dawn or Sunset, and the basis is in text',
       /Low sun, morning/i.test(text) && /Low sun, evening/i.test(text) && !/\bDawn\b/.test(text) && /above a flat horizon, not sunrise and sunset/.test(text));
     await page.locator('#view .v3d-los > summary').click();
@@ -260,20 +260,25 @@ run('review fixes', async (browser) => {
       await settle(page, 300);
       const t = (await page.locator('#view .v3d-los__result').innerText()).replace(/\s+/g, ' ');
       const clearance = Number((t.match(/Lowest clearance\s*([+\u2212])([\d,]+) m/) ?? []).slice(1).join('').replace('\u2212', '-').replace(',', ''));
-      results.push({ pair: `${a}-${b}`, clearance, settled: !/not settled/i.test(t), blockedWord: /NOT BLOCKED/i.test(t) });
+      // The allowance the result itself says it used (a finer file says so on its own line).
+      const used = Number((t.match(/Allowance used\s*\u00b1([\d,]+) m/) ?? [])[1]?.replace(',', ''));
+      results.push({ pair: `${a}-${b}`, clearance, used, settled: !/not settled/i.test(t), blockedWord: /NOT BLOCKED/i.test(t) });
     }
-    // What a result is weighed against comes from core losAllowance. Everest is on the finer file,
-    // whose own 19 m rests on one summit check, so its sight lines are weighed against the 30 m
-    // model's 122 m; the view says which figure it used.
-    const pm = await page.evaluate(async () => {
+    // What a result is weighed against comes from core losAllowance. Everest is on a finer file
+    // with a per-node fill mask: a line whose every sample is measured data is weighed against
+    // the grid's own 19 m, any other against the 30 m model's 122 m, and each result says which.
+    const pms = await page.evaluate(async () => {
       const T = await import(new URL('core/terrain.js', document.baseURI).href);
-      return T.losAllowance(window.__summit.store.get().terrain).settleM;
+      const la = T.losAllowance(window.__summit.store.get().terrain);
+      return { measured: la.heightsM, fill: la.settleM };
     });
-    const thin = results.filter((r) => Number.isFinite(r.clearance) && Math.abs(r.clearance) <= pm);
-    check(`line of sight: any clearance inside the \u00b1${pm} m allowance reads Not settled, in either direction`,
-      thin.length >= 3 && thin.every((r) => !r.settled && !r.blockedWord), results.map((r) => `${r.pair} ${r.clearance} ${r.settled ? 'settled' : 'not settled'}`).join('; '));
-    const beyond = results.filter((r) => Number.isFinite(r.clearance) && Math.abs(r.clearance) > pm);
-    check('line of sight: a clearance beyond the allowance is not called Not settled', beyond.every((r) => r.settled), beyond.map((r) => `${r.pair} ${r.clearance}`).join('; ') || 'none beyond');
+    check(`line of sight: every result names the allowance it used, \u00b1${pms.measured} m (all samples measured) or \u00b1${pms.fill} m`,
+      results.length === 4 && results.every((r) => r.used === pms.measured || r.used === pms.fill), results.map((r) => `${r.pair} \u00b1${r.used}`).join('; '));
+    const thin = results.filter((r) => Number.isFinite(r.clearance) && Math.abs(r.clearance) <= r.used);
+    check('line of sight: any clearance inside the allowance the result used reads Not settled, in either direction',
+      thin.length >= 1 && thin.every((r) => !r.settled && !r.blockedWord), results.map((r) => `${r.pair} ${r.clearance} \u00b1${r.used} ${r.settled ? 'settled' : 'not settled'}`).join('; '));
+    const beyond = results.filter((r) => Number.isFinite(r.clearance) && Math.abs(r.clearance) > r.used);
+    check('line of sight: a clearance beyond the allowance the result used is not called Not settled', beyond.every((r) => r.settled), beyond.map((r) => `${r.pair} ${r.clearance} \u00b1${r.used}`).join('; ') || 'none beyond');
     check('no console errors or page errors (3D view)', errors.length === 0, errors.slice(0, 4).join(' | '));
     await page.context().close();
   }
@@ -308,6 +313,49 @@ run('review fixes', async (browser) => {
     }
     await shot(page, `07-${name}-view3d.png`);
     check(`no console errors or page errors (${name})`, errors.length === 0, errors.slice(0, 4).join(' | '));
+    await page.context().close();
+  }
+
+  // ================= how sure the positions are, on routes that are not all verified =================
+  {
+    const { page, errors } = await open(browser, { width: 1440, height: 900 });
+    await boot(page, 'live');
+    const seen = () => page.evaluate(() => {
+      const tv = document.querySelector('#view .tv');
+      return {
+        caption: [...tv.querySelectorAll('.tv__caption-text > *')].filter((n) => n.getBoundingClientRect().height > 0).map((n) => n.textContent).join(' | '), open: tv.querySelector('.tv__caption').open,
+        line: tv.dataset.routeLine, links: tv.dataset.straightLinks, labels: [...tv.querySelectorAll('.tv-link')].filter((n) => !n.hidden).map((n) => n.textContent),
+        marks: Object.fromEntries([...tv.querySelectorAll('.tv-wp')].map((n) => [n.dataset.wp, n.dataset.mark])), ring: Boolean(tv.querySelector('.tv__caption-ring')?.getBoundingClientRect().width),
+        list: [...tv.querySelectorAll('.tv__wplist li')].map((n) => n.textContent),
+      };
+    });
+    await selectRoute(page, 'k2', 'k2-abruzzi');
+    await settle(page, 600);
+    const k2 = await seen();
+    check('K2 / Live: the unopened caption says the line is mapped and gives verified, unverified and not placed counts; Camp 3 is not drawn; nothing straight is drawn',
+      !k2.open && /Route line mapped in OpenStreetMap/.test(k2.caption) && /Waypoint positions: 3 verified \u00b7 2 unverified \(dashed ring\) \u00b7 2 not placed/.test(k2.caption) && k2.ring
+        && k2.marks.c4 === 'unverified' && !('c3' in k2.marks) && !('bc' in k2.marks) && k2.line === 'mapped' && k2.links === '0' && k2.labels.length === 0, JSON.stringify(k2.marks));
+    await selectRoute(page, 'makalu', 'makalu-nw-ridge');
+    for (const view of ['live', 'hazards', 'view3d', 'replay']) {
+      await goView(page, view);
+      if (view === 'replay' && !await page.locator('#view .tv').count()) continue; // no case for this peak
+      await settle(page, 600);
+      const mk = await seen();
+      check(`Makalu / ${view}: the summit is drawn, no line is drawn, and the words say there is no mapped line`,
+        'summit' in mk.marks && mk.line === 'none' && mk.links === '0' && /No mapped line for this route/.test(await page.locator('#view').innerText()), JSON.stringify(mk.marks));
+      if (view === 'live') {
+        check('Makalu / Live: the caption says in view that the terrain model is low at the summit, with both heights, and the list says why it is drawn',
+          /Terrain model is low at the summit: 8,243 m, listed 8,485 m/.test(mk.caption) && mk.list.some((t) => /^Summit .*not verified; drawn from its cited position although the terrain model is low at this point \(terrain 8,243 m, listed 8,485 m\)/.test(t)), mk.list.at(-1));
+      }
+    }
+    await goView(page, 'plan');
+    await page.locator('button', { hasText: /^Simulate this plan/ }).first().click();
+    await page.locator('#view .pl-playback .tv').scrollIntoViewIfNeeded();
+    await settle(page, 1200);
+    const plan = await seen();
+    check('Makalu / Plan: the straight link between two placed waypoints is drawn and labelled as not the route', plan.links === '1' && plan.labels.join() === 'straight link, not the route' && /Dashed: straight link, not the route/.test(plan.caption), JSON.stringify(plan.labels));
+    await shot(page, '07-plan-makalu.png');
+    check('no console errors or page errors (positions)', errors.length === 0, errors.slice(0, 4).join(' | '));
     await page.context().close();
   }
 });

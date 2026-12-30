@@ -327,12 +327,23 @@ test('Everest terrain as the web tool loads it (finer grid): hazard layer runs e
     const s = terrainHazardAt(t, x, y);
     assert.notEqual(s.fallConsequence.class, 'not-indicated', `summit area at ${x}, ${y}`);
     assert.ok(s.elevRangeM.max >= 8849 - 1, 'range reaches the surveyed height');
-    // The summit's block holds filled nodes (3.5%), and the file does not say which, so the
-    // range is the 30 m model's, not the one-point 19 m figure of the finer grid.
-    assert.equal(s.elevRangeM.max - s.elevRangeM.min, 2 * t.gapFill.fillAllowanceM);
-    assert.equal(s.gapFill.filledNearby, true);
+    // The fill mask says both heights rest on measured nodes, so the range is the finer grid's
+    // own one-point figure. A filled patch lies within reach of the hazard figures (about 110 m
+    // east of the summit), and that is marked.
+    assert.equal(t.gapFill.mode, 'mask');
+    assert.equal(t.filledAt(x, y), false);
+    assert.equal(s.elevRangeM.max - s.elevRangeM.min, 2 * t.elevUncertainty.plusMinusM);
+    assert.equal(s.gapFill.mode, 'mask');
+    assert.equal(s.gapFill.heightFilled, false);
     assert.match(s.elevUncertainty.basis, /not a measured accuracy/);
   }
+  // Without the mask the older block rule applies: the summit's block holds filled nodes, so
+  // the range there is the 30 m model's.
+  const blocks = loadIndexedTerrain('everest', { noMask: true });
+  assert.equal(blocks.gapFill.mode, 'blocks');
+  const b = terrainHazardAt(blocks, 0, 0);
+  assert.equal(b.elevRangeM.max - b.elevRangeM.min, 2 * blocks.gapFill.fillAllowanceM);
+  assert.equal(b.gapFill.filledNearby, true);
 });
 
 test('Everest 30 m terrain (the fallback): hazard layer runs end to end', { skip: haveEverest ? false : 'terrain/everest.json/.bin not present' }, () => {

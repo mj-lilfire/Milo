@@ -280,7 +280,7 @@ run('replay', async (browser) => {
       const drawable = e.teamPlaces.filter((t) => t.at !== 'not-stated' && located.get(t.teamId) && (t.waypointId !== null || t.altM !== null)
         && !(t.at === 'entry-place' && (c === 'relative' || c === 'not-stated'))).map((t) => t.teamId);
       if ((c === 'relative' || c === 'not-stated') && /at the place of this entry: /.test(s.posText)) teamsOk = false;
-      if (s.markerTitles.some((t, i) => /^team/.test(s.markerKinds[i]) && / m on the route line/.test(t) && !/approximate/.test(t))) teamsOk = false;
+      if (s.markerTitles.some((t, i) => /^team/.test(s.markerKinds[i]) && / m along the route/.test(t) && !/approximate/.test(t))) teamsOk = false;
       const teamMarkers = s.markerKinds.filter((k) => k === 'team' || k === 'team-part').length;
       if (teamMarkers !== s.onMap || s.onMapTeams.some((t) => !drawable.includes(t)) || s.onMapTeams.length > drawable.length) teamsOk = false;
       const mustNot = e.teamPlaces.filter((t) => t.at === 'not-stated' || !located.get(t.teamId)).map((t) => t.teamId);
@@ -481,8 +481,8 @@ run('replay', async (browser) => {
   await chooseCase(page, k21);
   await settle(page, 500);
   e = await atEntry(44);
-  check('K2 2021 entry 44 (helicopter search to about 7,000 m): the top of the sweep as one dashed part of a span, and the search parties not drawn',
-    kinds(e) === '45a/event-option' && /^Part of the span of entry 45, a: Top of the helicopter search sweep/.test(e.markerTitles[0]) && e.onMap === 0 && e.notPlacedTeams.join() === 'search', `${kinds(e)} / ${e.markerTitles[0]}`);
+  check('K2 2021 entry 44 (helicopter search to about 7,000 m): that height lies between Camp 2 and Camp 3, and Camp 3 is not placed on the terrain, so nothing is drawn and the reason is given',
+    e.domMarkers === 0 && /not drawn: .*not placed/.test(e.placeText) && e.onMap === 0 && e.notPlacedTeams.join() === 'search', `${kinds(e)} / ${e.placeText}`);
   e = await atEntry(36);
   check('K2 2021 entry 36: three versions at the Bottleneck share one dashed marker, and the list says which',
     kinds(e) === '37\u00d73/event-option E/team F/team-part' && /37\u00d73 for 37a, 37b, 37c/.test(e.placeText) && e.dispute === 'Disputed: time, place and event', `${kinds(e)} / ${e.dispute}`);

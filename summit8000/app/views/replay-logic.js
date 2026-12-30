@@ -94,12 +94,12 @@ const sentence = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 function positionLabel(position) {
   if (position.waypointName) return position.waypointName;
-  if (isNum(position.altM)) return `${Math.round(position.altM).toLocaleString('en-GB')} m on the route line`;
-  return 'a point on the route line';
+  if (isNum(position.altM)) return `${Math.round(position.altM).toLocaleString('en-GB')} m along the route`;
+  return 'a point along the route';
 }
 
 /** Said wherever a point is placed by altitude and not at a waypoint. */
-export const APPROXIMATE_POINT = 'placed by altitude along a straight route line; approximate';
+export const APPROXIMATE_POINT = 'placed by altitude on the line joining two waypoints; approximate';
 const pointLabel = (position) => (position.waypointName ? position.waypointName : `${positionLabel(position)} (${APPROXIMATE_POINT})`);
 
 /** Shown with the place of an entry, wherever teams are listed beside it. */
@@ -152,7 +152,7 @@ export function placeAtStep(step) {
   const parts = options.map((o) => ({
     letter: letter(o.index), role: o.role, roleWord: o.role ? ROLE_WORDS[o.role] : null, description: o.description, basis: o.basis,
     drawn: Boolean(o.position || o.rangePositions),
-    where: o.position ? positionLabel(o.position) : o.rangePositions ? `${altText(o.altRangeM.min)} to ${altText(o.altRangeM.max)} on the route line` : null,
+    where: o.position ? positionLabel(o.position) : o.rangePositions ? `${altText(o.altRangeM.min)} to ${altText(o.altRangeM.max)} along the route` : null,
     notDrawnReason: o.position || o.rangePositions ? null : o.noPositionReason,
   }));
   if (certainty === 'stated' && step.position) {
@@ -188,7 +188,7 @@ export function placeAtStep(step) {
     description: step.place.description, drawn: marks.length > 0, marks, parts, disputed,
     where: certainty === 'stated' && step.position ? positionLabel(step.position) : null,
     basis: certainty === 'stated' ? step.positionBasis : null,
-    note: certainty === 'stated' && step.position ? (step.position.waypointId ? 'Route waypoint; its position is not verified.' : 'Placed by altitude along a straight route line; approximate.') : null,
+    note: certainty === 'stated' && step.position ? (step.position.waypointId ? (step.position.positionVerified ? 'Route waypoint; its position is verified against a mapped object or page, not surveyed.' : 'Route waypoint; its position is not verified.') : 'Placed by altitude on the line joining two waypoints; approximate.') : null,
     noMarkReason: marks.length ? null : sentence(reason),
   };
 }

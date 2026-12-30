@@ -4,7 +4,7 @@
 // states a verdict.
 
 import {
-  el, clear, fill, chip, sampleChip, barRow, bandChart, limitsDetails,
+  el, clear, fill, chip, sampleChip, barRow, bandChart, limitsDetails, waypointStatusList,
   fmtNum, fmtRange, fmtClock, fmtDate, fmtDayNear, fmtDuration, NO_VALUE, MINUS,
 } from '../ui.js';
 import * as L from './live-logic.js';
@@ -41,6 +41,7 @@ function mount(container, ctx) {
     return;
   }
   const { route, peak, scenario } = st0;
+  const placement0 = core.routes.routePlacement(route, peak, st0.terrain ?? null);
   const tz = scenario.localTime;
   const off = tz.utcOffsetMinutes;
   m.tz = tz;
@@ -68,8 +69,14 @@ function mount(container, ctx) {
       limitsDetails('Sample data notes', scenario.flags ?? []),
       limitsDetails('Tracking limits', [
         ...core.tracking.FLAGS,
-        ...(route.waypoints.every((w) => w.positionVerified) ? [] : ['Waypoint positions of this route are flagged unverified in the route data.']),
-      ])));
+        ...core.routes.placementNotes(placement0),
+        'A team position is never taken from a waypoint that is not placed on the terrain. Where no line is mapped, progress is measured along a straight line between two placed waypoints, which is not the route. A fix on a stretch next to a waypoint that is not placed is shown where the tracker reported it, with no progress along the route.',
+      ])),
+    el('div', { class: 'live__block live__block--waypoints' },
+      waypointStatusList(placement0, {
+        statusLine: core.routes.waypointStatusLine,
+        notes: core.routes.placementNotes(placement0).slice(1),
+      })));
 
   // ----- centre -----
   const mapHost = el('div', { class: 'live__mapview' });
@@ -216,7 +223,7 @@ function renderHazardLayer(st) {
     const info = st.hazardScene;
     const tail = 'It cannot see seracs, crevasses, snowpack or current conditions. Classes and limits are on the Hazards tab of the full page.';
     m.hazardNote.textContent = info?.error ? `Hazards layer: ${info.error}`
-      : info?.counts ? `Hazards layer, from terrain geometry only: ${fmtNum(info.sent)} cells sent to the 3D host (avalanche slope band ${fmtNum(info.counts.avalanche)}, runout exposure ${fmtNum(info.counts.runout)}) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of the schematic route line. ${tail}`
+      : info?.counts ? `Hazards layer, from terrain geometry only: ${fmtNum(info.sent)} cells sent to the 3D host (avalanche slope band ${fmtNum(info.counts.avalanche)}, runout exposure ${fmtNum(info.counts.runout)}) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of ${sampledWords(st)}. ${tail}`
         : `Hazards layer: geometry-derived cells are computed and sent to the 3D host by the page that sends scene data. ${tail}`;
     return;
   }
@@ -226,7 +233,7 @@ function renderHazardLayer(st) {
   }
   if (!m.hazardCells) {
     try {
-      m.hazardCells = routeHazardCells(m.core.hazard, st.terrain, m.core.routes.routePolylineKm(st.route, st.peak));
+      m.hazardCells = routeHazardCells(m.core.hazard, st.terrain, m.core.routes.routeLines(m.core.routes.routePlacement(st.route, st.peak, st.terrain)));
       m.view.setHazardCells(m.hazardCells.cells);
     } catch (err) {
       console.warn('Live view: hazard overlay not computed.', err);
@@ -236,7 +243,21 @@ function renderHazardLayer(st) {
     }
   }
   const c = m.hazardCells.counts;
-  m.hazardNote.textContent = `Hazards layer, from terrain geometry only: avalanche slope band (red, ${fmtNum(c.avalanche)} cells) and runout exposure (yellow, ${fmtNum(c.runout)} cells) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of the schematic route line. It cannot see seracs, crevasses, snowpack or current conditions. Classes, limits and documented hazards are on the Hazards tab.`;
+  m.hazardNote.textContent = `Hazards layer, from terrain geometry only: avalanche slope band (red, ${fmtNum(c.avalanche)} cells) and runout exposure (yellow, ${fmtNum(c.runout)} cells) within ${Math.round(HAZARD_LAYER.halfWidthKm * 1000)} m of ${sampledWords(st)}. It cannot see seracs, crevasses, snowpack or current conditions. Classes, limits and documented hazards are on the Hazards tab.`;
+}
+
+// What the Hazards layer is sampled along, in words.
+function sampledWords(st) {
+  const pl = placementNow(st);
+  const along = m.core.routes.sampledLineText(pl);
+  return `${along ?? 'the route (no two consecutive waypoints are placed, so nothing is sampled)'}${along && pl.hasGaps ? '; nothing is sampled next to a waypoint that is not placed' : ''}`;
+}
+
+// Which waypoints are placed: checked against this page's terrain, or, inside a 3D host where
+// the page loads none, the result the scene-sending page left in the store.
+function placementNow(st) {
+  if (!st.terrain && st.scenePlacement?.routeId === st.route.id) return st.scenePlacement;
+  return m.core.routes.routePlacement(st.route, st.peak, st.terrain ?? null);
 }
 
 // Forecast bands are recomputed only when the series changes, not on every clock tick.
@@ -259,7 +280,7 @@ function render() {
   const nowMs = Date.parse(st.now);
   let team = [];
   try {
-    team = L.teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now });
+    team = L.teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now, placement: placementNow(st) });
   } catch (err) {
     console.warn('Live view: team state could not be computed.', err);
     fill(m.teamList, el('li', { class: 'live__empty', role: 'alert' }, `Team state could not be computed: ${err?.message ?? err}`));
@@ -322,13 +343,15 @@ function memberRow(st, v, off) {
   }
   if (v.offRoute) {
     lines.push(el('p', { class: 'live-member__alert' },
-      chip('Off the route line', { tone: 'alert', title: `More than ${v.offRouteThresholdKm} km from the straight chords between waypoints, a tool convention.` })));
+      chip('Off the route line', { tone: 'alert', title: `More than ${v.offRouteThresholdKm} km from the mapped line, or from the straight line between waypoints where none is mapped; a tool convention.` })));
   }
   lines.push(el('p', { class: 'live-member__where' }, `${v.words}${v.status === 'holding' && v.note && !v.holdingAway && !v.offRoute ? ` \u00b7 ${v.note}` : ''}${alt}`));
   if (v.offRoute) {
     lines.push(el('p', { class: 'live-member__fix' },
       `The fix is more than ${v.offRouteThresholdKm} km (tool convention) from the route line, so no section, plan comparison or arrival projection is given. Check the coordinates and the selected route.`));
   }
+  if (v.sampleWithheld) lines.push(el('p', { class: 'live-member__fix', 'data-withheld': String(v.sampleWithheld.count) }, v.sampleWithheld.text));
+  if (v.heldNotPlaced && v.progress.hasFix) lines.push(el('p', { class: 'live-member__fix' }, `${v.heldName} is not placed on the terrain, so the fixes are not compared with it.`));
   if (v.holdingAway) {
     lines.push(el('p', { class: 'live-member__fix' }, `Plan status is still \u201cholding at ${v.heldName}\u201d; the fixes are not at that camp.`));
   }
@@ -347,7 +370,7 @@ function memberRow(st, v, off) {
       }));
     }
     if (!v.offRoute && Number.isFinite(v.crossTrackKm) && v.crossTrackKm > L.CROSS_TRACK_NOTE_KM) {
-      fixBits.push(el('span', {}, `${fmtNum(v.crossTrackKm, 1)} km from the route line (straight chords)`));
+      fixBits.push(el('span', {}, `${fmtNum(v.crossTrackKm, 1)} km from the ${v.onMappedLine ? 'mapped route line' : 'straight line between waypoints'}`));
     }
   } else {
     fixBits.push(el('span', {}, 'No valid fix at or before the clock'));

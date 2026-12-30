@@ -7,16 +7,26 @@
       "halfWidthKm": 16.0
     },
     "broad-peak": {
-      "file": "broad-peak.json",
-      "cols": 1024,
-      "rows": 1024,
-      "halfWidthKm": 16.0
+      "file": "hma/broad-peak.json",
+      "cols": 2049,
+      "rows": 2049,
+      "halfWidthKm": 16.0,
+      "fallback": {
+        "file": "broad-peak.json",
+        "cols": 1024,
+        "rows": 1024
+      }
     },
     "cho-oyu": {
-      "file": "cho-oyu.json",
-      "cols": 1024,
-      "rows": 1024,
-      "halfWidthKm": 16.0
+      "file": "hma/cho-oyu.json",
+      "cols": 2049,
+      "rows": 2049,
+      "halfWidthKm": 16.0,
+      "fallback": {
+        "file": "cho-oyu.json",
+        "cols": 1024,
+        "rows": 1024
+      }
     },
     "dhaulagiri": {
       "file": "dhaulagiri.json",
@@ -36,22 +46,37 @@
       }
     },
     "gasherbrum-i": {
-      "file": "gasherbrum-i.json",
-      "cols": 1024,
-      "rows": 1024,
-      "halfWidthKm": 16.0
+      "file": "hma/gasherbrum-i.json",
+      "cols": 2049,
+      "rows": 2049,
+      "halfWidthKm": 16.0,
+      "fallback": {
+        "file": "gasherbrum-i.json",
+        "cols": 1024,
+        "rows": 1024
+      }
     },
     "gasherbrum-ii": {
-      "file": "gasherbrum-ii.json",
-      "cols": 1024,
-      "rows": 1024,
-      "halfWidthKm": 16.0
+      "file": "hma/gasherbrum-ii.json",
+      "cols": 2049,
+      "rows": 2049,
+      "halfWidthKm": 16.0,
+      "fallback": {
+        "file": "gasherbrum-ii.json",
+        "cols": 1024,
+        "rows": 1024
+      }
     },
     "k2": {
-      "file": "k2.json",
-      "cols": 1024,
-      "rows": 1024,
-      "halfWidthKm": 16.0
+      "file": "hma/k2.json",
+      "cols": 2049,
+      "rows": 2049,
+      "halfWidthKm": 16.0,
+      "fallback": {
+        "file": "k2.json",
+        "cols": 1024,
+        "rows": 1024
+      }
     },
     "kangchenjunga": {
       "file": "kangchenjunga.json",
@@ -60,34 +85,59 @@
       "halfWidthKm": 16.0
     },
     "lhotse": {
-      "file": "lhotse.json",
-      "cols": 1024,
-      "rows": 1024,
-      "halfWidthKm": 16.0
+      "file": "hma/lhotse.json",
+      "cols": 2049,
+      "rows": 2049,
+      "halfWidthKm": 16.0,
+      "fallback": {
+        "file": "lhotse.json",
+        "cols": 1024,
+        "rows": 1024
+      }
     },
     "makalu": {
-      "file": "makalu.json",
-      "cols": 1024,
-      "rows": 1024,
-      "halfWidthKm": 16.0
+      "file": "hma/makalu.json",
+      "cols": 2049,
+      "rows": 2049,
+      "halfWidthKm": 16.0,
+      "fallback": {
+        "file": "makalu.json",
+        "cols": 1024,
+        "rows": 1024
+      }
     },
     "manaslu": {
-      "file": "manaslu.json",
-      "cols": 1024,
-      "rows": 1024,
-      "halfWidthKm": 16.0
+      "file": "hma/manaslu.json",
+      "cols": 2049,
+      "rows": 2049,
+      "halfWidthKm": 16.0,
+      "fallback": {
+        "file": "manaslu.json",
+        "cols": 1024,
+        "rows": 1024
+      }
     },
     "nanga-parbat": {
-      "file": "nanga-parbat.json",
-      "cols": 1024,
-      "rows": 1024,
-      "halfWidthKm": 16.0
+      "file": "hma/nanga-parbat.json",
+      "cols": 2049,
+      "rows": 2049,
+      "halfWidthKm": 16.0,
+      "fallback": {
+        "file": "nanga-parbat.json",
+        "cols": 1024,
+        "rows": 1024
+      }
     },
     "shishapangma": {
-      "file": "shishapangma.json",
-      "cols": 1024,
-      "rows": 1024,
-      "halfWidthKm": 16.0
+      "file": "hma/shishapangma.json",
+      "cols": 2049,
+      "rows": 2049,
+      "halfWidthKm": 16.0,
+      "fallback": {
+        "file": "shishapangma.json",
+        "cols": 1024,
+        "rows": 1024
+      }
     }
   }
 }

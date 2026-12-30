@@ -180,3 +180,8 @@
 
 /* A finer terrain file that failed to load: the 30 m model is shown, and this says so. */
 .hz-terrain-note { margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--alert, #FF7A5C); font-size: 13px; }
+
+/* A break in the profile: the stretch between two parts of the route that has no placed line. */
+.hz-pf__break { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.hz-pf__breaktext { fill: var(--muted); }
+.hz-profile__missing { color: var(--text); }

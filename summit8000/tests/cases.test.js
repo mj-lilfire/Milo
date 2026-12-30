@@ -335,7 +335,8 @@ test('real cases: a step has a position only where the entry names a waypoint or
         assert.ok(s.noPositionReason);
         unplaced++;
       }
-      if (s.position) assert.equal(s.position.positionVerified, false, 'no camp position is verified at present');
+      // A waypoint position carries the route file's own flag; a point placed by altitude is never verified.
+      if (s.position) assert.equal(s.position.positionVerified, place.waypointId !== null ? route.waypoints.find((x) => x.id === place.waypointId).positionVerified : false);
     }
     assert.equal(r.notKnown.stepsWithoutPosition, r.steps.filter((s) => !s.position).length);
   }

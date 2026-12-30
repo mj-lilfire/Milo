@@ -7,7 +7,7 @@
 
 import * as THREE from '../../vendor/three-0.160.1.module.min.js';
 import { toMeshData, lineOfSight, meshStepFor, meshSpacingNote, normalTextureSize, NORMAL_TEX_MAX, terrainWording, flagsFor, FLAGS as TERRAIN_FLAGS } from '../core/terrain.js';
-import { routePolylineKm } from '../core/routes.js';
+import { routePlacement, placementNotes, waypointStatusLine, OSM_CREDIT, NO_MAPPED_LINE, STRAIGHT_LINK_LABEL } from '../core/routes.js';
 import { openingCamera, freeFrame, routeInView as routeInViewOf } from './camera.js';
 import { CONTROLS_HELP, summitHeightNote } from './ui.js';
 
@@ -129,10 +129,12 @@ const LINE_VERT = /* glsl */`
 attribute vec3 prevP;
 attribute vec3 nextP;
 attribute float side;
+attribute float along;
 uniform vec2 uRes;
 uniform float uWidth;
 uniform float uBias;
 varying float vDist;
+varying float vAlong;
 // Screen direction of the segment a->b. An end behind the camera is first moved along the
 // segment to just in front of it; dividing by a negative w would mirror the direction.
 vec2 segDir(vec4 a, vec4 b) {
@@ -155,6 +157,7 @@ void main() {
   // swallowed by the surface it lies on.
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   vDist = length(mv.xyz);
+  vAlong = along;
   mv.xyz *= 1.0 - uBias;
   vec4 cb = projectionMatrix * mv;
   c.z = cb.z / cb.w * c.w;
@@ -166,8 +169,12 @@ precision highp float;
 uniform vec3 uColor;
 uniform float uOpacity;
 uniform float uNearFade;
+uniform float uDash;
 varying float vDist;
+varying float vAlong;
 void main() {
+  // uDash: length of one dash and its gap, in kilometres along the line; 0 is a solid line.
+  if (uDash > 0.0 && fract(vAlong / uDash) > 0.55) discard;
   // At eye level the lifted line passes over the camera; fade the stretch nearest the eye.
   float a = uNearFade > 0.0 ? smoothstep(uNearFade * 0.3, uNearFade, vDist) : 1.0;
   gl_FragColor = vec4(uColor, uOpacity * a);
@@ -298,11 +305,14 @@ function hazardAlpha(cell) {
 
 function makeLine(points, { color, width, opacity, depthTest, order, bias = 0.004 }) {
   const n = points.length;
-  const pos = new Float32Array(n * 6), prev = new Float32Array(n * 6), next = new Float32Array(n * 6), side = new Float32Array(n * 2);
+  const pos = new Float32Array(n * 6), prev = new Float32Array(n * 6), next = new Float32Array(n * 6), side = new Float32Array(n * 2), along = new Float32Array(n * 2);
+  let run = 0;
   for (let i = 0; i < n; i++) {
     const p = points[i], a = points[Math.max(0, i - 1)], b = points[Math.min(n - 1, i + 1)];
+    if (i > 0) run += Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z);
     for (let s = 0; s < 2; s++) {
       const k = (i * 2 + s) * 3;
+      along[i * 2 + s] = run;
       pos.set([p.x, p.y, p.z], k);
       prev.set([a.x, a.y, a.z], k);
       next.set([b.x, b.y, b.z], k);
@@ -316,12 +326,13 @@ function makeLine(points, { color, width, opacity, depthTest, order, bias = 0.00
   geo.setAttribute('prevP', new THREE.BufferAttribute(prev, 3));
   geo.setAttribute('nextP', new THREE.BufferAttribute(next, 3));
   geo.setAttribute('side', new THREE.BufferAttribute(side, 1));
+  geo.setAttribute('along', new THREE.BufferAttribute(along, 1));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
   const mat = new THREE.ShaderMaterial({
     vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, transparent: true, depthTest, depthWrite: false, side: THREE.DoubleSide,
     uniforms: {
       uRes: { value: new THREE.Vector2(1, 1) }, uWidth: { value: width }, uBias: { value: bias },
-      uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity }, uNearFade: { value: 0 },
+      uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity }, uNearFade: { value: 0 }, uDash: { value: 0 },
     },
   });
   const mesh = new THREE.Mesh(geo, mat);
@@ -329,6 +340,36 @@ function makeLine(points, { color, width, opacity, depthTest, order, bias = 0.00
   mesh.renderOrder = order;
   mesh.userData.widthPx = width;
   return mesh;
+}
+
+const MARK_WORDS = {
+  verified: 'position verified against a mapped object or page',
+  derived: 'derived position, worked out on a mapped line and not verified',
+  unverified: 'position unverified',
+};
+
+// Points the opening pose must hold: the mapped line (thinned) and then the placed waypoints,
+// lowest first, so the approach bearing still runs from the bottom of the route to its top.
+function framePoints(placement) {
+  if (!placement) return [];
+  const pts = [];
+  const m = placement.mapped?.points ?? [];
+  const stride = Math.max(1, Math.ceil(m.length / 24));
+  const lowAlt = placement.placed[0]?.altM ?? 0;
+  for (let i = 0; i < m.length; i += stride) pts.push({ x: m[i].x, y: m[i].y, altM: lowAlt, id: null });
+  if (m.length && (m.length - 1) % stride) pts.push({ x: m[m.length - 1].x, y: m[m.length - 1].y, altM: lowAlt, id: null });
+  return [...pts, ...placement.placed];
+}
+
+function waypointList(waypoints, className) {
+  const list = h('ul', className);
+  for (const w of waypoints) {
+    const li = h('li', null, waypointStatusLine(w));
+    li.dataset.wp = w.id;
+    li.dataset.state = w.placed ? w.mark : 'not-placed';
+    list.append(li);
+  }
+  return list;
 }
 
 function sunColours(elevationDeg) {
@@ -348,12 +389,18 @@ function sunColours(elevationDeg) {
  * Options: step (mesh decimation, default 2, 3 under software WebGL), webgl:false forces
  * the text fallback (used in tests).
  */
-export function createTerrainView(container, { terrain = null, route = null, peak = null, step = null, webgl = true } = {}) {
+export function createTerrainView(container, { terrain = null, route = null, peak = null, step = null, webgl = true, straightLinks = false } = {}) {
   if (!container) throw new TypeError('createTerrainView: container element is required');
   const root = h('div', 'tv');
   container.append(root);
 
-  const poly = route && peak ? routePolylineKm(route, peak) : [];
+  // Which waypoints may be drawn, and along what line (core/routes.js routePlacement). A
+  // waypoint whose listed position does not match the ground is in the lists and nowhere else.
+  const placement = route && peak ? routePlacement(route, peak, terrain) : null;
+  const allWaypoints = placement?.waypoints ?? [];
+  const poly = placement?.placed ?? [];
+  // What the opening pose has to hold: the placed waypoints and the mapped line.
+  const framePoly = framePoints(placement);
   const pickListeners = new Set();
   const support = webgl === false ? null : webglAvailable();
 
@@ -364,17 +411,16 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     box.setAttribute('role', 'status');
     box.append(h('h3', null, '3D view unavailable'),
       h('p', null, 'WebGL could not start in this browser, so the terrain cannot be drawn. Route data is listed below.'));
-    if (poly.length) {
-      const list = h('ul', 'tv__fallback-list');
-      for (const w of poly) list.append(h('li', null, `${shortName(w.name)} \u00b7 ${altText(w)}`));
-      box.append(list, h('p', 'tv__fallback-note', 'Listed altitudes are the route data\'s figures; waypoint positions are unverified.'));
+    if (allWaypoints.length) {
+      box.append(waypointList(allWaypoints, 'tv__fallback-list'), h('p', 'tv__fallback-note', 'Listed altitudes are the route data\'s figures.'));
+      for (const t of placementNotes(placement)) box.append(h('p', 'tv__fallback-note', t));
     }
     const members = h('ul', 'tv__fallback-list');
     box.append(members);
     root.append(box);
     const noop = () => {};
     return {
-      webgl: false,
+      webgl: false, placement,
       setLayers: noop, setHazardCells: noop, setCamera: noop, setSun: noop, setWind: noop, flyTo: noop, resize: noop, setFurniture: noop,
       setMarkers(markers) {
         members.replaceChildren(...(markers || []).map((m) => h('li', null,
@@ -497,23 +543,46 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   const routeGroup = new THREE.Group();
   scene.add(routeGroup);
   const lineMeshes = [];
-  if (poly.length > 1) {
+  // Draped on the terrain: a long straight stretch is given extra points so it follows the
+  // ground. The stored vertices of a mapped line are all kept; none is moved or dropped.
+  const drape = (pts) => {
     const dense = [];
-    for (let i = 0; i < poly.length - 1; i++) {
-      const a = poly[i], b = poly[i + 1];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
       const n = terrain ? Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.06)) : 1;
       for (let k = i === 0 ? 0 : 1; k <= n; k++) {
         const t = k / n;
-        dense.push(worldAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.altM + (b.altM - a.altM) * t));
+        const alt = Number.isFinite(a.altM) && Number.isFinite(b.altM) ? a.altM + (b.altM - a.altM) * t : NaN;
+        dense.push(worldAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, alt));
       }
     }
-    lineMeshes.push(
+    return dense;
+  };
+  const addLine = (pts, { wide = false, dashed = false } = {}) => {
+    if (pts.length < 2) return;
+    const dense = drape(pts);
+    const made = [
       // faint pass without depth test: shows where the line runs behind terrain
       makeLine(dense, { color: COLOURS.accent, width: 2, opacity: terrain ? 0.3 : 0, depthTest: false, order: 5 }),
-      makeLine(dense, { color: COLOURS.bg, width: 7, opacity: 0.75, depthTest: true, order: 6 }),
-      makeLine(dense, { color: COLOURS.accent, width: 3, opacity: 1, depthTest: true, order: 7, bias: 0.005 }),
-    );
-    for (const m of lineMeshes) { routeGroup.add(m); disposables.push(m.geometry, m.material); }
+      makeLine(dense, { color: COLOURS.bg, width: wide ? 8 : 6, opacity: 0.75, depthTest: true, order: 6 }),
+      makeLine(dense, { color: COLOURS.accent, width: wide ? 4 : 2.5, opacity: 1, depthTest: true, order: 7, bias: 0.005 }),
+    ];
+    for (const m of made) { m.userData.dashed = dashed; lineMeshes.push(m); routeGroup.add(m); disposables.push(m.geometry, m.material); }
+  };
+  // The mapped line, whole, as stored (solid), and any stretch worked out from a derived
+  // position (dashed). Straight links between camps are not the route: only a view that asks for
+  // them (Plan) gets them, dashed and labelled. Everywhere else there is a gap.
+  const links = straightLinks ? placement?.straightLinks ?? [] : [];
+  if (placement) {
+    for (const l of links) addLine(l.points, { dashed: true });
+    for (const l of placement.lines) addLine(l.points, { wide: l.kind === 'mapped', dashed: l.kind !== 'mapped' });
+    // Read by the browser checks. routeLegs: one letter per leg, base to summit (m mapped, c
+    // straight, g gap), which is what figures are measured along and not what is drawn.
+    root.dataset.routeLegs = placement.legs.map((l) => l.kind[0]).join('');
+    root.dataset.routeLine = placement.mapped ? 'mapped' : 'none';
+    root.dataset.straightLinks = String(links.length);
+    root.dataset.waypointsPlaced = String(placement.counts.total - placement.counts.notPlaced);
+    root.dataset.waypointsNotPlaced = String(placement.counts.notPlaced);
   }
 
   // ---------- HTML overlay items ----------
@@ -525,17 +594,32 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   const PRIORITY = { summit: 0, basecamp: 1, camp: 1, feature: 3 };
   const MARKER_PRIORITY = 2, MARKER_CLASH_PX = 26, MARKER_FAN_PX = 30, MARKER_LIFT_PX = 38, MARKER_INSET_PX = 16;
   for (const w of poly) {
-    const btn = h('button', `tv-wp tv-wp--${w.kind}${w.positionVerified ? '' : ' tv-wp--unverified'}`);
+    // Verified: a solid dot. Derived: a dotted double ring and the word "derived". Unverified
+    // but consistent with the ground: the dashed ring, as before.
+    const btn = h('button', `tv-wp tv-wp--${w.kind} tv-wp--${w.mark}`);
     btn.type = 'button';
-    if (!w.positionVerified) btn.title = `${shortName(w.name)}: position unverified in the route data`;
-    btn.setAttribute('aria-label', `${w.name}, ${altText(w)}${w.positionVerified ? '' : ', position unverified'}`);
+    btn.dataset.wp = w.id;
+    btn.dataset.mark = w.mark;
+    btn.title = `${shortName(w.name)}: ${MARK_WORDS[w.mark]}`;
+    btn.setAttribute('aria-label', `${w.name}, ${altText(w)}, ${MARK_WORDS[w.mark]}`);
     const text = h('span', 'tv-wp__text');
-    text.append(h('span', 'tv-wp__name', shortName(w.name)), h('span', 'tv-wp__alt', altText(w)));
+    text.append(h('span', 'tv-wp__name', shortName(w.name)), h('span', 'tv-wp__alt', `${altText(w)}${w.mark === 'derived' ? ' \u00b7 derived' : ''}`));
     btn.append(h('span', 'tv-wp__dot'), text);
+    // The word stays when the label text is dropped for room.
+    if (w.mark === 'derived') btn.append(h('span', 'tv-wp__tag', 'derived'));
     btn.addEventListener('click', () => emitPick({ type: 'waypoint', id: w.id, xKm: w.x, yKm: w.y, altM: w.altM }));
     overlay.append(btn);
     items.set(`wp:${w.id}`, { el: btn, pos: worldAt(w.x, w.y, w.altM), priority: PRIORITY[w.kind] ?? 3, kind: 'waypoint', id: w.id, occluded: false });
   }
+
+  // One label for each straight link at its middle, longest first: where two would overlap the
+  // shorter one gives way. The caption says the same in words.
+  [...links].sort((a, b) => b.lengthKm - a.lengthKm).forEach((l, i) => {
+    const a = l.points[0], b = l.points[l.points.length - 1];
+    const tag = h('span', 'tv-link', STRAIGHT_LINK_LABEL);
+    overlay.append(tag);
+    items.set(`ln:${i}`, { el: tag, pos: worldAt((a.x + b.x) / 2, (a.y + b.y) / 2, (a.altM + b.altM) / 2), priority: 4, kind: 'link', id: null, occluded: false });
+  });
 
   function setMarkers(markers) {
     for (const [key, it] of items) if (it.kind === 'marker') { it.el.remove(); items.delete(key); }
@@ -580,24 +664,39 @@ export function createTerrainView(container, { terrain = null, route = null, pea
 
   const caption = h('details', 'tv__caption');
   const words = terrain ? terrainWording(terrain) : null;
-  const unverifiedCount = poly.filter((w) => !w.positionVerified).length;
+  const counts = placement?.counts ?? { verified: 0, derived: 0, unverifiedDrawn: 0, notPlaced: 0, total: 0 };
   const summary = h('summary');
   // Each statement is an element of its own, so a small map can show one line of each while closed.
   const summaryText = h('span', 'tv__caption-text');
   summaryText.append(h('span', 'tv__caption-main', terrain
     ? `True vertical scale \u00b7 ${words.caption}`
-    : `No terrain model for ${peak?.name ?? 'this peak'} yet \u00b7 schematic route line at listed altitudes, true vertical scale`));
+    : `No terrain model for ${peak?.name ?? 'this peak'} yet \u00b7 waypoints at listed altitudes, true vertical scale`));
   if (terrain?.loadNote) {
     // Always visible: the finer file did not load and the 30 m model stands in for it.
     summaryText.append(h('span', 'tv__caption-key tv__caption-fallback', `Finer terrain not loaded \u00b7 ${words.grid} model shown instead`));
   }
-  if (unverifiedCount) {
-    // Always visible, not only in the opened list: the line and everything placed on it are schematic.
-    const key = h('span', 'tv__caption-key');
-    const ring = h('span', 'tv__caption-ring');
-    ring.setAttribute('aria-hidden', 'true');
-    key.append(ring, `Route line schematic \u00b7 ${unverifiedCount === poly.length ? 'waypoint positions' : `${unverifiedCount} of ${poly.length} waypoint positions`} unverified (dashed ring)`);
+  if (terrain?.gapFill?.maskNote) {
+    // Always visible: the finer grid is shown without its fill mask, so the block rule is in use.
+    summaryText.append(h('span', 'tv__caption-key tv__caption-fallback', 'Fill mask not loaded \u00b7 filled terrain marked by block'));
+  }
+  if (counts.total) {
+    // Always visible, not only in the opened list: what the line is, and how sure the positions are.
+    summaryText.append(h('span', 'tv__caption-key tv__caption-line', placement.mapped
+      ? `Route line mapped in OpenStreetMap \u00b7 ${OSM_CREDIT}` : `${NO_MAPPED_LINE}${placement.usesOsm ? ` \u00b7 positions ${OSM_CREDIT}` : ''}`));
+    if (links.length) summaryText.append(h('span', 'tv__caption-key tv__caption-links', `Dashed: ${STRAIGHT_LINK_LABEL}`));
+    const key = h('span', 'tv__caption-key tv__caption-positions');
+    if (counts.unverifiedDrawn) {
+      const ring = h('span', 'tv__caption-ring');
+      ring.setAttribute('aria-hidden', 'true');
+      key.append(ring);
+    }
+    key.append(h('span', null, `Waypoint positions: ${[
+      counts.verified && `${counts.verified} verified`, counts.derived && `${counts.derived} derived`,
+      counts.unverifiedDrawn && `${counts.unverifiedDrawn} unverified (dashed ring)`,
+      counts.notPlaced && `${counts.notPlaced} not placed`].filter(Boolean).join(' \u00b7 ')}`));
     summaryText.append(key);
+    const low = allWaypoints.find((w) => w.terrainLow);
+    if (low) summaryText.append(h('span', 'tv__caption-key tv__caption-low', `Terrain model is low at the summit: ${fmtM(low.terrainM)} m, listed ${fmtM(low.altM)} m`));
   }
   summary.append(summaryText);
   caption.append(summary);
@@ -606,7 +705,8 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   const capItems = terrain
     ? [
       'Rock and snow are generated from slope and altitude; they are not photographs or observed snow cover.',
-      'The route line joins waypoints with straight legs laid on the terrain. Waypoint positions are unverified, so the line is schematic and labels show the route data\'s altitudes, which can differ from the terrain height under them.',
+      ...placementNotes(placement, { straightLinks }),
+      'Labels show the route data\'s altitudes, which can differ from the terrain height under them. A waypoint more than 150 m of height off its listed range, and not verified, is left off the terrain and listed below; a summit with a cited position is drawn even where the terrain model is low there.',
       // The drawn surface is coarser than the grid; the figures are not.
       meshSpacingNote(terrain, drawnMeshStep),
       // A finer file that failed to load: the 30 m file is shown in its place, and this says so.
@@ -624,11 +724,17 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       ...(terrain.gapFillMeta?.flags ?? []).map((f) => `30 m model used for gap filling: ${f}`),
     ]
     : [
-      'Only the route\'s waypoints are drawn, joined by straight legs, with a stem under each down to a reference grid (1 km squares) at the lowest waypoint.',
-      'Waypoint positions are unverified. No slope, aspect, line-of-sight or terrain-derived hazard figures are available without a terrain model.',
+      'Only the route\'s waypoints and any mapped line are drawn, with a stem under each down to a reference grid (1 km squares) at the lowest waypoint.',
+      'Waypoint positions cannot be checked against the ground without a terrain model. No slope, aspect, line-of-sight or terrain-derived hazard figures are available without one.',
+      ...placementNotes(placement, { straightLinks }),
     ];
   for (const t of capItems.filter(Boolean)) capList.append(h('li', null, t));
   caption.append(capList);
+  if (allWaypoints.length) {
+    // Every waypoint, placed or not, with its listed altitude and how its position stands.
+    const head = h('p', 'tv__wplist-head', 'Waypoints, base to summit');
+    caption.append(head, waypointList(allWaypoints, 'tv__wplist'));
+  }
   root.append(hud, windBox, caption);
 
   // ---------- camera ----------
@@ -643,7 +749,12 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   }
 
   function applyCamera() {
-    for (const m of lineMeshes) m.material.uniforms.uNearFade.value = state.mode === 'look' ? LOOK_LINE_FADE_KM : 0;
+    // Dashes keep about the same size on screen: their length follows the distance in steps of two.
+    const dashKm = state.mode === 'look' ? 0.06 : 2 ** Math.round(Math.log2(Math.max(0.5, state.dist) * 0.025));
+    for (const m of lineMeshes) {
+      m.material.uniforms.uNearFade.value = state.mode === 'look' ? LOOK_LINE_FADE_KM : 0;
+      m.material.uniforms.uDash.value = m.userData.dashed ? dashKm : 0;
+    }
     if (state.mode === 'look') {
       camera.fov = state.fov;
       camera.position.copy(state.eye);
@@ -689,7 +800,7 @@ export function createTerrainView(container, { terrain = null, route = null, pea
   let openingPose = null;
   function overviewPose() {
     if (!openingPose) {
-      const pose = openingCamera(poly, terrain, { aspect: width / height, ...clearFrame() });
+      const pose = openingCamera(framePoly, terrain, { aspect: width / height, ...clearFrame() });
       openingPose = { position: toVec(pose.position), target: toVec(pose.target) };
     }
     return { position: openingPose.position.clone(), target: openingPose.target.clone() };
@@ -888,8 +999,12 @@ export function createTerrainView(container, { terrain = null, route = null, pea
     if (!windBox.hidden && windBox.offsetWidth) placed.push([windBox.offsetLeft, windBox.offsetTop, windBox.offsetLeft + windBox.offsetWidth, windBox.offsetTop + windBox.offsetHeight]);
     const sorted = [...items.values()].sort((a, b) => a.priority - b.priority);
     let markersPlaced = false;
+    const dots = layers.camps === false ? [] : sorted.filter((it) => it.kind === 'waypoint').map((it) => {
+      proj.copy(it.pos).project(camera);
+      return { it, x: (proj.x * 0.5 + 0.5) * width, y: (-proj.y * 0.5 + 0.5) * height, ok: Math.abs(proj.z) < 1 };
+    }).filter((d) => d.ok);
     for (const it of sorted) {
-      const on = it.kind === 'waypoint' ? layers.camps !== false : layers.tracks !== false;
+      const on = it.kind === 'waypoint' ? layers.camps !== false : it.kind === 'link' ? layers.route !== false : layers.tracks !== false;
       proj.copy(it.pos).project(camera);
       const visible = on && proj.z > -1 && proj.z < 1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05;
       it.el.hidden = !visible;
@@ -897,15 +1012,37 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       const x = (proj.x * 0.5 + 0.5) * width, y = (-proj.y * 0.5 + 0.5) * height;
       it.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       it.el.classList.toggle('is-occluded', it.occluded);
+      if (it.kind === 'link') {
+        if (!markersPlaced) { fanOutMarkers(markers, placed); markersPlaced = true; }
+        it.textW ??= it.el.offsetWidth;
+        // Beside the middle of the link: below, above, right, left, then further out.
+        const half = it.textW / 2;
+        const spots = [14, 40, 70].flatMap((d) => [[0, d], [0, -d], [half + d, 0], [-half - d, 0]]);
+        const boxAt = ([dx, dy]) => [x + dx - half, y + dy - 10, x + dx + half, y + dy + 10];
+        const spot = spots.find((sp) => { const bx = boxAt(sp); return bx[0] >= 4 && bx[2] <= width - 4 && bx[1] >= 4 && bx[3] <= height - 4 && !placed.some((p) => overlaps(bx, p)); });
+        it.el.hidden = !spot;
+        if (spot) {
+          it.el.style.transform = `translate(${(x + spot[0] - half).toFixed(1)}px, ${(y + spot[1] - 10).toFixed(1)}px)`;
+          placed.push(boxAt(spot));
+        }
+        continue;
+      }
       if (it.kind !== 'waypoint') { markers.push({ it, x, y }); continue; }
       // Markers come after summit and camp labels and before feature labels (priority order).
       if (!markersPlaced && it.priority > MARKER_PRIORITY) { fanOutMarkers(markers, placed); markersPlaced = true; }
       // Drop the text of a label that would sit on top of a more important one or under the caption.
       it.textW ??= it.el.querySelector('.tv-wp__text').offsetWidth + 14;
-      const box = [x - 8, y - 16, x + 12 + it.textW, y + 16];
-      const clash = placed.some((p) => overlaps(box, p));
-      it.el.classList.toggle('is-compact', clash);
-      placed.push(clash ? [x - 8, y - 8, x + 8, y + 8] : box);
+      // The label goes right of the dot, or left of it where the right side would cover another
+      // waypoint's dot or a label; with room on neither side the text is dropped.
+      const right = [x - 8, y - 16, x + 12 + it.textW, y + 16], left = [x - 12 - it.textW, y - 16, x + 8, y + 16];
+      const free = (b) => !placed.some((p) => overlaps(b, p));
+      const noDots = (b) => !dots.some((d) => d.it !== it && overlaps(b, [d.x - 7, d.y - 7, d.x + 7, d.y + 7]));
+      const side = free(right) && noDots(right) ? 'right' : left[0] >= 4 && free(left) && noDots(left) ? 'left' : free(right) ? 'right' : null;
+      it.el.classList.toggle('is-compact', side === null);
+      it.el.classList.toggle('is-left', side === 'left');
+      if (side === 'left') it.el.style.transform = `translate(${(x - it.el.offsetWidth + 44).toFixed(1)}px, ${y.toFixed(1)}px)`;
+      // A compact derived waypoint keeps its word, left of the dot.
+      placed.push(side === 'left' ? left : side === 'right' ? right : [it.el.dataset.mark === 'derived' ? x - 60 : x - 8, y - 8, x + 8, y + 8]);
     }
     if (!markersPlaced) fanOutMarkers(markers, placed);
   }
@@ -937,7 +1074,9 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       const inView = (bx) => bx[0] >= 4 && bx[2] <= width - 4 && bx[1] >= MARKER_INSET_PX && bx[3] <= height - 4;
       const reach = MARKER_LIFT_PX + half;
       const sides = [[cx, cy - MARKER_LIFT_PX], [cx, cy + MARKER_LIFT_PX], [cx - reach, cy], [cx + reach, cy],
-        [cx - reach, cy - MARKER_LIFT_PX], [cx - reach, cy + MARKER_LIFT_PX], [cx + reach, cy + MARKER_LIFT_PX]];
+        [cx - reach, cy - MARKER_LIFT_PX], [cx - reach, cy + MARKER_LIFT_PX], [cx + reach, cy + MARKER_LIFT_PX],
+        // Then the same sides further out, for a spot crowded with labels.
+        ...[24, 60, 110].flatMap((d) => [[cx - reach - d, cy], [cx - reach - d, cy - MARKER_LIFT_PX], [cx - reach - d, cy + MARKER_LIFT_PX], [cx + reach + d, cy], [cx + reach + d, cy + MARKER_LIFT_PX]])];
       g.sort((a, b) => a.x - b.x || String(a.it.id).localeCompare(String(b.it.id)));
       // A stem is a white line: one that runs across a label already placed spoils the label's
       // contrast. The middle of each stem is tested (its end is at the marker's own position,
@@ -968,10 +1107,12 @@ export function createTerrainView(container, { terrain = null, route = null, pea
           // Where no side keeps the stems off the labels, the stem is not drawn across a label:
           // it is left out for the stretch that lies over one, so the label keeps its contrast.
           const N = 48, stops = [];
+          // Nor across the other markers of the row, whose numbers it would strike through.
+          const siblings = g.map((_, j) => spot[0] + (j - (g.length - 1) / 2) * MARKER_FAN_PX).filter((sx) => sx !== fx).map((sx) => [sx - 13, fy - 13, sx + 13, fy + 13]);
           let hiddenFrom = null;
           for (let k = 0; k <= N; k++) {
             const t = k / N, px = fx + dx * t, py = fy + dy * t;
-            const over = labelBoxes.some((p) => px > p[0] - 2 && px < p[2] + 2 && py > p[1] - 2 && py < p[3] + 2);
+            const over = (t > 0 && siblings.some((p) => px > p[0] && px < p[2] && py > p[1] && py < p[3])) || labelBoxes.some((p) => px > p[0] - 2 && px < p[2] + 2 && py > p[1] - 2 && py < p[3] + 2);
             if (over && hiddenFrom === null) hiddenFrom = t;
             if ((!over || k === N) && hiddenFrom !== null) { stops.push([hiddenFrom, over ? 1 : t]); hiddenFrom = null; }
           }
@@ -1194,6 +1335,10 @@ export function createTerrainView(container, { terrain = null, route = null, pea
       openingPose = null;
       if (atOpening && state.mode === 'orbit' && !anim) { const pose = overviewPose(); setOrbitFrom(pose.position, pose.target); applyCamera(); requestRender(); }
     },
+    /** Which waypoints are drawn and why the others are not (core/routes.js routePlacement). */
+    placement,
+    /** What was drawn of the route: a mapped line or not, and how many straight links. */
+    drawnLine: { mapped: Boolean(placement?.mapped), straightLinks: links.length },
     /** Camera pose in the local frame, for views that show bearing or altitude. */
     getCamera() {
       const p = camera.position;

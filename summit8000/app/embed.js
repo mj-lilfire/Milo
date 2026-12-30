@@ -6,7 +6,7 @@
 // where a view would have put it there is a transparent "viewport hole" element instead, and
 // what the view would have drawn (route, markers, hazard cells) is sent to the host.
 
-import { routePolylineKm } from '../core/routes.js';
+import { routePlacement, OSM_CREDIT } from '../core/routes.js';
 import { BASIS as HAZARD_BASIS, basisFor } from '../core/hazard.js';
 import { solarPosition } from './solar.js';
 import { openingCamera, standingCamera } from './camera.js';
@@ -99,20 +99,58 @@ export function createApplyShared({ dataset, selectRoute }) {
   };
 }
 
-/** `route` message for the selected route: the polyline and waypoints in local kilometres. */
-export function routeScene(route, peak) {
+/**
+ * `route` message for the selected route, in local kilometres. Only what is on the page's own
+ * terrain is sent (core/routes.js routePlacement):
+ *   waypoints: each with
+ *     placed: true when its position is sourced or derived and it stands on the terrain here. An
+ *       unverified position is false, even where the page draws it as a dashed ring.
+ *     placement: 'sourced' | 'derived' | 'unverified'. Sourced does not mean verified.
+ *     positionVerified, and position ('verified' | 'derived' | 'unverified'), the page's own mark.
+ *   lines: { kind: 'mapped' | 'derived', points }: the mapped line, and any stretch worked out
+ *     from a derived position (to be dashed). Straight links between camps are never sent.
+ *   polyline: the mapped line, for a host that reads only this field; empty when there is none.
+ *   linePlaced: true only when a mapped line is sent. basis: what the line is and its credit.
+ *   notPlaced: the waypoints left out, with their listed altitude and the reason. No position.
+ * terrain (optional) gives the mapped line its heights and decides what is placed. Without a
+ * placement checked against terrain only verified waypoints and the mapped line are sent, and
+ * placementChecked is false.
+ */
+export function routeScene(route, peak, { placement = null, terrain = null } = {}) {
   if (!route || !peak) return { routeId: null, polyline: [], waypoints: [] };
-  const poly = routePolylineKm(route, peak);
+  const pl = placement ?? routePlacement(route, peak, terrain);
+  const checked = pl.checked === true;
+  const lowest = Math.min(...pl.waypoints.map((w) => w.altMinM));
+  const ground = (p) => { const g = terrain ? terrain.elevationAt(p.x, p.y) : NaN; return isNum(g) ? g : (isNum(p.altM) ? p.altM : lowest); };
+  const sent = pl.waypoints.filter((w) => (checked ? w.placed : w.mark === 'verified'));
+  const lines = pl.lines.filter((l) => checked || l.kind === 'mapped')
+    .map((l) => ({ kind: l.kind, points: l.points.map((p) => [round(p.x, 4), round(p.y, 4), Math.round(ground(p))]) }));
+  const mapped = lines.find((l) => l.kind === 'mapped') ?? null;
+  const notSent = pl.waypoints.filter((w) => !sent.includes(w));
   return {
     routeId: route.id, peakId: peak.id, name: route.name,
-    polyline: poly.map((p) => [round(p.x, 4), round(p.y, 4), Math.round(p.altM)]),
-    waypoints: poly.map((p) => ({ id: p.id, name: p.name, kind: p.kind, positionKm: [round(p.x, 4), round(p.y, 4)], altM: Math.round(p.altM) })),
+    polyline: mapped ? mapped.points : [],
+    waypoints: sent.map((p) => ({
+      id: p.id, name: p.name, kind: p.kind, positionKm: [round(p.x, 4), round(p.y, 4)], altM: Math.round(p.altM), position: p.mark,
+      placed: p.sourcing !== 'unverified', positionVerified: p.positionVerified, placement: p.sourcing,
+    })),
+    lines,
+    linePlaced: mapped !== null,
+    basis: pl.basis,
+    ...(pl.mapped ? { lineSource: String(pl.mapped.source).slice(0, 300) } : {}),
+    ...(pl.usesOsm ? { attribution: `${OSM_CREDIT} (ODbL)` } : {}),
+    placementChecked: checked,
+    notPlaced: notSent.map((w) => ({
+      id: w.id, name: w.name, kind: w.kind, altM: Math.round(w.altM),
+      reason: (w.placed ? 'not sent: this page could not check its position against the terrain' : w.reason).slice(0, 300),
+    })),
   };
 }
 
 /**
  * `markers` message from the Live view's member rows (live-logic teamView). A marker is sent
  * as measured only when it is drawn at a reported fix; dead-reckoned ones are estimated.
+ * sample is true for the scripted sample team and false for imported fixes.
  */
 export function markersScene(team, { now, selectedMemberId = null } = {}) {
   const markers = [];
@@ -122,12 +160,18 @@ export function markersScene(team, { now, selectedMemberId = null } = {}) {
       id: m.id, label: String(m.name ?? m.id).slice(0, 64),
       positionKm: [round(m.position.xKm, 4), round(m.position.yKm, 4)], altM: Math.round(m.position.altM),
       estimated: m.position.estimated === true,
+      sample: m.sample === true, // the scripted sample team; false for imported fixes
       ...(m.progress?.lastFixTime ? { fixTime: m.progress.lastFixTime } : {}),
       selected: m.id === selectedMemberId,
     });
     if (markers.length >= LIMITS.markers) break;
   }
-  return { time: typeof now === 'string' ? now : new Date(now).toISOString(), markers };
+  // Members with no marker because their sample position rested on a waypoint that is not
+  // placed on the terrain, or because the fix lies on a stretch with no placed line.
+  const notShown = (team ?? []).filter((m) => m.sampleWithheld && !m.position).map((m) => ({
+    id: m.id, label: String(m.name ?? m.id).slice(0, 64), reason: String(m.sampleWithheld.text).slice(0, 300),
+  })).slice(0, LIMITS.markers);
+  return { time: typeof now === 'string' ? now : new Date(now).toISOString(), markers, ...(notShown.length ? { notShown } : {}) };
 }
 
 // Level sent for each overlay class: the host draws one scale, so the classes are ranked.
@@ -171,7 +215,8 @@ const toCamera = (pose) => ({
 
 /** The protocol's `camera` value for the opening pose of a route (app/camera.js). */
 export function openingCameraShared(route, peak, terrain = null, aspect = 1.6) {
-  return toCamera(openingCamera(routePolylineKm(route, peak), terrain, { aspect }));
+  // Framed on what is placed. Without terrain nothing can be checked, so every waypoint counts.
+  return toCamera(openingCamera(routePlacement(route, peak, terrain).placed, terrain, { aspect }));
 }
 
 /** Camera readout from the protocol's `camera` value: where it is and which way it looks. */
@@ -188,7 +233,8 @@ export function cameraReadout(camera) {
  * the fixes or the selection change, and the hazard cells when the Hazards layer or the route
  * changes. Nothing is sent unless isDriver() says this page has that job.
  *   send(type, payload): bridge.send.  teamView / hazardCellsFor: the Live view's own logic.
- *   loadTerrain(peakId) -> Promise<terrain|null>: only asked for while the Hazards layer is on.
+ *   loadTerrain(peakId) -> Promise<terrain|null>: asked for once per route, to decide which
+ *     waypoints are placed on the terrain, and again while the Hazards layer is on.
  *   defer(fn): schedules a run (setTimeout in the browser; tests call it straight away).
  */
 export function createScenePublisher({ store, send, isDriver, teamView, hazardCellsFor, loadTerrain, defer = (fn) => setTimeout(fn, 40) }) {
@@ -197,15 +243,31 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
   let pending = false, stopped = false, hazardToken = 0;
   let viewCells = null; // cells an open view drew itself; they stand in for the layer's while it is open
 
-  function publishRoute(st) {
-    const payload = routeScene(st.route, st.peak);
+  // The terrain decides which waypoints are placed, so it is loaded before the route and the
+  // markers are sent. If it cannot be loaded only verified waypoints go out (routeScene).
+  let placed = { routeId: null, placement: null, terrain: null };
+  let placeToken = 0;
+  async function placementFor(st) {
+    if (placed.routeId === st.route.id) return placed;
+    const token = ++placeToken;
+    let terrain = st.terrain ?? null;
+    if (!terrain) { try { terrain = await loadTerrain(st.peak.id); } catch (err) { console.warn('Scene: terrain for placing waypoints could not be loaded.', err); } }
+    if (stopped || token !== placeToken) return null;
+    placed = { routeId: st.route.id, placement: routePlacement(st.route, st.peak, terrain ?? null), terrain: terrain ?? null };
+    // For this page's own views, which do not load the terrain inside a 3D host.
+    if (!st.terrain) store.set({ scenePlacement: placed.placement });
+    return placed;
+  }
+
+  function publishRoute(st, pl) {
+    const payload = routeScene(st.route, st.peak, { placement: pl.placement, terrain: pl.terrain });
     const key = JSON.stringify(payload);
     if (key !== last.route && send('route', payload)) last.route = key;
   }
 
-  function publishMarkers(st) {
+  function publishMarkers(st, pl) {
     let team = [];
-    try { team = teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now }); } catch (err) { console.warn('Scene: team positions could not be computed.', err); }
+    try { team = teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now, placement: pl.placement }); } catch (err) { console.warn('Scene: team positions could not be computed.', err); }
     const payload = markersScene(team, { now: st.now, selectedMemberId: st.selectedMemberId });
     markers = payload.markers;
     const key = JSON.stringify(payload);
@@ -243,9 +305,19 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
     const st = store.get();
     if (!st.route || !st.peak || !st.scenario || !st.now) return;
     if (force) { last.route = last.markers = last.hazards = null; }
-    publishRoute(st);
-    publishMarkers(st);
-    publishHazards(st).catch((err) => console.warn('Scene: hazard cells were not sent.', err));
+    const ready = placed.routeId === st.route.id ? placed : null;
+    const sendScene = (pl) => {
+      if (!pl || stopped || !isDriver()) return;
+      const now = store.get();
+      if (now.route !== st.route) return; // another route was chosen while the terrain loaded
+      publishRoute(now, pl);
+      publishMarkers(now, pl);
+    };
+    const hazards = () => publishHazards(st).catch((err) => console.warn('Scene: hazard cells were not sent.', err));
+    if (ready) { sendScene(ready); hazards(); return; }
+    // First time on this route: the terrain is loaded to decide what is placed, then the route
+    // and markers go out, then the hazard cells, in the order a host expects them.
+    placementFor(st).then(sendScene).catch((err) => console.warn('Scene: the route was not sent.', err)).then(hazards);
   }
 
   const off = store.subscribe((st, prev) => {
@@ -310,7 +382,15 @@ export function createEmbeddedView(container, { terrain = null, route = null, pe
   container.append(root);
   onHole(root);
 
-  const poly = route && peak ? routePolylineKm(route, peak) : [];
+  // Waypoints this page may point the host's camera at: those placed on the terrain. The page
+  // that sends the scene checks them against the terrain and leaves the result in the store
+  // (scenePlacement); until then, and on a page with no terrain, only what needs no check counts.
+  const placedNow = () => {
+    if (!route || !peak) return [];
+    const sp = store.get().scenePlacement;
+    const pl = sp && sp.routeId === route.id ? sp : routePlacement(route, peak, terrain);
+    return pl.checked ? pl.placed : pl.waypoints.filter((w) => w.mark === 'verified');
+  };
   const pickListeners = new Set();
   let standing = null; // the camera value last set by "stand here", while the store still holds it
   const aspect = () => {
@@ -330,6 +410,8 @@ export function createEmbeddedView(container, { terrain = null, route = null, pe
     setHazardCells(cells) { onHazardCells(Array.isArray(cells) ? cells : (cells?.cells ?? [])); },
     setCamera(opts = {}) {
       let pose;
+      const poly = placedNow();
+      if (opts.preset === 'standHere' && !poly.some((p) => p.id === (opts.waypointId ?? poly[0]?.id))) return;
       if (opts.preset === 'standHere') pose = standingCamera(poly, opts.waypointId ?? poly[0]?.id, terrain, { bearingDeg: opts.bearingDeg ?? null });
       else if (opts.position && opts.target) pose = { position: opts.position, target: opts.target };
       else pose = openingCamera(poly, terrain, { aspect: aspect() });
@@ -345,7 +427,7 @@ export function createEmbeddedView(container, { terrain = null, route = null, pe
       if (!cur || cur.azimuthDeg !== sun.azimuthDeg || cur.elevationDeg !== sun.elevationDeg) store.set({ sun });
     },
     flyTo(id) {
-      const w = poly.find((p) => p.id === id);
+      const w = placedNow().find((p) => p.id === id);
       if (!w) return false;
       // Look at the point from 2.4 km back along the present viewing direction.
       const cur = cameraReadout(store.get().camera);

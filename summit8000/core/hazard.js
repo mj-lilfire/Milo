@@ -3,9 +3,9 @@
 // forecast and never a go/no-go output. Documented route hazards are kept beside these
 // indicators (mergeWithRouteHazards) and are never combined with them into one score.
 
-import { profileAlong, toPoint, coarsenTerrain, gapNote, terrainWording, isFilledShare, SEAM_NOTE } from './terrain.js';
+import { profileAlong, toPoint, coarsenTerrain, gapNote, terrainWording, isFilledShare, seamNote } from './terrain.js';
 
-// Wording for a 30 m grid (every peak but the finer-terrain trial). basisFor(terrain) and
+// Wording for a 30 m grid (the peaks that are not on a finer terrain file). basisFor(terrain) and
 // limitsFor(terrain) give the wording for the terrain in hand; on a 30 m grid they return these.
 export const BASIS = 'geometry-only, 30 m terrain, not an avalanche forecast';
 
@@ -120,10 +120,10 @@ export function basisFor(terrain, opts = {}) {
 
 // Section mean slopes measured on a named terrain file against the 30 m model, said in the
 // limits so "same baseline" is not read as "same classes". Measured 2026-12-30 with
-// hazardAlongRoute on both Everest routes; tests/terrain-hma.test.js repeats the measurement
+// hazardAlongRoute on both Everest routes (generator 2.0 file, fill mask in use); tests/terrain-hma.test.js repeats the measurement
 // section by section and fails if the sentence stops covering it.
 const SECTION_SLOPE_CHECKS = {
-  'everest|hma8m-glo30-fill': 'Measured on this peak\u2019s two routes: five sections above about 8,300 m read 8 to 14 degrees steeper in mean slope than on the 30 m model (South Col route: Balcony to South Summit and South Summit to Hillary Step; North Col route: the three sections from the First Step to the summit). Three of the five are marked as filled terrain, so part of the difference there may be steps at filled patches rather than sharper data. Every other section is within 3 degrees.',
+  'everest|hma8m-glo30-fill': 'Measured on this peak\u2019s two routes: five sections above about 8,300 m read 8 to 14 degrees steeper in mean slope than on the 30 m model (South Col route: Balcony to South Summit and South Summit to Hillary Step; North Col route: the three sections from the First Step to the summit). On the last section of the South Col route, Hillary Step to summit, five of the six samples sit at join steps beside a filled patch and are left out, so its mean rests on one sample and is not a comparison. Every other section is within 3 degrees.',
 };
 
 /** LIMITS for this terrain: the same object on a 30 m grid, with added notes on a finer one. */
@@ -133,13 +133,21 @@ export function limitsFor(terrain, opts = {}) {
   const tw = terrainWording(terrain);
   const w = gridWords(terrain, sg);
   const extra = [];
-  const measured = SECTION_SLOPE_CHECKS[`${terrain.meta?.id}|${terrain.sourceKind}`];
+  const measured = terrain.gapFill?.mode === 'mask' ? SECTION_SLOPE_CHECKS[`${terrain.meta?.id}|${terrain.sourceKind}`] : null;
   extra.push(sg.averaged
     ? `This peak\u2019s terrain is a ${tw.grid} grid (${terrain.sourceLabel}). For these classes it is averaged to ${w.cell} cells, so that slope is taken over the same ${w.baseline} as on the peaks that use the 30 m model. Only that baseline is matched: the classes are not the 30 m model\u2019s, and are not directly comparable with peaks on 30 m terrain.${measured ? ` ${measured}` : ''} The profile and lines of sight use the ${tw.grid} grid.`
     : `This peak\u2019s terrain is a ${tw.grid} grid (${terrain.sourceLabel}) and slope is taken at that spacing, over ${tw.slopeBaseline}. Slopes read steeper than on the 30 m model for the same ground, so classes here are not comparable with peaks on 30 m terrain.`);
   if (terrain.gapFill) {
     const gf = terrain.gapFill;
-    extra.push(`Where the finer data has gaps, mostly on steep walls, nodes are filled from the 30 m model (${gf.overallShare === null ? 'some' : `${(gf.overallShare * 100).toFixed(1)}%`} of the grid). ${SEAM_NOTE} The file records the filled share of each block of about ${Math.round(gf.blockKm * 1000)} m, not which nodes are filled, so steps cannot be left out of the figures: every section and point in or beside a block that holds filled nodes is marked \u201cFilled terrain\u201d, and its slope, fall and runout figures may include such a step. Fall and runout traces can also start or pass through filled terrain further away than the mark reaches.`);
+    const share = gf.overallShare === null ? 'some' : `${(gf.overallShare * 100).toFixed(1)}%`;
+    if (gf.mode === 'mask') {
+      const reachM = Math.round(fillReachKm(PARAMS, sg.grid) * 1000);
+      extra.push(`Where the finer data has gaps, mostly on steep walls, nodes are filled from the 30 m model (${share} of the grid is not measured 8 m data). ${seamNote(terrain)}`);
+      const js = typeof terrain.joinSteps === 'function' ? terrain.joinSteps() : null;
+      extra.push(`What this layer does at the joins, using the file\u2019s node-by-node fill mask. A join is a pair of neighbouring grid nodes of which one is measured and the other is not. Its height step is compared with the steps one node further out on each side; where it differs from their mean by more than two grid spacings (${js ? Math.round(js.thresholdM) : 31} m, a threshold chosen for this tool, not a figure from the data) it is treated as a step that is not on the mountain${js ? `: ${js.flaggedPairs.toLocaleString('en-GB')} of this file\u2019s ${js.pairs.toLocaleString('en-GB')} joins` : ''}. (1) A sampled point with such a join within ${reachM} m, the reach of its slope and of the start of its fall trace, is marked \u201cJoin step\u201d. It is left out of each section\u2019s slope range and mean, slope-band share, runout share, fall class, drop and lee share (the number left out is shown), and it gets no tint on the map. Clicking it still shows its own figures, labelled. (2) No runout trace is started from a slope-band cell whose slope is taken across such a join. (3) Every other point with filled nodes within that reach is marked \u201cFilled terrain\u201d and keeps its figures; part or all of them comes from the 30 m model\u2019s surface. What this does not do: a runout or fall trace that starts on clean ground can still run across a join step further down, and its drop then includes that step; and a join whose step is within the threshold is kept even if it is not real.`);
+    } else {
+      extra.push(`Where the finer data has gaps, mostly on steep walls, nodes are filled from the 30 m model (${share} of the grid). ${seamNote(terrain)} ${gf.maskNote ? 'The fill mask for this file is not in use, so' : 'The file records the filled share of each block, not which nodes are filled, so'} joins cannot be left out of the figures: every section and point in or beside a block of about ${Math.round(gf.blockKm * 1000)} m that holds filled nodes is marked \u201cFilled terrain\u201d, and its slope, fall and runout figures may include a step at a join. Fall and runout traces can also start or pass through filled terrain further away than the mark reaches.`);
+    }
   }
   if (terrain.verticalShift) extra.push(`Heights from the finer data were shifted by one constant (${terrain.verticalShift.appliedM >= 0 ? '+' : ''}${terrain.verticalShift.appliedM} m) onto the 30 m model\u2019s vertical reference. Slopes are not affected; absolute heights carry that unmeasured error.`);
   return {
@@ -154,6 +162,49 @@ export function limitsFor(terrain, opts = {}) {
 }
 
 const DEG = 180 / Math.PI;
+
+// How far from a point its slope and the start of its fall trace reach: the fall search radius
+// plus one cell of the slope grid. Nodes of the terrain within this distance decide whether the
+// point is on measured terrain, on filled terrain, or at a join between the two.
+const fillReachKm = (p, slopeGrid) => p.fallSearchKm + Math.max(slopeGrid.cellXKm, slopeGrid.cellYKm);
+
+// Per node of the slope grid: 1 where the terrain nodes its slope is taken from (one slope cell
+// each side plus the averaging footprint) include a join between measured and filled terrain
+// whose step slope does not explain (core/terrain.js joinSteps). Needs the per-node fill mask;
+// null without it. Made once per terrain.
+const joinMapCache = new WeakMap();
+function joinMapFor(sourceTerrain, sg) {
+  if (sourceTerrain.gapFill?.mode !== 'mask' || typeof sourceTerrain.joinSteps !== 'function') return null;
+  let hit = joinMapCache.get(sg.grid);
+  if (hit) return hit;
+  const js = sourceTerrain.joinSteps();
+  const flagged = js.flagged;
+  const f = sg.factor, half = 2 * f - 1;
+  const { cols, rows } = sourceTerrain, mc = sg.grid.cols, mr = sg.grid.rows;
+  // Flagged nodes in each window of 2*half+1 along a row, then down the columns.
+  const tmp = new Uint8Array(mc * rows);
+  for (let r = 0; r < rows; r++) {
+    for (let i = 0; i < mc; i++) {
+      let k = 0;
+      for (let c = Math.max(0, i * f - half), c1 = Math.min(cols - 1, i * f + half); c <= c1; c++) k += flagged[r * cols + c];
+      tmp[r * mc + i] = k;
+    }
+  }
+  const join = new Uint8Array(mc * mr);
+  let joins = 0;
+  for (let j = 0; j < mr; j++) {
+    const r0 = Math.max(0, j * f - half), r1 = Math.min(rows - 1, j * f + half);
+    for (let i = 0; i < mc; i++) {
+      let k = 0;
+      for (let r = r0; r <= r1 && k === 0; r++) k += tmp[r * mc + i];
+      if (k > 0) { join[j * mc + i] = 1; joins++; }
+    }
+  }
+  hit = { join, joins, pairs: js.pairs, flaggedPairs: js.flaggedPairs, thresholdM: js.thresholdM };
+  joinMapCache.set(sg.grid, hit);
+  return hit;
+}
+
 const NB = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]; // [dCol, dRow]
 
 const runoutCache = new WeakMap();
@@ -171,8 +222,12 @@ export function computeRunout(sourceTerrain, opts = {}) {
   const p = resolveParams(opts);
   // Traced on the grid hazard slopes are taken on (the terrain itself on a 30 m grid), which
   // also keeps the cost the same for a finer file: cols and rows below are that grid's.
-  const terrain = slopeGridFor(sourceTerrain, opts).grid;
+  const sgRun = slopeGridFor(sourceTerrain, opts);
+  const terrain = sgRun.grid;
   const basis = basisFor(sourceTerrain, opts);
+  // With the fill mask: no trace is started where the release cell's slope is taken across a
+  // join between measured and filled terrain.
+  const jm = joinMapFor(sourceTerrain, sgRun);
   const key = `${p.releaseMinDeg}|${p.releaseMaxDeg}|${p.alphaMinDeg}`;
   let perTerrain = runoutCache.get(terrain);
   if (!perTerrain) runoutCache.set(terrain, (perTerrain = new Map()));
@@ -182,14 +237,17 @@ export function computeRunout(sourceTerrain, opts = {}) {
   const n = cols * rows;
   const z = new Float32Array(n);
   const release = new Uint8Array(n);
-  let releaseCells = 0;
+  let releaseCells = 0, releaseCellsAtJoins = 0;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const i = r * cols + c;
       z[i] = terrain.elevationAtGrid(c, r);
       const pt = terrain.gridToKm(c, r);
       const s = terrain.slopeDegAt(pt.x, pt.y);
-      if (s >= p.releaseMinDeg && s <= p.releaseMaxDeg) { release[i] = 1; releaseCells++; }
+      if (s >= p.releaseMinDeg && s <= p.releaseMaxDeg) {
+        if (jm && jm.join[i]) releaseCellsAtJoins++;
+        else { release[i] = 1; releaseCells++; }
+      }
     }
   }
   const nbDistM = NB.map(([dc, dr]) => Math.hypot(dc * cellXKm, dr * cellYKm) * 1000);
@@ -229,6 +287,8 @@ export function computeRunout(sourceTerrain, opts = {}) {
     }
   }
   const result = { basis, cols, rows, release, pathCount, maxDropM, releaseCells, params: p };
+  // Finer terrain with a fill mask only: cells in the slope band left out because they sit on a join.
+  if (jm) result.releaseCellsAtJoins = releaseCellsAtJoins;
   perTerrain.set(key, result);
   return result;
 }
@@ -399,13 +459,33 @@ export function terrainHazardAt(sourceTerrain, xKm, yKm, opts = {}) {
   if (isFine(sourceTerrain)) {
     // Finer terrain only, so output on a 30 m grid keeps its shape.
     out.slopeGrid = { spacingM: terrain.spacingM, averaged: sg.averaged, baselineMatches30m: sg.baselineMatches, words: gw.terrain };
-    // share: the block the point is in. nearShare: the most filled block within reach of the
-    // figures at this point (the slope cell plus the fall search radius). Any share above zero
-    // is marked, because the file does not say which nodes are filled.
     const share = sourceTerrain.gapShareAt ? sourceTerrain.gapShareAt(xKm, yKm) : 0;
-    const reachKm = p.fallSearchKm + Math.max(terrain.cellXKm, terrain.cellYKm);
-    const nearShare = sourceTerrain.gapShareNear ? sourceTerrain.gapShareNear(xKm, yKm, reachKm) : share;
-    out.gapFill = { share, nearShare, filledNearby: isFilledShare(nearShare), reachKm, note: gapNote(sourceTerrain, nearShare, `in the most filled block within ${Math.round(reachKm * 1000)} m of this point`) };
+    const reachKm = fillReachKm(p, terrain);
+    const reachM = Math.round(reachKm * 1000);
+    const count = sourceTerrain.fillCountIn ? sourceTerrain.fillCountIn(xKm, yKm, reachKm) : null;
+    if (count) {
+      // Per-node fill mask: the terrain's nodes within reach of this point's figures.
+      //   measured: none of them is filled. filledNearby: some are. join: one of them is on a
+      //   join between measured and filled terrain whose step slope does not explain.
+      const join = count.stepNodes > 0, filledNearby = count.filled > 0 || join;
+      const state = sourceTerrain.fillStateAt(xKm, yKm);
+      out.gapFill = {
+        mode: 'mask', share, nearShare: count.filled / count.nodes, nodes: count.nodes, filledNodes: count.filled,
+        measured: !filledNearby, filledNearby, join, heightFilled: Boolean(state?.filled), heightLabel: state?.label ?? null, reachKm,
+        note: join
+          ? `Measured and filled terrain meet within ${reachM} m of this point at a height step that the slope on either side does not explain. The slope, fall and runout figures here may come from that step and not from the mountain, so this point is left out of the section figures and is not tinted. ${seamNote(sourceTerrain)}`
+          : !filledNearby ? null
+            : count.filled === count.nodes
+              ? `Every grid node within ${reachM} m of this point is filled terrain, not measured 8 m data. The figures here come from the 30 m model\u2019s surface.`
+              : `${count.filled} of the ${count.nodes} grid nodes within ${reachM} m of this point are filled terrain, not measured 8 m data. Where they meet the measured data here the step is no larger than the slope beside it explains, so the figures are kept; part of them comes from the 30 m model\u2019s surface.`,
+      };
+    } else {
+      // Block rule: share is the block the point is in, nearShare the most filled block within
+      // reach. Any share above zero is marked, because it is not known which nodes are filled.
+      const nearShare = sourceTerrain.gapShareNear ? sourceTerrain.gapShareNear(xKm, yKm, reachKm) : share;
+      const filledNearby = isFilledShare(nearShare);
+      out.gapFill = { mode: sourceTerrain.gapFill ? 'blocks' : null, share, nearShare, measured: !filledNearby, filledNearby, join: false, reachKm, note: gapNote(sourceTerrain, nearShare, `in the most filled block within ${reachM} m of this point`) };
+    }
   }
   return out;
 }
@@ -430,8 +510,19 @@ function resolveSections(points, sections) {
 // (matched to polyline points by waypoint id, so points need an id) or objects with
 // fromIndex/toIndex. Without sections, each polyline leg is its own section.
 // Fractions are shares of in-bounds samples, i.e. roughly shares of map distance.
+// opts.placement (core/routes.js routePlacement) limits the sampling to what is placed on the
+// terrain: a section is sampled along the mapped line where the
+// route has one and a straight line between waypoints otherwise, and a section that runs to or through a waypoint
+// that is not placed is not computed and says which waypoint.
+const LINE_KIND_WORDS = Object.freeze({
+  straight: 'straight lines between waypoints, which are not the route,',
+  mapped: 'the mapped route line (OpenStreetMap), which is community-mapped and not surveyed,',
+  mixed: 'the mapped route line (OpenStreetMap, community-mapped and not surveyed) and, where nothing is mapped, straight lines between waypoints, which are not the route,',
+});
 export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
   const points = routePolylineKm.map(toPoint);
+  const placement = opts.placement ?? null;
+  const runs = placement ? placement.runs.map((r) => r.points.map(toPoint)) : null;
   const sg = slopeGridFor(terrain, opts);
   const gw = gridWords(terrain, sg);
   const basis = basisFor(terrain, opts);
@@ -445,15 +536,43 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
       out.push({ ...head, resolved: false, samples: 0, note: 'Section waypoints not found on the polyline; nothing computed.' });
       continue;
     }
-    const secPts = points.slice(sec.fromIndex, sec.toIndex + 1);
+    let secPts = points.slice(sec.fromIndex, sec.toIndex + 1);
+    let line = 'straight';
+    if (runs) {
+      const ids = secPts.map((pt) => pt.id);
+      let found = null;
+      for (const run of runs) {
+        const a = run.findIndex((pt) => pt.id === ids[0]), b = run.findIndex((pt) => pt.id === ids[ids.length - 1]);
+        if (a >= 0 && b >= 0 && a !== b) { found = run.slice(Math.min(a, b), Math.max(a, b) + 1); break; }
+      }
+      if (!found) {
+        const missing = placement.waypoints.filter((w) => ids.includes(w.id) && !w.placed);
+        const names = missing.map((w) => String(w.name ?? w.id).replace(/\s*\(.*\)\s*$/, ''));
+        out.push({
+          ...head, resolved: false, samples: 0, notPlaced: missing.map((w) => w.id),
+          note: names.length
+            ? `Not computed: ${names.join(' and ')} ${names.length > 1 ? 'are' : 'is'} not placed on the terrain (${missing.map((w) => w.reason.replace(/^not placed on the terrain: its listed position does not match the ground \(|\)$/g, '')).join('; ')}), so this section is not sampled.`
+            : 'Not computed: this section has nothing placed on the terrain to sample along.',
+        });
+        continue;
+      }
+      secPts = found;
+      const kinds = new Set(placement.legs.slice(sec.fromIndex, sec.toIndex).map((l) => l.kind));
+      line = kinds.has('mapped') ? (kinds.has('chord') ? 'mixed' : 'mapped') : 'straight';
+    }
     const prof = profileAlong(sg.grid, secPts, stepKm);
     const sums = sg.averaged ? profileAlong(terrain, secPts) : prof;
-    let n = 0, band = 0, runout = 0, lee = 0, windward = 0, cross = 0, sum = 0;
+    let n = 0, inBounds = 0, atJoins = 0, filledNear = 0, band = 0, runout = 0, lee = 0, windward = 0, cross = 0, sum = 0;
     let sMin = Infinity, sMax = -Infinity, fallIdx = -1, dropMin = 0, dropMax = 0, truncated = false, descentMax = 0;
     const fallCounts = Object.fromEntries(FALL_ORDER.map((k) => [k, 0]));
     for (const s of prof.samples) {
       if (s.elevM === null) continue;
       const h = terrainHazardAt(terrain, s.x, s.y, opts);
+      inBounds++;
+      if (h.gapFill?.filledNearby) filledNear++;
+      // A sample at a join between measured and filled terrain is counted and left out of
+      // every figure below: its slope may be the step at the join, not the mountain.
+      if (h.gapFill?.join) { atJoins++; continue; }
       n++;
       sum += h.slopeDeg;
       sMin = Math.min(sMin, h.slopeDeg); sMax = Math.max(sMax, h.slopeDeg);
@@ -474,10 +593,13 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
     out.push({
       ...head, resolved: true,
       distanceKm: prof.totalDistKm,
-      samples: n,
+      samples: inBounds,
       outOfBounds: prof.outOfBounds,
       ascentM: sums.ascentM, descentM: sums.descentM,
-      ...(terrain.gapFill ? { gapFill: sums.gapFill } : {}),
+      // Finer terrain only. gapFill: how much of the line itself is filled terrain. fillSamples:
+      // of the samples above, how many have filled terrain within reach of their figures, and
+      // how many of those sit at a join and were left out of the figures below (mask only).
+      ...(terrain.gapFill ? { gapFill: sums.gapFill, fillSamples: { mode: terrain.gapFill.mode, sampled: inBounds, counted: n, filledNearby: filledNear, leftOutAtJoins: atJoins } } : {}),
       elevUncertainty: terrain.elevUncertainty ?? null,
       slopeDeg: n ? { min: sMin, max: sMax, mean: sum / n } : null,
       avalancheSlope: { fractionInReleaseBand: frac(band) },
@@ -494,7 +616,8 @@ export function hazardAlongRoute(terrain, routePolylineKm, opts = {}) {
       windLoading: windGiven
         ? { windFromDeg: opts.windFromDeg, fractionLee: frac(lee), fractionCross: frac(cross), fractionWindward: frac(windward) }
         : { windFromDeg: null, fractionLee: null, fractionCross: null, fractionWindward: null },
-      uncertainty: `Sampled along straight legs between waypoints on ${gw.terrain}; the climbed line can differ by hundreds of metres. Indicators are kept separate on purpose and are not a rating of the section.`,
+      line, // 'mapped' | 'mixed' | 'straight'
+      uncertainty: `Sampled along ${LINE_KIND_WORDS[line]} on ${gw.terrain}; the climbed line can differ by hundreds of metres. Indicators are kept separate on purpose and are not a rating of the section.`,
     });
   }
   const result = { basis, stepKm, limits: limitsFor(terrain, opts), sections: out };

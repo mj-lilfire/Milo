@@ -14,27 +14,51 @@
       "id": "bc",
       "name": "Gasherbrum Base Camp (shared)",
       "kind": "basecamp",
-      "lat": 35.696,
-      "lon": 76.648,
+      "lat": 35.6863983,
+      "lon": 76.6506457,
       "altM": {
         "min": 5000,
         "max": 5300,
         "typical": 5100
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionDerived": {
+        "method": "Position = OSM node 11462208047, the shared end node of the untagged highway=path from Concordia up the Baltoro/Abruzzi glacier (way/1234843723) and the untagged highway=path up the South Gasherbrum Glacier (way/1234843722). Not an altitude match.",
+        "uncertaintyM": 1738,
+        "uncertaintyKind": "along-line only (lower bound); lateral uncertainty unknown",
+        "basis": "OpenStreetMap way/1234843722 (highway=path; version 1, 2023-12-28T08:54:19Z). A mapped line, not a mapped camp.",
+        "osmId": "way/1234843722",
+        "url": "https://www.openstreetmap.org/way/1234843722",
+        "osmTimestamp": "2023-12-28T08:54:19Z",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Derived, not sourced: no Gasherbrum Base Camp node (no tourism=camp_site, no name) exists in the fetched boxes. The junction is where the approach path from Concordia stops and the glacier path starts, which is what a base camp is, but that reading is an inference; the point on the line where terrain equals the listed typical 5100 m is 35.69206, 76.65571, 853 m up the line from the junction. Listed range 5000-5300 m spans about 1.8 km of the line. Independent check: Checker: terrain height recomputed with an independent reader and agrees within 1 m. Way re-read: way/1234843722, tags {highway=path} only, v1, 24 nodes, 8806 m, changeset 145607698 (the same changeset as K2 way/896493445 which its mapper tagged location=estimated). It runs from node 11462208047, which is also the last node of the Concordia approach way/1234843723, up the South Gasherbrum Glacier to terrain 6058 m; this is the shared GI/GII line to Camp 1. The proposal is the junction node itself (terrain 5040 m), NOT an altitude match: it is the inference \"base camp is where the trekking path ends\". Nothing in OSM says a camp is there. Stated along-line uncertainty 1.7 km is honest (listed 5000-5300 m spans that much of the line); lateral position on the moraine is not constrained at all. Not a verified position; do not set positionVerified."
+      }
     },
     {
       "id": "c1",
       "name": "Camp 1 (shared, upper South Gasherbrum Glacier)",
       "kind": "camp",
-      "lat": 35.738,
-      "lon": 76.662,
+      "lat": 35.7344781,
+      "lon": 76.6702485,
       "altM": {
         "min": 5900,
         "max": 6000,
         "typical": 6000
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionDerived": {
+        "method": "Sampled terrain every 5 m along the straight segments of the mapped OSM line; position = first point (going up) where terrain height equals the listed typical altitude 6000 m. Not a surveyed or mapped camp position.",
+        "uncertaintyM": 2819,
+        "uncertaintyKind": "along-line only (lower bound); lateral uncertainty unknown",
+        "basis": "OpenStreetMap way/1234843722 (highway=path; version 1, 2023-12-28T08:54:19Z). A mapped line, not a mapped camp.",
+        "osmId": "way/1234843722",
+        "url": "https://www.openstreetmap.org/way/1234843722",
+        "osmTimestamp": "2023-12-28T08:54:19Z",
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "Derived, not sourced: no Camp 1 node is mapped. The line is an untagged OSM highway=path (24 nodes, 8.8 km) from the base-camp junction up the South Gasherbrum Glacier; its upper end (35.7351219, 76.6723609, terrain 6058 m, 58 m above the listed maximum) is presumably Camp 1 but is not tagged. The glacier is nearly flat here: terrain along the line stays between 5890 and 5960 m for about 2.5 km below this point, so the altitude match constrains the position very weakly (see alongLineRangeWithinListedAltM). Independent check: Checker: terrain height recomputed with an independent reader and agrees within 1 m. Way re-read: way/1234843722, tags {highway=path} only, v1, 24 nodes, 8806 m, changeset 145607698 (the same changeset as K2 way/896493445 which its mapper tagged location=estimated). It runs from node 11462208047, which is also the last node of the Concordia approach way/1234843723, up the South Gasherbrum Glacier to terrain 6058 m; this is the shared GI/GII line to Camp 1. Re-derived: on the line, 203 m below its upper end, at the 6000 m crossing. The glacier is flat (5890-5960 m for 2.5 km), a GLO-30 glacier surface can easily be 20-30 m off, and the listed range 5900-6000 m covers about 2.8 km of the line, so the stated 2.8 km uncertainty is honest and the altitude match adds almost nothing beyond \"somewhere in the upper cwm on this line\". Not a verified position; do not set positionVerified."
+      }
     },
     {
       "id": "c2",
@@ -47,7 +71,8 @@
         "max": 6550,
         "typical": 6450
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c3",
@@ -60,7 +85,8 @@
         "max": 7200,
         "typical": 7000
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "c4",
@@ -73,7 +99,8 @@
         "max": 7500,
         "typical": 7400
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "east-ridge-junction",
@@ -86,20 +113,48 @@
         "max": 7750,
         "typical": 7750
       },
-      "positionVerified": false
+      "positionVerified": false,
+      "positionStatus": "not-found"
     },
     {
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 35.7583,
-      "lon": 76.6533,
+      "lat": 35.7577323,
+      "lon": 76.6532687,
       "altM": {
         "min": 8034,
         "max": 8035,
         "typical": 8035
       },
-      "positionVerified": false
+      "positionVerified": true,
+      "positionSource": {
+        "kind": "osm-node",
+        "osmId": "node/565159952",
+        "url": "https://www.openstreetmap.org/node/565159952",
+        "osmTimestamp": "2025-12-17T19:18:44Z",
+        "osmVersion": 13,
+        "tags": {
+          "ele": "8034",
+          "name": "加舒尔布鲁木第二峰 گاشر برم دوم",
+          "name:cs": "Gašerbrum II",
+          "name:en": "Gasherbrum II",
+          "name:es": "Gasherbrum II",
+          "name:fa": "گاشربروم 2",
+          "name:ru": "Гашербрум",
+          "name:zh": "加舒尔布鲁木第二峰",
+          "name:zh-Latn-pinyin": "Jiāshū'ěrbùlǔmù Shān",
+          "natural": "peak",
+          "prominence": "1523",
+          "source:prominence": "8034-6511 (Gasherbrum La)",
+          "westra_ref": "10011",
+          "wikidata": "Q186853",
+          "wikipedia": "en:Gasherbrum II"
+        },
+        "checkedOn": "2026-12-30",
+        "attribution": "© OpenStreetMap contributors (ODbL)",
+        "note": "OSM natural=peak node Gasherbrum II, ele=8034. 63 m from the current position, which equals en.wikipedia's Gasherbrum II coordinate (35.75833, 76.65333, rev 1393851948). GLO-30 local maximum is 7960.5 m at 35.7576, 76.65278, 47 m from the OSM node; the DEM under-reads the summit by about 75 m. Independent check: Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. natural=peak, name:en=Gasherbrum II, ele=8034, v13; distinct from the Gasherbrum II East (3529317128) and Gasherbrum III (271970869) nodes. Cross-check only."
+      }
     }
   ],
   "sections": [
@@ -278,10 +333,11 @@
     "https://explorersweb.com/summit-push-plans-on-gasherbrums-uncertainty-on-broad-peak/",
     "https://explorersweb.com/surprise-summit-push-on-k2-broad-peak-and-the-gasherbrums/",
     "https://en.wikipedia.org/wiki/Eight-thousander",
-    "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders"
+    "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
+    "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
-    "positions-approximate: waypoint lat/lon come from general knowledge, not from a source in the research notes; they must be checked against the terrain model before use",
+    "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 7 waypoints: 1 sourced, 0 sourced but inconsistent with the listed altitude, 2 derived on a mapped line, 4 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
     "summit-coords-sourced-extract: the stored summit lat/lon (35 45 30 N, 76 39 12 E) was read on the Wikipedia infobox, which cites peaklist.org; the 8000ers.com table gives 35 45 27 N, 76 39 15 E, about 120 m away, and Wikipedia's list of highest mountains gives 35 45 28 N, 76 39 12 E. The sources disagree, so positionVerified and the peak's coordsVerified stay false until checked on the terrain model",
@@ -323,6 +379,41 @@
     "notApplied": [
       "season.summitWindow: rejected at re-check; the dates read would support roughly mid to late July, not an early-August end, and two of the dates were not verified. Stored text unchanged (an operator figure not found at source)",
       "oxygen.typicalUse: rejected at re-check; no page read gives a frequency, and one 2026 report calls no-oxygen climbs unusual. Stays null"
+    ]
+  },
+  "routeLine": {
+    "source": "OpenStreetMap way/1234843722",
+    "osmWayIds": [
+      "way/1234843722"
+    ],
+    "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
+    "checkedOn": "2026-12-30",
+    "note": "Single untagged OSM highway=path up the South Gasherbrum Glacier from the junction with the Concordia approach path to the upper cwm (terrain 6058 m). Covers base camp to Camp 1 only; shared with Gasherbrum I. Nothing is mapped on the southwest ridge.",
+    "points": [
+      [35.7351219, 76.6723609],
+      [35.7333627, 76.6665888],
+      [35.7322305, 76.6624045],
+      [35.7314989, 76.6567182],
+      [35.7313247, 76.6510105],
+      [35.7305409, 76.646955],
+      [35.7301577, 76.640507],
+      [35.7232769, 76.6404319],
+      [35.7213258, 76.6410541],
+      [35.7174409, 76.6461396],
+      [35.7165176, 76.646676],
+      [35.7130157, 76.6519117],
+      [35.7087296, 76.6559028],
+      [35.705663, 76.6578877],
+      [35.7040164, 76.6595936],
+      [35.700819, 76.6601515],
+      [35.6990329, 76.6599584],
+      [35.6979525, 76.6586709],
+      [35.6953908, 76.6579521],
+      [35.6933606, 76.6567182],
+      [35.6909992, 76.6548943],
+      [35.6890212, 76.6511178],
+      [35.6876444, 76.6503668],
+      [35.6863983, 76.6506457]
     ]
   }
 }

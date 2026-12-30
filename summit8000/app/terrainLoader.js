@@ -8,6 +8,12 @@
 // If the finer file cannot be loaded the 30 m file is used and the terrain carries a note that
 // says so (terrain.loadNote), which the views show. A fallback result is not cached, so the finer
 // file is tried again on the next load of that peak.
+//
+// A finer file may name a per-node fill mask in its JSON ("fillMask": { "file": "k2.fill.bin" }).
+// It sits beside the JSON and is asked for once, as soon as the JSON has been read and while
+// the grid is still downloading. If it is missing or its size is wrong the finer grid still
+// loads, marked by the older block rule (terrain.gapFill.maskNote says so), and that result is
+// not cached either. Only the files of the peak asked for are ever requested.
 
 // A file name, optionally inside ONE folder whose name is word characters only. Nothing else
 // can be asked for through the index: no "..", no second folder, no scheme, no backslash.
@@ -17,6 +23,17 @@ const FILE_RULE = /^(?:[A-Za-z0-9_]+\/)?[A-Za-z0-9_][A-Za-z0-9_.-]*\.json$/;
 export function terrainFilePaths(file) {
   if (typeof file !== 'string' || file.length > 120 || !FILE_RULE.test(file) || file.includes('..')) return null;
   return { json: file, bin: file.replace(/\.json$/, '.bin') };
+}
+
+// A mask is a plain file name ending in .bin, in the same folder as the JSON that names it.
+const MASK_RULE = /^[A-Za-z0-9_][A-Za-z0-9_.-]*\.bin$/;
+
+/** Path under terrain/ of the fill mask a terrain JSON names, or null when the name is not allowed. */
+export function fillMaskPath(jsonFile, maskFile) {
+  if (!terrainFilePaths(jsonFile) || typeof maskFile !== 'string' || maskFile.length > 80 || !MASK_RULE.test(maskFile) || maskFile.includes('..')) return null;
+  const path = `${jsonFile.includes('/') ? jsonFile.slice(0, jsonFile.indexOf('/') + 1) : ''}${maskFile}`;
+  // Never the grid itself.
+  return path === jsonFile.replace(/\.json$/, '.bin') ? null : path;
 }
 
 /**
@@ -57,16 +74,51 @@ export function createTerrainLoader({ fetch, baseUrl, createTerrain, index, peak
   async function loadFile(peakId, file, opts) {
     const paths = terrainFilePaths(file);
     if (!paths) throw new Error(`terrain for ${peakId}: "${String(file).slice(0, 60)}" is not an allowed terrain file name`);
-    const [metaRes, binRes] = await Promise.all([fetch(`${baseUrl}${paths.json}`), fetch(`${baseUrl}${paths.bin}`)]);
-    if (!metaRes.ok || !binRes.ok) throw new Error(`terrain for ${peakId}: HTTP ${metaRes.status}/${binRes.status}`);
+    const binP = fetch(`${baseUrl}${paths.bin}`);
+    binP.catch(() => {}); // awaited below; a failure there must not surface as unhandled first
+    const metaRes = await fetch(`${baseUrl}${paths.json}`);
+    if (!metaRes.ok) { const b = await binP.catch(() => null); throw new Error(`terrain for ${peakId}: HTTP ${metaRes.status}/${b ? b.status : 'no answer'}`); }
     const meta = await metaRes.json();
+    // The mask, if the file names one: asked for now, while the grid is still on its way.
+    const maskP = meta && meta.fillMask ? loadMask(peakId, file, meta) : Promise.resolve(null);
+    const binRes = await binP;
+    if (!binRes.ok) throw new Error(`terrain for ${peakId}: HTTP ${metaRes.status}/${binRes.status}`);
     const buffer = await binRes.arrayBuffer();
     // Tiles differ in size: the size is whatever the tile's own JSON says, and the data has to match it.
     if (buffer.byteLength !== meta.cols * meta.rows * 2) {
       throw new Error(`terrain for ${peakId}: ${paths.bin} holds ${buffer.byteLength} bytes, ${paths.json} describes ${meta.cols} x ${meta.rows} samples`);
     }
     checkContent(peakId, paths, meta, buffer);
-    return createTerrain(meta, buffer, typeof opts === 'function' ? await opts() : opts);
+    const mask = await maskP;
+    const t = createTerrain(meta, buffer, {
+      ...(typeof opts === 'function' ? await opts() : opts),
+      ...(mask ? (mask.buffer ? { fillMask: mask.buffer } : { fillMaskProblem: mask.problem }) : {}),
+    });
+    t.maskMissing = Boolean(mask && !mask.buffer);
+    return t;
+  }
+
+  // Resolves to { buffer } or { problem }: a mask that cannot be used never stops the grid loading.
+  async function loadMask(peakId, file, meta) {
+    const name = meta.fillMask?.file;
+    const path = fillMaskPath(file, name);
+    let problem;
+    if (!path) problem = 'the file name it is given under is not allowed';
+    else {
+      try {
+        const res = await fetch(`${baseUrl}${path}`);
+        if (!res.ok) problem = `the request for it failed (HTTP ${res.status})`;
+        else {
+          const buffer = await res.arrayBuffer();
+          if (buffer.byteLength === meta.cols * meta.rows) return { buffer };
+          problem = `it holds ${buffer.byteLength.toLocaleString('en-GB')} bytes where the grid has ${(meta.cols * meta.rows).toLocaleString('en-GB')} nodes`;
+        }
+      } catch (err) {
+        problem = 'the request for it failed';
+      }
+    }
+    warn(`Terrain for ${peakId}: the fill mask ${String(name).slice(0, 60)} could not be used (${problem}); filled terrain is marked by the block rule.`);
+    return { problem };
   }
 
   // Resolves to { terrain, fellBack }.
@@ -83,7 +135,8 @@ export function createTerrainLoader({ fetch, baseUrl, createTerrain, index, peak
         : Promise.resolve(null);
       const t = await loadFile(peakId, entry.file, async () => ({ trueSummitElevM, gapFillMeta: await gapFillMetaP }));
       t.loadNote = null;
-      return { terrain: t, fellBack: false };
+      // A finer grid without its mask is shown, but not kept: the mask is asked for again next time.
+      return { terrain: t, fellBack: t.maskMissing };
     } catch (err) {
       if (!fbPaths) throw err;
       warn(`Terrain for ${peakId}: ${entry.file} could not be loaded; using ${fb.file} instead.`, err);
@@ -101,8 +154,9 @@ export function createTerrainLoader({ fetch, baseUrl, createTerrain, index, peak
     const pending = cache.get(peakId);
     try {
       const { terrain, fellBack } = await pending;
-      // A fallback is not kept: one dropped connection must not pin the peak to the 30 m model
-      // for the rest of the session. Callers already waiting on this load share its result.
+      // A fallback (or a finer grid whose mask did not arrive) is not kept: one dropped connection
+      // must not pin the peak to the 30 m model or the block rule for the rest of the session.
+      // Callers already waiting on this load share its result.
       if (fellBack && cache.get(peakId) === pending) cache.delete(peakId);
       return terrain;
     } catch (err) {
