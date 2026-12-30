@@ -976,9 +976,12 @@ void US8KEmbedSubsystem::ReadRoute(const TSharedPtr<FJsonObject>& Payload)
 		}
 	}
 
-	// Waypoints the page left out come in a list of their own, with no position.
+	// Waypoints the page left out come in a list of their own, with no position. Where there is
+	// such a list it alone is counted, so that nothing is counted twice.
 	if (Payload->HasTypedField<EJson::Array>(TEXT("notPlaced")))
 	{
+		NotPlacedCount = 0;
+		CampsNotPlaced = 0;
 		for (const TSharedPtr<FJsonValue>& Entry : Payload->GetArrayField(TEXT("notPlaced")))
 		{
 			if (Entry->Type == EJson::Object)
@@ -1040,7 +1043,8 @@ void US8KEmbedSubsystem::ReadMarkers(const TSharedPtr<FJsonObject>& Payload)
 		// Measured only when the page says so.
 		Point.bEstimated = !(Object->HasTypedField<EJson::Boolean>(TEXT("estimated")) && !Object->GetBoolField(TEXT("estimated")));
 		Point.bSelected = IsTrue(Object, TEXT("selected"));
-		Point.Label = ReadText(Object, TEXT("label")) + TEXT(", ") + Metres(AltM);   // hollow or filled says the rest
+		Point.Label = ReadText(Object, TEXT("label")) + TEXT(", ") + Metres(AltM)
+			+ (Point.bEstimated ? TEXT(" (position estimated)") : TEXT(""));
 		bSampleKnown = bSampleKnown || Object->HasTypedField<EJson::Boolean>(TEXT("sample"));
 		bSampleMarkers = bSampleMarkers || IsTrue(Object, TEXT("sample"));
 		Markers.Add(Point);
