@@ -43,6 +43,11 @@ def main(log):
     if look:
         lvl = float(os.environ.get("S8K_CLOUD_LEVEL", "0.5"))
         assert ctl.set_cloud_look(look, lvl), "unknown cloud look " + look
+        # optional overrides while tuning a look: amount, km below the summit, depth km, radius km
+        for env, prop in (("S8K_CLOUD_AMOUNT", "cloud_amount"), ("S8K_CLOUD_BELOW", "cloud_base_km"), ("S8K_CLOUD_DEPTH", "cloud_depth_km"), ("S8K_CLOUD_RADIUS", "collar_radius_km")):
+            if os.environ.get(env):
+                v = float(os.environ[env])
+                ctl.set_editor_property(prop, sz / 1000.0 - v if env == "S8K_CLOUD_BELOW" else v)
         log("cloud look %s at level %.2f: amount %.2f, base %.2f km, depth %.2f km" % (look, lvl, ctl.get_editor_property("cloud_amount"),
             ctl.get_editor_property("cloud_base_km"), ctl.get_editor_property("cloud_depth_km")))
     ctl.set_editor_property("haze", float(os.environ.get("S8K_HAZE", "0.3")))

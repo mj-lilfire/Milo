@@ -165,3 +165,36 @@ def route_view():
         b, alt = math.atan2(cx - sx, cy - sy), top + 1650.0
     tgt = (0.5 * (cx + sx), 0.5 * (cy + sy), 0.5 * (cz + top) - 300.0)
     return (sx + 8.0 * math.sin(b), sy + 8.0 * math.cos(b), alt, tgt)
+
+
+# Films as key frames: (share of the running time, camera x km, y km, altitude m, target x, y, altitude, focal mm).
+# K2 starts on the proving view near Concordia, climbs the Godwin-Austen Glacier and swings east into the morning sun.
+FILM = {
+    "k2": [(0.00, 0.80, -15.20, 4625.0, 0.10, -1.00, 6650.0, 60.0),
+           (0.12, 0.80, -14.90, 4660.0, 0.10, -1.00, 6650.0, 58.0),
+           (0.45, 1.10, -11.00, 6500.0, 0.05, -0.60, 7000.0, 44.0),
+           (0.75, 3.30, -8.20, 8900.0, 0.00, -0.20, 7300.0, 36.0),
+           (1.00, 6.60, -5.20, 9250.0, 0.00, 0.00, 7600.0, 38.0)],
+}
+
+
+def film_path(n):
+    """n + 1 frames of (x km, y km, alt m, target (x, y, alt), focal mm), smooth through the key frames, or None."""
+    k = FILM.get(c.PEAK)
+    if not k:
+        return None
+    ts = [q[0] for q in k]
+    cols = list(zip(*[q[1:] for q in k]))
+    def hermite(v, t):                                     # monotone cubic: no overshoot into the ground
+        i = max(0, min(len(ts) - 2, sum(1 for a in ts[1:-1] if a <= t)))
+        d = [(v[j + 1] - v[j]) / (ts[j + 1] - ts[j]) for j in range(len(ts) - 1)]
+        m = [0.0] + [0.0 if d[j - 1] * d[j] <= 0 else 2 * d[j - 1] * d[j] / (d[j - 1] + d[j]) for j in range(1, len(d))] + [0.0]
+        h = ts[i + 1] - ts[i]; u = (t - ts[i]) / h
+        return ((2 * u ** 3 - 3 * u * u + 1) * v[i] + (u ** 3 - 2 * u * u + u) * h * m[i]
+                + (-2 * u ** 3 + 3 * u * u) * v[i + 1] + (u ** 3 - u * u) * h * m[i + 1])
+    out = []
+    for f in range(n + 1):
+        q = [hermite(v, f / float(n)) for v in cols]
+        g = height_m(q[0], q[1]) or 0.0
+        out.append((q[0], q[1], max(q[2], g + 12.0), tuple(q[3:6]), q[6]))
+    return out

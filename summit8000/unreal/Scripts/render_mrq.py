@@ -33,6 +33,10 @@ if c.PEAK != "everest":
 FLY = bool(os.environ.get("S8K_FLY"))            # one moving shot per peak, 1080p, written as a PNG sequence
 FLY_SECONDS = float(os.environ.get("S8K_FLY_SECONDS", "24"))
 FPS = 24
+FLY_RANGE = tuple(int(v) for v in os.environ["S8K_FLY_RANGE"].split("-")) if os.environ.get("S8K_FLY_RANGE") else None   # e.g. 240-288
+# S8K_FLY_QUALITY: "spatial" = every frame denoised alone (first films); "nfor" = denoiser that also reads neighbouring
+# frames; "mblur" = real motion blur, all samples spread through the frame; "nfor+mblur" = both.
+FLY_QUALITY = os.environ.get("S8K_FLY_QUALITY", "spatial")
 if FLY:
     RES = (1920, 1080)
     TEMPORAL_SAMPLES = 16
@@ -147,6 +151,9 @@ def fly_path():
     """[(x km, y km, alt m, target (x, y, alt))] per frame: a descending arc that ends on the main still's view.
     The camera keeps at least 350 m above the highest ground within 400 m; positions are my choice, not a route."""
     import s8k_views as sv
+    keyed = sv.film_path(int(FLY_SECONDS * FPS))          # peaks with a designed film; each frame also has its focal length
+    if keyed:
+        return keyed
     g = sv._grid(); top, sx, sy = g["top"], g["sx"], g["sy"]
     if c.PEAK == "everest":
         b1, d1, z1 = 240.0, 11.0, 7000.0
@@ -183,7 +190,9 @@ def make_fly_sequence(name, cam):
         unreal.EditorAssetLibrary.delete_asset(path)
     seq = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
         "S8K_SEQ_" + name, SEQ_DIR, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
-    pts = fly_path()
+    shot_file = os.environ.get("S8K_CAMERA_FILE")                   # frames from summit8000/films/make_camera.py
+    given = json.load(open(shot_file, encoding="utf-8"))["frames"] if shot_file else None
+    pts = [None] * (len(given) + 1) if given else fly_path()
     n = len(pts) - 1
     seq.set_display_rate(unreal.FrameRate(FPS, 1))
     seq.set_playback_start(0)
@@ -198,9 +207,14 @@ def make_fly_sequence(name, cam):
     ts.set_range(0, n)
     ch = ts.get_all_channels()                                       # location x y z, rotation roll pitch yaw, scale x y z
     prev_yaw = None
-    for f, (x, y, z, tgt) in enumerate(pts):
-        loc = c.km_to_world(x, y, z)
-        rot = look_at(loc, c.km_to_world(*tgt))
+    foc = [18.0 / math.tan(math.radians(q["hfov"] / 2.0)) for q in given + given[-1:]] if given else [p[4] if len(p) > 4 else float(os.environ.get("S8K_FLY_FOCAL", "32")) for p in pts]
+    camera_frames = []
+    for f, p in enumerate(pts):
+        if given:
+            q = given[min(f, n - 1)]
+            loc = unreal.Vector(*q["pos"]); rot = unreal.Rotator(roll=0.0, pitch=q["pitch"], yaw=q["yaw"])
+        else:
+            loc = c.km_to_world(*p[:3]); rot = look_at(loc, c.km_to_world(*p[3]))
         yaw = rot.yaw
         if prev_yaw is not None:                                     # keep yaw continuous through +/-180
             while yaw - prev_yaw > 180.0: yaw -= 360.0
@@ -208,25 +222,50 @@ def make_fly_sequence(name, cam):
         prev_yaw = yaw
         for k, v in enumerate((loc.x, loc.y, loc.z, 0.0, rot.pitch, yaw)):
             ch[k].add_key(unreal.FrameNumber(f), v)
+        camera_frames.append({"pos": [loc.x, loc.y, loc.z], "yaw": yaw, "pitch": rot.pitch, "roll": 0.0,
+                              "hfov": 2.0 * math.degrees(math.atan(18.0 / foc[f]))})
+    if max(foc) - min(foc) > 0.01:                                   # a slow zoom, keyed on the camera component
+        cb = seq.add_possessable(cam.get_cine_camera_component())
+        cb.set_parent(binding)
+        ft = cb.add_track(unreal.MovieSceneFloatTrack)
+        ft.set_property_name_and_path("CurrentFocalLength", "CurrentFocalLength")
+        fs = ft.add_section(); fs.set_range(0, n)
+        for f, v in enumerate(foc):
+            fs.get_all_channels()[0].add_key(unreal.FrameNumber(f), v)
+    lo, hi = FLY_RANGE if FLY_RANGE else (0, n)
+    seq.set_playback_start(lo); seq.set_playback_end(hi)
+    with open(os.path.join(state["out"], name + "_camera.json"), "w") as fh:
+        json.dump({"width": RES[0], "height": RES[1], "fps": FPS, "space": "unreal", "firstFrame": lo, "frames": camera_frames[lo:hi]}, fh)
     unreal.EditorAssetLibrary.save_asset(path)
-    log("fly-through: %d frames at %d fps; start %s end %s" % (n + 1, FPS, [round(v, 2) for v in pts[0][:3]], [round(v, 2) for v in pts[-1][:3]]))
+    log("fly-through: %d frames at %d fps; start %s end %s" % (n + 1, FPS, camera_frames[0]["pos"], camera_frames[-1]["pos"]))
     return path
 
 
-def add_job(queue, shot, seq_path, out_dir):
+def add_job(queue, shot, seq_path, out_dir, depth=False):
     job = queue.allocate_new_job(unreal.MoviePipelineExecutorJob)
     job.job_name = shot[0]
     job.map = unreal.SoftObjectPath(c.MAP_PATH + "." + c.MAP_PATH.split("/")[-1])
     job.sequence = unreal.SoftObjectPath(seq_path + "." + seq_path.split("/")[-1])
     cfg = job.get_configuration()
-    path_trace = bool(os.environ.get("S8K_PATHTRACE"))
-    cfg.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPass_PathTracer if path_trace
-                                     else unreal.MoviePipelineDeferredPassBase)
-    cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_PNG)
+    path_trace = bool(os.environ.get("S8K_PATHTRACE")) and not depth
+    pas = cfg.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPass_PathTracer if path_trace
+                                           else unreal.MoviePipelineDeferredPassBase)
+    if depth:                                    # distance along the view axis in centimetres, 32-bit EXR, no picture
+        pp = unreal.MoviePipelinePostProcessPass()
+        pp.set_editor_property("enabled", True)
+        pp.set_editor_property("material", unreal.EditorAssetLibrary.load_asset("/MovieRenderPipeline/Materials/MovieRenderQueue_WorldDepth"))
+        pp.set_editor_property("high_precision_output", True)
+        pas.set_editor_property("additional_post_process_materials", [pp])
+        pas.set_editor_property("render_main_pass", False)
+        cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_EXR)
+    else:
+        cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_PNG)
+    if FLY and path_trace and "mblur" in FLY_QUALITY:
+        pas.set_editor_property("reference_motion_blur", True)
     out = cfg.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
     out.output_directory = unreal.DirectoryPath(out_dir)
     out.output_resolution = unreal.IntPoint(RES[0], RES[1])
-    out.file_name_format = shot[0] + (".{frame_number}" if FLY else "")
+    out.file_name_format = shot[0] + ("_depth" if depth else "") + (".{frame_number}" if FLY else "")
     if FLY:
         out.zero_pad_frame_numbers = 4
     out.override_existing_output = False
@@ -234,6 +273,10 @@ def add_job(queue, shot, seq_path, out_dir):
     # Path tracing accumulates spatial samples on a still; the deferred renderer accumulates temporal ones.
     aa.spatial_sample_count = TEMPORAL_SAMPLES if path_trace else 1
     aa.temporal_sample_count = 1 if path_trace else TEMPORAL_SAMPLES
+    if depth:
+        aa.spatial_sample_count = aa.temporal_sample_count = 1
+    elif FLY and path_trace and "mblur" in FLY_QUALITY:
+        aa.spatial_sample_count, aa.temporal_sample_count = 1, TEMPORAL_SAMPLES
     aa.override_anti_aliasing = True
     aa.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_NONE
     aa.render_warm_up_frames = True
@@ -245,6 +288,8 @@ def add_job(queue, shot, seq_path, out_dir):
         for k, v in (("r.ScreenPercentage", 100.0), ("r.ForceLOD", 0.0), ("r.MotionBlurQuality", 0.0),
                      ("r.VolumetricCloud.ViewRaySampleMaxCount", 768.0), ("r.Shadow.Virtual.SMRT.RayCountDirectional", 16.0)):
             cv.add_or_update_console_variable(k, v)
+        if path_trace and FLY and "nfor" in FLY_QUALITY:
+            cv.add_or_update_console_variable("r.PathTracing.SpatialDenoiser.Type", 1.0)
         if path_trace:
             # Keep geometry 150 km away in the ray-traced scene, and use the path tracer's own atmosphere.
             for k, v in (("r.RayTracing.Culling", 0.0), ("r.PathTracing.EnableReferenceAtmosphere", 1.0),
@@ -287,10 +332,13 @@ def main():
         cams = []
         if FLY:
             p0 = fly_path()[0]
-            shot = (c.PASCAL + "_fly", p0[:3], p0[3], float(os.environ.get("S8K_FLY_FOCAL", "32")))
+            shot = (c.PASCAL + "_fly", p0[:3], p0[3], p0[4] if len(p0) > 4 else float(os.environ.get("S8K_FLY_FOCAL", "32")))
             cam = make_camera(shot)
             assert les.save_current_level(), "save failed"
-            add_job(queue, shot, make_fly_sequence(shot[0], cam), state["out"])
+            seq_path = make_fly_sequence(shot[0], cam)
+            add_job(queue, shot, seq_path, state["out"])
+            if os.environ.get("S8K_DEPTH", "1") == "1":
+                add_job(queue, shot, seq_path, state["out"], depth=True)
             SHOTS[:] = [shot]
         else:
             for shot in SHOTS:
