@@ -15,6 +15,17 @@ def gap(name, width, shape, near=.5):
     for c, q in zip(name[:-1], w): x += q; g.append(x + tr / 2); x += tr
     g = np.array([.5 + width * (q / tot - .5) for q, c, e in zip(g, name, name[1:])]); return float(g[np.abs(g - near).argmin()])
 
+MAP_TAGS = {  # what the map itself says about each solid line, from our copies of 30 December 2026
+ "k2-abruzzi": "Base Camp to Advanced Base Camp: no doubt marked. From Advanced Base Camp to Camp 1, about the last 1 km (way 896493445), the mapper tagged the position as estimated (location=estimated). The points are about 260 m apart, so it is a coarse line. Support for the part above the Bottleneck: an open photograph on Wikimedia Commons, K2-above-Bottleneck.jpg (CC BY-SA 3.0 or GFDL), shows a track along the foot of the ice wall, as our dashed line runs; it does not fix the line",
+ "manaslu-ne-face": "tagged trail_visibility=no, with a note naming a trip report as its description. Not marked as estimated. Points are typically 140 m apart",
+ "everest-south-col": "mapper's note: there is no path; the main route follows the Strava heatmap of 2022 to 2023",
+ "everest-north-col": "source given as recorded activities (2bulu, Strava heatmap). One gap of 118 m in the map is left open",
+ "lhotse-west-face": "the Everest South Col line. Mapper's note: there is no path; the main route follows the Strava heatmap of 2022 to 2023",
+ "broad-peak-west-face": "a plain path with no name, source or purpose. Ten points over 4.6 km, up to 900 m apart: very coarse. That it is the normal route is our reading of its ends",
+ "gasherbrum-i-japanese-couloir": "a plain path with no name or source, up the glacier to Camp 1. Points up to 760 m apart: coarse",
+ "gasherbrum-ii-sw-ridge": "a plain path with no name or source, up the glacier to Camp 1. Points up to 760 m apart: coarse",
+ "annapurna-north-face": "source=Strava Heatmap, no name and no climbing tag. That it is the north face route is our inference"}
+
 def node(route):
     """the mapped OpenStreetMap summit. Never use lat/lon in data/peaks.json for this: it is only the centre of the ground tiles, up to 405 m away"""
     for f in glob.glob(os.path.join(o.CAMPS, "*.json")):
@@ -62,6 +73,7 @@ def make(i):
         json.dump(pl, open(os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     a = os.path.join(o.HERE, "approx", q["route"] + ".json"); L = [f"# {q['label']}: where the route line comes from", "", f"Film `{i}`, route `{q['route']}`. For films only, not for navigation.", ""]; pc, km, _ = o.route(q["route"], ter)
     L += [f"- **Solid, mapped:** {km:.1f} km on the map, OpenStreetMap, as fetched for `camp-positions/`. Community-mapped, not surveyed."] if pc else ["- **Solid, mapped:** none. No open map of this route was found."]
+    if q["route"] in MAP_TAGS and pc: L += [f"- **What the map says about the solid line:** {MAP_TAGS[q['route']]}."]
     if os.path.exists(a) and json.load(open(a, encoding="utf-8")).get("follow_map"): L += [f"- **Solid, shared with another mapped route:** {json.load(open(a, encoding='utf-8'))['follow_map']['why']}."]
     if q["approx"]:
         A = json.load(open(a, encoding="utf-8")); L += [f"- **Dashed, to {s_['to']}** (certainty: {s_['sure']}): {s_['basis']}. Sources: {'; '.join(s_['sources'])}." for s_ in A["sections"]] + [f"- **Left out:** {s_}." for s_ in A["left_out"]]

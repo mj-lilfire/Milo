@@ -90,7 +90,11 @@
    ],
    "m": 8607,
    "why": "already rendered or accepted: do not move"
-  }
+  },
+  "note_next_redraw": [
+   "Solid: from OpenStreetMap; its mapper marks the part up to Camp 1 as estimated. Dashed: approximate, not mapped. Not for navigation.",
+   "Solid: OpenStreetMap; estimated\nby its mapper up to Camp 1.\nDashed: approximate, not mapped.\nNot for navigation."
+  ]
  },
  "manaslu": {
   "peak": "manaslu",
