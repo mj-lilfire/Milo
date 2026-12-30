@@ -73,6 +73,12 @@ phone sizes, control size, speed with every source shown, and text contrast meas
 pixels. The data is built by `node tools/build_references.mjs`; run it again after any change to the
 routes, cases, histories, terrain files, licence notes or research notes.
 
+`18-flyover.js` checks the flyover of the 3D view and "Save or share": play, pause, speed, scrubber, a drag
+that pauses, the words where the mapped line stops or breaks, pictures and videos in three shapes with their
+burned-in words read back from the saved pixels, a frame that may not save (a sandboxed iframe), less motion,
+links and their privacy, phone sizes, contrast, and the camera of the mock 3D host. `FLY_SHOTS=<folder>` keeps
+the pictures and videos it makes. It records about 20 seconds of video, which takes a minute or two without a GPU.
+
 `19-overlay-globe.js` checks the globe inside a 3D host against the mock host, which behaves as
 Unreal does: a level is always open and named at once, nothing is read or sent while another
 loads. Mock host options: `?start=live`, `?globe=flat`, `?route=`, `?view=`, `?peak=` (level at the
