@@ -50,6 +50,8 @@ float gathered = saturate(Collar);
 topH *= lerp(1.0, 0.70 * lerp(0.72, 1.22, windward) * lerp(0.62, 1.32, swell), gathered);
 cloudSide = lerp(1.0, lerp(0.86, 1.10, windward), gathered);
 botH = min(botH, topH * 0.45);
+// East and south-east of the summit the base stays about 150 m higher, clear of the lower camps on K2's Abruzzi side.
+botH = max(botH, 0.075 * smoothstep(-1200.0, 800.0, q.x) * saturate(Collar));
 float profile = smoothstep(botH, botH + lerp(0.26, 0.40, saturate(Collar)), n) * (1.0 - smoothstep(topH * 0.62, topH, n));
 
 float cover = amt * where * lerp(0.75, 1.15, wx);

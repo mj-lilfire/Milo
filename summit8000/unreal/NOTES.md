@@ -1,47 +1,58 @@
 # Unreal notes (local PC session)
 
-## Handover state, 2026-12-30 late morning - read this first
+## Handover state, 2026-12-30 afternoon - read this first
 
-Owner is away and wants the work finished today. Four other sessions are involved: the web tool
-("8000m climbing simulation game"), the combined-app code ("Summit 8000: Unreal embed integration"),
-film research (done; report in `research_notes/Summit 8000 cinematic fly-throughs/report.md`) and a
-creative director ("Summit 8000 creative director", writes `summit8000/direction/`). This session
-is the only one that can run Unreal. One editor job at a time.
+Priorities from the owner: the fly-through films, at the quality of their K2 photo; then the combined
+app. The creative director session keeps the ranked list in `summit8000/direction/`.
 
-Built and seen in a render:
-- All thirteen levels, round five stills (`Renders/v101` to `v114`; copies in `Renders/review/`).
-- Illustrative Khumbu icefall mesh (`Tools/ice_features.py`, `Scripts/build_ice.py`; `S8K_ICE=1`).
-  First render `Renders/v115/EV030_icefall.png`. Reads too white; crevasses need depth and blue.
-- First Everest fly-through, `Renders/movies/Everest_fly.mp4` (24 s, 1080p, 16 samples, preview).
-- Combined app (`Combined.bat`, code in `Source/Summit8000/Embed/`, by the integration session):
-  compiled and ran; window captured: top and right web panels, "3D HOST CONNECTED", team markers.
+**Seen in renders and good**
+- Snow now follows the satellite: terrain may move the snow edge by about 20 m at most
+  (`edgeShift` in `Scripts/build_scene.py`). Before that the shader stripped mapped snow off steep faces.
+- Rib and gully detail, 8 to 60 m, shading only. ILLUSTRATIVE, not data. Close views (under about 8 km)
+  are still soft on near slopes with rounded snow edges; films keep their distance.
+- Own cloud material `S8K_M_Cloud` (`Scripts/s8k_clouds.py`) with looks Clear, Wisps, Collar, Sea,
+  ClosedIn (`AS8KSkyController::SetCloudLook`). Only K2 and Everest have it so far.
+- K2 film preview: `Renders/movies/K2_first_titled.mp4` and `_clean.mp4`. Plates, camera and depth in
+  `Renders/films/k2_first_preview/` - KEEP, it is the source for the AI test.
+- Combined app: both layouts pass the self-test at about 138 frames a second.
 
-Written, compiled or run, but NOT confirmed by eye:
-- Fly pawn keys R (route), T (labels), H (help card) and `AS8KHud`: compiled, never hand-flown.
-- Route overlay from mapped OpenStreetMap lines (`Tools/route_mesh.py`, one route per build,
-  `S8K_ROUTE_ID`): meshes generated for all peaks; no render yet with the new line.
-- Route-facing film ending (`s8k_views.route_view`): no successful render yet.
-- `r.EyeAdaptation.CachedLightingPreExposure=10` and the 4 GB ray tracing geometry pool: set, not
-  yet seen to clear the on-screen warnings.
-- Original score `Tools/make_music.py`: generated; nobody has listened to it.
+**Terrain corrections today**
+- `Tools/hma_terrain.py` drops small islands of 8 m data whose offset disagrees with their surroundings.
+  They had grown into smooth false towers in the gap fill (Gasherbrum I, 120 m, at x 0.48 y -0.21 km).
+  All thirteen squares are re-merged; only K2's and Everest's LEVELS are rebuilt on it.
+- `Tools/despike.py` also removes obelisks and single-cell pins. Gasherbrum II's built summit is now
+  8,013 m (the table below says 8,035; that was one stray cell). Broad Peak's summit point is now the
+  mapped one, 8,020 m.
 
-Traps found today:
-- A viewer window (Fly.bat or Combined.bat) open on a level stops editor scripts saving that level
-  ("save failed"), and any viewer window blocks a C++ build. Close them first.
-- The editor sometimes finishes a script and never exits; `build_peak.sh` and `fly_peak.sh` now stop
-  it 120 s after the result file appears.
-- HLSL in a Custom node: `line` is a reserved word; it broke the route material silently and the
-  path tracer drew the default grey material.
-- Do not edit `Tools/build_peak.sh` while a batch is running it.
-- `cmd /c Combined.bat` from Git Bash fails; use PowerShell `Start-Process`.
+**Film pipeline**
+1. `films/make_camera.py shots/<shot>.json --out build` (film session's plans)
+2. `Tools/look_test.sh <peak> <name> <shot>` sets the sky and renders a still to `Renders/tests/`
+3. `S8K_CAMERA_FILE=... S8K_SAMPLES=32 S8K_FLY_QUALITY=mblur Tools/film.sh <peak> <plate>`
+   writes frames, 16-bit depth and per-frame camera to `Renders/films/<plate>/`
+4. `Tools/finish_film.sh <plate> shots/<plan>.json <output>` adds title, route, credits and music
+- Quality test, 48 samples: `mblur` steadiest on the mountain; `nfor` cleaner sky but speckle in shadow.
+  Finals: `nfor+mblur` with 96 samples (planned, not yet run). `Tools/flicker.py` measures it.
+- Depth is verified: K2's summit reads 11,878 m against 11,904 m expected. It holds terrain, not cloud.
+- `Tools/preview_view.py` draws any camera from the height data in about 25 s, without Unreal.
 
-Queue: K2 film (running) -> pull, rebuild, run the embed self-test (`Combined.bat Everest right+top
-selftest`, send every `LogS8KEmbed` line to the integration session) -> check Fly.bat -> Everest
-film again with the mapped South Col line -> higher-quality film pass (film report suggests the
-NFOR temporal denoiser with about 64 temporal samples; untested) -> films for the other peaks.
+**Traps**
+- Lights saved as Stationary do not turn while the viewer runs. The sun is now made Movable in
+  `S8KSkyController::Apply`; in the first app build exposure followed the clock and the light did not.
+- The render queue drops the depth material if the main pass is off. ffmpeg clips depth to 1 if the
+  pixel format is converted; read `gbrapf32le` as it is.
+- A viewer window open on a level blocks saving it; any open viewer blocks a C++ build.
+- Keep 150 GB free: a 75 GB AI model download is planned. Nothing is to be downloaded before the owner confirms.
 
-Blocked: Khumbu lidar (Dryad holds new accounts for up to three weeks); Manaslu summit (six extra
-NASA strips downloaded to `Generated/hma_strips/`, none covers the top); Dhaulagiri (no 8 m data).
+**Queue**: Everest film (running) -> app build with the sun fix, both self-tests -> three K2 cloud tests
+(`k2_bank2`, `k2_open2`, `k2_end2`) -> K2 final (camera `k2-first`; start if summit and Camp 1 are clear
+of cloud and the bank is soft and uneven). Then: pale rubble foreground on K2, softer glacier edges,
+deeper sky, near-ground detail, the striped shading on the peak right of Everest, and rebuilding the
+other eleven levels with today's snow, terrain and cloud.
+
+**Waiting on the owner**: tall or wide title letters (tall for now), the music, when to start the AI test.
+
+**Blocked**: Khumbu lidar (host's new-account hold, up to three weeks); Manaslu and Dhaulagiri summits
+(no 8 m data).
 
 ## All fourteen peaks built, 2026-12-30 (early morning) - read this first
 
