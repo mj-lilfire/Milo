@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A separate copy of the film plans and what they read, from any pushed commit, without touching the working folder (or the app's page in it).
-# Usage: Tools/films_copy.sh <commit> <shot>     Copy: Generated/films_copy/summit8000/films     Stops if the shot's camera is not the present one.
-cd "$(dirname "$0")/.." || exit 2; C=$1; D=Generated/films_copy; G=$(git rev-parse --show-toplevel)
+# Usage: Tools/films_copy.sh <commit> <shot> [name]    Copy: Generated/films_copy[_name]/summit8000/films     Stops if the shot's camera is not the present one.
+cd "$(dirname "$0")/.." || exit 2; C=$1; D=Generated/films_copy${3:+_$3}; G=$(git rev-parse --show-toplevel)
 git cat-file -e "$C^{commit}" 2>/dev/null || { echo "STOPPED: $C is not here; fetch first"; exit 1; }
 rm -rf $D; mkdir -p $D; X=; R="research_notes/8000m peaks simulator research foundation/camp-positions"
 git -C "$G" cat-file -e "$C:$R" 2>/dev/null && X=$R
