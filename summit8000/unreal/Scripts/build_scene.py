@@ -71,7 +71,8 @@ float ybN = 70.0*(nMid-0.5);
 float yb = smoothstep(8170.0,8240.0,bedZ+ybN) * smoothstep(8620.0,8560.0,bedZ+ybN);
 float3 yellow = lerp(float3(0.20,0.150,0.085), float3(0.33,0.26,0.15), strata);
 yellow = lerp(yellow, float3(0.07,0.06,0.05), smoothstep(0.62,0.72,thin)*0.7);
-rock = lerp(rock, yellow, yb);
+yellow = lerp(yellow, dot(yellow, float3(0.33,0.34,0.33)).xxx, 0.30);
+rock = lerp(rock, yellow, yb * 0.85);
 // Qomolangma Formation (above about 8,600 m): mid-grey thin-bedded limestone
 float3 lime = lerp(float3(0.11,0.11,0.115), float3(0.24,0.235,0.23), thin);
 rock = lerp(rock, lime, smoothstep(8560.0,8630.0,bedZ+ybN));
@@ -230,6 +231,7 @@ def geology_hlsl(log):
         m = (r + gg + b) / 3.0
         r, gg, b = (m + (x - m) * 0.6 for x in (r, gg, b))        # the described colours, a little less saturated
         b = min(b, max(r, gg) * 1.03)                             # sunlit rock is never lavender
+        r = min(r, gg * 1.14)                                     # nor brick red: iron staining reads as warm brown at this distance
         return "float3(%.3f,%.3f,%.3f)" % (r, gg, b)
     words = (g["base"]["name"] + " " + " ".join(b["name"] for b in g["bands"]) + " " + g.get("summary", "")).lower()
     massive = sum(words.count(w) for w in ("granite", "gneiss", "migmatite", "granodiorite", "diorite"))
@@ -240,7 +242,7 @@ def geology_hlsl(log):
          "float along = pm.x*%.4f - pm.y*%.4f;" % (math.sin(br), math.cos(br)),
          "float bedTex = pm.z + %.4f*along;" % tn,
          "float bedZ = pm.z + %.4f*3000.0*tanh(along/3000.0) + 650.0*(nLarge-0.47);" % min(tn, 0.36),
-         "float bedded = %.2f;" % bedded,
+         "float bedded = %.2f;" % (bedded * 0.7),
          BEDS_HLSL,
          "float bN = 300.0*(nMid-0.47) + 60.0*(nFine-0.47);",
          "float nearPeak = smoothstep(9000.0, 5500.0, length(pm.xy));   // sourced units belong to this massif, not the whole square",

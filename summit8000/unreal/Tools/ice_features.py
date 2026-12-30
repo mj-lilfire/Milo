@@ -21,7 +21,7 @@ GEN = os.path.join(HERE, "..", "Generated")
 PEAK = "everest"
 # Footprint in local km (x east, y north, origin at the summit)
 X0, X1, Y_NORTH, Y_SOUTH = -7.0, -3.6, 2.0, -1.4
-STEP = 1.5  # metres per vertex; features below about 4 x STEP turn into spikes
+STEP = float(os.environ.get("S8K_ICE_STEP", "1.5"))  # metres per vertex; features below about 4 x STEP turn into spikes
 rng = np.random.default_rng(5400)
 
 
@@ -49,61 +49,83 @@ def main():
 
     px = lambda m: m / STEP
     hs = ndi.gaussian_filter(h, px(100))
-    gy, gx = np.gradient(hs, STEP)
+    gy, gx = np.gradient(hs, STEP)                      # rows run south, columns east
     grad = np.hypot(gx, gy)
     slope_s = np.degrees(np.arctan(grad))
     gy2, gx2 = np.gradient(ndi.gaussian_filter(h, px(20)), STEP)
     slope_l = np.degrees(np.arctan(np.hypot(gx2, gy2)))
 
-    # Where the glacier is: valley floor between the walls, in the icefall and Cwm altitude band
-    rel = h - ndi.gaussian_filter(h, px(400))
-    mask = smoothstep(25.0, -15.0, rel) * smoothstep(5330.0, 5420.0, hs) * smoothstep(6260.0, 6140.0, hs)
-    mask *= smoothstep(40.0, 28.0, slope_l)
+    # Where the glacier is: the mapped outline (OpenStreetMap), inside the footprint, off the steep walls.
+    from PIL import Image as _I
+    _I.MAX_IMAGE_PIXELS = None
+    gl = np.asarray(_I.open(os.path.join(GEN, PEAK + "_glacier.png")).convert("L"), np.float32) / 255.0
+    gs = gl.shape[0] / float(n)
+    mask = ndi.map_coordinates(gl, [rr * gs, cc * gs], order=1, mode="nearest")
+    mask *= smoothstep(38.0, 26.0, slope_l) * smoothstep(29.0, 22.0, slope_s) * smoothstep(5300.0, 5360.0, hs) * smoothstep(6500.0, 6380.0, hs)   # valley glacier only, not ice on the walls
     edge = np.minimum.reduce([np.arange(ny)[:, None] + 0 * rr, (ny - 1 - np.arange(ny))[:, None] + 0 * rr,
                               np.arange(nx)[None, :] + 0 * rr, (nx - 1 - np.arange(nx))[None, :] + 0 * rr]) * STEP
     mask *= smoothstep(40.0, 140.0, edge)
-    mask = ndi.gaussian_filter(mask, px(15)).astype(np.float32)
+    mask = ndi.gaussian_filter(mask, px(12)).astype(np.float32)
+    margin = smoothstep(0.15, 0.9, mask)                # 0 at the glacier edge, 1 in the middle
 
-    chaos = smoothstep(7.0, 17.0, slope_s)          # 0 on the flat Cwm, 1 in the icefall
+    # Flow runs down the smoothed surface. Ice stretches and cracks where the bed steepens downstream.
+    fx, fy = -gx / (grad + 1e-6), -gy / (grad + 1e-6)   # unit downhill direction (east, south)
+    sgy, sgx = np.gradient(ndi.gaussian_filter(grad, px(60)), STEP)
+    stretch = np.clip((sgx * fx + sgy * fy) * 900.0, -1.0, 1.0)       # > 0: steepening downstream (extension)
+    chaos = smoothstep(8.0, 18.0, slope_s)              # 0 on the flat Cwm, 1 in the icefall
+    crack = np.clip(np.maximum(chaos, smoothstep(0.05, 0.5, stretch) * 0.8), 0.0, 1.0) * margin
 
-    # Transverse crevasses follow contours of the smoothed surface (across the flow)
-    warp = noise(h.shape, px(60))
-    spacing = 22.0 - 13.0 * chaos                    # metres of elevation between crevasses
-    t = (hs + 18.0 * warp) / spacing
-    width_m = 7.0 + 6.0 * (noise(h.shape, px(40)) * 0.5 + 0.5)
-    half_w = np.maximum(0.5 * width_m * grad / spacing, 1e-4)
-    c = 1.0 - smoothstep(0.0, 1.0, np.abs(t - np.floor(t) - 0.5) / half_w)
-    keep = smoothstep(0.42 - 0.35 * chaos, 0.60 - 0.35 * chaos, noise(h.shape, px(90)) * 0.5 + 0.5)
-    c = smoothstep(0.0, 0.35, c * keep)
-    crev_depth = c * (12.0 + 25.0 * (noise(h.shape, px(120)) * 0.5 + 0.5))
+    # Family A, transverse: across the flow, bowed downstream in mid-glacier (the surface elevation is the
+    # along-flow coordinate), broken into lens-shaped segments instead of running wall to wall.
+    warp = noise(h.shape, px(70)); warp2 = noise(h.shape, px(18))
+    spacing = 30.0 - 22.0 * chaos                        # metres of elevation between crevasses
+    tA = (hs + 16.0 * warp + (3.0 + 5.0 * chaos) * warp2 + 2.0 * chaos * noise(h.shape, px(7))) / spacing
+    fa = np.abs(tA - np.floor(tA) - 0.5)
+    seg = noise(h.shape, px(55)) * 0.5 + 0.5
+    seg = 0.65 * seg + 0.35 * (noise(h.shape, px(22)) * 0.5 + 0.5)          # short breaks along each crevasse
+    present = smoothstep(0.74 - 0.38 * crack, 0.84 - 0.38 * crack, seg)      # few on the Cwm, about two thirds in the icefall
+    wA = (2.5 + 7.0 * (noise(h.shape, px(45)) * 0.5 + 0.5)) * (0.4 + 0.6 * present)
+    halfA = np.maximum(0.5 * wA * grad / spacing, 1e-4)
+    cA = (1.0 - smoothstep(0.55, 1.0, fa / halfA)) * present * margin
+    dA = cA * (10.0 + 26.0 * (noise(h.shape, px(110)) * 0.5 + 0.5))
 
-    # Serac blocks: Voronoi cells with random heights and tilts, gaps between them
-    area = nx * ny * STEP * STEP
-    # Mixed block sizes: a sparse set everywhere plus a dense set kept only in patches
-    big = rng.uniform([0, 0], [ny * STEP, nx * STEP], size=(int(area / (70.0 * 70.0)), 2))
-    small = rng.uniform([0, 0], [ny * STEP, nx * STEP], size=(int(area / (26.0 * 26.0)), 2))
-    patch = noise(h.shape, px(140))
-    si = np.clip((small / STEP).astype(int), 0, [ny - 1, nx - 1])
-    pts = np.concatenate([big, small[patch[si[:, 0], si[:, 1]] > -0.05]])
+    # Family B, along the flow, only where the ice is breaking up: with A it cuts the surface into blocks.
+    fxs, fys = ndi.gaussian_filter(fx, px(250)), ndi.gaussian_filter(fy, px(250))
+    nrm_f = np.hypot(fxs, fys) + 1e-6
     yy, xx = np.meshgrid(np.arange(ny) * STEP, np.arange(nx) * STEP, indexing="ij")
-    dist, idx = cKDTree(pts).query(np.stack([yy.ravel(), xx.ravel()], 1), k=2, workers=-1)
-    gap = (1.0 - smoothstep(1.5, 5.0, dist[:, 1] - dist[:, 0])).reshape(h.shape)
-    cid = idx[:, 0].reshape(h.shape)
-    lift = rng.uniform(-4.0, 5.0, len(pts))[cid]
-    tilt = rng.uniform(-0.12, 0.12, (len(pts), 2))
-    lean = tilt[cid, 0] * (yy - pts[cid, 0]) + tilt[cid, 1] * (xx - pts[cid, 1])
-    gap_depth = gap * (6.0 + 12.0 * (rng.uniform(0, 1, len(pts))[cid]))
+    cross = (xx * (-fys / nrm_f) + yy * (fxs / nrm_f))  # metres across the flow (approximate where the flow bends)
+    spB = 34.0 - 14.0 * chaos
+    tB = (cross + 22.0 * noise(h.shape, px(50)) + 5.0 * warp2) / spB
+    fb = np.abs(tB - np.floor(tB) - 0.5)
+    wB = 2.0 + 4.0 * (noise(h.shape, px(35)) * 0.5 + 0.5)
+    cB = (1.0 - smoothstep(0.55, 1.0, fb / np.maximum(0.5 * wB / spB, 1e-4))) * smoothstep(0.45, 0.8, chaos) * smoothstep(0.35, 0.6, noise(h.shape, px(80)) * 0.5 + 0.5)
+    dB = cB * (8.0 + 16.0 * (noise(h.shape, px(90)) * 0.5 + 0.5))
 
-    cut = np.maximum(crev_depth, gap_depth * chaos)
-    disp = ndi.gaussian_filter(mask * (chaos * (lift + lean) - cut), 1.1)   # no single-vertex spikes, softened block edges
-    h2 = h + disp + mask * noise(h.shape, px(4)) * 0.3
-    depth = np.clip((h + mask * chaos * (lift + lean) - h2) / 40.0, 0.0, 1.0)
+    # Blocks between the two families settle, tilt and stand as seracs in the steepest ground.
+    ia, ib = np.floor(tA + 0.5).astype(np.int64), np.floor(tB + 0.5).astype(np.int64)
+    key = (ia * 73856093) ^ (ib * 19349663)
+    r1 = ((key * 2654435761) & 0xFFFF) / 65535.0
+    r2 = (((key + 977) * 40503) & 0xFFFF) / 65535.0
+    r3 = (((key + 4409) * 69069) & 0xFFFF) / 65535.0
+    blocky = smoothstep(0.55, 0.9, chaos) * margin
+    lift = (r1 - 0.45) * 7.0 + smoothstep(0.86, 0.97, r2) * 9.0          # a few towers stand 6 to 12 m proud
+    lean = ((r2 - 0.5) * (tA - ia) * spacing / np.maximum(grad, 0.08) + (r3 - 0.5) * (tB - ib) * spB) * 0.22
+    # Light surface relief everywhere on the ice: sastrugi-scale, so the 8 m data's own form still reads.
+    rough = noise(h.shape, px(9)) * 0.5 + noise(h.shape, px(3)) * 0.2
+
+    cut = np.maximum(dA, dB)
+    disp = ndi.gaussian_filter(mask * (blocky * (lift + lean) - cut), 0.9)   # no single-vertex spikes
+    h2 = h + disp + mask * rough * (0.4 + 0.8 * chaos)
+    depth = np.clip((h + mask * blocky * (lift + lean) - h2) / 40.0, 0.0, 1.0)
     # The mesh rim dips 1.5 m under the Landscape; the interior sits 0.6 m proud of it,
     # and the Landscape itself is sunk under the interior (see the *_sunk.f32 output).
     h2 += 0.6 - 2.1 * (1.0 - smoothstep(0.02, 0.10, mask))
 
-    zref = float(np.floor(h2.min()))
-    verts = np.stack([xx.ravel() * 100.0, yy.ravel() * 100.0, (h2.ravel() - zref) * 100.0], 1)
+    # OBJ written right-handed (x east, y NORTH, z up), absolute centimetres, counter-clockwise faces:
+    # the Unreal importer negates Y itself, so the actor sits at the origin with no mirroring.
+    xe = (X0 * 1000.0 + xx) * 100.0
+    yn = (Y_NORTH * 1000.0 - yy) * 100.0
+    verts = np.stack([xe.ravel(), yn.ravel(), h2.ravel() * 100.0], 1)
     uv = np.stack([depth.ravel(), mask.ravel()], 1)
     i = (np.arange(ny - 1)[:, None] * nx + np.arange(nx - 1)[None, :]).ravel()
     a, b, c_, e = i, i + 1, i + nx, i + nx + 1
@@ -115,15 +137,18 @@ def main():
     verts, uv, faces = verts[used], uv[used], remap[faces] + 1
     obj = os.path.join(GEN, PEAK + "_icefall.obj")
     with open(obj, "w") as f:
-        f.write("# Summit 8000 procedural icefall mesh; plausible, not surveyed\n")
+        f.write("# Summit 8000 illustrative icefall mesh: real 8 m surface with generated crevasses and seracs\n")
         np.savetxt(f, verts, fmt="v %.1f %.1f %.1f")
         np.savetxt(f, uv, fmt="vt %.4f %.4f")
         np.savetxt(f, np.repeat(faces, 2, axis=1), fmt="f %d/%d %d/%d %d/%d")
-    json.dump({"originWorldCm": [X0 * 100000.0, -Y_NORTH * 100000.0, zref * 100.0],
+    json.dump({"version": 2, "absolute": True,
                "footprintKm": {"x0": X0, "x1": X1, "yNorth": Y_NORTH, "ySouth": Y_SOUTH},
-               "stepM": STEP, "nx": nx, "ny": ny, "sizeCm": [(nx - 1) * STEP * 100.0, (ny - 1) * STEP * 100.0],
+               "stepM": STEP, "nx": nx, "ny": ny,
                "zRangeM": [float(h2.min()), float(h2.max())],
-               "note": "Procedural crevasses and seracs; plausible, not surveyed."},
+               "iceAreaKm2": round(float((mask > 0.5).sum()) * STEP * STEP / 1e6, 2),
+               "note": "Illustrative, not surveyed: the glacier outline is OpenStreetMap's and the underlying surface is the 8 m "
+                       "terrain, but every crevasse and serac is generated (placed by slope and flow direction). The real "
+                       "icefall moves about a metre a day and changes each season."},
               open(os.path.join(GEN, PEAK + "_icefall.json"), "w"), indent=1)
     # Sink the Landscape under the ice interior so the two surfaces never fight.
     sunk = base.copy()

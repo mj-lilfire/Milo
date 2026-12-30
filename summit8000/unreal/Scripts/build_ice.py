@@ -120,18 +120,18 @@ def main(log):
 
     b = mesh.get_bounding_box()
     log("mesh bounds min %s max %s" % (b.min, b.max))
-    log("expected size cm %s, z range m %s" % (info["sizeCm"], info["zRangeM"]))
+    log("expected footprint km %s, z range m %s" % (info["footprintKm"], info["zRangeM"]))
+    log(info["note"])
 
     eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     for a in eas.get_all_level_actors():
         if a.get_actor_label() == "S8K_Icefall":
             eas.destroy_actor(a)
-    o = info["originWorldCm"]
-    actor = eas.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(o[0], o[1], o[2]), unreal.Rotator(0, 0, 0))
+    assert info.get("absolute"), "icefall mesh is from the old generator; rerun Tools/ice_features.py"
+    # The OBJ is right-handed with y north in absolute centimetres; the importer negates Y, so no mirroring.
+    actor = eas.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
     actor.set_actor_label("S8K_Icefall")
     actor.static_mesh_component.set_static_mesh(mesh)
-    # The OBJ importer negates Y (observed: bounds came in as -Y), so mirror it back.
-    actor.set_actor_scale3d(unreal.Vector(1.0, -1.0, 1.0))
     ob, ext = actor.get_actor_bounds(False)
     log("actor world bounds centre %s extent %s" % (ob, ext))
     assert les.save_current_level(), "save failed"

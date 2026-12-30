@@ -139,3 +139,26 @@ def shots():
         (c.PASCAL + "_hero", _place(hero[0], hero[1], hero[2], upper), upper, hero[3]),
         (c.PASCAL + "_second", _place(second[0], second[1], second[2], upper), upper, second[3]),
     ]
+
+
+def route_view():
+    """Where to stand to see the peak's drawn route: (camera x km, y km, altitude m, target (x, y, alt)) or None.
+    The camera faces the side the drawn waypoints lie on, 8 km from the summit and 1,650 m above it, which
+    looks down the route instead of across a foreground ridge. Everest uses bearing 255 at 10,500 m, where
+    the web terrain shows the whole South Col line in view. Camera choice only; nothing here is route data."""
+    import json
+    f = os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_route.json")
+    if not os.path.exists(f):
+        return None
+    pts = [(w["xKm"], w["yKm"], w["terrainAltM"]) for r in json.load(open(f, encoding="utf-8"))["routes"][:1]
+           for w in r["waypoints"] if w["drawn"]]
+    if len(pts) < 3:
+        return None
+    g = _grid(); top, sx, sy = g["top"], g["sx"], g["sy"]
+    cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts); cz = sum(p[2] for p in pts) / len(pts)
+    if c.PEAK == "everest":
+        b, alt = math.radians(255.0), 10500.0
+    else:
+        b, alt = math.atan2(cx - sx, cy - sy), top + 1650.0
+    tgt = (0.5 * (cx + sx), 0.5 * (cy + sy), 0.5 * (cz + top) - 300.0)
+    return (sx + 8.0 * math.sin(b), sy + 8.0 * math.cos(b), alt, tgt)

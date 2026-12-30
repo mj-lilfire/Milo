@@ -30,6 +30,12 @@ ALL_SHOTS = [
 if c.PEAK != "everest":
     import s8k_views
     ALL_SHOTS = s8k_views.shots()          # per-peak bearings, lifted clear of the terrain
+FLY = bool(os.environ.get("S8K_FLY"))            # one moving shot per peak, 1080p, written as a PNG sequence
+FLY_SECONDS = float(os.environ.get("S8K_FLY_SECONDS", "24"))
+FPS = 24
+if FLY:
+    RES = (1920, 1080)
+    TEMPORAL_SAMPLES = 16
 _want = [x for x in os.environ.get("S8K_SHOTS", "").split(",") if x]
 SHOTS = [x for x in ALL_SHOTS if not _want or any(x[0].startswith(w) for w in _want)]
 TEMPORAL_SAMPLES = int(os.environ.get("S8K_SAMPLES", TEMPORAL_SAMPLES))
@@ -117,6 +123,76 @@ def make_sequence(shot, cam):
     return path
 
 
+def fly_path():
+    """[(x km, y km, alt m, target (x, y, alt))] per frame: a descending arc that ends on the main still's view.
+    The camera keeps at least 350 m above the highest ground within 400 m; positions are my choice, not a route."""
+    import s8k_views as sv
+    g = sv._grid(); top, sx, sy = g["top"], g["sx"], g["sy"]
+    if c.PEAK == "everest":
+        b1, d1, z1 = 240.0, 11.0, 7000.0
+    else:
+        hero = sv.SHOTS[c.PEAK][0]; b1, d1, z1 = hero[0], hero[1] + 1.0, hero[2] + 500.0
+    rv = sv.route_view()                                  # end on the side the route is drawn on, looking down it
+    if rv:
+        b1 = math.degrees(math.atan2(rv[0] - sx, rv[1] - sy)); d1 = math.hypot(rv[0] - sx, rv[1] - sy); z1 = rv[2]
+    n = int(FLY_SECONDS * FPS)
+    sweep = float(os.environ.get("S8K_FLY_SWEEP", "-95"))            # degrees of arc before arriving on the main bearing
+    pts = []
+    for i in range(n + 1):
+        t = i / float(n); e = t * t * (3.0 - 2.0 * t)
+        b = math.radians(b1 + sweep * (1.0 - e)); d = 19.0 + (d1 - 19.0) * e
+        x, y = sx + d * math.sin(b), sy + d * math.cos(b)
+        z = (top + 700.0) + (z1 - (top + 700.0)) * e
+        ground = max(sv.height_m(x + dx, y + dy) for dx in (-0.4, 0.0, 0.4) for dy in (-0.4, 0.0, 0.4))
+        pts.append([x, y, max(z, ground + 350.0)])
+    zs = [p[2] for p in pts]                                          # smooth the height, never below the clearance
+    for _ in range(3):
+        sm = [sum(zs[max(0, i - 24):i + 25]) / len(zs[max(0, i - 24):i + 25]) for i in range(len(zs))]
+        zs = [max(a, b) for a, b in zip(sm, [p[2] for p in pts])]
+    tgt0, tgt1 = (sx, sy, top - 2200.0), (rv[3] if rv else (sx, sy, top - 900.0))
+    out = []
+    for i, p in enumerate(pts):
+        e = i / float(n)
+        out.append((p[0], p[1], zs[i], tuple(tgt0[k] + (tgt1[k] - tgt0[k]) * e for k in range(3))))
+    return out
+
+
+def make_fly_sequence(name, cam):
+    path = SEQ_DIR + "/S8K_SEQ_" + name
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    seq = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+        "S8K_SEQ_" + name, SEQ_DIR, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+    pts = fly_path()
+    n = len(pts) - 1
+    seq.set_display_rate(unreal.FrameRate(FPS, 1))
+    seq.set_playback_start(0)
+    seq.set_playback_end(n)
+    binding = seq.add_possessable(cam)
+    cut = seq.add_track(unreal.MovieSceneCameraCutTrack)
+    sec = cut.add_section()
+    sec.set_range(0, n)
+    sec.set_camera_binding_id(seq.get_binding_id(binding))
+    tr = binding.add_track(unreal.MovieScene3DTransformTrack)
+    ts = tr.add_section()
+    ts.set_range(0, n)
+    ch = ts.get_all_channels()                                       # location x y z, rotation roll pitch yaw, scale x y z
+    prev_yaw = None
+    for f, (x, y, z, tgt) in enumerate(pts):
+        loc = c.km_to_world(x, y, z)
+        rot = look_at(loc, c.km_to_world(*tgt))
+        yaw = rot.yaw
+        if prev_yaw is not None:                                     # keep yaw continuous through +/-180
+            while yaw - prev_yaw > 180.0: yaw -= 360.0
+            while yaw - prev_yaw < -180.0: yaw += 360.0
+        prev_yaw = yaw
+        for k, v in enumerate((loc.x, loc.y, loc.z, 0.0, rot.pitch, yaw)):
+            ch[k].add_key(unreal.FrameNumber(f), v)
+    unreal.EditorAssetLibrary.save_asset(path)
+    log("fly-through: %d frames at %d fps; start %s end %s" % (n + 1, FPS, [round(v, 2) for v in pts[0][:3]], [round(v, 2) for v in pts[-1][:3]]))
+    return path
+
+
 def add_job(queue, shot, seq_path, out_dir):
     job = queue.allocate_new_job(unreal.MoviePipelineExecutorJob)
     job.job_name = shot[0]
@@ -130,7 +206,9 @@ def add_job(queue, shot, seq_path, out_dir):
     out = cfg.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
     out.output_directory = unreal.DirectoryPath(out_dir)
     out.output_resolution = unreal.IntPoint(RES[0], RES[1])
-    out.file_name_format = shot[0]
+    out.file_name_format = shot[0] + (".{frame_number}" if FLY else "")
+    if FLY:
+        out.zero_pad_frame_numbers = 4
     out.override_existing_output = False
     aa = cfg.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
     # Path tracing accumulates spatial samples on a still; the deferred renderer accumulates temporal ones.
@@ -150,7 +228,7 @@ def add_job(queue, shot, seq_path, out_dir):
         if path_trace:
             # Keep geometry 150 km away in the ray-traced scene, and use the path tracer's own atmosphere.
             for k, v in (("r.RayTracing.Culling", 0.0), ("r.PathTracing.EnableReferenceAtmosphere", 1.0),
-                         ("r.PathTracing.MaxBounces", 8.0)):
+                         ("r.PathTracing.MaxBounces", 8.0)) + ((("r.PathTracing.Denoiser", 1.0), ("r.PathTracing.MaxBounces", 5.0)) if FLY else ()):
                 cv.add_or_update_console_variable(k, v)
     except Exception as e:
         log("console variable setting skipped: %s" % e)
@@ -186,12 +264,20 @@ def main():
         queue = sub.get_queue()
         queue.delete_all_jobs()
         cams = []
-        for shot in SHOTS:
+        if FLY:
+            p0 = fly_path()[0]
+            shot = (c.PASCAL + "_fly", p0[:3], p0[3], float(os.environ.get("S8K_FLY_FOCAL", "32")))
             cam = make_camera(shot)
-            cams.append((shot, cam))
-        assert les.save_current_level(), "save failed"
-        for shot, cam in cams:
-            add_job(queue, shot, make_sequence(shot, cam), state["out"])
+            assert les.save_current_level(), "save failed"
+            add_job(queue, shot, make_fly_sequence(shot[0], cam), state["out"])
+            SHOTS[:] = [shot]
+        else:
+            for shot in SHOTS:
+                cam = make_camera(shot)
+                cams.append((shot, cam))
+            assert les.save_current_level(), "save failed"
+            for shot, cam in cams:
+                add_job(queue, shot, make_sequence(shot, cam), state["out"])
         with open(os.path.join(state["out"], "manifest.json"), "w") as f:
             json.dump({"date": datetime.datetime.now().isoformat(timespec="seconds"),
                        "method": ("Movie Render Queue, path tracer, %d samples" if os.environ.get("S8K_PATHTRACE") else "Movie Render Queue, deferred, %d temporal samples, AA off") % TEMPORAL_SAMPLES,
