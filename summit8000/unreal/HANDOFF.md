@@ -72,9 +72,14 @@ Research report: `reports/8000m peaks simulator research foundation.md`
   Its useful ideas: sharpen the 30 m terrain, add rock-band terracing on steep faces,
   put snow where slope is under about 50 degrees, and a cloud deck near 5,500-6,400 m.
 
-Local coordinates used everywhere: kilometres, x east, y north, origin at the summit
-position listed in `data/peaks.json`. Only Broad Peak, Nanga Parbat and Annapurna I have
-`coordsVerified: true`; every other summit position, and every camp position, is unverified.
+Local coordinates used everywhere: kilometres, x east, y north. The origin is `lat`/`lon` in
+`data/peaks.json` (the `lat0`/`lon0` of that peak's terrain). It is only the origin of the
+ground and never moves. **It is not the summit**, which can be hundreds of metres away: use the
+peak's own `summit` field where it has one, or the route's `summit` waypoint, never (0, 0).
+In Unreal, 1 unit is 1 cm, X is east, Y is SOUTH and Z is altitude, as built and used by every
+level here. Which positions are checked is written in the data itself (`coordsVerified`, and
+the sources beside each position); read it there, as it changes. Camp positions are approximate
+unless their own source says otherwise.
 
 ## What to build, in order
 
