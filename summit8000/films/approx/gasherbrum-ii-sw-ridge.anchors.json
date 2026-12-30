@@ -49,10 +49,30 @@
    "sources": [
     "ExplorersWeb, https://explorersweb.com/gasherbrum-ii-a-climbers-guide/"
    ]
+  },
+  {
+   "name": "saddle on the east ridge",
+   "lat": 35.755592,
+   "lon": 76.662156,
+   "kind": "face",
+   "sure": "weak",
+   "basis": "Described as an almost level crossing under the foot of the summit pyramid to a tiny saddle; no height is given. The east ridge has one lowest point beyond the pyramid, about 7,570 m on our ground and 160 m above the end of the slope. A party could also join the ridge a little nearer the summit",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/gasherbrum-ii-a-climbers-guide/"
+   ]
+  },
+  {
+   "name": "summit",
+   "at": "summit",
+   "kind": "ridge",
+   "sure": "fair",
+   "basis": "From the saddle the guide turns up the ridge to a last knife edge about 70 m long. One crest joins the two on our ground",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/gasherbrum-ii-a-climbers-guide/"
+   ]
   }
  ],
  "left_out": [
-  "Everything above about 7,400 m: the crossing under the pyramid to the East Ridge has no height or landmark that can be found on our ground",
   "The listed positions of Camps 2 to 4 do not fit the ground and are not used"
  ]
 }

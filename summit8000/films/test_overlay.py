@@ -200,7 +200,7 @@ def test_routes_are_drawn_uphill():
         t = o.Terrain(q["peak"]); pc = o.route(q["route"], t)[0]; ap = o.approximate(q["route"], t, 0)[0] if q["approx"] else []
         for P, s in pc: assert (np.diff(s) >= 0).all(), n
         for a, b in ([(pc[0], pc[-1])] if pc else []) + ([(ap[0], ap[-1])] if ap else []): assert b[0][-1, 2] > a[0][0, 2] + .1, n
-        if pc and ap: assert np.hypot(*(pc[-1][0][-1] - ap[0][0][0])[:2]) < .1, (n, "the dashed part does not start where the mapped part ends")
+        if pc and ap: gap = os.path.exists(f"approx/{q['route']}.anchors.json") and any(k.get("gap_before") for k in __import__("json").load(open(f"approx/{q['route']}.anchors.json", encoding="utf-8"))["anchors"]); assert not gap or (all("Gap" in x for x in q["note"]) and "gap" in open(f"shots/{n}-sources.md", encoding="utf-8").read().lower()), (n, "a gap must be named in both captions and in the sources file"); assert gap or (np.hypot(*(pc[-1][0][-1] - ap[0][0][0])[:2]) < .1), (n, "the dashed part does not start where the mapped part ends")
 
 def test_hidden_parts_need_their_caption():
     import json
@@ -226,7 +226,7 @@ def test_summit_points_agree():
         if dec: assert np.hypot(X - a[0], Y - a[1]).flat[t.at(X, Y).argmax()] < .12, n          # a decided published point: our highest ground is right beside it
         else: assert t.at(X, Y).max() - t.at(*a) < .006, n
         dot = next(c["p"] for c in o.route(q["route"], t)[2] if c["id"] == "summit"); assert np.hypot(*(dot[:2] - a)) < .1, n
-        if q["approx"] and not q["route"].startswith("gasherbrum-ii-"): assert np.hypot(*(o.approximate(q["route"], t, 0)[0][-1][0][-1][:2] - a)) < .05, n
+        if q["approx"]: assert np.hypot(*(o.approximate(q["route"], t, 0)[0][-1][0][-1][:2] - a)) < .05, n
 
 def test_words_wait_for_the_line_and_camps_come_in_order():
     """the note appears with the line, not before it; a higher camp does not come up seconds before a lower one"""

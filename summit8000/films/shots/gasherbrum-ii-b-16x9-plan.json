@@ -43,11 +43,11 @@
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
-   "text": "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
-   "y": 0.7993,
+   "text": "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Not for navigation.",
+   "y": 0.864,
    "size": 22,
    "with_line": true,
-   "x": 0.3629
+   "x": 0.2993
   },
   {
    "kind": "faint",

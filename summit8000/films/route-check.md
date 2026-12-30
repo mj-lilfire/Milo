@@ -136,11 +136,14 @@ Points on the map:
 1. small level place on the spur, Camp 2 height
 2. back on the spur, Camp 3 height
 3. below the summit pyramid, Camp 4 height
+4. saddle on the east ridge
+5. summit
 
-**Least certain:** All of it. The choice of spur is a judgement. The top is left out.
+**Least certain:** All of it. The choice of spur is a judgement.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
+| Do climbers cross almost level under the summit pyramid to the saddle at point 4, then follow the ridge up? | | | |
 | Is this the Banana Ridge, between Camp 1 and point 1? | | | |
 | Is Camp 2 near point 1? | | | |
 | Are points 2 and 3 on the normal route? | | | |
@@ -183,6 +186,7 @@ Points on the map:
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
+| Is Camp 1's saddle at about 27.679 N, 88.115 E, west of the icefall? We have not drawn that part. | | | |
 | Does the line start on the plateau used for Camp 2? | | | |
 | Is the Great Shelf where point 2 is? | | | |
 | Does the Gangway start near point 2? | | | |
@@ -217,15 +221,21 @@ Points on the map:
 
 ![Annapurna I](route-check/annapurna-north-face.jpg)
 
-**Least certain:** Whether the mapped line belongs to this route at all. Nothing is drawn above about 5,900 m.
+Points on the map:
+
+1. col between the main and central summits
+2. main summit
+
+**Least certain:** Whether the mapped line belongs to this route at all, and the gap from about 5,900 to 7,500 m. The top follows the German line.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Is the mapped line part of today's normal route? | | | |
 | Does it end a little above Camp 2, at about 5,700 m? | | | |
 | Could you mark which rib is the Dutch Rib on this map? | | | |
+| Does the German line reach the summit ridge at the pass marked 1, between the main and central summits? | | | |
 
-**Sources:** OpenStreetMap; ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/.
+**Sources:** ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/.
 
 ## Not on this list
 

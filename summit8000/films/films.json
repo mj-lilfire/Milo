@@ -849,8 +849,8 @@
   "light": "Dawn from behind the mountain. The near side is deep blue shade with a burning rim along the ridges, and sunbeams come through the gaps between the Gasherbrums.",
   "cloud": "Thin glowing mist in the basins behind the ridges, so each ridge separates from the next. Nothing over the spur or the glacier at Camp 1. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
-   "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nTop section not shown.\nNot for navigation."
+   "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Not for navigation.",
+   "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1427,7 +1427,7 @@
   "route": "annapurna-north-face",
   "title": "ANNAPURNA",
   "label": "Annapurna I",
-  "approx": false,
+  "approx": true,
   "tone": "day",
   "when": "2025-01-25T14:30",
   "still": 26,
@@ -1443,8 +1443,8 @@
   "light": "A clear winter afternoon, the sun about 30 degrees high and sinking, from the southwest: off to the right at the title and fully side-on by the end, so the ribs keep their shadows and the mapped line stays in sun. Warm white, not orange. If the stills fail, the fallback is the June evening plan in commit 35a274d.",
   "cloud": "Cold, clear winter air. Low broken cloud in the valleys, with gaps and deep blue shadow between the banks, tops catching the light; a clean dark blue sky above, no high veil or haze; and a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Matching this mapped line to the route is our inference. Upper route not shown: no reliable position found. Not for navigation.",
-   "Upper route not shown:\nno reliable position found.\nRoute match is our inference.\nNot for navigation."
+   "Solid: from OpenStreetMap, matched by us. Dashed: approximate, not mapped. Gap: not certain. Not for navigation.",
+   "Solid: OpenStreetMap, our match.\nDashed: approximate, not mapped.\nGap: position not certain.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1850,8 +1850,8 @@
   "light": "SECOND LIGHT for gasherbrum-ii, its own turn, further south; use only if the backlit dawn is too dark for the route. Late afternoon sun from the west, on the near side: nearly all of it lit warm at the start, then long shadows growing across the spur and the glacier.",
   "cloud": "Thin warm mist in the basins behind the ridges, so each ridge separates from the next. Nothing over the spur or the glacier at Camp 1. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
-   "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nTop section not shown.\nNot for navigation."
+   "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Not for navigation.",
+   "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nNot for navigation."
   ],
   "keys": [
    {
