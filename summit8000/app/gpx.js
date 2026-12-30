@@ -145,9 +145,9 @@ const kmText = (km) => (km < 1 ? `${n0(km * 1000 / 10) * 10} m` : km < 20 ? `${k
  * Only the stretches over the terrain model are drawn. A track that is somewhere else is not drawn, and that is said.
  */
 export function placeTrack(track, { peak, terrain, peaks = [] }) {
-  const all = track.segments.flat(), said = [];
+  const all = track.segments.flat(), said = [], top = peak.summit ?? peak;
   let nearKm = Infinity;
-  for (const [lat, lon] of all) nearKm = Math.min(nearKm, groundKm(lat, lon, peak.lat, peak.lon));
+  for (const [lat, lon] of all) nearKm = Math.min(nearKm, groundKm(lat, lon, top.lat, top.lon));
   // Thinned evenly, with both ends of every segment kept: what is drawn does not need every second of a day.
   const step = Math.max(1, Math.ceil(all.length / GPX_LIMITS.drawn)), kept = [], segments = [];
   let off = 0, used = 0;

@@ -1,5 +1,6 @@
 // Terrain reader for the shared terrain contract (<peakId>.json + <peakId>.bin).
-// Local frame: kilometres, x = east, y = north, origin at the summit position listed in
+// Local frame: kilometres, x = east, y = north, origin at the peak's lat and lon (near the
+// summit, not at it: core/routes.js summitKm gives the summit) listed in
 // data/peaks.json (meta.lat0/lon0; not the highest DEM cell); elevation in metres.
 // Grid samples are treated as nodes: col 0 sits exactly on x0Km, the last col on x1Km,
 // row 0 on y1Km (north edge), the last row on y0Km. The contract does not say node versus
@@ -236,7 +237,7 @@ export function createTerrain(meta, arrayBuffer, opts = {}) {
     return (top * (1 - fr) + bottom * fr) / elevScale;
   }
 
-  // Highest node within radiusKm of a point (the origin, the listed summit position, by default);
+  // Highest node within radiusKm of a point (the origin, the centre of the tile, by default);
   // offsetM is its distance from that point.
   function highestNear(radiusKm, atX = 0, atY = 0) {
     let best = -Infinity, bc = 0, br = 0;

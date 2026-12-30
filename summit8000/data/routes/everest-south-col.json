@@ -311,7 +311,7 @@
         "max": 8848.86,
         "typical": 8848.86
       },
-      "positionVerified": true,
+      "positionVerified": false,
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/164979149",
@@ -452,7 +452,8 @@
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
         "note": "Moved 31 m from the current position. Node is 0 m from the mapped route line (12393 m along it from its start). Independent check: Cited node re-read in the cached OSM response: exists, lat/lon, tags, version and timestamp identical to the file. Terrain height recomputed with an independent reader agrees to 0.1 m."
-      }
+      },
+      "positionCaveat": "OpenStreetMap and Wikipedia’s article agree within 31 m. Wikipedia’s list of highest mountains writes no figure of its own here, so this position is not marked verified."
     }
   ],
   "sections": [
@@ -737,7 +738,8 @@
     "regulation-nepal [read 29 Dec 2026]: spring Everest royalty US$15,000 per climber since September 2025; a February 2025 amendment requires at least one guide per two climbers on 8,000 m peaks (enforcement reported as inconsistent) and cut permit length from 75 to 55 days; solo climbing is not permitted. The requirement of a prior 7,000 m ascent in Nepal is NOT law: the Tourism Bill passed the National Assembly on 9 February 2026 but House of Representatives passage and authentication were not recorded as of 22 December 2026.",
     "c4-altitude-spread: South Col quoted from 7,906 m to 8,016 m; the previously stored 7,925 m matches Arnette's Geneva Spur line (26,000 ft / 7,924 m), not his South Col line (26,201 ft / 7,986 m). South Summit is 8,690 m in Arnette and 8,750 m in Wikipedia.",
     "descent-times: only aggregate descent times are sourced (summit to South Col 3-7 h, South Col to C2 3 h, C2 to Base Camp 4 h); per-section hoursDown stay null. The descent is described as having the highest incident rate.",
-    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/164979149). Everything was read on 30 December 2026. OpenStreetMap: node/164979149, 27.9880614, 86.92521. Wikipedia’s article: 27°59′18″N 86°55′31″E, 31 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains takes its figure from Wikidata and does not write it on the page. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/everest.json) the ground reads 8,837 m at OpenStreetMap’s point and 8,831 m at Wikipedia’s; the highest ground within 1 km reads 8,839 m, 9 m from the first and 35 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 31 m from the marker, and say nothing about the summit."
   ],
   "routeLine": {
     "source": "OpenStreetMap route relation 17822898 \"Everest South Col\" (v11, 2026-11-08T19:36:47Z)",

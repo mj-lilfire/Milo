@@ -18,7 +18,7 @@ test('the index lists the fourteen, and height and position are those of peaks.j
   assert.deepEqual(rows.map((r) => r.id).sort(), peaks.map((p) => p.id).sort());
   for (const r of rows) {
     const p = peaks.find((q) => q.id === r.id);
-    assert.deepEqual([r.name, r.heightM, r.lat, r.lon, r.countries, r.range], [p.name, p.elevationM, p.lat, p.lon, p.countries, p.range]);
+    assert.deepEqual([r.name, r.heightM, r.lat, r.lon, r.countries, r.range], [p.name, p.elevationM, p.summit.lat, p.summit.lon, p.countries, p.range]);
     assert.equal(r.collection, '8000ers');
     assert.ok(r.heightSource);
   }
@@ -170,13 +170,16 @@ test('a sourced waypoint well off the end of its mapped line says so, on every r
     const pl = R.routePlacement(routes[id], p, null);
     for (const w of pl.waypoints) {
       const legs = pl.legs.filter((l) => l.kind === 'mapped'), km = Math.max(0, ...legs.flatMap((l) => [l.fromId === w.id ? l.joinKm.from : 0, l.toId === w.id ? l.joinKm.to : 0]));
-      assert.equal(Boolean(w.lineGapText), w.mark === 'sourced' && km > R.OFF_LINE_KM, `${id} ${w.id} ${km}`);
+      const end = pl.mapped?.points.at(-1), endKm = end && w.kind === 'summit' && w.placed ? Math.hypot(end.x - w.x, end.y - w.y) : 0;
+      assert.equal(Boolean(w.lineGapText), w.mark === 'sourced' && (km > R.OFF_LINE_KM || (endKm > R.OFF_LINE_KM && endKm <= R.MAPPED_JOIN_MAX_KM)), `${id} ${w.id} ${km} ${endKm}`);
       const raw = routes[id].waypoints.find((q) => q.id === w.id);
       assert.deepEqual([w.lat, w.lon], [raw.lat, raw.lon]);
       if (w.lineGapText) { said.push(`${id}:${w.id}`); assert.ok(R.waypointStatusLine(w).includes(w.lineGapText)); assert.ok(R.waypointStatusText(w).includes('The route line')); assert.ok(!/\.\./.test(R.waypointStatusLine(w))); }
     }
   }
-  assert.deepEqual(said.sort(), ['broad-peak-west-face:bc', 'everest-south-col:bc', 'lhotse-west-face:bc']);
+  assert.deepEqual(said.sort(), ['broad-peak-west-face:bc', 'broad-peak-west-face:summit', 'everest-south-col:bc', 'lhotse-west-face:bc']);
+  const b = R.routePlacement(routes['broad-peak-west-face'], ps.find((p) => p.id === 'broad-peak'), null).waypoints.at(-1);
+  assert.equal(b.lineGapText, 'The route line ends about 760 m from this marker: nothing is mapped between them.');
   const e = R.routePlacement(routes['everest-south-col'], ps.find((p) => p.id === 'everest'), null).waypoints[0];
   assert.equal(e.lineGapText, 'The route line starts about 660 m from this marker, 620 m at its nearest: the two come from different sources.');
 });

@@ -127,8 +127,8 @@
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 27.8914385,
-      "lon": 87.0884403,
+      "lat": 27.88972,
+      "lon": 87.08889,
       "altM": {
         "min": 8485,
         "max": 8485,
@@ -136,6 +136,12 @@
       },
       "positionVerified": false,
       "positionSource": {
+        "kind": "wikipedia-infobox",
+        "url": "https://en.wikipedia.org/wiki/Makalu",
+        "quote": "27°53′23″N 87°05′20″E",
+        "checkedOn": "2026-12-30"
+      },
+      "positionCrossCheck": {
         "kind": "osm-node",
         "osmId": "node/565159946",
         "url": "https://www.openstreetmap.org/node/565159946",
@@ -153,9 +159,12 @@
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
         "note": "Main summit peak node. On the 30 m model (GLO-30) it is about 44 m from the grid maximum (8243 m, terrain meta demMax 27.89139,87.08861), so the 243 m shortfall against 8485 m is the DEM failing on the sharp summit pyramid (terrain meta demError.demMaxMinusTrueM = -242), not evidence of a wrong position. Recorded as sourced-but-inconsistent because the rule is terrain more than 150 m outside the listed range. osmTags is a subset of the tags on the object. The finer grid in use since then has its highest point elsewhere: see positionConflict.",
-        "uncertaintyM": 60
+        "uncertaintyM": 60,
+        "lat": 27.8914385,
+        "lon": 87.0884403,
+        "distanceM": 196
       },
-      "positionConflict": "OpenStreetMap node/565159946 (natural=peak, ele=8485) marks the main summit, and the summit is drawn there. On the 30 m model (Copernicus GLO-30) that place is about 44 m from the model’s highest point, and both read about 8,242 m against the listed 8,485 m. On the finer grid (NASA 8 m data at 16 m spacing) it reads about 8,243 m too, but that grid’s highest point, about 8,464 m, is about 156 m away, on ground filled from the 30 m model and shifted. Which of the two places is the true summit is not settled."
+      "positionCaveat": "Another source, OpenStreetMap, puts the summit 196 m away, so this position is not marked verified."
     }
   ],
   "sections": [
@@ -374,7 +383,8 @@
     "camp-naming: sources disagree on what is called Base Camp. Himalayan Database records give BC 4,800-5,100 m and ABC 5,650-5,700 m ('Hillary BC (ABC)'); one guide calls a 5,250 m site 'Base Camp ... usually called Hillary Base Camp'; other reports give BC 5,200 m with ABC 6,100 m, or 'Base Camp (5,700m)'. Helicopters serve the roughly 5,700 m camp and most teams live there",
     "totals: Himalayan Database Online (Spring-Summer 2026 update, read 2026-12-29): 398 expeditions, 187 successful; 976 ascents (574 member, 402 hired); 54 deaths (34 member, 20 hired), all routes. Supersedes 886 summits / 51 deaths in the research notes. Deaths by recorded cause (count of 54 rows): fall 13, AMS 12, illness 7, other 6, exposure/frostbite 3, avalanche 3, disappearance 3, exhaustion 3, falling rock/ice 2, crevasse 1, unknown 1; 14 of 54 at or above 8,000 m",
     "summit-times: Himalayan Database spring ascents 2016-2026 with a recorded time (440 of 550): median 08:35, middle half 06:30-10:20, one in ten at or after 13:00, 36 at or after 14:00, latest 17:40 (computed; includes rope-fixing teams). No source states a turnaround time",
-    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "summit-marker: The marker stands at the point in the infobox of Wikipedia’s article (27°53′23″N 87°05′20″E). Everything was read on 30 December 2026. OpenStreetMap: node/565159946, 27.8914385, 87.0884403. Wikipedia’s article: 27°53′23″N 87°05′20″E, 196 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 27°53′23″N 87°05′20″E, 196 m from OpenStreetMap’s point and 0 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/makalu.json) the ground reads 8,243 m at OpenStreetMap’s point and 8,442 m at Wikipedia’s; the highest ground within 1 km reads 8,464 m, 156 m from the first and 49 m from the second. A terrain model’s highest point is evidence, not proof. In the ground built for the 3D viewer, which has 8 m readings here, the highest point is 24 m from Wikipedia’s point (measured there on 30 December 2026). The lat and lon of this peak are the centre of its terrain tile, 0 m from the marker, and say nothing about the summit."
   ],
   "verification": {
     "date": "2026-12-29",

@@ -30,6 +30,11 @@ run('hazards and 3D view', async (browser) => {
     /Hazard areas from slope shape only\. Not an avalanche forecast\. Colour: type of ground\. Outline: how serious, not how likely\./.test(seenNow) && /Outline:\s*solid most serious,\s*dashed middle,\s*dotted least\./.test(seenNow) && /Cannot see crevasses, seracs, snowpack, cornices/.test(seenNow) && /Terrain/.test(seenNow) && /does not change daily/.test(seenNow) && /Conditions/.test(seenNow) && /No dated conditions are loaded\./.test(seenNow), seenNow.replace(/\s+/g, ' ').slice(0, 200));
   check('the overlay is described as geometry-only, not an avalanche forecast', /Geometry-only/i.test(side) && /not an avalanche forecast/i.test(side) && /Cannot see/i.test(side));
 
+  check('how far the listed hazards were checked is in view, in the words of the route file, and never more than that', /Partly checked/i.test(await page.locator('#view').innerText()) && !/Unverified at source/i.test(await page.locator('#view').innerText()));
+  await page.click('#view .hz-brief__head .iconbtn');
+  check('what was checked and what was not opens beside it', /the remaining hazard notes were not\. Severity 1 to 3 is an editorial reading/.test(await page.locator('#view .hz-sourced').innerText()) && /Listed in the route file as not checked \(\d+\)/.test(await page.locator('#view .hz-sourced').innerText()));
+  await page.click('#view .hz-brief__head .iconbtn');
+
   const base = await canvasPixels(page);
   check('hazards: terrain canvas is drawn', base && base.variance > 200);
 
@@ -177,10 +182,9 @@ run('hazards and 3D view', async (browser) => {
   await settle(page, 900);
   check('Scenario clock returns the sun to the scenario time', (await readouts(page)).sun === r0.sun && gridDiff(orbit, await canvasPixels(page)) < 0.05);
 
-  // ---- weather scenario buttons that only exist in the Unreal viewer ----
-  const offBtns = page.locator('#view .v3d-btn--off');
-  check('weather scenarios not built here are disabled and say where they live',
-    await offBtns.count() === 3 && await offBtns.first().isDisabled() && /Unreal viewer/.test(await offBtns.first().innerText()));
+  // ---- weather ----
+  check('the browser offers only the weather it draws, and says where the others are', (await page.locator('#view [data-weather]').evaluateAll((bs) => bs.map((b) => b.dataset.weather))).join() === 'clear'
+    && /Only clear weather is drawn here\. Valley cloud, jet-stream wind and storm are drawn by the Unreal viewer/.test(await page.locator('#view').evaluate((v) => v.textContent)));
 
   // ---- height under the cursor ----
   const box3 = await page.locator('#view canvas.tv__canvas').boundingBox();

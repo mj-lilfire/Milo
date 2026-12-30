@@ -114,3 +114,5 @@ A camp more than 400 m from the mapped line (K2 Camp 2) appears only if named in
 Archivo and Anton, both SIL Open Font License 1.1 (licence files in `fonts/`), converted from the npm packages `@fontsource-variable/archivo` 6.0.1 and `@fontsource/anton` 6.0.1.
 
 The slow tests can be split: `PART=0/4` to `PART=3/4` in four processes together cover every film.
+
+Sources: put facts in our own words. No word-for-word quotations from websites in any file here. Do not read ExplorersWeb, alanarnette.com, the American Alpine Club or similar sites by script; see the creative director's rule of 30 December 2026.

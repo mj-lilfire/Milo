@@ -9,6 +9,7 @@ import * as physiology from '../../core/physiology.js';
 import { toLocalKm } from '../../core/routes.js';
 import { hasHeight, typicalM } from '../../core/height.js';
 import { leadReference, dataAttribution } from './weather-model.js';
+import { touched, missingForProjection } from '../own-team.js';
 
 export { leadReference, dataAttribution };
 
@@ -207,7 +208,7 @@ function widenForFixAge(pr, ageMinutes) {
  * Everything the team rail and the terrain marker need for one member at the scenario clock.
  * Fixes later than the clock are not used, so scrubbing back replays the day.
  */
-export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, nowMs, utcOffsetMinutes = 0, placement = null }) {
+export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, nowMs, utcOffsetMinutes = 0, placement = null, noPlan = null, besideOwn = false }) {
   const origin = originOf(peak);
   // A sample fix generated from the listed position of a waypoint that is not placed on the
   // terrain is not used: it would put a marker where the route data is known to be wrong.
@@ -220,10 +221,14 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
   const heldNotPlaced = Boolean(held && placement?.notPlacedIds?.has(held.id));
   const out = {
     id: member.id, number: member.number, name: member.name, role: member.role, status: member.status, note: member.note ?? null,
-    sample: (fixes ?? []).some((f) => f && f.sample === true),
+    // A person the user entered is never sample; neither is one whose fixes the user imported. Beside the
+    // user's own people (besideOwn) a sample person is called so even where no position is shown.
+    entered: member.entered === true,
+    sample: (fixes ?? []).some((f) => f && f.sample === true) || (besideOwn && member.sample === true && !(fixes ?? []).length),
     fixSource: (fixes ?? []).find((f) => f && f.source)?.source ?? null,
     progress,
-    words: withheld.note && !progress.hasFix ? 'Sample position not shown' : positionWords({ route, progress, member, origin, placement }),
+    words: withheld.note && !progress.hasFix ? 'Sample position not shown'
+      : member.entered && !progress.hasFix ? statusWords(member, route) : positionWords({ route, progress, member, origin, placement }),
     // Sample fixes left out because they rest on a waypoint that is not placed: { count, text }.
     sampleWithheld: withheld.note,
     progressUnavailable: progress.progressUnavailable ?? null,
@@ -266,7 +271,7 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     };
     out.crossTrackKm = progress.crossTrackKm;
 
-    if (member.status === 'climbing') {
+    if (member.status === 'climbing' && !noPlan) {
       const sched = plan.scheduleFor(thePlan, { utcOffsetMinutes });
       out.plannedArrival = sched[sched.length - 1].arrival;
     }
@@ -277,7 +282,8 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     } else {
       // Projection and oxygen planning run from the last reported fix, not the estimate. The
       // progressFor result goes to core/plan with an earlier fix to measure the pace from.
-      if (member.status === 'climbing') {
+      if (member.status === 'climbing' && noPlan) out.noProjection = { code: 'no-plan', text: noPlan };
+      else if (member.status === 'climbing') {
         const history = routeHistory(thePlan, route, seen, origin, placement);
         out.reached = history.reached;
         try {
@@ -305,7 +311,7 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     }
   }
 
-  if (planMember.oxygen) {
+  if (planMember.oxygen || member.entered) {
     let planned = null;
     const pr = out.projection;
     if (pr?.ascentProjection) {
@@ -318,6 +324,7 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     } else if (pr && pr.descent?.plannedHoursRemaining) {
       planned = { climbHours: 0, descentHours: pr.descent.plannedHoursRemaining };
     }
+    if (member.entered) { out.oxygen = ownOxygen(member, nowMs, planned); return out; }
     const log = (oxygenLog ?? []).slice().sort((a, b) => (safeMs(a.time) ?? 0) - (safeMs(b.time) ?? 0));
     const ox = plan.oxygenRemaining(planMember, log, nowMs, planned);
     out.oxygen = {
@@ -332,6 +339,40 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     };
   }
   return out;
+}
+
+/** What an entered person is doing, in the user's own word: no position comes from it. */
+function statusWords(member, route) {
+  const held = member.holdingAt ? shortName(route.waypoints.find((w) => w.id === member.holdingAt)?.name ?? member.holdingAt) : null;
+  return `${member.status === 'holding' ? `Holding at ${held}` : member.status === 'down' ? 'Going down' : 'Climbing'}, as entered. No fix, so no place is shown`;
+}
+
+/**
+ * Oxygen of a person the user entered, from the user's figures alone. It runs from the latest reading at or
+ * before the clock, or from the time it was turned on with full bottles. Without a flow, or without either
+ * of those, nothing is worked out: figure is null and missing says what was not entered.
+ * null: nothing was entered about oxygen.
+ */
+export function ownOxygen(member, nowMs, planned = null) {
+  const o = member.oxygen;
+  if (!o) return null;
+  if (o.none) return { usesOxygen: false, entered: true, sample: false };
+  const supply = o.bottles !== null && o.litresEach !== null ? o.bottles * o.litresEach : null;
+  const last = o.readings.filter((r) => plan.toMs(r.time) <= nowMs).at(-1) ?? null;
+  const base = last ? { litres: last.litres, time: last.time } : o.startedAt && supply !== null ? { litres: supply, time: o.startedAt } : null;
+  const facts = { usesOxygen: true, entered: true, sample: false, supply, lastReading: last, laterReadings: o.readings.filter((r) => plan.toMs(r.time) > nowMs).length };
+  const lacks = [o.flowLpm === null && 'flow', !base && (supply === null ? 'reading, or number and size of bottles' : 'reading or time it was turned on')].filter(Boolean);
+  if (lacks.length) return { ...facts, figure: false, missing: `no ${lacks.join(' and no ')} entered` };
+  // The allowance for gas that cannot be used is a share of the full bottles, not of what a reading found left.
+  const share = (f) => Math.min(0.99, base.litres > 0 && supply !== null ? f * supply / base.litres : f);
+  const ox = plan.oxygenRemaining({ id: member.id, oxygen: { bottles: [{ litres: base.litres }], flowLpmClimb: o.flowLpm, flowLpmSleep: 0 } }, [{ time: base.time, flowLpm: o.flowLpm }], nowMs, planned,
+    { reserveFraction: { low: share(plan.OXYGEN_RESERVE_FRACTION.low), high: share(plan.OXYGEN_RESERVE_FRACTION.high) } });
+  return {
+    ...ox, ...facts, figure: true, missing: null, basis: last ? 'reading' : 'start', basisTime: base.time, litresStart: supply,
+    fraction: supply ? ox.litresRemaining / supply : null,
+    fractionRange: supply ? { low: ox.litresRemainingRange.low / supply, high: ox.litresRemainingRange.high / supply } : null,
+    flowLpmClimb: o.flowLpm, flowLpmSleep: null,
+  };
 }
 
 // True when the fix a member is drawn at is a sample one made from an unverified waypoint.
@@ -380,9 +421,13 @@ export function fmtAge(minutes) {
 
 export function teamView({ scenario, route, peak, now, placement = null }) {
   const nowMs = plan.toMs(now);
+  // The user's own people are set against the user's own plan only, and sample people against the sample's.
+  const mine = touched(scenario.own);
+  const fixesOf = (m) => { const f = scenario.fixes?.[m.id] ?? []; return scenario.realClock && !m.entered ? f.filter((x) => x?.sample !== true) : f; };
   return scenario.team.map((member) => memberView({
-    member, thePlan: scenario.plan, route, peak, nowMs, placement,
-    fixes: scenario.fixes?.[member.id] ?? [],
+    member, thePlan: member.entered ? scenario.ownPlan ?? scenario.plan : scenario.plan, route, peak, nowMs, placement,
+    noPlan: member.entered ? (scenario.ownPlan ? null : missingForProjection(scenario.own?.push)) : mine ? 'a sample person is not set against your own figures' : null,
+    fixes: fixesOf(member), besideOwn: mine || scenario.realClock === true,
     oxygenLog: scenario.oxygenLog?.[member.id] ?? [],
     utcOffsetMinutes: scenario.localTime?.utcOffsetMinutes ?? 0,
   }));
@@ -554,12 +599,13 @@ export function planDeltaText(v) {
  * Appends a user entry. The entry time is the scenario clock (that is what the rest of the
  * screen is showing); the real time it was typed is kept beside it.
  */
-export function appendUserLogEntry(log, { time, author, text, wallClockTime, clockIsSample }) {
+export function appendUserLogEntry(log, { time, author, text, wallClockTime, clockIsSample, clockReal = false }) {
   const next = plan.appendLog(log, { time, author, text });
   const last = next[next.length - 1];
   const stamped = Object.freeze({
     ...last, enteredBy: 'user',
-    clockSource: clockIsSample ? 'scenario clock (sample scenario)' : 'scenario clock',
+    clockKind: clockReal ? 'real' : 'scenario',
+    clockSource: clockReal ? 'real time' : clockIsSample ? 'scenario clock (sample scenario)' : 'scenario clock',
     wallClockTime: wallClockTime ?? null,
   });
   return Object.freeze([...next.slice(0, -1), stamped]);
@@ -568,10 +614,11 @@ export function appendUserLogEntry(log, { time, author, text, wallClockTime, clo
 /** core/plan exportLog plus what the times mean and which entries are sample data. */
 export function exportDecisionLog(log, { utcOffsetMinutes, scenarioIsSample, exportedAt = null } = {}) {
   const doc = JSON.parse(plan.exportLog(log, { utcOffsetMinutes }));
+  const real = log.filter((e) => e.clockKind === 'real').length;
   return JSON.stringify({
     ...doc,
-    clockSource: scenarioIsSample ? 'scenario (sample)' : 'scenario',
-    clockNote: 'Entry "time" is the scenario clock shown on screen when the entry was added, not the real time. "wallClockTime" is the real time a user entry was typed.',
+    clockSource: real && real === log.length ? 'real time' : real ? 'mixed: see "clockKind" of each entry' : scenarioIsSample ? 'scenario (sample)' : 'scenario',
+    clockNote: real ? 'Where "clockKind" is "real", "time" is the real time. Elsewhere it is the scenario clock shown on screen, not the real time. "wallClockTime" is the real time a user entry was typed.' : 'Entry "time" is the scenario clock shown on screen when the entry was added, not the real time. "wallClockTime" is the real time a user entry was typed.',
     exportedAtWallClock: exportedAt,
     entries: doc.entries.map((e) => ({ ...e, sample: e.enteredBy !== 'user' && Boolean(scenarioIsSample) })),
   }, null, 2);
@@ -674,12 +721,13 @@ export function withImportedFixes(scenario, memberId, fixes) {
 
 /** What on screen is still sample data, by part. The top-bar chip stays while any part is. */
 export function sampleParts(scenario, weatherSeries) {
-  const members = scenario.team.filter((m) => (scenario.fixes?.[m.id] ?? []).some((f) => f && f.sample === true)).map((m) => m.id);
+  const mine = touched(scenario.own), samplePlan = !mine && scenario.plan?.sample === true;
+  const members = scenario.team.filter((m) => !m.entered && (mine || (scenario.fixes?.[m.id] ?? []).some((f) => f && f.sample === true))).map((m) => m.id);
   return {
-    plan: scenario.plan?.sample === true,
+    plan: samplePlan,
     forecast: Boolean(weatherSeries && (weatherSeries.sample === true || weatherSeries.meta?.sample === true)),
     trackerMembers: members,
-    any: scenario.plan?.sample === true || members.length > 0
+    any: samplePlan || members.length > 0
       || Boolean(weatherSeries && (weatherSeries.sample === true || weatherSeries.meta?.sample === true)),
   };
 }

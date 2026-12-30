@@ -101,7 +101,7 @@ run('embedded layouts', async (browser) => {
 
     // ---- scene data from one page only ----
     check('panels: the route reaches the host with its polyline and waypoints',
-      m0 && m0.route.routeId === 'everest-south-col' && m0.route.peakId === 'everest' && m0.route.waypoints.length === 9 && m0.route.waypoints.at(-1).kind === 'summit' && m0.route.waypoints.every((w) => w.placed === true && w.placement === 'sourced' && w.positionVerified === (w.id !== 'bc'))
+      m0 && m0.route.routeId === 'everest-south-col' && m0.route.peakId === 'everest' && m0.route.waypoints.length === 9 && m0.route.waypoints.at(-1).kind === 'summit' && m0.route.waypoints.every((w) => w.placed === true && w.placement === 'sourced' && w.positionVerified === !['bc', 'summit'].includes(w.id))
         && m0.route.linePlaced === true && m0.route.polyline.length > 500 && m0.route.basis === 'Mapped route line, \u00a9 OpenStreetMap contributors (ODbL)', `${m0?.route?.polyline?.length} points`);
     check('panels: the five team markers reach the host with a clock time', m0 && m0.markers.markers.length === 5 && /^2027-05-/.test(m0.markers.time) && m0.markers.markers.every((k) => typeof k.estimated === 'boolean' && k.sample === true), JSON.stringify(m0?.markers?.markers?.[0]));
     check('panels: shared state reaches the host (peak, route, clock, layers, camera, sun)',

@@ -20,7 +20,7 @@
     "id": "k2-abruzzi",
     "name": "Abruzzi Spur (Southeast Ridge)",
     "mapped": "part",
-    "endsKmFromSummit": 2.7
+    "endsKmFromSummit": 2.6
    }
   ],
   "kangchenjunga": [
@@ -35,7 +35,7 @@
     "id": "lhotse-west-face",
     "name": "West Face / Lhotse (Reiss) Couloir (Nepal)",
     "mapped": "part",
-    "endsKmFromSummit": 1.7
+    "endsKmFromSummit": 1.6
    }
   ],
   "makalu": [
@@ -87,7 +87,7 @@
     "id": "gasherbrum-i-japanese-couloir",
     "name": "Japanese Couloir (Northwest Face)",
     "mapped": "part",
-    "endsKmFromSummit": 2.5
+    "endsKmFromSummit": 2.6
    }
   ],
   "broad-peak": [
@@ -103,7 +103,7 @@
     "id": "gasherbrum-ii-sw-ridge",
     "name": "Southwest Ridge (normal route)",
     "mapped": "part",
-    "endsKmFromSummit": 3.1
+    "endsKmFromSummit": 3
    }
   ],
   "shishapangma": [

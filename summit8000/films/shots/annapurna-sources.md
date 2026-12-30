@@ -6,4 +6,4 @@ Film `annapurna`, route `annapurna-north-face`. For films only, not for navigati
 - **Left out:** Everything above about 5,900 m. The guide shows more than one line from there (French, German and Dutch Rib), and our ground does not show which rib is which. Source: ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/.
 - **Left out:** The listed high camp does not fit the ground and is not used.
 
-Sun: calculated for 2025-06-15 18:00 local time, moving on to 18:25 during the shot. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-01-25 14:30 local time, moving on to 14:55 during the shot. Snow, rock detail and cloud are illustrative.

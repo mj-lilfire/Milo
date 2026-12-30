@@ -16,7 +16,7 @@ export function mountainRows(index, peaks = []) {
     const p = byId.get(r.id);
     const row = {
       id: r.id, name: p?.name ?? r.name, heightM: p?.elevationM ?? r.heightM, heightSource: r.heightSource ?? null,
-      lat: p?.lat ?? r.lat, lon: p?.lon ?? r.lon, countries: [...(p?.countries ?? r.countries ?? [])], range: p?.range ?? r.range ?? null,
+      lat: p?.summit?.lat ?? p?.lat ?? r.lat, lon: p?.summit?.lon ?? p?.lon ?? r.lon, countries: [...(p?.countries ?? r.countries ?? [])], range: p?.range ?? r.range ?? null,
       collection: r.collection ?? null, routes: p?.routes ?? [], built: Boolean(p),
     };
     const lacks = ['name', 'heightM', 'lat', 'lon'].filter((k) => (k === 'name' ? !row.name : !Number.isFinite(row[k])));
@@ -56,8 +56,9 @@ export const plain = (range) => String(range ?? '').replace(/\s*\(.*\)\s*$/, '')
 export function routeReadiness(route, placement) {
   const line = placement?.mapped;
   if (!line) return { id: route.id, name: route.name, mapped: 'none' };
-  const last = line.points[line.points.length - 1];
-  return { id: route.id, name: route.name, mapped: line.reachesTop ? 'whole' : 'part', endsKmFromSummit: Math.round(Math.hypot(last.x, last.y) * 10) / 10 };
+  // From the summit's own position, not from the zero point of the local frame.
+  const last = line.points[line.points.length - 1], top = placement.waypoints.at(-1);
+  return { id: route.id, name: route.name, mapped: line.reachesTop ? 'whole' : 'part', endsKmFromSummit: Math.round(Math.hypot(last.x - top.x, last.y - top.y) * 10) / 10 };
 }
 
 /** Peaks with fixes the user imported in this browser. The scripted sample team never counts. */

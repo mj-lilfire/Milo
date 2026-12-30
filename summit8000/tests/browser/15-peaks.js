@@ -89,7 +89,7 @@ run('peaks', async (browser) => {
     const near = await labelled(page);
     check('the four Baltoro peaks are named one by one once one is chosen', ['K2', 'Broad Peak', 'Gasherbrum I', 'Gasherbrum II'].every((n) => near.names.some((t) => new RegExp(`^${n} [\\d,]+ m$`).test(t))), near.names.join(', '));
     check('and still nothing overlaps', (await overlaps(page)).length === 0, (await overlaps(page)).join(' | '));
-    check('the card says how far the route is mapped', /Abruzzi Spur\s+partly mapped, ends 2\.7 km from the summit/.test((await page.locator('.pk-card').innerText()).replace(/\n+/g, ' ')), await page.locator('.pk-card').innerText());
+    check('the card says how far the route is mapped', /Abruzzi Spur\s+partly mapped, ends 2\.6 km from the summit/.test((await page.locator('.pk-card').innerText()).replace(/\n+/g, ' ')), await page.locator('.pk-card').innerText());
     await shot(page, '15-peaks-k2.png');
     await page.keyboard.press('Escape');
     check('Escape closes the card', await page.locator('.pk-card').isHidden());
@@ -118,7 +118,8 @@ run('peaks', async (browser) => {
     await mounted(page, 'peaks');
     check('the brand leads to the globe', await page.evaluate(() => location.hash) === '#/peaks');
     await goView(page, 'live');
-    check('Live opened from the globe has its terrain', await page.evaluate(() => Boolean(window.__summit.store.get().terrain)) && await page.locator('canvas.tv__canvas').count() === 1);
+    const opened = await page.waitForFunction(() => window.__summit.store.get().terrain && document.querySelectorAll('canvas.tv__canvas').length === 1, null, { timeout: 20000 }).then(() => true, () => false);
+    check('Live opened from the globe has its terrain', opened, JSON.stringify(await page.evaluate(() => ({ terrain: Boolean(window.__summit.store.get().terrain), canvases: document.querySelectorAll('canvas.tv__canvas').length, view: document.getElementById('view').innerText.slice(0, 120) }))));
     await page.selectOption('#peak-select', 'all-peaks');
     await mounted(page, 'peaks');
     check('so does the first entry of the peak list', await page.locator('.pk').count() === 1 && await page.evaluate(() => document.getElementById('peak-select').value) === 'everest');

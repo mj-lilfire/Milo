@@ -12,7 +12,7 @@ import {
   isFilledShare, losAllowance, meshSpacingNote, SEAM_NOTE,
 } from '../core/terrain.js';
 import * as hazard from '../core/hazard.js';
-import { routePolylineKm, validatePeaks } from '../core/routes.js';
+import { routePolylineKm, summitKm, validatePeaks } from '../core/routes.js';
 import { routeHazardCells, classesOf } from '../app/views/hazards-logic.js';
 import { hazardScene } from '../app/embed.js';
 import { sanitizePayload, LIMITS as BRIDGE_LIMITS, DEFAULT_MAX_BYTES, ENVELOPE_RESERVE } from '../app/bridge.js';
@@ -197,7 +197,7 @@ test('loader: when the finer file fails, the 30 m file is used and the terrain c
     assert.match(t.loadNote, /30 m model \(Copernicus GLO-30\) is shown instead/);
     assert.ok(warnings.some((w) => /hma\/everest\.json could not be loaded; using everest\.json/.test(w)));
     // The note for the summit height follows the terrain in hand.
-    assert.match(summitHeightNote(everest, t), /reads 8,738 m, 97 m from/);
+    assert.match(summitHeightNote(everest, t), /reads 8,737 m \(112 m lower\)/);
   }
   // Both gone: no terrain, as for any peak whose file is missing.
   assert.equal(await loaderWith(diskFetch({ fail: [/everest/] })).load('everest'), null);
@@ -206,7 +206,7 @@ test('loader: when the finer file fails, the 30 m file is used and the terrain c
   assert.equal(k.cols, 1024);
   assert.equal(k.elevUncertainty.plusMinusM, 93);
   assert.match(k.loadNote, /finer terrain file for this peak could not be loaded/);
-  assert.match(summitHeightNote(k2peak, k), /reads 8,571 m, 198 m from/);
+  assert.match(summitHeightNote(k2peak, k), /reads 8,571 m \(40 m lower\)/);
 });
 
 test('loader: when the fill mask is missing or the wrong size the finer grid still loads, by the block rule, and says so', async () => {
@@ -526,8 +526,8 @@ test('peaks.json: each switched peak carries the finer grid\u2019s high point by
   assert.deepEqual({ elevM: d.glo30.elevM, offsetM: d.glo30.offsetM }, { elevM: 8738, offsetM: 97 });
   assert.match(d.source, /not a measured accuracy/);
   assert.deepEqual(validatePeaks(peaks), []);
-  assert.match(summitHeightNote(everest, hma), /reads 8,839 m, 35 m from the listed position \(10 m lower\)/);
-  assert.match(summitHeightNote(everest, glo), /reads 8,738 m, 97 m from the listed position \(111 m lower\)/);
+  assert.match(summitHeightNote(everest, hma), /reads 8,839 m \(10 m lower\)/);
+  assert.match(summitHeightNote(everest, glo), /reads 8,737 m \(112 m lower\)/);
   assert.match(summitHeightNote(everest), /reads 8,839 m/);
   assert.equal(d.fill, undefined);
 
@@ -563,10 +563,14 @@ test('peaks.json: each switched peak carries the finer grid\u2019s high point by
     // Said in the summit note when the top is filled terrain, and not said when it is measured.
     const note = summitHeightNote(peak, t);
     const fmt = (v) => v.toLocaleString('en-GB');
-    assert.ok(note.includes(`reads ${fmt(elevM)} m, ${offsetM} m from the listed position`), `${id}: ${note}`);
+    // The note's figure is the highest point within 300 m of the summit's own position, not of the tile's centre.
+    const s = summitKm(peak), near300 = t.highestNear(0.3, s.x, s.y);
+    assert.ok(note.includes(`nearest high point reads ${fmt(Math.floor(near300.elevM))} m (`), `${id}: ${note}`);
+    const onFill = t.filledAt(near300.xKm, near300.yKm);
+    assert.equal(onFill, filled, `${id}: is the point the note speaks of filled terrain`);
     if (filled) {
       assert.match(ds.fill, /^In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data \(Copernicus GLO-30\), shifted by about [+\u2212]\d+ m to meet the measured data at the edge of a gap\.$/, id);
-      assert.ok(note.includes(ds.fill), id);
+      assert.equal(note.includes(ds.fill), onFill, id);
       assert.equal(t.elevUncertainty.summitCheckOnFill, true, id);
       assert.match(flagsFor(t).join('\n'), /the summit position or the high point beside it is filled terrain, so this check rests on the 30 m model\u2019s surface/, id);
     } else {
@@ -576,7 +580,7 @@ test('peaks.json: each switched peak carries the finer grid\u2019s high point by
     // On the 30 m fallback the note gives the 30 m figure and says nothing of the finer file's fill.
     const g = loadGlo30Terrain(id);
     const gNote = summitHeightNote(peak, g);
-    assert.ok(gNote.includes(`reads ${fmt(gElev)} m, ${gOff} m from the listed position`), `${id}: ${gNote}`);
+    assert.ok(gNote.includes(`nearest high point reads ${fmt(Math.floor(g.highestNear(0.3, s.x, s.y).elevM))} m (`), `${id}: ${gNote}`);
     assert.doesNotMatch(gNote, /finer terrain file/, id);
   }
   // Manaslu: its top is 30 m data, and the note says so in those words.
