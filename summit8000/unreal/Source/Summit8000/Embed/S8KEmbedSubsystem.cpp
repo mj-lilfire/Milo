@@ -1110,6 +1110,9 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 		if (AreHazardsOnShow())
 		{
 			S8KEmbedPrivate::AddWrapped(Out, FString(TEXT("Hazard areas, worked out from: ")) + (Hazards.Basis.IsEmpty() ? FString(TEXT("not stated by the web tool")) : Hazards.Basis) + TEXT("."));
+			S8KEmbedPrivate::AddWrapped(Out, S8KEmbedHazards::NamesOf(TEXT("Not checked"), Hazards.NotChecked));
+			S8KEmbedPrivate::AddWrapped(Out, S8KEmbedHazards::NamesOf(TEXT("Checked beside an estimated line"), Hazards.Estimated));
+			S8KEmbedPrivate::AddWrapped(Out, S8KEmbedHazards::NamesOf(TEXT("Checked along a straight line between camps"), Hazards.Straight));
 			Out.Add(TEXT("Outline: solid most serious, dashed middle, dotted least."));
 			if (Hazards.bClasses)
 			{
@@ -1160,6 +1163,11 @@ TArray<FString> US8KEmbedSubsystem::GetCaptions() const
 	if (!HazardProblem.IsEmpty())
 	{
 		Out.Add(HazardProblem);
+	}
+	const FString UncheckedNote = GetUncheckedNote();
+	if (!UncheckedNote.IsEmpty())
+	{
+		Out.Add(UncheckedNote);   // with the warning lines, never dropped, never behind a click
 	}
 	if (AreHazardsOnShow())
 	{
@@ -1608,11 +1616,21 @@ void US8KEmbedSubsystem::TellPageAboutHazards()
 	Protocol.Post(TEXT("error"), Payload);
 }
 
+ES8KHazardSay US8KEmbedSubsystem::GetHazardSay() const
+{
+	const double Waited = HazardsWantedAt == 0.0 ? 0.0 : FPlatformTime::Seconds() - HazardsWantedAt;
+	return S8KEmbedHazards::Say(Hazards, AreHazardsWanted(), bHazardsHeard, Waited);
+}
+
+FString US8KEmbedSubsystem::GetUncheckedNote() const
+{
+	return S8KEmbedHazards::UncheckedNote(Hazards, GetHazardSay());
+}
+
 FString US8KEmbedSubsystem::GetHazardProblem() const
 {
 	const FString Failed = TEXT("Hazard areas could not be shown. This does not mean there is no hazard.");
-	const double Waited = HazardsWantedAt == 0.0 ? 0.0 : FPlatformTime::Seconds() - HazardsWantedAt;
-	switch (S8KEmbedHazards::Say(Hazards, AreHazardsWanted(), bHazardsHeard, Waited))
+	switch (GetHazardSay())
 	{
 	case ES8KHazardSay::Waiting:
 		return TEXT("Hazard areas are not shown yet: waiting for the web tool.");
