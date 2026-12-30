@@ -664,7 +664,7 @@ test('the pinned line is short, names the entry, and has wording for a page with
   }
   assert.ok(longest <= 96, `longest pinned line is ${longest} characters`);
   assert.match(L.HOST_MAP_NOTE, /It is not sent the place of this entry or the teams of this case/);
-  assert.match(L.HOST_MAP_NOTE, /belong to the live sample scenario, not to this case/);
+  assert.match(L.HOST_MAP_NOTE, /taken off the picture while Replay is open; if any team marker is still there, it belongs to the live sample scenario, not to this case/);
 });
 
 test('names in a text: a possessive stays with its role phrase', () => {

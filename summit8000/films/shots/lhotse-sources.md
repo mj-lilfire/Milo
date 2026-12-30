@@ -7,4 +7,4 @@ Film `lhotse`, route `lhotse-west-face`. For films only, not for navigation.
 - **Dashed, to summit** (certainty: fair): The hollow running straight to the summit, 37 to 41 degrees on our ground; described as a couloir of 45 to 50 degrees. Sources: verified/lhotse.md; route-history/lhotse.md.
 - **Left out:** The listed position of Camp 4 has no source and is not used.
 
-Sun: calculated for 2025-05-18 16:40 local time. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-05-18 17:50 local time, moving on to 18:20 during the shot. Snow, rock detail and cloud are illustrative.

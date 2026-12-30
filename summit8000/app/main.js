@@ -39,7 +39,7 @@ const VIEWS = [
   // Whole-page views: no tab in a docked panel, which shows one cut of the Live screen.
   { id: 'plan', title: 'Plan', file: './views/plan.js', page: true },
   { id: 'history', title: 'History', file: './views/history.js', page: true, immersive: true },
-  { id: 'replay', title: 'Replay', file: './views/replay.js', page: true },
+  { id: 'replay', title: 'Replay', file: './views/replay.js', page: true, immersive: true },
   // No pill in the bar: reached from Sources, from the small link beside the clock and, on a phone, from More.
   { id: 'references', title: 'References', file: './views/references.js', page: true, immersive: true, small: true },
   // The opening view: the globe. It is reached from the brand, the peak list and "More", not by a
@@ -169,10 +169,22 @@ async function openRoute(routeId) {
   try { await selectRoute(routeId); } catch (err) { reportFatal(err); }
 }
 
+// Views of what happened to real people: the sample team is taken off a 3D host's picture meanwhile.
+const PAST_VIEWS = new Set(['replay', 'history']);
+// So are today's hazard areas, which beside an old accident read as an account of it. The layer itself
+// is switched off, so the host says nothing about it either, and it comes back on leaving.
+let hazardsHeld = false;
+function holdHazards(past) {
+  const { layers } = store.get();
+  if (past && layers?.hazards) { hazardsHeld = true; store.set({ layers: { ...layers, hazards: false } }); }
+  if (!past && hazardsHeld) { hazardsHeld = false; store.set({ layers: { ...layers, hazards: true } }); }
+}
 async function showView(def, { focus = false } = {}) {
   const token = ++navToken;
+  if (embed.embedded) holdHazards(PAST_VIEWS.has(def.id));
   unmountActive();
   viewEl.dataset.view = def.id;
+  publisher?.hideTeam(PAST_VIEWS.has(def.id));
   document.documentElement.dataset.view = def.id;
   document.documentElement.dataset.immersive = String(def.immersive === true && !panelPart);
   closeMenus();
@@ -436,6 +448,7 @@ function startBridge() {
     hazardCellsFor: (t, route, peak) => routeHazardCells(hazard, t, hazardLines(routes.routePlacement(route, peak, t))),
     loadTerrain,
   });
+  publisher.hideTeam(PAST_VIEWS.has(viewEl.dataset.view));
   if (viewCells?.[0]) publisher.setViewCells(viewCells[0], store.get().terrain, viewCells[1]);
 
   // Docked panels: the scene page's hazard message reaches its siblings too, and is all they know of it.

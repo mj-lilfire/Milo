@@ -14,6 +14,17 @@ namespace S8KEmbedMath
 		double LonDeg = 0.0;
 	};
 
+	/**
+	 * The address of a panel's page. Edge is left, right, top, bottom or overlay. bStartLive asks the
+	 * page to open on the mountain rather than on its opening screen, the globe.
+	 */
+	inline FString PageUrl(const FString& BaseUrl, const FString& Edge, bool bStartLive)
+	{
+		const FString Page = BaseUrl + (Edge == TEXT("overlay") ? FString(TEXT("index.html?embed=overlay"))
+			: FString(TEXT("index.html?embed=panel&panel=")) + Edge);
+		return bStartLive ? Page + TEXT("&start=live") : Page;
+	}
+
 	/** Local kilometres (x east, y north) and metres above sea level to a level position in cm. */
 	inline FVector KmToWorld(double XKm, double YKm, double AltM)
 	{

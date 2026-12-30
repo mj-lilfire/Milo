@@ -90,20 +90,19 @@
   "title": "MANASLU",
   "label": "Manaslu",
   "approx": false,
-  "tone": "day",
-  "when": "2025-09-25T07:20",
-  "still": 17,
+  "tone": "sunset",
+  "when": "2025-09-25T06:25",
   "camps": [
    "c1",
    "c3",
    "c4"
   ],
   "draw": [
-   10.9,
-   5.4
+   14.5,
+   6.5
   ],
-  "light": "Early morning, low warm sun from the east on the whole northeast face.",
-  "cloud": "Layered valley mist below 4,500 m and one long thin band across the lower face, clear of the route by 10 s.",
+  "light": "Just after sunrise, the sun climbing from 5 to 12 degrees during the shot. It starts behind the camera, warm and full on the east face, and ends off to the left, so ridges throw long shadows across the glacier and the northeast face goes from gold to white.",
+  "cloud": "A thick sea of cloud in the valleys to about 4,000 m, lit from the side; blue haze between the far ranges, deeper with distance; a small plume off the summit streaming away from the camera. Nothing on the northeast face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Route: OpenStreetMap contributors. Approximate. Not for navigation.",
    "Approximate route.\nNot for navigation."
@@ -111,52 +110,29 @@
   "keys": [
    {
     "t": 0,
-    "b": 70,
-    "km": 16.2,
-    "alt": 6700,
+    "km": 18.4,
+    "alt": 7100,
     "fov": [
-     27,
-     16
+     25,
+     14.5
     ]
    },
    {
-    "t": 6.5,
-    "b": 68.5,
-    "km": 16.0,
-    "alt": 6800,
+    "t": 8.5,
+    "km": 18.2,
+    "alt": 7400,
     "fov": [
-     27,
-     16
+     25,
+     14.5
     ]
    },
    {
-    "t": 17,
-    "b": 55,
-    "km": 15.8,
-    "alt": 8600,
-    "fov": [
-     40,
-     22.5
-    ],
-    "at": [
-     [
-      0.36,
-      0.17
-     ],
-     [
-      0.27,
-      0.345
-     ]
-    ]
-   },
-   {
-    "t": 24,
-    "b": 52.5,
-    "km": 15.6,
+    "t": 21,
+    "km": 17.6,
     "alt": 8700,
     "fov": [
-     39,
-     22.5
+     35,
+     21
     ],
     "at": [
      [
@@ -165,9 +141,64 @@
      ],
      [
       0.27,
-      0.345
+      0.36
      ]
     ]
+   },
+   {
+    "t": 36,
+    "km": 17.0,
+    "alt": 9000,
+    "fov": [
+     33,
+     20
+    ],
+    "at": [
+     [
+      0.36,
+      0.17
+     ],
+     [
+      0.27,
+      0.36
+     ]
+    ]
+   }
+  ],
+  "still": 26,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "seconds": 36,
+  "arc": [
+   98,
+   42
+  ],
+  "when_end": "2025-09-25T06:55",
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 182,
+    "to": 318,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 8600,
+    "amount": 0.8,
+    "density": 1
+   },
+   {
+    "name": "front",
+    "from": 12,
+    "to": 128,
+    "inner": 5.5,
+    "outer": 13.0,
+    "base": 3000,
+    "top": 4600,
+    "amount": 0.8,
+    "density": 0.3
    }
   ]
  },
@@ -178,23 +209,23 @@
   "label": "Broad Peak",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-07-28T17:10",
-  "still": 17,
+  "when": "2025-07-28T17:35",
+  "still": 26,
   "camps": [
    "c2",
    "c3"
   ],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "summit_at": [
    35.8108,
    76.5683
   ],
   "rock": 7,
-  "light": "Late afternoon, warm low sun from the west straight onto the face. Long shadows on the Godwin-Austen Glacier.",
-  "cloud": "Broken fair-weather cumulus behind the mountain, tops about 7,000 m, none in front of the face.",
+  "light": "Low evening sun from the west, across the face from the left. Every rib on the west face throws a long shadow; the glacier below is already dark.",
+  "cloud": "Heavy broken cumulus behind the mountain, its edges lit orange, and haze thickening toward K2. None in front of the face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. Least certain near the summit. Height is the published one. Not for navigation.",
    "Dashed: approximate, not mapped.\nLeast certain near the summit.\nNot for navigation."
@@ -202,37 +233,34 @@
   "keys": [
    {
     "t": 0,
-    "b": 208,
-    "km": 16.3,
-    "alt": 7500,
+    "km": 17.8,
+    "alt": 7800,
     "fov": [
      25,
-     16
+     12.5
     ]
    },
    {
-    "t": 6.5,
-    "b": 209.5,
-    "km": 16.2,
-    "alt": 7600,
+    "t": 8.5,
+    "km": 17.8,
+    "alt": 7850,
     "fov": [
      25,
-     16
+     12.5
     ]
    },
    {
-    "t": 16.5,
-    "b": 224,
-    "km": 16.4,
-    "alt": 8900,
+    "t": 21,
+    "km": 17.1,
+    "alt": 8800,
     "fov": [
-     37,
-     20
+     36,
+     18
     ],
     "at": [
      [
-      0.66,
-      0.15
+      0.62,
+      0.16
      ],
      [
       0.52,
@@ -241,18 +269,17 @@
     ]
    },
    {
-    "t": 24,
-    "b": 226,
-    "km": 16.4,
-    "alt": 9000,
+    "t": 36,
+    "km": 16.7,
+    "alt": 8950,
     "fov": [
-     36.5,
-     19.8
+     35,
+     18
     ],
     "at": [
      [
-      0.66,
-      0.15
+      0.62,
+      0.16
      ],
      [
       0.52,
@@ -262,7 +289,42 @@
    }
   ],
   "least_lead": -0.03,
-  "why_lead": "Every higher-looking top in frame is part of Broad Peak itself"
+  "why_lead": "Every higher-looking top in frame is part of Broad Peak itself",
+  "arc": [
+   198,
+   238
+  ],
+  "when_end": "2025-07-28T18:10",
+  "seconds": 36,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 338,
+    "to": 98,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 8600,
+    "amount": 0.8,
+    "density": 1
+   },
+   {
+    "name": "front",
+    "from": 168,
+    "to": 268,
+    "inner": 5.5,
+    "outer": 12.7,
+    "base": 3000,
+    "top": 5000,
+    "amount": 0.8,
+    "density": 0.3
+   }
+  ]
  },
  "lhotse": {
   "peak": "lhotse",
@@ -271,19 +333,19 @@
   "label": "Lhotse",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-05-18T16:40",
-  "still": 17,
+  "when": "2025-05-18T17:50",
+  "still": 26,
   "camps": [
    "c2",
    "c3"
   ],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "rock": 7,
-  "light": "Late afternoon in May. Gold on the upper face, the Western Cwm already in blue shade.",
-  "cloud": "Thin high streaks well above the summits and a little mist low in the Khumbu valley.",
+  "light": "The last sun of the day on the upper face. Gold at the start, copper by the end, while the shadow line climbs the face from the Western Cwm.",
+  "cloud": "Cold blue mist lying in the Western Cwm and the Khumbu valley, a thin plume off the summit. Keep the upper face and the couloir clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. The open map ends at Camp 3. Not for navigation.",
    "Dashed: approximate, not mapped.\nOpen map ends at Camp 3.\nNot for navigation."
@@ -291,37 +353,34 @@
   "keys": [
    {
     "t": 0,
-    "b": 277,
-    "km": 16.4,
-    "alt": 8250,
-    "fov": [
-     14,
-     8.2
-    ]
-   },
-   {
-    "t": 7,
-    "b": 278.5,
     "km": 16.3,
     "alt": 8300,
     "fov": [
-     14,
-     8.2
+     15,
+     8.6
     ]
    },
    {
-    "t": 16.5,
-    "b": 285.5,
+    "t": 8.5,
     "km": 16.2,
-    "alt": 9000,
+    "alt": 8350,
     "fov": [
-     36,
+     15,
+     8.6
+    ]
+   },
+   {
+    "t": 21,
+    "km": 16,
+    "alt": 8750,
+    "fov": [
+     34,
      20
     ],
     "at": [
      [
-      0.56,
-      0.15
+      0.55,
+      0.16
      ],
      [
       0.6,
@@ -330,24 +389,58 @@
     ]
    },
    {
-    "t": 24,
-    "b": 286.5,
-    "km": 16.1,
-    "alt": 9100,
+    "t": 40,
+    "km": 15.7,
+    "alt": 8850,
     "fov": [
-     35.5,
-     19.8
+     33,
+     19.5
     ],
     "at": [
      [
-      0.56,
-      0.15
+      0.55,
+      0.16
      ],
      [
       0.6,
       0.4
      ]
     ]
+   }
+  ],
+  "arc": [
+   250,
+   292
+  ],
+  "when_end": "2025-05-18T18:20",
+  "seconds": 40,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 30,
+    "to": 152,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 9200,
+    "amount": 0.8,
+    "density": 1
+   },
+   {
+    "name": "front",
+    "from": 220,
+    "to": 322,
+    "inner": 5.5,
+    "outer": 11.7,
+    "base": 3000,
+    "top": 5900,
+    "amount": 0.8,
+    "density": 0.3
    }
   ]
  },
@@ -358,18 +451,18 @@
   "label": "Dhaulagiri",
   "approx": true,
   "tone": "day",
-  "when": "2025-10-08T07:50",
-  "still": 17,
+  "when": "2025-10-08T06:15",
+  "still": 26,
   "camps": [
    "ne-col"
   ],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "rock": 7,
-  "light": "Clear October morning, sun from the east-southeast raking across the north face so the Northeast Ridge separates light from shade.",
-  "cloud": "A low sea of cloud in the Kali Gandaki valley to the east, clear air above 5,000 m.",
+  "light": "First light on a cold clear morning. The sun is behind the camera at the start and the summit is pink; by the end it rakes along the Northeast Ridge and splits the mountain into gold and blue.",
+  "cloud": "Hard wind: long streamers of blown snow off the ridge and summit, away from the camera. A flat sea of cloud far below in the Kali Gandaki. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. Upper line follows the 1960 ridge; teams now climb just below it. Not for navigation.",
    "Dashed: approximate, not mapped.\nUpper line: the 1960 ridge.\nTeams now climb just below it.\nNot for navigation."
@@ -377,37 +470,34 @@
   "keys": [
    {
     "t": 0,
-    "b": 46,
-    "km": 21.5,
-    "alt": 8300,
-    "fov": [
-     17,
-     9.4
-    ]
-   },
-   {
-    "t": 6.5,
-    "b": 44.5,
-    "km": 21.4,
-    "alt": 8350,
-    "fov": [
-     17,
-     9.4
-    ]
-   },
-   {
-    "t": 16.5,
-    "b": 31,
     "km": 22.5,
-    "alt": 9650,
+    "alt": 8700,
     "fov": [
-     28,
-     19
+     17,
+     9.4
+    ]
+   },
+   {
+    "t": 8.5,
+    "km": 22.5,
+    "alt": 8800,
+    "fov": [
+     17,
+     9.4
+    ]
+   },
+   {
+    "t": 21,
+    "km": 22.8,
+    "alt": 9500,
+    "fov": [
+     27,
+     18.5
     ],
     "at": [
      [
       0.43,
-      0.16
+      0.17
      ],
      [
       0.655,
@@ -416,18 +506,17 @@
     ]
    },
    {
-    "t": 24,
-    "b": 31,
-    "km": 22.7,
-    "alt": 10000,
+    "t": 36,
+    "km": 22.8,
+    "alt": 9600,
     "fov": [
-     27.5,
-     19
+     27,
+     18.5
     ],
     "at": [
      [
       0.43,
-      0.16
+      0.17
      ],
      [
       0.655,
@@ -438,7 +527,31 @@
   ],
   "least_lead": 0.01,
   "why_lead": "Everything near its height in the tall frame is the shoulder of Dhaulagiri itself",
-  "smoothed": true
+  "smoothed": true,
+  "arc": [
+   70,
+   22
+  ],
+  "when_end": "2025-10-08T06:50",
+  "seconds": 36,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 162,
+    "to": 290,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 7000,
+    "amount": 0.8,
+    "density": 1
+   }
+  ]
  },
  "makalu": {
   "peak": "makalu",
@@ -447,18 +560,18 @@
   "label": "Makalu",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-05-14T17:20",
-  "still": 17,
+  "when": "2025-05-14T17:35",
+  "still": 26,
   "camps": [
    "makalu-la"
   ],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "rock": 7,
-  "light": "Last hour of a May afternoon. Low gold light from the west-northwest on the face and the pass.",
-  "cloud": "A lenticular cap well above the summit and thin mist in the Barun valley below 5,500 m.",
+  "light": "Late gold light from the west-northwest. The west face is fully lit at the start; as the camera turns north the light rakes across the pass and the far side falls into blue shade.",
+  "cloud": "A lenticular cap stacked well above the summit, and dense mist filling the Barun valley to about 5,500 m. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
    "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation."
@@ -466,63 +579,94 @@
   "keys": [
    {
     "t": 0,
-    "b": 338,
-    "km": 16.5,
-    "alt": 8000,
-    "fov": [
-     19,
-     11
-    ]
-   },
-   {
-    "t": 6.5,
-    "b": 336.5,
-    "km": 16.4,
-    "alt": 8050,
-    "fov": [
-     19,
-     11
-    ]
-   },
-   {
-    "t": 16.5,
-    "b": 322,
-    "km": 16,
-    "alt": 9000,
-    "fov": [
-     22,
-     12.6
-    ],
-    "at": [
-     [
-      0.45,
-      0.17
-     ],
-     [
-      0.4,
-      0.42
-     ]
-    ]
-   },
-   {
-    "t": 24,
-    "b": 320,
-    "km": 15.8,
-    "alt": 9100,
+    "km": 14.2,
+    "alt": 8500,
     "fov": [
      21.5,
-     12.4
+     12.5
+    ]
+   },
+   {
+    "t": 8.5,
+    "km": 14.2,
+    "alt": 8550,
+    "fov": [
+     21.5,
+     12.5
+    ]
+   },
+   {
+    "t": 21,
+    "km": 14.2,
+    "alt": 9100,
+    "fov": [
+     24.5,
+     14
     ],
     "at": [
      [
-      0.45,
+      0.5,
       0.17
      ],
      [
-      0.4,
+      0.45,
       0.42
      ]
     ]
+   },
+   {
+    "t": 36,
+    "km": 14.4,
+    "alt": 9200,
+    "fov": [
+     24.5,
+     14
+    ],
+    "at": [
+     [
+      0.5,
+      0.17
+     ],
+     [
+      0.45,
+      0.42
+     ]
+    ]
+   }
+  ],
+  "arc": [
+   276,
+   330
+  ],
+  "when_end": "2025-05-14T18:05",
+  "seconds": 36,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 56,
+    "to": 190,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 8500,
+    "amount": 0.8,
+    "density": 1
+   },
+   {
+    "name": "front",
+    "from": 246,
+    "to": 0,
+    "inner": 5.5,
+    "outer": 11.2,
+    "base": 3000,
+    "top": 6700,
+    "amount": 0.8,
+    "density": 0.3
    }
   ]
  },
@@ -533,52 +677,49 @@
   "label": "Gasherbrum I",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-07-22T18:10",
-  "still": 17,
+  "when": "2025-07-22T18:20",
+  "still": 26,
   "camps": [
    "c1",
    "g-la"
   ],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "rock": 7,
-  "light": "Early evening, warm low sun from the west-northwest on the face, long blue shadow filling the glacier basin.",
-  "cloud": "Torn cloud drifting behind the summit from the left, clear in front of the route.",
+  "light": "A storm clearing at sunset: hard red light breaking under a dark sky, straight onto the west side, with the glacier basin in deep shadow.",
+  "cloud": "Dark torn cloud high behind the summit and rags of mist low on the outer glaciers. The face and the basin below it stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Least certain above Camp 2. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLeast certain above Camp 2.\nNot for navigation."
+   "Dashed: approximate, not mapped. Least certain above the glacier. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLeast certain above the glacier.\nNot for navigation."
   ],
   "keys": [
    {
     "t": 0,
-    "b": 266,
     "km": 17,
-    "alt": 7900,
+    "alt": 8300,
     "fov": [
      15,
      6.8
     ]
    },
    {
-    "t": 6.5,
-    "b": 267.5,
+    "t": 8.5,
     "km": 17,
-    "alt": 7950,
+    "alt": 8350,
     "fov": [
      15,
      6.8
     ]
    },
    {
-    "t": 16.5,
-    "b": 276.5,
-    "km": 18,
-    "alt": 9150,
+    "t": 21,
+    "km": 17.8,
+    "alt": 9100,
     "fov": [
      19,
-     9.1
+     9.2
     ],
     "at": [
      [
@@ -592,8 +733,7 @@
     ]
    },
    {
-    "t": 24,
-    "b": 278,
+    "t": 36,
     "km": 18,
     "alt": 9200,
     "fov": [
@@ -611,6 +751,30 @@
      ]
     ]
    }
+  ],
+  "arc": [
+   236,
+   280
+  ],
+  "when_end": "2025-07-22T18:45",
+  "seconds": 36,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 16,
+    "to": 140,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 7600,
+    "amount": 0.8,
+    "density": 1
+   }
   ]
  },
  "gasherbrum-ii": {
@@ -620,18 +784,18 @@
   "label": "Gasherbrum II",
   "approx": true,
   "tone": "day",
-  "when": "2025-07-12T15:30",
-  "still": 17,
+  "when": "2025-07-12T06:15",
+  "still": 26,
   "camps": [
    "c1"
   ],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "rock": 7,
-  "light": "Mid-afternoon light from the west, the pyramid's edge sharp between sun and shade.",
-  "cloud": "Small flat cumulus below 6,000 m over the outer glaciers only.",
+  "light": "Dawn from behind the mountain. The near side is deep blue shade with a burning rim along the ridges, and sunbeams come through the gaps between the Gasherbrums.",
+  "cloud": "Thin glowing mist in the basins behind the ridges, so each ridge separates from the next. Nothing over the spur or the glacier at Camp 1. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
    "Dashed: approximate, not mapped.\nTop section not shown.\nNot for navigation."
@@ -639,29 +803,26 @@
   "keys": [
    {
     "t": 0,
-    "b": 248,
     "km": 18.5,
-    "alt": 8700,
+    "alt": 8600,
     "fov": [
      14,
      8.2
     ]
    },
    {
-    "t": 6.5,
-    "b": 246.5,
+    "t": 8.5,
     "km": 18.5,
-    "alt": 8750,
+    "alt": 8650,
     "fov": [
      14,
      8.2
     ]
    },
    {
-    "t": 16.5,
-    "b": 235.5,
+    "t": 21,
     "km": 19,
-    "alt": 9050,
+    "alt": 9100,
     "fov": [
      19.5,
      13.5
@@ -678,10 +839,9 @@
     ]
    },
    {
-    "t": 24,
-    "b": 234,
+    "t": 36,
     "km": 19,
-    "alt": 9100,
+    "alt": 9200,
     "fov": [
      19.2,
      13.3
@@ -697,6 +857,41 @@
      ]
     ]
    }
+  ],
+  "arc": [
+   268,
+   226
+  ],
+  "when_end": "2025-07-12T06:45",
+  "seconds": 36,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 6,
+    "to": 128,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 7000,
+    "amount": 0.8,
+    "density": 1
+   },
+   {
+    "name": "front",
+    "from": 196,
+    "to": 298,
+    "inner": 5.5,
+    "outer": 14.5,
+    "base": 3000,
+    "top": 5900,
+    "amount": 0.8,
+    "density": 0.3
+   }
   ]
  },
  "shishapangma": {
@@ -706,18 +901,18 @@
   "label": "Shishapangma",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-09-28T18:10",
-  "still": 17,
+  "when": "2025-09-28T18:35",
+  "still": 26,
   "camps": [
    "abc"
   ],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "rock": 7,
-  "light": "Late afternoon in September, warm side light from the west-southwest across the north slopes.",
-  "cloud": "Thin wind-blown snow off the summit ridge, a few high wisps; the Tibetan plateau clear.",
+  "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
+  "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. Upper line follows the classic ridge; many teams now cross lower down. Not for navigation.",
    "Dashed: approximate, not mapped.\nUpper line: the classic ridge.\nMany teams now cross lower.\nNot for navigation."
@@ -725,8 +920,7 @@
   "keys": [
    {
     "t": 0,
-    "b": 316,
-    "km": 17,
+    "km": 17.8,
     "alt": 8650,
     "fov": [
      16,
@@ -734,28 +928,26 @@
     ]
    },
    {
-    "t": 6.5,
-    "b": 317.5,
-    "km": 17,
-    "alt": 8650,
+    "t": 8.5,
+    "km": 17.8,
+    "alt": 8700,
     "fov": [
      16,
      9.4
     ]
    },
    {
-    "t": 16.5,
-    "b": 332,
-    "km": 17.3,
-    "alt": 9050,
+    "t": 21,
+    "km": 17.5,
+    "alt": 8900,
     "fov": [
-     34,
-     17
+     33,
+     15.2
     ],
     "at": [
      [
       0.5,
-      0.16
+      0.17
      ],
      [
       0.5,
@@ -764,24 +956,58 @@
     ]
    },
    {
-    "t": 24,
-    "b": 333.5,
-    "km": 17.3,
-    "alt": 9100,
+    "t": 40,
+    "km": 17.2,
+    "alt": 8950,
     "fov": [
-     33.5,
-     17
+     32,
+     15.2
     ],
     "at": [
      [
       0.5,
-      0.16
+      0.17
      ],
      [
       0.5,
       0.42
      ]
     ]
+   }
+  ],
+  "arc": [
+   306,
+   360
+  ],
+  "when_end": "2025-09-28T19:05",
+  "seconds": 40,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 86,
+    "to": 220,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 6500,
+    "amount": 0.8,
+    "density": 1
+   },
+   {
+    "name": "front",
+    "from": 276,
+    "to": 30,
+    "inner": 5.5,
+    "outer": 13.2,
+    "base": 3000,
+    "top": 5700,
+    "amount": 0.8,
+    "density": 0.3
    }
   ]
  },
@@ -792,16 +1018,16 @@
   "label": "Cho Oyu",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-10-02T17:20",
-  "still": 17,
+  "when": "2025-10-02T18:20",
+  "still": 26,
   "camps": [],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "rock": 7,
-  "light": "Two hours before sunset, broad warm light from the west-southwest on the whole northwest side.",
-  "cloud": "A smooth lens of cloud standing over the summit plateau, well clear of the top; nothing below.",
+  "light": "The last hour of sun on the great white northwest side, turning from cream to rose, with soft blue in every hollow.",
+  "cloud": "A smooth veil of high cloud above the summit plateau catching pink light, and calm mist in the valleys toward the Nangpa La. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
    "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation."
@@ -809,48 +1035,44 @@
   "keys": [
    {
     "t": 0,
-    "b": 229,
-    "km": 17,
-    "alt": 7900,
+    "km": 17.5,
+    "alt": 8000,
     "fov": [
      15,
      8.6
     ]
    },
    {
-    "t": 6.5,
-    "b": 230.5,
-    "km": 17,
-    "alt": 7950,
+    "t": 8.5,
+    "km": 17.5,
+    "alt": 8050,
     "fov": [
      15,
      8.6
     ]
    },
    {
-    "t": 16.5,
-    "b": 243,
-    "km": 16.8,
-    "alt": 8900,
+    "t": 21,
+    "km": 17.2,
+    "alt": 8850,
     "fov": [
      24,
      13.6
     ],
     "at": [
      [
-      0.62,
+      0.58,
       0.17
      ],
      [
-      0.66,
-      0.34
+      0.62,
+      0.36
      ]
     ]
    },
    {
-    "t": 24,
-    "b": 245,
-    "km": 16.8,
+    "t": 38,
+    "km": 17,
     "alt": 8950,
     "fov": [
      23.5,
@@ -858,18 +1080,53 @@
     ],
     "at": [
      [
-      0.62,
+      0.5,
       0.17
      ],
      [
-      0.66,
-      0.34
+      0.55,
+      0.36
      ]
     ]
    }
   ],
   "least_lead": -0.03,
-  "why_lead": "Cho Oyu's summit is a wide plateau: everything as high in frame is Cho Oyu itself"
+  "why_lead": "Cho Oyu's summit is a wide plateau: everything as high in frame is Cho Oyu itself",
+  "arc": [
+   233,
+   292
+  ],
+  "when_end": "2025-10-02T18:50",
+  "seconds": 38,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 13,
+    "to": 152,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 8900,
+    "amount": 0.8,
+    "density": 1
+   },
+   {
+    "name": "front",
+    "from": 203,
+    "to": 322,
+    "inner": 5.5,
+    "outer": 13,
+    "base": 3000,
+    "top": 6100,
+    "amount": 0.8,
+    "density": 0.3
+   }
+  ]
  },
  "nanga-parbat": {
   "peak": "nanga-parbat",
@@ -878,18 +1135,18 @@
   "label": "Nanga Parbat",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-07-05T18:30",
-  "still": 17,
+  "when": "2025-07-05T18:35",
+  "still": 26,
   "camps": [
    "bc"
   ],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "rock": 7,
-  "light": "Last hour of a July day, orange light full on the Diamir Face, the valley already blue.",
-  "cloud": "Ragged evening cloud hanging behind the summit ridge on the far side, the face clear.",
+  "light": "Sunset full on the Diamir Face: orange at the start, deep red at the end, with the valley below already in night-blue shadow.",
+  "cloud": "Ragged evening cloud boiling up behind the summit ridge from the Rupal side, never crossing it. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. Least certain in the gullies and near the summit. Not for navigation.",
    "Dashed: approximate, not mapped.\nLeast certain in the gullies\nand near the summit.\nNot for navigation."
@@ -897,37 +1154,34 @@
   "keys": [
    {
     "t": 0,
-    "b": 305,
-    "km": 17.3,
-    "alt": 7300,
+    "km": 17.8,
+    "alt": 7900,
     "fov": [
      17,
      8.6
     ]
    },
    {
-    "t": 6.5,
-    "b": 303.5,
-    "km": 17.3,
-    "alt": 7350,
+    "t": 8.5,
+    "km": 17.7,
+    "alt": 7950,
     "fov": [
      17,
      8.6
     ]
    },
    {
-    "t": 16.5,
-    "b": 290,
-    "km": 17.6,
-    "alt": 8000,
+    "t": 21,
+    "km": 17.4,
+    "alt": 8400,
     "fov": [
-     33,
-     19
+     32,
+     18.8
     ],
     "at": [
      [
       0.55,
-      0.16
+      0.17
      ],
      [
       0.62,
@@ -936,18 +1190,17 @@
     ]
    },
    {
-    "t": 24,
-    "b": 288,
-    "km": 17.6,
-    "alt": 8050,
+    "t": 36,
+    "km": 17.2,
+    "alt": 8500,
     "fov": [
-     32.5,
-     18.8
+     31.5,
+     18.5
     ],
     "at": [
      [
       0.55,
-      0.16
+      0.17
      ],
      [
       0.62,
@@ -957,7 +1210,31 @@
    }
   ],
   "least_lead": 0.005,
-  "why_lead": "The nearest rival in the tall frame is Nanga Parbat's own north-east summit"
+  "why_lead": "The nearest rival in the tall frame is Nanga Parbat's own north-east summit",
+  "arc": [
+   332,
+   284
+  ],
+  "when_end": "2025-07-05T19:05",
+  "seconds": 36,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 64,
+    "to": 192,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 8900,
+    "amount": 0.8,
+    "density": 1
+   }
+  ]
  },
  "kangchenjunga": {
   "peak": "kangchenjunga",
@@ -966,16 +1243,16 @@
   "label": "Kangchenjunga",
   "approx": true,
   "tone": "day",
-  "when": "2025-05-16T15:10",
-  "still": 17,
+  "when": "2025-05-16T16:50",
+  "still": 26,
   "camps": [],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "rock": 7,
-  "light": "Mid-afternoon in May, bright light on the southwest face with the Great Shelf shining.",
-  "cloud": "Monsoon-edge cumulus building in the south behind the camera, one bank rolling low through the Yalung valley.",
+  "light": "Heavy pre-monsoon light: a warm shaft of afternoon sun from the west on the southwest face, with the Great Shelf shining and the rest dimmed.",
+  "cloud": "Towering cumulus to the south and east, lit cream on one side and slate on the other; a bank of cloud filling the Yalung valley below 5,000 m. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
    "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation."
@@ -983,37 +1260,34 @@
   "keys": [
    {
     "t": 0,
-    "b": 236,
-    "km": 17,
-    "alt": 8900,
+    "km": 17.8,
+    "alt": 9100,
     "fov": [
      16,
      9.4
     ]
    },
    {
-    "t": 6.5,
-    "b": 234.5,
-    "km": 17,
-    "alt": 8950,
+    "t": 8.5,
+    "km": 17.8,
+    "alt": 9150,
     "fov": [
      16,
      9.4
     ]
    },
    {
-    "t": 16.5,
-    "b": 221,
-    "km": 17,
+    "t": 21,
+    "km": 17.5,
     "alt": 9500,
     "fov": [
-     27,
-     15.5
+     26,
+     14
     ],
     "at": [
      [
       0.55,
-      0.16
+      0.17
      ],
      [
       0.62,
@@ -1022,18 +1296,17 @@
     ]
    },
    {
-    "t": 24,
-    "b": 219.5,
-    "km": 17,
-    "alt": 9550,
+    "t": 36,
+    "km": 17.2,
+    "alt": 9600,
     "fov": [
-     26.5,
-     15.3
+     25.5,
+     14
     ],
     "at": [
      [
       0.55,
-      0.16
+      0.17
      ],
      [
       0.62,
@@ -1043,7 +1316,42 @@
    }
   ],
   "least_lead": -0.03,
-  "why_lead": "Kangchenjunga's west, central and south summits stand within 100 m of the main one; all are Kangchenjunga"
+  "why_lead": "Kangchenjunga's west, central and south summits stand within 100 m of the main one; all are Kangchenjunga",
+  "arc": [
+   248,
+   210
+  ],
+  "when_end": "2025-05-16T17:20",
+  "seconds": 36,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 350,
+    "to": 108,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 8500,
+    "amount": 0.8,
+    "density": 1
+   },
+   {
+    "name": "front",
+    "from": 180,
+    "to": 278,
+    "inner": 5.5,
+    "outer": 13.2,
+    "base": 3000,
+    "top": 6600,
+    "amount": 0.8,
+    "density": 0.3
+   }
+  ]
  },
  "annapurna": {
   "peak": "annapurna-i",
@@ -1052,19 +1360,19 @@
   "label": "Annapurna I",
   "approx": false,
   "tone": "sunset",
-  "when": "2025-05-24T18:10",
-  "still": 17,
+  "when": "2025-05-24T18:15",
+  "still": 26,
   "camps": [
    "c1",
    "c2"
   ],
   "draw": [
-   10.7,
-   5.6
+   16.5,
+   6.5
   ],
   "rock": 7,
-  "light": "The best light of the series: the last half hour of sun, deep gold to rose, raking from the west-northwest over the north face while the valleys go blue.",
-  "cloud": "A sea of cloud filling the valleys to about 4,500 m, its top catching the light; a thin plume off the summit; the north face clear.",
+  "light": "The best light of the series: the last half hour of sun, deep gold to rose, raking over the north face while the valleys go blue.",
+  "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Matching this mapped line to the route is our inference. Upper route not shown: no reliable position found. Not for navigation.",
    "Upper route not shown:\nno reliable position found.\nRoute match is our inference.\nNot for navigation."
@@ -1072,63 +1380,94 @@
   "keys": [
    {
     "t": 0,
-    "b": 258,
-    "km": 17,
-    "alt": 7500,
+    "km": 18.0,
+    "alt": 7900,
     "fov": [
      13,
      7.8
     ]
    },
    {
-    "t": 7,
-    "b": 259.5,
-    "km": 17,
-    "alt": 7600,
+    "t": 8.5,
+    "km": 18.0,
+    "alt": 7950,
     "fov": [
      13,
      7.8
     ]
    },
    {
-    "t": 16.5,
-    "b": 272,
-    "km": 17,
+    "t": 23,
+    "km": 18.5,
     "alt": 8700,
     "fov": [
-     33,
-     23
+     31,
+     18.5
     ],
     "at": [
      [
       0.74,
-      0.17
+      0.18
      ],
      [
-      0.84,
-      0.36
+      0.82,
+      0.44
      ]
     ]
    },
    {
-    "t": 24,
-    "b": 273.5,
-    "km": 17,
-    "alt": 8750,
+    "t": 40,
+    "km": 18.3,
+    "alt": 8800,
     "fov": [
-     33,
-     23
+     31,
+     18.5
     ],
     "at": [
      [
-      0.74,
-      0.17
+      0.7,
+      0.18
      ],
      [
-      0.84,
-      0.36
+      0.82,
+      0.44
      ]
     ]
+   }
+  ],
+  "arc": [
+   254,
+   293
+  ],
+  "when_end": "2025-05-24T18:45",
+  "seconds": 40,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 34,
+    "to": 153,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 8100,
+    "amount": 0.8,
+    "density": 1
+   },
+   {
+    "name": "front",
+    "from": 224,
+    "to": 323,
+    "inner": 5.5,
+    "outer": 14.0,
+    "base": 3000,
+    "top": 5000,
+    "amount": 0.8,
+    "density": 0.3
    }
   ]
  },
@@ -1139,83 +1478,317 @@
   "label": "Everest",
   "approx": false,
   "tone": "day",
-  "when": "2025-05-20T08:00",
-  "still": 17,
+  "when": "2025-05-20T05:30",
+  "still": 26,
   "camps": [
    "c1",
    "c3"
   ],
   "draw": [
-   10.7,
-   5.6
+   14.5,
+   6.5
   ],
   "rock": 7,
-  "light": "Early sun from the east on the North Ridge, the Great Couloir still in shade.",
-  "cloud": "A long plume streaming east from the summit; clear below.",
+  "light": "Sunrise from the east-northeast. The Northeast Ridge catches fire first, then the light spills down the North Ridge as the camera turns toward it; the Great Couloir stays blue.",
+  "cloud": "A long summit plume streaming away to the east-southeast, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Route: OpenStreetMap contributors. The 118 m gap is not mapped and is left open. Not for navigation.",
+   "Route: OpenStreetMap. A 118 m gap is left open. Not for navigation.",
    "A 118 m gap in the map\nis left open.\nNot for navigation."
   ],
   "keys": [
    {
     "t": 0,
-    "b": 22,
-    "km": 16.5,
-    "alt": 8700,
+    "km": 18,
+    "alt": 8900,
     "fov": [
      15,
      8.8
     ]
    },
    {
-    "t": 6.5,
-    "b": 20.5,
-    "km": 16.5,
-    "alt": 8750,
+    "t": 8.5,
+    "km": 18,
+    "alt": 8950,
     "fov": [
      15,
      8.8
     ]
    },
    {
-    "t": 16.5,
-    "b": 8,
-    "km": 16.5,
-    "alt": 9300,
+    "t": 21,
+    "km": 18,
+    "alt": 9400,
     "fov": [
-     28,
-     16
+     30,
+     14.5
     ],
     "at": [
      [
-      0.6,
-      0.16
+      0.45,
+      0.2
      ],
      [
-      0.66,
-      0.34
+      0.36,
+      0.36
      ]
     ]
    },
    {
-    "t": 24,
-    "b": 6.5,
-    "km": 16.5,
-    "alt": 9350,
+    "t": 38,
+    "km": 18,
+    "alt": 9500,
     "fov": [
-     27.5,
-     15.8
+     30,
+     14.5
     ],
     "at": [
      [
-      0.6,
-      0.16
+      0.45,
+      0.2
      ],
      [
-      0.66,
-      0.34
+      0.36,
+      0.36
      ]
     ]
+   }
+  ],
+  "arc": [
+   352,
+   400
+  ],
+  "when_end": "2025-05-20T06:00",
+  "seconds": 38,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 132,
+    "to": 260,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 8900,
+    "amount": 0.8,
+    "density": 1
+   }
+  ]
+ },
+ "everest-south-col": {
+  "peak": "everest",
+  "route": "everest-south-col",
+  "title": "EVEREST",
+  "label": "Everest",
+  "approx": false,
+  "tone": "sunset",
+  "when": "2025-05-20T18:00",
+  "still": 26,
+  "camps": [
+   "c2",
+   "c3",
+   "c4"
+  ],
+  "draw": [
+   14.5,
+   8
+  ],
+  "rock": 7,
+  "light": "Sunset from the west-northwest. The Southwest Face is gold as the title shows; the sun sinks during the turn, so the near ridges and the valley fall into blue shadow while the upper pyramid goes from gold to copper.",
+  "cloud": "OPEN: the owner is choosing from four cloud stills. See everest-south-col-cloud.md for what each kind would hide.",
+  "note": [
+   "Route: OpenStreetMap contributors. Approximate. Not for navigation.",
+   "Approximate route.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "km": 17.5,
+    "alt": 8450,
+    "fov": [
+     22,
+     12.5
+    ]
+   },
+   {
+    "t": 8.5,
+    "km": 17.3,
+    "alt": 8600,
+    "fov": [
+     22,
+     12.5
+    ]
+   },
+   {
+    "t": 23,
+    "km": 17.9,
+    "alt": 9600,
+    "fov": [
+     36,
+     18.8
+    ],
+    "at": [
+     [
+      0.5,
+      0.15
+     ],
+     [
+      0.5,
+      0.4
+     ]
+    ]
+   },
+   {
+    "t": 40,
+    "km": 17.5,
+    "alt": 9800,
+    "fov": [
+     35,
+     18.8
+    ],
+    "at": [
+     [
+      0.55,
+      0.15
+     ],
+     [
+      0.6,
+      0.4
+     ]
+    ]
+   }
+  ],
+  "seconds": 40,
+  "arc": [
+   236,
+   287
+  ],
+  "stills": [
+   4,
+   20,
+   33
+  ],
+  "when_end": "2025-05-20T18:25",
+  "least_lead": 0.01,
+  "why_lead": "In the tall frame the nearest rival height is Everest's own ridge"
+ },
+ "gasherbrum-ii-b": {
+  "peak": "gasherbrum-ii",
+  "route": "gasherbrum-ii-sw-ridge",
+  "title": "GASHERBRUM II",
+  "label": "Gasherbrum II",
+  "approx": true,
+  "tone": "sunset",
+  "when": "2025-07-12T17:20",
+  "still": 26,
+  "camps": [
+   "c1"
+  ],
+  "draw": [
+   14.5,
+   6.5
+  ],
+  "rock": 7,
+  "light": "SECOND LIGHT for gasherbrum-ii, same camera; use only if the backlit dawn is too dark for the route. Late afternoon sun from the west, on the near side: nearly all of it lit warm at the start, then long shadows growing across the spur and the glacier.",
+  "cloud": "Thin warm mist in the basins behind the ridges, so each ridge separates from the next. Nothing over the spur or the glacier at Camp 1. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "note": [
+   "Dashed: approximate, not mapped. Top section not shown. Not for navigation.",
+   "Dashed: approximate, not mapped.\nTop section not shown.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "km": 18.5,
+    "alt": 8600,
+    "fov": [
+     14,
+     8.2
+    ]
+   },
+   {
+    "t": 8.5,
+    "km": 18.5,
+    "alt": 8650,
+    "fov": [
+     14,
+     8.2
+    ]
+   },
+   {
+    "t": 21,
+    "km": 19,
+    "alt": 9100,
+    "fov": [
+     19.5,
+     13.5
+    ],
+    "at": [
+     [
+      0.3,
+      0.19
+     ],
+     [
+      0.27,
+      0.42
+     ]
+    ]
+   },
+   {
+    "t": 36,
+    "km": 19,
+    "alt": 9200,
+    "fov": [
+     19.2,
+     13.3
+    ],
+    "at": [
+     [
+      0.3,
+      0.19
+     ],
+     [
+      0.27,
+      0.42
+     ]
+    ]
+   }
+  ],
+  "arc": [
+   268,
+   226
+  ],
+  "when_end": "2025-07-12T17:50",
+  "seconds": 36,
+  "stills": [
+   4,
+   18,
+   30
+  ],
+  "cloud_layers": [
+   {
+    "name": "behind",
+    "from": 6,
+    "to": 128,
+    "inner": 7,
+    "outer": 30,
+    "base": 5200,
+    "top": 7000,
+    "amount": 0.8,
+    "density": 1
+   },
+   {
+    "name": "front",
+    "from": 196,
+    "to": 298,
+    "inner": 5.5,
+    "outer": 14.5,
+    "base": 3000,
+    "top": 5900,
+    "amount": 0.8,
+    "density": 0.3
    }
   ]
  }

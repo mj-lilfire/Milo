@@ -106,7 +106,7 @@ const pointLabel = (position) => (position.waypointName ? position.waypointName 
 export const PLACE_NOTE = 'The numbered marker is the place of the event. A lettered marker is a team, drawn only where the account of this entry places that team and gives a waypoint or an altitude for it. A team said to be at a place the account gives only relative to another place is listed in words and not drawn. Every other team is listed below as not placed. Nothing is carried over from an earlier entry.';
 
 /** Wording used in place of the map wording when a 3D host draws the picture (embedded page). */
-export const HOST_MAP_NOTE = 'In this layout the 3D host draws the picture. It is not sent the place of this entry or the teams of this case, so neither is shown in it: any team markers in the host picture belong to the live sample scenario, not to this case. The places are given here in words only.';
+export const HOST_MAP_NOTE = 'In this layout the 3D host draws the picture. It is not sent the place of this entry or the teams of this case, so neither is shown in it. The sample team is taken off the picture while Replay is open; if any team marker is still there, it belongs to the live sample scenario, not to this case. The places are given here in words only.';
 export const HOST_PLACE_NOTE = 'The place of the event and the teams the account places are listed in words. Nothing is carried over from an earlier entry.';
 export const HOST_ON_MAP_HEADING = 'Teams the account places at a point';
 export const HOST_IN_WORDS_HEADING = 'Placed in words only';

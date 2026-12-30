@@ -30,9 +30,25 @@ def build(shot, shape):
     return dict(shot=shot["id"], shape=shape, width=W, height=H, fps=fps, space="unreal", sun=[dict(zip(("azimuth", "height"), map(lambda v: round(float(v), 2), q))) for q in zip(*[smooth([k["t"] for k in shot["sun"]], [k[n] for k in shot["sun"]], x) for n in ("azimuth", "height")])], frames=fr), ter
 
 
+def turn(shot, x):
+    """one arc about the summit, degrees: "arc": {"from", "to", "ease"}. Speed rises and falls over the ease share of the shot, steady in between. It starts at half speed so the turn is felt from the first second, and settles at the end"""
+    A = shot["arc"]; u = np.linspace(0, 1, 2001); e = A.get("ease", .3); w = .5 - .5 * np.cos(np.pi * np.clip(np.minimum(u, 1 - u) / e, 0, 1)); v = np.where(u < .5, .5, .12) + np.where(u < .5, .5, .88) * w; c = np.r_[0, np.cumsum((v[1:] + v[:-1]) / 2)]; return A["from"] + (A["to"] - A["from"]) * np.interp(x / shot["seconds"], u, c / c[-1])
+
+
+def glide(cam, ter, step=6):
+    """how fast the ground slides across the picture, as a share of the picture's long side each second: the fastest 2% of the ground in view, at its worst moment"""
+    out = []
+    for i in np.linspace(0, len(cam["frames"]) - 1 - step, 9).astype(int):
+        W, H = 64, int(64 * cam["height"] / cam["width"]); c, d = (o.Camera(cam["frames"][j], cam["space"], W, H) for j in (i, i + step)); X, Y = np.meshgrid(np.arange(W) + .5, np.arange(H) + .5); D = c.fw + ((X - W / 2) / c.f)[..., None] * c.rt - ((Y - H / 2) / c.f)[..., None] * c.up; D = (D / np.linalg.norm(D[..., :2], axis=-1, keepdims=True)).reshape(-1, 3); live = np.ones(len(D), bool); G = np.full(len(D), np.nan)
+        for R in np.arange(2, 36, .06):
+            q = c.p + D[live] * R; h = q[:, 2] < ter.at(q[:, 0], q[:, 1]); k = np.flatnonzero(live)[h]; G[k] = R; live[k] = False
+        k = np.isfinite(G); P = c.p + D[k] * G[k][:, None]; a, b_, _ = c.project(P); e, f, _ = d.project(P); out.append(np.percentile(np.hypot(e - a, f - b_) / max(W, H) * cam["fps"] / step, 98) if k.any() else 0)
+    return max(out)
+
+
 def framed(shot, shape, K, t, x, ter, cx, cy, col):
     """keys say where in the frame the summit sits ("summit_at": {"16x9": [x, y], "9x16": [x, y]}); the aim follows from that"""
-    b, R, z = np.radians(col(lambda k: k["bearing"])), col(lambda k: k["km"]), col(lambda k: k["alt"]) / 1000; f = col(lambda k: k["hfov"][shape]); ax, ay = (col(lambda k, i=i: k["summit_at"][shape][i]) for i in (0, 1))
+    b = np.radians(turn(shot, x) if "arc" in shot else col(lambda k: k["bearing"])); R, z = col(lambda k: k["km"]), col(lambda k: k["alt"]) / 1000; f = col(lambda k: k["hfov"][shape]); ax, ay = (col(lambda k, i=i: k["summit_at"][shape][i]) for i in (0, 1))
     W, H = (3840, 2160) if shape == "16x9" else (2160, 3840); S = np.array([cx, cy, shot["summit_m"] / 1000.]); fr = []
     for i in range(len(x)):
         p = np.array([cx + R[i] * np.sin(b[i]), cy + R[i] * np.cos(b[i]), z[i]]); d = S - p; yaw, pit = np.degrees(np.arctan2(d[1], d[0])), np.degrees(np.arctan2(d[2], np.hypot(d[0], d[1]))); u = [round(p[0] * 1e5, 1), round(-p[1] * 1e5, 1), round(p[2] * 1e5, 1)]
@@ -57,6 +73,8 @@ def report(cam, ter, shot):
     n = len(cam["frames"]); fps = cam["fps"]; P = np.array([f["pos"] for f in cam["frames"]]) / 1e5; P[:, 1] *= -1; out = []; bad = []
     v = np.linalg.norm(np.diff(P, axis=0), axis=1) * fps * 1000; cl = (P[:, 2] - ter.at(P[:, 0], P[:, 1])) * 1000; cl = cl[np.abs(cl) < 9000]
     out.append(f"top speed {v.max():.0f} m/s, lowest above ground {cl.min():.0f} m" if len(cl) else f"top speed {v.max():.0f} m/s, camera outside the terrain square")
+    g = glide(cam, ter); B = np.degrees(np.unwrap(np.arctan2(P[:, 0] - ter.local(*shot["summit"])[0], P[:, 1] - ter.local(*shot["summit"])[1]))); out.append(f"turns {abs(B[-1] - B[0]):.0f} degrees about the summit; near ground glides at up to {g * 100:.1f}% of the picture a second")
+    if g > shot.get("most_glide", .09): bad.append(f"near ground moves {g * 100:.0f}% of the picture a second")
     if len(cl) and cl.min() < 600: bad.append("camera under 600 m above ground")
     pc, _, camps = o.route(shot["route"], ter) if shot.get("route") else ([], 0, []); LINE = np.concatenate([q[0] for q in pc]) if pc else np.zeros((0, 3)); cuts = max(0, len(pc) - 1)     # known gaps in the map are not our fault
     S = np.array([*ter.local(*shot["summit"]), shot["summit_m"] / 1000.])
