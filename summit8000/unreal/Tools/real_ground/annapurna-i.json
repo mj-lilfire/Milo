@@ -1,0 +1,9 @@
+{
+ "peak": "annapurna-i",
+ "extentKm": 32.0,
+ "lat0": 28.5961,
+ "lon0": 83.8203,
+ "size": 504,
+ "value": "0 = all filled from 30 m data, 255 = all real 8 m data; row 0 north, column 0 west",
+ "realPercent": 39.1
+}

@@ -9,8 +9,7 @@
   "when": "2025-07-20T07:40",
   "still": 17,
   "camps": [
-   "c1",
-   "c2"
+   "c1"
   ],
   "draw": [
    10.7,
@@ -19,8 +18,8 @@
   "light": "Clear, crisp morning. Hard side light from the right, deep blue sky.",
   "cloud": "None on the mountain. A few low scraps in far valleys only, below 5,000 m.",
   "note": [
-   "The open map ends near Camp 1. Above Camp 3: least certain. Not for navigation.",
-   "Above Camp 3: least certain.\nNot for navigation."
+   "Dashed: approximate, not mapped. Least certain above Camp 3. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLeast certain above Camp 3.\nNot for navigation."
   ],
   "keys": [
    {
@@ -197,8 +196,8 @@
   "light": "Late afternoon, warm low sun from the west straight onto the face. Long shadows on the Godwin-Austen Glacier.",
   "cloud": "Broken fair-weather cumulus behind the mountain, tops about 7,000 m, none in front of the face.",
   "note": [
-   "Open map ends below the summit ridge; the last part is least certain. Height is the published one. Not for navigation.",
-   "Summit ridge: least certain.\nNot for navigation."
+   "Dashed: approximate, not mapped. Least certain near the summit. Height is the published one. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLeast certain near the summit.\nNot for navigation."
   ],
   "keys": [
    {
@@ -236,8 +235,8 @@
       0.15
      ],
      [
-      0.68,
-      0.38
+      0.52,
+      0.33
      ]
     ]
    },
@@ -256,8 +255,8 @@
       0.15
      ],
      [
-      0.68,
-      0.38
+      0.52,
+      0.33
      ]
     ]
    }
@@ -286,8 +285,8 @@
   "light": "Late afternoon in May. Gold on the upper face, the Western Cwm already in blue shade.",
   "cloud": "Thin high streaks well above the summits and a little mist low in the Khumbu valley.",
   "note": [
-   "The open map ends at Camp 3. Above it the line is approximate. Not for navigation.",
-   "Open map ends at Camp 3.\nNot for navigation."
+   "Dashed: approximate, not mapped. The open map ends at Camp 3. Not for navigation.",
+   "Dashed: approximate, not mapped.\nOpen map ends at Camp 3.\nNot for navigation."
   ],
   "keys": [
    {
@@ -347,6 +346,353 @@
      [
       0.6,
       0.4
+     ]
+    ]
+   }
+  ]
+ },
+ "dhaulagiri": {
+  "peak": "dhaulagiri",
+  "route": "dhaulagiri-ne-ridge",
+  "title": "DHAULAGIRI",
+  "label": "Dhaulagiri",
+  "approx": true,
+  "tone": "day",
+  "when": "2025-10-08T07:50",
+  "still": 17,
+  "camps": [
+   "ne-col"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Clear October morning, sun from the east-southeast raking across the north face so the Northeast Ridge separates light from shade.",
+  "cloud": "A low sea of cloud in the Kali Gandaki valley to the east, clear air above 5,000 m.",
+  "note": [
+   "Dashed: approximate, not mapped. Least certain near the summit. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLeast certain near the summit.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 46,
+    "km": 21.5,
+    "alt": 8300,
+    "fov": [
+     17,
+     9.4
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 44.5,
+    "km": 21.4,
+    "alt": 8350,
+    "fov": [
+     17,
+     9.4
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 31,
+    "km": 22.5,
+    "alt": 9650,
+    "fov": [
+     28,
+     21.6
+    ],
+    "at": [
+     [
+      0.43,
+      0.16
+     ],
+     [
+      0.655,
+      0.265
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 31,
+    "km": 22.7,
+    "alt": 10000,
+    "fov": [
+     27.5,
+     21.2
+    ],
+    "at": [
+     [
+      0.43,
+      0.16
+     ],
+     [
+      0.655,
+      0.265
+     ]
+    ]
+   }
+  ],
+  "least_lead": 0.01,
+  "why_lead": "Everything near its height in the tall frame is the shoulder of Dhaulagiri itself"
+ },
+ "makalu": {
+  "peak": "makalu",
+  "route": "makalu-nw-ridge",
+  "title": "MAKALU",
+  "label": "Makalu",
+  "approx": true,
+  "tone": "sunset",
+  "when": "2025-05-14T17:20",
+  "still": 17,
+  "camps": [
+   "makalu-la"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Last hour of a May afternoon. Low gold light from the west-northwest on the face and the pass.",
+  "cloud": "A lenticular cap well above the summit and thin mist in the Barun valley below 5,500 m.",
+  "note": [
+   "Dashed: approximate, not mapped. Lower route not shown. Least certain near the summit. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLower route not shown.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 338,
+    "km": 16.5,
+    "alt": 8000,
+    "fov": [
+     19,
+     11
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 336.5,
+    "km": 16.4,
+    "alt": 8050,
+    "fov": [
+     19,
+     11
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 322,
+    "km": 16,
+    "alt": 9000,
+    "fov": [
+     22,
+     12.6
+    ],
+    "at": [
+     [
+      0.45,
+      0.17
+     ],
+     [
+      0.4,
+      0.36
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 320,
+    "km": 15.8,
+    "alt": 9100,
+    "fov": [
+     21.5,
+     12.4
+    ],
+    "at": [
+     [
+      0.45,
+      0.17
+     ],
+     [
+      0.4,
+      0.36
+     ]
+    ]
+   }
+  ]
+ },
+ "gasherbrum-i": {
+  "peak": "gasherbrum-i",
+  "route": "gasherbrum-i-japanese-couloir",
+  "title": "GASHERBRUM I",
+  "label": "Gasherbrum I",
+  "approx": true,
+  "tone": "sunset",
+  "when": "2025-07-22T18:10",
+  "still": 17,
+  "camps": [
+   "c1",
+   "g-la"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Early evening, warm low sun from the west-northwest on the face, long blue shadow filling the glacier basin.",
+  "cloud": "Torn cloud drifting behind the summit from the left, clear in front of the route.",
+  "note": [
+   "Dashed: approximate, not mapped. Least certain above Camp 2. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLeast certain above Camp 2.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 266,
+    "km": 17,
+    "alt": 7900,
+    "fov": [
+     15,
+     8.6
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 267.5,
+    "km": 17,
+    "alt": 7950,
+    "fov": [
+     15,
+     8.6
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 280,
+    "km": 17.7,
+    "alt": 8950,
+    "fov": [
+     27,
+     15
+    ],
+    "at": [
+     [
+      0.52,
+      0.16
+     ],
+     [
+      0.55,
+      0.34
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 281.5,
+    "km": 17.7,
+    "alt": 9000,
+    "fov": [
+     26.5,
+     15
+    ],
+    "at": [
+     [
+      0.52,
+      0.16
+     ],
+     [
+      0.55,
+      0.34
+     ]
+    ]
+   }
+  ]
+ },
+ "gasherbrum-ii": {
+  "peak": "gasherbrum-ii",
+  "route": "gasherbrum-ii-sw-ridge",
+  "title": "GASHERBRUM II",
+  "label": "Gasherbrum II",
+  "approx": true,
+  "tone": "day",
+  "when": "2025-07-12T09:30",
+  "still": 17,
+  "camps": [
+   "c1"
+  ],
+  "draw": [
+   10.7,
+   5.6
+  ],
+  "rock": 7,
+  "light": "Mid-morning, high clear light from the east-southeast, the pyramid sharp against a deep blue sky.",
+  "cloud": "Small flat cumulus below 6,000 m over the outer glaciers only.",
+  "note": [
+   "Dashed: approximate, not mapped. Top section not shown: no reliable position found. Not for navigation.",
+   "Dashed: approximate, not mapped.\nTop section not shown.\nNot for navigation."
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "b": 190,
+    "km": 15.5,
+    "alt": 8000,
+    "fov": [
+     14,
+     8.2
+    ]
+   },
+   {
+    "t": 6.5,
+    "b": 188.5,
+    "km": 15.5,
+    "alt": 8050,
+    "fov": [
+     14,
+     8.2
+    ]
+   },
+   {
+    "t": 16.5,
+    "b": 175,
+    "km": 16,
+    "alt": 8750,
+    "fov": [
+     29,
+     16.5
+    ],
+    "at": [
+     [
+      0.42,
+      0.16
+     ],
+     [
+      0.36,
+      0.34
+     ]
+    ]
+   },
+   {
+    "t": 24,
+    "b": 173,
+    "km": 16,
+    "alt": 8800,
+    "fov": [
+     28.5,
+     16.3
+    ],
+    "at": [
+     [
+      0.42,
+      0.16
+     ],
+     [
+      0.36,
+      0.34
      ]
     ]
    }

@@ -1,0 +1,58 @@
+{
+ "peak": "gasherbrum-ii",
+ "anchors": [
+  {
+   "name": "end of the mapped line, Camp 1",
+   "at": "line_start"
+  },
+  {
+   "name": "small level place on the spur, Camp 2 height",
+   "lat": 35.741513,
+   "lon": 76.658835,
+   "alt": [
+    6400,
+    6550
+   ],
+   "kind": "ridge",
+   "sure": "weak",
+   "basis": "The Banana Ridge is described as a curved snow ridge from Camp 1 to a small plateau at 6,400 to 6,500 m beside a saddle. This spur curves, starts about 1 km west of the mapped camp, and has a level patch of that height directly below the summit. A closer spur to the east has none and leads to other tops; one 1.2 km further west has a smaller one, so the choice is a judgement",
+   "sources": [
+    "ExplorersWeb climbers' guide (verified/gasherbrum-ii.md)"
+   ]
+  },
+  {
+   "name": "back on the spur, Camp 3 height",
+   "lat": 35.746748,
+   "lon": 76.657728,
+   "alt": [
+    6900,
+    7100
+   ],
+   "kind": "face",
+   "sure": "weak",
+   "basis": "Described as leaving the ridge, going right up the face and rejoining the spur at 7,000 m. The same spur is regained at that height",
+   "sources": [
+    "ExplorersWeb climbers' guide (verified/gasherbrum-ii.md)"
+   ]
+  },
+  {
+   "name": "below the summit pyramid, Camp 4 height",
+   "lat": 35.751982,
+   "lon": 76.657064,
+   "alt": [
+    7300,
+    7500
+   ],
+   "kind": "face",
+   "sure": "weak",
+   "basis": "Even slope of about 30 degrees to the foot of the steep summit pyramid at the described 7,400 m",
+   "sources": [
+    "ExplorersWeb climbers' guide (verified/gasherbrum-ii.md)"
+   ]
+  }
+ ],
+ "left_out": [
+  "Everything above about 7,400 m: the crossing under the pyramid to the East Ridge has no height or landmark that can be found on our ground",
+  "The listed positions of Camps 2 to 4 do not fit the ground and are not used"
+ ]
+}

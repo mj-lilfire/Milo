@@ -1,0 +1,95 @@
+{
+ "peak": "nanga-parbat",
+ "marks": [
+  {
+   "id": "bazhin",
+   "name": "Bazhin Notch",
+   "lat": 35.2462763,
+   "lon": 74.5920288,
+   "source": "OpenStreetMap node/5338705650"
+  }
+ ],
+ "anchors": [
+  {
+   "name": "Base Camp",
+   "lat": 35.2588751,
+   "lon": 74.5169806
+  },
+  {
+   "name": "foot of the buttress, Camp 1 height",
+   "lat": 35.256153,
+   "lon": 74.549606,
+   "alt": [
+    4900,
+    5100
+   ],
+   "kind": "glacier",
+   "sure": "fair",
+   "basis": "Base Camp is a mapped point. The glacier leads from it to the foot of the buttress on the left of the Diamir Face, at the described height",
+   "sources": [
+    "OpenStreetMap node/6332718653",
+    "ExplorersWeb and Alan Arnette reports, Wikipedia (verified/nanga-parbat.md)"
+   ]
+  },
+  {
+   "name": "above the Kinshofer Wall, Camp 2 height",
+   "lat": 35.252994,
+   "lon": 74.560384,
+   "alt": [
+    6000,
+    6200
+   ],
+   "kind": "gully",
+   "sure": "weak",
+   "basis": "Described as an icy gully with a 150 to 200 m rock wall at its top. Several gullies run side by side here and our ground does not show which one, or the wall",
+   "sources": [
+    "ExplorersWeb and Alan Arnette reports, Wikipedia (verified/nanga-parbat.md)"
+   ]
+  },
+  {
+   "name": "edge of the Bazhin Basin, Camp 4 height",
+   "lat": 35.254168,
+   "lon": 74.574682,
+   "alt": [
+    7000,
+    7400
+   ],
+   "kind": "ridge",
+   "sure": "fair",
+   "basis": "The route is described as climbing the buttress on the left side of the face to the edge of the Bazhin Basin. One crest does that and ends at the rim of a wide, gentle basin below the mapped Bazhin Notch",
+   "sources": [
+    "OpenStreetMap node/5338705650",
+    "ExplorersWeb and Alan Arnette reports, Wikipedia (verified/nanga-parbat.md)"
+   ]
+  },
+  {
+   "name": "across the Bazhin Basin",
+   "lat": 35.246225,
+   "lon": 74.582381,
+   "alt": [
+    7200,
+    7600
+   ],
+   "kind": "face",
+   "sure": "weak",
+   "basis": "Described as crossing the basin to a gully below the summit block. The crossing line is not known",
+   "sources": [
+    "ExplorersWeb and Alan Arnette reports, Wikipedia (verified/nanga-parbat.md)"
+   ]
+  },
+  {
+   "name": "summit",
+   "at": "summit",
+   "kind": "gully",
+   "sure": "weak",
+   "basis": "Described as a gully, the summit block and a rocky ridge. Climbers themselves report choosing the wrong gully, and our ground cannot settle it",
+   "sources": [
+    "ExplorersWeb and Alan Arnette reports, Wikipedia (verified/nanga-parbat.md)"
+   ]
+  }
+ ],
+ "left_out": [
+  "The listed positions of Camps 1 to 4 have no source and are not used",
+  "A Wikiloc track of this route was not used: its author says it was drawn by hand"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "peak": "makalu",
+ "extentKm": 32.0,
+ "lat0": 27.88972,
+ "lon0": 87.08889,
+ "size": 504,
+ "value": "0 = all filled from 30 m data, 255 = all real 8 m data; row 0 north, column 0 west",
+ "realPercent": 90.9
+}

@@ -1,0 +1,68 @@
+{
+ "peak": "makalu",
+ "marks": [
+  {
+   "id": "makalu-la",
+   "name": "Makalu La",
+   "lat": 27.9106692,
+   "lon": 87.0779267,
+   "source": "OpenStreetMap node/9859714920, saddle, 7,427 m"
+  }
+ ],
+ "anchors": [
+  {
+   "name": "foot of the slope below Makalu La, Camp 2 height",
+   "lat": 27.909576,
+   "lon": 87.067546
+  },
+  {
+   "name": "Makalu La",
+   "lat": 27.9106692,
+   "lon": 87.0779267,
+   "alt": [
+    7400,
+    7500
+   ],
+   "kind": "face",
+   "sure": "fair",
+   "basis": "The pass is a mapped point. One broad slope leads up to it on the Nepal side, from the described height of Camp 2, about 6,600 m. The exact line through its two rock bands is not known",
+   "sources": [
+    "OpenStreetMap node/9859714920",
+    "ExplorersWeb climbers' guide and Himalayan Database notes (verified/makalu.md)"
+   ]
+  },
+  {
+   "name": "foot of the upper face, Camp 4 height",
+   "lat": 27.901453,
+   "lon": 87.081572,
+   "alt": [
+    7600,
+    7800
+   ],
+   "kind": "glacier",
+   "sure": "fair",
+   "basis": "Described as easy glacier rising about 200 m from the pass to the foot of the upper face. The ground north of the ridge does exactly that",
+   "sources": [
+    "ExplorersWeb climbers' guide and Himalayan Database notes (verified/makalu.md)"
+   ]
+  },
+  {
+   "name": "summit",
+   "at": "summit",
+   "kind": "gully",
+   "sure": "weak",
+   "basis": "Described as glacier, then the French Couloir, then the summit ridge. The couloir is too narrow to see on our ground and sources disagree on its height, so this only joins its two ends. The summit dot is on the highest ground, about 25 m from the published position, which has not been independently verified",
+   "sources": [
+    "ExplorersWeb climbers' guide and Himalayan Database notes (verified/makalu.md)"
+   ]
+  }
+ ],
+ "left_out": [
+  "Everything below about 6,600 m: no camp there has a position and three glacier basins would fit",
+  "The listed positions of Camps 1 to 4 and the French Couloir have no source and are not used"
+ ],
+ "summit_at": [
+  27.8899,
+  87.08909
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "id": "makalu",
+ "peak": "makalu",
+ "route": "makalu-nw-ridge",
+ "summit": [
+  27.890126,
+  87.089042
+ ],
+ "summit_m": 8463,
+ "fps": 24,
+ "seconds": 24,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 17,
+ "cloud": "A lenticular cap well above the summit and thin mist in the Barun valley below 5,500 m.",
+ "light": "Last hour of a May afternoon. Low gold light from the west-northwest on the face and the pass.",
+ "sun_stands_for": "2025-05-14T17:20 local time",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 283.25,
+   "height": 15.69
+  },
+  {
+   "t": 24,
+   "azimuth": 283.25,
+   "height": 15.69
+  }
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 338,
+   "km": 16.5,
+   "alt": 8000,
+   "hfov": {
+    "16x9": 19,
+    "9x16": 11
+   },
+   "summit_at": {
+    "16x9": [
+     0.5183,
+     0.37
+    ],
+    "9x16": [
+     0.5342,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 6.5,
+   "bearing": 336.5,
+   "km": 16.4,
+   "alt": 8050,
+   "hfov": {
+    "16x9": 19,
+    "9x16": 11
+   },
+   "summit_at": {
+    "16x9": [
+     0.5183,
+     0.37
+    ],
+    "9x16": [
+     0.5342,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "bearing": 322,
+   "km": 16,
+   "alt": 9000,
+   "hfov": {
+    "16x9": 22,
+    "9x16": 12.6
+   },
+   "summit_at": {
+    "16x9": [
+     0.45,
+     0.17
+    ],
+    "9x16": [
+     0.4,
+     0.36
+    ]
+   }
+  },
+  {
+   "t": 24,
+   "bearing": 320,
+   "km": 15.8,
+   "alt": 9100,
+   "hfov": {
+    "16x9": 21.5,
+    "9x16": 12.4
+   },
+   "summit_at": {
+    "16x9": [
+     0.45,
+     0.17
+    ],
+    "9x16": [
+     0.4,
+     0.36
+    ]
+   }
+  }
+ ]
+}

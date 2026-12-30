@@ -1,0 +1,54 @@
+{
+ "peak": "cho-oyu",
+ "anchors": [
+  {
+   "name": "shoulder at Camp 1 height",
+   "lat": 28.107287,
+   "lon": 86.627706
+  },
+  {
+   "name": "level section, Camp 2 height",
+   "lat": 28.10142,
+   "lon": 86.641962,
+   "alt": [
+    7000,
+    7200
+   ],
+   "kind": "ridge",
+   "sure": "weak",
+   "basis": "Described as going from 6,400 m over an ice cliff at about 6,700 to 6,800 m to a flat section at 7,000 to 7,100 m. One broad crest on the northwest side has a level section at that height. The ice cliff itself is not visible on our ground",
+   "sources": [
+    "Himalayan Database notes and a 1998 expedition account (verified/cho-oyu.md)"
+   ]
+  },
+  {
+   "name": "below the Yellow Band, Camp 3 height",
+   "lat": 28.100698,
+   "lon": 86.64909,
+   "alt": [
+    7350,
+    7550
+   ],
+   "kind": "face",
+   "sure": "weak",
+   "basis": "An even slope to the described height",
+   "sources": [
+    "Himalayan Database notes and a 1998 expedition account (verified/cho-oyu.md)"
+   ]
+  },
+  {
+   "name": "summit",
+   "at": "summit",
+   "kind": "face",
+   "sure": "weak",
+   "basis": "Described as the Yellow Band, then slopes to a wide flat summit plateau at about 8,100 m, then the true summit on its far side. The plateau is there; the line to it is not fixed by anything",
+   "sources": [
+    "Himalayan Database notes and a 1998 expedition account (verified/cho-oyu.md)"
+   ]
+  }
+ ],
+ "left_out": [
+  "Everything below about 6,400 m: no camp there has a position",
+  "The listed positions of the camps have no source and are not used"
+ ]
+}

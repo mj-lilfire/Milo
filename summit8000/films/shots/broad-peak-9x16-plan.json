@@ -37,10 +37,10 @@
    "kind": "note",
    "start": 10.7,
    "end": 20.7,
-   "text": "Summit ridge: least certain.\nNot for navigation.",
-   "y": 0.5132,
+   "text": "Dashed: approximate, not mapped.\nLeast certain near the summit.\nNot for navigation.",
+   "y": 0.6011,
    "size": 28,
-   "x": 0.6384
+   "x": 0.5
   },
   {
    "kind": "credit",

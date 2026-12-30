@@ -1,0 +1,9 @@
+{
+ "peak": "broad-peak",
+ "extentKm": 32.0,
+ "lat0": 35.8108,
+ "lon0": 76.5683,
+ "size": 504,
+ "value": "0 = all filled from 30 m data, 255 = all real 8 m data; row 0 north, column 0 west",
+ "realPercent": 83.6
+}
