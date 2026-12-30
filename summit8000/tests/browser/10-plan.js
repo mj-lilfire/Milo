@@ -522,7 +522,7 @@ run('plan view', async (browser) => {
       bg: getComputedStyle(document.querySelector('#view .plan')).backgroundColor,
       note: document.querySelector('#view .pl-play__embedded')?.innerText ?? '',
     }));
-    check('overlay layout: the Plan, History and Replay tabs are shown', info.tabs === 'live hazards weather view3d plan history replay', info.tabs);
+    check('overlay layout: the Plan, History and Replay tabs are shown', info.tabs === 'live hazards weather view3d plan history references replay', info.tabs);
     check('overlay layout: the Plan view has no viewport hole, draws no terrain and paints its own background',
       info.holes === 0 && info.canvases === 0 && info.bg === 'rgb(10, 13, 16)' && /planned positions are not sent to the host/.test(info.note), JSON.stringify(info).slice(0, 160));
     await p.getByRole('button', { name: 'Play on terrain' }).click();
