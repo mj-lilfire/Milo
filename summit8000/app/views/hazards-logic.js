@@ -17,6 +17,20 @@ export const OVERLAY_CLASSES = Object.freeze([
   { id: 'lee', label: 'Lee loading', short: 'Lee', color: '#B9A8FF', mark: 'L' },
 ]);
 
+// How serious a type of ground each class is, 0 to 1. The same number goes to a 3D host.
+const CLASS_LEVEL = Object.freeze({ avalanche: 1, runout: 0.6, lee: 0.4 });
+const FALL_LEVELS = Object.freeze([0, 0.33, 0.67, 1]); // by FALL_LEVEL: moderate, high, very high
+export function classLevel(id, value = 1) {
+  return id === 'fall' ? (FALL_LEVELS[value] ?? 1) : (CLASS_LEVEL[id] ?? 0.5);
+}
+
+// Outline of an area by level, and the two lines said with it: the same limits and the same words
+// as the Unreal viewer (S8KEmbedSubsystem.cpp, ReadHazards and GetCaptions). A test compares them.
+export const OUTLINE_LEVELS = Object.freeze({ solid: 0.8, dashed: 0.5 });
+export const outlineFor = (level) => (level >= OUTLINE_LEVELS.solid ? 'solid' : level >= OUTLINE_LEVELS.dashed ? 'dashed' : 'dotted');
+export const HAZARD_NOTE = 'Hazard areas from slope shape only. Not an avalanche forecast.';
+export const HAZARD_KEY = 'Outline: solid most serious, dashed middle, dotted least.';
+
 export const FALL_LEVEL = Object.freeze({ 'not-indicated': 0, moderate: 1, high: 2, 'very-high': 3 });
 
 const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
@@ -181,8 +195,7 @@ export function overlayCells(samples, enabled, cellKm) {
       drawn = true;
       cells.push({
         x: s.x, y: s.y, sizeKm: cellKm, kind: c.id, color: c.color,
-        // Fall consequence has three levels, shown as three strengths of the same colour.
-        opacity: c.id === 'fall' ? 0.3 + 0.2 * v : 0.75,
+        level: classLevel(c.id, Number(v)), // decides the outline; the fill is flat
       });
     }
   }

@@ -12,6 +12,7 @@ import {
   createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear,
 } from './embed.js';
 import { initReader, initLayout, bindPopover, icon } from './glass.js';
+import { observeGlassRects } from './glassRects.js';
 import { createTerrainLoader } from './terrainLoader.js';
 import { teamView } from './views/live-logic.js';
 import { routeHazardCells } from './views/hazards-logic.js';
@@ -47,7 +48,7 @@ if (embed.panel) document.documentElement.dataset.panel = embed.panel;
 const panelPart = embed.mode === 'panel' ? PANEL_PARTS[embed.panel].part : null;
 
 initLayout(embed.mode);
-initReader(embed.mode);
+const reader = initReader(embed.mode);
 
 const $ = (id) => document.getElementById(id);
 const viewEl = $('view');
@@ -371,7 +372,7 @@ function startBridge() {
     store, transport,
     role: embed.mode === 'panel' ? 'panel' : 'ui',
     sourceId: sourceIdFor(embed),
-    capabilities: ['route', 'markers', 'hazardCells', ...(embed.mode === 'overlay' ? ['viewportRect'] : [])],
+    capabilities: ['route', 'markers', 'hazardCells', ...(embed.mode === 'overlay' ? ['viewportRect', 'glassRects'] : [])],
     toShared,
     applyShared: createApplyShared({ dataset, selectRoute: (id, opts) => { selectRoute(id, opts).catch(reportFatal); } }),
   });
@@ -403,6 +404,11 @@ function startBridge() {
   bridge.on('problem', (p) => console.warn(`Bridge: ${p.code}: ${p.message}`));
   bridge.on('error', (p) => console.warn(`Bridge: a peer reported ${p.code}: ${p.message}`));
   for (const type of ['hello', 'ready', 'ping', 'pong']) bridge.on(type, refreshDriver);
+  if (embed.mode === 'overlay') {
+    // The host blurs its own picture under the shells once it knows where they are.
+    const hostBlur = () => reader.setHostBlur(bridge.peers().some((p) => p.role === 'viewer' && p.capabilities.includes('glassBlur')));
+    for (const type of ['hello', 'viewer']) bridge.on(type, hostBlur);
+  }
 
   store.subscribe((st, prev) => {
     deriveShared(st, prev);
@@ -420,6 +426,7 @@ function startBridge() {
     refreshDriver();
   }
   watchHole();
+  if (embed.mode === 'overlay') observeGlassRects((rects) => bridge.send('glassRects', rects), { hole: () => holeEl });
   updateHostStatus();
 }
 

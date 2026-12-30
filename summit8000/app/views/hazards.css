@@ -30,14 +30,19 @@ html[data-layout="desk"] .hz .tv__hud { right: calc(var(--edge) + var(--right-w)
 
 .hz-kindhead { display: flex; align-items: baseline; gap: 10px; }
 .hz-classes { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.hz-toggle { justify-content: flex-start; padding: 0 12px; gap: 8px; font-size: 13px; }
+.hz-toggle { justify-content: flex-start; padding: 0 12px 0 11px; gap: 7px; font-size: 13px; }
 .hz-toggle[aria-pressed="true"]::after { content: "\2713"; margin-left: auto; font-size: 13px; }
-/* Each class has a pattern of its own beside its colour, on a dark tile so it reads on the light fill too. */
-.hz-swatch { flex: none; width: 20px; height: 16px; border-radius: 4px; background-color: var(--glass-solid); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
-.hz-swatch--avalanche { background-image: repeating-linear-gradient(135deg, currentColor 0 3px, transparent 3px 6px); }
-.hz-swatch--runout { background-image: radial-gradient(currentColor 1.6px, transparent 2px); background-size: 6px 6px; background-position: 1px 1px; }
-.hz-swatch--fall { background-image: repeating-linear-gradient(0deg, currentColor 0 2px, transparent 2px 5px); }
-.hz-swatch--lee { background-image: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px); }
+/* A swatch is drawn as the area is on the map: flat fill, and an outline by level. On a dark tile, so it reads on the light fill too. */
+.hz-toggle__key { flex: none; display: inline-flex; padding: 2px; border-radius: 4px; background: var(--glass-solid); }
+.hz-swatches { display: inline-flex; gap: 2px; }
+.hz-swatch { position: relative; flex: none; display: inline-block; width: 18px; height: 14px; border: 2px solid currentColor; }
+.hz-swatch::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0.32; }
+.hz-swatch:not(:only-child) { width: 12px; }
+.hz-swatch--dashed { border-style: dashed; }
+.hz-swatch--dotted { border-style: dotted; }
+.hz-outline { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.hz-outline > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.hz-outline .hz-swatch { width: 18px; height: 12px; border-width: 1.5px; color: var(--text-1); }
 .hz-classkey { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .hz-classkey dt { font-size: 12.5px; font-weight: 600; }
 .hz-classkey dd { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text-2); display: flex; flex-direction: column; }
