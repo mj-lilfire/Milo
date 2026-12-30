@@ -6,7 +6,7 @@
 import { store, DEFAULT_LAYERS, routePatch } from './store.js';
 import { buildSampleScenario, localTimeFor } from './scenario.js';
 import { el, clear, fill, errorPanel, fmtClock, fmtDate, fmtNum, FAR_DATE_DAYS } from './ui.js';
-import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect, hostsReadHazardClass, hostsShowHazardNotes } from './bridge.js';
+import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect, hostsReadHazardClass, hostsShowHazardNotes, hostsFly } from './bridge.js';
 import {
   PANEL_PARTS, sourceIdFor, isSceneDriver, toShared, createApplyShared, createScenePublisher,
   createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear, syncCloudLook, hazardInfo, createHazardRefusals,
@@ -163,9 +163,13 @@ const ctx = {
   store, core, embed, createTerrainView: (container, opts) => terrainViewFactory(container, opts),
   loadTerrain: (peakId) => ready.then(() => loadTerrain(peakId)),
   openRoute: (routeId) => openRoute(routeId),
+  // A flyover the 3D host flies by itself (flight.js). on(fn): fn({ at, source }), fn({ joined }) or fn({ present: [source] }).
+  hostFlight: { send: (p) => bridge?.send('flight', p) ?? false, count: () => hostSources().length, on: (fn) => { flightListeners.add(fn); return () => flightListeners.delete(fn); } },
   covers: () => cover !== null, flatGlobe: wanted.get('globe') === 'flat',
 };
 
+const flightListeners = new Set();
+const hostSources = () => (bridge?.peers() ?? []).filter((p) => p.role === 'viewer').map((p) => p.source);
 let chosenRoute = null;
 /** Opens a route in the Live view. The view on screen stays until the terrain is there. */
 async function openRoute(routeId) {
@@ -523,6 +527,10 @@ function startBridge() {
   // What the 3D host says it can do decides what this page offers.
   const hostCan = (what) => bridge.peers().some((p) => p.role === 'viewer' && p.capabilities.includes(what));
   for (const type of ['hello', 'viewer']) bridge.on(type, () => store.set({ hostClouds: hostCan('cloudLook') }));
+  const toFlights = (event) => { for (const fn of [...flightListeners]) fn(event); };
+  for (const type of ['hello', 'ready', 'viewer', 'pong']) bridge.on(type, () => { store.set({ hostFlies: hostsFly(bridge.peers()) }); toFlights({ present: hostSources() }); });
+  bridge.on('hello', (p, msg) => { if (p.role === 'viewer') toFlights({ joined: msg.source }); });
+  bridge.on('flightAt', (at, msg) => toFlights({ at, source: msg.source }));
   syncCloudLook({ store, send: (type, payload) => bridge.send(type, payload) });
   if (embed.mode === 'overlay') {
     // The host blurs its own picture under the shells once it knows where they are.

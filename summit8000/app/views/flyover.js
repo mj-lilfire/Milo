@@ -6,12 +6,14 @@ import { el, fill, fmtRange } from '../ui.js';
 import { icon, layout, onLayout, segments } from '../glass.js';
 import { freeFrame } from '../camera.js';
 import { followParts, followPath, circlePath, easeAlong, timeAlong, aim, approach, passingAt, FLY } from '../flyover-path.js';
+import { createHostFlight, posesOf, flightProblem, wayAt, FLIGHT, HOST_WORDS } from '../flight.js';
 import * as C from '../capture.js';
 import * as G from '../gpx.js';
 import { shareHash, shortHash, SHORT_LOSES, placeOf, SAVE_BLOCKED, SAVE_UNSURE } from '../share.js';
 
 const SPEEDS = [0.5, 1, 2];
-const HOST_HZ = 20; // camera messages a second to a 3D host, which puts its camera at each one at once
+const HOST_HZ = 20; // camera messages a second to a 3D host that does not fly by itself: it puts its camera at each one at once
+let leftOpen = null; // the flyover that was open in a 3D host when the view was last closed, for a word about it
 const BLEND_S = 2.4;
 const DEG = Math.PI / 180;
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -33,7 +35,7 @@ const closerFor = (tanHalfW) => Math.min(1.8, Math.max(0.7, Math.sqrt(0.5 / tanH
  *   placementFor(terrain): core routePlacement for this route. onOpen(open): panels fold away or come back.
  * reframe(): what lies over the picture has changed. Returns { bar, chips, trackNote, stop() }.
  */
-export function createFlyover({ root, view, store, peak, route, terrain, placement, embedded, light, loadTerrain, placementFor, overRow, getMinutes, getStandId, getRouteLine, onOpen = () => {}, reframe = () => {} }) {
+export function createFlyover({ root, view, store, peak, route, terrain, placement, embedded, light, hostFlight = null, loadTerrain, placementFor, overRow, getMinutes, getStandId, getRouteLine, onOpen = () => {}, reframe = () => {} }) {
   const off = [];
   const quietMedia = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
   const still = () => quietMedia?.matches === true;
@@ -58,13 +60,14 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   const share = el('button', { type: 'button', class: 'glass-button fly__share', 'aria-expanded': 'false', 'aria-label': 'Save or share', 'aria-controls': 'fly-share', onClick: () => (panel.hidden ? openShare() : closeShare(true)) }, glyph('share'), el('span', { class: 'fly__sharelong' }, 'Save or share'), el('span', { class: 'fly__shareshort', 'aria-hidden': 'true' }, 'Share'));
   const done = el('button', { type: 'button', class: 'glass-button fly__done', onClick: () => close(true) }, 'Done');
   const say = el('p', { class: 'fly__say', role: 'status' });
+  const ended = el('p', { class: 'fine fly__ended', role: 'status', hidden: true });
   const why = el('p', { class: 'fine fly__why', id: 'fly-why', hidden: mapped }, 'No mapped line for this route');
   // Always in view while the panels are away, on a phone too, where the strip goes with the sheet.
   const notes = el('p', { class: 'fine fly__notes' }, [C.NOT_A_PHOTO, C.SNOW_NOTE, C.NOT_FOR_NAVIGATION, mapped && '\u00a9\u00a0OpenStreetMap\u00a0contributors', ...(view.drawn?.().warnings ?? [])].filter(Boolean).join(' \u00b7 '));
   const well = el('div', { class: 'fly__well' },
     el('div', { class: 'fly__row fly__row--top' }, modeSeg, speedSeg, piece, share, done),
     el('div', { class: 'fly__row fly__row--play' }, play, prev, next, scrub, time),
-    why, say, notes);
+    ended, why, say, notes);
   const bar = el('section', { class: 'fly', 'aria-label': 'Flyover' }, well);
   // A track of the user's own over the terrain says what it is for as long as it is there.
   const trackNote = el('div', { class: 'glass-plate fly-track', hidden: true }, el('span', { class: 'glass-label-safety' }, G.IMPORT_LABEL),
@@ -76,7 +79,11 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   root.append(dock);
 
   // ---------- the path ----------
-  const fovDeg = () => { const b = root.getBoundingClientRect(); return embedded ? 2 * Math.atan(b.height / b.width) / DEG : 38; }; // the host's lens is 90 degrees wide
+  const secondsOf = () => (s.mode === 'circle' ? FLY.circleSeconds : Math.min(FLY.maxSeconds, Math.max(FLY.minSeconds, Math.round(s.parts[s.part].lengthKm * FLY.secondsPerKm))));
+  const fovDeg = () => { const b = root.getBoundingClientRect(); return embedded && !flies() ? 2 * Math.atan(b.height / b.width) / DEG : FLIGHT.fovDeg; }; // a host's own lens is 90 degrees wide; for a flight it takes the page's
+  // In a 3D host that flies by itself: the path goes out once, and the host says where it is on it.
+  const flies = () => embedded && hostFlight !== null && store.get().hostFlies === true && !still();
+  const hosted = createHostFlight({ send: (p) => hostFlight?.send(p) ?? false, hosts: () => hostFlight?.count() ?? 0, onChange: () => fromHost() });
   const seen = (e) => e && e.isConnected && !e.hidden;
   let frameNow = null;
   function measure() {
@@ -96,7 +103,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     s.path = pathFor(s.mode, s.part, closer, s.path?.kind === 'circle' && s.t > 0 && s.mode === 'circle' ? s.path.at(0).fromDeg : bearingNow());
     s.key = key;
   }
-  const spot = () => s.path.at(easeAlong(s.t, s.path.seconds));
+  const spot = () => s.path.at(hosted.active ? wayAt(s.path, s.t) : easeAlong(s.t, s.path.seconds));
   const poseNow = () => aim(spot(), frameNow);
   function put(pose, force = false) {
     if (!embedded) { view.setPose(pose); return; }
@@ -110,6 +117,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   function open() {
     if (s.open) return;
     s.open = true;
+    ended.hidden = true;
     root.classList.add('is-flying');
     onOpen(true);
     placeNote();
@@ -117,7 +125,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   }
   function close(refocus = false) {
     if (!s.open) return;
-    pause(true);
+    endHosted(); pause(true);
     s.open = false; s.t = 0; s.ended = false; s.path = null; s.key = ''; s.step = -1; s.away = true;
     root.classList.remove('is-flying');
     view.setFlight?.(null); s.names = '';
@@ -129,13 +137,13 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   function setMode(id) {
     if (s.mode === id || (id === 'follow' && !mapped)) return;
     const was = s.playing;
-    pause(true);
+    endHosted(); pause(true);
     Object.assign(s, { mode: id, part: 0, t: 0, ended: false, path: null, key: '', away: true, step: -1 });
     show();
     if (was) start(); else if (s.open && still()) stepTo(0);
   }
-  function setPart(i) { pause(true); Object.assign(s, { part: i, t: 0, ended: false, path: null, key: '', away: true, step: -1 }); show(); }
-  function setSpeed(v) { s.speed = v; show(); }
+  function setPart(i) { endHosted(); pause(true); Object.assign(s, { part: i, t: 0, ended: false, path: null, key: '', away: true, step: -1 }); show(); }
+  function setSpeed(v) { s.speed = v; hosted.speed(v); show(); }
   async function readyGround() {
     // A page inside a 3D host loads no terrain of its own until something needs it. This does: the camera must not go through the ground.
     if (s.ground || !embedded) return true;
@@ -153,6 +161,8 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     closeShare();
     open();
     if (!await readyGround()) return;
+    if (flies()) { flyHosted('play'); return; }
+    if (hosted.active) { endHosted(); s.path = null; s.key = ''; s.away = true; } // a host has come that has to be led pose by pose
     if (s.ended || s.t >= 1) { s.t = 0; s.ended = false; s.away = true; if (s.mode === 'circle') { s.path = null; s.key = ''; } }
     ensurePath();
     if (s.away) { s.blend = { way: approach(view.getPose?.() ?? hostPose() ?? poseNow(), poseNow(), s.ground), k: 0 }; s.away = false; s.v = 0; }
@@ -161,8 +171,32 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     show();
   }
   const hostPose = () => { const c = store.get().camera; return c ? { position: { xKm: c.positionKm[0], yKm: c.positionKm[1], altM: c.altM }, target: { xKm: c.targetKm[0], yKm: c.targetKm[1], altM: c.targetAltM } } : null; };
+  /** Sends the path to the host, or tells the one it has to go on. action: 'play', or 'pause' to wait at fromT (seconds). */
+  function flyHosted(action, fromT = null) {
+    if (hosted.active) { if (fromT !== null) hosted.seek(fromT); else hosted.play(); return; }
+    s.path = null; s.key = ''; ensurePath();
+    const poses = posesOf(s.path, frameNow), problem = flightProblem(s.path, frameNow, poses, s.ground);
+    if (problem) { console.warn(`Flyover not sent to the 3D host: ${problem}.`); tell(HOST_WORDS.unchecked); return; }
+    hosted.start({ name: `${s.mode}-${route.id}${s.part ? `-${s.part + 1}` : ''}`, peakId: peak.id, peakName: peak.name, closed: s.path.closed, poses, speed: s.speed, action, fromT: fromT ?? 0 });
+  }
+  function endHosted() { if (!hosted.active) return; hosted.stop(); s.playing = false; s.ended = false; cancelAnimationFrame(s.raf); s.raf = 0; }
+  /** The host's word, or this page's own guess between two of them, on the screen. */
+  function fromHost() {
+    if (s.stopped || !hosted.active || !s.path) return;
+    Object.assign(s, { t: hosted.time / hosted.seconds, playing: hosted.state === 'playing', ended: hosted.ended, away: false, blend: null, v: 0 });
+    words(); show();
+    if (s.playing && !s.raf) s.raf = requestAnimationFrame(hostTick);
+  }
+  function hostTick() {
+    s.raf = 0;
+    if (s.stopped || !hosted.active || hosted.state !== 'playing') return;
+    if (!hosted.watch()) s.t = hosted.time / hosted.seconds;
+    words();
+    s.raf = requestAnimationFrame(hostTick);
+  }
   /** now: stop where it is. Otherwise it slows to a stop over about half a second. */
   function pause(now = false) {
+    if (hosted.active) { hosted.pause(); return; }
     if (!s.playing && !s.blend && !s.raf) return;
     s.playing = false;
     if (now || s.blend) { if (s.blend) s.away = true; s.blend = null; s.v = 0; cancelAnimationFrame(s.raf); s.raf = 0; }
@@ -189,8 +223,17 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     words();
     if (s.playing || s.blend || s.v > 0) s.raf = requestAnimationFrame(tick); else show();
   }
+  let seekAt = 0, seekLater = 0;
   scrub.addEventListener('input', async () => {
     const t = Number(scrub.value) / 1000;
+    if (flies()) {
+      if (!await readyGround()) return;
+      // Ten places a second are enough while the handle is dragged; the last one always goes.
+      const go = () => { seekAt = performance.now(); const now = Number(scrub.value) / 1000; if (!s.stopped && s.open) flyHosted('pause', now * (hosted.active ? hosted.seconds : secondsOf())); };
+      clearTimeout(seekLater);
+      if (performance.now() - seekAt > 100) go(); else seekLater = setTimeout(go, 100);
+      return;
+    }
     pause(true); s.playing = false;
     if (!await readyGround()) return;
     ensurePath();
@@ -202,6 +245,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   // Reduced motion: the same path as a few still views, moved between by hand.
   async function stepTo(i) {
     open();
+    endHosted();
     if (!await readyGround()) return;
     ensurePath();
     const stops = s.path.stops, n = stops.length;
@@ -227,15 +271,16 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     const pass = p.kind === 'follow' ? passingAt(p.passes, km) : null;
     const names = [summitId, ...(p.kind === 'follow' ? p.passes.filter((q) => Math.abs(q.sKm - km) < 0.7).map((q) => q.id) : [])].filter(Boolean);
     if (names.join() !== s.names) { s.names = names.join(); view.setFlight?.(names); }
+    if (hosted.words) { tell(hosted.words); return; }
     if (still()) return;
     const part = p.kind === 'follow' && s.parts.length > 1 ? `Piece ${s.part + 1} of ${s.parts.length}. ` : '';
-    tell(s.ended ? p.endText : p.kind === 'circle' ? 'One turn round the summit, clockwise.' : s.t < 0.07 ? `${part}${p.startText}` : pass ? passText(pass) : `${part}Following the mapped line, ${p.lengthKm.toFixed(1)} km.`);
+    tell(s.ended ? p.endText : p.kind === 'circle' ? (hosted.active ? 'Round the summit, clockwise, until you stop it.' : 'One turn round the summit, clockwise.') : s.t < 0.07 ? `${part}${p.startText}` : pass ? passText(pass) : `${part}Following the mapped line, ${p.lengthKm.toFixed(1)} km.`);
   }
   const summitId = placement.waypoints.at(-1)?.id ?? null;
 
   function show() {
     const quiet = still(), hostGone = embedded && store.get().viewerPresent !== true;
-    dock.hidden = hostGone || view.webgl === false || (!embedded && !terrain);
+    dock.hidden = (hostGone && !s.open) || view.webgl === false || (!embedded && !terrain);
     chips.hidden = dock.hidden;
     // At rest it is a small control on the terrain, so a plate; while flying it is the one panel, so glass.
     bar.classList.toggle('glass', s.open); bar.classList.toggle('glass-plate', !s.open);
@@ -246,6 +291,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     if (play.dataset.label !== label) { play.dataset.label = label; fill(play, glyph(s.playing ? 'pause' : 'play'), el('span', {}, label)); }
     // Without motion the same button opens the steps, and then gives way to them.
     play.hidden = quiet && s.open;
+    play.disabled = scrub.disabled = hostGone;
     prev.hidden = next.hidden = !(quiet && s.open);
     prev.disabled = s.step <= 0; next.disabled = s.path ? s.step >= s.path.stops.length - 1 : false;
     for (const n of [scrub, time, speedSeg]) n.hidden = !s.open || quiet;
@@ -325,7 +371,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     const cancel = el('button', { type: 'button', class: 'glass-button', hidden: true, onClick: () => save.job?.abort('cancelled') }, 'Cancel');
     const go = el('button', { type: 'button', class: 'glass-button-primary', 'data-save': 'video', 'aria-describedby': 'fly-block-vid', onClick: () => record() }, place.save === 'no' ? 'Record and show it here' : 'Record video');
     const choices = el('div', { class: 'fly-share__choices' });
-    const seconds = () => { const base = s.mode === 'circle' ? FLY.circleSeconds : Math.min(FLY.maxSeconds, Math.max(FLY.minSeconds, Math.round(s.parts[s.part].lengthKm * FLY.secondsPerKm))); return base / s.speed; };
+    const seconds = () => secondsOf() / s.speed;
     async function record() {
       closeResult();
       pause(true);
@@ -569,19 +615,38 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   });
 
   // ---------- wiring ----------
-  const arrange = () => { if (layout() === 'desk') chips.remove(); else overRow().append(chips); placeNote(); if (s.open && s.path) { ensurePath(); if (!s.playing && !s.away) put(poseNow()); } show(); };
+  const arrange = () => { if (layout() === 'desk') chips.remove(); else overRow().append(chips); placeNote(); if (s.open && s.path && !hosted.active) { ensurePath(); if (!s.playing && !s.away) put(poseNow()); } show(); };
   off.push(onLayout(() => arrange()));
   const onSize = () => { if (s.open && s.path) { measure(); if (!s.playing && !s.away && !embedded) put(poseNow()); } };
   window.addEventListener('resize', onSize);
   off.push(() => window.removeEventListener('resize', onSize));
-  const onQuiet = () => { if (still()) pause(true); show(); };
+  const onQuiet = () => { if (still()) { if (hosted.active) { endHosted(); s.path = null; s.key = ''; } pause(true); } show(); };
   quietMedia?.addEventListener?.('change', onQuiet);
   off.push(() => quietMedia?.removeEventListener?.('change', onQuiet));
   off.push(store.subscribe((a, b) => {
     // In a 3D host: the camera was moved there, by the person at it.
-    if (embedded && a.camera !== b.camera && !s.sending && (s.playing || s.blend)) { pause(true); s.away = true; }
-    if (a.viewerPresent !== b.viewerPresent) { if (!a.viewerPresent) close(); show(); }
+    if (embedded && !hosted.active && a.camera !== b.camera && !s.sending && (s.playing || s.blend)) { pause(true); s.away = true; }
+    if (embedded && a.viewerPresent !== b.viewerPresent) {
+      if (!a.viewerPresent && s.open) { if (hosted.active) hosted.end(HOST_WORDS.gone, { tellHost: false }); else pause(true); }
+      show();
+      if (s.open) tell(a.viewerPresent ? 'The 3D host is there again. Press Play to go on.' : HOST_WORDS.gone);
+    }
+    if (a.hostFlies !== b.hostFlies && a.hostFlies !== true && a.viewerPresent) hosted.end(HOST_WORDS.mixed);
   }));
+  if (hostFlight && embedded) {
+    let greet = 0;
+    off.push(hostFlight.on((e) => {
+      if (e.at) hosted.receive(e.at, e.source);
+      if (e.present) hosted.left(e.present);
+      // Said at the start of every connection, twice at times: one new sending is enough.
+      if (e.joined && hosted.active) { clearTimeout(greet); greet = setTimeout(() => { if (flies()) hosted.joined(); }, 250); }
+    }), () => clearTimeout(greet));
+  }
+  if (embedded && leftOpen) {
+    ended.textContent = `The flyover of ${leftOpen.name} ended when another ${leftOpen.peakId !== peak.id ? 'mountain' : leftOpen.routeId !== route.id ? 'route' : 'view'} was opened.`;
+    ended.hidden = false;
+  }
+  leftOpen = null;
   arrange();
   if (!embedded && view.webgl !== false) gpx.restore();
   measure();
@@ -589,6 +654,9 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   return {
     bar, chips, trackNote, lightChanged,
     stop() {
+      if (embedded && s.open) leftOpen = { name: peak.name, peakId: peak.id, routeId: route.id };
+      clearTimeout(seekLater);
+      endHosted(); // said before anything of the next peak or view goes out
       s.stopped = true;
       save.job?.abort('the view was closed');
       cancelAnimationFrame(s.raf);
@@ -596,6 +664,6 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
       for (const u of Object.values(save.url)) if (u) URL.revokeObjectURL(u);
     },
     /** For the browser checks. */
-    state: s, video, start, stepTo,
+    state: s, video, start, stepTo, hosted,
   };
 }

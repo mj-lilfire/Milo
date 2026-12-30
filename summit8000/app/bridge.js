@@ -11,6 +11,8 @@
 //
 // This module has no imports and touches no globals at load, so it runs in browsers and in Node.
 
+import { cleanFlight, cleanFlightAt } from './flight.js';
+
 export const PROTOCOL_VERSION = 1;
 export const DEFAULT_MAX_BYTES = 1024 * 1024; // measured in UTF-16 code units of the JSON text
 // Characters kept free for the envelope around a payload. send() refuses a payload whose JSON is
@@ -27,7 +29,7 @@ export const UE_RECEIVE_GLOBAL = 'summit8000Receive';
 export const BROADCAST_CHANNEL_NAME = 'summit8000-bridge-v1';
 
 export const MESSAGE_TYPES = Object.freeze([
-  'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook',
+  'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook', 'flight', 'flightAt',
   'pick', 'cameraChanged', 'level', 'error', 'ping', 'pong',
 ]);
 export const SHARED_KEYS = Object.freeze([
@@ -314,6 +316,10 @@ const PAYLOADS = {
     }
     return out;
   },
+  // Added (additive): a flyover the host flies by itself, and where it has got to (app/flight.js; unreal/EMBED.md, section 11).
+  // Not kept for a host that joins later: a flight belongs to the moment it was asked for.
+  flight: (p) => cleanFlight(p) ?? INVALID,
+  flightAt: (p) => cleanFlightAt(p) ?? INVALID,
   pick(p) {
     const positionKm = xy(p.positionKm);
     if (positionKm === INVALID || !isNum(p.altM)) return INVALID;
@@ -359,6 +365,11 @@ export function hostsReadHazardClass(peers) {
 export function hostsShowHazardNotes(peers) {
   const hosts = [...peers].filter((p) => p.role !== 'ui' && p.role !== 'panel');
   return hosts.length > 0 && hosts.every((p) => p.role === 'viewer' && p.ready && p.capabilities.includes('hazardNotes'));
+}
+/** Whether a flyover can go out as one `flight`: every 3D host present flies by itself. A host that does not would stand still. */
+export function hostsFly(peers) {
+  const hosts = [...peers].filter(isHost);
+  return hosts.length > 0 && hosts.every((p) => p.capabilities.includes('flight'));
 }
 const withoutClass = (payload) => ({ ...payload, cells: payload.cells.map((c) => (c.length > 4 ? c.slice(0, 4) : c)) });
 

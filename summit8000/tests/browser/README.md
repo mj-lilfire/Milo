@@ -94,3 +94,8 @@ window sizes. `NOTE_SHOTS=<folder>` keeps the pictures. The pixel reader is in `
 `21-gpx.js` checks the GPX export (read back with the browser's own XML reader) and the import of a track: files
 that are refused, a track far away, its label on the map, in flight and in a picture, kept after a reload, gone
 after Remove, no request sent and nothing of it in the link.
+
+`22-host-flight.js` checks smooth flyovers in the 3D host (unreal/EMBED.md, section 11) against the mock host, whose
+flight (`app/embed/mock-flight.js`) is the C++ written again: `tests/flight.test.js` compares the two. It covers play, pause, speed,
+place, the end, a round, a click on the mountain, refusals, a host that goes, restarts or comes late, two hosts, hosts
+without `flight`, another peak or view, and less motion. Mock host options: `?flight=0`, `?flight2=0`, `?lift=<metres>`.
