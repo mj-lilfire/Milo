@@ -121,4 +121,4 @@ A `marks` entry in an approx file names a mapped pass. With `say` (for example "
 
 `note_without_dashes` in `films.json` makes a second plan, `ID-SHAPE-without-dashes-plan.json`: the same film with its dashed part and the words about it left out. Give `overlay.py` that file to switch.
 
-When to dash and when to leave a gap (creative director, 30 December 2026): dashed if the possible ways start and end at the same places and lie within about 400 m of each other, with the size of the doubt in the caption; otherwise a gap.
+When to dash and when to leave a gap (creative director, 30 December 2026): dashed if the possible ways start and end at the same places and lie within 500 m of each other (a firm limit), with the true size of the doubt in the caption; otherwise a gap.
