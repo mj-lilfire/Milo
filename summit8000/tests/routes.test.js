@@ -666,7 +666,7 @@ test('only a mapped line is offered as the route; straight links are kept apart 
   }
   assert.match(sampledLineText(placementOf('nanga-parbat-kinshofer').pl), /^straight lines between placed waypoints, which are not the route$/);
   assert.equal(sampledLineText(placementOf('everest-south-col').pl), 'the mapped route line (with straight joins, not mapped, to waypoints off it: 0.71 km in all)');
-  assert.match(sampledLineText(placementOf('lhotse-west-face').pl), /^the mapped route line \(with straight joins, not mapped, to waypoints off it: 0\.67 km in all\) and, where nothing is mapped, straight lines/);
+  assert.match(sampledLineText(placementOf('lhotse-west-face').pl), /^the mapped route line \(with straight joins, not mapped, to waypoints off it: 1\.18 km in all\) and, where nothing is mapped, straight lines/);
   assert.equal(sampledLineText(placementOf('dhaulagiri-ne-ridge').pl), null);
 });
 

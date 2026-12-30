@@ -261,6 +261,7 @@ function credits(g) {
   for (const f of list('terrain').filter((x) => x !== 'index.json')) if (json(`terrain/${f}`).attribution !== glo.attribution) fail(`${f} has another credit line`);
   for (const f of list('terrain/hma')) { const h = json(`terrain/hma/${f}`); if (h.citation !== hma.citation || h.attribution !== glo.attribution) fail(`hma/${f} has another credit line`); }
   flag(/remainder is from memory/); flag(/liability disclaimer/);
+  const named = json('data/peaks.json'), peakName = (id) => named.find((p) => p.id === id).name;
   const osm = routes.find((r) => r.routeLine).routeLine.attribution, L = weather.LICENCE_NOTES, tech = `${NOTE}verified/technical.md`;
   for (const [what, file, re] of [['guide citation', tech, /\[Indicate subset used\]/], ['guide date', tech, /\[Date Accessed\]/], ['HMA licence gap', tech, /No licence name and no statement on commercial use or redistribution was found/], ['ECMWF gap', tech, /required attribution text/]]) if (!re.test(text(file))) fail(`${file}: ${what}`);
   const lines = routes.filter((r) => r.routeLine).length, pos = routes.flatMap((r) => r.waypoints).filter((w) => /^osm/.test(w.positionSource?.kind ?? '') || w.positionDerived?.osmId).length, wiki = routes.flatMap((r) => r.waypoints).filter((w) => w.positionSource?.kind === 'wikipedia');
@@ -279,7 +280,8 @@ function credits(g) {
       wording: 'part', status: 'The citation was read in the provider\u2019s guide. The stored line leaves out two items the guide asks for, and the licence was not found.',
       links: ['https://doi.org/10.5067/KXOVQ9L172S2', 'https://nsidc.org/data/hma_dem8m_mos/versions/1', 'https://nsidc.org/sites/default/files/hma_dem8m_mos-v001-userguide_1.pdf'] },
     { id: 'osm', name: 'OpenStreetMap', use: 'terrain', lines: [osm], licence: 'Open Database Licence (ODbL) 1.0. Share-alike.',
-      usedFor: `${pos} waypoint positions and the mapped line of ${lines} routes. In the Unreal viewer, also the outlines of glaciers.`,
+      usedFor: `${pos} waypoint positions and the mapped line of ${lines} routes. In the Unreal viewer, also the outlines of glaciers. How each line came about:`,
+      made: routes.filter((r) => r.routeLine).map((r) => ({ route: `${peakName(r.peakId)}, ${r.name.replace(/\s*\(.*\)\s*$/, '')}`, words: r.routeLine.made?.words ?? fail(`${r.id}: the mapped line does not say how it was drawn`) })),
       conditions: ['The credit must be shown with the data.', 'A database made from it and shared publicly must be offered under the same licence.', 'data/ROUTES-LICENCE-NOTE.md lists the fields that come from it.'],
       wording: 'unread', status: 'The project\u2019s notes do not record that the licence page was read.',
       links: ['https://www.openstreetmap.org/copyright', 'https://opendatacommons.org/licenses/odbl/1-0/'] },

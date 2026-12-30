@@ -102,6 +102,8 @@ export function createApplyShared({ dataset, selectRoute }) {
   };
 }
 
+// A summit the sources disagree on says so in its name: the host's label shows nothing else.
+const hostName = (w) => (w.disputeShort ? `${w.name.replace(/\s*\(.*\)\s*$/, '')} (${w.disputeShort})` : w.name);
 const needsNoCheck = (w) => w.positionVerified || (w.kind === 'summit' && w.sourcing === 'sourced');
 
 /**
@@ -141,7 +143,7 @@ export function routeScene(route, peak, { placement = null, terrain = null } = {
     routeId: route.id, peakId: peak.id, name: route.name,
     polyline: mapped ? mapped.points : [],
     waypoints: sent.map((p) => ({
-      id: p.id, name: p.name, kind: p.kind, positionKm: [round(p.x, 4), round(p.y, 4)], altM: Math.round(p.altM),
+      id: p.id, name: hostName(p), kind: p.kind, positionKm: [round(p.x, 4), round(p.y, 4)], altM: Math.round(p.altM),
       position: p.positionVerified ? 'verified' : p.sourcing === 'derived' ? 'derived' : 'unverified',
       placed: true, positionVerified: p.positionVerified, placement: p.sourcing,
     })),
@@ -152,7 +154,7 @@ export function routeScene(route, peak, { placement = null, terrain = null } = {
     ...(pl.usesOsm ? { attribution: `${OSM_CREDIT} (ODbL)` } : {}),
     placementChecked: checked,
     notPlaced: notSent.map((w) => ({
-      id: w.id, name: w.name, kind: w.kind, altM: Math.round(w.altM),
+      id: w.id, name: hostName(w), kind: w.kind, altM: Math.round(w.altM),
       reason: [w.sourcing === 'unverified' && 'position has no source',
         !w.placed ? w.reason : w.sourcing !== 'unverified' && 'not sent: this page could not check its position against the terrain'].filter(Boolean).join('; ').slice(0, 300),
     })),

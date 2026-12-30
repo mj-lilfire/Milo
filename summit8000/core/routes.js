@@ -146,6 +146,21 @@ function checkRouteLine(rl, errors) {
   if (!Array.isArray(rl.points) || rl.points.length < 2) { errors.push('routeLine.points: expected an array of at least 2 [lat, lon] pairs'); return; }
   const bad = rl.points.findIndex((p) => !(Array.isArray(p) && p.length === 2 && isNum(p[0]) && isNum(p[1]) && p[0] >= -90 && p[0] <= 90 && p[1] >= -180 && p[1] <= 180));
   if (bad >= 0) errors.push(`routeLine.points[${bad}]: expected [lat, lon] numbers in range`);
+  // How the line came about, for the reader: words for lists and files, short for pictures, and per
+  // stretch (point indices from..to) what is said while it is flown, with the tags it rests on.
+  const m = rl.made;
+  if (m !== undefined) {
+    const starts = [0, ...(rl.breaksAfter ?? []).map((i) => i + 1)], s = m?.stretches;
+    if (!isObj(m) || !isStr(m.words) || !isStr(m.short) || !Array.isArray(s) || !s.length) errors.push('routeLine.made: expected { words, short, stretches }');
+    else {
+      if (!s.every((q) => isObj(q) && Number.isInteger(q.from) && Number.isInteger(q.to) && q.to > q.from && isStr(q.kind) && isStr(q.flying) && Array.isArray(q.ways) && q.ways.length && q.ways.every((w) => OSM_ID_RULE.test(w?.osmId) && isObj(w.tags)))) errors.push('routeLine.made.stretches: expected { from, to, kind, flying, ways: [{ osmId, tags }] }');
+      else if (s[0].from !== 0 || s.at(-1).to !== rl.points.length - 1 || !s.every((q, i) => i === 0 || q.from === s[i - 1].to || (q.from === s[i - 1].to + 1 && starts.includes(q.from)))) errors.push('routeLine.made.stretches: do not cover the line from its first point to its last');
+    }
+  }
+  // Stretches taken from another route's line (tools/build_shared_lines.mjs).
+  if (rl.shared !== undefined && !(Array.isArray(rl.shared) && rl.shared.length && rl.shared.every((s) => isObj(s) && Number.isInteger(s.afterPoint) && s.afterPoint >= 0 && s.afterPoint < rl.points.length - 1 && isKebab(s.from) && isStr(s.words) && isStr(s.reason)))) {
+    errors.push('routeLine.shared: expected [{ afterPoint, from, words, reason }] when present');
+  }
   if (rl.breaksAfter !== undefined) {
     const b = rl.breaksAfter;
     // Ascending, and every piece keeps at least two points.
@@ -518,7 +533,9 @@ function mappedLine(rl, peak) {
   return {
     points, cum, pieces, reversed, breaks: new Set(after),
     lengthKm: pieces.reduce((a, pc) => a + pc.lengthKm, 0),
-    source: rl.source, osmWayIds: rl.osmWayIds ?? [], attribution: rl.attribution ?? OSM_CREDIT, note: rl.note ?? null,
+    // How it was drawn, with the stretches in the order the points have here.
+    made: rl.made ? { words: rl.made.words, short: rl.made.short, stretches: rl.made.stretches.map((s) => ({ from: reversed ? n - 1 - s.to : s.from, to: reversed ? n - 1 - s.from : s.to, kind: s.kind, flying: s.flying })).sort((a, b) => a.from - b.from) } : null,
+    source: rl.source, osmWayIds: rl.osmWayIds ?? [], attribution: rl.attribution ?? OSM_CREDIT, note: rl.note ?? null, sharedWords: (rl.shared ?? []).map((s) => s.words),
   };
 }
 
@@ -915,7 +932,7 @@ export function placementNotes(placement, { straightLinks = false } = {}) {
   if (placement.mapped) {
     const m = placement.mapped;
     out.push(`Route line: ${m.source}, drawn point for point as mapped. ${m.stops} Where nothing is mapped no route line is drawn.`);
-    out.push(...m.breakTexts);
+    out.push(...(m.made ? [m.made.words] : []), ...m.sharedWords, ...m.breakTexts);
     const legs = placement.legs.filter((l) => l.joinText);
     const nameOf = (id) => shortWpName(placement.waypoints.find((w) => w.id === id)?.name ?? id);
     if (legs.length) out.push(`Straight joins: some waypoints lie off the mapped line, so figures for these legs include a straight stretch that is not mapped. ${legs.map((l) => `${nameOf(l.fromId)} to ${nameOf(l.toId)} ${l.joinText}`).join('; ')}.`);

@@ -48,6 +48,7 @@ export function routeGpx({ peak, route, placement, withUnsourced = false }) {
     'NOT FOR NAVIGATION. Positions are approximate and not surveyed.',
     segments.length ? `The track is the line mapped in OpenStreetMap, in ${segments.length} unbroken ${segments.length === 1 ? 'piece' : 'pieces, each a segment of its own; nothing joins them'}. It carries no heights.` : '',
     routeNotes(placement).join(' '),
+    [placement.mapped?.made?.words, ...(placement.mapped?.sharedWords ?? [])].filter(Boolean).join(' '),
     'Heights of waypoints are listed heights, not measured at these positions. Each waypoint says where its position comes from.',
     noSource.length ? (withUnsourced ? `Included although no source was found for the position: ${names(noSource)}.` : `Left out, because no source was found for the position: ${names(noSource)}.`) : '',
     notPlaced.length ? `Left out, because the position does not match the ground: ${names(notPlaced)}.` : '',
@@ -60,7 +61,7 @@ export function routeGpx({ peak, route, placement, withUnsourced = false }) {
 <gpx version="1.1" creator="Summit 8000" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
 <metadata><name>${xml(`${peak.name}: ${route.name}. Not for navigation`)}</name><desc>${xml(desc)}</desc>${osm ? `<copyright author="OpenStreetMap contributors"><license>${ODBL_URL}</license></copyright>` : ''}<keywords>not for navigation, approximate</keywords></metadata>
 ${put.map(wpt).join('\n')}
-${segments.length ? `<trk><name>${xml(`${route.name}, mapped line. Not for navigation`)}</name><desc>${xml(`${OSM_CREDIT} (ODbL). ${routeNotes(placement).join(' ')}`.trim())}</desc>
+${segments.length ? `<trk><name>${xml(`${route.name}, mapped line. Not for navigation`)}</name><desc>${xml(`${OSM_CREDIT} (ODbL). ${[placement.mapped?.made?.words, ...routeNotes(placement)].filter(Boolean).join(' ')}`.trim())}</desc>
 ${segments.map((s) => `<trkseg>\n${s.map(([lat, lon]) => point('trkpt', lat, lon)).join('\n')}\n</trkseg>`).join('\n')}
 </trk>` : `<!-- ${NO_MAPPED_LINE} -->`}
 </gpx>

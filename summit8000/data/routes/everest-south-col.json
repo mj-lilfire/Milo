@@ -754,6 +754,68 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Base camp to summit, 611 points, contiguous. Ways tagged highway=path, note \"No 'path'. Main route according to Strava heatmap 2022-2023.\" The camp nodes are not members of the relation; they are matched by name.",
+    "made": {
+      "words": "The line is on OpenStreetMap, drawn from a heatmap of walkers’ tracks, not surveyed.",
+      "short": "Line from walkers’ tracks, not surveyed.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 610,
+          "kind": "heatmap",
+          "flying": "Drawn from a heatmap of walkers’ tracks, not surveyed.",
+          "ways": [
+            {
+              "osmId": "way/1274622141",
+              "tags": {
+                "highway": "path",
+                "sac_scale": "difficult_alpine_hiking",
+                "source": "strava"
+              }
+            },
+            {
+              "osmId": "way/1380301536",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "gravel"
+              }
+            },
+            {
+              "osmId": "way/1576804925",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "ice"
+              }
+            },
+            {
+              "osmId": "way/1576804926",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "ice"
+              }
+            },
+            {
+              "osmId": "way/518618562",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "ice"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "points": [
       [28.0025843, 86.8552975],
       [28.0025607, 86.8555333],

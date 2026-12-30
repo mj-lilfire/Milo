@@ -2,7 +2,7 @@
 // core/routes.js routePlacement and says it in words. Every output that uses hazard results
 // (core/hazard.js) shows these words: ground without a mark must not read as ground without hazard.
 
-import { gapMappedStretches, routeLines, sampledLineText } from './routes.js';
+import { gapMappedStretches, routeLines, sampledLineText, OFF_LINE_KM } from './routes.js';
 
 export const NOT_NO_HAZARD = 'This does not mean there is no hazard.';
 export const SECTION_TEXT_MAX = 120; // what the Unreal viewer reads of one entry (S8KEmbedHazards.h)
@@ -87,7 +87,12 @@ export function hazardCoverage(placement, { peakName = 'this peak' } = {}) {
     const blame = [...new Set(mine.flatMap((q) => q.blame))];
     const reasons = !placement.checked ? [noTerrain] : why(blame);
     const more = group === 'notChecked' ? parts.map((q) => `Only the mapped line ${q.where} is checked there (${q.lengthKm.toFixed(1)} km).`)
-      : group === 'estimated' ? mine.filter((q) => q.mapped).map((q) => `${q.label} follows the mapped line up to a position that has no source.`) : [];
+      : group === 'estimated' ? mine.filter((q) => q.mapped).map((q) => {
+        // A line that ends well short of that position is followed for part of the way only.
+        const km = Math.max(0, ...q.blame.map((w) => (legs[q.index].straightJoins ?? []).find((j) => j.id === w.id)?.km ?? 0));
+        return km > OFF_LINE_KM ? `${q.label} follows the mapped line for part of the way, then a straight line of ${km.toFixed(1)} km to a position that has no source.`
+          : `${q.label} follows the mapped line up to a position that has no source.`;
+      }) : [];
     lines.push({ group, text: [`${title}: ${names.join(', ')}.`, ...reasons.map((t) => `${cap(t)}.`), ...more].join(' ') });
   }
   const reasons = placement.checked ? why([...new Set(sections.flatMap((q) => q.blame))]) : [noTerrain];

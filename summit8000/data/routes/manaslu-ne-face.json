@@ -430,6 +430,28 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Points are given base camp to summit (the way is stored summit to base camp). The way note cites a trip report at thecloudocean.com (not fetched; host not on the allowed list) as the description of the climb.",
+    "made": {
+      "words": "The line is on OpenStreetMap as an alpine tour with no visible trail. Its mapper points to a trip report for the climb; how the line was drawn is not stated.",
+      "short": "How the line was drawn is not stated.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 57,
+          "kind": "tour",
+          "flying": "An alpine tour with no visible trail; how it was drawn is not stated.",
+          "ways": [
+            {
+              "osmId": "way/1221352571",
+              "tags": {
+                "highway": "alpine_tour",
+                "note": "For a description of the climb, see https://thecloudocean.com/2024/04/02/manaslureport/#day-by-day-climbing-schedule-and-route. Fixed ropes, jumar and rappel techniques: clearly beyond what can be expressed in sac_scale",
+                "trail_visibility": "no"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "points": [
       [28.5940526, 84.6001815],
       [28.5936787, 84.5994151],

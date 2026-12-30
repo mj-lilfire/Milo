@@ -8,6 +8,9 @@ import { toLocalKm, summitKm, routePlacement, validateDataset, validatePeaks, wa
 import { fromSummitText } from '../app/views/view3d-logic.js';
 import { summitHeightNote } from '../app/ui.js';
 import { routeNotes } from '../app/flyover-path.js';
+import { captionWords } from '../app/capture.js';
+import { routeScene } from '../app/embed.js';
+import { sanitizePayload } from '../app/bridge.js';
 import { groundKm, routeGpx } from '../app/gpx.js';
 import { loadIndexedTerrain } from './helpers/terrain-files.js';
 
@@ -162,4 +165,20 @@ test('the data check refuses a summit waypoint that is not at the peak\u2019s su
   assert.ok(validatePeaks([{ ...peaks[0], summit: { lat: 1 } }]).length >= 2);
   const { x, y } = toLocalKm(peaks[0].summit.lat, peaks[0].summit.lon, peaks[0].lat, peaks[0].lon);
   assert.deepEqual(summitKm(peaks[0]), { x, y });
+});
+
+test('no disputed summit is called the true one, in the data, a message, a label, a picture or a file; the host gets the dispute in the name', () => {
+  // The History pages quote sources on parties that reached the true summit or stopped short of it. Those are the
+  // sources' words about the mountain, not about where a marker stands, and are left as they are.
+  const names = {};
+  for (const { p, r } of routes.filter((x) => x.p.summit.dispute)) {
+    const pl = routePlacement(r, p, loadIndexedTerrain(p.id)), w = pl.waypoints.at(-1), out = sanitizePayload('route', routeScene(r, p, { placement: pl }));
+    assert.equal(out.ok, true);
+    names[p.id] = out.payload.waypoints.at(-1).name;
+    const pictures = captionWords({ peak: p, route: r, terrain: loadIndexedTerrain(p.id), placement: pl, drawn: { light: 'L' } });
+    for (const [where, t] of Object.entries({ data: JSON.stringify([p, r]), message: JSON.stringify(out.payload), list: waypointStatusLine(w), picture: JSON.stringify(pictures), gpx: routeGpx({ peak: p, route: r, placement: pl, withUnsourced: true }), sources: JSON.stringify(sources[p.id]) })) assert.doesNotMatch(t, /true[- ]summit/i, `${p.id}: ${where}`);
+  }
+  assert.deepEqual(names, { 'broad-peak': 'Main Summit (one of two points, 405 m apart)', shishapangma: 'Main Summit (one of three points, up to 381 m apart)' });
+  const other = routes.find((x) => x.p.id === 'manaslu');
+  assert.equal(routeScene(other.r, other.p, { terrain: loadIndexedTerrain('manaslu') }).waypoints.at(-1).name, other.r.waypoints.at(-1).name, 'any other summit keeps its name');
 });

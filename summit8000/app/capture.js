@@ -32,6 +32,9 @@ const INK = '10, 14, 20', LIGHT = '#F4F7FA', SOFT = '#CDD6DF', AMBER = '#FFA23A'
 
 // ---------- the words ----------
 
+/** What a picture says of the route line: how far it goes, and in few words how it was drawn. */
+export const lineNotes = (placement, opts) => [...routeNotes(placement, opts), ...(placement?.mapped?.made ? [placement.mapped.made.short] : [])];
+
 /**
  * The notes a picture must carry for what is drawn in it.
  *   drawn: { light, route, dashed, imported, hazards, sample, look, warnings }: the light, in words; the route line and the camps, and so how far the
@@ -47,7 +50,7 @@ export function requiredNotes(drawn = {}, placement = null) {
     ...(drawn.sample ? [SAMPLE_NOTE] : []),
     NOT_A_PHOTO, SNOW_NOTE,
     drawn.light,
-    ...(drawn.route ? routeNotes(placement, { dashed: drawn.dashed }) : []),
+    ...(drawn.route ? lineNotes(placement, { dashed: drawn.dashed }) : []),
     ...(drawn.imported ? [IMPORT_NOTE] : []),
     ...(drawn.warnings ?? []),
     ...(drawn.look ? [LOOK_NOTE] : []),
@@ -72,13 +75,15 @@ export function captionWords({ peak, route = null, terrain, placement = null, wi
   const mapped = withRoute && Boolean(placement?.mapped);
   const osmCamps = withRoute && !mapped && Boolean(placement?.placed.some((w) => w.usesOsm));
   const n = placement?.counts;
+  const made = placement?.mapped?.made ?? null;
   const positions = withRoute && n ? [n.sourced && `${n.sourced} sourced`, n.derived && `${n.derived} derived`, n.unverifiedDrawn && `${n.unverifiedDrawn} with no source`, n.notPlaced && `${n.notPlaced} not placed`].filter(Boolean).join(', ') : '';
   return {
     name: peak.name,
     height: `${Math.round(peak.elevationM).toLocaleString('en-GB')} m`,
     route: withRoute && route ? String(route.name).replace(/\s*\(.*\)\s*$/, '') : null,
     notes: requiredNotes({ ...drawn, route: withRoute }, placement),
-    plain: [NOT_A_PHOTO, SNOW_NOTE, drawn.light, ...(withRoute ? routeNotes(placement, { dashed: drawn.dashed }) : [])], // said in white; the rest are warnings
+    optional: withRoute && made && !made.stretches.some((q) => q.kind === 'estimated') ? [made.short] : [], // layoutCaption may leave these out
+    plain: [NOT_A_PHOTO, SNOW_NOTE, drawn.light, ...(withRoute ? lineNotes(placement, { dashed: drawn.dashed }) : [])], // said in white; the rest are warnings
     credits: [
       `Terrain ${terrain.sourceKind === 'glo30' ? 'Copernicus GLO-30' : 'NASA High Mountain Asia'}, ${terrainWording(terrain).grid} grid.`,
       ...terrain.credits.map((c) => `${c.label}: ${c.text}.`),
@@ -136,6 +141,8 @@ export function layoutCaption(ctx, w, h, words) {
   const nameH = wide ? 0 : 82 * u;
   const inner = Math.max(wide ? 100 * u : 0, notesH) + nameH;
   const top = Math.round(h - pad * 1.2 - inner);
+  // In a shape whose band would grow too tall, the words on how the line was drawn give way; an estimated line always says so.
+  if ((h - top) / h > MAX_BAND_SHARE && words.optional?.some((n) => words.notes.includes(n))) return layoutCaption(ctx, w, h, { ...words, notes: words.notes.filter((n) => !words.optional.includes(n)) });
   let y = top + pad * 0.55;
   if (wide) {
     say(words.name, pad, y + 44 * u, nameFont, LIGHT);

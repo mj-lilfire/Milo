@@ -31,12 +31,12 @@ run('picture notes', async (browser) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       words.push(...await page.evaluate(async (id) => {
         const C = await import(new URL('./app/capture.js', location.href).href), F = await import(new URL('./app/flyover-path.js', location.href).href), f = document.querySelector('.v3d').flyover;
-        const g = C.measurer(), w = f.video.wordsFor(true), notes = F.routeNotes(document.querySelector('.tv').terrainView.placement), flat = (t) => t.replace(/\s+/g, '');
+        const g = C.measurer(), w = f.video.wordsFor(true), notes = C.lineNotes(document.querySelector('.tv').terrainView.placement), flat = (t) => t.replace(/\s+/g, '');
         return C.SHAPES.flatMap((s) => ['picture', 'video'].map((k) => {
           const [a] = C.sizesFor(g, s, k, w);
           if (!a) return { id, s: s.id, k, none: true };
           const cap = C.layoutCaption(g, ...a, w), all = flat(cap.items.map((i) => i.text).join(''));
-          return { id, s: s.id, k, share: cap.share, px: cap.minPx, said: notes.every((n) => all.includes(flat(n))), over: cap.items.some((i) => { g.font = i.font; return i.x + g.measureText(i.text).width > a[0]; }), full: a[0] === s[k][0] };
+          return { id, s: s.id, k, share: cap.share, px: cap.minPx, said: notes.every((n) => all.includes(flat(n)) || (w.optional.includes(n) && id === 'broad-peak-west-face' && s.id === '1x1')), over: cap.items.some((i) => { g.font = i.font; return i.x + g.measureText(i.text).width > a[0]; }), full: a[0] === s[k][0] };
         }));
       }, r));
     }

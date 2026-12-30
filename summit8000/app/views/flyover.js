@@ -5,7 +5,7 @@
 import { el, fill, fmtRange } from '../ui.js';
 import { icon, layout, onLayout, segments } from '../glass.js';
 import { freeFrame } from '../camera.js';
-import { followParts, followPath, circlePath, easeAlong, timeAlong, aim, approach, passingAt, FLY } from '../flyover-path.js';
+import { followParts, followPath, circlePath, easeAlong, timeAlong, aim, approach, passingAt, madeAt, FLY } from '../flyover-path.js';
 import { createHostFlight, posesOf, flightProblem, wayAt, FLIGHT, HOST_WORDS } from '../flight.js';
 import * as C from '../capture.js';
 import * as G from '../gpx.js';
@@ -257,11 +257,13 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     put(poseNow(), true);
     show(); words();
     const st = stops[s.step], pass = s.path.passes.find((p) => p.id === st.passId);
-    tell(`View ${s.step + 1} of ${n}. ${pass ? passText(pass) : /[.!?]$/.test(st.text) ? st.text : `${st.text}.`}`);
+    tell(`View ${s.step + 1} of ${n}. ${pass ? `${passText(pass)}${madeText(s.path, pass.sKm, true)}` : /[.!?]$/.test(st.text) ? st.text : `${st.text}.`}`);
   }
 
   // ---------- what is said ----------
   const passText = (p) => `${p.name} \u00b7 ${fmtRange(p.altMinM, p.altMaxM)} m \u00b7 ${p.status}${p.offKm > FLY.sayOffKm ? ` \u00b7 ${Math.round(p.offKm * 100) * 10} m from the line` : ''}`;
+  // How the stretch under the camera was drawn. Beside a camp only an estimated one says so: that line is long already.
+  const madeText = (p, km, beside = false) => { const q = p.kind === 'follow' ? madeAt(p, km) : null; return q && (!beside || q.kind === 'estimated') ? `${beside ? '.' : ''} ${q.flying}` : ''; };
   function tell(text) { if (s.said !== text) { s.said = text; say.textContent = text; } }
   function words() {
     if (!s.path) return;
@@ -275,7 +277,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     if (hosted.words) { tell(hosted.words); return; }
     if (still()) return;
     const part = p.kind === 'follow' && s.parts.length > 1 ? `Piece ${s.part + 1} of ${s.parts.length}. ` : '';
-    tell(s.ended ? p.endText : p.kind === 'circle' ? (hosted.active ? 'Round the summit, clockwise, until you stop it.' : 'One turn round the summit, clockwise.') : s.t < 0.07 ? `${part}${p.startText}` : pass ? passText(pass) : `${part}Following the mapped line, ${p.lengthKm.toFixed(1)} km.`);
+    tell(s.ended ? p.endText : p.kind === 'circle' ? (hosted.active ? 'Round the summit, clockwise, until you stop it.' : 'One turn round the summit, clockwise.') : s.t < 0.07 ? `${part}${p.startText}` : pass ? `${passText(pass)}${madeText(p, km, true)}` : `${part}Following the mapped line, ${p.lengthKm.toFixed(1)} km.${madeText(p, km)}`);
   }
   const summitId = placement.waypoints.at(-1)?.id ?? null;
 
