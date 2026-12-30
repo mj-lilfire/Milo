@@ -11,9 +11,10 @@ import { createBridge, sanitizePayload, sanitizeStatePatch, readEmbedMode, LIMIT
 import {
   PANEL_PARTS, DRIVER_ORDER, sourceIdFor, isSceneDriver, toShared, createApplyShared, routeScene, markersScene,
   hazardScene, sunForClock, openingCameraShared, cameraReadout, createScenePublisher, markerNear,
+  hazardStatusScene, hazardInfo, createHazardRefusals, HAZARD_OFF_REASON,
 } from '../app/embed.js';
 import { teamView } from '../app/views/live-logic.js';
-import { routeHazardCells } from '../app/views/hazards-logic.js';
+import { routeHazardCells, hostHazardState, hazardWords, HAZARD_SAY } from '../app/views/hazards-logic.js';
 import { routePolylineKm, routePlacement } from '../core/routes.js';
 import * as hazard from '../core/hazard.js';
 
@@ -393,6 +394,9 @@ test('the scene publisher sends only while this page has the job, and only what 
   await settle();
   assert.deepEqual(sent.map(([t]) => t), ['route', 'markers', 'hazardCells']);
   assert.equal(sent[2][1].cells.length, 0, 'Hazards layer off: an empty set');
+  assert.equal(sent[2][1].status, 'working', 'an empty set of a layer that is off is neither a failure nor an answer');
+  assert.equal(sent[2][1].reason, HAZARD_OFF_REASON);
+  assert.equal(store.get().hazardScene, null);
   // The terrain is asked for once, to decide which waypoints are placed on it.
   assert.deepEqual(terrainAsked, ['everest'], 'the terrain is loaded once to place the waypoints');
   assert.equal(sent[0][1].placementChecked, true);
@@ -412,8 +416,8 @@ test('the scene publisher sends only while this page has the job, and only what 
   sent.length = 0;
   store.set({ layers: { ...store.get().layers, hazards: true } });
   await settle();
-  assert.deepEqual(sent.map(([t]) => t), ['hazardCells']);
-  assert.deepEqual(sent[0][1].cells, [[0.1, 0.1, 7000, 1, 'avalanche']]);
+  assert.deepEqual(sent.map(([t, p]) => [t, p.status, p.cells.length]), [['hazardCells', 'working', 0], ['hazardCells', 'ready', 1]]);
+  assert.deepEqual(sent[1][1].cells, [[0.1, 0.1, 7000, 1, 'avalanche']]);
   assert.deepEqual(terrainAsked, ['everest', 'everest']);
   assert.equal(store.get().hazardScene.sent, 1);
 
@@ -424,13 +428,14 @@ test('the scene publisher sends only while this page has the job, and only what 
   sent.length = 0;
   pub.setViewCells(null);
   await settle();
-  assert.deepEqual(sent.map(([t, p]) => [t, p.cells.length]), [['hazardCells', 1]], 'the layer\'s cells are sent again');
+  assert.deepEqual(sent.map(([t, p]) => [t, p.status, p.cells.length]), [['hazardCells', 'working', 0], ['hazardCells', 'ready', 1]], 'the layer\'s cells are sent again');
 
   sent.length = 0;
   const route = routes['k2-abruzzi'], peak = peakOf(route);
   store.set(routePatch(store.get(), { route, peak, terrain: null, buildScenario: () => buildSampleScenario(route, peak) }));
   await settle();
-  assert.deepEqual(sent.map(([t]) => t), ['route', 'markers', 'hazardCells']);
+  assert.deepEqual(sent.map(([t, p]) => p.status ?? t), ['working', 'route', 'markers', 'ready'], 'the old route\'s cells are cleared before anything is loaded');
+  sent.shift();
   assert.equal(sent[0][1].routeId, 'k2-abruzzi');
   // The stand-in terrain fits only the sourced waypoints without a conflict
   // (Camp 3 lists 7,200 to 7,400 m: 200 m off its 7,000 m).
@@ -447,4 +452,106 @@ test('the scene publisher sends only while this page has the job, and only what 
   await settle();
   assert.deepEqual(sent, []);
   pub.stop();
+});
+
+// ---- the hazard layer is on and nothing is drawn ----------------------------------------------
+
+const flatTerrain = { elevationAt: () => 7000 };
+const oneCell = () => ({ cells: [{ x: 0.1, y: 0.1, kind: 'avalanche', level: 1 }], counts: { avalanche: 1, runout: 0 }, sampled: 4, cellKm: 0.07 });
+const pause = () => new Promise((r) => setTimeout(r, 5));
+function hazardPublisher({ cells = oneCell, terrain = async () => flatTerrain, accept = () => true, on = true } = {}) {
+  const store = createStore({ ...stateFor('everest-south-col'), terrain: flatTerrain });
+  store.set({ layers: { ...store.get().layers, hazards: on } });
+  const sent = [];
+  const pub = createScenePublisher({
+    store, isDriver: () => true, teamView, hazardCellsFor: cells, loadTerrain: terrain, defer: (fn) => fn(),
+    send: (type, payload) => { assert.equal(sanitizePayload(type, payload).ok, true); if (!accept(type, payload)) return false; if (type === 'hazardCells') sent.push(payload); return true; },
+  });
+  return { store, sent, pub, said: () => sent.map((p) => `${p.status} ${p.cells.length}`) };
+}
+
+test('hazard status: ready with cells, ready without any, and failed with its reason', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const none = () => ({ cells: [], counts: { avalanche: 0, runout: 0 }, sampled: 9, cellKm: 0.07 });
+  for (const [name, opts, last, reason] of [
+    ['cells', {}, 'ready 1', null],
+    ['none found', { cells: none }, 'ready 0', null],
+    ['no terrain', { terrain: async () => null }, 'failed 0', /no terrain model/],
+    ['terrain load throws', { terrain: async () => { throw new Error('404'); } }, 'failed 0', /could not be computed \(404\)/],
+    ['an exception', { cells: () => { throw new Error('boom'); } }, 'failed 0', /could not be computed \(boom\)/],
+    ['waypoints not placed', { cells: () => ({ ...none(), sampled: 0 }) }, 'failed 0', /no ground was checked/],
+    ['no height for any cell', { terrain: async () => ({ elevationAt: () => NaN }) }, 'failed 0', /no ground height/],
+    ['the message is refused by the bridge', { accept: (type, p) => type !== 'hazardCells' || p.cells.length === 0 }, 'failed 0', /could not be sent/],
+  ]) {
+    const { store, sent, pub, said } = hazardPublisher(opts);
+    pub.refresh();
+    await pause();
+    assert.deepEqual(said(), ['working 0', last], name);
+    if (reason) assert.match(sent.at(-1).reason, reason, name); else assert.equal(sent.at(-1).reason, undefined, name);
+    assert.equal(store.get().hazardScene.status, last.split(' ')[0], name);
+    pub.stop();
+  }
+});
+
+test('hazard status: a clock tick while the cells are being worked out starts nothing again', async () => {
+  let give, asked = 0;
+  const { store, pub, said } = hazardPublisher({ terrain: () => { asked++; return new Promise((r) => { give = r; }); } });
+  pub.refresh();
+  await pause();
+  store.set({ now: new Date(Date.parse(store.get().now) + 600000).toISOString() });
+  await pause();
+  assert.equal(asked, 1);
+  assert.equal(store.get().hazardScene.status, 'working');
+  // Switched off before the answer: the answer is not sent.
+  store.set({ layers: { ...store.get().layers, hazards: false } });
+  give(flatTerrain);
+  await pause();
+  assert.deepEqual(said(), ['working 0', 'working 0']);
+  assert.equal(store.get().hazardScene, null);
+  pub.stop();
+});
+
+test('hazard status: a view that draws its own cells says working, failed or none found; closing it brings the layer back', async () => {
+  const { sent, pub, said } = hazardPublisher();
+  pub.setViewCells([], flatTerrain, { status: 'working' });
+  pub.setViewCells([], flatTerrain, { status: 'failed', reason: 'why' });
+  assert.equal(sent.at(-1).reason, 'why');
+  pub.setViewCells([], flatTerrain, { status: 'ready' });
+  assert.deepEqual(said(), ['working 0', 'failed 0', 'ready 0']);
+  pub.refresh(); // this page has just become the scene page: the view's set again, not the layer's
+  await pause();
+  assert.deepEqual(said().slice(3), ['ready 0']);
+  pub.setViewCells(null);
+  await pause();
+  assert.deepEqual(said().slice(4), ['working 0', 'ready 1']);
+  pub.stop();
+});
+
+test('a refusal counts when a host names hazardCells, until cells are sent again or the host is gone', () => {
+  const said = [];
+  const r = createHazardRefusals((t) => said.push(t));
+  assert.equal(r.error({ code: 'unsupported-version', message: 'version' }, 'h1', 'viewer'), false);
+  assert.equal(r.error({ code: 'x', message: 'hazardCells bad' }, 'p', 'panel'), false, 'a sibling page draws nothing');
+  assert.equal(r.error({ code: 'invalid-payload', message: 'hazardCells too many' }, 'h1', 'viewer'), true);
+  r.sending();
+  assert.equal(r.error({ code: 'hazardCells', message: '' }, 'h2', null), true);
+  r.present(['h1']);
+  assert.deepEqual(said, ['hazardCells too many', null, 'hazardCells', null]);
+});
+
+test('which sentence a page inside a 3D host shows', () => {
+  const say = (o) => hostHazardState({ viewer: true, ...o }).say;
+  const ready = { status: 'ready', sent: 3 };
+  assert.equal(say({}), 'working', 'nothing heard yet');
+  assert.equal(say({ own: { status: 'working' } }), 'working');
+  assert.equal(say({ own: ready }), null);
+  assert.equal(say({ own: { status: 'ready', sent: 0 } }), 'none');
+  assert.equal(say({ own: { status: 'failed', reason: 'x' } }), 'failed');
+  assert.equal(say({ own: ready, refused: 'hazardCells' }), 'failed');
+  assert.equal(say({ own: ready, viewer: false }), 'working', 'no host draws them');
+  assert.equal(say({ own: ready, layerOn: false }), 'working', 'the host draws nothing while the layer is off');
+  assert.equal(hazardWords({ say: 'failed', why: 'no terrain.' }), `${HAZARD_SAY.failed} No terrain.`);
+  assert.equal(hazardWords({ say: null }), '');
+  // What a docked panel makes of the scene page's message.
+  assert.deepEqual([hazardInfo(hazardStatusScene('failed', 'r')).status, hazardInfo({ cellSizeKm: 1, cells: [] }).status, hazardInfo({ cellSizeKm: 1, cells: [[0, 0, 0, 1]] }).status], ['failed', 'working', 'ready']);
 });

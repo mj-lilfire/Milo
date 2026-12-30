@@ -47,6 +47,7 @@ export const LIMITS = Object.freeze({
 export const WAYPOINT_POSITIONS = Object.freeze(['verified', 'derived', 'unverified']);
 export const WAYPOINT_PLACEMENTS = Object.freeze(['sourced', 'derived', 'unverified']);
 export const HAZARD_CLASSES = Object.freeze(['avalanche', 'runout', 'fall', 'lee']);
+export const HAZARD_STATUSES = Object.freeze(['working', 'ready', 'failed']);
 export const ROUTE_LINE_KINDS = Object.freeze(['mapped', 'derived']);
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
@@ -254,6 +255,9 @@ const PAYLOADS = {
     const out = { cellSizeKm: p.cellSizeKm, cells };
     if (isId(p.kind)) out.kind = p.kind;
     if (typeof p.basis === 'string') out.basis = clip(p.basis, 300);
+    // Added (optional): whether the set is the answer, still being worked out, or could not be made.
+    if (HAZARD_STATUSES.includes(p.status)) out.status = p.status;
+    if (typeof p.reason === 'string' && p.reason) out.reason = clip(p.reason, 200);
     return out;
   },
   viewportRect(p) {
@@ -304,6 +308,19 @@ const PAYLOADS = {
   ping: (p) => (Number.isSafeInteger(p.id) ? { id: p.id } : {}),
   pong: (p) => (Number.isSafeInteger(p.id) ? { id: p.id } : {}),
 };
+
+// A 3D host: it says so in its hello, or it says `ready` without ever having said hello.
+const isHost = (peer) => peer.role === 'viewer' || (peer.ready && peer.role !== 'ui' && peer.role !== 'panel');
+
+/**
+ * Whether hazard cells go out with their class (the fifth entry). A viewer from before the class
+ * drops any cell that has one, so every host present has to list `hazardClass` in its hello. One
+ * message reaches all hosts, so with an older one among them all get four entries.
+ */
+export function hostsReadHazardClass(peers) {
+  return [...peers].every((p) => !isHost(p) || p.capabilities.includes('hazardClass'));
+}
+const withoutClass = (payload) => ({ ...payload, cells: payload.cells.map((c) => (c.length > 4 ? c.slice(0, 4) : c)) });
 
 /** Validates a payload for a known message type. Returns { ok, payload } and never throws. */
 export function sanitizePayload(type, payload, envelope = { seq: MAX_SEQ }) {
@@ -702,6 +719,7 @@ export function createBridge({
   let unsubscribe = null;
   let handshakeTimer = null, helloTimer = null, pingTimer = null;
   let pingId = 0;
+  let classLeftOut = false;    // the last hazardCells went out with four-entry cells
   const peers = new Map();     // source -> { role, capabilities, ready, lastSeen, recent: string[] }
   const register = new Map();  // shared key -> { value, seq, source }: last writer wins
   let previous = {};           // the shared view of the store at the last notification
@@ -748,10 +766,16 @@ export function createBridge({
     for (const p of peers.values()) { if (p.ready) ready = true; if (p.role === 'viewer') viewer = true; }
     peerReady = ready;
     if (viewer !== viewerPresent) { viewerPresent = viewer; emit('viewer', viewer); }
+    // The older host has gone: those that remain get the classes they went without.
+    if (classLeftOut && ready && viewer && latest.has('hazardCells') && hostsReadHazardClass(peers.values())) transmit('hazardCells', latest.get('hazardCells'));
   }
 
   function transmit(type, payload, useSeq) {
     if (!transport || !transportOpen) return false;
+    if (type === 'hazardCells') {
+      classLeftOut = !hostsReadHazardClass(peers.values());
+      if (classLeftOut) payload = withoutClass(payload); // the kept copy keeps its classes
+    }
     const envelope = { type, seq: useSeq ?? nextSeq(), source: id, time: now(), payload };
     let text;
     try { text = encodeMessage(envelope); } catch (err) { problem('encode-failed', String(err?.message ?? err)); return false; }

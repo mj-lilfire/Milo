@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {
   NO_SOURCED_VALUE, OVERLAY_CLASSES, compassPoint, normaliseDeg, hoursText, fixedRopeText, severityText,
   sectionAltRange, shareText, sectionSpan, sectionMidpoint, sectionPose, corridorPoints, classesOf,
-  overlayCells, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, OUTLINE_LEVELS, outlineFor, classLevel, sectionMarks, listedProfile, ticks, profileGeometry,
+  overlayCells, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, OUTLINE_LEVELS, outlineFor, classLevel, sectionMarks, listedProfile, ticks, profileGeometry,
 } from '../app/views/hazards-logic.js';
 import { profileAlong } from '../core/terrain.js';
 import { mergeWithRouteHazards } from '../core/hazard.js';
@@ -144,6 +144,9 @@ test('hazard areas: the outlines and the words are the ones the Unreal viewer us
   assert.ok(cpp.includes(`TEXT("${HAZARD_KEY}")`), HAZARD_KEY);
   assert.equal(HAZARD_COLOUR, 'Colour: type of ground. Outline: how serious, not how likely.');
   assert.ok(cpp.includes(`TEXT("${HAZARD_COLOUR}")`), HAZARD_COLOUR);
+  assert.ok(cpp.includes(`TEXT("${HAZARD_SAY.failed}")`), HAZARD_SAY.failed);
+  assert.equal(HAZARD_SAY.none, 'No ground here meets the slope limits. This does not mean there is no hazard.');
+  assert.equal(HAZARD_SAY.working, 'Hazard areas are not shown yet.');
   const band = cpp.match(/Cell\.Level >= ([\d.]+)f \? 2 : \(Cell\.Level >= ([\d.]+)f \? 1 : 0\)/);
   assert.deepEqual([Number(band[1]), Number(band[2])], [OUTLINE_LEVELS.solid, OUTLINE_LEVELS.dashed]);
   assert.deepEqual(['avalanche', 'runout', 'lee'].map((c) => outlineFor(classLevel(c))), ['solid', 'dashed', 'dotted']);

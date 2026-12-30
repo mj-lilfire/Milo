@@ -1,6 +1,6 @@
 // Hazards: class toggles and the lee-loading wind input change the overlay.
 // 3D view: stand-here, free orbit, time of day and line of sight change camera, sun and readouts.
-import { check, open, boot, words, hazardTable, goView, settle, canvasPixels, gridDiff, shot, run } from './lib.js';
+import { check, open, boot, words, hazardTable, goView, settle, cameraStill, canvasPixels, gridDiff, shot, run } from './lib.js';
 
 // The buttons carry short names; the key under "How this is worked out" gives each class in full with its count.
 const classes = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#view .hz-classkey > div')].map((d) => [
@@ -91,7 +91,7 @@ run('hazards and 3D view', async (browser) => {
 
   // ================= 3D view =================
   await goView(page, 'view3d');
-  await settle(page, 1500);
+  check('3D view: the camera comes to rest after opening', await cameraStill(page, { ms: 1000 }));
   const r0 = await readouts(page);
   const orbit = await canvasPixels(page);
   const title0 = await page.locator('#v3d-title').innerText();
@@ -101,7 +101,7 @@ run('hazards and 3D view', async (browser) => {
 
   // ---- stand here ----
   await page.selectOption('#v3d-stand', 'c4');
-  await settle(page, 1200);
+  check('3D view: the camera comes to rest at Camp 4', await cameraStill(page));
   const r1 = await readouts(page);
   const stand = await canvasPixels(page);
   const head1 = await page.locator('#view .v3d__head').innerText();
@@ -133,12 +133,12 @@ run('hazards and 3D view', async (browser) => {
   // Looking around with the keyboard changes the bearing.
   await page.locator('#view canvas.tv__canvas').focus();
   for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
-  await settle(page, 500);
+  await cameraStill(page);
   const r1b = await readouts(page);
   check('arrow keys turn the view (bearing readout changes)', r1b.bearing !== r1.bearing, `${r1.bearing} -> ${r1b.bearing}`);
 
   await page.getByRole('button', { name: 'Free orbit' }).click();
-  await settle(page, 1200);
+  check('3D view: the camera comes to rest after Free orbit', await cameraStill(page));
   const r2 = await readouts(page);
   check('Free orbit returns to the overview camera', /free orbit/i.test(await page.locator('#view .v3d__head').innerText()) && r2.altitude === r0.altitude && gridDiff(orbit, await canvasPixels(page)) < 0.05, r2.altitude);
 
@@ -210,4 +210,74 @@ run('hazards and 3D view', async (browser) => {
 
   check('the browser preview is described as generated, not photographed', /not photographed/i.test(await page.locator('#view .v3d__note').innerText()));
   check('no console errors or page errors on the 3D view', errors.length === 0, errors.slice(0, 4).join(' | '));
+  await page.context().close();
+
+  // ================= the overlay is on and nothing is drawn: the page says so in sight =================
+  const FAILED = 'Hazard areas could not be shown. This does not mean there is no hazard.';
+  const NONE = 'No ground here meets the slope limits. This does not mean there is no hazard.';
+  const WORKING = 'Hazard areas are not shown yet.';
+  const logic = (from, to) => async (p) => p.route('**/views/hazards-logic.js', async (r) => {
+    const body = await (await r.fetch()).text();
+    if (!body.includes(from)) throw new Error('hazards-logic.js has changed: this test cannot patch it');
+    await r.fulfill({ contentType: 'text/javascript', body: body.replace(from, to) });
+  });
+  const noWebgl = () => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return /webgl/i.test(type) ? null : real.call(this, type, ...rest); };
+  };
+  const shows = async (p, sel, text) => {
+    const line = p.locator(sel);
+    try { await p.waitForFunction(([s, t]) => document.querySelector(s)?.innerText.startsWith(t), [sel, text], { timeout: 30000 }); } catch { /* the check reports it */ }
+    // In sight: drawn at a readable size and not under anything else.
+    const seen = await line.evaluate((n) => { const r = n.getBoundingClientRect(); return r.width > 100 && r.height > 10 && n.contains(document.elementFromPoint(r.left + 12, r.top + r.height / 2)); });
+    return { ok: seen && (await line.innerText()).startsWith(text), text: await line.innerText() };
+  };
+  for (const [name, text, opts, prepare] of [
+    ['no WebGL', FAILED, { init: noWebgl, allow: [/WebGL/i] }],
+    ['no terrain', FAILED, { allow: [/terrain|404|Failed to load/i] }, (p) => p.route(/\/terrain\/.*\.(bin|json)(\?.*)?$/, (r) => (/index\.json/.test(r.request().url()) ? r.continue() : r.fulfill({ status: 404, body: '' })))],
+    ['an exception', FAILED, {}, logic('export function overlayCells(samples, enabled, cellKm) {', "export function overlayCells(samples, enabled, cellKm) { throw new Error('forced by the test');")],
+    ['no ground in any class', NONE, {}, logic('  if (!h || h.inBounds === false', '  if (true || !h || h.inBounds === false')],
+  ]) {
+    const { page: p, errors: e, context } = await open(browser, opts);
+    await prepare?.(p);
+    await boot(p, 'hazards');
+    const tab = await shows(p, '#view .hz-say', text);
+    check(`Hazards tab, ${name}: "${text}"`, tab.ok, tab.text);
+    await goView(p, 'live');
+    await p.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+    const live = await shows(p, '#view .live__hazard-note', text);
+    check(`Live hazard layer, ${name}: the same sentence, and the layer still reads as on`, live.ok && await p.locator('.live__layers [data-layer="hazards"]').getAttribute('aria-pressed') === 'true', live.text.slice(0, 200));
+    if (name === 'no WebGL') await shot(p, '05-live-hazards-failed.png');
+    if (name === 'no terrain') {
+      await p.setViewportSize({ width: 390, height: 844 });
+      await settle(p, 500);
+      const over = await shows(p, '#view .hazard-say', text);
+      check('Live on a phone: the sentence stands over the map while the panel is down', over.ok, over.text);
+      await shot(p, '05-live-hazards-failed-phone.png');
+      await goView(p, 'hazards');
+      const overTab = await shows(p, '#view .hazard-say', text);
+      check('Hazards on a phone: the sentence stands over the map while the panel is down', overTab.ok, overTab.text);
+    }
+    check(`${name}: no other console errors`, e.length === 0, e.slice(0, 3).join(' | '));
+    await context.close();
+  }
+  {
+    // Every state the lines pass through is kept, so a short "not shown yet" is not missed.
+    const { page: p, context } = await open(browser, { init: () => {
+      window.__said = [];
+      const note = () => { for (const s of ['.hz-say', '.live__hazard-note']) { const n = document.querySelector(`#view ${s}`); if (n && !n.hidden && window.__said.at(-1) !== `${s} ${n.textContent}`) window.__said.push(`${s} ${n.textContent}`); } };
+      document.addEventListener('DOMContentLoaded', () => new MutationObserver(note).observe(document.getElementById('view'), { childList: true, subtree: true, attributes: true, characterData: true }));
+    } });
+    await boot(p, 'hazards');
+    await p.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz')?.textContent ?? ''));
+    check('Hazards tab: while the cells are worked out it says they are not shown yet; with cells on the map the line goes', (await p.evaluate(() => window.__said)).includes(`.hz-say ${WORKING}`) && await p.locator('#view .hz-say').isHidden());
+    for (const id of ['avalanche', 'runout']) await p.locator(`#view .hz-toggle[data-class="${id}"]`).click();
+    check('Hazards tab: with every class switched off by the reader nothing claims that no ground was found', await p.locator('#view .hz-say').isHidden());
+    await goView(p, 'live');
+    await p.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
+    await p.waitForFunction(() => /Avalanche slope band \(red/.test(document.querySelector('#view .live__hazard-note').textContent));
+    const said = (await p.evaluate(() => window.__said)).filter((t) => t.startsWith('.live__hazard-note'));
+    check('Live hazard layer: it says "not shown yet" first, then what is drawn', said[0]?.startsWith(`.live__hazard-note ${WORKING}`) && !said.at(-1).includes(WORKING), said.map((t) => t.slice(0, 70)).join(' | '));
+    await context.close();
+  }
 });

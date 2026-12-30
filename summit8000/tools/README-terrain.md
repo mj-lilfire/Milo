@@ -267,7 +267,9 @@ Answers section 7 of `unreal/EMBED.md`. All fields are additive, the protocol ve
 | | `placement` | `"sourced"` (read from a named map object or page; not surveyed) or `"derived"` (an estimate worked out on a mapped line). Draw anything but `"sourced"` hollow. |
 | | `positionVerified` (boolean) | False on a sourced position the independent check would not call verified (for example K2 Camp 1 and Camp 2, one mapper's estimate). Not surveyed either way. |
 | | `position` | As before: `"verified"`, `"derived"` or `"unverified"`. `"unverified"` here is a sourced position with `positionVerified` false; the page itself now marks it sourced. Prefer `placement`. |
-| `hazardCells.cells[]` | fifth entry, class (optional) | `"avalanche"` #FF7A5C, `"runout"` #FFD166, `"fall"` #FF9CF0 or `"lee"` #B9A8FF: colour is the type of ground. The fourth entry, level, decides the outline: solid from 0.8, dashed from 0.5, dotted below. At most 24,000 cells a message. |
+| `hazardCells.cells[]` | fifth entry, class (optional) | `"avalanche"` #FF7A5C, `"runout"` #FFD166, `"fall"` #FF9CF0 or `"lee"` #B9A8FF: colour is the type of ground. The fourth entry, level, decides the outline: solid from 0.8, dashed from 0.5, dotted below. At most 24,000 cells a message. Sent only while every connected host's `hello` lists `hazardClass`; see below. |
+| `hazardCells` | `status` (optional) | `"working"`: no answer yet, `cells` is empty. `"ready"`: `cells` is the answer, and an empty list means that the ground was checked and none of it meets the limits. `"failed"`: the cells could not be worked out, `cells` is empty. |
+| | `reason` (optional) | Why, as plain text of at most 200 characters. With `"failed"`, and with `"working"` when a layer or every class is switched off. |
 | `route` | `linePlaced` (boolean) | True only when a mapped line is sent. |
 | | `basis` | Show it: `Mapped route line, © OpenStreetMap contributors (ODbL)`, `Mapped route line in 2 pieces that are not joined, ...` (Everest North Col), or `No mapped line for this route`. |
 | | `polyline` | The longest unbroken piece of the mapped line, or empty. |
@@ -276,6 +278,30 @@ Answers section 7 of `unreal/EMBED.md`. All fields are additive, the protocol ve
 | `markers.markers[]` | `estimated` (boolean) | True for a dead-reckoned position, and for a sample marker made from a waypoint whose position nobody could source. |
 | | `sample` (boolean) | True for the scripted sample team, false for imported fixes. |
 
+- **Hazard cells: ground without colour must never look like "no hazard".** While
+  `state.layers.hazards` is true and nothing is drawn, show one of these sentences. The page shows
+  the same ones (`HAZARD_SAY` in `app/views/hazards-logic.js`); change both or neither.
+
+  | What came | Sentence |
+  |---|---|
+  | `"failed"`; or no `status` and no cells; or cells that the viewer could not read or draw | "Hazard areas could not be shown. This does not mean there is no hazard." |
+  | `"ready"` with no cells | "No ground here meets the slope limits. This does not mean there is no hazard." |
+  | `"working"`, or nothing yet | "Hazard areas are not shown yet." |
+
+  When the layer is switched off the page sends `state.layers.hazards: false` first and then an empty
+  set with `"working"` and the reason `the Hazards layer is switched off`. Say nothing then: the
+  layer is off. It is not `"failed"`, because nothing went wrong, and not `"ready"`, because nothing
+  was checked; if the layer is switched on before the next set arrives, "not shown yet" is true.
+  `"working"` is sent again when the layer goes on or the route changes, before anything is loaded.
+- **Four-entry cells for older viewers.** A viewer that drops cells with a fifth entry does not list
+  `hazardClass` in the `capabilities` of its `hello`. While one is connected every cell goes out as
+  `[x, y, alt, level]`. A message reaches all hosts, so with an old and a new one together both get
+  four entries; when the old one has gone (silent for 16 s) the set is sent again with its classes.
+  A viewer that never says `hello` counts as old. The set kept for a host that joins later is
+  written in the form that suits the hosts present at that moment.
+- **No confirmation exists in the protocol.** The page cannot know that cells were drawn. If a
+  viewer cannot use them, it can send `error` with `hazardCells` in its `code` or `message`: the
+  page then shows the failed sentence until the next set is sent. The present viewer sends none.
 - **No straight links between camps are sent.** Only the Plan view draws them, dashed and
   labelled. Please do not join camps with a line in the viewer.
 - **Summits.** The main summit with a cited position is always sent, even where the terrain model

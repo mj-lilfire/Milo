@@ -198,11 +198,51 @@ export function hazardScene(cells, { cellKm, terrain = null } = {}) {
     const level = isNum(c.level) ? Math.min(1, Math.max(0, c.level)) : classLevel(c.kind);
     out.push(HAZARD_CLASSES.includes(c.kind) ? [c.x, c.y, elev, level, c.kind] : [c.x, c.y, elev, level]);
   }
+  // Cells that all lost their altitude are not "none found".
+  const lost = list.length > 0 && out.length === 0;
   return {
+    status: lost ? 'failed' : 'ready', ...(lost ? { reason: 'no ground height could be read for the cells' } : {}),
     kind: 'terrain-geometry', cellSizeKm: isNum(cellKm) && cellKm > 0 ? cellKm : 0.0625,
     // The basis names the grid the cells were computed on (30 m, or a finer grid averaged to 30 m cells).
     basis: `${terrain ? basisFor(terrain) : HAZARD_BASIS}${stride > 1 ? `; every ${stride}th cell sent` : ''}`.slice(0, 300),
     cells: out,
+  };
+}
+
+/**
+ * `hazardCells` message without cells: 'working' while there is no answer (being computed, or the
+ * layer is off), 'failed' when there cannot be one. Never 'ready': an empty 'ready' set says that
+ * the ground was checked and none of it meets the limits.
+ */
+export const hazardStatusScene = (status, reason = '') => ({ ...hazardScene([], {}), status, ...(reason ? { reason: String(reason).slice(0, 200) } : {}) });
+export const HAZARD_OFF_REASON = 'the Hazards layer is switched off';
+
+/** What a page keeps of a hazardCells message (its own, or the scene page's) to say what is shown. */
+export function hazardInfo(p) {
+  return { status: p.status ?? (p.cells.length ? 'ready' : 'working'), reason: p.reason ?? '', sent: p.cells.length, cellKm: p.cellSizeKm, basis: p.basis ?? '' };
+}
+
+/**
+ * Refusals of the hazard cells by a 3D host. The protocol has no confirmation, so an `error`
+ * message that names hazardCells is the only word a host can send back.
+ *   onChange(text|null): the refusal in force.
+ */
+export function createHazardRefusals(onChange) {
+  const held = new Map(); // host source -> what it said
+  const tell = () => onChange([...held.values()][0] ?? null);
+  const drop = (keep) => { const n = held.size; for (const k of [...held.keys()]) if (!keep(k)) held.delete(k); if (held.size !== n) tell(); };
+  return {
+    /** An `error` message. Sibling pages do not draw, so theirs do not count. */
+    error(payload, source, role = null) {
+      if (role === 'ui' || role === 'panel' || !/hazard[\s_-]?cells?/i.test(`${payload.code} ${payload.message}`)) return false;
+      held.set(source, (payload.message || payload.code).slice(0, 200));
+      tell();
+      return true;
+    },
+    /** Call before cells are sent again: the answer to the last set says nothing about this one. */
+    sending() { drop(() => false); },
+    /** The hosts still present; one that has gone refuses nothing. */
+    present(sources) { drop((k) => sources.includes(k)); },
   };
 }
 
@@ -247,7 +287,8 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
   const last = { route: null, markers: null, hazards: null };
   let markers = [];
   let pending = false, stopped = false, hazardToken = 0;
-  let viewCells = null; // cells an open view drew itself; they stand in for the layer's while it is open
+  let announced = null, busy = null; // hazard keys said to be in work, and being worked out
+  let viewScene = null; // the message of an open view that draws its own cells; it stands in for the layer's
 
   // The terrain decides which waypoints are placed, so it is loaded before the route and the
   // markers are sent. If it cannot be loaded only verified waypoints go out (routeScene).
@@ -280,29 +321,60 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
     if (key !== last.markers && send('markers', payload)) last.markers = key;
   }
 
-  async function publishHazards(st) {
-    const on = Boolean(st.layers?.hazards);
-    const key = `${st.route.id}:${on}`;
-    if (key === last.hazards || viewCells) return;
+  const hazardKey = (st) => `${st.route.id}:${Boolean(st.layers?.hazards)}`;
+  function sendHazards(payload, key) {
+    if (send('hazardCells', payload)) { last.hazards = key; return payload; }
+    // Refused by our own side of the bridge (too large, or not valid): the host is told that much.
+    const failed = hazardStatusScene('failed', 'the hazard cells could not be sent');
+    send('hazardCells', failed);
+    last.hazards = key;
+    return failed;
+  }
+
+  // Said before anything is loaded, so that an old set, or an empty one, is not taken for the answer.
+  function announceHazards(st) {
+    const key = hazardKey(st);
+    if (viewScene || key === last.hazards || key === announced) return;
+    announced = key;
+    if (!st.layers?.hazards) return;
+    send('hazardCells', hazardStatusScene('working'));
+    store.set({ hazardScene: { status: 'working' } });
+  }
+
+  async function publishHazards() {
+    const st = store.get();
+    if (!st.route || !st.peak) return;
+    if (viewScene) { if (last.hazards !== 'view') sendHazards(viewScene, 'view'); return; }
+    const key = hazardKey(st);
+    if (key === last.hazards || key === busy) return;
     const token = ++hazardToken;
-    let payload = hazardScene([], {}), info = null;
-    if (on) {
-      const terrain = await loadTerrain(st.peak.id);
-      if (stopped || token !== hazardToken) return;
-      if (!terrain) info = { error: `no terrain model could be loaded for ${st.peak.name}, so no geometry-derived cells are sent.` };
-      else {
-        try {
+    busy = key;
+    const current = () => !stopped && token === hazardToken && !viewScene && isDriver();
+    // The layer is off: an empty set clears the host. Nothing has been checked and nothing has
+    // failed, so it goes out as 'working', which no host can read as "no hazard".
+    let payload = hazardStatusScene('working', HAZARD_OFF_REASON), counts = null;
+    if (st.layers?.hazards) {
+      try {
+        const terrain = await loadTerrain(st.peak.id);
+        await new Promise((done) => { defer(done); }); // a paint: the page says it is working
+        if (!current()) return;
+        if (!terrain) payload = hazardStatusScene('failed', `no terrain model could be loaded for ${st.peak.name}`);
+        else {
           const out = hazardCellsFor(terrain, st.route, st.peak);
-          payload = hazardScene(out.cells, { cellKm: out.cellKm, terrain });
-          info = { counts: out.counts, sent: payload.cells.length, cellKm: out.cellKm, basis: payload.basis };
-        } catch (err) {
-          info = { error: `the cells could not be computed (${err?.message ?? err}).` };
+          counts = out.counts;
+          payload = out.sampled === 0
+            ? hazardStatusScene('failed', 'no two consecutive waypoints of the route are placed on the terrain, so no ground was checked')
+            : hazardScene(out.cells, { cellKm: out.cellKm, terrain });
         }
+      } catch (err) {
+        console.warn('Scene: hazard cells could not be computed.', err);
+        payload = hazardStatusScene('failed', `the cells could not be computed (${err?.message ?? err})`);
       }
     }
-    if (!isDriver() || viewCells) return;
-    if (send('hazardCells', payload)) last.hazards = key;
-    store.set({ hazardScene: info });
+    if (!current()) return;
+    const sent = sendHazards(payload, key);
+    busy = null;
+    store.set({ hazardScene: st.layers?.hazards ? { ...hazardInfo(sent), counts } : null });
   }
 
   function run(force) {
@@ -310,7 +382,8 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
     if (stopped || !isDriver()) return;
     const st = store.get();
     if (!st.route || !st.peak || !st.scenario || !st.now) return;
-    if (force) { last.route = last.markers = last.hazards = null; }
+    if (force) { last.route = last.markers = last.hazards = announced = busy = null; }
+    announceHazards(st);
     const ready = placed.routeId === st.route.id ? placed : null;
     const sendScene = (pl) => {
       if (!pl || stopped || !isDriver()) return;
@@ -319,7 +392,7 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
       publishRoute(now, pl);
       publishMarkers(now, pl);
     };
-    const hazards = () => publishHazards(st).catch((err) => console.warn('Scene: hazard cells were not sent.', err));
+    const hazards = () => publishHazards().catch((err) => console.warn('Scene: hazard cells were not sent.', err));
     if (ready) { sendScene(ready); hazards(); return; }
     // First time on this route: the terrain is loaded to decide what is placed, then the route
     // and markers go out, then the hazard cells, in the order a host expects them.
@@ -337,14 +410,17 @@ export function createScenePublisher({ store, send, isDriver, teamView, hazardCe
     refresh() { run(true); },
     /**
      * Cells a view drew itself (overlayCells shape), sent in place of the Hazards layer's until
-     * the view closes (null). terrain gives each cell its altitude.
+     * the view closes (null). terrain gives each cell its altitude. info: { status, reason } when
+     * the view has no answer to give; without it the cells are the answer, even when there are none.
      */
-    setViewCells(cells, terrain = null) {
-      viewCells = cells;
-      last.hazards = null;
+    setViewCells(cells, terrain = null, info = null) {
+      viewScene = cells === null ? null
+        : info?.status && info.status !== 'ready' ? hazardStatusScene(info.status, info.reason)
+          : hazardScene(cells, { cellKm: cells[0]?.sizeKm, terrain });
+      last.hazards = announced = busy = null;
+      hazardToken += 1;
       if (cells === null) { run(false); return; }
-      if (!isDriver()) return;
-      send('hazardCells', hazardScene(cells, { cellKm: cells[0]?.sizeKm, terrain }));
+      if (isDriver()) sendHazards(viewScene, 'view');
     },
     /** The markers last computed, for matching a host pick to a member. */
     markers: () => markers,
@@ -370,7 +446,7 @@ const sameCamera = (a, b) => Boolean(a && b) && JSON.stringify(a) === JSON.strin
  * a view go to the store (and from there to the host); the camera read back is the store's,
  * which the host's cameraChanged also writes; a host pick reaches onPick listeners.
  *   store: the app store.  onHole(element|null): the hole appeared or went away.
- *   onHazardCells(cells|null): the view drew its own hazard cells, or (null) has closed.
+ *   onHazardCells(cells|null, info): the view drew its own hazard cells, or (null) has closed.
  *   onPickSource(fn) -> unsubscribe: registers fn for host picks { xKm, yKm, altM }.
  */
 export function createEmbeddedView(container, { terrain = null, route = null, peak = null } = {}, { store, embed, onHole = () => {}, onPickSource = () => () => {}, onHazardCells = () => {} }) {
@@ -413,7 +489,8 @@ export function createEmbeddedView(container, { terrain = null, route = null, pe
     webgl: true, embedded: true, hasTerrain: false,
     setLayers: noop, setMarkers: noop, setWind: noop, resize: noop,
     // Cells a view draws itself (the Hazards tab's own selection) go to the host in its place.
-    setHazardCells(cells) { onHazardCells(Array.isArray(cells) ? cells : (cells?.cells ?? [])); },
+    // info: { status: 'working' | 'failed', reason } when the view has no cells to give.
+    setHazardCells(cells, info = null) { onHazardCells(Array.isArray(cells) ? cells : (cells?.cells ?? []), info); },
     setCamera(opts = {}) {
       let pose;
       const poly = placedNow();
