@@ -97,6 +97,7 @@ def report(cam, ter, shot):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("shot"); ap.add_argument("--out"); ap.add_argument("--check", action="store_true"); a = ap.parse_args()
     shot = json.load(open(a.shot, encoding="utf-8"))
+    if shot.get("on_hold") and not a.check: raise SystemExit(f"{shot['id']}: {shot['on_hold']}")
     for sh in ("16x9", "9x16"):
         cam, ter = build(shot, sh); out, bad = report(cam, ter, shot); print(shot["id"], sh, f"{len(cam['frames'])} frames"); print("\n".join(out)); print("  PROBLEM: " + "; ".join(bad) if bad else "  checks passed")
         if a.out and not a.check:

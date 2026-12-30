@@ -18,9 +18,22 @@ session, latest at 903bfee (host code b053052, with the web page from the same p
 - Not yet tried by a person: clicks through the clear area, the drop-down list, the keyboard, how
   flying feels.
 
-**Not compiled yet:** the cover while a mountain loads, the `level` message, `routeId` and `peakId` null, the hazard
-key when nothing is drawn, and the night light note, flyovers (section 11), and the page's own
-views seen through its lens.
+Part by part. "Built" and "seen" come from the PC session's reports. Everything is also tested outside Unreal
+(section 5), which finds faults in the logic but proves nothing about the picture.
+
+| Part | Built in Unreal | Seen working there | Not seen there |
+|---|---|---|---|
+| Docked panels, peaks, clock, route, camps, picks (1) | yes, 903bfee and fe17212 | yes, self-test and pictures | by hand: open lists, keyboard, mouse feel |
+| Floating glass (9) | yes, same builds | yes, self-test, glass test and pictures | by hand: clicks through clear glass, the Tinted setting |
+| Clouds (8a) | yes, same builds | yes, all five looks, on Everest and K2 | other peaks: no cloud material yet |
+| Hazard areas and warnings | yes, same builds | yes, three peaks | a refused hazard set |
+| Opens on the page's first screen, or the named mountain | yes, 91022d5 | no report yet | |
+| Cover while a mountain loads, hazard key with nothing drawn, night light note | no report yet (c5dba1a) | no | all of it |
+| `level`, `routeId` and `peakId` null (1) | no (8efb4f1) | no | all of it |
+| Flyovers (11), page views through the page's lens | no (7a64297) | no | all of it |
+| Globe over the 3D view (10) | page only, nothing to build | no report yet | all of it |
+| Launcher: own server and port, stops with the viewer (3) | nothing to build | yes, on Windows | |
+| Launcher: glass as the default, `Summit 8000.bat`, second double-click (3) | nothing to build | no, tested on Linux only | all of it on Windows |
 
 While a level is open in a viewer, the build scripts cannot save that level. Close the combined app
 before rebuilding the same peak. From Git Bash, `cmd /c Combined.bat` fails; double-click it or use
@@ -40,8 +53,8 @@ The web tool's panels sit at the edges of the Unreal window and the 3D view fill
 - A short left click on the mountain sends that point to the panels. Moving the camera updates the
   panels' camera readout.
 
-**The peak and route selectors are only in the `top` panel**, so the default is `right+top`. A right
-panel alone cannot change the peak.
+**In the docked layout the peak and route selectors are only in the `top` panel**, so name at least
+`right+top`; a right panel alone cannot change the peak. With no layout named, the floating glass opens (section 9).
 
 Each peak starts at a view chosen for it where `embed-viewpoints.json` has one (Everest and K2 so far),
 low enough to see cloud layers. Other peaks start at the panel's overview of the route. Add a peak to
@@ -137,9 +150,15 @@ stays idle, so `Fly.bat`, the renders and the build scripts should behave as bef
 
 ## 3. Run it
 
-`Combined.bat`, or `Combined.bat K2 right+top+left`. Name a mountain to open on it; leave
-it out, as in `Combined.bat overlay`, to open on the globe once the web page has that screen (the page gets
-`start=live` in its address only when a mountain was named). It starts a web server
+Double-click `Summit 8000.bat` (or `Combined.bat`, which does the same): the floating glass, on the globe.
+Name a mountain to open on it instead, and a layout for the docked panels: `Combined.bat K2`,
+`Combined.bat K2 right+top+left`. The page gets `start=live` in its address only when a mountain was named.
+
+Unreal shows nothing for a while after the double-click. A second one in that time, or later while the app is
+open, says so and closes by itself after six seconds. A start with words after it, as in the tests, may run beside
+another.
+
+It starts a web server
 for the panels and then the viewer (`combined_app.py`), and stops that server when the viewer closes. Keep
 its small black window open while you use the app.
 
@@ -167,7 +186,7 @@ Do them in order; each depends on the ones before.
 
 1. It compiles. Note any change that was needed.
 2. `Fly.bat` still works as before.
-3. `Combined.bat`: the two panels show the web tool, and the 3D view fills the rest, undistorted.
+3. `Combined.bat Everest right+top`: the two panels show the web tool, and the 3D view fills the rest, undistorted.
 4. The top panel says "3D HOST CONNECTED". This proves messages in both directions, including the
    JSON string through the bound function.
 5. The peak list in the top panel opens. The panel is only 64 high, so the list must be able to
@@ -183,14 +202,15 @@ Do them in order; each depends on the ones before.
 11. Short click on a slope west of the summit: the top panel shows a pick with "km W".
 12. Look, fly, then type in a panel's text box, then click the 3D view and fly again.
 13. Frame rate with and without `-S8KEmbed`, at the same camera position.
-14. Start the app twice: the second says port 8000 is in use, takes 8001, and works. Close one: the other
-    keeps working. After both are closed neither port answers.
+14. Double-click `Summit 8000.bat`: floating glass, on the globe. Double-click again: the second window says that
+    it is already open and goes away, with one viewer and one server running. Close the app: nothing is left.
+15. With it open, start `Combined.bat K2 right+top`: this one says port 8000 is in use, takes 8001, and works.
 
 **Self-test.** `Combined.bat Everest right+top selftest` runs by itself for a few minutes and writes
 `SELF TEST PASS` or `FAIL` lines to the log, then `SELF TEST finished`. It covers items 4, 6, 8, 9
 and 11, checks that every route point finds the ground, flies the camera, and measures the frame rate.
 It changes the peak through the page's own list. Still for a person: how it looks, whether the
-drop-down list opens fully (5), the keyboard and mouse themselves (12), and two apps at once (14).
+drop-down list opens fully (5), the keyboard and mouse themselves (12), and the starts (14, 15).
 
 The self-test also saves pictures in `Saved/S8K/`: `embed-k2-collar.png` on K2, then on Everest
 `embed-hazards.png`, `embed-wisps.png`, `embed-collar.png`, `embed-sea.png`, `embed-closed-in.png` and `embed-clear.png`.
@@ -210,12 +230,12 @@ instead of the docked panels, and after about 8 seconds saves `Saved/S8K/embed-g
 ## 5. What was checked, and where
 
 - `node --test summit8000/unreal/Tests/embed/embed.test.mjs` compiles the real
-  `S8KEmbedProtocol.cpp`, `S8KEmbedMath.h` and `S8KEmbedHazards.h` with stand-in Unreal types and runs them against the
-  web tool's real `bridge.js`. Eight tests passed on Linux on 30 December 2026: handshake, state both
+  `S8KEmbedProtocol.cpp` and the headers `S8KEmbedMath.h`, `Hazards`, `Level` and `Flight` with stand-in Unreal types and runs them against the
+  web tool's real `bridge.js`. Fifteen tests passed on Linux on 30 December 2026: handshake, state both
   ways, two panels, page reload, bad messages, sun angles (largest error 0.2 degrees over a year at
-  Everest and K2) and Lhotse's position. It needs Node and g++.
-- `python -m unittest summit8000/unreal/Tests/embed/test_combined_app.py`: five tests of the launcher, passed on
-  Linux and on the owner's PC. There, with 13 old servers on port 8000, it took 8001, left nothing behind after
+  Everest and K2), Lhotse's position, hazards, opening a mountain, and flyovers. It needs Node and g++.
+- `python -m unittest summit8000/unreal/Tests/embed/test_combined_app.py`: eight tests of the launcher, passed on
+  Linux. An earlier version with fewer tests also passed on the owner's PC. There, with 13 old servers on port 8000, it took 8001, left nothing behind after
   closing, and two at once took two ports. That was with a stand-in for the viewer.
 - The same host code was run by hand against the whole web app in headless Chromium, top and right
   panels. A host already on K2 pulled the panels to K2; choosing Everest delivered the route, five
@@ -294,13 +314,14 @@ Do this after checklist items 1 to 12 pass with the Python server.
 ## 8a. Cloud controls
 
 Written for the owner's request of 30 December 2026: cloud like a photograph of K2 with a bank round
-its middle, and a control for how much. Not compiled. The looks and heights come from
+its middle, and a control for how much. Built and seen: all five looks
+in both layouts, on Everest and K2. The looks and heights come from
 `AS8KSkyController::SetCloudLook`; the host adds easing (about two seconds) and the message.
 
 To try it before the page has controls: `s8k.Embed.Cloud collar 0.5` in the console. Looks: `clear`,
 `wisps`, `collar`, `sea`, `closed-in`; the amount runs from 0 to 1.
 
-### Proposed message `cloudLook` (page to host), for the web tool session to review
+### Message `cloudLook` (page to host)
 
 Additive, protocol version stays 1. It replaces the last one; keep the newest and send it again to a
 host that joins, as for `route`.
@@ -325,8 +346,9 @@ note "Cloud and weather look are illustrative, not a forecast" is always on scre
 
 ## 9. The floating glass layout
 
-`Combined.bat Everest overlay` shows one see-through page over the whole window
-(`index.html?embed=overlay`). Written, not compiled. The docked layout is unchanged.
+This is what opens when no layout is named. `Combined.bat Everest overlay` shows one see-through page over the whole window
+(`index.html?embed=overlay`). Built, and seen working in the
+self-test and in pictures; not yet used by a person. The docked layout is unchanged.
 
 - **Blur.** The page cannot blur a scene it does not paint, so Unreal draws a background blur under
   each glass shell, from rectangles the page sends.

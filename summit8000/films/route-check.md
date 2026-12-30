@@ -19,10 +19,10 @@ Points on the map:
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Does the line follow the crest you would climb between Camp 1 and Camp 3? | | | |
-| Is the Shoulder where point 2 is? | | | |
+| Is the Shoulder where point 2 is, at about 7,770 m? One open source puts it just below 8,000 m. | | | |
 | Above the Shoulder, does the line pass on the correct side of the hanging ice? | | | |
 
-**Sources:** unreal/Tools/ridges/k2-abruzzi.json (crest trace on the 8 m terrain; used no camp position); OpenStreetMap nodes for Camp 2 and Camp 3 (camp-positions/baltoro.json); data/routes/k2-abruzzi.json; verified/k2.md; https://en.wikipedia.org/wiki/Bottleneck_(K2).
+**Sources:** crest traced by us from ground data; OpenStreetMap points for Camp 2 and Camp 3; Wikipedia, https://en.wikipedia.org/wiki/Bottleneck_(K2).
 
 ## Broad Peak
 
@@ -33,7 +33,7 @@ Points on the map:
 1. Rocky Summit
 2. main summit
 
-**Least certain:** The last part along the summit ridge. Our ground there is about 130 m too low.
+**Least certain:** The last part along the summit ridge. Our ground there is smoothed and a little too low.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Points on the map:
 | Is the Rocky Summit where point 1 is? | | | |
 | Is point 2 the main summit, not the Central or Rocky Summit? | | | |
 
-**Sources:** unreal/Tools/ridges/broad-peak-upper.json (crest trace on the 8 m terrain); OpenStreetMap node (camp-positions/baltoro.json); verified/broad-peak.md; data/peaks.json (coordsVerified); data/routes/broad-peak-west-face.json.
+**Sources:** crest traced by us from ground data; OpenStreetMap point for the Rocky Summit; ExplorersWeb, https://explorersweb.com/broad-peak-a-climbers-guide/; ExplorersWeb, https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/; OpenStreetMap point for the summit; Wikipedia, https://en.wikipedia.org/wiki/Broad_Peak.
 
 ## Lhotse
 
@@ -60,7 +60,7 @@ Points on the map:
 | Is the high camp near point 1? | | | |
 | Is this the couloir used to reach the summit? | | | |
 
-**Sources:** verified/lhotse.md (a climbing news blog; ExplorersWeb; Wikipedia); data/routes/lhotse-west-face.json; verified/lhotse.md; route-history/lhotse.md.
+**Sources:** Wikipedia, https://en.wikipedia.org/wiki/Lhotse; ExplorersWeb, https://explorersweb.com/the-70th-anniversary-of-the-first-ascent-of-lhotse/; ExplorersWeb, https://explorersweb.com/everest-lhotse-open-summit-pushes/.
 
 ## Dhaulagiri
 
@@ -72,15 +72,15 @@ Points on the map:
 2. Camp 3 height, where the Northeast and East ridges meet
 3. summit
 
-**Least certain:** Above Camp 3. We draw the 1960 ridge line; teams now cross the face just below it.
+**Least certain:** Above Camp 3. We draw the 1960 ridge line; teams now cross the north face below it.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Does the line pass the Eiger rock wall on the correct side? | | | |
 | Does it follow the ridge correctly from the Northeast Col to Camp 3? | | | |
-| Is it fair to say teams now climb just below the ridge we draw? | | | |
+| Is it fair to say teams now cross the face below the ridge we draw? | | | |
 
-**Sources:** OpenStreetMap node/3493062146 and node/5612192646; ExplorersWeb climbers' guide and Himalayan Database notes (verified/dhaulagiri.md); route-history/dhaulagiri.md.
+**Sources:** OpenStreetMap point 3493062146 and node/5612192646; ExplorersWeb, https://explorersweb.com/dhaulagiri-climbing-guide/; Wikipedia, https://en.wikipedia.org/wiki/Dhaulagiri.
 
 ## Makalu
 
@@ -89,7 +89,7 @@ Points on the map:
 Points on the map:
 
 1. Makalu La
-2. foot of the upper face, Camp 4 height
+2. foot of the upper face, about 200 m above the pass
 3. summit
 
 **Least certain:** The slope below Makalu La, and everything above point 2. The lower route is left out.
@@ -99,8 +99,9 @@ Points on the map:
 | Does the route reach Makalu La from this side and by this slope? | | | |
 | From the pass, does it cross to point 2 on the correct side of the ridge? | | | |
 | Is the French Couloir close to the last part of the line? | | | |
+| Is Camp 3, on Makalu La, at about 7,400 m? One guide says 7,250 m, but the mapped pass is 7,427 m. | | | |
 
-**Sources:** OpenStreetMap node/9859714920; ExplorersWeb climbers' guide and Himalayan Database notes (verified/makalu.md).
+**Sources:** OpenStreetMap point 9859714920; ExplorersWeb guide, https://explorersweb.com/makalu-a-climbers-guide/; ExplorersWeb, January 2026, https://explorersweb.com/winter-makalu-team-ready-for-summit-push/; ExplorersWeb, May 2022, https://explorersweb.com/summit-night-in-nepal-makalu-kangchenjunga-everest/.
 
 ## Gasherbrum I
 
@@ -117,10 +118,10 @@ Points on the map:
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Is Camp 2 near point 1? | | | |
-| Is the couloir the one we follow between points 1 and 2? | | | |
+| Is the Japanese Couloir the one we follow between points 1 and 2, and not one of the other ways up? | | | |
 | Does the line above point 2 match the way climbers go? | | | |
 
-**Sources:** OpenStreetMap node/3529317130; ExplorersWeb climbers' guide and winter-ascent report (verified/gasherbrum-i.md).
+**Sources:** OpenStreetMap point 3529317130; ExplorersWeb, https://explorersweb.com/gasherbrum-i-a-climbers-guide/; ExplorersWeb, https://explorersweb.com/winter-expeditions-gasherbrum-i/.
 
 ## Gasherbrum II
 
@@ -140,7 +141,7 @@ Points on the map:
 | Is Camp 2 near point 1? | | | |
 | Are points 2 and 3 on the normal route? | | | |
 
-**Sources:** ExplorersWeb climbers' guide (verified/gasherbrum-ii.md).
+**Sources:** ExplorersWeb, https://explorersweb.com/gasherbrum-ii-a-climbers-guide/.
 
 ## Nanga Parbat
 
@@ -162,7 +163,7 @@ Points on the map:
 | Is this the gully that leads to the Kinshofer Wall? | | | |
 | Does the route cross the Bazhin Basin about where we show it? | | | |
 
-**Sources:** OpenStreetMap node/6332718653; ExplorersWeb and a climbing news blog reports, Wikipedia (verified/nanga-parbat.md); OpenStreetMap node/5338705650.
+**Sources:** OpenStreetMap point 6332718653; Wikipedia, https://en.wikipedia.org/wiki/Nanga_Parbat; ExplorersWeb, https://explorersweb.com/nanga-parbat-climbers-positions-on-the-diamir-and-rupal-faces/; ExplorersWeb, https://explorersweb.com/nanga-parbat-first-summit-push-unsuccessful-next-try-and-attempts-to-reach-c2-on-kinshofer-route-2016-07-11-6345/; ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/; OpenStreetMap point 5338705650; ExplorersWeb, https://explorersweb.com/bad-weather-thwarts-k2-summit-attempt-bulgarians-on-nanga-parbat-summit-push-2016-07-13-64641/.
 
 ## Kangchenjunga
 
@@ -182,7 +183,7 @@ Points on the map:
 | Is the Great Shelf where point 2 is? | | | |
 | Does the Gangway start near point 2? | | | |
 
-**Sources:** ExplorersWeb climbers' guide, Himalayan Database, Wikipedia on the 1955 expedition (verified/kangchenjunga.md).
+**Sources:** ExplorersWeb, https://explorersweb.com/kangchenjunga-a-climbers-guide/; Wikipedia, https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition.
 
 ## Shishapangma
 
@@ -191,7 +192,7 @@ Points on the map:
 Points on the map:
 
 1. foot of the snow slopes
-2. snow basin at Camp 2 height
+2. snow basin above Camp 2
 3. saddle on the north ridge
 4. central summit
 5. main summit
@@ -202,29 +203,9 @@ Points on the map:
 |---|---|---|---|
 | Does the route use this glacier from Advance Base Camp? | | | |
 | Does the classic route pass the saddle at point 3? | | | |
-| Is it fair to say many teams now cross lower than the ridge? | | | |
+| Is it fair to say some teams now cross lower than the ridge? | | | |
 
-**Sources:** OpenStreetMap node/11345538457; ExplorersWeb climbers' guide and season reports (verified/shishapangma.md); OpenStreetMap node/3355624210; OpenStreetMap node/11779974068; OpenStreetMap summit node.
-
-## Cho Oyu
-
-![Cho Oyu](route-check/cho-oyu-nw-ridge.jpg)
-
-Points on the map:
-
-1. level section, Camp 2 height
-2. below the Yellow Band, Camp 3 height
-3. summit
-
-**Least certain:** All of it. The lower route is left out.
-
-| Question | Yes | No | Don't know |
-|---|---|---|---|
-| Is Camp 1 at the start of the dashed line? | | | |
-| Is Camp 2 near point 1? | | | |
-| Does the line cross the Yellow Band and summit plateau in the right place? | | | |
-
-**Sources:** Himalayan Database notes and a 1998 expedition account (verified/cho-oyu.md).
+**Sources:** OpenStreetMap point 11345538457; ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/; ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/; OpenStreetMap point 3355624210; OpenStreetMap point 11779974068; OpenStreetMap point for the summit.
 
 ## Annapurna I
 
@@ -235,11 +216,13 @@ Points on the map:
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Is the mapped line part of today's normal route? | | | |
-| Does it end near Camp 2? | | | |
+| Does it end a little above Camp 2, at about 5,700 m? | | | |
 | Could you mark which rib is the Dutch Rib on this map? | | | |
 
-**Sources:** OpenStreetMap; route-history/annapurna-i.md; verified/annapurna.md.
+**Sources:** OpenStreetMap; ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/.
 
 ## Not on this list
+
+Cho Oyu is held back while its sources are checked.
 
 Everest (both sides) and Manaslu are drawn only from mapped lines, with one 118 m gap left open on Everest's north side.
