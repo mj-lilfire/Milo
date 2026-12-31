@@ -123,6 +123,18 @@ for (int i = 0; i < NB; i++) {
   float bt = 0.22 * saturate(1.1 - w2 - 0.4 * w3);
   float pr = smoothstep(bt, bt + 0.14, m) * (1.0 - smoothstep(tp * 0.72, tp, m));
   float bd = saturate(((w1 * 0.30 + w2 * 0.42 + w3 * 0.28) + (B.z + far * (b1 - 0.52) * 0.70) * at * 1.05 - 0.80) / 0.42) * pr;
+#if S8K_FINE
+  { // Large swells with firm tops, fine billows only on them, and a thin veil along the lower edge.
+    float big = saturate((w1 * 0.34 + w2 * 0.50 + w3 * 0.16 + B.z * at * 1.05 - 0.80) / 0.36) * pr;
+    float3 pf = p + 60.0 * (Texture3DSampleLevel(Shape, ShapeSampler, p / 900.0, 0).rgb - 0.5);
+    float fd = Texture3DSampleLevel(Erosion, ErosionSampler, pf / 330.0, 0).r * 0.52 + Texture3DSampleLevel(Erosion, ErosionSampler, pf / 120.0 + 0.3, 0).r * 0.31 + Texture3DSampleLevel(Erosion, ErosionSampler, pf / 45.0 + 0.7, 0).r * 0.17;
+    float cut = lerp(0.35, 0.68, smoothstep(0.15, 0.55, m)) * (1.0 - smoothstep(0.12, 0.85, big));
+    float bf = smoothstep(0.02, 0.38, saturate((big - fd * cut) / (1.0 - cut)));
+    float veil = 0.05 * at * B.z * smoothstep(0.0, 0.10, m) * (1.0 - smoothstep(0.22, 0.55, m)) * smoothstep(0.42, 0.70, w2 * 0.6 + de * 0.4);
+    deck += Density * B.w * (4.0 * bf * bf * lerp(0.70, 1.30, w2) + veil);
+    continue;
+  }
+#endif
   float rg = B.w < 0.3 ? 0.0 : 0.07 + 0.55 * (1.0 - smoothstep(0.0, 0.6, bd));     // thin cloud is torn, thick cloud keeps a little texture; mist stays smooth
   bd = saturate((bd - de * rg) / (1.0 - rg + 1e-3));
   deck += Density * B.w * bd * bd * (3.0 - 2.0 * bd) * lerp(0.70, 1.30, w2);

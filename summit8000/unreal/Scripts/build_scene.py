@@ -176,13 +176,16 @@ snow = max(snow * (1.0 - bareRib), snowGul);
 #if S8K_PATCH
 { // Snow lies on the small ledges of rock faces near the mapped snow, and small steep steps in steep snow stand bare. Illustrative.
   float dz = N.z - N8.z + 0.07*(nTiny-0.47);
-  float hold = pw * smoothstep(0.035, 0.075, dz) * smoothstep(0.04, 0.34, snowSD) * smoothstep(0.90, 0.75, N8.z) * smoothstep(S8K_SNOWLINE - 300.0, S8K_SNOWLINE + 300.0, alt);
+  float hold = pw * smoothstep(0.055, 0.095, dz) * smoothstep(0.04, 0.34, snowSD) * smoothstep(0.90, 0.75, N8.z) * smoothstep(S8K_SNOWLINE - 300.0, S8K_SNOWLINE + 300.0, alt);
   float bare = pw * smoothstep(0.055, 0.095, -dz) * smoothstep(0.72, 0.58, N8.z) * smoothstep(1.0, 0.62, inside) ;
   snow = max(snow * (1.0 - bare), hold);
 }
 #endif
 float dust = smoothstep(0.43, 0.487, edge) * 0.20 * (1.0 - snow) * lerp(0.4, 1.0, smoothstep(0.35,0.75,nTiny*1.9));
 rock *= lerp(1.0, lerp(0.62, 1.12, ribN), steepR);
+#if S8K_PATCH
+{ float tn = saturate((Patch.g - 0.5)*1.6 + 0.5); float gy = dot(rock, float3(0.33,0.34,0.33)); rock = lerp(rock, lerp(float3(0.98,1.0,1.04)*gy*1.12, float3(1.16,1.0,0.80)*gy*0.92, tn), 0.7*pw); }      // grey to brown by layer, illustrative
+#endif
 float ice = snow * smoothstep(0.56, 0.42, slope) * smoothstep(0.50, 0.72, nMid*1.9-0.4) * 0.35;
 // West-facing ice walls between 6,700 and 7,800 m (the Lhotse Face) show hard blue ice
 ice = max(ice, float(S8K_EVEREST) * snow * smoothstep(6600.0,6900.0,alt) * smoothstep(7900.0,7600.0,alt) * saturate(-1.6*N.x) * smoothstep(0.86,0.72,slope) * smoothstep(0.30,0.60,nMid) * 0.8);
