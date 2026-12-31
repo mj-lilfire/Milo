@@ -2,6 +2,7 @@
 // oxygen and their turnaround in place of the sample. No field shows a suggested figure. The
 // checks, and what stands in place of what, are in ../own-team.js.
 
+import { mergeAlerts } from '../fit-alerts.js';
 import { el, fill, fmtNum, fmtClock, fmtDate } from '../ui.js';
 import { icon, segments } from '../glass.js';
 import { option } from '../float.js';
@@ -230,7 +231,7 @@ export function createOwnPanel({ root, route, tz, get, set, clock, routeName = (
         const given = without ? [] : rows.map((r) => { try { return [r, r.read()]; } catch (err) { err.at = [...r.node.querySelectorAll('input')].find((n) => n.name === err.field); throw err; } }).filter(([, v]) => v);
         const check = (raw) => { try { return O.checkMember(raw, route); } catch (err) { const r = given[err.row]?.[0]; if (r) { if (err.ask) r.asks[err.ask].hidden = false; err.at = err.ask ? r.asks[err.ask] : r.main; } throw err; } };
         const next = check({
-          id: m?.id ?? O.newId(now), replaces: m?.replaces ?? at?.id ?? null, name: name.value, role: role.value, number: number(num, 'The number'), status: status.value || null, holdingAt: holding.value,
+          id: m?.id ?? O.newId(now, get().scenario.fixes ?? {}), replaces: m?.replaces ?? at?.id ?? null, name: name.value, role: role.value, number: number(num, 'The number'), status: status.value || null, holdingAt: holding.value,
           oxygen: without ? { none: true } : { bottles: number(bottles, 'The number of bottles'), litresEach: number(each, 'The gas in a full bottle'), unit: unit ?? 'litres', sizeL: number(size, 'The bottle size'), fullBar: number(full, 'The full pressure'), flowLpm: number(flow, 'The flow'), startedAt: on.read(), readings: given.map(([, v]) => v) },
         });
         if (get().scenario.team.some((x) => x.number === next.number && x.id !== next.id && x.id !== next.replaces)) throw new O.NotUsable(`Number ${next.number} is taken by someone in the team.`, 'number');
@@ -274,8 +275,8 @@ export function createOwnPanel({ root, route, tz, get, set, clock, routeName = (
         o.members.length ? fine(o.members.map((m) => `${m.number} \u00b7 ${m.name}`).join(', ')) : null,
         fine('Loading it puts its team and turnaround in place of what is here. Its log entries are added to yours. One Undo puts everything back.'),
         el('div', { class: 'pl-acts' }, btn('Load it', { class: 'glass-button-primary', 'data-load': 'expedition', onClick: () => {
-          const now = get().own, key = (e) => `${e.wallClockTime}|${e.time}|${e.text}`, have = new Set(now.log.map(key));
-          keep({ ...now, members: o.members, removed: o.removed, push: o.push, log: [...now.log, ...o.log.filter((e) => !have.has(key(e)))].slice(0, O.OWN_LIMITS.log) }, 'Loaded from the file.', { undoable: true });
+          const now = get().own, key = O.logKey, have = new Set(now.log.map(key));
+          keep({ ...now, members: o.members, removed: o.removed, push: o.push, alerts: mergeAlerts(o.alerts, now.alerts), log: [...now.log, ...o.log.filter((e) => !have.has(key(e)))].slice(0, O.OWN_LIMITS.log) }, 'Loaded from the file.', { undoable: true });
           show('team'); title.focus({ preventScroll: true });
         } }), btn('Do not load it', { onClick: () => { said = ''; show('file'); title.focus({ preventScroll: true }); } }))));
       title.focus({ preventScroll: true });
