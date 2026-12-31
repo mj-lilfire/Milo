@@ -180,7 +180,7 @@ function checkAlert(a) {
   if (a.kind === 'drop') {
     const drop = { fromTime: at(a.fromTime), toTime: at(a.toTime), fromM: n(a.fromM), toM: n(a.toM), dropM: n(a.dropM), minutes: n(a.minutes) };
     if (Object.values(drop).some((v) => v === null)) bad('An alert has no height.');
-    return [Object.freeze({ kind: 'drop', ...base, name: words(a.name, 80) ?? '', id: words(a.id, 60) ?? drop.fromTime, imported: words(a.imported, 40) ?? '', ...drop, after: ['still', 'moving'].includes(a.after) ? a.after : 'unknown', confirmed: a.confirmed === true, parts: Number.isInteger(a.parts) && a.parts > 1 ? a.parts : null, movedAt: when(a.movedAt), old: a.old === true, before: isObj(a.before) ? { at: at(a.before.at), clockKind: kind(a.before.clockKind) } : null })];
+    return [Object.freeze({ kind: 'drop', ...base, name: words(a.name, 80) ?? '', id: words(a.id, 60) ?? drop.fromTime, imported: words(a.imported, 40) ?? '', ...drop, after: ['still', 'moving'].includes(a.after) ? a.after : 'unknown', confirmed: a.confirmed === true, parts: Number.isInteger(a.parts) && a.parts > 1 ? a.parts : null, movedAt: when(a.movedAt), old: a.old === true, restSince: when(a.restSince), restMinutes: n(a.restMinutes ?? null), restAtLeast: a.restAtLeast === true ? true : a.restAtLeast === false ? false : null, before: isObj(a.before) ? { at: at(a.before.at), clockKind: kind(a.before.clockKind) } : null })];
   }
   if (a.kind === 'sos') {
     const count = (v, least = 0) => (Number.isInteger(v) && v >= least ? v : least), deg = (v) => num(v, 'An alert', -180, 180);

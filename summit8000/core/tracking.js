@@ -329,16 +329,18 @@ export function emergencyOf(entries) {
   const spoken = new Map(); // the same words in many entries are one signal
   for (const e of [...timed, ...entries.filter((q) => q.time === null)]) {
     if (e.time === null) run = null;
+    const goesOn = run !== null; // the entry belongs to an SOS before it
     if (e.flag === true || e.said) {
       if (run) {
         if (e.flag === true) { delete run.said; delete run.field; } // the field itself says so by now
         run.lastTime = e.time; run.count++;
         if (e.placed) Object.assign(run, { placed: true, lat: e.lat, lon: e.lon });
-        if ((e.event || e.text) && !run.says.some((s) => s.event === (e.event ?? null) && s.text === (e.text ?? null))) { run.says.push(says(e)); Object.assign(run, says(e)); }
+        // What calls it off is quoted beside it and does not take the place of its own words.
+        if (!e.over && (e.event || e.text) && !run.says.some((s) => s.event === (e.event ?? null) && s.text === (e.text ?? null))) { run.says.push(says(e)); Object.assign(run, says(e)); }
       } else { const one = signal(e); flags.push(one); if (e.time !== null) run = one; }
     } else if (e.flag === false) run = null;
     if (e.over) {
-      const { name, ...over } = e.over, off = { time: e.time, words: over.words, text: e.flag === true || e.said ? null : e.text ?? null, kind: over.kind }, before = flags.findLast((f) => f.mention === null), whole = `${name}: ${over.words}`, key = `over ${whole} ${off.text ?? ''}`, same = e.time === null ? null : spoken.get(key);
+      const { name, ...over } = e.over, off = { time: e.time, words: over.words, text: (e.flag === true || e.said) && !goesOn ? null : e.text ?? null, kind: over.kind }, before = flags.findLast((f) => f.mention === null), whole = `${name}: ${over.words}`, key = `over ${whole} ${off.text ?? ''}`, same = e.time === null ? null : spoken.get(key);
       if (ATTACHES.has(over.kind) && before && before.time !== null && e.time !== null) { before.ended ??= off; run = null; } // an SOS after it is a new one
       else if (same) { same.lastTime = e.time; same.count++; }
       else { const one = { ...signal(e, whole), ended: off }; flags.push(one); if (e.time !== null) spoken.set(key, one); }

@@ -1078,7 +1078,7 @@ function renderTurnaround(st, team, nowMs) {
     if (v.alert) {
       if (v.status === 'climbing') unknown++;
       const a = v.alert, first = isDrop(a) ? `${dropWords(a)}, ${spanWords(m.clockAt(a.fromTime), m.clockAt(a.toTime))}. ${afterWords(a, m.clockAt)}` : isMention(a) && !isCalledOff(a) ? `A message mentions an emergency: ${flagShort(a, m.clockAt, nowMs)}` : flagShort(a, m.clockAt, nowMs);
-      return plain([el('strong', {}, first), `${still && (v.longStill || a.after !== 'still') ? ` ${still}` : ''}${v.status === 'climbing' ? ' Arrival not given.' : ''}${reached}`]);
+      return plain([el('strong', {}, first), `${still && !a.restSince && (v.longStill || a.after !== 'still') ? ` ${still}` : ''}${v.status === 'climbing' ? ' Arrival not given.' : ''}${reached}`]);
     }
     const given = v.longStill?.camp && pr?.ascentProjection; // a night at a camp: the arrival stands, with that said
     if (still && !given && (v.longStill || v.reached)) {

@@ -39,6 +39,29 @@ test('D1. they do not withhold the arrival; an alert that is open never becomes 
   assert.equal(open(grown).length, 1); assert.equal(bar(grown)[0].kind, 'drop'); assert.equal(F.earlierGroup(grown.alerts, 'own-1'), null);
   const worse = raise(own, [drop(26, { movedAt: iso(start - 20 * H) })], 60); assert.equal(bar(worse)[0].kind, 'drop', 'they lay for longer than was known');
 });
+// ---------- lying still now ----------
+const wob = (i, k) => Math.sin(i * k) * 0.00005, place = r.waypoints.find((w) => w.id === 'c2');
+/** Fell 430 m so many hours ago near Camp 2, crawled 150 m within the hour, and has not moved since, but for the last hours given. */
+const crawled = (hours, goesOn = 0) => {
+  const t0 = start - hours * H, one = (ms, east, up, i) => ({ time: iso(ms), lat: place.lat + wob(i, 2.3), lon: place.lon + (east / 98.3) + wob(i, 1.7), elevM: place.altM.typical + up + Math.sin(i * 1.3) * 8, inEmergency: false, validGpsFix: true, userSupplied: true });
+  return [...Array.from({ length: 12 }, (_, i) => one(t0 - (12 - i) * 10 * M, 0.45, 430 - (11 - i) * 15, i)), ...Array.from({ length: hours * 6 }, (_, i) => one(t0 + i * 10 * M, 0.25 - Math.min(0.15, Math.max(0, i - 1) * 0.03) + Math.max(0, i - (hours - goesOn) * 6) * 0.03, Math.max(0, i - (hours - goesOn) * 6) * 15, i))];
+};
+const found = (fixes, own = O.emptyOwn(), m = 0) => { const now = start + m * M; return raise(own, L.dropsOf(fixes, now), m); };
+test('a drop of 40 hours ago is no earlier one while the person lies still now: a full alert, with how long, first in rank, also near a camp', () => {
+  const own = found(crawled(40)), a = open(own)[0]; assert.equal(open(own).length, 1); assert.equal(a.old, false); assert.equal(F.isTop(a), true); assert.equal(F.alertRank(a, start), 1); assert.equal(F.withholds(a), true);
+  assert.match(bar(own)[0].rest, /^Dropped 4\d\d m in 10 minutes, .*\. Little or no movement since (SUN|MON) 1[67] \d\d:\d\d UTC \(3\d h( \d+ min)?\)\.$/); assert.match(own.log[0].text, /Little or no movement since/); assert.deepEqual(reload(own).alerts, own.alerts);
+  assert.equal(open(found(crawled(40, 3)))[0].old, true, 'who is moving now has a low box');
+  assert.equal(F.isTop(open(found(crawled(5)))[0]), true, 'the same within a day');
+});
+test('dismissed, it is not raised again for the same rest, or for the next one', () => {
+  const all = crawled(60), upTo = (h) => all.filter((f) => Date.parse(f.time) <= start - 60 * H + h * H); let own = found(upTo(30), O.emptyOwn(), -30 * 60);
+  own = F.dismissAlert(own, F.alertKey(open(own)[0]), 'Anna', { clock: at(-30 * 60 + 1), tz });
+  for (const h of [31, 36, 48, 59]) { own = found(upTo(h), own, (h - 60) * 60); assert.equal(open(own).length, 0, `${h} h`); }
+});
+test('a low box that is open becomes a full alert when the person lies still; of several drops only the latest does', () => {
+  const low = found(crawled(40, 3)), later = found(crawled(40), low); assert.equal(open(low)[0].old, true); assert.equal(open(later).length, 1); assert.equal(open(later)[0].old, false);
+  const two = L.dropsOf([...crawled(40).slice(0, 12).map((f) => ({ ...f, time: iso(Date.parse(f.time) - 60 * H) })), ...crawled(100).slice(12, 30), ...crawled(40)], start).filter((d) => d.kind === 'drop'); assert.ok(two.length >= 2); assert.equal(two.filter((d) => d.restSince).length, 1); assert.ok(two.at(-1).restSince);
+});
 // ---------- SOS ----------
 const NO = { 'In Emergency': 'False' }, pm = (m, d) => `<Placemark>${m === null ? '' : `<TimeStamp><when>${iso(start + m * M)}</when></TimeStamp>`}<ExtendedData>${Object.entries({ ...NO, ...d }).map(([k, v]) => `<Data name="${k}"><value>${v}</value></Data>`).join('')}</ExtendedData><Point><coordinates>86.93,27.97,6700</coordinates></Point></Placemark>`;
 const report = (...e) => L.parseTrackerText(`<kml>${e.join('')}</kml>`).report, load = (...e) => F.raiseSos(O.emptyOwn(), { team, reportOf: () => ({ ...report(...e), imported: '1' }), clock: at(60), tz });
@@ -72,6 +95,10 @@ test('D2. the entry that calls it off is quoted, with its message, in the bar, t
 });
 test('D2. on a phone too a test has its own line, never within that of the SOS', () => {
   assert.deepEqual(B.briefly(bar(load(pm(0, S), pm(5, TEST)))).map((n) => [n.kind, n.lead, n.rest]), [['sos', 'Anna', 'SOS 04:00 \u201ctwo buried\u201d'], ['over', 'Anna', 'At 04:05 the file says \u201cSOS Test\u201d']]);
+});
+test('D2. a cancellation whose field is still True leaves the SOS its own message, and has its own quoted', () => {
+  const [f, ...more] = report(pm(0, FLAG), pm(20, { ...OFF, 'In Emergency': 'True', Text: 'all fine, sorry' }), pm(30, FLAG)).flags; assert.equal(more.length, 1); assert.equal(f.text, 'two buried'); assert.deepEqual([f.ended.words, f.ended.text], ['SOS cancelled', 'all fine, sorry']);
+  assert.match(bar(load(pm(0, FLAG), pm(20, { ...OFF, 'In Emergency': 'True' })))[0].rest, /^SOS sent TUE 18 04:00 UTC \u201ctwo buried\u201d; at 04:20 the file says \u201cSOS cancelled\u201d\.$/);
 });
 test('D2. a cancelled SOS before a new one keeps the words of its cancellation', () => {
   assert.match(bar(load(pm(0, S), pm(20, OFF), pm(30, S)))[0].rest, /^SOS in the file at TUE 18 04:30 UTC.* Also SOS sent 04:00 \u201ctwo buried\u201d; at 04:20 the file says \u201cSOS cancelled\u201d\.$/);

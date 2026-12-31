@@ -96,6 +96,17 @@ function seenOf(p, nowMs) {
 }
 
 /**
+ * The latest drop, with how long the person has not moved up to now where that is 2 h or more: { restSince, restMinutes, restAtLeast }. What came
+ * right after a drop says nothing about somebody who lies still now. The drops before it were followed by movement: they came to the next one.
+ */
+function withRest(list, fixes, nowMs) {
+  const k = list.findLastIndex((d) => d.kind === 'drop');
+  if (k < 0) return list;
+  const s = tracking.noMovement(fixes, { now: nowMs });
+  if (!(s?.minutes >= LONG_STILL_MINUTES) || plan.toMs(s.since) < plan.toMs(list[k].fromTime)) return list;
+  return list.map((d, i) => (i === k ? { ...d, restSince: s.since, restMinutes: Math.round(s.minutes), restAtLeast: s.atLeast === true } : d));
+}
+/**
  * core/movement.js fastDrops for the fixes at or before the clock. The whole track is looked at once for every new fix,
  * and again with the clock only while one reading waits for the next.
  */
@@ -103,7 +114,7 @@ export function dropsOf(fixes, nowMs) {
   if (!fixes?.length) return NO_DROPS;
   const p = prepOf(fixes), n = countTo(p.timed, nowMs), kept = p.drops;
   if (kept && kept.n === n && (!kept.waits || kept.nowMs === nowMs)) return kept.list;
-  const upTo = kept?.n === n ? kept.upTo : p.timed.slice(0, n).map((t) => t.f), list = tracking.fastDrops(upTo, { now: nowMs });
+  const upTo = kept?.n === n ? kept.upTo : p.timed.slice(0, n).map((t) => t.f), list = withRest(tracking.fastDrops(upTo, { now: nowMs }), upTo, nowMs);
   p.drops = { n, nowMs, upTo, list, waits: list.some((d) => d.kind === 'one-reading') };
   return list;
 }

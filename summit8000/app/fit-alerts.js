@@ -26,8 +26,8 @@ export const fitKey = (f) => `${f.fixTime ?? f.time}|${Math.round(f.altM)}`;
 export const isSos = (a) => a.kind === 'sos';
 export const isDrop = (a) => a.kind === 'drop';
 export const isFit = (a) => !isSos(a) && !isDrop(a);
-/** What stands at the top of Live: an emergency flag, and a drop after which nobody seems to have moved. */
-export const isTop = (a) => isSos(a) || (isDrop(a) && !a.old && a.after === 'still');
+/** What stands at the top of Live: an emergency flag, and a drop after which nobody seems to have moved, or whose person has not moved now for 2 h or more. */
+export const isTop = (a) => isSos(a) || (isDrop(a) && !a.old && (a.after === 'still' || Boolean(a.restSince)));
 /** Whether an open alert keeps an arrival, and what was reached, from being said: all of them but drops of more than a day ago after which they went on. */
 export const withholds = (a) => isSos(a) || (isDrop(a) && !a.old);
 /** Words of an emergency where the file has no flag: chat, or a field the tool does not know. */
@@ -211,6 +211,7 @@ const lay = (d) => (d.after === 'moving' && d.movedAt ? (Date.parse(d.movedAt) -
 export const MOVED_ON_HOURS = 2;
 /** when(iso), where given, names the fix that shows the movement. */
 export function afterWords(d, when = null) {
+  if (d.restSince) { const min = Math.round(d.restMinutes), h = Math.floor(min / 60); return `Little or no movement since${when ? ` ${d.restAtLeast ? 'at least ' : ''}${when(d.restSince)}` : ''} (${h} h${min % 60 ? ` ${min % 60} min` : ''}).`; }
   if (d.after !== 'moving') return d.after === 'still' ? 'Little or no movement since.' : 'What came after is not known yet.';
   const at = d.movedAt && when ? ` ${when(d.movedAt)}` : '';
   return `${lay(d) > MOVED_ON_HOURS * 60 ? 'Moved again' : 'Movement since'}${at}.`;
@@ -220,16 +221,16 @@ export const dropFacts = (d, when) => `From ${m0(d.fromM)} to ${m0(d.toM)}, ${sp
 const partsOf = (d) => { const n = Array.isArray(d.parts) ? d.parts.length : d.parts ?? null; return n > 1 ? n : null; };
 export const oneReadingWords = (d) => `Newest height ${m0(d.dropM)} lower than ${Math.max(1, Math.round(d.minutes))} min before: one reading so far.`;
 const overlaps = (a, b) => a.fromTime < b.toTime && b.fromTime < a.toTime;
-const DROP_FACTS = ['fromTime', 'toTime', 'fromM', 'toM', 'dropM', 'minutes', 'after', 'confirmed', 'parts', 'movedAt'];
+const DROP_FACTS = ['fromTime', 'toTime', 'fromM', 'toM', 'dropM', 'minutes', 'after', 'confirmed', 'parts', 'movedAt', 'restSince', 'restMinutes', 'restAtLeast'];
 const factOf = (d, k) => (k === 'parts' ? partsOf(d) : d[k] ?? null);
 const GREW_M = 100; // a dismissed drop that has become this much larger is not the one that was dismissed
 /** Whether what is known now is worse than what somebody dismissed: nobody has moved since, or it went on down. */
 const worseDrop = (d, known) => (d.after === 'still' && known.every((a) => a.after !== 'still')) || d.dropM > known.reduce((sum, a) => sum + a.dropM, 0) + GREW_M;
 
-/** A drop that ended longer than this before the newest fix, and after which they moved on within MOVED_ON_HOURS, is old when it is first seen: all of those of a person are one low alert. The tool cannot tell skis from somebody being carried, so none goes without a person saying so. */
+/** A drop that ended longer than this before the newest fix, and after which they moved on within MOVED_ON_HOURS, is old when it is first seen, unless they lie still now: all of those of a person are one low alert. The tool cannot tell skis from somebody being carried, so none goes without a person saying so. */
 export const EARLIER_HOURS = 24;
 const wentOn = (d) => lay(d) !== null && lay(d) <= MOVED_ON_HOURS * 60;
-export const isEarlier = (d, newest) => d.kind === 'drop' && wentOn(d) && Boolean(newest) && Date.parse(newest) - Date.parse(d.toTime) > EARLIER_HOURS * 3600000;
+export const isEarlier = (d, newest) => d.kind === 'drop' && wentOn(d) && !d.restSince && Boolean(newest) && Date.parse(newest) - Date.parse(d.toTime) > EARLIER_HOURS * 3600000;
 /** The open old drops of a person as one: { kind: 'earlier', member, id, drops }, oldest first, or null. It has a key and is dismissed like an alert. */
 export function earlierGroup(alerts, member) {
   const drops = (alerts ?? []).filter((a) => isDrop(a) && a.old && !a.dismissed && a.member === member).sort((a, b) => Date.parse(a.toTime) - Date.parse(b.toTime));
@@ -254,7 +255,7 @@ export function raiseDrops(own, { team, dropsOf, importedOf = () => '', newestOf
     }
     for (const d of drops.filter((x) => x.kind === 'drop').slice(-MAX_SIGNALS)) {
       // A later fix can make a drop longer: it is the same one while the two share time.
-      const known = alerts.filter((a) => isDrop(a) && a.member === who.id && overlaps(a, d)), was = known.find((a) => !a.dismissed) ?? known[0] ?? null, facts = { imported, ...Object.fromEntries(DROP_FACTS.map((k) => [k, factOf(d, k)])), old: was ? was.old === true && wentOn(d) : isEarlier(d, newest) };
+      const known = alerts.filter((a) => isDrop(a) && a.member === who.id && overlaps(a, d)), was = known.find((a) => !a.dismissed) ?? known[0] ?? null, facts = { imported, ...Object.fromEntries(DROP_FACTS.map((k) => [k, factOf(d, k)])), old: was ? was.old === true && wentOn(d) && !d.restSince : isEarlier(d, newest) };
       if (was?.dismissed && !worseDrop(d, known)) continue;
       if (was && !was.dismissed) {
         // With the clock put back less is known: what was found stays.
