@@ -243,7 +243,7 @@ class Overlay:
     def frame(self, i):
         t = i / self.fps; S = 2; W, H, u = self.W, self.H, self.u
         c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), W, H)
-        c.t = t; im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn = []
+        c.t = t; self._cl = self._cloud_mask(i); im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn = []
         r = self.plan.get("route"); q = self.plan.get("summit_label"); self.held = []; self.extra = 0          # extra: neighbours' names, which do not use up one of the four places
         for k in (self.plan.get("neighbours", []) if r else []): self._neighbour(d, c, k, t, S)          # first, so that every other label keeps off it
         if q and r and r["start"] < t <= q["start"]: k_ = len(self.drawn), len(self.held); self._labels(ImageDraw.Draw(Image.new("RGBA", im.size)), c, 0, self.total, S, None, summit=q["text"]); del self.drawn[k_[0]:]; self.extra += len(self.held) - k_[1]          # the summit's name is still to come: keep its place free, so that nothing has to move for it
@@ -311,8 +311,8 @@ class Overlay:
                 dash = n >= self.solid; k = s <= upto + 1e-9
                 if k.sum() < 2: continue
                 Q = P[k]; x, y, front = c.project(Q + [0, 0, .012])
-                vis = self._vis(c, P, s)[k] & front; seen = vis[-1]
-                if layer == -1: gone = ~self._vis(c, P, s)[k]; vis = (gone | np.r_[gone[1:], False] | np.r_[False, gone[:-1]]) & front     # one step into the visible part, so the two meet
+                clear = self._clear(x, y); vis = self._vis(c, P, s)[k] & front & clear; seen = vis[-1]
+                if layer == -1: gone = ~self._vis(c, P, s)[k]; vis = (gone | np.r_[gone[1:], False] | np.r_[False, gone[:-1]]) & front & clear     # one step into the visible part, so the two meet
                 if layer != -1 and seen: head = (x[-1] * S, y[-1] * S)
                 if dash:                                         # evenly spaced on screen as the line finishes drawing, then fixed to the ground so they never crawl
                     weak = self.sure[n - self.solid] == "weak"; u = self._even(n)[k]; on = .42 if weak else .6          # least certain: shorter dashes, wider gaps
@@ -320,7 +320,7 @@ class Overlay:
                 run = []
                 for q in range(len(Q) + 1):
                     if q < len(Q) and vis[q]: run.append((x[q] * S, y[q] * S)); continue
-                    if len(run) > 1:
+                    if len(run) > 1 and (getattr(self, "_cl", None) is None or sum(math.hypot(b[0] - a_[0], b[1] - a_[1]) for a_, b in zip(run, run[1:])) > 6 * self.u * S):          # no crumbs at the edge of a cloud
                         d.line(run, fill=(12, 16, 26, int(150 * a)) if layer == 0 else rgb + (int(255 * a * (faint if layer == -1 else 1)),), width=int(w * (1.75 if layer == 0 else 1) * (.92 if dash else 1)), joint="curve")
                     run = []
         if head and upto < self.total - 1e-6:
@@ -385,7 +385,7 @@ class Overlay:
         """No dashed line without its label: this is drawn by the overlay itself, not by the plan. Its place is kept free from the start, but it appears only once the line has reached the spot it points to"""
         x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; L = []; allp = []; far = []
         for n, (P, s) in enumerate(self.pieces):
-            x, y, ok = c.project(P); v = (self._vis(c, P, s) | bool(self.plan["route"].get("hidden"))) & ok & (x * S > x0) & (x * S < x1) & (y * S > y0) & (y * S < y1); allp.append(np.c_[x, y][ok][::3] * S)
+            x, y, ok = c.project(P); v = (self._vis(c, P, s) | (bool(self.plan["route"].get("hidden")) and not getattr(self, "label_seen_only", False))) & ok & (x * S > x0) & (x * S < x1) & (y * S > y0) & (y * S < y1) & self._clear(x, y); allp.append(np.c_[x, y][ok][::3] * S)
             if n >= self.solid: L.append(np.c_[x, y][v] * S); far.append(s[v])
         L = np.concatenate(L); far = np.concatenate(far); allp = np.concatenate(allp); f = font((26 if self.W > self.H else 30) * self.u * S, 600, 100); lines = ["Approximate, not mapped"] if self.W > self.H else ["Approximate,", "not mapped"]; m = 10 * self.u * S
         if not len(L): return
@@ -411,6 +411,25 @@ class Overlay:
         self.approx_label = tuple(v / S for v in B); self.drawn.append(("approximate", self.approx_label))
         d.rounded_rectangle(B, radius=8 * self.u * S, fill=(8, 10, 16, int(175 * a))); d.line([(px, py), (B[0] if self._al[1] > 0 else B[2], (B[1] + B[3]) / 2)], fill=(255, 255, 255, int(200 * a)), width=max(1, int(2.2 * self.u * S)))
         for n, q in enumerate(lines): d.text((B[0] + m, B[1] + m + lh * n), q, font=f, fill=(255, 214, 150, A), anchor="la")
+
+    def _cloud_mask(self, i):
+        """how much cloud hides the ground at frame i, 0 to 1, from self.clouds (a list of grey pictures, white = hidden): one per frame, or evenly spread over the film and blended between"""
+        L = getattr(self, "clouds", None)
+        if not L: return None
+        q = min(i, len(self.cam["frames"]) - 1) / max(1, len(self.cam["frames"]) - 1) * (len(L) - 1); a, b = int(q), min(int(q) + 1, len(L) - 1); C = getattr(self, "_cc", {})
+        self._cc = {k: C[k] if k in C else np.asarray(Image.open(L[k]).convert("L"), np.float32) / 255 for k in {a, b}}; return self._cc[a] + (self._cc[b] - self._cc[a]) * (q - a) if b > a else self._cc[a]
+
+    def _cloudy(self, x, y):
+        """share of the ground hidden by cloud at picture points x, y (0 where no mask is given)"""
+        x, y = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float))
+        if getattr(self, "_cl", None) is None: return np.zeros(len(x))
+        h, w = self._cl.shape; return self._cl[np.clip((y / self.H * h).astype(int), 0, h - 1), np.clip((x / self.W * w).astype(int), 0, w - 1)]
+
+    def _clear(self, x, y):
+        """True where the line may be drawn: cloud hides less than 40% there. Judged over a short stretch, so that thin wisps do not chop the line"""
+        v = self._cloudy(x, y)
+        if not v.any() or len(v) < 3: return v < .4
+        d = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))] / self.u; w = 14.; n = 1 + int(d[-1] / 4); g = np.linspace(0, d[-1], n); q = np.interp(g, d, v); k = max(1, int(w / 4)); q = np.convolve(np.pad(q, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), "valid"); return np.interp(d, g, q) < .4
 
     def _vis(self, c, P, s):
         key = (id(P), tuple(np.round(c.p, 6)))
@@ -468,7 +487,7 @@ class Overlay:
             if s > upto + 1e-6 and s <= self.total: continue
             if summit is None and r.get("climbing_order") and getattr(c, "t", 1e9) < self.camp_start().get(cp["id"], 0): continue
             x, y, ok = c.project(cp["p"] + [0, 0, .012])
-            if ok[0] and x0 < x[0] * S < x1 and y0 < y[0] * S < y1 and c.visible(cp["p"], self.ter)[0]: cand.append((s, cp, x[0] * S, y[0] * S))
+            if ok[0] and x0 < x[0] * S < x1 and y0 < y[0] * S < y1 and c.visible(cp["p"], self.ter)[0] and (summit is not None or self._cloudy(x, y)[0] < .5): cand.append((s, cp, x[0] * S, y[0] * S))
         cand.sort(key=lambda q: q[0]); boxes = list(self.held); line = [[v * S for v in c.project(P[::4])[:2]] for P, _ in self.pieces]; fine = [[v * S for v in c.project(P)[:2]] for P, _ in self.pieces] if {"above", "above right", "inside"} & {str(q) for q in self.side.values()} else []
         if cand: az, el, _ = horizon(c, self.ter, 400); hx, hy = direction_to_pixel(c, az, el); q = np.argsort(hx); hx, hy = hx[q] * S, hy[q] * S
         f1, f2 = font(33 * self.u * S, 700, 100), font(30 * self.u * S, 500, 100); m = 10 * self.u * S
@@ -587,13 +606,16 @@ def main():
     ap.add_argument("--camera", required=True); ap.add_argument("--plan", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--plates", help="clean Unreal frames or an AI-finished version: a 'folder/*.png' pattern or a video file")
     ap.add_argument("--plate-fps", type=float, help="if the plates run at another frame rate than the camera"); ap.add_argument("--plate-start", type=float, default=0, help="camera time in seconds of the first plate")
-    ap.add_argument("--no-matte", action="store_true", help="draw a title without mattes although the plan has a plume: for tests only"); ap.add_argument("--mattes", help="'folder/*.png', white = sky, one per camera frame: exact edges for the title"); ap.add_argument("--mp4"); ap.add_argument("--frames", help="first:last")
+    ap.add_argument("--no-matte", action="store_true", help="draw a title without mattes although the plan has a plume: for tests only"); ap.add_argument("--clouds", help="'folder/*.png', white = cloud hides the ground, black = none: one per frame, or fewer, spread evenly from the first frame to the last. The line stops at cloud"); ap.add_argument("--mattes", help="'folder/*.png', white = sky, one per camera frame: exact edges for the title"); ap.add_argument("--mp4"); ap.add_argument("--frames", help="first:last")
     z = ap.parse_args(); cam, plan = (json.load(open(p, encoding="utf-8")) for p in (z.camera, z.plan)); N = len(cam["frames"])
     os.makedirs(z.out, exist_ok=True); o = Overlay(cam, plan); fps = z.plate_fps or cam["fps"]
     if (plan.get("title") or {}).get("plume") and z.plates and not (z.mattes or z.no_matte): sys.exit("this film has a plume beside its title: give --mattes, so the letters go behind the snow (see README)")
     if z.mattes:
         o.mattes = sorted(glob.glob(z.mattes))
         if len(o.mattes) != N: sys.exit(f"{len(o.mattes)} mattes but {N} camera frames")
+    if z.clouds:
+        o.clouds = sorted(glob.glob(z.clouds))
+        if not o.clouds: sys.exit(f"no cloud masks at {z.clouds}")
     plates = load_plates(z.plates, os.path.join(z.out, "plates")) if z.plates else None
     if z.mp4 and not plates: sys.exit("--mp4 needs --plates")
     which = [int(round((z.plate_start + j / fps) * cam["fps"])) for j in range(len(plates))] if plates else list(range(N))

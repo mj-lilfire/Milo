@@ -176,6 +176,32 @@ def test_the_summit_is_named_in_every_film():
         for t in np.arange(max(r["start"] + r["draw_seconds"], p["summit_label"]["start"]) + .6, r["end"] - .4, 1.5):
             v.frame(int(t * 24)); n = [q[0] for q in v.drawn]; assert "summit" in n and (not r.get("approximate") or "approximate" in n), (f, float(t), n)
 
+def _pictures():
+    import glob, json, picture as pc
+    D = os.path.join(o.ROOT, "unreal", "Exports", "pictures"); N = json.load(open(D + "/names.json", encoding="utf-8")); return [(n, pc.load_camera(f"{D}/{n}.json", n), N.get(n, [])) for n in share([os.path.basename(f)[:-5] for f in glob.glob(D + "/*.json") if os.path.basename(f)[:-5] in pc.FILM])]
+
+def test_pictures_are_clean():
+    """the single pictures: title and height placed, at most 35% of the letters hidden and none by other mountains, no two texts on each other, none on the route or on a summit, all inside the picture, words true to what is drawn"""
+    import picture as pc
+    for n, cam, names in _pictures():
+        p = pc.Picture(dict(cam, width=1920, height=1080), n, names); p.draw(); r = p.report; assert r["title_placed"] and r["height_placed"] and r["title"]["hidden"] <= 35 and r["title"]["by_others"] <= .5, (n, r)
+        B = [[v / 2 for v in q] for q in p.held]; assert all(-1 <= q[0] and q[2] <= 1921 and 0 <= q[1] and q[3] <= 1080 for q in B), n
+        for i, a in enumerate(B):
+            for b in B[:i]: assert a == b or not pc.overlap(a, b), (n, a, b)
+        for q in B[2:]:
+            for L in p.ink: assert not ((L[:, 0] > q[0]) & (L[:, 0] < q[2]) & (L[:, 1] > q[1]) & (L[:, 1] < q[3])).sum() > 3, (n, q)
+            for k, (x, y) in list(r.get("summits", {}).items()) + [("own", r["summit"])]: assert not (q[0] - 10 < x < q[2] + 10 and q[1] - 10 < y < q[3] + 10), (n, k, q)
+        q = r["route_px"]; solid, dash = (r["line"] and (q[k] > 8 or (q["behind"] > 25 and q[k + "_behind"] > 8)) for k in ("solid", "dashed"))
+        assert ("Route: ©" in r["credit"]) == solid and ("our approximation" in r["credit"]) == dash and (r["note"] == pc.OTHER_SIDE) == (not r["line"]) and (n != "broad-peak" or not r["summit_dot"]), (n, r["note"], r["credit"])
+
+def test_the_line_stops_at_cloud(tmp="/tmp"):
+    """a white patch in the cloud mask takes the line away there and nowhere else, in films and in pictures"""
+    import json, tempfile, make_camera as m
+    from PIL import Image
+    c, _ = m.build(json.load(open("shots/gasherbrum-i.json", encoding="utf-8")), "16x9"); p = json.load(open("shots/gasherbrum-i-16x9-plan.json", encoding="utf-8")); c = dict(c, width=960, height=540); a, b = o.Overlay(c, p), o.Overlay(c, p); a._approx_label = b._approx_label = a._labels = b._labels = lambda *k, **q: None
+    y, x = np.mgrid[:270, :480]; M = np.hypot(x - 180, y - 165) < 24; f = os.path.join(tempfile.mkdtemp(), "c.png"); Image.fromarray((M * 255).astype("uint8")).save(f); b.clouds = [f]; A, B = (np.asarray(v.frame(720))[..., :] for v in (a, b)); big = np.asarray(Image.fromarray((M * 255).astype("uint8")).resize((960, 540))) > 127
+    line = lambda q: (q[..., 0] > 200) & (q[..., 2] < 90) & (q[..., 3] > 150); assert line(A)[big].sum() > 60 and line(B)[big].sum() < .12 * line(A)[big].sum() and line(B)[~big].sum() > .85 * line(A)[~big].sum(), (line(A)[big].sum(), line(B)[big].sum(), line(A)[~big].sum(), line(B)[~big].sum())
+
 def test_no_giant_is_cut_by_the_edge():
     """no summit above 8,000 m is cut off by the edge of the picture while it stands within a third of the width of the subject"""
     import json, title_check as c

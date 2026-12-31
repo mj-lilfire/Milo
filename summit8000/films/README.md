@@ -128,3 +128,9 @@ Titles: at most 35 % of the letters may be hidden, and nothing by other mountain
 Names: no name box may lie on the route line, change side or blink; tested for every film.
 
 No other summit above 8,000 m may be cut off by the edge of the picture while it stands within a third of the width of the subject (`title_check.py`, tested for every film). One that rises above the subject is named, small, while it stands clearly apart.
+
+## Single pictures
+
+`python picture.py PEAK --camera ../unreal/Exports/pictures/PEAK.json --picture IN.png --matte SKY.png --clouds CLOUD.png --out OUT.png --json NOTES.json` draws title, height, neighbours' names, route, camps, caption and credits on one still, and places all of it by itself. Exit code 0 = everything placed, 3 = title or height found no room. Rules as in the films; if less than about an eighth of the route in the picture is in clear view, no line is drawn and the caption says that the usual route is on the other side. Broad Peak: the line ends where the map ends, no summit marker.
+
+Cloud masks (`--clouds`, films and pictures): white = cloud hides the ground. The line, camps and names stop where cloud hides 40 to 50 % or more. For films one mask per frame, or fewer, evenly spread from the first frame to the last.
