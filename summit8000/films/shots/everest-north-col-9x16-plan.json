@@ -31,7 +31,11 @@
    "c1": 7020,
    "c3": 8300
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "steady": true,
+  "side": {
+   "c3": 1
+  }
  },
  "captions": [
   {
@@ -49,7 +53,7 @@
    "y": 0.2694,
    "size": 28,
    "with_line": true,
-   "x": 0.551
+   "x": 0.5
   },
   {
    "kind": "faint",

@@ -238,7 +238,10 @@
   "one_more": true,
   "side": {
    "c2": -1
-  }
+  },
+  "steady": [
+   "9x16"
+  ]
  },
  "broad-peak": {
   "peak": "broad-peak",
@@ -1751,7 +1754,17 @@
   },
   "title_plume": true,
   "plume_toward": 110,
-  "plume_length": 500
+  "plume_length": 500,
+  "steady": [
+   "16x9",
+   "9x16"
+  ],
+  "side": {
+   "c3": {
+    "16x9": 1,
+    "9x16": 1
+   }
+  }
  },
  "everest-south-col": {
   "peak": "everest",
@@ -1918,6 +1931,9 @@
   "note_next_redraw": [
    "Solid: from OpenStreetMap. Not for navigation.",
    "Solid: from OpenStreetMap.\nNot for navigation."
+  ],
+  "steady": [
+   "9x16"
   ]
  },
  "gasherbrum-ii-b": {

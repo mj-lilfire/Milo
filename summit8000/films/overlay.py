@@ -423,6 +423,24 @@ class Overlay:
             if q[j] < .40 and (best is None or q[j] < best[0]): best = (q[j], s[j])
         return None if best is None else best[1]
 
+    def _ahead(self, cp, w, h, x_, y_):
+        """"steady" in the plan: the one place beside its marker (side, height step) where this name covers least of the line over the whole time it is up, never outside the safe area"""
+        self._spots = getattr(self, "_spots", {}); k = cp["id"]
+        if k not in self._spots:
+            r = self.plan["route"]; S = 2; x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; g, m = 46 * self.u * S, 10 * self.u * S; cost = {(sd, dy): 6 * n1 + 2 * n2 for n1, sd in enumerate((1, -1) if self.side.get(k, 1) == 1 else (-1, 1)) for n2, dy in enumerate((0, -.9, .9, -1.8, 1.8, -2.7))}; T = np.arange(max(r["start"], self.camp_start().get(k, r["start"]) if r.get("climbing_order") else r["start"]), r["end"], .5)
+            q = self.plan.get("summit_label"); top = next((z for z in self.camps if z["id"] == "summit"), None)
+            for t in T:
+                c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), self.W, self.H); x, y, ok = c.project(cp["p"] + [0, 0, .012]); x, y = x[0] * S, y[0] * S
+                if not (x0 < x < x1 and y0 < y < y1): continue
+                L = np.concatenate([np.c_[c.project(P[::2])[:2]] for P, _ in self.pieces]) * S; dots = [np.array(c.project(z["p"])[:2]).ravel() * S for z in self.camps if z["id"] != k and z["id"] in (r.get("camps") or []) + ["summit"]]
+                for (sd, dy) in cost:
+                    bx = x + g if sd == 1 else x - g - w; by = y - h * .62 + dy * h; B = (bx - m, by - m, bx + w + m, by + h + m); out = B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1
+                    cost[(sd, dy)] += (400 if out else 0) / len(T) * 4 + 6 * ((L[:, 0] > B[0]) & (L[:, 0] < B[2]) & (L[:, 1] > B[1]) & (L[:, 1] < B[3])).sum() / len(T) + 60 * any(B[0] - 2 * m < e[0] < B[2] + 2 * m and B[1] - 2 * m < e[1] < B[3] + 2 * m for e in dots) / len(T)
+            for (sd, dy) in cost:                                      # nor on a name that already has its place, the summit's above all
+                bx = x_ + g if sd == 1 else x_ - g - w; by = y_ - h * .62 + dy * h; cost[(sd, dy)] += 400 * any(bx - m < q[2] and q[0] < bx + w + m and by - m < q[3] and q[1] < by + h + m for q in self.held)
+            self._spots[k] = min(cost, key=cost.get)
+        return self._spots[k]
+
     def _labels(self, d, c, a, upto, S, rgb, summit=None):
         r = self.plan["route"]; want = r.get("camps"); x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]
         cand = []
@@ -464,10 +482,10 @@ class Overlay:
                     if any(B[0] < o[2] and o[0] < B[2] and B[1] < o[3] and o[1] < B[3] for o in boxes): continue
                     hit = sum(int(((lx > B[0]) & (lx < B[2]) & (ly > B[1]) & (ly < B[3])).sum()) for lx, ly in line)
                     ys = np.interp(np.linspace(B[0], B[2], 9), hx, hy); rock = float(np.clip((B[3] - ys) / (B[3] - B[1]), 0, 1).mean())   # share of the box in front of mountains
-                    score = 3 * hit + 6 * n1 + 2 * n2 + 14 * rock
-                    if best is None or score < best[0]: best = (score, sd, bx, by, B)
+                    kept = self._ahead(cp, w, h, x, y) if r.get("steady") and summit is None else getattr(self, "_kept", {}).get(cp["id"]); score = 3 * hit + 6 * n1 + 2 * n2 + 14 * rock + (0 if kept is None or kept == (sd, dy) else 16 if not r.get("steady") else 60)          # a name keeps its side unless it would cover the line
+                    if best is None or score < best[0]: best = (score, sd, bx, by, B, dy)
             if best is None: continue
-            _, sd, bx, by, B = best
+            _, sd, bx, by, B, dy = best; self._kept = getattr(self, "_kept", {}); self._kept[cp["id"]] = (sd, dy)
             self.side[cp["id"]] = spot or sd; boxes.append(B); self.held += [B] if summit is not None else []; self.drawn.append((cp["id"], tuple(v / S for v in B)))
             A = int(255 * a); d.rounded_rectangle(B, radius=8 * self.u * S, fill=(8, 10, 16, int(165 * a)))
             d.line([(x, y), (x, by + h + m) if spot == "above" else (bx - m if sd == 1 or spot else bx + w + m, by + h * .5)], fill=(255, 255, 255, int(190 * a)), width=max(1, int(2.2 * self.u * S)))

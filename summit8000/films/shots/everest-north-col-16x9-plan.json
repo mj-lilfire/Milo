@@ -31,7 +31,11 @@
    "c1": 7020,
    "c3": 8300
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "steady": true,
+  "side": {
+   "c3": 1
+  }
  },
  "captions": [
   {

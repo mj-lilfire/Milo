@@ -134,6 +134,19 @@ def test_dashes_run_on_across_joins():
         w = min(q[0] for q in d.L); S_ = [q[1] for q in d.L if q[0] == w]; join = [np.hypot(b[0][0] - a[-1][0], b[0][1] - a[-1][1]) for a, b in zip(S_, S_[1:])]; opens = sum(1 for a, b in zip(v.pieces[v.solid:], v.pieces[v.solid + 1:]) if np.hypot(*(b[0][0, :2] - a[0][-1, :2])) >= .03); wide = sorted(join)[::-1][opens:]
         assert not wide or wide[0] < 26 * 1.6, (f, wide[:3])          # 40 x .58 = 23 px at the moment the line is complete
 
+def test_names_keep_their_side():
+    """no name goes and comes back, and none changes its place beside its marker while the film runs (finished wide films are listed: they stay as they were accepted)"""
+    import glob, json, re, make_camera as m
+    done = {"shots/everest-south-col-16x9-plan.json", "shots/k2-clear-16x9-plan.json"}
+    for f in share([q for q in glob.glob("shots/*-plan.json") if re.search(r"/(everest-(north|south)-col|k2-clear|manaslu|lhotse|makalu|annapurna|dhaulagiri|gasherbrum-ii?|shishapangma|cho-oyu|nanga-parbat|kangchenjunga)-(16x9|9x16)-plan", q)]):
+        if f in done: continue
+        p = json.load(open(f, encoding="utf-8")); sh = "9x16" if "9x16" in f else "16x9"; c, _ = m.build(json.load(open(f.split("-" + sh)[0] + ".json", encoding="utf-8")), sh); v = o.Overlay(dict(c, width=c["width"] // 6, height=c["height"] // 6), p); r = p["route"]; on = {}; place = {}
+        for i, t in enumerate(np.arange(r["start"] + .25, r["end"] - .4, .5)):
+            v.frame(int(t * 24))
+            for k, _b in v.drawn:
+                assert k not in on or on[k] == i - 1, (f, k, "blinks before", float(t)); on[k] = i; a = v._kept.get(k) if k != "approximate" else v._al[1:]
+                assert place.setdefault(k, a) == a, (f, k, "moves at", float(t), place[k], a)
+
 def test_everest_is_named_to_the_end():
     import json, make_camera as m
     for sh in ("16x9", "9x16"):
