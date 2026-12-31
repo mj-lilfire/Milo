@@ -28,4 +28,4 @@ json.dump({"nearM": NEAR, "farM": FAR, "scale": "logarithmic", "sky": 65535, "ne
            "formula": "metres = nearM * (farM / nearM) ** (value / 65534)"}, open(d + "/depth/depth.json", "w"), indent=1)
 print("%d of %d depth frames, nearest %.0f m, furthest %.0f km" % (ok, len(dep), lo, hi / 1000))
 if ok == len(dep):
-    for f in ex: os.remove(f)
+    for f in (dep if os.environ.get("S8K_MASK") == "1" else ex): os.remove(f)      # a cloud mask's own picture stays
