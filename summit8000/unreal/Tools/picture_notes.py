@@ -32,10 +32,10 @@ vis = np.zeros((H, W, 3), np.uint8); vis[~ground] = (200, 150, 90); vis[ground &
 if len(sys.argv) > 4:
     PNG, OUT = sys.argv[3:5]; os.makedirs(OUT, exist_ok=True); im = cv2.imread(PNG); cv2.imwrite(OUT + "/%s.png" % NAME, im)
     title = {"k2": "K2", "annapurna-i": "Annapurna I", "gasherbrum-i": "Gasherbrum I", "gasherbrum-ii": "Gasherbrum II"}.get(NAME, NAME.replace("-", " ").title()); side = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][V["from"] // 45]
-    e = J["sun"][0]; when = os.environ.get("S8K_WHEN", "")
+    e = J["sun"][0]; when = "%s, %02d:%02d solar time" % ((datetime.date(2026, 1, 1) + datetime.timedelta(J["day"] - 1)).strftime("%d %B").lstrip("0"), int(J["hour"]), round(J["hour"] % 1 * 60) % 60) if "day" in J else os.environ.get("S8K_WHEN", "")
     credit = "Heights: NASA HMA 8 m DEM (NSIDC); gaps and far country: Copernicus DEM GLO-30 and GLO-90, (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Colour: contains modified Copernicus Sentinel data. Glacier outlines: (c) OpenStreetMap contributors."
     note = ["Computer-generated picture, not a photograph.", "Rock and snow detail finer than 8 m is illustrative. Clouds and weather are illustrative.",
-            "Of the mountain's ground in view, about %d%% comes from 8 m measurements; the rest is filled in from 30 m data. In the top 500 m it is about %d%%." % (round(share), round(share500))]
+            ("None of the mountain's ground in view comes from 8 m measurements; it is all filled in from 30 m data." if share < 0.5 else "Of the mountain's ground in view, about %d%% comes from 8 m measurements; the rest is filled in from 30 m data. In the top 500 m it is about %d%%." % (round(share), round(share500)))]
     if NAME in ("shishapangma",): note.append("Summit shape partly filled in: gap in the height data.")
     if NAME in ("dhaulagiri", "manaslu"): note.append("No 8 m measurements exist at this summit in our data: its shape is smoother and lower than the real one.")
     if NAME == "broad-peak": note.append("No summit is marked: sources disagree on the exact highest point.")

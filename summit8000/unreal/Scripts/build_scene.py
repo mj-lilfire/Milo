@@ -69,7 +69,7 @@ thin = lerp(saturate(S8K::fbm(pm/38.0, 3)*1.6 - 0.25), thin, bedShow);
 float3 gneiss = lerp(float3(0.030,0.029,0.030), float3(0.095,0.088,0.082), smoothstep(0.30,0.72,strata));
 float sheets = smoothstep(0.60,0.68,S8K::fbm(float3(pm.x/2200.0, pm.y/2200.0, bedZ/90.0), 4)) ;
 float3 granite = lerp(float3(0.40,0.37,0.32), float3(0.52,0.50,0.46), thin);
-float3 rock = lerp(gneiss, granite, sheets * smoothstep(7250.0,6850.0,bedZ) * 0.85 * smoothstep(0.38,0.60,S8K::fbm(pm/520.0,3)));
+float3 rock = lerp(gneiss, granite, sheets * smoothstep(7250.0,6850.0,bedZ) * lerp(0.85, 0.60, pw) * smoothstep(0.38,0.60,S8K::fbm(pm/520.0,3)) * lerp(1.0, smoothstep(0.44, 0.56, 0.5*S8K::fbm(float3(pm.xy/60.0, pm.z/14.0),4) + 0.5*S8K::fbm(pm/22.0,3)), pw));
 // North Col Formation (7,000 to 8,200 m): dark grey to black-brown phyllite and schist, thin pale bands low down
 float3 phyl = lerp(float3(0.028,0.026,0.026), float3(0.085,0.074,0.064), strata);
 phyl = lerp(phyl, float3(0.20,0.18,0.15), smoothstep(0.70,0.78,thin) * smoothstep(7700.0,7200.0,bedZ) * 0.25);
