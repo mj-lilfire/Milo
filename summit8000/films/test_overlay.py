@@ -147,6 +147,26 @@ def test_names_keep_their_side():
                 assert k not in on or on[k] == i - 1, (f, k, "blinks before", float(t)); on[k] = i; a = v._kept.get(k) if k != "approximate" else v._al[1:]
                 assert place.setdefault(k, a) == a, (f, k, "moves at", float(t), place[k], a)
 
+def test_only_its_own_mountain_hides_a_title():
+    """with the distant ranges in the scene: at most 35% of the letters hidden, and nothing by other mountains"""
+    import json, title_check as c
+    for n in share(json.load(open("films.json", encoding="utf-8"))):
+        for sh, (all_, own, back, front) in c.film(n).items(): assert all_ <= 35 and back + front <= (3 if n == "makalu" else .5), (n, sh, all_, own, back, front)          # Makalu: a neighbour's shoulder at the very foot, accepted on the finished film
+
+def test_no_name_covers_the_route():
+    """no name box, nor the "approximate" label, lies on the drawn line; finished wide films stay as accepted"""
+    import glob, json, re, make_camera as m
+    for f in share([q for q in glob.glob("shots/*-plan.json") if re.search(r"/(everest-(north|south)-col|k2-clear|manaslu|lhotse|makalu|annapurna|dhaulagiri|gasherbrum-ii?|gasherbrum-ii-b|shishapangma|cho-oyu|nanga-parbat|kangchenjunga)-(16x9|9x16)-plan", q)]):
+        if f == "shots/everest-south-col-16x9-plan.json": continue
+        p = json.load(open(f, encoding="utf-8")); sh = "9x16" if "9x16" in f else "16x9"; c, _ = m.build(json.load(open(f.split("-" + sh)[0] + ".json", encoding="utf-8")), sh); v = o.Overlay(dict(c, width=c["width"] // 4, height=c["height"] // 4), p); r = p["route"]; k = (1920 if sh == "16x9" else 1080) / v.W
+        for t in np.arange(r["start"] + .25, r["end"] - .3, .75):
+            i = int(t * 24); v.frame(i); cam = o.Camera(c["frames"][i], c["space"], v.W, v.H); u = min((i / 24 - r["start"]) / r["draw_seconds"], 1); up = u * u * (3 - 2 * u) * v.total
+            for n, B in v.drawn:
+                q = 0
+                for P, s in v.pieces:
+                    x, y, ok = cam.project(P); g = ok & (s <= up) & (v._vis(cam, P, s) | bool(r.get("hidden"))); L = np.hypot(np.diff(x), np.diff(y)); a, b_ = (x[1:] + x[:-1]) / 2, (y[1:] + y[:-1]) / 2; q += L[g[1:] & g[:-1] & (a > B[0]) & (a < B[2]) & (b_ > B[1]) & (b_ < B[3])].sum()
+                assert q * k <= 3, (f, n, float(t), round(q * k))
+
 def test_everest_is_named_to_the_end():
     import json, make_camera as m
     for sh in ("16x9", "9x16"):

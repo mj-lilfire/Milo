@@ -30,7 +30,10 @@
    "c1": 6000
   },
   "climbing_order": true,
-  "approx_side": 1
+  "approx_side": 1,
+  "side": {
+   "summit": "above right"
+  }
  },
  "captions": [
   {
@@ -46,7 +49,7 @@
    "start": 14.5,
    "end": 32.699999999999996,
    "text": "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nNot for navigation.",
-   "y": 0.3289,
+   "y": 0.2949,
    "size": 28,
    "with_line": true,
    "x": 0.5

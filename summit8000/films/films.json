@@ -633,7 +633,8 @@
    }
   },
   "approx_side": {
-   "16x9": 1
+   "16x9": 1,
+   "9x16": 1
   }
  },
  "makalu": {
@@ -2130,6 +2131,9 @@
     "y": 0.338,
     "shade": "letters"
    }
+  },
+  "side": {
+   "summit": "above right"
   }
  }
 }

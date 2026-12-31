@@ -476,7 +476,7 @@ class Overlay:
                         bx = max(x - w + .3 * g, x0 + m) if spot == "above" else x + .8 * g; near = [ly[(lx > bx - 2 * m) & (lx < bx + w + 2 * m) & (ly > y - 6 * h) & (ly < y + h)] for lx, ly in fine]; by = min([y - .8 * g] + [q.min() - 2 * m for q in near if len(q)]) - m - h
                     if spot == "inside":
                         if n2: break
-                        bx = x + 2.4 * g; by = min(y - h * .5, y1 - h - m - 1)
+                        bx = x + 3 * g; by = min(y - h * .5, y1 - h - m - 1)
                     B = (bx - m, by - m, bx + w + m, by + h + m)
                     if B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1: continue
                     if any(B[0] < o[2] and o[0] < B[2] and B[1] < o[3] and o[1] < B[3] for o in boxes): continue
