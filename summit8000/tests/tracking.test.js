@@ -619,7 +619,7 @@ test('progressFor: the long span does not turn wobble or an earlier move into mo
   const wobble = Array.from({ length: 13 }, (_, i) => fix(i * 10, -2, 7000 + (i % 2 ? 10 : -10)));
   const w = progressFor(wobble, route, { now: t(121) });
   assert.equal(w.state, 'stationary');
-  assert.equal(w.stateBasis, 'within-noise-allowance');
+  assert.equal(w.stateBasis, 'no-movement');
   assert.equal(w.longSpan, null);
   // a drift that stays inside the allowance over the whole two hours
   const drift = Array.from({ length: 13 }, (_, i) => fix(i * 10, -2, 7000 + i * 2));
