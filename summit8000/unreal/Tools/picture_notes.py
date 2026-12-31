@@ -50,7 +50,7 @@ if len(sys.argv) > 4:
     if os.path.exists(D + "Generated/%s_fine_dry.png" % P): note.append("Rock patches in the snow smaller than about 25 m across are left out.")
     dry = D + "Generated/%s_sat_dry.json" % P
     if os.path.exists(dry): note.append("Snow cover: the least snow seen on two satellite days (%s)." % " and ".join(json.load(open(f))["scene"].split()[2] for f in (D + "Generated/%s_sat.json" % P, dry)))
-    if NAME == "broad-peak": note.append("No summit is marked: sources disagree on the exact highest point.")
+    if NAME == "broad-peak": note.append("Two tops in the middle are almost equally high in our data. No summit is marked: sources disagree on the exact highest point.")
     if NAME != "shishapangma" and hand: note.append("Some filled ground that stood too high was put right by hand.")
     open(OUT + "/%s.txt" % NAME, "w", encoding="utf-8").write("%s from the %s, %d km away.\nLight: %s, sun %.0f degrees high.\n\n%s\n\n%s\n" % (title, side, V["km"], when, e["height"], "\n".join(note), credit))
     w = im.shape[1]; b = im.copy(); txt = "Computer-generated. Detail finer than 8 m and clouds illustrative. Data: NASA HMA DEM, Copernicus DEM (c) DLR/Airbus, modified Copernicus Sentinel data, (c) OpenStreetMap contributors"; sc = w / 3840 * 1.0
