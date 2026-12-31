@@ -6,13 +6,13 @@ Steps: planned → test still → rendered → accepted → sent.
 
 | Film | Plan | Wide 16:9 | Phone 9:16 |
 |---|---|---|---|
-| Everest, South Col, the current Everest film | `Everest_south_col_c_titled.mp4`, 40 s | **accepted** 30 December by the creative director; not yet reported as sent | not made yet |
+| Everest, South Col, the current Everest film | version d, with the new caption; replaces `Everest_south_col_c_titled.mp4` | current version, named so by the creative director on 31 December; not yet reported as sent | not made yet |
 | Everest, South Col, earlier version, replaced | `Everest_final_titled.mp4` | not accepted; replaced by the film above | - |
-| K2, finished film with the full route | `K2_route_b_titled.mp4`, 28 s, 1920 x 1080 | **accepted** 30 December, the current K2 film; phone-size copy `K2_route_b_titled_small.mp4`, 20.1 MB, **sent** 30 December by the creative director | not made yet |
+| K2, finished film with the full route | version `K2_route_c`, with the longer caption; replaces `K2_route_b_titled.mp4` | current version, named so by the creative director on 31 December; one final redraw of lines and labels to come; version c not yet reported as sent. The earlier version b was **sent** 30 December as `K2_route_b_titled_small.mp4` | not made yet |
 | K2, second version, replaced | `K2_route_titled.mp4` | acceptance withdrawn; not confirmed as sent | - |
 | K2, earlier version, replaced | `K2_final_titled.mp4` | sent 30 December as a 22.3 MB copy; replaced by the film above | - |
 | K2, clear sky | `shots/k2-clear.json` | on hold: the finished K2 film is the one the owner wants | on hold |
-| Manaslu | `shots/manaslu.json` | stills accepted; rendering on the night of 30 December | planned |
+| Manaslu | `shots/manaslu.json` | **accepted** 31 December, 00:50, by the creative director: `Manaslu_northeast_face_titled`; not yet reported as sent | planned |
 | Broad Peak | `shots/broad-peak.json` | on hold: the main summit has to be settled first | on hold |
 | Lhotse | `shots/lhotse.json` | finished 30 December, named so by the creative director; one final redraw of lines and labels to come; not yet reported as sent | planned |
 | Dhaulagiri | `shots/dhaulagiri.json` | stills accepted; rendering on the night of 30 December | planned |
