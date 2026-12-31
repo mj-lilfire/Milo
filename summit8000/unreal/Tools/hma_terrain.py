@@ -162,6 +162,11 @@ def main():
     blend = good.astype(np.float32)
     out = base + np.where(good, diff, dn * fade * fade * (3.0 - 2.0 * fade))
 
+    # Filled ground that stood too high, put right by hand (HANDOFF.md, "Filled ground that stands too high"): cell numbers and their heights.
+    pf = os.path.join(HERE, "ground_patches", PEAK + ".npz")
+    if os.path.exists(pf):
+        pz = np.load(pf); out.ravel()[pz["cell"]] = pz["height"]; print("ground patch: %d cells" % len(pz["cell"]))
+
     c = N_OUT // 2
     if os.environ.get("S8K_HMA_DIAG"):
         w = (slice(c - 200, c + 201), slice(c - 200, c + 201))
