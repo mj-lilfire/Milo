@@ -108,16 +108,17 @@ together after the last match. It is then kept in the **Trophy gallery**.
 **Pitch size** switches between the normal five-a-side pitch and a big one,
 twice as long and twice as wide, played nine-a-side. Players celebrate goals and wins.
 
-**League season** offers the Premier League, League Two, La Liga, the Bundesliga, Serie A and
+**League season** offers the Premier League, Championship, League One, League
+Two, La Liga, the Bundesliga, Serie A and
 Ligue 1, each with its own saved season (20 clubs in the Premier League, 24 in
-League Two, 12 in the others). It plays your club against the others once each, makes up the
+the other English divisions, 12 abroad). It plays your club against the others once each, makes up the
 other results, and keeps a league table that is saved on the device.
 
 **Nations Cup** is a 16-country tournament: four groups, then quarter-finals,
 semi-finals and a final. Pitches are chosen on a world map by flying a private
 jet to one of ten cities.
 
-Pick a team (92 clubs or 32 countries, by
+Pick a team (140 clubs or 32 countries, by
 name and kit colour, each with five real player names), who you play against, a pitch (the Rooftop Cage has walls the ball bounces
 off; Sandy Cove slows the ball down) and a match length. A draw goes to a
 golden goal. A slide tackle that hits the player before the ball is a foul:
