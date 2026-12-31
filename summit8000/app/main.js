@@ -6,11 +6,12 @@
 import { store, DEFAULT_LAYERS, routePatch } from './store.js';
 import { buildSampleScenario, localTimeFor } from './scenario.js';
 import { readOwn, withOwn } from './own-team.js';
-import { el, clear, fill, errorPanel, fmtClock, fmtDate, fmtNum, FAR_DATE_DAYS } from './ui.js';
+import { createAlertBar } from './alertbar.js';
+import { el, clear, fill, errorPanel, fmtClock, fmtDate, fmtDayNear, fmtNum, FAR_DATE_DAYS } from './ui.js';
 import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect, hostsReadHazardClass, hostsShowHazardNotes, hostsFly } from './bridge.js';
 import {
   PANEL_PARTS, sourceIdFor, isSceneDriver, toShared, createApplyShared, createScenePublisher,
-  createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear, syncCloudLook, hazardInfo, createHazardRefusals,
+  createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear, syncCloudLook, hazardInfo, createHazardRefusals, markersScene,
 } from './embed.js';
 import { initReader, initLayout, bindPopover, icon } from './glass.js';
 import { createHostCover } from './hostCover.js';
@@ -183,6 +184,31 @@ const hostLevels = new Map(); // source -> the peak it has said is open in it, s
 let flightOn = false;
 const hostPeers = () => (bridge?.peers() ?? []).filter((p) => p.role === 'viewer');
 let chosenRoute = null;
+let alertBar = null;
+/** From the bar at the top: the person in Live, on their own route. */
+function openPerson({ routeId, member, kind }) {
+  closeMenus();
+  store.set({ showPerson: { routeId, member, kind } }); // Live takes it when it is there
+  if (embed.mode === 'panel') return;
+  const st = store.get(), live = viewEl.dataset.view === LIVE.id;
+  if (viewEl.dataset.view === GLOBE?.id) { openRoute(routeId).catch(reportFatal); return; }
+  if (!live) location.hash = `#/${LIVE.id}`;
+  if (st.route?.id !== routeId) { dropLink(); selectRoute(routeId).catch(reportFatal); }
+}
+function startAlertBar() {
+  const placementOf = (st) => (!st.terrain && st.scenePlacement?.routeId === st.route.id ? st.scenePlacement : null) ?? routes.routePlacement(st.route, st.peak, st.terrain ?? null);
+  alertBar = createAlertBar({
+    store, embed, storage: ownStorage, routes: () => dataset?.routes ?? null, view: () => (panelPart ? LIVE.id : viewEl.dataset.view),
+    teamOf: (st) => teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now, placement: placementOf(st) }),
+    // Inside a 3D host the host draws the people, from the markers it is sent.
+    sentIds: (st, team) => (embed.embedded ? new Set(markersScene(team, { now: st.now }).markers.map((q) => q.id)) : null),
+    onTerrain: (st) => { const pl = placementOf(st); return (x, y) => (pl?.groundAt ? pl.groundAt(x, y) !== null : Math.hypot(x, y) > 60 ? false : null); },
+    when: (t, routeId) => { const r = dataset.routes[routeId], tz = localTimeFor(r, dataset.peaks.find((p) => p.id === r.peakId)); return `${fmtDayNear(t, store.get().now ?? t, tz.utcOffsetMinutes)} ${fmtClock(t, tz.utcOffsetMinutes)} ${tz.label}`; },
+    // Of docked panels only the one that sends the people knows their tracks, and one voice is enough.
+    speaks: () => embed.mode !== 'panel' || driver, watches: () => embed.mode !== 'panel' || driver,
+    open: openPerson,
+  });
+}
 /** Opens a route in the Live view. The view on screen stays until the terrain is there. */
 async function openRoute(routeId) {
   const token = navToken;
@@ -228,6 +254,7 @@ async function showView(def, { focus = false } = {}) {
     publisher.cover(open);
   }
   document.documentElement.dataset.view = def.id;
+  alertBar?.update();
   document.documentElement.dataset.immersive = String(def.immersive === true && !panelPart);
   closeMenus();
   updateStatus();
@@ -477,6 +504,7 @@ function refreshDriver() {
   const next = isSceneDriver(embed, bridge.sourceId, bridge.peers());
   if (next === driver) return;
   driver = next;
+  alertBar?.update();
   document.documentElement.dataset.sceneDriver = String(driver);
   if (driver) { deriveShared(store.get(), null); publisher.refresh(); }
 }
@@ -603,6 +631,7 @@ async function init() {
   setInterval(tick, TICK_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   buildTabs();
+  startAlertBar();
   if (GLOBE) { const b = $('brand'); b.href = `#/${GLOBE.id}`; b.setAttribute('aria-label', 'Summit 8000: all peaks on the globe'); b.title = 'All peaks on the globe'; b.prepend(icon('peaks', 17)); }
   if (!panelPart && !viewFromHash()) history.replaceState(null, '', `#/${START.id}`);
   // The globe is shown at once; the routes load behind it.

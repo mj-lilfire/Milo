@@ -21,6 +21,9 @@ const flat = (s) => s.replace(/\s+/g, ' ').trim();
 const text = async (p, sel) => { await settle(p, 200); return flat(await p.locator(sel).first().innerText()); };
 const setNow = (p, ms) => p.evaluate((t) => window.__summit.store.set({ now: t }), iso(ms));
 
+/** Ends the first alert of a kind: the button, the question that names the person, yes; each a second after the last change. */
+const endFirst = async (p, kind = 'sos') => { await p.waitForTimeout(1100); await p.locator(`[data-${kind}-dismiss]`).first().click(); await p.waitForTimeout(1100); await p.locator(`[data-${kind}-yes]`).first().click(); await settle(p, 300); };
+
 run('live alerts', async (browser) => {
   const live = async (names, { push = {}, w = 1440, h = 900 } = {}) => {
     const { page: p, errors, context } = await open(browser, { width: w, height: h });
@@ -45,7 +48,7 @@ run('live alerts', async (browser) => {
     // ---- a clean track ----
     let s = await live(['Anna'], { w, h });
     const clean = await load(s, kml(climb())), good = await row(s);
-    check(`${at1}: a clean track raises nothing and keeps its arrival`, await s.p.locator('.live-sos__one, .live-fit__go, [data-fit-alert], [data-height-jump], [data-stopped], [data-later], [data-unread], [data-reached], [data-near]').count() === 0 && /Summit arrival, projected/.test(good) && (await s.p.evaluate(() => window.__summit.store.get().scenario.log.length)) === 0, good);
+    check(`${at1}: a clean track raises nothing and keeps its arrival`, await s.p.locator('.live-sos__one, .alertbar__go, [data-fit-alert], [data-height-off], [data-still], [data-height-jump], [data-stopped], [data-later], [data-unread], [data-reached], [data-near]').count() === 0 && /Summit arrival, projected/.test(good) && (await s.p.evaluate(() => window.__summit.store.get().scenario.log.length)) === 0, good);
     check(`${at1}: of a file read whole and clear it says that no flag is set, with the warning`, /No emergency flag is set in any entry/.test(clean) && /No emergency flag on these fixes\. That must never be read as/.test(good), clean.slice(0, 200));
 
     // ---- the emergency flag ----
@@ -62,11 +65,11 @@ run('live alerts', async (browser) => {
       check(`${at1}, SOS ${name}: whole, over the team`, words.test(box) && /^Anna: emergency flag in the tracker file/.test(box) && await s.p.evaluate(() => { const b = document.querySelector('.live-sos'); return b.parentElement.firstElementChild === b; }), box.slice(0, 300));
       if (w > 700) check(`${at1}, SOS ${name}: its Dismiss button is in view without scrolling, and the marker is in the alert colour`, await onScreen(s.p, '[data-sos-dismiss]') && await s.p.locator('.tv-mk--alert').count() === 1);
       await lift(s, 'Home');
-      check(`${at1}, SOS ${name}: in the line that is always in view`, await onScreen(s.p, '.live-fit__go--sos') && /Anna Emergency flag in the tracker file/.test(await text(s.p, '.live-fit')));
+      check(`${at1}, SOS ${name}: in the line that is always in view`, await onScreen(s.p, '.alertbar__go--sos') && /^Anna Emergency flag/.test(await text(s.p, '#alertbar')) && await s.p.locator('#alertbar').getByRole('button', { name: /dismiss/i }).count() === 0);
       if (name === 'without a position') await shot(s.p, `26-sos-${w}.png`);
       await lift(s);
       const shut = await closed(s);
-      check(`${at1}, SOS ${name}: on the closed row, which does not say there is none`, /The file has an emergency flag/.test(shut) && !/No emergency flag/.test(shut), shut);
+      check(`${at1}, SOS ${name}: on the closed row, which does not say there is none`, /This file has an emergency flag/.test(shut) && !/No emergency flag/.test(shut), shut);
       if (name === 'set, then off again') check(`${at1}: "set until" stays on the closed row`, /Tracker emergency flag was set until 09:05\. A later fix says it is off\./.test(shut), shut);
       check(`${at1}, SOS ${name}: in the log, once, by the tool`, await s.p.evaluate(() => { const l = window.__summit.store.get().scenario.log; return l.length === 1 && l[0].enteredBy === 'tool' && /emergency flag/.test(l[0].text); }));
     }
@@ -74,9 +77,12 @@ run('live alerts', async (browser) => {
     check(`${at1}: a later file does not end it`, await s.p.locator('.live-sos__one').count() === 1);
     await s.p.reload(); await s.p.evaluate(() => window.__summit.ready); await settle(s.p, 900); await lift(s);
     check(`${at1}: nor does a reload`, /emergency flag at THU 20 09:05/.test(await text(s.p, '.live-sos')));
-    check(`${at1}: Dismiss is 44 px high, and ends it at once`, await s.p.locator('[data-sos-dismiss]').evaluate((n) => n.getBoundingClientRect().height >= 44));
-    await s.p.locator('[data-sos-dismiss]').click(); await settle(s.p, 300);
-    check(`${at1}: and it is recorded`, await s.p.locator('.live-sos__one').count() === 0 && await s.p.locator('.live-fit').isHidden() && /was dismissed/.test(await s.p.evaluate(() => window.__summit.store.get().scenario.log.at(-1).text)));
+    check(`${at1}: Dismiss is 44 px high`, await s.p.locator('[data-sos-dismiss]').evaluate((n) => n.getBoundingClientRect().height >= 44));
+    await endFirst(s.p);
+    check(`${at1}: and it is recorded`, await s.p.locator('.live-sos__one').count() === 0 && await s.p.locator('.alertbar__go--sos').count() === 0 && /^Dismissed at .* the emergency flag of Anna/.test(await s.p.evaluate(() => window.__summit.store.get().scenario.log.at(-1).text)));
+    check(`${at1}: the focus is on the words that say so, beside the way back`, await s.p.evaluate(() => document.activeElement.hasAttribute('data-undo-words')) && /^Dismissed: the emergency flag of Anna, THU 20 09:05 NPT\. Bring it back$/.test(await text(s.p, '.live-sos')), await text(s.p, '.live-sos'));
+    await s.p.waitForTimeout(1100); await s.p.locator('[data-undo]').click(); await settle(s.p, 300);
+    check(`${at1}: brought back, it is as it was, in the bar too`, await s.p.locator('.live-sos__one').count() === 1 && await s.p.locator('.alertbar__go--sos').count() === 1 && /^Brought back/.test(await s.p.evaluate(() => window.__summit.store.get().scenario.log.at(-1).text)));
     check(`${at1}: no errors with an SOS`, s.errors.length === 0, s.errors.join(' | '));
     await s.close();
 
@@ -131,13 +137,99 @@ run('live alerts', async (browser) => {
     await s.close();
   }
 
+  // ---- the bar, in every view ----
+  const kept = { kind: 'sos', member: 'own-1', name: 'Anna', flags: [{ time: iso(now - M), event: 'SOS', text: 'broken leg', placed: false, lat: null, lon: null }], total: 1, unread: 1, entries: 26, newest: { time: iso(now), flag: false }, raisedAt: iso(now), clockKind: 'scenario', dismissed: null, handled: [] };
+  const misfit = { member: 'own-2', fixTime: iso(now - 2 * M), altM: 7300, byM: -1082, by: 'section', section: 'Balcony to South Summit', loM: 8382, hiM: 8750, lastFit: null, raisedAt: iso(now), clockKind: 'scenario', dismissed: null, handled: [] };
+  for (const [w, h] of [[1440, 900], [1000, 700], [390, 844]]) {
+    const { page: p, errors, context } = await open(browser, { width: w, height: h });
+    await p.addInitScript(([k, o]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ version: 1, routes: { 'everest-south-col': o } })); }, [KEY, { ...ownOf(['Anna', 'Bela', 'Cira']), alerts: [kept, misfit] }]);
+    await boot(p, 'live'); await settle(p, 700); await setNow(p, now);
+    for (const view of ['live', 'view3d', 'hazards', 'weather', 'plan', 'history', 'replay', 'references', 'peaks']) {
+      await p.evaluate((v) => { location.hash = `#/${v}`; }, view);
+      await p.waitForFunction((v) => document.getElementById('view').dataset.view === v && document.getElementById('view').children.length > 0 && !document.querySelector('.view__loading'), view); await settle(p, 900);
+      const picture = ['live', 'view3d', 'hazards', 'weather', 'plan'].includes(view), t = await text(p, '#alertbar');
+      const kinds = await p.locator('.alertbar__go').evaluateAll((ns) => ns.map((n) => n.dataset.notice).join());
+      check(`${w} px, ${view}: the SOS is in the bar, in view, first${picture ? ', then the height alert and who is not drawn' : ', alone'}`, await onScreen(p, '.alertbar__go--sos') && /^Anna Emergency flag at THU 20 09:44 NPT \(without a position\)\./.test(t) && kinds === (picture ? 'sos,fit,missing' : 'sos') && (!picture || /Bela Does not fit the route: 1,082 m below this section\. 3 people not drawn: no fix\. Anna, Bela, Cira/.test(t)), `${kinds} | ${t}`);
+      const over = await p.evaluate(() => { const b = document.getElementById('alertbar').getBoundingClientRect(); return [...document.querySelectorAll('#view .glass, #view .sheet, #view .glass-plate, .topbar > .glass:not(.alertbar)')].filter((n) => { if (n.closest('details:not([open])') && !n.closest('summary')) return false; const r = n.getBoundingClientRect(), s = getComputedStyle(n); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && r.top < b.bottom - 1 && r.bottom > b.top + 1 && r.left < b.right && r.right > b.left; }).map((n) => n.className); });
+      check(`${w} px, ${view}: it lies over no panel and is no wider than the page`, over.length === 0 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.alertbar__go')].every((n) => n.getBoundingClientRect().height >= 44)), over.join(' | '));
+      if (view === 'view3d' || view === 'plan') await shot(p, `26-bar-${view}-${w}.png`);
+    }
+    // One press leads to the person, from a view and from the globe.
+    await p.locator('.alertbar__go--sos').click();
+    await p.waitForFunction(() => document.activeElement?.dataset.alertH?.startsWith('sos own-1'), null, { timeout: 40000 }).catch(() => {});
+    check(`${w} px: one press on the globe leads to the alert in Live, with the focus on it`, await p.evaluate(() => location.hash === '#/live' && document.activeElement.dataset.alertH?.startsWith('sos own-1')));
+    await p.evaluate(() => { location.hash = '#/plan'; }); await p.waitForSelector('#view .plan'); await settle(p, 900);
+    await p.locator('.alertbar__go--missing').click(); await p.waitForFunction(() => document.activeElement?.dataset.memberId, null, { timeout: 20000 }).catch(() => {});
+    check(`${w} px: and from Plan to the row of somebody who is not drawn`, await p.evaluate(() => location.hash === '#/live' && document.activeElement.dataset.memberId === 'own-1' && document.activeElement.getAttribute('aria-expanded') === 'true'));
+    // Another mountain: the SOS goes with the page.
+    await p.evaluate(() => { const s = document.getElementById('peak-select'); s.value = 'k2'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+    await p.waitForFunction(() => window.__summit.store.get().peak.id === 'k2'); await settle(p, 1200);
+    check(`${w} px: on another mountain it is still there, with its route`, /^Anna, South Col Emergency flag/.test(await text(p, '#alertbar')), await text(p, '#alertbar'));
+    await p.locator('.alertbar__go--sos').click(); await p.waitForFunction(() => document.activeElement?.dataset.alertH?.startsWith('sos own-1'), null, { timeout: 40000 }).catch(() => {});
+    check(`${w} px: and leads back to it`, await p.evaluate(() => window.__summit.store.get().route.id === 'everest-south-col' && document.activeElement.dataset.alertH?.startsWith('sos own-1')));
+    await p.keyboard.down('Enter'); for (let i = 0; i < 4; i++) await p.keyboard.down('Enter'); await p.keyboard.up('Enter'); await settle(p, 300);
+    check(`${w} px: a held Enter ends nothing`, await p.locator('.alertbar__go--sos').count() === 1 && await p.locator('[data-end-question]').count() === 0);
+    await endFirst(p);
+    check(`${w} px: dismissed in Live, it is gone from the bar`, await p.locator('.alertbar__go--sos').count() === 0 && await p.locator('.alertbar__go--fit').count() === 1);
+    check(`${w} px: no errors with the bar`, errors.length === 0, errors.join(' | '));
+    await context.close();
+  }
+
+  // ---- two signals, a double click, a small window, a second tab ----
+  for (const [w, h] of [[1440, 900], [1280, 720], [390, 844]]) {
+    const s = await live(['Anna', 'Bela'], { w, h }), sos = (t) => kml([...climb(24), pt(now, g(now), { ...SOS, Text: t })]);
+    await load(s, sos('leg'), 'Anna'); await load(s, sos('lost'), 'Bela');
+    const count = () => s.p.locator('.live-sos__one').count();
+    await s.p.evaluate(() => { document.querySelector('.live__rail').scrollTop = 0; document.querySelector('.sheet__body')?.scrollTo(0, 0); });
+    check(`${w}x${h}: two people, two alerts; the first is whole, with its Dismiss in view`, await count() === 2 && await onScreen(s.p, '[data-sos-dismiss]'));
+    const spill = await s.p.evaluate(() => { const r = document.querySelector('.live__rail').getBoundingClientRect(); return layoutSpill(); function layoutSpill() { return document.documentElement.dataset.layout === 'desk' && [...document.querySelectorAll('.live__rail > *')].some((n) => { const b = n.getBoundingClientRect(); return b.right > r.right + 1; }) || r.bottom > innerHeight; } });
+    check(`${w}x${h}: nothing hangs out of the column`, !spill || w < 700);
+    if (w === 1280) await shot(s.p, '26-two-sos-1280.png');
+    await s.p.waitForTimeout(1100);
+    const b = await s.p.locator('[data-sos-dismiss]').first().boundingBox();
+    await s.p.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2); await settle(s.p, 300);
+    const q = await text(s.p, '[data-end-question]');
+    check(`${w}x${h}: a double click ends nothing: it asks, by name`, await count() === 2 && /^Dismiss the emergency flag of (Anna|Bela), THU 20 09:45 NPT\?$/.test(q), q);
+    await s.p.waitForTimeout(1100); await s.p.locator('[data-sos-yes]').dblclick(); await settle(s.p, 300);
+    check(`${w}x${h}: yes ends that one and not the next, though pressed twice`, await count() === 1);
+    const t = await text(s.p, '.live-turn__table'), left = await s.p.evaluate(() => document.querySelector('.live-sos__one').dataset.sosAlert === 'own-1' ? 'Anna' : 'Bela');
+    check(`${w}x${h}: beside an open emergency there is no arrival; the other person has one`, new RegExp(`${left} arrival not given: emergency flag`).test(t) && /\d\d:\d\d\u2013\d\d:\d\d/.test(t) && /Arrival not given: emergency flag/.test(await row(s, left)), t);
+    // A new file does not inherit the dismissal; a second page has the same alerts.
+    await load(s, sos('leg'), left === 'Anna' ? 'Bela' : 'Anna');
+    check(`${w}x${h}: a new file raises it again`, await count() === 2);
+    const two = await s.p.context().newPage(); await boot(two, 'weather'); await settle(two, 900);
+    check(`${w}x${h}: a second page shows both, on Weather`, /Anna/.test(await text(two, '#alertbar')) && /Bela/.test(await text(two, '#alertbar')));
+    await two.close(); await s.close();
+  }
+
+  // ---- a quiet line, and no movement ----
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const s = await live(['Anna'], { w, h });
+    await load(s, kml(climb().map((q) => ({ ...q, d: { ...q.d } }))));
+    await s.p.evaluate(async () => { // the same track 250 m too low, measured from the ground of the line
+      const C = await import('/summit8000/core/routes.js'), L = await import('/summit8000/app/views/live-logic.js'), st = window.__summit.store.get(), pl = C.routePlacement(st.route, st.peak, st.terrain), now = Date.parse(st.now);
+      const on = (share, min) => { const pts = pl.legs[4].path, q = pts[Math.floor(share * (pts.length - 1))]; return { time: new Date(now + min * 60000).toISOString(), lat: st.peak.lat + q.y / 110.95, lon: st.peak.lon + q.x / (111.32 * Math.cos(st.peak.lat * Math.PI / 180)), elevM: Math.round(st.terrain.elevationAt(q.x, q.y) - 250) }; };
+      window.__summit.store.set({ scenario: L.withImportedFixes(st.scenario, 'own-1', [on(0.2, -60), on(0.4, -30), on(0.6, 0)]) });
+    });
+    const off = await row(s), t = await text(s.p, '.live-turn__table');
+    check(`${w} px: from 150 m a plain line, no alert, and the arrival only "if on the route"`, /Tracker height \d{3} m below the drawn route here\./.test(off) && /latest .*, if on the route/.test(off) && /if on the route/.test(t) && await s.p.locator('[data-fit-alert], .alertbar__go--fit').count() === 0, `${off} | ${t}`);
+    await setNow(s.p, now + 20 * M); await load(s, kml(climb(27, (ms) => g(Math.min(ms, now)))));
+    const still = await row(s);
+    check(`${w} px: 20 minutes with little or no movement are stated, and the arrival stays`, /Little or no movement since 09:45 \(20 min\)\./.test(still) && /arrival, projected/.test(still), still);
+    await s.close();
+  }
+
   // ---- docked panels: an alert kept from before ----
   const alerts = [{ kind: 'sos', member: 'own-1', name: 'Anna', flags: [{ time: iso(now - M), event: 'SOS', text: 'broken leg', placed: false, lat: null, lon: null }], total: 1, unread: 1, entries: 26, newest: { time: iso(now), flag: false }, raisedAt: iso(now), clockKind: 'scenario', dismissed: null, handled: [] }];
-  for (const [part, w, h, sel] of [['left', 340, 700, '.live-sos'], ['right', 340, 700, '.live-fit'], ['bottom', 1200, 220, '.live-fit']]) {
+  for (const [part, w, h, sel] of [['left', 340, 700, '.live-sos'], ['right', 420, 836, '.live-sos'], ['bottom', 1200, 220, '.live-sos'], ['top', 1440, 64, '#alertbar']]) {
     const { page: p, errors, context } = await open(browser, { width: w, height: h });
     await p.addInitScript(([k, o]) => localStorage.setItem(k, JSON.stringify({ version: 1, routes: { 'everest-south-col': o } })), [KEY, { ...ownOf(['Anna']), alerts }]);
     await p.goto(`${BASE}summit8000/?embed=panel&panel=${part}&bridge=none`); await p.evaluate(() => window.__summit.ready); await settle(p, 800);
-    check(`docked ${part}: the emergency flag is at the top, in view`, /emergency flag in the tracker file/i.test(await text(p, sel)) && await onScreen(p, part === 'left' ? '.live-sos__h' : '.live-fit__go'), await text(p, sel));
+    check(`docked ${part}: the emergency flag is at the top, in view`, /emergency flag/i.test(await text(p, sel)) && await onScreen(p, part === 'top' ? '.alertbar__go--sos' : '.live-sos__h'), await text(p, sel));
+    if (part !== 'top') {
+      check(`docked ${part}: with its message, and Dismiss`, /Message: .broken leg/.test(await text(p, sel)));
+      if (part === 'right') { await endFirst(p); check('docked right: it can be dismissed there', await p.locator('.live-sos__one').count() === 0); }
+    }
     await shot(p, `26-docked-${part}.png`);
     check(`docked ${part}: no errors`, errors.length === 0, errors.join(' | '));
     await context.close();

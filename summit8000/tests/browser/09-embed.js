@@ -381,6 +381,25 @@ run('embedded layouts', async (browser) => {
     check('the panel-style menu offers Clear when the host blurs', await app.locator('[data-reader="clear"]').isVisible());
     await app.press('#reader-btn', 'Escape');
     await fits('menu closed again', (r) => r.rects === wide.rects);
+    // The alert bar: an SOS, and somebody the host is not sent because the tracker gives no height.
+    const before = await st(app, () => { const s = window.__summit.store.get(); window.__was = s.scenario; return s.scenario.team.length; });
+    await app.evaluate(async () => {
+      const O = await import('/summit8000/app/own-team.js'), L = await import('/summit8000/app/views/live-logic.js'), store = window.__summit.store, s = store.get(), c4 = s.route.waypoints.find((w) => w.id === 'c4'), t = new Date(Date.parse(s.now) - 60000).toISOString();
+      const own = O.checkOwn({ removed: [], push: null, log: [], members: [{ id: 'own-1', number: 9, name: 'Anna', role: '', replaces: null, status: 'climbing', holdingAt: null, oxygen: null }], alerts: [{ kind: 'sos', member: 'own-1', name: 'Anna', flags: [{ time: t, event: 'SOS', text: null, placed: false, lat: null, lon: null }], total: 1, unread: 0, entries: 2, newest: null, raisedAt: t, dismissed: null, handled: [] }] }, s.route);
+      store.set({ scenario: L.withImportedFixes(O.withOwn(s.scenario, own, s.route), 'own-1', [{ time: t, lat: c4.lat, lon: c4.lon, elevM: null }]) });
+    });
+    check('alert bar: the SOS, and who is not drawn and why, said by the page', await until(() => app.evaluate(() => /Anna Emergency flag.*1 person not drawn: tracker gives no height\. Anna/s.test(document.getElementById('alertbar').innerText.replace(/\s+/g, ' ')))), await app.locator('#alertbar').innerText().catch(() => ''));
+    check('alert bar: the host has everybody but the one with no height', await until(async () => { const q = await page.evaluate(() => window.__mockHost.model.markers); return q.markers.length === before && q.notShown?.[0]?.label === 'Anna'; }));
+    for (const reader of ['clear', 'tinted', 'solid']) {
+      await app.click('#reader-btn'); await app.locator(`[data-reader="${reader}"]`).click(); await app.press('#reader-btn', 'Escape');
+      const r = await fits(`alert bar, ${reader}`, (q) => q.shells === 7);
+      check(`alert bar, ${reader}: it is one of the rectangles, for the host to blur and leave the clicks to`, await page.evaluate((b) => window.__mockHost.model.glassRects.rects.some((q) => q.blur && Math.abs(q.x - b.x) < 1.5 && Math.abs(q.y - b.y) < 1.5 && Math.abs(q.width - b.w) < 1.5), await st(app, () => { const b = document.getElementById('alertbar').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width }; })), `${r.rects}`);
+    }
+    await app.click('#reader-btn'); await app.locator('[data-reader="clear"]').click(); await app.press('#reader-btn', 'Escape');
+    await page.screenshot({ path: path.join(FINAL, 'mock-host-alert.png') });
+    await app.evaluate(() => { window.__summit.store.set({ scenario: window.__was }); localStorage.removeItem('summit8000.expedition.v1'); });
+    await until(() => app.locator('#alertbar').isHidden());
+    await fits('the bar gone again', (r) => r.rects === wide.rects);
     await app.click('.live__bandtoggle');
     await fits('wind panel opened');
     await app.click('.live__bandtoggle');

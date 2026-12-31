@@ -5,7 +5,7 @@
 // person and an entered one never lend each other a figure. Kept in this browser only.
 // Pure but for the storage handed in: no DOM, no clock of its own.
 
-import { mergeAlerts, isSos } from './fit-alerts.js';
+import { mergeAlerts, isSos, signalId, fitKey } from './fit-alerts.js';
 import { createPlan, toMs } from '../core/plan.js';
 
 export const OWN_KEY = 'summit8000.expedition.v1';
@@ -166,28 +166,34 @@ function checkLogEntry(e) {
   });
 }
 
-/** An alert that a position does not fit the route (app/fit-alerts.js), as kept. */
+/** An alert (app/fit-alerts.js) as kept, as a list: an emergency alert of an earlier version held several signals. */
 function checkAlert(a) {
   if (!isObj(a) || typeof a.member !== 'string' || a.member.length > 40) bad('An alert is not in the form expected.');
-  const n = (v, what) => num(v, what, -20000, 20000), at = (v) => time(v, 'The time of an alert') ?? bad('An alert has no time.'), words = (v) => (typeof v === 'string' ? v.slice(0, 200) : null);
-  const kind = (v) => (v === 'real' ? 'real' : 'scenario');
+  const n = (v, what = 'An alert') => num(v, what, -20000, 20000), at = (v) => time(v, 'The time of an alert') ?? bad('An alert has no time.'), when = (v) => (v === null || v === undefined ? null : at(v)), words = (v, max = 200) => (typeof v === 'string' ? v.slice(0, max) : null);
+  const kind = (v) => (v === 'real' ? 'real' : 'scenario'), keys = (v) => (Array.isArray(v) ? v : []).filter((k) => typeof k === 'string' && k.length <= 300).slice(-5000);
   const base = {
-    member: a.member, raisedAt: at(a.raisedAt), clockKind: kind(a.clockKind), notLogged: a.notLogged === true,
+    member: a.member, raisedAt: at(a.raisedAt), clockKind: kind(a.clockKind), notLogged: a.notLogged === true, changed: words(a.changed, 40) ?? '',
     dismissed: isObj(a.dismissed) ? { at: at(a.dismissed.at), clockKind: kind(a.dismissed.clockKind) } : null,
-    handled: (Array.isArray(a.handled) ? a.handled : []).filter((k) => typeof k === 'string' && k.length <= 200).slice(-5000),
   };
   if (a.kind === 'sos') {
-    const when = (v) => (v === null || v === undefined ? null : at(v)), count = (v) => (Number.isInteger(v) && v >= 0 ? v : 0), deg = (v) => num(v, 'An alert', -180, 180);
-    const flags = (Array.isArray(a.flags) ? a.flags : []).slice(-20).map((f) => { const lat = deg(f?.lat), lon = deg(f?.lon); return { time: when(f?.time), event: words(f?.event), text: typeof f?.text === 'string' ? f.text.slice(0, 1000) : null, placed: f?.placed === true && lat !== null && lon !== null, lat, lon }; });
-    if (!flags.length) bad('An alert has no flag.');
-    return Object.freeze({ kind: 'sos', ...base, name: typeof a.name === 'string' ? a.name.slice(0, 80) : '', flags, total: Math.max(flags.length, count(a.total)), unread: count(a.unread), entries: count(a.entries), newest: isObj(a.newest) ? { time: at(a.newest.time), flag: typeof a.newest.flag === 'boolean' ? a.newest.flag : null } : null });
+    const count = (v, least = 0) => (Number.isInteger(v) && v >= least ? v : least), deg = (v) => num(v, 'An alert', -180, 180);
+    const says = (v) => (Array.isArray(v) ? v : []).slice(-6).map((q) => ({ event: words(q?.event), text: words(q?.text, 1000) }));
+    const list = Array.isArray(a.flags) ? a.flags.slice(-40) : [a];
+    if (!list.length) bad('An alert has no flag.');
+    return list.map((f) => {
+      const lat = deg(f?.lat), lon = deg(f?.lon), one = { time: when(f?.time), lastTime: when(f?.lastTime) ?? when(f?.time), count: count(f?.count, 1), mention: words(f?.mention, 300), event: words(f?.event), text: words(f?.text, 1000), says: says(f?.says), placed: f?.placed === true && lat !== null && lon !== null, lat, lon };
+      return Object.freeze({ kind: 'sos', ...base, name: words(a.name, 80) ?? '', id: signalId(one), imported: words(a.imported, 40) ?? '', ...one, says: one.says.length ? one.says : [{ event: one.event, text: one.text }],
+        unread: count(a.unread), entries: count(a.entries), newest: isObj(a.newest) ? { time: at(a.newest.time), flag: typeof a.newest.flag === 'boolean' ? a.newest.flag : null } : null });
+    });
   }
-  const byM = n(a.byM, 'An alert'), altM = n(a.altM, 'An alert');
-  if (byM === null || altM === null) bad('An alert has no height.');
-  return Object.freeze({
-    ...base, fixTime: at(a.fixTime), altM, byM, by: a.by === 'section' ? 'section' : 'point', section: words(a.section), loM: n(a.loM, 'An alert'), hiM: n(a.hiM, 'An alert'),
-    lastFit: isObj(a.lastFit) ? { time: at(a.lastFit.time), altM: n(a.lastFit.altM, 'An alert') ?? bad('An alert has no height.'), place: words(a.lastFit.place) } : null,
-  });
+  const facts = (f) => {
+    const byM = n(f?.byM), altM = n(f?.altM);
+    if (byM === null || altM === null) bad('An alert has no height.');
+    return { fixTime: at(f.fixTime), altM, byM, by: f.by === 'section' ? 'section' : 'point', section: words(f.section), loM: n(f.loM), hiM: n(f.hiM), lastFit: isObj(f.lastFit) ? { time: at(f.lastFit.time), altM: n(f.lastFit.altM) ?? bad('An alert has no height.'), place: words(f.lastFit.place) } : null };
+  };
+  const own = facts(a), mine = Array.isArray(a.keys) ? keys(a.keys) : [fitKey(own)];
+  // Kept before keys were: what an open alert had covered was called handled though nobody had dismissed it.
+  return [Object.freeze({ ...base, ...own, latest: isObj(a.latest) ? facts(a.latest) : own, keys: mine, handled: keys(a.handled).filter((k) => Array.isArray(a.keys) || base.dismissed || !mine.includes(k)), loggedM: Math.abs(n(a.loggedM) ?? own.byM) })];
 }
 
 /** Two log entries are the same one. The tool writes a thing once, whichever page wrote it. */
@@ -208,7 +214,7 @@ export function checkOwn(raw, route) {
     members, removed: list(raw.removed, 'sample people taken out', 40).filter((x) => typeof x === 'string' && x.length <= 40),
     push: raw.push === null || raw.push === undefined ? null : checkPush(raw.push, route),
     clock: raw.clock === 'real' ? 'real' : 'scenario', log: list(raw.log, 'log entries', OWN_LIMITS.log).map(checkLogEntry),
-    alerts: list(raw.alerts, 'alerts', 200).map(checkAlert),
+    alerts: list(raw.alerts, 'alerts', 2000).flatMap(checkAlert),
   };
 }
 
@@ -265,7 +271,7 @@ export function readOwn(storage, route) {
   try { return { own: checkOwn(raw, route), error: null }; } catch (err) { return { own: null, error: `What was kept in this browser for this route could not be read (${err.message}) It is left as it is until you enter something new.` }; }
 }
 /** Keeps a route's entries. With mergeLog, entries another tab added meanwhile are taken in. Alerts of someone not in people (a set of ids) go, but for an emergency flag nobody has dismissed. Returns { own, error }. */
-export function keepOwn(storage, route, own, { mergeLog = false, people = null } = {}) {
+export function keepOwn(storage, route, own, { mergeLog = false, people = null, dropLog = false } = {}) {
   let out = own;
   if (!storage) return { own: out, error: 'This browser does not keep anything here, so it lasts until the page closes.' };
   const all = readAll(storage);
@@ -275,8 +281,12 @@ export function keepOwn(storage, route, own, { mergeLog = false, people = null }
       if (other.length) out = { ...own, log: [...own.log, ...other].sort((a, b) => toMs(a.wallClockTime ?? a.time) - toMs(b.wallClockTime ?? b.time)) };
     } catch { /* not readable: ours replaces it */ }
   }
-  // What another page has dismissed or covered stays so, whatever is being kept here.
-  if (all[route.id]?.alerts?.length) try { out = { ...out, alerts: mergeAlerts(out.alerts, checkOwn(all[route.id], route).alerts) }; } catch { /* not readable: ours replaces it */ }
+  // What another page has raised, dismissed or logged by the tool is joined, whatever is being kept here.
+  if (all[route.id]) try {
+    const kept = checkOwn(all[route.id], route), have = new Set(out.log.filter((e) => e.enteredBy === 'tool').map((e) => e.text)), more = dropLog ? [] : kept.log.filter((e) => e.enteredBy === 'tool' && !have.has(e.text));
+    if (kept.alerts.length) out = { ...out, alerts: mergeAlerts(out.alerts, kept.alerts) };
+    if (more.length) out = { ...out, log: [...out.log, ...more].slice(0, OWN_LIMITS.log) };
+  } catch { /* not readable: ours replaces it */ }
   if (people) out = { ...out, alerts: (out.alerts ?? []).filter((a) => people.has(a.member) || (isSos(a) && !a.dismissed)) };
   const routes = { ...all };
   // The real clock goes with the user's own team; on the sample alone it is not kept.
@@ -291,7 +301,7 @@ const usesBar = (o) => Boolean(o && !o.none && (o.unit === 'bar' || o.sizeL !== 
 export function ownFile(own, route, { savedAt, names = true }) {
   const members = names ? own.members : own.members.map((m, i) => ({ ...m, name: `Member ${i + 1}`, role: '' }));
   return JSON.stringify({ kind: OWN_KIND, version: members.some((m) => usesBar(m.oxygen)) ? OWN_VERSION : 1, savedAt, note: FILE_NOTE, route: route.id, names: names ? 'included as entered' : 'left out, and the log with them',
-    members, removed: own.removed, push: own.push && !names ? { ...own.push, setBy: '' } : own.push, log: names ? own.log : [], ...(own.alerts?.length ? { alerts: names ? own.alerts : own.alerts.map((a) => (isSos(a) ? { ...a, name: '', handled: [], flags: a.flags.map((f) => ({ ...f, text: null })) } : a)) } : {}) }, null, 2);
+    members, removed: own.removed, push: own.push && !names ? { ...own.push, setBy: '' } : own.push, log: names ? own.log : [], ...(own.alerts?.length ? { alerts: names ? own.alerts : own.alerts.map((a) => (isSos(a) ? { ...a, name: '', id: '', text: null, says: [], mention: a.mention === null ? null : 'words left out of this file' } : a)) } : {}) }, null, 2);
 }
 /** { ok, own, savedAt } or { ok: false, error }. routeName(id) names a route the tool has, or gives null. */
 export function readOwnFile(body, route, { routeName = () => null } = {}) {

@@ -100,6 +100,23 @@ const always = (page) => page.evaluate(() => {
 });
 
 run('glass shell', async (browser) => {
+  // ================= the alert bar, in every panel style =================
+  for (const [w, h, name] of [[1440, 900, 'desktop'], [390, 844, 'phone 390x844']]) {
+    const { page, context } = await open(browser, { width: w, height: h });
+    await page.addInitScript(() => localStorage.setItem('summit8000.expedition.v1', JSON.stringify({ version: 1, routes: { 'everest-south-col': { members: ['Anna', 'Bela'].map((n, i) => ({ id: `own-${i + 1}`, number: i + 1, name: n, role: '', replaces: null, status: 'climbing', holdingAt: null, oxygen: null })), removed: ['lead', 'climber-a', 'climber-b', 'support', 'base'], push: null, clock: 'scenario', log: [],
+      alerts: [{ kind: 'sos', member: 'own-1', name: 'Anna', flags: [{ time: '2027-05-20T00:00:00.000Z', event: 'SOS', text: 'help', placed: false, lat: null, lon: null }], total: 1, unread: 1, entries: 4, newest: null, raisedAt: '2027-05-20T00:00:00.000Z', dismissed: null, handled: [] },
+        { member: 'own-2', fixTime: '2027-05-20T00:00:00.000Z', altM: 7300, byM: -1082, by: 'section', section: 'Balcony to South Summit', loM: 8382, hiM: 8750, lastFit: null, raisedAt: '2027-05-20T00:00:00.000Z', dismissed: null, handled: [] }] } } })));
+    await boot(page, 'live');
+    for (const view of ['live', 'view3d', 'plan']) {
+      if (view !== 'live') await goView(page, view);
+      await settle(page, 1200);
+      await layoutChecks(page, `Alert bar, ${view} ${name}`);
+      if (view === 'live') { const hid = await labelsHidden(page); check(`Alert bar, ${name}: no waypoint is under a panel`, hid.length === 0, hid.join('; ')); }
+      await contrastSweep(page, `Alert bar, ${view} ${name}`);
+    }
+    await context.close();
+  }
+
   // ================= desktop =================
   {
     const { page, errors } = await open(browser, { width: 1440, height: 900 });

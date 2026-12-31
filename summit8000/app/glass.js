@@ -126,6 +126,12 @@ export function initLayout(embedMode) {
   apply();
   window.addEventListener('resize', apply);
 }
+/** The room for the panels has changed though the layout has not: every view places itself again, and the focus stays. */
+export function relayout() {
+  const at = document.activeElement;
+  for (const fn of [...layoutListeners]) fn(mode);
+  if (at && at !== document.activeElement && at.isConnected) at.focus({ preventScroll: true });
+}
 export const layout = () => mode;
 export function onLayout(fn) { layoutListeners.add(fn); return () => layoutListeners.delete(fn); }
 

@@ -10,11 +10,12 @@
   --bar-h: 56px;
   --host-notes: 164px;                /* overlay: what the host's notes take from the foot, 140 px and their margin */
   --edge: 24px;                       /* floating margin */
-  --top: 92px;                        /* where panels start, under the bars */
+  --alert-h: 0px;                     /* what the alert bar takes under the bars (app/alertbar.js sets it) */
+  --top: calc(92px + var(--alert-h)); /* where panels start, under the bars */
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
 }
-html[data-layout="phone"], html[data-layout="side"] { --edge: 8px; --top: 72px; }
+html[data-layout="phone"], html[data-layout="side"] { --edge: 8px; --top: calc(72px + var(--alert-h)); }
 
 .sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .icon { flex: none; display: block; }
@@ -80,6 +81,33 @@ html[data-embed="panel"] #refs-link, html[data-embed="panel"] .credits__all, htm
 .topbar .chip { height: 24px; background: var(--glass-solid); }
 .chip--on { color: var(--text-1); border-color: var(--hairline-strong); }
 .topbar__host { grid-column: 1 / -1; justify-self: center; margin: 8px 0 0; padding: 6px 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- the alert bar ---------- */
+
+/* Never blurred in the page: it is close to solid in every glass setting, and the six blurred surfaces stay six. */
+/* It takes the width of the bars and asks for none: the columns of the bars stay as they are. */
+.alertbar { grid-column: 1 / -1; order: 9; width: 0; min-width: 100%; margin-top: 8px; padding: 5px; background-image: none; }
+html .alertbar.glass { background-color: rgba(var(--glass-ink), 0.94); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-glass="solid"] .alertbar.glass { background-color: var(--glass-solid); }
+.alertbar[hidden] { display: none; }
+.alertbar__well { display: flex; flex-wrap: wrap; gap: 0; padding: 0; overflow: hidden; }
+.alertbar__go { flex: 1 1 300px; min-height: 44px; padding: 6px 14px; border: 0; border-left: 4px solid transparent; background: none; color: var(--text-1); font: inherit; font-size: 13px; line-height: 1.35; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.alertbar__go:hover { background: var(--fill); }
+.alertbar__go--sos { border-left-color: var(--alert); font-size: 14px; }
+.alertbar__go--sos strong { color: var(--alert); }
+.alertbar__go--fit { border-left-color: var(--alert); }
+.alertbar__go--missing { color: var(--text-2); }
+.alertbar :focus-visible { outline-offset: -3px !important; }
+/* While the page waits for the 3D host it covers everything but this. */
+body:has(.hostwait:not(.hostwait--behind)) .topbar.has-alert { z-index: 62; }
+body:has(.hostwait:not(.hostwait--behind)) .topbar.has-alert > :not(.alertbar) { visibility: hidden; }
+html[data-embed="panel"] body > .alertbar { flex: none; width: auto; min-width: 0; margin: 4px 4px 0; }
+/* The docked top bar is one row high: the alert takes the place between its two ends. */
+html[data-embed="panel"][data-panel="top"] .alertbar { grid-column: 2; grid-row: 1; order: 0; margin: 0; padding: 2px; }
+html[data-embed="panel"][data-panel="top"] .alertbar__well { flex-wrap: nowrap; }
+html[data-embed="panel"][data-panel="top"] .alertbar__go { flex: 1 1 0; min-width: 0; padding: 2px 10px; font-size: 12.5px; line-height: 1.25; }
+html[data-embed="panel"][data-panel="top"] .topbar.has-alert .topbar__host { display: none; }
+html[data-layout="phone"] .topbar.has-alert ~ .view .sheet[data-height="half"] { max-height: calc(100dvh - 212px - var(--alert-h) - var(--safe-t) - var(--safe-b)); }
 
 /* ---------- menus on a plate ---------- */
 
@@ -229,10 +257,10 @@ html[data-layout="phone"] .sheet, html[data-layout="side"] .sheet { display: fle
 
 html[data-layout="phone"] .sheet { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(80px + var(--safe-b)); }
 html[data-layout="phone"] .sheet[data-height="half"] { height: 44vh; }
-html[data-layout="phone"] .sheet[data-height="full"] { height: calc(100vh - 160px - var(--safe-t) - var(--safe-b)); height: calc(100dvh - 160px - var(--safe-t) - var(--safe-b)); }
+html[data-layout="phone"] .sheet[data-height="full"] { height: calc(100vh - 160px - var(--alert-h) - var(--safe-t) - var(--safe-b)); height: calc(100dvh - 160px - var(--alert-h) - var(--safe-t) - var(--safe-b)); }
 html[data-layout="phone"] .sheet[data-height="low"] .sheet__body { display: none; }
 html[data-layout="phone"] .sheet[data-height="full"] .sheet__over { display: none; }
-html[data-layout="side"] .sheet { right: calc(12px + var(--safe-r)); top: calc(84px + var(--safe-t)); bottom: calc(12px + var(--safe-b)); width: 372px; }
+html[data-layout="side"] .sheet { right: calc(12px + var(--safe-r)); top: calc(84px + var(--alert-h) + var(--safe-t)); bottom: calc(12px + var(--safe-b)); width: 372px; }
 html[data-layout="side"] .sheet__bar { display: none; }
 
 /* On a phone the strip is one button above the sheet. */
@@ -244,7 +272,7 @@ html[data-layout="side"] .sheet__bar { display: none; }
 .sheet .strip__open { margin-left: 0; }
 .sheet .strip__part[data-part="unsure"]::before { content: none; }
 .sheet .strip__panel { bottom: 100%; max-height: min(420px, calc(100vh - 100% - 330px)); max-height: 44vh; width: 100%; }
-html[data-layout="side"] .immersive .tv__hud { right: 396px; top: 84px; }
+html[data-layout="side"] .immersive .tv__hud { right: 396px; top: calc(84px + var(--alert-h)); }
 html[data-layout="side"] .sheet .strip { max-width: none; }
 html[data-layout="side"] .sheet .sheet__over { right: calc(100% + 12px); left: auto; bottom: 0; padding: 0; width: max-content; max-width: calc(100vw - 408px); }
 html[data-layout="side"] .sheet .strip__panel { width: 420px; max-width: calc(100vw - 420px); max-height: calc(100vh - 160px); left: auto; right: 0; bottom: 44px; }

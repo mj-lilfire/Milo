@@ -289,19 +289,19 @@ run('own team', async (browser) => {
       O.keepOwn(localStorage, st.route, own);
     });
     await p.reload(); await p.evaluate(() => window.__summit.ready); await settle(p, 900);
-    await p.evaluate(() => { window.__said = []; new MutationObserver(() => { const s = document.querySelector('.live > [role=alert]').textContent; if (s) window.__said.push(s); }).observe(document.querySelector('.live > [role=alert]'), { childList: true, characterData: true, subtree: true }); });
+    await p.evaluate(() => { window.__said = []; new MutationObserver(() => { const s = document.getElementById('alert-say').textContent; if (s) window.__said.push(s); }).observe(document.getElementById('alert-say'), { childList: true, characterData: true, subtree: true }); });
     await track(p, 'own-1'); await track(p, 'own-2'); await settle(p, 400);
     await full();
     const before = await side(p), bela = before.match(/Bela .*?(?=Projected from|Arrival not|$)/)?.[0];
-    check(`${at}: nothing is flagged on the way up`, await p.locator('[data-fit-alert]').count() === 0 && await p.locator('.live-fit').isHidden() && /Anna fix 22 min old \d\d:\d\d/.test(before), before.slice(0, 400));
+    check(`${at}: nothing is flagged on the way up`, await p.locator('[data-fit-alert]').count() === 0 && await p.locator('.alertbar__go--fit').isHidden() && /Anna fix 22 min old \d\d:\d\d/.test(before), before.slice(0, 400));
     await low();
     await track(p, 'own-1', { fall: true, back: true }); await settle(p, 500);
-    check(`${at}: said in one line that is in view${w < 700 ? ', with the sheet at its lowest' : ''}`, await p.locator('.live-fit__go').isVisible() && /Anna Position does not fit the route: [\d,]+ m below this section\./.test((await p.locator('.live-fit').innerText()).replace(/\s+/g, ' ')));
+    check(`${at}: said in one line that is in view${w < 700 ? ', with the sheet at its lowest' : ''}`, await p.locator('.alertbar__go--fit').isVisible() && /Anna Does not fit the route: [\d,]+ m below this section\./.test((await p.locator('#alertbar').innerText()).replace(/\s+/g, ' ')));
     await shot(p, `23-misfit-line-${w}.png`);
-    await p.locator('.live-fit__go').click(); await settle(p, 400);
+    await p.locator('.alertbar__go--fit').click(); await settle(p, 400);
     const said = await flat('Anna');
     check(`${at}: the row gives the facts, what to do, and the three possibilities together`, /Position does not fit the route: [\d,]+ m below this section\. Check with the climber\. This may be a fall, a poor fix or a wrong match\./.test(said) && /Fix: .*8 min before the clock\. Height [\d,]+ m\. Section: Balcony to South Summit, listed 8,382 to 8,750 m\. The last fix that did fit: .*, South Col to Balcony\./.test(said), said);
-    check(`${at}: the line leads to it, at the button that dismisses it`, await p.evaluate(() => document.activeElement.dataset.fitDismiss) === 'own-1' && await p.locator('[data-fit-dismiss]').evaluate((n) => n.getBoundingClientRect().height >= 44));
+    check(`${at}: the line leads to its words, not to a button that ends it`, await p.evaluate(() => document.activeElement.dataset.alertH) === 'fit own-1' && await p.locator('[data-fit-dismiss]').evaluate((n) => n.getBoundingClientRect().height >= 44));
     const t = await side(p);
     check(`${at}: the person stays in the turnaround table with the reason and what was known before; the countdown stays`, /Arrival not known for 1 of 2 climbing/.test(t) && /Anna arrival not known: the position does not fit the route\. Last fix 8 min old\. At the fix of \d\d:\d\d it was \d\d:\d\d\u2013\d\d:\d\d/.test(t) && /^5:00$/.test(await p.locator('.live-turn__big').innerText()) && await p.locator('.live-turn__big').isVisible(), t.slice(0, 500));
     check(`${at}: the other person is as before`, Boolean(bela) && t.includes(bela.trim()), `${bela} | ${t.slice(0, 500)}`);
@@ -309,18 +309,18 @@ run('own team', async (browser) => {
     check(`${at}: the log has one entry by the tool`, (await log()).length === 1 && /^tool: Anna: Position does not fit the route/.test((await log())[0]), (await log()).join(' | '));
     await p.evaluate(() => { const s = window.__summit.store; for (const k of [1, 2, 3]) s.set({ now: new Date(Date.parse(s.get().now) + k * 1000).toISOString() }); }); await settle(p, 400);
     const spoken = await p.evaluate(() => window.__said);
-    check(`${at}: read out once, not at every tick, and focus is kept`, spoken.length === 1 && /^Anna\. Position does not fit/.test(spoken[0]) && await p.evaluate(() => document.activeElement.dataset.fitDismiss) === 'own-1', JSON.stringify(spoken));
+    check(`${at}: read out once, not at every tick, and focus is kept`, spoken.length === 1 && /^Anna\. Does not fit/.test(spoken[0]) && await p.evaluate(() => document.activeElement.dataset.alertH) === 'fit own-1', JSON.stringify(spoken));
     await p.evaluate(() => { const s = window.__summit.store; s.set({ now: new Date(Date.parse(s.get().now) + 25 * 60000).toISOString() }); }); await settle(p, 400);
     check(`${at}: it stays when a later fix fits`, /The latest fix fits the route again\./.test(await flat('Anna')));
     await p.reload(); await p.evaluate(() => window.__summit.ready); await settle(p, 900); await full();
-    check(`${at}: and after a reload, with no fixes loaded`, await p.locator('.live-fit').isVisible() && /Position does not fit the route: [\d,]+ m below/.test(await flat('Anna')) && (await log()).length === 1);
+    check(`${at}: and after a reload, with no fixes loaded`, await p.locator('.alertbar__go--fit').isVisible() && /Position does not fit the route: [\d,]+ m below/.test(await flat('Anna')) && (await log()).length === 1);
     // A second page of the tool: what is dismissed in one is dismissed in the other.
     const q = await c.newPage(); await boot(q, 'live'); await settle(q, 900);
-    check(`${at}: a second page shows it too`, await q.locator('.live-fit').isVisible() && (await q.evaluate(() => window.__summit.store.get().scenario.log.length)) === 1);
-    await p.bringToFront(); await p.locator('[data-fit-dismiss]').click(); await settle(p, 400);
-    check(`${at}: Dismiss ends it at once and is recorded`, await p.locator('[data-fit-alert]').count() === 0 && await p.locator('.live-fit').isHidden() && (await log()).length === 2 && /was dismissed/.test((await log())[1]), (await log()).join(' | '));
+    check(`${at}: a second page shows it too`, await q.locator('.alertbar__go--fit').isVisible() && (await q.evaluate(() => window.__summit.store.get().scenario.log.length)) === 1);
+    await p.bringToFront(); await p.waitForTimeout(1100); await p.locator('[data-fit-dismiss]').click(); await p.waitForTimeout(1100); await p.locator('[data-fit-yes]').click(); await settle(p, 400);
+    check(`${at}: Dismiss and yes end it, and that is recorded`, await p.locator('[data-fit-alert]').count() === 0 && await p.locator('.alertbar__go--fit').isHidden() && (await log()).length === 2 && /Dismissed at .*does not fit the route/.test((await log())[1]), (await log()).join(' | '));
     await q.bringToFront(); await settle(q, 500);
-    check(`${at}: and in the second page`, await q.locator('.live-fit').isHidden());
+    check(`${at}: and in the second page`, await q.locator('.alertbar__go--fit').isHidden());
     await q.close();
     await (w < 700 ? p.locator('#view [data-seg="log"]') : p.getByRole('tab', { name: /^Log/ }).or(p.locator('#view [data-seg="log"]')).first()).click(); await settle(p, 200);
     check(`${at}: marked in the log as entered by the tool, with its clock`, /Entered by the tool \u00b7 scenario clock/.test((await p.locator('.live-log').innerText()).replace(/\s+/g, ' ')));
@@ -340,7 +340,7 @@ run('own team', async (browser) => {
     // An alert kept from before is in the team panel, whole, and in the turnaround panel, as one line.
     await p.evaluate(() => { const k = 'summit8000.expedition.v1', d = JSON.parse(localStorage.getItem(k)); d.routes['everest-south-col'].alerts = [{ member: 'own-1', fixTime: '2027-05-20T00:00:00.000Z', altM: 7300, byM: -1082, by: 'section', section: 'Balcony to South Summit', loM: 8382, hiM: 8750, lastFit: null, raisedAt: '2027-05-20T00:05:00.000Z', clockKind: 'scenario', dismissed: null, handled: ['2027-05-20T00:00:00.000Z|7300'] }]; sessionStorage.setItem('kept', JSON.stringify(d)); });
     await p.addInitScript(() => { const d = sessionStorage.getItem('kept'); if (d) localStorage.setItem('summit8000.expedition.v1', d); });
-    for (const [part, sel, words] of [['left', '.live__rail', /1,082 m below this section\. Check with the climber\..*No earlier fix fits\..*Dismiss/], ['right', '.live__side', /Anna Position does not fit the route: 1,082 m below this section/]]) {
+    for (const [part, sel, words] of [['left', '.live__rail', /1,082 m below this section\. Check with the climber\..*No earlier fix fits\..*Dismiss/], ['right', '#alertbar', /Anna Does not fit the route: 1,082 m below this section/]]) {
       await p.goto(`${process.env.BASE ?? 'http://127.0.0.1:8747/'}summit8000/?embed=panel&panel=${part}&bridge=none`); await p.evaluate(() => window.__summit.ready); await settle(p, 700);
       const t = (await p.locator(sel).innerText()).replace(/\s+/g, ' ');
       check(`docked ${part}: a position that does not fit is in view`, words.test(t), t.slice(0, 400));

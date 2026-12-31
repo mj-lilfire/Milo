@@ -102,7 +102,7 @@ Each person is marked **Entered by you** or **Sample**. While there are some of 
 
 **To enter your turnaround time:** press **Set the turnaround**. The tool never fills in a time. Once anyone in the team is yours, the sample time goes and the panel says "No turnaround time entered" until you type one.
 
-If a fix is near the route on the map but its height does not fit there, the person's row says "Position does not fit the route" and gives no section and no arrival: check with the climber, because it may be a fall, a poor fix or a wrong match. The alert stays until you press **Dismiss**, and the tool writes both to the log; the limits (300 m on a mapped line, 800 m along a straight link) are this tool's own.
+If a fix is near the route on the map but its height does not fit there, the person's row says "Position does not fit the route" and gives no section and no arrival: check with the climber, because it may be a fall, a poor fix or a wrong match. The alert stays until you dismiss it, and the tool writes both to the log; the limits (300 m on a mapped line, 800 m along a straight link) are this tool's own.
 
 Arrival times for your own people appear only when you have entered the turnaround time, the start, the target and the planned hours, and loaded a tracker file. Without a tracker there is "No fix" and no place on the map.
 
@@ -130,9 +130,30 @@ Litres are size times pressure: 4 L × 300 bar = about 1,200 L. This is approxim
 
 Changing between **Litres** and **Bar** converts nothing. Each reading stays in the unit you entered. An expedition file with bar in it cannot be opened by an older copy of the tool; older files open in this one.
 
-An emergency flag anywhere in the file is shown at the top of Live until you press **Dismiss**, even if a later fix says it is off. "This file does not say" means the tool cannot tell you there was no emergency.
+An emergency flag anywhere in the file is shown at the top of Live, even if a later fix says it is off. If the file speaks of an emergency in words the tool does not know, it says "Possible emergency" and shows the words as they stand. "This file does not say" means the tool cannot tell you there was no emergency. While an emergency is open, no arrival time is given for that person.
+
+To end an alert, press **Dismiss**, then **Yes, dismiss it**. Each signal is dismissed by itself. **Bring it back** takes the last one back, and it is also in the person's row. Loading a file again raises its emergencies again.
 
 If someone has not moved for 45 minutes (within 50 m on the map and 30 m in height, the tool's own figures), the row says so and no arrival is given.
+
+**The bar at the top of every screen** shows an emergency flag nobody has dismissed. On the screens with the mountain it also shows a height that does not fit the route, and who is not drawn in the picture and why. Press it to go to that person in Live. An alert can be dismissed only there.
+
+#### The limits Live uses
+
+**These are this project's own choices, not a rescue standard.**
+
+| Limit | What happens |
+|---|---|
+| Height 150 m or more from the drawn route | A plain line says so. An arrival is given only "if on the route". |
+| Height 300 m from a mapped line, or 300 m outside the section's listed heights | Alert: "Position does not fit the route". No section and no arrival. |
+| Height 800 m from a straight link between two places | The same alert. The limit is wider because the real way can be far from a straight link. |
+| Height changed by 300 m or more between two fixes at most 30 minutes apart | The change is stated. |
+| More than 1 km from the route on the map | "Off the route line". No section and no arrival. |
+| Little or no movement for 20 minutes (within 25 m, height included) | A plain line says since when. The arrival stays. |
+| No movement for 45 minutes (within 50 m on the map and 30 m in height) | "Not moving since", or "Little or no movement since" where that is less sure. No arrival. Time before the planned start does not count. |
+| Within 30 m of the target on the map and 150 m in height, in a fix at most 30 minutes old | "Reached". An older fix is "last fix near", with its age. |
+| Last fix more than 30 minutes old | "Stale". No arrival, and the marker stays where it was. |
+| Forecast fetched more than 12 hours ago | It is called old. |
 
 ### Hazards
 
@@ -159,6 +180,8 @@ Press a camp or the ground to read it. **Open table** shows every section togeth
 3. Look for hatched areas. These are **candidate windows**: times when the wind is at or below the limit. They are not advice. A candidate window needs every model that has reported so far. If one stops, the page names it and gives no window from there on.
 4. Check whether the models agree. Agreement is not certainty.
 5. A loaded forecast shows when it was fetched and how old it is. After 12 hours it is called old.
+
+When a model has no data for an hour, the page says so beside the figure, for example "Range from 2 of 3 models: NOAA GFS has no data for 09:00". The range is then narrower because a model is missing, not because the models agree.
 
 The tabs give more: **Windows**, **Up the route**, **Pressure** and **Notes**.
 

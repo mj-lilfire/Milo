@@ -17,7 +17,8 @@ export const FLAGS = Object.freeze([
   'Snapping is horizontal only. Route altitudes differ by hundreds of metres between sources (routes_nepal_tibet.md section 1 Takeaway), so snapToRoute never lets fix altitude decide the segment, the waypoint or offRoute; it is reported separately as altitudeDeltaM / altitudeOutsideRangeM. Between waypoints the route altitude is a straight-line interpolation, not terrain. progressFor then holds the height of the fix against the route (next flag).',
   'Height check: a fix that is near the line on the map but whose own height lies more than heightMisfitM (300 m) outside the listed range of the section, or outside the height of a mapped line at that point, is given no section and no progress. Along a straight link between waypoints the second limit is heightMisfitLinkM (800 m), because the real way can pass far from the link. The height at a point is the listed height there and the ground there, whichever is further out. All three figures are tool conventions, set so that walking every mapped line and straight link of the 15 routes, with a height wrong by 100 m up or down, raises nothing. A misfit says nothing about its cause.',
   'Where the nearest section does not fit the height, another section within the off-route distance is taken when it alone fits, or fits better than any other by more than heightChoiceM (100 m). That is not done when the height changed fast between the last two fixes. A fix with no height cannot be checked: its section is by map position only.',
-  'Stopped: when every fix of the last stoppedMinutes (45) or more lies within stoppedKm (50 m) and stoppedM (30 m in height) of the last one, progressFor gives stoppedSince. The figures are a tool convention, set so that a short rest or the scatter of a GPS does not count as stopped.',
+  'Between heightNoteM (150 m) from the height of the route at the point and the limits above, progressFor gives heightOff: the difference is stated, without an alert, and an arrival holds only if the person is on the route.',
+  'Stopped: when every fix of the last stoppedMinutes (45) or more lies within stoppedKm (50 m) and stoppedM (30 m in height) of the last one, progressFor gives stoppedSince. The figures are a tool convention, set so that a short rest or the scatter of a GPS does not count as stopped. From stillMinutes (20) on, for fixes within stillM (25 m, height included) of the last one, stillSince gives the first fix without movement.',
   'A height change of heightJumpM (300 m) or more between two fixes at most heightJumpMinutes (30) apart is reported as a plain fact, up or down.',
   'Fixes the feed marks validGpsFix:false and fixes with an unparseable time are ignored and counted, never used for position, rate or staleness.',
   'Dead-reckoned positions assume the horizontal velocity between two fixes at least minBaselineMinutes apart continues unchanged; uncertaintyKm is the extrapolated distance (the member may equally have stopped at the last fix). Elevation is never extrapolated: it is held at the last fix.',
@@ -42,10 +43,13 @@ export const DEFAULTS = Object.freeze({
   minBaselineMinutes: 5, // shortest fix spacing used for dead reckoning
   longWindowMinutes: 120, // how far back the slow-movement comparison may reach, see FLAGS
   heightMisfitM: 300, // tool convention, see FLAGS
+  heightNoteM: 150, // from here on the difference is stated, quietly
   heightMisfitLinkM: 800, // the same for the height at a point of a straight link, or where the ground is not known
   heightChoiceM: 100, // how much better one section has to fit than another to be chosen by height
   heightJumpM: 300, // tool convention: a change between two fixes that is stated
   heightJumpMinutes: 30,
+  stillMinutes: 20, // from here on the time without movement is stated,
+  stillM: 25, // counted from fixes within this of the last one, height included
   stoppedMinutes: 45, // tool convention: no movement for this long is said, and no arrival is given
   stoppedKm: 0.05, // within this of the last fix on the map, and
   stoppedM: 30, // within this in height, is not movement
@@ -101,7 +105,7 @@ export function routePolylineKm(route, origin = null, opts = {}) {
   if (placement) {
     points.forEach((p, i) => { p.placed = placement.waypoints[i].placed; });
     // One entry per leg: the points to snap to, or null where a waypoint is not placed.
-    out.legPaths = placement.legs.map((l) => (l.path ? l.path.map((q) => ({ x: q.x, y: q.y })) : null));
+    out.legPaths = placement.legs.map((l) => l.path ?? null);
     out.legKinds = placement.legs.map((l) => l.kind);
     out.gaps = placement.gaps.map((g) => ({ fromIndex: g.fromIndex, toIndex: g.toIndex, where: g.where, text: g.text }));
     out.hasGaps = out.gaps.length > 0;
@@ -215,32 +219,98 @@ function truth(v) {
   if (/^(false|no|n|0|off|inactive)$/i.test(s)) return { value: false, readable: true };
   return { value: null, readable: s === '' };
 }
-/** The flag among the fields of an entry (a Map by fieldKey). Any yes counts, and so does an event called SOS where no field speaks. */
+/** The flag among the fields of an entry (a Map by fieldKey). Any yes counts. */
 function flagOf(data) {
-  const event = String(data.get('event') ?? ''), named = /^\W*(?:sos|emergency)\b/i.test(event) && !/cancel|clear|end|resolv|test|off\b/i.test(event);
   const said = [...data].filter(([k]) => FLAG_KEYS.has(k)).map(([, v]) => truth(v));
-  return { value: said.some((t) => t.value === true) ? true : said.some((t) => t.value === false) ? false : named ? true : null, readable: said.every((t) => t.readable) };
+  return { value: said.some((t) => t.value === true) ? true : said.some((t) => t.value === false) ? false : null, readable: said.every((t) => t.readable) };
+}
+
+// Words of an emergency in a place or a form the tool does not know. They are shown as the file has them.
+const ALARM = /\bsos\b|emergenc|distress|mayday|\bpanic\b|\brescue|\bhelp[\s_-]*me\b/i, ALARM_NAME = /sos|emergenc|distress|mayday|panic|rescue|helpme/;
+const PLAIN_NO = /^\W*(?:(?:no|not|non|none|without|nil)\b[^.!?;]*|(?:in\s+)?(?:sos|emergency)\s*[:=-]?\s*(?:no|none|off|false|inactive))\W*$/i;
+const clip = (v, n = 160) => { const s = String(v).replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n)}\u2026` : s; };
+/** "Status: SOS pending", or null when the field says nothing of an emergency or plainly says no. */
+function mentionOf(name, value) {
+  if (value === null || value === undefined || typeof value === 'object') return null;
+  const text = String(value).trim(), key = fieldKey(name);
+  if (text === '') return null;
+  // Sentences are looked at one by one: "No emergency. SOS sent" is not a plain no.
+  if (text.split(/(?<=[.!?;])\s+|\n/).some((part) => ALARM.test(part) && !PLAIN_NO.test(part))) return `${clip(name, 60)}: ${clip(text)}`;
+  if (ALARM_NAME.test(key) && !ALARM.test(text) && truth(text).value !== false) return FLAG_KEYS.has(key) && truth(text).value === true ? null : `${clip(name, 60)}: ${clip(text)}`;
+  return null;
+}
+/** Every mention in a value of any shape, at any depth. */
+function mentionsIn(value, name = 'text', out = [], depth = 0) {
+  if (out.length >= 20 || depth > 12) return out;
+  if (Array.isArray(value)) { for (const v of value.slice(0, 20000)) if (typeof v !== 'number') mentionsIn(v, name, out, depth + 1); }
+  else if (value !== null && typeof value === 'object') { for (const [k, v] of Object.entries(value)) mentionsIn(v, /^(value|@?type)$/i.test(k) ? name : k, out, depth + 1); }
+  else { const m = mentionOf(name, value); if (m && !out.includes(m)) out.push(m); }
+  return out;
 }
 
 /**
- * What all entries of a file say about an emergency, those that give no fix included:
- * flags: every entry with the flag set, { time, event, text, placed, lat, lon }, time or place null where missing;
+ * What all entries of a file say about an emergency, those that give no fix included.
+ * An entry: { time, flag, mentions, event, text, placed, lat, lon, read }.
+ * flags: the signals. Entries with the flag set and none in between that says it is off are one signal:
+ *   { time, lastTime, count, event, text, says, placed, lat, lon, mention }; time or place null where missing. mention: words of an
+ *   emergency where the tool knows no flag, as the file has them.
  * entries, unread: how many there are, and how many could not be read whole;
  * newest: what the entry with the latest time says, { time, flag } (flag null: it does not say);
- * clear: true only when every entry was read, each has the field, and none has it set.
+ * clear: true only when every entry was read, each has the field, none has it set and no words speak of an emergency.
  * others: entries with a time but no position, for the messages and the flag they carry.
  */
 export function emergencyOf(entries) {
-  let newest = null;
-  for (const e of entries) if (e.time !== null && (newest === null || e.time >= newest.time)) newest = { time: e.time, flag: e.flag };
-  const flags = entries.filter((e) => e.flag === true).map(({ time, event, text, placed, lat, lon }) => ({ time, event, text, placed, lat, lon })), unread = entries.filter((e) => !e.read).length;
+  const timed = entries.filter((e) => e.time !== null).sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0)), flags = [];
+  const says = (e) => ({ event: e.event ?? null, text: e.text ?? null });
+  const signal = (e, mention = null) => ({ time: e.time, lastTime: e.time, count: 1, ...says(e), says: [says(e)], placed: e.placed === true, lat: e.lat ?? null, lon: e.lon ?? null, mention });
+  let run = null;
+  const spoken = new Map(); // the same words in many entries are one signal
+  for (const e of [...timed, ...entries.filter((q) => q.time === null)]) {
+    if (e.time === null) run = null;
+    if (e.flag === true) {
+      if (run) {
+        run.lastTime = e.time; run.count++;
+        if (e.placed) Object.assign(run, { placed: true, lat: e.lat, lon: e.lon });
+        if ((e.event || e.text) && !run.says.some((s) => s.event === (e.event ?? null) && s.text === (e.text ?? null))) { run.says.push(says(e)); Object.assign(run, says(e)); }
+      } else { const one = signal(e); flags.push(one); if (e.time !== null) run = one; }
+    } else {
+      if (e.flag === false) run = null;
+      for (const m of e.mentions ?? []) {
+        const same = e.time === null ? null : spoken.get(m);
+        if (same) { same.lastTime = e.time; same.count++; if (e.placed) Object.assign(same, { placed: true, lat: e.lat, lon: e.lon }); } else { const one = signal(e, m); flags.push(one); if (e.time !== null) spoken.set(m, one); }
+      }
+    }
+  }
+  for (const f of flags) f.says = f.says.filter((s, i) => s.event || s.text || i === 0).slice(-6);
+  const last = timed[timed.length - 1] ?? null, unread = entries.filter((e) => !e.read).length;
   return {
-    flags, entries: entries.length, unread, newest, clear: entries.length > 0 && unread === 0 && entries.every((e) => e.flag === false),
+    flags, entries: entries.length, unread, newest: last && { time: last.time, flag: last.flag ?? null }, clear: entries.length > 0 && unread === 0 && flags.length === 0 && entries.every((e) => e.flag === false),
     others: entries.filter((e) => e.time !== null && e.lat === null).map((e) => ({ time: e.time, inEmergency: e.flag, event: e.event, text: e.text })),
   };
 }
+/** The words of an emergency in text that could not be taken apart, 80 characters round the first, or null. */
+export function mentionInRawText(text) {
+  const plain = String(text).replace(/<[^>]*>|&quot;|["{}[\]]/g, ' ').replace(/\s+/g, ' '), re = new RegExp(ALARM.source, 'gi');
+  for (let m; (m = re.exec(plain));) {
+    const after = plain.slice(m.index, m.index + 60);
+    if (/^[\w-]*\W{0,6}(?:false|no|none|off|0|inactive)\b/i.test(after) || /\b(?:no|not|without)\s+$/i.test(plain.slice(Math.max(0, m.index - 9), m.index))) continue;
+    return clip(plain.slice(Math.max(0, m.index - 20), m.index + 80), 110);
+  }
+  return null;
+}
 /** For text no parser could take apart: whether it holds a set flag somewhere. */
 export const flagInRawText = (text) => /["'<>\s](?:in[\s_-]*emergency|sos|emergency)["'>\s:=]*(?:<value>\s*)?["']?(?:true|yes|1)\b/i.test(String(text).replace(/&quot;/g, '"'));
+
+/** Mentions in the text of any element: "description: SOS sent". */
+function elementMentions(xml) {
+  const out = [];
+  for (const m of xml.replace(/<!--[\s\S]*?-->/g, ' ').matchAll(/<((?:\w+:)?([\w.-]+))(?:\s[^>]*)?>((?:<!\[CDATA\[[\s\S]*?\]\]>|[^<])+)/g)) {
+    const said = mentionOf(m[2], (decodeXml(m[3]) ?? '').replace(/<[^>]*>/g, ' '));
+    if (said && !out.includes(said)) out.push(said);
+    if (out.length >= 20) break;
+  }
+  return out;
+}
 
 /** A height as a file gives it, or null: 0 is what devices write when they have none, and none lies outside the range. */
 function heightOrNull(m, where, warnings) {
@@ -304,9 +374,13 @@ export function parseInReachKml(text) {
     const coords = pointBlock ? (tagText(pointBlock[0], 'coordinates') ?? '').split(',').map((v) => Number(v.trim())) : [];
     const hasCoords = coords.length >= 2 && coords.every((v) => Number.isFinite(v));
     const isTrack = /<(?:\w+:)?Track[\s>]/i.test(pm);
+    const names = new Map();
+    for (const [, , , n] of pm.matchAll(/<((?:\w+:)?(?:Simple)?Data)\s[^>]*?\bname\s*=\s*(["'])(.*?)\2/gi)) names.set(fieldKey(n), decodeXml(n));
     let flag = flagOf(data);
     // The same field written out in the description, where no field of its own says anything.
-    if (flag.value === null && FLAG_IN_TEXT.test((decodeXml(tagText(pm, 'description') ?? '') ?? '').replace(/<[^>]*>/g, ' '))) flag = { value: true, readable: true };
+    const describes = (decodeXml(tagText(pm, 'description') ?? '') ?? '').replace(/<[^>]*>/g, ' ');
+    if (FLAG_IN_TEXT.test(describes) && !PLAIN_NO.test(describes)) flag = { value: true, readable: true };
+    const mentions = flag.value === true ? [] : [...[...data].map(([k, v]) => mentionOf(names.get(k) ?? k, v)), ...elementMentions(pm.replace(/<(?:\w+:)?ExtendedData[\s\S]*?<\/(?:\w+:)?ExtendedData>/gi, ' '))].filter((m, k, all) => m && all.indexOf(m) === k);
 
     let lat = leadingNumber(data.get('latitude'));
     let lon = leadingNumber(data.get('longitude'));
@@ -319,9 +393,9 @@ export function parseInReachKml(text) {
     const event = data.get('event') || null, words = data.get('text') || null;
     const placed = lat !== null && lon !== null && validLatLon(lat, lon);
     // A track LineString or folder decoration is no entry of the tracker.
-    if (!pointBlock && !isTrack && end && flag.value === null && flag.readable && !['latitude', 'longitude', 'timeutc', 'event', 'validgpsfix'].some((k) => data.has(k))) return;
+    if (!pointBlock && !isTrack && end && flag.value === null && flag.readable && !mentions.length && !['latitude', 'longitude', 'timeutc', 'event', 'validgpsfix'].some((k) => data.has(k))) return;
     const validGpsFix = truth(data.get('validgpsfix')).value;
-    entries.push({ time, flag: flag.value, event, text: words, placed: placed && validGpsFix !== false, lat: placed ? lat : null, lon: placed ? lon : null, read: Boolean(end) && flag.readable && placed && time !== null && !isTrack });
+    entries.push({ time, flag: flag.value, mentions, event, text: words, placed: placed && validGpsFix !== false, lat: placed ? lat : null, lon: placed ? lon : null, read: Boolean(end) && flag.readable && placed && time !== null && !isTrack });
     if (!end) warnings.push(`${where}: the file breaks off inside it`);
     if (isTrack) { warnings.push(`${where}: a track with many positions in one entry is not read`); return; }
     if (lat === null || lon === null) { warnings.push(`${where}: no position, skipped`); return; }
@@ -340,6 +414,9 @@ export function parseInReachKml(text) {
       source: 'inreach-kml',
     });
   });
+  // Words outside the entries: the name or description of a folder or of the file. Styles and comments are not said of anybody.
+  const rest = elementMentions(text.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<((?:\w+:)?(?:Placemark|Style|StyleMap|Schema))[\s>][\s\S]*?<\/\1\s*>/gi, ' '));
+  if (rest.length) entries.push({ time: null, flag: null, mentions: rest, event: null, text: null, placed: false, lat: null, lon: null, read: true });
   if (placemarks.length === 0) warnings.push('no Placemark elements found');
   fixes.sort(byTime);
   return {
@@ -366,6 +443,7 @@ export function parseGeoJsonTrack(obj) {
   const warnings = [];
   const fixes = [];
   const entries = [];
+  const wordsOf = new WeakMap(); // properties -> what they mention
   const fields = (props, out = new Map(), depth = 0) => {
     for (const [k, v] of Object.entries(props ?? {})) {
       if (v !== null && typeof v === 'object' && !Array.isArray(v)) { if (depth < 3) fields(v, out, depth + 1); } else if (!out.has(fieldKey(k)) || depth === 0) out.set(fieldKey(k), v);
@@ -374,12 +452,14 @@ export function parseGeoJsonTrack(obj) {
   };
   const word = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim() || null : null);
   const one = (data, i) => (i === null ? data : new Map([...data].map(([k, v]) => [k, Array.isArray(v) ? v[i] : FLAG_KEYS.has(k) || k === 'event' || k === 'text' || k === 'message' ? null : v])));
-  const push = (c, t, all, i = null) => {
+  const push = (c, t, all, i = null, props = null) => {
     const data = one(all, i), flag = flagOf(data), placed = Array.isArray(c) && validLatLon(c[1], c[0]);
     let time = t === null || t === undefined ? null : isoOrNull(t);
     if (time === null && i === null) { const ms = parseUsUtc(word(data.get('timeutc'))); if (ms !== null) time = new Date(ms).toISOString(); }
     const event = word(data.get('event')), text = word(data.get('text')) ?? word(data.get('message')), validGpsFix = truth(data.get('validgpsfix')).value;
-    entries.push({ time, flag: flag.value, event, text, placed: placed && validGpsFix !== false, lat: placed ? c[1] : null, lon: placed ? c[0] : null, read: placed && time !== null && flag.readable });
+    // The words of a whole line are said once, with the line.
+    const mentions = flag.value === true || i !== null ? [] : wordsOf.get(props) ?? [];
+    entries.push({ time, flag: flag.value, mentions, event, text, placed: placed && validGpsFix !== false, lat: placed ? c[1] : null, lon: placed ? c[0] : null, read: placed && time !== null && flag.readable });
     if (!placed) { warnings.push('coordinate skipped: not a valid [lon, lat]'); return; }
     if (time === null) warnings.push(t === null || t === undefined ? 'fix has no time' : `unparseable time ${JSON.stringify(t)}`);
     const v = data.get('velocitykmh') ?? data.get('velocity'), course = data.get('course'), h = Number.isFinite(c[2]) ? c[2] : null;
@@ -393,24 +473,30 @@ export function parseGeoJsonTrack(obj) {
   };
   const geom = (g, props) => {
     const data = fields(props), lone = g?.type === 'Point' || !g;
+    if (props && !wordsOf.has(props)) wordsOf.set(props, mentionsIn(props));
     // A flag on a whole line is an entry of its own: it does not say at which position.
-    if (!lone && [...data].some(([k, v]) => FLAG_KEYS.has(k) && !Array.isArray(v))) {
-      const flag = flagOf(data);
-      entries.push({ time: null, flag: flag.value, event: word(data.get('event')), text: word(data.get('text')), placed: false, lat: null, lon: null, read: flag.readable && flag.value === false });
+    if (!lone && g.type !== 'GeometryCollection' && ([...data].some(([k, v]) => FLAG_KEYS.has(k) && !Array.isArray(v)) || (props && wordsOf.get(props).length))) {
+      const flag = flagOf(new Map([...data].filter(([, v]) => !Array.isArray(v))));
+      entries.push({ time: null, flag: flag.value, mentions: flag.value === true ? [] : wordsOf.get(props), event: word(data.get('event')), text: word(data.get('text')), placed: false, lat: null, lon: null, read: flag.readable });
     }
-    if (!g) { push(null, data.get('time') ?? data.get('timestamp') ?? data.get('when') ?? null, data); return; }
+    if (!g) { push(null, data.get('time') ?? data.get('timestamp') ?? data.get('when') ?? null, data, null, props); return; }
     const times = data.get('coordtimes') ?? data.get('times') ?? null;
-    if (g.type === 'Point') push(g.coordinates, data.get('time') ?? data.get('timestamp') ?? data.get('when') ?? null, data);
+    if (g.type === 'Point') push(g.coordinates, data.get('time') ?? data.get('timestamp') ?? data.get('when') ?? null, data, null, props);
     else if (g.type === 'MultiPoint' || g.type === 'LineString') {
       (g.coordinates ?? []).forEach((c, i) => push(c, Array.isArray(times) ? times[i] : null, data, i));
     } else if (g.type === 'MultiLineString') {
-      (g.coordinates ?? []).forEach((line, j) => line.forEach((c, i) => push(c, Array.isArray(times?.[j]) ? times[j][i] : null, new Map(), i)));
+      (g.coordinates ?? []).forEach((line, j) => line.forEach((c, i) => push(c, Array.isArray(times?.[j]) ? times[j][i] : null, new Map([...data].map(([k, v]) => [k, Array.isArray(v) && Array.isArray(v[j]) ? v[j] : FLAG_KEYS.has(k) ? null : v])), i)));
     } else if (g.type === 'GeometryCollection') (g.geometries ?? []).forEach((x) => geom(x, props));
     else warnings.push(`geometry type ${g.type} ignored`);
   };
   if (obj.type === 'FeatureCollection') (Array.isArray(obj.features) ? obj.features : []).forEach((f) => geom(f?.geometry ?? null, f?.properties));
   else if (obj.type === 'Feature') geom(obj.geometry, obj.properties);
   else geom(obj, null);
+  // Members of the file itself, beside its features.
+  if (obj.type === 'FeatureCollection' || obj.type === 'Feature') {
+    const { features, geometry, properties, ...around } = obj, own = { ...around, ...(obj.type === 'FeatureCollection' ? properties : {}) }, flag = flagOf(fields(own)), mentions = mentionsIn(own);
+    if (flag.value === true || mentions.length) entries.push({ time: null, flag: flag.value, mentions: flag.value === true ? [] : mentions, event: null, text: null, placed: false, lat: null, lon: null, read: true });
+  }
   fixes.sort(byTime);
   return { fixes, warnings, emergency: emergencyOf(entries) };
 }
@@ -427,6 +513,17 @@ function fixToLocal(fix, origin) {
   throw new TypeError('fix needs x,y (km) or lat,lon');
 }
 
+
+const cums = new WeakMap(); // a leg's points -> the length up to each of them
+function cumOf(path) {
+  let c = cums.get(path);
+  if (!c) {
+    c = [0];
+    for (let k = 1; k < path.length; k++) c.push(c[k - 1] + Math.hypot(path[k].x - path[k - 1].x, path[k].y - path[k - 1].y));
+    cums.set(path, c);
+  }
+  return c;
+}
 
 /**
  * Nearest point on the route polyline to a fix, measured horizontally.
@@ -448,43 +545,37 @@ export function snapToRoute(fix, routePolyline, opts = {}) {
   const p = fixToLocal(fix, origin);
 
   const legPaths = Array.isArray(routePolyline) ? null : routePolyline?.legPaths ?? null;
-  let best = null;
-  let along = 0;
+  // The nearest point first, in plain numbers: this runs for every fix of every track.
+  let near = Infinity, at = -1, seg = 0, share = 0, x = 0, y = 0, along = 0, alongAt = 0;
   for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i];
-    const b = pts[i + 1];
     // A leg with a waypoint that is not placed has no line: nothing is snapped to it.
-    const path = legPaths ? legPaths[i] : [a, b];
+    const path = legPaths ? legPaths[i] : [pts[i], pts[i + 1]];
     if (!path) continue;
-    let legLen = 0;
-    for (let k = 1; k < path.length; k++) legLen += Math.hypot(path[k].x - path[k - 1].x, path[k].y - path[k - 1].y);
-    let before = 0;
-    for (let k = 0; k < path.length - 1; k++) {
-      const u = path[k];
-      const v = path[k + 1];
-      const dx = v.x - u.x;
-      const dy = v.y - u.y;
-      const len2 = dx * dx + dy * dy;
-      const len = Math.sqrt(len2);
-      let f = len2 === 0 ? 0 : ((p.x - u.x) * dx + (p.y - u.y) * dy) / len2;
-      f = Math.min(1, Math.max(0, f));
-      const sx = u.x + f * dx;
-      const sy = u.y + f * dy;
-      const d = Math.hypot(p.x - sx, p.y - sy);
-      if ((opts.onlyLeg === undefined || opts.onlyLeg === i) && (best === null || d < best.crossTrackKm - TIE_EPS_KM)) {
-        // t is the share of the leg's own length, so it means the same on a mapped leg as on a chord.
-        const t = legLen > 0 ? Math.min(1, (before + f * len) / legLen) : 0;
-        const lerp = (key) => (Number.isFinite(a[key]) && Number.isFinite(b[key]) ? a[key] + t * (b[key] - a[key]) : null);
-        best = {
-          segmentIndex: i, t, crossTrackKm: d,
-          horizontalCrossTrackKm: d, // same value; kept for callers written against the earlier 3D version
-          distanceAlongKm: along + before + f * len,
-          point: { x: sx, y: sy, altM: lerp('altM'), altMinM: lerp('altMinM'), altMaxM: lerp('altMaxM') },
-        };
+    const cum = legPaths ? cumOf(path) : [0, Math.hypot(path[1].x - path[0].x, path[1].y - path[0].y)];
+    if (opts.onlyLeg === undefined || opts.onlyLeg === i) {
+      for (let k = 0; k < path.length - 1; k++) {
+        const ux = path[k].x, uy = path[k].y, dx = path[k + 1].x - ux, dy = path[k + 1].y - uy, len2 = dx * dx + dy * dy;
+        let f = len2 === 0 ? 0 : ((p.x - ux) * dx + (p.y - uy) * dy) / len2;
+        f = f < 0 ? 0 : f > 1 ? 1 : f;
+        const sx = ux + f * dx, sy = uy + f * dy, ex = p.x - sx, ey = p.y - sy, d = Math.sqrt(ex * ex + ey * ey);
+        if (d < near - TIE_EPS_KM) { near = d; at = i; seg = k; share = f; x = sx; y = sy; alongAt = along; }
       }
-      before += len;
     }
-    along += legLen;
+    along += cum[cum.length - 1];
+  }
+  let best = null;
+  if (at >= 0) {
+    const a = pts[at], b = pts[at + 1], path = legPaths ? legPaths[at] : [a, b], cum = legPaths ? cumOf(path) : [0, Math.hypot(b.x - a.x, b.y - a.y)];
+    const legLen = cum[cum.length - 1], on = cum[seg] + share * (cum[seg + 1] - cum[seg]);
+    // t is the share of the leg's own length, so it means the same on a mapped leg as on a chord.
+    const t = legLen > 0 ? Math.min(1, on / legLen) : 0;
+    const lerp = (key) => (Number.isFinite(a[key]) && Number.isFinite(b[key]) ? a[key] + t * (b[key] - a[key]) : null);
+    best = {
+      segmentIndex: at, t, crossTrackKm: near,
+      horizontalCrossTrackKm: near, // same value; kept for callers written against the earlier 3D version
+      distanceAlongKm: alongAt + on,
+      point: { x, y, altM: lerp('altM'), altMinM: lerp('altMinM'), altMaxM: lerp('altMaxM') },
+    };
   }
   const gaps = Array.isArray(routePolyline) ? [] : routePolyline?.gaps ?? [];
   if (best === null) {
@@ -573,20 +664,24 @@ function heightJump(prev, last, o) {
   return minutes > 0 && minutes <= o.heightJumpMinutes && Math.abs(changeM) >= o.heightJumpM ? { changeM, minutes } : null;
 }
 
-/** The time from which a person has not moved, measured back from the last fix, or null while that is too short to say. */
-function stoppedSince(timed, o) {
+/** From when a person has not moved, measured back from the last fix: { since, stopped }, or null while that is too short to say or there is one fix only. */
+function stillSince(timed, o) {
   const last = timed[timed.length - 1], xy = (f) => (Number.isFinite(f.x) && Number.isFinite(f.y) ? { x: f.x, y: f.y } : null);
-  let since = last.ms, close = last.ms, near = true;
+  let since = last.ms, wide = last.ms, close = last.ms, near = true, still = last.ms, same = true;
   for (let i = timed.length - 2; i >= 0; i--) {
     const f = timed[i], a = xy(f), b = xy(last), km = a && b ? Math.hypot(a.x - b.x, a.y - b.y) : horizKm(f, last);
     if (!(km <= o.stoppedKm) || (Number.isFinite(f.elevM) && Number.isFinite(last.elevM) && Math.abs(f.elevM - last.elevM) > o.stoppedM)) break;
-    since = f.ms;
+    since = wide; // the earliest fix in the wider circle may still be a step on the way in: the one after it counts
+    wide = f.ms;
     // The last steps before the stop can lie inside that circle: where the fixes of a tighter one reach as far, they give the time.
     near = near && km <= 2 * o.horizontalNoiseKm;
     if (near) close = f.ms;
+    // A slow climber moves little between fixes: short of a stop, only fixes in one place, height included, count.
+    same = same && Math.hypot(km * 1000, Number.isFinite(f.elevM) && Number.isFinite(last.elevM) ? f.elevM - last.elevM : 0) <= o.stillM;
+    if (same) still = f.ms;
   }
-  const long = (ms) => last.ms - ms >= o.stoppedMinutes * MIN_MS;
-  return long(close) ? new Date(close).toISOString() : long(since) ? new Date(since).toISOString() : null;
+  const long = (ms, min) => last.ms - ms >= min * MIN_MS, at = (ms, stopped, sure = false) => ({ since: new Date(ms).toISOString(), stopped, sure });
+  return long(close, o.stoppedMinutes) ? at(close, true, true) : long(since, o.stoppedMinutes) ? at(since, true) : long(still, o.stillMinutes) ? at(still, false) : null;
 }
 
 /**
@@ -602,7 +697,8 @@ export function snapFix(fix, prev, poly, opts = {}) {
   if (snap.fixAltM === null) return say(snap, { status: 'no-height' });
   const near = heightAgainst(snap, poly, o);
   if (!near) return say(snap, { status: 'unchecked' });
-  if (!near.misfit) return say(snap, { status: 'fits' });
+  const link = poly.legKinds?.[snap.segmentIndex] !== 'mapped';
+  if (!near.misfit) return say(snap, { status: 'fits', pointM: near.pointM, link });
   if (Number.isFinite(opts.offRouteThresholdKm) && !heightJump(prev, fix, o)) {
     const best = new Map(); // the best-fitting leg of each other section
     for (let i = 0; i < poly.points.length - 1; i++) {
@@ -612,10 +708,10 @@ export function snapFix(fix, prev, poly, opts = {}) {
       const h = heightAgainst(s, poly, o);
       if (!h || h.misfit || h.pointM === null) continue;
       const key = h.section?.id ?? `leg ${i}`, out = Math.abs(h.pointM);
-      if (!best.has(key) || out < best.get(key).out) best.set(key, { s, out });
+      if (!best.has(key) || out < best.get(key).out) best.set(key, { s, out, pointM: h.pointM, link: poly.legKinds?.[i] !== 'mapped' });
     }
     const [first, second] = [...best.values()].sort((a, b) => a.out - b.out);
-    if (first && (!second || second.out - first.out > o.heightChoiceM)) return say(first.s, { status: 'chosen-by-height' });
+    if (first && (!second || second.out - first.out > o.heightChoiceM)) return say(first.s, { status: 'chosen-by-height', pointM: first.pointM, link: first.link });
   }
   return say(snap, {
     status: 'misfit', by: near.by, byM: near.by === 'section' ? near.sectionM : near.pointM, sectionM: near.sectionM, pointM: near.pointM,
@@ -817,6 +913,7 @@ export function progressFor(fixes, route, opts = {}) {
     stateBasis = verticalMoved || alongMoved ? 'below-rate-threshold' : 'within-noise-allowance';
   }
 
+  const still = stillSince(timed, o);
   if (misfit) { state = 'unknown'; stateBasis = 'height-does-not-fit'; }
 
   const sinceMin = nowMs === null ? null : (nowMs - last.ms) / MIN_MS;
@@ -831,12 +928,17 @@ export function progressFor(fixes, route, opts = {}) {
     altitudeM: Number.isFinite(last.elevM) ? last.elevM : null,
     altitudeSource: Number.isFinite(last.elevM) ? 'fix' : null,
     routeAltitudeM: lost ? null : snap.point.altM,
-    stoppedSince: stoppedSince(timed, o),
+    stoppedSince: still?.stopped ? still.since : null,
+    // No movement measured from here to the last fix, long enough to state but not yet a stop.
+    stillSince: still?.since ?? null,
+    stillSure: still?.sure === true, // false: only within the wider circle, or for a short time
     altitudeDeltaM: lost ? null : snap.altitudeDeltaM,
     altitudeOutsideRangeM: lost ? null : snap.altitudeOutsideRangeM,
     // Whether the height of the fix fits the route there: see snapFix. heightMisfit is set when it does not.
     heightStatus: snap.heightFit.status,
     heightMisfit: misfit,
+    // Less than a misfit, but enough to state: how far the height is from the route at the point, and whether that is a straight link.
+    heightOff: !misfit && Math.abs(snap.heightFit.pointM ?? 0) > o.heightNoteM ? { byM: snap.heightFit.pointM, link: snap.heightFit.link } : null,
     heightJump: heightJump(before, last, o),
     // Set when the fix is on a stretch with no placed route line: { code, text }.
     progressUnavailable: lost,

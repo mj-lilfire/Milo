@@ -39,6 +39,22 @@ const guard = (page, peak) => page.evaluate((want) => {
 const guarded = (page) => page.evaluate(() => { clearInterval(window.__guard); return window.__wrong.slice(0, 3); });
 
 run('globe in the overlay', async (browser) => {
+  // ================= an SOS nobody has dismissed =================
+  {
+    const { page, context } = await open(browser, { width: 1660, height: 900 });
+    await context.addInitScript(() => localStorage.setItem('summit8000.expedition.v1', JSON.stringify({ version: 1, routes: { 'everest-south-col': { members: [{ id: 'own-1', number: 1, name: 'Anna', role: '', replaces: null, status: 'climbing', holdingAt: null, oxygen: null }], removed: [], push: null, clock: 'scenario', log: [], alerts: [{ kind: 'sos', member: 'own-1', name: 'Anna', flags: [{ time: '2027-05-20T00:00:00.000Z', event: 'SOS', text: null, placed: false, lat: null, lon: null }], total: 1, unread: 0, entries: 1, newest: null, raisedAt: '2027-05-20T00:00:00.000Z', dismissed: null, handled: [] }] } } })));
+    await page.goto(`${HOST}&load=6000`);
+    const app = await until(() => page.frames().find((f) => f.url().includes('embed=overlay')));
+    await app.waitForFunction(() => window.__summit); await app.evaluate(() => window.__summit.ready); await globeUp(app);
+    const top = () => app.evaluate(() => { const b = document.querySelector('.alertbar__go--sos')?.getBoundingClientRect(); return Boolean(b) && document.elementFromPoint(b.x + 40, b.y + 20)?.closest('.alertbar__go--sos') !== null; });
+    check('the globe over the host shows the SOS bar', await until(top) === true);
+    await pick(app, 'k2'); await app.waitForSelector('.hostwait', { timeout: 60000 }); await settle(page, 400);
+    check('and so does the page while it waits for the host to open the mountain', await app.locator('.hostwait').count() === 1 && await top());
+    await until(async () => (await at(app)).cover === null, 60000); await settle(page, 600);
+    check('and Live over the host\u2019s picture', await top());
+    await context.close();
+  }
+
   // ================= opening =================
   {
     const { page, context, errors, app } = await start(browser, '&load=1500');

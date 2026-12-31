@@ -35,6 +35,8 @@ test('nobody on a mapped line or a straight link is flagged, on all 15 routes, w
       if (!Number.isFinite(g)) continue;
       for (const wrong of [0, 100, -100]) for (const [dx, dy] of [[0, 0], [0.03, 0], [0, -0.03]]) {
         const s = T.snapFix({ x: p.x + dx, y: p.y + dy, elevM: g + wrong, ms: 0 }, null, poly, { offRouteThresholdKm: L.OFF_ROUTE_KM });
+        // On the line itself not even the quiet line is said; 30 m beside it on a steep face the ground can differ by more.
+        if (!dx && !dy) assert.ok(Math.abs(s.heightFit.pointM ?? 0) <= 150, `${q.route.id} line ${k}: ${Math.round(g)} m ${wrong}: ${JSON.stringify(s.heightFit)}`);
         assert.notEqual(s.heightFit.status, 'misfit', `${q.route.id} line ${k} at ${p.x.toFixed(2)}, ${p.y.toFixed(2)}: ${Math.round(g)} m ${wrong}: ${JSON.stringify(s.heightFit)}`);
         n++;
       }
@@ -87,6 +89,16 @@ test('a neighbouring section that alone fits the height is taken, but not after 
   assert.ok(go(r([]), [f(40, 8050), f(50, 6050)]).heightMisfit, 'a fast drop is not turned into another section');
   const twin = r([wp('e', 28.0072, 86, 6000), wp('f', 28.0072, 86.04, 6100)]);
   assert.ok(go(twin, [f(0, 6050), f(50, 6050)]).heightMisfit, 'two fit equally');
+});
+
+test('from 150 m to the alarm limit the difference is stated without an alert, and an arrival holds only if on the route', () => {
+  const off = (q, i, d) => { const p = leg(q, i), s = team(q, [fixAt(q, 45, p.x, p.y, ground(q, p) + d)]); return L.teamView({ scenario: s, route: q.route, peak: q.peak, now: iso(50), placement: q.placement })[0]; };
+  assert.equal(off(South, 4, 100).heightOff, null); assert.equal(off(South, 4, -100).heightOff, null);
+  const v = off(South, 4, -250);
+  assert.equal(v.misfit, null); assert.equal(v.heightOff.link, false);
+  assert.match(L.heightOffWords(v.heightOff), /^Tracker height \d{3} m below the drawn route here\.$/);
+  assert.match(L.heightOffWords({ byM: -640, link: true }), /^Tracker height 640 m below the drawn route here\. The route here is a straight link, so this may be normal\.$/);
+  assert.ok(off(South, 4, -900).misfit); assert.equal(off(South, 4, -900).heightOff, null);
 });
 
 test('no height in the fix: the section is said to be by map position only', () => {
@@ -165,8 +177,8 @@ test('an alert starts once, is logged by the tool, stays when a later fix fits, 
   assert.equal(again(read, 60), read, 'not raised or logged again after a reload');
   assert.equal(F.openAlerts(O.readOwnFile(O.ownFile(one, South.route, { savedAt: iso(0) }), South.route).own).length, 1);
   // Dismissed: recorded once, and not raised again for the same fix, whichever way the clock is moved.
-  const shut = F.dismissAlert(one, 'own-1', 'Anna', { clock: { now: iso(70), real: true, wall: iso(70) }, tz });
-  assert.equal(F.openAlerts(shut).length, 0); assert.equal(shut.log.length, 2); assert.equal(shut.log[1].clockKind, 'real'); assert.match(shut.log[1].text, /was dismissed/);
+  const shut = F.dismissAlert(one, 'fit own-1', 'Anna', { clock: { now: iso(70), real: true, wall: iso(70) }, tz });
+  assert.equal(F.openAlerts(shut).length, 0); assert.equal(shut.log.length, 2); assert.equal(shut.log[1].clockKind, 'real'); assert.match(shut.log[1].text, /^Dismissed at .* does not fit the route, 2027-05-20 06:20 NPT\.$/);
   for (const now of [70, 30, 40, 90]) assert.equal(again(shut, now), shut);
   // Another page still has it open, or has it dismissed: the dismissal counts.
   assert.equal(O.keepOwn(box, South.route, shut).own.alerts[0].dismissed.clockKind, 'real');
@@ -184,6 +196,16 @@ test('an alert starts once, is logged by the tool, stays when a later fix fits, 
 test('a new person does not get the track of one taken out', () => {
   assert.equal(O.newId({ members: [] }, { 'own-1': [fallen] }), 'own-2');
   assert.equal(O.newId({ members: [] }), 'own-1');
+});
+
+test('a later, larger misfit is not hidden by a small one: the largest and the latest are kept, and both logged', () => {
+  const at2 = (min, d) => fixAt(South, min, upper.x, upper.y, upperM + d), s = team(South, climb(South, [at2(30, -700), at2(40, -1600), at2(50, -900)]));
+  const one = raise(s, 31), two = raise({ ...s, own: one }, 41), three = raise({ ...s, own: two }, 51), a = F.openAlerts(three)[0];
+  assert.equal(F.openAlerts(one)[0].fixTime, iso(30));
+  assert.deepEqual([F.openAlerts(three).length, a.fixTime, a.latest.fixTime, a.keys.length], [1, iso(40), iso(50), 3]);
+  assert.equal(two.log.length, 2); assert.equal(three.log.length, 2);
+  const all = raise(s, 60);
+  assert.equal(all.log.length, 1); assert.match(all.log[0].text, /Fix 2027-05-20 06:25 NPT.*The latest that does not fit: fix 2027-05-20 06:35 NPT/);
 });
 
 test('no earlier fix fits, a full log, and a person taken out', () => {

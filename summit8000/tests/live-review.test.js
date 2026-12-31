@@ -22,7 +22,7 @@ const geo = (props = () => ({}), elev = (m) => m) => JSON.stringify({ type: 'Fea
 const push = { turnaroundAt: iso(start + 9 * H), startAt: iso(start), startPlace: 'c4', target: 'summit', plannedHours: 10, place: 'anywhere', setBy: '', setAt: null };
 const scenario = (more = {}, names = ['Anna']) => { const s = buildSampleScenario(r, peak); return O.withOwn(s, O.checkOwn({ removed: s.team.map((t) => t.id), log: [], push, members: names.map((name, i) => ({ id: `own-${i + 1}`, number: i + 1, name, role: '', replaces: null, status: 'climbing', holdingAt: null, oxygen: null })), ...more }, r), r); };
 const live = (body, when = now, s = scenario()) => { const q = L.parseTrackerText(body), sc = L.withImportedFixes(s, 'own-1', q.fixes, q.report); return { q, sc, v: L.teamView({ scenario: sc, route: r, peak, now: iso(when) })[0] }; };
-const raised = async (sc, when = now, own = sc.own) => (await import('../app/fit-alerts.js')).raiseSos(own, { team: sc.team, reportOf: (t) => sc.trackerFiles[t.id], clock: { now: iso(when), real: false, wall: iso(when) }, tz: { utcOffsetMinutes: 345, label: 'NPT' } });
+const raised = async (sc, when = now, own = sc.own, imported = '2027-05-20T09:00:00.000Z') => (await import('../app/fit-alerts.js')).raiseSos(own, { team: sc.team, reportOf: (t) => sc.trackerFiles[t.id] && { ...sc.trackerFiles[t.id], imported }, clock: { now: iso(when), real: false, wall: iso(when) }, tz: { utcOffsetMinutes: 345, label: 'NPT' } });
 const SOS = { 'In Emergency': 'True', Event: 'SOS', Text: 'broken leg' };
 
 const lost = {
@@ -58,7 +58,7 @@ test('1. a missing or empty field does not clear an SOS on the row; an explicit 
     if (!on) assert.equal(v.tracker.emergencyLastFlagged, list[20].t);
     const own = await raised(sc);
     assert.equal(own.alerts[0].dismissed, null); assert.equal(own.alerts[0].newest.flag, on ? null : false);
-    assert.match(own.log[0].text, on ? /does not say whether the flag is on/ : /says the flag is off/);
+    assert.match(own.log[0].text, on ? /does not say whether a flag is on/ : /says the flag is off/);
   }
 });
 test('1. an SOS in a file nothing can be imported from is still found', () => {
@@ -72,25 +72,29 @@ test('1. "No emergency flag" is said only of a file read whole that has the fiel
   const note = (list) => live(kml(list)).v.tracker.noFlagNote;
   assert.match(note(climb()), /^No emergency flag/);
   const without = climb(); delete without[3].d['In Emergency'];
-  const odd = climb(); odd[3].d['In Emergency'] = 'maybe';
   const lostOne = climb(); delete lostOne[3].d.Latitude;
-  for (const list of [without, odd, lostOne]) assert.equal(note(list), L.NOT_SAID_NOTE ?? 'missing');
+  for (const list of [without, lostOne]) assert.equal(note(list), L.NOT_SAID_NOTE ?? 'missing');
   assert.equal(live(geo()).v.tracker.noFlagNote, L.NOT_SAID_NOTE ?? 'missing');
-  assert.equal(live(kml(odd)).v.tracker.unread, 1);
+  assert.equal(live(kml(lostOne)).v.tracker.unread, 1);
 });
 test('1. an SOS stays until it is dismissed: over a reload, a later file, and the person being taken out', async () => {
   const F = await import('../app/fit-alerts.js'), { sc } = live(lost['without a position']()), own = await raised(sc);
   const box = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
   O.keepOwn(box, r, own);
   const back = O.readOwn(box, r).own;
-  assert.equal(F.openAlerts(back).length, 1); assert.equal(back.alerts[0].flags[0].text, 'broken leg');
+  assert.equal(F.openAlerts(back).length, 1); assert.equal(back.alerts[0].text, 'broken leg');
   const later = L.parseTrackerText(kml(climb())), sc2 = L.withImportedFixes({ ...sc, own: back }, 'own-1', later.fixes, later.report);
   assert.equal(F.openAlerts(await raised(sc2, now, back)).length, 1);
   assert.equal(F.openAlerts(O.keepOwn(box, r, { ...back, members: [] }, { people: new Set() }).own).length, 1);
   assert.notEqual(O.newId({ ...back, members: [] }), 'own-1', 'and nobody new takes it over');
-  const shut = F.dismissAlert(back, 'own-1', 'Anna', { clock: { now: iso(now), real: false, wall: iso(now) }, tz: { utcOffsetMinutes: 345, label: 'NPT' }, sos: true });
-  assert.equal(F.openAlerts(shut).length, 0); assert.match(shut.log.at(-1).text, /emergency flag .* was dismissed/);
-  assert.equal(await raised(sc, now, shut), shut, 'the same flag does not come back');
+  const by = { clock: { now: iso(now), real: false, wall: iso(now + H) }, tz: { utcOffsetMinutes: 345, label: 'NPT' } }, key = F.alertKey(back.alerts[0]);
+  const shut = F.dismissAlert(back, key, 'Anna', by);
+  assert.equal(F.openAlerts(shut).length, 0); assert.match(shut.log.at(-1).text, /^Dismissed at 2027-05-20 05:00:00 UTC: the emergency flag of Anna, 2027-05-20 09:44 NPT\.$/);
+  assert.equal(await raised(sc, now, shut), shut, 'the same file does not raise it again');
+  assert.equal(F.openAlerts(await raised(sc, now, shut, '2027-05-20T10:00:00.000Z')).length, 1, 'a new import does');
+  const again = F.restoreAlert(shut, key, 'Anna', { ...by, clock: { ...by.clock, wall: iso(now + 2 * H) } });
+  assert.equal(F.openAlerts(again).length, 1); assert.match(again.log.at(-1).text, /^Brought back/);
+  assert.equal(F.openAlerts(O.keepOwn(box, r, again).own).length, 1); assert.equal(F.openAlerts(O.keepOwn(box, r, shut).own).length, 1, 'the later of two pages counts');
   assert.ok(!O.ownFile(own, r, { savedAt: iso(now), names: false }).includes('broken leg'));
 });
 
@@ -171,16 +175,84 @@ test('forecast: a time further than one step from any has no value, and a sample
   if (W.valueIndexAt) assert.match(L.windowPeriods(s.forecast, 8848, 50, { sample: true }).result.thresholdSource, /sample/);
   assert.match(L.windowPeriods(s.forecast, 8848, 50).result.thresholdSource, /user/);
 });
+test('no movement is stated from 20 min on, from the first fix without it; a stop from 45 min; not of one fix, nor of somebody holding', () => {
+  const stop = (min) => climb(25 + min / 10, (ms) => g(Math.min(ms, start + 4 * H))), at20 = live(kml(stop(20)), now + 20 * M).v;
+  assert.equal(at20.stillSince, iso(now)); assert.equal(at20.stoppedSince, null); assert.equal(at20.projection.ascentProjection, true, 'still an arrival');
+  assert.equal(live(kml(stop(10)), now + 10 * M).v.stillSince, null);
+  assert.equal(live(kml(stop(40)), now + 40 * M).v.stillSince, iso(now));
+  assert.equal(live(kml(stop(50)), now + 50 * M).v.stoppedSince, iso(now));
+  assert.equal(live(kml(climb(1)), start + M).v.stillSince, null);
+  const s = scenario({ members: [{ id: 'own-1', number: 1, name: 'Anna', role: '', replaces: null, status: 'holding', holdingAt: 'c4', oxygen: null }] });
+  assert.equal(live(kml(stop(40)), now + 40 * M, s).v.stillSince, null);
+});
+const D = (d, min = 0) => ({ t: iso(now + min * M), d: { Latitude: 27.97, Longitude: 86.93, ...d } });
+test('r2: words of an emergency in any field, event, status or message are shown as they stand, and never "clear" beside them', () => {
+  const rep = (list) => L.parseTrackerText(kml([D({ 'In Emergency': 'False' }), ...list])).report;
+  for (const [d, words] of [[{ 'Emergency State': 'Declared' }, 'Emergency State: Declared'], [{ 'In Emergency': 'Vrai' }, 'In Emergency: Vrai'], [{ Status: 'SOS pending' }, 'Status: SOS pending'], [{ 'In Emergency': 'False', Event: 'SOS initiated from device.' }, 'Event: SOS initiated from device.'],
+    [{ 'In Emergency': 'False', Text: 'avalanche, need rescue' }, 'Text: avalanche, need rescue'], [{ Text: 'No emergency before. MAYDAY now' }, 'Text: No emergency before. MAYDAY now'], [{ Distress: 'yes' }, 'Distress: yes']]) {
+    const q = rep([D(d, 1)]);
+    assert.equal(q.flags.length, 1, words); assert.equal(q.flags[0].mention, words); assert.equal(q.clear, false);
+  }
+  for (const d of [{ 'In Emergency': 'False', Text: 'no emergency. yes all ok' }, { 'In Emergency': 'False', Text: 'all well at camp' }, { 'In Emergency': 'False', SOS: 'off' }, { 'In Emergency': 'No' }]) { const q = rep([D(d, 1)]); assert.equal(q.flags.length, 0, JSON.stringify(d)); assert.equal(q.clear, true); }
+  const deep = L.parseTrackerText(JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [86.93, 27.97, 6700] }, properties: { time: iso(now), device: { state: [{ code: 'DISTRESS' }] } } }] })).report;
+  assert.equal(deep.flags[0].mention, 'code: DISTRESS');
+});
+test('r2: entries with the flag on are one signal until one says it is off; each signal is dismissed by itself', async () => {
+  const F = await import('../app/fit-alerts.js'), list = climb(12).map((q, i) => ({ ...q, d: { ...q.d, 'In Emergency': [3, 4, 5, 8].includes(i) ? 'True' : 'False' } })), { q, sc } = live(kml(list), start + 3 * H);
+  assert.deepEqual(q.report.flags.map((f) => [f.time, f.lastTime, f.count]), [[list[3].t, list[5].t, 3], [list[8].t, list[8].t, 1]]);
+  const own = await raised(sc, start + 3 * H);
+  assert.equal(F.openAlerts(own).length, 2);
+  const shut = F.dismissAlert(own, F.alertKey(own.alerts[0]), 'Anna', { clock: { now: iso(now), real: false, wall: iso(now) }, tz: { utcOffsetMinutes: 345, label: 'NPT' } });
+  assert.deepEqual(F.openAlerts(shut).map((a) => a.time), [list[8].t]);
+});
+test('r2: two pages, two alerts: both stay, whichever page writes last, and a full store is said', async () => {
+  const F = await import('../app/fit-alerts.js'), one = async (m, text) => raised(live(kml([...climb(), { t: iso(now + m * M), d: { 'In Emergency': 'True', Text: text } }])).sc, now, O.emptyOwn());
+  const a = await one(1, 'first'), b = await one(2, 'second');
+  for (const [x, y] of [[a, b], [b, a]]) {
+    const box = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
+    O.keepOwn(box, r, x); const both = O.keepOwn(box, r, y).own;
+    assert.deepEqual(F.openAlerts(both).map((q) => q.text).sort(), ['first', 'second']); assert.equal(both.log.length, 2);
+    assert.equal(F.openAlerts(O.readOwn(box, r).own).length, 2);
+  }
+  assert.match(O.keepOwn({ getItem: () => null, setItem() { throw new Error('quota exceeded'); } }, r, a).error, /could not be kept.*quota/);
+});
+test('r2: beside an emergency nobody has dismissed there is no arrival', async () => {
+  const { sc } = live(lost['later than the clock']()), own = await raised(sc), v = L.teamView({ scenario: { ...sc, own }, route: r, peak, now: iso(now) })[0];
+  assert.equal(v.projection, null); assert.equal(v.lastArrival, null); assert.equal(v.planDeltaMinutes, null); assert.deepEqual(v.noProjection, { code: 'sos', text: 'emergency flag' });
+});
+test('r2: the arrival of before is that of the last fix before the stop, and waiting for the planned start is no stop', () => {
+  const v = live(kml(climb(36, (ms) => g(Math.min(ms, now)))), now + 110 * M).v;
+  assert.ok(Date.parse(v.lastArrival.time) < now, v.lastArrival.time);
+  const wait = live(kml(Array.from({ length: 13 }, (_, i) => pt(start - (130 - i * 10) * M, c4))), start - 10 * M).v;
+  assert.equal(wait.noProjection, null); assert.equal(wait.stillSince, null); assert.equal(wait.projection.projectedFrom, iso(start));
+  const late = live(kml(Array.from({ length: 19 }, (_, i) => pt(start - (130 - i * 10) * M, c4))), start + 50 * M).v;
+  assert.equal(late.stoppedSince, iso(start));
+});
+test('the bar: what is missing from the picture, and why; the SOS first', async () => {
+  const B = await import('../app/alertbar.js');
+  const v = (id, more) => ({ id, label: id, entered: true, position: { xKm: 0, yKm: 0, altM: 8000 }, laterFixes: null, ...more });
+  const none = v('Anna', { position: { xKm: 0, yKm: 0, altM: null } }), lost = v('Bela', { position: null }), gone = v('Cira', { position: { xKm: 900, yKm: 0, altM: 8000 } }), fine = v('Dana'), sample = v('Lead', { entered: false, sample: true, position: null });
+  const onTerrain = (x) => x < 20, sent = new Set(['Dana']);
+  assert.deepEqual(B.notDrawn([none, fine, sample], { sent, onTerrain }).map((p) => p.why), ['tracker gives no height']);
+  assert.deepEqual(B.notDrawnWords(B.notDrawn([none], { sent })), { lead: '1 person not drawn: tracker gives no height.', rest: 'Anna' });
+  assert.deepEqual(B.notDrawn([none], { onTerrain }), [], 'this page draws somebody with no height on the ground');
+  assert.equal(B.notDrawnWords(B.notDrawn([none, lost, gone, v('Emil')], { sent, onTerrain })).rest, 'Anna (tracker gives no height), Bela (no fix), Cira (the fix is off the terrain), Emil (the marker could not be sent)');
+  const alert = (member) => ({ kind: 'sos', member, id: member, imported: '', count: 1, mention: null, time: iso(now), lastTime: iso(now), event: 'SOS', text: null, placed: false, lat: null, lon: null }), when = () => '09:45 NPT';
+  const list = B.noticesOf({ sos: ['a', 'b', 'c', 'd', 'e'].map((m) => ({ routeId: 'x', routeName: m === 'b' ? 'K2' : null, alert: alert(m), label: m })), fits: [{ label: 'f', alert: { member: 'f', fixTime: iso(now), altM: 7000, byM: -1200, by: 'section' } }], missing: [{ id: 'g', label: 'g', why: 'no fix' }], routeId: 'x', when, nowMs: now });
+  assert.deepEqual(list.map((n) => n.kind), ['sos', 'sos', 'sos', 'sos', 'fit', 'missing']);
+  assert.equal(list[0].rest, 'Emergency flag at 09:45 NPT (without a position).'); assert.equal(list[1].lead, 'b, K2'); assert.equal(list[3].lead, '2 more with an emergency flag');
+  assert.equal(list[4].rest, 'Does not fit the route: 1,200 m below this section.');
+});
 test('good data raises nothing: a clean track on every route, with GPS scatter and rests, and the sample team', async () => {
   const F = await import('../app/fit-alerts.js');
   const v = live(kml(climb().map((q, i) => ({ ...q, d: { ...q.d, Latitude: q.d.Latitude + Math.sin(i * 7) * 0.0001, Elevation: `${(parseFloat(q.d.Elevation) + Math.cos(i * 5) * 15).toFixed(1)} m from MSL` } }))));
   assert.equal(await raised(v.sc), v.sc.own);
-  assert.deepEqual([v.v.misfit, v.v.heightJump, v.v.stoppedSince, v.v.near, v.v.reached, v.v.laterFixes, v.v.tracker.unread], [null, null, null, null, null, null, 0]);
+  assert.deepEqual([v.v.misfit, v.v.heightOff, v.v.heightJump, v.v.stillSince, v.v.stoppedSince, v.v.near, v.v.reached, v.v.laterFixes, v.v.tracker.unread], [null, null, null, null, null, null, null, null, 0]);
   assert.equal(v.v.projection.ascentProjection, true);
   for (const p of peaks) for (const id of p.routes) {
     const route = J(`data/routes/${id}.json`), s = buildSampleScenario(route, p), t0 = Date.parse(s.now);
     for (const h of [-6, -3, -1, 0]) for (const w of L.teamView({ scenario: s, route, peak: p, now: iso(t0 + h * H) })) {
-      assert.deepEqual([w.misfit, w.heightJump, w.stoppedSince, w.near, w.reached, w.laterFixes, w.tracker.noFlagNote, w.tracker.unread], [null, null, null, null, null, null, null, 0], `${id} ${w.id} ${h} h`);
+      assert.deepEqual([w.misfit, w.heightOff, w.heightJump, w.status === 'climbing' ? w.stillSince : null, w.stoppedSince, w.near, w.reached, w.laterFixes, w.tracker.noFlagNote, w.tracker.unread], [null, null, null, null, null, null, null, null, null, 0], `${id} ${w.id} ${h} h`);
     }
     assert.equal(F.raiseSos(O.emptyOwn(), { team: s.team, reportOf: () => null, clock: { now: s.now, real: false, wall: s.now }, tz: { utcOffsetMinutes: 0, label: 'UTC' } }).alerts.length, 0);
   }
