@@ -106,6 +106,12 @@ export const flagSays = (f) => [(f.says ?? [f]).map(say1).filter(Boolean).join('
 export const newestSays = (a, when) => (!a.newest ? 'No entry of the file has a readable time.' : `The newest fix, ${when(a.newest.time)}, ${a.newest.flag === null ? 'does not say whether a flag is on' : `says the flag is ${a.newest.flag ? 'still on' : 'off'}`}.`);
 export const unreadWords = (n, of) => (!n ? null : of < 1 || n > of ? 'The rest of the file could not be read.' : `${n} of ${of} ${of === 1 ? 'entry' : 'entries'} of the file could not be read whole.`);
 
+/** Whether two are one signal to the letter: time, place and words. A run of entries that has gone on is not. */
+const PLAIN = ['time', 'lastTime', 'count', 'mention', 'event', 'text', 'placed', 'lat', 'lon', 'says'];
+const identical = (a, b) => PLAIN.every((k) => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
+/** "Dismissed before, at 09:50, for an earlier import." when(iso) gives a time; realNow: whether the clock shown is the real one. */
+export const beforeWords = (a, when, realNow = a.before?.clockKind === 'real') => (a.before ? `Dismissed before, at ${when(a.before.at)}${(a.before.clockKind === 'real') === realNow ? '' : a.before.clockKind === 'real' ? ' (real time)' : ' (scenario clock)'}, for an earlier import.` : null);
+
 /**
  * The user's entries with an alert for every signal not alerted before, or the same object. reportOf(person): what
  * the person's file says (core/tracking.js emergencyOf), with `imported`, the time of the import.
@@ -123,12 +129,13 @@ export function raiseSos(own, { team, reportOf, clock, tz, maxLog = 2000 }) {
       const facts = { id, imported, time: f.time, lastTime: f.lastTime ?? f.time, count: f.count ?? 1, mention: clip(f.mention, 300), event: clip(f.event, 200), text: clip(f.text, 1000), says: (f.says ?? [f]).slice(-6).map((s) => ({ event: clip(s.event, 200), text: clip(s.text, 1000) })), placed: f.placed === true, lat: f.lat, lon: f.lon, newest: r.newest, unread: r.unread, entries: r.entries };
       if (was && !was.dismissed) {
         if (was.imported > imported || Object.keys(facts).every((k) => JSON.stringify(was[k] ?? null) === JSON.stringify(facts[k] ?? null))) continue;
-        alerts = alerts.map((a) => (a === was ? Object.freeze({ ...was, ...facts, changed: clock.wall }) : a));
+        alerts = alerts.map((a) => (a === was ? Object.freeze({ ...was, ...facts, before: identical(was, facts) ? was.before ?? null : null, changed: clock.wall }) : a));
         continue;
       }
-      const put = logged(log, `${who.name}: ${flagWords(facts, stamp, Date.parse(clock.now))} ${flagSays(facts)} ${[newestSays(facts, stamp), unreadWords(r.unread, r.entries)].filter(Boolean).join(' ')}${f.time === null || was ? ` Imported ${imported ? utc(imported) : 'before'}.` : ''}`, clock, maxLog);
+      const before = was && identical(was, facts) ? was.dismissed : null;
+      const put = logged(log, `${who.name}: ${flagWords(facts, stamp, Date.parse(clock.now))} ${flagSays(facts)} ${[newestSays(facts, stamp), unreadWords(r.unread, r.entries), beforeWords({ before }, stamp, clock.real)].filter(Boolean).join(' ')}${f.time === null || was ? ` Imported ${imported ? utc(imported) : 'before'}.` : ''}`, clock, maxLog);
       log = put.log;
-      alerts = [...alerts.filter((a) => a !== was), Object.freeze({ kind: 'sos', member: who.id, name: who.name, ...facts, raisedAt: clock.now, clockKind: clock.real ? 'real' : 'scenario', changed: clock.wall, dismissed: null, notLogged: put.full })];
+      alerts = [...alerts.filter((a) => a !== was), Object.freeze({ kind: 'sos', member: who.id, name: who.name, ...facts, before, raisedAt: clock.now, clockKind: clock.real ? 'real' : 'scenario', changed: clock.wall, dismissed: null, notLogged: put.full })];
     }
   }
   return same(own, alerts, log);

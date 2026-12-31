@@ -196,7 +196,7 @@ run('live alerts', async (browser) => {
     check(`${w}x${h}: beside an open emergency there is no arrival; the other person has one`, new RegExp(`${left} arrival not given: emergency flag`).test(t) && /\d\d:\d\d\u2013\d\d:\d\d/.test(t) && /Arrival not given: emergency flag/.test(await row(s, left)), t);
     // A new file does not inherit the dismissal; a second page has the same alerts.
     await load(s, sos('leg'), left === 'Anna' ? 'Bela' : 'Anna');
-    check(`${w}x${h}: a new file raises it again`, await count() === 2);
+    check(`${w}x${h}: a new file raises it again, and says that it was dismissed before`, await count() === 2 && await s.p.locator('[data-sos-before]').count() === 1 && /^Dismissed before, at THU 20 09:45 NPT, for an earlier import\.$/.test(await text(s.p, '[data-sos-before]')));
     const two = await s.p.context().newPage(); await boot(two, 'weather'); await settle(two, 900);
     check(`${w}x${h}: a second page shows both, on Weather`, /Anna/.test(await text(two, '#alertbar')) && /Bela/.test(await text(two, '#alertbar')));
     await two.close(); await s.close();

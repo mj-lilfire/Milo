@@ -197,6 +197,32 @@ test('r2: words of an emergency in any field, event, status or message are shown
   const deep = L.parseTrackerText(JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [86.93, 27.97, 6700] }, properties: { time: iso(now), device: { state: [{ code: 'DISTRESS' }] } } }] })).report;
   assert.equal(deep.flags[0].mention, 'code: DISTRESS');
 });
+test('contact data is no signal by itself; the words of somebody in need in it are', () => {
+  const rep = (d) => L.parseTrackerText(kml([D({ 'In Emergency': 'False', ...d })])).report;
+  for (const d of [{ 'Emergency Contact': 'Jane Doe +44 20 7946 0000' }, { 'Emergency contact phone': '+977 1 4411045' }, { 'Emergency Number': '112' }, { 'Emergency e-mail': 'desk@rescue.example' }, { 'Emergency contact name': 'Global Rescue' }, { 'SOS Phone 2': '1' }]) {
+    const q = rep(d); assert.equal(q.flags.length, 0, JSON.stringify(d)); assert.equal(q.clear, true, JSON.stringify(d));
+  }
+  for (const d of [{ 'Emergency Contact': 'SOS sent to Jane Doe' }, { 'Emergency contact': 'please help' }, { 'Emergency contact notified': 'True' }, { 'Emergency contact status': 'called out' }, { 'Emergency type': 'fall' }]) {
+    const q = rep(d), [[k, v]] = Object.entries(d); assert.equal(q.flags[0]?.mention, `${k}: ${v}`); assert.equal(q.clear, false);
+  }
+  const nested = (props) => L.parseTrackerText(JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [86.93, 27.97, 6700] }, properties: { time: iso(now), 'In Emergency': false, ...props } }] })).report.flags.length;
+  assert.equal(nested({ emergencyContact: { name: 'Jane Doe', phone: '112' } }), 0); assert.equal(nested({ emergencyContact: { note: 'SOS' } }), 1);
+  let broken; try { L.parseTrackerText('{"features":[{"Emergency Contact": "+44 20 7946 0000"'); } catch (err) { broken = err.report; }
+  assert.equal(broken.flags.length, 0);
+});
+test('a signal raised again by a new import says that it was dismissed before, if it is the same to the letter', async () => {
+  const F = await import('../app/fit-alerts.js'), tz = { utcOffsetMinutes: 345, label: 'NPT' }, day = '2027-05-20T', again = `${day}10:00:00.000Z`;
+  const { sc } = live(lost['without a position']()), own = await raised(sc), shut = F.dismissAlert(own, F.alertKey(own.alerts[0]), 'Anna', { clock: { now: `${day}04:05:00.000Z`, real: false, wall: iso(now) }, tz });
+  assert.equal(own.alerts[0].before, null);
+  const next = await raised(sc, now, shut, again), a = F.openAlerts(next)[0], words = 'Dismissed before, at 09:50, for an earlier import.';
+  assert.equal(F.beforeWords(a, () => '09:50'), words); assert.match(next.log.at(-1).text, /Dismissed before, at 2027-05-20 09:50 NPT, for an earlier import\./);
+  assert.match(F.beforeWords(a, () => '09:50', true), /09:50 \(scenario clock\)/);
+  const box = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
+  O.keepOwn(box, r, next); assert.equal(F.beforeWords(F.openAlerts(O.readOwn(box, r).own)[0], () => '09:50'), words, 'also after a reload');
+  // The same time with other words is not the same signal.
+  const other = live(kml([...climb(), { t: iso(now - M), d: { ...SOS, Text: 'second fall' } }])).sc;
+  assert.equal(F.openAlerts(await raised(other, now, shut, again))[0].before, null);
+});
 test('r2: entries with the flag on are one signal until one says it is off; each signal is dismissed by itself', async () => {
   const F = await import('../app/fit-alerts.js'), list = climb(12).map((q, i) => ({ ...q, d: { ...q.d, 'In Emergency': [3, 4, 5, 8].includes(i) ? 'True' : 'False' } })), { q, sc } = live(kml(list), start + 3 * H);
   assert.deepEqual(q.report.flags.map((f) => [f.time, f.lastTime, f.count]), [[list[3].t, list[5].t, 3], [list[8].t, list[8].t, 1]]);

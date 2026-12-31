@@ -229,11 +229,17 @@ function flagOf(data) {
 const ALARM = /\bsos\b|emergenc|distress|mayday|\bpanic\b|\brescue|\bhelp[\s_-]*me\b/i, ALARM_NAME = /sos|emergenc|distress|mayday|panic|rescue|helpme/;
 const PLAIN_NO = /^\W*(?:(?:no|not|non|none|without|nil)\b[^.!?;]*|(?:in\s+)?(?:sos|emergency)\s*[:=-]?\s*(?:no|none|off|false|inactive))\W*$/i;
 const clip = (v, n = 160) => { const s = String(v).replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n)}\u2026` : s; };
+// "Emergency contact", "Emergency phone 2": who to call, not that anybody is in need. "Emergency contact notified" is no such field.
+const CONTACT_NAME = /contact|phone|mobile|mail|address|^(?:inemergency|emergency|sos|rescue)(?:name|number|tel|no|nr)\d*$/, CONTACT_USED = /contacted|notif|alert|inform|called|activ|sent|status|state/;
+// In such a field only the words of somebody in need count: a rescue firm's name, or its address, does not.
+const IN_NEED = /\bsos\b|mayday|distress|\bpanic\b|\bhelp\b|\bin (?:an )?emergency\b|\bneeds? (?:a )?rescue/i;
+const isContact = (key) => ALARM_NAME.test(key) && CONTACT_NAME.test(key) && !CONTACT_USED.test(key);
 /** "Status: SOS pending", or null when the field says nothing of an emergency or plainly says no. */
 function mentionOf(name, value) {
   if (value === null || value === undefined || typeof value === 'object') return null;
   const text = String(value).trim(), key = fieldKey(name);
   if (text === '') return null;
+  if (isContact(key)) { const words = text.replace(/\S+@\S+|\b(?:https?:\/\/|www\.)\S+/gi, ' '); return IN_NEED.test(words) && !PLAIN_NO.test(words) ? `${clip(name, 60)}: ${clip(text)}` : null; }
   // Sentences are looked at one by one: "No emergency. SOS sent" is not a plain no.
   if (text.split(/(?<=[.!?;])\s+|\n/).some((part) => ALARM.test(part) && !PLAIN_NO.test(part))) return `${clip(name, 60)}: ${clip(text)}`;
   if (ALARM_NAME.test(key) && !ALARM.test(text) && truth(text).value !== false) return FLAG_KEYS.has(key) && truth(text).value === true ? null : `${clip(name, 60)}: ${clip(text)}`;
@@ -294,6 +300,7 @@ export function mentionInRawText(text) {
   for (let m; (m = re.exec(plain));) {
     const after = plain.slice(m.index, m.index + 60);
     if (/^[\w-]*\W{0,6}(?:false|no|none|off|0|inactive)\b/i.test(after) || /\b(?:no|not|without)\s+$/i.test(plain.slice(Math.max(0, m.index - 9), m.index))) continue;
+    if (/^\w+[\s_-]*(?:contact|phone|number|mobile|e-?mail|name|address)(?!ed|[\s_-]*(?:notif|alert|inform|called))/i.test(after)) continue;
     return clip(plain.slice(Math.max(0, m.index - 20), m.index + 80), 110);
   }
   return null;

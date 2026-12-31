@@ -132,7 +132,7 @@ Changing between **Litres** and **Bar** converts nothing. Each reading stays in 
 
 An emergency flag anywhere in the file is shown at the top of Live, even if a later fix says it is off. If the file speaks of an emergency in words the tool does not know, it says "Possible emergency" and shows the words as they stand. "This file does not say" means the tool cannot tell you there was no emergency. While an emergency is open, no arrival time is given for that person.
 
-To end an alert, press **Dismiss**, then **Yes, dismiss it**. Each signal is dismissed by itself. **Bring it back** takes the last one back, and it is also in the person's row. Loading a file again raises its emergencies again.
+To end an alert, press **Dismiss**, then **Yes, dismiss it**. Each signal is dismissed by itself. **Bring it back** takes the last one back, and it is also in the person's row. Loading a file again raises its emergencies again. The alert then says when you dismissed it before.
 
 If someone has not moved for 45 minutes (within 50 m on the map and 30 m in height, the tool's own figures), the row says so and no arrival is given.
 
