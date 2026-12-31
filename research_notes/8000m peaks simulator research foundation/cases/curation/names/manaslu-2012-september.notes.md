@@ -54,5 +54,5 @@ Checked and kept:
 
 Left for the owner:
 - "freed unharmed" (p1, timeline[21]) and "survived uninjured" (p10, timeline[23]) remain linked; they state absence of injury. The p1 and p10 quotes carry the same words.
-- timeline[25] and disputed[9] link the Altitude Junkies leader to his own report of "cuts, bruises and concussions" among the team (a group statement, not about him alone) and of being struck by debris.
+- timeline[25] and disputed[9] link the Altitude Junkies leader to his own report of minor injuries and concussion among the team (a group statement, not about him alone) and of being struck by debris.
 - timeline[14] links a member who is also one of the unlinked injured survivors at timeline[22]; the linked entry says nothing about injury.

@@ -28,7 +28,7 @@ const LISTED = {
   'kangchenjunga-sw-face': { from: HDB, windows: [{ name: 'spring', start: '05-01', end: '05-31', words: 'early to late May', parts: true }] },
   'lhotse-west-face': { from: DATA, windows: [{ name: 'spring', start: '05-11', end: '05-31', words: 'mid to late May', parts: true }] },
   'makalu-nw-ridge': { from: HDB, windows: [{ name: 'spring', start: '05-01', end: '05-31', words: '500 of 550 spring ascents fall in May' }] },
-  'manaslu-ne-face': { from: DATA, caveat: 'The route data gives the months of the climbing season and no summit dates.', windows: [{ name: 'autumn', start: '09-01', end: '10-31', words: 'All commercial expeditions climb in September and October' }] },
+  'manaslu-ne-face': { from: DATA, caveat: 'The route data gives the months of the climbing season and no summit dates.', windows: [{ name: 'autumn', start: '09-01', end: '10-31', words: 'Commercial expeditions all come in September and October' }] },
   'nanga-parbat-kinshofer': { from: DATA, windows: [{ name: 'summer', start: '06-21', end: '07-10', words: 'late June to early July', parts: true }] },
   'shishapangma-north': { from: DATA, caveat: 'The route data gives the months of the season; it found no stated summit dates.', windows: [
     { name: 'spring', start: '04-01', end: '05-31', words: 'spring (April-May)' },

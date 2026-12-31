@@ -6,7 +6,7 @@
   "season": {
     "main": "spring (pre-monsoon)",
     "summitWindow": "April: commercial team summits fell between 6 and 28 April in 2021-2026 (2021: 16 Apr; 2022: 28 Apr; 2023: 15-17 Apr; 2024: 12-14 Apr; 2025: 6-7 Apr; 2026: 18-19 Apr). Small independent teams in 2016-2018 summited 30 April to 13 May. Usually the first 8000 m peak climbed in the spring season; teams reach base camp in the second half of March.",
-    "notes": "Line options on the face (French route, Dutch Rib and its variant, German route) are chosen each season by conditions; modern teams usually take the German route or the Dutch Rib. This record does not distinguish them."
+    "notes": "Line options on the face (French route, Dutch Rib and its variant, German route) are chosen each season by conditions; modern teams mostly go by the German route or the Dutch Rib. This record does not distinguish them."
   },
   "waypoints": [
     {
@@ -200,7 +200,7 @@
         {
           "type": "avalanche",
           "severity": 3,
-          "note": "Most dangerous zone (Camp 2 to Camp 3): the route crosses the bottom of a couloir that funnels avalanches from seracs above. On 7 April 2025 at about noon an avalanche at about 5,600 m between Camp 2 and Camp 3 killed two hired staff who were carrying oxygen"
+          "note": "Most dangerous zone (Camp 2 to Camp 3): the route crosses the foot of a couloir down which avalanches come from seracs above. On 7 April 2025 at about noon an avalanche at about 5,600 m between Camp 2 and Camp 3 killed two hired staff who were carrying oxygen"
         },
         {
           "type": "serac",
@@ -241,7 +241,7 @@
         {
           "type": "avalanche",
           "severity": 2,
-          "note": "A 1979 expedition leader judged there is probably no really safe route on the mountain (whole-mountain remark after an avalanche killed three members in camp on the Dutch Rib)"
+          "note": "A 1979 expedition leader thought that the mountain probably has no truly safe route (whole-mountain remark after an avalanche killed three members in camp on the Dutch Rib)"
         },
         {
           "type": "cold",
@@ -302,10 +302,10 @@
     "c2-altitude: Camp 2 is 5,400-5,700 m in Himalayan Database records for 2010-2026 (5,500 m most often) and 5,640 m on the 1978 Dutch Rib expedition. The 6,200 m operator figure was not found on any primary page; 6,200 m is a bivouac or Camp 3 altitude. The typical figure is now the guide’s 5,700 m (see camp-heights-2026-12-30).",
     "summit-day-length: the earlier 9-13 h round-trip range was withdrawn (hoursRoundTrip is null) because Himalayan Database records contradict it. Recorded pushes from Camp 4 took about 8 to 17.5 h to the summit and about 11.5 to 29 h for the round trip (the longest ended in frostbite and an airlift); pushes from Camp 3 are longer still. These are individual cases, not a sourced typical range.",
     "true-summit: research published via 8000ers.com found the true summit of Annapurna I was often missed",
-    "fixed-rope: fixed ropes line the route along its entire length in recent commercial seasons, and the upper sections are fixed just ahead of the summit push, so rope above Camp 3 may not be in place early in the season; gaps high up were reported in 2025 and 2026. Camp-to-camp ascent times are not sourced",
+    "fixed-rope: in recent commercial seasons the route has rope from bottom to top, and the upper sections are fixed just ahead of the summit push, so rope above Camp 3 may not be in place early in the season; gaps high up were reported in 2025 and 2026. Camp-to-camp ascent times are not sourced",
     "typical-start-unverified: summitDay.typicalStart (midnight; summit between 7 and 10 am) comes from an operator page that could not be read. Himalayan Database records show Camp 4 departures from 7:30 pm to 6 am and Camp 3 departures from 4 pm to midnight, with summit times from 03:30 to 20:00",
     "fatality-measures: through Spring 2026 the Himalayan Database lists 75 deaths (55 members, 20 hired) and 613 summit successes (354 members, 259 hired) on Annapurna I, i.e. 12.2 deaths per 100 ascents. Member death rate per member above base camp is 3.67% for 1950-2024 (55 of 1,497). The often-quoted 31.9% is the deaths-to-ascents ratio for 1950 to March 2012 (61 of 191) and 13.42% is the same ratio through 2025 (75 of 559). 39 of the 75 deaths were avalanches. Never show these measures without their label and date.",
-    "camp-1-often-skipped: Camp 1 is typically used only on the first rotation; most climbers go base camp to Camp 2 direct afterwards, including on the summit push",
+    "camp-1-often-skipped: Camp 1 is mostly used on the first rotation alone; most climbers go base camp to Camp 2 direct afterwards, including on the summit push",
     "helicopter-dependence: camps are resupplied by helicopter and airlifts from Camp 3 and Camp 4 are common, including by climbers avoiding a second passage of the Camp 3 to Camp 2 avalanche zone; this changes descent risk and should be modelled as an operator choice, not assumed",
     "utcOffsetMinutes: standard civil time for the country of the route's base camp",
     "camp-heights-2026-12-30: typical heights now come from the guide (https://explorersweb.com/annapurna-a-climbers-guide/): Base Camp 4,000 m (was 4,200), Camp 1 5,000 m (was 5,100), Camp 2 5,700 m (was 5,500). The earlier figures and the other ends of these ranges (Base Camp 4,400 m, Camp 1 5,200 m, Camp 2 5,400 m) and both ends of the high camp's rest only on Himalayan Database expedition records. Ranges are unchanged. The points of Camp 1 and Camp 2 on the mapped line were worked out again. Camp 2 stands lower in some years: the avalanche of 7 April 2025, at about 5,600 m, was above it.",
@@ -323,7 +323,7 @@
       "summitDay.typicalStart and hoursRoundTrip: proposed ranges were contradicted by other records and not applied",
       "Oxygen flow rates and bottle counts",
       "Total metres of fixed rope on the modern route",
-      "season.notes claim that modern teams usually take the German route or the Dutch Rib",
+      "season.notes claim that modern teams mostly go by the German route or the Dutch Rib",
       "Cited Alan Arnette post of 7 April 2025 and the AAJ 1979 article were not readable",
       "peregrinetreks.com figures (Camp 2 at 6,200 m, summit 7-10 am): host not reachable",
       "Hazard severity values 1-3 are editorial, including the new hazards",
