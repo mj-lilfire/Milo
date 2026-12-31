@@ -15,7 +15,7 @@ from scipy import ndimage as ndi
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 
-PEAK = sys.argv[1]
+PEAK = sys.argv[1]; DRY = (os.environ.get("S8K_DRY") == "1") * "_dry"
 GEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Generated")
 N, T = 4033, 4096
 import json
@@ -30,7 +30,7 @@ gy, gx = np.gradient(ndi.gaussian_filter(h, 0.6), cell)  # rows run south, colum
 nrm = np.sqrt(gx * gx + gy * gy + 1.0)
 nx, ny = -gx / nrm, -gy / nrm
 
-sat = np.asarray(Image.open(os.path.join(GEN, PEAK + "_sat.png")))
+sat = np.asarray(Image.open(os.path.join(GEN, PEAK + "_sat%s.png" % DRY)))
 snow = sat[..., 3] > 127
 
 # Stereo elevation data is noisy on bright featureless snow: gentle snowfields come out pocked with
@@ -63,6 +63,6 @@ def pad(a):
 
 q = lambda a: (np.clip(a, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
 img = np.dstack([q(pad(sd)), q(pad(up(cav))), q(pad(up(nx)) * 0.5 + 0.5), q(pad(up(ny)) * 0.5 + 0.5)])
-Image.fromarray(img, "RGBA").save(os.path.join(GEN, PEAK + "_fine.png"))
+Image.fromarray(img, "RGBA").save(os.path.join(GEN, PEAK + "_fine%s.png" % DRY))
 print("%s: fine maps written; snow %.1f%%, steeper than 55 deg %.1f%%" % (
     PEAK, snow.mean() * 100, (1.0 / nrm < 0.574).mean() * 100))

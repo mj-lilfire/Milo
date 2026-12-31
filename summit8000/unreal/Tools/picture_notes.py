@@ -38,6 +38,8 @@ if len(sys.argv) > 4:
             ("None of the mountain's ground in view comes from 8 m measurements; it is all filled in from 30 m data." if share < 0.5 else "Of the mountain's ground in view, about %d%% comes from 8 m measurements; the rest is filled in from 30 m data. In the top 500 m it is about %d%%." % (round(share), round(share500)))]
     if NAME in ("shishapangma",): note.append("Summit shape partly filled in: gap in the height data.")
     if NAME in ("dhaulagiri", "manaslu"): note.append("No 8 m measurements exist at this summit in our data: its shape is smoother and lower than the real one.")
+    dry = D + "Generated/%s_sat_dry.json" % P
+    if os.path.exists(dry): note.append("Snow cover: the least snow seen on two satellite days (%s)." % " and ".join(json.load(open(f))["scene"].split()[2] for f in (D + "Generated/%s_sat.json" % P, dry)))
     if NAME == "broad-peak": note.append("No summit is marked: sources disagree on the exact highest point.")
     if NAME != "shishapangma" and hand: note.append("Some filled ground that stood too high was put right by hand.")
     open(OUT + "/%s.txt" % NAME, "w", encoding="utf-8").write("%s from the %s, %d km away.\nLight: %s, sun %.0f degrees high.\n\n%s\n\n%s\n" % (title, side, V["km"], when, e["height"], "\n".join(note), credit))

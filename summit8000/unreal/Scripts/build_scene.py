@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import s8k_common as c
 
 MAT_DIR = "/Game/Materials"
+DRY = (os.environ.get("S8K_DRY") == "1") * "_dry"      # snow map of a drier day, test copies only
 MAT_NAME = os.environ.get("S8K_MAT") or ("M_S8K_Terrain" if c.PEAK == "everest" else "M_S8K_Terrain_" + c.PASCAL)
 
 # One HLSL block computes colour (rgb) and roughness (a) from world position and normal.
@@ -228,7 +229,7 @@ float3 sg;
   sg -= dot(sg,N)*N;
 }
 N = normalize(N - steepR * lerp(0.85, 0.42, snow) * ribG);                 // illustrative rib relief, lighting only
-WorldN = normalize(N - snow * lerp(1.0, 0.40, pw) * sg);          // the finer ground has runnels of its own
+WorldN = normalize(N - snow * lerp(1.0, lerp(0.40, 0.18, smoothstep(0.75, 0.90, slope)), pw) * sg);          // the finer ground has runnels of its own
 float3 Nsnow = WorldN;
 #if S8K_MEGASCANS
 {
@@ -422,7 +423,7 @@ def build_material(log):
         mat = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
             MAT_NAME, MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
     tex = import_masks(log)
-    sat = import_texture(log, c.PEAK + "_sat.png", "T_%s_Sat" % c.PASCAL, unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
+    sat = import_texture(log, c.PEAK + "_sat%s.png" % DRY, "T_%s_Sat%s" % (c.PASCAL, DRY), unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
     wp = mel.create_material_expression(mat, unreal.MaterialExpressionWorldPosition, -900, 0)
     nrm = mel.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS, -900, 200)
     cu = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -500, 0)
@@ -492,7 +493,7 @@ def build_material(log):
         mel.connect_material_expressions(gs, "RGB", cu, "Gl")
     if has_fine:
         # Snow-edge distance, curvature and full-resolution normal (Tools/fine_maps.py)
-        ft = import_texture(log, c.PEAK + "_fine.png", "T_%s_Fine" % c.PASCAL, unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
+        ft = import_texture(log, c.PEAK + "_fine%s.png" % DRY, "T_%s_Fine%s" % (c.PASCAL, DRY), unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
         fs = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -850, 990)
         fs.set_editor_property("texture", ft)
         fs.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)

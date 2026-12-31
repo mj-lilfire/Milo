@@ -22,6 +22,7 @@ from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
 PEAK = sys.argv[1]
+DRY = (os.environ.get("S8K_DRY") == "1") * "_dry"      # a second, drier scene beside the one the app uses (give its day in S8K_S2_DATE)
 KEEP = "--keep-bands" in sys.argv
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = os.path.join(HERE, "..", "Generated")
@@ -201,6 +202,14 @@ def main():
     blue = b / np.maximum(r, 1e-3)
     snow = np.maximum(smoothstep(0.28, 0.48, vis), smoothstep(1.12, 1.40, blue) * smoothstep(0.02, 0.06, vis)) * smoothstep(0.08, 0.35, prior)
     snow = ndi.gaussian_filter(np.maximum(snow, smoothstep(0.90, 0.99, prior)), 0.6)
+    if DRY:
+        # Rock in shade is lit by the blue sky and passes for snow above. Beside shaded snow it is clearly darker: compare with the brightest shade within about 300 m.
+        shade = smoothstep(0.32, 0.22, vis); sv = ndi.gaussian_filter(np.where(vis < 0.30, vis, 0.0), 1.0)
+        ref = ndi.gaussian_filter(ndi.percentile_filter(sv[::4, ::4], 88, size=19), 4.0); ref = np.asarray(Image.fromarray(ref.astype(np.float32)).resize((OUT_N, OUT_N), Image.BILINEAR))
+        dark = smoothstep(0.74, 0.56, vis / np.maximum(ref, 0.02)) * shade
+        was = snow.mean(); snow = np.minimum(snow, 1.0 - dark); print("rock found in the shade: %.1f%% of the square" % ((was - snow.mean()) * 100))
+        old = os.path.join(GEN, PEAK + "_sat.png")             # bare on either day counts as bare: the least snow of the two days
+        snow = np.minimum(snow, np.asarray(Image.open(old))[..., 3] / 255.0)
 
     rgb = np.dstack([r, g, b])
     w = (1.0 - snow) * smoothstep(0.02, 0.06, vis)
@@ -211,18 +220,18 @@ def main():
     tint = np.clip(tint, 0.7, 1.45)
 
     out = np.dstack([np.clip(tint * 0.5, 0, 1), snow[..., None]])
-    Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(GEN, PEAK + "_sat.png"))
+    Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(GEN, PEAK + "_sat%s.png" % DRY))
     prev = np.clip(rgb * 2.2, 0, 1) ** (1 / 2.2)
     c0, q = OUT_N // 2, OUT_N // 8
     crop = np.hstack([prev[c0 - q:c0 + q, c0 - q:c0 + q], np.repeat(snow[c0 - q:c0 + q, c0 - q:c0 + q, None], 3, axis=2)])
-    Image.fromarray((crop * 255).astype(np.uint8)).save(os.path.join(GEN, PEAK + "_sat_check.jpg"), quality=90)
+    Image.fromarray((crop * 255).astype(np.uint8)).save(os.path.join(GEN, PEAK + "_sat_check%s.jpg" % DRY), quality=90)
     json.dump({"scene": "Sentinel-2 L2A %s (%s), tiles %s" % (date, plat, ", ".join(t["id"] for t in tiles)),
                "source": STAC + " collection sentinel-2-l2a",
                "credit": "Contains modified Copernicus Sentinel data " + date[:4],
                "sunElevationDeg": round(sun, 1), "cloudPercent": round(cloud, 2),
                "gridCoveredPercent": round(float(cover.mean()) * 100, 1),
                "snowCoverPercent": round(float(snow.mean()) * 100, 1)},
-              open(os.path.join(GEN, PEAK + "_sat.json"), "w"), indent=1)
+              open(os.path.join(GEN, PEAK + "_sat%s.json" % DRY), "w"), indent=1)
     if not KEEP:
         for t in tiles:
             for f in t["files"].values():

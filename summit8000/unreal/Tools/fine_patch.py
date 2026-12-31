@@ -68,7 +68,7 @@ def ridged(a):                                                          # sharp 
     return 0.62 - np.abs(np.clip(a, -2.2, 2.2)) * 0.78
 
 
-sm = np.asarray(Image.open(G + PEAK + "_fine.png"))[..., 0].astype(np.float32) / 255.0
+sm = np.asarray(Image.open(G + PEAK + "_fine%s.png" % ((os.environ.get("S8K_DRY") == "1") * "_dry")))[..., 0].astype(np.float32) / 255.0
 t = np.float32((ax + ext / 2) / ext * 4096 - 0.5); tx, ty = np.meshgrid(t, t)
 snow = smooth(0.47, 0.53, cv2.remap(sm, tx, ty, cv2.INTER_LINEAR)); rock = 1 - snow
 steep = smooth(30, 46, slope)
@@ -89,6 +89,9 @@ def beds(thick, length):
 
 
 ledge = np.tanh(0.95 * beds(19.0, 95.0) + 0.30 * beds(8.0, 40.0)) * 0.55 * smooth(-0.2, 1.1, norm(noise(26), 220))      # broken lengths, many missing
+soft = PEAK == "dhaulagiri"                                              # all from 30 m data: on so smooth a surface beds and ribs show as even stripes
+if soft:
+    ledge *= 0.25; ribs = gs(np.float32(ribs), 6) * 0.5
 
 
 def facets(size):
@@ -103,7 +106,7 @@ def facets(size):
 blocks = gs(np.float32(facets(15.0) + 0.45 * facets(8.0)), 1.6)          # blocks of about 15 and 8 m, edges just softened
 r_rock = steep * (0.45 + 0.55 * patchy) * (0.7 * ribs + 2.2 * ledge + 1.25 * blocks) + (1 - steep) * 0.4 * blocks
 torn = smooth(-0.2, 1.2, norm(noise(45), 300))                           # runnels here and there, plain snow between
-r_snow = steep * (torn * (0.50 * ridged(norm(along(noise(17.0), 260), 140)) + 0.20 * np.maximum(norm(noise(30), 200), 0) * ridged(norm(along(noise(8.0), 110), 70))) + 0.5 * ledge * smooth(52, 62, slope) + 0.35 * norm(noise(24), 120)) + (1 - steep) * 0.14 * norm(noise(5.0), 40)
+r_snow = steep * (torn * (0.50 * ridged(norm(along(noise(17.0), 260), 140)) + 0.20 * np.maximum(norm(noise(30), 200), 0) * ridged(norm(along(noise(8.0), 110), 70))) + 0.5 * ledge * smooth(52, 62, slope) + 0.35 * norm(noise(24), 120)) + (1 - steep) * (0.05 * norm(noise(5.0), 40) + 0.10 * norm(noise(28), 200))
 r = rock * r_rock + snow * r_snow
 r -= gs(np.float32(r), 60)
 crest = gs(base, 6) - gs(base, 30)                                       # metres above the ground around: a sharp crest stands out by several
@@ -124,7 +127,7 @@ z = lin + np.clip(z - lin, -lim, lim)      # anything that stands out, and so ma
 
 z = np.float32(z); z.tofile(G + PEAK + "_patch.f32")
 gy, gx = np.gradient(z, S); L = np.sqrt(gx * gx + gy * gy + 1)
-tone = 0.5 + 0.22 * np.tanh(beds(65.0, 900.0)) + 0.10 * np.tanh(beds(24.0, 300.0))       # rock colour by layer: grey to brown
+tone = 0.5 + (0.3 if soft else 1.0) * (0.22 * np.tanh(beds(65.0, 900.0)) + 0.10 * np.tanh(beds(24.0, 300.0)))       # rock colour by layer: grey to brown
 im = np.dstack([r / 6 + 0.5, tone, -gx / L * 0.5 + 0.5, -gy / L * 0.5 + 0.5]); im = cv2.resize(np.float32(im), (4096, 4096), interpolation=cv2.INTER_LINEAR)
 Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(G + PEAK + "_patch.png")
 half = N // 2 * S; ox = (np.arange(N) - N // 2) * cell; inner = half - np.maximum(abs(ox[None, :]), abs(ox[:, None]))
