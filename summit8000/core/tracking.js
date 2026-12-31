@@ -3,6 +3,9 @@
 // and boolean flags; nothing here returns advice.
 
 import { toMs, formatLocal } from './plan.js';
+import { movement } from './movement.js';
+
+export { MOVEMENT, STILL_NOTE, DROP_NOTE, movement, noMovement, fastDrops } from './movement.js';
 
 export const FLAGS = Object.freeze([
   'inReach/MapShare KML: the element and field names (TimeStamp/when, ExtendedData "Latitude", "Longitude", "Elevation", "Velocity", "Course", "Time UTC", "Event", "Text", "Valid GPS Fix", "In Emergency") and the value formats ("7906.00 m from MSL", "0.0 km/h", "0.00 ° True", "True"/"False", "11/16/2018 10:45:00 AM") have been checked against real Garmin MapShare KML exports from 2018, each holding one point (tests/tracking-realfeed.test.js). Not checked: a current device or firmware, a file holding a multi-point track, and live fetching, including any difference between regional Garmin servers. The format may have changed since 2018.',
@@ -17,7 +20,8 @@ export const FLAGS = Object.freeze([
   'Snapping is horizontal only. Route altitudes differ by hundreds of metres between sources (routes_nepal_tibet.md section 1 Takeaway), so snapToRoute never lets fix altitude decide the segment, the waypoint or offRoute; it is reported separately as altitudeDeltaM / altitudeOutsideRangeM. Between waypoints the route altitude is a straight-line interpolation, not terrain. progressFor then holds the height of the fix against the route (next flag).',
   'Height check: a fix that is near the line on the map but whose own height lies more than heightMisfitM (300 m) outside the listed range of the section, or outside the height of a mapped line at that point, is given no section and no progress. Along a straight link between waypoints the second limit is heightMisfitLinkM (800 m), because the real way can pass far from the link. The height at a point is the listed height there and the ground there, whichever is further out. All three figures are tool conventions, set so that walking every mapped line and straight link of the 15 routes, with a height wrong by 100 m up or down, raises nothing. A misfit says nothing about its cause.',
   'Where the nearest section does not fit the height, another section within the off-route distance is taken when it alone fits, or fits better than any other by more than heightChoiceM (100 m). That is not done when the height changed fast between the last two fixes. A fix with no height cannot be checked: its section is by map position only.',
-  'Stopped: when every fix of the last stoppedMinutes (45) or more lies within stoppedKm (50 m) and stoppedM (30 m in height) of the last one, progressFor gives stoppedSince. The figures are a tool convention, set so that a short rest or the scatter of a GPS does not count as stopped.',
+'Still or moving (core/movement.js): the trend of place and height over the time up to the last fix decides, not single steps. "Still" is said only over a time in which a climb of 35 m an hour would have shown; "unsure" means little or no movement, where so slow a climb cannot be excluded, and is never called moving. stoppedSince is given after stoppedMinutes (45) of either, with stoppedAnswer saying which. The limits are this project\'s own, set by simulation.',
+  'Going down faster than on foot (fastDrops): over 10 m a minute, plus 60 m or 4.5 times the scatter of the heights, whichever is more. The limits are this project\'s own. No cause is known: skis or a paraglider go down as fast.',
   'A height change of heightJumpM (300 m) or more between two fixes at most heightJumpMinutes (30) apart is reported as a plain fact, up or down.',
   'Fixes the feed marks validGpsFix:false and fixes with an unparseable time are ignored and counted, never used for position, rate or staleness.',
   'Dead-reckoned positions assume the horizontal velocity between two fixes at least minBaselineMinutes apart continues unchanged; uncertaintyKm is the extrapolated distance (the member may equally have stopped at the last fix). Elevation is never extrapolated: it is held at the last fix.',
@@ -46,9 +50,8 @@ export const DEFAULTS = Object.freeze({
   heightChoiceM: 100, // how much better one section has to fit than another to be chosen by height
   heightJumpM: 300, // tool convention: a change between two fixes that is stated
   heightJumpMinutes: 30,
-  stoppedMinutes: 45, // tool convention: no movement for this long is said, and no arrival is given
-  stoppedKm: 0.05, // within this of the last fix on the map, and
-  stoppedM: 30, // within this in height, is not movement
+  stoppedMinutes: 45, // tool convention: no movement for this long is said, and no arrival is given; how it is judged: MOVEMENT
+  stoppedKm: 0.05, stoppedM: 30, // no longer used: only the note in app/views/live.js still prints them, until it says STILL_NOTE
   longSpanRecentShare: 0.25, // share of a long-span change that must lie in its later half, see FLAGS
 });
 
@@ -573,22 +576,6 @@ function heightJump(prev, last, o) {
   return minutes > 0 && minutes <= o.heightJumpMinutes && Math.abs(changeM) >= o.heightJumpM ? { changeM, minutes } : null;
 }
 
-/** The time from which a person has not moved, measured back from the last fix, or null while that is too short to say. */
-function stoppedSince(timed, o) {
-  const last = timed[timed.length - 1], xy = (f) => (Number.isFinite(f.x) && Number.isFinite(f.y) ? { x: f.x, y: f.y } : null);
-  let since = last.ms, close = last.ms, near = true;
-  for (let i = timed.length - 2; i >= 0; i--) {
-    const f = timed[i], a = xy(f), b = xy(last), km = a && b ? Math.hypot(a.x - b.x, a.y - b.y) : horizKm(f, last);
-    if (!(km <= o.stoppedKm) || (Number.isFinite(f.elevM) && Number.isFinite(last.elevM) && Math.abs(f.elevM - last.elevM) > o.stoppedM)) break;
-    since = f.ms;
-    // The last steps before the stop can lie inside that circle: where the fixes of a tighter one reach as far, they give the time.
-    near = near && km <= 2 * o.horizontalNoiseKm;
-    if (near) close = f.ms;
-  }
-  const long = (ms) => last.ms - ms >= o.stoppedMinutes * MIN_MS;
-  return long(close) ? new Date(close).toISOString() : long(since) ? new Date(since).toISOString() : null;
-}
-
 /**
  * snapToRoute, with the height of the fix held against the route. Adds heightFit:
  *   { status: 'fits' | 'chosen-by-height' | 'misfit' | 'no-height' | 'unchecked', ... }.
@@ -817,6 +804,11 @@ export function progressFor(fixes, route, opts = {}) {
     stateBasis = verticalMoved || alongMoved ? 'below-rate-threshold' : 'within-noise-allowance';
   }
 
+  // The whole of the last time comes before one window of it: scatter alone can look like a step down.
+  const quiet = movement(timed);
+  const longQuiet = quiet.minutes !== null && quiet.minutes >= o.stoppedMinutes;
+  if (longQuiet && state !== 'unknown') { state = 'stationary'; stateBasis = quiet.answer === 'still' ? 'no-movement' : 'little-or-no-movement'; }
+
   if (misfit) { state = 'unknown'; stateBasis = 'height-does-not-fit'; }
 
   const sinceMin = nowMs === null ? null : (nowMs - last.ms) / MIN_MS;
@@ -831,7 +823,12 @@ export function progressFor(fixes, route, opts = {}) {
     altitudeM: Number.isFinite(last.elevM) ? last.elevM : null,
     altitudeSource: Number.isFinite(last.elevM) ? 'fix' : null,
     routeAltitudeM: lost ? null : snap.point.altM,
-    stoppedSince: stoppedSince(timed, o),
+    // Set for both answers after stoppedMinutes, so that no arrival is given on either. stoppedAnswer says which words
+    // belong to it: 'still' (not moving since) or 'unsure' (little or no movement since).
+    // movement: { answer: 'still' | 'unsure' | 'moving' | 'unknown', since, minutes }.
+    stoppedSince: longQuiet ? quiet.since : null,
+    stoppedAnswer: longQuiet ? quiet.answer : null,
+    movement: quiet,
     altitudeDeltaM: lost ? null : snap.altitudeDeltaM,
     altitudeOutsideRangeM: lost ? null : snap.altitudeOutsideRangeM,
     // Whether the height of the fix fits the route there: see snapFix. heightMisfit is set when it does not.

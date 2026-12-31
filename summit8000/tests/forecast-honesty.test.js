@@ -281,9 +281,11 @@ test('9 the stretches of a silent model are named without a limit; with one noth
   const r = W.findWindows(s, { maxWindKmh: 50, altM: 8849 });
   assert.equal(words.silentText(r, stampOf).length, 1);
   assert.deepEqual(words.narrowText(s, 8849, r, stampOf), []);
-  // A model that starts late is no dropout, so only this says it, also with a limit.
-  const late = forecast({ t0: at0, n: 48, wind: (m, i) => (m.startsWith('dwd') && i < 6 ? null : 30) });
-  assert.match(words.narrowText(late, 8849, W.findWindows(late, { maxWindKmh: 50, altM: 8849 }), stampOf)[0], /^DWD ICON has no data before 06:00/);
+  // A model that starts late: said without a limit, and with one by the text on windows.
+  const late = forecast({ t0: at0, n: 48, wind: (m, i) => (m.startsWith('dwd') && i < 6 ? null : 30) }), rl = W.findWindows(late, { maxWindKmh: 50, altM: 8849 });
+  assert.match(words.narrowText(late, 8849, null, stampOf)[0], /^DWD ICON has no data before 06:00/);
+  assert.match(words.silentText(rl, stampOf)[0], /^DWD ICON has no data up to 05:00, so no candidate window is given there/);
+  assert.deepEqual(words.narrowText(late, 8849, rl, stampOf), []);
   const never = forecast({ t0: at0, n: 48, wind: (m) => (m.startsWith('dwd') ? null : 30) });
   assert.match(words.narrowText(never, 8849, null, stampOf)[0], /every range and median is from 2 of 3 models/);
   assert.deepEqual(words.narrowText(forecast({ t0: at0 }), 8849, null, stampOf), [], 'good data: nothing');

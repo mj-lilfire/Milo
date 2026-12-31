@@ -78,9 +78,10 @@ export function silentText(result, when) {
   for (const d of result.dropouts.filter((x) => !many.has(x.model))) { const k = `${d.startIndex}:${d.endIndex}`; groups.set(k, [...(groups.get(k) ?? []), d]); }
   for (const g of groups.values()) {
     const { fromMs, toMs, untilEnd } = g[0], hides = g.some((d) => d.hidesWindow);
-    const span = untilEnd ? `from ${when(fromMs)} on` : fromMs === toMs ? `for ${when(fromMs)}` : `from ${when(fromMs)} to ${when(toMs)}`;
-    const last = g.map((d) => `${g.length > 1 ? `${modelName(d.model)} ` : ''}${Math.round(d.lastValueKmh)} km/h for ${when(d.lastValueMs)}`).join(', ');
-    out.push(`${list(g.map((d) => modelName(d.model)))} ${g.length > 1 ? 'have' : 'has'} no data ${span}, so no candidate window is given there${hides ? ', although the other models are at or below the limit' : ''}. Last value before that: ${last}.`);
+    const late = g[0].fromStart;
+    const span = late ? `up to ${when(toMs)}` : untilEnd ? `from ${when(fromMs)} on` : fromMs === toMs ? `for ${when(fromMs)}` : `from ${when(fromMs)} to ${when(toMs)}`;
+    const last = late ? '' : g.map((d) => `${g.length > 1 ? `${modelName(d.model)} ` : ''}${Math.round(d.lastValueKmh)} km/h for ${when(d.lastValueMs)}`).join(', ');
+    out.push(`${list(g.map((d) => modelName(d.model)))} ${g.length > 1 ? 'have' : 'has'} no data ${span}, so no candidate window is given there${hides ? ', although the other models are at or below the limit' : ''}. ${late ? 'Before that hour it is not known what it would have shown.' : `Last value before that: ${last}.`}`);
   }
   return out;
 }

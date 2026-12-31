@@ -463,8 +463,9 @@ function describeAgreement({ minModels, maxSpread, minAgreement, leadHours, lead
 // Finds periods where forecast wind stays at or below the user's threshold.
 // series: an atAltitude() result, or a parsed series together with opts.altM.
 // criterion 'all' (default): every model must be at or below the threshold. 'median': the median must be.
-// Every model that has reported so far has to have a value: where one of them has none, there is no window, however
-// calm the others are. dropouts names each such stretch, and hidesWindow says that the rest were under the threshold
+// Every model that reports anywhere in the forecast has to have a value at every step of a window, its start and end
+// included: where one has none, before its first value too, there is no window, however calm the others are. dropouts
+// names each such stretch (fromStart: before its first value), and hidesWindow says that the rest were under the threshold
 // there; absentModels names the models that never reported. An irregular time gap ends a period too.
 // thresholdSource: 'user input' (default) or 'sample value', carried into the result.
 // hours = time from first to last qualifying sample, so one isolated sample counts as 0 h.
@@ -498,7 +499,7 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
   for (let i = 1; i < n; i++) if (isNum(timesMs[i]) && isNum(timesMs[i - 1])) steps.push(timesMs[i] - timesMs[i - 1]);
   const stepMs = median(steps.sort((a, b) => a - b));
   const first = Object.fromEntries(names.map((k) => [k, wind[k].findIndex(isNum)]));
-  const silent = (i) => names.filter((k) => first[k] >= 0 && first[k] <= i && !isNum(wind[k][i]));
+  const silent = (i) => names.filter((k) => first[k] >= 0 && !isNum(wind[k][i]));
   const calm = (i) => stats.count[i] > 0 && (criterion === 'all' ? stats.max[i] : stats.median[i]) <= maxWindKmh;
   const ok = (i) => silent(i).length === 0 && calm(i);
   const contiguous = (i) => stepMs === null || (isNum(timesMs[i]) && isNum(timesMs[i - 1]) && timesMs[i] - timesMs[i - 1] <= stepMs * 1.5);
@@ -547,7 +548,8 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
       dropouts.push({
         model, startIndex: from, endIndex: i - 1, fromMs: timesMs[from], toMs: timesMs[i - 1], untilEnd: i === n, hidesWindow: hides,
         // Its last value before it fell silent, for the explanation only: it stands for no later time.
-        lastValueKmh: wind[model][from - 1], lastValueMs: timesMs[from - 1],
+        // Null for a model that starts late: it had none.
+        fromStart: from <= first[model], lastValueKmh: from > first[model] ? wind[model][from - 1] : null, lastValueMs: from > first[model] ? timesMs[from - 1] : null,
       });
       from = -1;
     }

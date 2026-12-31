@@ -598,7 +598,7 @@ function summitWeather(series, thresholdKmh, thresholdIsSample, altM, t0, t1, in
   if (isNum(thresholdKmh)) {
     const found = findWindows(at, { maxWindKmh: thresholdKmh, thresholdSource: thresholdIsSample ? 'sample value' : 'user input', ...fetchedLead(series) });
     windows = {
-      label: found.label, thresholdKmh, thresholdSource: found.thresholdSource, dropouts: found.dropouts.map((d) => ({ ...d, from: stamp(d.fromMs), to: stamp(d.toMs), lastValueAt: stamp(d.lastValueMs) })), absentModels: found.absentModels, criterion: found.criterion, caveats: found.caveats,
+      label: found.label, thresholdKmh, thresholdSource: found.thresholdSource, dropouts: found.dropouts.map((d) => ({ ...d, from: stamp(d.fromMs), to: stamp(d.toMs), lastValueAt: d.lastValueMs === null ? null : stamp(d.lastValueMs) })), absentModels: found.absentModels, criterion: found.criterion, caveats: found.caveats,
       windows: found.windows.map((w) => {
         const a = at.timesMs[w.startIndex];
         const b = at.timesMs[w.endIndex];
